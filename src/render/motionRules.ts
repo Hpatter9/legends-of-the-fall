@@ -10,3 +10,13 @@ export function attackMotion(progress: number): { offset: number; stretch: numbe
   const k = (1 - p) / 0.55;
   return { offset: 6 * k * k, stretch: 0.08 * k * k };
 }
+
+/** Insert a short in-between before the first and last pose changes. Authored poses
+ * still start at the same points in the swing, including the strike pose. */
+export function attackTween(progress: number, count: number): number {
+  const position = progress * count;
+  const frame = Math.floor(position);
+  const lastChange = count - 2;
+  return (frame === 0 || frame === lastChange) && frame < count - 1 && position - frame >= 0.6
+    ? frame : -1;
+}

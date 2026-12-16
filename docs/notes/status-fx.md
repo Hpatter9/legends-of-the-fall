@@ -34,14 +34,14 @@ board as a player does, the fight held still at the moment).
   `chillFor`, `charmFor`, `weakFor`, `silenceFor`, `fearFor`, `shockFor`; one tick, `tickAilments` (where the old damage
   over time ticked in `tickStatus`); one `cleanse`, a `ward`, `putOut`, `unfear`.
 - **Wrapped, not replaced:** a hold still sets `busyUntil` and `stunUntil`, a chill `slowUntil`, a weakening
-  `weakUntil` (and the Hex's attack cut), a freeze `brittleUntil`. The AI, the Last Stand's AI, the kits' checks and
+  `weakUntil` (and the Hex's attack cut), a freeze `brittleUntil`. The AI, the kits' checks and
   the old looks read them as before. All 58 places in the sim that wrote those timers now call the functions above.
   `Unit.dot` is kept only as a field an old caller or a test may set: the model folds it into the list when it next
   reads the fighter (`ailmentsOf`).
 - **`AILMENT_SWITCH.on`** (a dev safety, on in the game). Off, every function does exactly what the old code did (one
   damage over time, the holds and slows as they were). **Step one's proof:** `test/ailments-identical.test.ts` plays
   seeded fights of every mode (80 field fights at level 1 and 80 at level 30, every boss band, the armies' own foes,
-  every king's spell cast, five lands, four army runs, a daily, the spire, a Last Stand and a Calamity), and with the
+  every king's spell cast, five lands, four army runs, a daily and the spire), and with the
   switch off their event logs and end states hash exactly as on main before the change
   (`test/fixtures/ailment-logs.json`, recorded on main's rules, `tools/status-fx/logs.mjs`). The few foe strengths the
   balance pass moved afterwards are put back to main's inside that test.
@@ -80,7 +80,7 @@ Dragon Breath, crits' bleeds, the Hunter's bites, the Hex, Soul Harvest, Plague 
 
 **Foes' blows** (`blowRiders`): skeletons, spearmen, bone archers, marksmen and the Bone Captain poison one blow in five;
 the Lich King's blows chill (frost); the Shaman King's shock; the Forge Titan's burn; the werewolf packs and the Alpha
-bleed. Nyssa's Venom and the Calamity's Blight poison instead of cursing. The crystal golems' Shard Burst and Storm and the
+bleed. Nyssa's Venom poisons instead of cursing. The crystal golems' Shard Burst and Storm and the
 Lich King's Soul Nova freeze. The Ranger's Poisoned Tips talent poisons instead of bleeding.
 
 **The ground:** lava sets the walker burning (its step's sear halved, `LAVA_BURN`); hot coals burn a little; water and
@@ -101,16 +101,16 @@ was 13 points above the roster).
 
 | Type | Immune | Half as long |
 | --- | --- | --- |
-| Fire beings (imps, demons, the Demon Lord, Devil Leader, Magma Golem, Forge Titan, Cindra, Vexor, the Nine-Tailed Fox, the fiery Calamity bosses, the Queen Dragoon) | Burning | Chilled, Frozen |
+| Fire beings (imps, demons, the Demon Lord, Devil Leader, Magma Golem, Forge Titan, Cindra, Vexor, the Nine-Tailed Fox, the Queen Dragoon) | Burning | Chilled, Frozen |
 | Undead (skeletons, the Bone Captain, the Lich King, wraiths, the Hollow Knight; the Shambler, Mummy, Reaper, Dread Pirate) | Poisoned, Bleeding, Feared | — |
 | Golems (all, the Colossus, the Titan, the Iron Warden) | Poisoned, Bleeding, Feared | Stunned |
 | Machines (Rifle Bot, Siege Bot, Arc Blade, Juggernaut) | Poisoned, Bleeding, Feared | (sparks x1.5) |
 | Frost creatures (the crystal golems, the Colossus, the Lich King, the white werewolves) | Frozen, Chilled | — |
 | Holy (Paladin, Cleric, Priestess) | — | Cursed, Feared |
 | Treants | Bleeding | (burn x1.5) |
-| Decoys, the Standard, the Last Stand's king | everything | — |
+| Decoys, the Standard | everything | — |
 
-**Bosses** (a boss kind, a Calamity boss, or a band's leader drawn bigger): every ailment half as long; never feared; hard
+**Bosses** (a boss kind or a band's leader drawn bigger): every ailment half as long; never feared; hard
 control (frozen, stunned, silenced, charmed) with diminishing returns: the first half, a second within 10 s a quarter, a
 third an eighth, then immune to it for 10 s; a shatter takes at most 6% of its health. A shrugged-off ailment shows
 "Immune".
@@ -137,18 +137,15 @@ third an eighth, then immune to it for 10 s; a shatter takes at most 6% of its h
 ## 6. Balance (before: main 0.213.0; after: this branch)
 
 Measured with `sh tools/status-fx/measure.sh <dir>` on both (each part is the game's own tool, seeded): parity
-`tools/kits/tune.mjs` (12000 fights), the Last Stand `stand-balance` (16 runs a level), the daily `ult-charge/run.mjs
---only daily` (60 dates for the levelled save) and `dailyRate` (60 dates, fresh save), the Calamity `balance --calamity`
-(100 runs), the armies `army-pace/run.mjs normal|stars` (8 saves).
+`tools/kits/tune.mjs` (12000 fights), the daily `ult-charge/run.mjs
+--only daily` (60 dates for the levelled save) and `dailyRate` (60 dates, fresh save), the armies `army-pace/run.mjs normal|stars` (8 saves).
 
 | Measure | Before | After | Target |
 | --- | --- | --- | --- |
 | Parity, level 1 (stage 5) | average 53.1%, none beyond 6, 3 beyond 4 | 53.2%, none beyond 6, 3 beyond 4 (knight 3.9, Commander 4.9, Illusionist -4.7, as before) | every hero within 6 |
 | Parity, level 30 (stage 78) | 49.7%, none beyond 6, none beyond 4 | 51.6%, none beyond 6, none beyond 4 (spread 6.9) | every hero within 6 |
-| Last Stand median wave, levels 1/10/20/30/60/100 | 4/10/11/16/20/25 | 3/9/11/15/20/24 (means 3.4/9.3/10.6/16.1/19.5/25.4) | about 4/9/10/14/20/25 |
 | Daily, levelled save, level 30 / 50 (60 dates) | 70% / 75% | 68% / 72% | about 66–75% |
 | Daily, fresh save, with hearts / without | 73% / 55% | 70% / 50% | about 66–75% with hearts |
-| Calamity, maps felled 1–6 | 91/79/65/51/51/16% | 91/85/63/54/52/14% | as before |
 | Army Normal, tries: Infernal at 45/55/65 | 15.0/6.5/1.6 | 10.5/7.0/1.9 | just before the first army's stars (55–65) |
 | Yokai at 55/65/75 | 25.8/8.1/3.6 | 23.1/14.5/2.1 | after the stars |
 | Golems at 55/65/75 | 26/11.3/4.1 | 26/11.1/3.4 | after the stars |
@@ -168,8 +165,6 @@ tool's eight saves at the cliff near its `start` swing from 6 to 17 tries, so it
 | Rotting Touch | (poison designed) | a curse, as on main | section 3 |
 | Plague Tide `tuned.power` (`ultimates.ts`) | 0.99 | 0.9 | its curse now turns the foes' healing to harm: the Shambler was 5.0 above at level 30 (now about +1) |
 | Infernal Host Normal `start` (`armies.ts`) | 10 | 9.4 | the boss rules and the fire-proof imps made it 11.5 tries at 55; kept above the Ogre Clans' 9.3 |
-| Calamity `CAL_SCALE.bossHp` (`calamity.ts`) | 1 | 0.75 | the boss rules took 8–11 points off maps 3–6 |
-| Last Stand `WAVE_GROWTH_LATE` / `WAVE_GROWTH_DEEP` (`stand.ts`) | 0.2 / 0.29 | 0.26 / 0.24 | the heroes' ailments carried a level-30 party to wave 19 |
 | Daily `DAILY_ANSWER.ult` (`modes.ts`) | 0.17 | 0.15 | the boss of the day under the boss rules took a levelled save to 60–62% |
 
 ## Tests
@@ -185,16 +180,15 @@ tool's eight saves at the cliff near its `start` swing from 6 to 17 tries, so it
   `dotOf` (the list) rather than `Unit.dot`; Keen Edge's target is an orc (the undead do not bleed); the Demon Form test
   wards its hero against the skeleton's grave-rot (it is about the form); Deep Freeze's x1.3 is checked with a light blow
   (a heavy one now shatters); lava's step sears half and sets burning (`areas.test.ts`); the buff loops and the ailments
-  are read apart (`combat-fx.test.ts`, `shownAilments`); `stand-regression.test.ts` pins ordinary fights under the rules
-  it was pinned on (the ailments off); `hero-kits-all.test.ts`'s long fight has band health 100 (was 80; the ailments'
+  are read apart (`combat-fx.test.ts`, `shownAilments`); `hero-kits-all.test.ts`'s long fight has band health 100 (was 80; the ailments'
   burns and bleeds ended it before two heroes cast their second skill: main itself sat at the threshold, 35 of 45).
 
 ## Files
 
 - Sim: new `src/sim/ailments.ts`, `ailmentSources.ts`, `ailmentKeys.ts`; hooks in `battle.ts` (`battleTap`, the step,
   `hurt`'s shatter, the ground, fear), `abilities.ts`, `spells.ts`, `hazards.ts`, `orders.ts`, `ultimates.ts`, `combos.ts`,
-  `duoCombos.ts`, `equipFx.ts`, `tierSkills.ts`, `duchessBleat.ts`, `stand.ts`, `kits/*.ts`; tuning in `armies.ts`,
-  `calamity.ts`, `modes.ts`, `stand.ts`, `ultimates.ts`.
+  `duoCombos.ts`, `equipFx.ts`, `tierSkills.ts`, `duchessBleat.ts`, `kits/*.ts`; tuning in `armies.ts`,
+  `modes.ts`, `ultimates.ts`.
 - Page: new `src/render/ailmentLayer.ts`; `statusStyles.ts`, `statusArt.ts`, `unitView.ts`, `fx.ts`, `fxRules.ts`,
   `soundRules.ts`, `chainView.ts`. The phase A prototype (`statusMock.ts`, `window.__statusMock`) is gone.
 - Tools: `tools/status-fx/` (`logs.ts`/`logs.mjs` the fingerprints, `measure.sh` the balance, `shots.mjs` the pictures,

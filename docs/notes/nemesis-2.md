@@ -63,7 +63,7 @@ phases 3 and 4 and are not here.
 
 ## Cheating death, brought forward from phase 3
 
-A member brought to 0 hp in an ordinary wave (an army's or the Calamity's, never the Muster: it is the warchief's last stand) may turn out
+A member brought to 0 hp in an ordinary wave (an army's, never the Muster: it is the warchief's final fight) may turn out
 to have been dragged off the field (`noteWar`, `cheatDeath`; the design's 2.6): a lieutenant 15%, a captain 25%, a warchief 35%, 20% more
 with Survivor or a scar, from its own stream (`mixSeed(run.seed, CHEAT_SALT, wave, id)`). It keeps its seat with a scar more (three at most)
 and, by the run's rule, a Might more; what its fall paid (crowns, trophies) is taken back, its fallen line struck, and the News and the wave
@@ -215,7 +215,7 @@ days sooner (16%) at the very start, when a hero needs few shards; from the 15th
   least three lieutenants and the seats' caps over 600 turns; the War Trophies' daily cap, the shards' weekly cap, the scout; the Muster's
   gate, its three waves, the warchief at the head with his second form, its strength from the army's last waves; the warchief's fall (the
   Head, the reset, the reshuffle); the save's round trip, its caps and a phase 1 War.
-- **The pinned fights**: `nemesis-regression` (63 army waves pinned before phase 1's hooks), `stand-regression` and `ailments-identical`
+- **The pinned fights**: `nemesis-regression` (63 army waves pinned before phase 1's hooks) and `ailments-identical`
   hold: the new hooks (Vengeful, Glutton, the warchief's phase) are no-ops without `Unit.nem`, and a fight's stream is never drawn.
 - **Balance**, table 5g (`npm run balance -- --no-tables --nemesis typical|harsh|full --talents --attempts 16 --war-runs 10 --only
   orcs,undead,beasts,wildwood,labyrinth,ogres`, `full` with `--might 3`). The typical and harsh Councils are now grown with the Council's

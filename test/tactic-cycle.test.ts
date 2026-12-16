@@ -27,15 +27,11 @@ test('the cycle: Advance together, Hold the line, Charge, and back to Advance', 
   assert.equal(nextTactic('charge'), 'advance');
 });
 
-test('a change is refused before the fight, in the Last Stand, and to the tactic already playing', () => {
+test('a change is refused before the fight, and to the tactic already playing', () => {
   const b = field('advance');
   assert.equal(orderTactic(b, 'hold'), false, 'before the fight: setTactic picks');
   fight(b);
   assert.equal(orderTactic(b, 'advance'), false, 'already advancing');
-  const s = field('advance');
-  s.stand = {} as Battle['stand'];
-  fight(s);
-  assert.equal(orderTactic(s, 'hold'), false);
 });
 
 test('a change waits for the next tick, shows at once as the fight\'s tactic, and takes effect then', () => {

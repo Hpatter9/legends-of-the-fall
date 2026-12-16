@@ -1,36 +1,8 @@
-# FIXES3 — the old map over the new one, the walk between waves, the Paladin's colours
+# FIXES3 — the walk between waves, the Paladin's colours
 
-Branch: `claude/fixes-map-walk-paladin`. Three owner fixes.
+Branch: `claude/fixes-map-walk-paladin`. Two owner fixes (a third concerned a mode since removed).
 
-## 1. "Sometimes the old map stays when I go play a new map: it overlaps it"
-
-**The path that caused it: the Calamity's map (`#towerMap`, `towerView.ts`) left open.** The map is a full-screen page at
-z-index 5, above the home screen (4) and the canvas. It was only ever shut by its own buttons (Home / ×, a spot's fight, the
-run's summary). Any other way to the home screen (a `home.open()` from a callback, a quest or reveal finishing after the
-map came back up, the result of a fight that reopened it) put the home screen *under* the map, and every mode begun from
-there (an army, the daily, the Last Stand, a quest battle) was then drawn under the old map: the old map stayed over the
-new one. Reproduced in the browser: Calamity map → home → army, daily or Last Stand all left the map on top.
-
-**The fix: one screen at a time.** `TowerView.dismiss()` saves the run's slot (as the map's own Home button does) and
-shuts the map; it is called whenever another screen takes over:
-- in `newBattle` (every fight of every mode begins there; a tower or Calamity fight shuts its map first anyway, so it is a
-  no-op for them),
-- in `hideBoard(true)` (the Last Stand taking the canvas),
-- when the home screen is shown (the `home` observer in `main.ts`): the home screen shown is the home screen seen.
-
-The board itself was checked the same way and was clean in every order tried: `BoardView.build` destroys the old columns,
-`ChainView.sync/clear` replaces the finished sections, the Stand's field is hidden when it leaves, and the cinematics' canvas
-is destroyed when a scene ends.
-
-**The check:** `node tools/fixes3/maps.mjs [port] [--shots] [--cal]` (after `npm run web`) plays the page through many
-switches (home → army → home → daily; army mid-fight → home → daily; the walk to the next wave cut short → another army;
-army → Last Stand → army; Calamity map → home → army / daily / Last Stand; Calamity fight → home → daily ...) and after
-each looks for leftovers: stray layers on the board, a board drawn that is not the one in play, an old section or
-another road's finished sections left drawn, fighters drawn that are not in the fight, the Last Stand's field or page
-outside the Stand, and the Calamity's map over anything but its own run. Before the fix five Calamity steps failed; after
-it every step is clean. (The map is DOM, so this one has no pure test.)
-
-## 2. "Make the heroes the same fast speed at the end of round when they go to the next section"
+## 1. "Make the heroes the same fast speed at the end of round when they go to the next section"
 
 The walk between waves is drawn only (`render/chainView.ts`; the sim knows one section at a time), so no fight changes.
 - **The same brisk pace for everyone:** a step takes `WALK_STEP_MS` (230 ms, `render/dropRules.ts`) for every hero. It was
@@ -45,7 +17,7 @@ The walk between waves is drawn only (`render/chainView.ts`; the sim knows one s
   the way is walked over, not round" (never longer than the old jump-2 walk, a tile at a time, never on deep water or
   scenery, and some walks climb steps a jump-2 walker could not). Identity tests are untouched (no sim rule changed).
 
-## 3. "Paladin is off in colour too"
+## 2. "Paladin is off in colour too"
 
 **What was off:** his plain sheet was another man. The game bundles `hero_res_paladin_olive.png`: a pale, blond, blue-eyed
 anime youth that the heritage tool had re-toned to olive skin and brown hair, which left a greyish, muddy face and hair.

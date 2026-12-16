@@ -6,16 +6,17 @@
 // `src/art/gear/`), set in a ring of its Eidolon's colour. Unbound Eidolons show as their card's silhouette with a "?".
 
 import { autoButton } from './autoAsk';
-import { glyphWord } from './paintedButton';
+import { menuFoot, ornateMenu } from './ornateMenu';
 import { canAutoQuest } from './sim/autoReplay';
 import { showWhenPainted } from './paintReady';
 import gearIndex from './art/gear/index.json';
 import { cardUrl, figureUrl } from './eidolonCall';
 import { eidolonById, type Eidolon } from './sim/eidolons';
-import { chooseEidolon, chosenOf } from './sim/warHorn';
+import { chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
+import { hornStateLine } from './eidolonRules';
 import type { Meta } from './sim/meta';
 import { CHAINS, chainById, type ChainDef, type PieceDef } from './sim/eidolonChainData';
-import { activeChain, chainDone, listedChains, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound } from './sim/eidolonChains';
+import { activeChain, chainDone, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound } from './sim/eidolonChains';
 import { castOf, questBattleById } from './sim/questBattles';
 import { battleWon } from './sim/questRun';
 import { heroName } from './sim/heroNames';
@@ -171,10 +172,10 @@ function pieceRow(c: ChainDef, m: Meta, onPiece?: (p: PieceDef, i: number) => vo
 
 /** The Eidolons tab: the six chains, easiest first, each as far as the save has gone. */
 export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): void {
-  list.append(el('p', 'ecnIntro', `${listedChains(m).length === 6 ? 'Six' : 'Five'} old guardians once answered the keep's War Horn. Find the pieces of a pact and the Summoner binds its Eidolon. One chain at a time.`));
+  list.append(el('p', 'ecnIntro', `Five old guardians once answered the keep's War Horn. Find the pieces of a pact and the Summoner binds its Eidolon. One chain at a time.`));
   const going = activeChain(m);
   const offer = offeredChain(m);
-  for (const c of listedChains(m)) {
+  for (const c of CHAINS) {
     const e = eidolonOf(c);
     const done = chainDone(m, c);
     const st = chainState(m, c.id);
@@ -291,26 +292,33 @@ export interface GalleryHooks {
   watch?(chain: string): void;
 }
 
+/** HORN-QUIET: the War Horn's state in the Pact Gallery, its home now it shows on no menu: its painting at its fill, how full it is, and
+ *  how it fills (`hornState` words). */
+function hornLine(m: Meta): HTMLElement {
+  const row = el('div', 'ecnHorn');
+  row.dataset.state = hornFull(m) ? 'full' : 'filling';
+  row.style.setProperty('--fill', String(Math.min(1, hornOf(m) / HORN_FULL)));
+  const art = el('span', 'ecnHornArt');
+  art.append(img(`eidolons/horn-empty.webp`, 'ecnHornEmpty'), img(`eidolons/horn-light.webp`, 'ecnHornLit'));
+  row.append(art, el('span', 'ecnHornWords', hornStateLine(hornOf(m), HORN.BOSS, HORN.FOE)));
+  return row;
+}
+
 /** The Pact Gallery: six alcoves, the bound Eidolons in theirs with their card and line, the rest as silhouettes with "?". A tap on one
  *  opens its card (a bound one may be chosen to answer the horn, and its binding watched again). */
 export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
   closePactGallery();
-  const layer = el('div', 'ecnLayer gallery');
-  const box = el('div', 'ecnGallery');
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'The Pact Gallery');
-  const head = el('div', 'ecnGHead');
-  const shut = el('button', 'ecnShut', '‹ Back');
-  shut.setAttribute('aria-label', 'Close the Pact Gallery');
-  shut.addEventListener('click', closePactGallery);
-  // (RELEASE-AUDIT-ART: the painted plate and back chevron, as the quest log's Back beside it)
-  glyphWord(shut);
-  head.append(el('h3', '', 'Pact Gallery'), shut);
-  const listed = listedChains(m);
+  const listed = CHAINS;
   const bound = listed.filter((c) => chainDone(m, c)).length;
-  box.append(head, el('p', 'ecnIntro', `${bound} of ${listed.length} Eidolons bound. The one chosen answers the War Horn when it is full.`));
+  // (LOOSE-ENDS: the standard ornate card, `#pactGallery`, as the Sanctum's other cards are; Close at its foot)
+  // (HORN-QUIET: the Eidolon Shrine's page, and the War Horn's home now it is on no menu: how full it is, how it fills, who answers it)
+  const menu = ornateMenu({ id: 'pactGallery', eyebrow: 'The Eidolon Shrine', title: 'Pact Gallery', sub: `${bound} of ${listed.length} Eidolons bound`, onClose: () => void (gallery = null) });
+  menu.card.classList.add('ecnGalleryMenu');
+  const box = menu.body;
+  box.append(el('p', 'ecnIntro', 'The one chosen fights beside you: it answers the War Horn when the horn is full in a fight.'));
+  if (hornHeld(m)) box.append(hornLine(m));
   const grid = el('div', 'ecnAlcoves');
-  for (const c of listedChains(m)) {
+  for (const c of CHAINS) {
     const e = eidolonOf(c);
     const done = chainDone(m, c);
     const a = el('button', `ecnAlcove el-${e.element}${done ? ' bound' : ''}${chosenOf(m) === e.id ? ' chosen' : ''}`);
@@ -366,14 +374,12 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
     }
     panel.scrollIntoView?.({ block: 'nearest' });
   };
-  layer.append(box);
-  layer.addEventListener('click', (ev) => ev.target === layer && closePactGallery());
-  document.body.append(layer);
-  gallery = layer;
+  menuFoot(menu, { back: { word: 'close' } });
+  gallery = menu.root;
   // (MENU-GLITCH: the gallery shows once its Eidolons' pictures are decoded, not with empty alcoves that fill in)
-  void showWhenPainted(layer);
+  void showWhenPainted(menu.root);
 }
 export function closePactGallery(): void {
-  gallery?.remove();
+  gallery?.dispatchEvent(new Event('omclose'));
   gallery = null;
 }

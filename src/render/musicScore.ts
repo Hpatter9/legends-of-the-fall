@@ -3,8 +3,8 @@
 // the fight's tension. This file is pure data and rules (no Web Audio, no DOM, no randomness), so the tests can read it.
 // Times are in beats; a loop is eight bars of four beats.
 
-/** The cinematics' tracks: the opening, the six Calamity heralds (`gorvak` is the first) and four shared moods. */
-export const SCENE_TRACKS = ['opening', 'gorvak', 'herald2', 'herald3', 'herald4', 'herald5', 'herald6', 'triumph', 'comic', 'solemn', 'spire'] as const;
+/** The cinematics' tracks: the opening, a villain's arrival and four shared moods. */
+export const SCENE_TRACKS = ['opening', 'villain', 'triumph', 'comic', 'solemn', 'spire'] as const;
 export type SceneTrack = (typeof SCENE_TRACKS)[number];
 export type Track = 'town' | 'battle' | 'boss' | SceneTrack;
 /** The tracks that do not follow a fight's tension: the town's and the cinematics'. */
@@ -198,14 +198,19 @@ const OPENING: Score = {
   drums: [],
 };
 
-/** Gorvak the Ashen: C minor, a slow heavy march: low toms on the beat, a kick, a lumbering bass and a sour two-note stab. */
-const GORVAK_CHORDS: Chord[] = [m(36), m(36), M(32), m(36), m(36), M(34), M(32), M(31)];
-const GORVAK: Score = {
+/** A light kit for the cheerful moods: kick, snare and hats, no cymbal. */
+function lightKit(bars: number): Hit[] {
+  return backbeat(bars, false).filter((h) => h.kind !== 'crash');
+}
+
+/** A villain's arrival (the armies' first marches on the keep): C minor, a slow heavy march: low toms on the beat, a kick, a lumbering bass and a sour two-note stab. */
+const VILLAIN_CHORDS: Chord[] = [m(36), m(36), M(32), m(36), m(36), M(34), M(32), M(31)];
+const VILLAIN: Score = {
   bpm: 88,
   beats: BEATS,
-  pad: pads(GORVAK_CHORDS, 24, 0.55),
-  bass: GORVAK_CHORDS.flatMap((c, bar) => [0, 1.5, 2, 3.5].map((b) => ({ t: bar * 4 + b, d: b % 2 ? 0.4 : 1.2, midi: c.root, v: b === 0 ? 1 : 0.7 }))),
-  lead: GORVAK_CHORDS.flatMap((c, bar) => (bar % 2 === 1 ? [{ t: bar * 4 + 3, d: 0.5, midi: c.root + 36, v: 0.8 }, { t: bar * 4 + 3.5, d: 0.5, midi: c.root + 37, v: 0.8 }] : [])),
+  pad: pads(VILLAIN_CHORDS, 24, 0.55),
+  bass: VILLAIN_CHORDS.flatMap((c, bar) => [0, 1.5, 2, 3.5].map((b) => ({ t: bar * 4 + b, d: b % 2 ? 0.4 : 1.2, midi: c.root, v: b === 0 ? 1 : 0.7 }))),
+  lead: VILLAIN_CHORDS.flatMap((c, bar) => (bar % 2 === 1 ? [{ t: bar * 4 + 3, d: 0.5, midi: c.root + 36, v: 0.8 }, { t: bar * 4 + 3.5, d: 0.5, midi: c.root + 37, v: 0.8 }] : [])),
   drums: Array.from({ length: BARS }, (_, bar) => [
     { t: bar * 4, kind: 'kick' as const, v: 1 },
     { t: bar * 4, kind: 'tom' as const, v: 0.8, pitch: -4 },
@@ -215,41 +220,10 @@ const GORVAK: Score = {
   ]).flat(),
 };
 
-/** A light kit for the cheerful moods: kick, snare and hats, no cymbal. */
-function lightKit(bars: number): Hit[] {
-  return backbeat(bars, false).filter((h) => h.kind !== 'crash');
-}
-
 /** Bass notes `[beat, length]` on each chord's root, repeated each bar. */
 const bassOn = (chords: Chord[], pattern: [number, number][], v = 0.85): Note[] =>
   chords.flatMap((c, bar) => pattern.map(([b, d], i) => ({ t: bar * 4 + b, d, midi: c.root, v: i === 0 ? v : v * 0.75 })));
 
-// herald 2, the bramble: A phrygian, a slow creeping march, thorny off-beat stabs
-const H2: Chord[] = [m(33), M(34), m(33), m(28), m(33), M(34), M(36), m(33)];
-const HERALD2: Score = {
-  bpm: 76, beats: BEATS, pad: pads(H2, 24, 0.5), bass: bassOn(H2, [[0, 1.5], [2, 0.8], [3, 0.8]]),
-  lead: H2.flatMap((c, bar) => [1.5, 3.5].map((b) => ({ t: bar * 4 + b, d: 0.3, midi: c.root + 36 + (bar % 2), v: 0.7 }))),
-  drums: Array.from({ length: BARS }, (_, bar) => [{ t: bar * 4, kind: 'tom' as const, v: 0.8, pitch: -2 }, { t: bar * 4 + 2, kind: 'tom' as const, v: 0.6, pitch: -5 }, { t: bar * 4 + 3, kind: 'hat' as const, v: 0.5 }]).flat(),
-};
-// herald 3, the demon lord: B minor, quick and crowded, imps scampering over a gallop
-const H3: Chord[] = [m(35), M(31), M(38), M(33), m(35), M(31), m(28), M(33)];
-const HERALD3: Score = { bpm: 126, beats: BEATS, pad: pads(H3, 24, 0.5), bass: gallop(H3), lead: arps(H3, 36, 0.65), drums: backbeat(BARS, true) };
-// herald 4, the wall that walks: F minor, very slow, every step a kick
-const H4: Chord[] = [m(29), m(29), M(25), m(29), m(29), M(32), M(25), M(24)];
-const HERALD4: Score = {
-  bpm: 66, beats: BEATS, pad: pads(H4, 24, 0.55), bass: bassOn(H4, [[0, 2], [2, 2]], 1),
-  lead: H4.flatMap((c, bar) => (bar % 4 === 3 ? [{ t: bar * 4 + 2, d: 2, midi: c.root + 36, v: 0.7 }] : [])),
-  drums: Array.from({ length: BARS }, (_, bar) => [{ t: bar * 4, kind: 'kick' as const, v: 1 }, { t: bar * 4, kind: 'tom' as const, v: 0.9, pitch: -9 }, { t: bar * 4 + 2, kind: 'kick' as const, v: 0.9 }, { t: bar * 4 + 2, kind: 'tom' as const, v: 0.8, pitch: -9 }]).flat(),
-};
-// herald 5, the last flame: G minor, a rising, burning drive
-const H5: Chord[] = [m(31), M(27), M(34), M(29), m(31), M(27), m(24), M(26)];
-const HERALD5: Score = { bpm: 108, beats: BEATS, pad: pads(H5, 24, 0.5), bass: bassOn(H5, [[0, 0.9], [1, 0.4], [1.5, 0.4], [2, 0.9], [3, 0.4], [3.5, 0.4]]), lead: arps(H5, 36, 0.7), drums: backbeat(BARS, true) };
-// herald 6, the end of all roads: E minor, grand and heavy, a gallop with toms
-const H6: Chord[] = [m(40), M(36), M(43), M(38), m(40), M(36), M(41), M(35)];
-const HERALD6: Score = {
-  bpm: 116, beats: BEATS, pad: pads(H6, 24, 0.6), bass: gallop(H6), lead: arps(H6, 36, 0.7),
-  drums: [...backbeat(BARS, false), ...[3, 7].flatMap((bar) => [0, 1, 2, 3].map((i) => ({ t: bar * 4 + 3 + i * 0.25, kind: 'tom' as const, v: 0.8, pitch: -i * 3 })))],
-};
 // triumph: C major, bright and broad, a fanfare over a light kit
 const TR: Chord[] = [M(36), M(43), m(33), M(41), M(36), M(43), M(41), M(43)];
 const TRIUMPH: Score = {
@@ -276,7 +250,7 @@ const SP: Chord[] = [M(38), M(43), m(35), M(40), M(38), M(43), M(41), M(45)];
 const SPIRE: Score = { bpm: 98, beats: BEATS, pad: pads(SP, 24, 0.5), bass: bassOn(SP, [[0, 0.9], [1, 0.4], [2, 0.9], [3, 0.4]]), lead: arps(SP, 36, 0.6), drums: lightKit(BARS) };
 
 export const SCORES: Record<Track, Score> = {
-  town: TOWN, battle: BATTLE, boss: BOSS, opening: OPENING, gorvak: GORVAK, herald2: HERALD2, herald3: HERALD3, herald4: HERALD4, herald5: HERALD5, herald6: HERALD6, triumph: TRIUMPH, comic: COMIC, solemn: SOLEMN, spire: SPIRE,
+  town: TOWN, battle: BATTLE, boss: BOSS, opening: OPENING, villain: VILLAIN, triumph: TRIUMPH, comic: COMIC, solemn: SOLEMN, spire: SPIRE,
 };
 
 /* ------------------------------------------------------------------ the mix */
@@ -294,7 +268,7 @@ export function stemLevels(track: Track, t: number): Record<Stem, number> {
 }
 
 /** The loudness (RMS, 0 to 1) each track is baked to with every stem at full level; `MUSIC_LEVEL` in `sound.ts` sits on top. */
-export const TRACK_RMS: Record<Track, number> = { town: 0.1, battle: 0.24, boss: 0.26, opening: 0.1, gorvak: 0.2, herald2: 0.2, herald3: 0.22, herald4: 0.22, herald5: 0.22, herald6: 0.24, triumph: 0.17, comic: 0.14, solemn: 0.1, spire: 0.17 };
+export const TRACK_RMS: Record<Track, number> = { town: 0.1, battle: 0.24, boss: 0.26, opening: 0.1, villain: 0.2, triumph: 0.17, comic: 0.14, solemn: 0.1, spire: 0.17 };
 
 /** How much each stem is trimmed in the bake so they sit in balance (measured: the drums and bass baked far louder than the pads). */
 export const STEM_TRIM: Record<Track, Record<Stem, number>> = {
@@ -302,12 +276,7 @@ export const STEM_TRIM: Record<Track, Record<Stem, number>> = {
   battle: { pad: 2.4, bass: 0.75, lead: 1, drums: 0.5 },
   boss: { pad: 2.4, bass: 0.75, lead: 1.5, drums: 0.45 },
   opening: { pad: 1.5, bass: 0.6, lead: 1, drums: 1 },
-  gorvak: { pad: 2.4, bass: 0.75, lead: 1.2, drums: 0.5 },
-  herald2: { pad: 2.4, bass: 0.75, lead: 1.2, drums: 0.6 },
-  herald3: { pad: 2.4, bass: 0.75, lead: 1, drums: 0.5 },
-  herald4: { pad: 2.4, bass: 0.7, lead: 1.2, drums: 0.5 },
-  herald5: { pad: 2.4, bass: 0.75, lead: 1, drums: 0.5 },
-  herald6: { pad: 2.4, bass: 0.75, lead: 1, drums: 0.5 },
+  villain: { pad: 2.4, bass: 0.75, lead: 1.2, drums: 0.5 },
   triumph: { pad: 1.8, bass: 0.7, lead: 1, drums: 0.5 },
   comic: { pad: 1.5, bass: 0.7, lead: 1, drums: 0.5 },
   solemn: { pad: 1.5, bass: 0.6, lead: 1, drums: 1 },

@@ -35,11 +35,30 @@ export interface StarterPack {
   heroes: readonly [string, string, string];
 }
 
-/** The two packs every new save is offered, in the order the pick screen shows them. */
+/** The three groups every new save is offered, in the order the pick screen shows them. KING-FIRST 4 (the owner: "3 groups of set heroes ...
+ *  the three in each group to come from one family like 3 undead, 3 samurai, 3 monsters"; docs/design/king-first.md section 9): each is three
+ *  plain, pullable heroes of one family, none earned by content. */
+// (KING-FIRST 7, the owner's call: "Let's do Holy, Frontier and Knightly. This will give a nice variety for starting options." Three of one family
+// each, simple heroes for a first run, so each family's perk works from the first fight. Knightly has no hero who fights from the back and
+// Frontier none who holds the front: their banner-bearer and their beastmaster's beast stand in. Every group holds a Guardian or a Marksman
+// for the Orc Warband and a Warden or a Support for the Undead Legion, the first two armies' weaknesses (`armyWeakness.ts`).)
 export const FIXED_PACKS: readonly StarterPack[] = [
+  { id: 'holy', name: 'The Holy', line: 'Faith under arms: a paladin at the front, an inquisitor\'s fire, a cleric to keep them standing.', chips: ['Shield', 'Fire', 'Prayer'], heroes: ['paladin', 'inquisitor', 'cleric'] },
+  { id: 'frontier', name: 'The Frontier', line: 'From the edge of the map: a beastmaster and his beast, a sellsword, and a ranger\'s long bow.', chips: ['Beast', 'Blade', 'Bow'], heroes: ['beastmaster', 'mercenary', 'ranger'] },
+  { id: 'knightly', name: 'The Knightly', line: 'The old oaths: a knight, a minotaur sworn to the keep, and the banner they rally to.', chips: ['Sword', 'Horns', 'Banner'], heroes: ['knight', 'minotaur', 'banneret'] },
+];
+
+/** The packs and groups offered before (the two packs until KING-FIRST 4, the Samurai, the Restless Dead and the Yokai until KING-FIRST 7): the
+ *  saves that took one keep its heroes, and what asks only for starter heroes (the Eidolon chains' battles) still casts from them. */
+export const FORMER_PACKS: readonly StarterPack[] = [
   { id: 'swordShield', name: 'Sword and Shield', line: 'Steel up front, a bow behind: hold the line and shoot past it.', chips: ['Shield', 'Sword', 'Bow'], heroes: ['knight', 'samurai', 'archer'] },
   { id: 'bladeSpell', name: 'Blade and Spell', line: 'Pikes to hold them, a quick blade to cut them, fire to finish them.', chips: ['Pike', 'Blade', 'Spell'], heroes: ['peasant', 'kunoichi', 'wizard'] },
+  { id: 'samurai', name: 'The Samurai', line: 'Steel and discipline: a sword at the front, a shadow at the flank, a drum to drive them on.', chips: ['Katana', 'Kunai', 'Taiko'], heroes: ['samurai', 'kunoichi', 'warDrummer'] },
+  { id: 'restlessDead', name: 'The Restless Dead', line: 'They do not stay down: two walls that cheat death, and a plague that spreads.', chips: ['Claws', 'Wraps', 'Plague'], heroes: ['shambler', 'mummy', 'plagueDoctor'] },
+  { id: 'yokai', name: 'The Yokai', line: 'Monsters of the night parade: a mountain spirit at the front, a fox of tricks, a gaze of stone behind.', chips: ['Staff', 'Foxfire', 'Gaze'], heroes: ['yamabushi', 'kitsune', 'gorgon'] },
 ];
+/** Every hero a save may have started with: the groups now and the packs before (what the "starter heroes only" rules mean). */
+export const STARTER_HEROES: readonly string[] = [...new Set([...FIXED_PACKS, ...FORMER_PACKS].flatMap((p) => p.heroes))];
 
 export const STARTER_PACKS = FIXED_PACKS.length;
 export const PACK_SIZE = 3;

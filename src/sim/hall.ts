@@ -4,8 +4,8 @@
 //   awakened steps): the Guardians, Bulwarks, Wardens and Supports health; the Blades, Vanguards, Beasts and Gunners attack; the Assassins,
 //   Marksmen and Tricksters crit; the Casters and Arcanists skill charge. Each stat is capped (`HALL_CAP`), so a full collection gives about
 //   +9% health, +8% attack, +3% crit and +6% charge (the measure took them down a quarter from the first draft). It is added to every hero's lasting stats (`heroStats`), so it counts wherever those do:
-//   the army runs, the daily, the Last Stand and the quests, but not a duel (`withoutHall`: it would lift the duels past their band); a run
-//   whose heroes start bare, the Calamity's, reads none of it.
+//   the army runs, the daily and the quests, but not a duel (`withoutHall`: it would lift the duels past their band); a run
+//   whose heroes start bare, reads none of it.
 // - TRAIT SETS: every hero of a trait owned completes its set, once: stones, crowns and a title (`claimSets`).
 // - RESTED HEROES: a hero who sat out the last three army runs earns half again the XP in its next one (`restedXp`), a nudge to rotate.
 //
@@ -15,6 +15,7 @@ import type { EquipStats } from './equipment';
 import { heroRank, type Meta } from './meta';
 import { traitsOf, TRAITS, membersOf, type Trait } from './traits';
 import { ALL_HEROES } from './units';
+import { featureOpen } from './castleGates';
 import { PULL_HEROES } from './unlockRules';
 
 /** The switch (the tools and the recorded fights turn it off); `force` is a measure's own Hall, in place of the save's (`--hall-table`). */
@@ -52,6 +53,8 @@ export function hallBonus(m: Meta): HallBonus {
   const out: HallBonus = { hp: 0, atk: 0, crit: 0, charge: 0 };
   if (!HALL.on) return out;
   if (HALL.force) return { ...HALL.force };
+  // (CASTLE-GATES: the Hall lends nothing before the Hall of Heroes stands)
+  if (!featureOpen(m, 'heroes')) return out;
   for (const k of new Set(m.unlocked)) {
     const l = lentBy(m, k);
     if (l) out[l.stat] += l.share;

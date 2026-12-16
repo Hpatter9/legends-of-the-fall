@@ -121,10 +121,10 @@ export function setFormations(b: Battle, on: boolean, pick?: Formation): void {
 /** The placed heroes a formation is read from: the player's own, not their summons. */
 const placed = (b: Battle) => b.units.filter((u) => u.alive && u.side === 'hero' && UNITS[u.def]?.side === 'hero' && !UNITS[u.def].summon);
 
-/** As the fight begins: the shape the heroes stand in, if the fight has the formations on (and it is not the Last Stand). */
+/** As the fight begins: the shape the heroes stand in, if the fight has the formations on. */
 export function startFormation(b: Battle): void {
   b.formation = undefined;
-  if (!b.formationsOn || b.stand) return;
+  if (!b.formationsOn) return;
   b.formation = formationOf(b.board.d, placed(b).map((u) => ({ id: u.id, kind: u.def, u: u.u, v: u.v })), b.formationPick);
 }
 

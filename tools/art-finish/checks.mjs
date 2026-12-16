@@ -24,7 +24,7 @@ page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.addInitScript(() => {
   localStorage.setItem('legends.settings', JSON.stringify({ music: 0, effects: 0, cinematics: false, quips: false }));
-  localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
+  localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
 });
 const shot = async name => { await page.waitForTimeout(250); await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled' }); };
 const decoded = selector => page.locator(selector).evaluateAll(async images => {
@@ -39,42 +39,6 @@ try {
   for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
     if (process.env.ART_CASE && process.env.ART_CASE !== String(width)) continue;
     await page.setViewportSize({ width, height });
-    if (process.env.ART_SCENE === 'maps') {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.evaluate(() => window.__artFinish.map());
-      assert.ok(await decoded('.rsSupplies img'));
-      await shot(`expedition-${width}`);
-      results.push({ width, height, distinctPennants: 3, provisions: true });
-      console.log('map capture passed', width);
-      continue;
-    }
-    for (const who of ['pilgrim', 'deserter', 'cartographer']) {
-      await page.evaluate(w => window.__artFinish.camp(w), who);
-      assert.equal(await page.locator('.rtTravellerPortrait').count(), 1);
-      assert.ok(await decoded('.rtTravellerPortrait'));
-      assert.equal(await page.locator('.rtTraveller').evaluate(e => e.scrollWidth > e.clientWidth), false);
-      await shot(`traveller-${who}-${width}`);
-    }
-    await page.evaluate(() => window.__artFinish.camp('pilgrim', true));
-    assert.ok(await decoded('.rtTravellerPortrait'));
-    await shot(`traveller-return-${width}`);
-    if (process.env.ART_SCENE === 'portraits') {
-      results.push({ width, height, portraits: 3, returnedPortrait: true });
-      console.log('portrait captures passed', width);
-      continue;
-    }
-    await page.evaluate(() => window.__artFinish.map());
-    assert.equal(await page.locator('.rsSupplies .dmPennant').count(), 3);
-    assert.ok(await decoded('.rsSupplies img'));
-    assert.equal(await page.locator('.rsSupplies .dmPennant img').evaluateAll(images => new Set(images.map(im => im.src)).size), 3);
-    await shot(`expedition-${width}`);
-    await page.locator('.rsSupplies .dmPennant').first().click();
-    assert.ok((await page.locator('#expeditionOath').textContent()).includes('Oath of Iron'));
-    await shot(`oath-info-${width}`);
-    await page.locator('#expeditionOath').getByRole('button', { name: 'Close', exact: true }).click();
-    await page.evaluate(() => window.__artFinish.shop());
-    assert.ok(await decoded('.rtProvisionShop'));
-    await shot(`provisions-shop-${width}`);
     await page.evaluate(() => window.__artFinish.equipment());
     await page.getByRole('tab', { name: 'Equipment', exact: true }).click();
     await page.locator('.eqDoll').scrollIntoViewIfNeeded();
@@ -104,7 +68,7 @@ try {
       }
     }
     await shot(`painted-effects-${width}`);
-    results.push({ width, height, portraits: 3, returnedPortrait: true, distinctPennants: 3, emptySlots: 7, treants: 3, hurtFrames: 3, spellForms: 3, spellFrames: 6, simulationUnchanged: true });
+    results.push({ width, height, emptySlots: 7, treants: 3, hurtFrames: 3, spellForms: 3, spellFrames: 6, simulationUnchanged: true });
     console.log('passed', width);
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });

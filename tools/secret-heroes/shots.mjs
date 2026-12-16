@@ -1,16 +1,17 @@
 // Screenshots of the secret heroes and the hero quests (SECRET-HEROES) at the three phone sizes, and a check that no page shows a secret
-// hero's name: the All heroes list and a secret's sheet, the Recruit tab's collection, the party screen, the codex; then the tale of the
+// hero's name: a secret's sheet, the Recruit tab's collection, the party screen, the codex; then the tale of the
 // Fold: Old Maud's offer on the board and her card, the quest battle's story with the stranger, the deploy, and the hand-in with Vuk's
 // reveal. `npm run web`, then `node tools/secret-heroes/shots.mjs [port] [WxH]`; pictures go to docs/samples/secret-*.png and
 // docs/samples/hero-quest-*.png.
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const port = Number(process.argv[2] ?? 9091);
 const only = process.argv[3];
 const server = serve('out/web', port);
-const launch = () => chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
+const launch = () => chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
 const HEROES = ['knight', 'samurai', 'archer', 'kunoichi', 'wizard', 'peasant', 'cleric', 'paladin'];
 const rec = () => ({ waves: 15, best: 15, won: 15, clears: 1, stars: { 15: 3 } });
 const ARMIES = Object.fromEntries(['orcs', 'undead', 'beasts'].map((a) => [a, rec()]));
@@ -79,13 +80,8 @@ for (const [w, h] of SIZES) {
     const { ctx, page } = await boot(w, h, { active: [], offers: [], done: [] });
     await heroesTab(page);
     await page.waitForTimeout(1200);
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(800);
-    await page.evaluate(() => { const r = document.querySelector('.rosHead'); const box = r?.closest('#hmSheetBox') ?? r?.parentElement; if (r && box) box.scrollTop = r.offsetTop - 8; });
-    await page.waitForTimeout(300);
-    await shot(page, 'secret-roster', w);
-    await noLeak(page, `${w} roster`);
-    await page.evaluate(() => document.querySelector('.rosRow.secret').click());
+    // (a secret's sheet: Vuk, the werewolf, not yet won)
+    await page.evaluate(() => window.__game.home.openSheet('werewolf'));
     await page.waitForTimeout(600);
     await shot(page, 'secret-sheet', w);
     await noLeak(page, `${w} sheet`);

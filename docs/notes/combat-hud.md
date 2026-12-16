@@ -40,7 +40,7 @@ The owner's words: "Make sure there isn't any overlap in menus, icons, bars and 
 ### The probe
 
 `node tools/combat-hud/probe.mjs [--shots <prefix>]` after `npm run web` (`ROOT=` another build, `SIZES=393` for one size). It plays real
-fights in the built page at 393x852, 360x780 and 412x915, with a party of five (an army run) and of eight (the Calamity), at the fight's
+fights in the built page at 393x852, 360x780 and 412x915, with a party of five (an army run), at the fight's
 start, mid-fight with a toast showing (the game's own toast, the deploy helpers' unlock lines told again), a boss wave with a toast, just
 after a tap on the tactic button, and an ultimate's moment. At each it measures every part of the fight screen (the top bar's hearts, gold,
 clock, buttons, status line and version; the mana, the spell orbs, Auto, the War Horn; the tactic button and its word; the boss, twist and
@@ -54,10 +54,9 @@ screen on purpose.
 
 | Where | What overlapped |
 |---|---|
-| Every size, mid-fight and boss | A toast's lane (118 px down) lay on the top bar's gold, clock and mute button at 393 and 360, and on the spell orbs and Auto at 412 and in the Calamity |
+| Every size, mid-fight and boss | A toast's lane (118 px down) lay on the top bar's gold, clock and mute button at 393 and 360, and on the spell orbs and Auto at 412 |
 | Every size, boss wave | The boss's bar started 2 px inside the spell row (mana, orbs, Auto), and ran under the tactic button (54 x 24 px) |
-| Boss wave, Calamity start | A quip's bubble on the orbs, Auto, the boss's bar, the tactic button and the Calamity's twist banner (232 x 42 px) |
-| Calamity mid-fight | The toast over the twist banner |
+| Boss wave | A quip's bubble on the orbs, Auto, the boss's bar and the tactic button |
 
 The full list is in the probe's output; the shots are `docs/samples/combat-hud/before-<party>-<scene>-<w>.png`.
 
@@ -90,7 +89,7 @@ the board (the only pennant icon is the Advance tactic's, on the button). What r
 a dark plate 32 px wide and 12 px deep. At the fight camera's zoom that dark block with a green stripe on top, wider than the little sprite
 under it, looks like a flag flown over each hero. A foe has only its single red bar, which is why only the heroes seemed to carry them.
 
-The tall black-and-red pole seen on the Calamity's first map is not one either: it is a shrine tile (the land's terrain, the "Holy
+The tall black-and-red pole seen on some boards is not one either: it is a shrine tile (the land's terrain, the "Holy
 ground" blessing), standing on the board, not on a fighter.
 
 It carries useful information (who is hurt, who is close to a skill or an ultimate, at a glance over the board), so it stays, made subtle:
@@ -115,8 +114,7 @@ row rather than off the screen). With the War Horn in the row (held once an Eido
 one; no save casts more, so there is no six-spell row), the row is too wide at 393 and 360 across: Auto drops to a second line, 148 to
 196 px down. `layout` (`main.ts`) put the boss's bar under a row it took to be always one line high (`ORBS_ROW`, 48 px), at 148 px: Auto
 lay on the bar's left end, 48 x 34 px. At 412 across the row fits on one line. The phone's height does not matter (360x640 the same). It
-happened in every mode with a boss's bar: an army's boss, the Calamity's map boss and an Eidolon's trial (the Last Stand draws its foes'
-bars on the board and has no bar to cover). The 0.373 probe missed it because its save had no Eidolon bound (no horn) and three spells.
+happened in every mode with a boss's bar: an army's boss and an Eidolon's trial. The 0.373 probe missed it because its save had no Eidolon bound (no horn) and three spells.
 
 ### The fix
 
@@ -139,18 +137,17 @@ bars on the board and has no bar to cover). The 0.373 probe missed it because it
 
 ### The probe
 
-`tools/combat-hud/probe.mjs` now also plays boss waves with 2, 3 and 4 spells, with and without the War Horn, in an army, at the
-Calamity's map boss (the map's boss spot entered through its own view) and in Nivra's trial (as practice, the same fight), at
+`tools/combat-hud/probe.mjs` now also plays boss waves with 2, 3 and 4 spells, with and without the War Horn, in an army and in Nivra's trial (as practice, the same fight), at
 393x852, 360x780, 412x915, 360x640 and 393x852 with a 24 px top safe-area inset (put on the top bar by hand: a desktop browser's inset is
 0: every rule of the page's sheets that reads `env(safe-area-inset-top)` is given 24 px). It waits for the fonts. A boss case with no boss's bar on the screen counts as a failure, so the probe cannot pass by missing the bar.
 `KITS=boss` runs only the boss cases; `SIZES=393,360640,393s` picks sizes.
 
 - Before (main at 0.373.0, the boss cases, `KITS=boss`): 17 overlaps. `auto x bossBar (48x34 px)` 12 times: four spells and the horn at
-  393x852, 360x780, 360x640 and 393 with the inset, in the army, the Calamity and the trial (never at 412). `tactic x quip` 4 times and
+  393x852, 360x780, 360x640 and 393 with the inset, in the army and the trial (never at 412). `tactic x quip` 4 times and
   `toast x quip` once, all at 360x640.
 - After: every case, 0.373's moments and the boss cases at all five sizes (85 in all), 0 overlaps.
 - Shots (2x, 256 colours), the boss cases: `docs/samples/combat-hud/bossbar-before-<case>-boss-<w>.png` and `bossbar-after-...`
-  (`<case>` is `5` for the army, `8` for the Calamity, `trial`, with `-<n>sp[-horn]` for the kit; `<w>x640` the short phone, `<w>s` the
+  (`<case>` is `5` for the army, `trial`, with `-<n>sp[-horn]` for the kit; `<w>x640` the short phone, `<w>s` the
   inset). The owner's case: `bossbar-before-5-4sp-horn-boss-393.png` against `bossbar-after-5-4sp-horn-boss-393.png`.
 
 ### Checks (BOSS-BAR)

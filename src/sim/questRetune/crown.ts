@@ -1,4 +1,4 @@
-// The retune of the Crown's quests (QUESTS-3, Q4): the ruler's Royal charges, the spoils of war, the voice in the rift and Duchess's
+// The retune of the Crown's quests (QUESTS-3, Q4): the ruler's Royal charges, the spoils of war and Duchess's
 // asks, each with a harder goal and riders, their stories, givers, needs and ids kept. Only the lines that named the old count or the
 // pay are written again. Pure data (`../questData.ts` has the shape).
 
@@ -28,30 +28,6 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     going: 'The cooks have drawn up a menu with a line left blank for every victory. They are running out of paper.',
     done: ['A cup for every victory, and the table groaned. One of the ambassadors wept into the soup. The tomes are from the royal library, which nobody reads.'],
   },
-  royalLongNight: {
-    stars: 4,
-    length: 'long',
-    goal: { kind: 'standWave', n: 30 },
-    goals: [{ kind: 'holdLine', n: 3 }],
-    steps: ['Reach wave 30 of the Last Stand', 'Hold the line three times'],
-    within: 6,
-    text: 'Reach wave 30 of the Last Stand, and hold the line at an act\'s end 3 times, within 6 days',
-    offer: ['By my word: the keep is mine, and they come for me there. Hold them thirty waves, room by room, and stand your ground at the end of three of those rooms, all within the week. Then I shall sleep the long night through for the first time since the crown was put on me.'],
-    going: 'I lie awake counting waves, and I have reached eleven in my head. The week is running. You must do better than my head.',
-    done: ['You held, and held again, and the night passed over me like a quiet river. I slept. I dreamt of nothing at all, which is the finest thing a ruler can dream.'],
-  },
-  royalRift: {
-    stars: 4,
-    length: 'long',
-    goal: { kind: 'calClear', n: 2, flawless: true },
-    goals: [{ kind: 'calGuardian', n: 3, map: 3 }],
-    steps: ['Clear the Calamity twice, no hero lost', 'Fell 3 guardians, third map on'],
-    text: 'Clear the Calamity twice with no hero falling at the end, and fell 3 guardians on the third map or later',
-    offer: [
-      'There is a tear in my realm, and things come out of it that have no business in a kingdom.',
-      'By my word: walk it end to end twice, and bring every one of yours home from the last door. Fell three of its deeper guardians on the way. I do not care how; I care that it is done, and that my people hear it was.',
-    ],
-  },
   royalTreasury: {
     stars: 3,
     length: 'long',
@@ -74,16 +50,6 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
       'Those of the blood ride with you. I watch them more than I admit.',
       'One day one of them may sit where I sit. By my word, show me which, eight times on the hard roads, the best of the field, and have them take down two bosses besides. Then I shall know whom to teach the weight of this chair.',
     ],
-  },
-  royalThrone: {
-    stars: 4,
-    length: 'short',
-    goal: { kind: 'standRoom', n: 4, held: true },
-    goals: [{ kind: 'standWave', n: 25 }],
-    steps: ['Reach the throne room, line held', 'Reach wave 25 of the Last Stand'],
-    text: 'Reach the throne room in a run of the Last Stand, having held the line on the way, and reach wave 25',
-    offer: ['They will drive us back to my throne one day. When they do, I want to have held every room I could on the way, reached the last with my guard about me, and stood a good long while in it. By my word: show me that it can be done.'],
-    done: ['You held, and held, and stood in my hall twenty-five waves deep. I have never sat in my chair more gladly. Keep the cushion; it is a very good cushion.'],
   },
   royalLastKeep: {
     stars: 5,
@@ -149,54 +115,6 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     done: ['Three hundred delivered, the wrong way. The contract has burst into flames, in triplicate. Somewhere below, a creditor is having a very bad day. Your fee, from the escrow.'],
   },
 
-  // ---- the voice in the rift ----
-  riftWait: {
-    stars: 2,
-    length: 'chain',
-    goal: { kind: 'calGuardian', n: 3, map: 2 },
-    text: 'Fell 3 Calamity guardians on the second map or later',
-    offer: ['the first was a door. you knocked. good.', 'there is a second door. it is heavier, and it has brothers. wait for each, and when it opens, go through. do not look at what holds it.'],
-  },
-  riftNow: {
-    stars: 4,
-    length: 'chain',
-    goal: { kind: 'calGuardian', n: 2, map: 4, flawless: true },
-    text: 'Fell 2 Calamity guardians on the fourth map or later with no hero falling',
-    offer: ['now.', 'the fourth door, and the ones after it. all of you through, all of you out, twice. if one stays, it keeps them. it has kept so many. it is lonely.'],
-    done: ['all of you, both times. it is angry. it is less lonely, being angry.', 'it says your names now. i am sorry. here.'],
-  },
-  riftNames: {
-    stars: 2,
-    length: 'short',
-    goal: { kind: 'ults', n: 12, mode: 'calamity', ultsIn: 2 },
-    text: 'Fire 12 ultimates in Calamity fights, at least 2 in one fight',
-    offer: ['it hears your heroes when they shout their great words. it learns the words. it says them back in the night, wrong.', 'shout more. louder, and two together, so it hears how they are meant to sound. teach it the right way, so it stops getting them wrong.'],
-  },
-  riftHunger: {
-    stars: 3,
-    length: 'long',
-    goal: { kind: 'kills', n: 500, mode: 'calamity' },
-    within: 5,
-    text: 'Fell 500 foes in Calamity fights, within 5 days',
-    offer: ['it is hungry. it eats the things that come out of it, if they fall near enough.', 'feed it five hundred, and quickly, before it wakes again. then it will sleep, and while it sleeps the edges close a little.'],
-  },
-  riftTwin: {
-    stars: 3,
-    length: 'long',
-    goal: { kind: 'duos', n: 20, mode: 'calamity', most: 3 },
-    text: 'Set off 20 duo combos in Calamity fights, with three heroes or fewer',
-    offer: ['it splits things. friends. families. the edges of the world. it does not know what to do with two who strike as one.', 'show it. again and again, with only a few of you, so it cannot say it was the crowd. it needs to learn that some things do not come apart.'],
-  },
-  riftLast: {
-    stars: 5,
-    length: 'chain',
-    goal: { kind: 'calGuardian', n: 2, map: 6, lowHp: true },
-    goals: [{ kind: 'calClear', n: 2 }],
-    steps: ['Fell the last guardian twice, bleeding', 'Clear the Calamity twice'],
-    text: "Fell the Calamity's last guardian twice, each time with a hero left on a quarter of their health or less, and clear the Calamity twice",
-    offer: ['the last door is Karnok. he is what the hunger looks like when it stands up.', 'you will win. you will win bleeding. you will have to do it twice. that is the price. i am telling you so you are not surprised.'],
-    going: 'bleed a little. not too much. then again.',
-  },
 
   // ---- Duchess ----
   duchessHatEmergency: {

@@ -5,10 +5,9 @@ The owner: "The Eidolon horn should be given to the player after earning an Eido
 
 ## What changed
 
-- **Before the first Eidolon is bound, the horn does not exist for the player.** No horn in the fight's spell orbs row, none in the Last
-  Stand's orbs, none beside the stones on the camp's top bar (`EidolonCall.refresh` / `refreshCamp` hide both `HornView`s while
+- **Before the first Eidolon is bound, the horn does not exist for the player.** No horn in the fight's spell orbs row, none beside the stones on the camp's top bar (`EidolonCall.refresh` / `refreshCamp` hide both `HornView`s while
   `hornHeld` is false; hidden from construction). It fills nothing: `addHorn` adds nothing until the horn is held, so the wave card has no
-  "War Horn +100" line (`hornLine` of a zero gain is none) and the Last Stand's run adds nothing. There were no tips about the horn to hide.
+  "War Horn +100" line (`hornLine` of a zero gain is none). There were no tips about the horn to hide.
 - **Askel's binding gives it.** Two beats follow the seal in `ASKEL_BINDING` (`sim/eidolonChainData.ts`, new `BindingBeatKind`s `horn` and
   `hornFull`): the Summoner hands over the War Horn of the first kings ("He asks for a horn, and the keep has one ... it called this hound
   to the hunt for a hundred years, and it has hung silent above this altar since the pacts broke. It is yours now."), its painting rising

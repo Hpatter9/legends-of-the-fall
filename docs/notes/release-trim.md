@@ -30,7 +30,7 @@ The owner, before the release: "Let's remove the assault mode. It doesn't work w
 - The battle's field hooks (`fieldHooks`, `Battle.field`) and their branches go, as do the trait perks' field branches, the big field's
   walks in `path.ts` and the siege ladder in `board.ts`.
 - Every branch removed was one an ordinary fight never took (`b.field` was always absent). The fingerprint of whole ordinary fights
-  (`node tools/status-fx/logs.mjs`: eleven scenarios, from field fights to the Calamity) is the same before and after, hash for hash.
+  (`node tools/status-fx/logs.mjs`: eleven scenarios, field fights among them) is the same before and after, hash for hash.
 - The three looks helpers the boards borrowed from the field (`hash`, `noise`) moved to `render/tileNoise.ts`, unchanged.
 
 **The Drill Yard went with it.** It was a castle building whose two rooms only drilled the Assault's recruits. Its card, plot, painting,
@@ -137,3 +137,5 @@ the same, give or take four bytes. The hold sheets stay, since the battlefields 
   `audio-beds`, `hold-sound` (its four checks that still apply) and the full suite.
 - The ordinary-fight fingerprint, unchanged.
 - The 0.613 save in the page, and the War Room, Settings and the castle at 393 x 852, 360 x 780 and 412 x 915.
+
+**Since DEV-PAGE ([dev-page.md](dev-page.md)):** the Developer page is back, at the owner's word, behind one switch (`DEV_PAGE` in `src/settings.ts`), with its crowns, shards and stones and an Unlock all Eidolons; Build Town, Try an Assault and `?eidolons=all` stay gone.

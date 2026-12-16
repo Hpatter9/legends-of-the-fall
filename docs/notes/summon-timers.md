@@ -8,8 +8,7 @@ decoys stay short and end with the wave.
 
 - **A timer of fighting time.** A hero's summon or shape lasts a timer that runs while a fight runs. It is a time on the fight's clock
   (`Unit.expires` with its full length in the new `Unit.life`; for the shapes, `kx.wolfUntil`/`wolfMs`, `kx.moon`/`moonMs`,
-  `kx.tree.until`/`ms`, `kx.guise.until`/`ms`, `form.until`/`ms`), so it waits between waves by itself. The Last Stand's waves are one fight,
-  so there it simply runs on.
+  `kx.tree.until`/`ms`, `kx.guise.until`/`ms`, `form.until`/`ms`), so it waits between waves by itself.
 - **The timers** (`TIMER`; each stretched by the `dur` talent as before):
 
   | Who | What | Was | Now |
@@ -107,7 +106,7 @@ lasted 6s), and a hero Kitsune's guise lifts her attack by at most x1.3 (`GUISE_
 Swordsman. The five `...Others` scenarios leave them out; they were recorded on main's code before this work and did not move.
 
 These scenarios changed: `field30`, `bosses`, `spells`, `heroes10` and `heroes30` (each has one of the seven at level 10 or more).
-These did not move: `field1`, `armyFoes`, `lands`, `army`, `daily`, `tower`, `stand`, `calamity`, `heroes1` and the five `...Others`.
+These did not move: `field1`, `armyFoes`, `lands`, `army`, `daily`, `tower`, `heroes1` and the five `...Others`.
 `ailment-logs.json` (the ailments-off proof) moved for `field30`, `bosses`, `armyFoes` and `spells`; the rest kept their hashes.
 
 ## Tests

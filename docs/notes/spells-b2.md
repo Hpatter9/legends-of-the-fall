@@ -12,7 +12,7 @@ carry on. The words on screen are the new names.
 
 | Hero | Skill 1 | Skill 2 (and its revive face) | Ultimate |
 | --- | --- | --- | --- |
-| Cleric | **Guiding Bolt** (key Smite): renamed | **Prayer of Healing** (Benediction): renamed. Revive: **Revivify** | **Spirit Guardians** (key Divine Intervention, so the painted look carries on): an aura round her for **10 s**, reach **3** (`toolkit/auras.ts`). Foes inside take 0.35 of her attack, times the ultimate's strength, each second, and are slowed. Friends inside heal **8%** of their health, times the strength, each second. The friends inside as it rises are cleansed. It replaces Divine Intervention's heal of the whole team. The design said 8 s, reach 2 and 2%; it was tuned up for the Last Stand (below). |
+| Cleric | **Guiding Bolt** (key Smite): renamed | **Prayer of Healing** (Benediction): renamed. Revive: **Revivify** | **Spirit Guardians** (key Divine Intervention, so the painted look carries on): an aura round her for **10 s**, reach **3** (`toolkit/auras.ts`). Foes inside take 0.35 of her attack, times the ultimate's strength, each second, and are slowed. Friends inside heal **8%** of their health, times the strength, each second. The friends inside as it rises are cleansed. It replaces Divine Intervention's heal of the whole team. The design said 8 s, reach 2 and 2%; it was tuned up (below). |
 | High Priestess | **Cure Wounds** (Holy Light): renamed | **Death Ward** (Guardian Angel): renamed; it now costs 55 mana (was 60). Revive: **Resurrection** | **Mass Resurrection** (Resurrection): up to **three** fallen (was two) rise at **40%** (was 50%), each once a wave. Every ally is healed and cleansed, and a **Wall of Light** (3 tiles, 5 s, the choke rule's line) rises between the foes and her friends. |
 | Wanderer | **Healing Draught** (Flask Toss): renamed | **Healing Mist** (key Sanctuary): **reworked** into an aura round him for 5 s, reach 2. The friends in it are guarded (half damage) for 2 s at once, and heal 0.7 of his attack (as cast) each second. Sanctuary used to heal the whole field at once. Revive: **Elixir of Life** | **Panacea** (Dawn Light): renamed |
 | Druid | **Conjure Treant** (Call Treant): renamed | **Wild Shape** (Treeform): renamed; it now costs 55 mana (was 60). Revive: **Reincarnate** | **Wall of Thorns** (Heart of the Grove): two treants and the heal as before, and a hedge of thorns 4 tiles long across the foes' way for 8 s. |
@@ -31,7 +31,6 @@ Each healer's skill 2 has a revive face, `Slot.revive`, with the keys `Revive: R
 `Revive: Elixir of Life` and `Revive: Reincarnate`. `castHero` checks it before anything else except an ultimate the player has
 queued. When `reviveReady` holds, the healer casts the revive instead of skill 2's usual effect. `reviveReady` needs all of these:
 - the healer is alive, and skill 2 is open (level 10);
-- it is not the Last Stand;
 - the wave has fewer than two skill revives (`b.revives`);
 - the healer's own 30 s (`ks.atRev`) have come round; it is ready at the start of a fight;
 - the healer can pay skill 2's cost and 20 more (`reviveCost`): 80 mana for the Cleric and the Wanderer, 75 for the High Priestess
@@ -75,7 +74,7 @@ raised. Things that stop a death (feathers, talents, Deathless, Death Ward) and 
 What was tuned:
 - **Spirit Guardians**: 10 s, reach 3, 8% a second; the ultimate's `tuned` went from rate 0.58, power 1.12 to rate 1.0, power 1.0.
   With the design's first numbers and Divine Intervention's old tune, the Cleric was −15 at level 30. Tuned for parity alone, at
-  power 2.2, she was within 2, but the Last Stand fell about two waves sooner.
+  power 2.2, she was within 2.
 - **Wild Shape and Death Ward**: they cost 55 (was 60), the bottom of the mana skill-2 band. That brought the Druid from +6.1 and
   the Priestess from +5.4 at level 10 into the band.
 
@@ -83,8 +82,6 @@ What was tuned:
 
 | Mode | This batch | Main | Note |
 | --- | --- | --- | --- |
-| Last Stand (party of eight, with the Cleric; 30 greedy runs; mean, median) | L10 9.2 (9), L20 10.5 (10), L30 15.0 (15), L60 18.4 (18), L100 24.7 (24) | 9.2 (9), 10.5 (10), 15.9 (16), 19.2 (20), 25.8 (25) | Targets 9, 10, 14, 20, 25. No revives there: the gap is Divine Intervention's team heal against Spirit Guardians' ring, kept within a wave. |
-| Calamity (150 greedy runs; mean maps cleared; map shares) | 1.43; 99/43/1/0/0/0 | 1.44; 99/43/1/0/0/0 | A healer joins a Calamity run only now and then. |
 | Daily (60 dates; cleared with hearts / without) | 80% / 62% | the same | The daily plays the starting five at level 1, with no healer, so its fights hash as on main. Its rate sits outside 66–75% on main as well; this batch does not touch it. |
 | Armies on Normal (`tools/curve/run.mjs`, the recruits with the Cleric, 24 saves; mean tries) | beasts 2.3, wildwood 3.3, labyrinth 22.3, ogres 26.0 (the cap) | 2.3, 3.3, 25.9, 26.0 | From the Labyrinth on, the late armies (LATE-RETUNE) are tuned for players who use hearts, so the curve tool, which uses none, hits its cap of 25 tries on main too. The Infernal, Yokai and Golems were 26.0 (the cap) on both. |
 
@@ -98,13 +95,11 @@ Of the old scenarios, these changed. Each has a healer at level 10 or more in it
 - `field30` (random teams at level 30);
 - `bosses`, `armyFoes` and `spells` (random level-30 teams);
 - `lands` (random level-10 teams);
-- `stand` (the Last Stand's party of eight has the Cleric at level 30: her Spirit Guardians; no one is revived there). It moved only once
-  main's new Last Stand, which falls back to the library after wave 5, was merged in;
 - `army` (its parties hold the Cleric and the High Priestess);
 - `heroes10` and `heroes30` (random teams).
 
-These did not change, because they have no healer, or none at level 10 or more: `field1`, `daily`, `tower`, `calamity` and
-`heroes1`. `test/fixtures/spells-identity.json` was re-recorded with only those nine changed hashes.
+These did not change, because they have no healer, or none at level 10 or more: `field1`, `daily`, `tower` and
+`heroes1`. `test/fixtures/spells-identity.json` was re-recorded with only those changed hashes.
 
 ## Tests
 
@@ -114,7 +109,7 @@ These did not change, because they have no healer, or none at level 10 or more: 
   - none below level 10, and none when the healer cannot pay;
   - the 30 s clock;
   - once per ally per wave, and two a wave across healers;
-  - none in the Last Stand, and never a summon or decoy;
+  - never a summon or decoy;
   - the revive is the first choice and fills no meter;
   - Mass Resurrection's three at 40%, the once-a-wave rule and its Wall of Light;
   - Spirit Guardians' heal and harm, only within its reach;

@@ -1,7 +1,7 @@
 // Camp depth shots: TAG=before|after SIZES=393,360,412 node tools/camp/depth-shots.mjs (build with `npm run web` first)
-// Writes docs/samples/camp-depth/<tag>[-trader]-<w>.png; VISITOR=1 puts the Gloaming Dealer in camp.
+// Writes docs/samples/camp-depth/<tag>-<w>.png.
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 mkdirSync('docs/samples/camp-depth', { recursive: true });
 const srv = serve();
 const browser = await launch();
@@ -12,7 +12,7 @@ for (const [w, h] of sizes) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
   await page.addInitScript(() => localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false })));
-  await page.goto(`http://localhost:8139/?seed=7${process.env.VISITOR ? "&visitor" : ""}`);
+  await page.goto('http://localhost:8139/?seed=7');
   await page.waitForFunction(() => !!window.__game);
   await page.evaluate(() => {
     const g = window.__game;
@@ -20,7 +20,6 @@ for (const [w, h] of sizes) {
     g.meta.party = [...g.meta.unlocked];
     g.meta.heroesSeen = [...g.meta.unlocked];
     g.meta.bestStage = 14;
-    if (new URLSearchParams(location.search).has('visitor')) g.meta.stall = { ...(g.meta.stall ?? {}), dealerDue: true };
     localStorage.removeItem('legends.run');
     g.home.open();
     document.getElementById('tip').hidden = true;
@@ -35,7 +34,7 @@ for (const [w, h] of sizes) {
     await page.waitForTimeout(400);
   }
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `docs/samples/camp-depth/${tag}${process.env.VISITOR ? "-trader" : ""}-${w}.png` });
+  await page.screenshot({ path: `docs/samples/camp-depth/${tag}-${w}.png` });
   await ctx.close();
 }
 await browser.close();

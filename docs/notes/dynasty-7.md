@@ -19,7 +19,7 @@ Phase 7's list is:
 - the Oath's pay;
 - the Houses' "The fallen" filter, and the fallen on the family tree (the candle, the slayer's chip).
 
-The Calamity Rises (phases 8 to 10) are not touched.
+The expansion's phases 8 to 10 are not touched.
 
 **The promise holds: no power is lost.** Every lasting thing stays keyed by the hero's kind: XP and level, ranks, awakening, talents,
 books, gear and skill use. A slain bearer is a person; the kind is the slot, and nothing of it is touched. A test slays a bearer and finds
@@ -46,7 +46,7 @@ Under the Oath a hero is **slain** when:
 
 A fall is counted when a heart burns (the party rises, but each of the fallen has fallen once) and at the wave's end. A wave lost at its
 end slays every hero who fell in it, those who fell before a heart burned among them. Only the run's own heroes count: never a guest, a
-Calamity clone or a summon.
+clone or a summon.
 
 **A slain hero's kind sits out the rest of the run** (`canJoin` refuses it, it leaves the squad, and no hire draws it). The run goes on as
 normal for the rest of the party.
@@ -285,6 +285,6 @@ Each would be credited in `CREDITS.md` when it is made.
     - no fight file reading the Oath.
   - `test/ui-standard.test.ts` gains a test that the Shades' card is a standard menu that says Close, the Houses filter has "The fallen",
     and the March orders carry the Oath in a standard section.
-- **The combat HUD probe** (`node tools/combat-hud/probe.mjs`), run before and again after the merge: 100 cases at 393x852, 360x780, 412x915, 360x640 and 393x852 with a notch (an army's five and the Calamity's eight; start, mid-fight, boss waves with 2 to 4 spells and the War Horn, the tactic tap, an ultimate, the duel), **0 overlaps**. The Shade's short call is a passing overlay over the board, as the ultimate's words are.
+- **The combat HUD probe** (`node tools/combat-hud/probe.mjs`), run before and again after the merge: 100 cases at 393x852, 360x780, 412x915, 360x640 and 393x852 with a notch (an army's five; start, mid-fight, boss waves with 2 to 4 spells and the War Horn, the tactic tap, an ultimate, the duel), **0 overlaps**. The Shade's short call is a passing overlay over the board, as the ultimate's words are.
 - **The balance:** above. The deep table is phase 6's digit for digit.
 - **The screenshots:** `docs/samples/dynasty-7/`, 54 shots (after the merge) at 393x852, 360x780 and 412x915, with no page scrolling sideways.

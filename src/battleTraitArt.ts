@@ -8,7 +8,7 @@ export function battleTraitBadge(id: string): HTMLImageElement {
   img.className = 'battleTraitIcon';
   img.src = COMBAT_ART[BATTLE_TRAIT_MOTIFS[id] ?? (id === 'rival' ? 'swords' : 'chain')];
   img.alt = '';
-  img.title = TRAITS[id]?.name ?? 'Bonds';
+  img.title = TRAITS[id]?.name ?? 'Trait perks';
   img.draggable = false;
   return img;
 }

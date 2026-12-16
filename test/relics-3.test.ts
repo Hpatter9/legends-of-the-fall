@@ -1,10 +1,10 @@
-// RELICS-3: the Eidolons' reliquaries (docs/notes/relics-3.md): eighteen relics in six reliquaries of three, found only in the Calamity;
+// RELICS-3: the Eidolons' reliquaries (docs/notes/relics-3.md): eighteen relics in six reliquaries of three, found only in the old Calamity;
 // two of one give a small bonus, all three the bound echo (the War Horn fills 25% faster and that Eidolon's rider lasts half as long again).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { afterBlow } from '../src/sim/abilities';
 import { addUnit, fight, hurt, stepBattle, type Battle, type BattleEvent, type Stage } from '../src/sim/battle';
-import { armEidolon, RIDER } from '../src/sim/eidolons';
+import { armEidolon, EFFECT } from '../src/sim/eidolons';
 import { orderEidolon } from '../src/sim/orders';
 import { convertRelics, fightRelics, GREAT_RELIC_IDS, RELIC_BOOK, RELIC_IDS, RELIC_NOTE, relicEffects, RELICS, pickRelic } from '../src/sim/relics';
 import { relicBlow, relicStart, relicCharge, relicDodge, relicEcho, relicFoeSlow, relicSkill, relicStruck, relicTaken } from '../src/sim/relicFight';
@@ -35,7 +35,7 @@ const heroes = (b: Battle) => b.units.filter((u) => u.side === 'hero' && u.alive
 const foes = (b: Battle) => b.units.filter((u) => u.side === 'foe' && u.alive);
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
-test('six reliquaries of three, one for each Eidolon, every relic with lore and a rule, found only in the Calamity', () => {
+test('six reliquaries of three, one for each Eidolon, every relic with lore and a rule, found only in the old Calamity', () => {
   assert.deepEqual(EIDOLON_SETS.map((id) => SETS[id].eidolon).sort(), [...EIDOLON_IDS].sort());
   const all = EIDOLON_SETS.flatMap((id) => SETS[id].relics);
   assert.equal(all.length, 18);
@@ -44,7 +44,7 @@ test('six reliquaries of three, one for each Eidolon, every relic with lore and 
     const r = RELICS[id];
     assert.equal(r.rarity, 'eidolon', id);
     assert.ok(r.lore && r.text, `${id}: lore and a rule`);
-    assert.ok(!RELIC_IDS.includes(id) && !GREAT_RELIC_IDS.includes(id), `${id}: not in the ordinary pool (the road, the market, the Last Stand)`);
+    assert.ok(!RELIC_IDS.includes(id) && !GREAT_RELIC_IDS.includes(id), `${id}: not in the ordinary pool (the road, the market)`);
   }
   assert.equal(RELIC_IDS.length, 24);
 });
@@ -91,10 +91,10 @@ test("the bound echo: the Eidolon's rider lasts half as long again, for the boun
     const ev: BattleEvent[] = stepBattle(b);
     return ev.filter((e) => e.kind === 'zone').map((e) => (e as { ms: number }).ms)[0];
   };
-  assert.equal(burn([]), RIDER.BURN_MS);
-  assert.equal(burn(SETS.askel.relics), RIDER.BURN_MS * 1.5);
-  assert.equal(burn(SETS.nivra.relics), RIDER.BURN_MS, "another Eidolon's reliquary");
-  assert.equal(burn(SETS.askel.relics.slice(0, 2)), RIDER.BURN_MS, 'two are not the echo');
+  assert.equal(burn([]), EFFECT.BURN_MS);
+  assert.equal(burn(SETS.askel.relics), EFFECT.BURN_MS * 1.5);
+  assert.equal(burn(SETS.nivra.relics), EFFECT.BURN_MS, "another Eidolon's reliquary");
+  assert.equal(burn(SETS.askel.relics.slice(0, 2)), EFFECT.BURN_MS, 'two are not the echo');
 });
 
 test('Cinder Collar: +14% attack, heroes heal 20% less', () => {
@@ -244,11 +244,11 @@ test('Moss Bell: heroes heal 0.5% of their health a second', () => {
   assert.ok(b.relics?.hooks?.regen === 0.005);
 });
 
-test('Void Shard: +12% against the Calamity\'s guardians only; the Sigil quickens ultimates too', () => {
+// (CALAMITY-GONE: the Void Shard's +12% against the Calamity's guardians went with them; its +8% attack stays)
+test('Void Shard: +8% attack, no blow of its own; the Sigil quickens ultimates too', () => {
   const b = withRelics(['voidShard', 'dragonSigil']);
   const x = heroes(b)[0];
-  const guardian = addUnit(b, 'calBoss1', 4, 0);
-  assert.ok(near(relicBlow(b, x, guardian, 1, false), 1.12));
+  assert.equal(relicEffects(['voidShard']).atk, 1.08);
   assert.equal(relicBlow(b, x, foes(b)[0], 1, false), 1);
   const plain = withRelics([]);
   assert.equal(heroes(plain)[0].ultPace, undefined);

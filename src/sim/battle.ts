@@ -1,4 +1,6 @@
+import type { Reach } from './spellShapes';
 import { LAND_TERRAIN, layLandTerrain } from './landTerrain';
+import { passiveHooks, type UnitPv } from './passiveHooks';
 import { isMythic } from './mythicRules';
 import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type MythicState } from './mythicCombat';
 // One fight, King God Castle style: the heroes are placed on the near rows while the foes wait on the far ones, then
@@ -9,8 +11,6 @@ import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type M
 //
 // Pure rules: no Pixi, no DOM. The renderer reads the battle and the events each tick returns.
 
-import type { Rift } from './rift';
-import { startRift, tickRift } from './riftBattle';
 import { tickHazards } from './hazards';
 import { layFieldHazards, rooted, tipBrazier, totemStep, trapScore, trapSecond, trapStep, trapsTick } from './fieldTraps';
 import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
@@ -21,7 +21,6 @@ import { twistBoard, type TwistFx } from './twists';
 import { trialHurt, type TrialFight } from './trialRules';
 import { firstStep, walkFrom } from './path';
 import { mixSeed, Rng } from './rng';
-import { standDecide } from './standAi';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
 import { FOE_BANDS, isBoss } from './foes';
@@ -38,7 +37,7 @@ import { MARCH } from './march';
 import { ritesFall, tickRites } from './chapelRooms';
 import { bondCover, bondFall, startBonds, tickBonds, type BondPair } from './bonds';
 import { dangerFor, dodgeStep, sigHp, tickSignatures, trySignature, type BossWarning, type SigElement, type SigState } from './bossAttacks';
-import { ailCtx, AILMENT_SWITCH, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
+import { ailCtx, AILMENT_SWITCH, blindMiss, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
 import { chargeOf, noteStep, preyOrder, walkOrder, moveOf } from './foeStyles';
 import { afterBlow, gangOf, kitOf, CHARGE_MAX, echoSkill, mendUnit, undying, farOf, finishOf, frenzyOf, landArea, onKill, pierceOf, preyOf, onStrike, rageOf, critOf, onDodged, sureFooted, tickStatus, tryCast, type Dot, type Kit, type KitRef, type Hot, type Trap, type Zone } from './abilities';
 import { fillMana, freshSpells, settleFalls, speedOf, type SpellId, type SpellState } from './spells';
@@ -48,9 +47,10 @@ import { kindsOf, legacyFeatured, traitsOf, traitEffects, TRAIT_PERKS, type Trai
 import { fightMatch, matchMult, type Match } from './armyWeakness';
 import { perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
 import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
-import { powerFell, powerSpare, powersOn } from './setPowers';
 import { mergeEffects, type RelicHooks } from './relics';
 import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicFight';
+import { featuredOf, isShade, keptDamage, keptFell, keptSpare, keptStart, keptSummon, keptTick, keptTraits, type KeptState } from './keptFight';
+import type { KeptId, KeptLoadout } from './keptRelics';
 import { landCombo, startCombo, tickCombo, type ComboState } from './combos';
 import { startDuoCombos, type DuoState } from './duoCombos';
 import type { EquipStats } from './equipment';
@@ -125,7 +125,7 @@ export interface Unit {
   charge: number;
   /** An ultimate's charge, 0 to `CHARGE_MAX` (only the heroes with an ultimate fill it). */
   charge2?: number;
-  /** How fast this hero's ultimate meter fills, as a multiple (absent is x1): the Last Stand's heroes take `ULT_FILL.STAND`. */
+  /** How fast this hero's ultimate meter fills, as a multiple (absent is x1; a relic's hook raises it). */
   ultPace?: number;
   /** The skill being cast, from when and for how long. */
   cast?: { at: number; ms: number; anim: 'attack' | 'attack2' | 'defend' };
@@ -153,7 +153,7 @@ export interface Unit {
   bondGuard?: number;
   bondFury?: number;
   /** Soaks this much damage until then (the king's Shield). */
-  shield?: { hp: number; until: number };
+  shield?: { hp: number; until: number; burst?: number };
   /** Stunned, held or frozen until then (only the look reads it; `busyUntil` is what holds the fighter). */
   stunUntil?: number;
   /** LIVING-FIELDS (`fieldTraps.ts`): a snare holds its feet until then (it takes no step; it still strikes what is in reach). */
@@ -214,12 +214,18 @@ export interface Unit {
   rank?: number;
   /** What the hero's permanent equipment adds (`equipment.ts`); absent when it wears none. */
   eq?: EquipStats;
-  /** The share of its hp the hero starts the fight with (a wound carried over from the last floor of the tower); absent is whole. */
+  /** The share of its hp the hero starts the fight with (a wound carried over from the last wave, `wounds.ts`); absent is whole. */
   carry?: number;
   /** The equipment abilities' counters and spent once-a-fight triggers (`equipFx.ts`). */
   fx?: Record<string, number>;
   /** Cannot be targeted until then (a Shadowcloak). */
   hideUntil?: number;
+  /** KING-FIRST: Unbroken: no blow takes this hero below 1 health until then. */
+  undyingUntil?: number;
+  /** KING-FIRST 9: what a spell passive left on it (`passiveHooks.ts`). */
+  pv?: UnitPv;
+  /** KING-FIRST 9: a rally's own multiplier, when a passive's is not the usual (`RALLY_MULT`). */
+  rallyMult?: number;
   /** TEN-LIVES: a hero a life has just raised takes no hurt until this time (`lives.ts`). */
   safeUntil?: number;
   /** TEN-LIVES: how many times a life has raised this hero in this fight (it fell each time, for the tallies and a flawless wave). */
@@ -271,8 +277,9 @@ export interface Unit {
   life?: number;
   /** The summons and shapes a run's hero brings from its last wave, put on the field as the fight begins (`startKept`, `carry.ts`). */
   kept?: Kept;
-  /** A hero of the Last Stand: the tile it guards, how far (in tiles) it may stray from it, and whether it is a tank that goes for the foes heading for the king (`standAi.ts`). */
-  post?: { u: number; v: number; leash: number; tank: boolean };
+  /** KEPT-RELICS: a shade of the Phylactery until this time (it cannot be hurt; Infinity with Undead 4), and whether it has been one. */
+  shadeUntil?: number;
+  shadeDone?: boolean;
   /** Electrified arrows active until then (Archer + Lightning Mage duo). */
   electrifiedUntil?: number;
   /** Trickster substitution log spent once per fight. */
@@ -291,20 +298,7 @@ export interface Unit {
   auraAtk?: { mult: number; until: number };
 }
 
-/** What the Last Stand adds to a battle (`stand.ts`, `standAi.ts`): the king's unit, where he stands, and the flow fields the foes walk by. Absent in every other fight. */
-export interface StandMode {
-  king: number;
-  at: At;
-  /** The cost to reach the king from every tile, for each jump a fighter has (made when first asked for). */
-  fields: Record<number, number[]>;
-  /** The wave is down to its last few foes (`HUNT_AT` in `stand.ts`): the heroes leave their posts to hunt them down, and walk back after. */
-  hunt?: boolean;
-  /** Idle heroes gone to help where the fighting is, once a wave's foes are all in (`standHelp.ts`): a helper's id to the foe it goes for. */
-  help?: Record<number, number>;
-  /** An act's last foes have broken off and run for the breaches (`stand.ts`, STAND-RETREAT): they strike nobody and make for the edge. */
-  flee?: boolean;
-}
-
+/** Something that lands a moment after it was started (a shot in flight, a salvo, a meteor, an echo, a leap...), settled by `settle` when its time comes. */
 export interface Pending {
   at: number;
   kind: 'release' | 'land' | 'rain' | 'meteor' | 'echo' | 'combo' | 'keg' | 'jump' | 'erupt';
@@ -338,8 +332,9 @@ export type BattleEvent =
   | { kind: 'weakness'; by: number; def: string }
   | { kind: 'shot'; by: number; to: number; shot: Shot; ms: number }
   | { kind: 'hit'; by: number; to: number; dmg: number; heavy: boolean; splash: boolean; killed: boolean; src: HitSrc; high?: boolean; /** The actual critical roll. Heavy also includes height and charge bonuses. */ crit?: true; /** A glancing blow (STATS batch 4): the page shows its number smaller and grey. */ glance?: true; ail?: AilmentKey | 'shatter'; /** The Eidolon's strike (`eidolons.ts`; `by` is 0). */ eidolon?: true; /** ARMY-WEAKNESS: a blow on the army's weakness or its resistance (`armyWeakness.ts`): the page shows "Weak!" or "Resisted". */ match?: Match }
-  /** An Eidolon answers the War Horn (`eidolons.ts`): its strike begins (`call`) and has struck, the rider laid (`done`). */
-  | { kind: 'eidolon'; id: string; phase: 'call' | 'done' }
+  /** An Eidolon answers the War Horn (`eidolons.ts`): its strike begins (`call`), a later hit of it lands (`hit`, EIDOLON-EPIC: Nivra's
+   *  shatter) and it has struck, the rider laid (`done`). */
+  | { kind: 'eidolon'; id: string; phase: 'call' | 'hit' | 'done'; hit?: number }
   /** An ailment shrugged off (resisted, a boss's ladder, a ward): the page shows "Immune". */
   | { kind: 'immune'; to: number; what: AilmentKey }
   /** STATS batch 5: a saving throw halved an ailment, a charm, a shove or a blast on it (`saves.ts`). */
@@ -352,9 +347,9 @@ export type BattleEvent =
   | { kind: 'blink'; by: number; from: At; to: At }
   /** The line has met the foe (or the player called the charge): the held heroes go (`tactics.ts`). */
   | { kind: 'lineMet'; how: 'met' | 'charge' }
-  | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number }
+  | { kind: 'area'; by: number; id: 'volley' | 'meteor'; u: number; v: number; ms: number; r?: number; /** OWNER-LIST C: a king's spell's own shape (`spellShapes.ts`; the 3x3 when unset) */ reach?: Reach }
   | { kind: 'arc'; from: number; to: number; ail?: 'shock' }
-  | { kind: 'zone'; u: number; v: number; ms: number; what?: 'spikes' }
+  | { kind: 'zone'; u: number; v: number; ms: number; what?: 'spikes' | 'smoulder' }
   | { kind: 'trap'; u: number; v: number; ms: number }
   | { kind: 'dodge'; to: number }
   /** A powder barrel goes off at this tile (the barrel is gone after). */
@@ -388,6 +383,8 @@ export type BattleEvent =
   | { kind: 'wisp'; by: number; u: number; v: number; ms: number }
   /** A relic's rule has fired on this hero (RELICS-2: the Phoenix's rise, the Warden's Medal, the Harness): the page shows its icon over it. */
   | { kind: 'relic'; to: number; id: string }
+  /** KEPT-RELICS: one of the king's relics acted (`keptFight.ts`): the page pulses its medallion by the king's disc (`to`: on that hero). */
+  | { kind: 'kept'; id: KeptId; to?: number }
   /** A hero is promoted (merged up to `grade`): the page plays it (`promote` in the page's fx). */
   | { kind: 'promote'; to: number; grade: number }
   /** A boss changes form (`bossPhases.ts`): the fight is held for `ms` while the page plays it. */
@@ -436,10 +433,6 @@ export type BattleEvent =
   | { kind: 'end'; won: boolean };
 
 export interface Battle {
-  rift?: Rift;
-  riftBoss?: boolean;
-  /** GUARDIAN-PULSE: the corrupted guardian's own unit id, fixed as the fight starts; its Calamity pulse comes from it alone (`riftBattle.ts`). */
-  riftGuardian?: number;
   seed: number;
   board: Board;
   units: Unit[];
@@ -483,7 +476,7 @@ export interface Battle {
   /** DEPTH-BUILD (`bonds.ts`): the bonded and rival pairs on the board, fixed as the fight starts, and the snapshot they came from. */
   bonds?: BondPair[];
   bondSnap?: Record<string, number>;
-  /** RELICS-2 (`relicFight.ts`): when this fight (or the Last Stand's wave) began, whether a hero has fallen in it, the Warden's Medal's last
+  /** RELICS-2 (`relicFight.ts`): when this fight began, whether a hero has fallen in it, the Warden's Medal's last
    *  hero standing, the Harness's haste (until when, one a fall), and the tally the run adds to its own (rises, heroes fallen, elites felled). */
   relicT0?: number;
   relicFell?: boolean;
@@ -505,9 +498,14 @@ export interface Battle {
   trial?: TrialFight;
   /** How long a fallen hero lies before a life raises it, when not `REVIVE_MS` (Support III's Rallying Cry). */
   reviveMs?: number;
+  /** KEPT-RELICS: the share of its health a hero a life raises rises with, when not `REVIVE_HP` (the Mourning Bell). */
+  reviveHp?: number;
+  /** KEPT-RELICS: the king's relics this fight carries (`Stage.keptRelics`), and what they count (`keptFight.ts`); absent with none. */
+  keptRelics?: KeptLoadout;
+  kr?: KeptState;
   /** Time still to hold the fight for a boss changing form (ms); nothing moves while it runs down. */
   pause?: number;
-  /** Every hero's healing is multiplied by this (a calamity ascension). */
+  /** Every hero's healing is multiplied by this (a march's orders, the week's trial). */
   heroHeal?: number;
   /** DEPTH-BUILD: the foes' heals' multiplier (a night march halves them) and the night itself (shots below height 2 reach a tile less). */
   foeHeal?: number;
@@ -516,9 +514,7 @@ export interface Battle {
   combo?: ComboState;
   /** Active duo-combos tracked this fight (`duoCombos.ts`). */
   duoCombos?: DuoState[];
-  /** Set only in the Last Stand: the heroes guard posts, the foes go for the king, and the fight ends with his fall. */
-  stand?: StandMode;
-  /** How long a step takes, as a share of its usual time: the usual board is bigger than the old one, so a stride is quicker (`USUAL_WALK`); a Calamity's board has its own balance and keeps 1. */
+  /** How long a step takes, as a share of its usual time: the usual board is bigger than the old one, so a stride is quicker (`USUAL_WALK`); unset is 1. */
   walk?: number;
   /** The tiles (by index) where a powder barrel still stands. */
   barrels?: number[];
@@ -531,9 +527,14 @@ export interface Battle {
   fog?: number;
   /** Whether the heroes' ultimates fire on their own (`heroKits.ts`): unset means yes, so every headless fight (tests, the balance tools, the bots) fires them; the page sets it from the player's Auto switch (and on for auto-replay). */
   autoUlt?: boolean;
-  /** AUTO-CAST (`autoCast.ts`): the king's spells to cast on their own, the player's equipped ones, set by the page while the fight's Auto
-   *  switch is on (and under auto-replay). Unset (every headless fight, Auto off) casts nothing. */
+  /** AUTO-CAST (`autoCast.ts`): the king's spells to cast on their own. KING-FIRST 6: set only by the tools' bots, a hand-casting player's
+   *  stand-in (the page never sets it: the spells are cast by hand). Unset casts nothing. */
   autoSpells?: SpellId[];
+  /** KING-FIRST 6, the hand-casting bot (`tools/autoplay.ts`, `BOT_REACT`): a spell is cast only once the chooser has wanted it this long (ms),
+   *  a human's delay. Unset: at once, as before. */
+  autoReact?: number;
+  /** KING-FIRST 6, the hand-casting bot (`BOT_CASTS`): at most this many of the king's spells cast a fight (a wave). Unset: no cap. */
+  autoCasts?: number;
   /** The player's orders waiting for the next tick (`orders.ts`), and every order applied so far, with the king's spells: with the seed and the placing, a fight replays from it. */
   orders?: Order[];
   log?: LogEntry[];
@@ -604,7 +605,7 @@ export interface Boost {
   size?: number;
   /** A hero's grade (1 to 3), for how it is drawn. */
   grade?: number;
-  /** The level the hero fights at (a kind's lasting level, or the spire's and Calamity's in-run level): it unlocks the hero's ultimate (`abilities.ts`). Unset is level 1. */
+  /** The level the hero fights at (a kind's lasting level): it unlocks the hero's ultimate (`abilities.ts`). Unset is level 1. */
   level?: number;
   /** A hero's whole rank (0 to 4, and 5 and 6 for its awakened steps, as `heroRank`): its score steps (`statPower.ts`). Unset is rank 0. */
   rank?: number;
@@ -614,13 +615,13 @@ export interface Boost {
   equip?: EquipStats;
   /** How much faster the foes act and walk (a harder army tier); only the foes' boost reads it. */
   speed?: number;
-  /** The foes' proficiency in this fight (their to hit, AC, DC and saves; the joint rebalance, `blow.ts`): the army tier's, or the depth's in
-   *  the spire, the Calamity and the Last Stand. Only the foes' boost reads it; unset is the Normal tier's +2. */
+  /** The foes' proficiency in this fight (their to hit, AC, DC and saves; the joint rebalance, `blow.ts`): the army
+   *  tier's. Only the foes' boost reads it; unset is the Normal tier's +2. */
   prof?: number;
   /** Skill charge carried over from the run's last wave (and an ultimate's charge). */
   charge?: number;
   charge2?: number;
-  /** The share of its hp a hero starts the fight with (the endless tower's wounds carry over); whole when unset. */
+  /** The share of its hp a hero starts the fight with (a run's wounds carry over); whole when unset. */
   carry?: number;
   /** A boss that changes form at this share of its health (`bossPhases.ts`); none when unset. */
   phase?: number;
@@ -635,26 +636,26 @@ export interface Boost {
 }
 /** Boosts for a fight's foes: all of them by `foes`, and the first one more by `boss` (a boss stage). */
 export interface Stage {
-  rift?: Rift;
-  riftBoss?: boolean;
   foes?: Boost;
   boss?: Boost;
   /** Every hero's boost (the castle's), multiplied into the hero's own; and how fast the king's mana fills. */
   heroes?: Boost;
   mana?: number;
+  /** KING-FIRST 1: mana the king starts the fight with over `MANA_START` (the Mage Tower's top levels, `towerMana`); unset is none. */
+  manaStart?: number;
   /** How much faster every hero walks (the castle's Stable); steps only, not swings. */
   move?: number;
   /** The relics' hooks (`relics.ts`), read when the fight starts. */
   relics?: { team: TraitEffects; first?: number; revive?: boolean; set?: SetHooks; hooks?: RelicHooks };
+  /** KEPT-RELICS: the king's relics a run carries (`keptRelics.ts`); none when unset, so a fight made outside a run has none. */
+  keptRelics?: KeptLoadout;
   /** The land the fight is on (`areaFor` in run.ts); the highlands when unset. */
   area?: Area;
-  /** The board's size in tiles, for a board made from the seed (a calamity's fights are on a bigger one); the usual `W` x `D` when unset. */
-  size?: { w: number; d: number };
   /** The board to fight on, ready made (an army's section of its long map, `chain.ts`); the seed's own when unset. It is copied. */
   board?: Board;
-  /** The floor's twist (the tower's, `twists.ts`); none when unset. */
+  /** The fight's twist (`twists.ts`); none when unset. */
   twist?: TwistFx;
-  /** Every hero's healing is multiplied by this (a calamity ascension). */
+  /** Every hero's healing is multiplied by this (a march's orders, the week's trial). */
   heal?: number;
   /** DEPTH-BUILD (`march.ts`): every foe's healing is multiplied by this, and a night march's reach rule. */
   foeHeal?: number;
@@ -726,17 +727,17 @@ export function canStrike(board: Board, def: UnitDef, from: At, to: At): boolean
 
 /** A fresh fight on the seed's board: the foes of `band` (a band's name in `FOE_BANDS`, or the foes' ids themselves) in their rows, no heroes placed yet. */
 export function startBattle(seed: number, band: string | readonly string[] = 'skeletons', stage: Stage = {}): Battle {
-  const board = stage.board ? cloneBoard(stage.board) : makeBoard(seed, stage.area, stage.size?.w, stage.size?.d, stage.layout);
+  const board = stage.board ? cloneBoard(stage.board) : makeBoard(seed, stage.area, undefined, undefined, stage.layout);
   const tw = stage.twist;
   if (tw) twistBoard(board, tw, seed);
   // (LAND-IDENTITY: a land's own terrain laid thicker, behind its own switch and from its own side stream; off, nothing is laid)
   if (LAND_TERRAIN.on && !stage.board) layLandTerrain(board, seed);
   // (LIVING-FIELDS: the land's traps and hazards, by their own side stream of the seed: nothing else of the fight moves with them)
   if (stage.hazards) layFieldHazards(board, seed, stage.hazards);
-  const b: Battle = { seed, board, units: [], phase: 'deploy', t: 0, rng: mixSeed(seed, 0xf167), pending: [], skillRng: mixSeed(seed, 0x5c111), zones: [], nextId: 1, spells: freshSpells(tw?.mana ? (stage.mana ?? 1) * tw.mana : stage.mana) };
+  const b: Battle = { seed, board, units: [], phase: 'deploy', t: 0, rng: mixSeed(seed, 0xf167), pending: [], skillRng: mixSeed(seed, 0x5c111), zones: [], nextId: 1, spells: freshSpells(tw?.mana ? (stage.mana ?? 1) * tw.mana : stage.mana, stage.manaStart) };
   if (tw) b.twist = tw;
   noteTerrain(b);
-  if (!stage.size) b.walk = USUAL_WALK;
+  b.walk = USUAL_WALK;
   // (a foggy fight: every shooter sees a tile less far; the weather is data of the board, `weather.ts`)
   if (weatherOf(board) === 'fog') b.fog = FOG_RANGE;
   if (stage.heroes) b.heroBoost = stage.heroes;
@@ -748,7 +749,7 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.foes?.speed && stage.foes.speed !== 1) b.foeSpeed = stage.foes.speed;
   if (stage.relics) b.relics = stage.relics;
   if (stage.featured) b.featured = stage.featured;
-  if (stage.rift) { b.rift = { ...stage.rift }; b.riftBoss = stage.riftBoss; }
+  if (stage.keptRelics?.length) b.keptRelics = stage.keptRelics;
   if (stage.heal && stage.heal !== 1) b.heroHeal = stage.heal;
   if (stage.foeHeal && stage.foeHeal !== 1) b.foeHeal = stage.foeHeal;
   if (stage.night) b.night = true;
@@ -889,6 +890,8 @@ export function addUnit(b: Battle, defId: string, u: number, v: number, boost: B
   if (def.side === 'hero' && boost.kept) unit.kept = boost.kept;
   // (a hero with a kit starts with its pool: stamina full, mana a part, or what it carried from the run's last wave)
   if (def.side === 'hero' && !def.summon && heroKitOf(unit)) startPool(unit, boost.charge);
+  // (KEPT-RELICS: the Gravecaller's Bell: what the heroes call up is stronger)
+  if (def.side === 'hero' && def.summon && b.kr) keptSummon(b, unit);
   b.units.push(unit);
   return unit;
 }
@@ -957,7 +960,6 @@ export function fight(b: Battle): boolean {
   startCombo(b);
   startDuoCombos(b);
   startKits(b);
-  startRift(b);
   // (a hero's summons and shapes kept from the last wave stand up again: SUMMON-TIMERS, `carry.ts`)
   startKept(b);
   // (TRAIT-PERKS: the perks the placed heroes wake, and the first wave's start: skeletons, turrets, the standard...)
@@ -1009,7 +1011,9 @@ function startKits(b: Battle): void {
 /** Fix the placed heroes' trait bonuses: attack and health now, the rest read by the hooks as the fight goes. */
 function applyTraits(b: Battle): void {
   // (TRAIT-PERKS: the daily's featured trait counts one hero more, in place of its old doubled bonus; with the perks off, as it was)
-  let fx = mergeEffects(traitEffects(kindsOf(b.units), b.featured), b.relics?.team ?? {});
+  // (KEPT-RELICS: the Kinship Cord's traits count one hero more too, `keptTraits`)
+  keptTraits(b);
+  let fx = mergeEffects(traitEffects(kindsOf(b.units), featuredOf(b)), b.relics?.team ?? {});
   if (b.featured && !TRAIT_PERKS.on) for (const e of legacyFeatured(b.featured, kindsOf(b.units))) fx = mergeEffects(fx, e);
   b.traits = fx;
   // (a war drum: the foes stand a while before they act)
@@ -1029,6 +1033,8 @@ function applyTraits(b: Battle): void {
   }
   // (RELICS-2: the relics' start-of-fight rules: the king's first mana, the prices on the heroes and foes, the back row's cloak)
   relicStart(b);
+  // (KEPT-RELICS: the king's relics' start: their numbers on the heroes, the first mana, the lives' rules; nothing without relics)
+  if (b.keptRelics) keptStart(b, b.spells.events);
 }
 
 /** The kind's stats as this fighter uses them: a team's reach bonus lengthens its shots from height. */
@@ -1086,11 +1092,11 @@ function stepOnce(b: Battle): BattleEvent[] {
   if (b.rites?.id !== undefined) tickRites(b, out);
   // (TEN-LIVES: a fallen hero whose five seconds are up rises, a life spent)
   if (b.lives) tickLives(b, out);
+  if (b.kr) keptTick(b, out);
   if (b.bonds) tickBonds(b);
   if (b.warnings) tickWeakness(b, out);
   if (b.warnings) tickSignatures(b, out);
   if (b.walls?.length || b.auras) tickToolkit(b, out);
-  tickRift(b, out);
   if (b.groundFx && b.t % 1000 === 0) groundTick(b, out);
   if (b.trapFx && b.t % 1000 === 0) trapSecond(b, out);
   if (b.board.hazards) tickHazards(b, out);
@@ -1102,15 +1108,6 @@ function stepOnce(b: Battle): BattleEvent[] {
   b.rng = rng.state;
   tickCombo(b, out);
   for (const u of b.units) if (u.alive && u.phase && !u.phase.done && u.hp <= u.maxHp * u.phase.at) enterPhase(b, u, out);
-  // (the Last Stand goes on until the king falls)
-  if (b.stand) {
-    if (!b.units.some((x) => x.id === b.stand!.king && x.alive)) {
-      b.phase = 'lost';
-      b.pending = [];
-      out.push({ kind: 'end', won: false });
-    }
-    return out;
-  }
   // (the Nemesis War, phase 4: a duel ends with the champion's fall, the nemesis's, or its sixty seconds, `duelRing.ts`)
   if (b.duel) {
     if (duelEnd(b)) out.push({ kind: 'end', won: (b.phase as Phase) === 'won' });
@@ -1235,8 +1232,15 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (!to.alive) return false;
   // (TEN-LIVES: a hero a life has just raised is safe for a moment)
   if (to.safeUntil !== undefined && to.safeUntil > b.t) return false;
+  // (KEPT-RELICS: a shade of the Phylactery cannot be hurt)
+  if (to.shadeUntil !== undefined && isShade(to, b.t)) return false;
   // (a burrower underground is struck by nothing but its own ailments, RPG-SPELLS)
   if (to.under && src !== 'dot') return false;
+  // (EIDOLON-RIDERS: a blinded fighter's blows and skills miss the other side, `blindMiss`; its burns and poisons still bite)
+  if (src !== 'dot' && by !== to && by.side !== to.side && by.ail && blindMiss(b, by)) {
+    out.push({ kind: 'dodge', to: to.id });
+    return false;
+  }
   // (TRAIT-PERKS: a death poem or Death's Door holds every blow off; Sleight turns the first; a knight steps in front)
   if (b.perk && perkGuard(b, by, to, dmg, src, splash, out)) return false;
   const left = onStrike(b, by, to, dmg, src, splash, out);
@@ -1249,6 +1253,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   // (ARMY-WEAKNESS: the army's foes take more from a class it is weak to, less from one it resists; never in a duel, `armyWeakness.ts`)
   const match = b.foeArmy && by !== to ? fightMatch(b, creditOf(b, by), to) : undefined;
   if (match) dmg = Math.max(1, Math.round(dmg * matchMult(match)));
+  // (KEPT-RELICS: the king's relics' share of a blow: the weakness's, the Lantern's, the Whetstone's, the Crown's, a shade's)
+  if (b.kr) dmg = keptDamage(b, by, creditOf(b, by), to, dmg, match);
   // (WEEKLY-TRIAL: the week's rules: a class's harder blows, and a blow turned back on its striker, `trialRules.ts`; none outside the trial)
   let back = 0;
   if (b.trial && by !== to) ({ dmg, back } = trialHurt(b.trial, by, creditOf(b, by), to, dmg, src, splash));
@@ -1263,6 +1269,11 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (b.duel?.soften && by !== to) dmg = Math.max(1, Math.round(dmg / b.duel.soften));
   // (TRAIT-PERKS: what the perks of the striker's side and the struck's side make of it)
   if (b.perk) dmg = perkDamage(b, by, to, dmg, src, splash);
+  // (KING-FIRST 9: a spell passive on the striker or the struck: a miss, a block, a statue, harm shared or spread, a blow made harder)
+  if (b.spells.pv && passiveHooks.taken && by !== to) {
+    dmg = passiveHooks.taken(b, by, to, dmg, src, splash, out);
+    if (dmg <= 0) return false;
+  }
   // (an aura's guard takes its share off, RPG-SPELLS)
   if (to.auraGuard && to.auraGuard.until > b.t) dmg = Math.max(1, Math.round(dmg * (1 - to.auraGuard.share)));
   // (a formation takes splash differently, a skirmisher less, a square packed together more, and a skirmisher the foes' skills less, `formations.ts`)
@@ -1273,12 +1284,22 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (to.shield) {
     if (to.shield.until <= b.t) to.shield = undefined;
     else {
-      const soaked = Math.min(dmg, to.shield.hp);
-      to.shield.hp -= soaked;
+      const sh = to.shield;
+      const soaked = Math.min(dmg, sh.hp);
+      sh.hp -= soaked;
       dmg -= soaked;
-      if (to.shield.hp <= 0) to.shield = undefined;
+      if (sh.hp <= 0) {
+        to.shield = undefined;
+        // (KING-FIRST 9: Shatter Guard: a shield that breaks bursts)
+        if (sh.burst && passiveHooks.broke) passiveHooks.broke(b, to, sh.burst, out);
+      }
       if (dmg <= 0) return false;
     }
+  }
+  // (KING-FIRST 9: Shared Shield: a pool the 3x3's heroes draw on)
+  if (to.pv?.pool !== undefined && passiveHooks.pool) {
+    dmg = passiveHooks.pool(b, to, dmg);
+    if (dmg <= 0) return false;
   }
   // Terrain uses the victim as its source; it earns no combat contribution (SIM-001).
   const credit = by !== to;
@@ -1295,9 +1316,12 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   // (DEPTH-BUILD: a sworn partner's guard takes a share of a blow that would fell it, once a wave)
   if (b.bonds && to.side === 'hero' && to.bondGuard !== undefined && to.bondGuard < 1 && by !== to) dmg = Math.max(1, Math.round(dmg * to.bondGuard));
   if (b.bonds && to.side === 'hero' && dmg >= to.hp) dmg = bondCover(b, to, dmg);
+  // (KING-FIRST: Unbroken holds a hero at 1 health)
+  if (to.undyingUntil !== undefined && to.undyingUntil > b.t && dmg >= to.hp) dmg = Math.max(0, to.hp - 1);
   mythicWound(to, Math.min(to.hp, dmg));
   to.hp = Math.max(0, to.hp - dmg);
   to.hurtAt = b.t;
+  if (b.spells.pv && passiveHooks.landed && by !== to) passiveHooks.landed(b, by, to, dmg, out);
   if (back > 0 && by.alive && by.side !== to.side) hurt(b, to, by, back, false, true, out, 'skill');
   let killed = to.hp <= 0;
   // (RELICS-3: the Mane-Gold Thread rescues the first hero to fall low)
@@ -1379,6 +1403,8 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     }
   }
   // (a kit holds it up: Blood Fury, a guardian angel)
+  // (KING-FIRST 9: Phoenix Bond holds a hero up)
+  if (killed && b.spells.pv && passiveHooks.spare?.(b, to, out)) killed = false;
   if (killed && mythicSpare(b, to)) killed = false;
   if (killed && to.kx && kitSpare(b, to, out)) killed = false;
   // (a phoenix feather: the first hero to fall rises at a third of its health, RELICS-2)
@@ -1391,19 +1417,20 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   }
   // (a rising feather: the wearer comes back once a fight)
   if (killed && to.eq && fxRevive(to, out)) killed = false;
-  // (SEVEN-SLOT GEAR: the Ferryman's Coat, or an ally's Dawnbringer, `setPowers.ts`)
-  if (killed && powersOn(b) && powerSpare(b, to, out)) killed = false;
   // (a deathless pirate: the same, from its own passive)
   if (killed && undying(to, out)) killed = false;
   // (a nemesis that is a Survivor stands again once a fight)
   if (killed && to.nem && nemSpare(to, out)) killed = false;
   // (TRAIT-PERKS: Death's Door, the Death Poem, the Resurrection)
   if (killed && b.perk && perkSpare(b, to, out)) killed = false;
+  // (KEPT-RELICS: the Phoenix Feather, Karnok's Hourglass, the Phylactery's shade)
+  if (killed && b.kr && to.side === 'hero' && keptSpare(b, to, out)) killed = false;
   if (!killed && to.eq) fxHurt(b, to, out);
   if (killed) {
     // (DEPTH-BUILD: the Chapel's Last Rites marks the first hero to fall in the wave to rise)
     if (b.rites && to.side === 'hero') ritesFall(b, to);
     if (b.bonds && to.side === 'hero') bondFall(b, to);
+    if (b.spells.pv && passiveHooks.fell) passiveHooks.fell(b, by, to, out);
     if (credit) {
       by.kills = (by.kills ?? 0) + 1;
       by.slain = (by.slain ?? 0) + killXp(to);
@@ -1415,7 +1442,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     if (to.nem?.avengers) endAvengers(b, to);
     // (RELICS-2: the run's tally, the Harness's haste and the Warden's Medal)
     relicFall(b, to, out, credit ? by : undefined);
-    if (powersOn(b)) powerFell(b, to, out);
+    if (b.kr) keptFell(b, to, out, credit ? by : undefined);
     // (a hero's shape ends as it falls, so a hero raised again rises in its own: SUMMON-TIMERS)
     if (realHero(to) && shapesOf(to, b.t).length) endShapes(to);
   }
@@ -1559,7 +1586,7 @@ export function flankValue(at: At, f: Unit): number {
  *  target's side or back that still holds it, while the target is busy with someone else (one fighting it turns to face it anyway); at most
  *  once in `KITE_MS`. The first step's index, or -1 to stand and strike. */
 export function flankStep(b: Battle, me: Unit, def: UnitDef, target: Unit, styled = false): number {
-  if (def.shot || !(styled || (REST.flank && quickHero(me))) || (b.stand && me.post)) return -1;
+  if (def.shot || !(styled || (REST.flank && quickHero(me)))) return -1;
   if (flankValue(me, target) > 0 || target.swing?.to === me.id) return -1;
   if (me.flankAt !== undefined && b.t - me.flankAt < KITE_MS) return -1;
   const blocked = new Set<number>();
@@ -1587,7 +1614,7 @@ export function flankStep(b: Battle, me: Unit, def: UnitDef, target: Unit, style
 /** A quick shooter's step back (kiting): with a melee foe beside it striking it, a free tile a step away out of every such foe's reach, from which it can
  *  still shoot a foe; at most once in `KITE_MS`. The tile's index, or -1 to stand and shoot. */
 export function kiteStep(b: Battle, me: Unit, def: UnitDef, foes: readonly Unit[], styled = false): number {
-  if (!(styled || (REST.kite && quickHero(me))) || (b.stand && me.post)) return -1;
+  if (!(styled || (REST.kite && quickHero(me)))) return -1;
   if (me.kiteAt !== undefined && b.t - me.kiteAt < KITE_MS) return -1;
   // (a brute beside it that is striking it: one busy with a friend is better left to that friend)
   const brutes = foes.filter((f) => !defOf(f).shot && apart(me, f) <= defOf(f).range && f.side !== me.side && f.swing?.to === me.id);
@@ -1630,8 +1657,6 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   }
   // (and a boss lets its own go when one is due, `bossAttacks.ts`)
   if (me.side === 'foe' && trySignature(b, me, out)) return;
-  // (the Last Stand has its own mind for heroes and foes; every other fight goes on below as it always did)
-  if (b.stand && standDecide(b, me, rng, out)) return;
   const def = strikeDef(b, me);
   me.step = undefined;
   let foes = b.units.filter((x) => x.alive && x.side !== me.side && !hidden(b, x));
@@ -1775,9 +1800,9 @@ export const STILL_MS = 1000;
 export const UNJAM_MS = 4000;
 
 /** A melee hero that can get at no foe, its way blocked by a friend that strikes from afar (a shooter or a caster) and has stood still for
- *  `STILL_MS`, changes places with that friend (the toolkit's `swap`), at most once in `UNJAM_MS` for either. Not in the Last Stand or a duel, and never onto lava or coals. True when it did. */
+ *  `STILL_MS`, changes places with that friend (the toolkit's `swap`), at most once in `UNJAM_MS` for either. Not in a duel, and never onto lava or coals. True when it did. */
 export function unjam(b: Battle, me: Unit, def: UnitDef, f: Unit | undefined, out: BattleEvent[]): boolean {
-  if (!FEEL.on || !FEEL.swap || !f || f.side !== me.side || me.side !== 'hero' || def.shot || b.stand || b.duel) return false;
+  if (!FEEL.on || !FEEL.swap || !f || f.side !== me.side || me.side !== 'hero' || def.shot || b.duel) return false;
   if (!strikeDef(b, f).shot || f.busyUntil > b.t + WAIT_MS || (b.kits && kitStill(b, f))) return false;
   if (b.t - (f.movedAt ?? 0) < STILL_MS) return false;
   if ((me.swapAt !== undefined && b.t - me.swapAt < UNJAM_MS) || (f.swapAt !== undefined && b.t - f.swapAt < UNJAM_MS)) return false;
@@ -1837,7 +1862,7 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
   // (a sure-footed fighter climbs at no extra cost)
   let cost = def.flies ? 1 : 1 + (sureFooted(me) ? 0 : Math.max(0, to.h - from.h) * CLIMB_COST) + (to.ground && !(b.perk && perkFoot(b, me, to.ground)) ? GROUND_COST[to.ground] : 0) + (to.trap && !(b.perk && perkFoot(b, me, 'snare')) ? TRAP_SLOW[to.trap] ?? 0 : 0);
   // (ice: a walker who steps onto it may slide one tile on, if that tile is free and no higher, and not lava; a hash of the moment says, so no stream moves)
-  if (to.ground === 'ice' && !def.flies && !(b.stand && me.post) && !b.duel && (mixSeed(b.seed, 0x1ce, b.t, me.id) >>> 0) / 4294967296 < ICE_SLIDE) {
+  if (to.ground === 'ice' && !def.flies && !b.duel && (mixSeed(b.seed, 0x1ce, b.t, me.id) >>> 0) / 4294967296 < ICE_SLIDE) {
     const on = { u: next.u + next.u - me.u, v: next.v + next.v - me.v };
     const t2 = tileAt(b.board, on.u, on.v);
     if (standable(t2) && !unitAt(b, on.u, on.v) && t2.h <= to.h && t2.ground !== 'lava') {
@@ -1852,7 +1877,7 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
     me.kx.momentum = me.kx.lastWay === way ? Math.min(5, (me.kx.momentum ?? 0) + 1) : 1;
     me.kx.lastWay = way;
   }
-  const ms = Math.round((def.moveMs * cost) / (speedOf(b, me) * (me.kx ? kitQuick(b, me, true) : 1) * (1 + (me.eq?.moveSpeed ?? 0)) * (me.side === 'hero' ? b.heroMove ?? 1 : 1) * (b.twist?.chill ?? 1) * (b.formation ? formationMove(b, me) : 1) * (b.tactic?.edgeAt !== undefined ? chargeMove(b, me) : 1) * (me.nem ? nemMove(me) : 1)) * (b.walk ?? 1));
+  const ms = Math.round((def.moveMs * cost) / (speedOf(b, me) * (me.kx ? kitQuick(b, me, true) : 1) * (1 + (me.eq?.moveSpeed ?? 0)) * (me.side === 'hero' ? b.heroMove ?? 1 : 1) * (b.twist?.chill ?? 1) * (b.formation ? formationMove(b, me) : 1) * (b.tactic?.edgeAt !== undefined ? chargeMove(b, me) : 1) * (me.nem ? nemMove(me) : 1) * (me.pv?.march !== undefined && me.pv.march > b.t ? 2.5 : 1)) * (b.walk ?? 1));
   me.step = { u: me.u, v: me.v, h: from.h, at: b.t, ms };
   me.facing = wayTo(me, next);
   me.u = next.u;

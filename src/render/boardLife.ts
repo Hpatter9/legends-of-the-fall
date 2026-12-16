@@ -9,26 +9,29 @@ import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Battle, BattleEvent } from '../sim/battle';
 import { LAVA_LANDS, tileAt, type Board } from '../sim/board';
 import type { Weather } from '../sim/weather';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { at, TH, TW } from './iso';
 import { flicker } from './ambient';
 import type { BoardView } from './boardView';
-import { birdOf, fallFrames, FALL_FRAMES, glow } from './roadArt';
+import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, glow } from './roadArt';
 import { FLOORS } from './floorRules';
 import { floorArt, loadFloorArt } from './floorArt';
 import { loadImage } from './loadImage';
 import { statusFrames } from './statusArt';
-import { batFrames } from './zoneLife';
-import { DARK_MARGIN, CLOUD_CROSS_MS, CLOUD_DARK, cloudsFor, LAND_LIGHT, lightsOf, MAX_DARK, rimOf, washFor, WASH_MAX, type LightSpot } from './landRimRules';
+import { batFrames } from './fieldLife';
+import { boardOutline, DARK_MARGIN, WASH_ABOVE, CLOUD_CROSS_MS, CLOUD_DARK, cloudsFor, LAND_LIGHT, lightsOf, MAX_DARK, rimOf, washFor, WASH_MAX, type LightSpot } from './landRimRules';
 import type { PackKey } from './fxRules';
 import { BAT_CROSS_MS, BAT_FLIT, batsFor, DRIP_EVERY, DRIPS, LAND_AIR, SOAR_MS, SOARERS, soarersFor, critterSpots, DECAL_NAMES, edgeFalls, FLEE_MS, landDecals, markOf, MARK_MS, MARKS_MAX, RETURN_MS, scaredBy, shaftsFor, SMOKE_EVERY, STEP_EVERY, stepPuff, type Critter, type DecalName, type Spot } from './boardLifeRules';
 import lifeUrl from '../art/living-fields/life.png';
 import LIFE from '../art/living-fields/life.json';
 
+/** SPELL-AIM: how much of a dark land's dark stays while a king's spell is aimed. */
+const AIM_DARK = 0.3;
+
 /** The painted creatures (`art-source/land-identity/life.png`, cut by `tools/living-fields/import-art.py life`): each kind's eight frames,
  *  four at rest and four fleeing. Empty until the sheet is painted: birds are the road's own pecking birds, a butterfly, a firefly and a
  *  fish are drawn here, and a rabbit or a frog is not shown at all. */
-const cells = LIFE as Record<string, [number, number, number, number, number, number]>;
+const cells = LIFE as unknown as Record<string, [number, number, number, number, number, number]>;
 let lifeSheet: Texture | null = null;
 export async function loadLifeArt(): Promise<void> {
   if (!Object.keys(cells).length || lifeSheet) return;
@@ -180,6 +183,8 @@ export class BoardLife {
   /** LAND-IDENTITY: the dark over a dark land, with a pool cut out round each light (one low-resolution picture, made when the board is
    *  built and again when a light goes out or falls). */
   private dark: Sprite | null = null;
+  /** SPELL-AIM: a king's spell is being aimed (the page sets it): the dark of a dark land lifts to `AIM_DARK` of itself. Looks only. */
+  aimLift = false;
   /** The bats: where each hangs, and where it is on a crossing. */
   private bats: { sp: Sprite; hx: number; hy: number; tx: number; ty: number; t: number; next: number; gone: boolean }[] = [];
   private fought = false;
@@ -213,7 +218,7 @@ export class BoardLife {
     this.fought = false;
     this.board = b;
     if (!this.on || b.w * b.d > 400) return;
-    const saver = !!settings().saver;
+    const saver = !!saverOn();
     // the creatures
     for (const spot of critterSpots(b, weather, saver)) {
       const u = spot.i % b.w;
@@ -249,7 +254,7 @@ export class BoardLife {
       const left = ox < x;
       const frames = fallFrames(left, f.lava);
       const sp = new Sprite(frames[0]);
-      sp.position.set(left ? x - TW / 2 : x, y);
+      sp.position.set((left ? x - TW / 2 : x) - FALL_PAD, y);
       sp.alpha = 0.7;
       layer.addChild(sp);
       this.falls.push({ sp, frames, ph: (f.u + f.v) % FALL_FRAMES });
@@ -306,11 +311,9 @@ export class BoardLife {
     // (over the board's own floor and a tile past it: the walls beyond take the dark as a tint, `darkTint`, which costs nothing)
     const M = DARK_MARGIN;
     const top = Math.max(...b.tiles.map((t) => t.h)) + 2;
-    const [xa] = at(-M, b.d + M, 0);
-    const [xb] = at(b.w + M, -M, 0);
-    const [, ya] = at(-M, -M, top);
-    const [, yb] = at(b.w + M, b.d + M, 0);
-    const [x0, y0, cw, ch] = [xa, ya, Math.ceil((xb - xa) / Q), Math.ceil((yb - ya + 30) / Q)];
+    // (OWNER-LIST C: the box and outline from all four corners, through the board's turn: `boardOutline`)
+    const box = boardOutline(b, at, M, top, 30);
+    const [x0, y0, cw, ch] = [box.x0, box.y0, Math.ceil((box.x1 - box.x0) / Q), Math.ceil((box.y1 - box.y0) / Q)];
     const c = document.createElement('canvas');
     c.width = cw;
     c.height = ch;
@@ -318,9 +321,8 @@ export class BoardLife {
     const col = spec.colour;
     g.fillStyle = `rgba(${(col >> 16) & 255},${(col >> 8) & 255},${col & 255},${Math.min(MAX_DARK, spec.dark)})`;
     // (the board's own shape: its floor as high as it stands, and its near sides down to the foot; drawn small, so its edge is soft)
-    const shape: [number, number][] = [at(-M, b.d + M, top), at(-M, -M, top), at(b.w + M, -M, top), at(b.w + M, -M, 0), at(b.w + M, b.d + M, 0), at(-M, b.d + M, 0)];
     g.beginPath();
-    shape.forEach(([sx, sy], k) => (k ? g.lineTo((sx - x0) / Q, (sy - y0 + (k === 4 ? 30 : 0)) / Q) : g.moveTo((sx - x0) / Q, (sy - y0) / Q)));
+    box.shape.forEach(([sx, sy], k) => (k ? g.lineTo((sx - x0) / Q, (sy - y0) / Q) : g.moveTo((sx - x0) / Q, (sy - y0) / Q)));
     g.closePath();
     g.fill();
     g.globalCompositeOperation = 'destination-out';
@@ -355,10 +357,11 @@ export class BoardLife {
    *  dark sprites); a land's wash tints it (the snows' cold light) or glows on it (the ashlands' red from below, which breathes); and a
    *  bird or two wheel high over the lands that have them. Reduced motion holds all of it still. */
   private sky(b: Board, weather: Weather, saver: boolean): void {
-    const [xa] = at(-2, b.d + 1, 0);
-    const [xb] = at(b.w + 1, -2, 0);
-    const [, ya] = at(-2, -2, 6);
-    const [, yb] = at(b.w + 1, b.d + 1, 0);
+    // (OWNER-LIST C: the sky's span from all four corners, through the board's turn, as the dark's: `boardOutline`; the corners two tiles
+    //  out, as they were, on a turned section too)
+    // (and as high as its tallest tile and a little more, as the dark: a far row of hills stood above a span reckoned at six)
+    const span = boardOutline(b, at, 2, Math.max(6, Math.max(...b.tiles.map((t) => t.h)) + 2));
+    const [xa, xb, ya, yb] = [span.x0, span.x1, span.y0, span.y1];
     const n = cloudsFor(b.area, weather, saver);
     for (let k = 0; k < n; k++) {
       const sp = new Sprite(glow());
@@ -378,7 +381,8 @@ export class BoardLife {
     const wash = washFor(b.area, weather);
     if (wash) {
       const Q = 8;
-      const [cw, ch] = [Math.ceil((xb - xa) / Q), Math.ceil((yb - ya + 60) / Q)];
+      // (WASH_ABOVE: room over the far row for what stands on it, the trees and the set pieces, which the tint washes too)
+      const [cw, ch] = [Math.ceil((xb - xa) / Q), Math.ceil((yb - ya + 60 + WASH_ABOVE) / Q)];
       const c = document.createElement('canvas');
       c.width = cw;
       c.height = ch;
@@ -394,7 +398,7 @@ export class BoardLife {
       g.fillRect(0, 0, cw, ch);
       fadeEdges(g, cw, ch, 0.2);
       const sp = new Sprite(Texture.from(c));
-      sp.position.set(xa, ya - 30);
+      sp.position.set(xa, ya - 30 - WASH_ABOVE);
       sp.scale.set(Q);
       sp.alpha = Math.min(WASH_MAX, wash.alpha);
       if (wash.mode === 'glow') sp.blendMode = 'add';
@@ -603,7 +607,13 @@ export class BoardLife {
     this.markRoots(b, where);
     this.stepBats(dt, b);
     this.stepSky(dt);
-    const saver = !!settings().saver;
+    // (SPELL-AIM: a king's spell being aimed lifts the dark, so the tiles it lights and the fighters it marks read in a dark land; eased, at
+    // once for reduced motion)
+    if (this.dark && !this.dark.destroyed) {
+      const want = this.aimLift ? AIM_DARK : 1;
+      this.dark.alpha = this.calm ? want : this.dark.alpha + (want - this.dark.alpha) * Math.min(1, dt / 140);
+    }
+    const saver = !!saverOn();
     const calm = this.calm;
     this.clock += dt;
     const sec = this.clock / 1000;

@@ -1,8 +1,7 @@
 # Level 100
 
 The lasting hero level (a hero kind's level, from the XP it earns in the armies, the daily and the like) now goes on to **100**
-(it stopped at 30). The spire and the Calamity keep their own in-run levels, which still stop at 30 (`RUN_MAX_LEVEL`); nothing
-in `calamity*.ts`, `calLand.ts`, `tower.ts` or the Calamity's XP constant was touched.
+(it stopped at 30).
 
 ## What changed
 
@@ -19,7 +18,7 @@ in `calamity*.ts`, `calLand.ts`, `tower.ts` or the Calamity's XP constant was to
   Steel (50), Bronze (60), Silver (70), Gold (80), Ember (90), Arcane (100). The badge (`src/levelBadge.ts`, `src/levels.css`; Stone and
   Iron tokens, 12px, no bold) is on the bench and squad cards, the party picker, the roster, the hero sheet and the post-fight XP rows.
   The aura (`src/render/levelLook.ts`, drawn in `unitView.ts`) is one to three rings on the ground in the badge's colour, and from
-  Gold a faint halo behind the body: drawn once, never pulsing. Heroes of the spire and Calamity never show one (their levels stop at 30).
+  Gold a faint halo behind the body: drawn once, never pulsing.
 - **Talents.** Every hero's tree gets four deep rows (tiers 4 to 7), each a choice of one from a pair, opened at lasting level **40, 60,
   80 and 100** and costing **5, 7, 8 and 9** points (29 more than the old tree's 9; with the 40 points of level 100 a hero can take all
   of it). A row opens once a node of the row before it is taken. Respec and shard points work as before (shards still add up to three
@@ -249,11 +248,10 @@ The realistic climb (`--climb`) never gets past party level 24 by the last army,
 
 A hero of the run that did not fight earns a small share of lasting XP: `BENCH_SHARE` (a tenth) of the mean XP the fighters earned that
 fight, the same for each (`benchXp` in `levels.ts`; deterministic, wins and losses alike). It applies to the lasting-level modes (armies, the
-daily, auto-replays) and not to a run that levels its own heroes (the spire and the Calamity), which have their own rules. The after-fight XP
+daily, auto-replays). The after-fight XP
 section ends with one quiet line, "Bench +12 XP each", naming any benched hero that rose a level (`showBench` in `main.ts`).
 
 How much it is worth (`npm run level-pace`, a hero benched for every run, 13 runs a day): about 120 to 370 XP a run on Normal, rising with
 the tier and the Library. Level 10 on day 2, level 20 on day 6, level 30 on day 23, level 40 on day 149, level 50 on day 240, and level 70 not
 within the year: a fighter-favourite is at 30 on day 4 and 100 on day 181. So a level-1 hero kept on the bench through an army run gains a few
-levels, and is a power-levelling route up to the low 30s, but never keeps pace with the fighters. After the merge of main (0.124.0, the
-Calamity's changes) the pace table above is unchanged: no army or lasting-XP number moved.
+levels, and is a power-levelling route up to the low 30s, but never keeps pace with the fighters. After the merge of main (0.124.0) the pace table above is unchanged: no army or lasting-XP number moved.

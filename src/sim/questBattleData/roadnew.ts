@@ -1,6 +1,5 @@
-// The quest battles of the new road quests and the Calamity's campaign (QUESTS-3, `docs/notes/quests-design.md` section 6): the pilgrim's
-// escort (a guest to protect), the cart in the river (hold out until the clock runs down), the flood on the causeway (a race) and
-// "What Waits Under" (a rift-born boss, with no hearts to spend). Their rules are in `../questRules.ts`; the shapes, the helpers and
+// The quest battles of the new road quests (QUESTS-3, `docs/notes/quests-design.md` section 6): the pilgrim's escort (a guest to
+// protect), the cart in the river (hold out until the clock runs down) and the flood on the causeway (a race). Their rules are in `../questRules.ts`; the shapes, the helpers and
 // the voice are `../questBattleData.ts`'s. Pure data.
 
 import { close, say, shoot, tell, wide } from '../sceneKit';
@@ -82,34 +81,6 @@ export const ROADNEW_BATTLES: readonly QuestBattle[] = [
       story('longWayFloodAfter', 'The Flood on the Causeway', 'swamp', { pilgrim: giver('pilgrim', 'The pilgrim'), a: hero(c[0] ?? 'archer', 250) }, [
         { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'Dry boots, for the moment. Run.')] },
         { cam: wide(300, 205), ...shoot('wide', undefined, 'pullOut', 'dissolve'), hold: 1.3, lines: [tell('Behind them, the causeway slips under the brown water like a card into a deck.')] },
-      ]),
-  },
-  {
-    id: 'whatWaitsUnder',
-    title: 'What Waits Under',
-    blurb: 'It has climbed out of the sixth door and stands in the world. There are no lives to spend.',
-    land: 'crystal',
-    like: { army: 'golems', wave: 15 },
-    ease: 1.1,
-    cast: [{ heroes: ['knight', 'juggernaut', 'paladin'] }, { heroes: ['wizard', 'sage', 'warlock'] }],
-    rules: { noHearts: true, hasten: 0.1 },
-    waves: [
-      { foes: ['imp', 'demon', 'imp', 'demon'] },
-      { foes: ['skeleton', 'spearman', 'boneArcher', 'spearman', 'orcBrute'] },
-      { foes: ['demonLord', 'orcBrute', 'orcGrunt', 'orcBrute', 'orcArcher'], boss: 'final' },
-    ],
-    boss: { name: 'What Waits Under', title: 'Born of Every Door' },
-    before: (c) =>
-      story('whatWaitsUnder', 'What Waits Under', 'crystal', { rift: giver('rift', 'The voice in the rift'), a: hero(c[0] ?? 'knight', 230), b: hero(c[1] ?? 'wizard', 196), thing: foe('calBoss6', 420, 1.4, { name: 'What Waits Under', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'The floor under the floors', lines: [say('rift', 'it is out. it is standing in the world with the shape of every door you broke.')] },
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), fx: ['darken'], lines: [say('a', 'And the way back?')] },
-        { cam: close('b'), ...shoot('ots', 'b'), fx: ['darken'], lines: [say('b', 'There is only forward. I checked. Twice.')] },
-        { cam: wide(420, 205), ...shoot('low', 'thing', 'pushIn', 'smash'), acts: [{ who: 'thing', enter: 420, from: 'right' }], cue: 'earthRumble', fx: ['rumble', 'darken'], title: card('What Waits Under', 'Born of Every Door'), lines: [say('thing', 'You counted the doors. I am what was left over.', 'shout')] },
-      ]),
-    after: (c) =>
-      story('whatWaitsUnderAfter', 'What Waits Under', 'crystal', { rift: giver('rift', 'The voice in the rift'), a: hero(c[0] ?? 'knight', 250) }, [
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'It came apart like a house of doors.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), fx: ['glow'], hold: 1.4, lines: [say('rift', 'quiet now. i did not know it could be this quiet. thank you.')] },
       ]),
   },
 ];

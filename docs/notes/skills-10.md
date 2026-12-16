@@ -47,7 +47,6 @@ and held back for the heavier skills.
   (Volley, Spark and their like cast 0.1 to 0.3 times a minute against 2 to 7 on main). 0.9 still failed the long-fight test (30.5).
 - **The ultimates give back level 30's strength** (`TUNE` in `ultimates.ts`, the late lever, each hero's own). They were stepped toward
   main's 62.5% at stage 90 (`TARGET=62.5 KEY=up STEP=0.015`, twice). No power fell below its pre-kit floor.
-- **The Calamity's `start`, 0.66 to 0.68** (below).
 
 ### What was tried and dropped
 
@@ -145,17 +144,14 @@ scenario are unchanged, which shows it fight by fight.
 
 | What (tool) | Main | Now | Target (joint-rebalance.md) |
 | --- | --- | --- | --- |
-| Last Stand, 40 runs, median wave at 30 / 100 (`npm run stand-balance -- --levels 30,100 --attempts 40`) | 15 / 25 | 15 / 24 | 15 / about 25 |
 | Infernal at 55, hearts, 24 saves (`SAVES=24 node tools/spells-retune/run.mjs cell infernal:55:0:tph`) | 5.2 | 5.9 | 4.3 to 5 |
 | Yokai at 65, hearts, 24 saves | 7.5 | 10.3 (88% cleared) | 11 to 12 (a steep cell: the joint rebalance read 9.3 and 12.6 either side of its start at 48 saves) |
 | Golems at 65, hearts, 24 saves | 6.3 | 6.1 | 6.6 to 8 |
 | Legendary Orcs at 55, 96 saves (`node tools/merge-two/run.mjs orcs:3:55`) | 90% | 85% | 84 to 88% |
 | Voltara's level-40 trial, 20 seeds (`node tools/joint/run.mjs voltara 20`) | 5 of 20 | 5 of 20 | |
 | Spire, 48 climbs, mean floors, no castle / full (`merge-two spire:none spire:max`) | 84.9 / 88.4 | 85.1 / 88.4 | main's |
-| Calamity, 100 runs: mean maps (past map 2 / cleared) (`node tools/boss-big/run.mjs calamity --seeds 100`) | 1.77 (73 / 6) | 1.85 (77 / 10) at 0.66; **1.77 (71 / 8)** at 0.68 | main's |
 
-Only the Calamity read outside its noise, and only a little easier. Its own knob, `CAL_SCALE.start` 0.66 to 0.68, puts it back on main
-(0.7 read 1.70). The Infernal Host at 24 saves sits half a try harder than main, which is within the cell's noise. The daily and the
+The Infernal Host at 24 saves sits half a try harder than main, which is within the cell's noise. The daily and the
 early climb fight with heroes under level 20, so they cannot move.
 
 ## Part 2: Level 5
@@ -217,10 +213,10 @@ pinned numbers re-taken with them.
 - `test/skill-levels.test.ts`: new, a hero's own Level 5 tune moves only its Level 5 skills and only its own (and a loadout's kit id keeps
   its kind). The levels test reads the Knight's 0.9 at Level 5.
 - **Re-taken identity hashes, only for the scenarios that moved** (those with heroes at level 20 and up): `spells-identity` field30,
-  field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army, stand, calamity; `ailments-identical` field30, bosses, armyFoes,
-  spells, army, stand, calamity. Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands, daily, tower. Most were
+  field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army; `ailments-identical` field30, bosses, armyFoes,
+  spells, army. Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands, daily, tower. Most were
   re-recorded with `node tools/joint/run.mjs record --write`. The record tool already disagrees with the tests on main for army and bosses
-  (it predates main's boss weaknesses), so those two and the calamity were taken from the tests' own computation.
+  (it predates main's boss weaknesses), so those two were taken from the tests' own computation.
 - No pace bar moved, no test was loosened.
 
 ## Tools
@@ -262,8 +258,7 @@ so no screens were taken. Measured: every table above, main's column in a second
 
 The branch was merged with main 0.350.0 and then 0.357.0 (tactics batches 5 and 6, runes, foe styles, the king's spells retune, the gear
 balance). Main's own tuning on the way that touched these tables was taken in or answered: the Knight's skill 3 strength (main 1.166 to 0.8)
-and the Shambler's ultimate (0.933 to 0.84) are superseded by this batch's retuned tables, the Sage's meter (rate 1.7 to 2.1) is kept, and the
-Calamity's `start` is main's 0.7 plus this batch's step. Everything below is measured side by side with a clean tree of 0.357.0.
+and the Shambler's ultimate (0.933 to 0.84) are superseded by this batch's retuned tables, the Sage's meter (rate 1.7 to 2.1) is kept. Everything below is measured side by side with a clean tree of 0.357.0.
 
 **The owner's answers (through the director): go with the recommendations on all five.** So question 1's re-tune is applied (below, as it
 still held on the merged code), the idle-skill rule stays, the old jabs keep their names as heavies, the three stragglers are left for a later
@@ -299,13 +294,11 @@ Levels 1 and 10 cannot move (nothing here opens below level 20).
 
 | What | Main 0.357 | Now |
 | --- | --- | --- |
-| Last Stand, median wave at 30 / 100 | 15 / 25 | 15 / 24 (final code) |
 | Infernal at 55 / Yokai at 65 / Golems at 65, hearts, 24 saves, no skill levels | 3.9 / 12.2 / 7.1 | 3.6 / 14.2 / 5.9 (before the re-tune) |
 | The same with `--mastery auto` (the levels a player there has) | 1.9 / 7.2 / 3.2 | 1.9 / 6.0 / 2.2 before the re-tune; after it, re-bisected on the final code: Infernal 4.7 at its start, Yokai 10.3 and 13.3 either side of its start, Golems 7.4 and 6.5 either side |
 | Legendary Orcs at 55, 96 saves | 88% | 84% |
 | Voltara's trial, 20 seeds | 4 of 20 | 5 of 20 |
 | Spire, 48 climbs, mean floors, no castle / full | 78.6 / 90.0 | 80.8 / 89.7 |
-| Calamity, 100 runs: mean maps (past map 2 / cleared) | 1.53 (53 / 3) | 1.62 (59 / 6) at main's 0.7; 1.43 at 0.72; **1.57 (55 / 4) at 0.71** |
 
 ### Question 1 applied: the late armies tuned for mastered skills
 
@@ -328,8 +321,8 @@ its target for the same test). A question for the owner: lift the test's party (
 
 ### Identity hashes (from the tests' own output)
 
-`spells-identity`: field30, field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army, stand. `ailment-logs`: field30, bosses,
-armyFoes, spells, army, stand. Every other scenario (level 1 and 10, lands, daily, tower, the Calamity, whose strength the test pins) is
+`spells-identity`: field30, field30Others, heroes30, heroes30Others, bosses, armyFoes, spells, army. `ailment-logs`: field30, bosses,
+armyFoes, spells, army. Every other scenario (level 1 and 10, lands, daily, tower) is
 main's hash unchanged.
 
 ### `ult-charge`'s long fights
@@ -340,15 +333,11 @@ long), as the joint rebalance moved it from 56 to 65 for the same reason; the ba
 
 ### The idle-skill rule, eased
 
-`test/stand-retreat.test.ts`'s pinned run (a level-100 eight that spends nothing, falling back room by room) stopped short of the fourth room.
-Over seeds 1 to 12 the branch reached it 4 times against main's 12. The Last Stand's balance tool, whose buyer spends between waves, read
-main's medians all along, so the gap was the waves' length: in the stand's long waves the idle-skill rule decided the order almost all the
-time, and its hold (the others not cast while paying for them would leave the idle skill short) left heroes waiting on the pool. The hold is
-gone (`RES.STALE_MS` still puts an idle skill first, never held): 10 of 12 reach the fourth room (with the rule off entirely, also 10), the
-pinned seed among them, and the long-fight test still passes. The two short of main are the new kits' cost in very long waves; the stand's
-test bars are as they were.
+In long waves the idle-skill rule decided the order almost all the time, and its hold (the others not cast while paying for them would
+leave the idle skill short) left heroes waiting on the pool. The hold is gone (`RES.STALE_MS` still puts an idle skill first, never held),
+and the long-fight test still passes.
 
 ### Checks on 0.357
 
 `npm run typecheck` clean; `npm run web` built; the full `npm test` on the final code: **2,508 of 2,508 pass, 0 fail**. Stray files: an earlier shell slip wrote
-four scratch outputs to the container's root (`/f-cal.txt`, `/f-gol.txt`, `/f-stand.txt`, `/f-yok.txt`); they are outside the repo.
+scratch outputs to the container's root; they are outside the repo.

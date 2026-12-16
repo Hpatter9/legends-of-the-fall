@@ -2,12 +2,15 @@
 // screen's shake (the rules for these are Chronos's battle/juiceRules.ts). Everything runs on the fight's own clock,
 // so a faster fight is faster here too.
 
+import { FLAIR_MS, FLAIR_SCALE, type MergeFlair } from '../mergeFlairRules';
+import { loadMergeFlairArt, MERGE_FX, mergeFlairStrip } from './mergeFlairArt';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { GroundPaint, GroundSet, patchRims, patchTile, reachOfWidth } from './groundMarks';
 import { AREA_REACH, areaSkill, areaTiles, auraTiles, spellTiles, tilesWithin } from './fxPlace';
 import { ALIVE, stripFrame, tileLook, tilePhase } from './fxAlive';
 import { TERRAIN_URLS } from './terrainArt';
 import { loadImage } from './loadImage';
+import { sweepTexture, warmSweep } from './sweepTextures';
 import { tileAt, type Board } from '../sim/board';
 import { defOf, wayTo, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { isBoss } from '../sim/foes';
@@ -35,7 +38,7 @@ import { abilityFrames, loadAbilityArt } from './abilityArt';
 import { SPELL_SIGNATURES } from './spellSignatures';
 import { rankOf, SPELLS, type SpellId } from '../sim/spells';
 import type { Shot } from '../sim/units';
-import { settings } from '../settings';
+import { settings, saverOn } from '../settings';
 import { at, depth, facesRight, getFrame, FOOT, HH, TH, TW, type Frame } from './iso';
 import { breathes, strokeLands, strokeLay } from './emitRules';
 import { fadeTrauma, popScale, shakeOf, traumaFor } from './juiceRules';
@@ -75,10 +78,14 @@ import type { PackKey } from './fxRules';
 import { loadShowArt, showArt, type ShowArt } from './showArt';
 import { MOVE_LOOKS, PAINT, WALL_LOOKS, auraLook, type Look } from './toolkitLooks';
 import { KING_SHEET, KING_WALL } from './kingArt';
+import { lookOf } from '../sim/spellSounds';
 import { AREA_PAINT, SNARE, type AreaPaint, AURA_ALPHA, AURA_ALPHA_OF, AURA_MOTES, DIRGE_TINT, HANG_MULT, MOVE_PAINT, RIPOSTE, SONG_REACH, SONG_SHEET, SPIKES_SHEET, TRAVEL_MS, type StandState } from './movePaints';
 import { SLASH_HOP_MS, type WallKind } from '../sim/toolkit';
 import { loadSpellArt, spellFrames } from './spellArt';
+import { loadWiredStrips, wiredFrames } from './wiredStrips';
+import { GROUND_FIRE, GUARDIAN, groundFireFrame, guardianFrame } from './wiredStripRules';
 import { bfxFrames, bfxGlows, loadBlenderFx, warmBfx } from './blenderFxArt';
+import { ENTRANCE } from '../bossEntranceRules';
 import { hitSpark, mouthRun, MOUTH_RUN, streamSpot, lineLight, ULT_LINE, tailShare, blinkCut, swingClip, deathClip, GUN, shotClip, SHOT_ORB_SIZE, ARC_STRAND, strandLay, type HitKind, BFX_FADE_MS, BFX_FLY_MS, BFX_GLOW_ALPHA, BFX_GLOW_SCALE, BFX_SCALE, BFX_WALL_SPELL, ULT_BFX, ZONE_BFX, bfxAlpha, bfxCentre, BEAT_OWN, ultPlace, ultSpots, ultLinked, ultLinkClip, ULT_LASTS, lineRun, ULT_EXTRA, ULT_EXTRA_AT, touchDelay, ULT_LINK_MS, beatBfx, beatLine, BEAT_LINE, type BeatClip, ultBfx, type UltStageName, bfxBox, bfxBudget, bfxClip, bfxFrame, bfxLife, groundBfx, spellBfx, standPhase, type SpellPartName } from './blenderFxRules';
 import { boostedScale, burstPart, epicEvent, KIT, ultScale, ULT_EPIC } from '../ultEpicRules';
 import { hasUltimatePaint, paintedBeat, paintedUltimate } from './paintedUltimate';
@@ -142,12 +149,16 @@ export async function loadFx(): Promise<void> {
   await loadPackArt();
   magic.pinkHeart = { frames: VFX.pinkHeart };
   await Promise.all([loadBattlePaint(), loadPaintedMagic(), loadPaintedFields(), loadPaintedCommand(), loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
+  // (MERGE-FLAIR: the merge reactions' strips, behind the game: they are wanted only when a merge first happens)
+  void loadMergeFlairArt();
   // (RPG-SPELLS: the painted spell effects load by URL behind the game; until they have, the placeholders show)
   void loadSpellArt();
   // (BLENDER-FX: the Blender-rendered effect sheets, behind the game too; until they have loaded the older looks play)
   void loadBlenderFx();
   // (ULT-SHOW: the showcases' painted poses and props, behind the game too)
   void loadShowArt();
+  // (ART-WIRE-SMALL: the owner's ground fire and Ilyra's guardian, behind the game too)
+  void loadWiredStrips();
   // (the hero kits' terrain: a rampart's ruined walls, a statue's stone, a keg's barrel; the pack's own props, as the board draws them)
   const tex = async (url: string) => Texture.from(await loadImage(url));
   kitArt = { walls: await Promise.all(TERRAIN_URLS.walls.map(tex)), barrel: await tex(TERRAIN_URLS.barrel) };
@@ -201,15 +212,17 @@ export class Fx {
   /** ARMY-WEAKNESS: when each foe last showed "Weak!" or "Resisted" (the battle's clock). */
   private matchShown = new Map<number, number>();
   /** FIXES-4: a tile's ground layer (over its top, under its props and every fighter: `BoardView.groundAt`), where the tile marks are laid
-   *  so the fighters standing in them show; null off the board. Unset (the Last Stand's baked hall), marks go on `ground`. */
+   *  so the fighters standing in them show; null off the board. Unset, marks go on `ground`. */
   groundAt: (u: number, v: number) => Container | null = () => null;
   /** The layer just over a diagonal row of tiles (`BoardView.groundRow`), for the painted ground loops; null where there are no rows. */
   groundRow: (depth: number) => Container | null = () => null;
-  /** The marks' layer where there are no tile layers: the page that owns this Fx puts it under its fighters (the Last Stand does). */
+  /** The marks' layer where there are no tile layers: the page that owns this Fx puts it under its fighters. */
   readonly ground = new Container();
   private items: Item[] = [];
   // Spell contacts arrive before syncSprites creates the wraiths, wolves or decoys.
   private spellArrivals = new WeakMap<Unit, { id: 'raisedead' | 'mirage' | 'wolves'; index: number }>();
+  /** MERGE-FLAIR: the merge reactions playing, stepped on their own (`stepFlairs`): a merge is between waves, when the rest is still. */
+  private flairs: Item[] = [];
   /** The auras drawn now (by caster and name), so a refreshed aura is not drawn twice (RPG-SPELLS). */
   private auraShown = new Set<string>();
   private trauma = 0;
@@ -221,7 +234,7 @@ export class Fx {
   private thudDuration = 0;
   private thudPeakX = 0;
   private thudPeakY = 0;
-  /** No screen shake at all from this Fx (the Last Stand: the page makes its own tiny nudge, `standCam.ts`). */
+  /** No screen shake at all from this Fx (for a page that makes its own nudge). */
   still = false;
   /** A white flash over the whole screen (on the stage, above the board), for a crit or a big kill. */
   readonly flashLayer = new Graphics();
@@ -302,6 +315,8 @@ export class Fx {
   private bossFx: BossFx;
 
   constructor(private sprites: Map<number, UnitSprite>) {
+    // (ART-SWEEP: the board's painted marks asked for as the effects are made, so the first blow from the heights has its arrow)
+    warmSweep('high-ground', 'pick', 'skull', 'scar');
     this.bossFx = new BossFx({
       root: this.root,
       groundOf: (u, v) => this.groundOf(u, v),
@@ -340,8 +355,9 @@ export class Fx {
   clear(): void {
     this.spellArrivals = new WeakMap();
     this.auraShown.clear();
-    for (const it of this.items) it.view.destroy({ children: true });
+    for (const it of [...this.items, ...this.flairs]) it.view.destroy({ children: true });
     this.items = [];
+    this.flairs = [];
     this.shownLabels = [];
     this.skillStack = [];
     this.trauma = 0;
@@ -451,7 +467,7 @@ export class Fx {
 
   /** Show what a tick of the fight did. */
   show(b: Battle, events: BattleEvent[]): void {
-    const budget = particleBudget(settings().saver);
+    const budget = particleBudget(saverOn());
     this.particles.density = budget.density;
     this.particles.cap = budget.cap;
     this.particles.calm = this.calm();
@@ -528,7 +544,7 @@ export class Fx {
         const host = this.sprites.get(e.by);
         if (host) {
           const from = this.tilePos(b, e.from.u, e.from.v), to = this.tilePos(b, e.to.u, e.to.v);
-          this.items.push(...paintedBlink(host, from, to, this.root, this.groundOf(e.to.u, e.to.v), this.reduced, settings().saver));
+          this.items.push(...paintedBlink(host, from, to, this.root, this.groundOf(e.to.u, e.to.v), this.reduced, saverOn()));
           this.label('Blink', to[0], to[1] - host.tall - 35, SPELL_GLOW.blink.color, 12, 900);
         }
       }
@@ -557,7 +573,7 @@ export class Fx {
             // UnitSprite draws a sliding fighter over the nearer row until it lands.
             const row = !this.reduced && depth(from.u, from.v) > depth(to.u, to.v) ? from : to;
             this.items.push(paintedGale(this.groundOf(row.u, row.v), this.tilePos(b, from.u, from.v), this.tilePos(b, to.u, to.v),
-              slide?.ms ?? 0, this.reduced, settings().saver, this.groundOf(to.u, to.v)));
+              slide?.ms ?? 0, this.reduced, saverOn(), this.groundOf(to.u, to.v)));
           }
         } else this.spellFx(b, e, e.id === 'chain' ? royalJump++ : e.id === 'raisedead' || e.id === 'mirage' || isCommand(e.id) ? arrival++ : 0);
       }
@@ -565,7 +581,7 @@ export class Fx {
         const to = this.sprites.get(e.to);
         const source = drains?.get(e);
         const victim = source === undefined ? undefined : this.sprites.get(source);
-        if (victim && to) this.items.push(drainFlight(this.root, victim, to, this.reduced, settings().saver));
+        if (victim && to) this.items.push(drainFlight(this.root, victim, to, this.reduced, saverOn()));
         // (BATTLE-FEEL: a small heal, an aura's tick or a drain, waits to be shown with the fighter's other small heals, `HealPool`)
         if (to && e.amount > 0 && this.heals.add(e.to, e.amount, to.unit.maxHp, this.clock)) {
           this.label(`+${e.amount}`, to.x, to.y - to.tall - 10, 0x7dff8a, 13);
@@ -620,6 +636,7 @@ export class Fx {
         }
       } else if (e.kind === 'zone') {
         if (e.what === 'spikes') this.spikes(b, e.u, e.v, e.ms);
+        else if (e.what === 'smoulder') this.smoulder(b, e.u, e.v, e.ms);
         else this.zone(b, e.u, e.v, e.ms);
       }
       else if (e.kind === 'trap') this.trap(b, e.u, e.v, e.ms);
@@ -830,7 +847,7 @@ export class Fx {
   ultGather(unit: number, el: Element, ms: number, again = false): void {
     const by = this.sprites.get(unit);
     if (!by) return;
-    const budget = particleBudget(settings().saver);
+    const budget = particleBudget(saverOn());
     this.moment.density = budget.density;
     this.moment.cap = budget.cap;
     // The painted wind-up uses the caster's own skill art. Keep the old sheet as a fallback.
@@ -941,7 +958,7 @@ export class Fx {
       for (let v = 0; v < board.d; v++)
         for (let u = 0; u < board.w; u++) {
           const t = tileAt(board, u, v);
-          if (!t || t.chasm) continue;
+          if (!t) continue;
           const [x, y] = at(u, v, t.h);
           tiles.push({ depth: depth(u, v), x, y, h: t.h });
         }
@@ -999,7 +1016,7 @@ export class Fx {
     const key = ultBfx(kind, stage, ultWeight(kind));
     const c = key ? bfxClip(key) : undefined;
     const life = ms ?? c?.ms ?? 1300;
-    const paint = paintedUltimate(kind, stage, life, size, delay, this.reduced, settings().saver, !flash);
+    const paint = paintedUltimate(kind, stage, life, size, delay, this.reduced, saverOn(), !flash);
     if (paint) {
       const { side, top, bottom } = paintBounds(paint.width);
       paint.view.position.set(x, y);
@@ -1018,7 +1035,7 @@ export class Fx {
     // (`overAlpha`): so it is seen all round the body and behind it, and the body through it)
     const cover = on ? BODY_COVER[key] : undefined;
     const thin = cover === undefined ? 1 : overAlpha(cover);
-    const glows = bfxBudget(settings().saver).glow ? bfxGlows(key) : [];
+    const glows = bfxBudget(saverOn()).glow ? bfxGlows(key) : [];
     if (c.g && glows.length) {
       const k = BFX_GLOW_SCALE * size;
       this.moment.spawn({ frames: this.reduced ? [glows[c.hold]] : glows, x: x + (c.g.w / 2 - c.g.ax) * k, y: y + (c.g.h / 2 - c.g.ay) * k, scale: k, frameMs: life / held.length, life, add: true, alpha: BFX_GLOW_ALPHA * thin, prio: true, half: 1, ...(delay ? { delay } : {}) });
@@ -1096,7 +1113,7 @@ export class Fx {
     if (kind === 'wizard') {
       const width = 152 * size;
       for (const [x, y] of this.swarmSpots(b, spots)) {
-        meteorBurst(this.moment, x, y, width, this.reduced, settings().saver);
+        meteorBurst(this.moment, x, y, width, this.reduced, saverOn());
         this.showThrough([x - width / 2, y - width, x + width / 2, y + 10], 640);
         this.bfxLit.push({ x, y: y - width / 3, r: width, left: 640 });
       }
@@ -1120,7 +1137,7 @@ export class Fx {
         helped: (place === 'friends' || place === 'tiles') && !touched.helped.length ? friends() : touched.helped,
         tiles: place === 'tiles' && !touched.tiles.length ? walled() : touched.tiles,
       };
-      const own = place !== 'one' && place !== 'self' && all && me && size >= 1 ? ultSpots(place, all, me.id, settings().saver ? ULT_BFX.SPOTS_SAVER : ULT_BFX.SPOTS) : spots;
+      const own = place !== 'one' && place !== 'self' && all && me && size >= 1 ? ultSpots(place, all, me.id, saverOn() ? ULT_BFX.SPOTS_SAVER : ULT_BFX.SPOTS) : spots;
       const at: [number, number][] = [];
       const tileOf = new Map<string, { id: number }>();
       for (const s of own) {
@@ -1154,7 +1171,7 @@ export class Fx {
         // it blocks: a strike on every one the ability touched, not one great one in their midst. Where the ability is carried from the
         // caster (a healer's light, the Gorgon's gaze), a line runs out to each first and the strike lands as it arrives)
         const linked = ultLinked(kind) && caster && size >= 1;
-        const shown = at.slice(0, settings().saver ? ULT_BFX.SPOTS_SAVER : ULT_BFX.SPOTS);
+        const shown = at.slice(0, saverOn() ? ULT_BFX.SPOTS_SAVER : ULT_BFX.SPOTS);
         if (place === 'line' && caster && size >= 1) {
           // (a breath or a cut down a line runs out from the caster: the nearest spot first, each a little later and larger)
           const run = lineRun(shown, caster.x, caster.y);
@@ -1182,6 +1199,10 @@ export class Fx {
           // its shot's or cast's (a healer's hand or staff, the Gunslinger's muzzle); from its feet where it has neither, as before)
           if (far) beatLine(...this.ultFrom(caster), x, y).forEach(([px, py], i) => this.bfxBeat(ultLinkClip(kind), el, px, py, { delay: i * BEAT_LINE.LAG }));
           this.bfxUlt(kind, 'strike', x, y, undefined, size >= 1 ? 1 : 0.7, far ? ULT_LINK_MS : 0, tileOf.get(`${x},${y}`));
+          // (ART-WIRE-SMALL: Death Denied's guardian of light catches each friend it holds, as its light arrives)
+          const friend = kind === 'ilyra' && size >= 1 ? tileOf.get(`${x},${y}`) : undefined;
+          const held = friend && this.sprites.get(friend.id);
+          if (held) this.guardianOver(held, far ? ULT_LINK_MS : 0);
         }
       } else if (at.length && size >= 1) {
         // (the blow itself is one great strike, four tiles and more across, at the middle of what it struck: it covers them all, where a
@@ -1189,7 +1210,7 @@ export class Fx {
         this.bfxUlt(kind, 'strike', at.reduce((n, p) => n + p[0], 0) / at.length, at.reduce((n, p) => n + p[1], 0) / at.length);
       } else {
         // (a further burst of a flurry or a storm: the same strike, smaller, on each of the next few it struck)
-        for (const [x, y] of at.slice(0, settings().saver ? 1 : ULT_BFX.SPOTS)) this.bfxUlt(kind, 'strike', x, y, undefined, ULT_BFX.ECHO);
+        for (const [x, y] of at.slice(0, saverOn() ? 1 : ULT_BFX.SPOTS)) this.bfxUlt(kind, 'strike', x, y, undefined, ULT_BFX.ECHO);
       }
       this.trauma = Math.max(this.trauma, ULT_EPIC.SHAKE * size);
       return;
@@ -1233,7 +1254,7 @@ export class Fx {
     }
     // Apply remnants on the same moment clock, including a delayed landing.
     if (kind && this.ultimateReady(kind, 'aftermath')) {
-      for (const s of spots.slice(0, settings().saver ? ULT_BFX.SPOTS_SAVER : ULT_BFX.SPOTS)) {
+      for (const s of spots.slice(0, saverOn() ? ULT_BFX.SPOTS_SAVER : ULT_BFX.SPOTS)) {
         const at = 'unit' in s ? this.sprites.get(s.unit) : undefined;
         if ('unit' in s && !at) continue;
         const [x, y] = at ? [at.x, at.y] : this.tilePos(b, (s as { u: number; v: number }).u, (s as { u: number; v: number }).v);
@@ -1267,7 +1288,7 @@ export class Fx {
     const el = o.el ?? 'dark';
     const tint = ULT_TINT[el];
     const lift = (o.tall ?? 40) * 0.45;
-    const budget = particleBudget(settings().saver);
+    const budget = particleBudget(saverOn());
     m.density = budget.density;
     m.cap = budget.cap;
     if (o.hero === 'wizard' && kind === 'sky') {
@@ -1275,7 +1296,7 @@ export class Fx {
       this.bfxLit.push({ x: x + 60, y: y - 120, r: 184, left: SHOW.SKY_TAIL });
       return;
     }
-    const cue = o.hero && paintedBeat(m, o.hero, kind, x, y, o.to, this.reduced, settings().saver,
+    const cue = o.hero && paintedBeat(m, o.hero, kind, x, y, o.to, this.reduced, saverOn(),
       SHOW.SKY_TAIL, (o.to?.y ?? y) - this.view.y0, Math.min(x - this.view.x0, this.view.x1 - x), o.prop);
     if (cue) {
       this.showThrough(cue.box, cue.life, cue.delay);
@@ -1466,6 +1487,39 @@ export class Fx {
         play(m, packKey(el, 'nova'), x, y - lift, { scale: 2.2, frameMs: 60, alpha: 0.8 });
         if (el === 'dark') smoke(5, 1.6);
         return;
+    }
+  }
+
+  /** BOSS-ENTRANCE: the boss's landing blow's rendered clip (the earth's crash: cracks, thrown rocks, a ring of dust) asked for ahead,
+   *  so it is there when the blow lands; and whether it is. */
+  warmBossImpact(): void {
+    warmBfx([beatBfx('crash', 'earth')]);
+  }
+  bossImpactReady(): boolean {
+    const key = beatBfx('crash', 'earth');
+    return !!key && !!bfxClip(key) && bfxFrames(key).length > 0;
+  }
+  /** BOSS-ENTRANCE: the landing blow at a boss's feet: the rendered crash where it is loaded; else dust thrown out round the feet, never the
+   *  painted packs' wave (drawn solid and five times over, it read as a bowl standing on the ground). No shake: the entrance makes its own. */
+  bossImpact(x: number, y: number): void {
+    // (the crash clip's first two frames are its dust gathering into a dome, solid and beige: under a boss's feet, held on a still, it
+    // read as a bowl standing on the ground. The blow starts at the burst: the ring, the crack and the rocks thrown out)
+    const key = beatBfx('crash', 'earth');
+    const c = key ? bfxClip(key) : undefined;
+    const frames = key ? bfxFrames(key) : [];
+    if (c && frames.length > ENTRANCE.IMPACT_FROM) {
+      const left = frames.slice(this.reduced ? c.hold : ENTRANCE.IMPACT_FROM);
+      const per = c.ms / c.n;
+      const life = this.reduced ? c.ms : per * left.length;
+      const [cx, cy] = bfxCentre(c, x, y, 1);
+      this.moment.spawn({ frames: this.reduced ? [frames[c.hold]] : left, x: cx, y: cy, scale: BFX_SCALE, frameMs: this.reduced ? life : per, life, prio: true, solid: true, half: Math.min(c.w, c.h) * BFX_SCALE * 0.42 });
+      this.showThrough(bfxBox(c, x, y, 1), life, 0);
+      return;
+    }
+    const m = this.moment;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      this.puffAtOn(m, x + Math.cos(a) * 22, y + Math.sin(a) * 9, 1.2);
     }
   }
 
@@ -1792,7 +1846,7 @@ export class Fx {
       this.particles.spawn({ frames: PACK[key], x: x0 + jitter(4), y: y0 + jitter(4), scale: 0.6, life, delay: i * 50, vx: (x1 - x0) / life, vy: (y1 - y0) / life, add: true });
   }
 
-  /** Walks, flyers' gusts, hasted fighters' trail and the terrain's bits; looked at once per tick. */
+  /** Walks, flyers' gusts and the terrain's bits; looked at once per tick. */
   private scan(b: Battle): void {
     if (b.board !== this.lastBoard) {
       this.lastBoard = b.board;
@@ -1812,11 +1866,7 @@ export class Fx {
         this.seenSteps.add(u.step);
         this.walk(b, u, u.step);
       }
-      if (u.hasteUntil !== undefined && u.hasteUntil > b.t && this.particles.rate(0.5))
-        this.particles.spawn({ frames: VFX.dustGold, x: s.x + jitter(8), y: s.y - 2, scale: 0.6, life: 380, vy: -0.02, alpha: 0.8 });
-      // a slowed fighter gives off ice crystals while it lasts
-      if (u.slowUntil !== undefined && u.slowUntil > b.t && this.particles.rate(0.3))
-        this.particles.spawn({ frames: VFX.puffIce, x: s.x + jitter(12), y: s.y - s.tall * 0.5, scale: 0.5, life: 520, vy: -0.015, alpha: 0.9 });
+      // (AURA-REFRESH: a hasted fighter's gold dust and a slowed one's ice puffs are gone: each wears its status's aura now, `unitView.ts`)
       if (defOf(u).flies && b.t - (this.gusts.get(u.id) ?? -1e9) > 900) {
         this.gusts.set(u.id, b.t);
         this.gust(s);
@@ -1930,6 +1980,17 @@ export class Fx {
   }
 
   /** Advance the effects by `dt` ms of the fight. */
+  /** MERGE-FLAIR: advance the merge reactions by `dt` ms (every frame, whatever the phase: the page calls it). */
+  stepFlairs(dt: number): void {
+    if (!this.flairs.length) return;
+    this.flairs = this.flairs.filter((it) => {
+      if (it.view.destroyed) return false;
+      if (it.step(dt)) return true;
+      it.view.destroy({ children: true });
+      return false;
+    });
+  }
+
   step(dt: number): void {
     // (an item may add more while it steps, so they go to a fresh list)
     const was = this.items;
@@ -2095,7 +2156,7 @@ export class Fx {
     // Auto and short casts share the wind-up behind the caster. Keep the actual skill contacts,
     // including delayed salvos, on their original cues. A full show has its own clock below.
     const short = ultimate && this.boost === 1 && by.unit.side === 'hero'
-      ? paintedUltimate(by.unit.def, 'windup', Math.max(320, ms), 0.72 / (by.root.scale.x || 1), 0, this.reduced, settings().saver)
+      ? paintedUltimate(by.unit.def, 'windup', Math.max(320, ms), 0.72 / (by.root.scale.x || 1), 0, this.reduced, saverOn())
       : undefined;
     if (short) {
       by.underLayer().addChild(short.view);
@@ -2239,7 +2300,7 @@ export class Fx {
     showDuoToast(e.banner, e.harmonic);
   }
 
-  /** A hero is promoted to `grade` (2 to 4; rank 4 is violet, MERGE-TWO): the one call both ways in take, the page's merge after a hire and a sim `promote` event (the Calamity's tier by level). The hero rises in light and scales up a beat; tier 3 adds a pillar of light, a nova, a flash, a short slow-motion, a camera push and a banner with its name and the step the rank brings. */
+  /** A hero is promoted to `grade` (2 to 4; rank 4 is violet, MERGE-TWO): the one call both ways in take, the page's merge after a hire and a sim `promote` event. The hero rises in light and scales up a beat; tier 3 adds a pillar of light, a nova, a flash, a short slow-motion, a camera push and a banner with its name and the step the rank brings. */
   promote(unitId: number, grade: number, quiet = false): void {
     const sp = this.sprites.get(unitId);
     if (!sp || grade < 2) return;
@@ -2259,6 +2320,49 @@ export class Fx {
     if (quiet) return;
     this.slowMo(500);
     this.push(sp.x, sp.y - sp.tall * 0.5, 1.3, 1100);
+  }
+
+  /** MERGE-FLAIR: a merged hero's reaction (`mergeFlairRules.ts`), `delay` ms on (Auto merge spaces several out): its pose on the hero's own
+   *  sheet for `FLAIR_MS`, its Blender strip played at its feet (`mergeFlairArt.ts`), and `start` told as it begins (the page plays its
+   *  sound). Nothing waits on it. Reduced motion has neither the pose nor the strip: the grade-up burst alone (`promote`). The hero is
+   *  followed by its roster id (`tag`): a merged hero is set down afresh after a merge, a new fighter on the same tile, and the reaction
+   *  carries on with it. */
+  mergeFlair(tag: number, flair: MergeFlair, delay: number, start: () => void): void {
+    if (this.reduced) return void setTimeout(start, delay);
+    void loadMergeFlairArt();
+    const view = new Sprite();
+    view.anchor.set(0.5, MERGE_FX.feet);
+    view.visible = false;
+    this.root.addChild(view);
+    let t = -delay;
+    let begun = false;
+    this.flairs.push({
+      view,
+      step: (dt) => {
+        t += dt;
+        let sp: UnitSprite | undefined;
+        for (const s of this.sprites.values()) if (s.unit.side === 'hero' && s.unit.tag === tag && s.unit.alive && !s.root.destroyed) sp = s;
+        if (!sp) return t < FLAIR_MS;
+        if (t < 0) return true;
+        if (!begun) {
+          begun = true;
+          start();
+        }
+        // (the pose, on whichever fighter stands for the hero now, timed from the reaction's start)
+        if (t < FLAIR_MS && sp.flair?.pose !== flair.pose) sp.flair = { pose: flair.pose, at: Date.now() - t, ms: FLAIR_MS };
+        const frames = mergeFlairStrip(flair.fx);
+        const i = Math.floor(t / MERGE_FX.ms);
+        if (!frames.length) return t < FLAIR_MS;
+        if (i >= frames.length) return false;
+        view.texture = frames[i];
+        view.visible = true;
+        // (the strip was drawn round a standard hero: scaled to this one's height (and a little larger), at its feet; painted over the
+        // board, not added as light, so it reads on a pale snowfield as on a dark cave)
+        view.scale.set((sp.tall * FLAIR_SCALE) / (MERGE_FX.hero * MERGE_FX.cell));
+        view.position.set(sp.x, sp.y);
+        return true;
+      },
+    });
   }
 
   /** A relic's rule has fired on a hero (RELICS-2: the Phoenix's rise, the Warden's Medal, the Harness): its icon rises over the hero for a
@@ -2291,7 +2395,7 @@ export class Fx {
     });
   }
 
-  /** A hero gains a level in the middle of a fight (the Last Stand): a one-shot burst of light round it, a small pop, and "Lv N" over its head. */
+  /** A hero gains a level in the middle of a fight: a one-shot burst of light round it, a small pop, and "Lv N" over its head. */
   levelUp(unitId: number, level: number): void {
     const sp = this.sprites.get(unitId);
     if (!sp) return;
@@ -2318,7 +2422,7 @@ export class Fx {
     const sp = new Sprite(frames[0]);
     sp.anchor.set(c.ax / c.w, c.ay / c.h);
     sp.scale.set(BFX_SCALE * mult * dir, BFX_SCALE * mult);
-    const glows = bfxBudget(settings().saver).glow ? bfxGlows(key) : [];
+    const glows = bfxBudget(saverOn()).glow ? bfxGlows(key) : [];
     let glow: Sprite | null = null;
     if (c.g && glows.length) {
       glow = new Sprite(glows[0]);
@@ -2501,7 +2605,7 @@ export class Fx {
         if (o.follow) view.position.set(...(o.host ? inside(...o.follow()) : o.follow()));
         shown = Math.max(0, Math.min(1, shown + (on ? dt : -dt) / (on ? BFX_FADE_MS : 300)));
         if (!on && shown <= 0) return false;
-        const f = bfxFrame(c, t + (o.phase ?? 0) * per, this.reduced, settings().saver);
+        const f = bfxFrame(c, t + (o.phase ?? 0) * per, this.reduced, saverOn());
         sp.texture = frames[f];
         if (o.rise && !this.reduced) sp.scale.y = tall * (0.35 + 0.65 * Math.min(1, t / 220));
         view.alpha = shown * (o.dim?.() ?? 1) * (o.alpha ?? 1);
@@ -2515,6 +2619,7 @@ export class Fx {
     return true;
   }
 
+  /** Whether a king's spell has its Blender-rendered sheets loaded: then they play in place of its older painted layers. */
   private bfxSpellReady(id: SpellId): boolean {
     return (['cast', 'hit', 'fly', 'land', 'stand'] as SpellPartName[]).some((part) => {
       const key = spellBfx(id, part);
@@ -2534,7 +2639,7 @@ export class Fx {
       // All other new spells follow their actual recipients in spellFx.
       if (e.id === 'frost') {
         for (const t of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) {
-          const wave = frostWave(Math.abs(t.u - e.u) + Math.abs(t.v - e.v), this.reduced, settings().saver);
+          const wave = frostWave(Math.abs(t.u - e.u) + Math.abs(t.v - e.v), this.reduced, saverOn());
           if (wave) magicHit(this.particles, ...this.tilePos(b, t.u, t.v), wave, this.reduced, wave.delay);
         }
       }
@@ -2728,6 +2833,62 @@ export class Fx {
     return true;
   }
 
+  /** ART-WIRE-SMALL: the painted low fire (`GROUND_FIRE`) burning on the tile (u, v) whose middle is (x, y), on that tile's ground (so
+   *  it sorts with the fighters by depth, under one standing in it), in over 150 ms and out over 300 ms. False before the strip has loaded. */
+  private groundFire(u: number, v: number, x: number, y: number, live: () => boolean): boolean {
+    const frames = wiredFrames('groundFire');
+    if (!frames.length) return false;
+    const sp = new Sprite(frames[0]);
+    sp.anchor.set(0.5, GROUND_FIRE.anchorY);
+    sp.scale.set(GROUND_FIRE.scale);
+    sp.position.set(x, y);
+    sp.alpha = 0;
+    this.groundOf(u, v).addChild(sp);
+    let t = 0;
+    let gone = false;
+    this.items.push({
+      view: sp,
+      step: (dt) => {
+        t += dt;
+        sp.texture = frames[groundFireFrame(t, this.reduced)];
+        if (!gone && t > 200 && !live()) gone = true;
+        if (gone) {
+          sp.alpha = Math.max(0, sp.alpha - dt / 300);
+          return sp.alpha > 0;
+        }
+        sp.alpha = towards(sp.alpha, 1, dt);
+        return true;
+      },
+    });
+    return true;
+  }
+
+  /** ART-WIRE-SMALL: Ilyra's guardian of light (`GUARDIAN`) over a friend Death Denied holds: it comes down behind them, spreads its wings
+   *  to catch them and fades, drawn in the fighter's own layer under the body, so the friend is seen in front of it. */
+  private guardianOver(sp: UnitSprite, delay = 0): void {
+    const frames = wiredFrames('guardian');
+    if (!frames.length) return;
+    const g = new Sprite(frames[0]);
+    const k = sp.root.scale.x || 1;
+    g.anchor.set(0.5, GUARDIAN.anchorY);
+    g.scale.set(GUARDIAN.scale / k);
+    g.alpha = 0;
+    sp.underLayer().addChild(g);
+    let t = -delay;
+    this.items.push({
+      view: g,
+      step: (dt) => {
+        t += dt;
+        if (t < 0) return true;
+        const f = guardianFrame(t, this.reduced);
+        if (f < 0) return false;
+        g.texture = frames[f];
+        g.alpha = GUARDIAN.alpha;
+        return true;
+      },
+    });
+  }
+
   /** A painted wall tile at its foot (x, y): it rises, stands (a gentle loop) while `live` holds, then breaks down to nothing, all in
    *  the one sprite, so nothing blinks between the parts. A wall with no rise (the wind) comes in over 200 ms, and with no break
    *  fades out. */
@@ -2793,7 +2954,7 @@ export class Fx {
     if (!spellFrames(PAINT.shove).length) return false;
     const left = lx < to.x;
     this.paintOnce(PAINT.shove, to.x, to.y - to.tall * 0.45, left ? { stretchX: -1 } : {});
-    if (!settings().saver || e.path.length > 2) this.paintAlong(PAINT.skid, to.x, to.y - 2, lx, ly - 2, { delay: 40 });
+    if (!saverOn() || e.path.length > 2) this.paintAlong(PAINT.skid, to.x, to.y - 2, lx, ly - 2, { delay: 40 });
     return true;
   }
 
@@ -2813,7 +2974,7 @@ export class Fx {
     // Call Lightning sends its own targeted arc each second. Keep the cloud and omit the random bolts.
     if (sheet !== 'storm-cloud' && spellFrames(`${sheet}.impact`).length && !this.reduced) {
       // (a strike in the reach every so often while it lasts: from the cloud's belly when it hangs, else on the ground)
-      const every = settings().saver ? 1600 : 900;
+      const every = saverOn() ? 1600 : 900;
       let next = 300;
       let t = 0;
       this.items.push({
@@ -2844,7 +3005,7 @@ export class Fx {
     // stands in it. Circling in the air here they passed in front of the fighters. Only a sheet with motes of its own to say
     // (`AURA_MOTES`: Spirit Guardians' spirits, when their rendered loop has not loaded) still circles them)
     if (!own) return true;
-    const n = own ? (settings().saver ? own.saver : own.n) : settings().saver ? 1 : 3;
+    const n = own ? (saverOn() ? own.saver : own.n) : saverOn() ? 1 : 3;
     const r = own ? own.r * TW : (reach + 0.5) * TW * 0.35;
     const born = performance.now();
     for (let i = 0; i < n; i++)
@@ -2919,13 +3080,13 @@ export class Fx {
     if (tile?.by === 0 && (kind === 'ice' || kind === 'stone')) {
       const segment = paintedWall(kind === 'ice' ? 'icewall' : 'bonewall', x, y,
         wallOffset(walls, tile, b.board.w), getFrame().rot % 2 !== 0,
-        () => tile.until > b.t && !!b.walls?.includes(tile), this.reduced, settings().saver);
+        () => tile.until > b.t && !!b.walls?.includes(tile), this.reduced, saverOn());
       this.groundOf(u, v).addChild(segment.view);
       this.items.push(segment);
       return;
     }
     if (king && kind === 'fire') {
-      const flame = paintedHazard('firewall', x, y, standPhase(u, v, 4), live, dim, this.reduced, settings().saver);
+      const flame = paintedHazard('firewall', x, y, standPhase(u, v, 4), live, dim, this.reduced, saverOn());
       this.groundOf(u, v).addChild(flame.view);
       this.items.push(flame);
       return;
@@ -2934,6 +3095,8 @@ export class Fx {
     const stand = king ? spellBfx(BFX_WALL_SPELL[kind] ?? 'firewall', 'stand') : undefined;
     if (stand && BFX_WALL_SPELL[kind] && this.bfxStand(stand, this.groundOf(u, v), x, y, live, { phase: standPhase(u, v, bfxClip(stand)?.n ?? 1), dim, rise: true })) return;
     if (king && this.paintWall(king, x, y + 2, live, dim)) return;
+    // (ART-WIRE-SMALL: a fire wall burns low on its tile's ground, the owner's painted loop, so a fighter standing in it is seen)
+    if (kind === 'fire' && this.groundFire(u, v, x, y, live)) return;
     if (look.paint && this.paintWall(look.paint, x, y + 2, live, dim)) return;
     this.lookOnce(look, x, y - 8, 1.6);
     if (look.prop && kitArt) {
@@ -2951,7 +3114,7 @@ export class Fx {
   }
 
   private toolkit(b: Battle, e: Extract<BattleEvent, { kind: 'shove' | 'launch' | 'slam' | 'fall' | 'burrow' | 'swap' | 'aura' | 'wallBreak' }>): void {
-    const saver = settings().saver;
+    const saver = saverOn();
     if (e.kind === 'shove') {
       if (this.paintShove(b, e)) return;
       // (dust kicked up along the slide)
@@ -3068,11 +3231,11 @@ export class Fx {
     const onGone = () => this.auraShown.delete(`${e.by}:${e.what}`);
     const host = this.sprites.get(e.by);
     if (look.paint === 'storm-cloud' && host && !e.at) {
-      this.items.push(stormCloud(this.root, () => [host.x, host.y], live, onGone, this.reduced, settings().saver));
+      this.items.push(stormCloud(this.root, () => [host.x, host.y], live, onGone, this.reduced, saverOn()));
       return;
     }
     const guardians = look.paint === 'spirit-guardians' && host && !e.at;
-    if (guardians) this.items.push(spiritGuardians(this.root, host, live, onGone, this.reduced, settings().saver));
+    if (guardians) this.items.push(spiritGuardians(this.root, host, live, onGone, this.reduced, saverOn()));
     if (look.paint && this.paintAura(look.paint, e.reach, centre, live, guardians ? () => undefined : onGone,
       { hang: look.hang, ground: { b, tile }, groundOnly: guardians, tint: guardians ? 0xffe3a2 : undefined })) return;
     // (FIXES-4: the reach's tiles tinted, a rim round them, each on its tile's ground under whoever stands in it; laid again as it moves.
@@ -3374,7 +3537,7 @@ export class Fx {
     const set = new GroundSet();
     const withH = tiles.map((t) => ({ u: t.u, v: t.v, h: tileAt(b.board, t.u, t.v)?.h ?? 0 }));
     const rimOf = patchRims(withH);
-    const key = el && !settings().saver ? groundBfx(el) : undefined;
+    const key = el && !saverOn() ? groundBfx(el) : undefined;
     const frames = key ? bfxFrames(key) : [];
     const glows = key ? bfxGlows(key) : [];
     const pieces = withH.map((t) => {
@@ -3530,7 +3693,7 @@ export class Fx {
 
   /** A dash's after-images, fading along the run. */
   private afterimages(by: UnitSprite, x0: number, y0: number, x1: number, y1: number): void {
-    const count = settings().saver ? 2 : 4;
+    const count = saverOn() ? 2 : 4;
     for (let i = 0; i < count; i++) {
       const f = (i + 1) / (count + 1);
       const ghost = by.afterimage();
@@ -3560,7 +3723,7 @@ export class Fx {
       const rock = fallingRock(x, y, e.ms, this.reduced, () => {
         const width = 115;
         coolingRock(this.underAt(this.groundOf(e.u, e.v), this.lows), x, y, 94, 1700, this.reduced);
-        meteorBurst(this.particles, x, y, width, this.reduced, settings().saver);
+        meteorBurst(this.particles, x, y, width, this.reduced, saverOn());
         this.showThrough([x - width / 2, y - width, x + width / 2, y + 10], 640, 0, true);
         if (!this.calm()) this.stopLeft = Math.max(this.stopLeft, 34);
         this.microThud(x, y, 1.2, 0, 1);
@@ -3621,7 +3784,7 @@ export class Fx {
         this.microThud(cx, cy, 1.5, 0, 1.2);
         this.trauma = Math.min(1, this.trauma + (shower ? 0.35 : 0.6));
         coolingRock(this.underAt(this.groundOf(e.u, e.v), this.lows), cx, cy, width * 0.94, shower ? 1120 : 1610, this.reduced);
-        meteorBurst(this.particles, cx, cy, width, this.reduced, settings().saver);
+        meteorBurst(this.particles, cx, cy, width, this.reduced, saverOn());
         this.showThrough([cx - width / 2, cy - width, cx + width / 2, cy + 10], 640, 0, true);
       }, flight);
       this.root.addChild(rock.view);
@@ -3833,13 +3996,13 @@ export class Fx {
     const slen = Math.hypot(svx, svy) || 1;
     // The painted and rendered spells both keep the tactical marks underneath.
     if (e.id === 'gale' && !recipients?.size) {
-      this.items.push(paintedGale(this.root, [px, py], [px, py], 0, this.reduced, settings().saver));
+      this.items.push(paintedGale(this.root, [px, py], [px, py], 0, this.reduced, saverOn()));
     }
     const rendered = this.bfxSpell(b, e, centre);
     if (!rendered) {
       playSteps(SPELL_SIGNATURES[e.id].cast, { p: this.particles, self: { ...centre, tall: 40 }, foes, allies, dir: { x: svx / slen, y: svy / slen }, ms: 700, size: 1 });
       // (KING-SPELLS batch 5: the schools' fourteen spells' painted cast, where the spell lands)
-      const sheet = KING_SHEET[e.id];
+      const sheet = KING_SHEET[lookOf(e.id)];
       if (sheet) this.paintOnce(`${sheet}.cast`, centre.x, centre.y);
     }
     if (e.id === 'quake') this.trauma = Math.max(this.trauma, 0.7);
@@ -3873,7 +4036,7 @@ export class Fx {
       for (const { u, v } of spellTiles(b.board, e.id, e.u, e.v, rankOf(b, e.id))) {
         const dim = () => b.units.some(x => x.alive && x.u === u && x.v === v) ? ALIVE.OCCUPIED + 0.15 : 0.98;
         const cloud = paintedHazard('poison', ...this.tilePos(b, u, v), standPhase(u, v, 4), () => b.t < until,
-          dim, this.reduced, settings().saver);
+          dim, this.reduced, saverOn());
         this.groundOf(u, v).addChild(cloud.view);
         this.items.push(cloud);
       }
@@ -3891,17 +4054,17 @@ export class Fx {
 
   private rise(b: Battle, id: RisingSpell | 'mirage' | 'wolves', host: UnitSprite, index: number): void {
     if (id === 'wolves') {
-      this.items.push(paintedCommand(id, host, index, this.reduced, settings().saver, true));
+      this.items.push(paintedCommand(id, host, index, this.reduced, saverOn(), true));
       return;
     }
     if (id === 'mirage') {
-      this.items.push(paintedMirage(host, index, this.reduced, settings().saver));
+      this.items.push(paintedMirage(host, index, this.reduced, saverOn()));
       return;
     }
     if (id === 'resurrect') host.getUp();
     const { u, v } = host.unit;
     const [x, y] = this.tilePos(b, u, v);
-    this.items.push(...paintedRising(id, host, this.groundOf(u, v), x, y, index, this.reduced, settings().saver));
+    this.items.push(...paintedRising(id, host, this.groundOf(u, v), x, y, index, this.reduced, saverOn()));
   }
 
   /** A spell touches a fighter: its sheet plays on them (and Haste says so). */
@@ -3911,7 +4074,7 @@ export class Fx {
     if (e.id === 'quake') {
       const target = s?.unit ?? b.units.find(x => x.id === e.to);
       if (target) {
-        const { u, v } = target, saver = settings().saver;
+        const { u, v } = target, saver = saverOn();
         this.items.push(paintedQuake(this.groundOf(u, v), this.tilePos(b, u, v), u * 7 + v * 3,
           this.reduced, saver, this.bfxTouches++ < bfxBudget(saver).hits));
       }
@@ -3927,23 +4090,23 @@ export class Fx {
       // (BLENDER-FX: one the spell has only just called up, a wolf, a decoy or a wraith, has no sprite yet: its touch plays on its tile)
       const called = b.units.find((x) => x.id === e.to);
       const hit = spellBfx(e.id, 'hit');
-      if (called && hit && this.bfxTouches++ < bfxBudget(settings().saver).hits) this.bfxOnce(hit, ...this.tilePos(b, called.u, called.v));
+      if (called && hit && this.bfxTouches++ < bfxBudget(saverOn()).hits) this.bfxOnce(hit, ...this.tilePos(b, called.u, called.v));
       return;
     }
     const spot = { x: s.x, y: s.y, tall: s.tall };
     const hitArt = MAGIC_SPELL[e.id];
     if (isCommand(e.id)) {
-      const saver = settings().saver;
+      const saver = saverOn();
       this.items.push(paintedCommand(e.id, s, jump, this.reduced, saver, this.bfxTouches++ < bfxBudget(saver).hits));
     } else if (e.id === 'shield' || e.id === 'bulwark') {
       const shield = s.unit.shield;
       if (shield) this.items.push(paintedWard(e.id, s,
         () => s.unit.alive && s.unit.shield === shield && shield.hp > 0 && b.t < shield.until, this.reduced));
     } else if (e.id === 'sunbeam' || e.id === 'lance') {
-      if (this.bfxTouches++ < bfxBudget(settings().saver).hits)
+      if (this.bfxTouches++ < bfxBudget(saverOn()).hits)
         rayStar(this.particles, e.id, s.x, s.y - 22, rayArrival(e.id, s.unit, this.reduced), 65, this.reduced);
     } else if (hitArt) {
-      if (e.id !== 'frost' && this.bfxTouches++ < bfxBudget(settings().saver).hits) {
+      if (e.id !== 'frost' && this.bfxTouches++ < bfxBudget(saverOn()).hits) {
         const step = e.id === 'chain' ? chainStep(jump, this.reduced) : undefined;
         const hit = step?.hit ?? hitArt;
         magicHit(this.particles, s.x, hit.shape === 'spark' ? s.y - s.tall * 0.45 : s.y, hit, this.reduced, step?.delay);
@@ -3951,11 +4114,11 @@ export class Fx {
     } else if (this.bfxSpellReady(e.id)) {
       // (BLENDER-FX: the spell's rendered touch, standing on the fighter's own tile; the battery saver draws the first few of a crowd)
       const hit = spellBfx(e.id, 'hit');
-      if (hit && this.bfxTouches++ < bfxBudget(settings().saver).hits) this.bfxOnce(hit, s.x, s.y);
+      if (hit && this.bfxTouches++ < bfxBudget(saverOn()).hits) this.bfxOnce(hit, s.x, s.y);
     } else {
       playSteps(SPELL_SIGNATURES[e.id].hit, { p: this.particles, self: spot, foes: [spot], allies: [spot], dir: { x: 0, y: -1 }, ms: 500, size: 1 });
       // (KING-SPELLS batch 5: the painted impact on each fighter the spell touches)
-      const sheet = KING_SHEET[e.id];
+      const sheet = KING_SHEET[lookOf(e.id)];
       if (sheet) this.paintOnce(`${sheet}.impact`, s.x, s.y - s.tall * 0.4);
     }
     if (e.id === 'haste') this.label('Haste', s.x, s.y - s.tall - 20, SPELL_GLOW.haste.color, 12, 900);
@@ -3966,6 +4129,17 @@ export class Fx {
   }
 
   /** Burning ground: flames over a 3x3 of tiles for `ms`. */
+  /** EIDOLON-EPIC: Askel's burn on the ground his torrent scorched (the call lays the scorch itself): low flames licking at the patch's
+   *  middle, not a field of tall fire. */
+  private smoulder(b: Battle, u: number, v: number, ms: number): void {
+    if (!bfxFrames('ground-fire').length || !tileAt(b.board, u, v)) return;
+    const until = b.t + ms;
+    const n = bfxClip('ground-fire')?.n ?? 1;
+    const [x, y] = this.tilePos(b, u, v);
+    const dim = () => (b.units.some((f) => f.alive && f.u === u && f.v === v) ? ALIVE.OCCUPIED + 0.1 : 0.9);
+    this.bfxStand('ground-fire', this.groundOf(u, v), x, y, () => b.t < until, { phase: standPhase(u, v, n), dim, rise: true });
+  }
+
   private zone(b: Battle, u: number, v: number, ms: number): void {
     // (BLENDER-FX: the rendered tile of tall flames on each tile's own ground, each a few frames from its neighbours, lower under a fighter so
     // the one standing in the fire still shows; it carries its own sparks)
@@ -4114,12 +4288,35 @@ export class Fx {
   private kitMark(e: Extract<BattleEvent, { kind: 'mark' }>): void {
     const to = this.sprites.get(e.to);
     if (!to) return;
+    if (e.what === 'eidolonWisp') return this.wisp(to, e.ms);
     const dice = e.what.startsWith('dice ') ? e.what.slice(5).split(' ').map(Number) : null;
     const word = dice ? `Dice ${dice[0]} + ${dice[1]}` : MARK_WORDS[e.what] ?? e.what;
     const foe = to.unit.side === 'foe';
     this.label(word, to.x, to.y - to.tall - 8, foe ? 0xffb070 : 0xa8e0ff, 12, 1000, true);
     const sheet: MagicKey = foe ? 'darkCircle' : e.what === 'angel' || e.what === 'vow' ? 'lightCircle' : 'whiteBurst';
     this.anim(magic[sheet], to.x, to.y - to.tall * 0.4, 0.8, 70);
+  }
+
+  /** EIDOLON-EPIC: a thin purple wisp trailing from a foe's shadow for `ms` of the fight (Vaelkhar's mark): a small violet curl of smoke
+   *  rising off its feet every so often, following it. None with reduced motion. */
+  private wisp(to: UnitSprite, ms: number): void {
+    if (this.reduced) return;
+    const view = new Container();
+    this.root.addChild(view);
+    let t = 0;
+    let next = 0;
+    this.items.push({
+      view,
+      step: (dt) => {
+        t += dt;
+        if (t >= ms || !to.unit.alive) return false;
+        if (t >= next) {
+          next = t + 260;
+          this.particles.spawn({ frames: VFX.smokeDark, x: to.x + jitter(6), y: to.y - 4, scale: 0.55, life: 900, vy: -0.025, grow: 0.0005, alpha: 0.55, add: true, tint: 0xa060ff });
+        }
+        return true;
+      },
+    });
   }
 
   /** A snare on a tile: a dark ring that waits there (and goes out when it is sprung or runs down). */
@@ -4333,13 +4530,23 @@ export class Fx {
     //  with a child is deprecated in Pixi 8 and warned of in the console. The same place, scale and fade)
     const num = new Container();
     num.addChild(txt);
-    // (a blow from higher ground carries a small green arrow up beside its number)
+    // (a blow from higher ground carries a small arrow up beside its number: ART-SWEEP's painted gold arrow with its green glow, or the
+    //  old green triangle for the moment before the picture has loaded)
     if (high) {
       const sz = heavy ? 5 : 4;
-      const arrow = new Graphics();
-      arrow.poly([0, -sz * 2, sz, 0, -sz, 0]).fill(0x9be37a).stroke({ color: 0x1a1008, width: 1 });
-      arrow.position.set(txt.width / 2 + sz + 2, -txt.height / 2 + sz);
-      num.addChild(arrow);
+      const tex = sweepTexture('high-ground');
+      if (tex) {
+        const arrow = new Sprite(tex);
+        arrow.anchor.set(0.5, 1);
+        arrow.height = arrow.width = sz * 3.2;
+        arrow.position.set(txt.width / 2 + sz + 2, -txt.height * 0.08);
+        num.addChild(arrow);
+      } else {
+        const arrow = new Graphics();
+        arrow.poly([0, -sz * 2, sz, 0, -sz, 0]).fill(0x9be37a).stroke({ color: 0x1a1008, width: 1 });
+        arrow.position.set(txt.width / 2 + sz + 2, -txt.height / 2 + sz);
+        num.addChild(arrow);
+      }
     }
     num.position.set(Math.round(x + (k % 2 ? 9 : -9) * Math.sign(k)), Math.round(y - k * 13));
     this.root.addChild(num);

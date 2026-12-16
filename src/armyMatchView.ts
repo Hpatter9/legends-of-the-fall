@@ -1,6 +1,8 @@
 // ARMY-WEAKNESS's block on the page (docs/notes/army-weakness.md): an army's "Weak to" and "Resists" rows with the classes' sigils, and why;
 // the War Room's card and the deploy chip's card show it. The words are `armyWeaknessRules.ts`'s.
 
+import { heroName } from './sim/heroNames';
+import { ownedOfClass } from './classWordsRules';
 import { armyTags, facedArmy, MATCH_WORDS, RESIST_WORDS, strongFlag, WEAK_WORDS } from './armyWeaknessRules';
 import { ARMIES, armyUnlocked } from './sim/armies';
 import type { Meta } from './sim/meta';
@@ -8,9 +10,10 @@ import { loadRun } from './sim/run';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { matchOf } from './sim/armyWeakness';
 import { classSigil } from './classSigil';
+import { iconText } from './sweepIcons';
 
 /** The block for an army, or undefined while the rule is off. `why`: the army's line under the rows. */
-export function matchBlock(army: string, why = true): HTMLElement | undefined {
+export function matchBlock(army: string, why = true, owned?: readonly string[]): HTMLElement | undefined {
   const t = armyTags(army);
   if (!t) return undefined;
   const box = document.createElement('div');
@@ -29,6 +32,9 @@ export function matchBlock(army: string, why = true): HTMLElement | undefined {
       chip.className = 'asMatchClass';
       chip.dataset.trait = c.id;
       chip.append(classSigil(c.id, 20), document.createTextNode(c.name));
+      // (FIRST-HOUR-2: the player's own heroes of that class, so the class is matched to a face: "Warden (Selam)")
+      const mine = owned ? ownedOfClass(owned, c.id) : [];
+      if (mine.length) chip.append(Object.assign(document.createElement('small'), { className: 'asMatchMine', textContent: ` (${mine.map(heroName).join(', ')})` }));
       r.append(chip);
     }
     return r;
@@ -57,7 +63,7 @@ export function openArmyMatchCard(army: string, placed: readonly string[], name:
   const g2 = menuSection(menu.body, 'Your heroes on the field', undefined, 2);
   const sec2 = g2.parentElement!;
   g2.remove();
-  menuNote(sec2, up.length || down.length ? [...up.map((k) => `▲ ${name(k)} hits a weakness`), ...down.map((k) => `▼ ${name(k)} is resisted`)].join(' · ') : 'None of the heroes placed hits a weakness or a resistance.');
+  iconText(menuNote(sec2), up.length || down.length ? [...up.map((k) => `▲ ${name(k)} hits a weakness`), ...down.map((k) => `▼ ${name(k)} is resisted`)].join(' · ') : 'None of the heroes placed hits a weakness or a resistance.');
   menuFoot(menu, { back: { word: 'close' } });
 }
 
@@ -79,6 +85,6 @@ export function strongTag(army: string | undefined, kind: string): HTMLElement |
   if (!text) return undefined;
   const t = document.createElement('small');
   t.className = 'strongTag';
-  t.textContent = `▲ ${text}`;
+  iconText(t, `▲ ${text}`);
   return t;
 }

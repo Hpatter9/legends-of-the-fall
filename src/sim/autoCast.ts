@@ -1,5 +1,6 @@
-// The king's spells cast on their own (AUTO-CAST): the owner's "For Auto in battle, it should do auto spells and ultimates". With the
-// fight's Auto switch on, the page sets `Battle.autoSpells` to the spells the player has equipped, and after every tick `stepBattle` asks
+// The king's spells cast on their own (AUTO-CAST). KING-FIRST 6 (hand casting, the owner's rule "no auto cast"): the page never sets
+// `Battle.autoSpells` any more, in a fight or an auto-replay; only the tools' bots do (`tools/autoplay.ts`, a hand-casting player's stand-in,
+// with its reaction and casts a wave). With `Battle.autoSpells` set, after every tick `stepBattle` asks
 // `autoCast` whether one is worth casting now. The cast goes through `castSpell`, the same function a tap calls, at the same point a tap
 // would land (between two ticks), so its effects are the same, and it is kept in the fight's log like a tap (`orders.ts`).
 //
@@ -19,14 +20,20 @@
 
 import { standable, tileAt } from './board';
 import { apart, defOf, unitAt, type Battle, type Unit } from './battle';
-import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, HEAL_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
+import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, HEAL_SHARE, HEARTH_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
 import { CHARGE_MAX } from './abilities';
 import { hasAil, isFrozen } from './ailments';
 import { ELITE_FOES } from './eliteFoes';
 import { autoDecree } from './decrees';
+import { inReach, reachOf } from './spellShapes';
 
 /** The least time between two spells cast on their own (ms): a beat for the eye, and no burst of three at once. */
 export const AUTO_GAP_MS = 1500;
+/** KING-FIRST 6's good hand-casting player (the design, section 12): a spell cast only once the chooser has wanted it this long (ms), a
+ *  human's delay, and at most this many casts a wave. The tools' bot plays as this player (`tools/autoplay.ts`), and AUTO-PLAY-CASTS: an
+ *  auto-replay casts at this pace (docs/notes/auto-play-casts.md). */
+export const GOOD_REACT = 1500;
+export const GOOD_CASTS = 4;
 /** A foe with less than this share of its health left is nearly done: the heroes will finish it, a spell would be wasted on it. */
 export const SPENT = 0.25;
 /** An area spell is cast on at least this many foes worth hitting (or on fewer when they are all that is left, or on the boss). */
@@ -34,9 +41,8 @@ export const CROWD = 3;
 /** The harm spells on an area (Meteor, Poison Cloud, Frost Nova, Hex, Chain Lightning, Light Lance, Earthquake) are cast on two foes worth
  *  hitting, or on one elite (KING-SPELLS batch 1: at three they waited for a crowd that seldom formed, and Meteor was never cast). */
 export const AREA_CROWD = 2;
-/** A hero below this share of its health is hurt badly enough for a heal on it alone (the king in the Last Stand a little sooner). */
+/** A hero below this share of its health is hurt badly enough for a heal on it alone. */
 export const HURT = 0.5;
-export const KING_HURT = 0.65;
 /** A heal (or Renewal) on several is worth it when it would give back this much health between them, in shares of one hero's whole. */
 export const HEAL_WORTH = 0.6;
 /** A hero this low and with a foe at its side is about to fall: Blink takes it away, a Shield covers it. */
@@ -49,7 +55,8 @@ export const BUFF_HEROES = 3;
 export const CRY_BELOW = 0.5;
 
 /** The spells that save a hero; the others hurt the foes or raise the heroes. */
-const HELP: ReadonlySet<SpellId> = new Set(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'drain']);
+const HELP: ReadonlySet<SpellId> = new Set(['heal', 'renewal', 'shield', 'bulwark', 'cleanse', 'resurrect', 'blink', 'foresight', 'drain', 'hearthfire', 'ironSkin', 'unbroken', 'phoenix', 'radiance', 'dawn', 'heatHaze',
+  'frostArmour', 'mendingFrost', 'squall', 'seaSpray', 'rosewater', 'thornMantle']);
 
 /** A spell to cast, and where. */
 export interface AutoPick {
@@ -59,6 +66,10 @@ export interface AutoPick {
 }
 
 const at3 = (x: { u: number; v: number }, u: number, v: number) => Math.abs(x.u - u) <= 1 && Math.abs(x.v - v) <= 1;
+/** In the spell's own reach round (u, v) (OWNER-LIST C, `spellShapes.ts`: a 3x3 for most). */
+const inIt = (id: SpellId, x: { u: number; v: number }, u: number, v: number) => inReach(reachOf(id), x, u, v);
+/** How far from a fighter a centre that catches it may lie: one for a 3x3, three for a shape reaching further (a cone, a lance, a 5x5). */
+const spread = (id: SpellId) => (reachOf(id) === 'square3' ? 1 : 3);
 const heroesOf = (b: Battle) => b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0);
 const foesOf = (b: Battle) => b.units.filter((x) => x.alive && x.side === 'foe' && !x.under);
 const isBig = (x: Unit) => (x.size ?? 1) > 1;
@@ -66,16 +77,15 @@ const isElite = (x: Unit) => x.def in ELITE_FOES;
 /** A foe worth a spell: not nearly done, or a boss (always worth it). */
 const worth = (x: Unit) => isBig(x) || x.hp > x.maxHp * SPENT;
 const share = (x: Unit) => x.hp / x.maxHp;
-const isKing = (b: Battle, x: Unit) => b.stand?.king === x.id;
-const hurtLine = (b: Battle, x: Unit) => (isKing(b, x) ? KING_HURT : HURT);
 const engaged = (x: Unit, foes: readonly Unit[]) => foes.some((f) => apart(f, x) <= ENGAGED);
-/** The tiles a 3x3 could be centred on to catch these fighters: each one's own tile and the eight round it, on the board, in a fixed order. */
-function centres(b: Battle, xs: readonly Unit[]): { u: number; v: number }[] {
+/** The tiles a 3x3 could be centred on to catch these fighters: each one's own tile and the eight round it, on the board, in a fixed order;
+ *  with a wider `r`, every tile within `r` of each (OWNER-LIST C: a shape reaching further than a 3x3). */
+function centres(b: Battle, xs: readonly Unit[], r = 1): { u: number; v: number }[] {
   const seen = new Set<number>();
   const out: { u: number; v: number }[] = [];
   for (const x of xs)
-    for (let dv = -1; dv <= 1; dv++)
-      for (let du = -1; du <= 1; du++) {
+    for (let dv = -r; dv <= r; dv++)
+      for (let du = -r; du <= r; du++) {
         const u = x.u + du;
         const v = x.v + dv;
         if (!tileAt(b.board, u, v) || seen.has(v * b.board.w + u)) continue;
@@ -109,31 +119,39 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
   // (an area of foes is worth it with enough of them in it, with the boss in it, or with every foe left that is worth a blow)
   const crowd = (n: number, withBoss: boolean, withElite = false) => (withBoss ? n + CROWD : n >= AREA_CROWD || (withElite && n >= 1) ? n : 0);
   const area = (filter: (f: Unit) => boolean = () => true) =>
-    best(centres(b, worthy), (p) => {
-      const hit = worthy.filter((f) => at3(f, p.u, p.v) && filter(f));
+    best(centres(b, worthy, spread(id)), (p) => {
+      const hit = worthy.filter((f) => inIt(id, f, p.u, p.v) && filter(f));
       return crowd(hit.length, hit.some(isBig), hit.some(isElite));
     });
   const inFight = heroes.filter((h) => engaged(h, foes));
   switch (id) {
-    case 'resurrect': {
+    case 'resurrect':
+    case 'phoenix': {
       if (!worthy.length) return;
       const fallen = b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined);
       for (const x of fallen) if (fallenIn(b, x.u, x.v)) return { id, u: x.u, v: x.v };
       return;
     }
     case 'heal':
+    case 'mendingFrost':
+    case 'rosewater':
+    case 'squall':
+    case 'hearthfire':
     case 'renewal': {
       if (!worthy.length) return;
-      const per = (x: Unit) => Math.min(x.maxHp - x.hp, x.maxHp * (id === 'heal' ? HEAL_SHARE : RENEWAL_SHARE * (RENEWAL_MS / 1000))) / x.maxHp;
-      const top = best(centres(b, heroes.filter((x) => share(x) < 1)), (p) => {
-        const near = heroes.filter((x) => at3(x, p.u, p.v));
+      const per = (x: Unit) => Math.min(x.maxHp - x.hp, x.maxHp * (id === 'heal' ? HEAL_SHARE : id === 'hearthfire' ? HEARTH_SHARE : RENEWAL_SHARE * (RENEWAL_MS / 1000))) / x.maxHp;
+      const top = best(centres(b, heroes.filter((x) => share(x) < 1), spread(id)), (p) => {
+        const near = heroes.filter((x) => inIt(id, x, p.u, p.v));
         const gain = near.reduce((n, x) => n + per(x), 0);
-        const urgent = near.some((x) => share(x) < hurtLine(b, x));
+        const urgent = near.some((x) => share(x) < HURT);
         return urgent || gain >= HEAL_WORTH ? gain + (urgent ? 1 : 0) : 0;
       });
       return top && { id, u: top.u, v: top.v };
     }
-    case 'shield': {
+    case 'shield':
+    case 'frostArmour':
+    case 'thornMantle':
+    case 'heatHaze': {
       const m = marked(b);
       const top = best(centres(b, heroes), (p) => {
         const near = heroes.filter((x) => at3(x, p.u, p.v) && !x.shield);
@@ -143,6 +161,24 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       });
       return top && { id, u: top.u, v: top.v };
     }
+    // (KING-FIRST 1: the starting schools' new spells, for the balance tools' player until the spells are cast by hand alone)
+    case 'ironSkin': {
+      const x = heroes.filter((y) => !defOf(y).summon).sort((y, z) => share(y) - share(z) || y.id - z.id)[0];
+      return x && share(x) < HURT && engaged(x, foes) && !(x.guardUntil !== undefined && x.guardUntil > b.t) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'radiance': {
+      if (!worthy.length) return;
+      return heroes.filter((x) => share(x) < 0.75).length >= 3 ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'dawn': {
+      if (!worthy.length) return;
+      const down = b.units.filter((x) => !x.alive && x.side === 'hero' && !defOf(x).summon && x.owner === undefined).length;
+      return down >= 2 || (down >= 1 && heroes.filter((x) => share(x) < HURT).length >= 2) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'flameLeap':
+      return;
+    case 'unbroken':
+    case 'seaSpray':
     case 'bulwark': {
       const m = marked(b);
       const threat = heroes.filter((x) => inMarked(b, x, m)).length;
@@ -172,6 +208,13 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return to && to.s >= 3 ? { id, u: to.u, v: to.v } : undefined;
     }
     case 'meteor':
+    case 'cinders':
+    case 'hail':
+    case 'staticShock':
+    case 'wilt':
+    case 'fallingStar':
+    case 'gravityWell':
+    case 'inferno':
     case 'poison':
     case 'frost':
     case 'hex': {
@@ -195,7 +238,10 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       });
       return top && { id, u: top.u, v: top.v };
     }
-    case 'lance': {
+    case 'lance':
+    case 'ballLightning':
+    case 'boneSpear':
+    case 'spearThrow': {
       let col: { u: number; v: number; s: number } | undefined;
       for (let u = 0; u < b.board.w; u++) {
         const hit = worthy.filter((f) => f.u === u);
@@ -232,8 +278,8 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     case 'shatter':
     case 'firewall': {
       // (on the thickest pack at the heroes; Shatter likes its foes frozen or chilled, counted twice)
-      const top = best(centres(b, worthy), (p) => {
-        const hit = worthy.filter((f) => at3(f, p.u, p.v) && engaged(f, heroes));
+      const top = best(centres(b, worthy, spread(id)), (p) => {
+        const hit = worthy.filter((f) => inIt(id, f, p.u, p.v) && engaged(f, heroes));
         const n = crowd(hit.length, hit.some(isBig), hit.some(isElite));
         return n && id === 'shatter' ? n + hit.filter((f) => isFrozen(b, f) || hasAil(f, 'chill', b.t)).length : n;
       });
@@ -245,6 +291,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return top && { id, u: top.u, v: top.v };
     }
     case 'icewall':
+    case 'pikeWall':
     case 'bonewall': {
       // (a wall across the way of two foes or more still on their way: halfway between them and the nearest hero)
       const coming = worthy.filter((f) => !engaged(f, heroes) && heroes.some((h) => apart(f, h) <= 5));
@@ -255,11 +302,33 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       const at = { u: Math.round((fu + h.u) / 2), v: Math.round((fv + h.v) / 2) };
       return tileAt(b.board, at.u, at.v) ? { id, u: at.u, v: at.v } : undefined;
     }
+    case 'absoluteZero':
+    case 'eyeOfStorm':
+    case 'eclipse':
+    case 'gardensDue': {
+      // (KING-FIRST 5: the grand spells over the whole field: on a crowd of foes worth them, or the boss)
+      return worthy.length >= CROWD + 1 || (boss && worthy.length >= 2) ? { id, u: 0, v: 0 } : undefined;
+    }
+    case 'timeSlip':
+      return inFight.length >= BUFF_HEROES ? { id, u: 0, v: 0 } : undefined;
+    case 'corpseBurst': {
+      const dead = b.units.filter((x) => !x.alive && x.side === 'foe');
+      const top = best(centres(b, dead), (p) => dead.filter((d) => at3(d, p.u, p.v)).reduce((n, d) => n + worthy.filter((f) => apart(f, d) <= 1).length, 0));
+      return top && top.s >= AREA_CROWD ? { id, u: top.u, v: top.v } : undefined;
+    }
+    case 'armyOfDead': {
+      if (worthy.length < CROWD && !boss) return;
+      const top = best(centres(b, inFight), (p) => worthy.filter((f) => apart(f, p) <= 2).length);
+      return top && { id, u: top.u, v: top.v };
+    }
     case 'thunderclap': {
       const beside = worthy.filter((f) => heroes.some((h) => apart(h, f) <= 1));
       return crowd(beside.length, beside.some(isBig), beside.some(isElite)) ? { id, u: 0, v: 0 } : undefined;
     }
-    case 'sunbeam': {
+    case 'sunbeam':
+    case 'briarLash':
+    case 'comet':
+    case 'glacier': {
       let row: { u: number; v: number; s: number } | undefined;
       for (let v = 0; v < b.board.d; v++) {
         const hit = worthy.filter((f) => f.v === v);
@@ -269,6 +338,16 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
       return row && { id, u: row.u, v: row.v };
     }
     case 'charm':
+    case 'iceShard':
+    case 'spark':
+    case 'thornDart':
+    case 'moonbeam':
+    case 'graveBolt':
+    case 'deathMark':
+    case 'shieldBash':
+    case 'ember':
+    case 'sunspark':
+    case 'viperStrike':
     case 'venom': {
       const pool = worthy.filter((f) => engaged(f, heroes) && (id !== 'charm' || (!isBig(f) && share(f) > 0.5)));
       const x = pool.sort((f, g) => Number(isBig(g)) - Number(isBig(f)) || g.hp - f.hp || f.id - g.id)[0];
@@ -276,7 +355,7 @@ function pickFor(b: Battle, id: SpellId, heroes: Unit[], foes: Unit[]): AutoPick
     }
     case 'drain': {
       // (a help spell: when a hero is hurt and a foe worth the bite is at the heroes)
-      if (!heroes.some((h) => share(h) < hurtLine(b, h))) return;
+      if (!heroes.some((h) => share(h) < HURT)) return;
       const x = worthy.filter((f) => engaged(f, heroes)).sort((f, g) => g.hp - f.hp || f.id - g.id)[0];
       return x && { id, u: x.u, v: x.v };
     }
@@ -359,15 +438,20 @@ export function autoCast(b: Battle): SpellId | undefined {
     b.spells.autoAt = b.t;
     return;
   }
+  // (KING-FIRST 6, the hand-casting bot: no more than its casts a wave)
+  if (b.autoCasts !== undefined && (b.spells.autoN ?? 0) >= b.autoCasts) return;
   const pick = chooseSpell(b, ids);
-  if (!pick || !castSpell(b, pick.id, pick.u, pick.v)) return;
+  if (!pick) return void (b.spells.autoWant = undefined);
+  // (and only once it has wanted the same spell for its reaction time: a human's delay)
+  if (b.autoReact) {
+    const w = b.spells.autoWant;
+    if (!w || w.id !== pick.id) b.spells.autoWant = { id: pick.id, since: b.t };
+    if (b.t - b.spells.autoWant!.since < b.autoReact) return;
+  }
+  if (!castSpell(b, pick.id, pick.u, pick.v)) return;
   b.spells.autoAt = b.t;
+  b.spells.autoWant = undefined;
+  b.spells.autoN = (b.spells.autoN ?? 0) + 1;
   return pick.id;
 }
 
-/** BATTLE-POLISH: whether the saved Auto spells setting is on. It has its own key (`Meta.spellAuto`) since Auto split into two buttons; a
- *  save from before, which has only the one switch (`ultAuto`, that covered both), starts with it as that switch was. */
-export const spellAutoSaved = (m: { ultAuto?: boolean; spellAuto?: boolean }): boolean => m.spellAuto ?? !!m.ultAuto;
-
-/** What the page sets `Battle.autoSpells` to: the equipped spells while the Auto switch is on (or an auto-replay plays), else none. */
-export const autoSpellsFor = (on: boolean, equipped: readonly SpellId[]): SpellId[] | undefined => (on && equipped.length ? [...equipped] : undefined);

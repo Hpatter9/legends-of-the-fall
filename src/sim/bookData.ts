@@ -61,7 +61,8 @@ export const BOOKS: readonly BookDef[] = [
   { id: 'gorgonsMirror', title: 'The Gorgon’s Mirror', kind: 'bestiary', rarity: 'rare', from: { hero: 'gorgon', slot: 2 }, history: 'Read it in a mirror. The scholar who didn’t is the bookend.' },
   { id: 'pocketbook', title: 'The Illusionist’s Pocketbook', kind: 'universal', rarity: 'rare', from: { hero: 'illusionist', slot: 1 }, history: 'There are two of these. Or one. It depends who’s looking.' },
   { id: 'wellOfStars', title: 'A Well of Stars', kind: 'universal', rarity: 'rare', from: { hero: 'sage', slot: 2 }, history: 'A sage’s diary of the nights the sky gave more than it took.' },
-  // (LOST-TECHNIQUES: the four Legendary books, each the end of a quest chain; never sold. `docs/notes/lost-techniques.md`)
+  // (LOST-TECHNIQUES: the four Legendary books, never sold, each but the Words of Unmaking the end of a quest chain (its chain went with the
+  //  old Calamity: a save that earned it keeps it). `docs/notes/lost-techniques.md`)
   { id: 'ninefoldCut', title: 'The Ninefold Cut', kind: 'manual', rarity: 'legendary', from: LOST_FROM, lost: 'ninefoldCut', history: 'The Bridge School taught one cut for nine hundred years. Its last student kept the book and lost the school.' },
   { id: 'wordsOfUnmaking', title: 'Words of Unmaking', kind: 'grimoire', rarity: 'legendary', from: LOST_FROM, lost: 'wordsOfUnmaking', history: 'A page from a book that was never written, in a library that was never built. It is very heavy.' },
   { id: 'longDawn', title: 'The Hymn of the Long Dawn', kind: 'hymnal', rarity: 'legendary', from: LOST_FROM, lost: 'longDawn', history: 'Sung once, at a siege that should have been lost. Nobody wrote down the tune; the wounded remembered it.' },
@@ -81,6 +82,3 @@ export function readsKind(kind: string): Exclude<BookKind, 'universal'> | undefi
 export const STUDY: Readonly<Record<BookRarity, number>> = { common: 5, uncommon: 8, rare: 12, legendary: 20 };
 /** A book's base price on the stall at the first army (Common and Uncommon only: Rare and Legendary books are found, not sold). */
 export const BOOK_PRICE: Readonly<Partial<Record<BookRarity, number>>> = { common: 500, uncommon: 1300 };
-/** Crowns a spare book sells back for: a fifth of the shelf price for Common and Uncommon, a fixed sum for a Rare; Legendary never. */
-export const BOOK_SELL_SHARE = 0.2;
-export const RARE_BOOK_SELL = 400;

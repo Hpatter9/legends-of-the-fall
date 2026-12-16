@@ -20,9 +20,9 @@ import { heroName } from './sim/heroNames';
 import { GLOW, skillElement } from './render/fxRules';
 import type { Fx } from './render/fx';
 import { duck, hushMoment, playAll } from './render/sound';
-import { spellImage } from './render/spellArt';
+import { spellImage, spellImageScale } from './render/spellArt';
 import { spellPart } from './render/spellLooks';
-import { settings } from './settings';
+import { settings, saverOn } from './settings';
 import { whichCast } from './fightHudRules';
 import { oneShow, ULT_MOMENT, UltQueue, ultCues, ultShape, type UltMoment, type UltPhase } from './ultMomentRules';
 import { burstSpots, KIT, KIT_SESSION, litPools, ultLean, ultTargets, type Pt, type UltTargets } from './ultEpicRules';
@@ -260,7 +260,7 @@ export class UltMoments {
       };
       const real = (x: Spot | null): x is Spot => !!x;
       const spots = [...new Set([...t.struck, ...t.helped, ...land.struck])].map(of).filter(real).concat(t.tiles.map(tile).filter(real));
-      const bursts = burstSpots(m.landing ?? t, m.unit, settings().saver).map((b) => ('unit' in b ? of(b.unit) : tile(b))).filter(real);
+      const bursts = burstSpots(m.landing ?? t, m.unit, saverOn()).map((b) => ('unit' in b ? of(b.unit) : tile(b))).filter(real);
       const show = this.plans.get(m);
       // (a showcase lets go of its caster part-way: a staff raised, a burrower sunk; the camera goes on from there)
       const until = show && Number.isFinite(show.followMs) && m.show ? st.windup.ms + (show.followMs * m.show) / show.ms : undefined;
@@ -409,7 +409,7 @@ export class UltMoments {
   private impact(b: Battle, m: UltMoment): void {
     const el = m.el ?? 'light';
     const t = m.landing ?? m.targets ?? NONE;
-    const spots = burstSpots(t, m.unit, settings().saver);
+    const spots = burstSpots(t, m.unit, saverOn());
     this.opts.fx?.ultImpact(b, el, spots, 1, m.kind, t);
     playAll(ultCues('impact', this.queue.calm));
     const at = spots.map((s) => ('unit' in s ? this.opts.anchor(s.unit) : this.opts.tile?.(s.u, s.v) ?? null)).filter((p): p is Pt => !!p);
@@ -430,7 +430,7 @@ export class UltMoments {
     const t = m.landing ?? m.targets ?? NONE;
     const all = burstSpots(t, m.unit, false);
     if (!all.length) return;
-    const n = settings().saver ? 1 : Math.min(2, all.length);
+    const n = saverOn() ? 1 : Math.min(2, all.length);
     const spots = Array.from({ length: n }, (_, j) => all[(i * n + j + 1) % all.length]);
     this.opts.fx?.ultImpact(b, m.el ?? 'light', spots, 0.6, m.kind);
     playAll(ultCues('echo', this.queue.calm));
@@ -441,7 +441,7 @@ export class UltMoments {
   private aftermath(b: Battle, m: UltMoment, ms: number): void {
     const el = m.el ?? 'light';
     const t = m.landing ?? m.targets ?? NONE;
-    const spots = burstSpots(t, m.unit, settings().saver);
+    const spots = burstSpots(t, m.unit, saverOn());
     this.opts.fx?.ultAfter(b, el, spots, ms, m.kind);
     const at = spots.map((s) => ('unit' in s ? this.opts.anchor(s.unit) : this.opts.tile?.(s.u, s.v) ?? null)).filter((p): p is Pt => !!p);
     const c = at.length ? { x: at.reduce((n, p) => n + p.x, 0) / at.length, y: at.reduce((n, p) => n + p.y, 0) / at.length } : { x: innerWidth / 2, y: innerHeight * 0.45 };
@@ -634,17 +634,19 @@ export class UltMoments {
     const t = this.reduced ? 0 : this.slashT;
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, w, h);
+    // (IPHONE-MEMORY: the half-size atlas on a device short of memory: its pixels are the atlas's own scaled by `px`)
+    const px = spellImageScale();
     const cell = lines.cell;
     const f = Math.floor(t / 80) % lines.frames;
     const tile = h;
     const off = ((t * 0.9) % tile) - tile;
     g.globalAlpha = 0.85;
-    for (let x = off; x < w; x += tile) g.drawImage(img, (lines.col + f) * cell, lines.row * cell, cell, cell, x, 0, tile, h);
+    for (let x = off; x < w; x += tile) g.drawImage(img, (lines.col + f) * cell * px, lines.row * cell * px, cell * px, cell * px, x, 0, tile, h);
     const edge = spellPart(KIT.edge);
     if (edge) {
       const fe = Math.floor(t / 90) % edge.frames;
       const eh = 54;
-      for (const y of [-eh / 2, h - eh / 2]) for (let x = off * 1.4 % eh - eh; x < w; x += eh * 2) g.drawImage(img, (edge.col + fe) * cell, edge.row * cell, cell, cell, x, y, eh * 2, eh);
+      for (const y of [-eh / 2, h - eh / 2]) for (let x = off * 1.4 % eh - eh; x < w; x += eh * 2) g.drawImage(img, (edge.col + fe) * cell * px, edge.row * cell * px, cell * px, cell * px, x, y, eh * 2, eh);
     }
     // (tinted to the element: the painting is white and gold)
     g.globalAlpha = 0.45;

@@ -4,8 +4,8 @@ Task DIALOGUE-001, branch `reduce-fight-bubbles`, owner Codex.
 
 The owner requested roughly one tenth as many conversation bubbles during fights.
 `src/quips.ts` now keeps 10% of the combat lines that the existing dialogue rules
-would display: hero ultimates, close calls, Last Stand level-ups, revivals, fight
-endings and banter, foe grumbles, and the Last Stand king's lines.
+would display: hero ultimates, close calls, revivals, fight
+endings and banter, and foe grumbles.
 
 Filtering happens after the normal dialogue rules, so suppressed lines still use
 their usual cooldown and scene allowance. This prevents later attempts from

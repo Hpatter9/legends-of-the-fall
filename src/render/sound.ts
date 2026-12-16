@@ -1,6 +1,6 @@
 // The page's sound: the public face of the audio engine. The parts are audiorective processors (`audioProcessors.ts`: the
 // cue synth, the music player and the bus mixer), created together by `createEngine` on the first tap; the rules they
-// follow (pan, ducking, the act colours) are in `audioRules.ts`, and the battle music's (one track a battle, victory music
+// follow (pan, ducking, the ambience beds) are in `audioRules.ts`, and the battle music's (one track a battle, victory music
 // at a won battle's end) in `battleMusic.ts`. Nothing in the sim knows about any of this: the page calls `playEvents` on each
 // tick's events, `startFight` when a fight begins, `endWave` as one ends, `endVictory` as its results are left, and `play` for the rest.
 //
@@ -18,7 +18,7 @@ import { BusMixer, CueSynth, MusicPlayer } from './audioProcessors';
 import { AmbientBeds } from './audioBeds';
 import { DUCK_HOLD_S, DuckCounter, FIGHT_DUCKS, WAKE_FADE_S, duckChange, duckOf, panOfEvent, sliderGain, type PlannedCue, type Scene } from './audioRules';
 import type { Area } from '../sim/board';
-import { TRACK_OF_PLACE, placeOf, sceneTrack, type MapKind, type MusicId, type StingId } from './epicMusic';
+import { TRACK_OF_PLACE, placeOf, sceneTrack, type MusicId, type StingId } from './epicMusic';
 import { BOSS_TRACK, atPlace, crossfadeOf, endAt, musicOf, type BattleEnd, type MusicState } from './battleMusic';
 import { bakeTrack } from './musicBake';
 import { Mixer, castsOf, cuesFor, type Cue } from './soundRules';
@@ -44,8 +44,7 @@ const mixer = new Mixer();
 let muted = readMuted();
 /** What is holding the music down (menus, cards, the summoning show), by reason. */
 const ducks = new DuckCounter();
-/** The act and scene asked for before the audio was unlocked. */
-let wantAct: number | null = null;
+/** The scene asked for before the audio was unlocked. */
 let wantScene: Scene | null = null;
 let wantLand: Area | null = null;
 /** A lift of the ducker waiting out `DUCK_HOLD_S` (a dip comes at once; a lift waits, so a sheet closing as the next opens
@@ -84,7 +83,6 @@ function unlock(): void {
     applyLevels();
     if (ducks.ducked) engine.mixer.setDuck(duckOf(ducks.reasons));
     engine.music.setEnabled(settings().music > 0);
-    engine.music.setAct(wantAct);
     engine.beds.setScene(wantScene, wantLand);
   }
   // (a phone can hold the clock after the game was away, until a tap: the tap starts it again, and the sound fades back in)
@@ -112,7 +110,7 @@ export function setup(): void {
   window.addEventListener('pageshow', () => !document.hidden && wake());
   // (for the tests and the owner: `window.__audioDebug()` says what the engine is doing)
   toolHook('__audioDebug', debugState);
-  toolHook('__audioApi', { setAct, setMusic, playSting, duck, setScene, playScene, endScene, probe, bake: bakeTrack, renderCue, play });
+  toolHook('__audioApi', { setMusic, playSting, duck, setScene, playScene, endScene, probe, bake: bakeTrack, renderCue, play });
 }
 
 /** Lets the game's sound mix with whatever else the phone is playing (a music app), and never take the audio focus: the
@@ -239,7 +237,7 @@ export function startFight(track: MusicId): void {
   if (track !== BOSS_TRACK) engine?.music.warm(BOSS_TRACK);
 }
 
-/** A battle is left without an end (the Last Stand is left mid-wave): the place's music comes back. */
+/** A battle is left without an end (left mid-wave): the place's music comes back. */
 export function endFight(): void {
   music = { ...music, battle: null, fighting: false, victory: false };
   syncMusic();
@@ -395,7 +393,7 @@ export function setMusic(track: MusicId | `scene:${string}`): void {
   engine?.music.setTrack(track as MusicId);
 }
 
-/** Starts a cinematic's music by the scene's id (`opening`, `gorvak`, `herald2` to `herald6`, `triumph`, `comic`, `solemn`, `spire`, or a Calamity foe id `calBoss1` to `calBoss6`, or the aliases `awakening`, `victory`, `spireClimb`, or `warEnd`); an id with no score leaves the music as it is. It loops until
+/** Starts a cinematic's music by the scene's id (`opening`, `villain`, `triumph`, `comic`, `solemn`, `spire`, or the aliases `awakening`, `victory` or `warEnd`); an id with no score leaves the music as it is. It loops until
  *  `endScene`. The scenes' stings are cues: `play('sceneBoss')` for a boss arriving, `play('sceneVictory')` for a victory. */
 export function playScene(id: string): void {
   const track = sceneTrack(id);
@@ -413,22 +411,16 @@ export function endScene(): void {
   syncMusic();
 }
 
-/** The tower act the music takes its colour from (a filter, a pace and a drone), or null outside the tower. */
-export function setAct(act: number | null): void {
-  wantAct = act;
-  engine?.music.setAct(act);
-}
-
 /** The place the player is in, for the ambience bed under the music (null for none): it crossfades over about 1.5 s, and
  *  the same bed again changes nothing. See `sceneOf` in `audioRules.ts` for what each screen asks for; `land` is the board's land,
  *  which picks a field fight's bed (`bedOf`). */
-export function setScene(scene: Scene | null, map: MapKind = null, land: Area | null = null): void {
+export function setScene(scene: Scene | null, land: Area | null = null): void {
   wantScene = scene;
   wantLand = land;
   engine?.beds.setScene(scene, land);
-  // (the music follows too: the camp's or the tavern's, the tower's or the Calamity's map, or the deployment; off the board a
-  //  battle that was on is over or left, and a victory's results are behind)
-  music = atPlace(music, placeOf(scene, map));
+  // (the music follows too: the camp's or the tavern's, or the deployment; off the board a battle that was on is over or left, and a
+  //  victory's results are behind)
+  music = atPlace(music, placeOf(scene));
   if (music.place === 'deploy' && !music.battle) engine?.music.warm('battle');
   syncMusic();
 }
@@ -491,7 +483,6 @@ function debugState(): unknown {
     fighting: music.fighting,
     victory: music.victory,
     sceneMusic,
-    act: player.act,
     scene: engine.beds.scene,
     bed: engine.beds.bed,
     beds: engine.beds.live,
@@ -503,7 +494,7 @@ function debugState(): unknown {
     buses: { music: m.params.music.read(), sfx: m.params.sfx.read(), ui: m.params.ui.read(), ambience: m.params.ambience.read() },
     duckGain: m.params.duck.read(),
     duckHz: m.params.duckHz.read(),
-    // (the music player's own low-pass: open at 20 kHz unless a synthesised tower track takes an act's colour)
+    // (the music player's own low-pass: open at 20 kHz)
     cutoff: player.params.cutoff.read(),
   };
 }

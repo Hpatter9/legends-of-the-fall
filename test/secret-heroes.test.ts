@@ -16,18 +16,13 @@ import { sceneList } from '../src/sim/sceneRules';
 import { rewardWords } from '../src/sim/rewardWords';
 import { GIVERS, QUESTS, questById, type QuestDef } from '../src/sim/questData';
 import { TALE_QUESTS } from '../src/sim/questData/tales';
-import { canOffer, handIn, heroesOwnedFor, noteQuests, offerTales, refreshOffers, standFight, takeQuest, type QuestFight } from '../src/sim/quests';
+import { canOffer, handIn, heroesOwnedFor, noteQuests, offerTales, refreshOffers, type QuestFight } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { castOf, questBattleById, TALE_BATTLES } from '../src/sim/questBattles';
 import { guestKinds } from '../src/sim/guest';
-import { hireable } from '../src/sim/climb';
 import { armyRun } from '../src/sim/run';
-import { calamityRun } from '../src/sim/modes';
 import type { Scene } from '../src/sim/sceneKit';
-import { FOE_ENTRIES } from '../src/sim/codex';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
-setModesHidden(false);
+import { FOE_ENTRIES, shownEntries } from '../src/sim/codex';
 
 const DAY = 20261101;
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
@@ -84,14 +79,11 @@ test('no quest offered to a save without a secret hero names it, nor does its pa
   assert.ok(checked > 1000);
 });
 
-test('a secret hero is never a guest or a Calamity hire while it is hidden', () => {
+test('a secret hero is never a guest while it is hidden', () => {
   const m = startedMeta(11);
   const run = armyRun(77, 'orcs', m.party);
   run.hide = secretsOf(m);
   for (const k of guestKinds(run)) assert.ok(!isSecret(m, k), k);
-  const cal = calamityRun(78, m, m.unlocked[0], 0);
-  cal.hide = secretsOf(m);
-  for (const k of hireable(cal)) assert.ok(!isSecret(m, k), k);
   // (a run without the field, an old save's or a tool's, draws from every hero as before)
   delete run.hide;
   assert.ok(guestKinds(run).some((k) => isSecret(m, k)));
@@ -137,12 +129,12 @@ test('a tale is offered when its story opens, part after part, and its hero join
   refreshOffers(m, DAY);
   assert.ok(m.quests!.offers.some((o) => o.id === 'taleFoldTracks'), 'on the board the same day, no draw needed');
   assert.ok(!canOffer(m, questById('taleFoldNight')!), 'part 2 waits for part 1');
-  assert.ok(takeQuest(m, 'taleFoldTracks', DAY));
+  assert.ok(takeRead(m, 'taleFoldTracks', DAY));
   noteQuests(m, { ...won(''), army: 'beasts', mode: 'army', waves: 5 });
   assert.ok(handIn(m, 'taleFoldTracks', DAY));
   assert.ok(isSecret(m, 'werewolf'), 'still a secret after part 1');
   assert.ok(offerTales(m, DAY));
-  assert.ok(takeQuest(m, 'taleFoldNight', DAY));
+  assert.ok(takeRead(m, 'taleFoldNight', DAY));
   noteQuests(m, won('moonFold'));
   const before = m.unlocked.length;
   const stones = m.stones ?? 0;
@@ -157,22 +149,23 @@ test('a tale is offered when its story opens, part after part, and its hero join
   assert.equal(m.unlocked.filter((k) => k === 'werewolf').length, 1);
 });
 
-test('the Last Stand and the Golem Forge tales: their goals count, in order', () => {
+test('the Chains and the Golem Forge tales: their goals count, in order', () => {
   const m = startedMeta(22);
   clear(m, 'orcs', 'undead', 'beasts');
-  // (the Last Stand open)
-  m.opened = ['tower'];
   refreshOffers(m, DAY);
   assert.ok(m.quests!.offers.some((o) => o.id === 'taleChainsWorth'));
-  takeQuest(m, 'taleChainsWorth', DAY);
-  noteQuests(m, standFight(10, { best: 10, act: 1, held: 0 }));
+  takeRead(m, 'taleChainsWorth', DAY);
+  // (its twenty waves are army waves: the daily's do not count)
+  noteQuests(m, { ...won(''), waves: 20, mode: 'daily' });
+  assert.ok(!handIn(m, 'taleChainsWorth', DAY));
+  noteQuests(m, { ...won(''), waves: 20, mode: 'army', army: 'orcs' });
   assert.ok(handIn(m, 'taleChainsWorth', DAY));
   offerTales(m, DAY);
-  takeQuest(m, 'taleChainsCrew', DAY);
+  takeRead(m, 'taleChainsCrew', DAY);
   noteQuests(m, { ...won(''), kills: Array(40).fill('skeleton') });
   assert.ok(handIn(m, 'taleChainsCrew', DAY));
   offerTales(m, DAY);
-  takeQuest(m, 'taleChainsTide', DAY);
+  takeRead(m, 'taleChainsTide', DAY);
   noteQuests(m, won('chainsTide'));
   assert.ok(handIn(m, 'taleChainsTide', DAY));
   assert.ok(m.unlocked.includes('dreadPirate'));
@@ -182,7 +175,7 @@ test('the Last Stand and the Golem Forge tales: their goals count, in order', ()
   assert.ok(!g.quests!.offers.some((o) => o.id === 'taleIronSlag'));
   clear(g, 'golems');
   refreshOffers(g, DAY);
-  takeQuest(g, 'taleIronSlag', DAY);
+  takeRead(g, 'taleIronSlag', DAY);
   noteQuests(g, { ...won(''), army: 'golems', mode: 'army', tier: 0, waves: 6 });
   assert.equal(g.quests!.active[0].progress, 0, 'Normal does not count');
   noteQuests(g, { ...won(''), army: 'golems', mode: 'army', tier: 1, waves: 6 });
@@ -229,13 +222,11 @@ const talesByGiver = (): QuestDef[][] => {
   for (const q of TALE_QUESTS) by.set(q.giver, [...(by.get(q.giver) ?? []), q]);
   return [...by.values()];
 };
-/** A save far enough on for every tale to open: every army cleared, the Last Stand and the Calamity open and the Calamity cleared at
- *  ascension 1, and every foe of the bestiary met. */
+/** A save far enough on for every tale to open: every army cleared (and on Elite), and every foe of the bestiary met. */
 const farOn = (seed: number): Meta => {
   const m = startedMeta(seed);
   clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems');
-  m.opened = ['tower', 'calamity'];
-  m.calamity = { best: 6, clears: 2, asc: 1 };
+  for (const id of Object.keys(m.armies)) m.armies[id] = { ...m.armies[id], first: 0b111 };
   m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: FOE_ENTRIES.flatMap((e) => e.defs) };
   return m;
 };
@@ -255,7 +246,7 @@ test('all ten tales play through: closed on a new save, open far on, each part a
       offerTales(m, DAY);
       const up = m.quests!.offers.filter((o) => parts.some((p) => p.id === o.id)).map((o) => o.id);
       assert.deepEqual(up, [q.id], `${q.id}: the one part of its tale on the board`);
-      assert.ok(takeQuest(m, q.id, DAY));
+      assert.ok(takeRead(m, q.id, DAY));
       m.quests!.active.find((a) => a.id === q.id)!.progress = q.goal.n;
       assert.ok(handIn(m, q.id, DAY), q.id);
       assert.equal(isSecret(m, kind), i < parts.length - 1, `${q.id}: the hero joins at the last part only`);
@@ -264,47 +255,52 @@ test('all ten tales play through: closed on a new save, open far on, each part a
   }
 });
 
-test('the new needs: a Calamity cleared at an ascension, and a share of the bestiary met', () => {
+test('the new needs: six armies and an Elite clear, and a share of the bestiary met', () => {
   const m = startedMeta(63);
   const eyrie = questById('taleEyrieAsh')!;
   const star = questById('taleStarMargins')!;
   assert.ok(!canOffer(m, eyrie) && !canOffer(m, star));
-  m.calamity = { best: 6, clears: 1 };
-  assert.ok(!canOffer(m, eyrie), 'a plain clear is ascension 0');
-  m.calamity.asc = 1;
+  // (CALAMITY-GONE: the Eyrie's tale asked for a Calamity cleared at Ascension 1; it asks for what it asked while the Calamity was hidden)
+  clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres');
+  assert.ok(!canOffer(m, eyrie), 'six armies on Normal are not enough');
+  m.armies.orcs = { ...m.armies.orcs, first: 0b111 };
   assert.ok(canOffer(m, eyrie));
-  const need = Math.ceil(FOE_ENTRIES.length * 0.35);
-  m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: FOE_ENTRIES.slice(0, need - 1).map((e) => e.defs[0]) };
+  // (the share is of the entries the bestiary lists: the Nemesis War's elites are not among them)
+  const shown = shownEntries();
+  const need = Math.ceil(shown.length * 0.35);
+  m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: shown.slice(0, need - 1).map((e) => e.defs[0]) };
   m.bosses = [];
   assert.ok(!canOffer(m, star), 'one short of a third');
-  m.codex.met.push(FOE_ENTRIES[need - 1].defs[0]);
+  m.codex.met.push(shown[need - 1].defs[0]);
   assert.ok(canOffer(m, star));
 });
 
-test("the tales' goals count what they say: the Yokai on Elite, the Legion's foes, the crows, the Calamity's deep guardians", () => {
+test("the tales' goals count what they say: the Yokai on Elite, the Legion's foes, the crows, the bosses of Hard", () => {
   const m = farOn(64);
   m.quests = { active: [], offers: [], done: [] };
   offerTales(m, DAY);
-  for (const id of ['taleBannerLanterns', 'taleClockStopped']) assert.ok(takeQuest(m, id, DAY), id);
+  for (const id of ['taleBannerLanterns', 'taleClockStopped']) assert.ok(takeRead(m, id, DAY), id);
   noteQuests(m, { ...won(''), army: 'yokai', mode: 'army', tier: 1, waves: 5 });
   assert.equal(m.quests.active[0].progress, 0, 'Hard is not Elite');
   noteQuests(m, { ...won(''), army: 'yokai', mode: 'army', tier: 2, waves: 5 });
   assert.ok(handIn(m, 'taleBannerLanterns', DAY));
   offerTales(m, DAY);
-  assert.ok(takeQuest(m, 'taleBannerCrows', DAY));
+  assert.ok(takeRead(m, 'taleBannerCrows', DAY));
   noteQuests(m, { ...won(''), kills: [...Array(20).fill('yokaiCrow'), ...Array(10).fill('yokaiSeer'), ...Array(9).fill('yokaiFox')] });
   assert.ok(handIn(m, 'taleBannerCrows', DAY), 'thirty crows, the foxes not counted');
-  // (the Calamity's guardians count from the fourth map on)
-  noteQuests(m, { ...won(''), mode: 'calamity', map: 3 });
-  assert.equal(m.quests.active.find((a) => a.id === 'taleClockStopped')!.progress, 0, 'the third map is too shallow');
-  noteQuests(m, { ...won(''), mode: 'calamity', map: 4 });
-  noteQuests(m, { ...won(''), mode: 'calamity', map: 6 });
+  // (CALAMITY-GONE: the Clockwork tale counted the Calamity's deep guardians; it counts the bosses of Hard, as it did while the
+  //  Calamity was hidden)
+  const clock = () => m.quests!.active.find((a) => a.id === 'taleClockStopped')!.progress;
+  const was = clock();
+  noteQuests(m, { ...won(''), mode: 'army', army: 'orcs', tier: 0, bosses: ['orcWarlord'], boss: true });
+  assert.equal(clock(), was, 'a Normal boss is not a Hard one');
+  for (let i = was; i < 4; i++) noteQuests(m, { ...won(''), mode: 'army', army: 'orcs', tier: 1, bosses: ['orcWarlord'], boss: true });
   assert.ok(handIn(m, 'taleClockStopped', DAY));
   // (the undead: any of the Legion's foes, won or lost)
   const u = farOn(65);
   u.quests = { active: [], offers: [], done: ['taleLedgerUncounted'] };
   offerTales(u, DAY);
-  assert.ok(takeQuest(u, 'taleLedgerBell', DAY));
+  assert.ok(takeRead(u, 'taleLedgerBell', DAY));
   noteQuests(u, { ...won(''), won: false, kills: [...Array(30).fill('skeleton'), ...Array(29).fill('spearman'), 'orcGrunt'] });
   assert.equal(u.quests!.active[0].progress, 59);
 });

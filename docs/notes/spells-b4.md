@@ -61,8 +61,6 @@ The Mercenary and the Demon Swordsman were the weakest at level 10 on main (beyo
 
 | Mode | This batch | Main |
 | --- | --- | --- |
-| Last Stand (party of eight with the Samurai and Kunoichi; 30 greedy runs; mean, median at L10, L20, L30, L60, L100) | 8.9 (9), 10.3 (10), 14.5 (14), 18.6 (19), 23.2 (22) | 9.1 (9), 10.4 (10), 14.7 (15), 17.9 (19), 23.1 (22) |
-| Calamity (150 greedy runs; mean maps cleared) | 1.44 (99/43/1/0/0/0) | 1.44 (the same) |
 | Daily | unchanged: the starting five at level 1 have their old skill 1s, and the fights hash as on main | — |
 | Armies on Normal (`tools/curve/run.mjs`) | unchanged: its recruits (Knight, Paladin, Archer, Warlock, Cleric) hold none of the ten | — |
 
@@ -72,9 +70,9 @@ The five `...Others` scenarios now leave the ten out of every team. I recorded t
 and they did not move.
 
 These scenarios changed:
-- `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `stand`, `heroes10` and `heroes30`. Each has one of the ten at level 10 or more.
+- `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `heroes10` and `heroes30`. Each has one of the ten at level 10 or more.
 
-These did not move: `field1`, `heroes1`, `army`, `daily`, `tower` and `calamity`.
+These did not move: `field1`, `heroes1`, `army`, `daily` and `tower`.
 
 `ailment-logs.json` moved for the same six of its eight scenarios. Both test files say why.
 

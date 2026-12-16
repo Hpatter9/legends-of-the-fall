@@ -1,6 +1,8 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
+import { AIM_HOW_COLOUR, type AimHow } from '../spellAimRules';
+import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
 import { ColorMatrixFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import crownMarkUrl from '../art/fx/marks/crown.png';
@@ -11,10 +13,10 @@ import { formOf, UNITS } from '../sim/units';
 import { REVIVE_MS } from '../sim/lives';
 import { RANK_BADGE } from '../expansionArt';
 import { AwakenAura } from './awakenAura';
-import { auraOf, gradeParts, guardParts, levelParts, markParts } from './auraStyles';
+import { auraOf, gradeParts, guardParts, levelParts, markParts, STATUS_NEST, statusParts, type StatusAura } from './auraStyles';
 import { awakenedSheet, battleSheet, combatAuraStep } from './awakenLook';
 import { summonLook, summonMark, summonSheet } from './summonArt';
-import { facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
+import { attackTexture, facesRightOf, framesOf, figureOf, hasSheet, type Anim } from './sheets';
 
 /** The scale a borrowed sheet is drawn at: that of a kind whose own sheet (or form) it is, else the fighter's own. */
 const lookScales = new Map<string, number>();
@@ -34,15 +36,16 @@ import { breathes, emitOffset, emitWorld, reachOffset, ultEmitOffset } from './e
 import { VFX } from './vfxArt';
 import { paintSprite } from './cinematicArt';
 import { deathKind, maxStatuses, statusesOf } from './fxRules';
-import { ROUND, STATUS_ROUND, wispAt, wispsOf } from './onFighterRules';
-import { bfxFrames } from './blenderFxArt';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { badgeOf } from '../sim/levels';
 import { AURA_COLOURS, auraHalo, auraRings } from './levelLook';
 import { attackMotion } from './motionRules';
 import { idleFrame } from './enemyMotion';
+import { breath, idleFrameAt, steadyFrames } from './calmIdleRules';
+import { eyesOf } from './statusStyles';
 import { AilmentFx, ailmentTint } from './ailmentLayer';
 import { gearTexture } from './gearTex';
+import { sweepSprite, sweepTexture } from './sweepTextures';
 
 /** The sheet rows beyond `Anim`: the skills' casts (a sheet without one plays its plain attack). */
 type Row = Anim | 'attack2' | 'defend';
@@ -89,6 +92,8 @@ function gradeFilter(grade: number): ColorMatrixFilter {
 
 /** EASY-MERGE: the gold of the outline round a merge target (the bench's merge gold). */
 const MERGE_RIM = 0xffcf4a;
+/** SPELL-AIM: how long a cast's flash on a fighter lasts (ms). */
+export const AIM_FLASH_MS = 650;
 
 /** A flat-colour filter for the rim copies of the sprite. */
 function flatFilter(color: number): ColorMatrixFilter {
@@ -147,14 +152,13 @@ export class UnitSprite {
   private guardAura = new AwakenAura(guardParts());
   private badge = new Sprite();
   private pillar = new Sprite();
-  /** The loops of the buffs on it (up to three, made as needed); `stars` only marks where they go in the drawing order. */
-  private overlays: Sprite[] = [];
-  /** (ON-FIGHTER: what of a status is drawn under the body: its pool, and its wisps while they pass behind) */
-  private unders: Sprite[] = [];
+  /** AURA-REFRESH: the status auras on it (`drawStatuses`), behind the body; each made the first time its status shows, then kept. */
+  private statusLayer = new Container();
+  private statusAuras = new Map<string, AwakenAura>();
   private stars = new Graphics();
   /** The Nemesis War: a nemesis's name plate over its health bar (its rank's colour, its name, its scars, a skull while its Dread hero is on the field). */
   private plate: Container | null = null;
-  private plateSkull: Text | null = null;
+  private plateSkull: Sprite | null = null;
   /** Its ailments' look: body parts behind and in front of it, and the chips over its head (STATUS-FX). */
   private ail = new AilmentFx();
   /** A knock from a blow, in px (it eases back to nothing). */
@@ -171,9 +175,32 @@ export class UnitSprite {
   mergeLit: 0 | 1 | 2 = 0;
   /** HERO-LIVE-STATS: this hero is the one the stats panel shows (the page sets it): a gold ring under its feet, turning slowly. Looks only. */
   picked = false;
+  /** HERO-LIFT (`heroLiftRules.ts`): lifted out of the board to be inspected (the page sets it, and lifts the root itself): no ring,
+   *  chevron or bar over it then, only the hero, its aura, its runes and its glow. Looks only. */
+  lifted = false;
+  /** BOSS-ENTRANCE: a boss's entrance is on (the page sets it): no health bar over anyone, a scene and not yet a fight. Looks only. */
+  cine = false;
   private pickRing = new Graphics();
+  /** ULT-BAR: this hero's ultimate is full (the page sets it): a gold glow at its feet, matching its row's lit gauge. Looks only. */
+  ultFull = false;
+  private ultGlow = new Graphics();
+  /** SPELL-AIM (`spellAimRules.ts`): a king's spell being aimed would strike this fighter (the page sets it as the finger moves): a ring at
+   *  its feet and a touch of tint, red for a foe it harms, green for a hero it heals, gold for one it bolsters. Looks only. */
+  aim: AimHow | null = null;
+  private aimRing = new Graphics();
+  private aimDrawn: AimHow | null = null;
+  /** SPELL-AIM: the coloured edge round the body (copies of its frame, tinted and added behind it, a little out each way: no filter) and the
+   *  chevron bobbing over its head, so a foe half hidden behind another still reads. */
+  private aimRim = new Container();
+  private aimMark = new Graphics();
+  private aimMarkDrawn: AimHow | null = null;
+  /** SPELL-AIM: the spell has landed on it: the ring flares and fades, the tint with it (`flashAim`). */
+  private aimFlash: { how: AimHow; at: number } | null = null;
   /** HERO-LIVE-STATS: a gold chevron over the picked hero's bar: the ring under its feet is hidden when foes stand in front of it. */
-  private pickMark = new Graphics();
+  private pickMark = new Container();
+  /** (ART-SWEEP: the old gold chevron, drawn until the owner's painted one has loaded) */
+  private pickShape = new Graphics();
+  private pickPainted = false;
   /** PIXELLAB-ART: the crown or bounty mark over the head (`perkMark`). */
   private perkMark = new Sprite();
   /** An awakened hero's class aura (null for the rest). */
@@ -205,6 +232,8 @@ export class UnitSprite {
   /** ULT-SHOW (`ultShow.ts`): a pose the page stages over what the sim says while an ultimate's showcase plays (world px, its depth, how
    *  solid, a row and how far through it, the way it faces on the screen); null: drawn as the sim says. */
   stage: { x: number; y: number; z: number; alpha: number; row: Row; p: number; face: 1 | -1; art?: Texture } | null = null;
+  /** MERGE-FLAIR: the reaction a merge plays on this hero now (its pose, when it began by `Date.now()`, how long), or none. */
+  flair: { pose: FlairPose; at: number; ms: number } | null = null;
   /** TEN-LIVES (`sim/lives.ts`): how long until a life raises this fallen hero, in ms of the fight's time (null: none will); the page
    *  sets it each frame, and a countdown is drawn over where it lies. */
   reviveIn: number | null = null;
@@ -213,6 +242,8 @@ export class UnitSprite {
   private lifeKey = '';
   /** DUEL-SHOW (`duelShow.ts`): a bystander watching a duel from outside the ring: no health bar over it, it takes no part. */
   bystander = false;
+  /** EIDOLON-EPIC: thrown up into the air by an Eidolon's blow (Gorm's pillars), px over its own ground; the page's call sets it (looks only). */
+  toss = 0;
 
   constructor(public unit: Unit, private readonly equipmentStep = unit.awaken ?? 0) {
     const def = defOf(unit);
@@ -225,7 +256,7 @@ export class UnitSprite {
     this.solid = summon?.alpha ?? 1;
     // (a summon wears no class aura: its caller's ring under it says whose it is)
     const auraStep = unit.side === 'hero' && !summon ? combatAuraStep(this.grade) : 0;
-    this.awakenAura = auraStep ? new AwakenAura(unit.def, auraStep, settings().saver) : null;
+    this.awakenAura = auraStep ? new AwakenAura(unit.def, auraStep, saverOn()) : null;
     const size = (unit.size ?? 1) * (this.grade > 3 ? GRADE4_SIZE : this.grade > 2 ? GRADE3_SIZE : 1);
     this.tall = figureOf(this.sheet) * this.ownScale * size;
     this.ownSheet = this.sheet;
@@ -256,7 +287,7 @@ export class UnitSprite {
     const plainParts = [
       ...(markColour !== undefined ? markParts(markColour) : []),
       ...levelParts(auraRings(tier), auraHalo(tier), AURA_COLOURS[tier] ?? 0),
-      ...(this.awakenAura ? [] : gradeParts(this.grade, this.grade > 3 ? GRADE4_HALO : auraOf(unit.def).colour, settings().saver)),
+      ...(this.awakenAura ? [] : gradeParts(this.grade, this.grade > 3 ? GRADE4_HALO : auraOf(unit.def).colour, saverOn())),
     ];
     this.plainAura = plainParts.length ? new AwakenAura(plainParts) : null;
     this.body.anchor.set(0.5, 1);
@@ -275,7 +306,17 @@ export class UnitSprite {
     this.mergeRim.filters = [flatFilter(MERGE_RIM)];
     this.mergeRim.visible = false;
     this.drawPickRing();
-    this.root.addChild(this.shadow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.ail.back, this.mergeRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark);
+    this.drawUltGlow();
+    this.aimRing.visible = false;
+    for (let i = 0; i < 8; i++) {
+      const r = new Sprite();
+      r.anchor.set(0.5, 1);
+      r.blendMode = 'add';
+      this.aimRim.addChild(r);
+    }
+    this.aimRim.visible = false;
+    this.aimMark.visible = false;
+    this.root.addChild(this.shadow, this.aimRing, this.ultGlow, this.pickRing, ...(this.plainAura ? [this.plainAura.back] : []), ...(this.awakenAura ? [this.awakenAura.back] : []), this.pillar, this.guardAura.back, this.statusLayer, this.ail.back, this.mergeRim, this.aimRim, this.rim, this.body, ...(this.awakenAura ? [this.awakenAura.front] : []), this.sparks, this.stars, this.bar, this.clock, this.badge, this.ail.front, ...(this.plate ? [this.plate] : []), this.perkMark, this.pickMark, this.aimMark);
   }
 
   /** A nemesis's look (`sim/nemesis.ts`): its rank's rim round the body, a darker tone, and its name plate. Drawn once; nothing in it moves. */
@@ -291,16 +332,26 @@ export class UnitSprite {
     this.rim.filters = [flatFilter(col)];
     this.body.filters = [...(this.body.filters ?? []), nemFilter()];
     const plate = new Container();
-    const words = new Text({ text: `${name}${scars > 0 ? ` ${'✕'.repeat(Math.min(3, scars))}` : ''}`, style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: 'bold', fontSize: 8, fill: 0xfbe9d0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
+    const words = new Text({ text: name, style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontWeight: 'bold', fontSize: 8, fill: 0xfbe9d0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
     words.anchor.set(0.5, 1);
-    const skull = new Text({ text: '☠', style: { fontFamily: "'Alegreya Sans', 'Trebuchet MS', sans-serif", fontSize: 8, fill: 0xf2e2b0, stroke: { color: 0x1a1008, width: 2 } }, resolution: 3 });
+    // (ART-SWEEP: its scars are the owner's painted claw slashes after its name, up to three, and the Dread skull the painted skull)
+    const scarN = Math.min(3, Math.max(0, scars));
+    const scarW = scarN ? scarN * 7 + 2 : 0;
+    const skull = sweepSprite('skull', 10);
     skull.anchor.set(0, 1);
     skull.visible = false;
-    const w = words.width + 8;
+    const w = words.width + 8 + scarW;
+    words.x = -scarW / 2;
     const back = new Graphics();
     back.roundRect(-w / 2, -words.height - 1, w, words.height + 2, 2).fill({ color: 0x1a1008, alpha: 0.78 }).stroke({ color: col, width: 1, alpha: 0.95 });
-    skull.position.set(w / 2 + 1, 0);
+    skull.position.set(w / 2 + 1, 1);
     plate.addChild(back, words, skull);
+    for (let i = 0; i < scarN; i++) {
+      const sc = sweepSprite('scar', 8);
+      sc.anchor.set(0, 1);
+      sc.position.set(words.x + words.width / 2 + 1 + i * 7, 0);
+      plate.addChild(sc);
+    }
     // (the rank's commissioned badge above the plate, once its picture has loaded)
     const badgeUrl = RANK_BADGE[rank];
     if (badgeUrl) {
@@ -344,6 +395,11 @@ export class UnitSprite {
     this.plateTrophies = null;
   }
 
+  /** EIDOLON-SMOOTH: the sheet this fighter is drawn from as itself (the page keeps it, and its view from behind, ready for the fight). */
+  get own(): string {
+    return this.ownSheet;
+  }
+
   /** Whether the hero this nemesis dreads is on the field (the plate's skull shows it). */
   setDread(on: boolean): void {
     if (this.plateSkull) this.plateSkull.visible = on;
@@ -370,7 +426,11 @@ export class UnitSprite {
     let z = depth(u.u, u.v) + 5;
     let anim: Anim = 'idle';
     let row: Row | undefined;
-    let frame = idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
+    let attackProgress: number | undefined;
+    // (CALM-IDLES: a hero's idle at the cast's one tempo, a restless one on its steady frames; the foes keep their own clock)
+    let frame = u.side === 'hero'
+      ? idleFrameAt(this.sheet, framesOf(this.sheet, 'idle').length, t, u.id, !!this.reduced?.matches)
+      : idleFrame(this.sheet, t, u.id, !!this.reduced?.matches);
     const step = u.step;
     let arcLift = 0;
     if (fighting && u.alive && step && t < step.at + step.ms) {
@@ -392,8 +452,8 @@ export class UnitSprite {
     const swing = u.swing;
     if (fighting && u.alive && swing && t >= swing.at && t < swing.at + swing.ms) {
       anim = 'attack';
-      const n = framesOf(this.sheet, 'attack').length;
-      frame = Math.min(n - 1, Math.floor(((t - swing.at) / swing.ms) * n));
+      attackProgress = (t - swing.at) / swing.ms;
+      frame = Math.floor(attackProgress * framesOf(this.sheet, 'attack').length);
     }
     const cast = u.cast;
     let lift = 0;
@@ -401,10 +461,11 @@ export class UnitSprite {
     if (fighting && u.alive && cast && t >= cast.at && t < cast.at + cast.ms) {
       const own = hasRow(this.sheet, cast.anim);
       row = own ? cast.anim : 'attack';
-      const n = rowFrames(this.sheet, row).length;
       const p = Math.min(1, (t - cast.at) / cast.ms);
       // (a sheet with no cast row of its own gathers itself on the first frames, rising a little, and strikes the rest as the skill goes off)
-      frame = Math.min(n - 1, Math.floor((own ? p : p < 0.7 ? (p / 0.7) * 0.35 : 0.35 + ((p - 0.7) / 0.3) * 0.65) * n));
+      const pose = own ? p : p < 0.7 ? (p / 0.7) * 0.35 : 0.35 + ((p - 0.7) / 0.3) * 0.65;
+      attackProgress = row === 'defend' ? undefined : pose;
+      frame = Math.floor(pose * rowFrames(this.sheet, row).length);
       lift = own ? 0 : Math.sin(Math.PI * Math.min(1, p / 0.8)) * 3;
     } else if (guarded && anim === 'idle' && hasRow(this.sheet, 'defend')) {
       // (a raised guard holds the last frame of the defend row)
@@ -442,6 +503,7 @@ export class UnitSprite {
         // Archer raises weapon high in triumph
         if (hasRow(this.sheet, 'attack')) {
           row = 'attack';
+          attackProgress = undefined;
           frame = 1;
         }
         lift = this.reduced?.matches ? 2 : Math.sin(victoryMs / 200) * 3;
@@ -462,17 +524,49 @@ export class UnitSprite {
       frame = Math.floor((t - (u.diedAt ?? 0)) / 120);
     }
     // (raised by a life: it gets up off the ground where it lay, its dead row backwards, then stands; at once with reduced motion)
+    // (MERGE-FLAIR: a merge's reaction, about a second of the hero's own rows and a move of its body: `mergeFlairRules.ts`)
+    let flairDx = 0;
+    let flairScale = 1;
+    let flairAlpha = 1;
+    const fl = this.flair;
+    if (fl && u.alive) {
+      const el = Date.now() - fl.at;
+      if (el >= fl.ms) this.flair = null;
+      else if (el >= 0) {
+        const fr = flairFrame(fl.pose, el / fl.ms, Math.floor(el / 45));
+        if (fr.row) {
+          // (a sheet with no guard row salutes with its weapon raised: the attack row's second frame)
+          const r: Row = fr.row === 'defend' && !hasRow(this.sheet, 'defend') ? 'attack' : fr.row;
+          const n = rowFrames(this.sheet, r).length;
+          row = r;
+          frame = r !== fr.row ? Math.min(1, n - 1) : Math.min(n - 1, Math.floor(fr.at * n));
+        }
+        lift += fr.lift;
+        rot += fr.tilt * (facesRight(u.facing) ? 1 : -1);
+        flairDx = fr.dx;
+        flairScale = fr.scale;
+        flairAlpha = fr.alpha;
+      }
+    }
     const rising = this.rising();
     if (u.alive && rising < 1) {
       anim = 'dead';
       row = undefined;
+      attackProgress = undefined;
       lift = 0;
       rot = 0;
       const n = framesOf(this.sheet, 'dead').length;
       frame = n - 1 - Math.floor(rising * n);
     }
+    if (this.toss) lift += this.toss;
     const list = rowFrames(this.sheet, row ?? anim);
-    this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt' ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
+    const action = row ?? anim;
+    if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {
+      this.body.texture = attackTexture(list, attackProgress, !!this.reduced?.matches);
+    } else {
+      this.body.texture = row || anim === 'dead' || anim === 'attack' || anim === 'hurt'
+        ? list[Math.min(list.length - 1, Math.max(0, frame))] : list[frame % list.length];
+    }
     // a raised guard stands in hoops of pale gold with a shell of that light behind it (rendered: `guardParts`), held still for
     // reduced motion; a status shows as a small icon over the left shoulder
     this.guardAura.back.visible = guarded;
@@ -481,6 +575,12 @@ export class UnitSprite {
     // (most sheets face right, the forest and boss ones left; the board's +u runs down to the right, +v down to the left)
     const dx = (facesRight(u.facing) ? 1 : -1) * (facesRightOf(this.sheet) ? 1 : -1);
     this.body.scale.set(this.scaleNow * dx, this.scaleNow);
+    // (CALM-IDLES: a calmed hero standing at its idle breathes about its feet, the body's anchor)
+    if (u.side === 'hero' && u.alive && anim === 'idle' && !row) {
+      const br = breath(this.sheet, t, u.id, !!this.reduced?.matches);
+      this.body.scale.x *= br.sx;
+      this.body.scale.y *= br.sy;
+    }
     this.body.rotation = rot;
     // a flyer hovers: its body bobs above a smaller shadow on the ground
     const bob = def.flies && u.alive ? Math.sin(t / 260) * 2 - 12 : 0;
@@ -491,6 +591,11 @@ export class UnitSprite {
     this.body.x = (facesRight(u.facing) ? 1 : -1) * motion.offset;
     this.body.scale.x *= 1 + motion.stretch;
     this.body.scale.y *= 1 - motion.stretch * 0.5;
+    if (flairDx || flairScale !== 1) {
+      this.body.x += flairDx;
+      this.body.scale.x *= flairScale;
+      this.body.scale.y *= flairScale;
+    }
     if (this.plainAura) {
       this.plainAura.back.visible = u.alive;
       if (u.alive) this.plainAura.update(t, this.tall / this.sizeNow, dx, !!this.reduced?.matches);
@@ -506,10 +611,30 @@ export class UnitSprite {
     this.shadow.alpha = def.flies ? 0.5 : 1;
     // (in a launch's arc the shadow stays on the ground)
     this.shadow.y = arcLift;
-    this.pickRing.visible = this.picked;
-    this.pickMark.visible = this.picked && u.alive;
+    this.pickRing.visible = this.picked && !this.lifted;
+    this.pickMark.visible = this.picked && u.alive && !this.lifted;
+    // (ULT-BAR: a full ultimate glows gold at the hero's feet, breathing with its row's pulse; steady for reduced motion)
+    this.ultGlow.visible = this.ultFull && u.alive;
+    if (this.ultGlow.visible) {
+      this.ultGlow.y = arcLift;
+      this.ultGlow.alpha = this.reduced?.matches ? 0.95 : 0.7 + 0.3 * Math.sin(Date.now() / 210);
+      this.ultGlow.scale.set(Math.max(1, (u.size ?? 1) * 0.9) * (def.flies ? 0.8 : 1));
+    }
     if (this.picked) {
       this.pickMark.alpha = 1;
+      // (ART-SWEEP: the painted gold chevron takes the drawn one's place once it has loaded)
+      if (!this.pickPainted) {
+        const tex = sweepTexture('pick');
+        if (tex) {
+          const sp = new Sprite(tex);
+          sp.anchor.set(0.5, 0.75);
+          sp.width = sp.height = 22;
+          this.pickMark.removeChildren();
+          this.pickShape.destroy();
+          this.pickMark.addChild(sp);
+          this.pickPainted = true;
+        }
+      }
       this.pickMark.y = -this.tall - 16 + bob - lift + (this.reduced?.matches ? 0 : Math.sin(Date.now() / 260) * 1.5);
       // (a slow breath of the ring's light, and a turn of its marks; still for reduced motion)
       const still = !!this.reduced?.matches;
@@ -522,10 +647,11 @@ export class UnitSprite {
       r.scale.copyFrom(this.body.scale);
     }
     this.drawMergeRim(bob - lift, rot);
+    this.drawAimRim(u.alive, bob - lift, rot);
     // a blink of white when struck
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
-    this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, settings().saver);
+    this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn(), this.sizeNow, eyesOf(this.sheet), this.body.y);
     this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? 0xffffff;
     // (a foe turned to stone is grey)
     if (u.alive && u.kx?.stone !== undefined && t < u.kx.stone) this.body.tint = 0x9a9a92;
@@ -536,6 +662,7 @@ export class UnitSprite {
       if (tint !== undefined) this.body.tint = tint;
     }
     this.drawPerkMark(u.alive ? perkMark(u.pk) : undefined, t, bob - lift);
+    this.drawAim(u.alive, arcLift, Math.max(1, (u.size ?? 1) * 0.9) * (def.flies ? 0.8 : 1));
     // (the fallen go dark as they burn away, or grey as they turn to stone)
     if (!u.alive || rising < 1) {
       const kind = deathKind(def.name, u.side);
@@ -545,7 +672,7 @@ export class UnitSprite {
       else if (kind === 'stone') this.body.tint = mixTint(0xffffff, 0x8e9488, k);
     }
     this.flash = Math.max(0, this.flash - 0.2);
-    this.drawStatuses(u, t);
+    this.drawStatuses(u, t, dx);
     this.kx *= 0.8;
     this.ky *= 0.8;
     if (Math.abs(this.kx) + Math.abs(this.ky) < 0.1) this.kx = this.ky = 0;
@@ -558,9 +685,12 @@ export class UnitSprite {
     this.root.alpha = (dead > FADE_FROM ? Math.max(0, 1 - (dead - FADE_FROM) / FADE_MS) : this.solid) * (u.pk?.raised === 'image' || u.pk?.raised === 'twin' ? 0.7 : 1);
     // (a burrower underground is not seen: the page draws its mound instead, RPG-SPELLS)
     if (u.under) this.root.alpha = 0;
+    // (MERGE-FLAIR: a ninja gone in its smoke for a moment)
+    if (flairAlpha < 1) this.root.alpha *= flairAlpha;
     this.root.visible = this.root.alpha > 0;
     if (this.stage) this.drawStaged(this.stage);
     this.drawBar(u.alive, t);
+    this.bar.visible = !this.lifted && !this.cine;
     if (this.plate) this.plate.visible = u.alive;
     this.drawClock(fighting ? t : -1);
     this.drawRevive(fighting);
@@ -570,8 +700,87 @@ export class UnitSprite {
     else if (this.root.scale.x !== this.baseSize) this.root.scale.set(this.baseSize);
   }
 
+  /** ULT-BAR: the full ultimate's glow, drawn once: soft gold pools on the ground under the feet, brightest at the middle. */
+  private drawUltGlow(): void {
+    const g = this.ultGlow;
+    for (const [rx, ry, a] of [[24, 9.4, 0.22], [19, 7.4, 0.3], [14.5, 5.6, 0.42], [9.5, 3.7, 0.55]] as const) g.ellipse(0, 0, rx, ry).fill({ color: 0xffc83a, alpha: a });
+    g.ellipse(0, 0, 19, 7.4).stroke({ color: 0xfff0a8, width: 1.8, alpha: 1 });
+    g.blendMode = 'add';
+    g.visible = false;
+  }
+
   /** HERO-LIVE-STATS: the picked hero's ring, drawn once: a gold ellipse in a darker rim with four brass marks at its points, flat on the
    *  ground under the feet. */
+  /** SPELL-AIM: the spell landed on this fighter: its mark flares for a beat (`AIM_FLASH_MS`). `now` is `performance.now()`. */
+  flashAim(how: AimHow, now: number): void {
+    this.aimFlash = { how, at: now };
+  }
+
+  /** SPELL-AIM: the ring at the feet and the tint of a fighter the spell being aimed would strike, breathing (steady for reduced motion), and
+   *  the cast's flash: the ring swelling and fading, the tint with it (held, then gone, for reduced motion). Drawn again only when its kind
+   *  changes; the rest is the ring's alpha and scale and the body's tint, nothing redrawn a frame. */
+  private drawAim(alive: boolean, y: number, size: number): void {
+    const now = performance.now();
+    const fl = this.aimFlash && now - this.aimFlash.at < AIM_FLASH_MS ? this.aimFlash : null;
+    if (!fl) this.aimFlash = null;
+    const how = alive ? (fl?.how ?? this.aim) : null;
+    this.aimRing.visible = !!how;
+    this.aimMark.visible = !!how;
+    if (!how) return;
+    if (how !== this.aimDrawn) {
+      // (as wide as the tile's diamond it stands on, thick and bright over a dark outline)
+      const g = this.aimRing;
+      const col = AIM_HOW_COLOUR[how];
+      g.clear();
+      g.ellipse(0, 0, 29, 13).fill({ color: col, alpha: 0.3 }).stroke({ color: 0x0c0406, width: 6.5, alpha: 0.75 });
+      g.ellipse(0, 0, 29, 13).stroke({ color: col, width: 3.6, alpha: 1 });
+      g.ellipse(0, 0, 22, 9.6).stroke({ color: 0xffffff, width: 1.2, alpha: 0.7 });
+      this.aimDrawn = how;
+    }
+    // (the chevron over the head, pointing down at it, bobbing; steady for reduced motion)
+    if (how !== this.aimMarkDrawn) {
+      const m = this.aimMark;
+      const col = AIM_HOW_COLOUR[how];
+      m.clear();
+      m.poly([-10, -9, 10, -9, 0, 4]).fill({ color: col }).stroke({ color: 0x0c0406, width: 2.4, alpha: 0.95 });
+      m.poly([-5, -7.4, 5, -7.4, 0, -1.4]).fill({ color: 0xffffff, alpha: 0.65 });
+      this.aimMarkDrawn = how;
+    }
+    const still = !!this.reduced?.matches;
+    const k = fl ? (now - fl.at) / AIM_FLASH_MS : 0;
+    this.aimRing.y = y;
+    this.aimRing.scale.set(size * (fl && !still ? 1 + 0.6 * k : 1));
+    this.aimRing.alpha = fl ? (still ? 1 : 1 - k * k) : still ? 1 : 0.72 + 0.28 * Math.sin(now / 190);
+    if (this.flash <= 0) this.body.tint = mixTint(this.body.tint as number, AIM_HOW_COLOUR[how], fl ? 0.6 * (still ? 1 : 1 - k) : 0.32);
+    // (over the health bar and anything else over the head)
+    this.aimMark.y = -this.tall - 24 + (still ? 0 : Math.sin(now / 170) * 3);
+    this.aimMark.alpha = this.aimRing.alpha;
+  }
+
+  /** SPELL-AIM: the coloured edge round the body of a fighter the aimed spell would strike: eight copies of its frame, tinted to the mark's
+   *  colour and added behind it, a little out each way, so the body is ringed in coloured light (its dark outline adds nothing; its colours
+   *  add the light). No filter. */
+  private drawAimRim(alive: boolean, y: number, rot: number): void {
+    const now = performance.now();
+    const fl = this.aimFlash && now - this.aimFlash.at < AIM_FLASH_MS ? this.aimFlash : null;
+    const how = alive ? (fl?.how ?? this.aim) : null;
+    this.aimRim.visible = !!how;
+    if (!how) return;
+    this.aimRim.x = this.body.x;
+    this.aimRim.y = y;
+    this.aimRim.rotation = rot;
+    const still = !!this.reduced?.matches;
+    this.aimRim.alpha = fl ? (still ? 1 : 1 - ((now - fl.at) / AIM_FLASH_MS) ** 2) : still ? 1 : 0.8 + 0.2 * Math.sin(now / 190);
+    const out = 2.6 / this.sizeNow;
+    const col = AIM_HOW_COLOUR[how];
+    (this.aimRim.children as Sprite[]).forEach((r, i) => {
+      r.texture = this.body.texture;
+      r.scale.copyFrom(this.body.scale);
+      r.tint = col;
+      r.position.set(Math.cos((i * Math.PI) / 4) * out, Math.sin((i * Math.PI) / 4) * out);
+    });
+  }
+
   private drawPickRing(): void {
     const g = this.pickRing;
     g.ellipse(0, 0, 17, 6.6).stroke({ color: 0x2a1a06, width: 3.6, alpha: 0.7 });
@@ -580,10 +789,11 @@ export class UnitSprite {
     for (const [x, y] of [[0, -6.6], [17, 0], [0, 6.6], [-17, 0]] as const) g.circle(x, y, 1.8).fill({ color: 0xfff1c0 }).stroke({ color: 0x5a3a10, width: 0.8 });
     g.visible = false;
     // (the chevron: pointing down at the head, a dark edge so it reads on a pale sky)
-    const m = this.pickMark;
+    const m = this.pickShape;
+    this.pickMark.addChild(m);
     m.poly([-9, -8, 9, -8, 0, 4]).fill({ color: 0xffd36a }).stroke({ color: 0x2a1a06, width: 1.8, alpha: 0.95 });
     m.poly([-4.5, -6.5, 4.5, -6.5, 0, -1]).fill({ color: 0xfff1c0, alpha: 0.85 });
-    m.visible = false;
+    this.pickMark.visible = false;
   }
 
   /** EASY-MERGE: the gold outline of the body while it is a merge target: a slow pulse round every match, steady and bright round the one
@@ -617,7 +827,13 @@ export class UnitSprite {
       this.body.scale.set(k * st.face, k);
     } else {
       const list = rowFrames(this.sheet, row);
-      this.body.texture = list[Math.min(list.length - 1, Math.max(0, Math.floor(st.p * list.length)))];
+      // (CALM-IDLES: a staged idle (a duel's watchers) plays a restless idle's steady frames only)
+      const steady = row === 'idle' ? steadyFrames(this.sheet, list.length) : null;
+      this.body.texture = (row === 'attack' || row === 'attack2') && hasRow(this.sheet, row)
+        ? attackTexture(list, st.p, !!this.reduced?.matches)
+        : steady
+          ? list[steady[Math.min(steady.length - 1, Math.max(0, Math.floor(st.p * steady.length)))]]
+          : list[Math.min(list.length - 1, Math.max(0, Math.floor(st.p * list.length)))];
       const dx = st.face * (facesRightOf(this.sheet) ? 1 : -1);
       this.body.scale.set(this.scaleNow * dx, this.scaleNow);
     }
@@ -726,57 +942,30 @@ export class UnitSprite {
     return this.underFx;
   }
 
-  /** What stays on it while a buff lasts (ON-FIGHTER, `onFighterRules.ts`): a pool of the status's element at its feet, under it, and
-   *  a few wisps of smoke circling it, under it for the back half of each turn and over it, small and thin, for the front half; so the
-   *  fighter is seen through all of it. (It was one loop as tall as the fighter drawn over its body, and hid it.) Until the wisps' art
-   *  has loaded the status shows nothing here. Its ailments are `ailmentLayer.ts`'s. */
-  private drawStatuses(u: Unit, t: number): void {
-    const saver = settings().saver;
-    const loops = statusesOf(u, t).slice(0, maxStatuses(saver));
-    const still = this.reduced?.matches ?? false;
-    const n = saver ? ROUND.SAVER : ROUND.N;
-    let under = 0;
-    let over = 0;
-    const take = (front: boolean): Sprite => {
-      const list = front ? this.overlays : this.unders;
-      const i = front ? over++ : under++;
-      if (i >= list.length) {
-        const sp = new Sprite();
-        sp.anchor.set(0.5);
-        // (over the body's place in the fighter for the front, under it for the back)
-        this.root.addChildAt(sp, this.root.getChildIndex(front ? this.stars : this.body));
-        list.push(sp);
+  /** What stays on it while a buff lasts, and while it is slowed (AURA-REFRESH, docs/notes/aura-refresh.md): a small aura of the
+   *  status at its feet, rendered with the class auras (`statusParts` in `auraStyles.ts`): a ring on the ground and a piece rising
+   *  behind the body, nothing in front of it. Up to three at once (two on battery saver), each a little smaller than the last so their
+   *  rings sit one inside the next; on battery saver without their extras, and for reduced motion only the ring, held still. (Before:
+   *  wisps of smoke circling the fighter, passing in front of it, over a pool.) Its ailments are `ailmentLayer.ts`'s. */
+  private drawStatuses(u: Unit, t: number, dir: number): void {
+    const saver = saverOn();
+    const calm = this.reduced?.matches ?? false;
+    const on: StatusAura[] = statusesOf(u, t);
+    if (u.alive && u.slowUntil !== undefined && t < u.slowUntil) on.push('slow');
+    const shown = on.slice(0, maxStatuses(saver));
+    for (const a of this.statusAuras.values()) a.back.visible = false;
+    shown.forEach((k, i) => {
+      const id = `${k}${saver ? ':s' : ''}${calm ? ':c' : ''}`;
+      let a = this.statusAuras.get(id);
+      if (!a) {
+        a = new AwakenAura(statusParts(k, saver, calm));
+        this.statusAuras.set(id, a);
+        this.statusLayer.addChild(a.back);
       }
-      list[i].visible = true;
-      return list[i];
-    };
-    // (a pool for each status, one inside the next; the wisps are shared out among the statuses, so the smoke in front of the body
-    // is the same however many hold)
-    loops.forEach((key, k) => {
-      const pools = bfxFrames(`aura-pool-${STATUS_ROUND[key].el}`);
-      if (!pools.length) return;
-      const pool = take(false);
-      pool.texture = pools[still ? 0 : Math.floor(t / 200) % pools.length];
-      pool.scale.set((this.tall * ROUND.POOL * (1 - 0.22 * k)) / pool.texture.width);
-      pool.position.set(0, 0);
-      pool.alpha = ROUND.POOL_ALPHA;
-      pool.tint = STATUS_ROUND[key].tint ?? 0xffffff;
+      a.back.visible = true;
+      a.back.scale.set(STATUS_NEST ** i);
+      a.update(t, this.tall / this.sizeNow, dir, calm);
     });
-    wispsOf(loops.length, n).forEach((k, i) => {
-      const look = STATUS_ROUND[loops[k]];
-      const wisps = bfxFrames(`aura-wisp-${look.el}`);
-      if (!wisps.length) return;
-      const w = wispAt(still ? 0 : t, i, n);
-      const sp = take(w.front);
-      sp.texture = wisps[still ? 0 : (Math.floor(t / 80) + i * 3) % wisps.length];
-      const size = (this.tall * w.size) / sp.texture.width;
-      sp.scale.set(w.left ? -size : size, size);
-      sp.position.set(w.x * this.tall, -w.y * this.tall);
-      sp.alpha = w.alpha;
-      sp.tint = look.tint ?? 0xffffff;
-    });
-    for (let i = under; i < this.unders.length; i++) this.unders[i].visible = false;
-    for (let i = over; i < this.overlays.length; i++) this.overlays[i].visible = false;
   }
 
   /** A charmed fighter's heart beside its bar (the ailments' chips took the old badge's other icons, STATUS-FX; a haste keeps its wind loop). */

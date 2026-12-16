@@ -5,10 +5,11 @@
 // numbers compare two builds on this machine; they are not a phone's.
 import { createRequire } from 'node:module';
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [root = 'out/web', label = ''] = process.argv.slice(2);
 const srv = serve(root, 8189);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 393, height: 852 } });
 page.on('pageerror', (e) => console.log('page error', e.message));
 // (30 October 2026 is a Swarm day: the first block's fifth)

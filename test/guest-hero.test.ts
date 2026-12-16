@@ -64,9 +64,9 @@ test('the guest offer is drawn on its own stream: the same each time, outside th
 test('no guest outside an army run or the daily, and none while one is held', () => {
   const plain = newRun(3);
   for (let s = 1; s < 40; s++) assert.equal(drawGuest(plain, s), null);
-  const cal = armyWithFive();
-  cal.mode = { kind: 'calamity' };
-  for (let s = 1; s < 40; s++) assert.equal(drawGuest(cal, s), null);
+  const quest = armyWithFive();
+  quest.mode = { kind: 'quest', quest: 'kilnRoad', cast: [] };
+  for (let s = 1; s < 40; s++) assert.equal(drawGuest(quest, s), null);
   const r = armyWithFive();
   assert.ok(takeGuest(r, 'paladin', 0));
   for (let s = 1; s < 40; s++) assert.equal(drawGuest(r, s), null);

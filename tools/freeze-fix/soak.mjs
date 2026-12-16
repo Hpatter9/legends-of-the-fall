@@ -18,6 +18,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
 
 const args = process.argv.slice(2);
@@ -38,6 +39,11 @@ const STEPPED = !args.includes('--real');
 /** Whole runs, wave after wave through the game's own wave-end flow (the default: the owner's freeze was between two waves); `--fresh`
  *  begins every fight as a new run instead. */
 const RUNS = STEPPED && !args.includes('--fresh');
+/** BOSS-ENTRANCE: every fight begun at a boss's wave (the armies' fifteenth and eighth), so the entrances are played through. */
+const BOSS = args.includes('--boss');
+/** An entrance up as a wave's deploy is laid is played through on the stepped clock before Fight! is pressed (its own deadline is 12 s;
+ *  one still up after it is flagged). */
+const PLAY_ENTRANCE = `{ const g = window.__game; if (g.intro && window.__wd.stepped) { window.__run(12500); if (g.intro) window.__wd.flags.push({ kind: 'entrance', message: 'a boss entrance outlived its deadline' }); } }`;
 /** The longest the wave-end flow may take to show something (the result, or the next deploy), ms of the game's time. */
 const END_MS = Number(opt('--end', '8000'));
 /** One frame's own work (ms, stepped clock) that is kept as a slow frame; and the party: new heroes every fight, or the same five (`--party fixed`). */
@@ -56,8 +62,8 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const PINNED = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
-const browser = await chromium.launch({ ...(existsSync(PINNED) ? { executablePath: PINNED } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const PINNED = chromiumPath();
+const browser = await chromium.launch({ ...(PINNED ? { executablePath: PINNED } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 // (the save: every hero owned and past level 30, so each has its ultimate; the six Eidolons bound and the horn full)
 const units = readFileSync('src/sim/units.ts', 'utf8');
@@ -114,7 +120,7 @@ function inPage([STALL, LONG, HELD, SLOW]) {
     const p = g.eid?.p;
     return {
       phase: b?.phase, t: b?.t, pause: b?.pause, area: b?.board?.area, acc: Math.round(g.acc), speed: g.speed, ticker: g.app?.ticker?.started,
-      homeUp: g.homeUp, standOn: g.standOn, auto: !!g.auto, sceneHold: g.sceneHold, hudHolding: g.hud?.holding, eidSheet: g.eid?.sheetOpen, eidHolds: g.eid?.holds,
+      homeUp: g.homeUp, auto: !!g.auto, sceneHold: g.sceneHold, hudHolding: g.hud?.holding, eidSheet: g.eid?.sheetOpen, eidHolds: g.eid?.holds,
       duelHolding: g.duelShow?.holding, revive: g.revive ? { started: g.revive.started } : null, intro: !!g.intro, endWait: Math.round(g.endWait ?? 0),
       queue: q ? { phase: q.phase, left: Math.round(q.left), stopLeft: Math.round(q.stopLeft), since: q.since, stage: q.stageName, clock: Math.round(q.clock), waiting: q.waiting, holds: q.holdsBattle, current: q.current ? { unit: q.current.unit, kind: q.current.kind, name: q.current.name, shape: q.current.shape, show: q.current.show, stages: q.current.stages } : null } : null,
       eidolon: p ? { id: p.e.id, t: Math.round(p.t), releasing: p.releasing, struckDone: p.struckDone, shot: p.shot, stopLeft: Math.round(p.stopLeft), beats: p.beats, resume: p.m.RESUME } : null,
@@ -148,11 +154,11 @@ function inPage([STALL, LONG, HELD, SLOW]) {
       // (one frame's own work this long is a hitch on this machine and a freeze on a phone: kept, with what was going on)
       if (took > SLOW && wd.clock > 500) {
         const q = g.ultm?.queue;
-        (wd.slow ??= []).push({ ms: Math.round(took), phase: g.b?.phase, t: g.b?.t, area: g.b?.board?.area, show: q?.current ? `${q.current.kind} ${q.phase}` : '', eidolon: g.eid?.p ? `${g.eid.p.e.id} ${g.eid.p.shot}` : '', units: g.b?.units.length });
+        (wd.slow ??= []).push({ ms: Math.round(took), phase: g.b?.phase, t: g.b?.t, area: g.b?.board?.area, show: q?.current ? `${q.current.kind} ${q.phase}` : '', eidolon: g.eid?.p ? `${g.eid.p.e.id} ${g.eid.p.shot}` : '', units: g.b?.units.length, entrance: g.intro ? (g.intro.started ? `${g.intro.mode} at ${Math.round(g.intro.t)} ms` : 'waiting') : '' });
       }
       wd.clock += 33;
       const b = g.b;
-      const fighting = !!b && b.phase === 'fight' && !g.homeUp && !g.standOn;
+      const fighting = !!b && b.phase === 'fight' && !g.homeUp;
       // (the fight's clock, and everything that may rightly hold it for a while: a show's or a call's own clock)
       const q = g.ultm?.queue;
       const sign = `${b?.t}|${q?.seq}|${Math.round(q?.clock ?? 0)}|${Math.round(g.eid?.p?.t ?? -1)}|${g.eid?.p?.stopLeft ?? 0}`;
@@ -182,7 +188,7 @@ function inPage([STALL, LONG, HELD, SLOW]) {
     wd.frames++;
     const g = window.__game;
     const b = g?.b;
-    const fighting = !!b && b.phase === 'fight' && !g.homeUp && !g.standOn;
+    const fighting = !!b && b.phase === 'fight' && !g.homeUp;
     if (fighting && !wd.hidden && now > wd.quiet) {
       wd.fightFrames = (wd.fightFrames ?? 0) + 1;
       wd.fightMs = (wd.fightMs ?? 0) + Math.min(gap, 5000);
@@ -232,7 +238,7 @@ async function open(mode) {
     sessionStorage.setItem('soak-set', '1');
     localStorage.clear();
     const auto = mode === 'auto';
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'], ultAuto: auto, spellAuto: auto, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: eidolons, chosen: eidolons[0], confirmed: true } }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'], ultAuto: auto, spellAuto: auto, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: eidolons, chosen: eidolons[0], confirmed: true } }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 2, quips: false }));
   }, [HEROES, xpAt(34), mode, EIDOLONS]);
@@ -257,7 +263,7 @@ async function begin(page, n, mode) {
     if (!party.includes(k)) party.push(k);
   }
   const o = { party, army: ARMIES[n % ARMIES.length], // (every third run is a hard one, deep in the army, so heroes fall, lives are spent and waves end with a fallen hero counting down)
-  stage: RUNS ? (n % 3 === 2 ? 24 + (n % 5) : 1 + ((n * 4) % 11)) : 2 + ((n * 7) % 28), speed: 1 + (n % 3), seed: 1000 + Math.floor(rnd() * 1e6), eid: EIDOLONS[n % EIDOLONS.length] };
+  stage: BOSS ? [15, 8][n % 2] : RUNS ? (n % 3 === 2 ? 24 + (n % 5) : 1 + ((n * 4) % 11)) : 2 + ((n * 7) % 28), speed: 1 + (n % 3), seed: 1000 + Math.floor(rnd() * 1e6), eid: EIDOLONS[n % EIDOLONS.length] };
   await page.evaluate((o) => {
     const g = window.__game;
     // (a card that is up is closed by its own button, as a player would)
@@ -265,13 +271,14 @@ async function begin(page, n, mode) {
     g.closeResult?.();
     if (g.meta.eidolons) Object.assign(g.meta.eidolons, { horn: 1000, chosen: o.eid, confirmed: true });
     const r = JSON.parse(JSON.stringify(g.run));
-    Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, tower: undefined, rift: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
     document.getElementById('home').hidden = true;
     g.startRun(r);
     g.autoArrange(true);
   }, o);
   await page.waitForTimeout(STEPPED ? 150 : 500);
   if (STEPPED) await page.evaluate(() => (window.__game.app.ticker.stop(), window.__run(400)));
+  await page.evaluate(PLAY_ENTRANCE);
   await page.evaluate((o) => {
     const g = window.__game;
     document.getElementById('bossCard')?.click();
@@ -284,12 +291,17 @@ async function begin(page, n, mode) {
 
 /** One look at a fight, and something done to it by the mode. */
 async function poke(page, mode) {
-  return page.evaluate(([mode, r1, r2, r3]) => {
+  return page.evaluate(([mode, r1, r2, r3, boss]) => {
     const g = window.__game;
     const b = g.b;
     const out = { phase: b.phase, t: b.t, slow: (window.__wd.slow ?? []).splice(0), flags: window.__wd.flags.splice(0), longest: Math.round(window.__wd.longest), did: [] };
     if (b.phase !== 'fight' || window.__wd.hidden) return out;
     document.getElementById('bossCard')?.click();
+    // (a row tapped for an ultimate that had just been fired opens that hero's stats, which pause the fight by design (ULT-BAR): closed
+    // again, as a player closes them, so the pause is never taken for a stall)
+    if (g.hud?.picked != null) g.hud.pick(null);
+    // (--boss: a boss's wave deep in a run brings the unlock tutorials a new save has not seen; each is read and let go, as a player does)
+    if (boss) for (const el of document.querySelectorAll('.omVeil .omPrimary')) el.click();
     for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
     const heroes = b.units.filter((u) => u.alive && u.side === 'hero' && u.owner === undefined);
     if (mode !== 'auto' && b.t > 1500 && r1 < (mode === 'hand' ? 0.5 : 0.25)) {
@@ -321,7 +333,7 @@ async function poke(page, mode) {
       if (layer) { layer.dispatchEvent(new MouseEvent('click', { bubbles: true })); out.did.push('skip'); }
     }
     return out;
-  }, [mode, rnd(), rnd(), rnd()]);
+  }, [mode, rnd(), rnd(), rnd(), BOSS]);
 }
 
 /** A wave has ended. The game's own flow must show something within `END_MS` (the result's card, or the next wave's deploy; a fall a
@@ -405,6 +417,7 @@ async function soak(mode) {
       else {
         // (the next wave of the same run, as a player goes on: set out, and the fight begun)
         const speed = 1 + (n++ % 3);
+        await page.evaluate(PLAY_ENTRANCE);
         await page.evaluate((speed) => { const g = window.__game; g.autoArrange(true); window.__run(300); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); g.speed = speed; g.app.ticker.stop(); }, speed);
         o = { ...o, speed, stage: await page.evaluate(() => window.__game.run.stage) };
       }
@@ -422,7 +435,7 @@ async function soak(mode) {
         const s = await poke(page, mode);
         for (const sl of s.slow) {
           totals.slow.push({ mode, fight: `${o.army} ${o.stage} x${o.speed} seed ${o.seed}`, ...sl });
-          console.log(`SLOW ${mode} ${sl.ms} ms | ${o.army} stage ${o.stage} x${o.speed} seed ${o.seed} ${o.party.join(',')} | ${sl.phase} t ${sl.t} ${sl.area} show[${sl.show}] eidolon[${sl.eidolon}] units ${sl.units}`);
+          console.log(`SLOW ${mode} ${sl.ms} ms | ${o.army} stage ${o.stage} x${o.speed} seed ${o.seed} ${o.party.join(',')} | ${sl.phase} t ${sl.t} ${sl.area} show[${sl.show}] eidolon[${sl.eidolon}] entrance[${sl.entrance ?? ''}] units ${sl.units}`);
         }
         for (const d of s.did) totals[d === 'ult' ? 'ults' : d === 'horn' ? 'horns' : d === 'spell' ? 'spells' : 'skips']++;
         for (const f of s.flags) {

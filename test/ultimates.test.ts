@@ -4,8 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addUnit, startBattle, stepBattle, place, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { CHARGE_MAX, KITS, tryCast, ULT_LEVEL, ultimateOf, ultimateReady, keyOf } from '../src/sim/abilities';
-import { localBoost } from '../src/sim/climb';
-import { RUN_MAX_LEVEL, xpFor } from '../src/sim/levels';
 import { enterPhase } from '../src/sim/bossPhases';
 import { ALL_HEROES } from '../src/sim/units';
 import { gradeBoost } from '../src/sim/run';
@@ -108,16 +106,14 @@ test('a locked ultimate neither charges nor casts, and the unlocked one does bot
   assert.ok(out.some((e) => e.kind === 'skill' && e.name === keyOf(KITS.knight.ultimate!)));
 });
 
-test('the level a hero fights at reaches the fight: its kind\'s lasting level, and a run\'s own level up to 30', () => {
+test('the level a hero fights at reaches the fight: its kind\'s lasting level', () => {
   assert.equal(gradeBoost(1, 0, 15).level, 15);
   const b = arena();
   assert.equal(addUnit(b, 'knight', 1, 8, gradeBoost(1, 0, 22)).level, 22);
   assert.equal(addUnit(b, 'knight', 2, 8, gradeBoost(1)).level, undefined);
-  const at = (lv: number) => localBoost({ id: 1, kind: 'knight', grade: 1, xp: xpFor(lv) });
+  const at = (lv: number) => gradeBoost(1, 0, lv);
   assert.equal(at(ULT_LEVEL - 1).level, ULT_LEVEL - 1);
   assert.equal(at(ULT_LEVEL).level, ULT_LEVEL);
-  assert.equal(localBoost({ id: 1, kind: 'knight', grade: 1, xp: xpFor(29) }).level, 29, 'in a run the level goes past 20');
-  assert.equal(localBoost({ id: 1, kind: 'knight', grade: 1, xp: 1e9 }).level, RUN_MAX_LEVEL, 'and stops at 30');
   assert.ok(ultimateOf(addUnit(b, 'cleric', 3, 8, at(ULT_LEVEL))));
   assert.equal(ultimateOf(addUnit(b, 'cleric', 4, 8, at(ULT_LEVEL - 1))), undefined);
 });
@@ -273,14 +269,4 @@ test('foes that borrow the first eight\'s kits by name keep their ultimates', ()
   addUnit(b, 'knight', 3, 8);
   queen.charge2 = CHARGE_MAX;
   assert.ok(run(b, 3000).some((e) => e.kind === 'skill' && e.by === queen.id && e.name === keyOf(KITS.gorgon.ultimate!)));
-});
-
-test('a run\'s own heroes can level past 20, up to 30, and unlock their ultimates at 30', () => {
-  assert.equal(RUN_MAX_LEVEL, 30);
-  const at = (lv: number) => localBoost({ id: 1, kind: 'tyrant', grade: 1, xp: xpFor(lv) });
-  const b = arena();
-  assert.equal(ultimateOf(addUnit(b, 'tyrant', 0, 8, at(ULT_LEVEL - 1))), undefined);
-  assert.equal(ultimateOf(addUnit(b, 'tyrant', 1, 8, at(ULT_LEVEL)))?.name, 'Reign of Terror');
-  for (const lv of [21, 25, 30]) assert.equal(at(lv).level, lv);
-  assert.ok(at(30).hp! > at(20).hp!, 'the levels past 20 still add hp');
 });

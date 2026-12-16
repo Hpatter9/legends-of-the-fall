@@ -61,7 +61,7 @@ export function tickHazards(b: Battle, out: BattleEvent[]): void {
   });
 }
 
-/** The current: each walker standing in the river (not mid-step, and not a guard at its post) is carried a tile downstream, if that tile is free and within a step. */
+/** The current: each walker standing in the river (not mid-step) is carried a tile downstream, if that tile is free and within a step. */
 function current(b: Battle, h: Hazard, id: number, out: BattleEvent[]): void {
   const [du, dv] = h.flow ?? [1, 0];
   const on = new Set(h.tiles);
@@ -69,7 +69,6 @@ function current(b: Battle, h: Hazard, id: number, out: BattleEvent[]): void {
   for (const x of b.units) {
     if (!x.alive || defOf(x).flies || !on.has(x.v * b.board.w + x.u)) continue;
     if (x.step && x.step.at + x.step.ms > b.t) continue;
-    if (b.stand && x.post) continue;
     const to = tileAt(b.board, x.u + du, x.v + dv);
     const from = tileOf(b, x);
     if (!standable(to) || unitAt(b, x.u + du, x.v + dv) || Math.abs(to.h - from.h) > 1) continue;

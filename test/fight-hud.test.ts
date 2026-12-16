@@ -140,7 +140,7 @@ test('the rank line on the ultimate; the skill levels on each skill, the one it 
   assert.deepEqual(s1.tiers.map((t) => t.now), [false, false, true, false, false]);
   assert.equal(s1.rows.find(([k]) => k === 'Level')![1], 'Level 3');
   assert.equal(sheetOf(b, u, 1, false, () => 812)!.rows.find(([k]) => k === 'Level')![1], 'Level 3 · 812 of 1,500 to Level 4');
-  // (a save's level that the fight does not use, in the spire or the Calamity)
+  // (a save's level that the fight does not use, where a fight builds its heroes bare)
   assert.equal(sheetOf(b, u, 2, false, () => 812)!.rows.find(([k]) => k === 'Level')![1], 'Level 3 · 812 of 1,500 to Level 4 · Level 1 here');
 });
 
@@ -158,7 +158,7 @@ test('the bars show health and the pool with their numbers', () => {
   assert.equal(n.poolShare, 0.25);
 });
 
-test('up to five heroes take a full row each; more (the Last Stand eight, a Calamity ten) two columns of compact rows', () => {
+test('up to five heroes take a full row each; more two columns of compact rows', () => {
   assert.deepEqual(hudLayout(5), { pairs: false, rows: 5 });
   assert.deepEqual(hudLayout(3), { pairs: false, rows: 3 });
   assert.deepEqual(hudLayout(8), { pairs: true, rows: 4 });

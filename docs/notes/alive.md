@@ -36,7 +36,7 @@ What was painted still and should move, screen by screen. Done means it moves in
 | --- | --- | --- |
 | Camp overlook (`camp.ts`) | campfire flame (leaned, height held still) and its glow (steady) | done: the flame licks and rises, the glow flickers |
 | | sunset clouds | done: slide slowly either side of the citadel |
-| | the Calamity citadel in the sky | done: floats; violet glow breathes, with a lightning flash now and then |
+| | the citadel floating in the sky | done: floats; violet glow breathes, with a lightning flash now and then |
 | | the lake, the river and its bend | done: ripple, with glints of sun |
 | | the two waterfalls | done: streaks run down them |
 | | the green banners on their poles | done: wave from the top |
@@ -59,7 +59,7 @@ What was painted still and should move, screen by screen. Done means it moves in
 | | shrines | done: the crystal's glow pulses (it was still) |
 | | lights on the road (lanterns, braziers) | already flickered; now by the shared `flicker` |
 | | night's glows at the lit props (`weatherView.ts`) | done: they gutter (they were steady) |
-| | running water, falls, swaying growth, birds on the road, Calamity zones | already alive |
+| | running water, falls, swaying growth, birds on the road | already alive |
 | Summoning Sanctum (Recruit, `hall.ts`) | some thirty candles | done: found in the painting (`SceneLife.find`), each gutters |
 | | the four green banners | done: stir |
 | | the shards floating over the altar | done: float |
@@ -74,9 +74,6 @@ What was painted still and should move, screen by screen. Done means it moves in
 | Castle (the throne card, `castle.ts`) | four red banners, the curtain behind the throne | done: stir |
 | | light through the two windows, the four sconces | done: breathe and gutter, dust in the windows' light |
 | | the braziers, the dais's glow, the king | already alive |
-| The altar (`towerView.ts`, the Calamity's Altar of Ascension) | the two torches | done: lick, gutter, embers |
-| | the banners | done: stir |
-| | the green gems, the shaft of light from above | done: breathe; dust turns in the shaft |
 | Hester's stall (`stallView.ts`) | her shelf is plain wood: nothing painted moves | done: her lamp's light breathes over it, dust drifts |
 | The castle's chamber cards (the small building pictures) | the glow in each card's diorama (steady) | done: it breathes in the chamber's colour, out of step card to card, with motes rising |
 | Hero cards (the roster) | the motes round each hero (only the casters' moved) | done: every class's drift, out of step card to card |
@@ -86,7 +83,6 @@ What was painted still and should move, screen by screen. Done means it moves in
 | The ultimate's showcase, the boss's arrival, the duel's challenge | already alive (staged effects, flashes, shakes) | — |
 | Ornate menu frames (every `ornateMenu`) | the gilt | done: a light sweeps the header now and then, the corner studs glint in turn, the rule's gem glows |
 | Loading screen | its beacon swelled at a steady brightness | done: it gutters as it swells (embers, mist and the slow push were already there) |
-| Rift Sanctuary | already alive (`sanctuaryView.ts`, `hubMotion.ts`) | — |
 | Cinematics | already alive (weather, rays, motes; `sceneView.ts`) | — |
 
 ## Cost
@@ -118,16 +114,16 @@ still-water, lava or shrine tile and moves a few properties a frame (no new text
 
 Samples: `docs/samples/alive/` (three frames each, before and after, at 393x852).
 
-## Batch 2 (the Sanctum, the study, the throne room, the altar, the stall)
+## Batch 2 (the Sanctum, the study, the throne room, the stall)
 
-The Sanctum and the throne card draw their life on their own canvases (crisp, as the camp's); the study, the altar and the stall
+The Sanctum and the throne card draw their life on their own canvases (crisp, as the camp's); the study and the stall
 use an `AmbientLayer` each. The Sanctum is lit by dozens of candles, too many to place by hand: its scene asks the painter to find
 them (`SceneLife.find`: the painting's bright spots, looked for once in a 256 px copy as it is laid out).
 
 The home's pages are all on the screen at once, the ones not on show hidden by `visibility`, which an `IntersectionObserver`
 does not see: so a layer also asks its page whether it can be seen (`checkVisibility`, every 300 ms), and while none can be the
 loop only looks again every 300 ms. (Before this the tavern's and the study's layers drew on every tab, and cost the castle a
-third of its frames on the slowed CPU.) A layer made with a card (the altar's, the stall's) goes when its card is thrown away.
+third of its frames on the slowed CPU.) A layer made with a card (the stall's) goes when its card is thrown away.
 
 Samples: `sanctum`, `study`, `throne` and `stall` in `docs/samples/alive/`.
 
@@ -147,6 +143,5 @@ Samples: `menu-houses`, `hero-sheet` and `castle-chamber` in `docs/samples/alive
 
 - The small building pictures themselves (a forge's fire, a chapel's candles) are a few dozen pixels high: their dioramas breathe
   instead of the pictures being cut up.
-- The Calamity's map, the daily's and the armies' screens were not audited picture by picture in this pass.
-- The cut-ins that already move (the ultimate's showcase, a boss's arrival, the duel) were left as they are. The altar is not sampled: it is reached only in a
-Calamity run; its masks were placed with `tools/alive/masks.mjs`.
+- The daily's and the armies' screens were not audited picture by picture in this pass.
+- The cut-ins that already move (the ultimate's showcase, a boss's arrival, the duel) were left as they are.

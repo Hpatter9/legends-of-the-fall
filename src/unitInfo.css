@@ -7,7 +7,7 @@
 .uiCard.foe, .uiCard.elite { --el: #e0705a; }
 .uiCard.boss { --el: #ff5a4a; }
 .uiCard.summon, .uiCard.duchess { --el: #8fd18a; }
-.uiCard .fsHead em.uiTitle { font: italic 400 12px/13px 'Pixelify Sans', var(--body); color: var(--gold, #f5c542); }
+.uiCard .fsHead em.uiTitle { font: italic 400 12px/13px var(--body); color: var(--gold, #f5c542); }
 .uiCard .uiPic { flex: none; width: 48px; height: 48px; image-rendering: pixelated; background: rgb(var(--black-rgb) / 0.4); border: 1px solid color-mix(in srgb, var(--el) 60%, transparent); }
 .uiTags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .uiTags span { padding: 1px 6px; background: rgb(var(--black-rgb) / 0.45); border: 1px solid rgb(255 255 255 / 0.15); }

@@ -15,9 +15,6 @@ import { achievementById, checkAchievements } from '../src/sim/achievements';
 import { startedMeta } from '../src/sim/meta';
 import { dueScene, markSeen } from '../src/sim/sceneRules';
 import { SCENES } from '../src/sim/sceneScripts';
-import { newStandRun, startStand, type StandSetup } from '../src/sim/stand';
-import { gradeBoost } from '../src/sim/run';
-import { newCastle } from '../src/sim/castle';
 import { foesOf } from '../src/sim/abilities';
 
 const goat = (b: Battle) => b.units.find((u) => u.def === 'duchess');
@@ -85,14 +82,9 @@ test('a run\'s fight rolls for her only when the page asks, and never in the mod
   assert.equal(duchessModeOk({ kind: 'daily', date: 20261028, practice: false }), true);
 });
 
-test('the Last Stand never has her, and the modes with a party may', () => {
-  const setup: StandSetup = { boost: () => gradeBoost(1, 0, 20), castle: newCastle() };
-  for (let seed = 1; seed <= 40; seed++) {
-    const st = startStand(newStandRun(seed, ['knight', 'paladin', 'samurai', 'kunoichi', 'archer', 'ranger', 'wizard', 'cleric'], ARMIES.map((a) => a.id)), setup);
-    assert.equal(st.b.duchess, undefined);
-  }
-  for (const kind of ['army', 'daily', 'tower', 'calamity'] as const) assert.ok(duchessModeOk({ kind } as never), kind);
-  assert.equal(duchessModeOk({ kind: 'stand' } as never), false);
+test('the modes with a party may have her, and no other', () => {
+  for (const kind of ['army', 'daily', 'road'] as const) assert.ok(duchessModeOk({ kind } as never), kind);
+  assert.equal(duchessModeOk({ kind: 'quest' } as never), false);
 });
 
 test('her headbutt knocks a foe back and dazes it; Nom eats a shield and mends her', () => {

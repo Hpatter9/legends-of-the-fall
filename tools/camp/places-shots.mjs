@@ -2,7 +2,7 @@
 // Writes docs/samples/camp-places-<scene>[-<w>].png: no run, a run going, the Tower locked, the Daily done.
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/camp/placesaves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/placesaves.mjs', logLevel: 'error' });
 const S = await import('../../out/shots/placesaves.mjs');
@@ -14,7 +14,6 @@ const scenes = {
   'run': { meta: S.meta({}), run: S.run('undead', 4) },
   'locked': { meta: S.meta({ locked: true }) },
   'daily-done': { meta: S.meta({ dailyDone: true, best: 12 }) },
-  'climbs': { meta: S.meta({}), slots: { 'legends.calamity': S.calamitySave(), 'legends.tower': S.towerSave() } },
 };
 for (const [w, h] of sizes) {
   for (const [name, sc] of Object.entries(scenes)) {

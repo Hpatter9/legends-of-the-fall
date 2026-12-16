@@ -42,12 +42,9 @@ try {
       g.home.open(); g.home.show('heroes');
       return window.ART_FIXTURE.ALL_HEROES;
     });
-    await page.locator('.heroRoster .heroAnimeArt').evaluateAll(images => Promise.all(images.map(i => i.decode())));
-    assert.equal(await page.locator('.hcard .heroAnimeArt').count(), 45);
-    await page.screenshot({ path: `${out}/roster-${width}.png` });
     const targets = width === 393 ? all : ['kitsune', 'gorgon', 'illusionist', 'timeWitch', 'lancer'];
     for (const id of targets) {
-      await page.locator(`.hcard[data-kind="${id}"]`).click();
+      await page.evaluate(id => window.__game.home.openSheet(id), id);
       const trigger = page.locator('.heroArtOpen');
       await trigger.locator('img').evaluate(i => i.decode());
       await trigger.click();
@@ -75,11 +72,8 @@ try {
       }
       await page.locator('.heroBack').click();
     }
-    await page.getByRole('searchbox').fill('Time Witch');
-    assert.equal(await page.locator('.hcard:visible').count(), 1);
-    await page.getByRole('searchbox').fill('');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.locator('.hcard[data-kind="timeWitch"]').click();
+    await page.evaluate(() => window.__game.home.openSheet('timeWitch'));
     assert.equal(await page.locator('.dossierAtmosphere').evaluate(e => getComputedStyle(e, '::before').animationName), 'none');
     await page.getByRole('tab', { name: 'Skills', exact: true }).click();
     assert.ok(await page.locator('.dossierAbility').count() >= 3);
@@ -99,7 +93,7 @@ try {
         document.getElementById('tipSkip')?.click();
         window.__game.home.open(); window.__game.home.show('heroes');
       });
-      await page.locator('.hcard[data-kind="kitsune"]').click();
+      await page.evaluate(() => window.__game.home.openSheet('kitsune'));
       await page.locator('.heroArtOpen').click();
       await page.locator('dialog.heroArtViewer img').evaluate(i => i.decode());
       await page.screenshot({ path: `${out}/offline-${width}.png` });

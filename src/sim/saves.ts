@@ -60,6 +60,8 @@ export const SAVE_OF: Readonly<Record<SaveWhat, Ability>> = {
   fear: 'wis',
   charm: 'wis',
   curse: 'cha',
+  // (EIDOLON-RIDERS: last, as each save's roll is salted by its place here (`WHAT_INDEX`): put among the others it would move every fight)
+  blind: 'con',
 };
 const WHAT_INDEX: Readonly<Record<SaveWhat, number>> = Object.fromEntries(Object.keys(SAVE_OF).map((k, i) => [k, i + 1])) as Record<SaveWhat, number>;
 

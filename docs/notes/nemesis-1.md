@@ -3,7 +3,7 @@
 Phase 1 of the expansion in `docs/design/legends-expansion.md` (section 9, "Phase 1: Named and remembered"), built to sections 2.1 to 2.4,
 2.11, 5.1 and 7 of the design with the owner's answers to its open questions (the War touches Normal at half Might; the game always says
 "heir"; power comes back to the main game only through the opt-in Emboldening, later). The Dark Council's turns, revenge, trophies, taunts,
-duels, the Dynasties and the Calamity Rises are later phases and are not here.
+duels and the Dynasties are later phases and are not here.
 
 ## What it plays as
 
@@ -12,13 +12,13 @@ duels, the Dynasties and the Calamity Rises are later phases and are not here.
 - **Who is named** (`noteNemesis`, called by `settleRun` where `noteBonds` is): a boss, a named elite or (rarely) an escort that **slew** a
   fielded hero (100% / 100% / 35%, an escort only while a lieutenant's seat is free or held at Might 1), **maimed** one (dealt half a hero's
   health and lived, or left a hero under 15% who then lived; 60% / 60% / never) or **escaped** (alive when the fight was lost; 100% /
-  100% / never). Only an army run's waves and the Calamity's fights count; never the daily, the Last Stand, a quest or the old tower. A
+  100% / never). Only an army run's waves count; never the daily or a quest. A
   boss already a nemesis has no twin. The draws come from `new Rng(mixSeed(run.seed, NEMESIS_SALT, wave))`, never the fight's stream.
 - **A newborn** takes a name from its army's bank (`nemesisNames.ts`, forty an army in its voice), Might 1, one trait drawn among those the
   log shows it earned, the **Dread** of the hero who dealt it the most, an epithet (its trait's, "the Unburnt", or its deed's, "Selam's
   Bane"), a rank (a boss is a captain, a lieutenant when the four captains' seats are full; any other a lieutenant) and a memory line
   ("Slew Kwame the Knight · Undead Legion · Hard · wave 15"). Its home army is the army whose waves hold it, or whose troops share its look
-  (an elite or a Calamity boss).
+  (an elite).
 - **Meeting it again.** At the run's start (`planNemeses`, in `startRun` beside the bonds' snapshot) the army's members are frozen into
   `Run.nemesis` with the waves they stand in: a boss nemesis as its own boss at that boss's wave; a captain born an escort beside the first
   mid-boss; lieutenants in ordinary waves from wave 3, a quarter of the waves, at most two a run (`PLACE_SALT`). In the wave
@@ -60,7 +60,7 @@ the phases that give them meaning (fleeing, duels, the Feasts).
   20% quicker and Survivor stands again once a fight.
 - *Legend-slayer* is in the table but only the Oath (phase 7) can earn it.
 - The warchief's seat, the War Trophies and the Spoils come with the Council (phase 2); phase 1 pays crowns.
-- An "abandoned run" has no fight with foes standing in this game (the Calamity's abandon is between fights), so escaping is read from a
+- An "abandoned run" has no fight with foes standing in this game, so escaping is read from a
   lost fight.
 
 ## The log (`nemesisLog.ts`)
@@ -124,7 +124,7 @@ Each would be credited in `CREDITS.md` when made; none is loaded by URL, so the 
 
 - `test/nemesis-regression.test.ts`: eight army runs' waves (Orcs to Ogres, Normal and Hard, 63 waves with their mid-bosses) were pinned on
   main 0.376.0 **before the War's hooks landed** (its own commit) and still play out the same: the hooks change nothing when no nemesis is
-  present. `stand-regression` and `ailments-identical` hold as before.
+  present. `ailments-identical` holds as before.
 - `test/nemesis.test.ts`: each deed names a foe from a hand-built event log; the chances come from the War's own stream (and the fight's
   is never drawn); each trait comes from its log condition; the log reads an ailment newly laid; at most 3 traits and 2 immunities over a
   thousand generated nemeses; Might +1 a run, never past 10, Normal at half; slaying pays and moves it to the fallen; where a run's nemeses

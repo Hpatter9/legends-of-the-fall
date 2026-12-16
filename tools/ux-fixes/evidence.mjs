@@ -8,7 +8,7 @@ const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, se
 const page = await ctx.newPage();
 await page.addInitScript(() => {
   localStorage.setItem('legends.settings', JSON.stringify({ music: 0, effects: 0, cinematics: false, quips: false }));
-  localStorage.setItem('legends.tips', JSON.stringify('home,deploy,fight,mana,skill,summon,crowns,calamity,tower,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',')));
+  localStorage.setItem('legends.tips', JSON.stringify('home,deploy,fight,mana,skill,summon,crowns,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',')));
 });
 await page.goto(`http://127.0.0.1:${port}/?seed=7`);
 await page.waitForFunction(() => window.__game);

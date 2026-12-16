@@ -17,4 +17,4 @@ earlier rule, **one land for an army's one long battle**.
   within 25 tries again. At 1.52 it cannot (curve tool: never in 25), level 8 takes 3.5 tries (the band is 2 to 3.5), and
   the starting five still clear it at level 20 often enough ("each army needs more levels" test).
 
-Checks: typecheck, the full suite 1220 of 1220, web build, fresh and old saves with no page errors, Last Stand smoke.
+Checks: typecheck, the full suite 1220 of 1220, web build, fresh and old saves with no page errors.

@@ -4,6 +4,8 @@
 // only while the save owns fewer than four (or five) heroes: a save that already has its five gets nothing, and none later.
 // The hero is picked as a lucky summon picks one (any hero still to collect by shards, never one earned by a milestone), from a side
 // stream of its own, so no pull and no chest rolls differently. Pure rules: no Pixi, no DOM.
+// EARNED-HEROES (the owner's call): no army's first clear gives a hero any more; after the starter three every hero is earned (summoned
+// by shards, or a tale's end). The table is empty, so nothing is promised or given; a save already given one keeps it.
 
 import { ARMIES, armyIndex, type Army } from './armies';
 import { PARTY_SIZE, type Meta } from './meta';
@@ -14,7 +16,7 @@ import { toCollect } from './unlock';
 export const CLEAR_HERO_SALT = 0xc1ea4;
 
 /** Which armies' first clear gives a hero, by the army's place in `ARMIES`: the save must own fewer than `below` heroes. */
-export const CLEAR_HEROES: Readonly<Record<number, { below: number }>> = { 0: { below: 4 }, 1: { below: 5 } };
+export const CLEAR_HEROES: Readonly<Record<number, { below: number }>> = {};
 
 /** Whether an army's first clear is one that can give a hero (the army card says so). */
 export const givesClearHero = (a: Army): boolean => CLEAR_HEROES[armyIndex(a.id)] !== undefined;

@@ -58,11 +58,11 @@ test('the card drops the found lines the gains cover, and keeps the rest', () =>
   const was = snapGains(m, run);
   run.items = [makeGear(7, 'charm', 1)];
   run.relics = ['banner'];
-  run.found = ['Jade Charm (charm, +3% attack, +3% hp)', 'the First Banner (+6% hp; +8% attack as well while no hero has fallen this fight)', '20 gold from the cursed path', '4 Hexquartz', 'a choice of three relics, on the map'];
+  run.found = ['Jade Charm (charm, +3% attack, +3% hp)', 'the First Banner (+6% hp; +8% attack as well while no hero has fallen this fight)', '20 gold from the cursed path', '4 Hexquartz', 'a choice of three Boons, on the map'];
   const gains = gainsSince(was, m, run);
-  assert.deepEqual(otherFinds(run.found, gains), ['4 Hexquartz', 'a choice of three relics, on the map']);
+  assert.deepEqual(otherFinds(run.found, gains), ['4 Hexquartz', 'a choice of three Boons, on the map']);
   const notes = waveNotes({ ups: [], fell: [], hearts: 0, heartsLeft: 3, found: run.found, gains });
-  assert.deepEqual(notes.map((n) => n.text), ['Found 4 Hexquartz', 'Found a choice of three relics, on the map']);
+  assert.deepEqual(notes.map((n) => n.text), ['Found 4 Hexquartz', 'Found a choice of three Boons, on the map']);
   // (an older caller with no gains keeps every line, as before)
   assert.equal(waveNotes({ ups: [], fell: [], hearts: 0, heartsLeft: 3, found: run.found }).length, 5);
 });
@@ -74,9 +74,10 @@ test('a boss wave of an endless run lists the gear it settled', () => {
   const was = snapGains(m, run);
   finish(run, true, 3);
   const g = gainsSince(was, m, run);
-  // (SEVEN-SLOT GEAR batch 4: a new run's boss drops a rune, listed as its gear; FEWER-RUNES: wave 5 gives no wave rune of its own)
-  assert.equal(g.filter((x) => x.kind === 'gear').reduce((n, x) => n + x.n, 0), 1);
-  assert.equal(run.pack, undefined);
+  // (SEVEN-SLOT GEAR batch 4: a new run's boss drops a rune, listed as its gear; FEWER-RUNES: wave 5 gives no wave rune of its own; RUNE-FLOOR:
+  // a boss wave drops two, the boss's and the floor's, both listed)
+  assert.equal(g.filter((x) => x.kind === 'gear').reduce((n, x) => n + x.n, 0), 2);
+  assert.equal(run.dropped?.length, 2);
   assert.deepEqual(otherFinds(run.found ?? [], g), []);
 });
 

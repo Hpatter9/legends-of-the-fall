@@ -4,7 +4,7 @@
 // stay true as the later batches change what a score does.
 
 import {
-  ABILITIES, ABILITY_NAME, ABILITY_SHORT, ASI_LEVELS, BOON_LEVELS, GLANCE_BAND, derivedOf, foeStatsOf, modOf, orderOf, profileOf, scoresAtLevel,
+  ABILITIES, ABILITY_NAME, ABILITY_SHORT, ASI_LEVELS, BOON_LEVELS, GLANCE_BAND, derivedOf, foeStatsOf, orderOf, profileOf, scoresAtLevel,
   type Ability, type Derived, type Scores, type StatInput, type StatProfile,
 } from './stats';
 import type { UnitDef } from './units';
@@ -272,13 +272,7 @@ export function scoreRises(kind: string, from: number, to: number, rank = 1, gra
   return out;
 }
 
-// ---- The gear compare ----
-
-/** A gear piece's score points (`EquipStats.scores`), when it has any. */
-export function gearScores(stats: { scores?: Partial<Scores> } | undefined): Partial<Scores> | undefined {
-  const s = stats?.scores;
-  return s && ABILITIES.some((a) => (s[a] ?? 0) !== 0) ? s : undefined;
-}
+// ---- A score's change, in words ----
 
 /** What a score's change does, in the page's words ("blows +5%", "to hit +1"): the clauses for `a` between two derived sets of one hero. */
 export function scoreEffects(p: StatProfile, before: Derived, after: Derived, a: Ability, figures = true): string[] {
@@ -296,26 +290,4 @@ export function scoreEffects(p: StatProfile, before: Derived, after: Derived, a:
   if (figures && LIVE.dc) step('skill DC', before.dc, after.dc);
   if (figures && LIVE.ac) step('AC', before.ac, after.ac);
   return fx;
-}
-
-/** What a swap of score points means for a hero: a line per score that changes ("STR 19 → 20 (+4 → +5): blows +5%, to hit +1"),
- *  saying so when the modifier does not move. `delta` is the points gained (negative for a loss). */
-export function scoreCompare(kind: string, at: HeroAt, delta: Partial<Scores>): string[] {
-  const p = profileOf(kind);
-  if (!p) return [];
-  const before = derivedOf(p, at);
-  // (the hero's own extra points, from what it wears and its talents, plus the points the swap adds or takes)
-  const after = derivedOf(p, { ...at, extra: Object.fromEntries(ABILITIES.map((a) => [a, (at.extra?.[a] ?? 0) + (delta[a] ?? 0)])) });
-  const out: string[] = [];
-  for (const a of ABILITIES) {
-    const d = delta[a] ?? 0;
-    if (!d) continue;
-    const s0 = before.scores[a];
-    const s1 = after.scores[a];
-    if (s0 === s1) { out.push(`${ABILITY_SHORT[a]} stays ${s0} (at its top)`); continue; }
-    if (modOf(s0) === modOf(s1)) { out.push(`${ABILITY_SHORT[a]} ${s0} → ${s1}, ${signed(modOf(s0))} still`); continue; }
-    const fx = scoreEffects(p, before, after, a);
-    out.push(`${ABILITY_SHORT[a]} ${s0} → ${s1} (${signed(modOf(s0))} → ${signed(modOf(s1))})${fx.length ? `: ${fx.join(', ')}` : ''}`);
-  }
-  return out;
 }

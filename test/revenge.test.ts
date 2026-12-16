@@ -4,15 +4,15 @@
 // trophies brought home, fleeing (decided by a hash of the moment, never `b.rng`; it walks off and is escaped, not slain), Craven and Vain,
 // every taunt template filled from a real memory, the cut-in's lengths and reduced motion, and the save.
 
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { fight, hurt, place, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
-import { bondKey, levelOf } from '../src/sim/bonds';
+import { BONDS, bondKey, levelOf } from '../src/sim/bonds';
 import { armyRun } from '../src/sim/run';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
-import { newWar, readGrudges, readWar, SEATS, TROPHY_ATK, nemStats, nemesisBand, type NemSnap, type Nemesis, type War } from '../src/sim/nemesis';
+import { newWar, readGrudges, readWar, SEATS, TROPHY_ATK, nemStats, nemesisBand, type NemSnap, type Nemesis, type War, NEMESIS } from '../src/sim/nemesis';
 import { startNemesisTally, tallyNemesis, type NemesisTally } from '../src/sim/nemesisLog';
 import { CRAVEN_AT, FLEE, fleeOdds, nemFlees, nemHurt, secondWeakPool, weakWords, type UnitNem } from '../src/sim/nemesisTraits';
 import { CHEAT_DEATH, noteWar, swear } from '../src/sim/council';
@@ -24,6 +24,10 @@ import { ALL_HEROES, UNITS } from '../src/sim/units';
 import { SCENES } from '../src/sim/sceneScripts';
 import { dueScene } from '../src/sim/sceneRules';
 import { vengeanceSceneId } from '../src/sim/vengeanceScenes';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 
 /** A started save with the War open and a party picked. */
 function warMeta(seed = 3): Meta {
@@ -97,6 +101,18 @@ function wear(m: Meta, kind: string, slot: string, id: number, base = 'ironSword
 
 CHEAT_DEATH.on = false;
 
+
+/** NO-BONDS: the Avengers and Vengeance are a bond's (a Sworn partner), and the bonds are off in the game (`BONDS`); these tests keep their
+ *  rules for the bonds' return, so they run with the switch on. With it off there is no Avenger (`test/no-bonds.test.ts`). */
+function withBonds(f: () => void): void {
+  BONDS.on = true;
+  try {
+    f();
+  } finally {
+    BONDS.on = false;
+  }
+}
+
 test('a hero slain by a nemesis bears a Grudge on it: +10% against it a step, three steps at most; it is forgotten when the nemesis falls', () => {
   const m = warMeta();
   const n = member(m.war!, 'lieutenant', 2);
@@ -117,7 +133,7 @@ test('a hero slain by a nemesis bears a Grudge on it: +10% against it a step, th
   assert.equal(m.grudges, undefined);
 });
 
-test('the Avenger is the slain hero’s partner at Sworn (bond level 3) or more, never at Comrades', () => {
+test('the Avenger is the slain hero’s partner at Sworn (bond level 3) or more, never at Comrades', () => withBonds(() => {
   const m = warMeta();
   const n = member(m.war!, 'lieutenant', 2);
   addGrudge(m, 'knight', n.id);
@@ -148,9 +164,9 @@ test('the Avenger is the slain hero’s partner at Sworn (bond level 3) or more,
   for (let i = 0; i < 400 && u.alive; i++) stepBattle(b);
   if (!u.alive) assert.equal(p.avenge, undefined);
   void k;
-});
+}));
 
-test('Vengeance: an Avenger’s killing blow cannot be cheated, pays double, gives the pair 30 bond points and queues its scene', () => {
+test('Vengeance: an Avenger’s killing blow cannot be cheated, pays double, gives the pair 30 bond points and queues its scene', () => withBonds(() => {
   CHEAT_DEATH.on = true;
   try {
     for (let s = 0; s < 60; s++) {
@@ -176,7 +192,7 @@ test('Vengeance: an Avenger’s killing blow cannot be cheated, pays double, giv
   const m = warMeta();
   assert.ok(SCENES[vengeanceSceneId('peasant>knight')]);
   assert.equal(dueScene(m, { kind: 'vengeance', pair: 'peasant>knight' }), vengeanceSceneId('peasant>knight'));
-});
+}));
 
 test('humiliation: a member who cheats death sits out one to three runs, comes back Vengeful, Stitched and with the hero’s trophy', () => {
   CHEAT_DEATH.on = true;
@@ -380,7 +396,7 @@ test('the cut-in: full 2.5 s, short the name plate, off none; a first meeting an
   assert.ok(!/infinite/.test(css.slice(css.indexOf('.tcLayer'))), 'nothing in the cut-in loops');
 });
 
-test('a run’s snapshot carries the Grudges, Avengers, trophies, Stitched and the taunts’ makings into the fight', () => {
+test('a run’s snapshot carries the Grudges, Avengers, trophies, Stitched and the taunts’ makings into the fight', () => withBonds(() => {
   const m = warMeta();
   const n = member(m.war!, 'captain', 3, { stitched: true, maimed: ['wizard'], fled: 1, shamed: 'cleric' });
   wear(m, 'knight', 'main', 800);
@@ -398,7 +414,7 @@ test('a run’s snapshot carries the Grudges, Avengers, trophies, Stitched and t
   const wave = Number(Object.keys(rn!.waves).find((w) => rn!.waves[w].includes(n.id)));
   const placed = nemesisBand(rn, wave, ['skeleton', 'skeleton', 'skeleton', 'skeleton'], 1).place[0].nem;
   assert.deepEqual([placed.grudge, placed.avengers, placed.stitched, placed.trophies?.length], [{ knight: 0.1 }, ['peasant'], true, 1]);
-});
+}));
 
 test('Stitched stands again once at 20%, and is spent when it does', () => {
   const m = warMeta();

@@ -17,7 +17,7 @@ import { isBoss } from './foes';
 import { heroName } from './heroNames';
 import type { Meta } from './meta';
 import { MUSTER_NEED, musterOpen, warchiefOf } from './muster';
-import { FATE_MEETINGS, fullName, HEADS_MAX, remembers, study, TROPHIES_MAX, homeArmy, MIGHT_MAX, nameFor, NEWS_MAX, noteNemesis, rankWord, remember, reveal, secretName, SEATS, type NemNote, type Nemesis, type NewsKind, type War, type WarNews } from './nemesis';
+import { FATE_MEETINGS, NEMESIS, fullName, HEADS_MAX, remembers, study, TROPHIES_MAX, homeArmy, MIGHT_MAX, nameFor, NEWS_MAX, noteNemesis, rankWord, remember, reveal, secretName, SEATS, type NemNote, type Nemesis, type NewsKind, type War, type WarNews } from './nemesis';
 import type { NemesisTally } from './nemesisLog';
 import { TRAITS } from './nemesisTraits';
 import { mixSeed, Rng } from './rng';
@@ -492,6 +492,8 @@ export function takeTurn(war: War, m: Meta): WarNews[] {
  * visit (one a day). `day` is the page's day key (yyyymmdd). Null when there is no War, it is over, or the day's turns are spent.
  */
 export function councilTurn(m: Meta, why: 'run' | 'visit', day: number): WarNews[] | null {
+  // (OWNER-LIST B: the War off, `NEMESIS`)
+  if (!NEMESIS.on) return null;
   const war = m.war;
   // (the Council is no more once its Last Hold has fallen: the Assault's phase 5)
   if (!war || war.end) return null;

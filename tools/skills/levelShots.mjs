@@ -52,9 +52,8 @@ await page.evaluate(() => {
   g.home.show('heroes');
 });
 await page.waitForTimeout(800);
-await page.getByRole('button', { name: 'All heroes' }).click({ timeout: 8000 });
+await page.evaluate(() => window.__game.home.openSheet('knight'));
 await page.waitForTimeout(500);
-await page.locator('.hcard[data-kind="knight"]').click({ timeout: 8000 });
 await page.getByRole('tab', { name: 'Skills', exact: true }).click();
 await page.locator('.dossierAbility').first().scrollIntoViewIfNeeded();
 await page.waitForTimeout(400);

@@ -108,3 +108,5 @@ with no satchel (it wears the orders' then, now), and `party-oath` now shows the
 
 - The pull tab is where it was (the director's call). When the Reinforcements are scrolled up under it, it covers the right edge of the
   third column; the Sort and Filter head line keeps its Clear button clear of it.
+
+(PARTY-LINE 2, `docs/notes/party-line-2.md`: the War Council's pack, the Satchel and the Plan of job 2, was withdrawn at the owner's word.)

@@ -23,7 +23,7 @@ page (finding 15) now also offers "Try an Assault".
   - a wave won, a wave lost and the run's recap;
   - the Daily;
   - the Assault: scouts' report, war table, field, pause and retreat.
-- Not reached: a full army victory (only the defeat recap was seen), the Calamity, the Last Stand and the Muster. Nor a cutscene or an
+- Not reached: a full army victory (only the defeat recap was seen), the Muster. Nor a cutscene or an
   Eidolon call: cinematics are off in the late save, and no Eidolon is bound. Owner-built tools such as `tools/jrpg-recap/shots.mjs`
   and `tools/cinematics/` cover those.
 - **Every hero and foe in the codex:**
@@ -146,7 +146,7 @@ Before and after crops: `12-*`, `13-*`, `14-*`, `15-settings-cutins-*`, `16-*`.
 20. **Symbols drawn as text where art is wanted** (`20-assault-glyphs.png`):
     - The Assault uses bare white text symbols as its menu icons: ● ◔ ⚑ ⚔, and ⌇ ≈ ▬ ▲ ⁘ 🪜 on the plan.
     - The trophy wall's badges are emoji pairs (🧌🪵, 🥀🪵, 👺🪓).
-    - The Nemesis board's sworn-brother mark is ⚭; the hero art button says "View full artwork ⤢"; the altar help is ⓘ.
+    - The Nemesis board's sworn-brother mark is ⚭; the hero art button says "View full artwork ⤢".
     - None of these is in the bundled fonts, which are Latin-only. On older phones some will show as empty boxes ("tofu"):
       - 🧌 is Emoji 14 (iOS 15.4, Android 12L);
       - 🪵, 🪜 and 🪓 are Emoji 12 and 13;

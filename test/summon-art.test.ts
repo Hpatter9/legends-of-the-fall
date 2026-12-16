@@ -7,7 +7,7 @@ import { ALL_HEROES as HEROES, UNITS } from '../src/sim/units';
 import layout from '../src/art/units/sheets.json';
 
 const sheets = layout as Record<string, { rows: string[]; counts: Record<string, number> }>;
-/** The kinds heroes call up in a fight (the Duchess and the Last Stand's king are summon-flagged but not called up). */
+/** The kinds heroes call up in a fight (the Duchess and the king are summon-flagged but not called up). */
 const CALLED = ['wolf', 'direWolf', 'treant', 'wraith', 'standard', 'decoy'];
 
 test('every unit a hero calls up has its own look, sheet and caller', () => {

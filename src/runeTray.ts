@@ -1,6 +1,6 @@
 // The rune tray (SEVEN-SLOT GEAR batch 5, docs/notes/gear-runes-design.md section 7, "Showing who wears what"): in a rune run the pack
 // shows a row for each fielded hero (its portrait, name, three sockets and what its runes give), the bag's eight cells, Merge all and
-// Auto runes. Any rune with a twin (another of its kind and level, or a Keystone) has a gold rim and a "2" badge. Tap a rune
+// Auto runes. Any rune with a twin (another of its kind and level) has a gold rim and a "2" badge. Tap a rune
 // and the places it can go light up (a hero's sockets, the bag, its twins); tap one to set, swap, take off or merge. Runes change between
 // waves only. The rules are all `sim/runes.ts`; this only draws them. The stones are the owner's paintings (`gearUiArt.ts`): the stone in its
 // level's frame, with the level as pips too; an empty socket is a dark diamond, and a merge's new rune flashes the merge spark once.
@@ -8,7 +8,7 @@
 import { BAG_MAX, RUNE_COLOUR, autoRunes, dropRune, mergeAll, mergesReady, runeName, runeTargets, runeText, runeTotals, socketsOf, twinIds, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import { play } from './render/sound';
-import { REMEDY_LIST, packSatchel, remedyBlock, remedyBonus, useRemedy, type RemedyId } from './sim/remedies';
+import { REMEDY_LIST, packSatchel, remedyBlock, useRemedy, type RemedyId } from './sim/remedies';
 import { hpShare } from './sim/health';
 import { MERGE_SPARK, REMEDY_ICON, RUNE_FRAME, RUNE_ICON } from './gearUiArt';
 import type { Run } from './sim/run';
@@ -182,7 +182,6 @@ export function drawRemedies(card: HTMLElement, run: Run, meta: Meta | undefined
   const box = el('div', 'rmPocket');
   card.append(box);
   let sel: RemedyId | undefined;
-  const bonus = (k: string) => remedyBonus(meta, k);
   const draw = () => {
     box.replaceChildren(el('small', 'rnHead', 'Remedies'));
     const have = REMEDY_LIST.filter((r) => (run.satchel?.[r.id] ?? 0) > 0);
@@ -202,7 +201,7 @@ export function drawRemedies(card: HTMLElement, run: Run, meta: Meta | undefined
       b.disabled = !canUse;
       b.addEventListener('click', () => {
         if (r.all) {
-          if (useRemedy(run, r.id, undefined, bonus)) {
+          if (useRemedy(run, r.id)) {
             play('heal');
             changed();
           }
@@ -227,7 +226,7 @@ export function drawRemedies(card: HTMLElement, run: Run, meta: Meta | undefined
       b.append(el('span', '', `${heroName(h.kind)} · ${Math.round(share * 100)}%`), bar);
       b.disabled = !canUse || !sel || !!remedyBlock(run, sel, h.id);
       b.addEventListener('click', () => {
-        if (sel && useRemedy(run, sel, h.id, bonus)) {
+        if (sel && useRemedy(run, sel, h.id)) {
           play('heal');
           changed();
         }

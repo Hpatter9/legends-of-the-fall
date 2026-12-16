@@ -51,19 +51,6 @@ const PEDLAR: readonly QuestDef[] = [
     mood: 'mysterious',
   },
   {
-    id: 'lampOilKeep',
-    title: 'Lamp Oil for the Keep',
-    giver: 'pedlar',
-    needs: { kind: 'mode', mode: 'tower' },
-    text: 'Reach wave 10 of the Last Stand in one run',
-    offer: ["Lamp oil! Burns for ten waves, or your money back. Nobody's ever asked for their money back, because nobody's ever got to wave ten to check. You could be the first. Then I'll know whether I owe anyone."],
-    going: "If it runs out, you're to tell me privately.",
-    done: ['Ten waves and still burning! I have never been so surprised by my own goods. Have a medium tome. I found it. Somewhere.'],
-    goal: { kind: 'standWave', n: 10 },
-    reward: { crowns: 200, tomes: { medium: 1 } },
-    mood: 'funny',
-  },
-  {
     id: 'bulkDiscount',
     title: 'Bulk Discount',
     giver: 'pedlar',
@@ -167,22 +154,6 @@ const PILGRIM: readonly QuestDef[] = [
     goal: { kind: 'tally', n: 20000, stat: 'healed' },
     reward: { crowns: 240, ores: [{ trait: 'support', n: 3 }] },
     mood: 'warm',
-  },
-  {
-    id: 'relicOfOswin',
-    title: 'The Relic of St Oswin',
-    giver: 'pilgrim',
-    needs: { kind: 'mode', mode: 'calamity' },
-    text: 'Fell a guardian of the Calamity',
-    offer: [
-      'I carry a finger of St Oswin, who was very small and very brave. He asked to be laid at the first altar of the Calamity, where the ground is torn.',
-      'I cannot go myself; the ground there does not care for pilgrims. Bring down its first guardian and the way will be open for the saint.',
-    ],
-    going: 'He is in my pocket. I think he is impatient. Saints often are.',
-    done: ['The saint is laid. The ground there is a little less torn, I am told. Take these: the rift left them on the altar, as if in thanks, or in apology.'],
-    goal: { kind: 'calGuardian', n: 1 },
-    reward: { crowns: 400, ores: [{ trait: 'arcanist', n: 3 }, { trait: 'caster', n: 2 }] },
-    mood: 'mysterious',
   },
 ];
 

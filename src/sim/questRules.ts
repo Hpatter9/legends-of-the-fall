@@ -1,5 +1,5 @@
 // Rules of a quest battle's own (QUESTS-3, Q5, `docs/notes/quests-design.md` section 4): protect, survive, race, spare and the mutators.
-// Quest battles only: an army, the daily, the Last Stand and the Calamity never set `Battle.rules`, so their fights play out tick for
+// Quest battles only: an army and the daily never set `Battle.rules`, so their fights play out tick for
 // tick as they did (a test holds an army run identical). Pure rules: no Pixi, no DOM, no random numbers (the guest stands where the
 // duchess would, and the rest is the fight's own).
 //

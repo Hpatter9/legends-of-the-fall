@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/node-tools/node_modules/')('playwright');
 const [root, out] = [process.argv[2] ?? 'out/web', process.argv[3] ?? 'docs/samples'];
 mkdirSync(out, { recursive: true });
@@ -13,7 +14,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(8126);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const browser = await chromium.launch({ executablePath: chromiumPath() });
 const wait = (page, ms = 400) => page.waitForTimeout(ms);
 const skipTips = (page) => page.evaluate(() => document.getElementById('tipSkip')?.click());
 for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
@@ -33,7 +34,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await wait(page, 800);
   await page.evaluate(() => {
     const g = window.__game;
-    const id = document.querySelector('.asCard').dataset.army;
+    const id = 'orcs';
     localStorage.removeItem('legends.run');
     for (const k of g.meta.unlocked) g.meta.xp[k] = 400000;
     g.meta.armies[id] = { best: 8, won: 8, clears: 1, stars: {} };

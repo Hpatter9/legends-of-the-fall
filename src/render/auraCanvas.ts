@@ -1,5 +1,5 @@
 // The awakened aura on a 2D canvas, for every place that draws heroes without Pixi: the canvas scenes (the camp, the
-// tavern, the summoning hall, the Calamity map, the party tableau) call `drawAura` behind and in front of the hero they
+// tavern, the summoning hall, the party tableau) call `drawAura` behind and in front of the hero they
 // paint, and the menus' pictures (the roster cards, the dossier, the Rank up card, the awakening panel) `wearAura`: two
 // canvases laid behind and over the picture, drawn by one shared animation loop. Same parts, same placing
 // (`auraPlace.ts`) and same atlas (`auraArt.ts`) as the fight's aura.
@@ -11,7 +11,8 @@
 import { AURA_CELL, AURA_PIXEL, auraImage, auraStrip, loadAuraImage } from './auraArt';
 import { newPose, poseAura } from './auraPlace';
 import { auraOf, auraParts, type AuraPart } from './auraStyles';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
+import { FrameGate, loopFps } from '../coolRules';
 
 const pose = newPose();
 
@@ -118,7 +119,7 @@ interface Worn {
 
 const worn: Worn[] = [];
 let raf = 0;
-let last = 0;
+const gate = new FrameGate();
 const reducedQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 reducedQuery?.addEventListener?.('change', () => {
   worn.forEach((w) => (w.dirty = true));
@@ -176,10 +177,8 @@ function paint(w: Worn, t: number): void {
 
 function loop(now: number): void {
   raf = 0;
-  const saver = settings().saver;
-  // (battery saver: 30 a second)
-  const due = !saver || now - last >= 32;
-  if (due) last = now;
+  // (COOL-RUN: 60 a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+  const due = gate.pass(now, loopFps(saverOn()));
   const calm = !!reducedQuery?.matches;
   let live = false;
   for (let i = worn.length - 1; i >= 0; i--) {
@@ -233,7 +232,7 @@ export function wearAura(host: HTMLElement, figure: HTMLElement, kind: string, s
   const front = layer('3', 'auraFront');
   host.insertBefore(back, figure);
   figure.after(front);
-  const w: Worn = { host, figure, back, front, kind, step, parts: auraParts(kind, step, settings().saver), tallShare, fx: 0, fy: 0, tall: 0, dir, scale: 1, dirty: true, still: false, shown: false, seen: !sight, born: performance.now() };
+  const w: Worn = { host, figure, back, front, kind, step, parts: auraParts(kind, step, saverOn()), tallShare, fx: 0, fy: 0, tall: 0, dir, scale: 1, dirty: true, still: false, shown: false, seen: !sight, born: performance.now() };
   worn.push(w);
   observer?.observe(host);
   sight?.observe(host);

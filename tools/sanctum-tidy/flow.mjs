@@ -1,11 +1,12 @@
 // The binding played through from a ready save, then what the Sanctum shows (SANCTUM-TIDY's bug check). `node tools/sanctum-tidy/flow.mjs [port]`.
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const fails = [];
 const port = Number(process.argv[2] ?? 9081);
 const server = serve('out/web', port);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const heroes = ['peasant', 'kunoichi', 'wizard'];
 const m = { seed: 11, crowns: 900, stones: 0, unlocked: heroes, party: heroes, pulls: 0, castle: { treasury: 1, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(heroes.map((k) => [k, 3000])), bestStage: 1, tower: 0, daily: {}, bosses: ['orcChieftain', 'orcWarlord'], achievements: [], armies: { orcs: { waves: 15, best: 15, won: 15, clears: 1, stars: { 15: 3 } } }, armySeen: ['orcs', 'undead'], stash: [], scenes: ['opening'], heroesSeen: ['knight', 'samurai', 'archer', ...heroes], featuresTold: ['autoMerge', 'autoPlace'], quests: { chains: { askel: { part: 3, progress: 0 } }, pieces: ['emberHeart', 'kennelCollar', 'kennelBell'] }, eidolons: { horn: 640 } };
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true });

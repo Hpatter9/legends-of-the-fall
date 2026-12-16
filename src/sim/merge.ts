@@ -1,7 +1,6 @@
 // Merging heroes (MERGE-TWO, `docs/notes/merge-two.md`): two heroes of the same kind and grade make one of the next grade, up to
 // `MAX_GRADE` (4): 1+1 make 2, 2+2 make 3, 3+3 make 4. Nothing merges on its own: the player drags one hero onto its match, or taps
-// Auto merge (`autoMerge`), which merges every pair ready and then the pairs those make, and stops. The Calamity has no merging (its
-// heroes rise by level), and a cursed mirror's clone never merges. Pure rules: no Pixi, no DOM, no randomness.
+// Auto merge (`autoMerge`), which merges every pair ready and then the pairs those make, and stops. A cursed mirror's clone never merges. Pure rules: no Pixi, no DOM, no randomness.
 
 import { isClone, MAX_GRADE, paidOf, type Owned, type Run } from './run';
 
@@ -14,8 +13,8 @@ export interface Merged {
   gone: number;
 }
 
-/** Whether heroes may merge in this run at all: not when it is over, nor in a Calamity. */
-const mergesHere = (run: Run): boolean => !run.over && run.mode?.kind !== 'calamity';
+/** Whether heroes may merge in this run at all: not when it is over. */
+const mergesHere = (run: Run): boolean => !run.over;
 
 /** Whether a hero can take part in a merge: below the top grade, not a mirror's clone and not a guest (GUEST-HERO). */
 const mergeable = (h: Owned): boolean => h.grade < MAX_GRADE && !isClone(h) && !h.guest;
@@ -29,15 +28,13 @@ export function canMerge(run: Run, aId: number, bId: number): boolean {
 }
 
 /** Merge hero `aId` (the one moved) into hero `bId` (the target): the target rises a grade and keeps its id, its squad place and its gear;
- *  the moved hero leaves the roster and the squad and its gear goes back to the pack. The gold paid into both is summed, and a run that
- *  levels its own heroes keeps the higher XP. Returns what was made, or null (and nothing changes) when `canMerge` says no. */
+ *  the moved hero leaves the roster and the squad and its gear goes back to the pack. The gold paid into both is summed. Returns what was made, or null (and nothing changes) when `canMerge` says no. */
 export function merge(run: Run, aId: number, bId: number): Merged | null {
   if (!canMerge(run, aId, bId)) return null;
   const a = run.roster.find((h) => h.id === aId)!;
   const b = run.roster.find((h) => h.id === bId)!;
   for (const g of Object.values(a.gear ?? {})) (run.items ??= []).push(g);
   b.paid = paidOf(a) + paidOf(b);
-  if (run.local) b.xp = Math.max(a.xp ?? 0, b.xp ?? 0);
   b.grade++;
   run.roster = run.roster.filter((h) => h.id !== aId);
   run.squad = run.squad.filter((id) => id !== aId);

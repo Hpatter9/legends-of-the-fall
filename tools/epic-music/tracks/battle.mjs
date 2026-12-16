@@ -1,5 +1,5 @@
-// Battle: the one battle track (docs/notes/battle-music-2.md), played in every battle (every army, the daily, the spire, the
-// Calamity, the Last Stand, the quests). The main theme in D minor at 160 bpm, heroic and driving but not tiring over a long
+// Battle: the one battle track (docs/notes/battle-music-2.md), played in every battle (every army, the daily, the
+// Long Road, the quests). The main theme in D minor at 160 bpm, heroic and driving but not tiring over a long
 // session: trumpets and violins carry the tune, horns sing the counter-line, a rock kit drives without a double kick, the
 // breakdown thins to synth arpeggios under the horns' hook, and the electric guitar takes the tune when it comes back.
 import { arrange } from '../theme.mjs';

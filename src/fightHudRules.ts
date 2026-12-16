@@ -213,7 +213,7 @@ export function sheetOf(b: Battle, u: Unit, which: Which, auto = false, use?: (k
   rows.push(['Cooldown', `${secs(gapOf(hk, slot))} between casts`]);
   rows.push(['Strength', `${Math.round(slot.tune * 100)}% of attack`]);
   rows.push(['Cast time', secs(s.castMs)]);
-  // (the skills overhaul's batch 5: the level it has reached by use, and the level it fights at here: Level 1 in the spire and the Calamity)
+  // (the skills overhaul's batch 5: the level it has reached by use, and the level it fights at here: Level 1 where a fight is built so)
   const lv = slot.lv ?? 1;
   const points = use?.(keyOf(s));
   const has = points === undefined ? lv : levelOfUse(points);
@@ -228,7 +228,7 @@ export function sheetOf(b: Battle, u: Unit, which: Which, auto = false, use?: (k
   return { name: s.name, label: `Skill ${which}`, skill: s, text: s.text, rows, tiers };
 }
 
-/** How the rows are laid out for `n` heroes: one full row each up to five; more (the Last Stand's eight, a Calamity's ten) in two columns of
+/** How the rows are laid out for `n` heroes: one full row each up to five; more in two columns of
  *  compact rows (portrait, name, bars with numbers, three small skill chips), `rows` deep. */
 export function hudLayout(n: number): { pairs: boolean; rows: number } {
   return n > 5 ? { pairs: true, rows: Math.ceil(n / 2) } : { pairs: false, rows: Math.max(1, n) };

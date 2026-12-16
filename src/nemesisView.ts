@@ -33,6 +33,8 @@ import { NEWS_ICON, TROPHY_ICON, SMOOTH_COUNCIL_ART } from './councilArt';
 import { endLine, holdName } from './sim/warEndLines';
 import { WAR_END_SCENE } from './sim/warEndScene';
 import { endScene, playScene } from './render/sound';
+import { iconEl, iconText } from './sweepIcons';
+import { foeFace } from './foeFace';
 export { NEWS_ICON, TROPHY_ICON } from './councilArt';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -67,7 +69,8 @@ export const mightPips = (might: number): string => '●'.repeat(Math.max(0, Mat
 export function face(n: Pick<Nemesis, 'base' | 'rank' | 'scars'>, size: number): HTMLElement {
   const box = el('span', `nmFace ${n.rank}`);
   const sheet = UNITS[n.base]?.sheet;
-  if (sheet) box.append(portrait(sheet, size));
+  // (FOE-HIRES: its painted face where its kind has one)
+  if (sheet) box.append(foeFace(n.base, size, portrait(sheet, size)));
   if (n.scars > 0) box.append(icon(SCAR_FRAME[Math.min(3, n.scars) - 1], 'nmScars'));
   box.setAttribute('aria-hidden', 'true');
   return box;
@@ -284,7 +287,7 @@ function drawCouncil(m: Meta, pane: HTMLElement, menu: OrnateMenu, hooks: BoardH
   top.classList.add('nmChief');
   const c = seat(top, war, chief, m, hooks, menu, 72, 'nmBig');
   if (chief) {
-    c.querySelector('small')!.textContent = mightPips(chief.might);
+    iconText(c.querySelector<HTMLElement>('small')!, mightPips(chief.might));
     c.querySelector('b')!.textContent = fullName(chief);
   }
   // (the captains in a row; each lieutenant in its sworn captain's column, so the brass line runs straight up to him)
@@ -458,7 +461,7 @@ function drawSpoils(m: Meta, pane: HTMLElement, hooks: BoardHooks, redraw: () =>
     b.prepend(face(n, 40));
     if (RANK_BADGE[n.rank]) b.prepend(icon(RANK_BADGE[n.rank], 'nmRankBadge'));
   }
-  menuNote(pane, 'A relic choice for your next army run, and the warchiefs’ name plates, come to the Spoils later in the War.');
+  menuNote(pane, 'A Boon choice for your next army run, and the warchiefs’ name plates, come to the Spoils later in the War.');
 }
 
 /** A nemesis's card: what is known of it, its place on the Council, what it remembers of you, and what slaying it pays. */
@@ -470,7 +473,7 @@ export function openNemesisCard(m: Meta, n: Nemesis, hunt?: () => void, save?: (
   top.classList.add('nmTop');
   top.append(face(n, 72));
   const facts = el('div', 'nmFacts');
-  facts.append(el('b', 'nmPips', mightPips(n.might)), el('small', '', metLine(n.met)), el('small', 'omPay', `Slay: ${payOf(n) * (n.trophies?.length ? 2 : 1)} crowns${n.trophies?.length ? ', doubled for the trophy' : ''}`));
+  facts.append(iconEl('b', 'nmPips', mightPips(n.might)), el('small', '', metLine(n.met)), el('small', 'omPay', `Slay: ${payOf(n) * (n.trophies?.length ? 2 : 1)} crowns${n.trophies?.length ? ', doubled for the trophy' : ''}`));
   top.append(facts);
   // (NEMESIS-DEPTH: its temperament, felt in the fight, on the Council and in its voice)
   if (n.temper) {

@@ -8,13 +8,11 @@ import { gainText, type WaveGain } from './sim/waveGains';
 import { gearIcon, relicIcon } from './render/items';
 import { portrait } from './render/sheets';
 import { UNITS } from './sim/units';
-import { EQUIP_BASES, type Rarity } from './sim/equipment';
 import type { ChestKind } from './sim/armyStars';
 import type { TomeSize } from './sim/tomes';
 import { TOME_ICON } from './tomeArt';
 import { ORE_ICON } from './oreView';
 import { ICONS } from './menuArt';
-import { itemIcon } from './equipView';
 import { chestPicture } from './chestStash';
 
 const img = (src: string): HTMLElement => {
@@ -33,11 +31,6 @@ export function gainIcon(g: WaveGain): HTMLElement | null {
     return gearIcon(slot, Number(tier)) ? img(gearIcon(slot, Number(tier))) : null;
   }
   if (g.kind === 'relic') return relicIcon(g.id) ? img(relicIcon(g.id)) : null;
-  if (g.kind === 'equip') {
-    const base = g.id.split(':')[0];
-    const def = EQUIP_BASES[base];
-    return def ? itemIcon({ id: 0, base, rarity: (g.rarity ?? 1) as Rarity, level: 1 }, def.slot, 'small') : null;
-  }
   if (g.kind === 'chest') {
     const box = document.createElement('span');
     box.className = 'wgChest';

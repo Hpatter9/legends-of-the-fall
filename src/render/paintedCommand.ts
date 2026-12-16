@@ -1,6 +1,7 @@
 import { Container, MeshRope, Point, Rectangle, Texture } from 'pixi.js';
 import url from '../art/fx/painted-command.webp';
 import { loadImage } from './loadImage';
+import { keepReady } from './texReady';
 import { centred } from './paintedFields';
 import { fraction } from './elementRules';
 import { COMMANDS, commandPose, lifePoint, lifeThread, orbit, STORM_LIFT, type Command } from './commandRules';
@@ -17,6 +18,9 @@ export function loadPaintedCommand(): Promise<void> {
   return loading ??= loadImage(url).then(image => {
     const source = Texture.from(image).source;
     source.style.scaleMode = 'linear';
+    // (PAINTED-MAGIC merge, WAVE-DELAY: handed to the graphics card ahead of a fight and held there while it is on, so its first cast
+    //  never waits for the upload: `texReady.ts`)
+    keepReady('painted-command', source);
     names.forEach((name, i) => {
       art[name] = new Texture({ source, frame: new Rectangle(i % 4 * cell, Math.floor(i / 4) * cell, cell, cell) });
     });

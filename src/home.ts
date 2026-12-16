@@ -1,14 +1,27 @@
 // The home screen (#home), King God Castle style: a top bar (crowns, best stage), five pages behind a bottom tab
 // bar (Recruit, Heroes, Battle in the middle, Castle, Spells) that slide as you switch, and the Battle page as the hub
-// with a lively scene, the stage banner, one big Battle button and the daily and tower cards. The pages re-house the
+// with a lively scene, the stage banner, one big Battle button and the daily and trial cards. The pages re-house the
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { goingLine, plateLine, ROAD_NAME } from './roadRules';
+import { LONG_ROAD, roadOpen } from './sim/road';
+import signpostUrl from './art/castle/signpost.png';
+import { roadPicture } from './roadMapRules';
+import { sweepUrl } from './sweepIconRules';
+import { pointsFree } from './sim/kingTree';
+import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
-import { heroesTabMark } from './heroesTabMark';
+import { campWarning } from './campAdviceRules';
+import { gateHeld, sanctumFirst } from './sim/firstSummon';
+import { nextFight } from './nextFightRules';
+import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
-import { menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { ACT_HALLS, ROOM_NAMES } from './sim/standActs';
+import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
+import { isGateArt } from './castleArt';
+import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
+import { siteBenefit } from './castleTab';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -18,19 +31,19 @@ import { roomsStrip } from './castle';
 import { CastleScene, lookPicture } from './castle';
 import { BLURB, effectText } from './render/castleSpots';
 import { saveMeta, stonesOf, type Meta, type Pull } from './sim/meta';
+import { openHall } from './hallView';
 import { openStall } from './stallView';
 import { lookStarter, openTreasury, shopOn, starterOnOffer, startPurchases } from './iapView';
 import { closeFinished } from './screens';
 import { dailyBossName } from './sim/daily';
 import { dailyTheme } from './sim/dailyThemes';
-import { dailyLine, dailyStatus, towerOpen } from './sim/modes';
+import { dailyLine, dailyStatus } from './sim/modes';
 
 import { ARMIES, armyById, armyCleared, armyIsNew, armyStars, armyUnlocked, bossOf, clearedCount, markSeen } from './sim/armies';
 import { claimAchievement, shownAchievements, unclaimed } from './sim/achievements';
 import { play } from './render/sound';
-import { playStandGate } from './standGate';
 import type { HomeSpot } from './render/audioRules';
-import { ALL_HEROES, UNITS } from './sim/units';
+import { UNITS } from './sim/units';
 import { levelOfKind } from './sim/levels';
 import { drawArmies } from './armiesView';
 import { drawChestStash } from './chestStash';
@@ -42,16 +55,13 @@ import { trialDayKey } from './trialClock';
 import { trialIsNew, trialRecord, trialStatus, trialWeekOf } from './sim/trial';
 import { mergedRule, TRIAL_WAVES } from './sim/trialRules';
 import { openSettings, settings } from './settings';
-import { slotWaiting } from './sim/spellSlots';
-import { modeShown } from './sim/hiddenModes';
 import { homeMotion, type Motion } from './homeMotionRules';
-import { chapelOpen, chapelWaits, modeOpen, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
+import { chapelOpen, chapelWaits, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
-import { drawHeroSheet, drawRoster, strongest } from './menuHeroes';
-import { PaintedTavern } from './paintedTavern';
+import { drawHeroSheet, strongest } from './menuHeroes';
+import { HeroField } from './heroField';
 import { hesterNews } from './render/tavernSpots';
-import { openUpgrades } from './rankUpList';
 import { upgradeReady } from './sim/upgradesReady';
 import { openRankUp } from './rankUpView';
 import { tellAwakened } from './awakenView';
@@ -68,6 +78,8 @@ import { openQuestComplete } from './questComplete';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import { questById } from './sim/questData';
 import { drawQuestLog, type LogTab } from './questLog';
+import { openQuestBoard } from './questBoard';
+import { restockBoard } from './sim/questBoard';
 import type { Destination } from './sim/questGoto';
 import { beginChain, bindChain, offeredChain, readyToBind, summonerWaiting } from './sim/eidolonChains';
 import { hornHeld } from './sim/warHorn';
@@ -76,7 +88,6 @@ import { showEndCard } from './revealCard';
 import { chainById, type ChainDef } from './sim/eidolonChainData';
 import { openPactGallery } from './eidolonChainView';
 import { playBinding } from './eidolonBinding';
-import { heartHeld, noteSavedHeart, withHeart } from './sim/vaelkharHeart';
 import type { Scene } from './sim/sceneKit';
 import { closeGiverCard, openGiverCard } from './questCard';
 import { showWhenPainted } from './paintReady';
@@ -85,6 +96,14 @@ import { councilLine, councilPlate, openKneelCard, openNemesisBoard, openPlotCar
 import { freshPlot } from './sim/politics';
 import { councilTurn } from './sim/council';
 import { musterOpen, warchiefOf } from './sim/muster';
+import { NEMESIS } from './sim/nemesis';
+import { iconEl, iconText } from './sweepIcons';
+import { openReliquary, revealRelics } from './reliquaryView';
+import { openAltar } from './relicAltar';
+import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from './gateCard';
+import { campGate, castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
+import { payOwed } from './sim/keptCollection';
+import { KEPT_RELICS } from './sim/keptRelics';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -101,7 +120,7 @@ export interface HomeHooks {
   onOpened?: () => void;
   /** Whether a run is saved and not over. */
   hasRun(): boolean;
-  /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily, tower or older run) and a line naming it. */
+  /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily or older run) and a line naming it. */
   runInfo?(): { stage: number; gold: number; army?: string; label: string } | null;
   onContinue(): void;
   /** Start an army from wave 1 (the page picks the party first). */
@@ -115,19 +134,16 @@ export interface HomeHooks {
   onDaily(): void;
   /** WEEKLY-TRIAL: opens the Weekly Trial's card. */
   onTrial(): void;
-  onTower(): void;
-  /** Opens the calamity: the saved run's map, or the choice of a starting hero. */
-  onCalamity(): void;
-  /** A line about the tower's or the calamity's saved run ("Floor 7 · continue"), or null when there is none going. */
-  slotInfo?(kind: 'tower' | 'calamity'): string | null;
+  /** LONG-ROAD: opens the Long Road's page (its signpost on the Overlook). */
+  onRoad?(): void;
+  /** LONG-ROAD: the road stage a run saved on the road stands on, or null. */
+  roadSaved?(): number | null;
   /** The home screen's tab, or the armies, changed (or it was left): the ambience follows (`spot`). */
   onScene?(): void;
   /** Play a cinematic again (the codex's Scenes list). */
   onWatchScene?(id: string): void;
   /** A build was raised (the page puts up its popup): the building, or `chapel`. */
   onBuilt?(site: BuildSite): void;
-  /** The top bar was drawn (EIDOLONS: the War Horn's chip beside the stones follows the save). */
-  onTopBar?(): void;
   /** Begin or carry on a quest battle (batch 2 of the quests: the log's Fight, a giver's card, the Done tab's Replay). */
   onQuestBattle?(battle: string, auto?: number): void;
   /** The quest battle saved part-way, if one is (its Fight reads Continue). */
@@ -149,6 +165,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'spells', label: 'Spells' },
 ];
 const SEEN = 'lotf-achievements-seen';
+/** CASTLE-GATES: each gate building's card's way to its page. */
+const GATE_OPEN: Readonly<Record<GateFeature, string>> = { summoning: 'Open the Sanctum', heroes: 'Open the Hall', spells: 'Open the king’s spells', relics: 'Open the Reliquary', eidolons: 'Open the Pact Gallery' };
+/** CASTLE-GATES: the tabs a building opens. */
+const TAB_GATE: Partial<Record<Tab, GateFeature>> = { recruit: 'summoning', heroes: 'heroes', spells: 'spells' };
 
 /** The page's storage, or null where it is blocked. */
 const storage = (): Storage | null => {
@@ -182,14 +202,13 @@ export class Home {
   private tabBtns = new Map<Tab, HTMLButtonElement>();
   private camp: CampScene;
   private stopSheet: (() => void) | null = null;
-  private tavern: PaintedTavern;
+  private tavern: HeroField;
   private castle: CastleScene;
   private hall: SummoningHall;
   private library = new Library(() => this.show('castle'));
   private castleBar = el('div', 'ctBar');
   private castleShut = el('div', 'ctShut');
   private cardOpen = false;
-  private lastViewedHero?: string;
   // (MENU-GLITCH: the pages ride one strip; `shown` is the page the strip rests on, `slide` the move under way)
   private track = el('div', 'hmTrack');
   private shown: Tab = 'battle';
@@ -204,30 +223,24 @@ export class Home {
   ) {
     // (the Battle page is the war camp: tapping a hero opens their sheet, the war table opens the party)
     this.camp = new CampScene((kind) => this.openSheet(kind), () => this.go(this.hooks.onParty));
-    // (QUESTS: Gwen behind the bar opens her card, the board opens the log's Board tab, the Quests button its Active tab)
-    this.tavern = new PaintedTavern((kind) => this.openSheet(kind), () => this.openRoster(), {
-      onGwen: () => openGiverCard(this.meta, 'gwen', { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) }),
-      onBoard: () => this.openQuests('board'),
-      onQuests: () => this.openQuests('active'),
-      onGiver: (key) => openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('active'), fight: (id) => this.questBattle(id) }),
-    }, {
-      // (TAVERN-RANKUP: the Upgrades button's quick list, and a hero's gold chevron straight to their Rank up card)
-      // (TALENT-ARROWS: a talent row's Spend, and a chevron that marks only talent points, open that hero's talent tree)
-      onUpgrades: () => openUpgrades(this.meta, ALL_HEROES, () => this.refresh(), (kind) => this.openSheet(kind), (kind) => this.openSheet(kind, false, 'talents')),
+    // (HERO-FIELD: the Heroes tab is the Hero Field, every hero on a spirit plain. HERO-FIELD 2: its row of buttons is gone (the owner,
+    //  "they're not needed now"); a hero, its gold chevron and the blobs of the heroes still to unlock are its taps)
+    this.tavern = new HeroField({
+      onPick: (kind) => this.openSheet(kind),
+      // (TAVERN-RANKUP: a hero's gold chevron straight to their Rank up card; TALENT-ARROWS: a chevron that marks only talent points
+      //  opens that hero's talent tree)
       onRise: (kind) =>
-        !upgradeReady(this.meta, kind) ? this.openSheet(kind, false, 'talents') : openRankUp(this.meta, kind, (t) => {
+        !upgradeReady(this.meta, kind) ? this.openSheet(kind, 'talents') : openRankUp(this.meta, kind, (t) => {
           if (t.what === 'awaken') tellAwakened(kind, t.n);
           this.refresh();
         }),
-    }, {
-      // (CLIFF-ROAM: Hester's corner in the hearth hall opens her stall, as the stall on the cliff did, SHOP-BOOKS-GEAR)
-      onStall: () => openStall(this.meta, () => this.refresh()),
+      onRecruit: () => this.show('recruit'),
     });
     // (the tavern leads to the Heroes tab, the chapel to the Spells tab and the signpost to the battle screen; the six upgrades open their cards)
     this.hall = new SummoningHall({
       onSummon: (n) => this.summon(n),
-      // (the Chest shop button stays as a shortcut: it opens Hester's Stall on its Chests tab, SHOP-BOOKS-GEAR)
-      onShop: () => openStall(this.meta, () => this.refresh(), 'chests'),
+      // (LOOSE-ENDS: the Shop button is a plain link to Hester's Stall, the same page the Castle's Shop opens, on the same first tab)
+      onShop: () => this.openShop(),
       onCollection: () => {
         this.hall.stop();
         this.hooks.onRecruit();
@@ -258,7 +271,16 @@ export class Home {
       },
       () => this.openCodex(),
       () => this.refresh(),
+      // (KEEP-MAP 4: an open plot's "+", the buildings that can go on it; KEEP-MAP: a hero strolling the map)
+      (plot) => this.openBuildList(plot),
+      (kind) => this.openSheet(kind),
+      // (HERO-FIELD 2: the Hall of Heroes stands beside the keep; a tap opens its page. CASTLE-GATES: or its build, while it is unbuilt)
+      () => this.tapFixed('heroHall'),
+      // (CASTLE-SHOP: the Castle page's Shop: Hester's Stall on its first tab)
+      () => this.openShop(),
     );
+    // (CASTLE-GATES: the Summoning Sanctum, the Hall's twin west of the keep)
+    this.castle.onSanctum = () => this.tapFixed('sanctum');
     const pages = $('hmPages');
     const bar = $('hmTabs');
     pages.append(this.track);
@@ -269,10 +291,11 @@ export class Home {
       const b = el('button', `hmTab${t.id === 'battle' ? ' hero' : ''}`);
       // (PAINTED-BUTTONS: the tab's painted medallion, and its lit one for while the tab is chosen)
       b.append(medal(`tab-${t.id}`), medal(`tab-${t.id}-lit`, 'pbIco lit'), el('span', '', t.label), el('i', 'badge'));
-      // (QUESTS: the Heroes tab's gold "!" while a quest waits at the tavern to be taken or handed in)
-      if (t.id === 'heroes') b.append(el('i', 'qbadge', '!'));
+      // (QUESTS: the gold "!" while a quest waits to be taken or handed in; HERO-FIELD: on the Battle tab, the way to the war table's notes)
+      if (t.id === 'battle') b.append(el('i', 'qbadge', '!'));
       // (CLIFF-ROAM: Hester's coin on the Heroes tab, the way to the tavern, while her stock is new or a trader visits)
-      if (t.id === 'heroes') b.append(el('i', 'sbadge'));
+      // (LOOSE-ENDS: Hester's coin is the Castle tab's, where her stall is, `castleShopMark`)
+      if (t.id === 'castle') b.append(el('i', 'sbadge'));
       b.addEventListener('click', () => this.show(t.id));
       bar.append(b);
       this.tabBtns.set(t.id, b);
@@ -288,12 +311,14 @@ export class Home {
     this.pages.get('battle')!.append(this.camp.root);
     $('hmTrophy').addEventListener('click', () => this.openAchievements());
     $('hmGear').addEventListener('click', () => openSettings());
+    // (KING-FIRST 8: the king's badge opens the King page)
+    $('hmKing').addEventListener('click', () => this.show('spells'));
     // (IAP: the Shop's coin medallion, only in a build that sells (the Play app, or the web build with ?shop=fake under the tools' automation); the store's record is read
     //  once at start, so a purchase the app closed before granting arrives)
     if (shopOn()) {
       const shop = $('hmShop');
       shop.hidden = false;
-      shop.replaceChildren(icon(ICONS.gold, 'hmShopIco'));
+      shop.replaceChildren(icon(sweepUrl('coin-purse'), 'hmShopIco'));
       shop.addEventListener('click', () => openTreasury(this.meta, () => this.refresh()));
       void startPurchases(this.meta, () => this.refresh());
     }
@@ -346,6 +371,13 @@ export class Home {
     this.closeSheet();
     this.show('battle');
     this.primeScenes();
+    // (CASTLE-GATES: an old save's buildings raised for what it used, told once)
+    const raised = this.meta.gatesNote;
+    if (raised?.length) {
+      delete this.meta.gatesNote;
+      saveMeta(this.meta);
+      openSettledCard(raised, () => (this.show('castle'), this.castle.focusGate(gateOf(raised[0]).site)));
+    }
     tips.offer('home', $('hmBattle'));
     // (a run has just ended: the crowns are there to spend)
     if (note) tips.offer('crowns', $('hmTabs'));
@@ -364,6 +396,8 @@ export class Home {
    *  kneeling, whose fate waits on the player. */
   private offerPlot(): void {
     const m = this.meta;
+    // (OWNER-LIST B: the War off, `NEMESIS`: no kneeling or plot is shown; a save's own wait for the War's return)
+    if (!NEMESIS.on) return;
     if (!$('home') || $('home').hidden || document.querySelector('.omCard:not([hidden]), #nemesisBoard')) return;
     // (idea 6: one kneeling comes first)
     if (m.war?.kneel) return openKneelCard(m, () => saveMeta(m));
@@ -375,6 +409,7 @@ export class Home {
 
   /** The Dark Council's board (the Nemesis War): its Hunt opens an army, its Muster calls the page's. */
   openCouncil(tab?: 'council' | 'news' | 'fallen' | 'spoils'): void {
+    if (!NEMESIS.on) return;
     const m = this.meta;
     openNemesisBoard(m, { hunt: (army) => this.openArmies(army), ...(this.hooks.onMuster ? { muster: () => this.go(this.hooks.onMuster!) } : {}), musterSaved: !!this.hooks.musterSaved?.(), day: todayKey(), save: () => (saveMeta(m), this.refresh()) }, tab);
     // (PAUSE-TIPS: the Council's own explanations, the first time it is opened with them due)
@@ -423,8 +458,8 @@ export class Home {
     this.handOff();
   }
 
-  /** MENU-GLITCH: a screen opened from the home screen and laid over it (the party, the Calamity's pick, the daily's card, the Last
-   *  Stand) fades in. With the home screen gone at once, the fade showed the last fight's board behind it (stale and out of place);
+  /** MENU-GLITCH: a screen opened from the home screen and laid over it (the party, the daily's card) fades
+   *  in. With the home screen gone at once, the fade showed the last fight's board behind it (stale and out of place);
    *  now the home screen stays drawn under it, so the new screen fades in over where the player was, and goes (in the same frame)
    *  once nothing covers it any more: a fight's board shows, or the home screen opens again. A screen that is the board itself
    *  (the deploy) covers nothing, so the home screen goes at once, as before. */
@@ -462,25 +497,28 @@ export class Home {
     return z > zHome || (z === zHome && !!(home.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
   }
 
-  private gating = false;
-  /** Into the Last Stand from its watchtower: the tower's moment (`standGate.ts`), then the Stand as before (OVERLOOK-STAND). */
-  private async enterStand(line: string): Promise<void> {
-    if (this.gating) return;
-    this.gating = true;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const done = await playStandGate(this.camp.root, this.camp.standFocus(), { line }, still);
-    this.gating = false;
-    this.go(this.hooks.onTower);
-    done();
-  }
-
-  /** Into the Calamity from the home screen, as its place on the Battle tab does (REVEAL: the end card's button). */
-  enterCalamity(): void {
-    if (!modeShown('calamity')) return;
-    this.go(this.hooks.onCalamity);
+  /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
+   *  held, the Castle open; and whether a sub-page or sheet is over it. */
+  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; covered: boolean } {
+    const m = this.meta;
+    return {
+      tab: this.tab,
+      runOn: this.hooks.hasRun(),
+      claimable: unclaimed(m).length,
+      stones: stonesOf(m),
+      castleOpen: castleUp(m),
+      // (FIRST-HOUR-3: the building the camp's call points to, while it shows)
+      gateCall: this.tab === 'battle' ? campGate(m)?.feature : undefined,
+      // (FIRST-HOUR-3: a gate's call holding the camp keeps the battle's and the Daily's coach back too)
+      sanctumFirst: sanctumFirst(m) || gateHeld(m),
+      covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
+    };
   }
 
   show(tab: Tab): void {
+    // (CASTLE-GATES: a tab whose building does not stand yet opens its shut card, never a dead end)
+    const gate = TAB_GATE[tab];
+    if (gate && !featureOpen(this.meta, gate)) return this.shutCard(gate);
     if (!$('hmSheet').hidden || this.castleMenu || this.logMenu) this.closeSheet();
     this.tab = tab;
     // (the tab bar stays under the armies: a tap on it leaves them)
@@ -491,12 +529,24 @@ export class Home {
     // (PAUSE-TIPS: the tavern's and the Recruit tab's own explanations, the first time each is opened)
     if (tab === 'heroes') offerPageTutorials('tavern');
     else if (tab === 'recruit') offerPageTutorials('recruit');
+    // (HERO-FIELD 2: the Hall of Heroes' explanation, where it now stands)
+    else if (tab === 'castle') offerPageTutorials('castle');
+    // (FIRST-HOUR-2: the Pause and the Daily, told at the camp rather than over a fight)
+    // (FIRST-HOUR-3: not while a new save's camp waits for the Sanctum and the first summon)
+    else if (tab === 'battle' && !sanctumFirst(this.meta) && !gateHeld(this.meta)) offerPageTutorials('camp');
+  }
+
+  /** A quest giver's card (Gwen's from the Hero Field; any giver's from a quest's note on the war table, on that note's own quest). */
+  openGiver(key: string, quest?: string): void {
+    openGiverCard(this.meta, key, { changed: () => this.questsChanged(), closed: () => this.revealJoined(), openBoard: () => this.openQuests('board'), openLog: () => this.openQuests('board'), openPaper: (id) => this.openQuests('board', id), fight: (id) => this.questBattle(id) }, quest);
   }
 
   /** The quests' state changed (taken, handed in, pinned): save, and redraw the home screen. */
   private questsChanged(): void {
     saveMeta(this.meta);
     this.refresh();
+    // (HERO-FIELD: the war table's notes, if it is up, show the quest taken or handed in)
+    (document.querySelector('.wtRoot') as (HTMLElement & { table?: { update(m: Meta): void } }) | null)?.table?.update(this.meta);
   }
 
   /** QUEST-COMPLETE 2 (the director's call): hand a done quest in here and now and show its Quest complete card, with no trip to the log:
@@ -510,7 +560,7 @@ export class Home {
     if (!q || !snap || !handIn(m, id, todayKey())) return false;
     saveMeta(m);
     this.refresh();
-    openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined(), onNext: () => this.openQuests('board') });
+    openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
     return true;
   }
 
@@ -522,8 +572,10 @@ export class Home {
   /** The quest log up now, if any (FIRST-FIVE: a standard ornate menu, the sheet kind, over the home screen). */
   private logMenu: OrnateMenu | null = null;
 
-  /** The quest log, over the home screen: the standard ornate sheet, "Quests" with its Back, the tabs as its gilded choices. */
-  openQuests(tab: LogTab = 'active'): void {
+  /** The quest board (QUEST-BOARD: `questBoard.ts`), or the ledger on one of its tabs (the quests done, the Eidolons' chains): each the
+   *  standard ornate sheet over the home screen. `focus`: the board opens on that quest's paper. */
+  openQuests(tab: LogTab | 'board' = 'board', focus?: string): void {
+    if (tab === 'board') return this.openBoardPage(focus);
     closeGiverCard();
     this.closeSheet();
     this.tavern.stop();
@@ -532,9 +584,9 @@ export class Home {
     const menu: OrnateMenu = ornateMenu({
       id: 'questLog',
       kind: 'sheet',
-      eyebrow: 'The tavern board',
-      title: 'Quests',
-      label: 'The quest log',
+      eyebrow: 'The quest board',
+      title: 'Ledger',
+      label: 'The quest ledger',
       asked: true,
       onClose: () => {
         if (this.logMenu !== menu) return;
@@ -558,7 +610,10 @@ export class Home {
             // the Quest complete card has closed, not under it)
             if (!hold) this.revealJoined();
           },
-          board: () => draw('board'),
+          board: () => {
+            menu.close();
+            this.openQuests('board');
+          },
           close: () => menu.close(),
           fight: (id, auto) => this.questBattle(id, auto),
           saved: () => this.hooks.questSaved?.() ?? null,
@@ -572,6 +627,41 @@ export class Home {
         true,
       );
     draw(tab);
+  }
+
+  /** The quest board (QUEST-BOARD): the papers pinned up, read, claimed and torn down. */
+  private openBoardPage(focus?: string): void {
+    closeGiverCard();
+    this.closeSheet();
+    this.tavern.stop();
+    this.tavern.paintOnce();
+    this.camp.stop();
+    const menu = openQuestBoard(
+      this.meta,
+      {
+        changed: (hold) => {
+          saveMeta(this.meta);
+          this.refresh();
+          (document.querySelector('.wtRoot') as (HTMLElement & { table?: { update(m: Meta): void } }) | null)?.table?.update(this.meta);
+          if (!hold) this.revealJoined();
+        },
+        revealed: () => this.revealJoined(),
+        fight: (id) => this.questBattle(id),
+        saved: () => this.hooks.questSaved?.() ?? null,
+        goTo: (dest) => this.questGoto(dest),
+        ledger: () => this.openQuests('done'),
+        closed: () => {
+          if (this.logMenu !== menu) return;
+          this.logMenu = null;
+          if (this.isOpen && this.tab === 'heroes') this.tavern.start();
+          if (this.isOpen && this.tab === 'battle') this.camp.start();
+        },
+      },
+      focus,
+    );
+    this.logMenu = menu;
+    // (TUTORIAL-REFRESH: the board's own explanation, the first time it opens)
+    offerPageTutorials('quests');
   }
 
   /** EIDOLON-CHAINS: the Summoner's plaque in the Sanctum. A chain on offer: its prologue plays and the chain begins (the log's Eidolons
@@ -602,9 +692,7 @@ export class Home {
   private async bind(ready: ChainDef): Promise<void> {
     const m = this.meta;
     this.hall.stop();
-    // (VAELKHAR-HEART: bound with his Heart held, he takes it back in the ceremony; a run still going is looked in first)
-    if (ready.eidolon === 'vaelkhar') noteSavedHeart(m, localStorage);
-    await playBinding(ready, false, ready.eidolon === 'vaelkhar' && heartHeld(m) && ready.binding ? withHeart(ready.binding) : undefined);
+    await playBinding(ready);
     // (HORN-GIFT: the first binding hands over the War Horn, full; its end card says what it does and where it is)
     const hadHorn = hornHeld(m);
     if (bindChain(m, ready.id)) saveMeta(m);
@@ -656,12 +744,9 @@ export class Home {
         return this.openArmies(dest.army);
       case 'daily':
         return this.go(this.hooks.onDaily);
-
-      case 'stand':
-        // (shut until the stars open it: the camp's own rule)
-        return modeShown('tower') && (towerOpen(this.meta) || this.hooks.slotInfo?.('tower')) ? this.go(this.hooks.onTower) : this.openArmies();
-      case 'calamity':
-        return modeShown('calamity') && (modeOpen(this.meta, 'calamity') || this.hooks.slotInfo?.('calamity')) ? this.enterCalamity() : this.openArmies();
+      // (LONG-ROAD 3: a road quest's "Take me there" opens the road's page, or the war table while the road is shut)
+      case 'road':
+        return roadOpen(this.meta) ? this.go(() => this.hooks.onRoad?.()) : this.openArmies();
     }
   }
 
@@ -695,8 +780,13 @@ export class Home {
       if (!count) chip.replaceChildren(icon(pic), el('b', '', shown));
       else if (count.textContent !== shown) count.textContent = shown;
     };
-    // (QUESTS: the day's offers are drawn the first time a date is seen, and kept; old ones come down)
-    if (refreshOffers(m, todayKey())) saveMeta(m);
+    // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it. QUEST-DAILY: and the board's restock, once a
+    //  day, as the home screen is first drawn on a new day, so the papers it pins are up, unread, before the bundle or the "!" glows for
+    //  them; `restockBoard` does nothing more the same day but put up a king's quest)
+    const today = todayKey();
+    const stocked = m.quests?.stocked;
+    const offersMoved = refreshOffers(m, today);
+    if (restockBoard(m, today).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
@@ -705,11 +795,12 @@ export class Home {
       lookStarter(m);
       $('hmShop').classList.toggle('new', starterOnOffer(m));
     }
-    this.hooks.onTopBar?.();
+    // (KING-FIRST 8: the king's badge: the ruler's face, the king's level, a glowing pip while a skill point waits; a tap opens the King page)
+    drawKingBadge($('hmKing'), m, settings().ruler);
     const stars = ARMIES.reduce((n, a) => n + armyStars(m, a).got, 0);
     const best = $('hmBest');
-    const bestText = best.querySelector('.hbText') ?? best.appendChild(el('span', 'hbText'));
-    bestText.textContent = `Armies ${clearedCount(m)}/${ARMIES.length} · ★ ${stars}`;
+    const bestText = best.querySelector<HTMLElement>('.hbText') ?? best.appendChild(el('span', 'hbText'));
+    iconText(bestText, `Armies ${clearedCount(m)}/${ARMIES.length} · ★ ${stars}`);
     const fresh = m.achievements.length > seenCount() || unclaimed(m).length > 0;
     $('hmTrophy').classList.toggle('new', fresh);
     // tabs
@@ -730,29 +821,47 @@ export class Home {
     // stall has new stock or a trader. BENCH-MARKS: the tab wears one mark at most, the most pressing one: `heroesTabMark`)
     const readyN = readyKinds(m, m.unlocked).length;
     const shop = hesterNews(m, todayKey());
-    const mark = heroesTabMark({ ready: readyN, quest: questsWaiting(m), freshStock: shop.fresh, visitor: shop.visitor });
+    // (HERO-FIELD: the quests are on the war table now, so their mark is the Battle tab's, not the Heroes tab's)
+    const mark = heroesTabMark({ ready: readyN, quest: false, freshStock: shop.fresh, visitor: shop.visitor });
     const heroesTab = this.tabBtns.get('heroes')!;
     heroesTab.classList.toggle('new', mark?.kind === 'upgrade');
     const heroBadge = heroesTab.querySelector('i.badge');
     if (heroBadge) heroBadge.textContent = mark?.kind === 'upgrade' ? String(mark.count) : '';
     heroesTab.classList.toggle('quest', mark?.kind === 'quest');
-    heroesTab.classList.toggle('shop', mark?.kind === 'shop');
-    heroesTab.classList.toggle('dealer', mark?.kind === 'shop' && mark.visitor === 'dealer');
-    heroesTab.classList.toggle('caravan', mark?.kind === 'shop' && mark.visitor === 'caravan');
-    heroesTab.setAttribute('aria-label', `Heroes${readyN ? `, ${readyN} ready to upgrade` : ''}${shop.visitor ? `; ${shop.visitor === 'dealer' ? 'the Gloaming Dealer' : 'Rustam Saffar’s caravan'} is at Hester’s stall in the tavern` : shop.fresh ? '; new stock at Hester’s stall in the tavern' : ''}`);
+    heroesTab.setAttribute('aria-label', `Heroes${readyN ? `, ${readyN} ready to upgrade` : ''}`);
+    // (LOOSE-ENDS: Hester's news on the Castle tab, where her stall is: one home for her, `castleShopMark`)
+    const shopMark = castleShopMark({ freshStock: shop.fresh, visitor: shop.visitor });
+    const castleTab = this.tabBtns.get('castle')!;
+    castleTab.classList.toggle('shop', !!shopMark);
+    castleTab.classList.toggle('caravan', shopMark?.visitor === 'caravan');
+    castleTab.setAttribute('aria-label', `Castle${shop.visitor ? '; Rustam Saffar’s caravan is at Hester’s stall' : shop.fresh ? '; new stock at Hester’s stall' : ''}`);
     this.tabBtns.get('battle')!.classList.remove('new');
+    this.tabBtns.get('battle')!.classList.toggle('quest', questsWaiting(m));
     // (UX-FIXES: the Spells tab is dimmed with a lock until the Chapel is built; a tap says why on its page)
     const spellsTab = this.tabBtns.get('spells')!;
-    const shut = !chapelBuilt(m);
+    // (KING-FIRST 4: the King page is open from the start; the Chapel keeps its rooms)
+    const shut = false;
     spellsTab.classList.toggle('locked', shut);
-    // (SPELL-SLOTS: the tab wears its mark while an open slot stands empty and a spell known could fill it)
-    const slotFree = slotWaiting(m, settings().ruler);
+    // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
+    const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a spell slot is empty' : 'Spells');
+    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    // (CASTLE-GATES: a tab whose building does not stand yet wears the lock, and its marks are off)
+    for (const [tab, f] of Object.entries(TAB_GATE) as [Tab, GateFeature][]) {
+      const b = this.tabBtns.get(tab)!;
+      const shut = !featureOpen(m, f);
+      b.classList.toggle('locked', shut);
+      if (shut) {
+        b.classList.remove('new');
+        b.setAttribute('aria-label', `${TABS.find((t) => t.id === tab)!.label} (locked: build the ${gateOf(f).name} in the Castle)`);
+      }
+    }
     this.drawBattle();
     this.tavern.update(m);
     this.drawCastle();
     this.castle.update(m);
+    // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
+    this.castle.setShopNews(shop);
     this.hall.update(m);
     this.library.update(m);
     this.hooks.onScene?.();
@@ -767,7 +876,7 @@ export class Home {
 
   /** Which of the home screen's scenes move: the one whose tab shows, and none under a sheet or a page over it (`homeMotionRules.ts`). */
   private syncMotion(): void {
-    const go = homeMotion({ tab: this.tab, sheet: !$('hmSheet').hidden, covered: this.covered(), pulling: !$('gacha').hidden, card: this.cardOpen, castleOpen: modeOpen(this.meta, 'castle') });
+    const go = homeMotion({ tab: this.tab, sheet: !$('hmSheet').hidden, covered: this.covered(), pulling: !$('gacha').hidden, card: this.cardOpen, castleOpen: castleUp(this.meta) });
     const set = (m: Motion, scene: { start(): unknown; stop(): void }) => (m === 'move' ? void scene.start() : m === 'stop' ? scene.stop() : undefined);
     set(go.camp, this.camp);
     set(go.tavern, this.tavern);
@@ -849,7 +958,8 @@ export class Home {
     const info = this.hooks.runInfo?.() ?? null;
     // (the war table shows the army in the run, else the first army open that is not cleared yet, else the newest)
     const open = ARMIES.filter((a) => armyUnlocked(m, a.id));
-    const front = open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
+    // (NEXT-FIGHT: the fight the party is most ready for, of those open and unbeaten, none Overmatched; else as before)
+    const front = nextFight(m)?.army ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
     const army = info?.army ? armyById(info.army) : undefined;
     const next = army ?? front;
     // (the party stands round the fire, the strongest in the middle)
@@ -858,7 +968,7 @@ export class Home {
     // (the bottom bar, below the camp's picture so it covers none of it: what the next fight is, then Party, Battle! and Continue)
     const fr = el('div', 'hmFront');
     // (the last run's end: a dispatch over the enemy's camp, clear of every place, that fades by itself and lets taps through. It once sat
-    //  on the bar's top edge, over the Daily and Last Stand plates, until the next mode was entered: OVERLOOK-STAND)
+    //  on the bar's top edge, over the mode plates, until the next mode was entered)
     if (this.note) {
       showDispatch(page, this.note);
       this.note = '';
@@ -866,11 +976,31 @@ export class Home {
     // Keep the new-army announcement quiet on later launches; Continue still shows the wave.
     const progress = armyStars(m, next);
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
-    if (!info && announceArmy(next.id, storage())) fr.append(el('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
+    const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
+    if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
+    else if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
+    const gate = campGate(m);
+    if (gate) {
+      const call = el('button', 'hmGateCall');
+      // (FIRST-HOUR-3: a win held the next army's card for this call: it glows the louder)
+      call.classList.toggle('hmLoud', sanctumFirst(m) || gateHeld(m));
+      call.type = 'button';
+      call.dataset.gate = gate.feature;
+      call.append(iconEl('span', '', `⌂ ${gate.line}`));
+      call.addEventListener('click', () => {
+        this.show('castle');
+        this.castle.focusGate(gateOf(gate.feature).site);
+      });
+      fr.append(call);
+    }
     const go = el('div', 'hmGo');
     const has = this.hooks.hasRun();
     const battle = el('button', 'hmBattle');
     battle.id = 'hmBattle';
+    // (FIRST-HOUR-3: while a new save's camp waits for the Sanctum, the battle button stays usable but quiet: the glow is the Sanctum's call)
+    battle.classList.toggle('hmQuiet', sanctumFirst(m) || gateHeld(m));
     battle.append(el('span', '', 'Choose your battle'));
     battle.setAttribute('aria-label', ARMIES.some((a) => armyIsNew(m, a.id)) ? 'Battle! A new army marches. Choose an army' : 'Battle! Choose an army');
     // (UX-FIXES: the main Battle button carries no badge)
@@ -879,7 +1009,7 @@ export class Home {
     go.append(battle);
     if (has) {
       const cont = el('button', 'hmLink hmSide hmCont');
-      cont.append(el('b', '', 'Continue'), el('small', '', army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label.replace(/^tower · /, '') : 'run'));
+      cont.append(el('b', '', 'Continue'), el('small', '', army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'));
       // (the run's gold shows here, beside its stage: the only place in camp it matters)
       if (info) {
         const gold = el('small', 'hmContGold');
@@ -896,9 +1026,9 @@ export class Home {
       const p = progressOf(tracked);
       const chip = el('button', `hmQuest${isDone(tracked) ? ' done' : ''}`);
       chip.id = 'hmQuest';
-      chip.append(el('b', '', tq.title), el('span', 'hmQStars', `★${starsOf(tq)}`), el('span', '', isDone(tracked) ? 'Done: hand it in' : `${p.now}/${p.need}`));
-      chip.setAttribute('aria-label', `Quest: ${tq.title}, ${isDone(tracked) ? 'done, hand it in at the tavern' : `${p.now} of ${p.need}`}. Open the quest log`);
-      chip.addEventListener('click', () => this.openQuests('active'));
+      chip.append(el('b', '', tq.title), iconEl('span', 'hmQStars', `★${starsOf(tq)}`), el('span', '', isDone(tracked) ? 'Complete: claim it' : `${p.now}/${p.need}`));
+      chip.setAttribute('aria-label', `Quest: ${tq.title}, ${isDone(tracked) ? 'complete, claim it on the quest board' : `${p.now} of ${p.need}`}. Open the quest board`);
+      chip.addEventListener('click', () => this.openQuests('board', tracked.id));
       fr.classList.add('withQuest');
       fr.append(chip);
     }
@@ -908,7 +1038,7 @@ export class Home {
       const b = el('button', `cpPlace ${cls}`.trim());
       if (id) b.id = id;
       const tag = el('span', 'cpTag');
-      tag.append(el('b', '', title), el('small', '', line));
+      tag.append(el('b', '', title), iconEl('small', '', line));
       b.append(tag);
       b.setAttribute('aria-label', label);
       b.addEventListener('click', onTap);
@@ -937,51 +1067,17 @@ export class Home {
     trial.title = `${mergedRule(tweek).name} · ${trialStatus(m, tweek)}`;
     trial.querySelector('small')?.remove();
     // (a stand-in medallion, the painted cup, until the Trial's own lands: docs/notes/weekly-trial-art-prompts.md)
-    trial.prepend(icon(pbUrl('trophies'), 'ico cpDailyIcon'));
+    trial.prepend(icon(pbUrl('trial'), 'ico cpDailyIcon'));
     if (tdone) {
       const tick = el('i', 'dailyDone');
       tick.setAttribute('role', 'img');
       tick.setAttribute('aria-label', 'Cleared this week');
       trial.append(tick);
     } else if (trialIsNew(m, tweek)) trial.append(el('i', 'badge'));
-    // (the Last Stand's watchtower and the Calamity's citadel are hidden for now (`hiddenModes.ts`): their plates are not built and their slots
-    // are taken out, so nothing on the overlook can be tapped; the painted scene stays as it is. A run begun in either stays in its slot, untouched.)
-    const showTower = modeShown('tower');
-    const showCal = modeShown('calamity');
-    for (const [slot, shown] of [[this.camp.towerSlot, showTower], [this.camp.calamitySlot, showCal]] as const) {
-      slot.hidden = !shown;
-      slot.style.display = shown ? '' : 'none';
-      if (!shown) {
-        slot.classList.add('shut');
-        slot.querySelector('.cpPlace')?.remove();
-      }
-    }
-    let tower: HTMLButtonElement | undefined;
-    let calamity: HTMLButtonElement | undefined;
-    if (showTower) {
-      // (the Last Stand, on the Tower's old place: shut, dimmed and chained, until the stars open it; a run begun stays open whatever the unlock says)
-      const climbing = this.hooks.slotInfo?.('tower');
-      const towerUp = towerOpen(m) || !!climbing;
-      // (with the furthest room of the retreat reached: the throne room is the Last Stand's badge, STAND-RETREAT)
-      const room = m.standAct !== undefined ? ` · ${m.standAct >= 3 ? '♛ ' : ''}${ROOM_NAMES[ACT_HALLS[m.standAct]].short}` : '';
-      const towerLine2 = climbing ?? (towerOpen(m) ? (m.stand ? `best wave ${m.stand}${room}` : 'not tried yet') : opensAt(MODE_NEED.tower));
-      // (OVERLOOK-STAND: the Last Stand's place is the watchtower painted on the overlook's left, entered with its own moment)
-      tower = place('hmTower', towerUp ? 'stand' : 'stand locked', 'Last Stand', towerLine2, `The Last Stand's watchtower: ${towerLine2}${towerUp ? '' : `, ${progressLine(m, MODE_NEED.tower)}`}`, () => void this.enterStand(towerLine2));
-      tower.disabled = !towerUp;
-      this.camp.towerSlot.classList.toggle('shut', !towerUp);
-    }
-    if (showCal) {
-      // The distant Calamity citadel carries the saved map or the unlock requirement.
-      const going = this.hooks.slotInfo?.('calamity');
-      const calUp = modeOpen(m, 'calamity') || !!going;
-      const calLine = going ?? (!calUp ? opensAt(MODE_NEED.calamity) : m.calamity?.best ? `best ${m.calamity.best} regions` : 'one hero');
-      calamity = place('hmCalamity', calUp ? '' : 'locked', 'The Calamity', calLine, `The distant Calamity citadel: ${calLine}${calUp ? '' : `, ${progressLine(m, MODE_NEED.calamity)}`}`, () => this.go(this.hooks.onCalamity));
-      calamity.disabled = !calUp;
-      this.camp.calamitySlot.classList.toggle('shut', !calUp);
-    }
     // (the Nemesis War’s Dark Council, over the Daily and the Weekly Trial once the War is open: the warchief's face once there is one (the mightiest member's
     // until then), the seats filled on its plate, and the Muster's mark when it is open)
-    const war = m.war;
+    // (OWNER-LIST B: not while the War is off, `NEMESIS`: no Council on the camp, a save's War or none)
+    const war = NEMESIS.on ? m.war : undefined;
     this.camp.councilSlot.hidden = !war;
     const top = war ? warchiefOf(war) ?? war.members.slice().sort((a, b) => b.might - a.might || a.id - b.id)[0] : undefined;
     const muster = musterOpen(war);
@@ -1003,8 +1099,21 @@ export class Home {
     // (each piece is put in only when it reads differently from the one showing: a redraw that changes nothing replaces no picture, so nothing blinks)
     swapIn(this.camp.dailySlot, this.camp.dailySlot.querySelector('.cpPlace'), daily);
     swapIn(this.camp.trialSlot, this.camp.trialSlot.querySelector('.cpPlace'), trial);
-    if (tower) swapIn(this.camp.towerSlot, this.camp.towerSlot.querySelector('.cpPlace'), tower);
-    if (calamity) swapIn(this.camp.calamitySlot, this.camp.calamitySlot.querySelector('.cpPlace'), calamity);
+    // (LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left: shut and dimmed until 15 army stars, then its best stage
+    //  on its plate, or the stage a run saved on it stands on)
+    const roadGoing = this.hooks.roadSaved?.() ?? null;
+    const roadUp = LONG_ROAD.on && (roadOpen(m) || roadGoing !== null);
+    this.camp.roadSlot.hidden = !LONG_ROAD.on;
+    if (LONG_ROAD.on) {
+      const line = plateLine(m, roadGoing !== null ? goingLine(roadGoing) : null);
+      const road = place('hmRoad', roadUp ? 'road' : 'road locked', 'Long Road', line, `${ROAD_NAME}: ${line}`, () => this.go(() => this.hooks.onRoad?.()));
+      // (LONG-ROAD-ART: the owner's painted signpost once landed, the pixel sign until then)
+      const painted = roadPicture('signpost', typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : []);
+      road.prepend(icon(painted ?? signpostUrl, painted ? 'cpRoadSign painted' : 'cpRoadSign'));
+      road.disabled = !roadUp;
+      this.camp.roadSlot.classList.toggle('shut', !roadUp);
+      swapIn(this.camp.roadSlot, this.camp.roadSlot.querySelector('.cpPlace'), road);
+    }
     // (CLIFF-ROAM: Hester's Stall left the cliff for a corner of the tavern's hearth hall; its marks moved to the Heroes tab and the tavern)
     this.camp.update(m, party, { army: next, boss: boss.name, sheet: boss.sheet });
     // Earned chests rest by the overlook's supplies.
@@ -1017,6 +1126,26 @@ export class Home {
     stash.dataset.key = JSON.stringify(m.stash);
     swapIn(this.camp.stashMount, this.camp.stashMount.firstElementChild, stash);
     swapIn(page, page.querySelector(':scope > .hmFront'), fr);
+    this.fitBar(page, fr);
+  }
+
+  /** LONG-ROAD 3: the bar under the Overlook as tall as what it holds (the next army's line, the call to raise a building, the tracked
+   *  quest, Choose your battle and Continue), so none of it is pushed under the tabs; the painting above gives way to it (`--hmBar`, which
+   *  `.cpWrap` stands on). The stylesheet's heights by what the bar holds are the first guess, before it is measured. */
+  private barSeen?: ResizeObserver;
+  private fitBar(page: HTMLElement, fr: HTMLElement): void {
+    const fit = () => {
+      if (!fr.isConnected || !fr.offsetHeight) return;
+      const need = Math.ceil(fr.scrollHeight);
+      const now = parseFloat(page.style.getPropertyValue('--hmBar')) || 0;
+      if (Math.abs(need - now) >= 1) page.style.setProperty('--hmBar', `${need}px`);
+    };
+    this.barSeen?.disconnect();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.barSeen = new ResizeObserver(fit);
+      for (const c of fr.children) this.barSeen.observe(c);
+    }
+    requestAnimationFrame(fit);
   }
 
   /** The chips over the courtyard's sky: the achievements and settings shortcuts, the tips reset and a line of help. */
@@ -1025,11 +1154,13 @@ export class Home {
     const bar = this.castleBar;
     const shownAch = shownAchievements(m);
     const got = shownAch.filter((a) => m.achievements.includes(a.id)).length;
-    const up = modeOpen(m, 'castle');
+    // (CASTLE-GATES: the Castle opens after the first battle)
+    const up = castleUp(m);
     bar.hidden = up;
     this.castle.setCodexWaiting(codexWaiting(m).length > 0);
     // (MENU-GLITCH: the chips are built again only when what they show has changed, so a refresh replaces none of their icons)
-    const key = `${got}|${m.achievements.length > seenCount() || unclaimed(m).length > 0}|${gotOf(m, 'bestiary') + gotOf(m, 'heroes')}|${codexWaiting(m).length > 0}|${up}|${up ? '' : progressLine(m, MODE_NEED.castle)}`;
+    const shop = hesterNews(m, todayKey());
+    const key = `${got}|${m.achievements.length > seenCount() || unclaimed(m).length > 0}|${gotOf(m, 'bestiary') + gotOf(m, 'heroes')}|${codexWaiting(m).length > 0}|${up}|${up ? '' : progressLine(m, MODE_NEED.castle)}|${shop.fresh}|${shop.visitor}`;
     if (bar.dataset.key === key) return;
     bar.dataset.key = key;
     bar.replaceChildren();
@@ -1045,8 +1176,13 @@ export class Home {
     cdx.addEventListener('click', () => this.openCodex());
     // (UX-FIXES: Achievements is the trophy in the top bar and Reset tips is in Settings: one door each)
     void ach;
-    row.append(cdx);
-    bar.append(row, el('div', 'ctHelp', 'tap a building to build or upgrade it · tap the guards to salute'));
+    // (CASTLE-SHOP: before the gate opens the shop is still a tap away here, Hester's medal and her coin while she has news)
+    const stall = el('button', 'ctChip ctShop');
+    stall.append(medal('hester'), el('b', '', 'Shop'), el('small', '', 'Hester’s Stall'));
+    if (shop.fresh || shop.visitor) stall.append(el('i', `badge shop${shop.visitor ? ` ${shop.visitor}` : ''}`));
+    stall.addEventListener('click', () => this.openShop());
+    row.append(stall, cdx);
+    bar.append(row, el('div', 'ctHelp', 'drag to look round · tap + to build · tap a building to upgrade it'));
     // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
     this.castle.root.hidden = !up;
     this.castleShut.hidden = up;
@@ -1078,6 +1214,8 @@ export class Home {
         this.castleMenu = null;
         this.cardOpen = false;
         this.cardFor = null;
+        // (KEEP-MAP: a building looked at and not built leaves its plot open)
+        this.placing = null;
         if (this.isOpen && this.tab === 'castle') this.castle.start();
       },
     });
@@ -1094,6 +1232,8 @@ export class Home {
     const art = el('div', `crCardArt${level === 0 ? ' unbuilt' : ''}`);
     const pic = el('img', 'crCardPic');
     pic.src = lookPicture(id, Math.max(1, level));
+    // (ART-WIRE-7: a gate building's painting is cut out on a clear ground: shown whole, on the card's own dark, not cropped as a scene)
+    if (isGateArt(id)) pic.classList.add('crCutout');
     pic.alt = '';
     pic.draggable = false;
     const stars = el('div', 'crStars');
@@ -1114,6 +1254,92 @@ export class Home {
   private cardSection(body: HTMLElement, title: string, content: HTMLElement, line?: string): void {
     const grid = menuSection(body, title, line);
     grid.replaceWith(content);
+  }
+
+  /** KEEP-MAP: the building chosen on a plot's card, put on that plot when its first level is paid for. */
+  private placing: { plot: MapPlot; site: SiteId } | null = null;
+
+  /** KEEP-MAP 4: an open plot's "+": a drawer over the map listing every building not yet raised, its picture, name, price and time,
+   *  greyed with the reason when it cannot be built now; the map glides the plot into the strip above it. A tap opens the building's card;
+   *  Build there raises it on this plot. It pages and never scrolls. */
+  private openBuildList(plot: MapPlot): void {
+    const m = this.meta;
+    this.closeSheet();
+    this.placing = null;
+    const rows = buildRows(m, { open: chapelOpen(m), waits: chapelWaits(m) }, (id) => siteOffer(m, id));
+    // (as many rows a page as the screen holds; `draw` takes two off while a page would scroll, so none ever does)
+    let per = listPerPage(window.innerHeight);
+    const menu: OrnateMenu = ornateMenu({
+      id: 'castleBuild',
+      kind: 'drawer',
+      asked: true,
+      eyebrow: 'The Keep',
+      title: 'An open plot',
+      sub: `Build ${plotWords(plot)}`,
+      onClose: () => {
+        if (this.castleMenu !== menu) return;
+        this.castleMenu = null;
+        this.cardOpen = false;
+        if (this.isOpen && this.tab === 'castle') this.castle.start();
+      },
+    });
+    menu.root.classList.add('kmBuildVeil');
+    menu.root.dataset.plot = plot;
+    this.castleMenu = menu;
+    this.cardOpen = true;
+    // (the map stays in sight and alive behind the drawer)
+    const draw = (page: number): void => {
+      const pages = pagesOf(rows.length, per);
+      page = Math.min(page, pages - 1);
+      menu.body.replaceChildren();
+      menu.root.dataset.page = String(page);
+      if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
+      const grid = menuSection(menu.body, undefined, undefined, 2);
+      for (const r of pageRows(rows, per, page)) {
+        const price = `${r.cost} crowns · ${clockText(r.ms)}`;
+        const pick = menuChoice(grid, {
+          title: siteName(r.id),
+          lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
+          disabled: greyed(r.state),
+          onPick: () => this.openBuildCard(r.id, plot),
+        });
+        pick.dataset.site = r.id;
+        pick.dataset.state = r.state;
+        const pic = el('img', 'crPlotPic');
+        pic.src = lookPicture(r.id, 1);
+        pic.alt = '';
+        pick.prepend(pic);
+      }
+      if (m.works) {
+        const hint = menuNote(menu.body, `The builders are at the ${siteName(m.works.id)}: `);
+        hint.append(el('span', 'worksLeft', clockText(worksLeft(m, Date.now()))), ' left.');
+      }
+      menuFoot(menu, {
+        back: { word: 'close' },
+        primary: pages > 1 ? { label: `Page ${page + 1} of ${pages} ›`, onClick: () => { play('ledger'); draw((page + 1) % pages); } } : undefined,
+      });
+      if (per > 2 && menu.body.scrollHeight > menu.body.clientHeight + 1) {
+        per -= 2;
+        draw(Math.floor((page * (per + 2)) / per));
+      }
+    };
+    draw(0);
+    // (the tapped plot glides into the strip left above the drawer, so the player sees where the building will stand)
+    requestAnimationFrame(() => {
+      if (!menu.root.isConnected) return;
+      const mapBox = this.castle.map.root.getBoundingClientRect();
+      // (where the drawer comes to rest, flush with the screen's foot: it is still sliding up now)
+      const top = window.innerHeight - menu.card.offsetHeight;
+      this.castle.map.glidePlotTo(plot, Math.max(40, (Math.min(top, mapBox.bottom) - mapBox.top) / 2));
+    });
+  }
+
+  /** A building from a plot's list: its card, with where it will stand; Build there raises it on that plot. */
+  private openBuildCard(id: SiteId, plot: MapPlot): void {
+    const m = this.meta;
+    this.placing = { plot, site: id };
+    if (id === 'chapel' && !chapelBuilt(m)) this.openChapel();
+    else this.openBuilding(id);
   }
 
   /** A building's upgrade card (over the courtyard): what it gives now and next, its cost, and the Build button. */
@@ -1143,6 +1369,9 @@ export class Home {
     const top = maxLevel(id);
     const menu = this.castleCard(id, b.name, this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
+    // (KEPT-RELICS: the Reliquary keeps the collection: a tap away, under its picture, so it is in sight without a scroll; CASTLE-GATES:
+    // every building that opens a feature, its page)
+    this.gateOpenButton(menu, id);
     menuNote(menu.body, BLURB[id]);
     const gives = menuWell(menu.body);
     gives.classList.add('crGives');
@@ -1160,6 +1389,7 @@ export class Home {
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
     // (DEPTH-BUILD: the Barracks' Sparring Yard: two heroes spar while you are away, for bond points)
     if (id === 'barracks' && roomOpen(m.castle, 'sparringYard')) this.cardSection(menu.body, 'Sparring Yard', this.sparringYard());
+
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startBuild(m, id, Date.now()));
   }
 
@@ -1171,6 +1401,7 @@ export class Home {
     const menu = this.castleCard(id, siteName(id), this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
     const blurb = id === 'chapel' ? 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
+    this.gateOpenButton(menu, id);
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
@@ -1256,28 +1487,46 @@ export class Home {
     const on = this.worksOn(site);
     const words = el('span', 'crPrimaryWords');
     let disabled = false;
+    // (KEEP-MAP 4: a building not yet raised goes on the plot tapped for it)
+    const keep = (this.meta.keep ??= { plots: {} });
+    const unplaced = !siteStands(this.meta, site) && !plotOf(keep, site);
+    const plot = unplaced && this.placing?.site === site ? this.placing.plot : null;
+    if (plot) menuNote(menu.body, `It will stand ${plotWords(plot)}.`).dataset.plot = plot;
+    // (LOOSE-ENDS: "Upgrade" on a building that stands, "Build" on one still to raise, `buildVerb`)
+    const verb = buildVerb(siteStands(this.meta, site));
     if (on === 'here') {
-      words.append('Building · ', el('span', 'worksLeft', clockText(worksLeft(this.meta, Date.now()))));
+      words.append(`${verb.going} · `, el('span', 'worksLeft', clockText(worksLeft(this.meta, Date.now()))));
       disabled = true;
     } else if (cost === null) {
       words.append('Full');
       disabled = true;
+    } else if (!siteStands(this.meta, site) && siteOffer(this.meta, site)) {
+      // (CASTLE-GATES: a building not offered yet says when it is)
+      words.append(siteOffer(this.meta, site)!);
+      disabled = true;
     } else {
       const time = el('span', 'crTime');
       time.append(medal('clock'), clockText(ms));
-      words.append('Build · ', medal('crowns'), String(cost), time);
-      disabled = on === 'elsewhere' || !affordable;
+      // (CASTLE-GATES: the Sanctum, the first, is free and stands at once)
+      if (cost === 0) words.append(`${verb.go} · free`);
+      else words.append(`${verb.go} · `, medal('crowns'), String(cost), time);
+      disabled ||= on === 'elsewhere' || !affordable;
     }
     const { primary } = menuFoot(menu, {
       back: { word: 'close' },
       primary: {
-        label: 'Build',
+        label: verb.go,
         disabled,
         onClick: () => {
           if (!start()) return;
+          // (KEEP-MAP 4: a new building stands on the plot tapped for it; settleKeep places any other)
+          this.placing = null;
+          if (plot) placeSite((this.meta.keep ??= { plots: {} }), plot, site);
+          settleKeep(this.meta);
           saveMeta(this.meta);
+          // (the card goes and the map glides to the plot, where the build plays: `CastleScene.cheer`)
+          menu.close();
           this.refresh();
-          site === 'chapel' && !chapelBuilt(this.meta) ? this.openChapel() : this.openBuilding(site);
         },
       },
     });
@@ -1292,27 +1541,15 @@ export class Home {
     }
   }
 
-  /** The roster page: every hero, the locked ones with how to get them. */
-  private openRoster(): void {
-    this.closeSheet();
-    this.sheetUp();
-    this.tavern.stop();
-    // (the tavern holds a picture under the roster, so its page never slides past empty as the tab changes)
-    this.tavern.paintOnce();
-    this.camp.stop();
-    drawRoster($('hmSheetBox'), this.meta, (kind) => this.openSheet(kind, true), () => this.closeSheet(), this.lastViewedHero);
-  }
-
-  private openSheet(kind: string, fromRoster = false, tab = 'overview'): void {
-    if (this.meta.unlocked.includes(kind)) this.lastViewedHero = kind;
+  private openSheet(kind: string, tab = 'overview'): void {
     this.closeSheet();
     this.sheetUp();
     this.tavern.stop();
     this.camp.stop();
     this.stopSheet = drawHeroSheet(
       $('hmSheetBox'), this.meta, kind,
-      () => fromRoster ? this.openRoster() : this.closeSheet(),
-      (next, nextTab) => this.openSheet(next, fromRoster, nextTab), tab,
+      () => this.closeSheet(),
+      (next, nextTab) => this.openSheet(next, nextTab), tab,
     );
   }
 
@@ -1359,13 +1596,13 @@ export class Home {
     if (go.to === 'party') return this.go(this.hooks.onParty);
     if (go.to === 'heroes' && go.hero) {
       this.show('heroes');
-      return this.openSheet(go.hero, true, go.tab);
+      return this.openSheet(go.hero, go.tab);
     }
     this.show(go.to === 'chests' ? 'battle' : go.to);
   }
 
   /** The Armies screen, over the home screen (the Battle button, and the unlock moment's way on). */
-  openArmies(focus?: string): void {
+  openArmies(focus?: string, opts: { centre?: string } = {}): void {
     $('home').hidden = false;
     this.openSub(
       'Armies',
@@ -1375,7 +1612,15 @@ export class Home {
           onContinue: () => this.go(this.hooks.onContinue),
           onFight: (id, tier, auto) => this.go(() => this.hooks.onArmy(id, tier, auto)),
           focus,
+          centre: opts.centre,
           onBack: () => this.closeSub(),
+          // (WAR-TABLE: the keep at the map's heart opens the Castle)
+          onCastle: () => {
+            this.closeSub();
+            this.show('castle');
+          },
+          // (HERO-FIELD: the quest board is a bundle by the keep; WAR-TABLE-NOTES: the notes for each quest are gone)
+          onQuestBoard: () => this.openQuests('board'),
         }),
       false,
       true,
@@ -1401,7 +1646,79 @@ export class Home {
     this.openSub('Achievements', draw);
   }
 
+  /** HERO-FIELD 2: the Hall of Heroes' page, opened from its building beside the keep (the roster's door to it is gone); a claimed set
+   *  is saved, and the home screen's numbers drawn again when it closes. */
+  openHall(): void {
+    play('tap');
+    openHall(this.meta, () => saveMeta(this.meta), () => this.refresh());
+  }
+
   /** The codex page; a Claim takes a milestone's crowns and stone, saves, and draws the page again. */
+  /** CASTLE-SHOP: Hester's Stall from the Castle page (its header's Shop, or the locked gate's chip), on its first tab. */
+  /** KEPT-RELICS: the Reliquary page (from its building's card), with the Relic Altar a tap away. */
+  /** The Reliquary (from its building, or the War Council's "Relics"): the king's three sockets, the collection and the Relic Altar; a
+   *  change is saved at once and the page redrawn (`then`: what else to redraw). */
+  openReliquary(then?: () => void): void {
+    const changed = (): void => (saveMeta(this.meta), this.refresh(), then?.());
+    openReliquary(this.meta, { onChange: changed, openAltar: () => openAltar(this.meta, changed) });
+  }
+
+  /** CASTLE-GATES: a standing building that opens a feature: its card's way to the feature's page, under its picture (the Reliquary's
+   *  collection, the Mage Tower's spells, the Eidolon Shrine's Pact Gallery, where the War Horn's choice lives: HORN-QUIET). */
+  private gateOpenButton(menu: OrnateMenu, id: SiteId): void {
+    const g = gateOfSite(id);
+    if (!g || !featureOpen(this.meta, g.feature) || (g.feature === 'relics' && !KEPT_RELICS.on)) return;
+    const go = el('button', 'krOpen', GATE_OPEN[g.feature]);
+    go.type = 'button';
+    go.addEventListener('click', () => (menu.close(), this.openGate(g.feature)));
+    menu.body.append(go);
+  }
+
+  /** CASTLE-GATES: a feature's page, opened from its building on the Castle map (or the opened card): its home. */
+  openGate(f: GateFeature): void {
+    if (!featureOpen(this.meta, f)) return this.shutCard(f);
+    if (f === 'summoning') return this.show('recruit');
+    if (f === 'heroes') return this.show('heroes');
+    if (f === 'spells') return this.show('spells');
+    if (f === 'relics') return this.openReliquary();
+    // (HORN-QUIET: the Shrine's page is the Pact Gallery: the Eidolons, who answers the War Horn, and how full the horn is)
+    this.openGallery();
+  }
+
+  /** CASTLE-GATES: a fixed site tapped on the map (the Hall of Heroes, the Sanctum): its page when it stands, else its card to build it
+   *  (or, before its stars, the shut card). */
+  private tapFixed(site: 'heroHall' | 'sanctum'): void {
+    const g = gateOfSite(site)!;
+    if (featureOpen(this.meta, g.feature)) return site === 'heroHall' ? this.openHall() : this.openGate(g.feature);
+    if (this.meta.works?.id === site || gateOffered(this.meta, g.feature)) return this.openBuilding(site);
+    this.shutCard(g.feature);
+  }
+
+  /** CASTLE-GATES: a shut feature's card (a locked tab or button): its building, and the way to the Castle, the map gliding to its plot. */
+  shutCard(f: GateFeature): void {
+    openShutCard(this.meta, f, () => {
+      this.show('castle');
+      this.castle.focusGate(gateOf(f).site);
+    });
+  }
+
+  /** CASTLE-GATES: a gate building's first level stands: its card (the Reliquary's, the first relic: the sentence, the three, the shards
+   *  owed paid and revealed). `then` runs once its card (and any reveal) has gone: QUIET-NOTICES' next notice waits for it. */
+  gateBuilt(f: GateFeature, then: () => void = () => {}): void {
+    this.refresh();
+    if (f !== 'relics') return openOpenedCard(f, () => this.openGate(f), then);
+    const owed = payOwed(this.meta);
+    saveMeta(this.meta);
+    openFirstRelic(this.meta, () => this.openReliquary(), () => {
+      if (owed.length) void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.refresh())).finally(then);
+      else then();
+    });
+  }
+
+  openShop(): void {
+    openStall(this.meta, () => this.refresh());
+  }
+
   openCodex(): void {
     const draw = (b: HTMLElement) =>
       drawCodex(b, this.meta, (id) => {
@@ -1451,7 +1768,7 @@ export class Home {
   }
 }
 
-/** OVERLOOK-STAND: a run's last word on the overlook, over the enemy's camp below the heading (clear of the watchtower, the Calamity, the
+/** A run's last word on the overlook, over the enemy's camp below the heading (clear of the watchtower, the
  *  stall, the party and the plates). It never takes a tap, and fades by itself; a new one replaces the one showing. */
 function showDispatch(page: HTMLElement, text: string): void {
   page.querySelector(':scope > .hmDispatch')?.remove();

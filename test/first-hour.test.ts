@@ -1,12 +1,12 @@
 // FIRST-HOUR (docs/notes/first-hour.md): the rules fixed after playing a new save's first hour.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { roman } from '../src/sim/roman';
-import { modesHidden, namesHiddenMode, setModesHidden } from '../src/sim/hiddenModes';
 import { LOADING_TIPS } from '../src/quipData';
 import { modeOpen } from '../src/sim/modeUnlock';
 import { newMeta } from '../src/sim/meta';
-import { sceneList, sceneOfHiddenMode } from '../src/sim/sceneRules';
+import { sceneList } from '../src/sim/sceneRules';
 import { FOE_ENTRIES, whereMet } from '../src/sim/codex';
 import { ALL_HEROES } from '../src/sim/units';
 import { ARMIES } from '../src/sim/armies';
@@ -23,27 +23,16 @@ test('a hero\'s card number is a true Roman numeral for every hero', () => {
   for (let n = 1; n <= Math.max(100, ALL_HEROES.length); n++) assert.match(roman(n), /^(C|XC|L?X{0,3}|XL)(IX|IV|V?I{0,3})$/, `${n}`);
 });
 
-test('while the modes are hidden no loading tip names them, and plenty of tips are left', () => {
-  assert.equal(modesHidden(), true);
-  const shown = LOADING_TIPS.filter((t) => !namesHiddenMode(t));
-  assert.ok(shown.length >= 20);
-  assert.ok(shown.length < LOADING_TIPS.length, 'some tips are about the modes');
-  for (const t of shown) assert.doesNotMatch(t, /Last Stand|Calamity/);
-  setModesHidden(false);
-  assert.equal(namesHiddenMode('the Last Stand never ends'), false, 'nothing is held back once the modes are shown');
-  setModesHidden(true);
+test('no loading tip names a mode that is gone, and plenty of tips are left', () => {
+  assert.ok(LOADING_TIPS.length >= 20);
+  // (STAND-GONE: no tip names the Last Stand; CALAMITY-GONE: nor the Calamity)
+  for (const t of LOADING_TIPS) assert.doesNotMatch(t, /Last Stand|Calamity/);
 });
 
-test('the Scenes list of a new save shows no scene of a hidden mode', () => {
+test('the Scenes list of a new save shows no scene of a mode that is gone', () => {
   const rows = sceneList(newMeta(9));
   assert.ok(rows.length > 5);
-  for (const r of rows) {
-    assert.doesNotMatch(r.text, /Calamity|Last Stand|Ascension|first elite/, r.id);
-    assert.equal(sceneOfHiddenMode(r.id), false, r.id);
-  }
-  setModesHidden(false);
-  assert.ok(sceneList(newMeta(9)).some((r) => /Calamity/.test(r.text)), 'they come back with the modes');
-  setModesHidden(true);
+  for (const r of rows) assert.doesNotMatch(r.text, /Calamity|Last Stand|Ascension|first elite/, r.id);
 });
 
 test('where a foe is met names no hidden mode for a foe of the armies', () => {
@@ -58,26 +47,24 @@ test('the hire hint counts the party picked, and the first-run tips name what is
   assert.match(hireHintWords(3), /your three are the pool/);
   assert.match(hireHintWords(5), /your five are the pool/);
   assert.match(hireHintWords(0), /your heroes are the pool/);
-  assert.match(TIPS.mana.text, /SPELL/);
+  // (FIRST-HOUR-2: the SPELL switch went with KING-FIRST 6; the tip names the spell button the player taps)
+  assert.match(TIPS.mana.text, /spell button/);
+  assert.doesNotMatch(TIPS.mana.text, /SPELL switch/);
   assert.match(TIPS.recycle.text, /Recycle spot appears/);
-  assert.match(TIPS.runes.text, /Tap Runes/);
+  // (RUNE-FLOAT: the rune floats over the bar now; the bench it was in is gone)
+  assert.match(TIPS.runes.text, /floats over the bar/);
 });
 
 // ---- FIRST-HOUR 2: the director's calls after the first pass ----
 
-test('a new save starts with Auto spells on; a save from before keeps what it had', async () => {
-  const { spellAutoSaved } = await import('../src/sim/autoCast');
+// (KING-FIRST 6, hand casting, the owner's rule "no auto cast": FIRST-HOUR 2's Auto spells on for a new save went with the switch)
+test('a new save has no Auto spells setting, and an old save\'s is kept but never read', async () => {
   const { loadMeta, startedMeta } = await import('../src/sim/meta');
-  assert.equal(spellAutoSaved(newMeta(1)), true);
+  assert.equal(newMeta(1).spellAuto, undefined);
   assert.equal(newMeta(1).ultAuto, undefined, 'the ultimates\' switch is left alone');
-  // (an old save has no `spellAuto` key: it reads as its one old switch did, off unless that was on)
-  const old = { ...startedMeta(3) } as Record<string, unknown>;
-  delete old.spellAuto;
-  const back = loadMeta(1, { getItem: () => JSON.stringify(old) });
-  assert.equal(back.spellAuto, undefined);
-  assert.equal(spellAutoSaved(back), false);
-  const was = loadMeta(1, { getItem: () => JSON.stringify({ ...old, spellAuto: false }) });
-  assert.equal(spellAutoSaved(was), false, 'one that chose off stays off');
+  const old = { ...startedMeta(3), spellAuto: true } as Record<string, unknown>;
+  assert.equal(loadMeta(1, { getItem: () => JSON.stringify(old) }).spellAuto, true, 'kept as it was');
+  assert.doesNotMatch(readFileSync('src/main.ts', 'utf8'), /\.spellAuto\b/, 'src/main.ts reads it');
 });
 
 test('the Auto ultimates button waits for a hero with an ultimate', async () => {
@@ -96,58 +83,46 @@ test('after a clear the armies screen opens on the army it opened', async () => 
   assert.equal(armiesFocusAfterClear('orcs', undefined, false), undefined);
 });
 
-test('what only a hidden mode gives is not offered while it is hidden, and comes back with it', async () => {
-  const { achievementShown, HIDDEN_MODE_LEGENDS, legendShown, trophyShown } = await import('../src/sim/hiddenModes');
+test('what only the Calamity or the old spire gave is no longer offered: achievements, the bestiary, Vaelkhar\'s chain, the legends', async () => {
   const { ACHIEVEMENTS } = await import('../src/sim/achievements');
-  const { allMilestones, gotOf, shownEntries, totalOf, entryOfHiddenMode } = await import('../src/sim/codex');
+  const { allMilestones, gotOf, shownEntries, totalOf } = await import('../src/sim/codex');
   const { CHAINS } = await import('../src/sim/eidolonChainData');
-  const { listedChains } = await import('../src/sim/eidolonChains');
   const { LEGEND_LIST } = await import('../src/sim/legendBases');
+  const { legendShown, SOURCELESS_LEGENDS } = await import('../src/sim/legends');
   const { canOffer } = await import('../src/sim/quests');
   const { questById } = await import('../src/sim/questData');
   const { DAILY_WAVES } = await import('../src/sim/daily');
   const m = newMeta(4);
-  // the achievements: no run a player can start reaches wave 20
+  // the achievements: no run a player can start reaches wave 20, so the wave-20 and wave-30 ones went with the old endless mode (STAND-GONE)
   assert.ok(Math.max(DAILY_WAVES, ...ARMIES.map((a) => a.waves.length)) < 20);
-  for (const id of ['stage20', 'stage30']) {
-    assert.ok(ACHIEVEMENTS.some((a) => a.id === id), 'the data stays');
-    assert.equal(achievementShown(id, []), false);
-    assert.equal(achievementShown(id, [id]), true, 'one already earned stays');
-  }
-  // the bestiary: every entry counted can be met, so the last reward can be reached
+  for (const id of ['stage20', 'stage30']) assert.ok(!ACHIEVEMENTS.some((a) => a.id === id), id);
+  // the bestiary: every entry counted can be met, so the last reward can be reached (CALAMITY-GONE: no herald is listed)
   assert.ok(shownEntries().every((e) => e.class === 'common' || e.class === 'boss'));
+  // (the named elites keep their entries for their card, met now only as the Council's lieutenants, but are not listed or counted)
+  assert.deepEqual(FOE_ENTRIES.filter((e) => !shownEntries().includes(e)).map((e) => e.class), FOE_ENTRIES.filter((e) => e.class === 'elite').map(() => 'elite'));
   assert.equal(totalOf('bestiary'), shownEntries().length);
-  const all = { ...m, codex: { met: FOE_ENTRIES.flatMap((e) => e.defs), kills: {} } };
+  const all = { ...m, codex: { met: [...FOE_ENTRIES.flatMap((e) => e.defs), 'calBoss1'], kills: {} } };
   assert.equal(gotOf(all, 'bestiary'), totalOf('bestiary'), 'a herald met before is not counted over the total');
   assert.equal(allMilestones().find((x) => x.id === 'bestiary100')!.need, shownEntries().length);
-  // the trophies: the heralds' empty plaques wait; the armies' bosses hang
-  assert.equal(trophyShown('calamity', false), false);
-  assert.equal(trophyShown('calamity', true), true);
-  assert.equal(trophyShown('spire', false), true);
-  // Vaelkhar's chain opens with the Calamity cleared: not listed until begun
-  const vael = CHAINS.find((c) => c.opens.kind === 'calCleared')!;
-  assert.ok(vael);
-  assert.ok(!listedChains(m).includes(vael));
-  assert.equal(listedChains(m).length, CHAINS.length - 1);
-  assert.ok(listedChains({ ...m, quests: { active: [], offers: [], done: [], chains: { [vael.id]: { part: 0, progress: 0 } } } } as never).includes(vael), 'a save that had begun it keeps it');
-  // the legends that wait in a mode
-  for (const id of HIDDEN_MODE_LEGENDS) {
+  // Vaelkhar's chain opened with the Calamity cleared: it went with it
+  assert.ok(!CHAINS.some((c) => c.id === 'vaelkhar'));
+  // the legends of the old spire and the Calamity, and Gravesong of the old endless mode, had no source left (STAND-GONE, CALAMITY-GONE);
+  // LONG-ROAD 4 gave each a waystone of the Long Road, so they are listed while the road is on, and with it off only for a save that found one
+  const { LONG_ROAD } = await import('../src/sim/roadSave');
+  for (const id of SOURCELESS_LEGENDS) {
     assert.ok(LEGEND_LIST.some((l) => l.id === id), `${id} is a legend`);
-    assert.equal(legendShown(id, false), false);
-    assert.equal(legendShown(id, true), true);
+    assert.equal(legendShown(id, false), true, id);
+    assert.match(LEGEND_LIST.find((l) => l.id === id)!.legend!.source, /^The Long Road’s .* waystone \(stage \d+\)$/, id);
+    LONG_ROAD.on = false;
+    assert.equal(legendShown(id, false), false, id);
+    assert.equal(legendShown(id, true), true, id);
+    LONG_ROAD.on = true;
   }
-  for (const l of LEGEND_LIST.filter((x) => !HIDDEN_MODE_LEGENDS.includes(x.id))) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Last Stand|Vaelkhar/, l.id);
+  for (const l of LEGEND_LIST) assert.doesNotMatch(l.legend!.source, /spire|Calamity|Vaelkhar/, l.id);
+  // (LONG-ROAD 2: Gravesong has a source again, the Long Road's sixth waystone, so it is listed)
+  assert.equal(legendShown('gravesong', false), true, 'Gravesong is the Long Road\'s');
   // the two quests whose first step is in a mode are never offered to a save that could not have done it
   for (const id of ['musterStandard', 'keepOneRun']) assert.equal(canOffer(m, questById(id)!), false, id);
-  // and all of it is back when the modes are
-  setModesHidden(false);
-  assert.equal(achievementShown('stage30', []), true);
-  assert.equal(totalOf('bestiary'), FOE_ENTRIES.length);
-  assert.ok(FOE_ENTRIES.some((e) => e.class === 'elite') && !FOE_ENTRIES.some(entryOfHiddenMode));
-  assert.equal(trophyShown('calamity', false), true);
-  assert.equal(listedChains(m).length, CHAINS.length);
-  assert.equal(legendShown('gravesong', false), true);
-  setModesHidden(true);
 });
 
 test('one word for a hero\'s merge level, and the chest and the shop say what they mean', async () => {
@@ -168,64 +143,24 @@ test('a tool\'s new save has the three heroes of a starter pack', async () => {
 
 // ---- FIRST-HOUR 3: the owner's answers ----
 
-test('the first clear of the first two armies gives a new save a whole hero, once, and only while it is short of them', async () => {
+test('EARNED-HEROES: no army first clear gives a hero; a new save keeps its three until it earns more', async () => {
   const { CLEAR_HEROES, clearHeroWaits, grantClearHero } = await import('../src/sim/clearHero');
   const { newSaveMeta } = await import('../tools/autoplay');
-  const { CONTENT_HEROES } = await import('../src/sim/contentHeroes');
-  const { unseenHeroes } = await import('../src/sim/heroesSeen');
   const { settleArmyRun } = await import('../src/sim/armyStars');
   const { armyRun } = await import('../src/sim/run');
-  const { startedMeta } = await import('../src/sim/meta');
-  const [orcs, undead, beasts] = ARMIES;
-  assert.deepEqual(CLEAR_HEROES, { 0: { below: 4 }, 1: { below: 5 } });
-  // a new save: three heroes, the card promises one, the first clear gives it
+  const [orcs, undead] = ARMIES;
+  assert.deepEqual(CLEAR_HEROES, {});
   const m = newSaveMeta(21, 0);
   assert.equal(m.unlocked.length, 3);
-  assert.equal(clearHeroWaits(m, orcs), true);
-  assert.equal(clearHeroWaits(m, beasts), false);
+  assert.equal(clearHeroWaits(m, orcs), false, 'the card promises no hero');
   const run = armyRun(5, orcs.id, m.party);
   run.cleared = true;
   run.over = true;
   const res = settleArmyRun(m, run)!;
-  const fourth = res.hero!;
-  assert.ok(fourth, 'the result names the hero');
-  assert.equal(m.unlocked.length, 4);
-  assert.ok(m.unlocked.includes(fourth) && m.party.includes(fourth), 'owned, and in the party while it has room');
-  assert.ok(!(fourth in CONTENT_HEROES), 'never a hero earned by a milestone');
-  assert.deepEqual(unseenHeroes(m), [fourth], 'its join reveal is due');
-  assert.equal(clearHeroWaits(m, orcs), false);
-  // once: a second clear, on any tier, gives nothing
-  const again = armyRun(6, orcs.id, m.party, undefined, 1);
-  again.cleared = true;
-  assert.equal(settleArmyRun(m, again)!.hero, undefined);
-  assert.equal(m.unlocked.length, 4);
-  // the second army gives the fifth
-  assert.equal(clearHeroWaits(m, undead), true);
-  const fifth = grantClearHero(m, undead, true)!;
-  assert.ok(fifth && fifth !== fourth);
-  assert.equal(m.unlocked.length, 5);
+  assert.equal(res.hero, undefined);
+  assert.equal(m.unlocked.length, 3);
   assert.equal(grantClearHero(m, undead, true), undefined);
-  // the pick is the save's own, on its side stream: the same save gets the same hero, and no pull is used
-  const twin = newSaveMeta(21, 0);
-  const pulls = twin.pulls;
-  assert.equal(grantClearHero(twin, orcs, true), fourth);
-  assert.equal(twin.pulls, pulls);
-  // a save that already has its heroes gets nothing, now or later
-  const old = startedMeta(8);
-  assert.equal(clearHeroWaits(old, orcs), false);
-  assert.equal(grantClearHero(old, orcs, true), undefined);
-  assert.deepEqual(old.clearHeroes, [orcs.id], 'settled for good');
-  old.unlocked.length = 3;
-  assert.equal(grantClearHero(old, orcs, true), undefined);
-  // a save that owns four when it first clears the first army gets none there, but still its fifth at the second
-  const four = newSaveMeta(22, 1);
-  four.unlocked.push('knight');
-  assert.equal(grantClearHero(four, orcs, true), undefined);
-  assert.ok(grantClearHero(four, undead, true));
-  // not a first clear: nothing, and nothing is settled
-  const late = newSaveMeta(23, 0);
-  assert.equal(grantClearHero(late, orcs, false), undefined);
-  assert.equal(late.clearHeroes, undefined);
+  assert.equal(m.unlocked.length, 3);
 });
 
 test('the Castle opens at 6 stars; the Chapel, and the spellbook with it, still at 10', async () => {
@@ -254,16 +189,20 @@ test('the Castle opens at 6 stars; the Chapel, and the spellbook with it, still 
   assert.equal(chapelOpen({ ...newMeta(7), works: { id: 'chapel', level: 1, doneAt: 1 } }), true);
 });
 
-test('the hidden modes\' stones are moved to the daily and the Legendary first clear, and go back as a mode is shown: the total never doubles', async () => {
-  const { MOVED_SHARE, MOVED_STONES, hiddenStoneShare, movedStones, setStonesMoved } = await import('../src/sim/hiddenModes');
+test('the old endless mode\'s and the Calamity\'s stones are moved to the daily and the Legendary first clear: the total never doubles', async () => {
+  const { CALAMITY_SHARE, GONE_SHARE, MOVED_STONES, hiddenStoneShare, movedStones, setStonesMoved } = await import('../src/sim/movedStones');
+  // (LONG-ROAD: with the Long Road on, the old endless mode's part is no longer moved (the road's waystones pay it); these checks are the
+  //  modes' own, with the road off, and the road's part is checked at the end)
+  const { LONG_ROAD } = await import('../src/sim/roadSave');
+  LONG_ROAD.on = false;
   const { chestStones, CONQUEST_SHARE, FIRST_CLEAR_CHEST, openChest } = await import('../src/sim/armyStars');
   const { CHEST_STONES, DAILY_CHEST_STONES } = await import('../src/sim/unlockRules');
   // (RELEASE-TRIM: the Conquest chest's share moved to an army's Legendary first-clear chest; the regrouped Warband's is in the daily
   //  chest's weekly Warband share, `release-trim.test.ts`)
   assert.deepEqual(MOVED_STONES, { daily: 1, legend: 8, warband: 1 });
   assert.ok(MOVED_STONES.warband < MOVED_STONES.legend, 'a Warband beaten again pays at a lower rate');
-  assert.equal(MOVED_SHARE.tower + MOVED_SHARE.calamity, 1);
-  // both hidden: the whole share
+  assert.equal(GONE_SHARE + CALAMITY_SHARE, 1);
+  // the road off: the whole share
   assert.equal(hiddenStoneShare(), 1);
   assert.equal(chestStones({ at: 3, daily: 20261110, bonus: 1 }), DAILY_CHEST_STONES + 1 + MOVED_STONES.daily);
   const open = (c: Record<string, unknown>): number => {
@@ -280,19 +219,22 @@ test('the hidden modes\' stones are moved to the daily and the Legendary first c
   assert.equal(open({ at: FIRST_CLEAR_CHEST[4], tier: 4, conquest: true, half: true }), again + MOVED_STONES.warband, 'a Warband\'s chest');
   assert.equal(open({ at: 10, tier: 3 }), gold, 'an army\'s own star chest is untouched');
   assert.equal(open({ at: FIRST_CLEAR_CHEST[2], tier: 2, first: true }), CHEST_STONES[FIRST_CLEAR_CHEST[2]], 'and so is another tier\'s first clear');
-  // the modes shown again: nothing is added anywhere
-  setModesHidden(false);
-  assert.equal(hiddenStoneShare(), 0);
-  for (const k of ['daily', 'legend', 'warband'] as const) assert.equal(movedStones(k), 0, k);
-  assert.equal(chestStones({ at: 3, daily: 20261110, bonus: 1 }), DAILY_CHEST_STONES + 1);
-  assert.equal(open({ at: FIRST_CLEAR_CHEST[3], tier: 3, first: true }), first);
-  assert.equal(open({ at: FIRST_CLEAR_CHEST[4], tier: 4, conquest: true, half: true }), again);
-  setModesHidden(true);
-  // each mode's part is its own: the parts of the two add up to the whole, so one mode back takes only its part away
-  for (const k of ['daily', 'legend', 'warband'] as const) assert.equal(Math.round(MOVED_STONES[k] * MOVED_SHARE.tower) + Math.round(MOVED_STONES[k] * MOVED_SHARE.calamity), MOVED_STONES[k], k);
+  // each part is its own: the parts of the two add up to the whole
+  for (const k of ['daily', 'legend', 'warband'] as const) assert.equal(Math.round(MOVED_STONES[k] * GONE_SHARE) + Math.round(MOVED_STONES[k] * CALAMITY_SHARE), MOVED_STONES[k], k);
   // the tools' switch
   setStonesMoved(false);
   assert.equal(movedStones('daily'), 0);
   setStonesMoved(true);
   assert.equal(movedStones('daily'), MOVED_STONES.daily);
+  // (LONG-ROAD: the road on: only the Calamity's part is moved, a whole stone at a time, each chest in turn, so a run
+  //  of chests holds the share itself)
+  LONG_ROAD.on = true;
+  assert.equal(hiddenStoneShare(), CALAMITY_SHARE);
+  let days = 0;
+  for (let k = 0; k < 1000; k++) days += movedStones('daily', k);
+  assert.equal(days, Math.round(1000 * MOVED_STONES.daily * CALAMITY_SHARE));
+  let legends = 0;
+  for (let k = 0; k < 10; k++) legends += movedStones('legend', k);
+  assert.equal(legends, Math.round(10 * MOVED_STONES.legend * CALAMITY_SHARE));
+  for (let k = 0; k < 50; k++) assert.ok([0, 1].includes(movedStones('daily', k)), 'a stone or none');
 });

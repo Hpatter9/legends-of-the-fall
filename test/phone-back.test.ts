@@ -67,6 +67,7 @@ const NOT_A_LAYER: Readonly<Record<string, string>> = {
   loading: 'the loading screen',
   turnUp: 'the turn-upright notice',
   mergeTag: 'the "Merge ⇧" label over a held hero (EASY-MERGE): no control, gone when the finger lifts',
+  recycleZone: 'the recycle medallion shown only while a bench hero is held (RECYCLE-SPOT): a drop target, gone when the finger lifts',
   version: 'the version line',
 };
 

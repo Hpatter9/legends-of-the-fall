@@ -6,3 +6,9 @@
 #mergeTag[hidden] { display: none; }
 @keyframes mergeTagIn { from { opacity: 0; transform: translate(-50%, -80%); } to { opacity: 1; transform: translate(-50%, -100%); } }
 @media (prefers-reduced-motion: reduce) { #mergeTag { animation: none; } }
+
+/* (THUMB-HUD's Merge button across a card's face is gone: MERGE-MARK's badge in its corner took its place, `mergeMark.css`) */
+/* (a chosen hero's matches on the bench pulse while it waits for a tap on one) */
+body[data-phase='deploy'] #bench .card.mergeCan { animation: mergeCanPulse 1.1s ease-in-out infinite; }
+@keyframes mergeCanPulse { 50% { box-shadow: 0 0 0 2px #ffe08a, 0 0 16px #ffcf5a; } }
+@media (prefers-reduced-motion: reduce) { body[data-phase='deploy'] #bench .card.mergeCan { animation: none; box-shadow: 0 0 0 2px #ffe08a; } }

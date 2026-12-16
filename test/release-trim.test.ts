@@ -1,7 +1,7 @@
 // RELEASE-TRIM (docs/notes/release-trim.md): the Assault is withdrawn before release, and the Developer page with it. A save from 0.613
 // that played the Assault (`fixtures/save-0613-assault.json`, made by 0.613's own code: 28 soldiers standing and 2 fallen in a storming
 // under way, two holds conquered, one scouted, a Drill Yard at level 1 with level 2 being built, a Conquest chest in the stash) loads, is
-// paid back once, and keeps what it won; and no build lists the Developer page.
+// paid back once, and keeps what it won. (The Developer page it took out is back behind `DEV_PAGE`, the owner's call: `store-dev.test.ts`.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -108,7 +108,7 @@ test('the tools\' hooks are put on the page only under automation, and no page h
 
 test('the Assault\'s stones are paid where every player reaches: a Legendary first clear pays what a hold\'s first fall did', async () => {
   const { openChest, chestStones, CONQUEST_SHARE, FIRST_CLEAR_CHEST, legendFirstStones } = await import('../src/sim/armyStars');
-  const { MOVED_STONES } = await import('../src/sim/hiddenModes');
+  const { movedStones } = await import('../src/sim/movedStones');
   const open = (c: Record<string, unknown>): number => {
     const m = startedMeta(3);
     m.stash.push({ army: 'orcs', seed: 77, ...c } as never);
@@ -116,8 +116,9 @@ test('the Assault\'s stones are paid where every player reaches: a Legendary fir
     return m.stones ?? 0;
   };
   const gold = chestStones({ at: FIRST_CLEAR_CHEST[3] });
-  // (a hold's first Conquest chest held a gold chest's stones half again, and the hidden modes' moved stones)
-  const conquest = Math.ceil(gold * CONQUEST_SHARE) + MOVED_STONES.legend;
+  // (a hold's first Conquest chest held a gold chest's stones half again, and the moved stones (`movedStones.ts`))
+  // (LONG-ROAD: the retired Calamity's part alone with the road on, a stone at a time by the army's place: the Orc Warband's first)
+  const conquest = Math.ceil(gold * CONQUEST_SHARE) + movedStones('legend', 0);
   assert.equal(open({ at: FIRST_CLEAR_CHEST[3], tier: 3, first: true }), conquest);
   assert.equal(legendFirstStones({ at: FIRST_CLEAR_CHEST[3], tier: 3, first: true }), conquest - gold);
   assert.equal(legendFirstStones({ at: FIRST_CLEAR_CHEST[4], tier: 4, first: true }), 0, 'the Mythic first clear is as it was');

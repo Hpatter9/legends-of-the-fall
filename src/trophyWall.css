@@ -256,11 +256,13 @@
 }
 
 .twStamp {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 7px;
-  padding: 3px 6px;
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 9px;
+  text-transform: uppercase;
+  padding: 2px 6px;
   border-radius: 3px;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.4px;
   text-align: center;
   white-space: nowrap;
 }
@@ -410,10 +412,11 @@
 }
 
 .twLoreHead {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 8px;
+  font-family: var(--display);
+  font-size: 11px;
   color: #c99e69;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
   margin-top: 4px;
 }
 
@@ -541,3 +544,11 @@
 .twDetailBadge { width: 160px; height: 160px; }
 .twDetailTitles { min-width: 0; align-items: center; }
 .twDetailOverlay { box-sizing: border-box; }
+
+/* LOOSE-ENDS: the wall as the standard ornate card (`#trophyWall`): its plaques in the card's well, which the card's body scrolls; and a
+   plaque's account as a standard card (`#trophyDetail`) */
+.twMenu .twRackFrame { flex: none; overflow: visible; padding: 8px; border-radius: 6px; }
+.twMenu .twFilters { margin-bottom: 8px; }
+.twDetailMenu .twDetailTop { justify-content: center; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.twDetailMenu .twDetailBadge { width: 96px; height: 96px; }
+.twDetailMenu .twLoreHead { margin-top: 8px; }

@@ -1,6 +1,9 @@
 # Fewer, far stronger runes (FEWER-RUNES)
 
 > **RUNE-WAVE-ONE** (the owner's yes): winning wave 1 now gives a rune too, one more a run. See [rune-wave-one.md](rune-wave-one.md).
+>
+> **RUNE-FLOAT**: six kinds (Warding folded into Bulwark, the Keystone retired), a wave rune every eighth wave, a bag of six. See
+> [rune-float.md](rune-float.md).
 
 The owner's words: "There are too many runes. I want fewer to show up, but make them far more powerful."
 
@@ -15,16 +18,13 @@ rune, not only on level V.
 - **A won wave gives a rune every fourth wave and on the last** (`waveGivesRune`, `RUNE_EVERY` = 4). It was every won wave. An army of
   fifteen waves now gives its wave runes on waves 4, 8, 12 and 15; the daily on 4, 8 and 10; a quest battle on its last wave (and on 4
   if it is that long). A boss still gives its own rune (level II) as before, so a boss wave is still the richest.
-- **The Calamity's fight finds are kept as runes one time in three** (`keepsFind`, `FIND_KEEP.share`): a plain fight's find, an elite's,
-  a detour's, and a chest on the map (which then holds its gold alone). A boss's find is always kept, and so is a mimic's
-  great chest, a gamble the party chose (as the cursed path is). The Calamity has no waves, so its runes all came from finds.
 - What is bought or chosen on the road (the merchant, the passing cart, the shop, the chest event, the cursed path, the mysteries) is as
   it was: the player sees the rune before taking it, and these are under one rune in ten of a run. The rune's price is doubled
   (`RUNE_PRICE`: level I 50 gold, II 120, then 120 more a level), as the rune is four times what it was.
 - **Nothing else moves.** Every find is still drawn from its own stream exactly as before (the slot, the gear id, the rune's kind); only
   whether the rune is handed out changes, and that is decided from the rune side stream (`RUNE_SALT`; the keep's own salt `KEEP_SALT`). A
-  won wave without a rune draws nothing. The identity fixtures show it: only `daily` and `calamity`, the scenarios whose heroes wear runes,
-  were re-recorded; the army, tower, stand and field scenarios keep their hashes.
+  won wave without a rune draws nothing. The identity fixtures show it: only `daily`, a scenario whose heroes wear runes,
+  was re-recorded; the army, stand and field scenarios keep their hashes.
 
 **Far stronger.** Level I's numbers are written into `RUNE_STATS` (the knob `RUNE_SCALE.k` is now 1); the levels still multiply them by
 1, 2, 3.5, 5.5 and 8 (`RUNE_LEVEL`). Stats past the gear's caps (`CAPS`, e.g. 3% mending a second, 60% crit) are capped in the fight and
@@ -83,7 +83,7 @@ and simply gives the new numbers and its signature; an old Keystone of any level
 ## The measurements
 
 **Runes per run** (`node tools/fewer-runes/count.mjs --runs 30`: the greedy bot, Auto runes before every wave; armies with the recruits'
-five at a level that goes deep, the daily at a fresh save's power, the first six quest battles at level 20, the Calamity from a fresh save).
+five at a level that goes deep, the daily at a fresh save's power, and the first six quest battles at level 20).
 "Worn" is the strength the heroes wear at the start of a fight, in old level-I runes, averaged over the run's fights (the signatures and
 flourishes not counted).
 
@@ -94,14 +94,12 @@ flourishes not counted).
 | The Wildwood, Lv 28 (three bosses) | 14.6 | 6.2 | 42% | waves 3.5, bosses 2.5, chest event 0.2 | 16.7 / 8.6 | 8.0 / 13.4 |
 | The daily | 10.1 | 3.9 | 38% | waves 2.4, bosses 1.4 | 11.5 / 5.3 | 5.0 / 5.9 |
 | A quest battle (1.8 waves won) | 2.2 | 0.9 | 40% | waves 0.4, bosses 0.4 | 2.6 / 1.3 | 0.9 / 0.0 |
-| The Calamity (about 12 floors) | 5.6 | 3.1 | 55% | bosses 1.2, fights 1.0, shop 0.4, chests 0.4, mysteries 0.1 | 9.5 / 5.4 | (not tallied) |
 
 Before, a won wave's rune was nearly all of it (15 of an army's 17); the road's runes were about one in twenty, and the bot buys few of
 them (the cart offers about 0.7 a run). "Level-I worth" counts a level II find as two. A rune now being about four times as strong, the
 power handed out over a run is about 1.6 to 2 times what it was, but what the heroes actually wear in a fight is 20% to 30% more on the
 armies and the daily (two thirds more on the Wildwood, whose three bosses each give a rune), since the old runes were mostly merged
-together into a few, and the first rune now comes at wave 4. The Calamity keeps more of its share (55%) because its bosses' runes, about
-half of its runes, are all kept; its maps are as they were (below).
+together into a few, and the first rune now comes at wave 4.
 
 **Clear rates** (main 0.562.0 against this branch, the same seeds):
 
@@ -152,28 +150,21 @@ half of its runes, are all kept; its maps are as they were (below).
   never sees the run's runes; its Hard 45 and Elite 65 tables on the late armies came out identical before and after for that reason, and
   are not a measure of this change.
 
-- **The Calamity** (`npm run balance -- --no-tables --calamity --attempts 30`): maps cleared, mean 1.67 before and 1.67 now (map 1 100%
-  both; map 2 60% to 63%; map 3 7% to 3%; whole 7% to 3%, two runs to one).
 
-- **The Last Stand** has no runes: its identity hash (`stand`) did not move, so it plays exactly as before.
 
 **If the director would rather it a touch harder:** `RUNE_SCALE.k` is the one knob for every rune's numbers (1 now; 0.85 puts Ember I at
-+12%); `RUNE_EVERY` (4) and `FIND_KEEP.share` (one in three) set how many.
++12%); `RUNE_EVERY` (4) sets how many.
 
 ## Checks
 
 - `npm run typecheck`: clean.
-- `npm test -- runes rune-bench run-gear` and the tests the change touches (`events`, `tips`, `calamity`, `calMapRewards`, `tower`,
-  `mystery`, `recap-reveal`, `spells-identity`, `ailments-identical`): pass. The full suite (`npm test`): 3333 tests, all pass after the
+- `npm test -- runes rune-bench run-gear` and the tests the change touches (`events`, `tips`, `recap-reveal`, `spells-identity`, `ailments-identical`): pass. The full suite (`npm test`): 3333 tests, all pass after the
   mimic fix below.
 - Tests changed for the owner's new rule, and why: `runes.test.ts` (a Keystone one in ten; the wave rune every fourth wave and on the
   last; any two of a level merge, a Keystone lifts any rune; Merge all feeds the Keystone to the highest rune; the new numbers, the
-  signatures and the stronger flourish; and new tests: the Calamity's keep, and an old run's runes loading at the new strengths);
+  signatures and the stronger flourish; and a new test: an old run's runes loading at the new strengths);
   `runes-page.test.ts` (the drag's wider merge and the tap's twins; the totals name the signatures); `events.test.ts` and
-  `recap-reveal.test.ts` (a won wave 1 or 5 no longer gives a rune of its own); `calMapRewards`, `calamity` and `tower` (what a detour,
-  a mini-boss and a chest pay is tested with every find kept, `FIND_KEEP.share = 1`; the one-in-three is tested in `runes.test.ts`); the
-  `daily` and `calamity` identity hashes, re-recorded in `spells-identity` and `ailment-logs` (the comment beside each says why).
-- The full suite first failed on `mystery.test.ts` (a mimic's great chest paid no rune one time in three): a mimic is a gamble the party
-  chose, so its rune is now always kept, as the cursed path's is.
+  `recap-reveal.test.ts` (a won wave 1 or 5 no longer gives a rune of its own); the
+  `daily` identity hash, re-recorded in `spells-identity` and `ailment-logs` (the comment beside each says why).
 - `npm run web`; `node tools/fewer-runes/shots.mjs` at 393x852, 360x780 and 412x915: the merge of two kinds made, the card's words there,
   the three sockets open, no sideways scroll, no page errors.

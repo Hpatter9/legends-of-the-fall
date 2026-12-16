@@ -1,22 +1,18 @@
 // The difficulty curve (`docs/notes/difficulty.md`): which hero level each army tier is for, pinned loosely (a tier is hard at the level it opens
-// for and a first-try clear only well above it), the escorts and boss form a high tier brings, and the foes of the spire and the Calamity answering
-// the castle. The tries are measured with the greedy player of `tools/autoplay.ts`, as `npm run balance -- --deep` does.
+// for and a first-try clear only well above it), and the escorts and boss form a high tier brings. The tries are measured with the greedy player of `tools/autoplay.ts`, as `npm run balance -- --deep` does.
 // (SPELLS-RETUNE, an owner-approved change of requirement, docs/notes/spells-retune.md: the greedy player of `tools/autoplay.ts` now casts the
-// king's spells as the page's Auto does, `botSpells`, and the armies, the daily, the Last Stand and the Calamity were retuned so the bars below
+// king's spells as the page's Auto does, `botSpells`, and the armies and the daily were retuned so the bars below
 // hold for that player; no bar was moved.)
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARMIES, armyById, waveBoost, waveFoes } from '../src/sim/armies';
 import { PHASE_AT } from '../src/sim/bossPhases';
-import { BUILDINGS, CASTLE_ANSWER, foeAnswer, heroBoost, maxLevel, newCastle, type BuildingId } from '../src/sim/castle';
-import { CAL_CASTLE_EXTRA } from '../src/sim/calamity';
+import { BUILDINGS, maxLevel, newCastle, type BuildingId } from '../src/sim/castle';
 import { levelOfKind } from '../src/sim/levels';
-import { heroRank, startedMeta, type Meta } from '../src/sim/meta';
+import { heroRank, startedMeta } from '../src/sim/meta';
 import { mixSeed } from '../src/sim/rng';
 import { armyRun, boostOf, startStage, type Owned } from '../src/sim/run';
-import { calamityRun, towerRun } from '../src/sim/modes';
-import { choices, enterNode } from '../src/sim/tower';
 import { TIERS } from '../src/sim/tiers';
 import { heroStats, learn, tierNodes } from '../src/sim/talents';
 import { playArmy, savedAt } from '../tools/autoplay';
@@ -114,36 +110,6 @@ test('Mythic is still not a first-try clear at level 100 with every talent, on t
   for (const army of ['infernal', 'yokai', 'golems']) assert.ok(meanTries(army, 4, 100, true, 6) > 1.5, army);
   // (and a level-100 party does win it in the end: it is a hard tier, not a wall)
   assert.ok(tries('golems', 4, 100, true, 1, 25) <= 25);
-});
-
-test('the foes of the spire and the Calamity answer the castle’s hp and attack; an army’s do not', () => {
-  assert.deepEqual(foeAnswer(newCastle()), { hp: 1, atk: 1 });
-  const h = heroBoost(maxed);
-  const a = foeAnswer(maxed);
-  assert.ok(Math.abs(a.hp! - h.hp! ** CASTLE_ANSWER.share) < 1e-9 && Math.abs(a.atk! - h.atk! ** CASTLE_ANSWER.share) < 1e-9);
-  // the castle's boost is more than cancelled in hp and attack (the mana, the Library and the spells it also gives are covered)
-  assert.ok(a.hp! >= h.hp! && a.atk! >= h.atk!);
-  const foeHp = (m: Meta, kind: 'tower' | 'calamity') => {
-    const run = kind === 'tower' ? towerRun(5, m) : calamityRun(5, m, 'knight');
-    const first = choices(run).find((n) => n.kind === 'fight') ?? choices(run)[0];
-    assert.ok(enterNode(run, first.id));
-    return startStage(run).units.filter((u) => u.side === 'foe').reduce((n, u) => n + u.maxHp, 0);
-  };
-  for (const kind of ['tower', 'calamity'] as const) {
-    const bare = startedMeta(5);
-    const built = startedMeta(5);
-    built.castle = { ...maxed };
-    const ratio = foeHp(built, kind) / foeHp(bare, kind);
-    // (the Calamity's foes answer a little more: its heroes also gain tiers, `CAL_CASTLE_EXTRA`)
-    const want = kind === 'calamity' ? a.hp! * h.hp! ** CAL_CASTLE_EXTRA : a.hp!;
-    assert.ok(Math.abs(ratio - want) < 0.03, `${kind}: foes ${ratio.toFixed(3)}x for a castle at its top`);
-  }
-  // (an army run is not local: its foes are the tier's alone)
-  const army = startedMeta(5);
-  army.castle = { ...maxed };
-  const plain = startStage(armyRun(5, 'orcs')).units.filter((u) => u.side === 'foe').reduce((n, u) => n + u.maxHp, 0);
-  const withCastle = startStage({ ...armyRun(5, 'orcs', undefined, army.castle) }).units.filter((u) => u.side === 'foe').reduce((n, u) => n + u.maxHp, 0);
-  assert.equal(plain, withCastle);
 });
 
 test('the daily’s foes scale with the squad’s lasting power: a fresh save meets it as it was, a levelled one meets stronger foes', async () => {

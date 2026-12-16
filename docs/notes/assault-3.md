@@ -101,7 +101,7 @@ and 55% attack: 39 of 40 won, so no contest), as were harder blows (x1.2 or x1.4
 - He rides for **the strongest hold still standing**: the unconquered army the player has opened whose Council's Might is greatest (a
   later army first on a tie). That army becomes his home, so he meets the heroes in its runs.
 - The muster works the hold out before the march (`AssaultInput.flightTo`). At the last hold standing there is none, so he never flees
-  there, which is phase 5's last stand.
+  there, which is phase 5's Last Hold.
 
 ### The taunts
 

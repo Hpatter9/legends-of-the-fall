@@ -6,8 +6,7 @@ for.
 
 ## What counts as the same hero
 
-The same kind (`def`) is the same hero, whatever its grade (★ to ★★★★), rank, level, gear or awakened form: they all fight as one `def`. A
-cursed mirror's inverted clone is its original's kind, so it is the same hero too. Not heroes for the rule: a unit a skill called up (it has
+The same kind (`def`) is the same hero, whatever its grade (★ to ★★★★), rank, level, gear or awakened form: they all fight as one `def`. Not heroes for the rule: a unit a skill called up (it has
 an `owner`: the Beastmaster's pack, the Druid's treant, the imps), a summon kind (`UNITS[k].summon`: wolves, treants) and a fallen hero.
 
 ## The rules (`src/sim/battle.ts`, `src/sim/run.ts`, new `src/sim/oneEach.ts`)
@@ -17,12 +16,7 @@ an `owner`: the Beastmaster's pack, the Druid's treant, the imps), a summon kind
   unit of that def, tagged as another roster hero, with no owner. A placed hero moved to another tile is not its own twin, so moving still
   works. An untagged hero (the old tests' and tools' way) has no twin: `place` moves the one there is, as it always did.
 - `squadTwin(run, kind, except)` and `canJoin(run, id)` (room in the squad and no twin in it): `setSquad` refuses a second of a kind, and
-  every place that pushed a hero into the squad now asks `canJoin` (`newRun`'s two free heroes, the Calamity's hires `hireHero`, the free
-  prisoner and the mirror's clone in `mystery.ts`, the hero who fills a gone clone's place in `tower.ts`).
-- **The cursed mirror (the owner's call):** the clone *replaces* its original on the field for its two floors. `mystery.ts` puts the clone in
-  the original's squad place and sets `standsFor` (a new optional `Owned` field) to the original's id; `sitsOut(run, id)` is then true for the
-  original, which `canJoin`, `canSwapTwin` and `pickSquad` respect, so it sits out on the bench. When the clone goes (`tower.ts`), the
-  original takes its place again. An original that was not fighting stays out, and the clone fights in a free place if there is one.
+  every place that pushed a hero into the squad now asks `canJoin` (`newRun`'s two free heroes among them).
 - `swapTwin(b, run, id, boost)`: a bench copy put on its twin's tile takes the tile and the twin's place in the squad, and the twin goes back
   to the bench (`canSwapTwin` says when). The page uses it for a drop or a tap on the twin.
 - Merging is untouched: a copy dragged onto its twin of the same grade merges into it, as before (the merge gesture comes first).
@@ -31,8 +25,7 @@ an `owner`: the Beastmaster's pack, the Druid's treant, the imps), a summon kind
   it placed. This covers the page's Auto place, auto-replay (`autoPrep` uses both), the balance tools and the tests.
 - Old saves: a saved run whose squad holds two of a kind loads as it is; at the next deploy the extra copy goes back to the bench (the page's
   `placeSquad` drops a hero `place` refuses from the squad, and `autoDeploy` trims it). No save field changed.
-- The Last Stand was one of each already (`pickEight` takes distinct kinds; its heroes are posted with `addUnit`), and so was the Calamity's
-  hiring (each kind once a run). The daily's five and a quest battle's cast are distinct kinds; the quest's hires respect the rule like any run.
+- The daily's five and a quest battle's cast are distinct kinds; the quest's hires respect the rule like any run.
 
 ## The page (`src/main.ts`, new `src/oneEachNote.ts`, new `src/oneEach.css`, `src/render/boardView.ts`, `build.mjs`)
 
@@ -64,7 +57,6 @@ heroes; it now fields one of each, which also fills more trait tiers (a trait co
 | the same: Infernal | 15.7 (67%), 3.0 | 12.0 (83%), 2.0 |
 | the same: Yokai | 26.0 (0%), 12.5 (83%) | 26.0 (0%), 16.5 (83%) |
 | the same: Golems | 22.7 (33%), 8.3 | 24.2 (17%), 9.3 |
-| Last Stand | unchanged by construction: one of each already; its `stand` scenario hashes did not move | |
 
 (The first five armies take one try at 55 and 65 before and after.)
 
@@ -97,28 +89,24 @@ What it means:
   called units and the fallen are not twins; a bench copy merges into its fielded twin; a copy swaps in on its twin's tile; the squad takes one
   of each (`setSquad`, `canJoin`); the greedy player picks one of each, the strongest copy first, and auto-place fields them; a roster of two
   kinds fields two; an old save with two of a kind fielded loads and the extra copy goes back to the bench; an army played by the greedy player
-  never fields two of a kind; the Last Stand's eight are one of each.
+  never fields two of a kind.
 - Changed to the owner's rule (each fixture fielded two of a kind on purpose or by accident):
   - `test/run.test.ts`: "grade raises hp and attack in the fight" puts its two knights on boards of their own; "squad is capped at five" uses
     seven kinds, not seven knights.
   - `test/equipment.test.ts`: "faster blows, crits and longer reach" sets a Ranger beside the Archer, not a second Archer.
   - `test/autoplay.test.ts`: "auto-deploy is legal on every board" expects the squad to be the smaller of five and the roster's kinds.
   - `test/starter.test.ts`: "the first run works with any pack" expects a second hire of the same kind to be refused on the field.
-  - `test/calamity.test.ts`: "the squad takes ten" and "the cursed mirror's clone is a guest" hire distinct kinds (their lists had a second
-    knight or archer); "the cursed mirror" expects the clone to take its original's place in the squad, the original to sit out (`canJoin`,
-    the greedy player) and to come back when the clone goes.
   - `test/difficulty.test.ts`: "Mythic is still not a first-try clear at level 100" takes six saves, not three (the bar, 1.5 tries, is as it
     was): the Golem Forge's first three saves took 2, 1 and 1 tries (1.33), over eight saves 2.63 (2.25 before).
   - `test/fixtures/ailment-logs.json` and `test/fixtures/spells-identity.json`: the `army` and `daily` scenario hashes re-recorded (the greedy
-    player fields one of each), and `daily` again for `DAILY_START` 0.565; every other scenario, the Last Stand's included, keeps its hash.
+    player fields one of each), and `daily` again for `DAILY_START` 0.565; every other scenario keeps its hash.
 
 ## Tools and pictures
 
 `tools/one-of-each/` (`run.mjs`, `pace.ts`: the starter packs' cells; `mythic.ts`: the Mythic check over more saves; `shots.mjs`: the browser
-check). Pictures `docs/samples/one-of-each-{bench,refused,swap,merge,mirror}-{393x852,360x780,412x915}.png` and `one-of-each-held-393x852.png`.
+check). Pictures `docs/samples/one-of-each-{bench,refused,swap,merge}-{393x852,360x780,412x915}.png` and `one-of-each-held-393x852.png`.
 
 ## The owner's answers
 
-1. New saves: leave them hard (no easing). 2. The daily and Mythic: retuned back into their targets (above). 3. The cursed mirror: the clone
-replaces its original for its two floors (above); the original's bench card says **Sits out**, and dropping it on the clone says "Kwame sits
-out while the mirror's clone stands in" (`sitOutWords`). The event's text says the clone takes the hero's place.
+1. New saves: leave them hard (no easing). 2. The daily and Mythic: retuned back into their targets (above). 3. (An answer about an event of a mode since
+removed.)

@@ -40,7 +40,7 @@ async function open(w, h) {
     if (sessionStorage.getItem('ua-set')) return;
     sessionStorage.setItem('ua-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1500, stones: 5, unlocked: owned, party: owned.slice(0, 5), chapel: true, xp: Object.fromEntries(owned.map((k) => [k, 40000])), bestStage: 14, tower: 9, satchel: { bandage: 3, elixir: 1 }, satchelPick: { bandage: 1 }, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'tower', 'castle', 'calamity'] }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1500, stones: 5, unlocked: owned, party: owned.slice(0, 5), chapel: true, xp: Object.fromEntries(owned.map((k) => [k, 40000])), bestStage: 14, tower: 9, satchel: { bandage: 3, elixir: 1 }, satchelPick: { bandage: 1 }, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'castle'] }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, ALL);
@@ -92,16 +92,14 @@ for (const [w, h] of SIZES) {
     await page.evaluate(() => { document.getElementById('ask').hidden = true; });
   }
   if (ONLY.includes('buttons')) {
-    // (the result card's Next stage, the campaign dispatch's Return and the Calamity's Return home and altar help, which a fresh save does
-    // not reach: each button built as its screen builds it, in a frame of the page's own CSS)
+    // (the result card's Next stage and the campaign dispatch's Return, which a fresh save does not reach: each button built as its
+    // screen builds it, in a frame of the page's own CSS)
     await page.evaluate(() => {
       const box = document.createElement('div');
       box.id = 'uaCheck';
       box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b130f;display:flex;flex-direction:column;gap:18px;padding:24px 16px;';
       box.innerHTML = '<div id="result" style="position:static;display:block"><div class="row"><button id="next" class="primary">Next stage</button></div></div>'
-        + '<div id="autoSum" style="position:static;display:block"><button id="asumOk" type="button" class="primary">Return to Armies</button></div>'
-        + '<div id="towerMap" style="position:static;display:block"><div class="dmTop" style="display:flex;justify-content:space-between;align-items:center"><div><p class="dmEyebrow">The Calamity · Region 2 / 6</p><h2>The Ashen Reach</h2></div><button class="dmClose" aria-label="Return home">×</button></div>'
-        + '<div class="dmAltarVeil" style="position:relative;height:120px"><div class="riftAltar" style="position:relative;height:120px;border:1px solid #6b5a33"><button class="altarInfo" aria-label="How the altar works">ⓘ</button></div></div></div>';
+        + '<div id="autoSum" style="position:static;display:block"><button id="asumOk" type="button" class="primary">Return to Armies</button></div>';
       document.body.append(box);
     });
     await page.waitForTimeout(800);

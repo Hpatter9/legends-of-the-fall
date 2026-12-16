@@ -18,7 +18,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     sessionStorage.setItem('fs-set', '1');
     localStorage.clear();
     const rec = { clears: 1, best: 15, tries: 1 };
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, stones: 30, unlocked: owned, party: owned, pulls: 0, dry: 0, dryMythic: 0, chapel: true, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, unlock: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, 2000])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: { orcs: rec, undead: rec, beasts: rec, wildwood: rec }, armySeen: [], stash: [], formations: { 'army:orcs': 'wall' }, opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'] }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, stones: 30, unlocked: owned, party: owned, pulls: 0, dry: 0, dryMythic: 0, chapel: true, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, unlock: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, 2000])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: { orcs: rec, undead: rec, beasts: rec, wildwood: rec }, armySeen: [], stash: [], formations: { 'army:orcs': 'wall' }, opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'] }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, party);

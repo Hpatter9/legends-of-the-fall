@@ -7,19 +7,19 @@ re-tuned so they stay winnable.
 
 ### What a boss does now (`src/sim/bossAttacks.ts`)
 
-Every boss has one or two **signature attacks** (`SIGNATURES`, by fighter id): the nine armies' mid-bosses one, their last bosses, the three
-Wildwood bosses and the six Calamity guardians two (alternated). That covers the daily (its bosses are the early armies' mid and last
-bosses), the Last Stand (its boss bands are `BOSS_BANDS`) and the old boss stages. 25 bosses, 42 attacks, each with its own name and a rage
+Every boss has one or two **signature attacks** (`SIGNATURES`, by fighter id): the nine armies' mid-bosses one, their last bosses and the three
+Wildwood bosses two (alternated). That covers the daily (its bosses are the early armies' mid and last
+bosses) and the old boss stages. 19 bosses, 30 attacks (six more bosses with twelve attacks went with the map mode since removed, `calamity-gone.md`), each with its own name and a rage
 name, an element (its look) and a rider:
 
 | Shape | What it strikes | Bosses |
 |---|---|---|
-| `slam` | a square round the heroes' thickest crowd in reach (or round the boss) | Orc Chieftain, Orc Warlord, Boar King, Thorn Warden, Horned Ogre, Oni King, Gorvak, Hrungar |
-| `ring` | a quake ring round the boss; its feet are safe when the ring starts at 2 | Orc Warlord, Thorn Warden, Minotaur Champion, Horned Ogre, Oni King, Gorvak, the Thorn Warden of the Calamity |
-| `line` | a breath or a charge from the boss down the way it faces, 1 or 3 wide | Alpha Werewolf, Boar King, Wood Raider, Grove Spearlord, Gorgon Queen, Minotaur Champion, Forge Titan, Hrungar, Karnok |
-| `cross` | beams down the boss's row and column | Lich King, Grove Spearlord, Nine-Tailed Fox, Sapphire Colossus, the Calamity's Thorn Warden, Vorgrath |
-| `rain` | a 3x3 blast on each of up to three heroes (spread) | Bone Captain, Wood Raider, Shaman King, Devil Leader, Demon Lord, Forge Titan, Malphas, Vorgrath |
-| `pull` | the heroes within reach dragged two tiles in as it gathers, then the square round it | Lich King, Demon Lord, Malphas, Karnok |
+| `slam` | a square round the heroes' thickest crowd in reach (or round the boss) | Orc Chieftain, Orc Warlord, Boar King, Thorn Warden, Horned Ogre, Oni King |
+| `ring` | a quake ring round the boss; its feet are safe when the ring starts at 2 | Orc Warlord, Thorn Warden, Minotaur Champion, Horned Ogre, Oni King |
+| `line` | a breath or a charge from the boss down the way it faces, 1 or 3 wide | Alpha Werewolf, Boar King, Wood Raider, Grove Spearlord, Gorgon Queen, Minotaur Champion, Forge Titan |
+| `cross` | beams down the boss's row and column | Lich King, Grove Spearlord, Nine-Tailed Fox, Sapphire Colossus |
+| `rain` | a 3x3 blast on each of up to three heroes (spread) | Bone Captain, Wood Raider, Shaman King, Devil Leader, Demon Lord, Forge Titan |
+| `pull` | the heroes within reach dragged two tiles in as it gathers, then the square round it | Lich King, Demon Lord |
 
 - **The windup is a real state.** The boss gathers for `CAST_MS` (0.9 s) and its tiles are marked for `WARN_MS` (2 s of battle time; the
   rage version 1.7 s): `Battle.warnings` (`BossWarning`: the tiles, from, at, rage) and a `bossSig` event (`warn`, then `land`, or `fizzle` if
@@ -28,9 +28,9 @@ name, an element (its look) and a rider:
   60% and 30% (`TURNS`), each once. Only with a hero within 6 tiles. A silenced boss lets none go.
 - **The rage version.** Once 40 s have passed since the boss first acted (`RAGE_MS`), its signatures come faster (cooldown x0.6), harder
   (x1.3) and a tile wider, under their rage names ("Red Tusk Cataclysm", "Crown of Endless Winter"...).
-- **The blow.** Every foe of the boss still on the tiles is struck (the Calamity's guardians at half, `SIG.CALAMITY`) for the boss's attack x the signature's `power` x `SIG.POWER` (0.85),
+- **The blow.** Every foe of the boss still on the tiles is struck for the boss's attack x the signature's `power` x `SIG.POWER` (0.85),
   less defence, but never less than `SIG.FLOOR` (20%) of the struck hero's health (x1.3 in rage): a great blow is always a great one,
-  whatever the levels. Then its rider (burn, poison, bleed, curse, stun, freeze, chill, or a shove). The Last Stand's king is never struck.
+  whatever the levels. Then its rider (burn, poison, bleed, curse, stun, freeze, chill, or a shove).
 - **Deterministic.** No stream is drawn from: the targets are a fixed order, a rain's spots a hash of the moment (`mixSeed`).
 - `BOSS_BIG.on` switches it all off (the identity tests and the tools use it); `BOSS_BIG.dodge` the heroes' stepping out.
 
@@ -50,7 +50,7 @@ name, an element (its look) and a rider:
 
 - **The marks** (`src/render/bossFx.ts`, hooked into `Fx.show` and `Fx.step`): each tile a dark red diamond with a bright edge, a red fill
   growing from its middle as the blow comes (`markLook`: eased, breathing a little, steady with the screen kept still, never blinking out),
-  in battle time (so with the fight's speed), and the attack's name over them. The Last Stand draws them too (its `Fx`).
+  in battle time (so with the fight's speed), and the attack's name over them.
 - **The cut-in** (`src/bossMoment.ts`, `src/bossBig.css`): a red and black band slashing in the other way from a hero's ultimate, the
   boss's whole figure from its sheet on the right facing in, its name (and ENRAGED) and the attack's name stamped in on the left, claw streaks
   rushing through it. Full (the Full ultimate scenes setting on and Auto off: `heldCut`): the fight and its effects are held for the band alone
@@ -62,7 +62,7 @@ name, an element (its look) and a rider:
 - **Sound**: `bossSlash` (the windup: a low growl swelling under a dark scrape) and `bossImpact` (a sub-deep boom with a grinding crack),
   both in `audioProcessors.ts` and `soundRules.ts`; targets -22 and -18 LUFS in `tools/audio-mix/targets.mjs` (their gains are first
   guesses, not yet measured with `tools/audio-mix/measure.mjs`).
-- Not done: the Last Stand has no cut-in band (its marks, name and blow are drawn); the boss figure in the band is its sprite from the pack
+- Not done: the boss figure in the band is its sprite from the pack
   (no painted portraits exist for bosses).
 
 ### The re-tune
@@ -75,7 +75,7 @@ health they had (`SIG.HP`, in `addUnit` through `sigHp`; 80% was tried and made 
 `test/difficulty.test.ts` caught), the global power came down to 0.85 with a floor of 20% of the struck hero's health (28% was tried: it held the second army's Lich King
 out of the starting five's reach at level 22, `test/armies.test.ts`, and cut the daily to 63%), the rains to three blasts a little softer, the
 pulls a little softer, and the Yokai's, the Golem Forge's, the Ogre Clans' and the Bone Captain's signatures softer again (their own attack is
-the game's biggest, or the party at level 8 the weakest). The Calamity's guardians strike at half (`SIG.CALAMITY`).
+the game's biggest, or the party at level 8 the weakest).
 
 Normal, 48 attempts a cell: clear % of a single run (the share of lost runs that fell on a boss wave), boss waves won of those reached:
 
@@ -128,16 +128,10 @@ The higher tiers (12 attempts a cell, the maxed castle, levels 45, 65, 85, 100),
 the late armies.) The higher tiers, whose bosses turn and surge, feel it more than Normal: Legendary and Mythic on the Undead, the Labyrinth,
 the Ogre Clans and the Infernal Host lose 15 to 40 points of single-run clears, a try or two more for a strong party.
 
-**The Calamity** (`node tools/boss-big/run.mjs calamity [--off] --seeds 100`, the greedy player's whole run): 1 of 100 cleared before, 1 of
-100 after (with the guardians at half, `SIG.CALAMITY`; at 0.7, 0 of 100); the lost runs fell on the same maps (mean 1.45 before, 1.43 after).
-
-The daily (`node tools/boss-big/run.mjs daily [--off]`, 60 dates, a fresh save's starting five) and the Last Stand
-(`node tools/boss-big/run.mjs stand [--off]`):
+The daily (`node tools/boss-big/run.mjs daily [--off]`, 60 dates, a fresh save's starting five):
 
 - **Daily** (60 dates, a fresh save's starting five at level 1): with the two hearts 80% cleared before, 68% after (hearts spent a run 0.67
   to 0.90); with none, 62% to 50%. The weakest party in the game feels the floor most.
-- **Last Stand** (8 runs a row, the party of eight, no castle): the wave the king fell, median (mean): level 20, 11 (10.5) before and 10
-  (10.8) after; level 60, 20 (19.8) and 20 (18.1). Its bosses come every fifth wave among many foes, so it hardly moves.
 
 ### Files
 
@@ -151,11 +145,8 @@ The daily (`node tools/boss-big/run.mjs daily [--off]`, 60 dates, a fresh save's
   and the rage; determinism; a fight with no boss never marks a tile; the switch), `test/boss-big-look.test.ts` (the hold, the marks, the
   bursts, the sounds). `test/spells-identity.test.ts` and `test/ailments-identical.test.ts` check every scenario with the signatures switched
   off (as recorded); `spells-identity` also checks that with them on every scenario without a boss still plays as recorded, and that only
-  `bosses`, `armyFoes`, `army`, `daily` and `stand` move (nothing re-recorded).
-- `test/calamity.test.ts`: the XP-pace test of a full Calamity clear runs with the signatures off (the bot clears 1 seed in 100 either way;
-  which one is chance), and `test/stand.test.ts`'s leash holds because a Last Stand hero at its post dodges only within its leash and is not
-  dragged or shoved off it by a signature.
-- Tools: `tools/boss-big/run.mjs` (bundles and runs one of the folder's tools), `measure.ts`, `daily.ts`, `stand.ts`, `calamity.ts`, `curve.ts`
+  `bosses`, `armyFoes`, `army` and `daily` move (nothing re-recorded).
+- Tools: `tools/boss-big/run.mjs` (bundles and runs one of the folder's tools), `measure.ts`, `daily.ts`, `curve.ts`
   (the armies test's level curve), `switch.ts` (`--off`, `--nododge`, `--floor`, `--hp`),
   `shots.mjs` (the screenshots).
 - Screenshots (`docs/samples/`, taken by `tools/boss-big/shots.mjs` on its own clock, the party at level 40 against each army's last boss):

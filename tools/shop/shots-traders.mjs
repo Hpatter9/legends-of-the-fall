@@ -1,5 +1,5 @@
-// Screenshots of the visiting traders at 393x852 (docs/samples/shop-caravan.png, shop-gloaming.png). Run after `npm run web`.
-// The save's seed is chosen so the caravan comes today, and a guardian has just fallen so the Dealer is here too.
+// Screenshots of the visiting trader at 393x852 (docs/samples/shop-caravan.png). Run after `npm run web`.
+// The save's seed is chosen so the caravan comes today.
 //   node tools/shop/shots-traders.mjs [port]
 import { serve, boot } from './lib.mjs';
 const port = Number(process.argv[2] ?? 8943);
@@ -15,15 +15,11 @@ const click = async (page, sel, text) => {
   await page.evaluate(([sel, text]) => { const e = [...document.querySelectorAll(sel)].find((x) => !text || x.textContent.includes(text)); e?.click(); }, [sel, text]);
   await page.waitForTimeout(900);
 };
-const { page, errors } = await boot(browser, port, 393, 852, { seed, stall: { day: 0, sold: {}, spent: 4600, guardians: 1, dealerDue: true } });
+const { page, errors } = await boot(browser, port, 393, 852, { seed, stall: { day: 0, sold: {}, spent: 4600 } });
 await page.screenshot({ path: 'docs/samples/shop-traders-camp.png' });
 await page.evaluate(() => window.__game.home.tavern.shop?.onStall());
 await click(page, '.hsTab', 'Caravan');
 await page.screenshot({ path: 'docs/samples/shop-caravan.png' });
-await click(page, '.hsTab', 'Gloaming');
-await page.screenshot({ path: 'docs/samples/shop-gloaming.png' });
-await click(page, '.hsWare');
-await page.screenshot({ path: 'docs/samples/shop-gloaming-page.png' });
 console.log('errors', errors);
 await browser.close();
 srv.close?.();

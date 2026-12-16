@@ -13,11 +13,11 @@ wait for level 30 like the other 37.
 ## The rules
 
 - **Level.** A fight carries the level a hero fights at: `Boost.level`, set by `gradeBoost` (a hero kind's *lasting* level, 1 to 30)
-  and by `localBoost` (the spire's and Calamity's *in-run* level, capped at 30 since `balance-pass.md`). `addUnit` stores it on `Unit.level` (absent is 1).
+  and by `localBoost` (the spire's *in-run* level, capped at 30 since `balance-pass.md`). `addUnit` stores it on `Unit.level` (absent is 1).
   An ultimate with an `unlock` level (`ULT_LEVEL` = 30 for the 37 new ones) does not charge, does not show its meter and does not go
   off below it (`ultimateOf(unit)` is the one place that decides; `tryCast`, `gain`, `ultimateReady` and the unit's bars read it).
-  All 45 carry `unlock: ULT_LEVEL` (the first eight's are gated copies, made in `heroUltimates`). In the spire and Calamity the in-run level counts, so they
-  unlock at in-run level 30 there.
+  All 45 carry `unlock: ULT_LEVEL` (the first eight's are gated copies, made in `heroUltimates`). In the spire the in-run level counted, so they
+  unlocked at in-run level 30 there.
 - **Foes never take a hero's ultimate.** `ultimateOf` returns nothing for a foe whose ultimate has an `unlock`, so a boss whose
   second phase borrows a hero's skill by name (`bossPhases.ts`: Boar King and the Minotaur's skill, forest boss 3 and the Satyr's)
   does not borrow the ultimate too; the bosses are as they were. The foes that share one of the first eight's kits (the Gorgon Queen,
@@ -159,8 +159,8 @@ ultimates may weigh in all is set by that, not by how big they look.
 
 The Labyrinth's drop of 0.8 is the one above the 0.5 asked for; the rest are 0.3 or less (the party there is level 17 to 19, every hero past the unlock). The first
 tuning, where every hero's ultimate was strong and fired often, took 1.8 tries off the Wildwood and 1.5 off the Labyrinth; the state before this one (ultimates twice as
-frequent, `Meter` floor 1.0) was 0.8 on the Wildwood and 0.8 on the Labyrinth. The spire (`--tower`) and Calamity (`--calamity`) are as before within the tools' noise:
-their heroes seldom reach in-run level 15 (mean level at the end 4 and 8).
+frequent, `Meter` floor 1.0) was 0.8 on the Wildwood and 0.8 on the Labyrinth. The spire (`--tower`) is as before within the tools' noise:
+its heroes seldom reach in-run level 15 (mean level at the end 4 and 8).
 
 At levels 20 and 30 (informational, not held by a test, and noisier than the table above: 12,000 fights at stage 29 and 37) the same heroes sit at the two ends (largest lifts
 4.1 at level 20 and 5.0 at level 30, against a sample noise of about 1.4), so no hero jumps ahead as the level grows.
@@ -174,4 +174,4 @@ second phase borrows a hero's skill (Boar King, the grove boss) does not borrow 
 `test/talents.test.ts`: the capstone check is for the first eight (whose trees were written around an ultimate). `test/more-heroes.test.ts`: every second-wave hero has one.
 
 
-**Gated, and the Labyrinth and Calamity retuned:** see `balance-pass.md`.
+**Gated, and the Labyrinth retuned:** see `balance-pass.md`.

@@ -102,7 +102,7 @@ battleTap.fn = (b, events) => {
       if (e.killed) seen.killed++;
     } else if (e.kind !== 'hit') from = -1;
   }
-  if (SPELLS && b.stand === undefined) answer(b, events);
+  if (SPELLS) answer(b, events);
 };
 
 const pct = (n: number, d: number) => (d ? ((100 * n) / d).toFixed(0) : '-').padStart(4);

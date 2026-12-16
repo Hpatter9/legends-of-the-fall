@@ -4,8 +4,7 @@
 // and the reward reads as the tease.
 //
 // - **The Thing at the Fold** (Old Maud, a shepherd): opens with the Beast Packs cleared, where the Werewolf used to be earned. Vuk.
-// - **A Sellsword in Chains** (Brannock, the turnkey): opens with the Last Stand open and three armies cleared; the Dread Pirate used to
-//   come at wave 20 of the Last Stand, and the tale asks for wave 10 of it. Harrow.
+// - **A Sellsword in Chains** (Brannock, the turnkey): opens with three armies cleared and asks for twenty army waves won. Harrow.
 // - **The Iron Pilgrim** (Edda Coalbrook, a forge-hand): opens with the Golem Forge cleared, and asks for its waves on Hard, as the
 //   Juggernaut's old milestone did. Kerem.
 //
@@ -14,12 +13,12 @@
 //   earned). Vesper.
 // - **The Pawned Blade** (Ottilie Marsh, a pawnbroker): opens with the Infernal Host cleared, asks for its waves on Hard. Aram.
 // - **The Banner in the Mist** (Kiku, a lantern-seller): opens with the Yokai Night Parade cleared, asks for its waves on Elite. Hideo.
-// - **The Second Throne** (Master Fenwick, the herald): opens with the Last Stand open and six armies cleared, asks for wave 30 of it
-//   and the line held three times (the Tyrant came at wave 40). Edmund.
-// - **Yesterday's Visitor** (Hesper Tock, a clockmaker): opens with the Calamity open, asks for two guardians felled on its fourth map or
-//   later (the Time Witch came with a Calamity cleared). Adaeze.
-// - **The Scorched Eyrie** (Wren Halloway, a falconer): opens with a Calamity cleared at ascension 1, asks for two more clears (the
-//   Queen Dragoon came at ascension 3). Tiziri.
+// - **The Second Throne** (Master Fenwick, the herald): opens with six armies cleared, asks for three army boss waves on Hard or harder
+//   and three daily challenges cleared. Edmund.
+// - **Yesterday's Visitor** (Hesper Tock, a clockmaker): opens with five armies cleared, asks for four army boss waves on Hard or harder
+//   (it asked for the Calamity's deep guardians until CALAMITY-GONE: what it asked while the Calamity was hidden is its own now). Adaeze.
+// - **The Scorched Eyrie** (Wren Halloway, a falconer): opens with six armies cleared and an Elite clear, asks for two armies cleared on
+//   Elite (it asked for Calamity clears at an Ascension until CALAMITY-GONE, as the Visitor's). Tiziri.
 // - **The Fallen Star** (Ivy Penhallow, the bestiary's keeper): opens with a third of the bestiary met (the Great Sage came at half).
 //   Seydou.
 //
@@ -72,15 +71,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleChainsWorth',
     title: 'A Sellsword in Chains, I: His Keep',
     giver: 'gaoler',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 3 }] },
-    text: 'Reach wave 10 of the Last Stand',
+    needs: { kind: 'armies', n: 3 },
+    text: 'Win 20 army waves',
     offer: [
       'We fished a man out of the moat. Wet through, chained at the wrists, and swearing he is a captain.',
-      'He says he will fight for his keep, if we show him the keep is worth fighting for. Hold the Last Stand a while and let him watch from the grate.',
+      'He says he will fight for his keep, if we show him the keep is worth fighting for. Win twenty waves in the field and let him tally them from the grate.',
     ],
-    going: 'He keeps score through the grate. He is very rude about the archers.',
+    going: 'He tallies through the grate on a bent spoon. He is very rude about the archers.',
     done: ['He watched the lot. He has stopped calling us landlubbers and started calling us "the lads". I think that is worse.'],
-    goal: { kind: 'standWave', n: 10 },
+    goal: { kind: 'wavesWon', n: 20, mode: 'army' },
     reward: { crowns: 200, stones: 2 },
     mood: 'funny',
   },
@@ -88,7 +87,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleChainsCrew',
     title: 'A Sellsword in Chains, II: His Old Crew',
     giver: 'gaoler',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 3 }] },
+    needs: { kind: 'armies', n: 3 },
     after: 'taleChainsWorth',
     text: 'Fell 40 skeletons',
     offer: [
@@ -105,7 +104,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleChainsTide',
     title: 'A Sellsword in Chains, III: The Tide in the Moat',
     giver: 'gaoler',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 3 }] },
+    needs: { kind: 'armies', n: 3 },
     after: 'taleChainsCrew',
     text: 'Win the quest battle The Tide in the Moat (a hero of yours must fight)',
     offer: ['Spring tide tonight. The moat comes up to the grates. He says that is when they will come up with it, and he says, would we mind awfully not letting them have him.'],
@@ -310,15 +309,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleThroneSummons',
     title: 'The Second Throne, I: A Summons',
     giver: 'herald',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 6 }] },
-    text: 'Reach wave 30 of the Last Stand',
+    needs: { kind: 'armies', n: 6 },
+    text: 'Win 3 Hard or harder army boss waves',
     offer: [
-      'Ahem. There is a second throne in the throne room. Nobody carried it in. It was simply there on Tuesday, with someone sitting on it, passing sentence on the foes as they come through the breach.',
-      "Sentences such as 'guilty' and 'very guilty'. Hold the Last Stand long enough for the court to sit in full session, would you?",
+      'Ahem. There is a second throne in the throne room. Nobody carried it in. It was simply there on Tuesday, with someone sitting on it, passing sentence on the foes as they are brought in.',
+      "Sentences such as 'guilty' and 'very guilty'. Bring the court three warlords on Hard or worse, so that it may sit in full session, would you?",
     ],
     going: "The occupant of the second throne has asked to be announced. I asked for a name. The answer was 'in due course'.",
-    done: ['Thirty waves, and the court is impressed. The occupant says the defence was competent but untidy, and has issued a summons to every foe that got through.'],
-    goal: { kind: 'standWave', n: 30 },
+    done: ['Three warlords brought low, and the court is impressed. The occupant says the prosecution was competent but untidy, and has issued a summons to every foe still at large.'],
+    goal: { kind: 'bossDown', n: 3, mode: 'army', tier: 1 },
     reward: { crowns: 600, stones: 4 },
     mood: 'funny',
   },
@@ -326,16 +325,16 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleThroneContempt',
     title: 'The Second Throne, II: Contempt of Court',
     giver: 'herald',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 6 }] },
+    needs: { kind: 'armies', n: 6 },
     after: 'taleThroneSummons',
-    text: "Hold the line at an act's end 3 times",
+    text: 'Clear 3 daily challenges',
     offer: [
-      'The occupant says the keep keeps running for the stairs at the end of every act, which is contempt of court. Hold the line instead.',
-      'Three times, and the matter is closed. It was said in a voice that closes most matters.',
+      'The occupant says the keep keeps skipping the day\'s business, which is contempt of court. Attend the daily docket instead.',
+      'Three sittings, and the matter is closed. It was said in a voice that closes most matters.',
     ],
-    going: 'I have been made to read out the charges against the Orc Warband. It took the whole afternoon.',
+    going: 'The docket is posted each morning. The occupant has not once been seen to blink at it.',
     done: ['The line was held and the court is satisfied. Now everyone it sentenced has appealed, all together, by coming back with an army. The occupant says this is unheard of, and also exactly what was expected.'],
-    goal: { kind: 'holdLine', n: 3 },
+    goal: { kind: 'clearDaily', n: 3 },
     reward: { crowns: 700, chest: 'silver' },
     mood: 'funny',
   },
@@ -343,11 +342,11 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleThroneAppeal',
     title: 'The Second Throne, III: The Appeal',
     giver: 'herald',
-    needs: { kind: 'all', of: [{ kind: 'mode', mode: 'tower' }, { kind: 'armies', n: 6 }] },
+    needs: { kind: 'armies', n: 6 },
     after: 'taleThroneContempt',
     text: 'Win the quest battle The Appeal (a hero of yours must fight)',
     offer: [
-      'The appeal is heard tonight, in the throne room. The occupant will sit, the appellants will come through the breach, I am to announce them, and you are to stand in between.',
+      'The appeal is heard tonight, in the throne room. The occupant will sit, the appellants will come in at the doors, I am to announce them, and you are to stand in between.',
       "I am asked to put it exactly so: 'the keep is summoned to give evidence'.",
     ],
     going: 'The second throne has been polished. I did not know a throne could be polished that menacingly.',
@@ -365,15 +364,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleClockStopped',
     title: "Yesterday's Visitor, I: The Stopped Clocks",
     giver: 'clock',
-    needs: { kind: 'mode', mode: 'calamity' },
-    text: 'Fell 2 Calamity guardians on the fourth map or a later one',
+    needs: { kind: 'armies', n: 5 },
+    text: 'Win 4 Hard or harder army boss waves',
     offer: [
       'Every clock in my shop stopped at a quarter past three this morning. Then a lady came in, thanked me for mending her watch, and left. I have not mended her watch. I have never seen her watch.',
-      "She said she would be back yesterday. She also said the Calamity's guardians have been eating the hours, and could someone see to the deep ones, please.",
+      'She said she would be back yesterday. She also said the great warlords have been eating the hours, and could someone see to four of the hard ones, please.',
     ],
     going: 'The clocks have started again, but backwards, and only the cuckoo seems to mind.',
-    done: ['The guardians are down and the clocks run forwards, mostly. The lady came in this morning and paid for a repair I have not done yet. She says the thing that eats hours has noticed her, and is coming to the shop.'],
-    goal: { kind: 'calGuardian', n: 2, map: 4 },
+    done: ['The warlords are down and the clocks run forwards, mostly. The lady came in this morning and paid for a repair I have not done yet. She says the thing that eats hours has noticed her, and is coming to the shop.'],
+    goal: { kind: 'bossDown', n: 4, mode: 'army', tier: 1 },
     reward: { crowns: 700, stones: 4 },
     mood: 'mysterious',
   },
@@ -381,7 +380,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleClockHour',
     title: "Yesterday's Visitor, II: The Hour Out of Place",
     giver: 'clock',
-    needs: { kind: 'mode', mode: 'calamity' },
+    needs: { kind: 'armies', n: 5 },
     after: 'taleClockStopped',
     text: 'Win the quest battle The Hour Out of Place (a hero of yours must fight)',
     offer: [
@@ -403,15 +402,15 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleEyrieAsh',
     title: 'The Scorched Eyrie, I: Feathers and Ash',
     giver: 'falconer',
-    needs: { kind: 'ascension', n: 1 },
-    text: 'Clear a Calamity whole twice',
+    needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
+    text: 'Clear an army on Elite or harder twice',
     offer: [
       'My hawks will not fly. There is smoke on the high crags above the keep, and every morning I find scales on the mews roof the size of my hand.',
-      "Something is nesting up there that the birds are afraid of, and the Calamity's rift keeps stirring it. Close the rift a couple of times and let the crags settle.",
+      'Something is nesting up there that the birds are afraid of, and the hardest armies keep stirring it. Break two of them on Elite or worse and let the crags settle.',
     ],
     going: 'A shadow went over the mews at noon, very big and very low. The hawks bowed. I did not know hawks could bow.',
-    done: ['The rift is quiet and the smoke has thinned. There is a rider up on the crags with the thing in the nest. She waved to me, and I waved back. Then the ogres came up the mountain with nets.'],
-    goal: { kind: 'calClear', n: 2 },
+    done: ['The armies are broken and the smoke has thinned. There is a rider up on the crags with the thing in the nest. She waved to me, and I waved back. Then the ogres came up the mountain with nets.'],
+    goal: { kind: 'clearArmy', n: 2, tier: 2 },
     reward: { crowns: 800, stones: 5 },
     mood: 'mysterious',
   },
@@ -419,7 +418,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleEyrieNets',
     title: 'The Scorched Eyrie, II: The Net-Men',
     giver: 'falconer',
-    needs: { kind: 'ascension', n: 1 },
+    needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
     after: 'taleEyrieAsh',
     text: "Fell 40 of the Ogre Clans' foes",
     offer: [
@@ -436,7 +435,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     id: 'taleEyrieNest',
     title: 'The Scorched Eyrie, III: The Nest',
     giver: 'falconer',
-    needs: { kind: 'ascension', n: 1 },
+    needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
     after: 'taleEyrieNets',
     text: 'Win the quest battle The Scorched Eyrie (a hero of yours must fight)',
     offer: [

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardTimes, drawOrder, HEROES_AFTER_MS, HEROES_AT_ONCE_MS, shardTotals } from '../src/render/summonRules';
+import { drawOrder, HEROES_AFTER_MS, HEROES_AT_ONCE_MS, shardTotals } from '../src/render/summonRules';
 import type { Pull } from '../src/sim/meta';
 
 // SUMMON-SHOW (the owner: "Have the tarot cards, shards only show first. Then after that the unlocked heroes can show."):
@@ -40,12 +40,7 @@ test('a single draw keeps working: one card, or one hero held', () => {
   assert.deepEqual(drawOrder([hero('h')]), { cards: [], heroes: [0], held: 0, heroesAfter: HEROES_AT_ONCE_MS });
 });
 
-test('the shard cards turn one after another, quickly', () => {
-  const t = cardTimes(10);
-  assert.equal(t.length, 10);
-  for (let i = 1; i < t.length; i++) assert.ok(t[i] > t[i - 1]);
-  assert.ok(t[9] < 2000, 'ten cards turn within two seconds');
-});
+// (SUMMON-FLIP, the owner's rule changed: no card turns by itself, so the cards' own timing (`cardTimes`) is gone: test/summon-flip.test.ts)
 
 test('the shard totals list each hero once, its whole share and its bar after the last card', () => {
   const got = [shard('a', 1, 4, 15), shard('r', 2), hero('h'), shard('a', 1, 5, 15), { ...shard('t', 0), crowns: 40 }, shard('h', 1, 14, 15), shard('r', 1)];

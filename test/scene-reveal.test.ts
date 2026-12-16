@@ -1,3 +1,4 @@
+// (CALAMITY-GONE: the Calamity's opening and end, and their cards (the Calamity, Ascension), went with it)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENES, SCENE_ORDER } from '../src/sim/sceneScripts';
@@ -8,18 +9,6 @@ import { ALL_HEROES } from '../src/sim/units';
 import { EIDOLON_IDS } from '../src/sim/eidolons';
 
 const fresh = (): Meta => newMeta(7);
-
-test('the Calamity opening ends on its card once the Calamity is open, and not before', () => {
-  const m = fresh();
-  assert.equal(revealOf('calamityOpens', m), null);
-  m.opened = ['calamity'];
-  const c = revealOf('calamityOpens', m)!;
-  assert.equal(c.label, 'Unlocked');
-  assert.equal(c.name, 'The Calamity');
-  assert.match(c.where, /Battle tab/);
-  assert.deepEqual(c.go?.to, { to: 'calamity' });
-  assert.equal(c.art.kind, 'portal');
-});
 
 test("an army's last-stand film reveals the army it opens, only when the save has it open", () => {
   const m = fresh();
@@ -33,16 +22,7 @@ test("an army's last-stand film reveals the army it opens, only when the save ha
   assert.equal(revealOf(`clear:${ARMIES[ARMIES.length - 1].id}`, { ...m, opened: ARMIES.map((a) => a.id) }), null);
 });
 
-test("the Calamity's end reveals Ascension after a first clear", () => {
-  const m = fresh();
-  assert.equal(revealOf('calamityEnds', m), null);
-  (m as { calamity?: unknown }).calamity = { clears: 1, best: 6 };
-  const c = revealOf('calamityEnds', m)!;
-  assert.equal(c.name, 'Ascension 1');
-  assert.match(c.line, /crowns x1\.2/);
-});
-
-test('a castle film reveals its building once raised; the chapel reveals the spellbook', () => {
+test('a castle film reveals its building once raised; the chapel reveals itself and its rooms (the King page is open from the start)', () => {
   const m = fresh();
   assert.equal(revealOf('castle:treasury', m), null);
   m.castle.treasury = 1;
@@ -53,8 +33,10 @@ test('a castle film reveals its building once raised; the chapel reveals the spe
   assert.equal(revealOf('castle:chapel', m), null);
   m.chapel = true;
   const ch = revealOf('castle:chapel', m)!;
-  assert.equal(ch.name, 'The Spellbook');
-  assert.deepEqual(ch.go?.to, { to: 'spells' });
+  assert.equal(ch.name, 'The Chapel');
+  assert.match(ch.line, /Vigil/);
+  assert.doesNotMatch(ch.line, /spell/i);
+  assert.deepEqual(ch.go?.to, { to: 'castle' });
 });
 
 test("an awakening film reveals the hero's passive, with no button (the awakening panel is already open)", () => {
@@ -78,11 +60,10 @@ test('an Eidolon reveal (for the quest chains) shows only once it is bound', () 
 
 test('films that reveal nothing end as before; every reveal names a known thing', () => {
   const m = fresh();
-  for (const id of ['opening', 'gorvak', 'firstLoss', 'elite', 'mythic', `intro:${ARMIES[0].id}`]) if (SCENES[id]) assert.equal(revealOf(id, m), null, id);
+  for (const id of ['opening', 'firstLoss', 'elite', 'mythic', `intro:${ARMIES[0].id}`]) if (SCENES[id]) assert.equal(revealOf(id, m), null, id);
   // (a save with everything open: every film that names a reveal gives a full card)
   const all = fresh();
-  all.opened = ['calamity', ...ARMIES.map((a) => a.id)];
-  (all as { calamity?: unknown }).calamity = { clears: 1, best: 6 };
+  all.opened = ARMIES.map((a) => a.id);
   for (const k of Object.keys(all.castle)) (all.castle as Record<string, number>)[k] = 1;
   all.chapel = true;
   all.awakened = Object.fromEntries(ALL_HEROES.map((k) => [k, 1]));

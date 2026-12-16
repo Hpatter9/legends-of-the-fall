@@ -40,9 +40,8 @@ const HIRE_EXTRA = 10;
 export const isGuest = (h: Owned | undefined): boolean => !!h?.guest;
 /** The run's guest, if it has one (at most one). */
 export const guestOf = (run: Run): Owned | undefined => run.roster.find((h) => h.guest);
-/** Whether a run may meet a guest: an army run or the daily, the runs the passing cart comes to (the Calamity hires from all heroes and
- *  fields ten already; a quest battle's cast is its story's). */
-export const guestsHere = (run: Run): boolean => !run.tower && (run.mode?.kind === 'army' || run.mode?.kind === 'daily');
+/** Whether a run may meet a guest: an army run or the daily, the runs the passing cart comes to (a quest battle's cast is its story's). */
+export const guestsHere = (run: Run): boolean => run.mode?.kind === 'army' || run.mode?.kind === 'daily';
 
 /** The kinds a guest may be: heroes outside the run's party (its pool) and not on its roster, so it is never a twin of one of the party's
  *  own. Most are heroes the player may not own: the guest is a chance to field one. */

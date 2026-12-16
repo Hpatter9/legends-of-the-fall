@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the Calamity relic sets' icons (src/art/items/<id>.png, 16x16) from the DawnLike sheets, one tile each.
+"""Cuts the relic sets' icons (once the Calamity's, now the Eidolons') (src/art/items/<id>.png, 16x16) from the DawnLike sheets, one tile each.
 Usage: python3 tools/relic-icons.py [path to chronos-assets/DawnLike]  (default ../chronos-assets/DawnLike)"""
 import os, sys
 from PIL import Image

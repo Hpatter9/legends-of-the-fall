@@ -1,7 +1,7 @@
 // The fight camera's free look (FIGHT-FIXES; no Pixi, no DOM, so the tests can run them). The owner: "Don't lock camera in each wave. Allow free
 // movement and zooming during the wave." A finger drags the board, two pinch it and a mouse wheel turns the zoom, at any time in a fight; once
 // the player has moved or zoomed it, the camera is theirs (the follow and the effects' pushes leave it alone) until the next wave's deploy,
-// which frames the board afresh. The Last Stand's own camera (`standCam.ts`) works the same way.
+// which frames the board afresh.
 
 /** How far the player may zoom, in multiples of the layout's scale: out to a little past the whole board's width (`fit`), in to about four
  *  screen px to an art px (`scale` is the layout's own). */

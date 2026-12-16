@@ -9,7 +9,7 @@ twice in a long fight). Built on main 0.208.0 (ARMY-PACE): its army numbers are 
 
 The meter (`Unit.charge2`, `ULT_FILL` in `src/sim/heroKits.ts`) filled from damage dealt (16 a hero's own max health), damage taken (26) and
 time (0.55 a second), times each ultimate's `tuned.rate`: about 40 s from empty for an average hero. Fights are shorter than that (army waves
-18 to 38 s, the daily's 10 s, the Calamity's 16 s), so almost no ultimate fired (table below). The bot and the page's Auto already fire them (a
+18 to 38 s, the daily's 10 s), so almost no ultimate fired (table below). The bot and the page's Auto already fire them (a
 headless battle has `autoUlt` unset, which counts as on; auto-replay turns it on).
 
 ## The charge (heroes)
@@ -17,8 +17,6 @@ headless battle has `autoUlt` unset, which counts as on; auto-replay turns it on
 - **The meter starts part full.** `fight()` (`startKits` in `battle.ts`) calls `startUlt`: every placed hero whose ultimate is open starts at
   `ULT_FILL.START` (60), or what it carried from the run's last wave if more (`keepCharges`). Below level 30 nothing starts.
 - **It fills about 2.5 times as fast:** `DEALT` 40, `TAKEN` 64, `PER_SEC` 1.6 (were 16, 26, 0.55).
-- **The Last Stand fills at half pace** (`ULT_FILL.STAND` 0.5, set as the new optional `Unit.ultPace` on the Stand's heroes): it is one long
-  battle and the meter carries from wave to wave.
 - **Full strength.** No ultimate is weaker than on main: every `tuned.power` in `ultimates.ts` is main's or more. The ones raised (they were
   raised for parity in the first version, and stronger is allowed): Samurai 2.43 to 3.07, Kunoichi 0.76 to 3.07, Wizard 1.06 to 1.44, Ninja Monk
   1.64 to 3.07, Lightning Mage 0.57 to 1.24, Karasu 1.52 to 3.07, Yamabushi 2.53 to 3.07, Werewolf 1.72 to 3.05, Minotaur 2.32 to 2.85, Satyr
@@ -42,7 +40,7 @@ headless battle has `autoUlt` unset, which counts as on; auto-replay turns it on
 
 With full-strength ultimates firing once or twice a fight a level-30 team is far stronger (the hero sweep's even stage moved from 39 to 78),
 so the content fought with ultimates open was made tougher, measured against main 0.208.0. Nothing below level 30 moved: the first four
-armies' Normal, Hard and Elite, the fresh-save daily and the Calamity's first five maps are as they were.
+armies' Normal, Hard and Elite, and the fresh-save daily are as they were.
 
 | Where | Change (was) | Why |
 | --- | --- | --- |
@@ -57,8 +55,6 @@ armies' Normal, Hard and Elite, the fresh-save daily and the Calamity's first fi
 | Infernal Host `tierLift` | 2.97, 2.38, 0.76, 0.87 (1.55, 1.16, 1, 1) | as above |
 | Yokai Night Parade `tierLift` | 3.45, 2.76, 0.79, 0.67 (2.12, 1.6, 1.25, 1) | as above |
 | Golem Forge `tierLift` | 3.3, 2.5, 0.74, 0.73 (1.8, 1.34, 1.2, 1) | as above |
-| Last Stand `WAVE_GROWTH_LATE`, `WAVE_GROWTH_DEEP` (`stand.ts`) | 0.2, 0.29 (0.14, 0.35) | level 30's median wave back from 19 toward 14; the climb past wave 18 as steep |
-| Calamity `CAL_SCALE.final` (`calamity.ts`) | 1 (0.6) | the last map's fights (not its boss), the only map with heroes at 30: its boss share 36% back to 16% |
 | Daily `DAILY_ANSWER.ult` (`modes.ts`, new) | 0.17 more foe strength for each of the five at level 30+ (none) | a levelled save's clear rate back to about 70% |
 
 The XP stays as it was: `armyXpShare` also divides by the tier's `answer`, as it does by `tierLift` and the raised `start`
@@ -77,8 +73,6 @@ the bot does not carry the meter between waves, the page does):
 | Legendary lv 60 waves / bosses | 50 s / 0.05 / 0.40 | 7-12 s / 1.35 / 2.0 |
 | Mythic lv 100 waves / bosses | 38-50 s / 0.11 / 0.20 | 12 s / 1.72 / 2.3 |
 | Daily waves / boss, lv 30-50 | never / 0.00 / 0.01 | 3.5 / 6.6 s / 0.6 / 1.3 |
-| Last Stand waves, lv 30-60 | 14-15 s / 0.25 | 11-14 s / 0.37-0.44 |
-| Calamity fights / bosses | never / 0.00 / 0.03 | 5 s / 0.92 / 1.55 |
 
 **Parity** (`node tools/kits/tune.mjs <empty> 30 <stage> 12000`; `hero-balance-ultimates.test.ts` now plays stage 78):
 before (stage 39) average 52.7%, spread 11.2, none beyond 6, 9 beyond 4; after (stage 78) average 49.7%, spread 5.7, none beyond 4. After:
@@ -117,13 +111,6 @@ Mythic 9.0 / 12.2 at 100; Yokai Hard 2.8 / 2.8 at 70, Elite 15.3 / 12.3 at 70, L
 Hard 5.8 / 6.8 at 70, Elite 4.5 / 4.8 at 85, Legendary 11.3 / 7.3 at 85, Mythic 7.7 / 9.7 at 100; Labyrinth Elite 13.2 / 16.0 at 55,
 Legendary 10.3 / 12.0 at 70, Mythic 6.2 / 7.2 at 100. Without the answer every late Hard and Elite was a first-try clear at 55.
 
-**The Last Stand** (greedy median wave, `stand-balance`, 10 to 16 runs), levels 1, 10, 20, 30, 60, 100: before 4, 9, 10, 15, 22, 29 (25 at 100
-over 20 runs); the charge alone 19 at 30; after 4, 10, 11, 16, 20, 25 (the owner's targets about 4, 9, 10, 14, 20, 25).
-
-**The Calamity** (`npm run balance -- --no-tables --calamity --attempts 100`, share felling each map's boss): before 91 / 79 / 65 / 51 / 51 /
-16%; the charge alone 91 / 79 / 65 / 51 / 51 / 36%; after 91 / 79 / 65 / 51 / 51 / 16%. Raising the last boss's health (even x1.8) did not
-move it: the heroes now come through the last map's fights, which is where `final` acts.
-
 **The daily** (the scaled daily, 60 dates, the starting five at a level): cleared before 67% (level 30), 73% (level 50); the charge alone
 100% and 100%; after 70% and 75%. A fresh save (no hero at 30; `npm run daily-rate`, the 66% target) meets the daily as it was.
 
@@ -141,7 +128,7 @@ move it: the heroes now come through the last map's fights, which is where `fina
 
 ## Tools
 
-- `tools/ult-charge/run.mjs [saves] [--only armies,tiers,daily,stand,calamity]`: the ultimates table (and the daily's clear rate; `ULT=...`,
+- `tools/ult-charge/run.mjs [saves] [--only armies,tiers,daily]`: the ultimates table (and the daily's clear rate; `ULT=...`,
   `DAILYK=0.17` for tuning runs). It wraps `stepBattle` in its own bundle only.
 - `tools/army-pace/run.mjs` takes `TIERK=3:2.8,4:2.6` (a tier's hp and attack) for tuning runs; `tools/tries/run.mjs` too.
 - `tools/ult-charge/shots.mjs` (after `npm run web`): a level-30 wave, Auto off, run until a ring fills on its own, at 393x852, 360x780 and

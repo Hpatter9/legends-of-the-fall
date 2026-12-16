@@ -98,16 +98,16 @@ test('the lines under the party keep everything the old card said bar the levels
   assert.deepEqual(lines.map((l) => l.kind), ['drop', 'horn', 'found', 'fell', 'heart', 'bench', 'quest', 'quest']);
   assert.ok(!lines.some((l) => /Level up|Ultimate/.test(l.text)));
   assert.equal(lines[5].text, 'The bench trained: +12 XP each (3 heroes)');
-  assert.equal(lines[6].text, 'Quest complete: Slay the lich · return to the tavern');
+  assert.equal(lines[6].text, 'Quest complete: Slay the lich · claim it on the quest board');
   assert.equal(lines[7].text, 'Quest: Hunt the wolves 3/5');
   assert.deepEqual(resultLines({ ups: [], fell: [], hearts: 0, heartsLeft: 3, found: [] }), [], 'a quiet wave lists nothing');
 });
 
 test('quests moved: finished, found and advanced, from the progress before and after', () => {
-  const moves = questMoves({ a: 1, b: 2, c: 0 }, { a: { now: 3, need: 5 }, b: { now: 2, need: 4 }, c: { now: 6, need: 6 }, d: { now: 1, need: 3 } }, ['c'], [{ id: 'e', rift: true }], (id) => id.toUpperCase());
+  const moves = questMoves({ a: 1, b: 2, c: 0 }, { a: { now: 3, need: 5 }, b: { now: 2, need: 4 }, c: { now: 6, need: 6 }, d: { now: 1, need: 3 } }, ['c'], ['e'], (id) => id.toUpperCase());
   assert.deepEqual(moves, [
     { title: 'C', kind: 'done' },
-    { title: 'E', kind: 'rift' },
+    { title: 'E', kind: 'found' },
     { title: 'A', kind: 'advanced', now: 3, need: 5 },
     { title: 'D', kind: 'advanced', now: 1, need: 3 },
   ]);
@@ -136,9 +136,9 @@ test('between waves the short card says each quest the wave moved in a line of i
   const m = { ups: [{ kind: 'knight', from: 4, to: 5 }], fell: [], hearts: 0, heartsLeft: 3, found: [], quests: questLines([{ title: 'Slay the lich', kind: 'done' }, { title: 'Hunt the wolves', kind: 'advanced', now: 3, need: 5 }]).map((l) => l.text) };
   const notes = waveNotes(m);
   assert.deepEqual(notes.map((n) => n.kind), ['level', 'quest', 'quest']);
-  assert.equal(notes[1].text, 'Quest complete: Slay the lich · return to the tavern');
+  assert.equal(notes[1].text, 'Quest complete: Slay the lich · claim it on the quest board');
   const lines = resultLines(m, { quests: [{ title: 'Slay the lich', kind: 'done' }] });
-  assert.deepEqual(lines.map((l) => l.text), ['Quest complete: Slay the lich · return to the tavern']);
+  assert.deepEqual(lines.map((l) => l.text), ['Quest complete: Slay the lich · claim it on the quest board']);
 });
 
 test('the recap shows a hero\'s level start to finish: the level the run began at, to where it ended', () => {

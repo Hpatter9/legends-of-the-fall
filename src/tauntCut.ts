@@ -16,6 +16,7 @@ import { heroName } from './sim/heroNames';
 import { trophyWords } from './sim/revenge';
 import { UNITS } from './sim/units';
 import { TAUNT_FOE, TAUNT_HERO, SCAR_FRAME } from './expansionArt';
+import { foeFace } from './foeFace';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -27,7 +28,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 /** The parts of the screen a cut-in must stay clear of: the top bar, the spell row, the boss's bar and the banners above; the bench, the
  *  hero rows and the tactic button below (each counted above or below by where its middle is). */
 // (and the Assault's bar, minimap and command rows, phase 3: its opening cut-in sits between them)
-const HUD = ['#top', '#hudSpells', '#bossBar', '#twistBanner', '#comboBar', '#phaseBanner', '#synCol', '#tacticBtn', '.ehHorn', '#panel', '.fhRow', '#autoBar', '#benchWrap', '#quip', '.asTop', '.asMini', '.asBottom'];
+const HUD = ['#top', '#hudSpells', '#bossBar', '#twistBanner', '#comboBar', '#phaseBanner', '#synCol', '#tacticBtn', '#ultDock', '.ehHorn', '#panel', '.fhRow', '#autoBar', '#benchWrap', '#quip', '.asTop', '.asMini', '.asBottom'];
 
 /** The free band of the screen between the top parts and the bottom ones (px from the top), for a cut-in `h` tall. */
 function freeBand(h: number): number {
@@ -100,6 +101,17 @@ export class TauntCuts {
     this.layer.replaceChildren();
   }
 
+  /** BOSS-ENTRANCE: a nemesis boss's own taunt, waiting in the queue, taken for its entrance's card (and counted as shown), so its words
+   *  are its own and the cut-in does not say them again. */
+  takeTaunt(id: number): Taunt | undefined {
+    const i = this.queue.findIndex((q) => q.t.id === id);
+    if (i < 0) return undefined;
+    const [q] = this.queue.splice(i, 1);
+    this.onOpen(q.t);
+    this.onShown(q.t);
+    return q.t;
+  }
+
   private end(): void {
     const t = this.now;
     this.now = null;
@@ -123,7 +135,7 @@ export class TauntCuts {
     // (the nemesis: its sprite's portrait in its rank's frame, its scars on the frame)
     const foe = el('span', 'tcFace tcFoe');
     const sheet = UNITS[t.base]?.sheet;
-    if (sheet) foe.append(portrait(sheet, 96));
+    if (sheet) foe.append(foeFace(t.base, 46, portrait(sheet, 96)));
     if (t.scars > 0) {
       const scars = el('img', 'tcScars');
       scars.src = SCAR_FRAME[Math.min(3, t.scars) - 1];

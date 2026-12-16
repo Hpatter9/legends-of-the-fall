@@ -3,6 +3,7 @@
 
 import { HALL_CAP, HALL_STAT, HALL_STAT_NAME, HALL_STATS, hallBonus, lentBy, pct, SET_REWARD, SET_TRAITS, setProgress, setTitle, type HallStat } from './sim/hall';
 import { heroRank, type Meta } from './sim/meta';
+import { roadMarks } from './sim/road';
 import { TRAITS, traitsOf } from './sim/traits';
 import { ALL_HEROES, UNITS } from './sim/units';
 
@@ -52,5 +53,5 @@ export function setRows(m: Meta, name: (k: string) => string): { trait: string; 
     .sort((a, b) => Number(b.done && !b.paid) - Number(a.done && !a.paid) || Number(a.paid) - Number(b.paid) || (a.of - a.have) - (b.of - b.have) || a.name.localeCompare(b.name));
 }
 
-/** The titles won, for the Hall's head. */
-export const titlesOf = (m: Meta): string[] => (m.hallSets ?? []).map((id) => (TRAITS[id] ? setTitle(TRAITS[id]) : '')).filter(Boolean);
+/** The titles won, for the Hall's head: the trait sets', and (LONG-ROAD 3) the Long Road's waystones' (`roadMarks`). */
+export const titlesOf = (m: Meta): string[] => [...(m.hallSets ?? []).map((id) => (TRAITS[id] ? setTitle(TRAITS[id]) : '')).filter(Boolean), ...roadMarks(m).titles];

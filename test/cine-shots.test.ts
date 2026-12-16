@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sceneSeconds, SCENES, SCENE_ORDER, type Scene } from '../src/sim/sceneScripts';
 import { direct, linesOf, MAX_REACTS, REACT_S, WEATHER_OF } from '../src/sim/cineDirector';
-import { actScene, arrivalScene, ARRIVAL_LINES } from '../src/sim/cineMoments';
+import { arrivalScene, ARRIVAL_LINES } from '../src/sim/cineMoments';
 import { QUEST_BATTLES } from '../src/sim/questBattleData';
 import { ARMIES } from '../src/sim/armies';
 import { BOSS_TITLES } from '../src/render/bossTitles';
@@ -17,7 +17,7 @@ import { blipsBetween, cutVeil, emphasis, frame, outVeil, PAUSE, pressOf, HOLD_S
 const ANGLES = ['wide', 'medium', 'two', 'close', 'extreme', 'ots', 'low', 'high', 'dutch'];
 const CUTS = ['cut', 'match', 'fade', 'smash', 'flash', 'dissolve'];
 
-/** Every scene there is: the table, the quest stories before and after, the arrivals and the act cards. */
+/** Every scene there is: the table, the quest stories before and after, and the arrivals. */
 function everyScene(): Scene[] {
   const out = SCENE_ORDER.map((id) => SCENES[id]);
   for (const qb of QUEST_BATTLES) {
@@ -25,7 +25,6 @@ function everyScene(): Scene[] {
     out.push(qb.before(cast), qb.after(cast));
   }
   for (const boss of Object.keys(BOSS_TITLES)) out.push(arrivalScene(boss, UNITS[boss]?.name ?? boss, BOSS_TITLES[boss], 'volcano'));
-  out.push(actScene('II', 'The Library', 'ruins', 'Mind the candles.', null, 2, false), actScene('IV', 'The Throne Room', 'dungeon', 'Here we hold.', 'Mehh.', 1, true));
   return out;
 }
 
@@ -56,7 +55,8 @@ test('every directed shot has a framing, a move, a cut and its air; the first co
 });
 
 test('a shot of several lines is cut into one a line: the speaker in close-up, a big foe shouting seen from below or tilted', () => {
-  const sc = SCENES.gorvak;
+  // (CALAMITY-GONE: the first herald's scene was the example; the Orc Chieftain's first meeting is now)
+  const sc = SCENES['boss:orcs'];
   const d = direct(sc);
   assert.ok(d.shots.length > sc.shots.length, 'more shots than written');
   for (const s of d.shots) {
@@ -64,14 +64,14 @@ test('a shot of several lines is cut into one a line: the speaker in close-up, a
     if (!l || l.who === 'narrator' || s.react) continue;
     if (s.angle === 'close' || s.angle === 'ots' || s.angle === 'extreme') assert.ok(s.subject, 'a close framing has a subject');
   }
-  const shout = d.shots.find((s) => s.lines?.[0]?.who === 'gorvak' && s.lines[0].tone === 'shout' && s.subject === 'gorvak' && s !== d.shots[0]);
-  assert.ok(shout && ['low', 'dutch'].includes(shout.angle!), 'the herald shouts from below, or tilted');
+  const shout = d.shots.find((s) => s.lines?.[0]?.who === 'boss' && s.lines[0].tone === 'shout' && s.subject === 'boss' && s !== d.shots[0]);
+  assert.ok(shout && ['low', 'dutch'].includes(shout.angle!), 'the boss shouts from below, or tilted');
   // (a boss coming on is seen from the ground, through a hard cut, with its name on a card)
-  const arrives = d.shots.find((s) => (s.acts ?? []).some((a) => 'enter' in a && a.who === 'gorvak'));
+  const arrives = d.shots.find((s) => (s.acts ?? []).some((a) => 'enter' in a && a.who === 'boss'));
   assert.equal(arrives?.angle, 'low');
   assert.ok(arrives?.cut === 'smash' || arrives?.cut === 'flash');
-  assert.ok(d.shots.some((s) => s.title?.name === '{gorvak}'), 'the herald is named on a title card');
-  // (a reaction: a held look at the hero after the herald roars)
+  assert.ok(d.shots.some((s) => s.title?.name), 'the boss is named on a title card');
+  // (a reaction: a held look at the hero after the boss roars)
   assert.ok(d.shots.some((s) => s.react && s.subject === 'hero'));
   assert.equal(d.out, 'smash', 'a boss scene smash-cuts into the fight');
 });
@@ -186,7 +186,7 @@ test('a battery saver draws less, reduced motion moves nothing', () => {
 });
 
 test('sequencing: a directed scene plays every beat in order to its end, and taps walk it shot by shot', () => {
-  for (const id of ['opening', 'gorvak', 'intro:orcs', 'clear:orcs', 'awaken:knight']) {
+  for (const id of ['opening', 'boss:orcs', 'intro:orcs', 'clear:orcs', 'awaken:knight']) {
     const d = direct(SCENES[id]);
     let c = start();
     let n = 0;
@@ -224,7 +224,7 @@ test('every army has its first march, with its warlord, a title card and a smash
   }
 });
 
-test('the arrivals and the act cards are short films that end in a smash cut; every boss with a title has its own line', () => {
+test('the arrivals are short films that end in a smash cut; every boss with a title has its own line', () => {
   for (const boss of Object.keys(BOSS_TITLES)) {
     assert.ok(ARRIVAL_LINES[boss], boss);
     assert.ok(ARRIVAL_LINES[boss].length <= 100);
@@ -234,10 +234,6 @@ test('the arrivals and the act cards are short films that end in a smash cut; ev
     assert.ok(sc.shots.some((s) => s.angle === 'low' && s.title?.name === 'Name'));
     assert.equal(sc.out, 'smash');
   }
-  const act = actScene('III', 'The Chapel', 'temple', 'Kneel later.', null, 2, false);
-  assert.equal(act.shots[0].title?.over, 'Act III');
-  assert.ok(sceneSeconds(act) <= 10);
-  assert.ok(actScene('II', 'The Library', 'ruins', null, null, 0, false).shots.length >= 1, 'with nobody left standing, still a card');
 });
 
 test('the quest stories are cut as films: an opening, a boss from below with its title, every line framed', () => {

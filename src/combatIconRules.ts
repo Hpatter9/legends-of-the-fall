@@ -388,6 +388,8 @@ export const KING_SPELL_MOTIFS: Readonly<Record<string, string>> = {
   resurrect: 'phoenix', cleanse: 'star', blink: 'portal', hex: 'skull', lance: 'bolt',
   renewal: 'heal', deepfreeze: 'ice', warcry: 'horns', bulwark: 'formation',
   wolves: 'paw', starfall: 'meteor',
+  // (KING-FIRST: the 45 new spells, each its own painted icon, `kingFirstIcons.ts`)
+  shieldBash: 'kf-shieldBash', spearThrow: 'kf-spearThrow', pikeWall: 'kf-pikeWall', ironSkin: 'kf-ironSkin', unbroken: 'kf-unbroken', ember: 'kf-ember', hearthfire: 'kf-hearthfire', cinders: 'kf-cinders', flameLeap: 'kf-flameLeap', phoenix: 'kf-phoenix', inferno: 'kf-inferno', heatHaze: 'kf-heatHaze', sunspark: 'kf-sunspark', viperStrike: 'kf-viperStrike', radiance: 'kf-radiance', dawn: 'kf-dawn', iceShard: 'kf-iceShard', frostArmour: 'kf-frostArmour', hail: 'kf-hail', mendingFrost: 'kf-mendingFrost', glacier: 'kf-glacier', absoluteZero: 'kf-absoluteZero', spark: 'kf-spark', squall: 'kf-squall', staticShock: 'kf-staticShock', seaSpray: 'kf-seaSpray', ballLightning: 'kf-ballLightning', eyeOfStorm: 'kf-eyeOfStorm', thornDart: 'kf-thornDart', rosewater: 'kf-rosewater', briarLash: 'kf-briarLash', thornMantle: 'kf-thornMantle', wilt: 'kf-wilt', gardensDue: 'kf-gardensDue', moonbeam: 'kf-moonbeam', fallingStar: 'kf-fallingStar', gravityWell: 'kf-gravityWell', comet: 'kf-comet', timeSlip: 'kf-timeSlip', eclipse: 'kf-eclipse', graveBolt: 'kf-graveBolt', boneSpear: 'kf-boneSpear', deathMark: 'kf-deathMark', corpseBurst: 'kf-corpseBurst', armyOfDead: 'kf-armyOfDead',
 };
 
 export const BATTLE_TRAIT_MOTIFS: Readonly<Record<string, string>> = {

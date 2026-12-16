@@ -227,7 +227,6 @@ const sweep = await page.evaluate(async () => {
   await tryIt('codex', () => h.openCodex());
   await tryIt('armies', () => h.openArmies());
   await tryIt('quests', () => h.openQuests());
-  await tryIt('roster', () => h.openRoster());
   await tryIt('hero sheet', () => h.openSheet(g.meta.unlocked[0]));
   await tryIt('council', () => h.openCouncil());
   await tryIt('houses', () => h.openHouses());
@@ -261,7 +260,7 @@ const startRun = (o) =>
   page.evaluate((o) => {
     const g = window.__game;
     const r = JSON.parse(JSON.stringify(g.run));
-    Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, tower: undefined, rift: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
     // (the home screen's own way out, as its Battle button takes: its scenes stop)
     g.home.go(() => g.startRun(r));
     g.autoArrange(true);

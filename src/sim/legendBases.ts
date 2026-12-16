@@ -1,19 +1,19 @@
 // The named legends (SEVEN-SLOT GEAR batch 2, docs/notes/gear-runes-design.md section 3): 21 fixed pieces, three a slot, each with its
-// own name, story and power. A legend is always Legendary, never rolled, bought, combined or sold, and a save holds one copy of each
-// (`legends.ts` says where each is found and how its renown grows). Its main stats scale like any new base's; `flat` is added as it is;
-// its power is run by `setPowers.ts`. The words are drafts the owner approved; any can be renamed. Pure data: no Pixi, no DOM.
+// own name, story and power. With the gear gone (KEPT-RELICS 4 and 5) none is found, but a save's legends are still read and paid back
+// once (`legends.ts`, `gearGone.ts`), and every legend's story stays in the codex (`codexView.ts`). The words are drafts the owner
+// approved; any can be renamed. Pure data: no Pixi, no DOM.
 
 import type { EquipBase, EquipSlot, Main } from './equipBases';
 
 export interface LegendDef {
-  /** The power's id (`setPowers.ts`) and its name. */
+  /** The power's id and its name. */
   power: string;
   powerName: string;
   /** What the power does, at strength 1 (the numbers scale with renown). */
   text: string;
   /** Stats added as they are, not scaled by grade or level. */
   flat?: Main;
-  /** The story: the first verse, then those that open at 25, 100 and 300 waves of renown. */
+  /** The story: four verses (once opened by the waves a legend fought; all shown in the codex now). */
   verses: readonly [string, string, string, string];
   /** Where it is found, in words. */
   source: string;
@@ -47,18 +47,18 @@ export const LEGEND_LIST: readonly Legend[] = [
   L('helmSevenWinters', 'Helm of Seven Winters', 'head', { hp: 0.06, resist: 0.08 }, {
     power: 'sevenWinters', powerName: 'Seven Winters', text: 'The wearer cannot be slowed or frozen; foes that strike it are chilled for 1.5s',
     verses: ['Forged in a winter that lasted seven years. The steel is still cold.', 'Frost forms on it in high summer, and the smith who made it never smiled again.', 'Each winter is a ring in the steel. There is room for an eighth.', 'When the eighth winter comes, the helm will know first.'],
-    source: 'The spire’s act 7 guardian',
+    source: 'The Long Road’s eighth waystone (stage 80)',
   }),
   // ---- the torso ----
   L('ferrymansCoat', 'The Ferryman’s Coat', 'torso', { hp: 0.1, dodge: 0.03 }, {
     power: 'ferryman', powerName: 'Not Today', text: 'Once a fight the wearer refuses death and stands at 30% hp, unseen for 2s',
     verses: ['The ferryman took coins from the dead. This is what he wore while he waited.', 'The pockets are full of coins nobody came back for.', 'The hem is wet, always, with water from no river in this world.', 'He will want it back one day. He can wait. He is good at waiting.'],
-    source: 'The Calamity’s third map boss',
+    source: 'The Long Road’s fourteenth waystone (stage 140)',
   }),
   L('wyrmhideVaelkhar', 'Wyrmhide of Vaelkhar', 'torso', { hp: 0.12, def: 0.8 }, {
     power: 'wyrmhide', powerName: 'Wyrm’s Warmth', text: 'Burning heals the wearer instead of hurting it', flat: { def: 1.5 },
     verses: ['Cut from the great wyrm’s own scales after its fall. It is warm to the touch.', 'The scales still turn towards fire, as a flower turns to the sun.', 'In the cold it breathes, very slowly. Nobody likes to mention it.', 'Vaelkhar is gone. Something of him is not.'],
-    source: 'Vaelkhar’s heart, the first time it is held',
+    source: 'The Long Road’s eighteenth waystone (stage 180)',
   }),
   L('aegisOdile', 'Aegis of Saint Odile', 'torso', { hp: 0.1, def: 0.9 }, {
     power: 'aegisOdile', powerName: 'Saint’s Burden', text: 'The wearer takes a third of every blow aimed at the weakest ally',
@@ -74,7 +74,7 @@ export const LEGEND_LIST: readonly Legend[] = [
   L('gravesong', 'Gravesong', 'main', { atk: 0.11, hp: 0.03 }, {
     power: 'gravesong', powerName: 'Gravesong', text: 'Kills heal 6% hp and add +2% attack for the fight (to 10 stacks)',
     verses: ['A scythe that hums the names of everyone it has cut. It is a long song.', 'Sometimes it hums a name you have not killed yet.', 'The song has a chorus now. The chorus is getting louder.', 'One day it will sing its wielder’s name, and finish.'],
-    source: 'The Last Stand, wave 40',
+    source: 'The Long Road’s sixth waystone (stage 60)',
   }),
   L('widowsBow', 'The Widow’s Bow', 'main', { atk: 0.09, range: 1, crit: 0.03 }, {
     power: 'widowsBow', powerName: 'Never Misses Him', text: 'The first blow each fight on the strongest foe deals 50% more',
@@ -90,7 +90,7 @@ export const LEGEND_LIST: readonly Legend[] = [
   L('unwrittenBook', 'The Unwritten Book', 'off', { charge: 0.1, resist: 0.04 }, {
     power: 'unwrittenBook', powerName: 'Unwritten', text: 'Every skill the wearer casts fills 10% of its ultimate',
     verses: ['Its pages are blank until a hero reads them in battle.', 'What it writes cannot be read twice. It writes the next page instead.', 'Somewhere in the middle it has begun to write about you.', 'The last page is already full. Nobody has turned to it.'],
-    source: 'The quest “Words of Unmaking, III: The Unwritten Library”',
+    source: 'The Long Road’s twenty-second waystone (stage 220)',
   }),
   L('bellOfEnding', 'Bell of Ending', 'off', { resist: 0.06, hp: 0.04 }, {
     power: 'bellOfEnding', powerName: 'The Last Bell', text: 'Once a fight, when every foe left is under 30% hp, each is stunned for 2s',
@@ -101,12 +101,12 @@ export const LEGEND_LIST: readonly Legend[] = [
   L('sevenLeagueBoots', 'Seven-League Boots', 'feet', { moveSpeed: 0.08, jump: 1 }, {
     power: 'sevenLeague', powerName: 'Seven Leagues', text: 'At the start the wearer leaps up to 4 tiles towards the nearest foe', flat: { moveSpeed: 0.2 },
     verses: ['The cobbler made them for a giant and forgot to tell the boots.', 'Walk carefully in them. One wrong step and you are in another county.', 'The soles have never worn through. The roads have.', 'Somewhere a giant is barefoot, and still looking.'],
-    source: 'The spire’s act 4 guardian',
+    source: 'The Long Road’s twelfth waystone (stage 120)',
   }),
   L('ashwalkerSabatons', 'Ashwalker Sabatons', 'feet', { def: 0.6, resist: 0.06 }, {
     power: 'ashwalker', powerName: 'Ashwalker', text: 'The wearer cannot be set burning, and the foes beside it catch fire',
     verses: ['Worn across the burning plain and back. The soles are still smoking.', 'Every step leaves a footprint of ash that takes a week to cool.', 'They were made for a march, not for a walk. They do not walk.', 'The plain is still burning. The boots remember the way.'],
-    source: 'The Calamity, cleared whole with an ascension',
+    source: 'The Long Road’s sixteenth waystone (stage 160)',
   }),
   L('moonSlippers', 'Slippers of the Moon Court', 'feet', { dodge: 0.05, moveSpeed: 0.04 }, {
     power: 'moonSlippers', powerName: 'Moon Dance', text: 'A dodged blow gives 6 skill charge', flat: { dodge: 0.08 },

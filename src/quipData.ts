@@ -1,6 +1,6 @@
 // What the heroes say: short lines in each hero's own voice, three for each moment: being hired (or picked), first placed on the board,
 // a win, a loss, a level gained, an ultimate cast, a revival and a close call (under a quarter of their health); a little banter between heroes
-// who share a trait; and the king's and the foes' lines in the Last Stand. Plain data in the game's voice (British spelling, gently funny, never
+// who share a trait. Plain data in the game's voice (British spelling, gently funny, never
 // mean). Which line is said, and how often, is `render/quipRules.ts` (the picks come from a side stream of the seed); the speech bubble is
 // `quipView.ts`. The writer's whole text is kept in `docs/lines/new-lines.json`; `docs/notes/new-lines.md` says how it came here.
 
@@ -965,9 +965,6 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: the Barracks add health and the Armoury adds attack for every hero. The builders argue about the roofs.',
   'Tip: castle builds take real time, one at a time, and carry on while the game is closed. Duchess supervises.',
   'Tip: a fallen hero rises after 5 seconds for one of the party\'s ten lives. No lives left, no second chance.',
-  'Tip: the Last Stand never ends. Foes come from every side, and a boss arrives every fifth wave.',
-  'Tip: between Last Stand waves you can spend gold to level heroes, heal the king or buy relics. The king pays up, grumbling.',
-  'Tip: in the Last Stand, a wave that drags on makes its foes angrier. Finish them before they lose their patience.',
   'Tip: tall grass hides a fighter from shots, and some blows on them simply miss. Ideal for hiding, or for goats.',
   'Tip: a blow beside a powder barrel sets it off, and everyone within a tile is hurt. Mind where the wizard stands.',
   'Tip: healing shrines mend whoever stands on them, friend or foe. Do not leave the shrine to the other side.',
@@ -980,9 +977,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: every hero learns an ultimate at level 30. It is worth the wait, and the grumbling.',
   'Tip: the Library adds extra XP from every fight. The books stay unread, but the XP is real.',
   'Tip: Crowns buy chests, and chests hold summoning stones. Duchess has checked the stones. They are not edible.',
-  'Tip: stars from clearing armies open the Castle, the Last Stand and the Calamity. Duchess has eaten two of hers.',
   'Tip: three spells of your ruler\'s school, one of any: cast them where it hurts.',
-  'Tip: in the Calamity you climb the maps with one hero, hiring more at camps and shops. Each map ends in a boss.',
   'Tip: tap Duchess and she will answer. She has opinions, and none of them are in words.',
 ];
 
@@ -1103,8 +1098,6 @@ export const AWARD_JOKES: Record<string, string> = {
   flawless: 'Not a single bruise recorded. Even the armourers feel slightly cheated.',
   perfect: 'The stars align in perfection. They have formally requested apple slices.',
   stage10: 'Ten stages cleared! The enemy has begun circulating a petition about working hours.',
-  stage20: 'Stage twenty! The enemy warband has asked the guild to step in.',
-  stage30: 'Thirty stages! The enemy has resorted to hiring casual labourers.',
   yokaiOnly: 'Strictly spirit folk in the ranks. A total coincidence, we assure the church.',
   threeStar: 'Four heroes, merged two by two. Not witchcraft, merely aggressive recruitment.',
   relics5: 'Your pockets rattle like an ironmonger\'s cart. The heroes beg you to walk quietly.',
@@ -1117,88 +1110,12 @@ export const AWARD_JOKES: Record<string, string> = {
   stars50: 'Fifty stars gathered. Dusting and polishing not covered by royal decree.',
   daily1000: 'Five daily bosses felled. The enemy now checks the almanac to avoid you.',
   daily: 'Same time tomorrow? The enemy warlord has already marked it in his diary.',
-  tower1: 'Up the spiral stairs. Watch your footing, and mind the trailing goat droppings.',
-  tower20: 'Twenty floors ascended! The lift remains perpetually out of order.',
+  // (LONG-ROAD 3: the Long Road's five)
+  road20: 'Twenty stages down. The road has noticed you, and pretends it has not.',
+  road30: 'Thirty stages. Somebody is counting the milestones. It is Duchess. She eats them.',
+  road50: 'Fifty stages from home. The keep has sent a letter asking if you remember it.',
+  road100: 'A hundred stages. The road has run out of ways to be surprised and is borrowing some.',
+  road200: 'Two hundred stages. The map-makers have given up and drawn a small arrow saying "more".',
   recruiter: 'A full roster assembled. Duchess was neither consulted nor given veto power.',
   duchessFavour: 'Her Grace has asked to be paid in cabbages. The treasurer is weighing it.',
-};
-
-export type KingKind = 'waveStart' | 'bossWave' | 'hurt' | 'lowHp' | 'waveCleared' | 'fallen';
-
-/** The king's lines in the Last Stand: a wave starting, a boss wave, a hit on him, his health low (under 30%), a wave cleared, and his fall. */
-export const KING_LINES: Record<KingKind, readonly string[]> = {
-  waveStart: [
-    'Hold the line, my brave subjects! My throne is remarkably draughty!',
-    'Another wave arrives! Do try not to let them touch the velvet drapery!',
-    'Stand firm! Remember, your king is watching with supportive concern!',
-    'Here they come again! Strike them firmly and maintain proper decorum!',
-    'Protect the centre! I have proclamations to draft!',
-    'Banish these ruffians! They have not even paid the bridge toll!',
-  ],
-  bossWave: [
-    'Good heavens, that one is enormous! Drop everything and hit it!',
-    'A chieftain approaches! Show him why our taxes are so high!',
-    'Look at the size of that club! Mages, kindly apply heavy fire!',
-    'He looks dreadfully bad-tempered! Keep him from the royal person!',
-    'By the crown, that is a monstrous brute! Heroes, earn your pensions!',
-    'A warlord in the field! Someone fetch my heavy sceptre and a meteor!',
-  ],
-  hurt: [
-    'Ow! That clipped my crown! Mind the royal jewels, you barbarian!',
-    'Insolence! You have struck an anointed sovereign!',
-    'Ouch! That will leave a most undignified bruise on my regal shins!',
-    'Guards! A villain has laid hands on the royal person!',
-    'I say! That was entirely uncalled for!',
-    'Confound it! My ermine trim has been singed!',
-  ],
-  lowHp: [
-    'The crown is slipping! Protect your monarch, you scoundrels!',
-    'I am feeling distinctly light-headed! Fetch a cleric and a cordial!',
-    'If I perish, the tax records are hidden behind the pantry shelf!',
-    'My kingdom for a healing potion! Or a moderately large wooden shield!',
-    'Hold them off! The royal knees are beginning to buckle!',
-    'The dynasty is flashing before my eyes! Rally, heroes, rally!',
-  ],
-  waveCleared: [
-    'Splendid work! Consider your weekly rations marginally increased!',
-    'A magnificent repulse! My heart has almost returned to normal rhythm!',
-    'Huzzah! The scoundrels have been scattered like autumn leaves!',
-    'Exemplary violence, heroes! The crown expresses its sincere gratitude!',
-    'The perimeter holds! Sweep the debris and prepare for the next lot!',
-    'Well struck! Now, where did I place my royal cup of chamomile?',
-  ],
-  fallen: [
-    'The crown has fallen... Tell the historian I went down swinging...',
-    'Darkness descends... Who will feed Duchess her afternoon thistles...',
-    'Alas, the keep is breached... My reign was glorious, if noisy...',
-    'The throne topples... Remember me as a king who liked fireworks...',
-    'Defeated on the carpet... This was not in the coronation oath...',
-    'Everything goes black... Mind the step on your way to the dungeon...',
-  ],
-};
-
-export type StandFoeKind = 'waveStart' | 'bossWave';
-
-/** What a foe grumbles from the edge of the field as a Last Stand wave comes in (the longest a line may be is 90 characters). */
-export const STAND_FOE_LINES: Record<StandFoeKind, readonly string[]> = {
-  waveStart: [
-    'They put the king right in the middle! First one to nick the crown gets lunch!',
-    'Surround them from all sides! The contract said nothing about fair play!',
-    'Charge the centre! The little crowned fellow looks like he can\'t run!',
-    'Swarm the hill! There are more of us than they have arrows!',
-    'Cut through the bodyguards! The sovereign has the fancy purse!',
-    'Attack from north and south! Let\'s get this done before the rain starts!',
-    'All together now! Don\'t let the wizard start waving his stick!',
-    'Forward, you lot! Management is watching from behind the treeline!',
-  ],
-  bossWave: [
-    'Make way for the boss! He hasn\'t had his porridge and he\'s furious!',
-    'The warlord has arrived! Clear a path or he\'ll step on your head!',
-    'Here comes the big lad! Flatten the king and tear down the tent!',
-    'The chieftain is in the field! Look busy and follow his swing!',
-    'Heavy support is here! Bash down the tin knights and seize the monarch!',
-    'The boss says double rations if we bring him the royal signet ring!',
-    'Tremble, keep-dwellers! The master of the warband comes for your sovereign!',
-    'Clear the flanks! When the boss charges, he doesn\'t know how to steer!',
-  ],
 };

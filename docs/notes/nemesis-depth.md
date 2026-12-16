@@ -68,7 +68,7 @@ living longer, remembering more, and each a different person.
 ## 2. The ideas
 
 Each idea lists what the player sees, the rules and numbers, its ties, its cost and a rough priority. All randomness comes from side streams
-of their own (named below); every fight hook stays behind `Unit.nem`, so `nemesis-regression`, `stand-regression` and
+of their own (named below); every fight hook stays behind `Unit.nem`, so `nemesis-regression` and
 `ailments-identical` keep holding.
 
 ### Idea 1. Staying power: fewer nemeses who last (priority 1, cost S)
@@ -163,7 +163,7 @@ If he lives, he gloats.
 - **The quarry fights back.** A hunted nemesis knows it is hunted: it brings one escort more, and starts the wave with a 10% shield.
 - **A hunt failed** (the run lost, or the quarry fled or cheated death): it gains a Might by the usual rule, the trophies are spent, and it
   taunts about it next time ("You came looking for me, Kwame. You found me.").
-- The day's daily, the Last Stand and the Calamity are never touched.
+- The day's daily is never touched.
 
 **Ties:** `planRun`/`planNemeses` (placing is already there), the Spoils' trophies, the run's wave map, the taunts (a `hunted` trigger), the
 News.
@@ -442,7 +442,7 @@ save's Council plays exactly as it did; the Council's newcomers bring temperamen
   ones land; their prompt is `docs/notes/nemesis-depth-art-prompts.md`.
 - **Not done:** the Assault's field movement does not read a temperament ("a Schemer's post holds back"). A temperament reaches the
   Assault only through the fight's own hooks (its blows, whom it strikes, its flight) and the Iron Gate's duel.
-- Every fight hook is behind `Unit.nem` (`temper` and `knows` on it), so `nemesis-regression`, `stand-regression` and
+- Every fight hook is behind `Unit.nem` (`temper` and `knows` on it), so `nemesis-regression` and
   `ailments-identical` hold.
 
 ### Measured
@@ -515,7 +515,7 @@ The default `npm run war-sim` sets no hunts, so its numbers stay comparable with
 - `npm test -- nemesis council revenge duel callout assault-war assault-duel assault-last ui-standard regression ailments-identical modes`:
   157 pass. Among them:
   - `test/nemesis-depth.test.ts` (25 tests: each rule of the four ideas);
-  - the pinned fights: `nemesis-regression`, `stand-regression` and `ailments-identical` hold.
+  - the pinned fights: `nemesis-regression` and `ailments-identical` hold.
 - Tests changed because the owner's approved rules changed them:
   - the Council's weights (a Recruit 1) and the Muster (three captains);
   - cheating death's odds measured on members past fate's two meetings;
@@ -667,7 +667,7 @@ heroes after 3.1 meetings, 46 duels 89% won, 12 plots hatched and 10 come to a h
 - `npm test -- nemesis council revenge duel callout assault-war assault-duel assault-last ui-standard regression ailments modes`: all pass.
   Among them:
   - `test/nemesis-depth.test.ts` has 37 tests, 12 of them new for these four ideas;
-  - the pinned fights hold: `nemesis-regression`, `stand-regression` and `ailments-identical`.
+  - the pinned fights hold: `nemesis-regression` and `ailments-identical`.
 - Tests changed because the owner's approved rules changed them:
   - the duel test's won duel now kneels before it pays, three times over;
   - the duel card's words;

@@ -33,5 +33,7 @@
  "fear.back": "dark-smoke-s",
  "fear.halo": "white-exclaim-s",
  "fear.motes": "white-sweat-s",
- "fear.icon": "white-exclaim-x"
+ "fear.icon": "white-exclaim-x",
+ "blind.halo": "painted: art-source/eidolon-riders/blind.png, row 1",
+ "blind.icon": "painted: art-source/eidolon-riders/blind.png, row 2"
 }

@@ -264,64 +264,6 @@ export const QUEST_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    id: 'recitalNight',
-    title: 'The Midnight Recital',
-    blurb: 'Lovell plays the chapel\'s recital for the dead, and the conductor wakes the rest.',
-    land: 'graveyard',
-    like: { army: 'wildwood', wave: 9 },
-    ease: 0.72,
-    cast: [{ heroes: ['wolfBard'] }],
-    waves: [
-      { foes: ['skeleton', 'skeleton', 'spearman'] },
-      { foes: ['skeleton', 'boneVolley', 'skeleton', 'spearman'] },
-      { foes: ['spearman', 'boneVolley', 'skeleton', 'boneVolley', 'skeleton'] },
-      { foes: ['lichKing', 'skeleton', 'boneVolley', 'spearman'], boss: 'final' },
-    ],
-    boss: { name: 'The Conductor', title: 'Who Beats Time on Bones' },
-    before: () =>
-      story('recitalNight', 'The Midnight Recital', 'graveyard', { lovell: hero('wolfBard', 230), conductor: foe('lichKing', 420, 1.3, { name: 'The Conductor', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'Midnight, the chapel yard', lines: [tell('The audience has been dead for two hundred years. They are *very* attentive.')] },
-        { cam: close('lovell'), ...shoot('close', 'lovell', 'pushIn'), fx: ['darken'], lines: [say('lovell', 'Soft, then. A lullaby. Nobody wakes, nobody gets up, nobody gets eaten.')] },
-        { cam: wide(420, 205), ...shoot('low', 'conductor', 'pushIn', 'smash'), acts: [{ who: 'conductor', enter: 420, from: 'right' }], cue: 'eliteSting', title: card('The Conductor', 'Who Beats Time on Bones'), lines: [say('conductor', 'Too slow.', 'whisper')] },
-        { cam: close('conductor'), ...shoot('dutch', 'conductor', 'snapZoom', 'flash'), lines: [say('conductor', '*FORTISSIMO.*', 'shout', 0.4)] },
-        { cam: close('lovell'), ...shoot('close', 'lovell', 'still'), lines: [say('lovell', 'Oh, no you do not.')] },
-      ]),
-    after: () =>
-      story('recitalNightAfter', 'The Midnight Recital', 'graveyard', { lovell: hero('wolfBard', 260) }, [
-        { cam: close('lovell'), ...shoot('close', 'lovell', 'pushIn'), lines: [say('lovell', 'And back to sleep, all of you. Lights out. Encore next century.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), lines: [tell('Nobody claps. It is the highest praise the dead can give.')] },
-      ]),
-  },
-  {
-    id: 'karnoksDoor',
-    title: 'Karnok\'s Door',
-    blurb: 'The rift\'s last door, where Karnok stood: what is left of it still guards the way.',
-    land: 'crystal',
-    like: { army: 'ogres', wave: 14 },
-    ease: 0.48,
-    cast: [{ heroes: ['reaper'] }],
-    waves: [
-      { foes: ['hellDemon', 'mazeGorgon2', 'clanBrute'] },
-      { foes: ['packRed', 'hellImp', 'yokaiWitch', 'skeleton'] },
-      { foes: ['ironGolem', 'clanOgre', 'yokaiSeer', 'hellDemon'] },
-      { foes: ['shamanKing', 'clanOgre', 'yokaiWitch', 'hellImp'], boss: 'mid' },
-      { foes: ['demonLord', 'hellDemon', 'magmaGolem', 'yokaiCrow', 'mazeMino3'], boss: 'final' },
-    ],
-    boss: { name: 'The Door That Was Karnok', title: 'What Is Left of the Last Door' },
-    before: () =>
-      story('karnoksDoor', 'Karnok\'s Door', 'crystal', { vesper: hero('reaper', 230), door: foe('demonLord', 430, 1.4, { name: 'The Door', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken', 'rumble'], caption: 'The last door', lines: [tell('the voice came back. it said: one more. it said: bring the one who keeps the hour.')] },
-        { cam: close('vesper'), ...shoot('close', 'vesper', 'pushIn'), fx: ['darken'], lines: [say('vesper', 'Every door closes at the last hour. I have come to close *this* one.')] },
-        { cam: wide(430, 205), ...shoot('low', 'door', 'pushIn', 'smash'), acts: [{ who: 'door', enter: 430, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Door That Was Karnok', 'What Is Left of the Last Door'), lines: [tell('Karnok fell. His door did not get the message.')] },
-        { cam: close('vesper'), ...shoot('extreme', 'vesper', 'still'), lines: [say('vesper', 'Then I shall deliver it.', 'whisper')] },
-      ]),
-    after: () =>
-      story('karnoksDoorAfter', 'Karnok\'s Door', 'crystal', { vesper: hero('reaper', 260) }, [
-        { cam: close('vesper'), ...shoot('close', 'vesper', 'pushIn'), lines: [say('vesper', 'Closed. Locked. I have kept the key, in case it gets ideas.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), lines: [tell('thank you, says the voice, very quietly. then nothing.')] },
-      ]),
-  },
-  {
     id: 'wolfDen',
     title: 'The White Wolf\'s Den',
     blurb: 'Inti goes up to the old white wolf\'s den for the hunter, and finds it has a new tenant.',

@@ -116,3 +116,20 @@ quarter of its cell (the rest of the cell empty): rat scurrying; crow flapping; 
 deer walking (use the whole cell's width: four 32 px frames); falling autumn leaf tumbling; falling cherry petal tumbling;
 falling green leaf; rising ember; snowflake drifting; dragonfly hovering.
 ```
+
+## 4. Redo: the small creatures and drifting things (sheet 3's row 8)
+
+ART-WIRE-SMALL wired sheet 3's rows 1 to 7. Its row 8 came back as a few specks along each cell's bottom edge, not the 32 x 32 frames
+asked for, so it is not used. Repaint it as a sheet of its own. References: `art-source/land-identity/life.png` (the field's creatures,
+the same size and outline), `art-source/land-identity/lands.png` (the look).
+
+```
+For the repo hpatter9/legends-of-the-fall, branch art/land-identity: paint one sprite sheet of small animated creatures and drifting
+things for the dark-fantasy pixel-art tactics game "Legends of the Last Keep", saved as art-source/land-identity/drifters.png, 512 x 384
+px, fully transparent background, no text. The grid: 8 columns x 6 rows of 64 x 64 px cells, two creatures a row, each creature FOUR
+frames in four neighbouring cells, left to right. Each thing is small (16 to 28 px across), centred in its cell, crisp pixel art with a dark
+outline, lit from the upper left, nothing crossing a cell's edge. In reading order: a rat scurrying; a crow flapping in flight; a
+vulture gliding (wings wide, a slight tilt); an eagle gliding; a bat flapping; a deer walking (side view, facing right); a falling
+autumn leaf tumbling; a falling cherry petal tumbling; a falling green leaf tumbling; a rising ember (a glowing orange spark with a
+short trail); a snowflake drifting and turning; a dragonfly hovering (wings a blur of light).
+```

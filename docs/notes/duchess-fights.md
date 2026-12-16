@@ -5,8 +5,8 @@ The owner's ask, from the fix list: very rarely, **1 fight in 1000**, Duchess th
 Branch `claude/duchess-fights`, worktree `/home/user/duchess-fights` (main 0.190.0 merged in).
 
 The owner's answers to phase A: she cannot be turned away (the card just says she joins); the cinematic moves to her first real fight,
-under a trigger of its own, so every save sees it once; a true level 100 whatever the party's level; the armies, the daily (and its
-practice), the old tower runs and the Calamity, not the Last Stand, and in auto-replay she joins without the cinematic; the achievement
+under a trigger of its own, so every save sees it once; a true level 100 whatever the party's level; the armies and the daily (and its
+practice), and in auto-replay she joins without the cinematic; the achievement
 Her Grace's Favour (20 crowns, 2 stones, shown); PixelLab for her missing poses, four generations at most.
 
 ## The rules (`src/sim/duchessFight.ts`)
@@ -16,7 +16,7 @@ Her Grace's Favour (20 crowns, 2 stones, shown); PixelLab for her missing poses,
   plays the same every time. A retried wave has the same seed, so she comes back on a retry of the wave she joined.
 - **Who asks**: `startStage(run, duchess = 'never')` takes a `DuchessWish` (`'roll' | 'always' | 'never'`); only the page passes
   `'roll'` (auto-replay too), so the tests, the balance tools and the bots never meet her. `duchessModeOk` lets her into the armies,
-  the daily, the old tower runs, the Calamity and the old free run; the Last Stand makes its fights itself (`stand.ts`) and never asks.
+  the daily and the old free run.
   `Stage.duchess` carries the wish to `startBattle`, which sets `Battle.duchess` when she is due.
 - **Joining**: `fight` calls `joinDuchess` after the traits, combos and kits are set, so she changes none of them. She stands on the
   free deploy tile nearest the middle of the heroes placed (`duchessSpot`); with no room she does not come. The page hears of it by a
@@ -88,7 +88,7 @@ own unit id (`duchess`) and sheet (`duchess_goat`); the one shared file, `src/du
 
 The odds near 1 in 1000 and fixed per seed; joining at level 100 among the heroes, not counted as placed, told to the page, only
 once; a fight without her unchanged; a fight with her the same every time, no XP, no star lost; a run rolls only when the page asks;
-never in the Last Stand; the headbutt and Nom; the cinematic due once, also for a save that saw the old scene; the achievement; her
+the headbutt and Nom; the cinematic due once, also for a save that saw the old scene; the achievement; her
 lines match the writer's copy and are only "Mehh." and "Nom.".
 
 ## Checks

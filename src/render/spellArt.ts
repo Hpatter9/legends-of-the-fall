@@ -3,10 +3,12 @@
 // in the service worker, so they play offline) once, without holding up the game: until one has loaded, or for a part no atlas has,
 // `spellFrames` is empty and the caller keeps its placeholder look.
 
-import { Rectangle, Texture } from 'pixi.js';
+import { ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
 import { keepReady } from './texReady';
 import { SPELL_SESSIONS } from './spellLooks';
+import { spellAtlasRes, spellAtlasUrl } from '../memoryRules';
+import { memoryLow } from './memory';
 
 const STRIPS = new Map<string, Texture[]>();
 /** Each loaded atlas's picture, by session (ULT-EPIC: the moment's band draws the kit's speed lines from it on a canvas). */
@@ -17,6 +19,9 @@ let loading: Promise<void> | null = null;
 export const spellFrames = (key: string): Texture[] => STRIPS.get(key) ?? [];
 /** A session's atlas picture once it has loaded (none before, or when the session has no atlas: nothing is ever asked for). */
 export const spellImage = (session: string): ImageBitmap | HTMLImageElement | undefined => IMAGES.get(session);
+/** IPHONE-MEMORY: how many of the picture's pixels make one of the atlas's own (0.5 for the half-size copy a device short of memory loads):
+ *  a canvas drawing from `spellImage` scales the part's place by it. */
+export const spellImageScale = (): number => spellAtlasRes(memoryLow());
 
 /** A sheet's picture, fetched and decoded off the page's own thread where the browser can (a bitmap). As a plain image a sheet's
  *  pixels (up to 1536 x 2880) were decoded on the frame it was handed to the graphics card: 165 to 576 ms each at six times CPU
@@ -38,9 +43,11 @@ export function loadSpellArt(): Promise<void> {
   loading ??= Promise.all(
     Object.entries(SPELL_SESSIONS).map(async ([session, m]) => {
       try {
-        const img = await picture(`fx/spells/${session}.webp`);
+        // (IPHONE-MEMORY: on a device short of memory, the half-size copy at a resolution of 0.5: the parts' frames keep their places)
+        const low = memoryLow();
+        const img = await picture(spellAtlasUrl(session, low));
         IMAGES.set(session, img);
-        const base = Texture.from(img);
+        const base = low ? new Texture({ source: new ImageSource({ resource: img, resolution: spellAtlasRes(low) }) }) : Texture.from(img);
         base.source.style.scaleMode = 'linear';
         // (WAVE-DELAY: a painted sheet is up to 1536 x 3744 px. Each is handed to the graphics card ahead, in a deploy, one a frame,
         // and held there while a fight is on: `texReady.ts`; and it is a bitmap, decoded already, so that hand-over is a copy)

@@ -65,11 +65,8 @@ panned one adds one `StereoPannerNode` in front of its bus. `play(name)` (the pa
 - **Tension: removed** (the owner: "The battle music should stay on and consistent through battle"). The battle music no
   longer opens a low-pass, swells, quickens or brings in a rumble as a fight runs hot; it sits at one level and tone for the
   whole battle, and one track plays from a battle's first wave to its end. See `battle-music.md`.
-- **Tower acts** (`setAct(act | null)`, called from `main.ts` `syncAct`): a low-pass ceiling, a pace and a drone under the
-  tracks, from `ACT_COLOURS` in `audioRules.ts`: act 1 crypt (2.6 kHz ceiling, 0.97× pace, low sine and saw drone), act 2 halls
-  (open, a slow triad swell), act 3 storm (5.2 kHz, 1.03×, a low rumble and swept wind). Acts 4 and up reuse the three.
-  Tracks crossfade over about 1.2 s and drones fade in and out over the same.
-- The home screen counts as no act.
+- **Tower acts: removed** (CALAMITY-GONE, `calamity-gone.md`): the old map's acts coloured the music; with the map gone the music
+  plays at one tone and pace everywhere.
 
 ## For phase 2 (done: see `audio-beds.md`)
 
@@ -81,7 +78,7 @@ panned one adds one `StereoPannerNode` in front of its bus. `play(name)` (the pa
   output connects to `mixer.bus('ambience')`; create it inside the `createEngine` setup in `sound.ts` `unlock()`. The bus
   is ducked with the music and follows the Music volume. Fade it with its own gain (`setTargetAtTime`); stop and
   disconnect nodes after the fade. Keep beds to a handful of long-lived nodes (no per-frame node creation).
-- `window.__audioApi` (`setAct setMusic playSting duck` ...) and `window.__audioDebug()` (state, track, ducks, bus levels,
+- `window.__audioApi` (`setMusic playSting duck` ...) and `window.__audioDebug()` (state, track, ducks, bus levels,
   whether the limiter has taken over) are there for poking from the console or Playwright.
 
 ## What I could not verify

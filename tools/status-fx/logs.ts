@@ -13,10 +13,9 @@ import { gradeBoost, stageBoost } from '../../src/sim/run';
 import { mixSeed, Rng } from '../../src/sim/rng';
 import { castSpell, MANA_MAX, SPELL_IDS, type SpellId } from '../../src/sim/spells';
 import { startedMeta } from '../../src/sim/meta';
-import { newCastle } from '../../src/sim/castle';
 import { deploySpots, fieldBoost, pickTeam, play } from '../heroSweep';
-import { botSpells, legacyCalamity, playArmy, playCalamity, playDaily, playTower, savedAt } from '../autoplay';
-import { playStand, setupAtLevel } from '../stand-balance';
+import { botSpells, playArmy, playDaily, savedAt } from '../autoplay';
+import { withRecordedFoes } from './recordedFoes';
 import type { Area } from '../../src/sim/board';
 
 /** Keys and event kinds the ailment model adds: not part of the old game's fingerprint. */
@@ -79,8 +78,10 @@ export const SCENARIOS: Record<string, () => void> = {
     for (let g = 0; g < 80; g++) play(g + 101, FIELD_BANDS[g % FIELD_BANDS.length], fieldBoost(78), pickTeam(new Rng(mixSeed(g + 101, 0x7ea4))), 1, 30);
   },
   bosses: () => BOSS_BANDS.forEach((band, i) => custom(200 + i, band, 15, 30)),
-  armyFoes: () => Object.values(ARMY_BANDS).forEach((band, i) => [1, 30].forEach((level) => custom(300 + i, band, level === 1 ? 4 : 40, level))),
-  spells: () => SPELL_IDS.forEach((id, i) => custom(400 + i, FIELD_BANDS[i % FIELD_BANDS.length], 20, 30, id)),
+  // (the elites' band was recorded with the old Calamity's fifth boss in it: he is laid back for this scenario alone, `recordedFoes.ts`)
+  armyFoes: () => withRecordedFoes(() => Object.values(ARMY_BANDS).forEach((band, i) => [1, 30].forEach((level) => custom(300 + i, band, level === 1 ? 4 : 40, level)))),
+  // (KING-FIRST 1: the 35 spells the fixture was recorded with; the starting schools' new spells have their own tests, test/king-first-1.test.ts)
+  spells: () => SPELL_IDS.slice(0, 35).forEach((id, i) => custom(400 + i, FIELD_BANDS[i % FIELD_BANDS.length], 20, 30, id)),
   lands: () => (['volcano', 'swamp', 'snow', 'forge', 'oasis'] as Area[]).forEach((area, i) => custom(500 + i, FIELD_BANDS[i], 10, 10, undefined, area)),
   army: () => {
     playArmy(savedAt(30, ['knight', 'paladin', 'archer', 'warlock', 'cleric'], 1), 'undead', 11, ['knight', 'paladin', 'archer', 'warlock', 'cleric']);
@@ -89,10 +90,6 @@ export const SCENARIOS: Record<string, () => void> = {
     playArmy(savedAt(65, ['reaper', 'tyrant', 'rifleBot', 'wolfBard', 'dragoon'], 4), 'yokai', 14, ['reaper', 'tyrant', 'rifleBot', 'wolfBard', 'dragoon']);
   },
   daily: () => playDaily(startedMeta(3), 20260115),
-  tower: () => playTower(startedMeta(4), 13, undefined, newCastle(), 6),
-  stand: () => playStand(setupAtLevel(30), mixSeed(1, 0x57a0), undefined, 6),
-  // (recorded before the Rift Sanctuary rebuilt the Calamity: the proof plays a calamity of the shape saved then, which still loads and plays as it did)
-  calamity: () => playCalamity(startedMeta(5), 21, 'wizard', newCastle(), 0, legacyCalamity),
 };
 
 /** Play every scenario and give each one's hash. The greedy players cast no spells here (SPELLS-RETUNE turned the balance tools' spells on by

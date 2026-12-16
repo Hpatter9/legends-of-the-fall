@@ -1,10 +1,10 @@
 // The achievements page (from the home screen) and the toast that pops up when one is earned. Only reads the meta and
 // the achievement list; the rules are in `src/sim/achievements.ts`.
 
+import { medalUrl } from './achievementMedalRules';
 import { AWARD_JOKES } from './quipData';
 import { shownAchievements, claimable, stonesOfAchievement, unclaimed, type Achievement } from './sim/achievements';
 import type { Meta } from './sim/meta';
-import { SPELLS, type SpellId } from './sim/spells';
 import { fightToastTop, toastFloor } from './hudClear';
 import { reclearQuip } from './quipView';
 import { readMs } from './popupGuardRules';
@@ -41,9 +41,12 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
   const text = document.createElement('div');
   const name = document.createElement('b');
   name.textContent = a.name;
-  // (RELEASE-ART: the painted medal, art-source/release/achievement-medal.png: lit once claimed, greyed until then)
+  // (RELEASE-ART: the painted medal; ART-WIRE-7: one of eight by theme, art-source/ui/achievement-medals.png)
   const medal = document.createElement('i');
-  medal.className = `achMedal${done && !ready ? ' lit' : ''}`;
+  // (ART-WIRE-7: each achievement wears its own theme's medal, `medalUrl`; ART-WIRE-7c: in full colour once earned, claimed or waiting
+  //  to be, with its gleam; dim until then)
+  medal.className = `achMedal themed${done ? ' lit' : ''}`;
+  medal.style.setProperty('--medal', `url(${medalUrl(a.id)})`);
   medal.setAttribute('aria-hidden', 'true');
   const what = document.createElement('em');
   what.textContent = `${a.text} · ${a.crowns} crowns, ${stoneWord(stonesOfAchievement(a))}`;
@@ -75,12 +78,6 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
 /** Pop up a toast for each achievement just earned, one after another. */
 export function toastAchievements(list: readonly Achievement[]): void {
   for (const a of list) toast(`Achievement: ${a.name} · claim ${a.crowns} crowns and ${stoneWord(stonesOfAchievement(a))}`);
-}
-
-/** A toast for each spell a milestone or the Mage Tower has just taught (`grantSpells`), after `after` toasts already queued. */
-export function toastSpells(ids: readonly SpellId[], after = 0): void {
-  void after;
-  for (const id of ids) toast(`Spell learnt: ${SPELLS[id].name} · equip it in the spellbook`);
 }
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */

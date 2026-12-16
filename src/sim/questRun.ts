@@ -7,7 +7,7 @@
 //   (`questStartGold`), and the
 //   required cast already on the bench, free, at grade 1 (owned heroes at their lasting level, rank and gear, as in any army run). The
 //   party picked for it is its pool for hires; the saved party is not changed.
-// - **Its save slot** is its own (`legends.questRun`, `saveSlot`), so a saved army run, daily, spire or Calamity is never touched.
+// - **Its save slot** is its own (`legends.questRun`, `saveSlot`), so a saved army run or daily is never touched.
 //
 // Pure rules: no Pixi, no DOM.
 

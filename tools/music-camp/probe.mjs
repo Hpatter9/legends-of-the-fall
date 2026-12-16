@@ -1,16 +1,16 @@
 // Plays each way back to the camp from a fight in the real page and logs what the music is doing on the home screen
 // (`__audioDebug()`): the track asked for, the loops sounding and any sting. Run after `npm run web`:
-// `node tools/music-camp/probe.mjs [port]`. The rule it checks: off the board (the camp, any tab, or a map) no battle
+// `node tools/music-camp/probe.mjs [port]`. The rule it checks: off the board (the camp or any tab) no battle
 // track and no victory music, whatever happened before.
 import { createRequire } from 'node:module';
-import { serve, calamityFight } from '../battle-ui/lib.mjs';
+import { serve } from '../battle-ui/lib.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const port = Number(process.argv[2] ?? 8741);
 const server = serve('out/web', port);
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const HEROES = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'paladin', 'cleric', 'werewolf'];
 // (the places' own tracks: anything else heard at the camp is a battle's, the triumph's or a scene's)
-const PLACE_TRACKS = ['camp', 'tavern', 'deploy', 'tower', 'calmap'];
+const PLACE_TRACKS = ['camp', 'tavern', 'deploy'];
 const results = [];
 // (a list of the numbered paths below to run only those: `node tools/music-camp/probe.mjs 8741 1,4`)
 const only = process.argv[3]?.split(',').map(Number);
@@ -24,11 +24,11 @@ async function boot() {
   await page.goto(`http://localhost:${port}/?x=1`);
   await page.evaluate((heroes) => {
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: heroes, party: heroes.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: { knight: 5000, samurai: 5000 }, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['tower', 'castle', 'calamity'] }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: heroes, party: heroes.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: { knight: 5000, samurai: 5000 }, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['castle'] }));
     localStorage.setItem('lotf-tips-off', '1');
     // (no cinematics: their own score is separate and would hold the fights)
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false }));
-    localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay']));
+    localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay']));
   }, HEROES);
   await page.goto(`http://localhost:${port}/?seed=42`);
   await page.waitForFunction(() => window.__game && window.__game.b && !document.getElementById('loading')?.offsetParent, {}, { timeout: 60000 });
@@ -187,7 +187,7 @@ if (want(7)) {
   await page.waitForTimeout(600);
   await page.evaluate(() => window.__game.home.hooks.onDaily());
   await page.waitForTimeout(600);
-  await page.evaluate(() => document.querySelector('.dayCard button.primary')?.click());
+  await page.evaluate(() => document.querySelector('#dailyCard button.primary')?.click());
   await page.waitForTimeout(1200);
   await fightNow(page);
   await page.waitForTimeout(1200);
@@ -195,49 +195,6 @@ if (want(7)) {
   await homeNow(page);
   await settle(page);
   verdict('daily: Home mid-fight', await music(page));
-  await ctx.close();
-}
-// 8. The Last Stand: leave mid-wave; and the king's fall, then Home from its end card
-if (want(8)) for (const how of ['leave', 'fall']) {
-  const { ctx, page } = await boot();
-  await homeNow(page);
-  await page.waitForTimeout(800);
-  await page.evaluate(() => document.getElementById('hmTower')?.click());
-  await page.waitForTimeout(2500);
-  await tap(page, /^Auto fill$/);
-  await page.waitForTimeout(300);
-  await tap(page, /^To the keep$/);
-  await page.waitForTimeout(2500);
-  await page.evaluate(() => document.querySelector('.stStart')?.click());
-  await page.waitForTimeout(3000);
-  console.log('      Last Stand on', JSON.stringify(await music(page)));
-  if (how === 'leave') {
-    await page.evaluate(() => document.querySelector('.stLeave')?.click());
-    await page.waitForTimeout(500);
-    await tap(page, /^Leave$/);
-  } else {
-    await page.evaluate(() => document.querySelector('.stLeave')?.click());
-    await page.waitForTimeout(500);
-    await tap(page, /^Give up$/);
-    await page.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'Stand again' && x.offsetWidth > 0), {}, { timeout: 90000 }).catch(() => {});
-    console.log('      Last Stand over', JSON.stringify(await music(page)));
-    await page.evaluate(() => { const again = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Stand again'); [...(again?.parentElement?.children ?? [])].find((x) => x.textContent.trim() === 'Home')?.click(); });
-  }
-  await settle(page);
-  verdict(`Last Stand: ${how === 'leave' ? 'left mid-wave' : 'given up, Home from the end card'}`, await music(page));
-  await ctx.close();
-}
-// 9. A Calamity spot: Home mid-fight, and the map
-if (want(9)) {
-  const { ctx, page } = await boot();
-  await calamityFight(page).catch((e) => console.log('      the Calamity could not be entered:', e.message));
-  await party(page).catch(() => {});
-  await fightNow(page);
-  await page.waitForTimeout(1500);
-  console.log('      Calamity fighting', JSON.stringify(await music(page)));
-  await homeNow(page);
-  await settle(page);
-  verdict('Calamity: Home mid-fight', await music(page));
   await ctx.close();
 }
 console.log(JSON.stringify(results.map((r) => [r.name, r.ok])));

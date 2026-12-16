@@ -6,8 +6,8 @@
 // with no lines holds for `hold` seconds. The clock is `render/sceneClock.ts`, the player `render/sceneView.ts`, when a
 // scene is queued `sceneRules.ts`. Pure data: no Pixi, no DOM, no randomness.
 //
-// The voice: wry and warm, in British spelling. The Calamity is a portal that ripped open over the keep, with the void beyond it
-// and an invasion pouring out; the heroes take it about as seriously as a delayed train. Running gags to keep: the villains'
+// The voice: wry and warm, in British spelling. The armies march on the keep, and the heroes take it about as seriously as a
+// delayed train. Running gags to keep: the villains'
 // staffing problems, heroes who would rather stand further back, and the king (the player), who places everyone and then only
 // watches. The king is always the player; Duchess is the court's goat ("Her Grace"), never the king: a shot about the king shows
 // the king (`unit:standKing`) or nobody, not her.
@@ -36,7 +36,7 @@ export interface CastMember {
   facing: Facing;
   /** Off the stage until an act brings them on. */
   hidden?: boolean;
-  /** Drawn this much bigger (a herald looming). */
+  /** Drawn this much bigger (a villain looming). */
   scale?: number;
   /** A black silhouette (seen against the light, or not yet introduced). */
   shade?: boolean;
@@ -127,6 +127,9 @@ export interface Shot {
   title?: { over: string; name: string };
   /** The backdrop: an area's painted layers; kept from the shot before if left out. */
   look?: Area;
+  /** CINE-WIRE: a painted place for this shot alone (`render/paintedRules.ts` `PAINTED_PLACES`; the opening's title over the Last Keep).
+   *  The painted player shows it; the pixel player keeps the land. */
+  place?: string;
   cam: Cam;
   /** Where the camera drifts to over the shot (a pan, a push in, a pull out). */
   to?: Cam;
@@ -142,18 +145,13 @@ export interface Shot {
   slow?: number;
 }
 
-/** When a scene comes up. `starter`: a new save has just picked its first heroes. `calOpen`: the Calamity has opened (its
- *  reveal: the portal). `calBoss`: a Calamity's boss of this map is about to be fought. `calVictory`: the Calamity's last herald has fallen. `armyClear`: an army cleared for
+/** When a scene comes up. `starter`: a new save has just picked its first heroes. `armyClear`: an army cleared for
  *  the first time. `awaken` / `earned`: a hero awakened, or joined by a milestone. `combo`: a five-unit combo's mega ultimate
- *  fires. `firstLoss`. `duchessJoins`: she joins a fight as a fighter for the first time (`duchessFight.ts`; it was her first visit to a fight's edge until DUCHESS-FIGHTS). `castle`: a build is raised. `spire`: the Last Stand's milestone
- *  waves (the old endless tower's moment, kept so a save's seen scenes still match).
- *  `bossForm`: a boss changes form mid-fight. `mythic`: Mythic opened on an army. `elite`, `ascension`,
- *  `dailyBoss`: the first of each. */
+ *  fires. `firstLoss`. `duchessJoins`: she joins a fight as a fighter for the first time (`duchessFight.ts`; it was her first visit to a fight's edge until DUCHESS-FIGHTS). `castle`: a build is raised.
+ *  `bossForm`: a boss changes form mid-fight. `mythic`: Mythic opened on an army. `elite`: a boss's arrival cut-in (`cineMoments.ts`).
+ *  `dailyBoss`: the first of its kind. */
 export type Moment =
   | { kind: 'starter' }
-  | { kind: 'calOpen' }
-  | { kind: 'calBoss'; map: number }
-  | { kind: 'calVictory' }
   | { kind: 'armyClear'; army: string }
   | { kind: 'awaken'; hero: string }
   | { kind: 'earned'; hero: string }
@@ -162,11 +160,9 @@ export type Moment =
   | { kind: 'firstLoss' }
   | { kind: 'duchessJoins' }
   | { kind: 'castle'; site: string }
-  | { kind: 'spire'; floor: number }
   | { kind: 'bossForm'; boss: string }
   | { kind: 'mythic' }
   | { kind: 'elite' }
-  | { kind: 'ascension' }
   | { kind: 'dailyBoss' }
   /** An army's first march on the keep (CINE-001): its warlord's entrance, the first time a run of that army is set up. */
   | { kind: 'armyIntro'; army: string }
@@ -178,19 +174,15 @@ export type Moment =
   | { kind: 'eidolon'; chain: string }
   /** DEPTH-BUILD: a kindred pair's bond scene at bond level 1, 3 or 5 (`bondScenes.ts`), played at the camp or the castle. */
   | { kind: 'bond'; pair: string; level: number }
-  /** DEPTH-BUILD: the end of a Calamity act (`actScenes.ts`), as its crossroads opens. */
-  | { kind: 'calAct'; map: number }
   /** The Nemesis War, phase 3: an Avenger's Vengeance (`vengeanceScenes.ts`), "avenger>avenged", played at the camp. */
   | { kind: 'vengeance'; pair: string }
   /** The Assault, phase 5: the Last Hold has fallen and the War is over (`warEndScene.ts`), played at the camp. */
   | { kind: 'warEnd' };
 
-/** What a film can reveal at its end (REVEAL): a mode opening (the Calamity), the army after this one, the Calamity's Ascension levels, a
- *  castle building (the chapel: the spellbook), a hero's awakening, an Eidolon bound (for the quest chains' films). */
+/** What a film can reveal at its end (REVEAL): the army after this one, a castle building (the chapel: the spellbook), a hero's
+ *  awakening, an Eidolon bound (for the quest chains' films). */
 export type Reveal =
-  | { kind: 'mode'; mode: 'calamity' }
   | { kind: 'nextArmy'; after: string }
-  | { kind: 'ascension' }
   | { kind: 'building'; site: string }
   | { kind: 'awaken'; hero: string }
   | { kind: 'eidolon'; id: string }
@@ -200,7 +192,7 @@ export type Reveal =
 /** A moment's key: its kind and what it is about (the map, the army, the hero ...). */
 export const momentKey = (m: Moment): string => {
   const o = m as Record<string, unknown>;
-  return [m.kind, o.map ?? o.army ?? o.hero ?? o.set ?? o.site ?? o.floor ?? o.boss ?? o.pair ?? '', ...(m.kind === 'bond' ? [m.level] : [])].join(':');
+  return [m.kind, o.army ?? o.hero ?? o.set ?? o.site ?? o.floor ?? o.boss ?? o.pair ?? '', ...(m.kind === 'bond' ? [m.level] : [])].join(':');
 };
 
 export interface Scene {
@@ -213,7 +205,7 @@ export interface Scene {
   family?: string;
   /** Heroes that stand in for the party when the scene comes before the player has one (the opening, before the starter pick). */
   trio?: readonly string[];
-  /** The scene's score (an id `render/sound.ts` `playScene` knows: `opening`, `gorvak`, `herald2` to `herald6`, `triumph`, `comic`, `solemn`, `spire`); none leaves the music as it is. */
+  /** The scene's score (an id `render/sound.ts` `playScene` knows: `opening`, `villain`, `triumph`, `comic`, `solemn`, `spire`); none leaves the music as it is. */
   music?: string;
   /** A sting as the scene begins (a cue of `render/soundRules.ts`): a boss arriving, or a victory. */
   sting?: 'sceneBoss' | 'sceneVictory';
@@ -221,10 +213,11 @@ export interface Scene {
   short?: boolean;
   /** Plays every time its moment comes, not once (the short Last Oath); the Scenes list still plays it again. */
   again?: boolean;
-  /** A scene of the Calamity's story: due only once the Calamity has opened (`modeOpen(m, 'calamity')`). */
-  calamity?: boolean;
   /** How the scene goes out at its end (CINE-001): `smash` (a hard cut to black with a hit: into the fight), `fade` (to black), else it just ends. */
   out?: 'smash' | 'fade';
+  /** CINE-BACKDROPS: a painted place the whole film is set in (`render/paintedRules.ts` `PAINTED_PLACES`: the Summoning Sanctum, the
+   *  throne hall): the painted player shows its painting behind every panel in place of the land's. The pixel player keeps the land. */
+  place?: string;
   /** What the film reveals (REVEAL, docs/notes/cinematic-reveal-vault.md): an end card after its last shot, "Unlocked: <thing>", even when
    *  it is skipped. Whether the card shows, and what it says, is read from the save by `sceneReveal.ts` `revealOf`. Left out, the film
    *  ends as before. */

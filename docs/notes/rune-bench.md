@@ -1,5 +1,8 @@
 # The rune bench and its pull bar (RUNE-BENCH)
 
+> **Retired by RUNE-FLOAT**: the runes float over the bench bar and circle the heroes who wear them; the bench, the pull bar and their
+> code are gone. See [rune-float.md](rune-float.md).
+
 The owner's ask: "the 'pack' while in battle should be renamed since it's kind of misleading. I want to rework the gems screen so it
 feels more like the merging and placing heroes ... There is a small pull bar on the right of the bench that pulls to the left and
 lands on the left side. this changes the bench to the rune storage where we merge runes then drop them on players in the field. then
@@ -22,7 +25,7 @@ starts locked but unlocks after a set number of stars are earned."
   rune chosen opens its three sockets (ornate menu), each with a tap to take it off. Socketing refits only the heroes whose runes
   changed (set down again where they stand), so the board and camera stay put.
 - **"Pack" is gone.** The deploy bar's Pack button is removed. The old card (relics, every hero's sockets, the remedies) is now the
-  **Satchel**, opened from the rune bench's head; the Calamity map's and the rift sanctuary's Pack buttons say Satchel too, and the
+  **Satchel**, opened from the rune bench's head, and the
   wave card says "A find waits in the satchel".
 - **Rune Auto, earned.** The rune bench's Auto (`autoRunes`) starts locked, showing 🔒 and the stars still to win ("Auto · 4★"; a
   tap says how many it opens at). It is `Feature` `'autoRunes'` in `src/sim/featureUnlocks.ts`, opened at **`AUTO_RUNES_STARS` = 6**

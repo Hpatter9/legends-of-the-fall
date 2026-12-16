@@ -4,13 +4,14 @@
 //   npm run quest-rate            30 tries a battle, at the army's level
 //   npm run quest-rate -- 40 +5   40 tries, five levels above it
 //   npm run quest-rate -- 20 +5 --only=<id> [--ease=<x>]   one battle (at a trial ease)
+//   npm run quest-rate -- 20 0 --search --prefix=kb        the king quests' battles, each's ease searched
 
 import { fight, playOut } from '../../src/sim/battle';
 import { armyById, ARMIES } from '../../src/sim/armies';
 import { autoDeploy, autoEvent, pickSquad } from '../../src/sim/autoplay';
 import { autoMerge } from '../../src/sim/merge';
 import { finish, summon, startStage } from '../../src/sim/run';
-import { CHAIN_BATTLES, LOST_BATTLES, QUEST_BATTLES, TALE_BATTLES, castOf, forgetQuestArmies, notReady, type QuestBattle } from '../../src/sim/questBattles';
+import { CHAIN_BATTLES, KING_BATTLES, LOST_BATTLES, QUEST_BATTLES, TALE_BATTLES, castOf, forgetQuestArmies, notReady, type QuestBattle } from '../../src/sim/questBattles';
 import { startQuestBattle } from '../../src/sim/questRun';
 import { traitsOf } from '../../src/sim/traits';
 import { savedAt } from '../autoplay';
@@ -20,6 +21,8 @@ const lift = Number(process.argv[3]) || 0;
 /** `--search`: for each battle, the largest `ease` on a ladder that a party at the level wins at least half the time. */
 const search = process.argv.includes('--search');
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
+/** `--prefix=<p>`: only the battles whose id starts so (KING-FIRST 7: `--prefix=kb`, the king quests' fifteen). */
+const prefix = process.argv.find((a) => a.startsWith('--prefix='))?.slice(9);
 /** `--ease=<x>` (with `--only`): rate the battle at this ease instead of its own, to try a value before writing it in. */
 const easeArg = Number(process.argv.find((a) => a.startsWith('--ease='))?.slice(7)) || 0;
 const FILL = ['knight', 'samurai', 'archer', 'peasant', 'kunoichi', 'wizard', 'cleric', 'warlock', 'lightningMage', 'sage'];
@@ -60,8 +63,9 @@ function rate(qb: QuestBattle): number {
   return wins;
 }
 
-for (const qb of [...QUEST_BATTLES, ...CHAIN_BATTLES, ...TALE_BATTLES, ...LOST_BATTLES]) {
+for (const qb of [...QUEST_BATTLES, ...CHAIN_BATTLES, ...TALE_BATTLES, ...LOST_BATTLES, ...KING_BATTLES]) {
   if (only && qb.id !== only) continue;
+  if (prefix && !qb.id.startsWith(prefix)) continue;
   if (only && easeArg) {
     (qb as { ease?: number }).ease = easeArg;
     forgetQuestArmies();

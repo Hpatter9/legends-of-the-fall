@@ -65,7 +65,7 @@ The final lifts at level 20 run from -4.5 (Cleric) and -4.2 (Paladin) to +3.7 (R
 (Minotaur), the Commander +3.3.
 
 **The roster as a whole is stronger from level 20**: a level-20 team wins 60% at stage 30 where it won 54%, and about 4 points more at level 30.
-The design leaves the overall strength to the global knobs last (batch 8, the full rebalance, with the armies' `start`, `CAL_SCALE`, `DAILY_START`);
+The design leaves the overall strength to the global knobs last (batch 8, the full rebalance, with the armies' `start` and `DAILY_START`);
 `SKILL3_PACE` is the other lever if the owner wants it answered now (open question below).
 
 **One army moved now, because a test holds it.** `test/army-pace.test.ts`'s strong party (Knight, Paladin, Archer, Warlock, Cleric at level 80,
@@ -86,8 +86,8 @@ Only the scenarios with heroes at level 20 or more moved, and only those were wr
 - Recorded after the Commander's meter moved too (it moves only level-30 fights).
 - `test/fixtures/spells-identity.json`: field30, field30Others, heroes30, heroes30Others, bosses, armyFoes, spells (each with heroes at level 30),
   army (saves at levels 30 to 70) and stand (a party at 30). Kept: field1, field1Others, heroes1, heroes1Others, heroes10, heroes10Others, lands
-  (level 10), daily and tower (fresh saves) and calamity.
-- `test/fixtures/ailment-logs.json`: field30, bosses, armyFoes, spells, army and stand. Kept: field1, lands, daily, tower, calamity.
+  (level 10), daily and tower (fresh saves).
+- `test/fixtures/ailment-logs.json`: field30, bosses, armyFoes, spells, army and stand. Kept: field1, lands, daily, tower.
 
 ## The skills that want their own painting
 

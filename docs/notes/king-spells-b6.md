@@ -12,7 +12,7 @@ king does in every fight. The difficulty was re-measured for a player who plays 
   a tower at 1 adds Smite, at 3 Light Lance. (It cast Heal, Meteor and Haste at every stage before: `spells-retune.md`.)
 - `maybeSpells` also arms the Iron Stag's Decree (Stand Fast) and puts the ranks on the fight (`botRanks`). The bot has one mark for each
   Mage Tower level and each army cleared, spent a rank at a time round its spells in order.
-- The Last Stand (`tools/stand-balance.ts`) and the ULT-CHARGE probe set their fights through the same `maybeSpells`.
+- The ULT-CHARGE probe sets its fights through the same `maybeSpells`.
 - `BOT_LOADOUT=heal,meteor,haste` gives the old bot (no Decree, no ranks): the yardstick below. `BOT_DECREE=0` turns the Decree off.
 
 **The yardstick** is what the old bot measured on today's code, on the same seeds. That is the difficulty the owner's tables and calls were set
@@ -55,8 +55,6 @@ The default ruler's loadout is the change, not the Decree: with `BOT_DECREE=0` t
 | Golem Forge `start` | 27.6 | **28.2** | toward 6.8 tries at 65 (28.9), held by the level-80 test |
 | The tiers' `answer` (Hard, Elite, Legendary, Mythic) | 1.18, 1.18, 3.3, 3.26 | **1.3, 1.3, 3.63, 3.59** | x1.1 on every tier: see below |
 | `DAILY_START` | 0.785 | **0.8** | see below |
-| Last Stand `HALL_EASE` | 1.2 | **1.3** | see below |
-| Calamity `CAL_SCALE.start` | 0.66 | **0.7** | see below |
 
 - Every army keeps its `xpStart`, so a run pays the XP it did.
 - **The tiers**: the harder tiers scale from each army's own `tierStart`, not its Normal `start`. Raising Normal put the Infernal Host's
@@ -69,20 +67,6 @@ The default ruler's loadout is the change, not the Decree: with `BOT_DECREE=0` t
   - the old bot: 86% of dates cleared with hearts, 69% without;
   - the new bot: 91% and 79%;
   - trials at 0.84 (80% / 65%) and 0.81 (84% / 65%), and 0.8 (**86% / 71%**).
-- **The Last Stand** (`npm run stand-balance -- --levels 1,10,20,40,60,80 --attempts 20`):
-
-  | Median wave at level | 1 | 10 | 20 | 40 | 60 | 80 |
-  | --- | --- | --- | --- | --- | --- | --- |
-  | Old bot | 4 | 9 | 11 | 18 | 20 | 21 |
-  | New bot | 4 | 10 | 12 | 21 | 23 | 25 |
-  | At 1.27 | 3 | 10 | 12 | 20 | 24 | 24 |
-  | At 1.32 | 3 | 10 | 11 | 19 | 20 | 23 |
-
-  1.3 lies between the two trials, which are noisy at 20 runs. A harder hall costs level 1 the most: its mean wave falls from 3.8 to about 3.3.
-- **The Calamity** (`npm run balance -- --no-tables --calamity`, 30 runs, no castle):
-  - the runs that reached map 2: 19 with the old bot, 25 with the new;
-  - full clears: 1 with the old bot, 2 with the new;
-  - at 0.7: **21** reached map 2, and 1 cleared.
 
 ## 2b. Re-measured on main 0.347.0 (the director's ask)
 
@@ -107,29 +91,21 @@ back for its runs):
 - The Infernal Host's Mythic lift went from 0.95 to **1.05**, so the default ruler's player with every talent still needs more than a try and a half
   at level 100 (`test/difficulty.test.ts`).
 - **The daily** (112 dates): 75% / 61% for the old bot. The new bot cleared 83% / 71% at 0.8 and **76% / 63% at 0.83**.
-- **The Last Stand** (median wave, levels 1 / 10 / 20 / 40 / 60 / 80):
-  - the old bot: 4 / 9 / 12 / 20 / 20 / 21;
-  - the new bot at 1.3: 4 / 10 / 11 / 20 / 23 / 24;
-  - **at 1.36**: 3 / 9 / 11 / 19 / 21 / 23.
-
-  The director accepted half a wave lost at level 1.
-- **The Calamity**: the old bot at main's 0.66 reached map 2 in 16 of 30 runs, with none cleared. The new bot at 0.7 reached it in 19 and
-  cleared 1, within the noise of 30 runs, so it stays.
 - **Shared with the gear worker** (its batch 8 is balance, against the old bot). The gear worker owns `RUNE_SCALE` and `SLOT_SCALE`, and also
   moves `DAILY_START` and the Beasts' start for gear. These spells deltas are ratios on its values: `DAILY_START` x1.057 and the Beasts x1.025.
   Whichever lands second composes them and re-checks the daily and the bare five at 23. The other knobs here are this batch's alone.
 
 The director's answers to section 4's questions: keep the existing bars (the Beasts and the Golem Forge held a little easier by their tests),
-the default ruler alone is the measure for now, and a Last Stand half a wave harder at level 1 is acceptable.
+and the default ruler alone is the measure for now.
 
 ## 3. Tests (changed because the rule did)
 
 - `test/army-pace.test.ts`: the first armies' Normal strength is now 2.19 for the Undead and 2.52 for the Beasts. Their `xpStart` is unchanged.
   The header says why.
-- **Identity fixtures re-recorded: `daily` and `stand`**, in `test/fixtures/ailment-logs.json` and `test/fixtures/spells-identity.json`, for
-  `DAILY_START` and `HALL_EASE`, which are constants, as SPELLS-RETUNE did. The proofs put the raised army strengths back by value, and their bots
+- **Identity fixtures re-recorded: `daily`**, in `test/fixtures/ailment-logs.json` and `test/fixtures/spells-identity.json`, for
+  `DAILY_START`, a constant, as SPELLS-RETUNE did. The proofs put the raised army strengths back by value, and their bots
   cast nothing, so no other scenario moved.
-- Every other difficulty bar (`armies`, `army-pace`, `armyStars`, `difficulty`, `stand-*`, `calamity`) passes unchanged on the new bot.
+- Every other difficulty bar (`armies`, `army-pace`, `armyStars`, `difficulty`) passes unchanged on the new bot.
 
 ## 4. For the owner
 
@@ -138,7 +114,6 @@ the default ruler alone is the measure for now, and a Last Stand half a wave har
    find the game a little harder than these tables.
 2. **Two armies sit a little easier than the target** because of their tests: the Beast Packs at level 15 (1.6 tries against 2.5) and the Golem
    Forge (5.9 against 6.8 at 65). Raise them past those bars, or keep the bars?
-3. **The Last Stand's level 1** loses about half a wave on average to the stronger hall.
 
 ## Checks
 

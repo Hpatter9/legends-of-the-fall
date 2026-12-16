@@ -53,8 +53,8 @@ await page.screenshot({ path: out('cart-after') });
 // the hero page: the tome line under the XP bar, then the sheet, a medium tome read (a level-up), then a small one
 await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Heroes')) b.click(); });
 await page.waitForTimeout(1200);
-await page.screenshot({ path: out('roster') });
-await page.locator('.hcard').first().click();
+// (HERO-FIELD 2: the roster is gone; the hero's page is opened as a tap on the hero on the field opens it)
+await page.evaluate(() => window.__game.home.openSheet(window.__game.meta.unlocked[0]));
 await page.waitForTimeout(1200);
 await page.screenshot({ path: out('dossier') });
 await page.locator('.tomeUse').click();
@@ -63,7 +63,7 @@ await page.screenshot({ path: out('tome-sheet') });
 await page.locator('.tomeBtn.medium').click();
 await page.waitForTimeout(2200);
 await page.screenshot({ path: out('tome-level-up') });
-await page.locator('.tomeClose').click();
+await page.locator('.omVeil .omBack').last().click();
 await page.waitForTimeout(800);
 await page.screenshot({ path: out('dossier-after') });
 console.log(errors.length ? `${errors.length} page errors` : 'no page errors');

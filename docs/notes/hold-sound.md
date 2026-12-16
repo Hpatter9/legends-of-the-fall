@@ -3,8 +3,7 @@
 **Withdrawn before release (RELEASE-TRIM, [release-trim.md](release-trim.md)):** the Assault and everything here that only it used are gone from the game; this note is kept as the record of what was built. The nine hold sheets (`src/art/assault/`) stay, as every battlefield's floor and set pieces.
 
 Branch `claude/hold-sound`, from main 0.452.0. The ask: make sure the Assault's nine holds, the new scenes, the battle changes and the new
-menus all have fitting sound; audit what plays, fill the gaps with the game's own engine, and list what needs a call. The Calamity and the
-Last Stand are hidden (`src/sim/hiddenModes.ts`) and were skipped.
+menus all have fitting sound; audit what plays, fill the gaps with the game's own engine, and list what needs a call.
 
 I cannot hear sound. Every level below was set by measuring the page's own output (`tools/audio-mix/measure.mjs`, LUFS), and every hook was
 checked in Chromium by what the engine says it is doing (`__audioDebug()`) and which cues fired (`__sfxLog`). How the new cues and beds
@@ -25,7 +24,7 @@ drum falls silent") were silent.
 | Moment | Music before | Music now | Ambience before | Ambience now | Cues before | Cues now |
 |---|---|---|---|---|---|---|
 | The war table (the muster, the plan) | `camp` | **`deploy`** (it is the Assault's deployment) | `armies` (a rumble, far drums) | `armies` (kept: the host's own camp) | `tap` | `tap` |
-| The Last Hold's war table | `camp` | **`calmap`** (the dark map music; nothing else plays it while the Calamity is hidden) | `armies` | `armies` | `tap` | **`lastHold`** as it opens (a tolling bell over a dark chord) |
+| The Last Hold's war table | `camp` | **`calmap`** (the dark map music; nothing else plays it) | `armies` | `armies` | `tap` | **`lastHold`** as it opens (a tolling bell over a dark chord) |
 | The march (the field opens) | `camp` | **`battle`** | `armies` | **the hold's own bed** (below) | none | **`hostMarch`** (drums quickening, a horn); the Last Hold adds **`lastHold`** |
 | The field | `camp` | **`battle`** (heard at last) | `armies` | the hold's bed, **its drums beating over it** | the blows near the camera | the blows, and every event below |
 | The lord wakes | `camp` (the boss track was asked for, never heard) | **`boss`**, crossfading in over 1.5 s | | | none | **`standBoss`** as he comes down from the throne |

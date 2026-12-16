@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const [root = 'out/web'] = process.argv.slice(2);
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', css: 'text/css' };
@@ -13,7 +14,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(8133);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const IDS = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'];
 for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   const tag = w === 393 ? '' : `-${w}x${h}`;
@@ -47,14 +48,13 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   });
   await openArmies();
   await shot('mid');
-  await page.evaluate(() => document.querySelector('.asArrow.left').click());
+  // (WAR-TABLE: an army's page is opened from its camp; the tools open it straight: `.wtRoot.open`)
+  await page.evaluate(() => document.querySelector('.wtRoot').open('beasts'));
   await page.waitForTimeout(900);
   await shot('mid-prev');
   // 3. a locked army (swipe on to the one after the open ones)
-  for (let i = 0; i < 4; i++) {
-    await page.evaluate(() => document.querySelector('.asArrow.right').click());
-    await page.waitForTimeout(700);
-  }
+  await page.evaluate(() => document.querySelector('.wtRoot').open('ogres'));
+  await page.waitForTimeout(700);
   await page.waitForTimeout(500);
   await shot('locked');
   // 4. chests in the stash on the Battle tab (three, then six with the badge), the card with its milestones ticked
@@ -67,9 +67,10 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   });
   await shot('stash');
   await openArmies();
-  await page.evaluate(() => document.querySelector('.asArrow.left').click());
+  await page.evaluate(() => document.querySelector('.wtRoot').open('orcs'));
   await page.waitForTimeout(900);
   await shot('chest');
+  await page.evaluate(() => document.querySelector('#armyPage .omBack')?.click());
   await page.evaluate(() => document.querySelector('.asBack').click());
   await page.waitForTimeout(300);
   await page.evaluate(() => {
@@ -100,9 +101,10 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
     m.stash = [{ army: 'yokai', at: 10, tier: 3, seed: 4242 }];
   });
   await openArmies();
-  await page.evaluate(() => document.querySelector('.asArrow.left').click());
+  await page.evaluate(() => document.querySelector('.wtRoot').open('yokai'));
   await page.waitForTimeout(900);
   await shot('gold-army');
+  await page.evaluate(() => document.querySelector('#armyPage .omBack')?.click());
   await page.evaluate(() => document.querySelector('.asBack').click());
   await page.waitForTimeout(300);
   await page.evaluate(() => document.querySelector('.csChest').click());

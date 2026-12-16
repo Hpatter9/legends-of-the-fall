@@ -125,7 +125,11 @@ test('the service worker keeps the atlases (they load by URL), and the page load
   const build = readFileSync('build.mjs', 'utf8');
   assert.match(build, /copyFileSync\(`src\/art\/fx\/spells\/\$\{f\}`, `\$\{out\}\/fx\/spells\/\$\{f\}`\)/);
   assert.match(build.slice(build.indexOf('const FILES = ')), /SPELL_ART_FILES/);
-  assert.match(readFileSync('src/render/spellArt.ts', 'utf8'), /`fx\/spells\/\$\{session\}\.webp`/);
+  // (IPHONE-MEMORY: the address is the rules' own, the full atlas or, on a device short of memory, its half copy beside it)
+  assert.match(readFileSync('src/render/spellArt.ts', 'utf8'), /picture\(spellAtlasUrl\(session, low\)\)/);
+  const rules = readFileSync('src/memoryRules.ts', 'utf8');
+  assert.match(rules, /`fx\/spells\/\$\{session\}\.webp`/);
+  assert.match(rules, /`fx\/spells\/half\/\$\{session\}\.webp`/);
 });
 
 test('every painted look the toolkit asks for is a part the manifest lists; session A covers the moves and the walls', () => {

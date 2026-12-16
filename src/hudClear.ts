@@ -6,8 +6,9 @@
 export const HORN_CORNER = '#panel > .ehFight';
 
 /** The fight's parts kept clear: the top bar, the spell row (orbs, Auto), the boss's bar, a twist's banner, the combo bar,
- *  the tactic button's plaque under the row at the right (HUD-EVEN), the War Horn over the hero rows, and the hero rows. */
-export const FIGHT_HUD = ['#top', '#hudSpells', '#bossBar', '#twistBanner', '#comboBar', '#tacticBtn', HORN_CORNER, '#fightHud'];
+ *  the tactic button's plaque under the row at the right (HUD-EVEN), the Auto ultimates switch over it (ULT-MOVE), the War Horn over the
+ *  hero rows, and the hero rows. */
+export const FIGHT_HUD = ['#top', '#hudSpells', '#bossBar', '#twistBanner', '#comboBar', '#tacticBtn', '#ultDock', HORN_CORNER, '#fightHud'];
 
 /** The boxes of those parts that show now (none hidden or empty). */
 export function hudBoxes(sels: readonly string[] = FIGHT_HUD): DOMRect[] {
@@ -34,7 +35,8 @@ export function fightToastTop(): number | undefined {
 /** FIRST-FIVE (the release audit's finding 6): the heads of the pages a toast may show over, and what is in them: a title and its Back
  *  button. A toast's lane starts under the lowest of these showing in the top half of the screen (the War Council's title and Back, the
  *  deploy's Formation plate, a sub-page's header), so a toast never covers a title or a way out. */
-export const PAGE_HEADS = ['#top', '#tacticBtn', '#twistBanner', '#hmTop', '#party > header', '#hmSub > header', '#gacha > header', '#settings > header', '.qlHead', '.ecnGHead'];
+// (WAR-TABLE-TOAST: the war table's own head, "The War Room · Armies", which a toast covered on the Armies page)
+export const PAGE_HEADS = ['#top', '#tacticBtn', '#twistBanner', '#hmTop', '#party > header', '#hmSub > header', '#gacha > header', '#settings > header', '.qlHead', '.ecnGHead', '.wtHead'];
 
 /** Where a toast may start, in CSS px from the top: under every page head showing in the top half, and (in a fight) under the fight's own
  *  top parts too. 0 when nothing is there. */

@@ -2,6 +2,7 @@
 // thinned by the battery saver, and costs no allocation beyond the pool). Nothing here reads or changes the battle: `fx.ts` hands
 // over where the caster, the foes and the allies are drawn, and the steps fall where those are.
 
+import { geoDelays, geoPoints, KING_GEOS, KING_SHAPES, type KingGeo, type KingShape } from './kingShapes';
 import { Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
 import propsUrl from '../art/fx/props.png';
@@ -79,7 +80,34 @@ const count = (st: Step, fallback: number, sc: Scene) => bits(st.n ?? fallback, 
 
 type Draw = (st: Step, f: Texture[], sc: Scene) => void;
 
+/** KING-FIRST: a new king's spell's own layout (`kingShapes.ts`): its copies placed, timed and moved by the shape's geometry. */
+function kingDraw(name: KingShape): Draw {
+  const geo: KingGeo = KING_GEOS[name];
+  return (st, f, sc) => {
+    for (const t of targets(st, sc).slice(0, 4)) {
+      const cy = t.y - (st.on === 'self' || !st.on ? 14 : t.tall * 0.35);
+      const pts = geoPoints(geo, sc.dir);
+      const waits = geoDelays(geo, pts);
+      const k = sc.size * (st.r ? st.r / 50 : 1);
+      pts.forEach((p, i) => {
+        const x = t.x + p.x * k;
+        const y = cy + p.y * k;
+        const len = Math.max(1, Math.hypot(p.x, p.y));
+        const o: Partial<Burst> = { delay: after(st, waits[i]) };
+        if (geo.motion === 'rise') o.vy = -0.06;
+        else if (geo.motion === 'fall') Object.assign(o, { vy: 0.3, life: 260 });
+        else if (geo.motion === 'out') Object.assign(o, { vx: (p.x / len) * 0.09, vy: (p.y / len) * 0.09 });
+        else if (geo.motion === 'in') Object.assign(o, { vx: (-p.x / len) * 0.08, vy: (-p.y / len) * 0.08 });
+        else if (geo.motion === 'spin') o.spin = 0.02;
+        else if (geo.motion === 'swell') o.grow = 0.0015;
+        put(sc, { ...st, z: (st.z ?? 1) * (geo.n > 6 ? 0.55 : 0.8) }, f, x, geo.motion === 'fall' ? y - 70 : y, o);
+      });
+    }
+  };
+}
+
 const SHAPES: Record<Step['s'], Draw> = {
+  ...(Object.fromEntries(KING_SHAPES.map((k) => [k, kingDraw(k)])) as Record<KingShape, Draw>),
   ring(st, f, sc) {
     for (const t of targets(st, sc)) put(sc, st, f, t.x, t.y - 2, st.loop ? { loop: true, life: sc.ms + 250, frameMs: st.f ?? 90 } : {});
   },

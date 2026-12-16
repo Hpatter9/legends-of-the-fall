@@ -1,0 +1,164 @@
+/* KEPT-RELICS (docs/notes/kept-relics-2.md): the king's relics on the page. Their icon (`relicLook.ts`), the War Council's sockets and
+   picker (`relicCouncil.ts`), the king's seal over the fight (`relicSeal.ts`), the Reliquary page and a relic's reveal
+   (`reliquaryView.ts`), and the Relic Altar (`relicAltar.ts`). Every loop stops for reduced motion and the battery saver (`html.lowPower`). */
+
+/* ---- the icon: the gear's grade frame, the art or its letter, a sheen by rarity, the rank's pips ---- */
+.krIcon { position: relative; display: inline-block; flex: none; isolation: isolate; }
+.krIcon .krArt { position: absolute; inset: 4%; display: grid; place-items: center; border-radius: 12%; background-color: color-mix(in srgb, var(--krCol) 14%, #0d0b08); box-shadow: inset 0 0 8px #000; font-style: normal; }
+.krIcon.kr-unique .krArt { border-radius: 50%; }
+.krIcon .krPic { position: absolute; inset: 6%; background: center / contain no-repeat; }
+/* ART-WIRE-6b: a painted relic's own glow, behind its painting: 160 px to the painting's 128, so it stands 11% of the icon out beyond the picture */
+.krIcon .krGlow { position: absolute; inset: -5%; background: center / contain no-repeat; pointer-events: none; animation: krGlow 2.8s ease-in-out infinite; }
+@keyframes krGlow { 0%, 100% { opacity: 0.55; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.03); } }
+.krIcon .krGlyph { display: grid; place-items: center; font: 400 1em/1 var(--display, serif); color: var(--krCol); text-shadow: 0 0 6px color-mix(in srgb, var(--krCol) 70%, transparent), 0 1px 0 #000; font-style: normal; }
+.krIcon.krLocked .krPic { filter: brightness(0) drop-shadow(0 0 1px color-mix(in srgb, var(--krCol) 60%, transparent)); opacity: 0.85; }
+.krIcon.krLocked .krArt { background-color: color-mix(in srgb, var(--krCol) 22%, #15120c); }
+.krIcon.krLocked .krGlyph { color: #8b8270; text-shadow: none; }
+.krIcon.krLocked .rfFrame { filter: saturate(0.55) brightness(0.72); }
+.krIcon .krPips { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: flex; gap: 2px; z-index: 4; }
+.krIcon .krPips i { width: 5px; height: 5px; border-radius: 50%; background: #2b2619; box-shadow: inset 0 0 0 1px #6f5f3d; }
+.krIcon .krPips i.on { background: radial-gradient(circle at 35% 35%, #fff1bf, #e0aa3e 60%, #8a5d16); box-shadow: 0 0 3px #f5c45a; }
+/* the gold "combo" mark: it plays off the party now set */
+.krIcon .krCombo { position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; z-index: 5; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #f1c14d 45%, #9a6512 100%); box-shadow: 0 0 0 1px #3b2a0c, 0 0 6px #ffcf5a; animation: krCombo 2.2s ease-in-out infinite; }
+.krIcon .krCombo::before { content: ''; position: absolute; inset: 4px; background: #3b2a0c; clip-path: polygon(50% 0, 62% 38%, 100% 38%, 69% 60%, 80% 100%, 50% 75%, 20% 100%, 31% 60%, 0 38%, 38% 38%); }
+@keyframes krCombo { 0%, 100% { box-shadow: 0 0 0 1px #3b2a0c, 0 0 4px #ffcf5a; transform: scale(1); } 50% { box-shadow: 0 0 0 1px #3b2a0c, 0 0 11px #ffe08a; transform: scale(1.12); } }
+
+/* ---- the War Council: the Relics strip beside the Bonds ---- */
+#party.pl .plBondRow { display: flex; gap: 6px; min-width: 0; }
+#party.pl .plBondRow #ptBonds { flex: 1 1 0; min-width: 0; }
+#party.pl #ptRelics { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 4px 0 8px; border: 1px solid #75664a; border-radius: 3px; background: linear-gradient(#2a2318ee, #17130cee); }
+#party.pl #ptRelics .krRowName { flex: none; padding: 0; min-height: 0; height: 30px; border: 0; background: none; box-shadow: none; font: 400 13px/1 var(--display); color: var(--ornate-brass, #dbc18b); }
+#party.pl #ptRelics .krSocket { position: relative; flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; margin: 0; border: 1px dashed #6b5d40; border-radius: 50%; background: radial-gradient(circle, #0c0a07 0%, #1d1810 70%); box-shadow: inset 0 0 6px #000; display: grid; place-items: center; }
+#party.pl #ptRelics .krSocket.full { border: 0; background: none; box-shadow: none; }
+#party.pl #ptRelics .krSocket:empty::after { content: '+'; color: #8f7d55; font: 400 15px/1 var(--display); }
+#party.pl #ptRelics .krSocket .krIcon { pointer-events: none; }
+#party.pl #ptRelics .krSocket .krPips { display: none; }
+/* a relic set: it drops in from above and the socket flashes */
+.krSocket.krDrop .krIcon { animation: krDrop 0.42s cubic-bezier(0.25, 1.6, 0.5, 1) both; }
+@keyframes krDrop { 0% { transform: translateY(-26px) scale(1.5); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+/* ---- the picker drawer and the Reliquary page: a grid that pages, never scrolls ---- */
+.krPicker .omBody, .krPage .omBody { overflow: hidden; }
+.krGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 5px; }
+.krCell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 0; margin: 0; padding: 5px 2px 4px; border: 1px solid #4f4532; border-radius: 4px; background: linear-gradient(#1d1a12cc, #12100bcc); color: #e6d9b8; font: 400 11.5px/1.15 var(--body); text-align: center; }
+.krCell b { display: block; max-width: 100%; margin-top: 7px; font: 400 11px/1.15 var(--display); color: #eadcb5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* (the Reliquary's names in full, on two lines at a smaller size) */
+#krReliquary .krCell b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 10px; line-height: 1.12; min-height: 2.24em; word-break: normal; }
+.krCell small { color: #a89a78; font-size: 10.5px; line-height: 1.1; }
+.krCell.on { border-color: #f2dc9f; box-shadow: 0 0 0 1px #f2dc9f55, 0 0 10px #f5c45a55; }
+.krCell.locked b { color: #8a8170; }
+.krCell .krSetMark { position: absolute; top: 3px; left: 4px; font: 400 10px/1 var(--display); color: #f1c14d; }
+.krCell .krBar { width: 84%; height: 5px; border-radius: 3px; background: #2b2619; overflow: hidden; box-shadow: inset 0 0 0 1px #4b412b; }
+.krCell .krBar i { display: block; height: 100%; background: linear-gradient(90deg, #8a5d16, #f1c14d); }
+.krRarity { margin: 0 0 4px; font: 400 12px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.krPager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+.krPager button { width: 44px; height: 36px; min-height: 0; padding: 0; }
+.krPager span { display: flex; gap: 6px; }
+.krPager span i { width: 7px; height: 7px; border-radius: 50%; background: #4a412d; }
+.krPager span i.on { background: #f1c14d; box-shadow: 0 0 4px #f5c45a; }
+.krTally { font: 400 12px/1.2 var(--body); color: #c8b98f; text-align: center; margin: 0 0 6px; }
+
+/* ---- a relic's card ---- */
+.krCard { display: flex; gap: 4px; align-items: flex-start; }
+.krCard .krCardText { min-width: 0; flex: 1; }
+.krCard .krLore { margin: 0 0 6px; font: italic 400 13px/1.3 var(--body); color: #cbbd97; }
+.krCard .krRule { margin: 0 0 6px; font: 400 13.5px/1.35 var(--body); color: #efe4c6; }
+.krCard .krNext { margin: 0; font: 400 12.5px/1.3 var(--body); color: #9fd27a; }
+.krSockets { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.krSockets button { flex: 1; min-height: 44px; }
+
+/* ---- the reveal: the silhouette cracks to colour; a rank-up's plate ---- */
+.krReveal { display: grid; place-items: center; gap: 10px; padding: 8px 0 4px; }
+.krReveal .krStage { position: relative; display: grid; place-items: center; }
+.krReveal .krStage::before { content: ''; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--krCol, #f1c14d) 55%, transparent) 0%, transparent 70%); opacity: 0.35; pointer-events: none; transition: opacity 0.4s ease-out; }
+.krReveal .krStage.krUnlock::before { opacity: 0; }
+.krReveal .krStage.krUnlock.lit::before { opacity: 0.6; }
+.krReveal .krWord { font: 400 22px/1 var(--display); color: var(--krCol, #f1c14d); text-shadow: 0 0 10px color-mix(in srgb, var(--krCol, #f1c14d) 60%, transparent), 0 2px 0 #000; animation: krWord 1.6s ease-out both; }
+@keyframes krWord { 0%, 50% { opacity: 0; transform: translateY(8px) scale(0.9); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+/* a rank-up: HERO-RISE's plate (the numbers that went up) under the icon */
+.krReveal .rsPlate.krRise { position: relative; left: auto; top: auto; transform: none; animation: krWord 1.6s ease-out both; }
+.krReveal .rsPlate.krRise::before { display: none; }
+
+/* ---- CASTLE-GATES: the king's seal, hung under the fight's top bar (`relicSeal.ts`) ---- */
+#top #relicSeal { position: absolute; right: 10px; top: calc(100% + 4px); z-index: 3; width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; border: 2px solid #d6b26a; border-radius: 50%; border-image: none; background: radial-gradient(#3a2b14, #140f08); box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; }
+#top #relicSeal[hidden] { display: none; }
+#top #relicSeal .krIcon { width: 30px; height: 30px; }
+#top #relicSeal .krIcon .krPips { display: none; }
+#relicSeal .krSealPip { position: absolute; right: -5px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid #d6b26a; background: #2b2213; color: #ffe7b0; font: 700 11px/16px var(--body); font-style: normal; text-align: center; }
+/* (RELIC-PULSE: a relic's trigger pulses the seal once, a quick glow and swell in its rarity's colour (`--krCol`), and the badge, the
+   triggers this fight, rises; `PULSE_MS` in relicSealRules.ts. Nothing shows on the board.) */
+#relicSeal.krSealPulse { animation: krSealPulse 0.42s ease-out; }
+#relicSeal.krSealPulse .krSealPip { animation: krSealPip 0.42s ease-out; }
+@keyframes krSealPulse { 0% { transform: none; box-shadow: 0 0 0 2px #0009, 0 0 0 0 var(--krCol, #ffd98a); } 35% { transform: scale(1.16); box-shadow: 0 0 0 2px #0009, 0 0 16px 5px var(--krCol, #ffd98a); filter: brightness(1.35); } 100% { transform: none; box-shadow: 0 0 0 2px #0009, 0 3px 6px #000b; filter: none; } }
+@keyframes krSealPip { 0% { transform: none; } 35% { transform: scale(1.3); background: #4a3a18; } 100% { transform: none; } }
+body.heroLift #top #relicSeal { visibility: hidden; }
+.krSealList { display: flex; flex-direction: column; gap: 6px; }
+.krSealRow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 6px; border: 1px solid #4f4532; border-left: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; }
+.krSealWords { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 12px; line-height: 1.25; color: #d6c9a6; }
+.krSealWords b { color: #ffe7b0; font-size: 13px; }
+.krSealDid { white-space: nowrap; font-size: 11px; }
+
+/* ---- the Relic Altar: a pull's cards land and turn, one after another ---- */
+.krAltarHead { display: flex; gap: 10px; align-items: center; }
+.krAltarHead .krAltarArt { width: 72px; height: 72px; flex: none; background: center bottom / contain no-repeat; filter: drop-shadow(0 0 8px #ffcf6a88); animation: krAltar 3.2s ease-in-out infinite; }
+@keyframes krAltar { 0%, 100% { filter: drop-shadow(0 0 6px #ffcf6a66); } 50% { filter: drop-shadow(0 0 14px #ffe3a0); } }
+.krPulls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; perspective: 600px; }
+.krPull { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 1px solid #4f4532; border-radius: 4px; background: #15120c; font: 400 10.5px/1.1 var(--body); color: #d6c9a6; opacity: 0; transform: translateY(-30px) rotateY(180deg); animation: krLand 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: var(--d, 0s); }
+.krPull.kr-legendary { border-color: #ffbf3a; box-shadow: 0 0 10px #ffbf3a88; }
+.krPull.kr-epic { border-color: #b06bff; }
+.krPull small { color: #9fd27a; }
+@keyframes krLand { 0% { opacity: 0; transform: translateY(-30px) rotateY(180deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .krIcon .krGlow { animation: none !important; opacity: 0.8; }
+  .krIcon .krCombo, .krSocket.krDrop .krIcon, .krReveal .krWord, #relicSeal.krSealPulse, #relicSeal.krSealPulse .krSealPip, .krAltarHead .krAltarArt, .krPull, .krReveal .rsPlate.krRise { animation: none !important; }
+  .krPull { opacity: 1; transform: none; }
+}
+html.lowPower .krIcon .krCombo, html.lowPower .krAltarHead .krAltarArt { animation: none; }
+html.lowPower .krIcon .krGlow { animation: none; opacity: 0.8; }
+/* the Reliquary's card on the Castle map: its way in, under the picture */
+.omBody > .krOpen { display: block; width: 100%; min-height: 44px; margin: 6px 0 2px; }
+/* (the Reliquary's third page holds three rarities: its cells a little tighter, so it never scrolls at 360x780) */
+#krReliquary .krGrid { gap: 4px 5px; }
+#krReliquary .krCell { padding: 3px 2px 3px; gap: 2px; }
+#krReliquary .krRarity { margin: 0 0 2px; font-size: 11px; }
+#krReliquary .krTally { margin: 0 0 2px; font-size: 11.5px; }
+#krReliquary .krPager { margin-top: 4px; }
+/* ---- KEPT-RELICS 4: the gear's pay-back card ---- */
+.ggLines { display: grid; gap: 4px; font: 400 13px/1.3 var(--body); color: #e6d9b8; }
+.ggLines .ggTotal { font: 400 16px/1.2 var(--display); color: #f1c14d; }
+.ggShards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.ggShards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ggShard { display: flex; align-items: center; gap: 22px; min-width: 0; padding-left: 10px; }
+.ggShard .ggPic { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.ggShard .ggPic .countMark.pill { position: absolute; right: -10px; bottom: -4px; z-index: 2; font-size: 13px; padding: 2px 5px 1px; min-width: 0; }
+.ggShard .ggName { display: grid; gap: 2px; min-width: 0; }
+.ggShard .ggName b { font: 400 15px/1.15 var(--display); color: #f1e2b8; }
+.ggShard .ggName small { font: 400 13px/1.2 var(--body); color: #e6c066; }
+/* CASTLE-GATES: the Sanctum's line saying where the Relic Altar went (the Reliquary) */
+.krAltarNote { margin: 4px 12px; font: 12px/1.3 var(--body); color: #cdbd97; text-align: center; }
+/* CASTLE-GATES: an army's page names the relic its first clear pays */
+.asRelic { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font: 12px/1.25 var(--body); color: #e6d3a6; }
+.asRelic .krIcon { flex: none; }
+.asRelic .krIcon .krPips { display: none; }
+/* CASTLE-GATES: the Reliquary's head, the three sockets the king carries */
+#krReliquary .krHeadSockets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 4px; }
+#krReliquary .krHeadSockets .krSocket { position: relative; height: 58px; min-height: 0; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1px solid #9b8050; border-radius: 8px; background: #132519; color: #f1e2be; font: 10.5px/1.1 var(--body); }
+#krReliquary .krHeadSockets .krSocket:not(.full) { border-style: dashed; color: #9d8e6c; }
+#krReliquary .krHeadSockets .krSocket:not(.full)::before { content: '+'; font: 22px/30px var(--display); }
+#krReliquary .krHeadSockets .krSocket small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#krReliquary .krHeadSockets .krIcon { pointer-events: none; }
+#krReliquary .krHeadSockets .krIcon .krPips { display: none; }
+/* CASTLE-GATES: the first relic's card, as the Reliquary is first built (`gateCard.ts`) */
+#gateFirstRelic .gtSentence { margin: 0 0 8px; font: italic 14px/1.4 var(--body); color: #f1e2be; text-align: center; }
+#gateFirstRelic .gtRelics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#gateFirstRelic .gtRelic { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border: 1px solid #4f4532; border-top: 3px solid var(--krCol, #d6b26a); border-radius: 6px; background: #15120c; font: 11.5px/1.15 var(--body); color: #ffe7b0; text-align: center; }
+#gateFirstRelic .gtRelic .krPips { display: none; }
+/* CASTLE-GATES: an old save's note of the buildings raised for it */
+#gateSettled .gtSentence { margin: 0 0 6px; font: 13px/1.35 var(--body); color: #f1e2be; }
+#gateSettled .gtRaised { margin: 0; padding-left: 18px; font: 12.5px/1.35 var(--body); color: #d6c9a6; }
+#gateSettled .gtRaised b { color: #ffe7b0; }
+/* LONG-ROAD 3: the picker's drawer may stand a little taller than a drawer's two thirds, and its pager sits tight: with more than a page
+   of relics held (its pager showing) the drawer ran past its height on a 360 x 780 phone */
+.omDrawer.krPicker .om { max-height: 76%; }
+.krPicker .krPager { margin: 2px 0 0; }

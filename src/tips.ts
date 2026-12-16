@@ -5,14 +5,13 @@
 // them; the page parts only touch the DOM when they are used.
 
 import { colLeft, viewH, viewW } from './viewport';
-import { modeShown } from './sim/hiddenModes';
 import { SYSTEM_FINDERS } from './systemTips';
 
 /** Every tip, by the moment it is for. */
 export type TipId = 'home' | 'deploy' | 'fight' | 'mana' | 'skill' | 'ult' | 'summon' | 'crowns' | SystemTipId;
 
 /** The tips for the newer systems: each shows once, the first time its element is on the page and open to the player. */
-export type SystemTipId = 'calamity' | 'tower' | 'talents' | 'castle' | 'spellbook' | 'stash' | 'equipment' | 'recycle' | 'retry' | 'autoReplay' | 'runes';
+export type SystemTipId = 'talents' | 'castle' | 'spellbook' | 'stash' | 'recycle' | 'retry' | 'autoReplay' | 'runes';
 
 /** Where a tip's bubble is shown: on the home screen, or in the game (not under the recruit page or a result). */
 interface TipDef {
@@ -27,22 +26,21 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   deploy: { text: 'Drag your heroes onto the blue tiles. High ground hits harder; blows from behind hit hardest.', page: 'game', during: 'deploy' },
   fight: { text: 'Press Fight! Your heroes fight on their own.', page: 'game', during: 'deploy' },
   // (FIRST-HOUR: the king's spells decide the early fights (`tools/first-hour/pace.mjs`: about 2 tries to clear the first army with them, 6 without), so the tip says so and names the Auto switch)
-  mana: { text: 'Your king\'s magic wins fights. You begin with Heal, and more spell slots open as you win stars. The SPELL switch casts for you; or tap a spell, then a tile.', page: 'game', during: 'fight' },
+  // (FIRST-HOUR-2: there is no SPELL switch since KING-FIRST 6, and a king need not begin with Heal)
+  mana: { text: 'Your king\'s magic wins fights, and you begin with Heal: tap the spell button, then a spell, then a tile. More slots open as you win stars.', page: 'game', during: 'fight' },
   skill: { text: 'Heroes cast their skills on their own, paid from the blue mana or gold stamina bar under each portrait.', page: 'game', during: 'fight' },
-  ult: { text: 'A glowing portrait means its ultimate is ready: tap it to fire. The Auto ultimates button fires them for you; Auto spells casts your spells.', page: 'game', during: 'fight' },
+  ult: { text: 'A glowing portrait means its ultimate is ready: tap it to fire. The Auto ultimates button fires them for you; your king\'s spells are cast by your hand alone.', page: 'game', during: 'fight' },
   summon: { text: 'Spend gold to Hire a hero. Drag a hero onto another of the same kind and grade to merge them into a stronger one (up to grade four), or tap one then the other. Beating the second army unlocks Auto merge.', page: 'game', during: 'deploy' },
   crowns: { text: 'Crowns buy chests in the Recruit tab, and chests hold summoning stones. Each stone gives a hero shard. Army stars open the Castle.', page: 'home' },
-  calamity: { text: 'Calamity: start with one hero, recruit a team and evolve your altar across three regions. Your starter grows stronger.', page: 'home' },
-  tower: { text: 'Last Stand: guard your ruler on the keep as wave after wave comes in from every side. It never ends.', page: 'home' },
   talents: { text: 'Spend talent points here to change how this hero fights. Each hero has its own tree.', page: 'any' },
   castle: { text: 'Each build takes real time, and the builders do one at a time. It carries on while the game is closed.', page: 'home' },
   spellbook: { text: 'Your spells: up to four as stars open slots, three of your ruler\'s school and one of any. Spare mana fills your Decree.', page: 'home' },
-  stash: { text: 'Chests from army stars wait on the cart. Tap one to open it.', page: 'home' },
-  equipment: { text: 'Equip best puts the strongest spare gear on this hero. Chests drop more.', page: 'any' },
+  // (FIRST-HOUR-2: "the cart" was named nowhere on the screen; the chests sit at the foot of the Battle tab)
+  stash: { text: 'Chests from army stars wait at the camp, bottom left of the Battle tab. Tap one to open it.', page: 'home' },
   recycle: { text: 'Drag a spare hero off the bench and a Recycle spot appears: drop it there to turn it back into gold.', page: 'game', during: 'deploy' },
   retry: { text: 'Lives: the party shares ten, and a fallen hero rises after 5 seconds for one. With none left, the fallen stay down.', page: 'game' },
-  // (FIRST-HOUR: the first rune came with no word; the bench that holds it is shut behind its pull bar)
-  runes: { text: 'You hold a rune. Tap Runes to open the rune bench: drag it onto a hero to set it, or onto a rune of its level to merge.', page: 'game', during: 'deploy' },
+  // (FIRST-HOUR: the first rune came with no word; RUNE-FLOAT: it floats over the bar)
+  runes: { text: 'A rune floats over the bar. Drag it onto a hero to set it, or onto a rune of its level to merge them.', page: 'game', during: 'deploy' },
   autoReplay: { text: 'Switch Auto on to repeat a cleared army by itself, for as many runs as you set.', page: 'home' },
 };
 
@@ -157,18 +155,31 @@ class Tips {
     this.lastScan = now;
     if (!this.known().has('home')) return;
     for (const id of Object.keys(SYSTEM_FINDERS) as SystemTipId[]) {
-      // (the Last Stand's and the Calamity's tips wait while those modes are hidden)
-      if ((id === 'tower' || id === 'calamity') && !modeShown(id)) continue;
       if (this.known().has(id) || this.shown?.id === id || this.queue.some((q) => q.id === id)) continue;
       const found = SYSTEM_FINDERS[id]!();
       if (found) this.offer(id, found);
     }
   }
 
+  /** FIRST-STEPS: while a coach mark of the guided run is up, no bubble shows (`firstSteps.ts`): never two at once. */
+  quiet: () => boolean = () => false;
+
+  /** FIRST-STEPS: the tips the guided run says better are counted seen (`COVERED_TIPS`), so they never show beside it. */
+  cover(ids: readonly string[]): void {
+    let changed = false;
+    for (const id of ids as TipId[]) {
+      if (!IDS.includes(id) || this.known().has(id)) continue;
+      this.known().add(id);
+      changed = true;
+    }
+    if (changed) saveSeen(this.known(), localStorage);
+    this.queue = this.queue.filter((q) => !this.known().has(q.id));
+    if (this.shown && this.known().has(this.shown.id)) this.dismiss(false);
+  }
+
   /** Each frame: keep the bubble by its anchor, and show the next waiting tip whose page is up. */
   update(): void {
-    // The run map and its altar cards cover the deploy screen and its tutorial anchors.
-    if (document.body.classList.contains('towerUp')) {
+    if (this.quiet()) {
       if (this.shown) this.dismiss(false);
       return;
     }
@@ -247,6 +258,11 @@ class Tips {
     return this.card;
   }
 
+  /** "Skip tutorial" from the guided run: every tip counted seen, as the bubble's own Skip does. */
+  skipAll(): void {
+    this.cover(IDS);
+  }
+
   /** Start the tutorial again: every tip is unseen, and the next time its moment comes it shows. */
   reset(): void {
     this.seen = new Set();
@@ -257,7 +273,12 @@ class Tips {
     }
     this.queue = [];
     this.dismiss(false);
+    // (FIRST-STEPS: the tips the guided run says stay quiet while it is on)
+    this.cover(this.covered());
   }
+
+  /** FIRST-STEPS: the tips the guided run covers while it is on (none once it is skipped or never was). */
+  covered: () => readonly string[] = () => [];
 }
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;

@@ -1,18 +1,19 @@
-import { heraldPortrait } from './heraldArt';
 // The codex page (from the Castle page's chips): a Bestiary of every foe and boss met and a gallery of the heroes, as tabs over a
 // grid of cards; a tap opens the detail sheet, with the sprite on its idle. Unmet foes and unowned heroes are dark silhouettes.
 // Only reads the meta and the codex rules (`sim/codex.ts`); the Claim buttons call back to the home screen, which pays and saves.
 
-import { LEGEND_LIST } from './sim/equipBases';
-import { SLOT_NAMES } from './sim/equipment';
-import { nextVerseAt, versesOpen } from './sim/legends';
+import { codexLegends } from './sim/legends';
 import { ESCORT_CLUE, WEAKNESS, knownClues } from './sim/weakness';
 import { roomOpen } from './sim/rooms';
 import { hasSkill, KITS, type Kit } from './sim/abilities';
 import { HERO_KITS, SKILL2_LEVEL, SKILL3_LEVEL } from './sim/heroKits';
 import { codexLine } from './armyWeaknessRules';
 import { armyById } from './sim/armies';
-import { codexWaiting, COLLECTIONS, COLLECTION_NAMES, crownsClaimed, crownsTotal, crownsWaiting, shownEntries, gotOf, heroKnown, isMet, killsOf, milestoneClaimed, milestoneReached, milestonesOf, progressLine, stonesClaimed, stonesTotal, stonesWaiting, tipsOf, totalOf, whereMet, armiesOfEntry, type Collection, type FoeEntry } from './sim/codex';
+import { boonsFoundOf, ROAD_BOON_IDS, ROAD_BOONS } from './sim/roadBoons';
+import { boonRows } from './codexBoons';
+import { openRelicCard } from './relicCard';
+import { iconImg, relicIcon } from './render/items';
+import { codexWaiting, COLLECTIONS, ladderOf, COLLECTION_NAMES, crownsClaimed, crownsTotal, crownsWaiting, shownEntries, gotOf, heroKnown, isMet, killsOf, milestoneClaimed, milestoneReached, milestonesOf, progressLine, stonesClaimed, stonesTotal, stonesWaiting, tipsOf, totalOf, whereMet, armiesOfEntry, type Collection, type FoeEntry } from './sim/codex';
 import { FOE_LORE, HERO_STORY } from './sim/codexLore';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
@@ -30,7 +31,9 @@ import { LAYOUT_LIST, TERRAIN_INFO } from './sim/terrainInfo';
 import { portrait, sprite, figureOf } from './render/sheets';
 import { COMBOS, COMBO_NAME } from './sim/combos';
 import { slotBrief } from './fightHudRules';
-import { legendShown } from './sim/hiddenModes';
+import { iconEl } from './sweepIcons';
+import { foeFace } from './foeFace';
+import { IDLE_MS } from './render/calmIdleRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -39,10 +42,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-const CLASS_LABEL: Record<FoeEntry['class'], string> = { common: 'Foe', boss: 'Boss', elite: 'Calamity elite', calamity: 'Calamity herald' };
+const CLASS_LABEL: Record<FoeEntry['class'], string> = { common: 'Foe', boss: 'Boss', elite: 'Elite' };
 
 /** The page's state that outlives a redraw: the tab it was on. */
-let tabNow: Collection | 'scenes' | 'combos' | 'terrain' | 'legends' = 'bestiary';
+type CodexTab = Collection | 'scenes' | 'combos' | 'terrain' | 'legends' | 'boons';
+let tabNow: CodexTab = 'bestiary';
 
 /** A speed word for a step time. */
 const paceOf = (ms: number): string => (ms >= 900 ? 'Slow' : ms >= 650 ? 'Steady' : ms >= 450 ? 'Quick' : 'Very quick');
@@ -57,7 +61,8 @@ function livePicture(sheet: string, dark: boolean): { pic: HTMLElement; stop: ()
   pic.append(spr.canvas);
   let n = 0;
   // (the idle only plays for a figure that can be seen; a silhouette holds still)
-  const timer = dark ? 0 : window.setInterval(() => (spr.canvas.isConnected ? spr.tick(++n) : stop()), 140);
+  // (CALM-IDLES: a hero at the cast's one idle tempo; a foe keeps its own)
+  const timer = dark ? 0 : window.setInterval(() => (spr.canvas.isConnected ? spr.tick(++n) : stop()), /^(hero_|awakened_|mythic_|guest_)/.test(sheet) ? IDLE_MS : 140);
   const stop = () => clearInterval(timer);
   return { pic, stop };
 }
@@ -135,7 +140,7 @@ function weakBlock(box: HTMLElement, m: Meta, id: string | undefined): void {
   const marks = el('div', 'cxMarks');
   ['Normal', 'Hard', 'Elite', 'Legendary', 'Mythic'].forEach((t, i) => {
     const got = !!rec?.marks.includes(i);
-    const badge = el('span', `cxMark${got ? ' got' : ''}`, got ? '✦' : '◇');
+    const badge = iconEl('span', `cxMark${got ? ' got' : ''}`, got ? '✦' : '◇');
     badge.title = `Hunter's mark · ${t}${got ? '' : ': win with its weakness used'}`;
     marks.append(badge);
   });
@@ -148,9 +153,7 @@ function openFoe(root: HTMLElement, m: Meta, e: FoeEntry): void {
   const def = UNITS[e.defs[0]];
   const met = isMet(m, e);
   const { box, close } = sheet(root);
-  const painting = met ? heraldPortrait(e.defs[0], 'cxHerald', true) : null;
-  const { pic, stop } = painting ? { pic: el('div', 'cxPic'), stop: () => {} } : livePicture(def.sheet, !met);
-  if (painting) pic.append(painting);
+  const { pic, stop } = livePicture(def.sheet, !met);
   closers.push(stop);
   const head = el('div', 'hhead');
   const title = el('div');
@@ -188,7 +191,7 @@ function openHero(root: HTMLElement, m: Meta, kind: string): void {
     const title = el('div');
     title.append(el('h3', '', SECRET_NAME), el('em', '', 'a secret, for now'));
     head.append(pic, title);
-    box.append(head, el('p', 'cxLore locked', `🔒 ${lockInfo(m, kind)!.line}.`), closeButton(close));
+    box.append(head, iconEl('p', 'cxLore locked', `🔒 ${lockInfo(m, kind)!.line}.`), closeButton(close));
     return;
   }
   const def = UNITS[kind];
@@ -204,7 +207,7 @@ function openHero(root: HTMLElement, m: Meta, kind: string): void {
   head.append(pic, title);
   box.append(head);
   if (!known) {
-    box.append(el('p', 'cxLore locked', `🔒 Their story is locked. ${lockInfo(m, kind)!.line}.`));
+    box.append(iconEl('p', 'cxLore locked', `🔒 Their story is locked. ${lockInfo(m, kind)!.line}.`));
   } else {
     box.append(el('p', 'cxLore', HERO_STORY[kind]));
     stat(box, [['HP', String(def.hp)], ['Attack', String(def.atk)], ['Defence', String(def.def)], ['Range', String(def.range)], ['Walk', paceOf(def.moveMs)], ['Jump', def.flies ? 'Flies' : String(def.jump)], ['Blows', paceOf(def.atkMs * 0.8)]]);
@@ -252,8 +255,11 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
   stopAll();
   root.querySelector('.cxOverlay')?.remove();
   const head = el('div', 'cxHead');
+  // (LOOSE-ENDS: each collection's reward ladder stands under its own tab's entries, not over every tab: `ladderOf`)
+  const ladders = new Map<Collection, HTMLElement>();
   for (const c of COLLECTIONS) {
     const block = el('div', 'cxProg');
+    ladders.set(c, block);
     const got = gotOf(m, c);
     const total = totalOf(c);
     block.append(el('b', '', progressLine(m, c)));
@@ -274,11 +280,10 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         const go = el('button', 'primary', 'Claim');
         go.addEventListener('click', () => claim(ms.id));
         row.append(go);
-      } else row.append(el('span', 'cxState', done ? 'Claimed ✓' : `${ms.need - got} to go`));
+      } else row.append(iconEl('span', 'cxState', done ? 'Claimed ✓' : `${ms.need - got} to go`));
       list.append(row);
     }
     block.append(list);
-    head.append(block);
   }
   // (one button takes everything that waits: the milestones)
   const waiting = codexWaiting(m);
@@ -295,26 +300,39 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
 
   const tabs = el('div', 'cxTabs');
   const grid = el('div', 'cxGrid');
+  const foot = el('div', 'cxFoot');
   const fill = () => {
     grid.replaceChildren();
-    const listed = tabNow === 'scenes' || tabNow === 'combos' || tabNow === 'terrain' || tabNow === 'legends';
+    const ladder = ladderOf(tabNow);
+    foot.replaceChildren(...(ladder ? [ladders.get(ladder)!] : []));
+    const listed = tabNow === 'scenes' || tabNow === 'combos' || tabNow === 'terrain' || tabNow === 'legends' || tabNow === 'boons';
     grid.classList.toggle('scList', listed);
     grid.classList.toggle('cxGrid', !listed);
-    if (tabNow === 'legends') {
-      // (SEVEN-SLOT GEAR: the named legends, with the verses their renown has opened; one not yet found shows where it waits)
-      for (const l of LEGEND_LIST) {
-        const id = m.legends?.[l.id];
-        // (FIRST-HOUR 2: a legend that waits in a hidden mode is not listed until the mode is back; one already found stays)
-        if (!legendShown(l.id, id !== undefined)) continue;
-        const piece = id === undefined ? undefined : m.equipment?.find((x) => x.id === id);
-        const row = el('div', `scRow${id === undefined ? ' locked' : ''}`);
-        const text = el('div');
-        if (id === undefined) text.append(el('b', '', `${l.name} (${SLOT_NAMES[l.slot].toLowerCase()})`), el('small', '', `Waits in: ${l.legend!.source}`));
-        else {
-          const renown = piece?.renown ?? 0;
-          text.append(el('b', '', `${l.name} · ${l.legend!.powerName}`), el('small', '', `${l.legend!.text}. Renown ${Math.floor(renown)}${nextVerseAt(renown) !== null ? ` (the next verse at ${nextVerseAt(renown)})` : ''}`));
-          for (const verse of l.legend!.verses.slice(0, versesOpen(renown))) text.append(el('small', 'cxVerse', verse));
+    if (tabNow === 'boons') {
+      // (ROAD-BOONS: the Boons the Long Road's mid-bosses offer, by hoard, then the Storied ones; each found once taken, `boonRows`)
+      const found = boonsFoundOf(m);
+      grid.append(el('small', 'cxSub', `Found ${found.length} of ${ROAD_BOON_IDS.length}: offered after each mid-boss on the Long Road`));
+      for (const g of boonRows(found)) {
+        grid.append(el('small', 'cxSub', g.head));
+        for (const r of g.rows) {
+          const row = el('div', `scRow cxBoon${r.found ? '' : ' locked'}`);
+          if (r.found) row.append(iconImg(relicIcon(r.id), r.name));
+          else row.append(el('i', 'cxChip cxBoonDark'));
+          const text = el('div');
+          text.append(el('b', '', r.found ? r.name : '???'), el('small', '', r.found ? r.text : 'Not found yet.'));
+          row.append(text);
+          if (r.found) row.addEventListener('click', () => openRelicCard({}, r.id));
+          grid.append(row);
         }
+      }
+    } else if (tabNow === 'legends') {
+      // (the named legends, as story: KEPT-RELICS 5, the owner's wish that their verses stay in the codex with the gear gone; each with its
+      // name and every verse, `codexLegends`)
+      for (const l of codexLegends(m)) {
+        const row = el('div', 'scRow');
+        const text = el('div');
+        text.append(el('b', '', l.name));
+        for (const verse of l.verses) text.append(el('small', 'cxVerse', verse));
         row.append(text);
         grid.append(row);
       }
@@ -367,8 +385,15 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         const met = isMet(m, e);
         const def = UNITS[e.defs[0]];
         const c = card(def.sheet, 1, e.name, met ? `Felled ${killsOf(m, e)}` : 'not met', met);
-        const painting = met ? heraldPortrait(e.defs[0], 'cxPort cxHerald', true) : null;
-        if (painting) c.querySelector('.cxPort')?.replaceWith(painting);
+        const port = c.querySelector<HTMLCanvasElement>('canvas.cxPort');
+        if (met && port) {
+          // (FOE-HIRES: a foe with a painting shows its painted face, its sheet's crop until it loads)
+          const face = foeFace(e.defs[0], 52, port);
+          if (face !== port) {
+            face.classList.add('cxPort');
+            port.replaceWith(face);
+          }
+        }
         c.classList.add(e.class);
         c.addEventListener('click', () => openFoe(root, m, e));
         grid.append(c);
@@ -392,9 +417,11 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
       }
     }
   };
-  const buttons = new Map<Collection | 'scenes' | 'combos' | 'terrain' | 'legends', HTMLButtonElement>();
-  for (const c of [...COLLECTIONS, 'combos' as const, 'scenes' as const, 'terrain' as const, 'legends' as const]) {
-    const t = el('button', `cxTab${c === tabNow ? ' on' : ''}`, c === 'scenes' ? 'Scenes' : c === 'terrain' ? 'Terrain' : c === 'combos' ? `${COMBO_NAME}s` : c === 'legends' ? 'Legends' : COLLECTION_NAMES[c]);
+  const buttons = new Map<CodexTab, HTMLButtonElement>();
+  const tabList: CodexTab[] = [...COLLECTIONS, 'combos', 'scenes', 'terrain', 'legends', ...(ROAD_BOONS.on ? (['boons'] as const) : [])];
+  if (!tabList.includes(tabNow)) tabNow = 'bestiary';
+  for (const c of tabList) {
+    const t = el('button', `cxTab${c === tabNow ? ' on' : ''}`, c === 'scenes' ? 'Scenes' : c === 'terrain' ? 'Terrain' : c === 'combos' ? `${COMBO_NAME}s` : c === 'legends' ? 'Legends' : c === 'boons' ? 'Boons' : COLLECTION_NAMES[c]);
     t.addEventListener('click', () => {
       tabNow = c;
       for (const [k, b] of buttons) b.classList.toggle('on', k === c);
@@ -406,7 +433,7 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
   }
   tabs.classList.toggle('many', buttons.size > 6);
   fill();
-  body.append(tabs, grid);
+  body.append(tabs, grid, foot);
 }
 
 /** Close any open sheet's timers (the page was left). */

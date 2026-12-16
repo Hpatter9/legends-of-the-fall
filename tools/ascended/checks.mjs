@@ -88,9 +88,8 @@ try {
     await page.locator('.heroBack').click();
 
     const portraits = width===393 && !process.argv.includes('--quick') ? seed.ALL_HEROES : ['knight','paladin','wizard','cleric','timeWitch'];
+    // (HERO-FIELD 2: the roster's cards are gone; each dossier below is opened as a tap on the hero on the field opens it)
     await page.evaluate(() => { const g=window.__game; g.home.open(); g.home.show('heroes'); });
-    await page.waitForFunction(() => [...document.querySelectorAll('.hcard .heroAwakenedArt')].every(i => i.complete && i.naturalWidth));
-    await page.screenshot({ path:`${out}/roster-${width}.png` });
     for (const kind of portraits) {
       await page.evaluate(kind => window.__game.home.openSheet(kind), kind);
       await page.waitForFunction(() => { const i=document.querySelector('.heroDetail .hpic img.heroAwakenedArt'); return i?.complete && i.naturalWidth; });
@@ -157,13 +156,7 @@ try {
     await page.screenshot({ path:`${out}/reduced-${width}.png` });
     await page.evaluate(()=>window.__game.party.open('edit',()=>{}));
     await page.screenshot({ path:`${out}/party-${width}.png` });
-    // Last Stand shares UnitSprite but has its own tray and viewport.
-    await page.evaluate(async()=>{const g=window.__game;g.party.close?.();await g.stand.open();});
-    await page.locator('.stPick .primary').click();
-    await page.waitForFunction(()=>window.__game.stand.state && window.__game.stand.sprites.size>0);
-    assert.equal(await page.evaluate(()=>{const st=window.__game.stand,a=window.ASCEND_FIXTURE;return [...st.sprites.values()].filter(s=>s.unit.side==='hero').every(s=>s.ownSheet===a.battleSheet(s.unit.def,s.unit.awaken??0,s.unit.grade??1));}),true,'Last Stand equipment');
-    await page.screenshot({path:`${out}/stand-${width}.png`});
-    await page.evaluate(()=>window.__game.stand.leave());
+    await page.evaluate(()=>window.__game.party.close?.());
     let offline=false;
     if(width===393 && !process.argv.includes('--quick')){
       await page.evaluate(()=>localStorage.setItem('legends.meta',JSON.stringify(window.__game.meta)));
@@ -177,7 +170,7 @@ try {
       await page.screenshot({path:`${out}/offline-${width}.png`});offline=true;
     }
     assert.deepEqual(errors,[],errors.join('\n'));
-    results.push({width,height,portraits:portraits.length,frameChecks,classAuraCombinations,transformations,firstAndSecondAwakening:true,promotion:true,baseAndAwakenedAuras:true,reducedMotion:true,lastStand:true,offline,errors});
+    results.push({width,height,portraits:portraits.length,frameChecks,classAuraCombinations,transformations,firstAndSecondAwakening:true,promotion:true,baseAndAwakenedAuras:true,reducedMotion:true,offline,errors});
     console.log(`${width}: passed`);await context.close();
   }
   if(!process.argv.includes('--quick')) {

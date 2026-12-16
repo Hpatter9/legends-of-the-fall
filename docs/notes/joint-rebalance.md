@@ -10,19 +10,16 @@ tools; where a batch-6 figure was not measured here, it is its note's.
 ## The owner's decisions (1 November 2026, through the director)
 
 1. Switch on what was held back, then retune every mode once, global knobs last.
-2. Targets: the owner's pace in every mode (the late armies' figures, the early climb as 0.321.0 set it, the daily, the spire and the Calamity as
-   main, the Last Stand's medians), hero parity within 6 at levels 1, 10 and 30 (laggards lifted and leaders trimmed by their own kits, armour
+2. Targets: the owner's pace in every mode (the late armies' figures, the early climb as 0.321.0 set it, the daily as
+   main), hero parity within 6 at levels 1, 10 and 30 (laggards lifted and leaders trimmed by their own kits, armour
    never reduced, the Lancer's 24 to 22 kept).
-3. Fix the watch items (Vuk's kit, Voltara's trial, the lightest new-hero team, the Labyrinth at 30, the Legendary Orcs at 55, the Calamity's map
-   2, a fresh party's first wave, the Beasts at 15, the Golem Forge's 18.7, and the Level 5 and skill 3 lifts the skills notes deferred).
+3. Fix the watch items (Vuk's kit, Voltara's trial, the lightest new-hero team, the Labyrinth at 30, the Legendary Orcs at 55, a fresh party's first wave, the Beasts at 15, the Golem Forge's 18.7, and the Level 5 and skill 3 lifts the skills notes deferred).
 
 ## What was switched on (`JOINT` in `src/sim/stats.ts`; each a switch for measuring, `JOINT_OFF=...` in the tools)
 
 - **`tierProf`: the foes' own proficiency** in place of being matched to the heroes' growth (`matchOf` now only grows a hero's summon). A fight's
   foes carry it in their boost (`Boost.prof`, set by `foeProfOf` in `run.ts`): an army's tier's, Normal +2 to Mythic +6 (`TIER_PROFICIENCY`;
-  the daily and the quests fight at Normal's); **by depth** where there is no tier (the design's section 9, `depthProficiency`): the spire +1
-  every two acts (`SPIRE_PROF_PER`), the Calamity every two maps (`CAL_PROF_PER`), the Last Stand every four waves (`STAND_PROF_PER`), from +2
-  to +8 at most. (A point an act left the spire's deep acts at +7 and +8 against heroes who stop at level 30's +5.) Anything else (a trial,
+  the daily and the quests fight at Normal's); Anything else (a trial,
   a field fight) is Normal's +2. So the d20 now leans with level: a level-30 hero (+5) against a Normal foe (+2) hits more and is hit less than a
   level-1 one, and the late armies, fought on Normal at levels 55 and 65, needed much more health and attack to stay as hard.
 - **`bossBlock`, `bossSaves`: the bosses' blocks.** A boss fights with +2 proficiency, +2 to its two best scores and +2 AC, and makes saving
@@ -38,8 +35,8 @@ Each switch alone, the hero sweep at level 10, stage 24, 6,000 teams (the averag
 the tier proficiency 49.2%; but the pools, cooldowns and fill 63.6%; but the families 61.4%; but the saves 72.2% (a felt save costs the heroes
 more than the foes).
 
-Three page readouts were wrong once a pool could be bigger than written, and now read the hero's own top (`topOf`): the fight's bars
-(`barNumbers`), the unit card's Pool row and the Last Stand's pause sheet ("31/125 MP" for a level-12 Wizard, where it said "/100").
+Two page readouts were wrong once a pool could be bigger than written, and now read the hero's own top (`topOf`): the fight's bars
+(`barNumbers`), and the unit card's Pool row ("31/125 MP" for a level-12 Wizard, where it said "/100").
 
 ## The heroes (the owner's rule: by their own kits; no armour moved)
 
@@ -92,14 +89,8 @@ at 78); `test/hero-balance-ultimates.test.ts` moved to stage 90 with it, as it m
 | Legendary Orcs 55 | 86% | 94% | 86% | 84 to 88% |
 | A fresh party's first wave lost (`node tools/joint/run.mjs first`) | 7 of 500 | 5 of 500 | 3 of 800 | about 1 in 400 |
 | Daily, 120 dates, fresh save, hearts / none (`npm run daily-rate -- --days 120`) | 83% / 63% | 90% / 78% | 79% / 63% | main's |
-| Last Stand, 40 runs, median wave at 1 / 10 / 30 / 100 (`npm run stand-balance -- --levels 1,10,30,100 --attempts 40`) | 4 / 9 / 15 (100: 25 on 0.321) | 4 / 9 / 17 / 25 | 4 / 9 / 15 / 26 | 4 / 9 / 15 / about 25 |
-| Calamity, 100 runs: mean maps (past map 2 / cleared) (`node tools/boss-big/run.mjs calamity --seeds 100`) | 1.84 (79 / 6) | 1.94 (86 / 10) | 1.80 (74 / 7) | main 0.321's 1.78 (74 / 4) |
-| Spire, 96 climbs, mean floors, no castle / full (`merge-two spire:none spire:max`) | 83.0 / 88.6 | 86.2 / 89.7 | 85.5 / 89.2 | main's 82.7 / 89.3 |
 | Voltara's level-40 trial (`node tools/joint/run.mjs voltara 20`), seeds 2003 to 2012 (of 2003 to 2022) | 2 of 10 (8 of 20) | 1 (8) | 5 of 10 (13 of 20) | 6 of 10 before the scores |
 
-(The Calamity's figures are as its earlier notes read the tool: the mean counts a cleared run as three maps, and "past map 2" is the runs that
-beat the second map's boss. The spire's climbs mostly reach the tool's 90-floor cap, so its mean moves little with any knob: the act step,
-0.04 to 0.05 and 0.08, moved it under a floor.)
 
 **The knobs** (the design's order: the heroes' kits first, above; each mode's own knobs next; the global ones last):
 
@@ -118,16 +109,10 @@ beat the second map's boss. The spire's climbs mostly reach the tool's 90-floor 
 - **A fresh party's first wave** (`FIRST_WAVE_EASE` 0.87, `armies.ts`, new): a campaign army's first Normal wave is eased by this. The same
   seeds lose it on both codes (8, 310, 313, 428, 472: close fights the D&D stats made a little closer); 0.92 lost 5 of 500, 0.88 2, 0.85 none.
   Every other wave, the bosses, the harder tiers and the daily's army are as they were, and the quest battles take the curve's strength.
-- **The orc band** (`FOE_BANDS.orcs`, one of the nine field bands of the hero sweep, the spire's fights and the Last Stand's waves): a grunt
+- **The orc band** (`FOE_BANDS.orcs`, one of the nine field bands of the hero sweep): a grunt
   became a brute, so the starting five win it 75% of the time again (86% once the brutes' AC 12 showed; 73% on batch 6; `foes.test.ts` asks
   20 to 80%).
 - **The daily**: `DAILY_START` 0.74 to 0.785 (0.84 read 68% / 51%).
-- **The Last Stand** (its own knobs, the pace bars untouched): the late climb 0.35 to 0.39 a wave (`WAVE_GROWTH_LATE`; it must stay under the
-  early climb's 0.4, the stand's own test), the deep climb 0.24 to 0.22 (`WAVE_GROWTH_DEEP`), the foes' proficiency +1 every four waves (every
-  five read 4 / 9 / 16 / 25; four with a gentler deep climb 4 / 9 / 15 / 27).
-- **The Calamity**: `CAL_SCALE.start` 0.6 to 0.66 and `bossStep` 0.06 to 0.12 (each map's boss tougher than the last); the depth's step a map
-  (in place of two) moved it no more than the noise.
-- **The spire**: `SPIRE_ACT_STEP` 0.04 to 0.05.
 - **Voltara's trial**: her own `lift` 1 to 0.88 (0.85 won 15 of 20, 0.9 10 of 20).
 - **The global knobs** (`BLOW_SCALE`, the foes' AC by family, the curve trim) did not need to move: every mode came back on its own knobs.
 
@@ -141,19 +126,18 @@ On the final code (with the first wave's ease, added after the starts were found
   the Mummy, Karasu Tengu, Wizard, Kraken and Satyr won 0.45 of the five's in batch 4 and **0.56** now. But the first team (the Peasant,
   Kitsune, Wolf Bard, Kraken and Gorgon) fell from 0.49 (batch 6's rules) to **0.28**: four control casters against armoured skeletons whose
   saves and AC 15 now show. `new-heroes`' own seeds (21 to 50) pass its 0.35 bar; a question below.
-- **The Labyrinth at 30, the Ogres at 38, the Legendary Orcs at 55, the Beasts at 15, the Calamity's map 2, the first wave**: the table.
+- **The Labyrinth at 30, the Ogres at 38, the Legendary Orcs at 55, the Beasts at 15, the first wave**: the table.
 - **The skill 3 lift** (skills-4: a level-20 team about 6 points stronger): answered by the modes' own knobs above, which were tuned with every
   skill 3 in play; `SKILL3_PACE` stays 1.1.
 - **The Level 5 lift** (skills-5): with every skill at Level 5, a level-30 team wins **75.7%** at stage 90 against 62.5% at Level 1 (+13; the
   skills note had +15 at stage 78), and the spread widens to 17.0, five heroes beyond 6: the Beastmaster +7.6, the Barbarian +6.8, the
   Shambler +6.6; the Arc Blade −9.4, the Karasu Tengu −7.4 (`PARTS=1 node tools/kits/tune.mjs <empty> 30 90 6000 --skill-level 5`). The modes
-  are tuned for a fresh save's Level 1 skills (the yardsticks have no skill use, and the spire and the Calamity ignore it by the owner's
-  answer), so a long-played save is that much stronger in the armies, the daily and the Last Stand. Left as built; a question below.
+  are tuned for a fresh save's Level 1 skills (the yardsticks have no skill use), so a long-played save is that much stronger in the armies and the daily. Left as built; a question below.
 
 ## Tests
 
 - **`test/joint-rebalance.test.ts`** (new, 3 tests): every switch is on; the foes' proficiency by tier for each army tier (in the fight's boost
-  and a foe's to hit), the depths' steps, the spire's and the Calamity's by act and map; the first wave eased on Normal only, every later wave
+  and a foe's to hit); the first wave eased on Normal only, every later wave
   and the harder tiers by their curve.
 - **Moved to the design's rule, where the bar was a stand-in for the held-back rules:**
   - `stats-blow`: the blow numbers (no fit; a boss's block +2 AC and +2 to hit), the families show (the skeleton is struck less than the
@@ -172,17 +156,17 @@ On the final code (with the first wave's ease, added after the starts were found
 - **The retune's own records**: `army-pace`'s pinned starts of the first four armies; `class-heroes`' Long Shot (1.15); `fight-hud`'s and
   `unit-info`'s pool readouts (the hero's own top); `quest-battles` reads its army's wave without the first wave's ease.
 - **Re-recorded:** every identity scenario (`spells-identity`: field1 81b0369e, field30 3f9b2a5e, bosses 11c33a36, armyFoes e3c7011a, spells
-  69b1d534, lands 99da4981, army d78fb13d, daily d00ddcc9, tower d1468e2a, stand 69c8c642, calamity 18f58bc9, heroes1 58aac7f4, heroes10
+  69b1d534, lands 99da4981, army d78fb13d, daily d00ddcc9, heroes1 58aac7f4, heroes10
   9c513279, heroes30 526f4f47, field1Others f1bc7c9d, field30Others dd370f3f, heroes1Others d75813fa, heroes10Others c7f3b928, heroes30Others
   1e0ab73b; `ailments-identical`: field1 4c43d569, field30 79b0a95f, bosses c0166803, armyFoes 3be4bc73, spells c281071e, lands 776aabc7, army
-  74abcbbd, daily fc542939, tower 7f01a490, stand 49a206c8, calamity 6d82a760), by the tests' own computation (`node tools/joint/run.mjs record
-  --write`), and the Last Stand's twelve pinned fights (`stand-regression`: nine moved; the seventh, a close loss, is now won).
-- No pace bar moved: the Last Stand's, the armies', the daily's and the trials' tests pass on their own seeds.
+  74abcbbd, daily fc542939), by the tests' own computation (`node tools/joint/run.mjs record
+  --write`).
+- No pace bar moved: the armies', the daily's and the trials' tests pass on their own seeds.
 
 ## Tools
 
-`tools/joint/` (new): `off.ts` (the `JOINT_OFF` switch, read by the hero tuner, the balance tool, the daily rate, the Last Stand, the
-merge-two and spells-retune cells and the Calamity's run); `run.mjs` runs `voltara`, `first`, `teams`, `bands` and `record`. `tools/kits/tune.mjs`
+`tools/joint/` (new): `off.ts` (the `JOINT_OFF` switch, read by the hero tuner, the balance tool, the daily rate, the
+merge-two and spells-retune cells); `run.mjs` runs `voltara`, `first`, `teams`, `bands` and `record`. `tools/kits/tune.mjs`
 takes cooldown knobs (`d1`, `d2`, `d3`); `tools/lost/measure.mjs` a `STAGE`; the climb `CLIMB_ARMIES=4` to stop after the Wildwood (the rest
 are never cleared there, and took most of the hour).
 
@@ -211,8 +195,7 @@ in a second tree for its column.
    is a new knob, not an edit.
 3. **The first wave's ease** (0.87 on a campaign army's first Normal wave) is a new rule. Recommended: keep it; the other way is the Orcs' own
    curve (a lower `start` with a steeper `growth`), which moves their whole climb and `army-pace`'s pinned curve.
-4. **The depths' proficiency**: the spire and the Calamity +1 every two acts or maps, the Last Stand every four waves (the design said "by
-   their depth, +2 to +8" without a step). Recommended: keep (each tracks how far the heroes' own proficiency has grown there).
+4. *(Withdrawn: it concerned modes since removed.)*
 5. **Vuk's Old Hunger** is +3.7 / +6.2 for him, not +2. Recommended: accept it as the book finding its owner (the lost-techniques note's own
    reading); getting it to +2 would mean a weaker Hunger for every reader.
 6. **The harder tiers' order rule** (each tier's last wave over the one below in raw health and attack) no longer says what it meant once the

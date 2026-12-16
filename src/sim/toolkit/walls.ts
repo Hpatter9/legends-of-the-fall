@@ -100,7 +100,6 @@ export function raiseWall(b: Battle, me: Unit, tiles: At[], kind: WallKind, ms: 
   for (const at of tiles) {
     const t = tileAt(b.board, at.u, at.v);
     if (!t || !standable(t) || (unitAt(b, at.u, at.v) && !(o.onFighters && !blocksWalk(kind))) || wallAt(b, at.u, at.v)) continue;
-    if (b.stand && apart(at, b.stand.at) <= 1) continue;
     const w: Wall = { i: at.v * b.board.w + at.u, kind, side: me.side, by: me.id, until: b.t + ms, ...(pow !== undefined && pow !== 1 ? { pow } : {}) };
     if (blocksWalk(kind)) {
       setTile(b, w, true);

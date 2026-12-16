@@ -70,7 +70,7 @@ The other tiers already had the design's names. The talents and the deep talent 
 | 10 (stage 24) | Kitsune +1.7 → +1.6, Karasu −1.8 → +0.6, Yamabushi −3.2 → −2.3, Werewolf −1.8 → −2.8, Minotaur −5.7 → −5.5, Satyr +3.5 → +4.6, Gorgon −1.8 → −2.7, Shambler −0.4 → +2.3, Mummy +0.7 → +2.1, Kraken −2.4 → −0.5 | none beyond 6 (six beyond 4; seven on main) |
 | 30 (stage 78) | Kitsune +2.3 → +1.1, Karasu −2.2 → +0.7, Yamabushi −0.4 → −1.5, Werewolf −0.4 → +3.3, Minotaur −2.8 → −2.8, Satyr −0.3 → +0.8, Gorgon +0.1 → −1.5, Shambler +1.2 → +2.2, Mummy −0.3 → +2.6, Kraken −3.2 → −3.3 | none beyond 4 but the Cleric (+4.2); spread 8.0 (7.2 on main) |
 
-**The modes are as main:** the Last Stand, the Calamity, the daily and the armies' curve each came out the same to the decimal. Their parties
+**The modes are as main:** the daily and the armies' curve each came out the same to the decimal. Their parties
 hold none of the ten, and their fights hash as on main.
 
 ## The proof that nothing else changed
@@ -81,7 +81,7 @@ the batch, and they did not move.
 These scenarios changed:
 - `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands`, `army`, `heroes1`, `heroes10` and `heroes30`.
 
-These did not move: `daily`, `tower`, `stand` and `calamity`.
+These did not move: `daily` and `tower`.
 
 `ailment-logs.json` moved for `field1`, `field30`, `bosses`, `armyFoes`, `spells`, `lands` and `army`.
 

@@ -74,7 +74,7 @@ export function safeRect(view: Rect, covers: readonly Rect[], o: { margin?: numb
 
 /** The parts of the page that lie over the board, by selector (`camSafe.ts` adds those registered later, as a duel's bar). Those not
  *  shown (hidden, display none, no size) are skipped when they are measured. */
-export const CAM_COVERS = ['#top', '#twistBanner', '#hudSpells', '#bossBar', '#comboBar', '#synCol', '#tacticBtn', '#panel'] as const;
+export const CAM_COVERS = ['#top', '#twistBanner', '#hudSpells', '#bossBar', '#comboBar', '#synCol', '#tacticBtn', '#ultDock', '#panel'] as const;
 
 /** One step of `dt` ms easing each edge of `cur` towards `to` (the safe rect changes as the spell row comes in and the boss's bar shows:
  *  the view glides rather than jumping). */

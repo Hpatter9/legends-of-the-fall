@@ -82,8 +82,7 @@ camera moves and angles; the pixels stay square in every frame, softened by at m
 the portrait cutout `heroes/<kind>-portrait.webp` (or `heroes/awakened-<kind>.webp` once awakened), framed on its head (found by
 scanning the picture's paint; seven heads set by eye, `FACE_AT`); every file is already in the service worker's list. Quest givers' faces
 are `questArt.ts`'s (Gwen's talking frames from her sheet). A dissolve keeps the last picture in a second texture. Particles, rays, the
-vignette and the veils are a few `Graphics` redrawn each frame (no allocation per mote). The page's HUD (`#cutscene`) is one for the page,
-shared by the Last Stand's player.
+vignette and the veils are a few `Graphics` redrawn each frame (no allocation per mote). The page's HUD (`#cutscene`) is one for the page.
 
 ### Scenes rewritten or added
 
@@ -97,17 +96,12 @@ shared by the Last Stand's player.
   low-angle entrance with its title card, its boast tilted, the underling's aside, a hero's answer, a smash cut.
 - **Boss arrivals** (new, `cineMoments.ts` `arrivalScene`): with cinematics on, a boss's first meeting (the boss card's own once-a-save
   rule, `cardDue`) is a six-second villain entrance (the ground trembling through black, the figure from below with its name and title,
-  its line tilted and too close, a smash cut) in place of the slam-down card, unless a scene has just introduced it (a herald). Every
+  its line tilted and too close, a smash cut) in place of the slam-down card, unless a scene has just introduced it. Every
   boss with a title has its own line (`ARRIVAL_LINES`); quest bosses and named elites use their own names and titles.
-- **The Last Stand's act cards** (`actScene`): with cinematics on, each new room is a short film: "Act II" over "The Library" through
-  black, the king and the heroes coming in, the ruler's line in close (the same `roomLine` as the card), Duchess's aside, the heroes from
-  below, a smash cut back into the fight. Cinematics off: the old card.
 - **The opening**: a title card ("Legends of" over "The Last Keep"), the warlord's low-angle entrance, a snap zoom on the hero who wants
   to stand three miles back, a pull-out on "The first army was on the road."
-- **The heralds and Gorvak**: the director's coverage, each herald named on a title card as it comes on, Gorvak's strike from below.
 - **The armies' last stands**: the beaten boss seen from above, its last words tilted, a pull-out to close. **Awakenings**: a rack
-  focus onto the hero, then the light from below. **Forms**: a snap zoom from below, then the line tilted. **The Last Stand's
-  milestones**: the king's resolve from below. **Everything else** (the Calamity's reveal and end, the first loss, the firsts, the castle,
+  focus onto the hero, then the light from below. **Forms**: a snap zoom from below, then the line tilted. **Everything else** (the first loss, the firsts, the castle,
   the Last Oaths): the director's coverage.
 - A data fix: the Duchess fight scene's foe flinched on a line its shot did not have (it never flinched); now on the shot.
 
@@ -141,11 +135,9 @@ written, what is built, and a list of the other moments that could get one, so t
 - **Once, at its moment.** A scene plays the first time its moment comes, and never again by itself (it is marked seen as it
   begins, so a closed page does not bring it back). The two pilots:
   - **The Road Begins**: right after a brand-new save picks its first heroes (the pack the player just took plays it, so
-    the three on screen are theirs). Who the heroes are, what the Calamity is, what the king (the player) does, and a herald's
+    the three on screen are theirs). Who the heroes are, what the king (the player) does, and a
     shadow on the road. A save that already picked its heroes counts it as seen, so no old save is greeted with it.
-  - **The Ashen Road**: the Calamity's first boss, Gorvak the Ashen, as the map-1 boss fight is set up. It ends on "His
-    ribbon is on its way", and then the boss's own card (the ribbon slam) plays, so the two read as one moment. The hero in
-    it is the one the run began with.
+  - **The Ashen Road**, the second pilot, belonged to a map mode since removed, and went with it (`calamity-gone.md`).
 - **Again, from the codex.** A third tab on the Codex, **Scenes**, lists every scene: one not yet seen is a "???" with a line
   saying when it comes; a seen one has **Watch**. Replays change nothing in the save.
 
@@ -154,35 +146,34 @@ written, what is built, and a list of the other moments that could get one, so t
 A scene is data (`src/sim/sceneScripts.ts`, the `SCENES` table), borrowed from Chronos Settlement's cutscenes:
 
 ```ts
-gorvak: {
+orcsBoss: {
   id, title, blurb,                     // the Scenes list's name and line
-  moment: { kind: 'calBoss', map: 1 },  // when it comes (`sceneRules.ts` `dueScene`)
+  moment: { kind: 'armyBoss', army: 'orcs' },  // when it comes (`sceneRules.ts` `dueScene`)
   cast: {                               // who stands in it, by actor id
     hero:   { role: 'hero', x: 285, facing: 'right', hidden: true },
-    gorvak: { role: 'unit:calBoss1', x: 395, facing: 'left', hidden: true, scale: 1.5 },
+    warlord: { role: 'unit:orcWarlord', x: 395, facing: 'left', hidden: true, scale: 1.5 },
   },
   shots: [{
     look: 'volcano',                        // an area's painted backdrop (kept from the shot before if left out)
-    cam: { on: ['hero', 'gorvak'], zoom: 1 },   // on an actor, a few, or a point; zoom 1 / 1.5 / 2
+    cam: { on: ['hero', 'warlord'], zoom: 1 },   // on an actor, a few, or a point; zoom 1 / 1.5 / 2
     to:  { x: 320 },                        // optional: drift to here over the shot
-    acts: [{ who: 'gorvak', enter: 395, from: 550 }, { who: 'hero', pose: 'strike', line: 2 }],
+    acts: [{ who: 'warlord', enter: 395, from: 550 }, { who: 'hero', pose: 'strike', line: 2 }],
     fx: ['fadeIn', 'darken', 'rumble'],     // shake / flash (one-shot), fades, a pall, a glow, a faint rumble
     cue: 'boom',                            // a sound as the shot begins
-    caption: 'The first herald',
-    lines: [{ who: 'gorvak', text: 'HALT. NONE PASS THE ASHEN ROAD.', tone: 'shout' }, { who: 'narrator', text: '...' }],
+    caption: 'The first warlord',
+    lines: [{ who: 'warlord', text: 'HALT. NONE PASS THE ASHEN ROAD.', tone: 'shout' }, { who: 'narrator', text: '...' }],
     hold: 2,                                // seconds for a shot with no lines, or after them
   }],
 }
 ```
 
-- **Roles**: `party:<i>` (the player's i-th party hero), `hero` (the Calamity run's first hero, else the party's first),
+- **Roles**: `party:<i>` (the player's i-th party hero), `hero` (the party's first),
   `unit:<id>` (any fighter in `UNITS`: a foe, a boss, a hero kind) and `duchess`. Lines can use `{actor id}` for that
   actor's name.
 - **Duchess** (the goat, `src/duchess.ts`, her sheet `art/duchess/goat.png` shared with the camp and the tavern) is a cast
   member with the role `duchess`: standing (chewing on her slow beat) or walking, facing as cast, and she speaks as an
   actor named Duchess. She has no fighter, so `castOf` gives her none and `drawGoat` in `render/sceneView.ts` draws her.
-  Both pilots use her: she wanders in at the end of the opening ("Mehh.") and turns up on Gorvak's road as the grunt
-  who was short.
+  The opening uses her: she wanders in at its end ("Mehh.").
 - **Acts** can wait for a line (`line: 2`: starts as that line is spoken). `enter` takes `from: 'left' | 'right'` (the
   edge of the stage) or an x just out of the picture (so a walk-in fits the shot).
 - A new scene is a table entry plus its moment in `sceneRules.ts` (`dueScene` is one lookup) and one call at that moment
@@ -229,7 +220,7 @@ seen, junk dropped).
 
 `tools/cinematics/shots.mjs` captures nine frames of each pilot by seeking the player (`__game.scenes.seek`, which holds the
 clock still) at 393x852, 360x780 and 412x915; `tools/cinematics/strip.py` lays them side by side; `tools/cinematics/flow.mjs` walks
-the real flows (new save, Skip, reload; Calamity map 1's boss, the card after the scene; the Scenes list and Watch).
+the real flows (new save, Skip, reload; the Scenes list and Watch).
 Strips are in `docs/samples/cinematics/`. (Use `--use-angle=swiftshader` for headless Chromium, as the scripts do: the
 `--use-gl` flags the older shot scripts use leave a band under the bars unpainted in a screenshot.)
 
@@ -244,9 +235,7 @@ plays out the same) while one is queued or playing.
 
 | Scene | Moment, and where `main.ts` triggers it | Length | State |
 | --- | --- | --- | --- |
-| The Road Begins, The Ashen Road | pilots (0.131.0) | 37 s, 38 s | wired |
-| **Heralds**: The Bramble That Remembers, Item One: The Entrance, The Wall That Walks, The Last Flame, The End of All Roads | `calBoss` map 2 to 6, at the fight's set-up (`setupMoments`), before the boss's card | 32 to 39 s | wired |
-| **The Calamity ends**: Nobody Wrote the Next Bit | `calVictory`: a cleared Calamity's summary is opened, before the victory card | 39 s | wired |
+| The Road Begins | pilot (0.131.0) | 37 s | wired |
 | **The armies' last stands** (nine: `clear:<army>`) | `armyClear`: an army's first clear (`pay.firstClear`) | 26 to 28 s | wired |
 | **Awakening** (45: `awaken:<hero>`) | `awaken`: the hero's first awakening step (`awakenView.onAwakened`) | 12 to 16 s | wired |
 | **A hero earned** (ten: `earned:<hero>`) | `earned`: `hero-progress`'s reveal (theirs, on main): `revealEarned` after a result | 5 to 14 s | wired |
@@ -255,10 +244,9 @@ plays out the same) while one is queued or playing.
 | **She Was Not on the List** (Duchess in a fight) | `duchess`: her first visit to a fight (`PageGoat.onArrive` as she walks in) | 18 s | wired |
 | **The castle going up** (seven: `castle:<site>`) | `castle`: the first time each building (and the chapel) is raised (`Home` hook `onBuilt`) | 20 to 22 s | wired |
 | **Spire milestones** (`spire:10`, `25`, `50`) | `spire`: the tower's fight at that floor is set up | 17 to 18 s | wired |
-| **A boss changing form** (fifteen: `form:<boss>`) | `bossForm`: each time (`startPhase`), the fight held; one tap Skip | 3 to 4 s | wired |
+| **A boss changing form** (`form:<boss>`) | `bossForm`: each time (`startPhase`), the fight held; one tap Skip | 3 to 4 s | wired |
 | **The Hardest Setting Known to Boars** (Mythic) | `mythic`: an army run on the Mythic tier is set up | 28 s | wired |
 | **A Bad Stand-Up Act** (first elite) | `elite`: the first elite fight's set-up | 27 s | wired |
-| **More Health, and a New Hat** (Ascension 1) | `ascension`: the first fight of an Ascension 1 Calamity | 28 s | wired |
 | **Brought To You By** (the daily's first boss) | `dailyBoss`: the daily's boss wave's set-up | 27 s | wired |
 
 What the new shapes are:
@@ -276,10 +264,10 @@ What the new shapes are:
 ### Music
 
 Each scene has a `music` (the audio worker's scores, `musicScore.ts`), played by the scene player through `playScene` as a scene
-begins and put back with `endScene` as it ends or is skipped. A herald has its own (`gorvak`, `herald2` to `herald6`); the rest a shared
-mood: `triumph` (the last stands, the Calamity's end, the heroes earned, Mythic, Ascension 1, the Last Oath), `comic` (the funny firsts,
-the castle), `solemn` (awakenings), `spire` (the tower, the first elite, the daily's boss). Stings: `sceneBoss` on a herald and a Last
-Oath, `sceneVictory` on the Calamity's end and the last stands. A short cut-in (a boss changing form, the short Last Oath) has no score:
+begins and put back with `endScene` as it ends or is skipped. Each takes a shared
+mood: `triumph` (the last stands, the heroes earned, Mythic, the Last Oath), `comic` (the funny firsts,
+the castle), `solemn` (awakenings), `spire` (the tower, the first elite, the daily's boss). Stings: `sceneBoss` on a Last
+Oath, `sceneVictory` on the last stands. A short cut-in (a boss changing form, the short Last Oath) has no score:
 the fight's music goes on.
 
 The Last Oath cut-in uses the pilot's black bars (no slide-in: the overlay is black already) and a one-shot flash in the short version; the
@@ -327,5 +315,4 @@ first-loss scene as its result comes up; no page errors. `flow3.mjs`: the Holy O
 2. **A boss's form cut-in plays every time**, as asked, about four seconds with one-tap Skip.
 3. **Awakening plays for the first step only** (the second awakening is the same look, brighter).
 4. **The first loss plays after any fight lost**, a run's or the daily's, once.
-5. **Ascension 1's scene** plays on the first fight of an Ascension 1 run, whichever map.
-6. **The spire** here is the endless tower (`mode: tower`).
+5. **The spire** here is the endless tower (`mode: tower`).

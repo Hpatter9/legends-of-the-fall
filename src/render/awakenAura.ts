@@ -1,4 +1,4 @@
-// The class aura round a promoted combat hero in the Pixi views (the fight board, the Last Stand, the Calamity, the cinematics): the
+// The class aura round a promoted combat hero in the Pixi views (the fight board, the cinematics): the
 // parts `auraStyles.ts` gives its class, each drawn from the aura atlas (`auraArt.ts`) and placed by `auraPlace.ts`.
 // The sprites are made once, when the art is ready, and only moved and given the next frame after that, so a fight
 // allocates nothing for them. Reduced motion holds every part still on one frame (it never disappears); battery saver
@@ -7,7 +7,8 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import { AURA_CELL, AURA_PIXEL, auraImage, auraStrip, loadAuraImage } from './auraArt';
 import { newPose, poseAura } from './auraPlace';
-import { AURA_KEYS, PLAIN_KEYS, auraParts, type AuraPart } from './auraStyles';
+import { AURA_KEYS, PLAIN_KEYS, STATUS_AURA_KEYS, auraParts, type AuraPart } from './auraStyles';
+import { keepReady } from './texReady';
 
 const STRIPS = new Map<string, Texture[]>();
 let ready = false;
@@ -19,9 +20,12 @@ export async function loadAuraArt(): Promise<void> {
   const img = auraImage()!;
   const base = Texture.from(img);
   base.source.style.scaleMode = AURA_PIXEL ? 'nearest' : 'linear';
+  // (EIDOLON-SMOOTH: handed to the graphics card while the heroes are placed and held there through the fight (`texReady.ts`); it used to
+  //  go up on the frame the first aura showed, in the middle of a fight, the whole atlas decoded there and then)
+  keepReady('aura-atlas', base.source);
   // (parts that share a strip share its frames)
   const rows = new Map<string, Texture[]>();
-  for (const key of [...AURA_KEYS, ...PLAIN_KEYS]) {
+  for (const key of [...AURA_KEYS, ...PLAIN_KEYS, ...STATUS_AURA_KEYS]) {
     const s = auraStrip(key);
     if (!s) continue;
     const at = `${s[0]}:${s[1]}`;

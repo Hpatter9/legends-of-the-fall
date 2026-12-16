@@ -32,7 +32,10 @@ COLOURS = dict(guardian=0xffd24a, bulwark=0xf0b860, blade=0xe0304a, marksman=0xd
                arcanist=0x7a86ff, support=0xfff0b8, beast=0xff6a2a, assassin=0x6a46a8, trickster=0xc6d2ff, warden=0x6cd060,
                vanguard=0xffa040,
                # (the plain strips: white, and given their colour by the game: a level's rings, a summon's ring, a higher grade's glow)
-               plain=0xffffff)
+               plain=0xffffff,
+               # (AURA-REFRESH: the buffs a fighter wears, `STATUS_STYLE` in auraStyles.ts: each its own colour)
+               **{'status-haste': 0x2ccfff, 'status-shield': 0x7cc0ff, 'status-rally': 0xff7428, 'status-banner': 0xffd24a,
+                  'status-frenzy': 0xff2440, 'status-regen': 0x58f080, 'status-slow': 0xc4dcff})
 
 
 def palette(hexc):
@@ -339,7 +342,29 @@ def streaks(c, n=3, length=0.9, z=0.0, w=0.12):
     return step
 
 
-SCENES = dict(ground=ground, rays=rays, wind=wind, flames=flames, puffs=puffs, bits=bits, shell=shell, halo=halo, glint=glint, ember=ember,
+def sweep(c, n=3, r=0.6, z=0.06, lift=0.22, arc=0.38, w=0.11):
+    """AURA-REFRESH: wind sweeping round the feet: `n` comet-like streaks of light, each a short arc of a low spiral that runs
+    round the rim, thick and hot at its head and thinning to nothing at its tail, the whole set turning one step of its own
+    symmetry a loop (so the loop runs on seamlessly). It reads as speed: what turns, turns fast."""
+    from lib import bell
+    m, a, _ = c.streak('mid', 'hot', 1.1, 1.9)
+    obs = [(c.cross_ribbon([(0, 0, 0)] * 9, w, m), i / n) for i in range(n)]
+
+    def step(t):
+        for o, ph in obs:
+            head = TAU * (ph + t / n)
+            pts = []
+            for j in range(9):
+                u = j / 8
+                ang = head - arc * TAU * (1 - u)
+                pts.append((math.cos(ang) * r, math.sin(ang) * r, z + lift * u * (0.6 + 0.4 * bell(ph))))
+            wid = lambda u: w * (0.08 + 0.92 * u ** 1.6)
+            c.move_ribbon(o[0], pts, wid, (0, 0, 1))
+            c.move_ribbon(o[1], pts, wid, (0.7, 0.7, 0))
+    return step
+
+
+SCENES = dict(sweep=sweep, ground=ground, rays=rays, wind=wind, flames=flames, puffs=puffs, bits=bits, shell=shell, halo=halo, glint=glint, ember=ember,
               puff=puff, rune=rune, leaf=leaf, arc=arc, streaks=streaks)
 
 # ---- the recipes: each part of each class's two steps (`<class>.<step>.<role>`), its scene and its options ----
@@ -416,6 +441,28 @@ RECIPES['plain'] = {
     'shell': R('shell', MID),
     'rise': R('bits', UP, n=7, h=1.2, size=0.085, spin=0.3),
 }
+# AURA-REFRESH (docs/notes/aura-refresh.md): the buffs a fighter wears, in place of the wisps of smoke that circled it. Each is small and
+# at the feet, so it sits inside a class aura's ring when both are on, and each has its own shape as well as its own colour: haste's
+# wind sweeping round the feet and streaming back, the shield's six-sided ward and dome of light, the rally's ring of low flame, the
+# banner's square seal and shafts of gold, the frenzy's jagged star and red mist, regen's beads and green motes rising, the slow's
+# dial of twelve and frost lying low.
+RECIPES.update({
+    'status-haste': {'ground': R('ground', FLAT, rings=1, dots=3, thick=0.045, glow=1.9, spin=1),
+                     'sweep': R('sweep', UP, n=3, r=0.74, lift=0.5, w=0.15),
+                     'trail': R('streaks', MID, n=3, length=1.0, w=0.14)},
+    'status-shield': {'ground': R('ground', FLAT, rings=2, points=6, skip=1, thick=0.04, glow=1.7),
+                      'dome': R('shell', MID, w=0.56, h=0.8, hole=0.6, strength=14.0)},
+    'status-rally': {'ground': R('ground', FLAT, rings=1, points=3, skip=1, thick=0.045, glow=1.9),
+                     'flames': R('flames', UP, n=7, r=0.72, h=0.5, fat=0.15)},
+    'status-banner': {'ground': R('ground', FLAT, rings=1, points=4, skip=1, dots=4, thick=0.042, glow=1.8),
+                      'rays': R('rays', UP, n=5, r=0.72, long=0.6, w=0.14, h=0.95)},
+    'status-frenzy': {'ground': R('ground', FLAT, rings=1, points=8, skip=3, thick=0.04, glow=2.0),
+                      'mist': R('puffs', UP, n=6, r=0.7, size=0.22, h=0.9, grow=0.8)},
+    'status-regen': {'ground': R('ground', FLAT, rings=1, dots=6, thick=0.04, glow=1.8),
+                     'motes': R('bits', UP, n=8, r=0.72, size=0.12, spin=0.2, h=1.1)},
+    'status-slow': {'ground': R('ground', FLAT, rings=2, dots=12, thick=0.034, glow=1.6),
+                    'frost': R('puffs', UP, n=6, r=0.72, size=0.2, h=0.35, grow=0.9)},
+})
 KEYS = [f'{k}.{part}' for k, parts in RECIPES.items() for part in parts]
 
 

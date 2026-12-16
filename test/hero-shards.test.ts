@@ -178,15 +178,12 @@ test('pulls never give a hero earned by content, whatever the seed (an owned one
 test('a content hero joins at its tale’s end, once, and stays; no old milestone brings one any more', () => {
   const m = fresh(8);
   assert.deepEqual(grantContent(m), []);
-  // (SECRET-HEROES, HERO-TALES-2: the Last Stand's waves 20 and 40, the Beast Packs, the Undead Legion and Infernal Host on Hard, the Yokai
-  // on Elite, the Golem Forge on Hard, a Calamity cleared, its ascension 3 and half the bestiary no longer bring a hero: a tale does,
-  // `secret-heroes.test.ts`)
+  // (SECRET-HEROES, HERO-TALES-2: the old endless mode's waves 20 and 40, the Beast Packs, the Undead Legion and Infernal Host on Hard, the Yokai
+  // on Elite, the Golem Forge on Hard and half the bestiary no longer bring a hero: a tale does, `secret-heroes.test.ts`)
   m.tower = 40;
-  m.stand = 40;
   m.armies.beasts = { best: 15, won: 15, clears: 1, stars: {} };
   for (const a of ['undead', 'infernal', 'golems']) m.armies[a] = { best: 15, won: 15, clears: 3, stars: {}, hard: { 1: { won: 15, clears: 1 } } };
   m.armies.yokai = { best: 15, won: 15, clears: 1, stars: {}, hard: { 1: { won: 15, clears: 1 }, 2: { won: 15, clears: 1 } } };
-  m.calamity = { best: 6, clears: 5, asc: 3 };
   assert.deepEqual(grantContent(m), []);
   // (a tale handed in brings its hero, once)
   m.quests = { active: [], offers: [], done: ['taleThroneAppeal'] };
@@ -266,7 +263,7 @@ test('a hero not owned says how to get it: a secret hint for one earned in play,
   // (HERO-TALES-2: every one of them comes by a tale now, so every hint is the tavern's)
   assert.equal(tyrant.line, 'A hero waits for a tale to be told in the tavern');
   assert.deepEqual([tyrant.now, tyrant.need, tyrant.named], [0, 0, false]);
-  m.stand = 22;
+  m.tower = 22;
   assert.equal(lockInfo(m, 'tyrant')!.need, 0, 'no bar to give it away');
   assert.equal(lockInfo(m, 'werewolf')!.line, 'A hero waits for a tale to be told in the tavern');
   // (past the party's first two, whose single shard brings them in whole, so a bar shows)

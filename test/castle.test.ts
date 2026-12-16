@@ -12,11 +12,12 @@ const store = () => {
   return { getItem: (k: string) => d.get(k) ?? null, setItem: (k: string, v: string) => void d.set(k, v) };
 };
 
-test('every building has 3 to 7 levels with rising costs (only the Barracks and Armoury go past 5)', () => {
+test('every building has 3 to 7 levels with rising costs (only the Barracks, Armoury and Mage Tower go past 5)', () => {
+  // (KING-FIRST 1: the Mage Tower has seven, one for each row of the king's school past the first, docs/notes/king-first-1.md)
   for (const id of BUILDING_IDS) {
     const c = BUILDINGS[id].costs;
     assert.ok(c.length >= 3 && c.length <= 7, id);
-    assert.ok(c.length <= 5 || id === 'barracks' || id === 'armoury', id);
+    assert.ok(c.length <= 5 || id === 'barracks' || id === 'armoury' || id === 'mageTower', id);
     for (let i = 1; i < c.length; i++) assert.ok(c[i] > c[i - 1], id);
   }
 });
@@ -82,7 +83,8 @@ test('old saves load with an empty castle; odd levels are clamped; a castle surv
   const s = store();
   s.setItem('legends.meta', JSON.stringify({ seed: 3, crowns: 50, unlocked: ['knight'], pulls: 2, dry: 1 }));
   const m = loadMeta(1, s);
-  assert.deepEqual(m.castle, newCastle());
+  // (CASTLE-GATES: it had summoned and owns a hero, so its Summoning Sanctum and its Hall of Heroes stand, raised for it on load; no more)
+  assert.deepEqual(m.castle, { ...newCastle(), sanctum: 1, heroHall: 1 });
   assert.equal(m.crowns, 50);
   assert.deepEqual(readCastle({ treasury: 99, barracks: -4, armoury: 'x', mageTower: 2.7 }), { ...newCastle(), treasury: 5, mageTower: 2 });
   m.crowns = 1000;

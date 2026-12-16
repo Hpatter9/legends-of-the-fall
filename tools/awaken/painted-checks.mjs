@@ -29,7 +29,7 @@ try {
     await page.addInitScript(({heroes,saver}) => {
       if (localStorage.getItem('aura-review-save')) return;
       localStorage.clear(); localStorage.setItem('aura-review-save', '1');
-      localStorage.setItem('legends.meta', JSON.stringify({ seed:7, crowns:2000, unlocked:heroes, party:['knight','wizard','werewolf','ranger','priestess'], pulls:0, dry:0, dryMythic:0, castle:{treasury:1,barracks:1,armoury:0,mageTower:0,stable:0,library:0}, shards:Object.fromEntries(heroes.map(k=>[k,26])), awakened:Object.fromEntries(heroes.map(k=>[k,2])), stars:{}, xp:Object.fromEntries(heroes.map(k=>[k,60000])), bestStage:14,tower:9,daily:{},bosses:[],achievements:[],armies:{},armySeen:[],stash:[],opened:['tower','castle','calamity'], heroesSeen:heroes }));
+      localStorage.setItem('legends.meta', JSON.stringify({ seed:7, crowns:2000, unlocked:heroes, party:['knight','wizard','werewolf','ranger','priestess'], pulls:0, dry:0, dryMythic:0, castle:{treasury:1,barracks:1,armoury:0,mageTower:0,stable:0,library:0}, shards:Object.fromEntries(heroes.map(k=>[k,26])), awakened:Object.fromEntries(heroes.map(k=>[k,2])), stars:{}, xp:Object.fromEntries(heroes.map(k=>[k,60000])), bestStage:14,tower:9,daily:{},bosses:[],achievements:[],armies:{},armySeen:[],stash:[],opened:['castle'], heroesSeen:heroes }));
       localStorage.setItem('lotf-tips-off', '1');
       localStorage.setItem('legends.settings', JSON.stringify({cinematics:false,music:0,effects:0,saver}));
     }, { heroes,saver });
@@ -63,9 +63,7 @@ try {
     await page.addStyleTag({content:'#tip,#tipBox,.tip,.duchess,#quip{display:none!important}'});
     await page.evaluate(()=>{document.getElementById('tipSkip')?.click();window.__game.home.show('battle');});
     await page.waitForTimeout(1500);await page.screenshot({path:`${root}/camp-${tag}.png`});
-    await page.evaluate(()=>window.__game.home.openRoster());await page.waitForTimeout(600);
-    await page.screenshot({path:`${root}/roster-${tag}.png`});
-    await page.locator('.hcard[data-kind="wizard"]').click();await page.waitForTimeout(600);
+    await page.evaluate(()=>window.__game.home.openSheet('wizard'));await page.waitForTimeout(600);
     await page.screenshot({path:`${root}/dossier-${tag}.png`});
     // Place an actual hero on an unobstructed tile, using the live Pixi UnitView.
     await page.evaluate(()=>{window.__game.home.closeSheet?.();window.__game.newBattle();document.getElementById('home').hidden=true;});

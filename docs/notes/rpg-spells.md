@@ -88,8 +88,6 @@ fights at level 1 (stage 5), level 10 (stage 24) and level 30 (stage 78). The ba
 - **Level 30:** average 55.6%, spread 8.0; none beyond 4 but the Cleric (+4.2).
 
 **The modes after batch 7:**
-- **Last Stand** (the guard of eight, mean wave): 8.9, 10.6, 14.9, 18.9 and 22.8 at levels 10, 20, 30, 60 and 100.
-- **Calamity:** 1.41 maps cleared on average.
 - **Daily:** 80% cleared.
 - **Armies' curve:** each a step or two of where it was before the rework.
 

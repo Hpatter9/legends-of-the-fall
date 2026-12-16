@@ -7,7 +7,7 @@
 }
 #result #banner,
 #recap .rcTitle,
-:is(#result, #recap, #stand) .jrHead {
+:is(#result, #recap) .jrHead {
   border: 3px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 7px / 0 stretch;
   border-radius: 0;
@@ -16,48 +16,43 @@
 }
 #result #banner.lost,
 #recap .rcTitle.lost,
-:is(#result, #recap, #stand) .jrHead.lost {
+:is(#result, #recap) .jrHead.lost {
   border-image-source: url(ui/combat-crimson.png);
   background: #240b0b;
 }
-:is(#result, #recap, #stand) .jrHead { padding: 16px 10px 12px; }
-:is(#result, #recap, #stand) .jrHead .jrFacts small { font-size: 11px; letter-spacing: .05em; }
-:is(#result, #recap, #stand) .jrHead .jrSkip { min-height: 44px; }
+:is(#result, #recap) .jrHead { padding: 16px 10px 12px; }
+:is(#result, #recap) .jrHead .jrFacts small { font-size: 11px; letter-spacing: .05em; }
+:is(#result, #recap) .jrHead .jrSkip { min-height: 44px; }
 #result :is(#armyStars, #fightStats, .xprow, .star, .dayResult),
-:is(#result, #recap, #stand) .jrBody :is(.jrRow, .jrMvp, .jrSpoils),
-:is(#recap, .rcDetail) :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice),
-#autoSum .asumCard,
-#towerMap .rtCard:is(.summary, .ccCard),
-#stand .stEndCard {
+:is(#result, #recap) .jrBody :is(.jrRow, .jrMvp, .jrSpoils),
+#recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice),
+#autoSum .asumCard {
   border: 3px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 5px / 0 stretch;
   border-radius: 0;
   background: #0b1b12;
   color: #f1e7cf;
 }
-#stand .stEndCard:has(.jrHead.lost) { border-image-source: url(ui/combat-crimson.png); }
 #autoSum .asumRows { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; }
 #autoSum .asumRows > b { text-align: right; }
-:is(#result, #recap, #stand) .jrBody .jrRow { padding: 8px; }
-:is(#result, #recap, #stand) .jrBody .jrFace,
-:is(#recap, .rcDetail) .rcFace,
+:is(#result, #recap) .jrBody .jrRow { padding: 8px; }
+:is(#result, #recap) .jrBody .jrFace,
+#recap .rcFace,
 #result .xpFace {
   border-radius: 0;
   background: #0b1710 url(ui/combat-portrait.png) center / 100% 100% no-repeat;
 }
-:is(#result, #recap, #stand) .jrBody .jrHeading,
+:is(#result, #recap) .jrBody .jrHeading,
 #recap .rcSheet > h3 { font-size: 13px; letter-spacing: .08em; }
-:is(#result, #recap, #stand) .jrBody .jrHint { font-size: 13px; }
-:is(#result, #recap, #stand) .jrBody .jrBar,
-:is(#recap, .rcDetail) .rcBar i { border: 1px solid #8f7746; border-radius: 2px; }
-:is(#result, #recap, #stand) .jrBody .jrRow.up { box-shadow: inset 0 0 0 1px #f2d18a, 0 0 9px #cba84c55; }
-:is(#result, #recap, #stand) .jrHead button,
+:is(#result, #recap) .jrBody .jrHint { font-size: 13px; }
+:is(#result, #recap) .jrBody .jrBar,
+#recap .rcBar i { border: 1px solid #8f7746; border-radius: 2px; }
+:is(#result, #recap) .jrBody .jrRow.up { box-shadow: inset 0 0 0 1px #f2d18a, 0 0 9px #cba84c55; }
+:is(#result, #recap) .jrHead button,
 #result > .row button,
 #recap .rcFoot button,
 #recap .rcTip button,
-#autoSum .asumCard button,
-#towerMap .rtCard:is(.summary, .ccCard) button,
-#stand .stEndCard button {
+#autoSum .asumCard button {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
   border-radius: 0;

@@ -4,9 +4,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadMeta, LUCKY_ODDS, LUCKY_RANK_SHARDS, newMeta, pickStarter, pullOnce, saveMeta, startedMeta, stonesOf, useStones, type Meta } from '../src/sim/meta';
 import { haveOf, needOf, ownedCount, toCollect } from '../src/sim/unlock';
-import { CAL_STONES_PER_DRAW, CHEST_STONES, CONTENT_KINDS, DAILY_CHEST_STONES, isContent, PULL_HEROES, STONES_GIFT } from '../src/sim/unlockRules';
+import { CHEST_STONES, CONTENT_KINDS, DAILY_CHEST_STONES, isContent, PULL_HEROES, STONES_GIFT } from '../src/sim/unlockRules';
 import { buyChest, canBuy, peekShopChest, PRICE_GROW, readShop, SHOP, shopChest, shopPrice, stockLeft } from '../src/sim/chestShop';
-import { clearStones } from '../src/sim/calReward';
 import { ALL_HEROES } from '../src/sim/units';
 
 const store = () => {
@@ -128,12 +127,15 @@ test('shards come from stones and the armies\' rare drop: no other source calls 
   };
   walk('src');
   const callers = files.filter((f) => /\bgiveShards\(/.test(readFileSync(f, 'utf8')) && !f.endsWith('src/sim/unlock.ts'));
+  // (DEV-PAGE, the owner's ask: the Developer page's shard grant, `devGrant.ts`, off with `DEV_PAGE`)
   // (ARMY-DROPS, the owner's later ask: an army wave's rare drop also gives shards, `armyDrops.ts`; its rates are tested in `army-drops.test.ts`)
   // (QUESTS-1b, the owner's ask for quest rewards: a few quests pay a fitting hero's shards at their hand-in, `quests.ts` `payReward`; which
   // quests, and how many, is tested in `quests-content.test.ts`)
   // (the Nemesis War's Spoils, the owner-approved expansion design (2.11): an unlock shard for six War Trophies, one a week at most,
   // `council.ts` `buyShard`; the cap is tested in `council.test.ts`)
-  assert.deepEqual(callers.sort(), ['src/sim/armyDrops.ts', 'src/sim/council.ts', 'src/sim/meta.ts', 'src/sim/quests.ts'], 'only pullOnce (the stone draw), the armies\' rare drop, a few quests\' rewards and the War\'s Spoils give shards in play');
+  // (LONG-ROAD, the owner-approved design: a few of the Long Road's waystones pay a hero's shards, once ever each, `road.ts` `passWaystone`;
+  // which and how many is tested in `long-road.test.ts`)
+  assert.deepEqual(callers.sort(), ['src/sim/armyDrops.ts', 'src/sim/council.ts', 'src/sim/devGrant.ts', 'src/sim/meta.ts', 'src/sim/quests.ts', 'src/sim/road.ts'], 'only pullOnce (the stone draw), the armies\' rare drop, a few quests\' rewards, the War\'s Spoils, the Long Road\'s waystones and the Developer page\'s grant give shards');
 });
 
 test('crowns buy no pull; chests give stones (every chest source), and a stone is the only way to a shard', () => {
@@ -141,44 +143,38 @@ test('crowns buy no pull; chests give stones (every chest source), and a stone i
   m.crowns = 1e7;
   assert.equal(useStones(m, 1), null);
   assert.deepEqual(m.unlock ?? {}, {});
-  // (the sources: a chest's stones by size, the daily's, a calamity clear's)
+  // (the sources: a chest's stones by size, the daily's)
   assert.ok(CHEST_STONES[3] >= 1 && CHEST_STONES[10] > CHEST_STONES[3]);
   assert.ok(DAILY_CHEST_STONES >= 1);
-  assert.equal(clearStones(0), 2 * CAL_STONES_PER_DRAW);
 });
 
 test('the chest shop: prices, contents, a daily stock, and prices that rise with the heroes owned', () => {
   assert.deepEqual(SHOP.map((c) => [c.kind, c.price, c.stock, c.stones]), [['bronze', 600, 3, 1], ['silver', 2400, 1, 3], ['gold', 9000, 1, 6]]);
   const m = fresh(11);
+  // (CASTLE-GATES: the Reliquary standing, so a chest's relic bundle is shards, not the crowns it pays before)
+  m.castle.armoury = 1;
   m.crowns = 100000;
   assert.equal(shopPrice(m, 'bronze'), 600, 'the base price while the starter is all you own');
-  // (a bronze chest: its stones, and gear now and then)
-  let gear = 0;
+  // (a bronze chest: its stones)
   for (let i = 0; i < 3; i++) {
-    const before = { crowns: m.crowns, stones: stonesOf(m), gear: m.equipment?.length ?? 0 };
+    const before = { crowns: m.crowns, stones: stonesOf(m) };
     const loot = buyChest(m, 'bronze', DAY)!;
     assert.equal(m.crowns, before.crowns - 600);
     assert.equal(stonesOf(m) - before.stones, 1);
     assert.equal(loot.kind, 'bronze');
     assert.equal(loot.items.find((i) => i.type === 'stones')!.n, 1);
-    const got = loot.items.filter((i) => i.type === 'gear').length;
-    assert.equal(m.equipment?.length ?? 0, before.gear + got);
-    gear += got;
   }
   assert.equal(stockLeft(m, 'bronze', DAY), 0);
   assert.equal(canBuy(m, 'bronze', DAY), false, 'sold out for the day');
   assert.equal(buyChest(m, 'bronze', DAY), null);
   assert.equal(m.crowns, 100000 - 1800);
   assert.equal(stockLeft(m, 'bronze', DAY + 1), 3, 'it restocks the next day');
-  // (SEVEN-SLOT GEAR's economy: a silver chest holds gear 60% of the time, a gold one always)
+  // (the silver and gold chests: their stones)
   for (const kind of ['silver', 'gold'] as const) {
     const loot = buyChest(m, kind, DAY)!;
-    assert.equal(loot.items.filter((i) => i.type === 'gear').length, kind === 'gold' ? 1 : loot.items.filter((i) => i.type === 'gear').length, kind);
-    assert.ok(loot.items.filter((i) => i.type === 'gear').length <= 1, kind);
     assert.equal(loot.items.find((i) => i.type === 'stones')!.n, shopChest(kind).stones);
     assert.equal(m.crowns, 100000 - 1800 - (kind === 'silver' ? 2400 : 11400));
   }
-  assert.ok(gear >= 0);
   // (a poor player buys nothing, and a look at the shop changes nothing)
   const poor = fresh(12);
   poor.crowns = 599;

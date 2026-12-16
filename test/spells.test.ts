@@ -1,3 +1,4 @@
+import { reachScale } from '../src/sim/spellShapes';
 import { bareBoard } from './bare';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -144,7 +145,9 @@ test('mana comes back at half the old pace, and a full bar buys only a few casts
   assert.ok(MANA_START >= 2 && MANA_START < MANA_MAX);
   // a 40s fight gives the mana for 2 to 5 casts of the usual spells
   const gained = MANA_START + 40 * MANA_PER_SEC;
-  const typical = SPELL_IDS.reduce((n, id) => n + SPELLS[id].cost, 0) / SPELL_IDS.length;
+  // (KING-FIRST: the free Basics are left out; they give mana back rather than spend it)
+  const paid = SPELL_IDS.filter((id) => !SPELLS[id].basic);
+  const typical = paid.reduce((n, id) => n + SPELLS[id].cost, 0) / paid.length;
   assert.ok(gained / typical >= 2 && gained / typical <= 6);
 });
 
@@ -156,7 +159,8 @@ const still = (b: Battle) => {
 test('every spell has a cost, a cooldown and a power', () => {
   for (const id of SPELL_IDS) {
     const sp = SPELLS[id];
-    assert.ok(sp.cost >= 1 && sp.cost <= MANA_MAX && sp.cooldownMs > 0 && sp.power >= 1 && sp.power <= 5, id);
+    // (KING-FIRST: a Basic is free, on a short cooldown)
+    assert.ok((sp.basic ? sp.cost === 0 && sp.cooldownMs <= 6000 : sp.cost >= 1 && sp.cost <= MANA_MAX) && sp.cooldownMs > 0 && sp.power >= 1 && sp.power <= 5, id);
   }
   assert.ok(SPELL_IDS.length >= 10);
 });
@@ -187,18 +191,20 @@ test('shield soaks damage for a while, then is spent or expires', () => {
   assert.ok(near.hp < near.maxHp);
 });
 
-test('smite strikes the sturdiest foe in the area only', () => {
+test('smite strikes the foe on its tile only, a little harder for it (OWNER-LIST C: its one tile)', () => {
   const b = arena();
   addUnit(b, 'knight', 3, 7);
-  const weak = addUnit(b, 'skeleton', 3, 2);
+  const aimed = addUnit(b, 'skeleton', 3, 2);
   const strong = addUnit(b, 'skeleton', 4, 2);
   const far = addUnit(b, 'skeleton', 0, 0);
-  strong.hp = strong.maxHp = 5000;
+  aimed.hp = aimed.maxHp = 5000;
+  strong.hp = strong.maxHp = 9000;
   still(b);
   b.spells.mana = MANA_MAX;
   assert.ok(castSpell(b, 'smite', 3, 2));
-  assert.equal(strong.hp, 5000 - (SMITE_POWER - defOf(strong).def));
-  assert.equal(weak.hp, weak.maxHp);
+  assert.equal(aimed.hp, 5000 - (Math.round(SMITE_POWER * reachScale('smite')) - defOf(aimed).def));
+  // (the sturdier foe beside it is no longer its pick)
+  assert.equal(strong.hp, strong.maxHp);
   assert.equal(far.hp, far.maxHp);
 });
 
@@ -222,14 +228,17 @@ test('chain lightning leaps to up to three more foes, weaker each time', () => {
   assert.equal(out.filter((e) => e.kind === 'arc').length, 3);
 });
 
-test('frost nova freezes foes in the area, then slows them, and spares the rest', () => {
+test('frost nova freezes foes in the ring round its tile, then slows them, and spares the rest (OWNER-LIST C: the ring)', () => {
   const b = arena();
   addUnit(b, 'knight', 3, 7);
   const a = addUnit(b, 'skeleton', 3, 2);
   const far = addUnit(b, 'skeleton', 0, 0);
+  // (the tile it is cast on is the nova's heart, not its ring)
+  const heart = addUnit(b, 'skeleton', 3, 3);
   const t0 = b.t;
   b.spells.mana = MANA_MAX;
-  assert.ok(castSpell(b, 'frost', 3, 2));
+  assert.ok(castSpell(b, 'frost', 3, 3));
+  assert.equal(heart.slowUntil, undefined);
   assert.ok(a.busyUntil >= t0 + FREEZE_MS);
   assert.ok(a.slowUntil === t0 + SLOW_MS);
   assert.ok(far.slowUntil === undefined);
@@ -305,15 +314,20 @@ test('poison cloud bites the foes inside it every second for a while', () => {
   const b = arena();
   addUnit(b, 'knight', 3, 7);
   const inside = addUnit(b, 'skeleton', 3, 2);
+  // (OWNER-LIST C: the cloud is a 5x5, each bite lighter by its share: `spellShapes.ts`)
+  const edge = addUnit(b, 'skeleton', 5, 0);
   const outside = addUnit(b, 'skeleton', 0, 0);
   inside.hp = inside.maxHp = 5000;
+  edge.hp = edge.maxHp = 5000;
   still(b);
   b.spells.mana = MANA_MAX;
   assert.ok(castSpell(b, 'poison', 3, 2));
+  const bite = Math.round(POISON_DMG * reachScale('poison'));
   run(b, 3000);
-  assert.equal(inside.hp, 5000 - 3 * POISON_DMG);
+  assert.equal(inside.hp, 5000 - 3 * bite);
+  assert.equal(edge.hp, 5000 - 3 * bite, 'two tiles off, still in the cloud');
   run(b, 10000);
-  assert.equal(inside.hp, 5000 - 6 * POISON_DMG);
+  assert.equal(inside.hp, 5000 - 6 * bite);
   assert.equal(outside.hp, outside.maxHp);
   assert.equal(b.spells.clouds.length, 0);
 });

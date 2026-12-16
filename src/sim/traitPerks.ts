@@ -3,7 +3,7 @@
 // at the end of the wave only and dont cost hearts"; docs/notes/trait-perks.md). Every trait has three tiers, at 2, 3 and 4 different heroes
 // of it (`TRAITS`, `traits.ts`, holds their names and words); this is what each tier does in a fight.
 //
-// The fight calls a few hooks: the wave's start (`startPerks` from `fight`, `perkWave` from the Last Stand's waves), each tick (`tickPerks`), a blow about to land (`perkGuard`), its damage (`perkDamage`), what it did (`perkStruck`), a fall
+// The fight calls a few hooks: the wave's start (`startPerks` from `fight`, which calls `perkWave`), each tick (`tickPerks`), a blow about to land (`perkGuard`), its damage (`perkDamage`), what it did (`perkStruck`), a fall
 // held off (`perkSpare`), a death (`perkDeath`), a blow that landed (`perkBlow`), a crit (`perkCrit`), a skill cast (`perkCast`, `perkUlt`),
 // a king's spell (`perkSpell`, `spellCost`, `spellPower`), speed (`perkSpeed`) and the ground (`perkFoot`). A fight with no perk awake has
 // no `Battle.perk`, and each hook is one check. What the perks raise (skeletons, turrets, thralls, images, the standard) are summon kinds,
@@ -25,6 +25,7 @@ import { layTerrain, realHero } from './kits/effects';
 import { countTraits, kindsOf, traitsOf, TRAIT_PERKS } from './traits';
 import { isBoss } from './foes';
 import { UNITS } from './units';
+import { featuredOf, keptSpellMult } from './keptFight';
 
 /** The switch (`traits.ts`): off, the traits are as they were before the perks; `only` keeps one trait's perks. */
 export { TRAIT_PERKS };
@@ -391,7 +392,7 @@ function thickestFile(b: Battle): number | undefined {
 /* ------------------------------------------------------------------ the fight's start and each wave's */
 
 /** The tiers the placed heroes wake (the daily's featured trait counts one more), or none. */
-export function perkTiers(kinds: Iterable<string>, featured?: string): Record<string, number> {
+export function perkTiers(kinds: Iterable<string>, featured?: string | readonly string[]): Record<string, number> {
   const tier: Record<string, number> = {};
   for (const c of countTraits(kinds, featured)) if (c.active && (!TRAIT_PERKS.only || TRAIT_PERKS.only === c.trait.id)) tier[c.trait.id] = c.tier;
   return tier;
@@ -401,7 +402,7 @@ export function perkTiers(kinds: Iterable<string>, featured?: string): Record<st
 export function startPerks(b: Battle): void {
   delete b.perk;
   if (!TRAIT_PERKS.on) return;
-  const tier = perkTiers(kindsOf(b.units), b.featured);
+  const tier = perkTiers(kindsOf(b.units), featuredOf(b));
   if (!Object.keys(tier).length) return;
   const hs = allHeroes(b);
   if (!hs.length) return;
@@ -433,20 +434,7 @@ export function startPerks(b: Battle): void {
   perkWave(b, b.spells.events);
 }
 
-/** The Last Stand's party changed (a hero joined or fell for good): the tiers again, keeping what the rules have counted. */
-export function syncPerks(b: Battle): void {
-  if (!TRAIT_PERKS.on || b.phase !== 'fight') return;
-  const tier = perkTiers(kindsOf(b.units.filter((u) => u.alive)), b.featured);
-  if (!b.perk) return startPerks(b);
-  b.perk.tier = tier;
-}
-
-/** The Last Stand's wave has begun: its foes come on over its first seconds, so its wave-start perks wait `ms` for them. */
-export function perkWaveSoon(b: Battle, ms: number): void {
-  b.perk?.later.push({ at: b.t + ms, k: 'wave' });
-}
-
-/** A wave begins (the fight's start, each of the Last Stand's waves): the once-a-wave rules come round, and what
+/** A wave begins (the fight's start): the once-a-wave rules come round, and what
  *  the perks raise and lay at a wave's start is raised and laid. */
 export function perkWave(b: Battle, out: BattleEvent[]): void {
   const s = b.perk;
@@ -1263,7 +1251,8 @@ export const spellHook: { cast?: (b: Battle, id: string, u: number, v: number, s
 /** What a king's spell costs after Mystic I. */
 export const spellCost = (b: Battle, cost: number): number => (b.perk && perkAt(b, 'mystic', 0) ? Math.round(cost * PERK.LEY_COST) : cost);
 /** What a king's spell is worth after Arcanist I. */
-export const spellPower = (b: Battle): number => (b.perk && perkAt(b, 'arcanist', 0) ? PERK.RUNIC : 1);
+// (KEPT-RELICS: and the Astrologer's Lens, 1 without it)
+export const spellPower = (b: Battle): number => (b.perk && perkAt(b, 'arcanist', 0) ? PERK.RUNIC : 1) * keptSpellMult(b);
 
 /** The spells an echo does not repeat: those that call, raise or move (their second would be a second army, not an echo). */
 const NO_ECHO = new Set(['wolves', 'mirage', 'raisedead', 'resurrect', 'blink']);

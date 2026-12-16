@@ -14,8 +14,6 @@ were the same `heal` blip, Hex a lone `shadowHum`, Battle Cry a lone `horn`. Cas
   thunder were dropped by the mixer). The spell's own copy is gone (`spellCues('meteor')` is now empty; the `area` event's cues stay).
 - **The spells that go everywhere were panned to a side.** Rally, Earthquake, Battle Cry and Bulwark are cast on no tile (0, 0), and
   `eventSpot` panned them to that corner. They are now in the middle.
-- **In the Last Stand a cast also played the generic `spell` chime** on the tap (`standView.ts`), on top of the event's cues. Dropped:
-  the event plays the spell's own cast.
 
 ## What it does now
 

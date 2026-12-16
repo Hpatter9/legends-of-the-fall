@@ -2,10 +2,11 @@
 // node tools/reveal-vault/shots.mjs  (after npm run web; serves out/web on 8910; writes docs/samples/reveal-*.png and vault-*.png)
 import { serve, HEROES } from '../battle-ui/lib.mjs';
 import { createRequire } from 'node:module';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = 8910;
 const server = serve('out/web', PORT);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const SIZES = [[393, 852], [360, 780], [412, 915]];
 const errors = [];
 const issues = [];
@@ -21,7 +22,7 @@ async function boot(w, h, patch, reduced = false) {
   await page.goto(`http://localhost:${PORT}/?x=${Math.random()}`);
   await page.evaluate(() => localStorage.clear());
   await page.evaluate(([heroes, patch]) => {
-    const m = { seed: 7, crowns: 1200, unlocked: heroes, party: heroes.slice(0, 5), pulls: 0, castle: { treasury: 2, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: { knight: 5000 }, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], heroesSeen: heroes, stash: [], opened: ['castle', 'calamity', 'undead'], scenes: ['opening'] };
+    const m = { seed: 7, crowns: 1200, unlocked: heroes, party: heroes.slice(0, 5), pulls: 0, castle: { treasury: 2, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: { knight: 5000 }, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], heroesSeen: heroes, stash: [], opened: ['castle', 'undead'], scenes: ['opening'] };
     Object.assign(m, patch);
     // (the armies' intros seen, so none plays over the home screen as it boots)
     m.scenes = [...new Set([...m.scenes, ...['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'].map((a) => `intro:${a}`)])];
@@ -29,7 +30,7 @@ async function boot(w, h, patch, reduced = false) {
     localStorage.setItem('lotf-tips-off', '1');
   }, [HEROES, patch]);
   await page.goto(`http://localhost:${PORT}/`);
-  await page.waitForFunction(() => document.getElementById('hmCalamity'), {}, { timeout: 60000 });
+  await page.waitForFunction(() => document.getElementById('hmBattle'), {}, { timeout: 60000 });
   await settle(page, 1500);
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
   return { ctx, page };
@@ -57,28 +58,9 @@ async function section(name, f) {
 }
 for (const [w, h] of SIZES.filter(([w]) => !WANT || WANT.includes(w))) {
   const sfx = w === 393 ? '' : `-${w}`;
-  // 1. the Calamity's opening, met from its place on the Battle tab, skipped at once: its card still comes
-  await section('calamity', async () => {
-    const { ctx, page } = await boot(w, h, {});
-    await page.evaluate(() => document.getElementById('hmCalamity').click());
-    await page.waitForSelector('#cutscene:not([hidden])', { timeout: 90000 });
-    await settle(page, 1200);
-    await page.evaluate(() => document.querySelector('.csSkip').click());
-    await settle(page, 1500);
-    if (process.env.DBG) { console.log(await page.evaluate(() => JSON.stringify({ card: !!document.querySelector('.rvCard'), scenes: JSON.parse(localStorage.getItem('legends.meta')).scenes, opened: JSON.parse(localStorage.getItem('legends.meta')).opened }))); await page.screenshot({ path: '/tmp/claude-0/-home-user/fc90d622-e2ff-5954-bc40-b6b233ce01a9/scratchpad/dbg.png' }); }
-    await page.waitForSelector('.rvCard', { timeout: 60000 });
-    await settle(page, 700);
-    await check(page, `calamity ${w}`);
-    await page.screenshot({ path: `docs/samples/reveal-calamity${sfx}.png` });
-    await page.evaluate(() => [...document.querySelectorAll('.rvCard button')].find((b) => b.textContent === 'Continue').click());
-    await settle(page, 1500);
-    // (Continue goes on into the mode: its hero pick)
-    if (await page.evaluate(() => !!document.querySelector('.rvCard'))) issues.push(`calamity ${w}: card stayed`);
-    await ctx.close();
-  });
-  // 2. a building raised while on the home screen: the card's button goes to the castle
+  // 1. a building raised while on the home screen: the card's button goes to the castle
   await section('castle', async () => {
-    const { ctx, page } = await boot(w, h, { castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, works: { id: 'treasury', level: 2, doneAt: 1 }, scenes: ['opening', 'calamityOpens'] });
+    const { ctx, page } = await boot(w, h, { castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, works: { id: 'treasury', level: 2, doneAt: 1 }, scenes: ['opening'] });
     // (the works finish as the page boots: the film, or on a slow machine its card already)
     const up = await page.waitForSelector('#cutscene:not([hidden]), .rvCard', { timeout: 90000 }).then(() => true, () => false);
     if (up) {
@@ -95,7 +77,7 @@ for (const [w, h] of SIZES.filter(([w]) => !WANT || WANT.includes(w))) {
     } else issues.push(`castle ${w}: the build scene did not come up`);
     await ctx.close();
   });
-  // 3. an army's last stand, replayed from the Scenes list (Continue only), and an awakening, with reduced motion
+  // 2. an army's last stand, replayed from the Scenes list (Continue only), and an awakening, with reduced motion
   await section('army', async () => {
     const { ctx, page } = await boot(w, h, { awakened: { knight: 1 }, shards: { knight: 9999 } }, w === 393);
     void page.evaluate(() => window.__game.playScene('clear:orcs'));

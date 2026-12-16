@@ -63,22 +63,17 @@ body[data-phase='fight'] #lives img { image-rendering: auto; object-fit: contain
 /* placeTopHud measures the translated row when positioning boss and synergy bars;
    this leaves the hanging crest clear of the orbs without adding header height. */
 body[data-phase='fight'] #hudSpells { transform: translateY(28px); }
-body[data-phase='fight'] #hudSpells #spellCards .spell,
-#stand .stOrbs .stSpell {
+body[data-phase='fight'] #hudSpells #spellCards .spell {
   border: 0; border-image: none;
   background: url(ui/combat-orb.png) center / 100% 100% no-repeat;
   box-shadow: 0 2px 5px #0009;
 }
-body[data-phase='fight'] #hudSpells #spellCards .spell.armed,
-#stand .stOrbs .stSpell.armed { box-shadow: 0 0 0 2px #ffe5a6, 0 0 12px #eac56b; }
+body[data-phase='fight'] #hudSpells #spellCards .spell.armed { box-shadow: 0 0 0 2px #ffe5a6, 0 0 12px #eac56b; }
 body[data-phase='fight'] #hudSpells #spellCards .spell::after {
   border-color: #b59a61; border-radius: 2px; background: #173d69;
 }
-#hudSpells #mana,
-#stand .stOrbs .stMana {
+#hudSpells #mana {
   border: 0;
   border-image: url(ui/combat-panel.png) 24 fill / 5px / 0 stretch;
   background: #0b1b12;
 }
-#hudSpells #mana.decreeReady,
-#stand .stOrbs .stMana.decreeReady { border-image: none; border: 1px solid #ffe08a; }

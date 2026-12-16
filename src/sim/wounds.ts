@@ -2,13 +2,11 @@
 // at about half health, not full). After a won wave of an army, the daily or a quest battle, each hero that fell stands again at
 // `REVIVE_SHARE` of its hp for the next wave (the Ring of Returning brings its wearer back whole); those still standing are whole, as
 // before (the owner's answer to question 2). (TEN-LIVES: a hero a life raised in the fight stands at its end, so it is not wounded; only those down at the wave's end are.) Kept as
-// `Run.wounds` (roster id to share of hp; a hero not listed is whole) and read as a fight's start share (`hpShare` in `health.ts`), as the
-// spire's are. The spire and the Calamity keep their own wounds (`run.tower.hp`, the fallen at 25%, campfires). Remedies heal them
+// `Run.wounds` (roster id to share of hp; a hero not listed is whole) and read as a fight's start share (`hpShare` in `health.ts`). Remedies heal them
 // (`remedies.ts`). Pure rules: no Pixi, no DOM, no randomness.
 
 import type { Battle } from './battle';
 import { duelHeal } from './duel';
-import { powerOf } from './setPowers';
 import { UNITS } from './units';
 import type { Run } from './run';
 
@@ -16,9 +14,9 @@ import type { Run } from './run';
 export const REVIVE_SHARE = 0.5;
 
 /** A fight settled (from `noteFight`): a won wave leaves the fallen at half (the Ring of Returning's wearer whole) and the standing whole; a
- *  lost one leaves everyone whole. The heroes risen at half are kept for the wave card's line (`Run.risen`). A tower run keeps its own. */
+ *  lost one leaves everyone whole. The heroes risen at half are kept for the wave card's line (`Run.risen`). */
 export function settleWounds(run: Run, b: Battle): void {
-  if (run.tower || !run.runes) return;
+  if (!run.runes) return;
   // (the Nemesis War, phase 4: a duel won heals every hero a fifth, `duel.ts`; a duel lost or timed out is settled by `settleDuelRun`)
   if (b.duel) {
     delete run.risen;
@@ -34,7 +32,6 @@ export function settleWounds(run: Run, b: Battle): void {
   if (b.phase !== 'won') return;
   for (const u of b.units) {
     if (u.side !== 'hero' || u.tag === undefined || u.alive || UNITS[u.def]?.summon || u.owner !== undefined) continue;
-    if (powerOf(u, 'ringReturning')) continue;
     (run.wounds ??= {})[String(u.tag)] = REVIVE_SHARE;
     (run.risen ??= []).push(u.tag);
   }

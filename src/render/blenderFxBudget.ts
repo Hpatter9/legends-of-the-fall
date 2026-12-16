@@ -29,6 +29,9 @@ export const BFX_MEM = {
   TRIES: 3,
 } as const;
 export type BfxMem = { readonly [K in keyof typeof BFX_MEM]: number };
+/** IPHONE-MEMORY (docs/notes/iphone-memory.md): the budget on a device short of memory (an iPhone or iPad, or one reporting 4 GB or less):
+ *  half the fight-loaded atlases' pixels, decoded and on the graphics card (the core atlases are held whatever the budget). */
+export const bfxMemFor = (low: boolean): BfxMem => (low ? { ...BFX_MEM, DECODED_PX: BFX_MEM.DECODED_PX / 2, UPLOADED_PX: BFX_MEM.UPLOADED_PX / 2 } : BFX_MEM);
 
 interface Page {
   state: 'queued' | 'loading' | 'ready' | 'failed';

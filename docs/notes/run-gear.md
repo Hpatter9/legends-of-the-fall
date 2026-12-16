@@ -8,7 +8,7 @@ as real pieces when it ends.
 
 ## The rules (`src/sim/runGear.ts`)
 
-- **Every new run is a real-gear run** (`run.real`): `newRun`, `armyRun`, the daily, the spire and the Calamity. Its finds go into
+- **Every new run is a real-gear run** (`run.real`): `newRun`, `armyRun`, the daily and the spire. Its finds go into
   `run.pack` (real pieces with run-own ids from `nextGear`, tagged `found` with the run's seed); simple gear is never made.
 - **Every source draws as before.** `findGear` takes the place of `dropGear` and draws exactly one number from the source's stream (the
   slot), as `dropGear` did; the base, grade and item level come from a side stream, `mixSeed(run.seed, FIELD_SALT, stage, source, id)`.
@@ -16,8 +16,8 @@ as real pieces when it ends.
   as they did. A find rides the event's `Gear` (`Gear.piece`), so the event cards, shops and prizes carry it unchanged; `stow` puts it
   in the pack. Sources converted: the boss wave's sure piece and the cursed path's prize (`run.ts`), the merchant, the mystery chest and
   the cursed path (`events.ts`), the passing cart (`market.ts`), the crossroads forge's fresh piece and the stranger's heirloom
-  (`midEvents.ts`), the mystery rooms' fresh pieces (forge, mimic, cairn, goblin forge, void well: `mystery.ts`), and the spire's and
-  Calamity's shop, chests, plain fights, elites, mini-bosses, bosses and mimics (`tower.ts`).
+  (`midEvents.ts`), the mystery rooms' fresh pieces (forge, mimic, cairn, goblin forge, void well: `mystery.ts`), and the spire's
+  shop, chests, plain fights, elites, mini-bosses, bosses and mimics (`tower.ts`).
 - **Grade** from the source's step (`1 + floor((gearStage - 1) / 8)` plus its bonus, as the simple tier was) and the run's difficulty
   (`fieldGrade`, the design's table: Normal, Hard, Elite and up); never Mythic. **Item level** `1 + 3 x` the army's place (the run's army,
   else the save's furthest cleared, `run.findAt`), plus 1 for every 4 waves reached, at most 20 (`fieldLevel`). Full durability.
@@ -25,7 +25,7 @@ as real pieces when it ends.
   Common 40, Rare 90, Epic 200, Legendary 450) plus 2 a stage; the spire's shop keeps its 24-a-tier base for simple gear.
 - **Worn by kinds.** A found piece is worn by a hero kind for the run (`run.worn`: kind, slot, pack id), so merges, recycles and partings
   leave it where it is. In a run that brings the lasting kit (armies, the daily, quest battles) it takes the place of that kind's
-  lasting piece in its slot (`asWorn`); in a run whose heroes start bare (`run.local`: the spire, the Calamity) only the finds count
+  lasting piece in its slot (`asWorn`); in a run whose heroes start bare (`run.local`: the spire) only the finds count
   (`bareKitStats`, sets included). A guest wears none.
 - **Fresh from the field** (`FIELD_BOOST`): a piece found in this run gives its main stats times the boost while the run lasts (range
   and abilities are not boosted); at home it is a plain piece. The pack shows it under each find, with the painted `badge-field` mark.
@@ -55,7 +55,7 @@ as real pieces when it ends.
 - **The result card's Found row** (`src/foundRow.ts`, classes `rcFound*`): the pieces brought home in their grade frames (six, then a
   "+n" chip), each tappable for its line ("Frostbrand, Rare Lv 13: ... · worn by Kenji"), the stash-full lines ("Stash full: 6 pieces wait
   on the cart", "Stash full: 3 sold for 15 crowns"), the auto-replay line, and **Sell the Commons · n** (the stall's bulk-sale rule, so
-  never the last of a base). On the army and daily recap and on the spire's and Calamity's summary.
+  never the last of a base). On the army and daily recap and on the spire's summary.
 - **The stall's Sell tab** says "Spare gear: n / 150" and, when the cart holds pieces, "Your stash is full: n pieces wait on the cart".
 - The wave card lists a find as equipment (`waveGains.ts`: the pack's new pieces).
 - Shots: `docs/samples/run-gear-pack.png` and `run-gear-found.png` (393x852; `-360x780`, `-412x915`), by `node tools/run-gear/shots.mjs`
@@ -70,12 +70,12 @@ them and finishes on the old rules.
 ## The balance pass
 
 Measured on main (0.313.0, e296369) and on this branch with the same tools. The tools learned the real finds first: the bot's runs
-(`tools/autoplay.ts` `playArmy`, `playDaily`, the spire's and Calamity's climbs) drop, wear and bring home real pieces (`settleFinds`), its
+(`tools/autoplay.ts` `playArmy`, `playDaily`, the spire's climbs) drop, wear and bring home real pieces (`settleFinds`), its
 fights count the kit a kind wears with the run's finds in it (`botBoost`, `botKitStats`; on the old rules it was the awakening only), its
 dressing is Equip best from the pack, and the realistic climb puts the found pieces on at camp (Equip all) before each try, so a save's
 later armies fight in what its earlier runs found. Tuning switches: `npm run balance -- ... --field 1.5,3` (the boosts), `--normal
 1:0,1:0,1:0.33,2:0` (the grade table's Normal column), and `RUN_GEAR_KEEP=0` (finds left in the run, to see what keeping them does).
-`node tools/run-gear/sweep.mjs --attempts 60` measures the spire, the Calamity and the daily in one go.
+`node tools/run-gear/sweep.mjs --attempts 60` measures the spire and the daily in one go.
 
 **The realistic climb** (`npm run balance -- --no-tables --climb --saves 120`, mean tries per army; no save clears the Labyrinth in 25
 tries on main either, so the table stops there):
@@ -100,24 +100,20 @@ also wears what its chests gave, which would leave less room for finds to help, 
 grade table), and the gap is a question for the owner below. No save had a Legendary piece from finds before the Labyrinth (the sixth
 army is never reached in the climb).
 
-**The other modes** (60 runs each, `node tools/run-gear/sweep.mjs --attempts 60`; the daily from a fresh save, the spire and Calamity
+**The other modes** (60 runs each, `node tools/run-gear/sweep.mjs --attempts 60`; the daily from a fresh save, the spire
 from fresh saves with no castle, at their recommended starts):
 
 | | main | branch |
 | --- | --- | --- |
 | The spire: floors reached (mean) | 81.6 | 80.3 (-1.6%) |
-| The Calamity: spots cleared (mean), maps | 15.6, 1.80 | 15.7, 1.82 |
 | The daily: cleared, waves won (mean) | 65.0%, 9.32 | 65.0%, 9.32 (a daily finds about one piece a run) |
-
-**The Last Stand** (`npm run stand-balance`, 30 runs a row at levels 1 to 100) finds nothing in the run (as before) and plays exactly
-as on main: every row's median, mean, low, high, kills and peak foes are the same.
 
 **Gear balance** (`npm run gear-balance`): it measures the pieces themselves (a whole kit by grade, each base alone), which this batch
 does not change: its first table's rows match main exactly (army 1: Common +6%, Rare +10%, Epic +19%, Legendary +22%, Mythic +27%; army 3:
 +7, +11, +21, +25, +29%; army 5: +8, +13, +25, +28, +34%). The full per-base table takes over twenty minutes and was not rerun.
 
 **The identity hashes** moved for the run modes only, as they should (their fights now wear real finds): `test/fixtures/spells-identity.json`
-and `test/fixtures/ailment-logs.json`, the keys `daily`, `tower` and `calamity` (the tests' actual hashes taken for those keys alone).
+and `test/fixtures/ailment-logs.json`, the keys `daily` and `tower` (the tests' actual hashes taken for those keys alone).
 
 ## The owner's answer: keep the finds, retune the early armies
 
@@ -134,9 +130,8 @@ climb takes main's tries again. After merging main (0.319.0), Normal's `start` (
 | Undead 1.73, Beasts 2.3, Wildwood 2.66 | 2.0 | 2.9 | 5.0 | 1.9 |
 | **Undead 1.74, Beasts 2.27, Wildwood 2.7 (shipped)** | 2.0 | 2.9 | 4.3 | 2.0 |
 
-The other modes, after the retune, against main 0.319.0: the spire 80.5 floors (main 81.6), the Calamity 15.75 spots and 1.73 maps
-(15.67, 1.75), the daily (`npm run daily-rate -- --days 200`) 77% cleared (76%), the Last Stand identical row for row. The identity
-hashes, re-taken after the merge for the keys this branch moves: `daily` and `calamity` (the finds) and `tower` (the spire meets the
+The other modes, after the retune, against main 0.319.0: the spire 80.5 floors (main 81.6), the daily (`npm run daily-rate -- --days 200`) 77% cleared (76%). The identity
+hashes, re-taken after the merge for the keys this branch moves: `daily` (the finds) and `tower` (the spire meets the
 armies' foes, so the retuned starts move it). Two tests that pin the early armies moved with the owner's answer: `test/army-pace.test.ts`
 records the new `start`s, and `test/armies.test.ts` checks the bare starting five against the Beasts at level 23 (over 32 tries 41% at
 level 20 before; 19% at 20 and 41% at 23 now: a save with no kit needs a few more levels, one that keeps its finds climbs at main's pace).

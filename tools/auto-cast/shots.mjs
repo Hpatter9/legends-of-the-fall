@@ -1,16 +1,17 @@
 // AUTO-CAST's shots: an army wave on the page with the Auto switch on, run until the king's first spell is cast on its own (nothing
-// forced), then the switch and the cast; and the Last Stand with Auto on, the same. At the three upright sizes. Run after `npm run web`:
+// forced), then the switch and the cast. At the three upright sizes. Run after `npm run web`:
 //   node tools/auto-cast/shots.mjs        writes docs/samples/auto-cast-*.png
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { serve } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const PORT = Number(process.env.PORT ?? 9031);
 const srv = serve('out/web', PORT);
-const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const br = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const PARTY = ['knight', 'samurai', 'archer', 'wizard', 'cleric'];
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay', 'stand'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'retry', 'recycle', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'autoReplay'];
 const out = [];
 try {
   for (const [w, h] of [[393, 852], [360, 780], [412, 915]].filter(([w]) => !process.env.SIZES || process.env.SIZES.split(',').includes(String(w)))) {
@@ -62,23 +63,8 @@ try {
     const row = await page.evaluate(() => { const r = document.getElementById('hudSpells').getBoundingClientRect(); return { x: 0, y: Math.max(0, r.top - 6), width: innerWidth, height: r.height + 12 }; });
     await page.screenshot({ path: `docs/samples/auto-cast-toggle-${w}.png`, clip: row });
     await page.evaluate(() => { window.__game.sceneHold = 0; });
-    // (the Last Stand: Auto on there too)
-    await page.evaluate(() => { const g = window.__game; g.meta.opened = [...new Set([...(g.meta.opened ?? []), 'castle', 'tower'])]; g.home.go(() => g.openStand()); });
-    await page.locator('.stPick').waitFor({ state: 'visible', timeout: 15000 });
-    await page.getByRole('button', { name: 'Auto fill', exact: true }).click();
-    await page.locator('.stPick .primary').click();
-    await page.locator('.stStart').waitFor({ state: 'visible' });
-    await page.click('.stStart');
-    await page.waitForFunction(() => { const s = window.__game.stand.state; return s?.b.log?.some((e) => e.kind === 'spell'); }, null, { timeout: 300000, polling: 50 }).catch(() => {});
-    await page.waitForTimeout(250);
-    const stand = await page.evaluate(() => {
-      const s = window.__game.stand.state;
-      const a = document.querySelector('#stand .fhAuto');
-      return { auto: s.b.autoSpells, on: a?.classList.contains('on'), spells: (s.b.log ?? []).filter((e) => e.kind === 'spell').map((e) => `${e.id}@${e.u},${e.v} t${e.t}`) };
-    });
-    await page.screenshot({ path: `docs/samples/auto-cast-stand-${w}.png` });
     const scroll = await page.evaluate(() => document.body.scrollWidth <= innerWidth);
-    out.push({ w, h, sw, cast, stand, scroll, errors });
+    out.push({ w, h, sw, cast, scroll, errors });
     await ctx.close();
   }
 } finally {

@@ -1,6 +1,6 @@
 // The named elites' own fighters: each is a foe of an existing look (the same sheet and stats as a common foe) under its own id,
-// so its kit (`eliteKits`, read by `abilities.ts`) and its place in `elites.ts` can be its own. Elites are not bosses: they are
-// not in `BOSS_IDS`, and the meta's list of bosses beaten never sees them. Pure data: no Pixi, no DOM.
+// so its kit (`eliteKits`, read by `abilities.ts`) can be its own (the Nemesis War's Council recruits them, `council.ts`). Elites are
+// not bosses: they are not in `BOSS_IDS`, and the meta's list of bosses beaten never sees them. Pure data: no Pixi, no DOM.
 
 import { FOES } from './foes';
 import type { Kit, Passive } from './abilities';

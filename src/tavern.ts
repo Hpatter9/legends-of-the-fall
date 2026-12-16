@@ -16,7 +16,7 @@ import { menuAuraStep, heroRig } from './render/awakenRig';
 import { drawAura, drawAuraGlow } from './render/auraCanvas';
 import { auraParts, type AuraPart } from './render/auraStyles';
 import { loadImage } from './render/loadImage';
-import { onSettings, setSetting, settings } from './settings';
+import { onSettings, setSetting, settings, saverOn } from './settings';
 import { goatHalfSheet } from './duchess';
 import { goatSays } from './quips';
 import { showQuip } from './quipView';
@@ -43,7 +43,6 @@ import stageUrl from './art/tavern/stage.png';
 import hesterStallUrl from './art/tavern/hester-stall.webp';
 import hesterUrl from './art/tavern/hester.webp';
 import traderCaravanUrl from './art/tavern/trader-caravan.webp';
-import traderDealerUrl from './art/tavern/trader-dealer.webp';
 import { BOARD, GWEN } from './questArt';
 import { giverMark } from './questCard';
 import { questsWaiting } from './sim/quests';
@@ -53,6 +52,7 @@ import { upMark } from './rankUpList';
 // (TAVERN LIFE: what each hero does at their spot, `render/tavernLife.ts`, drawn by `tavernLifeDraw.ts`)
 import { LIFE } from './render/tavernLife';
 import { drawGwenPainted, drawGwenWipe, drawLifeFront, drawPainted, hasPainted, hipsAt, HIP, lifePose, loadLife, seatInFront, sitDrop, sits, type Body, type LifeCtx } from './tavernLifeDraw';
+import { FrameGate, loopFps } from './coolRules';
 
 const ART: Record<string, string> = {
   wall: wallUrl,
@@ -76,7 +76,6 @@ const ART: Record<string, string> = {
   hesterStall: hesterStallUrl,
   hester: hesterUrl,
   caravan: traderCaravanUrl,
-  dealer: traderDealerUrl,
 };
 let art: Record<string, HTMLImageElement> | null = null;
 async function loadArt(): Promise<Record<string, HTMLImageElement>> {
@@ -210,7 +209,8 @@ export class Tavern {
   private now = 0;
   private running = false;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private saver = settings().saver;
+  private saver = saverOn();
+  private gate = new FrameGate();
   private down: { x: number; y: number; t: number } | null = null;
   private drag = false;
   private grip: { x: number; t: number }[] = [];
@@ -265,7 +265,7 @@ export class Tavern {
     if (!this.quests) this.questBtn.hidden = true;
     this.root.append(this.canvas, this.count, btns, this.edgeL, this.edgeR, this.nav, this.trophyModal.root);
     this.ctx.imageSmoothingEnabled = false;
-    onSettings((s) => (this.saver = s.saver));
+    onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));
     // (a drag pans the view sideways with a finger or the mouse, and lets go with a little momentum; a short still press is a tap,
     // so a pan never picks a hero)
@@ -345,8 +345,7 @@ export class Tavern {
     this.news = hesterNews(meta, todayKey());
     const hall = this.roomBtns[ROOM_NAMES.findIndex((r) => r.id === 'hearth')];
     hall?.classList.toggle('shop', !!this.shop && (this.news.fresh || !!this.news.visitor));
-    hall?.classList.toggle('dealer', this.news.visitor === 'dealer');
-    hall?.setAttribute('aria-label', this.shop && (this.news.fresh || this.news.visitor) ? `Hearth: Hester's stall${this.news.visitor ? `, ${this.news.visitor === 'dealer' ? 'the Gloaming Dealer' : 'the caravan'} visiting` : ''}${this.news.fresh ? ', new stock' : ''}` : 'Hearth');
+    hall?.setAttribute('aria-label', this.shop && (this.news.fresh || this.news.visitor) ? `Hearth: Hester's stall${this.news.visitor ? ', the caravan visiting' : ''}${this.news.fresh ? ', new stock' : ''}` : 'Hearth');
     this.count.replaceChildren(`${have.length} of ${ALL_HEROES.length} heroes`, el('small', '', `${meta.equipment?.length ?? 0} equipment`), el('small', '', 'tap a hero · swipe to look'));
     for (const k of [...this.actors.keys()]) if (!have.includes(k)) this.actors.delete(k);
     for (const kind of have) {
@@ -638,8 +637,8 @@ export class Tavern {
 
   private frame(t: number): void {
     this.raf = requestAnimationFrame((n) => this.frame(n));
-    const gap = this.saver ? 33 : 0;
-    if (t - this.last < gap) return;
+    // (COOL-RUN: 60 frames a second at the most, never the screen's 120; 30 on the battery saver: `coolRules.ts`)
+    if (!this.gate.pass(t, loopFps(this.saver))) return;
     const dt = Math.min(100, t - this.last);
     this.last = t;
     this.now += dt;
@@ -801,7 +800,7 @@ export class Tavern {
     const x = Math.round(BOARD_SPOT.x - im.width / 2);
     const y = BOARD_SPOT.foot - im.height;
     this.ctx.drawImage(im, x, y);
-    if (this.meta?.quests?.offers.length) this.bubbleAt('quest', BOARD_SPOT.x, y - 16);
+    if (this.meta && questsWaiting(this.meta)) this.bubbleAt('quest', BOARD_SPOT.x, y - 16);
   }
 
   /** Gwen behind the bar: her stand, breathing a pixel, or her talking frames for a moment after a tap; a gold "!" or tick over her. */

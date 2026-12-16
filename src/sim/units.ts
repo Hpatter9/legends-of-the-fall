@@ -3,7 +3,6 @@
 // only reach a foe no more than their `jump` above or below them.
 
 import { ELITE_FOES } from './eliteFoes';
-import { CAL_BOSS_FOES } from './calamityBosses';
 import { FOES } from './foes';
 import { MYTHIC_KINDS } from './mythicRules';
 
@@ -59,7 +58,6 @@ export const UNITS: Record<string, UnitDef> = {
   orrun: { id: 'orrun', name: 'Worldroot', side: 'hero', sheet: 'mythic_orrun', scale: 0.535714, hp: 530, atk: 26, def: 14, range: 1, moveMs: 1100, atkMs: 1600, jump: 2, role: 'Mythic guardian: roots a sanctuary, stores wounds and shelters the squad' },
   nyxara: { id: 'nyxara', name: 'Fateweaver', side: 'hero', sheet: 'mythic_nyxara', scale: 0.625, hp: 250, atk: 29, def: 5, range: 4, moveMs: 660, atkMs: 1500, jump: 3, shot: 'curse', role: 'Mythic tactician: steals tomorrow and rewrites allies’ health and positions' },
   ...ELITE_FOES,
-  ...CAL_BOSS_FOES,
   knight: { id: 'knight', name: 'Knight', side: 'hero', sheet: 'hero_soldier', scale: 0.521, hp: 300, atk: 11, def: 10, range: 1, moveMs: 760, atkMs: 1100, jump: 2, role: 'A wall of a man: draws the foes and bashes them back' },
   samurai: { id: 'samurai', name: 'Samurai', side: 'hero', sheet: 'hero_res_samurai', scale: 0.520833, hp: 210, atk: 28, def: 6, range: 1, moveMs: 600, atkMs: 1000, jump: 2, role: 'A duellist: dashes through a line, parries and answers', forms: ['hero_res_samurai', 'hero_res_samurai', 'hero_res_samurai'] },
   kunoichi: { id: 'kunoichi', name: 'Kunoichi', side: 'hero', sheet: 'hero_res_kunoichi', scale: 0.4375, hp: 184, atk: 19, def: 5, range: 1, moveMs: 420, atkMs: 550, jump: 4, role: 'Blinks behind the weak, vanishes in smoke' },
@@ -156,7 +154,7 @@ export const UNITS: Record<string, UnitDef> = {
   graveWarrior: { id: 'graveWarrior', name: 'Risen Skeleton', side: 'hero', sheet: 'summon_grave_warrior', scale: 0.79, hp: 100, atk: 10, def: 5, range: 1, moveMs: 650, atkMs: 1100, jump: 2, summon: true, role: 'Risen from the grave by four of the Undead' },
   graveSpear: { id: 'graveSpear', name: 'Risen Spearman', side: 'hero', sheet: 'summon_grave_spear', scale: 0.67, hp: 100, atk: 10, def: 4, range: 2, moveMs: 650, atkMs: 1250, jump: 2, summon: true, role: 'Risen from the grave by four of the Undead' },
   graveArcher: { id: 'graveArcher', name: 'Risen Archer', side: 'hero', sheet: 'summon_grave_archer', scale: 0.79, hp: 100, atk: 10, def: 2, range: 4, moveMs: 700, atkMs: 1400, jump: 2, shot: 'bone', summon: true, role: 'Risen from the grave by four of the Undead' },
-  sentry: { id: 'sentry', name: 'Sentry Turret', side: 'hero', sheet: 'summon_sentry', scale: 0.55, hp: 100, atk: 10, def: 6, range: 4, moveMs: 1000, atkMs: 1300, jump: 1, shot: 'bullet', summon: true, still: true, role: 'Unfolded by four Machines: it stands and shoots' },
+  sentry: { id: 'sentry', name: 'Sentry Turret', side: 'hero', sheet: 'summon_sentry', scale: 0.36, hp: 100, atk: 10, def: 6, range: 4, moveMs: 1000, atkMs: 1300, jump: 1, shot: 'bullet', summon: true, still: true, role: 'Unfolded by four Machines: it stands and shoots' },
   thrall: { id: 'thrall', name: 'Blood Thrall', side: 'hero', sheet: 'hk_ghost', scale: 0.61, hp: 100, atk: 10, def: 3, range: 1, moveMs: 600, atkMs: 1000, jump: 2, summon: true, role: 'A slain foe risen by four Vampires to fight for them until the wave ends' },
   mirror: { id: 'mirror', name: 'Mirror Image', side: 'hero', sheet: 'hero_res_illusionist', scale: 0.4375, hp: 100, atk: 10, def: 1, range: 1, moveMs: 600, atkMs: 1000, jump: 2, summon: true, role: 'A mirror image of a Trickster or a Yokai: it draws blows' },
 
@@ -170,7 +168,7 @@ export const UNITS: Record<string, UnitDef> = {
   guestBosun: { id: 'guestBosun', name: 'The Bosun', side: 'hero', sheet: 'guest_bosun', scale: 0.4, hp: 280, atk: 8, def: 3, range: 1, moveMs: 700, atkMs: 1200, jump: 2, summon: true, role: 'A drunk bosun: keep him alive' },
   guestEnvoy: { id: 'guestEnvoy', name: 'The Envoy', side: 'hero', sheet: 'guest_envoy', scale: 0.4, hp: 240, atk: 4, def: 3, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'An envoy of the Crown: keep them alive' },
   guestPrisoner: { id: 'guestPrisoner', name: 'The Prisoner', side: 'hero', sheet: 'guest_prisoner', scale: 0.4, hp: 200, atk: 4, def: 2, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A prisoner set free: keep them alive' },
-  // The Last Stand's ruler defends the central dais in melee; their hp remains the run's objective.
+  // The ruler, who fights in melee beside the heroes in the story's scenes.
   standKing: { id: 'standKing', name: 'The King', side: 'hero', sheet: 'stand_king', scale: 0.8, hp: 1000, atk: 24, def: 4, range: 1, moveMs: 1000, atkMs: 1500, jump: 1, summon: true, role: 'The ruler, defending the central dais' },
   boneArcher: { id: 'boneArcher', name: 'Skeleton Archer', side: 'foe', sheet: 'skeleton_archer', scale: 0.79, hp: 195, atk: 23, def: 3, range: 4, moveMs: 700, atkMs: 1400, jump: 2, shot: 'bone', role: 'Bone arrows, backs off' },
 };

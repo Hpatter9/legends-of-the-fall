@@ -16,9 +16,16 @@ function stage() {
   return b;
 }
 
-test('all royal spells have one painted treatment including shared beams and sky falls', () => {
+// (PAINTED-MAGIC merge: the PR painted the 35 royal spells of 0.627.0's spellbook. KING-FIRST's 45 since then keep their own looks
+// (`docs/notes/painted-magic-merge.md`), so this holds the 35 to one painted treatment each and names the rest, so neither list drifts.)
+const FIRST_BOOK = ['heal', 'meteor', 'haste', 'shield', 'smite', 'chain', 'poison', 'frost', 'rally', 'quake', 'resurrect', 'cleanse', 'blink',
+  'hex', 'lance', 'renewal', 'deepfreeze', 'warcry', 'bulwark', 'wolves', 'starfall', 'firewall', 'icewall', 'shatter', 'gale', 'thunderclap',
+  'snare', 'charm', 'foresight', 'sunbeam', 'venom', 'mirage', 'drain', 'bonewall', 'raisedead'];
+test('each royal spell of the first spellbook has one painted treatment, including shared beams and sky falls', () => {
   const ids = [...COMMANDS, ...Object.keys(MAGIC_SPELL), ...FIELD_ROWS.filter(x => x !== 'rays'), 'lance', 'sunbeam', 'meteor', 'starfall'];
-  assert.deepEqual(ids.sort(), [...SPELL_IDS].sort());
+  assert.equal(new Set(ids).size, ids.length, 'no spell painted twice');
+  assert.deepEqual([...ids].sort(), [...FIRST_BOOK].sort());
+  assert.ok(ids.every((id) => (SPELL_IDS as readonly string[]).includes(id)));
 });
 
 test('all 16 command cells have a solid silhouette, transparent padding and cutout corners', async () => {
@@ -68,7 +75,8 @@ test('both wolf counts and the real spell recipients survive staging', () => {
     b.spells.ranks = { [id]: rank };
     const hero = addUnit(b, 'samurai', 3, 5);
     const foe = addUnit(b, 'skeleton', 4, 4);
-    assert.ok(castSpell(b, id, 3, 4));
+    // (since OWNER-LIST C, Snare runs up one column (`spellShapes.ts`): it is aimed at the foe's own tile)
+    assert.ok(castSpell(b, id, id === 'snare' ? foe.u : 3, 4));
     const touches = b.spells.events.flatMap(e => e.kind === 'spellfx' && isCommand(e.id) ? [e.to] : []);
     if (id === 'wolves') {
       assert.equal(touches.length, rank === 3 ? 3 : 2);

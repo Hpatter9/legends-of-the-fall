@@ -14,6 +14,8 @@ import { heroName } from './sim/heroNames';
 import { play } from './render/sound';
 import { reducedMotion } from './reviveView';
 import { signed } from './sim/statLines';
+import { FPS, FrameGate } from './coolRules';
+import { iconEl } from './sweepIcons';
 
 /** One hero's row. */
 export interface JrHero {
@@ -26,8 +28,6 @@ export interface JrHero {
   /** Ended the fight down. */
   fell?: boolean;
   mvp?: boolean;
-  /** Words in place of the XP figure (a Last Stand hero's kills: its levels have no XP total). */
-  note?: string;
 }
 
 /** A figure counted up: gold, crowns, chests. */
@@ -223,7 +223,7 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
   if (d.mvp) {
     const box = el('div', 'jrMvp jrIn');
     const face = el('div', 'jrMvpFace');
-    face.append(d.mvp.face, el('em', 'jrCrown', '♛'));
+    face.append(d.mvp.face, iconEl('em', 'jrCrown', '♛'));
     const words = el('div');
     words.append(el('small', '', 'MVP of the fight'), el('b', '', d.mvp.name), el('p', '', d.mvp.line));
     box.append(face, words);
@@ -384,13 +384,8 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
       const g = r.h.growth;
       const s = growthAt(g, (t - r.start) / T.FILL);
       r.fill.style.width = `${(s.fill * 100).toFixed(1)}%`;
-      if (g.rule === 'stand') {
-        r.xp.textContent = r.h.note ?? '';
-        r.next.textContent = g.to > g.from ? `+${s.level - g.from} ${s.level - g.from === 1 ? 'level' : 'levels'}` : '';
-      } else {
-        r.xp.textContent = `+${compactXp(Math.max(0, s.xp - g.xpFrom))} XP`;
-        r.next.textContent = s.level >= g.to && g.top ? 'MAX' : `Next ${compactXp(xpToNext(s.xp, g.rule))}`;
-      }
+      r.xp.textContent = `+${compactXp(Math.max(0, s.xp - g.xpFrom))} XP`;
+      r.next.textContent = s.level >= g.to && g.top ? 'MAX' : `Next ${compactXp(xpToNext(s.xp, g.rule))}`;
       if (s.level !== r.shownLevel) {
         r.shownLevel = s.level;
         const b = levelBadge(s.level, 'jrLv bump');
@@ -422,9 +417,11 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
     }
   };
 
-  const frame = (): void => {
+  // (COOL-RUN: 60 frames a second at the most, never the screen's 120: `coolRules.ts`)
+  const gate = new FrameGate();
+  const frame = (now: number): void => {
     raf = 0;
-    render(performance.now() - t0);
+    if (gate.pass(now, FPS.full)) render(performance.now() - t0);
     if (!over) raf = requestAnimationFrame(frame);
   };
   const finish = (): boolean => {

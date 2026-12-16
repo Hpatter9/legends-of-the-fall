@@ -20,7 +20,7 @@ Phase 6's list is:
 - the camp's roaming heroes in their looks, which phase 5 left out.
 
 The Oath, the fallen, the Shades' horn call, the ghosts and Legend renown belong to phase 7. The cadets leading hero parties belong to the
-Calamity Rises (phases 8 and 9).
+expansion's phases 8 and 9.
 
 **The promise holds: no power is lost, and no hero is lost.** Every lasting thing stays keyed by the hero's kind: XP and level, ranks,
 awakening, talents, books, gear and skill use. The heir *is* the kind now, so nothing is reset and nothing is copied. A test passes the
@@ -57,10 +57,8 @@ A second tap confirms on the card ("Pass the Mantle to Asha? Tap again"). Then:
 - **The heir takes the slot**, at generation +1. Same kind, so the same level, ranks, talents, books, gear and skills. Its season starts
   from nothing (the waves so far were the elder's).
 - **The birthright**: the perk at its first band, for this bearer alone. It is the only one: a heir never has two. For example, Ama, heir
-  of Kwame and Minh, has *Harvest Hands*, +3% health. It counts wherever talents do:
-  - in **the armies**, through the run's snapshot (`Run.legacy`, `legacyBoost`, the mentors' own path; a mentor's perk on the same hero
-    adds to it, `addSnapshots`);
-  - in **the Last Stand**, through `setupFromMeta`'s boost.
+  of Kwame and Minh, has *Harvest Hands*, +3% health. It counts wherever talents do: in **the armies**, through the run's snapshot (`Run.legacy`, `legacyBoost`, the mentors' own
+  path; a mentor's perk on the same hero adds to it, `addSnapshots`).
 - **The heirloom**: the chosen piece gains a generation mark, +3% of its main stats (`HEIRLOOM_STEP`), three marks at most (+9%,
   `HEIRLOOM_MAX`). It stays worn, now by the heir. Its card reads "Yaw's Iron Sword, an heirloom of the House of Kwame · +3% of its stats
   (1 generation)". Like a named legend, **an heirloom is never sold or combined**: the stall and the gear sheet do not offer it, the bulk
@@ -185,9 +183,9 @@ interface HeirPick { name: string; look: string; birthright: string }
   a fight, and a save without one has none of them. `battle.ts`, `run.ts`, `armies.ts`, `ailments.ts` and `blow.ts` read neither the
   heirs nor the Dynasties (a test checks).
 - The birthright rides on the run's own snapshot (`Run.legacy`), fixed as the run starts, so a run replays. The Blood Grudge rides on the
-  nemesis's frozen snapshot (`Run.nemesis`). The Last Stand reads the birthright as it reads the talents, from the save.
+  nemesis's frozen snapshot (`Run.nemesis`).
 - `heirs.ts`, `heirNames.ts` and `heirScenes.ts` use no clock, DOM or `Math.random`: the page passes `now` and the day key.
-- The identity and regression fixtures hold (`nemesis-regression`, `stand-regression`, `spells-identity`, `ailments-identical`), in the
+- The identity and regression fixtures hold (`nemesis-regression`, `spells-identity`, `ailments-identical`), in the
   full suite below.
 
 ## The numbers

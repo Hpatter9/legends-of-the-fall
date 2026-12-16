@@ -17,7 +17,7 @@ Accept or Refuse, the one-on-one in the middle ring, the rout on a win, and the 
   A **Vain** nemesis always challenges: by name if one of those holds, else openly ("Hask calls out your champion"). The first nemesis of
   the wave (in its order) that has a reason makes the challenge.
 - **At most one a run.** The run's one challenge is kept as `Run.duel`, whatever became of it: accepted, refused, or left part-way.
-- **Never** under auto-replay, in the daily, the Last Stand, the Muster, a quest or the Calamity. A guest or a mirror's clone is never a
+- **Never** under auto-replay, in the daily, the Muster or a quest. A guest or a mirror's clone is never a
   champion.
 - **The offer reads only the run** (its frozen snapshot and its squad), so it is the same every time.
 
@@ -123,7 +123,7 @@ with the squad), and it **takes 10% more in a duel**. Its card's words say so.
   - The humiliation's runs away draw from phase 3's `REVENGE_SALT`.
 - **Every fight hook is behind `Battle.duel`**, and every run change behind `Run.duel` or `NemSnap.mocking`, so a fight with no duel plays
   exactly as before.
-- **The pinned fights hold:** `nemesis-regression`, `stand-regression` and `ailments-identical`.
+- **The pinned fights hold:** `nemesis-regression` and `ailments-identical`.
 - **The tools play as before unless they ask for duels** (`WAR_BOT.duels`).
   - With duels off, the war simulator gives phase 3's numbers to the decimal: seed 1, Might mean 1.6 at day 60, the first member at Might
     10 on day 65.
@@ -144,7 +144,7 @@ with the squad), and it **takes 10% more in a duel**. Its card's words say so.
 - **A timeout's wave.** The design says the nemesis escaped. It is read as gone from the wave too, and the wave is fought without it.
 - **The challenge's card** is a card of its own over the deploy. The wave card tells of the challenge ahead. The design's `waveCardView.ts`
   change is that line: the challenge is answered on the board it will be fought on.
-- **Army runs only.** The Muster is the warchief's last stand, so no duel is offered there. The Calamity has no Council of its own yet.
+- **Army runs only.** The Muster is the warchief's final fight, so no duel is offered there.
 - **The bot accepts every challenge** in the measures below. That is the worst case for the death spiral: a player chooses.
 
 ## Images (none new yet)
@@ -292,7 +292,7 @@ npm run balance -- --no-tables --duel --duel-seeds 4 --only orcs,undead,beasts,w
     - **the rest:** an open challenge's champion; the save's round trip and its reader; the challenge's lines in every voice; the card's
       words; the duel's bar; the wave card's line ahead; the bot's duels off by default.
   - No test was loosened or removed. Phase 1 to 3's tests pass unchanged.
-- **The pinned fights:** `nemesis-regression`, `stand-regression` and `ailments-identical` hold.
+- **The pinned fights:** `nemesis-regression` and `ailments-identical` hold.
 - **The fight HUD** (`node tools/combat-hud/probe.mjs`):
   - it gains a **duel** case (`SCENES=duel` runs it alone): a nemesis Vengeful against a placed hero planned into the wave;
   - it is measured twice, the challenge's cut-in over the deploy, and the duel's fight in its ring with its bar;
