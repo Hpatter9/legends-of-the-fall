@@ -156,6 +156,8 @@ November 2026), in `docs/store/`:
   4. `phone-4-warroom.png`: the War Room, the Golem Forge's card with its weaknesses and resistances.
   5. `phone-5-hero.png`: a hero's page: Kwame, Shield of the Dawn.
   6. `phone-6-camp.png`: the camp, the Battle tab's war camp round its fire (TRIAL-GONE: it was the Weekly Trial's card).
+     (Taken at 360 x 640 x3 with the version line hidden from a mid-game save, as `tools/store-ready/shots.mjs camp` stopped at its
+     page load under its fixed clock when TRIAL-GONE tried it, on main as well: worth a look when the listing's pictures are next taken.)
   7. `phone-7-hall.png`: the Hall of Heroes: what every ranked hero lends the roster.
   8. `phone-8-council.png`: the Nemesis War's Dark Council, its captains.
 
