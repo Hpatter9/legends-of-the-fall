@@ -64,8 +64,8 @@ It found:
 - **`bfx-px-91` and `-92`** are drawn only for the KING-FIRST spells a loadout carries.
 - **`a-toolkit`, `f-martial` and `g-spells`** are drawn by 38, 23 and 20 of the 70 heroes.
 
-A starter party (knight, archer, wizard, Heal and Meteor, the orcs) keeps one of the six lean sheets (`f-martial`). Re-run the recorder when a hero, spell or army is added or its looks change.
-Until then the recent-use rule covers the new one from its second fight.
+A starter party (knight, archer, wizard, Heal and Meteor, the orcs) keeps one of the six lean sheets (`f-martial`). Re-run the recorder
+when a hero, spell or army is added or its looks change; until then the recent-use rule covers the new one from its second fight.
 
 **Letting go: between fights, never in one** (`mayLetGo`).
 
@@ -150,4 +150,40 @@ set's state (`window.__kept`, under automation only).
 The flags are the tool's own on both builds: stalls with nothing holding and a card up, from the tab being hidden and the horn's fan
 waiting for a pick. The after run shared the machine with the climb and fewer fights were played.
 
-TIMING
+**WAVE-DELAY**, `delays.mjs --real --cpu 4 --waves 6` (auto1, auto2, hand1, hand2). Both builds were run side by side, so the machine
+was shared equally:
+
+| | before (0.765.0) | after |
+|---|---|---|
+| slow frames carrying a picture of 0.25 M px or more | 16, 16, 38, 39 (109) | 18, 13, 39, 40 (110) |
+| large pictures handed over in a fight (any frame) | 9, 9, 34, 35 (87) | 11, 6, 33, 36 (86) |
+| of them, spell and Blender atlases | 23 | 23 |
+| of them, lean atlases | 10 | 8 |
+| atlas releases in a fight | none | none |
+
+No rise. The atlases still handed over in a fight are a config's first wave, which the tool starts before the deploy has given the
+kept set its quiet frames: the same on both builds. The hand configs' long stops are the tool's own tap opening the live stats
+(ULT-BAR's pause), on both builds.
+
+**MARCH-STUTTER**, `measure.mjs --waves 4` (412x915 x3, CPU x6), each run alone:
+
+| | before | after (two runs) |
+|---|---|---|
+| frames over 33 ms | 9 | 6, 8 |
+| frames over 50 ms | 7 | 5, 5 |
+| frames over 100 ms | 6 | 4, 4 |
+| worst frame | 229 ms | 266, 259 ms |
+| long animation frames | 26 | 17, 16 |
+| page errors | 0 | 0 |
+
+The same within its run-to-run spread. A first after run, made while the other build's WAVE-DELAY was still running, read 30 frames over
+33 ms; run alone it did not.
+
+## Checks
+
+- tsc is clean.
+- `test/keep-lean.test.ts` (8 tests) and the wave-delay, march-stutter and eidolon-smooth tests pass.
+- The full `npm test` passes: 3741 of 3741.
+- `npm run web` builds.
+- No page or renderer layout changed (nothing to check at the three phone sizes). The camp's frame and the deploy's quiet frames do
+  more work: a deletion is cheap, and none is made in a fight.
