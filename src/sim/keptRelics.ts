@@ -1,5 +1,5 @@
 // KEPT-RELICS (docs/notes/kept-relics-design.md, docs/notes/kept-relics-2.md): the king's relics, a collection kept between runs, three of
-// them carried into every fight of the modes that take the party (armies, the Daily, the Weekly Trial, quests and the Muster). Twenty to
+// them carried into every fight of the modes that take the party (armies, the Daily, quests and the Muster). Twenty to
 // begin with, in five rarities: Common, Rare, Epic, Legendary and Unique. Each but the Uniques ranks up from I to V by its shards, and its
 // numbers step evenly from rank I's to rank V's (`rankValue`).
 //

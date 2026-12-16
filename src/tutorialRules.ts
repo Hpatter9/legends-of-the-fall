@@ -28,12 +28,11 @@ import { firstRuns } from './firstHourRules';
 export type TutorialMoment = 'deploy' | 'fight';
 /** The pages a tutorial can wait for instead, the first time each is opened. */
 /** (IAP: 'shop', the Shop's first opening, only in a build that has one: the Play app) */
-/** (WEEKLY-TRIAL: 'trial', the Weekly Trial's card the first time it opens) */
 /** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
 /** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
 /** (KEPT-RELICS 5: 'warCouncil', the War Council (`party.ts`), where the king's three relics are set) */
 /** (FIRST-HOUR-2: 'camp', the camp's Battle tab, where the Daily is and where a run is begun: the Pause and the Daily are told there) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests' | 'warCouncil' | 'camp';
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'castle' | 'quests' | 'warCouncil' | 'camp';
 /** (DECREE-EXPLAIN: 'decreeFull', a moment in a fight: the king's Decree full for the first time. The page raises its card itself
  *  (`decreeCard.ts`, naming the ruler's own Decree); this entry keeps it once a save and lists it on the Tutorials page) */
 export type TutorialEvent = 'decreeFull';
@@ -429,21 +428,6 @@ export const TUTORIALS: readonly Tutorial[] = [
     point: '.asMatch',
     open: () => ARMY_WEAKNESS.on,
     when: 'The War Room opens',
-    newer: true,
-  },
-  {
-    // (WEEKLY-TRIAL, docs/notes/weekly-trial.md: told the first time the Trial's card opens; `newer`, so a save from before sees it once)
-    id: 'weeklyTrial',
-    title: 'The Weekly Trial',
-    lines: [
-      'A new trial every Monday: seven waves against one army, under rules that change each week.',
-      'One try a day, and your best of the week counts. Rewards at 3, 5 and all 7 waves, paid once a week.',
-      'Each week favours some classes and may bar others: a reason to build a second team.',
-    ],
-    art: 'ui/buttons/trial.webp',
-    at: 'trial',
-    open: () => true,
-    when: 'The Weekly Trial opened',
     newer: true,
   },
   {

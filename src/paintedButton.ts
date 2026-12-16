@@ -22,8 +22,6 @@ export const PB_ICONS = {
   // stand-in made from the speed medallion until its painting lands: docs/notes/pause-tips-art-prompts.md; the roster's Sort and
   // Filter, ART-WIRE-SMALL)
   singles: ['auto-ult', 'auto-ult-lit', 'badge-count-red', 'pause', 'sort', 'filter'],
-  // (ART-FINAL: the Weekly Trial's own medallion, in place of the trophies' it borrowed: docs/notes/weekly-trial-art-prompts.md)
-  trialMedal: ['trial'],
   glyphs: ['g-back', 'g-close', 'g-right', 'g-plus', 'g-minus', 'g-lock', 'g-star', 'g-star-empty', 'g-tick', 'g-cross', 'g-info', 'g-search', 'g-up', 'g-down', 'g-alert', 'g-help'],
 } as const;
 export type PbIcon = (typeof PB_ICONS)[keyof typeof PB_ICONS][number];

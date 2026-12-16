@@ -1,12 +1,10 @@
 // RUNE-FLOOR (docs/notes/rune-floor.md): the owner, "i want at least 1 rune to drop a wave. and 2 per boss". Every won wave drops a rune at
-// least, a boss's two at least, in every run that has runes (an army run, the daily, the Weekly Trial, a quest battle, a muster); the
+// least, a boss's two at least, in every run that has runes (an army run, the daily, a quest battle, a muster); the
 // run's last fight still drops none (NO-LAST-RUNES). The floor's runes come from their own source on the rune side stream, and a rune a full bag cannot take still falls from the foe and breaks into its gold where it hangs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { armyRun, finish, isBossRun, waveArmyOf, type Run } from '../src/sim/run';
 import { dailyRun } from '../src/sim/modes';
-import { trialRun, trialWeekOf } from '../src/sim/trial';
-import { startedMeta } from '../src/sim/meta';
 import { QUEST_BATTLES } from '../src/sim/questBattleData';
 import { questArmy } from '../src/sim/questBattles';
 import { armyById } from '../src/sim/armies';
@@ -58,9 +56,8 @@ test('an army run: every wave drops a rune at least, every boss wave two, the la
   }
 });
 
-test('the daily, the Weekly Trial, a quest battle and a muster: the same floor, none in the last fight', () => {
+test('the daily, a quest battle and a muster: the same floor, none in the last fight', () => {
   pinned('daily', play(dailyRun(20261021)));
-  pinned('trial', play(trialRun(startedMeta(5), trialWeekOf(20261123))));
   const quest = QUEST_BATTLES.find((q) => (questArmy(q.id)?.waves.length ?? 0) >= 2);
   if (quest) pinned('quest', play(as({ kind: 'quest', quest: quest.id } as Run['mode'])));
   const orcs = armyById('orcs')!;

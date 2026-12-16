@@ -18,7 +18,7 @@ import type { KeptId } from './keptRelics';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
 import { DAILY_WAVES } from './daily';
-import { readTrial, type TrialMeta } from './trialSave';
+import { settleTrialMeta, type TrialGone } from './trialGone';
 import { readRoad, type RoadMeta } from './roadSave';
 import { dailyStarsMax } from './dailyThemes';
 import { Rng } from './rng';
@@ -125,8 +125,9 @@ export interface Meta {
   tower: number;
   /** The daily challenge per date (yyyymmdd): the plays (the first counts) and how the counted run went: cleared, the furthest wave, the bonus stars. */
   daily: Record<string, DailyEntry>;
-  /** WEEKLY-TRIAL (`trial.ts`): this week's trial record, the Trial Laurels and the week the camp's pip was cleared for. Missing in a save from before. */
-  trial?: TrialMeta;
+  /** TRIAL-GONE: what a save from the Weekly Trial's time was settled with as it loaded, for the page to say once (then it is deleted;
+   *  `trialGone.ts`). */
+  trialGone?: TrialGone;
   /** LONG-ROAD (`road.ts`): the Long Road's furthest stage won and the waystones paid. Missing in a save that has not walked it. */
   longRoad?: RoadMeta;
   /** The bosses beaten (`foes.ts`, by id). */
@@ -610,6 +611,11 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (calamityGone) m.calamityGone = calamityGone;
       else if (m.calamityGone && !(m.calamityGone.crowns >= 0)) delete m.calamityGone;
       if (m.hourglassOwed !== true) delete m.hourglassOwed;
+      // (TRIAL-GONE: a save from the Weekly Trial's time is settled once: a reward its week's best had reached and was never paid is paid,
+      // and its record and laurels dropped; a trial run left in the run slot is ended on the page's load, `trialGone.ts`)
+      const trialGone = settleTrialMeta(m as unknown as { crowns: number });
+      if (trialGone) m.trialGone = trialGone;
+      else if (m.trialGone && !(m.trialGone.crowns >= 0)) delete m.trialGone;
       m.castle = readCastle(m.castle);
       m.spellbook = readLoadout(m.spellbook);
       m.chapel = readChapel(m.chapel, m.castle, m.spellbook, STARTER_SPELLS);
@@ -632,8 +638,6 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       m.bestStage = Math.max(1, m.bestStage | 0);
       m.tower = Math.max(0, m.tower | 0);
       m.daily = readDaily(m.daily);
-      m.trial = readTrial(m.trial);
-      if (!m.trial) delete m.trial;
       m.longRoad = readRoad(m.longRoad);
       if (!m.longRoad) delete m.longRoad;
       // (the party's tactics: saves from before have none)

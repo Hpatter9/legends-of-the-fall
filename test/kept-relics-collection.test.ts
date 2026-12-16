@@ -206,5 +206,5 @@ test('LONG-ROAD 3: Gravesong comes whole with its legend, once: from the Long Ro
 });
 
 test('the modes that take the party carry the relics', () => {
-  for (const kind of ['army', 'daily', 'trial', 'quest', 'muster', 'road']) assert.ok(keptMode({ mode: { kind } as never }), kind);
+  for (const kind of ['army', 'daily', 'quest', 'muster', 'road']) assert.ok(keptMode({ mode: { kind } as never }), kind);
 });
