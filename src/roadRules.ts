@@ -36,15 +36,33 @@ export interface RoadStart {
   line: string;
   from: number;
 }
-export function roadStarts(m: Meta, going: number | null, stone?: number | null): RoadStart[] {
+export function roadStarts(m: Meta, going: number | null, stone?: number | null, saved: readonly number[] = []): RoadStart[] {
   const out: RoadStart[] = [];
   if (going) out.push({ id: 'continue', title: `Continue · stage ${going}`, line: 'Your warband waits where you left it', from: -1 });
   // (LONG-ROAD 2: the waystone picked on the map, when it is lit; else the furthest claimed)
   const paid = lastWaystone(m);
   const w = stone && stone >= 1 && stone <= paid ? stone : paid;
-  if (w > 0) out.push({ id: 'waystone', title: `Start from stage ${waystoneStage(w) + 1}`, line: `A fresh warband · ${roadBudget(w).toLocaleString('en-GB')} gold to hire with`, from: w });
+  // (LONG-ROAD 5: a waystone with its snapshot takes the run up as it stood there; one without (an old save's) hires afresh with its gold)
+  if (w > 0) out.push({ id: 'waystone', title: `Start from stage ${waystoneStage(w) + 1}`, line: saved.includes(w) ? CHECKPOINT_LINE : `A fresh warband · ${roadBudget(w).toLocaleString('en-GB')} gold to hire with`, from: w });
   out.push({ id: 'beginning', title: 'Start from the beginning', line: `Stage 1 · ${roadBudget(0)} gold · try out new heroes (no extra rewards)`, from: 0 });
   return out;
+}
+
+/** LONG-ROAD 5: how long the checkpoint banner stays (ms). */
+export const CHECKPOINT_MS = 3600;
+
+/** LONG-ROAD 5: a waystone passed, in the camp's card: what it paid (the card says once that the run is saved there). */
+export const passedLines = (p: WaystonePay): string[] => waystoneLines(p).filter((l) => !l.startsWith('You can start from') && !l.startsWith('Your lives are'));
+
+/** LONG-ROAD 5: a waystone start's line when it has its snapshot. */
+export const CHECKPOINT_LINE = 'Your run as it stood: the same heroes, runes, Boons and gold';
+
+/** LONG-ROAD 5: the checkpoint banner's words as the run walks straight on past a waystone: its title, and what it paid in short. */
+export function checkpointWords(p: WaystonePay): { title: string; line: string } {
+  const title = `Checkpoint reached · Waystone ${p.n}`;
+  if (!p.paid) return { title, line: `Stage ${waystoneStage(p.n)} · your run is saved here · lives refilled` };
+  const r = p.reward;
+  return { title, line: `${r.stones} stones · ${r.crowns.toLocaleString('en-GB')} crowns${r.mark ? ` · ${r.mark}` : ''} · run saved · lives refilled` };
 }
 
 /** The road page's line under its title. */
@@ -72,7 +90,8 @@ export function waystoneLines(p: WaystonePay): string[] {
   return lines;
 }
 
-/** The loss card's choices: restart from the last waystone (a fresh warband with its gold), from the beginning, or go home. */
-export function lossChoices(m: Meta): RoadStart[] {
-  return roadStarts(m, null);
+/** The loss card's choices: restart from the last waystone (the run as it stood there, or a fresh warband with its gold), from the beginning,
+ *  or go home. */
+export function lossChoices(m: Meta, saved: readonly number[] = []): RoadStart[] {
+  return roadStarts(m, null, null, saved);
 }
