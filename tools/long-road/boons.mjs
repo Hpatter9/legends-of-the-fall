@@ -1,6 +1,8 @@
 // ROAD-BOONS shots (docs/notes/road-boons.md): the pick of three Boons at a Long Road mid-boss's win, at the three upright phones, on the
 // tools' mid-game save with the road open:
-//   pick-<w>     the card over the next stage's board (three Boons, Skip, Details, Take), a Boon chosen
+//   dealt-<w>    LONG-ROAD 5: the full-screen pick as its three cards land (a Storied one among them), none chosen yet
+//   pick-<w>     a card tapped: lifted, its rule, price and story under the cards
+//   sweep-<w>    Take: the chosen card on its way into the king's seal
 //   hud-<w>      the prep screen after Take: the Boon in the run's strip, the board set up again with it
 //   codex-<w>    the codex's Boons tab, the Boon taken marked found, the rest dark
 // It fails unless the card is the only card up, Take puts the Boon on the run and in the strip, the codex marks it, no page error.
@@ -79,18 +81,32 @@ for (const [w, h] of sizes) {
   await page.waitForTimeout(1200);
   const cards = await page.evaluate(() => document.querySelectorAll('.omVeil, .rvCard, .unlock').length);
   if (cards !== 1) problems.push(`${w}: ${cards} cards up with the pick`);
-  const rows = await page.locator('#roadBoons .omChoice').count();
+  const rows = await page.locator('#roadBoons .rbCard').count();
   if (rows !== 3) problems.push(`${w}: the pick shows ${rows} Boons`);
-  await page.locator('#roadBoons .omChoice').nth(1).click();
-  await page.waitForTimeout(300);
+  const storied = await page.locator('#roadBoons .rbCard.rb-storied').count();
+  if (storied !== 1) problems.push(`${w}: ${storied} Storied cards framed as Storied, not 1`);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/dealt-${w}.jpg`, quality: 85 });
+  await page.locator('#roadBoons .rbCard').nth(1).click();
+  await page.waitForTimeout(400);
   const fit = await page.evaluate(() => {
-    const c = document.querySelector('#roadBoons .om')?.getBoundingClientRect();
-    return c ? c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth : false;
+    const box = document.querySelector('#roadBoons .om').getBoundingClientRect();
+    const ok = (e) => { const r = e?.getBoundingClientRect(); return !!r && r.top >= Math.max(0, box.top) - 1 && r.bottom <= Math.min(innerHeight, box.bottom) + 1 && r.left >= box.left - 1 && r.right <= box.right + 1; };
+    return [...document.querySelectorAll('#roadBoons .rbCard, #roadBoons .rbSeal, #roadBoons .omPrimary, #roadBoons .omBack')].every(ok);
   });
-  if (!fit) problems.push(`${w}: the pick card is off the screen`);
+  if (!fit) problems.push(`${w}: a card, the seal or a button is off the screen`);
+  const lifted = await page.locator('#roadBoons .rbCard.on').getAttribute('data-boon');
+  if (lifted !== 'stormRing') problems.push(`${w}: the card lifted is ${lifted}`);
+  const read = await page.locator('#roadBoons .rbDetail').textContent();
+  if (!/Voltara's Wedding Ring/.test(read ?? '') || !/But one hero starts each fight struck/.test(read ?? '')) problems.push(`${w}: the card's words read "${read}"`);
   await page.screenshot({ path: `${OUT}/pick-${w}.jpg`, quality: 85 });
   await page.locator('#roadBoons .omPrimary').click();
-  await page.waitForTimeout(1500);
+  // (mid-sweep: the chosen card on its way into the king's seal, the others falling away)
+  await page.waitForTimeout(30);
+  await page.screenshot({ path: `${OUT}/sweep-${w}.jpg`, quality: 85 });
+  // (the sweep into the seal, its flare, and the screen gone)
+  await page.waitForTimeout(1800);
+  if (await page.locator('#roadBoons').count()) problems.push(`${w}: the pick is still up after Take`);
   const held = await page.evaluate(() => window.__game.run.relics ?? []);
   if (!held.includes('stormRing')) problems.push(`${w}: Take left the run holding ${JSON.stringify(held)}`);
   const inStrip = await page.evaluate(() => document.querySelectorAll('#relics img').length);

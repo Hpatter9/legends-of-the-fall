@@ -10,6 +10,7 @@ import type { BuildSite } from './sim/castle';
 import type { GateFeature } from './sim/castleGates';
 import type { SpellId } from './sim/spells';
 import { TOWER_SPELLS } from './sim/spellSources';
+import type { WaystonePay } from './sim/road';
 
 /** The spells one tier of the Mage Tower taught (`tier` 0: spells taught some other way, a milestone). */
 export interface SpellTier {
@@ -25,7 +26,9 @@ export type Notice =
   // (LONG-ROAD: the Long Road has opened, at 15 army stars: told once, on the main menus)
   | { kind: 'road' }
   // (LONG-ROAD 3: a relic given as the camp opened, a Unique's feat (Gravesong for an old save): its reveal, one card at a time)
-  | { kind: 'relics' };
+  | { kind: 'relics' }
+  // (LONG-ROAD 5: the waystones a run passed without stopping, and what each paid: one card at the camp for them all)
+  | { kind: 'waystones'; pays: WaystonePay[] };
 
 /** Where the notices are kept on the device. */
 export const NOTICE_KEY = 'legends.notices';
@@ -104,15 +107,24 @@ export function oweRelics(q: Notice[]): Notice[] {
   return q;
 }
 
-/** The order they are shown in: a gate's card first (what a building opened), then the road's opening, a relic's reveal, the spells, then
- *  the buildings finished. */
-const RANK: Readonly<Record<Notice['kind'], number>> = { gate: 0, road: 1, relics: 2, spells: 3, built: 4 };
+/** LONG-ROAD 5: owe a waystone passed mid-run (the run walks straight on: `roadView.ts` `showWaystones` tells them at the camp). A waystone
+ *  owed already is told once, with its latest pay. */
+export function oweWaystone(q: Notice[], pay: WaystonePay): Notice[] {
+  const have = q.find((n): n is Extract<Notice, { kind: 'waystones' }> => n.kind === 'waystones');
+  if (!have) q.push({ kind: 'waystones', pays: [pay] });
+  else have.pays = [...have.pays.filter((p) => p.n !== pay.n), pay].sort((a, b) => a.n - b.n);
+  return q;
+}
+
+/** The order they are shown in: a gate's card first (what a building opened), then the road's opening, the waystones passed, a relic's
+ *  reveal, the spells, then the buildings finished. */
+const RANK: Readonly<Record<Notice['kind'], number>> = { gate: 0, road: 1, waystones: 2, relics: 3, spells: 4, built: 5 };
 /** The next notice to show, or undefined. */
 export const nextNotice = (q: readonly Notice[]): Notice | undefined => [...q].sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
 
 /** The same notice (for taking one shown off the queue). */
 export const sameNotice = (a: Notice, b: Notice): boolean =>
-  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
+  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
 
 /** The queue less one notice. */
 export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
@@ -156,5 +168,6 @@ function saneNotice(v: unknown): v is Notice {
   if (n.kind === 'built') return typeof n.site === 'string' && typeof n.level === 'number';
   if (n.kind === 'gate') return typeof n.feature === 'string';
   if (n.kind === 'road' || n.kind === 'relics') return true;
+  if (n.kind === 'waystones') return Array.isArray(n.pays) && n.pays.length > 0 && n.pays.every((p: unknown) => !!p && typeof p === 'object' && typeof (p as WaystonePay).n === 'number' && !!(p as WaystonePay).reward && typeof (p as WaystonePay).reward === 'object');
   return false;
 }
