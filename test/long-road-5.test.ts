@@ -170,3 +170,66 @@ test('the Boon pick is a full-screen moment: the standard ornate sheet, cards fr
   // (its missing paintings are asked for, and listed for the owner)
   assert.match(readFileSync('docs/art-needed.md', 'utf8'), /long-road-5-art-prompts\.md/);
 });
+
+test('the crowds: a road wave grows with the road to 30 at most, every foe placed, on its army’s big map', async () => {
+  const { roadArmy, roadCrowd, ROAD_CROWD, ROAD_MAPS, legArmy } = await import('../src/sim/road');
+  const { startStage, chainOf } = await import('../src/sim/run');
+  const { SCENARIO_SIZE } = await import('../src/sim/scenario');
+  assert.equal(ROAD_CROWD.cap, 30);
+  // (never fewer than the wave's own, never past 30; a boss's wave and the last three more than the rest)
+  for (let leg = 1; leg <= 60; leg += 3) for (let j = 1; j <= 10; j++) for (const base of [2, 4, 7, 9]) {
+    const n = roadCrowd(base, leg, j, j === 5 || j === 10);
+    assert.ok(n >= base && n <= 30, `stretch ${leg} stage ${j}: ${n}`);
+  }
+  assert.ok(roadCrowd(6, 10, 10, true) > roadCrowd(6, 10, 4, false));
+  // (it rises with the road: 30 on a boss's wave by stretch 10, and on the field waves later)
+  const top = (leg: number) => Math.max(...roadArmy(leg).waves.map((w) => w.foes.length));
+  assert.ok(top(1) < 30);
+  assert.equal(top(10), 30);
+  assert.ok(roadArmy(10).waves[0].foes.length < 30, 'not every wave of stretch 10');
+  for (let leg = 1; leg <= 30; leg++) for (const w of roadArmy(leg).waves) {
+    assert.ok(w.foes.length <= 30);
+    // (a boss is never copied)
+    if (w.boss) assert.equal(w.foes.filter((k) => k === w.foes[0]).length, 1);
+  }
+  // (on the army's big map, and every foe finds its place)
+  assert.equal(ROAD_MAPS.on, true);
+  for (const leg of [1, 10, 19, 28]) for (const j of [1, 5, 9, 10]) {
+    const run = startRoad(PARTY, newCastle(), 5, leg - 1);
+    run.stage = j;
+    const sec = chainOf(run)![j - 1];
+    assert.deepEqual([sec.board.w, sec.board.d], [SCENARIO_SIZE.w, SCENARIO_SIZE.d], `stretch ${leg}'s map (${legArmy(leg).id})`);
+    const b = startStage(run);
+    assert.equal(b.units.filter((u) => u.side === 'foe').length, roadArmy(leg).waves[j - 1].foes.length, `stretch ${leg} stage ${j}`);
+  }
+});
+
+test('the curve holds under the crowds: a band thinned to its old strength, its boss as strong as before', async () => {
+  const { roadArmy } = await import('../src/sim/road');
+  const { waveBoost } = await import('../src/sim/armies');
+  for (const leg of [3, 10, 19]) {
+    const a = roadArmy(leg);
+    // (the same stretch with its thinning taken off: what each wave fought at before the crowds)
+    const plain = { ...a, waves: a.waves.map((w) => ({ ...w, thin: undefined })) };
+    for (let j = 1; j <= 10; j++) {
+      const w = a.waves[j - 1];
+      const thin = w.thin ?? 1;
+      assert.ok(thin > 0 && thin <= 1);
+      // (the band is its old count's worth of bodies: the count before it grew, spread over the crowd)
+      const band = w.boss ? w.foes.length - 1 : w.foes.length;
+      assert.ok(Math.abs(band * thin - Math.round(band * thin)) < 1e-9, `stretch ${leg} stage ${j}`);
+      const s = waveBoost(a, j);
+      const p = waveBoost(plain, j);
+      assert.ok(Math.abs(s.foes!.hp! - p.foes!.hp! * thin) < 1e-9 && Math.abs(s.foes!.atk! - p.foes!.atk! * thin) < 1e-9);
+      // (the boss: its own share and the band's multiply to what they were)
+      if (w.boss) {
+        assert.ok(Math.abs(s.foes!.hp! * (s.boss!.hp ?? 1) - p.foes!.hp! * (p.boss!.hp ?? 1)) < 1e-9);
+        assert.ok(Math.abs(s.foes!.atk! * (s.boss!.atk ?? 1) - p.foes!.atk! * (p.boss!.atk ?? 1)) < 1e-9);
+      }
+    }
+  }
+  // (the curve itself, raised for the road’s new rules: every stretch still starts above the last)
+  const { roadStrength, ROAD_CURVE } = await import('../src/sim/road');
+  for (let leg = 2; leg <= 40; leg++) assert.ok(roadStrength(leg, 1) > roadStrength(leg - 1, 1));
+  assert.ok(ROAD_CURVE.late > 1.12, 'raised from 1.12 for the crowds and the snapshots');
+});

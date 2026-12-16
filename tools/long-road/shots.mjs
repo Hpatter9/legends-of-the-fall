@@ -4,7 +4,7 @@
 //   overlook-open-<w>    the same with 15 stars (five armies' Normal): the signpost lit, "Not walked yet";
 //   road-page-<w>        the road page (two waystones claimed, best stage 27): the ways on, the waystones near;
 //   stage-<w>            a stage: the road's first fight, its deploy (stretch 3's army, the gold of a restart from waystone 2);
-//   waystone-<w>         waystone 3's card, its reward paid;
+//   waystone-<w>         waystone 3 passed: the checkpoint banner over stretch 4's first board (LONG-ROAD 5: no card);
 //   loss-<w>             the loss card's two ways back;
 //   restart-<w>          a restart from the waystone: the fresh warband's muster, its gold budget on the bench bar.
 // Run after `npm run web`:  node tools/long-road/shots.mjs   (fails on a page error or a screen that did not come up)
@@ -104,22 +104,20 @@ for (const [w, h] of sizes) {
   await shut(page);
   await page.evaluate(() => document.querySelectorAll('.toast, .toasts > *').forEach((t) => t.remove()));
   await page.screenshot({ path: `${OUT}/stage-${w}.jpg`, quality: 85 });
-  // 5: waystone 3's card (the stretch's last boss down: its reward paid, the run saved walked on)
+  // 5: waystone 3 passed (LONG-ROAD 5: no card): the run walked on to stretch 4, the checkpoint banner over its first board
   await page.evaluate(() => {
     const g = window.__game;
     const run = g.run;
-    run.stage = 10;
-    run.cleared = true;
-    run.over = true;
-    g.roadPay = window.__roadPass?.(3) ?? null;
-  });
-  await page.evaluate(() => {
-    const g = window.__game;
-    if (!g.roadPay) g.roadPay = { n: 3, reward: { stones: 12, crowns: 455, shards: 0, tomes: 1 }, paid: true };
-    g.roadEnd();
+    run.mode = { kind: 'road', leg: 4, from: 2 };
+    delete run.area;
+    run.stage = 1;
+    run.cleared = false;
+    run.over = false;
+    g.roadPay = { n: 3, reward: { stones: 12, crowns: 455, shards: 0, tomes: 1 }, paid: true };
+    g.afterResult();
   });
   await page.waitForTimeout(800);
-  await need(page, '#roadStone', `waystone card ${w}`);
+  await need(page, '#roadCheckpoint', `checkpoint banner ${w}`);
   await page.screenshot({ path: `${OUT}/waystone-${w}.jpg`, quality: 85 });
   await shut(page);
   // 6: the loss card
