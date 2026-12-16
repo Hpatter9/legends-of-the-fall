@@ -50,8 +50,15 @@ export const mayWarm = (fighting: boolean, still = true): boolean => !fighting &
 /** How many fights a sheet a fight drew from is kept after it: that fight and the next. */
 export const KEEP_RECENT = 2;
 
-/** Whether a kept sheet is one of the large ones a fight keeps only when it can draw it. */
-export const leanSheet = (id: string): boolean => id.startsWith('spell-sheet-') || id.startsWith('bfx-px-');
+/** The large kept sheets a fight keeps only when it can draw them: the four spell atlases of 9 MB and more (`g-spells` 23, `f-martial`
+ *  18, `a-toolkit` 10, `h-kings` 9) and three of the core Blender atlases (`bfx-px-0` 17, `-91` 16, `-92` 10), about 103 MB. The six
+ *  small spell atlases (4 to 6.5 MB, 32 MB in all) and the aura pools' atlas (`bfx-px-1`, drawn in every fight) are kept as before: in
+ *  WAVE-DELAY's hand-played waves the small ones were the sheets a fight drew without its record saying so, handed over in the fight. */
+export const LEAN_SHEETS: readonly string[] = ['spell-sheet-g-spells', 'spell-sheet-f-martial', 'spell-sheet-a-toolkit', 'spell-sheet-h-kings', 'bfx-px-0', 'bfx-px-91', 'bfx-px-92'];
+const LEAN = new Set(LEAN_SHEETS);
+
+/** Whether a kept sheet is one of the large ones a fight keeps only when it can draw it (`LEAN_SHEETS`). */
+export const leanSheet = (id: string): boolean => LEAN.has(id);
 
 /** The kept sheets this fight keeps, and the large ones it lets go: every sheet that is not a lean one; a lean one predicted for the
  *  fight, or drawn in this fight or the one before (`used`: the fight it was last drawn in; `fight`: this fight's number). */

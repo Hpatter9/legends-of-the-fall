@@ -149,7 +149,8 @@ const keep = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v.len
 const data = { always: [...always].sort(), hero: keep(heroNeeds), spell: keep(spellNeeds), army: keep(armyNeeds) };
 const lines = (o) => Object.entries(o).map(([k, v]) => `    ${/^[a-z]\w*$/i.test(k) ? k : JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
 writeFileSync('src/render/keptNeedsData.ts', `// KEEP-LEAN: what each content is known to draw of the large kept sheets (written by \`node tools/keep-lean/record.mjs\`; see
-// \`texReadyRules.ts\` \`predictKept\` and docs/notes/keep-lean.md). A hero's kind, a royal spell's id, an army's id.
+// \`texReadyRules.ts\` \`predictKept\` and docs/notes/keep-lean.md). A hero's kind, a royal spell's id, an army's id. Only the lean sheets
+// (\`LEAN_SHEETS\`) are read; the record names every large sheet drawn.
 import type { KeptNeeds } from './texReadyRules';
 
 export const KEPT_NEEDS: KeptNeeds = {
