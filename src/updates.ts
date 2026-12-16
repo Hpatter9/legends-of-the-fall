@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.766.0',
+    date: '2026-12-16',
+    title: 'Back from the road',
+    notes: ['Back on the Long Road\'s page now returns to the Overlook. Before, it could leave you on the last fight\'s board with no way out.'],
+  },
+  {
+    version: '0.765.0',
+    date: '2026-12-16',
+    title: 'A lighter road behind',
+    notes: ['The pictures of a finished run\'s battlefields are let go when the next run starts, so the game no longer holds more and more of them run after run.'],
+  },
+  {
     version: '0.764.0',
     date: '2026-12-16',
     title: 'Painted magic',
