@@ -1,12 +1,13 @@
 // LONG-ROAD (docs/notes/long-road-1.md, long-road-2.md): the Long Road's screens, each the standard ornate menu (`ornateMenu.ts`): the road
-// page (the road's map and the ways onto the road), a waystone's card, the loss card's two ways back, and the notice that the
-// road has opened. The words are `roadRules.ts`; the page (`main.ts`) hands in what each choice does.
+// page (the road's map and the ways onto the road), the waystones passed (LONG-ROAD 5: told at the camp; mid-run a checkpoint banner),
+// the loss card's two ways back, and the notice that the road has opened. The words are `roadRules.ts`; the page (`main.ts`) hands in what each choice does.
 
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import type { Meta } from './sim/meta';
-import { lossChoices, ROAD_NAME, roadStarts, roadSub, waystoneLines, type RoadStart } from './roadRules';
+import { CHECKPOINT_MS, checkpointWords, lossChoices, passedLines, ROAD_NAME, roadStarts, roadSub, type RoadStart } from './roadRules';
+import { stonesSaved } from './sim/roadStones';
 import { lastWaystone, roadMarks, roadOf, waystoneStage, type WaystonePay } from './sim/road';
-import { markLine, markPictures, roadPicture } from './roadMapRules';
+import { artUrl, markLine, markPictures, roadPicture } from './roadMapRules';
 import { RoadMapView } from './roadMapView';
 import { toolHook } from './toolHooks';
 import { heroTitle } from './sim/heroNames';
@@ -63,7 +64,7 @@ export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: Ro
   /** The ways on, laid again when another waystone is picked on the map. */
   const lay = (stone: number | null) => {
     ways.querySelectorAll('.omChoice').forEach((c) => c.remove());
-    for (const s of roadStarts(m, going, stone)) {
+    for (const s of roadStarts(m, going, stone, stonesSaved())) {
       menuChoice(ways, {
         title: s.title,
         icon: START_ICON[s.id],
@@ -84,32 +85,50 @@ export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: Ro
   return menu;
 }
 
-/** A waystone reached: what it paid, and the way on (walk on with the warband, or home with the run saved). */
-export function showWaystone(p: WaystonePay, hooks: { walkOn(): void; home(): void }): OrnateMenu {
-  let went = false;
-  const menu = ornateMenu({ id: 'roadStone', title: `Waystone ${p.n} reached`, eyebrow: ROAD_NAME, sub: `Stage ${waystoneStage(p.n)} · the stone lights`, onClose: () => !went && hooks.home() });
+/** LONG-ROAD 5: the waystones a run passed (it walked straight on past each), told at the camp in one card: the waystone's moment, then
+ *  what each paid. */
+export function showWaystones(pays: readonly WaystonePay[], done: () => void): OrnateMenu {
+  const last = pays[pays.length - 1];
+  const menu = ornateMenu({
+    id: 'roadStone',
+    title: pays.length > 1 ? `${pays.length} waystones passed` : `Waystone ${last.n} passed`,
+    eyebrow: ROAD_NAME,
+    sub: `Your run is saved at each: start again from stage ${waystoneStage(last.n) + 1} any time`,
+    onClose: done,
+  });
   menu.root.classList.add('roadStoneCard');
   // (LONG-ROAD-ART: the moment the stone is reached, the owner's painting over what it paid)
   const scene = roadPicture('waystone-arrival', HAVE);
-  if (scene) {
-    const img = Object.assign(document.createElement('img'), { src: scene, alt: '', className: 'roadArrival', draggable: false });
-    menu.body.append(img);
-  }
+  if (scene) menu.body.append(Object.assign(document.createElement('img'), { src: scene, alt: '', className: 'roadArrival', draggable: false }));
   const well = menuWell(menu.body);
-  for (const line of waystoneLines(p)) menuNote(well, line);
-  if (p.shardKind) menuNote(well, `Hero shards: ${heroTitle(p.shardKind)}${p.joined ? ' joins your heroes!' : ''}`);
-  menuFoot(menu, {
-    back: { word: 'Back to camp' },
-    primary: {
-      label: 'Walk on',
-      onClick: () => {
-        went = true;
-        menu.close();
-        hooks.walkOn();
-      },
-    },
-  });
+  for (const p of pays) {
+    const head = menuNote(well, `Waystone ${p.n} · stage ${waystoneStage(p.n)}`);
+    head.classList.add('roadStoneHead');
+    for (const line of passedLines(p)) menuNote(well, line);
+    if (p.shardKind) menuNote(well, `Hero shards: ${heroTitle(p.shardKind)}${p.joined ? ' joins your heroes!' : ''}`);
+  }
+  menuFoot(menu, { back: { word: 'close' } });
   return menu;
+}
+
+/** LONG-ROAD 5: the checkpoint banner, laid over the run's flow as it walks straight on past a waystone: a grand line that rises, holds and
+ *  fades by itself (a few seconds; still for reduced motion), taking no tap. It is not a card: nothing waits on it. */
+export function showCheckpoint(p: WaystonePay, host: HTMLElement = document.body): HTMLElement {
+  host.querySelector('#roadCheckpoint')?.remove();
+  const w = checkpointWords(p);
+  const el = document.createElement('div');
+  el.id = 'roadCheckpoint';
+  el.setAttribute('role', 'status');
+  const crest = document.createElement('i');
+  crest.className = 'rcpStone';
+  const stone = artUrl('waystone-lit', HAVE);
+  if (stone) crest.style.backgroundImage = `url(${stone})`;
+  const title = Object.assign(document.createElement('b'), { textContent: w.title });
+  const line = Object.assign(document.createElement('small'), { textContent: w.line });
+  el.append(crest, title, line);
+  host.append(el);
+  setTimeout(() => el.remove(), CHECKPOINT_MS);
+  return el;
 }
 
 /** The road has stopped the run: start again from the last waystone (a fresh warband with its gold), from the beginning, or go home. */
@@ -118,7 +137,7 @@ export function showRoadLoss(m: Meta, stage: number, hooks: { start(s: RoadStart
   const menu = ornateMenu({ id: 'roadLoss', title: 'The road holds you', eyebrow: ROAD_NAME, sub: `Stopped at stage ${stage}. Tries are free: set out again.`, onClose: () => !went && hooks.home() });
   menu.root.classList.add('roadLossCard');
   const ways = menuSection(menu.body, undefined, undefined, 2);
-  for (const s of lossChoices(m)) {
+  for (const s of lossChoices(m, stonesSaved())) {
     const b = menuChoice(ways, {
       title: s.id === 'waystone' ? `Restart from the waystone · stage ${waystoneStage(s.from) + 1}` : s.title,
       icon: START_ICON[s.id],

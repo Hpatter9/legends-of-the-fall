@@ -35,9 +35,11 @@ export const ROAD_NEED = 15;
  * warband can be no stronger, and the rise is the lasting power's own pace (`late`: a level-100 party is about two and a half times a
  * level-30 one, spread over about eight stretches; LONG-ROAD 2 eased it from 1.1 to 1.08, so a level-100 party with every talent and a top castle reaches
  * the design's 180 to 250; ROAD-BOONS raised it to 1.12, as a run walked on gains a Boon at each mid-boss, so the reach with the Boons is
- * where it was without them). `inside` is the armies' own growth wave to wave. Tuned by `tools/long-road/reach.mjs`.
+ * where it was without them; LONG-ROAD 5 to 1.15, as the armies' big maps, the crowds and a restart that keeps the run made the road
+ * easier past stretch 5, so the reach stays where it was). `inside` is the armies' own growth wave to wave. Tuned by
+ * `tools/long-road/reach.mjs` (`docs/notes/long-road-5.md`).
  */
-export const ROAD_CURVE = { start: 0.5, early: 2.3, knee: 5, late: 1.12, inside: 0.05 };
+export const ROAD_CURVE = { start: 0.5, early: 2.3, knee: 5, late: 1.15, inside: 0.05 };
 
 /** The road's bosses, against the mean of their stretch's own troops (hp and attack): every army's mid-boss and last boss as heavy as the
  *  others, so no one army's boss is a wall the rest are not (the armies' own walls run from 4.5 to 12.7 times a troop's health). */
@@ -99,6 +101,37 @@ function roadBosses(a: Army): { mid: BossStats; last: BossStats } {
   return { mid: { hp: hp * ROAD_BOSS.mid.hp, atk: atk * ROAD_BOSS.mid.atk }, last: { hp: hp * ROAD_BOSS.last.hp, atk: atk * ROAD_BOSS.last.atk } };
 }
 
+/**
+ * LONG-ROAD 5 (the owner: "I want it on the bigger maps like the army runs so we can have more opponents. I want there to be up to 30 people
+ * on some waves"): a road wave's band grows with the road, `per` a stretch over its own count, a quarter more on its last three waves and a
+ * half more on a boss's wave, never past `cap`. The wave's strength stays where the curve puts it: the foes added are thinner, so the band's
+ * health and blows together are the band's before it grew (`Wave.thin`, read by `waveBoost`; the boss itself is never thinned).
+ */
+/** LONG-ROAD 5: a stretch is fought on its army's own big map (`scenario.ts`, as the army's runs are), section by section with the march
+ *  between them; off, the small boards of before. */
+export const ROAD_MAPS = { on: true };
+
+export const ROAD_CROWD = { per: 0.15, late: 1.25, lateFrom: 8, boss: 1.5, cap: 30 };
+
+/** How many foes a road wave of `base` foes brings at stage `j` of stretch `leg` (a boss's wave counting its boss). */
+export function roadCrowd(base: number, leg: number, j: number, boss: boolean): number {
+  const c = ROAD_CROWD;
+  const grown = base * (1 + c.per * (Math.max(1, leg) - 1)) * (j >= c.lateFrom ? c.late : 1) * (boss ? c.boss : 1);
+  return Math.max(base, Math.min(c.cap, Math.round(grown)));
+}
+
+/** A wave grown to its road crowd: copies of its own escorts in turn (a boss is never copied; a boss with no escorts stays alone), each
+ *  foe of the band thinned so the band's strength is what it was. */
+function crowded(w: Wave, leg: number, j: number): Wave {
+  const n = roadCrowd(w.foes.length, leg, j, !!w.boss);
+  const pool = w.boss ? w.foes.slice(1) : w.foes;
+  if (n <= w.foes.length || !pool.length) return w;
+  const foes = [...w.foes, ...Array.from({ length: n - w.foes.length }, (_, i) => pool[i % pool.length])];
+  // (the band without its boss: the same health and blows in more bodies)
+  const band = (k: number) => (w.boss ? k - 1 : k);
+  return { ...w, foes, thin: band(w.foes.length) / band(n) };
+}
+
 const made = new Map<number, Army>();
 
 /**
@@ -125,7 +158,8 @@ export function roadArmy(leg: number): Army {
     id: `road:${L}`,
     name: a.name,
     blurb: `The Long Road, stretch ${L}: ${a.name}.`,
-    waves: stretchWaves(a).map((w) => withEscorts(w, extra)),
+    // (LONG-ROAD 5: each wave's band grown to its crowd, `roadCrowd`)
+    waves: stretchWaves(a).map((w, i) => crowded(withEscorts(w, extra), L, i + 1)),
     start,
     growth: ROAD_CURVE.inside,
     tierStart: undefined,

@@ -143,3 +143,80 @@
    waystone's moment, the width of the card's body over what it paid */
 .hm-battle .cpRoadSlot .cpRoadSign.painted { width: auto; image-rendering: auto; }
 .roadStoneCard .roadArrival { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 2px solid rgb(201 162 90 / 0.6); box-shadow: 0 2px 8px #000a; margin: 0 0 8px; }
+
+/* LONG-ROAD 5: the checkpoint banner as the run walks straight on past a waystone (`roadView.ts` `showCheckpoint`): the lit waystone over
+   a gilded line, rising in, holding and fading by itself (CHECKPOINT_MS, 3.6 s); no tap is taken; still for reduced motion */
+#roadCheckpoint { position: fixed; left: 50%; top: 24%; z-index: 60; transform: translateX(-50%); width: min(92vw, 380px); box-sizing: border-box;
+  display: grid; justify-items: center; gap: 4px; padding: 14px 16px 12px; pointer-events: none; text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, rgb(48 36 18 / 0.92), rgb(18 14 10 / 0.88) 70%); border: 2px solid #c9a25a; border-radius: 10px;
+  box-shadow: 0 0 0 1px #00000088, 0 6px 22px #000c, 0 0 28px rgb(255 196 92 / 0.35); animation: rcpIn 3.6s ease-out both; }
+#roadCheckpoint .rcpStone { width: 56px; height: 84px; background: center / contain no-repeat; filter: drop-shadow(0 0 12px rgb(255 206 110 / 0.85)); }
+#roadCheckpoint .rcpStone:not([style]) { display: none; }
+#roadCheckpoint b { font: 400 21px/1.15 var(--display); letter-spacing: 0.02em; color: #f2dc9f; text-shadow: 0 2px 0 #000, 0 0 14px rgb(255 190 90 / 0.6); }
+#roadCheckpoint small { font: 400 13px/1.35 var(--body); color: #e8dcc0; }
+@keyframes rcpIn {
+  0% { opacity: 0; transform: translate(-50%, 18px) scale(0.92); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+  20% { transform: translate(-50%, 0) scale(1); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+@media (prefers-reduced-motion: reduce) { #roadCheckpoint { animation: none; } }
+.roadStoneCard .roadStoneHead { color: #f2dc9f; margin-top: 6px; }
+
+/* LONG-ROAD 5: the Boon pick as a full-screen moment (`roadBoonsView.ts`): the ornate sheet the screen's height over a dark veil, three tall
+   painted cards dealt in, framed by rarity (an Eidolon's hoard in its Eidolon's colour, `--rb-hue`; a Storied Boon in gold that shimmers),
+   a tap lifting one, the chosen card swept into the king's seal. The frames, seal and backdrop are drawn here until their paintings land
+   (`--rb-frame-eidolon`, `--rb-frame-storied`, `--rb-backdrop`, the seal's own picture). Reduced motion: `.rbCalm`, nothing moves. */
+.omVeil.rbScreen { background: rgb(6 4 2 / 0.82); }
+.omVeil.rbScreen .om { max-height: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column;
+  background-image: var(--rb-backdrop, radial-gradient(ellipse at 50% 30%, rgb(92 64 28 / 0.55), transparent 62%)), url(ui/page.png); background-size: cover, auto; }
+.omVeil.rbScreen .omBody { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow-y: auto; }
+.rbStage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 2px 6px; perspective: 700px; }
+.rbCard { position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-content: start; gap: 4px; min-height: clamp(196px, 27vh, 260px);
+  padding: 12px 6px 10px; border-radius: 10px; cursor: pointer; color: #f2e6c8; text-align: center; font: inherit;
+  background: linear-gradient(170deg, rgb(255 255 255 / 0.06), transparent 40%), linear-gradient(180deg, #2c2418, #15110b);
+  border: 3px solid var(--rb-hue, #8a6cc4); box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px rgb(255 240 200 / 0.18), 0 6px 14px #000b, 0 0 14px color-mix(in srgb, var(--rb-hue, #8a6cc4) 45%, transparent);
+  transition: transform 0.22s cubic-bezier(.2,.8,.25,1), box-shadow 0.22s; animation: rbDeal 0.55s cubic-bezier(.2,.8,.25,1) both; }
+.rbCard.rb-eidolon { border-image: var(--rb-frame-eidolon) 30 stretch; }
+.rbCard.rb-storied { border-color: #f2c95a; border-image: var(--rb-frame-storied) 30 stretch;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 236 170 / 0.22) 45%, transparent 60%) 0 0 / 260% 100%, linear-gradient(180deg, #3a2a12, #1a120a);
+  box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px rgb(255 240 200 / 0.35), 0 6px 14px #000b, 0 0 22px rgb(255 200 90 / 0.65);
+  animation: rbDeal 0.55s cubic-bezier(.2,.8,.25,1) both, rbShimmer 3.2s 0.9s ease-in-out infinite; }
+.rbCard .rbArt { width: clamp(78px, 11vh, 104px); height: clamp(78px, 11vh, 104px); margin-top: clamp(0px, 2vh, 18px); display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rb-hue, #8a6cc4) 40%, transparent), transparent 70%); }
+.rbCard.rb-storied .rbArt { background: radial-gradient(circle, rgb(255 210 110 / 0.55), transparent 70%); }
+.rbCard .rbArt img { width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 3px 4px #000c); }
+.rbCard .rbName { font: 400 15px/1.15 var(--display); color: #f2dc9f; overflow-wrap: anywhere; }
+.rbCard .rbKin { font: 400 11.5px/1.25 var(--body); color: #cdbf9e; letter-spacing: 0.02em; }
+.rbCard.rb-storied .rbKin { color: #ffd77a; text-transform: uppercase; letter-spacing: 0.12em; }
+.rbCard.on { transform: translateY(-12px) scale(1.05); box-shadow: 0 0 0 2px #f2dc9f, 0 14px 22px #000d, 0 0 26px color-mix(in srgb, var(--rb-hue, #f2c95a) 70%, transparent); z-index: 1; }
+.rbCard.rb-storied.on { box-shadow: 0 0 0 2px #fff0c0, 0 14px 22px #000d, 0 0 34px rgb(255 200 90 / 0.9); }
+@media (hover: hover) { .rbCard:hover:not(.on) { transform: translateY(-5px); } }
+.rbCard.rbAway, .rbCard.rb-storied.rbAway { animation: rbAway 0.5s ease-in forwards; pointer-events: none; }
+@keyframes rbAway { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(46px) rotate(calc((var(--i, 1) - 1) * 9deg)) scale(0.9); } }
+.rbCard.rbTaken { z-index: 2; pointer-events: none; }
+@keyframes rbDeal {
+  from { opacity: 0; transform: translate(calc((1 - var(--i, 1)) * 110%), 120%) rotate(calc((var(--i, 1) - 1) * 14deg)) scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rbShimmer { 0%, 100% { background-position: 120% 0, 0 0; } 50% { background-position: -20% 0, 0 0; } }
+.rbSeal { align-self: center; width: 64px; height: 64px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 38% 34%, #c84a3a, #7a1c14 62%, #4a0e0a) ; box-shadow: inset 0 0 0 4px rgb(0 0 0 / 0.25), 0 4px 10px #000b;
+  background-size: cover; position: relative; }
+.rbSeal::after { content: ''; position: absolute; inset: 8px; background: url(ui/battle-crest.png) center / contain no-repeat; opacity: 0.85; filter: sepia(1) saturate(2) brightness(0.9); }
+.rbSeal[style]::after { display: none; }
+.rbSeal.rbSealed { animation: rbSeal 0.5s ease-out; }
+@keyframes rbSeal { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 210 120 / 0.9); } 40% { transform: scale(1.18); } 100% { transform: scale(1); box-shadow: 0 0 0 26px rgb(255 210 120 / 0); } }
+.rbDetail { min-height: 120px; }
+.rbDetail .rbHint { margin: 0; color: #cdbf9e; text-align: center; font-style: italic; }
+.rbDetail .rbDetailName { display: block; font: 400 18px/1.2 var(--display); color: #f2dc9f; }
+.rbDetail .rbDetailKin { display: block; font-size: 12px; color: #cdbf9e; margin: 2px 0 6px; }
+.rbDetail .rbDetailKin.rb-storied { color: #ffd77a; }
+.rbDetail .rbRule { margin: 0 0 4px; color: #f2e6c8; }
+.rbDetail .rbPrice { margin: 0 0 4px; color: #ff9a86; }
+.rbDetail .rbLore { margin: 0 0 6px; color: #bfb090; font-style: italic; font-size: 12.5px; }
+.rbDetail .rbMore { background: none; border: 0; box-shadow: none; min-height: 0; padding: 0; color: #f2c95a; text-decoration: underline; font: inherit; font-size: 12.5px; cursor: pointer; }
+.rbCalm .rbCard, .rbCalm .rbCard.rb-storied, .rbCalm .rbSeal.rbSealed { animation: none; }
+.rbCalm .rbCard { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rbCard, .rbCard.rb-storied, .rbSeal.rbSealed { animation: none; } .rbCard { transition: none; } }

@@ -2,8 +2,8 @@
 // mid-game save with the road walked to stage 199 (nineteen waystones claimed, so 20 and 22 are still to win):
 //   prizes-low-<w>     the map over waystones 8, 9 and 10 (claimed: no Prize plate left), waystone 10 tapped: the Hourglass is its prize
 //   prizes-high-<w>    the map over waystones 18 to 22, waystone 20 tapped: "Prize" plates under 20 and 22, its line naming Vaelkhar
-//   card-10-<w>        waystone 10's card as it pays (the Hourglass, a Unique relic)
-//   card-20-<w>        waystone 20's card as it pays (Vaelkhar, an Eidolon)
+//   card-10-<w>        waystone 10 passed, told at the camp (LONG-ROAD 5: its card, the Hourglass a Unique relic)
+//   card-20-<w>        waystone 20 passed, told at the camp (Vaelkhar, an Eidolon)
 // It fails unless each tapped waystone's line names its prize, and each card its prize; no page error.
 // Run after `npm run web`:  node tools/long-road/prizes.mjs
 import { mkdirSync } from 'node:fs';
@@ -99,21 +99,21 @@ for (const [w, h] of sizes) {
     [10, { stones: 16, crowns: 3700, shards: 2, tomes: 0, mark: 'Roadwarden', markKind: 'title', prizes: [{ kind: 'relic', id: 'karnokHourglass' }] }, /Karnok's Hourglass \(Unique relic\)/],
     [20, { stones: 25, crowns: 34400, shards: 3, tomes: 0, mark: 'Walker of the Long Road', markKind: 'title', prizes: [{ kind: 'eidolon', id: 'vaelkhar' }] }, /Vaelkhar \(Eidolon\)/],
   ];
+  // (LONG-ROAD 5: a waystone no longer raises a card mid-run; what it paid is told at the camp, in the waystones' card, from the notices)
+  await page.evaluate(() => { window.__game.run.over = true; window.__game.goHome(); });
+  await page.waitForTimeout(800);
+  await shut(page);
   for (const [n, reward, want] of cards) {
     await page.evaluate(([n, reward]) => {
-      const g = window.__game;
-      g.run.mode = { kind: 'road', leg: n, from: 19 };
-      g.run.stage = 10;
-      g.run.cleared = true;
-      g.run.over = true;
-      g.roadPay = { n, reward, paid: true, given: reward.prizes };
-      g.roadEnd();
+      window.__game.notices.owe((q) => void q.push({ kind: 'waystones', pays: [{ n, reward, paid: true, given: reward.prizes }] }));
     }, [n, reward]);
-    await page.waitForTimeout(900);
+    await page.locator('#roadStone').waitFor({ state: 'visible', timeout: 20000 }).catch(() => undefined);
+    await page.waitForTimeout(600);
     const text = await page.evaluate(() => document.querySelector('#roadStone')?.textContent ?? '');
     if (!want.test(text)) problems.push(`${w}: waystone ${n}'s card reads "${text.slice(0, 160)}"`);
     await page.screenshot({ path: `${OUT}/card-${n}-${w}.jpg`, quality: 85 });
-    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+    await page.locator('#roadStone .omBack').click().catch(() => undefined);
+    await page.waitForTimeout(500);
   }
   problems.push(...errors.map((e) => `${w}: ${e}`));
   await context.close();
