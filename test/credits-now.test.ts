@@ -16,7 +16,8 @@ const { rules } = readMap();
 const run = (fs: string[]) => audit({ files: fs, rules, record, pageIds });
 
 test('every asset file has a credit', () => {
-  assert.ok(files.length > 4000, `${files.length} files read`);
+  // (a floor that the listing found the art at all: about 3,940 files since ART-TIDY took out 274 the build never shipped)
+  assert.ok(files.length > 3500, `${files.length} files read`);
   const { uncovered } = run(files);
   assert.deepEqual(uncovered, [], `no credit (add a rule to credits-map.json and its lines to CREDITS.md): ${uncovered.join(', ')}`);
 });
