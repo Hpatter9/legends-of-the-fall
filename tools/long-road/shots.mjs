@@ -51,11 +51,18 @@ async function open(width, height, meta) {
   await shut(page);
   return { context, page, errors };
 }
-/** Close every card up (an unlock notice, a coach card). */
+/** Close every card up (an unlock notice, a coach card), until none has come up for a moment: a tip waits for a clear screen (LONG-ROAD 3),
+ *  so it comes up after the cards before it are closed. */
 const shut = async (page) => {
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
-  await page.waitForTimeout(300);
+  for (let quiet = 0, i = 0; quiet < 3 && i < 30; i++) {
+    await page.waitForTimeout(400);
+    if (!(await page.evaluate(() => document.querySelectorAll('.omVeil').length))) quiet++;
+    else {
+      quiet = 0;
+      await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+      await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+    }
+  }
 };
 const need = async (page, sel, what) => {
   if (!(await page.locator(sel).count())) problems.push(`${what}: ${sel} did not come up`);
