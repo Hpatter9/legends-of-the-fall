@@ -21,15 +21,20 @@ At the 0.765.0 ceiling (varied, fight 30, 413 MB):
 
 All of it is in `render/texReadyRules.ts` (pure) and `render/texReady.ts`.
 
-**The large kept sheets are lean** (`LEAN_SHEETS`, `leanSheet`, about 103 MB):
+**The large kept sheets are lean** (`LEAN_SHEETS`, `leanSheet`, about 86 MB):
 
 - the four spell atlases of 9 MB and more: `g-spells` 23, `f-martial` 18, `a-toolkit` 10, `h-kings` 9;
-- three of the core Blender atlases: `bfx-px-0` 17, `-91` 16, `-92` 10.
+- the KING-FIRST spells' two Blender atlases: `bfx-px-91` 16, `-92` 10.
 
-The six small spell atlases (4 to 6.5 MB each, 32 MB in all) and `bfx-px-1` (the aura pools, drawn in every fight) stay kept as before.
-A first version made every spell atlas lean. In WAVE-DELAY's hand-played waves the small ones were then handed over mid-fight: sheets a
-fight drew without its record saying so (an ultimate's full show by hand, a merged hero's skills). Keeping those 32 MB costs little and
-keeps that from happening.
+These stay kept as before:
+
+- the six small spell atlases (4 to 6.5 MB each, 32 MB in all);
+- `bfx-px-1`, the aura pools, drawn in every fight;
+- `bfx-px-0`, the old spells' and ultimates' (17 MB).
+
+A first version made all fourteen lean. In WAVE-DELAY's hand-played waves the small ones and `bfx-px-0` were then handed over
+mid-fight: they were sheets a fight drew without its record saying so (an ultimate's full show by hand, a merged hero's skills).
+Keeping those 49 MB costs little and keeps that from happening.
 
 A fight keeps a lean sheet when either of these holds:
 
@@ -55,17 +60,18 @@ Every other kept sheet (glows, auras, painted sheets, the king's, the fighters' 
 It found:
 
 - **`h-kings`** (9.4 MB) was never drawn: the king's spells now use the painted sheets.
-- **`bfx-px-0`** (16.7 MB) is almost never drawn (four heroes).
+- **`bfx-px-0`** (16.7 MB) is drawn by four heroes in the record (more by hand-fired ultimates: it stays kept).
 - **`bfx-px-91` and `-92`** are drawn only for the KING-FIRST spells a loadout carries.
 - **`a-toolkit`, `f-martial` and `g-spells`** are drawn by 38, 23 and 20 of the 70 heroes.
 
-A starter party (knight, archer, wizard, Heal and Meteor, the orcs) keeps one of the seven lean sheets (`f-martial`). Re-run the recorder when a hero, spell or army is added or its looks change.
+A starter party (knight, archer, wizard, Heal and Meteor, the orcs) keeps one of the six lean sheets (`f-martial`). Re-run the recorder when a hero, spell or army is added or its looks change.
 Until then the recent-use rule covers the new one from its second fight.
 
 **Letting go: between fights, never in one** (`mayLetGo`).
 
-- **On the board:** on its quiet frames (the deploy, MARCH-STUTTER's still frames), at most three a frame (`LET_GO_PER_FRAME`). A frame
-  that lets one go hands none over.
+- **On the board:** on its quiet frames (the deploy, MARCH-STUTTER's still frames), at most three a frame (`LET_GO_PER_FRAME`). It only
+  uses a frame with nothing to hand over: warming comes first, so the deploy's quiet frames go to what the next fight needs. (A version
+  that let go first took those frames from the warming, and a wave's first fight handed more sheets over in the fight.)
 - **At the camp:** as the board is left for it (the camp stops the board's loop with no frame of its own: `main.ts` calls `readyStep`
   there), all at once, since nothing of the board is drawn.
 - **What goes:**
@@ -106,22 +112,42 @@ set's state (`window.__kept`, under automation only).
 
 | mode | before | after |
 |---|---|---|
-| varied (30) | 148 198 253 293 303 285 260 286 299 313 322 336 322 354 354 364 346 357 329 348 354 365 362 353 368 388 370 405 407 413 | 148 169 185 179 181 186 184 197 209 193 194 199 203 210 220 200 190 193 188 197 214 199 191 198 193 204 211 196 191 196 |
-| waves (16) | 257 265 266 268 268 269 270 269 270 270 271 272 273 274 278 269 | 192 200 201 202 203 204 198 204 201 201 202 203 203 204 212 197 |
-| same (16) | 107 134 148 148 148 148 152 152 158 163 202 226 226 226 229 225 | 111 134 151 151 151 149 173 171 173 172 186 185 185 184 188 185 |
+| varied (30) | 148 198 253 293 303 285 260 286 299 313 322 336 322 354 354 364 346 357 329 348 354 365 362 353 368 388 370 405 407 413 | 148 170 184 177 181 186 184 196 208 198 198 204 207 254 276 254 252 247 242 250 269 254 246 254 250 259 267 250 250 253 |
+| waves (16) | 257 265 266 268 268 269 270 269 270 270 271 272 273 274 278 269 | 209 217 218 219 220 221 215 221 217 218 219 220 221 222 230 214 |
 
-- **The ceiling:** 413 MB before, 220 MB after (the varied mode's fifteenth fight; the waves mode's worst is 212). Both are flat after
-  the first few fights.
-- **Varied, at the end, after:**
-  - the lean sheets the party draws: `a-toolkit`, `f-martial` and `g-spells`, 51 of the 103 MB;
-  - the small spell atlases and `bfx-px-1`, 41 MB, kept as before;
-  - the fighters' sheets, the current fight's only: 13 or 14 files, 29 to 47 MB, against 61 files and 160 MB.
+- **The ceiling:** 413 MB before, 276 MB after. The varied mode settles at about 250 from its fourteenth fight; the waves mode is flat at
+  about 220 from its second.
+- **The varied mode's step at fight 14** is the kept set's last sheets reaching the card: the glows, `bfx-px-0` and the small spell
+  atlases, about 47 MB. The tool gives the deploy few quiet frames, so they go up slowly. After that it is flat.
+- **Varied, at the end, after** (253 MB):
+  - the kept atlases, 135 MB, against 161:
+    - every always-kept one (`bfx-px-0` and `-1`, the glows, the six small spell atlases), about 71 MB;
+    - the lean ones this fight draws (`a-toolkit`, `f-martial`, `g-spells`, `bfx-px-92`), 60 of the 86 MB;
+    - the runes' atlas, 4 MB;
+  - the fighters' sheets, the current fight's only: 13 files, 29 MB, against 61 files and 160 MB;
+  - the rest as before.
 - **Each step's share,** measured as it was built (varied, its last fights):
-  - every spell atlas lean: 413 down to about 350;
-  - letting past fighters go on the deploy's quiet frames: about 330;
-  - letting them go at the camp too (where the tool, like a player between runs, spends the time), and the hi-res foe sheets no group
-    held: about 190;
-  - the small spell atlases kept again (the final rule): about 200, worst 220.
+  - every spell and Blender atlas lean: 413 down to about 350;
+  - past fighters let go on the deploy's quiet frames: about 330;
+  - let go at the camp too (where the tool, like a player between runs, spends time), with the hi-res foe sheets no group held: about
+    190;
+  - the small atlases and `bfx-px-0` kept again, warmed before anything is let go (the final rule): about 250.
+
+  The leanest version (every atlas lean, about 190 to 220 MB) is there to take if the owner wants it. Its cost is a sheet handed over
+  in the fight the first time a fight draws one the record missed.
 - **Page errors:** none in any run.
+
+**FREEZE-FIX's soak** (`soak.mjs --minutes 20`, four pages at once, CPU x4):
+
+| | before (0.765.0) | after |
+|---|---|---|
+| fights | 90 | 43 |
+| most texture memory (auto, hand, horn, spells) | 330, 153, 163, 429 MB | 258, 165, 194, 229 MB |
+| flags | 62 | 13 |
+| wave ends shown, worst | 1750 ms | 1750 ms |
+| page errors | 0 | 0 |
+
+The flags are the tool's own on both builds: stalls with nothing holding and a card up, from the tab being hidden and the horn's fan
+waiting for a pick. The after run shared the machine with the climb and fewer fights were played.
 
 TIMING
