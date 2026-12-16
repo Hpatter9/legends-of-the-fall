@@ -31,3 +31,13 @@ export const warmMore = (done: number, spent: number, fighting = false, gap = 0)
 
 /** Whether to begin painting the next board ahead: in a fight old enough, or once it is won. */
 export const warmNow = (phase: string, t: number): boolean => phase === 'won' || (phase === 'fight' && t >= WARM.FIGHT_FROM);
+
+/** MEMORY-CLIMB (docs/notes/memory-climb.md): the baked sections to let go as the road behind is set. Within a run every section
+ *  baked stays on the road behind, so it stays wanted; a new run's road has boards of its own, and the last run's pictures (up to
+ *  twenty, about 0.8 MB each) were kept until the cap pushed them out, some 15 MB never shown again. So once a road is set, every
+ *  baked section not on it goes. An empty road (no long map: a quest battle, the camp) lets nothing go, so a run left for the camp and
+ *  come back to finds its pictures still there. */
+export function bakedToDrop<K>(baked: Iterable<K>, wanted: ReadonlySet<K>): K[] {
+  if (!wanted.size) return [];
+  return [...baked].filter((k) => !wanted.has(k));
+}
