@@ -12,6 +12,7 @@ import {
   lapLength,
   lapOf,
   LAP_ESCORTS,
+  ROAD_CROWD,
   LAP_SPEED,
   legArmy,
   legOf,
@@ -91,8 +92,9 @@ test('each lap round the armies brings more foes to every wave and a little more
   for (let w = 0; w < 10; w++) {
     const pool = lap1.waves[w].boss ? lap1.waves[w].foes.length - 1 : lap1.waves[w].foes.length;
     if (!pool) continue;
-    assert.equal(lap2.waves[w].foes.length, lap1.waves[w].foes.length + LAP_ESCORTS[1], `wave ${w + 1} on lap 2`);
-    assert.equal(lap4.waves[w].foes.length, lap1.waves[w].foes.length + LAP_ESCORTS[3], `wave ${w + 1} on lap 4`);
+    // (LONG-ROAD 5: the band then grows to its road crowd, `roadCrowd`, up to 30: a lap brings at least its escorts)
+    assert.ok(lap2.waves[w].foes.length >= Math.min(ROAD_CROWD.cap, lap1.waves[w].foes.length + LAP_ESCORTS[1]), `wave ${w + 1} on lap 2`);
+    assert.ok(lap4.waves[w].foes.length >= Math.min(ROAD_CROWD.cap, lap1.waves[w].foes.length + LAP_ESCORTS[3]), `wave ${w + 1} on lap 4`);
   }
   assert.equal(lap1.speed, LAP_SPEED[0]);
   assert.equal(lap2.speed, LAP_SPEED[1]);

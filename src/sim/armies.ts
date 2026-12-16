@@ -20,6 +20,9 @@ export interface Wave {
   foes: readonly string[];
   /** Set on a wave that has a boss: a mid-boss or the army's last. */
   boss?: 'mid' | 'final';
+  /** LONG-ROAD 5: the share of their hp and attack the wave's foes fight at, a road wave's band grown thinner (`road.ts` `roadCrowd`); its
+   *  boss, if it has one, keeps its own. Unset is 1. */
+  thin?: number;
 }
 
 export interface BossStats {
@@ -307,11 +310,14 @@ export function waveBoost(a: Army, n: number, tier = 0): Stage {
     const want = w.boss === 'final' ? a.last : a.mid;
     // (a Muster's warchief may be any fighter: an elite is not in `FOES`, `muster.ts`)
     const def = FOES[w.foes[0]] ?? UNITS[w.foes[0]];
-    boss = { size: w.boss === 'final' ? 1.5 : 1.3, hp: want.hp / def.hp, atk: want.atk / def.atk, ...(w.boss === 'final' ? { phase: t.phaseAt ?? PHASE_AT, ...(t.surge ? { surge: t.surge } : {}) } : {}) };
+    // (LONG-ROAD 5: a thinned band's boss keeps its own strength: the band's share is taken back out of it)
+    const thin = w.thin ?? 1;
+    boss = { size: w.boss === 'final' ? 1.5 : 1.3, hp: want.hp / def.hp / thin, atk: want.atk / def.atk / thin, ...(w.boss === 'final' ? { phase: t.phaseAt ?? PHASE_AT, ...(t.surge ? { surge: t.surge } : {}) } : {}) };
   }
   const lift = (tier > 0 ? a.tierLift?.[tier] ?? 1 : 1) * (t.answer ?? 1);
   const speed = t.speed * (a.speed ?? 1);
-  return { foes: { hp: k * t.hp * lift, atk: k * t.atk * lift, ...(speed !== 1 ? { speed } : {}) }, boss, area: a.area };
+  const thin = w?.thin ?? 1;
+  return { foes: { hp: k * t.hp * lift * thin, atk: k * t.atk * lift * thin, ...(speed !== 1 ? { speed } : {}) }, boss, area: a.area };
 }
 
 /**
