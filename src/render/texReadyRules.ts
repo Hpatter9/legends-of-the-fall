@@ -38,3 +38,49 @@ export const mayRelease = (onBoard: boolean): boolean => !onBoard;
  *  always did), and, outside one, only on a still frame (MARCH-STUTTER: no march, the camera at rest, the king's disc arrived:
  *  `handOverRules.ts` `stillFrame`), where a hand-over's stop is not seen. */
 export const mayWarm = (fighting: boolean, still = true): boolean => !fighting && still;
+
+// KEEP-LEAN (docs/notes/keep-lean.md): the large kept sheets a fight keeps. The royal spell atlases (`spell-sheet-<session>`, about 92 MB
+// in all) and the core Blender atlases (`bfx-px-<n>`, about 51 MB) were all kept ready for every fight, whatever it could draw: about
+// 160 MB on the graphics card for good, on a phone where losing the graphics context is what FREEZE-FIX guards. Now a fight keeps only
+// those it can draw: the ones its content is known to draw (`predicted`: its heroes, bench, the king's loadout, its army; recorded by
+// `tools/keep-lean/record.mjs` into `keptNeedsData.ts`), and any it or the fight before has drawn (a safety net for what the record
+// missed). The rest are let go on a quiet frame between fights, never in one, and come back to the graphics card the same way when a
+// fight needs them again. Every other kept sheet (the glows, the auras, the painted sheets, the king's, the fighters') is kept as before.
+
+/** How many fights a sheet a fight drew from is kept after it: that fight and the next. */
+export const KEEP_RECENT = 2;
+
+/** Whether a kept sheet is one of the large ones a fight keeps only when it can draw it. */
+export const leanSheet = (id: string): boolean => id.startsWith('spell-sheet-') || id.startsWith('bfx-px-');
+
+/** The kept sheets this fight keeps, and the large ones it lets go: every sheet that is not a lean one; a lean one predicted for the
+ *  fight, or drawn in this fight or the one before (`used`: the fight it was last drawn in; `fight`: this fight's number). */
+export function leanKeep(ids: readonly string[], predicted: ReadonlySet<string>, used: ReadonlyMap<string, number>, fight: number): { keep: string[]; drop: string[] } {
+  const keep: string[] = [];
+  const drop: string[] = [];
+  for (const id of ids) {
+    const last = used.get(id);
+    if (!leanSheet(id) || predicted.has(id) || (last !== undefined && fight - last < KEEP_RECENT)) keep.push(id);
+    else drop.push(id);
+  }
+  return { keep, drop };
+}
+
+/** What a fight is known to draw, by its content (recorded: `keptNeedsData.ts`). */
+export interface KeptNeeds {
+  /** Drawn in every fight recorded, whatever its content. */
+  always: readonly string[];
+  hero: Readonly<Record<string, readonly string[]>>;
+  spell: Readonly<Record<string, readonly string[]>>;
+  army: Readonly<Record<string, readonly string[]>>;
+}
+
+/** The lean sheets a fight is predicted to draw: those of every fight, of each hero kind in it or on its bench, of each royal spell the
+ *  king can cast, and of its army. A content with no record predicts nothing of its own (the recent-use rule covers it). */
+export function predictKept(needs: KeptNeeds, o: { heroes: readonly string[]; spells: readonly string[]; army?: string }): Set<string> {
+  const out = new Set<string>(needs.always);
+  for (const h of o.heroes) for (const id of needs.hero[h] ?? []) out.add(id);
+  for (const s of o.spells) for (const id of needs.spell[s] ?? []) out.add(id);
+  if (o.army) for (const id of needs.army[o.army] ?? []) out.add(id);
+  return out;
+}
