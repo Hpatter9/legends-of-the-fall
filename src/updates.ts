@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.764.0',
+    date: '2026-12-16',
+    title: 'Painted magic',
+    notes: ['All 70 hero ultimates have painted wind-ups, strikes and fading trails.', '35 of the king\'s spells are painted anew: chain lightning, walls of fire, ice spires, gales, meteors, mirages, quakes and sunbeams among them.', 'Critical hits flash with a painted cut, and Meteor Swarm\'s rock now falls through the show and lands with the blow.'],
+  },
+  {
     version: '0.763.0',
     date: '2026-12-12',
     title: 'The road painted',
