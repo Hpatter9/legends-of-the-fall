@@ -1,0 +1,150 @@
+// LONG-ROAD 5 (docs/notes/long-road-5.md): the road keeps going past its waystones (a checkpoint, no card), and a waystone is a real save
+// point (its snapshot taken up again exactly).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { finish, type Run } from '../src/sim/run';
+import { newCastle } from '../src/sim/castle';
+import { newMeta } from '../src/sim/meta';
+import { passWaystone, startRoad, walkOn } from '../src/sim/road';
+import { hasStone, loadStone, saveStone, stonesSaved, STONES_KEY } from '../src/sim/roadStones';
+import { CHECKPOINT_LINE, checkpointWords, lossChoices, passedLines, roadStarts } from '../src/roadRules';
+import { nextNotice, oweWaystone, readNotices, writeNotices, type Notice } from '../src/noticeRules';
+import { SAVE_KEYS } from '../src/settings';
+
+const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
+
+/** A storage in memory. */
+function mem(): Storage & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    get length() {
+      return data.size;
+    },
+    clear: () => data.clear(),
+    getItem: (k: string) => data.get(k) ?? null,
+    key: (i: number) => [...data.keys()][i] ?? null,
+    removeItem: (k: string) => void data.delete(k),
+    setItem: (k: string, v: string) => void data.set(k, String(v)),
+  };
+}
+
+/** A road run that has just won stretch `leg`'s last boss, holding some heroes, gold, a Boon and runes' worth of state. */
+function clearedStretch(leg: number): Run {
+  const run = startRoad(PARTY, newCastle(), 11, leg - 1);
+  run.gold = 777;
+  run.relics = ['voidShard'];
+  run.roster = [{ id: 1, kind: 'knight', grade: 3 } as Run['roster'][number], { id: 2, kind: 'cleric', grade: 2 } as Run['roster'][number]];
+  run.squad = [1, 2];
+  run.lives = 6;
+  run.stage = 10;
+  finish(run, true, 3);
+  return run;
+}
+
+test('a stretch’s last boss clears the stretch; walking on is the next stretch’s first stage, everything held, the lives refilled', () => {
+  const run = clearedStretch(3);
+  assert.equal(run.cleared, true);
+  walkOn(run);
+  assert.deepEqual([run.mode?.kind === 'road' && run.mode.leg, run.stage, run.cleared, run.over, run.lives], [4, 1, false, false, 0]);
+  assert.equal(run.relics?.[0], 'voidShard');
+  assert.equal(run.roster.length, 2);
+  assert.ok(run.gold >= 777);
+});
+
+test('the snapshot round trip: a waystone keeps the run as it walked on past it, taken up again exactly; the latest kept for each', () => {
+  const store = mem();
+  const run = walkOn(clearedStretch(2));
+  assert.equal(saveStone(2, run, store), true);
+  const kept = JSON.stringify(run);
+  // (the run going on changes nothing kept)
+  run.gold = 1;
+  run.roster.pop();
+  const back = loadStone(2, store)!;
+  assert.ok(back);
+  assert.equal(JSON.stringify({ ...back, relicBook: undefined }), JSON.stringify({ ...JSON.parse(kept), relicBook: undefined }));
+  assert.equal(back.gold, JSON.parse(kept).gold);
+  assert.equal(back.roster.length, 2);
+  assert.deepEqual(back.relics, ['voidShard']);
+  // (each load is a fresh copy)
+  back.gold = 5;
+  assert.notEqual(loadStone(2, store)!.gold, 5);
+  // (the latest for each waystone; another waystone's is its own)
+  const later = walkOn(clearedStretch(2));
+  later.gold = 4242;
+  saveStone(2, later, store);
+  saveStone(5, walkOn(clearedStretch(5)), store);
+  assert.equal(loadStone(2, store)!.gold, 4242);
+  assert.deepEqual(stonesSaved(store), [2, 5]);
+  assert.equal(hasStone(5, store), true);
+  assert.equal(hasStone(3, store), false);
+  assert.equal(loadStone(3, store), null);
+});
+
+test('only a run walked on past that waystone is kept; a broken store is no snapshot', () => {
+  const store = mem();
+  const notWalked = clearedStretch(2);
+  assert.equal(saveStone(2, notWalked, store), false, 'still on the stretch it cleared');
+  assert.equal(saveStone(3, walkOn(clearedStretch(2)), store), false, 'another waystone’s run');
+  store.setItem(STONES_KEY, '{nope');
+  assert.deepEqual(stonesSaved(store), []);
+  store.setItem(STONES_KEY, JSON.stringify({ 2: { roster: 'x' }, x: 1 }));
+  assert.deepEqual(stonesSaved(store), []);
+  assert.equal(loadStone(2, store), null);
+  // (a full storage keeps nothing and says so)
+  const full = { getItem: () => null, setItem: () => { throw new Error('full'); } };
+  assert.equal(saveStone(2, walkOn(clearedStretch(2)), full), false);
+  // (exported with the save)
+  assert.ok(SAVE_KEYS.includes(STONES_KEY));
+});
+
+test('the ways onto the road: a waystone with its snapshot is the run as it stood; an old save’s, with none, hires with its gold', () => {
+  const m = newMeta(1);
+  m.longRoad = { best: 31, paid: 3 };
+  const w = (saved: number[]) => roadStarts(m, null, null, saved).find((s) => s.id === 'waystone')!;
+  assert.equal(w([3]).line, CHECKPOINT_LINE);
+  assert.match(w([]).line, /A fresh warband · [\d,]+ gold to hire with/);
+  assert.match(w([1, 2]).line, /A fresh warband/, 'another waystone’s snapshot is not this one’s');
+  assert.equal(lossChoices(m, [3]).find((s) => s.id === 'waystone')!.line, CHECKPOINT_LINE);
+  // (the map's pick of an earlier waystone with its own snapshot)
+  assert.equal(roadStarts(m, null, 2, [2]).find((s) => s.id === 'waystone')!.from, 2);
+  assert.equal(roadStarts(m, null, 2, [2]).find((s) => s.id === 'waystone')!.line, CHECKPOINT_LINE);
+  // ("Start from the beginning" stays as it is)
+  assert.match(roadStarts(m, null, null, [3]).find((s) => s.id === 'beginning')!.line, /Stage 1 · \d+ gold/);
+});
+
+test('no card at a waystone: the run walks straight on with a checkpoint banner, and what it paid is owed to the camp', () => {
+  const m = newMeta(1);
+  const pay = passWaystone(m, 1);
+  const w = checkpointWords(pay);
+  assert.equal(w.title, 'Checkpoint reached · Waystone 1');
+  assert.match(w.line, /stones · [\d,]+ crowns.*run saved · lives refilled/);
+  assert.match(checkpointWords({ ...pay, paid: false }).line, /your run is saved here/);
+  // (owed once a waystone, latest pay, in order; told on the main menus only, by QUIET-NOTICES)
+  let q: Notice[] = [];
+  q = oweWaystone(q, pay);
+  q = oweWaystone(q, passWaystone(m, 2));
+  q = oweWaystone(q, { ...pay, paid: false });
+  const n = q.find((x) => x.kind === 'waystones') as Extract<Notice, { kind: 'waystones' }>;
+  assert.equal(q.length, 1);
+  assert.deepEqual(n.pays.map((p) => p.n), [1, 2]);
+  assert.equal(n.pays[0].paid, false, 'the latest pay for a waystone');
+  assert.equal(nextNotice([{ kind: 'built', site: 'barracks', level: 2 } as Notice, ...q])?.kind, 'waystones');
+  // (kept on the device and read back)
+  const store = mem();
+  writeNotices(store, q);
+  assert.deepEqual(readNotices(store), q);
+  store.setItem('legends.notices', JSON.stringify([{ kind: 'waystones', pays: [] }, { kind: 'waystones', pays: [{ n: 'x' }] }]));
+  assert.deepEqual(readNotices(store), []);
+  // (the camp's card lists what each paid; the run being saved is said once, on the card)
+  assert.ok(passedLines(pay).every((l) => !/start from stage|lives are refilled/i.test(l)));
+  assert.match(passedLines(pay)[0], /^Reward: /);
+  // (the page: the waystone's own card is gone; the run walks on once the stretch is settled, and its snapshot is kept)
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.doesNotMatch(main, /showWaystone\(/);
+  assert.match(main, /walkOn\(run\);\s*saveStone\(this\.roadPay\.n, run\);/);
+  assert.match(main, /oweWaystone\(q, pay\)/);
+  assert.match(main, /showCheckpoint\(this\.roadPay\)/);
+  assert.match(main, /const kept = s\.id === 'waystone' \? loadStone\(s\.from\) : null;\s*if \(kept\) return this\.startRun\(kept\);/);
+});

@@ -143,3 +143,23 @@
    waystone's moment, the width of the card's body over what it paid */
 .hm-battle .cpRoadSlot .cpRoadSign.painted { width: auto; image-rendering: auto; }
 .roadStoneCard .roadArrival { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 2px solid rgb(201 162 90 / 0.6); box-shadow: 0 2px 8px #000a; margin: 0 0 8px; }
+
+/* LONG-ROAD 5: the checkpoint banner as the run walks straight on past a waystone (`roadView.ts` `showCheckpoint`): the lit waystone over
+   a gilded line, rising in, holding and fading by itself (CHECKPOINT_MS, 3.6 s); no tap is taken; still for reduced motion */
+#roadCheckpoint { position: fixed; left: 50%; top: 24%; z-index: 60; transform: translateX(-50%); width: min(92vw, 380px); box-sizing: border-box;
+  display: grid; justify-items: center; gap: 4px; padding: 14px 16px 12px; pointer-events: none; text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, rgb(48 36 18 / 0.92), rgb(18 14 10 / 0.88) 70%); border: 2px solid #c9a25a; border-radius: 10px;
+  box-shadow: 0 0 0 1px #00000088, 0 6px 22px #000c, 0 0 28px rgb(255 196 92 / 0.35); animation: rcpIn 3.6s ease-out both; }
+#roadCheckpoint .rcpStone { width: 56px; height: 84px; background: center / contain no-repeat; filter: drop-shadow(0 0 12px rgb(255 206 110 / 0.85)); }
+#roadCheckpoint .rcpStone:not([style]) { display: none; }
+#roadCheckpoint b { font: 400 21px/1.15 var(--display); letter-spacing: 0.02em; color: #f2dc9f; text-shadow: 0 2px 0 #000, 0 0 14px rgb(255 190 90 / 0.6); }
+#roadCheckpoint small { font: 400 13px/1.35 var(--body); color: #e8dcc0; }
+@keyframes rcpIn {
+  0% { opacity: 0; transform: translate(-50%, 18px) scale(0.92); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+  20% { transform: translate(-50%, 0) scale(1); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+@media (prefers-reduced-motion: reduce) { #roadCheckpoint { animation: none; } }
+.roadStoneCard .roadStoneHead { color: #f2dc9f; margin-top: 6px; }
