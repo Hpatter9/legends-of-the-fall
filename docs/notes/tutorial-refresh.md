@@ -52,7 +52,7 @@ lines name. Every point and target was checked to be on the page still (a test n
   `art-source/eidolon-riders/` and not yet cut for the game.
 
 **Checked and left:** the pause, the daily, the Castle, the Nemesis War, duels, second skills, Auto place, summoning, the Dark Council,
-hunts, spare or slay, the tiers, the Hall of Heroes (since 0.698 on the Castle tab), the Weekly Trial and the Shop. The battle vistas
+hunts, spare or slay, the tiers, the Hall of Heroes (since 0.698 on the Castle tab), the Weekly Trial (gone since TRIAL-GONE) and the Shop. The battle vistas
 (0.697) and the falls (0.699) are looks only, with nothing to teach. The ids of changed tutorials are kept, as saves record them (the Hero
 Field's is still `tavern`).
 

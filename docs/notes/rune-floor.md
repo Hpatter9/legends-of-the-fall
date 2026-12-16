@@ -19,7 +19,7 @@ The owner: "i want at least 1 rune to drop a wave. and 2 per boss".
 
 It applies wherever runes already drop, which is every run that has a rune bag:
 
-- **Army runs, the daily, the Weekly Trial, quest battles and the Warchief's Muster:** all settle through `finish` in `run.ts`. A duel won on
+- **Army runs, the daily, quest battles and the Warchief's Muster (and the Weekly Trial until TRIAL-GONE):** all settle through `finish` in `run.ts`. A duel won on
   a wave is that wave won.
 
 ## The draws
@@ -72,7 +72,7 @@ retune: weaker level I runes, the floor only from wave 2, or foes answering.
 
 - **`test/rune-floor.test.ts` (new):**
   - the floor's numbers;
-  - for four armies, the daily, the Weekly Trial, a quest battle and a muster, every wave plays: one rune at least on an ordinary wave, two on
+  - for four armies, the daily, a quest battle and a muster (the Weekly Trial too until TRIAL-GONE), every wave plays: one rune at least on an ordinary wave, two on
     a boss's, none on the last;
   - the floor's runes: level I, from their own source, the same for a seed, none past the floor, none without a bag, and `floorRunes` reads
     no fight stream;

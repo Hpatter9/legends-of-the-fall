@@ -11,7 +11,7 @@ and every source, the War Council's sockets, the Reliquary and the Relic Altar.
 - **The twenty** are in `KEPT`, each with its name, rarity, lore and numbers at rank I and rank V. Ranks II to IV step evenly between
   them (`rankValue`). The card's words are `keptRule`, which reads those same numbers, so the card never disagrees with the rule.
 - **A run carries a loadout**: the three relics set and their ranks, snapshotted as it starts (`Run.keptRelics`, `loadoutOf`, in
-  `main.ts`'s `startRun`). This applies to the modes that take the party: armies, the Daily, the Weekly Trial, quests and the Muster
+  `main.ts`'s `startRun`). This applies to the modes that take the party: armies, the Daily, quests and the Muster (and the Weekly Trial until TRIAL-GONE)
   (`keptMode`). Its fights get it through `Stage.keptRelics`.
 - **The fight's hooks** each do nothing unless the fight carries relics (`Battle.keptRelics`, `Battle.kr`):
 

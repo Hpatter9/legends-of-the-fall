@@ -1,6 +1,6 @@
 // KING-FIRST 2 (docs/design/king-first.md section 6; docs/notes/king-first-2.md): the king's level. The save's crown levels up, one level for
 // every king (the owner's yes: the level is shared, each king has its own tree), from waves won, the king's own casts that hit or helped, first
-// clears, the Daily and the Weekly Trial. Each level from the second gives a skill point, and each army's first Normal clear one more (the
+// clears and the Daily. Each level from the second gives a skill point, and each army's first Normal clear one more (the
 // design's Renown); the tree that spends them is phase 3.
 //
 // Pure rules: no Pixi, no DOM, no randomness.
@@ -85,11 +85,10 @@ export const AUTO_SHARE = 1 / 3;
 /** A cast of the king's that hit a foe or helped a hero pays this, at most `CASTS_PAID` a wave. */
 export const CAST_XP = 1;
 export const CASTS_PAID = 4;
-/** The lumps: an army's first clear on Normal and on Hard, the Daily's first clear of a date, and each Weekly Trial tier reached. */
+/** The lumps: an army's first clear on Normal and on Hard, and the Daily's first clear of a date. */
 export const FIRST_CLEAR_XP = 100;
 export const HARD_CLEAR_XP = 150;
 export const DAILY_XP = 50;
-export const TRIAL_TIER_XP = 40;
 
 export interface WaveXp {
   won: boolean;

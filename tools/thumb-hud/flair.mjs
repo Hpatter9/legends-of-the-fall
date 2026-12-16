@@ -18,7 +18,7 @@ const KINDS = {
   sea: 'kraken', star: 'sage', dragon: 'dragoon', stone: 'juggernaut', dark: 'tyrant',
 };
 const ONLY = process.env.FAMILIES ? process.env.FAMILIES.split(',') : Object.keys(KINDS);
-const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop'];
+const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'shop'];
 const QUIET = '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, .toast, .coach, #coach, .risePlate, .rise, #risePlates, .rp, [class*=rise], [class*=Rise] { display: none !important; }';
 
 const srv = serve('out/web', PORT);

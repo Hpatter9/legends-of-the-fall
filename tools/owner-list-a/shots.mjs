@@ -23,7 +23,7 @@ const AFTER = TAG === 'after';
 mkdirSync(OUT, { recursive: true });
 
 const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
-const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop', 'quests', 'eidolonMarks', 'decree'];
+const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'shop', 'quests', 'eidolonMarks', 'decree'];
 const ARMIES_WON = Object.fromEntries(['orcs', 'undead', 'beasts'].map((id) => [id, { waves: 15, best: 15, won: 15, clears: 1, stars: { 0: 3 }, met: { 0: 255, 1: 255, 2: 255, 3: 255, 4: 255 } }]));
 const RELIQUARY = { ranks: { squireSignet: 2, barracksQuilt: 1, scribeInkwell: 3, scoutLedger: 1, runeLoupe: 2, heraldHorn: 1, weakCodex: 1, phoenixFeather: 1 }, shards: { astroLens: 4, graveBell: 2 }, set: ['scoutLedger', 'squireSignet', 'phoenixFeather'], pulls: 7, draws: 0, seen: { squireSignet: 2, barracksQuilt: 1, scribeInkwell: 3, scoutLedger: 1, runeLoupe: 2, heraldHorn: 1, weakCodex: 1, phoenixFeather: 1 } };
 const STASH = [3, 5, 10].map((at, i) => ({ army: 'beasts', at, tier: 0, seed: 11 + i }));

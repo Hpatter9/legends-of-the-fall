@@ -31,7 +31,7 @@ export function dayName(date: number): string {
 }
 
 /** Show the start card for a date: `go` starts the run (a replay of a played date is practice), `back` closes the card. LOOSE-ENDS: the
- *  standard ornate card (a sheet over the camp, as the Weekly Trial's is), Close and Fight!; the run starts only on Fight!. */
+ *  standard ornate card (a sheet over the camp), Close and Fight!; the run starts only on Fight!. */
 export function showDailyStart(m: Meta, date: number, go: (auto?: number) => void, back: () => void): void {
   const played = (m.daily[String(date)]?.plays ?? 0) > 0;
   const boss = UNITS[dailyBoss(date)];

@@ -1,7 +1,7 @@
 # ART-FINAL: the last of the art in the game
 
 The art of PR #704 wired, as [art-remaining-wiring.md](art-remaining-wiring.md) and
-[weekly-trial-art-prompts.md](weekly-trial-art-prompts.md) say. The pictures are in `docs/samples/art-final/`, at 393 x 852:
+the Weekly Trial's prompts (since removed with it, [trial-gone.md](trial-gone.md)) said. The pictures are in `docs/samples/art-final/`, at 393 x 852:
 - `node tools/art-final/shots.mjs`;
 - Duchess by `OUT=docs/samples/art-final node tools/round4-wire/shots.mjs`.
 
@@ -52,12 +52,4 @@ The round-4 redos, checked in the camp at 393 x 852 (`camp-duchess-close.png`: p
 
 ## The Weekly Trial's medallion
 
-`art-source/weekly-trial/trial-medallion.png` is cut as the single medallions are (`tools/painted-buttons/cut.py`'s steps: trimmed to
-its paint, squared, 96 px) to `src/art/ui/buttons/trial.webp`.
-
-It is named in `PB_ICONS` (`trialMedal: ['trial']`) and used in place of the trophies' medallion it borrowed:
-- the camp's Trial plaque (`home.ts`);
-- the Trial's card (`trialView.ts`);
-- the Trial's tutorial (`tutorialRules.ts`).
-
-The service worker lists every file under `ui/buttons/` already. **Shown:** `camp-trial.png`.
+Gone with the Weekly Trial (TRIAL-GONE, `trial-gone.md`): its medallion, its source painting and its prompts were removed.

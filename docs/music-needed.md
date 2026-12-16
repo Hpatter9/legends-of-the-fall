@@ -59,7 +59,7 @@ Priority 1: heard all the time; 2: heard often; 3: heard now and then.
 
 ### Hold the Line (Battle) (`battle`, priority 1)
 
-- **Plays:** Every fight: every wave of an army run, the Daily, the Weekly Trial, a quest. It plays on unbroken from wave to wave and through the breaks between them.
+- **Plays:** Every fight: every wave of an army run, the Daily, a quest. It plays on unbroken from wave to wave and through the breaks between them.
 - **Mood:** Driving, heroic, under pressure: the party holding the line. Exciting but never shrill: it sits under the fight's own sounds for minutes at a time.
 - **Brief:** Heroic, relentless battle music under pressure: unison horns and trombones over a galloping low-string ostinato, taiko and timpani, choir stabs. Around 120 to 140 BPM, minor, high and even energy with no quiet middle (it plays for minutes under the fight).
 - **Length:** loops (any length from about 1:15: the game cuts its own loop).

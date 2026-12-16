@@ -4,8 +4,8 @@ import { drawKingBadge } from './kingBadge';
 import { kingProgress } from './sim/king';
 import { kingView } from './kingView';
 import { saveMeta } from './sim/meta';
-import { trialDayKey } from './trialClock';
-import { trialWeekOf } from './sim/trial';
+import { weekDayKey } from './weekClock';
+import { weekOf } from './sim/traders';
 import { onSettings, settings, saverOn } from './settings';
 import { spellbookView } from './spellbook';
 import { menuWell } from './ornateMenu';
@@ -51,7 +51,7 @@ export class Library {
       if (badge) drawKingBadge(badge, this.meta!, settings().ruler);
     },
     ruler: () => settings().ruler,
-    week: () => String(trialWeekOf(trialDayKey())),
+    week: () => String(weekOf(weekDayKey())),
   });
   private running = false;
 

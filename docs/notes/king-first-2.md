@@ -19,7 +19,7 @@ points (and the three slots and the old marks' refund) is phase 3; until then th
   | An auto-replayed wave | a third of the wave, no casts |
   | An army's first clear | 100 on Normal, 150 on a harder tier |
   | The Daily's first clear of a date | 50 |
-  | Each Weekly Trial reward tier reached | 40 |
+  | Each Weekly Trial reward tier reached | 40 (gone with the Trial, TRIAL-GONE) |
 
   A lost wave pays nothing. Quest battles settle through the same code, so their waves pay too.
 - **Skill points** (`kingPoints`): level - 1, plus one for each army cleared on Normal (the design's Renown): 38 at most today.

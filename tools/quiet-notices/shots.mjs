@@ -21,7 +21,7 @@ const SIZES = process.env.SIZES ? ALL.filter(([w]) => process.env.SIZES.split(',
 mkdirSync(OUT, { recursive: true });
 
 const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
-const TUTORIALS = ['pause', 'decree', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'eidolonMarks', 'ultimates', 'autoPlace', 'tavern', 'quests', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop', 'relics', 'recruit', 'warband', 'mana', 'kingSpells', 'runes'];
+const TUTORIALS = ['pause', 'decree', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'eidolonMarks', 'ultimates', 'autoPlace', 'tavern', 'quests', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'shop', 'relics', 'recruit', 'warband', 'mana', 'kingSpells', 'runes'];
 /** A save with three armies cleared, the Sanctum and the Hall standing, the Mage Tower at `tower`, and `works` going up. */
 const save = (tower, works) => ({
   seed: 7, crowns: 6000, stones: 0, unlocked: PARTY, party: PARTY, xp: Object.fromEntries(PARTY.map((k) => [k, 40000])), bestStage: 10,
