@@ -1,7 +1,7 @@
 // WAVE-DELAY (docs/notes/wave-delay.md): what stops a fight in the middle of a wave, how often and for how long. The owner: "There is
 // still a lot of delay in the combat waves. It seems to be more often for a shorter delay. The same as before but during waves now too."
 //
-//   npm run web && node tools/wave-delay/delays.mjs [--waves 12] [--configs auto1,auto2,hand1,hand2] [--real] [--cpu 4] [--horn]
+//   npm run web && node tools/wave-delay/delays.mjs [--waves 12] [--configs auto1,auto2,hand1,hand2] [--real] [--cpu 4] [--horn] [--road 12]
 //
 // Each config is its own page at 393x852 playing whole runs the way a player does, with five heroes past level 30:
 //   auto1, auto2   both Auto switches on (the ultimates and the king's spells), at x1 and x2
@@ -37,6 +37,9 @@ const BOSS = args.includes('--boss');
 const entrances = [];
 const CPU = Number(opt('--cpu', REAL ? '4' : '1'));
 const HORN = args.includes('--horn');
+/** LONG-ROAD 5: `--road <stretch>` plays the Long Road's stretch instead of the armies, its last three waves (its crowds: 30 foes on a
+ *  boss's wave from stretch 10), on the army's big map. */
+const ROAD = Number(opt('--road', '0'));
 /** `--work`: the stepped clock, with every frame drawn and its own work timed (the frame and its drawing, on this machine's CPU: a
  *  phone's is four to six times slower); a frame whose work is over `WORK_MS` in a fight is kept, with the pictures handed to the
  *  graphics card in it and what the atlas book held before and after. */
@@ -233,10 +236,12 @@ async function play(config) {
         g.closeResult?.();
         if (g.meta.eidolons) Object.assign(g.meta.eidolons, { horn: 1000, confirmed: true });
         const r = JSON.parse(JSON.stringify(g.run));
-        Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+        Object.assign(r, { seed: o.seed, mode: o.road ? { kind: 'road', leg: o.road, from: o.road - 1 } : { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+        // (LONG-ROAD 5: a road stretch's land is its own)
+        if (o.road) delete r.area;
         document.getElementById('home').hidden = true;
         g.startRun(r);
-      }, { party, army: ARMIES[n % ARMIES.length], stage: BOSS ? [15, 8][n % 2] : 6 + ((n * 5) % 14), seed: 1000 + Math.floor(rnd() * 1e6) });
+      }, { party, army: ARMIES[n % ARMIES.length], road: ROAD, stage: ROAD ? [10, 9, 8][n % 3] : BOSS ? [15, 8][n % 2] : 6 + ((n * 5) % 14), seed: 1000 + Math.floor(rnd() * 1e6) });
       n++;
       await page.waitForTimeout(REAL ? 800 : 150);
     }

@@ -20,6 +20,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
+| 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -28,6 +29,50 @@ Every other request has landed and is wired in (the last, PR #900, the Long Road
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)
+
+**1. A Boon card's frame, an Eidolon's hoard**
+
+```
+Paint an empty card frame for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/long-road-5), for a Boon from an
+Eidolon's hoard: a tall playing-card frame of dark aged bronze with fine engraved filigree, a narrow inner bevel, small rivets at the
+four corners and a faint violet-silver sheen along the edges (the card is tinted to each Eidolon's colour in the game, so keep the metal
+fairly neutral). The middle is fully transparent: only the frame is painted, about 28 px thick on every side, with the corners ornate and
+the long edges plain enough to stretch. Look at src/art/ui/page.png and docs/samples/road-boons/pick-393.jpg for the game's look. Output
+art-source/long-road/boon-frame-eidolon.png, 256 x 384, transparent background. Hand-painted, crisp edges, no text.
+```
+
+**2. A Boon card's frame, a Storied Boon**
+
+```
+Paint an empty card frame for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/long-road-5), for a Storied Boon, the
+rarest kind: the same shape and thickness as a hoard's frame (a tall playing card, about 28 px of frame on every side, the middle fully
+transparent), but in bright polished gold with raised laurel and crown ornament at the corners, small set gems (one ruby at the top, one
+sapphire at the foot) and a warm glow at its edges, so it stands out beside the bronze ones at a glance. The long edges plain enough to
+stretch. Look at src/art/relics/stormRing.webp and src/art/relics/voidLens.webp for the gold and gems. Output
+art-source/long-road/boon-frame-storied.png, 256 x 384, transparent background. Hand-painted, crisp edges, no text.
+```
+
+**3. The king's seal**
+
+```
+Paint the king's seal for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/long-road-5): a round wax seal of deep
+crimson red, its edge pooled and uneven as poured wax is, pressed with the keep's crest (a crowned shield with crossed swords, as in
+src/art/ui/battle-crest.png) in relief, a little gold leaf caught in the wax, lit warmly from the top left with a soft shadow under it. Seen
+straight on. The chosen Boon is swept into it, so it reads as the king's own mark. Output art-source/long-road/king-seal.png, 256 x 256,
+transparent background outside the seal. Hand-painted, crisp edges, no text.
+```
+
+**4. The Boon pick's backdrop**
+
+```
+Paint a tall backdrop for the Boon pick in Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/long-road-5), a full
+phone screen held upright: a dark war tent at night after a battle, seen from inside, a heavy table in the lower half lit by a single
+lantern, spoils and a velvet cloth laid on it, banners and shadow above, the middle third left dim and empty so three cards and their words
+read clearly over it. Deep browns, crimson and gold, low contrast in the middle. Output art-source/long-road/boon-backdrop.png, 1024 x
+1792, opaque. Hand-painted, no text.
+```
 
 **KING-FIRST's 45 royal spells, painted** (eight sheets, one a school; references: `src/art/fx/painted-magic.webp`, `src/art/fx/painted-fields.webp`, `art-source/battle-effects/storm.png`).
 

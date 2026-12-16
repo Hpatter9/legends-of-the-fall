@@ -45,13 +45,17 @@ claimed. The next one shows what it will pay. The player's furthest stage carrie
 the bench between stages. The army ahead is named with its Weak to and Resists. A boss stage gets the usual boss entrance, and the
 land's traps and terrain are part of it.
 
-**A waystone.** Winning stage 10, 20, 30... plays a short beat: the stone lights, its reward drops in (stones, crowns, sometimes a hero's
-shards or a tome), and the card reads "Waystone reached: you can start from stage 31 any time". The run's lives refill to ten. The
-player then either walks on with the same warband, or goes back to camp, and the run is saved.
+**A waystone.** (LONG-ROAD 5, the owner: "The endless run needs to just keep going, no asking about breaks every 10 levels. Just a
+checkpoint reached kind of thing.") Winning stage 10, 20, 30... pays the waystone (stones, crowns, sometimes a hero's shards, a tome or a
+prize) and the run walks straight on: the wave's card says "Walk on (stage 31)", and a grand banner, "Checkpoint reached · Waystone 3",
+rises over the next stretch's first board and fades by itself. The run's lives refill to ten. No card asks anything; what the waystone
+paid is told at the camp in one card (QUIET-NOTICES: never mid-run). The player can still leave from the run's own Home.
 
-**A loss.** When the stretch's ten lives are gone, the loss card offers "Restart from stage 31" (a fresh warband, the budget shown:
-"3,600 gold to hire with"), "Start from the beginning" or "Back to camp". Both kinds of restart can also be chosen later from the road
-map.
+**A loss.** When the stretch's ten lives are gone, the loss card offers "Restart from stage 31", "Start from the beginning" or "Back to
+camp". Since LONG-ROAD 5 a waystone is a real save point: the restart takes the run up exactly as it stood when it passed the waystone
+(the same heroes with their levels, ranks and runes as worn, the same bag, Boons, gold and lives), with no party to pick. A waystone an
+old save passed before this has no snapshot, and its restart is a fresh warband with the stage's budget ("3,600 gold to hire with"), as
+before. Both kinds of restart can also be chosen later from the road map.
 
 **The next day.** Nothing expires. The road is where the player left it. The camp's plate shows the best stage. A player who levelled
 their heroes or built a castle level overnight usually gets one stretch further. That is the loop: weeks of growth, a little further
@@ -79,8 +83,8 @@ A new mode, `{ kind: 'road'; leg: number }`, gets its own save slot (`legends.ro
 lives carry from stage to stage, exactly as in an army run. Passing a waystone does three things:
 
 - it refills the lives to ten;
-- it saves the run;
-- it lets the player walk on with the same warband and gold.
+- it saves the run, and (LONG-ROAD 5) keeps it as the waystone's snapshot to start again from (`roadStones.ts`, the latest for each);
+- the run walks straight on with the same warband and gold (LONG-ROAD 5: no card asks).
 
 So a strong run can go several stretches without stopping, but a loss only ever costs the current stretch. That is what makes the
 waystones feel like save spots.
@@ -114,7 +118,14 @@ the nine lands it adds the tiers' escorts and speed:
 | 1 | 1 to 90 | none | ×1 |
 | 2 | 91 to 180 | +1 | ×1.05 |
 | 3 | 181 to 270 | +2 | ×1.1 |
-| 4 and on | 271 onwards | +3 (the most the field holds comfortably) | ×1.15 |
+| 4 and on | 271 onwards | +3 | ×1.15 |
+
+**Crowds (LONG-ROAD 5, the owner: "I want it on the bigger maps like the army runs so we can have more opponents. I want there to be up to
+30 people on some waves").** A stretch is fought on its army's own big map (`scenario.ts`, 14 by 18 sections with the march between them,
+as the army runs are: `ROAD_MAPS`), and each wave's band grows with the road: 15% of its own count a stretch, a quarter more on the last
+three waves and a half more on a boss's wave, never past 30 (`ROAD_CROWD`, `roadCrowd`). A boss's wave first reaches 30 at stretch 10
+(stage 100); by stretch 19 most waves do. The band's strength stays where the curve puts it: the foes added are thinner (`Wave.thin`), the
+boss keeps its own. A crowd too big for the foes' three rows stands in the next free rows behind them.
 
 **Traps and terrain.** LIVING-FIELDS' `hazardLevel` is used with the stretch's stage and the lap as the tier, so traps thicken each lap.
 LAND-TERRAIN's floods apply by land, as everywhere.
@@ -299,9 +310,9 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
   - `stones`: the waystones already paid, as the highest waystone number paid (one number, since they are paid in order).
 - **The run** sits in its own slot, `legends.road`, as an ordinary `Run` with `mode: { kind: 'road', leg }` and the stage it started
   from. It is added to `SAVE_KEYS`, so it is exported and wiped with the rest.
-- **What a waystone stores:** only its stage number, reached or not. A restart is a fresh start, and its budget comes from the formula,
-  so nothing else is kept. (A "restart with the same five heroes" button could read the run's last party from the slot, if the owner
-  wants it.)
+- **What a waystone stores:** its stage number, reached or not, and (LONG-ROAD 5) the run as it walked on past it, under
+  `legends.roadStones` (one snapshot a waystone, the latest kept; in `SAVE_KEYS`). A restart takes the snapshot up; a waystone with none
+  (an old save's) restarts fresh with the formula's budget.
 - The old endless mode's slot is settled on its own (`standGone.ts`); the road does not read it.
 
 ## 7. Building it, in slices
@@ -319,6 +330,9 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
    titles and medals. `unlock-pace` moved over to the road's stones.
 4. **Polish, if wanted.** Per-stage crowns for a first reach beyond the record, a Boon at each mid-boss (decision 7), and the "same five"
    restart.
+5. **LONG-ROAD 5 (the owner's list).** Waystones as checkpoints the run walks straight past, with a banner and the camp's card; a
+   waystone's snapshot as the restart; the Boon pick as a full-screen moment; the armies' big maps and crowds of up to 30
+   (`docs/notes/long-road-5.md`).
 
 ## 8. Decided (the owner's answers)
 
@@ -327,7 +341,8 @@ a locked hero the player has begun, else a random locked one. The tomes are a ra
    stage on its plate.
 3. **When it opens:** at **15 army stars** (not 3). It goes through the game's unlock notices, which follow QUIET-NOTICES (never during a
    run).
-4. **Walking on past a waystone** keeps the warband and gold; the lives refill.
+4. **Walking on past a waystone** keeps the warband and gold; the lives refill. Since LONG-ROAD 5 nothing asks: the run walks straight
+   on, and a restart from a waystone is the run as it stood there.
 5. **XP on the road:** yes, at the army's own rate (`armyXpShare` for the stretch's army), so it is no faster than fighting the armies.
 6. **The same road for everyone:** one fixed seed, its own side streams.
 7. **Boons:** none in slice 1; since ROAD-BOONS a pick of three after each mid-boss (`src/sim/roadBoons.ts`, `docs/notes/road-boons.md`).

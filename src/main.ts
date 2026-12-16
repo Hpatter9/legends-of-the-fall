@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot` as `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -112,7 +112,7 @@ import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
-import { oweBuilt, oweGate, oweRelics, oweRoad, oweSpells } from './noticeRules';
+import { oweBuilt, oweGate, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
@@ -152,7 +152,8 @@ import { startMuster } from './sim/muster';
 import { offerBoons } from './sim/roadBoons';
 import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
-import { openRoadPage, showRoadLoss, showRoadOpen, showWaystone } from './roadView';
+import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
+import { loadStone, saveStone } from './sim/roadStones';
 import { roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
@@ -2017,6 +2018,8 @@ class Game {
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
       // (LONG-ROAD 3: a relic given as the camp opened (a Unique's feat, Gravesong's for an old save): its reveal, in its turn)
       if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
+      // (LONG-ROAD 5: the waystones a run walked straight on past, and what each paid)
+      if (n.kind === 'waystones') return void showWaystones(n.pays, done);
       showBuilt(n.site, n.level, done);
     },
   });
@@ -2655,7 +2658,8 @@ class Game {
     if (this.auto || !this.scenesOn() || !board?.landmark) { this.destinationReveal = null; return; }
     // (an army road's destination is its final arena: the camera looks it over when the arena itself is reached, not from the approach)
     if (board.tiles.some((t) => t.scene) && !board.pieces?.length) { this.destinationReveal = null; return; }
-    const key = `${this.run.seed}:${this.run.mode?.kind === 'army' ? this.run.mode.scenario : ''}`;
+    // (LONG-ROAD 5: by the fights' seed, so each road stretch's big map has its own reveal; an army's is the run's own seed)
+    const key = `${fightSeedOf(this.run)}:${this.run.mode?.kind === 'army' ? this.run.mode.scenario : ''}`;
     if (this.destinationsSeen.has(key)) return;
     this.destinationsSeen.add(key);
     if (!section) return;
@@ -4323,8 +4327,8 @@ class Game {
     });
   }
 
-  /** Set out on the road: carry on the run saved, or a fresh warband from a waystone (its gold budget) or from the beginning, the party
-   *  picked first. */
+  /** Set out on the road: carry on the run saved, or from a waystone (LONG-ROAD 5: its snapshot, the run as it stood there; an old save's
+   *  waystone with none, a fresh warband with its gold budget) or from the beginning, the party picked first. */
   private setOutOnRoad(s: RoadStart): void {
     if (s.id === 'continue') {
       const saved = loadSlot('road');
@@ -4334,30 +4338,18 @@ class Game {
       this.placed.clear();
       return this.newBattle();
     }
+    // (LONG-ROAD 5: a waystone with its snapshot takes the run up exactly as it stood there: no party to pick, the same heroes)
+    const kept = s.id === 'waystone' ? loadStone(s.from) : null;
+    if (kept) return this.startRun(kept);
     this.party.open('start', () => this.startRun(startRoad(this.meta.party, this.meta.castle, clockSeed(), s.from)));
   }
 
-  /** LONG-ROAD: a road run has ended: a waystone reached (its card: walk on with the warband, or home with the run saved walked on), or the
-   *  run stopped (the loss card: restart from the waystone with a fresh warband, from the beginning, or home). */
+  /** LONG-ROAD: a road run has stopped (LONG-ROAD 5: a waystone no longer ends it): the loss card, to restart from the waystone (the run as
+   *  it stood there), from the beginning, or home. */
   private roadEnd(): void {
     const run = this.run;
     if (run.mode?.kind !== 'road') return this.goHome();
     this.closeResult();
-    if (run.cleared && this.roadPay) {
-      const pay: WaystonePay = this.roadPay;
-      showWaystone(pay, {
-        walkOn: () => {
-          const next = loadSlot('road') ?? walkOn(run);
-          this.run = next;
-          this.syncPool();
-          this.placed.clear();
-          saveRun(next);
-          this.newBattle();
-        },
-        home: () => this.home.open(`Waystone ${pay.n} reached: your warband waits at stage ${roadStageOf(loadSlot('road') ?? run)}.`),
-      });
-      return;
-    }
     dropSlot('road');
     showRoadLoss(this.meta, roadStageOf(run), { start: (s) => this.setOutOnRoad(s), home: () => this.goHome() });
   }
@@ -4645,6 +4637,11 @@ class Game {
     if (this.run.over) return this.goHome();
     saveRun(this.run);
     this.newBattle();
+    // (LONG-ROAD 5: a waystone passed: its checkpoint banner over the next stretch's first board, once)
+    if (this.roadPay) {
+      showCheckpoint(this.roadPay);
+      this.roadPay = null;
+    }
     if (this.run.boons) this.offerBoonsWhenClear();
     // (an event waits between two fights: its card opens over the new stage's board)
     if (this.run.event) {
@@ -5893,16 +5890,20 @@ class Game {
         if (won) noteRoadStage(this.meta, roadStageOf(run) - (run.cleared ? 0 : 1));
         // (ROAD-BOONS: the stretch's mid-boss won: the pick of three Boons waits on the run)
         if (won) offerBoons(run, boundOf(this.meta));
+        // (LONG-ROAD 5: a waystone is a checkpoint: it pays, the run walks straight on to the next stretch with all it holds, and the run as
+        // it stands is kept as the waystone's snapshot to start again from; what it paid is told at the camp, and a banner marks it now)
         if (run.cleared) {
-          this.roadPay = passWaystone(this.meta, run.mode.leg);
+          const pay = passWaystone(this.meta, run.mode.leg);
+          this.notices.owe((q) => oweWaystone(q, pay));
+          this.roadPay = pay;
           saveMeta(this.meta);
-          saveRun(walkOn(JSON.parse(JSON.stringify(run)) as Run));
         }
       }
       // (RUNE-FLOAT: a rune the wave dropped pops out of the foe whose fall gave it, hangs, floats up and fades)
       this.guard('the rune drop', () => this.popRunes(runesBefore));
       this.gain = run.gold - before;
-      if (won && fixed && !run.cleared && !run.over && !this.auto) this.startWalk(stage);
+      // (LONG-ROAD 5: past a waystone the next stretch is a new land: no march over this one's sections)
+      if (won && fixed && !run.cleared && !run.over && !this.auto && !this.roadPay) this.startWalk(stage);
       const openBefore = army ? ARMIES.filter((a) => armyUnlocked(this.meta, a.id)).map((a) => a.id) : [];
       // (an army pays by wave, and its last boss a clear; any other run pays as it always did)
       // (TIER-CLEARS: on the tier the run is fought on, so a harder tier keeps its own waves won, its clears and its pay)
@@ -5934,7 +5935,8 @@ class Game {
       // (LONG-ROAD: the road pays crowns at its waystones, not by the wave)
       this.crownGain = this.pay ? this.pay.crowns : this.dailyPay ? this.dailyPay.crowns : quest || run.mode?.kind === 'road' ? 0 : earn(this.meta, stage, won, rating.stars);
       // (RUN-GEAR: a run that has ended brings its finds home, once: worn for real, to the stash, the cart or sold)
-      if (run.over) settleFinds(this.meta, run);
+      // (LONG-ROAD 5: a waystone is no end: the run walks on with its finds)
+      if (run.over && !(run.mode?.kind === 'road' && run.cleared)) settleFinds(this.meta, run);
       if (won && !army && !daily && !quest && run.mode?.kind !== 'road') recordStars(this.meta, stage, rating.stars);
       // (QUESTS: the quests this fight completes are told after the achievements' toasts)
       const readyBefore = readyQuests(this.meta);
@@ -6063,6 +6065,12 @@ class Game {
           this.passing ? 'Tap to continue' : undefined,
         );
       }
+      // (LONG-ROAD 5: once the stretch's end is settled (its quests, achievements and card read it as cleared), the run walks on past the
+      // waystone, and is kept as its snapshot)
+      if (this.roadPay && run.mode?.kind === 'road' && run.cleared) {
+        walkOn(run);
+        saveStone(this.roadPay.n, run);
+      }
       saveMeta(this.meta);
       saveRun(run);
       toastAchievements(earned);
@@ -6162,7 +6170,8 @@ class Game {
       // (QUEST-BATTLES: a quest battle's last wave won goes on to its beat; one lost for good is tried again, free, or left)
       if (qrun && run.over && !run.cleared) $('summary').textContent = `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
       $('qbLeave').hidden = !(qrun && run.over && !run.cleared);
-      $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
+      // (LONG-ROAD 5: past a waystone, the run walks straight on)
+      $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
     }
     this.refreshAuto();
     if (b.phase === 'deploy' && !this.auto) tips.atDeploy(n, run.stage, () => this.deployBox(), run.roster.length, block === null);

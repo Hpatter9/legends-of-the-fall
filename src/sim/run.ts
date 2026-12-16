@@ -23,7 +23,7 @@ import { readRunDuel, type RunDuel } from './duel';
 import { dailyArmy } from './daily';
 import { questArmy, questBattleById } from './questBattles';
 import { musterArmy } from './muster';
-import { roadArmy, roadFoeArmy, roadPay, roadSeed, roadStage, roadTrapTier, type RoadMode } from './road';
+import { roadArmy, roadFoeArmy, roadPay, roadSeed, roadStage, roadTrapTier, ROAD_MAPS, type RoadMode } from './road';
 import { SWARM_HP, themeById, themeFx, themeGoalMet, type DailyTheme } from './dailyThemes';
 import { kindsOf } from './traits';
 import { bonusGold, heroBoost, manaRate, moveRate, newCastle, towerMana, type Castle } from './castle';
@@ -537,7 +537,8 @@ export function chainOf(run: Run): Section[] | null {
   if (!army) return null;
   // (a run with no land of its own fights every wave on the one land its seed picks from its army's: `landOf`)
   const area = run.area ?? landOf(army, fightSeedOf(run));
-  const scenario = run.mode?.kind === 'army' ? (run.mode.scenario === 'classic' ? undefined : (run.mode.scenario ?? scenarioForArmy(army.id))) : undefined;
+  // (LONG-ROAD 5: a road stretch is fought on its army's own big map, as the army's runs are)
+  const scenario = run.mode?.kind === 'army' ? (run.mode.scenario === 'classic' ? undefined : (run.mode.scenario ?? scenarioForArmy(army.id))) : run.mode?.kind === 'road' && ROAD_MAPS.on ? scenarioForArmy(roadFoeArmy(run.mode.leg)) : undefined;
   const seed = fightSeedOf(run);
   const key = `${seed}:${army.id}:${area}:${scenario ?? 'standard'}`;
   let c = chains.get(key);
