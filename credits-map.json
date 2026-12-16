@@ -133,6 +133,7 @@
     { "files": "src/art/camp/campfire-*", "record": "**The Battle Overlook's campfire**", "page": "blender" },
     { "files": "src/art/camp/{overlook,camp-war,camp-wild,camp-arcane}.png", "record": "## Battle cliffside overlook", "page": "original-art" },
     { "files": "src/art/camp/{tower,board}.png", "record": "**The camp's places**", "page": "original-art" },
+    { "files": "src/art/camp/{sky,night,cloud?}.png", "record": "**The war camp**", "page": "craftpix-scenery" },
     { "files": "src/art/camp/*", "record": "**The war camp**", "page": "original-art" },
     { "files": "src/art/castle/{smithy,watchtower_grand,hall_of_legends}.png", "record": "**Castle room buildings and room icons**", "page": "original-art" },
     { "files": "src/art/castle/{fountain,bench}.png", "record": "The town square's fountain", "page": "pixellab" },
@@ -174,6 +175,7 @@
     { "files": "src/art/gear/ui/**", "record": "**The seven-slot gear's paintings**", "page": "original-art" },
     { "files": "src/art/gear/*", "record": "**Painted equipment icons**", "page": "original-art" },
     { "files": "src/art/items/*", "record": "**Item icons**", "page": "dawnlike" },
+    { "files": "src/art/equip/*", "record": "**Equipment icons**", "page": "dawnlike" },
     { "files": ["src/art/talent/*", "src/art/twists/*"], "record": "## Art Consistency Pass 3", "page": "original-art" },
 
     { "files": "src/audio/{battle,boss,camp,victory,triumph,warend}.opus", "record": "**The game's own music**", "page": "original-music" },
