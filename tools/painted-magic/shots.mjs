@@ -2,6 +2,7 @@
 // with the HUD and the camera as a player sees them (the PR's own tools draw an arena of their own, with no HUD and no camera). On a clock
 // of our own (ULT-CAMERA's way: the Pixi ticker stopped, the page's frame and its CSS animations stepped by hand).
 //
+//   (DSF=2 takes them at twice the pixels)
 //   npm run web && node tools/painted-magic/shots.mjs [--sizes 393x852,360x780,412x915] [--picks samurai,beastmaster,kraken,paladin,druid,wizard]
 //                 [--spells meteor,chain,frost,firewall,sunbeam,quake,gale,mirage]
 //
@@ -22,6 +23,8 @@ const OUT = process.env.OUT ?? 'out/painted-magic';
 const ROOT = process.env.ROOT ?? 'out/web';
 const SIZES = opt('--sizes', '393x852,360x780,412x915').split(',').map((s) => s.split('x').map(Number));
 const PICKS = opt('--picks', 'samurai,beastmaster,kraken,paladin,druid,wizard').split(',').filter(Boolean);
+/** `--dense wizard`: that pick's frames every 70 ms from 700 ms before its blow to 630 ms after, as well. */
+const DENSE = opt('--dense', '').split(',').filter(Boolean);
 const SPELLS = opt('--spells', 'meteor,chain,frost,firewall,sunbeam,quake,gale,mirage').split(',').filter(Boolean);
 mkdirSync(OUT, { recursive: true });
 
@@ -42,7 +45,7 @@ let bad = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 
 async function open(W, H) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(process.env.DSF ?? 1), hasTouch: true });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   await page.addInitScript(([owned, xp, settledParts]) => {
@@ -135,7 +138,8 @@ for (const [W, H] of SIZES) {
       }, pick);
       if (!st) throw new Error('the ultimate never fired, or it has no camera plan');
       let t = 0;
-      for (const [name, at] of [['windup', Math.round(st.windup * 0.6)], ['strike', st.blowAt + 330], ['hold', Math.round((st.blowAt + st.total) / 2) + 300]]) {
+      const dense = DENSE.includes(pick) ? Array.from({ length: 20 }, (_, i) => [`dense-${String(i * 70 - 700).replace('-', 'm')}`, st.blowAt - 700 + i * 70]) : [];
+      for (const [name, at] of [['windup', Math.round(st.windup * 0.6)], ...dense, ['strike', st.blowAt + 330], ['hold', Math.round((st.blowAt + st.total) / 2) + 300]].sort((a, b) => a[1] - b[1])) {
         await page.evaluate((d) => window.__step(d), Math.max(16, at - t));
         t = Math.max(t + 16, at);
         await page.screenshot({ path: `${OUT}/${pick}-${W}-${name}.png` });

@@ -67,12 +67,44 @@ export function fallingRock(x: number, y: number, ms: number, still: boolean, la
   } };
 }
 
-/** The moment uses its own clock while the encounter is held. The approach ends on its impact cue. */
-export function skyRock(pool: Particles, x: number, y: number, ms: number, above: number, right: number): void {
-  const k = Math.min(1, (above - 5) / 382, (right - 5) / 252);
-  if (k < 0.16) return;
-  pool.spawn({ frames: art.rock, loop: true, frameMs: 55, life: ms, scale: 148 * k / CELL, rotation: -0.28,
-    x: x + 158 * k, y: y - 288 * k, vx: -120 * k / ms, vy: 220 * k / ms, prio: true, solid: true });
+/** The least the Meteor Swarm's falling rock is scaled to (of its full size), however little room the frame leaves above its target. */
+export const SKY_ROCK_MIN = 0.55;
+/** How long a Meteor Swarm's rock may hang in the sky waiting for its impact before it is let go (a fight that ends first). */
+export const SKY_ROCK_LIMIT_MS = 6000;
+
+/** The moment uses its own clock while the encounter is held. The approach ends on its impact cue.
+ *  PAINTED-MAGIC merge: the rock comes into the sky at the show's sky beat and keeps coming down towards its target until the strike lands
+ *  it (`land`), so the rock is in the air as the blow comes: at the sky beat alone it had fallen and gone some two seconds before the blow,
+ *  and the strike was a glow under the dim with nothing in it. It is scaled to the room above its target, never below `SKY_ROCK_MIN`, and
+ *  enters from beyond the frame. Reduced motion has no rock (the strike's burst tells it). */
+export function skyRock(x: number, y: number, above: number, right: number) {
+  const k = Math.max(SKY_ROCK_MIN, Math.min(1, (above - 5) / 382, (right - 5) / 252));
+  const view = new Sprite(art.rock[0]);
+  view.anchor.set(0.5);
+  view.rotation = -0.28;
+  view.scale.set((148 * k) / CELL);
+  const from = { x: x + 158 * k, y: y - 288 * k };
+  // (where the rock aims: its target, a little above the ground; the swarm's burst opens there)
+  const to = { x, y: y - 30 * k };
+  let elapsed = 0;
+  let landed = false;
+  const at = () => view.position;
+  return {
+    view,
+    /** The strike lands it: it is taken away, and the burst plays where it was going. */
+    land: () => { landed = true; },
+    at,
+    step: (dt: number) => {
+      elapsed += dt;
+      if (landed || elapsed >= SKY_ROCK_LIMIT_MS) return false;
+      // (it comes down fast at first, then ever more slowly, so it is still high and plain in the sky however long the wait)
+      const p = 0.82 * (1 - Math.exp(-elapsed / 900));
+      view.position.set(from.x + (to.x - from.x) * p, from.y + (to.y - from.y) * p);
+      view.texture = art.rock[Math.floor(elapsed / 55) % art.rock.length];
+      view.alpha = Math.min(1, elapsed / 120);
+      return true;
+    },
+  };
 }
 
 export function meteorBurst(pool: Particles, x: number, y: number, width: number, still: boolean, saver: boolean, delay = 0): void {
