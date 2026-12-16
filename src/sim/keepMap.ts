@@ -47,9 +47,9 @@ export const PREFER: Readonly<Record<SiteId, PlotId>> = {
   sanctum: 'SW2',
   heroHall: 'SW2',
 };
-/** CASTLE-GATES: the look a new building wears until its own render lands (its prompt: `docs/notes/castle-gates-art-prompts.md`): the
- *  Eidolon Shrine the Chapel's, the Summoning Sanctum the Library's. */
-export const ART_STAND_IN: Partial<Readonly<Record<SiteId, SiteId>>> = { shrine: 'chapel', sanctum: 'library' };
+/** CASTLE-GATES: the look a new building wears on the map until its own render lands. Empty since KEEP-MAP 5: the Eidolon Shrine
+ *  (`b-shrine-0`) and the Summoning Sanctum (`sanctum`) are rendered with the rest, as the Hall of Heroes (`heroes-hall`) is. */
+export const ART_STAND_IN: Partial<Readonly<Record<SiteId, SiteId>>> = {};
 /** CASTLE-GATES: the sites that stand on a fixed spot beside the keep, not on a plot. */
 export const FIXED_SITES: readonly SiteId[] = ['sanctum', 'heroHall'];
 /** The order of the plots tried after a site's own: the inner ring round from the north, then the outer. */

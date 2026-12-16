@@ -692,6 +692,14 @@ M = {
     'oak': noisy('oak', (0.20, 0.11, 0.05), (0.13, 0.07, 0.03), scale=2.5, bumpy=0.25),
     'render': cracked('render'),
     'stripe': masonry('stripe', (0.70, 0.12, 0.10), (0.86, 0.80, 0.66), mortar=(0.7, 0.12, 0.1), scale=1.0, brick=(0.5, 5.0)),
+    # (KEEP-MAP 5: the Eidolons' six flames on the Shrine, and the Sanctum's summoning light)
+    'ice': flat('ice', (0.3, 0.7, 0.9), rough=0.2, emit=(0.25, 0.75, 1.0), power=0.9),
+    'violet': flat('violet', (0.25, 0.08, 0.35), rough=0.4, emit=(0.55, 0.15, 1.0), power=0.9),
+    'holy': flat('holy', (0.95, 0.88, 0.6), rough=0.3, emit=(1.0, 0.85, 0.45), power=0.9),
+    'storm': flat('storm', (0.8, 0.8, 0.3), rough=0.3, emit=(1.0, 0.9, 0.2), power=0.9),
+    'earth': flat('earth', (0.4, 0.6, 0.2), rough=0.4, emit=(0.4, 0.9, 0.2), power=0.9),
+    'rune': flat('rune', (0.15, 0.35, 0.8), rough=0.3, emit=(0.2, 0.5, 1.0), power=0.9),
+    'dark': masonry('dark', (0.20, 0.19, 0.22), (0.15, 0.14, 0.17), mortar=(0.42, 0.40, 0.44), scale=1.0),
 }
 
 # ---------------------------------------------------------------- the kit
@@ -1431,13 +1439,33 @@ def tier_of(L, top):
     """Where a level stands between a building's first look and its grandest: 0.0 to 1.0."""
     return 0.0 if top <= 1 else (L - 1) / (top - 1)
 
+# KEEP-MAP 5: each level's step on the ladder (its stage, and whether it is that stage's second, grander look), so no two levels of a
+# building share a look. A seven-level building would have met the timber hall and the gothic hall twice each (levels 1 and 2, 4 and 5);
+# their second look adds a stone-footed annex under tile and lanterns, or a tower porch over the door with braziers.
+LADDER = {3: [(0, False), (2, False), (4, False)], 4: [(0, False), (1, False), (3, False), (4, False)],
+          5: [(0, False), (1, False), (2, False), (3, False), (4, False)],
+          7: [(0, False), (0, True), (1, False), (2, False), (2, True), (3, False), (4, False)]}
+
+def brazier(x, y, h=1.3, flame=None):
+    """A standing iron brazier: a post on a stone foot, a bowl and its fire (lit at dusk, and flickered by the game)."""
+    box(x, y, 0, 0.6, 0.6, 0.3, M['stone2'], bevel=0.02)
+    cyl(x, y, 0.3, 0.1, h - 0.3, M['iron'], n=8)
+    cone(x, y, h, 0.22, 0.25, M['iron'], n=10, r2=0.45)
+    box(x, y, h + 0.25, 0.55, 0.55, 0.35, flame or M['fire'], bevel=0)
+
+def cresting(x, y, z, w):
+    """A gilt ridge cresting: a gold rail along a roof's ridge with a fleur at either end and finials between."""
+    box(x, y, z, w, 0.16, 0.14, M['gold'], bevel=0)
+    for k in range(int(w / 1.2) + 1):
+        cone(x - w / 2 + k * w / max(1, int(w / 1.2)), y, z + 0.14, 0.1, 0.45, M['gold'], n=6)
+
 def civic(L, top, wide=9.0, deep=6.0, base=3.6, roofs=('thatch', 'tile', 'slate', 'slate', 'slate2')):
     """The body every building grows through: a timber and plaster hall; then stone below and a jettied timber storey; then a stone hall
     with tracery and dormers; then dressed stone with buttresses and a corner tower; then the grandest, with a wing, flying buttresses,
     pinnacles, gilt and heraldry. Each level is its own step (a little taller, wider, a window and a banner more), so every upgrade shows.
     Returns the hall's (width, depth, wall height, front y) for the building's own pieces."""
     p = tier_of(L, top)
-    stage = min(4, int(p * 4 + 0.001))
+    stage, plus = LADDER.get(top, ())[L - 1] if L - 1 < len(LADDER.get(top, ())) else (min(4, int(p * 4 + 0.001)), False)
     w = wide * (0.78 + 0.22 * p)
     d = deep * (0.8 + 0.2 * p)
     h = base * (1 + 0.55 * p)
@@ -1448,6 +1476,15 @@ def civic(L, top, wide=9.0, deep=6.0, base=3.6, roofs=('thatch', 'tile', 'slate'
     if stage == 0:
         house(0, y0, w, d, h, M['plaster'], roof, rh=rh, n_win=2 + (L % 2))
         door(0, fy, 1.3, 2.1)
+        if plus:
+            # (the timber hall's second look: a stone foot, a lean-to annex under tile, and lanterns by the door)
+            box(0, y0, 0, w + 0.3, d + 0.3, 0.7, M['stone'], bevel=0.04)
+            box(w / 2 + 1.3, y0 + 0.3, 0, 2.6, d * 0.75, h * 0.7, M['stone'])
+            prism(w / 2 + 1.3, y0 + 0.3, h * 0.7, 2.6, d * 0.75, 1.4, M['tile'], rot=math.pi / 2, over=0.25)
+            windows(w / 2 + 1.3, y0 + 0.3 - d * 0.375, 0.9, 1.6, 1, h=1.0, ww=0.6)
+            for sx in (-1, 1):
+                cyl(sx * 1.2, fy - 0.5, 0, 0.07, 2.0, M['iron'], n=6)
+                box(sx * 1.2, fy - 0.5, 2.0, 0.32, 0.32, 0.4, M['fire'], bevel=0)
     elif stage == 1:
         jettied(0, y0, w, d, h * 0.5, h * 0.55, roof, rh)
         carved_door(0, fy - 0.02, 1.4, 2.2)
@@ -1466,6 +1503,17 @@ def civic(L, top, wide=9.0, deep=6.0, base=3.6, roofs=('thatch', 'tile', 'slate'
         for dx in ([-w / 4, w / 4] if w > 7 else [0]):
             dormer(dx, y0 - d / 4, h + rh * 0.25, roof)
         chimney(w * 0.32, y0 + d * 0.25, h + rh * 0.35, rh * 0.9)
+        if plus:
+            # (the gothic hall's second look: a square tower porch over the door, crenellated and bannered, and braziers before it)
+            box(0, fy - 0.8, 0, 2.8, 1.8, h + 2.6, M['stone2'])
+            crenels(0, fy - 0.8, h + 2.6, 3.2, 2.2, M['stone2'], step=0.8)
+            box(0, fy - 0.8, h + 2.6, 3.2, 2.2, 0.3, M['stone'])
+            carved_door(0, fy - 1.72, 1.4, 2.4)
+            tracery(0, fy - 1.72, h * 0.75, 0.7, 1.4)
+            heraldry(0, fy - 1.75, h + 2.4, h=1.8, w=0.9, field=M['blue'])
+            pennant(0, fy - 0.8, h + 2.9)
+            for sx in (-1, 1):
+                brazier(sx * 2.4, fy - 2.2)
         if stage >= 3:
             buttresses(0, fy, w, h, max(3, int(w / 2.4)))
             # (a corner tower with its spire)
@@ -1481,6 +1529,10 @@ def civic(L, top, wide=9.0, deep=6.0, base=3.6, roofs=('thatch', 'tile', 'slate'
                 flying(-w / 4 + k * w / 4, y0 + d / 2, 0, 1.6, h, face=1)
             for k in range(4):
                 pinnacle(-w / 2 + 0.4 + k * (w - 0.8) / 3, fy + 0.3, h, 1.6)
+            # (KEEP-MAP 5: the top level's crown: a gilt cresting along the ridge and braziers either side of the door)
+            cresting(0, y0, h + rh, w * 0.8)
+            for sx in (-1, 1):
+                brazier(sx * 2.0, fy - 1.6, 1.5)
     # (a banner for each level past the first, then more light: the grander, the more of both)
     for k in range(min(4, L - 1)):
         heraldry(-w / 2 + 0.9 + k * 1.5, fy - 0.12, h - 0.2, h=min(2.8, h * 0.55), w=0.9,
@@ -1532,6 +1584,14 @@ def g_armoury(L, top=7):
         cyl(-w / 2 - 0.6, 3.0, 0, 1.8, h + 5.0, M['stone2'])
         ring_crenels(-w / 2 - 0.6, 3.0, h + 5.0, 1.8, M['stone2'])
         spire(-w / 2 - 0.6, 3.0, h + 5.0, 2.0, 4.0 + (L - 6) * 2, gilt=L == top)
+    if L == top:
+        # (KEEP-MAP 5: the Reliquary's crown: a gilt dome on a drum over the hall, and a glowing relic case on a plinth in the forecourt)
+        cyl(0.6, 1.8, h, 2.0, 1.6, M['stone2'], n=16)
+        dome(0.6, 1.8, h + 1.6, 2.0, M['gold'])
+        spire(0.6, 1.8, h + 3.5, 0.35, 1.6, M['gold'], n=6, crockets=False)
+        box(w / 2 - 1.0, fy - 2.6, 0, 1.4, 1.4, 0.8, M['marble'], bevel=0.03)
+        box(w / 2 - 1.0, fy - 2.6, 0.8, 0.8, 0.8, 0.9, M['rune'], bevel=0)
+        pyramid(w / 2 - 1.0, fy - 2.6, 1.7, 1.0, 1.0, 0.6, M['gold'])
 
 def g_stable(L, top=5):
     w, d, h, fy = civic(L, top, wide=11.0, deep=5.4, base=3.0)
@@ -1576,7 +1636,7 @@ def g_mage(L, top=7):
             a = i * 0.55
             box(math.cos(a) * (r + 0.5), 1.2 + math.sin(a) * (r + 0.5), i * h / 14, 1.0, 0.6, 0.2, M['stone'], rot=a, bevel=0)
     if L >= 3:
-        for sx in ((-1, 1) if L >= 5 else (-1,)):
+        for sx in ((-1, 1) if L >= 4 else (-1,)):
             cyl(sx * (r + 2.2), 0.6, 0, 0.9, h * 0.45, M['stone2'])
             spire(sx * (r + 2.2), 0.6, h * 0.45, 1.1, 3.0, M['blue'], n=8, gilt=L >= 6)
     if L >= 4:
@@ -1586,11 +1646,50 @@ def g_mage(L, top=7):
             box(math.cos(a) * (r + 0.85), 1.2 + math.sin(a) * (r + 0.85), h * 0.62 + 0.3, 0.15, 0.15, 0.8, M['iron'], bevel=0)
     if L >= 6:
         flying(0, 1.2 + r, 0, 2.2, h * 0.5, face=1)
+    # (KEEP-MAP 5: from level 2 a walled yard round the tower's foot, open at the front, its wall's top lit by lanterns; from level 5 gilt
+    #  bands on the spire and blue braziers at the yard's gate; from level 6 flying buttresses leaning in from the front, either side)
+    if L >= 2:
+        R = r + 3.6
+        for k in range(18):
+            a = -math.pi / 2 + (k + 0.5) * 2 * math.pi / 18
+            if abs(math.cos(a)) < 0.35 and math.sin(a) < 0:
+                continue
+            box(math.cos(a) * R, 1.2 + math.sin(a) * R * 0.85, 0, 2 * math.pi * R / 18 + 0.1, 0.5, 1.1, M['stone'], rot=a + math.pi / 2, bevel=0.03)
+        for sx in (-1, 1):
+            box(sx * 1.3, 1.2 - R * 0.85, 0, 0.7, 0.7, 1.6, M['stone2'], bevel=0.03)
+            if L >= 5:
+                brazier(sx * 1.3, 1.2 - R * 0.85 - 0.9, 1.3, M['rune'])
+            else:
+                box(sx * 1.3, 1.2 - R * 0.85, 1.6, 0.36, 0.36, 0.36, M['fire'], bevel=0)
+    if L >= 5:
+        sh = 5 + 0.8 * L
+        for t in (0.15, 0.4, 0.62):
+            cyl(0, 1.2, h + sh * t, (r + 0.4) * (1 - t) + 0.06, 0.25, M['gold'], n=12)
+    if L >= 6:
+        for sx in (-1, 1):
+            flying(sx * r * 0.72, 1.2 - r * 0.72, 0, 2.0, h * 0.45, face=-1)
+    # (KEEP-MAP 5: the tower's higher levels told apart at a glance: from level 5 glowing rune bands round the top storey, one a level;
+    #  from level 6 a ring of standing stones lit blue round its foot; at the top a great floating crystal in a glowing halo)
+    for k in range(max(0, L - 4)):
+        cyl(0, 1.2, h * (0.8 - 0.09 * k), r + 0.12, 0.28, M['rune'], n=24)
+    if L >= 6:
+        for k in range(6):
+            a = math.pi / 6 + k * math.pi / 3
+            x, y = math.cos(a) * (r + 2.6), 1.2 + math.sin(a) * (r + 2.6)
+            box(x, y, 0, 0.6, 0.6, 2.2, M['stone2'], rot=a, bevel=0.03)
+            box(x, y, 2.2, 0.36, 0.36, 0.36, M['rune'], rot=a, bevel=0)
     if L == top:
-        c = box(0, 1.2, h + 7 + 0.8 * L, 1.0, 1.0, 1.8, M['glow'], bevel=0)
-        c.rotation_euler = (0.6, 0.6, 0.7)
+        cz = h + 7 + 0.8 * L
+        # (a gem: two four-sided points, base to base)
+        cone(0, 1.2, cz + 1.3, 1.0, 2.0, M['rune'], n=4)
+        low = cone(0, 1.2, cz - 0.4, 1.0, 1.7, M['rune'], n=4)
+        low.rotation_euler = (math.pi, 0, 0)
+        low.location.z = cz + 0.45
+        for k in range(10):
+            a = k * math.pi / 5
+            ball(math.cos(a) * 2.4, 1.2 + math.sin(a) * 2.4, cz + 1.3 + 0.5 * math.sin(a), 0.28, M['rune'], sub=1)
         if DUSK:
-            light(0, 1.2, h + 8 + 0.8 * L, 200)
+            light(0, 1.2, cz + 1.5, 300)
 
 def g_chapel(L, top=3):
     p = tier_of(L, top)
@@ -1679,14 +1778,34 @@ def g_hall(L, top=4):
         cyl(x, 1.6 - d / 2 + 0.5, 0.6, 0.32, h, marble, n=14)
         box(x, 1.6 - d / 2 + 0.5, 0.6 + h - 0.2, 0.8, 0.8, 0.25, marble, bevel=0)
     box(0, 1.6, 0.6 + h, w + 0.4, d + 0.4, 0.6, marble)
-    prism(0, 1.6, 1.2 + h, w + 0.4, d + 0.4, 1.4 + 0.3 * L, M['tile'] if L >= 3 else marble, over=0.1)
+    # (KEEP-MAP 5: a different roof at each level, marble, then slate, then red tile, then green copper, so every level reads apart)
+    roof = [marble, M['slate'], M['tile'], M['copper']][min(3, L - 1)]
+    rh = 1.4 + 0.3 * L
+    prism(0, 1.6, 1.2 + h, w + 0.4, d + 0.4, rh, roof, over=0.1)
     carved_door(0, 1.6 - d * 0.15, 2.0, 3.0, gilt=L >= 3)
     for i in range(L):
         statue(-w / 2 + 1.0 + i * (w - 2.0) / max(1, L - 1), 1.6 - d / 2 - 1.8)
+    if L >= 2:
+        # (a gilt frieze over the columns, and banners hung between them)
+        box(0, 1.6 - d / 2 - 0.22, 0.6 + h + 0.15, w + 0.4, 0.06, 0.3, M['gold'], bevel=0)
+        for sx in (-1, 1):
+            heraldry(sx * (w / 2 - 1.3), 1.6 - d / 2 + 0.3, 0.6 + h - 0.3, h=min(2.4, h * 0.6), w=0.8,
+                     field=M['banner'] if sx < 0 else M['blue'])
+    if L >= 3:
+        # (two side pavilions, each under its own roof)
+        for sx in (-1, 1):
+            px = sx * (w / 2 + 1.6)
+            box(px, 2.2, 0, 2.8, 3.0, h * 0.75, marble)
+            prism(px, 2.2, h * 0.75, 2.8, 3.0, 1.4, roof, rot=math.pi / 2, over=0.2)
+            tracery(px, 2.2 - 1.5, h * 0.2, 0.6, h * 0.35)
     if L == top:
         for sx in (-1, 1):
             pinnacle(sx * (w / 2 + 0.2), 1.6 - d / 2, 1.2 + h, 2.4)
-        ball(0, 1.6, 2.6 + h + 0.3 * L, 0.4, M['gold'], sub=1)
+            brazier(sx * (w / 2 - 0.4), 1.6 - d / 2 - 2.9, 1.5)
+        cyl(0, 1.6, 1.2 + h + rh * 0.5, 1.6, rh * 0.6, marble)
+        dome(0, 1.6, 1.2 + h + rh * 1.1, 1.6, M['gold'])
+        ball(0, 1.6, 1.2 + h + rh * 1.1 + 1.8, 0.35, M['gold'], sub=1)
+        cresting(0, 1.6, 1.2 + h + rh, w * 0.7)
 
 def g_heroes():
     """HERO-FIELD 2: the Hall of Heroes, the one building every castle has standing from the first day (never built, never upgraded), on
@@ -1737,6 +1856,106 @@ def g_heroes():
             cyl(x, -2.5, 0.7, 0.27, 1.2, M['gold'], n=10)
             ball(x, -2.5, 2.1, 0.22, M['gold'], sub=1)
             box(x + sx * 0.32, -2.55, 1.5, 0.08, 0.08, 1.3, M['gold'], bevel=0)
+
+def g_sanctum():
+    """KEEP-MAP 5: the Summoning Sanctum on its spot west of the keep, the Hall of Heroes' twin across it: an eight-sided rotunda of pale
+    stone on a stepped dais under a green copper dome, its oculus loosing a pillar of blue light; pointed windows lit blue, a gilt door
+    under a gable, a ring of standing stones carved with glowing runes, and the summoning circle glowing on the flags before it."""
+    y0 = 1.8
+    # (the dais, stepped, and the flagged forecourt with its circle)
+    box(0, -2.0, 0, 10.4, 3.2, 0.12, M['flag'], bevel=0)
+    for k in range(3):
+        cyl(0, y0, k * 0.3, 5.2 - k * 0.5, 0.3, M['stone2'], n=8)
+    ring = cyl(0, -2.0, 0.12, 1.6, 0.04, M['rune'], n=32)
+    cyl(0, -2.0, 0.13, 1.25, 0.05, M['flag'], n=32)
+    for k in range(6):
+        a = k * math.pi / 3
+        box(math.cos(a) * 1.42, -2.0 + math.sin(a) * 0.95, 0.12, 0.3, 0.3, 0.06, M['rune'], rot=a, bevel=0)
+    # (the rotunda: eight walls, a cornice, the drum and the dome)
+    r, h = 3.6, 5.0
+    cyl(0, y0, 0.9, r, h, M['marble'], n=8)
+    cyl(0, y0, 0.9 + h, r + 0.3, 0.4, M['stone2'], n=8)
+    cyl(0, y0, 1.3 + h, r * 0.72, 1.2, M['marble'], n=16)
+    dome(0, y0, 2.5 + h, r * 0.72, M['copper'])
+    # (the oculus's pillar of light, rising out of the dome)
+    cyl(0, y0, 2.5 + h + r * 0.6, 0.5, 6.0, M['rune'], n=16)
+    for k in range(8):
+        a = -math.pi / 2 + (k - 3.5) * math.pi / 4
+        if abs(math.sin(a) + 1) < 0.05:
+            continue
+        fx, fy = math.cos(a) * r * 0.93, y0 + math.sin(a) * r * 0.93
+        if fy < y0:
+            # (a buttress between each pair of faces, a pinnacle on it)
+            box(fx, fy, 0.9, 0.5, 0.5, h + 0.6, M['stone2'], rot=a, bevel=0.03)
+            pinnacle(fx, fy, h + 1.5, 1.6)
+    for px in (-2.0, 2.0):
+        tracery(px, y0 - r * 0.92 - 0.05, 2.2, 0.7, 2.0, glass=M['rune'])
+    # (the porch: a gable over a gilt door)
+    fy = y0 - r - 0.3
+    box(0, fy + 0.3, 0.9, 2.4, 1.2, 4.2, M['marble'])
+    prism(0, fy + 0.3, 5.1, 2.4, 1.2, 1.4, M['copper'], rot=math.pi / 2, over=0.15)
+    carved_door(0, fy - 0.3, 1.4, 2.6, gilt=True)
+    box(0, fy - 0.35, 3.6, 0.9, 0.06, 0.9, M['rune'], bevel=0)
+    # (the standing stones in a ring round the dais, each with a glowing rune, and braziers burning blue at the steps)
+    for k in range(7):
+        a = math.pi + k * math.pi / 6 + math.pi / 12
+        if k in (2, 3, 4):
+            continue
+        x, y = math.cos(a) * 5.6, y0 + math.sin(a) * 4.6
+        box(x, y, 0, 0.8, 0.6, 2.6, M['stone'], rot=a, bevel=0.06)
+        box(x + math.cos(a) * 0.01, y - 0.32, 1.4, 0.3, 0.06, 0.6, M['rune'], rot=a, bevel=0)
+    for sx in (-1, 1):
+        brazier(sx * 1.9, fy - 1.0, 1.3, M['rune'])
+        pennant(sx * 3.4, y0 - 1.6, h + 1.2)
+
+def g_shrine():
+    """KEEP-MAP 5: the Eidolon Shrine, on a plot: an open gothic canopy of dark stone on four clustered piers, its pointed arches under a
+    tall crocketed spire with a gilt finial, the War Horn on its altar beneath; round it in a half ring the six Eidolons' obelisks, each
+    crowned with its own flame (fire, ice, stone, lightning, light and shadow); a stepped round platform and a flagged way to it."""
+    y0 = 1.6
+    box(0, -2.6, 0, 2.4, 3.6, 0.1, M['flag'], bevel=0)
+    for k in range(3):
+        cyl(0, y0, k * 0.3, 5.0 - k * 0.6, 0.3, M['stone2'], n=24)
+    # (the canopy: four piers, arches on each face, a cornice, a gable each side, the spire)
+    s, h = 3.6, 5.2
+    z0 = 0.9
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * s / 2, y0 + sy * s / 2
+            box(x, y, z0, 0.8, 0.8, h, M['dark'], bevel=0.04)
+            pinnacle(x, y, z0 + h + 0.5, 2.2)
+    for face in range(4):
+        # (a lintel on each face)
+        rot = face * math.pi / 2
+        cx, cy = math.sin(rot) * s / 2, y0 - math.cos(rot) * s / 2
+        box(cx, cy, z0 + h - 1.0, s + 0.8 if face % 2 == 0 else 0.5, 0.5 if face % 2 == 0 else s + 0.8, 1.0, M['dark'], bevel=0)
+    box(0, y0, z0 + h, s + 1.0, s + 1.0, 0.5, M['stone2'])
+    for rot in (0.0, math.pi / 2):
+        prism(0, y0, z0 + h + 0.5, s + 0.6, s + 0.6, 1.8, M['slate'], rot=rot, over=0.1)
+    spire(0, y0, z0 + h + 1.6, 1.5, 7.5, M['slate'], gilt=True)
+    heraldry(0, y0 - s / 2 - 0.3, z0 + h - 0.1, h=1.0, w=1.8, field=M['violet'])
+    # (the altar and the War Horn on it, gilt, its bell turned up)
+    box(0, y0, z0, 1.6, 1.0, 1.1, M['marble'], bevel=0.04)
+    horn = cone(0, y0, z0 + 1.1, 0.12, 2.2, M['gold'], n=12, r2=0.55)
+    horn.rotation_euler = (0, 0.9, 0)
+    horn.location = (-0.3, y0, z0 + 1.6)
+    box(0, y0, z0 + 1.1, 0.5, 0.5, 0.2, M['oak'], bevel=0)
+    # (the six Eidolons' obelisks in a half ring behind and beside, each with its flame)
+    flames = [M['fire'], M['ice'], M['earth'], M['storm'], M['holy'], M['violet']]
+    for k, fl in enumerate(flames):
+        a = math.radians(200 - k * 44)
+        x, y = math.cos(a) * 4.4, y0 + math.sin(a) * 3.8 + 0.4
+        box(x, y, 0.9, 1.3, 1.3, 0.5, M['stone2'], bevel=0.03)
+        o = cone(x, y, 1.4, 0.65, 4.2, M['dark'], n=4, r2=0.35)
+        o.rotation_euler = (0, 0, math.pi / 4)
+        cone(x, y, 5.6, 0.5, 0.3, M['iron'], n=10, r2=0.75)
+        ball(x, y, 6.3, 0.6, fl, sub=1, sz=1.3)
+        if fl is M['fire']:
+            FX.append(('fire', x, y, 6.3))
+        if DUSK:
+            light(x, y, 7.2, 40)
+    for sx in (-1, 1):
+        brazier(sx * 1.6, -2.2, 1.2)
 
 GOTHIC = {'treasury': (g_treasury, 5), 'barracks': (g_barracks, 7), 'armoury': (g_armoury, 7), 'stable': (g_stable, 5),
           'library': (g_library, 5), 'mageTower': (g_mage, 7), 'chapel': (g_chapel, 3), 'smithy': (g_smithy, 3),
@@ -2539,6 +2758,9 @@ def works():
     box(-4.0, 4.0, 9.6, 4.4, 0.2, 0.2, M['timber'])
 job('plot-works', works)
 job('heroes-hall', lambda: (catcher(), g_heroes()))
+# (KEEP-MAP 5: the Summoning Sanctum on its spot west of the keep, and the Eidolon Shrine's one look on a plot)
+job('sanctum', lambda: (catcher(), g_sanctum()))
+job('b-shrine-0', lambda: (catcher(), g_shrine()))
 
 t0 = time.time()
 n = 0
