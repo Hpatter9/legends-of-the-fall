@@ -797,6 +797,13 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
       }
       if (!def.shot && spots.length) break;
     }
+    // (LONG-ROAD 5: a crowd too big for the three rows (a road wave of up to 30) stands in the next free row behind them, short of the board's
+    // middle; a band that fits never reaches this, so every other fight deploys as it always did)
+    for (let v = DEPLOY_ROWS; !spots.length && v < Math.floor(board.d / 2) - 1; v++)
+      for (let u = 0; u < board.w; u++) {
+        const t = tileAt(board, u, v);
+        if (t && standable(t) && !unitAt(b, u, v)) spots.push({ u, v, score: t.h });
+      }
     if (!spots.length) return;
     const top = Math.max(...spots.map((x) => x.score));
     const at = rng.pick(spots.filter((x) => x.score === top));

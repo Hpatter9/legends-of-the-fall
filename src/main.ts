@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot` as `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -2673,7 +2673,8 @@ class Game {
     if (this.auto || !this.scenesOn() || !board?.landmark) { this.destinationReveal = null; return; }
     // (an army road's destination is its final arena: the camera looks it over when the arena itself is reached, not from the approach)
     if (board.tiles.some((t) => t.scene) && !board.pieces?.length) { this.destinationReveal = null; return; }
-    const key = `${this.run.seed}:${this.run.mode?.kind === 'army' ? this.run.mode.scenario : ''}`;
+    // (LONG-ROAD 5: by the fights' seed, so each road stretch's big map has its own reveal; an army's is the run's own seed)
+    const key = `${fightSeedOf(this.run)}:${this.run.mode?.kind === 'army' ? this.run.mode.scenario : ''}`;
     if (this.destinationsSeen.has(key)) return;
     this.destinationsSeen.add(key);
     if (!section) return;

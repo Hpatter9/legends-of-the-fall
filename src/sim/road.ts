@@ -99,6 +99,37 @@ function roadBosses(a: Army): { mid: BossStats; last: BossStats } {
   return { mid: { hp: hp * ROAD_BOSS.mid.hp, atk: atk * ROAD_BOSS.mid.atk }, last: { hp: hp * ROAD_BOSS.last.hp, atk: atk * ROAD_BOSS.last.atk } };
 }
 
+/**
+ * LONG-ROAD 5 (the owner: "I want it on the bigger maps like the army runs so we can have more opponents. I want there to be up to 30 people
+ * on some waves"): a road wave's band grows with the road, `per` a stretch over its own count, a quarter more on its last three waves and a
+ * half more on a boss's wave, never past `cap`. The wave's strength stays where the curve puts it: the foes added are thinner, so the band's
+ * health and blows together are the band's before it grew (`Wave.thin`, read by `waveBoost`; the boss itself is never thinned).
+ */
+/** LONG-ROAD 5: a stretch is fought on its army's own big map (`scenario.ts`, as the army's runs are), section by section with the march
+ *  between them; off, the small boards of before. */
+export const ROAD_MAPS = { on: true };
+
+export const ROAD_CROWD = { per: 0.15, late: 1.25, lateFrom: 8, boss: 1.5, cap: 30 };
+
+/** How many foes a road wave of `base` foes brings at stage `j` of stretch `leg` (a boss's wave counting its boss). */
+export function roadCrowd(base: number, leg: number, j: number, boss: boolean): number {
+  const c = ROAD_CROWD;
+  const grown = base * (1 + c.per * (Math.max(1, leg) - 1)) * (j >= c.lateFrom ? c.late : 1) * (boss ? c.boss : 1);
+  return Math.max(base, Math.min(c.cap, Math.round(grown)));
+}
+
+/** A wave grown to its road crowd: copies of its own escorts in turn (a boss is never copied; a boss with no escorts stays alone), each
+ *  foe of the band thinned so the band's strength is what it was. */
+function crowded(w: Wave, leg: number, j: number): Wave {
+  const n = roadCrowd(w.foes.length, leg, j, !!w.boss);
+  const pool = w.boss ? w.foes.slice(1) : w.foes;
+  if (n <= w.foes.length || !pool.length) return w;
+  const foes = [...w.foes, ...Array.from({ length: n - w.foes.length }, (_, i) => pool[i % pool.length])];
+  // (the band without its boss: the same health and blows in more bodies)
+  const band = (k: number) => (w.boss ? k - 1 : k);
+  return { ...w, foes, thin: band(w.foes.length) / band(n) };
+}
+
 const made = new Map<number, Army>();
 
 /**
@@ -125,7 +156,8 @@ export function roadArmy(leg: number): Army {
     id: `road:${L}`,
     name: a.name,
     blurb: `The Long Road, stretch ${L}: ${a.name}.`,
-    waves: stretchWaves(a).map((w) => withEscorts(w, extra)),
+    // (LONG-ROAD 5: each wave's band grown to its crowd, `roadCrowd`)
+    waves: stretchWaves(a).map((w, i) => crowded(withEscorts(w, extra), L, i + 1)),
     start,
     growth: ROAD_CURVE.inside,
     tierStart: undefined,
