@@ -71,6 +71,9 @@ const INVENTORY = () => {
     canvasMb: +(canvases.reduce((n, c) => n + c.width * c.height * 4, 0) / 1e6).toFixed(1),
     nodes: (() => { let n = 0; const walk = (c) => { n++; for (const k of c.children ?? []) walk(k); }; if (window.__game?.app?.stage) walk(window.__game.app.stage); return n; })(),
     by: Object.fromEntries([...by].map(([k, v]) => [k, { n: v.n, mb: +v.mb.toFixed(2) }])),
+    // (KEEP-LEAN: the fighters' sheets on the card, each with the seconds since it was last drawn; and the large kept sheets' state)
+    units: list.filter((t) => t && typeof t.resource?.src === 'string' && t.resource.src.includes('/units/')).map((t) => `${t.resource.src.replace(/^.*\/units\//, '')} ${((performance.now() - (t._gcLastUsed ?? -1)) / 1000).toFixed(0)}s`),
+    kept: window.__kept?.state?.() ?? null,
   };
 };
 
@@ -81,6 +84,7 @@ for (const mode of MODES) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   let errors = 0;
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
+  page.on('console', (m) => { if (m.type() === 'warning' && /graphics card/.test(m.text())) console.log('PAGE WARNING', m.text().slice(0, 300)); });
   await page.addInitScript(([owned, xp, settledParts]) => {
     let z = 0x2545f491;
     Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
