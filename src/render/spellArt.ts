@@ -5,7 +5,7 @@
 
 import { ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
-import { keepReady } from './texReady';
+import { keepReady, touchKept } from './texReady';
 import { SPELL_SESSIONS } from './spellLooks';
 import { spellAtlasRes, spellAtlasUrl } from '../memoryRules';
 import { memoryLow } from './memory';
@@ -15,8 +15,16 @@ const STRIPS = new Map<string, Texture[]>();
 const IMAGES = new Map<string, ImageBitmap | HTMLImageElement>();
 let loading: Promise<void> | null = null;
 
+/** Each part's session (KEEP-LEAN: a part asked for marks its session's sheet as drawn in this fight, `touchKept`). */
+const SESSION_OF = new Map<string, string>();
+
 /** A painted part's frames (empty before its atlas has loaded, or when none has it). */
-export const spellFrames = (key: string): Texture[] => STRIPS.get(key) ?? [];
+export function spellFrames(key: string): Texture[] {
+  const frames = STRIPS.get(key);
+  if (!frames) return [];
+  touchKept(`spell-sheet-${SESSION_OF.get(key)}`);
+  return frames;
+}
 /** A session's atlas picture once it has loaded (none before, or when the session has no atlas: nothing is ever asked for). */
 export const spellImage = (session: string): ImageBitmap | HTMLImageElement | undefined => IMAGES.get(session);
 /** IPHONE-MEMORY: how many of the picture's pixels make one of the atlas's own (0.5 for the half-size copy a device short of memory loads):
@@ -56,6 +64,7 @@ export function loadSpellArt(): Promise<void> {
           const frames: Texture[] = [];
           for (let i = 0; i < n; i++) frames.push(new Texture({ source: base.source, frame: new Rectangle((col + i) * m.cell, row * m.cell, m.cell, m.cell) }));
           STRIPS.set(key, frames);
+          SESSION_OF.set(key, session);
         }
       } catch (err) {
         console.warn(`spell art ${session} did not load`, err);
