@@ -4,6 +4,7 @@
 //
 //   node tools/fewer-runes/count.mjs                 30 runs a row
 //   node tools/fewer-runes/count.mjs --runs 60
+//   node tools/fewer-runes/count.mjs --no-floor       without RUNE-FLOOR's floor (docs/notes/rune-floor.md)
 
 import '../joint/off';
 import '../living-fields/switch';
@@ -17,11 +18,12 @@ import { questStartGold } from '../../src/sim/questRun';
 import { questBattleById, QUEST_BATTLES } from '../../src/sim/questBattles';
 import { armyRun, finish, isBossRun, newRun, noteFight, startStage, type Run } from '../../src/sim/run';
 import { RUNE_LEVEL, RUNE_SCALE, RUNE_STATS, RUNE_TALLY, allRunes } from '../../src/sim/runes';
-import { SOURCE } from '../../src/sim/runGear';
+import { RUNE_FLOOR, SOURCE } from '../../src/sim/runGear';
+// (RUNE-FLOOR: `--no-floor` measures without the floor, as before it)
+if (process.argv.includes('--no-floor')) RUNE_FLOOR.on = false;
 import { ratingOf } from '../../src/sim/stars';
 import { autoDeploy, autoRound } from '../../src/sim/autoplay';
-import { maybeSpells, playCalamity, savedAt } from '../autoplay';
-import { mixSeed } from '../../src/sim/rng';
+import { maybeSpells, savedAt } from '../autoplay';
 import { HEROES } from '../../src/sim/units';
 
 const arg = (name: string, d: number): number => {
@@ -29,7 +31,7 @@ const arg = (name: string, d: number): number => {
   return i >= 0 ? Number(process.argv[i + 1]) : d;
 };
 const RUNS = arg('runs', 30);
-const NAMES: Record<number, string> = Object.fromEntries([...Object.entries(SOURCE).map(([k, v]) => [v, k]), [20, 'wave']]);
+const NAMES: Record<number, string> = Object.fromEntries([...Object.entries(SOURCE).map(([k, v]) => [v, k]), [20, 'wave'], [21, 'runeFloor']]);
 
 interface Tally {
   runs: number;
@@ -141,32 +143,4 @@ for (const [army, level] of [['orcs', 12], ['undead', 18], ['wildwood', 28]] as 
     play(meta, run, t);
   }
   report('quest battles', t);
-}
-
-// ---- the Calamity (ascension 0; the hero the balance tool's calamity table starts with) ----
-{
-  const t = blank();
-  let maps = 0;
-  for (let i = 1; i <= RUNS; i++) {
-    RUNE_TALLY.on = true;
-    RUNE_TALLY.made.clear();
-    RUNE_TALLY.got = [];
-    const r = playCalamity(startedMeta(i), mixSeed(i, 0xca1a), 'knight', newCastle(), 0);
-    RUNE_TALLY.on = false;
-    maps += r.maps;
-    t.runs++;
-    t.waves += r.floors;
-    if (r.cleared) t.cleared++;
-    for (const g of RUNE_TALLY.got) {
-      const name = NAMES[g.source] ?? String(g.source);
-      t.got[name] = (t.got[name] ?? 0) + 1;
-      t.lvSum += 2 ** (g.lv - 1);
-    }
-    for (const source of RUNE_TALLY.made.values()) {
-      const name = NAMES[source] ?? String(source);
-      t.offered[name] = (t.offered[name] ?? 0) + 1;
-    }
-  }
-  report(`calamity (floors as waves)`, t);
-  console.log(`${''.padEnd(30)} maps cleared ${(maps / RUNS).toFixed(2)}`);
 }

@@ -1,8 +1,7 @@
 # BATTLE-FEEL: an audit of how the fights feel, and the clear fixes
 
 Branch `claude/battle-feel` (from main 0.449.0). The owner's ask: "let's make sure the tactics and battles feel right, with skills and
-effects". Armies' waves and the hero sweep's field fights were audited. The Calamity and the Last Stand are hidden (`hiddenModes.ts`) and
-were skipped. The daily and the Assault were not played separately: the daily fights with the same `decide` and effects as an army wave,
+effects". Armies' waves and the hero sweep's field fights were audited. The daily and the Assault were not played separately: the daily fights with the same `decide` and effects as an army wave,
 and the Assault's field keeps its own walk (the fix below leaves `b.field` alone). The version and `UPDATES` are untouched.
 
 ## The tools
@@ -117,7 +116,7 @@ numbers setting; (d) dim the loop for now; (e) leave the pace. Also: cover the f
 - **(b) The doorway swap** (`unjam`, `STILL_MS` 1 s, `UNJAM_MS` 4 s, in `src/sim/battle.ts`). A melee hero with no way to any foe, whose
   next step is onto a friend that strikes from afar (shooter or caster), has not moved for a second and is not planted (`kitStill`),
   changes places with it through the toolkit's `swap` (its event, blink sound and look). Either can do it again only after 4 s. Heroes only:
-  foes keep their minds. Not on the Assault's field, in the Last Stand or in a duel, and never onto lava or coals. Tests in
+  foes keep their minds. Not on the Assault's field or in a duel, and never onto lava or coals. Tests in
   `test/battle-feel.test.ts`: a knight behind an archer in a wall's only gap swaps once and goes through; a melee friend in the gap is waited
   for.
 - **(c) Fewer words.** "Saved" is gone: only its ailment chip rises beside the fighter, and a saved charm, shove or blast shows nothing.
@@ -160,7 +159,7 @@ numbers setting; (d) dim the loop for now; (e) leave the pace. Also: cover the f
 Round 1 was checked with the affected tests only. The director's full `npm test` on it failed seven tests:
 - the hero balance band (with and without the ultimate);
 - the daily's clear-rate band;
-- four replay tests that pin recorded fights: the Nemesis War's, two in spells-identity, and the Last Stand's.
+- three replay tests that pin recorded fights: the Nemesis War's and two in spells-identity.
 
 What the full suite led to:
 
@@ -178,10 +177,9 @@ What the full suite led to:
 - **The daily's band** (the test's own dates 113 to 168, `node tools/battle-feel/dailyBand.mjs`): main clears 45 of 56 (80%), the branch 44
   (79%). The band is 50 to 85%.
 - **The replay tests**, re-recorded from each test's own output, nothing they check loosened:
-  - `test/fixtures/spells-identity.json`: every scenario but tower, stand and calamity moved (melee heroes walk and swap differently, and
+  - `test/fixtures/spells-identity.json`: every scenario but tower and stand moved (melee heroes walk and swap differently, and
     skills land their floor).
   - `nemesis-regression`: three of its eight army runs re-pinned.
-  - `stand-regression`: plays as pinned with the melee-only walk; nothing re-pinned.
   - `ailments-identical` (the ailment model's proof) turns `FEEL` off for its proof, as it already turns off the bosses' great attacks and
     their weaknesses, so its fixture is unchanged.
 - With the walk on melee heroes only, the foes no longer get round 1's smaller drop in back-and-forth steps; the heroes keep theirs.

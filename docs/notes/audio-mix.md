@@ -10,7 +10,7 @@ matches in volume."
 ### What was wrong (measured)
 
 Nothing had been levelled against anything else. The 23 music files were mastered one by one and played at one bus level, so
-they spread over **10 LU** at the speakers (the Calamity's battle track at -22.1 LUFS, the opening's at -32.3). The battle music
+they spread over **10 LU** at the speakers (the loudest battle track at -22.1 LUFS, the opening's at -32.3). The battle music
 sat only **0 to 3 LU under** the fight's own sounds (the battle track -26.3 against the skeletons' fight at -25.9; the boss track
 louder than the boss fight), so the music fought the action. The menus' music was *quieter* than the battle music. Within the
 fight the cues spread over 30 LU: a light hit 17 LU under a crit, a ranged hit 5 LU under a sword's, the hero skills' element
@@ -30,9 +30,8 @@ the files to 0.1 LU. `node tools/audio-mix/targets.mjs <measure.json>` prints th
 
 ### The targets (LUFS at the speakers, both sliders at 100 %)
 
-- **A fight's sounds together: about -23.5 integrated.** The battle music **7 LU under** them (-30.5; the boss's and the
-  Calamity's -30).
-- **The menus' and maps' music a little louder than in battle: -28** (camp, tavern, deploy, tower and Calamity maps, triumph).
+- **A fight's sounds together: about -23.5 integrated.** The battle music **7 LU under** them (-30.5; the boss's -30).
+- **The menus' and maps' music a little louder than in battle: -28** (camp, tavern, deploy, the tower's map, triumph).
   The cinematics' scores -27 (nothing is fighting them).
 - **Within the fight** (momentary max): a plain blow -26 (sword, spear, fist, bone; a light blow -28; a ranged hit -27), a heavy
   blow -23, a crit -20, a block -25; a death -23 whatever kind; a shot leaving -28 (an arrow's flight -39 under it); a skill's
@@ -66,17 +65,13 @@ Music at its playing level (integrated LUFS):
 | tavern | -29.1 | -28.0 |
 | deploy | -28.6 | -28.0 |
 | tower | -28.2 | -28.0 |
-| calmap | -29.4 | -28.0 |
 | battle | -26.3 | -30.5 |
 | battle2 | -28.8 | -30.5 |
 | battle3 | -29.1 | -30.5 |
 | boss | -25.6 | -30.0 |
-| calbattle | -22.1 | -30.1 |
 | triumph (full) | -24.5 | -28.1 |
 | triumph (victory bed) | -28.9 | -32.5 |
 | opening | -32.3 | -27.0 |
-| gorvak | -26.1 | -27.0 |
-| herald2 to herald6 | -29.5 to -23.8 | -27.0 |
 | comic, solemn, spire | -29.4 to -25.5 | -27.0 |
 | victory sting | -25.3 | -23.5 |
 | defeat sting | -29.4 | -25.5 |
@@ -128,7 +123,7 @@ The numbers say the mix is balanced on a meter; a phone's speaker is not a meter
   of it. If the music now feels too far back on the phone's speaker, `MUSIC_LEVEL` is the one number to raise (0.22; +1 dB is
   0.247), and the ratio of the tracks to each other stays.
 - **Between screens:** the camp, tavern and maps should all sound the same loudness; the battle music should not jump up when a
-  fight begins (it now steps down about 2.5 LU), and the Calamity's battle track should no longer be much louder than the others.
+  fight begins (it now steps down about 2.5 LU), and no battle track should be much louder than the others.
 - **The king's spells** should all be equally loud: Frost was the loudest and is now level; Bulwark, Blink and Deep Freeze were
   the quietest and are now level.
 - **The skill whooshes** (fire, wind, rustle) are much louder than before (they were near silent). If they read as noisy, their

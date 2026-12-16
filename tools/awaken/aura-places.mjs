@@ -1,8 +1,7 @@
 // AWAKEN-002 phase B: every place an awakened hero is drawn, with its class aura, on an upright phone. After `npm run web`:
 //   node tools/awaken/aura-places.mjs            (SIZES=393x852,360x780,412x915; REDUCED=1 or SAVER=1 for those checks)
 // Writes out/aura-places/<size>/<place>.png and prints a line a place; tools/awaken/aura-places-sheet.py lays them out.
-import { serve } from '../battle-ui/lib.mjs';
-import { launch } from '../stand/lib.mjs';
+import { serve, launch } from '../battle-ui/lib.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const PORT = 8151;
 const s = serve('out/web', PORT);
@@ -15,8 +14,8 @@ const meta = {
   seed: 7, crowns: 2000, unlocked: ALL, party: PARTY, pulls: 0, sinceNew: 0, dry: 0, dryMythic: 0,
   castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 },
   shards: { ...Object.fromEntries(Object.entries(AWAKE).map(([k, n]) => [k, n > 1 ? 26 : 16])), samurai: 16 },
-  awakened: AWAKE, stars: {}, xp: Object.fromEntries(ALL.map((k) => [k, 60000])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [],
-  armies: {}, armySeen: [], stash: [], opened: ['tower', 'castle', 'calamity'],
+  awakened: AWAKE, stars: {}, xp: Object.fromEntries(ALL.map((k) => [k, 60000])), bestStage: 14, daily: {}, bosses: [], achievements: [],
+  armies: {}, armySeen: [], stash: [], opened: ['castle'],
 };
 const sizes = (process.env.SIZES ?? '393x852,360x780,412x915').split(',');
 const places = process.env.PLACES?.split(',');
@@ -56,24 +55,8 @@ for (const size of sizes) {
       await page.waitForTimeout(1800);
       await shot(page, 'camp');
     }
-    if (want('tavern')) {
-      await page.evaluate(() => window.__game.home.show('heroes'));
-      await page.waitForTimeout(400);
-      // (the roster opens over the tavern: closed to see the room)
-      await page.evaluate(() => window.__game.home.closeSheet?.());
-      await page.evaluate(() => document.querySelector('.heroRoster .primary, #rosterClose')?.click());
-      await page.waitForTimeout(1600);
-      await shot(page, 'tavern');
-    }
-    if (want('roster')) {
-      await page.evaluate(() => window.__game.home.openRoster());
-      await page.waitForTimeout(1500);
-      await shot(page, 'roster');
-    }
     if (want('dossier')) {
-      await page.evaluate(() => window.__game.home.openRoster());
-      await page.waitForTimeout(600);
-      await page.locator('.hcard[data-kind="wizard"]').click();
+      await page.evaluate(() => window.__game.home.openSheet('wizard'));
       await page.waitForTimeout(1500);
       await shot(page, 'dossier');
     }
@@ -96,9 +79,7 @@ for (const size of sizes) {
   // --- the Rank up card, the awakening burst and its cinematic (the Samurai's first step)
   if (want('rankup')) {
     const { ctx, page, errors } = await open(w, h, true);
-    await page.evaluate(() => window.__game.home.openRoster());
-    await page.waitForTimeout(600);
-    await page.locator('.hcard[data-kind="samurai"]').click();
+    await page.evaluate(() => window.__game.home.openSheet('samurai'));
     await page.waitForTimeout(800);
     await page.getByRole('tab', { name: 'Progression', exact: true }).click();
     await page.waitForTimeout(300);
@@ -124,7 +105,7 @@ for (const size of sizes) {
     await page.locator('button.asFight.primary').first().click();
     await page.waitForTimeout(1500);
     // (the war council comes first: march with the party as it is)
-    await page.getByRole('button', { name: /March to battle/ }).click().catch(() => {});
+    await page.getByRole('button', { name: /March (to battle|with this warband)/ }).click().catch(() => {});
     await page.waitForTimeout(2500);
     for (let i = 0; i < 4; i++) {
       await page.evaluate(() => { window.__game.run.gold = 500; document.getElementById('summon').click(); });
@@ -137,59 +118,6 @@ for (const size of sizes) {
     await page.waitForTimeout(4500);
     await shot(page, 'fight');
     console.log('fight heroes', await page.evaluate(() => JSON.stringify(window.__game.b.units.filter((u) => u.side === 'hero').map((u) => [u.def, u.awaken ?? 0]))));
-    errorsAll += errors.length;
-    await ctx.close();
-  }
-  // --- the Calamity: its map, then a fight
-  if (want('calamity')) {
-    const { ctx, page, errors } = await open(w, h);
-    const esbuild = await import('esbuild');
-    await esbuild.build({ entryPoints: ['tools/battle-ui/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/bu-saves.mjs', logLevel: 'error' });
-    const S = await import('../../out/shots/bu-saves.mjs');
-    const cal = S.big(11);
-    // (every hero of the Calamity's roster awakened, once or twice)
-    const kinds = [...new Set(JSON.stringify(cal).match(/"kind":"(\w+)"/g).map((m) => m.slice(8, -1)))];
-    await page.evaluate(([json, kinds]) => {
-      localStorage.setItem('legends.calamity', json);
-      // (the game keeps its own meta and saves it as the page goes: both are changed)
-      for (const m of [JSON.parse(localStorage.getItem('legends.meta')), window.__game.meta]) {
-        kinds.filter((k) => m.unlocked.includes(k)).forEach((k, i) => { m.awakened[k] = 1 + (i % 2); m.shards[k] = i % 2 ? 26 : 16; });
-        if (m !== window.__game.meta) localStorage.setItem('legends.meta', JSON.stringify(m));
-      }
-    }, [JSON.stringify(cal), kinds]);
-    await page.reload();
-    await page.waitForFunction(() => !!window.__game, null, { timeout: 60000 });
-    await page.waitForTimeout(2200);
-    await page.addStyleTag({ content: hide });
-    await page.evaluate(() => document.getElementById('hmCalamity')?.click());
-    await page.waitForTimeout(2500);
-    await shot(page, 'calmap');
-    await page.evaluate(() => document.querySelector('.cmSpot.open .cmHit')?.click());
-    await page.waitForTimeout(400);
-    await page.evaluate(() => document.querySelector('.rtGo')?.click());
-    await page.waitForTimeout(2500);
-    await page.evaluate(() => document.getElementById('auto')?.click());
-    await page.waitForTimeout(600);
-    await page.evaluate(() => document.getElementById('fight')?.click());
-    await page.waitForTimeout(4000);
-    await shot(page, 'calamity');
-    console.log('calamity heroes', await page.evaluate(() => JSON.stringify(window.__game.b.units.filter((u) => u.side === 'hero').map((u) => [u.def, u.awaken ?? 0]))));
-    errorsAll += errors.length;
-    await ctx.close();
-  }
-  // --- the Last Stand
-  if (want('stand')) {
-    const { ctx, page, errors } = await open(w, h);
-    await page.evaluate(() => document.getElementById('hmTower')?.click());
-    await page.waitForTimeout(1200);
-    if (await page.evaluate(() => !!document.querySelector('.stPick:not([hidden])'))) {
-      await page.evaluate(() => [...document.querySelectorAll('.stPick button')].find((b) => b.textContent === 'Auto fill')?.click());
-      await page.evaluate(() => document.querySelector('.stPick .primary').click());
-      await page.waitForTimeout(800);
-    }
-    await page.evaluate(() => document.querySelector('.stStart')?.click());
-    await page.waitForTimeout(5000);
-    await shot(page, 'stand');
     errorsAll += errors.length;
     await ctx.close();
   }

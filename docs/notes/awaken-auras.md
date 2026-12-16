@@ -91,20 +91,14 @@ with `atlas.json` (`{"cell": 32, "parts": {"<class>.<step>.<part>": [column, row
 | Place | File | How |
 | --- | --- | --- |
 | Fights (normal runs, armies, daily, the spire) | `render/unitView.ts` | Pixi `AwakenAura`, behind and in front of the body |
-| Last Stand | `render/unitView.ts` (through `sim/stand.ts`'s `awaken`) | the same; no Last Stand file changed |
 | Cinematics (the awakening scene and the rest) | `render/sceneView.ts` | Pixi `AwakenAura` on the actor, when its look is 1 or 2 |
 | Camp (the Battle tab) | `camp.ts` | `drawAura` round each party hero |
 | Tavern | `tavern.ts` | `drawAura` round each hero in the rooms |
 | Summoning hall | `hall.ts` | `drawAura` as the hero rises, fading in with it |
-| Calamity map | `calMap.ts` | `drawAura` round the walking leader (its canvas has room for it) |
 | War council tableau | `partyScene.ts`, `party.ts` | a still `drawAura` (the tableau is a still picture) |
 | Roster cards and the dossier | `menuHeroes.ts` | `wearAura`: a canvas behind the picture and one over it |
 | Rank up card (before and after) | `rankUpView.ts` | `wearAura` on the "after" picture of an awakening |
 | Awakening panel and burst | `awakenView.ts`, `awaken.css` | the class's aura named in the panel; the burst in its colour |
-
-**Calamity fights show no aura.** The Calamity is a run that levels its own heroes (`run.local`): it reads nothing of
-the meta, awakening included (`boostFor` in `main.ts`), as before this change. The aura would show there through the
-same `unitView.ts` if that rule changes. The Calamity map's leader does wear it, as it wore the recolour before.
 
 **The summoning hall:** only new heroes are summoned, and a new hero cannot be awakened, so in play the hall shows no
 aura. It is drawn if an awakened hero ever comes out of the circle; the picture below makes that happen on purpose.
@@ -147,7 +141,7 @@ Phase A mock-ups (approved): [contact sheet](../samples/awaken-auras-mock-sheet.
 ## Validation
 
 - `npm run typecheck`: passed. `npm run web`: built.
-- `npm test -- awaken party camp tavern hall calMap`: 40 of 40 passed while building.
+- `npm test -- awaken party camp tavern hall`: 40 of 40 passed while building.
 - Full `npm test`: **1252 of 1252 passed**, none failed, cancelled or skipped. That includes `test/awaken-auras.test.ts`
   (5) and the updated look test in `test/awaken.test.ts`.
 - `tools/awaken/aura-places.mjs` captured every place in the built game (headless Chromium, 2x) at 393x852, 360x780

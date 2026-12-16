@@ -10,7 +10,7 @@ import { armyRun, finish, hasLives, livesLeft, livesMax, livesSpent, loadRun, ne
 import { startDaily } from '../src/sim/modes';
 import { startedMeta } from '../src/sim/meta';
 import { startQuestBattle } from '../src/sim/questRun';
-import { questBattleById } from '../src/sim/questBattles';
+import { MYTHIC_BATTLES } from '../src/sim/mythicQuests';
 import { ordersFor } from '../src/sim/march';
 import { autoDeploy, autoRound } from '../src/sim/autoplay';
 import { readyBattle } from './helpers';
@@ -270,17 +270,14 @@ test('a fight\'s lives are written back to the run once, and a party fall pays a
   assert.equal(livesLeft(r), Math.max(0, LIVES - spent));
 });
 
-test('the modes: the daily, a quest battle and a duel\'s wave have the lives; the tower, the Calamity and a duel\'s ring have none', () => {
+test('the modes: the daily, a quest battle and a duel\'s wave have the lives; a duel\'s ring has none', () => {
   const m = startedMeta(6);
   const daily = startDaily(m, 20261021);
   assert.equal(startStage(daily).lives!.left, LIVES);
-  const tower = { ...newRun(23), tower: {} } as unknown as Run;
-  assert.equal(hasLives(tower), false);
-  assert.equal(livesLeft(tower), 0);
-  const calamity = { ...tower, mode: { kind: 'calamity' } } as unknown as Run;
-  assert.equal(hasLives(calamity), false);
+  // (CALAMITY-GONE: the old tower climb and the Calamity had none; every run left has them)
+  assert.equal(hasLives(newRun(23)), true);
   // (a quest battle with "no hearts" has no lives: the fallen stay down)
-  const strict = questBattleById('whatWaitsUnder')!;
+  const strict = MYTHIC_BATTLES.find((qb) => qb.rules?.noHearts)!;
   assert.equal(strict.rules?.noHearts, true);
   const q = { ...newRun(9), mode: { kind: 'quest', quest: strict.id, cast: [] }, lives: LIVES } as unknown as Run;
   assert.equal(livesLeft(q), 0);

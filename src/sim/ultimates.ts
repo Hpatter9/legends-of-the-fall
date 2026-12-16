@@ -1,6 +1,6 @@
 // The heroes' ultimates (docs/notes/ultimates.md). Eight heroes (Kitsune, Karasu Tengu, Yamabushi Tengu, Gorgon, Samurai Commander,
 // Great Sage, Demon Swordsman, Tyrant) wrote theirs first, in `abilities.ts`; this file gives every other hero its own and gates all
-// forty-five, each unlocked when the hero fights at `ULT_LEVEL` (a kind's lasting level, or the in-run level in the spire and Calamity).
+// forty-five, each unlocked when the hero fights at `ULT_LEVEL` (a kind's lasting level).
 //
 // Each ultimate is a thin config on one of a few engines, built from the skills' own helpers (`abilities.ts` exports them):
 //   sky      salvos on separate crowds (volleys, meteors, shells)       smite    a burst round the caster (stun, slow, curse, pull)
@@ -443,7 +443,7 @@ function hallOfMirrors(b: Battle, me: Unit, out: BattleEvent[]): boolean {
 
 /** High Priestess: up to two fallen heroes rise with half their health, and everyone is healed. */
 function resurrection(b: Battle, me: Unit, out: BattleEvent[]): boolean {
-  // (none rise in the Last Stand: there the fallen stay down; a hero raised once this wave, by a revive or before, stays down too: `fallenFor`)
+  // (a hero raised once this wave, by a revive or before, stays down too: `fallenFor`)
   const fallen = fallenFor(b, me).sort((x, y) => (x.diedAt ?? 0) - (y.diedAt ?? 0) || x.id - y.id);
   if (!fallen.length && !wounded(b, me)) return false;
   for (const x of fallen.slice(0, MASS_RISE)) raiseFallen(b, me, x, MASS_SHARE, out, startPool);
@@ -465,8 +465,8 @@ const THORN_MS = 8000;
 
 /** The Cleric's Spirit Guardians (RPG-SPELLS batch 2): an aura round her for 10s (reach 3): foes in it are hurt (a share of her attack, times
  *  the ultimate's strength) and slowed each second; friends in it heal a share of their health each second; the friends in it as it rises are
- *  cleansed. Cast when a foe is within 3 of her or a friend is hurt. (The design's 8s, reach 2 and 2% a second were tuned up so the Last Stand,
- *  where Divine Intervention's team-wide heal carried a long run, stays within a wave of where it was.) */
+ *  cleansed. Cast when a foe is within 3 of her or a friend is hurt. (The design's 8s, reach 2 and 2% a second were tuned up, where
+ *  Divine Intervention's team-wide heal had carried a long run.) */
 const GUARDIAN_MS = 10000;
 const GUARDIAN_REACH = 3;
 const GUARDIAN_DMG = 0.35;

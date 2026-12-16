@@ -2,7 +2,7 @@
 // level, grade and awakening, its health and stats as the fight would use them, its traits and what it wears, and each of its moves (skill
 // 1, skill 2 locked below level 10, skill 3 below level 20, the ultimate locked below level 30), read through the fight HUD's own skill-sheet rules (`sheetOf`), so
 // a re-costed or renamed skill shows as it now is. A foe's or a boss's stats, its family, its kit, its second form (`PHASE2`) and the
-// codex's tips (`tipsOf`); the summons, the Last Stand's king and Duchess get small cards of their own. Pure: it only reads the battle,
+// codex's tips (`tipsOf`); the summons, the ruler and Duchess get small cards of their own. Pure: it only reads the battle,
 // the unit and the data tables, and never changes either (a bench hero not on the board is read from a unit made on a scratch copy of
 // the battle, `previewUnit`); no DOM, no Pixi, so the tests read it.
 
@@ -12,12 +12,14 @@ import { hasSkill, kitOf, KITS, type Kit, type Passive, type Skill } from './sim
 import { heroKitOf, resOf, topOf, ULT_FILL } from './sim/heroKits';
 import { phaseKitOf, PHASE_AT, type PhaseKit } from './sim/bossPhases';
 import { BOSS_IDS } from './sim/foes';
+import { ELITE_FOES } from './sim/eliteFoes';
 import { entryOfDef, tipsOf, type FoeClass } from './sim/codex';
 import { FOE_LORE } from './sim/codexLore';
 import { HERO_NAMES, heroName } from './sim/heroNames';
 import { TRAITS, traitsOf } from './sim/traits';
 import { CLASS_NAMES, CLASS_OF } from './sim/starter';
-import { EQUIP_SLOTS, itemName, RARITY_NAMES, SLOT_NAMES, wornIn } from './sim/equipment';
+import { KEPT, RARITY_NAME } from './sim/keptRelics';
+import { rankWord } from './relicLookRules';
 import { gearText, SLOTS, type Gear, type Slot as GearSlot } from './sim/gear';
 import type { Meta } from './sim/meta';
 import { heroRank } from './sim/awaken';
@@ -26,6 +28,7 @@ import { poolTag, sheetOf } from './fightHudRules';
 import { foeCardScores, heroCardScores, LEGENDARY_RESISTANCE, type CardScores } from './sim/statLines';
 import { ailBoss } from './sim/ailments';
 import { useOf } from './sim/skillLevels';
+import { runeName, runeText, type Rune } from './sim/runes';
 
 /** How long a finger must rest on a unit, without moving, for its card to open (ms). */
 export const HOLD_MS = 400;
@@ -55,7 +58,7 @@ export interface UnitInfo {
   /** The sheet its portrait is drawn from (a hero's is chosen by the page, for its rank and awakening). */
   sheet: string;
   name: string;
-  /** A hero's title ("Shield of the Dawn"), an elite's or herald's epithet. */
+  /** A hero's title ("Shield of the Dawn"), an elite's epithet. */
   title?: string;
   /** The small line under the name: its kind and class, or its family and role. */
   sub: string;
@@ -86,6 +89,8 @@ export interface InfoOpts {
   meta?: Meta;
   gear?: Partial<Record<GearSlot, Gear>>;
   autoUlt?: boolean;
+  /** RUNE-FLOAT: the runes the hero wears this run (they circle it on the board; the card lists them). */
+  runes?: readonly Rune[];
 }
 
 const secs = (ms: number): string => `${(ms / 1000).toFixed(1)}s`;
@@ -201,20 +206,22 @@ export function phaseLines(pk: PhaseKit, at = PHASE_AT): string[] {
   return out;
 }
 
-/** What the hero wears: the castle's equipment (permanent) and the run's own gear. */
+/** What the hero wears: the run's own gear and runes, and the abilities it fights with. (KEPT-RELICS 4: no castle gear with the gear gone;
+ *  the king's relics are listed by `relicLines`, not shown on the field.) */
 export function gearLines(u: Unit, opts: InfoOpts): string[] {
   const out: string[] = [];
-  if (opts.meta)
-    for (const slot of EQUIP_SLOTS) {
-      const it = wornIn(opts.meta, u.def, slot);
-      if (it) out.push(`${SLOT_NAMES[slot]}: ${itemName(it)} (${RARITY_NAMES[it.rarity]}, level ${it.level})`);
-    }
   for (const slot of SLOTS) {
     const g = opts.gear?.[slot];
     if (g) out.push(`${g.name} (this run): ${gearText(g)}`);
   }
+  for (const r of opts.runes ?? []) out.push(`${runeName(r)} (this run): ${runeText(r)}`);
   for (const a of u.eq?.abilities ?? []) out.push(`Ability: ${a.name}`);
   return out;
+}
+
+/** KEPT-RELICS 4: the king's relics the fight carries, one line each (not shown on the field: only a flourish by his disc as one acts). */
+export function relicLines(b: Battle): string[] {
+  return (b.keptRelics ?? []).map((r) => `King's relic: ${KEPT[r.id].name} (${RARITY_NAME[KEPT[r.id].rarity]}${KEPT[r.id].rarity === 'unique' ? '' : `, ${rankWord(r.id, r.rank)}`})`);
 }
 
 /** A hero's moves through the fight HUD's sheets: skills 1, 2 and 3 (skill 3 locked below level 20) and the ultimate, then its passive. */
@@ -270,12 +277,12 @@ export function infoOf(b: Battle, u: Unit, opts: InfoOpts = {}): UnitInfo {
       stats,
       scores: heroCardScores(u.def, u.level ?? 1, u.grade ?? 1, u.awaken ?? 0, opts.meta ? heroRank(opts.meta, u.def) : undefined, u.eq?.scores),
       traits: traitsOf(u.def).map((t) => ({ name: TRAITS[t].name, text: TRAITS[t].tiers.map((x) => `${x.need}: ${x.text}`).join(' · ') })),
-      gear: gearLines(u, opts),
+      gear: [...gearLines(u, opts), ...relicLines(b)],
       moves: heroMoves(b, u, !!opts.autoUlt, opts.meta),
     };
   }
   if (u.def === 'standKing')
-    return { ...base, kind: 'king', name: def.name, sub: def.role, moves: kitMoves(kit), note: 'His health is the run’s: if the King falls, the Last Stand is over.' };
+    return { ...base, kind: 'king', name: def.name, sub: def.role, moves: kitMoves(kit), note: 'The ruler of the keep.' };
   if (u.def === 'duchess')
     return { ...base, kind: 'duchess', name: def.name, title: 'Her Grace the court goat', sub: def.role, moves: kitMoves(kit), note: 'She fights for herself, and may wander where she likes.' };
   if (u.side === 'hero') {
@@ -289,11 +296,11 @@ export function infoOf(b: Battle, u: Unit, opts: InfoOpts = {}): UnitInfo {
       note: caller ? `Called up by ${heroName(caller.def)}${summonTime(b, u)}.` : 'Called up by a skill.',
     };
   }
-  // (a foe: a boss if it is drawn larger or is one of the bosses, an elite or a herald by its codex entry)
+  // (a foe: a boss if it is drawn larger or is one of the bosses, by its codex entry; an elite of the Nemesis War's, `eliteFoes.ts`)
   const e = entryOfDef(u.def);
   const cls: FoeClass = e?.class ?? (BOSS_IDS.includes(u.def) ? 'boss' : 'common');
-  const kind: InfoKind = cls === 'elite' ? 'elite' : cls === 'boss' || cls === 'calamity' || (u.size ?? 1) > 1 || !!u.phase ? 'boss' : 'foe';
-  const label = kind === 'boss' ? (cls === 'calamity' ? 'Calamity herald' : 'Boss') : kind === 'elite' ? 'Calamity elite' : 'Foe';
+  const kind: InfoKind = cls === 'elite' || ELITE_FOES[u.def] ? 'elite' : cls === 'boss' || (u.size ?? 1) > 1 || !!u.phase ? 'boss' : 'foe';
+  const label = kind === 'boss' ? 'Boss' : kind === 'elite' ? 'Elite' : 'Foe';
   const pk = u.phase && !u.phase.done ? phaseKitOf(u) : undefined;
   return {
     ...base,

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { build } from 'esbuild';
+import { chromiumPath } from '../lib/browser.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 await build({ entryPoints: ['tools/ascended/fixture.ts'], outfile: 'out/ascended-seed.cjs', platform: 'node', bundle: true, format: 'cjs', logLevel: 'silent' });
@@ -24,7 +25,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((ok) => server.listen(port, '127.0.0.1', ok));
 const url = `http://localhost:${port}`;
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const tipIds = [...readFileSync('src/tips.ts', 'utf8').matchAll(/^  (\w+): \{ text:/gm)].map((m) => m[1]);
 const errors = [];
 try {

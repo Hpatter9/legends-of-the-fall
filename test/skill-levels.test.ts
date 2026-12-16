@@ -1,5 +1,5 @@
 // Skill levels by use (the skills overhaul's batch 5, docs/notes/skills-overhaul-design.md section 5, docs/notes/skills-5.md): the points a fight
-// earns (casts and fielding, auto-replay half), the five levels and what each does in a fight, the Level 5 steps, the Last Stand's tally, the
+// earns (casts and fielding, auto-replay half), the five levels and what each does in a fight, the Level 5 steps, the
 // spire and the Calamity fighting at Level 1, and a save's points read sanely. That a Level 1 fight plays exactly as before is the identity
 // fixtures' (`spells-identity.test.ts`, not re-recorded by this batch).
 import { test } from 'node:test';
@@ -17,11 +17,7 @@ import { LV5_TUNE } from '../src/sim/kits/lv5Tune';
 import { lv5Table } from '../tools/skills/lv5';
 import { gradeBoost, boostOf } from '../src/sim/run';
 import { heroStats } from '../src/sim/talents';
-import { localBoost } from '../src/sim/climb';
 import { newMeta } from '../src/sim/meta';
-import { newCastle } from '../src/sim/castle';
-import { ARMIES } from '../src/sim/armies';
-import { newStandRun, startFirstWave, startStand, stepStand, type Stand } from '../src/sim/stand';
 import { ALL_HEROES } from '../src/sim/units';
 import { SAVES } from '../src/sim/saves';
 import { REST } from '../src/sim/statRest';
@@ -180,7 +176,7 @@ test('a Level 5 skill wins more of the same fight than a Level 1 one', () => {
   assert.ok(hi > lo, `Level 5 dealt more (${hi} against ${lo})`);
 });
 
-test('the levels reach the fight from the save, but not in the spire or the Calamity, whose heroes start bare', () => {
+test('the levels reach the fight from the save', () => {
   const m = owned(['knight']);
   m.xp = { knight: 0 };
   const k1 = keyOf(HERO_KITS().knight.s1.skill);
@@ -189,25 +185,7 @@ test('the levels reach the fight from the save, but not in the spire or the Cala
   assert.deepEqual(heroStats(m, 'knight')?.skillLv, [4, 1, 1]);
   const b = arena();
   const own = addUnit(b, 'knight', 3, 7, boostOf({ id: 1, kind: 'knight', grade: 1 }, 0, 1, heroStats(m, 'knight')));
-  assert.equal(heroKitOf(own)!.s1.lv, 4, 'an army, the daily, a quest or the Stand: Level 4');
-  const spire = addUnit(b, 'knight', 4, 7, localBoost({ id: 2, kind: 'knight', grade: 1 }));
-  assert.equal(spire.skillLv, undefined);
-  assert.equal(heroKitOf(spire), HERO_KITS().knight, 'the spire and the Calamity: the base kit, Level 1');
-});
-
-test("the Last Stand tallies each wave's use on the run, to count it when the run ends", () => {
-  const eight = ['knight', 'paladin', 'samurai', 'kunoichi', 'archer', 'ranger', 'wizard', 'cleric'];
-  const s: Stand = startStand(newStandRun(5, eight, ARMIES.map((a) => a.id)), { boost: () => gradeBoost(1, 0, SKILL2_LEVEL), castle: newCastle() });
-  startFirstWave(s);
-  for (let i = 0; i < 20000 && s.run.wave < 2 && s.phase !== 'over'; i++) stepStand(s);
-  assert.ok(s.run.wave >= 2, 'the first wave was cleared');
-  const use = s.run.use!;
-  for (const k of eight.filter((k) => s.b.units.some((u) => u.def === k && u.tag !== undefined))) {
-    const hk = HERO_KITS()[k];
-    assert.ok((use[k]?.[keyOf(hk.s1.skill)] ?? 0) >= FIELD_POINTS, `${k}: skill 1 counted`);
-    assert.ok((use[k]?.[keyOf(hk.s2.skill)] ?? 0) >= FIELD_POINTS, `${k}: skill 2 (open at 10) counted`);
-  }
-  assert.ok(s.b.units.every((u) => !u.usePts), 'the casts were taken off the fighters: the next wave counts from nothing');
+  assert.equal(heroKitOf(own)!.s1.lv, 4, 'an army, the daily or a quest: Level 4');
 });
 
 test('every skill has its Level 5 step, as the probe of its cast finds it', (t) => {
@@ -258,7 +236,7 @@ test('a fight built at Level 1 still earns use toward the lasting levels when it
   const k1 = keyOf(HERO_KITS().knight.s1.skill);
   m.skillUse = { knight: { [k1]: 1500 } };
   const b = startBattle(11);
-  place(b, 'knight', 3, b.board.d - 1, 300, localBoost({ id: 300, kind: 'knight', grade: 1 }));
+  place(b, 'knight', 3, b.board.d - 1, 300, boostOf({ id: 300, kind: 'knight', grade: 1 }));
   const u = b.units.find((x) => x.def === 'knight')!;
   assert.equal(heroKitOf(u), HERO_KITS().knight, 'Level 1 in the fight');
   fight(b);

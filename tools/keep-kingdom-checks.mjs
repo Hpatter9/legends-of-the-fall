@@ -1,4 +1,4 @@
-// Browser checks for the roster, hero navigation and equipment, at the three portrait sizes.
+// Browser checks for hero navigation and equipment, at the three portrait sizes.
 // Serve `out/web` first. Playwright is a separate developer tool, not a game dependency.
 // GAME_URL and PLAYWRIGHT_MODULE may select a server and an installed Playwright module.
 import { createRequire } from 'node:module';
@@ -28,22 +28,7 @@ try {
     await load();
     await page.evaluate(() => window.__game.home.open());
     await page.getByRole('button', { name: 'Heroes', exact: true }).click();
-    await page.locator('.heroRoster').waitFor();
-    const cards = page.locator('.rosGrid .hcard:visible');
-    const total = await cards.count();
-    assert.ok(total > 0, 'Starter heroes are visible');
-    await page.getByRole('searchbox').fill('no such hero 12345');
-    assert.equal(await cards.count(), 0);
-    assert.equal(await page.getByRole('status').filter({ hasText: '0 heroes found' }).count(), 1);
-    await page.getByRole('searchbox').fill('');
-    assert.equal(await cards.count(), total);
-    await page.screenshot({ path: `${samples}/roster-${width}x${height}.png` });
-
-    // A locked hero stays locked and still explains its unlock route.
-    await page.locator('.heroRoster .rosRow').first().click();
-    assert.equal(await page.getByRole('tab').count(), 0);
-    await page.locator('.heroBack').click();
-    await cards.first().click();
+    await page.evaluate(() => { const g = window.__game; g.home.openSheet(g.meta.unlocked[0]); });
     assert.equal(await page.getByRole('tab', { selected: true }).textContent(), 'Overview');
     await page.getByRole('tab', { name: 'Equipment', exact: true }).click();
     assert.equal(await page.locator('.eqSlots button').count(), 3);
@@ -64,7 +49,7 @@ try {
       g.meta.equipment = bases.map((base, i) => ({ id: i + 1, base, rarity: i < 4 ? 3 : 1, level: 18 }));
       g.meta.equipped = {};
       g.meta.nextItem = 8;
-      g.home.openSheet(g.meta.unlocked[0], true, 'equipment');
+      g.home.openSheet(g.meta.unlocked[0], 'equipment');
     });
     await page.locator('#hero-equipment').getByRole('button', { name: 'Equip best', exact: true }).click();
     assert.equal(await page.locator('.eqSlotLevel').count(), 3);
@@ -103,7 +88,7 @@ try {
     await load();
     assert.deepEqual(await page.evaluate(() => window.__game.meta.equipped), saved.equipped, 'Equipment survives reload');
     assert.equal(errors.length, 0, errors.join('\n'));
-    results.push({ width, height, checks: 'roster search; locked hero; hero switching; tab keyboard; equip/unequip; combine; sets; navigation; bounds; save reload', errors });
+    results.push({ width, height, checks: 'hero switching; tab keyboard; equip/unequip; combine; sets; navigation; bounds; save reload', errors });
     console.log(`PASS ${width}x${height}`);
     await context.close();
   }

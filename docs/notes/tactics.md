@@ -3,7 +3,7 @@
 The party's tactics, built from the owner-approved design ([tactics-design.md](tactics-design.md)). The owner's answers (through the
 director): Advance together the default for every save; the foes strengthened to keep the pace targets; a Charge! call once a fight; small
 formation bonuses each with a weak point; tactics from the first fight, formations with Auto place (army 3); Hunt the casters and the foes'
-own tactics later; every mode the player sets out but the Last Stand; the pick remembered per army and mode.
+own tactics later; every mode the player sets out; the pick remembered per army and mode.
 
 ## Batch 1: tactics in the sim
 
@@ -27,7 +27,7 @@ All of it is in `src/sim/tactics.ts` (pure), hooked into `decide` (`battle.ts`),
   them, or 10 s pass (`HOLD_CAP`).
 - **Charge!** (`orderCharge`, `canCharge`): the player's call, once a fight, queued and applied at the start of the next tick like every
   tap, and kept in the fight's log, so a fight replays (`replayLog`).
-- **No dice.** Nothing here rolls; who is held, and when, is read from where the fighters stand. The Last Stand takes no tactic.
+- **No dice.** Nothing here rolls; who is held, and when, is read from where the fighters stand.
 
 ### First measurements (`node tools/tactics/run.mjs --tactic ...`, 1,000 field fights a cell, random teams placed sensibly)
 
@@ -51,7 +51,7 @@ beside them, and meeting the line on the front-liner's first blow, gives the fig
 `test/tactics.test.ts` (new, 9): Charge plays a fight exactly as no tactic; under Advance the held stay behind the Knight's row and cast no
 opener until the line meets the foe, by the Knight's blow or the cap; a party with no front-liner holds nobody; Hold keeps everyone on the
 deploy rows until a foe comes up or the cap; a foe beside a held hero lets it go; the Charge! once a fight, at the next tick, replayed from
-the log; the same seed and tactic give the same fight; the Last Stand takes none; the openers are the heroes' real skills, and the escapes
+the log; the same seed and tactic give the same fight; the openers are the heroes' real skills, and the escapes
 and the front-liners' charges are not.
 
 ### Tools
@@ -62,11 +62,10 @@ and the front-liners' charges are not.
 
 ## Batch 2: Advance the default, and the rebalance
 
-- **`TACTICS.fallback` is `advance`**: every fight the player (or a tool) does not set otherwise advances together. The Last Stand still
-  takes none.
+- **`TACTICS.fallback` is `advance`**: every fight the player (or a tool) does not set otherwise advances together.
 - **The foes' answer, `TACTICS.answer` 1.02**: every foe of a fight's band strikes 2% harder (`startBattle`'s band boost). Attack alone, so
   no health is rounded twice (an answer on health too moved the corruption's and the Fortified twist's stated +% by a point of rounding).
-  The Last Stand's waves come by their own rules and are left as they were. Measured on random teams placed sensibly
+  Measured on random teams placed sensibly
   (`node tools/tactics/run.mjs`, 1,500 fights a cell, on main at 0.340.0):
 
   | Won | Level 1, stage 5 | Level 10, stage 27 | Level 30, stage 90 |
@@ -85,8 +84,7 @@ and the front-liners' charges are not.
   - the War Banner 6 s to 4 s (`BANNER_MS`; the Samurai Commander's alone);
   - the Karasu's Pounce (`TUNE1`) 0.24 to 0.36 (his opener is held, so he lost most);
   - the Siege Bot's Bombard (`TUNE1`) 0.27 to 0.38;
-  - the Knight's Hold Fast (`TUNE3`) 1.166 to 0.8 (his ultimate's power was the first lever, but it cost the Last Stand's strong party its
-    fourth room; Hold Fast does not);
+  - the Knight's Hold Fast (`TUNE3`) 1.166 to 0.8;
   - the Shambler's ultimate (`tuned.power`) 0.933 to 0.84.
 
   | | Level 1, stage 5 | Level 10, stage 27 | Level 30, stage 92 |
@@ -97,9 +95,7 @@ and the front-liners' charges are not.
   The level-30 yardstick (`hero-balance-ultimates`) moved from stage 90 to 92, where the average team wins 62% as it did at 90 before (66%
   at 90 now); its band is the same 6. Level 10 has no test; its three above 6 are watch items for the end's re-measure (their skill 2 is
   a utility skill whose `tune` does nothing, and their timers barely moved them).
-- **Records**: `spells-identity` and `ailments-identical` re-recorded (every scenario but the spells proof's `stand`), `stand-regression`
-  re-pinned (the third fight now won, the seventh lost), the Calamity scenario back among those that play as recorded with the bosses'
-  signatures on (its greedy run ends before that boss again), and two tests re-staged (`boss-big`'s dodge on a charging party, as its
+- **Records**: `spells-identity` and `ailments-identical` re-recorded, and two tests re-staged (`boss-big`'s dodge on a charging party, as its
   heroes packed behind the line left no tile to step to; the Vaelkhar trial on seed 2004, which shows his whole kit under Advance).
 - **Tools**: `TACTICS_OFF=1` (`tools/tactics/off.ts`, imported by `tools/balance.ts`) measures as before the tactics; `run.mjs --answer`.
 
@@ -109,7 +105,7 @@ and the front-liners' charges are not.
   run's mode or army ("Advance"). A tap opens a bottom sheet: the three tactics as large buttons with one line each, the picked one lit, and
   Close (it is a screen in the page's stack, `openScreen`, so the back button closes it). A pick is kept in the save at once.
 - **The pick** (`src/sim/tacticPick.ts`, `Meta.tactics`): kept per army in the army runs (`army:<id>`, any tier) and per mode in the others
-  (`daily`, `calamity`, `quest`...); Advance together where none is. A save from before has none; an unknown tactic in a save is dropped on
+  (`daily`, `quest`...); Advance together where none is. A save from before has none; an unknown tactic in a save is dropped on
   load. `begin` sets it on the battle (`setTactic`) before `fight`, so Auto's replays and the page's own fights take it alike.
 - **Charge!** (`#chargeBtn`): at the right of the board, under the spell row and its Auto switch, while the party is held (`canCharge`); a tap
   sends the sim's order (`orderCharge`) and the button goes. The status line says "The line advances" (or "Holding the line") until the
@@ -133,7 +129,7 @@ begins (`formationOf`, `startFormation`), from where the heroes stand; the first
 
 - **On only where set** (`setFormations`): the page sets it once Auto place is open (the owner's answer: formations with Auto place, army
   3); every other fight, the tools' and the records' included, reads no formation and plays exactly as before (a test holds it). Batch 5
-  turns them on for Auto and its tools. The Last Stand reads none.
+  turns them on for Auto and its tools.
 - **Splash** is the splash of a blow (the `splash` hits); a skill's area is not counted in this batch.
 - **Arrange** (`formationSpots`): a party's tiles in a shape, the front-liners and strikers taking the lead's tiles and the back line the
   rear's, laid at the centre column that fits most; a tile that does not fit goes to the nearest free one. The page's sheet shows the
@@ -190,7 +186,7 @@ shape, and they do not reach it. That is a question for the owner (below).
   6; level 10, stage 27: 44.2%, 14.4, the **Kitsune +8.8 and the Werewolf +7.3** beyond 6 (watch items; main's later changes moved them a
   little; their skill 2 is a utility skill whose `tune` does nothing, so their lever is in the kit's own numbers).
 - **Pace**: sensibly placed random teams win at the old rates with Advance (batch 2's table); every mode's pace bar in the tests (the
-  armies' pace, the daily, the Calamity, the Last Stand, the deep tiers) passes.
+  armies' pace, the daily, the deep tiers) passes.
 
 ### Questions for the owner
 

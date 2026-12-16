@@ -19,9 +19,6 @@ the last death frame is the idle figure turned 90 degrees (`lie.py`, which now a
   stronger prompts at 8 and 6 frames (a 4-frame take barely strode). The page shows 3 hurt frames, so the 6-frame flinch is sampled as frames 1, 3, 5 (`cut.py`).
 - Scales keep each foe's old world height for golems and satyrs; the six bosses now stand 54-60 px like the Orc Warlord and Lich King (Thorn 0.45, Raider 0.49,
   Spearlord 0.48, Boar 0.51, Devil 0.54, Shaman 0.5); Sapphire 0.61 and Forge 0.62 keep their old ~77 px.
-- **Calamity bosses** reuse these looks and follow automatically (calBoss2 = Thorn Warden, calBoss5 = Devil Leader, calBoss6 = Boar King). calBoss6 has its own
-  `scale: 0.62` override in `calamityBosses.ts`, which I left alone (another worker edits that line): it now draws the Boar King at about 73 px, bigger than before (53); drop it
-  to about 0.585 if the old size is wanted.
 - Checked: boss cards (`art-cleanup-card-*-393.png`, `wholeFigure` fits), fights (`art-cleanup-fight-*-393.png`), the Orc Warlord / Lich King / Minotaur lineup
   (`art-cleanup-proto.png`, `art-cleanup-foes-before/after.png`).
 - Other foes that still look odd: none clearly; the werewolf packs, gorgons and tengu are Craftpix. The Skeleton Warrior is a bit small beside the new bosses but matches.

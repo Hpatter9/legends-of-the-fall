@@ -6,6 +6,8 @@
 // Everything is a pure function of the clock (seconds) and a seed: no state to step, so a scene can be drawn at any moment, a
 // paused one picks up where it was, and two screens never drift apart. Nothing here is random: the "noise" is a hash of the seed.
 
+import { FPS } from '../coolRules';
+
 /** A point on a painting, as shares of its width and height (0 to 1). */
 export type Pt = readonly [number, number];
 /** A box on a painting: left, top, right, bottom (shares). */
@@ -279,6 +281,8 @@ export interface MotionPlan {
   run: boolean;
   /** The fewest milliseconds between two drawn frames. */
   gap: number;
+  /** The frames a second it draws at (COOL-RUN: 60 at the most, never the screen's 120; 30 on a battery saver; 0 when not run). */
+  fps: number;
   /** How many of the particles to draw (a share). */
   particles: number;
   /** Whether to draw the bending regions (water, trees, cloth, flames). */
@@ -288,10 +292,10 @@ export interface MotionPlan {
 /** How a scene's life plays, from what the device asks. Hidden: nothing runs. Reduced motion: held still (the lights lit at rest,
  *  no particles, nothing bends). A battery saver: half the frames, half the particles. */
 export function motionPlan(ask: MotionAsk): MotionPlan {
-  if (ask.hidden) return { run: false, gap: Infinity, particles: 0, warp: false };
-  if (ask.reduced) return { run: false, gap: Infinity, particles: 0, warp: false };
-  if (ask.saver) return { run: true, gap: 33, particles: 0.5, warp: true };
-  return { run: true, gap: 0, particles: 1, warp: true };
+  if (ask.hidden) return { run: false, gap: Infinity, fps: 0, particles: 0, warp: false };
+  if (ask.reduced) return { run: false, gap: Infinity, fps: 0, particles: 0, warp: false };
+  if (ask.saver) return { run: true, gap: 1000 / FPS.saver, fps: FPS.saver, particles: 0.5, warp: true };
+  return { run: true, gap: 1000 / FPS.full, fps: FPS.full, particles: 1, warp: true };
 }
 
 // ---- where a painting lies ----

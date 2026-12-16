@@ -5,9 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { armyRun, recruit, type Run } from '../src/sim/run';
 import { startedMeta, loadMeta, saveMeta } from '../src/sim/meta';
-import { equipItem, grantEquipment } from '../src/sim/equipment';
 import { hpShare, setShare } from '../src/sim/health';
-import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX, autoRemedy, grantRemedy, packSatchel, pickSatchel, remedyBonus, satchelFor, sellRemedy, unpackSatchel, useRemedy } from '../src/sim/remedies';
+import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX, autoRemedy, grantRemedy, packSatchel, satchelFor, sellRemedy, unpackSatchel, useRemedy } from '../src/sim/remedies';
 import { buyWare, stockOf } from '../src/sim/stall';
 import { settleFinds } from '../src/sim/runGear';
 
@@ -19,18 +18,24 @@ function run3(): Run {
   return run;
 }
 
-test('the satchel: five at most, one Elixir, the last choice remembered, as far as the remedies owned go', () => {
+test('the satchel: filled for the player with the best remedies owned, five at most, one Elixir; an old remembered pick is not used', () => {
   const m = startedMeta(1);
+  assert.deepEqual(satchelFor(m), {}, 'nothing owned, nothing carried');
   grantRemedy(m, 'bandage', 4);
   grantRemedy(m, 'elixir', 3);
   grantRemedy(m, 'draught', 2);
-  const got = pickSatchel(m, { bandage: 9, elixir: 3, draught: 2 });
+  const got = satchelFor(m);
   assert.equal(got.elixir, ELIXIR_MAX);
   assert.deepEqual(got, { elixir: 1, draught: 2, bandage: 2 }, 'the strongest first when the room runs out');
   assert.equal(Object.values(got).reduce((n, x) => n + x!, 0), SATCHEL_MAX);
+  // (PARTY-LINE 2: a pick an older save remembers is read back but not used)
+  m.satchelPick = { bandage: 1 };
+  assert.deepEqual(satchelFor(m), got);
   const s = { box: {} as Record<string, string> };
   saveMeta(m, { setItem: (k, v) => void (s.box[k] = v) });
-  assert.deepEqual(satchelFor(loadMeta(1, { getItem: (k) => s.box[k] ?? null })), got, 'remembered');
+  const back = loadMeta(1, { getItem: (k) => s.box[k] ?? null });
+  assert.deepEqual(back.satchelPick, { bandage: 1 }, 'the old field still loads');
+  assert.deepEqual(satchelFor(back), got);
   // (packed into a run once; the unused come home at its end)
   const run = run3();
   packSatchel(m, run);
@@ -59,12 +64,6 @@ test('a remedy heals a wounded hero between waves, the squad ones every hero; no
   assert.ok(Math.abs(hpShare(run, b.id) - 0.75) < 1e-9);
   assert.ok(useRemedy(run, 'phoenix', b.id));
   assert.equal(hpShare(run, b.id), 1);
-  // (the spire's wounds take them too)
-  const tower = { ...run3(), tower: { hp: {} } } as unknown as Run;
-  tower.satchel = { draught: 1 };
-  setShare(tower, tower.roster[0].id, 0.25);
-  assert.ok(useRemedy(tower, 'draught', tower.roster[0].id));
-  assert.ok(Math.abs(tower.tower!.hp[String(tower.roster[0].id)] - 0.85) < 1e-9);
 });
 
 test('Auto\'s rule: the cheapest that brings a hero under half to three quarters; the Phoenix Ash and the Elixir kept for a boss', () => {
@@ -83,20 +82,6 @@ test('Auto\'s rule: the cheapest that brings a hero under half to three quarters
   assert.deepEqual(autoRemedy(run, true), ['phoenix']);
   // (off by default)
   assert.equal(startedMeta(2).autoRemedies, undefined);
-});
-
-test('the Alchemist\'s Sash and the Pilgrim\'s Cord make remedies heal more on their wearer', () => {
-  const m = startedMeta(3);
-  const sash = grantEquipment(m, { base: 'alchemistSash', rarity: 1, level: 1 });
-  equipItem(m, 'knight', sash.id);
-  assert.equal(remedyBonus(m, 'knight'), 0.25);
-  assert.equal(remedyBonus(m, 'archer'), 0);
-  const run = run3();
-  run.satchel = { bandage: 1 };
-  const knight = run.roster.find((h) => h.kind === 'knight')!;
-  setShare(run, knight.id, 0.2);
-  useRemedy(run, 'bandage', knight.id, (k) => remedyBonus(m, k));
-  assert.ok(Math.abs(hpShare(run, knight.id) - (0.2 + 0.3 * 1.25)) < 1e-9);
 });
 
 test('the stall sells them by standing, a daily stock; they sell back for a fifth', () => {

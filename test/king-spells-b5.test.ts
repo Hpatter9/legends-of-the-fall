@@ -5,13 +5,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../src/sim/battle';
 import { SPELL_IDS } from '../src/sim/spells';
-import { SPELL_SOUND } from '../src/sim/spellSounds';
+import { SPELL_LOOK, SPELL_SOUND } from '../src/sim/spellSounds';
 import { KING_SHEET, KING_WALL } from '../src/render/kingArt';
 import { spellPart, SPELL_SESSIONS } from '../src/render/spellLooks';
 import { ABILITY_LOOKS, abilitySource } from '../src/render/abilityLooks';
 import { SPELL_SIGNATURES } from '../src/render/spellSignatures';
 
-const NEW = Object.keys(SPELL_SOUND) as (keyof typeof SPELL_SOUND)[];
+// (KING-FIRST 1's sixteen borrow their looks until their art lands, `SPELL_LOOK`; this batch is about the fourteen and the first 35)
+const NEW = (Object.keys(SPELL_SOUND) as (keyof typeof SPELL_SOUND)[]).filter((id) => !(id in SPELL_LOOK));
+const LOOKED = SPELL_IDS.filter((id) => !(id in SPELL_LOOK));
 const KING_ICONS = JSON.parse(readFileSync('src/art/fx/kings/icons.json', 'utf8')) as string[];
 
 test('each of the fourteen has its painted cast and impact in the h-kings atlas, and each wall its stand loop', () => {
@@ -38,6 +40,6 @@ test('each has its own round emblem as its icon and as its authored art, and no 
     assert.ok(row && row.atlas === 9 && row.motif.length > 10, id);
     assert.equal(SPELL_SIGNATURES[id].cast[0].art, `spell:${id}`);
   }
-  const sources = SPELL_IDS.map((id) => abilitySource(`spell:${id}`));
-  assert.equal(new Set(sources).size, SPELL_IDS.length, 'thirty-five spells, thirty-five paintings');
+  const sources = LOOKED.map((id) => abilitySource(`spell:${id}`));
+  assert.equal(new Set(sources).size, LOOKED.length, 'thirty-five spells, thirty-five paintings');
 });

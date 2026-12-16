@@ -87,13 +87,55 @@ export function followFrame(spots: readonly HotSpot[]): { box: Box; cx: number; 
   return { box: { x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy }, cx, cy };
 }
 
+/** BIGGER-BOARD (docs/notes/bigger-board.md): the owner's ask, "even sharper, more detailed", answered with a bigger board rather than
+ *  bigger sheets. Across, the follow frames the fighters `ACROSS` times closer than their padded box would allow, as long as every
+ *  fighter's body keeps `SIDE` world px of room at the sides (so the fighters at the edges keep their whole bodies, and only the room
+ *  round them is spent). Up and down the padding is kept whole, so the health bars and names stay clear of the spell row's medallions. */
+export const FILL = { ACROSS: 1.25, SIDE: 14 };
+
+/** BIGGER-BOARD: the view set down on the board. With more room up and down than the fighters need, the view slides so the room shows
+ *  board rather than the sky beyond its far edge: its top no higher than the board's top (`board.y0`), the fighters' box (`box`) always
+ *  wholly inside. A view without room to spare is left where it is. */
+export function seatView(view: View, box: Box, board: Box, h: number, base: number): View {
+  const hh = h / 2 / (base * view.zoom);
+  const lo = box.y1 - hh;
+  const hi = box.y0 + hh;
+  if (lo > hi) return view;
+  const cy = Math.min(hi, Math.max(lo, Math.max(view.cy, board.y0 + hh)));
+  return cy === view.cy ? view : { ...view, cy };
+}
+
 /** The view for `followFrame`'s box in a room `w` x `h`, between the zooms `lo` and `hi` (multiples of `base`): it looks at the weighted
- *  middle and zooms out as far as the box needs. */
-export function followView(spots: readonly HotSpot[], w: number, h: number, base: number, lo: number, hi: number): View | null {
+ *  middle and zooms out as far as the box needs (across, as far as `FILL` lets it). Given the `board`'s box, the view is set down on it
+ *  (`seatView`). */
+export function followView(spots: readonly HotSpot[], w: number, h: number, base: number, lo: number, hi: number, board?: Box): View | null {
   const f = followFrame(spots);
   if (!f) return null;
-  const fit = Math.min(w / Math.max(1, f.box.x1 - f.box.x0), h / Math.max(1, f.box.y1 - f.box.y0)) / base;
-  return { cx: f.cx, cy: f.cy, zoom: Math.min(hi, Math.max(lo, fit)) };
+  const bw = Math.max(1, f.box.x1 - f.box.x0);
+  const across = Math.min((w * FILL.ACROSS) / bw, w / Math.max(1, bw - 2 * (PAD.side - FILL.SIDE)));
+  const fit = Math.min(across, h / Math.max(1, f.box.y1 - f.box.y0)) / base;
+  const view = { cx: f.cx, cy: f.cy, zoom: Math.min(hi, Math.max(lo, fit)) };
+  return board ? seatView(view, f.box, board, h, base) : view;
+}
+
+/** COMBAT-ZOOM (docs/notes/combat-zoom.md): the owner's ask, "i like this zoom level as the auto height for regular combat", from a shot of a
+ *  fight with each tile's top about 15% of the screen's width (58 css px at 393). The follow holds a regular fight at that zoom, a tile
+ *  `TILE` of the room's width on any phone (the room is the safe rectangle, a little narrower than the screen: 0.154 of it is 58 px at 393), rather than fitting the fighters (which went from a tenth of the width before the lines met
+ *  to a fifth once they had). It still looks at the heat-weighted middle and is set down on the board as before. */
+export const COMBAT = { TILE: 0.154 };
+
+/** The fight's zoom (a multiple of `base`) for a room `w` wide, a tile `tw` world px across: `COMBAT.TILE` of the room a tile, kept
+ *  between the follow's limits `lo` and `hi`. */
+export function combatZoom(w: number, tw: number, base: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, (COMBAT.TILE * w) / (tw * base)));
+}
+
+/** COMBAT-ZOOM: the zooms the follow may take, `[lo, hi]`, around the combat zoom `z`. Until the lines meet (no fighter in a fight, or
+ *  struck: `followFrame`'s test) it may widen as far as `lo` to frame everyone, so the coming wave, a hero at the back and the king's
+ *  disc are seen; once they meet it holds `z`. The page's camera eases between them (`settle`, the zoom's ease), so there is no snap. */
+export function combatRange(spots: readonly HotSpot[], z: number, lo: number): [number, number] {
+  const met = spots.some((s) => s.engaged || s.heat >= FOLLOW.ENGAGED);
+  return met ? [z, z] : [Math.min(lo, z), z];
 }
 
 /** Whether a camera the player moved is still theirs: a finger on the board, or less than `HOLD_MS` since the last touch. */

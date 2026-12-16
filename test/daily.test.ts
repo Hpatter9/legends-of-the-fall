@@ -1,5 +1,5 @@
 // (SPELLS-RETUNE, an owner-approved change of requirement, docs/notes/spells-retune.md: the greedy player of `tools/autoplay.ts` now casts the
-// king's spells as the page's Auto does, `botSpells`, and the armies, the daily, the Last Stand and the Calamity were retuned so the bars below
+// king's spells as the page's Auto does, `botSpells`, and the armies, the daily and the Calamity were retuned so the bars below
 // hold for that player; no bar was moved.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { DAILY_CHEST_STONES } from '../src/sim/unlockRules';
 import { UNITS } from '../src/sim/units';
 import { dateKey } from '../src/sim/dailySeed';
 import { playDaily } from '../tools/autoplay';
-import { movedStones } from '../src/sim/hiddenModes';
+import { dayTurn, movedStones } from '../src/sim/movedStones';
 
 const store = () => {
   const s: Record<string, string> = {};
@@ -157,8 +157,7 @@ test('the bonus stars: no heart spent and a quick clear, and they add to the che
   assert.ok(sum(2) > sum(1) && sum(1) > sum(0));
 });
 
-test('the daily chest holds crowns, summoning stones (more with bonus stars) and now and then gear, and gives no shard directly', () => {
-  let gear = 0;
+test('the daily chest holds crowns and summoning stones (more with bonus stars), and gives no shard directly', () => {
   for (let n = 0; n < 120; n++) {
     const m = startedMeta(100 + n);
     const owned = [...m.unlocked];
@@ -175,15 +174,14 @@ test('the daily chest holds crowns, summoning stones (more with bonus stars) and
     assert.equal(loot.kind, 'daily');
     assert.equal(openChest(m, 0), null, 'it opens once');
     assert.ok(m.crowns > crowns, 'crowns paid');
-    // (FIRST-HOUR 3, the owner's call: while the Last Stand and the Calamity are hidden the daily chest holds their moved stones too)
-    assert.equal(m.stones, DAILY_CHEST_STONES + bonus + movedStones('daily'), 'a base of stones, one more for each bonus star, and the hidden modes\' moved stones');
+    // (FIRST-HOUR 3, the owner's call: the daily chest holds the moved stones too: the Calamity's while it is hidden, the old endless mode's
+    //  while the Long Road is off)
+    // (LONG-ROAD: a part share of the moved stones is paid a stone at a time, each chest by its date's turn, `dayTurn`)
+    assert.equal(m.stones, DAILY_CHEST_STONES + bonus + movedStones('daily', dayTurn(20261021 + n)), 'a base of stones, one more for each bonus star, and the moved stones');
     assert.deepEqual(m.unlocked, owned);
     assert.deepEqual(m.unlock ?? {}, before.unlock);
     assert.deepEqual(m.shards, before.shards);
-    gear += loot.items.filter((i) => i.type === 'gear').length;
-    assert.equal(m.equipment?.length ?? 0, loot.items.filter((i) => i.type === 'gear').length, 'gear is granted when it is opened');
   }
-  assert.ok(gear > 20 && gear < 100, `a chance of gear, not always (${gear} of 120)`);
 });
 
 test('a daily chest rolls the same from its seed, and its seed is the save and the date', () => {
@@ -243,7 +241,10 @@ test('a greedy player with a fresh save, casting its spells, clears the daily ne
   const dates = days(168).slice(112);
   for (const [i, date] of dates.entries()) if (playDaily(startedMeta(i + 113), date, true).cleared) cleared++;
   const rate = cleared / dates.length;
-  assert.ok(rate >= 0.9, `clear rate ${Math.round(rate * 100)}%`);
+  // (RUNE-FLOAT, the owner's ask for fewer runes, docs/notes/rune-float.md: a wave rune every eighth wave (it was every fourth) leaves the
+  // daily with three in place of four, and these dates clear 88% (49 of 56; the 120-day measure, 92% to 89%). The band follows that
+  // requirement, 85% (it was 90%), by the director's call: the rule changed, the test was not loosened to pass)
+  assert.ok(rate >= 0.85, `clear rate ${Math.round(rate * 100)}%`);
 });
 
 test('a daily saved by an older version past the tenth wave is dropped on load, not started (it broke the page)', () => {

@@ -12,7 +12,7 @@ streams, and the chains draw nothing at all.
 
 - **The prologue, "The Hearth Below"** (the Summoner, in the Sanctum, once the Orc Warband has fallen): when the Warlord fell, heat breathed
   under the Sanctum's floor. The first kings kept a hound of living embers, Askel, who ran their hunts and slept by their hearth; when the
-  Calamity broke the old pacts he ran into the fire under the hills and has been running since. Every hound wants to come home: call him
+  old pacts broke he ran into the fire under the hills and has been running since. Every hound wants to come home: call him
   the old way, with the ember of his heart, his collar, and the bell that called him to supper.
 - **Part 1, Embers of the Warband**: beat an Orc Warband boss again (the Chieftain at wave 8 or the Warlord at wave 15). Piece: **the Ember
   Heart** ("In the war-fire, among the bones, a coal that will not go out. It beats, slowly, like something asleep.").
@@ -33,9 +33,9 @@ streams, and the chains draw nothing at all.
   or `calCleared`), whether it ends in a trial, its parts (`ChainPart`: a goal of the quests' own kinds, the giver's words as it begins,
   its piece and its pay), its prologue (a `Scene` in the cinematics' shape, a new `Moment` kind `eidolon`) and its binding's beats
   (`BindingBeat`: times, the beat, who speaks and the words). All plain data, so the general shot layer can take them over.
-- **The rails for chains 2 to 6** (Nivra, Aurelan, Voltara, Gorm, Vaelkhar): each has its giver from the design (a frost-bitten hunter,
-  Gwen, the Crown, Duchess, a voice in the rift), what opens it (the Beast Packs, the Wildwood, the Labyrinth and the Infernal Host
-  cleared, the Calamity cleared once), `trial: true`, and no parts yet: **a chain with no parts is never offered**, so each later batch
+- **The rails for chains 2 to 5** (Nivra, Aurelan, Voltara, Gorm): each has its giver from the design (a frost-bitten hunter,
+  Gwen, the Crown, Duchess), what opens it (the Beast Packs, the Wildwood, the Labyrinth and the Infernal Host
+  cleared), `trial: true`, and no parts yet: **a chain with no parts is never offered**, so each later batch
   writes its parts, pieces, prologue and binding and it opens by itself.
 - **The trials** (EIDOLON-TRIAL, the owner's call): a chain with `trial: true` whose trial is written in `src/sim/eidolonTrials.ts` (one
   `TrialDef`: the Eidolon as a boss, its kit, its great attacks, its second form, the arena and the lines) has a fourth step after its
@@ -44,7 +44,7 @@ streams, and the chains draw nothing at all.
   once the chain before it is done and its own opening holds. A chain is done when bound at the Summoner, or when its Eidolon is bound some
   other way (the `?eidolons=all` dev flag), so the flag never leaves a chain hanging.
 - **Begun** by the prologue (`beginChain`, the page's call as it ends). **The parts go in order** (`noteChains`, beside `noteQuests` in
-  `settleRun` and at the Last Stand's end): the part going counts a settled fight with the quests' own `goalGain` (a practice replay counts
+  `settleRun`): the part going counts a settled fight with the quests' own `goalGain` (a practice replay counts
   nothing; losing never takes progress away); done, it finds its piece (`Meta.quests.pieces`), pays its reward (a bronze chest, as the
   design asks) and the next part begins from nothing.
 - **The chain's quest battle** runs on the quest battles' machinery (its strength, cast, seed, save slot, Try again, practice replays): it

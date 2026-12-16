@@ -4,7 +4,6 @@ Owner-approved original generated art: `approved-proposal.png` establishes the c
 
 Sources use three equal columns in reading order:
 
-- `calamity.png` (two rows): Gorvak, Thorn Warden, Malphas, Hrungar, Vorgrath, Karnok.
 - `champions-1.png` (two rows): Lich King, Oni King, Demon Lord, Sapphire Colossus, Forge Titan, Gorgon Queen.
 - `champions-2.png` (three rows): Orc Warlord, Minotaur Champion, Nine-Tails, Bone Captain, Horned Ogre, Shaman King, empty locked mount; final two cells unused.
 

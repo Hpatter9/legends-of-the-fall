@@ -44,14 +44,9 @@ test('isBackstab: detects strikes from behind defender facing', () => {
   assert.equal(isBackstab(0, 1, 3), false, 'way opposite target facing is not backstab');
 });
 
-test('BOSS_TROPHIES: catalogues Calamity and Spire bosses with humorous blurbs', () => {
-  assert.ok(BOSS_TROPHIES.length >= 18, 'has at least 18 boss trophies');
-
-  const calamity = BOSS_TROPHIES.filter((t) => t.origin === 'calamity');
-  assert.equal(calamity.length, 6, 'has all 6 Calamity heralds');
-
-  const spire = BOSS_TROPHIES.filter((t) => t.origin === 'spire');
-  assert.ok(spire.length >= 12, 'has at least 12 Spire champions');
+test('BOSS_TROPHIES: catalogues the armies\' bosses with humorous blurbs (CALAMITY-GONE: the Calamity\'s six heralds went with it)', () => {
+  assert.ok(BOSS_TROPHIES.length >= 12, 'has at least 12 boss trophies');
+  assert.ok(!BOSS_TROPHIES.some((t) => t.id.startsWith('calBoss')), 'no herald of the Calamity');
 
   for (const t of BOSS_TROPHIES) {
     assert.ok(t.id, 'trophy has id');
@@ -63,26 +58,14 @@ test('BOSS_TROPHIES: catalogues Calamity and Spire bosses with humorous blurbs',
   }
 });
 
-test('isTrophyUnlocked: tracks defeat through meta bosses and calamity records', () => {
+test('isTrophyUnlocked: tracks defeat through the meta\'s bosses', () => {
   const meta = newMeta(42);
-  const gorvak = BOSS_TROPHIES.find((t) => t.id === 'calBoss1')!;
-  const malphas = BOSS_TROPHIES.find((t) => t.id === 'calBoss3')!;
   const lich = BOSS_TROPHIES.find((t) => t.id === 'lichKing')!;
 
   // Fresh save: unconquered
-  assert.equal(isTrophyUnlocked(meta, gorvak), false);
   assert.equal(isTrophyUnlocked(meta, lich), false);
 
-  // After defeating Lich King in Spire / Armies
+  // After defeating the Lich King in the armies
   meta.bosses.push('lichKing');
   assert.equal(isTrophyUnlocked(meta, lich), true);
-
-  // Calamity cleared to map 2
-  meta.calamity = { best: 2, clears: 0 };
-  assert.equal(isTrophyUnlocked(meta, gorvak), true, 'map 1 boss unlocked when best >= 2');
-  assert.equal(isTrophyUnlocked(meta, malphas), false, 'map 3 boss still locked when best is 2');
-
-  // Calamity whole clear
-  meta.calamity.clears = 1;
-  assert.equal(isTrophyUnlocked(meta, malphas), true, 'all calamity bosses unlocked when cleared whole');
 });

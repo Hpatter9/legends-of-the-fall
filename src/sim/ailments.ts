@@ -41,6 +41,8 @@ export interface Ailment {
   /** A shock that was passed on does not pass on again; and the one it came from. */
   relay?: boolean;
   from?: number;
+  /** A blind's blows thrown so far (every `every`th misses). */
+  n?: number;
 }
 
 /** The kinds that hurt over time. */
@@ -94,6 +96,10 @@ export const AIL = {
   DR_IMMUNE: 10000,
   /** A cleanse wards the heroes it touches this long. */
   WARD_MS: 2000,
+  /** Blinded (EIDOLON-RIDERS: Aurelan's, the one blind in the game's ailments): every this-many-th blow or skill it aims at the other side
+   *  misses (1: every one). */
+  BLIND_EVERY: 1,
+  BLIND_MS: 5000,
   /** A skeleton's blow poisons one time in this many. */
   GRAVE_ROT: 5,
 };
@@ -134,14 +140,15 @@ export const isFeared = (b: Battle, u: Unit): boolean => on() && hasAil(u, 'fear
 
 /* ------------------------------------------------------------------ resists */
 
-const FIRE = new Set(['imp', 'demon', 'hellImp', 'hellDemon', 'demonLord', 'devilLeader', 'magmaGolem', 'forgeTitan', 'eliteCindra', 'nineTails', 'dragoon', 'eliteVexor', 'calBoss1', 'calBoss3', 'calBoss5']);
+/** The kinds of fire: they shrug off burns and half the cold. (Exported so the recorded-fight proofs can lay their one retired foe on it, `tools/status-fx/recordedFoes.ts`.) */
+export const FIRE: Set<string> = new Set(['imp', 'demon', 'hellImp', 'hellDemon', 'demonLord', 'devilLeader', 'magmaGolem', 'forgeTitan', 'eliteCindra', 'nineTails', 'dragoon', 'eliteVexor']);
 const UNDEAD = new Set(['skeleton', 'spearman', 'boneArcher', 'boneVolley', 'boneCaptain', 'lichKing', 'wraith', 'shambler', 'mummy', 'reaper', 'dreadPirate', 'eliteHollow']);
 const GOLEM = new Set(['stoneGolem', 'ironGolem', 'crystalGolem', 'magmaGolem', 'sapphireColossus', 'forgeTitan', 'eliteWarden']);
 const MACHINE = new Set(['rifleBot', 'siegeBot', 'arcBlade', 'juggernaut']);
 const FROST = new Set(['crystalGolem', 'sapphireColossus', 'lichKing', 'wolfWhite', 'packWhite']);
 const HOLY = new Set(['paladin', 'cleric', 'priestess']);
 const TREE = new Set(['treant']);
-/** Not alive: nothing takes hold (a decoy, the Commander's standard, the Last Stand's king). */
+/** Not alive: nothing takes hold (a decoy, the Commander's standard, the ruler). */
 const THINGS = new Set(['decoy', 'standard', 'standKing']);
 
 export interface Resist {
@@ -173,7 +180,7 @@ export function resistOf(kind: string): Resist {
 }
 export const isMachine = (kind: string) => MACHINE.has(kind);
 
-/** A boss for the ailments: a boss kind, a Calamity boss, or a band's leader drawn bigger. */
+/** A boss for the ailments: a boss kind, or a band's leader drawn bigger. */
 export const ailBoss = (u: Unit): boolean => u.side === 'foe' && (isBoss(u.def) || (u.size ?? 1) > 1);
 
 /** Note what the page shows: an ailment shrugged off (into the next tick's events, so it needs no event list of its own). */
@@ -404,6 +411,25 @@ export function weakFor(b: Battle, to: Unit, ms = AIL.WEAK_MS, by?: Unit, mult =
   if (to.weakUntil === undefined) to.power = (to.power ?? 1) * mult;
   to.weakUntil = Math.max(to.weakUntil ?? 0, b.t + t);
   upsert(to, 'weak', to.weakUntil, by?.id ?? to.id);
+}
+/** Blinded: its blows and skills on the other side miss, every `every`th of them (all of them at 1). On only. */
+export function blindFor(b: Battle, to: Unit, ms = AIL.BLIND_MS, by?: Unit, every = AIL.BLIND_EVERY): boolean {
+  if (!on()) return false;
+  const t = gate(b, to, 'blind', ms, by);
+  if (!t) return false;
+  const a = upsert(to, 'blind', b.t + t, by?.id ?? to.id);
+  a.every = Math.min(a.every ?? every, every);
+  a.n ??= 0;
+  return true;
+}
+/** A blow or skill landing now from a blinded fighter: true when it is one that misses (it counts it either way). */
+export function blindMiss(b: Battle, by: Unit): boolean {
+  if (!on() || !by.ail) return false;
+  // (read straight from the list: `ailmentsOf` folds an old single `dot` in as it reads, which would move fights with no blind in them)
+  const a = by.ail.find((x) => x.kind === 'blind');
+  if (!a || a.until <= b.t) return false;
+  a.n = (a.n ?? 0) + 1;
+  return a.n % (a.every ?? AIL.BLIND_EVERY) === 0;
 }
 export function silenceFor(b: Battle, to: Unit, ms = AIL.SILENCE_MS, by?: Unit): void {
   if (!on()) return;

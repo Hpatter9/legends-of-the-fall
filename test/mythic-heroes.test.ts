@@ -9,13 +9,12 @@ import { HERO_KITS } from '../src/sim/heroKits';
 import { loadMeta, saveMeta, setParty, startedMeta } from '../src/sim/meta';
 import { canJoin, newRun, setSquad } from '../src/sim/run';
 import { guestKinds } from '../src/sim/guest';
-import { hireable } from '../src/sim/climb';
 import { suggestParty } from '../src/sim/suggest';
-import { newStandRun, pickEight } from '../src/sim/stand';
 import { MYTHIC_KINDS, isMythic, validMythicSquad } from '../src/sim/mythicRules';
 import { mythicBlow, mythicDamage, mythicHeroKits, rewriteFate, tickMythics } from '../src/sim/mythicCombat';
 import { MYTHIC_BATTLES, MYTHIC_QUESTS } from '../src/sim/mythicQuests';
-import { canOffer, handIn, noteQuests, offerTales, takeQuest } from '../src/sim/quests';
+import { canOffer, handIn, noteQuests, offerTales } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { grantContent } from '../src/sim/contentHeroes';
 import { isSecret, secretHint } from '../src/sim/secretHeroes';
 import { PULL_HEROES } from '../src/sim/unlockRules';
@@ -28,17 +27,12 @@ import { KIT_LOOKS, kitSignature } from '../src/render/kitLooks';
 import { SIGNATURES } from '../src/render/signatures';
 import { HUD_FACES } from '../src/heroFaceRules';
 import { bareBoard } from './bare';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
-setModesHidden(false);
 
 const DAY = 20261107;
 function proven() {
   const m = startedMeta(17); m.unlocked = [...ALL_HEROES.filter(k => !isMythic(k))];
   m.xp = Object.fromEntries(m.unlocked.map(k => [k, 1e12]));
   m.armies = Object.fromEntries(ARMIES.map(a => [a.id, { best: a.waves.length, won: a.waves.length, clears: 1, stars: {}, first: 31, hard: { '3': { won: a.waves.length, clears: 1 } } }]));
-  m.calamity = { best: 6, clears: 4, asc: 3 };
   m.codex = { met: FOE_ENTRIES.flatMap(f => f.defs), kills: {} };
   return m;
 }
@@ -52,10 +46,9 @@ function scene(kind: string) {
 
 test('five Mythics are secret, fully equipped recruits outside random acquisition', () => {
   const m = startedMeta(3), r = newRun(7);
-  r.mode = { kind: 'calamity', map: 1 } as typeof r.mode;
   for (const k of MYTHIC_KINDS) {
     assert.ok(ALL_HEROES.includes(k)); assert.ok(isSecret(m, k));
-    assert.ok(!PULL_HEROES.includes(k)); assert.ok(!guestKinds(r).includes(k)); assert.ok(!hireable(r).includes(k));
+    assert.ok(!PULL_HEROES.includes(k)); assert.ok(!guestKinds(r).includes(k));
     assert.equal(HERO_KITS()[k].slots.length, 3); assert.ok(KITS[k].ultimate);
     assert.ok(HUD_FACES[k]); assert.match(secretHint(k), /legends/);
     for (const suffix of ['', '-portrait']) assert.ok(existsSync(`src/art/heroes/${k}${suffix}.webp`));
@@ -68,7 +61,7 @@ test('five Mythics are secret, fully equipped recruits outside random acquisitio
   }
 });
 
-test('manual parties, squad changes, Auto suggestions, guests and Last Stand keep one Mythic', () => {
+test('manual parties, squad changes, Auto suggestions and guests keep one Mythic', () => {
   const m = proven(); m.unlocked.push(...MYTHIC_KINDS);
   assert.ok(!setParty(m, ['vael','astrax','knight','archer','wizard']));
   assert.ok(setParty(m, ['vael','samurai','knight','archer','wizard']));
@@ -78,8 +71,6 @@ test('manual parties, squad changes, Auto suggestions, guests and Last Stand kee
   assert.ok(validMythicSquad(pickSquad(r,m).map(h => h.kind)));
   assert.ok(validMythicSquad(suggestParty(m.unlocked)));
   assert.ok(validMythicSquad(suggestParty(MYTHIC_KINDS)));
-  assert.ok(validMythicSquad(pickEight(m, MYTHIC_KINDS)));
-  assert.equal(newStandRun(7, MYTHIC_KINDS).heroes.length,1);
 });
 
 test('placement refuses tagged and untagged second Mythics and permits moving or replacing the first', () => {
@@ -106,7 +97,7 @@ test('hidden chains open only for proven saves, persist each part and grant each
     for (let i=0;i<3;i++) {
       offerTales(m,DAY,MYTHIC_QUESTS);
       assert.deepEqual(m.quests!.offers.filter(o=>parts.some(q=>q.id===o.id)).map(o=>o.id),[parts[i].id]);
-      assert.ok(takeQuest(m,parts[i].id,DAY));
+      assert.ok(takeRead(m,parts[i].id,DAY));
       assert.ok(!handIn(m,parts[i].id,DAY));
       m.quests!.active.find(a=>a.id===parts[i].id)!.progress=parts[i].goal.n;
       assert.ok(handIn(m,parts[i].id,DAY));
@@ -128,7 +119,7 @@ test('trial data uses valid opponents and forbids Mythics in both party and depl
 });
 
 test('Mythic preparation does not count waves fought with a Mythic', () => {
-  const m=proven(); const q=MYTHIC_QUESTS[0]; offerTales(m,DAY,MYTHIC_QUESTS); assert.ok(takeQuest(m,q.id,DAY));
+  const m=proven(); const q=MYTHIC_QUESTS[0]; offerTales(m,DAY,MYTHIC_QUESTS); assert.ok(takeRead(m,q.id,DAY));
   const event={won:true,boss:false,mode:'army' as const,army:'infernal',tier:3,stage:10,waves:3,heroes:['vael','knight'],flawless:false,kills:[],dailyCleared:false};
   noteQuests(m,event); assert.equal(m.quests!.active[0].progress,0);
   noteQuests(m,{...event,heroes:['knight']}); assert.equal(m.quests!.active[0].progress,3);

@@ -5,7 +5,7 @@
 // was. A fight that runs out of time spends `TIMEOUT_LIVES` for another allowance, as a heart did.
 //
 // The rule is the fight's own: `Battle.lives` is the lives the fight was given (`startStage` gives a run's; a fight without it plays
-// as it always did, so the Last Stand, the Calamity, the Assault and a duel's ring have none), counted down here and written back
+// as it always did, so the Assault and a duel's ring had none), counted down here and written back
 // to the run by `settleLives` (`run.ts`). No randomness: the timer is the fight's clock, the order the party's own. Pure: no Pixi, no
 // DOM.
 
@@ -94,7 +94,7 @@ function raise(b: Battle, u: Unit, out: BattleEvent[]): boolean {
   u.u = at.u;
   u.v = at.v;
   u.alive = true;
-  u.hp = Math.max(1, Math.round(u.maxHp * REVIVE_HP));
+  u.hp = Math.max(1, Math.round(u.maxHp * (b.reviveHp ?? REVIVE_HP)));
   u.diedAt = undefined;
   u.step = u.swing = u.cast = undefined;
   u.hurtAt = undefined;

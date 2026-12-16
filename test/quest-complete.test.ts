@@ -149,7 +149,7 @@ test('the rewards: a row for each thing a quest can pay, in the order it is paid
   assert.deepEqual(rows.map((r) => r.kind), ['crowns', 'stones', 'chest', 'ore', 'tome', 'tome', 'shards', 'book', 'keepsake']);
   assert.deepEqual(rows[0], { kind: 'crowns', n: 300, text: 'crowns' });
   assert.deepEqual(rows[1], { kind: 'stones', n: 2, text: 'summoning stones' });
-  assert.deepEqual(rows[2], { kind: 'chest', ref: 'silver', text: 'A silver chest, on the cart at the camp' });
+  assert.deepEqual(rows[2], { kind: 'chest', ref: 'silver', text: 'A silver chest, waiting at the camp' });
   assert.equal(rows[3].n, 4);
   assert.equal(rows[3].ref, 'blade');
   assert.deepEqual(rows[4], { kind: 'tome', n: 3, ref: 'small', text: 'small XP tomes' });
@@ -231,7 +231,7 @@ test('every part of every Eidolon chain has its card: the piece, the part, what 
   }
 });
 
-test('the card is a standard ornate menu, the toasts wait under it, and both hand-ins open it', async () => {
+test('the card is a standard ornate menu, the toasts wait under it, and the board\'s claim opens it (QUEST-BOARD)', async () => {
   const { readFileSync } = await import('node:fs');
   const card = readFileSync('src/questComplete.ts', 'utf8');
   assert.match(card, /ornateMenu\(\{/);
@@ -240,11 +240,11 @@ test('the card is a standard ornate menu, the toasts wait under it, and both han
   assert.match(card, /prefers-reduced-motion/);
   // (the toast queue holds while any ornate menu is up: `.om` is in its list of cards)
   assert.match(readFileSync('src/achievementsView.ts', 'utf8'), /const CARDS = '\.om,/);
-  for (const f of ['src/questLog.ts', 'src/questCard.ts']) {
-    const src = readFileSync(f, 'utf8');
-    assert.match(src, /snapOf\(m, [\w.]+, todayKey\(\)\);\s*\n\s*if \(!handIn\(/, `${f} reads the quest before handing it in`);
-    assert.match(src, /openQuestComplete\(questCompleteView\(snap\)/, f);
-  }
+  // (QUEST-BOARD: a quest is claimed only from its paper on the board: the quest as it stands is read before the claim takes it down)
+  const board = readFileSync('src/questBoard.ts', 'utf8');
+  assert.ok(board.indexOf('const snap = snapOf(m, qa.q.id, date);') >= 0 && board.indexOf('const snap = snapOf(m, qa.q.id, date);') < board.indexOf('if (!claimPaper(m, qa.q.id, date)) return;'), 'the board reads the quest before claiming it');
+  assert.match(board, /openQuestComplete\(questCompleteView\(snap\)/);
+  for (const f of ['src/questLog.ts', 'src/questCard.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /handIn\(/, `${f} hands nothing in: claims are the board's`);
   assert.match(readFileSync('src/main.ts', 'utf8'), /chainPartView\(chain, piece\.part/);
   assert.equal(lengthOf(plain) === 'short' || lengthOf(plain) === 'long', true);
 });

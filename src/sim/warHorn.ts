@@ -21,17 +21,12 @@ export const HORN_FULL = 1000;
 
 /** What fills the horn (the owner's numbers, and the design's by mode where the owner's said nothing). */
 export const HORN = {
-  /** A boss wave won (an army's mid-boss or last boss, the daily's two, a quest battle's, a Calamity guardian). */
+  /** A boss wave won (an army's mid-boss or last boss, the daily's two, a quest battle's). */
   BOSS: 100,
-  /** A Calamity elite or mini-boss. */
-  ELITE: 25,
   /** Each ordinary foe slain in a fight won. */
   FOE: 1,
   /** An auto-replay's share. */
   AUTO: 0.5,
-  /** The Last Stand's share (its boss waves come every fifth wave and its foes in hundreds), and the most one run adds. */
-  STAND: 0.5,
-  STAND_CAP: 300,
 };
 
 /** The save's Eidolons: the horn's fill, those bound, the one chosen to answer, how often it has been blown, the Eidolons whose first call
@@ -43,7 +38,8 @@ export interface EidolonMeta {
   calls?: number;
   seen?: string[];
   confirmed?: boolean;
-  /** VAELKHAR-HEART (`vaelkharHeart.ts`): his Storied relic has been held ('held'), and given back at his binding ('returned'). */
+  /** VAELKHAR-HEART (`vaelkharHeart.ts`): his Storied relic had been held ('held'), or given back at his binding ('returned'): an old
+   *  save's, kept as it was (CALAMITY-GONE: no save can bind him now). */
   heart?: 'held' | 'returned';
 }
 
@@ -87,7 +83,7 @@ export const hornReady = (m: HornMeta): boolean => hornFull(m) && !!chosenOf(m);
  *  `counts` false for a fight that pays nothing (a practice daily or quest battle); `called` true when an Eidolon was called in it. */
 export interface HornFight {
   won: boolean;
-  boss?: 'boss' | 'elite' | 'guardian';
+  boss?: 'boss';
   foes: number;
   auto?: boolean;
   counts?: boolean;
@@ -97,15 +93,8 @@ export interface HornFight {
 /** The horn's gain for a settled fight: a lost fight, one that counts for nothing and one in which an Eidolon was called add nothing. */
 export function hornGain(f: HornFight): number {
   if (!f.won || f.counts === false || f.called) return 0;
-  const boss = f.boss === 'elite' ? HORN.ELITE : f.boss ? HORN.BOSS : 0;
+  const boss = f.boss ? HORN.BOSS : 0;
   return (boss + Math.max(0, f.foes) * HORN.FOE) * (f.auto ? HORN.AUTO : 1);
-}
-
-/** The Last Stand's gain for a run (one long fight): its boss waves won and the foes slain, at the Stand's share, at most `STAND_CAP`; none
- *  when an Eidolon was called in it. */
-export function standHornGain(bossWaves: number, foes: number, called = false): number {
-  if (called) return 0;
-  return Math.min(HORN.STAND_CAP, (Math.max(0, bossWaves) * HORN.BOSS + Math.max(0, foes) * HORN.FOE) * HORN.STAND);
 }
 
 /** The ordinary foes a fight's heroes have slain so far: fallen foes that are not bosses or elites (their adds count). */

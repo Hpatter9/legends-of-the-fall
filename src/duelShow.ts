@@ -28,6 +28,7 @@ import barKnot from './art/duel/bar-knot.webp';
 import barFlare from './art/duel/bar-flare.webp';
 import type { Anchor } from './quipView';
 import { bigSwing, crowdSpots, endMoods, hitMoods, hopOf, shoutFor, SHOUT_GAP_MS, TUG, tugLeader, tugPoint, walkAt, walkFrom, END_SHOW_MS, type CrowdSpot, type Mood } from './duelShowRules';
+import { foeFace } from './foeFace';
 
 const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -316,7 +317,7 @@ export class DuelShow {
     const face = (u: Unit | undefined, cls: string) => {
       const f = document.createElement('span');
       f.className = `dsFace ${cls}`;
-      if (u) f.append(portrait(UNITS[u.def].sheet, 28));
+      if (u) f.append(foeFace(u.def, 28, portrait(UNITS[u.def].sheet, 28)));
       return f;
     };
     const track = document.createElement('span');

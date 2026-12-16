@@ -13,7 +13,8 @@ import { loadImage } from './loadImage';
 import { keepReady } from './texReady';
 import { BFX_CLIPS, BFX_CORE, BFX_PX, BFX_SOFT } from './blenderFxData';
 import { bfxRect } from './blenderFxRules';
-import { BFX_MEM, BfxPages } from './blenderFxBudget';
+import { BFX_MEM, BfxPages, bfxMemFor } from './blenderFxBudget';
+import { memoryLow } from './memory';
 
 const FRAMES = new Map<string, Texture[]>();
 const GLOWS = new Map<string, Texture[]>();
@@ -26,6 +27,8 @@ const HELD = new Map<number, { base: Texture; bitmap: ImageBitmap | null }>();
 const book = new BfxPages(
   (a) => (BFX_PX[a]?.[0] ?? 0) * (BFX_PX[a]?.[1] ?? 0),
   (a) => CORE.has(a),
+  // (IPHONE-MEMORY: half the budget on a device short of memory)
+  bfxMemFor(memoryLow()),
 );
 let soft: Promise<(Texture | null)[]> | null = null;
 let clock: ReturnType<typeof setInterval> | null = null;

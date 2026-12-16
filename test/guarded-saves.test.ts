@@ -6,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import { guardedSave, isQuotaError, onSaveTrouble, type SaveTrouble } from '../src/sim/saveGuard';
 import { keepUnreadable, loadMeta, newMeta, saveMeta, UNREADABLE_KEY } from '../src/sim/meta';
 import { saveRun, saveSlot, type Run } from '../src/sim/run';
-import { saveStand, type StandRun } from '../src/sim/stand';
 import { SAVE_WORDS, UNREADABLE_WORDS } from '../src/saveNotice';
 
 /** A storage as small as asked: writes past `room` characters throw as a full browser storage does. */
@@ -45,12 +44,11 @@ test('a refused write is told apart from a full one', () => {
   onSaveTrouble(null);
 });
 
-test('every saver of the game is guarded: the meta, a run, a mode slot and the Last Stand', () => {
+test('every saver of the game is guarded: the meta, a run and a mode slot', () => {
   const full = store(0);
   assert.equal(saveMeta(newMeta(7), full), false);
   assert.equal(saveRun({ roster: [], gold: 0 } as unknown as Run, full), false);
   assert.equal(saveSlot({ roster: [], gold: 0, mode: { kind: 'quest' } } as unknown as Run, full), false);
-  assert.equal(saveStand({ roster: [] } as unknown as StandRun, full), false);
   const room = store();
   assert.equal(saveMeta(newMeta(7), room), true);
   assert.ok(room.data.has('legends.meta'));

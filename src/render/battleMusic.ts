@@ -8,15 +8,13 @@
 //
 // "A battle" is what the player fights through before a results screen sends them somewhere else:
 // - an army run or the daily: all its waves (the result screen between waves shows the battle carrying on);
-// - a spire (tower) floor and a Calamity spot: the one fight (the map comes between two of them);
-// - the Last Stand: the whole run, until the king falls (it never wins, so it never has victory music);
 // - a plain stage run (a field fight, from an old save): each stage.
 
 import { isBossRun, waveArmyOf, type Run } from '../sim/run';
 import type { MusicId, Place } from './epicMusic';
 
-/** The one battle track, played in every battle (every army at every tier, the daily, a spire floor, a Calamity spot, the Last
- *  Stand, a quest, a field fight): the main theme in its heroic dress (the owner: "One good battle music for all the battles,
+/** The one battle track, played in every battle (every army at every tier, the daily, a quest, a
+ *  field fight): the main theme in its heroic dress (the owner: "One good battle music for all the battles,
  *  with a more intense one for bosses"; docs/notes/battle-music-2.md). */
 export const BATTLE_TRACK: MusicId = 'battle';
 /** The one boss track: the same theme, heavier and faster. It takes over while a boss is being fought. */
@@ -36,16 +34,12 @@ export const VICTORY_BED = 0.6;
 export const VICTORY_LOOP: MusicId = 'triumph';
 
 /** The track of the fight about to be fought: the boss track while a boss is fought (a boss wave of an army, the daily or a
- *  quest; a spire boss floor; a Calamity boss spot; a one-wave boss army; a field fight's boss stage), otherwise the battle
+ *  quest; a one-wave boss army; a field fight's boss stage), otherwise the battle
  *  track. Asked at every wave (`run.stage` the wave about to be fought), so the battle track plays on unbroken from wave to wave
  *  and the boss track takes over only for the boss's own wave. */
 export function trackOfRun(run: Run): MusicId {
   return isBossRun(run) ? BOSS_TRACK : BATTLE_TRACK;
 }
-
-/** The Last Stand's track: the battle track, the boss track for a boss wave (the run's seed is kept for the call, so a resumed
- *  run asks the same way). */
-export const standTrack = (_seed: number, boss = false): MusicId => (boss ? BOSS_TRACK : BATTLE_TRACK);
 
 /** How long one track takes to give way to the next (seconds, the crossfade): the boss track comes in quickly, as the boss
  *  arrives; the battle track comes back from it more gently, so the lift down is not a jolt; any other change (a place's music,
@@ -67,7 +61,6 @@ export function crossfadeOf(from: MusicId | null, to: MusicId): number {
 export type BattleEnd = 'victory' | 'defeat' | 'next' | 'none';
 export function endOfFight(run: Run, won: boolean): BattleEnd {
   if (!won) return 'defeat';
-  if (run.tower) return 'victory';
   const army = waveArmyOf(run);
   return !army || run.stage >= army.waves.length ? 'victory' : 'next';
 }
@@ -81,8 +74,8 @@ export interface MusicState {
   victory: boolean;
 }
 
-/** The track to play and its level (1 is a track's full level; a battle's track at `FIGHT_LEVEL`). Off the board (the camp, any of its tabs, a tower or Calamity
- *  map) it is always the place's own: a fight still running behind the home screen keeps its battle (for the way back to the
+/** The track to play and its level (1 is a track's full level; a battle's track at `FIGHT_LEVEL`). Off the board (the camp, any of its tabs) it is always the
+ *  place's own: a fight still running behind the home screen keeps its battle (for the way back to the
  *  board) but is not heard there, and nor is a victory (the owner: "Music sounds like it runs from the fights into the main
  *  screen after"). On the board a victory holds the triumph bed, and a battle keeps its track while a fight runs and between
  *  fights; otherwise the deployment's. (A cinematic's score is above all this, in `sound.ts`.) */

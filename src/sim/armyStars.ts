@@ -7,14 +7,13 @@
 // later the army. Pure rules: no Pixi, no DOM.
 
 import { marchPay } from './march';
-import { movedStones } from './hiddenModes';
+import { dayTurn, movedStones } from './movedStones';
 import { grantClearHero } from './clearHero';
 import { bookById } from './bookData';
 import { chestBook, grantBook } from './books';
 import { dailyStarsMax } from './dailyThemes';
 import { chestOres, grantOres, ORES, sumOres, type OreDrop } from './awakenMats';
 import { ARMIES, armyById, armyIndex, recordOf, type Army, type ArmyRecord } from './armies';
-import { grantEquipment, itemName, RARITY_NAMES, rollEquipment, type NewEquipment } from './equipment';
 import { type Meta, type StashChest } from './meta';
 import { mixSeed, Rng } from './rng';
 import { armyOfRun, partyFalls, tierOfRun, type Run } from './run';
@@ -24,6 +23,9 @@ import { CHEST_STONES, DAILY_CHEST_STONES } from './unlockRules';
 import { rollScroll, scrollWords } from './spellSources';
 import type { SpellId } from './spells';
 import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts, type TomeSize } from './tomes';
+import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
+import { featureOpen } from './castleGates';
+import { KEPT, type KeptId } from './keptRelics';
 
 // ---- the conditions -----------------------------------------------------------------------------------------------------
 
@@ -153,33 +155,10 @@ export function chestsOf(m: Meta, a: Army): ChestState[] {
   return MILESTONES.map((at) => ({ at, kind: chestKind(at), state: rec.chests?.includes(at) ? 'earned' : 'locked', waiting: m.stash.some((c) => !c.tower && !c.first && c.army === a.id && c.at === at) }));
 }
 
-/** A piece of permanent hero equipment a chest drops (`equipment.ts`); it is granted to the meta when the chest is opened. */
-export interface GearDrop {
-  item: NewEquipment;
-}
-/** The chance a bronze chest holds a piece of equipment (silver and gold chests always do). */
-export const BRONZE_GEAR_CHANCE = 0.35;
-/**
- * The chest's equipment, rolled with `rollEquipment`: the chest's quality (bronze, silver or gold), the army's place in the list and, for the
- * 10-star chest, a milestone bonus. It takes the chest's own stream *last* (after everything else is drawn), so the other rewards of every
- * chest are what they were before equipment existed. `at` is the star milestone (3, 5 or 10).
- */
-export function rollGear(rng: Rng, at: number, armyIdx: number): GearDrop[] {
-  const kind = chestKind(at);
-  if (kind === 'bronze' && !rng.chance(BRONZE_GEAR_CHANCE)) return [];
-  const quality = kind === 'mythic' ? 'gold' : kind;
-  const out = [{ item: rollEquipment(rng, { quality, armyIndex: armyIdx, milestone: at >= 11 ? 3 : at >= 10 }) }];
-  // (the Mythic chest holds a second piece, drawn after the first, so the gold chest's own roll is as it was)
-  if (kind === 'mythic') out.push({ item: rollEquipment(rng, { quality, armyIndex: armyIdx, milestone: 3 }) });
-  return out;
-}
-
 export interface LootItem {
-  type: 'crowns' | 'stones' | 'gear' | 'tomes' | 'spell' | 'ores' | 'book';
+  type: 'crowns' | 'stones' | 'tomes' | 'spell' | 'ores' | 'book' | 'relic';
   /** A line for the reveal: "320 crowns", "3 summoning stones". */
   text: string;
-  /** The equipment's base it is about. */
-  ref?: string;
   /** How many crowns, stones or tomes the line holds. */
   n?: number;
   /** The size of the XP tomes a tomes line holds (`tomes.ts`). */
@@ -188,12 +167,11 @@ export interface LootItem {
   trait?: string;
   /** The skill book it is (`bookData.ts`). */
   book?: string;
+  /** KEPT-RELICS: the relic whose shards these are (`n` of them), and the rank they took it to (0 locked). */
+  relic?: KeptId;
+  rank?: number;
   /** The spell a scroll teaches (`spellSources.ts`). */
   spell?: SpellId;
-  /** A piece of equipment this reward is (for its icon and frame). */
-  equip?: NewEquipment;
-  /** A piece of equipment's rarity (for the card colour; heroes have none). */
-  rarity?: number;
   /** The chest's big prize. */
   prize?: boolean;
 }
@@ -215,7 +193,7 @@ export const chestSeed = (seed: number, a: Army, at: number): number => mixSeed(
 export const chestCrowns = (at: number, armyIdx: number, tier = 0): number => roundTo(({ 3: 150, 5: 420, 10: 1300, 11: 2400 } as Record<number, number>)[at] * (1 + 0.32 * armyIdx) * (1 + 0.15 * tier), 10);
 
 /** What a chest holds, drawn from its seed without touching the meta: the same chest always rolls the same. */
-export function rollChest(seed: number, a: Army, at: number, tier = 0): { crowns: number; shards: string[]; recruits: { kind: string; prize: boolean }[]; gear: GearDrop[] } {
+export function rollChest(seed: number, a: Army, at: number, tier = 0): { crowns: number; shards: string[]; recruits: { kind: string; prize: boolean }[] } {
   const idx = armyIndex(a.id);
   const step = CHEST_STEP(at);
   const rng = new Rng(seed);
@@ -228,7 +206,8 @@ export function rollChest(seed: number, a: Army, at: number, tier = 0): { crowns
     recruits.push({ kind: rng.pick(ALL_HEROES), prize: true });
   }
   if (step >= 4) recruits.push({ kind: rng.pick(ALL_HEROES), prize: true });
-  return { crowns, shards, recruits, gear: rollGear(rng, at, idx) };
+  // (KEPT-RELICS 4: no piece of equipment; it was drawn last, so nothing else of the chest moves)
+  return { crowns, shards, recruits };
 }
 
 // ---- the daily chest ----------------------------------------------------------------------------------------------------
@@ -236,17 +215,12 @@ export function rollChest(seed: number, a: Army, at: number, tier = 0): { crowns
 /** Crowns the daily chest pays before its draw, and each bonus star's addition. */
 export const DAILY_CHEST_CROWNS = 240;
 export const DAILY_BONUS_CROWNS = 60;
-/** The chance the daily chest holds a piece of equipment (bronze quality; silver once both bonus stars are won), and what each bonus star adds. */
-export const DAILY_GEAR_CHANCE = 0.45;
-export const DAILY_GEAR_STAR = 0.15;
 /** The chance of a hero draw (unlock shards for a hero not owned, rank shards for one owned) in the daily chest. */
 export const DAILY_HERO_CHANCE = 0.3;
-/** The army-list place the daily chest's equipment rolls its item level at (the early armies' own). */
-const DAILY_GEAR_ARMY = 1;
 
 /**
  * What a daily chest holds, drawn from its seed alone: crowns (more for each bonus star), 3 hero shards (one more per bonus star),
- * now and then a hero draw, and a chance of equipment. Same shape as `rollChest`, so opening it goes through the same shard rules
+ * and now and then a hero draw. Same shape as `rollChest`, so opening it goes through the same shard rules
  * (`lootOf`: unlock shards for a hero not owned, rank shards for one owned, a content hero not owned swapped for another).
  */
 export function rollDailyChest(seed: number, bonus: number): ReturnType<typeof rollChest> {
@@ -254,9 +228,8 @@ export function rollDailyChest(seed: number, bonus: number): ReturnType<typeof r
   const crowns = roundTo((DAILY_CHEST_CROWNS + DAILY_BONUS_CROWNS * bonus) * rng.range(0.85, 1.15), 10);
   const shards = Array.from({ length: 3 + bonus }, () => rng.pick(ALL_HEROES));
   const recruits = rng.chance(DAILY_HERO_CHANCE) ? [{ kind: rng.pick(ALL_HEROES), prize: false }] : [];
-  // (the equipment takes the stream last, as in every chest)
-  const gear: GearDrop[] = rng.chance(DAILY_GEAR_CHANCE + DAILY_GEAR_STAR * bonus) ? [{ item: rollEquipment(rng, { quality: bonus >= 2 ? 'silver' : 'bronze', armyIndex: DAILY_GEAR_ARMY, milestone: bonus >= 1 }) }] : [];
-  return { crowns, shards, recruits, gear };
+  // (KEPT-RELICS 4: no piece of equipment, which took the stream last)
+  return { crowns, shards, recruits };
 }
 
 /** The chest of the stash at `index`, rolled (null when there is none). */
@@ -272,12 +245,12 @@ export function peekChest(m: Meta, index: number): Loot | null {
  */
 export function chestStones(c: Pick<StashChest, 'at' | 'daily' | 'bonus' | 'dry' | 'half'>): number {
   if (c.dry) return 0;
-  // (FIRST-HOUR 3: while the Last Stand and the Calamity are hidden a daily chest holds their moved stones too, `movedStones`)
-  const n = c.daily !== undefined ? DAILY_CHEST_STONES + (c.bonus ?? 0) + movedStones('daily') : CHEST_STONES[c.at] ?? 1;
+  // (FIRST-HOUR 3: a daily chest holds the moved stones too (the retired Calamity's, and the old endless mode's while the Long Road is off), `movedStones`)
+  const n = c.daily !== undefined ? DAILY_CHEST_STONES + (c.bonus ?? 0) + movedStones('daily', dayTurn(c.daily)) : CHEST_STONES[c.at] ?? 1;
   return c.half ? Math.ceil(n / 2) : n;
 }
 
-/** The reveal lines of a chest's stones (a plain line and, when there is one, the prize line), the gear after. Shared with the shop's chests. */
+/** The reveal lines of a chest's stones (a plain line and, when there is one, the prize line). Shared with the shop's chests. */
 export function stoneItems(plain: number, prize: number): LootItem[] {
   const word = (n: number) => `${n} summoning stone${n === 1 ? '' : 's'}`;
   const out: LootItem[] = [];
@@ -294,8 +267,6 @@ export function tomeItems(t: TomeCounts): LootItem[] {
 /** The reveal line of a skill book a chest holds. */
 export const bookItem = (id: string): LootItem => ({ type: 'book', text: `A skill book: ${bookById(id)?.title ?? id}`, book: id, prize: true });
 
-/** The reveal line of a piece of gear a chest drops. */
-export const gearItem = (g: GearDrop): LootItem => ({ type: 'gear', text: `${itemName(g.item)} (${RARITY_NAMES[g.item.rarity]}, Lv ${g.item.level})`, ref: g.item.base, rarity: g.item.rarity, equip: g.item, prize: g.item.rarity >= 5 });
 
 function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
   const daily = c.daily !== undefined;
@@ -307,10 +278,10 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
   if (apply) m.crowns += crowns;
   // (a Conquest chest, a hold's first fall's won before the Assault was withdrawn or a Warband's: half again its stones and the hidden modes'
   //  moved stones; and an army's Legendary first-clear chest the stones a hold's first fall paid, RELEASE-TRIM: `legendFirstStones`)
-  const stones = c.conquest ? Math.ceil(chestStones(c) * CONQUEST_SHARE) + movedStones(c.half ? 'warband' : 'legend') : chestStones(c) + legendFirstStones(c);
+  const stones = c.conquest ? Math.ceil(chestStones(c) * CONQUEST_SHARE) + movedStones(c.half ? 'warband' : 'legend', c.half ? c.seed : armyIndex(c.army)) : chestStones(c) + legendFirstStones(c);
   if (apply) m.stones = (m.stones ?? 0) + stones;
   items.push(...stoneItems(stones, 0));
-  // (XP tomes: on top of the rest, from a side stream of the chest's seed, so the crowns and gear roll as they always did)
+  // (XP tomes: on top of the rest, from a side stream of the chest's seed, so the crowns roll as they always did)
   const tomes = rollTomes(c.seed, daily ? 'daily' : chestKind(c.at), c.bonus ?? 0);
   if (apply) grantTomes(m, tomes);
   items.push(...tomeItems(tomes));
@@ -333,24 +304,47 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
     if (apply) grantBook(m, book);
     items.push(bookItem(book));
   }
-  // (equipment: last, as it was drawn last; granted once, when the chest is opened)
-  for (const g of roll.gear) {
-    if (apply) grantEquipment(m, g.item);
-    items.push(gearItem(g));
+  // (KEPT-RELICS: a bundle of relic shards, from its own side stream of the chest's seed; and an army's first clear on a tier, its own relic's)
+  const bundles: Bundle[] = [];
+  const bundle = chestRelics(c.seed, daily ? 'daily' : chestKind(c.at), c.bonus ?? 0, m.castle?.armoury ?? 0);
+  if (bundle) bundles.push(bundle);
+  if (!daily && c.first) bundles.push(...firstClearRelic(c.seed, c.army, c.tier, LEGEND_TIER));
+  // (CASTLE-GATES: before the Reliquary stands the chest's bundle is crowns, and a first clear's own relic is banked for the Reliquary)
+  if (bundle) items.push(...relicOrCrowns(m, bundle, apply));
+  for (const x of bundles.slice(bundle ? 1 : 0)) {
+    if (featureOpen(m, 'relics')) items.push(relicLoot(m, x, apply));
+    else if (apply) (m.relicOwed ??= []).push({ id: x.id, n: x.n });
   }
   return { at: c.at, kind: daily ? 'daily' : chestKind(c.at), army: c.army, items };
 }
 
+/** CASTLE-GATES: what a bundle of relic shards pays before the Reliquary stands: crowns, so the chest is never short, and its line never
+ *  names a relic. */
+export const RELIC_SWAP_CROWNS = 15;
+/** A chest's relic bundle: its shards once the Reliquary stands, else crowns (`RELIC_SWAP_CROWNS` a shard). */
+export function relicOrCrowns(m: Meta, x: Bundle, apply: boolean): LootItem[] {
+  if (featureOpen(m, 'relics')) return [relicLoot(m, x, apply)];
+  const crowns = x.n * RELIC_SWAP_CROWNS;
+  if (apply) m.crowns += crowns;
+  return [{ type: 'crowns', text: `${crowns} crowns more`, n: crowns }];
+}
+
+/** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */
+export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
+  const rank = apply ? addShards(m, x.id, x.n).to : rankAfter(m, x.id, x.n);
+  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
+}
+
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's
  *  Legendary first clear (its tenth star, when its hold opened) adds the stones the hold's first fall paid on top of a gold chest's own:
- *  half again its stones and the hidden modes' moved stones (`MOVED_STONES.legend`). And the regrouped Warband's chest, which a re-storm at
+ *  half again its stones and the gone modes' moved stones (`MOVED_STONES.legend`). And the regrouped Warband's chest, which a re-storm at
  *  Mythic won about one week in two, comes with the week's first daily clear, every second week, for each army at its tenth star
  *  (`warbandChests`). */
 export const LEGEND_TIER = 3;
 /** The stars an army has with its Legendary clear: its tenth (Normal, Hard and Elite three each, Legendary one). */
 export const TENTH_STAR = 10;
-export const legendFirstStones = (c: Pick<StashChest, 'first' | 'tier' | 'at' | 'dry' | 'half' | 'daily' | 'bonus'>): number =>
-  c.first && c.tier === LEGEND_TIER && c.daily === undefined ? Math.ceil(chestStones(c) * CONQUEST_SHARE) - chestStones(c) + movedStones('legend') : 0;
+export const legendFirstStones = (c: Pick<StashChest, 'first' | 'tier' | 'at' | 'dry' | 'half' | 'daily' | 'bonus'> & { army?: string }): number =>
+  c.first && c.tier === LEGEND_TIER && c.daily === undefined ? Math.ceil(chestStones(c) * CONQUEST_SHARE) - chestStones(c) + movedStones('legend', c.army ? armyIndex(c.army) : 0) : 0;
 
 /** The Conquest chest pays this many times a gold chest's crowns and stones (the Assault, docs/notes/assault-1.md). */
 export const CONQUEST_SHARE = 1.5;
@@ -363,7 +357,8 @@ export function openChest(m: Meta, index: number): Loot | null {
   return lootOf(m, c, true);
 }
 
-/** What several chests held, added up (the Open all summary): the crowns, stones and tomes, the spell scrolls, and the gear, the best first (rarity, then level). */
+/** What several chests held, added up (the Open all summary): the crowns, stones and tomes, the spell scrolls, the books, the relic shards
+ *  and the ores. */
 export interface LootSummary {
   chests: number;
   crowns: number;
@@ -372,12 +367,13 @@ export interface LootSummary {
   spells: LootItem[];
   /** Skill books found (SHOP-BOOKS-GEAR). */
   books: LootItem[];
-  gear: LootItem[];
+  /** KEPT-RELICS: relic shards found, a line a bundle. */
+  relics: LootItem[];
   /** Rift ores, the same kinds added together. */
   ores: OreDrop[];
 }
 export function sumLoot(loots: readonly Loot[]): LootSummary {
-  const out: LootSummary = { chests: loots.length, crowns: 0, stones: 0, tomes: {}, spells: [], books: [], gear: [], ores: [] };
+  const out: LootSummary = { chests: loots.length, crowns: 0, stones: 0, tomes: {}, spells: [], books: [], relics: [], ores: [] };
   const ores: OreDrop[] = [];
   for (const l of loots)
     for (const it of l.items) {
@@ -386,18 +382,16 @@ export function sumLoot(loots: readonly Loot[]): LootSummary {
       else if (it.type === 'tomes' && it.size) out.tomes = addTomes(out.tomes, { [it.size]: it.n ?? 0 });
       else if (it.type === 'spell') out.spells.push(it);
       else if (it.type === 'book') out.books.push(it);
-      else if (it.type === 'gear') out.gear.push(it);
+      else if (it.type === 'relic') out.relics.push(it);
       else if (it.type === 'ores' && it.trait) ores.push({ trait: it.trait, n: it.n ?? 0 });
     }
   out.ores = sumOres(ores);
-  // (a stable sort: pieces of the same rarity and level stay in the order their chests were opened)
-  out.gear.sort((a, b) => (b.rarity ?? 0) - (a.rarity ?? 0) || (b.equip?.level ?? 0) - (a.equip?.level ?? 0));
   return out;
 }
 
 /**
  * Open every chest in the stash at once, in the order a tap on the cart would open them one by one (the best waiting first, `bestChest`):
- * each chest pays exactly what it would have, from its own seed, and the gear is given its ids in the same order. Returns what each held.
+ * each chest pays exactly what it would have, from its own seed. Returns what each held.
  */
 export function openAll(m: Meta): Loot[] {
   const out: Loot[] = [];

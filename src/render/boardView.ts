@@ -6,7 +6,7 @@
 import { diagStep, diagTimed } from '../diag';
 import { SOFT } from './softCanvas';
 import { COLUMN_ROOM, WARM, warmMore } from './boardWarmRules';
-import { Container, Graphics, Rectangle, Sprite, Texture, type Renderer } from 'pixi.js';
+import { Container, Graphics, Matrix, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import { LAVA_LANDS, tileAt, type Area, type Board, type HazardKind, type Tile } from '../sim/board';
 import { loadImage } from './loadImage';
 import { ColumnTextures, columnKey, type ColumnLease } from './columnTextures';
@@ -15,18 +15,21 @@ import { footDims, liesBehind, type Rot } from '../sim/turn';
 import { AREA_URLS, BUSH_URLS, GROUND_URLS } from './areaArt';
 import { TERRAIN_URLS } from './terrainArt';
 import { LIT_PROPS } from './weatherRules';
-import { birdOf, fallFrames, FALL_FRAMES, flairOf, flowFrames, FLOW_FRAMES, glow, growthOf, loadRoadArt, piece, sceneryPictures, setPiece, type Pic } from './roadArt';
+import { birdOf, fallFrames, FALL_FRAMES, FALL_PAD, flairOf, flowFrames, FLOW_FRAMES, glow, growthOf, loadRoadArt, piece, sceneryPictures, setPiece, type Pic } from './roadArt';
 import { loadLifeArt } from './boardLife';
 import { darkTint, dressingOf, rimOf, torchLight, wallStuds, WALL_STUDS, puddleOn, RIMS, wallTorches, type RimPiece } from './landRimRules';
 import { holdPiece, holdSpritesReady, loadHoldSprites } from './holdSprites';
-import { settings } from '../settings';
+import { saverOn } from '../settings';
 import { sceneDepth } from '../sim/armyRoad';
 import { mixSeed } from '../sim/rng';
-import { fadeTall, loadZoneArt, noMotion, runeFrames, totemFrames, ZoneAir, zoneProps, type ZoneMotion } from './zoneLife';
+import { loadFieldLifeArt, runeFrames, totemFrames } from './fieldLife';
 import { propCell, RISK_RIM, TRAP_LOOKS, trapCell } from './trapLooks';
 import { hasTrapArt, loadTrapArt, TRAP_ART_SCALE, trapTexture } from './trapArt';
 import { HAZARD_LOOKS } from './hazardLooks';
 import { flicker, sway } from './ambient';
+import { CLIFF_DROP, CLIFF_FADE_FROM, cliffTiles } from './vistaRules';
+import { VISTA_PAINTED } from '../vistaArtData';
+import { boardKey, prebuildNow, RETIRE_DRAW_EACH, RETIRE_SLICE_MS, retireNow } from './handOverRules';
 import { faceOf, FACE_NAMES, FLOORS, floorRoles, fringesOf, pathOf, ROLES, seamsOf, slotOf, type Fringe, type Role } from './floorRules';
 import { floorArt, gradedGround, loadFloorArt, type FloorArt } from './floorArt';
 import { turnTile } from '../sim/turn';
@@ -44,6 +47,31 @@ const ROAD_SKIRT = 5;
 /** A tile's mark; `merge` is a hero on the field with a match ready to merge (MERGE-TWO), `mergeHot` the match a held hero would merge
  *  into if let go now (EASY-MERGE). */
 type Mark = 'deploy' | 'hover' | 'bad' | 'chosen' | 'merge' | 'mergeHot' | 'twin' | null;
+/** SPELL-AIM: how long a cast's flash on its tiles lasts (ms). */
+export const AIM_TILE_FLASH_MS = 700;
+const mixColour = (a: number, b: number, k: number): number => {
+  const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+};
+/** SPELL-AIM: one tile of an aimed spell's light: its diamond filled in the colour, a dark under-edge and the colour's bright edge (the
+ *  board's floors run from snow to a cavern's black, so the edge carries it on any), and a paler heart; softer for a spell over the whole
+ *  field; brighter still for a cast's flash. */
+function drawAimTile(g: Graphics, colour: number, whole: boolean, flash = false): void {
+  const d = (k: number) => [0, (-TH / 2 + 1.5) * k, (TW / 2 - 2.5) * k, 0, 0, (TH / 2 - 1.5) * k, (-TW / 2 + 2.5) * k, 0];
+  if (whole) {
+    g.poly(d(1)).fill({ color: colour, alpha: flash ? 0.55 : 0.32 }).stroke({ color: 0x120a06, alpha: 0.5, width: 2.6 });
+    g.poly(d(1)).stroke({ color: colour, alpha: 1, width: 1.5 });
+    return;
+  }
+  // (from the outside in: a glow of the colour, a dark outline outside the edge, then the fill, the thick bright edge and a paler heart: the
+  // tile stands out on grass, snow, stone or a cavern's floor, and from the floor's own colour whatever it is)
+  g.poly(d(1.12)).stroke({ color: colour, alpha: 0.45, width: 6 });
+  g.poly(d(1.06)).stroke({ color: 0x0c0604, alpha: 0.85, width: 2.6 });
+  g.poly(d(1)).fill({ color: colour, alpha: flash ? 0.8 : 0.6 });
+  g.poly(d(0.97)).stroke({ color: mixColour(colour, 0xffffff, 0.25), alpha: 1, width: 3.2 });
+  g.poly(d(0.55)).fill({ color: mixColour(colour, 0xffffff, 0.55), alpha: flash ? 0.65 : 0.4 });
+  g.poly(d(0.82)).stroke({ color: 0xffffff, alpha: flash ? 0.85 : 0.5, width: 1 });
+}
 const MARK_COLOUR: Record<Exclude<Mark, null>, [number, number]> = {
   deploy: [0x4a9cff, 0.28],
   hover: [0xffe066, 0.5],
@@ -137,13 +165,16 @@ export async function loadBoardArt(): Promise<void> {
   const [gate, tower, ringStones] = await all([gateUrl, towerUrl, ringStonesUrl]);
   const stoneSheet = Texture.from(ringStones);
   const stones = RING_STONES.map((s) => ({ tex: new Texture({ source: stoneSheet.source, frame: new Rectangle(s.x, s.y, s.w, s.h) }), fx: s.fx, fy: s.fy, du: s.du, dv: s.dv }));
-  await Promise.all([loadRoadArt(), loadZoneArt(), loadTrapArt(), loadLifeArt()]);
+  await Promise.all([loadRoadArt(), loadFieldLifeArt(), loadTrapArt(), loadLifeArt()]);
   artEpoch++;
   art = { areas, water, ice, lava, bushes, barrel: Texture.from(barrel), walls, crystal: Texture.from(crystal), planks, gate: Texture.from(gate), tower: Texture.from(tower), stones };
 }
 
 /** One section's tiles, built: a container for each tile (in row order), the marks over them, and the column textures made for them. */
 interface Built {
+  /** MARCH-STUTTER 2: point what the tiles read later (a trap's look, a column painted again) at another board of the same content (a
+   *  section made ahead from the rehearsal's board, taken by the fight's own). */
+  rebind?: (b: Board) => void;
   landmark: Container | null;
   tiles: Container[];
   marks: Graphics[];
@@ -161,8 +192,6 @@ interface Built {
   traps: Map<number, { made: Container[]; again: () => Container[] }>;
   /** What moves on its own (an army's road): swaying growth, flickering lights, running water, falls. */
   live: Live;
-  /** A Calamity zone's things that move (`zoneLife.ts`). */
-  zone: ZoneMotion;
 }
 /** The living land's moving parts on a section (looks only): each is a sprite made once and only moved or re-framed each frame. */
 interface Live {
@@ -266,6 +295,7 @@ function addPic(tile: Container, p: Pic, x: number, y: number, live: Live): void
 /** The most baked sections kept at once (a long map is fifteen). */
 const BAKED_MAX = 20;
 
+
 export class BoardView {
   readonly root = new Container();
   // (WAVE-DELAY: room for the board fought on, the one before it and the next: a board built a second time (the march, then the
@@ -310,7 +340,9 @@ export class BoardView {
     // (MARCH-STAYS: the new columns are made FIRST, while the picture on show still stands; only then is the old one taken down, and
     // the new goes up in the same frame (`BUILD_ORDER`, `marchStayRules.ts`). A fault while making leaves the old picture standing:
     // it was taken down first, so a fault here left the field empty for good)
-    const made = this.section(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d });
+    // (MARCH-STUTTER 2: the deploy's board made ahead through the march and the stand, from the rehearsal's (`prebuild`), is taken when
+    // the fight's own board is the same in every part, and pointed at it; any other board is made here, as it always was)
+    const made = (!keepOld && this.takePrebuilt(b, look, rot)) || this.section(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d });
     this.board = b;
     this.rot = rot;
     if (!keepOld) {
@@ -334,35 +366,27 @@ export class BoardView {
       if (holdSpritesReady(hold) && floorArt(hold)) this.layRim(b);
       else void Promise.all([loadHoldSprites(hold), loadFloorArt(hold)]).then(([got, floor]) => got && floor && this.board === b && this.built && this.layRim(b));
     }
+    // (BATTLE-VISTA: the cliff the board stands on, under its near sides, however the section lies; once the land's faces are here)
+    if (floorArt(hold)) this.layCliff(b, look, rot);
+    else void loadFloorArt(hold).then((got) => got && this.board === b && this.built && this.layCliff(b, look, rot));
     this.marks = this.built.marks;
     this.rings = this.built.rings;
     this.root.addChild(...this.built.tiles);
-    // (a Calamity zone: its air over and under the field, `zoneLife.ts`; it goes with the board's other children on the next build)
-    this.air = null;
-    if (b.props?.length || b.tiles.some((t) => t.chasm)) {
-      this.air = new ZoneAir(b, { rot, ou: 0, ov: 0, w: b.w, d: b.d }, this.built.zone, settings().saver);
-      this.root.addChild(this.air.over, this.air.under);
-    }
   }
 
-  /** A Calamity zone's air (fog, motes, shafts, drips, bats), while its board is the one shown. */
-  private air: ZoneAir | null = null;
-
-  /** Each frame, with the fighters' places (world px): a zone's tall things fade while a fighter stands behind them. */
-  fadeOver(who: readonly { x: number; y: number; tall: number }[], dt: number): void {
-    if (this.built?.zone.tall.length) fadeTall(this.built.zone, who, dt);
-  }
-
-  /** A whole board baked into one sprite, for a big field (the Last Stand's 24 x 24 is 576 columns): drawn once, with the boulders and growth in it, and then it is a single quad each frame. The sprite is at the world's origin, behind everything (`zIndex`). */
+  /** A whole board baked into one sprite, for a big field (a 24 x 24 is 576 columns): drawn once, with the boulders and growth in it, and then it is a single quad each frame. The sprite is at the world's origin, behind everything (`zIndex`). */
   bakeField(b: Board, look: Look = {}): Sprite {
     const built = this.section(b, look, { rot: 0, ou: 0, ov: 0 });
     const c = new Container();
     c.sortableChildren = true;
     c.addChild(...built.tiles);
+    // (BATTLE-VISTA: a baked field stands on its cliff too)
+    const cliff = cliffOf(b, look, 0);
+    if (cliff) c.addChild(cliff);
     const bounds = c.getLocalBounds();
     let tex: Texture;
     try {
-      tex = this.renderer ? this.renderer.generateTexture({ target: c, resolution: 1 }) : Texture.EMPTY;
+      tex = this.renderer ?this.renderer.generateTexture({ target: c, resolution: 1 }) : Texture.EMPTY;
     } finally {
       c.destroy({ children: true });
       for (const x of built.tex) x.release();
@@ -400,15 +424,230 @@ export class BoardView {
   retire(look: Look): void {
     const o = this.old;
     if (!o) return;
+    // (MARCH-STUTTER: begun as the march set out (`retireAhead`): it may now be taken in, once it is whole and the screen is still)
+    if (this.retiring && this.retiring.scene.board === o.section) {
+      this.retiring.free = true;
+      return;
+    }
+    // (one at a time: a section still being made into its picture is finished first)
+    this.settleRetire();
     const scene = { board: o.section, look, rot: o.rot, ou: o.ou, ov: o.ov };
-    for (const t of o.tiles) t.destroy({ children: true });
-    for (const x of o.tex) x.release();
-    this.old = null;
-    this.bake(scene);
-    this.place(scene);
+    // (MARCH-STUTTER: the section's picture is made a few tiles a frame from here (`pump`), and taken in its place on a still frame; its
+    // live tiles stay on show until then. It was all made in the frame the party arrived on its tiles: a third of a second of a slowed
+    // phone's frame, the stutter the owner saw "after they get to their spot")
+    if (this.baked.has(o.section) || !this.renderer) {
+      for (const t of o.tiles) t.destroy({ children: true });
+      for (const x of o.tex) x.release();
+      this.old = null;
+      this.place(scene);
+      return;
+    }
+    this.startRetire(look, true);
+  }
+
+  /** MARCH-STUTTER: the section just walked off (`demote`) begins to be made into its picture at once, a slice a frame through the march
+   *  (it does not change as the party walks); it is taken in place of its live tiles only once the march is over (`retire`). */
+  retireAhead(look: Look): void {
+    if (!this.old || !this.renderer || this.baked.has(this.old.section)) return;
+    this.settleRetire();
+    this.startRetire(look, false);
+  }
+
+  private startRetire(look: Look, free: boolean): void {
+    const o = this.old!;
+    const scene = { board: o.section, look, rot: o.rot, ou: o.ou, ov: o.ov };
+    this.retiring = { scene, free, steps: this.sectionSteps({ ...o.section, landmark: undefined, landmarkAt: undefined }, look, { rot: o.rot, ou: 0, ov: 0, w: o.section.w, d: o.section.d }, undefined, true), made: null, layer: null, rt: null, at: { x: 0, y: 0 }, drawn: 0 };
+  }
+
+  /** MARCH-STUTTER: the old section being made into its picture (`retire`): its tiles made a few a frame (`steps`, until `made`), then
+   *  drawn into the picture a few a frame (`drawn` of `layer`'s children so far, into `rt`), then the picture taken in the place of the
+   *  live tiles on a still frame. */
+  private retiring: { scene: Scene; free: boolean; steps: Generator<void, Built, void>; made: Built | null; layer: Container | null; rt: RenderTexture | null; at: { x: number; y: number }; drawn: number } | null = null;
+  /** Made things no longer drawn, destroyed a few a frame (a section's hundred tiles destroyed at once was a stop of its own). */
+  private bin: Container[] = [];
+  private binLeases: ColumnLease<Texture>[] = [];
+
+  /** The old section's picture a slice further: for `RETIRE_SLICE_MS` of each frame its tiles are made, then drawn into the picture, and
+   *  once it is whole and the screen is still it is taken in the place of the live tiles. Anything thrown away is destroyed a slice a frame. */
+  private stepRetire(still: boolean): void {
+    const t0 = performance.now();
+    const r = this.retiring;
+    if (r) {
+      while (!r.made && performance.now() - t0 < RETIRE_SLICE_MS) {
+        const x = r.steps.next();
+        if (x.done) r.made = x.value;
+      }
+      if (r.made) this.drawRetire(r, () => performance.now() - t0 < RETIRE_SLICE_MS);
+      if (r.free && r.made && r.layer && r.drawn >= r.layer.children.length && retireNow(still)) this.endRetire();
+    }
+    // (MARCH-STUTTER 2: the next fight's board made ahead, once the section walked off is drawn: the two share the frame's slice)
+    if (prebuildNow(!r || (!!r.made && !!r.layer && r.drawn >= r.layer.children.length))) this.stepPrebuild(() => performance.now() - t0 < RETIRE_SLICE_MS);
+    this.emptyBin(() => performance.now() - t0 < RETIRE_SLICE_MS);
+  }
+
+  /** Draw the made section into its picture while `more()` says so: a few of its things at a time, in depth order, onto what is drawn. */
+  private drawRetire(r: NonNullable<BoardView['retiring']>, more: () => boolean): void {
+    if (!this.renderer || !r.made) return;
+    if (!r.layer) {
+      const c = new Container();
+      c.sortableChildren = true;
+      c.addChild(...r.made.tiles);
+      // (BATTLE-VISTA: with its cliff, so a section of the road behind stands on rock as the one fought does)
+      const cliff = cliffOf(r.scene.board, r.scene.look, r.scene.rot);
+      if (cliff) c.addChild(cliff);
+      c.sortChildren();
+      const b = c.getLocalBounds();
+      const res = r.scene.board.w >= 12 ? 0.5 : 1;
+      // (as `generateTexture` sizes its picture)
+      const w = Math.max(b.width, 1 / res) | 0;
+      const h = Math.max(b.height, 1 / res) | 0;
+      r.rt = RenderTexture.create({ width: w, height: h, resolution: res, antialias: false });
+      r.at = { x: b.minX, y: b.minY };
+      for (const k of c.children) k.visible = false;
+      r.layer = c;
+      r.drawn = 0;
+      if (!more()) return;
+    }
+    const kids = r.layer.children;
+    while (r.drawn < kids.length) {
+      const from = r.drawn;
+      const to = Math.min(kids.length, from + RETIRE_DRAW_EACH);
+      for (let i = from; i < to; i++) kids[i].visible = true;
+      this.renderer.render({ container: r.layer, transform: new Matrix().translate(-r.at.x, -r.at.y), target: r.rt!, clear: from === 0, clearColor: [0, 0, 0, 0] });
+      for (let i = from; i < to; i++) kids[i].visible = false;
+      r.drawn = to;
+      if (!more()) break;
+    }
+  }
+
+  /** The old section's picture finished now, whatever is left of its making and drawing (before anything takes the old section down). */
+  private settleRetire(): void {
+    const r = this.retiring;
+    if (!r) return;
+    while (!r.made) {
+      const x = r.steps.next();
+      if (x.done) r.made = x.value;
+    }
+    this.drawRetire(r, () => true);
+    this.endRetire();
+  }
+
+  /** The made picture put in the place of the old section's live tiles, in the same frame; the tiles go to the bin. */
+  private endRetire(): void {
+    const r = this.retiring;
+    if (!r || !r.made) return;
+    this.retiring = null;
+    try {
+      if (r.rt && r.layer && !this.baked.has(r.scene.board)) {
+        r.rt.source.updateMipmaps();
+        this.baked.set(r.scene.board, { tex: r.rt, x: r.at.x, y: r.at.y });
+        this.dropOldestBaked();
+      } else r.rt?.destroy(true);
+    } finally {
+      // (the made tiles and the old section's live ones are thrown away a few a frame; the old ones go off the stage now)
+      if (r.layer) {
+        for (const k of r.layer.removeChildren()) this.bin.push(k);
+        r.layer.destroy();
+      } else this.bin.push(...r.made.tiles);
+      this.binLeases.push(...r.made.tex);
+      const o = this.old;
+      if (o) {
+        for (const t of o.tiles) {
+          t.removeFromParent();
+          this.bin.push(t);
+        }
+        this.binLeases.push(...o.tex);
+        this.old = null;
+      }
+    }
+    this.place(r.scene);
+  }
+
+  /** Destroy what is in the bin while `more()` says so; the painted columns' leases go once every tile is gone. */
+  private emptyBin(more: () => boolean): void {
+    while (this.draining.length && more()) {
+      const x = this.draining[0].next();
+      if (x.done) {
+        this.draining.shift();
+        this.toBin(x.value);
+      }
+    }
+    while (this.bin.length && more()) {
+      const t = this.bin.pop()!;
+      if (!t.destroyed) t.destroy({ children: true });
+    }
+    if (!this.bin.length && this.binLeases.length) {
+      for (const x of this.binLeases) x.release();
+      this.binLeases = [];
+    }
+  }
+
+  /** MARCH-STUTTER 2: the next fight's board, made ahead from the rehearsal's copy (`prebuild`), a slice a frame (`steps`, until `made`). */
+  private prebuilt: { key: string; steps: Generator<void, Built, void>; made: Built | null } | null = null;
+  /** How the last board was come by, for the tools: taken from what was made ahead, made here (none was), or made here (the one made
+   *  ahead was of another board). */
+  lastBuild: 'taken' | 'made' | 'made (it differed)' = 'made';
+
+  /** Begin making the next fight's board ahead (the march's rehearsal of it), a slice a frame once the section walked off is drawn. */
+  prebuild(b: Board, look: Look, rot: Rot): void {
+    this.dropPrebuilt();
+    this.prebuilt = { key: boardKey(b, look, rot), steps: this.sectionSteps(b, look, { rot, ou: 0, ov: 0, w: b.w, d: b.d }, undefined, true), made: null };
+  }
+
+  private stepPrebuild(more: () => boolean): void {
+    const p = this.prebuilt;
+    if (!p || p.made) return;
+    while (!p.made && more()) {
+      const x = p.steps.next();
+      if (x.done) p.made = x.value;
+    }
+  }
+
+  /** The board made ahead, if it is of `b` (the same in every part) as `look` and `rot` want it: finished now if it is not yet, pointed at
+   *  `b`, and handed over. Any other is thrown away a slice a frame. */
+  private takePrebuilt(b: Board, look: Look, rot: Rot): Built | null {
+    const p = this.prebuilt;
+    if (!p) {
+      this.lastBuild = 'made';
+      return null;
+    }
+    if (p.key !== boardKey(b, look, rot)) {
+      this.lastBuild = 'made (it differed)';
+      this.dropPrebuilt();
+      return null;
+    }
+    this.prebuilt = null;
+    while (!p.made) {
+      const x = p.steps.next();
+      if (x.done) p.made = x.value;
+    }
+    p.made.rebind?.(b);
+    this.lastBuild = 'taken';
+    return p.made;
+  }
+
+  private dropPrebuilt(): void {
+    const p = this.prebuilt;
+    this.prebuilt = null;
+    if (!p) return;
+    // (a part-made board: its steps are left; the tiles made so far are held by the generator alone and go with it)
+    if (p.made) this.toBin(p.made);
+    else this.draining.push(p.steps);
+  }
+
+  /** Part-made boards thrown away: their making run on to its end a slice a frame (the tiles made so far are held by it alone), then binned. */
+  private draining: Generator<void, Built, void>[] = [];
+  private toBin(made: Built): void {
+    this.bin.push(...made.tiles);
+    this.binLeases.push(...made.tex);
   }
 
   private dropOld(): void {
+    // (MARCH-STUTTER: a section still being made into its picture is finished first, so the road behind keeps it)
+    this.settleRetire();
+    // (BATTLE-VISTA: the section walked off keeps its cliff until it goes)
+    if (this.oldCliff && !this.oldCliff.destroyed) this.oldCliff.destroy({ children: true });
+    this.oldCliff = null;
     if (!this.old) return;
     for (const t of this.old.tiles) if (!t.destroyed) t.destroy({ children: true });
     for (const x of this.old.tex) x.release();
@@ -429,8 +668,8 @@ export class BoardView {
    *  for reduced motion; on a battery saver every other frame. Nothing is made here: the sprites are moved, re-tinted or re-framed. */
   step(dt: number): void {
     if (this.calm) return;
-    if (settings().saver && (this.liveSkip = !this.liveSkip)) return;
-    this.liveT += settings().saver ? dt * 2 : dt;
+    if (saverOn() && (this.liveSkip = !this.liveSkip)) return;
+    this.liveT += saverOn() ? dt * 2 : dt;
     const t = this.liveT / 1000;
     for (const live of [this.built?.live, this.old?.live]) {
       if (!live) continue;
@@ -456,14 +695,6 @@ export class BoardView {
         m.sp.alpha = 0.6 + 0.3 * Math.sin(t * 0.8 + m.ph);
       }
     }
-    // (a Calamity zone: its runes, totems and candles loop, its glows breathe, its chains and banners swing, its air moves)
-    const zone = this.built?.zone;
-    if (zone) {
-      for (const lp of zone.loops) lp.sp.texture = lp.frames[(Math.floor(this.liveT / lp.ms) + lp.ph) % lp.frames.length];
-      for (const q of zone.pulses) q.sp.alpha = q.base + Math.sin(t * q.rate + q.ph) * q.amp;
-      for (const q of zone.swings) q.sp.rotation = Math.sin(t * 1.1 + q.ph) * q.amp + Math.sin(t * 2.7 + q.ph) * q.amp * 0.3;
-    }
-    this.air?.step(settings().saver ? dt * 2 : dt);
   }
 
   /** A tile of the host falls: `dy` px above where it lies (up is negative), `alpha` how much of it shows. */
@@ -486,6 +717,8 @@ export class BoardView {
       }
     this.toBake = [];
     for (const s of scenes) {
+      // (MARCH-STUTTER: the section being made into its picture now is placed when it is done)
+      if (this.retiring?.scene.board === s.board) continue;
       if (this.baked.has(s.board)) this.place(s);
       else if (s.board.w < 12 || (this.viewBox && this.inView(s, this.viewBox))) this.toBake.push(s);
     }
@@ -494,8 +727,9 @@ export class BoardView {
   get sceneryReady(): boolean { return this.toBake.length === 0; }
 
   /** Bake one waiting section (called each frame, so a long map comes up a section a frame). */
-  pump(): void {
+  pump(still = true): void {
     this.pumpWarm();
+    this.stepRetire(still);
     const s = this.toBake[0];
     if (!s || !art) return;
     // (a section is baked once, so it waits a moment for its land's floor sheet: `floorArt.ts`)
@@ -533,7 +767,8 @@ export class BoardView {
     // On large prototypes, resume/pan only bakes the sections near the camera; panning back queues them on demand.
     this.toBake = this.toBake.filter(s => s.board.w < 12 || this.inView(s, view));
     for (const s of this.scenesWanted) {
-      if (s.board.w >= 12 && !this.baked.has(s.board) && !this.toBake.some(q => q.board === s.board) && this.inView(s, view)) this.toBake.push(s);
+      // (MARCH-STUTTER: not the section being made into its picture a slice a frame: it was baked whole a second time here, in one frame)
+      if (s.board.w >= 12 && !this.baked.has(s.board) && this.retiring?.scene.board !== s.board && !this.toBake.some(q => q.board === s.board) && this.inView(s, view)) this.toBake.push(s);
     }
     for (const sp of this.sceneryOf.values()) {
       const x = sp.x;
@@ -544,10 +779,22 @@ export class BoardView {
 
   private bake(s: Scene): void {
     if (this.baked.has(s.board) || !this.renderer) return;
-    const built = this.section({ ...s.board, landmark: undefined, landmarkAt: undefined }, s.look, { rot: s.rot, ou: 0, ov: 0, w: s.board.w, d: s.board.d });
+    this.bakeBuilt(s, this.section({ ...s.board, landmark: undefined, landmarkAt: undefined }, s.look, { rot: s.rot, ou: 0, ov: 0, w: s.board.w, d: s.board.d }));
+  }
+
+  /** A section's tiles, made, drawn into one picture (and let go). */
+  private bakeBuilt(s: Scene, built: Built): void {
+    if (this.baked.has(s.board) || !this.renderer) {
+      for (const t of built.tiles) t.destroy({ children: true });
+      for (const x of built.tex) x.release();
+      return;
+    }
     const c = new Container();
     c.sortableChildren = true;
     c.addChild(...built.tiles);
+    // (BATTLE-VISTA: with its cliff, so a section of the road behind stands on rock as the one fought does)
+    const cliff = cliffOf(s.board, s.look, s.rot);
+    if (cliff) c.addChild(cliff);
     const bounds = c.getLocalBounds();
     let tex: Texture;
     try {
@@ -559,7 +806,11 @@ export class BoardView {
       for (const x of built.tex) x.release();
     }
     this.baked.set(s.board, { tex, x: bounds.minX, y: bounds.minY });
-    // (the oldest are let go once there are too many)
+    this.dropOldestBaked();
+  }
+
+  /** The oldest baked sections are let go once there are too many. */
+  private dropOldestBaked(): void {
     while (this.baked.size > BAKED_MAX) {
       const [old, b] = this.baked.entries().next().value!;
       this.sceneryOf.get(old)?.destroy();
@@ -590,6 +841,8 @@ export class BoardView {
   /** WAVE-DELAY: everything kept from earlier boards is let go (the painted columns, what was painted ahead, the baked scenery's
    *  queue), so the next build paints from nothing. For the page's cure when its drawing keeps faulting (`loopRules.ts`). */
   forget(): void {
+    this.settleRetire();
+    this.dropPrebuilt();
     this.dropWarm();
     this.toBake.length = 0;
     this.columns.clear();
@@ -635,13 +888,39 @@ export class BoardView {
     let done = 0;
     while (w.at < n && warmMore(done, performance.now() - t0, this.warmSlow, gap)) {
       const to = Math.min(n, w.at + (this.warmSlow ? WARM.FIGHT_LEAST : WARM.LEAST));
+      const had = w.leases.length;
       this.section(w.b, w.look, { rot: w.rot, ou: 0, ov: 0, w: w.b.w, d: w.b.d }, { from: w.at, to, out: w.leases });
+      // (MARCH-STUTTER: outside a fight each column painted ahead goes to the graphics card now too, so the build's first frame does not
+      // hand them over; in a fight they wait, as a sheet does, for the frame they are first drawn)
+      if (!this.warmSlow) for (let i = had; i < w.leases.length; i++) this.upload(w.leases[i].value);
       done += to - w.at;
       w.at = to;
     }
   }
 
+  /** A painted column handed to the graphics card, if it is not there already (a fault leaves it to go up when first drawn). */
+  private upload(tex: Texture): void {
+    const r = this.renderer as unknown as { uid: number; texture?: { initSource(s: unknown): void } } | null;
+    const src = tex.source as unknown as { destroyed?: boolean; _gpuData?: Record<number, unknown> };
+    if (!r?.texture || !src || src.destroyed || src._gpuData?.[r.uid]) return;
+    try {
+      r.texture.initSource(tex.source);
+    } catch {
+      /* (it goes up when it is first drawn) */
+    }
+  }
+
   private section(b: Board, look: Look, f: Frame, only?: { from: number; to: number; out: ColumnLease<Texture>[] }): Built {
+    const steps = this.sectionSteps(b, look, f, only);
+    for (;;) {
+      const r = steps.next();
+      if (r.done) return r.value;
+    }
+  }
+
+  /** A section's making, in steps (MARCH-STUTTER): with `slice` it pauses before each tile, so the old section's picture can be made a few
+   *  tiles a frame through the hand-over (`retire`) rather than all in the frame the party arrives; `section` runs it through at once. */
+  private *sectionSteps(b: Board, look: Look, f: Frame, only?: { from: number; to: number; out: ColumnLease<Texture>[] }, slice = false): Generator<void, Built, void> {
     const tiles: Container[] = [];
     const marks: Graphics[] = [];
     const rings: Graphics[] = [];
@@ -654,7 +933,6 @@ export class BoardView {
     const strikes = new Map<number, HazardKind>();
     for (const h of b.hazards ?? []) for (const i of h.tiles) if (b.tiles[i]?.risk) strikes.set(i, h.kind);
     const live = noLive();
-    const zone = noMotion();
     // (an army's road: the land beside it sinks a little and its far edge is left ragged, so a section reads as a road through the land, not a slab)
     const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
     const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
@@ -664,6 +942,7 @@ export class BoardView {
     redo.push(() => (floor = this.floorOf(b, f)));
     for (let v = 0; v < b.d; v++)
       for (let u = 0; u < b.w; u++) {
+        if (slice) yield;
         // (painting ahead: only the tiles asked for, and of those only the column)
         if (only && (v * b.w + u < only.from || v * b.w + u >= only.to)) continue;
         const raw = tileAt(b, u, v)!;
@@ -673,7 +952,7 @@ export class BoardView {
           const trimmed = !!depth && far >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3);
           const sink = raw.scene ? Math.min(2, Math.max(0, far - 1)) : 0;
           const now: Tile = raw.scene === 'water' || raw.scene === 'lava' ? { ...raw, h: raw.h - sink, ground: raw.scene === 'water' ? 'deep' : 'lava' } : sink ? { ...raw, h: raw.h - sink } : raw;
-          if (!trimmed && !now.chasm) only.out.push(this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u)));
+          if (!trimmed) only.out.push(this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u)));
           continue;
         }
         const tile = new Container();
@@ -700,8 +979,7 @@ export class BoardView {
         };
         const t = shown();
         const [x, y] = project(f, u, v, t.h);
-        // (a Calamity zone's chasm draws no column: the void shows through, `zoneLife.ts` lights it from below)
-        if (!t.chasm) {
+        {
           const paint = () => {
             const now = shown();
             return this.column(now, u, v, b.area, depth ? !!now.paved : !!look.boss, !!depth, floor?.[v * b.w + u], strikes.get(v * b.w + u));
@@ -745,6 +1023,8 @@ export class BoardView {
           for (const p of sceneryPictures(t.scene, b.area, t.deco, !!t.ring, across, far)) addPic(tile, p, x, y, live);
           if (t.scene === 'ruin' && !t.ring && art && t.deco % 3 !== 0) {
             const r = new Sprite(art.walls[t.deco % art.walls.length]);
+            // (REVIEW-874: the painted walls are drawn at twice the size, as the ruined-wall tiles below are)
+            r.scale.set(0.5);
             r.anchor.set(0.5, 0.85);
             r.position.set(x, y + 4);
             tile.addChild(r);
@@ -774,7 +1054,7 @@ export class BoardView {
           // (a ruined wall: a piece of ruin, the three kinds by the tile's own number; the land's own once the painted sheet has it, `trapArt.ts`)
           const own = trapTexture(propCell('wall', b.area, t.deco));
           const r = new Sprite(own ? own.tex : art.walls[t.deco % art.walls.length]);
-          if (own) r.scale.set(TRAP_ART_SCALE);
+          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.85);
           r.position.set(x, own ? y : y + 4);
           tile.addChild(r);
@@ -782,7 +1062,7 @@ export class BoardView {
           const own = trapTexture(propCell('barrel', b.area));
           const r = new Sprite(own ? own.tex : art.barrel);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.85);
-          r.scale.set(own ? TRAP_ART_SCALE : 2);
+          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
           r.position.set(x, own ? y : y + 2);
           tile.addChild(r);
           barrels.set(v * b.w + u, r);
@@ -790,7 +1070,7 @@ export class BoardView {
           // (the shrine's crystal, a little behind the tile's middle)
           const own = trapTexture(propCell('shrine', b.area));
           const r = new Sprite(own ? own.tex : art.crystal);
-          if (own) r.scale.set(TRAP_ART_SCALE);
+          r.scale.set(own ? TRAP_ART_SCALE : 0.5);
           r.anchor.set(own ? own.ax : 0.5, own ? own.ay : 0.82);
           r.position.set(x, own ? y : y + 3);
           tile.addChild(r);
@@ -830,7 +1110,7 @@ export class BoardView {
         tiles.push(tile);
       }
     // (painting ahead: the columns are all that was wanted)
-    if (only) return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark: null, live, zone };
+    if (only) return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark: null, live };
     // an arena's set pieces, each on its tile of the land round it
     for (const p of b.pieces ?? []) {
       const tile = tiles[p.v * b.w + p.u];
@@ -838,13 +1118,8 @@ export class BoardView {
       const t = tileAt(b, p.u, p.v)!;
       const far = depth ? depth[p.v * b.w + p.u] : 0;
       const [x, y] = project(f, p.u, p.v, t.h - Math.min(2, Math.max(0, far - 1)));
-      const picture = setPiece(p.kind, b.area);
-      // Rift courts have authored landmark pairs on their scenic margins.
-      if (b.riftWorld && p.kind !== 'riftPortal') picture.scale *= p.v === 1 ? 1.8 : 1.25;
-      addPic(tile, picture, x, y, live);
+      addPic(tile, setPiece(p.kind, b.area), x, y, live);
     }
-    // a Calamity zone's things on its tiles (`zoneLife.ts`)
-    zoneProps(b, f, tiles, zone);
     // a few small birds at the road's edge, pecking (on the land beside it, a tile off the road)
     if (depth) {
       let n = 0;
@@ -874,7 +1149,7 @@ export class BoardView {
       const left = ox < x;
       const frames = fallFrames(left, fall.lava);
       const sp = new Sprite(frames[0]);
-      sp.position.set(left ? x - TW / 2 : x, y);
+      sp.position.set((left ? x - TW / 2 : x) - FALL_PAD, y);
       tile.addChild(sp);
       live.loops.push({ sp, frames, ph: fall.v % FALL_FRAMES, ms: 70 });
     }
@@ -909,7 +1184,7 @@ export class BoardView {
         landmark.addChild(sp);
       }
     }
-    return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark, live, zone };
+    return { tiles, marks, rings, grounds, tex, redo, barrels, traps, landmark, live, rebind: (nb: Board) => (b = nb) };
   }
 
   /** LAND-IDENTITY: the rim's columns and pieces, on the stage now (they go with the board at the next build). */
@@ -927,6 +1202,27 @@ export class BoardView {
   /** Whether the board's rim is laid (the page's light and life wait for it). */
   get rimLaid(): boolean {
     return this.rim.length > 0;
+  }
+
+  /** BATTLE-VISTA (`vistaRules.ts`): the cliff the board stands on. Under each tile on the board's two near edges, the only sides the camera
+   *  sees, its column's face runs on down past the common foot as the land's own painted rock (the hold sheet's tall face, sheared to the
+   *  tile's side as the columns' faces are), darkening and fading into the depth below, so the board no longer floats in front of the
+   *  backdrop. Two pictures a land (one for each side), made once; a sprite a tile, behind everything. Looks only. */
+  private cliff: Container | null = null;
+  private oldCliff: Container | null = null;
+  private layCliff(b: Board, look: Look, rot: Rot): void {
+    // (a march's build keeps the section walked off on the stage, cliff and all, until `dropOld`; any other build has cleared the stage)
+    if (this.cliff && !this.cliff.destroyed) {
+      if (this.old && this.cliff.parent) {
+        this.oldCliff?.destroy({ children: true });
+        this.oldCliff = this.cliff;
+      } else this.cliff.destroy({ children: true });
+    }
+    this.cliff = null;
+    const c = cliffOf(b, look, rot);
+    if (!c) return;
+    this.root.addChild(c);
+    this.cliff = c;
   }
 
   /** LAND-IDENTITY: lay what stands round the board and on it (`landRimRules.ts`): the rim's columns outside the two far edges (cavern
@@ -1101,7 +1397,7 @@ export class BoardView {
   }
 
   /** LIVING-FIELDS: what stands on a trap's tile (`sim/fieldTraps.ts`), from the art the game has: the graveyard's thorns for brambles, the
-   *  Calamity's skull totem and rune, the road's brazier with its light. Spikes, a snare, mud, a bog and thin ice are marks on the ground
+   *  skull totem and rune (`fieldLife.ts`), the road's brazier with its light. Spikes, a snare, mud, a bog and thin ice are marks on the ground
    *  (`paintTrap`). Returns what it made, so it can be taken away when the trap is gone. */
   private trapProps(tile: Container, t: Tile, area: Area, x: number, y: number, live: Live, strike?: HazardKind): Container[] {
     const out: Container[] = [];
@@ -1299,6 +1595,72 @@ export class BoardView {
 
   clearMarks(): void {
     for (const g of this.marks) g.clear();
+    this.aimTiles([], 0, false);
+  }
+
+  /** SPELL-AIM (`spellAimRules.ts`): the tiles a king's spell being aimed will strike, lit in its school's colour: a filled glow, a dark
+   *  under-edge and a bright edge so it reads on any land's floor (snow, water, a dark cavern), a paler heart; a spell over the whole field
+   *  lights every tile more softly. Drawn into the tiles' own marks, so they sit where the deploy's marks do. `aimStep` breathes them. */
+  aimTiles(tiles: readonly { u: number; v: number }[], colour: number, whole: boolean): void {
+    const b = this.board;
+    for (const g of this.aimLit) if (!g.destroyed) g.destroy();
+    this.aimLit = [];
+    this.aimIdx = [];
+    if (!b) return;
+    for (const p of tiles) {
+      const m = this.marks[p.v * b.w + p.u];
+      if (!m || m.destroyed || !m.parent) continue;
+      // (its own drawing, the tile's last: over the tile's props and the decals on its ground, so grass and rocks never hide it, and still under
+      // the nearer tiles and the fighters, as the tile is)
+      const g = new Graphics();
+      g.position.copyFrom(m.position);
+      drawAimTile(g, colour, whole);
+      m.parent.addChild(g);
+      this.aimLit.push(g);
+      this.aimIdx.push(p.v * b.w + p.u);
+    }
+  }
+  /** SPELL-AIM: the lit tiles' drawings (the screen-shot tool reads where they are). */
+  aimLit: Graphics[] = [];
+  /** SPELL-AIM: the lit tiles' indices (v * w + u), in the order of `aimLit`. */
+  aimIdx: number[] = [];
+
+  /** SPELL-AIM: the cast's flash: the struck tiles lit bright for a beat (`AIM_TILE_FLASH_MS`), fading (held, then gone, for reduced motion).
+   *  Its own drawings beside each tile's mark, so the marks can be cleared as the spell is cast. */
+  flashTiles(tiles: readonly { u: number; v: number }[], colour: number, whole: boolean, now: number): void {
+    const b = this.board;
+    if (!b) return;
+    for (const p of tiles) {
+      const m = this.marks[p.v * b.w + p.u];
+      if (!m || m.destroyed || !m.parent) continue;
+      const g = new Graphics();
+      g.position.copyFrom(m.position);
+      drawAimTile(g, mixColour(colour, 0xffffff, 0.35), whole, true);
+      m.parent.addChild(g);
+      this.flashes.push({ g, at: now });
+    }
+  }
+  private flashes: { g: Graphics; at: number }[] = [];
+
+  /** SPELL-AIM: a frame of the aim's light (`now` is `performance.now()`): the lit tiles breathe (steady for reduced motion) and a cast's
+   *  flashes fade and go. Only alphas and scales: nothing is drawn again. */
+  aimStep(now: number, still: boolean): void {
+    const k = still ? 1 : 0.86 + 0.14 * Math.sin(now / 200);
+    for (const g of this.aimLit) if (!g.destroyed) g.alpha = k;
+    if (!this.flashes.length) return;
+    this.flashes = this.flashes.filter(({ g, at }) => {
+      const x = (now - at) / AIM_TILE_FLASH_MS;
+      if (x >= 1 || g.destroyed) {
+        if (!g.destroyed) g.destroy();
+        return false;
+      }
+      g.alpha = still ? 1 : 1 - x * x;
+      return true;
+    });
+  }
+  /** Whether a cast's flash is still on the board (the page steps `aimStep` while it is). */
+  get flashing(): boolean {
+    return this.flashes.length > 0;
   }
 
   /** The Nemesis War, phase 4: a duel's ring, the middle 5x5 its two keep to (`duelRing.ts`): a ring of standing stones round it (PR #464's
@@ -1324,7 +1686,7 @@ export class BoardView {
         for (const u of [Math.floor(fu), Math.ceil(fu)])
           for (const v of [Math.floor(fv), Math.ceil(fv)]) {
             const t = tileAt(b, u, v);
-            if (t && !t.chasm) h = Math.max(h, t.h);
+            if (t) h = Math.max(h, t.h);
           }
         if (h === -Infinity) continue;
         const sp = new Sprite(st.tex);
@@ -1595,8 +1957,6 @@ export class BoardView {
       g.imageSmoothingEnabled = true;
       g.setTransform(a, b, -a, b, TW / 2, 0);
       const lie = t.bridge ? art.planks : t.ground === 'deep' ? (LAVA_LANDS.includes(area) ? art.lava : art.water) : t.ground === 'coals' ? art.lava : t.ground && t.ground !== 'tall' && t.ground !== 'shrine' ? art[t.ground] : null;
-      // (planks are pixel art: not smoothed)
-      if (t.bridge) g.imageSmoothingEnabled = false;
       g.drawImage(lie ?? (stony ? set.high : set.tops[(t.deco + u + v) % set.tops.length]), 0, 0, SRC, SRC);
       g.setTransform(1, 0, 0, 1, 0, 0);
     } else {
@@ -1880,4 +2240,115 @@ function paintTrap(g: CanvasRenderingContext2D, t: Tile, area: Area, strike?: Ha
     }
     g.stroke();
   } else ring(TW * 0.3, TH * 0.3, css(0.6));
+}
+
+/** BATTLE-VISTA: a land's cliff face for one side of a near-edge tile (`layCliff`): the hold sheet's tall face repeated down `CLIFF_DROP`
+ *  past the foot, sheared to the side, the land's own earth laid over it as its columns' faces are, then darkened and faded into the depth
+ *  from `CLIFF_FADE_FROM` down. Made once a land and side, and kept. */
+const cliffs = new Map<string, Texture>();
+function cliffTexture(area: Area, side: 'u' | 'v', fa: FloorArt): Texture {
+  const key = `${area}:${side}`;
+  const had = cliffs.get(key);
+  if (had && !had.destroyed) return had;
+  const fset = FLOORS[area];
+  const w = TW / 2;
+  const h = TH / 2 + CLIFF_DROP;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', SOFT)!;
+  // (the face's slant: its top edge rises to the right on the +u side, falls to the right on the +v side)
+  const y0 = side === 'u' ? TH / 2 : 0;
+  const y1 = side === 'u' ? 0 : TH / 2;
+  g.beginPath();
+  g.moveTo(0, y0);
+  g.lineTo(w, y1);
+  g.lineTo(w, y1 + CLIFF_DROP);
+  g.lineTo(0, y0 + CLIFF_DROP);
+  g.closePath();
+  g.clip();
+  g.fillStyle = side === 'u' ? '#0c0a10' : '#14100c';
+  g.fillRect(0, 0, w, h);
+  const col = FACE_NAMES.indexOf(fset.faces.tall);
+  const sx = (col % 6) * 64;
+  const sy = Math.floor(col / 6) * 120;
+  const img = side === 'u' ? fa.faces.right : fa.faces.left;
+  g.imageSmoothingEnabled = true;
+  for (let k = 0; k * HH < CLIFF_DROP + HH; k++) {
+    g.setTransform(w / 64, (y1 - y0) / 64, 0, HH / 20, 0, y0 + k * HH);
+    g.drawImage(img, sx, sy + 20 + (k % 4) * 20, 64, 20, 0, 0, 64, 20.6);
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (fset.faceTint) {
+    g.globalCompositeOperation = 'color';
+    g.fillStyle = fset.faceTint;
+    g.fillRect(0, 0, w, h);
+  }
+  if (fset.tone) {
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = fset.tone;
+    g.fillRect(0, 0, w, h);
+  }
+  // (darker the deeper, then gone into the depth)
+  g.globalCompositeOperation = 'source-atop';
+  const dark = g.createLinearGradient(0, 0, 0, h);
+  dark.addColorStop(0, 'rgba(0,0,0,0.05)');
+  dark.addColorStop(1, 'rgba(0,0,0,0.85)');
+  g.fillStyle = dark;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createLinearGradient(0, 0, 0, h);
+  fade.addColorStop(0, 'rgba(0,0,0,1)');
+  fade.addColorStop(CLIFF_FADE_FROM, 'rgba(0,0,0,1)');
+  fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-over';
+  const tex = Texture.from(c);
+  cliffs.set(key, tex);
+  return tex;
+}
+
+/** BATTLE-VISTA: the cliff under a section's near sides, a sprite a face (`layCliff`, and baked with a finished section of the road). Null
+ *  until the land's faces are here, or where it has none. */
+function cliffOf(b: Board, look: Look, rot: Rot): Container | null {
+    // (a land with its painting stands on the painting's own clifftop and cliffs: `backdrop.ts`)
+    if (VISTA_PAINTED.includes(b.area)) return null;
+    const fa = floorArt(FLOORS[b.area].hold);
+    if (!fa) return null;
+    const f: Frame = { rot, ou: 0, ov: 0, w: b.w, d: b.d };
+    // (the tiles as they are drawn: an army road's trimmed tiles are not, so the edge they leave has its face)
+    const depth = b.tiles.some((t) => t.scene) ? sceneDepth(b) : null;
+    const held = new Set((b.pieces ?? []).map((p) => p.v * b.w + p.u));
+    const cells: { u: number; v: number; U: number; V: number }[] = [];
+    const foot = new Map<number, number>();
+    for (let v = 0; v < b.d; v++)
+      for (let u = 0; u < b.w; u++) {
+        const raw = tileAt(b, u, v);
+        if (!raw) continue;
+        const edge = Math.min(u, v, b.w - 1 - u, b.d - 1 - v);
+        if (depth && depth[v * b.w + u] >= 3 && !held.has(v * b.w + u) && raw.scene !== 'water' && raw.scene !== 'lava' && edge < 1 + ((mixSeed(b.seed, 0xed9e, u, v) >>> 0) % 3)) continue;
+        const [U, V] = turnTile(rot, u, v, b.w, b.d);
+        // (where its column's foot is, as `column` paints it: a road's scenery sunk a step or two, a road's column a short skirt under its
+        // top rather than a cliff down to the common foot, a boss's arena on its plinth)
+        const h = raw.h - (raw.scene ? Math.min(2, Math.max(0, depth![v * b.w + u] - 1)) : 0);
+        const skirt = depth ? Math.min(h, ROAD_SKIRT) : h;
+        foot.set(v * b.w + u, (skirt - h) * HH + FOOT + (look.boss && !depth ? HH : 0));
+        cells.push({ u, v, U, V });
+      }
+    // (the mire's open water rings its near sides where its rim is laid: it runs out into the mist, no cliff under it)
+    const tiles = cliffTiles(cells, !look.boss && rot === 0 && RIMS[b.area].near > 0);
+    if (!tiles.length) return null;
+    const c = new Container();
+    c.zIndex = -1e5 - 1;
+    const tint = darkTint(b.area);
+    for (const t of tiles) {
+      const [x, y] = project(f, t.u, t.v, 0);
+      const sp = new Sprite(cliffTexture(b.area, t.side, fa));
+      // (the face's top edge is the column's foot: from its bottom corner to its right corner (+U), or its left corner to its bottom (+V))
+      sp.position.set(t.side === 'u' ? x : x - TW / 2, y + (foot.get(t.v * b.w + t.u) ?? FOOT));
+      sp.tint = tint;
+      c.addChild(sp);
+    }
+    return c;
 }

@@ -1,3 +1,5 @@
+import { settleLecternGone } from './lectern';
+import { grantOldKing, readKing, type KingRecord } from './king';
 import { oneMythic, validMythicSquad } from './mythicRules';
 // Lasting progress across runs, and the recruiting draw (the usual gacha). Crowns are earned for each stage won and at
 // a run's end; they buy chests (`chestShop.ts`), and chests hold summoning stones. Using a stone is the pull: one shard
@@ -7,11 +9,17 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 
 import { guardedSave } from './saveGuard';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
+import { settleStandMeta, type StandGone } from './standGone';
+import { settleCalamityMeta, type CalamityGone } from './calamityGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
+import { readKeep, settleKeep, type KeepMap } from './keepMap';
+import { openAllGates, settleGates, type GateFeature } from './castleGates';
+import type { KeptId } from './keptRelics';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
 import { DAILY_WAVES } from './daily';
 import { readTrial, type TrialMeta } from './trialSave';
+import { readRoad, type RoadMeta } from './roadSave';
 import { dailyStarsMax } from './dailyThemes';
 import { Rng } from './rng';
 import { ALL_HEROES, HEROES } from './units';
@@ -19,8 +27,9 @@ import { readStarter, starterPacks, type Starter } from './starter';
 import { MAX_STARS, starCrowns } from './stars';
 import { BOSS_IDS } from './foes';
 import { readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
+import { settleGearGone, type GearGone } from './gearGone';
 import { GEAR_V, migrateGear, type GearNote } from './gearMigrate';
-import { claimLegends, readLegends } from './legends';
+import { readLegends } from './legends';
 import { readRemedies, type RemedyId } from './remedies';
 import { migrateArmies, readSeen, seenFor, type ArmyRecord } from './armies';
 import { readStash } from './armyStars';
@@ -32,7 +41,7 @@ import { readCaches, readOres } from './awakenMats';
 import { readCodex, readCodexClaimed, type CodexRecord } from './codex';
 import { readWeak, type WeakRecord } from './weakness';
 import { readBonds } from './bonds';
-import { openWar, readGrudges, readWar, type Grudges, type War } from './nemesis';
+import { NEMESIS, openWar, readGrudges, readWar, type Grudges, type War } from './nemesis';
 import { readMentors } from './legacy';
 import type { Calling } from './weakness';
 import { readCombosSeen } from './combos';
@@ -52,6 +61,8 @@ import { readQuests, type QuestState } from './quests';
 import { readEidolons, type EidolonMeta } from './warHorn';
 import { readFormations, readTactics } from './tacticPick';
 import { readHallSets, readRest } from './hall';
+import { readReliquary, type Reliquary } from './keptCollection';
+import { firstPullHero } from './firstSummon';
 
 export { DUPLICATE_SHARDS, LUCKY_ODDS, LUCKY_RANK_SHARDS };
 /** Shards each rank needs in all: rank 1 at 1, rank 2 at 3, rank 3 at 6, rank 4 at 10. */
@@ -98,6 +109,8 @@ export interface Meta {
   chapel?: boolean;
   /** The builders' works: a castle level or the Chapel going up, and when it stands (`castle.ts`); none when they are idle. */
   works?: Works;
+  /** KEEP-MAP: which plot of the Castle tab's map each building stands on (`keepMap.ts`); an old save's is laid out on load. */
+  keep?: KeepMap;
   /** Shards per hero kind (missing is none). */
   shards: Record<string, number>;
   /** The king's spells owned and equipped (see `spells.ts`; saves from before have the starting three). */
@@ -106,29 +119,23 @@ export interface Meta {
   stars: Record<string, number>;
   /** Lasting XP per hero kind (missing is none); its level is read from it (`levels.ts`). */
   xp: Record<string, number>;
-  /** The furthest stage fought in any run (the endless tower opens at 10). */
+  /** The furthest stage fought in any run outside an army's waves. */
   bestStage: number;
-  /** The most floors cleared in the endless tower (the old climb, kept as the record it was). */
+  /** The most floors cleared in the old endless tower (the old climb, kept as the record it was). */
   tower: number;
-  /** The best wave reached in the Last Stand, the mode that took the tower's place at the camp (`stand.ts`). Missing in a save from before; 0. */
-  stand?: number;
-  /** The furthest room of the Last Stand's retreat reached (0 the courtyard to 3 the throne room: `standActs.ts`). Missing before the retreat, or none reached yet. */
-  standAct?: number;
-  /** A calamity's record: the most maps cleared in one run, and the runs cleared whole (none before the first calamity). */
-  calamity?: { best: number; clears: number; /** The highest ascension level cleared whole (`ascension.ts`); none before the first clear after it came. */ asc?: number };
-  /** The ascension levels a Calamity has been cleared at, each a title (`calReward.ts`); none before the first clear after it came. */
-  calTitles?: number[];
   /** The daily challenge per date (yyyymmdd): the plays (the first counts) and how the counted run went: cleared, the furthest wave, the bonus stars. */
   daily: Record<string, DailyEntry>;
   /** WEEKLY-TRIAL (`trial.ts`): this week's trial record, the Trial Laurels and the week the camp's pip was cleared for. Missing in a save from before. */
   trial?: TrialMeta;
+  /** LONG-ROAD (`road.ts`): the Long Road's furthest stage won and the waystones paid. Missing in a save that has not walked it. */
+  longRoad?: RoadMeta;
   /** The bosses beaten (`foes.ts`, by id). */
   bosses: string[];
   /** Each army's record: furthest wave, wins, clears and stars (`armies.ts`; missing is none). */
   armies: Record<string, ArmyRecord>;
   /** The armies whose open card the player has seen (a newly opened one glows until then). */
   armySeen: string[];
-  /** The armies and modes ('castle', 'tower', 'calamity') a save from before the star unlocks already had open: they stay open (`modeUnlock.ts`). Missing in a save from before; read once. */
+  /** The armies and the castle a save from before the star unlocks already had open: they stay open (`modeUnlock.ts`). Missing in a save from before; read once. */
   opened?: string[];
   /** FIRST-HOUR 3: the armies whose first clear's hero gift is settled (`clearHero.ts`), given or not: each is settled once a save. */
   clearHeroes?: string[];
@@ -136,7 +143,8 @@ export interface Meta {
   achievements: string[];
   /** The achievements whose crowns have been claimed (an older save's earned ones were paid at once, so they count as claimed). */
   claimed?: string[];
-  /** The permanent equipment owned, worn or spare (`equipment.ts`; missing is none). */
+  /** The permanent equipment owned, worn or spare (`equipment.ts`; missing is none). KEPT-RELICS 4 and 5: the gear is gone, and this and
+   *  the gear's fields below are kept as a save had them, read as it loads and paid back once (`gearGone.ts`). */
   equipment?: Equipment[];
   /** The item ids each hero kind wears, by slot (an item is on one kind at most). */
   equipped?: Record<string, Partial<Record<EquipSlot, number>>>;
@@ -148,18 +156,17 @@ export interface Meta {
   gearNote?: GearNote;
   /** The named legends given, by legend id to the piece's id (`legends.ts`: one copy each, for good). Missing is none. */
   legends?: Record<string, number>;
-  /** The legends given since the page last said so (`takeLegendNews`). */
+  /** The legends given that the page had not yet told of. */
   legendsNew?: string[];
   /** Waves each hero kind has fought (halves under auto-replay; the Pilgrim's Cord's source). Missing is none counted. */
   wavesFought?: Record<string, number>;
-  /** The glyphs taken or cleared on each piece, by piece id (`enchant.ts`: its offers' stream moves on with each). Missing is none. */
+  /** The glyphs taken or cleared on each piece, by piece id (its offers' stream moved on with each). Missing is none. */
   enchants?: Record<number, number>;
   /** SEVEN-SLOT GEAR batch 6 (`remedies.ts`): the remedies owned, the satchel last chosen for a run, and whether Auto may use them (off). */
   satchel?: Partial<Record<RemedyId, number>>;
   satchelPick?: Partial<Record<RemedyId, number>>;
   autoRemedies?: boolean;
-  /** RUN-GEAR: pieces brought home to a full stash (`STASH_MAX`), waiting on the camp's cart (at most `CART_MAX`) until room is made
-   *  (`runGear.ts` `unloadCart`). They have no id until they move in. Missing is none. */
+  /** RUN-GEAR: pieces brought home to a full stash, waiting on the camp's cart until room was made. They have no id. Missing is none. */
   cart?: CartPiece[];
   /** The rank the player has taken for each hero kind (`rankUp.ts`): shards earn a rank, a tap on "Rank up" takes it. Missing means every earned rank counts (the tests' and tools' saves); a save from before is read with the ranks it had. */
   ranked?: Record<string, number>;
@@ -171,7 +178,7 @@ export interface Meta {
   awakened?: Record<string, number>;
   /** The rift ores held, by class trait (`awakenMats.ts`): an awakening step asks for its class's on top of the shards. Missing is none. */
   ores?: Record<string, number>;
-  /** Rift Caches waiting to be opened on a hero's awakening panel (`awakenMats.ts`). A save from before the ores is paid one for each Calamity it cleared, up to five, the first time it is read. */
+  /** Rift Caches waiting to be opened on a hero's awakening panel (`awakenMats.ts`). A save from before the ores is paid one for each old Calamity it cleared, up to five, the first time it is read. */
   caches?: number;
   /** The talents each hero kind has taken and the points it bought with shards (`talents.ts`; missing is none). */
   talents?: Record<string, KindTalents>;
@@ -206,6 +213,15 @@ export interface Meta {
   /** RELEASE-TRIM: what a save that played the Assault (now gone) was paid back on load, for the page to say once (then it is deleted;
    *  `assaultGone.ts`). */
   assaultGone?: AssaultGone;
+  /** STAND-GONE: what a save that held the Last Stand's leavings (now gone) was settled with on load, for the page to say once (then it is
+   *  deleted; `standGone.ts`). */
+  standGone?: StandGone;
+  /** CALAMITY-GONE: what a save that held the Calamity's leavings (now gone) was settled with on load, for the page to say once (then it is
+   *  deleted; `calamityGone.ts`). */
+  calamityGone?: CalamityGone;
+  /** CALAMITY-GONE: Karnok's Hourglass is owed (the save cleared the old Calamity before it was given it), given as the Reliquary stands
+   *  (`keptFeats.ts`). */
+  hourglassOwed?: boolean;
   /** The cinematics seen (`sceneRules.ts`, by id): each plays once at its moment, and the codex's Scenes list plays a seen one again. Saves from before have none. */
   scenes?: string[];
   /** Number of times Duchess has been tapped (unlocks Tiny Tin Crown at 5). */
@@ -218,8 +234,8 @@ export interface Meta {
   duchessTreat?: number;
   /** Whether the heroes' ultimates fire on their own in a fight (the hero bar's Auto switch, COMBAT-002); off (the player taps) when unset. Auto-replay always fires them. */
   ultAuto?: boolean;
-  /** BATTLE-POLISH: whether the ruler's equipped spells are cast on their own (the fight's Auto spells button). Unset: as `ultAuto`, the one
-   *  switch that covered both before Auto was split (`spellAutoSaved`). */
+  /** BATTLE-POLISH: whether the ruler's equipped spells were cast on their own (the fight's Auto spells button). KING-FIRST 6: no longer
+   *  read: the king's spells are cast by hand alone; an old save keeps the key, a new one has none. */
   spellAuto?: boolean;
   /** ULT-SHOW: how many full moments of each hero kind's ultimate the player has seen (only heroes with a showcase are counted).
    *  It once chose which uses played the long showcase (the first and every Nth); every use fired by hand plays it now (ULT-EPIC 3). */
@@ -237,19 +253,54 @@ export interface Meta {
   /** PAUSE-TIPS: the unlock tutorials already seen (`tutorialRules.ts`), once a save. A save from before has none: its first load marks
    *  what it already has open as seen (`settleTutorials`), but for the few newer than their unlock. */
   tutorials?: string[];
+  /** BOSS-ENTRANCE (`bossEntranceRules.ts`): the bosses this save has met on their wave (`entranceKey`): the first meeting walks in full,
+   *  later ones are short. A save from before has met none. */
+  entrances?: string[];
+  /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
+   *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
+  /** (FIRST-HOUR-3: `held`, the gate buildings whose call has held the next army's card once; `hold`, the one holding it now) */
+  firstSteps?: { done: string[]; ran?: boolean; off?: boolean; held?: string[]; hold?: string };
+  /** FIRST-HOUR-2 (`firstHourRules.ts`): army runs begun on this save, counted from a new save (0); a save from before has none and is
+   *  past its first runs. While it is under `FIRST_RUNS`, at most one card stops a fight. */
+  runsBegun?: number;
+  /** FIRST-HOUR-2: the seed of the last run counted in `runsBegun`, so a run taken up again is not counted twice. */
+  runCounted?: number;
+  /** FIRST-HOUR-2: a rune has floated over the bar on this save (its card, `runeFirst`, is told on the next deploy). */
+  runeMet?: boolean;
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
+  /** KING-FIRST: the Spell Lectern's retirement settled (`lectern.ts`); a new save is born settled. */
+  lecternGone?: boolean;
+  /** The crowns the Lectern's retirement paid on this load, to be told once by the page (then dropped). */
+  lecternPaid?: number;
+  /** KING-FIRST 2: the king's level, the crown's XP (`king.ts`). A save from before has none: it is granted its due from its progress once, on load. */
+  king?: KingRecord;
   /** The quests: the offers on the board, the ones taken and their counts, the ones handed in (`quests.ts`). Saves from before have none: nothing begun. */
   quests?: QuestState;
   /** EIDOLONS: the War Horn's fill, the Eidolons bound and the one chosen to answer it (`warHorn.ts`). Saves from before have none: an empty horn. */
   eidolons?: EidolonMeta;
   /** Hester's Stall (`stall.ts`): the day's sales by ware, the crowns ever spent there (standing), the day it was last looked at, and the
    *  pieces sold today (to buy back). Saves from before have none: standing 1, nothing bought. */
+  /** KEPT-RELICS 4: the gear's pay-back is done (`gearGone.ts`), and what it paid, kept until the page has shown its card. */
+  gearPaid?: boolean;
+  /** CASTLE-GATES: the save has been settled for the gates (an old save's buildings raised for what it used, `castleGates.ts`), and the
+   *  buildings so raised, kept until the page has told of them once. */
+  gatesSettled?: boolean;
+  /** CASTLE-GATES: the tools' and tests' started save only (`openAllGates`): every feature open with no building raised. */
+  gatesOpen?: boolean;
+  gatesNote?: GateFeature[];
+  gearGone?: GearGone;
+  /** KEPT-RELICS: the king's relic collection (`keptCollection.ts`): each relic's rank and shards, the three set, the altar's pulls. Made
+   *  with the three starting Commons the first time it is read (`reliquaryOf`), so an older save has none until then. */
+  reliquary?: Reliquary;
+  /** CASTLE-GATES: relic shards earned before the Reliquary stood (a first clear's own relic, the bosses' trophies), paid as it is built. */
+  relicOwed?: { id: KeptId; n: number }[];
   stall?: {
-    day: number; sold: Record<string, number>; spent: number; seen?: number; soldToday?: { item: Equipment; price: number }[];
-    /** The visiting traders (`traders.ts`): Calamity guardians felled, the day the Gloaming Dealer stands at the stall, a Dealer due on the page's next look, and each trader's sales for the visit (the caravan's week, the Dealer's guardian count). */
-    guardians?: number; gloaming?: number; dealerDue?: boolean; trade?: { caravan?: { visit: number; sold: Record<string, number> }; gloaming?: { visit: number; sold: Record<string, number> } };
+    day: number; sold: Record<string, number>; spent: number; seen?: number;
+    /** The visiting trader (`traders.ts`): the caravan's sales for its visit (the week). (An old save's Gloaming Dealer, the Calamity
+     *  guardians felled and his days, are dropped as it is read: CALAMITY-GONE.) */
+    trade?: { caravan?: { visit: number; sold: Record<string, number> } };
   };
   /** Skill books (`books.ts`): unread copies by book, the books each hero kind has learned, the book each is studying (fights done),
    *  the progress of books put down, and the skills each kind has chosen for its three slots (a two-slot save is made whole when read). Saves from before have none. */
@@ -280,9 +331,9 @@ export interface StashChest {
   bonus?: number;
   /** Paid for an army's first clear on a tier (one per army and tier, told apart by its seed; `at` only sets the chest's size). */
   first?: boolean;
-  /** QUESTS-3: a chest that holds no summoning stones (a Last Stand re-climb's, a quest of one or two stars's). */
+  /** QUESTS-3: a chest that holds no summoning stones (a quest of one or two stars's). */
   dry?: boolean;
-  /** QUESTS-3: a chest that holds half its stones, rounded up (a Calamity clear's). */
+  /** QUESTS-3: a chest that holds half its stones, rounded up (an old Calamity clear's). */
   half?: boolean;
   /** The Assault: the Conquest chest a hold's first fall paid (a gold chest's size, half again its crowns and stones; one a hold). None is
    *  given since the Assault was withdrawn (RELEASE-TRIM); one won before still opens. With `half`, a regrouped Warband's chest: the
@@ -323,9 +374,9 @@ export interface Pull {
 }
 
 /** A brand-new save: no hero yet, only the two starter packs to pick from (`pickStarter`). */
-// (FIRST-HOUR 2: a new save starts with Auto spells on, the director's call: the king's spells decide the first army, and a new player
-// who never casts one meets a wall. A save made before has no `spellAuto` key and keeps what it had, `spellAutoSaved`.)
-export const newMeta = (seed: number): Meta => ({ spellAuto: true, slotsTold: 1, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V });
+// (KING-FIRST 6: no Auto spells: FIRST-HOUR 2's "a new save starts with Auto spells on" went with hand casting; the free Basics and four
+// mana at the start give a new player something to cast at once, and the first steps teach it)
+export const newMeta = (seed: number): Meta => ({ runsBegun: 0, slotsTold: 1, king: { xp: 0, told: 1, owned: [], quests: true }, lecternGone: true, seed, crowns: 0, stones: 0, unlocked: [], party: [], starter: { packs: starterPacks(), pick: null }, pulls: 0, sinceNew: 0, shards: {}, stars: {}, xp: {}, castle: newCastle(), chapel: false, spellbook: newLoadout(), bestStage: 1, tower: 0, daily: {}, bosses: [], armies: {}, armySeen: [], heroesSeen: [], opened: [], achievements: [], claimed: [], stash: [], ranked: {}, gearV: GEAR_V, gatesSettled: true });
 
 /** A save past the pick with the old starting five unlocked and in the party: what the saves from before the pick have, and what the tests and tools play with. */
 export function startedMeta(seed: number): Meta {
@@ -337,6 +388,8 @@ export function startedMeta(seed: number): Meta {
   m.heroesSeen = [...HEROES];
   // (SPELL-SLOTS: a save from before the slots: the starting three in the slots and all four slots open, as every table was measured)
   m.spellbook = { ...readLoadout(undefined), slots: 4 };
+  // (CASTLE-GATES: as an old save is settled, every feature open: its five buildings standing)
+  openAllGates(m);
   return m;
 }
 
@@ -476,7 +529,8 @@ export interface PullOpts {
 export function pullOnce(m: Meta, opts: PullOpts = {}): Pull {
   const rng = Rng.from(m.seed, SALT, m.pulls);
   const luck = Rng.from(m.seed, LUCKY_SALT, m.pulls);
-  const lucky = opts.lucky ?? luck.int(1, LUCKY_ODDS) === 1;
+  // (FIRST-HOUR-3: a guided save's first pull is the lucky one, a whole hero; the side stream is read as ever, so later draws stay)
+  const lucky = opts.lucky ?? (firstPullHero(m) ? (luck.int(1, LUCKY_ODDS), true) : luck.int(1, LUCKY_ODDS) === 1);
   if (lucky) {
     m.pulls++;
     const left = toCollect(m);
@@ -545,6 +599,17 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       const gone = settleAssaultGone(m as unknown as { crowns: number });
       if (gone) m.assaultGone = gone;
       else if (m.assaultGone && !(m.assaultGone.crowns >= 0)) delete m.assaultGone;
+      // (STAND-GONE: a save from the Last Stand's time is settled once: its four achievements (an unclaimed one paid first) and its best
+      // wave and room dropped; a run left in its slot is paid on the page's load, `standGone.ts`)
+      const standGone = settleStandMeta(m as unknown as { crowns: number });
+      if (standGone) m.standGone = standGone;
+      else if (m.standGone && !(m.standGone.crowns >= 0)) delete m.standGone;
+      // (CALAMITY-GONE: a save from the Calamity's time is settled once: its record and titles dropped (its clears read first, for the Rift
+      // Caches below and Karnok's Hourglass), and the modes it had open; a run left in its slot is paid on the page's load, `calamityGone.ts`)
+      const calamityGone = settleCalamityMeta(m as unknown as { crowns: number });
+      if (calamityGone) m.calamityGone = calamityGone;
+      else if (m.calamityGone && !(m.calamityGone.crowns >= 0)) delete m.calamityGone;
+      if (m.hourglassOwed !== true) delete m.hourglassOwed;
       m.castle = readCastle(m.castle);
       m.spellbook = readLoadout(m.spellbook);
       m.chapel = readChapel(m.chapel, m.castle, m.spellbook, STARTER_SPELLS);
@@ -552,6 +617,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (m.chapel) m.castle.chapel = Math.max(1, m.castle.chapel ?? 0);
       else if ((m.castle.chapel ?? 0) > 0) m.chapel = true;
       m.works = readWorks(m.works);
+      // (KEEP-MAP: the map read, and every building that stands given a plot: an old castle is laid out once, `settleKeep`)
+      m.keep = readKeep(m.keep);
+      settleKeep(m);
       // (saves from before shards have none)
       const shards: Record<string, number> = {};
       if (m.shards && typeof m.shards === 'object') for (const [k, n] of Object.entries(m.shards)) if (ALL_HEROES.includes(k) && typeof n === 'number') shards[k] = n | 0;
@@ -563,11 +631,11 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (saves from before the modes and achievements have none)
       m.bestStage = Math.max(1, m.bestStage | 0);
       m.tower = Math.max(0, m.tower | 0);
-      m.stand = Math.max(0, (m.stand ?? 0) | 0);
-      if (m.standAct !== undefined) m.standAct = Math.max(0, Math.min(3, m.standAct | 0));
       m.daily = readDaily(m.daily);
       m.trial = readTrial(m.trial);
       if (!m.trial) delete m.trial;
+      m.longRoad = readRoad(m.longRoad);
+      if (!m.longRoad) delete m.longRoad;
       // (the party's tactics: saves from before have none)
       const tactics = readTactics(m.tactics);
       if (tactics) m.tactics = tactics;
@@ -616,10 +684,10 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (saves from before awakening have none)
       m.awakened = readAwakened(m.awakened, m.shards);
       if (!Object.keys(m.awakened).length) delete m.awakened;
-      // (saves from before the rift ores have none, and are paid a Rift Cache for each Calamity they cleared, up to five, once: the count is kept from then on)
+      // (saves from before the rift ores have none, and are paid a Rift Cache for each old Calamity they cleared, up to five, once: the count is kept from then on)
       m.ores = readOres(m.ores);
       if (!m.ores) delete m.ores;
-      m.caches = readCaches(m.caches, m.calamity?.clears ?? 0);
+      m.caches = readCaches(m.caches, calamityGone?.clears ?? 0);
       // (saves from before the talents have none; the rest of the save is read first, as the points depend on levels and shards)
       m.talents = readTalents(m.talents, m);
       // (saves from before the army chests have an empty stash; a chest given but not opened by an earlier format goes into it)
@@ -627,7 +695,7 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (saves from before the XP tomes have none)
       m.tomes = readTomes(m.tomes);
       if (!m.tomes) delete m.tomes;
-      // (a save from before the star unlocks keeps what it had open: the armies, the castle, the tower and the Calamity it had reached)
+      // (a save from before the star unlocks keeps what it had open: the armies and the castle it had reached)
       m.opened = Array.isArray(m.opened) ? m.opened.filter((x) => typeof x === 'string') : grandfather(m);
       // (saves from before the codex have none)
       m.codex = readCodex(m.codex);
@@ -642,7 +710,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (the Nemesis War: read as saved; a save already past the Undead Legion's first Normal clear opens it now, its Council empty)
       m.war = readWar(m.war);
       if (!m.war) delete m.war;
-      openWar(m);
+      // (OWNER-LIST B: the War off, `NEMESIS`: it does not open, and a save's War is kept as it is)
+      if (NEMESIS.on) openWar(m);
       m.grudges = readGrudges(m.grudges);
       if (!m.grudges) delete m.grudges;
       // (REMOVE-DYNASTY: the Dynasties are gone, the seasons, bearers, heirs, the Oath and its fallen with them; a save's record of them
@@ -654,6 +723,15 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       delete (m as { codexPaid?: unknown }).codexPaid;
       // (saves from before the combos have none seen)
       m.combosSeen = readCombosSeen(m.combosSeen);
+      // (KEPT-RELICS: the relic collection, read with care; a save from before has none, and is given the three starting Commons when first read)
+      m.reliquary = readReliquary(m.reliquary);
+      if (!m.reliquary) delete m.reliquary;
+      // (KEPT-RELICS 4: a save with gear is paid back for it once, its gear fields kept as they were: `gearGone.ts`)
+      m.gearPaid = m.gearPaid === true || undefined;
+      if (!m.gearPaid) delete m.gearPaid;
+      if (m.gearGone && !(Number(m.gearGone.crowns) >= 0)) delete m.gearGone;
+      const gearGone = settleGearGone(m);
+      if (gearGone) m.gearGone = gearGone;
       // (saves from before the first-time reveals count every hero they own as seen)
       m.heroesSeen = readHeroesSeen(m.heroesSeen, m.unlocked);
       // (saves from before the auto tickets have none: a full day's worth)
@@ -685,8 +763,18 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (PAUSE-TIPS: saves from before the tutorials have seen none, and are settled on their first load: `settleTutorials`)
       if (Array.isArray(m.tutorials)) m.tutorials = m.tutorials.filter((x) => typeof x === 'string');
       else delete m.tutorials;
+      // (FIRST-STEPS: a stored record that is not one is dropped, and settled afresh on load: `settleFirstSteps`)
+      const fs = m.firstSteps as unknown;
+      if (fs && typeof fs === 'object' && Array.isArray((fs as { done?: unknown }).done)) m.firstSteps = { ...(fs as NonNullable<Meta['firstSteps']>), done: (fs as { done: unknown[] }).done.filter((x): x is string => typeof x === 'string') };
+      else delete m.firstSteps;
       // (SPELL-SLOTS: a save from before the slots is not told of the slots it already holds; a new save's first is never told)
       m.slotsTold = Math.max(1, Math.min(4, typeof m.slotsTold === 'number' ? Math.floor(m.slotsTold) : spellSlots(m)));
+      // (KING-FIRST: the Spell Lectern retired; a save whose Mage Tower had opened it is paid back once, `lectern.ts`; told by the page)
+      const lectern = settleLecternGone(m as Meta);
+      if (lectern) m.lecternPaid = lectern;
+      // (KING-FIRST 2: the king's level; a save from before it is granted its due from its progress, up to level 20, once and told at once)
+      m.king = readKing(m.king);
+      if (!m.king) grantOldKing(m);
       // (saves from before the quests have none: nothing begun, and the day's offers are drawn when the page next looks)
       m.quests = readQuests(m.quests);
       if (!m.quests) delete m.quests;
@@ -702,8 +790,12 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (!needsStarter(m)) grantContent(m);
       // (spells are no longer bought: those bought before are kept, and any whose tower level or milestone a save has already reached are learnt now)
       grantSpells(m);
-      // (a legend whose source a save from before has already met is found now)
-      claimLegends(m);
+      // (CASTLE-GATES: a save from before the gates has each feature it used given its building, laid on the map; told once)
+      const raised = settleGates(m as Meta);
+      if (raised.length) {
+        m.gatesNote = [...(m.gatesNote ?? []), ...raised];
+        settleKeep(m);
+      }
       return m;
     }
   } catch {

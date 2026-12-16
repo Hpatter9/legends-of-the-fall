@@ -1,0 +1,357 @@
+[
+ {
+  "width": 393,
+  "save": "fresh",
+  "plots": {},
+  "mapBox": {
+   "top": 154.78125,
+   "bottom": 784.78125,
+   "tabsTop": 785,
+   "scrolls": false,
+   "pageW": 393
+  },
+  "cost": {
+   "fps": 30,
+   "drawMsMedian": 0.2,
+   "drawMsP90": 0.4,
+   "longestFrameGapMs": 18,
+   "canvas": [
+    786,
+    1260
+   ],
+   "res": 2,
+   "groundBytes": 14155776,
+   "walkers": 5
+  },
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "shut": {
+   "plot": "N2",
+   "said": "Raise a building on the near plot of the north side first (N1), and this one opens."
+  },
+  "list": {
+   "plot": "NW1",
+   "rows": [
+    "chapel:ready",
+    "treasury:ready",
+    "barracks:ready",
+    "armoury:ready",
+    "mageTower:ready",
+    "stable:ready"
+   ],
+   "pager": "Page 1 of 2 ›",
+   "top": 420,
+   "plotY": 133,
+   "all": 10
+  },
+  "raised": {
+   "plot": "NW1",
+   "site": "chapel",
+   "own": "N1",
+   "before": 0,
+   "after": 1
+  },
+  "upgraded": {
+   "site": "chapel",
+   "level": 2
+  }
+ },
+ {
+  "width": 393,
+  "save": "old",
+  "plots": {
+   "N1": "chapel",
+   "NE1": "treasury",
+   "SE1": "barracks",
+   "SW1": "armoury",
+   "NW1": "library",
+   "N2": "mageTower",
+   "SE2": "stable"
+  },
+  "mapBox": {
+   "top": 154.78125,
+   "bottom": 784.78125,
+   "tabsTop": 785,
+   "scrolls": false,
+   "pageW": 393
+  },
+  "cost": {
+   "fps": 31,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.5,
+   "longestFrameGapMs": 34,
+   "canvas": [
+    786,
+    1260
+   ],
+   "res": 2,
+   "groundBytes": 14155776,
+   "walkers": 16
+  },
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "list": {
+   "plot": "NW2",
+   "rows": [
+    "smithy:ready",
+    "watchtower:ready",
+    "hall:ready"
+   ],
+   "pager": "",
+   "top": 488,
+   "plotY": 167
+  },
+  "raised": {
+   "plot": "NW2",
+   "site": "smithy",
+   "own": "SW2",
+   "before": 1,
+   "after": 2
+  },
+  "upgraded": {
+   "site": "smithy",
+   "level": 2
+  },
+  "heroTap": true
+ },
+ {
+  "width": 360,
+  "save": "fresh",
+  "plots": {},
+  "mapBox": {
+   "top": 149.1875,
+   "bottom": 713.1875,
+   "tabsTop": 713,
+   "scrolls": false,
+   "pageW": 360
+  },
+  "cost": {
+   "fps": 30,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.7,
+   "longestFrameGapMs": 18,
+   "canvas": [
+    720,
+    1128
+   ],
+   "res": 2,
+   "groundBytes": 14155776,
+   "walkers": 5
+  },
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "shut": {
+   "plot": "N2",
+   "said": "Raise a building on the near plot of the north side first (N1), and this one opens."
+  },
+  "list": {
+   "plot": "NW1",
+   "rows": [
+    "chapel:ready",
+    "treasury:ready",
+    "barracks:ready",
+    "armoury:ready"
+   ],
+   "pager": "Page 1 of 3 ›",
+   "top": 389,
+   "plotY": 120,
+   "all": 10
+  },
+  "raised": {
+   "plot": "NW1",
+   "site": "chapel",
+   "own": "N1",
+   "before": 0,
+   "after": 1
+  },
+  "upgraded": {
+   "site": "chapel",
+   "level": 2
+  }
+ },
+ {
+  "width": 360,
+  "save": "old",
+  "plots": {
+   "N1": "chapel",
+   "NE1": "treasury",
+   "SE1": "barracks",
+   "SW1": "armoury",
+   "NW1": "library",
+   "N2": "mageTower",
+   "SE2": "stable"
+  },
+  "mapBox": {
+   "top": 149.1875,
+   "bottom": 713.1875,
+   "tabsTop": 713,
+   "scrolls": false,
+   "pageW": 360
+  },
+  "cost": {
+   "fps": 31,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.5,
+   "longestFrameGapMs": 35,
+   "canvas": [
+    720,
+    1128
+   ],
+   "res": 2,
+   "groundBytes": 14155776,
+   "walkers": 16
+  },
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "list": {
+   "plot": "NW2",
+   "rows": [
+    "smithy:ready",
+    "watchtower:ready",
+    "hall:ready"
+   ],
+   "pager": "",
+   "top": 387,
+   "plotY": 119
+  },
+  "raised": {
+   "plot": "NW2",
+   "site": "smithy",
+   "own": "SW2",
+   "before": 1,
+   "after": 2
+  },
+  "upgraded": {
+   "site": "smithy",
+   "level": 2
+  }
+ },
+ {
+  "width": 412,
+  "save": "fresh",
+  "plots": {},
+  "mapBox": {
+   "top": 154.78125,
+   "bottom": 847.78125,
+   "tabsTop": 848,
+   "scrolls": false,
+   "pageW": 412
+  },
+  "cost": {
+   "fps": 30,
+   "drawMsMedian": 0.2,
+   "drawMsP90": 0.3,
+   "longestFrameGapMs": 18,
+   "canvas": [
+    824,
+    1386
+   ],
+   "res": 2,
+   "groundBytes": 14155776,
+   "walkers": 5
+  },
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "shut": {
+   "plot": "N2",
+   "said": "Raise a building on the near plot of the north side first (N1), and this one opens."
+  },
+  "list": {
+   "plot": "NW1",
+   "rows": [
+    "chapel:ready",
+    "treasury:ready",
+    "barracks:ready",
+    "armoury:ready",
+    "mageTower:ready",
+    "stable:ready"
+   ],
+   "pager": "Page 1 of 2 ›",
+   "top": 483,
+   "plotY": 164,
+   "all": 10
+  },
+  "raised": {
+   "plot": "NW1",
+   "site": "chapel",
+   "own": "N1",
+   "before": 0,
+   "after": 1
+  },
+  "upgraded": {
+   "site": "chapel",
+   "level": 2
+  },
+  "heroTap": true
+ },
+ {
+  "width": 412,
+  "save": "old",
+  "plots": {
+   "N1": "chapel",
+   "NE1": "treasury",
+   "SE1": "barracks",
+   "SW1": "armoury",
+   "NW1": "library",
+   "N2": "mageTower",
+   "SE2": "stable"
+  },
+  "mapBox": {
+   "top": 154.78125,
+   "bottom": 847.78125,
+   "tabsTop": 848,
+   "scrolls": false,
+   "pageW": 412
+  },
+  "cost": {
+   "fps": 31,
+   "drawMsMedian": 0.4,
+   "drawMsP90": 0.7,
+   "longestFrameGapMs": 37,
+   "canvas": [
+    824,
+    1386
+   ],
+   "res": 2,
+   "groundBytes": 14155776,
+   "walkers": 16
+  },
+  "recentre": {
+   "right": 10,
+   "bottom": 12
+  },
+  "list": {
+   "plot": "NW2",
+   "rows": [
+    "smithy:ready",
+    "watchtower:ready",
+    "hall:ready"
+   ],
+   "pager": "",
+   "top": 565,
+   "plotY": 205
+  },
+  "raised": {
+   "plot": "NW2",
+   "site": "smithy",
+   "own": "SW2",
+   "before": 1,
+   "after": 2
+  },
+  "upgraded": {
+   "site": "smithy",
+   "level": 2
+  },
+  "heroTap": true
+ }
+]

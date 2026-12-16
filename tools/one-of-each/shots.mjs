@@ -4,11 +4,12 @@
 //   npm run web && node tools/one-of-each/shots.mjs
 import { createRequire } from 'node:module';
 import { serve, HEROES } from '../battle-ui/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const PORT = 8861;
 const server = serve('out/web', PORT);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader'] });
 const wait = (page, ms) => page.waitForTimeout(ms);
 
 /** As `boot` in tools/battle-ui/lib.mjs, with long timeouts (a busy machine loads the page slowly). */

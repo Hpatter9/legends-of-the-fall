@@ -6,7 +6,7 @@ import { ORES, ORE_TRAITS, ARMY_ORES, cachesOf, oresOf, sumOres, type ArmyOres, 
 import type { Meta } from './sim/meta';
 import { TRAITS } from './sim/traits';
 import { warmIcon } from './menuArt';
-import chestPic from './art/ui/chest-bronze.png';
+import { sweepUrl } from './sweepIconRules';
 import oreGuardian from './art/ui/ore/ore-guardian.png';
 import oreBulwark from './art/ui/ore/ore-bulwark.png';
 import oreBlade from './art/ui/ore/ore-blade.png';
@@ -49,7 +49,7 @@ export function oreIcon(trait: string, cls = 'oreIco'): HTMLImageElement {
 /** The Rift Cache's picture (the game's own bronze chest, its closed frame). */
 export function cacheIcon(cls = 'oreCacheIco'): HTMLImageElement {
   const img = el('img', cls);
-  img.src = chestPic;
+  img.src = sweepUrl('chest-bronze');
   img.alt = 'Rift Cache';
   img.draggable = false;
   return img;
@@ -102,7 +102,8 @@ export function armyOreRow(army: string): HTMLElement | null {
   const kinds = ARMY_ORES[army];
   if (!kinds?.length) return null;
   const row = el('div', 'asOres');
-  row.append(el('small', '', 'Rift ores'));
+  // (LOOSE-ENDS: what the ores are for, on the army's card where they are first met)
+  row.append(el('small', '', 'Rift ores, for awakening'));
   for (const t of kinds) {
     const k = el('span');
     k.style.setProperty('--ore', oreHex(t));

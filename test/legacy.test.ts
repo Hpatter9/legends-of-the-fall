@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEGACY, PERKS, apprenticeXp, canRetire, legacyBoost, legacySnapshot, mentorOf, mentoredXp, perkFor, readMentors, recall, retire, retired, whyNotRetire } from '../src/sim/legacy';
 import { startedMeta, loadMeta } from '../src/sim/meta';
+import { BONDS } from '../src/sim/bonds';
 import { xpFor } from '../src/sim/levels';
 import { ALL_HEROES } from '../src/sim/units';
 
@@ -64,7 +65,22 @@ test('apprentices earn +50% XP only while below half the mentor\'s level, and th
   assert.deepEqual(legacyBoost(snap, 'cleric', { hp: 2 }), { hp: 2 });
 });
 
-test('a bonded partner of the mentor has the perk at double strength', () => {
+test('a bonded partner of the mentor has the perk at double strength (with the bonds on: NO-BONDS keeps the rule for their return)', () => {
+  BONDS.on = true;
+  try {
+    bondedPartner();
+  } finally {
+    BONDS.on = false;
+  }
+  // (the bonds off, as the game has them: no partner is bonded, so none has the double)
+  const m = meta();
+  retire(m, 'knight', T);
+  m.bonds = { 'knight|peasant': 120 };
+  assert.equal(perkFor(m, 'peasant')!.bonded, false);
+  assert.equal(perkFor(m, 'peasant')!.value, PERKS.knight.steps[0]);
+});
+
+function bondedPartner(): void {
   const m = meta();
   retire(m, 'knight', T);
   m.bonds = { 'knight|samurai': 120 };
@@ -76,7 +92,7 @@ test('a bonded partner of the mentor has the perk at double strength', () => {
   m.bonds = { 'knight|peasant': 120 };
   assert.ok(perkFor(m, 'peasant')!.bonded);
   assert.equal(perkFor(m, 'peasant')!.value, PERKS.knight.steps[0] * LEGACY.BOND_MULT);
-});
+}
 
 test('recall stops the perks at once and shuts the seat for seven days', () => {
   const m = meta();

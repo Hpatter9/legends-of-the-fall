@@ -38,13 +38,12 @@ The owner's calls: #1 one title sequence, then straight into wave 1; #12 one clo
   small labels on the Overlook, Castle and army picker are 11 px or more. The ornate restyle's own tap floor already covered much of the rest.
 - #11 One door per place: the Castle's Tavern/Spells/March shortcuts, the Achievements chip and Reset tips chip are gone (the boss trophy wall button stays: it has no tab).
 - #12 Full pages say "‹ Back" (Settings, Achievements and the other home sub-pages, the hero sheet, Hester's Stall, the army picker, War Council, the equipment
-  picker, talents, skill books, daily, Calamity, Last Stand). Cards and pop-ups keep "Close". A deviation from the report (which said "×" for sheets): kept as words so the
+  picker, talents, skill books, daily). Cards and pop-ups keep "Close". A deviation from the report (which said "×" for sheets): kept as words so the
   one rule is "pages Back, cards Close".
 - #7 Films: the picture band is 1.8 x the width (was 1.4), the top bar thinner, the foot 18 % of the height; subtitles are 15 px and the title name 28 px.
 - #17 Hero Overview leads with power, health, attack and armour; scores, figures and speeds fold under "Details". The Equipment tab shows "Equip best" and a "More" fold.
 - #18 The Spells tab is dimmed with a lock until the Chapel is built; a tap goes to its page, which says why.
 - #20 Hester's Stall with visiting traders (seven or eight tabs) shows two rows of 13 px labels.
-- #21 The Last Stand picker shows the eight as a strip of portraits above the pool, with portraits and a tick on the picked. (Not screenshotted: the picker would not open in my harness.)
 
 Not done: #19 (the ten-card summon grouping), the quips off the HUD and headings, a defeat card with Retry / Change party, #17's three-up headline (it stacks).
 
@@ -55,4 +54,3 @@ Not done: #19 (the ten-card summon grouping), the quips off the HUD and headings
   Bar labels are 11 px.
 - Quips (`quipView.ts`): a bubble that would cover the top bar, the fight's hero rows or the starter pick's heading is moved to the nearest clear spot
   (below the bar, or above the rows). Not screenshotted: a bubble is random and short-lived.
-- The Last Stand picker's screenshot (`after-laststand-393.png`): the strip of eight portraits, the pool with portraits and ticks.

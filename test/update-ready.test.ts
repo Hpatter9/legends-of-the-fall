@@ -32,7 +32,8 @@ test('the words, and the page asks only from the home screen', () => {
   assert.equal(UPDATE_WORDS.reload, 'Reload');
   const src = readFileSync('src/main.ts', 'utf8');
   assert.match(src, /watchUpdate\(\(\) => \(\{\s*home: this\.homeUp,/);
-  assert.match(src, /if \(!this\.homeUp\) return;\s*tips\.update\(\);\s*offerUpdate\(\);/);
+  // (COOL-RUN: and never while the page is hidden)
+  assert.match(src, /if \(!this\.homeUp \|\| document\.hidden\) return;\s*tips\.update\(\);\s*offerUpdate\(\);/);
   // (Reload is the player's tap only: nothing reloads by itself)
   const card = readFileSync('src/updateReady.ts', 'utf8');
   assert.equal(card.match(/location\.reload\(\)/g)?.length, 1);

@@ -4,8 +4,8 @@ import { ALL_HEROES } from '../src/sim/units';
 import { TRAITS, traitsOf } from '../src/sim/traits';
 import { Rng } from '../src/sim/rng';
 import {
-  BANTER, DUCHESS_LINES, FOE_GRUMBLES, HERO_QUIPS, KING_LINES, LOADING_TIPS, AWARD_JOKES, QUIP_KINDS, QUIP_MAX, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN, STAND_FOE_LINES,
-  type KingKind, type QuipKind,
+  BANTER, DUCHESS_LINES, FOE_GRUMBLES, HERO_QUIPS, LOADING_TIPS, AWARD_JOKES, QUIP_KINDS, QUIP_MAX, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN,
+  type QuipKind,
 } from '../src/quipData';
 import { ACHIEVEMENTS } from '../src/sim/achievements';
 import { SCENES, SCENE_ORDER } from '../src/sim/sceneScripts';
@@ -13,12 +13,11 @@ import { addUnit, startBattle, type Battle, type BattleEvent } from '../src/sim/
 import { KITS, tryCast, ULT_LEVEL } from '../src/sim/abilities';
 import { gradeBoost } from '../src/sim/run';
 import {
-  closeCalls, GAP_MS, KING_HURT_GAP_MS, KIND_MAX, KING_MAX, LOW_HP, pickPair, QuipBox, SCENE_MAX, ultimatesCast,
+  closeCalls, GAP_MS, KIND_MAX, LOW_HP, pickPair, QuipBox, SCENE_MAX, ultimatesCast,
 } from '../src/render/quipRules';
 import { DEFAULTS, parseSettings } from '../src/settings';
 
 const KINDS: readonly QuipKind[] = ['hired', 'placed', 'won', 'lost', 'levelUp', 'ultimate', 'revived', 'lowHp'];
-const KING_KINDS: readonly KingKind[] = ['waveStart', 'bossWave', 'hurt', 'lowHp', 'waveCleared', 'fallen'];
 
 test('every hero has three short lines for each of the eight moments', () => {
   assert.deepEqual([...QUIP_KINDS], [...KINDS]);
@@ -44,8 +43,10 @@ test('banter is for real traits, five pairs each, and short', () => {
 });
 
 test('the funny text is there and short enough for a bubble or a line', () => {
+  // (STAND-GONE: three loading tips were the Last Stand's, and went with it)
   const limits: [readonly string[], number, number][] = [
-    [FOE_GRUMBLES, 40, 90], [LOADING_TIPS, 30, 130], [RECAP_WIN, 12, 90], [RECAP_LOSS, 12, 90], [RESULT_WIN, 12, 90], [RESULT_LOSS, 12, 90],
+    // (CALAMITY-GONE: the loading tips are 25, its two gone)
+    [FOE_GRUMBLES, 40, 90], [LOADING_TIPS, 25, 130], [RECAP_WIN, 12, 90], [RECAP_LOSS, 12, 90], [RESULT_WIN, 12, 90], [RESULT_LOSS, 12, 90],
   ];
   for (const [list, n, max] of limits) {
     assert.equal(list.length, n);
@@ -55,18 +56,6 @@ test('the funny text is there and short enough for a bubble or a line', () => {
   for (const t of Object.values(AWARD_JOKES)) assert.ok(t.length <= 90, t);
   for (const id of Object.keys(AWARD_JOKES)) assert.ok(ACHIEVEMENTS.some((a) => a.id === id), `${id} is no achievement`);
   for (const a of ACHIEVEMENTS) assert.ok(AWARD_JOKES[a.id], `${a.id} has no aside`);
-});
-
-test('the king and the foes of the Last Stand have six and eight lines a moment, short enough for a bubble', () => {
-  for (const k of KING_KINDS) {
-    assert.equal(KING_LINES[k].length, 6, k);
-    for (const t of KING_LINES[k]) assert.ok(t.length >= 8 && t.length <= 70, `${k}: ${t}`);
-  }
-  assert.deepEqual(Object.keys(KING_LINES).sort(), [...KING_KINDS].sort());
-  for (const k of ['waveStart', 'bossWave'] as const) {
-    assert.equal(STAND_FOE_LINES[k].length, 8, k);
-    for (const t of STAND_FOE_LINES[k]) assert.ok(t.length >= 8 && t.length <= 90, `${k}: ${t}`);
-  }
 });
 
 test('Duchess says only Mehh and Nom (and, in brackets, what she means), bar the opening one Baaaah', () => {
@@ -87,28 +76,18 @@ test('Duchess says only Mehh and Nom (and, in brackets, what she means), bar the
   for (const id of SCENE_ORDER) for (const sh of SCENES[id].shots) for (const l of sh.lines ?? []) if (l.who === 'duchess') assert.match(l.text, /^(Mehh|Baaaah)\.$/, id);
 });
 
-test('the machines and Gorvak shout in capitals, and the shambler hrrngh', () => {
+// (CALAMITY-GONE: Gorvak, its first herald, shouted in capitals too; his scenes went with it)
+test('the machines shout in capitals, and the shambler hrrngh', () => {
   for (const hero of ['rifleBot', 'siegeBot']) for (const kind of KINDS) for (const t of HERO_QUIPS[hero][kind]) assert.equal(t, t.toUpperCase(), `${hero} ${kind}: ${t}`);
   for (const [a, b] of BANTER.machine) {
     assert.equal(a, a.toUpperCase(), a);
     assert.equal(b, b.toUpperCase(), b);
   }
   for (const kind of KINDS) for (const t of HERO_QUIPS.shambler[kind]) assert.match(t, /hrrngh/i, t);
-  let gorvak = 0;
-  for (const id of SCENE_ORDER) {
-    const cast = SCENES[id].cast;
-    for (const sh of SCENES[id].shots) for (const l of sh.lines ?? []) {
-      if (l.who === 'gorvak' || cast[l.who]?.role === 'unit:calBoss1') {
-        gorvak++;
-        assert.equal(l.text, l.text.toUpperCase(), `${id}: ${l.text}`);
-      }
-    }
-  }
-  assert.ok(gorvak > 8);
 });
 
 test('no new line has curly quotes, dashes, markdown, or the awakening called an ascension', () => {
-  const all = [HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_GRUMBLES, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_JOKES, KING_LINES, STAND_FOE_LINES];
+  const all = [HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_GRUMBLES, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_JOKES];
   const text = JSON.stringify(all);
   assert.doesNotMatch(text, /[\u2018\u2019\u201c\u201d\u2013\u2014]|\*/);
   for (const id of SCENE_ORDER) {
@@ -121,7 +100,7 @@ test('no new line has curly quotes, dashes, markdown, or the awakening called an
 });
 
 test('no new text names a model', () => {
-  const all = JSON.stringify([HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_GRUMBLES, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_JOKES, KING_LINES, STAND_FOE_LINES]);
+  const all = JSON.stringify([HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_GRUMBLES, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_JOKES]);
   assert.ok(!/claude|opus|sonnet|haiku|gpt/i.test(all));
 });
 
@@ -217,8 +196,8 @@ test('the line a moment says is one of its three, and the pick follows the seed'
   const run = (seed: number) => {
     const b = new QuipBox(seed);
     return [
-      b.say('wizard', 'levelUp', 0)?.text, b.say('archer', 'ultimate', GAP_MS)?.text, b.revive(['knight', 'wizard'], GAP_MS)?.hero, b.king('waveStart', 3 * GAP_MS), b.king('hurt', 5 * GAP_MS),
-      b.standFoe(true, 9 * GAP_MS), b.say('wanderer', 'lowHp', 12 * GAP_MS)?.text,
+      b.say('wizard', 'levelUp', 0)?.text, b.say('archer', 'ultimate', GAP_MS)?.text, b.revive(['knight', 'wizard'], GAP_MS)?.hero,
+      b.say('wanderer', 'lowHp', 12 * GAP_MS)?.text,
     ];
   };
   for (let seed = 1; seed < 20; seed++) assert.deepEqual(run(seed), run(seed));
@@ -289,84 +268,6 @@ test('the new moments obey the scene cap and the gap, and the settings switch', 
   const off = talker(() => false);
   for (let i = 0; i < 50; i++) for (const kind of KINDS) assert.equal(off.say('knight', kind, i * GAP_MS), null);
   assert.equal(off.revive(['knight'], 0), null);
-  for (const kind of KING_KINDS) assert.equal(off.king(kind, 0), null);
-  assert.equal(off.standFoe(true, 0), null);
-});
-
-test('the king speaks at a wave\'s start and a boss, thinly when hurt, once when low, and at his fall', () => {
-  const wave = (kind: KingKind, seeds = 80) => {
-    let n = 0;
-    for (let s = 1; s < seeds; s++) if (new QuipBox(s).king(kind, 0)) n++;
-    return n;
-  };
-  assert.equal(wave('bossWave'), 79, 'a boss wave always gets a line');
-  assert.equal(wave('fallen'), 79, 'the fall always gets one');
-  assert.ok(wave('waveStart') > 20 && wave('waveStart') < 79, 'a wave start sometimes does');
-  assert.ok(wave('waveCleared') < wave('waveStart'));
-  for (const kind of KING_KINDS) for (let s = 1; s < 30; s++) {
-    const t = new QuipBox(s).king(kind, 0);
-    if (t) assert.ok(KING_LINES[kind].includes(t));
-  }
-  // (a hurt king: at most two a wave, and not within the throttle of the last)
-  const hurts = tries((s) => new QuipBox(s), (b, i) => b.king('hurt', i * (KING_HURT_GAP_MS + 100)), 50);
-  assert.ok(hurts.every((g) => g.length <= KING_MAX.hurt!));
-  const close = tries((s) => new QuipBox(s), (b, i) => b.king('hurt', i * 1000), 50);
-  assert.ok(close.every((g) => g.length <= 2));
-  const lows = tries((s) => new QuipBox(s), (b, i) => b.king('lowHp', i * GAP_MS), 30);
-  assert.ok(lows.every((g) => g.length <= 1) && lows.some((g) => g.length === 1));
-  // (the start of a wave speaks inside the gap, but a hit does not)
-  let inside = 0;
-  for (let s = 1; s < 80; s++) {
-    const b = new QuipBox(s);
-    if (!b.say('knight', 'hired', 0)) continue;
-    if (b.king('hurt', 100)) assert.fail('a hit waits for the gap');
-    if (b.king('waveStart', 200)) inside++;
-  }
-  assert.ok(inside > 0);
-  // (a new wave starts the count again)
-  const b = new QuipBox(5);
-  for (let i = 0; i < 20; i++) b.king('hurt', i * 20000);
-  b.newScene();
-  let more = 0;
-  for (let s = 1; s < 60; s++) {
-    const c = new QuipBox(s);
-    for (let i = 0; i < 20; i++) c.king('hurt', i * 20000);
-    c.newScene();
-    for (let i = 0; i < 20; i++) if (c.king('hurt', 1e8 + i * 20000)) more++;
-  }
-  assert.ok(more > 0);
-});
-
-test('a foe grumbles once a Last Stand wave, more often at a boss', () => {
-  let normal = 0;
-  let boss = 0;
-  for (let s = 1; s < 300; s++) {
-    const a = new QuipBox(s);
-    const n = a.standFoe(false, 0);
-    if (n) {
-      normal++;
-      assert.ok(STAND_FOE_LINES.waveStart.includes(n));
-    }
-    assert.equal(a.standFoe(false, 1e6), null, 'once a wave');
-    const b = new QuipBox(s);
-    const t = b.standFoe(true, 0);
-    if (t) {
-      boss++;
-      assert.ok(STAND_FOE_LINES.bossWave.includes(t));
-    }
-  }
-  assert.ok(boss > normal && normal > 0);
-  const a = new QuipBox(4);
-  a.standFoe(false, 0);
-  a.newScene();
-  let again = false;
-  for (let s = 1; s < 60 && !again; s++) {
-    const c = new QuipBox(s);
-    c.standFoe(false, 0);
-    c.newScene();
-    again = !!c.standFoe(false, 1e6);
-  }
-  assert.ok(again);
 });
 
 function arena(): Battle {

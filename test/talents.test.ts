@@ -5,7 +5,7 @@ import { D, DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { apart, fight, place, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
 import { afterBlow, onKill, onStrike, rageOf, tal, ULT_LEVEL } from '../src/sim/abilities';
 import { firedCount } from '../src/sim/equipFx';
-import { ABILITIES, emptyStats, equipItem, grantEquipment, type EquipStats } from '../src/sim/equipment';
+import { ABILITIES, emptyStats, type EquipStats } from '../src/sim/equipment';
 import { loadMeta, startedMeta, saveMeta } from '../src/sim/meta';
 import { xpFor, levelOfKind } from '../src/sim/levels';
 import { ALL_HEROES, UNITS } from '../src/sim/units';
@@ -22,7 +22,6 @@ import {
   DEEP_TREE_POINTS, FULL_TREE_POINTS, TIER_COST, TIER_LEVEL, LEVEL_POINT_EVERY, MAX_SHARD_POINTS, RESPEC_BASE, RESPEC_PER_POINT, SHARD_POINT_COST, TAL_KEYS, TALENT_ABILITIES, TREES, boughtOf, buyPoint, canBuyPoint, canLearn, heroStats, learn,
   levelPoints, nodeOf, picksOf, readTalents, pointsEarned, pointsFree, pointsSpent, respec, respecCost, talentStats, tierNodes, whyNot,
 } from '../src/sim/talents';
-import { EQUIP_ICONS } from '../src/equipArt';
 import { dotOf } from '../src/sim/ailments';
 import { HALL } from '../src/sim/hall';
 
@@ -61,7 +60,7 @@ test('every hero has a tree of sixteen nodes in seven tiers (three old rows, fou
     for (const n of t.nodes) {
       assert.ok(n.id.startsWith(`${kind}:`));
       assert.ok(n.name.length > 2 && n.text.length > 5, n.id);
-      assert.ok(existsSync(`src/art/equip/${n.icon}.png`) && EQUIP_ICONS[n.icon], `${n.id} icon ${n.icon}`);
+      assert.ok(existsSync(`src/art/equip/${n.icon}.png`), `${n.id} icon ${n.icon}`);
       assert.ok(!/\b(armor|color|center|defense|favor)\b/i.test(`${n.name} ${n.text}`), `British spelling: ${n.id}`);
       if (n.tier === 1) assert.ok((n.stats || n.scores) && !n.tal && !n.abilities, `${n.id} is a stat node`);
       else assert.ok(n.tal || n.abilities || n.stats, `${n.id} does something`);
@@ -491,7 +490,7 @@ test('every capstone ability fires', () => {
 
 // ---- the whole ----
 
-test('heroStats puts the talents and the equipment together, and nothing taken is nothing added', () => {
+test('heroStats puts the talents together, and nothing taken is nothing added', () => {
   const m = metaAt('knight', 20, 9);
   assert.equal(heroStats(m, 'knight'), undefined);
   assert.equal(talentStats(m, 'knight'), undefined);
@@ -507,15 +506,6 @@ test('heroStats puts the talents and the equipment together, and nothing taken i
   assert.equal(t.atk, 0);
   assert.deepEqual(t.tal, { dur: 0.5 });
   assert.deepEqual(t.abilities.map((x) => x.id), ['tl_knight_shout']);
-  // with a worn sword, both
-  const sword = grantEquipment(m, { base: 'ironSword', rarity: 1, level: 1 });
-  assert.ok(equipItem(m, 'knight', sword.id));
-  const both = heroStats(m, 'knight')!;
-  assert.ok(both.atk > t.atk);
-  assert.equal(both.hp, t.hp);
-  assert.deepEqual(both.scores, { con: 2, str: 2 }, 'a Common sword has no score');
-  assert.deepEqual(both.tal, { dur: 0.5 });
-  assert.equal(both.abilities.length, 1);
   // other heroes are untouched
   assert.equal(heroStats(m, 'samurai'), undefined);
 });

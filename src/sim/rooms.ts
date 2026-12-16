@@ -3,11 +3,9 @@
 // of the game asks, so a room can move level with one line here. Pure data and rules: no Pixi, no DOM, no randomness.
 
 import { siteLevel, siteName, siteTop, type Castle, type SiteId } from './castle';
+import { BONDS } from './bonds';
 
 export type RoomId =
-  | 'fieldAnvil'
-  | 'patchwork'
-  | 'mastersMark'
   | 'readingRoom'
   | 'archive'
   | 'scriptorium'
@@ -20,8 +18,7 @@ export type RoomId =
   | 'mentorSeat1'
   | 'mentorSeat2'
   | 'mentorSeat3'
-  | 'mentorSeat4'
-  | 'spellLectern';
+  | 'mentorSeat4';
 
 export interface Room {
   id: RoomId;
@@ -39,9 +36,7 @@ export interface Room {
 const R = (id: RoomId, building: SiteId, level: number, name: string, line: string, icon: string): Room => ({ id, building, level, name, line, icon });
 
 export const ROOMS: readonly Room[] = [
-  R('fieldAnvil', 'smithy', 1, 'Field Anvil', 'Mend worn gear at the mid-boss camp, between waves, at the stall\'s price.', 'anvil'),
-  R('patchwork', 'smithy', 2, 'Patchwork', 'A broken piece keeps half its strength until it is mended.', 'thread'),
-  R('mastersMark', 'smithy', 3, 'Master\'s Mark', 'Choose one hero each run whose gear does not wear.', 'mark'),
+  // (KEPT-RELICS 5: the Smithy's Field Anvil, Patchwork and Master's Mark went with the gear and the Smithy)
   R('readingRoom', 'library', 2, 'Reading Room', 'Each student can queue a second book; it starts when the first is learnt.', 'books'),
   R('archive', 'library', 4, 'Archive', 'Every boss weakness clue you find is written in full at once.', 'scroll'),
   R('scriptorium', 'library', 5, 'Scriptorium', 'Read a book to a hero of another calling, at three quarters of its strength.', 'quill'),
@@ -55,22 +50,26 @@ export const ROOMS: readonly Room[] = [
   R('mentorSeat2', 'hall', 2, 'Second Seat', 'A second mentor, of another calling.', 'plinth'),
   R('mentorSeat3', 'hall', 3, 'Third Seat', 'A third mentor, of another calling.', 'plinth'),
   R('mentorSeat4', 'hall', 4, 'Fourth Seat', 'All four callings can have a mentor.', 'plinth'),
-  R('spellLectern', 'mageTower', 3, 'Spell Lectern', 'Carry a spare spell into an army run and swap it in at the mid-boss camp.', 'lectern'),
+  // (KING-FIRST: the Mage Tower's Spell Lectern was retired, its room refunded once: `lectern.ts`)
 ];
 
 export const roomById = (id: RoomId): Room => ROOMS.find((r) => r.id === id)!;
+/** Whether a room stands in the game now: the Barracks' Sparring Yard only while the hero bonds are on (NO-BONDS, `BONDS`); its row stays
+ *  here so it comes back with them. */
+export const roomShown = (r: Room): boolean => r.id !== 'sparringYard' || BONDS.on;
 /** The rooms of a building, in the order they open. */
-export const roomsOf = (building: SiteId): Room[] => ROOMS.filter((r) => r.building === building).sort((a, b) => a.level - b.level);
+export const roomsOf = (building: SiteId): Room[] => ROOMS.filter((r) => r.building === building && roomShown(r)).sort((a, b) => a.level - b.level);
 
 /** Whether a room stands in this castle (the Chapel's level also from the old flag, when the caller passes it). */
 export const roomOpen = (castle: Castle | undefined, id: RoomId, chapelFlag = false): boolean => {
   if (!castle) return false;
   const r = roomById(id);
+  if (!roomShown(r)) return false;
   return siteLevel(castle, r.building, chapelFlag) >= r.level;
 };
 
-/** The rooms a level just raised has opened (for the toast: "The Smithy's Field Anvil is open"). */
-export const roomsOpenedAt = (building: SiteId, level: number): Room[] => ROOMS.filter((r) => r.building === building && r.level === level);
+/** The rooms a level just raised has opened (for the toast: "The Library's Archive is open"). */
+export const roomsOpenedAt = (building: SiteId, level: number): Room[] => ROOMS.filter((r) => r.building === building && r.level === level && roomShown(r));
 export const roomToast = (r: Room): string => `The ${siteName(r.building)}'s ${r.name} is open`;
 
 /** Every room's level is one its building can reach (a test checks it). */

@@ -4,16 +4,24 @@
 
 import { shopOn } from './iapView';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
-import { dueOnPage, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
+import { dueOnPage, tutorialShown, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
 import type { Meta } from './sim/meta';
+import { replayFirstSteps } from './firstStepsRules';
+import { openDecreeCard } from './decreeCard';
+import { DECREE_TUTORIAL, decreeOfRuler } from './decreeWords';
+import { settings } from './settings';
 
 let metaOf: (() => Meta) | null = null;
 let saveIt: () => void = () => undefined;
+/** FIRST-HOUR-2: whether a hero's reveal is showing or waiting (the page passes the reveal's own `revealing`; this module stays free of
+ *  the reveal's drawing, for the modules the tests load). */
+let revealing: () => boolean = () => false;
 
-/** The page tells the cards where the save is, once it is loaded. */
-export function bindTutorials(meta: () => Meta, save: () => void): void {
+/** The page tells the cards where the save is, once it is loaded, and how to know a hero's reveal is up. */
+export function bindTutorials(meta: () => Meta, save: () => void, reveal?: () => boolean): void {
   metaOf = meta;
   saveIt = save;
+  if (reveal) revealing = reveal;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -43,11 +51,12 @@ export function showTutorial(id: TutorialId, at: { index: number; count: number 
   if (!t) return done();
   // (a deploy screen's tutorial lights what it talks about, while that is on show: the tips' own glow)
   const lit = t.point && !asked ? document.querySelector<HTMLElement>(t.point) : null;
-  const lights = !!lit && lit.getClientRects().length > 0 && !lit.closest('[hidden]');
+  // (TAVERN-FIT: the tavern's tab out of sight is kept in its cell but hidden from view, so a thing on it is not lit either)
+  const lights = !!lit && lit.getClientRects().length > 0 && !lit.closest('[hidden]') && getComputedStyle(lit).visibility !== 'hidden';
   if (lights) lit!.classList.add('tipLit');
   const menu = ornateMenu({
     id: 'tutorialCard',
-    eyebrow: t.at === 'deploy' || t.at === 'fight' ? 'Before the wave' : 'A word of advice',
+    eyebrow: t.at === 'deploy' || t.at === 'fight' ? 'Before the wave' : t.at === 'decreeFull' ? 'In the fight' : 'A word of advice',
     title: t.title,
     asked,
     onClose: () => {
@@ -80,6 +89,11 @@ let pageBusy = false;
 export function offerPageTutorials(page: TutorialPage): void {
   const m = metaOf?.();
   if (!m || pageBusy) return;
+  // (FIRST-HOUR-2: never over a hero's reveal, showing or waiting: asked again once it is closed)
+  if (revealing()) {
+    setTimeout(() => offerPageTutorials(page), 1000);
+    return;
+  }
   const ids = dueOnPage(m, page);
   if (!ids.length) return;
   pageBusy = true;
@@ -88,16 +102,19 @@ export function offerPageTutorials(page: TutorialPage): void {
       pageBusy = false;
       return;
     }
-    // (after the page's own drawing, so the card is the one on top)
-    setTimeout(
-      () =>
-        showTutorial(ids[i], { index: i, count: ids.length }, () => {
-          markTutorialSeen(m, ids[i]);
-          saveIt();
-          next(i + 1);
-        }),
-      i ? 0 : 250,
-    );
+    // (after the page's own drawing, so the card is the one on top; a hero's reveal begun meanwhile goes first)
+    const show = (): void => {
+      if (revealing()) {
+        setTimeout(show, 1000);
+        return;
+      }
+      showTutorial(ids[i], { index: i, count: ids.length }, () => {
+        markTutorialSeen(m, ids[i]);
+        saveIt();
+        next(i + 1);
+      });
+    };
+    setTimeout(show, i ? 0 : 250);
   };
   next(0);
 }
@@ -108,14 +125,17 @@ export function openTutorialsPage(onClose?: () => void): void {
   const menu = ornateMenu({ id: 'tutorials', eyebrow: 'Settings', title: 'Tutorials', sub: 'Every explanation the game gives, to read again', kind: 'sheet', asked: true, onClose });
   const groups: [string, (t: Tutorial) => boolean][] = [
     ['On the deploy screen', (t) => t.at === 'deploy'],
-    ['As the fight begins', (t) => t.at === 'fight'],
-    ['Around the keep', (t) => t.at !== 'deploy' && t.at !== 'fight'],
+    ['In the fight', (t) => t.at === 'fight' || t.at === 'decreeFull'],
+    ['Around the keep', (t) => t.at !== 'deploy' && t.at !== 'fight' && t.at !== 'decreeFull'],
   ];
   for (const [name, pick] of groups) {
     const grid = menuSection(menu.body, name, 'tap one to read it', 2);
-    for (const t of TUTORIALS.filter((t) => pick(t) && (!t.shopOnly || shopOn()))) {
+    // (OWNER-LIST B: the Nemesis War's are not listed while the War is off, `tutorialShown`)
+    for (const t of TUTORIALS.filter((t) => pick(t) && tutorialShown(t) && (!t.shopOnly || shopOn()))) {
       const seen = !m || tutorialSeen(m, t.id);
-      const b = menuChoice(grid, { title: t.title, lines: [t.when], onPick: () => showTutorial(t.id, { index: 0, count: 1 }, () => undefined, true) });
+      // (DECREE-EXPLAIN: the Decree's own card, naming the ruler's Decree)
+      const read = () => (t.id === DECREE_TUTORIAL ? openDecreeCard(decreeOfRuler(settings().ruler)) : showTutorial(t.id, { index: 0, count: 1 }, () => undefined, true));
+      const b = menuChoice(grid, { title: t.title, lines: [t.when], onPick: read });
       b.classList.add('tuRow');
       b.classList.toggle('unseen', !seen);
       if (t.art) {
@@ -129,6 +149,20 @@ export function openTutorialsPage(onClose?: () => void): void {
     }
   }
   const again = menuSection(menu.body, 'Start again', 'every tip and explanation shows once more, as its moment comes', 2);
+  // (FIRST-STEPS: the guided run again, from the next army run's first deploy, then the camp's tour)
+  const replay = menuChoice(again, {
+    title: 'Replay the tutorial',
+    lines: ['The guided first steps, from your next army run'],
+    onPick: () => {
+      if (m) {
+        replayFirstSteps(m);
+        saveIt();
+      }
+      replayHook();
+      replay.querySelector('b')!.textContent = 'The tutorial will replay';
+    },
+  });
+  replay.classList.add('fsReplay');
   const reset = menuChoice(again, {
     title: 'Show tips again',
     onPick: () => {
@@ -142,6 +176,12 @@ export function openTutorialsPage(onClose?: () => void): void {
     },
   });
   menuFoot(menu, { back: { word: 'back' } });
+}
+
+/** FIRST-STEPS: what "Replay the tutorial" does beside the save (the old tips it covers kept quiet: `tips.ts`). */
+let replayHook: () => void = () => undefined;
+export function onReplayTutorial(fn: () => void): void {
+  replayHook = fn;
 }
 
 /** The first-run tips' own reset, which "Show tips again" also does (`tips.ts`; kept apart so this file needs no tips). */

@@ -9,12 +9,11 @@ import { KITS, ULT_LEVEL } from './abilities';
 import { HERO_KITS, SKILL2_LEVEL } from './heroKits';
 import { BADGE_NAMES, badgeOf, lastingBoost, levelBoost, levelOf, MAX_LEVEL, MILESTONES, RUN_MAX_LEVEL, xpFor } from './levels';
 import { UNITS } from './units';
-import { lvMult, xpNeed } from './stand';
 import { scoreRises, type ScoreRise } from './statLines';
 import { waveNotes, type WaveMoments, type WaveNote } from './waveCard';
 
-/** Which level rules a hero's XP is read by: a hero kind's lasting level (to `MAX_LEVEL`), or a spire or Calamity run's own (to 30). */
-export type LevelRule = 'lasting' | 'run' | 'stand';
+/** Which level rules a hero's XP is read by: a hero kind's lasting level (to `MAX_LEVEL`), or a run's own (to 30: the old spire's and Calamity's). */
+export type LevelRule = 'lasting' | 'run';
 
 /** What multiplies a kind's base hp and attack besides its level (its rank, a run hero's grade and gear); 1 and 1 when nothing does. */
 export interface StatMult {
@@ -131,20 +130,6 @@ export function heroGrowth(kind: string, xpFrom: number, xpTo: number, rule: Lev
   };
 }
 
-/** A Last Stand hero's growth over its run: its run levels from 0 to `lv`, its bar `xp` of the way to the next (`stand.ts`'s
- *  `xpNeed`), and the hp and attack those levels added (`lvMult`) on `base`, its stats as it began the run. Nothing is opened: the
- *  Stand's levels are its own, and the skills go by the kind's lasting level. */
-export function standGrowth(kind: string, lv: number, xp: number, base: { hp: number; atk: number }): HeroGrowth {
-  const to = Math.max(0, Math.floor(lv));
-  const m = lvMult(to);
-  const stats: StatRise[] = [];
-  const hp = Math.round(base.hp * m.hp);
-  const atk = Math.round(base.atk * m.atk);
-  if (to > 0 && hp > base.hp) stats.push({ stat: 'HP', from: base.hp, to: hp, gain: hp - base.hp });
-  if (to > 0 && atk > base.atk) stats.push({ stat: 'ATK', from: base.atk, to: atk, gain: atk - base.atk });
-  return { kind, rule: 'stand', xpFrom: 0, xpTo: 0, gained: 0, from: 0, to, fillFrom: 0, fillTo: Math.max(0, Math.min(1, xp / xpNeed(to + 1))), stats, scores: [], learnt: [], top: false };
-}
-
 /** The XP still to find for the next level (0 at the top). */
 export function xpToNext(xp: number, rule: LevelRule = 'lasting'): number {
   const level = levelOf(Math.max(0, xp), capOf(rule));
@@ -160,13 +145,6 @@ export const countAt = (from: number, to: number, t: number): number => Math.rou
 /** A hero's bar a share `t` of the way through its fill: the XP so far, the level it reads and how full that level's bar is. The
  *  bar empties and fills again at each level crossed, as the level ticks over. */
 export function growthAt(g: HeroGrowth, t: number): { xp: number; level: number; fill: number } {
-  if (g.rule === 'stand') {
-    // (a Last Stand hero's levels are counted over the run, from 0, each one a full bar: no XP figure)
-    const span = g.to - g.from + g.fillTo;
-    const p = span * ease(t);
-    const level = Math.min(g.to, g.from + Math.floor(p));
-    return { xp: 0, level, fill: level >= g.to ? Math.min(g.fillTo, Math.max(0, p - (g.to - g.from))) : p - Math.floor(p) };
-  }
   const xp = countAt(g.xpFrom, g.xpTo, t);
   return { xp, ...barOf(xp, g.rule) };
 }
@@ -191,7 +169,7 @@ export function mvpLine(s: MvpStats): string {
 /** A quest's change in a fight: one finished (back to the tavern), one found (on the board), or one moved on (its progress now). */
 export interface QuestMove {
   title: string;
-  kind: 'done' | 'found' | 'rift' | 'advanced';
+  kind: 'done' | 'found' | 'advanced';
   now?: number;
   need?: number;
 }
@@ -204,27 +182,25 @@ export interface ResultLine {
 
 /** The quests a fight moved, as lines: finished first, then those found, then those that moved on. */
 export function questLines(moves: readonly QuestMove[]): ResultLine[] {
-  const order = ['done', 'found', 'rift', 'advanced'];
+  const order = ['done', 'found', 'advanced'];
   return [...moves]
     .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
     .map((q) => ({
       kind: 'quest' as const,
       text:
         q.kind === 'done'
-          ? `Quest complete: ${q.title} · return to the tavern`
+          ? `Quest complete: ${q.title} · claim it on the quest board`
           : q.kind === 'found'
             ? `Spoils found: ${q.title} · see the quest board`
-            : q.kind === 'rift'
-              ? `A voice in the rift: ${q.title} · see the quest board`
-              : `Quest: ${q.title} ${q.now ?? 0}/${q.need ?? 0}`,
+            : `Quest: ${q.title} ${q.now ?? 0}/${q.need ?? 0}`,
     }));
 }
 
 /** The quests that moved, from their progress before and after (`id` to progress; a quest gone from `after` was handed in or dropped,
  *  and says nothing) and those `done` (ready to hand in) and `found` (new on the board). `title` names a quest. */
-export function questMoves(before: Readonly<Record<string, number>>, after: Readonly<Record<string, { now: number; need: number }>>, done: readonly string[], found: readonly { id: string; rift: boolean }[], title: (id: string) => string): QuestMove[] {
+export function questMoves(before: Readonly<Record<string, number>>, after: Readonly<Record<string, { now: number; need: number }>>, done: readonly string[], found: readonly string[], title: (id: string) => string): QuestMove[] {
   const out: QuestMove[] = done.map((id) => ({ title: title(id), kind: 'done' }));
-  for (const f of found) out.push({ title: title(f.id), kind: f.rift ? 'rift' : 'found' });
+  for (const id of found) out.push({ title: title(id), kind: 'found' });
   for (const [id, p] of Object.entries(after)) {
     if (done.includes(id) || p.now <= (before[id] ?? 0) || p.now >= p.need) continue;
     out.push({ title: title(id), kind: 'advanced', now: p.now, need: p.need });

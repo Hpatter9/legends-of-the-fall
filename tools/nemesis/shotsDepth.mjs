@@ -4,13 +4,13 @@
 // cut-in at the deploy (Hask, remembering Natsu's Volley, with a Trickster's tag).
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch, SIZES } from '../calmap/lib.mjs';
+import { serve, launch, SIZES } from '../lib/shots.mjs';
 const OUT = process.env.OUT ?? 'docs/samples/nemesis-depth';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/nemesis/savesDepth.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/nemsavesDepth.mjs', logLevel: 'error', loader: { '.png': 'empty' } });
 const S = await import('../../out/shots/nemsavesDepth.mjs');
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const srv = serve();
 const browser = await launch();
 const sizes = process.env.SIZES ? SIZES.filter(([w]) => process.env.SIZES.split(',').includes(String(w))) : SIZES;
@@ -29,8 +29,11 @@ async function open(w, h, run, settings = { cinematics: false }, motion = 'no-pr
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify(s));
     if (r) localStorage.setItem('legends.run', JSON.stringify(r));
-  }, [S.meta(), run ?? null, TIPS, settings]);
+  // (KING-FIRST: the save has its king, or the page stops at the king's choice)
+  }, [{ ...S.meta(), king: { xp: 0, owned: ['iron_stag'] } }, run ?? null, TIPS, settings]);
   await page.goto('http://localhost:8139/');
+  // (a slow first load can take longer than the wait: the game is waited for)
+  await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 180000 });
   await page.waitForTimeout(2500);
   return { ctx, page };
 }
@@ -60,7 +63,8 @@ const release = (page) => page.evaluate(() => {
 for (const [w, h] of sizes) {
   if (want('council') || want('card') || want('hunt')) {
     const { ctx, page } = await open(w, h);
-    await page.click('#hmCouncil');
+    // (the camp's Council place is no longer a button of its own id: the home opens the board)
+    await page.evaluate(() => window.__game.home.openCouncil());
     await page.waitForTimeout(700);
     if (want('council')) {
       await shoot(page, `${OUT}/council-${w}.png`);

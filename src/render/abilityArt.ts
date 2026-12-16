@@ -24,6 +24,10 @@ import a11 from '../art/fx/abilities/atlas-11.png';
 import a12 from '../art/fx/abilities/atlas-12.png';
 // (the five Mythics' skills 2 and 3, layered from the painted spell sheets by `tools/mythics/finish-art.py`)
 import a13 from '../art/fx/abilities/atlas-13.png';
+// (KING-FIRST: the 45 new king's spells, from their own Blender renders, `tools/king-first/ability_art.py`)
+import a14 from '../art/fx/abilities/atlas-14.png';
+import a15 from '../art/fx/abilities/atlas-15.png';
+import a16 from '../art/fx/abilities/atlas-16.png';
 
 const bases = new Map<string, Texture>();
 const frames = new Map<string, Texture[]>();
@@ -31,7 +35,7 @@ let loading: Promise<void> | undefined;
 
 export function loadAbilityArt(): Promise<void> {
   return loading ??= (async () => {
-    const images = await Promise.all([a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13].map(loadImage));
+    const images = await Promise.all([a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16].map(loadImage));
     for (const row of ABILITY_ART) {
       const image = images[row.atlas];
       const columns = row.atlas === 8 ? 1 : 4;

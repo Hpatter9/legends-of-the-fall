@@ -1,5 +1,5 @@
 // The road's events (MID-EVENTS): twelve more cards for the gaps between an army's or the daily's waves, and two that come back
-// later. They join the five old kinds (`EVENT_KINDS`) in those runs only; an ordinary run, the tower and the Calamity draw as
+// later. They join the five old kinds (`EVENT_KINDS`) in those runs only; an ordinary run draws as
 // they did. Which card a gap brings is drawn from a side stream of the run's seed (`mixSeed(seed, PICK_SALT, stage)`), weighted
 // by the army and the land, and a kind seen once in a run is not drawn again (`run.road.seen`). What a card's options do is
 // drawn with the card (the card's own stream, `mixSeed(seed, 0xe7e47, stage)`), so a saved card replays the same and every
@@ -24,7 +24,7 @@
 
 import { mixSeed, Rng } from './rng';
 import { gearText, makeGear, MAX_TIER, SLOTS, type Gear } from './gear';
-import { canTemper, findPrice, findsAsGear, findSlotGear, isReal, loseFound, SMALL_UPGRADE, SOURCE, stow, tempered, upgradeFound, UPGRADE_LEVELS } from './runGear';
+import { canTemper, findPrice, findsAsGear, findSlotGear, isReal, loseFound, SOURCE, stow, tempered, upgradeFound } from './runGear';
 import { GREAT_RELIC_IDS, pickRelic, RELIC_IDS, relicText, theRelic, TheRelic } from './relics';
 import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
@@ -92,7 +92,7 @@ export interface RoadAct {
 // ---- the pick ---------------------------------------------------------------------------------------------------------
 
 /** Whether a run draws from the road's kinds: an army's or the daily's (a fixed run of waves). */
-export const roadRun = (run: Run): boolean => !run.tower && (run.mode?.kind === 'army' || run.mode?.kind === 'daily');
+export const roadRun = (run: Run): boolean => run.mode?.kind === 'army' || run.mode?.kind === 'daily';
 
 /** The land a run's waves are fought in. */
 function landOfRun(run: Run): Area | undefined {
@@ -188,9 +188,9 @@ const unowned = (run: Run, ids: readonly string[]) => ids.filter((id) => !run.re
 /** Every piece of gear the run holds: the pack's first, then what the heroes wear. */
 // (RUN-GEAR: in a real-gear run, the pieces it has found: never the lasting kit)
 const allGear = (run: Run): Gear[] => (isReal(run) ? findsAsGear(run) : [...(run.items ?? []), ...run.roster.flatMap((h) => SLOTS.flatMap((s) => (h.gear?.[s] ? [h.gear[s]!] : [])))]);
-/** What a temper's words say it does: a tier (or item levels) up, or the lesser boon (attack, or a little level). */
-const upWords = (g: Gear): string => (g.piece ? `${UPGRADE_LEVELS} item levels up` : 'a tier up');
-const smallWords = (g: Gear, atk: number): string => (g.piece ? `+${SMALL_UPGRADE} item levels` : `+${Math.round(atk * 100)}% attack`);
+/** What a temper's words say it does: a tier up, or the lesser boon (attack). */
+const upWords = (_g: Gear): string => 'a tier up';
+const smallWords = (_g: Gear, atk: number): string => `+${Math.round(atk * 100)}% attack`;
 /** The squad's heroes, or the roster's when none is chosen. */
 const fielded = (run: Run) => {
   const s = run.roster.filter((h) => run.squad.includes(h.id));
@@ -499,7 +499,7 @@ export function applyRoad(run: Run, a: RoadAct, cost = 0): string {
     const h = run.roster.find((x) => x.id === a.bump!.hero);
     if (h) h.bump = { hp: Math.max(-0.5, (h.bump?.hp ?? 0) + a.bump.hp), atk: (h.bump?.atk ?? 0) + a.bump.atk };
   }
-  if (a.temper && isReal(run)) upgradeFound(run, a.temper.gear, a.temper.up ? UPGRADE_LEVELS : SMALL_UPGRADE);
+  if (a.temper && isReal(run)) upgradeFound(run, a.temper.gear);
   else if (a.temper) {
     const t = a.temper;
     changeGear(run, t.gear, (g) => (t.up && g.tier < MAX_TIER ? makeGear(g.id, g.slot, g.tier + 1) : { ...g, atk: Number((g.atk + (t.atk ?? 0)).toFixed(2)) }));

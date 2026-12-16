@@ -4,7 +4,7 @@
   border: 1px solid #696048; border-radius: 5px; background: linear-gradient(#303329f5, #20241cf5); color: var(--kk-text); box-shadow: none; }
 #settingsBody button.setMenu:active:not(:disabled) { padding: 9px 12px; background: #414333; }
 #settingsBody .setChevron { font-size: 22px; line-height: 1; color: var(--kk-gold); }
-#settingsBody .setBack { align-self: flex-start; min-width: 96px; }
+#settings header .setBack { flex: none; min-width: 96px; }
 #settingsBody .newDot { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 9px; font-size: 10px; font-weight: 700; line-height: 15px; vertical-align: 2px;
   color: #1c1a12; background: var(--kk-gold); }
 /* the gears carry a small dot while there are updates the player has not looked at */
@@ -23,3 +23,5 @@
 /* STORE-DEV: one way back on each screen. The header's "‹ Back" (out of Settings) is hidden on a sub-page, whose own "‹ Back" goes to
    the list; the painted glyph's display:flex had kept it showing, so a sub-page had two "Back"s that did different things. */
 #settingsClose[hidden] { display: none !important; }
+/* STORE-KIT: a link in a setting's line (the privacy policy, a new version) reads in the menu's gold, not the browser's blue */
+.setting em a, .om .omNote a { color: #f2dc9f; text-decoration: underline; text-underline-offset: 2px; font-style: normal; font-weight: 700; }

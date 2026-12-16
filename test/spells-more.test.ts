@@ -1,3 +1,4 @@
+import { reachScale } from '../src/sim/spellShapes';
 import { bareBoard } from './bare';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,8 +38,8 @@ const still = (b: Battle) => {
 };
 
 test('ten new spells: costs, cooldowns and power fit the rules, and the starters are unchanged', () => {
-  // (KING-SPELLS batch 4 added the schools' fourteen spells: test/king-spells-b4.test.ts)
-  assert.equal(SPELL_IDS.length, 11 + NEW.length + 14);
+  // (KING-SPELLS batch 4 added the schools' fourteen spells: test/king-spells-b4.test.ts; KING-FIRST 1 sixteen more: test/king-first-1.test.ts)
+  assert.equal(SPELL_IDS.length, 11 + NEW.length + 14 + 16 + 29);
   assert.deepEqual([...STARTER_SPELLS], ['heal', 'meteor', 'haste']);
   for (const id of NEW) {
     const sp = SPELLS[id];
@@ -153,7 +154,7 @@ test('meteor shower drops five small meteors, one after another, and a foe where
   assert.equal(b.spells.falls.length, 0);
 });
 
-test('meteor shower tells the renderer about each meteor, and a plain meteor is unchanged', () => {
+test('meteor shower tells the renderer about each meteor, and a plain meteor lands its diamond\'s share', () => {
   const b = arena();
   addUnit(b, 'knight', 0, 8);
   addUnit(b, 'skeleton', 3, 0);
@@ -168,7 +169,8 @@ test('meteor shower tells the renderer about each meteor, and a plain meteor is 
   still(c);
   castSpell(c, 'meteor', 3, 3);
   run(c, METEOR_MS);
-  assert.equal(5000 - foe.hp, 110 - defOf(foe).def);
+  // (OWNER-LIST C: a meteor's diamond strikes each foe by its share, `spellShapes.ts`)
+  assert.equal(5000 - foe.hp, Math.round(110 * reachScale('meteor')) - defOf(foe).def);
 });
 
 test('call the wolves puts two wolves on free tiles in the area; they fight for the king and are no hero lost', () => {

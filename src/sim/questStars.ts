@@ -30,10 +30,6 @@ export function needLevel(n: Need): number {
       return n.n;
     case 'tier':
       return [1, 45, 60, 75, 90][Math.min(4, Math.max(0, n.tier))];
-    case 'mode':
-      return n.mode === 'tower' ? 20 : 35;
-    case 'ascension':
-      return 70 + n.n * 8;
     case 'all':
       return Math.max(1, ...n.of.map(needLevel));
     default:
@@ -60,14 +56,8 @@ function bulk(g: Goal): number {
     case 'clearDaily':
       return n >= 10 ? 1 : n >= 3 ? 0.5 : 0;
     case 'clearArmy':
-    case 'calClear':
+    case 'roadStretch':
       return n >= 3 ? 1 : n >= 2 ? 0.5 : 0;
-    case 'standWave':
-      return n >= 30 ? 3 : n >= 20 ? 2 : n >= 12 ? 1 : 0;
-    case 'standRoom':
-      return n >= 4 ? 2.5 : n >= 3 ? 1.5 : n >= 2 ? 0.5 : 0;
-    case 'calGuardian':
-      return 0.5 * Math.max(0, (g.map ?? 1) - 1) + (n >= 3 ? 0.5 : 0);
     case 'battle':
       return 0;
     default:
@@ -90,6 +80,8 @@ function riders(c: Cond): number {
   if (c.tier) w += Math.min(3, c.tier) * 0.8;
   if (c.stage !== undefined && c.stage >= 10) w += 0.5;
   if (c.boss) w += 0.5;
+  // (LONG-ROAD 3: heroes the army is weak to fielded, three of them a party built for it)
+  if (c.weak) w += c.weak >= 3 ? 1 : 0.5;
   return w;
 }
 
@@ -108,10 +100,10 @@ function battleWeight(g: Goal): number {
 export function starEstimate(q: QuestDef): number {
   const g = q.goal as Goal & Cond;
   let s = 1 + bulk(g) + riders(g) + battleWeight(g);
-  if (g.kind === 'clearArmy' || g.kind === 'calClear') s += 0.8;
+  if (g.kind === 'clearArmy') s += 0.8;
   // (QUESTS-3: the quest-level rules: each objective beyond the first, one run, a time limit, a streak)
   s += (q.goals?.length ?? 0) * 0.8 + (q.oneRun ? 1 : 0) + (q.within ? 0.5 : 0) + (q.streak ? (q.streak >= 5 ? 1.5 : q.streak >= 3 ? 1 : 0.5) : 0);
-  if (g.kind === 'bossDown' || g.kind === 'calGuardian') s += 0.4;
+  if (g.kind === 'bossDown') s += 0.4;
   return Math.max(1, Math.min(5, Math.round(s)));
 }
 
@@ -144,14 +136,12 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   knockingCellar: [1, 'chain'],
   lastOrders: [2, 'short'],
   kenjisTab: [1, 'short'],
-  cellarDoor: [1, 'short'],
   brothersPatrol: [2, 'short'],
   slateBehindTheBar: [2, 'long'],
   smokeTheBees: [1, 'short'],
   longTable: [1, 'short'],
   gwensLedger: [3, 'short'],
   twosCompany: [2, 'short'],
-  nightWatchKeep: [2, 'short'],
   bardsWager: [1, 'short'],
   theLastLight: [3, 'short'],
   lostSirPounce: [1, 'chain'],
@@ -161,15 +151,12 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   choirAuditions: [1, 'short'],
   knifeInTheBoard: [1, 'short'],
   backRent: [3, 'short'],
-  midnightRecital: [3, 'chain'],
   missingTaxman: [1, 'short'],
   lostSpectacles: [2, 'short'],
   scarecrowNeeded: [2, 'short'],
-  bellRinger: [4, 'short'],
   freshBread: [1, 'long'],
   pedlarsPans: [1, 'long'],
   clockworkSnuffbox: [2, 'short'],
-  lampOilKeep: [1, 'short'],
   bulkDiscount: [2, 'long'],
   loadedDice: [1, 'short'],
   pilgrimsRoad: [1, 'chain'],
@@ -177,7 +164,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   pilgrimsLastMile: [2, 'chain'],
   vowOfQuiet: [2, 'short'],
   lanternsForTheLost: [2, 'long'],
-  relicOfOswin: [1, 'short'],
   sealedOrders: [1, 'chain'],
   unsealedOrders: [2, 'chain'],
   messengersHorse: [2, 'short'],
@@ -201,7 +187,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   itzelGreyPack: [2, 'short'],
   tiagoSaltBetweenUs: [2, 'chain'],
   harrowWhoPaysForRum: [2, 'chain'],
-  hideoHoldTheLine: [1, 'short'],
   eirikRedAxe: [1, 'long'],
   zofiaSmallPrint: [2, 'chain'],
   hobbUnburied: [2, 'short'],
@@ -211,11 +196,8 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   edmundVerdict: [3, 'short'],
   royalBanners: [3, 'chain'],
   royalFeast: [2, 'chain'],
-  royalLongNight: [3, 'short'],
-  royalRift: [2, 'short'],
   royalTreasury: [2, 'long'],
   royalHeir: [1, 'short'],
-  royalThrone: [4, 'short'],
   royalLastKeep: [4, 'short'],
   warlordsMap: [1, 'short'],
   chieftainsTally: [3, 'short'],
@@ -224,12 +206,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   oniMask: [2, 'short'],
   forgeCore: [3, 'long'],
   demonsContract: [2, 'long'],
-  riftWait: [2, 'chain'],
-  riftNow: [4, 'chain'],
-  riftNames: [1, 'short'],
-  riftHunger: [2, 'long'],
-  riftTwin: [1, 'short'],
-  riftLast: [4, 'chain'],
   duchessHatEmergency: [2, 'chain'],
   duchessSecondHat: [2, 'chain'],
   duchessMenu: [1, 'long'],
@@ -250,18 +226,14 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   repBountyParade: [1, 'short'],
   repPedlarSamples: [1, 'short'],
   repPedlarWhetstone: [2, 'long'],
-  repPedlarOil: [1, 'short'],
   repPilgrimAlms: [2, 'long'],
   repPilgrimPrayers: [2, 'short'],
   repPilgrimCandle: [1, 'long'],
   repHunterPelts: [2, 'long'],
   repHunterMeat: [2, 'short'],
-  repHunterWatch: [1, 'short'],
   repHunterSnares: [2, 'short'],
   repMessengerDispatches: [1, 'short'],
   repMessengerErrand: [1, 'short'],
-  repRiftWhispers: [1, 'short'],
-  repRiftEchoes: [1, 'long'],
   repDuchessSnack: [1, 'short'],
   repDuchessNap: [2, 'short'],
   twoBladesBridge: [3, 'short'],
@@ -272,8 +244,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   whatKnocksBelow: [3, 'short'],
   theSweeper: [3, 'short'],
   zofiaAudit: [3, 'short'],
-  theEncore: [3, 'short'],
-  riftOneMore: [4, 'short'],
   emptyDen: [3, 'short'],
   taleFoldTracks: [4, 'chain'],
   taleFoldNight: [4, 'chain'],
@@ -304,12 +274,6 @@ export const STAR_TABLE: Readonly<Record<string, readonly [number, QuestLength]>
   lostNineScroll: [4, 'chain'],
   lostNineRoad: [4, 'chain'],
   lostNineDojo: [4, 'chain'],
-  lostWordsCrossing: [4, 'chain'],
-  lostWordsGuardian: [4, 'chain'],
-  lostWordsLibrary: [4, 'chain'],
-  lostDawnWounds: [4, 'chain'],
-  lostDawnChapel: [4, 'chain'],
-  lostDawnMatins: [4, 'chain'],
   lostHungerPacks: [4, 'chain'],
   lostHungerWood: [4, 'chain'],
   lostHungerDen: [4, 'chain'],

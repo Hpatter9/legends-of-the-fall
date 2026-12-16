@@ -31,6 +31,7 @@ import { LOST_BATTLES } from './lostBattleData';
 import { MYTHIC_BATTLES } from './mythicQuests';
 import { isMythic, validMythicSquad } from './mythicRules';
 import { NEW_BATTLES } from './questBattleData/newBattles';
+import { KING_BATTLES } from './questBattleData/kings';
 
 /** The side stream a quest battle's seed is drawn from. */
 export const QB_SALT = 0x9b47;
@@ -81,9 +82,9 @@ export interface QuestBattle {
 
 // (EIDOLON-CHAINS: the chains' own battles are found by id too; no quest in the log opens them, a chain's part does. SECRET-HEROES: the
 // hero quests' battles, each opened by its tale's last part as any battle quest is)
-const BY_ID = new Map([...QUEST_BATTLES, ...CHAIN_BATTLES, ...TALE_BATTLES, ...LOST_BATTLES, ...NEW_BATTLES, ...MYTHIC_BATTLES].map((q) => [q.id, q]));
+const BY_ID = new Map([...QUEST_BATTLES, ...CHAIN_BATTLES, ...TALE_BATTLES, ...LOST_BATTLES, ...NEW_BATTLES, ...MYTHIC_BATTLES, ...KING_BATTLES].map((q) => [q.id, q]));
 export const questBattleById = (id: string): QuestBattle | undefined => BY_ID.get(id);
-export { QUEST_BATTLES, CHAIN_BATTLES, TALE_BATTLES, LOST_BATTLES, NEW_BATTLES };
+export { QUEST_BATTLES, CHAIN_BATTLES, TALE_BATTLES, LOST_BATTLES, NEW_BATTLES, KING_BATTLES };
 
 /* ------------------------------------------------------------------ the army it is */
 

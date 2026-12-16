@@ -15,7 +15,7 @@ const SHEETS = layout as unknown as Record<string, { w: number; h: number; rear?
 /** Heroes that shoot and keep the old place on purpose: each with its reason. */
 const FALLBACK: Record<string, string> = {
   graveArcher: "TRAIT-PERKS: a risen skeleton in the foes' own sheet, shooting from the foe's point",
-  sentry: 'TRAIT-PERKS: a stand-in sheet for the sentry turret until its art lands (docs/notes/trait-perks-art-prompts.md)',
+  sentry: 'TRAIT-PERKS: the sentry turret has no look from behind; its muzzle is its own point in FOE_EMIT (ART-WIRE-SMALL)',
 };
 
 test('every hero that shoots has a measured point on its sheet, front and back, or names its fallback on purpose', () => {

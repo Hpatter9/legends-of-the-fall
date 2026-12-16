@@ -5,6 +5,7 @@ import { castOf, dueScene, kindOf, markSeen, namesOf, readScenes, seenScene } fr
 import { actorsAt, beats, BASE_SCALE, cameraAt, keepInside, lineNow, lineStart, lookAt, next, scaleOf, shotLength, start, tick, typedChars, TYPE_RATE } from '../src/render/sceneClock';
 import { loadMeta, newMeta, pickStarter, saveMeta } from '../src/sim/meta';
 import { UNITS } from '../src/sim/units';
+import { BONDS } from '../src/sim/bonds';
 import { AREAS } from '../src/sim/board';
 
 const store = () => {
@@ -165,19 +166,20 @@ test('the backdrop of a shot is its own, else the last one set', () => {
   assert.equal(lookAt(SCENES.opening, 2), 'highlands');
 });
 
-test('who plays: the party fills the party roles, the hero is the run\'s lead, foes are by id, the goat has no art yet', () => {
-  const players = { party: ['knight', 'samurai', 'archer'], lead: 'wizard' };
+test('who plays: the party fills the party roles, the hero is the party\'s first, foes are by id, the goat has no art yet', () => {
+  // (CALAMITY-GONE: a Calamity run's lead hero played the hero; the party's first does now)
+  const players = { party: ['knight', 'samurai', 'archer'] };
   assert.equal(kindOf('party:0', players), 'knight');
   assert.equal(kindOf('party:2', players), 'archer');
   assert.equal(kindOf('party:3', players), null);
-  assert.equal(kindOf('hero', players), 'wizard');
+  assert.equal(kindOf('hero', players), 'knight');
   assert.equal(kindOf('hero', { party: ['samurai'] }), 'samurai');
-  assert.equal(kindOf('unit:calBoss1', players), 'calBoss1');
+  assert.equal(kindOf('unit:orcWarlord', players), 'orcWarlord');
   assert.equal(kindOf('unit:noSuchFoe', players), null);
   assert.equal(kindOf('duchess', players), null);
   const cast = castOf(SCENES.opening, players);
   assert.equal(cast.front.name, 'Knight');
-  // (the king is the player, drawn as the Last Stand's king; the first army's warlord is on the road)
+  // (the king is the player, drawn as the king's own unit; the first army's warlord is on the road)
   assert.deepEqual(cast.king, { kind: 'standKing', name: UNITS.standKing.name });
   assert.equal(cast.warlord.name, UNITS.orcWarlord.name);
   assert.equal(namesOf(cast).back, 'Archer');
@@ -191,7 +193,7 @@ test('every scene that casts Duchess gives her a line, as an actor with no fight
     const sc = SCENES[id];
     const goat = Object.entries(sc.cast).find(([, m]) => m.role === 'duchess');
     if (!goat) {
-      assert.ok(!['opening', 'gorvak'].includes(id), id);
+      assert.ok(!['opening'].includes(id), id);
       continue;
     }
     assert.ok(sc.shots.some((s) => s.lines?.some((l) => l.who === goat[0] && /^(Mehh|Baaaah)\.$/.test(l.text))), id);
@@ -199,25 +201,16 @@ test('every scene that casts Duchess gives her a line, as an actor with no fight
   }
 });
 
-test('the opening is due for a new save that has picked, once; the first Calamity boss on map 1 only', () => {
+test('the opening is due for a new save that has picked, once', () => {
   const m = newMeta(12);
   pickStarter(m, 0);
   assert.equal(dueScene(m, { kind: 'starter' }), 'opening');
-  // (the Calamity's scenes wait for it to open)
-  assert.equal(dueScene(m, { kind: 'calBoss', map: 1 }), null);
-  m.opened = ['calamity'];
-  assert.equal(dueScene(m, { kind: 'calBoss', map: 1 }), 'gorvak');
-  assert.equal(dueScene(m, { kind: 'calBoss', map: 2 }), 'thornWarden', 'each map has its own herald');
-  assert.equal(dueScene(m, { kind: 'calBoss', map: 7 }), null, 'there are six');
   markSeen(m, 'opening');
   assert.equal(seenScene(m, 'opening'), true);
   assert.equal(dueScene(m, { kind: 'starter' }), null, 'once');
-  assert.equal(dueScene(m, { kind: 'calBoss', map: 1 }), 'gorvak', 'the other is still waiting');
-  markSeen(m, 'gorvak');
-  markSeen(m, 'gorvak');
+  markSeen(m, 'opening');
   markSeen(m, 'noSuchScene');
-  assert.deepEqual(m.scenes, ['opening', 'gorvak']);
-  assert.equal(dueScene(m, { kind: 'calBoss', map: 1 }), null);
+  assert.deepEqual(m.scenes, ['opening']);
 });
 
 test('seen scenes are saved and read back; an old save that had picked its heroes has seen the opening; a new one has not', () => {
@@ -226,9 +219,9 @@ test('seen scenes are saved and read back; an old save that had picked its heroe
   saveMeta(m, s as unknown as Storage);
   assert.equal(loadMeta(1, s).scenes, undefined, 'a new save waiting for its pick has seen nothing');
   pickStarter(m, 1);
-  markSeen(m, 'gorvak');
+  markSeen(m, 'firstLoss');
   saveMeta(m, s as unknown as Storage);
-  assert.deepEqual(loadMeta(1, s).scenes, ['gorvak']);
+  assert.deepEqual(loadMeta(1, s).scenes, ['firstLoss']);
   // (a save written before the cinematics: no `scenes`, heroes picked)
   const old = JSON.parse(s.data[Object.keys(s.data)[0]]);
   delete old.scenes;
@@ -239,8 +232,8 @@ test('seen scenes are saved and read back; an old save that had picked its heroe
   delete old.starter;
   t.setItem(Object.keys(s.data)[0], JSON.stringify(old));
   assert.deepEqual(loadMeta(1, t).scenes, ['opening']);
-  // (junk is dropped)
-  assert.deepEqual(readScenes(['gorvak', 'gorvak', 7, 'nope'], true), ['gorvak']);
+  // (junk is dropped, and a scene no longer in the game (CALAMITY-GONE: the Calamity's heralds) with it)
+  assert.deepEqual(readScenes(['firstLoss', 'firstLoss', 7, 'nope', 'gorvak'], true), ['firstLoss']);
   assert.deepEqual(readScenes('x', false), []);
 });
 
@@ -255,23 +248,12 @@ import { momentKey, type Moment } from '../src/sim/sceneScripts';
 import { momentText, sceneList } from '../src/sim/sceneRules';
 import { FAMILY_NAMES } from '../src/sim/sceneFamilies';
 
-/** A save that has picked its heroes and has the Calamity open (its scenes wait for that). */
+/** A save that has picked its heroes. */
 const picked = () => {
   const m = newMeta(21);
   pickStarter(m, 0);
-  m.opened = ['calamity'];
   return m;
 };
-
-test('each Calamity map has its herald, and the Calamity’s end has its own scene', () => {
-  const m = picked();
-  const ids = [1, 2, 3, 4, 5, 6].map((map) => dueScene(m, { kind: 'calBoss', map }));
-  assert.equal(new Set(ids).size, 6);
-  assert.ok(ids.every((id) => id));
-  assert.equal(dueScene(m, { kind: 'calVictory' }), 'calamityEnds');
-  // (each herald is its own boss, drawn from its fighter)
-  ids.forEach((id, i) => assert.ok(Object.values(SCENES[id!].cast).some((c) => c.role === `unit:calBoss${i + 1}`)));
-});
 
 test('every army has a first-clear scene with its own boss, and it is due once', () => {
   const m = picked();
@@ -316,12 +298,10 @@ test('a boss changing form: a short cut-in with a slow beat, whose words are the
   assert.equal(dueScene(m, { kind: 'bossForm', boss: 'orcGrunt' }), null);
 });
 
-test('the castle, the tower and the firsts each have their scene', () => {
+test('the castle and the firsts each have their scene', () => {
   const m = picked();
   for (const site of [...BUILDING_IDS, 'chapel']) assert.equal(dueScene(m, { kind: 'castle', site }), `castle:${site}`);
-  for (const floor of [10, 25, 50]) assert.equal(dueScene(m, { kind: 'spire', floor }), `spire:${floor}`);
-  assert.equal(dueScene(m, { kind: 'spire', floor: 11 }), null);
-  const firsts: Moment['kind'][] = ['firstLoss', 'duchessJoins', 'mythic', 'elite', 'ascension', 'dailyBoss'];
+  const firsts: Moment['kind'][] = ['firstLoss', 'duchessJoins', 'mythic', 'dailyBoss'];
   for (const kind of firsts) {
     const id = dueScene(m, { kind } as Moment);
     assert.ok(id, kind);
@@ -347,13 +327,15 @@ test('the Scenes list shows a seen scene, hides an unseen one, and folds a famil
   const m = picked();
   const all = sceneList(m);
   assert.ok(all.every((r) => !r.seen || r.title !== '???'));
-  assert.equal(all.filter((r) => r.more).length, Object.keys(FAMILY_NAMES).length, 'one folded line a family');
+  // (NO-BONDS: the bonds' family is not listed while the bonds are off, as none of its scenes can come)
+  const families = Object.keys(FAMILY_NAMES).filter((f) => f !== 'bond' || BONDS.on);
+  assert.equal(all.filter((r) => r.more).length, families.length, 'one folded line a family');
   assert.ok(all.length < 40, 'the list is short');
   markSeen(m, 'awaken:knight');
-  markSeen(m, 'karnok');
+  markSeen(m, 'firstLoss');
   const after = sceneList(m);
   assert.ok(after.find((r) => r.id === 'awaken:knight')?.seen);
-  assert.ok(after.find((r) => r.id === 'karnok')?.seen);
+  assert.ok(after.find((r) => r.id === 'firstLoss')?.seen);
   const folded = after.find((r) => r.more && /Awakenings/.test(r.text));
   assert.equal(folded?.more, ALL_HEROES.length - 1);
   assert.equal(after.some((r) => r.id === 'awaken:knight' && r.more), false);
@@ -376,14 +358,13 @@ test('no scene flashes more than once a shot or loops a blink; the flash-free on
 import { SCENE_TRACKS } from '../src/render/musicScore';
 import { sceneTrack } from '../src/render/epicMusic';
 
-test('a scene’s music is one of the audio worker’s tracks; the heralds have their own, and a cut-in has none', () => {
+test('a scene’s music is one of the audio worker’s tracks, and a cut-in has none', () => {
   for (const id of SCENE_ORDER) {
     const m = SCENES[id].music;
     // (HOLD-SOUND round 2: or the War's End's own piece, a file with no synth score: any id the player has a track for, `sceneTrack`)
     if (m) assert.ok((SCENE_TRACKS as readonly string[]).includes(m) || sceneTrack(m) !== undefined, `${id}: ${m}`);
     if (SCENES[id].again) assert.equal(m, undefined, `${id}: the fight's own music goes on`);
   }
-  assert.deepEqual(['gorvak', 'thornWarden', 'malphas', 'hrungar', 'vorgrath', 'karnok'].map((id) => SCENES[id].music), ['gorvak', 'herald2', 'herald3', 'herald4', 'herald5', 'herald6']);
 });
 
 import { previewFrames } from '../src/render/sceneClock';
@@ -402,10 +383,6 @@ test('the preview frames name a real moment of each shot, for the screenshot str
 
 import { COMBOS } from '../src/sim/combos';
 import { OATH_SETS } from '../src/sim/sceneFamilies';
-import { setModesHidden } from '../src/sim/hiddenModes';
-
-// (the Last Stand and the Calamity are hidden in the game for now; this file tests their own rules, which stay, so it shows them: docs/notes/hide-modes.md)
-setModesHidden(false);
 
 test('every set of five has its Last Oath: the fuller scene the first time, the short one after, with a line from each of the five', () => {
   assert.deepEqual(OATH_SETS.map((o) => [o.set, o.name]), COMBOS.map((c) => [c.id, c.name]));
@@ -460,7 +437,6 @@ test('the opening plays before the starter pick with a fixed trio, and each scen
   assert.ok(Object.values(o.cast).some((m) => m.role === 'duchess'), 'Duchess keeps her beat');
   assert.equal(dueScene(newMeta(1), { kind: 'starter' }), 'opening', 'due with no heroes picked');
   assert.equal(o.music, 'opening');
-  assert.equal(SCENES.gorvak.music, 'gorvak');
 });
 
 test('the Cinematics setting is off by default; an old save is turned off once, and after that the switch is kept as the player sets it', async () => {

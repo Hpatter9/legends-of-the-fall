@@ -8,11 +8,13 @@ import { recordOf } from '../src/sim/armies';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
 import { finish, startStage } from '../src/sim/run';
-import { FIXED_PACKS } from '../src/sim/starter';
+import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
+// (KING-FIRST 4: the saves these name took one of the two former packs, still held by old saves (`FORMER_PACKS`); a chain's battle casts from
+// them and from the three groups now offered (`FIXED_PACKS`): docs/notes/king-first-art.md)
 import { bindEidolon, boundOf, chosenOf, hornHeld } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
 import { canFightBattle, startQuestBattle } from '../src/sim/questRun';
-import { standFight, type QuestFight } from '../src/sim/quests';
+import { type QuestFight } from '../src/sim/quests';
 import { chainById, PIECES, readChainState } from '../src/sim/eidolonChainData';
 import { activeChain, beginChain, bindChain, chainDone, chainOfBattle, chainWantsBattle, currentPart, noteChains, offeredChain, partBlocked, piecesOf, readyToBind, summonerWaiting, trialDue } from '../src/sim/eidolonChains';
 import { lineLen, sceneSeconds } from '../src/sim/sceneKit';
@@ -21,11 +23,11 @@ import { revealCard } from '../src/sim/sceneReveal';
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
 const packSave = (seed: number, pack: 0 | 1): Meta => {
   const m = startedMeta(seed);
-  m.unlocked = [...FIXED_PACKS[pack].heroes];
+  m.unlocked = [...FORMER_PACKS[pack].heroes];
   m.party = [...m.unlocked];
   return m;
 };
-const STARTERS = FIXED_PACKS.flatMap((p) => p.heroes);
+const STARTERS = STARTER_HEROES;
 const nivra = chainById('nivra')!;
 const askel = chainById('askel')!;
 
@@ -95,7 +97,7 @@ test('The Glass Mere is the chain\'s own battle (not one of the ordinary eleven)
   for (const slot of qb.cast) {
     const all = [...slot.heroes, ...(slot.standIns ?? [])];
     assert.ok(all.every((k) => STARTERS.includes(k)), 'starter heroes only');
-    for (const p of FIXED_PACKS) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
+    for (const p of [...FORMER_PACKS, ...FIXED_PACKS]) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
   }
   assert.deepEqual(castOf(packSave(1, 0), qb), ['samurai'], 'Sword and Shield: Kenji');
   assert.deepEqual(castOf(packSave(1, 1), qb), ['kunoichi'], 'Blade and Spell: Ayame');
@@ -176,10 +178,9 @@ test('the parts go in order, each finding its piece and paying a bronze chest; t
   // (a replay of the Glass Mere won is practice)
   const prac = startQuestBattle(m, 'glassMere', m.party)!;
   assert.ok(prac.mode?.kind === 'quest' && prac.mode.practice);
-  // (part 3: army waves won with no king's spell; a spell cast, the Last Stand or a lost wave counts nothing)
+  // (part 3: army waves won with no king's spell; a spell cast or a lost wave counts nothing)
   assert.deepEqual(noteChains(m, win('orcs', { spells: ['fireball'] })), []);
   assert.deepEqual(noteChains(m, win('orcs', { ults: ['knight'] })), [], 'Q9: nor an ultimate');
-  assert.deepEqual(noteChains(m, standFight(12, { best: 12 })), []);
   assert.deepEqual(noteChains(m, { ...win('orcs'), won: false }), []);
   assert.equal(currentPart(m)?.progress, 0);
   for (let i = 0; i < 4; i++) assert.deepEqual(noteChains(m, win('undead')), []);

@@ -19,7 +19,7 @@ In short, the design proposes:
 3. **Summons cost far more.** Year one drops from about **7,300** stones to about **3,000**. The 35th pullable hero comes on about
    **day 300**, not day 155. The cut falls mostly on the chest shop and the spire, because quests pay only a tenth of today's stones.
 4. **Quest pay set by stars**: ★1 and ★2 quests pay no stones at all; the stones go to ★3 to ★5.
-5. **85 new quests**, sketched by theme, plus a retune of the 149 one-off quests that already exist, to reach a planned spread of
+5. **78 new quests**, sketched by theme, plus a retune of the 149 one-off quests that already exist, to reach a planned spread of
    stars and lengths.
 6. **"Take me there"**: every goal maps to a place through a pure `questPlace`, so the other worker's button has one source to read.
 
@@ -39,7 +39,6 @@ day after that. Codex entries are set to zero, since they are being cut to miles
 | Spire chests (a climb a day) | 0 | 0 | 19 | 136 | 434 | 1,436 | 2,025 | 28% |
 | Daily chest | 2 | 15 | 46 | 122 | 184 | 395 | 762 | 10% |
 | Quests (all kinds, modelled) | 2 | 14 | 56 | 144 | 216 | 213 | 645 | 9% |
-| Calamity clear and chest | 0 | 0 | 0 | 27 | 141 | 504 | 672 | 9% |
 | Achievements and codex milestones | 0 | 2 | 9 | 24 | 24 | 0 | 59 | 1% |
 | Army first-clear and star chests | 2 | 2 | 10 | 19 | 11 | 1 | 45 | 1% |
 | **All** | **13** | **44** | **248** | **884** | **1,780** | **4,321** | **~7,290** | |
@@ -100,7 +99,6 @@ The trials were measured at 22% to 49% where they open, and the chain battles at
 | The Swept Floor | 20% | 30% | 60% |
 | The Audit | 0% | 0% | 65% |
 | The Midnight Recital | 10% | 20% | 50% |
-| Karnok's Door | 10% | 20% | 40% |
 | Eidolon trials (Nivra to Vaelkhar), army level | 0 to 80% | | |
 | Hero tale and lost-technique battles, army level | 0% | | (30 to 55% where they open) |
 
@@ -124,7 +122,7 @@ from the army-pace days, for example the Orcs cleared at about level 6 and the L
 | ★★ | Task | 70 to 90% | the opening level | one real rider (a tier up, only one trait, at most 3 heroes) or a bigger count |
 | ★★★ | Trial | 45 to 70% | +5 levels | a hard rider (a boss flawless, no spells, quick), or two objectives at once |
 | ★★★★ | Ordeal | 25 to 45% | +10 levels, or a tier up | one-run goals, no hearts, a level cap, quest battles with rules |
-| ★★★★★ | Legend | 10 to 25% | +15 levels, the top tiers, deep Last Stand or Calamity | several hard objectives at once, campaign finales, Eidolon trials |
+| ★★★★★ | Legend | 10 to 25% | +15 levels, the top tiers | several hard objectives at once, campaign finales, Eidolon trials |
 
 A quest with no single fight (a tally, a streak) is rated by its riders and by the fight it is most likely to be lost in. For example,
 "take 25,000 damage in one fight without a heal" is rated by that fight.
@@ -162,7 +160,7 @@ A quest with no single fight (a tally, a streak) is rated by its riders and by t
 
 ## 3. A planned spread of difficulty and length
 
-The target for all one-off quests once the retune and the 85 new ones are in (about 234):
+The target for all one-off quests once the retune and the 78 new ones are in (about 227):
 
 | | Short | Long | Chain (parts) | Campaign (parts) | All | Share |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -192,8 +190,7 @@ Wheels, A Round for the House, Fresh Bread, Kwame's shield practice and the patr
 | Gwen's Ledger | clear an army on Hard | clear an army on Hard in one run, no heart spent | ★★★★ Long |
 | The Census | a tally of 300 | three objectives: 300 kills, 50,000 healed, 3 duo combos, within 5 days | ★★★ Long |
 | By My Word: the Last Keep | a boss on Elite | the Golem Forge's last boss on Elite, flawless | ★★★★★ Short |
-| The Rift's Last | a guardian, a hero on low health | the sixth guardian at ascension 2, with a hero on low health | ★★★★★ Short |
-| The quest battles | 35 to 60% where they open | each tuned to its star band (most ★3, Karnok's Door ★4) | |
+| The quest battles | 35 to 60% where they open | each tuned to its star band (most ★3) | |
 | The hero tales | 30 to 50% (the owner's call) | stay as they are: ★4 Chain | |
 
 Old saves: a quest already taken keeps the goal it was taken with until it is handed in or dropped, so nothing in progress changes
@@ -221,7 +218,7 @@ rule gets its own tests (section 9).
 | **Named heroes barred** (`without: [...]`) | "Without Kwame: he is nursing a cold" | heroes fielded |
 | **A party count** (`exactly: n`, beside the old `most`) | "Exactly four heroes" | heroes fielded |
 
-**New rules for quest battles** (quest battles only; armies, the daily, the spire and the Calamity are untouched):
+**New rules for quest battles** (quest battles only; armies, the daily and the spire are untouched):
 
 - **Protect** (`protect: kind`): a guest fights on your side under the AI (a carter, a pilgrim, a goat), and the fight is lost if
   it falls.
@@ -234,7 +231,7 @@ Each is a small check inside `stepBattle`'s end test, or a start setting. Every 
 same; a test proves an army run is identical, tick for tick, before and after.
 
 **"Take me there"** reads `questPlace(q, m)`, a pure function in `src/sim/`. It returns the place for the first unfinished objective:
-an army on a tier (for a goal open to any army, the best army cleared that meets the tier), the daily, the Last Stand, the Calamity, or
+an army on a tier (for a goal open to any army, the best army cleared that meets the tier), the daily, or
 a quest battle's party screen with the cast locked. It also returns the rule to show on the party screen ("No ultimates in this
 fight", "Level 30 or lower"), and Auto-pick respects it. A test checks that every quest has a place at every point of a save where it is
 open. The new rules are written so that each one points at one place.
@@ -267,7 +264,6 @@ and 1,603 on days 181 to 365.
 | Chest shop | bronze 3, silver 8, gold 15 stones | bronze 1, silver 3, gold 6 (same prices and stock; the gear unchanged) | 3,080 → ~1,460 |
 | Spire chests | every climb's chests hold stones | stones only in the chests of a **new best** floor; re-climbs pay crowns and gear | 2,025 → ~300 |
 | Daily chest | 2 + a stone a bonus star | 1 + a stone a bonus star | 762 → ~460 |
-| Calamity clear | 3 stones a draw | 1 a draw; its chest halved | 672 → ~255 |
 | Quests | ~645 (mostly ★1-like quests) | priced by stars (below) | 645 → ~370 to 420 |
 | Codex entries | 1 a discovery | cut (the other worker's change) | 78 → 0 |
 | Achievements, first-clear and star chests, army drops | | unchanged | |
@@ -312,7 +308,7 @@ Eidolons already bound stay bound. A chain in progress keeps its current part, a
 
 ---
 
-## 6. The 85 new quests
+## 6. The 78 new quests
 
 These are sketched by theme. ★ is the stars; S, L, C and K are Short, Long, Chain and Campaign (parts in brackets). The opening is
 when it may be offered.
@@ -357,7 +353,6 @@ when it may be offered.
 | The Tinker's Toll | Orcs | 60 Orc kills | ★ | S |
 | The Pilgrim's Escort | Wildwood | quest battle: protect the pilgrim through 3 waves | ★★★ | S |
 | Salt for the Pass | Beasts | 3 Beast Packs bosses within 3 days | ★★ | L |
-| The Messenger's Relay | 3 armies | win a wave in the army, the daily and the Last Stand, the same day | ★★ | L |
 | The Hunter's Last Arrow | Beasts on Hard | the Boar King on Hard with only Marksman heroes | ★★★★ | S |
 | A Cart in the River | Labyrinth | quest battle: survive 90 seconds while the cart is hauled out | ★★★ | S |
 | The Long Way Round | 5 armies | 3-part chain: a wave in each of 5 armies, a boss flawless, a quest battle (race the flood) | ★★★ | C (3) |
@@ -385,32 +380,10 @@ when it may be offered.
 | --- | --- | --- | --- | --- |
 | The Border Survey | 3 armies | campaign of 5: a boss in three lands, a one-run clear, a survive battle at the border fort | ★★★ | K (5) |
 | The Tax Road | 4 armies | chain of 3: no-hire waves, a race battle against bandits, Hard boss | ★★★ | C (3) |
-| The Winter Muster | Hard tier | campaign of 6: three Hard clears, a streak of 3 dailies, Last Stand wave 20, the finale (protect the standard) | ★★★★ | K (6) |
+| The Winter Muster | Hard tier | campaign of 6: three Hard clears, a streak of 3 dailies, the finale (protect the standard) | ★★★★ | K (6) |
 | The Embassy | 6 armies | chain of 4: escort the envoy (protect), a spare battle (the envoy's guard must live), two flawless bosses | ★★★★ | C (4) |
 | The Second Coronation | Elite tier | campaign of 7 across the whole game's armies on Elite; the finale is a race against the usurper | ★★★★★ | K (7) |
-| The Last Keep Holds | Mythic tier | campaign of 8: the Mythic armies, the Calamity at ascension 3 and the Last Stand's throne room, no hearts | ★★★★★ | K (8) |
-
-### The Last Stand (6)
-
-| Quest | Opens | Goal | ★ | Len |
-| --- | --- | --- | --- | --- |
-| The Courtyard Watch | Last Stand | reach the library | ★ | S |
-| Hold Twice | Last Stand | hold the line twice in one run | ★★★ | S |
-| No Candle Wasted | Last Stand | the chapel with no spell cast | ★★★★ | S |
-| Thirty and Still Standing | Last Stand | wave 30 | ★★★★ | S |
-| The Throne Room, Unbent | Last Stand | the throne room having held every line | ★★★★★ | S |
-| The Night Rota | Last Stand | wave 15 on 3 days within a week | ★★★ | L |
-
-### The Calamity (6)
-
-| Quest | Opens | Goal | ★ | Len |
-| --- | --- | --- | --- | --- |
-| A Rift Is a Door | Calamity | the first guardian | ★★ | S |
-| Through the Crossings | Calamity | 4 crossings won with no hero falling | ★★★ | L |
-| The Deep Maps | Calamity | the fifth guardian | ★★★★ | S |
-| Ascend | Calamity cleared | a clear at ascension 1 | ★★★★ | L |
-| The Rift Choir | Ascension 1 | three objectives: 2 guardians, 10 duo combos, 1 five-hero combo | ★★★★ | L |
-| What Waits Under | Ascension 3 | campaign of 5 ending in a quest battle against a rift-born boss, no hearts | ★★★★★ | K (5) |
+| The Last Keep Holds | Mythic tier | campaign of 8: the Mythic armies, no hearts | ★★★★★ | K (8) |
 
 ### The daily (4)
 
@@ -440,9 +413,9 @@ when it may be offered.
 | A Box That Ticks | Golem boss | survive battle: 2 minutes as the box winds down | ★★★★ | S |
 | The Demon's Receipt | Demon Lord | three objectives: the Demon Lord on Hard, 100 Infernal kills, no spells | ★★★★ | L |
 
-### Long campaigns, new givers (12)
+### Long campaigns, new givers (11)
 
-These are twelve campaigns of 5 to 8 parts each (their parts count as quests in the spread above).
+These are eleven campaigns of 5 to 8 parts each (their parts count as quests in the spread above).
 
 | Campaign | Giver | Opens | Arc | ★ (rising) | Parts |
 | --- | --- | --- | --- | --- | --- |
@@ -454,12 +427,10 @@ These are twelve campaigns of 5 to 8 parts each (their parts count as quests in 
 | The Iron Choir | the forge-hand Edda again | Golems | the singing golems; finale: race the furnace | ★★★★ | 6 |
 | A Wedding at the Keep | Gwen | 5 armies | the guests, the cake, the ogre who was not invited | ★★ → ★★★★ | 7 |
 | The Night Market | Kiku | Yokai | the parade's market, one stall a night (streak parts) | ★★★ → ★★★★★ | 6 |
-| The Unfinished Map of the Rift | Ivy Penhallow | Calamity | every crossing charted; finale: the sixth guardian, no hearts | ★★★★ → ★★★★★ | 6 |
 | The Long Winter | the frost-bitten hunter | Elite tier | a winter that will not end, told across the snow lands | ★★★★ → ★★★★★ | 7 |
-| The Siege That Never Ended | Master Fenwick | Last Stand wave 30 | the keep's oldest siege, replayed | ★★★★★ | 6 |
 | The Ninth King | the Crown | Mythic tier | the king before the first king | ★★★★★ | 8 |
 
-That is 12 + 10 + 8 + 12 + 6 + 6 + 6 + 4 + 4 + 5 = **73 quests**, plus **12 campaigns**: **85 new entries** in all, about 140 new parts
+That is 12 + 10 + 8 + 12 + 6 + 6 + 4 + 4 + 5 = **67 quests**, plus **11 campaigns**: **78 new entries** in all, about 140 new parts
 counted singly. Every one goes through the owner's rule (no quest is offered until the heroes it needs are owned), and the starter
 packs see quests from both packs.
 
@@ -491,11 +462,11 @@ packs see quests from both packs.
 | Batch | What | Tests |
 | --- | --- | --- |
 | **Q1. Stars and the probe** | `stars`, `length` on every quest; `starEstimate`; a save-like probe (talents, gear and relics from the level-pace saves, the opening level by need) for `npm run quest-stars`; stars and tags on the board, card, log and chip; sort and filter | every quest has stars 1-5 and a length; authored stars within one of the estimate; the spread at every save stage; screenshots |
-| **Q2. The stone cut** | the shop, the spire's new-best rule, the daily chest, the Calamity's draws; `questPay(stars, length)` re-prices every quest; the pace tool gains the per-source ledger and quests | shop contents; spire stones only on a new best (a re-climb pays none); daily and Calamity stones; quest pay matches the table; pace bands (the 5th hero in the first session; the 35th not before day 250); `summon-stones` tests updated to the owner-approved numbers |
+| **Q2. The stone cut** | the shop, the spire's new-best rule, the daily chest; `questPay(stars, length)` re-prices every quest; the pace tool gains the per-source ledger and quests | shop contents; spire stones only on a new best (a re-climb pays none); daily stones; quest pay matches the table; pace bands (the 5th hero in the first session; the 35th not before day 250); `summon-stones` tests updated to the owner-approved numbers |
 | **Q3. The new goal rules** | `goals`, `ordered`, `oneRun`, `noHeart`, `within`, `streak`, `noUlts`, `noHires`, `levelCap`, `benchBest`, `without`, `exactly`; failing and returning; `questPlace` | each rule counts and refuses correctly; a one-run quest resets when its run ends; a time-limited quest fails on day N+1 and returns after its cooldown; streak breaks; old saves keep their goals; every quest has a place |
 | **Q4. Retune the 149** | new goals and riders, stories kept; the battles' `ease` to their bands; the tales untouched | spread targets met; old-save goal version; the quest-content tests updated (shape cap, spread) |
 | **Q5. Quest battle rules** | protect (guest units), survive, race, spare, mutators | each rule's win and loss; army runs identical tick for tick with the rules unset |
-| **Q6 to Q8. The 85 new quests** | Q6 the short ones and the bounties (about 30), Q7 the chains and patrons (about 30), Q8 the campaigns and their finale battles (about 25) | the data whole, British spelling, words not repeated, the owner's rule, stars within the estimate, every battle rated in its band |
+| **Q6 to Q8. The 78 new quests** | Q6 the short ones and the bounties (about 30), Q7 the chains and patrons (about 30), Q8 the campaigns and their finale battles (about 25) | the data whole, British spelling, words not repeated, the owner's rule, stars within the estimate, every battle rated in its band |
 | **Q9. The Eidolon chains** (if the owner says so) | 5 to 6 parts each, the trials to ★5 | every chain still completable from both starter packs; trial rates in band |
 
 Every batch runs `npm run typecheck`, the quest tests and `npm run web`. The page batches also get screenshots at the three phone sizes,

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 const port = process.argv[2] || '8000';
 const url = `http://127.0.0.1:${port}`;
-const TIPS = 'home,deploy,fight,mana,skill,summon,crowns,calamity,tower,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',');
+const TIPS = 'home,deploy,fight,mana,skill,summon,crowns,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',');
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const results = [];
 try {

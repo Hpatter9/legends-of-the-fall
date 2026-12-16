@@ -1,0 +1,275 @@
+/* QUEST-BOARD (docs/notes/quest-board.md): the quest board's page, inside the standard ornate sheet: the owner's painted village notice board
+   with six papers nailed to it, each the owner's painting of its kind (sealed until read, open once taken up), a paper read full size, the
+   seal, the nail and its flag, the stamp's frame and the scraps a torn paper leaves (art-source/quest-board/, packed by
+   tools/quest-board/pack.py; src/questBoardArtData.ts places them). The board never scrolls. */
+
+#questBoard .om { height: 92%; }
+#questBoard .omBody.qbBody { flex: 1; min-height: 0; overflow: hidden; position: relative; display: flex; padding: 6px 8px 8px; }
+
+/* the board: the painting, filling the body (stretched a little to its shape); the papers hang on its plank panel (`.qbCork`, placed by
+   the panel's shares from the art data) */
+.qbBoard {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: url(ui/quest-board/board.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  transition: transform 0.12s;
+  isolation: isolate;
+}
+.qbBoard.thump { transform: translateY(2px) scale(0.997); }
+.qbCork { position: absolute; }
+.qbBoard.under .qbCork { filter: brightness(0.75); }
+.qbCork > .qbPaper, .qbCork > .qbEmpty { z-index: 2; }
+
+/* a paper on the board: its painting, the words over its plain room, its nail */
+.qbPaper {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% 8%;
+  color: #2a1a0a;
+  font-family: 'IM Fell English', Georgia, serif;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.qbPaper:active { transform: rotate(var(--tilt, 0deg)) translateY(1px) scale(0.985); }
+.qbPaper:focus-visible { outline: 2px solid #f2dc9f; outline-offset: 2px; }
+.qbArt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.qbFace {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 2px;
+  box-sizing: border-box;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.qbPaper .qbTitle, .qbHalf .qbTitle {
+  font-style: italic;
+  font-weight: 400;
+  font-size: min(13px, 22cqw);
+  line-height: 1.06;
+  color: #24150a;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.qbPaper .qbGiver { font-size: 10.5px; opacity: 0.78; }
+.qbPaper .qbWanted, .qbSheet .qbWanted {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: min(10px, 12cqw);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #4a2a10;
+  margin: 0;
+}
+
+/* the iron nail and its cloth flag (the owner's paintings), at a point of the paper; the flag hangs to the nail's right */
+.qbNail { position: absolute; width: 13px; height: auto; transform: translate(-50%, -62%); z-index: 3; pointer-events: none; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.5)); }
+.qbFlag { position: absolute; width: 19px; height: auto; transform: translate(-2px, -78%); z-index: 3; pointer-events: none; }
+
+/* the two states, plain at a glance (the owner's ask, "a way to tell if you've looked at it"): sealed (its painting closed its kind's way),
+   a little dim, a soft glow and a "! New" tag, no progress; taken up (its painting open), full colour, the seal broken, the flag on the
+   nail, its progress in ink */
+.qbPaper.s-unread { filter: brightness(0.8) saturate(0.7) drop-shadow(0 0 5px rgba(255, 206, 120, 0.75)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55)); animation: qbUnreadGlow 2.4s ease-in-out infinite; }
+@keyframes qbUnreadGlow { 50% { filter: brightness(0.86) saturate(0.74) drop-shadow(0 0 11px rgba(255, 216, 140, 0.95)) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55)); } }
+.qbNewTag {
+  position: absolute;
+  bottom: -3%;
+  left: -4px;
+  padding: 1px 6px;
+  background: linear-gradient(180deg, #c8352a, #8e1b14);
+  color: #fff3d6;
+  font: 700 10.5px/15px var(--body);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  transform: rotate(-7deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  z-index: 4;
+}
+/* the wax seal: a cell of the painted strip (whole, cracked, broken), centred on its point */
+.qbSeal {
+  position: absolute;
+  width: 22%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: url(ui/quest-board/seal.webp) 0 0 / 300% 100% no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+.qbPaper .qbSeal { width: 20%; }
+.qbSeal.c1 { background-position: 50% 0; }
+.qbSeal.c2 { background-position: 100% 0; }
+.qbSheet .qbSeal { width: 13%; }
+/* as a paper is first taken up: its whole seal cracks, breaks, and goes with the sealed painting */
+.qbSeal.cracking { animation: qbCrack 0.62s steps(1, end) both, qbGone 0.3s 0.62s ease-out both; z-index: 3; }
+@keyframes qbCrack { 0% { background-position: 0 0; } 40% { background-position: 50% 0; } 75% { background-position: 100% 0; } 100% { background-position: 100% 0; } }
+@keyframes qbGone { to { opacity: 0; transform: translate(-50%, -50%) scale(1.15); } }
+/* taken up: how far it is, written in ink with a little bar */
+.qbInk { display: flex; align-items: center; gap: 4px; color: #24180a; font: italic 12px 'IM Fell English', Georgia, serif; }
+.qbInk b { font-weight: 400; }
+.qbInkBar { position: relative; display: block; width: 32px; height: 3px; background: rgba(60, 40, 20, 0.22); border-radius: 2px; overflow: hidden; }
+.qbInkBar i { position: absolute; left: 0; top: 0; bottom: 0; background: #2b1d0c; }
+/* a paper stamped: its title moves up and the stamp covers the lower part cleanly (the giver is read on the paper itself) */
+.qbPaper.s-complete .qbFace { justify-content: flex-start; padding-top: 4%; }
+.qbPaper.s-complete .qbGiver { visibility: hidden; }
+/* (a paper taken up keeps its room for the title and its ink: the giver is read on the paper itself) */
+.qbPaper.s-going .qbGiver { display: none; }
+.qbPaper.s-complete .qbSeal { display: none; }
+
+/* the stamp: the painted frame (its inside left empty), the word written in it in the game's letters, in the stamp's red */
+.qbStamp {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 82%;
+  aspect-ratio: 640 / 240;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  background: url(ui/quest-board/stamp.webp) center / 100% 100% no-repeat;
+  font-style: normal;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 3;
+}
+.qbStamp b { color: #ad231b; font: 900 11px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.qbSheet .qbStamp { width: 40%; left: 73%; top: auto; bottom: 3%; transform: translate(-50%, 0) rotate(-12deg); }
+.qbSheet .qbStamp b { font-size: 18px; }
+.qbPaper .qbStamp.landing { animation: qbStampLand 0.3s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+@keyframes qbStampLand {
+  from { transform: translate(-50%, -50%) rotate(-24deg) scale(2.6); opacity: 0; }
+  to { transform: translate(-50%, -50%) rotate(-14deg) scale(1); opacity: 0.9; }
+}
+
+/* a paper pinned up as the board opens */
+.qbPaper.pinning { animation: qbPinUp 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.1) both; }
+@keyframes qbPinUp {
+  from { transform: translateY(-22px) rotate(calc(var(--tilt, 0deg) * 2.5)) scale(1.06); opacity: 0; }
+  to { transform: rotate(var(--tilt, 0deg)); opacity: 1; }
+}
+
+/* an empty place: a paper torn down leaves its nail and a scrap of itself (a cell of the painted scraps strip) */
+.qbEmpty { position: absolute; pointer-events: none; }
+.qbScrap {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 40%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -12%);
+  background: url(ui/quest-board/scraps.webp) 0 0 / 400% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+.qbScrap.s1 { background-position: 33.333% 0; }
+.qbScrap.s2 { background-position: 66.667% 0; }
+.qbScrap.s3 { background-position: 100% 0; }
+
+/* the tear: the paper rips in two and its halves fall away */
+.qbRip { position: absolute; transform: rotate(var(--tilt, 0deg)); pointer-events: none; z-index: 4; }
+.qbHalf { position: absolute; inset: 0; overflow: hidden; color: #2a1a0a; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); font-family: 'IM Fell English', Georgia, serif; text-align: center; }
+.qbHalf.l { clip-path: polygon(0 0, 52% 0, 47% 14%, 55% 30%, 46% 47%, 54% 63%, 45% 80%, 52% 100%, 0 100%); animation: qbFallL 0.62s 0.22s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.qbHalf.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 45% 80%, 54% 63%, 46% 47%, 55% 30%, 47% 14%); animation: qbFallR 0.62s 0.22s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.qbRip > .qbStamp { animation: qbStampGo 0.3s 0.22s both; }
+@keyframes qbFallL { to { transform: translate(-34px, 90px) rotate(-22deg); opacity: 0; } }
+@keyframes qbFallR { to { transform: translate(30px, 104px) rotate(19deg); opacity: 0; } }
+@keyframes qbStampGo { to { opacity: 0; } }
+
+/* a paper read: taken off the board and held up to the eye, full size: its painting, the words in quill ink over its plain room */
+.qbRead { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(12, 9, 5, 0.5); z-index: 5; }
+.qbRead[hidden] { display: none; }
+.qbSheet {
+  position: relative;
+  color: #2a1a0a;
+  font-family: 'IM Fell English', Georgia, serif;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.7)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.qbSheet .qbWords { color: #2a1a0a; text-shadow: 0 0 0.6px rgba(42, 26, 10, 0.6); }
+/* the moment a paper is taken up: it unfolds, its sealed painting giving way to the open one, its seal cracks, and it says it counts now */
+.qbSheet.takingUp { transform-origin: 50% 0; animation: qbUnfold 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes qbUnfold {
+  0% { transform: perspective(900px) rotateX(-78deg) scaleY(0.55); filter: brightness(0.7); }
+  60% { transform: perspective(900px) rotateX(8deg) scaleY(1.02); filter: brightness(1); }
+  100% { transform: none; }
+}
+.qbArt.was { animation: qbGoneArt 0.45s 0.5s ease-out both; z-index: 1; }
+@keyframes qbGoneArt { to { opacity: 0; } }
+.qbTaken {
+  align-self: center;
+  padding: 2px 10px;
+  border: 1.5px solid #3d7a32;
+  border-radius: 3px;
+  color: #2f6a26;
+  font-style: italic;
+  font-size: 0.9em;
+  animation: qbTakenIn 0.4s 0.6s ease-out both;
+}
+@keyframes qbTakenIn { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
+.qbSheet.lifting { animation: qbLift 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes qbLift {
+  from { transform: translate(var(--fromX, 0), var(--fromY, 0)) scale(var(--fromS, 0.3)) rotate(var(--tilt, 0deg)); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+.qbWords {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: calc(5px * var(--fit, 1));
+  overflow: hidden;
+  font-size: calc(15px * var(--fit, 1));
+  line-height: 1.2;
+  z-index: 2;
+}
+.qbWords p, .qbWords ul, .qbWords h3 { margin: 0; }
+.qbSheet .qbWanted { text-align: center; font-size: calc(24px * var(--fit, 1)); }
+.qbSheet .qbTitle { font-style: italic; font-weight: 400; font-size: calc(24px * var(--fit, 1)); line-height: 1.05; text-align: center; color: #2b1c0a; }
+.qbFrom { text-align: center; font-style: italic; font-size: 0.86em; opacity: 0.8; padding-bottom: 3px; border-bottom: 1px solid rgba(90, 60, 25, 0.35); }
+.qbSaid { font-style: italic; color: #4b371c; }
+.qbTask { font-size: 1.05em; }
+.qbSteps { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.92em; }
+.qbSteps li.ok { color: #2f5a22; }
+.qbRules { font-size: 0.86em; color: #5a4524; font-style: italic; }
+.qbDays { font-size: 0.86em; color: #6a3412; }
+.qbDays.last { color: #a3221a; }
+.qbFoot { margin-top: auto; padding-top: 4px; border-top: 1px dashed rgba(90, 60, 25, 0.5); display: flex; flex-direction: column; gap: 2px; }
+.qbReward { color: #2f4a17; }
+.qbProgress { font-size: 0.92em; color: #4a3a22; }
+.qbTrack {
+  align-self: center;
+  margin-top: 2px;
+  padding: 4px 10px;
+  min-height: 30px;
+  border: 1px solid #8a6a3a;
+  border-radius: 14px;
+  background: rgba(255, 240, 200, 0.45);
+  color: #4a3416;
+  font: 600 12px var(--body);
+}
+.qbTrack.on { background: #5a7a3a; color: #f6edd4; border-color: #3d5a24; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qbPaper.pinning, .qbStamp.landing, .qbSheet.lifting, .qbHalf, .qbRip > .qbStamp, .qbPaper.s-unread, .qbSheet.takingUp, .qbTaken, .qbSeal.cracking, .qbArt.was { animation: none; }
+  .qbArt.was, .qbSeal.cracking { display: none; }
+  .qbBoard { transition: none; }
+}
+/* QUEST-DAILY: an empty place's quiet line, burnt into the planks: no card, the board's own look (dark ink in the wood, a pale edge
+   below it as the grain catches the light) */
+.qbTomorrow {
+  position: absolute; left: 6%; right: 6%; top: 50%; transform: translateY(-50%);
+  text-align: center; font: italic 700 13px/1.25 var(--display); letter-spacing: 0.02em;
+  color: rgba(26, 15, 6, 0.95); text-shadow: 0 1px 0 rgba(255, 222, 170, 0.5), 0 0 6px rgba(255, 210, 150, 0.25);
+}
+.qbEmpty.torn .qbTomorrow { top: 66%; }

@@ -16,8 +16,7 @@ Two rules hold throughout:
 
 **The owner's pace** (what "re-measured" means below): Normal of each army is for its level (1, 5, 8, 12 ... 32); a favourite hero is
 level 30 about day 4, 45 about day 43, 65 about day 95, 100 about day 164 (`npm run level-pace`); the final armies are not clearable
-before all the first army's stars (`army-pace.md`); Mythic at level 100 is 3 to 4 tries on the last armies (`difficulty.md`); the
-Calamity's greedy bot fells each map's boss at about 84 / 83 / 65 / 45 / 35 / 16% (`calamity.md`). Every batch that touches a fight or a
+before all the first army's stars (`army-pace.md`); Mythic at level 100 is 3 to 4 tries on the last armies (`difficulty.md`). Every batch that touches a fight or a
 reward re-runs the tool that owns the number and keeps it in its band, or reports the change to the owner.
 
 ---
@@ -78,8 +77,8 @@ The Treasury and Stable get no room in the first pass: their numbers are what th
 - Most rooms are convenience or choice and add no power. Three do add some: Patchwork, Last Rites and Master's Mark. They are measured
   with `node tools/army-pace/run.mjs` on the climb's castle (the tool already builds the castle a player has at each level) with and
   without the room. The bar: no army's mean tries at its level falls by more than one, and Mythic at 100 stays 3 to 4 tries.
-- The spire and the Calamity start heroes at level 1 with nothing worn, and their foes answer the castle (`CASTLE_ANSWER`). Rooms do not
-  enter those modes, except the Chapel's Vigil and the Library's Archive, which are knowledge or a choice, not strength.
+- The spire starts heroes at level 1 with nothing worn, and their foes answer the castle (`CASTLE_ANSWER`). Rooms do not
+  enter that mode, except the Chapel's Vigil and the Library's Archive, which are knowledge or a choice, not strength.
 
 ### Art
 
@@ -145,8 +144,8 @@ A point a won wave, so level 2 takes a few runs and level 5 about two months of 
 - `src/sim/bonds.ts` (pure): `KINDRED` and `RIVALS` lists, `bondLevel(points, kindred)`, `noteBonds(meta, battle)` (from `settleRun`, as
   `noteFoes` is), `applyBonds(b, snapshot)` at fight start, fixed into `b.bonds`, read by small hooks (attack, charge, the cover).
 - The run takes a snapshot of the bond levels at its start (`Run.bonds`), as it does the castle, so a run's fights stay the same.
-- Bonds count in the armies and the Last Stand. They do not count in the daily (everyone plays the same five), the spire or the
-  Calamity (which start bare). Bond points are earned only where bonds count.
+- Bonds count in the armies. They do not count in the daily (everyone plays the same five) or the spire
+  (which starts bare). Bond points are earned only where bonds count.
 - Sparring Yard (Barracks room): `Meta.sparring` sets two heroes to spar for 8 hours for 5 points, one pair at a time.
 
 ### The page
@@ -273,85 +272,10 @@ change the foes. So a ranged party picks heights, a party that dislikes water av
 
 ---
 
-## 6. The Calamity as a longer journey
+## 6. (withdrawn)
 
-### What is there now
-
-The Calamity is already a branching journey: six maps (lands) of six to eight floors, each with fights, elites, shops, chests,
-mysteries, a recruit camp, a campfire and a boss, fog that lifts along the road, ascension levels, one hero at the start and up to ten
-hired. The Rift Sanctuary between fights is a ring of rifts, one per offer. What it lacks is **choices that carry over**: today a
-mystery or a campfire pays now and is forgotten, the lands always come in the same order, and nothing from map 1 matters on map 5.
-
-### How it plays
-
-- **Three acts of two lands.** The six maps are grouped as Act I, II and III. An act ends with its second boss, a short act scene, and the
-  **Crossroads**.
-- **The Crossroads.** After Acts I and II the Sanctuary's ring shows three rifts, each a land the party could cross next, drawn from the
-  lands not yet crossed. Each rift shows the land, its boss's name and its **omen** (what the land gives and takes: "The Burning Sands:
-  shops sell a fourth ware; campfires heal half"). The order of the lands, and so of the bosses, becomes the player's.
-  A boss's strength follows its place in the journey (map 1 to 6), not its name, so any order is as hard as any other.
-- **Oaths** (carry over to the end of the run). Mysteries and campfires sometimes offer an oath: a lasting rule with a cost and a gift.
-  "Oath of the Lantern: the party sees one more floor of fog; foes on elite floors are 10% stronger." A run holds at most three oaths;
-  a fourth replaces one. Oaths sit on a banner in the Sanctuary.
-- **Scars.** Some mysteries offer gold or a relic for a scar on a hero (−10% health for the rest of the run), a choice shown up front.
-- **Travellers.** Three named travellers (a pilgrim, a deserter, a cartographer) can be met on a mystery floor in Act I. What the party did
-  for them is kept, and they return once in Act II or III: a free hire, a map of the next land with its fog lifted, or a trap if they
-  were wronged. A small story through the run, no new combat.
-- **Provisions.** A run carries provisions (start 3, at most 6); a campfire's rest costs one, and a shop sells them. A party with none can
-  still rest at half. It turns "rest or push on" into a choice that spans acts.
-
-### Data and saves
-
-- The Calamity run (its own save slot, `tower-reset.md`) gains `cal.route: number[]` (the land chosen at each crossroads), `cal.oaths:
-  string[]`, `cal.scars: Record<string, number>`, `cal.travellers: Record<string, 'helped' | 'wronged'>`, `cal.provisions: number`. All
-  optional; a run saved before loads as Act-less with the fixed order, provisions 3, no oaths.
-- `calamityMap(seed, map)` stays the generator of a map's floors. `landAt(run, act)` maps the journey's position to a land (`route` or the
-  fixed order). The foe scale already reads the map number; it reads the position instead. `calBossBoost` reads the position too.
-- Oaths, travellers and the crossroads draw from their own side streams (a new salt for each system), so the
-  floors and fights of a seed stay as they are.
-- `src/sim/calJourney.ts` (pure): oaths' table, the crossroads draw, travellers' rules, provisions.
-
-### The page
-
-- **Crossroads:** the Sanctuary already turns a ring of rifts; at a crossroads each rift is a land, and its card (the cards that rise from
-  the bottom) carries the land's name, its boss, its omen in two lines. Tap a rift or its card to choose, a second tap to go.
-- **Oath banner:** three small pennants at the top of the Sanctuary under the map line; tap one for its words. A new oath offered shows
-  the three held and asks which to drop when full.
-- **Act scene:** a three-line scene at the end of each act with the cinematics player (the run's lead hero and the boss's land).
-- **Map:** the act number joins the board line: "Act II · Map 3/6 · The Thornwood".
-- All at 393 x 852 first; the Sanctuary's cards already fit 360 px.
-
-### Balance
-
-- The greedy bot learns to choose: at a crossroads it takes the first rift, it takes an oath when the gift's line is a stat and declines
-  otherwise, it rests while it has provisions. Then `npm run balance -- --no-tables --calamity --attempts 600` must hold the shares felling
-  each position's boss near 84 / 83 / 65 / 45 / 35 / 16. Oath costs are tuned until a bot that takes every oath is within two points of one
-  that takes none at each boss.
-- Ascension levels stack as before and are re-measured at 1, 5 and 10.
-
-### Art
-
-- None for lands, bosses or rifts (all exist). Pennants for oaths from the packs' banner sheets. Three travellers from the heroes' layered
-  sprite kits (a pilgrim, a deserter, a cartographer: body, outfit, helm) as the class heroes were made, idle only. A provisions icon (a
-  sack) from the item sheets.
-
-### Build plan
-
-1. **Acts and position.** `landAt`, the foe scale and boss boost by position, the act line. With the fixed order nothing changes; test
-  that a fixed-order run is the same fight for fight as before.
-2. **Crossroads.** The draw and the Sanctuary's land rifts. Tests: never offers a crossed land; the boss's strength follows position.
-3. **Provisions and oaths.** Tests: rest costs one; a fourth oath replaces one; each oath's rule. Re-measure with the bot.
-4. **Travellers and scars.** Tests: a traveller returns at most once and only if met; a scar ends with the run.
-5. **Act scenes.**
-
-### Questions
-
-- **Q6.1** Three acts of two maps, or keep six maps and add the crossroads after every map? *Recommendation:* three acts: two crossroads
-  are real choices, five would be routine, and acts give natural places to stop on a phone.
-- **Q6.2** Should the land order be free, or should the last land always be the Hollow Heart (Karnok)? *Recommendation:* Karnok always last:
-  he is the Calamity's name and its ending scene is his.
-- **Q6.3** Make the journey longer (more maps), or deeper at the same length? *Recommendation:* the same length. A full clear is already
-  long on a phone; depth comes from the choices.
+The sixth idea made a longer journey of a map mode since removed from the game (`calamity-gone.md`); its section, build plan and
+questions went with it.
 
 ---
 
@@ -359,8 +283,8 @@ mystery or a campfire pays now and is forgotten, the lands always come in the sa
 
 ### How it plays
 
-- **Every boss has a weakness**: the 25 bosses that have signature attacks in `bossAttacks.ts` (the armies' mid and final bosses, the
-  Wildwood's three, the Calamity's six guardians). It is a rule of the fight that is always there,
+- **Every boss has a weakness**: the 19 bosses that have signature attacks in `bossAttacks.ts` (the armies' mid and final bosses and the
+  Wildwood's three). It is a rule of the fight that is always there,
   whether the player knows it or not, and that the player can use through what they control: who is placed, where, and when the king's
   spells fall. Examples:
   - **Orc Warlord:** his slam's wind-up can be broken by a stun or shove landed during the warning: the slam is lost and he is dazed 2 s.
@@ -401,7 +325,7 @@ mystery or a campfire pays now and is forgotten, the lands always come in the sa
 
 - A weakness is always in the rules, so it changes fights for players who never learn it (a stun can break the Warlord's slam by chance).
   First step: every boss wave's win rate re-measured with the bot that does not seek weaknesses (`npm run balance` with the boss waves,
-  and `army-pace` for the armies, the Calamity bot for its guardians). Where a rate rises more than three points, the boss's hp is raised
+  and `army-pace` for the armies). Where a rate rises more than three points, the boss's hp is raised
   to hold it.
 - Second: a bot that seeks the weakness (places the counter heroes, times a spell) must clear the boss wave about as often as one tier
   easier. That is the size of the edge knowing gives; a weakness that does more is softened.
@@ -410,11 +334,11 @@ mystery or a campfire pays now and is forgotten, the lands always come in the sa
 ### Art
 
 - The crack badge and the flourish: a crack from the packs' fx sheets, tinted gold. The trophies on the castle wall: the packs' item sheets
-  (horns, skulls, banners), 25 small pictures; any missing made with PixelLab from pack pieces. No new boss art.
+  (horns, skulls, banners), 19 small pictures; any missing made with PixelLab from pack pieces. No new boss art.
 
 ### Build plan
 
-1. **Rule shapes and the first six bosses** (the first two armies and the first Calamity map). `weakness.ts`, hooks, `b.exploited`. Tests:
+1. **Rule shapes and the first six bosses** (the first two armies). `weakness.ts`, hooks, `b.exploited`. Tests:
   each weakness fires on its condition and not otherwise; the fight is deterministic; re-measure those waves.
 2. **Learning.** Clues by loss and codex, `Meta.weak`, the codex block. Tests: a loss adds one clue up to three; the codex counts.
 3. **Marks and trophies.** Tests: a mark once per tier; only with an exploit and a win.
@@ -457,7 +381,7 @@ mystery or a campfire pays now and is forgotten, the lands always come in the sa
   `taughtRow`, and `LEGACY` (the 45 perks). Perks are fixed into the fight at start through the same boost path as talents.
 - A retired hero is left out of `party` and the party picker shows them as "In the Hall". The run's snapshot (as for bonds) keeps the
   mentors at run start.
-- Perks count where talents count (armies, Last Stand), not in the daily, spire or Calamity.
+- Perks count where talents count (armies), not in the daily or spire.
 
 ### The page
 
@@ -512,11 +436,9 @@ The castle's rooms are the doors, and bosses and march orders reuse the most of 
 | 4 | 3.3, 3.4 (Smithy, Library, Chapel, Mage Tower rooms) | After the gear design settles wear and repair prices |
 | 5 | 4.1 to 4.3 (bonds and rivals) | Needs the formations design's word on adjacency |
 | 6 | 8.1 to 8.3 (legacy) + Hall rooms | Needs a few players at level 60 to matter |
-| 7 | 6.1 to 6.4 (the Calamity journey) | The largest; does not block anything |
-| 8 | Scenes for 4, 6 and 8; 5.4 routes; 7.4 the other bosses | Writing and content, in batches |
+| 7 | Scenes for 4 and 8; 5.4 routes; 7.4 the other bosses | Writing and content, in batches |
 
-Each batch: `npm run typecheck`, `npm run web`, the batch's own tests (`npm test -- rooms`, `bonds`, `march`, `weakness`, `legacy`,
-`calamity`), shots of changed pages at 393x852, 360x780 and 412x915, the pace tool that owns the touched number, and a note in
+Each batch: `npm run typecheck`, `npm run web`, the batch's own tests (`npm test -- rooms`, `bonds`, `march`, `weakness`, `legacy`), shots of changed pages at 393x852, 360x780 and 412x915, the pace tool that owns the touched number, and a note in
 `docs/notes/`.
 
 ## Where these touch the other two designs
@@ -524,7 +446,7 @@ Each batch: `npm run typecheck`, `npm run web`, the batch's own tests (`npm test
 - **Gear, runes and the economy:**
   - The Smithy's rooms (Field Anvil, Patchwork, Master's Mark) are about wear and repair; the gear design owns wear, repair prices and any
     new crafting. These rooms should take the gear design's prices and must not add crafting of their own.
-  - Every new reward (cursed x1.4, night chest roll, trophy drops, Hunter's marks milestone, act and traveller rewards) should take its
+  - Every new reward (cursed x1.4, night chest roll, trophy drops, Hunter's marks milestone) should take its
     values from the economy design's tables, so crowns and drops are budgeted in one place.
   - The Library's Scriptorium changes who can read a book; if the economy design changes books' supply, the two must agree.
   - Retired heroes' gear goes back to the stash; if runes are bound to heroes, the gear design decides whether runes go with it.
@@ -550,9 +472,6 @@ Each batch: `npm run typecheck`, `npm run web`, the batch's own tests (`npm test
 | Q5.1 | One modifier a run, or two at Mythic? | One |
 | Q5.2 | Do cursed tiers count for stars? | Stars as usual; cursed earns its own laurel |
 | Q5.3 | A daily modifier of the day? | Yes, later |
-| Q6.1 | Three acts of two, or a crossroads after every map? | Three acts |
-| Q6.2 | Free land order, or Karnok always last? | Karnok always last |
-| Q6.3 | Longer, or deeper at the same length? | Same length, deeper |
 | Q7.1 | Does a weakness exist before it is known? | Yes |
 | Q7.2 | Stars or drops for exploiting? | Hunter's marks and a trophy drop, not stars |
 | Q7.3 | One weakness per boss or per form? | Per boss |

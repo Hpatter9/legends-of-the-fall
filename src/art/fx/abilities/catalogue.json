@@ -1155,8 +1155,8 @@
     "cell": 3
   },
   {
-    "id": "skill:Saint\u2019s Spear",
-    "name": "Saint\u2019s Spear",
+    "id": "skill:Saint’s Spear",
+    "name": "Saint’s Spear",
     "motif": "a golden spear of light streaming a feathered trail",
     "atlas": 11,
     "cell": 4
@@ -1419,5 +1419,320 @@
     "motif": "violet shards of a shattered future spun round a cracked web of light",
     "atlas": 13,
     "cell": 9
+  },
+  {
+    "id": "spell:shieldBash",
+    "name": "Shield Bash",
+    "motif": "a round iron shield driven forward in a burst of earthen shock",
+    "atlas": 14,
+    "cell": 0
+  },
+  {
+    "id": "spell:spearThrow",
+    "name": "Spear Throw",
+    "motif": "a long bronze spear flying on a dust trail",
+    "atlas": 14,
+    "cell": 1
+  },
+  {
+    "id": "spell:pikeWall",
+    "name": "Pike Wall",
+    "motif": "a row of sharpened pikes rising from the ground in a palisade",
+    "atlas": 14,
+    "cell": 2
+  },
+  {
+    "id": "spell:ironSkin",
+    "name": "Iron Skin",
+    "motif": "an iron halo hardening round a guarded body",
+    "atlas": 14,
+    "cell": 3
+  },
+  {
+    "id": "spell:unbroken",
+    "name": "Unbroken",
+    "motif": "a six-pointed earthen sigil holding a cross of steadfast light",
+    "atlas": 14,
+    "cell": 4
+  },
+  {
+    "id": "spell:ember",
+    "name": "Ember",
+    "motif": "a single ember streaking on a trail of flame",
+    "atlas": 14,
+    "cell": 5
+  },
+  {
+    "id": "spell:hearthfire",
+    "name": "Hearthfire",
+    "motif": "warm motes of hearth fire rising round a ring of firelight",
+    "atlas": 14,
+    "cell": 6
+  },
+  {
+    "id": "spell:cinders",
+    "name": "Cinders",
+    "motif": "a scatter of glowing cinders raining down",
+    "atlas": 14,
+    "cell": 7
+  },
+  {
+    "id": "spell:flameLeap",
+    "name": "Flame Leap",
+    "motif": "a portal of fire torn open with a ring of flame bursting out",
+    "atlas": 14,
+    "cell": 8
+  },
+  {
+    "id": "spell:phoenix",
+    "name": "Phoenix Ash",
+    "motif": "fiery souls rising from ash as a pillar of flame",
+    "atlas": 14,
+    "cell": 9
+  },
+  {
+    "id": "spell:inferno",
+    "name": "Inferno",
+    "motif": "cracked ground splitting into a geyser of fire",
+    "atlas": 14,
+    "cell": 10
+  },
+  {
+    "id": "spell:heatHaze",
+    "name": "Heat Haze",
+    "motif": "a shimmering veil of heat spiralling upward",
+    "atlas": 14,
+    "cell": 11
+  },
+  {
+    "id": "spell:sunspark",
+    "name": "Sunspark",
+    "motif": "bright sparks of sunlight scattering in golden motes",
+    "atlas": 14,
+    "cell": 12
+  },
+  {
+    "id": "spell:viperStrike",
+    "name": "Viper Strike",
+    "motif": "a venomous green trail ending in a fanged bite of light",
+    "atlas": 14,
+    "cell": 13
+  },
+  {
+    "id": "spell:radiance",
+    "name": "Radiance",
+    "motif": "a golden nova of radiance with tongues of holy light",
+    "atlas": 14,
+    "cell": 14
+  },
+  {
+    "id": "spell:dawn",
+    "name": "Dawn",
+    "motif": "a broad shaft of dawn light lifting pale souls",
+    "atlas": 14,
+    "cell": 15
+  },
+  {
+    "id": "spell:iceShard",
+    "name": "Ice Shard",
+    "motif": "a frozen shard thrown on a frost trail, shattering",
+    "atlas": 15,
+    "cell": 0
+  },
+  {
+    "id": "spell:frostArmour",
+    "name": "Frost Armour",
+    "motif": "a dome of frost armour with ice crystals growing on it",
+    "atlas": 15,
+    "cell": 1
+  },
+  {
+    "id": "spell:hail",
+    "name": "Hail",
+    "motif": "hailstones falling in a cold sheet and bouncing",
+    "atlas": 15,
+    "cell": 2
+  },
+  {
+    "id": "spell:mendingFrost",
+    "name": "Mending Frost",
+    "motif": "pale blue motes mending under a halo of frost",
+    "atlas": 15,
+    "cell": 3
+  },
+  {
+    "id": "spell:glacier",
+    "name": "Glacier",
+    "motif": "a slab of glacier ice laid flat with frozen rings",
+    "atlas": 15,
+    "cell": 4
+  },
+  {
+    "id": "spell:absoluteZero",
+    "name": "Absolute Zero",
+    "motif": "a freezing vortex leaving still clouds of frost",
+    "atlas": 15,
+    "cell": 5
+  },
+  {
+    "id": "spell:spark",
+    "name": "Spark",
+    "motif": "a crackling arc of lightning crossing in a bright x",
+    "atlas": 15,
+    "cell": 6
+  },
+  {
+    "id": "spell:squall",
+    "name": "Squall",
+    "motif": "a squall of rain spiralling round a body",
+    "atlas": 15,
+    "cell": 7
+  },
+  {
+    "id": "spell:staticShock",
+    "name": "Static",
+    "motif": "a ring of static discharge binding foes in electric chains",
+    "atlas": 15,
+    "cell": 8
+  },
+  {
+    "id": "spell:seaSpray",
+    "name": "Sea Spray",
+    "motif": "a geyser of sea spray falling into a water dome",
+    "atlas": 15,
+    "cell": 9
+  },
+  {
+    "id": "spell:ballLightning",
+    "name": "Ball Lightning",
+    "motif": "a rolling ball of lightning bursting where it strikes",
+    "atlas": 15,
+    "cell": 10
+  },
+  {
+    "id": "spell:eyeOfStorm",
+    "name": "Eye of the Storm",
+    "motif": "a storm eye opening above a bolt striking down",
+    "atlas": 15,
+    "cell": 11
+  },
+  {
+    "id": "spell:thornDart",
+    "name": "Thorn Dart",
+    "motif": "a thorn dart flying on a leafy trail and sprouting poison vines",
+    "atlas": 15,
+    "cell": 12
+  },
+  {
+    "id": "spell:rosewater",
+    "name": "Rosewater",
+    "motif": "a fountain of rosewater with drifting hearts",
+    "atlas": 15,
+    "cell": 13
+  },
+  {
+    "id": "spell:briarLash",
+    "name": "Briar Lash",
+    "motif": "a whipping trail of briars raking like claws",
+    "atlas": 15,
+    "cell": 14
+  },
+  {
+    "id": "spell:thornMantle",
+    "name": "Thorn Mantle",
+    "motif": "violet thorn vines weaving a green mantle dome",
+    "atlas": 15,
+    "cell": 15
+  },
+  {
+    "id": "spell:wilt",
+    "name": "Wilt",
+    "motif": "withering poison collapsing inward into choking smoke",
+    "atlas": 16,
+    "cell": 0
+  },
+  {
+    "id": "spell:gardensDue",
+    "name": "The Garden\\'s Due",
+    "motif": "a seven-pointed poison sigil erupting in a green geyser",
+    "atlas": 16,
+    "cell": 1
+  },
+  {
+    "id": "spell:moonbeam",
+    "name": "Moonbeam",
+    "motif": "a thin violet moonbeam with a silver ring where it lands",
+    "atlas": 16,
+    "cell": 2
+  },
+  {
+    "id": "spell:fallingStar",
+    "name": "Falling Star",
+    "motif": "a small violet star falling with a ring below",
+    "atlas": 16,
+    "cell": 3
+  },
+  {
+    "id": "spell:gravityWell",
+    "name": "Gravity Well",
+    "motif": "a violet vortex drawing everything to its centre",
+    "atlas": 16,
+    "cell": 4
+  },
+  {
+    "id": "spell:comet",
+    "name": "Comet",
+    "motif": "an arcane comet crashing into a burst of holy light",
+    "atlas": 16,
+    "cell": 5
+  },
+  {
+    "id": "spell:timeSlip",
+    "name": "Time Slip",
+    "motif": "a portal of slipping time with a rising spiral",
+    "atlas": 16,
+    "cell": 6
+  },
+  {
+    "id": "spell:eclipse",
+    "name": "Eclipse",
+    "motif": "a shadowed eye of eclipse with a dark veil falling",
+    "atlas": 16,
+    "cell": 7
+  },
+  {
+    "id": "spell:graveBolt",
+    "name": "Grave Bolt",
+    "motif": "a bolt of grave shadow releasing wailing souls",
+    "atlas": 16,
+    "cell": 8
+  },
+  {
+    "id": "spell:boneSpear",
+    "name": "Bone Spear",
+    "motif": "a spear of bone running through a ribbed cage",
+    "atlas": 16,
+    "cell": 9
+  },
+  {
+    "id": "spell:deathMark",
+    "name": "Death Mark",
+    "motif": "a five-pointed shadow mark binding in blood chains",
+    "atlas": 16,
+    "cell": 10
+  },
+  {
+    "id": "spell:corpseBurst",
+    "name": "Corpse Burst",
+    "motif": "a burst of bone shrapnel spattering blood shards",
+    "atlas": 16,
+    "cell": 11
+  },
+  {
+    "id": "spell:armyOfDead",
+    "name": "Army of the Dead",
+    "motif": "cracked grave ground with bone pillars rising",
+    "atlas": 16,
+    "cell": 12
   }
 ]

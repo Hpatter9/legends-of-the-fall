@@ -10,7 +10,7 @@
 // - A timed notice with something to read stays long enough to read it (`readMs`), waits its turn in a queue, and is not sent away by a
 //   tap elsewhere.
 // - A cinematic or a cut-in keeps its tap to skip: none of this touches one.
-// The rule holds while a run is going (a deploy, a fight, between waves, a wave's result, a run's end, the Last Stand, an Assault); a
+// The rule holds while a run is going (a deploy, a fight, between waves, a wave's result, a run's end, an Assault); a
 // popup marked `always` is one only the game raises, and is guarded on the home screen too. A menu the player opened themselves
 // (`data-asked`: the Auto card, a relic's card) is left as it was.
 
@@ -44,14 +44,9 @@ export const GUARDED: readonly GuardedPopup[] = [
   { sel: '.chestShow', always: true, file: 'chestStash.ts' },
   { sel: '.rvCard', always: true, file: 'revealCard.ts' },
   { sel: '.ecnLayer', veil: true, file: 'eidolonChainView.ts' },
-  // (the spire's and the Calamity's cards over the map, and the Last Stand's choice and its end)
-  { sel: '.rtCardWrap', file: 'towerView.ts' },
-  { sel: '.stChoice', file: 'standView.ts' },
-  { sel: '.stEnd', always: true, file: 'standView.ts' },
-  // (three that name something and went at the first tap, with no moment of their own: the boss's card, an act's intro, a duel's walk-in.
+  // (two that name something and went at the first tap, with no moment of their own: the boss's card and a duel's walk-in.
   // A tap still skips each, once it has been up for the guard's moment. The other cinematics keep their own skip rules)
   { sel: '#bossCard:not([hidden])', file: 'main.ts' },
-  { sel: '.rtIntro', file: 'towerView.ts' },
   { sel: '.dsVeil', file: 'duelShow.ts' },
 ];
 

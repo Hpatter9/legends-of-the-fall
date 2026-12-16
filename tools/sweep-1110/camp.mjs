@@ -45,21 +45,21 @@ for (const [w, h] of SIZES) {
   await page.evaluate(() => document.getElementById('gachaClose').click());
   await wait(page, 900);
   if (!(await page.evaluate(() => document.getElementById('gacha').hidden))) note(`${w} summoning: Return to sanctum did not close the collection`);
-  // (the Castle tab: scrolled down through the ledger, then each building's card opened and closed)
+  // (the Castle tab: the map, then the "+" list (KEEP-MAP 4: the Buildings tab is gone), then each building's card opened and closed, as a
+  // tap on it on the map opens it)
   await page.evaluate(() => window.__game.home.show('castle'));
   await wait(page, 1200);
-  await page.evaluate(() => document.getElementById('castleTab-buildings').click());
+  await page.evaluate(() => document.querySelector('.hm-castle .kmBuild').click());
   await wait(page, 700);
   await shot('castle-buildings');
-  const sites = await page.evaluate(() => [...document.querySelectorAll('.hm-castle .crBuilding[data-site]')].filter((e) => e.offsetParent).map((e) => e.dataset.site));
+  await check('castle build list');
+  await page.evaluate(() => document.querySelector('#castleBuild .omBack')?.click());
+  await wait(page, 500);
+  const sites = await page.evaluate(() => Object.values(window.__game.home.meta.keep?.plots ?? {}));
   note(`${w} castle sites: ${[...new Set(sites)].join(',')}`);
-  await page.evaluate(() => { const p = document.querySelector('.hm-castle'); const s = [...p.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 40 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)); if (s) s.scrollTop = s.scrollHeight; });
-  await wait(page, 700);
-  await shot('castle-ledger');
-  await check('castle ledger');
   for (const id of [...new Set(sites)]) {
     const before = await page.evaluate(() => [document.getElementById('hmSheet').hidden, document.getElementById('hmSub').hidden]);
-    await page.evaluate((id) => { const e = document.querySelector(`.hm-castle .crBuilding[data-site="${id}"]`); e.scrollIntoView({ block: 'center' }); e.click(); }, id);
+    await page.evaluate((id) => window.__game.home.castle.pick(id), id);
     await wait(page, 900);
     const after = await page.evaluate(() => [document.getElementById('hmSheet').hidden, document.getElementById('hmSub').hidden, document.querySelectorAll('.om, .ornate, [class*=ornate]').length]);
     if (after[0] === before[0] && after[1] === before[1] && !after[2]) note(`${w} castle ${id}: the tap opened nothing`);

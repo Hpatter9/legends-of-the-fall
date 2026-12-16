@@ -27,4 +27,4 @@ tries each (a 502 now and then, retried by `gen.sh`); `tools/tavern/hall.py <dir
 | bench.png | 54x13 | long wooden tavern bench, side view (a grey shadow strip under it dropped) |
 | stage.png | 107x87 | small low wooden tavern stage platform with a red curtain behind |
 
-`wall.png` (the bar room) is the original 384x176 wall without its top 48 rows, so all three walls are 128 tall. `node tools/tavern/shots.mjs` takes the samples.
+`wall.png` (the bar room) is the original 384x176 wall without its top 48 rows, so all three walls are 128 tall.

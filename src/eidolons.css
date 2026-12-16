@@ -49,15 +49,13 @@
 .ehFight .ehArt { width: 42px; }
 /* HORN-CORNER, HORN-RIGHT, HUD-EVEN (docs/notes/horn-corner.md, hud-even.md): in an army's, the daily's or a quest's fight the horn is out
    of the spell row, in the board's bottom-right corner, riding on the panel's top edge. Since HUD-EVEN moved the tactic button to the
-   upper right it has the corner to itself. A 56 px thumb target. Only in a fight. (The Last Stand, hidden, keeps its horn in its row.) */
+   upper right it has the corner to itself. A 56 px thumb target. Only in a fight. */
 #panel > .ehFight { position: absolute; z-index: 2; right: 8px; bottom: calc(100% + 10px); width: 56px; height: 56px; display: none; }
 body[data-phase='fight'] #panel > .ehFight { display: flex; }
 #panel > .ehFight .ehArt { width: 52px; }
 #panel > .ehFight .ehWords { right: auto; left: 50%; translate: -50% 0; bottom: -4px; }
-.ehFight .ehWords, .ehCamp .ehWords { position: absolute; right: -3px; bottom: -2px; padding: 1px 3px; border-radius: 4px; background: #0d0b08d9; font-size: 10px; }
+.ehFight .ehWords { position: absolute; right: -3px; bottom: -2px; padding: 1px 3px; border-radius: 4px; background: #0d0b08d9; font-size: 10px; }
 /* at the camp: beside the stones */
-.ehCamp { width: 46px; height: 36px; justify-content: center; flex-direction: row; }
-.ehCamp .ehArt { width: 34px; }
 .ehBig { width: 76px; pointer-events: none; }
 
 .ehNote { position: fixed; z-index: 60; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #14110cf2; border: 1px solid #b08f4f;
@@ -128,6 +126,9 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 /* the board's layer: the trail, the runs, the walls and the aftermath, framed with the board's picture so they stay on their tiles */
 .ecBoard { inset: 0; }
 .ecBoard > * { position: absolute; pointer-events: none; }
+/* (EIDOLON-SMOOTH 2: the call's strips are pieces drawn on canvases laid among the layer's elements, each the layer's own size:
+   `callCanvas.ts`. No strip is an element any more, so the page works out no style for one) */
+.ecCanvas { left: 0; top: 0; width: 100%; height: 100%; }
 
 /* the figure crossing: placed each frame (its feet at its point), its glow in the element's colour, a soft shadow on the ground under it */
 .ecFig { left: 0; top: 0; aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: center; will-change: transform; transform-origin: 50% 100%; }
@@ -214,6 +215,11 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecName em { margin-top: 4px; font: 700 18px var(--body); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--glow); text-shadow: 0 2px 3px #000, 0 0 10px #000; }
 .ecLayer[data-stage='pass'] .ecName { opacity: 1; animation: ecStamp 0.45s cubic-bezier(.2,1.4,.4,1) 0.25s both; }
 .ecLayer:is([data-stage='sprite'], [data-stage='build']) .ecName { opacity: 1; }
+/* (EIDOLON-EPIC 3: no painted pass, so the name stamps in as the creature comes on) */
+.ecLayer.epic[data-stage='sprite'] .ecName { animation: ecStamp 0.45s cubic-bezier(.2,1.4,.4,1) 0.15s both; }
+.ecLayer.epic[data-stage='sprite'] .ecName :is(small, b) { animation: ecEpicName 2.2s ease both; }
+@keyframes ecEpicName { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+.ecLayer.epic:not([data-stage='sprite']) .ecName :is(small, b) { opacity: 0; }
 .ecLayer:is([data-stage='sprite'], [data-stage='build']) .ecName :is(small, b) { opacity: 0; transition: opacity 0.3s ease; }
 .ecLayer:is([data-stage='strike'], [data-stage='after'], [data-stage='resume'], [data-stage='out']) .ecName { opacity: 0; transition: opacity 0.4s ease; }
 @keyframes ecStamp { from { opacity: 0; scale: 1.8; filter: blur(4px); } to { opacity: 1; scale: 1; filter: blur(0); } }
@@ -387,3 +393,34 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecLayer.still .ecFx.ecEmbers { display: none; }
 .ecLayer[data-stage='out'] .ecFx:is(.ecEmbers, .ecSmokeUp) { opacity: 0 !important; transition: opacity 1.1s ease; }
 .ecLayer.staged:not(.still)[data-stage='build'] .ecDim { opacity: 1; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--deep) 78%, transparent), color-mix(in srgb, var(--deep) 70%, black)); }
+
+/* EIDOLON-EPIC (docs/notes/eidolon-epic.md): the new calls keep the board readable under the dim while the creature performs. */
+.ecLayer.epic:not(.still):is([data-stage='sprite'], [data-stage='build']) .ecDim { opacity: calc(var(--dim) * 0.5); }
+.ecLayer.epic:not(.still)[data-stage='strike'] .ecDim { opacity: calc(var(--dim) * 0.25); }
+.ecWhite { inset: 0; background: radial-gradient(ellipse at 50% 42%, #fffef6, #fff6d8 60%, #ffeeb8); opacity: 0; }
+.ecShade { inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(8, 10, 30, 0.75), rgba(4, 4, 16, 0.95)); opacity: 0; }
+.ecNight { inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(30, 6, 60, 0.85), rgba(6, 0, 16, 0.97)); opacity: 0; }
+/* (EIDOLON-EPIC 3: Vaelkhar's dark over the whole screen, its holes round his targets; drawn small, shown smoothly) */
+.ecDark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+
+/* HORN-QUIET (docs/notes/horn-quiet.md): the fight's horn shows only while it can be blown. It rises in with a short flourish as the fight is
+   armed with it (`ehRise`), and fades where it stood once blown (`ehGone`); a plain fade for reduced motion. */
+#panel > .ehFight.ehRise { animation: ehRise 0.52s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+#panel > .ehFight.ehRise .ehAura { animation: ehRiseGlow 0.52s ease-out both; }
+#panel > .ehFight.ehGone { animation: ehGone 0.42s ease-in both; pointer-events: none; }
+@keyframes ehRise { 0% { opacity: 0; transform: translateY(22px) scale(0.6); } 55% { opacity: 1; transform: translateY(-4px) scale(1.12); } 100% { opacity: 1; transform: none; } }
+@keyframes ehRiseGlow { 0% { opacity: 0; } 40% { opacity: 1; filter: brightness(1.8); } 100% { filter: none; } }
+@keyframes ehGone { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.85); } }
+@keyframes ehFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ehFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #panel > .ehFight.ehRise { animation: ehFade 0.3s ease both; }
+  #panel > .ehFight.ehRise .ehAura { animation: none; }
+  #panel > .ehFight.ehGone { animation: ehFadeOut 0.3s ease both; }
+}
+/* (HORN-QUIET: the War Horn's line in the Pact Gallery, its home: its painting lit to its fill, how full, how it fills) */
+.ecnHorn { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 4px 8px; border: 1px solid #6a5634; border-radius: 6px; background: #15120c; font: 12px/1.3 var(--body); color: #e6d3a6; }
+.ecnHorn[data-state='full'] { border-color: #ffd98a; box-shadow: 0 0 8px #ffd98a55; }
+.ecnHornArt { position: relative; flex: none; width: 40px; height: 40px; }
+.ecnHornArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ecnHornLit { clip-path: inset(0 calc((1 - var(--fill, 0)) * 100%) 0 0); }

@@ -46,7 +46,7 @@ await page.evaluate(() => {
   g.meta.crowns = 1500;
   g.meta.scenes = ['opening'];
   localStorage.setItem('legends.meta', JSON.stringify(g.meta));
-  localStorage.setItem('legends.tips', JSON.stringify('home,deploy,fight,mana,skill,summon,crowns,calamity,tower,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',')));
+  localStorage.setItem('legends.tips', JSON.stringify('home,deploy,fight,mana,skill,summon,crowns,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay'.split(',')));
 });
 await page.goto(`${url}/`);
 await page.waitForFunction(() => window.__game && !document.getElementById('home').hidden, null, { timeout: 90000 });
@@ -55,9 +55,8 @@ await page.waitForTimeout(2500);
 
 const H_ = {
   camp: () => window.__game.home.show('battle'),
-  tavern: () => window.__game.home.show('heroes') || window.__game.home.closeSheet(),
-  roster: () => window.__game.home.openRoster(),
-  dossier: () => window.__game.home.openSheet(window.__game.meta.unlocked[0], true),
+  field: () => window.__game.home.show('heroes') || window.__game.home.closeSheet(),
+  dossier: () => window.__game.home.openSheet(window.__game.meta.unlocked[0]),
   party: () => window.__game.home.go(window.__game.home.hooks.onParty),
   sanctum: () => window.__game.home.show('recruit'),
   castle: () => window.__game.home.show('castle'),
@@ -126,7 +125,7 @@ const extra = {
   'dossier-equip': [H_.dossier, () => [...document.querySelectorAll('[role=tab]')].find((t) => t.textContent === 'Equipment')?.click()],
   'party-tap': [H_.party, () => document.querySelector('#ptGrid button, #ptGrid .ptCard')?.click()],
   'codex-tab': [H_.codex, () => [...document.querySelectorAll('#hmSubBody button')].find((t) => t.textContent === 'Heroes')?.click()],
-  'armies-swipe': [H_.armies, () => document.querySelector('.asNext, .asArrow.next, [aria-label*=Next]')?.click()],
+  'armies-swipe': [H_.armies, () => document.querySelector('.wtRoot')?.open('undead')],
 };
 for (const [name, [open, act]] of Object.entries(extra)) {
   if (only && !only.split(',').includes(name)) continue;

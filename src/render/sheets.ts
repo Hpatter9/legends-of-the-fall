@@ -3,9 +3,16 @@
 
 import { dressBattle } from '../duchessDress';
 import { SOFT } from './softCanvas';
-import { Rectangle, Texture } from 'pixi.js';
+import { idleBoxOf } from './idleBoxRules';
+import { CanvasSource, ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadRulers } from './rulerArt';
 import { loadImage } from './loadImage';
+import { attackTween } from './motionRules';
+import { attackInbetweenUrls } from './attackInbetweenArt';
+import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
+import { FOE_HIRES_URLS } from './foeHiresArt';
+import { hiresFoes } from '../memoryRules';
+import { memoryLow } from './memory';
 import layout from '../art/units/sheets.json';
 import { MYTHIC_URLS } from './mythicArt';
 import { RESONANCE_URLS } from './resonanceArt';
@@ -212,6 +219,7 @@ import guestEnvoy from '../art/units/guest_envoy.png';
 import guestEnvoyBack from '../art/units/guest_envoy_back.png';
 import guestPrisoner from '../art/units/guest_prisoner.png';
 import guestPrisonerBack from '../art/units/guest_prisoner_back.png';
+import { IDLE_MS, breath, idleFrameAt } from './calmIdleRules';
 
 export type Anim = 'idle' | 'walk' | 'attack' | 'hurt' | 'dead';
 
@@ -427,6 +435,7 @@ const URLS: Record<string, string> = {
 const LAYOUT: Record<string, Layout> = { ...layout, ...awakened.layouts };
 const frames = new Map<string, Texture[]>();
 const images = new Map<string, HTMLImageElement>();
+const attackTweens = new WeakMap<Texture, Texture>();
 const loading = new Map<string, Promise<void>>();
 
 /** Decode a sheet only when needed; repeated requests share one load. */
@@ -435,17 +444,40 @@ function loadSheet(id: string): Promise<void> {
   const pending = loading.get(id);
   if (pending) return pending;
   const task = (async () => {
-    const img = await loadImage(URLS[id]);
+    const transitionUrls = attackInbetweenUrls[id];
+    const primary = transitionUrls?.attack ? loadImage(transitionUrls.attack) : undefined;
+    const alternate = transitionUrls?.attack2 === transitionUrls?.attack ? primary
+      : transitionUrls?.attack2 ? loadImage(transitionUrls.attack2) : undefined;
+    // (FOE-HIRES-WIRE: a foe whose sheet was painted again at twice the pixel density draws its frames on the board from that picture, at a
+    // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
+    // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
+    const hires = FOE_HIRES[id];
+    // (IPHONE-MEMORY: not on a device short of memory: the 1x sheet, a quarter of the memory)
+    const hiresUrl = hires && hiresFoes(memoryLow()) ? FOE_HIRES_URLS[id] : undefined;
+    const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
-    const base = Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
+    const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
     const l = LAYOUT[id];
     l.rows.forEach((row, r) => {
       const list: Texture[] = [];
-      for (let i = 0; i < l.counts[row]; i++) list.push(new Texture({ source: base.source,
-        frame: new Rectangle((i % l.perRow) * l.w, (r + Math.floor(i / l.perRow)) * l.h, l.w, l.h) }));
+      for (let i = 0; i < l.counts[row]; i++) {
+        const [cx, cy] = big && hires ? hiresCel(hires, row, i) : [i % l.perRow, r + Math.floor(i / l.perRow)];
+        list.push(new Texture({ source: base.source, frame: new Rectangle(cx * l.w, cy * l.h, l.w, l.h) }));
+      }
       frames.set(`${id}:${row}`, list);
     });
     for (const [alias, row] of Object.entries(l.aliases ?? {})) frames.set(`${id}:${alias}`, frames.get(`${id}:${row}`)!);
+    for (const [row, drawing] of [['attack', basicDrawing], ['attack2', alternateDrawing]] as const) {
+      if (!drawing) continue;
+      const keys = frames.get(`${id}:${row}`)!;
+      const source = Texture.from(drawing).source;
+      source.scaleMode = base.source.scaleMode;
+      // The strip holds the wind-up and follow-through transitions, in playback order.
+      for (const [cell, frame] of [0, keys.length - 2].entries()) {
+        const texture = new Texture({ source, frame: new Rectangle(cell * l.w, 0, l.w, l.h) });
+        attackTweens.set(keys[frame], texture);
+      }
+    }
     images.set(id, img);
   })();
   loading.set(id, task);
@@ -495,6 +527,63 @@ export async function loadSomeSheets(ids: readonly string[]): Promise<void> {
 
 /** An animation's frames (idle when the sheet has no such row). */
 export const framesOf = (sheet: string, anim: Anim): Texture[] => frames.get(`${sheet}:${anim}`) ?? frames.get(`${sheet}:idle`)!;
+/** Estimate the upper figure's horizontal centre without the outer weapon tips. */
+function attackCentre(g: CanvasRenderingContext2D, width: number, height: number): number {
+  const margin = Math.floor(width / 8);
+  const top = Math.floor(height / 5);
+  const columns = width - 2 * margin;
+  const pixels = g.getImageData(margin, top, columns, Math.max(1, Math.floor(height * 0.55))).data;
+  let total = 0;
+  let weighted = 0;
+  for (let i = 3; i < pixels.length; i += 4) {
+    const alpha = pixels[i];
+    total += alpha;
+    weighted += ((i - 3) / 4 % columns + margin) * alpha;
+  }
+  return total ? weighted / total : width / 2;
+}
+
+/** Prefer drawn in-betweens. Other sheets ease the outgoing silhouette toward
+ * the next pose with the feet held at the bottom. */
+export function attackTexture(row: Texture[], progress: number, reduced: boolean): Texture {
+  const frame = Math.max(0, Math.min(row.length - 1, Math.floor(progress * row.length)));
+  const pose = row[frame];
+  if (reduced || attackTween(progress, row.length) < 0) return pose;
+  const cached = attackTweens.get(pose);
+  if (cached) return cached;
+
+  // (FOE-HIRES-WIRE: a frame's place is in the sheet's units; its picture may hold `res` pixels to each, as a foe painted again does)
+  const res = pose.source.resolution || 1;
+  const width = Math.round(pose.frame.width * res);
+  const height = Math.round(pose.frame.height * res);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const g = canvas.getContext('2d', SOFT);
+  if (!g) return pose;
+  const draw = (texture: Texture) => {
+    const { x, y } = texture.frame;
+    g.drawImage(texture.source.resource, x * res, y * res, width, height, 0, 0, width, height);
+  };
+  draw(pose);
+  const from = attackCentre(g, width, height);
+  g.clearRect(0, 0, width, height);
+  draw(row[frame + 1]);
+  const to = attackCentre(g, width, height);
+  g.clearRect(0, 0, width, height);
+
+  // A slight shear closes part of the gap to the next pose. Drawing only the
+  // outgoing cel keeps narrow weapons and limbs from appearing twice.
+  const lean = Math.max(-0.06, Math.min(0.06, (to - from) / height));
+  g.imageSmoothingEnabled = false;
+  g.setTransform(1, 0, -lean, 1, lean * height, 0);
+  draw(pose);
+  const tween = res === 1 ? Texture.from(canvas, true) : new Texture({ source: new CanvasSource({ resource: canvas, resolution: res }) });
+  tween.source.scaleMode = pose.source.scaleMode;
+  attackTweens.set(pose, tween);
+  return tween;
+}
+
 /** Whether a sheet's figures face right as drawn (so a mirror is needed to face left). */
 export const facesRightOf = (sheet: string) => LAYOUT[sheet].facesRight !== false;
 /** How tall the figure stands in the frame, in the sheet's pixels. */
@@ -545,6 +634,16 @@ export function portrait(sheet: string, size: number, grade = 1): HTMLCanvasElem
   return c;
 }
 
+/** SUMMON-SMOOTH: resolves once a sheet's picture is decoded, off the page's own thread, so the first drawing from it does not stop
+ *  the page to decode it there (a ten-stone draw built ten card faces from ten sheets never drawn before: about a second and a half of
+ *  a slow phone's main thread in one frame). Resolves at once for a sheet that is not loaded or a browser that cannot be asked, and
+ *  after `most` ms whatever happens, so nothing ever waits on it for long. */
+export function sheetDecoded(sheet: string, most = 1200): Promise<void> {
+  const img = images.get(sheet);
+  if (!img || typeof img.decode !== 'function') return Promise.resolve();
+  return Promise.race([img.decode().then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, most))]);
+}
+
 /** Where a sheet's idle figure really lies in its frame (the box round every pixel of every idle frame), found once. */
 const bounds = new Map<string, { x: number; y: number; w: number; h: number }>();
 function idleBounds(sheet: string): { x: number; y: number; w: number; h: number } | null {
@@ -553,6 +652,13 @@ function idleBounds(sheet: string): { x: number; y: number; w: number; h: number
   if (!img || !l) return null;
   const known = bounds.get(sheet);
   if (known) return known;
+  // (SUMMON-SMOOTH: the box is the art's own, found when the game is built (`idleBoxData.ts`), where the sheet is the one it was found
+  // from. Reading every sheet's pixels back here was most of the time a ten-stone draw's cards took to come up on a slow phone.)
+  const made = idleBoxOf(sheet, img.naturalWidth, img.naturalHeight, l.w, l.h);
+  if (made) {
+    bounds.set(sheet, made);
+    return made;
+  }
   const row = Math.max(0, l.rows.indexOf('idle'));
   const count = l.counts.idle ?? 1;
   const c = document.createElement('canvas');
@@ -595,6 +701,10 @@ export function warmPortraits(): void {
   later(step);
 }
 
+/** HERO-FIELD 2: where a sheet's idle figure lies in its frame (the box round every pixel of every idle frame), for a page that cuts the
+ *  idle frames into a strip of its own (null until the sheet is loaded). */
+export const idleBox = (sheet: string): { x: number; y: number; w: number; h: number } | null => idleBounds(sheet);
+
 /** The whole figure (weapons, wings and all, nothing cut off) of a sheet's first idle frame, at the largest whole-number
  * scale that fits `maxW` x `maxH` CSS pixels (at least once over), mirrored with `mirror`. For the boss card. */
 export function wholeFigure(sheet: string, maxW: number, maxH: number, mirror = false): HTMLCanvasElement {
@@ -631,10 +741,16 @@ export function sprite(sheet: string, figurePx: number, whole?: number): { canva
   g.imageSmoothingEnabled = false;
   const row = l.rows.indexOf('idle');
   const count = l.counts.idle ?? 1;
+  // (CALM-IDLES: the n-th step of the idle, at the cast's one tempo: a restless idle on its steady frames, breathing about its feet)
   const tick = (n: number) => {
     if (!img) return;
+    const ms = n * IDLE_MS;
+    const f = idleFrameAt(sheet, count, ms, sheet, false);
+    const br = breath(sheet, ms, sheet, false);
     g.clearRect(0, 0, l.w, l.h);
-    g.drawImage(img, (n % count) * l.w, row * l.h, l.w, l.h, 0, 0, l.w, l.h);
+    g.setTransform(br.sx, 0, 0, br.sy, ((1 - br.sx) * l.w) / 2, (1 - br.sy) * l.h);
+    g.drawImage(img, f * l.w, row * l.h, l.w, l.h, 0, 0, l.w, l.h);
+    g.setTransform(1, 0, 0, 1, 0, 0);
   };
   tick(0);
   return { canvas: c, tick, faceRight: l.facesRight !== false };

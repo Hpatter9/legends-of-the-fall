@@ -52,7 +52,7 @@ async function open(w, h, scene) {
     if (sessionStorage.getItem('cr-set')) return;
     sessionStorage.setItem('cr-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, gold: 3400, stones: 25, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle, chapel, works, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: ['first'], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'] }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, gold: 3400, stones: 25, unlocked: owned, party, pulls: 0, dry: 0, dryMythic: 0, castle, chapel, works, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: ['first'], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'] }));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1 }));
   }, [ALL, PARTY, xpAt(32), castle, chapel, works]);

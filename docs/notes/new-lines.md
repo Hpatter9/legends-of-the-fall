@@ -14,24 +14,22 @@ they are not American).
 | Words | File |
 |---|---|
 | Hero quips (3 for each of 8 moments), banter (5 pairs a trait), Duchess, loading tips, grumbles, recaps, results, achievement asides | `src/quipData.ts` |
-| The king's lines and the Last Stand foes' lines | `src/quipData.ts` (`KING_LINES`, `STAND_FOE_LINES`) |
 | Hero stories, foe lore | `src/sim/codexLore.ts` |
-| The opening and Gorvak | `src/sim/sceneScripts.ts` (and the ten heroes earned in play: `EARNED`) |
-| The other heralds, the end, the first loss, the firsts | `src/sim/sceneEvents.ts` |
-| Army clears, awakenings, castle builds, tower floors, second forms, Last Oaths | `src/sim/sceneFamilies.ts` (each family's table now carries its own title, blurb and lines; the awakening has a line pair for each of the 45 heroes and one shared closing line; the spire scenes share the goat line) |
+| The opening | `src/sim/sceneScripts.ts` (and the ten heroes earned in play: `EARNED`) |
+| The first loss, the firsts | `src/sim/sceneEvents.ts` |
+| Army clears, awakenings, castle builds, second forms, Last Oaths | `src/sim/sceneFamilies.ts` (each family's table now carries its own title, blurb and lines; the awakening has a line pair for each of the 45 heroes and one shared closing line) |
 | The bosses' second-form words | `src/sim/bossPhases.ts` (`PHASE2`; a test holds them equal to the scenes) |
 
 ## What was changed from the writer's text
 
 Counts are strings that differ from `gemini-lines.json` (615 in all, of about 2,570).
 
-- **Awakening, not Ascension.** All 45 awaken scenes: titles ("Knight: Awakening"), the shared blurb, the caption ("Awakening"). The Calamity's
-  own Ascension scene (`ascensionOne`, "Ascension I") and the dragoon's "ascension three" are about the Calamity's levels and stay.
+- **Awakening, not Ascension.** All 45 awaken scenes: titles ("Knight: Awakening"), the shared blurb, the caption ("Awakening").
   Priestess's "Ascended" quip became "Went up". A test checks that no awaken scene says "ascen".
 - **Length.** About 100 lines were over their limit (54 quips, 19 grumbles, 16 recap and result lines, 7 king lines, a caption, an award line):
   all trimmed with the joke kept. Scene lines had one rule beyond the owner's 110: `test/cinematics.test.ts` holds every scene line to 100
-  characters and every scene to 10-40 seconds (a line takes 1.6 s and 0.05 s a character), and the writer's heralds ran 41 to 51 seconds. Nine scenes
-  (opening, Gorvak and the other five heralds, the Calamity's end, the first loss) and six of the earned heroes' reveals (14 s at most) were tightened
+  characters and every scene to 10-40 seconds (a line takes 1.6 s and 0.05 s a character), and some of the writer's scenes ran 41 to 51 seconds. Scenes
+  (the opening, the first loss and others since removed) and six of the earned heroes' reveals (14 s at most) were tightened
   to fit; their jokes are kept, the padding is not. The caption for the Night Parade's clear ("Yokai Night Parade cleared", 26) is "Night Parade cleared".
 - **Mild swearing.** "Oh, bugger" (peasant) is "Oh, bother"; "bloody" in the buccaneer's story is gone; "poor sod" is "poor soul".
 - **No modern references.** About 60 lines. Computer and machine talk (firmware, "turning me off and on again", reboot, backup battery, capacitors,
@@ -46,12 +44,11 @@ Counts are strings that differ from `gemini-lines.json` (615 in all, of about 2,
   had named heroes, escorts and the peasant's cousin). Animals keep their names (the dragoon's Barnaby; the beastmaster's wolf is now Brutus so two
   heroes do not share one; the lancer's Buttercup).
 - **Spelling.** centre, sulphur, civilised, itemised, "Momma" -> "Mother", "CALibre" -> "CALIBRE", straight quotes and apostrophes throughout,
-  no em dashes (7 lines), no markdown ("*Zap*" -> "Zap!"); the robots (rifleBot, siegeBot, the machine banter) and Gorvak are in capitals (a test).
+  no em dashes (7 lines), no markdown ("*Zap*" -> "Zap!"); the robots (rifleBot, siegeBot, the machine banter) are in capitals (a test).
   Typos found on the way: "anhors d'oeuvre", "hisshoes", "mehex", "teeth!Wait", "REQURING", "ABIUNDS", "ERRECT", "klanten", "flawaround", "Tis".
 - **Duchess** says only Mehh and Nom (the brackets say what she means): "Nom. Pardon me." and "Meh. Sorry." now have the words in brackets. Every
   Duchess line in the scenes is "Mehh." (a test).
-- **Tone.** Gorvak is back to "HALT! NONE PASS THE ASHEN ROAD!", "AND?!" (the writer's "AND WHAT OF IT?!" is long for a shout) and "THAT IS AN
-  UNLICENSED GOAT!"; the first scenes got their short, sharp lines back where the writer's were three times the length.
+- **Tone.** The first scenes got their short, sharp lines back where the writer's were three times the length.
 - **Loading tips.** All 30 were checked against the rules and rewritten from facts that are in the code (see the list in the report): the two the
   director named were false ("clearing a wave fills the party's ultimate meters" and "upgrading the treasury makes coins multiply"), and so were the
   ones about healers, golems, undead rising, beasts' attack speed, demons' summoning, daily bosses changing at sunrise, the blacksmith, archers' priority and bosses' sweeps.
@@ -68,16 +65,8 @@ Counts are strings that differ from `gemini-lines.json` (615 in all, of about 2,
   tick's `comboCast` and `sceneHold`, and the cut-in hides any bubble), and not in an auto-replay.
 - **Revived**: when a heart has burnt and the wave starts again (`stepRevive`, after `begin`), one hero of the party says one line; the foes'
   grumble is skipped for that restart.
-- **Level-ups**: the Last Stand's `levelup` notes (the page's `takeNotes`); the ordinary fight has no level-up event (levels come after a fight), so
-  only the Last Stand.
-- **The king** (`standView.ts`): `KING_LINES`, over the king's head in the same bubble: `waveStart` (0.6) and `bossWave` (always) as a wave begins (a new
-  scene for the talking), `hurt` on a hit on him (0.5, two a wave at most, 12 s apart), `lowHp` once a wave when he is under 30%, `waveCleared` (0.4), `fallen`
-  (always) as the run ends.
-- **A foe from an edge** (`STAND_FOE_LINES`): 5.2 s into a wave (after the king's bubble has gone and the first foes are in), one grumble (0.5; 0.9 on a boss
-  wave) from the on-screen foe farthest from the king.
-- Hero ultimates and close calls are also heard in the Last Stand.
 
 ## Checks
 
 `npm run typecheck`, `npm test`, `npm run web`, and `node tools/new-lines/shots.mjs` (Chromium on software GL, 393x852, no page errors; saves
-`docs/samples/new-lines-*.png`: the loading tip, a fight's quip, the revive, the king and a foe in the Last Stand, the awakening scene and Gorvak's).
+`docs/samples/new-lines-*.png`: the loading tip, a fight's quip, the revive and the awakening scene).

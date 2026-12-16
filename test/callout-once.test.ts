@@ -1,15 +1,19 @@
 // CALLOUT-ONCE (docs/notes/callout-twice.md; the owner: "When an enemy calls out a hero, the call out plays twice"): a nemesis standing in
 // a wave where it also challenges a hero to a duel had two cut-ins queued, its wave's taunt and then the challenge, each naming the hero and
 // each with the hero's answer. A foe calls out once a wave: the challenge takes the taunt's place.
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { armyRun, recruit, type Run } from '../src/sim/run';
 import { startedMeta } from '../src/sim/meta';
-import { newWar, snapOf, type Nemesis } from '../src/sim/nemesis';
+import { newWar, snapOf, type Nemesis, NEMESIS } from '../src/sim/nemesis';
 import { decorate } from '../src/sim/revenge';
 import { duelOffer, offerSnap } from '../src/sim/duel';
 import { onceEach, tauntFor, wavesTaunts, type Taunt } from '../src/tauntCutRules';
 import { duelTaunt } from '../src/duelRules';
+
+// (the Nemesis War is off in the game (OWNER-LIST B, `NEMESIS`); this file keeps the War's own rules, run with it on, for its return)
+before(() => void (NEMESIS.on = true));
+after(() => void (NEMESIS.on = false));
 
 /** An Undead Legion run at wave 3 with two nemeses (old foes, met twice: NEMESIS-DEPTH) standing in it: one dreads the knight (it challenges him), the other only taunts. */
 function wave(): { run: Run; dreads: Nemesis; other: Nemesis } {

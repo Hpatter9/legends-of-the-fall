@@ -12,7 +12,7 @@ import { play } from './render/sound';
 import { AWAKEN_ORES, CACHE_ORES, ORES, cachesOf, openCache } from './sim/awakenMats';
 import { cacheIcon, oreHex, oreIcon, orePouch } from './oreView';
 import { tellsByCard } from './sim/unlockTell';
-import { modesHidden } from './sim/hiddenModes';
+import { iconEl } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -57,7 +57,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
   const done = awakenedOf(meta, kind);
   const plan = awakenPlan(meta, kind);
   const passive = PASSIVES[kind];
-  panel.append(el('h4', '', `Awakening  ${gems(done)}`));
+  panel.append(iconEl('h4', '', `Awakening  ${gems(done)}`, 'awaken'));
   // (the class's rift ore: held against the next step's need, its line, and a Rift Cache to open here when one waits)
   const ore = ORES[plan.ore];
   if (ore) {
@@ -92,9 +92,9 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
       c.append('+', oreIcon(ore.trait), `${AWAKEN_ORES[step - 1]} ${ore.name}`);
       cost.append(c);
     }
-    head.append(el('b', '', `${step <= done ? '◆' : '◇'} Awakening ${ROMAN[step]}`), cost);
+    head.append(iconEl('b', '', `${step <= done ? '◆' : '◇'} Awakening ${ROMAN[step]}`, 'awaken'), cost);
     row.append(head);
-    const lines = [`+${Math.round((AWAKEN_MULT - 1) * 100)}% hp and attack`, step === 1 ? 'A new form with legendary gear' : 'Your awakened form grows stronger'];
+    const lines = [`+${Math.round((AWAKEN_MULT - 1) * 100)}% hp and attack`, step === 1 ? 'A new form, painted afresh' : 'Your awakened form grows stronger'];
     row.append(el('small', 'awGives', lines.join(' · ')));
     if (passive && ABILITIES[passive.ability]) {
       const text = step === 1 ? `${passive.name}: ${passive.text}` : `${passive.name} grows stronger (${describeAbility(ABILITIES[passive.ability], PASSIVE_STRENGTH[1])})`;
@@ -122,7 +122,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
       }),
     );
     panel.append(bar, go);
-    if (plan.shardsReady && ore && !plan.can) panel.append(el('small', 'awNote', modesHidden() ? `${ore.name} drops from some armies' boss waves: see each army's card.` : `${ore.name} drops in the Calamity (its bosses and mini-bosses) and from some armies' boss waves: see each army's card.`));
+    if (plan.shardsReady && ore && !plan.can) panel.append(el('small', 'awNote', `${ore.name} drops from some armies' boss waves: see each army's card.`));
   } else panel.append(el('small', 'awNote', 'Fully awakened. More shards of this hero pay crowns once they have nothing left to buy.'));
   // (every class's ores held, so the player sees what else waits)
   if (ore) panel.append(orePouch(meta));

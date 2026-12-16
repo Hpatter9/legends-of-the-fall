@@ -26,19 +26,19 @@ def grid(items, cols, w, h, title, out):
     img.save(out, optimize=True)
     print(out)
 P = f'{BASE}/393x852'
-places = [('Fight', 'fight'), ('Last Stand', 'stand'), ('Cinematic (awakening)', 'scene3'), ('Camp (Battle tab)', 'camp'),
-          ('Tavern', 'tavern'), ('Roster', 'roster'), ('Dossier', 'dossier'), ('Rank up card', 'rankup'),
-          ('Awakening burst', 'awaken-burst'), ('War council', 'party'), ('Summoning hall', 'hall'), ('Calamity map', 'calmap')]
+places = [('Fight', 'fight'), ('Cinematic (awakening)', 'scene3'), ('Camp (Battle tab)', 'camp'),
+          ('Dossier', 'dossier'), ('Rank up card', 'rankup'),
+          ('Awakening burst', 'awaken-burst'), ('War council', 'party'), ('Summoning hall', 'hall')]
 grid([(l, f'{P}/{n}.png') for l, n in places], 6, 393, 852, 'AWAKEN-002 · class auras in the game (393x852)', 'docs/samples/awaken-auras-places.png')
 grid([(f'{n} {s}', f'{BASE}/{s}/{n}.png') for n in ['fight', 'dossier', 'camp'] for s in ['360x780', '393x852', '412x915']], 9, 360, 780,
      'AWAKEN-002 · the three phone sizes', 'docs/samples/awaken-auras-sizes.png')
-calm = [(f'{n} · reduced motion', f'{BASE}/393x852-reduced/{n}.png') for n in ['fight', 'dossier', 'camp', 'stand']] + \
-       [(f'{n} · battery saver', f'{BASE}/393x852-saver/{n}.png') for n in ['fight', 'dossier', 'camp', 'stand']]
-grid(calm, 8, 393, 852, 'AWAKEN-002 · reduced motion and battery saver (393x852)', 'docs/samples/awaken-auras-calm.png')
+calm = [(f'{n} · reduced motion', f'{BASE}/393x852-reduced/{n}.png') for n in ['fight', 'dossier', 'camp']] + \
+       [(f'{n} · battery saver', f'{BASE}/393x852-saver/{n}.png') for n in ['fight', 'dossier', 'camp']]
+grid(calm, 6, 393, 852, 'AWAKEN-002 · reduced motion and battery saver (393x852)', 'docs/samples/awaken-auras-calm.png')
 # close-ups: (label, capture, box in the 786x1704 capture)
 CLOSE = [
-    ('Fight', 'fight', (0, 780, 420, 1090)), ('Last Stand', 'stand', (100, 440, 786, 900)),
-    ('Dossier', 'dossier', (60, 360, 740, 900)), ('Roster', 'roster', (16, 400, 770, 900)),
+    ('Fight', 'fight', (0, 780, 420, 1090)),
+    ('Dossier', 'dossier', (60, 360, 740, 900)),
     ('Camp', 'camp', (100, 860, 700, 1220)), ('War council', 'party', (20, 150, 766, 700)),
     ('Rank up card (before, after)', 'rankup', (150, 520, 640, 780)), ('Cinematic', 'scene3', (180, 640, 786, 1240))]
 tiles = []

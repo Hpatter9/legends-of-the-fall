@@ -1,7 +1,6 @@
-// The twenty new heroes' menu art in the real page, before they join the roster (docs/notes/twenty-heroes.md): the roster's cards, the
-// dossier's portrait, the full artwork and the awakened figures, at the three upright phone sizes. The heroes are not in ALL_HEROES yet, so
-// the page is opened on the 45 and the first twenty cards' (and the dossier's) images are pointed at the new files: the layout, crops and
-// CSS are the page's own. Run `npm run web` first.
+// The twenty new heroes' menu art in the real page, before they join the roster (docs/notes/twenty-heroes.md): the dossier's portrait
+// and the full artwork, at the three upright phone sizes. The heroes are not in ALL_HEROES yet, so the page is opened on the 45 and the
+// dossier's images are pointed at the new files: the layout, crops and CSS are the page's own. Run `npm run web` first.
 //   node tools/heroes-20/art-check.mjs        writes docs/samples/heroes-20/art-<view>-<width>.png
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -47,25 +46,9 @@ try {
       g.home.open();
       g.home.show('heroes');
     });
-    // (the Heroes tab opens on the tavern; the roster is behind All heroes)
-    await page.getByRole('button', { name: 'All heroes' }).click();
-    await page.locator('.heroRoster .heroAnimeArt').first().waitFor();
-    /** Point the first twenty cards' art at the new heroes' files (`kind`: '' the cutouts, 'awakened-' the awakened figures). */
-    const swap = (prefix) => page.evaluate(async ({ ids, prefix }) => {
-      const imgs = [...document.querySelectorAll('.hcard .heroAnimeArt, .hcard .heroAwakenedArt')].slice(0, ids.length);
-      imgs.forEach((img, i) => (img.src = prefix ? `heroes/${prefix}${ids[i]}.webp` : `heroes/${ids[i]}-portrait.webp`));
-      await Promise.all(imgs.map((i) => i.decode()));
-      return imgs.map((i) => i.naturalWidth > 0);
-    }, { ids: NEW, prefix });
-    const loaded = await swap('');
-    if (!loaded.every(Boolean)) problems.push(`${width}: a cutout did not load`);
-    await page.screenshot({ path: `${out}/art-roster-${width}.png` });
-    await page.evaluate(() => document.querySelector('.heroRoster .rosGrid')?.scrollIntoView());
-    if (!(await swap('awakened-')).every(Boolean)) problems.push(`${width}: an awakened figure did not load`);
-    await page.screenshot({ path: `${out}/art-awakened-${width}.png` });
     // the dossier: its top-half portrait and the full artwork, for two of the new heroes
     for (const id of width === 393 ? NEW : ['vampireLord', 'seraph']) {
-      await page.locator('.hcard').first().click();
+      await page.evaluate(() => window.__game.home.openSheet(window.__game.meta.unlocked[0]));
       const ok = await page.evaluate(async (id) => {
         const img = document.querySelector('.heroDetail .hpic .heroAnimeArt');
         img.src = `heroes/${id}-portrait.webp`;
@@ -98,4 +81,4 @@ try {
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exitCode = 1;
-} else console.log('every new cutout, scene and awakened figure loads and fits at 393x852, 360x780 and 412x915');
+} else console.log('every new dossier portrait and full artwork loads and fits at 393x852, 360x780 and 412x915');

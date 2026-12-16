@@ -1,0 +1,22 @@
+{
+ "throttle": 4,
+ "viewport": "393x852",
+ "still": {
+  "fps": 59.83843622220284,
+  "long": 0,
+  "longMs": 0,
+  "worst": 33
+ },
+ "loop": {
+  "fps": 59.698017826259544,
+  "long": 0,
+  "longMs": 0,
+  "worst": 47
+ },
+ "storm": {
+  "fps": 59.605074756087234,
+  "long": 0,
+  "longMs": 0,
+  "worst": 40
+ }
+}

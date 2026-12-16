@@ -17,6 +17,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
 
 const args = process.argv.slice(2);
@@ -24,9 +25,15 @@ const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const PORT = Number(process.env.PORT ?? 8721);
 const OUT = process.env.OUT ?? 'out/wave-delay';
 const root = process.env.ROOT ?? 'out/web';
+// (IPHONE-MEMORY: UA=iphone plays as an iPhone's Safari says it is, so the game takes its paths for a device short of memory)
+const IPHONE_UA = process.env.UA === 'iphone' ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' } : {};
 const WAVES = Number(opt('--waves', '12'));
 const CONFIGS = opt('--configs', 'auto1,auto2,hand1,hand2').split(',').filter(Boolean);
 const REAL = args.includes('--real');
+/** BOSS-ENTRANCE: every fight begun at a boss's wave (the armies' fifteenth and eighth), its entrance played through before Fight!: on the
+ *  stepped clock, or in real time with `--real`, its frames kept (the worst, and how many over 50 ms) in `entrances`. */
+const BOSS = args.includes('--boss');
+const entrances = [];
 const CPU = Number(opt('--cpu', REAL ? '4' : '1'));
 const HORN = args.includes('--horn');
 /** `--work`: the stepped clock, with every frame drawn and its own work timed (the frame and its drawing, on this machine's CPU: a
@@ -45,8 +52,8 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const PINNED = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
-const browser = await chromium.launch({ ...(existsSync(PINNED) ? { executablePath: PINNED } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const PINNED = chromiumPath();
+const browser = await chromium.launch({ ...(PINNED ? { executablePath: PINNED } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 const units = readFileSync('src/sim/units.ts', 'utf8');
 const list = (name) => [...(units.match(new RegExp(`export const ${name}[^=]*= \\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1]);
@@ -89,7 +96,7 @@ function inPage([HOLD, LONG, REAL, WORK, WORK_MS]) {
   window.__seen = (dt) => {
     const g = window.__game;
     const b = g?.b;
-    if (!b || b.phase !== 'fight' || g.homeUp || g.standOn || wd.hidden) return close();
+    if (!b || b.phase !== 'fight' || g.homeUp || wd.hidden) return close();
     wd.fightMs += dt;
     if (g.ultm.queue.current || g.eid?.long) wd.x1Ms += dt;
     if (!wd.cur || wd.cur.tick !== b.t) {
@@ -189,7 +196,7 @@ function inPage([HOLD, LONG, REAL, WORK, WORK_MS]) {
 async function play(config) {
   const auto = config.startsWith('auto');
   const speed = Number(config.slice(-1)) || 1;
-  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...IPHONE_UA });
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e.message)));
@@ -198,8 +205,10 @@ async function play(config) {
     if (sessionStorage.getItem('wd-set')) return;
     sessionStorage.setItem('wd-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'tower', 'castle', 'calamity'], ultAuto: auto, spellAuto: auto, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true } }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 99999, unlocked: owned, party: owned.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: true, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 30, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems', 'castle'], ultAuto: auto, spellAuto: auto, ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true } }));
     localStorage.setItem('lotf-tips-off', '1');
+    // (IPHONE-SAVES' one-time Add to Home Screen tip, which an iPhone's user agent (UA=iphone) brings up, marked seen)
+    localStorage.setItem('legends.homeTip', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 2, quips: false }));
   }, [HEROES, xpAt(34), auto]);
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
@@ -223,12 +232,45 @@ async function play(config) {
         g.closeResult?.();
         if (g.meta.eidolons) Object.assign(g.meta.eidolons, { horn: 1000, confirmed: true });
         const r = JSON.parse(JSON.stringify(g.run));
-        Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, tower: undefined, rift: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+        Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
         document.getElementById('home').hidden = true;
         g.startRun(r);
-      }, { party, army: ARMIES[n % ARMIES.length], stage: 6 + ((n * 5) % 14), seed: 1000 + Math.floor(rnd() * 1e6) });
+      }, { party, army: ARMIES[n % ARMIES.length], stage: BOSS ? [15, 8][n % 2] : 6 + ((n * 5) % 14), seed: 1000 + Math.floor(rnd() * 1e6) });
       n++;
       await page.waitForTimeout(REAL ? 800 : 150);
+    }
+    if (BOSS && (await page.evaluate(() => !!window.__game.intro))) {
+      // (the entrance, played through: its frames timed in real time, or its beats stepped)
+      const got = await page.evaluate(async (REAL) => {
+        const g = window.__game;
+        if (!REAL) {
+          g.app.ticker.stop();
+          window.__run(12500);
+          return { def: g.intro ? 'still up' : 'done' };
+        }
+        const def = g.intro.boss.def;
+        // (its frames from when it begins: before that it waits for the hand-over to be quiet, while the new board's sheets go to the
+        // graphics card, as they do on any deploy; that wait is reported on its own)
+        const frames = [];
+        const wait = [];
+        const long = [];
+        let last = performance.now();
+        await new Promise((done) => {
+          const tick = (now) => {
+            if (now - last > 200 && g.intro) long.push(`${Math.round(now - last)} ms at ${g.intro.started ? Math.round(g.intro.t) : 'wait'}`);
+            (g.intro?.started ? frames : wait).push(now - last);
+            last = now;
+            if (!g.intro || frames.length + wait.length > 3000) return done();
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        wait.shift();
+        const sorted = [...frames].sort((a, b) => a - b);
+        return { def, frames: frames.length, worst: Math.round(sorted.at(-1) ?? 0), over50: frames.filter((f) => f > 50).length, over100: frames.filter((f) => f > 100).length, p95: Math.round(sorted[Math.floor(sorted.length * 0.95)] ?? 0), waitMs: Math.round(wait.reduce((a, b) => a + b, 0)), waitWorst: Math.round(Math.max(0, ...wait)), long, beats: g.intro ? null : undefined };
+      }, REAL);
+      entrances.push({ config, ...got });
+      console.log(`ENTRANCE ${config} ${JSON.stringify(got)}`);
     }
     await page.evaluate(([speed, REAL]) => {
       const g = window.__game;
@@ -242,11 +284,13 @@ async function play(config) {
     // (the fight: the player's taps, nothing forced)
     for (let i = 0; i < 600; i++) {
       await step(400 + Math.round(rnd() * 300));
-      const phase = await page.evaluate(([auto, horn, r1, r2]) => {
+      const phase = await page.evaluate(([auto, horn, r1, r2, boss]) => {
         const g = window.__game;
         const b = g.b;
         if (b.phase !== 'fight') return b.phase;
         document.getElementById('bossCard')?.click();
+        // (--boss: the unlock tutorials a boss's wave deep in a run brings a new save are read and let go, as a player does)
+        if (boss) for (const el of document.querySelectorAll('.omVeil .omPrimary')) el.click();
         for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
         if (!auto) {
           // (a hero whose ultimate is ready is tapped, as a player taps the lit row)
@@ -262,7 +306,7 @@ async function play(config) {
         }
         if (horn && b.t > 4000 && !g.eid.p) { const h = document.querySelector('.ehFight'); if (h && !h.hidden) h.click(); }
         return b.phase;
-      }, [auto, HORN, rnd(), rnd()]);
+      }, [auto, HORN, rnd(), rnd(), BOSS]);
       if (phase !== 'fight') break;
     }
     waves++;

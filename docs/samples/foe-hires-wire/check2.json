@@ -1,0 +1,123 @@
+{
+ "hk_orc_archer": {
+  "worst": [
+   "attack 5 0.52",
+   "attack 4 0.60",
+   "attack 3 0.72",
+   "attack 2 0.73"
+  ],
+  "iou": 0.794,
+  "iouWorst": 0.518,
+  "mirrored": 0.392,
+  "base": [
+   137,
+   137
+  ],
+  "body": [
+   134,
+   134
+  ],
+  "colour": 32.8,
+  "soft": 0.0,
+  "specks": 9,
+  "faults": [
+   "colours: the figure's mean colour moved 33 (old [49, 49, 41], new [74, 68, 51])"
+  ]
+ },
+ "skeleton_archer": {
+  "worst": [
+   "attack 10 0.23",
+   "attack 9 0.25",
+   "attack 8 0.30",
+   "walk 8 0.33"
+  ],
+  "iou": 0.58,
+  "iouWorst": 0.226,
+  "mirrored": 0.364,
+  "base": [
+   147,
+   147
+  ],
+  "body": [
+   128,
+   128
+  ],
+  "colour": 23.6,
+  "soft": 0.0,
+  "specks": 6,
+  "faults": []
+ },
+ "werewolf_white": {
+  "worst": [
+   "attack 5 0.47",
+   "walk 6 0.51",
+   "attack 1 0.52",
+   "walk 10 0.52"
+  ],
+  "iou": 0.664,
+  "iouWorst": 0.469,
+  "mirrored": 0.41,
+  "base": [
+   177,
+   177
+  ],
+  "body": [
+   116,
+   116
+  ],
+  "colour": 11.4,
+  "soft": 7.55,
+  "specks": 2,
+  "faults": [
+   "a halo: 7.6% of the figure's pixels are half see-through (crisp pixel art wants almost none)"
+  ]
+ },
+ "satyr_1": {
+  "worst": [
+   "dead 3 0.66",
+   "hurt 2 0.68",
+   "hurt 1 0.70",
+   "walk 2 0.70"
+  ],
+  "iou": 0.744,
+  "iouWorst": 0.664,
+  "mirrored": 0.515,
+  "base": [
+   133,
+   133
+  ],
+  "body": [
+   130,
+   130
+  ],
+  "colour": 40.9,
+  "soft": 0.0,
+  "specks": 0,
+  "faults": [
+   "colours: the figure's mean colour moved 41 (old [84, 59, 48], new [119, 79, 54])"
+  ]
+ },
+ "nine_tails": {
+  "worst": [
+   "dead 10 0.16",
+   "attack 7 0.46",
+   "dead 9 0.51",
+   "attack 8 0.54"
+  ],
+  "iou": 0.707,
+  "iouWorst": 0.164,
+  "mirrored": 0.475,
+  "base": [
+   165,
+   165
+  ],
+  "body": [
+   164,
+   164
+  ],
+  "colour": 20.2,
+  "soft": 0.0,
+  "specks": 36,
+  "faults": []
+ }
+}

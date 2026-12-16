@@ -1,0 +1,5 @@
+/* FOE-HIRES: a foe's painted face (src/foeFace.ts). Its canvas is three times the size it is shown at: shown at the place's own size
+   where its stylesheet gives one, else at the size it was asked for (--ff); always smoothed, never pixelated, being a painting. */
+:where(canvas.foeFace) { width: var(--ff); height: var(--ff); }
+canvas.foeFace.foeFace { image-rendering: auto; }
+#bossBar .dsFace canvas.foeFace { image-rendering: auto; }

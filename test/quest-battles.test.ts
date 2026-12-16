@@ -13,12 +13,13 @@ import { settleRun } from '../src/sim/modes';
 import { armyRun, finish, loadRun, loadSlot, recycle, saveRun, saveSlot, SLOT_KEYS, startStage, waveArmyOf, wavesOf } from '../src/sim/run';
 import { castOf, castWords, mayFight, notReady, notReadyWords, QB_WAVES, QUEST_BATTLES, questArmy, questBattleById, questSeed } from '../src/sim/questBattles';
 import { battleOfQuest, canFightBattle, markTold, questForBattle, startQuestBattle, storyDue, triesOf } from '../src/sim/questRun';
-import { canOffer, heroesOwnedFor, readQuests, readyQuests, refreshOffers, takeQuest } from '../src/sim/quests';
+import { canOffer, heroesOwnedFor, readQuests, readyQuests, refreshOffers } from '../src/sim/quests';
+import { takeRead } from './questHelp';
 import { QUESTS, questById } from '../src/sim/questData';
 
 const DAY = 20261030;
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
-// (the eleven battles' quests; the hero quests' battles, SECRET-HEROES, are tested in secret-heroes.test.ts)
+// (the ten battles' quests; the hero quests' battles, SECRET-HEROES, are tested in secret-heroes.test.ts)
 const battleQuests = QUESTS.filter((q) => q.goal.kind === 'battle' && QUEST_BATTLES.some((b) => b.id === (q.goal as { battle: string }).battle));
 /** A save that owns these heroes (and the starters it began with). */
 const owning = (seed: number, ...kinds: string[]): Meta => {
@@ -35,13 +36,14 @@ const memory = () => {
 const takeBattle = (m: Meta, questId: string) => {
   m.quests ??= { active: [], offers: [], done: [] };
   m.quests.offers.push({ id: questId, giver: questById(questId)!.giver, day: DAY });
-  assert.ok(takeQuest(m, questId, DAY), questId);
+  assert.ok(takeRead(m, questId, DAY), questId);
 };
 
 /* ------------------------------------------------------------------ the data */
 
-test('eleven quest battles, each with its own land, one to five waves, a boss of its own and a cast of real heroes', () => {
-  assert.equal(QUEST_BATTLES.length, 11);
+test('nine quest battles, each with its own land, one to five waves, a boss of its own and a cast of real heroes', () => {
+  // (STAND-GONE: there were eleven; one went with the Last Stand's quests. CALAMITY-GONE: Karnok's Door went with the Calamity's)
+  assert.equal(QUEST_BATTLES.length, 9);
   assert.equal(new Set(QUEST_BATTLES.map((q) => q.id)).size, QUEST_BATTLES.length);
   assert.equal(new Set(QUEST_BATTLES.map((q) => q.land)).size, QUEST_BATTLES.length, 'every battle on a land of its own');
   for (const qb of QUEST_BATTLES) {
@@ -60,7 +62,8 @@ test('eleven quest battles, each with its own land, one to five waves, a boss of
   }
   // (varied: their lengths, their bosses)
   assert.ok(new Set(QUEST_BATTLES.map((q) => q.waves.length)).size >= 4);
-  assert.ok(new Set(QUEST_BATTLES.map((q) => q.waves[q.waves.length - 1].foes[0])).size >= 9);
+  // (two may share a boss, as when there were eleven)
+  assert.ok(new Set(QUEST_BATTLES.map((q) => q.waves[q.waves.length - 1].foes[0])).size >= QUEST_BATTLES.length - 2);
 });
 
 test('each battle is opened by exactly one quest, from a giver, whose words name its cast', () => {
@@ -71,7 +74,8 @@ test('each battle is opened by exactly one quest, from a giver, whose words name
     assert.ok(!qs[0].repeat, `${qb.id}: a battle quest is done once`);
   }
   assert.equal(battleQuests.length, QUEST_BATTLES.length);
-  assert.ok(new Set(battleQuests.map((q) => q.giver)).size >= 7, 'from many givers');
+  // (CALAMITY-GONE: the rift's voice gave Karnok's Door and went with it)
+  assert.ok(new Set(battleQuests.map((q) => q.giver)).size >= 6, 'from many givers');
 });
 
 test('the stories: a scene before and a beat after, every line short and spoken by someone on the stage', () => {
@@ -250,7 +254,7 @@ test('a quest battle keeps its own save slot: a saved army run is never touched,
   assert.equal(store.getItem('legends.run'), before, 'the army run is as it was');
   assert.equal(loadRun(store)!.mode?.kind, 'army');
   assert.equal(loadSlot('quest', store)!.mode?.kind, 'quest');
-  assert.equal(loadSlot('tower', store), null);
+  assert.equal(loadSlot('muster', store), null);
   // (lost or won, it is no run to carry on; and a saved battle no longer in the game is dropped)
   run.over = true;
   saveSlot(run, store);

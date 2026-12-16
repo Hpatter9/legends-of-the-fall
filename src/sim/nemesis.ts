@@ -11,6 +11,15 @@
 // Phase 2 (`docs/notes/nemesis-2.md`): the Council's turns between runs, loyalty, the warchief's seat, the War News, the Fallen, the War
 // Trophies and the Warchief's Muster live in `council.ts` and `muster.ts`; this file keeps the members, their meetings and the save.
 
+
+/** OWNER-LIST B (docs/notes/owner-list-b.md): the owner, "Get rid of nemesis and don't bring it back for now." The whole War is behind this
+ *  switch, off. Off, no run plans its nemeses (`planRun`) and no wave meets one (`run.ts`), so the foes fight as plain foes; no fight is
+ *  noted in the War and the War never opens (`modes.ts`); the Council takes no turn, no Muster opens, no duel, hunt or kneeling is offered,
+ *  and the page shows none of it (the camp's Council, its cards, the cut-ins' setting, the tutorials, the War's scenes). A save's War
+ *  (`Meta.war`) and a run's snapshot (`Run.nemesis`) are kept as they are, read and written back untouched, so turning it on brings them
+ *  back. (`test/nemesis*.test.ts` and the War's other tests keep the system's rules, run with the switch on.) */
+export const NEMESIS = { on: false };
+
 import type { Battle, Unit } from './battle';
 import { ARMIES, armyById, recordOf } from './armies';
 import { ELITE_FOES } from './eliteFoes';
@@ -284,7 +293,7 @@ export function foeClass(u: Pick<Unit, 'def' | 'side' | 'owner' | 'raised'>): 'b
   return 'escort';
 }
 
-/** The home army of a fighter: the army whose waves hold it, else the army whose troops share its look (an elite, a Calamity boss). */
+/** The home army of a fighter: the army whose waves hold it, else the army whose troops share its look (an elite). */
 export function homeArmy(def: string): string | undefined {
   const own = ARMIES.find((a) => a.waves.some((w) => w.foes.includes(def)));
   if (own) return own.id;
@@ -610,14 +619,14 @@ function grow(n: Nemesis, run: Run, rng: Rng, f: FoeLog | undefined): boolean {
 
 /**
  * Settle a fight for the War (called where `noteBonds` is): the nemeses met are slain (and pay) or promoted by their deeds; the foes who
- * slew, maimed or escaped are named. Only an army run's waves and the Calamity's fights count (never the daily, the Last Stand or a quest),
+ * slew, maimed or escaped are named. Only an army run's waves count (never the daily or a quest),
  * and only once the War is open; the War opens on the Undead Legion's first Normal clear. Returns what happened, for the page.
  */
 export function noteNemesis(m: Meta, run: Run, b: Battle, tally: NemesisTally | undefined, won: boolean, wave: number): NemNote {
   const note: NemNote = { born: [], grew: [], slain: [], learned: [], held: [], crowns: 0 };
   const war = m.war;
   const kind = run.mode?.kind;
-  if (war && (kind === 'army' || kind === 'calamity' || kind === 'muster') && b.phase !== 'deploy') settle(war, m, run, b, tally ?? { foes: {}, healed: {}, had: {} }, won, wave, note);
+  if (war && (kind === 'army' || kind === 'muster') && b.phase !== 'deploy') settle(war, m, run, b, tally ?? { foes: {}, healed: {}, had: {} }, won, wave, note);
   if (openWar(m)) note.opened = true;
   return note;
 }

@@ -19,7 +19,16 @@ export const isPainted = (name: CastleArtName): boolean => painted.has(name);
 export const castleArtUrl = (name: CastleArtName): string => `ui/castle/${name}.webp`;
 
 /** A building's picture on the courtyard and at the head of its card: its painting once it lands, else the stand-in given. */
-export const buildingArt = (id: SiteId, standIn: string): string => (isPainted(id) ? castleArtUrl(id) : standIn);
+/** ART-WIRE-6b: the Armoury is the Reliquary now (KEPT-RELICS), and wears the Reliquary's own painting (`tools/art-wire-6b/pack.py`). */
+export const RELIQUARY_ART = 'ui/castle/reliquary.webp';
+export const buildingArt = (id: SiteId, standIn: string): string => (id === 'armoury' ? RELIQUARY_ART : (CASTLE_ART_NAMES as readonly string[]).includes(id) && isPainted(id as CastleArtName) ? castleArtUrl(id as CastleArtName) : standIn);
+
+/** ART-WIRE-7: the three gate buildings' paintings (CASTLE-GATES; art-source/castle-gates/gate-buildings.png, cut by
+ *  tools/art-wire-7/cut.py): the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine, each cut out on a clear ground (not a
+ *  scene, as the older buildings' are), served as ui/castle/<site>.webp. */
+export const GATE_ART: readonly SiteId[] = ['sanctum', 'heroHall', 'shrine'];
+export const isGateArt = (id: string): boolean => (GATE_ART as readonly string[]).includes(id);
+export const gateArtUrl = (id: SiteId): string => `ui/castle/${id}.webp`;
 
 /** A place on the courtyard: its plot's centre in shares of the painting (the building's foot stands on it), and how wide the building
  *  is drawn, as a share of the painting's width. The same points as the prompt's eleven plots. */
@@ -30,8 +39,9 @@ export interface Plot {
   w: number;
 }
 
-/** The ten plots: the two corner bastions, then three rows of three down to the gate, the last row's middle left open (the Assault's
- *  Drill Yard stood there; it went with the Assault, RELEASE-TRIM). Read top to bottom, so the nearer (lower) buildings are drawn over the farther. */
+/** The nine plots: the two corner bastions, then three rows of three down to the gate, the last row's middle left open (the Assault's
+ *  Drill Yard stood there; it went with the Assault, RELEASE-TRIM) and its left too (the Smithy's, gone with the gear, KEPT-RELICS 5).
+ *  Read top to bottom, so the nearer (lower) buildings are drawn over the farther. */
 export const PLOTS: readonly Plot[] = [
   { id: 'watchtower', x: 0.15, y: 0.2, w: 0.22 },
   { id: 'mageTower', x: 0.85, y: 0.2, w: 0.22 },
@@ -41,7 +51,6 @@ export const PLOTS: readonly Plot[] = [
   { id: 'library', x: 0.18, y: 0.54, w: 0.24 },
   { id: 'barracks', x: 0.5, y: 0.54, w: 0.24 },
   { id: 'armoury', x: 0.82, y: 0.54, w: 0.24 },
-  { id: 'smithy', x: 0.18, y: 0.71, w: 0.24 },
   { id: 'stable', x: 0.82, y: 0.71, w: 0.24 },
 ];
 

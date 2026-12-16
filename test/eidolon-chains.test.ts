@@ -7,7 +7,9 @@ import { recordOf } from '../src/sim/armies';
 import { loadMeta, newMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
 import { finish, startStage } from '../src/sim/run';
-import { FIXED_PACKS } from '../src/sim/starter';
+import { FIXED_PACKS, FORMER_PACKS, STARTER_HEROES } from '../src/sim/starter';
+// (KING-FIRST 4: the saves these name took one of the two former packs, still held by old saves (`FORMER_PACKS`); a chain's battle casts from
+// them and from the three groups now offered (`FIXED_PACKS`): docs/notes/king-first-art.md)
 import { EIDOLON_IDS } from '../src/sim/eidolons';
 import { boundOf, chosenOf, bindEidolon } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
@@ -36,7 +38,7 @@ const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] =
 /** A save that picked a starter pack (its three heroes only). */
 const packSave = (seed: number, pack: 0 | 1): Meta => {
   const m = startedMeta(seed);
-  m.unlocked = [...FIXED_PACKS[pack].heroes];
+  m.unlocked = [...FORMER_PACKS[pack].heroes];
   m.party = [...m.unlocked];
   return m;
 };
@@ -44,7 +46,7 @@ const packSave = (seed: number, pack: 0 | 1): Meta => {
 const bossWin = (army: string, boss: string, more: Partial<QuestFight> = {}): QuestFight => ({ won: true, waves: 1, boss: true, heroes: ['knight'], flawless: true, kills: [boss], dailyCleared: false, mode: 'army', army, bosses: [boss], ...more });
 /** Q9: the chains' parts ask for Hard (tier 1). */
 const HARD = { tier: 1 } as const;
-const STARTERS = FIXED_PACKS.flatMap((p) => p.heroes);
+const STARTERS = STARTER_HEROES;
 const askel = chainById('askel')!;
 
 /** Play the chain's quest battle through to a win (its three waves), settled as the page settles them. */
@@ -63,9 +65,10 @@ function winKennel(m: Meta): void {
 
 /* ------------------------------------------------------------------ the data and the rails */
 
-test('six chains, easiest first, one an Eidolon; Askel\'s is written (and Nivra\'s, chain 2), the rest are rails that end in a trial', () => {
-  assert.deepEqual(CHAINS.map((c) => c.eidolon), [...EIDOLON_IDS]);
-  assert.deepEqual(CHAINS.map((c) => c.order), [1, 2, 3, 4, 5, 6]);
+// (CALAMITY-GONE: Vaelkhar's chain, the sixth, opened with the Calamity cleared and went with it; his Eidolon stays for a save that bound him)
+test('five chains, easiest first, one an Eidolon; Askel\'s is written (and Nivra\'s, chain 2), the rest are rails that end in a trial', () => {
+  assert.deepEqual(CHAINS.map((c) => c.eidolon), EIDOLON_IDS.filter((id) => id !== 'vaelkhar'));
+  assert.deepEqual(CHAINS.map((c) => c.order), [1, 2, 3, 4, 5]);
   assert.equal(askel.parts.length, 5);
   assert.equal(askel.trial, false, 'the first is the gentle one: no trial');
   assert.deepEqual(askel.opens, { kind: 'army', army: 'orcs' });
@@ -78,7 +81,7 @@ test('six chains, easiest first, one an Eidolon; Askel\'s is written (and Nivra\
   }
   // (each part has its words, a goal, a piece and a little pay; the pieces are all different)
   for (const p of askel.parts) assert.ok(p.title && p.text && p.begin && p.goal.n >= 1 && p.piece.lines.length === 2 && p.reward.chest, p.id);
-  assert.equal(PIECES.size, 30, "five a chain (Q9 appended two to each chain's three)");
+  assert.equal(PIECES.size, 25, "five a chain (Q9 appended two to each chain's three)");
   assert.deepEqual(askel.parts.map((p) => p.piece.name), ['The Ember Heart', 'The Kennel Collar', 'The Kennel Bell', "The Huntsman's Whistle", 'The Hearth-Brand']);
   // (the binding's beats run in order, reach bound, then hand over the War Horn and fill it (HORN-GIFT, the owner's new ask: this test
   //  said the beats ended on bound before the horn became the binding's gift); the Eidolon speaks a line)
@@ -101,7 +104,7 @@ test('the chain\'s battle is its own (not one of the ordinary eleven), and asks 
   for (const slot of qb.cast) {
     const all = [...slot.heroes, ...(slot.standIns ?? [])];
     assert.ok(all.every((k) => STARTERS.includes(k)), 'starter heroes only');
-    for (const p of FIXED_PACKS) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
+    for (const p of [...FORMER_PACKS, ...FIXED_PACKS]) assert.ok(p.heroes.some((k) => all.includes(k)), `${p.id} can fill it`);
   }
   // (and no part's goal names a hero beyond the starters)
   for (const p of askel.parts) {
@@ -138,7 +141,6 @@ test('Askel\'s chain is offered once the Orc Warband falls (an older save at onc
 test('one chain at a time: none is offered while one is going, nor before the one before it is bound', () => {
   const m = packSave(3, 0);
   clear(m, 'orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal');
-  m.calamity = { best: 30, clears: 1 };
   assert.equal(offeredChain(m), askel, 'the first comes first, however far the save has got');
   beginChain(m, 'askel');
   assert.equal(offeredChain(m), undefined, 'none while Askel\'s goes');
@@ -158,9 +160,7 @@ test('one chain at a time: none is offered while one is going, nor before the on
   clear(m, 'infernal');
   assert.equal(offeredChain(m)?.id, 'gorm');
   bindEidolon(m, 'gorm');
-  assert.equal(offeredChain(m)?.id, 'vaelkhar');
-  bindEidolon(m, 'vaelkhar');
-  assert.equal(offeredChain(m), undefined, 'all six bound: nothing is left to offer');
+  assert.equal(offeredChain(m), undefined, 'all five chains bound: nothing is left to offer (CALAMITY-GONE: Vaelkhar\'s went with the Calamity)');
   // (the dev flag binds every Eidolon: no chain is offered)
   const dev = packSave(4, 1);
   clear(dev, 'orcs');

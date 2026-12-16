@@ -1,8 +1,7 @@
 // Defeated Boss Trophy Wall: a decorative wooden plaque & trophy rack in the Tavern & Castle Hall
-// showcasing caricatures/tokens of defeated Calamity and Spire bosses with humorous defeat blurbs.
+// showcasing caricatures/tokens of the armies' defeated bosses with humorous defeat blurbs.
 
-import { glyphWord } from './paintedButton';
-import { modesHidden, trophyShown } from './sim/hiddenModes';
+import { menuFoot, menuNote, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
 import { trophyPicture } from './trophyArt';
@@ -11,7 +10,6 @@ export interface BossTrophy {
   id: string;
   name: string;
   title: string;
-  origin: 'calamity' | 'spire';
   badgeIcon: string;
   accentColor: string;
   blurb: string;
@@ -20,80 +18,11 @@ export interface BossTrophy {
 }
 
 export const BOSS_TROPHIES: readonly BossTrophy[] = [
-  // --- Calamity Bosses ---
-  {
-    id: 'calBoss1',
-    name: 'Gorvak the Ashen',
-    title: 'First Herald of the Calamity',
-    origin: 'calamity',
-    badgeIcon: '🌋👹',
-    accentColor: '#ef4444',
-    blurb: 'Claimed the thick volcanic soot was "part of an ancient exfoliating skincare routine". Lost his war-axe in a badger hole on retreat.',
-    humorousLore: 'Witnesses report Gorvak spent twenty minutes after the battle shouting challenges at a moderately tall scarecrow.',
-    defeatTag: 'EXTINGUISHED & MOUNTED',
-  },
-  {
-    id: 'calBoss2',
-    name: 'The Thorn Warden',
-    title: 'The Bramble That Remembers',
-    origin: 'calamity',
-    badgeIcon: '🥀🪵',
-    accentColor: '#10b981',
-    blurb: 'Complained bitterly that the heroes\' hedge-clippers violated ancient woodland zoning regulations. Left in a huff to compost peacefully.',
-    humorousLore: 'Our druid pruned several of his prize branches; they are currently growing very confused heirloom raspberries behind the stable.',
-    defeatTag: 'PRUNED & DRIED',
-  },
-  {
-    id: 'calBoss3',
-    name: 'Malphas',
-    title: 'He Who Calls the Hordes',
-    origin: 'calamity',
-    badgeIcon: '🦇👑',
-    accentColor: '#8b5cf6',
-    blurb: 'Disbanded the Infernal Legions after finding out overtime was paid exclusively in sulphur vouchers. Last seen filing union paperwork.',
-    humorousLore: 'His dreaded cape was snagged on a weathercock during his dramatic airborne escape. It now serves as a very theatrical draught-excluder.',
-    defeatTag: 'GROUNDED & PINNED',
-  },
-  {
-    id: 'calBoss4',
-    name: 'Hrungar the Mountain',
-    title: 'The Wall That Walks',
-    origin: 'calamity',
-    badgeIcon: '🏔️🗿',
-    accentColor: '#06b6d4',
-    blurb: 'Firmly insisted he wasn\'t knocked flat, merely taking an unhurried tectonic power-nap to recalibrate regional gravity.',
-    humorousLore: 'Tavern patrons regularly use his chipped ear fragment as a remarkably heavy coaster for foaming tankards.',
-    defeatTag: 'QUARRIED & HUNG',
-  },
-  {
-    id: 'calBoss5',
-    name: 'Vorgrath the Hellbringer',
-    title: 'Bringer of the Last Flame',
-    origin: 'calamity',
-    badgeIcon: '🔥🐍',
-    accentColor: '#f97316',
-    blurb: 'Extinguished by a single bucket of murky tavern dishwater. His legendary cursed cauldron is currently boiling turnip broth.',
-    humorousLore: 'Threatened to incinerate our wizard\'s lineage, but sneezed into his own flame-sack and singed his favorite loincloth.',
-    defeatTag: 'SNUFFED & CURED',
-  },
-  {
-    id: 'calBoss6',
-    name: 'Karnok the Calamity',
-    title: 'The End of All Roads',
-    origin: 'calamity',
-    badgeIcon: '🐗⚡',
-    accentColor: '#eab308',
-    blurb: 'Missed his catastrophic charge by four yards, skidded through three haystacks, and was thoroughly pacified with Duchess\'s spare cabbage.',
-    humorousLore: 'The final herald of doom was conquered not with divine wrath, but by Duchess headbutting his left kneecap.',
-    defeatTag: 'TUSKS DISPLAYED',
-  },
-
-  // --- Spire & Army Bosses ---
+  // --- the armies' bosses ---
   {
     id: 'lichKing',
     name: 'The Lich King',
     title: 'Lord of Cold Tombs',
-    origin: 'spire',
     badgeIcon: '💀❄️',
     accentColor: '#93c5fd',
     blurb: 'Swore vengeance as soon as he located his spare phylactery, which he unfortunately left in the pocket of his other winter robe.',
@@ -104,7 +33,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'oniKing',
     name: 'The Oni King',
     title: 'Mountain Cleaver',
-    origin: 'spire',
     badgeIcon: '👺🪓',
     accentColor: '#f43f5e',
     blurb: 'Admitted that challenging five heavily armed heroes at once was "perhaps overambitious on an empty stomach".',
@@ -115,7 +43,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'demonLord',
     name: 'The Demon Lord',
     title: 'The Iron Horn',
-    origin: 'spire',
     badgeIcon: '😈🔱',
     accentColor: '#ec4899',
     blurb: 'Demanded a refund on his brimstone guarantee after our paladin delivered an unscheduled 40-minute lecture on chivalric table manners.',
@@ -126,7 +53,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'sapphireColossus',
     name: 'Sapphire Colossus',
     title: 'The Glacial Pillar',
-    origin: 'spire',
     badgeIcon: '💎❄️',
     accentColor: '#38bdf8',
     blurb: 'Currently being utilized as a high-end decorative paperweight in the Keep\'s royal taxation and customs bureau.',
@@ -137,7 +63,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'forgeTitan',
     name: 'Forge Titan',
     title: 'Furnace Heart',
-    origin: 'spire',
     badgeIcon: '⚙️🔥',
     accentColor: '#d97706',
     blurb: 'Overheated when the wizard cast deepfreeze directly into its ventilation chute. Currently operating as the barracks waffle iron.',
@@ -148,7 +73,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'gorgonQueen',
     name: 'The Gorgon Queen',
     title: 'Serpent Matron',
-    origin: 'spire',
     badgeIcon: '🐍👁️',
     accentColor: '#84cc16',
     blurb: 'Attempted to petrify our knight, but his shield was polished so mirror-bright that her snake-hair petrified itself into permanent curls.',
@@ -159,7 +83,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'orcWarlord',
     name: 'Orc Warlord',
     title: 'The Unbroken',
-    origin: 'spire',
     badgeIcon: '⚔️🛡️',
     accentColor: '#e11d48',
     blurb: 'Retired from warlording to pursue competitive giant turnip farming. Reports significantly lower blood pressure and excellent harvest yields.',
@@ -170,7 +93,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'minotaurChampion',
     name: 'Minotaur Champion',
     title: 'Labyrinth Brute',
-    origin: 'spire',
     badgeIcon: '🐂🌀',
     accentColor: '#ca8a04',
     blurb: 'Still attempting to navigate his way out of the tavern pantry. Staff have pointed him toward the front exit on seven separate occasions.',
@@ -181,7 +103,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'nineTails',
     name: 'Nine-Tails Kitsune',
     title: 'Fox of the Eclipse',
-    origin: 'spire',
     badgeIcon: '🦊✨',
     accentColor: '#a855f7',
     blurb: 'Tricked our peasant into trading her a plump chicken, only to realize forty miles down the road that it was a raw potato painted white.',
@@ -192,7 +113,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'boneCaptain',
     name: 'Bone Captain',
     title: 'Scourge of the Shallows',
-    origin: 'spire',
     badgeIcon: '🏴‍☠️🦴',
     accentColor: '#94a3b8',
     blurb: 'Lost his spare peg-leg in the mud, then spent half an hour arguing salvage laws with a deeply unimpressed seagull.',
@@ -203,7 +123,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'hornedOgre',
     name: 'Horned Ogre',
     title: 'Tusker of the Crags',
-    origin: 'spire',
     badgeIcon: '🧌🪵',
     accentColor: '#b45309',
     blurb: 'Bonked his skull on a low cave stalactite while trying to look terrifying. Decided to sit down and nurse an oversized bump instead.',
@@ -214,7 +133,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'shamanKing',
     name: 'Shaman King',
     title: 'Void Whisperer',
-    origin: 'spire',
     badgeIcon: '🔮🕯️',
     accentColor: '#6366f1',
     blurb: 'Consulted the great ancestral spirits about his battlefield odds. The spirits unanimously advised immediate surrender and hot mint tea.',
@@ -226,7 +144,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'boarKing',
     name: 'Boar King',
     title: 'Lord of the Beast Packs',
-    origin: 'spire',
     badgeIcon: '🐗👑',
     accentColor: '#a16207',
     blurb: 'Insisted his crown was a family heirloom. It was later identified as a tavern candle-holder bent into shape with his own tusks.',
@@ -237,7 +154,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'alphaWolf',
     name: 'Alpha Werewolf',
     title: 'Leader of the Pack',
-    origin: 'spire',
     badgeIcon: '🐺🌕',
     accentColor: '#64748b',
     blurb: 'Howled the pack to battle, then spent the rest of it chasing his own broken chain round a hay bale.',
@@ -248,7 +164,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'orcChieftain',
     name: 'Orc Chieftain',
     title: 'Bearer of the Red Banner',
-    origin: 'spire',
     badgeIcon: '🚩💀',
     accentColor: '#b91c1c',
     blurb: 'Waved his banner so hard at the charge that it wrapped round his helm. He fought the rest of the battle by ear.',
@@ -259,7 +174,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'forestBoss1',
     name: 'Thorn Warden',
     title: 'Keeper of the Bramble Gate',
-    origin: 'spire',
     badgeIcon: '🍄🌿',
     accentColor: '#15803d',
     blurb: 'Grew mushrooms out of his own brow to look wise. Our herbalist cooked one; nobody slept for two days.',
@@ -270,7 +184,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'forestBoss2',
     name: 'Wood Raider',
     title: 'Axe of the Wildwood',
-    origin: 'spire',
     badgeIcon: '🪓🦌',
     accentColor: '#7c3aed',
     blurb: 'Painted his war mask violet to strike fear. It mostly struck the local butterflies, who followed him everywhere.',
@@ -281,7 +194,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'forestBoss3',
     name: 'Grove Spearlord',
     title: 'Crown of Thorns',
-    origin: 'spire',
     badgeIcon: '🌿🔱',
     accentColor: '#16a34a',
     blurb: 'Broke his spear on our tank\'s shield, then claimed the spear had been tired anyway and was due a rest.',
@@ -292,7 +204,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     id: 'devilLeader',
     name: 'Devil Leader',
     title: 'Captain of the Infernal Host',
-    origin: 'spire',
     badgeIcon: '😈🔥',
     accentColor: '#0d9488',
     blurb: 'Brought his own brazier to the battle so his horns would look dramatic in the firelight. It set his cape alight instead.',
@@ -304,13 +215,6 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
 /** Check if a boss trophy is marked defeated in the player\'s save meta. */
 export function isTrophyUnlocked(meta: Meta, trophy: BossTrophy): boolean {
   if (meta.bosses && meta.bosses.includes(trophy.id)) return true;
-  if (trophy.origin === 'calamity') {
-    const mapNum = parseInt(trophy.id.replace('calBoss', ''), 10);
-    if (!isNaN(mapNum) && meta.calamity) {
-      if (meta.calamity.clears && meta.calamity.clears > 0) return true;
-      if (meta.calamity.best !== undefined && meta.calamity.best >= mapNum) return true;
-    }
-  }
   if (meta.bossCards && meta.bossCards.some((c) => c.includes(trophy.id))) return true;
   return false;
 }
@@ -322,110 +226,54 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** The Defeated Boss Trophy Wall overlay modal. */
+/** The Defeated Boss Trophy Wall. LOOSE-ENDS: the standard ornate card (`ornateMenu`, `#trophyWall`), with its plaques in a well and Close
+ *  at its foot; a plaque's account is a standard card of its own (`#trophyDetail`). `root` stays an empty, hidden holder the pages that
+ *  host the wall still append (FIGHT-FIXES: it must never stand over them). */
 export class TrophyWallModal {
   readonly root = el('div', 'twOverlay');
-  private card = el('div', 'twCard');
   private grid = el('div', 'twGrid');
-  private filter = 'all';
   private meta: Meta | null = null;
-  private activeDetail: HTMLElement | null = null;
+  private menu: OrnateMenu | null = null;
 
   constructor() {
     this.root.hidden = true;
-    this.build();
-    this.root.addEventListener('click', (e) => {
-      if (e.target === this.root) this.close();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (!this.root.hidden && e.key === 'Escape') this.close();
-    });
-  }
-
-  private build(): void {
-    this.root.replaceChildren();
-    this.card.replaceChildren();
-
-    // Plaque Header with wood/brass trim
-    const header = el('div', 'twHeader');
-    const titleBox = el('div', 'twTitleBox');
-    const crest = el('span', 'twCrest');
-    crest.append(trophyPicture('forgeTitan', true));
-    const title = el('h2', 'twTitle', 'DEFEATED BOSS TROPHY WALL');
-    // (FIRST-HOUR 2: while the modes are hidden the wall is the armies' bosses: the heralds' plaques and the modes' names wait with them)
-    const sub = el('p', 'twSub', modesHidden() ? 'Caricatures & spoils of the armies’ fallen bosses' : 'Caricatures & spoils of the Calamity Heralds and Spire Champions');
-    titleBox.append(crest, title, sub);
-
-    const closeBtn = el('button', 'twCloseBtn', '‹ Back');
-
-    glyphWord(closeBtn);
-    closeBtn.title = 'Close Trophy Wall (Esc)';
-    closeBtn.addEventListener('click', () => this.close());
-    header.append(titleBox, closeBtn);
-
-    // Filter Chips
-    const filters = el('div', 'twFilters');
-    const chips: [string, string][] = modesHidden()
-      ? []
-      : [
-          ['all', 'All Trophies'],
-          ['calamity', 'Calamity Heralds (6)'],
-          ['spire', 'Spire Champions (12)'],
-        ];
-
-    for (const [id, label] of chips) {
-      const btn = el('button', `twFilterChip ${this.filter === id ? 'active' : ''}`, label);
-      btn.addEventListener('click', () => {
-        play('tap');
-        this.filter = id;
-        for (const c of filters.children) c.classList.remove('active');
-        btn.classList.add('active');
-        this.renderGrid();
-      });
-      filters.append(btn);
-    }
-
-    // Scrollable Wooden Rack Shelf Area
-    const rackFrame = el('div', 'twRackFrame');
-    this.grid.className = 'twGrid';
-    rackFrame.append(this.grid);
-
-    // Footer with Stats and Legend
-    const footer = el('div', 'twFooter');
-    const hint = el('span', 'twHint', 'Tap a mounted trophy to read its defeat account.');
-    footer.append(hint);
-
-    this.card.append(header, filters, rackFrame, footer);
-    this.root.append(this.card);
   }
 
   public open(meta: Meta): void {
     play('tap');
     this.meta = meta;
-    this.root.hidden = false;
+    const menu = ornateMenu({
+      id: 'trophyWall',
+      eyebrow: 'The Keep',
+      title: 'Trophy wall',
+      sub: 'The armies’ fallen bosses, mounted',
+      onClose: () => {
+        this.menu = null;
+        document.getElementById('trophyDetail')?.dispatchEvent(new Event('omclose'));
+      },
+    });
+    this.menu = menu;
+    menu.card.classList.add('twMenu');
+    const well = menuWell(menu.body);
+    well.classList.add('twRackFrame');
+    this.grid.className = 'twGrid';
+    well.append(this.grid);
+    menuNote(menu.body, 'Tap a mounted trophy to read its defeat account.');
+    menuFoot(menu, { back: { word: 'close' } });
     this.renderGrid();
-    document.body.style.overflow = 'hidden';
   }
 
   public close(): void {
-    play('tap');
-    this.root.hidden = true;
-    if (this.activeDetail) {
-      this.activeDetail.remove();
-      this.activeDetail = null;
-    }
-    document.body.style.overflow = '';
+    this.menu?.close();
   }
 
   private renderGrid(): void {
     if (!this.meta) return;
     this.grid.replaceChildren();
 
-    const meta = this.meta;
-    const trophies = BOSS_TROPHIES.filter((t) => (this.filter === 'all' || t.origin === this.filter) && trophyShown(t.origin, isTrophyUnlocked(meta, t)));
     let unlockedCount = 0;
 
-    for (const trophy of trophies) {
+    for (const trophy of BOSS_TROPHIES) {
       const unlocked = isTrophyUnlocked(this.meta, trophy);
       if (unlocked) unlockedCount++;
 
@@ -450,7 +298,7 @@ export class TrophyWallModal {
       // Brass Nameplate
       const nameplate = el('div', 'twNameplate');
       const name = el('h4', 'twBossName', unlocked ? trophy.name : 'Unknown Threat');
-      const title = el('span', 'twBossTitle', unlocked ? trophy.title : (modesHidden() ? 'An army’s boss' : trophy.origin === 'calamity' ? 'Calamity Void' : 'Deep Spire'));
+      const title = el('span', 'twBossTitle', unlocked ? trophy.title : 'An army’s boss');
       const statusStamp = el('span', `twStamp ${unlocked ? 'mounted' : 'loose'}`, unlocked ? trophy.defeatTag : 'STILL AT LARGE');
 
       nameplate.append(name, title, statusStamp);
@@ -474,54 +322,21 @@ export class TrophyWallModal {
   }
 
   private showDetail(trophy: BossTrophy, unlocked: boolean): void {
-    if (this.activeDetail) this.activeDetail.remove();
-
-    const detailOverlay = el('div', 'twDetailOverlay');
-    const box = el('div', 'twDetailBox');
-    box.style.borderTopColor = trophy.accentColor;
-
-    const closeBtn = el('button', 'twDetailClose', 'Close');
-
-    glyphWord(closeBtn);
-    closeBtn.addEventListener('click', () => {
-      play('tap');
-      detailOverlay.remove();
-      this.activeDetail = null;
-    });
-
+    const menu = ornateMenu({ id: 'trophyDetail', eyebrow: 'Trophy wall', title: unlocked ? trophy.name : 'Unconquered Adversary', sub: trophy.title, asked: true });
+    menu.card.classList.add('twMenu', 'twDetailMenu');
     const top = el('div', 'twDetailTop');
     const badge = el('div', 'twDetailBadge');
     badge.append(trophyPicture(trophy.id, unlocked));
     badge.style.borderColor = trophy.accentColor;
-
-    const titles = el('div', 'twDetailTitles');
-    const h3 = el('h3', 'twDetailName', unlocked ? trophy.name : 'Unconquered Adversary');
-    const h4 = el('span', 'twDetailTitle', trophy.title);
     const tag = el('span', `twStamp ${unlocked ? 'mounted' : 'loose'}`, unlocked ? trophy.defeatTag : 'YET TO BE BAGGED');
-    titles.append(h3, h4, tag);
-    top.append(badge, titles);
-
-    const body = el('div', 'twDetailBody');
+    top.append(badge, tag);
+    menu.body.append(top);
+    const well = menuWell(menu.body);
     if (unlocked) {
-      const quote = el('blockquote', 'twQuote', `"${trophy.blurb}"`);
-      const loreTitle = el('div', 'twLoreHead', 'AFTERMATH & INCIDENT REPORT:');
-      const lore = el('p', 'twLoreText', trophy.humorousLore);
-      body.append(quote, loreTitle, lore);
+      well.append(el('blockquote', 'twQuote', `"${trophy.blurb}"`), el('div', 'twLoreHead', 'Aftermath & incident report'), el('p', 'twLoreText', trophy.humorousLore));
     } else {
-      const lockedMsg = el('p', 'twLockedMsg', modesHidden() ? 'This dread boss continues to roam unchallenged! Beat it in its army (its mid-boss or last wave) to hang its trophy here.' : 'This dread boss continues to roam unchallenged! Conquer them in the Spire or the Calamity maps to secure their trophy and preserve the humiliating details for posterity.');
-      body.append(lockedMsg);
+      well.append(el('p', 'twLockedMsg', 'This dread boss continues to roam unchallenged! Beat it in its army (its mid-boss or last wave) to hang its trophy here.'));
     }
-
-    box.append(closeBtn, top, body);
-    detailOverlay.append(box);
-    detailOverlay.addEventListener('click', (e) => {
-      if (e.target === detailOverlay) {
-        detailOverlay.remove();
-        this.activeDetail = null;
-      }
-    });
-
-    this.card.append(detailOverlay);
-    this.activeDetail = detailOverlay;
+    menuFoot(menu, { back: { word: 'close' } });
   }
 }

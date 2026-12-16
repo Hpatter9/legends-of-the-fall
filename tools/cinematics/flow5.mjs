@@ -1,4 +1,4 @@
-// A scene played mid-fight (the spire, the owner's party): the backdrop is whole, and the fight resumes cleanly after Skip.
+// A scene played mid-fight (an army's, the owner's party): the backdrop is whole, and the fight resumes cleanly after Skip.
 //   node tools/cinematics/flow5.mjs [web dir] [out dir]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -19,7 +19,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.evaluate(() => {
     localStorage.clear();
     const heroes = ['juggernaut', 'dragoon', 'priestess', 'demonSwordsman', 'timeWitch'];
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 900, unlocked: heroes, party: heroes, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: {}, bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: { orcs: { best: 8, won: 8, clears: 1, stars: { 1: 3, 2: 3 } } }, armySeen: [], stash: [], opened: ['tower', 'calamity', 'castle'], scenes: ['opening'] }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 900, unlocked: heroes, party: heroes, pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: {}, bestStage: 14, daily: {}, bosses: [], achievements: [], armies: { orcs: { best: 8, won: 8, clears: 1, stars: { 1: 3, 2: 3 } } }, armySeen: [], stash: [], opened: ['castle'], scenes: ['opening'] }));
     localStorage.setItem('lotf-tips-off', '1');
   });
   await page.goto('http://localhost:8147/'); await page.waitForTimeout(3000);

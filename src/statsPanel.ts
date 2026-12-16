@@ -3,6 +3,7 @@
 
 import type { Scores } from './sim/stats';
 import { figureWhy, scoreWhy, signed, statPanelOf, type CardScores, type HeroAt } from './sim/statLines';
+import { iconEl } from './sweepIcons';
 
 const el = (tag: string, cls = '', text = ''): HTMLElement => {
   const e = document.createElement(tag);
@@ -60,7 +61,7 @@ export function drawStatsPanel(kind: string, at: HeroAt, lead: HTMLElement[] = [
   const saves = el('div', 'stSaves');
   saves.append(el('small', '', 'Saves'));
   for (const s of panel.saves) {
-    const c = el('span', s.trained ? 'trained' : '', `${s.short} ${signed(s.bonus)}${s.trained ? '●' : ''}`);
+    const c = iconEl('span', s.trained ? 'trained' : '', `${s.short} ${signed(s.bonus)}${s.trained ? '●' : ''}`);
     if (s.trained) c.title = 'Trained: proficiency is added';
     saves.append(c);
   }

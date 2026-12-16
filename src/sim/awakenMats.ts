@@ -1,10 +1,8 @@
 // Awakening materials (AWAKEN-MATS): each class trait (`traitsOf(kind)[1]`) has a rift ore of its own, in its aura's colour
 // (`render/auraStyles.ts`), and awakening a hero asks for ores of its class on top of the shards (`AWAKEN_ORES`, read by
 // `awaken.ts`). Ores come from where they are found: each army drops its own two or three kinds (its boss waves and first
-// clears, more on a harder tier), each Calamity map its own kinds (its boss and mini-bosses, the richest source), and a
-// Calamity cleared whole pays a Rift Cache the player opens on any hero's awakening panel for that hero's class. Small
-// trickles: a first Mythic clear pays a Rift Cache, a Last Stand record past each tenth wave a couple of ores, and now and
-// then a gold or Mythic chest holds a few of its army's.
+// clears, more on a harder tier), a first Mythic clear pays a Rift Cache the player opens on any hero's awakening panel for
+// that hero's class, and now and then a gold or Mythic chest holds a few of its army's.
 //
 // Kept in `Meta.ores` (class trait -> count) and `Meta.caches` (Rift Caches waiting), both optional. Pure rules: no Pixi, no
 // DOM; every draw comes from a side stream of its own seed, so no existing fight, chest or reward rolls differently.
@@ -70,47 +68,10 @@ export const ARMY_ORES: Readonly<Record<string, readonly string[]>> = {
   golems: ['gunner', 'bulwark', 'guardian'],
 };
 
-/** The ore kinds each Calamity map's boss and mini-bosses drop (maps 1 to 6, by their bosses), between them all thirteen. */
-export const REALM_ORES: readonly (readonly string[])[] = [
-  ['blade', 'vanguard'], // Gorvak the Ashen, an orc warlord
-  ['warden', 'beast', 'marksman'], // the Thorn Warden of the grove
-  ['caster', 'support'], // Malphas, who calls the hordes and mends
-  ['guardian', 'bulwark'], // Hrungar, the Wall That Walks
-  ['assassin', 'gunner'], // Vorgrath the Hellbringer: poison, and the last flame
-  ['trickster', 'arcanist'], // Karnok the Calamity, the end of all roads
-];
-/** The kinds of a Calamity map (1-based; past the last, the last's). */
-export const realmOres = (map: number): readonly string[] => REALM_ORES[Math.max(0, Math.min(REALM_ORES.length - 1, map - 1))];
-
-/** One kind of a list, drawn from a side stream. */
-const draw = (seed: number, kinds: readonly string[]): string => kinds[new Rng(seed).int(0, kinds.length - 1)];
-
-/* ------------------------------------------------------------------ the Calamity (the richest) */
-
-/** Ores a calamity's map boss pays when it falls (maps 1 to 6): 18 for a whole run at ascension 0. */
-export const BOSS_ORES: readonly number[] = [2, 2, 3, 3, 4, 4];
-/** Ores a calamity's mini-boss (a detour's too) pays. */
-export const ELITE_ORES = 2;
-/** Ores a Rift Cache gives when opened, all of the class of the hero whose panel it is opened on. A calamity clear pays one. */
+/** Ores a Rift Cache gives when opened, all of the class of the hero whose panel it is opened on. */
 export const CACHE_ORES = 8;
-/** Every ore a calamity pays grows by this share for each ascension level (as its crowns grow by a fifth). */
-export const ORE_ASC = 0.1;
-/** The count `n` at an ascension level (never less than `n`). */
-export const ascOres = (n: number, level: number): number => Math.max(n, Math.round(n * (1 + ORE_ASC * Math.max(0, level))));
-/** The ores a Rift Cache gives at an ascension level (a cache is opened at level 0's size, `CACHE_ORES`; this is for the notes). */
-export const cacheOres = (level: number): number => ascOres(CACHE_ORES, level);
 
-/** The ores a calamity's map boss pays: one of the map's kinds, from the run's side stream. */
-export function bossOres(seed: number, map: number, level: number): OreDrop {
-  return { trait: draw(mixSeed(seed, 0x0e5b, map), realmOres(map)), n: ascOres(BOSS_ORES[Math.max(0, Math.min(BOSS_ORES.length - 1, map - 1))], level) };
-}
-
-/** The ores a calamity's mini-boss pays: one of its map's kinds (`floor` tells the run's mini-bosses apart). */
-export function eliteOres(seed: number, map: number, floor: number, level: number): OreDrop {
-  return { trait: draw(mixSeed(seed, 0x0e5e, map, floor), realmOres(map)), n: ascOres(ELITE_ORES, level) };
-}
-
-/* ------------------------------------------------------------------ the armies (slower: the Calamity stays the richest) */
+/* ------------------------------------------------------------------ the armies */
 
 /** The chance a won boss wave drops an ore, by tier (Normal to Mythic): a mid boss, and the army's last. */
 export const MID_CHANCE: readonly number[] = [0.01, 0.015, 0.02, 0.025, 0.03];
@@ -143,7 +104,7 @@ export function armyOres(army: string, waveBoss: 'mid' | 'final' | undefined, ti
   return out;
 }
 
-/* ------------------------------------------------------------------ the trickles: chests and the Last Stand */
+/* ------------------------------------------------------------------ the trickles: chests */
 
 /** The chance a gold (10-star) or Mythic (11-star) chest holds a few of its army's ores, and how many. Other chests hold none. */
 export const CHEST_ORES: Readonly<Record<string, { chance: number; n: number }>> = { gold: { chance: 0.25, n: 2 }, mythic: { chance: 0.5, n: 3 } };
@@ -156,16 +117,6 @@ export function chestOres(seed: number, kind: string, army: string): OreDrop | n
   if (!rng.chance(c.chance)) return null;
   const kinds = ARMY_ORES[army] ?? ORE_TRAITS;
   return { trait: kinds[rng.int(0, kinds.length - 1)], n: c.n };
-}
-
-/** A Last Stand record pays these ores for each tenth wave it passes for the first time (any kind: the Stand fights every army). */
-export const STAND_ORES = 2;
-export const STAND_EVERY = 10;
-/** The ores a Last Stand run pays: for each tenth wave its best passes that the save's best had not. */
-export function standOres(seed: number, prevBest: number, best: number): OreDrop[] {
-  const out: OreDrop[] = [];
-  for (let w = (Math.floor(Math.max(0, prevBest) / STAND_EVERY) + 1) * STAND_EVERY; w <= best; w += STAND_EVERY) out.push({ trait: draw(mixSeed(seed, 0x0e5d, w), ORE_TRAITS), n: STAND_ORES });
-  return out;
 }
 
 /* ------------------------------------------------------------------ the meta: held ores, caches */
@@ -205,12 +156,13 @@ export function readOres(raw: unknown): Record<string, number> | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
-/** The most Rift Caches a save from before the ores is paid back, one for each Calamity it had cleared. */
+/** The most Rift Caches a save from before the ores is paid back, one for each run of the old Calamity it had cleared. */
 export const BACK_PAY_CACHES = 5;
-/** Saved caches: a whole count, or, for a save from before the ores (none saved yet), one for each Calamity it cleared, up to five. */
-export function readCaches(raw: unknown, calamityClears: number): number {
+/** Saved caches: a whole count, or, for a save from before the ores (none saved yet), one for each old Calamity run it cleared (`clears`,
+ *  read from the save before CALAMITY-GONE dropped the record: `calamityGone.ts`), up to five. */
+export function readCaches(raw: unknown, clears: number): number {
   if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, Math.floor(raw));
-  return Math.max(0, Math.min(BACK_PAY_CACHES, Math.floor(calamityClears || 0)));
+  return Math.max(0, Math.min(BACK_PAY_CACHES, Math.floor(clears || 0)));
 }
 
 /** Pay a won army wave's ores into a save (`armyOres`): the drops, and a first Mythic clear's Rift Cache. Returns what it paid. */

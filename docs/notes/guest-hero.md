@@ -20,8 +20,8 @@ while the run has no guest, it also has a **guest** (`src/sim/guest.ts`, `drawGu
   dearest ware, a buy saved up for. It counts as one of the cart's three buys, and a rummage leaves it where it is.
 
 The cart comes at most once a run (the road never repeats a kind), so in the measured saves a run met a guest about one time in four (10% to
-27% by army). Not offered: the Calamity (it hires from all 45 already and fields ten), quest battles, and an ordinary endless run (it has no
-cart). The spire is gone, so its shop is not a place for it.
+27% by army). Not offered: quest battles, and an ordinary endless run (it has no
+cart).
 
 ### What a guest is (`src/sim/guest.ts`, `Owned.guest` in `src/sim/run.ts`)
 
@@ -107,8 +107,7 @@ Screenshots: `docs/samples/guest-*.png` (the cart, the line after buying, the fi
 ## The owner's answers (applied)
 
 1. Price: "higher end": 2.5 sellswords with a floor of 120 (above).
-2. The Calamity: no guests there (as built).
-3. A guest the player owns brings its own lasting level, talents, gear and awakening; one not owned keeps the party's level and rank. Its XP
+2. A guest the player owns brings its own lasting level, talents, gear and awakening; one not owned keeps the party's level and rank. Its XP
    never reaches its lasting level.
 4. Auto and auto-replay never buy a guest (as built).
 5. No levelling within the run (as built).

@@ -3,6 +3,10 @@
 // and the gear in the top bar. The choices are kept in localStorage (legends.settings, the same keys as before the
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
+import { OLD_STAND_KEY } from './sim/standGone';
+import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
+import { OLD_CLIMB_KEY } from './sim/oldClimb';
+import { PRIVACY_URL } from './storeLinks';
 import { shopOn } from './iapView';
 import { entitledHere, productById, PRODUCTS } from './iapRules';
 /** COSMETICS: Starfall summons' entitlement. */
@@ -10,17 +14,25 @@ const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
 import { glyphWord } from './paintedButton';
 import { tips } from './tips';
-import { onShowTipsAgain, openTutorialsPage } from './tutorialView';
-import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerOf, rulerOwned, type RulerId } from './rulerRules';
+import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
+import { showCopyCode, showLoadCode } from './saveCodeView';
+import { DEFAULT_RULER, PAID_RULERS, RULERS, rulerHeld, rulerOf, rulerOwned, type RulerId } from './rulerRules';
+import { kingWay } from './sim/kingsOwned';
 import { RULER_URLS } from './rulerUrls';
 import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render/duchessRules';
 import { closePicker, openPicker } from './settingsPicker';
 import { appUpdate, STORE } from './appUpdate';
 import { openCredits } from './credits';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
+import { NEMESIS } from './sim/nemesis';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
-import { cleanView, viewActive, type RosterView } from './heroFilterRules';
+import { iconText } from './sweepIcons';
+import { toastLines } from './achievementsView';
+import type { DevGift } from './sim/devGrant';
+import { DECREE_ART, openDecreeCard } from './decreeCard';
+import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
+import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 
 const KEY = 'legends.settings';
 
@@ -31,6 +43,10 @@ export interface Settings {
   rulerPicked?: boolean;
   /** Cosmetic court companions, independent of the battle party. Missing means use the strongest owned heroes. */
   courtHeroes?: string[];
+  /** COUNCIL-SORT: the War Council's sort (`councilSortRules.ts`); missing or unknown is Power, checked as it is read (`sortOf`). */
+  councilSort?: string;
+  /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
+  keepDay?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
   music: number;
   /** Effects volume, 0 to 100, on the same curve. */
@@ -44,7 +60,7 @@ export interface Settings {
   shake: boolean;
   /** Whether damage numbers pop up. */
   numbers: boolean;
-  /** Battery saver: the frame rate is capped at 30. */
+  /** Battery saver: 30 frames a second (60 without it), the canvases at 1.5 device pixels to a CSS pixel, fewer effects (COOL-RUN). The player's own choice: `saverOn()` adds the automatic cool mode. */
   saver: boolean;
   /** Keep the screen on during a fight. */
   awake: boolean;
@@ -61,6 +77,11 @@ export interface Settings {
   /** Whether an Eidolon's call plays its full cinematic (EIDOLONS, `eidolonCall.ts`): the horn, the circle, the sky torn open, the figure, the
    *  name and the attack in beats. Off, the short one (about two seconds). An Eidolon's first call always plays in full. */
   eidolonFull: boolean;
+  /** KING-FIRST 6: the fight stops entirely while a spell is being aimed (the fan open or a spell waiting for its tile), instead of running
+   *  at a quarter pace (`AIM_RATE`). Off by default; on by default for a player who asks the phone for reduced motion. */
+  aimPause?: boolean;
+  /** KING-FIRST 8: the king stands on a dais behind the heroes' rows (looks only). On unless turned off. */
+  kingField?: boolean;
   /** Duchess's equipped unlockable cosmetic accessory. */
   duchessHat: DuchessCosmeticId;
   /** COSMETICS: the summoning in Starfall's look (its card back and burst), when it is owned; missing or off is the classic look. */
@@ -68,16 +89,18 @@ export interface Settings {
   /** The Nemesis War's taunt cut-ins (`tauntCutRules.ts`): full, short (the name plate only) or off. A nemesis's first meeting plays in full
    *  unless they are off. */
   nemesisCut: CutMode;
-  /** HEROES-FILTER: the roster's sort and filters (`heroFilterRules.ts`); missing is the list as it always was. */
-  roster?: RosterView;
-  /** HEROES-FILTER: set once the March orders are first changed from the plain default: the War Council's Plan no longer wears its mark. */
-  planChosen?: boolean;
+  /** BOSS-ENTRANCE (`bossEntranceRules.ts`): a boss's entrance on its wave: full the first time a save meets it and short after, always
+   *  short, or off. */
+  bossEntrance: EntranceSetting;
   /** CINE-OFF (the owner, 2026-11-12: "Turn off the cinematics"): set once a save's settings have had the Cinematics switch turned off this
    *  one time; after it the switch is the player's own again (turned back on, it stays on). */
   cineOff?: boolean;
 }
 
-export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, duchessHat: 'none', nemesisCut: 'full' };
+/** Whether the phone asks for reduced motion ("Pause while aiming" is on by default for it). */
+const calmByDefault = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const DEFAULTS: Settings = { ruler: DEFAULT_RULER, music: 100, effects: 100, volCurve: true, speed: 1, shake: true, numbers: true, saver: false, awake: true, quips: true, cinematics: false, cineOff: true, ultFull: true, ultShort: false, eidolonFull: true, aimPause: calmByDefault(), kingField: true, duchessHat: 'none', nemesisCut: 'full', bossEntrance: 'full' };
 
 /** The settings from what was saved (`raw`, the stored text or null): anything missing or wrong falls back to the default. */
 export function parseSettings(raw: string | null): Settings {
@@ -100,6 +123,8 @@ export function parseSettings(raw: string | null): Settings {
     // (a saved `the_king` loads as the default, the Iron Stag, quietly: every other setting is kept)
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
+    ...(saved.keepDay === true ? { keepDay: true } : {}),
+    ...(typeof saved.councilSort === 'string' && /^[a-z]{1,16}$/.test(saved.councilSort) ? { councilSort: saved.councilSort } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
     effects: volume(saved.effects, DEFAULTS.effects),
@@ -116,11 +141,13 @@ export function parseSettings(raw: string | null): Settings {
     ultFull: flag(saved.ultFull, DEFAULTS.ultFull),
     ultShort: flag(saved.ultShort, DEFAULTS.ultShort),
     eidolonFull: flag(saved.eidolonFull, DEFAULTS.eidolonFull),
+    aimPause: flag(saved.aimPause, DEFAULTS.aimPause === true),
+    kingField: flag(saved.kingField, true),
     duchessHat: validHat(saved.duchessHat),
     ...(saved.starfall === true ? { starfall: true } : {}),
     nemesisCut: CUT_MODES.includes(saved.nemesisCut as CutMode) ? (saved.nemesisCut as CutMode) : DEFAULTS.nemesisCut,
-    ...(viewActive(cleanView(saved.roster)) ? { roster: cleanView(saved.roster) } : {}),
-    ...(saved.planChosen === true ? { planChosen: true } : {}),
+    bossEntrance: ENTRANCE_SETTINGS.includes(saved.bossEntrance as EntranceSetting) ? (saved.bossEntrance as EntranceSetting) : DEFAULTS.bossEntrance,
+    // (HERO-FIELD 2: the roster is gone, and the sort and filters an old save kept for it (`roster`) are no longer read: dropped here)
   };
 }
 
@@ -137,6 +164,17 @@ const listeners = new Set<(s: Settings) => void>();
 
 /** The settings as they are now. */
 export const settings = (): Settings => current;
+
+/** COOL-RUN: the battery saver's numbers are on: the player's own choice, or the automatic cool mode (a phone running hot or a low
+ *  battery, `cool.ts`). Every loop and budget asks this, not `settings().saver`, which is only the player's choice. */
+let autoCool = false;
+export const saverOn = (): boolean => current.saver || autoCool;
+/** The automatic cool mode on or off (`cool.ts`): the listeners are told, as for a setting. */
+export function setAutoCool(on: boolean): void {
+  if (on === autoCool) return;
+  autoCool = on;
+  for (const fn of listeners) fn(current);
+}
 
 /** Calls `fn` with the settings each time one changes (and once now, so it starts right). */
 export function onSettings(fn: (s: Settings) => void): void {
@@ -162,7 +200,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let wired = false;
 
 /** The submenus of the page (the owner's ask: the options condensed into a short list of menus that open on a tap). */
-export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'diag' | 'updates' | 'about' | 'credits' | 'tutorials';
+export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' | 'diag' | 'updates' | 'about' | 'credits' | 'tutorials';
 
 /** Each submenu's name and its one-line hint on the top list, in the order shown. */
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
@@ -170,9 +208,10 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'display', title: 'Display and motion', hint: 'Screen shake, damage numbers, battery saver, keep awake' },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
-  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; show tips again' },
+  { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
-  { id: 'data', title: 'Save and data', hint: 'Start over' },
+  { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
+  { id: 'dev', title: 'Developer', hint: 'Crowns, shards and stones for testing; unlock all the Eidolons' },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
   { id: 'about', title: 'About', hint: 'Version and credits' },
@@ -180,10 +219,15 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'credits', title: 'Credits', hint: 'The artists and composers, and the licences their work is under' },
 ];
 
-/** The submenus a build lists, in order. RELEASE-TRIM (docs/notes/release-trim.md): every build lists the same ones; the Developer page
- *  (free crowns, shards and stones, the town raised a level, the Assault's trial), once the web's and the GitHub app's only (STORE-DEV), is gone from all. */
-export function settingsPages(_store: string): readonly (typeof PAGES)[number][] {
-  return PAGES;
+/** DEV-PAGE (docs/notes/dev-page.md, the owner's call): the Developer page (free crowns, shards and stones, Unlock all Eidolons), in every
+ *  build while this is on: the web's, the GitHub app's and the Play build's alike. The owner turns it off before the Play Store's release
+ *  with this one line (`false`), which takes the page and its row out of every build. */
+export const DEV_PAGE = true;
+
+/** The submenus a build lists, in order: every build the same (RELEASE-TRIM, docs/notes/release-trim.md); the Developer page only while
+ *  `DEV_PAGE` is on (DEV-PAGE: it was gone from every build from RELEASE-TRIM until the owner asked for it back). */
+export function settingsPages(_store: string, dev = DEV_PAGE): readonly (typeof PAGES)[number][] {
+  return dev ? PAGES : PAGES.filter((p) => p.id !== 'dev');
 }
 
 /** The submenu showing, or null for the top list. */
@@ -206,6 +250,7 @@ export function closeSettings(): void {
   $('settings').hidden = true;
   // (CLOSE-SCREENS: closed, not kept under the page: each opening draws it afresh)
   $('settingsBody').replaceChildren();
+  document.querySelector('#settings header .setBack')?.remove();
 }
 
 /** Shows a submenu (or the top list, for null) and scrolls back to the top. */
@@ -216,7 +261,7 @@ function go(to: Page | null): void {
   draw();
   $('settings').scrollTop = 0;
   // (focus the back button in a submenu, or the row that was open on the way back, for keyboards and screen readers)
-  const focus = to ? document.querySelector<HTMLElement>('#settingsBody .setBack') : null;
+  const focus = to ? document.querySelector<HTMLElement>('#settings .setBack') : null;
   focus?.focus();
 }
 
@@ -230,11 +275,16 @@ function draw(): void {
   const shown = settingsPages(STORE);
   const at = shown.find((p) => p.id === page);
   if (title) title.textContent = at ? at.title : 'Settings';
+  // (LOOSE-ENDS: a submenu's "‹ Back" stands in the header, where the top list's stands, so every Settings screen has its one way back
+  // in the same place)
+  const header = document.querySelector<HTMLElement>('#settings header');
+  header?.querySelector('.setBack')?.remove();
   if (!at) {
     body.replaceChildren(...shown.map(menuRow));
     return;
   }
-  body.replaceChildren(backRow(), ...pageRows(at.id, s));
+  header?.append(backRow());
+  body.replaceChildren(...pageRows(at.id, s));
 }
 
 function pageRows(id: Page, s: Settings): HTMLElement[] {
@@ -245,7 +295,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [
         toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
-        toggleRow('Battery saver', 'Caps the frame rate at 30', 'saver', s.saver),
+        toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
       ];
     case 'gameplay':
@@ -255,15 +305,21 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         toggleRow('Cinematics', 'Short scenes at big moments. Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
-        cutRow(s.nemesisCut),
+        // (OWNER-LIST B: the Nemesis War's cut-ins, not while the War is off)
+        ...(NEMESIS.on ? [cutRow(s.nemesisCut)] : []),
+        entranceRow(s.bossEntrance),
+        toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
+        toggleRow('King on the field', 'On, your king stands on a dais behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
         resetTipsRow(),
       ];
     case 'ruler':
       // (COSMETICS: Starfall's row where the Shop sells it, or once it is owned)
-      return [rulerRow(s.ruler), duchessHatRow(s.duchessHat), ...(entitledHere(STARFALL) || shopOn() ? [starfallRow(s.starfall === true)] : [])];
+      return [rulerRow(s.ruler), decreeRow(s.ruler), duchessHatRow(s.duchessHat), ...(entitledHere(STARFALL) || shopOn() ? [starfallRow(s.starfall === true)] : [])];
     case 'data':
-      return [startOverRow()];
+      return [saveCodeRow('copy'), saveCodeRow('load'), startOverRow()];
+    case 'dev':
+      return DEV_PAGE ? devRows() : [];
     case 'diag':
       return diagRows();
     case 'updates':
@@ -322,6 +378,7 @@ function showCredits(from: HTMLElement): void {
 function showTutorials(from: HTMLElement): void {
   closePicker();
   onShowTipsAgain(() => tips.reset());
+  onReplayTutorial(() => tips.cover(tips.covered()));
   const close = $('settingsClose');
   const wasHidden = close.hidden;
   close.hidden = true;
@@ -425,7 +482,7 @@ function aboutRows(): HTMLElement[] {
   const [name] = row('Legends of the Last Keep', `Version ${__GAME_VERSION__}`);
   const [credits] = row(
     'Credits',
-    'Art from free pixel-art packs (most from Craftpix, some from DawnLike and others) and some made for the game. Music from OpenGameArt composers and others. Most sound effects are made in the game, with a few recorded hits. Every source, and the licence it is under, is named on the Credits page.',
+    'Most of the art is painted for the game; the battlefields and some small pieces come from free pixel-art packs (most from Craftpix). The music is written for the game, and the sound effects are made in it or recorded. Every source, and the licence it is under, is named on the Credits page.',
   );
   // (STORE-CREDITS: the line points to the page, and opens it)
   const open = document.createElement('button');
@@ -433,7 +490,15 @@ function aboutRows(): HTMLElement[] {
   open.textContent = 'Credits';
   open.addEventListener('click', () => showCredits(open));
   credits.append(open);
-  const rows = [name, credits];
+  // (STORE-KIT: the privacy policy, the page the store listing points to; it opens in the phone's browser)
+  const [privacy, privacyText] = row('Privacy policy', 'No accounts, no ads, no analytics: your progress stays on this phone. The Play version\u2019s Shop uses Google Play and RevenueCat for purchases. ');
+  const pa = document.createElement('a');
+  pa.href = PRIVACY_URL;
+  pa.target = '_blank';
+  pa.rel = 'noopener';
+  pa.textContent = 'Read the privacy policy';
+  privacyText.lastElementChild?.append(pa);
+  const rows = [name, credits, privacy];
   const up = appUpdate(); // (the app only: a newer release was found at start)
   if (up) {
     const [r, text] = row('Update available', `Version ${up.version} is out. `);
@@ -468,6 +533,58 @@ function diagRows(): HTMLElement[] {
   list.className = 'diagList';
   list.textContent = diagShown();
   return [head, list];
+}
+
+/** DEV-PAGE: the page's handlers (`main.ts` sets them: they hold the save, save it and redraw). Each returns a line saying what it did. */
+let devGrantFn: ((what: DevGift, n: number) => string) | null = null;
+let devEidolonsFn: (() => string) | null = null;
+export function onDevGrant(fn: (what: DevGift, n: number) => string): void {
+  devGrantFn = fn;
+}
+export function onDevEidolons(fn: () => string): void {
+  devEidolonsFn = fn;
+}
+
+/** DEV-PAGE: the Developer page's rows: crowns, shards of every hero and summoning stones, a hundred or a thousand a tap (the old developer
+ *  grant), and Unlock all Eidolons. Each tap says what it did, in the row's line and a toast. */
+function devRows(): HTMLElement[] {
+  const said = (text: HTMLElement, line: string | undefined) => {
+    if (!line) return;
+    text.querySelector('em')!.textContent = line;
+    toastLines([line]);
+  };
+  const gifts: [DevGift, string, string][] = [
+    ['crowns', 'Crowns', 'Free crowns for testing'],
+    ['shards', 'Hero shards', 'Shards of every hero: one not owned may join, a full one turns them to crowns'],
+    ['stones', 'Summoning stones', 'Free stones for the summoning circle'],
+  ];
+  const rows = gifts.map(([what, title, hint]) => {
+    const [r, text] = row(title, hint);
+    const pair = document.createElement('div');
+    pair.className = 'pair';
+    for (const n of [100, 1000]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `+${n}`;
+      b.setAttribute('aria-label', `Add ${n} ${title.toLowerCase()}`);
+      b.addEventListener('click', () => said(text, devGrantFn?.(what, n)));
+      pair.append(b);
+    }
+    r.append(pair);
+    return r;
+  });
+  const [r, text] = row('Unlock all Eidolons', 'Binds all six as their pact chains would: each answers the War Horn, and the Sanctum and Pact Gallery show them bound');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'devEidolons';
+  b.textContent = 'Unlock';
+  b.addEventListener('click', () => said(text, devEidolonsFn?.()));
+  // (in the grants' holder, so it wears their framed look)
+  const one = document.createElement('div');
+  one.className = 'pair';
+  one.append(b);
+  r.append(one);
+  return [...rows, r];
 }
 
 function row(title: string, hint: string): [HTMLElement, HTMLElement] {
@@ -510,16 +627,18 @@ function rulerRow(value: RulerId): HTMLElement {
         options: RULERS.filter((x) => !PAID_RULERS[x.id] || rulerOwned(x.id) || (shopOn() && PRODUCTS.some((p) => p.entitlements?.includes(PAID_RULERS[x.id]!) && p.ready))).map((x) => ({
           id: x.id,
           on: x.id === value,
-          locked: !rulerOwned(x.id),
+          // (KING-FIRST 4: a free king not yet won is shown locked, with how it is won)
+          locked: !rulerHeld(x.id),
           className: 'rulerChoice',
           fill: (c) => {
             c.style.setProperty('--ruler-colour', x.colour);
-            c.setAttribute('aria-label', `${x.name}, ${x.role}${rulerOwned(x.id) ? '' : ', in the Shop'}`);
+            const way = PAID_RULERS[x.id] ? 'In the Shop' : (kingWay(x.id, x.female) ?? 'Not yet won');
+            c.setAttribute('aria-label', `${x.name}, ${x.role}${rulerHeld(x.id) ? '' : `, ${way}`}`);
             c.title = x.detail;
             const name = document.createElement('b');
             name.textContent = x.name;
             const role = document.createElement('small');
-            role.textContent = rulerOwned(x.id) ? x.role : 'In the Shop';
+            role.textContent = rulerHeld(x.id) ? x.role : way;
             c.append(rulerPortrait(x.id), name, role);
           },
         })),
@@ -533,6 +652,30 @@ function rulerRow(value: RulerId): HTMLElement {
       b,
     ),
   );
+  r.append(b);
+  return r;
+}
+
+/** DECREE-EXPLAIN: the ruler's Decree under the ruler: the crown, its name and what it does, why to use it, and "What is it?" for its card. */
+function decreeRow(value: RulerId): HTMLElement {
+  const id = decreeOfRuler(value);
+  const [r, text] = row('Decree', decreeLine(id));
+  r.classList.add('decreeRow');
+  const crown = document.createElement('img');
+  crown.className = 'decreeCrown';
+  crown.src = DECREE_ART;
+  crown.alt = '';
+  r.prepend(crown);
+  const why = document.createElement('em');
+  why.className = 'decreeWhy';
+  why.textContent = DECREE_WHY;
+  text.append(why);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'decreeOpen';
+  b.textContent = 'What is it?';
+  b.setAttribute('aria-label', 'What is a Decree?');
+  b.addEventListener('click', () => openDecreeCard(id));
   r.append(b);
   return r;
 }
@@ -605,7 +748,27 @@ function cutRow(value: CutMode): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull', value: boolean): HTMLElement {
+/** BOSS-ENTRANCE: "Boss entrances: Full / Short / Off". */
+function entranceRow(value: EntranceSetting): HTMLElement {
+  const [r] = row('Boss entrances', 'Full: the first time you meet a boss, and every time you meet a run\'s final boss, it walks out onto the field, shows off and is named, about seven seconds. Short: its name and a shake only. A tap skips either');
+  const pair = document.createElement('div');
+  pair.className = 'pair wide';
+  for (const n of ENTRANCE_SETTINGS) {
+    const b = document.createElement('button');
+    b.textContent = n === 'full' ? 'Full' : n === 'short' ? 'Short' : 'Off';
+    b.setAttribute('aria-pressed', String(n === value));
+    b.classList.toggle('on', n === value);
+    b.addEventListener('click', () => {
+      setSetting('bossEntrance', n);
+      draw();
+    });
+    pair.append(b);
+  }
+  r.append(pair);
+  return r;
+}
+
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
@@ -682,7 +845,7 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
             className: 'costumeChoice',
             fill: (o: HTMLButtonElement) => {
               const name = document.createElement('b');
-              name.textContent = unlocked ? c.name : `${c.name} 🔒`;
+              iconText(name, unlocked ? c.name : `${c.name} 🔒`);
               const desc = document.createElement('small');
               desc.textContent = unlocked ? c.desc : c.entitlement ? 'In the Shop' : `To unlock: ${c.hint}`;
               o.append(name, desc);
@@ -715,13 +878,37 @@ function resetTipsRow(): HTMLElement {
 }
 
 /** The saves "Start over" wipes: the meta (heroes, crowns, castle, armies, gear, chests), every run in progress (the
- *  ordinary one, the spire's, the Calamity's and a quest battle's own slots), the tips, the Calamity map's hint, the tavern's camera and what
- *  the achievements page has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
-export const SAVE_KEYS = ['legends.meta', 'legends.run', 'legends.tower', 'legends.stand', 'legends.calamity', 'legends.questRun', 'legends.muster', 'legends.tips', 'lotf-achievements-seen', 'lotf-cal-hint', 'lotf.tavern.cam', 'lotf-army-shown'];
+ *  ordinary one, a quest battle's, the Muster's and the Long Road's own slots), the tips, the tavern's camera and what the achievements page
+ *  has shown. The settings (volume, speed and the rest) and the sound switch are kept. */
+// (STAND-GONE, CALAMITY-GONE: the old spire's, the Last Stand's and the Calamity's old slots (and the Calamity map's hint) stay on the list,
+// so Start over wipes one never settled and an old save code still carries it, to be paid on its first load: `oldClimb.ts`, `standGone.ts`,
+// `calamityGone.ts`)
+export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, 'legends.questRun', 'legends.muster', 'legends.road', 'legends.tips', 'lotf-achievements-seen', OLD_CALAMITY_HINTS[0], 'lotf.tavern.cam', 'lotf-army-shown'];
+
+/** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
+ *  place (the ruler chosen travels with it, set here if it is one of the game's). */
+function saveCodeRow(which: 'copy' | 'load'): HTMLElement {
+  const [r] = which === 'copy'
+    ? row('Copy save code', 'Your whole keep as a code, to carry it to another browser or phone (Safari, an installed game, a new phone)')
+    : row('Load save code', 'Paste a code from another browser or phone. It replaces the keep here');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = which === 'copy' ? 'saveCodeCopy' : 'saveCodeLoad';
+  b.textContent = which === 'copy' ? 'Copy' : 'Load';
+  b.addEventListener('click', () => {
+    if (which === 'copy') void showCopyCode(SAVE_KEYS, current.ruler, b);
+    else
+      showLoadCode(SAVE_KEYS, (ruler) => {
+        if (RULERS.some((x) => x.id === ruler)) setSetting('ruler', ruler as RulerId);
+      }, b);
+  });
+  r.append(b);
+  return r;
+}
 
 /** Start over: wipe every save and reload to a fresh game. Two taps, the second within a few seconds, so it can't happen by a slip. */
 function startOverRow(): HTMLElement {
-  const [r] = row('Start over', 'Wipes all progress: heroes, crowns, castle, armies and gear. Settings stay.');
+  const [r] = row('Start over', 'Wipes all progress: heroes, crowns, castle, armies and relics. Settings stay.');
   const b = document.createElement('button');
   b.className = 'danger';
   b.textContent = 'Start over';

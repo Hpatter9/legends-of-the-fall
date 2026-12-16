@@ -53,7 +53,7 @@ What could move out of the bundle (the size work is its own job; nothing moved h
 | `src/art/rulers/` (9 paintings, 3 to 3.5 MB each) | 27.3 MB | files, loaded when the ruler's screen opens; lossy WebP would make each a few hundred KB |
 | `src/art/camp/` (7, 4.6 to 5.7 MB each) | 21.0 MB | files; WebP |
 | `src/art/hall/` (sanctum, summoner) | 6.9 MB | files |
-| `src/art/quests/`, `altar/`, `eidolons/`, `rift-sanctuary/`, `calmap-dungeon/` and the rest | ~13 MB | files |
+| `src/art/quests/`, `eidolons/` and the rest | ~13 MB | files |
 
 The thirty largest inputs of `game.js` (MB):
 
@@ -200,15 +200,13 @@ delivers the rest next frame: it is harmless.
 
 ### 9. Old systems kept behind switches (low; what they cost)
 
-Hidden by the owner's choice (`sim/hiddenModes.ts`), not removed:
+Kept behind a switch by the owner's choice at the time, not removed (it has since been removed):
 
 | | Code in game.js | Art in game.js | Elsewhere |
 |---|---|---|---|
-| The Calamity (`cal*`, `tower*`, the sanctuary) | 122 KB | 2.8 MB | |
-| The Last Stand (`stand*`) | 83 KB | 0.85 MB | |
 | The Assault (`assault*`) | 381 KB | 0 | `assault-worker.js` 1.5 MB, 11 MB of `assault/` art files, all cached by the service worker |
 
-About 4 MB of the 208 (2%); the Assault's 12.5 MB of files are cached on every web visit.
+About 0.4 MB of the 208; the Assault's 12.5 MB of files are cached on every web visit.
 
 ### 10. Dead and duplicate code (low)
 
@@ -222,8 +220,7 @@ About 4 MB of the 208 (2%); the Assault's 12.5 MB of files are cached on every w
 - **CSS:** all 63 sheets are in the page. Of 3,463 class names in them, 225 are named nowhere in the code; many are built from parts
   (`el-${element}`, `at-${slot}`), but some are plainly gone (`hmBig`, `hmPanel`, `hmCard`, `hmBuild`, `hrow`, `xprow` across five
   sheets, `ctCitadel*`). Worth a pass with a check like `css-orphans.test.ts`.
-- **Art in `src/art` named by nothing:** 46 files (0.17 MB: the 18 `fx/magic` and 23 `fx/vfx` strips not used, five `calmap` nebulae and
-  planets, `camp/sky.png`), none shipped (neither in `game.js` nor copied). Left for the art audit, as it touches `CREDITS.md`. 114 more
+- **Art in `src/art` named by nothing:** 46 files (0.17 MB: the 18 `fx/magic` and 23 `fx/vfx` strips not used, five nebulae and planets, `camp/sky.png`), none shipped (neither in `game.js` nor copied). Left for the art audit, as it touches `CREDITS.md`. 114 more
   (11 MB) are named only by tools (the `hero_res_*` sources, the loading paintings, inlined by `build.mjs`).
 - **Duplicates:** two `loadImage`s (`render/loadImage.ts` and a private one in `summonFx.ts`); the "write only when it changes" helpers
   in `fightHud.ts` and now `decreeHud.ts`; two `clamp`s; the same start/stop/paint-once/visibility pattern in `camp.ts`, `hall.ts`,

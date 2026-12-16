@@ -18,11 +18,10 @@ call; it went before release (RELEASE-TRIM, `release-trim.md`). `bindEidolon` is
 - `Meta.eidolons?: { horn, bound?, chosen?, calls?, seen?, confirmed? }`, optional (`readEidolons`: an older save has an empty horn; unknown
   ids dropped; the fill kept between 0 and 1000). No version bump.
 - Fills to `HORN_FULL` 1000. `hornGain(HornFight)`: a boss wave won **+100** (an army's mid-boss or last boss, the daily's two, a quest
-  battle's, a Calamity guardian or spire boss node), a Calamity or spire elite **+25** (the design's table), each ordinary foe slain **+1**
+  battle's), an elite **+25** (the design's table), each ordinary foe slain **+1**
   (fallen foes that are not bosses or elites; their adds count), an auto-replay **half**. A fight lost, a practice daily or practice quest
   battle (`counts: false`), and a fight in which an Eidolon was called add nothing. `hornFightOf(run, stage, b, won, auto)` reads it from a
   settled wave; the page adds it in its settle (`main.ts`) and shows "War Horn +100 · 740/1000" or "The War Horn is full" on the wave card.
-- The Last Stand (one long fight) settles its run whole: `standHornGain(bossWaves, foes)` at **half**, at most **300** a run.
 - Full, it **waits** (`addHorn`: the rest is lost). `blowHorn` empties it (the page calls it the moment the sim takes the order and saves at
   once). `chooseEidolon` picks one bound; the fill is kept. The first bound is chosen.
 
@@ -33,14 +32,13 @@ call; it went before release (RELEASE-TRIM, `release-trim.md`). `bindEidolon` is
   one never armed (tested).
 - `orderEidolon(b, id)` queues it like a tapped ultimate (refused unless the fight is on, it is the one armed, none was called this fight
   and none waits); `applyOrders` resolves it at the start of the next tick (`strikeEidolon`) and logs it, so `replayLog` plays it again.
-  **Once a fight** (the Last Stand's run is one fight).
+  **Once a fight**.
 - **The strike** (`STRIKE`, `struckAs`): a set share of full health, not a blow (no dodge, shield, guard or defence; no kit spares it; no
-  kill credit): ordinary foes fall; elites (`ELITE_FOES`) and mid-bosses **65%**; last bosses **45%**; Calamity guardians (`calBoss*`)
-  **40%**; a being in its trial **25%** (its adds fall). Foes still to come are untouched. Events: `{ kind: 'eidolon', phase: 'call' |
+  kill credit): ordinary foes fall; elites (`ELITE_FOES`) and mid-bosses **65%**; last bosses **45%**; a being in its trial **25%** (its adds fall). Foes still to come are untouched. Events: `{ kind: 'eidolon', phase: 'call' |
   'done' }` and `hit` events `by: 0` with `eidolon: true`.
 - **The riders** (`RIDER`; the design's riders by element, on the new six): Askel, the foes' half of the board burns 6 s (3x3 zones, a
   fifth of the strongest hero's attack a second) and the heroes +15% attack for 10 s; Nivra, every foe left frozen 5 s, a boss slowed by
-  half 6 s; Aurelan, the fallen rise at 60%, every hero healed, cleansed and shielded (30%) 3 s, the Last Stand's ruler healed 30%;
+  half 6 s; Aurelan, the fallen rise at 60%, every hero healed, cleansed and shielded (30%) 3 s;
   Voltara, every hero's ultimate meter half filled (skill charge below level 30), +5 mana; Gorm, the heroes take half damage 10 s (stone
   skin, `guardUntil`), a boss stunned 2 s; Vaelkhar, bosses and elites lose shields and boons, and the heroes drain 25% of what they deal
   for 10 s. `tickEidolon` (in `stepBattle`, only after a call) ends the warmth and runs the drain. Nothing draws from `b.rng` or
@@ -53,7 +51,7 @@ call; it went before release (RELEASE-TRIM, `release-trim.md`). `bindEidolon` is
 `src/eidolonCall.ts` (the horn, the sheets, the cinematic), `src/eidolonRules.ts` (pure: the shots and timings, the looks, the
 choreography, the lines, the horn's look), `src/eidolons.css`.
 
-- **The horn** (`HornView`): in the fight in the board's bottom-left corner, on the panel's top edge (HORN-CORNER, `horn-corner.md`; it was at the left end of the spell orbs row, `#hudSpells`, and the Last Stand's is still in its `.stOrbs`), at the camp
+- **The horn** (`HornView`): in the fight in the board's bottom-left corner, on the panel's top edge (HORN-CORNER, `horn-corner.md`; it was at the left end of the spell orbs row, `#hudSpells`), at the camp
   beside the stones (`Home` `onTopBar`). The four paintings line up exactly: `horn-empty` dimmed, `horn-light` revealed from the mouthpiece
   to the bell by the fill with a gold glow along the horn's own shape (the painted glow alone only covers the runes), `horn-ready` when
   full with a warm aura of turning runes and a sheen crossing it (eased, never blinking), its words in a small pill ("640/1000", "Full",
@@ -99,7 +97,6 @@ From `art-source/eidolons/dreamina-clean/` (merged from `art/eidolons-dreamina`)
   stings play. **The heroes' line** uses lines written here (`REACTIONS`), not `heroSays`.
 - **The figures are single paintings**, not layers: they breathe, drift, lunge and glow, with motes and parallax, rather than move limbs.
 - **The recap** shows the horn's line on the wave card; the victory card of a whole run does not add it up.
-- **The Last Stand**: one call a run; its horn settles with the run (`finish`). The strike's events are drawn in its own view.
 - A boss signature attack whose windup was due may begin as the fight runs again (its cut-in follows the cinematic).
 - Trials (`trial`), the Pact Gallery, the binding and the chains wait for their batches.
 
@@ -110,9 +107,9 @@ calls, determinism and replay, the six riders, the horn's fill per mode, the wai
 `test/eidolon-moment.test.ts`: which cinematic, skipping, the beats and shots, the looks, lines and choreography, the horn's look); the full
 `npm test`; `npm run web`. (A first full run caught three looping glows that breathed in brightness, against `test/no-flicker.test.ts`; they now breathe in size, and the full suite passes: 1787 tests.) In the browser (`tools/eidolons/shots.mjs`) at 393x852, 360x780 and 412x915: the horn filling and full, the
 camp's chip and card (none bound and all bound), the note, the confirm, and the cinematic shot by shot for all six Eidolons, the short
-version and reduced motion; and the Last Stand's horn and call. No page errors, no missing files.
+version and reduced motion. No page errors, no missing files.
 
 Screenshots: `docs/samples/eidolon-<name>-strip.png` (the nine shots of each of the six), `eidolon-voltara-strip-360.png`,
 `eidolon-aurelan-strip-412.png`, `eidolon-gorm-strip-short.png`, `eidolon-nivra-strip-reduced.png`, the key frames
 `eidolon-askel-close.png`, `eidolon-vaelkhar-name.png`, `eidolon-nivra-strike.png`, `eidolon-gorm-after.png`, the horn's states
-`eidolon-{camp-chip,camp-none,camp-bound,horn-filling,horn-full,horn-note,confirm}[-360|-412].png`, and `eidolon-stand-short.png`.
+and `eidolon-{camp-chip,camp-none,camp-bound,horn-filling,horn-full,horn-note,confirm}[-360|-412].png`.

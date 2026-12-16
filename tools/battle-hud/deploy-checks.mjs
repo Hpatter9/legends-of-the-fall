@@ -21,7 +21,6 @@ export async function checkDeployment(page, { prefix, w }) {
   check('locked deployment helpers stay hidden', await page.locator('#buttons button[hidden]').evaluateAll(es=>es.every(e=>getComputedStyle(e).display==='none')));
   await page.evaluate(() => {
     const g = window.__game, m = g.meta;
-    m.scenes = [...new Set([...(m.scenes ?? []), 'calamityOpens'])];
     m.featuresTold = ['autoMerge', 'autoPlace'];
     for (const i of [1,3]) m.armies[DeployReview.ARMIES[i].id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: {} };
     const r = JSON.parse(JSON.stringify(g.run));

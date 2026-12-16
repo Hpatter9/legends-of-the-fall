@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const only = process.argv[2] && process.argv[2] !== 'all' ? process.argv[2] : '';
 const PORT = Number(process.argv[3] ?? 8801);
@@ -17,7 +18,7 @@ const server = createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
 }).listen(PORT);
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const results = [];
 const PARTY = ['knight', 'samurai', 'wizard', 'archer', 'cleric'];
 try {

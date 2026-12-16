@@ -1,6 +1,6 @@
-// The nine heroes that joined from the twenty (docs/notes/heroes-join.md): the collection with them in it, and a fight with three of them. After `npm run web`:
+// The nine heroes that joined from the twenty (docs/notes/heroes-join.md): a fight with three of them. After `npm run web`:
 //   node tools/heroes-join/shots.mjs   docs/samples/heroes-join/*.png at 393x852 (and 360x780, 412x915)
-// Fails on a page error, or a roster name or hero bar name that does not fit its tile.
+// Fails on a page error, or a hero bar name that does not fit its tile.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -19,7 +19,6 @@ mkdirSync('docs/samples/heroes-join', { recursive: true });
 const src = readFileSync('src/sim/units.ts', 'utf8');
 const ALL = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', ...src.match(/ALL_HEROES[^=]*= \[\.\.\.HEROES, ([^\]]*)\]/)[1].split(',').map((s) => s.trim().replace(/'/g, ''))];
 const PARTY = ['vampireLord', 'warDrummer', 'falconer', 'knight', 'wizard'];
-const NEW = ['vampireLord', 'hemomancer', 'nightstalker', 'bloodGargoyle', 'dhampir', 'warDrummer', 'geomancer', 'bellWarden', 'falconer'];
 const xp = Math.round(30 * 19 * 20);
 let errors = 0;
 const fails = [];
@@ -48,22 +47,6 @@ async function open(w, h) {
 
 for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   const tag = w === 393 ? '' : `-${w}`;
-  {
-    const { ctx, page } = await open(w, h);
-    await page.evaluate(() => { const g = window.__game; g.home.open(); g.home.show('heroes'); });
-    await page.waitForTimeout(1500);
-    await page.getByRole('button', { name: 'All heroes' }).click().catch(() => {});
-    await page.locator('.heroRoster .heroAnimeArt').first().waitFor({ timeout: 60000 });
-    await page.locator('.heroRoster .heroAnimeArt').evaluateAll((images) => Promise.all(images.map((i) => i.decode().catch(() => {}))));
-    const cards = await page.evaluate(() => [...document.querySelectorAll('.hcard')].map((c) => ({ kind: c.dataset.kind, over: [...c.querySelectorAll('.heroCardName')].some((b) => b.scrollWidth > b.clientWidth + 1) })));
-    check(`collection holds all 54 (${w})`, cards.length === 54, String(cards.length));
-    check(`the nine are in it (${w})`, NEW.every((k) => cards.some((c) => c.kind === k)));
-    check(`names fit (${w})`, cards.every((c) => !c.over), JSON.stringify(cards.filter((c) => c.over)));
-    await page.evaluate(() => document.querySelector('.hcard[data-kind="vampireLord"]')?.scrollIntoView({ block: 'center' }));
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `docs/samples/heroes-join/collection${tag}.png` });
-    await ctx.close();
-  }
   {
     const { ctx, page } = await open(w, h);
     await page.evaluate((party) => {

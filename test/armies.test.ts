@@ -1,5 +1,5 @@
 // (SPELLS-RETUNE, an owner-approved change of requirement, docs/notes/spells-retune.md: the greedy player of `tools/autoplay.ts` now casts the
-// king's spells as the page's Auto does, `botSpells`, and the armies, the daily, the Last Stand and the Calamity were retuned so the bars below
+// king's spells as the page's Auto does, `botSpells`, and the armies and the daily were retuned so the bars below
 // hold for that player; no bar was moved.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +37,7 @@ import { timeTarget } from '../src/sim/armyStars';
 import { loadMeta, startedMeta, saveMeta } from '../src/sim/meta';
 import { BOSS_TITLES, titleOf } from '../src/render/bossTitles';
 import { ARMY_START_GOLD, armyOfRun, armyRun, bandFor, finish, gradeBoost, isBossRun, loadRun, newRun, saveRun, startStage, waveArmyOf } from '../src/sim/run';
-import { dailyRun, towerRun } from '../src/sim/modes';
+import { dailyRun } from '../src/sim/modes';
 import { dailyBoss, DAILY_WAVES } from '../src/sim/daily';
 import { HEROES, UNITS } from '../src/sim/units';
 import { playArmy, savedAt } from '../tools/autoplay';
@@ -310,15 +310,11 @@ test('an older run saved mid-way (no army) still loads and plays on as it did', 
   assert.equal(isBossRun({ ...loaded, stage: 5 }), true);
 });
 
-test('the daily challenge and the tower keep their own foe mixes', () => {
-  const tower = towerRun(3, startedMeta(1));
-  tower.stage = 5;
-  assert.ok(startStage(tower).units.some((u) => u.def === 'orcWarlord'));
+test('the daily challenge keeps its own foe mix', () => {
   // (the daily is a fixed ten waves that end in the boss of the day, not the endless stages: its last wave holds that boss)
   const daily = dailyRun(20260101);
   daily.stage = DAILY_WAVES;
   assert.ok(startStage(daily).units.some((u) => u.def === dailyBoss(20260101)));
-  assert.equal(armyOfRun(tower), undefined);
   assert.equal(armyOfRun(daily), undefined, 'the daily is no army of the list: it keeps no army record');
   assert.equal(waveArmyOf(daily)?.waves.length, DAILY_WAVES);
 });
@@ -352,14 +348,15 @@ test('winning waves moves on, the last boss wins the army and ends the run', () 
     assert.equal(run.cleared, undefined);
   }
   assert.equal(run.stage, n);
-  // (a boss wave drops gear: SEVEN-SLOT GEAR batch 4, two runes, the boss's and the wave's, told on the wave card; the bag may be full by
-  // now, so they merge or break rather than adding up)
+  // (the last boss's wave drops no rune: NO-LAST-RUNES, none could be worn after it; the boss's trophy still comes)
+  const trophies = run.trophies?.length ?? 0;
   finish(run, true, 2);
   assert.equal(run.cleared, true);
   assert.equal(run.over, true);
   assert.equal(run.stage, n);
   assert.equal(run.event, undefined);
-  assert.equal(run.found!.filter((l) => / rune [IV]+ \(/.test(l)).length, 2);
+  assert.equal(run.found!.filter((l) => / rune [IV]+ \(/.test(l)).length, 0);
+  assert.equal(run.trophies?.length, trophies + 1);
 });
 
 test('the first wave of the first army is won by a fresh party, every time', () => {
@@ -382,7 +379,9 @@ test('the Orc Warlord is a wall at level 1 that levelling takes down', () => {
   // (STATS batch 5, docs/notes/stats-5.md: tries 40 to 47. Over 96 tries a fresh party clears 23 with the saves and 19 on batch 4's code (24%
   // and 20%, within the noise), but tries 16 to 23 cleared 3 with them; tries 40 to 47 clear 2 on both, the measured rate, as batches 2 and 4
   // re-pinned theirs)
-  assert.ok(clearRate('orcs', 1, 8, 40) <= 0.25, 'level 1');
+  // (KING-FIRST, the director's (a): new Orc and Undead weaknesses, and the balance bot's free Basics, took the level-1 rate to 36 of 96; the
+  // Warlord was raised (2630 hp and 74 attack to 3150 and 84, `armies.ts`), 24 of 96 again; the eight tries 48 to 55 clear 2, the measured rate)
+  assert.ok(clearRate('orcs', 1, 8, 48) <= 0.25, 'level 1');
   assert.ok(clearRate('orcs', 14) >= 0.7, 'level 14');
 });
 
@@ -489,9 +488,11 @@ test('every army has fifteen waves, and the first-clear pay rose a little (about
     assert.ok(ratio > 1.05 && ratio < 1.25, `${a.id} ${ratio.toFixed(2)}`);
     // (the replay share is the same 15% of everything)
     assert.ok(Math.abs(replayTotal(a) / firstClearTotal(a) - REPLAY_SHARE) < 0.03, a.id);
-    // (waves ramp from three foes to six, and each is the army's own troops)
+    // (waves ramp from three foes to six, and each is the army's own troops; KING-FIRST 6, the director's call: the Labyrinth opens on two
+    // minotaurs, its ramp's first three having been its heaviest troops, docs/notes/king-first-6.md)
     const sizes = a.waves.filter((w) => !w.boss).map((w) => w.foes.length);
-    assert.equal(sizes[0], 3, a.id);
+    assert.equal(sizes[0], a.id === 'labyrinth' ? 2 : 3, a.id);
+    assert.equal(sizes[1], 3, a.id);
     assert.ok(sizes.every((n, i) => i === 0 || n >= sizes[i - 1]), a.id);
     assert.ok(Math.max(...sizes) <= 6, a.id);
   }

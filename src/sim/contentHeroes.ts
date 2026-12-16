@@ -1,6 +1,6 @@
 import { welcomeMythic } from './mythicProgression';
 // The heroes earned by content: ten heroes that never come from a pull or a chest. They joined on a milestone of the game (an army's
-// hard tier, the Last Stand, the calamity, the codex); now each joins at the end of a hero quest instead, a tale told in the tavern
+// hard tier, the old Calamity, the codex); now each joins at the end of a hero quest instead, a tale told in the tavern
 // (`questData/tales.ts`: three since SECRET-HEROES, all ten since HERO-TALES-2), and every one of the ten is a secret until it joins
 // (`secretHeroes.ts`). `grantContent` is called after a fight settles and when a save loads, and gives every hero whose tale is done
 // (the hand-in brings it at once; a save loaded after it gets it then; one that already owns it keeps it). Pure rules: no Pixi, no DOM.
@@ -21,10 +21,10 @@ export interface ContentHero {
 }
 
 /** A hero who joins at the end of a hero quest: when its last part is handed in (the hand-in brings it in at once; this is for a save
- *  loaded after it). Their milestones were: the Werewolf the Beast Packs cleared, the Dread Pirate wave 20 of the Last Stand, the
+ *  loaded after it). Their milestones were: the Werewolf the Beast Packs cleared, the Dread Pirate wave 20 of an old endless mode, the
  *  Juggernaut the Golem Forge on Hard; HERO-TALES-2: the Reaper the Undead Legion on Hard, the Demon Swordsman the Infernal Host on
- *  Hard, the Samurai Commander the Yokai Night Parade on Elite, the Tyrant wave 40 of the Last Stand, the Time Witch a Calamity cleared,
- *  the Queen Dragoon a Calamity cleared at ascension 3, the Great Sage half the bestiary met. Each tale opens about there. */
+ *  Hard, the Samurai Commander the Yokai Night Parade on Elite, the Tyrant wave 40 of that mode, the Time Witch and the Queen Dragoon
+ *  the old Calamity, the Great Sage half the bestiary met. Each tale opens about there. */
 const tale = (title: string, last: string): Pick<ContentHero, 'line' | 'met'> => ({
   line: `see ${title} to its end`,
   met: (m) => !!m.quests?.done.includes(last),

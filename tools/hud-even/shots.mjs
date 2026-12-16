@@ -13,7 +13,7 @@
 //   SIZES=393 ONLY=spells node tools/hud-even/shots.mjs               (one size, the cases whose name starts so)
 import * as esbuild from 'esbuild';
 import { mkdirSync } from 'node:fs';
-import { serve, launch } from '../calmap/lib.mjs';
+import { serve, launch } from '../lib/shots.mjs';
 
 const ROOT = process.env.ROOT ?? 'out/web';
 const OUT = process.env.OUT ?? 'docs/samples/hud-even';
@@ -26,7 +26,7 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync('out/shots', { recursive: true });
 await esbuild.build({ entryPoints: ['tools/nemesis/saves4.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/nemsaves4.mjs', logLevel: 'error', loader: { '.png': 'empty' } });
 const S = await import('../../out/shots/nemsaves4.mjs');
-const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
+const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay'];
 const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
 const SPELLS = ['heal', 'meteor', 'haste', 'shield', 'chain', 'frost', 'rally', 'quake', 'smite', 'resurrect', 'poison', 'cleanse', 'blink', 'hex', 'lance', 'renewal'];
 // (armies beaten with their stars: the fourth army opens the Formation button, and twenty stars open all four spell slots, SPELL-SLOTS)

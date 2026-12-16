@@ -20,10 +20,10 @@ effects and sounds, a balance pass measured by a new tool, and tests for every r
 `fight()` calls `applyTraits` (`battle.ts`), which folds every reached tier into one `TraitEffects` (`b.traits`). Attack, health and mana
 are set at the start; guard, dodge, crit, speed, charge, reach and leech are read by small hooks. Four tiers have a rule of their own, each
 a hook in `hurt` (`battle.ts`) or `abilities.ts`: the Guardians' Aegis, the Tricksters' decoy log, the Yokai's wisps and the Vampires' bats.
-The Last Stand (`stand.ts`) and the Assault (through `fight`) apply them the same way. The daily's featured trait gets its tier again on top
+The Assault (through `fight`) applies them the same way. The daily's featured trait gets its tier again on top
 (`featuredExtra`, `dailyThemes.ts`).
 
-A party is five heroes; the Calamity's is ten. Between them, five heroes carry ten traits, so a normal party has two or three tiers awake.
+A party is five heroes. Between them, five heroes carry ten traits, so a normal party has two or three tiers awake.
 
 | Trait | Kind | Heroes | Today |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ each tier is a rule of its own. The four old milestones are on the new ladder (t
 log at Trickster II, the bats at Vampire II) and now come round once a wave. The words below are the game's own (`TRAITS` in
 `src/sim/traits.ts`: each tier's name, its badge line and its whole rule); the numbers are `PERK` in `src/sim/traitPerks.ts`.
 
-"Each wave" means each fight of a run, each wave of the Last Stand's one long fight, and each minute of an Assault. "The party's might" is
+"Each wave" means each fight of a run and each minute of an Assault. "The party's might" is
 the average attack of the placed heroes as the fight begins, and "the party's health" their average health: the strikes and the
 summons are sized from them, so they grow with the heroes.
 
@@ -352,19 +352,16 @@ Heroes: Kraken Mate, Juggernaut, Blood Gargoyle, Geomancer, Bell Warden.
   or a side stream.
 - **The switch** is `TRAIT_PERKS` in `traits.ts`. Off, the traits are exactly what they were before (`LEGACY_TIERS`: the old small bonuses,
   the old milestones at their old counts, the daily's featured bonus counted twice) and no perk wakes, so the recorded fights of the
-  regression tests (`ailments-identical`, `nemesis-regression`, `spells-identity`, `stand-regression`) still play as recorded with it off,
+  regression tests (`ailments-identical`, `nemesis-regression`, `spells-identity`) still play as recorded with it off,
   as they do with `FIELD_HAZARDS` and `LAND_TERRAIN` off. `only` keeps one trait's perks, for the measure.
 - **The run** pays Pirate I's gold in `noteFight` (`run.ts`). **Lives** read `Battle.reviveMs` (Support III's 3 s). A Bulwark's `steady`
   is read by `stunFor` (`ailments.ts`) and `movable` (`toolkit/move.ts`).
 
 ## In each mode
 
-- **A run's waves and the Calamity:** each fight is a wave. In the Calamity's ten, two or three top tiers can stand at once; the measure
-  has not shown that to be a problem yet, so there is no cap.
+- **A run's waves:** each fight is a wave.
 - **Ten lives:** as above, nothing a perk raises costs a life. Holy III and Arcanist III stand a hero up without spending one; Support III
   makes a life raise a hero in 3 s instead of 5; Undead I and Samurai III put a fall off.
-- **The Last Stand:** one long fight. Each of its waves is a perk wave: `beginWave` asks for the wave's start once its foes have come on
-  (`perkWaveSoon`), and its party's changes are read again (`syncPerks`, from `syncTraits`).
 - **The Assault:** its field has no waves, so its wave-start perks come round every 60 s (the owner's answer, `ASSAULT_WAVE_MS`). On the big
   field a perk reaches only the foes within 16 tiles of the party's middle (`FIELD_REACH`), so the strikes stay near the fighting and cheap.
   The Bulwarks raise no walls there: a wall raised every minute could block the field's narrow ways for the heroes too (a precaution;
@@ -537,14 +534,12 @@ Read with the rest:
 | Measure | With the perks | Without |
 | --- | --- | --- |
 | The daily, 40 dates, fresh save (`npm run daily-rate -- --days 40`): cleared with the hearts / first loss ends it | 100% / 78% | 98% / 80% |
-| The Last Stand, 10 runs (`npm run balance -- --no-tables --stand --levels 10,30 --attempts 10`): median wave at level 10 / 30 | 10 / 19 | 10 / 15 |
 | The Assault, every storming once (`node tools/assault-dev/run.mjs`) | 21 of 27 won | 21 of 27 won |
 | Duels (`npm run balance -- --no-tables --duel`), every kind alone | 44.2% | 44.2% |
 
-The daily is unchanged within its noise. The Last Stand's eight (three Samurai, two Guardians, two Holy, two Marksmen) go four waves
-further at level 30: its waves are long, so the once-a-wave perks and the summons come round many times. The Assault's party (the
+The daily is unchanged within its noise. The Assault's party (the
 Knight, Samurai, Archer, Wizard and Dragoon) wakes only Samurai I and wins the same stormings; their lengths move, as one changed blow
-moves a long fight. The duel table puts each kind in alone, so no trait wakes, and it is the same. (The daily, Stand, Assault and duel
+moves a long fight. The duel table puts each kind in alone, so no trait wakes, and it is the same. (The daily, Assault and duel
 rows were measured a pass before the last small cuts.)
 
 ## Tests and checks
@@ -554,8 +549,8 @@ rows were measured a pass before the last small cuts.)
 - `test/trait-card.test.ts`: the card's ladder and words, the chip's pips, every perk's look and its clip, the tints.
 - Updated for the owner-approved ladder: `traits`, `synergy-lines`, `trait-badges`, `vampires`, `more-heroes`, `daily-builds` and
   `emit-points` (the risen archer and the sentry shoot from their stand-in sheets' points). The recorded fights (`ailments-identical`,
-  `nemesis-regression`, `spells-identity`, `stand-regression`) play with the switch off, as recorded. Seed-staged tests re-staged, as their
-  own notes do when the party's play moves: `stand-retreat` (two tests) and `set-powers` (three powers to seed 7).
+  `nemesis-regression`, `spells-identity`) play with the switch off, as recorded. Seed-staged tests re-staged, as their
+  own notes do when the party's play moves: `set-powers` (three powers to seed 7).
 - **The Mummy, retuned** (the director's call): once the traits' old flat bonuses were gone, the Mummy fell 6.8 points under the hero
   table's average at level 1 (the bar is 6; it was 4.2 under before). The Mummy and the Shambler share Undead and Warden, and those
   traits' perks help a front-line tank more, so no change to the two traits could lift the one without pushing the other past the bar at

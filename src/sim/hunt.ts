@@ -11,7 +11,7 @@
 import { armyById, type Army } from './armies';
 import { news } from './council';
 import type { Meta } from './meta';
-import { fullName, remember, reveal, secretName, type Nemesis, type War } from './nemesis';
+import { NEMESIS, fullName, remember, reveal, secretName, type Nemesis, type War } from './nemesis';
 import { HUNT_GUARD } from './nemesisTraits';
 import type { Run } from './run';
 
@@ -78,6 +78,8 @@ export function lapseHunt(war: War): void {
  * remembers it, and taunts about it at the next meeting (`Nemesis.huntLived`). Returns the wave card's line, if any.
  */
 export function endHunt(m: Meta, run: Run): string | undefined {
+  // (OWNER-LIST B: the War off, `NEMESIS`)
+  if (!NEMESIS.on) return undefined;
   const war = m.war;
   if (!war?.hunt || !run.over || run.mode?.kind !== 'army' || war.hunt.run !== run.seed) return undefined;
   const n = quarryOf(war);
@@ -98,6 +100,7 @@ export function endHunt(m: Meta, run: Run): string | undefined {
 
 /** The wave card's line for a quarry standing in the next wave ("Ahead: your quarry, Morrow the Unburnt, stands in this wave"). */
 export function huntAhead(run: Pick<Run, 'nemesis' | 'stage'>): string | undefined {
+  if (!NEMESIS.on) return undefined;
   const s = run.nemesis?.members.find((x) => x.hunted && run.nemesis!.waves[String(run.stage)]?.includes(x.id));
   return s ? `Ahead: your quarry, ${fullName(s)}, stands in the next wave` : undefined;
 }

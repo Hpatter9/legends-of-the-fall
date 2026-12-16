@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACHIEVEMENT_STONES, ACHIEVEMENTS, achievementById, BIG_STONES, CENTURION_STONES, checkAchievements, claimAchievement, shownAchievements, stonesOfAchievement, unclaimed, type AchievementCtx } from '../src/sim/achievements';
+import { ACHIEVEMENT_STONES, ACHIEVEMENTS, achievementById, BIG_STONES, CENTURION_STONES, checkAchievements, claimAchievement, ROAD_MARKS, stonesOfAchievement, unclaimed, type AchievementCtx } from '../src/sim/achievements';
 import { D, DEPLOY_ROWS, standable, tileAt } from '../src/sim/board';
 import { place, startBattle, type Battle } from '../src/sim/battle';
 import { BOSS_BANDS, BOSS_IDS } from '../src/sim/foes';
@@ -10,7 +10,6 @@ import { dailyRun, settleRun } from '../src/sim/modes';
 import { armyRun, newRun } from '../src/sim/run';
 import { xpFor } from '../src/sim/levels';
 import { ALL_HEROES } from '../src/sim/units';
-import { setModesHidden } from '../src/sim/hiddenModes';
 
 /** A finished fight with the given heroes placed, won or lost. */
 function fight(kinds: string[], won = true): Battle {
@@ -30,8 +29,9 @@ function ctx(over: Partial<AchievementCtx> = {}): AchievementCtx {
 
 const earned = (id: string, c: AchievementCtx) => achievementById(id)!.earned(c);
 
-test('there are 15 to 25 achievements, each with its own id, a name and crowns', () => {
-  assert.ok(ACHIEVEMENTS.length >= 15 && ACHIEVEMENTS.length <= 25, `${ACHIEVEMENTS.length} achievements`);
+test('there are 15 to 30 achievements, each with its own id, a name and crowns', () => {
+  // (LONG-ROAD 3: the Long Road's five, the design's stages 20, 30, 50, 100 and 200, took the list past 25)
+  assert.ok(ACHIEVEMENTS.length >= 15 && ACHIEVEMENTS.length <= 30, `${ACHIEVEMENTS.length} achievements`);
   assert.equal(new Set(ACHIEVEMENTS.map((a) => a.id)).size, ACHIEVEMENTS.length);
   for (const a of ACHIEVEMENTS) {
     assert.ok(a.name && a.text, a.id);
@@ -58,13 +58,9 @@ test('three stars: a win with all three stars', () => {
   assert.equal(earned('perfect', ctx({ won: true, stars: 2 })), false);
 });
 
-test('clearing stages 10, 20 and 30', () => {
+test('clearing stage 10', () => {
   assert.equal(earned('stage10', ctx({ won: true, stage: 9 })), false);
   assert.equal(earned('stage10', ctx({ won: true, stage: 10 })), true);
-  assert.equal(earned('stage20', ctx({ won: true, stage: 10 })), false);
-  assert.equal(earned('stage20', ctx({ won: true, stage: 20 })), true);
-  assert.equal(earned('stage30', ctx({ won: true, stage: 29 })), false);
-  assert.equal(earned('stage30', ctx({ won: true, stage: 30 })), true);
 });
 
 test('yokai only: a win where every hero placed is a Yokai', () => {
@@ -160,16 +156,6 @@ test('clearing a daily challenge: a fall, or a practice run, does not count; a c
   assert.equal(earned('daily', ctx({ run, meta })), true);
 });
 
-test('the tower: a floor, and twenty floors', () => {
-  const meta = startedMeta(1);
-  assert.equal(earned('tower1', ctx({ meta })), false);
-  meta.tower = 1;
-  assert.equal(earned('tower1', ctx({ meta })), true);
-  assert.equal(earned('tower20', ctx({ meta })), false);
-  meta.tower = 20;
-  assert.equal(earned('tower20', ctx({ meta })), true);
-});
-
 test('recruiter: ten pulls', () => {
   const meta = startedMeta(1);
   meta.pulls = 9;
@@ -242,33 +228,44 @@ test('an achievement pays summoning stones with its crowns: two, a few more for 
   assert.equal(ACHIEVEMENT_STONES, 2);
   for (const a of ACHIEVEMENTS) assert.ok(stonesOfAchievement(a) >= 2 && stonesOfAchievement(a) <= 5, a.id);
   const big = ACHIEVEMENTS.filter((a) => stonesOfAchievement(a) === BIG_STONES).map((a) => a.id).sort();
-  assert.deepEqual(big, ['allHeroes', 'bosses', 'level50', 'stage30', 'tower20']);
+  assert.deepEqual(big, ['allHeroes', 'bosses', 'level50', 'road100']);
   assert.equal(stonesOfAchievement(achievementById('level100')!), CENTURION_STONES);
+  assert.equal(stonesOfAchievement(achievementById('road200')!), CENTURION_STONES);
   assert.equal(stonesOfAchievement(achievementById('firstWin')!), 2);
   const meta = startedMeta(1);
   const stones = meta.stones ?? 0;
-  // (FIRST-HOUR 2, the owner's call through the director: wave 20 and 30 of one run are only reached in the endless mode, so while it is
-  // hidden 'Twenty Waves' and 'Thirty Waves' are neither shown nor earned; they are checked here with the modes shown)
-  const hiddenMeta = startedMeta(2);
-  assert.ok(!checkAchievements(ctx({ meta: hiddenMeta, won: true, stage: 30, battle: fight(['knight']) })).some((a) => a.id === 'stage20' || a.id === 'stage30'));
-  assert.ok(!shownAchievements(hiddenMeta).some((a) => a.id === 'stage20' || a.id === 'stage30'));
-  setModesHidden(false);
   const got = checkAchievements(ctx({ meta, won: true, stage: 30, battle: fight(['knight']) }));
-  setModesHidden(true);
   assert.equal(meta.stones ?? 0, stones, 'nothing is paid until it is claimed');
   for (const a of got) claimAchievement(meta, a.id);
   assert.equal((meta.stones ?? 0) - stones, got.reduce((n, a) => n + stonesOfAchievement(a), 0));
-  assert.ok(got.some((a) => a.id === 'stage30'));
+  assert.ok(got.some((a) => a.id === 'stage10'));
   const after = meta.stones;
   for (const a of got) assert.equal(claimAchievement(meta, a.id), 0);
   assert.equal(meta.stones, after, 'a claim pays its stones once');
 });
 
 test('an older save is not paid stones again for achievements it already claimed', () => {
-  const old = { ...startedMeta(3), achievements: ['firstWin', 'stage30'], claimed: ['firstWin', 'stage30'], stones: 7 } as Record<string, unknown>;
+  const old = { ...startedMeta(3), achievements: ['firstWin', 'stage10'], claimed: ['firstWin', 'stage10'], stones: 7 } as Record<string, unknown>;
   const back = loadMeta(1, { getItem: () => JSON.stringify(old) });
   assert.equal(back.stones, 7);
   assert.equal(claimAchievement(back, 'firstWin'), 0);
-  assert.equal(claimAchievement(back, 'stage30'), 0);
+  assert.equal(claimAchievement(back, 'stage10'), 0);
   assert.equal(back.stones, 7);
+});
+
+test('LONG-ROAD 3: the Long Road\'s achievements: stages 20, 30, 50, 100 and 200, from the save\'s best or the road fight just won', () => {
+  assert.deepEqual(ROAD_MARKS.map(([n]) => n), [20, 30, 50, 100, 200]);
+  for (const [n] of ROAD_MARKS) assert.ok(achievementById(`road${n}`), `road${n}`);
+  const meta = startedMeta(5);
+  // (the save's best)
+  meta.longRoad = { best: 34, paid: 3 };
+  const got = checkAchievements(ctx({ meta, won: false, stage: 1 })).map((a) => a.id);
+  assert.deepEqual(got.filter((id) => id.startsWith('road')), ['road20', 'road30']);
+  assert.deepEqual(achievementById('road50')!.meter!(meta), { now: 34, need: 50 });
+  // (a road fight just won: stretch 5's tenth wave is stage 50, before the best is noted)
+  const run = { ...ctx({ meta, won: true, stage: 10 }).run, mode: { kind: 'road', leg: 5, from: 4 } } as never;
+  assert.ok(earned('road50', ctx({ meta, won: true, stage: 10, run })));
+  assert.ok(!earned('road50', ctx({ meta, won: false, stage: 10, run })));
+  // (an army run's wave 10 is not a road stage)
+  assert.ok(!earned('road50', ctx({ meta, won: true, stage: 10 })));
 });

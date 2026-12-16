@@ -23,7 +23,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.addInitScript(() => {
   localStorage.setItem('legends.settings', JSON.stringify({ music: 0, effects: 0, cinematics: false, quips: false }));
-  localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'calamity', 'tower', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
+  localStorage.setItem('legends.tips', JSON.stringify(['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crowns', 'talents', 'castle', 'spellbook', 'stash', 'equipment', 'recycle', 'retry', 'autoReplay']));
 });
 const shot = async (name) => { await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${tag}-${name}.jpg`, quality: 68 }); };
 const decoded = (sel) => page.locator(sel).evaluateAll(async (ims) => { await Promise.all(ims.map((i) => i.decode())); return ims.length > 0 && ims.every((i) => i.naturalWidth > 0); });
@@ -53,8 +53,6 @@ try {
     await run('taunt', 3);
     assert.equal(await page.locator('.tcFoe .tcScars').count(), 1);
     await shot(`taunt-${width}`);
-    await run('gear');
-    await shot(`gear-${width}`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     console.log('shots', tag, width);
   }

@@ -3,7 +3,7 @@
 // explanation, shown once a save the first time it matters: at the first wave after it opens, on that wave's deploy screen for what is
 // done there (Auto merge, Auto place, the trait perks, Rune Auto: the button lit while the card is up) and as its fight begins for the
 // rest (the fight held until the card is closed); `WAVE_CAP` a moment and the rest the wave after. A few wait for their page instead (the
-// tavern, the Recruit tab, the Dark Council, the War Room). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
+// Hero Field, the Recruit tab, the Dark Council, the War Room, the Castle, the quest board). What has been seen is kept in `Meta.tutorials`. Pure: no Pixi, no DOM; the cards are `tutorialView.ts`.
 
 import { ULT_LEVEL } from './sim/abilities';
 import { ARMIES, armyCleared, tierOpen, totalStars } from './sim/armies';
@@ -14,18 +14,29 @@ import { autoMergeOpen, autoPlaceOpen, autoRunesOpen } from './sim/featureUnlock
 import { SKILL2_LEVEL } from './sim/heroKits';
 import { levelOfKind } from './sim/levels';
 import type { Meta } from './sim/meta';
-import { chapelOpen, modeOpen } from './sim/modeUnlock';
-import { FATE_MEETINGS } from './sim/nemesis';
+import { castleUp, featureOpen } from './sim/castleGates';
+import { chapelOpen } from './sim/modeUnlock';
+import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
 import { pointsEarned } from './sim/talents';
-import { hornHeld } from './sim/warHorn';
+import { hornHeld, hornReady } from './sim/warHorn';
+import { KEPT_RELICS } from './sim/keptRelics';
+import { runPartOn } from './firstStepsRules';
+import { firstRuns } from './firstHourRules';
 
 /** The two moments of a wave a tutorial can hold: its deploy screen opening, or its fight beginning (the fight held). */
 export type TutorialMoment = 'deploy' | 'fight';
 /** The pages a tutorial can wait for instead, the first time each is opened. */
 /** (IAP: 'shop', the Shop's first opening, only in a build that has one: the Play app) */
 /** (WEEKLY-TRIAL: 'trial', the Weekly Trial's card the first time it opens) */
-export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial';
+/** (HERO-FIELD 2: 'castle', the Castle tab, where the Hall of Heroes stands beside the keep) */
+/** (TUTORIAL-REFRESH: 'quests', the quest board, opened from its bundle by the keep on the war table) */
+/** (KEPT-RELICS 5: 'warCouncil', the War Council (`party.ts`), where the king's three relics are set) */
+/** (FIRST-HOUR-2: 'camp', the camp's Battle tab, where the Daily is and where a run is begun: the Pause and the Daily are told there) */
+export type TutorialPage = 'tavern' | 'recruit' | 'council' | 'armies' | 'shop' | 'trial' | 'castle' | 'quests' | 'warCouncil' | 'camp';
+/** (DECREE-EXPLAIN: 'decreeFull', a moment in a fight: the king's Decree full for the first time. The page raises its card itself
+ *  (`decreeCard.ts`, naming the ruler's own Decree); this entry keeps it once a save and lists it on the Tutorials page) */
+export type TutorialEvent = 'decreeFull';
 
 export interface Tutorial {
   id: string;
@@ -35,7 +46,7 @@ export interface Tutorial {
   /** A picture from the game's own art (a served path), where one fits. */
   art?: string;
   /** A wave's deploy screen, its fight's start, or the page it waits for. */
-  at: TutorialMoment | TutorialPage;
+  at: TutorialMoment | TutorialPage | TutorialEvent;
   /** What it lights on the deploy screen while its card is up (a selector), if that is on show. */
   point?: string;
   /** What opens it, read from the save. */
@@ -46,7 +57,12 @@ export interface Tutorial {
   newer?: boolean;
   /** IAP: only in a build with a Shop (left off the Tutorials page elsewhere). */
   shopOnly?: boolean;
+  /** OWNER-LIST B: one of the Nemesis War's (`NEMESIS`): neither told nor listed while the War is off. */
+  war?: boolean;
 }
+
+/** OWNER-LIST B: whether a tutorial is the game's now (a War's one is not while the War is off). */
+export const tutorialShown = (t: Pick<Tutorial, 'war'>): boolean => !t.war || NEMESIS.on;
 
 const owned = (m: Meta): readonly string[] => m.unlocked ?? [];
 const anyLevel = (m: Meta, n: number): boolean => owned(m).some((k) => levelOfKind(m, k) >= n);
@@ -55,19 +71,40 @@ const firstArmy = (m: Meta): boolean => armyCleared(m, ARMIES[0].id);
 /** Every tutorial, in the order they are told when several are due at once. */
 export const TUTORIALS: readonly Tutorial[] = [
   {
+    // (FIRST-HOUR-2: told at the camp, not over a fight)
     id: 'pause',
     title: 'Pause the fight',
-    lines: ['The pause button beside the speed holds the fight where it stands.', 'Nothing moves until you tap Resume, and the fight pauses by itself if you leave the game.'],
+    lines: ['In a fight, the pause button beside the speed holds it where it stands.', 'Nothing moves until you tap Resume, and a fight pauses by itself if you leave the game.'],
     art: 'ui/buttons/pause.webp',
-    at: 'fight',
+    at: 'camp',
     open: firstArmy,
     when: 'Your first army beaten',
     newer: true,
   },
   {
+    // (DECREE-EXPLAIN: the page's own card names the ruler's Decree; these lines are the general words, for the Tutorials page)
+    id: 'decree',
+    title: 'Your king\'s Decree',
+    lines: [
+      'The crown in the spell fan is your king\'s Decree: one great call a fight, with no aim, on every foe or every hero.',
+      'It fills from the mana that will not fit in the bar, from the mana your spells spend, and slowly by itself.',
+      'When the crown glows gold, tap it. Hold it any time to read what your Decree does.',
+      'Best saved for a boss, or for a wave about to break you.',
+    ],
+    art: 'ui/ic-crown.png',
+    at: 'decreeFull',
+    open: () => true,
+    when: 'Your Decree full for the first time in a fight',
+    newer: true,
+  },
+  {
     id: 'autoMerge',
     title: 'Auto merge unlocked',
-    lines: ['When a pair is ready, Auto merge shows on the bench: tap it to merge every pair at once.', 'Two heroes of the same kind and grade still make one of the next grade, up to grade four.'],
+    lines: [
+      'When a pair is ready, Auto merge shows over the bench: tap it to merge every pair at once.',
+      'A hero ready to merge wears a rising star: tap it and it joins its twin.',
+      'Two heroes of the same kind and grade make one of the next grade, up to grade four.',
+    ],
     art: 'ui/buttons/auto-merge.webp',
     at: 'deploy',
     point: '#mergeAll',
@@ -88,25 +125,29 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'spellSlots',
     title: 'A second spell slot',
-    lines: ['Army stars open more of your king\'s spell slots: four in all.', 'Each slot holds a spell to cast in the fight; the Spell switch casts them for you.'],
+    // (TUTORIAL-REFRESH: no Spell switch since KING-FIRST 6: every spell is cast by hand, from the spell button low on the right)
+    lines: ['Army stars open more of your king\'s spell slots: four in all.', 'Each slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.'],
     art: 'ui/buttons/spells.webp',
     at: 'fight',
-    open: (m) => slotsAtStars(totalStars(m)) >= 2,
+    // (CASTLE-GATES: and the Mage Tower standing)
+    open: (m) => featureOpen(m, 'spells') && slotsAtStars(totalStars(m)) >= 2,
     when: '3 army stars',
   },
   {
+    // (FIRST-HOUR-2: told at the camp, beside the Daily's own button; the guided camp tour's "The Daily" says it already, so it is told only
+    //  to a save whose tour did not)
     id: 'daily',
     title: 'The daily battle',
-    lines: ['Each day the camp has a battle of ten waves that ends with the boss of the day.', 'Every player meets the same day. Find it on the Battle tab.'],
+    lines: ['Each day the camp has a battle of ten waves that ends with the boss of the day.', 'Every player meets the same day. It is the Daily button on this tab.'],
     art: 'ui/buttons/daily.webp',
-    at: 'fight',
-    open: firstArmy,
+    at: 'camp',
+    open: (m) => firstArmy(m) && !m.firstSteps?.done.includes('campDaily'),
     when: 'Your first army beaten',
   },
   {
     id: 'eidolons',
     title: 'The Eidolons',
-    lines: ['A summoner waits in the Recruit tab with a pact to fulfil.', 'Finish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.'],
+    lines: ['The Summoner\'s plaque in the Recruit tab\'s Sanctum has a pact for you.', 'Finish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.'],
     art: 'ui/buttons/tab-recruit.webp',
     at: 'fight',
     open: (m) => !!offeredChain(m),
@@ -115,24 +156,44 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'castle',
     title: 'The Castle opens',
-    lines: ['The Castle tab is open: raise buildings that strengthen every run.', 'A build takes real time and goes on while the game is closed; the builders do one at a time.'],
+    lines: ['The Castle tab is open: tap + on the map to raise buildings that strengthen every run, and tap a building to upgrade it.', 'A build takes real time and goes on while the game is closed; the builders do one at a time.'],
     art: 'ui/buttons/tab-castle.webp',
-    at: 'fight',
-    open: (m) => modeOpen(m, 'castle'),
-    when: '6 army stars',
+    // (FIRST-HOUR-3: told on the camp, never on a deploy screen or over a fight)
+    at: 'camp',
+    // (CASTLE-GATES: the Castle opens after the first battle)
+    open: (m) => castleUp(m),
+    when: 'The guided first run over',
+  },
+  {
+    // (FIRST-HOUR-2: the first rune is told by a card on the deploy screen after it drops, saying what a rune does; the old speech bubble
+    //  said only how to drag it, two waves late. `Meta.runeMet` is set by the page as a rune first floats over the bar)
+    id: 'runeFirst',
+    title: 'A rune',
+    lines: [
+      'A rune floats over the bar: a foe dropped it. Drag it onto a hero to set it.',
+      'Each colour gives that hero a power: ember burns, gale hastens, wellspring mends.',
+      'Drag two runes of a level together to make a stronger one.',
+    ],
+    art: 'ui/rune-bench/rune-auto.webp',
+    at: 'deploy',
+    point: '#runeBand',
+    open: (m) => !!m.runeMet,
+    when: 'Your first rune',
+    newer: true,
   },
   {
     id: 'autoRunes',
     title: 'Rune Auto unlocked',
-    lines: ['Pull the Runes bar across: on the rune bench, Auto sets your runes into your heroes and merges the spares with one tap.', 'Drag a rune by hand whenever you would rather choose.'],
+    lines: ['Auto now sets the runes floating above the panel into your heroes as it places them, the best for each.', 'Drag a rune by hand whenever you would rather choose.'],
     art: 'ui/rune-bench/rune-auto.webp',
     at: 'deploy',
-    point: '#benchGrip',
+    point: '#auto',
     open: autoRunesOpen,
     when: '6 army stars',
   },
   {
     id: 'nemesis',
+    war: true,
     title: 'The Nemesis War',
     lines: ['The foe remembers you now. A captain who beats your heroes, or escapes them, earns a name and climbs the Dark Council.', 'Meet them again and they will be stronger, and they will know you.'],
     art: 'ui/buttons/council.webp',
@@ -143,8 +204,9 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'chapel',
     title: 'The Chapel',
-    lines: ['The Chapel can be raised in the Castle now.', 'Once it stands, the Spells tab opens: choose your king\'s spells and rank them up.'],
-    art: 'ui/buttons/spells.webp',
+    // (TUTORIAL-REFRESH: the King page is open from the start since KING-FIRST 4; the Chapel keeps its rooms, for the fallen)
+    lines: ['The Chapel can be raised in the Castle now: tap a glowing + on the map.', 'Its rooms watch over your fallen: Vigil chooses how a hero rises on a life, and Last Rites lifts the first to fall in a wave.'],
+    art: 'ui/buttons/g-cross.webp',
     at: 'fight',
     open: chapelOpen,
     when: '10 army stars',
@@ -152,9 +214,10 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'talents',
     title: 'Talent points',
-    lines: ['A hero earns a talent point every few levels.', 'Spend them on the hero\'s tree, on its Progression page in the tavern, to change how it fights.'],
+    lines: ['A hero earns a talent point every few levels.', 'Tap a hero here on the Hero Field and spend its points on its Progression page, to change how it fights.'],
     art: 'ui/buttons/upgrades.webp',
-    at: 'fight',
+    // (FIRST-HOUR-2: told on the Hero Field, where the points are spent, not over a fight)
+    at: 'tavern',
     open: (m) => owned(m).some((k) => pointsEarned(m, k) > 0),
     when: 'A hero at level 3',
   },
@@ -169,6 +232,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'duels',
+    war: true,
     title: 'Duels',
     lines: ['A nemesis you have met twice may call one of your heroes out.', 'Accept and the two fight alone in a ring for a minute: win and the nemesis falls for good and its wave breaks; lose and it fights the wave stronger.'],
     art: 'ui/buttons/sword.webp',
@@ -179,16 +243,36 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'warHorn',
     title: 'The War Horn',
-    lines: ['An Eidolon is bound to you, and the War Horn sits by the board.', 'It fills as the fight goes on: when it glows, tap it to call your Eidolon\'s strike.'],
+    // (HORN-QUIET: told the first fight it shows: it appears only when full, so the card waits for that)
+    lines: [
+      'The War Horn is full: it has risen low on the left of the fight. It shows only when it can be blown.',
+      'Tap it: the fight holds and your Eidolons float out round it; tap one to call it, or tap away to keep the horn. Choose who answers it in the Pact Gallery.',
+    ],
+    art: 'ui/buttons/horn-lit.webp',
+    at: 'fight',
+    open: (m) => hornHeld(m) && hornReady(m),
+    when: 'The War Horn full in a fight',
+  },
+  {
+    // (TUTORIAL-REFRESH: each Eidolon's mark on the fight, 0.694's riders, and the Blinded ailment; `newer`, so a save that already holds
+    //  the horn is told once)
+    id: 'eidolonMarks',
+    title: 'Each Eidolon\'s mark',
+    lines: [
+      'Each Eidolon leaves its own mark: Askel\'s foes burn and weaken, Nivra freezes, Voltara stuns then slows, Gorm shields your heroes.',
+      'Aurelan heals your heroes and blinds the foe: a Blinded foe misses every blow while it lasts.',
+      'Vaelkhar\'s strike falls hardest of all.',
+    ],
     art: 'ui/buttons/horn-lit.webp',
     at: 'fight',
     open: hornHeld,
     when: 'Your first Eidolon bound',
+    newer: true,
   },
   {
     id: 'ultimates',
     title: 'Ultimates',
-    lines: ['A hero at level 30 has its ultimate.', 'Its portrait glows when the ultimate is ready: tap it to fire, or let Auto ultimates fire them for you.'],
+    lines: ['A hero at level 30 has its ultimate.', 'A gold ring fills round its portrait; when it flares and pulses ULT, tap it to fire, or let Auto, bottom left above the tactic, fire them for you.'],
     art: 'ui/buttons/ultimate.webp',
     at: 'fight',
     open: (m) => anyLevel(m, ULT_LEVEL),
@@ -207,12 +291,63 @@ export const TUTORIALS: readonly Tutorial[] = [
   // (the pages' own: the first time each is opened)
   {
     id: 'tavern',
-    title: 'The tavern',
-    lines: ['Your heroes rest here between battles. Tap one for its sheet: its gear, skills, talents and rank.', 'Hester\'s shop, the quests and Upgrade all are here too.'],
-    art: 'ui/buttons/tavern.webp',
+    title: 'The Hero Field',
+    // (the id is the old tavern's, kept: saves record it)
+    lines: [
+      'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
+      'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
+      'The shadowed crowd behind them are heroes still to unlock: tap it to learn how.',
+    ],
+    art: 'ui/buttons/tab-heroes.webp',
     at: 'tavern',
     open: () => true,
     when: 'The Heroes tab first opened',
+  },
+  {
+    // (TUTORIAL-REFRESH, QUEST-BOARD: told the first time the board opens; `newer`, so a save from before sees it once)
+    id: 'quests',
+    title: 'The quest board',
+    lines: [
+      'Six papers are nailed up here, all under way at once.',
+      'A paper counts only once it has been read: tap a sealed one to break its seal.',
+      'Done, a paper is stamped Complete: tap it to claim the reward and it is torn down. Its place fills the next time you come to the board.',
+    ],
+    art: 'ui/buttons/quest-board.webp',
+    at: 'quests',
+    open: () => true,
+    when: 'The quest board first opened',
+    newer: true,
+  },
+  {
+    // (FIRST-HOUR-2 A: the War Council's pick is the band a run hires from, not a party that starts on the field: the owner, "i like having
+    //  to hire heroes and merge, not always having everyone out there is a choice". Told the first time the War Council opens.)
+    id: 'warband',
+    title: 'Your warband',
+    lines: [
+      'Choose the heroes you can hire in this run. None of them starts on the field.',
+      'In battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one.',
+    ],
+    art: 'ui/buttons/hire.webp',
+    at: 'warCouncil',
+    open: () => true,
+    when: 'The War Council opened',
+    newer: true,
+  },
+  {
+    // (KEPT-RELICS 5: the king's relics, told the first War Council after the guided first run; `newer`, so a save from before sees it once.
+    // CASTLE-GATES: once the Reliquary stands, and its words point there, not to a Castle that may be shut)
+    id: 'relics',
+    title: 'Relics',
+    lines: [
+      'The king carries three relics into every battle, for the whole party: they are set in the three sockets here, or in the Reliquary.',
+      'More relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.',
+      'Tap Relics here to open the Reliquary: every relic, its story and what its next rank gives.',
+    ],
+    art: 'relics/phoenix.webp',
+    at: 'warCouncil',
+    open: (m) => KEPT_RELICS.on && featureOpen(m, 'relics') && !runPartOn(m.firstSteps),
+    when: 'The War Council opened once the Reliquary stands',
+    newer: true,
   },
   {
     id: 'summoning',
@@ -225,6 +360,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'council',
+    war: true,
     title: 'The Dark Council',
     lines: ['Every nemesis you have made sits on the Council, under its warchief.', 'Between your runs they scheme, rise and fall. Tap one to read what it remembers of you.'],
     art: 'ui/buttons/council.webp',
@@ -234,6 +370,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'hunts',
+    war: true,
     title: 'Hunts',
     lines: ['Two War Trophies buy a hunt: mark a nemesis on the Council as your quarry.', 'It waits in its army\'s next run. Slay it for a bounty; meet it and let it live, and the hunt fails.'],
     art: 'ui/buttons/trophies.webp',
@@ -243,6 +380,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'spare',
+    war: true,
     title: 'Spare or slay',
     lines: ['A beaten nemesis may kneel before you.', 'Slay it and it falls for good. Spare it and it serves as your Informant for five runs, telling the secrets of its old masters.'],
     art: 'ui/buttons/council.webp',
@@ -260,19 +398,20 @@ export const TUTORIALS: readonly Tutorial[] = [
     when: 'Three stars on an army',
   },
   {
-    // (HALL-OF-HEROES, docs/notes/hall-of-heroes.md: told on the Heroes tab the first time the Hall lends anything, a hero owned at rank 1)
+    // (HALL-OF-HEROES, docs/notes/hall-of-heroes.md: told the first time the Hall lends anything, a hero owned at rank 1; since HERO-FIELD 2
+    //  the Hall is a building beside the keep, so it is told on the Castle tab)
     id: 'hall',
     title: 'The Hall of Heroes',
     lines: [
+      'The Hall of Heroes stands beside your keep, east of it. Tap it to see what it lends.',
       'Every hero you own lends all your heroes a little strength for each rank it has: Guardians health, Blades attack, Assassins crit, Casters skill charge.',
       'Own every hero of a trait to complete its set, for a title and a reward.',
       'A hero who sits out three army runs comes back Rested, with half again the XP.',
     ],
     art: 'ui/buttons/all-heroes.webp',
-    at: 'tavern',
-    point: '.hallDoor',
-    open: (m) => HALL.on && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
-    when: 'A hero ranks up',
+    at: 'castle',
+    open: (m) => HALL.on && featureOpen(m, 'heroes') && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
+    when: 'A hero ranks up, the Castle open',
     newer: true,
   },
   {
@@ -281,7 +420,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     id: 'armyWeakness',
     title: 'Weaknesses',
     lines: [
-      'Every army is weak to some classes of hero and resists others: see "Weak to" and "Resists" on its card.',
+      'Every army is weak to some classes of hero and resists others: tap its camp on the war table and see "Weak to" and "Resists".',
       `Its foes take ${Math.round((WEAK_MULT - 1) * 100)}% more harm from a hero it is weak to, and ${Math.round((1 - RESIST_MULT) * 100)}% less from one it resists.`,
       'On the deploy screen, ▲ marks a hero that hits a weakness and ▼ one that is resisted.',
     ],
@@ -301,7 +440,7 @@ export const TUTORIALS: readonly Tutorial[] = [
       'One try a day, and your best of the week counts. Rewards at 3, 5 and all 7 waves, paid once a week.',
       'Each week favours some classes and may bar others: a reason to build a second team.',
     ],
-    art: 'ui/buttons/trophies.webp',
+    art: 'ui/buttons/trial.webp',
     at: 'trial',
     open: () => true,
     when: 'The Weekly Trial opened',
@@ -332,14 +471,27 @@ export const tutorialSeen = (m: Meta, id: TutorialId): boolean => !!m.tutorials?
 
 /** The tutorials due at a moment of a wave (its deploy screen, or its fight's start), in order (open, unseen), at most `WAVE_CAP`. */
 export function dueAt(m: Meta, moment: TutorialMoment): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === moment && !tutorialSeen(m, t.id) && t.open(m))
+  return TUTORIALS.filter((t) => t.at === moment && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m))
     .slice(0, WAVE_CAP)
     .map((t) => t.id);
 }
 
+/** FIRST-HOUR-2: the tutorials told as a deploy screen opens: its own, and in a save's first runs those meant for the fight's start too
+ *  (no card stops a fight for them there), at most `WAVE_CAP`. */
+export function dueAtDeploy(m: Meta): TutorialId[] {
+  const own = dueAt(m, 'deploy');
+  if (!firstRuns(m)) return own;
+  return [...own, ...dueAt(m, 'fight')].slice(0, WAVE_CAP);
+}
+
+/** FIRST-HOUR-2: the tutorials that hold a fight's start: none in a save's first runs (they are told on the deploy screen). */
+export function dueAtFight(m: Meta): TutorialId[] {
+  return firstRuns(m) ? [] : dueAt(m, 'fight');
+}
+
 /** The tutorials due as a page opens (open, unseen), in order. */
 export function dueOnPage(m: Meta, page: TutorialPage): TutorialId[] {
-  return TUTORIALS.filter((t) => t.at === page && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
+  return TUTORIALS.filter((t) => t.at === page && tutorialShown(t) && !tutorialSeen(m, t.id) && t.open(m)).map((t) => t.id);
 }
 
 export function markTutorialSeen(m: Meta, id: TutorialId): void {

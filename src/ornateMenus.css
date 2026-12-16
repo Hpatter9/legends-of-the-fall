@@ -798,30 +798,6 @@ button.danger:active:not(:disabled) {
 }
 
 /* Equipment Picker & Comparison Rows */
-.eqRow {
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #272b21 0%, #181b13 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 5px rgba(0, 0, 0, 0.4);
-  padding: 8px 10px;
-  margin-bottom: 6px;
-}
-
-.eqRow.worn {
-  border-color: #d4b876;
-  background: linear-gradient(180deg, #373322 0%, #201f15 100%);
-  box-shadow: inset 0 0 0 1px #8c7340, 0 0 10px rgba(212, 184, 118, 0.25);
-}
-
-.eqTag {
-  background: linear-gradient(180deg, #d4b876 0%, #9c8044 100%);
-  color: #1a170e;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 3px;
-  text-transform: uppercase;
-  font-size: 10px;
-}
 
 /* --------------------------------------------------------------------------
    9. NEW ARMY UNLOCKED CELEBRATION MODAL (.unlock)
@@ -881,69 +857,8 @@ button.danger:active:not(:disabled) {
 }
 
 /* --------------------------------------------------------------------------
-   10. CALAMITY MAP & LAST STAND MODALS (.rtCard, .cvBox, .cvCard, #shop)
+   10. THE CHEST SHOP (.shopView, #shop)
    -------------------------------------------------------------------------- */
-.rtCardWrap {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.78), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 90;
-}
-
-#towerMap .rtCard,
-.rtCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  padding: 18px 14px 14px;
-}
-
-.rtCard h2 {
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.25);
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-.cvVeil {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.82), rgba(5, 7, 5, 0.95));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 100;
-}
-
-.cvBox,
-.cvCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  padding: 18px 16px 14px;
-}
-
-.cvBox h2,
-.cvCard h2 {
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
-}
-
-.cvBox p,
-.cvCard p {
-  color: #ede5d3;
-  line-height: 1.45;
-  font-size: 13px;
-}
-
-/* The Calamity map's shop (.shopView, #shop) */
 .shopView {
   background: radial-gradient(ellipse at 50% 5%, #2a3d2e38 0%, transparent 65%),
               linear-gradient(180deg, #151b14 0%, #0d120c 100%),
@@ -1333,6 +1248,18 @@ body #spellbook h2 {
 
 .brow.ach .achMedal { flex: none; width: 36px; height: 36px; background: url(ui/release/achievement-medal.webp) center / contain no-repeat; filter: grayscale(1) brightness(0.55); opacity: 0.8; }
 .brow.ach .achMedal.lit { filter: drop-shadow(0 0 4px rgba(242, 220, 159, 0.5)); opacity: 1; }
+/* ART-WIRE-7c: each row's own painted medal (`--medal`, `medalUrl`), large enough for its emblem to read: an earned one in full colour
+   with a soft gleam passing over it now and then; one still to earn dim and muted, but its emblem still plain */
+.brow.ach .achMedal.themed { position: relative; width: 46px; height: 46px; background-image: var(--medal); filter: grayscale(0.75) brightness(0.6) contrast(1.05); opacity: 0.85; }
+.brow.ach .achMedal.themed.lit { filter: drop-shadow(0 0 5px rgba(242, 220, 159, 0.55)) drop-shadow(0 2px 2px #000a); opacity: 1; }
+.brow.ach .achMedal.themed.lit::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 248, 224, 0.75) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat;
+  -webkit-mask: var(--medal) center / contain no-repeat; mask: var(--medal) center / contain no-repeat;
+  animation: achGleam 4.2s ease-in-out infinite;
+}
+@keyframes achGleam { 0%, 55% { background-position: 160% 0; } 85%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .brow.ach .achMedal.themed.lit::after { animation: none; background: none; } }
 .brow.ach > div { flex: 1; min-width: 0; }
 
 .brow.ach .achJoke {
@@ -1415,8 +1342,7 @@ body #spellbook h2 {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 6px rgba(0, 0, 0, 0.4);
 }
 
-.cxCard.boss,
-.cxCard.calamity {
+.cxCard.boss {
   border-color: var(--ornate-brass);
   box-shadow: 0 0 8px rgba(219, 193, 139, 0.35);
 }
@@ -1579,7 +1505,6 @@ body #spellbook h2 {
   #autoSum,
   .spOverlay,
   .cxOverlay,
-  .cvVeil,
   .turnUpMedallion {
     animation: none !important;
     transition: none !important;
@@ -1645,10 +1570,7 @@ body #spellbook h2 {
 .hmLink, .hmLink.hmSide { min-height: 44px; min-width: 120px; padding: 0 14px; font-size: 14px; border: 1px solid #ad8e50; border-radius: 3px; background: #1b231dd8; color: #e8cb86; }
 /* the army picker: tier buttons, arrows, Back and the dots (the dot stays small, its hit area is not) */
 .asTier { min-height: 44px; }
-.asArrow { min-width: 44px; min-height: 44px; }
 .asBack { min-width: 64px; min-height: 44px; }
-.asDot { position: relative; }
-.asDot::before { content: ''; position: absolute; inset: -17px -8px; }
 .lbGo { min-height: 44px; }
 /* text: nothing under 11 px */
 .cpEyebrow, .hm-battle .cpPlate .cpEyebrow { font-size: 11px; letter-spacing: 1px; }
@@ -1799,18 +1721,9 @@ body #spellbook h2 {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 
-/* The Last Stand's pick: the chosen eight gilded (they were the old ember orange) */
-.stGrid button.on {
-  border-color: #f2dc9f;
-  background: linear-gradient(180deg, #444c38 0%, #293021 100%);
-  box-shadow: inset 0 0 0 1px #d8b97660, 0 0 10px rgba(219, 193, 139, 0.3);
-}
-.stGrid button.on em { color: #e6dcc4; }
-
 /* UI-CONSISTENCY batch 2: the full pages that closed with a cross say "‹ Back" (the UX rule: pages Back, cards Close), with the page
-   heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows;
-   the Calamity campfire's choices. */
-.qlShut, .ecnShut, .ulClose, .twCloseBtn {
+   heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows. */
+.qlShut, .ecnShut, .twCloseBtn {
   width: auto;
   min-width: 64px;
   min-height: 44px;
@@ -1825,8 +1738,8 @@ body #spellbook h2 {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
 .twCloseBtn:hover, .twCloseBtn:focus-visible { transform: none; background: linear-gradient(180deg, #43473a 0%, #272a21 100%); }
-.qlHead, .ecnGHead, .ulHead { position: relative; padding-bottom: 10px; margin-bottom: 4px; }
-.qlHead::after, .ecnGHead::after, .ulHead::after {
+.qlHead, .ecnGHead { position: relative; padding-bottom: 10px; margin-bottom: 4px; }
+.qlHead::after, .ecnGHead::after {
   content: '';
   position: absolute;
   left: 0;
@@ -1835,15 +1748,12 @@ body #spellbook h2 {
   height: 1px;
   background: linear-gradient(90deg, var(--ornate-brass-mid), rgba(156, 132, 84, 0.15));
 }
-.qlHead h3, .ecnGHead h3, .ulHead h3 {
+.qlHead h3, .ecnGHead h3 {
   font: 400 22px var(--display);
   color: var(--ornate-brass);
   letter-spacing: 0.04em;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.2);
 }
-.ulHead { flex-wrap: wrap; }
-.ulHead .ulClose { margin-left: auto; }
-.ulCount { color: #b8af9a; font-size: 12px; }
 
 /* filter chips (Quests' sort and length, the Stall's Sell filter): rows of the sheet, the chosen one gilded, 44 px tall */
 .qlChip, .hsPill {
@@ -1884,35 +1794,7 @@ body #spellbook h2 {
 .trait.picked { outline: 2px solid var(--ornate-brass-hi); outline-offset: 1px; }
 
 /* Hester's Stall: its rows (sell, repair, enchant) as the sheet's rows */
-.hsRow {
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4);
-}
 
-/* the Calamity's cards (campfire, shop, treasure): the choices as the sheet's rows with a brass heading, the traveller's choices too,
-   the heroes to train in small wells, the small print at 11 px */
-.rtCard .rtChoice, .rtCard .rtItem, .rtCard > button:not(.primary):not(.rtTrainHero) {
-  min-height: 52px;
-  padding: 8px 12px;
-  text-align: left;
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4);
-}
-.rtCard > button:not(.primary):not(.rtTrainHero) { color: var(--ornate-brass-hi); font-weight: 700; }
-.rtCard .rtChoice b, .rtCard .rtItem b { font-family: var(--display); color: var(--ornate-brass); }
-.rtCard .rtChoice small, .rtCard .rtItem small { color: #c4ba9f; }
-.rtTrainHero {
-  padding: 4px 2px;
-  border: 1px solid #4a3e29;
-  border-radius: 4px;
-  background: #0f130ecc;
-  box-shadow: var(--ornate-well);
-}
-.rtTrainHero small, .rtTrainHero em, .rtHero small { font-size: 11px; }
 /* the trophy wall's heading gives its Back room (the title wraps rather than running under it) */
 .twHeader { gap: 10px; align-items: flex-end; } /* (its Back at the foot of the heading, clear of the version line, top right) */
 .twTitleBox { flex: 1 1 auto; min-width: 0; }
@@ -2139,6 +2021,10 @@ body #spellbook h2 {
 .omBack { flex: 0 1 auto; min-width: 96px; min-height: 48px; font-size: 15px; border: 1px solid var(--ornate-brass-mid); }
 .omPrimary { flex: 1 1 auto; min-height: 48px; font: 400 18px var(--display); letter-spacing: 0.04em; }
 .omBack:only-child { flex: 1 1 auto; }
+/* (TUTORIAL-REFRESH: the danger variant, for what ends something: a way out (`back.danger`) is small, in a smaller word, on the oxblood
+   plate, never the full width; a primary (`primary.danger`) keeps its size on the oxblood plate. The plates are paintedButtons.css's.) */
+.omBack.omDanger, .omBack.omDanger:only-child { flex: 0 0 auto; min-width: 0; min-height: 44px; padding: 4px 12px; font: 600 12.5px var(--body); letter-spacing: 0.02em; }
+.omBack.omDanger:only-child { margin-right: auto; }
 @media (prefers-reduced-motion: reduce) { .omVeil, .omDrawer .om { animation: none; } }
 
 /* the side drawer (HEROES-FILTER: the War Council's pack): slides in from the right edge and stands the height of the screen, the page in
@@ -2152,70 +2038,6 @@ body #spellbook h2 {
 .omSide.springing .om { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.25, 1); }
 .omSide.leaving { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .omSide.springing .om { transition: none; } }
-
-/* the War Council's March orders button (UI-STANDARD): a gilded row over March naming the orders set; a tap opens the orders menu */
-.ptOrders {
-  width: 100%;
-  min-height: 52px;
-  margin: 0 0 6px;
-  padding: 6px 34px 6px 12px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  text-align: left;
-  border: var(--ornate-border-double);
-  border-radius: 5px;
-  background: radial-gradient(ellipse at 0% 50%, rgba(219, 193, 139, 0.12), transparent 60%), linear-gradient(180deg, #2c3125 0%, #1a1d15 100%);
-  box-shadow: inset 0 0 0 1px #11140e, inset 0 1px 0 rgba(255, 235, 185, 0.18), 0 3px 8px rgba(0, 0, 0, 0.55);
-}
-.ptOrders[hidden] { display: none; }
-.ptOrders small { font: 700 11px var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ornate-brass-mid); }
-.ptOrders b { max-width: 100%; font: 400 15px/1.25 var(--display); color: var(--ornate-brass-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ptOrders .ptOrdersGo { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: normal 26px/1 var(--display); color: var(--ornate-brass); }
-
-/* HEROES-FILTER: the War Council's pack. The pull tab on the page's right edge (the rune bench's bar's kin: the painted plaque, a chevron
-   and its word), its twin on the drawer's edge while the drawer is out, the page's one line of what is packed, and the drawer's two tabs,
-   the Satchel's rows and the Plan's lines. */
-.ptPackTab, .ptPackTab:active:not(:disabled) {
-  position: absolute; z-index: 6; right: 0; top: calc(env(safe-area-inset-top) + 172px); width: 30px; height: 108px; min-height: 0; padding: 8px 0 6px; box-sizing: border-box;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; touch-action: none; cursor: grab;
-  border: 1px solid transparent; border-radius: 0; background: none; color: #f3e3b8; text-shadow: 0 1px 2px #000; transform: none;
-  --pbw: 8px 7px; border-image: url(ui/buttons/plaque.webp) var(--plaque-slice) / var(--pbw) / 0 stretch;
-  box-shadow: none; filter: drop-shadow(-2px 0 5px rgb(0 0 0 / 0.6));
-}
-/* (a wider touch area than it looks, for one thumb at 360 wide) */
-.ptPackTab::before { content: ''; position: absolute; inset: -8px -2px -8px -16px; }
-.ptPackTab[hidden] { display: none; }
-.ptPackTab.out { visibility: hidden; }
-.ptPackTab:has(.pbBadge), .omSide.pulling .ptPackGrip { border-image: url(ui/buttons/plaque-ready.webp) var(--plaque-slice) / var(--pbw) / 0 stretch; }
-.ptPackTab .gripArrow { width: 20px; height: 20px; flex: none; background: url(ui/buttons/g-back.webp) center / contain no-repeat; filter: drop-shadow(0 1px 1px #000a); }
-.ptPackTab .gripWord { writing-mode: vertical-rl; transform: rotate(180deg); text-transform: uppercase; font: 700 10px/1 var(--body); letter-spacing: 0.08em; color: #f5e4ba; }
-.ptPackTab .pbBadge { position: absolute; top: -7px; left: -7px; right: auto; }
-.ptPackGrip, .ptPackGrip:active:not(:disabled) { right: auto; left: -30px; top: 164px; }
-.ptPackGrip .gripArrow { background-image: url(ui/buttons/g-right.webp); }
-#party .ptPackLine { position: relative; width: 100%; min-height: 44px; margin: 0 0 6px; padding: 4px 14px; justify-content: flex-start; gap: 8px; text-align: left; font: 400 14px var(--body); }
-#party .ptPackLine[hidden] { display: none; }
-#party .ptPackLine .pbIco { width: 26px; height: 26px; }
-#party .ptPackLine span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ornate-brass-hi); }
-#party .ptPackLine .ptPackGo { width: 16px; height: 16px; flex: none; background: url(ui/buttons/g-right.webp) center / contain no-repeat; }
-.ptPackTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 10px; }
-.ptPackTabs .pbTab { position: relative; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 400 15px var(--display); }
-.ptPackTabs .pbTab .pbBadge { position: absolute; top: -4px; right: -2px; }
-#ptPack .ptSatchel { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; padding: 8px; border: 0; font-size: var(--om-small); }
-#ptPack .ptRemedy { gap: 8px; }
-#ptPack .ptRemedy > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-#ptPack .ptRemedy b { font: 400 15px/1.2 var(--display); color: var(--ornate-brass-hi); }
-#ptPack .ptRemedy small { font: 13px/1.25 var(--body); color: #cfc8b4; }
-#ptPack .ptRemedyPic { width: 32px; height: 32px; }
-#ptPack .ptRemedy .ptStep { min-width: 44px; min-height: 44px; padding: 0 4px; }
-#ptPack .ptAutoRemedy { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font: var(--om-text) var(--body); color: #f1ead9; }
-#ptPack .ptOrders { padding-left: 48px; }
-#ptPack .ptOrders::before { position: absolute; left: 12px; top: 50%; margin: 0; transform: translateY(-50%); }
-#ptPack .ptPlan { margin: 0 0 10px; }
-#ptPack .ptPlan p { margin: 5px 0; padding-left: 16px; position: relative; font: 400 15px/1.25 var(--display); color: var(--ornate-brass-hi); }
-#ptPack .ptPlan p::before { content: '◆'; position: absolute; left: 0; top: 2px; font-size: 9px; color: var(--ornate-brass-mid); }
 
 /* --------------------------------------------------------------------------
    25. THE FIGHT'S AUTO SWITCH AND TACTIC BUTTON (the owner: "Move the auto cast button up next to the spells", "Make the tactic button
@@ -2255,8 +2077,7 @@ body #spellbook h2 {
 .om .tAskWell .tBig { width: 88px; height: 88px; padding: 5px; image-rendering: pixelated; background: #141712; }
 .om .tAskWell p { margin: 0; font-size: 15px; }
 /* "How the altar works": its five lines, brass markers */
-.om .altarHelpList { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
-.om .altarHelpList li::marker { color: var(--ornate-brass); }
+
 /* a finished build: its picture over what it gives */
 .om .bpWell { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .om .bpPic { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
@@ -2273,7 +2094,7 @@ body #spellbook h2 {
 .om .tomeName, .om .tomeXp, .om .tomeBtnName, .om .tomeHint, .om .tomeRow small { font-size: var(--om-small); }
 /* a ware's sheet at Hester's Stall: the art centred, the price on the primary button */
 .om .hsSheetArt { display: flex; justify-content: center; }
-.om .hsStat:last-child { border-bottom: 0; }
+
 .omPrimary.hsBuy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* the tome sheet's hero row on the slate */
 #tomeSheet .tomeRow { border-color: #4a3e29; box-shadow: var(--ornate-well); }
@@ -2350,7 +2171,6 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .ruStats.omWell { padding: 4px 12px; }
 .ruEarned.omNote { font-size: var(--om-small); color: #b8af9a; }
 
-
 /* STORE-CREDITS: the Credits page (`credits.ts`, a standard sheet over Settings): each group one well of entries, each entry its work,
    its maker, what it includes, then its licence's tag (in brass where credit is required, dashed grey where unconfirmed) and the link. */
 #credits .omGrid { display: block; }
@@ -2382,3 +2202,34 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .tpHead small { margin-left: auto; font-size: var(--om-small); color: #b8af9a; white-space: nowrap; }
 .tpRoman { display: inline-block; min-width: 26px; padding: 0 4px; border: 1px solid #6b5c40; border-radius: 3px; text-align: center; font: 400 var(--om-small)/1.4 var(--body); color: #f2dc9f; background: #1a1d15; }
 .tpRule { margin: 6px 0 0 !important; }
+
+/* IPHONE-SAVES: the save code's box in its cards (saveCodeView.ts): the code in small type, wrapping anywhere, inside the card's width */
+.om .saveCodeBox {
+  display: block; box-sizing: border-box; width: 100%; max-height: 132px; margin: 8px 0 4px; padding: 8px 10px; resize: none;
+  border: 1px solid #6b5c40; border-radius: 4px; background: #14160f; color: #e6dcc4;
+  font: 400 12px/1.35 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; overflow-wrap: anywhere;
+}
+.om .saveCodeBox:focus { outline: 2px solid #c9a85a; outline-offset: 1px; }
+.om .saveCodeSaid { color: #f0b27a; }
+/* (the box a code is pasted into at 16px: iPhone Safari zooms the page into any smaller field it focuses) */
+.om .saveCodeBox:not([readonly]) { font-size: 16px; }
+
+/* QUIET-NOTICES: spells newly unlocked, one card (`spellTierCard.ts`): each tier's spells a wrapped row of emblems with their names. A tier
+   of every school is 8 or 16 spells at once, so the emblems shrink with the count and the card never scrolls. */
+.om.stCard { --st-ico: 64px; --st-scale: 1; }
+.om.stCard[data-size='mid'] { --st-ico: 48px; --st-scale: 0.75; }
+.om.stCard[data-size='small'] { --st-ico: 40px; --st-scale: 0.625; }
+.om.stCard > .omBody { align-self: stretch; }
+.om .stTier { align-self: stretch; width: 100%; flex: none; }
+.om .stTier + .stTier { margin-top: 10px; }
+.om .stRow { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--st-ico) + 22px), 1fr)); gap: 6px 4px; }
+.om .stSpell { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+.om .stIcon { width: var(--st-ico); height: var(--st-ico); display: grid; place-items: center; overflow: hidden; border-radius: 8px;
+  background: #141712; box-shadow: inset 0 0 0 1px #c9a85a55; }
+.om .stIcon .spIcon { flex: none; transform: scale(var(--st-scale)); transform-origin: center; }
+.om .stName { display: block; width: 100%; font-size: var(--om-small); line-height: 1.1; color: #f1e2be; white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+/* QUIET-NOTICES 2: a name breaks only at a space ("Thundercla / p" at 360 across); one word too wide for its cell takes the type a step or
+   two smaller (`fitNames`), and the cell's column is a little wider than its emblem so most never need it */
+.om .stName.fit1 { font-size: calc(var(--om-small) * 0.88); letter-spacing: -0.01em; }
+.om .stName.fit2 { font-size: calc(var(--om-small) * 0.76); letter-spacing: -0.02em; }

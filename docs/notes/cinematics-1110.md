@@ -1,7 +1,6 @@
 # CINE-1110: the next scenes from the backlog's Cinematics list
 
-Branch `claude/cinematics-1110`. The director's ask: build the next scenes on the Cinematics list with the existing scene player, skipping
-every Calamity scene (the Calamity and the Last Stand are hidden, `src/sim/hiddenModes.ts`; nothing is unhidden). Four were asked for. All
+Branch `claude/cinematics-1110`. The director's ask: build the next scenes on the Cinematics list with the existing scene player. Four were asked for. All
 four already existed in some form on main (the backlog's list predates them); the director's call: fill in the form cut-in, add the
 armies' first bosses, and leave the first clear and the first loss as they are.
 
@@ -11,8 +10,7 @@ armies' first bosses, and leave the first clear and the first loss as they are.
    below, then the boss's words tilted) now has a **title card**: the boss's name over its new form's name ("Orc Warlord" over "The Warlord
    Unchained", "Demon Lord" over "Clause Nine"), with the **flash** and a **roar** (the boss's growl, the `bossSlash` cue, now a scene cue)
    as the light breaks. About 3.5 s; the fight is held and a tap or Skip ends it (as before). **Any boss that changes form** has one now: the
-   nine army bosses, the Eidolons (their new form named by their first rage, "The Long Winter" ...), the Calamity's six (kept, hidden with
-   the Calamity), and the **Warchief** of the Dark Council, who changes form on any fighter's look (`CHIEF_PHASE`). His cut-in,
+   nine army bosses, the Eidolons (their new form named by their first rage, "The Long Winter" ...) and the **Warchief** of the Dark Council, who changes form on any fighter's look (`CHIEF_PHASE`). His cut-in,
    `form:warchief`, is one for every warchief: drawn as the warchief himself with his own name and in his land in the fight
    (`warchiefForm`, built by `main.ts` `filmFor`), and as an orc chieftain in the Scenes list. With **Auto on or cinematics off**, the phase
    banner (the quick one, as for ultimates) is all that shows; it shows under the cut-in too, as before. It plays once a save per boss, as

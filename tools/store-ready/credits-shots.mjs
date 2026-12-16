@@ -5,9 +5,10 @@
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
 import { serve, HEROES, saveScript } from '../audit/lib.mjs';
+import { chromiumPath } from '../lib/browser.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const exe = ['/opt/pw-browsers/chromium', '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => existsSync(p));
+const exe = chromiumPath();
 const dir = 'docs/samples/store-credits';
 mkdirSync(dir, { recursive: true });
 const srv = serve();

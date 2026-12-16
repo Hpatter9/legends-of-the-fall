@@ -6,8 +6,6 @@
 // (`QuestDef.hero`); the rest by "a lost page", the technique itself.
 //
 // - **The Ninefold Cut** (Manual; Kenji): fifteen clean waves, the Wildwood's old pilgrim road, and the empty dojo.
-// - **Words of Unmaking** (Grimoire; the rift): a Calamity crossed with a caster, a guardian felled, and the unwritten library (Ravi).
-// - **The Hymn of the Long Dawn** (Hymnal; a Royal charge): 20,000 healed, the chapel of the Last Stand reached, and Matins (Selam or Linnea).
 // - **The Old Hunger** (Bestiary; a hunter's word): forty beasts felled, five Wildwood waves with a monster hero, and the den (Vuk).
 //
 // Pure data. The books they pay are in `../bookData.ts`; the skills in `../kits/lost.ts`.
@@ -72,105 +70,6 @@ export const LOST_QUESTS: readonly QuestDef[] = [
     goal: { kind: 'battle', n: 1, battle: 'emptyDojo' },
     reward: { crowns: 1200, book: 'ninefoldCut', keepsake: 'A wooden practice sword, worn to a comma' },
     mood: 'heroic',
-  },
-
-  /* ------------------------------------------------------------ Words of Unmaking (Grimoire) */
-  {
-    id: 'lostWordsCrossing',
-    title: 'Words of Unmaking, I: A Heavy Page',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'calamity' }] },
-    text: 'Clear a Calamity crossing with a Grimoire reader on the field',
-    offer: [
-      'Something in the rift is holding a page. It is not a page anyone wrote. It weighs more than the book it is not in.',
-      'Whoever carries it out will need a head for spells and the habit of coming back. Cross the rift with a caster beside you, and it may let you near.',
-    ],
-    going: 'The page is patient. Pages usually are. It is only the people holding them who are not.',
-    done: ['You crossed with a caster at your side and came back. The page noticed. It would like a word with the next guardian, if you are going that way anyway.'],
-    goal: { kind: 'calClear', n: 1, with: { heroes: READS.grimoire } },
-    reward: { crowns: 800, stones: 3 },
-    mood: 'mysterious',
-  },
-  {
-    id: 'lostWordsGuardian',
-    title: 'Words of Unmaking, II: What the Guardian Guards',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'calamity' }] },
-    after: 'lostWordsCrossing',
-    text: 'Fell a Calamity guardian',
-    offer: ['The page is behind the guardian, and the guardian is behind the page, and the page would prefer it if one of them stopped being behind the other.'],
-    going: 'It is very heavy. You may notice it is lighter when a guardian falls near it. That is not kindness. It is relief.',
-    done: ['The guardian is down. The page slid across the floor to your feet like a cat, and then stopped, as if it had remembered itself.'],
-    goal: { kind: 'calGuardian', n: 1 },
-    reward: { crowns: 900, stones: 4 },
-    mood: 'eerie',
-  },
-  {
-    id: 'lostWordsLibrary',
-    title: 'Words of Unmaking, III: The Unwritten Library',
-    giver: 'lost',
-    hero: 'wizard',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'calamity' }] },
-    after: 'lostWordsGuardian',
-    text: 'Win the quest battle The Unwritten Library (Ravi must fight)',
-    offer: [
-      'The page has a library, and the library has a keeper, and the keeper is called the Index, and he does not lend. I have never been to a library that did not lend. I find that I am offended.',
-      'I shall need to set a few things on fire. I would like it noted that this is a last resort. It is a very short note.',
-    ],
-    going: 'I have been reading the page. It is blank. Every line of it. I am told that is the difficult part.',
-    done: ['"It is blank. Every page." He turned it over. "No. It is just written on the other side of something." He did not say what. He has been very quiet, and entirely delighted, ever since.'],
-    goal: { kind: 'battle', n: 1, battle: 'unwrittenLibrary' },
-    reward: { crowns: 1400, book: 'wordsOfUnmaking', keepsake: 'A bookmark, made of a different bookmark' },
-    mood: 'mysterious',
-  },
-
-  /* ------------------------------------------------------------ The Hymn of the Long Dawn (Hymnal) */
-  {
-    id: 'lostDawnWounds',
-    title: 'The Hymn of the Long Dawn, I: Whoever Remembered',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'tower' }] },
-    text: 'Heal 20,000 across fights with Hymnal readers',
-    offer: [
-      'There was a siege that should have been lost, and a hymn sung through it. Nobody wrote it down. The wounded remembered it, and the wounded, as a rule, do not stay around to be asked.',
-      'But a hymn is a thing that gets sung again when it is needed. Keep your healers busy, and it may turn up in one of them by accident.',
-    ],
-    going: 'Healers hum, on a long enough fight. If one of yours hums something you do not know, do not interrupt.',
-    done: ['Twenty thousand mended. Somewhere in that, a tune happened. Your healers will deny it. They always do.'],
-    goal: { kind: 'tally', n: 20000, stat: 'healed', by: { heroes: READS.hymnal } },
-    reward: { crowns: 800, stones: 3 },
-    mood: 'warm',
-  },
-  {
-    id: 'lostDawnChapel',
-    title: 'The Hymn of the Long Dawn, II: The Chapel',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'tower' }] },
-    after: 'lostDawnWounds',
-    text: 'Reach the chapel in the Last Stand',
-    offer: ['The siege was at a chapel, and the keep\'s own has the same bell. Get to it in the Last Stand, in the dark, and stand where they stood.'],
-    going: 'The bell in the chapel has not rung in forty years. It is going to be embarrassed, whenever it does.',
-    done: ['You were in the chapel when the line wavered, and the bell, which has no rope, rang once. Nobody was near it. It is an old building. It was probably the draught.'],
-    goal: { kind: 'standRoom', n: 3 },
-    reward: { crowns: 900, stones: 4 },
-    mood: 'eerie',
-  },
-  {
-    id: 'lostDawnMatins',
-    title: 'The Hymn of the Long Dawn, III: Matins at the Chapel',
-    giver: 'lost',
-    needs: { kind: 'all', of: [LV30, { kind: 'mode', mode: 'tower' }] },
-    after: 'lostDawnChapel',
-    text: 'Win the quest battle Matins at the Chapel (Selam or Linnea must fight)',
-    offer: [
-      'The dead are keeping the chapel\'s hours. They have come for Matins, which is at dawn, and they do not seem to know the sun has not come up.',
-      'Keep them out until it does. The hymn is for exactly this. I would like someone to be singing it when the light arrives.',
-    ],
-    going: 'Dawn is a long way off. It always is, the last hour. Sing through it.',
-    done: ['"You sang it," the Crown wrote to say. "We did not know the words," said the healer. "The wounded did." The sun came up on the north wall first. It always does, there, and nobody had ever been awake to see.'],
-    goal: { kind: 'battle', n: 1, battle: 'matinsChapel' },
-    reward: { crowns: 1500, book: 'longDawn', keepsake: 'A hymn-board with one number, in chalk' },
-    mood: 'warm',
   },
 
   /* ------------------------------------------------------------ The Old Hunger (Bestiary) */

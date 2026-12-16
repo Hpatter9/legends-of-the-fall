@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
@@ -15,7 +16,7 @@ export function serve(port, root = 'out/web') {
     r.end(readFileSync(p));
   }).listen(port);
 }
-export const launch = () => chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+export const launch = () => chromium.launch({ executablePath: chromiumPath(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 export const SIZES = (process.env.SIZES ?? '393x852,360x780,412x915').split(',').map((s) => s.split('x').map(Number));
 export const out = (dir) => (mkdirSync(dir, { recursive: true }), dir);
 export const wait = (page, ms) => page.waitForTimeout(ms);
@@ -31,7 +32,7 @@ export function saveOf({ level = 32 } = {}) {
     castle: { treasury: 2, barracks: 2, armoury: 1, mageTower: 1, stable: 1, library: 1 },
     shards: {}, stars: {}, xp: Object.fromEntries(ALL.map((k) => [k, xpAt(level)])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [],
     armies: Object.fromEntries(ARMY_IDS.map((id) => [id, { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1 } }])),
-    armySeen: ARMY_IDS, stash: [], opened: [...ARMY_IDS, 'tower', 'castle', 'calamity'],
+    armySeen: ARMY_IDS, stash: [], opened: [...ARMY_IDS, 'castle'],
   };
 }
 

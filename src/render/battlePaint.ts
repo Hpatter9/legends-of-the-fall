@@ -3,6 +3,7 @@
 import { Rectangle, Sprite, Texture } from 'pixi.js';
 import url from '../art/fx/painted-battle.webp';
 import { loadImage } from './loadImage';
+import { keepReady } from './texReady';
 import type { Particles } from './particles';
 import { BODY } from './onFighterRules';
 
@@ -14,6 +15,9 @@ export function loadBattlePaint(): Promise<void> {
   return loading ??= loadImage(url).then((image) => {
     const source = Texture.from(image).source;
     source.style.scaleMode = 'linear';
+    // (PAINTED-MAGIC merge, WAVE-DELAY: handed to the graphics card ahead of a fight and held there while it is on, so its first cast
+    //  never waits for the upload: `texReady.ts`)
+    keepReady('painted-battle', source);
     const row = (y: number, n = 4) => Array.from({ length: n }, (_, i) => new Texture({
       source, frame: new Rectangle(i % 4 * CELL, (y + Math.floor(i / 4)) * CELL, CELL, CELL),
     }));

@@ -16,7 +16,7 @@ import { MYTHIC_KINDS } from './mythicRules';
 import { fightLoadout } from './books';
 import { fightLevels } from './skillLevels';
 import type { Ability, Kind, Trig } from './equipBases';
-import { addStats, capStats, emptyStats, equipStats, STAT_KEYS, type EquipStats, type StatKey } from './equipment';
+import { addStats, capStats, emptyStats, STAT_KEYS, type EquipStats, type StatKey } from './equipment';
 import { levelOfKind, milestonePoints } from './levels';
 import type { Meta } from './meta';
 import { awakenSpent } from './awakenRules';
@@ -1055,20 +1055,13 @@ export function talentStats(m: Meta, kind: string): EquipStats | undefined {
   return out;
 }
 
-/** Everything a hero kind brings to a fight beyond its stats: its worn equipment, its talents and an awakened hero's passive together (undefined when it has none). */
+/** Everything a hero kind brings to a fight beyond its stats: its talents and an awakened hero's passive together (undefined when it has
+ *  none). (Its worn equipment was added here too, until KEPT-RELICS took the gear away.) */
 export function heroStats(m: Meta, kind: string): EquipStats | undefined {
-  const worn = equipStats(m, kind);
   const talents = talentStats(m, kind);
   const awake = awakenStats(m, kind);
-  let total: EquipStats | undefined;
-  if (!talents) total = worn;
-  else if (!worn) total = capStats(talents);
-  else {
-    total = addStats(worn, talents);
-    if (talents.tal) total.tal = talents.tal;
-    total = capStats(total);
-  }
-  // (an awakened hero's passive; a piece or set that already runs the same ability keeps its own)
+  let total: EquipStats | undefined = talents ? capStats(talents) : undefined;
+  // (an awakened hero's passive; a talent that already runs the same ability keeps its own)
   if (awake) {
     if (!total) total = awake;
     else for (const a of awake.abilities) if (!total.abilities.some((x) => x.id === a.id)) total.abilities.push(a);
@@ -1076,7 +1069,7 @@ export function heroStats(m: Meta, kind: string): EquipStats | undefined {
   // (the two skills the kind has chosen for its slots, when not its own two: `books.ts`; nothing else changes)
   const book = fightLoadout(m, kind);
   if (book) (total ??= emptyStats()).book = book;
-  // (and the levels its skills have reached by use, `skillLevels.ts`; a run whose heroes start bare, the spire's and the Calamity's, never reads this)
+  // (and the levels its skills have reached by use, `skillLevels.ts`; a run whose heroes start bare never reads this)
   const lv = fightLevels(m, kind);
   if (lv) (total ??= emptyStats()).skillLv = lv;
   // (HALL-OF-HEROES: the Hall's share of every hero's strength, by the ranks of the heroes owned, `hall.ts`)

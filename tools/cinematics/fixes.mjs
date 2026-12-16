@@ -2,8 +2,7 @@
 //   node tools/cinematics/fixes.mjs [web dir] [shots dir]
 // 1. a new save's opening: the "That is you" shot shows the king, and the goat comes on in a shot of her own.
 // 2. an army fight lost with hearts left plays no loss scene (a heart burns, the fight resumes); lost with none left, the first-loss scene comes.
-// 3. a boss's card and its form cut-in play once: a new run at the same boss brings neither; a herald's scene queued twice plays once.
-// 4. the rewritten Last Stand and Calamity scenes render (frames of each).
+// 3. a boss's card and its form cut-in play once: a new run at the same boss brings neither.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -123,36 +122,7 @@ const bossFight = async () => {
 const first = await bossFight();
 const again = await bossFight();
 ok(`the boss's card and form cut-in the first time (${JSON.stringify(first)}), neither on a new run at the same boss (${JSON.stringify(again)})`, first.card && first.cut && !again.card && !again.cut);
-await page.evaluate(() => { const g = window.__game; g.meta.opened = [...(g.meta.opened ?? []), 'calamity']; document.getElementById('home').hidden = true; });
-const herald = async () => {
-  await page.evaluate(() => void window.__game.queueScene({ kind: 'calBoss', map: 1 }));
-  await page.waitForTimeout(2000);
-  const shown = await up();
-  const text = shown ? await subs() : '';
-  while (await up()) {
-    await page.click('.csSkip').catch(() => undefined);
-    await page.waitForTimeout(800);
-  }
-  return shown && /Gorvak|soot|HALT|herald/i.test(text + ((await meta()).scenes ?? []).join());
-};
-const h1 = await herald();
-const h2 = await herald();
-ok(`Gorvak's scene plays the first time (${h1}) and not again (${h2})`, h1 && !h2);
 
-// 4. the rewritten scenes
-for (const id of ['calamityOpens', 'spire:10', 'spire:25', 'spire:50', 'calamityEnds']) {
-  const fr = await page.evaluate((id) => window.__game.sceneFrames(id), id);
-  await page.evaluate((id) => void window.__game.playScene(id), id);
-  await page.waitForTimeout(1500);
-  for (const [i, f] of fr.entries()) {
-    await page.evaluate(([s, b, t]) => window.__game.scenes.seek(s, b, t), f);
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `${out}/raw-${id.replace(/\W/g, '_')}-${i + 1}.png` });
-    console.log(id, i + 1, await subs());
-  }
-  await page.click('.csSkip');
-  await page.waitForTimeout(400);
-}
 console.log('page errors:', errors);
 await browser.close();
 srv.close();

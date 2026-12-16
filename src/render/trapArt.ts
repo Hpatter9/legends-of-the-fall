@@ -9,7 +9,7 @@ import CELLS from '../art/living-fields/traps.json';
 
 /** A cell: its frame in the atlas, and where its tile's middle lies against its top left. */
 type Cell = [x: number, y: number, w: number, h: number, fx: number, fy: number];
-const cells = CELLS as Record<string, Cell>;
+const cells = CELLS as unknown as Record<string, Cell>;
 
 /** The sheet's tile is 128 px wide; the board's is 64. */
 export const TRAP_ART_SCALE = 0.5;

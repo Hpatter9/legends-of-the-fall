@@ -1,6 +1,7 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import url from '../art/fx/painted-fields.webp';
 import { loadImage } from './loadImage';
+import { keepReady } from './texReady';
 import { DISSOLVE, FIELD_ROWS, risingPose, type RisingSpell, WALL_RELEASE, wallPose, type SolidWall, alongRay, hazardPose, rayArrival, wardPose, type Hazard, type Point, type Ray, type Ward } from './paintedFieldRules';
 import type { At } from '../sim/board';
 import type { Particles } from './particles';
@@ -14,6 +15,9 @@ export function loadPaintedFields(): Promise<void> {
   return loading ??= loadImage(url).then(image => {
     const source = Texture.from(image).source;
     source.style.scaleMode = 'linear';
+    // (PAINTED-MAGIC merge, WAVE-DELAY: handed to the graphics card ahead of a fight and held there while it is on, so its first cast
+    //  never waits for the upload: `texReady.ts`)
+    keepReady('painted-fields', source);
     FIELD_ROWS.forEach((name, row) => {
       strips.set(name, Array.from({ length: 4 }, (_, i) => new Texture({
         source, frame: new Rectangle(i * CELL, row * CELL, CELL, CELL),

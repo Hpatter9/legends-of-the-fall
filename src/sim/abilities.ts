@@ -11,11 +11,9 @@ import { FEEL } from './feel';
 import { sightClear, standable, tileAt, type At } from './board';
 import { addUnit, atkOf, blowMult, canStrike, defenceOf, defOf, hurt, strikeDef, tileOf, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
 import { eliteKits } from './eliteFoes';
-import { calBossKits } from './calamityBosses';
 import { Rng } from './rng';
 import { ALL_HEROES, TWENTY_HEROES } from './units';
 import { fxBlow, fxStruck, fxTick, hidden } from './equipFx';
-import { powerCast, powerDodged, powerStrike, powersOn } from './setPowers';
 import { heroUltimates } from './ultimates';
 import { comingKits, joinedKits } from './kits/coming';
 import { traitsOf } from './traits';
@@ -42,7 +40,7 @@ export const CHARGE_MAX = 100;
 export const BRITTLE_MULT = 1.3;
 /** An ultimate gathers charge at this share of its first skill's rate. */
 export const ULT_RATE = 0.45;
-/** The level a hero fights at to have an ultimate that carries `unlock: ULT_LEVEL` (a kind's lasting level; in the spire and Calamity, the in-run level). */
+/** The level a hero fights at to have an ultimate that carries `unlock: ULT_LEVEL` (a kind's lasting level). */
 export const ULT_LEVEL = 30;
 
 /** Damage over time: `dmg` every `every` ms for `ms`. */
@@ -86,6 +84,8 @@ export interface Zone {
   dmg: number;
   /** Caltrops, not fire (the Ranger's Spike Field): it also slows whoever stands in it this long. */
   slow?: number;
+  /** EIDOLON-EPIC: Askel's burn laid on his scorched cone (the page draws it low, as smouldering ground). */
+  eid?: true;
 }
 
 export interface Passive {
@@ -144,7 +144,7 @@ export interface Passive {
   /** Once a fight, when it would fall it rises with this share of its health. */
   undying?: number;
   /** A foe's way of moving and picking its prey (FOE-STYLES, `foeStyles.ts`): round to a hero's side, back off from a blade, after the
-   *  shooters, by its hurt friends, or a charge whose first blow lands hard. Read for foes only, and not in the Last Stand (its foes march). */
+   *  shooters, by its hurt friends, or a charge whose first blow lands hard. Read for foes only. */
   move?: FoeMove;
   /** Its blows deal this much more for each other ally of its own beside the target (up to three): a pack's bite. */
   gang?: number;
@@ -1658,8 +1658,8 @@ for (const [kind, ult] of Object.entries(heroUltimates((kind) => KITS[kind].ulti
   KITS[kind].ultimate = ult;
 }
 
-// The named elites of the tower (`elites.ts`) borrow the foes' skills and heroes' skills too.
-Object.assign(KITS, eliteKits(KITS), calBossKits(KITS));
+// The named elites (`eliteFoes.ts`) borrow the foes' skills and heroes' skills too.
+Object.assign(KITS, eliteKits(KITS));
 // (EIDOLON-TRIAL: each Eidolon in its trial: its summoning and its passive, `eidolonTrials.ts`. Its summoning wears the Beastmaster's
 // Call of the Wild (its key: its painting, look and sound), under its own name)
 for (const t of TRIALS) {
@@ -1794,7 +1794,6 @@ export function powered(b: Battle, me: Unit, s: Skill, more: number, out: Battle
   if (ok) skillRiders(b, me, keyOf(s), out, from);
   // (RELICS-3: the Wyrm's Breath Vial freezes what the fight's first skill struck)
   if (ok && me.side === 'hero' && b.relics?.hooks?.firstFreeze && !b.relicFroze) relicSkill(b, me, out, from);
-  if (ok && powersOn(b)) powerCast(b, me, s, out, from);
   // (TRAIT-PERKS: the pools topped up, the bursts and refunds, the marks on the ground, a Caster's second cast)
   if (ok && b.perk) perkCast(b, me, from, out, () => {
     const was = ailCtx.by;
@@ -1894,12 +1893,6 @@ export function onStrike(b: Battle, by: Unit, to: Unit, dmg: number, src: 'blow'
   const kitted = kitStrike(b, by, to, dmg, src, splash, out);
   if (kitted === null) return null;
   dmg = kitted;
-  // (SEVEN-SLOT GEAR: the full sets' and legends' powers, in a fight where a hero wears one: `setPowers.ts`)
-  if (powersOn(b)) {
-    const p = powerStrike(b, by, to, dmg, src, splash, out);
-    if (p === null) return null;
-    dmg = p;
-  }
   const block = (kit?.passive.block ?? 0) + tal(to, 'block');
   if (blow && block && (wayTo(by, to) + 2) % 4 === to.facing) {
     const turned = dmg * block;
@@ -1956,7 +1949,9 @@ export function rollCrit(b: Battle, me: Unit): number {
 /** A fighter's crit beside the d20's (STATS batch 4): its kit's, its side's traits' and its gear's chance, and how big its crit is. */
 export function critOf(b: Battle, me: Unit): { chance: number; mult: number } {
   const c = kitOf(me)?.passive.crit;
-  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0), mult: c?.mult ?? 1.5 };
+  // (KING-FIRST 11, Clear Sight: every blow a critical one while it lasts)
+  const keen = me.pv?.keen !== undefined && me.pv.keen > b.t ? 1 : 0;
+  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0) + keen, mult: c?.mult ?? 1.5 };
 }
 
 /** A blow that missed its target (STATS batch 4; the old dodge's book-keeping): the striker's pool or charge still gains as from a blow
@@ -1964,7 +1959,6 @@ export function critOf(b: Battle, me: Unit): { chance: number; mult: number } {
  *  from a dodge, and a miss its dodge or cover turned calls up a yokai's spirit wisp. */
 export function onDodged(b: Battle, by: Unit, to: Unit, turned: boolean, out: BattleEvent[]): void {
   out.push({ kind: 'dodge', to: to.id });
-  if (powersOn(b)) powerDodged(to);
   if (by.alive) {
     if (poolOf(by)) poolOnDealt(by);
     else gain(by, kitOf(by)?.skill.dealt ?? 0);
@@ -2003,6 +1997,10 @@ export function gangOf(b: Battle, by: Unit, to: Unit): number {
   return 1 + g * Math.min(3, n);
 }
 
+/** The foes whose cursing blows poison instead, with the ailments on. (Exported so the recorded-fight proofs can lay their one retired foe
+ *  on it, `tools/status-fx/recordedFoes.ts`.) */
+export const VENOMOUS: Set<string> = new Set(['eliteNyssa']);
+
 export function afterBlow(b: Battle, by: Unit, to: Unit, crit: boolean, dmg = 0, out: BattleEvent[] = []): void {
   const p = kitOf(by)?.passive;
   // (the Vampire origin's leech is a team bonus: every hero's blows drink it, as the other traits' bonuses reach every hero)
@@ -2037,8 +2035,8 @@ export function afterBlow(b: Battle, by: Unit, to: Unit, crit: boolean, dmg = 0,
   const relicDot: Dot | undefined = share ? { kind: crit ? 'bleed' : 'burn', dmg: Math.max(1, Math.round(atkOf(by) * share)), every: 500, ms: crit ? 3000 : 2000 } : brand ? { kind: 'burn', dmg: Math.max(1, Math.round(atkOf(by) * brand)), every: 500, ms: 3000 } : undefined;
   const rider: Dot | undefined = p?.rider ? { kind: p.rider.dot, dmg: Math.max(1, Math.round(atkOf(by) * p.rider.share)), every: 500, ms: p.rider.ms } : undefined;
   const dot = (crit ? p?.crit?.bleed : p?.ignite ?? rider) ?? relicDot;
-  // (with the ailments on, a venomous foe's blows poison rather than curse: Nyssa and the Calamity's Blight, STATUS-FX)
-  const venom = AILMENT_SWITCH.on && dot?.kind === 'curse' && (by.def === 'eliteNyssa' || by.def === 'calBoss5' || by.def === 'calBoss6');
+  // (with the ailments on, a venomous foe's blows poison rather than curse: Nyssa's, STATUS-FX)
+  const venom = AILMENT_SWITCH.on && dot?.kind === 'curse' && VENOMOUS.has(by.def);
   if (dot) setDot(b, to, { ...dot, ...(venom ? { kind: 'poison' as const } : {}), by: by.id, next: b.t + dot.every, until: b.t + dot.ms });
   blowRiders(b, by, to);
 }

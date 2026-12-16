@@ -16,8 +16,7 @@ steps (`heroRank`, at most 6). Rank 0 lends nothing.
 
 - The first draft was a third higher (0.2%, 0.2%, 0.1%, 0.2%; caps 12%, 10%, 4%, 8%); the measure below took it down.
 - **Where it counts:** it is added to every hero's lasting stats (`heroStats`, after gear and talents), so it counts wherever those do: the
-  army runs, the daily, the Last Stand, the quests, and the hero's Power on the page. A run whose heroes start bare (the Calamity's) reads
-  none of it.
+  army runs, the daily, the quests, and the hero's Power on the page.
 - **Duels:** a duel's champion fights **without** the Hall (`withoutHall`, at the page's and the tools' `startDuel`): with a day-180 Hall
   the duels rose past their band (below).
 - **The switch:** `HALL.on` (the tools' `HALL.force` sets a measure's own Hall). The recorded fights pass unchanged: their saves own few
@@ -41,6 +40,9 @@ each fight (`restedXp`, the page's XP), and its bench card wears a small "Rested
 - **The Hall** (`hallView.ts`, rows in `hallRules.ts`): a standard ornate page, "‹ Back". Its head says "Your Hall: +3.5% HP, +1.7% ATK, …";
   then what each stat holds against its cap and who lends it, your titles, the trait sets (nearest to done first, a Claim on one done), and
   every hero, owned first, with its rank pips and what it lends ("+0.6% HP", "Rank up to lend HP", "Not yet joined").
+- **Since HERO-FIELD 2** the Hall is a building of the castle, standing beside the keep in every castle (never built), and a tap on it
+  opens this page. The two doors below are gone with the tavern's list and the roster, and the tutorial is told on the Castle tab
+  ([hero-field-2.md](hero-field-2.md)).
 - **Its doors:** the tavern's "Your strongest heroes" (the Heroes tab) and the roster ("All heroes") each have a "Hall of Heroes" button with
   the running total.
 - **The tutorial** (`hall`): on the Heroes tab the first time the Hall lends anything (a hero owned at rank 1), pointing at the door; `newer`.

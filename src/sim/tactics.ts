@@ -8,7 +8,7 @@
 //   - Hold the line: nobody leaves the deploy rows (a front-liner may step one row out) until a foe comes within 2 tiles of a hero, or 10 s pass.
 //
 // The player's Charge! (one a fight, `orderCharge`) lets everyone go early. None of it rolls a die: what is held, and when the line meets the
-// foe, is read from where the fighters stand. The Last Stand has its own mind and takes no tactic.
+// foe, is read from where the fighters stand.
 //
 // Pure rules: no Pixi, no DOM, no randomness.
 
@@ -23,8 +23,7 @@ export const TACTICS_LIST: readonly Tactic[] = ['advance', 'charge', 'hold'];
 
 /** The switches: the tactic a fight takes when the page (or a tool) sets none (Charge plays every fight exactly as before the tactics), and
  *  the foes' answer to the party's tactics: every foe of a fight's band strikes this much harder (`startBattle`; attack alone, so no health is rounded twice; the owner's
- *  answer: the foes are strengthened so each mode keeps its pace with Advance the default; the Last Stand's waves, which come by their own
- *  rules, are left as they were). */
+ *  answer: the foes are strengthened so each mode keeps its pace with Advance the default). */
 export const TACTICS = { fallback: 'advance' as Tactic, answer: 1.02, edge: true };
 
 /** Charge's edge (batch 6, the owner's answer: the counter to the bands that shoot): a charging party marches `MOVE` faster for its first
@@ -92,12 +91,11 @@ export function setTactic(b: Battle, kind: Tactic): void {
 /** The tactic the fight will take: the one picked, else the switch's. */
 export const tacticOf = (b: Battle): Tactic => b.tacticPick ?? TACTICS.fallback;
 
-/** As the fight begins: who is held, and who the front line is. Nothing is held under Charge, in the Last Stand, or (under Advance) in a
- *  party with no front-liner. */
+/** As the fight begins: who is held, and who the front line is. Nothing is held under Charge, or (under Advance) in a party with no
+ *  front-liner. */
 export function startTactic(b: Battle): void {
   const kind = tacticOf(b);
   b.tactic = undefined;
-  if (b.stand) return;
   if (kind === 'charge') {
     // (Charge holds nobody; its edge, when on, is kept in the state: the line has met the foe from the start)
     if (TACTICS.edge) b.tactic = { kind, held: [], front: [], hp: [], metAt: 0, edgeAt: 0, struck: [] };
@@ -235,8 +233,8 @@ export function fightTactic(b: Battle): Tactic {
   return due?.length ? due[due.length - 1].to : b.tactic?.kind ?? tacticOf(b);
 }
 
-/** Whether the tactic can be changed now: in a fight, and not in the Last Stand (which takes none). */
-export const canChangeTactic = (b: Battle): boolean => b.phase === 'fight' && !b.stand;
+/** Whether the tactic can be changed now: in a fight. */
+export const canChangeTactic = (b: Battle): boolean => b.phase === 'fight';
 
 /** The player's tap on the fight's tactic button: change the party's tactic mid-fight. Like every tap it is queued and applied at the start
  *  of the next tick (`applyOrders`, then `applyTactic`) and kept in the fight's log, so the fight replays. False, and nothing changes, when

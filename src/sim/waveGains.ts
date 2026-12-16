@@ -5,8 +5,7 @@
 
 import { allRunes, runeName } from './runes';
 import { chestKind } from './armyStars';
-import { ORES } from './awakenMats';
-import { itemName, RARITY_NAMES } from './equipment';
+import { RARITY_NAMES } from './equipment';
 import { heroName } from './heroNames';
 import type { Meta } from './meta';
 import { RELICS } from './relics';
@@ -14,17 +13,17 @@ import type { Run } from './run';
 import { TOMES, TOME_SIZES, type TomeSize } from './tomes';
 
 /** What kind of thing a gain is: its icon and colour on the card. */
-export type GainKind = 'joined' | 'recruit' | 'chest' | 'equip' | 'gear' | 'relic' | 'shard' | 'unlockShard' | 'tome' | 'stone' | 'ore';
+export type GainKind = 'joined' | 'recruit' | 'chest' | 'gear' | 'relic' | 'shard' | 'unlockShard' | 'tome' | 'stone';
 
 /** One line of the card's gains: a thing and how many of it the wave brought in. */
 export interface WaveGain {
   kind: GainKind;
   /** What tells one of a kind from another (and picks its icon): a gear's `slot:tier`, a relic's id, a hero kind, a tome size, a
-   *  chest's kind, an ore's trait, an item's base. */
+   *  chest's kind, an item's base. */
   id: string;
   name: string;
   n: number;
-  /** 1 Common to 5 Mythic, for gear and equipment (a run's gear tier 1 to 3 reads as Common, Rare, Epic). */
+  /** 1 Common to 3 Epic, for a run's gear (its tier, or a rune's level, 1 to 3). */
   rarity?: number;
 }
 
@@ -33,12 +32,8 @@ export interface GainSnap {
   /** SEVEN-SLOT GEAR batch 4: a rune run's runes (missing in a snap from before). */
   runes?: number[];
   items: number[];
-  /** RUN-GEAR: the real pieces the run had found. */
-  pack?: number[];
   relics: string[];
   roster: number[];
-  towerOres: number;
-  equipment: number[];
   stash: number;
   stones: number;
   tomes: Partial<Record<TomeSize, number>>;
@@ -50,12 +45,9 @@ export interface GainSnap {
 export function snapGains(m: Meta, run: Run): GainSnap {
   return {
     items: (run.items ?? []).map((g) => g.id),
-    pack: (run.pack ?? []).map((g) => g.id),
     runes: run.runes ? allRunes(run.runes).map((r) => r.id) : [],
     relics: [...(run.relics ?? [])],
     roster: run.roster.map((h) => h.id),
-    towerOres: run.tower?.ores?.length ?? 0,
-    equipment: (m.equipment ?? []).map((e) => e.id),
     stash: m.stash.length,
     stones: m.stones ?? 0,
     tomes: { ...(m.tomes ?? {}) },
@@ -67,7 +59,7 @@ export function snapGains(m: Meta, run: Run): GainSnap {
 
 const CHEST_NAMES: Record<string, string> = { bronze: 'Bronze chest', silver: 'Silver chest', gold: 'Gold chest', mythic: 'Mythic chest', daily: 'Daily chest' };
 /** The order the card lists them in: new heroes first, then chests and gear, then the smaller things. */
-const ORDER: readonly GainKind[] = ['joined', 'recruit', 'chest', 'equip', 'gear', 'relic', 'unlockShard', 'shard', 'tome', 'stone', 'ore'];
+const ORDER: readonly GainKind[] = ['joined', 'recruit', 'chest', 'gear', 'relic', 'unlockShard', 'shard', 'tome', 'stone'];
 
 /** The gains since `was`, grouped (two of the same thing are one line, ×2) and in the card's order. The army's rift ores and caches
  *  are left out: the card's own ore row shows them. Nothing is changed. */
@@ -87,9 +79,6 @@ export function gainsSince(was: GainSnap, m: Meta, run: Run): WaveGain[] {
     const kind = c.daily !== undefined ? 'daily' : chestKind(c.at);
     add({ kind: 'chest', id: kind, name: CHEST_NAMES[kind], n: 1 });
   }
-  for (const e of m.equipment ?? []) if (!was.equipment.includes(e.id)) add({ kind: 'equip', id: `${e.base}:${e.rarity}`, name: itemName(e), n: 1, rarity: e.rarity });
-  // (RUN-GEAR: a real-gear run's finds are real pieces, shown as equipment)
-  for (const e of run.pack ?? []) if (!(was.pack ?? []).includes(e.id)) add({ kind: 'equip', id: `${e.base}:${e.rarity}`, name: itemName(e), n: 1, rarity: e.rarity });
   // (SEVEN-SLOT GEAR batch 4: a rune run's new runes, shown as its gear)
   for (const r of run.runes ? allRunes(run.runes) : []) if (!(was.runes ?? []).includes(r.id)) add({ kind: 'gear', id: `rune:${r.kind}:${r.lv}`, name: runeName(r), n: 1, rarity: Math.min(3, r.lv) });
   for (const g of run.items ?? []) if (!was.items.includes(g.id)) add({ kind: 'gear', id: `${g.slot}:${g.tier}`, name: g.name, n: 1, rarity: Math.min(3, g.tier) });
@@ -99,21 +88,19 @@ export function gainsSince(was: GainSnap, m: Meta, run: Run): WaveGain[] {
   for (const [k, n] of Object.entries(m.shards)) add({ kind: 'shard', id: k, name: `${heroName(k)} shard`, n: n - (was.shards[k] ?? 0) });
   for (const s of TOME_SIZES) add({ kind: 'tome', id: s, name: TOMES[s].name, n: (m.tomes?.[s] ?? 0) - (was.tomes[s] ?? 0) });
   add({ kind: 'stone', id: 'stone', name: 'Summoning stone', n: (m.stones ?? 0) - was.stones });
-  for (const d of run.tower?.ores?.slice(was.towerOres) ?? []) if (ORES[d.trait]) add({ kind: 'ore', id: d.trait, name: ORES[d.trait].name, n: d.n });
   return [...out.values()].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }
 
-/** A gain in words: "Steel Blade (Rare)", "Silver chest ×2", "3 Hexquartz". */
+/** A gain in words: "Steel Blade (Rare)", "Silver chest ×2". */
 export function gainText(g: WaveGain): string {
   const rare = g.rarity ? ` (${RARITY_NAMES[g.rarity]})` : '';
-  if (g.kind === 'ore') return `${g.n} ${g.name}`;
   if (g.kind === 'joined') return `${g.name} joins`;
   return `${g.name}${rare}${g.n > 1 ? ` ×${g.n}` : ''}`;
 }
 
-/** The run's own lines of what a wave found (`run.found`) that the gains do not already show: the gear, relics and ores are listed
+/** The run's own lines of what a wave found (`run.found`) that the gains do not already show: the gear and relics are listed
  *  as gains, and the gold is in the pay line, so what is left is the rest (a choice of relics waiting on the map, say). */
 export function otherFinds(found: readonly string[], gains: readonly WaveGain[]): string[] {
-  const names = gains.filter((g) => g.kind === 'gear' || g.kind === 'equip' || g.kind === 'relic' || g.kind === 'ore').map((g) => g.name);
+  const names = gains.filter((g) => g.kind === 'gear' || g.kind === 'relic').map((g) => g.name);
   return found.filter((f) => !/\bgold from\b/.test(f) && !names.some((n) => f.startsWith(`${n} (`) || f.startsWith(`the ${n} (`) || f.startsWith(`the ${n.replace(/^The /, '')} (`) || (/^\d+ /.test(f) && f.replace(/^\d+ /, '') === n)));
 }

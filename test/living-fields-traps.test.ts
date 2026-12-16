@@ -141,11 +141,10 @@ test('its own side stream, behind one switch: the fight\'s stream and the rest o
   }
 });
 
-test('only the ordinary battlefields: not a field the size of the keep\'s or the Assault\'s, a Calamity zone or a rift\'s court; and a shared board is never touched', () => {
+test('only the ordinary battlefields: not a field the size of the keep\'s or the Assault\'s; and a shared board is never touched', () => {
   assert.ok(fieldOk(makeBoard(1, 'ruins')));
   assert.ok(fieldOk(makeBoard(1, 'ruins', 14, 18)), 'an army\'s road section');
   assert.ok(!fieldOk(makeBoard(1, 'ruins', 24, 24)));
-  assert.ok(!fieldOk({ ...makeBoard(1, 'ruins'), props: [{ u: 1, v: 1, kind: 'bones' }] }));
   // (an army's section is copied for the fight, and its own strikes kept: the section itself gains nothing)
   const section = makeBoard(12, 'graveyard');
   section.hazards = [{ kind: 'current', tiles: [40], period: 2500, offset: 2500, tell: 0 }];
@@ -454,6 +453,8 @@ test('every painted cell the board asks for is a cell of the sheet the importer 
   }
   for (const n of asked) assert.ok(names.has(n), `${n} is not a cell of the sheet`);
   assert.ok(asked.size >= 28, `${asked.size} cells are used`);
-  // (the atlas is empty until the sheet is painted: the board keeps its stand-ins)
-  assert.deepEqual(JSON.parse(readFileSync('src/art/living-fields/traps.json', 'utf8')), {});
+  // (ART-WIRE-SMALL: the sheet is painted and cut: every cell the board asks for is in the atlas, so no stand-in is drawn)
+  const atlas = JSON.parse(readFileSync('src/art/living-fields/traps.json', 'utf8'));
+  assert.equal(Object.keys(atlas).length, 40);
+  for (const n of asked) assert.ok(n in atlas, `${n} is painted`);
 });

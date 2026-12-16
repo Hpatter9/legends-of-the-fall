@@ -13,9 +13,9 @@ import sanctumUrl from './art/hall/sanctum.png';
 import { figureUrl } from './eidolonCall';
 import { pieceSigil } from './eidolonChainView';
 import { eidolonById } from './sim/eidolons';
-import type { BindingBeat, ChainDef } from './sim/eidolonChainData';
+import type { ChainDef } from './sim/eidolonChainData';
 import { duck, play, type Sfx } from './render/sound';
-import { settings } from './settings';
+import { saverOn } from './settings';
 import { openScreen } from './screens';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => {
@@ -30,12 +30,12 @@ const BEAT_SOUND = { pieces: 'holyChime', circle: 'riseSummon', rise: 'fireWhoos
 const ELEMENT_SOUND: Partial<Record<string, Partial<Record<keyof typeof BEAT_SOUND, Sfx>>>> = { ice: { circle: 'frostCrack', rise: 'frostShatter' } };
 
 /** Play a chain's binding. Resolves when the player taps Continue on its last beat. */
-export function playBinding(chain: ChainDef, replay = false, own?: readonly BindingBeat[]): Promise<void> {
+export function playBinding(chain: ChainDef, replay = false): Promise<void> {
   const e = eidolonById(chain.eidolon);
-  const beats = own ?? chain.binding ?? [];
+  const beats = chain.binding ?? [];
   if (!e || !beats.length) return Promise.resolve();
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const layer = el('div', `ebLayer el-${e.element}${reduced ? ' still' : ''}${settings().saver ? ' saver' : ''}`);
+  const layer = el('div', `ebLayer el-${e.element}${reduced ? ' still' : ''}${saverOn() ? ' saver' : ''}`);
   layer.setAttribute('role', 'dialog');
   layer.setAttribute('aria-label', `The binding of ${e.name}`);
   const room = el('div', 'ebRoom');
@@ -55,7 +55,7 @@ export function playBinding(chain: ChainDef, replay = false, own?: readonly Bind
     altar.append(s);
   });
   const embers = el('div', 'ebEmbers');
-  for (let i = 0; i < (settings().saver ? 6 : 14); i++) {
+  for (let i = 0; i < (saverOn() ? 6 : 14); i++) {
     const m = el('i');
     m.style.setProperty('--x', `${(i * 37) % 100}%`);
     m.style.setProperty('--d', `${(i * 0.37) % 2.4}s`);

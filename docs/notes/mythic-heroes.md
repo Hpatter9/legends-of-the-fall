@@ -6,7 +6,7 @@ Owner approved Vael, Astrax, Ilyra, Orrun and Nyxara, their portraits and secret
 
 Five additional heroes bring the live catalogue from 54 to 59. Each has a painted portrait, front/rear pixel battle animations (56 drawn poses each), three skills, a level-30 ultimate, a full talent tree, equipment/stat profiles and awakening passives. Ten resting tavern cutouts prevent missing art when they enter the strongest company. Source paintings and generated atlases are retained under `art-source/mythics/`; [sprite lineup](../samples/mythics/lineup.png) and [packing report](../samples/mythics/packing.json) show production poses. The first smooth sprite studies were superseded by pixel sheets referenced directly from the existing hero-remake lineup.
 
-`mythicRules.ts` is the shared catalogue and one-per-squad rule. It applies to saved party validation, manual party selection, run squad changes, Auto recommendations/selection, guests, battlefield placement, and both Last Stand selection paths. Extra Mythics are retained in the collection/bench, and a malformed saved party keeps its first Mythic. Secret trials refuse Mythics at both quest-run creation and deploy readiness. They never enter ordinary pulls, shard-unlock pools, random guests, or Calamity hire pools.
+`mythicRules.ts` is the shared catalogue and one-per-squad rule. It applies to saved party validation, manual party selection, run squad changes, Auto recommendations/selection, guests, and battlefield placement. Extra Mythics are retained in the collection/bench, and a malformed saved party keeps its first Mythic. Secret trials refuse Mythics at both quest-run creation and deploy readiness. They never enter ordinary pulls, shard-unlock pools, random guests, or hire pools.
 
 `mythicCombat.ts` implements:
 
@@ -23,10 +23,10 @@ No new randomness is introduced. Optional state is battle-local and serialisable
 Discovery uses the existing quest board, tavern tellers and campaign records, rather than inventing an explorable overworld. Each three-part chain opens only after demanding endgame deeds, gives vague narrative traces, asks for two preparation objectives without a Mythic, then opens a four-wave trial with the legend's own battle art. The hidden heroes remain `???` with no portrait or kit until earned. Started progress and completed parts use existing quest saves; failures can be retried without losing the chain, and final hand-in grants the hero exactly once. Load recovery handles a completed final quest. First acquisition starts at level 30 so the full kit is immediately available; existing ownership/XP is never reset.
 
 - Vael: seven armies, Infernal Host cleared, a Legendary clear and a level-75 hero; Legendary Infernal waves, then spell-free Legendary bosses.
-- Astrax: seven armies, ascension 2 and level 75; deep guardians, then two heart-free Calamity clears.
+- Astrax: seven armies, a Legendary clear and level 75; eight Legendary or harder army bosses, then two heart-free Legendary or harder clears, all without a Mythic.
 - Ilyra: seven armies, Undead Legion cleared, a Legendary clear and level 75; flawless Elite Legion waves and flawless Elite bosses; her trial protects a pilgrim.
 - Orrun: seven armies, Wildwood cleared, a Legendary clear and level 75; Elite Wildwood waves and flawless Elite bosses.
-- Nyxara: ascension 3, 75% bestiary and level 80; deepest guardians and Legendary bosses without ultimates.
+- Nyxara: nine armies, a Mythic-tier clear, 75% bestiary and level 80; four Mythic-tier army bosses without a Mythic, and six Legendary bosses without ultimates.
 
 The boss opponents are trial aspects: their large-area ultimate attack power is tempered against the army boss multiplier, while recruited heroes retain full strength. The pilgrim has endgame-appropriate health. A bounded three-seed sample with ordinary rank-5 heroes, maximum castle, level-20 Legendary equipment, Auto talents, mastered skills and the default Steel-school Auto spells reaches wins on all five trials at level 90: Vael 2/3, the others 3/3. This establishes reachability, not a general win-rate guarantee. Full sample: [trials.json](../samples/mythics/trials.json). Bare builds were unsuccessful and were used to diagnose the original over-tuning.
 

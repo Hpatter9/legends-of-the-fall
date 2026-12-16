@@ -1,5 +1,5 @@
 /* ===== The war camp's places and bottom bar (`camp.ts`, `home.ts` drawBattle). Inlined last by build.mjs, so these win over the older card rules.
-   The Tower, the Daily board and the Calamity's portal are pictures in the scene, each with a small name plate and one tap box over both; the Battle!
+   The Tower and the Daily board are pictures in the scene, each with a small name plate and one tap box over both; the Battle!
    button and its neighbours sit in a bar BELOW the scene, so they cover none of it. Text is 12px (display or body) or 24px for Battle!, never bold. ===== */
 .hmPage.hm-battle, #hmPages { --hmBar: 100px; }
 .hmFront { position: absolute; left: 0; right: 0; bottom: 0; top: auto; height: var(--hmBar); padding: 4px 8px 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; background: linear-gradient(var(--s5), var(--s2)); border-top: 3px solid var(--gold-lo); box-sizing: border-box; }
@@ -29,8 +29,6 @@
 /* the red "new" dot and the green check sit on the Daily board's picture (still, nothing blinks) */
 .cpPlace i.badge { position: absolute; left: calc(50% + 14px); top: 0; right: auto; }
 .cpPlace i.dailyDone { position: absolute; left: calc(50% + 8px); top: -4px; width: 24px; height: 24px; box-sizing: border-box; display: block; border: 2px solid var(--white); background: var(--g2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M7 0h2v1H7zM6 1h2v1H6zM5 2h2v1H5zM0 3h2v1H0zM4 3h2v1H4zM1 4h4v1H1zM2 5h2v1H2z'/%3E%3C/svg%3E") center / 18px 14px no-repeat; image-rendering: pixelated; box-shadow: 0 2px 0 var(--g0); }
-/* the Calamity's portal while it is shut: grey, and still (one frame of the turn) */
-.cpPortalSlot.shut .calPortal { filter: grayscale(1) brightness(0.55); }
 
 /* The approved cliffside overlook. Scene controls are separate from its sky and
    party: the horizon citadel stays a landmark, never a foreground portal. */
@@ -41,16 +39,11 @@
 .hm-battle .cpHeading h2 { margin: 4px 0 3px; font: 700 19px/1.3 var(--display); letter-spacing: 0.4px; }
 .hm-battle .cpHeading p { margin: 0; font: 400 13px/1.2 var(--body); color: #e4d6be; }
 .hm-battle .cpSlot { z-index: 2; }
-.hm-battle .cpSlot:not(.cpPortalSlot) .cpTag { height: 48px; border: 1px solid #857044; border-image: none; border-radius: 3px; background: linear-gradient(135deg, #202b2bf2, #10171df5); box-shadow: inset 0 0 0 3px #bda05f14, 0 2px 6px #0008; }
+.hm-battle .cpSlot .cpTag { height: 48px; border: 1px solid #857044; border-image: none; border-radius: 3px; background: linear-gradient(135deg, #202b2bf2, #10171df5); box-shadow: inset 0 0 0 3px #bda05f14, 0 2px 6px #0008; }
 .hm-battle .cpTag b { font: 700 12px/1.3 var(--display); color: #e6c988; }
 .hm-battle .cpTag small { font: 400 12px/1.1 var(--body); color: #c2c6bf; }
 .hm-battle .cpPlace:focus-visible { outline: 2px solid #f5d68d; outline-offset: 2px; }
 .hm-battle .cpPlace:hover:not(:disabled) .cpTag { border-color: #ead09a; }
-.hm-battle .cpPortalSlot .cpTag { height: 40px; border: 0; border-image: none; border-radius: 3px; background: linear-gradient(90deg, #16152700, #161527e8 15%, #161527e8 85%, #16152700); padding: 3px; }
-.hm-battle .cpPortalSlot .cpTag b { color: #e1c9f9; font-size: 12px; }
-.hm-battle .cpPortalSlot .cpTag small { color: #c0b5d3; }
-.hm-battle .cpPortalSlot.shut::before { content: ''; position: absolute; inset: 0 0 35%; backdrop-filter: grayscale(1) brightness(0.45); mask-image: radial-gradient(ellipse, #000 40%, transparent 72%); pointer-events: none; }
-.hm-battle .cpPortalSlot.shut .cpTag b { color: #b4b3c3; }
 .hm-battle .cpPlate { min-height: 50px; width: 218px; max-width: 65%; padding: 5px 12px; white-space: normal; border: 1px solid #ad8e50; border-image: none; border-radius: 3px; background: linear-gradient(135deg, #1b231df5, #10191df5); box-shadow: inset 0 0 0 3px #c4a15d15, 0 3px 10px #0009; }
 .hm-battle .cpPlate::before, .hm-battle .cpPlate::after { content: '◆'; position: absolute; top: 17px; color: #b49b63; font-size: 8px; }
 .hm-battle .cpPlate::before { left: 4px; }
@@ -68,7 +61,7 @@
 .hm-battle .cpStash:has(.csChest) { border-radius: 4px; background: #12191dbb; }
 .hm-battle .cpStash .csChest { width: 48px; min-height: 48px; }
 .hm-battle .cpStash .csCount { position: absolute; right: -2px; top: -4px; font-size: 11px; padding: 1px 3px; background: #15201c; }
-.hm-battle .hmFront { height: var(--hmBar); padding: 5px 12px 3px; gap: 4px; border-top: 1px solid #9c8351; background: linear-gradient(#202724, #11191c); box-shadow: 0 -4px 16px #0c121a99; }
+.hm-battle .hmFront { height: auto; min-height: 0; padding: 5px 12px 3px; gap: 4px; border-top: 1px solid #9c8351; background: linear-gradient(#202724, #11191c); box-shadow: 0 -4px 16px #0c121a99; }
 .hmPage.hm-battle { --hmBar: 110px; }
 .hmPage.hm-battle:not(:has(.hmBanner)) { --hmBar: 88px; }
 .hm-battle .hmBanner { height: 20px; line-height: 20px; border: 0; padding: 0 6px; background: none; font: 400 12px/20px var(--body); letter-spacing: 0.7px; box-shadow: none; }
@@ -89,40 +82,12 @@
 }
 /* (CLIFF-ROAM: Hester's Stall and the front ground drawn over it left the ledge for the tavern; the army's plate stays over the scene) */
 .hm-battle .cpPlate { z-index: 2; }
-/* OVERLOOK-STAND: the Last Stand's place is the watchtower painted on the overlook's left (its lights, embers and crows are drawn on the
-   canvas, `render/standTowerLife.ts`); its plate hangs under the tower's foot, an ember-warm ribbon as the Calamity's is a violet one. */
-.hm-battle .cpSlot.cpTowerSlot .cpTag { height: var(--plateH, 40px); border: 0; border-image: none; border-radius: 3px; background: linear-gradient(90deg, #1d0f0a00, #22120ce8 12%, #22120ce8 88%, #1d0f0a00); box-shadow: none; padding: 3px; }
-.hm-battle .cpSlot.cpTowerSlot .cpTag b { color: #f6d39a; font-size: 12px; }
-.hm-battle .cpSlot.cpTowerSlot .cpTag small { color: #dcc3a4; }
-.hm-battle .cpTowerSlot .cpPlace:hover:not(:disabled) .cpTag b { color: #ffe6b8; }
-/* shut: the tower greys and darkens, as the Calamity's citadel does */
-.hm-battle .cpTowerSlot.shut::before { content: ''; position: absolute; inset: 0 0 var(--plateH, 40px); backdrop-filter: grayscale(1) brightness(0.5); mask-image: radial-gradient(ellipse 45% 60% at 30% 55%, #000 40%, transparent 75%); pointer-events: none; }
-.hm-battle .cpTowerSlot.shut .cpTag b { color: #b9b1a6; }
-.hm-battle .cpTowerSlot .cpPlace i.badge { top: 2px; right: 2px; }
 
 /* a run's last word: a dispatch over the enemy's camp, below the heading and clear of every place; it never takes a tap and fades away */
 .hm-battle > .hmDispatch { position: absolute; left: 16px; right: 16px; top: 30%; z-index: 3; margin: 0 auto; max-width: 340px; box-sizing: border-box; padding: 6px 10px; text-align: center; font: 400 12px/1.25 var(--body); pointer-events: none; animation: hmDispatch 7s ease forwards; }
 @keyframes hmDispatch { 0% { opacity: 0; transform: translateY(6px); } 6% { opacity: 1; transform: none; } 82% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hm-battle > .hmDispatch { animation-name: hmDispatchStill; } }
 @keyframes hmDispatchStill { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
-
-/* the way in (`standGate.ts`): the scene leans in to the tower as the dusk closes round it, the Stand's name rises, then dark */
-/* (scaled about the tower, then carried towards the middle of the scene, so the camera flies to it; never so far an edge of the painting shows) */
-.cpWrap.sgGo .cpRoom { transform-origin: var(--sgX) var(--sgY); transform: translate(min(calc(var(--sgW) / 2 - var(--sgX)), calc(var(--sgX) * 1.8)), min(calc(var(--sgH) * 0.4 - var(--sgY)), calc(var(--sgY) * 1.8))) scale(2.8); transition: transform 1s cubic-bezier(0.5, 0, 0.75, 0.2); }
-.cpWrap.sgGo .cpSlot, .cpWrap.sgGo .cpPlate, .cpWrap.sgGo .cpHeading, .cpWrap.sgGo .cpStash { opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-.sgVeil { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at var(--sgX) var(--sgY), #ffb45a2e 0, #3a140a55 18%, #0b0605f2 62%); animation: sgVeil 1s ease-in forwards; }
-.sgVeil::after { content: ''; position: absolute; inset: 0; background: #070404; opacity: 0; animation: sgDark 1s ease-in forwards; }
-.sgCard { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; color: #f6d39a; text-shadow: 0 2px 3px #000, 0 0 14px #000; opacity: 0; animation: sgCard 1s ease-out forwards; }
-.sgCard span { font: 400 9px/1.4 var(--body); letter-spacing: 3px; color: #d9a866; }
-.sgCard b { font: 700 26px/1.2 var(--display); color: #ffe2a8; }
-.sgCard small { font: 400 12px/1.2 var(--body); color: #e4cfae; }
-@keyframes sgVeil { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: 1; } }
-@keyframes sgDark { 0%, 70% { opacity: 0; } 100% { opacity: 0.9; } }
-@keyframes sgCard { 0%, 18% { opacity: 0; transform: translateY(8px) scale(0.96); } 45%, 85% { opacity: 1; transform: none; } 100% { opacity: 0.85; transform: scale(1.04); } }
-.cpWrap.sgStill .cpRoom { transform: none; transition: none; }
-.cpWrap.sgStill .sgVeil, .cpWrap.sgStill .sgVeil::after, .cpWrap.sgStill .sgCard { animation-duration: 0.35s; }
-.cpWrap.sgStill .sgCard { animation-name: sgCardStill; }
-@keyframes sgCardStill { from { opacity: 1; } to { opacity: 1; } }
 
 /* The Daily (redone at the owner's word): a gilded button on the scene's right edge, the hourglass whole in a brass medallion and "Daily"
    on its own line under it (the old label's box covered half the icon); a check or red dot on its corner; the boss and how it stands are
@@ -144,3 +109,37 @@
 .hm-battle .cpDailySlot .cpPlace i.dailyDone { top: -7px; right: -7px; z-index: 2; }
 /* UX-FIXES: "Open all" fits inside the stash box (it ran 7 px off the left edge at every phone size) and is a full-size tap target */
 .hm-battle .cpStash .csAll { width: 100%; min-width: 0; min-height: 44px; margin: 4px 0 0; padding: 2px 4px; }
+/* LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left (the castle's pixel signpost stands in until its painting
+   lands: docs/notes/long-road-art-prompts.md); its plate under it is the same ribbon as the watchtower's. Shut until 15 army stars: grey and dim. */
+.hm-battle .cpRoadSlot { position: absolute; z-index: 1; }
+.hm-battle .cpRoadSlot[hidden] { display: none; }
+.hm-battle .cpRoadSlot .cpRoadSign { position: absolute; left: 50%; bottom: calc(var(--plateH, 38px) - 2px); width: 37px; height: 74px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 2px #000a); }
+.hm-battle .cpSlot.cpRoadSlot .cpTag { height: var(--plateH, 38px); border: 0; border-image: none; border-radius: 3px; background: linear-gradient(90deg, #1d0f0a00, #22120ce8 12%, #22120ce8 88%, #1d0f0a00); box-shadow: none; padding: 3px; }
+.hm-battle .cpSlot.cpRoadSlot .cpTag b { color: #f6d39a; font-size: 12px; }
+.hm-battle .cpSlot.cpRoadSlot .cpTag small { color: #dcc3a4; }
+.hm-battle .cpRoadSlot .cpPlace:hover:not(:disabled) .cpTag b { color: #ffe6b8; }
+.hm-battle .cpRoadSlot.shut .cpRoadSign { filter: grayscale(1) brightness(0.5); }
+.hm-battle .cpRoadSlot.shut .cpTag b { color: #b9b1a6; }
+
+/* LONG-ROAD 2: the road page as the road's map (roadMapView.ts) over its ways on: the sheet as tall as it may be, the map taking the room
+   the choices leave, a line under it saying what a tapped mark is; nothing scrolls (the map pans and pinches itself) */
+.roadPage .om { height: 92%; }
+.roadPage .omBody { overflow: hidden; touch-action: none; gap: 8px; }
+.roadMap { position: relative; flex: 1 1 auto; min-height: 150px; overflow: hidden; touch-action: none; border-radius: 6px; background: #2a1d12;
+  box-shadow: inset 0 0 0 1px #0a0c08, 0 0 0 2px #6b5530, 0 4px 14px rgba(0, 0, 0, 0.55); user-select: none; -webkit-user-select: none; }
+.roadMapCanvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; }
+.roadMapCanvas:active { cursor: grabbing; }
+.roadMapLine { margin: 0; min-height: 2.5em; font-size: var(--om-small); line-height: 1.25; color: #d9cfb6; text-align: center; }
+/* the ways on as compact rows, one under another, the icon at the left of the title and its line, so the map keeps its room */
+.roadPage .omGrid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.roadPage .omChoice { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 10px; align-items: center; min-height: 0; padding: 6px 10px; }
+.roadPage .omChoice .omIco { grid-row: 1 / span 2; width: 30px; height: 30px; margin: 0; object-fit: contain; }
+.roadPage .omChoice b { font-size: 14.5px; }
+.roadPage .omChoice .omLine { grid-column: 2; }
+.roadMarks { display: flex; justify-content: center; gap: 8px; margin: -4px 0 0; }
+.roadMarks img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); }
+
+/* LONG-ROAD-ART: the owner's painted signpost (a painting, not the pixel sign: drawn smooth, as tall as the sign's place) and the
+   waystone's moment, the width of the card's body over what it paid */
+.hm-battle .cpRoadSlot .cpRoadSign.painted { width: auto; image-rendering: auto; }
+.roadStoneCard .roadArrival { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 2px solid rgb(201 162 90 / 0.6); box-shadow: 0 2px 8px #000a; margin: 0 0 8px; }

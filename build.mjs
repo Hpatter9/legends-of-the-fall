@@ -36,6 +36,17 @@ mkdirSync(out, { recursive: true });
 const TACTIC_IDS = ['advance', 'hold', 'charge'];
 const tacticArt = (id) => [`src/art/ui/tactics/${id}.png`, `art-source/ui/tactics/${id}.png`].find((p) => existsSync(p));
 const TACTIC_ART = TACTIC_IDS.filter((id) => tacticArt(id));
+// (COMBAT-KING: a king's painted sheets on the field (docs/notes/combat-king-art.md): src/art/king-field/<ruler>-<sheet>.webp, cut from the
+//  owner's paintings in art-source/king-field/ by tools/combat-king/cut-art.py. Each found is served as ui/king-field/<file> and cached; the
+//  field's king plays it in place of its stand-in (`render/kingField.ts`). A sheet not found: the ruler sheet stands in. The 36 MB of
+//  source paintings are never served)
+const kingArtDirs = ['src/art/king-field'].filter((d) => existsSync(d));
+const KING_ART = {};
+for (const d of kingArtDirs)
+  for (const f of readdirSync(d).filter((f) => /\.(webp|png)$/.test(f))) KING_ART[f.replace(/\.(webp|png)$/, '')] ??= `${d}/${f}`;
+// (LONG-ROAD 2: the owner's paintings for the road's map, cut by tools/long-road/pack.py into src/art/long-road/<name>.webp; each found is
+//  served as ui/long-road/<name>.webp and cached, and the map draws it in place of its stand-in (`roadMapRules.ts` `artUrl`))
+const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
 const options = {
   entryPoints: ['src/main.ts'],
   outfile: `${out}/game.js`,
@@ -53,7 +64,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __STORE__: JSON.stringify(storeArg), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -98,6 +109,12 @@ options.plugins = [artFiles];
 
 copyFileSync('src/art/icon-192.png', `${out}/icon-192.png`);
 copyFileSync('src/art/icon-512.png', `${out}/icon-512.png`);
+// (NEW-ICON: the maskable one keeps the emblem inside the safe circle a launcher may crop to, tools/icon/build.py)
+copyFileSync('src/art/icon-maskable-512.png', `${out}/icon-maskable-512.png`);
+// (STORE-KIT, docs/notes/store-readiness.md: the privacy policy the Play listing points to, served by GitHub Pages at
+//  https://hpatter9.github.io/legends-of-the-fall/privacy.html. It is not part of the game, so it is not in the service worker's FILES: it is
+//  read online, as a page of its own)
+copyFileSync('docs/store/privacy-policy.html', `${out}/privacy.html`);
 for (let k = 1; k <= 5; k++) copyFileSync(`src/art/backdrop/m1_${k}.png`, `${out}/bg${k}.png`);
 // (the other areas' backdrops, as files too: areas/<area>/bgN.png)
 const AREA_BGS = [];
@@ -117,6 +134,9 @@ const FONTS = [
   ['press-start-2p', 'press-start-2p-latin-400-normal.woff2'],
   ['pixelify-sans', 'pixelify-sans-latin-400-normal.woff2'],
   ['pixelify-sans', 'pixelify-sans-latin-700-normal.woff2'],
+  // (QUEST-BOARD: the quest papers' hand-lettered titles and words)
+  ['im-fell-english', 'im-fell-english-latin-400-normal.woff2'],
+  ['im-fell-english', 'im-fell-english-latin-400-italic.woff2'],
 ];
 mkdirSync(`${out}/fonts`, { recursive: true });
 for (const [pkgName, f] of FONTS) copyFileSync(`node_modules/@fontsource/${pkgName}/files/${f}`, `${out}/fonts/${f}`);
@@ -129,7 +149,8 @@ for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.
   UI_FILES.push(`ui/crown-terrace/${f}`);
 }
 mkdirSync(`${out}/ui`, { recursive: true });
-for (const f of readdirSync('src/art/ui').filter((f) => f.endsWith('.png') && !f.startsWith('tab-'))) {
+// (ART-WIRE-SMALL: and the few painted pieces kept as .webp there, the tutorial's pointing hand: ui/coach-hand.webp)
+for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-') && f !== 'tavern-hearth.png')) {
   copyFileSync(`src/art/ui/${f}`, `${out}/ui/${f}`);
   UI_FILES.push(`ui/${f}`);
 }
@@ -139,6 +160,13 @@ for (const f of readdirSync('src/art/ui/buttons').filter((f) => f.endsWith('.web
   copyFileSync(`src/art/ui/buttons/${f}`, `${out}/ui/buttons/${f}`);
   UI_FILES.push(`ui/buttons/${f}`);
 }
+// (ART-SWEEP: the owner's painted small icons, cut by tools/art-sweep/cut.py: ui/sweep/<name>.webp, drawn by sweepIcons.ts, the
+// stylesheets and the fight's numbers; cached for offline)
+mkdirSync(`${out}/ui/sweep`, { recursive: true });
+for (const f of readdirSync('src/art/ui/sweep').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/ui/sweep/${f}`, `${out}/ui/sweep/${f}`);
+  UI_FILES.push(`ui/sweep/${f}`);
+}
 // (RELEASE-ART: the release audit's pieces the CSS lays by URL (the speech bubble, the fight HUD's hero row, the codex's unmet tile, the
 // achievement medal, the Assault's and the Nemesis board's icons): ui/release/<name>.webp, cached for offline)
 mkdirSync(`${out}/ui/release`, { recursive: true });
@@ -146,7 +174,8 @@ for (const f of readdirSync('src/art/ui/release').filter((f) => f.endsWith('.web
   copyFileSync(`src/art/ui/release/${f}`, `${out}/ui/release/${f}`);
   UI_FILES.push(`ui/release/${f}`);
 }
-// (RUNE-BENCH-LOOK: the owner's rune bench paintings once they land, imported by tools/rune-bench/import-art.py: ui/rune-bench/<name>.webp)
+// (RUNE-BENCH-LOOK: the owner's rune bench paintings, imported by tools/rune-bench/import-art.py: ui/rune-bench/<name>.webp; since RUNE-FLOAT
+// only Rune Auto's medallion is still shown, on its unlock card)
 if (existsSync('src/art/ui/rune-bench')) {
   mkdirSync(`${out}/ui/rune-bench`, { recursive: true });
   for (const f of readdirSync('src/art/ui/rune-bench').filter((f) => f.endsWith('.webp'))) {
@@ -161,12 +190,63 @@ for (const f of readdirSync('src/art/castle-remake').filter((f) => f.endsWith('.
   copyFileSync(`src/art/castle-remake/${f}`, `${out}/ui/castle/${f}`);
   UI_FILES.push(`ui/castle/${f}`);
 }
+// (KEEP-MAP 2: the castle rendered in Blender, packed by tools/keep-map/blender/pack.py: ui/keep-map/<name>.webp, cached for offline;
+//  src/keepMapArtData.ts places them)
+mkdirSync(`${out}/ui/keep-map`, { recursive: true });
+if (existsSync('src/art/keep-map'))
+  for (const f of readdirSync('src/art/keep-map').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/keep-map/${f}`, `${out}/ui/keep-map/${f}`);
+    UI_FILES.push(`ui/keep-map/${f}`);
+  }
+// (HERO-FIELD: the Hero Field's painted spirit plain, ui/hero-field/field.webp, cached for offline; src/heroFieldArtData.ts places its life.
+//  Its quest notes are war-table pieces, copied with them below)
+mkdirSync(`${out}/ui/hero-field`, { recursive: true });
+if (existsSync('src/art/hero-field'))
+  for (const f of readdirSync('src/art/hero-field').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/hero-field/${f}`, `${out}/ui/hero-field/${f}`);
+    UI_FILES.push(`ui/hero-field/${f}`);
+  }
+// (QUEST-BOARD: the owner's painted notice board, its papers open and sealed, the seal, nail, flag, stamp and scraps,
+//  ui/quest-board/<name>.webp, cached for offline; src/questBoardArtData.ts places them)
+mkdirSync(`${out}/ui/quest-board`, { recursive: true });
+if (existsSync('src/art/quest-board'))
+  for (const f of readdirSync('src/art/quest-board').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/quest-board/${f}`, `${out}/ui/quest-board/${f}`);
+    UI_FILES.push(`ui/quest-board/${f}`);
+  }
+// (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
+mkdirSync(`${out}/ui/war-table`, { recursive: true });
+if (existsSync('src/art/war-table'))
+  for (const f of readdirSync('src/art/war-table').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/war-table/${f}`, `${out}/ui/war-table/${f}`);
+    UI_FILES.push(`ui/war-table/${f}`);
+  }
+if (ROAD_ART.length) mkdirSync(`${out}/ui/long-road`, { recursive: true });
+for (const f of ROAD_ART) {
+  copyFileSync(`src/art/long-road/${f}.webp`, `${out}/ui/long-road/${f}.webp`);
+  UI_FILES.push(`ui/long-road/${f}.webp`);
+}
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
-// Tavern activity paintings are separate from battle/roster illustrations.
-mkdirSync(`${out}/ui/tavern`, { recursive: true });
-for (const f of readdirSync('src/art/tavern/guests').filter((f) => f.endsWith('.webp'))) {
-  copyFileSync(`src/art/tavern/guests/${f}`, `${out}/ui/tavern/${f}`);
-  UI_FILES.push(`ui/tavern/${f}`);
+// (HERO-FIELD: the painted tavern's guests and room (src/art/tavern/guests/, src/art/ui/tavern-hearth.png) are no longer shipped or
+//  cached: the Hero Field took the tavern's place and nothing draws them. The paintings stay in the repository)
+if (Object.keys(KING_ART).length) mkdirSync(`${out}/ui/king-field`, { recursive: true });
+for (const p of Object.values(KING_ART)) {
+  const f = p.split('/').pop();
+  copyFileSync(p, `${out}/ui/king-field/${f}`);
+  UI_FILES.push(`ui/king-field/${f}`);
+}
+// (KING-DISC: each ruler's disc and the trails' sheet, tools/blender-fx/king-disc/: ui/king-disc/<name>.webp, cached for offline)
+mkdirSync(`${out}/ui/king-disc`, { recursive: true });
+for (const f of readdirSync('src/art/fx/king-disc').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/king-disc/${f}`, `${out}/ui/king-disc/${f}`);
+  UI_FILES.push(`ui/king-disc/${f}`);
+}
+// (KING-CASTS: the pieces of the king's casts and the rulers' sigils, tools/blender-fx/king-casts/: ui/king-casts/<name>.webp, cached for
+// offline)
+mkdirSync(`${out}/ui/king-casts`, { recursive: true });
+for (const f of readdirSync('src/art/fx/king-casts').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/king-casts/${f}`, `${out}/ui/king-casts/${f}`);
+  UI_FILES.push(`ui/king-casts/${f}`);
 }
 for (const id of TACTIC_ART) {
   copyFileSync(tacticArt(id), `${out}/ui/tactics/${id}.png`);
@@ -179,6 +259,15 @@ mkdirSync(`${out}/audio`, { recursive: true });
 for (const f of readdirSync('src/audio').filter((f) => f.endsWith('.opus'))) {
   copyFileSync(`src/audio/${f}`, `${out}/audio/${f}`);
   AUDIO_FILES.push(`audio/${f}`);
+}
+// (MUSIC-REDO: the new score's tracks as they land, taken in by tools/music-redo/ingest.mjs into src/audio/redo/, served as
+// audio/redo/<name>.opus and cached with the rest; `src/render/redoManifest.ts` says which old tracks each plays for)
+if (existsSync('src/audio/redo')) {
+  mkdirSync(`${out}/audio/redo`, { recursive: true });
+  for (const f of readdirSync('src/audio/redo').filter((f) => f.endsWith('.opus'))) {
+    copyFileSync(`src/audio/redo/${f}`, `${out}/audio/redo/${f}`);
+    AUDIO_FILES.push(`audio/redo/${f}`);
+  }
 }
 // (the king's spells' sounds: rendered offline by tools/spell-sfx/ into src/sfx/*.opus, served as sfx/<name>.opus and cached with the
 // music; `spellBank.ts` loads them, and the old synthesised cues stand in if a browser cannot decode them)
@@ -216,6 +305,13 @@ for (const f of readdirSync('src/art/heroes').filter(f => f.endsWith('.webp'))) 
   copyFileSync(`src/art/heroes/${f}`, `${out}/heroes/${f}`);
   HERO_ART_FILES.push(`heroes/${f}`);
 }
+// (OWNER-LIST D: each hero's face-and-shoulders tile for the War Council's grid, cut by `tools/owner-list-d/cut.py`; loaded by URL as the
+// grid is drawn, so game.js stays small; kept for offline play with the hero art)
+mkdirSync(`${out}/party-faces`, { recursive: true });
+for (const f of readdirSync('src/art/party-faces').filter(f => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/party-faces/${f}`, `${out}/party-faces/${f}`);
+  HERO_ART_FILES.push(`party-faces/${f}`);
+}
 // (the nine painted hold sheets, cut by `tools/assault/cut-sheets.py` into src/art/assault/<army>/: every land's floor, decals and set pieces
 // on the ordinary battlefields (LIVING-FIELDS, LAND-IDENTITY: `floorArt.ts`, `holdSprites.ts`); loaded by URL when a board of the land is
 // first shown, so game.js stays small; the service worker keeps them for offline play. They were the Assault's, and outlived it.)
@@ -235,6 +331,13 @@ for (const f of readdirSync('src/art/fx/spells').filter((f) => f.endsWith('.webp
   copyFileSync(`src/art/fx/spells/${f}`, `${out}/fx/spells/${f}`);
   SPELL_ART_FILES.push(`fx/spells/${f}`);
 }
+// (IPHONE-MEMORY: each atlas's half-size copy, which a device short of memory loads in its place (tools/iphone-memory/half.py); listed for
+// the service worker too, so it plays offline)
+mkdirSync(`${out}/fx/spells/half`, { recursive: true });
+for (const f of readdirSync('src/art/fx/spells/half').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/spells/half/${f}`, `${out}/fx/spells/half/${f}`);
+  SPELL_ART_FILES.push(`fx/spells/half/${f}`);
+}
 // (BLENDER-FX: the Blender-rendered effect sheets (tools/blender-fx/build.py: hard pixel atlases and small soft glow atlases) load by URL
 // behind the game, so game.js stays small; the service worker keeps them for offline play)
 const BLENDER_FX_FILES = [];
@@ -250,6 +353,22 @@ mkdirSync(`${out}/fx/summon`, { recursive: true });
 for (const f of readdirSync('src/art/fx/summon').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/fx/summon/${f}`, `${out}/fx/summon/${f}`);
   SUMMON_FX_FILES.push(`fx/summon/${f}`);
+}
+// (BATTLE-VISTA: each land's painting of the view below the battlefield (tools/battle-vista/pack.py) loads by URL as its land's fight is
+// shown; the service worker keeps them for offline play. A land without one shows the stand-in, drawn in CSS)
+const VISTA_FILES = [];
+mkdirSync(`${out}/vista`, { recursive: true });
+if (existsSync('src/art/vista')) for (const f of readdirSync('src/art/vista').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/vista/${f}`, `${out}/vista/${f}`);
+  VISTA_FILES.push(`vista/${f}`);
+}
+// (FOE-HIRES: the foes' painted faces, cut from the cine paintings (tools/foe-hires/faces.py), load by URL as a small portrait is drawn;
+// the service worker keeps them for offline play)
+const FOE_FACE_FILES = [];
+mkdirSync(`${out}/foe-faces`, { recursive: true });
+if (existsSync('src/art/foe-faces')) for (const f of readdirSync('src/art/foe-faces').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/foe-faces/${f}`, `${out}/foe-faces/${f}`);
+  FOE_FACE_FILES.push(`foe-faces/${f}`);
 }
 // (EIDOLONS: the six Eidolons' figures and cards, the War Horn and the calling's sheets (tools/eidolons/import.py) load by URL, so game.js
 // stays small; the service worker keeps them for offline play)
@@ -306,16 +425,10 @@ const writeIndexHtml = () => {
             readFileSync('src/tokens.css', 'utf8') +
             readFileSync('src/pixel.css', 'utf8') +
             readFileSync('src/equip.css', 'utf8') +
-            readFileSync('src/rogue.css', 'utf8') +
             readFileSync('src/twists.css', 'utf8') +
-            readFileSync('src/eliteSets.css', 'utf8') +
             readFileSync('src/talents.css', 'utf8') +
             readFileSync('src/codex.css', 'utf8') +
             readFileSync('src/awaken.css', 'utf8') +
-            readFileSync('src/calmap.css', 'utf8') +
-            readFileSync('src/dungeonMap.css', 'utf8') +
-            readFileSync('src/sanctuary.css', 'utf8') +
-            readFileSync('src/altarClear.css', 'utf8') +
             readFileSync('src/campPlaces.css', 'utf8') +
             readFileSync('src/daily.css', 'utf8') +
             readFileSync('src/cinematics.css', 'utf8') +
@@ -323,7 +436,6 @@ const writeIndexHtml = () => {
             readFileSync('src/stone.css', 'utf8') +
             readFileSync('src/levels.css', 'utf8') +
             readFileSync('src/battleUi.css', 'utf8') +
-            readFileSync('src/stand.css', 'utf8') +
             readFileSync('src/tomes.css', 'utf8') +
             readFileSync('src/rankUps.css', 'utf8') +
             readFileSync('src/ores.css', 'utf8') +
@@ -332,7 +444,7 @@ const writeIndexHtml = () => {
             readFileSync('src/eidolonChains.css', 'utf8') +
             readFileSync('src/stall.css', 'utf8'),
         )
-        .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/trialCard.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/runeBench.css', 'utf8') + readFileSync('src/runeBenchArt.css', 'utf8') + readFileSync('src/paintedTavern.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
+        .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/trialCard.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/heroField.css', 'utf8') + readFileSync('src/questBoard.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/vista.css', 'utf8') + readFileSync('src/summonFlip.css', 'utf8') + readFileSync('src/decree.css', 'utf8') + readFileSync('src/heroLift.css', 'utf8') + readFileSync('src/recycleSpot.css', 'utf8') + readFileSync('src/countMarks.css', 'utf8') + readFileSync('src/bossEntrance.css', 'utf8') + readFileSync('src/foeFace.css', 'utf8') + readFileSync('src/keptRelics.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
         .replace('__VERSION__', version),
     ),
   );
@@ -352,6 +464,7 @@ writeFileSync(
       icons: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
     null,
@@ -367,10 +480,42 @@ writeFileSync(
 const writeServiceWorker = () => writeFileSync(
   `${out}/sw.js`,
   `const CACHE = 'legends-${version}';
-const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${SUMMON_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
+const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${SUMMON_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
 const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
+// (IPHONE-MEMORY: a browser tab that is not installed keeps only the shell up front, and the rest as the game fetches it, up to RUNTIME_CAP
+// files; the whole game is kept for offline play once the page has said it is installed (opened from the Home Screen, or an installed
+// app), which is remembered by the MARK cache, so every later version is kept whole at its install. A Safari tab asked to store 350 MB on
+// a first visit risked the site's data, the save with it, being cleared for space)
+const MARK = 'legends-installed';
+const SHELL = ['.', 'index.html', 'game.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}];
+const RUNTIME_CAP = 1500;
+const fresh = (f) => new Request(f, { cache: 'reload' });
+/** Every file of the version not yet in its cache, fetched in batches (a failed batch is left to be fetched as it is used). */
+const keepAll = async () => {
+  const c = await caches.open(CACHE);
+  const missing = [];
+  for (const f of FILES) if (!(await c.match(f, { ignoreSearch: true }))) missing.push(f);
+  for (let i = 0; i < missing.length; i += 40) await c.addAll(missing.slice(i, i + 40).map(fresh)).catch(() => {});
+};
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.has(MARK).then((installed) => caches.open(CACHE).then((c) => c.addAll((installed ? FILES : SHELL).map(fresh)))));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MARK).map((k) => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('message', (e) => {
+  if (e.data?.kind !== 'installed') return;
+  e.waitUntil(caches.open(MARK).then(keepAll));
+});
+/** In a tab not installed, the runtime cache is held to RUNTIME_CAP files, the oldest put in given up first (looked at every 50 puts). */
+let puts = 0;
+const trim = async () => {
+  if (++puts % 50 || (await caches.has(MARK))) return;
+  const c = await caches.open(CACHE);
+  const keys = await c.keys();
+  const shell = new Set(SHELL.map((f) => new URL(f, self.registration.scope).href));
+  const spare = keys.filter((k) => !shell.has(bare(k.url)));
+  for (const k of spare.slice(0, Math.max(0, keys.length - RUNTIME_CAP))) await c.delete(k);
+};
 // (a page asked for with ?seed= or ?band= is the same page)
 const fromCache = (req) => caches.match(req, { ignoreSearch: true });
 const bare = (url) => { const u = new URL(url); u.search = ''; return u.href; };
@@ -379,14 +524,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate' || OWN.has(bare(e.request.url))) {
     // (this version's own file: its copy in this version's cache; a copy missing (the phone cleared it) is fetched and kept)
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => {
-      if (r.ok && r.type === 'basic' && !e.request.headers.has('range')) c.put(bare(e.request.url), r.clone());
+      if (r.ok && r.type === 'basic' && !e.request.headers.has('range')) c.put(bare(e.request.url), r.clone()).then(trim).catch(() => {});
       return r;
     }).catch(() => fromCache(e.request)))));
     return;
   }
   // (anything else: network first, but a connection that hangs, like a plane's, gives up after a few seconds and the saved copy is used)
   const net = fetch(e.request).then((r) => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)).then(trim).catch(() => {}); }
     return r;
   });
   const slow = new Promise((ok) => setTimeout(ok, 4000)).then(fromCache);

@@ -13,12 +13,12 @@
 
 import { armyById } from './armies';
 import type { Battle } from './battle';
-import { bondKey, levelOf } from './bonds';
+import { BONDS, bondKey, levelOf } from './bonds';
 import type { EquipSlot } from './equipment';
 import { fieldedHero } from './fightStats';
 import { heroName } from './heroNames';
 import type { Meta } from './meta';
-import { fullName, GRUDGE_STEPS, planNemeses, RECLAIMED_MAX, remember, TROPHIES_MAX, type NemNote, type NemSnap, type NemTrophy, type Nemesis, type NewsKind, type RunNemesis, type War } from './nemesis';
+import { NEMESIS, fullName, GRUDGE_STEPS, planNemeses, RECLAIMED_MAX, remember, TROPHIES_MAX, type NemNote, type NemSnap, type NemTrophy, type Nemesis, type NewsKind, type RunNemesis, type War } from './nemesis';
 import type { NemesisTally } from './nemesisLog';
 import { mixSeed, Rng } from './rng';
 import type { Run } from './run';
@@ -114,6 +114,8 @@ export function decorate(m: Meta, s: NemSnap, n: Nemesis): NemSnap {
  * who is away licking its wounds sits this run out (one of its runs counted off; the last brings it back). Undefined when none stands.
  */
 export function planRun(m: Meta, run: Run): RunNemesis | undefined {
+  // (OWNER-LIST B: the War off, `NEMESIS`)
+  if (!NEMESIS.on) return undefined;
   const war = m.war;
   if (!war || run.mode?.kind !== 'army') return undefined;
   const army = run.mode.army;
@@ -280,7 +282,8 @@ export function settleRevenge(m: Meta, run: Run, b: Battle, tally: NemesisTally 
     const avenged = x.by ? avengers.get(x.id)?.[x.by] : undefined;
     if (avenged) {
       if (fallen) fallen.vengeance = true;
-      m.bonds = { ...(m.bonds ?? {}), [bondKey(x.by, avenged)]: (m.bonds?.[bondKey(x.by, avenged)] ?? 0) + VENGEANCE_BOND };
+      // (NO-BONDS: with the bonds off no point is earned; a run planned with an Avenger before it still settles its Vengeance)
+      if (BONDS.on) m.bonds = { ...(m.bonds ?? {}), [bondKey(x.by, avenged)]: (m.bonds?.[bondKey(x.by, avenged)] ?? 0) + VENGEANCE_BOND };
       const pair = `${x.by}>${avenged}`;
       if (!war.vengeance?.includes(pair)) war.vengeance = [...(war.vengeance ?? []), pair].slice(-8);
       news(war, 'vengeance', `Vengeance: ${heroName(x.by)} slays ${fullName(n)}, who slew ${heroName(avenged)}`);

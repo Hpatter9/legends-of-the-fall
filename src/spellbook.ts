@@ -10,7 +10,7 @@ import { slotLockLine, spellSlots } from './sim/spellSlots';
 import { medal } from './paintedButton';
 import { DECREES } from './sim/decrees';
 import { marksEarned, marksFree, rankBlock, rankIn, rankUp } from './sim/spellRanks';
-import { namesHiddenMode } from './sim/hiddenModes';
+import { iconEl } from './sweepIcons';
 
 let meta: Meta | null = null;
 let changed: () => void = () => {};
@@ -72,7 +72,7 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
       b.classList.add('sbSlot');
       b.classList.toggle('open', open);
       b.dataset.sbFocus = `slot-${index}`;
-      b.innerHTML = `<small>${label}</small>${id ? spellIconHtml(id) : '<span class="sbEmpty" aria-hidden="true">+</span>'}<b>${id ? SPELLS[id].name : 'Empty slot'}</b><em>${id ? `${SPELLS[id].cost} mana` : open ? 'Any school' : sc.name}</em>`;
+      b.innerHTML = `<small>${label}</small>${id ? spellIconHtml(id) : '<span class="sbEmpty" aria-hidden="true">+</span>'}<b>${id ? SPELLS[id].name : 'Empty slot'}</b><em>${id ? (SPELLS[id].basic ? 'Free' : `${SPELLS[id].cost} mana`) : open ? 'Any school' : sc.name}</em>`;
       b.setAttribute('aria-label', id ? `${label}: ${SPELLS[id].name}. Tap to unequip` : `${label}: empty. Choose a spell below`);
       b.addEventListener('click', () => {
         if (id) act(() => unequipSpell(l, id), '', `${SPELLS[id].name} unequipped.`);
@@ -88,7 +88,7 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
       const b = menuChoice(slots, { title: 'Locked' });
       b.classList.add('sbSlot', 'sbShut');
       b.dataset.sbFocus = `slot-${index}`;
-      b.replaceChildren(el('small', '', `Slot ${index + 1}`), medal('lock', 'sbLock'), el('b', '', 'Locked'), el('em', '', slotLockLine(m, index)));
+      b.replaceChildren(el('small', '', `Slot ${index + 1}`), medal('lock', 'sbLock'), el('b', '', 'Locked'), iconEl('em', '', slotLockLine(m, index)));
       b.setAttribute('aria-label', `Slot ${index + 1}: locked. ${slotLockLine(m, index).replace('★', 'stars')}`);
       b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', () => { note = `Slot ${index + 1} ${slotLockLine(m, index).replace('Opens', 'opens')}. Win stars on the armies to open it.`; redraw(); body.querySelector<HTMLElement>(`[data-sb-focus="slot-${index}"]`)?.focus({ preventScroll: true }); });
@@ -132,10 +132,10 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
     }
     body.append(filters);
     const marks = el('details', 'sbMarks');
-    marks.append(el('summary', '', `✦ ${marksFree(m)} school ${marksFree(m) === 1 ? 'mark' : 'marks'} available`));
+    marks.append(iconEl('summary', '', `✦ ${marksFree(m)} school ${marksFree(m) === 1 ? 'mark' : 'marks'} available`));
     marks.append(el('p', '', `${marksEarned(m)} earned. Raise the Mage Tower or clear an army to earn marks. Each mark raises a spell one rank, up to rank ${RANK_MAX}.`));
     body.append(marks);
-    const status = el('div', 'sbNote', note);
+    const status = iconEl('div', 'sbNote', note);
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     body.append(status);
@@ -167,10 +167,10 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
       top.append(el('h3', '', sp.name));
       if (isOn) top.append(el('span', 'sbEquipped', 'Equipped'));
       else if (!owned) top.append(el('span', 'sbLocked', 'Locked'));
-      content.append(top, el('div', 'stats', `${sp.cost} mana · ${sp.cooldownMs / 1000}s cooldown`), el('p', 'text', sp.text));
+      content.append(top, el('div', 'stats', `${sp.basic ? 'Free, gives 1 mana back' : `${sp.cost} mana`} · ${sp.cooldownMs / 1000}s cooldown`), el('p', 'text', sp.text));
       const rank = el('div', 'rank');
       rank.append(el('span', '', `Rank ${rk} / ${RANK_MAX}`));
-      const pips = el('i', '', `${'◆'.repeat(rk)}${'◇'.repeat(RANK_MAX - rk)}`);
+      const pips = iconEl('i', '', `${'●'.repeat(rk)}${'○'.repeat(RANK_MAX - rk)}`);
       pips.setAttribute('aria-hidden', 'true');
       rank.append(pips);
       content.append(rank);
@@ -184,9 +184,7 @@ export function spellbookView(onDraw: () => void = () => {}): { root: HTMLElemen
       details.append(el('p', `rider${rk >= RANK_MAX ? ' on' : ''}`, `Rank ${RANK_MAX}: ${RIDERS[id]}`));
       details.addEventListener('toggle', () => { if (details.open) expanded.add(id); else expanded.delete(id); });
       card.append(details);
-      // (FIRST-HOUR: a spell whose milestone is in a hidden mode shows its other way in, the chest scroll, while the mode is hidden)
-      const milestone = owned ? undefined : spellLock(m, id);
-      const lock = milestone && namesHiddenMode(milestone.line) ? undefined : milestone;
+      const lock = owned ? undefined : spellLock(m, id);
       if (!owned) {
         const how = el('div', 'how', lock ? `${lock.line}${lock.need > 1 ? ` · ${lock.now}/${lock.need}` : ''}` : 'Find a spell scroll in a gold or Mythic chest.');
         if (lock && lock.need > 1) {

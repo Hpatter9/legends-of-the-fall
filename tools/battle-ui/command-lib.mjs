@@ -1,10 +1,11 @@
 // Battle command review helper: route built files locally, boot a save and enter combat.
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
 const { chromium } = createRequire('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/')('playwright-core');
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', css: 'text/css' };
 export const HEROES = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'paladin', 'cleric', 'werewolf'];
-export const launch = () => chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+export const launch = () => chromium.launch({ executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 export async function boot(browser, w, h, port = 8139, meta = null) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' });
   const page = await ctx.newPage();
@@ -28,21 +29,15 @@ export async function boot(browser, w, h, port = 8139, meta = null) {
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
   return { ctx, page, errors };
 }
-/** Into a Calamity fight (deploy phase) with a roster of ten, a werewolf among them. Uses the calmap save helpers. */
-export async function calamityFight(page) {
-  const esbuild = await import('esbuild');
-  const { mkdirSync } = await import('node:fs');
-  mkdirSync('out/shots', { recursive: true });
-  await esbuild.build({ entryPoints: ['tools/battle-ui/saves.ts'], bundle: true, platform: 'node', format: 'esm', outfile: 'out/shots/bu-saves.mjs', logLevel: 'error' });
-  const S = await import('../../out/shots/bu-saves.mjs');
-  await page.evaluate((json) => localStorage.setItem('legends.calamity', json), JSON.stringify(S.big(11)));
-  await page.reload();
-  await page.waitForTimeout(2000);
-  await page.evaluate(() => document.getElementById('tipSkip')?.click());
-  await page.evaluate(() => { document.getElementById('hmCalamity').click(); });
-  await page.waitForTimeout(1800);
-  await page.evaluate(() => document.querySelector('.cmSpot.open .cmHit').click());
-  await page.waitForTimeout(300);
-  await page.evaluate(() => document.querySelector('.rtGo').click());
+/** Into an army fight (deploy phase) with a roster of eight, a werewolf among them. */
+export async function armyFight(page) {
+  await page.evaluate((party) => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 1, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    document.getElementById('home').hidden = true;
+    g.startRun(r);
+    g.autoArrange(true);
+  }, HEROES);
   await page.waitForTimeout(2500);
 }

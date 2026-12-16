@@ -1,0 +1,602 @@
+[
+ {
+  "n": 1,
+  "file": "001-title-card.jpg",
+  "label": "title card",
+  "words": "A TALE OF THE FALL\nLegends of the Last Keep\n\nNine armies have broken the kingdom. One keep still stands, and its ruler calls the last heroes to the walls. Choose the crown that leads them.\n\nBegin",
+  "at": "0:05",
+  "hud": ""
+ },
+ {
+  "n": 2,
+  "file": "002-first-screen-choose-your-king.jpg",
+  "label": "first screen: choose your king",
+  "words": "THE LAST KEEP\nChoose your king\n\nYour king leads the fight with the magic of one school. Others will come to your banner as you win.\n\nThree crowns\ntap one to choose\nIron Stag, The Veteran\nSteel: shields, rallies and walls of pikes, to make the line hold.\nDecree: Stand Fast, once a fight\nShield Bash\nShield\nAsh Empress, The Conqueror\nFire: meteors and burning ground, to break the crowd.\nDecree: Red Sky, once a fight\nEmber\nHearthfire\nSun Viper, The Seductress\nSun: heals, beams and venom, to keep your heroes standing.\nDecree: High Noon, once a fight\nSunspark\nHeal\n\nEvery king is as strong as any other. They only fight differently.\n\nChoose a king",
+  "at": "0:06",
+  "hud": ""
+ },
+ {
+  "n": 3,
+  "file": "003-a-king-chosen.jpg",
+  "label": "a king chosen",
+  "words": "",
+  "at": "0:07",
+  "hud": ""
+ },
+ {
+  "n": 4,
+  "file": "004-starter-who-answers-your-call.jpg",
+  "label": "starter: who answers your call",
+  "words": "THE LAST KEEP\nWho answers your call?\nThree bands\ntap one to choose it\nThe Holy\ntap to pick\nFaith under arms: a paladin at the front, an inquisitor's fire, a cleric to keep them standing.\nSHIELD\nFIRE\nPRAYER\nHOLY\nKarim · Paladin\nFRONT-LINER · GUARDIAN\nSoraya · Inquisitor\nCASTER · ARCANIST\nSelam · Cleric\nSUPPORT · WARDEN\nThe Frontier\ntap to pick\nFrom the edge of the map: a beastmaster and his beast, a sellsword, and a ranger's long bow.\nBEAST\nBLADE\nBOW\nFRONTIER\nItzel · Beastmaster\nSTRIKER · SUPPORT\nKian · Mercenary\nSTRIKER · ASSASSIN\nInti · Ranger\nSHOOTER · MARKSMAN\nThe Knightly\ntap to pick\nThe old oaths: a knight, a minotaur sworn to the keep, and the banner they rally to.\nSWORD\nHORNS\nBANNER\nKNIGHTLY\nKwame · Knight\nFRONT-LINER · GUARDIAN\nAsterion · Minotaur\nFRONT-LINER · BEAST\nIsolde · Banneret\nFRONT-LINER · WARDEN\nChoose a pack",
+  "at": "0:08",
+  "hud": ""
+ },
+ {
+  "n": 5,
+  "file": "005-a-band-chosen.jpg",
+  "label": "a band chosen",
+  "words": "",
+  "at": "0:09",
+  "hud": ""
+ },
+ {
+  "n": 6,
+  "file": "006-coach-hire-a-hero.jpg",
+  "label": "coach: Hire a hero",
+  "words": "FIRST STEPS\nHire a hero\nGold hires heroes from the band you chose. Tap Hire.\nSkip tutorial\nNext",
+  "at": "0:16",
+  "hud": "Wave 1/15 · tap Hire: heroes come from your warband"
+ },
+ {
+  "n": 7,
+  "file": "007-coach-set-them-on-the-field.jpg",
+  "label": "coach: Set them on the field",
+  "words": "FIRST STEPS\nSet them on the field\nDrag your hero up onto a lit blue tile: those are your side of the field.\nSkip tutorial\nNext",
+  "at": "0:19",
+  "hud": "Wave 1/15 · drag heroes onto the blue tiles"
+ },
+ {
+  "n": 8,
+  "file": "008-coach-one-more.jpg",
+  "label": "coach: One more",
+  "words": "FIRST STEPS\nOne more\nThere is gold for a second hero. Tap Hire again.\nSkip tutorial\nNext",
+  "at": "0:24",
+  "hud": "Wave 1/15 · 1 of 5 placed"
+ },
+ {
+  "n": 9,
+  "file": "009-coach-front-and-back.jpg",
+  "label": "coach: Front and back",
+  "words": "FIRST STEPS\nFront and back\nDrag this one onto a tile too. Fighters stand nearest the foe; shooters do best behind them.\nSkip tutorial\nNext",
+  "at": "0:26",
+  "hud": "Wave 1/15 · 1 of 5 placed"
+ },
+ {
+  "n": 10,
+  "file": "010-coach-to-battle.jpg",
+  "label": "coach: To battle",
+  "words": "FIRST STEPS\nTo battle\nPress Fight! when you are ready: from here your heroes fight on their own.\nSkip tutorial\nNext",
+  "at": "0:30",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 11,
+  "file": "011-run-1-wave-1-fighting.jpg",
+  "label": "run 1 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "0:37",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 12,
+  "file": "012-coach-your-king-s-magic.jpg",
+  "label": "coach: Your king's magic",
+  "words": "A WORD OF ADVICE\nYour king's magic\nThe fight waits. Tap the spell button low on the right, then a spell, then a tile; a Free spell comes back in a few seconds.\nSkip tutorial\nNext",
+  "at": "0:38",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 13,
+  "file": "013-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode dim]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "0:43",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 14,
+  "file": "014-run-1-wave-2-deploy.jpg",
+  "label": "run 1 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "1:08",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 15,
+  "file": "015-card-a-rune.jpg",
+  "label": "card: A rune",
+  "words": "BEFORE THE WAVE\nA rune\nA rune floats over the bar: a foe dropped it. Drag it onto a hero to set it.\nEach colour gives that hero a power: ember burns, gale hastens, wellspring mends.\nDrag two runes of a level together to make a stronger one.\nGot it",
+  "at": "1:11",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 16,
+  "file": "016-coach-ten-lives.jpg",
+  "label": "coach: Ten lives",
+  "words": "FIRST STEPS\nTen lives\nThe run has ten lives. A fallen hero rises after five seconds for one; with none left, the fallen stay down.\nSkip tutorial\nNext",
+  "at": "1:14",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 17,
+  "file": "017-coach-spend-the-spoils.jpg",
+  "label": "coach: Spend the spoils",
+  "words": "FIRST STEPS\nSpend the spoils\nEach win pays gold, and the gold carries over. Hire again.\nSkip tutorial\nNext",
+  "at": "1:16",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 18,
+  "file": "018-coach-into-line.jpg",
+  "label": "coach: Into line",
+  "words": "FIRST STEPS\nInto line\nDrag the new hero onto a tile. Up to five can stand on the field.\nSkip tutorial\nNext",
+  "at": "1:19",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 19,
+  "file": "019-coach-traits.jpg",
+  "label": "coach: Traits",
+  "words": "FIRST STEPS\nTraits\nHeroes who share a trait fight better together; these chips show which are working. The first marks with ▲ a hero this army is weak to.\nSkip tutorial\nNext",
+  "at": "1:24",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 20,
+  "file": "020-coach-again.jpg",
+  "label": "coach: Again",
+  "words": "FIRST STEPS\nAgain\nPress Fight! for the next wave.\nSkip tutorial\nNext",
+  "at": "1:26",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 21,
+  "file": "021-card-your-heroes-skills.jpg",
+  "label": "card: Your heroes' skills",
+  "words": "FIRST STEPS\nYour heroes' skills\nEach hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.\nSkip tutorial\nNext",
+  "at": "1:30",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 22,
+  "file": "022-coach-your-heroes-skills.jpg",
+  "label": "coach: Your heroes' skills",
+  "words": "FIRST STEPS\nYour heroes' skills\nEach hero casts its skills on its own, paid from the bar under its face. Tap a skill to read it.\nSkip tutorial\nNext",
+  "at": "1:32",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 23,
+  "file": "023-run-1-wave-2-fighting.jpg",
+  "label": "run 1 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "1:38",
+  "hud": "Victory"
+ },
+ {
+  "n": 24,
+  "file": "024-coach-the-road-ahead.jpg",
+  "label": "coach: The road ahead",
+  "words": "FIRST STEPS\nThe road ahead\nWin every wave to beat the army; its warlord comes last. Between waves, hire, merge and move your heroes; Home keeps the run for later.\nSkip tutorial\nNext",
+  "at": "1:48",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 25,
+  "file": "025-run-1-wave-3-deploy.jpg",
+  "label": "run 1 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "1:51",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 26,
+  "file": "026-coach-merge-a-pair.jpg",
+  "label": "coach: Merge a pair",
+  "words": "FIRST STEPS\nMerge a pair\nTwo of the same hero make one stronger. Tap the one wearing a rising star, or drag it onto its twin.\nSkip tutorial\nNext",
+  "at": "1:54",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 27,
+  "file": "027-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "2:00",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 28,
+  "file": "028-run-1-wave-3-fighting.jpg",
+  "label": "run 1 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "2:06",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 29,
+  "file": "029-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 3 of 5 placed",
+  "at": "2:27",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 30,
+  "file": "030-run-1-wave-5-deploy.jpg",
+  "label": "run 1 wave 5: deploy",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "2:47",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 31,
+  "file": "031-coach-a-lone-copy.jpg",
+  "label": "coach: A lone copy",
+  "words": "A WORD OF ADVICE\nA lone copy\nA copy merges only with one of its grade. Hire its twin to merge them, or drag it off the bench onto the Recycle spot for gold.\nSkip tutorial\nNext",
+  "at": "2:53",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 32,
+  "file": "032-tip.jpg",
+  "label": "tip",
+  "words": "Got it",
+  "at": "2:57",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 33,
+  "file": "033-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "3:02",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 34,
+  "file": "034-wave-6-15-ready-to-fight.jpg",
+  "label": "Wave 6/15: ready to fight",
+  "words": "Wave 6/15 · 3 of 5 placed",
+  "at": "3:34",
+  "hud": "Wave 6/15 · 3 of 5 placed"
+ },
+ {
+  "n": 35,
+  "file": "035-card-red-sky.jpg",
+  "label": "card: Red Sky",
+  "words": "YOUR DECREE IS READY\nRed Sky\nRed Sky: Fire falls on every foe: a meteor's blow on each, and it burns.\nIt is your king's own great call, once a fight: no aim, it reaches every foe at once.\nIt fills from the mana that will not fit in the bar, from the mana your spells spend, and slowly by itself.\nWhen the crown in the spell fan glows gold, tap it to cast it.\nOnce a fight: best saved for a boss, or for a wave about to break you.\nGot it",
+  "at": "3:55",
+  "hud": "Wave 6/15 · Fight!"
+ },
+ {
+  "n": 36,
+  "file": "036-wave-7-15-ready-to-fight.jpg",
+  "label": "Wave 7/15: ready to fight",
+  "words": "Wave 7/15 · 3 of 5 placed",
+  "at": "4:21",
+  "hud": "Wave 7/15 · 3 of 5 placed"
+ },
+ {
+  "n": 37,
+  "file": "037-wave-8-15-ready-to-fight.jpg",
+  "label": "Wave 8/15: ready to fight",
+  "words": "Wave 8/15 · Boss · 3 of 5 placed",
+  "at": "4:57",
+  "hud": "Wave 8/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 38,
+  "file": "038-wave-9-15-ready-to-fight.jpg",
+  "label": "Wave 9/15: ready to fight",
+  "words": "Wave 9/15 · 3 of 5 placed",
+  "at": "5:32",
+  "hud": "Wave 9/15 · 3 of 5 placed"
+ },
+ {
+  "n": 39,
+  "file": "039-run-1-wave-10-deploy.jpg",
+  "label": "run 1 wave 10: deploy",
+  "words": "Wave 10/15 · 3 of 5 placed",
+  "at": "6:00",
+  "hud": "Wave 10/15 · 3 of 5 placed"
+ },
+ {
+  "n": 40,
+  "file": "040-wave-10-15-ready-to-fight.jpg",
+  "label": "Wave 10/15: ready to fight",
+  "words": "Wave 10/15 · 3 of 5 placed",
+  "at": "6:09",
+  "hud": "Wave 10/15 · 3 of 5 placed"
+ },
+ {
+  "n": 41,
+  "file": "041-wave-11-15-ready-to-fight.jpg",
+  "label": "Wave 11/15: ready to fight",
+  "words": "Wave 11/15 · 3 of 5 placed",
+  "at": "6:39",
+  "hud": "Wave 11/15 · 3 of 5 placed"
+ },
+ {
+  "n": 42,
+  "file": "042-wave-12-15-ready-to-fight.jpg",
+  "label": "Wave 12/15: ready to fight",
+  "words": "Wave 12/15 · 3 of 5 placed",
+  "at": "7:18",
+  "hud": "Wave 12/15 · 3 of 5 placed"
+ },
+ {
+  "n": 43,
+  "file": "043-wave-13-15-ready-to-fight.jpg",
+  "label": "Wave 13/15: ready to fight",
+  "words": "Wave 13/15 · 3 of 5 placed",
+  "at": "7:55",
+  "hud": "Wave 13/15 · 3 of 5 placed"
+ },
+ {
+  "n": 44,
+  "file": "044-run-1-wave-14-deploy.jpg",
+  "label": "run 1 wave 14: deploy",
+  "words": "Wave 14/15 · 3 of 5 placed",
+  "at": "8:27",
+  "hud": "Wave 14/15 · 3 of 5 placed"
+ },
+ {
+  "n": 45,
+  "file": "045-wave-14-15-ready-to-fight.jpg",
+  "label": "Wave 14/15: ready to fight",
+  "words": "Wave 14/15 · 3 of 5 placed",
+  "at": "8:43",
+  "hud": "Wave 14/15 · 3 of 5 placed"
+ },
+ {
+  "n": 46,
+  "file": "046-run-1-wave-15-deploy.jpg",
+  "label": "run 1 wave 15: deploy",
+  "words": "Wave 15/15 · Boss · 3 of 5 placed",
+  "at": "9:11",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 47,
+  "file": "047-wave-15-15-ready-to-fight.jpg",
+  "label": "Wave 15/15: ready to fight",
+  "words": "Wave 15/15 · Boss · 3 of 5 placed",
+  "at": "9:21",
+  "hud": "Wave 15/15 · Boss · 3 of 5 placed"
+ },
+ {
+  "n": 48,
+  "file": "048-card-continue.jpg",
+  "label": "card: Continue",
+  "words": "Continue",
+  "at": "10:06",
+  "hud": "Victory"
+ },
+ {
+  "n": 49,
+  "file": "049-next-run-recap.jpg",
+  "label": "next: Run recap",
+  "words": "Run recap",
+  "at": "10:10",
+  "hud": "Victory"
+ },
+ {
+  "n": 50,
+  "file": "050-recap.jpg",
+  "label": "recap",
+  "words": "VICTORY\nArmy defeated!\nWAVES CLEARED\n15\nTIME FOUGHT\n5:46\nGOLD SPENT\n1,196\nLIVES SPENT\n2\nSkip ▸▸\nOrc Warband cleared in 15 fights\nThe heroes stood proud upon the ridge, pretending their knees were not shaking violently.\nTHE COMPANY\nLv 7\nSelam\nMVP\nLEVEL UP!\n+1,397 XP\nNext 283\nLV\n1\n→\n7\n+6\nHP\n220\n→\n510\n+290\nATK\n13\n→\n27\n+14\nWIS\n17\n→\n19\n+2\nimprovement · WIS +4\nLv 7\nSoraya\nLEVEL UP!\n+1,609 XP\nNext 71\nLV\n1\n→\n8\n+7\nHP\n202\n→\n513\n+311\nATK\n28\n→\n63\n+35\nDEX\n15\n→\n16\n+1\nimprovement · DEX +3\nWIS\n17\n→\n20\n+3\nimprovement · WIS +5\nLv 6\nKarim\nLEVEL UP!\n+928 XP\nNext 332\nLV\n1\n→\n6\n+5\nHP\n273\n→\n573\n+300\nATK\n13\n→\n25\n+12\nCHA\n17\n→\n19\n+2\nimprovement · CHA +4\nMVP OF THE FIGHT\nSelam, Lantern of Mercy\nCut through the ranks · 8,902 damage · 7,621 healing · 22 felled\nSPOILS OF THE RUN\nMONEY\nCROWNS\n+0\nGEAR\nGale rune I ×4\nCommon · In the run's pack\nHawk rune I ×2\nCommon · In the run's pack\nArcana rune I\nCommon · In the run's pack\nWellspring rune I ×2\nCommon · In the run's pack\nEmber rune I\nCommon · In the run's pack\nITEMS\nBronze chest ×2\nFOUND\nThe bosses' trophies: 4 Blooded Whetstone shards\nCOMPANY PERFORMANCE\nSelam\nLantern of Mercy\nMVP\nDamage\n8,902\nHealing\n7,621\nKills\n22\nSoraya\nDamage\n11,881\nHealing\n173\nKills\n26\nKarim\nDamage\n5,788\nHealing\n1,834\nKills\n19\nNews of the run\nYour phone is working hard: running cooler for now, as the battery saver does\nAchievement: First Blood · claim 5 crowns and 2 stones\nAchievement: Not a Scratch · claim 10 crowns and 2 stones\nAchievement: Three Stars · claim 15 crowns and 2 stones\nAchievement: Three-Star Hero · claim 15 crowns and 2 stones\nNew clue · the Orc Chieftain's weakness (1 of 3): read it in the Codex\nAchievement: Ten Waves · claim 10 crowns and 2 stones\nNew clue · the Orc Warlord's weakness (1 of 3): read it in the Codex\nHunter's mark · Orc Warlord · Normal · +40 crowns\nGuiding Bolt reached Level 2!\nContinue",
+  "at": "10:13",
+  "hud": "Victory"
+ },
+ {
+  "n": 51,
+  "file": "051-card-pause-the-fight.jpg",
+  "label": "card: Pause the fight",
+  "words": "A WORD OF ADVICE\nPause the fight\nIn a fight, the pause button beside the speed holds it where it stands.\nNothing moves until you tap Resume, and a fight pauses by itself if you leave the game.\n1 of 2\nGot it · next",
+  "at": "10:16",
+  "hud": "Victory"
+ },
+ {
+  "n": 52,
+  "file": "052-card-the-daily-battle.jpg",
+  "label": "card: The daily battle",
+  "words": "A WORD OF ADVICE\nThe daily battle\nEach day the camp has a battle of ten waves that ends with the boss of the day.\nEvery player meets the same day. It is the Daily button on this tab.\n2 of 2\nGot it",
+  "at": "10:18",
+  "hud": "Victory"
+ },
+ {
+  "n": 53,
+  "file": "053-card-undead-legion.jpg",
+  "label": "card: Undead Legion",
+  "words": "THE WAR ROOM\nUndead Legion\n 0/11\nOverview\nTiers & rewards\nParty Strength\n4,353\nStretch\nChallenge estimate · review your party before marching\nWEAK TO\nWarden\n(Selam)\nSupport\nRESISTS\nAssassin\nMarksman\nHoly wards and a rallying song undo what binds the dead; arrows rattle through their ribs, and poison finds no blood.\nSkeleton warriors, spearmen and archers, led by a lich.\n15 waves · led by the Lich King · best wave 0\nNormal · 0/3 stars · change it on Tiers & rewards\nSuggested challenge · Normal · Stretch\nPrepare Battle\nBack",
+  "at": "10:20",
+  "hud": "Victory"
+ },
+ {
+  "n": 54,
+  "file": "054-card-your-warband.jpg",
+  "label": "card: Your warband",
+  "words": "A WORD OF ADVICE\nYour warband\nChoose the heroes you can hire in this run. None of them starts on the field.\nIn battle, gold hires them one at a time from this band; two of a kind and grade merge into a stronger one.\n1 of 2\nGot it · next",
+  "at": "10:23",
+  "hud": "Victory"
+ },
+ {
+  "n": 55,
+  "file": "055-card-relics.jpg",
+  "label": "card: Relics",
+  "words": "A WORD OF ADVICE\nRelics\nThe king carries three relics into every battle, for the whole party: set them in the three sockets here.\nMore relics are won from chests, army stars, first clears and the Relic Altar; their shards rank a relic up, I to V.\nOpen the Reliquary in the Castle to see every relic, its story and what its next rank gives.\n2 of 2\nGot it",
+  "at": "10:25",
+  "hud": "Victory"
+ },
+ {
+  "n": 56,
+  "file": "056-camp-armies.jpg",
+  "label": "camp Armies",
+  "words": " March with this warband",
+  "at": "10:27",
+  "hud": "Victory"
+ },
+ {
+  "n": 57,
+  "file": "057-the-war-council.jpg",
+  "label": "the war council",
+  "words": " March with this warband",
+  "at": "10:28",
+  "hud": "Victory"
+ },
+ {
+  "n": 58,
+  "file": "058-war-council-before-the-march.jpg",
+  "label": "war council before the march",
+  "words": "",
+  "at": "10:29",
+  "hud": "Victory"
+ },
+ {
+  "n": 59,
+  "file": "059-run-2-wave-1-deploy.jpg",
+  "label": "run 2 wave 1: deploy",
+  "words": "Wave 1/15 · tap Hire: heroes come from your warband",
+  "at": "10:38",
+  "hud": "Wave 1/15 · tap Hire: heroes come from your warband"
+ },
+ {
+  "n": 60,
+  "file": "060-card-trait-perks.jpg",
+  "label": "card: Trait perks",
+  "words": "BEFORE THE WAVE\nTrait perks\nHeroes who share a trait fight better together.\nTwo, three and four of a trait on the board each open a stronger tier.\nTap a trait chip above the bench to read its perks.\n1 of 2\nGot it · next",
+  "at": "10:41",
+  "hud": "Wave 1/15 · tap Hire: heroes come from your warband"
+ },
+ {
+  "n": 61,
+  "file": "061-card-a-second-spell-slot.jpg",
+  "label": "card: A second spell slot",
+  "words": "BEFORE THE WAVE\nA second spell slot\nArmy stars open more of your king's spell slots: four in all.\nEach slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.\n2 of 2\nGot it",
+  "at": "10:44",
+  "hud": "Wave 1/15 · tap Hire: heroes come from your warband"
+ },
+ {
+  "n": 62,
+  "file": "062-wave-1-15-ready-to-fight.jpg",
+  "label": "Wave 1/15: ready to fight",
+  "words": "Wave 1/15 · 2 of 5 placed",
+  "at": "11:00",
+  "hud": "Wave 1/15 · 2 of 5 placed"
+ },
+ {
+  "n": 63,
+  "file": "063-run-2-wave-1-fighting.jpg",
+  "label": "run 2 wave 1: fighting",
+  "words": "Wave 1/15 · Fight!",
+  "at": "11:07",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 64,
+  "file": "064-the-spell-fan-open.jpg",
+  "label": "the spell fan open",
+  "words": "[\"Ember, Free [sfNode]\",\"Hearthfire, 3 mana [sfNode]\",\"Decree: Red Sky [sfNode sfDecree dim]\"]",
+  "at": "11:10",
+  "hud": "Wave 1/15 · Fight!"
+ },
+ {
+  "n": 65,
+  "file": "065-card-the-eidolons.jpg",
+  "label": "card: The Eidolons",
+  "words": "BEFORE THE WAVE\nThe Eidolons\nThe Summoner's plaque in the Recruit tab's Sanctum has a pact for you.\nFinish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.\nGot it",
+  "at": "11:34",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 66,
+  "file": "066-run-2-wave-2-deploy.jpg",
+  "label": "run 2 wave 2: deploy",
+  "words": "Wave 2/15 · 2 of 5 placed",
+  "at": "11:38",
+  "hud": "Wave 2/15 · 2 of 5 placed"
+ },
+ {
+  "n": 67,
+  "file": "067-wave-2-15-ready-to-fight.jpg",
+  "label": "Wave 2/15: ready to fight",
+  "words": "Wave 2/15 · 3 of 5 placed",
+  "at": "11:45",
+  "hud": "Wave 2/15 · 3 of 5 placed"
+ },
+ {
+  "n": 68,
+  "file": "068-run-2-wave-2-fighting.jpg",
+  "label": "run 2 wave 2: fighting",
+  "words": "Wave 2/15 · Fight!",
+  "at": "11:52",
+  "hud": "Wave 2/15 · Fight!"
+ },
+ {
+  "n": 69,
+  "file": "069-run-2-wave-3-deploy.jpg",
+  "label": "run 2 wave 3: deploy",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "12:19",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 70,
+  "file": "070-wave-3-15-ready-to-fight.jpg",
+  "label": "Wave 3/15: ready to fight",
+  "words": "Wave 3/15 · 3 of 5 placed",
+  "at": "12:24",
+  "hud": "Wave 3/15 · 3 of 5 placed"
+ },
+ {
+  "n": 71,
+  "file": "071-run-2-wave-3-fighting.jpg",
+  "label": "run 2 wave 3: fighting",
+  "words": "Wave 3/15 · Fight!",
+  "at": "12:32",
+  "hud": "Wave 3/15 · Fight!"
+ },
+ {
+  "n": 72,
+  "file": "072-wave-4-15-ready-to-fight.jpg",
+  "label": "Wave 4/15: ready to fight",
+  "words": "Wave 4/15 · 3 of 5 placed",
+  "at": "13:06",
+  "hud": "Wave 4/15 · 3 of 5 placed"
+ },
+ {
+  "n": 73,
+  "file": "073-run-2-wave-5-deploy.jpg",
+  "label": "run 2 wave 5: deploy",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "13:46",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 74,
+  "file": "074-wave-5-15-ready-to-fight.jpg",
+  "label": "Wave 5/15: ready to fight",
+  "words": "Wave 5/15 · 3 of 5 placed",
+  "at": "13:51",
+  "hud": "Wave 5/15 · 3 of 5 placed"
+ },
+ {
+  "n": 75,
+  "file": "075-where-the-walk-ended.jpg",
+  "label": "where the walk ended",
+  "words": "Wave 5/15 · Fight!\n8\n0:11\nII\n×2\nSoraya\n300/540\n21/125 MP\nChains\n36 MP\nBlazing\nLv 10\nPurging\nLv 20\nSelam\n809/849\n6/125 MP\nBolt\n32 MP\nPrayer\nLv 10\nWord\nLv 20\nKarim\n811/849\n34/125 MP\nSmite\n36 MP\nAura\nLv 10\nBond\nLv 20\n10\nVersion 0.742.0 · 8de961dc3\nSelam\nGuiding Bolt\nADVANCE\nPaladin\nI shine so brightly the enemies have to squint. It's a tactical edge.",
+  "at": "14:02",
+  "hud": "Wave 5/15 · Fight!"
+ }
+]

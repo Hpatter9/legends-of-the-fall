@@ -415,8 +415,8 @@ test('vents and lights sit on the look they belong to', () => {
 test('the upgrade card words grow with the level', () => {
   assert.equal(effectText('treasury', 3), '+30 starting gold');
   assert.equal(effectText('barracks', 2), '+12% hp for every hero');
-  // (the owner's decision: the Armoury also makes repairs 4% cheaper a level, docs/notes/shop-books-gear.md)
-  assert.equal(effectText('armoury', 1), '+5% attack for every hero; repairs 4% cheaper');
+  // (the Armoury's repairs 4% cheaper a level went with the gear, KEPT-RELICS 5)
+  assert.equal(effectText('armoury', 1), '+5% attack for every hero');
   // (KING-SPELLS batch 2: the power budget went with the Schools of the Crown, so the Mage Tower no longer adds spell power)
   assert.match(effectText('mageTower', 4), /48% faster$/);
   assert.match(effectText('mageTower', 0), /0% faster$/);
@@ -455,5 +455,7 @@ test('a finished build\'s popup names the building and what it gives', () => {
   assert.equal(b.title, 'Barracks');
   assert.equal(b.level, 'level 2 of 7');
   assert.equal(b.gives, effectText('barracks', 2));
-  assert.match(builtWords('chapel', 1).gives, /spellbook/);
+  // (CHAPEL-CARD: the King page is open from the start; the Chapel's own gift is its rooms for the fallen)
+  assert.match(builtWords('chapel', 1).gives, /fallen/);
+  assert.doesNotMatch(builtWords('chapel', 1).gives, /spell/i);
 });

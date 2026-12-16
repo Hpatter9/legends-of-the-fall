@@ -2,23 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
-  ARMY_ORES, AWAKEN_ORES, BACK_PAY_CACHES, BOSS_DROP, BOSS_ORES, CACHE_ORES, CHEST_ORES, ELITE_ORES, FINAL_CHANCE, FIRST_CLEAR_ORES, MID_CHANCE, ORES, ORE_TRAITS, REALM_ORES, STAND_ORES,
-  armyOres, ascOres, bossOres, cachesOf, chestOres, eliteOres, grantOres, openCache, oreOf, oresOf, readCaches, readOres, realmOres, settleArmyOres, standOres, sumOres,
+  ARMY_ORES, AWAKEN_ORES, BACK_PAY_CACHES, BOSS_DROP, CACHE_ORES, CHEST_ORES, FINAL_CHANCE, FIRST_CLEAR_ORES, MID_CHANCE, ORES, ORE_TRAITS,
+  armyOres, cachesOf, chestOres, grantOres, openCache, oreOf, oresOf, readCaches, readOres, settleArmyOres,
 } from '../src/sim/awakenMats';
 import { awaken, awakenPlan, awakenedOf, canAwaken } from '../src/sim/awaken';
 import { AURAS } from '../src/render/auraStyles';
 import { HERO_TRAITS, TRAITS } from '../src/sim/traits';
 import { ALL_HEROES } from '../src/sim/units';
 import { ARMIES } from '../src/sim/armies';
-import { CAL_MAPS } from '../src/sim/calamity';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
-import { calamityRun } from '../src/sim/modes';
-import { clearNode, enterNode, finishTower, settleTower } from '../src/sim/tower';
-import { startStage, type Run } from '../src/sim/run';
-import { payClear } from '../src/sim/calReward';
 import { chestKind, openChest, rollChest, sumLoot } from '../src/sim/armyStars';
 import { afterFight, type AutoReplay } from '../src/sim/autoReplay';
-import { newStandRun, settleStand } from '../src/sim/stand';
 
 const classes = Object.values(TRAITS).filter((t) => t.kind === 'class').map((t) => t.id);
 const ready = (kind = 'knight', shards = 16): Meta => {
@@ -53,76 +47,6 @@ test('each army drops two or three kinds of its own, and the armies between them
   // (the owner's examples)
   assert.ok(ARMY_ORES.orcs.includes('blade') && ARMY_ORES.orcs.includes('vanguard'));
   assert.ok(ARMY_ORES.undead.includes('arcanist') && ARMY_ORES.undead.includes('assassin'));
-});
-
-test('each Calamity map drops its own kinds, all thirteen between them', () => {
-  assert.equal(REALM_ORES.length, CAL_MAPS);
-  for (const kinds of REALM_ORES) assert.ok(kinds.length >= 2 && kinds.length <= 3);
-  assert.deepEqual([...new Set(REALM_ORES.flat())].sort(), [...ORE_TRAITS].sort());
-  assert.deepEqual(realmOres(99), REALM_ORES[CAL_MAPS - 1]);
-});
-
-test('a calamity boss and mini-boss pay their map\'s kinds, the same for the same seed, more at a higher ascension', () => {
-  for (let map = 1; map <= CAL_MAPS; map++)
-    for (let seed = 1; seed <= 20; seed++) {
-      const a = bossOres(seed, map, 0);
-      assert.deepEqual(a, bossOres(seed, map, 0));
-      assert.ok(REALM_ORES[map - 1].includes(a.trait), `${map}: ${a.trait}`);
-      assert.equal(a.n, BOSS_ORES[map - 1]);
-      assert.ok(bossOres(seed, map, 10).n > a.n);
-      const e = eliteOres(seed, map, 9, 0);
-      assert.ok(REALM_ORES[map - 1].includes(e.trait));
-      assert.equal(e.n, ELITE_ORES);
-    }
-  assert.equal(ascOres(2, 0), 2);
-  assert.equal(ascOres(8, 10), 16);
-  // (every kind of a map comes up, over enough seeds)
-  for (let map = 1; map <= CAL_MAPS; map++) assert.equal(new Set(Array.from({ length: 60 }, (_, s) => bossOres(s, map, 0).trait)).size, REALM_ORES[map - 1].length);
-});
-
-test('a calamity\'s boss drops its ores on the run, the recap shows them, and the end pays them, a loss too', () => {
-  const r: Run = calamityRun(8, startedMeta(5), 'knight', 0);
-  const t = r.tower!;
-  const boss = t.map.find((n) => n.kind === 'boss')!;
-  const door = t.map.find((n) => n.next.includes(boss.id))!;
-  const chain: number[] = [];
-  for (let at: number | undefined = door.id; at !== undefined; at = t.map.find((n) => n.next.includes(at!) && n.row === t.map[at!].row - 1)?.id) chain.unshift(at);
-  for (const id of chain) if (!t.path.includes(id)) {
-    assert.equal(enterNode(r, id), true);
-    clearNode(r);
-  }
-  const before = (t.ores ?? []).length;
-  assert.equal(enterNode(r, boss.id), true);
-  finishTower(r, startStage(r), true);
-  const drop = t.ores!.at(-1)!;
-  assert.equal(t.ores!.length, before + 1);
-  assert.deepEqual(drop, bossOres(r.seed, 1, 0));
-  assert.ok(t.recaps?.at(-1)?.ores?.some((d) => d.trait === drop.trait) || t.recap?.ores?.some((d) => d.trait === drop.trait) || t.mapDone?.ores?.some((d) => d.trait === drop.trait));
-  // (the run falls later: it still pays what it won)
-  r.over = true;
-  const m = startedMeta(2);
-  const s = settleTower(m, r)!;
-  const want = sumOres(t.ores!);
-  assert.deepEqual(s.ores, want);
-  for (const d of want) assert.equal(oresOf(m, d.trait), d.n);
-  assert.equal(cachesOf(m), 0, 'no cache without a clear');
-  // (settled once)
-  settleTower(m, r);
-  for (const d of want) assert.equal(oresOf(m, d.trait), d.n);
-});
-
-test('a calamity clear pays a Rift Cache, opened on a hero\'s panel for its class\'s ores', () => {
-  const m = startedMeta(3);
-  const c = payClear(m, 9, 0);
-  assert.equal(c.cache, 1);
-  assert.equal(cachesOf(m), 1);
-  assert.equal(openCache(m, 'nobody'), null, 'a kind without a class opens nothing');
-  assert.equal(cachesOf(m), 1);
-  const d = openCache(m, 'cleric')!;
-  assert.deepEqual(d, { trait: 'warden', n: CACHE_ORES });
-  assert.equal(oresOf(m, 'warden'), CACHE_ORES);
-  assert.equal(cachesOf(m), 0);
-  assert.equal(openCache(m, 'cleric'), null, 'none left');
 });
 
 test('an army\'s boss waves now and then drop its ores, more often on its last boss and a harder tier; a field wave or a loss none', () => {
@@ -239,32 +163,7 @@ test('now and then a gold or Mythic chest holds a few of its army\'s ores; other
   assert.deepEqual(sumLoot([loot]).ores, [d]);
 });
 
-test('a Last Stand record pays a couple of ores for each tenth wave it passes for the first time', () => {
-  assert.deepEqual(standOres(1, 0, 9), []);
-  assert.equal(standOres(1, 0, 10).length, 1);
-  assert.equal(standOres(1, 0, 34).length, 3);
-  assert.equal(standOres(1, 12, 34).length, 2, 'the 20th and 30th');
-  assert.deepEqual(standOres(1, 40, 39), []);
-  for (const d of standOres(5, 0, 50)) assert.equal(d.n, STAND_ORES);
-  assert.deepEqual(standOres(5, 0, 50), standOres(5, 0, 50));
-  const m = startedMeta(2);
-  m.stand = 8;
-  const run = newStandRun(42, ['knight', 'samurai'], ['orcs'], m.stand);
-  run.over = true;
-  run.best = 21;
-  run.wave = 21;
-  const s = settleStand(m, run)!;
-  assert.equal(s.ores?.length, 2);
-  assert.equal(ORE_TRAITS.reduce((n, t) => n + oresOf(m, t), 0), 2 * STAND_ORES);
-  // (no record, no ores)
-  const again = newStandRun(43, ['knight'], ['orcs'], m.stand);
-  again.over = true;
-  again.best = 15;
-  again.wave = 15;
-  assert.equal(settleStand(m, again)!.ores, undefined);
-});
-
-test('saves: ores and caches are optional and read sane; a save from before is paid a cache a Calamity clear, up to five, once; awakened heroes keep their steps', () => {
+test('saves: ores and caches are optional and read sane; a save from before is paid a cache an old Calamity clear, up to five, once; awakened heroes keep their steps', () => {
   assert.deepEqual(readOres({ blade: 3, nope: 4, warden: -1, caster: 'x', guardian: 2.7 }), { blade: 3, guardian: 2 });
   assert.equal(readOres(null), undefined);
   assert.equal(readOres({}), undefined);

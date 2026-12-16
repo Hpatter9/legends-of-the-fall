@@ -97,18 +97,6 @@ export const GWEN_RETUNE: Readonly<Record<string, Retune>> = {
       "He says he'll settle it when he's done something worth toasting. So make him the best of a small field, ten times over, and I'll call it square. Don't tell him I offered.",
     ],
   },
-  cellarDoor: {
-    stars: 3,
-    length: 'long',
-    goal: { kind: 'standRoom', n: 3, held: true },
-    goals: [{ kind: 'holdLine', n: 3 }],
-    steps: ['Reach the chapel, holding on', 'Hold the line 3 times'],
-    text: 'Hold the line 3 times at the Last Stand, and reach the chapel having held on the way',
-    offer: [
-      'When I was a girl the keep fell back room by room, and my mother held the kitchen door with a ladle while the soldiers ran past.',
-      'The heroes up at the keep fall back the same way. Make them hold the room one wave longer, again and again, all the way to the chapel. For her.',
-    ],
-  },
   brothersPatrol: {
     stars: 3,
     length: 'long',
@@ -168,18 +156,6 @@ export const GWEN_RETUNE: Readonly<Record<string, Retune>> = {
     offer: ["The Iron Stag's lot used to say a boss is a door, and two of you can carry it if you keep your mouths shut and your great finishers in your pockets. They were very drunk when they said it, but I think about it."],
     going: 'Two to a door. No fireworks. Mind your fingers.',
     done: ['Carried it like a door, two of you, no fanfare. Those old drunks would have been proud and then fallen over. Your pay.'],
-  },
-  nightWatchKeep: {
-    stars: 3,
-    length: 'long',
-    goal: { kind: 'standRoom', n: 2, held: true },
-    goals: [{ kind: 'standWave', n: 18 }],
-    steps: ['Reach the library, holding on', 'Reach wave 18 of the Last Stand'],
-    text: 'Reach the library in a run of the Last Stand having held the line, and reach wave 18',
-    offer: [
-      "The keep's librarian drinks here. She says the books have been whispering since the courtyard fell last, and she'd like someone to go and tell them it's all right.",
-      'Hold the courtyard, hold the line, and keep going until the books can hear you properly. Eighteen waves should do it.',
-    ],
   },
   bardsWager: {
     stars: 3,
@@ -255,14 +231,6 @@ export const GWEN_RETUNE: Readonly<Record<string, Retune>> = {
     text: 'Beat the Gorgon Queen or the Minotaur Champion twice on Hard or harder, no hero falling',
     done: ['(The Landlord:) Rent recovered, and not one of yours so much as chipped. The clerk is thawing nicely. Your fee, from the tenants\' cupboard, which they will not miss as they are now in arrears to you.'],
   },
-  midnightRecital: {
-    stars: 4,
-    length: 'long',
-    goal: { kind: 'standRoom', n: 3, held: true },
-    goals: [{ kind: 'holdLine', n: 3 }, { kind: 'standWave', n: 20 }],
-    steps: ['Reach the chapel, holding on', 'Hold the line 3 times', 'Reach wave 20 of the Last Stand'],
-    text: 'Reach the chapel in the Last Stand having held the line, hold the line 3 times in all, and reach wave 20',
-  },
   missingTaxman: {
     stars: 2,
     length: 'short',
@@ -284,13 +252,5 @@ export const GWEN_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'wavesWon', n: 8, most: 2 },
     text: 'Win 8 waves with two heroes or fewer on the field',
     offer: ['SCARECROW NEEDED for the north field. Must stand still and look frightening. Two at most: the crows know when there\'s a crowd and they laugh. We will judge by how your smallest squads frighten the real enemy, eight times over.'],
-  },
-  bellRinger: {
-    stars: 5,
-    length: 'long',
-    goal: { kind: 'standRoom', n: 4, held: true },
-    goals: [{ kind: 'standWave', n: 30 }, { kind: 'holdLine', n: 3 }],
-    steps: ['Reach the throne room, holding on', 'Reach wave 30 of the Last Stand', 'Hold the line 3 times'],
-    text: 'Reach the throne room in the Last Stand having held the line, reach wave 30, and hold the line 3 times',
   },
 };

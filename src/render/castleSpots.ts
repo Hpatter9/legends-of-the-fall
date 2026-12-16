@@ -4,11 +4,12 @@
 // own pixels (the art's own pixels: the scene is drawn whole-number times bigger); `y` is a building's foot line, which the scene sorts by.
 
 import { buildLand, type Land } from './castleLand';
-// (the Armoury's repair cut and the Library's study, docs/notes/shop-books-gear.md)
-import { ARMOURY_REPAIR_CUT } from '../sim/wear';
+// (the Library's study, docs/notes/shop-books-gear.md)
 import { STUDY_CUT, studentCap } from '../sim/books';
 import { BUILDING_IDS, BUILDINGS, GOLD_PER_LEVEL, HP_PER_LEVEL, ATK_PER_LEVEL, MANA_PER_LEVEL, MOVE_PER_LEVEL, XP_PER_LEVEL, maxLevel, isRoomBuilding, siteName, siteTop, type BuildingId, type SiteId } from '../sim/castle';
 import { roomsOpenedAt, roomToast } from '../sim/rooms';
+import { KEPT_RELICS } from '../sim/keptRelics';
+import { reliquaryShards } from '../sim/keptCollection';
 
 /** How many looks a building has: 0 an empty plot, 1 small, 2 bigger, 3 grand. */
 export const STAGES = 4;
@@ -615,7 +616,8 @@ export function effectText(id: BuildingId, level: number): string {
     case 'barracks':
       return `+${Math.round(HP_PER_LEVEL * level * 100)}% hp for every hero`;
     case 'armoury':
-      return `+${Math.round(ATK_PER_LEVEL * level * 100)}% attack for every hero${level > 0 ? `; repairs ${Math.round(ARMOURY_REPAIR_CUT * Math.min(7, level) * 100)}% cheaper` : ''}`;
+      // (KEPT-RELICS: the Reliquary's relic shards from level 2)
+      return `+${Math.round(ATK_PER_LEVEL * level * 100)}% attack for every hero${KEPT_RELICS.on && reliquaryShards(level) ? `; +${reliquaryShards(level)} relic shard${reliquaryShards(level) > 1 ? 's' : ''} in every chest` : ''}`;
     case 'stable':
       return `heroes walk ${Math.round(MOVE_PER_LEVEL * level * 100)}% faster`;
     case 'library':
@@ -628,18 +630,19 @@ export function effectText(id: BuildingId, level: number): string {
 export const BLURB: Record<BuildingId, string> = {
   treasury: 'Gold in the vault: every run starts richer. Nobody tell the goat where the key is.',
   barracks: 'Beds and a training yard: your heroes are tougher. The beds are, reportedly, a bit short.',
-  armoury: 'Smiths and weapon racks: your heroes hit harder. The smiths ask that you stop returning them bent.',
-  mageTower: 'The king\'s own spires: mana comes quicker and spells hit harder. Mind the pigeons.',
+  armoury: KEPT_RELICS.on ? 'The keep\'s relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.' : 'Smiths and weapon racks: your heroes hit harder. The smiths ask that you stop returning them bent.',
+  mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught. Mind the pigeons.',
   stable: 'Horses and a farrier: your heroes cover the ground quicker. The horses have opinions on pay.',
   library: 'Shelves of old campaigns: every hero learns more from every fight. Duchess has eaten the index.',
 };
 
-/** A finished build's popup words (UI batch 1): the building and level raised, and what it gives (the Chapel opens the spellbook). */
+/** A finished build's popup words (UI batch 1): the building and level raised, and what it gives (the Chapel, its rooms for the fallen). */
 export function builtWords(site: SiteId, level: number): { title: string; level: string; gives: string } {
   // (DEPTH-BUILD: the Chapel has levels, and the room buildings give only rooms)
   if (site === 'chapel' || isRoomBuilding(site)) {
     const opened = roomsOpenedAt(site, level).map((r) => r.name);
-    const first = site === 'chapel' && level <= 1 ? 'The spellbook is open: study the ruler\'s spells.' : '';
+    // (CHAPEL-CARD: the King page is open from the start; the Chapel's own gift is its rooms, from level 2)
+    const first = site === 'chapel' && level <= 1 ? 'The Chapel stands: as it grows, its rooms keep watch over your fallen.' : '';
     const rooms = opened.length ? `Opens the ${opened.join(' and ')}.` : '';
     return { title: siteName(site), level: site === 'chapel' && level <= 1 ? 'built' : `level ${level} of ${siteTop(site)}`, gives: [first, rooms].filter(Boolean).join(' ') || 'Built.' };
   }

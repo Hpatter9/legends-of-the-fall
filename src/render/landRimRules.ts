@@ -133,6 +133,11 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'rocks', share: 0.1, scale: 0.9 },
     { name: 'standingStone', share: 0.05, scale: 0.7, ring: 1 },
     { name: 'darkRocks', share: 0.06, scale: 0.9 },
+    // (ART-WIRE-SMALL: the lands' own pieces, `land:` in `landPiecesData.ts`: a cairn, a wind-bent pine, mossy boulders, sheep)
+    { name: 'land:cairn', share: 0.05, scale: 0.6 },
+    { name: 'land:windPine', share: 0.08, scale: 0.8, ring: 1, sway: true },
+    { name: 'land:mossBoulder', share: 0.08, scale: 0.65 },
+    { name: 'land:sheep', share: 0.04, scale: 0.45 },
   ],
   // (the wood: great oaks and pines standing thick behind the board, ferns, a hollow log, toadstools)
   forest: [
@@ -144,6 +149,11 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'prop13', share: 0.08, scale: 0.9, ring: 0, sway: true },
     { name: 'prop5', share: 0.06, scale: 0.9, ring: 0 },
     { name: 'prop6', share: 0.05, scale: 0.85, ring: 0 },
+    { name: 'land:youngOak', share: 0.06, scale: 0.75, ring: 1, sway: true },
+    { name: 'land:ferns', share: 0.06, scale: 0.55, ring: 0, sway: true },
+    { name: 'land:bluebells', share: 0.04, scale: 0.5, ring: 0 },
+    { name: 'land:hollowLog', share: 0.04, scale: 0.6 },
+    { name: 'land:doe', share: 0.02, scale: 0.5, ring: 1 },
   ],
   // (the snows: white pines, drifts, bare trees, and a frozen fall now and then)
   snow: [
@@ -152,8 +162,11 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'snowyBush', share: 0.1, scale: 0.9 },
     { name: 'prop15', share: 0.12, scale: 0.9 },
     { name: 'bareTree', share: 0.08, scale: 0.9 },
-    { name: 'boulders', share: 0.08, scale: 0.8 },
+    { name: 'boulders', share: 0.04, scale: 0.8 },
     { name: 'landmarkD', share: 0.03, scale: 0.75, ring: 1 },
+    { name: 'land:snowDrift', share: 0.1, scale: 0.6 },
+    { name: 'land:iceBoulder', share: 0.06, scale: 0.6 },
+    { name: 'land:frozenTree', share: 0.06, scale: 0.8, ring: 1 },
   ],
   // (the dunes: red rock, dead thorn, old bones, a fallen column of something older)
   desert: [
@@ -164,16 +177,26 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'rocks', share: 0.08, scale: 0.9 },
     { name: 'prop4', share: 0.05, scale: 0.85 },
     { name: 'landmarkD', share: 0.03, scale: 0.7, ring: 1 },
+    { name: 'land:saguaro', share: 0.08, scale: 0.65 },
+    { name: 'land:barrelCactus', share: 0.06, scale: 0.5 },
+    { name: 'land:ribcage', share: 0.05, scale: 0.55 },
+    { name: 'land:duneCrest', share: 0.06, scale: 0.7 },
+    { name: 'land:statueHead', share: 0.03, scale: 0.6, ring: 1 },
+    { name: 'land:vulturePerch', share: 0.03, scale: 0.6, ring: 1 },
   ],
   // (the oasis: shade trees on the green, tents and jars of a caravan)
   oasis: [
     { name: 'pine1', share: 0.14, scale: 0.7, ring: 1, sway: true },
-    { name: 'prop2', share: 0.16, scale: 0.9, sway: true },
-    { name: 'prop3', share: 0.1, scale: 0.9, sway: true },
+    // (ART-WIRE-SMALL: date palms, where the hold sheet's acacia and olive stood in)
+    { name: 'land:datePalm', share: 0.16, scale: 0.8, sway: true },
+    { name: 'land:datePalmLean', share: 0.1, scale: 0.8, sway: true },
     { name: 'pine2', share: 0.1, scale: 0.9, sway: true },
+    { name: 'land:rockPool', share: 0.04, scale: 0.6 },
     { name: 'pavilionTent', share: 0.05, scale: 0.7, ring: 1 },
     { name: 'campTent', share: 0.04, scale: 0.7, ring: 1 },
+    { name: 'land:caravanTent', share: 0.05, scale: 0.7, ring: 1 },
     { name: 'prop1', share: 0.07, scale: 0.85, ring: 0 },
+    { name: 'land:waterJars', share: 0.06, scale: 0.5, ring: 0 },
   ],
   // (the meadows: long grass, a far copse, a well and a wood stack)
   plains: [
@@ -183,15 +206,30 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'woodpile', share: 0.04, scale: 0.75, ring: 1 },
     { name: 'well', share: 0.03, scale: 0.75, ring: 1 },
     { name: 'stump1', share: 0.05, scale: 0.9 },
+    // (ART-WIRE-SMALL: the meadows' own: wildflowers, hedgerows and a fence, haystacks, a windmill far off, a sheep)
+    { name: 'land:wildflowers', share: 0.08, scale: 0.55, ring: 0 },
+    { name: 'land:hedgeLR', share: 0.06, scale: 0.6, ring: 1 },
+    { name: 'land:fenceLR', share: 0.05, scale: 0.6, ring: 1 },
+    { name: 'land:haystack', share: 0.05, scale: 0.6, ring: 1 },
+    { name: 'land:haystackFork', share: 0.03, scale: 0.6, ring: 1 },
+    { name: 'land:windmill', share: 0.02, scale: 0.85, ring: 1 },
+    { name: 'land:sheep', share: 0.03, scale: 0.45 },
   ],
   // (the autumn wood: gold birches, red brush, logs and stumps)
   autumn: [
-    { name: 'prop13', share: 0.3, scale: 1, sway: true },
+    { name: 'prop13', share: 0.18, scale: 1, sway: true },
     { name: 'prop14', share: 0.16, scale: 0.95, sway: true },
     { name: 'fallenLog', share: 0.07, scale: 0.8 },
     { name: 'stump1', share: 0.06, scale: 0.9 },
     { name: 'woodpile', share: 0.04, scale: 0.75, ring: 1 },
     { name: 'prop9', share: 0.03, scale: 0.9, ring: 1 },
+    // (ART-WIRE-SMALL: red maples and yellow birches behind, leaf piles, a mossy log, mushrooms, a stag)
+    { name: 'land:maple', share: 0.12, scale: 0.8, ring: 1, sway: true },
+    { name: 'land:birch', share: 0.1, scale: 0.8, ring: 1, sway: true },
+    { name: 'land:leafPile', share: 0.06, scale: 0.5 },
+    { name: 'land:mossLog', share: 0.04, scale: 0.55 },
+    { name: 'land:mushroomLog', share: 0.03, scale: 0.5 },
+    { name: 'land:stag', share: 0.02, scale: 0.5, ring: 1 },
   ],
   // (the graveyard: headstones and crosses, an iron fence, dead trees, a mausoleum, lamps and mist)
   graveyard: [
@@ -204,6 +242,10 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'mausoleum', share: 0.04, scale: 0.7, ring: 1 },
     { name: 'prop10', share: 0.05, scale: 0.9, light: { colour: LIGHT_COLD, up: 34, reach: 1.4 } },
     { name: 'mist', share: 0.1, scale: 1.5, drift: true, dy: -2 },
+    { name: 'land:headstone', share: 0.08, scale: 0.5 },
+    { name: 'land:celticCross', share: 0.06, scale: 0.55 },
+    { name: 'land:rat', share: 0.02, scale: 0.4 },
+    { name: 'land:crowTree', share: 0.05, scale: 0.8, ring: 1 },
   ],
   // (the ruins: standing and fallen columns, broken walls under ivy, a statue)
   ruins: [
@@ -216,6 +258,11 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'ruinB', share: 0.05, scale: 0.6, ring: 1 },
     { name: 'prop7', share: 0.05, scale: 0.9 },
     { name: 'prop2', share: 0.08, scale: 0.85, sway: true },
+    { name: 'land:marbleColumn', share: 0.06, scale: 0.7 },
+    { name: 'land:columnStump', share: 0.06, scale: 0.6 },
+    { name: 'land:columnDrum', share: 0.05, scale: 0.55 },
+    { name: 'land:ivyArch', share: 0.03, scale: 0.75, ring: 1 },
+    { name: 'land:headlessStatue', share: 0.03, scale: 0.65, ring: 1 },
   ],
   // (the temple: a colonnade, braziers, banners, an altar and its bull)
   temple: [
@@ -226,6 +273,9 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'prop3', share: 0.1, scale: 0.95, ring: 1, sway: true },
     { name: 'landmarkC', share: 0.04, scale: 0.6, ring: 1 },
     { name: 'landmarkB', share: 0.03, scale: 0.6, ring: 1 },
+    { name: 'land:marbleColumn', share: 0.08, scale: 0.75 },
+    { name: 'land:templeBanner', share: 0.06, scale: 0.6, ring: 0, sway: true },
+    { name: 'land:altar', share: 0.03, scale: 0.6, ring: 1 },
   ],
   // (the shrine: blossom and wish trees, bamboo, stone lanterns, small gates, a fox)
   shrine: [
@@ -238,6 +288,11 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'prop6', share: 0.05, scale: 0.9 },
     { name: 'prop12', share: 0.05, scale: 0.9, ring: 1, sway: true },
     { name: 'landmarkA', share: 0.03, scale: 0.6, ring: 1 },
+    { name: 'land:cherryTree', share: 0.08, scale: 0.8, sway: true },
+    { name: 'land:stoneLantern', share: 0.06, scale: 0.6, light: { colour: LIGHT_LANTERN, up: 70, reach: 1.4 } },
+    { name: 'land:foxStatue', share: 0.03, scale: 0.55 },
+    { name: 'land:torii', share: 0.03, scale: 0.9, ring: 1 },
+    { name: 'land:lanternString', share: 0.03, scale: 0.75, ring: 1 },
   ],
   // (the war camp: a stake line at the board's edge; tents, banners, fires and a watchtower behind it)
   warcamp: [
@@ -249,6 +304,9 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'bonfire', share: 0.06, scale: 0.7, ring: 1, light: { colour: LIGHT_WARM, up: 20, reach: 1.8 } },
     { name: 'watchtower', share: 0.05, scale: 0.75, ring: 1 },
     { name: 'woodpile', share: 0.05, scale: 0.7, ring: 1 },
+    { name: 'land:warTentRed', share: 0.05, scale: 0.75, ring: 1 },
+    { name: 'land:warBanner', share: 0.05, scale: 0.7, ring: 1, sway: true },
+    { name: 'land:campfire', share: 0.04, scale: 0.6, ring: 1, light: { colour: LIGHT_WARM, up: 24, reach: 1.6 } },
   ],
   // (the ashlands: burnt and burning trees and spires of glowing rock on the black edge; vents smoking in the lava beyond)
   volcano: [
@@ -258,6 +316,9 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'prop9', share: 0.1, scale: 0.9, wet: false },
     { name: 'prop11', share: 0.05, scale: 0.9, wet: false },
     { name: 'landmarkD', share: 0.04, scale: 0.7, wet: false, light: { colour: LIGHT_LAVA, up: 30, reach: 1.8 } },
+    { name: 'land:charredTree', share: 0.06, scale: 0.8, wet: false },
+    { name: 'land:lavaVent', share: 0.05, scale: 0.6, wet: false, light: { colour: LIGHT_LAVA, up: 20, reach: 1.3 } },
+    { name: 'land:ashHeap', share: 0.06, scale: 0.6, wet: false },
     { name: 'waterProp13', share: 0.16, scale: 1, wet: true, drift: true, dy: -6 },
     { name: 'prop5', share: 0.1, scale: 0.8, wet: true },
   ],
@@ -269,6 +330,10 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'skullPile', share: 0.08, scale: 0.8 },
     { name: 'prop10', share: 0.1, scale: 0.9, light: { colour: LIGHT_COLD, up: 34, reach: 1.4 } },
     { name: 'wallDrift', share: 0.05, scale: 0.9 },
+    { name: 'land:cobwebPillar', share: 0.06, scale: 0.7 },
+    { name: 'land:sarcophagus', share: 0.05, scale: 0.6 },
+    { name: 'land:skullCandles', share: 0.05, scale: 0.5, light: { colour: LIGHT_WARM, up: 60, reach: 1.2 } },
+    { name: 'land:candelabra', share: 0.04, scale: 0.55, light: { colour: LIGHT_WARM, up: 80, reach: 1.3 } },
   ],
   // (the forge's wall tops: pipes and gauges, gears, a furnace, a crane, chains)
   forge: [
@@ -279,6 +344,10 @@ const PICKS: Partial<Record<Area, Pick[]>> = {
     { name: 'prop15', share: 0.08, scale: 0.9 },
     { name: 'landmarkA', share: 0.04, scale: 0.65, ring: 1, light: { colour: LIGHT_LAVA, up: 24, reach: 1.8 } },
     { name: 'waterProp13', share: 0.05, scale: 0.9, ring: 0 },
+    { name: 'land:anvil', share: 0.06, scale: 0.55 },
+    { name: 'land:chains', share: 0.04, scale: 0.6 },
+    { name: 'land:steamPipe', share: 0.05, scale: 0.6 },
+    { name: 'land:furnace', share: 0.04, scale: 0.65, light: { colour: LIGHT_WARM, up: 40, reach: 1.6 } },
   ],
 };
 
@@ -310,8 +379,12 @@ function piecesFor(area: Area, b: Board, u: number, v: number, ring: number, nea
       return [];
     }
     // trees standing in the water further out, reeds and lilies nearer the board, a sunken log, wisps and mist over it
-    if (ring >= 1 && r < 0.2) return [{ name: r2 < 0.5 ? 'gnarledTree' : 'weepingWillow', scale: r2 < 0.5 ? 0.62 : 0.8, dx: jx, dy: 6, sway: true }];
-    if (r < 0.38) return [{ name: 'reeds2', scale: 0.8, dx: jx, dy: 6, sway: true }];
+    // (ART-WIRE-SMALL: half of them the mire's own mangroves and moss-hung cypresses; a third of the reeds its cattails)
+    if (ring >= 1 && r < 0.2) {
+      const tree = r2 < 0.25 ? 'gnarledTree' : r2 < 0.5 ? 'weepingWillow' : r2 < 0.75 ? 'land:mangrove' : 'land:mossCypress';
+      return [{ name: tree, scale: tree === 'gnarledTree' ? 0.62 : 0.8, dx: jx, dy: 6, sway: true }];
+    }
+    if (r < 0.38) return [r2 < 0.33 ? { name: 'land:cattails', scale: 0.6, dx: jx, dy: 6, sway: true } : { name: 'reeds2', scale: 0.8, dx: jx, dy: 6, sway: true }];
     if (r < 0.54) return [{ name: 'waterFlowers', scale: 0.85, dx: jx, dy: 2 }];
     if (r < 0.64) return [{ name: 'waterPlants', scale: 0.85, dx: jx, dy: 4, sway: true }];
     if (r < 0.7) return [{ name: 'sunkenLog', scale: 0.85, dx: jx, dy: 4 }];
@@ -339,7 +412,7 @@ export const rimNames = (area: Area): string[] => (PICKS[area] ?? []).map((p) =>
  *  land beside it) and for a field too big to be a battlefield. */
 export function rimOf(b: Board): RimTile[] {
   const spec = RIMS[b.area];
-  if (!spec || b.w * b.d > 400 || b.tiles.some((t) => t.scene) || b.props?.length) return [];
+  if (!spec || b.w * b.d > 400 || b.tiles.some((t) => t.scene)) return [];
   const { w, d } = b;
   const salt = b.seed & 0xffff;
   const tiles: RimTile[] = [];
@@ -546,6 +619,8 @@ export const LAND_WASH: Partial<Record<Area, LandWash>> = {
   shrine: { colour: 0xc8a0ff, alpha: 0.05, mode: 'glow' },
 };
 export const WASH_MAX = 0.1;
+/** OWNER-LIST C: how far (world px) the sky's wash reaches above the board's far row, for the trees, rocks and set pieces standing there. */
+export const WASH_ABOVE = 140;
 export const washFor = (area: Area, weather: string): LandWash | null => (weather === 'night' || weather === 'fog' ? null : LAND_WASH[area] ?? null);
 
 /** The share of a wet land's lowest tiles with a puddle standing on them (looks only: to the rules it is plain ground), and whether a
@@ -564,3 +639,37 @@ export function darkTint(area: Area): number {
 }
 /** How far past the board's own tiles the dark layer reaches (tiles): the walls beyond are darkened by `darkTint` instead. */
 export const DARK_MARGIN = 1;
+
+/** OWNER-LIST C ("weird shade blocks"): where a board lies on the screen, for a layer laid over all of it (the dark of a dark land, the
+ *  sky's wash). `project` is the board's own projection (`at`, through its frame), the board's four corners `margin` tiles out are
+ *  taken at the height `top` and at the ground (`foot` px lower still): the box round all eight, and the outline round them (the board's
+ *  floor and its near sides). Every corner is taken, not two named ones: a section lying a quarter turn round puts other corners at
+ *  its left and right, and a box from two fixed corners shrank to a strip as wide as the board's length less its width, a block of
+ *  shade over one stripe of the board. Pure. */
+export function boardOutline(b: { w: number; d: number }, project: (u: number, v: number, h: number) => [number, number], margin: number, top: number, foot = 0): { x0: number; y0: number; x1: number; y1: number; shape: [number, number][] } {
+  const pts: [number, number][] = [];
+  for (const [u, v] of [[-margin, -margin], [b.w + margin, -margin], [b.w + margin, b.d + margin], [-margin, b.d + margin]] as const) {
+    pts.push(project(u, v, top));
+    const [x, y] = project(u, v, 0);
+    pts.push([x, y + foot]);
+  }
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), shape: hull(pts) };
+}
+
+/** The convex hull of some points, round the edge in order (Andrew's monotone chain). */
+function hull(pts: [number, number][]): [number, number][] {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list: [number, number][]) => {
+    const out: [number, number][] = [];
+    for (const q of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+      out.push(q);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(p), ...half([...p].reverse())];
+}

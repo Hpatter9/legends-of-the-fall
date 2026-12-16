@@ -51,7 +51,7 @@ test('text that is not JSON gives the defaults', () => {
   assert.deepEqual(parseSettings('42'), DEFAULTS);
 });
 
-test('Start over wipes every run in progress: the ordinary one and the spire and Calamity slots (a new game starts them all afresh)', () => {
+test('Start over wipes every run in progress: the ordinary one and every mode\'s slot (a new game starts them all afresh)', () => {
   for (const k of ['legends.meta', 'legends.run', ...Object.values(SLOT_KEYS)]) assert.ok(SAVE_KEYS.includes(k), k);
   assert.ok(!SAVE_KEYS.includes('legends.settings') && !SAVE_KEYS.includes('legends.sound'));
 });

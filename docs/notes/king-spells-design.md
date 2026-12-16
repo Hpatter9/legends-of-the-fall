@@ -9,7 +9,7 @@
 | Part | How it works now | Where |
 | --- | --- | --- |
 | Spells | 21 spells: Heal, Meteor, Haste (the starting three), Shield, Smite, Chain Lightning, Poison Cloud, Frost Nova, Rally, Earthquake, Resurrect, Cleanse, Blink, Hex, Light Lance, Renewal, Deep Freeze, Battle Cry, Bulwark, Call the Wolves, Meteor Shower | `src/sim/spells.ts` |
-| Earning | The Mage Tower teaches 12 (three a level, levels 1 to 4); six grand spells come from milestones (an army's clear, wave 15 of the Last Stand); a gold chest holds a scroll 30% of the time, a Mythic chest 60% | `spellSources.ts`, `spell-sources.md` |
+| Earning | The Mage Tower teaches 12 (three a level, levels 1 to 4); six grand spells come from milestones (an army's clear and the like); a gold chest holds a scroll 30% of the time, a Mythic chest 60% | `spellSources.ts`, `spell-sources.md` |
 | Choosing | The spellbook (the Spells tab's library, opened by building the Chapel for 200 crowns): three slots whose powers must add up to the budget, 9, plus 1 at Mage Tower 2 and 4. The starting three cost 8 | `spellbook.ts`, `castle.ts` |
 | Mana | Starts at 2, fills 0.5 a second (x1.12 a Mage Tower level, relics and traits on top), holds 10 at most | `fillMana` |
 | Casting | Tap an orb, then a tile (a 3x3 preview), or drag the orb onto the grid; Rally, Earthquake, Battle Cry and Bulwark cast on the tap. Each spell has a cost and a cooldown | `main.ts`, `fightHud.ts` |
@@ -123,7 +123,7 @@ through the same `castSpell`, it plays offline, upright only.
   or one elite), so Auto actually uses them.
 - **Balance:** damage spells scale with the party's level and tier like hero skills (a spell's power is a share of the level's yardstick, not a
   flat 110), so they no longer fade. Each school is measured with the bot so none falls more than 10% from the starting set in tries to clear;
-  then the armies, tiers, daily, Last Stand and Calamity are re-measured to the owner's pace (`army-curve.md`, `difficulty.md`), as
+  then the armies, tiers and daily are re-measured to the owner's pace (`army-curve.md`, `difficulty.md`), as
   SPELLS-RETUNE did, and only the knobs that move get turned.
 - **Art and sound:** eight Decree effects and about 14 new spell effects from the Pixel Effects atlas and the packs; the eight rulers'
   command pose (already in `rulerArt.ts`) and a voiced line each for the Decree; about 28 new rendered sounds; school badges in the

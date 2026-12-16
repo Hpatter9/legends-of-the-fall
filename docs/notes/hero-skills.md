@@ -40,7 +40,7 @@ animals' wolf), nothing loaded by URL (so no change to `FILES`: the wolf sheets 
 
 ## 1. Ultimates unlock at level 30
 
-`ULT_LEVEL` is 30 (it was 15), for all 45 heroes. A hero kind's lasting level goes to 100 and a run's own level (the spire, the Calamity) to 30, so a run's hero reaches it at the cap. The sheet and the
+`ULT_LEVEL` is 30 (it was 15), for all 45 heroes. A hero kind's lasting level goes to 100. The sheet and the
 codex say "Unlocks at level 30." (the codex now says it too; it did not), and a result screen's level-up chip says "Ultimate unlocked" when a hero crosses it.
 **Balance at level 30** (`npm run balance -- --heroes-only --hero-level 30 --hero-stage 39`; the test is `hero-balance-ultimates.test.ts`, moved to level 30, stage 39, where a team wins
 about two in five): every hero within 4 points of the average (spread 34.4% to 41.5%, average 37.9%). No `TUNE` number changed: the ultimates move the table so little that the old numbers still hold (at stage 38 the Time Witch was 4.2 out, from her skill and passive, and no meter speed moves her, so the test sits at stage 39).
@@ -165,9 +165,6 @@ dimming, a short slow motion and a camera push on the hero, and a banner ("Tier 
 
 - **After a hire** (the merge): `syncSprites` calls it for the sprite of a hero a merge has just made (it replaced `evolve()`), `quiet` outside a fight (no slow motion or camera push in the deploy view;
   the pillar, banner, flash and dimming still play).
-- **The Calamity's tier by level** (`claude/cal-roster`): call `promoteUnit(unit, grade, out)` from the sim (it swaps the tier skill and puts a `promote` event in `out`), or `window.__game.promoteHero(id, grade)`
-  from the page; the page plays any `promote` event it sees (`frame` in `main.ts`), rebuilding a sprite drawn at a lower grade first. The sim does not touch stats: whoever promotes sets them (`gradeBoost` does for a hero
-  placed at that grade).
 - The sound: a `merge` chime (tier 3 adds the holy chime and a sparkle), through `soundRules.ts`.
 
 ## What moved in balance
@@ -194,7 +191,7 @@ At **grade 2** (`--hero-grade 2 --hero-stage 10`, average 66%) the spread is 60%
 
 `test/tier-skills.test.ts` (every hero has two named tier skills; the modifiers merge into a copy; the Beastmaster's wolves; an echo; the Knight's ring; a promotion mid-fight; determinism),
 `test/combos.test.ts` (eight disjoint sets; the combo only with all five placed; the bar fills, the five cast, the move lands and empties the bar; each move does what it says; fallen members;
-determinism; the codex's seen list), `test/spectacle.test.ts` (every strip the effects play is in the atlas; a flash is at most 0.5 and 120 ms). `ultimates`, `calamity` and `hero-balance-ultimates` moved to level 30.
+determinism; the codex's seen list), `test/spectacle.test.ts` (every strip the effects play is in the atlas; a flash is at most 0.5 and 120 ms). `ultimates` and `hero-balance-ultimates` moved to level 30.
 `node tools/skills/shots.mjs` takes the screenshots (`docs/samples/hero-skills-*.png`, three phone sizes) and plays a full combo fight on a new save and a full fight on an old one with no page error.
 `npm run balance -- --heroes-only --hero-grade 3 --hero-stage 20` is the new grade flag; `node tools/tries/run.mjs army:tier:level:talents ...` prints the armies' tries.
 

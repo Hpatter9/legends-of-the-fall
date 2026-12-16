@@ -13,7 +13,7 @@ button:not([class]):not(#mute):not(#gear):not(#speed),
 button.small, button.pbPlate, button.pbSecondary,
 .omFoot button, button.omBack,
 #hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop, #gachaClose:not(.primary),
-:is(.asBack, .heroBack, .ulClose, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .stLeave, .stPause, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
   padding: 6px 15px; color: #f4ead2; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
@@ -22,12 +22,12 @@ button:not([class]):not(#mute):not(#gear):not(#speed):active:not(:disabled),
 button.small:active:not(:disabled), button.pbPlate:active:not(:disabled), button.pbSecondary:active:not(:disabled),
 .omFoot button:active:not(:disabled), button.omBack:active:not(:disabled),
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):active:not(:disabled),
-:is(.asBack, .heroBack, .ulClose, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .stLeave, .stPause, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; background: none; box-shadow: none; transform: translateY(1px);
 }
 button:not([class]):not(#mute):not(#gear):not(#speed):disabled, button.small:disabled, button.pbPlate:disabled, .omFoot button:disabled,
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):disabled,
-:is(.asBack, .heroBack, .ulClose, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .stLeave, .stPause, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
   border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4;
 }
 button.primary, button.pbPrimary, .omFoot button.omPrimary, .omFoot button.primary {
@@ -41,13 +41,13 @@ button.primary:active:not(:disabled), button.pbPrimary:active:not(:disabled), .o
 button.primary:disabled, button.pbPrimary:disabled, .omFoot button.primary:disabled {
   border-image: url(ui/buttons/plate-primary-off.webp) var(--plate-primary-slice) / var(--pbw, var(--plate-primary-width)) / 0 stretch; opacity: 1; color: #c4bdab; text-shadow: 0 1px 2px #000;
 }
-button.danger, button.primary.danger, button.btnDanger, button.pbDanger, #askYes {
+button.danger, button.primary.danger, button.btnDanger, button.pbDanger, #askYes, .omFoot button.omDanger {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-danger.webp) var(--plate-danger-slice) / var(--plate-danger-width) / 0 stretch;
   padding: 6px 15px; color: #ffefe9; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
 }
-:is(button.danger, button.btnDanger, button.pbDanger, #askYes):active:not(:disabled) { border-image: url(ui/buttons/plate-danger-down.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; background: none; transform: translateY(1px); }
-:is(button.danger, button.btnDanger, button.pbDanger, #askYes):disabled { border-image: url(ui/buttons/plate-danger-off.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; opacity: 1; }
+:is(button.danger, button.btnDanger, button.pbDanger, #askYes, .omFoot button.omDanger):active:not(:disabled) { border-image: url(ui/buttons/plate-danger-down.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; background: none; transform: translateY(1px); }
+:is(button.danger, button.btnDanger, button.pbDanger, #askYes, .omFoot button.omDanger):disabled { border-image: url(ui/buttons/plate-danger-off.webp) var(--plate-danger-slice) / var(--pbw, var(--plate-danger-width)) / 0 stretch; opacity: 1; }
 /* (the old sweep of light over the gold buttons belonged to the drawn frame: the painted plate has its own shine) */
 button.primary::after, button.pbPrimary::after { content: none; }
 .pbPlate { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
@@ -209,18 +209,16 @@ button.primary::after, button.pbPrimary::after { content: none; }
 body[data-phase='deploy'] #top button:not(#mute):not(#gear):not(#speed),
 body[data-phase='deploy'] #buttons button,
 body[data-phase='deploy'] #buttons button:not(#fight),
-body[data-phase='deploy'] #benchWrap #mergeAll,
-body[data-phase='deploy'] #formBtn,
-#runeBench .rbBtn {
+body[data-phase='deploy'] #traitLine #mergeAll,
+body[data-phase='deploy'] #formBtn {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   --pbw: 12px 14px; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch;
   color: #f4ead2; text-shadow: 0 1px 2px #000;
 }
-:is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #benchWrap #mergeAll, body[data-phase='deploy'] #formBtn, #runeBench .rbBtn):active:not(:disabled) {
+:is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #traitLine #mergeAll, body[data-phase='deploy'] #formBtn):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; filter: none; transform: translateY(1px);
 }
-:is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #formBtn, #runeBench .rbBtn):disabled,
-#runeBench .rbBtn.locked { border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4; }
+:is(body[data-phase='deploy'] #buttons button, body[data-phase='deploy'] #formBtn):disabled { border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4; }
 body[data-phase='deploy'] #buttons #fight, #buttons #fight {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; min-height: 52px;
   --pbw: 16px 18px; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch;
@@ -233,12 +231,10 @@ body[data-phase='deploy'] #buttons #fight::before { background-image: url(ui/but
 body[data-phase='deploy'] #buttons #summon::before { background-image: url(ui/buttons/hire.webp); }
 body[data-phase='deploy'] #buttons #auto::before { background-image: url(ui/buttons/auto-place.webp); }
 body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/buttons/home.webp); }
-#benchWrap #mergeAll::before, #runeBench .rbBtn::before, #formBtn::before {
+#traitLine #mergeAll::before, #formBtn::before {
   content: ''; display: inline-block; flex: none; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: center / contain no-repeat;
 }
-#benchWrap #mergeAll::before, #runeBench .rbMerge::before { background-image: url(ui/buttons/auto-merge.webp); }
-#runeBench .rbAuto::before { background-image: url(ui/buttons/auto-place.webp); }
-#runeBench .rbSatchel::before { background-image: url(ui/buttons/satchel.webp); }
+#traitLine #mergeAll::before { background-image: url(ui/buttons/auto-merge.webp); }
 #formBtn::before { background-image: url(ui/buttons/formations.webp); }
 #ptSuggest::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/auto-pick.webp) center / contain no-repeat; }
 #ptGo::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(ui/buttons/march.webp) center / contain no-repeat; }
@@ -264,9 +260,7 @@ body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/b
 #gachaClose::before, #asumOk::before { background-image: url(ui/buttons/return.webp); }
 /* (March to battle: the painted march-to-battle medallion in place of the plain march one) */
 #ptGo::before { background-image: url(ui/buttons/march-battle.webp); }
-/* (the Calamity's map and the Sanctuary: Return home, the painted cross; the altar's help, the painted info glyph) */
-.dmClose { font-size: 0 !important; color: transparent; background: #12241b url(ui/buttons/g-cross.webp) center / 32px 32px no-repeat; }
-#towerMap .dmAltarVeil .riftAltar .altarInfo { font-size: 0; color: transparent; background: #0b1d14e6 url(ui/buttons/g-info.webp) center / 34px 34px no-repeat; }
+
 /* (the party's satchel: one remedy fewer or more, the painted minus and plus) */
 .ptRemedy .ptStep { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 36px; padding: 0 6px;
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
@@ -298,43 +292,25 @@ body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/b
 }
 .asTier.on { border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch; background: none; box-shadow: none; }
 .asTier.shut { border-image: url(ui/buttons/plate-choice-locked.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch; }
-/* (ARMIES-SWIPE: the two arrows are the painted chevron orbs, one the mirror of the other, the same size on both sides and centred on
-   the army's card (`.asStage`). A press sinks and lights the orb; at the first and last army the arrow that leads nowhere is dimmed.
-   The War Room's own sheet once gave them a box and a background of its own, which hid the left one's orb: these rules name the room
-   too, so they win) */
-.asArrow, .wrBody .asArrow {
-  position: absolute; top: 50%; z-index: 301; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: -22px 0 0; padding: 0;
-  border: 0; border-image: none; border-radius: 50%; background: url(ui/buttons/g-back.webp) center / contain no-repeat; box-shadow: none;
-  font-size: 0; color: transparent; filter: drop-shadow(0 2px 3px #000c); transition: opacity 0.15s;
-}
-.asArrow.left, .wrBody .asArrow.left { left: 8px; }
-.asArrow.right, .wrBody .asArrow.right { right: 8px; background-image: url(ui/buttons/g-right.webp); }
 /* (a pressed button's own rule sets a whole background, which would take the orb away: the press names its picture again) */
-.wrBody .asArrow:active:not(:disabled) { transform: scale(0.88); padding: 0; background: url(ui/buttons/g-back.webp) center / contain no-repeat; filter: brightness(1.3) drop-shadow(0 1px 1px #000c); }
-.wrBody .asArrow.right:active:not(:disabled) { background-image: url(ui/buttons/g-right.webp); }
-.wrBody .asArrow:disabled { opacity: 0.32; filter: grayscale(1) drop-shadow(0 2px 3px #000c); }
-@media (prefers-reduced-motion: reduce) { .wrBody .asArrow:active:not(:disabled) { transform: none; } .asArrow, .wrBody .asArrow { transition: none; } }
 button.asFight.primary::before {
   content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(ui/buttons/fight.webp) center / contain no-repeat;
 }
 .asCont::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/continue.webp) center / contain no-repeat; }
-.asBack, .heroBack, .ulClose, .twCloseBtn, .shopClose, .qlShut, .ecnShut { white-space: nowrap; }
+.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut { white-space: nowrap; }
 
 /* --------------------------------------------------------------------------
    8. THE FIGHT HUD: the spell orbs in the painted rings (gold, lit while armed, bronze while it cannot be paid), the mana's drop, the
       auto-cast medallion (lit when on), the ultimate's mark on a ready row, the formation shapes, Stop.
    -------------------------------------------------------------------------- */
-body[data-phase='fight'] #hudSpells #spellCards .spell,
-#stand .stOrbs .stSpell {
+body[data-phase='fight'] #hudSpells #spellCards .spell {
   background: url(ui/buttons/orb-gold.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat;
 }
-body[data-phase='fight'] #hudSpells #spellCards .spell.armed,
-#stand .stOrbs .stSpell.armed {
+body[data-phase='fight'] #hudSpells #spellCards .spell.armed {
   background: url(ui/buttons/orb-lit.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat;
   box-shadow: none; filter: drop-shadow(0 0 6px #f5cf6a);
 }
-body[data-phase='fight'] #hudSpells #spellCards .spell.dim,
-#stand .stOrbs .stSpell.dim {
+body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
   background: url(ui/buttons/orb-bronze.webp) center / 100% 100% no-repeat, url(ui/combat-orb.png) center / 84% 84% no-repeat;
 }
 #hudSpells #mana::before, #mana::before {
@@ -403,11 +379,11 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim,
 }
 .hsTab.on { border-image: url(ui/buttons/tabplate-lit.webp) var(--tabplate-slice) / 10px 8px 5px 8px / 0 stretch; background: none; }
 .hsTabIco.pb { width: 32px; height: 32px; background-size: contain; background-position: center; border-radius: 0; }
-.hsHead .hsBack, #settingsBody .setBack {
+.hsHead .hsBack, #settings .setBack {
   border: 1px solid transparent; font: 700 15px var(--body); padding: 6px 14px; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
 }
-.hsHead .hsBack:active, #settingsBody .setBack:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch; }
+.hsHead .hsBack:active, #settings .setBack:active { border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch; }
 
 /* --------------------------------------------------------------------------
    10. SETTINGS: its menu rows on the choice plates with the painted chevron, its On/Off toggles the painted switch, its pairs the choice
@@ -455,81 +431,8 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim,
 .ptOrders::before { content: ''; display: inline-block; width: 26px; height: 26px; margin-right: 5px; vertical-align: middle; background: url(ui/buttons/march-orders.webp) center / contain no-repeat; }
 
 /* --------------------------------------------------------------------------
-   12. THE RUNE BENCH AND ITS PULL BAR (RUNE-BENCH-LOOK, docs/notes/rune-bench-look.md): the owner's ask, "Change the look of the pull bar
-       and the rune bench. They seem lacking and too code drawn." The bar is a painted plaque standing on end, the painted chevron the way
-       it goes, its merges ready on the painted count seal (the plaque warms and shimmers while there are any); the rune side is a tray in
-       the plaque's wood and brass, its tiles the choice plates with each stone in a painted ring socket (bronze, gold when its twin is in
-       the bag), its name on the lit tab plate, Merge all on the amber plate, the locked Auto with the painted lock medallion. The tray's
-       own paintings (docs/notes/rune-bench-art-prompts.md) drop in over these by file name when they come (tools/rune-bench/import-art.py).
+   12. (RUNE-FLOAT took the rune bench and its pull bar away: the runes float over the bar, runeFloat.css.)
    -------------------------------------------------------------------------- */
-#benchGrip, #benchGrip:active:not(:disabled) {
-  border: 1px solid transparent; border-radius: 0; background: none; padding: 20px 0 6px; min-height: 0; color: #f3e3b8; text-shadow: 0 1px 2px #000;
-  --pbw: 8px 7px; border-image: url(ui/buttons/plaque.webp) var(--plaque-slice) / var(--pbw) / 0 stretch;
-  box-shadow: none; filter: drop-shadow(-2px 0 5px rgb(0 0 0 / .6)); transform: translateY(-50%);
-}
-#benchView.pulling #benchGrip { border-image: url(ui/buttons/plaque-ready.webp) var(--plaque-slice) / var(--pbw) / 0 stretch; box-shadow: none; filter: drop-shadow(0 0 8px rgb(255 214 110 / .75)); }
-#benchGrip .gripRidges { display: none; }
-#benchGrip .gripArrow { width: 20px; height: 20px; flex: none; font-size: 0; color: transparent; background: url(ui/buttons/g-back.webp) center / contain no-repeat; filter: drop-shadow(0 1px 1px #000a); }
-#benchGrip[aria-pressed='true'] .gripArrow { background-image: url(ui/buttons/g-right.webp); }
-#benchGrip .gripWord { font: 700 10px/1 var(--body); letter-spacing: .08em; color: #f5e4ba; }
-#benchGrip #gripBadge {
-  top: -9px; width: 24px; min-width: 24px; height: 24px; padding: 0; border-radius: 50%; box-shadow: none; text-align: center;
-  background: url(ui/buttons/badge-count.webp) center / contain no-repeat; color: #fff; font: 700 11px/24px var(--body); text-shadow: 0 1px 1px #000;
-}
-/* (merges ready: the plaque breathes a warm glow and a glint runs down it, as the painted scenes' embers do) */
-#benchGrip:has(#gripBadge:not([hidden])) { animation: rbGripGlow 2.4s ease-in-out infinite; }
-#benchGrip:has(#gripBadge:not([hidden]))::after {
-  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none; mix-blend-mode: screen;
-  background: linear-gradient(180deg, transparent, rgb(255 226 150 / .45), transparent); animation: rbGlint 2.4s ease-in-out infinite;
-}
-@keyframes rbGripGlow { 50% { filter: drop-shadow(-2px 0 5px rgb(0 0 0 / .6)) drop-shadow(0 0 7px rgb(255 205 110 / .7)); } }
-@keyframes rbGlint { 0% { transform: translateY(-40%); opacity: 0; } 30% { opacity: 1; } 60%, 100% { transform: translateY(260%); opacity: 0; } }
-
-/* the tray: the plaque's wood and brass round the tiles, over the ornate menu's well */
-#runeBench .rbGrid {
-  border: 1px solid transparent; --pbw: 9px 10px; border-image: url(ui/buttons/plaque.webp) var(--plaque-slice) / var(--pbw) / 0 stretch;
-  padding: 5px 6px; gap: 4px; box-shadow: var(--ornate-well), 0 3px 6px #0008;
-}
-#runeBench .rbHead { gap: 4px; }
-#runeBench .rbTitle {
-  flex: 1 1 auto !important; min-width: 0; padding: 7px 6px 4px; text-align: center; border: 1px solid transparent; color: #ffe7a8 !important; font: 700 12px/1.1 var(--body);
-  --pbw: 9px 8px 5px 8px; border-image: url(ui/buttons/tabplate-lit.webp) var(--tabplate-slice) / var(--pbw) / 0 stretch; text-shadow: 0 1px 2px #000;
-}
-#runeBench .rbHead .rbBtn { --pbw: 10px 10px; padding: 2px 4px; }
-/* (Satchel is its painted satchel alone, the word kept for a reader, so the bench's name has the room at 360 wide) */
-#runeBench .rbHead .rbSatchel { font-size: 0; padding: 2px 6px; }
-#runeBench .rbHead .rbSatchel::before { margin-right: 0; }
-#runeBench .rbMerge:not(:disabled) {
-  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; color: #fff7e2; text-shadow: 0 1px 2px #2a1600, 0 0 5px #2a1600; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch;
-}
-#runeBench .rbMerge:active:not(:disabled) { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; }
-#runeBench .rbAuto.locked::before { content: none; }
-#runeBench .rbAuto .rbLock { width: 24px; height: 24px; margin-right: 3px; vertical-align: middle; filter: saturate(.7) drop-shadow(0 1px 1px #000a); }
-
-/* the tiles: a choice plate each, the stone in a painted ring socket */
-#runeBench .rbTile {
-  isolation: isolate; height: 52px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; outline: none; padding: 1px 2px 3px;
-  --pbw: 7px 8px; border-image: url(ui/buttons/plate-choice.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch;
-}
-#runeBench .rbTile .rnStone.rn-big::before {
-  content: ''; position: absolute; inset: -5px; z-index: -1; border-radius: 50%; background: url(ui/buttons/orb-bronze.webp) center / contain no-repeat;
-}
-#runeBench .rbTile.ready .rnStone.rn-big::before { background-image: url(ui/buttons/orb-gold.webp); }
-#runeBench .rbTile small { color: #e9dcbc; text-shadow: 0 1px 1px #000; }
-#runeBench .rbTile .rnStone.twin:not(.empty) { box-shadow: none; filter: drop-shadow(0 0 5px #ffd24a); }
-#runeBench .rbTile .rnStone .rnTwin { width: 18px; height: 18px; padding: 0; top: -7px; right: -11px; border-radius: 50%; background: url(ui/buttons/badge-count.webp) center / contain no-repeat; color: #fff; font: 700 9px/18px var(--body); text-align: center; text-shadow: 0 1px 1px #000; }
-#runeBench .rbTile.empty { opacity: 1; border-image: url(ui/buttons/plate-choice-locked.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch; }
-#runeBench .rbTile.empty .rnStone.rn-big { width: 30px; height: 30px; margin: 6px; transform: none; border: 0; border-radius: 50%; box-shadow: none; background: url(ui/buttons/orb-bronze.webp) center / contain no-repeat; opacity: .5; filter: grayscale(.5); }
-#runeBench .rbTile.sel { outline: none; border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch; box-shadow: none; filter: drop-shadow(0 0 6px #e8c66acc); }
-#runeBench .rbTile.ready { outline: none; }
-#runeBench .rbTile.mergeCan { outline: none; border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch; animation: rbCan 1.4s ease-in-out infinite; }
-#runeBench .rbTile.mergeHot { outline: none; border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--pbw) / 0 stretch; transform: scale(1.06); box-shadow: none; filter: drop-shadow(0 0 9px rgb(var(--e8-rgb) / .95)) brightness(1.12); animation: none; }
-@keyframes rbCan { 50% { filter: drop-shadow(0 0 7px rgb(255 214 110 / .85)) brightness(1.1); } }
-@media (prefers-reduced-motion: reduce) {
-  #benchGrip:has(#gripBadge:not([hidden])), #runeBench .rbTile.mergeCan { animation: none; }
-  #benchGrip:has(#gripBadge:not([hidden]))::after { content: none; }
-  #runeBench .rbTile.mergeHot { transform: none; }
-}
 
 /* FIRST-HOUR: the hero sheet's strip of the company. A plaque's side padding left 31px for a name, so "Kwame" and "Natsu" were cut to
    "Kwa…" and "Nat…" while the selected one fitted: the unselected plaques keep a narrower gutter, clear of the frame. */
@@ -556,8 +459,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim,
   border-image: url(ui/buttons/plate-primary-off.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch; background: none; filter: none; opacity: 1;
 }
 
-/* FIRST-FIVE (the release audit's tap targets): the codex's Claim (32 px) and its tabs (30 px), and the rune bench's Merge all, Auto runes
-   and Satchel (30 px) stand 44 px tall, the tap floor every other control keeps. */
+/* FIRST-FIVE (the release audit's tap targets): the codex's Claim (32 px) and its tabs (30 px) stand 44 px tall, the tap floor every other
+   control keeps. */
 .cxReward button, .cxTabs .cxTab { min-height: 44px; }
-#runeBench .rbHead .rbBtn { min-height: 44px; }
-#runeBench .rbHead .rbSatchel { min-width: 44px; }

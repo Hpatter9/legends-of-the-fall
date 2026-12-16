@@ -1,5 +1,5 @@
 // MENU-GLITCH scan (docs/notes/menu-glitch.md): drives the real page through every menu change it can reach (the home tabs, every
-// sheet, card and panel opened and shut, into a fight and the Calamity and back, a defeat's recap) with the CPU slowed like a phone's,
+// sheet, card and panel opened and shut, into a fight and back, a defeat's recap) with the CPU slowed like a phone's,
 // records every frame the browser composites across each change (a CDP screencast), and reports the glitch frames:
 //   blank  a frame that is mostly one flat colour (an empty or black page) where neither the screen before nor the one after is;
 //   bounce a frame that differs a lot from the one before it, then the picture goes back to how it was within three frames (a panel
@@ -34,7 +34,7 @@ const only = flag('only', '');
 const keep = flag('keep', '');
 const outDir = 'docs/samples';
 const url = `http://127.0.0.1:${port}`;
-const TIPS = 'home,deploy,fight,mana,skill,summon,crowns,calamity,tower,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay,party'.split(',');
+const TIPS = 'home,deploy,fight,mana,skill,summon,crowns,talents,castle,spellbook,stash,equipment,recycle,retry,autoReplay,party'.split(',');
 
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 // (the frames are read in a second, unthrottled page: each decoded to a small grey picture of 8x8 blocks)
@@ -269,7 +269,7 @@ await page.evaluate(() => {
   const g = window.__game;
   g.meta.armies.orcs = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1, 4: 1 } };
   g.meta.armies.undead = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } };
-  g.meta.opened = ['castle', 'calamity', 'tower'];
+  g.meta.opened = ['castle'];
   g.meta.crowns = 1500;
   g.meta.scenes = ['opening'];
   localStorage.setItem('legends.meta', JSON.stringify(g.meta));
@@ -356,7 +356,6 @@ const home = async () => {
     document.getElementById('stall')?.remove();
     document.querySelector('.ecnLayer')?.remove();
     document.querySelector('.ulBack')?.remove();
-    document.querySelector('.cvPick')?.remove();
     document.querySelector('.qcWrap')?.remove();
     window.__game.home.open();
   });
@@ -427,8 +426,7 @@ const CHANGES = [
   ['tab-castle-spells', () => tap(tabBtn(4)), () => tap(tabBtn(5))],
   ['tab-spells-battle', () => tap(tabBtn(5)), () => tap(tabBtn(3))],
   ['tab-battle-castle', home, () => tap(tabBtn(4))],
-  ['roster-open', async () => { await home(); await tap(tabBtn(2)); }, () => page.evaluate(() => window.__game.home.openRoster())],
-  ['roster-hero', null, () => tap('#hmSheetBox .hcard, #hmSheetBox button.hero, #hmSheetBox [data-kind]')],
+  ['hero-open', async () => { await home(); await tap(tabBtn(2)); }, () => page.evaluate(() => { const g = window.__game; g.home.openSheet(g.meta.unlocked[0]); })],
   ['hero-tab-2', null, () => tap('#hmSheetBox [role=tab]:nth-child(2), #hmSheetBox .hsTabs button:nth-child(2)')],
   ['hero-tab-3', null, () => tap('#hmSheetBox [role=tab]:nth-child(3), #hmSheetBox .hsTabs button:nth-child(3)')],
   ['hero-back', null, () => page.evaluate(() => window.__game.home.closeSheet())],
@@ -447,14 +445,11 @@ const CHANGES = [
   ['achievements-close', null, () => tap('#hmSubBack')],
   ['settings-open', home, () => tap('#hmGear')],
   ['settings-close', null, () => tap('#settingsClose')],
-  ['upgrades-open', async () => { await home(); await tap(tabBtn(2)); }, () => page.evaluate(() => window.__game.home.hooks && document.querySelector('.tvUpgrades, #tvUpgrades')?.click())],
   ['armies-open', home, () => tap('#hmBattle')],
   ['armies-close', null, () => page.evaluate(() => window.__game.home.show('battle'))],
   ['party-open', home, () => tap('#hmParty')],
   ['party-back', null, () => page.evaluate(() => document.querySelector('#party .ptBack, #ptBack')?.click())],
   ['fight-enter', async () => { await home(); await page.evaluate(() => { const h = window.__game.home; h.go(() => h.hooks.onArmy('orcs', 0)); }); await page.waitForTimeout(900); }, () => tap('#ptGo'), 2200],
-  ['calamity-enter', home, () => page.evaluate(() => window.__game.home.enterCalamity()), 2200],
-  ['calamity-back', null, () => tap('.cvPick button:text-is("Back")')],
   ['camp-hero-tap', () => findSpot(3), tapSpot],
   ['camp-sheet-close', null, () => page.evaluate(() => window.__game.home.closeSheet())],
   ['tavern-tap', () => findSpot(2), tapSpot],

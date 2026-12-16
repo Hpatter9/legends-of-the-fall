@@ -6,7 +6,7 @@ current health, mana, stamina, exp, damage dealt, health, taken and anything els
 
 ## How it plays
 
-In a fight (army waves, the daily, the Calamity's maps; the Last Stand by its rows):
+In a fight (army waves, the daily):
 
 - **A tap on one of your heroes on the board** picks them. The hero rows (portraits, bars, skill chips) give way to the hero's stats panel,
   in the same place and at the rows' own height, so the board above neither moves nor loses more of itself. The tap is forgiving: it takes
@@ -25,7 +25,7 @@ In a fight (army waves, the daily, the Calamity's maps; the Last Stand by its ro
 - **Head:** the painted face, name, level, rank (when above 0), grade stars and awakening; the ultimate's charge as a small pearl bar ("Ult
   70%", "Ult Ready", "Ult at Lv 30").
 - **Bars with numbers:** health; mana or stamina; a shield, with its time left, when one is up; XP into the level and what the next needs (from
-  the save; left out in a run with levels of its own, the Calamity and the Last Stand).
+  the save).
 - **This fight:** damage dealt, damage taken, healing done, kills and skills cast (the fight's tally, `fightStats.ts`, which now counts casts:
   a summon's cast counts for its caller, a foe's for no one).
 - **Effects:** every ailment (burning, poisoned with its stacks, frozen, bleeding, chilled, shocked, stunned, weakened, cursed, silenced,
@@ -78,7 +78,7 @@ field and the camera goes to it.
   marks), `effectsOf` and `AILMENT_WORDS` (the effects), `liveOf` (the whole panel), `leftWords`, `shortNum`.
 - `src/heroLive.ts`: `HeroLivePanel`, the panel (`fhLive`, its parts `fhl*` in `fightHud.css`), each part written only when its words change.
 - `src/fightHud.ts`: `pick`, the opening numbers (`base`), the panel in the rows' place; `main.ts` (`heroAtTap`, the board's tap in
-  `dragEnd`, `statOf`, `xpOf`, the sprites' `picked`); `standView.ts` (the ring); `render/unitView.ts` (`picked`: the ring and chevron).
+  `dragEnd`, `statOf`, `xpOf`, the sprites' `picked`); `render/unitView.ts` (`picked`: the ring and chevron).
 - `src/sim/fightStats.ts`: `HeroStat.casts`.
 - `test/hero-live-stats.test.ts`; `tools/hero-live-stats/shots.mjs` (the ordinary fight's pictures and the cost) and `assault.mjs` (the
   Assault's), writing `docs/samples/hero-live-*.png`.

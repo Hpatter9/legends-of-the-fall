@@ -15,7 +15,7 @@ export interface SummonLook {
   alpha?: number;
 }
 
-/** Every summon kind a hero calls up, its sheet, size and caller. The Duchess and the Last Stand's king are not called up, so they keep their own art. */
+/** Every summon kind a hero calls up, its sheet, size and caller. The Duchess and the ruler are not called up, so they keep their own art. */
 export const SUMMON_LOOKS: Readonly<Record<string, SummonLook>> = {
   // (the game's own wolves, ROUND2-WIRE: a grey wolf, silver at tier 3; the dire wolf a great black one)
   wolf: { sheets: ['summon_wolf', 'summon_wolf', 'summon_wolf_white'], scale: 0.45, caller: 'beastmaster' },

@@ -1,11 +1,10 @@
 // Remedies (SEVEN-SLOT GEAR batch 6, docs/notes/gear-runes-design.md section 8): lasting things bought with crowns, carried into a run in
-// the satchel and used between waves (in the spire and the Calamity, between fights) to heal the wounds a hero carries (`wounds.ts`,
+// the satchel and used between waves to heal the wounds a hero carries (`wounds.ts`,
 // `health.ts`). A run takes up to five, at most one Elixir; the unused come home. Auto may use them only when the switch is on (off by
 // default, the owner's answer to question 6): before a wave it heals any hero under half with the cheapest remedy that brings it to three
-// quarters, keeps the Phoenix Ash and the Elixir for a boss wave, and never buys. The Alchemist's Sash and the Pilgrim's Cord make remedies
-// heal more on their wearer. Pure rules: no Pixi, no DOM, no randomness.
+// quarters, keeps the Phoenix Ash and the Elixir for a boss wave, and never buys. (The Alchemist's Sash and the Pilgrim's Cord, which made
+// remedies heal more on their wearer, went with the gear: KEPT-RELICS 5.) Pure rules: no Pixi, no DOM, no randomness.
 
-import { EQUIP_SLOTS, wornIn } from './equipment';
 import { hpShare, setShare } from './health';
 import type { Meta } from './meta';
 import type { Run } from './run';
@@ -43,41 +42,20 @@ export const REMEDY_SELL = 0.2;
 const BOSS_ONLY: ReadonlySet<RemedyId> = new Set(['phoenix', 'elixir']);
 
 type Bag = Partial<Record<RemedyId, number>>;
-const count = (b: Bag | undefined): number => REMEDY_IDS.reduce((n, id) => n + (b?.[id] ?? 0), 0);
-
-/** How much more a remedy heals a hero kind for its worn gear: a quarter for the Alchemist's Sash, a half for the Pilgrim's Cord. */
-export function remedyBonus(m: Meta | undefined, kind: string): number {
-  if (!m) return 0;
-  let n = 0;
-  for (const slot of EQUIP_SLOTS) {
-    const base = wornIn(m, kind, slot)?.base;
-    if (base === 'alchemistSash') n += 0.25;
-    if (base === 'pilgrimsCord') n += 0.5;
-  }
-  return n;
-}
 
 // ---- the satchel ----
 
-/** The satchel a run would take: the last one chosen (`Meta.satchelPick`), as far as the remedies owned go, within the satchel's room. */
+/** The satchel a run takes (PARTY-LINE 2: always filled for the player, the War Council's Satchel gone): the best remedies owned, the
+ *  strongest first, within the satchel's room and one Elixir. A pick an older save remembers (`Meta.satchelPick`) is still read from the
+ *  save but no longer used: with nowhere to change it, it could never be changed again. */
 export function satchelFor(m: Meta): Bag {
   const out: Bag = {};
   let room = SATCHEL_MAX;
-  // (the strongest first, when the room runs out)
   for (const id of [...REMEDY_IDS].reverse()) {
-    const want = Math.min(m.satchelPick?.[id] ?? 0, m.satchel?.[id] ?? 0, id === 'elixir' ? ELIXIR_MAX : SATCHEL_MAX, room);
+    const want = Math.min(m.satchel?.[id] ?? 0, id === 'elixir' ? ELIXIR_MAX : SATCHEL_MAX, room);
     if (want > 0) (out[id] = want), (room -= want);
   }
   return out;
-}
-/** Set the satchel to take (the party screen's choice, remembered): within the room and what is owned. Returns what it became. */
-export function pickSatchel(m: Meta, pick: Bag): Bag {
-  m.satchelPick = {};
-  for (const id of REMEDY_IDS) if ((pick[id] ?? 0) > 0) m.satchelPick[id] = Math.floor(pick[id]!);
-  const made = satchelFor(m);
-  m.satchelPick = { ...made };
-  if (!count(m.satchelPick)) delete m.satchelPick;
-  return made;
 }
 /** Pack the satchel into a run, once, as it is first needed (the remedies leave the save for the run). Does nothing to a run already packed
  *  or over. */
@@ -111,30 +89,25 @@ export function remedyBlock(run: Run, id: RemedyId, heroId?: number): 'none' | '
   return ids.some((h) => hpShare(run, h) < 1) ? null : 'whole';
 }
 const squadOf = (run: Run): number[] => (run.squad.length ? run.squad : run.roster.map((h) => h.id)).filter((id) => !run.roster.find((h) => h.id === id)?.guest);
-/** Use a remedy: on one hero (`heroId`), or on every hero of the squad for those that heal them all. `bonus` is the wearer's extra
- *  (`remedyBonus`). Returns whether it was used. */
-export function useRemedy(run: Run, id: RemedyId, heroId?: number, bonus: (kind: string) => number = () => 0): boolean {
+/** Use a remedy: on one hero (`heroId`), or on every hero of the squad for those that heal them all. Returns whether it was used. */
+export function useRemedy(run: Run, id: RemedyId, heroId?: number): boolean {
   if (remedyBlock(run, id, heroId)) return false;
   const r = REMEDIES[id];
-  for (const h of r.all ? squadOf(run) : [heroId!]) {
-    const kind = run.roster.find((x) => x.id === h)?.kind ?? '';
-    setShare(run, h, hpShare(run, h) + r.heal * (1 + bonus(kind)));
-  }
+  for (const h of r.all ? squadOf(run) : [heroId!]) setShare(run, h, hpShare(run, h) + r.heal);
   run.satchel![id]! -= 1;
   if (!run.satchel![id]) delete run.satchel![id];
   return true;
 }
 /** Auto's rule (with `Meta.autoRemedies` on): before a wave, every hero under half is healed with the cheapest remedy that brings it to
  *  three quarters (else the strongest it may use), keeping the Phoenix Ash and the Elixir for a boss wave. Returns the remedies used. */
-export function autoRemedy(run: Run, boss: boolean, bonus: (kind: string) => number = () => 0): RemedyId[] {
+export function autoRemedy(run: Run, boss: boolean): RemedyId[] {
   const used: RemedyId[] = [];
   for (const h of squadOf(run)) {
     const share = hpShare(run, h);
     if (share >= 0.5) continue;
-    const kind = run.roster.find((x) => x.id === h)?.kind ?? '';
     const may = REMEDY_LIST.filter((r) => !r.all && (run.satchel?.[r.id] ?? 0) > 0 && (boss || !BOSS_ONLY.has(r.id)));
-    const pick = may.find((r) => share + r.heal * (1 + bonus(kind)) >= 0.75) ?? may[may.length - 1];
-    if (pick && useRemedy(run, pick.id, h, bonus)) used.push(pick.id);
+    const pick = may.find((r) => share + r.heal >= 0.75) ?? may[may.length - 1];
+    if (pick && useRemedy(run, pick.id, h)) used.push(pick.id);
   }
   return used;
 }

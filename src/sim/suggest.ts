@@ -85,3 +85,17 @@ export function suggestParty(owned: readonly string[], size = 5, power: (kind: s
 }
 
 
+
+/** FIRST-HOUR-2: Auto-pick fills every open slot it can. Whatever the suggestion left open (a hero the army resists, one that broke a
+ *  trait's count) is filled from the rest owned, the strongest first (then by name), so March is never left shut with "1 more hero
+ *  needed" while a hero who could go sits by. */
+export function fillParty(picked: readonly string[], owned: readonly string[], size: number, power: (kind: string) => number = () => 0): string[] {
+  const out = [...new Set(picked)].slice(0, size);
+  const rest = [...new Set(owned)].filter((k) => UNITS[k] && !out.includes(k)).sort((a, b) => power(b) - power(a) || a.localeCompare(b));
+  for (const k of rest) {
+    if (out.length >= size) break;
+    if (!mythicFits(out, k)) continue;
+    out.push(k);
+  }
+  return out;
+}
