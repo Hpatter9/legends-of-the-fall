@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.771.0',
+    date: '2026-12-16',
+    title: 'Lighter on the phone',
+    notes: ['The game keeps ready only the effects your heroes, spells and the army ahead can use.', 'Past fighters\' pictures are let go between fights, so far less of the phone\'s graphics memory is held.'],
+  },
+  {
     version: '0.770.0',
     date: '2026-12-16',
     title: 'The road walks on',
