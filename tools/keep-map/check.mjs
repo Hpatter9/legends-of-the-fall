@@ -7,6 +7,15 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+/** KEEP-MAP 5: close any card over the map (a notice, a word of advice) so the taps land on the map. */
+async function clearCards(page) {
+  for (let i = 0; i < 6; i++) {
+    const b = page.locator('button:visible', { hasText: /^\s*(✕\s*)?(Got it|Close)\s*$/ }).first();
+    if (!(await b.count())) return;
+    await b.click({ timeout: 2000 }).catch(() => undefined);
+    await page.waitForTimeout(400);
+  }
+}
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { chromiumPath } from '../lib/browser.mjs';
 
@@ -79,6 +88,8 @@ try {
       assert.ok(Math.abs(box.bottom - box.tabsTop) <= 2, `the map reaches the tab bar (${box.bottom} vs ${box.tabsTop})`);
       assert.ok(box.pageW <= width, 'no sideways scroll');
       r.mapBox = box;
+      // (KEEP-MAP 5: a notice raised on load (CASTLE-GATES' "Each feature has its building") is closed first, or the taps below land on it)
+      await clearCards(page);
       await page.screenshot({ path: `${out}/${name}-${width}.jpg`, type: 'jpeg', quality: 80 });
       // (the cost: frames a second at rest, a frame's drawing time, the canvas and the ground)
       const cost = await page.evaluate(async () => {
@@ -131,6 +142,9 @@ try {
       // (Duchess and the heroes step aside a moment, so the taps below land on the keep and the plot, not on someone in front of them)
       const aside = () => page.evaluate(() => { const m = window.__game.home.castle.map; if (m.goat) { m.goat.px = 40; m.goat.py = 1500; m.goat.mode = 'graze'; m.goat.at = 1e12; } for (const w of m.walkers) w.alpha = 0; });
       await aside();
+      // (the Castle's word of advice comes up a moment after the notice above is closed)
+      await page.waitForTimeout(800);
+      await clearCards(page);
       if (process.env.DEBUG) {
         page.on('console', (m) => console.log('page:', m.text()));
         await page.evaluate(() => { const m = window.__game.home.castle.map; const o = m.hooks; m.hooks = { ...o, keep: () => { console.log('KEEP'); o.keep(); }, hero: (k) => { console.log('HERO ' + k); o.hero(k); }, duchess: (...a) => { console.log('GOAT'); o.duchess(...a); }, site: (i) => { console.log('SITE ' + i); o.site(i); } }; });
