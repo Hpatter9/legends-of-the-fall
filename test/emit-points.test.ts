@@ -167,7 +167,10 @@ test('a melee stroke plays as the blow lands, with its spark, and not as the swi
   assert.ok(!strokeLands({ kind: 'swing' }, false));
   assert.ok(!strokeLands({ kind: 'dodge' }, false));
   const fx = readFileSync('src/render/fx.ts', 'utf8');
-  assert.match(fx, /if \(strokeLands\(e, !!defOf\(by\)\.shot\)\) this\.slash\(b, e\.by, e\.to\);/);
+  assert.match(fx, /const melee = strokeLands\(e, !!defOf\(by\)\.shot\);/);
+  assert.match(fx, /const cut = melee && !!e\.crit && this\.sprites\.has\(e\.by\);/);
+  assert.match(fx, /if \(melee && !cut\) this\.slash\(b, e\.by, e\.to, false\);/);
+  assert.match(fx, /if \(cut\) \{\s+this\.slash\(b, e\.by, e\.to, true\);/);
   assert.doesNotMatch(fx, /e\.kind === 'swing'\) this\.slash/);
   // (the swing's own sound is still the swing's: the heavy wind-up's swoosh as it begins)
   assert.match(readFileSync('src/render/soundRules.ts', 'utf8'), /case 'swing': \{/);
