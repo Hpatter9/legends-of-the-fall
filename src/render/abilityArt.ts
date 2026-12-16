@@ -65,3 +65,6 @@ export function abilityFrames(id: string, family: Family = 'hit'): Texture[] | u
   frames.set(key, strip);
   return strip;
 }
+
+// A showcase moves the original cutout on its own clock, without the ordinary skill's material pass.
+export const abilityPicture = (id: string) => bases.get(id);

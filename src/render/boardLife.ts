@@ -112,7 +112,9 @@ function shaftOf(): Texture {
   c.height = 256;
   const g = c.getContext('2d', SOFT)!;
   const down = g.createLinearGradient(0, 0, 0, 256);
-  down.addColorStop(0, 'rgba(255,255,255,0.9)');
+  // The top of the shaft can enter the frame when the camera pulls back.
+  down.addColorStop(0, 'rgba(255,255,255,0)');
+  down.addColorStop(0.16, 'rgba(255,255,255,0.8)');
   down.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = down;
   g.fillRect(0, 0, 48, 256);
