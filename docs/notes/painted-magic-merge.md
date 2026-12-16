@@ -128,3 +128,82 @@ no page errors.
 - The PR's tests and the affected ones pass: painted-*, blender-fx, emit-points, stats-blow, ult-camera, ult-show, ult-epic, wave-delay,
   freeze-fix, eidolon-smooth, cool-run, store-credits.
 - The full `npm test` on the merged branch passes: 3728 of 3728.
+
+## Round 2
+
+### Memory: no leak; the soak's gap was the fights it played
+
+`tools/painted-magic/memory.mjs` plays the same six auto fights (the Auto switches on, so ultimates and royal spells fire) on a build,
+CPU x4, and lists every texture held at the peak by what it is.
+
+Peak by fight, main / branch:
+
+| fight | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| main | 121 MB | 199 MB | 246 MB | 286 MB | 302 MB | 329 MB |
+| branch | 125 MB | 203 MB | 250 MB | 294 MB | 310 MB | 333 MB |
+
+- **The difference is the new sheets.** It is 3.4 MB in all: `painted-magic.webp` (2.4 MB) and `painted-command.webp` (1.1 MB). The
+  rest of the lists match line for line, under the minifier's different class names.
+- **Nothing piles up per cast.** There are no per-cast canvases or textures, and the canvas counts match (128x128: 114 main, 110 branch).
+- **Why the soak differed.** The soak picks its fights and heroes at random, and a stall starts a new fight, so two runs play different
+  fights. Memory climbs about 20 MB a fight on both builds (main too: the heroes' and foes' sheets met so far), so whichever run met more
+  fights peaked higher.
+- **Soak peaks swing between runs of the same branch build:** hand 256 MB, then 151 MB; auto 346 MB, then 322 MB.
+
+The climb fight after fight is main's own and worth its own look; it is not from this PR.
+
+### The royal spells' close crops
+
+`crops.mjs` and `pick.py` produce `crop-<spell>.png` and `crops-spells.jpg`. Each spell is cast in a fresh fight at twice the pixels,
+the crop following its target, and the most-lit frame of its first 760 ms is kept.
+
+- **The orange flames in the first montage's "frost strike"** were the hero wizard's own Wall skill, a fire wall, still burning. That
+  party had the wizard. The crops' party has none, and frost is plainly ice.
+- **Earthquake** strikes only foes on low ground (`QUAKE_LOW`). The first crops aimed it at a foe on a hill, so nothing was struck and
+  nothing painted. That is the rule, not a fault. Its crop now aims at a foe on low ground: a seam and a burst under each.
+
+### The wizard's Meteor Swarm
+
+The rock fell at the show's sky beat, about 2.6 s before the impact (the sky beat and the impact measured in the page: 2688 and 5312 ms).
+It was also left out altogether when the frame had little room above the target (`k < 0.16`). So at the strike there was only the
+burst's glow under the show's dim.
+
+Now:
+- **The rock waits for the strike.** It comes into the sky at the sky beat and keeps coming down, ever more slowly, until the impact lands
+  it into its burst (`skyRock` in `battlePaint.ts`; `swarmRocks` in `fx.ts`).
+- **It is never left out.** It is drawn at no less than `SKY_ROCK_MIN` of its size, entering from beyond the frame.
+- **The dim stays lifted round it** while it is in the sky, and lifts wider round the landing (`METEOR_LIGHT`).
+- **It never outlives its moment.** A rock never landed is let go after `SKY_ROCK_LIMIT_MS`, and the effects' clear takes it with the
+  moment.
+- **Reduced motion** still has no rock; the burst tells it.
+
+`crop-wizard.png` shows it 280 ms before the blow and at the blow. `test/painted-magic-merge.test.ts` holds it, the kept sheets and
+`saverOn`.
+
+### The KING-FIRST spells' art
+
+The prompts are in `painted-magic-art-prompts.md`: eight sheets, one a school, four frames a spell and a row each, in pack-magic's
+layout, on `art/painted-magic-kf`. They are copied into `docs/art-needed.md` with its row.
+
+### Measured again on this branch (CPU x4)
+
+WAVE-DELAY, the four configs (auto1, auto2, hand1, hand2), this round's branch beside main's run from round 1:
+
+| | branch | main |
+|---|---|---|
+| stops | 1, 0, 12, 10 | 1, 0, 37, 15 |
+| frames over 100 ms | 194, 428, 286, 313 | 144, 252, 545, 321 |
+| frames carrying a large picture | 16, 14, 41, 39 | 15, 15, 60, 54 |
+| atlas releases | 0 every config | 15 and 9 in the hand configs |
+
+- Showcases hold 4.5 to 4.7 s at their middle.
+- The hand configs' one to three ~380 s stretches are the tool's tap opening the live stats (the same on main).
+
+The FREEZE-FIX soak had no page errors. Its stalls are the tool's own, the same on main:
+
+- the War Horn's fan waiting for a pick (the horn mode, and the spells mode's stalls at time 0);
+- the "Paused" card, as the soak hides the tab and the game pauses itself;
+- the recap card.
+
+Peak texture memory: auto 322 MB, spells 354 MB, hand 151 MB, horn 378 MB, a different mix of fights from round 1's.
