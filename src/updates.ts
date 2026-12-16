@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.768.0',
+    date: '2026-12-16',
+    title: 'The castle built anew',
+    notes: ['The Hall of Heroes, the Summoning Sanctum and the Eidolon Shrine now stand on the castle map as built buildings, by day and by dusk, like the rest.', 'Every building looks clearly different at each level: annexes, towers, braziers and gilding as it grows, and the Mage Tower\'s crystal at the top.'],
+  },
+  {
     version: '0.767.0',
     date: '2026-12-16',
     title: 'The Trial retired',
