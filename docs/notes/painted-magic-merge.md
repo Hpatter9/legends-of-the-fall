@@ -127,4 +127,4 @@ no page errors.
 - tsc is clean and the web build passes.
 - The PR's tests and the affected ones pass: painted-*, blender-fx, emit-points, stats-blow, ult-camera, ult-show, ult-epic, wave-delay,
   freeze-fix, eidolon-smooth, cool-run, store-credits.
-- The full `npm test` result is in the report.
+- The full `npm test` on the merged branch passes: 3728 of 3728.
