@@ -8,6 +8,7 @@
 //   on every thread, the longest single pieces, what was handed to the graphics card). `--profile` (with `node build.mjs --plain`):
 //   the functions with the most time in them and under them.
 import { createRequire } from 'node:module';
+import { settled } from '../lib/settledSave.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
@@ -42,7 +43,7 @@ async function take(pick) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(([owned, xp, eid, saver, short]) => {
+  await page.addInitScript(([owned, xp, eid, saver, short, settledParts]) => {
     const m = (window.__sm = { frames: [], tasks: [] });
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) m.tasks.push({ at: e.startTime, ms: e.duration }); }).observe({ entryTypes: ['longtask'] }); } catch { /* none */ }
     // (what the canvas is asked to draw: its draw calls, its masks' stencil clears and the pictures handed to the graphics card, each with its time)
@@ -63,10 +64,10 @@ async function take(pick) {
     if (sessionStorage.getItem('es-set')) return;
     sessionStorage.setItem('es-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['orcs', 'undead', 'beasts'], eidolons: eid }));
+    localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['orcs', 'undead', 'beasts'], eidolons: eid }, settledParts)));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}) }));
-  }, [PARTY, xpAt(40), { horn: 1000, bound: process.env.BOUND === 'all' ? ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar'] : [pick], chosen: process.env.CHOSEN ?? pick, confirmed: true, ...(SHORT ? { seen: [pick] } : {}) }, SAVER, SHORT]);
+  }, [PARTY, xpAt(40), { horn: 1000, bound: process.env.BOUND === 'all' ? ['askel', 'nivra', 'aurelan', 'voltara', 'gorm', 'vaelkhar'] : [pick], chosen: process.env.CHOSEN ?? pick, confirmed: true, ...(SHORT ? { seen: [pick] } : {}) }, SAVER, SHORT, settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
