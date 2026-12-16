@@ -1,6 +1,6 @@
 // The home screen (#home), King God Castle style: a top bar (crowns, best stage), five pages behind a bottom tab
 // bar (Recruit, Heroes, Battle in the middle, Castle, Spells) that slide as you switch, and the Battle page as the hub
-// with a lively scene, the stage banner, one big Battle button and the daily and trial cards. The pages re-house the
+// with a lively scene, the stage banner, one big Battle button and the daily card. The pages re-house the
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
@@ -51,9 +51,6 @@ import { drawAchievements } from './achievementsView';
 import { drawCodex, stopCodex } from './codexView';
 import { claimCodex, codexWaiting, gotOf, totalOf } from './sim/codex';
 import { todayKey } from './modes';
-import { trialDayKey } from './trialClock';
-import { trialIsNew, trialRecord, trialStatus, trialWeekOf } from './sim/trial';
-import { mergedRule, TRIAL_WAVES } from './sim/trialRules';
 import { openSettings, settings } from './settings';
 import { homeMotion, type Motion } from './homeMotionRules';
 import { chapelOpen, chapelWaits, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
@@ -132,8 +129,6 @@ export interface HomeHooks {
   /** Does a pull of `count`, calling `play` with the heroes it gave so the hall can show them, then opens the card reveal. */
   onSummon?(count: 1 | 10, play: (got: Pull[], skip?: boolean) => Promise<void>): void;
   onDaily(): void;
-  /** WEEKLY-TRIAL: opens the Weekly Trial's card. */
-  onTrial(): void;
   /** LONG-ROAD: opens the Long Road's page (its signpost on the Overlook). */
   onRoad?(): void;
   /** LONG-ROAD: the road stage a run saved on the road stands on, or null. */
@@ -1059,22 +1054,7 @@ export class Home {
       tick.setAttribute('aria-label', 'Cleared today');
       daily.append(tick);
     } else if (!today?.plays) daily.append(el('i', 'badge'));
-    // (WEEKLY-TRIAL: the Weekly Trial on the Daily's left, dressed as it is: a new week's trial wears the red dot, a cleared one the green check)
-    const tday = trialDayKey();
-    const tweek = trialWeekOf(tday);
-    const tdone = trialRecord(m, tweek).best >= TRIAL_WAVES;
-    const trial = place('hmTrial', tdone ? 'daily trial done' : 'daily trial', 'Trial', '', `Weekly Trial: ${mergedRule(tweek).name} · ${trialStatus(m, tweek)}`, () => this.go(this.hooks.onTrial));
-    trial.title = `${mergedRule(tweek).name} · ${trialStatus(m, tweek)}`;
-    trial.querySelector('small')?.remove();
-    // (a stand-in medallion, the painted cup, until the Trial's own lands: docs/notes/weekly-trial-art-prompts.md)
-    trial.prepend(icon(pbUrl('trial'), 'ico cpDailyIcon'));
-    if (tdone) {
-      const tick = el('i', 'dailyDone');
-      tick.setAttribute('role', 'img');
-      tick.setAttribute('aria-label', 'Cleared this week');
-      trial.append(tick);
-    } else if (trialIsNew(m, tweek)) trial.append(el('i', 'badge'));
-    // (the Nemesis War’s Dark Council, over the Daily and the Weekly Trial once the War is open: the warchief's face once there is one (the mightiest member's
+    // (the Nemesis War’s Dark Council, over the Daily once the War is open: the warchief's face once there is one (the mightiest member's
     // until then), the seats filled on its plate, and the Muster's mark when it is open)
     // (OWNER-LIST B: not while the War is off, `NEMESIS`: no Council on the camp, a save's War or none)
     const war = NEMESIS.on ? m.war : undefined;
@@ -1098,7 +1078,6 @@ export class Home {
     }
     // (each piece is put in only when it reads differently from the one showing: a redraw that changes nothing replaces no picture, so nothing blinks)
     swapIn(this.camp.dailySlot, this.camp.dailySlot.querySelector('.cpPlace'), daily);
-    swapIn(this.camp.trialSlot, this.camp.trialSlot.querySelector('.cpPlace'), trial);
     // (LONG-ROAD: the Long Road's signpost, a piece of its own on the Overlook's left: shut and dimmed until 15 army stars, then its best stage
     //  on its plate, or the stage a run saved on it stands on)
     const roadGoing = this.hooks.roadSaved?.() ?? null;

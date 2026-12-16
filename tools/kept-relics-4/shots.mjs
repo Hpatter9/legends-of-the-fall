@@ -18,7 +18,7 @@ const SIZES = process.env.SIZES ? ALL.filter(([w]) => process.env.SIZES.split(',
 mkdirSync(OUT, { recursive: true });
 
 const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
-const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop', 'quests', 'eidolonMarks'];
+const TUTORIALS = ['pause', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'ultimates', 'autoPlace', 'tavern', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'shop', 'quests', 'eidolonMarks'];
 // (a save from before: seven pieces worn by the knight, two of them Legendary and one glyphed and worn down, a named Legend in the stash,
 // and a Smithy at level 2 on the south-west's inner plot with the stable behind it)
 const SLOTS = ['head', 'torso', 'main', 'off', 'feet', 'belt', 'acc'];

@@ -88,7 +88,7 @@ export function heroBox(s: Pick<RingSpot, 'x' | 'y' | 'scale'>): Box {
 
 /** What the ring keeps clear of, in the scene's pixels: the army's plate low in the middle (`camp.ts` `layPlate`: never higher than
  *  the scene's foot less 120, about 64 tall, 10 over the foot, about 230 across), and the column of buttons at the right edge (the
- *  Daily, the Weekly Trial over it and the Dark Council over that, `overlookLayout` `places.daily`: 56 wide, 8 from the edge). */
+ *  Daily and the Dark Council over it, `overlookLayout` `places.daily`: 56 wide, 8 from the edge). */
 export function keepClear(w: number, h: number): { plate: Box; buttons: Box } {
   return {
     plate: { x: w / 2 - 118, y: h - 80, w: 236, h: 80 },

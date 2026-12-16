@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.767.0',
+    date: '2026-12-16',
+    title: 'The Trial retired',
+    notes: ['The Weekly Trial has been retired. Any reward you had earned and not been paid is paid once, and a trial under way is ended.', 'The Credits page is brought up to date with everything in the game, and the music credits now name the game\'s own themes.'],
+  },
+  {
     version: '0.766.0',
     date: '2026-12-16',
     title: 'Back from the road',

@@ -52,7 +52,6 @@ PLATES = [
 # number on the Battle tab in the Daily's red wax (`art/ui-extras`, docs/notes/council-button.md).
 # (ART-WIRE-SMALL: HEROES-FILTER's Sort and Filter medallions, `art/heroes-filter`)
 SINGLES = ['auto-ult', 'auto-ult-lit', 'badge-count-red', 'sort', 'filter']
-# (ART-FINAL: the Weekly Trial's medallion, art-source/weekly-trial/trial-medallion.png, was cut the same way, by hand, to trial.webp)
 MEDAL = 96
 GLYPH = 48
 SWITCH_W = 120

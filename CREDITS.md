@@ -46,8 +46,8 @@ the raw files), copied one sprite at a time from the private assets repository (
   Battleground 4 `ground.png`; the column sides (`rock.png`) are a strip of the Free Undead Tileset's
   `Ground_rocks.png`. The boulders and bushes are still from the Free Fields Tileset for tower defence.
 - **The backdrop** (`src/art/backdrop/m1_1..5.png`): the Free Mountain Backgrounds pixel pack, set m1 (sky, clouds,
-  peak, far hills, near hills), moved in layers as the board is panned. The app icon is from the Free Autumn Pixel
-  Backgrounds (background 1).
+  peak, far hills, near hills), moved in layers as the board is panned. (The app icon was once the Free Autumn Pixel
+  Backgrounds' background 1; it is the game's own painted emblem now, NEW-ICON, below.)
 - **Effects** (`src/art/fx/impact.png`, `hit_fire.png`): the hit sparks and fire hit from the
   **Super Pixel Effects Gigapack (Free Version)** by unTied Games, as Chronos Settlement cut them
   (`src/renderer/art/effects/`).
@@ -74,17 +74,21 @@ board's relief, step and sight rules (`src/sim/board.ts`), the blow and reach ru
 isometric column drawing (`src/render/boardView.ts`), `loadImage` and the battle juice rules.
 
 - **The music**:
-  - Battle tracks (`battle.opus`, `battle2.opus`, `battle3.opus`): **Boss Battle #2 [Symphonic Metal]**, **Boss Battle #6 [Metal Alternate]**, **Boss Battle #8 [Metal]**, and **Boss Battle #9 [Metal]** by **nene** from OpenGameArt.org (CC0 Public Domain; live drums, distorted guitars, orchestral brass, and violins).
-  - Boss battles (`boss.opus`): **Blackmoor Colossus** by **Matthew Pablo** (matthewpablo.com / OpenGameArt.org, CC-BY 3.0; colossal orchestral brass, driving drums, and dark fantasy choir).
-  - Stings: Victory (`victory.opus`) uses **Victory Fanfare** by **cynicmusic** (Alex Smith) / **Thalon** (OpenGameArt.org, CC0 Public Domain); Defeat (`defeat.opus`) uses **No Hope** by **Cleyton Kauffman** (OpenGameArt.org, CC0 Public Domain).
+  - **The game's own music** (`src/audio/battle.opus`, `boss.opus`, `camp.opus`, `victory.opus`, `triumph.opus` and `warend.opus`): the
+    main theme (`tools/epic-music/theme.mjs`, `docs/notes/music-theme.md`) in each track's own arrangement, composed as notes and
+    rendered offline by the game's own synthesiser (`tools/epic-music/`, `npm run music`), original to this game: no samples and no
+    third-party audio. (CREDITS-NOW: rendered again from `tools/epic-music/tracks/` and laid against the shipped files, these six
+    match them; the packs once listed for them here, nene's Boss Battles, Blackmoor Colossus, Woodland Fantasy, Victory Fanfare and
+    Medieval Victory Theme, are not in the game.) Battle, boss, victory and triumph now play the new score's tracks below, the War's
+    end too; the camp still plays its own.
+  - Defeat (`defeat.opus`): **No Hope** by **Cleyton Kauffman** (OpenGameArt.org, CC0 Public Domain).
   - Hubs & Exploration:
-    - Home screen (`camp.opus`): **Woodland Fantasy** by **Matthew Pablo** (matthewpablo.com / OpenGameArt.org, CC-BY 3.0; live violin, medieval ballad, acoustic fantasy atmosphere).
     - Battle preparation (`deploy.opus`): **Briefing Theme** from *Unused Music* by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0; tactical preparation and strategy suspense).
     - Tavern (`tavern.opus`): **The Old Tower Inn** (OpenGameArt.org, CC0 Public Domain; medieval tavern lute, flute, and waltz).
   - Cinematics:
     - A villain's arrival (`villain.opus`): **Battle March** (OpenGameArt.org, CC0 Public Domain; heavy war march).
     - Opening (`opening.opus`): **Spooky Waltz (Music Box)** by **Aureolus_Omicron** (OpenGameArt.org, CC0 Public Domain).
-    - Story scenes: **Medieval Victory Theme** (`triumph.opus`, CC0); **Emotional Piano Loop** by **Extenz** (`solemn.opus`, CC0); **Soliloquy** by **Matthew Pablo** (`spire.opus`, CC-BY 3.0); **Enchanted Festival** by **Matthew Pablo** (`comic.opus`, CC-BY 3.0).
+    - Story scenes: **Emotional Piano Loop** by **Extenz** (`solemn.opus`, CC0); **Soliloquy** by **Matthew Pablo** (`spire.opus`, CC-BY 3.0); **Enchanted Festival** by **Matthew Pablo** (`comic.opus`, CC-BY 3.0).
   - **The new score** (MUSIC-REDO, `docs/notes/music-redo.md`: `src/audio/redo/*.opus`, each playing in place of the older track or
     tracks it names; `music-source/sources.json` and `picks.json` name every source, its page and its licence, read on the page itself):
     - Battle (`battle`): **You won the battle but not the war** by **Alexandr Zhelanov** (OpenGameArt.org, CC-BY 4.0).
@@ -176,16 +180,12 @@ All Craftpix, copied one sprite or layer at a time; no PixelLab. Ground tops and
 
 ## Class auras (`src/art/fx/aura/`)
 
-- `atlas.png`: original smooth painted effects generated with OpenAI image generation in October 2026 for the
-  owner's approved ascension aura concept. Thirteen class sheets supply 80 separate component loops, six 96px
-  frames each, for both ascension levels. Shield facets, bronze bastions, crimson cuts, wind, gunsmoke, arcane runes,
-  constellations, holy light, feral flames, shadows, moonlit mist, leaves and amber heat retain their class identities.
-- `tools/awaken/import-aura-art.py` slices the generated grids, normalises their cells and feathers boundaries before
-  packing the shipped atlas. Original sources remain unchanged in the art workspace; filenames and hashes are in
-  `tools/awaken/painted-sources.json`. These replace the aura atlas's former **5000 Pixel Effects** strips by blueberry;
-  that pack's other uses and credits remain. See `docs/notes/painted-ascension-auras.md`.
+- `atlas.png` (AURAS-BLENDER, `docs/notes/auras-blender.md`): the class auras and the buffs' small auras at the feet, original to this
+  game, rendered in Blender from code (`tools/blender-fx/auras/build.py`). No pack's or third party's art is in it. It takes the place of
+  the painted atlas made with OpenAI image generation for the owner's ascension aura concept (October 2026; its sources stay in the art
+  workspace, named in `tools/awaken/painted-sources.json`), which in its turn had replaced the **5000 Pixel Effects** strips by blueberry.
 
-These owner-approved ascension effects are reused for combat tier-ups by ART-ASCEND, on either permanent hero form.
+These ascension effects are reused for combat tier-ups by ART-ASCEND, on either permanent hero form.
 
 ## Summon tarot cards (SUMMON-TAROT, phase A mock-up)
 
@@ -205,11 +205,10 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 
 ## Ailment effects (`src/art/fx/status/`)
 
-- **Placeholder art for the ailments** (STATUS-FX, `docs/notes/status-fx.md`): 33 strips (32px frames, six or eight
-  each) of the **5000 Pixel Effects** pack by blueberry (https://blueberry-assets.itch.io), copied unchanged from
-  `pixel-effects/sprites/<effect>/sheet-32.png` in the private assets repository and packed into `atlas.png` by
-  `tools/status-fx/status-sheets.py` (the key-to-strip map is `tools/status-fx/status-pack.json`). Painted art made to
-  `docs/notes/status-fx-art-brief.md` will replace them.
+- **The ailments' painted art** (STATUS-FX, `docs/notes/status-fx.md`): `atlas.png` holds the eleven painted sheets of "Status effects
+  (painted)" below, packed by `tools/status-fx/import-status-art.py`, with the Cursed icon made with PixelLab (PIXELLAB-ART,
+  `tools/pixellab/curse.py`). They replaced the placeholder strips of the **5000 Pixel Effects** pack by blueberry
+  (`tools/status-fx/status-sheets.py`).
 
 ## Combat effects (`src/art/fx/pack/`)
 
@@ -317,8 +316,7 @@ These owner-approved ascension effects are reused for combat tier-ups by ART-ASC
 - **ART-FINAL** (`docs/notes/art-final.md`): original art made for this game (PR #704). It covers:
   - the twenty newer heroes' awakened battle sheets (`art-source/round5/`, packed to `src/art/awakened/`);
   - Natsu's action-pose cut-out (`src/art/heroes/archer-portrait.webp`);
-  - Duchess's Tiny Tin Crown (`src/art/duchess/hat-crown.png`);
-  - the Weekly Trial's medallion (`src/art/ui/buttons/trial.webp`).
+  - Duchess's Tiny Tin Crown (`src/art/duchess/hat-crown.png`).
 
 ## Castle courtyard (`src/art/castle/`)
 
@@ -551,7 +549,7 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
 
 ## Status effects (painted)
 
-- The 11 sheets in `art-source/status-fx/`: original artwork generated for this game with OpenAI image generation.
+- The 11 sheets in `art-source/status-fx/`: original artwork generated for this game with OpenAI image generation, packed into `src/art/fx/status/atlas.png` (the ailments, above).
 
 ## Awakened hero equipment (`src/art/awakened/`)
 
@@ -579,10 +577,6 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
 
 - The showcases' painted poses and props (ULT-SHOW: the Samurai's iaido crouch and sheathe, the Barbarian in mid-air, the Beastmaster's horn, Ayame's kneeling finish, the Lancer's gallop, the Minotaur's charge, the Ninja Monk's flurry, the Arc Blade's six lightning frames; the Buccaneer's die (rolling and its six faces) and grappling hook, the Dread Pirate's ghost ship, the Gunslinger's noon clock, the Time Witch's ground clock, the Siege Bot's reticle, the Wizard's meteor, the Werewolf's moon, the Satyr's music notes, the Kitsune's little fox, the Demon Swordsman's hellfire chains and the Priestess's holy light): original artwork generated for this game with OpenAI image generation (branch `art/ult-showcase`, PR #332). The sources are in `art-source/ult-showcase/`; `tools/ult-show/cut_art.py` trims them and brings them down to the game's size as webp, bundled into game.js for offline play. See `docs/notes/ult-showcase-design.md`.
 - **Castle room buildings and room icons** (`src/art/castle/smithy.png`, `watchtower_grand.png`, `hall_of_legends.png`, and `src/art/rooms/*.webp`, from `art-source/castle/`, PR #330): original art made for this game with an image model: the Smithy, the grand Watchtower and the Hall of Legends, and the icons of the castle's rooms. Halved and cut by `tools/castle/import-room-art.py`. See `docs/notes/int-330.md`.
-- **The Drill Yard and its room icons** (`src/art/castle/drill_yard.png`, `src/art/rooms/drill-blooded.webp`, `drill-veteran.webp`, from
-  `art-source/drill-yard/`, PR #477): the owner's paintings, original art generated with OpenAI image generation from the prompts in
-  `docs/notes/assault-3-art-prompts.md`: the Drill Yard's building, and the Blooded Drill's and Veteran Drill's icons. Trimmed and cut by
-  `tools/castle/import-room-art.py`.
 - **Relic icons** (`src/art/relics/*.webp`, from the paintings in `art-source/relics/raw/`, PR #341): original art made for this game with an image model: one painting for each of the 48 relics. Trimmed and sized by `tools/relics/import-relic-icons.py`; loaded by URL and cached for offline play (`build.mjs`). See `docs/notes/int-341.md` and `docs/notes/relics-redesign.md`.
 
 ## Nemesis War and tactic art (`src/art/expansion/`, `src/art/ui/tactics/`, from `art-source/expansion/` and `art-source/ui/tactics/`, PRs #399 and #400)
@@ -685,7 +679,10 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
 
 - Eight original paintings generated with OpenAI image generation in the owner-approved road-scene style: wounded scout, Pale Lady shrine, deserters at a fire, bone-dice countess, wandering healer, crossroads forge, crown in the reeds and refugee caravan (`src/art/road-encounters/`). Sources and approved proposal are retained in `art-source/road-encounters/`; `tools/road-art/import.py` crops and downsamples the panels. Images are bundled for offline play.
 
-## The Assault's Bloodtusk Hold (`src/art/assault/orc/`)
+## The hold sheets: Bloodtusk Hold (`src/art/assault/orc/`)
+
+(The Assault left the game before release (RELEASE-TRIM, `docs/notes/release-trim.md`); its nine hold sheets stay in `src/art/assault/`,
+as every battlefield's floor, decals and set pieces (LIVING-FIELDS, LAND-IDENTITY), so their credits below stand.)
 
 - The owner's thirteen Orc sheets (`art-source/assault/orc/orc-01` to `orc-13`: the palisade and its gates, the Iron Gate and the towers, the cliff and
   wall faces, the ground textures and their transitions, the keep and the throne, the wall's dressing and stairs, the war camp and its props, the siege
@@ -697,7 +694,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   Liches, Moonpack, Knights and the wild flair), halved the same way and packed into the same atlas (`sprites.webp`, listed in
   `src/render/assaultOrcAtlas.ts`). Chronos credits the kits as drawn with ChatGPT's image generation from prompts written for that game.
 
-## The Assault's Barrow Necropolis (`src/art/assault/undead/`)
+## The hold sheets: Barrow Necropolis (`src/art/assault/undead/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-barrow-necropolis-art-prompts.md` (PR #476: original art
   generated with OpenAI image generation): `art-source/assault/undead/und-01-railings.png` to `und-13-decals.png` (the railings, the gates, the Bone
@@ -708,7 +705,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   lantern posts, braziers, dead oaks and pines, the stone bridge), and the wild flair, halved the same way and packed into its atlas (listed in
   `src/render/assaultUndeadAtlas.ts`). The Grave Wraith of its crypt pens is the Reaper's wraith's sheet (`hk_ghost`), credited above.
 
-## The Assault's Howling Den (`src/art/assault/beasts/`)
+## The hold sheets: Howling Den (`src/art/assault/beasts/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-howling-den-art-prompts.md` (PR #487: original art generated
   with OpenAI image generation): `art-source/assault/beasts/bst-01-log-walls.png` to `bst-13-decals.png` (the log walls, the gates, the Antler Gate,
@@ -720,7 +717,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   into its atlas (listed in `src/render/assaultBeastsAtlas.ts`). Its fighters are the Beast Packs' werewolves and the Orc hold's war-wolves, credited
   above.
 
-## The Assault's Elder Root (`src/art/assault/wildwood/`)
+## The hold sheets: Elder Root (`src/art/assault/wildwood/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-elder-root-art-prompts.md` (PR #475: original art generated
   with OpenAI image generation): `art-source/assault/wildwood/wld-01-thorn-hedge.png` to `wld-13-decals.png` (the thorn hedge, the gates, the
@@ -733,7 +730,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   flair, halved the same way and packed into its atlas (listed in `src/render/assaultWildwoodAtlas.ts`). Its fighters are the Wildwood's satyrs and
   forest lords and the Orc hold's war-wolves, credited above.
 
-## The Assault's Heart of the Maze (`src/art/assault/labyrinth/`)
+## The hold sheets: Heart of the Maze (`src/art/assault/labyrinth/`)
 
 - The owner's painted sheets, all fourteen, from the prompts in `docs/notes/assault-4-heart-of-the-maze-art-prompts.md` (PR #485: original art
   generated with OpenAI image generation): `art-source/assault/labyrinth/lab-01-ring-wall.png` to `lab-14-maze-walls.png` (the ring wall, the gates,
@@ -746,7 +743,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   (listed in `src/render/assaultLabyrinthAtlas.ts`). Its fighters are the Labyrinth's minotaurs and gorgons and the Orc hold's war-wolves, credited
   above.
 
-## The Assault's Bonefire Crag (`src/art/assault/ogres/`)
+## The hold sheets: Bonefire Crag (`src/art/assault/ogres/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-bonefire-crag-art-prompts.md` (`art/assault-ogres`: original
   art generated with OpenAI image generation): `art-source/assault/ogres/ogr-01-tusk-wall.png` to `ogr-13-decals.png` (the tusk wall, the gates, the Skull Gate, the faces, the ground and its transitions, the Hall of Tusks, the wall's dressing, the bonefires and landmarks, the props, the clan's tents and ruins, the torrent and the decals), cut by `tools/assault/cut-sheets.py ogres`
@@ -757,7 +754,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   flair, halved the same way and packed into its atlas (listed in `src/render/assaultOgresAtlas.ts`). Its fighters are the Ogre Clans' ogres, brutes
   and bosses and the Orc hold's war-wolves, credited above.
 
-## The Assault's Brimstone Gate (`src/art/assault/infernal/`)
+## The hold sheets: Brimstone Gate (`src/art/assault/infernal/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-brimstone-gate-art-prompts.md` (`art/assault-infernal`: original
   art generated with OpenAI image generation): `art-source/assault/infernal/inf-01-spike-wall.png` to `inf-13-decals.png` (the spiked wall, the gates, the Infernal Gate, the faces, the ground and its transitions, the Demon Spire, the wall's dressing, the fire circles and landmarks, the props, the host's tents and ruins, the lava river and the decals), cut by `tools/assault/cut-sheets.py infernal`
@@ -769,7 +766,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   atlas (listed in `src/render/assaultInfernalAtlas.ts`). Its fighters are the Infernal Host's imps, demons and bosses and the Orc hold's war-wolves,
   credited above.
 
-## The Assault's Moonlit Shrine (`src/art/assault/yokai/`)
+## The hold sheets: Moonlit Shrine (`src/art/assault/yokai/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-moonlit-shrine-art-prompts.md` (`art/assault-yokai`: original
   art generated with OpenAI image generation): `art-source/assault/yokai/yok-01-tiled-wall.png` to `yok-13-decals.png` (the tiled wall, the gates,
@@ -783,7 +780,7 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
   stack), and the wild flair, halved the same way and packed into its atlas (listed in `src/render/assaultYokaiAtlas.ts`). Its fighters are the Yokai
   Night Parade's foxes, witches, tengu and bosses, credited above.
 
-## The Assault's Iron Foundry (`src/art/assault/golems/`)
+## The hold sheets: Iron Foundry (`src/art/assault/golems/`)
 
 - The owner's painted sheets, all thirteen, from the prompts in `docs/notes/assault-4-iron-foundry-art-prompts.md` (`art/assault-golems`: original
   art generated with OpenAI image generation): `art-source/assault/golems/gol-01-iron-wall.png` to `gol-13-decals.png` (the iron wall, the gates, the Furnace Gate, the faces, the ground and its transitions, the Great Foundry, the wall's dressing, the steam hammers and landmarks, the props, the sheds and ruins, the sluice and the decals), cut by `tools/assault/cut-sheets.py golems`
@@ -834,7 +831,6 @@ OpenAI image generation: natural tavern room, Gwen Tallow, rustic games/supper t
 ## Crown Terrace court artwork
 The Crown Terrace environments, eight seated ruler cutouts, seventy companion cutouts, three tiers of eleven kingdom landmarks, construction overlays and Duchess's eight poses were generated with ChatGPT image generation for this project in November 2026. The owner approved the Crown Terrace concept. Original prompts, references and generation sources are retained in `docs/notes/crown-terrace-art-prompts.md` and `art-source/crown-terrace/`; `tools/crown-terrace/pack.py` packs them into `src/art/crown-terrace/`. Hero and ruler identities follow the game's existing credited character artwork. Existing hay and cosmetic assets retain their original credits above.
 ## Blender-rendered battle effects
-`src/art/fx/blender/*.webp`: original effect sheets rendered for this game with Blender (Cycles, as the `bpy` Python module) from the scene scripts in `tools/blender-fx/`, then cut to pixel art by the same tools (`npm run blender-fx` makes them again from nothing). No pack's or third party's art is in them. So far: the king's thirty-five spells and the ground loops of all ten elements (`docs/notes/blender-fx.md`). The ground loops take the place of the painted living-ground sheets (`src/art/fx/alive/`, removed).
 `src/art/fx/blender/*.webp`: original effect sheets rendered for this game with Blender (Cycles, as the `bpy` Python module) from the scene scripts in `tools/blender-fx/`, then cut to pixel art by the same tools (`npm run blender-fx` makes them again from nothing). No pack's or third party's art is in them. So far: the king's thirty-five spells, the ground loops of all ten elements and every hero's ultimate (its wind-up, strike and aftermath) (`docs/notes/blender-fx.md`). The ground loops take the place of the painted living-ground sheets (`src/art/fx/alive/`, removed).
 
 ## The Shop's pictures (`src/art/treasury/`)
@@ -966,3 +962,73 @@ Original hand-painted dark-gothic fantasy assets made for this game (`art/consis
 Original hand-painted dark-gothic fantasy assets made for this game (`art/consistency-pass-1`, `docs/notes/art-consistency-pass-1.md`):
 - Final 8 painted foe portraits in `src/art/foe-faces/` (`crystalGolem`, `demon`, `ironGolem`, `magmaGolem`, `yokaiCrow`, `yokaiMonk`, `yokaiSeer`, `yokaiWitch`), completing 100% painted foe-portrait coverage across all 47 foe sheets;
 - 14 painted floor-twist icons in `src/art/twists/`, and 36 painted hero talent icons in `src/art/talent/` replacing legacy 16×16 and 32×32 pixel packs (saved as WebP).
+
+## CREDITS-NOW: the art and sound added since the record was last brought up to date (`docs/notes/credits-now.md`)
+
+`credits-map.json` names the credit of every asset file under `src/art/`, `src/sfx/` and `src/audio/` and of the fonts; run
+`node tools/credits-now/audit.mjs`. The entries below are for files no section above covered.
+
+### Rendered in Blender for this game
+
+Each is original to this game, staged and rendered in Blender from the scene scripts named, and cut and packed by the `pack.py` beside
+them; no pack's or third party's art is in any of them (Blender's own licence does not reach what it renders).
+
+- **The Castle map** (KEEP-MAP 2 and 3, `src/art/keep-map/*.webp`: the keep in six stages, every building's look at each level, by day
+  and at dusk, the wall's runs and spurs, the gate, the outskirts, the plots and the town): rendered from code by
+  `tools/keep-map/blender/build.py` (`--dusk` for the dusk set), given its painterly finish by `post.py` and packed by `pack.py`. See
+  `docs/notes/keep-map-2.md` and `docs/notes/keep-map-3.md`.
+- **The summoning's show** (SUMMON-SHOW, `src/art/fx/summon/`): the rift, the charge, the burst, the flourish and the after-glow,
+  `tools/blender-fx/summon/` (`docs/notes/summon-show.md`).
+- **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
+  `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
+- **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`
+  (`docs/notes/thumb-hud.md`).
+- **The king's casts and the rulers' sigils** (KING-CASTS, `src/art/fx/king-casts/`): the beams, the elements and the sigils,
+  `tools/blender-fx/king-casts/` (`docs/notes/king-casts.md`).
+- **The kept relics' living frames and moments** (RELIC-FX, `src/art/fx/relic/frames.webp`, `moments.webp`):
+  `tools/blender-fx/relics/` (`docs/notes/relic-fx.md`). The Relic Altar and the Unique frame's painted base beside them are the
+  owner's art (ART-WIRE-6b, above).
+- **The Battle Overlook's campfire** (OVERLOOK-FIRE, `src/art/camp/campfire-base.webp`, `campfire-flame.webp`, `campfire-shade.webp`):
+  `tools/blender-fx/campfire/` (`docs/notes/overlook-fire.md`).
+
+### The owner's paintings
+
+Original art made for this game by the owner with AI image generation (ChatGPT), from the prompts in the notes named, cut, resized and
+converted only, never repainted:
+
+- **The Long Road's paintings** (LONG-ROAD-ART, `src/art/long-road/*.webp`, from `art-source/long-road/`, the owner's PR #900, from
+  `docs/notes/long-road-art-prompts.md`): the signpost, the road map's scroll, the waystones unlit, lit and reached, the stage, boss and
+  player's pins, the four marks and the road's achievement medal, cut by `tools/long-road/pack.py`. See `docs/notes/long-road-art.md`.
+- **The castle's paintings** (CASTLE-REMAKE, `src/art/castle-remake/*.webp`, from `art-source/castle-remake/`, from
+  `docs/notes/castle-remake-art-prompts.md`): the courtyard, the throne hall and the buildings' cut-outs, cut by
+  `tools/castle-remake/cut.py`; a name its `manifest.json` does not list as painted is a plain stand-in that script made. (The Reliquary,
+  the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine are ART-WIRE-6b's and ART-WIRE-7's, above.)
+- **The boss's entrance banner** (BOSS-ENTRANCE, `src/art/ui/boss-banner.webp`, from `art-source/boss-entrance/title-banner.png`): the
+  torn crimson war banner in its gilded frame (`docs/notes/boss-entrance.md`).
+- **The king's spells' emblems** (`src/art/fx/kings/icons.webp`, `emblems-kf.webp`): the schools' round painted emblems, from
+  `art-source/spell-fx/h-kings/icons/` (KING-SPELLS batch 5, `tools/king-spells/icons.py`) and the King First sheets
+  (`tools/king-first/emblems.py`, from the prompts in `docs/notes/king-first-art-prompts.md`). See `docs/notes/king-spells-b5.md` and
+  `docs/notes/king-first-7.md`.
+- **The Eidolons in their trials** (`src/art/units/eidolon_aurelan.png`, `eidolon_gorm.png`, `eidolon_vaelkhar.png`,
+  `eidolon_voltara.png`): cut from the owner's Gemini sheets as Nivra's was (above), by `tools/eidolon-trial/cut_<id>.py`
+  (`docs/notes/eidolon-chain-3.md` to `eidolon-chain-5.md`).
+- **The game's icon** (NEW-ICON, `src/art/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, from the owner's three layers in
+  `art-source/icon/`, PR #706): the cracked gold crown over the keep on its crag, laid on its sky by `tools/icon/build.py`.
+
+### Cut from the game's own paintings
+
+No new art; each is credited with the painting it is cut from:
+
+- **The War Council's hero tiles** (OWNER-LIST D, `src/art/party-faces/*.webp`): each hero's face and shoulders, cut from its painted
+  portrait and its awakened painting (the anime hero gallery, above) by `tools/owner-list-d/cut.py` (`docs/notes/owner-list-d.md`).
+- **The foes' painted faces** (`src/art/foe-faces/*.webp`): cut from the cutscene paintings (above) by `tools/foe-hires/faces.py`
+  (`docs/notes/foe-hires.md`), with the ones the art consistency passes painted (below them).
+- **The heroes' attack in-betweens** (`src/art/attack-inbetweens/`): the packed strips of the attack in-betweens credited under
+  Awakened hero equipment, above (`tools/attack-redraw/pack-hero-inbetweens.py`, `register-inbetweens.py`).
+
+### Of unrecorded origin, not shipped
+
+- **The old pixel throne room** (`src/art/throne/throne_room.png`): it came with the royal citadel courtyard (0.167.0) and no record of
+  its maker was kept. Nothing loads it now (the Castle tab is the Castle map; `src/render/ambientScenes.ts` keeps only its masks), so
+  the build does not ship it. Record its source, or remove it, before it is shown again.
+

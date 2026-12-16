@@ -16,7 +16,7 @@ const SIZES = process.env.SIZES ? ALL.filter(([w]) => process.env.SIZES.split(',
 mkdirSync(OUT, { recursive: true });
 
 const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
-const TUTORIALS = ['pause', 'decree', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'eidolonMarks', 'ultimates', 'autoPlace', 'tavern', 'quests', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop', 'relics', 'recruit', 'warband', 'mana'];
+const TUTORIALS = ['pause', 'decree', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'eidolonMarks', 'ultimates', 'autoPlace', 'tavern', 'quests', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'shop', 'relics', 'recruit', 'warband', 'mana'];
 const META = {
   seed: 7, crowns: 600, stones: 0, unlocked: PARTY, party: PARTY, xp: Object.fromEntries(PARTY.map((k) => [k, 40000])), bestStage: 10,
   armies: { orcs: { waves: 10, best: 10, won: 10, clears: 1, stars: {}, met: { 0: 7 }, first: 1, chests: [] } }, armySeen: ['orcs'], opened: ['orcs'],

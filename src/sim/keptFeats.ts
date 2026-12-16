@@ -33,4 +33,4 @@ export function settleKept(m: Meta): KeptId[] {
 }
 
 /** The modes whose runs carry the king's relics: those that take the party. */
-export const keptMode = (run: Pick<Run, 'mode'>): boolean => ['army', 'daily', 'trial', 'quest', 'muster', 'road'].includes(run.mode?.kind ?? '');
+export const keptMode = (run: Pick<Run, 'mode'>): boolean => ['army', 'daily', 'quest', 'muster', 'road'].includes(run.mode?.kind ?? '');
