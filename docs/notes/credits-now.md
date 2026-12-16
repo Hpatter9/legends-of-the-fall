@@ -64,3 +64,7 @@ is listed as such in CREDITS.md and marked `unshipped` in the map.
 - The Credits page at 393 x 852, 360 x 780 and 412 x 915: 35 entries, no overlapping blocks, no sideways scroll.
   (`tools/store-ready/credits-shots.mjs` now looks for Soliloquy in place of Blackmoor Colossus; it stops today at the gate card
   that covers Settings for a fresh save, which predates this change.)
+
+The Credits page at 393 x 852, 360 x 780 and 412 x 915, its top and its foot: `docs/samples/trial-gone/credits-*.jpg`
+(`node tools/trial-gone/shots.mjs`, which checks its blocks are clear of each other and that no Weekly Trial is named). The Trial's
+medallion's credit and rule were taken out once TRIAL-GONE deleted the file.

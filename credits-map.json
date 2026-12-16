@@ -114,7 +114,6 @@
     { "files": "src/art/ui/rune-bench/*", "record": "**The rune bench's paintings**", "page": "original-art" },
     { "files": "src/art/ui/sweep/*", "record": "**The small icons**", "page": "original-art" },
     { "files": "src/art/ui/tactics/*", "record": "## Nemesis War and tactic art", "page": "original-art" },
-    { "files": "src/art/ui/buttons/trial.webp", "record": "the Weekly Trial's medallion", "page": "original-art" },
     { "files": "src/art/ui/buttons/{sort,filter,pack-tab,pack-tab-ready}.webp", "record": "ART-WIRE-SMALL: the owner's art for eight requests", "page": "original-art" },
     { "files": "src/art/ui/buttons/pause.webp", "record": "**PIXELLAB-ART**", "page": "pixellab" },
     { "files": "src/art/ui/buttons/*", "record": "### Painted buttons", "page": "original-art" },

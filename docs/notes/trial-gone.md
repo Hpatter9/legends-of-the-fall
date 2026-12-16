@@ -50,4 +50,6 @@ and the notice's words, and that the modules, tutorial and medallion are gone.
 ## Checked
 
 `npm run typecheck`; the affected tests; the full suite; shots of the camp without the Trial's plaque at 393 x 852, 360 x 780 and
-412 x 915 (`docs/samples/trial-gone/`, `node tools/trial-gone/shots.mjs` after `npm run web`), with an old save's notice.
+412 x 915 (`docs/samples/trial-gone/`, `node tools/trial-gone/shots.mjs` after `npm run web`), with an old save's notice, and the Credits
+page from Settings at the same three (CREDITS-NOW, `credits-now.md`). The Weekly Trial's medallion's credit and its rule in
+`credits-map.json` went with the file.
