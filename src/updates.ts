@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.770.0',
+    date: '2026-12-16',
+    title: 'The road walks on',
+    notes: ['Passing a waystone no longer stops the run: a \'Checkpoint reached\' banner rises and the road walks on; what it paid is told back at camp.', 'Each waystone now saves your run as it stood: restart from it with the same heroes, runes, Boons and gold.', 'The mid-boss\'s Boon pick is a full sheet of three cards dealt in, framed by rarity, the chosen Boon sweeping into the king\'s seal.', 'The road is fought on the armies\' big maps, with crowds growing to 30 foes on later waves.'],
+  },
+  {
     version: '0.769.0',
     date: '2026-12-16',
     title: 'A tidier keep',

@@ -883,7 +883,7 @@ function resetTipsRow(): HTMLElement {
 // (STAND-GONE, CALAMITY-GONE: the old spire's, the Last Stand's and the Calamity's old slots (and the Calamity map's hint) stay on the list,
 // so Start over wipes one never settled and an old save code still carries it, to be paid on its first load: `oldClimb.ts`, `standGone.ts`,
 // `calamityGone.ts`)
-export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, 'legends.questRun', 'legends.muster', 'legends.road', 'legends.tips', 'lotf-achievements-seen', OLD_CALAMITY_HINTS[0], 'lotf.tavern.cam', 'lotf-army-shown'];
+export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, 'legends.questRun', 'legends.muster', 'legends.road', 'legends.roadStones', 'legends.tips', 'lotf-achievements-seen', OLD_CALAMITY_HINTS[0], 'lotf.tavern.cam', 'lotf-army-shown'];
 
 /** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
  *  place (the ruler chosen travels with it, set here if it is one of the game's). */

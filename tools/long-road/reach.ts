@@ -8,6 +8,8 @@
 // LONG-ROAD 3: `--stops` adds, over every save of every cell, each stretch's count of saves that reached it, the mean tries it took, and the
 // saves that stopped there, so a lap's first stretch (10, 19, 28: its escorts and speed) can be seen against the stretches round it.
 // ROAD-BOONS: the bot takes the first Boon of each mid-boss's offer (`--no-boons`: none, the road as it was).
+// LONG-ROAD 5: a lost stretch restarts from its waystone's snapshot (`--fresh`: a fresh warband with the gold, as before); the stretches are
+// fought on their armies' big maps with their crowds (`--small`: the small boards; `--crowd 0`: no crowds).
 import '../joint/off';
 import '../trait-perks/env';
 import '../tactics/off';
@@ -20,7 +22,8 @@ import { heroStats } from '../../src/sim/talents';
 import { autoDeploy, autoRound } from '../../src/sim/autoplay';
 import { ratingOf } from '../../src/sim/stars';
 import { maybeSpells, savedAt } from '../autoplay';
-import { roadBudget, roadStageOf, startRoad, walkOn, ROAD_CURVE, STRETCH } from '../../src/sim/road';
+import { roadBudget, roadStageOf, startRoad, walkOn, ROAD_CROWD, ROAD_CURVE, ROAD_MAPS, STRETCH } from '../../src/sim/road';
+import { loadStone, saveStone } from '../../src/sim/roadStones';
 import { castleRank } from '../../src/sim/keepMap';
 import { mixSeed } from '../../src/sim/rng';
 import { learn, tierNodes } from '../../src/sim/talents';
@@ -37,6 +40,9 @@ const MAX = Number(flag('--max') ?? 300);
 const TALENTS = process.argv.includes('--talents');
 const STOPS = process.argv.includes('--stops');
 const BOONS = !process.argv.includes('--no-boons');
+const FRESH = process.argv.includes('--fresh');
+if (process.argv.includes('--small')) ROAD_MAPS.on = false;
+if (flag('--crowd')) ROAD_CROWD.per = Number(flag('--crowd'));
 /** `--stops`: by stretch, saves that reached it, their tries in it, and those that stopped there. */
 const byLeg = new Map<number, { reached: number; tries: number; stopped: number }>();
 if (flag('--start')) ROAD_CURVE.start = Number(flag('--start'));
@@ -76,6 +82,9 @@ function walk(meta: Meta, castle: Castle, save: number): { best: number; tries: 
   let best = 0;
   const tries: number[] = [];
   let run = startRoad(PARTY, castle, mixSeed(save, 0x7a0d, 0), 0);
+  // (the save's waystone snapshots, in memory)
+  const kept = new Map<string, string>();
+  const stones = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
   let n = 0;
   while (best < MAX) {
     n++;
@@ -87,13 +96,18 @@ function walk(meta: Meta, castle: Castle, save: number): { best: number; tries: 
       n = 0;
       from = leg;
       run = walkOn(run);
+      // (LONG-ROAD 5: the waystone keeps the run as it walked on past it)
+      if (!FRESH) saveStone(from, run, stones);
       continue;
     }
-    if (n >= TRIES) {
+    // (LONG-ROAD 5: a restart takes up the waystone's snapshot, the run as it stood; the bot plays it as it did, so a second try of the
+    // same stretch is the same fight: one try a stretch. `--fresh`: the old restart, a fresh warband with the stage's gold)
+    const kept = FRESH || !from ? null : loadStone(from, stones);
+    if (n >= (kept ? 1 : TRIES)) {
       tries.push(n);
       break;
     }
-    run = startRoad(PARTY, castle, mixSeed(save, 0x7a0d, from * 100 + n), from);
+    run = kept ?? startRoad(PARTY, castle, mixSeed(save, 0x7a0d, from * 100 + n), from);
   }
   return { best, tries };
 }
@@ -103,7 +117,7 @@ const median = (xs: number[]): number => {
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
 
-console.log(`The Long Road's reach (${BOONS ? 'Boons taken at the mid-bosses' : 'no Boons'}; the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''})`);
+console.log(`The Long Road's reach (${BOONS ? 'Boons taken at the mid-bosses' : 'no Boons'}; ${FRESH ? 'restarts hire afresh' : 'restarts from the waystone snapshot'}; ${ROAD_MAPS.on ? 'big maps' : 'small boards'}, crowd x${ROAD_CROWD.per} a stretch; the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''})`);
 console.log(`restart budgets: ${[1, 2, 3, 4, 5].map((n) => `stage ${n * STRETCH}: ${roadBudget(n)}`).join(' · ')}`);
 const head = ['level', ...CASTLES.map((c) => `castle ${c} (rank ${castleRank({ castle: castleOf(c), keep: { plots: {} } } as unknown as Meta)})`)];
 console.log(head.map((h, i) => (i ? h.padStart(30) : h.padEnd(8))).join(''));
