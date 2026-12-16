@@ -10,7 +10,7 @@
 
 import { Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
-import { keepReady } from './texReady';
+import { keepReady, touchKept } from './texReady';
 import { BFX_CLIPS, BFX_CORE, BFX_PX, BFX_SOFT } from './blenderFxData';
 import { bfxRect } from './blenderFxRules';
 import { BFX_MEM, BfxPages, bfxMemFor } from './blenderFxBudget';
@@ -134,6 +134,7 @@ export function bfxFrames(key: string): Texture[] {
   const c = BFX_CLIPS[key];
   if (!c || c.a >= BFX_PX.length) return [];
   const t = now();
+  if (CORE.has(c.a)) touchKept(`bfx-px-${c.a}`);
   const ready = book.use(c.a, t);
   // (the book is looked over when something is missing, and a few times a second otherwise: this is asked many times a frame)
   if (!ready || t - pumped > 250) pump();
