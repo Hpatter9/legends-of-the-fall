@@ -76,3 +76,12 @@ export function waystoneLines(p: WaystonePay): string[] {
 export function lossChoices(m: Meta): RoadStart[] {
   return roadStarts(m, null);
 }
+
+/** ROAD-BACK (docs/notes/road-back.md; the owner: "Clicked the Long Road, then clicked Back. It put me back into the last battle I did,
+ *  at the very end, and I wasn't able to back out"): where the road page's "‹ Back" goes. The page is opened from the home screen (the
+ *  Overlook's signpost, a road quest's "Take me there", the road's opening notice), which hides itself as it hands over to the page; the
+ *  board under it is still the last fight's, ended, with nothing to press. So Back opens the home screen again (on the Overlook) whenever it
+ *  is hidden, and leaves it as it is when it still shows. A way on picked (carry on, a waystone, the beginning) is not a Back: the run or
+ *  the War Council takes the page over. */
+export type RoadBack = 'home' | 'stay' | 'none';
+export const roadBack = (picked: boolean, homeShown: boolean): RoadBack => (picked ? 'none' : homeShown ? 'stay' : 'home');
