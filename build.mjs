@@ -150,7 +150,7 @@ for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.
 }
 mkdirSync(`${out}/ui`, { recursive: true });
 // (ART-WIRE-SMALL: and the few painted pieces kept as .webp there, the tutorial's pointing hand: ui/coach-hand.webp)
-for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-') && f !== 'tavern-hearth.png')) {
+for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-'))) {
   copyFileSync(`src/art/ui/${f}`, `${out}/ui/${f}`);
   UI_FILES.push(`ui/${f}`);
 }
@@ -227,8 +227,8 @@ for (const f of ROAD_ART) {
   UI_FILES.push(`ui/long-road/${f}.webp`);
 }
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
-// (HERO-FIELD: the painted tavern's guests and room (src/art/tavern/guests/, src/art/ui/tavern-hearth.png) are no longer shipped or
-//  cached: the Hero Field took the tavern's place and nothing draws them. The paintings stay in the repository)
+// (HERO-FIELD: the painted tavern's guests and room are no longer shipped: the Hero Field took the tavern's place. ART-TIDY took the
+//  pictures out of the repository too; their sources stay under art-source/tavern/)
 if (Object.keys(KING_ART).length) mkdirSync(`${out}/ui/king-field`, { recursive: true });
 for (const p of Object.values(KING_ART)) {
   const f = p.split('/').pop();
