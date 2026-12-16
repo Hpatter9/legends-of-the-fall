@@ -148,3 +148,25 @@ test('no card at a waystone: the run walks straight on with a checkpoint banner,
   assert.match(main, /showCheckpoint\(this\.roadPay\)/);
   assert.match(main, /const kept = s\.id === 'waystone' \? loadStone\(s\.from\) : null;\s*if \(kept\) return this\.startRun\(kept\);/);
 });
+
+test('the Boon pick is a full-screen moment: the standard ornate sheet, cards framed by rarity, dealt in turn, still for reduced motion', async () => {
+  const { boonFrame, DEAL_MS, SWEEP_MS } = await import('../src/roadBoonsView');
+  const { ROAD_BOON_IDS } = await import('../src/sim/roadBoons');
+  const { GREAT_RELIC_IDS } = await import('../src/sim/relics');
+  for (const id of ROAD_BOON_IDS) assert.equal(boonFrame(id), GREAT_RELIC_IDS.includes(id) ? 'storied' : 'eidolon', id);
+  // (dealt one after another, the sweep into the seal under a second)
+  assert.deepEqual([...DEAL_MS].sort((a, b) => a - b), [...DEAL_MS]);
+  assert.ok(SWEEP_MS < 1000);
+  const view = readFileSync('src/roadBoonsView.ts', 'utf8');
+  assert.match(view, /ornateMenu\(\{\s*id: 'roadBoons',\s*kind: 'sheet'/);
+  assert.match(view, /prefers-reduced-motion: reduce/);
+  assert.match(view, /if \(calm\(\) \|\| typeof card\.animate !== 'function'\) return close\(\);/);
+  const css = readFileSync('src/campPlaces.css', 'utf8');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.rbCard/);
+  assert.match(css, /\.rbCalm \.rbCard/);
+  // (every Boon the road offers has its painting for the card)
+  const { relicIcon } = await import('../src/render/items');
+  for (const id of ROAD_BOON_IDS) assert.match(relicIcon(id), /^relics\/\w+\.webp$/, id);
+  // (its missing paintings are asked for, and listed for the owner)
+  assert.match(readFileSync('docs/art-needed.md', 'utf8'), /long-road-5-art-prompts\.md/);
+});
