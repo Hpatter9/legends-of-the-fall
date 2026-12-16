@@ -5,8 +5,7 @@ import { ROAD_BOONS } from '../src/sim/roadSave';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { theArmy } from '../src/sim/trialRules';
-import { ARMIES } from '../src/sim/armies';
+import { ARMIES, theArmy } from '../src/sim/armies';
 import { HALL_BOX, KEEP_BOX, hitAt, plotBox, tapWinner } from '../src/keepMapRules';
 import { buildVerb, plateText } from '../src/keepBuildRules';
 import { panHints, PAN_SLACK } from '../src/treePanRules';
@@ -26,7 +25,7 @@ test('an army is "The" once: "The Labyrinth", never "The The Labyrinth"', () => 
   assert.equal(theArmy('Orc Warband'), 'The Orc Warband');
   for (const a of ARMIES) assert.doesNotMatch(theArmy(a.name), /^The [Tt]he /, a.id);
   // (every page that writes "The" before an army's name asks theArmy)
-  for (const f of ['src/trialView.ts', 'src/main.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /`The \$\{(army|host)\.name\}/, f);
+  for (const f of ['src/main.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /`The \$\{(army|host)\.name\}/, f);
 });
 
 test('the Castle map: a building, the Hall or the keep wins a tap over a hero strolling past; a hero wins over an empty plot', () => {

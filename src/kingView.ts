@@ -40,7 +40,7 @@ export interface KingHost {
   meta(): Meta;
   save(): void;
   ruler(): string | undefined;
-  /** The week's key, for the free respec (the Weekly Trial's clock). */
+  /** The week's key, for the free respec (Monday to Monday in Mountain time, `weekClock.ts`). */
   week(): string;
 }
 

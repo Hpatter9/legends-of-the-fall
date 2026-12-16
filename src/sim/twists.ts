@@ -1,4 +1,4 @@
-// Floor twists: a fight may carry one twist (the daily's themes, the road's events, the Weekly Trial's rules lay them; the old tower's
+// Floor twists: a fight may carry one twist (the daily's themes and the road's events lay them; the old tower's
 // map rolled them on its nodes until CALAMITY-GONE took it). A twist is plain data (`TwistFx`): the fight reads it from `Stage.twist`
 // and `Battle.twist` through a few small hooks in battle.ts, spells.ts and abilities.ts, and a fight without one plays exactly as
 // before. Curses cost the party, blessings help it, and the mixed ones cut both ways (every fighter feels them, the foes too).

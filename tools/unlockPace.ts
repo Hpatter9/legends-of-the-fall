@@ -31,7 +31,6 @@ import { settleArmyDrop, SHARD_CHANCE, TOME_CHANCE } from '../src/sim/armyDrops'
 import { closest, giveShards } from '../src/sim/unlock';
 import { SHARD_WEEK } from '../src/sim/council';
 import { dailyChestSeed, dailyCrowns, DAILY_WAVES } from '../src/sim/daily';
-import { TRIAL_TIERS } from '../src/sim/trial';
 import { BUILDINGS } from '../src/sim/castle';
 import { crownsTotal, shownEntries, stonesTotal } from '../src/sim/codex';
 import { setStonesMoved } from '../src/sim/movedStones';
@@ -68,11 +67,6 @@ const FARM_RUNS = arg('--runs', 13);
 /** The daily challenge (`daily.ts`): the player clears it this share of days (the greedy player's 69% with the hearts, `npm run daily-rate`; a stronger player later does better, so this is a floor), and a fall comes at about wave 8. A clear pays the waves' crowns and a daily chest (about one bonus star in two), a fall the waves' crowns before it. */
 const DAILY_CLEAR = 0.7;
 const DAILY_FALL_WAVES = 7;
-/** WEEKLY-TRIAL: the share of weeks the greedy player clears all seven waves (`npm run trial-rate`, about 75% over the rosters), and of the
- *  rest the share that reach five. (No week shuts a save out: a week whose rules bar its heroes lends it some.) */
-const TRIAL_CLEAR = 0.75;
-const TRIAL_FIVE = 0.8;
-const WITH_TRIAL = !process.argv.includes('--no-trial');
 /** The day each army is first cleared on Normal. */
 // (ARMY-PACE: the last four armies come later, at the favourite's day for their new recommended levels 45, 58, 65 and 74, and the Golem Forge's Hard a little later, day 118; they were 26, 34, 43, 53 and 112)
 const NORMAL_DAY = [1, 4, 8, 13, 19, 38, 68, 83, 103];
@@ -197,16 +191,6 @@ function simulate(seed: number): Report {
     if (clears && !clearedWeeks.has(wk)) {
       clearedWeeks.add(wk);
       for (const [i, d] of legendDays) if (d <= day && (wk + i) % 2 === 0) m.stash.push({ army: ARMIES[i].id, at: FIRST_CLEAR_CHEST[4], tier: 4, seed: mixSeed(m.seed, WARBAND_SALT, i + 1, wk), conquest: true, half: true });
-    }
-    // (WEEKLY-TRIAL: the week's trial, tried on its first day: each reward tier reached pays once (`TRIAL_TIERS`), at the greedy player's
-    // rates, `npm run trial-rate`: three waves always, five 95% of weeks, all seven `TRIAL_CLEAR`. `--no-trial` leaves it out, to read
-    // the change.)
-    if (WITH_TRIAL && day % 7 === 1) {
-      const rng = new Rng(mixSeed(seed, 0x7a1b, day));
-      const reach = rng.chance(TRIAL_CLEAR) ? 7 : rng.chance(TRIAL_FIVE) ? 5 : 3;
-      const was = m.stones ?? 0;
-      for (const t of TRIAL_TIERS) if (reach >= t.waves) (today += t.crowns), (m.stones = (m.stones ?? 0) + (t.stones ?? 0));
-      note('Weekly Trial', (m.stones ?? 0) - was);
     }
     // (LONG-ROAD: the waystones the day's walk reaches, each paid once)
     if (ROAD_ON) {

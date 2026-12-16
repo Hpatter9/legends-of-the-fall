@@ -15,7 +15,7 @@ const SIZES = process.env.SIZES ? ALL.filter(([w]) => process.env.SIZES.split(',
 mkdirSync(OUT, { recursive: true });
 
 const PARTY = ['knight', 'cleric', 'archer', 'wizard', 'samurai'];
-const TUTORIALS = ['pause', 'decree', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'eidolonMarks', 'ultimates', 'autoPlace', 'tavern', 'quests', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'weeklyTrial', 'shop', 'relics', 'recruit'];
+const TUTORIALS = ['pause', 'decree', 'autoMerge', 'traitPerks', 'spellSlots', 'daily', 'eidolons', 'castle', 'autoRunes', 'nemesis', 'chapel', 'talents', 'secondSkill', 'duels', 'warHorn', 'eidolonMarks', 'ultimates', 'autoPlace', 'tavern', 'quests', 'summoning', 'council', 'hunts', 'spare', 'tiers', 'hall', 'armyWeakness', 'shop', 'relics', 'recruit'];
 const STEPS = ['hire', 'place', 'hire2', 'place2', 'fight', 'spell', 'spellAuto', 'decree', 'skills', 'lives', 'hire3', 'place3', 'traits', 'fight2', 'onward', 'merge', 'lone', 'campContinue', 'campTrophy', 'campHeroes', 'campRecruit', 'campBattle', 'campDaily', 'campCastle'];
 const army = (met) => ({ waves: 10, best: 10, won: 10, clears: 1, stars: {}, met: { 0: met }, first: 1, chests: [] });
 /** A save past its first battle, settled for the gates (so nothing is raised for it), with `stars` won and the buildings given. */

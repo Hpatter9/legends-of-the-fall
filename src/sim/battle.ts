@@ -18,7 +18,6 @@ import { cloneBoard } from './chain';
 import { weatherOf } from './weather';
 import type { LayoutId } from './layouts';
 import { twistBoard, type TwistFx } from './twists';
-import { trialHurt, type TrialFight } from './trialRules';
 import { firstStep, walkFrom } from './path';
 import { mixSeed, Rng } from './rng';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
@@ -494,8 +493,6 @@ export interface Battle {
   perk?: PerkState;
   /** ARMY-WEAKNESS: the army this wave is of (an army run's), whose weaknesses and resistances its foes keep (`armyWeakness.ts`). */
   foeArmy?: string;
-  /** WEEKLY-TRIAL: the week's rules on the fight's blows (`trialRules.ts`); absent outside the trial. */
-  trial?: TrialFight;
   /** How long a fallen hero lies before a life raises it, when not `REVIVE_MS` (Support III's Rallying Cry). */
   reviveMs?: number;
   /** KEPT-RELICS: the share of its health a hero a life raises rises with, when not `REVIVE_HP` (the Mourning Bell). */
@@ -505,7 +502,7 @@ export interface Battle {
   kr?: KeptState;
   /** Time still to hold the fight for a boss changing form (ms); nothing moves while it runs down. */
   pause?: number;
-  /** Every hero's healing is multiplied by this (a march's orders, the week's trial). */
+  /** Every hero's healing is multiplied by this (a march's orders). */
   heroHeal?: number;
   /** DEPTH-BUILD: the foes' heals' multiplier (a night march halves them) and the night itself (shots below height 2 reach a tile less). */
   foeHeal?: number;
@@ -655,7 +652,7 @@ export interface Stage {
   board?: Board;
   /** The fight's twist (`twists.ts`); none when unset. */
   twist?: TwistFx;
-  /** Every hero's healing is multiplied by this (a march's orders, the week's trial). */
+  /** Every hero's healing is multiplied by this (a march's orders). */
   heal?: number;
   /** DEPTH-BUILD (`march.ts`): every foe's healing is multiplied by this, and a night march's reach rule. */
   foeHeal?: number;
@@ -669,8 +666,6 @@ export interface Stage {
   bonds?: Record<string, number>;
   /** ARMY-WEAKNESS: the army an army run's wave is of, whose weaknesses and resistances the fight keeps (`armyWeakness.ts`). */
   foeArmy?: string;
-  /** WEEKLY-TRIAL: the week's rules on the fight's blows (`trialRules.ts`); none outside the trial. */
-  trial?: TrialFight;
   /** Whether Duchess the goat may join (`duchessFight.ts`): rolled on the seed, always, or never (the default, so a fight made outside a run never has her). */
   duchess?: DuchessWish;
   /** A layout to lay the land in (`layouts.ts`), instead of the seed's own pick; ignored when `board` is given. */
@@ -757,7 +752,6 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.lives !== undefined && LIVES_RULE.on) b.lives = fightLives(stage.lives, stage.vigil);
   if (stage.bonds && Object.keys(stage.bonds).length) b.bondSnap = stage.bonds;
   if (stage.foeArmy) b.foeArmy = stage.foeArmy;
-  if (stage.trial) b.trial = stage.trial;
   // the foes: fighters in the front row (v = DEPLOY_ROWS - 1), shooters at the back, by a side stream of the seed; each takes the
   // higher ground its row offers, and a shooter will take a perch in a row nearer the front for it
   const rng = new Rng(mixSeed(seed, 0xf0e5));
@@ -1255,9 +1249,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (match) dmg = Math.max(1, Math.round(dmg * matchMult(match)));
   // (KEPT-RELICS: the king's relics' share of a blow: the weakness's, the Lantern's, the Whetstone's, the Crown's, a shade's)
   if (b.kr) dmg = keptDamage(b, by, creditOf(b, by), to, dmg, match);
-  // (WEEKLY-TRIAL: the week's rules: a class's harder blows, and a blow turned back on its striker, `trialRules.ts`; none outside the trial)
-  let back = 0;
-  if (b.trial && by !== to) ({ dmg, back } = trialHurt(b.trial, by, creditOf(b, by), to, dmg, src, splash));
   // (the Nemesis War: a nemesis's traits and weaknesses, on a blow it deals or takes, `nemesisTraits.ts`)
   if ((to.nem || by.nem) && by !== to) {
     dmg = nemHurt(b, by, to, creditOf(b, by), dmg, src, splash, out);
@@ -1322,7 +1313,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   to.hp = Math.max(0, to.hp - dmg);
   to.hurtAt = b.t;
   if (b.spells.pv && passiveHooks.landed && by !== to) passiveHooks.landed(b, by, to, dmg, out);
-  if (back > 0 && by.alive && by.side !== to.side) hurt(b, to, by, back, false, true, out, 'skill');
   let killed = to.hp <= 0;
   // (RELICS-3: the Mane-Gold Thread rescues the first hero to fall low)
   if (!killed && to.side === 'hero' && b.relics?.hooks?.rescue) relicHurt(b, to, out);
