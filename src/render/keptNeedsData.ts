@@ -1,5 +1,6 @@
 // KEEP-LEAN: what each content is known to draw of the large kept sheets (written by `node tools/keep-lean/record.mjs`; see
-// `texReadyRules.ts` `predictKept` and docs/notes/keep-lean.md). A hero's kind, a royal spell's id, an army's id.
+// `texReadyRules.ts` `predictKept` and docs/notes/keep-lean.md). A hero's kind, a royal spell's id, an army's id. Only the lean sheets
+// (`LEAN_SHEETS`) are read; the record names every large sheet drawn.
 import type { KeptNeeds } from './texReadyRules';
 
 export const KEPT_NEEDS: KeptNeeds = {
