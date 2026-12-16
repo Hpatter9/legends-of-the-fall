@@ -66,14 +66,16 @@ use in a fight being uploaded there; it is a trade for the owner, not part of th
 |---|---|
 | same | 107 134 148 148 148 148 152 152 158 163 202 226 226 226 229 225 |
 | waves | 257 265 266 268 268 269 270 269 270 270 271 272 273 274 278 269 |
-| varied (30 fights) | see the report |
+| varied (30 fights) | 148 198 253 293 303 285 260 286 299 313 322 336 322 354 354 364 346 357 329 348 354 365 362 353 368 388 370 405 407 413 |
 
 - **Baked sections:** the same mode now holds 1 to 3 baked sections (about 2 MB) where it held 52 (15 MB). In the waves mode they grow
   through the run's road (16 at fight 15) and drop to 3 as a new run begins (fight 16).
 - **The same mode's step at fights 11 and 12** is the kept sheets reaching the card (bitmaps 9 to 14). Flat at about 226 MB after.
 - **The waves mode** is flat from its second fight, all the kept sheets up.
-- **The varied mode** settles round 330 to 365 MB from about its fourteenth fight. Before, it was 433 MB at its sixteenth and still
-  climbing.
+- **The varied mode** settles round 330 to 365 MB from about its fourteenth fight. Its last step (fights 26 to 28) is the kept set's
+  last two Blender sheets reaching the card (bitmaps 15 to 17, +26 MB), the same 17 sheets and 161 MB as before the fix and the waves
+  mode. Once they are up, the varied mode sits at about 410 MB: the kept set 161, fighters 130 to 170 (no trend), sheets by file about 55,
+  canvases 28, baked sections 4. Before, the baked sections alone had reached 17 MB at the sixteenth fight and were still growing.
 
 ## The timing tools, before and after (0.764.0 against this branch)
 
