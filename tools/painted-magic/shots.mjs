@@ -59,7 +59,7 @@ async function open(W, H) {
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
-  await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, #coachCard { display: none !important; }' });
+  await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, #coachCard, .toast { display: none !important; }' });
   await page.evaluate(() => {
     const g = window.__game;
     const seen = new Map();
