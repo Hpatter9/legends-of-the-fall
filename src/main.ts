@@ -158,7 +158,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import type { RoadStart } from './roadRules';
+import { roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -4332,7 +4332,14 @@ class Game {
   private openRoad(): void {
     if (!roadOpen(this.meta)) return this.home.open();
     const saved = loadSlot('road');
-    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, { start: (s) => this.setOutOnRoad(s), onClose: () => undefined });
+    // (ROAD-BACK: "‹ Back" from the road page returns to the Overlook it was opened from; before, it closed onto the last fight's ended board,
+    // the home screen hidden behind it, with no way out)
+    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, {
+      start: (s) => this.setOutOnRoad(s),
+      onClose: () => {
+        if (roadBack(false, !$('home').hidden) === 'home') this.home.open();
+      },
+    });
   }
 
   /** Set out on the road: carry on the run saved, or from a waystone (LONG-ROAD 5: its snapshot, the run as it stood there; an old save's
