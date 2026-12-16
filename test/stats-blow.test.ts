@@ -277,3 +277,18 @@ test("fights last within 10% of main's: every hero in a team at level 1, 10 and 
     assert.ok(Math.abs(now / was - 1) <= 0.1, `level ${level}: ${Math.round(now)} ms against main's ${was}`);
   }
 });
+
+test('only a rolled critical carries the critical hit cue, even when both blows are heavy', () => {
+  for (const crit of [true, false]) {
+    const { b, h, f } = duel();
+    fight(b);
+    f.u = h.u;
+    f.v = h.v - 1;
+    b.pending.push({ kind: 'land', at: b.t, by: h.id, to: f.id, dmg: 7, heavy: true, crit });
+    const hit = stepBattle(b).find(e => e.kind === 'hit' && e.by === h.id && e.to === f.id);
+    assert.ok(hit?.kind === 'hit' && hit.heavy);
+    assert.equal(hit.crit, crit ? true : undefined);
+    assert.ok(!('crit' in JSON.parse(JSON.stringify(hit))), 'the live cue stays out of recorded events');
+    assert.equal(hit.glance, undefined);
+  }
+});

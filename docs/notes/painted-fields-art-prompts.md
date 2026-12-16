@@ -1,0 +1,30 @@
+# Beams, hazards and protection
+
+## Sunbeam and Light Lance
+
+```text
+Legends of the Last Keep, hpatter9/legends-of-the-fall, art/painted-magic. Deliver art-source/battle-effects/rays.png at 1536 × 1536. A transparent SQUARE game effect sprite sheet, EXACTLY FOUR separate stickers in a 2 by 2 equal grid. NO borders, dividers or labels. No characters, scenes or graphic design. Exquisite fantasy RPG painterly brushwork, rich gold, deep ochre shaded edges, sharp clear silhouettes, intense near-white cores. Generous fully transparent padding around each entirely separate effect.
+TOP LEFT a horizontal blazing SUNBEAM travelling RIGHT. A bright blazing white-gold sun with a corona of long torn golden brushstrokes and molten orange streaming rays trailing behind to the LEFT like comet tails. A little circular halo of gold light surrounds the sun. Centre of the brilliant sun is at 72% across the cell, 50% down. Tail long and tapering to nothing at left, reaches all the way to the left within the cell but leave a clear margin.
+TOP RIGHT a distinctly different LIGHT LANCE. Beautiful intense white and pale turquoise horizontal piercing ray travelling to the RIGHT, its head a magical faceted long thin pointed diamond of light with gold edges, with a thin trail of silver-blue gleaming lines and gold shards sweeping to its LEFT. Perfectly straight horizontal. No physical weapon.
+BOTTOM LEFT an isolated brilliant four-pointed golden star with a fine broken circular nimbus and several scattered tapered shards, as if the sun has burst apart, gold and white. Strong expressive elegant rays.
+BOTTOM RIGHT an isolated impact star exploding into flying shards of brilliant faceted pale aqua magic edged with gold, little four-pointed sparks.
+Top two images are long thin horizontal magic with their long axes halfway down the square cells, lower two are round radial explosions. Each one is completely inside its quadrant with empty transparent margins on ALL sides. NO SOLID BACKGROUND.
+```
+
+## Poison Cloud and Wall of Fire
+
+```text
+Legends of the Last Keep, hpatter9/legends-of-the-fall, art/painted-magic. Deliver art-source/battle-effects/hazards.png at 1536 × 768.
+WIDE LANDSCAPE 2:1 transparent fantasy RPG animation sprite sheet. Exactly 8 separate hand-painted illustrations, 2 rows of 4 equal squares. No borders, lines, type, text, labels, characters, terrain, background, checker pattern or shadows. High-end hand-painted fantasy effects, dark jewel-toned contours, dramatic asymmetry, textured painterly edges, luminous tiny ivory hot highlights, tapered flecks, readable at 64 pixels. Use ONLY middle 80 percent of each cell. Clear transparent gaps on all four sides. Show every tip, no cropping or overlap. Each row is a looping animation of ONE effect on a single isometric tile. Four successive VARIATIONS of the same silhouette. Always anchored near the centre bottom of each individual square at 85% down. No bases, no terrain.
+TOP ROW four variations of LOW, WIDE pools of roiling poison mist, asymmetrical, hanging low, deep forest teal shadows, curling chartreuse tendrils, glossy iridescent yellow green floating bubbles that rise, pop and scatter tiny drops of acid. Flat oval footprint. The smoke must have beautiful clear painterly curls and an intense yellowish glow from underneath. Alternate the high wisps between left and right, vary the bubbles and the airy breath-like shapes. Not tall.
+BOTTOM ROW four variations of a wall of spectacular leaping flame, broad spreading bases with fluid interweaving, wildly flickering, pointy tongues of fire, air gaps between tongues. White hot cores sweep into vivid yellow orange gold, burnt sienna edges and dark red tips, flying trails of embers above. Change the direction of each tallest tongue as the fire dances between the four frames. Make each pose of the fire different. No logs or ground beneath. All 8 illustrations are entirely separate.
+```
+
+## Shield and Bulwark
+
+```text
+Legends of the Last Keep, hpatter9/legends-of-the-fall, art/painted-magic. Deliver art-source/battle-effects/wards.png at 1536 × 768.
+WIDE LANDSCAPE 2:1 transparent fantasy RPG animation sprite sheet. Exactly 8 separate hand-painted illustrations, 2 rows of 4 equal squares. No borders, lines, type, text, labels, characters, terrain, background, checker pattern or shadows. High-end hand-painted fantasy effects, dark jewel-toned contours, dramatic asymmetry, textured painterly edges, luminous tiny ivory hot highlights, tapered flecks, readable at 64 pixels. Use ONLY middle 80 percent of each cell. Clear transparent gaps on all four sides. Show every tip, no cropping or overlap. Each row shows 4 successive animation poses, centred above the SAME foot point 86 percent down each cell. Open TRANSPARENT centre for a hero inside each. Three-quarter isometric view.
+TOP ROW magic force shield of sapphire and cyan glass with delicate gold filigree. Frame 1 a low thin tilted oval of glowing blue energy, two little curving tips reaching up. Frame 2 a half formed dome of translucent aquamarine glass with bright gold wing tips arcing upwards at its sides. Frame 3 a magnificent translucent ROUND glass bubble closed at the top with sharp specular glints and delicate gilded arcs hugging its outer rim, faceted bits of luminous cyan, empty transparent hollow middle. Frame 4 releasing into fine floating blue glass glints and curling separated wisps around the empty centre. NO solid centre.
+BOTTOM ROW earth bulwark: five massive floating carved dark slate stone plates with little glowing orange gold diamonds and ornate bronze bevels forming an open protective semicircle AROUND an empty centre, full of cracks of golden light. Frame 1 an oval of fissures, shards coming up. Frame 2 three chunky protective rune plates rise on the sides, breaking off little pebbles. Frame 3 full heroic fortification tallest on both sides, clear deep gap at middle front for the hero, tilted gold-trimmed slate stone battlements. Frame 4 disintegrates into scattering little dark stone fragments and amber sparks. No soil, no landscape.
+```

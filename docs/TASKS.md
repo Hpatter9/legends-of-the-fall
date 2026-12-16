@@ -1,3 +1,80 @@
+### PAINTED-HEROES — All hero ultimate effects
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** the 70 hero ultimate sequences, their painted wind-ups, strikes, aftermaths and showcase effects. Preserve combat rules, character poses, targeting and timing. Include tools, comparisons, tests and handoff.
+- **Completion:** compare every hero, inspect three portrait sizes, edge clearance, reduced motion and offline support, check callers, typecheck and web build.
+- **Status:** implemented locally for owner review. [Handoff](notes/painted-heroes.md) and [visual index](samples/painted-heroes/index.webp). All 70 ultimates compared. Verified 420 browser combinations, portrait layouts, close-up borders, reduced motion, typecheck, 172 selected tests, web build, offline assets and the full 70-chapter video. No physical phone measurements or deployment.
+
+### PAINTED-COMPLETION — Remaining royal spells and hero trials
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** finish the nine remaining ground and recipient spells, both royal meteor variants, and the original Guardian and Lightning hero proposals. Include the four shared magic variants in the review. Art, battle visuals, tests, capture tools, credits and handoff. Keep combat unchanged.
+- **Completion:** compare all remaining casts, check borders, endings, reduced motion and portrait layouts, run focused tests, typecheck, web build and offline checks.
+- **Status:** implemented locally for owner review. [Handoff and comparisons](notes/painted-completion.md). Verified all 35 spell IDs, 17 comparisons, three portrait sizes, reduced motion, 16 new sprite borders, web build, offline inclusion, typecheck and 29 selected test files. Full review video decoded successfully. No physical phone measurements or deployment.
+
+### PAINTED-ELEMENTS — Earthquake and Gale
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** continue the approved painted direction for Earthquake and Gale. Follow actual quake hits and wind displacement. Preserve terrain, damage, saves, unrelated shoves and movement timing. Original art, rendering, capture tools, credits, tests and notes only.
+- **Completion:** matched old and new casts, clear frame edges and endings, three portrait sizes, reduced motion, focused tests, typecheck, web build and offline asset verification.
+- **Status:** implemented locally for owner review. [Handoff and comparisons](notes/painted-elements.md). Verified both casts, Gale landing order, complete fades, three portrait sizes, reduced motion, all 52 sprite borders, offline caching, web build, typecheck and 22 selected test files. No physical phone measurement or deployment.
+
+### PAINTED-ILLUSIONS — Blink and Mirage
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** continue the approved painted direction with a disappearing silhouette and a twisting trail for Blink, plus mirror illusions for Mirage. Keep the actual hero, decoy positions, skill teleports and combat timing intact. Rendering, art, capture tools, credits, tests and notes only.
+- **Completion:** matched casts in the browser, both Mirage counts, edge and fade checks, three portrait sizes and reduced motion, focused tests, typecheck, web build and offline inclusion.
+- **Status:** implemented locally for owner review. [Handoff and comparisons](notes/painted-illusions.md). Verified the full Blink trail, both Mirage counts, three portrait sizes, reduced motion, 44 sprite borders, offline caching, web build, typecheck and 21 selected test files. No physical device measurements or deployment.
+
+### PAINTED-RISING — Resurrect and Raise Dead
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** continue the approved painted direction with distinct divine and spectral revivals. Update art, rendering, credits, capture tools, tests and notes. Preserve combat, other summons and healer casts.
+- **Completion:** before-and-after footage, both wraith counts, three portrait sizes, reduced motion, sprite edges, focused tests, typecheck, web build and offline cache.
+- **Status:** implemented locally for owner review. [Handoff and comparisons](notes/painted-rising.md). Verified both wraith counts, three portrait sizes, reduced motion, 36 sprite borders, offline asset inclusion, the web build, typecheck and 19 focused test files. Physical phone performance remains unmeasured.
+
+### PAINTED-WALLS — Ice Wall and Bone Wall
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** continue the approved painted direction for the king’s two solid walls. Show a distinct formation, a readable obstacle and a full break on expiry. Limit edits to art, rendering, tests, capture tools, credits and notes. Preserve gameplay and other wall sources.
+- **Completion:** compare three and five tiles in the browser, check clipping, three portrait sizes and reduced motion, run focused tests, typecheck and web build, verify offline inclusion.
+- **Status:** implemented locally for owner review. [Handoff and comparisons](notes/painted-walls.md). Verified three and five segments, an early centre break, 28 sprite borders, three portrait sizes, reduced motion, typecheck, web build, offline caching and 17 selected test files. No deployment or physical phone measurements.
+
+### PAINTED-FIELDS — Beams, hazards and protection
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** approved continuation of Sunbeam, Light Lance, Poison Cloud, Wall of Fire, Shield and Bulwark. Include the visible top edge of ambient light shafts at wide zoom and keep the earlier critical cue out of the replay event format. Original art, rendering, tests, capture tools and notes. Preserve targeting, combat timing, status cues, offline play and reduced motion.
+- **Completion:** staged comparisons of all six, frame edge checks, three portrait previews, focused tests, typecheck and web build.
+- **Status:** implemented locally for owner review. [Handoff and six comparisons](notes/painted-fields.md). Checked all 20 sprites, three portrait sizes, reduced motion and offline asset inclusion. Typecheck, 21 selected test files including replay identity, and the web build passed. Physical device performance remains unmeasured.
+
+### PAINTED-MAGIC-FINISH — Finish the ray of light
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`.
+- **Scope:** repair the cut-off Smite and holy impact art, refine fire, venom and healing edges, audit the two painted sheets for clipped frames and identify remaining priorities. Keep combat and spell timing intact.
+- **Completion:** compare the revised effect against the previous build, inspect portrait and reduced motion captures, check texture edges, focused tests, typecheck, web build and offline manifest.
+- **Status:** implemented locally for owner review. Three spell comparisons, a six-effect review reel and [handoff](notes/painted-magic.md). Verified 60 painted frames, three portrait sizes, reduced motion, nine focused test files, typecheck, web build and offline asset inclusion.
+
+### PAINTED-MAGIC — Expand the painted battle effects
+
+- **Owner / branch / worktree:** Codex, `art/painted-magic`, `/workspace/legends-of-the-fall`. Builds on the local painted trial.
+- **Scope:** carry the approved look into lightning, frost, healing and further magical attacks. Rendering, original art, credits, tests and capture tools. Keep combat and targeting unchanged.
+- **Completion:** matched browser footage, phone and reduced-motion checks, focused tests, typecheck, web build and offline asset verification.
+- **Status:** implemented locally for owner review. Seven matched comparisons captured. Typecheck, web build and 20 focused test files passed. [Handoff and portrait checks](notes/painted-magic.md).
+
+### PAINTED-BATTLE-TRIAL — Meteor Swarm and critical melee hits
+
+- **Owner / branch / worktree:** Codex, `design/painted-battle-trial`, `/workspace/legends-of-the-fall`.
+- **Scope:** owner approved the first two effects and requested a before-and-after clip. Battle rendering, original art, focused tests, capture tools, credits and evidence only. Preserve simulation, timing, reduced motion, offline play and other skills.
+- **Completion:** both effects integrated, matching footage of the old and new looks, portrait review, typecheck, web build and related checks.
+- **Status:** implemented locally for owner review. Delivered a 12-second comparison. Typecheck, web build and 14 focused test files passed. [Handoff and browser captures](notes/painted-battle-trial.md).
+
+### BATTLE-EFFECTS-REVIEW — Hand-painted combat direction
+
+- **Owner / branch / worktree:** Codex, `design/battle-effects-review`, `/workspace/legends-of-the-fall`.
+- **Scope:** owner requested a review and hand-painted visual proposal first. Inspect battle effects, capture representative fights and prepare concept art, evidence and notes only. No game changes.
+- **Completion:** catalogue and assess effect families, contrast current captures with the proposed look, identify a first trial and record limits for owner review.
+- **Status:** proposal ready for owner review. Reviewed 1,255 source entries, sampled the current build at 393 × 852 and checked the offline reference gallery. The Cleric capture did not fire, so the review uses existing evidence for that effect. [Handoff](notes/battle-effects-review.md) · [Concept](samples/battle-effects-review/concept.png) · [Art briefs](notes/battle-effects-review-art-prompts.md). No implementation or version change.
+
 ### ARMY-WAR-ROOM — Painted campaign room and party strength
 
 - **Owner / branch / worktree:** Codex; `feature/army-war-room`; `/workspace/legends-of-the-fall`.

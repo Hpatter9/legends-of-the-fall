@@ -868,3 +868,51 @@ Her walking strip and battle sheet redrawn whole in each costume: original art m
 generated with **PixelLab** from her own round-2 sheets (DUCHESS-COSTUMES, `docs/notes/duchess-costumes-prompt.md`,
 `tools/pixellab/duchess_strip.py`); the Regalia (the crown and the ermine-trimmed cape) and the Lantern are the owner's (PR #683,
 `art-source/duchess-costumes/`).
+
+## Meteor Swarm and critical melee strikes (`src/art/fx/painted-battle.webp`)
+
+Original fantasy effects created for this game with ChatGPT image generation. The transparent source sheets are
+`art-source/battle-effects/meteor-swarm.png` and `art-source/battle-effects/critical-cut.png`.
+`tools/painted-battle/pack.mjs` packs them into 24 frames for the game.
+
+## Lightning, frost, healing and magical impacts (`src/art/fx/painted-magic.webp`)
+
+Original effect sheets created for this game with ChatGPT image generation. The transparent sources
+`storm.png`, `sorcery.png`, `thunder.png`, `sun.png` and `embers.png` in `art-source/battle-effects/` supply the 36 frames packed by
+`tools/painted-battle/pack-magic.mjs`. See the [art briefs](docs/notes/painted-magic-art-prompts.md).
+
+## Beams, hazards and protection (`src/art/fx/painted-fields.webp`)
+
+Original artwork created for this game with ChatGPT image generation. The three [art briefs](docs/notes/painted-fields-art-prompts.md)
+describe `rays.png`, `hazards.png` and `wards.png` in `art-source/battle-effects/`. The game uses the 20 cells packed by
+`tools/painted-battle/pack-fields.mjs`.
+
+## Ice Wall and Bone Wall
+
+Original game artwork created with ChatGPT image generation. The [art brief](docs/notes/painted-walls-art-prompts.md)
+describes `art-source/battle-effects/walls.png`. Its eight sprites occupy the last two rows of `src/art/fx/painted-fields.webp`,
+packed with the preceding 20 sprites by `tools/painted-battle/pack-fields.mjs`.
+
+## Resurrect and Raise Dead
+
+Original artwork made for this game with ChatGPT image generation. The [art brief](docs/notes/painted-rising-art-prompts.md)
+describes `art-source/battle-effects/rising.png`. The eight revival sprites follow the wall sprites in the shared
+`src/art/fx/painted-fields.webp` sheet, built by `tools/painted-battle/pack-fields.mjs`.
+
+## Blink and Mirage
+
+Original magic effects created with ChatGPT image generation. The [art brief](docs/notes/painted-illusions-art-prompts.md)
+describes `art-source/battle-effects/illusions.png`. Eight sprites follow the revival artwork in the shared
+`src/art/fx/painted-fields.webp` sheet built by `tools/painted-battle/pack-fields.mjs`.
+
+## Earthquake and Gale
+
+Original artwork created with ChatGPT image generation. The [art brief](docs/notes/painted-elements-art-prompts.md)
+describes `art-source/battle-effects/elements.png`. Eight sprites follow the illusions in
+`src/art/fx/painted-fields.webp`, built by `tools/painted-battle/pack-fields.mjs`.
+
+## Royal spells, Spirit Guardians and Call Lightning
+
+Original fantasy magic artwork created with ChatGPT image generation. The [art briefs](docs/notes/painted-completion-art-prompts.md)
+describe `art-source/battle-effects/command.png` and `art-source/battle-effects/spirits.png`. The sixteen sprites share
+`src/art/fx/painted-command.webp`, built with `tools/painted-battle/pack-command.mjs`.

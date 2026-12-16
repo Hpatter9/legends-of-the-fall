@@ -337,7 +337,7 @@ export type BattleEvent =
   /** DEPTH-BUILD: a boss's weakness was used (`weakness.ts`): the page's "Weakness!" over it. */
   | { kind: 'weakness'; by: number; def: string }
   | { kind: 'shot'; by: number; to: number; shot: Shot; ms: number }
-  | { kind: 'hit'; by: number; to: number; dmg: number; heavy: boolean; splash: boolean; killed: boolean; src: HitSrc; high?: boolean; /** A glancing blow (STATS batch 4): the page shows its number smaller and grey. */ glance?: true; ail?: AilmentKey | 'shatter'; /** The Eidolon's strike (`eidolons.ts`; `by` is 0). */ eidolon?: true; /** ARMY-WEAKNESS: a blow on the army's weakness or its resistance (`armyWeakness.ts`): the page shows "Weak!" or "Resisted". */ match?: Match }
+  | { kind: 'hit'; by: number; to: number; dmg: number; heavy: boolean; splash: boolean; killed: boolean; src: HitSrc; high?: boolean; /** The actual critical roll. Heavy also includes height and charge bonuses. */ crit?: true; /** A glancing blow (STATS batch 4): the page shows its number smaller and grey. */ glance?: true; ail?: AilmentKey | 'shatter'; /** The Eidolon's strike (`eidolons.ts`; `by` is 0). */ eidolon?: true; /** ARMY-WEAKNESS: a blow on the army's weakness or its resistance (`armyWeakness.ts`): the page shows "Weak!" or "Resisted". */ match?: Match }
   /** An Eidolon answers the War Horn (`eidolons.ts`): its strike begins (`call`) and has struck, the rider laid (`done`). */
   | { kind: 'eidolon'; id: string; phase: 'call' | 'done' }
   /** An ailment shrugged off (resisted, a boss's ladder, a ward): the page shows "Immune". */
@@ -1200,9 +1200,14 @@ function settle(b: Battle, p: Pending, out: BattleEvent[]): void {
   // (only a blow that reached health counts for leech, equipment and the hero kits: SIM-001)
   const from = out.length;
   const reached = hurt(b, by, target, p.dmg, p.heavy, false, out);
-  if (p.res === 'glance') {
+  if (p.res === 'glance' || p.crit) {
     const e = out.slice(from).find((x) => x.kind === 'hit' && x.to === target.id && x.by === by.id && x.src === 'blow');
-    if (e?.kind === 'hit') e.glance = true;
+    if (e?.kind === 'hit') {
+      if (p.res === 'glance') e.glance = true;
+      // Presentation metadata for the live renderer only. Keep the recorded hit event's
+      // serialised keys unchanged. Replaying a fight derives the cue from the same roll.
+      if (p.crit) Object.defineProperty(e, 'crit', { value: true });
+    }
   }
   if (reached) {
     afterBlow(b, by, target, !!p.crit, p.dmg, out);

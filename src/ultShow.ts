@@ -87,11 +87,6 @@ const PROPS: Record<string, Partial<Record<Beat['kind'], Prop>>> = {
       fx.showProp('siege-bot-targeting-reticle', at.x, at.y - 6, { h: 44, life: 2400, spin: 0.004, add: true });
     },
   },
-  wizard: {
-    sky: (fx, at) => {
-      fx.showProp('wizard-meteor', at.x + 70, at.y - 180, { h: 46, life: 900, vx: -0.05, vy: 0.12, add: true });
-    },
-  },
   gunslinger: {
     gather: (fx, at) => {
       // (the clock strikes noon over her as she waits to draw)
@@ -241,13 +236,16 @@ export class UltShow {
     const p = on(b.where);
     if (!p) return;
     const prop = PROPS[plan.kind]?.[b.kind];
+    let shown = false;
     if (prop) {
       // (each prop lifts the dim round itself while it is up)
       const lighter: Pick<Fx, 'showProp'> = {
         showProp: (art, x, y, o) => {
           const from = this.now + (o.delay ?? 0);
           this.lit.push({ x, y, vx: o.vx ?? 0, vy: o.vy ?? 0, r: o.h * 0.9, from, to: from + o.life });
-          return fx.showProp(art, x, y, o);
+          const ready = fx.showProp(art, x, y, o);
+          shown ||= ready;
+          return ready;
         },
       };
       const far = b.foe !== undefined ? foeAt(b.foe) : b.to ? on(b.to) : null;
@@ -257,11 +255,20 @@ export class UltShow {
         if (q) prop(lighter, { x: q[0], y: q[1], tall }, to, plan, b);
       }
     }
+    // The posed section has already supplied the moon, ship, tree or other subject.
+    // Leave room for it by playing only the supporting paint on these beats.
+    if (shown && (b.kind === 'gather' || b.kind === 'sky')) {
+      for (const a of b.kind === 'sky' ? b.all ?? [b.where] : [b.where]) {
+        const q = on(a);
+        if (q) fx.showBeat(b.kind, q[0], q[1], { tall, el, hero: plan.kind, prop: true });
+      }
+      return;
+    }
     switch (b.kind) {
       case 'sky':
         for (const a of b.all ?? [b.where]) {
           const q = on(a);
-          if (q) fx.showBeat('sky', q[0], q[1], { el });
+          if (q) fx.showBeat('sky', q[0], q[1], { el, hero: plan.kind });
         }
         return;
       case 'cut':
@@ -273,18 +280,18 @@ export class UltShow {
       case 'taunt':
       case 'bless': {
         const to = b.foe !== undefined ? foeAt(b.foe) : null;
-        if (to) fx.showBeat(b.kind, p[0], p[1], { tall, to, el, how: HOW[plan.kind] });
+        if (to) fx.showBeat(b.kind, p[0], p[1], { tall, to, el, hero: plan.kind, how: HOW[plan.kind] });
         if (b.kind === 'shot') play(HOW[plan.kind] === 'flame' ? 'fireWhoosh' : HOW[plan.kind] === 'bolt' ? 'thunder' : 'gun');
         return;
       }
       case 'dash':
       case 'hook': {
         const q = b.to && on(b.to);
-        if (q) fx.showBeat(b.kind, p[0], p[1], { tall, to: { x: q[0], y: q[1], tall }, el });
+        if (q) fx.showBeat(b.kind, p[0], p[1], { tall, to: { x: q[0], y: q[1], tall }, el, hero: plan.kind });
         return;
       }
       case 'land':
-        fx.showBeat('land', p[0], p[1], { tall: b.foe !== undefined ? this.opts.sprite(b.foe)?.tall : tall, el });
+        fx.showBeat('land', p[0], p[1], { tall: b.foe !== undefined ? this.opts.sprite(b.foe)?.tall : tall, el, hero: plan.kind });
         return;
       default:
         // (ULT-AUDIT: the hero's kind goes with a beat on the caster, so its gathering is the hero's own wind-up and not one circle for all)
