@@ -5,7 +5,7 @@
 
 import { diagStep, diagTimed } from '../diag';
 import { SOFT } from './softCanvas';
-import { COLUMN_ROOM, WARM, warmMore } from './boardWarmRules';
+import { bakedToDrop, COLUMN_ROOM, WARM, warmMore } from './boardWarmRules';
 import { Container, Graphics, Matrix, Rectangle, RenderTexture, Sprite, Texture, type Renderer } from 'pixi.js';
 import { LAVA_LANDS, tileAt, type Area, type Board, type HazardKind, type Tile } from '../sim/board';
 import { loadImage } from './loadImage';
@@ -715,6 +715,11 @@ export class BoardView {
         sp.destroy();
         this.sceneryOf.delete(b);
       }
+    // (MEMORY-CLIMB: a finished run's baked sections go once a new road is set: `bakedToDrop`)
+    for (const b of bakedToDrop(this.baked.keys(), want)) {
+      this.baked.get(b)?.tex.destroy(true);
+      this.baked.delete(b);
+    }
     this.toBake = [];
     for (const s of scenes) {
       // (MARCH-STUTTER: the section being made into its picture now is placed when it is done)
