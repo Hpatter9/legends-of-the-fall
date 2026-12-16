@@ -1,5 +1,8 @@
 # The in-app Credits page (STORE-CREDITS)
 
+(Since CREDITS-NOW, `docs/notes/credits-now.md`: every page entry has an `id`, and `credits-map.json` ties each asset file to its CREDITS.md
+lines and its entries; `node tools/credits-now/audit.mjs` checks them.)
+
 Google Play readiness (`docs/notes/store-readiness.md`) found that players could not see any credits, though several licences ask for
 them: the CC-BY music (Matthew Pablo, Alexandr Zhelanov), DawnLike's CC-BY 4.0 icons, the LPC sprite's CC-BY-SA 3.0, the Himeko Sutori
 sprites' attribution and the fonts' SIL Open Font Licence. Settings, About also promised a credits list that did not exist.
