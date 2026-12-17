@@ -22,6 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
+| 2 | ENDING-ROAD-FILMS: the paintings for the ending's and the Long Road's films | 6 (4 prompts) | [ending-road-films-art-prompts.md](notes/ending-road-films-art-prompts.md) | `art/ending-road-films` | The game's ending film and the Long Road's first-walk film, shot in Blender on the owner's paintings: the Last Keep at dawn in three depth layers, the dawn sky from the walls, the Ogre Clans' highlands as a land painting, and the road beyond into the dark (stand-ins from the game's art until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
@@ -157,6 +158,64 @@ lanterns hung on chains casting warm gold light; black banners with a gilt raven
 detail, as the screen's buttons and cards sit over it. Hand-painted dark gothic fantasy, rich colour, painterly, the same hand as the
 game's other paintings. Look at src/art/hall/sanctum.png (the painting it replaces) and src/art/keep-map/sanctum.webp (the Rookery from
 outside). Output art-source/ravens/rookery.png, 1024 x 1536, opaque, no text.
+```
+
+### ENDING-ROAD-FILMS (`art/ending-road-films`, files under `art-source/ending-road-films/`; reasoning and the file table in `docs/notes/ending-road-films-art-prompts.md`)
+
+**1. The Last Keep at dawn, in three layers**
+
+```
+Paint the Last Keep at sunrise for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ending-road-films), as THREE separate
+upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them. Output
+art-source/ending-road-films/keep-dawn-back.png, keep-dawn-mid.png and keep-dawn-front.png.
+BACK (opaque, no transparency): the sky at the moment of sunrise, gold low down and rose and pale blue higher, torn clouds lit from beneath,
+far blue mountains, and the great gothic keep on its crag in the upper half, its spires and banners catching the first gold light on the
+side facing the sun, its windows still glowing warm from the night.
+MID (transparent background): only the hill below the keep: the winding road climbing it past lanterns and waystones, pines and rocks, a
+thin mist in the hollows lit gold; nothing in front of it, transparent where the back shows.
+FRONT (transparent background): only the battlefield nearest the viewer across the bottom quarter: trampled mud, the last embers of camp
+fires smoking, broken stakes and a fallen siege ladder, a torn black banner in the mud; everything else transparent.
+Style: the game's dark gothic fantasy turning to hope, hand-painted, gilded brass and gold trim, rich colour, clean edges on every cut-out
+part, no text, no logos, no watermark, original work. Look at src/art/cine/key-last-keep.webp (the keep, the road and the hill: keep their
+shapes) and src/art/war-table/keep-5.webp (the keep at its greatest).
+```
+
+**2. The dawn sky from the walls**
+
+```
+Paint the sky and land seen from the battlements of a great castle at sunrise, for Legends of the Last Keep (hpatter9/legends-of-the-fall,
+branch art/ending-road-films). Output art-source/ending-road-films/dawn-sky.png, 1820 x 1024, opaque. No castle and no figures in it:
+only what lies beyond the walls: a wide valley of fields, woods and a river under thinning mist, low hills folding away to blue mountains,
+and a huge sky of sunrise, the sun just risen at the left third, gold and rose clouds, a few birds far off. The lowest fifth plain and soft
+(it sits behind the battlements). Style: hand-painted dark gothic fantasy in its morning, rich warm colour, painterly, the same hand as the
+game's other paintings, no text, no logos, no watermark, original work. Look at src/art/vista/plains.webp (the stand-in) and
+src/art/cine/land-plains.webp for the palette and brushwork.
+```
+
+**3. The highlands, the Ogre Clans' land**
+
+```
+Paint the highlands, the Ogre Clans' land, as a land painting for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/ending-road-films). Output art-source/ending-road-films/land-highlands.png, 1024 x 1536, upright, opaque. A rough road climbing
+between moorland and grey crags, standing stones and cairns hung with bone charms and furs, a clan's crude palisade with horned skulls and
+smoking fires on a ridge, a waterfall down black rock, heather and gorse, a stormy dusk sky with a rim of red sun. The road runs from the
+bottom middle up into the distance, as every land painting's does. Style: the game's dark gothic fantasy, hand-painted, rich colour, warm
+lantern light against cold rock, no text, no logos, no watermark, original work. Look at src/art/cine/land-warcamp.webp and
+src/art/cine/land-ruins.webp (two of the set it joins: match their framing and their road) and src/art/vista/highlands.webp (the land
+from above).
+```
+
+**4. The road beyond**
+
+```
+Paint the Long Road going on into the unknown, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ending-road-films).
+Output art-source/ending-road-films/road-beyond.png, 1024 x 1820, upright, opaque. Seen from a rise at dusk: a road winding away across
+dark country towards a horizon lost in fog, standing waystones along it with runes glowing gold, the nearer ones bright, the far ones only
+sparks, then none; strange shapes half seen in the far mist (a broken tower, a great tree, a far mountain with a light at its top); a
+deep blue sky with the first stars and a thin moon. The road runs from the bottom middle up into the distance. Style: the game's dark
+gothic fantasy, hand-painted, a sense of a long journey and of the unknown, rich colour, no text, no logos, no watermark, original work.
+Look at src/art/long-road/waystone-arrival.webp and src/art/long-road/waystone-lit.webp (the waystones), src/art/long-road/scroll.webp (the
+road's map).
 ```
 
 ### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
