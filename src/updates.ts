@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.774.0',
+    date: '2026-12-17',
+    title: 'Ready for Google Play',
+    notes: ['The Android app now needs Android 7 or newer, as Google Play asks.', 'A new first screenshot for the store: a real fight, mid-wave.'],
+  },
+  {
     version: '0.773.0',
     date: '2026-12-17',
     title: 'Terms of Service',
