@@ -20,7 +20,13 @@ The chain's films today are the game's in-engine stage (`sceneView.ts` / `painte
 Upright 720 x 1280, 24 frames a second, in `docs/samples/eidolon-film/`, each as WebM (VP9 and Opus) and MP4 (H.264 and AAC), with a
 contact sheet of six stills each (`<film>-sheet.jpg`).
 
-FILMTABLE
+| Film | Length | WebM (VP9 + Opus) | MP4 (H.264 + AAC) | Contact sheet |
+| --- | --- | --- | --- | --- |
+| [askel-prologue](../samples/eidolon-film/askel-prologue.webm) | 16 s | 2.75 MB | 2.75 MB | [sheet](../samples/eidolon-film/askel-prologue-sheet.jpg) |
+| [askel-trial](../samples/eidolon-film/askel-trial.webm) | 14 s | 2.40 MB | 2.80 MB | [sheet](../samples/eidolon-film/askel-trial-sheet.jpg) |
+| [askel-binding](../samples/eidolon-film/askel-binding.webm) | 16 s | 2.77 MB | 2.33 MB | [sheet](../samples/eidolon-film/askel-binding-sheet.jpg) |
+
+The three together are 7.9 MB in WebM and 7.9 MB in MP4.
 
 Askel's chain has no trial (its middle beat is the part battle, The Kennel Fires), so the "trial" film is that meeting.
 
@@ -90,7 +96,16 @@ All in `tools/eidolon-film/` (`sh tools/eidolon-film/make.sh` makes all three fr
 Rendered with EEVEE on this machine's CPU through the software Vulkan driver (lavapipe), at 4 samples a pixel (the grain hides the rest).
 `pip install bpy numpy pillow fonttools brotli`, ffmpeg, and `libegl1`. No paid service.
 
-RENDERTIMES
+Render times on this machine (CPU only), at 720 x 1280:
+- a frame takes about 5 to 6.5 s (the trial's 336 frames took 36 min, the binding's 384 took 31 min); a film is about half an hour,
+  all three about an hour and a half;
+- the finish (grade, captions, sound, both encodings) takes 3 to 4 min a film;
+- the software driver crashes after some 80 to 100 frames in one process, so `make.sh` renders in chunks of 60 frames
+  (`CHUNK=60 RESUME=1`), each a fresh Blender, carrying on from the last frame on disk. `RESUME=1 sh tools/eidolon-film/make.sh` carries
+  on a render cut short; without it a film is rendered from nothing.
+
+On a machine with a graphics card EEVEE would take well under a second a frame, and 1080 x 1920 would be within reach (the files would
+then want a higher rate to stay sharp, about 4 to 5 MB a film).
 
 ## Stand-ins, and the paintings asked for
 
@@ -99,7 +114,8 @@ would lift the films further:
 - **The Sanctum and the burning kennels**, each in three depth layers (back, middle, front, the nearer ones see-through), so the camera's
   moves give real parallax. Today each is one flat painting with 3D pillars, fires and fog in front of it.
 - **The Summoner, painted:** today she is the pixel-art sheet, cut out.
-- **Askel's three pieces:** today they are simple 3D shapes.
+- **Askel's three pieces:** today they are simple 3D shapes, the weakest shots of the three films (the altar, and the collar in the
+  trial's last shot).
 - **Askel rising:** today it is his leaping figure.
 - **Ravi**, seen from behind, facing the Ash-Mane: no hero is shown yet.
 
@@ -114,7 +130,9 @@ would lift the films further:
   MP4 for the App Store.
 - **Offline:** each film's file goes in the service worker's `FILES` (`build.mjs`), as the music does (`src/audio` is copied and listed),
   from a new `src/films/` folder copied to `out/web/films/`.
-- **The cost for all six chains:** BUNDLECOST
+- **The cost for all six chains:** six chains of three films is 18 films, at about 2.6 MB each **about 48 MB in one encoding, or about 95 MB with both**.
+  The game's offline cache today is 3,290 files and 372 MB, so one encoding adds about 13%. The service worker should cache only the
+  encoding the device plays (it can ask `canPlayType` before caching), or each build carry one (WebM for Play, MP4 for the App Store).
 - **Words:** the captions are burned into the picture. That keeps them crisp and styled, but not translatable. If the game is ever
   translated, the captions move to the page over the video (the same `script.py` timings).
 - **Reduced motion:** the films are cinematics with a moving camera. With reduced motion on, the game should offer them behind a tap ("Watch")
