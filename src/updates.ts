@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.780.0',
+    date: '2026-12-17',
+    title: 'The map unrolled',
+    notes: ['In the Rookery the map now fills the screen while the seal is pressed and the ravens fly, then eases aside as their replies arrive.'],
+  },
+  {
     version: '0.779.0',
     date: '2026-12-17',
     title: 'Stars on the wing',

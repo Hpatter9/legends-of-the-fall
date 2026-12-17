@@ -15,7 +15,7 @@
 import { mkdirSync } from 'node:fs';
 import { serve, openGame, midSave, playwright, chromiumPath } from '../hero-field/lib.mjs';
 
-const OUT = 'docs/samples/ravens-2';
+const OUT = process.env.OUT ?? 'docs/samples/ravens-2';
 mkdirSync(OUT, { recursive: true });
 const server = serve();
 await new Promise((r) => server.once('listening', r));
@@ -84,6 +84,16 @@ for (const [w, h] of sizes) {
   await check(page, w, 'the ravens out', [/The ravens fly/]);
   await page.screenshot({ path: name('out', w), quality: 85 });
   const homes = p10.ravens.filter((r) => r.idx >= 0).map((r) => r.homeAt).sort((a, b) => a - b);
+  // (RAVENS 2c: the map fills the stage until the first reply lands, then eases to its place over the reports: caught mid-ease)
+  const tall = await page.evaluate(() => document.querySelector('.rkMapBox').getBoundingClientRect().height);
+  await hold(page, homes[0] + 20);
+  await page.waitForTimeout(380);
+  await page.screenshot({ path: name('easing', w), quality: 85 });
+  await page.waitForTimeout(900);
+  const short = await page.evaluate(() => document.querySelector('.rkMapBox').getBoundingClientRect().height);
+  if (!(tall > short * 1.3)) problems.push(`${w}: the map did not fill the stage before the replies (${Math.round(tall)} then ${Math.round(short)} px)`);
+  const room = await page.evaluate(() => { const b = document.querySelector('.rkMapBox').getBoundingClientRect(); const f = document.getElementById('flipFoot').getBoundingClientRect(); return f.top - b.bottom; });
+  if (room < 0) problems.push(`${w}: the map overlaps Skip`);
   await hold(page, Math.max(p10.lost.at + 60, homes[6] + 120));
   await page.waitForTimeout(800);
   await check(page, w, 'the reports', [/The ravens return/, /One raven was lost over the Mire/, /“|”|\w{6,}.*\./, /plea|renewed oath/]);
