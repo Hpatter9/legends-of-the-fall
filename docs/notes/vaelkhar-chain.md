@@ -110,7 +110,10 @@ film is wanted for it too.)
   fan and his strike's might, with the Heart's gift on it.
 - Updated to the restored chain: `eidolon-chains.test.ts` (six chains; Vaelkhar's offered once the five are bound),
   `eidolon-chain-4` and `-5` (thirty pieces), `cine-painted.test.ts` (333 films a player can meet, ten set in a painted place), `quest-pay.test.ts` (his five stars).
-- `npm run typecheck`; `npm test -- eidolon chain vaelkhar cine quest road codex boss` (445 pass); `npm run web`.
+- After the release run: `first-hour.test.ts` and `calamity-gone.test.ts` (which said his chain was gone; now that it is back, opened by
+  the five bound and kept by a save part way through it), his second form's scene and lore back in `docs/lines/new-lines.json`, and his
+  breath's anchor back in `tools/emit-points/anchors.json`.
+- `npm run typecheck`; the full `npm test` (3768 pass); `npm run web`.
 - `node tools/vaelkhar-chain/shots.mjs`: the opening card from the Summoner's plaque, the Guest Wing's card before its deploy and the
   binding's card from the Pact Gallery ("6 of 6 Eidolons bound") at 393x852, no film on the page and no page errors:
   `docs/samples/vaelkhar-chain/{prologue,part,binding}-393.png`.
