@@ -111,7 +111,7 @@ both are signed by the same key and carry the same files); (3) the data URLs to 
 | --- | --- |
 | targetSdkVersion | **pass (fixed)**: 36. Play: "Starting August 31 2026: new apps and app updates must target Android 16 (API level 36) or higher" (developer.android.com, Target API level requirements); 35 would be refused. compileSdk 36 too; the AAB and APK build. AGP 8.7.2 warns it was tested up to 35: upgrading Capacitor to 8 (AGP 8.13, SDK 36) would clear it and is worth a job of its own. |
 | What API 36 changes for us | Predictive back: the phone-back handler uses `OnBackPressedDispatcher`, which keeps working. Edge-to-edge was already enforced at 35; the page pads with `safe-area-inset`. Large screens (600 dp and up) ignore the orientation lock, except for games: **fixed** with `android:appCategory="game"`. To check on the phone: Back on each screen, and the bars and notch. |
-| minSdk | **pass**: 23 (Android 6), Capacitor 7's floor. The bundle is ES2022 and needs a WebView from about Chrome 94; Android 7+ updates its WebView from Play, so in practice only never-updated phones fall short. |
+| minSdk | **pass**: 24 (Android 7), raised from 23 on 17 December 2026: Play's automatic protection needs 24 or higher, and refused the 0.771 bundle. The bundle is ES2022 and needs a WebView from about Chrome 94; Android 7+ updates its WebView from Play. |
 | App id | **pass**: `com.hpatter9.lastkeep`. It is permanent on Play once uploaded. |
 | versionCode | **pass**: `major*1000000 + minor*1000 + patch` (0.590.0 → 590000), always rising, far below Play's 2,100,000,000 cap. Each upload needs a new one; a daily build fits. |
 | Release signing | **pass**: the workflow's latest build (run 232, 0.579.0) logged "Signing with the release key": the four secrets are set. Since AAB-FIX the workflow names any of the three that is empty and stops, rather than failing in the bundle's signing (`docs/notes/aab-fix.md`). |
@@ -172,7 +172,12 @@ November 2026), in `docs/store/`:
 - **Phone screenshots, 1080 x 1920** (9:16; Play takes 320 to 3840 px with sides at most 2:1, and wants 1080 px or more on a game's
   screenshots to show them large), taken at 360 x 640 x3 with the version line hidden, from a level-70 collector's save with the Nemesis
   War's Council (`tools/store-ready/saves.ts`). The eight for the listing, in order (the first two are what a store page shows before a swipe):
-  1. `phone-1-eidolon.png`: a big fight, Askel the Cinderhound's wall of fire over the Golem Forge's wave.
+  1. `phone-1-combat.png` (STORE-SHOT-1, 17 December 2026, on 0.773): a real fight mid-wave on the Ogre Clans' snowy highlands
+     (Elite, wave 12): five level-70 heroes in their class auras meet a full band of foes in the middle of the board, the king's
+     Chain Lightning arcing through them, the damage numbers, health bars, hero rows and spell button showing. It replaced
+     `phone-1-eidolon.png` (Askel's wall of fire over a "Victory" banner), which did not show what a fight looks like. The scene is
+     `combat` in the tool (`node tools/store-ready/shots.mjs combat`), six candidates (lands, moments, with and without the spell)
+     in `docs/samples/store-shot-1/combat-<a..f>.png`; the pick is `c`. Retake it with the rest after RAVENS.
   2. `phone-2-summon.png`: a ten-summon's reveal: Cyra, Keeper of the Astrolabe, joins.
   3. `phone-3-ultimate.png`: Kenji's ultimate, Issen, its cut-in over the fight.
   4. `phone-4-warroom.png`: the War Room, the Golem Forge's card with its weaknesses and resistances.

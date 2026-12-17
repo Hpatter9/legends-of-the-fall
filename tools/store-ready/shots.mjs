@@ -1,7 +1,7 @@
 // STORE-READY / STORE-KIT (docs/notes/store-readiness.md): the Google Play listing's pictures from the built game (`npm run web` first), into
 // docs/store/: phone screenshots at 1080x1920 (a 360x640 page at 3x: Play takes 9:16 to 2:1, 320 to 3840 px, and asks 1080 px or more of a
 // game's screenshots to show them large), with the version line hidden; and the 512x512 icon, checked. The scenes are the ones that sell
-// the game: an Eidolon's strike in a big fight, a hero's ultimate, the War Room with an army's weaknesses, the Hall of Heroes, a ten-summon's
+// the game: a real fight mid-wave (STORE-SHOT-1; an Eidolon's strike before it), a hero's ultimate, the War Room with an army's weaknesses, the Hall of Heroes, a ten-summon's
 // reveal, the camp, a hero's page and the Nemesis War's Council. Each is written as store-<scene>.png; the eight chosen for
 // the listing are copied to phone-1.png to phone-8.png (`PICKS`). Fails on a page error.
 //
@@ -29,7 +29,8 @@ const want = (n) => !only.length || only.includes(n);
 /** The listing's eight, in order (the first two are what a store page shows before a swipe). */
 // (each a scene's picture, by its file: the frame of a strike or a reveal that reads best, chosen by eye)
 const PICKS = [
-  ['eidolon', 'store-eidolon-3600'],
+  // (STORE-SHOT-1: a real fight mid-wave in place of the Eidolon's fire over a "Victory": the owner's call)
+  ['combat', 'store-combat-c'],
   ['summon', 'store-summon-c'],
   ['ultimate', 'store-ultimate-0600'],
   ['warroom', 'store-warroom'],
@@ -151,6 +152,66 @@ if (want('eidolon')) {
     await shot(page, `eidolon-${String(t).padStart(4, '0')}`);
   }
   await ctx.close();
+}
+
+// 1b. STORE-SHOT-1 (docs/notes/store-readiness.md, section 5): a real fight mid-wave, the first picture a stranger sees: five strong
+// heroes and a full band of foes clashing in the middle of a lit, painted land, the health bars and the fight's HUD showing, and one
+// flourish at most (the king's Chain Lightning arcing through the foes, or simply the heroes' blows and numbers). Each candidate is a
+// land, a party and a moment: the fight is stepped until the two sides are locked together (enough heroes beside a foe), then on a
+// little, the spell cast into the thickest knot of foes, and the frame taken a beat later. Written as store-combat-<n>.png; the
+// candidates are copied to docs/samples/store-shot-1/ (`node tools/store-ready/shots.mjs combat`).
+const COMBAT = [
+  // [name, army, stage, tier, party, chain lightning?, ms after the clash, ms after the cast] (Elite, a late wave: a full band of foes,
+  // strong enough to stand while the sides meet)
+  ['a', 'wildwood', 12, 2, ['knight', 'samurai', 'wizard', 'ranger', 'cleric'], true, 300, 260],
+  ['b', 'wildwood', 12, 2, ['knight', 'samurai', 'wizard', 'ranger', 'cleric'], false, 700, 0],
+  ['c', 'ogres', 12, 2, ['paladin', 'barbarian', 'wizard', 'archer', 'priestess'], true, 300, 220],
+  ['d', 'ogres', 12, 2, ['paladin', 'barbarian', 'wizard', 'archer', 'priestess'], false, 700, 0],
+  ['e', 'orcs', 12, 2, ['knight', 'samurai', 'lancer', 'archer', 'cleric'], true, 300, 260],
+  ['f', 'beasts', 12, 2, ['knight', 'samurai', 'wizard', 'archer', 'paladin'], false, 500, 0],
+];
+if (want('combat')) {
+  mkdirSync('docs/samples/store-shot-1', { recursive: true });
+  for (const [name, army, stage, tier, party, chain, after, cast] of COMBAT) {
+    const { ctx, page } = await open({ party });
+    await fightOf(page, army, stage, party, tier);
+    // (on until the sides meet: two or more heroes beside a foe, or ten seconds of the fight)
+    const met = await page.evaluate(() => {
+      const g = window.__game;
+      const close = () => {
+        const us = g.b.units.filter((u) => u.alive && u.side === 'hero' && u.owner === undefined);
+        const them = g.b.units.filter((u) => u.alive && u.side === 'foe');
+        return us.filter((h) => them.some((f) => Math.max(Math.abs(f.u - h.u), Math.abs(f.v - h.v)) <= 1)).length;
+      };
+      for (let t = 0; t < 10000 && g.b.phase === 'fight'; t += 160) {
+        if (close() >= 2) return t;
+        window.__step(160);
+      }
+      return -1;
+    });
+    await page.evaluate((ms) => window.__step(ms), after);
+    let cast_ = false;
+    if (chain) {
+      cast_ = await page.evaluate(() => {
+        const g = window.__game;
+        const b = g.b;
+        const foes = b.units.filter((u) => u.alive && u.side === 'foe');
+        const near = (f) => foes.filter((x) => Math.max(Math.abs(x.u - f.u), Math.abs(x.v - f.v)) <= 1).length;
+        const f = foes.sort((a, c) => near(c) - near(a) || a.id - c.id)[0];
+        if (!f) return false;
+        b.spells.mana = Math.max(b.spells.mana, 10);
+        b.spells.ready.chain = 0;
+        return window.__castSpell(b, 'chain', f.u, f.v);
+      });
+      await page.evaluate((ms) => window.__step(ms), cast);
+    }
+    const state = await page.evaluate(() => ({ phase: window.__game.b.phase, heroes: window.__game.b.units.filter((u) => u.alive && u.side === 'hero').length, foes: window.__game.b.units.filter((u) => u.alive && u.side === 'foe').length }));
+    console.log(`combat-${name}: ${army} ${stage}, met at ${met} ms, chain ${chain ? cast_ : 'none'}, ${JSON.stringify(state)}`);
+    await page.waitForTimeout(250);
+    await shot(page, `combat-${name}`);
+    copyFileSync(`${dir}/store-combat-${name}.png`, `docs/samples/store-shot-1/combat-${name}.png`);
+    await ctx.close();
+  }
 }
 
 // 2. A hero's ultimate, mid-fight: the heroes' meters filled, the first one's ultimate fired by hand
