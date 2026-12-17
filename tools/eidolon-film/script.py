@@ -35,7 +35,7 @@ FILMS = {
             (0.9, 4.5, 'line', 'The heart. The collar. The bell.', ''),
             (5.4, 8.8, 'line', 'The Summoner rings the kennel bell, once.', ''),
             (10.4, 13.2, 'name', 'Askel', 'The Cinderhound'),
-            (13.6, 15.9, 'title', 'Bound', 'The Cinderhound has come home'),
+            (13.6, 15.9, 'name', 'Bound', 'The Cinderhound has come home'),
         ],
         'music': ('spire.opus', 0.0, 0.5),
         'sounds': [(0.0, 'windGust-1.opus', 0.4), (5.1, 'holyChime-1.opus', 0.9), (5.6, 'fireWhoosh-1.opus', 0.7), (6.6, 'fireWhoosh-3.opus', 0.6),

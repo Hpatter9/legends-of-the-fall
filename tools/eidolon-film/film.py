@@ -138,6 +138,8 @@ def rise(t, sc):
     pit = Fire('pit', (0, 7.4, -4.5), w=6.5, h=5.5, cards=4, energy=0, seed=5.0)
     pit2 = Fire('pit2', (0, 9.0, -4.5), w=5.0, h=7.0, cards=3, energy=0, seed=9.0)
     up = light('up', kind='AREA', loc=(0, 6.5, -4.0), energy=0, colour=(1.0, 0.4, 0.1), size=5.0, look=(0, 8, 3))
+    # The near floor in the fire's spill, so the bottom of the frame is lit ground rather than black.
+    near = light('near', kind='AREA', loc=(0, 1.0, -1.5), energy=0, colour=(1.0, 0.42, 0.12), size=6.0, look=(0, 3.0, -4.5))
     smoke = volume_box('smoke', (12, 8, 10), (0, 10, 2), volume_mat('smoke', 'smoke', density=0.25, colour=(0.12, 0.1, 0.1), scale=1.6, rise=0.6))
     emb = Embers('emb', 140, (-4, 2, -4.5), (4, 10, 8), size=0.035, colour=(1.0, 0.35, 0.05), strength=16, speed=1.2, seed=3)
     cam = camera(lens=20, fstop=2.4, focus=10)
@@ -147,7 +149,8 @@ def rise(t, sc):
         burst = seg(t, 1.4, 2.4)
         s = shake(t, 0.06 * seg(t, 1.2, 1.6) * (1 - seg(t, 3.5, 5)))
         aim(cam, (s[0], lerp(-5.0, -2.5, k), lerp(-2.2, -1.4, k) + s[2]), (0, 8, lerp(-2.6, 1.4, ease(seg(t, 1.5, 5.5)))))
-        tick_cracks(floor.data.materials[0], 0.4 + 0.6 * seg(t, 0, 1.6), reach=6.0, bright=14)
+        tick_cracks(floor.data.materials[0], 0.4 + 0.6 * seg(t, 0, 1.6), reach=10.0, bright=10)
+        near.data.energy = 900 * (0.3 + 0.7 * burst)
         rise_k = ease(seg(t, 1.6, 4.4))
         hound.location.z = lerp(-12.0, -4.6, rise_k) + 7.5 / 2
         set_emit(hm, 0.25 + 0.5 * rise_k)
@@ -273,13 +276,15 @@ def pieces(t, sc):
     candles = [Fire(f'c{i}', (x, y, 0.16), w=0.18, h=0.4, cards=2, energy=60, seed=i * 2.0) for i, (x, y) in enumerate([(-1.55, -0.75), (1.55, -0.75), (-1.55, 0.75), (1.55, 0.75)])]
     green = light('green', loc=(0, 8, 4), energy=1800, colour=(0.3, 1.0, 0.55), radius=2.0)
     emb = Embers('emb', 30, (-2, -1, 0), (2, 2, 3), size=0.012, colour=(1.0, 0.4, 0.06), strength=14, speed=0.3, seed=7)
-    cam = camera(lens=24, fstop=1.8, focus=5)
+    # A warm light from the camera's side, so the altar's front and the floor before it are not a black half-frame.
+    light('front', kind='AREA', loc=(0, -4.0, 1.2), energy=110, colour=(1.0, 0.6, 0.3), size=3.0, look=(0, 0, -0.3))
+    cam = camera(lens=30, fstop=1.8, focus=5)
 
     def at(t):
         k = ease(t / 5.0)
         a = math.radians(lerp(-28, 8, k))
-        r = lerp(6.0, 4.6, k)
-        aim(cam, (math.sin(a) * r, -math.cos(a) * r, lerp(0.9, 0.6, k)), (0, 0, 0.05))
+        r = lerp(5.6, 4.4, k)
+        aim(cam, (math.sin(a) * r, -math.cos(a) * r, lerp(2.6, 2.0, k)), (0, 0, lerp(-0.35, -0.2, k)))
         cam.data.dof.focus_distance = r
         pulse = 0.5 + 0.5 * math.sin(t * 3.2)
         heart_m.node_tree.nodes['Emission'].inputs['Strength'].default_value = 1.2 + 2.0 * pulse
