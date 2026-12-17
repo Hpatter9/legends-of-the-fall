@@ -7,46 +7,68 @@ branch changed.
 
 ## The short version
 
-*(Brought up to date on 26 November 2026, STORE-KIT, on 0.633; the audit below is the record of 14 November, with its rows marked as each
-was done.)*
+*(Brought up to date on 17 December 2026, STORE-READY 2, against main 0.771.0: section 8 is the re-check, row by row. The audit
+below is the record of 14 November (0.590) and STORE-KIT's update of 26 November (0.633), with its rows marked as each was done.)*
 
-**Done: the game side is ready for Play.**
+**The game side is ready for Play.**
 
-- **Size.** The Play bundle (AAB) is built by `.github/workflows/android.yml` on every release, signed with the release key: 272.9 MB in all,
-  with the web files in an install-time asset pack, so the base module is about 5.5 MB, far under Play's 200 MB
-  (PLAY-SIZE, `docs/notes/play-size.md`). The workflow checks the base module's size with bundletool before anything is released.
-- **Credits and licences.** Settings, Credits lists every creator and pack with its licence, the CC-BY and CC-BY-SA ones with their
-  credit (STORE-CREDITS, `docs/notes/store-credits.md`). Every unknown-licence asset is gone: the golems, the treant, Duchess and the
-  wolves were repainted for the game, and the eight unsourced sounds replaced by the game's own (LICENCE-REPLACE).
-- **The Android project.** Target API 36, portrait, one permission, the release key, no update check in the Play build, the save backed up.
-- **Purchases.** The Shop (Google Play Billing through RevenueCat) and its seventeen products, with odds shown and every cosmetic wearable
-  (section 7); without RevenueCat's key a Play build has no Shop, rather than a broken one.
-- **The privacy policy is online** (once this branch is published): **https://hpatter9.github.io/legends-of-the-fall/privacy.html**,
-  dated 26 November 2026, and linked from Settings, About and from the foot of Settings, Credits. Its words match the game as it is today:
-  no accounts, ads or analytics; the Shop's purchases through Google Play and RevenueCat; the save on the device.
-- **The listing's pictures** (section 5): eight phone screenshots at 1080 x 1920 and the 512 x 512 icon (checked: square and fully
-  opaque, as Play asks), in `docs/store/`. The **feature graphic** is still a stand-in: a ChatGPT prompt for a painted one, with its
-  references, is in `docs/notes/store-art-prompt.md`.
+- **Size.** The 0.771.0 bundle (AAB) is 373.7 MB (356 MiB). bundletool in the release run reads the base module at **6.1 MB**, far
+  under Play's 200 MB, with the web files in an install-time asset pack of 366.5 MB. The workflow stops a release whose base module is
+  over 200 MB.
+- **The Android project.** Target API 36, portrait, the `INTERNET` and Play Billing permissions only, the release key, the save
+  backed up. The Play build has no update check and no Developer page.
+- **Credits and licences.** Every asset file the game can ship has a credit (CREDITS-NOW's audit: "Every asset file has a credit").
+- **The privacy policy is online**, and its words match the game:
+  **https://hpatter9.github.io/legends-of-the-fall/privacy.html**.
+- **The terms of service are online** (TERMS-PAGE):
+  **https://hpatter9.github.io/legends-of-the-fall/terms.html**.
+- **Purchases.** The Shop's seventeen products, with the odds of every paid random outcome shown. One gap: the release run built the
+  Play bundle with `REVENUECAT_ANDROID_KEY` empty, so **today's AAB has no Shop**. That is fine for the closed test. The Shop comes
+  with the first build after the key is set (checklist step 9).
+- **Memory.** `game.js` is 9.4 MB (it was 208 MB): option C landed in PLAY-SIZE C (0.602).
+- **Coming with RAVENS** (`claude/ravens-1`, in progress): summoning stones become ravens. The product IDs stay the same, but five
+  products get new names, the description wording changes, and the screenshots should be taken again (section 8).
 
-**Left: the owner's Play steps** (section 7's action list has the detail):
+**Left: the owner's steps in the Play Console, in order** ("today" means it can start on today's AAB, v0.771.0 from the GitHub
+release):
 
-1. Finish the Play developer account's verification; then run the **closed test: 12 testers opted in for 14 days in a row** (required of
-   new personal accounts before production). Upload the latest AAB from the GitHub release to internal testing, then the closed track.
-2. **Play App Signing**: enrol, with the existing release key as the upload key.
-3. **App content**: the privacy policy URL above; Data safety, content rating (IARC) and target audience, with the answers in section 7.
-4. **Store listing**: title, short and full description (section 5), the eight screenshots, the icon and the feature graphic (once painted),
-   category Strategy, contact email; declare "Contains in-app purchases".
-5. **Products and RevenueCat**: create the seventeen products, the service account, RevenueCat's project, entitlements and the
-   `REVENUECAT_ANDROID_KEY` secret (section 7, items 1 to 6).
-6. **Countries**: exclude Belgium; review the Netherlands. **Devices**: exclude low-memory phones in the device catalogue.
-7. **On a phone from the test track**: the checks in section 6 and section 7, item 9.
+1. **Today: create the app.** Play Console, Create app: name "Legends of the Last Keep", default language English (United Kingdom),
+   Game, Free. Accept the declarations.
+2. **Today: Play App Signing.** When it asks, choose to **upload your existing release key** (the keystore the GitHub builds are
+   signed with). Do not let Google make a new one: then your installed app can update from Play and keep its save.
+3. **Today: internal testing.** Testing, Internal testing, Create release: upload `legends-of-the-last-keep-0.771.0.aab` from the
+   GitHub release, add yourself as a tester and install it from the link on your phone.
+4. **Today: start the closed test (the 14-day clock).** Testing, Closed testing: make a track, add **at least 12 testers** (a Google
+   group or email list), promote the same 0.771.0 release to it, and send the testers the opt-in link. The clock runs while 12 or more
+   stay opted in for **14 days in a row**. Uploading newer builds to the track during the test does not restart it.
+5. **Today: App content.** Privacy policy (the address above); Ads: No; Data safety (section 7's answers); Content rating (section 3
+   and section 7: in-app purchases yes, random items purchasable yes); Target audience 13 and over.
+6. **Today: the store listing's words.** Title, short and full description (section 5), category Game, Strategy, contact email,
+   "Contains in-app purchases". Use today's eight screenshots and the icon from `docs/store/` for now; Play needs a full listing
+   before the closed test can go out.
+7. **When RAVENS has landed: create the products.** Monetise, Products, In-app products: the seventeen IDs in section 7, item 1, with
+   the names in section 8's table. Activate each one.
+8. **Then: the service account and RevenueCat.** Section 7, items 2 to 4: API access and a service account, RevenueCat's project and
+   products, and the entitlements.
+9. **Then: the key.** Put RevenueCat's public Android key (`goog_...`) in the GitHub secret `REVENUECAT_ANDROID_KEY`. The next
+   release's AAB has the Shop: upload it to the closed track.
+10. **Then: licence testers.** Setup, License testing: add the testers' accounts, and buy one of each kind on a test phone (section 7,
+    item 9).
+11. **Countries and devices.** Exclude Belgium; review the Netherlands. Devices: excluding phones under 3 GB of memory is advised
+    for launch, then widened once the closed test's vitals are clean (section 8).
+12. **During the 14 days: on a phone from the test track.** The checks in section 6 (cold start, airplane mode, home and back, swipe
+    away mid-fight, Back on each screen, backup and restore), and watch Android vitals.
+13. **When RAVENS stage 2 is in: new screenshots.** Section 8 names the eight scenes; replace the listing's pictures, and the feature
+    graphic once it is painted (`docs/notes/store-art-prompt.md`).
+14. **After the 14 days: apply for production** (Publishing overview); answer Play's questions about the test, then release to
+    production.
 
 ## 1. Package format and size
 
 | Item | Result |
 | --- | --- |
 | Format: Play needs an Android App Bundle (AAB) for new apps | **pass**: `android.yml` builds the AAB from the `--store play` web build beside the APK, signed with the release key, and attaches it to each GitHub release (was an owner action) |
-| Base module ≤ 200 MB compressed | **pass** (PLAY-SIZE): about 5.5 MB, the web files in an install-time asset pack; 272.9 MB in all (was a **fail**, 318 MB) |
+| Base module ≤ 200 MB compressed | **pass** (PLAY-SIZE): about 5.5 MB, the web files in an install-time asset pack; 272.9 MB in all (was a **fail**, 318 MB). At 0.771.0: 6.1 MB, 373.7 MB in all (section 8) |
 
 Measured here (Android SDK 35/36, the project's own Gradle, debug-signed, nothing published): `npm run web`, `cap sync android`,
 `./gradlew bundleRelease assembleRelease`.
@@ -103,7 +125,7 @@ both are signed by the same key and carry the same files); (3) the data URLs to 
 | Orientation | **pass**: portrait in the manifest, now kept on large screens too (above); the page also asks a sideways phone to turn upright (`#turnUp`). |
 | Immersive | **pass**: bars hidden, shown for a moment by a swipe (`MainActivity.hideBars`). |
 | Back button | **pass**: goes to the page (`window.__phoneBack`, `docs/notes/phone-back.md`) and never closes the game. |
-| Low-memory phones | **owner action**: `largeHeap` only helps Java, not the WebView. With a 208 MB script (above, option C), phones under about 4 GB of memory are at risk. Until C lands, exclude devices under 4 GB in Play Console, Device catalogue, and watch Android vitals during the closed test. |
+| Low-memory phones | **owner action (lighter since PLAY-SIZE C)**: `largeHeap` only helps Java, not the WebView. Option C landed (0.602): `game.js` is 9.4 MB, not 208 MB, and phones reporting 4 GB or less take the game's own leaner path (`src/render/memory.ts`). The decoded pictures are still large, so excluding phones under 3 GB is advised for launch (section 8), not the 4 GB first proposed. |
 
 ## 3. Policies
 
@@ -111,7 +133,7 @@ both are signed by the same key and carry the same files); (3) the data URLs to 
 | --- | --- |
 | Free currency in the Developer page | **pass (fixed on `claude/store-dev-page`)**: a store's build has no Developer page (`docs/notes/store-dev-page.md`); the web and the GitHub app keep it for testing. |
 | Self-updating | **pass (fixed)**: `src/appUpdate.ts` fetched `api.github.com/.../releases/latest` once at start (app only) and, when a newer tag existed, Settings, About showed "Update available" with a link to the GitHub release page (it never downloaded or installed anything itself). Play's Device and Network Abuse policy forbids an app updating itself, or getting updates, outside Play, and a link to an APK page is close enough to be rejected. Now `node build.mjs --store play` (`npm run web:play`) defines `__STORE__ = 'play'` and `checkAppUpdate` asks only when `updateCheckOn(store, inApp())`: the GitHub release's app, as before. Tested in `test/app-update.test.ts`. |
-| Privacy policy | **owner action**: a URL is required for every app. Draft: `docs/store/privacy-policy.html` (fill in the date and a contact address, then host it on Pages: build.mjs would copy it to `out/web`). |
+| Privacy policy | **pass (STORE-KIT)**: online at https://hpatter9.github.io/legends-of-the-fall/privacy.html; its words still match the game at 0.771 (section 8). Put the address in Play Console. |
 | What the game collects | **Changed by IAP** (section 7): the Play build sends purchase data and a random app user ID to RevenueCat. Otherwise nothing: saves and the Diagnostics list stay on the device; no analytics, ads or accounts; the fonts are bundled. |
 | Data safety form | **owner action**: the answers changed with IAP; see section 7. |
 | Ads | **No ads.** Declare "No" under App content, Ads. |
@@ -167,9 +189,9 @@ November 2026), in `docs/store/`:
 
 **Title (30):** Legends of the Last Keep
 
-**Short description (80):** Place five heroes on a hilly battlefield, then watch them fight a dark war.
+**Short description (80):** Command five heroes, walk the endless Long Road and hold the last keep.
 
-**Full description (draft):**
+**Full description (STORE-READY 2, for 0.771 and RAVENS):**
 
 > Five heroes. One keep. A war that never ends.
 >
@@ -178,11 +200,17 @@ November 2026), in `docs/store/`:
 >
 > - Send ravens across the land with the keep's plea for aid, and call dozens of heroes to your side, each with their own skills,
 >   talents and an ultimate to unlock.
+> - Cast the king's spells in hand-painted magic: lightning that leaps from foe to foe, frost that bursts from the ground, meteors that
+>   fall from the sky.
+> - Walk the Long Road, an endless march through every army's land. Claim its waystones and see how far your warband can go.
 > - March on armies across seventeen lands, from frozen snowfields to burning ashlands, each with its own ground and hazards.
 > - Call on six Eidolons, ancient spirits of fire, ice, stone, storm, light and shadow.
 > - Face foes who remember you: a nemesis who beat you once will return with a grudge and a new name.
-> - Take on the daily battle, walk the endless Long Road, and build up your keep.
+> - Build up your keep stone by stone, and take on a new battle every day.
 > - Plays fully offline. No ads. Optional purchases; everything can be earned by playing.
+
+(The Weekly Trial is gone, and the list does not name it. No other game is named: see section 3. Until RAVENS lands, the first bullet's
+ravens are the summoning stones; the words can go up now, since RAVENS is on its way, or after it lands.)
 
 **Contains in-app purchases:** yes (Play adds the label once in-app products are set up; declare it in the listing).
 
@@ -276,6 +304,13 @@ Shop sells (cosmetics change looks only); and that the Play build talks to Googl
 for its update check, and the web version to GitHub Pages for its files. Settings, About and the foot of Settings, Credits link to it (the
 address is `PRIVACY_URL` in `src/storeLinks.ts`). Put the address in Play Console, App content, Privacy policy.
 
+### Terms of Service
+
+**https://hpatter9.github.io/legends-of-the-fall/terms.html** (TERMS-PAGE, `terms-page.md`): `docs/store/terms.html`, copied by
+`build.mjs` into out/web as `terms.html` beside the privacy policy (outside the service worker's cache, as it is). Settings, About links
+to it (`TERMS_URL` in `src/storeLinks.ts`). Put the address wherever Play Console asks for terms of service (the store listing's
+website or the in-app products' details), and in the App Store's later.
+
 ### Content rating (IARC)
 
 Answer **yes** to "Does the app allow users to purchase digital goods?" and **yes** to "random items purchasable" (loot-box style:
@@ -322,3 +357,75 @@ Australia now rates games with paid random items M or higher (from September 202
    and reopen (it should arrive with "A purchase from before has arrived"); "Start over" and Restore (cosmetics back, consumables not); a
    second phone on the same Google account and Restore; airplane mode (the Shop says it needs a connection, the game plays).
 
+
+## 8. STORE-READY 2: the re-check against 0.771.0 (17 December 2026)
+
+| Row | Result at 0.771 |
+| --- | --- |
+| Base module ≤ 200 MB | **pass**: 6.1 MB. From the release run of v0.771.0 (run 287, job "apk"), bundletool via `tools/play-size/sizes.mjs`: the bundle 373.7 MB, the base module's download 6.1 MB, the web asset pack 366.5 MB, the whole install 372.6 MB, the universal APK set 379.5 MB. "The base module is under Play's 200 MB limit." (The 356 MB the director quoted is the same bundle in MiB.) |
+| Target API | **pass**: `targetSdkVersion = 36`, `compileSdkVersion = 36`, `minSdkVersion = 23` (`android/variables.gradle`). |
+| Permissions | **pass**: `INTERNET` in the manifest; Play Billing comes with the RevenueCat plugin (`@revenuecat/purchases-capacitor` 11.3.3). Nothing else. |
+| Backup rules | **pass**: `allowBackup="true"`, `data_extraction_rules.xml` and `backup_rules.xml`, limited to the page's own storage. |
+| The Developer page | **pass**: no build has one since RELEASE-TRIM (`test/store-dev.test.ts`, `test/release-trim.test.ts`). |
+| The update check | **pass**: off in the Play build (`node build.mjs --store play`; `test/app-update.test.ts`). The release run built the Play bundle with `npm run web:play`. |
+| Release signing | **pass**: the run logged "Signing with the release key." |
+| The Shop's key | **owner action**: the run's `REVENUECAT_ANDROID_KEY` was empty, so the 0.771 Play bundle has **no Shop** (by design, rather than a broken one). Checklist step 9. |
+| Privacy policy | **pass**: still true of the game. No accounts, ads or analytics; the save on the device; Settings, Diagnostics on the device; backups by Google; the Shop's data to Google Play and RevenueCat; the GitHub app's update check; the web version from Pages. Its one dated phrase, "summoning stones", is changed to ravens by RAVENS itself (`claude/ravens-1` edits `docs/store/privacy-policy.html`). |
+| The odds | **pass**: the Odds sheet lists every outcome's chance, worked out from the draw's own rules (`test/summon-odds.test.ts`). Today it opens from the Summoning Sanctum; RAVENS stage 1 moves it to the Rookery ("The Rookery · Raven odds": "A raven: what it brings back"), the same table. |
+| Credits | **pass**: `node tools/credits-now/audit.mjs`: "Every asset file has a credit"; `test/credits-now.test.ts` and `test/store-credits.test.ts` pass. |
+| Option C (the pictures out of `game.js`) | **landed** in PLAY-SIZE C (0.602 to 0.603): every picture of 16 KB or more is its own file beside `game.js`, listed in the service worker. The Play build's `game.js` is now **9.4 MB** (4.8 MB gzipped), with 645 small icons still inline, against 208 MB before. |
+| Low-memory exclusion | **lighter, not dropped**: the script was the main risk and is gone. Devices reporting 4 GB or less already take a leaner path (`src/render/memory.ts`, IPHONE-MEMORY). But the decoded pictures of a session still run to several hundred MB (`docs/notes/iphone-memory.md`, `memory-climb.md`), so exclude phones **under 3 GB** for launch and widen it once the closed test's vitals show no "renderer gone" crashes. |
+| The listing | **updated** (section 5): the Weekly Trial is not named; the Long Road, the painted magic and the ravens are; no other game is named. |
+
+### The products and RAVENS
+
+RAVENS stage 1 (`claude/ravens-1`, commit 1ee55da18, not merged) keeps **every product ID** (`stones_pouch` and the rest stay as they
+are, so nothing in RevenueCat or the code changes). It renames what a player reads. Create the products in Play Console with the names
+on the right once RAVENS has landed (or now, and edit the names then: Play allows a product's name and description to change, never its
+ID):
+
+| ID | Name today | Name with RAVENS | Description with RAVENS |
+| --- | --- | --- | --- |
+| `stones_pouch` | Pouch of stones | **A brace of ravens** | 9 ravens |
+| `stones_satchel` | Satchel of stones | **A flight of ravens** | 50 ravens |
+| `stones_coffer` | Coffer of stones | **An unkindness of ravens** | 108 ravens |
+| `stones_hoard` | Hoard of stones | **A conspiracy of ravens** | 608 ravens |
+| `bundle_recruit` | Recruit's bundle | **Rookery bundle** | 45 ravens, 7,500 crowns |
+| `bundle_warlord` | Warlord's bundle | (unchanged) | 210 ravens, 37,500 crowns, 4 large XP tomes |
+| `starter_pack` | Starter pack | (unchanged) | 100 ravens, 20,000 crowns, 2 large XP tomes; once only, for 72 hours |
+| `look_starfall` | Starfall summons | **Starfall ravens** | The ravens' cards and burst in violet and gold |
+| the crowns, the Duchess's costumes, the rulers | | (unchanged) | (unchanged) |
+
+The descriptions are the game's own words for each (`contentsOf` in `src/iapRules.ts`, which RAVENS changes from "summoning stones" to
+"ravens"). **One thing for RAVENS to tidy:** on `claude/ravens-1`, `src/iapRules.ts` names `bundle_recruit` "Rookery bundle", but its
+`docs/notes/iap.md` still says "Recruit's bundle". The table above follows the code.
+
+RAVENS also edits this note's listing bullet and the privacy policy. Whichever of the two branches merges second will meet a small
+conflict in section 5; the text above already says ravens.
+
+### The screenshots: after RAVENS stage 2, not now
+
+Retake them with `node tools/store-ready/shots.mjs` once RAVENS stage 2 is in (its Rookery is one of the eight). The eight, in order,
+the first two being what the store shows before a swipe:
+
+1. **A big fight with painted magic**: the king's Chain Lightning leaping through a wave, an Eidolon's strike behind it.
+2. **The Rookery**: the ravens coming home, a new hero's reveal.
+3. **A hero's ultimate**: its cut-in over the fight.
+4. **The Long Road**: the road's map, a stretch's army and a lit waystone.
+5. **The War Room**: the war table, an army's card with its weaknesses.
+6. **The Overlook**: the party round the campfire.
+7. **The keep**: the Castle map, the keep and its buildings.
+8. **The Nemesis War**: the Dark Council's captains.
+
+(Dropped from the 0.633 set: the hero's page and the Hall of Heroes; the camp's shot becomes the Overlook's fire, and the War Room's
+stays.)
+
+### What ran (STORE-READY 2)
+
+- `npx tsc --noEmit`: clean.
+- `npm test -- store-ready store-credits app-update credits-now store-dev summon-odds release-trim`: 37 of 37 pass.
+- `node tools/credits-now/audit.mjs`: every asset file has a credit.
+- `node build.mjs --store play`: `game.js` measured (9,367,963 bytes; 4,759,233 gzipped).
+- The release run's log for v0.771.0 read through the GitHub API (the bundletool sizes, the signing line, the empty key); the
+  manifest and `variables.gradle` read; RAVENS stage 1's diff read against main.
+- Not run: anything on Android, and no screenshots (by the plan above).

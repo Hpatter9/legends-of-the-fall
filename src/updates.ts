@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.773.0',
+    date: '2026-12-17',
+    title: 'Terms of Service',
+    notes: ['Settings, About now links the game\'s Terms of Service, beside the privacy policy.', 'The terms say what a purchase gives you and how refunds work, and that your rights as a consumer stay whole.'],
+  },
+  {
+    version: '0.772.0',
+    date: '2026-12-17',
+    title: 'Ravens for the keep',
+    notes: ['Summoning is now a plea for aid: you send ravens to heroes across the land, and each answers once enough pleas have reached them.', 'Summoning stones are now ravens, a hero\'s shards are pleas, and an owned hero\'s are renewed oaths. The Recruit tab is the Rookery.', 'Nothing about the odds or rewards has changed.'],
+  },
+  {
     version: '0.771.0',
     date: '2026-12-16',
     title: 'Lighter on the phone',
