@@ -76,6 +76,10 @@ const RAVEN_ART = { perch: 'ravens/raven-perch.webp', fly: 'ravens/raven-fly.web
 /** A far hero's still picture's box, in shares of its figure from its feet (x0, y0 its top left), and its pixels a share. */
 const STILL = { x0: -0.78, y0: -1.06, w: 1.56, h: 1.2 } as const;
 const STILL_PX = 84;
+/** Where the ground line lies in stage 4's frames, as a share of a cell's height down from its top (docs/notes/ravens-art-prompts.md): a
+ *  far fire's base at 80%, a perched raven's feet at 85%. */
+const FAR_FIRE_GROUND = 0.8;
+const PERCH_GROUND = 0.85;
 /** How far back on the horizon (`StatueSpot.far`, 0 the nearest row to 1 the farthest) a fire's flame still moves. */
 const FLAMES_FAR = 0.5;
 /** How many far heroes' silhouettes or words, or plates, are made in one frame at most, so a first look never stops the page. */
@@ -1271,7 +1275,7 @@ export class HeroField {
       g.scale(side > 0 ? 1 : -1, 1);
       if (sheet) {
         const n = Math.max(1, Math.round(sheet.w / sheet.h));
-        g.drawImage(sheet.pic, 0, 0, sheet.w / n, sheet.h, -rs / 2, -rs, rs, rs);
+        g.drawImage(sheet.pic, 0, 0, sheet.w / n, sheet.h, -rs / 2, -rs * PERCH_GROUND, rs, rs);
       } else g.drawImage(kit.perch, -rs / 2, -rs, rs, rs);
       g.restore();
     }
@@ -1293,7 +1297,7 @@ export class HeroField {
       const n = Math.max(1, Math.round(im.w / im.h));
       const fw = im.w / n;
       const w = (h * fw) / im.h;
-      g.drawImage(im.pic, ((step % n) + n) % n * fw, 0, fw, im.h, x - w / 2, y - h * 0.86, w, h);
+      g.drawImage(im.pic, ((step % n) + n) % n * fw, 0, fw, im.h, x - w / 2, y - h * FAR_FIRE_GROUND, w, h);
       return;
     }
     const k = h / CAMPFIRE.h;
@@ -1330,7 +1334,7 @@ export class HeroField {
     const oy = this.res * (this.vh / 2 - this.cam!.y * this.cam!.s);
     // (its own sheet faces right)
     g.setTransform(right ? k : -k, 0, 0, k, ox + k * x, oy + k * y);
-    g.drawImage(pic, sx, 0, sw, sh, -s / 2, flying ? -s / 2 : -s, s, s);
+    g.drawImage(pic, sx, 0, sw, sh, -s / 2, flying ? -s / 2 : -s * (sheet ? PERCH_GROUND : 1), s, s);
     g.setTransform(k, 0, 0, k, ox, oy);
   }
 
