@@ -1,6 +1,6 @@
-// The summoning hall's floor plan and the timing of a pull, as plain data and pure functions (no Pixi, no DOM), so a test can
-// check them. All numbers are in the room's own pixels. The hall is as wide as a phone at scale 2 (192 pixels, 384 css) and as
-// tall as the page lets it be; the wall is a fixed picture and the floor takes whatever is left.
+// The Rookery's hall: its floor plan, as plain data and pure functions (no Pixi, no DOM), so a test can check them. All numbers are in
+// the room's own pixels. The hall is as wide as a phone at scale 2 (192 pixels, 384 css) and as tall as the page lets it be; the wall is
+// a fixed picture and the floor takes whatever is left. (RAVENS 2b: the timing of the altar's summoning show went with it.)
 
 export const ROOM_W = 192;
 /** Where the back wall ends and the floor begins. */
@@ -35,51 +35,4 @@ export function hallLayout(h: number): HallLayout {
     ],
     summoner: { x: 28, y: cy + 14 },
   };
-}
-
-/** Where the heroes of a pull stand on the circle: one row up to five, two rows above that (the back row first). */
-export function fanSpots(count: number, cx: number, cy: number): { x: number; y: number }[] {
-  const step = 30;
-  const rows = count > 5 ? 2 : 1;
-  const out: { x: number; y: number }[] = [];
-  const back = rows === 2 ? Math.ceil(count / 2) : count;
-  const row = (n: number, y: number) => {
-    for (let i = 0; i < n; i++) out.push({ x: Math.round(cx + (i - (n - 1) / 2) * step), y });
-  };
-  if (rows === 1) row(count, cy + 8);
-  else {
-    row(back, cy + 1);
-    row(count - back, cy + 15);
-  }
-  return out;
-}
-
-export type BeamKind = 'star' | 'light';
-
-/** The beam's colour: gold for the grand show (a pull with a new hero), blue for the plain one. */
-export const beamKind = (grand: boolean): BeamKind => (grand ? 'light' : 'star');
-
-export interface Timeline {
-  /** The circle charges until `charge`, flares until `flare`, then the beam stands until `beamEnd`. */
-  charge: number;
-  flare: number;
-  beam: number;
-  /** When each hero starts to appear (ms from the start) and how long the rise takes. */
-  heroAt: number[];
-  rise: number;
-  /** When the hall hands over to the reveal. */
-  done: number;
-}
-
-/** The timing of a pull of `count` heroes. Reduced motion is a short flash and the heroes at once. */
-export function pullTimeline(count: number, reduced = false): Timeline {
-  if (reduced) return { charge: 120, flare: 260, beam: 260, heroAt: Array.from({ length: count }, () => 260), rise: 1, done: 900 };
-  const charge = 700;
-  const flare = charge + 200;
-  const beam = flare + 600;
-  const gap = count > 5 ? 110 : 160;
-  const heroAt = Array.from({ length: count }, (_, i) => flare + 100 + i * gap);
-  const rise = 380;
-  const last = heroAt[heroAt.length - 1] ?? flare;
-  return { charge, flare, beam, heroAt, rise, done: last + rise + 700 };
 }

@@ -216,3 +216,10 @@
 /* LOOSE-ENDS: the gallery as the standard ornate card (`#pactGallery`) */
 .ecnGalleryMenu .ecnIntro { margin: 0 0 8px; font: 500 13px/1.4 var(--body); color: #d9cba8; text-align: center; }
 .ecnGalleryMenu .ecnDetail { margin-top: 10px; color: #f3e7c9; }
+
+/* EIDOLON-CINE-OFF (docs/notes/eidolon-cine-off.md): the plain cards in place of the chains' films: a binding's Eidolon card art over
+   its lines, sized to the card on any phone; the lines a little apart. */
+.eccArt { display: block; width: min(100%, 180px); aspect-ratio: 1; margin: 0 auto 10px; object-fit: cover; border-radius: 10px;
+  border: 2px solid #c9a45a; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
+.eccLines p { margin: 0 0 6px; }
+.eccLines p:last-child { margin-bottom: 0; }
