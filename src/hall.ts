@@ -19,7 +19,6 @@ import { LifePainter } from './render/ambientPaint';
 import { SCENE_LIFE } from './render/ambientScenes';
 import sanctumUrl from './art/hall/sanctum.png';
 import { summoner } from './summoner';
-import { loadSummonFx } from './summonFx';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import lightPillarUrl from './art/hall/fx_light-pillar.png';
 import { toolHook } from './toolHooks';
@@ -462,8 +461,8 @@ export class SummoningHall {
   /** Start drawing (the tab is showing); resolves once the room is drawn and moving. */
   start(): Promise<void> {
     this.running = true;
-    // (SUMMON-SHOW: the summoning show's sheets begin to load as the sanctum opens, off the page's own thread)
-    void loadSummonFx();
+    // (RAVENS stage 2: the summoning show's sheets are no longer loaded here: a draw is the Rookery's flight, its pictures warmed as the
+    // results screen opens, `warmRookery`)
     if (this.raf || document.hidden) return Promise.resolve();
     return loadArt().then(() => {
       if (!this.running || this.raf) return;

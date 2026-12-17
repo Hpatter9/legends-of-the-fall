@@ -7,21 +7,20 @@ import type { Area } from './sim/board';
 import { MAP, KEEP_AT } from './warTableRules';
 import { HERO_LETTERS, LETTER_STAGES, letterStage, type LetterStage } from './ravenLetters';
 
-/** Each land's region round the keep on the war table's map: its bearing (degrees, 0 to the right, clockwise on the screen) and its
- *  reach (a share of the map's half height), seventeen lands spread round the keep, near lands near and far ones far. */
-export const REGION_SPOTS: Readonly<Record<Area, readonly [deg: number, reach: number]>> = {
-  highlands: [20, 0.36], forest: [95, 0.38], snow: [270, 0.4], desert: [160, 0.42], volcano: [225, 0.5], dungeon: [320, 0.44],
-  plains: [55, 0.6], autumn: [130, 0.62], swamp: [185, 0.7], graveyard: [250, 0.72], ruins: [300, 0.66], temple: [345, 0.78],
-  crystal: [15, 0.84], forge: [75, 0.86], shrine: [115, 0.88], warcamp: [205, 0.9], oasis: [285, 0.9],
+/** Each land's region on the war table's map: where the owner's painting (`src/art/war-table/map.webp`, the map's own px, 1160 x 1960)
+ *  shows it (the pines top left, the shrine's gate top right, the war camp's tents above the keep, the volcano and the autumn wood to its
+ *  left, the temple and the ruined arches to its right, the caves and the graveyard below them, the snows, the forge and the crystals at
+ *  the foot); a land the painting has no place for is laid where its ground is likest (the dunes by the bones, the oasis on the green). */
+export const REGION_ON_MAP: Readonly<Record<Area, readonly [x: number, y: number]>> = {
+  forest: [261, 261], shrine: [943, 276], highlands: [580, 435], warcamp: [740, 580], volcano: [140, 760], temple: [1020, 740],
+  plains: [348, 880], ruins: [960, 905], autumn: [165, 1000], dungeon: [900, 1100], desert: [215, 1185], swamp: [665, 1215],
+  graveyard: [905, 1285], oasis: [440, 1310], snow: [345, 1455], crystal: [985, 1610], forge: [700, 1670],
 };
 
 /** A land's region on the war table's map (world px, the map `warTableRules.ts` lays), where its heroes' ravens fly. */
 export function regionAt(land: Area): [number, number] {
-  const [deg, reach] = REGION_SPOTS[land];
-  const a = (deg * Math.PI) / 180;
-  const ry = (MAP.h / 2) * reach;
-  const rx = Math.min(ry, (MAP.w / 2) * 0.86);
-  return [KEEP_AT[0] + Math.cos(a) * rx, KEEP_AT[1] + Math.sin(a) * ry];
+  const [x, y] = REGION_ON_MAP[land];
+  return [MAP.x + x, MAP.y + y];
 }
 
 /** Where a hero's raven flies: its home land's region, or the keep itself for a kind with no letters. */

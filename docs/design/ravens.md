@@ -97,7 +97,7 @@ module. The three stages share names, never files: each owns the files listed un
 | `HERO_LETTERS[kind]` = `{ land, lines: [ignored, read, considering, coming] }` | `src/ravenLetters.ts` | Every hero's home land and its four replies (all 70, by `ALL_HEROES`' kind). |
 | `LETTER_STAGES`, `letterStage(have, need)`, `letterOf(kind, stage)` | `src/ravenLetters.ts` | The reply at a hero's pleas: none ignored, under half read, half or more considering, all coming. |
 | `LOST_OVER[land]`, `lostRavenLine(land)` | `src/ravenLetters.ts` | "One raven was lost over the Mire": flavour only. |
-| `REGION_SPOTS[land]`, `regionAt(land)`, `heroRegion(kind)` | `src/ravenShared.ts` | Each of the seventeen lands' region on the war table's map (world px in `warTableRules.ts`' `TABLE`/`MAP`, the keep at `KEEP_AT`): where a hero's raven flies. |
+| `REGION_ON_MAP[land]`, `regionAt(land)`, `heroRegion(kind)` | `src/ravenShared.ts` | Each of the seventeen lands' region on the war table's map (world px in `warTableRules.ts`' `TABLE`/`MAP`, the keep at `KEEP_AT`): where a hero's raven flies. |
 | `tokenFile(kind)` | `src/ravenShared.ts` | A hero's token: `src/art/ravens/tokens/<kind>.webp`, served as `ravens/tokens/<kind>.webp`. Until painted, the class emblem (the reveal card's) stands in. |
 | `lettersOpen(have, need, owned)` | `src/ravenShared.ts` | The letters a hero's card shows: every stage reached; all four once owned. Nothing saved. |
 | `ARRIVALS_KEY` (`'legends.heroStatues'`) | `src/ravenShared.ts` | The heroes already walked in on the Heroes screen (the statues' own key, so an old save's reveals do not play again). |

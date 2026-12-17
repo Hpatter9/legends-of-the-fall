@@ -109,13 +109,13 @@ test('the stages follow the pleas received; a lost raven is a line over a land, 
 });
 
 test('the shared names the stages build on: regions on the map, tokens, open letters, the hand-off', async () => {
-  const { REGION_SPOTS, regionAt, heroRegion, tokenFile, lettersOpen, ARRIVALS_KEY } = await import('../src/ravenShared');
+  const { REGION_ON_MAP, regionAt, heroRegion, tokenFile, lettersOpen, ARRIVALS_KEY } = await import('../src/ravenShared');
   const { MAP } = await import('../src/warTableRules');
   const { STATUES_KEY } = await import('../src/heroStatueRules');
   // every land has a region, on the map's parchment, and no two share a spot
   const seen = new Set<string>();
-  for (const land of Object.keys(LOST_OVER) as (keyof typeof REGION_SPOTS)[]) {
-    assert.ok(REGION_SPOTS[land], land);
+  for (const land of Object.keys(LOST_OVER) as (keyof typeof REGION_ON_MAP)[]) {
+    assert.ok(REGION_ON_MAP[land], land);
     const [x, y] = regionAt(land);
     assert.ok(x >= MAP.x && x <= MAP.x + MAP.w && y >= MAP.y && y <= MAP.y + MAP.h, `${land} on the map`);
     const k = `${Math.round(x)},${Math.round(y)}`;
