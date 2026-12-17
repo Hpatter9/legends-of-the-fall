@@ -173,7 +173,7 @@ function pieceRow(c: ChainDef, m: Meta, onPiece?: (p: PieceDef, i: number) => vo
 
 /** The Eidolons tab: the six chains, easiest first, each as far as the save has gone. */
 export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): void {
-  list.append(el('p', 'ecnIntro', `Five old guardians once answered the keep's War Horn. Find the pieces of a pact and the Summoner binds its Eidolon. One chain at a time.`));
+  list.append(el('p', 'ecnIntro', `Six old guardians once answered the keep's War Horn. Find the pieces of a pact and the Summoner binds its Eidolon. One chain at a time.`));
   const going = activeChain(m);
   const offer = offeredChain(m);
   for (const c of CHAINS) {

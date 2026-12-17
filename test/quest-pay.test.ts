@@ -101,6 +101,6 @@ test("an Eidolon chain pays the Campaign row of the table over its parts: its to
     assert.ok((paid[paid.length - 1].stones ?? 0) >= (paid[0].stones ?? 0), c.id);
     assert.ok(paid.every((r, i) => r.chest === c.parts[i].reward.chest), `${c.id}: the chests are as they were`);
   }
-  // (CALAMITY-GONE: Vaelkhar's chain, a five-star Campaign, went with the Calamity)
-  assert.ok(CHAIN_STARS.voltara === 5 && CHAIN_STARS.askel === 4 && !('vaelkhar' in CHAIN_STARS));
+  // (Vaelkhar's chain, a five-star Campaign, went with the Calamity (CALAMITY-GONE) and is back as the capstone (VAELKHAR-CHAIN))
+  assert.ok(CHAIN_STARS.voltara === 5 && CHAIN_STARS.askel === 4 && CHAIN_STARS.vaelkhar === 5);
 });

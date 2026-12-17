@@ -45,7 +45,7 @@ export interface Panel {
 }
 
 /** The Eidolons met as foes in their chains' trials, drawn as their own painted figures. */
-const EIDOLON_FOES: Readonly<Record<string, string>> = { nivraWyrm: 'nivra', voltaraGoddess: 'voltara', gormTitan: 'gorm', aurelanLion: 'aurelan' };
+const EIDOLON_FOES: Readonly<Record<string, string>> = { nivraWyrm: 'nivra', voltaraGoddess: 'voltara', vaelkharKing: 'vaelkhar', gormTitan: 'gorm', aurelanLion: 'aurelan' };
 
 /** A painting a figure key names, from the cast as played. `look`: the awakened step it wears. */
 export function figKeyOf(m: CastMember, c: Cast | undefined, look: number = m.look ?? 0): FigKey | null {

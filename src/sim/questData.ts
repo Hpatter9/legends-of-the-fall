@@ -132,6 +132,8 @@ export type Need =
   | { kind: 'spellbook' }
   /** HERO-TALES-2: this share (0 to 1) of the bestiary's foes met. */
   | { kind: 'bestiary'; share: number }
+  /** VAELKHAR-CHAIN: every one of these Eidolons bound (by its chain, or any other way). */
+  | { kind: 'bound'; eidolons: readonly string[] }
   /** Every one of these. */
   | { kind: 'all'; of: readonly Need[] };
 
