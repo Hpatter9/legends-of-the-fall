@@ -92,5 +92,9 @@ test('the player lets the video go when it ends, and Back skips it', () => {
   const fin = p.slice(p.indexOf('} finally {'));
   for (const step of ['video.pause()', "video.removeAttribute('src')", 'video.load()', 'URL.revokeObjectURL(blobUrl)', 'host.remove()', "classList.remove('filmUp')", 'holdSound(false)'])
     assert.ok(fin.includes(step), step);
+  // (a fetch that hangs cannot hold the card back past the deadline: it races the film's end and is called off)
+  assert.match(p, /Promise\.race\(\[fetchFilm\(film\.url, fetching\.signal\), ended\.then\(\(\) => null\)\]\)/);
+  assert.match(p, /void ended\.then\(\(\) => fetching\.abort\(\)\)/);
+  assert.doesNotMatch(p, /await video\.play\(\)/, 'play is never waited on');
   assert.ok(BACK_LAYERS.some((l) => l.sel === '#filmHost' && l.act?.includes('.efSkip')));
 });
