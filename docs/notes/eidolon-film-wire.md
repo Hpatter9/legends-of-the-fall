@@ -66,8 +66,59 @@ The owner's other ask: the plain ball, ring and cone on the binding's altar, and
   warm key from the camera's side let their edges read against the dark.
 
 The binding (its first two shots) and the trial (its last shot) were rendered again, and all three films finished again with the safe
-caption width. FILMSIZES
+caption width. What ships in `src/films/`:
+
+| File | Length | Size |
+| --- | --- | --- |
+| `askel-prologue.mp4` | 16 s | 2.75 MB |
+| `askel-trial.mp4` | 14 s | 2.82 MB |
+| `askel-binding.mp4` | 16 s | 2.64 MB |
+
+That is 8.2 MB for Askel's set. All five chains at the same rate would add about 41 MB to the offline cache (372 MB today), MP4 only.
+The WebM copies stay in `docs/samples/eidolon-film/` for review and are not shipped.
 
 ## Checked
 
-CHECKS
+- `npm run typecheck`; `npm run web` (the three films copied to `out/web/films/` and listed in `sw.js`).
+- `npm test -- eidolon chain cine phone-back ui-standard credits audio-engine sound-pass store-ready`: 244 pass, with the new
+  `test/eidolon-film-wire.test.ts` (8). It covers:
+  - which film plays before which card, for every chain;
+  - the trial-or-part rule, and no quest-board battle playing a film;
+  - the plan's fallbacks and the deadlines;
+  - the files' names and the build's copying and listing;
+  - the card playing its film first, or offering it with "Watch";
+  - the player letting the video go;
+  - Back skipping it;
+  - a hung fetch never holding the card back.
+- `node tools/credits-now/audit.mjs --unused`: every asset has a credit. The audit now looks in `src/films/` and at video files, and the
+  films' entry in `CREDITS.md` names Blender, the three music tracks and the CC0 sound effects.
+- `node tools/eidolon-film-wire/shots.mjs` (after `npm run web`; the shots and `measured.json` are in `docs/samples/eidolon-film-wire/`).
+  The Cinematics setting is off throughout, so the films play whatever it says.
+  - **At 393 x 852, 360 x 780 and 412 x 915:** the prologue from the Summoner's plaque, The Kennel Fires before its deploy and the
+    binding from the Pact Gallery each played (720 x 1280, with sound). Each was then skipped, or at 393 the prologue ran to its end, and
+    its card followed with no film left on the page. Shots: `<film>-film-<width>.jpg` and `<film>-card-<width>.jpg`. The gallery's button
+    read "Watch the binding".
+  - **Reduced motion:** the binding's card came first with no film, and its Watch row played the film over it. The card was still there
+    after Skip (`reduced-card-393.jpg`, `reduced-watch-393.jpg`).
+  - **A film that will not load:** with the service worker kept out and the file answered 404, the card was up 2.3 s after the tap, which
+    includes opening the gallery (`failed-card-393.jpg`).
+  - **Memory:** the binding watched (3 s, then Skip) six times over, collecting garbage after each:
+
+    | | Heap | DOM nodes | Listeners | Videos on the page |
+    | --- | --- | --- | --- | --- |
+    | Before | 23.5 MB | 2,995 | 1,957 | 0 |
+    | After 1 | 23.6 MB | 3,007 | 1,957 | 0 |
+    | After 6 | 23.9 MB | 3,040 | 1,957 | 0 |
+
+    Nothing of a film stays. A bare video played from a blob and let go the player's way is collected completely (no DOM nodes left).
+    An earlier run that seemed to keep about 150 nodes a film was the tool's own fault: it held handles on the film's elements through
+    Playwright's `waitForSelector`. The memory loop now waits without handles.
+  - The tool found one real fault on the way: the player waited for its fetch before watching its own deadline, so a fetch that hung
+    could hold the card back until the fetch gave up. The fetch now races the film's end and is aborted with it, and `play()` is never
+    waited on.
+
+## Not done
+
+- **The other four chains' films:** made by the builders on `claude/eidolon-film-<name>`; each lands by its three files.
+- **A chain's battle after its win** still plays no film, as under EIDOLON-CINE-OFF (the page goes on to the piece or the binding).
+- **Store builds:** they carry the same MP4s. The App Store's and Play's size limits are far above the cost.
