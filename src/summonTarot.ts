@@ -33,6 +33,8 @@ import { openScreen } from './screens';
 import { roman } from './sim/roman';
 import { HeroShow, summonFxReady } from './summonFx';
 import { toolHook } from './toolHooks';
+import { oaths, pleas } from './ravenWords';
+import { answersCall } from './ravenWords';
 
 /** The rows of the arcana atlas, by the Pixel Effects element. */
 const ELEMENTS = ['light', 'earth', 'blood', 'wind', 'lightning', 'crystal', 'star', 'fire', 'dark', 'moon', 'forest', 'sand'] as const;
@@ -168,7 +170,7 @@ export function pullInfo(m: Meta, p: Pull): HTMLElement {
   // (a new hero's card carries its title under its name, BENCH-TITLES; a shard card keeps the name alone)
   info.append(p.isNew ? titleLine(p.kind, 'b', 'tarotName', true) : el('b', 'tarotName', heroName(p.kind)));
   const n = p.unlock ?? p.shards;
-  const gain = p.isNew ? (p.lucky ? 'Lucky! Joined at once' : 'Joined your company') : p.crowns ? `+${p.crowns} crowns` : `${p.lucky ? 'Lucky! ' : ''}+${n} shard${n === 1 ? '' : 's'}`;
+  const gain = p.isNew ? (p.lucky ? 'Lucky! Answers at once' : 'Answers your call') : p.crowns ? `+${p.crowns} crowns` : `${p.lucky ? 'Lucky! ' : ''}+${p.unlock ? pleas(n) : oaths(n)}`;
   info.append(el('em', 'tarotGain', gain));
   if (p.isNew) return info;
   const bar = el('span', 'tarotBar');
@@ -236,10 +238,10 @@ export function firstReveal(meta: Meta, kind: string, opts: { lucky?: boolean; h
   const reduced = reducedMotion();
   const root = el('div', `tarotReveal${reduced ? ' calm' : ''}`);
   root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', `${heroTitle(kind)} joins your company`);
+  root.setAttribute('aria-label', answersCall(heroTitle(kind)));
   root.style.setProperty('--cls', a.colour);
   root.style.background = `linear-gradient(#02080588, #02080566 46%, #020906ed 90%), url("${sanctumUrl}") center / cover`;
-  const heading = el('div', 'trHeading', 'The summoning');
+  const heading = el('div', 'trHeading', 'The ravens return');
   const charge = el('div', 'trCharge');
   const beam = el('div', 'trBeam');
   const impact = el('div', 'trImpact');
@@ -267,13 +269,13 @@ export function firstReveal(meta: Meta, kind: string, opts: { lucky?: boolean; h
   }
   const plate = el('div', 'trPlate');
   plate.append(
-    el('small', 'trKicker', opts.lucky ? 'A lucky summon' : 'A new ally answers'),
+    el('small', 'trKicker', opts.lucky ? 'A lucky raven' : 'A new ally answers your call'),
     titleLine(kind, 'h3', '', true),
     el('span', 'trTitle', `${def.name} · ${a.title}`),
     el('p', 'trRole', def.role),
-    el('span', 'trJoin', 'Joins your company'),
+    el('span', 'trJoin', 'Answers your call'),
   );
-  const lead = el('p', 'trLead', opts.lucky ? 'The stone burns gold…' : 'The summoner calls an ally…');
+  const lead = el('p', 'trLead', opts.lucky ? 'A raven returns gilded…' : 'A raven returns with a reply…');
   const hint = el('small', 'trHint', 'Tap to skip');
   if (fx) root.classList.add('bfx');
   // (ART-WIRE-7: the painted summoning dais the new hero lands on, in place of the plain ring under its feet)

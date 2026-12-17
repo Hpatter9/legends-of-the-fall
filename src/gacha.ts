@@ -21,6 +21,7 @@ import { cardFlourish, loadSummonFx } from './summonFx';
 import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { oaths, pleas, ravens } from './ravenWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -64,7 +65,7 @@ export class Gacha {
       const note = document.createElement('p');
       note.id = 'relicAltarNote';
       note.className = 'krAltarNote';
-      note.textContent = 'Stones for relic shards: the Relic Altar stands in the Reliquary, in the Castle.';
+      note.textContent = 'Ravens for relic shards: the Relic Altar stands in the Reliquary, in the Castle.';
       $('pity').after(note);
     }
   }
@@ -78,7 +79,7 @@ export class Gacha {
     $('resultIntro').hidden = true;
     $('flipFoot').hidden = true;
     $('reveal').replaceChildren();
-    $('gacha').querySelector('h2')!.textContent = 'Summoning Sanctum';
+    $('gacha').querySelector('h2')!.textContent = 'The Rookery';
     $('gachaClose').textContent = 'Return to sanctum';
     // (BATTLE-POLISH: the whole collection starts closed, the director's call; the short row above it shows the heroes nearest to joining,
     // and the full roster is on the Heroes tab)
@@ -103,13 +104,13 @@ export class Gacha {
 
   private refresh(): void {
     const m = this.meta;
-    $('crowns').textContent = `${stonesOf(m)} stone${stonesOf(m) === 1 ? '' : 's'}`;
+    $('crowns').textContent = ravens(stonesOf(m));
     for (const [id, n] of [['pull1', 1], ['pull10', 10]] as const) {
       const b = $(id) as HTMLButtonElement;
       const price = document.createElement('small');
       // (ART-SWEEP: the stones held with the painted summoning stone)
       price.replaceChildren(sweepImg('stone'), ` ${stonesOf(m)} held`);
-      b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, price);
+      b.replaceChildren(`Send ${ravens(stoneCost(n))}`, price);
       b.disabled = this.busy || stonesOf(m) < stoneCost(n);
     }
     // (FIRST-HOUR-3: while a new save's pulls come whole, the page says so, so the later switch to shards is no surprise)
@@ -160,7 +161,7 @@ export class Gacha {
     const cells = kinds.map((kind) => {
       const cell = document.createElement('div');
       cell.className = 'hero';
-      cell.title = `${heroClassLabel(kind)}: ${haveOf(m, kind)} of ${needOf(m)} shards to join`;
+      cell.title = `${heroClassLabel(kind)}: pleas received ${haveOf(m, kind)}/${needOf(m)}`;
       const name = document.createElement('b');
       name.textContent = heroName(kind);
       cell.append(portrait(UNITS[kind].sheet, NEAR_PX), name, unlockBar(m, kind));
@@ -196,7 +197,7 @@ export class Gacha {
     label.textContent = `Rank ${takenRank(m, kind) + steps}${rank > takenRank(m, kind) ? ' · rank up ready' : ''}`;
     const bar = document.createElement('span');
     bar.className = 'bar';
-    bar.title = to ? `${got}/${to} shards` : `${got} shards, fully awakened`;
+    bar.title = to ? `${got}/${to} renewed oaths` : `${oaths(got)}, fully awakened`;
     const fill = document.createElement('i');
     fill.style.width = `${to ? ((got - from) / (to - from)) * 100 : 100}%`;
     bar.append(fill);
@@ -253,7 +254,7 @@ export class Gacha {
     const box = $('reveal');
     $('gacha').classList.add('hasResults', 'flipStage');
     $('gacha').querySelector('.gachaBody')!.scrollTop = 0;
-    $('gacha').querySelector('h2')!.textContent = shards.length ? 'The cards are drawn' : 'A new ally answers';
+    $('gacha').querySelector('h2')!.textContent = shards.length ? 'The ravens return' : 'A new ally answers your call';
     $('gachaClose').textContent = 'Continue';
     $('resultIntro').hidden = true;
     $('flipFoot').hidden = got.length <= 1;
@@ -316,7 +317,7 @@ export class Gacha {
         if (c.hint !== 'plain') play('holyChime');
         if (!reduced) cardFlourish(turn);
         const n = p.unlock ?? p.shards;
-        turn.setAttribute('aria-label', c.hero ? 'A new ally: its reveal comes once every card is turned' : `${heroTitle(p.kind)}: ${p.crowns ? `${p.crowns} crowns` : `${n} shard${n === 1 ? '' : 's'}`}${p.unlock && p.need ? `, ${p.have} of ${p.need} to join` : ''}`);
+        turn.setAttribute('aria-label', c.hero ? 'A new ally: its reveal comes once every card is turned' : `${heroTitle(p.kind)}: ${p.crowns ? `${p.crowns} crowns` : p.unlock ? pleas(n) : oaths(n)}${p.unlock && p.need ? `, pleas received ${p.have} of ${p.need}` : ''}`);
         turned++;
         if (stageHeld(turned, deck.length)) return;
         allTurned();
@@ -382,8 +383,8 @@ export class Gacha {
     const fresh = got.filter(p => p.isNew).length;
     const p = got[0];
     $('resultSummary').textContent = got.length === 1
-      ? p.lucky && p.isNew ? 'Lucky! A whole hero answers the call' : p.lucky ? 'Lucky! A great store of rank shards' : p.isNew ? 'A new ally joins your company' : p.unlock ? 'Another step towards a new ally' : p.crowns ? 'A tribute for your kingdom' : 'Your company grows stronger'
-      : `${got.length} cards drawn${fresh ? ` · ${fresh} new ${fresh === 1 ? 'ally' : 'allies'}` : ''}`;
+      ? p.lucky && p.isNew ? 'Lucky! A whole hero answers your call' : p.lucky ? 'Lucky! A great store of renewed oaths' : p.isNew ? 'A new ally answers your call' : p.unlock ? 'Another plea received' : p.crowns ? 'A tribute for your kingdom' : 'Your company grows stronger'
+      : `${got.length} ravens returned${fresh ? ` · ${fresh} new ${fresh === 1 ? 'ally' : 'allies'}` : ''}`;
     this.refresh();
   }
 }
@@ -442,7 +443,7 @@ function shardTotalsList(m: Meta, got: Pull[]): HTMLElement {
   box.className = 'tarotTotals';
   box.hidden = true;
   const head = document.createElement('h3');
-  head.textContent = 'Shards gained';
+  head.textContent = 'Replies received';
   const list = document.createElement('ul');
   for (const t of shardTotals(got)) {
     const li = document.createElement('li');
@@ -450,11 +451,11 @@ function shardTotalsList(m: Meta, got: Pull[]): HTMLElement {
     name.textContent = `${heroName(t.kind)}${t.cards > 1 ? ` ×${t.cards}` : ''}`;
     const what = document.createElement('span');
     const parts: string[] = [];
-    if (t.unlock) parts.push(`+${t.unlock} shard${t.unlock === 1 ? '' : 's'}${t.joins ? '' : t.need ? ` · ${t.have}/${t.need} to join` : ''}`);
+    if (t.unlock) parts.push(`+${pleas(t.unlock)}${t.joins ? '' : t.need ? ` · pleas received ${t.have}/${t.need}` : ''}`);
     if (t.rank) {
       const rank = rankOf(m, t.kind);
       const to = RANK_SHARDS[rank];
-      parts.push(`+${t.rank} rank shard${t.rank === 1 ? '' : 's'} · ${to ? `rank ${rank + 1}: ${m.shards[t.kind] ?? 0}/${to}` : 'top rank'}`);
+      parts.push(`+${oaths(t.rank)} · ${to ? `rank ${rank + 1}: ${m.shards[t.kind] ?? 0}/${to}` : 'top rank'}`);
     }
     if (t.crowns) parts.push(`+${t.crowns} crowns`);
     what.textContent = parts.join(' · ');
@@ -504,13 +505,13 @@ export function pityLine(m: Meta): string {
   const near = closest(m);
   if (!near) return 'You have every hero you can recruit';
   const left = Math.max(1, pityAt(ownedCount(m)) - (m.unlockDry ?? 0));
-  return `Nearest: ${heroClassLabel(near)} ${haveOf(m, near)}/${needOf(m)} · its shards are sure within ${left} stone${left === 1 ? '' : 's'}`;
+  return `Nearest: ${heroClassLabel(near)} ${haveOf(m, near)}/${needOf(m)} · its pleas are sure within ${ravens(left)}`;
 }
 
 /** The recruit page's short rule: what a stone is, the lucky chance, and why new heroes turn up less as the roster grows. */
 export function ratesText(): string {
-  return `Each summoning stone you use gives one shard of one hero. A new hero joins when its bar fills; one you have earns rank (+${Math.round((RANK_MULT - 1) * 100)}% hp and attack a rank, up to ${MAX_RANK}, then awakening): tap Rank up on its sheet to take it. One stone in ${LUCKY_ODDS} is a lucky summon: a whole hero you do not have joins at once. The more heroes you have, the more stones land on them rather than on a new one. Stones come in chests: buy them in the chest shop with crowns, or win them from armies and the daily. Ten heroes are earned in play, never summoned: see the Heroes tab.`;
+  return `Each raven you send carries the keep's plea to one hero. A new hero answers your call when its pleas are all received; one you have renews its oath and earns rank (+${Math.round((RANK_MULT - 1) * 100)}% hp and attack a rank, up to ${MAX_RANK}, then awakening): tap Rank up on its sheet to take it. One raven in ${LUCKY_ODDS} is a lucky one: a whole hero you do not have answers at once. The more heroes you have, the more ravens fly to them rather than to a new one. Ravens come in chests: buy them in the chest shop with crowns, or win them from armies and the daily. Ten heroes answer only when word of your deeds reaches them, never by raven: see the Heroes tab.`;
 }
 
 /** The plain line under the summon buttons. */
-export const luckyLine = (): string => `1 in ${LUCKY_ODDS} stones is a lucky summon: a whole new hero at once`;
+export const luckyLine = (): string => `1 raven in ${LUCKY_ODDS} is a lucky one: a whole new hero answers at once`;

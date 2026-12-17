@@ -13,6 +13,7 @@ import { AWAKEN_ORES, CACHE_ORES, ORES, cachesOf, openCache } from './sim/awaken
 import { cacheIcon, oreHex, oreIcon, orePouch } from './oreView';
 import { tellsByCard } from './sim/unlockTell';
 import { iconEl } from './sweepIcons';
+import { oaths } from './ravenWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -82,11 +83,11 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
       panel.append(box);
     }
   }
-  if (takenRank(meta, kind) < MAX_RANK) panel.append(el('p', 'awNote', `Awakening opens at the top rank (${MAX_RANK} stars). Further shards then raise the hero twice more.`));
+  if (takenRank(meta, kind) < MAX_RANK) panel.append(el('p', 'awNote', `Awakening opens at the top rank (${MAX_RANK} stars). Further renewed oaths then raise the hero twice more.`));
   for (let step = 1; step <= MAX_AWAKEN; step++) {
     const row = el('div', `awStep${step <= done ? ' got' : step === done + 1 ? ' next' : ''}`);
     const head = el('div', 'awHead');
-    const cost = el('small', '', step <= done ? 'awakened' : `${AWAKEN_SHARDS[step - 1]} shards in all · uses ${AWAKEN_COSTS[step - 1]}`);
+    const cost = el('small', '', step <= done ? 'awakened' : `${AWAKEN_SHARDS[step - 1]} renewed oaths in all · uses ${AWAKEN_COSTS[step - 1]}`);
     if (step > done && ore) {
       const c = el('span', 'oreCost');
       c.append('+', oreIcon(ore.trait), `${AWAKEN_ORES[step - 1]} ${ore.name}`);
@@ -110,7 +111,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
     fill.style.width = `${share * 100}%`;
     if (plan.shardsReady && ore) fill.style.background = oreHex(ore.trait);
     bar.append(fill);
-    const words = plan.can ? `Awaken · uses ${plan.cost} shards + ${plan.oreCost} ${ore!.name}` : !plan.shardsReady ? `${plan.have} / ${plan.need} shards` : ore ? `Shards ready · ${plan.oreHave} / ${plan.oreCost} ${ore.name}` : `${plan.have} / ${plan.need} shards`;
+    const words = plan.can ? `Awaken · uses ${oaths(plan.cost)} + ${plan.oreCost} ${ore!.name}` : !plan.shardsReady ? `${plan.have} / ${plan.need} renewed oaths` : ore ? `Oaths ready · ${plan.oreHave} / ${plan.oreCost} ${ore.name}` : `${plan.have} / ${plan.need} renewed oaths`;
     const go = el('button', 'primary', words);
     go.type = 'button';
     go.disabled = !plan.can;
@@ -123,7 +124,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
     );
     panel.append(bar, go);
     if (plan.shardsReady && ore && !plan.can) panel.append(el('small', 'awNote', `${ore.name} drops from some armies' boss waves: see each army's card.`));
-  } else panel.append(el('small', 'awNote', 'Fully awakened. More shards of this hero pay crowns once they have nothing left to buy.'));
+  } else panel.append(el('small', 'awNote', 'Fully awakened. More renewed oaths from this hero pay crowns once they have nothing left to buy.'));
   // (every class's ores held, so the player sees what else waits)
   if (ore) panel.append(orePouch(meta));
   return panel;

@@ -42,4 +42,4 @@ export function payTrialShards(m: Meta, run: Run, day: number | undefined): { ki
 }
 
 /** The line the page shows for a payment. */
-export const trialShardsLine = (name: string, n: number): string => `${name} gains ${n} rank shard${n === 1 ? '' : 's'} from the trial (once a day).`;
+export const trialShardsLine = (name: string, n: number): string => `${name} gains ${n} renewed oath${n === 1 ? '' : 's'} from the trial (once a day).`;

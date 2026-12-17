@@ -23,7 +23,7 @@ await page.waitForTimeout(1500);
 await page.screenshot({ path: out('old-save') });
 await page.waitForTimeout(3500);
 await page.screenshot({ path: out('topbar'), clip: { x: 0, y: 0, width: W, height: 120 } });
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForTimeout(1200);
 await page.screenshot({ path: out('recruit') });
 // the chest shop

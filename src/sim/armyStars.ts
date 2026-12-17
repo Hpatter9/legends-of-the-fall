@@ -26,6 +26,7 @@ import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts
 import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
 import { featureOpen } from './castleGates';
 import { KEPT, type KeptId } from './keptRelics';
+import { ravens } from '../ravenWords';
 
 // ---- the conditions -----------------------------------------------------------------------------------------------------
 
@@ -252,7 +253,7 @@ export function chestStones(c: Pick<StashChest, 'at' | 'daily' | 'bonus' | 'dry'
 
 /** The reveal lines of a chest's stones (a plain line and, when there is one, the prize line). Shared with the shop's chests. */
 export function stoneItems(plain: number, prize: number): LootItem[] {
-  const word = (n: number) => `${n} summoning stone${n === 1 ? '' : 's'}`;
+  const word = (n: number) => ravens(n);
   const out: LootItem[] = [];
   if (plain) out.push({ type: 'stones', text: word(plain), n: plain });
   if (prize) out.push({ type: 'stones', text: word(prize), n: prize, prize: true });

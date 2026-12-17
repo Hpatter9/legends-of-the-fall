@@ -17,7 +17,7 @@ await page.waitForTimeout(1500);
 const cdp = await ctx.newCDPSession(page);
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForFunction(() => window.__summonFx?.stats.ready, {}, { timeout: 60000 });
 const stats = await page.evaluate(() => ({ ...window.__summonFx.stats }));
 const reveals = [];

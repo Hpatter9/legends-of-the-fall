@@ -84,10 +84,10 @@ export function gainsSince(was: GainSnap, m: Meta, run: Run): WaveGain[] {
   for (const g of run.items ?? []) if (!was.items.includes(g.id)) add({ kind: 'gear', id: `${g.slot}:${g.tier}`, name: g.name, n: 1, rarity: Math.min(3, g.tier) });
   for (const r of run.relics ?? []) if (!was.relics.includes(r) && RELICS[r]) add({ kind: 'relic', id: r, name: RELICS[r].name, n: 1 });
   // (a hero who joined has its unlock shards taken off: only a rise counts)
-  for (const [k, n] of Object.entries(m.unlock ?? {})) add({ kind: 'unlockShard', id: k, name: `${heroName(k)} unlock shard`, n: n - (was.unlock[k] ?? 0) });
-  for (const [k, n] of Object.entries(m.shards)) add({ kind: 'shard', id: k, name: `${heroName(k)} shard`, n: n - (was.shards[k] ?? 0) });
+  for (const [k, n] of Object.entries(m.unlock ?? {})) add({ kind: 'unlockShard', id: k, name: `plea from ${heroName(k)}`, n: n - (was.unlock[k] ?? 0) });
+  for (const [k, n] of Object.entries(m.shards)) add({ kind: 'shard', id: k, name: `renewed oath from ${heroName(k)}`, n: n - (was.shards[k] ?? 0) });
   for (const s of TOME_SIZES) add({ kind: 'tome', id: s, name: TOMES[s].name, n: (m.tomes?.[s] ?? 0) - (was.tomes[s] ?? 0) });
-  add({ kind: 'stone', id: 'stone', name: 'Summoning stone', n: (m.stones ?? 0) - was.stones });
+  add({ kind: 'stone', id: 'stone', name: 'Raven', n: (m.stones ?? 0) - was.stones });
   return [...out.values()].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }
 

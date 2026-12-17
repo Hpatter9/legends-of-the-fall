@@ -26,7 +26,7 @@ async function page0(extra = {}) {
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
   return { ctx, page, errors };
 }
-const toRecruit = (page) => page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+const toRecruit = (page) => page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 /** Every first-time reveal shown until the screen settles: each is tapped to its end and closed; returns the heroes revealed. */
 async function settle(page, ms = 90000) {
   const seen = [];

@@ -89,7 +89,7 @@ test('a trial run left in the run slot is ended and the slot emptied; any other 
 });
 
 test('the notice names what was paid, a run ended and the laurels retired', () => {
-  assert.equal(trialGoneLine({ crowns: 80, stones: 1, tiers: 1, laurels: 0 }), 'The Weekly Trial has been retired: 80 crowns and 1 summoning stone paid for a reward you had earned');
+  assert.equal(trialGoneLine({ crowns: 80, stones: 1, tiers: 1, laurels: 0 }), 'The Weekly Trial has been retired: 80 crowns and 1 raven paid for a reward you had earned');
   assert.equal(
     trialGoneLine({ crowns: 0, stones: 0, tiers: 0, laurels: 3, ended: true }),
     'The Weekly Trial has been retired: a trial under way was ended; your 3 Trial Laurels retired with it',

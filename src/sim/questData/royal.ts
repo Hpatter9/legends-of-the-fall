@@ -65,7 +65,7 @@ export const ROYAL_QUESTS: readonly QuestDef[] = [
       'One day one of them may sit where I sit. By my word, show me which, three times, the best of the field, and I shall know whom to teach the weight of this chair.',
     ],
     going: 'I am watching. I am trying not to look as if I am watching.',
-    done: ['I have seen it. I shall not say which. But the young lancer Bataar asked to ride closer to the keep; I said yes. Here are his shards, and my thanks.'],
+    done: ['I have seen it. I shall not say which. But the young lancer Bataar asked to ride closer to the keep; I said yes. Here is his word, and my thanks.'],
     goal: { kind: 'mvp', n: 3, by: { traits: ['royal'] } },
     reward: { crowns: 500, shards: { kind: 'lancer', n: 3 } },
     mood: 'sad',

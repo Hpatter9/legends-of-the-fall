@@ -435,7 +435,7 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
   });
   it('the summon page says the first heroes come whole while they do', () => {
     const m = guidedOver();
-    assert.match(wholeLine(m)!, new RegExp(`come whole.*until you have ${WHOLE_UNTIL}.*shards`));
+    assert.match(wholeLine(m)!, new RegExp(`come at once.*until you have ${WHOLE_UNTIL}.*pleas`));
     assert.match(readFileSync('src/gacha.ts', 'utf8'), /\$\('pity'\)\.textContent = wholeLine\(m\) \?\? pityLine\(m\);/);
   });
 

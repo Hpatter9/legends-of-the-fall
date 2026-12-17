@@ -72,7 +72,7 @@ export const MYTHIC_QUESTS: readonly QuestDef[] = legends.flatMap(l => {
     after: `mythic-${l.kind}-rite`, text: `Win the hidden trial ${l.title} without a Mythic`,
     offer: [l.trial[0]], going: l.trial[1], done: [l.trial[2]],
     goal: { kind: 'battle', n: 1, battle: `mythic-${l.kind}` },
-    reward: { hero: { kind: l.kind, tease: 'an ancient legend joins your company', instead: { crowns: 3000, stones: 10 } } },
+    reward: { hero: { kind: l.kind, tease: 'an ancient legend answers your call', instead: { crowns: 3000, stones: 10 } } },
     mood: 'eerie', length: 'chain', stars: 5,
   } satisfies QuestDef];
 });

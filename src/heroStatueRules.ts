@@ -46,7 +46,7 @@ export const secretPlinth = (kind: string): string => (isMythic(kind) ? 'An old 
 
 export function statueWords(m: Meta, kind: string): StatueWords {
   // (a statue about to crack: its hero has joined)
-  if (m.unlocked.includes(kind)) return { kind, secret: false, name: heroName(kind), plinth: 'Joined!', now: 0, need: 0, how: 'It has joined you.' };
+  if (m.unlocked.includes(kind)) return { kind, secret: false, name: heroName(kind), plinth: 'Answered!', now: 0, need: 0, how: 'It has answered your call.' };
   if (isSecret(m, kind)) return { kind, secret: true, name: SECRET_NAME, plinth: secretPlinth(kind), now: 0, need: 0, how: secretHint(kind) };
   const now = haveOf(m, kind);
   const need = needOf(m);
@@ -55,12 +55,12 @@ export function statueWords(m: Meta, kind: string): StatueWords {
     kind,
     secret: false,
     name: heroName(kind),
-    plinth: `Shards ${now}/${need}`,
+    plinth: `Pleas ${now}/${need}`,
     now,
     need,
     ...(cls ? { cls } : {}),
-    how: now ? 'Its shards come from summoning stones at the Recruit tab: collect them all and it joins.' : 'Not recruited yet: its shards come from summoning stones at the Recruit tab.',
-    progress: `${now} of ${need} shards`,
+    how: now ? 'Your ravens carry the keep\'s pleas from the Rookery: when all are received, this hero answers your call.' : 'No raven has reached this hero yet: send them from the Rookery.',
+    progress: `Pleas received ${now}/${need}`,
   };
 }
 

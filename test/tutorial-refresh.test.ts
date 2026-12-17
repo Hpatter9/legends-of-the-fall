@@ -67,7 +67,7 @@ describe('TUTORIAL-REFRESH: the tutorials as the game stands', () => {
     assert.ok(sels.length >= 10);
     for (const sel of sels) assert.ok(onPage(sel), `${sel} is on no page`);
     // (the tabs it lights by their words)
-    for (const word of ['Heroes', 'Recruit', 'Castle']) assert.match(readFileSync('src/home.ts', 'utf8'), new RegExp(`label: '${word}'`));
+    for (const word of ['Heroes', 'Rookery', 'Castle']) assert.match(readFileSync('src/home.ts', 'utf8'), new RegExp(`label: '${word}'`));
   });
 
   it('the quest board has its own tutorial, told the first time the board opens', () => {

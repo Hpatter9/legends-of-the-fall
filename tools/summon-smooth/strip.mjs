@@ -25,7 +25,7 @@ await page.waitForFunction(() => [...document.querySelectorAll('.hmTab')].some((
 await page.waitForTimeout(800);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
 await page.mouse.click(196, 300);
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForFunction(() => window.__summonFx?.stats.ready, {}, { timeout: 60000 }).catch(() => {});
 for (let i = 0; i < 10; i++) {
   const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; });

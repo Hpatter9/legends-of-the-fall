@@ -32,24 +32,24 @@ test('the statues are every locked hero, nearest to joining first: the most shar
   assert.ok(!statueOrder(metaWith([...owned, CONTENT_KINDS[0]]), ALL_HEROES).includes(CONTENT_KINDS[0]));
 });
 
-test('a plinth says "Shards 23/50" with its bar, the card the hero\'s class, how it joins and its progress', () => {
+test('a plinth says "Pleas 23/50" with its bar, the card the hero\'s class, how it joins and its progress', () => {
   const kind = PULL_HEROES[20];
   const m = metaWith(PULL_HEROES.slice(0, 6), { [kind]: 3 });
   const w = statueWords(m, kind);
   const need = needOf(m);
-  assert.equal(w.plinth, `Shards 3/${need}`);
+  assert.equal(w.plinth, `Pleas 3/${need}`);
   assert.deepEqual([w.now, w.need], [3, need]);
   assert.equal(w.name, heroName(kind), 'the name shown (the director\'s lean)');
   assert.ok(w.cls && w.cls.length > 2, 'its class');
-  assert.match(w.how, /Recruit tab/);
-  assert.equal(w.progress, `3 of ${need} shards`);
+  assert.match(w.how, /Rookery/);
+  assert.equal(w.progress, `Pleas received 3/${need}`);
   // (not begun yet: 0 on the plinth, and how its shards come)
   const none = statueWords(m, PULL_HEROES[21]);
-  assert.equal(none.plinth, `Shards 0/${need}`);
-  assert.match(none.how, /Not recruited yet/);
+  assert.equal(none.plinth, `Pleas 0/${need}`);
+  assert.match(none.how, /No raven has reached this hero yet/);
   // (a statue about to crack, its hero joined: its plinth says so, no count)
   const joined = statueWords(metaWith([...PULL_HEROES.slice(0, 6), kind]), kind);
-  assert.deepEqual([joined.plinth, joined.need, joined.name], ['Joined!', 0, heroName(kind)]);
+  assert.deepEqual([joined.plinth, joined.need, joined.name], ['Answered!', 0, heroName(kind)]);
 });
 
 test('a secret hero keeps its secret on its statue: "???", a few words of its hint, no class, no count', () => {

@@ -58,7 +58,7 @@ export function spoilsOf(gains: readonly WaveGain[], crowns: number, wornBy: Rea
   const money: SpoilMoney[] = [];
   if (crowns > 0) money.push({ id: 'crowns', label: 'Crowns', n: crowns });
   const stones = gains.filter((g) => g.kind === 'stone').reduce((n, g) => n + g.n, 0);
-  if (stones > 0) money.push({ id: 'stones', label: 'Summoning stones', n: stones });
+  if (stones > 0) money.push({ id: 'stones', label: 'Ravens', n: stones });
   const gear = gains
     .filter((g) => g.kind === 'gear')
     .map((g, i) => ({ g, i }))

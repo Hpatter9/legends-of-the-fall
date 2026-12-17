@@ -26,6 +26,7 @@ import { toolHook } from './toolHooks';
 import { FrameGate, loopFps } from './coolRules';
 import { sweepImg } from './sweepIcons';
 import { idleFrameAt } from './render/calmIdleRules';
+import { oaths, pleas, ravens } from './ravenWords';
 
 const ART: Record<string, string> = { sanctum: sanctumUrl, lightPillar: lightPillarUrl };
 let art: Record<string, HTMLImageElement> | null = null;
@@ -328,7 +329,7 @@ export class SummoningHall {
       document.head.append(st);
     }
     const head = el('div', 'hlHead');
-    const title = el('h2', 'hlTitle', 'Summoning Sanctum');
+    const title = el('h2', 'hlTitle', 'The Rookery');
     const ledger = el('div', 'hlLedger');
     const odds = el('button', 'small hlOdds', 'View heroes →');
     ledger.append(this.count, odds);
@@ -342,12 +343,12 @@ export class SummoningHall {
     const low = el('div', 'hlLow');
     this.shop.addEventListener('click', () => this.hooks.onShop());
     this.oddsBtn.addEventListener('click', () => this.meta && openOdds(this.meta));
-    this.oddsBtn.title = this.oddsBtn.ariaLabel = 'Odds: the chance of every summoning outcome';
+    this.oddsBtn.title = this.oddsBtn.ariaLabel = 'Odds: the chance of every raven’s reply';
     this.oddsBtn.replaceChildren(el('i', '', '%'), el('span', '', 'Odds'));
     this.chain.addEventListener('click', () => this.hooks.onChain?.());
     this.gallery.addEventListener('click', () => this.hooks.onGallery?.());
     this.chain.hidden = this.gallery.hidden = true;
-    this.shop.title = this.shop.ariaLabel = 'Chest shop: buy stones with crowns';
+    this.shop.title = this.shop.ariaLabel = 'Chest shop: buy ravens with crowns';
     this.gallery.title = this.gallery.ariaLabel = 'Pact Gallery: the Eidolons bound';
     this.shop.replaceChildren(icon(ICONS.stones, 'hlShopIco'), el('span', '', 'Shop'));
     this.gallery.replaceChildren(el('i'), el('span', '', 'Pacts'));
@@ -394,7 +395,7 @@ export class SummoningHall {
       // (ART-SWEEP: the stones held with the painted summoning stone)
       const held = el('small', '');
       held.append(sweepImg('stone'), ` ${stonesOf(meta)} held`);
-      b.replaceChildren(`Use ${stoneCost(n)} stone${n === 1 ? '' : 's'}`, held);
+      b.replaceChildren(`Send ${ravens(stoneCost(n))}`, held);
       b.disabled = busy || stonesOf(meta) < stoneCost(n);
     }
     // (the shards' scroll, the hero nearest to joining, is gone: the owner's "unnecessary")
@@ -705,7 +706,7 @@ export class SummoningHall {
     }
     const box = el('div', 'hlCard');
     box.append(titleLine(p.kind, 'b', '', true), el('em', '', `${def.name} · ${def.role}`));
-    if (!card.fresh) box.append(el('small', '', `+${p.shards} shard${p.shards === 1 ? '' : 's'}`));
+    if (!card.fresh) box.append(el('small', '', `+${p.unlock ? pleas(p.shards) : oaths(p.shards)}`));
     this.over.append(box);
     this.slam(box);
   }

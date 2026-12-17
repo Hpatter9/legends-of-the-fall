@@ -110,7 +110,7 @@ for (const [w, h] of SIZES) {
   check((await page.evaluate(() => window.__game.meta.eidolons?.horn)) === 640, `${w}: the stored fill kept at 640, untouched`);
   await goHome(page);
   // ---- the binding: the seal, the horn handed over, Askel filling it
-  await tab(page, 'Recruit');
+  await tab(page, 'Rookery');
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.querySelector('.hlChain').click());
   const t0 = await page.evaluate(() => performance.now());

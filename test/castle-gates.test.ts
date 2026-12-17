@@ -206,7 +206,7 @@ test('an old save loses nothing: each feature it used has its building raised at
   assert.ok(Object.values(m.keep!.plots).includes('armoury'));
   assert.ok(Object.values(m.keep!.plots).includes('mageTower'));
   assert.ok(Object.values(m.keep!.plots).includes('shrine'));
-  assert.match(settleNote(m.gatesNote!), /^Your castle has grown: the Summoning Sanctum, .* and the Eidolon Shrine stand ready/);
+  assert.match(settleNote(m.gatesNote!), /^Your castle has grown: the Rookery, .* and the Eidolon Shrine stand ready/);
   // (settled once: a second load raises nothing more)
   assert.deepEqual(settleGates(m), []);
   // (a save that used nothing yet gets nothing: a save mid its first run)
@@ -240,7 +240,7 @@ test('the army’s page names its relic; the seal counts each relic’s acts; th
 
 test('the camp points to the next building that can be raised, and not while the builders are busy or before its stars', () => {
   const m = fresh();
-  assert.deepEqual(campGate(m), { feature: 'summoning', line: 'Raise the Summoning Sanctum in the Castle' });
+  assert.deepEqual(campGate(m), { feature: 'summoning', line: 'Raise the Rookery in the Castle' });
   m.castle.sanctum = 1;
   assert.equal(campGate(m), null, 'the Hall waits for its stars');
   stars(m, 3);

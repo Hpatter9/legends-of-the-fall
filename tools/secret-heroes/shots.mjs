@@ -1,5 +1,5 @@
 // Screenshots of the secret heroes and the hero quests (SECRET-HEROES) at the three phone sizes, and a check that no page shows a secret
-// hero's name: a secret's sheet, the Recruit tab's collection, the party screen, the codex; then the tale of the
+// hero's name: a secret's sheet, the Rookery tab's collection, the party screen, the codex; then the tale of the
 // Fold: Old Maud's offer on the board and her card, the quest battle's story with the stranger, the deploy, and the hand-in with Vuk's
 // reveal. `npm run web`, then `node tools/secret-heroes/shots.mjs [port] [WxH]`; pictures go to docs/samples/secret-*.png and
 // docs/samples/hero-quest-*.png.

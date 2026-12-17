@@ -42,15 +42,15 @@ export const BASE_CROWNS = 6000;
 export const BASE_CROWNS_USD = 1.99;
 
 export const PRODUCTS: readonly Product[] = [
-  { id: 'stones_pouch', kind: 'stones', name: 'Pouch of stones', stones: 9, consumable: true, usd: 0.99, art: 'shop_stones_1', ready: true },
-  { id: 'stones_satchel', kind: 'stones', name: 'Satchel of stones', stones: 50, consumable: true, usd: 4.99, art: 'shop_stones_2', ready: true },
-  { id: 'stones_coffer', kind: 'stones', name: 'Coffer of stones', stones: 108, consumable: true, usd: 9.99, art: 'shop_stones_3', ready: true },
-  { id: 'stones_hoard', kind: 'stones', name: 'Hoard of stones', stones: 608, consumable: true, usd: 49.99, art: 'shop_stones_4', ready: true },
+  { id: 'stones_pouch', kind: 'stones', name: 'A brace of ravens', stones: 9, consumable: true, usd: 0.99, art: 'shop_stones_1', ready: true },
+  { id: 'stones_satchel', kind: 'stones', name: 'A flight of ravens', stones: 50, consumable: true, usd: 4.99, art: 'shop_stones_2', ready: true },
+  { id: 'stones_coffer', kind: 'stones', name: 'An unkindness of ravens', stones: 108, consumable: true, usd: 9.99, art: 'shop_stones_3', ready: true },
+  { id: 'stones_hoard', kind: 'stones', name: 'A conspiracy of ravens', stones: 608, consumable: true, usd: 49.99, art: 'shop_stones_4', ready: true },
   { id: 'crowns_purse', kind: 'crowns', name: 'Purse of crowns', crowns: 6000, consumable: true, usd: 1.99, art: 'shop_crowns_1', ready: true },
   { id: 'crowns_chest', kind: 'crowns', name: 'Chest of crowns', crowns: 19000, consumable: true, usd: 4.99, art: 'shop_crowns_2', ready: true },
   { id: 'crowns_vault', kind: 'crowns', name: 'Vault of crowns', crowns: 45000, consumable: true, usd: 9.99, art: 'shop_crowns_3', ready: true },
   { id: 'starter_pack', kind: 'starter', name: 'Starter pack', stones: 100, crowns: 20000, tomes: { large: 2 }, entitlements: ['starter'], consumable: false, usd: 2.99, blurb: 'Once only, for 72 hours', art: 'shop_starter', ready: true },
-  { id: 'bundle_recruit', kind: 'bundle', name: 'Recruit’s bundle', stones: 45, crowns: 7500, consumable: true, usd: 4.99, art: 'shop_bundle_recruit', ready: true },
+  { id: 'bundle_recruit', kind: 'bundle', name: 'Rookery bundle', stones: 45, crowns: 7500, consumable: true, usd: 4.99, art: 'shop_bundle_recruit', ready: true },
   { id: 'bundle_warlord', kind: 'bundle', name: 'Warlord’s bundle', stones: 210, crowns: 37500, tomes: { large: 4 }, consumable: true, usd: 19.99, art: 'shop_bundle_warlord', ready: true },
   { id: 'look_duchess_regalia', kind: 'cosmetic', name: 'Duchess: Royal Regalia', entitlements: ['duchess_regalia'], consumable: false, usd: 1.99, blurb: 'An ermine cape and a jewelled crown', art: 'costume_regalia', ready: true },
   { id: 'look_duchess_knight', kind: 'cosmetic', name: 'Duchess: Little Knight', entitlements: ['duchess_knight'], consumable: false, usd: 1.99, blurb: 'A plumed steel helm, polished for the charge', art: 'costume_knight', ready: true },
@@ -58,7 +58,7 @@ export const PRODUCTS: readonly Product[] = [
   { id: 'bundle_wardrobe', kind: 'cosmetic', name: 'Duchess: Wardrobe', entitlements: ['duchess_regalia', 'duchess_knight', 'duchess_lantern'], consumable: false, usd: 3.99, blurb: 'All three of her new costumes', art: 'costume_regalia', ready: true },
   { id: 'ruler_ember', kind: 'cosmetic', name: 'Ember Sovereign', entitlements: ['ruler_ember'], consumable: false, usd: 6.99, blurb: 'A new ruler: blackened gold armour and a mantle of embers', art: 'ruler_ember', ready: true },
   { id: 'ruler_starlit', kind: 'cosmetic', name: 'Starlit Empress', entitlements: ['ruler_starlit'], consumable: false, usd: 6.99, blurb: 'A new ruler: night-blue robes sewn with stars', art: 'ruler_starlit', ready: true },
-  { id: 'look_starfall', kind: 'cosmetic', name: 'Starfall summons', entitlements: ['starfall_summons'], consumable: false, usd: 3.99, blurb: 'The summoning’s cards and burst in violet and gold', art: 'starfall_cardback', ready: true },
+  { id: 'look_starfall', kind: 'cosmetic', name: 'Starfall ravens', entitlements: ['starfall_summons'], consumable: false, usd: 3.99, blurb: 'The ravens’ cards and burst in violet and gold', art: 'starfall_cardback', ready: true },
 ];
 
 export const productById = (id: string): Product | undefined => PRODUCTS.find((p) => p.id === id);
@@ -75,7 +75,7 @@ const n = (x: number): string => x.toLocaleString('en-GB');
 /** What a product gives, in words ("100 summoning stones", "20,000 crowns", "2 large XP tomes"). */
 export function contentsOf(p: Product): string[] {
   const out: string[] = [];
-  if (p.stones) out.push(`${n(p.stones)} summoning stone${p.stones === 1 ? '' : 's'}`);
+  if (p.stones) out.push(`${n(p.stones)} raven${p.stones === 1 ? '' : 's'}`);
   if (p.crowns) out.push(`${n(p.crowns)} crowns`);
   for (const [size, k] of Object.entries(p.tomes ?? {})) if (k) out.push(`${k} ${size} XP tome${k === 1 ? '' : 's'}`);
   return out;

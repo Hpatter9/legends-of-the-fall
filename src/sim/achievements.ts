@@ -148,7 +148,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   {
     id: 'recruiter',
     name: 'Recruiter',
-    text: 'Use 10 summoning stones at the recruiting.',
+    text: 'Send 10 ravens from the Rookery.',
     crowns: 10,
     earned: (c) => c.meta.pulls >= 10,
     meter: (m) => ({ now: Math.min(10, m.pulls), need: 10 }),

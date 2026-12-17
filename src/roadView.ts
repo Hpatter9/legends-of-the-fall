@@ -105,7 +105,7 @@ export function showWaystones(pays: readonly WaystonePay[], done: () => void): O
     const head = menuNote(well, `Waystone ${p.n} · stage ${waystoneStage(p.n)}`);
     head.classList.add('roadStoneHead');
     for (const line of passedLines(p)) menuNote(well, line);
-    if (p.shardKind) menuNote(well, `Hero shards: ${heroTitle(p.shardKind)}${p.joined ? ' joins your heroes!' : ''}`);
+    if (p.shardKind) menuNote(well, p.joined ? `${heroTitle(p.shardKind)} answers your call!` : `Pleas received by ${heroTitle(p.shardKind)}`);
   }
   menuFoot(menu, { back: { word: 'close' } });
   return menu;

@@ -63,7 +63,7 @@ for (const [w, h] of SIZES) {
   const shot = (page, name) => page.screenshot({ path: `docs/samples/eidolon-trial-${name}${W(w)}.png` });
   const { ctx, page } = await boot(w, h);
   // ---- the Sanctum: Part 4, the Trial
-  await tab(page, 'Recruit');
+  await tab(page, 'Rookery');
   await page.waitForTimeout(1800);
   await shot(page, 'sanctum');
   // ---- the Eidolons tab on the trial
