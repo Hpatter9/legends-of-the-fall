@@ -11,7 +11,8 @@ import { markHeroSeen } from './sim/heroesSeen';
 import { traitsOf, TRAITS } from './sim/traits';
 import { deedLine } from './sim/heroArrival';
 import { auraOf } from './render/auraStyles';
-import { revealSprite } from './render/revealSprite';
+import { revealCrop, revealSprite } from './render/revealSprite';
+import { sheetDecoded } from './render/sheets';
 import { heroArtwork } from './heroArtwork';
 import { titleLine } from './heroTitleView';
 import { duck, play as playSfx } from './render/sound';
@@ -21,6 +22,7 @@ import { openScreen } from './screens';
 import { toolHook } from './toolHooks';
 import { answersCall } from './ravenWords';
 import { letterOf } from './ravenLetters';
+import { starfallBurst, starfallWorn } from './starfall';
 
 /** The arrival's beats (ms): the deed and the road, the hero walking in, the hero arriving (its art, one strike), the plate. */
 export const ARRIVAL_BEATS = [0, 600, 2300, 3100] as const;
@@ -35,6 +37,20 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** SUMMON-SMOOTH: a hero's painting and battle sheet decoded ahead of its arrival (a draw knows who answers while its ravens are still
+ *  flying), so the arrival opens on pictures that are ready and does not decode them as it starts. The painting is kept for the arrival
+ *  to use; a few at most. */
+const warmed = new Map<string, HTMLImageElement>();
+export function warmArrival(kind: string): void {
+  const def = UNITS[kind];
+  if (!def || warmed.has(kind) || warmed.size >= 10) return;
+  // (and its walking sprite's crop found, a moment after the sheet is in, in a turn of its own)
+  void sheetDecoded(def.sheet).then(() => window.setTimeout(() => revealCrop(def.sheet, true), 0));
+  const art = heroArtwork(kind, true);
+  warmed.set(kind, art);
+  void art.decode?.().catch(() => undefined);
+}
 
 /** RAVENS stage 2: a hero who answered the Rookery's ravens arrives here too: its raven comes home with its token and its last reply
  *  in place of the deed, then the same walk in by the campfire. */
@@ -81,7 +97,8 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
   const lead = el('p', 'eaLead', raven ? `${heroName(kind)} rides for the keep…` : 'Word of the deed has reached the road…');
   const stage = el('div', 'eaStage');
   const light = el('div', 'eaLight');
-  const artwork = heroArtwork(kind, true);
+  const artwork = warmed.get(kind) ?? heroArtwork(kind, true);
+  warmed.delete(kind);
   artwork.className = 'eaArtwork';
   // (the art decodes while the hero walks; the battle sprite stays if the illustration cannot load)
   void artwork.decode().catch(() => { artwork.hidden = true; });
@@ -105,6 +122,8 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
     root.dataset.stage = `${n}`;
     if (n === 2) showcase.walk();
     if (n >= 3) showcase.start(n === 3);
+    // (COSMETICS: a hero who answered the ravens arrives in Starfall's burst, when it is worn, as the summoning's reveal had it)
+    if (n === 3 && raven && starfallWorn()) starfallBurst(stage, 'sfBurstHero');
     if (n === 4) {
       hint.textContent = 'Tap to continue';
       at = performance.now();
@@ -203,5 +222,5 @@ const style = document.createElement('style');
 style.textContent = css;
 document.head.append(style);
 
-// (the screenshot tools reach the arrival here, as they reach the summoning's by `__tarot`)
+// (the screenshot tools reach the arrival here)
 toolHook('__earned', { earnedArrival });
