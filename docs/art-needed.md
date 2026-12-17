@@ -22,6 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
+| 2 | KEEP-GROWS-FILMS: the horizon round the castle | 1 | [keep-grows-films-art-prompts.md](notes/keep-grows-films-art-prompts.md) | `art/keep-grows-films` | The keep's five films (the keep rising a stage on the Castle map), shot in Blender on the map's own castle: a seamless golden-hour sky and far land wrapped round the set (the highlands vista's top, mirrored, until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
@@ -157,6 +158,25 @@ lanterns hung on chains casting warm gold light; black banners with a gilt raven
 detail, as the screen's buttons and cards sit over it. Hand-painted dark gothic fantasy, rich colour, painterly, the same hand as the
 game's other paintings. Look at src/art/hall/sanctum.png (the painting it replaces) and src/art/keep-map/sanctum.webp (the Rookery from
 outside). Output art-source/ravens/rookery.png, 1024 x 1536, opaque, no text.
+```
+
+### KEEP-GROWS-FILMS (`art/keep-grows-films`, files under `art-source/keep-grows-films/`; reasoning in `docs/notes/keep-grows-films-art-prompts.md`)
+
+**1. The horizon round the castle, at golden hour**
+
+```
+Paint a seamless panoramic horizon for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/keep-grows-films): one wide image of
+EXACTLY 4096 x 1024, opaque (no transparency), saved as art-source/keep-grows-films/horizon-day.png. It is wrapped round a full circle
+behind a 3D castle, so the LEFT AND RIGHT EDGES MUST MEET SEAMLESSLY (the same sky and the same land at both edges, no sun or landmark cut
+by them).
+What it shows: a late afternoon at golden hour seen from a castle on open land. The bottom quarter: far countryside fading into a soft
+warm mist, rolling fields and dark woods, a river's glint in one place, low blue hills further off; the land flat and far away, seen from a
+little above, its very bottom edge a pale warm haze (the 3D land meets it there). The top three quarters: a high sky of soft golden and
+rose clouds lit from a low sun, clear blue-violet showing between them higher up, the sun itself low behind thin cloud on one side, its
+glow spreading along the horizon. No castle, no town, no buildings, no figures, no birds near the viewer.
+Style: the game's painted fantasy, hand-painted, soft and luminous, rich warm colour, matching the land paintings' palette and brushwork;
+no text, no logos, no watermark, original work. Look at src/art/vista/highlands.webp and src/art/vista/plains.webp (their skies and far
+land) and docs/samples/keep-grows-films/keep-grows-3-sheet.jpg (the castle it will stand behind).
 ```
 
 ### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
