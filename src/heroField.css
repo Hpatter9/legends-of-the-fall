@@ -17,3 +17,12 @@
 .hfStatueLines .hfStatueProg { font-size: 13px; color: #d8cfb6; }
 .hfStatueBar { height: 8px; border-radius: 4px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px #a28a5866; overflow: hidden; }
 .hfStatueBar i { display: block; height: 100%; background: linear-gradient(#f0cf7a, #c0902f); }
+
+/* RAVENS stage 3 (docs/notes/ravens-3.md): a hero's Letters, on its card on the field and on its sheet: each reply a folded note of pale
+   paper with its stage's heading, the newest lit with a red seal's edge */
+.heroLetters { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
+.heroLettersHead { margin: 0; font: 400 15px/1.2 var(--display); color: var(--ornate-brass-hi, #f2dc9f); letter-spacing: 0.02em; }
+.heroLetter { margin: 0; padding: 6px 10px 7px; border-radius: 3px; background: linear-gradient(#efe3c4, #e2d2ab); color: #3a2a18; box-shadow: 0 1px 3px #0008, inset 0 0 0 1px #a8895a88; opacity: 0.82; }
+.heroLetter.newest { opacity: 1; box-shadow: 0 1px 4px #000a, inset 3px 0 0 #a3201c, inset 0 0 0 1px #a8895a; }
+.heroLetter figcaption { font: 700 10.5px/1.2 var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: #7a5a30; }
+.heroLetter blockquote { margin: 2px 0 0; font: italic 400 13px/1.35 Georgia, var(--body), serif; }

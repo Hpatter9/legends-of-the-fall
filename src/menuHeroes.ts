@@ -32,6 +32,8 @@ import { titleLine } from './heroTitleView';
 import { lockInfo } from './sim/contentHeroes';
 import { isSecret, SECRET_NAME } from './sim/secretHeroes';
 import { secretFigure } from './secretView';
+import { lettersOf } from './heroHorizonRules';
+import { lettersBlock } from './heroLettersView';
 import swordIcon from './art/talent/sword.webp';
 import shieldIcon from './art/talent/shield.webp';
 import flameIcon from './art/talent/blast.webp';
@@ -465,6 +467,8 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     }
     // (DEPTH-BUILD: hero legacy: an apprentice's mentor line, and from level 60 the Retire button with a confirm on the sheet)
     legacyBlock(overview, meta, kind, () => state.onPick?.(kind, 'overview'));
+    // (RAVENS stage 3: its Letters, the replies its ravens brought back as its pleas came in: all four once it has answered)
+    overview.append(lettersBlock(lettersOf(meta, kind)));
     const path = el('ol', 'dossierRanks');
     path.setAttribute('aria-label', 'Hero rank progression');
     for (let n = 1; n <= MAX_RANK; n++) {
@@ -515,6 +519,11 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     }
   }
   if (show && show.what !== 'cache') playAwakenShow(pic, show.what === 'awaken' ? show.n : 1, show.what === 'rank' ? `Rank ${show.n}` : undefined, show.what === 'awaken' ? kind : undefined);
+  // (RAVENS stage 3: a hero still to answer shows the letters its pleas have brought back so far)
+  if (!open) {
+    const letters = lettersOf(meta, kind);
+    if (letters.length) box.append(lettersBlock(letters));
+  }
   const done = el('button', 'heroFootBack', '‹ Back');
   done.addEventListener('click', close);
   box.append(done);
