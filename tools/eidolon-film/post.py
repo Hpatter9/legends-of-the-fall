@@ -127,6 +127,16 @@ def caption_layer(w, h, kind, text, small, k):
             else:
                 cur = t
         lines.append(cur)
+        # (a soft dark band behind the words, so they read over a bright robe or a fire)
+        band = Image.new('L', (w, h), 0)
+        bd = ImageDraw.Draw(band)
+        top = y - (len(lines) / 2 + 0.9) * 50 * s
+        bottom = y + (len(lines) / 2 + (1.6 if small else 0.9)) * 50 * s
+        bd.rectangle([0, top, w, bottom], fill=150)
+        band = band.filter(ImageFilter.GaussianBlur(28 * s))
+        shade = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        shade.putalpha(band)
+        layer.alpha_composite(shade)
         for i, line in enumerate(lines):
             yy = y + (i - (len(lines) - 1) / 2) * 50 * s
             d.text((w / 2, yy + 3 * s), line, font=f, fill=(0, 0, 0, 170), anchor='mm')

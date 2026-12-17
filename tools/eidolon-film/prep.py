@@ -2,7 +2,7 @@
 and trimmed to itself, and the stand-ins for paintings that do not exist yet (docs/notes/eidolon-film-art-prompts.md). Each is looked up
 by name with `art(name)`; a painting delivered later under its stand-in's name in `src/art/eidolon-film/` is used in its place."""
 import os
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = os.path.join(ROOT, 'out', 'eidolon-film', 'art')
@@ -17,11 +17,48 @@ def _trim(im, pad=8):
     return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
 
 
+def _largest(im, step=4):
+    """Keep only the largest connected shape in a cut-out (found on a grid `step` px apart; anything not joined to it, such as a
+    neighbouring pose's hand reaching into the crop, is cleared)."""
+    a = im.getchannel('A')
+    w, h = a.width // step, a.height // step
+    small = a.resize((w, h), Image.NEAREST).load()
+    seen = [[0] * w for _ in range(h)]
+    best, label = (0, 0), 0
+    for y0 in range(h):
+        for x0 in range(w):
+            if seen[y0][x0] or small[x0, y0] <= 8:
+                continue
+            label += 1
+            stack, n = [(x0, y0)], 0
+            seen[y0][x0] = label
+            while stack:
+                x, y = stack.pop()
+                n += 1
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and small[nx, ny] > 8:
+                        seen[ny][nx] = label
+                        stack.append((nx, ny))
+            if n > best[0]:
+                best = (n, label)
+    keep = Image.new('L', (w, h))
+    kp = keep.load()
+    for y in range(h):
+        for x in range(w):
+            if seen[y][x] == best[1]:
+                kp[x, y] = 255
+    keep = keep.resize(im.size, Image.NEAREST).filter(ImageFilter.MaxFilter(2 * step + 1))
+    out = im.copy()
+    out.putalpha(Image.composite(a, Image.new('L', im.size), keep))
+    return out
+
+
 def _summoner():
-    # (the Summoner's sheet holds three poses side by side: the third, her hand raised, trimmed to her)
+    # (the Summoner's sheet holds three poses side by side: the third, her hand raised, trimmed to her; the middle pose's outstretched hand
+    #  reaches into its crop and is cleared)
     im = Image.open(os.path.join(ROOT, 'src/art/hall/summoner-active.png')).convert('RGBA')
     w = im.width // 3
-    return _trim(im.crop((2 * w, 0, 3 * w, im.height)))
+    return _trim(_largest(im.crop((2 * w, 0, 3 * w, im.height))))
 
 
 SOURCES = {

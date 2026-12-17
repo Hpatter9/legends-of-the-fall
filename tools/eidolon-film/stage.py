@@ -541,14 +541,14 @@ class Fire:
         flicker(self.light, t, 0.28, 1.0, self.seed + 1, scale)
 
 
-def crack_mat(name, colour=(0.03, 0.028, 0.026), scale=2.2, glow=(1.0, 0.38, 0.06), seam=0.05):
+def crack_mat(name, colour=(0.03, 0.028, 0.026), scale=2.2, glow=(1.0, 0.38, 0.06), seam=0.05, rough=0.55):
     """Stone with cracks across it that fill with fire (`tick_cracks`, `k` 0 to 1): the seams between the stones (a Voronoi's edges) glow,
     the crack spreading from the middle out as `k` rises."""
     m = new_mat(name)
     nt = m.node_tree
     p = nt.nodes['Principled BSDF']
     p.inputs['Base Color'].default_value = (*colour, 1)
-    p.inputs['Roughness'].default_value = 0.55
+    p.inputs['Roughness'].default_value = rough
     tc = nt.nodes.new('ShaderNodeTexCoord')
     vo = nt.nodes.new('ShaderNodeTexVoronoi')
     vo.feature = 'DISTANCE_TO_EDGE'
