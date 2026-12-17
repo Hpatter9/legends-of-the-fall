@@ -246,7 +246,8 @@ test('the rendered castle has every piece the map can show, by day and by night,
       }
     }
   for (const list of Object.values(KEEP_FX))
-    for (const [kind, u, v] of list) assert.ok(['flag', 'smoke', 'fire', 'wheel'].includes(kind) && u > -50 && u < 1100 && v > -50 && v < 1600);
+    // (RAVENS 4: the Rookery's circling ravens are life too)
+    for (const [kind, u, v] of list) assert.ok(['flag', 'smoke', 'fire', 'wheel', 'ravens'].includes(kind) && u > -50 && u < 1100 && v > -50 && v < 1600);
 });
 
 test('KEEP-MAP 3: the outskirts show in a belt just outside the wall, and give way as the wall takes them in', () => {
