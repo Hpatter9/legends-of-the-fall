@@ -1,37 +1,34 @@
-// SUMMON-FLIP (docs/notes/summon-flip.md; the owner: "I want the cards when summoning to not show or flip automatically. They need to be
-// clicked on or have a button for flip all. Make them the center point of that screen with no other info until they're all flipped and
-// summons get their reveal."): every pull a card, face down; nothing turns by itself; a tap or "Flip all" turns them; the rest of the
-// screen is hidden until every card is turned and the new heroes' reveals have played, which come only after the last turn.
+// SUMMON-FLIP (docs/notes/summon-flip.md), told again by RAVENS stage 2 (docs/notes/ravens-2.md): the owner's tarot cards gave way to the
+// Rookery's flight (the director's brief: "ravens flying out to each hero's region, reports coming back with the hero's line, and a hero
+// answering"). What SUMMON-FLIP asked of the screen stands: the draw holds the stage alone, with no other info, until it is told and the
+// new heroes' arrivals have played, which come only after it; "Skip" (once "Flip all") ends it at once. The rules of the old cards
+// (`deckOf`, `flipAllTimes`, `spreadFit`, `stageHeld`) keep their own tests below.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deckOf, drawOrder, flipAllTimes, spreadFit, stageHeld } from '../src/render/summonRules';
+import { CALM_AT, flightPlan } from '../src/rookeryRules';
 import type { Pull } from '../src/sim/meta';
 
 const shard = (kind: string, lucky = false): Pull => ({ kind, isNew: false, shards: 1, ...(lucky ? { lucky } : {}) });
 const hero = (kind: string): Pull => ({ kind, isNew: true, shards: 0 });
 const gacha = readFileSync('src/gacha.ts', 'utf8');
-const reveal = gacha.slice(gacha.indexOf('  private reveal(got: Pull[]): void {'), gacha.indexOf('  /** How many cards hold the stage now'));
+const reveal = gacha.slice(gacha.indexOf('  private reveal(got: Pull[]): void {'), gacha.indexOf('  /** The summary line once a draw has been shown in full. */'));
 
-test('every pull is a card, in the order drawn, its back hinting at what lies under it', () => {
-  const got = [shard('a'), hero('h1'), shard('b', true), shard('c'), hero('h2')];
-  const deck = deckOf(got);
-  assert.deepEqual(deck.map((c) => c.idx), [0, 1, 2, 3, 4]);
-  assert.deepEqual(deck.map((c) => c.hint), ['plain', 'hero', 'lucky', 'plain', 'hero']);
-  assert.deepEqual(deck.filter((c) => c.hero).map((c) => c.idx), drawOrder(got).heroes);
-  // (a new hero's card turns to a sealed face: who it is waits for its reveal)
-  assert.match(reveal, /if \(c\.hero\) front\.append\(sealedFace\(\)\);/);
+test('every pull is a raven, its reply landing in the order drawn, the heroes who answer last with their tokens', () => {
+  const got = [shard('knight'), hero('samurai'), shard('archer', true), shard('wizard'), hero('cleric')];
+  const plan = flightPlan(got, null);
+  assert.equal(plan.ravens.length, got.length);
+  assert.deepEqual(plan.order, [...drawOrder(got).cards, ...drawOrder(got).heroes]);
+  assert.deepEqual(plan.ravens.filter((r) => r.token).map((r) => r.idx), drawOrder(got).heroes);
+  // (the old cards' rule stands for what each pull is)
+  assert.deepEqual(deckOf(got).map((c) => c.hint), ['plain', 'hero', 'lucky', 'plain', 'hero']);
 });
 
-test('nothing turns by itself: no card is turned but by its own tap or by "Flip all"', () => {
-  // (the cards' own timing is gone, and the draw sets no timer that turns a card)
-  assert.doesNotMatch(gacha, /cardTimes|revealTimers\.push\(window\.setTimeout\(\(\) => card\.click\(\)/);
-  assert.equal((reveal.match(/\.click\(\)/g) ?? []).length, 0, 'the draw itself clicks no card');
-  assert.match(reveal, /turn\.addEventListener\('click', up\);/);
-  // (the one place that turns cards for the player: "Flip all", the cards still face down, staggered)
-  assert.match(gacha, /\$\('revealAll'\)\.addEventListener\('click', \(\) => \{\n\s*const down = this\.revealCards\.filter\(card => !card\.parentElement\?\.classList\.contains\('up'\)\);/);
-  assert.match(gacha, /flipAllTimes\(down\.length\)\.forEach\(\(ms, i\) => \(ms \? this\.revealTimers\.push\(window\.setTimeout\(\(\) => down\[i\]\.click\(\), ms\)\) : down\[i\]\.click\(\)\)\);/);
-  assert.match(readFileSync('src/index.html', 'utf8'), /<div id="flipFoot" hidden><button id="revealAll">Flip all<\/button><\/div>/);
+test('the flight plays by itself; "Skip" brings every raven home at once', () => {
+  assert.match(gacha, /\$\('revealAll'\)\.addEventListener\('click', \(\) => \{\n\s*\$\('flipFoot'\)\.hidden = true;\n\s*this\.flight\?\.skip\(\);/);
+  assert.match(readFileSync('src/index.html', 'utf8'), /<div id="flipFoot" hidden><button id="revealAll">Skip<\/button><\/div>/);
+  assert.equal((reveal.match(/\.click\(\)/g) ?? []).length, 0, 'the draw itself presses nothing');
 });
 
 test('"Flip all" turns every card still face down, one after another', () => {
@@ -48,22 +45,21 @@ test('the cards hold the stage alone until every one is turned and the reveals h
   assert.equal(stageHeld(9, 10), true);
   assert.equal(stageHeld(10, 10), false);
   assert.equal(stageHeld(0, 1), true);
-  // (the draw puts the sanctum on the stage; only the end of the reveals lets it go)
+  // (the draw puts the Rookery on the stage; only the end of the arrivals lets it go)
   assert.match(reveal, /\$\('gacha'\)\.classList\.add\('hasResults', 'flipStage'\);/);
-  assert.match(gacha, /\$\('gacha'\)\.classList\.remove\('flipStage'\);\n\s*\$\('resultIntro'\)\.hidden = false;\n\s*if \(totals\) totals\.hidden = false;/);
+  assert.match(gacha, /\$\('gacha'\)\.classList\.remove\('flipStage'\);\n\s*\$\('resultIntro'\)\.hidden = false;/);
   // (the stage hides the heading and stones, the draw buttons, the result line, the pity line, the rules, the row, the collection and
   // the totals)
   const css = readFileSync('src/summonFlip.css', 'utf8');
-  for (const part of ['#gacha.flipStage > header', '#gacha.flipStage .gachaActions', '#gacha.flipStage #resultIntro', '#gacha.flipStage #pity', '#gacha.flipStage #summonRules', '#gacha.flipStage #nearRow', '#gacha.flipStage #collectionPanel', '#gacha.flipStage #reveal .tarotTotals']) assert.ok(css.includes(part), part);
+  for (const part of ['#gacha.flipStage > header', '#gacha.flipStage .gachaActions', '#gacha.flipStage #resultIntro', '#gacha.flipStage #pity', '#gacha.flipStage #summonRules', '#gacha.flipStage #nearRow', '#gacha.flipStage #collectionPanel', '#gacha.flipStage #relicAltarNote']) assert.ok(css.includes(part), part);
   assert.match(css, /\{ display: none !important; \}/);
   assert.match(readFileSync('build.mjs', 'utf8'), /src\/summonFlip\.css/);
 });
 
-test('the reveals come only after the last turn', () => {
-  // (the last turn, and only the last, calls `allTurned`, which alone sets the reveals going)
-  assert.match(reveal, /turned\+\+;\n\s*if \(stageHeld\(turned, deck\.length\)\) return;\n\s*allTurned\(\);/);
-  assert.equal((gacha.match(/this\.playJoins\(/g) ?? []).length, 1, 'one way to the reveals');
-  assert.match(reveal, /const allTurned = \(\): void => \{[\s\S]*?void this\.playJoins\(got, batch, totals\)/);
+test('the arrivals come only after the flight', () => {
+  // (the flight's end, and only it, sets the arrivals going)
+  assert.equal((gacha.match(/this\.playJoins\(/g) ?? []).length, 1, 'one way to the arrivals');
+  assert.match(reveal, /onDone: \(\) => \{[\s\S]*?void this\.playJoins\(got, batch\)/);
 });
 
 test('the cards are as large as fits: one big, ten in a neat grid', () => {
@@ -84,8 +80,12 @@ test('the cards are as large as fits: one big, ten in a neat grid', () => {
   assert.equal(one.cardW, 300, 'a single card as large as it is allowed');
 });
 
-test('reduced motion: a turn is an instant swap, with no flip and no lift', () => {
+test('reduced motion: no flight, every reply in at once, nothing beating or pressing', () => {
+  const got = [shard('knight'), hero('samurai'), shard('archer')];
+  const plan = flightPlan(got, 'swamp', true);
+  assert.ok(plan.ravens.every((r) => r.outAt === 0 && r.homeAt === CALM_AT));
+  assert.equal(plan.lost?.at, CALM_AT);
   const css = readFileSync('src/summonFlip.css', 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.tarotTurn > \.tarotSide \{ transition: none !important; \}[\s\S]*\.tarotTurn \{ animation: none !important; \}/);
-  assert.match(reveal, /if \(!reduced\) cardFlourish\(turn\);/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rkRaven \.rkWing \{ animation: none !important; \}\n\s*\.rkSeal \.rkSealWax, \.rkSeal \.rkSealRing, \.rkReport\.fresh \{ animation: none !important; \}/);
+  assert.match(reveal, /\$\('flipFoot'\)\.hidden = reduced;/);
 });

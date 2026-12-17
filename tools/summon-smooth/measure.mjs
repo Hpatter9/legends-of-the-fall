@@ -60,7 +60,9 @@ async function take(run) {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
-  await page.waitForFunction(() => window.__summonFx?.stats.ready, {}, { timeout: 90000 }).catch(() => {});
+  // (the tarot's build waits for the summoning show's sheets; RAVENS stage 2's flight loads none, `__rookery` says which build this is)
+  const flight = await page.evaluate(() => !!window.__rookery);
+  if (!flight) await page.waitForFunction(() => window.__summonFx?.stats.ready, {}, { timeout: 90000 }).catch(() => {});
   // (STYLE=<css>: a rule laid over the page's own, to try what a change of look would save before making it)
   if (process.env.STYLE) await page.addStyleTag({ content: process.env.STYLE });
   // (a first tap, as a player has made long before a draw: the sound starts on it, which is not the summoning's cost)
@@ -73,13 +75,16 @@ async function take(run) {
     await page.waitForTimeout(600);
   }
   await page.waitForTimeout(1500);
+  // (any card a later save brings up, such as a notice of what was settled, put away)
+  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
   const worn = await page.evaluate(() => !!document.querySelector('.tarotCard.back.starfall') || undefined);
   if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); }
 
   const now = () => page.evaluate(() => performance.now());
   // (SUMMON-FLIP: and the cards' stage let go: the result line is the last draw's until then)
-  const settled = () => page.evaluate(() => { const t = document.getElementById('resultSummary').textContent; return !document.querySelector('.tarotReveal') && !document.getElementById('gacha').classList.contains('flipStage') && !!t && !/…$|turned|wait/.test(t); });
-  const allUp = () => page.evaluate(() => { const c = [...document.querySelectorAll('#reveal .tarotResult:not(.joined)')]; return (c.length > 0 && c.every((x) => x.classList.contains('up'))) || !!document.querySelector('.tarotReveal'); });
+  const settled = () => page.evaluate(() => { const t = document.getElementById('resultSummary').textContent; return !document.querySelector('.tarotReveal, .earnedArrival') && !document.getElementById('gacha').classList.contains('flipStage') && !!t && !/…$|turned|wait/.test(t); });
+  // (the draw's part over: every tarot card turned, or the flight's every raven home; or a reveal begun)
+  const allUp = () => page.evaluate(() => { const c = [...document.querySelectorAll('#reveal .tarotResult:not(.joined)')]; const f = window.__rookery?.flight; return (c.length > 0 && c.every((x) => x.classList.contains('up'))) || (!!f && f.done) || !!document.querySelector('.tarotReveal, .earnedArrival'); });
   const between = (a, b) => page.evaluate(([a, b]) => ({ frames: window.__sm.frames.filter((f) => f.at > a && f.at <= b).map((f) => f.ms), tasks: window.__sm.tasks.filter((t) => t.at >= a && t.at <= b).map((t) => Math.round(t.ms)) }), [a, b]);
 
   async function draw(name, start, revealAll) {
@@ -87,7 +92,9 @@ async function take(run) {
     const t0 = await now();
     await start();
     let pressed = 0, turned = 0;
-    if (revealAll) {
+    // (RAVENS: the flight is watched whole, as a player sees it: "Skip" would end it at once and leave nothing to measure)
+    if (flight) { /* nothing to press */ }
+    else if (revealAll) {
       // ("Reveal all", since SUMMON-FLIP "Flip all" (the same button, `#revealAll`), as soon as it is offered)
       for (let i = 0; i < 100 && !pressed; i++) {
         pressed = await page.evaluate(() => { const b = document.getElementById('revealAll'); const t = performance.now(); if (b && !b.hidden && document.querySelector('#reveal .tarotResult')) { b.click(); return t; } return 0; });
@@ -108,7 +115,7 @@ async function take(run) {
     let held = 0;
     while (Date.now() - began < 90000 && !(await settled())) {
       // (a hero held in full view is tapped on after a second and a half, as a player reading it would)
-      const stage = await page.evaluate(() => document.querySelector('.tarotReveal')?.dataset.stage);
+      const stage = await page.evaluate(() => document.querySelector('.tarotReveal, .earnedArrival')?.dataset.stage);
       if (stage === '4') { held ||= Date.now(); if (Date.now() - held > 1500) { held = 0; await page.mouse.click(W / 2, H / 2); } } else held = 0;
       await page.waitForTimeout(120);
     }
