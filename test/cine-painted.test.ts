@@ -121,8 +121,9 @@ test('a film plays painted only when every figure in it has its painting (the pi
   assert.ok(figuresOf(bond, castOf(bond, players)).every((k) => /^(hero|awake|giver|eidolon):|^duchess$/.test(k)));
 });
 
-// (CALAMITY-GONE: 332 now, the Calamity's elite meeting, its first ascension and its six heralds' second forms gone with it)
-test('every one of the 332 films a player can meet plays painted (289 did before the foes and rulers were painted)', () => {
+// (CALAMITY-GONE: 332, the Calamity's elite meeting, its first ascension and its six heralds' second forms gone with it; VAELKHAR-CHAIN: 333,
+//  his chain's prologue back)
+test('every one of the 333 films a player can meet plays painted (290 did before the foes and rulers were painted)', () => {
   const hidden = new Set(['spire']);
   const met = SCENE_ORDER.map((id) => SCENES[id]).filter((s) => !hidden.has(s.moment.kind));
   const painted = met.filter((s) => {
@@ -133,9 +134,9 @@ test('every one of the 332 films a player can meet plays painted (289 did before
     const d = direct(s);
     return playsPainted(d, castOf(d, players), withoutFoes);
   });
-  assert.equal(met.length, 332);
-  assert.equal(before.length, 289);
-  assert.equal(painted.length, 332);
+  assert.equal(met.length, 333);
+  assert.equal(before.length, 290);
+  assert.equal(painted.length, 333);
 });
 
 /* ------------------------------------------------------------ CINE-BACKDROPS: a film set in a painted place */
@@ -147,7 +148,7 @@ test('a film set in a painted place shows that painting behind every panel; the 
     const qb = questBattleById(id)!;
     placed.push(qb.before!(['knight']), qb.after!(['knight']));
   }
-  assert.equal(placed.length, 9);
+  assert.equal(placed.length, 10);
   for (const s of placed) {
     assert.ok(s.place && PAINTED_PLACES.includes(s.place), `${s.id} names a painted place`);
     const d = direct(s);
@@ -158,15 +159,15 @@ test('a film set in a painted place shows that painting behind every panel; the 
     // (the land under it stays for the pixel player)
     assert.ok(s.shots[0].look, `${s.id} keeps its land`);
   }
-  assert.deepEqual([...new Set(placed.slice(0, 5).map((s) => s.place))], ['sanctum']);
-  assert.deepEqual([...new Set(placed.slice(5).map((s) => s.place))], ['throneHall']);
-  // (all nine play painted (ten before CALAMITY-GONE took Vaelkhar's chain and its prologue) with the foes painted; before them the two court films before a fight waited for their foes)
+  assert.deepEqual([...new Set(placed.slice(0, 6).map((s) => s.place))], ['sanctum']);
+  assert.deepEqual([...new Set(placed.slice(6).map((s) => s.place))], ['throneHall']);
+  // (all ten play painted (nine while CALAMITY-GONE had taken Vaelkhar's chain and its prologue; VAELKHAR-CHAIN brought it back) with the foes painted; before them the two court films before a fight waited for their foes)
   const showing = placed.filter((s) => {
     const d = direct(s);
     return playsPainted(d, castOf(d, players), onDisk);
   });
-  assert.equal(showing.length, 9);
-  assert.equal(placed.filter((s) => playsPainted(direct(s), castOf(direct(s), players), withoutFoes)).length, 7);
+  assert.equal(showing.length, 10);
+  assert.equal(placed.filter((s) => playsPainted(direct(s), castOf(direct(s), players), withoutFoes)).length, 8);
   // (a film with no place, or one not painted, is on its land)
   const bond = direct(SCENES['bond:knight|peasant:1']);
   assert.equal(panelOf(bond, 0, 0, castOf(bond, players)).land, 'plains');
