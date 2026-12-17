@@ -23,6 +23,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
+| 2 | EIDOLON-FILM-Nivra: the paintings for Nivra's films | 7 (5 prompts) | [eidolon-film-nivra-art-prompts.md](notes/eidolon-film-nivra-art-prompts.md) | `art/eidolon-film-nivra` | Nivra's three Blender-shot chain films: the frost-bitten hunter painted, the Glass Mere in three depth layers, Nivra's three pieces, Nivra rising, and Ayame from behind facing her (the snow land's peaks, modelled pieces, Nivra's one figure and portrait faces stand in until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -242,6 +243,78 @@ Seen from behind and to one side (three-quarter back view) so the viewer looks p
 raised and burning, red coat and wide hat whipping in a hot wind, rim-lit orange by fires ahead of him. Feet at the bottom of the canvas,
 the whole figure inside. Hand-painted dark gothic fantasy, crisp silhouette, no ground, no text. Look at src/art/heroes/wizard.webp for his
 look.
+```
+
+### EIDOLON-FILM-Nivra (`art/eidolon-film-nivra`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-nivra-art-prompts.md`)
+
+#### 1. The frost-bitten hunter
+
+```
+Paint the frost-bitten hunter for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024 x 1536
+upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/nivra-hunter.png.
+A northern hunter, full figure, standing three-quarters to the viewer in knee-deep snow, a heavy fur cloak white with rime, a longbow
+unstrung over his shoulder and a quiver of grey-fletched arrows; a weathered, bearded face, frost in the beard and on the brows, his breath
+a faint white cloud; a wolf-pelt hood thrown back; leather and iron, worn and patched. He looks off to the left, uneasy, as a man who has
+seen a pack flee something. Cold blue moonlight from the upper left, a warm torch-glow touching his right side.
+Style: the game's dark gothic fantasy, hand-painted, rich colour, clean silhouette and clean cut-out edges, no ground shadow painted in, no
+text, no logos, no watermark, original work. The face must match src/art/quests/hunter-face.png (the same man). Look at
+src/art/eidolons/nivra-figure.webp and src/art/cine/land-snow.webp for the palette.
+```
+
+#### 2. The Glass Mere at the blue hour, in three layers
+
+```
+Paint the Glass Mere for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra), as THREE separate upright
+images of 1024 x 1820 each, the same scene split by depth so a camera can glide between them. Output art-source/eidolon-film/
+nivra-mere-back.png, nivra-mere-mid.png and nivra-mere-front.png.
+BACK (opaque, no transparency): a great frozen lake at the blue hour under jagged snowy peaks, the sky deep blue going to a thin band of
+pale green-white at the horizon, a few stars; the far ice black and glassy, a long pale sheen of sky across it; a ruined watchtower on the
+far shore; mist lying low on the ice; the ice running to the bottom edge.
+MID (transparent background): only the middle depth: a ring of tall broken ice shards standing up out of the lake, clear blue and white,
+frost on their edges, round a dark hole broken open in the ice where black water moves; everything behind them transparent.
+FRONT (transparent background): only what is nearest the viewer: a near shelf of cracked ice across the bottom fifth, snow drifted on it,
+long white cracks running away from the viewer, two small shards at the left and right edges; everything else transparent.
+Style: the game's dark gothic fantasy, hand-painted, cold blue-white palette with deep midnight shadows, clean edges on every cut-out part,
+no text, no logos, no watermark, original work. Look at src/art/cine/land-snow.webp and src/art/eidolons/nivra-figure.webp for the land
+and the palette.
+```
+
+#### 3. Nivra's three pieces
+
+```
+Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1536 x 512
+canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/nivra-pieces.png.
+LEFT, the Rime Scale: one great scale shed by an ice wyrm, a curved teardrop of clear blue ice as wide as a shield, ridged, white frost
+along its edge, a faint light inside it. MIDDLE, the Mere-Pearl: a black pearl the size of a fist, glossy, a slow swirl of blue light
+deep inside it, a small sheen of cold white on its top. RIGHT, the Held Breath: a slim glass phial stoppered with an old cork and wax, full
+of white frost-mist that seems to move, rime crawling up the outside of the glass.
+Lit from the upper left by cold white light, a little blue glow from each. Style: the game's dark gothic fantasy, hand-painted, clean
+cut-out edges, no shadows painted under them, no text, no logos, no watermark, original work. Look at src/art/eidolons/nivra-figure.webp
+for the ice's look and src/art/items/ for the game's item painting style.
+```
+
+#### 4. Nivra rising
+
+```
+Paint Nivra, the Rime Wyrm, rising for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024 x
+1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/nivra-rising.png.
+The same ice wyrm as src/art/eidolons/nivra-figure.webp, seen from low and in front, her long body rising straight up out of black water
+(cut off at the bottom edge, where the water would be), her head high and turned down towards the viewer, jaws a little open, white breath
+pouring from them; water sheeting and dripping off her crystal scales and freezing as it falls; frost-light in her eyes.
+Style: the game's dark gothic fantasy, hand-painted, cold blue-white palette, clean cut-out edges, no text, no logos, no watermark,
+original work. She must be recognisably the same creature as src/art/eidolons/nivra-figure.webp and nivra-card.webp.
+```
+
+#### 5. Ayame facing the wyrm
+
+```
+Paint Ayame, the kunoichi, from behind for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024
+x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/nivra-ayame.png.
+The same heroine as src/art/heroes/kunoichi-portrait.webp, seen from behind and a little to one side, standing her ground on ice, her red
+scarf and dark hair blown back towards the viewer by a freezing wind, a kunai in each lowered hand, frost forming on her shoulders; her
+face just visible in profile, set and unafraid, looking up at something huge above and ahead of her.
+Cold blue light from in front of her (from the wyrm), rimming her edges white. Style: the game's dark gothic fantasy, hand-painted, rich
+colour, clean cut-out edges, no ground shadow, no text, no logos, no watermark, original work.
 ```
 
 ### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)

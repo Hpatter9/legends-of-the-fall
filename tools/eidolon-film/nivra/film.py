@@ -53,6 +53,8 @@ def backdrop(name, key, w, loc, emit=0.45, tint=(1, 1, 1)):
     m, _ = card_mat(name, art(key), emit=emit, alpha=False, tint=tint)
     ob = plane(name, w, w * ih / iw, m)
     ob.location = loc
+    # (the far painting is the sky, not a wall: it must not shade the ice from a low moon behind it)
+    ob.visible_shadow = False
     return ob, m
 
 
@@ -120,7 +122,8 @@ def road(t, sc):
 def mere(t, sc):
     """Prologue 2 (5 s): the frozen mere at night, where the pack ran from. Black ice out to the far mountains, old plates and seams in it
     catching the moon; mist lying on it; the camera gliding low and sideways over the ice, the hunter's words over it."""
-    cold(world_colour=COLD_SKY, fog=0.008, fog_colour=(0.55, 0.65, 0.85), fog_aniso=0.6)
+    # (no even fog here: a world fog under a low moon leaves the ice unlit; the mist lying on the ice is the air)
+    cold(world_colour=COLD_SKY, fog=0.0)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 14), emit=0.5, tint=(0.7, 0.82, 1.05))
     water = flat('water', water_mat('water'), 120, 120, (0, 30, -4.75))
     icem = ice_mat('ice', scale=0.5, alpha=0.82, tint=(0.16, 0.28, 0.44), dust=0.55)
@@ -131,7 +134,7 @@ def mere(t, sc):
     light('sheen', kind='AREA', loc=(0, 55, 0), energy=2500, colour=(0.55, 0.7, 1.0), size=30, look=(0, 0, -4.5), volume=0.0, spec=1.0)
     for i, (x, y, hh, lx, ly) in enumerate([(-5.5, 6, 1.4, 0.25, -0.1), (-6.4, 7.2, 0.9, -0.2, 0.15), (6.0, 11, 1.8, -0.15, 0.2), (5.2, 12, 1.0, 0.3, -0.2)]):
         shard(f'sh{i}', (x, y, -4.55), h=hh, w=0.32, lean=(lx, ly), turn=i, seed=i + 3)
-    mist = volume_box('mist', (60, 50, 1.2), (0, 25, -4.0), volume_mat('mist', 'fog', density=0.22, colour=(0.75, 0.85, 1.0), scale=0.9, rise=0.01))
+    mist = volume_box('mist', (60, 50, 0.7), (0, 25, -4.3), volume_mat('mist', 'fog', density=0.22, colour=(0.75, 0.85, 1.0), scale=0.9, rise=0.01))
     snow = Snow('snow', 140, (-8, -2, -4.5), (8, 18, 5), size=0.03, speed=0.35, wind=(0.4, 0.0), seed=4, strength=1.4)
     cam = camera(lens=28, fstop=2.4, focus=10)
 
@@ -182,7 +185,7 @@ def under(t, sc):
 def hole(t, sc):
     """Trial 1 (5 s): the Glass Mere at the blue hour, the ice broken open in its middle, black water moving in the hole, shards of ice
     standing round it; mist; the camera gliding low across the ice towards the hole, the near shards drifting past."""
-    cold(world_colour=(0.006, 0.012, 0.024), fog=0.01, fog_colour=(0.6, 0.72, 0.9), fog_aniso=0.6)
+    cold(world_colour=(0.006, 0.012, 0.024), fog=0.0)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 13), emit=0.55, tint=(0.75, 0.85, 1.05))
     water = flat('water', water_mat('water'), 80, 80, (0, 30, -4.8))
     icem = ice_mat('ice', scale=0.6, centre=(0.0, -8.0), hole=3.0, alpha=0.8)
@@ -196,7 +199,7 @@ def hole(t, sc):
     for i, (x, y, hh) in enumerate([(-1.6, 1.5, 1.4), (1.9, 4.0, 1.1)]):
         shard(f'n{i}', (x, y, -4.6), h=hh, w=0.3, lean=(0.1, -x * 0.05), turn=i, seed=30 + i, mat=gm)
     under = light('under', loc=(0, 14.2, -5.4), energy=1200, colour=(0.35, 0.7, 1.0), radius=1.5)
-    mist = volume_box('mist', (40, 40, 1.4), (0, 18, -3.9), volume_mat('mist', 'fog', density=0.25, colour=(0.8, 0.88, 1.0), scale=0.9, rise=0.01))
+    mist = volume_box('mist', (40, 40, 0.9), (0, 18, -4.2), volume_mat('mist', 'fog', density=0.25, colour=(0.8, 0.88, 1.0), scale=0.9, rise=0.01))
     snow = Snow('snow', 150, (-6, -2, -4.5), (6, 20, 5), size=0.03, speed=0.3, wind=(-0.3, 0.0), seed=7, strength=1.4)
     cam = camera(lens=26, fstop=2.0, focus=12)
 
