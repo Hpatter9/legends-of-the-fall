@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.781.0',
+    date: '2026-12-17',
+    title: 'The Dragon King returns',
+    notes: ['Vaelkhar\'s quest is back: once the other five Eidolons are bound, the sixth alcove cracks with violet light.', 'Find his five pieces, face his trial and bind the Dragon King. A save that already holds him keeps him.'],
+  },
+  {
     version: '0.780.0',
     date: '2026-12-17',
     title: 'The map unrolled',
