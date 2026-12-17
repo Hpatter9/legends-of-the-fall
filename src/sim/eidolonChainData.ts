@@ -1,8 +1,8 @@
-// The Eidolon chains' data (EIDOLON-CHAINS, batch 5 of the quests and Eidolons design, `docs/notes/eidolon-chains.md`): the five chains,
+// The Eidolon chains' data (EIDOLON-CHAINS, batch 5 of the quests and Eidolons design, `docs/notes/eidolon-chains.md`): the six chains,
 // one an Eidolon, easiest first, each with who gives it, what opens it, its parts (a goal, the giver's words as it begins, and the piece
-// it gives), the prologue told before it begins and the binding at the end. (Vaelkhar, the sixth Eidolon, had a chain of his own that
-// opened with the old Calamity cleared; it went with the Calamity, and a save that bound him keeps him.) A chain with no parts is never
-// offered.
+// it gives), the prologue told before it begins and the binding at the end. (Vaelkhar, the sixth Eidolon, had a chain that opened with
+// the old Calamity cleared and went with it; VAELKHAR-CHAIN brought it back as the capstone, opened once the other five are bound.) A
+// chain with no parts is never offered.
 //
 // Every story here is plain data in the cinematics' shape (`sceneKit.ts`) or as lines, so the general shot layer can take them over.
 // The voice: wry and warm, in British spelling. Pure data: no Pixi, no DOM.
@@ -377,6 +377,79 @@ const GORM_BINDING: readonly BindingBeat[] = [
   { at: 12500, beat: 'bound', who: 'narrator', text: 'Bound. The Quarry Titan gets up off the hill.' },
 ];
 
+/* ------------------------------------------------------------------ Vaelkhar, the Dragon King (chain 6, VAELKHAR-CHAIN, `docs/notes/vaelkhar-chain.md`) */
+
+// (His chain first opened with the old Calamity cleared, and went with it (CALAMITY-GONE). It is back as the capstone: it opens once the
+//  other five are bound, the Summoner gives it, and its parts are run on the Yokai Night Parade, the army after Gorm's Infernal Host. The
+//  ids of its pieces, prologue, parts, battle and trial are the old ones, so a film made for it later finds them where they were.)
+
+/** Vaelkhar's five pieces. */
+export const BLACK_SCALE: PieceDef = {
+  id: 'blackScale',
+  name: 'The Black Scale',
+  lines: ['Carried at the head of the night parade as a lantern: one black scale as broad as a shield, with violet showing through the cracks.', 'It is cold on the outside and humming on the inside, like a very large cat that has decided to put up with you.'],
+  art: 'relicShard',
+};
+export const UNANSWERED_LETTER: PieceDef = {
+  id: 'unansweredLetter',
+  name: 'The Unanswered Letter',
+  lines: ['From the keep\'s oldest guest wing: a letter sealed in violet wax, addressed in a very large hand "To the Keep. Re: my things."', 'It has been delivered, and not answered, for three hundred years. The seal is still warm. The tone, on opening, is polite.'],
+  art: 'scholarScroll',
+};
+export const CROWN_TINE: PieceDef = {
+  id: 'crownTine',
+  name: 'The Crown-Tine',
+  lines: ['One golden spike of a dragon\'s crown, sent to the keep as a deposit and spent, at some point, on something. It came back when the keep had earned a ransom\'s worth of damage.', 'It is warm to hold, and very slightly smug about it.'],
+  art: 'moonPendant',
+};
+export const VIOLET_SEAL: PieceDef = {
+  id: 'violetSeal',
+  name: 'The Violet Seal',
+  lines: ['A disc of violet wax the size of a coaster, with a crack through the crest. It sealed his travelling-case, which the Oni King had been using as a footstool, and came away when the parade was cleared properly.', 'It is polite. It is also, now, evidence.'],
+  art: 'moonPendant',
+};
+export const OPEN_LEDGER: PieceDef = {
+  id: 'openLedger',
+  name: 'The Open Ledger',
+  lines: ['A page torn from the guest wing\'s ledger, the one that never closed. The armies\' lords had passed it from hand to hand for three hundred years.', 'The last line says, in a very large hand: "paid in full, in kind".'],
+  art: 'scholarScroll',
+};
+
+/** The prologue of Vaelkhar's chain: with five pacts on the altar, the sixth alcove of the Pact Gallery, empty since the pacts broke, cracks
+ *  with violet light, and the Summoner names the guest who left his things in the keep. The party's first two heroes answer. */
+const THE_GUESTS_THINGS: Scene = {
+  id: 'eid-vaelkhar-prologue',
+  title: "The Guest's Things",
+  blurb: 'The sixth alcove cracks, and the Summoner tells of a very large guest.',
+  moment: { kind: 'eidolon', chain: 'vaelkhar' },
+  place: 'sanctum',
+  music: 'solemn',
+  cast: hearers(),
+  shots: [
+    // (establish: five pacts burning, and the empty sixth seat cracking with violet light)
+    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn', 'darken'], weather: 'embers', caption: 'The Rookery', lines: [tell('Five pacts burn on the altar now. Behind them the sixth alcove, empty since the pacts broke, has cracked down the middle, and violet light is coming through it, very politely.')] },
+    { ...altar, lines: [say('a', 'Five bound, and the horn still will not sit quiet.'), say('summoner', 'It is not the horn. It is the five. Look: every one of them is facing east.')] },
+    // (the turn: who it is)
+    { ...altar, fx: ['glow'], lines: [say('summoner', 'Vaelkhar, the Dragon King. He flew over the first kings\' walls as an invited guest, for one night, and fell asleep in the east wing as the pacts broke.'), say('a', 'Is he angry?')] },
+    { ...altar, lines: [say('summoner', 'He is a king. It comes out the same. He left his things here, and he has wondered for three hundred years whether it is rude to ask for them back.'), say('summoner', 'Now his old friends answer our horn, he has asked.')] },
+    { ...altar, lines: [say('b', 'The others were guardians. What is he?'), say('summoner', 'The one they answered to.')] },
+    // (the handover)
+    { ...altar, lines: [say('summoner', 'His scale, his letter, a tine of his crown, the seal of his travelling-case and the last page of his ledger. Bring me those, and he will test you, and then I will bind him.'), say('b', 'We will write back. Politely.')] },
+  ],
+};
+
+/** Vaelkhar's binding, in void purple and black: the pieces laid on the altar, the windows going dark one pane at a time, a ring of violet fire,
+ *  the Dragon King under a crown of night. The horn is already the keep's, so there are no horn beats. */
+const VAELKHAR_BINDING: readonly BindingBeat[] = [
+  { at: 0, beat: 'dark' },
+  { at: 500, beat: 'pieces', who: 'summoner', text: 'The scale, the letter, the tine, the seal, the ledger. Set them on the altar. All his things but one: the heart, the keep may keep, and he has asked for a receipt.' },
+  { at: 3000, beat: 'circle', who: 'narrator', text: 'The windows go dark, one pane at a time. A ring of violet fire stands up on the Rookery floor, and for a moment the whole keep is under a crown.' },
+  { at: 5400, beat: 'rise' },
+  { at: 6600, beat: 'name' },
+  { at: 8000, beat: 'line', who: 'eidolon', text: 'I came as a guest, and I left my things, and you kept them dusted. That is more than a king may ask of a keep. Kneel, little king. No. Do not kneel. Stand, and watch.' },
+  { at: 12500, beat: 'bound', who: 'narrator', text: 'Bound. The Dragon King comes for his things, and stays for the company. The sixth alcove is full.' },
+];
+
 /* ------------------------------------------------------------------ the harder chains' extra pieces (Q9, `docs/notes/eidolon-chains-hard.md`) */
 
 /** Each chain gained two parts after its old three (the old ones keep their places, so a chain in progress keeps its part); each part
@@ -442,7 +515,7 @@ export const PLUMB_LINE: PieceDef = {
   art: 'emeraldBand',
 };
 
-/** The five chains, easiest first. */
+/** The six chains, easiest first. */
 export const CHAINS: readonly ChainDef[] = [
   {
     id: 'askel',
@@ -747,6 +820,69 @@ export const CHAINS: readonly ChainDef[] = [
         goal: { kind: 'wavesWon', n: 5, mode: 'army', tier: 1, flawless: true, noHires: true },
         begin: "Mehh. (The last piece is a plumb-line. She says the quarry only trusts a party that stands straight: five fights on Hard, nobody fallen, no sellsword off the cart. She will check it with her horns.)",
         piece: PLUMB_LINE,
+        reward: { chest: 'bronze' },
+      },
+    ],
+  },  {
+    id: 'vaelkhar',
+    eidolon: 'vaelkhar',
+    order: 6,
+    title: "The Guest's Things",
+    giver: { name: 'The Summoner', title: 'Before the sixth alcove' },
+    // (VAELKHAR-CHAIN: the capstone, once the other five are bound; the chains go one at a time, so Gorm's binding is what opens it)
+    opens: { kind: 'bound', eidolons: ['askel', 'nivra', 'aurelan', 'voltara', 'gorm'] },
+    opensWords: 'the other five Eidolons bound',
+    // (EIDOLON-TRIAL: after the pieces, the trial against Vaelkhar himself on the Black Summit, `eidolonTrials.ts`; then the binding)
+    trial: true,
+    prologue: THE_GUESTS_THINGS,
+    binding: VAELKHAR_BINDING,
+    call: { title: 'The sixth alcove has cracked', line: 'Violet light, and five Eidolons facing east · tap to listen' },
+    parts: [
+      {
+        id: 'vaelkhar1',
+        title: 'The Parade\'s Lantern',
+        text: 'Beat a Yokai Night Parade boss with no hero falling: the Nine-Tailed Fox (wave 8) or the Oni King (wave 15)',
+        // (VAELKHAR-CHAIN: on Normal, not Hard as Gorm's are on the Host: the Night Parade on Hard is out of reach for a party that has
+        //  just bound Gorm (no clear in 25 tries at levels 55 to 65; `npm run balance -- --deep`, docs/notes/vaelkhar-chain.md))
+        goal: { kind: 'bossDown', n: 1, army: 'yokai', boss: ['nineTails', 'oniKing'], flawless: true },
+        begin: "He shed a scale over every land he flew across on his way in, and the night parade has carried one at its head ever since, for a lantern. Beat one of its lords, with everyone upright, and take the lantern down.",
+        piece: BLACK_SCALE,
+        reward: { chest: 'bronze' },
+      },
+      {
+        id: 'vaelkhar2',
+        title: 'The Guest Wing',
+        text: 'Win the quest battle The Guest Wing (Kwame or Minh fights; any starter hero may stand in)',
+        goal: { kind: 'battle', n: 1, battle: 'guestWing' },
+        begin: "The oldest wing of the keep has a door at the end of it, and a chamberlain who was told to keep the guest's things until he came back for them. Nobody has told him the guest checked out. Be gentle. No. Do not be gentle.",
+        piece: UNANSWERED_LETTER,
+        reward: { chest: 'bronze' },
+      },
+      {
+        id: 'vaelkhar3',
+        title: "A King's Ransom",
+        text: "Deal 200,000 damage across Hard army fights, casting no king's spell in them",
+        goal: { kind: 'tally', n: 200000, stat: 'dealt', mode: 'army', tier: 1, noSpells: true },
+        begin: "Then a tine of his crown. It was sent to the keep as a deposit and spent, at some point, on something. It comes back for a king's ransom of damage: two hundred thousand, on Hard, and no spell of the king's. He wants it paid in your own coin.",
+        piece: CROWN_TINE,
+        reward: { chest: 'bronze' },
+      },
+      {
+        id: 'vaelkhar4',
+        title: 'The Parade, Properly',
+        text: 'Clear the Yokai Night Parade whole with the whole party never falling',
+        goal: { kind: 'clearArmy', n: 1, army: 'yokai', noHeart: true },
+        begin: "His travelling-case is in the night parade, at the very back, under the Oni King's feet. The seal on it only comes away for a parade cleared properly: every wave, and the party never all down.",
+        piece: VIOLET_SEAL,
+        reward: { chest: 'bronze' },
+      },
+      {
+        id: 'vaelkhar5',
+        title: 'Paid in Kind',
+        text: 'Beat 3 army bosses on Hard with no hero falling and no ultimate fired',
+        goal: { kind: 'bossDown', n: 3, mode: 'army', tier: 1, flawless: true, noUlts: true },
+        begin: "Last, the ledger. Its final page asks for three of the armies' lords, on Hard, nobody fallen and no great strikes: a guest's account is settled quietly, he says. I think he means it kindly.",
+        piece: OPEN_LEDGER,
         reward: { chest: 'bronze' },
       },
     ],
