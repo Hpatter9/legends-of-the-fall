@@ -142,7 +142,7 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
       const again = el('button', 'qlReplay', hooks.saved?.() === qb.id ? 'Continue' : 'Replay');
       // (a Mythic's trial is the one replay that pays: a few rank shards for that Mythic, once a day, `mythicEcho.ts`)
       const mythic = trialMythic(qb.id);
-      again.title = mythic && m.unlocked.includes(mythic) ? `Fight it again: won, ${heroName(mythic)} gains ${TRIAL_SHARDS} rank shards (once a day)` : 'Fight it again for practice: no reward';
+      again.title = mythic && m.unlocked.includes(mythic) ? `Fight it again: won, ${heroName(mythic)} gains ${TRIAL_SHARDS} renewed oaths (once a day)` : 'Fight it again for practice: no reward';
       again.addEventListener('click', () => hooks.fight!(qb.id));
       side.append(again);
       // (a battle already won can also be repeated on its own: Auto, within the day's tickets)

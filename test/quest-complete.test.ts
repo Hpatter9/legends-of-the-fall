@@ -148,21 +148,23 @@ test('the rewards: a row for each thing a quest can pay, in the order it is paid
   const rows = rewardRows({ crowns: 300, stones: 2, chest: 'silver', ores: [{ trait: 'blade', n: 4 }], tomes: { small: 3, large: 1 }, shards: { kind: 'knight', n: 5 }, book: 'nope', keepsake: 'A wheel' }, ['knight']);
   assert.deepEqual(rows.map((r) => r.kind), ['crowns', 'stones', 'chest', 'ore', 'tome', 'tome', 'shards', 'book', 'keepsake']);
   assert.deepEqual(rows[0], { kind: 'crowns', n: 300, text: 'crowns' });
-  assert.deepEqual(rows[1], { kind: 'stones', n: 2, text: 'summoning stones' });
+  assert.deepEqual(rows[1], { kind: 'stones', n: 2, text: 'ravens' });
   assert.deepEqual(rows[2], { kind: 'chest', ref: 'silver', text: 'A silver chest, waiting at the camp' });
   assert.equal(rows[3].n, 4);
   assert.equal(rows[3].ref, 'blade');
   assert.deepEqual(rows[4], { kind: 'tome', n: 3, ref: 'small', text: 'small XP tomes' });
   assert.deepEqual(rows[5], { kind: 'tome', n: 1, ref: 'large', text: 'large XP tome' });
-  assert.deepEqual(rows[6], { kind: 'shards', n: 5, ref: 'knight', text: "of Kwame's shards" });
+  assert.deepEqual(rows[6], { kind: 'shards', n: 5, ref: 'knight', text: 'renewed oaths from Kwame' });
+  // (RAVENS: from a hero not yet with you, pleas)
+  assert.equal(rewardRows({ shards: { kind: 'knight', n: 5 } }, [])[0].text, 'pleas from Kwame');
   assert.equal(rows[8].text, 'A keepsake: A wheel');
-  assert.deepEqual(rewardRows({ stones: 1 }, []), [{ kind: 'stones', n: 1, text: 'summoning stone' }]);
+  assert.deepEqual(rewardRows({ stones: 1 }, []), [{ kind: 'stones', n: 1, text: 'raven' }]);
   // a secret hero's shards are paid as stones, and read as stones
-  assert.deepEqual(rewardRows({ stones: 1, shards: { kind: 'vael', n: 3 } }, [], ['vael']), [{ kind: 'stones', n: 4, text: 'summoning stones' }]);
+  assert.deepEqual(rewardRows({ stones: 1, shards: { kind: 'vael', n: 3 } }, [], ['vael']), [{ kind: 'stones', n: 4, text: 'ravens' }]);
   // a hero who joins is told as its tease, with no picture of who it is; a save that has it is paid the other reward, merged
   const hero = { crowns: 100, hero: { kind: 'werewolf', tease: 'the stranger joins your company', instead: { crowns: 400, stones: 4 } } };
   assert.deepEqual(rewardRows(hero, ['knight']), [{ kind: 'hero', text: 'The stranger joins your company' }, { kind: 'crowns', n: 100, text: 'crowns' }]);
-  assert.deepEqual(rewardRows(hero, ['knight', 'werewolf']), [{ kind: 'crowns', n: 500, text: 'crowns' }, { kind: 'stones', n: 4, text: 'summoning stones' }]);
+  assert.deepEqual(rewardRows(hero, ['knight', 'werewolf']), [{ kind: 'crowns', n: 500, text: 'crowns' }, { kind: 'stones', n: 4, text: 'ravens' }]);
 });
 
 test('the rows are what the hand-in really pays, for every quest', () => {

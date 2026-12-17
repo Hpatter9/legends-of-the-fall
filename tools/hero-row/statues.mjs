@@ -85,7 +85,7 @@ try {
       await page.screenshot({ path: `${dir}/crowd-${width}.jpg`, type: 'jpeg', quality: 82 });
       await tapStatue(page, 0);
       let c = await card(page);
-      check(`${width}: a statue's card: its name, class, how it joins, its shards, and the way to the Recruit tab`, !!c && c.title === st.names[0] && /9 of \d+ shards/.test(c.text) && /Recruit tab/.test(c.text) && c.buttons.some((b) => /Recruit/.test(b)), JSON.stringify(c));
+      check(`${width}: a statue's card: its name, class, how it joins, its shards, and the way to the Rookery tab`, !!c && c.title === st.names[0] && /9 of \d+ shards/.test(c.text) && /Rookery tab/.test(c.text) && c.buttons.some((b) => /Recruit/.test(b)), JSON.stringify(c));
       await page.screenshot({ path: `${dir}/card-${width}.jpg`, type: 'jpeg', quality: 82 });
       await closeAll(page);
       await tapStatue(page, st.kinds.length - 1);

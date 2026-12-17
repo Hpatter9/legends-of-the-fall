@@ -232,7 +232,7 @@ while (Date.now() - t0 < LIMIT) {
       const autoPick = marchAny ? btns.find((b) => /Auto-pick/.test(b.textContent)) : null;
       const offTile = marchAny ? [...document.querySelectorAll('.plTile:not(.on)')].find((b) => vis(b) && !b.disabled) : null;
       const choose = btns.find((b) => /Choose your battle/i.test(b.textContent));
-      const summon = btns.find((b) => /^Use 1 stone/.test(b.textContent.trim()));
+      const summon = btns.find((b) => /^Send 1 raven/.test(b.textContent.trim()));
       const back = btns.find((b) => /‹ Back|^Back$/.test(b.textContent.trim()) || b.id === 'hmSubBack');
       // (CASTLE-GATES: the camp's call to raise the next building, and the Castle's map)
       const gate = [...document.querySelectorAll('#home .hmGateCall')].find(vis);
@@ -243,10 +243,10 @@ while (Date.now() - t0 < LIMIT) {
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);
     if (homeVisits % 5 === 1) console.log(`  camp: ${JSON.stringify({ claim: look.claim?.[1], march: !!look.march, prep: !!look.prep, camp: !!look.camp, choose: !!look.choose, back: !!look.back, summon: !!look.summon, tabs: s.tabs.map((t) => t.name + (t.on ? '*' : '')).join('|') })}`);
-    // (a player with stones and the Recruit tab's badge spends them while the heroes come whole: FIRST-HOUR-3 round 3, until six)
+    // (a player with stones and the Rookery tab's badge spends them while the heroes come whole: FIRST-HOUR-3 round 3, until six)
     const wantPull = metric && metric.built.includes('sanctum') && metric.stones > 0 && metric.heroes < 6 && pullsMade < 12;
-    if (look.summon && (!summoned || wantPull) && s.tabs.some((t) => t.on && t.name.startsWith('Recruit'))) { summoned = true; pullsMade++; await once(`summon:${metric?.heroes}`, `recruit: before a stone is spent (${metric?.heroes} heroes)`, look.words); await p.tap(...look.summon); await p.wait(3500); await shot('recruit: a stone spent', ''); continue; }
-    if (wantPull && !look.council && !look.prep && !s.sub && !look.claim) { const rec = s.tabs.find((t) => t.name.startsWith('Recruit')); if (rec && !rec.on) { await p.tap(...rec.at); await p.wait(1500); continue; } }
+    if (look.summon && (!summoned || wantPull) && s.tabs.some((t) => t.on && t.name.startsWith('Rookery'))) { summoned = true; pullsMade++; await once(`summon:${metric?.heroes}`, `recruit: before a stone is spent (${metric?.heroes} heroes)`, look.words); await p.tap(...look.summon); await p.wait(3500); await shot('recruit: a stone spent', ''); continue; }
+    if (wantPull && !look.council && !look.prep && !s.sub && !look.claim) { const rec = s.tabs.find((t) => t.name.startsWith('Rookery')); if (rec && !rec.on) { await p.tap(...rec.at); await p.wait(1500); continue; } }
     if (look.claim && (claims[look.claim[1]] = (claims[look.claim[1]] ?? 0) + 1) <= 2) { await p.tap(...look.claim[0]); await p.wait(1500); continue; }
     // (CASTLE-GATES: the next building the camp calls for, raised as a player would: the call, its spot or plot where the map glides)
     if (look.gate && !look.council && !look.prep && !s.sub && s.tabs.some((t) => t.on && t.name.startsWith('Battle')) && (gates[look.gate[1]] = (gates[look.gate[1]] ?? 0) + 1) <= 3) {

@@ -46,16 +46,16 @@ function table(parent: HTMLElement, head: string[], rows: string[][], cls = ''):
 export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
   const o = stoneOdds(m);
   const all = toCollect(m).length === 0;
-  const menu = ornateMenu({ id: 'oddsSheet', eyebrow: 'The Summoning Sanctum', title: 'Summoning odds', sub: 'the chances of every outcome', kind: 'sheet', asked: true, onClose });
+  const menu = ornateMenu({ id: 'oddsSheet', eyebrow: 'The Rookery', title: 'Raven odds', sub: 'the chances of every outcome', kind: 'sheet', asked: true, onClose });
   menu.root.classList.add('oddsSheet');
   menuNote(menu.body, ODDS_LEAD);
 
   const lucky = o.outcomes.filter((x) => x.what !== 'shard').reduce((a, x) => a + x.chance, 0);
   const shard = o.outcomes.filter((x) => x.what === 'shard').reduce((a, x) => a + x.chance, 0);
-  const stone = section(menu, 'A summoning stone', 'what it gives');
+  const stone = section(menu, 'A raven', 'what it brings back');
   table(stone, ['Outcome', 'Chance'], [
-    [all ? 'Lucky summon: 10 rank shards' : 'Lucky summon: a whole new hero', pct(lucky)],
-    ['One hero shard', pct(shard)],
+    [all ? 'A lucky raven: 10 renewed oaths' : 'A lucky raven: a whole new hero', pct(lucky)],
+    ['One plea or renewed oath', pct(shard)],
     ['In all', pct(lucky + shard)],
   ]);
   menuNote(stone, luckyWords(all));
@@ -65,11 +65,11 @@ export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
   const heroes = section(menu, 'Each hero', fromStonesWords(rows.length, ALL_HEROES.length));
   table(
     heroes,
-    ['Hero', 'Shard', all ? 'Lucky: 10' : 'Whole hero'],
+    ['Hero', 'One reply', all ? 'Lucky: 10' : 'Whole hero'],
     rows.map((r) => [`${r.name}${r.owned ? ' ✓' : ''}`, r.shard ? pct(r.shard) : '—', r.lucky ? pct(r.lucky) : '—']),
     'oddsHeroes',
   );
-  iconText(menuNote(heroes), '✓ a hero you have: its shards count towards its rank. Heroes earned in play are never summoned until you have them.');
+  iconText(menuNote(heroes), '✓ a hero you have: its renewed oaths count towards its rank. Heroes earned in play answer only when word of your deeds reaches them, never by raven.');
 
   const chests = section(menu, 'Chest shop chests', 'bought with crowns');
   for (const c of chestOdds()) {

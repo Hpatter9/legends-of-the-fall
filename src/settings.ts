@@ -211,7 +211,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
-  { id: 'dev', title: 'Developer', hint: 'Crowns, shards and stones for testing; unlock all the Eidolons' },
+  { id: 'dev', title: 'Developer', hint: 'Crowns, pleas and ravens for testing; unlock all the Eidolons' },
   { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
   { id: 'about', title: 'About', hint: 'Version and credits' },
@@ -555,8 +555,8 @@ function devRows(): HTMLElement[] {
   };
   const gifts: [DevGift, string, string][] = [
     ['crowns', 'Crowns', 'Free crowns for testing'],
-    ['shards', 'Hero shards', 'Shards of every hero: one not owned may join, a full one turns them to crowns'],
-    ['stones', 'Summoning stones', 'Free stones for the summoning circle'],
+    ['shards', 'Pleas and oaths', 'Replies from every hero: one not owned may answer your call, a full one turns them to crowns'],
+    ['stones', 'Ravens', 'Free ravens for the Rookery'],
   ];
   const rows = gifts.map(([what, title, hint]) => {
     const [r, text] = row(title, hint);
@@ -573,7 +573,7 @@ function devRows(): HTMLElement[] {
     r.append(pair);
     return r;
   });
-  const [r, text] = row('Unlock all Eidolons', 'Binds all six as their pact chains would: each answers the War Horn, and the Sanctum and Pact Gallery show them bound');
+  const [r, text] = row('Unlock all Eidolons', 'Binds all six as their pact chains would: each answers the War Horn, and the Rookery and Pact Gallery show them bound');
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'devEidolons';
@@ -795,7 +795,7 @@ function getDuchessMeta(): { duchessTaps?: number; duchessLucky?: boolean; duche
 /** COSMETICS: the summoning's look, Classic or Starfall (bought in the Shop); Classic is always there to turn it off. */
 function starfallRow(on: boolean): HTMLElement {
   const owned = entitledHere(STARFALL);
-  const [r] = row('Summoning look', owned ? 'Starfall: the summoning cards and their burst in violet and gold' : 'Starfall summons: in the Shop');
+  const [r] = row('Rookery look', owned ? 'Starfall: the ravens’ cards and their burst in violet and gold' : 'Starfall ravens: in the Shop');
   const pair = document.createElement('div');
   pair.className = 'pair';
   for (const [label, value] of [['Classic', false], ['Starfall', true]] as const) {

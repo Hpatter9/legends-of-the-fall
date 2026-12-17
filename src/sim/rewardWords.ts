@@ -11,6 +11,7 @@ import type { Reward } from './questData';
 import { isSecret } from './secretHeroes';
 import { tomeWords, type TomeSize } from './tomes';
 import { QUEST_KING_NAMES } from './kingsOwned';
+import { heroReplies, ravens } from '../ravenWords';
 
 /** A king's name for a reward's words ("the Frost Witch"). */
 const rulerName = (id: string): string => QUEST_KING_NAMES[id] ?? 'a new ruler';
@@ -30,14 +31,14 @@ export function rewardWords(r: Reward, m?: Pick<Meta, 'unlocked'> & Partial<Pick
   if (r.king) parts.push(`${rulerName(r.king.id).replace(/^the /, 'The ')} joins your banner`);
   if (r.hero) parts.push(r.hero.tease);
   if (r.crowns) parts.push(`${r.crowns} crowns`);
-  // (a secret hero's shards are paid as stones until it joins)
+  // (a secret hero's shards are paid as ravens until it joins)
   const secretShards = r.shards && (!m || isSecret(m, r.shards.kind)) ? r.shards.n : 0;
   const stones = (r.stones ?? 0) + secretShards;
-  if (stones) parts.push(`${stones} stone${stones === 1 ? '' : 's'}`);
+  if (stones) parts.push(ravens(stones));
   if (r.chest) parts.push(`a ${r.chest} chest`);
   for (const o of r.ores ?? []) parts.push(`${o.n} ${ORES[o.trait]?.name ?? 'ore'}`);
   for (const [size, n] of Object.entries(r.tomes ?? {})) if (n) parts.push(tomeWords(size as TomeSize, n));
-  if (r.shards && !secretShards) parts.push(`${r.shards.n} of ${heroName(r.shards.kind)}'s shards`);
+  if (r.shards && !secretShards) parts.push(heroReplies(r.shards.n, heroName(r.shards.kind), m ? m.unlocked.includes(r.shards.kind) : undefined));
   if (r.book) parts.push(`the book ${bookById(r.book)?.title ?? 'of a lost technique'}`);
   if (r.keepsake) parts.push(`a keepsake`);
   return parts.join(' · ');

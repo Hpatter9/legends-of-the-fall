@@ -37,7 +37,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
       id: 'original-art',
       work: 'Original art made for Legends of the Last Keep.',
       // (RELEASE-ART: the release's pieces, named for players)
-      includes: ['The opening backdrop and the loading poster', 'The castle’s buildings, the Summoning Sanctum, the Hall of Heroes and the Eidolon Shrine among them', 'Hester and her visitors', 'The speech bubble, the battle panel, the class sigils and the menu icons', 'The daily chest, the achievement medals and the codex', 'The Orc Chieftain, the Bone Captain, the Minotaur Champion and the Gorgon Queen', 'The Golem Forge, the treant, the wraith, the decoy, the wolves and Duchess the goat', 'The king’s banner on the War Council', 'The war table: its map, its army miniatures and its pieces', 'The Hero Field’s spirit plain and the war table’s quest notes', 'The quest board and its papers', 'The gold coin, the chests, the XP tomes, the summoning’s dais and the small icons', 'The battlefields’ traps, creatures and set pieces, the trait perks’ summons and Ilyra’s guardian',
+      includes: ['The opening backdrop and the loading poster', 'The castle’s buildings, the Rookery, the Hall of Heroes and the Eidolon Shrine among them', 'Hester and her visitors', 'The speech bubble, the battle panel, the class sigils and the menu icons', 'The daily chest, the achievement medals and the codex', 'The Orc Chieftain, the Bone Captain, the Minotaur Champion and the Gorgon Queen', 'The Golem Forge, the treant, the wraith, the decoy, the wolves and Duchess the goat', 'The king’s banner on the War Council', 'The war table: its map, its army miniatures and its pieces', 'The Hero Field’s spirit plain and the war table’s quest notes', 'The quest board and its papers', 'The gold coin, the chests, the XP tomes, the Rookery’s dais and the small icons', 'The battlefields’ traps, creatures and set pieces, the trait perks’ summons and Ilyra’s guardian',
         // (CREDITS-NOW: the art added since)
         'The heroes’ paintings, portraits and battle sprites, their awakened forms included',
         'The story films’ paintings and the views below each battlefield',
@@ -54,7 +54,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
       includes: [
         'The castle on the Castle map and its keep',
         'The king’s spells and casts, the heroes’ ultimates and the Eidolons’ strikes',
-        'The auras, the runes, the merges, the summoning’s show and the relics’ frames',
+        'The auras, the runes, the merges, the ravens’ show and the relics’ frames',
         'The rulers’ magic discs and the war table’s ghostly flame',
       ],
     },

@@ -66,13 +66,13 @@ export function openOpenedCard(f: GateFeature, go: () => void, then: () => void 
 
 /** What each building's opening says, and where its button goes. */
 const OPENED_LINE: Readonly<Record<GateFeature, string>> = {
-  summoning: 'Summoning stones call new heroes here. The Recruit tab is open.',
+  summoning: 'Ravens fly from here to heroes across the land. The Rookery tab is open.',
   heroes: 'Your heroes gather here between battles, their ranks and skills a tap away. The Heroes tab is open.',
   spells: 'The king can learn spells and cast them in battle. The Spells tab is open.',
   relics: 'The king’s relics are kept here.',
   eidolons: 'The Eidolons can be sought and bound here, and the War Horn that calls them kept.',
 };
-const GO_LABEL: Readonly<Record<GateFeature, string>> = { summoning: 'To the Sanctum', heroes: 'To the Hall', spells: 'To the spells', relics: 'See the Reliquary', eidolons: 'To the Shrine' };
+const GO_LABEL: Readonly<Record<GateFeature, string>> = { summoning: 'To the Rookery', heroes: 'To the Hall', spells: 'To the spells', relics: 'See the Reliquary', eidolons: 'To the Shrine' };
 
 /** The first relic: the Reliquary just built. The one sentence, the three the king carries (the starters, set), and the Reliquary. */
 export function openFirstRelic(m: Meta, see: () => void, then: () => void = () => {}): void {

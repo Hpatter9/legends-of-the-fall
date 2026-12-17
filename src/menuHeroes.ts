@@ -45,6 +45,7 @@ import { LEGACY, PERKS, apprenticeCount, apprenticeXp, callingOf, perkFor, perkL
 import { saveMeta } from './sim/meta';
 import { slotBrief } from './fightHudRules';
 import { iconEl, sweepImg } from './sweepIcons';
+import { oaths } from './ravenWords';
 
 // (KEPT-RELICS 4: with the gear gone the Equipment tab went: Overview, Progression and Skills)
 const ALL_TABS: readonly { id: string; label: string }[] = [
@@ -302,7 +303,7 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
     const shards = meta.shards[kind] ?? 0;
     const plan = awakenPlan(meta, kind);
     const waiting = rankOf(meta, kind) > rank;
-    const next = waiting ? `${shards} shards: rank ${rank + 1} is earned` : rank < MAX_RANK ? `${shards} / ${RANK_SHARDS[rank]} shards to rank ${rank + 1}` : plan.step ? (plan.can ? 'ready to awaken' : `${shards} / ${AWAKEN_SHARDS[plan.step - 1]} shards to awaken`) : 'fully awakened';
+    const next = waiting ? `${oaths(shards)}: rank ${rank + 1} is earned` : rank < MAX_RANK ? `${shards} / ${RANK_SHARDS[rank]} renewed oaths to rank ${rank + 1}` : plan.step ? (plan.can ? 'ready to awaken' : `${shards} / ${AWAKEN_SHARDS[plan.step - 1]} renewed oaths to awaken`) : 'fully awakened';
     // (ART-SWEEP: the rank stars and awakening gems, the XP and the shards drawn with their painted pictures)
     const nextLine = el('span', 'lv');
     nextLine.append(...(next.includes('shards') ? [sweepImg('shard')] : []), next);

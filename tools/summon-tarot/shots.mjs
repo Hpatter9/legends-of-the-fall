@@ -23,7 +23,7 @@ await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => [...document.querySelectorAll('.hmTab')].some((b) => b.offsetWidth), {}, { timeout: 90000 });
 await page.waitForTimeout(500);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForTimeout(1500);
 const shot = (name) => page.screenshot({ path: `docs/samples/summon-tarot-${name}${tag}.png` });
 const tapReveal = async () => {

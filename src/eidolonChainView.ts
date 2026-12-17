@@ -122,7 +122,7 @@ export function nextWords(m: Meta, found: PieceFound): string {
   // (EIDOLON-TRIAL: the last piece found, the Eidolon tests the keep first)
   const due = trialDue(m);
   if (c && due?.chain.id === c.id) return `Part ${stepsOf(c)} of ${stepsOf(c)} begins: ${due.trial.part.title}. ${eidolonOf(c).name} waits to test the keep.`;
-  if (c && readyToBind(m)?.id === c.id) return `Every piece is found. Take them to the Summoner in the Sanctum to bind ${eidolonOf(c).name}.`;
+  if (c && readyToBind(m)?.id === c.id) return `Every piece is found. Take them to the Summoner in the Rookery to bind ${eidolonOf(c).name}.`;
   return '';
 }
 
@@ -189,14 +189,14 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
     } else if (offer === c) {
       body.append(el('small', 'ecnState', `${c.giver.name} has something to tell you.`));
       if (hooks.summoner) {
-        const go = el('button', 'primary ecnGo', 'To the Sanctum');
+        const go = el('button', 'primary ecnGo', 'To the Rookery');
         go.addEventListener('click', () => hooks.summoner!());
         body.append(go);
       }
     } else if (st && readyToBind(m) === c) {
       body.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })), el('small', 'ecnState', 'Every piece found: the Summoner can bind it.'));
       if (hooks.summoner) {
-        const go = el('button', 'primary ecnGo', 'Bind at the Sanctum');
+        const go = el('button', 'primary ecnGo', 'Bind at the Rookery');
         go.addEventListener('click', () => hooks.summoner!());
         body.append(go);
       }

@@ -173,7 +173,7 @@ const AURELAN_TRIAL: TrialDef = {
     begin: 'You have the pieces. Do you have the light? Come up the hill before sunrise, little keep, and stand in mine.',
   },
   lines: {
-    place: 'The hill above the Sanctum, an hour before sunrise. The east is grey, and something large and gold is waiting in it.',
+    place: 'The hill above the Rookery, an hour before sunrise. The east is grey, and something large and gold is waiting in it.',
     challenge: ['So. The little keep that lit a lamp against the dark.', 'You have the pieces. Do you have the light?'],
     answer: 'We have been standing in the dark a long time. Show us the dawn.',
     after: 'Good. Night is long, and you outlasted it. Take me to your Summoner, little keep: I will answer your horn.',

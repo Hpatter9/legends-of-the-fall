@@ -525,7 +525,7 @@ export class HeroField {
     if (w.secret && !isMythic(w.kind)) menuNote(menu.body, 'A secret, for now: it is met at the end of a tale.');
     menuFoot(menu, {
       back: { word: 'close' },
-      ...(!w.secret && this.hooks.onRecruit ? { primary: { label: 'To the Recruit tab', onClick: () => { menu.close(); this.hooks.onRecruit!(); } } } : {}),
+      ...(!w.secret && this.hooks.onRecruit ? { primary: { label: 'To the Rookery', onClick: () => { menu.close(); this.hooks.onRecruit!(); } } } : {}),
     });
   }
 

@@ -74,7 +74,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
     text: 'A Holy, Warden or Support hero is the MVP of 3 wins',
     offer: ['THE CHAPEL CHOIR seeks a voice that lifts others. Not loud. Lifting. We believe the heroes who mend in battle have such voices. Show us three times. (The Choirmaster, who is not deaf, whatever the tenors say.)'],
     going: '(The notice has been corrected in red: "lifting", underlined twice.)',
-    done: ['(The Choirmaster:) We have heard them. We wept. We have also recruited a wolf. The bard sends shards of himself, metaphorically and otherwise.'],
+    done: ['(The Choirmaster:) We have heard them. We wept. We have also recruited a wolf. The bard sends his reply by raven, metaphorically and otherwise.'],
     goal: { kind: 'mvp', n: 3, by: { traits: ['holy', 'warden', 'support'] } },
     reward: { crowns: 200, shards: { kind: 'wolfBard', n: 3 } },
     mood: 'warm',

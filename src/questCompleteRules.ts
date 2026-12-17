@@ -124,7 +124,7 @@ export function rewardRows(r: Reward, owned: readonly string[], secret: readonly
   if (r.crowns) rows.push({ kind: 'crowns', n: r.crowns, text: 'crowns' });
   const asStones = r.shards && secret.includes(r.shards.kind) ? r.shards.n : 0;
   const stones = (r.stones ?? 0) + asStones;
-  if (stones) rows.push({ kind: 'stones', n: stones, text: stones === 1 ? 'summoning stone' : 'summoning stones' });
+  if (stones) rows.push({ kind: 'stones', n: stones, text: stones === 1 ? 'raven' : 'ravens' });
   if (r.chest) rows.push({ kind: 'chest', ref: r.chest, text: `A ${r.chest} chest, waiting at the camp` });
   for (const o of r.ores ?? []) rows.push({ kind: 'ore', n: o.n, ref: o.trait, text: ORES[o.trait]?.name ?? 'ore' });
   for (const size of TOME_SIZES) {
@@ -132,7 +132,7 @@ export function rewardRows(r: Reward, owned: readonly string[], secret: readonly
     // (`tomeWords` reads "3 small XP tomes": the count is the row's own, so the words after it are kept)
     if (n) rows.push({ kind: 'tome', n, ref: size, text: tomeWords(size, n).replace(/^\S+\s+/, '') });
   }
-  if (r.shards && !asStones) rows.push({ kind: 'shards', n: r.shards.n, ref: r.shards.kind, text: `of ${heroName(r.shards.kind)}'s shards` });
+  if (r.shards && !asStones) rows.push({ kind: 'shards', n: r.shards.n, ref: r.shards.kind, text: `${owned.includes(r.shards.kind) ? 'renewed oaths' : 'pleas'} from ${heroName(r.shards.kind)}` });
   if (r.book) rows.push({ kind: 'book', ref: r.book, text: `The book ${bookById(r.book)?.title ?? 'of a lost technique'}` });
   if (r.keepsake) rows.push({ kind: 'keepsake', text: `A keepsake: ${r.keepsake}` });
   return rows;
@@ -145,7 +145,7 @@ function mergeRows(rows: RewardRow[]): RewardRow[] {
     const same = r.n !== undefined ? out.find((x) => x.kind === r.kind && x.ref === r.ref && x.n !== undefined) : undefined;
     if (same) {
       same.n = same.n! + r.n!;
-      if (same.kind === 'stones') same.text = same.n === 1 ? 'summoning stone' : 'summoning stones';
+      if (same.kind === 'stones') same.text = same.n === 1 ? 'raven' : 'ravens';
     } else out.push({ ...r });
   }
   return out;

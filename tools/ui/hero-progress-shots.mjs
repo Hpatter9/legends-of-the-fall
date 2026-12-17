@@ -71,7 +71,7 @@ for (const [w, h] of SIZES) {
 // the summoning hall: three pulls in a row, each with the cinematic and the hall's show, and a pull from the card reveal screen
 {
   const [ctx, page] = await fresh(393, 852);
-  await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+  await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
   await page.waitForTimeout(800);
   const shows = [];
   for (let i = 1; i <= 3; i++) {

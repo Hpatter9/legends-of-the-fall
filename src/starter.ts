@@ -90,7 +90,7 @@ export function chooseStarter(meta: Meta): Promise<void> {
     kind: 'sheet',
     eyebrow: 'The Last Keep',
     title: 'Who answers your call?',
-    sub: 'Three heroes of one family ride to the keep. Pick the band you like the look of: more heroes come from the summoning hall.',
+    sub: 'Three heroes of one family ride to the keep. Pick the band you like the look of: more heroes answer the ravens of the Rookery.',
     label: 'Choose your first heroes',
   });
   // (the gatehouse looks out through its arch at the top; its quiet middle and floor lie under the sheet)

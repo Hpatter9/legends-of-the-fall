@@ -18,11 +18,11 @@ await page.goto(`http://localhost:${port}/`, { timeout: 180000 });
 await page.waitForFunction(() => document.getElementById("hmBattle"), {}, { timeout: 90000 });
 await page.waitForTimeout(1500);
 const state = async (what) => console.log(what, JSON.stringify(await page.evaluate(() => ({
-  dot: [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Recruit'))?.className,
+  dot: [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Rookery'))?.className,
   plaque: [...document.querySelectorAll('.hlChain')].filter((e) => e.checkVisibility()).map((e) => e.textContent),
   quests: JSON.parse(localStorage.getItem('legends.meta')).quests, eid: JSON.parse(localStorage.getItem('legends.meta')).eidolons, stones: JSON.parse(localStorage.getItem('legends.meta')).stones,
 }))));
-await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Recruit')).click());
+await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Rookery')).click());
 await page.waitForTimeout(1200);
 await state('before');
 await page.evaluate(() => document.querySelector('.hlChain').click());
@@ -38,10 +38,10 @@ await page.screenshot({ path: 'docs/samples/sanctum-after-bound-flow.png' });
 await page.reload({ timeout: 180000 });
 await page.waitForFunction(() => document.getElementById("hmBattle"), {}, { timeout: 90000 });
 await page.waitForTimeout(1500);
-await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Recruit')).click());
+await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Rookery')).click());
 await page.waitForTimeout(1500);
 await state('after reload');
 await page.screenshot({ path: '/dev/shm/sanctum-flow-reload.png' });
-const last = await page.evaluate(() => ({ plaque: [...document.querySelectorAll('.hlChain')].filter((e) => e.checkVisibility()).length, dot: [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Recruit')).classList.contains('new') }));
+const last = await page.evaluate(() => ({ plaque: [...document.querySelectorAll('.hlChain')].filter((e) => e.checkVisibility()).length, dot: [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Rookery')).classList.contains('new') }));
 console.log(last.plaque || last.dot ? 'FAIL: something still waits at the Summoner after the binding' : 'ok   nothing waits at the Summoner after the binding');
 await browser.close(); server.close();

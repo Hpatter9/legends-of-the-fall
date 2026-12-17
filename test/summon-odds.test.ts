@@ -86,7 +86,7 @@ test('the chest shop odds are the shop\'s tables, with no piece of gear (KEPT-RE
   c.forEach((x, i) => {
     assert.equal(x.kind, SHOP[i].kind);
     assert.ok(!x.lines.some((l) => /gear/.test(l.what)), 'no piece of gear');
-    assert.ok(x.lines[0].what.startsWith(`${SHOP[i].stones} summoning stone`));
+    assert.ok(x.lines[0].what.startsWith(`${SHOP[i].stones} raven`));
   });
 });
 

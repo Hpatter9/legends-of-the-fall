@@ -5,6 +5,7 @@ import { totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
 import { prizeName, prizeWords, type Prize } from './sim/roadPrizes';
 import { lastWaystone, roadBudget, roadMarks, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
+import { pleas, ravens } from './ravenWords';
 
 /** The road's name. */
 export const ROAD_NAME = 'The Long Road';
@@ -22,8 +23,8 @@ export const goingLine = (stage: number): string => `Stage ${stage} · continue`
 
 /** A reward in words: "12 stones · 455 crowns · 1 tome", with its medal or title. */
 export function rewardWords(r: WaystoneReward): string {
-  const parts = [`${r.stones} stones`, `${r.crowns.toLocaleString('en-GB')} crowns`];
-  if (r.shards) parts.push(`${r.shards} hero shard${r.shards === 1 ? '' : 's'}`);
+  const parts = [ravens(r.stones), `${r.crowns.toLocaleString('en-GB')} crowns`];
+  if (r.shards) parts.push(`${pleas(r.shards)} from a hero`);
   if (r.tomes) parts.push(`${r.tomes} tome${r.tomes === 1 ? '' : 's'}`);
   for (const p of r.prizes ?? []) parts.push(prizeWords(p));
   return parts.join(' · ') + (r.mark ? ` · ${r.markKind === 'medal' ? 'the medal' : r.markKind === 'title' ? 'the title' : ''} ${r.mark}`.replace('  ', ' ') : '');
@@ -62,7 +63,7 @@ export function checkpointWords(p: WaystonePay): { title: string; line: string }
   const title = `Checkpoint reached · Waystone ${p.n}`;
   if (!p.paid) return { title, line: `Stage ${waystoneStage(p.n)} · your run is saved here · lives refilled` };
   const r = p.reward;
-  return { title, line: `${r.stones} stones · ${r.crowns.toLocaleString('en-GB')} crowns${r.mark ? ` · ${r.mark}` : ''} · run saved · lives refilled` };
+  return { title, line: `${ravens(r.stones)} · ${r.crowns.toLocaleString('en-GB')} crowns${r.mark ? ` · ${r.mark}` : ''} · run saved · lives refilled` };
 }
 
 /** The road page's line under its title. */
