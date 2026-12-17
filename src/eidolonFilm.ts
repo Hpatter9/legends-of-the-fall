@@ -1,0 +1,132 @@
+// EIDOLON-FILM-WIRE (docs/notes/eidolon-film-wire.md): an Eidolon chain's film played full screen over the page, before its card
+// (`eidolonCineCards.ts`). The film is fetched whole and played from a blob of its own, not by its address: the service worker answers from
+// its cache with the whole file, which a video asking for byte ranges (Safari does) will not play, and a blob plays offline anywhere. Skip
+// (top right), Escape and the phone's Back end it; so does its end, a file that will not load or start in time, or a stall past its length.
+// Whichever way it ends, the video is stopped, emptied and taken off the page and the blob let go, so nothing of it stays in memory. The
+// game's own sound is held (faded out and its clock stopped, `holdSound`) while it plays, the film carrying its own music, and the screens
+// under it are left out of drawing (`body.filmUp`).
+
+import { holdSound } from './render/sound';
+import { filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
+
+const CSS = `
+#filmHost { position: fixed; inset: 0; z-index: 130; background: #000; display: grid; place-items: center; touch-action: none; }
+#filmHost video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+#filmHost .efSkip { position: absolute; right: 10px; top: calc(env(safe-area-inset-top) + 8px); min-width: 64px; min-height: 44px; margin: 0;
+  font: 400 14px var(--display); letter-spacing: 0.04em; color: #f2dc9f; background: rgba(12, 10, 8, 0.55); border: 1px solid rgba(242, 220, 159, 0.55);
+  border-radius: 8px; padding: 0 14px; opacity: 0.85; }
+#filmHost .efSkip:active { transform: translateY(1px); }
+@supports (content-visibility: hidden) {
+  body.filmUp > :is(#stage, #home, #top, #panel, #gacha, #party, .stallView, .shopView) { visibility: hidden !important; content-visibility: hidden; }
+}
+`;
+
+let styled = false;
+const style = (): void => {
+  if (styled) return;
+  styled = true;
+  const s = document.createElement('style');
+  s.textContent = CSS;
+  document.head.append(s);
+};
+
+/** Fetch a film whole, as a blob (from the service worker's cache when offline); null if it cannot be had. */
+async function fetchFilm(url: string): Promise<Blob | null> {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const b = await r.blob();
+    return b.size ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The film playing now, if one is (one at a time). */
+let current: Promise<FilmEnd> | null = null;
+
+/** Play a film over the page; resolves when it is over, saying how. A second call while one plays waits for that one and plays nothing. */
+export function playFilm(film: Film): Promise<FilmEnd> {
+  if (current) return current.then(() => 'skipped' as const);
+  current = run(film).finally(() => {
+    current = null;
+  });
+  return current;
+}
+
+async function run(film: Film): Promise<FilmEnd> {
+  style();
+  const host = document.createElement('div');
+  host.id = 'filmHost';
+  host.dataset.film = `${film.chain}-${film.part}`;
+  const video = document.createElement('video');
+  video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  video.preload = 'auto';
+  video.disablePictureInPicture = true;
+  const skip = document.createElement('button');
+  skip.type = 'button';
+  skip.className = 'efSkip';
+  skip.textContent = 'Skip';
+  skip.setAttribute('aria-label', 'Skip the film');
+  host.append(video, skip);
+  document.body.append(host);
+  document.body.classList.add('filmUp');
+  holdSound(true);
+
+  let blobUrl = '';
+  let timer = 0;
+  let settle: (end: FilmEnd) => void = () => undefined;
+  const ended = new Promise<FilmEnd>((ok) => (settle = ok));
+  let over = false;
+  const finish = (end: FilmEnd): void => {
+    if (over) return;
+    over = true;
+    settle(end);
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') finish('skipped');
+  };
+  skip.addEventListener('click', (e) => {
+    e.stopPropagation();
+    finish('skipped');
+  });
+  window.addEventListener('keydown', onKey);
+  video.addEventListener('ended', () => finish('ended'));
+  video.addEventListener('error', () => finish('failed'));
+  // (the deadline: a film that never starts is given up on; one that starts is let run its length and a little more)
+  const arm = (started: boolean): void => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, video.duration));
+  };
+  video.addEventListener('playing', () => arm(true), { once: true });
+  arm(false);
+
+  try {
+    const blob = await fetchFilm(film.url);
+    if (!blob) finish('failed');
+    else if (!over) {
+      blobUrl = URL.createObjectURL(blob);
+      video.src = blobUrl;
+      // (with sound: the film follows a tap, so the phone allows it; if it will not, the film plays muted rather than not at all)
+      await video.play().catch(async () => {
+        video.muted = true;
+        await video.play().catch(() => finish('failed'));
+      });
+    }
+    return await ended;
+  } finally {
+    clearTimeout(timer);
+    window.removeEventListener('keydown', onKey);
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    host.remove();
+    document.body.classList.remove('filmUp');
+    holdSound(false);
+  }
+}
+
+/** Whether a film is playing now. */
+export const filmPlaying = (): boolean => !!current;

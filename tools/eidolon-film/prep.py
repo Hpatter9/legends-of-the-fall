@@ -53,6 +53,17 @@ def _largest(im, step=4):
     return out
 
 
+def _gear(key, scale):
+    """One painting of the game's gear atlas (`src/art/gear/gear-128.webp`, the cell its index names), trimmed and enlarged."""
+    import json
+    index = json.load(open(os.path.join(ROOT, 'src/art/gear/index.json')))
+    n, cols = index['items'][key], index['cols']
+    sheet = Image.open(os.path.join(ROOT, 'src/art/gear/gear-128.webp')).convert('RGBA')
+    cell = sheet.crop(((n % cols) * 128, (n // cols) * 128, (n % cols) * 128 + 128, (n // cols) * 128 + 128))
+    cell = _trim(cell, pad=2)
+    return cell.resize((cell.width * scale, cell.height * scale), Image.LANCZOS)
+
+
 def _summoner():
     # (the Summoner's sheet holds three poses side by side: the third, her hand raised, trimmed to her; the middle pose's outstretched hand
     #  reaches into its crop and is cleared)
@@ -69,6 +80,8 @@ SOURCES = {
     'autumn': lambda: Image.open(os.path.join(ROOT, 'src/art/cine/land-autumn.webp')).convert('RGB'),
     'volcano': lambda: Image.open(os.path.join(ROOT, 'src/art/cine/land-volcano.webp')).convert('RGB'),
     'ashmane': lambda: _trim(Image.open(os.path.join(ROOT, 'src/art/cine/foe-alphaWolf.webp')).convert('RGBA')),
+    # (the Ember Heart: the piece's own painting in the game's gear atlas, `emberAmulet`, its 128 px cell enlarged)
+    'ember-heart': lambda: _gear('emberAmulet', 4),
 }
 
 
