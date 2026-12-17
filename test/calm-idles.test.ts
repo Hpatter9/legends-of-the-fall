@@ -103,14 +103,14 @@ test('a calmed hero breathes about its feet, gently and slowly, each at its own 
   assert.ok(phases.size >= 6, 'staggered');
 });
 
-test('every place a hero idle plays asks the same rules (the field, the board, the party line, the summonings, the cards, the keep map)', () => {
+test('every place a hero idle plays asks the same rules (the field, the board, the party line, the arrivals, the cards, the keep map)', () => {
   const uses: [string, RegExp[]][] = [
     ['src/heroField.ts', [/idleFrameAt\(hero\.sheet/, /breath\(hero\.sheet/]],
     ['src/render/unitView.ts', [/idleFrameAt\(this\.sheet/, /breath\(this\.sheet/, /steadyFrames\(this\.sheet/]],
     ['src/partyLine.ts', [/idleFrameAt\(sheet/, /breath\(sheet/]],
     ['src/render/revealSprite.ts', [/idleFrameAt\(sheet/, /breath\(sheet/]],
     ['src/render/sheets.ts', [/idleFrameAt\(sheet/, /breath\(sheet/]],
-    ['src/hall.ts', [/idleFrameAt\(ar\.sheet/]],
+    // (the hall's altar show, where a pull's heroes idled, went with RAVENS 2b: a hero who answers arrives by `revealSprite.ts`)
     ['src/camp.ts', [/idleFrameAt\(a\.cut/]],
     ['src/keepMapView.ts', [/idleFrameAt\(w\.cut/]],
     ['src/rankUpView.ts', [/IDLE_MS/]],
