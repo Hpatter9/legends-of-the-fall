@@ -19,13 +19,18 @@
 .rkFlight { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; min-height: 0; }
 .rkMapBox { position: relative; flex: none; overflow: hidden; border-radius: 10px; background: radial-gradient(ellipse at 50% 50%, #4a2e18, #1c1009 78%);
   box-shadow: inset 0 0 30px #000a, 0 0 0 2px #6b4a22, 0 0 0 3px #1a0f07; }
-.rkMapBox > *, .rkMapBox img { position: absolute; pointer-events: none; }
+.rkMapBox > *, .rkMapBox img, .rkLayer > * { position: absolute; pointer-events: none; }
+/* RAVENS 2c: the map fills the stage through the seal and the flight, and eases to its place over the reports as the first lands */
+.rkMapBox { transition: height .85s cubic-bezier(.45, 0, .2, 1); }
+.rkLayer { left: 50%; top: 50%; transform-origin: 50% 50%; transition: transform .85s cubic-bezier(.45, 0, .2, 1); will-change: transform; }
 .rkMap { max-width: none; filter: drop-shadow(0 4px 10px #000b); }
 .rkKeep { inset: 0; }
 .rkKeep img { max-width: none; filter: drop-shadow(0 2px 3px #000a); }
 .rkLand { translate: -50% -50%; z-index: 2; padding: 1px 5px; border-radius: 6px; font: 700 10px var(--display); letter-spacing: .5px; white-space: nowrap;
   color: #3b2410; background: #f1dfb2d9; box-shadow: 0 0 0 1px #6b4a22, 0 2px 4px #0006; opacity: 0; transition: opacity .4s; }
 .rkLand.on { opacity: 1; }
+.rkLand.west { translate: -14% -50%; }
+.rkLand.east { translate: -86% -50%; }
 .rkSeal { width: 66px; height: 66px; margin: -46px 0 0 -33px; z-index: 5; }
 .rkSealWax { position: absolute; inset: 0; background-size: 300% 100%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 4px 6px #000c); }
 .rkSealRing { position: absolute; inset: -34px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #ffe9a0bb, #ffd36a44 40%, transparent 70%); }
@@ -63,6 +68,7 @@
 .rkLost { padding: 3px 9px; text-align: center; font: italic 12px var(--body); color: #b9b2a2; }
 .rkToken { display: block; width: var(--tk, 18px); height: var(--tk, 18px); border-radius: 50%; background-color: #2a1d08; box-shadow: 0 0 0 1.5px #e9c46a, 0 0 8px #f0c45a; }
 @media (prefers-reduced-motion: reduce) {
+  .rkMapBox, .rkLayer { transition: none !important; }
   .rkRaven .rkWing { animation: none !important; }
   .rkSeal .rkSealWax, .rkSeal .rkSealRing, .rkReport.fresh { animation: none !important; }
 }

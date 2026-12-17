@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BACK_MS, CALM_AT, flightPlan, landedBy, LOST_AT, lostOf, mapFit, OUT_MS, ravenAt, reportsOf, SEAL_MS } from '../src/rookeryRules';
+import { BACK_MS, bigScale, CALM_AT, flightPlan, landedBy, LOST_AT, lostOf, mapFit, OUT_MS, ravenAt, reportsOf, SEAL_MS } from '../src/rookeryRules';
 import { heroRegion, regionAt, REGION_ON_MAP } from '../src/ravenShared';
 import { HERO_LETTERS, letterOf } from '../src/ravenLetters';
 import { drawOrder } from '../src/render/summonRules';
 import { ALL_HEROES } from '../src/sim/units';
-import { KEEP_AT } from '../src/warTableRules';
+import { KEEP_AT, MAP } from '../src/warTableRules';
 import type { Pull } from '../src/sim/meta';
 import type { Area } from '../src/sim/board';
 
@@ -127,4 +127,23 @@ test('the reports: a row a hero, its ravens counted, its pleas and its reply at 
   assert.equal(kni.line, letterOf('knight', 'coming'));
   // (a report only of what has landed)
   assert.deepEqual(reportsOf(got, [0]).map((x) => [x.kind, x.ravens]), [['samurai', 1]]);
+});
+
+test('RAVENS 2c: through the seal and the flight the whole parchment fills the stage, then eases to its place over the reports', () => {
+  // (the stage's map box at each phone: its width, its height over the reports, and its height with the stage to itself)
+  for (const [w, small, tall] of [[377, 396, 762], [344, 356, 692], [396, 427, 819]]) {
+    const fit = mapFit(w, small);
+    const k = bigScale(w, tall, fit.s);
+    assert.ok(k > 1.2, `${w}: larger by ${k}`);
+    const s = fit.s * k;
+    // (every edge of the parchment in view, and as large as that allows: it meets the stage's sides or its top and foot)
+    assert.ok(MAP.w * s <= w + 0.01 && MAP.h * s <= tall + 0.01);
+    assert.ok(Math.abs(MAP.w * s - w) < 0.5 || Math.abs(MAP.h * s - tall) < 0.5);
+  }
+  assert.equal(bigScale(377, 762, mapFit(377, 396).s, true), 1, 'reduced motion: at its place from the start');
+  assert.equal(bigScale(377, 300, mapFit(377, 396).s), 1, 'never smaller than its place');
+  // (the view eases it once, as the first reply lands, by the stylesheet's transitions)
+  const view = readFileSync('src/rookeryView.ts', 'utf8');
+  assert.match(view, /private report\(landed: number\[\], fresh: number\[\]\): void \{\n\s*this\.shrink\(\);/);
+  assert.match(readFileSync('src/summonFlip.css', 'utf8'), /\.rkLayer \{[^}]*transition: transform \.85s/);
 });

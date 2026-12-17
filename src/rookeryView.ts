@@ -11,7 +11,7 @@ import { heroName } from './sim/heroNames';
 import { portrait, sheetDecoded } from './render/sheets';
 import { FrameGate, loopFps } from './coolRules';
 import { saverOn } from './settings';
-import { flightPlan, landedBy, lostOf, mapFit, OUT_MS, ravenAt, reportsOf, SEAL_MS, type FlightPlan, type Report } from './rookeryRules';
+import { bigScale, flightPlan, landedBy, lostOf, mapFit, OUT_MS, ravenAt, reportsOf, SEAL_MS, type FlightPlan, type Report } from './rookeryRules';
 import { regionAt } from './ravenShared';
 import { HERO_LETTERS, LOST_OVER } from './ravenLetters';
 import { oaths, pleas, pleasReceived } from './ravenWords';
@@ -87,6 +87,11 @@ export class RookeryFlight {
   readonly plan: FlightPlan;
   private readonly root = el('div', 'rkFlight');
   private readonly mapBox = el('div', 'rkMapBox');
+  /** RAVENS 2c: the map's pieces in one layer, laid at the map's size under the reports and scaled up about the keep to fill the stage
+   *  through the seal and the flight; it eases back (`shrink`) as the first reply lands, the box easing to its size with it. */
+  private readonly layer = el('div', 'rkLayer');
+  private small = { w: 0, h: 0 };
+  private shrunk = false;
   private readonly list = el('ol', 'rkReports');
   private readonly birds: HTMLElement[] = [];
   private readonly rows = new Map<string, HTMLElement>();
@@ -108,35 +113,45 @@ export class RookeryFlight {
   constructor(host: HTMLElement, private readonly meta: Meta, private readonly got: Pull[], private readonly opts: FlightOpts, size: { w: number; h: number }) {
     const lost = rookeryHook.forceLost !== undefined ? rookeryHook.forceLost : lostOf(got, opts.salt);
     this.plan = flightPlan(got, lost, opts.reduced);
-    // (the map takes the upper part of the stage, the reports the rest)
+    // (with the reports in, the map takes the upper part of the stage and the reports the rest; through the seal and the flight it fills
+    // the stage's height, the Skip under it: the same layer, scaled up about the keep as far as every land still fits)
     const mapH = Math.round(Math.max(240, Math.min(420, size.h * 0.5 - 30)));
     const mapW = Math.round(Math.min(size.w, 560));
     this.fit = mapFit(mapW, mapH);
-    this.mapBox.style.cssText = `width:${mapW}px;height:${mapH}px`;
+    this.small = { w: mapW, h: mapH };
+    const bigH = Math.round(Math.max(mapH, size.h - 34));
+    // (at the large size the whole parchment is as large as the stage lets it be, every edge of it in view)
+    const big = bigScale(mapW, bigH, this.fit.s, opts.reduced);
+    this.mapBox.style.cssText = `width:${mapW}px;height:${big > 1 ? bigH : mapH}px`;
+    this.layer.style.cssText = `width:${mapW}px;height:${mapH}px;margin:${-mapH / 2}px 0 0 ${-mapW / 2}px;transform:scale(${big.toFixed(4)})`;
+    this.shrunk = big === 1;
+    this.mapBox.append(this.layer);
     const map = picture(MAP_URL, 'rkMap');
     const r = this.fit.rect;
     map.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
-    this.mapBox.append(map);
+    this.layer.append(map);
     // (the lands flown to, inked on the map as their ravens reach them)
     for (const land of new Set([...got.map((p) => HERO_LETTERS[p.kind]?.land), lost].filter(Boolean) as Area[])) {
       const [x, y] = this.fit.at(regionAt(land));
-      const mark = el('span', 'rkLand', LOST_OVER[land].replace(/^the /, ''));
+      // (a land near the parchment's side has its name laid inward from its spot, so the name stays on the parchment)
+      const side = x < mapW * 0.3 ? ' west' : x > mapW * 0.7 ? ' east' : '';
+      const mark = el('span', `rkLand${side}`, LOST_OVER[land].replace(/^the /, ''));
       mark.style.cssText = `left:${x}px;top:${y}px`;
       this.marks.set(land, mark);
-      this.mapBox.append(mark);
+      this.layer.append(mark);
     }
-    this.mapBox.append(this.keep());
+    this.layer.append(this.keep());
     this.seal.append(el('i', 'rkSealRing'), el('i', 'rkSealWax'));
     this.seal.style.cssText = `left:${mapW / 2}px;top:${mapH / 2}px`;
     this.seal.querySelector<HTMLElement>('.rkSealWax')!.style.backgroundImage = `url("${warm.get(SEAL_URL)?.src ?? SEAL_URL}")`;
-    this.mapBox.append(this.seal);
+    this.layer.append(this.seal);
     for (const rv of this.plan.ravens) {
       const bird = el('div', `rkRaven${rv.token ? ' token' : ''}${rv.idx < 0 ? ' lost' : ''}`);
       bird.append(ravenFigure());
       if (rv.token) bird.append(opts.token(rv.kind, 18));
       bird.style.display = 'none';
       this.birds.push(bird);
-      this.mapBox.append(bird);
+      this.layer.append(bird);
     }
     this.heading.textContent = 'The king’s seal is pressed';
     this.root.append(this.heading, this.mapBox, this.list);
@@ -171,6 +186,15 @@ export class RookeryFlight {
     tower.style.cssText = `width:${tw}px;left:${tx - fx * tw}px;top:${ty - fy * th}px`;
     box.append(base, tower);
     return box;
+  }
+
+  /** RAVENS 2c: the map eases from filling the stage to its place over the reports (once; the box's height and the layer's scale, by
+   *  the stylesheet's transitions). */
+  private shrink(): void {
+    if (this.shrunk) return;
+    this.shrunk = true;
+    this.mapBox.style.height = `${this.small.h}px`;
+    this.layer.style.transform = 'scale(1)';
   }
 
   /** Jump to the end: every raven home, every reply in. */
@@ -254,6 +278,7 @@ export class RookeryFlight {
 
   /** The reports after the pulls `landed`: each hero's row made or brought up to date (`fresh` just landed). */
   private report(landed: number[], fresh: number[]): void {
+    this.shrink();
     const reports = reportsOf(this.got, landed);
     const touched = new Set(fresh.map((i) => this.got[i].kind));
     for (const r of reports) {
