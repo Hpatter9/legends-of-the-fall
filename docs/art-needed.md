@@ -22,6 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
+| 2 | EIDOLON-FILM-Gorm: the paintings for Gorm's films | 10 (5 prompts) | [eidolon-film-gorm-art-prompts.md](notes/eidolon-film-gorm-art-prompts.md) | `art/eidolon-film-gorm` | Gorm's chain as Blender-shot films: the Old Quarry, the hill's roots under the keep and the keep's corner at dawn in depth layers, Gorm rising out of the hill, and his three pieces (modelled stone and the nearest paintings stand in until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
@@ -242,6 +243,90 @@ Seen from behind and to one side (three-quarter back view) so the viewer looks p
 raised and burning, red coat and wide hat whipping in a hot wind, rim-lit orange by fires ahead of him. Feet at the bottom of the canvas,
 the whole figure inside. Hand-painted dark gothic fantasy, crisp silhouette, no ground, no text. Look at src/art/heroes/wizard.webp for his
 look.
+```
+
+
+### EIDOLON-FILM-Gorm (`art/eidolon-film-gorm`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-gorm-art-prompts.md`)
+
+**1. The Old Quarry at dusk, in three layers**
+
+```
+Paint the Old Quarry at dusk for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm), as THREE separate
+upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them. Output
+art-source/eidolon-film/gorm-quarry-back.png, gorm-quarry-mid.png and gorm-quarry-front.png.
+BACK (opaque): the far end of a vast old stone quarry a mile below a castle: grey walls cut back into the hill in great square steps, each
+step a sheer face of split stone with moss on its ledge, climbing to a ridge against a dusky amber sky with a few torch-fires on the far
+ledges; dust hanging in the low light.
+MID (transparent background): only the quarry's two side walls in the middle distance, stepped like giant stairs on each side, rough-cut
+blocks, moss and ferns on every ledge, an iron brazier burning on two of the ledges; nothing in the middle (transparent where the back
+shows).
+FRONT (transparent background): only the nearest ground across the bottom quarter: the quarry floor of broken stone, rubble and a few large
+boulders at the left and right edges, grit and chips; everything else transparent.
+Style: the game's dark gothic fantasy, hand-painted, warm torchlight and amber dusk against cool grey stone and moss green, clean edges on
+every cut-out part, no figures, no text, no logos, no watermark, original work. Look at src/art/cine/land-ruins.webp for the painting style
+and src/art/eidolons/gorm-figure.webp for the stone's colour.
+```
+
+**2. The hill's roots under the keep, in three layers**
+
+```
+Paint the cavern under a castle, in the roots of the hill it stands on, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/eidolon-film-gorm), as THREE separate upright images of 1024 x 1820 each, the same scene split by depth. Output
+art-source/eidolon-film/gorm-roots-back.png, gorm-roots-mid.png and gorm-roots-front.png.
+BACK (opaque): the far end of a low, wide cavern: rough rock walls, a faint orange glow coming up from deep below, like a forge a long way
+down, and in the far wall, half lost in shadow, the suggestion of a vast stone face (only a brow and a closed eye, carved by nature, not
+obvious).
+MID (transparent background): only the cavern's roof and sides in the middle distance: great dressed foundation blocks of the castle set
+into the roof, tree roots hanging down between them, old wooden props and two iron torches burning; transparent where the back shows.
+FRONT (transparent background): only the nearest rock at the left and right edges and the cavern floor across the bottom fifth, with rubble
+and a stream of grit falling from a crack at the top edge; everything else transparent.
+Style: the game's dark gothic fantasy, hand-painted, deep umber shadows, warm torchlight, dust in the air, clean edges on every cut-out
+part, no figures, no text, no logos, no watermark, original work. Look at src/art/cine/land-forge.webp and src/art/cine/land-dungeon.webp for
+the palette.
+```
+
+**3. The keep's corner at dawn, in two layers**
+
+```
+Paint the foot of a castle keep at dawn for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm), as TWO
+separate upright images of 1024 x 1820 each, split by depth. Output art-source/eidolon-film/gorm-keep-dawn-back.png and
+gorm-keep-dawn-front.png.
+BACK (opaque): a cold pink-and-blue dawn sky over green rolling hills and a distant mountain, low mist in the valleys, the first gold light
+on the hilltops.
+FRONT (transparent background): seen from low down in the grass, the corner of a massive old keep rising out of the frame on the right: huge
+weathered dressed blocks with moss in their joints, an iron torch-bracket with a guttering torch, and at the very foot of the corner, half
+sunk in the turf, one round grey mossy stone the size of a cartwheel; dewy grass across the bottom edge; transparent everywhere the sky
+shows.
+Style: the game's dark gothic fantasy, hand-painted, crisp edges on the cut-out part, no figures, no text, no logos, no watermark, original
+work. Look at src/art/cine/land-ruins.webp for the painting style and art-source/crown-terrace/duchess.png for the scale of a small goat beside
+the stone.
+```
+
+**4. Gorm rising out of the hill**
+
+```
+Paint Gorm, the Quarry Titan, rising out of the hill for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm)
+on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/gorm-rising.png.
+A colossal titan of grey quarry stone with molten orange seams running between his blocks and glowing eyes, heaving himself up out of the
+ground: seen from the waist up, both great fists planted on the earth as he pushes up, turf, moss and small trees sliding off his shoulders,
+rubble and dust pouring from him, a rusted chain across his chest; his face grave and patient. The broken ground at the bottom edge fades to
+transparent. Lit warm from below by his seams and from behind by dusk. Hand-painted dark gothic fantasy, the same titan as
+src/art/eidolons/gorm-figure.webp and art-source/eidolons/dreamina-clean/gorm-card.jpg, crisp silhouette, no text.
+```
+
+**5. Gorm's three pieces**
+
+```
+Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm) on a 1536 x 512
+canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/gorm-pieces.png.
+LEFT, the Ember-Crack: a flake of grey quarry stone the size of a palm, with one jagged crack of glowing orange running through it, a little
+heat haze.
+MIDDLE, the Mason's Mark: a small dressed block of pale stone with a very large letter G cut deep into its face and, under it, smaller, the
+words "built this" chiselled by hand (the only lettering allowed in this image).
+RIGHT, the Knocking-Stone: a round grey stone like a small boulder, moss on its top, one side worn smooth and slightly dented where a goat has
+butted it every morning.
+Each seen from the front, slightly from above, the same size in its cell. Hand-painted dark gothic fantasy, crisp edges, readable at 96 px,
+no ground, no shadow. Look at src/art/eidolons/gorm-card.webp for the colours.
 ```
 
 ### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)
