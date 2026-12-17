@@ -297,10 +297,17 @@ try {
       await page.evaluate(() => { for (const w of window.__game.home.castle.map.walkers) w.alpha = 1; });
       const hero = await page.evaluate(() => {
         const m = window.__game.home.castle.map;
+        // (CASTLE-TAP 2: when the zoomed view holds no hero, it is centred on one, so the tap is tried at every phone, not skipped)
+        const inView = (x) => { const c = m.cam; const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return x.alpha >= 1 && sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; };
+        if (!m.walkers.some(inView)) {
+          const w = m.walkers.find((x) => x.alpha >= 1);
+          if (w) { m.cam = { ...m.cam, x: w.x, y: w.y - 18 }; m.draw(); }
+        }
         const c = m.cam;
         const w = m.walkers.find((x) => { if (x.alpha < 1) return false; const sx = (x.x - c.x) * c.s + m.vw / 2; const sy = (x.y - c.y) * c.s + m.vh / 2; return sx > 30 && sx < m.vw - 60 && sy > 60 && sy < m.vh - 70; });
         return w ? { kind: w.kind, x: (w.x - c.x) * c.s + m.vw / 2, y: (w.y - 18 - c.y) * c.s + m.vh / 2 } : null;
       });
+      assert.ok(hero, 'a hero to tap is in view');
       if (hero) {
         await page.evaluate(() => window.__game.home.castle.map.stop());
         await page.mouse.click(canvas.x + hero.x, canvas.y + hero.y);
