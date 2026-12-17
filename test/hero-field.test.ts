@@ -279,14 +279,16 @@ test('a name\'s width is nine tenths of its slot less a gap, in steps of four, n
   for (const s of [1, 1.3, 1.7, 2.4]) assert.equal(plateWidth(63, s) % 4, 0);
 });
 
-test('HERO-FIELD 2: the field has no row of buttons; a tap is a hero, its chevron or a statue\'s card (HERO-ROW), a standard ornate card', () => {
+test('HERO-FIELD 2: the field has no row of buttons; a tap is a hero, its chevron or a far hero\'s card (RAVENS stage 3, in place of HERO-ROW\'s statues), a standard ornate card', () => {
   const home = readFileSync('src/home.ts', 'utf8');
   assert.match(home, /this\.tavern = new HeroField\(/);
   const field = readFileSync('src/heroField.ts', 'utf8');
   assert.doesNotMatch(field, /hfBar|hfBtn|this\.button\(/);
   assert.doesNotMatch(field, /onQuests|onBoard|onRoster|onUpgrades|onGwen|onStall/);
   assert.match(field, /ornateMenu\(\{ id: 'hfStatue'/);
-  assert.match(field, /A hero still to join/);
+  // (RAVENS stage 3: the far hero's card, with its letters)
+  assert.match(field, /Your ravens plead with/);
+  assert.match(field, /lettersBlock\(w\.letters\)/);
   // (no plate behind the names: the words alone, outlined)
   assert.doesNotMatch(field, /roundRect/);
   assert.match(field, /strokeText/);
