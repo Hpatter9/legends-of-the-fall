@@ -89,6 +89,8 @@ async function take(run) {
 
   async function draw(name, start, revealAll) {
     if (PROFILE) await cdp.send('Profiler.start');
+    // (a card a draw brings up after it, such as a tutorial's, put away before the next)
+    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
     const t0 = await now();
     await start();
     let pressed = 0, turned = 0;
@@ -147,7 +149,7 @@ async function take(run) {
     cdp.on('Tracing.dataCollected', (d) => events.push(...d.value));
     await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8.execute', 'loading', 'cc', 'gpu', 'disabled-by-default-devtools.timeline.invalidationTracking'] } });
   }
-  const ten = await draw('ten', () => page.locator('.hlBar button').last().click(), true);
+  const ten = await draw('ten', () => page.evaluate(() => [...document.querySelectorAll('.hlBar button')].at(-1).click()), true);
   if (TRACE) {
     const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
     await cdp.send('Tracing.end');
@@ -183,7 +185,7 @@ async function take(run) {
   await page.evaluate(() => document.getElementById('gachaClose').click());
   await page.waitForTimeout(1200);
   await page.evaluate(() => { window.__forceLucky = true; });
-  const one = await draw('single', () => page.locator('.hlBar button').first().click(), false);
+  const one = await draw('single', () => page.evaluate(() => document.querySelector('.hlBar button').click()), false);
   await ctx.close();
   return { run, cpu: CPU, starfall: STARFALL, worn, ten, one, errors };
 }

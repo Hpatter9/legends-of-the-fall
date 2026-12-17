@@ -15,7 +15,7 @@ import { secretFigure } from './secretView';
 import { portrait } from './render/sheets';
 import { heroToken, queueReveal, revealUnseen, warmReveal } from './summonTarot';
 import { drawOrder, HERO_ONWARD_MS } from './render/summonRules';
-import { RookeryFlight, rookeryHook, warmRookery } from './rookeryView';
+import { coolRookery, RookeryFlight, rookeryHook, warmRookery } from './rookeryView';
 import { wholeLine } from './sim/firstSummon';
 import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
@@ -85,6 +85,7 @@ export class Gacha {
 
   close(): void {
     this.clearReveal();
+    coolRookery();
     $('gacha').hidden = true;
     // (CLOSE-SCREENS: the pull's cards go with the screen; each opening starts empty, as `open` has it)
     $('reveal').replaceChildren();
