@@ -59,7 +59,7 @@ async function take(run) {
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
-  await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+  await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
   await page.waitForFunction(() => window.__summonFx?.stats.ready, {}, { timeout: 90000 }).catch(() => {});
   // (STYLE=<css>: a rule laid over the page's own, to try what a change of look would save before making it)
   if (process.env.STYLE) await page.addStyleTag({ content: process.env.STYLE });

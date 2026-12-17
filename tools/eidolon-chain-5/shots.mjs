@@ -99,7 +99,7 @@ async function goHome(page) {
 for (const [w, h] of SIZES) {
   const shot = (page, name) => page.screenshot({ path: `docs/samples/eidolon-chain5-${name}${W(w)}.png` });
   const { ctx, page } = await boot(w, h);
-  await tab(page, 'Recruit');
+  await tab(page, 'Rookery');
   await page.waitForTimeout(1800);
   await shot(page, 'sanctum-offer');
   await page.evaluate(() => document.querySelector('.hlChain').click());
@@ -115,7 +115,7 @@ for (const [w, h] of SIZES) {
   await shot(page, 'tab-trial');
   await page.evaluate(() => { document.querySelector('.qlShut')?.click(); window.__game.meta.quests.chains.gorm.trialWon = true; });
   await goHome(page);
-  await tab(page, 'Recruit');
+  await tab(page, 'Rookery');
   await page.waitForTimeout(1500);
   await shot(page, 'sanctum-bind');
   await page.evaluate(() => document.querySelector('.hlChain').click());

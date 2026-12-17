@@ -125,14 +125,14 @@ for (const [w, h] of SIZES) {
     await shot(page, w, 1, 'camp-locked', 'The camp after the first battle: Recruit, Heroes and Spells locked.');
     check(await page.evaluate(() => ['recruit', 'heroes', 'spells'].every((t) => document.querySelector(`#hmTabs .hmTab:has(img[src*="tab-${t}"])`)?.classList.contains('locked'))), `${w}: three tabs locked`);
     await tab(page, 'recruit');
-    await shot(page, w, 2, 'recruit-shut', 'A tap on the locked Recruit tab: the shut card.', '#gateShut');
-    check(/Summoning Sanctum/.test(await words(page, '#gateShut')) && /To the Castle/.test(await words(page, '#gateShut')), `${w}: the shut card names the Sanctum, with To the Castle`);
+    await shot(page, w, 2, 'recruit-shut', 'A tap on the locked Rookery tab: the shut card.', '#gateShut');
+    check(/Rookery/.test(await words(page, '#gateShut')) && /To the Castle/.test(await words(page, '#gateShut')), `${w}: the shut card names the Rookery, with To the Castle`);
     await tap(page, '#gateShut .omPrimary', 1800);
     await shot(page, w, 3, 'castle-sanctum', 'To the Castle: the map glides to the Sanctum’s spot, its "+" glowing.');
     await tapWorld(page, SANCTUM[0], SANCTUM[1]);
     await shot(page, w, 4, 'sanctum-card', 'The Sanctum’s spot tapped: its card, Build · free.', '.omVeil:last-of-type');
     await tap(page, 'button.omPrimary:has-text("Build")', 2200);
-    await shot(page, w, 5, 'sanctum-built', 'Built at once: "The Summoning Sanctum stands".', '#gateOpened');
+    await shot(page, w, 5, 'sanctum-built', 'Built at once: "The Rookery stands".', '#gateOpened');
     check(await page.evaluate(() => !!document.querySelector('#gateOpened')), `${w}: the opened card`);
     await tap(page, '#gateOpened .omPrimary', 1800);
     await shot(page, w, 6, 'recruit-open', 'To the Sanctum: the Recruit page, open.');

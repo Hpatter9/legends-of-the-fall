@@ -96,7 +96,7 @@ for (const [w, h] of SIZES) {
   const shot = (page, name) => page.screenshot({ path: `docs/samples/eidolon-chain1-${name}${W(w)}.png` });
   const { ctx, page } = await boot(w, h);
   // ---- the Sanctum: the Summoner looks up from the altar
-  await tab(page, 'Recruit');
+  await tab(page, 'Rookery');
   await page.waitForTimeout(1800);
   await shot(page, 'sanctum-offer');
   // ---- the prologue, then the Eidolons tab on part 1
@@ -175,7 +175,7 @@ for (const [w, h] of SIZES) {
   await goHome(page);
   await page.waitForTimeout(800);
   // ---- the binding
-  await tab(page, 'Recruit');
+  await tab(page, 'Rookery');
   await page.waitForTimeout(1500);
   await shot(page, 'sanctum-bind');
   await page.evaluate(() => document.querySelector('.hlChain').click());

@@ -1,5 +1,5 @@
-// Screenshots of the Summoning Sanctum (SANCTUM-TIDY, docs/notes/sanctum-tidy.md) at the phone sizes: a save with Askel bound (nothing
-// waiting at the Summoner, no dot on the Recruit tab), a save with a chain going (the compact plaque), and a save before any chain (no
+// Screenshots of the The Rookery (SANCTUM-TIDY, docs/notes/sanctum-tidy.md) at the phone sizes: a save with Askel bound (nothing
+// waiting at the Summoner, no dot on the Rookery tab), a save with a chain going (the compact plaque), and a save before any chain (no
 // Pact Gallery). `npm run web`, then `node tools/sanctum-tidy/shots.mjs [port] [tag] [WxH]`; pictures go to
 // docs/samples/sanctum-<tag>-<state>[-360|-412].png.
 import { createRequire } from 'node:module';
@@ -57,15 +57,15 @@ try {
   for (const [w, h] of SIZES) {
     for (const state of Object.keys(STATES)) {
       const { ctx, page } = await boot(w, h, state);
-      const dot = await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Recruit'))?.classList.contains('new'));
-      await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Recruit')).click());
+      const dot = await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Rookery'))?.classList.contains('new'));
+      await page.evaluate(() => [...document.querySelectorAll('.hmTab')].find((b) => b.textContent.includes('Rookery')).click());
       // (the page has slid into place and the room is painted: a slow machine takes a while)
       await page.waitForFunction(() => { const r = document.querySelector('.hlWrap').getBoundingClientRect(); return Math.abs(r.left) < 1 && document.querySelector('.hlRoom').width > 300; }, {}, { timeout: 120000 });
       await page.waitForTimeout(2500);
       const plaque = await vis(page, '.hlChain');
       console.log(`${w}x${h} ${state}: recruit dot ${dot}; plaque ${JSON.stringify(plaque)}; corner ${JSON.stringify(await vis(page, '.hlCorner button'))}; low ${await page.evaluate(() => Math.round(document.querySelector('.hlWrap').getBoundingClientRect().bottom - document.querySelector('.hlLow').getBoundingClientRect().top))}px`);
       if (state === 'bound') {
-        check(!dot, `${w} bound: no dot on the Recruit tab`);
+        check(!dot, `${w} bound: no dot on the Rookery tab`);
         check(!plaque.length, `${w} bound: no Summoner plaque`);
       }
       if (state === 'going') check(plaque.length === 1, `${w} going: the plaque shows`);

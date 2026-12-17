@@ -27,9 +27,9 @@ const SCREENS = {
     await page.waitForTimeout(1500);
   },
   async spells({ tap, gotIt }) { await tap(tab('Spells'), 1800); await gotIt(); },
-  async odds({ tap, gotIt }) { await tap(tab('Recruit'), 1800); await gotIt(); await tap('.hlOddsBtn', 1500); },
-  async pacts({ tap, gotIt }) { await tap(tab('Recruit'), 1800); await gotIt(); await tap('.hlGallery', 1800); },
-  async shop({ tap, gotIt }) { await tap(tab('Recruit'), 1800); await gotIt(); await tap('.hlShop', 1800); await gotIt(); },
+  async odds({ tap, gotIt }) { await tap(tab('Rookery'), 1800); await gotIt(); await tap('.hlOddsBtn', 1500); },
+  async pacts({ tap, gotIt }) { await tap(tab('Rookery'), 1800); await gotIt(); await tap('.hlGallery', 1800); },
+  async shop({ tap, gotIt }) { await tap(tab('Rookery'), 1800); await gotIt(); await tap('.hlShop', 1800); await gotIt(); },
   async council({ tap, gotIt }) { await tap('.cpPlate', 2000); await gotIt(); },
   async perks({ tap, gotIt }) { await tap('.cpPlate', 2000); await gotIt(); await tap('#ptBonds', 1500); },
   async codex({ tap, gotIt, page }) { await tap(tab('Castle'), 2500); await gotIt(); await tap((p) => p.getByText('Codex', { exact: true }), 1800); await gotIt(); },

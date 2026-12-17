@@ -15,7 +15,7 @@ await page.addInitScript(saveScript(), [HEROES.slice(0, 8), { stones: 10, heroes
 await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.waitForFunction(() => [...document.querySelectorAll('.hmTab')].some((b) => b.offsetWidth), {}, { timeout: 120000 });
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForFunction(() => window.__summonFx?.stats.ready, {}, { timeout: 60000 });
 const dir = `out/summon-show/${W}x${H}/stills`;
 mkdirSync(dir, { recursive: true });

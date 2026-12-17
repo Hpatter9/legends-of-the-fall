@@ -22,7 +22,7 @@ const errors = [];
 let failed = false;
 const TUTORIAL_ID = 'tutorialCard';
 const FEW = ['knight', 'samurai', 'kunoichi', 'archer', 'wizard', 'peasant'];
-// (a page's own tutorial card, the Recruit tab's say, closed so the pictures show what is under it)
+// (a page's own tutorial card, the Rookery tab's say, closed so the pictures show what is under it)
 const clearTutorials = async (page) => {
   for (let i = 0; i < 4 && (await page.locator(`#${TUTORIAL_ID} .omPrimary`).isVisible()); i++) {
     await page.locator(`#${TUTORIAL_ID} .omPrimary`).click();
