@@ -111,7 +111,7 @@ test('the stages follow the pleas received; a lost raven is a line over a land, 
 test('the shared names the stages build on: regions on the map, tokens, open letters, the hand-off', async () => {
   const { REGION_ON_MAP, regionAt, heroRegion, tokenFile, lettersOpen, ARRIVALS_KEY } = await import('../src/ravenShared');
   const { MAP } = await import('../src/warTableRules');
-  const { STATUES_KEY } = await import('../src/heroStatueRules');
+  const { ARRIVALS_KEY: FIELD_KEY } = await import('../src/heroHorizonRules');
   // every land has a region, on the map's parchment, and no two share a spot
   const seen = new Set<string>();
   for (const land of Object.keys(LOST_OVER) as (keyof typeof REGION_ON_MAP)[]) {
@@ -131,5 +131,6 @@ test('the shared names the stages build on: regions on the map, tokens, open let
   assert.deepEqual(lettersOpen(5, 10, false), ['ignored', 'read', 'considering']);
   assert.deepEqual(lettersOpen(0, 10, true), [...LETTER_STAGES]);
   // the walk-in reads the statues' old key, so an old save's reveals are not played again
-  assert.equal(ARRIVALS_KEY, STATUES_KEY);
+  assert.equal(ARRIVALS_KEY, FIELD_KEY);
+  assert.equal(ARRIVALS_KEY, 'legends.heroStatues');
 });
