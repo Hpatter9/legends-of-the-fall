@@ -247,7 +247,7 @@ look.
 
 ### EIDOLON-FILM-Nivra (`art/eidolon-film-nivra`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-nivra-art-prompts.md`)
 
-#### 1. The frost-bitten hunter
+**1. The frost-bitten hunter**
 
 ```
 Paint the frost-bitten hunter for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024 x 1536
@@ -261,7 +261,7 @@ text, no logos, no watermark, original work. The face must match src/art/quests/
 src/art/eidolons/nivra-figure.webp and src/art/cine/land-snow.webp for the palette.
 ```
 
-#### 2. The Glass Mere at the blue hour, in three layers
+**2. The Glass Mere at the blue hour, in three layers**
 
 ```
 Paint the Glass Mere for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra), as THREE separate upright
@@ -279,7 +279,7 @@ no text, no logos, no watermark, original work. Look at src/art/cine/land-snow.w
 and the palette.
 ```
 
-#### 3. Nivra's three pieces
+**3. Nivra's three pieces**
 
 ```
 Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1536 x 512
@@ -293,7 +293,7 @@ cut-out edges, no shadows painted under them, no text, no logos, no watermark, o
 for the ice's look and src/art/items/ for the game's item painting style.
 ```
 
-#### 4. Nivra rising
+**4. Nivra rising**
 
 ```
 Paint Nivra, the Rime Wyrm, rising for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024 x
@@ -305,7 +305,7 @@ Style: the game's dark gothic fantasy, hand-painted, cold blue-white palette, cl
 original work. She must be recognisably the same creature as src/art/eidolons/nivra-figure.webp and nivra-card.webp.
 ```
 
-#### 5. Ayame facing the wyrm
+**5. Ayame facing the wyrm**
 
 ```
 Paint Ayame, the kunoichi, from behind for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024
