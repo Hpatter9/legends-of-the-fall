@@ -6,7 +6,7 @@
 import { OLD_STAND_KEY } from './sim/standGone';
 import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
 import { OLD_CLIMB_KEY } from './sim/oldClimb';
-import { PRIVACY_URL } from './storeLinks';
+import { PRIVACY_URL, TERMS_URL } from './storeLinks';
 import { shopOn } from './iapView';
 import { entitledHere, productById, PRODUCTS } from './iapRules';
 /** COSMETICS: Starfall summons' entitlement. */
@@ -498,7 +498,15 @@ function aboutRows(): HTMLElement[] {
   pa.rel = 'noopener';
   pa.textContent = 'Read the privacy policy';
   privacyText.lastElementChild?.append(pa);
-  const rows = [name, credits, privacy];
+  // (TERMS-PAGE: the terms of service the store listing points to, beside it, opened the same way)
+  const [terms, termsText] = row('Terms of Service', 'Purchases are a licence to use them in the game, refunds follow the store\u2019s rules and your rights. ');
+  const ta = document.createElement('a');
+  ta.href = TERMS_URL;
+  ta.target = '_blank';
+  ta.rel = 'noopener';
+  ta.textContent = 'Read the terms';
+  termsText.lastElementChild?.append(ta);
+  const rows = [name, credits, privacy, terms];
   const up = appUpdate(); // (the app only: a newer release was found at start)
   if (up) {
     const [r, text] = row('Update available', `Version ${up.version} is out. `);
