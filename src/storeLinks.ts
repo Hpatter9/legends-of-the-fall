@@ -4,3 +4,7 @@
  *  address of its own (not a page inside the game), so Play Console, Settings and Credits all open the same page; in the app it opens
  *  in the phone's browser. */
 export const PRIVACY_URL = 'https://hpatter9.github.io/legends-of-the-fall/privacy.html';
+
+/** TERMS-PAGE: the terms of service, `docs/store/terms.html`, copied into out/web as terms.html beside the privacy policy; opened in the
+ *  phone's browser as it is. */
+export const TERMS_URL = 'https://hpatter9.github.io/legends-of-the-fall/terms.html';

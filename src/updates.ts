@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.773.0',
+    date: '2026-12-17',
+    title: 'Terms of Service',
+    notes: ['Settings, About now links the game\'s Terms of Service, beside the privacy policy.', 'The terms say what a purchase gives you and how refunds work, and that your rights as a consumer stay whole.'],
+  },
+  {
     version: '0.772.0',
     date: '2026-12-17',
     title: 'Ravens for the keep',
