@@ -39,7 +39,8 @@ Quests that could only be done in it, with nothing in their place: `riftIsDoor`,
 `mapFirst` to `mapSixth`, `lostWordsCrossing`, `lostWordsGuardian`, `lostWordsLibrary`, `repRiftWhispers`, `repRiftEchoes`,
 `relicOfOswin`, `royalRift` and `keepCalamity` (the keep's campaign rejoined: `keepOneRun` follows `keepNoHeart`), and the rift's voice as
 a quest giver. Their quest battles went with them (`karnoksDoor`, `whatWaitsUnder`, `unwrittenLibrary`), and so did Vaelkhar's Eidolon
-chain, its trial and its battles (`guestWing`, `vaelkharTrial`). The goal kinds `calGuardian` and `calClear` and the needs `mode` and
+chain, its trial and its battles (`guestWing`, `vaelkharTrial`; VAELKHAR-CHAIN brought them back, opened by the other five Eidolons
+bound: `vaelkhar-chain.md`). The goal kinds `calGuardian` and `calClear` and the needs `mode` and
 `ascension` are gone. The hero chains that ran through it (the Time Witch's and the Queen Dragoon's tales, Astrax's and Nyxara's) keep
 the army goals players already had, written into the quests themselves. No achievement could only be earned there.
 
@@ -48,7 +49,8 @@ The Calamity's titles (`calTitles`) went: nothing else showed them.
 Left with no source (each kept for a save that has it; a new source is the owner's call, the Long Road's waystone prizes,
 `ROAD_PRIZES`, the natural home):
 
-- Vaelkhar, the sixth Eidolon (his chain opened with a Calamity cleared);
+- Vaelkhar, the sixth Eidolon (his chain opened with a Calamity cleared; since given by the Long Road's twentieth waystone, and by his
+  chain again since VAELKHAR-CHAIN);
 - Karnok's Hourglass, the kept relic (its feat was a Calamity cleared; a save that cleared one is still owed it, `hourglassOwed`);
 - six named legends: the Helm of Seven Winters, the Seven-League Boots, the Ferryman's Coat, the Ashwalker Sabatons, Vaelkhar's
   Wyrmhide and the Unwritten Book (listed only for a save that found one, `SOURCELESS_LEGENDS`);

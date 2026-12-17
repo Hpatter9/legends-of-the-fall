@@ -53,6 +53,7 @@ const QUOTES: Record<string, string> = {
   aurelanLion: 'Stand in the dawn and do not look away.',
   voltaraGoddess: 'Show me a spark worth keeping.',
   gormTitan: 'Lift the mountain, little keep. Try.',
+  vaelkharKing: 'Kneel to the dragon, or prove you need not.',
 };
 
 /** The epithets of the bosses with no title line elsewhere: the elites (their names say who; this says what) and the Eidolons. */
@@ -73,6 +74,7 @@ const EPITHETS: Record<string, string> = {
   aurelanLion: 'The Lion of Dawn, Who Tests the Keep',
   voltaraGoddess: 'The Copper Goddess, Who Tests the Keep',
   gormTitan: 'The Quarry Titan, Who Tests the Keep',
+  vaelkharKing: 'The Dragon King, Who Tests the Keep',
 };
 
 /** Every boss with words of its own (its fighter id). */
