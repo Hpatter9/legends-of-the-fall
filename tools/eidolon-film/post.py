@@ -110,7 +110,12 @@ def caption_layer(w, h, kind, text, small, k):
         while size > 30 * s and sum(d.textlength(c, font=f) for c in text.upper()) + 10 * s * (len(text) - 1) > w * 0.86:
             size -= 4 * s
             f = ImageFont.truetype(DISPLAY, int(size))
-        fs = ImageFont.truetype(DISPLAY_LIGHT, int(30 * s))
+        small_size = 30 * s
+        fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
+        # (the line under the name shrunk to fit too, its spacing with it)
+        while small_size > 14 * s and sum(d.textlength(c, font=fs) for c in small.upper()) + 8 * s * (len(small) - 1) > w * 0.86:
+            small_size -= 2 * s
+            fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
         spaced(d, (w / 2, y), text.upper(), f, ink + (255,), 10 * s, shadow=(0, 4 * s, (0, 0, 0, 170)))
         spaced(d, (w / 2, y + 74 * s), small.upper(), fs, gold + (235,), 8 * s, shadow=(0, 2 * s, (0, 0, 0, 160)))
     else:
