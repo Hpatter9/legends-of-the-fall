@@ -1,27 +1,26 @@
-// The recruiting screen (#gacha): the stones, the pull buttons and rates, a tarot card for each pull (`summonTarot.ts`; a hero
-// who joins then has its first-time reveal), and the list of every hero with the locked ones shaded. It only reads and changes the Meta through the sim's own functions.
+// The Rookery's results screen (#gacha): the ravens held, the send buttons and rates, a draw told as the Rookery's flight (`rookeryView.ts`;
+// a hero who answers then has its arrival), and the list of every hero with the locked ones shaded. It only reads and changes the Meta through the sim's own functions.
 
 import { facedNow, strongTag } from './armyMatchView';
 import { setTarget } from './sim/hall';
 import { TRAITS } from './sim/traits';
 import { ALL_HEROES, UNITS } from './sim/units';
-import { heroClassLabel, heroName, heroTitle } from './sim/heroNames';
+import { heroClassLabel, heroName } from './sim/heroNames';
 import { awakenedOf, AWAKEN_SHARDS } from './sim/awaken';
 import { LUCKY_ODDS, MAX_RANK, RANK_MULT, RANK_SHARDS, rankOf, saveMeta, stoneCost, stonesOf, takenRank, useStones, type Meta, type Pull } from './sim/meta';
 import { closest, haveOf, nearestBegun, needOf, ownedCount } from './sim/unlock';
 import { pityAt } from './sim/unlockRules';
 import { isSecret } from './sim/secretHeroes';
 import { secretFigure } from './secretView';
-import { portrait, sheetDecoded } from './render/sheets';
-import { heroCard, pullInfo, queueReveal, revealUnseen, tarotBack, tarotFace, warmReveal } from './summonTarot';
-import { deckOf, drawOrder, flipAllTimes, HERO_ONWARD_MS, shardTotals, spreadFit, stageHeld } from './render/summonRules';
+import { portrait } from './render/sheets';
+import { heroToken, queueReveal, revealUnseen, warmReveal } from './summonTarot';
+import { drawOrder, HERO_ONWARD_MS } from './render/summonRules';
+import { coolRookery, RookeryFlight, rookeryHook, warmRookery } from './rookeryView';
 import { wholeLine } from './sim/firstSummon';
-import { play } from './render/sound';
-import { cardFlourish, loadSummonFx } from './summonFx';
 import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
 import { KEPT_RELICS } from './sim/keptRelics';
-import { oaths, pleas, ravens } from './ravenWords';
+import { oaths, ravens } from './ravenWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -37,7 +36,6 @@ const forced = (): { lucky?: boolean } => (toolsOn() && (window as unknown as { 
 export class Gacha {
   private busy = false;
   private revealTimers: number[] = [];
-  private revealCards: HTMLElement[] = [];
   /** Counts the batches shown, so a reveal still playing from an older batch does not touch a newer one. */
   private batch = 0;
   /** `onClose` runs when the screen is shut (the run's draw pool follows the unlocks). */
@@ -50,15 +48,11 @@ export class Gacha {
     $('gachaClose').addEventListener('click', () => this.close());
     $('rates').textContent = ratesText();
     $('collectionPanel').addEventListener('toggle', () => { if (($('collectionPanel') as HTMLDetailsElement).open) this.drawCollection(); });
-    // (SUMMON-FLIP: "Flip all", under the cards, turns those still face down one after another, a moment apart (`flipAllTimes`,
-    // SUMMON-SMOOTH's stagger), not all in one step; the timers are the draw's own, so they go when it does)
+    // (RAVENS: "Skip", under the flight, brings every raven home at once)
     $('revealAll').addEventListener('click', () => {
-      const down = this.revealCards.filter(card => !card.parentElement?.classList.contains('up'));
       $('flipFoot').hidden = true;
-      flipAllTimes(down.length).forEach((ms, i) => (ms ? this.revealTimers.push(window.setTimeout(() => down[i].click(), ms)) : down[i].click()));
+      this.flight?.skip();
     });
-    // (the cards are sized to the screen: again if it changes while they hold the stage)
-    window.addEventListener('resize', () => this.fitStage());
     // (KEPT-RELICS: the Relic Altar stood here, beside the heroes' altar. CASTLE-GATES: its door is the Reliquary now, with the relics it
     // feeds; here a plain line says where it went)
     if (KEPT_RELICS.on) {
@@ -71,8 +65,8 @@ export class Gacha {
   }
 
   open(): void {
-    // (SUMMON-SHOW: the show's sheets begin to load as the sanctum opens, off the page's own thread)
-    void loadSummonFx();
+    // (RAVENS: the map, the keep and the seal the flight is drawn from are decoded as the Rookery opens, off the page's own thread)
+    warmRookery(this.meta);
     this.clearReveal();
     $('gacha').hidden = false;
     $('gacha').classList.remove('hasResults', 'flipStage');
@@ -80,7 +74,7 @@ export class Gacha {
     $('flipFoot').hidden = true;
     $('reveal').replaceChildren();
     $('gacha').querySelector('h2')!.textContent = 'The Rookery';
-    $('gachaClose').textContent = 'Return to sanctum';
+    $('gachaClose').textContent = 'Back to the Rookery';
     // (BATTLE-POLISH: the whole collection starts closed, the director's call; the short row above it shows the heroes nearest to joining,
     // and the full roster is on the Heroes tab)
     ($('collectionPanel') as HTMLDetailsElement).open = false;
@@ -91,6 +85,7 @@ export class Gacha {
 
   close(): void {
     this.clearReveal();
+    coolRookery();
     $('gacha').hidden = true;
     // (CLOSE-SCREENS: the pull's cards go with the screen; each opening starts empty, as `open` has it)
     $('reveal').replaceChildren();
@@ -212,6 +207,7 @@ export class Gacha {
     if (!got) return;
     saveMeta(this.meta);
     this.busy = true;
+    warmRookery(this.meta);
     void play(got).then(() => {
       $('gacha').hidden = false;
       this.refresh();
@@ -233,147 +229,66 @@ export class Gacha {
   private clearReveal(): void {
     this.revealTimers.forEach(timer => window.clearTimeout(timer));
     this.revealTimers = [];
-    this.revealCards = [];
+    this.flight?.stop();
+    this.flight = null;
+    rookeryHook.flight = null;
     this.busy = false;
   }
 
-  /** SUMMON-FLIP (docs/notes/summon-flip.md): the draw's results. Every pull is a tarot card, face down, the cards alone on the screen
-   *  (`flipStage`: the stones, the rows, the totals, the draw buttons and the heading hidden) and as large as fits (`spreadFit`). Nothing
-   *  turns by itself: a tap turns a card, "Flip all" turns the rest one after another. A new hero's card glows gold on its back and turns
-   *  to a sealed face (the hero is kept for its reveal). Once every card is turned the new heroes come, each with its full reveal in the
-   *  order drawn, the last one held until a tap, its card then showing the hero; then the totals and the rest of the screen come back.
-   *  Pulls are already saved. */
+  /** RAVENS stage 2 (docs/notes/ravens-2.md): the draw's results as the Rookery's flight (`rookeryView.ts`): the seal pressed, a raven a
+   *  pull out over the war table's map and home again, each landing its hero's report and reply; the stage alone on the screen
+   *  (`flipStage`: the stones, the rows, the draw buttons and the heading hidden) until every raven is home, "Skip" bringing them all
+   *  home at once. Then the heroes who answered arrive, each with its full arrival in the order drawn (all but the last going on by
+   *  themselves), and the screen comes back with the map and the reports. Pulls are already saved. */
   private reveal(got: Pull[]): void {
     this.clearReveal();
     this.busy = true;
     const batch = ++this.batch;
     const order = drawOrder(got);
-    const deck = deckOf(got);
-    const shards = order.cards.map((i) => got[i]);
-    const fresh = order.heroes.length;
     const box = $('reveal');
     $('gacha').classList.add('hasResults', 'flipStage');
     $('gacha').querySelector('.gachaBody')!.scrollTop = 0;
-    $('gacha').querySelector('h2')!.textContent = shards.length ? 'The ravens return' : 'A new ally answers your call';
+    $('gacha').querySelector('h2')!.textContent = 'The ravens return';
     $('gachaClose').textContent = 'Continue';
     $('resultIntro').hidden = true;
-    $('flipFoot').hidden = got.length <= 1;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('flipFoot').hidden = reduced;
     ($('collectionPanel') as HTMLDetailsElement).open = false;
     ($('summonRules') as HTMLDetailsElement).open = false;
     box.replaceChildren();
-    box.className = got.length === 1 ? 'tarotSingle tarotStage' : 'tarotSpread tarotStage';
-    this.stageCount = got.length;
-    this.fitStage();
-    const px = got.length === 1 ? 230 : 110;
-    const totals = got.length > 1 && shards.length ? shardTotalsList(this.meta, got) : null;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let turned = 0;
-    /** Every card turned: a moment to see the last, then the reveals; then the screen comes back. */
-    const allTurned = (): void => {
-      this.revealTimers.forEach(timer => window.clearTimeout(timer));
-      this.revealTimers = [];
-      $('flipFoot').hidden = true;
-      this.revealTimers.push(window.setTimeout(() => void this.playJoins(got, batch, totals), fresh ? order.heroesAfter : REST_MS));
-    };
-    // (SUMMON-SMOOTH: the new heroes' own sheets and paintings are decoded while the cards are turned, ahead of their reveals)
+    box.className = 'rookery';
+    // (SUMMON-SMOOTH: the answering heroes' own sheets and paintings are decoded while the ravens fly, ahead of their arrivals)
     for (const i of order.heroes) warmReveal(got[i].kind);
-    for (const c of deck) {
-      const p = got[c.idx];
-      const res = document.createElement('div');
-      res.className = `tarotResult hint-${c.hint}${p.lucky ? ' lucky' : ''}${got.length > 1 && p.crowns ? ' dupe' : ''}`;
-      res.dataset.kind = c.hero ? '' : p.kind;
-      res.dataset.idx = String(c.idx);
-      const turn = document.createElement('div');
-      turn.className = 'tarotTurn';
-      turn.tabIndex = 0;
-      turn.setAttribute('role', 'button');
-      turn.setAttribute('aria-label', c.hint === 'hero' ? 'Turn the card: it glows gold' : 'Turn the card');
-      const back = document.createElement('div');
-      back.className = 'tarotSide back';
-      back.append(tarotBack());
-      const front = document.createElement('div');
-      front.className = 'tarotSide front';
-      // (a new hero's card turns to a sealed face: who it is waits for its reveal. A shard card's face is drawn from the hero's sheet
-      // once that is decoded, off the page's own thread (SUMMON-SMOOTH); a turn asked for before its face is in waits for it)
-      let faced = c.hero;
-      const ready = c.hero ? Promise.resolve() : sheetDecoded(UNITS[p.kind].sheet).then(() => {
-        front.append(tarotFace(p.kind, px));
-        faced = true;
-      });
-      if (c.hero) front.append(sealedFace());
-      turn.append(back, front);
-      res.append(turn, c.hero ? sealedInfo(p) : pullInfo(this.meta, p));
-      const up = (): void => {
-        if (res.classList.contains('up') || batch !== this.batch) return;
-        if (!faced) {
-          void ready.then(up);
-          return;
-        }
-        res.classList.add('up');
-        box.querySelector('.tarotTap')?.remove();
-        // (SUMMON-FLIP: the turn's sound, a chime for a new ally or a lucky draw; SUMMON-SHOW: the card's own flourish as it turns, none
-        // with motion reduced, where the turn is an instant swap)
-        play('rustle');
-        if (c.hint !== 'plain') play('holyChime');
-        if (!reduced) cardFlourish(turn);
-        const n = p.unlock ?? p.shards;
-        turn.setAttribute('aria-label', c.hero ? 'A new ally: its reveal comes once every card is turned' : `${heroTitle(p.kind)}: ${p.crowns ? `${p.crowns} crowns` : p.unlock ? pleas(n) : oaths(n)}${p.unlock && p.need ? `, pleas received ${p.have} of ${p.need}` : ''}`);
-        turned++;
-        if (stageHeld(turned, deck.length)) return;
-        allTurned();
-      };
-      turn.addEventListener('click', up);
-      turn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); }
-      });
-      box.append(res);
-      this.revealCards.push(turn);
-    }
-    if (totals) box.append(totals);
-    // (FIRST-HOUR-3: a lone card has no "Flip all" under it, so a line says what to do; it goes as the card turns)
-    if (got.length === 1) {
-      const tap = document.createElement('p');
-      tap.className = 'tarotTap';
-      tap.textContent = 'Tap the card to turn it';
-      box.append(tap);
-    }
+    const body = $('gacha').querySelector<HTMLElement>('.gachaBody')!.getBoundingClientRect();
+    this.flight = new RookeryFlight(box, this.meta, got, {
+      salt: (this.meta.pulls ?? 0) - got.length,
+      reduced,
+      token: heroToken,
+      onDone: () => {
+        if (batch !== this.batch) return;
+        $('flipFoot').hidden = true;
+        this.revealTimers.push(window.setTimeout(() => void this.playJoins(got, batch), order.heroes.length ? 300 : 0));
+      },
+    }, { w: Math.max(280, body.width - 8), h: Math.max(400, body.height - 64) });
+    rookeryHook.flight = this.flight;
     this.refresh();
   }
 
-  /** How many cards hold the stage now (0: none). */
-  private stageCount = 0;
-  /** SUMMON-FLIP: the cards as large as the screen lets them be: their columns and width, from the sanctum's own box less the Flip all
-   *  button's room (`spreadFit`). */
-  private fitStage(): void {
-    const g = $('gacha');
-    if (!this.stageCount || !g.classList.contains('flipStage')) return;
-    const body = g.querySelector<HTMLElement>('.gachaBody')!.getBoundingClientRect();
-    const single = this.stageCount === 1;
-    const fit = spreadFit(this.stageCount, Math.min(body.width, 640) - 8, body.height - (single ? 40 : 84), single ? 70 : 44, single ? 0 : 8, single ? 300 : 240);
-    const box = $('reveal');
-    box.style.setProperty('--cols', String(fit.cols));
-    box.style.setProperty('--card-w', `${fit.cardW}px`);
-  }
+  /** The flight on show (null with none). */
+  private flight: RookeryFlight | null = null;
 
-  /** Every new hero of the batch plays its full reveal in turn (all but the last go on by themselves); its card then shows the hero.
-   *  Then the stage is let go: the totals and the rest of the screen come back, and the screen is free again. */
-  private async playJoins(got: Pull[], batch: number, totals: HTMLElement | null): Promise<void> {
+  /** Every hero of the batch who answered arrives in turn (all but the last go on by themselves). Then the stage is let go: the
+   *  heading and the rest of the screen come back, the map and the reports staying, and the screen is free again. */
+  private async playJoins(got: Pull[], batch: number): Promise<void> {
     const order = drawOrder(got);
-    const box = $('reveal');
-    const single = got.length === 1;
     for (const i of order.heroes) {
       const p = got[i];
       await queueReveal(this.meta, p.kind, { lucky: p.lucky, force: true, onward: i === order.held ? undefined : HERO_ONWARD_MS });
       if (batch !== this.batch) return;
-      // (its card in the spread becomes the hero, its figure in the gold frame)
-      box.querySelector(`.tarotResult[data-idx="${i}"]`)?.replaceWith(joinedCard(this.meta, p, single ? 230 : 110));
     }
     if (batch !== this.batch) return;
-    // (SUMMON-FLIP: the stage let go: the heading, the stones, the totals, the rows and the draw buttons come back)
-    this.stageCount = 0;
     $('gacha').classList.remove('flipStage');
     $('resultIntro').hidden = false;
-    if (totals) totals.hidden = false;
     this.busy = false;
     this.done(got);
   }
@@ -387,89 +302,6 @@ export class Gacha {
       : `${got.length} ravens returned${fresh ? ` · ${fresh} new ${fresh === 1 ? 'ally' : 'allies'}` : ''}`;
     this.refresh();
   }
-}
-
-/** SUMMON-SMOOTH: a portrait that takes its place once its sheet is decoded (off the page's own thread): a blank of its size stands in
- *  meanwhile. For what a draw builds before it is seen (the totals, hidden until the cards are turned): drawn at once, each was
- *  a sheet decoded on the page's thread in the frame the draw began in. */
-function portraitSoon(sheet: string, px: number): HTMLElement {
-  const blank = document.createElement('span');
-  blank.style.cssText = `display:inline-block;width:${px}px;height:${px}px;flex:none`;
-  void sheetDecoded(sheet).then(() => blank.replaceWith(portrait(sheet, px)));
-  return blank;
-}
-
-/** SUMMON-FLIP: how long a draw of shards only rests on its last turned card before the screen comes back. */
-const REST_MS = 700;
-
-/** SUMMON-FLIP: a new hero's card turned: a sealed gold face, who it is kept for its reveal. */
-function sealedFace(): HTMLElement {
-  const card = tarotBack();
-  card.classList.add('sealed');
-  card.querySelector('.tarotQ')!.textContent = '★';
-  return card;
-}
-
-/** SUMMON-FLIP: the words under a new hero's sealed card. */
-function sealedInfo(p: Pull): HTMLElement {
-  const info = document.createElement('div');
-  info.className = 'tarotInfo';
-  const name = document.createElement('b');
-  name.className = 'tarotName';
-  name.textContent = 'A new ally!';
-  const gain = document.createElement('em');
-  gain.className = 'tarotGain';
-  gain.textContent = p.lucky ? 'Lucky! Revealed next' : 'Revealed next';
-  info.append(name, gain);
-  return info;
-}
-
-/** A new hero's card in the spread once its reveal has played: its figure in the gold frame, its name and "Joined your company". */
-function joinedCard(m: Meta, p: Pull, px: number): HTMLElement {
-  const res = document.createElement('div');
-  res.className = `tarotResult joined up${p.lucky ? ' lucky' : ''}`;
-  res.dataset.kind = p.kind;
-  const turn = document.createElement('div');
-  turn.className = 'tarotTurn';
-  turn.setAttribute('aria-label', `${heroTitle(p.kind)}: joined your company`);
-  turn.append(heroCard(p.kind, px));
-  res.append(turn, pullInfo(m, p));
-  return res;
-}
-
-/** SUMMON-SHOW: the shard totals of a draw, a line a hero ("Ravi ×3: +3 shards, 9/15 to join"), shown once every card is turned. */
-function shardTotalsList(m: Meta, got: Pull[]): HTMLElement {
-  const box = document.createElement('div');
-  box.className = 'tarotTotals';
-  box.hidden = true;
-  const head = document.createElement('h3');
-  head.textContent = 'Replies received';
-  const list = document.createElement('ul');
-  for (const t of shardTotals(got)) {
-    const li = document.createElement('li');
-    const name = document.createElement('b');
-    name.textContent = `${heroName(t.kind)}${t.cards > 1 ? ` ×${t.cards}` : ''}`;
-    const what = document.createElement('span');
-    const parts: string[] = [];
-    if (t.unlock) parts.push(`+${pleas(t.unlock)}${t.joins ? '' : t.need ? ` · pleas received ${t.have}/${t.need}` : ''}`);
-    if (t.rank) {
-      const rank = rankOf(m, t.kind);
-      const to = RANK_SHARDS[rank];
-      parts.push(`+${oaths(t.rank)} · ${to ? `rank ${rank + 1}: ${m.shards[t.kind] ?? 0}/${to}` : 'top rank'}`);
-    }
-    if (t.crowns) parts.push(`+${t.crowns} crowns`);
-    what.textContent = parts.join(' · ');
-    li.append(portraitSoon(UNITS[t.kind].sheet, 28), name, what);
-    if (t.joins) {
-      const joins = document.createElement('em');
-      joins.textContent = 'joins!';
-      li.append(joins);
-    }
-    if (t.lucky) li.classList.add('lucky');
-    list.append(li);
-  }
-  box.append(head, list);
-  return box;
 }
 
 const small = (text: string): HTMLElement => {
