@@ -699,6 +699,9 @@ M = {
     'storm': flat('storm', (0.8, 0.8, 0.3), rough=0.3, emit=(1.0, 0.9, 0.2), power=0.9),
     'earth': flat('earth', (0.4, 0.6, 0.2), rough=0.4, emit=(0.4, 0.9, 0.2), power=0.9),
     'rune': flat('rune', (0.15, 0.35, 0.8), rough=0.3, emit=(0.2, 0.5, 1.0), power=0.9),
+    # (RAVENS 4: a raven's feathers, black with a blue sheen)
+    'raven': flat('raven', (0.012, 0.013, 0.02), rough=0.6),
+    'nest': noisy('nest', (0.30, 0.22, 0.12), (0.18, 0.13, 0.07), scale=5.0, detail=10, bumpy=0.7),
     'dark': masonry('dark', (0.20, 0.19, 0.22), (0.15, 0.14, 0.17), mortar=(0.42, 0.40, 0.44), scale=1.0),
 }
 
@@ -1857,56 +1860,107 @@ def g_heroes():
             ball(x, -2.5, 2.1, 0.22, M['gold'], sub=1)
             box(x + sx * 0.32, -2.55, 1.5, 0.08, 0.08, 1.3, M['gold'], bevel=0)
 
+def raven(x, y, z, rot=0.0, s=1.0, wings=0.0):
+    """RAVENS 4: a raven, perched (wings 0) or with its wings half open: a black body, a head, a heavy beak and a wedge of a tail, turned
+    to face `rot` (0 is south, towards the camera)."""
+    c, sn = math.cos(rot), math.sin(rot)
+    def at(dx, dy):
+        return x + dx * c - dy * sn, y + dx * sn + dy * c
+    bx, by = at(0, 0)
+    ball(bx, by, z + 0.32 * s, 0.26 * s, M['raven'], sub=1, sz=1.25)
+    hx, hy = at(0, -0.2 * s)
+    ball(hx, hy, z + 0.66 * s, 0.15 * s, M['raven'], sub=1)
+    bk = cone(*at(0, -0.36 * s), z + 0.62 * s, 0.07 * s, 0.22 * s, M['iron'], n=6)
+    bk.rotation_euler = (-math.pi / 2 + 0.3, 0, rot)
+    tl = ball(*at(0, 0.34 * s), z + 0.2 * s, 0.12 * s, M['raven'], sub=1)
+    tl.scale = (1.0, 2.0, 0.4)
+    tl.rotation_euler = (0.5, 0, rot)
+    if wings:
+        for sx in (-1, 1):
+            # (each wing a flattened ball: a thin box's faces rendered pale at this size)
+            w = ball(*at(sx * 0.42 * s, 0.05 * s), z + 0.48 * s, 0.16 * s, M['raven'], sub=1)
+            w.scale = (2.1, 1.1, 0.35)
+            w.rotation_euler = (0, sx * wings, rot)
+
 def g_sanctum():
-    """KEEP-MAP 5: the Summoning Sanctum on its spot west of the keep, the Hall of Heroes' twin across it: an eight-sided rotunda of pale
-    stone on a stepped dais under a green copper dome, its oculus loosing a pillar of blue light; pointed windows lit blue, a gilt door
-    under a gable, a ring of standing stones carved with glowing runes, and the summoning circle glowing on the flags before it."""
-    y0 = 1.8
-    # (the dais, stepped, and the flagged forecourt with its circle)
-    box(0, -2.0, 0, 10.4, 3.2, 0.12, M['flag'], bevel=0)
-    for k in range(3):
-        cyl(0, y0, k * 0.3, 5.2 - k * 0.5, 0.3, M['stone2'], n=8)
-    ring = cyl(0, -2.0, 0.12, 1.6, 0.04, M['rune'], n=32)
-    cyl(0, -2.0, 0.13, 1.25, 0.05, M['flag'], n=32)
-    for k in range(6):
-        a = k * math.pi / 3
-        box(math.cos(a) * 1.42, -2.0 + math.sin(a) * 0.95, 0.12, 0.3, 0.3, 0.06, M['rune'], rot=a, bevel=0)
-    # (the rotunda: eight walls, a cornice, the drum and the dome)
-    r, h = 3.6, 5.0
-    cyl(0, y0, 0.9, r, h, M['marble'], n=8)
-    cyl(0, y0, 0.9 + h, r + 0.3, 0.4, M['stone2'], n=8)
-    cyl(0, y0, 1.3 + h, r * 0.72, 1.2, M['marble'], n=16)
-    dome(0, y0, 2.5 + h, r * 0.72, M['copper'])
-    # (the oculus's pillar of light, rising out of the dome)
-    cyl(0, y0, 2.5 + h + r * 0.6, 0.5, 6.0, M['rune'], n=16)
-    for k in range(8):
-        a = -math.pi / 2 + (k - 3.5) * math.pi / 4
-        if abs(math.sin(a) + 1) < 0.05:
-            continue
-        fx, fy = math.cos(a) * r * 0.93, y0 + math.sin(a) * r * 0.93
-        if fy < y0:
-            # (a buttress between each pair of faces, a pinnacle on it)
-            box(fx, fy, 0.9, 0.5, 0.5, h + 0.6, M['stone2'], rot=a, bevel=0.03)
-            pinnacle(fx, fy, h + 1.5, 1.6)
-    for px in (-2.0, 2.0):
-        tracery(px, y0 - r * 0.92 - 0.05, 2.2, 0.7, 2.0, glass=M['rune'])
-    # (the porch: a gable over a gilt door)
-    fy = y0 - r - 0.3
-    box(0, fy + 0.3, 0.9, 2.4, 1.2, 4.2, M['marble'])
-    prism(0, fy + 0.3, 5.1, 2.4, 1.2, 1.4, M['copper'], rot=math.pi / 2, over=0.15)
-    carved_door(0, fy - 0.3, 1.4, 2.6, gilt=True)
-    box(0, fy - 0.35, 3.6, 0.9, 0.06, 0.9, M['rune'], bevel=0)
-    # (the standing stones in a ring round the dais, each with a glowing rune, and braziers burning blue at the steps)
-    for k in range(7):
-        a = math.pi + k * math.pi / 6 + math.pi / 12
-        if k in (2, 3, 4):
-            continue
-        x, y = math.cos(a) * 5.6, y0 + math.sin(a) * 4.6
-        box(x, y, 0, 0.8, 0.6, 2.6, M['stone'], rot=a, bevel=0.06)
-        box(x + math.cos(a) * 0.01, y - 0.32, 1.4, 0.3, 0.06, 0.6, M['rune'], rot=a, bevel=0)
+    """RAVENS 4: the Rookery (the Summoning Sanctum's site, west of the keep, the Hall of Heroes' twin): a tall square rook tower of dark
+    stone with buttressed corners, rising in three stages to an open timber loft lit by lanterns under a steep slate cap and a gilt
+    weathervane raven; rows of nesting holes and corbelled ledges with nests on its faces, perches jutting out with ravens on them, black
+    banners with a gilt raven's lozenge, the keeper's lodge at its foot under slate, a lantern-hung gate, and the ravens circling above
+    (the map's life, `ravens`). One level, so one look; square, dark and roosting where the Mage Tower is round, pale and blue."""
+    y0 = 2.0
+    box(0, -1.6, 0, 9.6, 3.0, 0.12, M['flag'], bevel=0)
+    # (the keeper's lodge at the tower's foot, west, under slate)
+    box(-3.6, y0 + 0.6, 0, 3.6, 4.2, 3.2, M['stone'])
+    prism(-3.6, y0 + 0.6, 3.2, 3.6, 4.2, 1.8, M['slate'], over=0.3)
+    windows(-3.6, y0 + 0.6 - 2.1, 1.2, 2.0, 2, h=1.0, ww=0.5)
+    chimney(-4.6, y0 + 1.6, 3.6, 2.4)
+    # (the tower: three stages, each a little narrower, with a string course between)
+    w0, H = 4.6, 15.0
+    stages = [(w0, 0.0, 6.0), (w0 - 0.5, 6.0, 5.0), (w0 - 0.9, 11.0, 4.0)]
+    for k, (w, z, h) in enumerate(stages):
+        box(0, y0, z, w, w, h, M['dark'] if k else M['stone2'])
+        box(0, y0, z + h - 0.25, w + 0.3, w + 0.3, 0.3, M['stone2'], bevel=0)
+    # (buttresses at the corners, stepped)
     for sx in (-1, 1):
-        brazier(sx * 1.9, fy - 1.0, 1.3, M['rune'])
-        pennant(sx * 3.4, y0 - 1.6, h + 1.2)
+        for sy in (-1, 1):
+            box(sx * (w0 / 2 + 0.1), y0 + sy * (w0 / 2 + 0.1), 0, 0.9, 0.9, 7.5, M['stone'], bevel=0.03)
+            pinnacle(sx * (w0 / 2 + 0.1), y0 + sy * (w0 / 2 + 0.1), 7.5, 1.6)
+    fy = y0 - w0 / 2
+    carved_door(0, fy, 1.4, 2.6)
+    for sx in (-1, 1):
+        cyl(sx * 1.2, fy - 0.4, 0, 0.07, 2.3, M['iron'], n=6)
+        box(sx * 1.2, fy - 0.4, 2.3, 0.32, 0.32, 0.42, M['fire'], bevel=0)
+    # (the nesting holes: rows of dark openings with a sill each, on the south and east faces of the middle stage)
+    for face, (fx0, fy0, rot) in enumerate([(0, y0 - (w0 - 0.5) / 2 - 0.02, 0.0), ((w0 - 0.5) / 2 + 0.02, y0, math.pi / 2)]):
+        for r in range(3):
+            for i in range(4):
+                off = -1.35 + i * 0.9
+                x = fx0 + (off if face == 0 else 0)
+                y = fy0 + (0 if face == 0 else off)
+                z = 6.6 + r * 1.35
+                box(x, y, z, 0.42, 0.42, 0.5, M['slit'], rot=rot, bevel=0)
+                box(x, y + (-0.12 if face == 0 else 0), z - 0.08, 0.6, 0.3, 0.08, M['stone2'], rot=rot, bevel=0)
+    # (tracery on the lower stage, and the corbelled ledges with their nests, a raven on some)
+    tracery(0, fy, 3.4, 0.7, 1.8)
+    for k, (lx, ly, lz) in enumerate([(-1.4, fy - 0.35, 5.6), (1.4, fy - 0.35, 5.6), (w0 / 2 + 0.35, y0 - 1.0, 10.6), (-(w0 - 0.5) / 2 - 0.35, y0 + 0.6, 10.6)]):
+        box(lx, ly, lz - 0.3, 1.1, 0.8, 0.3, M['stone2'], bevel=0)
+        cyl(lx, ly, lz, 0.4, 0.2, M['nest'], n=10)
+        if k % 2 == 0:
+            raven(lx, ly, lz + 0.15, rot=0.3 * (k - 1), s=1.4)
+    # (the perches: timber poles jutting from the top stage, ravens on them)
+    for k, (dx, dy, rot) in enumerate([(-1, 0, 0.0), (1, 0, 0.0), (0, -1, math.pi / 2)]):
+        L = 1.8
+        px = dx * ((w0 - 0.9) / 2 + L / 2)
+        py = y0 + dy * ((w0 - 0.9) / 2 + L / 2)
+        box(px, py, 13.2, L if dy == 0 else 0.16, 0.16 if dy == 0 else L, 0.16, M['timber'], bevel=0)
+        raven(px + dx * 0.6, py + dy * 0.6, 13.36, rot=dx * 0.6, s=1.5, wings=0.5 if k == 1 else 0.0)
+    # (the loft: open timber posts on the top, lanterns inside, the steep slate cap and the weathervane)
+    lw = w0 - 0.9
+    box(0, y0, 15.0, lw + 0.4, lw + 0.4, 0.25, M['timber'], bevel=0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box(sx * lw / 2, y0 + sy * lw / 2, 15.25, 0.28, 0.28, 2.0, M['timber'], bevel=0)
+    box(0, y0, 15.25, lw - 0.6, lw - 0.6, 1.9, M['window'], bevel=0)
+    for sx in (-1, 1):
+        box(sx * 0.7, y0 - lw / 2 + 0.3, 16.0, 0.3, 0.3, 0.4, M['fire'], bevel=0)
+    box(0, y0, 17.25, lw + 0.6, lw + 0.6, 0.25, M['timber'], bevel=0)
+    pyramid(0, y0, 17.5, lw + 0.8, lw + 0.8, 5.0, M['slate'])
+    cyl(0, y0, 22.5, 0.05, 1.2, M['iron'], n=6)
+    raven(0, y0, 23.6, rot=0.6, s=1.8, wings=0.4)
+    for k in range(4):
+        # (gilt crests on the cap's corners)
+        a = math.pi / 4 + k * math.pi / 2
+        ball(math.cos(a) * (lw / 2 + 0.3), y0 + math.sin(a) * (lw / 2 + 0.3), 17.6, 0.2, M['gold'], sub=1)
+    # (black banners with a gilt lozenge, hung from the top stage's course, and a pennant)
+    for sx in (-1, 1):
+        heraldry(sx * 1.55, fy - 0.05, 5.6, h=2.4, w=0.8, field=M['raven'])
+    pennant(-3.6, y0 + 0.6, 5.0)
+    # (where the ravens circle, recorded for the map's life)
+    FX.append(('ravens', 0, y0, 25.5))
+    # (two ravens on the forecourt, pecking)
+    raven(2.6, -2.2, 0.1, rot=-0.8, s=1.4)
+    raven(3.6, -1.4, 0.1, rot=2.2, s=1.4)
 
 def g_shrine():
     """KEEP-MAP 5: the Eidolon Shrine, on a plot: an open gothic canopy of dark stone on four clustered piers, its pointed arches under a
@@ -2758,7 +2812,8 @@ def works():
     box(-4.0, 4.0, 9.6, 4.4, 0.2, 0.2, M['timber'])
 job('plot-works', works)
 job('heroes-hall', lambda: (catcher(), g_heroes()))
-# (KEEP-MAP 5: the Summoning Sanctum on its spot west of the keep, and the Eidolon Shrine's one look on a plot)
+# (KEEP-MAP 5: the Summoning Sanctum on its spot west of the keep, and the Eidolon Shrine's one look on a plot; RAVENS 4: the Sanctum is
+#  the Rookery now, its raven tower drawn by g_sanctum under the same key)
 job('sanctum', lambda: (catcher(), g_sanctum()))
 job('b-shrine-0', lambda: (catcher(), g_shrine()))
 

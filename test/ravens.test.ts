@@ -107,3 +107,29 @@ test('the stages follow the pleas received; a lost raven is a line over a land, 
   // (flavour only: nothing in the sim reads the letters)
   for (const f of files('src/sim')) assert.ok(!readFileSync(f, 'utf8').includes('ravenLetters'), f);
 });
+
+test('the shared names the stages build on: regions on the map, tokens, open letters, the hand-off', async () => {
+  const { REGION_ON_MAP, regionAt, heroRegion, tokenFile, lettersOpen, ARRIVALS_KEY } = await import('../src/ravenShared');
+  const { MAP } = await import('../src/warTableRules');
+  const { STATUES_KEY } = await import('../src/heroStatueRules');
+  // every land has a region, on the map's parchment, and no two share a spot
+  const seen = new Set<string>();
+  for (const land of Object.keys(LOST_OVER) as (keyof typeof REGION_ON_MAP)[]) {
+    assert.ok(REGION_ON_MAP[land], land);
+    const [x, y] = regionAt(land);
+    assert.ok(x >= MAP.x && x <= MAP.x + MAP.w && y >= MAP.y && y <= MAP.y + MAP.h, `${land} on the map`);
+    const k = `${Math.round(x)},${Math.round(y)}`;
+    assert.ok(!seen.has(k), land);
+    seen.add(k);
+  }
+  for (const kind of ALL_HEROES) {
+    assert.deepEqual(heroRegion(kind), regionAt(HERO_LETTERS[kind].land));
+    assert.equal(tokenFile(kind), `ravens/tokens/${kind}.webp`);
+  }
+  assert.deepEqual(lettersOpen(0, 10, false), ['ignored']);
+  assert.deepEqual(lettersOpen(3, 10, false), ['ignored', 'read']);
+  assert.deepEqual(lettersOpen(5, 10, false), ['ignored', 'read', 'considering']);
+  assert.deepEqual(lettersOpen(0, 10, true), [...LETTER_STAGES]);
+  // the walk-in reads the statues' old key, so an old save's reveals are not played again
+  assert.equal(ARRIVALS_KEY, STATUES_KEY);
+});

@@ -14,6 +14,7 @@ import { gateOffered, gateOfSite } from './sim/castleGates';
 import {
   C, FIXED_AT, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
+  ravenFlock,
 } from './keepMapRules';
 import { FrameGate } from './coolRules';
 import { saverOn, settings } from './settings';
@@ -1253,6 +1254,20 @@ export class KeepMapView {
         g.drawImage(this.glow(), u - r, v - r * 0.8, r * 2, r * 1.6);
         g.globalAlpha = 1;
         g.globalCompositeOperation = 'source-over';
+      } else if (kind === 'ravens') {
+        // (RAVENS 4: the Rookery's ravens circling over its tower, small black birds with beating wings)
+        g.strokeStyle = this.night ? 'rgba(8,8,14,.9)' : 'rgba(14,14,20,.92)';
+        g.lineWidth = 1.4;
+        g.lineCap = 'round';
+        for (const b of ravenFlock(t, u, v, this.reduced)) {
+          const lift = b.flap * 2.6;
+          g.beginPath();
+          g.moveTo(b.x - 4.5, b.y - lift);
+          g.quadraticCurveTo(b.x - 1.5, b.y - lift * 0.3 - 1, b.x, b.y);
+          g.quadraticCurveTo(b.x + 1.5, b.y - lift * 0.3 - 1, b.x + 4.5, b.y - lift);
+          g.stroke();
+        }
+        g.lineCap = 'butt';
       } else if (kind === 'wheel') {
         const a = t / 900;
         g.strokeStyle = 'rgba(40,26,14,.8)';

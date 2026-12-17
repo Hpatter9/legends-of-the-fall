@@ -416,10 +416,11 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     for (const c of controls) assert.ok(low.y >= c.y + c.h, 'under each control, covering none');
     assert.ok(low.y >= view.h * 0.62);
   });
-  it('a lone summoned card says to tap it, and the line goes as it turns', () => {
+  it('a lone raven needs no tap: its flight plays through by itself (RAVENS 2: the lone card that waited for one is gone)', () => {
     const src = readFileSync('src/gacha.ts', 'utf8');
-    assert.match(src, /got\.length === 1\)[\s\S]{0,120}tarotTap[\s\S]{0,80}Tap the card to turn it/);
-    assert.match(src, /classList\.add\('up'\);\s*box\.querySelector\('\.tarotTap'\)\?\.remove\(\)/);
+    assert.match(src, /this\.flight = new RookeryFlight\(box, this\.meta, got, \{/);
+    assert.match(src, /onDone: \(\) => \{[\s\S]*?void this\.playJoins\(got, batch\)/);
+    assert.doesNotMatch(src, /tarotTap/);
   });
   it('spells that come mid-run (the Mage Tower raised) rebuild the fan, so the book replaces the lone crown', () => {
     assert.match(readFileSync('src/spellFan.ts', 'utf8'), /stale\(\): boolean \{\s*return this\.host\.spells\(\)\.join\(\) !== this\.ids\.join\(\);/);

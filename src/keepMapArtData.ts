@@ -213,12 +213,12 @@ export const KEEP_ART: Readonly<Record<string, readonly [number, number, number,
   'town-dusk': [0.0, 0.0, 1024.0, 1536.0],
   'town': [0.0, 0.0, 1024.0, 1536.0],
   'b-shrine-0': [465.33, 704.0, 108.44, 133.33],
-  'sanctum': [458.67, 706.67, 113.33, 134.22],
+  'sanctum': [460.0, 662.22, 133.78, 192.0],
   'b-shrine-0-dusk': [465.33, 703.56, 108.44, 133.78],
-  'sanctum-dusk': [458.67, 706.67, 113.33, 134.22],
+  'sanctum-dusk': [460.0, 662.22, 133.78, 191.56],
 };
 /** Where the life is on each picture (world px, as rendered): flags in the wind, chimney smoke, fires, the mill's wheel. */
-export type KeepFx = readonly [kind: 'flag' | 'smoke' | 'fire' | 'wheel', u: number, v: number];
+export type KeepFx = readonly [kind: 'flag' | 'smoke' | 'fire' | 'wheel' | 'ravens', u: number, v: number];
 export const KEEP_FX: Readonly<Record<string, readonly KeepFx[]>> = {
   'b-armoury-0': [['smoke', 507.6, 754.6]],
   'b-armoury-1': [['smoke', 523.1, 751.6], ['fire', 502.4, 798.7], ['fire', 521.6, 798.7], ['fire', 501.6, 796.5]],
@@ -266,7 +266,7 @@ export const KEEP_FX: Readonly<Record<string, readonly KeepFx[]>> = {
   'tower': [['flag', 512.0, 725.7]],
   'b-hall-3': [['fire', 465.6, 825.8], ['fire', 558.4, 825.8]],
   'b-shrine-0': [['fire', 478.9, 766.5], ['fire', 499.2, 806.2], ['fire', 524.8, 806.2]],
-  'sanctum': [['flag', 484.8, 760.1], ['flag', 539.2, 760.1]],
+  'sanctum': [['smoke', 475.2, 747.5], ['fire', 502.4, 792.1], ['fire', 521.6, 792.1], ['fire', 506.4, 721.8], ['fire', 517.6, 721.8], ['flag', 483.2, 749.9], ['ravens', 512.0, 669.9]],
   'b-mageTower-1': [['fire', 501.6, 815.4], ['fire', 522.4, 815.4]],
   'b-mageTower-2': [['fire', 501.6, 816.6], ['fire', 522.4, 816.6]],
   'b-mageTower-3': [['fire', 501.6, 817.7], ['fire', 522.4, 817.7]],

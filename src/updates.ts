@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.775.0',
+    date: '2026-12-17',
+    title: 'The Rookery',
+    notes: ['Summoning is now the Rookery: seal the king\'s plea, send your ravens across the map and read each hero\'s reply as they come home.', 'A hero who answers rides for the keep and walks in to join you. Now and then a raven is lost on the way, though no plea is.', 'The Summoning Sanctum is now the Rookery, a dark raven tower on the Castle map, and ravens have their own icon.'],
+  },
+  {
     version: '0.774.0',
     date: '2026-12-17',
     title: 'Ready for Google Play',

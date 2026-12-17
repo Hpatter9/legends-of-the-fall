@@ -5,7 +5,7 @@
 // close, the music ducked while it shows, and with reduced motion a calm fade with no walk.
 
 import { UNITS } from './sim/units';
-import { heroTitle } from './sim/heroNames';
+import { heroName, heroTitle } from './sim/heroNames';
 import { saveMeta, type Meta } from './sim/meta';
 import { markHeroSeen } from './sim/heroesSeen';
 import { traitsOf, TRAITS } from './sim/traits';
@@ -20,6 +20,7 @@ import overlookUrl from './art/camp/overlook.png';
 import { openScreen } from './screens';
 import { toolHook } from './toolHooks';
 import { answersCall } from './ravenWords';
+import { letterOf } from './ravenLetters';
 
 /** The arrival's beats (ms): the deed and the road, the hero walking in, the hero arriving (its art, one strike), the plate. */
 export const ARRIVAL_BEATS = [0, 600, 2300, 3100] as const;
@@ -35,9 +36,31 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** RAVENS stage 2: a hero who answered the Rookery's ravens arrives here too: its raven comes home with its token and its last reply
+ *  in place of the deed, then the same walk in by the campfire. */
+export interface RavenHome {
+  lucky?: boolean;
+  /** The token its raven carries (`heroToken`, a stand-in until stage 4's). */
+  token: HTMLElement;
+}
+
+/** SUMMON-SMOOTH: an arrival stands in the reveals' own holder on the body (`#revealHost`, made once), so one opening and closing puts
+ *  nothing on the body and takes nothing off it; the body says a reveal is up by its class `revealUp`. */
+function revealHost(): HTMLElement {
+  let host = document.getElementById('revealHost');
+  if (!host) {
+    host = el('div');
+    host.id = 'revealHost';
+    host.style.display = 'contents';
+    document.body.append(host);
+  }
+  return host;
+}
+
 /** An earned hero's first reveal, full screen. Resolves when it is closed (and the hero is marked seen). `hold` (the screenshot
- *  tools) stops the scene at a beat. */
-export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3 | 4 } = {}): Promise<void> {
+ *  tools) stops the scene at a beat. `raven`: a hero who answered the ravens (its token and reply at the top). `onward` (a hero of a
+ *  draw with another still to come) closes it by itself that long after the hero is in full view. */
+export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3 | 4; raven?: RavenHome; onward?: number } = {}): Promise<void> {
   const def = UNITS[kind];
   const reduced = reducedMotion();
   const colour = hex(auraOf(kind).colour);
@@ -48,9 +71,14 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
   root.setAttribute('aria-label', answersCall(heroTitle(kind)));
   root.style.setProperty('--cls', colour);
   root.style.backgroundImage = `linear-gradient(#020805aa, #02080522 34%, #02080511 55%, #020906f0 92%), url("${overlookUrl}")`;
-  const deed = el('div', 'eaDeed');
-  deed.append(el('small', '', 'A deed done'), el('b', '', deedLine(kind) ?? 'Earned in the field'));
-  const lead = el('p', 'eaLead', 'Word of the deed has reached the road…');
+  const raven = opts.raven;
+  const deed = el('div', `eaDeed${raven ? ' raven' : ''}`);
+  if (raven) {
+    // (the raven home with the hero's token, and its reply: "I come…")
+    const reply = letterOf(kind, 'coming');
+    deed.append(raven.token, el('small', '', raven.lucky ? 'A lucky raven returns' : 'A raven returns'), el('b', '', reply ? `“${reply}”` : answersCall(heroTitle(kind))));
+  } else deed.append(el('small', '', 'A deed done'), el('b', '', deedLine(kind) ?? 'Earned in the field'));
+  const lead = el('p', 'eaLead', raven ? `${heroName(kind)} rides for the keep…` : 'Word of the deed has reached the road…');
   const stage = el('div', 'eaStage');
   const light = el('div', 'eaLight');
   const artwork = heroArtwork(kind, true);
@@ -64,12 +92,13 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
   stage.append(light, artwork, dust, walker);
   const plate = el('div', 'eaPlate');
   // (the name with its title under it, and the calling, as the summoning's plate has them: BENCH-TITLES)
-  plate.append(el('small', 'eaKicker', 'Word of your deeds reached them'), titleLine(kind, 'h3', '', true), el('span', 'eaTitle', [def.name, title].filter(Boolean).join(' · ')), el('p', 'eaRole', def.role), el('span', 'eaJoin', 'Answers your call'));
+  plate.append(el('small', 'eaKicker', raven ? (raven.lucky ? 'A lucky raven' : 'Your plea is answered') : 'Word of your deeds reached them'), titleLine(kind, 'h3', '', true), el('span', 'eaTitle', [def.name, title].filter(Boolean).join(' · ')), el('p', 'eaRole', def.role), el('span', 'eaJoin', 'Answers your call'));
   const hint = el('small', 'eaHint', 'Tap to skip');
   root.append(deed, lead, stage, plate, hint);
   // (CLOSE-SCREENS: a moment, laid over whatever is up; it is the player's to dismiss)
   const leave = openScreen('earned', () => undefined, { kind: 'moment' });
-  document.body.append(root);
+  revealHost().append(root);
+  document.body.classList.add('revealUp');
   duck(true, 'reveal');
   let at = performance.now();
   const set = (n: number) => {
@@ -93,24 +122,38 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
     }, beats[n - 1]));
   }
   return new Promise((done) => {
-    root.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      // (the first moments of the scene, and of its last beat, let a tap go: a double tap cannot skip the hero)
-      if (performance.now() - at < SKIP_GUARD_MS) return;
-      if (root.dataset.stage !== '4') {
-        timers.forEach((t) => window.clearTimeout(t));
-        root.classList.add('skipped');
-        set(4);
-        return;
-      }
+    let closed = false;
+    const close = (): void => {
+      if (closed) return;
+      closed = true;
       timers.forEach((t) => window.clearTimeout(t));
       markHeroSeen(meta, kind);
       saveMeta(meta);
       duck(false, 'reveal');
       showcase.stop();
       root.remove();
+      if (!revealHost().childElementCount) document.body.classList.remove('revealUp');
       leave();
       done();
+    };
+    // (a hero of a draw with another still to come goes on by itself once it has been seen in full)
+    const onward = (): void => {
+      if (opts.onward !== undefined && !opts.hold) timers.push(window.setTimeout(close, opts.onward));
+    };
+    if (opts.onward !== undefined && !opts.hold) timers.push(window.setTimeout(onward, beats[3]));
+    root.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      // (the first moments of the scene, and of its last beat, let a tap go: a double tap cannot skip the hero)
+      if (performance.now() - at < SKIP_GUARD_MS) return;
+      if (root.dataset.stage !== '4') {
+        timers.forEach((t) => window.clearTimeout(t));
+        timers.length = 0;
+        root.classList.add('skipped');
+        set(4);
+        onward();
+        return;
+      }
+      close();
     });
   });
 }
@@ -123,6 +166,10 @@ const css = `
 .earnedArrival .eaDeed small { display: block; font: 700 10px var(--display); letter-spacing: 3px; text-transform: uppercase; color: #e6ca87; }
 .earnedArrival .eaDeed b { display: block; margin-top: 5px; font: 700 15px/1.25 var(--display); color: #fff0c4; text-wrap: balance; text-shadow: 0 1px 0 #000; }
 .earnedArrival .eaDeed b::first-letter { text-transform: uppercase; }
+.earnedArrival .eaDeed.raven { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; }
+.earnedArrival .eaDeed.raven .rkToken { grid-row: span 2; animation: eaToken .9s cubic-bezier(.16,1,.3,1) both; }
+.earnedArrival .eaDeed.raven b { font: italic 600 13.5px/1.3 var(--body); margin-top: 3px; }
+@keyframes eaToken { from { opacity: 0; transform: translateY(-40px) scale(.4) rotate(-30deg); } to { opacity: 1; transform: none; } }
 @keyframes eaDrop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 .earnedArrival .eaLead { position: absolute; top: 24%; z-index: 3; margin: 0; padding: 0 24px; text-align: center; font: italic 700 17px var(--display); color: #f0dfb4; text-shadow: 0 2px 6px #000; transition: opacity .4s; }
 .earnedArrival .eaStage { position: absolute; top: 14%; bottom: 25%; width: min(100%, 440px); display: grid; place-items: center; }

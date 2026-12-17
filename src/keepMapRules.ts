@@ -336,3 +336,18 @@ export const mapFps = (gesture: boolean, saver: boolean): number => (gesture && 
 export const mapRes = (dpr: number, saver: boolean): number => Math.max(1, Math.min(Number.isFinite(dpr) && dpr > 0 ? dpr : 1, saver ? 1.5 : 2));
 /** How many heroes walk the streets at once. */
 export const walkersFor = (saver: boolean): number => (saver ? 8 : 16);
+
+/** RAVENS 4: the Rookery's ravens circling over its tower (the map's life, `ravens` in `KEEP_FX`): `RAVEN_FLOCK` birds on a wide, flat
+ *  loop round the point, each at its own place and height on it, wings beating. Where each is at a time (ms), and how far its wings are
+ *  raised (−1 down to 1 up); with motion reduced they hold still where they are at time 0. */
+export const RAVEN_FLOCK = 4;
+export function ravenFlock(t: number, u: number, v: number, reduced = false): { x: number; y: number; flap: number; dir: number }[] {
+  const at = reduced ? 0 : t;
+  const out: { x: number; y: number; flap: number; dir: number }[] = [];
+  for (let k = 0; k < RAVEN_FLOCK; k++) {
+    const a = at / (5200 + k * 700) + (k * Math.PI * 2) / RAVEN_FLOCK;
+    const r = 16 + (k % 2) * 7;
+    out.push({ x: u + Math.cos(a) * r, y: v + Math.sin(a) * r * 0.38 - (k % 3) * 4, flap: Math.sin(at / (150 + k * 20) + k), dir: -Math.sin(a) >= 0 ? 1 : -1 });
+  }
+  return out;
+}

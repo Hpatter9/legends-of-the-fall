@@ -2,6 +2,7 @@
 // Artwork and controls only; recruiting and saving remain in the gacha.
 
 import { openOdds } from './oddsView';
+import { warmRookery } from './rookeryView';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { titleLine } from './heroTitleView';
 import { stoneCost, stonesOf, type Meta, type Pull } from './sim/meta';
@@ -19,7 +20,6 @@ import { LifePainter } from './render/ambientPaint';
 import { SCENE_LIFE } from './render/ambientScenes';
 import sanctumUrl from './art/hall/sanctum.png';
 import { summoner } from './summoner';
-import { loadSummonFx } from './summonFx';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import lightPillarUrl from './art/hall/fx_light-pillar.png';
 import { toolHook } from './toolHooks';
@@ -462,8 +462,9 @@ export class SummoningHall {
   /** Start drawing (the tab is showing); resolves once the room is drawn and moving. */
   start(): Promise<void> {
     this.running = true;
-    // (SUMMON-SHOW: the summoning show's sheets begin to load as the sanctum opens, off the page's own thread)
-    void loadSummonFx();
+    // (RAVENS stage 2: the summoning show's sheets are no longer loaded here: a draw is the Rookery's flight, and its pictures (the map,
+    // the keep, the seal) are fetched and decoded as the Rookery opens, so the first draw does not decode the map as it starts)
+    if (this.meta) warmRookery(this.meta);
     if (this.raf || document.hidden) return Promise.resolve();
     return loadArt().then(() => {
       if (!this.running || this.raf) return;
