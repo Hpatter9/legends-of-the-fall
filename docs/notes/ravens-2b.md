@@ -16,7 +16,9 @@ flight, in its own art (`src/art/starfall/burst.webp`):
 It is looks only, as before, and reduced motion drops the bursts and the trail. `src/rookeryView.ts`, `src/earnedArrival.ts` and
 `src/starfall.ts` hold it. The shop's line for it now reads "The ravens' stars and bursts in violet and gold".
 
-`STARFALL=1 node tools/ravens/rookery.mjs` takes the shots with it worn (`docs/samples/ravens-2/*-starfall-*.jpg`). It fails if the
+`test/ravens-starfall.test.ts` holds that the flight reads the entitlement: Starfall is worn only while `starfall_summons` is held and
+it is chosen, every burst on the flight and the arrival sits behind that one check, and the product no longer promises the cards.
+`node tools/ravens/rookery.mjs` takes the shots with it off; `STARFALL=1 node tools/ravens/rookery.mjs` takes the shots with it worn (`docs/samples/ravens-2/*-starfall-*.jpg`). It fails if the
 flight does not wear it or the seal has no burst.
 
 ## What went
