@@ -4,7 +4,8 @@ paintings. Each film is a few shots; each shot builds its own scene and moves ev
 Run (tools/eidolon-film/make.sh does all of it):
   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json python3 tools/eidolon-film/film.py <film> <out dir>
     film     askel-prologue | askel-trial | askel-binding
-    FRAMES=0,30,60   only those frames of the film (a look); STEP=6 every sixth; W=360 H=640 a quick small look; SAMPLES=8
+    FRAMES=0,30,60   only those frames of the film (a look); STEP=6 every sixth; W=360 H=640 a quick small look; SAMPLES=8;
+    RESUME=1 keeps the frames already rendered
 The frames land in <out dir>/<film>/f0000.png ...; post.py then grades them, lays the captions and finishes the film with ffmpeg.
 """
 import math, os, sys
@@ -119,7 +120,7 @@ def summoner(t, sc):
         aim(cam, (0.4 + math.sin(a) * r, 6.0 - math.cos(a) * r, -1.6 + 0.3 * k), (0.4, 6.0, -1.4))
         cam.data.dof.focus_distance = r
         tick_cracks(floor.data.materials[0], seg(t, 1.5, 5.0), reach=3.0, bright=10)
-        under.data.energy = 2500 * seg(t, 2.0, 5.0)
+        under.data.energy = 700 * seg(t, 2.0, 5.0)
         b1.update(t)
         b2.update(t + 0.7)
         tick_volume(mist.data.materials[0], t)
@@ -145,7 +146,7 @@ def rise(t, sc):
         k = ease(t / 6.0)
         burst = seg(t, 1.4, 2.4)
         s = shake(t, 0.06 * seg(t, 1.2, 1.6) * (1 - seg(t, 3.5, 5)))
-        aim(cam, (s[0], lerp(-4.0, -1.5, k), lerp(-3.6, -2.6, k) + s[2]), (0, 8, lerp(-1.5, 1.6, ease(seg(t, 1.5, 5.5)))))
+        aim(cam, (s[0], lerp(-5.0, -2.5, k), lerp(-2.2, -1.4, k) + s[2]), (0, 8, lerp(-2.6, 1.4, ease(seg(t, 1.5, 5.5)))))
         tick_cracks(floor.data.materials[0], 0.4 + 0.6 * seg(t, 0, 1.6), reach=6.0, bright=14)
         rise_k = ease(seg(t, 1.6, 4.4))
         hound.location.z = lerp(-12.0, -4.6, rise_k) + 7.5 / 2
@@ -164,8 +165,8 @@ def kennels(t, sc):
     """The Kennel Fires 1 (5 s): dusk over the autumn hills, the old kennels on the ridge still burning after three hundred years; fires
     along the hill, smoke rolling up into a red sky; the camera trucking slowly along the ridge."""
     reset(world_colour=(0.01, 0.004, 0.002), fog=0.006, fog_colour=(0.7, 0.36, 0.2))
-    backdrop('autumn', 'autumn', 34, (0, 36, 8.0), emit=0.6, tint=(1.0, 0.6, 0.45))
-    ground = floor_plane('ground', crack_mat('ground', colour=(0.02, 0.014, 0.01), scale=3.0, glow=(1.0, 0.3, 0.04), seam=0.03), y=14)
+    backdrop('autumn', 'autumn', 46, (0, 40, 6.0), emit=0.6, tint=(1.0, 0.6, 0.45))
+    ground = floor_plane('ground', crack_mat('ground', colour=(0.012, 0.009, 0.007), scale=3.0, glow=(1.0, 0.3, 0.04), seam=0.03, rough=0.95), y=14)
     tick_cracks(ground.data.materials[0], 1.0, reach=9.0, bright=5)
     fires = [Fire(f'k{i}', (x, y, -4.5), w=w, h=w * 1.7, cards=4, energy=2600, seed=i * 3.1) for i, (x, y, w) in enumerate([(-5.5, 13, 4.0), (-1.8, 17, 5.0), (2.6, 11.5, 3.6), (6.4, 15, 4.6), (0.4, 8.5, 2.2), (-8.5, 18, 3.2), (9.0, 19, 3.6)])]
     # (the kennels' black timbers, standing in the fires: a few charred posts and a fallen beam)
@@ -175,13 +176,13 @@ def kennels(t, sc):
         post.scale = (0.28, 0.28, h)
         post.rotation_euler = (0, tilt, 0)
     smoke = volume_box('smoke', (24, 14, 16), (0, 16, 5), volume_mat('smoke', 'smoke', density=0.7, colour=(0.09, 0.06, 0.05), scale=1.1, rise=0.5))
-    haze = volume_box('haze', (26, 20, 3), (0, 12, -3.6), volume_mat('haze', 'fog', density=0.15, colour=(0.8, 0.45, 0.3), scale=1.0, rise=0.03))
+    haze = volume_box('haze', (26, 20, 3), (0, 12, -3.6), volume_mat('haze', 'fog', density=0.05, colour=(0.6, 0.32, 0.2), scale=1.0, rise=0.03))
     emb = Embers('emb', 110, (-9, 6, -4.5), (9, 22, 9), size=0.05, colour=(1.0, 0.35, 0.05), strength=16, speed=0.8, seed=4)
     cam = camera(lens=18, fstop=4.0, focus=18)
 
     def at(t):
         k = ease(t / 5.0)
-        aim(cam, (lerp(-2.5, 2.5, k), lerp(-6.0, -4.5, k), -3.4), (lerp(-1.0, 1.0, k), 20, 1.6))
+        aim(cam, (lerp(-2.5, 2.5, k), lerp(-6.0, -4.5, k), -3.6), (lerp(-1.0, 1.0, k), 20, 0.4))
         for i, f in enumerate(fires):
             f.update(t + i * 0.9)
         tick_volume(smoke.data.materials[0], t, drift=(0.15, 0))
@@ -194,8 +195,8 @@ def ashmane(t, sc):
     """The Kennel Fires 2 (5 s): out of the smoke the Ash-Mane walks into the firelight, the fires behind him rimming him red, and stops
     to claim the kennel; the camera low, pushing in on him."""
     reset(world_colour=(0.01, 0.004, 0.002), fog=0.006, fog_colour=(0.7, 0.36, 0.2))
-    backdrop('autumn', 'autumn', 34, (0, 36, 8.0), emit=0.22, tint=(1.0, 0.5, 0.38))
-    ground = floor_plane('ground', crack_mat('ground', colour=(0.02, 0.014, 0.01), scale=3.0, glow=(1.0, 0.3, 0.04), seam=0.03), y=14)
+    backdrop('autumn', 'autumn', 46, (0, 40, 6.0), emit=0.24, tint=(1.0, 0.5, 0.38))
+    ground = floor_plane('ground', crack_mat('ground', colour=(0.012, 0.009, 0.007), scale=3.0, glow=(1.0, 0.3, 0.04), seam=0.03, rough=0.95), y=14)
     tick_cracks(ground.data.materials[0], 1.0, reach=9.0, bright=5)
     fires = [Fire(f'k{i}', (x, y, -4.5), w=w, h=w * 1.8, energy=2600, seed=i * 2.3) for i, (x, y, w) in enumerate([(-4.5, 12, 2.6), (4.2, 13, 3.0), (0.3, 17, 3.4)])]
     wolf, wm = figure('ashmane', 'ashmane', 6.4, (0, 10.5, -4.5), emit=0.05)
@@ -211,7 +212,7 @@ def ashmane(t, sc):
         wolf.location.z = -4.5 + 3.2 + abs(math.sin(walk * math.pi * 3)) * 0.12 * (1 - walk)
         set_emit(wm, lerp(0.04, 0.32, walk))
         key.data.energy = 1500 * walk
-        aim(cam, (0.3, lerp(-6.5, -3.5, k), lerp(-3.6, -3.2, k)), (0, 8, lerp(-0.6, 0.4, k)))
+        aim(cam, (0.3, lerp(-6.5, -3.5, k), lerp(-3.9, -3.6, k)), (0, 8, lerp(0.2, 1.2, k)))
         cam.data.dof.focus_distance = wolf.location.y - cam.location.y
         for i, f in enumerate(fires):
             f.update(t + i * 1.1)
@@ -360,6 +361,8 @@ def bound(t, sc):
     return at, 6.5
 
 
+SECONDS = {'sanctum': 5.0, 'summoner': 5.0, 'rise': 6.0, 'kennels': 5.0, 'ashmane': 5.0, 'collar': 4.0, 'pieces': 5.0, 'circle': 4.5, 'bound': 6.5}
+
 FILMS = {
     'askel-prologue': [sanctum, summoner, rise],
     'askel-trial': [kennels, ashmane, collar],
@@ -374,16 +377,32 @@ def main():
     only = {int(x) for x in os.environ.get('FRAMES', '').split(',') if x}
     step = int(os.environ.get('STEP', '1'))
     start = 0
+    # (CHUNK=n: render at most n frames, then stop with code 3, so a long render runs as several short processes: the software graphics
+    #  driver gives way after a hundred frames or so in one process. make.sh runs it again with RESUME=1 until it is done)
+    chunk = int(os.environ.get('CHUNK', '0'))
+    done = 0
     for shot in shots:
-        at, secs = shot(0, None)
+        secs = SECONDS[shot.__name__]
         n = int(round(secs * FPS))
+        todo = [i for i in range(n) if not ((only and start + i not in only) or (not only and i % step)) and not (os.environ.get('RESUME') and os.path.exists(os.path.join(out, f'f{start + i:04d}.png')))]
+        if not todo:
+            start += n
+            continue
+        at, secs = shot(0, None)
         for i in range(n):
             f = start + i
             if (only and f not in only) or (not only and i % step):
                 continue
+            # (RESUME=1: a frame already rendered is kept, so a long render cut short carries on where it stopped)
+            if os.environ.get('RESUME') and os.path.exists(os.path.join(out, f'f{f:04d}.png')):
+                continue
             at(i / FPS)
             render_frame(os.path.join(out, f'f{f:04d}.png'))
             print('frame', f, flush=True)
+            done += 1
+            if chunk and done >= chunk:
+                print('chunk done', flush=True)
+                sys.exit(3)
         start += n
     print('frames', start)
 
