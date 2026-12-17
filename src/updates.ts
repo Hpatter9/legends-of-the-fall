@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.776.0',
+    date: '2026-12-17',
+    title: 'Heroes on the horizon',
+    notes: ['The statues are gone: heroes still to answer wait by far campfires on the Heroes screen, a raven beside each, with their pleas.', 'Tap one to read their Letters, the replies to your ravens so far. Your own heroes keep their letters too.', 'When a hero answers, they rise from the fire and walk in to join you, their sealed letter in hand.'],
+  },
+  {
     version: '0.775.0',
     date: '2026-12-17',
     title: 'The Rookery',
