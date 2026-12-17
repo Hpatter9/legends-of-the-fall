@@ -19,7 +19,7 @@ export function siteBenefit(id: SiteId, level: number): string {
     case 'watchtower': return 'March orders & scouting';
     case 'hall': return `${level} mentor ${level === 1 ? 'seat' : 'seats'}`;
     // (CASTLE-GATES: the buildings that open a feature)
-    case 'sanctum': return level ? 'Summoning opened' : 'Opens summoning';
+    case 'sanctum': return level ? 'The ravens fly' : 'Opens the ravens';
     case 'heroHall': return level ? 'The Heroes tab opened' : 'Opens the Heroes tab';
     case 'shrine': return level ? 'The Eidolons opened' : 'Opens the Eidolons';
   }

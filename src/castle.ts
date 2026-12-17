@@ -477,9 +477,9 @@ export class CastleScene {
         if (kind) { const image = el('img','crCourtPortrait'); image.src = `heroes/${kind}-portrait.webp`; image.alt = ''; button.prepend(image); }
       }
       menuChoice(menu.body,{title:'Use strongest heroes automatically',on:!settings().courtHeroes,onPick:() => {setSetting('courtHeroes',undefined);menu.close();}});
-      menuNote(menu.body,'The rest of your heroes take turns on the streets. Recruit heroes to fill empty places.');
+      menuNote(menu.body,'The rest of your heroes take turns on the streets. Send ravens from the Rookery to fill empty places.');
     } else {
-      const grid = menuSection(menu.body,'Recruited heroes',undefined,2);
+      const grid = menuSection(menu.body,'Heroes at the keep',undefined,2);
       for (const kind of this.meta.unlocked.filter(k => !!UNITS[k])) {
         const button = menuChoice(grid,{title:UNITS[kind].name,on:this.heroKinds[slot]===kind,lines:[this.heroKinds.includes(kind)?'In your court':'Available'],onPick:() => {
           setSetting('courtHeroes',changeCourtGuard(this.heroKinds,Math.min(slot,this.heroKinds.length),kind)); menu.close(); this.openCourtPicker();
@@ -487,7 +487,7 @@ export class CastleScene {
         button.dataset.hero = kind;
         const image = el('img','crCourtPortrait'); image.src = `heroes/${kind}-portrait.webp`; image.alt = ''; image.loading = 'lazy'; button.prepend(image);
       }
-      if (!this.meta.unlocked.length) menuNote(menu.body,'Recruit your first hero to welcome them to court.');
+      if (!this.meta.unlocked.length) menuNote(menu.body,'Send your first raven: the hero who answers is welcomed to court.');
     }
   }
 

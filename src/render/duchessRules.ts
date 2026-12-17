@@ -220,7 +220,7 @@ export function rollDailyTreat(rand: () => number = Math.random): DuchessTreat {
     return {
       kind: 'stones',
       amount,
-      message: `Duchess nudged off! Found ${amount} summoning stone${amount > 1 ? 's' : ''} in the hay!`,
+      message: `Duchess nudged off! Found ${amount} raven${amount > 1 ? 's' : ''} roosting in the hay!`,
     };
   }
   if (r < 0.7) {

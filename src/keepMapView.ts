@@ -1871,7 +1871,7 @@ export class KeepMapView {
     }
     // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found; CASTLE-GATES: and
     // the Sanctum's, its twin)
-    for (const [fx, fy, text] of [[HALL_AT[0], HALL_FOOT + 2, 'Hall of Heroes'], [SANCTUM_AT[0], SANCTUM_FOOT + 2, 'Summoning Sanctum']] as const) {
+    for (const [fx, fy, text] of [[HALL_AT[0], HALL_FOOT + 2, 'Hall of Heroes'], [SANCTUM_AT[0], SANCTUM_FOOT + 2, 'The Rookery']] as const) {
     const [cx, hy] = toScreen(fx, fy);
     if (cx > -60 && cx < this.vw + 60 && hy > -40 && hy < this.vh + 40) {
       g.font = 'bold 10px Georgia, serif';

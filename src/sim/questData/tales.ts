@@ -62,7 +62,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'He gave his name. He says he would like to stand with whoever stood with him. I have told him the keep feeds well.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'moonFold' },
-    reward: { hero: { kind: 'werewolf', tease: 'the stranger joins your company', instead: { crowns: 400, stones: 4 } }, keepsake: 'A shepherd\'s crook with tooth-marks in it' },
+    reward: { hero: { kind: 'werewolf', tease: 'the stranger answers your call', instead: { crowns: 400, stones: 4 } }, keepsake: 'A shepherd\'s crook with tooth-marks in it' },
     mood: 'warm',
   },
 
@@ -114,7 +114,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'Twice drowned, he says. Says it like other men say they were in the navy.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'chainsTide' },
-    reward: { hero: { kind: 'dreadPirate', tease: 'the prisoner joins your company', instead: { crowns: 500, stones: 4 } }, keepsake: 'A set of rusted manacles, unlocked' },
+    reward: { hero: { kind: 'dreadPirate', tease: 'the prisoner answers your call', instead: { crowns: 500, stones: 4 } }, keepsake: 'A set of rusted manacles, unlocked' },
     mood: 'heroic',
   },
 
@@ -152,7 +152,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'It wants to carry your walls. I said they are fixed to the ground. It said, for now.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'ironMarch' },
-    reward: { hero: { kind: 'juggernaut', tease: 'the walker joins your company', instead: { crowns: 800, stones: 5 } }, keepsake: 'A door with a handprint the size of a shield' },
+    reward: { hero: { kind: 'juggernaut', tease: 'the walker answers your call', instead: { crowns: 800, stones: 5 } }, keepsake: 'A door with a handprint the size of a shield' },
     mood: 'warm',
   },
 
@@ -207,7 +207,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I said it does now. Then it told me its name, and I wrote it in the front, in my best hand.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'thirteenthBell' },
-    reward: { hero: { kind: 'reaper', tease: 'the visitor joins your company', instead: { crowns: 600, stones: 5 } }, keepsake: 'A ledger, its last line left blank' },
+    reward: { hero: { kind: 'reaper', tease: 'the visitor answers your call', instead: { crowns: 600, stones: 5 } }, keepsake: 'A ledger, its last line left blank' },
     mood: 'warm',
   },
 
@@ -245,7 +245,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I told him the keep pays on time. He laughed for a long while, and then he told me his name.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'debtCollectors' },
-    reward: { hero: { kind: 'demonSwordsman', tease: 'the customer joins your company', instead: { crowns: 800, stones: 5 } }, keepsake: 'Pawn ticket number thirteen, redeemed' },
+    reward: { hero: { kind: 'demonSwordsman', tease: 'the customer answers your call', instead: { crowns: 800, stones: 5 } }, keepsake: 'Pawn ticket number thirteen, redeemed' },
     mood: 'heroic',
   },
 
@@ -300,7 +300,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'Then the soldier asked whether your keep has a gate that wants holding. I said it has several. The soldier gave me a name, and asked me to sell no more lanterns to foxes.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'hundredLanterns' },
-    reward: { hero: { kind: 'samuraiCommander', tease: 'the soldier joins your company', instead: { crowns: 900, stones: 6 } }, keepsake: 'A paper lantern that never quite goes out' },
+    reward: { hero: { kind: 'samuraiCommander', tease: 'the soldier answers your call', instead: { crowns: 900, stones: 6 } }, keepsake: 'A paper lantern that never quite goes out' },
     mood: 'heroic',
   },
 
@@ -355,7 +355,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I did. It echoed for some time.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'theAppeal' },
-    reward: { hero: { kind: 'tyrant', tease: 'the one on the second throne joins your company', instead: { crowns: 1000, stones: 6 } }, keepsake: 'A gavel, very heavy' },
+    reward: { hero: { kind: 'tyrant', tease: 'the one on the second throne answers your call', instead: { crowns: 1000, stones: 6 } }, keepsake: 'A gavel, very heavy' },
     mood: 'heroic',
   },
 
@@ -393,7 +393,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'She told me her name, and said she has very much enjoyed working for your keep, and will again. I said, you mean you will enjoy it. She said that too.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'hourOutOfPlace' },
-    reward: { hero: { kind: 'timeWitch', tease: 'the visitor from yesterday joins your company', instead: { crowns: 1000, stones: 6 } }, keepsake: 'A pocket watch that runs a minute early, on purpose' },
+    reward: { hero: { kind: 'timeWitch', tease: 'the visitor from yesterday answers your call', instead: { crowns: 1000, stones: 6 } }, keepsake: 'A pocket watch that runs a minute early, on purpose' },
     mood: 'heroic',
   },
 
@@ -448,7 +448,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       "She says two eggs make a family, and a family wants a keep. She told me her name, and her beast's, which I cannot pronounce.",
     ],
     goal: { kind: 'battle', n: 1, battle: 'scorchedEyrie' },
-    reward: { hero: { kind: 'dragoon', tease: 'the rider on the crags joins your company', instead: { crowns: 1200, stones: 7 } }, keepsake: 'A scale the size of a hand, still warm' },
+    reward: { hero: { kind: 'dragoon', tease: 'the rider on the crags answers your call', instead: { crowns: 1200, stones: 7 } }, keepsake: 'A scale the size of a hand, still warm' },
     mood: 'warm',
   },
 
@@ -503,7 +503,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'He says the whole sky is a bestiary, if you look, and he would like to look from your keep. He told me his name, and I have written it in the front, with the other careful readers.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'starHearted' },
-    reward: { hero: { kind: 'sage', tease: 'the star-counter joins your company', instead: { crowns: 900, stones: 6 } }, keepsake: 'A star chart with every gap filled in' },
+    reward: { hero: { kind: 'sage', tease: 'the star-counter answers your call', instead: { crowns: 900, stones: 6 } }, keepsake: 'A star chart with every gap filled in' },
     mood: 'warm',
   },
 ];

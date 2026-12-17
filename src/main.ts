@@ -6185,7 +6185,7 @@ class Game {
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${dailyCleared(run)} waves cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} summons · +${this.crownGain} crowns${modeNote(run)}`);
+            : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires · +${this.crownGain} crowns${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       if (card && b.phase === 'won') moneyText($('summary'), qrun ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
       result.classList.toggle('short', !!card);

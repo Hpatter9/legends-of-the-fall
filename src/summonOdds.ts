@@ -10,6 +10,7 @@ import { heroClassLabel } from './sim/heroNames';
 import { SHOP, type ShopKind } from './sim/chestShop';
 import { TOME_DROPS, TOME_SIZES, type TomeSize } from './sim/tomes';
 import { CHEST_BOOK_ODDS } from './sim/books';
+import { ravens } from './ravenWords';
 
 /** One outcome of a stone, with its chance (0 to 1). */
 export interface StoneOutcome {
@@ -92,7 +93,7 @@ const TOME_WORD: Record<TomeSize, string> = { small: 'small XP tome', medium: 'm
 /** The chest shop's three chests, from `SHOP`, `TOME_DROPS` and `CHEST_BOOK_ODDS`. */
 export function chestOdds(): ChestOdds[] {
   return SHOP.map((c) => {
-    const lines: ChestLine[] = [{ what: `${c.stones} summoning stone${c.stones === 1 ? '' : 's'}`, chance: 1 }];
+    const lines: ChestLine[] = [{ what: ravens(c.stones), chance: 1 }];
     for (const size of TOME_SIZES) {
       const d = TOME_DROPS[c.kind][size];
       if (d.n > 0) lines.push({ what: `${d.n} ${TOME_WORD[size]}${d.n === 1 ? '' : 's'}`, chance: 1 });
@@ -110,12 +111,12 @@ export const fromStonesWords = (fromStones: number, all: number): string =>
   fromStones >= all ? `all ${all} heroes` : `${fromStones} of the ${all} heroes; the other ${all - fromStones} join on a milestone`;
 
 /** The sheet's opening words. */
-export const ODDS_LEAD = `Each summoning stone gives one of the outcomes below. The chances are for your next stone, worked out from your own collection.`;
+export const ODDS_LEAD = `Each raven brings back one of the replies below. The chances are for your next raven, worked out from your own collection.`;
 export const luckyWords = (all: boolean): string =>
   all
-    ? `Lucky summon (1 in ${LUCKY_ODDS}): every hero is yours, so it gives ${LUCKY_RANK_SHARDS} rank shards of one hero instead.`
-    : `Lucky summon (1 in ${LUCKY_ODDS}): a whole hero you do not have joins at once, each of them equally likely.`;
+    ? `A lucky raven (1 in ${LUCKY_ODDS}): every hero is yours, so it brings ${LUCKY_RANK_SHARDS} renewed oaths from one hero instead.`
+    : `A lucky raven (1 in ${LUCKY_ODDS}): a whole hero you do not have answers at once, each of them equally likely.`;
 export const shardWords = (o: StoneOdds): string =>
   o.pity
-    ? `One shard: your luck is due, so this stone's shard goes to the hero closest to joining.`
-    : `One shard of one hero, each of the ${o.shardFrom.length} heroes below equally likely. Shards of a hero you have count towards its rank.`;
+    ? `One plea: your luck is due, so this raven flies to the hero closest to answering.`
+    : `One reply from one hero, each of the ${o.shardFrom.length} heroes below equally likely: a plea received from a hero not yet with you, a renewed oath from one who is (it counts towards its rank).`;

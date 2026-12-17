@@ -149,7 +149,7 @@ export function settleStandSlot(m: Meta, store: Pick<Storage, 'getItem' | 'remov
 
 /** The page's words for what was settled. */
 export function standGoneLine(g: StandGone): string {
-  const paid = [g.crowns ? `${g.crowns} crowns` : '', g.stones ? `${g.stones} summoning stone${g.stones === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
+  const paid = [g.crowns ? `${g.crowns} crowns` : '', g.stones ? `${g.stones} raven${g.stones === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
   const run = g.waves ? ` for ${g.waves} wave${g.waves === 1 ? '' : 's'} of an unfinished run${g.chests ? ` (${g.chests} chest${g.chests === 1 ? '' : 's'} to your stash)` : ''}` : g.badges ? ' for its achievements' : '';
   const badges = g.badges ? `; ${g.badges} achievement${g.badges === 1 ? '' : 's'} retired with it` : '';
   return `The Last Stand has been retired${paid ? `: ${paid} paid${run}` : ''}${badges}`;

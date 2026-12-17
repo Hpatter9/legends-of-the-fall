@@ -119,7 +119,7 @@ test('no card at a waystone: the run walks straight on with a checkpoint banner,
   const pay = passWaystone(m, 1);
   const w = checkpointWords(pay);
   assert.equal(w.title, 'Checkpoint reached · Waystone 1');
-  assert.match(w.line, /stones · [\d,]+ crowns.*run saved · lives refilled/);
+  assert.match(w.line, /ravens · [\d,]+ crowns.*run saved · lives refilled/);
   assert.match(checkpointWords({ ...pay, paid: false }).line, /your run is saved here/);
   // (owed once a waystone, latest pay, in order; told on the main menus only, by QUIET-NOTICES)
   let q: Notice[] = [];

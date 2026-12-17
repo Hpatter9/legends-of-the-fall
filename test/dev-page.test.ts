@@ -26,10 +26,10 @@ test('the grants: crowns, summoning stones, and shards of every hero (a hero not
   assert.equal(devGrant(m, 'crowns', 1000), '+1000 crowns');
   assert.equal(m.crowns, crowns + 1000);
   const stones = stonesOf(m);
-  assert.equal(devGrant(m, 'stones', 100), '+100 summoning stones');
+  assert.equal(devGrant(m, 'stones', 100), '+100 ravens');
   assert.equal(stonesOf(m), stones + 100);
   const had = m.unlocked.length;
-  assert.match(devGrant(m, 'shards', 1000), /^\+1000 shards to every hero/);
+  assert.match(devGrant(m, 'shards', 1000), /^\+1000 replies from every hero/);
   assert.ok(m.unlocked.length > had, 'heroes joined');
   assert.ok(owns(m, 'knight'));
 });

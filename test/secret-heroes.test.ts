@@ -187,8 +187,8 @@ test('a save that has the hero already hears the tale and is paid something else
   clear(m, 'orcs', 'undead', 'beasts');
   m.unlocked.push('werewolf');
   const q = questById('taleFoldNight')!;
-  assert.match(rewardWords(q.reward, m), /400 crowns · 4 stones/);
-  assert.match(rewardWords(q.reward, startedMeta(32)), /the stranger joins your company/);
+  assert.match(rewardWords(q.reward, m), /400 crowns · 4 ravens/);
+  assert.match(rewardWords(q.reward, startedMeta(32)), /the stranger answers your call/);
   m.quests = { active: [{ id: 'taleFoldNight', progress: 1, took: DAY }], offers: [], done: ['taleFoldTracks'] };
   const crowns = m.crowns;
   const n = m.unlocked.length;
@@ -202,9 +202,9 @@ test("a secret hero's shards in a quest's pay are stones until it joins, and the
   const q = questById('emptyDen')!;
   assert.equal(q.reward.shards?.kind, 'werewolf');
   assert.doesNotMatch(rewardWords(q.reward, m), /Vuk/);
-  assert.match(rewardWords(q.reward, m), /2 stones/);
+  assert.match(rewardWords(q.reward, m), /2 ravens/);
   m.unlocked.push('werewolf');
-  assert.match(rewardWords(q.reward, m), /2 of Vuk's shards/);
+  assert.match(rewardWords(q.reward, m), /2 renewed oaths from Vuk/);
 });
 
 test('an old save loads: a tale already begun or done is kept, and the hero joins on load if the tale was done', () => {

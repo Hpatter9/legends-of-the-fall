@@ -19,6 +19,7 @@ import { SKIP_GUARD_MS } from './render/summonRules';
 import overlookUrl from './art/camp/overlook.png';
 import { openScreen } from './screens';
 import { toolHook } from './toolHooks';
+import { answersCall } from './ravenWords';
 
 /** The arrival's beats (ms): the deed and the road, the hero walking in, the hero arriving (its art, one strike), the plate. */
 export const ARRIVAL_BEATS = [0, 600, 2300, 3100] as const;
@@ -44,7 +45,7 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
   const title = [origin && TRAITS[origin]?.name, trait && TRAITS[trait]?.name].filter(Boolean).join(' · ');
   const root = el('div', `earnedArrival${reduced ? ' calm' : ''}`);
   root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', `${heroTitle(kind)} joins your company`);
+  root.setAttribute('aria-label', answersCall(heroTitle(kind)));
   root.style.setProperty('--cls', colour);
   root.style.backgroundImage = `linear-gradient(#020805aa, #02080522 34%, #02080511 55%, #020906f0 92%), url("${overlookUrl}")`;
   const deed = el('div', 'eaDeed');
@@ -63,7 +64,7 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
   stage.append(light, artwork, dust, walker);
   const plate = el('div', 'eaPlate');
   // (the name with its title under it, and the calling, as the summoning's plate has them: BENCH-TITLES)
-  plate.append(el('small', 'eaKicker', 'A new ally rides in'), titleLine(kind, 'h3', '', true), el('span', 'eaTitle', [def.name, title].filter(Boolean).join(' · ')), el('p', 'eaRole', def.role), el('span', 'eaJoin', 'Joins your company'));
+  plate.append(el('small', 'eaKicker', 'Word of your deeds reached them'), titleLine(kind, 'h3', '', true), el('span', 'eaTitle', [def.name, title].filter(Boolean).join(' · ')), el('p', 'eaRole', def.role), el('span', 'eaJoin', 'Answers your call'));
   const hint = el('small', 'eaHint', 'Tap to skip');
   root.append(deed, lead, stage, plate, hint);
   // (CLOSE-SCREENS: a moment, laid over whatever is up; it is the player's to dismiss)

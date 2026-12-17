@@ -21,10 +21,10 @@ constant in `PRODUCTS` (`src/iapRules.ts`); `test/iap.test.ts` holds them to thi
 
 | Play product ID | Name | Stones | Bonus | USD | Cents a stone |
 | --- | --- | --- | --- | --- | --- |
-| `stones_pouch` | Pouch of stones | 9 | — | 0.99 | 11.0 |
-| `stones_satchel` | Satchel of stones | 50 | +10% | 4.99 | 10.0 |
-| `stones_coffer` | Coffer of stones | 108 | +19% | 9.99 | 9.3 |
-| `stones_hoard` | Hoard of stones | 608 | +34% | 49.99 | 8.2 |
+| `stones_pouch` | A brace of ravens | 9 | — | 0.99 | 11.0 |
+| `stones_satchel` | A flight of ravens | 50 | +10% | 4.99 | 10.0 |
+| `stones_coffer` | An unkindness of ravens | 108 | +19% | 9.99 | 9.3 |
+| `stones_hoard` | A conspiracy of ravens | 608 | +34% | 49.99 | 8.2 |
 
 ### Crowns (consumable)
 
@@ -71,7 +71,7 @@ none, Tiny Tin Crown, Wizard Hat, Archery Quiver), each earned in play. **All of
 | `bundle_wardrobe` | all three above | Duchess's wardrobe | 3.99 |
 | `ruler_ember` | `ruler_ember` | A ninth ruler, the Ember Sovereign (male): blackened gold armour, a mantle of embers | 6.99 |
 | `ruler_starlit` | `ruler_starlit` | A tenth ruler, the Starlit Empress (female): night-blue robes sewn with stars | 6.99 |
-| `look_starfall` | `starfall_summons` | Starfall summons: the summoning's card back and burst in violet and gold | 3.99 |
+| `look_starfall` | `starfall_summons` | Starfall ravens: the ravens' card back and burst in violet and gold | 3.99 |
 
 Each needs art the packs do not have. The director wrote the prompts into one ChatGPT batch on `art/round-2` (`art-source/round2/`): `shop_stones_1..4`, `shop_crowns_1..3`, `shop_starter`, `shop_bundle_recruit`, `shop_bundle_warlord`, `ruler_ember`, `ruler_starlit`, `costume_regalia`, `costume_knight`, `costume_lantern`, `starfall_cardback`, `starfall_burst`; each product names its picture (`art` in `PRODUCTS`). The owner chose to make both rulers. **A cosmetic is
 only on sale once its art is in the game**: until then the Shop shows it as "Coming soon" with no price and no Buy (`ready: false`). When

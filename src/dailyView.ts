@@ -89,5 +89,5 @@ export function dailyPrizeWords(played: boolean, themed: boolean): string {
   if (played) return 'Practice: no reward this time';
   return themed
     ? 'Clear it for a daily chest. The party never all down at once, a quick win, and the goal each add a bonus star.'
-    : 'Clear it for a daily chest: crowns, summoning stones, and now and then relic shards. A win with the party never all down at once, or a quick one, adds a bonus star to it.';
+    : 'Clear it for a daily chest: crowns, ravens, and now and then relic shards. A win with the party never all down at once, or a quick one, adds a bonus star to it.';
 }

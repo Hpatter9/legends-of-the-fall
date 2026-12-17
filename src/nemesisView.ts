@@ -434,8 +434,8 @@ function drawSpoils(m: Meta, pane: HTMLElement, hooks: BoardHooks, redraw: () =>
   if (!war) return;
   const left = shardsLeft(war, hooks.day);
   const heroes = shardHeroes(m);
-  const shardGrid = menuSection(pane, 'Unlock shards', `${SHARD_PRICE} trophies each · ${left} of ${SHARD_WEEK} left this week`, 2);
-  if (!heroes.length) menuNote(shardGrid.parentElement!, 'Every hero is yours: there is no shard to buy.');
+  const shardGrid = menuSection(pane, 'Pleas', `${SHARD_PRICE} trophies each · ${left} of ${SHARD_WEEK} left this week`, 2);
+  if (!heroes.length) menuNote(shardGrid.parentElement!, 'Every hero is yours: there is no plea to buy.');
   for (const k of heroes) {
     const b = menuChoice(shardGrid, { title: heroName(k), lines: [UNITS[k]?.name ?? k, left > 0 ? [`${SHARD_PRICE} War Trophies`, 'pay'] : ['One a week: another next week', 'lock']], disabled: war.trophies < SHARD_PRICE || left <= 0, onPick: () => {
       const got = buyShard(m, k, hooks.day);

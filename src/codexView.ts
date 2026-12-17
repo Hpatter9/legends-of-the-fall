@@ -34,6 +34,7 @@ import { slotBrief } from './fightHudRules';
 import { iconEl } from './sweepIcons';
 import { foeFace } from './foeFace';
 import { IDLE_MS } from './render/calmIdleRules';
+import { ravens } from './ravenWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -269,13 +270,13 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
     bar.append(fill);
     block.append(bar);
     // (the rewards, one row each: what it pays, what it takes, and whether it is taken, ready or still to earn)
-    block.append(el('p', 'cxPays', `Each new entry counts towards a reward. Paid ${crownsClaimed(m, c)} of ${crownsTotal(c)} crowns and ${stonesClaimed(m, c)} of ${stonesTotal(c)} summoning stones.`));
+    block.append(el('p', 'cxPays', `Each new entry counts towards a reward. Paid ${crownsClaimed(m, c)} of ${crownsTotal(c)} crowns and ${stonesClaimed(m, c)} of ${stonesTotal(c)} ravens.`));
     const list = el('div', 'cxRewards');
     for (const ms of milestonesOf(c)) {
       const done = milestoneClaimed(m, ms);
       const ready = milestoneReached(m, ms) && !done;
       const row = el('div', `cxReward${done ? ' done' : ready ? ' ready' : ''}`);
-      row.append(el('span', 'cxWhat', `${ms.percent}%: ${ms.need} ${c === 'bestiary' ? 'foes' : 'heroes'}`), el('span', 'cxPay', `+${ms.crowns} crowns, +${ms.stones} stone${ms.stones === 1 ? '' : 's'}`));
+      row.append(el('span', 'cxWhat', `${ms.percent}%: ${ms.need} ${c === 'bestiary' ? 'foes' : 'heroes'}`), el('span', 'cxPay', `+${ms.crowns} crowns, +${ravens(ms.stones)}`));
       if (ready) {
         const go = el('button', 'primary', 'Claim');
         go.addEventListener('click', () => claim(ms.id));
@@ -290,7 +291,7 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
   if (waiting.length) {
     const stones = stonesWaiting(m);
     const crowns = crownsWaiting(m);
-    const all = el('button', 'primary cxClaimAll', `Claim rewards: ${crowns ? `+${crowns} crowns, ` : ''}+${stones} stone${stones === 1 ? '' : 's'}`);
+    const all = el('button', 'primary cxClaimAll', `Claim rewards: ${crowns ? `+${crowns} crowns, ` : ''}+${ravens(stones)}`);
     all.addEventListener('click', () => {
       waiting.forEach((ms) => claim(ms.id));
     });

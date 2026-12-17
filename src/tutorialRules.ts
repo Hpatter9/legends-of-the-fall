@@ -146,7 +146,7 @@ export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'eidolons',
     title: 'The Eidolons',
-    lines: ['The Summoner\'s plaque in the Recruit tab\'s Sanctum has a pact for you.', 'Finish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.'],
+    lines: ['The Summoner\'s plaque in the Rookery has a pact for you.', 'Finish its chain of tasks and an Eidolon is bound to you: a great being your War Horn can call into a fight.'],
     art: 'ui/buttons/tab-recruit.webp',
     at: 'fight',
     open: (m) => !!offeredChain(m),
@@ -350,12 +350,12 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'summoning',
-    title: 'Summoning',
-    lines: ['Summoning stones call heroes: each stone gives a shard of one.', 'Enough shards and a new hero joins you, or one you have ranks up.', 'Stones come from chests, quests and army stars.'],
+    title: 'The Rookery',
+    lines: ['Ravens carry the keep\'s plea for aid: each brings a reply from one hero.', 'When enough pleas are received a new hero answers your call; a hero you have renews its oath and ranks up.', 'Ravens come from chests, quests and army stars.'],
     art: 'ui/buttons/stones.webp',
     at: 'recruit',
     open: () => true,
-    when: 'The Recruit tab first opened',
+    when: 'The Rookery first opened',
   },
   {
     id: 'council',
@@ -435,7 +435,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     //  out there, `shopOnly`)
     id: 'shop',
     title: 'The Shop',
-    lines: ['Stones, crowns and bundles can be bought here; everything in the game can still be earned by playing.', 'Every item has fixed contents. The chance of each summon is on the Odds button in the Summoning Sanctum.', 'A purchase on another phone or after a fresh start comes back with Restore purchases.'],
+    lines: ['Ravens, crowns and bundles can be bought here; everything in the game can still be earned by playing.', 'Every item has fixed contents. The chance of each raven\'s reply is on the Odds button in the Rookery.', 'A purchase on another phone or after a fresh start comes back with Restore purchases.'],
     art: 'ui/buttons/coin.webp',
     at: 'shop',
     open: () => true,

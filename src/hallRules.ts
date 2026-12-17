@@ -6,6 +6,7 @@ import { heroRank, type Meta } from './sim/meta';
 import { roadMarks } from './sim/road';
 import { TRAITS, traitsOf } from './sim/traits';
 import { ALL_HEROES, UNITS } from './sim/units';
+import { ravens } from './ravenWords';
 
 /** A stat's row: its name, what the Hall gives now and its cap, and the classes that lend it. */
 export function statRows(m: Meta): { stat: HallStat; name: string; now: string; cap: string; full: boolean; classes: string }[] {
@@ -45,7 +46,7 @@ export function setRows(m: Meta, name: (k: string) => string): { trait: string; 
         of: p.of,
         missing: p.missing.map(name).join(', '),
         title: setTitle(t),
-        reward: `${SET_REWARD.stones} stones · ${SET_REWARD.crowns} crowns`,
+        reward: `${ravens(SET_REWARD.stones)} · ${SET_REWARD.crowns} crowns`,
         done: p.done,
         paid: !!m.hallSets?.includes(t.id),
       };

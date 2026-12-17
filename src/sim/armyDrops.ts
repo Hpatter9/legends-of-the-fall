@@ -13,6 +13,7 @@ import { TOMES, grantTomes, type TomeSize } from './tomes';
 import { giveShards, toCollect } from './unlock';
 import { heroTitle } from './heroNames';
 import { PULL_HEROES } from './unlockRules';
+import { heroReplies } from '../ravenWords';
 
 /** The salt of a wave's drop stream (mixed with the run's seed and the wave's number). */
 export const DROP_SALT = 0xd409;
@@ -71,10 +72,10 @@ export function rollArmyDrop(m: Meta, boss: WaveBoss, tier: number, seed: number
   return out.shards || out.tome ? out : null;
 }
 
-/** The words of a drop for the wave card and the recap's spoils: "3 shards of Kwame · Knight", "a medium XP tome". */
+/** The words of a drop for the wave card and the recap's spoils: "3 replies from Kwame, Shield of the Dawn", "a medium XP tome". */
 export function dropWords(d: ArmyDrop): string[] {
   const out: string[] = [];
-  if (d.shards) out.push(`${d.shards.n} shards of ${heroTitle(d.shards.kind)}`);
+  if (d.shards) out.push(heroReplies(d.shards.n, heroTitle(d.shards.kind)));
   if (d.tome) out.push(`a ${TOMES[d.tome].name.replace(/^./, (c) => c.toLowerCase())}`);
   return out;
 }
