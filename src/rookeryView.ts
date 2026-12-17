@@ -47,6 +47,11 @@ export function warmRookery(m: Meta): void {
   }
 }
 
+/** The warmed pictures let go (the results screen shut): the screens that show them keep their own. */
+export function coolRookery(): void {
+  warm.clear();
+}
+
 function keepStage(m: Meta): number {
   const s = keepLookOf(castleRank(m), castleTopRank());
   return TABLE_PIECES[`keep-${s}`] ? s : 0;

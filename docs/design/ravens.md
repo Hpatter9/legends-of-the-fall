@@ -112,7 +112,8 @@ adds no second copy.
   `src/render/summonFxData.ts`, `src/render/revealSprite.ts`, `src/revealCard.ts`, `src/summonFlip.css`, `src/reveal.css`.
 - New: `src/rookeryRules.ts` (pure: the flight plan of a draw, each raven's path from `KEEP_AT` to `heroRegion(kind)` and back, its times,
   the replies' order from `drawOrder`, which pulls are told as lost; tested in `test/rookery.test.ts`), `src/rookeryView.ts` (the map,
-  the seal, the ravens), `src/rookery.css`, `tools/ravens/rookery.mjs` (shots and a throttled-phone measure, as `tools/summon-smooth/`).
+  the seal, the ravens; its styles in `src/summonFlip.css`, so `build.mjs` is not touched), `tools/ravens/rookery.mjs` (shots), and the
+  throttled-phone measure `tools/summon-smooth/measure.mjs`. Built: `docs/notes/ravens-2.md`.
 - The war table's art is read from `src/art/war-table/` as it is; stage 2 never edits `warTableRules.ts` or the War Room.
 - A lost raven is chosen for words only, by a hash of the draw (no `Math.random`), from pulls that pay as they always did; the test holds
   that the draw's pay is the same with the lost lines on or off.
