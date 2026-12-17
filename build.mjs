@@ -115,6 +115,8 @@ copyFileSync('src/art/icon-maskable-512.png', `${out}/icon-maskable-512.png`);
 //  https://hpatter9.github.io/legends-of-the-fall/privacy.html. It is not part of the game, so it is not in the service worker's FILES: it is
 //  read online, as a page of its own)
 copyFileSync('docs/store/privacy-policy.html', `${out}/privacy.html`);
+// (TERMS-PAGE, docs/notes/terms-page.md: the terms of service beside it, at .../terms.html; not in the service worker's FILES either)
+copyFileSync('docs/store/terms.html', `${out}/terms.html`);
 for (let k = 1; k <= 5; k++) copyFileSync(`src/art/backdrop/m1_${k}.png`, `${out}/bg${k}.png`);
 // (the other areas' backdrops, as files too: areas/<area>/bgN.png)
 const AREA_BGS = [];

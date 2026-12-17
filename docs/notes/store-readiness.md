@@ -20,6 +20,8 @@ below is the record of 14 November (0.590) and STORE-KIT's update of 26 November
 - **Credits and licences.** Every asset file the game can ship has a credit (CREDITS-NOW's audit: "Every asset file has a credit").
 - **The privacy policy is online**, and its words match the game:
   **https://hpatter9.github.io/legends-of-the-fall/privacy.html**.
+- **The terms of service are online** (TERMS-PAGE):
+  **https://hpatter9.github.io/legends-of-the-fall/terms.html**.
 - **Purchases.** The Shop's seventeen products, with the odds of every paid random outcome shown. One gap: the release run built the
   Play bundle with `REVENUECAT_ANDROID_KEY` empty, so **today's AAB has no Shop**. That is fine for the closed test. The Shop comes
   with the first build after the key is set (checklist step 9).
@@ -301,6 +303,13 @@ November 2026, with the owner's contact. It says what RevenueCat and Google rece
 Shop sells (cosmetics change looks only); and that the Play build talks to Google Play and RevenueCat for the Shop, the GitHub app to GitHub
 for its update check, and the web version to GitHub Pages for its files. Settings, About and the foot of Settings, Credits link to it (the
 address is `PRIVACY_URL` in `src/storeLinks.ts`). Put the address in Play Console, App content, Privacy policy.
+
+### Terms of Service
+
+**https://hpatter9.github.io/legends-of-the-fall/terms.html** (TERMS-PAGE, `terms-page.md`): `docs/store/terms.html`, copied by
+`build.mjs` into out/web as `terms.html` beside the privacy policy (outside the service worker's cache, as it is). Settings, About links
+to it (`TERMS_URL` in `src/storeLinks.ts`). Put the address wherever Play Console asks for terms of service (the store listing's
+website or the in-app products' details), and in the App Store's later.
 
 ### Content rating (IARC)
 
