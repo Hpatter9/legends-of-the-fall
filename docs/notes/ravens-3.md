@@ -71,10 +71,10 @@ once loaded. Served under `ravens/`:
 
 | file | what | until it lands |
 |---|---|---|
-| `campfire-far.webp` | a far fire, a strip of square frames, drawn whole a frame at a time | OVERLOOK-FIRE's Blender campfire (`src/art/camp/campfire-base.webp` and its sixteen flame frames) |
-| `raven-perch.webp` | a perched raven, a strip of square frames, facing right | a raven drawn in code (`ravenStandIn('perch')`) |
-| `raven-fly.webp` | a flying raven, a strip of square frames, facing right | two wing beats drawn in code |
-| `letter-sealed.webp` | the letter the arriving hero holds | a folded letter with a red seal drawn in code |
+| `campfire-far.webp` | a far fire, a strip of square frames (6 of 128), its base at 80% of a cell's height, drawn whole a frame at a time | OVERLOOK-FIRE's Blender campfire (`src/art/camp/campfire-base.webp` and its sixteen flame frames) |
+| `raven-perch.webp` | a perched raven, a strip of square frames (4 of 128), facing right, its feet at 85% of a cell's height | a raven drawn in code (`ravenStandIn('perch')`) |
+| `raven-fly.webp` | a flying raven, a strip of square frames (8 of 128), facing right, centred | two wing beats drawn in code |
+| `letter-sealed.webp` | the letter the arriving hero holds (256 x 384, upright), drawn at its own shape | a folded letter with a red seal drawn in code |
 
 Stage 4 adds them to the service worker's `FILES` as it delivers them (the design: "with the stage that first loads it"; nothing
 missing is listed, so the worker never fails on a file not there yet). Until then the stand-ins are bundled or drawn, and play offline.
