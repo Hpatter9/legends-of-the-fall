@@ -172,7 +172,12 @@ November 2026), in `docs/store/`:
 - **Phone screenshots, 1080 x 1920** (9:16; Play takes 320 to 3840 px with sides at most 2:1, and wants 1080 px or more on a game's
   screenshots to show them large), taken at 360 x 640 x3 with the version line hidden, from a level-70 collector's save with the Nemesis
   War's Council (`tools/store-ready/saves.ts`). The eight for the listing, in order (the first two are what a store page shows before a swipe):
-  1. `phone-1-eidolon.png`: a big fight, Askel the Cinderhound's wall of fire over the Golem Forge's wave.
+  1. `phone-1-combat.png` (STORE-SHOT-1, 17 December 2026, on 0.773): a real fight mid-wave on the Ogre Clans' snowy highlands
+     (Elite, wave 12): five level-70 heroes in their class auras meet a full band of foes in the middle of the board, the king's
+     Chain Lightning arcing through them, the damage numbers, health bars, hero rows and spell button showing. It replaced
+     `phone-1-eidolon.png` (Askel's wall of fire over a "Victory" banner), which did not show what a fight looks like. The scene is
+     `combat` in the tool (`node tools/store-ready/shots.mjs combat`), six candidates (lands, moments, with and without the spell)
+     in `docs/samples/store-shot-1/combat-<a..f>.png`; the pick is `c`. Retake it with the rest after RAVENS.
   2. `phone-2-summon.png`: a ten-summon's reveal: Cyra, Keeper of the Astrolabe, joins.
   3. `phone-3-ultimate.png`: Kenji's ultimate, Issen, its cut-in over the fight.
   4. `phone-4-warroom.png`: the War Room, the Golem Forge's card with its weaknesses and resistances.
