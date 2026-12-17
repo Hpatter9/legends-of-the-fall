@@ -157,6 +157,14 @@ export function mapFit(w: number, h: number, margin = 22): { s: number; at: (p: 
   return { s, at, rect: { x, y, w: MAP.w * s, h: MAP.h * s } };
 }
 
+/** RAVENS 2c: how much larger than its place over the reports the map is drawn through the seal and the flight, in a stage `w` x `h`:
+ *  the whole parchment as large as the stage lets it be, every edge in view (`smallS`: the map's scale over the reports, `mapFit`'s).
+ *  Never smaller than its place; 1 with motion reduced, where the replies are in at once. */
+export function bigScale(w: number, h: number, smallS: number, reduced = false): number {
+  if (reduced || smallS <= 0) return 1;
+  return Math.max(1, Math.min(w / MAP.w, h / MAP.h) / smallS);
+}
+
 /** A hero's report so far in a draw: its pulls landed, what they gave, and its reply. Several pulls of one hero make one report. */
 export interface Report {
   kind: string;
