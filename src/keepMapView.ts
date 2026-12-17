@@ -12,7 +12,7 @@ import { ART_STAND_IN, PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, 
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plateX, plotLook } from './keepBuildRules';
 import { gateOffered, gateOfSite } from './sim/castleGates';
 import {
-  C, FIXED_AT, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, FIXED_AT, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, onHeroBody, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
   ravenFlock,
 } from './keepMapRules';
@@ -738,7 +738,7 @@ export class KeepMapView {
     this.draw();
   }
 
-  /** A tap: Duchess under the finger first, then a building, the Hall or the keep, then a hero, then a plot (`tapWinner`). */
+  /** A tap: Duchess under the finger first, then a hero tapped on its figure, then a building, the Hall or the keep, then a hero near the finger, then a plot (`tapWinner`). */
   private tap(x: number, y: number, clientX: number, clientY: number): void {
     const s = this.cam!.s;
     const near = (wx: number, wy: number) => Math.hypot((wx - this.cam!.x) * s + this.vw / 2 - x, (wy - this.cam!.y) * s + this.vh / 2 - y);
@@ -755,9 +755,11 @@ export class KeepMapView {
       const d = near(w.x, w.y - HERO_PX * 0.45);
       if (d < bd) [best, bd] = [w, d];
     }
-    // (LOOSE-ENDS: a standing building, the Hall or the keep under the finger wins over a hero strolling past it, `tapWinner`)
+    // (LOOSE-ENDS: a standing building, the Hall or the keep under the finger wins over a hero strolling past it, `tapWinner`;
+    // CASTLE-TAP 2: but not over a tap on the hero's own figure)
+    const onBody = !!best && onHeroBody((best.x - this.cam!.x) * s + this.vw / 2 - x, (best.y - HERO_PX * 0.45 - this.cam!.y) * s + this.vh / 2 - y, s);
     const hit = hitAt(this.toWorld(x, y), 10 / s);
-    const win = tapWinner(hit, !!(hit?.kind === 'plot' && this.plots.plots[hit.plot]), !!best);
+    const win = tapWinner(hit, !!(hit?.kind === 'plot' && this.plots.plots[hit.plot]), !!best, onBody);
     if (win === 'hero' && best) {
       this.hooks.hero(best.kind);
       return;

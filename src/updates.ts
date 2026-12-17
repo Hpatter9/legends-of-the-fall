@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.777.0',
+    date: '2026-12-17',
+    title: 'Heroes answer a tap',
+    notes: ['On the Castle map, a tap on a hero walking past the keep or a building now opens that hero, not the building behind them.'],
+  },
+  {
     version: '0.776.0',
     date: '2026-12-17',
     title: 'Heroes on the horizon',
