@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.779.0',
+    date: '2026-12-17',
+    title: 'Stars on the wing',
+    notes: ['Starfall now dresses the ravens: a violet and gold burst as the seal is pressed and each reply lands, and stars trailing every raven.', 'The old summoning show is gone from the game, so the download is about 2 MB smaller.'],
+  },
+  {
+    version: '0.778.0',
+    date: '2026-12-17',
+    title: 'Eidolon quests, plainly told',
+    notes: ['The Eidolon quests\' films are gone. A short card now names who asks, the Eidolon and its pieces, each foe before its fight, and the binding.'],
+  },
+  {
     version: '0.777.0',
     date: '2026-12-17',
     title: 'Heroes answer a tap',
