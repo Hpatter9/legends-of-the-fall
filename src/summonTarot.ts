@@ -128,6 +128,15 @@ function sigil(trait: string, size = '74cqw'): HTMLElement {
   return s;
 }
 
+/** RAVENS: a hero's token, the thing its raven carries home when it answers: its class's painted sigil in a gold-rimmed round, a
+ *  stand-in until stage 4 paints each hero's own (`tokenFile` in `ravenShared.ts`). `px` square. */
+export function heroToken(kind: string, px: number): HTMLElement {
+  const t = el('i', 'rkToken');
+  t.style.setProperty('--tk', `${px}px`);
+  t.append(sigil(arcanaOf(kind).trait, '100%'));
+  return t;
+}
+
 /** The face of a hero's tarot card: its silhouette behind its class sigil, never its figure. `px` is about the card's width. */
 export function tarotFace(kind: string, px: number): HTMLElement {
   const a = arcanaOf(kind);
@@ -371,8 +380,10 @@ export function queueReveal(meta: Meta, kind: string, opts: { lucky?: boolean; f
   line = line.then(async () => {
     playing++;
     try {
-      // (RECAP-REVEAL: a hero earned by a deed walks in to the keep instead; one out of a pull is the summoner's)
-      if (opts.force || !heroSeen(meta, kind)) await (arrivalOf(kind, opts.force) === 'earned' ? earnedArrival(meta, kind) : firstReveal(meta, kind, { lucky: opts.lucky, onward: opts.onward }));
+      // (RECAP-REVEAL: a hero earned by a deed walks in to the keep instead)
+      // (RAVENS stage 2: one who answered the Rookery's ravens arrives as an earned hero does, at the overlook by the campfire, but its
+      // raven home first with its token and its reply; the summoner's chamber, `firstReveal`, no longer plays)
+      if (opts.force || !heroSeen(meta, kind)) await (arrivalOf(kind, opts.force) === 'earned' ? earnedArrival(meta, kind) : earnedArrival(meta, kind, { raven: { lucky: opts.lucky, token: heroToken(kind, 46) }, onward: opts.onward }));
     } finally {
       playing--;
       waiting.delete(kind);
