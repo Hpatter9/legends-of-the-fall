@@ -77,7 +77,7 @@ for k, v in entries.items():
     lines.append(f"  '{k}': [{v[0]}, {v[1]}, {v[2]}, {v[3]}],")
 lines.append('};')
 lines.append('/** Where the life is on each picture (world px, as rendered): flags in the wind, chimney smoke, fires, the mill\'s wheel. */')
-lines.append("export type KeepFx = readonly [kind: 'flag' | 'smoke' | 'fire' | 'wheel', u: number, v: number];")
+lines.append("export type KeepFx = readonly [kind: 'flag' | 'smoke' | 'fire' | 'wheel' | 'ravens', u: number, v: number];")
 lines.append('export const KEEP_FX: Readonly<Record<string, readonly KeepFx[]>> = {')
 for k, v in fx.items():
     lines.append(f"  '{k}': [{', '.join(f'[{chr(39)}{a}{chr(39)}, {b}, {c}]' for a, b, c in v)}],")
