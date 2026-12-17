@@ -85,6 +85,8 @@ import { showEndCard } from './revealCard';
 import { chainById, type ChainDef } from './sim/eidolonChainData';
 import { openPactGallery } from './eidolonChainView';
 import { playBinding } from './eidolonBinding';
+import { bindingCard, CHAIN_FILMS, prologueCard } from './eidolonCineRules';
+import { showChainCard } from './eidolonCineCards';
 import type { Scene } from './sim/sceneKit';
 import { closeGiverCard, openGiverCard } from './questCard';
 import { showWhenPainted } from './paintReady';
@@ -615,8 +617,8 @@ export class Home {
           summoner: () => this.show('recruit'),
           goTo: (dest) => this.questGoto(dest),
           story: (id) => {
-            const scene = chainById(id)?.prologue;
-            if (scene) void this.hooks.onStory?.(scene);
+            const c = chainById(id);
+            if (c) void this.chainStory(c);
           },
         },
         true,
@@ -672,7 +674,7 @@ export class Home {
     try {
       if (offer) {
         this.hall.stop();
-        if (offer.prologue) await this.hooks.onStory?.(offer.prologue);
+        await this.chainStory(offer);
         if (beginChain(m, offer.id)) saveMeta(m);
         this.refresh();
         this.openQuests('eidolons');
@@ -683,17 +685,26 @@ export class Home {
     }
   }
 
+  /** EIDOLON-CINE-OFF: a chain's prologue: its card (the giver, the Eidolon, the pieces), or its film while the chains' films are on. */
+  private async chainStory(c: ChainDef): Promise<void> {
+    if (!CHAIN_FILMS.on) return showChainCard(prologueCard(c));
+    if (c.prologue) await this.hooks.onStory?.(c.prologue);
+  }
+
   /** The binding of a chain whose pieces are all in: the ceremony plays, the Eidolon is bound and chosen, its card, then the Pact Gallery. */
   private async bind(ready: ChainDef): Promise<void> {
     const m = this.meta;
     this.hall.stop();
-    await playBinding(ready);
+    // (EIDOLON-CINE-OFF: the ceremony's film is off: its card says the Eidolon is bound, with its card art)
+    if (CHAIN_FILMS.on) await playBinding(ready);
+    else await showChainCard(bindingCard(ready));
     // (HORN-GIFT: the first binding hands over the War Horn, full; its end card says what it does and where it is)
     const hadHorn = hornHeld(m);
     if (bindChain(m, ready.id)) saveMeta(m);
     this.refresh();
-    // (EIDOLON-CHAIN-2: a later binding, the horn already held, ends on the Eidolon's own "Bound" card)
-    const gift = !hadHorn && hornHeld(m) ? revealCard({ kind: 'horn' }, m) : revealCard({ kind: 'eidolon', id: ready.eidolon }, m);
+    // (EIDOLON-CHAIN-2: a later binding, the horn already held, ends on the Eidolon's own "Bound" card; EIDOLON-CINE-OFF: with the films
+    //  off the binding's card has said so already, and only the horn's gift has a card of its own)
+    const gift = !hadHorn && hornHeld(m) ? revealCard({ kind: 'horn' }, m) : CHAIN_FILMS.on ? revealCard({ kind: 'eidolon', id: ready.eidolon }, m) : null;
     if (gift) await showEndCard(gift);
     this.openGallery();
   }
@@ -721,7 +732,8 @@ export class Home {
       },
       watch: (id) => {
         const c = chainById(id);
-        if (c) void playBinding(c, true);
+        // (EIDOLON-CINE-OFF: the gallery's replay shows the binding's card)
+        if (c) void (CHAIN_FILMS.on ? playBinding(c, true) : showChainCard(bindingCard(c)));
       },
     });
   }
