@@ -40,6 +40,12 @@ lines in its own voice, for the four stages of a plea (`LETTER_STAGES`: ignored,
 considering, all is coming. `lostRavenLine(land)` gives the flavour line "One raven was lost over <land>". It is
 only words and never changes the odds. Stages 2 and 3 will show these.
 
+## The shared names
+
+`src/ravenShared.ts` holds what stages 2 to 4 build on at once: where each land's region lies on the war table's map
+(`regionAt`, `heroRegion`), each hero's token file (`tokenFile`), the letters a hero's card shows (`lettersOpen`) and the walk-in's key
+(`ARRIVALS_KEY`). See "Building in parallel" in the design note.
+
 ## Checks
 
 - `test/ravens.test.ts`:

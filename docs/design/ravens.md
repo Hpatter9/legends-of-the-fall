@@ -82,6 +82,75 @@ Each hero card gets **Letters**: the hero's replies, one unlocked a plea milesto
   hero's), the letters (sealed, open, one per stage), each hero's token, and the horizon scene (far campfires and the road in).
 - The currency's icon (the painted purple gem today, `ui/sweep/`) becomes a raven.
 
+## Building in parallel (stages 2, 3 and 4 at once)
+
+Stage 1 is on `main` before any of these start, so each branches from a `main` that already has the words, the letters and the shared
+module. The three stages share names, never files: each owns the files listed under it, and a file not listed is touched by none of them
+(ask the director first).
+
+### The shared names (stage 1, read-only for stages 2 to 4)
+
+| Name | Where | What |
+|---|---|---|
+| `ravens(n)`, `pleas(n)`, `oaths(n)`, `pleasReceived(have, need)`, `answersCall(name)`, `heroReplies(n, name, owned)` | `src/ravenWords.ts` | Every word for a sum or a moment; no stage writes "raven" or "plea" by hand where one of these fits. |
+| `ROOKERY` ("the Rookery"), `ROOKERY_NAME` ("The Rookery"), `RAVENS`, `DAWN_RAVEN` | `src/ravenWords.ts` | The names. |
+| `HERO_LETTERS[kind]` = `{ land, lines: [ignored, read, considering, coming] }` | `src/ravenLetters.ts` | Every hero's home land and its four replies (all 70, by `ALL_HEROES`' kind). |
+| `LETTER_STAGES`, `letterStage(have, need)`, `letterOf(kind, stage)` | `src/ravenLetters.ts` | The reply at a hero's pleas: none ignored, under half read, half or more considering, all coming. |
+| `LOST_OVER[land]`, `lostRavenLine(land)` | `src/ravenLetters.ts` | "One raven was lost over the Mire": flavour only. |
+| `REGION_SPOTS[land]`, `regionAt(land)`, `heroRegion(kind)` | `src/ravenShared.ts` | Each of the seventeen lands' region on the war table's map (world px in `warTableRules.ts`' `TABLE`/`MAP`, the keep at `KEEP_AT`): where a hero's raven flies. |
+| `tokenFile(kind)` | `src/ravenShared.ts` | A hero's token: `src/art/ravens/tokens/<kind>.webp`, served as `ravens/tokens/<kind>.webp`. Until painted, the class emblem (the reveal card's) stands in. |
+| `lettersOpen(have, need, owned)` | `src/ravenShared.ts` | The letters a hero's card shows: every stage reached; all four once owned. Nothing saved. |
+| `ARRIVALS_KEY` (`'legends.heroStatues'`) | `src/ravenShared.ts` | The heroes already walked in on the Heroes screen (the statues' own key, so an old save's reveals do not play again). |
+
+The pleas a hero has and needs come from the sim as now: `haveOf(m, kind)` and `needOf(m)` (`src/sim/unlock.ts`); a hero is owned when
+`m.unlocked` holds it. A change to a shared name is stage 1's (this branch's) to make: a stage that needs one asks the director, and
+adds no second copy.
+
+### Stage 2 owns (the Rookery screen)
+
+- `src/gacha.ts` (the page and its draw), `src/summonTarot.ts`, `src/summonFx.ts`, `src/render/summonRules.ts`, `src/render/summonArt.ts`,
+  `src/render/summonFxData.ts`, `src/render/revealSprite.ts`, `src/revealCard.ts`, `src/summonFlip.css`, `src/reveal.css`.
+- New: `src/rookeryRules.ts` (pure: the flight plan of a draw, each raven's path from `KEEP_AT` to `heroRegion(kind)` and back, its times,
+  the replies' order from `drawOrder`, which pulls are told as lost; tested in `test/rookery.test.ts`), `src/rookeryView.ts` (the map,
+  the seal, the ravens), `src/rookery.css`, `tools/ravens/rookery.mjs` (shots and a throttled-phone measure, as `tools/summon-smooth/`).
+- The war table's art is read from `src/art/war-table/` as it is; stage 2 never edits `warTableRules.ts` or the War Room.
+- A lost raven is chosen for words only, by a hash of the draw (no `Math.random`), from pulls that pay as they always did; the test holds
+  that the draw's pay is the same with the lost lines on or off.
+- Stand-ins until stage 4's art: a raven drawn small (one sheet or a code shape), the seal as the Boon pick's seal, a token as the class emblem.
+
+### Stage 3 owns (the Heroes screen)
+
+- `src/heroField.ts`, `src/heroFieldRules.ts`, `src/heroField.css`, `src/heroStatueRules.ts` (replaced by `src/heroHorizonRules.ts`:
+  the far campfires' places, `revealsDue` and the walk-in's timing moved across with `ARRIVALS_KEY`), `src/heroStatueArtData.ts` and the
+  statue art (deleted once nothing reads it), the hero card's Letters (a section on the hero page: `src/menuHeroes.ts` and the hero card it
+  opens), `test/hero-statues.test.ts` and `test/secret-heroes.test.ts` (moved to the horizon, their rules kept: nearest to answering
+  first, a secret hero "???", the walk-in once), `tools/hero-row/` (to `tools/ravens/horizon.mjs`).
+- Stand-ins until stage 4's art: a silhouette from the hero's own idle sheet darkened, a campfire from `src/render/fireRing.ts`' Blender
+  fire, a raven as stage 2's stand-in.
+
+### Stage 4 owns (the art)
+
+- `tools/keep-map/blender/build.py`'s `g_sanctum` (the Rookery tower in the gothic kit, its levels and dusk), the packed keep-map art it
+  writes (`src/art/keep-map/`, `src/keepMapArtData.ts`: the `sanctum` keys keep their names), `src/art/ravens/` (new: tokens, ravens,
+  seals, letters, the horizon), `art-source/ravens/`, `docs/notes/ravens-art-prompts.md`, the RAVENS rows of `docs/art-needed.md`, and
+  the currency's icon (`src/art/ui/sweep/`, the stones' gem to a raven, same file name).
+- The names stage 4 delivers, so stages 2 and 3 can wire them in by file name before they exist (each loads with a stand-in on a miss):
+  `src/art/ravens/raven-fly.webp`, `raven-perch.webp`, `raven-letter.webp` (sheets), `seal-king.webp`, `letter-sealed.webp`,
+  `letter-open.webp`, `tokens/<kind>.webp` (70), `horizon.webp`, `campfire-far.webp`. Every one goes in the service worker's `FILES`
+  (`build.mjs`) with the stage that first loads it.
+
+### The interfaces between the stages
+
+- **The Rookery's answer → the Heroes screen's arrival.** When a draw makes a hero answer, the Rookery plays its whole moment at once
+  (the raven home with `tokenFile(kind)`, then the arrival reveal, `answersCall(name)`). It does not write `ARRIVALS_KEY`. The next time
+  the Heroes screen opens, it walks in, once, every owned hero not yet in `ARRIVALS_KEY` (the statues' `revealsDue` rule), holding its
+  letter, and adds it to the key. A milestone hero (`earnedArrival.ts`) is the same: its card, then the walk-in on the Heroes screen.
+- **The letters.** The Rookery's reply after each pull is `letterOf(kind, letterStage(have, need))` with the pleas after that pull, or
+  the coming line once the hero answers; a renewed oath shows `heroReplies` and no letter. The hero card's Letters are
+  `lettersOpen(haveOf(m, kind), needOf(m), owned)`, each `letterOf(kind, stage)`. Neither stage writes a letter of its own.
+- **The map.** The Rookery's ravens fly to `heroRegion(kind)`. A lost raven's land is `HERO_LETTERS[kind].land`.
+- **Art.** Stages 2 and 3 load stage 4's files by the names above and fall back to their stand-ins, so the art drops in with no code change.
+
 ## Old saves
 
 Nothing is migrated: the save's fields and keys keep their names, so a save carries on with its ravens (its stones), pleas (its unlock
