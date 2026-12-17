@@ -269,12 +269,23 @@ export function hitAt(p: Pt, pad = 8): MapHit {
 }
 
 /** LOOSE-ENDS: what a tap on the map opens, when a strolling hero and a map piece are both under the finger. A standing building, the
- *  Hall and the keep win (a hero walking past its door must not take the tap meant for it); a hero wins over an open or empty plot. */
-export function tapWinner(hit: MapHit, built: boolean, hero: boolean): 'piece' | 'hero' | null {
+ *  Hall and the keep win (a hero walking past its door must not take the tap meant for it); a hero wins over an open or empty plot.
+ *  CASTLE-TAP 2 (docs/notes/castle-tap-2.md): a tap ON the hero's figure (`onBody`, `onHeroBody`) is the hero's, whatever stands behind
+ *  it. A hero walking in front of the keep or a building could not be tapped at all before: the keep's card opened instead. */
+export function tapWinner(hit: MapHit, built: boolean, hero: boolean, onBody = false): 'piece' | 'hero' | null {
+  if (hero && onBody) return 'hero';
   if (hit && (hit.kind !== 'plot' || built)) return 'piece';
   if (hero) return 'hero';
   return hit ? 'piece' : null;
 }
+
+/** CASTLE-TAP 2: the half-width and half-height of a hero's figure on the map, about its body's middle (world px: a walker is 40 tall), and
+ *  the least they are on the screen, so a finger can still land on a hero zoomed out. */
+export const HERO_BODY = { w: 10, h: 18, minW: 10, minH: 14 } as const;
+
+/** Whether a tap `dx`, `dy` screen px from a hero's body's middle, at zoom `s`, lands on the figure itself (not merely near it). */
+export const onHeroBody = (dx: number, dy: number, s: number): boolean =>
+  Math.abs(dx) <= Math.max(HERO_BODY.minW, HERO_BODY.w * s) && Math.abs(dy) <= Math.max(HERO_BODY.minH, HERO_BODY.h * s);
 
 /* -------------------------------------------------------------- the camera */
 
