@@ -62,12 +62,12 @@ for (const [w, h] of sizes) {
   await page.getByText('Send 10 ravens').first().click();
   await page.waitForTimeout(1500);
   for (let i = 0; i < 6; i++) {
-    const all = page.getByText(/^(Flip all|Reveal all)$/).first();
+    const all = page.getByText(/^(Skip|Flip all|Reveal all)$/).first();
     if (await all.isVisible().catch(() => false)) await all.click().catch(() => undefined);
     await page.waitForTimeout(900);
   }
   // (any new hero's reveal tapped through)
-  for (let i = 0; i < 12 && (await page.locator('.tarotReveal').count()); i++) {
+  for (let i = 0; i < 12 && (await page.locator('.tarotReveal, .earnedArrival').count()); i++) {
     await page.mouse.click(w / 2, h / 2);
     await page.waitForTimeout(1200);
   }

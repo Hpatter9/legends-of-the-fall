@@ -81,9 +81,14 @@ test('a draw does not restyle or redraw the whole page: the rules that made it d
   // (the collection, a portrait of every hero, is drawn only with its panel open; a card's face waits for its sheet to be decoded)
   const gacha = readFileSync('src/gacha.ts', 'utf8');
   assert.match(gacha, /if \(\(\$\('collectionPanel'\) as HTMLDetailsElement\)\.open\) this\.drawCollection\(\);/);
-  // (SUMMON-FLIP: a new hero's sealed card has no face to draw; a shard card's still waits for its sheet)
-  assert.match(gacha, /const ready = c\.hero \? Promise\.resolve\(\) : sheetDecoded\(UNITS\[p\.kind\]\.sheet\)\.then\(\(\) => \{/);
-  assert.match(gacha, /flipAllTimes\(down\.length\)\.forEach\(/);
+  // (RAVENS stage 2: a report's portrait waits for its sheet to be decoded; the flight's map, keep and seal are decoded as the Rookery
+  // opens or a draw is sent, and the arrival stands in the reveals' own holder)
+  const flight = readFileSync('src/rookeryView.ts', 'utf8');
+  assert.match(flight, /void sheetDecoded\(UNITS\[r\.kind\]\.sheet\)\.then\(\(\) => face\.replaceChildren\(portrait\(UNITS\[r\.kind\]\.sheet, 34\)\)\);/);
+  assert.match(gacha, /warmRookery\(this\.meta\);/);
+  const arrival = readFileSync('src/earnedArrival.ts', 'utf8');
+  assert.match(arrival, /revealHost\(\)\.append\(root\);\n\s+document\.body\.classList\.add\('revealUp'\);/);
+  assert.match(arrival, /if \(!revealHost\(\)\.childElementCount\) document\.body\.classList\.remove\('revealUp'\);/);
   // (a card's flourish takes a kept canvas, waits its turn, and its small glow has no blur of its own)
   const fx = readFileSync('src/summonFx.ts', 'utf8');
   assert.match(fx, /const wait = flourishWait\(ends, now, flourishCap\(!!saverOn\(\)\)\);/); // (COOL-RUN: the player's saver or the automatic one)
