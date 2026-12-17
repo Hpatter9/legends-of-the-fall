@@ -17,7 +17,7 @@ await page.addInitScript(saveScript(), [HEROES.slice(0, 8), { stones: 60, unlock
 await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => [...document.querySelectorAll('.hmTab')].some((b) => b.offsetWidth), {}, { timeout: 90000 });
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${out}/hall-idle.png` });
 await page.locator('.hlBar button').first().click();

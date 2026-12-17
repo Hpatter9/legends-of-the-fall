@@ -11,7 +11,7 @@ await page.addInitScript(saveScript(), [HEROES.slice(0, 22), {}]);
 await page.goto(base);
 await page.waitForTimeout(2300);
 await page.evaluate(() => document.querySelector('#hmTabs')?.children[1]?.click());
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForTimeout(800);
 for (let i = 1; i <= 3; i++) {
   await page.locator('.hlBar button').first().click();

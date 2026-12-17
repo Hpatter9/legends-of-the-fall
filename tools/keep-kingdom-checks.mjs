@@ -80,7 +80,7 @@ try {
     await page.getByRole('button', { name: 'Battle', exact: true }).click();
     assert.equal(await page.locator('.heroDetail:visible').count(), 0);
     // All original destinations remain available in the main navigation.
-    for (const name of ['Recruit', 'Castle', 'Spells', 'Heroes']) {
+    for (const name of ['Rookery', 'Castle', 'Spells', 'Heroes']) {
       await page.getByRole('button', { name, exact: true }).click();
     }
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')));

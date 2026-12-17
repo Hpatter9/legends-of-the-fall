@@ -40,8 +40,8 @@ const SCREENS = {
   reveal: {
     async go({ page, tap, gotIt }) {
       await page.evaluate(() => (window.__forceLucky = true));
-      await tap(tab('Recruit'), 1800); await gotIt();
-      await tap((p) => p.getByText('Use 1 stone'), 1000);
+      await tap(tab('Rookery'), 1800); await gotIt();
+      await tap((p) => p.getByText('Send 1 raven'), 1000);
       // (a draw's card is turned first; then the new hero's reveal plays)
       for (let i = 0; i < 6 && !(await page.locator('.tarotReveal').count()); i++) {
         const card = page.locator('.tarotTurn, [class*="tarotTurn"]').filter({ visible: true }).first();

@@ -25,7 +25,7 @@ await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', ti
 await page.waitForFunction(() => [...document.querySelectorAll('.hmTab')].some((b) => b.offsetWidth), {}, { timeout: 90000 });
 await page.waitForTimeout(500);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
-await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Recruit')) b.click(); });
+await page.evaluate(() => { for (const b of document.querySelectorAll('.hmTab')) if (b.textContent.includes('Rookery')) b.click(); });
 await page.waitForTimeout(1500);
 
 // (the page notes, as they happen, each card turned and each reveal opened and closed)
