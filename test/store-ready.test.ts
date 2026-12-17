@@ -10,6 +10,8 @@ const sdk = (name: string) => Number(new RegExp(`${name}\\s*=\\s*(\\d+)`).exec(v
 test("the app targets the API level Play asks of new apps and updates (36 since 31 August 2026)", () => {
   assert.ok(sdk('targetSdkVersion') >= 36, `targetSdkVersion ${sdk('targetSdkVersion')}`);
   assert.ok(sdk('compileSdkVersion') >= sdk('targetSdkVersion'));
+  // Play's automatic protection refuses a bundle below 24.
+  assert.ok(sdk('minSdkVersion') >= 24, `minSdkVersion ${sdk('minSdkVersion')}`);
 });
 
 test('the app asks for no permission but the internet', () => {
