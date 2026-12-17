@@ -40,7 +40,11 @@ const horizon = (page) => page.evaluate(() => {
   return { kinds: f.statues.map((s) => s.kind), names: f.statues.map((s) => s.words.name), plates: f.statues.map((s) => s.words.plate), past: f.statues.every((s) => s.spot.y < top), nearest: f.statues[0].spot.row === 0 };
 });
 /** Look at far hero `i` (the camera on it, pinched in), and tap it. */
-const look = (page, i, s = 2.2) => page.evaluate(([i, s]) => { const f = window.__game.home.tavern; const st = f.statues[i].spot; f.view({ x: st.x, y: st.y - st.fig, s }); }, [i, s]);
+const look = async (page, i, s = 2.2) => {
+  // (a word of advice or other card that came up over the field is closed first, as a player would)
+  await closeAll(page);
+  await page.evaluate(([i, s]) => { const f = window.__game.home.tavern; const st = f.statues[i].spot; f.view({ x: st.x, y: st.y - st.fig, s }); }, [i, s]);
+};
 const tapFar = async (page, i) => {
   await look(page, i, 1.8);
   await page.waitForTimeout(500);
@@ -69,7 +73,7 @@ const waitPhase = async (page, phase, k = 0, ms = 20000) => {
   return null;
 };
 const shownKey = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('legends.heroStatues') ?? 'null'));
-const shot = (page, name) => page.screenshot({ path: `${dir}/${name}.jpg`, type: 'jpeg', quality: 82 });
+const shot = async (page, name) => page.screenshot({ path: `${dir}/${name}.jpg`, type: 'jpeg', quality: 82 });
 try {
   for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
     // ---- the horizon, and its cards ----
@@ -104,6 +108,7 @@ try {
       await shot(page, `secret-card-${width}`);
       await closeAll(page);
       // ---- an owned hero's sheet: its Letters ----
+      await closeAll(page);
       await page.evaluate(() => window.__game.home.tavern.view('home'));
       await page.waitForTimeout(400);
       const kind = await page.evaluate(() => window.__game.home.tavern.heroes[0].kind);
