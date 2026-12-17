@@ -102,7 +102,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     const row = el('div', 'tChips');
     for (const n of taken) row.append(nodeTile(n, 'taken'));
     if (taken.length) panel.append(row);
-    else panel.append(el('p', 'tSum dim', 'None yet. A hero earns a point every 3 levels, one more at each level milestone from 40, and spare shards buy more.'));
+    else panel.append(el('p', 'tSum dim', 'None yet. A hero earns a point every 3 levels, one more at each level milestone from 40, and spare renewed oaths buy more.'));
     const open = button('Open talents', free > 0 ? 'primary' : '');
     open.addEventListener('click', () => {
       sel = undefined;
@@ -252,7 +252,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     // shards, respec
     const bar = el('div', 'tBar');
     const bought = boughtOf(meta, kind);
-    const buy = button(`Shards: ${SHARD_POINT_COST} for a point`, canBuyPoint(meta, kind) ? 'primary' : '');
+    const buy = button(`Oaths: ${SHARD_POINT_COST} for a point`, canBuyPoint(meta, kind) ? 'primary' : '');
     buy.disabled = !canBuyPoint(meta, kind);
     buy.addEventListener('click', () => {
       buyPoint(meta, kind);
@@ -274,7 +274,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
       view();
     });
     bar.append(buy, re);
-    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare shard${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} shard points bought. Spending shards never lowers a rank. You have ${meta.crowns} crowns.`));
+    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${meta.crowns} crowns.`));
     const back = button('‹ Back');
     back.addEventListener('click', () => {
       confirming = false;

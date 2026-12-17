@@ -55,7 +55,7 @@ function find(t: CoachTarget, hooks: CoachHooks): HTMLElement | null {
       case 'homeBtn': return q('#homeBtn');
       case 'trophy': return q('#hmTrophy');
       case 'tabHeroes': return tab('Heroes');
-      case 'tabRecruit': return tab('Recruit');
+      case 'tabRecruit': return tab('Rookery');
       case 'tabCastle': return tab('Castle');
       case 'tabSpells': return tab('Spells');
       case 'gateCall': return q('#home .hmGateCall');

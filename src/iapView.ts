@@ -183,7 +183,7 @@ export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
   const p = shopProvider();
   if (!p) return null;
   lookStarter(m);
-  const menu = ornateMenu({ id: 'iapShop', eyebrow: 'The Treasury', title: 'Shop', sub: 'stones, crowns and new looks', kind: 'sheet', asked: true, onClose: () => {
+  const menu = ornateMenu({ id: 'iapShop', eyebrow: 'The Treasury', title: 'Shop', sub: 'ravens, crowns and new looks', kind: 'sheet', asked: true, onClose: () => {
     window.removeEventListener('online', redraw);
     window.removeEventListener('offline', redraw);
   } });
@@ -232,7 +232,7 @@ export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
     if (restored) menuNote(menu.body, restored);
     const o = ownedNow();
     const now = Date.now();
-    const stones = menuSection(menu.body, 'Summoning stones', 'each stone is one summon', 2);
+    const stones = menuSection(menu.body, 'Ravens', 'each raven carries one plea', 2);
     for (const pr of PRODUCTS.filter((x) => x.kind === 'stones')) item(stones, pr);
     const crowns = menuSection(menu.body, 'Crowns', 'for chests, the castle and more', 2);
     for (const pr of PRODUCTS.filter((x) => x.kind === 'crowns')) item(crowns, pr);
@@ -245,7 +245,7 @@ export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
     if (st === 'waiting') menuNote(bundles.parentElement!, 'A one-time starter pack is offered for 72 hours once you clear your second army.');
     const looks = menuSection(menu.body, 'Cosmetics', 'new looks only: everything you can earn stays free', 2);
     for (const pr of PRODUCTS.filter((x) => x.kind === 'cosmetic')) item(looks, pr);
-    menuNote(menu.body, 'Everything here has fixed contents. Summoning odds are on the Odds button in the Summoning Sanctum. The game is whole without buying anything.');
+    menuNote(menu.body, 'Everything here has fixed contents. The ravens’ odds are on the Odds button in the Rookery. The game is whole without buying anything.');
     menuFoot(menu, { back: { word: 'back' }, primary: { label: 'Restore purchases', onClick: () => void restore(), disabled: busy } });
   }
   const redraw = (): void => {

@@ -97,7 +97,7 @@ test('summoning stones waiting: the summon pointer names them, crowns or not', (
   m.crowns = 0;
   m.stones = 4;
   const tip = comebackTips(m, { army: 'orcs', party: m.party }, 12).find((t) => t.id === 'summon');
-  assert.ok(tip?.text.includes('4 summoning stones'));
+  assert.ok(tip?.text.includes('4 ravens'));
   assert.equal(tip?.go?.to, 'recruit');
   m.stones = 0;
   assert.ok(!comebackTips(m, { army: 'orcs', party: m.party }, 12).some((t) => t.id === 'summon'), 'nothing to spend, no pointer');

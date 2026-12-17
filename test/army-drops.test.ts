@@ -120,7 +120,7 @@ test('a lost wave drops nothing; a won one pays only shards and tomes into the m
   assert.equal(m.stones, before.stones);
   assert.deepEqual(m.ores, before.ores);
   assert.equal(paid.words.length, 2);
-  assert.match(paid.words[0], /^\d shards of /);
+  assert.match(paid.words[0], /^\d replies from /);
   assert.match(paid.words[1], /^an? (small|medium|large) XP tome$/);
 });
 

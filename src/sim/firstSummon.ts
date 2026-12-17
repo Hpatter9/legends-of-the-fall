@@ -72,4 +72,4 @@ export function gateHeld(m: Meta): boolean {
 
 /** The summon page's line while pulls come whole (null after). */
 export const wholeLine = (m: Pick<Meta, 'firstSteps' | 'pulls' | 'unlocked'>): string | null =>
-  firstPullHero(m) ? `Your first heroes come whole: each stone brings a new hero until you have ${WHOLE_UNTIL}. After that, stones bring shards.` : null;
+  firstPullHero(m) ? `Your first heroes come at once: each raven brings a new hero until you have ${WHOLE_UNTIL}. After that, ravens bring back pleas.` : null;

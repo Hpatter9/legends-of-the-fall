@@ -99,7 +99,7 @@ export function settleTrialSlot(store: Pick<Storage, 'getItem' | 'removeItem'>, 
 
 /** The page's words for what was settled. */
 export function trialGoneLine(g: TrialGone): string {
-  const paid = [g.crowns ? `${g.crowns} crowns` : '', g.stones ? `${g.stones} summoning stone${g.stones === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
+  const paid = [g.crowns ? `${g.crowns} crowns` : '', g.stones ? `${g.stones} raven${g.stones === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
   const parts = [
     paid ? `${paid} paid for ${g.tiers === 1 ? 'a reward' : 'rewards'} you had earned` : '',
     g.ended ? 'a trial under way was ended' : '',

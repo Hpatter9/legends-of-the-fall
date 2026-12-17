@@ -10,6 +10,7 @@ import { buyChest, canBuy, shopPrice, SHOP, stockLeft, type ShopChest } from './
 import { saveMeta, stonesOf, type Meta } from './sim/meta';
 import { LUCKY_ODDS } from './sim/unlockRules';
 import { play } from './render/sound';
+import { ravens } from './ravenWords';
 
 const CSS = `
 .shopView { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); background: #06110d; color: #e8e5d4; overflow: hidden auto; overscroll-behavior: contain; }
@@ -60,7 +61,7 @@ export function chestShopStyle(): void {
 export function chestShopCards(m: Meta, changed: () => void, redraw: () => void): HTMLElement[] {
   chestShopStyle();
   const day = todayKey();
-  const note = el('p', 'shopNote', `Chests hold summoning stones and XP tomes. Using a stone gives one hero shard, and 1 in ${LUCKY_ODDS} brings a whole new hero. The shop restocks each day, and prices rise with the heroes you own.`);
+  const note = el('p', 'shopNote', `Chests hold ravens and XP tomes. Each raven you send carries the keep's plea to one hero, and 1 in ${LUCKY_ODDS} brings a whole new hero back. The shop restocks each day, and prices rise with the heroes you own.`);
   const list = el('div', 'shopList');
   for (const c of SHOP) {
     const left = stockLeft(m, c.kind, day);
@@ -68,7 +69,7 @@ export function chestShopCards(m: Meta, changed: () => void, redraw: () => void)
     const card = el('div', `shopCard ${c.kind}`);
     card.append(chestPicture(c.kind, 2).root);
     const text = el('div');
-    text.append(el('h3', '', c.name), el('p', '', `${c.stones} summoning stone${c.stones === 1 ? '' : 's'}`), el('p', '', TOME_LINE[c.kind]), el('p', 'shopLeft', `${left} of ${c.stock} left today`));
+    text.append(el('h3', '', c.name), el('p', '', ravens(c.stones)), el('p', '', TOME_LINE[c.kind]), el('p', 'shopLeft', `${left} of ${c.stock} left today`));
     card.append(text);
     const buy = el('button', 'shopBuy');
     buy.append(icon(ICONS.crowns, ''), `${price}`);
@@ -105,7 +106,7 @@ export function openShop(m: Meta, onChange: () => void): void {
     const crowns = el('span');
     crowns.append(icon(ICONS.crowns, ''), `${m.crowns} crowns`);
     const stones = el('span');
-    stones.append(icon(ICONS.stones, ''), `${stonesOf(m)} stones`);
+    stones.append(icon(ICONS.stones, ''), ravens(stonesOf(m)));
     purse.append(crowns, stones);
     head.append(purse);
     const close = el('button', 'shopClose', '‹ Back');

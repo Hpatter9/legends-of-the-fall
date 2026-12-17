@@ -176,7 +176,8 @@ November 2026), in `docs/store/`:
 > Legends of the Last Keep is a tactical auto-battler set in a dark fantasy world. Place five heroes on a battlefield of hills,
 > rivers and ruins, where high ground hits harder and a blow from behind hits hardest, then watch them fight on their own in real time.
 >
-> - Collect dozens of heroes, each with their own skills, talents, gear and an ultimate to unlock.
+> - Send ravens across the land with the keep's plea for aid, and call dozens of heroes to your side, each with their own skills,
+>   talents and an ultimate to unlock.
 > - March on armies across seventeen lands, from frozen snowfields to burning ashlands, each with its own ground and hazards.
 > - Call on six Eidolons, ancient spirits of fire, ice, stone, storm, light and shadow.
 > - Face foes who remember you: a nemesis who beat you once will return with a grudge and a new name.

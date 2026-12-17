@@ -139,7 +139,7 @@ function openReadyRankUp(meta: Meta, kind: string, done: (t: Taken) => void): vo
     well.append(statRows(rows));
   }
   const have = meta.shards[kind] ?? 0;
-  menuNote(menu.body, rp ? `Earned with ${RANK_SHARDS[rp.to - 1]} shards (you have ${have}).` : `${AWAKEN_SHARDS[steps]} shards in all, and ${AWAKEN_COSTS[steps]} of them are used up${ap?.ore && ORES[ap.ore] ? `, with ${ap.oreCost} ${ORES[ap.ore].name}` : ''} (you have ${have}).`).classList.add('ruEarned');
+  menuNote(menu.body, rp ? `Earned with ${RANK_SHARDS[rp.to - 1]} renewed oaths (you have ${have}).` : `${AWAKEN_SHARDS[steps]} renewed oaths in all, and ${AWAKEN_COSTS[steps]} of them are used up${ap?.ore && ORES[ap.ore] ? `, with ${ap.oreCost} ${ORES[ap.ore].name}` : ''} (you have ${have}).`).classList.add('ruEarned');
   menuFoot(menu, {
     back: { word: 'close' },
     primary: {

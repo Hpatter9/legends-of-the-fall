@@ -78,6 +78,6 @@ export function lockInfo(m: Meta, kind: string): LockInfo | null {
   const have = haveOf(m, kind);
   const need = needOf(m);
   return have
-    ? { line: `${have} of ${need} shards: pull it at the Recruit tab`, now: have, need, named: true, short: `${have}/${need} shards` }
-    : { line: 'Not recruited yet: its shards come from summoning stones', now: 0, need, named: false, short: 'Not recruited' };
+    ? { line: `Pleas received ${have}/${need}: send ravens from the Rookery`, now: have, need, named: true, short: `Pleas ${have}/${need}` }
+    : { line: 'No raven has reached this hero yet: send them from the Rookery', now: 0, need, named: false, short: 'No plea yet' };
 }

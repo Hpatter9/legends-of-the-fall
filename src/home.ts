@@ -153,7 +153,7 @@ export interface HomeHooks {
 
 type Tab = 'recruit' | 'heroes' | 'battle' | 'castle' | 'spells';
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'recruit', label: 'Recruit' },
+  { id: 'recruit', label: 'Rookery' },
   { id: 'heroes', label: 'Heroes' },
   { id: 'battle', label: 'Battle' },
   { id: 'castle', label: 'Castle' },
@@ -161,7 +161,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 const SEEN = 'lotf-achievements-seen';
 /** CASTLE-GATES: each gate building's card's way to its page. */
-const GATE_OPEN: Readonly<Record<GateFeature, string>> = { summoning: 'Open the Sanctum', heroes: 'Open the Hall', spells: 'Open the king’s spells', relics: 'Open the Reliquary', eidolons: 'Open the Pact Gallery' };
+const GATE_OPEN: Readonly<Record<GateFeature, string>> = { summoning: 'Open the Rookery', heroes: 'Open the Hall', spells: 'Open the king’s spells', relics: 'Open the Reliquary', eidolons: 'Open the Pact Gallery' };
 /** CASTLE-GATES: the tabs a building opens. */
 const TAB_GATE: Partial<Record<Tab, GateFeature>> = { recruit: 'summoning', heroes: 'heroes', spells: 'spells' };
 
@@ -770,7 +770,7 @@ export class Home {
       const chip = $(id);
       const shown = chipNumber(n);
       chip.title = n.toLocaleString('en-GB');
-      chip.setAttribute('aria-label', `${chip.id === 'hmStones' ? 'Summoning stones' : 'Crowns'}: ${chip.title}`);
+      chip.setAttribute('aria-label', `${chip.id === 'hmStones' ? 'Ravens' : 'Crowns'}: ${chip.title}`);
       const count = chip.querySelector('b');
       if (!count) chip.replaceChildren(icon(pic), el('b', '', shown));
       else if (count.textContent !== shown) count.textContent = shown;

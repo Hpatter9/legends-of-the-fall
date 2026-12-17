@@ -23,7 +23,7 @@ export function devGrant(m: Meta, what: DevGift, n: number): string {
   }
   if (what === 'stones') {
     m.stones = stonesOf(m) + n;
-    return `+${n} summoning stones`;
+    return `+${n} ravens`;
   }
   let joined = 0;
   let crowns = 0;
@@ -32,7 +32,7 @@ export function devGrant(m: Meta, what: DevGift, n: number): string {
     if (g.joined) joined++;
     crowns += g.crowns;
   }
-  return `+${n} shards to every hero` + (joined ? `, ${joined} joined` : '') + (crowns ? `, ${crowns} crowns from full heroes` : '');
+  return `+${n} replies from every hero` + (joined ? `, ${joined} answered your call` : '') + (crowns ? `, ${crowns} crowns from full heroes` : '');
 }
 
 /**

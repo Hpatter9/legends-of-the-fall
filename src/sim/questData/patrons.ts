@@ -139,7 +139,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
       'Put us on the field together. Three fights. Whoever does more is right about the ship. He\'ll lose. He always loses. That\'s how he drowns.',
     ],
     going: 'He says he did more last time. He did not. He was dead for half of it.',
-    done: ['Three wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; she says we\'re both "a lot". Have her shards.'],
+    done: ['Three wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; she says we\'re both "a lot". Take her word: she answers when you call.'],
     goal: { kind: 'wavesWon', n: 3, all: ['buccaneer', 'dreadPirate'] },
     reward: { crowns: 280, shards: { kind: 'kraken', n: 3 } },
     mood: 'petty',

@@ -53,7 +53,7 @@ export const BATTLE_QUESTS: readonly QuestDef[] = [
       'There were more on the cart, and things on the road that did not want me to have them. Your fire-wizard might like a look.',
     ],
     going: 'I have put the crown in a bucket. The bucket is now also smoking.',
-    done: ['The road is open! I shall sell genuine kiln-road goods by the cartload. Here, your share, and stones, which I promise are not on fire.'],
+    done: ['The road is open! I shall sell genuine kiln-road goods by the cartload. Here, your share, and ravens, which I promise are not on fire.'],
     goal: { kind: 'battle', n: 1, battle: 'kilnRoad' },
     reward: { crowns: 180, stones: 2, keepsake: 'An ash feather that will not crumble' },
     mood: 'mysterious',

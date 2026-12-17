@@ -14,6 +14,7 @@ import altarArt from './art/fx/relic/relic-altar.webp';
 import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
 import { KEPT, KEPT_RELICS } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
+import { ravens } from './ravenWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -26,15 +27,15 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 export const ALTAR_REVEAL_AFTER_MS = 700;
 
 /** The altar's odds in words. */
-export const altarOdds = (): string => `${ALTAR_SHARDS} shards a stone · Common ${ALTAR_ODDS.common}%, Rare ${ALTAR_ODDS.rare}%, Epic ${ALTAR_ODDS.epic}%, Legendary ${ALTAR_ODDS.legendary}% · every ${ALTAR_PITY}th pull a Legendary's`;
+export const altarOdds = (): string => `${ALTAR_SHARDS} shards a raven · Common ${ALTAR_ODDS.common}%, Rare ${ALTAR_ODDS.rare}%, Epic ${ALTAR_ODDS.epic}%, Legendary ${ALTAR_ODDS.legendary}% · every ${ALTAR_PITY}th pull a Legendary's`;
 
 /** Open the Relic Altar. `onChange` runs after a pull (the page's stones). */
 export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPull[] = []): void {
   if (!KEPT_RELICS.on) return;
-  const menu = ornateMenu({ id: 'krAltar', eyebrow: 'The Reliquary', title: 'The Relic Altar', sub: 'Stones for relic shards', asked: true });
+  const menu = ornateMenu({ id: 'krAltar', eyebrow: 'The Reliquary', title: 'The Relic Altar', sub: 'Ravens for relic shards', asked: true });
   const head = el('div', 'krAltarHead');
   const words = el('div');
-  words.append(el('p', 'krRule', `${m.stones ?? 0} stone${(m.stones ?? 0) === 1 ? '' : 's'} held`), el('p', 'krLore', `A Legendary's shards in ${pityIn(m)} pull${pityIn(m) === 1 ? '' : 's'} at most`));
+  words.append(el('p', 'krRule', `${ravens(m.stones ?? 0)} held`), el('p', 'krLore', `A Legendary's shards in ${pityIn(m)} pull${pityIn(m) === 1 ? '' : 's'} at most`));
   // (ART-WIRE-6b: the Relic Altar's own painting, its light breathing)
   const art = el('i', 'krAltarArt');
   art.style.backgroundImage = `url(${altarArt})`;
@@ -72,6 +73,6 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
   const stones = m.stones ?? 0;
   menuFoot(menu, {
     back: { word: 'close', onClick: () => (menu.close(), void revealRelics(m).then(onChange)) },
-    primary: { label: stones >= ALTAR_COST * 10 ? `Pull ×10 · ${ALTAR_COST * 10} stones` : `Pull · ${ALTAR_COST} stone`, disabled: stones < ALTAR_COST, onClick: () => pull(stones >= ALTAR_COST * 10 ? 10 : 1) },
+    primary: { label: stones >= ALTAR_COST * 10 ? `Pull ×10 · ${ravens(ALTAR_COST * 10)}` : `Pull · ${ravens(ALTAR_COST)}`, disabled: stones < ALTAR_COST, onClick: () => pull(stones >= ALTAR_COST * 10 ? 10 : 1) },
   });
 }

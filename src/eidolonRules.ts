@@ -210,7 +210,7 @@ export const motesFor = (gain: number, saver: boolean): number => {
 
 /** The words when the horn is tapped but cannot be blown. */
 export const NO_EIDOLON = 'No Eidolon has answered you yet';
-export const SUMMONER_HINT = 'The Summoner in the Sanctum knows the old pacts: when one is bound, a full horn calls it in any fight.';
+export const SUMMONER_HINT = 'The Summoner in the Rookery knows the old pacts: when one is bound, a full horn calls it in any fight.';
 
 /** The wave card's line for what a fight added to the horn: "War Horn +100 · 740/1000", "The War Horn is full", or none. */
 export function hornLine(add: { added: number; fill: number; filled: boolean }): string | undefined {

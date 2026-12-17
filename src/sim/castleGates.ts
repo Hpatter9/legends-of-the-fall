@@ -25,7 +25,7 @@ export interface Gate {
 /** The order a new save raises them (the owner's): the Sanctum first, free, after the first run; then the Hall of Heroes, the Mage
  *  Tower, the Reliquary and the Eidolon Shrine, each offered by the stars and bought with crowns. */
 export const GATES: readonly Gate[] = [
-  { feature: 'summoning', site: 'sanctum', name: 'Summoning Sanctum', opens: 'Summon new heroes with stones.', stars: 0 },
+  { feature: 'summoning', site: 'sanctum', name: 'Rookery', opens: 'Send ravens to call new heroes to the keep.', stars: 0 },
   { feature: 'heroes', site: 'heroHall', name: 'Hall of Heroes', opens: 'Your heroes between battles: their ranks, skills and the Hall’s strength.', stars: 3 },
   { feature: 'spells', site: 'mageTower', name: 'Mage Tower', opens: 'The king’s spells: learn them, and cast them in battle.', stars: 3 },
   { feature: 'relics', site: 'armoury', name: 'Reliquary', opens: 'Relics: treasures the king carries into every battle.', stars: 6 },

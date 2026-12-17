@@ -118,7 +118,7 @@ const HEARTH_BELOW: Scene = {
   cast: hearers(),
   shots: [
     // (establish: the Sanctum, the floor warm underfoot)
-    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn', 'glow'], cue: 'earthRumble', caption: 'The Summoning Sanctum', lines: [tell('The Warlord is down. Under the Sanctum floor, something breathes slowly, like a hearth banked for the night.')] },
+    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn', 'glow'], cue: 'earthRumble', caption: 'The Rookery', lines: [tell('The Warlord is down. Under the Rookery floor, something breathes slowly, like a hearth banked for the night.')] },
     // (the characters: the Summoner dry, the heroes unimpressed)
     { ...altar, lines: [say('summoner', 'Did you feel that when the Warlord fell? Heat, under the stones. This keep has not been so warm since the first kings.'), say('a', 'I assumed the braziers.'), say('summoner', 'The braziers do not growl.')] },
     // (the turn: who it is)
@@ -134,7 +134,7 @@ const HEARTH_BELOW: Scene = {
 const ASKEL_BINDING: readonly BindingBeat[] = [
   { at: 0, beat: 'dark' },
   { at: 500, beat: 'pieces', who: 'summoner', text: 'The heart, the collar, the bell. Set them on the altar, and stand well back.' },
-  { at: 3000, beat: 'circle', who: 'narrator', text: 'The Summoner rings the kennel bell, once. Every brazier in the Sanctum leans towards the altar.' },
+  { at: 3000, beat: 'circle', who: 'narrator', text: 'The Summoner rings the kennel bell, once. Every brazier in the Rookery leans towards the altar.' },
   { at: 5400, beat: 'rise' },
   { at: 6600, beat: 'name' },
   { at: 8000, beat: 'line', who: 'eidolon', text: 'A bell I have not heard in three hundred years. I have run a long way, little keep. Blow your horn, and I will run for you.' },
@@ -186,7 +186,7 @@ const UNDER_THE_MERE: Scene = {
   cast: { hunter: HUNTER, ...hearers() },
   shots: [
     // (establish: the Sanctum, with the north's snow blowing in at the door)
-    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn'], weather: 'snow', caption: 'The Summoning Sanctum', lines: [tell('Snow on the Sanctum steps, in spring. A hunter has walked down from the north, frost on the hood and two fingers short.')] },
+    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn'], weather: 'snow', caption: 'The Rookery', lines: [tell('Snow on the Rookery steps, in spring. A hunter has walked down from the north, frost on the hood and two fingers short.')] },
     // (the hunter's face fills the picture as they speak)
     { cam: wide(185, 215), lines: [say('hunter', 'You called the fire-dog home. The whole north heard it. Now call something else.'), say('hunter', 'The pack ran south this winter. Not hunting. Running. From the lake, and what is under the ice.')] },
     { ...altar, lines: [say('a', 'Something bigger than a dog, I take it.'), say('summoner', 'Nivra, the Rime Wyrm. She lay under the northern meres and kept the passes shut, winter after winter, for the first kings.')] },
@@ -201,7 +201,7 @@ const UNDER_THE_MERE: Scene = {
 const NIVRA_BINDING: readonly BindingBeat[] = [
   { at: 0, beat: 'dark' },
   { at: 500, beat: 'pieces', who: 'summoner', text: 'The scale, the pearl, the breath. Set them on the altar. And put your cloaks on.' },
-  { at: 3000, beat: 'circle', who: 'narrator', text: 'The Summoner unstops the phial. Frost runs out across the floor in a ring, and every brazier in the Sanctum gutters blue.' },
+  { at: 3000, beat: 'circle', who: 'narrator', text: 'The Summoner unstops the phial. Frost runs out across the floor in a ring, and every brazier in the Rookery gutters blue.' },
   { at: 5400, beat: 'rise' },
   { at: 6600, beat: 'name' },
   { at: 8000, beat: 'line', who: 'eidolon', text: 'Three hundred winters under the ice, and I dreamed of your horn in every one. The deep remembers it, little keep. So do I.' },
@@ -245,7 +245,7 @@ const THE_LATE_DAWN: Scene = {
   music: 'solemn',
   cast: { gwen: GWEN, ...hearers() },
   shots: [
-    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn'], weather: 'motes', caption: 'The Summoning Sanctum, before sunrise', lines: [tell('Grey light in the Sanctum windows. The tavern-keeper has left her bar, her dog and her slate, and walked up the hill in the dark.')] },
+    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn'], weather: 'motes', caption: 'The Rookery, before sunrise', lines: [tell('Grey light in the Rookery windows. The tavern-keeper has left her bar, her dog and her slate, and walked up the hill in the dark.')] },
     { cam: wide(185, 215), lines: [say('gwen', 'I do not leave the taproom. Ask anyone. Forty years.'), say('gwen', 'But the lamps go out at dusk, every one, lit and trimmed and filled. And the dawn comes late. A little later each day. The cockerel has given up.')] },
     { ...altar, lines: [say('b', 'Then something is wrong.'), say('summoner', 'The Wildwood is quiet, and the quiet lets you hear it. Aurelan, the Lion of Dawn.')] },
     { ...altar, fx: ['glow'], lines: [say('summoner', 'He walked ahead of the sun for the first kings and roared it up over the hill each morning. When the pacts broke he lay down in the dark to wait.'), say('summoner', 'A lion can lose count of nights.')] },
@@ -260,7 +260,7 @@ const THE_LATE_DAWN: Scene = {
 const AURELAN_BINDING: readonly BindingBeat[] = [
   { at: 0, beat: 'dark' },
   { at: 500, beat: 'pieces', who: 'summoner', text: 'The thread, the crown, the lamp. Set them on the altar. And shade your eyes.' },
-  { at: 3000, beat: 'circle', who: 'narrator', text: 'The lamp flares. Gold and rose run out across the floor in a ring, and every brazier in the Sanctum stands up straight, like a sentry.' },
+  { at: 3000, beat: 'circle', who: 'narrator', text: 'The lamp flares. Gold and rose run out across the floor in a ring, and every brazier in the Rookery stands up straight, like a sentry.' },
   { at: 5400, beat: 'rise' },
   { at: 6600, beat: 'name' },
   { at: 8000, beat: 'line', who: 'eidolon', text: 'Night is long, little keep, and you lit a lamp in it. I saw it from the far side of the dark. I am coming.' },
@@ -303,7 +303,7 @@ const THE_DRY_STORM: Scene = {
   music: 'solemn',
   cast: { crown: CROWN, ...hearers() },
   shots: [
-    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn', 'darken'], weather: 'dust', caption: 'The Summoning Sanctum, under a bruised sky', lines: [tell('Every weathercock on the keep has spun for a week. The air smells of struck flint, and not a drop of rain has fallen. A royal courier has come up the hill with a sealed charge and a singed moustache.')] },
+    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn', 'darken'], weather: 'dust', caption: 'The Rookery, under a bruised sky', lines: [tell('Every weathercock on the keep has spun for a week. The air smells of struck flint, and not a drop of rain has fallen. A royal courier has come up the hill with a sealed charge and a singed moustache.')] },
     { cam: wide(185, 215), lines: [say('crown', 'By the Crown\'s seal, and the Crown\'s patience, which is thin: lightning has struck the same tower seven nights running, and never once the rod.'), say('crown', 'The astronomers say it is looking for something. They have gone to lie down.')] },
     { ...altar, lines: [say('b', 'Seven? Then it is not weather.'), say('summoner', 'No. It is looking for a house. Voltara, the Copper Goddess.')] },
     { ...altar, fx: ['glow'], lines: [say('summoner', 'She married the storm, and the storm kept the house, and she has wandered the sky ever since, looking for the door. The Labyrinth held her wires down for three hundred years. Now the sky is crowded with her.'), say('a', 'And if we give her a door?')] },
@@ -316,7 +316,7 @@ const THE_DRY_STORM: Scene = {
 const VOLTARA_BINDING: readonly BindingBeat[] = [
   { at: 0, beat: 'dark' },
   { at: 500, beat: 'pieces', who: 'summoner', text: 'The coil, the clock, the glass. Set them on the altar, and stand on something that does not conduct.' },
-  { at: 3000, beat: 'circle', who: 'narrator', text: 'The glass is uncorked. Copper and blue run across the floor in a ring, and every brazier in the Sanctum stands on end like hair.' },
+  { at: 3000, beat: 'circle', who: 'narrator', text: 'The glass is uncorked. Copper and blue run across the floor in a ring, and every brazier in the Rookery stands on end like hair.' },
   { at: 5400, beat: 'rise' },
   { at: 6600, beat: 'name' },
   { at: 8000, beat: 'line', who: 'eidolon', text: 'A door. Oh, a door, and it has a roof on it. I have been so very far above you, little keep. Let me come in out of the weather.' },
@@ -357,7 +357,7 @@ const A_GOAT_OF_CONSEQUENCE: Scene = {
   music: 'solemn',
   cast: { duchess: { role: 'duchess', x: 190, facing: 'left', hidden: true, name: 'Duchess' }, ...hearers() },
   shots: [
-    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn'], caption: 'The Summoning Sanctum, at the foot of the keep', acts: [{ who: 'duchess', enter: 190, from: 330 }], lines: [tell('A goat has walked up the Sanctum steps with great purpose. She does not appear to have been invited. She does not appear to need to be.')] },
+    { look: 'temple', cam: wide(185, 215), fx: ['fadeIn'], caption: 'The Rookery, at the foot of the keep', acts: [{ who: 'duchess', enter: 190, from: 330 }], lines: [tell('A goat has walked up the Rookery steps with great purpose. She does not appear to have been invited. She does not appear to need to be.')] },
     { ...altar, lines: [say('duchess', 'Mehh.'), say('a', 'She says she has been butting one stone at the corner of the keep. Every dawn for a month.'), say('b', 'That is not unusual, for her.')] },
     { ...altar, lines: [say('duchess', 'MEHH.'), say('a', 'She would like it noted that it knocked back.')] },
     { ...altar, fx: ['glow'], lines: [say('summoner', 'It is not a stone. Or it is, but only the part of him that shows. Gorm, the Quarry Titan.'), say('summoner', 'He cut the hill for the first kings and raised this keep out of it, block by block, and then forgot to mention it. The hill under your walls is him.')] },
@@ -370,7 +370,7 @@ const A_GOAT_OF_CONSEQUENCE: Scene = {
 const GORM_BINDING: readonly BindingBeat[] = [
   { at: 0, beat: 'dark' },
   { at: 500, beat: 'pieces', who: 'summoner', text: 'The flake, the mark, the stone. Set them on the altar, and mind your feet: the altar is about to be very slightly higher.' },
-  { at: 3000, beat: 'circle', who: 'narrator', text: 'The floor of the Sanctum lifts, quite slowly, the way a hill does. Orange runs along the seams of the flagstones in a ring, and every brazier is nudged half a pace to the left.' },
+  { at: 3000, beat: 'circle', who: 'narrator', text: 'The floor of the Rookery lifts, quite slowly, the way a hill does. Orange runs along the seams of the flagstones in a ring, and every brazier is nudged half a pace to the left.' },
   { at: 5400, beat: 'rise' },
   { at: 6600, beat: 'name' },
   { at: 8000, beat: 'line', who: 'eidolon', text: 'I built a keep. I meant to tell somebody. It has been three hundred years and the grass is very comfortable. I will get up now.' },

@@ -110,7 +110,7 @@ test('the line under the map says what a mark is: a lit waystone where it starts
   assert.match(markLine(null, 0, 0), /Reach a waystone/);
   assert.match(markLine(null, 2, 27), /Tap a lit waystone/);
   assert.equal(markLine({ kind: 'waystone', n: 1 }, 2, 27), 'Waystone 1 · start from stage 11 with 655 gold');
-  assert.match(markLine({ kind: 'waystone', n: 3 }, 2, 27), /^Waystone 3 · stage 30 · .*last boss · pays 12 stones/);
+  assert.match(markLine({ kind: 'waystone', n: 3 }, 2, 27), /^Waystone 3 · stage 30 · .*last boss · pays 12 ravens/);
   assert.match(markLine({ kind: 'boss', stage: 15 }, 2, 27), /^Stage 15 · .*mid-boss · beaten$/);
   assert.match(markLine({ kind: 'boss', stage: 35 }, 2, 27), /mid-boss$/);
   assert.match(markLine({ kind: 'army', leg: 10 }, 2, 27), /Stages 91 to 100 .* lap 2/);
