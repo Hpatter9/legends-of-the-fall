@@ -20,6 +20,7 @@ import { KEEP_W } from './warTableRules';
 import { castleRank, castleTopRank, keepLookOf } from './sim/keepMap';
 import { play } from './render/sound';
 import { toolHook } from './toolHooks';
+import { starfallBurst, starfallWorn } from './starfall';
 import type { Area } from './sim/board';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -100,6 +101,9 @@ export class RookeryFlight {
   private raf = 0;
   private done = false;
   private readonly gate = new FrameGate();
+  /** COSMETICS: Starfall worn (bought and chosen): the seal bursts with its stars, the ravens fly with a trail of them, and each reply
+   *  lands with a burst. Looks only. */
+  private readonly starfall = starfallWorn();
 
   constructor(host: HTMLElement, private readonly meta: Meta, private readonly got: Pull[], private readonly opts: FlightOpts, size: { w: number; h: number }) {
     const lost = rookeryHook.forceLost !== undefined ? rookeryHook.forceLost : lostOf(got, opts.salt);
@@ -136,6 +140,7 @@ export class RookeryFlight {
     }
     this.heading.textContent = 'The king’s seal is pressed';
     this.root.append(this.heading, this.mapBox, this.list);
+    if (this.starfall) this.root.classList.add('starfall');
     host.append(this.root);
     if (!opts.reduced) play('rustle');
     this.raf = requestAnimationFrame(this.frame);
@@ -209,7 +214,10 @@ export class RookeryFlight {
     const reduced = this.opts.reduced;
     const seal = reduced ? 'gone' : t < SEAL_MS * 0.45 ? 'fall' : t < SEAL_MS * 1.6 ? 'pressed' : 'gone';
     // (a piece's words and marks are set only when they change: set again each frame, each is restyled each frame)
-    if (this.seal.dataset.at !== seal) this.seal.dataset.at = seal;
+    if (this.seal.dataset.at !== seal) {
+      this.seal.dataset.at = seal;
+      if (seal === 'pressed' && this.starfall) starfallBurst(this.seal, 'sfBurstSeal');
+    }
     this.plan.ravens.forEach((rv, i) => {
       const bird = this.birds[i];
       const at = reduced ? null : ravenAt(rv, t);
@@ -260,6 +268,7 @@ export class RookeryFlight {
       row.classList.remove('fresh');
       void row.offsetWidth;
       row.classList.add('fresh');
+      if (this.starfall) starfallBurst(row, 'sfBurstRow');
       row.scrollIntoView?.({ block: 'nearest' });
     }
     if (!this.opts.reduced) play(fresh.some((i) => this.got[i].isNew) ? 'holyChime' : 'rustle');
