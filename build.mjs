@@ -348,14 +348,6 @@ for (const f of readdirSync('src/art/fx/blender').filter((f) => f.endsWith('.web
   copyFileSync(`src/art/fx/blender/${f}`, `${out}/fx/blender/${f}`);
   BLENDER_FX_FILES.push(`fx/blender/${f}`);
 }
-// (SUMMON-SHOW: the summoning's show, rendered in Blender (tools/blender-fx/summon/), loads by URL as the sanctum opens; the service worker
-// keeps it for offline play)
-const SUMMON_FX_FILES = [];
-mkdirSync(`${out}/fx/summon`, { recursive: true });
-for (const f of readdirSync('src/art/fx/summon').filter((f) => f.endsWith('.webp'))) {
-  copyFileSync(`src/art/fx/summon/${f}`, `${out}/fx/summon/${f}`);
-  SUMMON_FX_FILES.push(`fx/summon/${f}`);
-}
 // (BATTLE-VISTA: each land's painting of the view below the battlefield (tools/battle-vista/pack.py) loads by URL as its land's fight is
 // shown; the service worker keeps them for offline play. A land without one shows the stand-in, drawn in CSS)
 const VISTA_FILES = [];
@@ -482,7 +474,7 @@ writeFileSync(
 const writeServiceWorker = () => writeFileSync(
   `${out}/sw.js`,
   `const CACHE = 'legends-${version}';
-const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${SUMMON_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
+const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
 const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
 // (IPHONE-MEMORY: a browser tab that is not installed keeps only the shell up front, and the rest as the game fetches it, up to RUNTIME_CAP
 // files; the whole game is kept for offline play once the page has said it is installed (opened from the Home Screen, or an installed
