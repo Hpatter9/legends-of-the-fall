@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'eidolon-film'))
 import bpy
 from stage import reset as stage_reset
-from stage import (FPS, Embers, Fire, aim, box, camera, clamp, ease, flicker, glow_mat, hash1, lerp, lerpv, light, mesh_op, plane,
+from stage import (FPS, Embers, Fire, aim, box, camera, clamp, ease, flicker, glow_mat, hash1, lerp, lerpv, light, mesh_op, new_mat, plane,
                    render_frame, seg, set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble)
 from props import wood_mat, worn_metal
 from kit import (Cloth, backdrop, cloth_mat, figure, flag_mat, flying, hanging, lying, masonry_mat, road_mat, road_x, set_tint, waystone,
@@ -60,6 +60,28 @@ def finial(name, loc, mat):
     return ob
 
 
+def char_mat(name):
+    """Charred wood: near black, its cracks glowing orange (a Voronoi's edges, broken by a noise)."""
+    from kit import _math
+    m = new_mat(name)
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (0.02, 0.015, 0.012, 1)
+    p.inputs['Roughness'].default_value = 0.95
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    vo = nt.nodes.new('ShaderNodeTexVoronoi')
+    vo.feature = 'DISTANCE_TO_EDGE'
+    vo.inputs['Scale'].default_value = 14.0
+    nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 5.0
+    nt.links.new(tc.outputs['Object'], noise.inputs['Vector'])
+    crack = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', 1.0, _math(nt, 'DIVIDE', vo.outputs['Distance'], 0.06), True), _math(nt, 'SUBTRACT', noise.outputs['Fac'], 0.35, True))
+    p.inputs['Emission Color'].default_value = (1.0, 0.35, 0.06, 1)
+    nt.links.new(_math(nt, 'MULTIPLY', crack, 14.0), p.inputs['Emission Strength'])
+    return m
+
+
 def shake(t, amount):
     return (wobble(t, 3.0, 2.5) * amount, 0.0, wobble(t, 7.0, 2.2) * amount)
 
@@ -84,6 +106,15 @@ def siege(t, sc):
     spots = [(-2.9, 7.0, 1.4, 900), (3.9, 9.2, 1.8, 1100), (-6.0, 13.5, 2.2, 1300), (1.0, 18, 1.6, 900), (-3.5, 22, 1.4, 700), (6.5, 24, 1.8, 800),
              (-9.0, 27, 1.6, 700), (3.0, 30, 1.3, 600), (9.5, 17, 1.5, 700)]
     fires = [Fire(f'f{i}', (x, y, 0), w=w, h=w * 1.5, cards=3 if y < 15 else 2, energy=e, seed=i * 2.7) for i, (x, y, w, e) in enumerate(spots)]
+    # (each fire on a bed of charred logs, crossed, their cracks still glowing)
+    char = char_mat('char')
+    for i, (x, y, w, e) in enumerate(spots):
+        for j in range(3):
+            a = math.radians(60 * j + 40 * hash1(i, j))
+            log = mesh_op(bpy.ops.mesh.primitive_cylinder_add, f'log{i}{j}', char, vertices=8, radius=0.07 * w, depth=w * 0.95, location=(x, y, 0.06 * w))
+            log.rotation_euler = (math.pi / 2, 0.08 * (hash1(i, j + 4) - 0.5), a)
+    # (a low mist where the field meets the painted hill, so the seam is lost in it)
+    volume_box('seam', (60, 14, 4), (0, 27, 1.2), volume_mat('seam', 'fog', density=0.12, colour=(0.6, 0.55, 0.6), scale=0.6, rise=0.02))
     smoke = volume_box('smoke', (22, 16, 14), (0, 14, 6.5), volume_mat('smoke', 'smoke', density=0.2, colour=(0.2, 0.19, 0.2), scale=1.2, rise=0.35))
     sun = light('sun', kind='SUN', energy=0.0, colour=(1.0, 0.72, 0.45), look=(0.3, 1.0, -0.25), loc=(-10, -20, 8))
     sun.data.angle = math.radians(3)
