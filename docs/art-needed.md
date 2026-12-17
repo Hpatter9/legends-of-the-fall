@@ -22,6 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
+| 2 | WARLORD-FILMS-1: the herd, the pack, a drummer and the rising dead for the warlords' films | 6 (4 prompts) | [warlord-films-1-art-prompts.md](notes/warlord-films-1-art-prompts.md) | `art/warlord-film` | The first meeting with the Orc Warlord, the Lich King and the Boar King as Blender-shot films on the owner's paintings: a herd of boars and werewolves at a gallop, the black and red pack wolves howling, an orc war-drummer, skeletons clawing out of their graves (the warlords' and troops' own paintings, repeated or tinted, until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
@@ -157,6 +158,63 @@ lanterns hung on chains casting warm gold light; black banners with a gilt raven
 detail, as the screen's buttons and cards sit over it. Hand-painted dark gothic fantasy, rich colour, painterly, the same hand as the
 game's other paintings. Look at src/art/hall/sanctum.png (the painting it replaces) and src/art/keep-map/sanctum.webp (the Rookery from
 outside). Output art-source/ravens/rookery.png, 1024 x 1536, opaque, no text.
+```
+
+### WARLORD-FILMS-1 (`art/warlord-film`, files under `art-source/warlord-film/`; reasoning and the file table in `docs/notes/warlord-films-1-art-prompts.md`)
+
+**1. The herd at a gallop**
+
+```
+Paint six charging beasts of the Beast Packs for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-film) on a
+3072 x 1024 canvas with a TRANSPARENT background, each centred in its own 512 x 1024 cell, feet near the cell's foot with a small margin.
+Output art-source/warlord-film/herd.png.
+Cells 1-3: three great war boars of the Boar King's herd, each at a full gallop straight towards the viewer (three-quarter front view),
+tusked, bristling, armoured in battered bronze plates and red rags, dust kicking up round their hooves (the dust part of the figure, not a
+ground). Cell 4: a black werewolf running on all fours towards the viewer. Cell 5: a red-furred werewolf running on all fours. Cell 6: a
+white werewolf mid-leap. Lit from behind by a low golden sun (a warm rim on every edge), the fronts in shadow, so they read as silhouettes
+in dust. The game's dark gothic fantasy, hand-painted, rich colour, crisp clean silhouettes, no ground, no text, no logos, no watermark,
+original work. Look at src/art/cine/foe-boarKing.webp, src/art/cine/foe-alphaWolf.webp and src/art/cine/foe-wolfWhite.webp for their look
+and the painting style.
+```
+
+**2. The pack howling on the ridge**
+
+```
+Paint two werewolves of the Beast Packs howling at the moon for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/warlord-film) on a 2048 x 1536 canvas with a TRANSPARENT background, each in its own 1024 x 1536 cell, standing full figure with its
+feet near the cell's foot. Output art-source/warlord-film/pack-howl.png.
+Cell 1: a black-furred werewolf in dark leather and iron, seen from the side, head thrown back howling, arms out from its body. Cell 2: a
+red-furred werewolf in the same gear, half turned away from the viewer, head raised in a howl. Both lit from behind by a cold full moon (a
+silver rim on their fur), their fronts dark. The game's dark gothic fantasy, hand-painted, crisp clean silhouettes, no ground, no text, no
+logos, no watermark, original work. Look at src/art/cine/foe-alphaWolf.webp (the howling alpha) and src/art/cine/foe-wolfWhite.webp for
+their gear and the painting style.
+```
+
+**3. The orc war-drummer**
+
+```
+Paint an orc war-drummer of the Red Tusk for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-film) on a
+1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/warlord-film/orc-drummer.png.
+A huge green-skinned orc in fur and rusted iron, bare-armed, a red hand painted on his chest, both arms raised high over his head with a
+heavy bone club in each fist, about to bring them down; seen from the front, a little from below, full figure, his feet at the canvas's
+foot. No drum in the picture (the drum stands in front of him in the film). Lit by a bonfire from below and the left (warm orange), a red
+dusk rim from behind. The game's dark gothic fantasy, hand-painted, crisp clean silhouette, no ground, no text, no logos, no watermark,
+original work. Look at src/art/cine/foe-orcGrunt.webp and src/art/cine/foe-orcChieftain.webp for the orcs' look, and
+src/art/war-table/army-orcs.webp for the Red Tusk's hand.
+```
+
+**4. The dead clawing out of their graves**
+
+```
+Paint two of the Undead Legion's dead clawing up out of their graves for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/warlord-film) on a 2048 x 1024 canvas with a TRANSPARENT background, each in its own 1024 x 1024 cell. Output
+art-source/warlord-film/skeletons-rising.png.
+Cell 1: a skeleton warrior in rusted mail and a torn blue-and-gold tabard, seen from the front, risen to the waist out of the earth, one
+bony hand clawing at the ground before it, the other dragging up a notched sword, clods of earth falling off it. Cell 2: the Bone Captain
+risen to his chest, his tricorne and torn cape, pointing ahead. Each figure's lower edge is a ragged line of dark earth across the cell (so
+the film can stand it on the ground and lift it); everything else transparent. Lit from below by a sickly green ghost-light, a cold
+moonlit rim from behind. The game's dark gothic fantasy, hand-painted, crisp clean edges, no text, no logos, no watermark, original work.
+Look at src/art/cine/foe-skeleton.webp and src/art/cine/foe-boneCaptain.webp for their look and the painting style.
 ```
 
 ### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
