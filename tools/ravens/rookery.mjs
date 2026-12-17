@@ -8,6 +8,8 @@
 //   arrival-<w>   its arrival: the token and its reply at the top, the hero walking in by the campfire
 //   arrived-<w>   the arrival in full: "Your plea is answered", its name
 //   done-<w>      the draw ended: the map, the reports and the screen back
+//   STARFALL=1: the same with Starfall bought and worn (its stars on the seal, the ravens and the replies, its burst on the arrival),
+//                 each shot named <shot>-starfall-<w>; it fails if Starfall's look is not on the flight.
 // It fails on an old word (summoning stone, a hero's shards, the Sanctum), a missing reply line or lost line, or a page error.
 // Run after `npm run web`:  node tools/ravens/rookery.mjs
 import { mkdirSync } from 'node:fs';
@@ -19,6 +21,8 @@ const server = serve();
 await new Promise((r) => server.once('listening', r));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ executablePath: chromiumPath() });
+const STAR = !!process.env.STARFALL;
+const name = (shot, w) => `${OUT}/${shot}${STAR ? '-starfall' : ''}-${w}.jpg`;
 const sizes = (process.env.SIZES ?? '393x852,360x780,412x915').split(',').map((s) => s.split('x').map(Number));
 const problems = [];
 const OLD = /summoning stone|\bshards?\b|Sanctum|Recruit tab|joins your company/i;
@@ -47,6 +51,16 @@ const flying = (page) => page.waitForFunction(() => window.__rookery?.flight, {}
 for (const [w, h] of sizes) {
   const save = { ...midSave(), stones: 40, pulls: 12 };
   const { context, page, errors } = await openGame(browser, port, { width: w, height: h, scale: 2, save });
+  if (STAR) {
+    // (Starfall bought and chosen: the page is loaded again to read them)
+    await page.evaluate(() => {
+      localStorage.setItem('legends.purchases', JSON.stringify({ entitlements: ['starfall_summons'] }));
+      localStorage.setItem('legends.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('legends.settings') ?? '{}'), starfall: true }));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
+    await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
+  }
   await page.addStyleTag({ content: '.toast { display: none !important; }' });
   await shut(page);
   await page.locator(tab('Rookery')).click();
@@ -57,22 +71,25 @@ for (const [w, h] of sizes) {
   await page.getByText('Send 10 ravens').first().click();
   await flying(page);
   await hold(page, 520);
-  await page.waitForTimeout(700);
+  // (Starfall's burst goes off as the seal is pressed, and is gone in under a second: it is looked for, and photographed, at once)
+  await page.waitForTimeout(STAR ? 200 : 700);
   await check(page, w, 'the seal', [/seal is pressed/]);
-  await page.screenshot({ path: `${OUT}/seal-${w}.jpg`, quality: 85 });
+  if (STAR !== (await page.locator('.rkFlight.starfall').count() > 0)) problems.push(`${w}: Starfall ${STAR ? 'not ' : ''}worn on the flight`);
+  if (STAR && !(await page.locator('.rkSeal .sfBurst').count())) problems.push(`${w}: no Starfall burst on the seal`);
+  await page.screenshot({ path: name('seal', w), quality: 85 });
   const p10 = await plan(page);
   const out = p10.ravens.reduce((a, r) => Math.max(a, r.outAt), 0) + 600;
   await hold(page, out);
   await page.waitForTimeout(500);
   await check(page, w, 'the ravens out', [/The ravens fly/]);
-  await page.screenshot({ path: `${OUT}/out-${w}.jpg`, quality: 85 });
+  await page.screenshot({ path: name('out', w), quality: 85 });
   const homes = p10.ravens.filter((r) => r.idx >= 0).map((r) => r.homeAt).sort((a, b) => a - b);
   await hold(page, Math.max(p10.lost.at + 60, homes[6] + 120));
   await page.waitForTimeout(800);
   await check(page, w, 'the reports', [/The ravens return/, /One raven was lost over the Mire/, /“|”|\w{6,}.*\./, /plea|renewed oath/]);
   const lines = await page.locator('.rkLine').count();
   if (!lines) problems.push(`${w}: no reply line in the reports`);
-  await page.screenshot({ path: `${OUT}/reports-${w}.jpg`, quality: 85 });
+  await page.screenshot({ path: name('reports', w), quality: 85 });
   await page.evaluate(() => { window.__rookery.flight.hold(null); window.__rookery.flight.skip(); });
   for (let i = 0; i < 20 && (await page.locator('.earnedArrival').count()); i++) {
     await page.mouse.click(w / 2, h / 2);
@@ -81,7 +98,7 @@ for (const [w, h] of sizes) {
   await page.waitForFunction(() => !document.getElementById('gacha').classList.contains('flipStage'), {}, { timeout: 30000 }).catch(() => problems.push(`${w}: the ten-raven draw never let go`));
   await page.waitForTimeout(600);
   await check(page, w, 'the draw ended', [/ravens returned/, /The ravens return/]);
-  await page.screenshot({ path: `${OUT}/done-${w}.jpg`, quality: 85 });
+  await page.screenshot({ path: name('done', w), quality: 85 });
   // (a lucky raven: a whole hero answers; its raven home with its token, then its arrival)
   await page.evaluate(() => { window.__rookery.forceLost = null; window.__forceLucky = true; });
   await page.getByText('Send 1 raven').first().click();
@@ -90,15 +107,15 @@ for (const [w, h] of sizes) {
   await hold(page, p1.ravens[0].homeAt - 330);
   await page.waitForTimeout(600);
   if (!(await page.locator('.rkRaven.token').isVisible())) problems.push(`${w}: no token raven on the way home`);
-  await page.screenshot({ path: `${OUT}/token-${w}.jpg`, quality: 85 });
+  await page.screenshot({ path: name('token', w), quality: 85 });
   await page.evaluate(() => { window.__forceLucky = false; window.__rookery.flight.hold(null); });
   await page.waitForSelector('.earnedArrival', { timeout: 15000 }).catch(() => problems.push(`${w}: no arrival`));
   await page.waitForTimeout(1500);
   await check(page, w, 'the arrival', [/raven returns/i, /rides for the keep/]);
-  await page.screenshot({ path: `${OUT}/arrival-${w}.jpg`, quality: 85 });
+  await page.screenshot({ path: name('arrival', w), quality: 85 });
   await page.waitForTimeout(2600);
   await check(page, w, 'the arrival in full', [/A lucky raven|Your plea is answered/i, /Answers your call/i]);
-  await page.screenshot({ path: `${OUT}/arrived-${w}.jpg`, quality: 85 });
+  await page.screenshot({ path: name('arrived', w), quality: 85 });
   problems.push(...errors.map((e) => `${w}: ${e}`));
   await context.close();
 }
