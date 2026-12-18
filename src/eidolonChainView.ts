@@ -11,6 +11,8 @@ import { canAutoQuest } from './sim/autoReplay';
 import { showWhenPainted } from './paintReady';
 import gearIndex from './art/gear/index.json';
 import { cardUrl, figureUrl } from './eidolonCall';
+import { CHAIN_FILMS } from './eidolonCineRules';
+import { filmOf } from './eidolonFilmRules';
 import { eidolonById, type Eidolon } from './sim/eidolons';
 import { chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
 import { hornStateLine } from './eidolonRules';
@@ -366,7 +368,9 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
         row.append(choose);
       } else row.append(el('span', 'ecnChosen', 'Answers the War Horn'));
       if (hooks.watch && c.binding) {
-        const watch = el('button', '', 'Watch the binding');
+        // (EIDOLON-CINE-OFF: with the chains' films off the binding is its card, read again; EIDOLON-FILM-WIRE: with the chain's new
+        //  binding film in, the film and then its card)
+        const watch = el('button', '', CHAIN_FILMS.on || filmOf(c.id, 'binding') ? 'Watch the binding' : 'The binding');
         watch.addEventListener('click', () => hooks.watch!(c.id));
         row.append(watch);
       }

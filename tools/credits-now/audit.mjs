@@ -51,7 +51,7 @@ if (unused) {
     'src/art/fx/{king-disc,king-casts,spells,spells/half,blender,summon}/*.webp', 'src/art/awakened/*.png',
     'src/art/{heroes,party-faces,vista,foe-faces,eidolons,gear,shop,relics}/*.webp', 'src/art/eidolons/fx/*.{webp,png}',
     'src/art/assault/*/*.webp', 'src/art/loading/{shattered-crown.webp,crown-mask.png,crown-clouds.webp}',
-    'src/audio/*.opus', 'src/audio/redo/*.opus', 'src/sfx/*.opus', 'src/sfx/cues/*.opus', 'node_modules/@fontsource/**',
+    'src/audio/*.opus', 'src/audio/redo/*.opus', 'src/sfx/*.opus', 'src/sfx/cues/*.opus', 'src/films/*.mp4', 'node_modules/@fontsource/**',
   ].map(globRe);
   const NOT_COPIED = [/^src\/art\/ui\/tab-/, /^src\/art\/ui\/tavern-hearth\.png$/];
   const build = readFileSync('build.mjs', 'utf8');

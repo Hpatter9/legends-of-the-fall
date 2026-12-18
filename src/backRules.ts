@@ -62,10 +62,9 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.ecLayer:not([hidden])', kind: 'cinematic', file: 'eidolonCall.ts' },
   { sel: '.dsVeil', kind: 'cinematic', file: 'duelShow.ts' },
   { sel: '#bossCard:not([hidden])', kind: 'cinematic', file: 'main.ts' },
-  { sel: '.hlSkip.on', kind: 'cinematic', file: 'hall.ts' },
-  { sel: '.tarotReveal', kind: 'cinematic', file: 'summonTarot.ts' },
   { sel: '.earnedArrival', kind: 'cinematic', file: 'earnedArrival.ts' },
   { sel: '.ebLayer', kind: 'cinematic', file: 'eidolonBinding.ts' },
+  { sel: '#filmHost', kind: 'cinematic', act: ['.efSkip'], file: 'eidolonFilm.ts' },
   // (the standard ornate menus: their footer's way out, else their own close)
   { sel: '.omVeil', kind: 'overlay', act: ['.omFoot .omBack'], file: 'ornateMenu.ts' },
   // (the home screen's sheet and full page, Settings and its picker, the summoning collection, the party)
