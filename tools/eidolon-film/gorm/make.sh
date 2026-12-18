@@ -6,6 +6,8 @@ set -e
 cd "$(dirname "$0")/../../.."
 export VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/opt/lavapipe/lvp_icd.json}"
 export SAMPLES="${SAMPLES:-4}"
+# (the fog worked in tiles of two pixels, not eight: at eight it shows blocky squares where a bright light meets it; about half as long again)
+export VTILE="${VTILE:-2}"
 FRAMES_DIR=out/eidolon-film/frames
 OUT=docs/samples/eidolon-film
 mkdir -p "$FRAMES_DIR" "$OUT"

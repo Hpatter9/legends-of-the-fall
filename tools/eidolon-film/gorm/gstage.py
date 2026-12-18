@@ -179,7 +179,230 @@ def wall(name, x0, x1, y, z0, courses, mat, course_h=0.9, depth=1.0, seed=0, fac
     return obs
 
 
-def flagstones(name, n, size, z, mat, seam_mat=None, origin=(0, 0)):
+# ---- raw quarry stone (the director's second look: no tidy blocks) -----------------------------------------------------------------
+
+def quarry_mat(name, colour=(0.22, 0.2, 0.18), moss=0.0, scale=1.3, bump=1.6, strata=1.0, cracks=1.0, marks='Y', ember=False,
+               world=True, crack_w=0.035):
+    """Raw quarry stone: `rock_mat`'s grain and moss, with the hill's strata in bands up its face (lighter and darker beds, each a little
+    proud), dark cracks running through it (and, with `ember`, fire in them: `kindle_cracks`), and the quarrymen's tool marks (the drill
+    and feather grooves, running across `marks`: 'X', 'Y' or 'DIAGONAL'; None for none) in its bump. `world`: the beds lie by the scene's
+    height, so they run on from stone to stone; a stone that moves takes them in its own space."""
+    m = rock_mat(name, colour, moss=moss, scale=scale, bump=bump, lichen=0.3)
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    if world:
+        pos = nt.nodes.new('ShaderNodeNewGeometry').outputs['Position']
+    else:
+        pos = nt.nodes.new('ShaderNodeTexCoord').outputs['Object']
+    base = p.inputs['Base Color'].links[0].from_socket
+    old_bump = p.inputs['Normal'].links[0].from_node
+    # (the beds: soft bands up the face, a noise pushing them out of level)
+    wv = nt.nodes.new('ShaderNodeTexWave')
+    wv.wave_type = 'BANDS'
+    wv.bands_direction = 'Z'
+    wv.inputs['Scale'].default_value = 0.55
+    wv.inputs['Distortion'].default_value = 5.0
+    wv.inputs['Detail'].default_value = 3.0
+    wv.inputs['Detail Scale'].default_value = 0.6
+    nt.links.new(pos, wv.inputs['Vector'])
+    bed = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', wv.outputs['Fac'], 0.5), 0.9 * strata)
+    # (the cracks: the edges of a stretched Voronoi, thinned to lines)
+    vor = nt.nodes.new('ShaderNodeTexVoronoi')
+    vor.feature = 'DISTANCE_TO_EDGE'
+    vor.inputs['Scale'].default_value = 0.9
+    vor.inputs['Randomness'].default_value = 1.0
+    warp = nt.nodes.new('ShaderNodeTexNoise')
+    warp.inputs['Scale'].default_value = 2.0
+    nt.links.new(pos, warp.inputs['Vector'])
+    vin = nt.nodes.new('ShaderNodeVectorMath')
+    vin.operation = 'ADD'
+    nt.links.new(pos, vin.inputs[0])
+    vsc = nt.nodes.new('ShaderNodeVectorMath')
+    vsc.operation = 'SCALE'
+    nt.links.new(warp.outputs['Color'], vsc.inputs[0])
+    vsc.inputs['Scale'].default_value = 0.35
+    nt.links.new(vsc.outputs['Vector'], vin.inputs[1])
+    nt.links.new(vin.outputs['Vector'], vor.inputs['Vector'])
+    crack = _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', crack_w, vor.outputs['Distance'], True), cracks / crack_w, True)
+    # (the colour: beds lighter and darker, the cracks near black)
+    shade = nt.nodes.new('ShaderNodeMix')
+    shade.data_type = 'RGBA'
+    shade.blend_type = 'MULTIPLY'
+    shade.inputs['Factor'].default_value = 1.0
+    nt.links.new(base, shade.inputs['A'])
+    bedc = nt.nodes.new('ShaderNodeCombineXYZ')
+    lv = _math(nt, 'ADD', 1.0, bed)
+    for k in ('X', 'Y', 'Z'):
+        nt.links.new(lv, bedc.inputs[k])
+    nt.links.new(bedc.outputs['Vector'], shade.inputs['B'])
+    dark = nt.nodes.new('ShaderNodeMix')
+    dark.data_type = 'RGBA'
+    nt.links.new(_math(nt, 'MULTIPLY', crack, 0.85), dark.inputs['Factor'])
+    nt.links.new(shade.outputs['Result'], dark.inputs['A'])
+    dark.inputs['B'].default_value = (0.012, 0.01, 0.008, 1)
+    nt.links.new(dark.outputs['Result'], p.inputs['Base Color'])
+    # (the bump: the old grain, the beds' ledges, the cracks cut in, the tool marks)
+    height = _math(nt, 'ADD', old_bump.inputs['Height'].links[0].from_socket, _math(nt, 'MULTIPLY', bed, 1.4))
+    height = _math(nt, 'SUBTRACT', height, _math(nt, 'MULTIPLY', crack, 0.9))
+    if marks:
+        tm = nt.nodes.new('ShaderNodeTexWave')
+        tm.wave_type = 'BANDS'
+        tm.bands_direction = marks
+        tm.wave_profile = 'SAW'
+        tm.inputs['Scale'].default_value = 5.5
+        tm.inputs['Distortion'].default_value = 1.2
+        tm.inputs['Detail'].default_value = 1.0
+        nt.links.new(pos, tm.inputs['Vector'])
+        patch = nt.nodes.new('ShaderNodeTexNoise')
+        patch.inputs['Scale'].default_value = 0.8
+        nt.links.new(pos, patch.inputs['Vector'])
+        height = _math(nt, 'ADD', height, _math(nt, 'MULTIPLY', tm.outputs['Fac'], _math(nt, 'MULTIPLY', _math(nt, 'SUBTRACT', patch.outputs['Fac'], 0.42, True), 1.6)))
+    nt.links.new(height, old_bump.inputs['Height'])
+    if ember:
+        # (fire in the cracks: the emission's strength is a value a shot turns up and down)
+        k = nt.nodes.new('ShaderNodeValue')
+        k.name = 'ember'
+        k.outputs[0].default_value = 0.0
+        p.inputs['Emission Color'].default_value = (1.0, 0.36, 0.05, 1)
+        nt.links.new(_math(nt, 'MULTIPLY', _math(nt, 'MULTIPLY', crack, crack), k.outputs[0]), p.inputs['Emission Strength'])
+    return m
+
+
+def kindle_cracks(mat, v):
+    """How hot the cracks of an `ember` quarry stone glow (0 cold)."""
+    mat.node_tree.nodes['ember'].outputs[0].default_value = v
+
+
+def _active(ob):
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+
+
+def hewn(name, size, loc, mat=None, seed=0, rough=0.12, cuts=8, facets=0.5, rot=(0, 0, 0), strata=0.0):
+    """A rough-hewn stone: a box cut up and pushed out of true by a noise (`rough`, metres), its surface broken into flat facets like
+    split stone (`facets`, the share of faces kept), and with `strata` its beds standing proud and shy in steps up its sides. Fixed when
+    made, so it can move."""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(loc[0] + seed * 41.0, loc[1] + 300, loc[2]))
+    ob = bpy.context.object
+    ob.name = name
+    ob.scale = size
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.subdivide(number_cuts=cuts)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    if strata:
+        # (the beds: each band of height pushed out or in from the stone's middle by its own amount)
+        for v in ob.data.vertices:
+            band = math.floor((v.co.z + 50) * 2.4 + hash1(seed, 3) * 3)
+            f = 1.0 + strata * (hash1(band, seed + 11) - 0.5)
+            v.co.x *= f
+            v.co.y *= f
+    d = ob.modifiers.new('shape', 'DISPLACE')
+    d.texture = _cloud(name + '_n', scale=0.35 + 0.15 * hash1(seed, 1), depth=3)
+    d.strength = rough
+    d.mid_level = 0.5
+    d.texture_coords = 'GLOBAL'
+    ob.modifiers.new('facets', 'DECIMATE').ratio = facets
+    _active(ob)
+    bpy.ops.object.modifier_apply(modifier='shape')
+    bpy.ops.object.modifier_apply(modifier='facets')
+    bpy.ops.object.shade_flat()
+    ob.location = loc
+    ob.rotation_euler = rot
+    if mat:
+        ob.data.materials.append(mat)
+    return ob
+
+
+def rubble(name, n, lo, hi, mat, seed=0, big=0.45):
+    """Quarry rubble: `n` angular broken stones strewn between `lo` and `hi` on the floor (x, y), the odd one large."""
+    obs = []
+    for i in range(n):
+        h = lambda k: hash1(i, seed * 13 + k)
+        s = big * (0.2 + 0.8 * h(1) ** 2)
+        x = lo[0] + (hi[0] - lo[0]) * h(2)
+        y = lo[1] + (hi[1] - lo[1]) * h(3)
+        obs.append(hewn(f'{name}{i}', (s * (1 + h(4)), s * (0.8 + h(5)), s * (0.5 + 0.5 * h(6))), (x, y, s * 0.2), mat, seed=seed * 50 + i,
+                        rough=s * 0.35, cuts=3, facets=0.2, rot=(0.3 * (h(7) - 0.5), 0.3 * (h(8) - 0.5), h(9) * 6)))
+    return obs
+
+
+def quarry_face(name, side, mat, steps=6, y0=-4, y1=46, x0=1.9, rise=2.0, run=1.25, seed=0, ledge_mat=None):
+    """One side of the quarry as the quarrymen left it: great steps cut back into the hill, each face raw cut stone in long uneven
+    stretches (some proud, some shy, their tops broken), its ledge a rough mossy shelf with rubble along it."""
+    for s_ in range(steps):
+        x = side * (x0 + s_ * run + 0.8)
+        a, i = y0, 0
+        while a < y1:
+            h = lambda k: hash1(i * 7 + s_, seed + k)
+            L = 3.0 + 2.5 * h(1)
+            dep = 1.6 + 0.5 * h(2)
+            top = rise * (0.92 + 0.16 * h(3))
+            hewn(f'{name}{s_}_{i}', (dep, L + 0.3, top), (x + side * (0.12 * (h(4) - 0.5)), a + L / 2, s_ * rise + top / 2), mat,
+                 seed=seed * 100 + s_ * 20 + i, rough=0.32, cuts=10, facets=0.45)
+            a += L
+            i += 1
+        lx = side * (x0 + s_ * run + 0.8 + run / 2 + 0.6)
+        a, i = y0, 0
+        while a < y1:
+            L = 5.0 + 3.0 * hash1(i, seed + s_ + 40)
+            hewn(f'{name}{s_}L{i}', (run + 0.5, L + 0.2, 0.4), (lx, a + L / 2, (s_ + 1) * rise - 0.1), ledge_mat or mat, seed=seed * 100 + s_ * 20 + i + 500,
+                 rough=0.16, cuts=6, facets=0.5)
+            a += L
+            i += 1
+
+
+def carve(ob, cutter, keep=False):
+    """Cut `cutter`'s shape out of `ob` (a boolean difference, applied); the cutter is then removed unless `keep`."""
+    m = ob.modifiers.new('carve_' + cutter.name, 'BOOLEAN')
+    m.operation = 'DIFFERENCE'
+    m.solver = 'EXACT'
+    m.object = cutter
+    _active(ob)
+    for mod in list(ob.modifiers):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    if keep:
+        cutter.hide_render = True
+    else:
+        bpy.data.objects.remove(cutter, do_unlink=True)
+    return ob
+
+
+def text_mesh(name, text, size, loc, extrude, face='cinzel-decorative-900-normal', rot=(math.radians(90), 0, 0), mat=None):
+    """Letters as a solid mesh (for carving with, or as the lit floor of a carving)."""
+    ob = carved_text(name, text, size, loc, mat or new_mat(name + '_m'), extrude=extrude, rot=rot, face=face)
+    ob.data.bevel_depth = 0.0
+    _active(ob)
+    bpy.ops.object.convert(target='MESH')
+    return bpy.context.object
+
+
+def carved_altar(name, loc, mat, motto='WHAT STANDS, STANDS', glow=None):
+    """The Rookery's altar, carved: a rough plinth, a dressed body with pilasters at its front corners and a sunk panel cut with a motto,
+    and a rough-edged top slab overhanging it. `glow` (a material) lights the motto's letters from inside. Returns its parts, the body
+    first."""
+    x, y, z = loc
+    parts = []
+    body = block(name, (3.0, 1.3, 0.74), (x, y, z + 0.18 + 0.37), mat, bevel=0.05)
+    # (the panel sunk in its face, and the motto cut into the panel)
+    pc = block(name + '_pc', (2.3, 0.2, 0.44), (x, y - 0.65, z + 0.55), None, bevel=0.0)
+    carve(body, pc)
+    tx = text_mesh(name + '_tx', motto, 0.13, (x, y - 0.6 + 0.0, z + 0.55), extrude=0.06, face='cinzel-decorative-700-normal')
+    carve(body, tx)
+    parts.append(body)
+    if glow:
+        lit = text_mesh(name + '_lit', motto, 0.13, (x, y - 0.555, z + 0.55), extrude=0.004, face='cinzel-decorative-700-normal', mat=glow)
+        parts.append(lit)
+    for sx in (-1, 1):
+        parts.append(hewn(f'{name}_pil{sx}', (0.34, 0.3, 0.76), (x + sx * 1.42, y - 0.58, z + 0.56), mat, seed=int(77 + sx), rough=0.025, cuts=4, facets=0.7))
+    parts.insert(1, hewn(name + '_plinth', (3.5, 1.75, 0.2), (x, y, z + 0.1), mat, seed=71, rough=0.05, cuts=8, facets=0.55))
+    parts.insert(2, hewn(name + '_top', (3.5, 1.7, 0.2), (x, y, z + 0.18 + 0.74 + 0.1), mat, seed=72, rough=0.04, cuts=8, facets=0.6))
+    return parts
+
+
+def flagstones(name, n, size, z, mat, seam_mat=None, origin=(0, 0), rough=True):
     """A floor of square flagstones, `n` by `n`, each `size` across, a little uneven; returns them by ring (their distance from the
     middle), so a shot can lift them ring by ring."""
     stones = []
@@ -188,7 +411,14 @@ def flagstones(name, n, size, z, mat, seam_mat=None, origin=(0, 0)):
             x = origin[0] + (i - (n - 1) / 2) * size
             y = origin[1] + (j - (n - 1) / 2) * size
             h = 0.25 + hash1(i * 13 + j, 9) * 0.06
-            ob = block(f'{name}{i}_{j}', (size - 0.06, size - 0.06, h), (x, y, z - h / 2 + hash1(i + j * 7, 2) * 0.02), mat, bevel=0.04)
+            if rough:
+                # (rough-dressed: each a little out of square and size, its top worn uneven, its edges chipped; wider joints)
+                w_ = size - 0.07 - 0.05 * hash1(i * 5 + j, 21)
+                d_ = size - 0.07 - 0.05 * hash1(i + j * 5, 22)
+                ob = hewn(f'{name}{i}_{j}', (w_, d_, h), (x, y, z - h / 2 + hash1(i + j * 7, 2) * 0.03), mat, seed=i * 31 + j + 900,
+                          rough=0.07, cuts=5, facets=0.45, rot=(0.03 * (hash1(i * 7 + j, 24) - 0.5), 0.03 * (hash1(i + j * 7, 25) - 0.5), 0.05 * (hash1(i * 3 + j, 23) - 0.5)))
+            else:
+                ob = block(f'{name}{i}_{j}', (size - 0.06, size - 0.06, h), (x, y, z - h / 2 + hash1(i + j * 7, 2) * 0.02), mat, bevel=0.04)
             ob['ring'] = math.hypot(x - origin[0], y - origin[1])
             ob['base_z'] = ob.location.z
             stones.append(ob)

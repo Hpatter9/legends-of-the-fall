@@ -12,10 +12,11 @@ import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import bpy
-from stage import (FPS, Embers, Fire, aim, camera, clamp, crack_mat, ease, flicker, light, lerp, lerpv, metal_mat, plane, render_frame,
+from stage import (FPS, Embers, Fire, aim, glow_mat, camera, clamp, crack_mat, ease, flicker, light, lerp, lerpv, metal_mat, plane, render_frame,
                    reset, seg, tick_cracks, tick_volume, volume_box, volume_mat, wobble)
 from gstage import (Grit, Motes, block, boulder, carved_text, dust_burst_mat, ember_seam_mat, flagstones, kindle, molten_card, painted,
-                    quake, rock_mat, seam_glow, set_thick, torch, wall)
+                    quake, rock_mat, seam_glow, set_thick, torch, wall, quarry_mat, kindle_cracks, hewn, rubble, quarry_face, carve,
+                    text_mesh, carved_altar)
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
 
@@ -233,14 +234,11 @@ def wakes(t, sc):
 # ======================================================================================================================================
 
 def terraces(name, side, mat, steps=6, y0=-4, y1=46, x0=1.9, rise=2.0, run=1.25):
-    """One side of the quarry: great steps cut back into the hill, each a face of rough-cut stone `rise` high (blocks of uneven size, some
-    proud and some shy, as the quarrymen left them) set back `run` from the one below, its ledge mossy."""
-    for s_ in range(steps):
-        x = side * (x0 + s_ * run + 0.8)
-        wall(f'{name}{s_}', y0, y1, x, s_ * rise, 2, mat, course_h=rise / 2, depth=1.6 + 0.4 * (s_ % 2), seed=s_ * 7 + (1 if side > 0 else 3),
-             face_y=side, axis='y')
-        # (the ledge behind the face: a slab of the same stone running back to the next step, so the step reads as a step)
-        block(f'{name}{s_}ledge', (run + 0.2, y1 - y0, 0.3), (side * (x0 + s_ * run + 0.8 + run / 2 + 0.6), (y0 + y1) / 2, (s_ + 1) * rise - 0.12), mat, bevel=0.1)
+    """One side of the quarry: great steps cut back into the hill, each a raw cut face of the hill's stone `rise` high (long uneven
+    stretches, some proud and some shy, with the beds and the tool marks in them), set back `run` from the one below, its ledge a rough
+    mossy shelf."""
+    ledge = quarry_mat(name + '_ledge', (0.2, 0.19, 0.16), moss=0.85, scale=1.1, bump=1.2, marks=None)
+    quarry_face(name, side, mat, steps=steps, y0=y0, y1=y1, x0=x0, rise=rise, run=run, seed=1 if side > 0 else 3, ledge_mat=ledge)
 
 
 def quarry(t, sc):
@@ -248,14 +246,15 @@ def quarry(t, sc):
     braziers on the ledges, rubble on the floor; the camera low, craning slowly forward and up between the walls."""
     reset(world_colour=(0.02, 0.012, 0.008), fog=0.012, fog_colour=(0.75, 0.48, 0.3))
     painted('sky', 'gorm-ruins', 70, (0, 64, 14.0), emit=0.32, tint=(0.95, 0.66, 0.52), alpha=False)
-    q = rock_mat('quarry', (0.22, 0.2, 0.18), moss=0.7, scale=1.3, bump=1.8, lichen=0.4)
+    q = quarry_mat('quarry', (0.23, 0.21, 0.19), moss=0.35, scale=1.3, bump=1.8, marks='Y')
     terraces('L', -1, q)
     terraces('R', 1, q)
-    ground('floor', rock_mat('qfloor', (0.16, 0.14, 0.12), moss=0.25, scale=0.8, bump=0.9))
-    rub = rock_mat('rubble', (0.2, 0.18, 0.16), moss=0.3, scale=1.4, bump=0.8)
-    for i in range(16):
-        x = ((math.sin(i * 12.9) * 43758.5) % 1) * 5 - 2.5
-        boulder(f'r{i}', (x, 1.0 + i * 2.6, 0.12), radius=0.25 + 0.5 * ((i * 7) % 5) / 5, mat=rub, seed=i, squash=(1, 0.9, 0.6))
+    ground('floor', quarry_mat('qfloor', (0.16, 0.14, 0.12), moss=0.3, scale=0.8, bump=0.9, strata=0.3, cracks=0.25, marks=None))
+    # (the floor strewn with what the quarrymen broke off: angular rubble, heaped at the walls' feet)
+    rub = quarry_mat('rubble', (0.22, 0.2, 0.18), moss=0.2, scale=2.2, bump=1.0, strata=0.4, marks='DIAGONAL', world=False)
+    rubble('r', 40, (-2.3, -1.0), (2.3, 34.0), rub, seed=1, big=0.8)
+    rubble('rl', 34, (-2.9, -3.0), (-2.0, 34.0), rub, seed=2, big=1.1)
+    rubble('rr', 34, (2.0, -3.0), (2.9, 34.0), rub, seed=3, big=1.1)
     fires = [torch(f'b{i}', (x, y, z), energy=1500, scale=1.6, seed=i * 2.3) for i, (x, y, z) in enumerate([(-3.6, 8, 2.4), (3.6, 14, 2.4), (-4.9, 20, 4.4), (4.9, 26, 4.4), (-3.6, 30, 2.4)])]
     light('dusk', kind='SUN', loc=(0, 0, 10), energy=2.6, colour=(1.0, 0.58, 0.38), look=(-6, 10, -3))
     haze = volume_box('haze', (20, 50, 3), (0, 24, 1.2), volume_mat('haze', 'fog', density=0.06, colour=(0.7, 0.55, 0.42), scale=0.9, rise=0.04))
@@ -279,18 +278,23 @@ def hillside(t, sc):
     camera low, tilting up."""
     reset(world_colour=(0.016, 0.01, 0.007), fog=0.016, fog_colour=(0.7, 0.45, 0.3))
     painted('sky', 'gorm-ruins', 70, (0, 64, 14.0), emit=0.28, tint=(0.9, 0.6, 0.48), alpha=False)
-    q = rock_mat('quarry', (0.22, 0.2, 0.18), moss=0.7, scale=1.3, bump=1.8, lichen=0.4)
+    q = quarry_mat('quarry', (0.23, 0.21, 0.19), moss=0.35, scale=1.3, bump=1.8, marks='Y')
     terraces('L', -1, q, y0=-4, y1=30)
     terraces('R', 1, q, y0=-4, y1=30)
-    ground('floor', rock_mat('qfloor', (0.16, 0.14, 0.12), moss=0.25, scale=0.8, bump=0.9))
+    ground('floor', quarry_mat('qfloor', (0.16, 0.14, 0.12), moss=0.3, scale=0.8, bump=0.9, strata=0.3, cracks=0.25, marks=None))
     gorm_m = molten_card('gorm', 'gorm-figure', emit=0.06, tint=(0.85, 0.8, 0.75))
     gorm = plane('gorm', 16.6, 16.0, gorm_m)
     gorm.location = (0, 22, -9)
     # (the ridge he rises behind: great boulders, and those that tumble off it towards the lens as he stands)
-    rock = rock_mat('ridge', (0.18, 0.16, 0.14), moss=0.5, scale=1.0, bump=1.0)
+    rock = quarry_mat('ridge', (0.2, 0.18, 0.16), moss=0.55, scale=1.0, bump=1.2, marks=None)
     for i in range(9):
-        boulder(f'ridge{i}', ((i - 4) * 2.2, 18.5 + (i % 2) * 0.8, 0.6 + (i % 3) * 0.4), radius=1.7 + (i % 3) * 0.4, mat=rock, seed=i + 60, squash=(1.2, 1, 0.9))
-    fallers = [boulder(f'fall{i}', (0, 0, 0), radius=0.5 + 0.25 * (i % 3), mat=rock, seed=i + 80) for i in range(6)]
+        r = 1.7 + (i % 3) * 0.4
+        hewn(f'ridge{i}', (2.6 * r, 1.8 * r, 1.4 * r), ((i - 4) * 2.2, 18.5 + (i % 2) * 0.8, 0.6 + (i % 3) * 0.4), rock, seed=i + 60, rough=0.7 * r,
+             cuts=6, facets=0.3, rot=(0, 0, 0.4 * i))
+    fall_m = quarry_mat('fallm', (0.22, 0.2, 0.18), moss=0.3, scale=2.0, bump=1.0, world=False, marks=None)
+    fallers = [hewn(f'fall{i}', ((1.0 + 0.5 * (i % 3)),) * 3, (0, 0, 0), fall_m, seed=i + 80, rough=0.35 + 0.15 * (i % 3), cuts=4, facets=0.25)
+               for i in range(6)]
+    rubble('hr', 18, (-2.4, 2.0), (2.4, 16.0), fall_m, seed=5, big=0.5)
     fires = [torch(f'b{i}', (x, y, z), energy=1300, scale=1.5, seed=i * 2.1) for i, (x, y, z) in enumerate([(-3.6, 10, 2.4), (3.6, 12, 2.4)])]
     rim = light('rim', kind='AREA', loc=(0, 30, 8), energy=0, colour=(1.0, 0.5, 0.25), size=10, look=(0, 18, 6))
     light('bounce', kind='AREA', loc=(0, 4, 8), energy=1400, colour=(1.0, 0.7, 0.5), size=12, look=(0, 12, 0))
@@ -336,37 +340,26 @@ def pillars(t, sc):
     last, each with a thud and a cloud of dust; Gorm stands beyond them, his fist raised; the last one rises right before the lens."""
     reset(world_colour=(0.014, 0.009, 0.006), fog=0.018, fog_colour=(0.7, 0.45, 0.3))
     painted('sky', 'gorm-ruins', 70, (0, 64, 14.0), emit=0.22, tint=(0.85, 0.55, 0.45), alpha=False)
-    q = rock_mat('quarry', (0.22, 0.2, 0.18), moss=0.7, scale=1.3, bump=1.8, lichen=0.4)
+    q = quarry_mat('quarry', (0.23, 0.21, 0.19), moss=0.35, scale=1.3, bump=1.8, marks='Y')
     terraces('L', -1, q, y0=-4, y1=34)
     terraces('R', 1, q, y0=-4, y1=34)
-    ground('floor', rock_mat('qfloor', (0.16, 0.14, 0.12), moss=0.25, scale=0.8, bump=0.9))
+    ground('floor', quarry_mat('qfloor', (0.16, 0.14, 0.12), moss=0.3, scale=0.8, bump=0.9, strata=0.3, cracks=0.25, marks=None))
     gorm_m = molten_card('gorm', 'gorm-figure', emit=0.08, tint=(0.85, 0.8, 0.75))
     gorm = plane('gorm', 17.3, 16.6, gorm_m)
     gorm.location = (0.6, 26, 8.0)
     kindle(gorm_m, 1.0, base=0.12)
-    col = rock_mat('column', (0.26, 0.23, 0.2), moss=0.4, scale=1.8, bump=1.8, lichen=0.4)
     spots = [(-1.8, 15.0, 1.1), (2.2, 10.5, 1.0), (-1.2, 6.5, 0.9), (0.9, 3.2, 0.9)]
-    cols = []
+    cols, col_ms, falls = [], [], []
     for i, (x, y, r) in enumerate(spots):
-        # (long enough that the tallest, risen, still has its foot in the floor)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=7, radius=r, depth=12.0, location=(x, y, -6.0))
-        ob = bpy.context.object
-        ob.name = f'col{i}'
-        # (a column of the quarry's own stone: its faces cut up and pushed out of true by a noise, its top broken)
-        bpy.ops.object.mode_set(mode='EDIT')
-        bpy.ops.mesh.subdivide(number_cuts=6)
-        bpy.ops.object.mode_set(mode='OBJECT')
-        tex = bpy.data.textures.new(f'colN{i}', 'CLOUDS')
-        tex.noise_scale = 0.5
-        dm = ob.modifiers.new('rough', 'DISPLACE')
-        dm.texture = tex
-        dm.strength = 0.28
-        dm.texture_coords = 'GLOBAL'
-        bpy.ops.object.modifier_apply(modifier='rough')
-        bpy.ops.object.shade_flat()
-        ob.rotation_euler = (0, 0, i * 0.5)
-        ob.data.materials.append(col)
+        # (a column of the quarry's own stone torn up out of the floor: its beds standing out in steps, split and faceted, cracks through
+        # it that run with fire as it heaves up, and grit and chips pouring off it)
+        cm = quarry_mat(f'column{i}', (0.25, 0.22, 0.19), moss=0.25, scale=1.6, bump=1.8, strata=1.4, cracks=1.0, marks='DIAGONAL', ember=True,
+                        world=False, crack_w=0.016)
+        ob = hewn(f'col{i}', (2 * r, 2 * r, 12.0), (x, y, -6.0), cm, seed=i + 30, rough=0.55 * r, cuts=24, facets=0.35, strata=0.32,
+                  rot=(0, 0, i * 0.5))
         cols.append(ob)
+        col_ms.append(cm)
+        falls.append(Grit(f'cgrit{i}', 36, (x - r, y - r, 0.0), (x + r, y + r, 4.0), size=0.06, seed=20 + i, fall=9))
     puffs = [volume_box(f'puff{i}', (r * 4, r * 4, 2.6), (x, y, 1.2), dust_burst_mat(f'puff{i}')) for i, (x, y, r) in enumerate(spots)]
     fires = [torch(f'b{i}', (x, y, z), energy=1300, scale=1.5, seed=i * 2.1) for i, (x, y, z) in enumerate([(-3.6, 9, 2.4), (3.6, 13, 2.4)])]
     rim = light('rim', kind='AREA', loc=(0, 34, 10), energy=4500, colour=(1.0, 0.5, 0.25), size=12, look=(0, 22, 6))
@@ -389,6 +382,10 @@ def pillars(t, sc):
             up = 0.0 if u < 0 else min(1.0, 1 - math.exp(-u * 10)) * (1 + 0.06 * math.exp(-u * 5) * math.sin(u * 30))
             hgt = 3.4 + 1.4 * i
             ob.location.z = -6.0 + up * hgt
+            # (fire in its cracks as it tears up, cooling to a glow; its grit pouring off its top while it rises and a little after)
+            kindle_cracks(col_ms[i], (u >= 0) * (0.35 + 2.6 * math.exp(-max(0, u) * 1.6)))
+            falls[i].hi.z = max(0.3, up * hgt)
+            falls[i].update(t, release=0.0 if u < 0 else clamp(1.0 - max(0.0, u - 0.6) * 0.5))
             d = (u >= 0) * math.exp(-max(0, u) * 1.2)
             d_all += d
             set_thick(p.data.materials[0], 1.4 * d)
@@ -431,35 +428,40 @@ def pieces(t, sc):
     Knocking-Stone (round, mossy); the camera trucking slowly along them at the altar's height."""
     reset(world_colour=(0.004, 0.004, 0.003), fog=0.014, fog_colour=(0.55, 0.42, 0.3))
     painted('hall', 'gorm-sanctum', 30, (0, 26, 7.0), emit=0.14, tint=(0.75, 0.6, 0.45), alpha=False)
-    floor = rock_mat('flags', (0.12, 0.11, 0.1), scale=1.2, bump=0.5)
+    floor = quarry_mat('flags', (0.2, 0.185, 0.17), scale=1.8, bump=0.9, strata=0.25, cracks=0.7, marks='DIAGONAL', world=False)
     flagstones('fl', 10, 1.4, 0.0, floor)
-    granite = rock_mat('altar', (0.17, 0.15, 0.13), moss=0.15, scale=1.4, bump=0.7)
-    block('altar', (3.6, 1.5, 1.0), (0, 0, 0.5), granite, bevel=0.1)
-    block('altarTop', (3.9, 1.8, 0.18), (0, 0, 1.09), granite, bevel=0.05)
+    granite = quarry_mat('altar', (0.19, 0.17, 0.15), moss=0.1, scale=1.6, bump=0.8, strata=0.2, cracks=0.4, marks=None, world=False)
+    # (its motto cut but not lit here: this close to the lens, out of focus at the frame's foot, lit letters only blur)
+    carved_altar('altar', (0, 0, 0.06), granite)
     # (the Ember-Crack: a flake of grey quarry stone, a crack of fire through it)
     flake_m = crack_mat('flake', colour=(0.2, 0.19, 0.18), scale=3.0, glow=EMBER, seam=0.04, rough=0.7)
-    flake = boulder('flake', (-1.15, -0.05, 1.3), radius=0.34, mat=flake_m, seed=5, squash=(1.1, 0.8, 0.32), rough=0.15, chips=0.4)
-    # (the Mason's Mark: a dressed block, its face cut with a great G and "built this")
-    dressed = rock_mat('dressed', (0.24, 0.22, 0.2), scale=3.0, bump=0.35)
-    block('mark', (0.72, 0.5, 0.52), (0.05, 0.05, 1.44), dressed, bevel=0.03)
-    cut = rock_mat('cut', (0.06, 0.055, 0.05), scale=5.0, bump=0.2, lichen=0)
-    carved_text('G', 'G', 0.36, (0.05, -0.205, 1.5), cut, extrude=0.012)
-    carved_text('built', 'built this', 0.075, (0.05, -0.205, 1.27), cut, extrude=0.006, face='im-fell-english-400-italic')
+    flake = boulder('flake', (-0.95, -0.05, 1.3), radius=0.34, mat=flake_m, seed=5, squash=(1.1, 0.8, 0.32), rough=0.15, chips=0.4)
+    # (the Mason's Mark: a block of the quarry's stone, rough-cut, a great G cut deep in its face and "built this" under it, both lit from
+    # inside like his seams)
+    dressed = quarry_mat('dressed', (0.27, 0.25, 0.22), scale=3.0, bump=0.9, strata=0.35, cracks=0.3, marks='DIAGONAL', world=False)
+    mark = hewn('mark', (0.8, 0.56, 0.6), (0.05, 0.05, 1.48), dressed, seed=7, rough=0.07, cuts=10, facets=0.45)
+    face_y = 0.05 - 0.28
+    carve(mark, text_mesh('Gcut', 'G', 0.4, (0.05, face_y, 1.55), extrude=0.09))
+    carve(mark, text_mesh('bcut', 'built this', 0.11, (0.05, face_y, 1.29), extrude=0.035, face='im-fell-english-400-italic'))
+    mark_glow = glow_mat('markglow', EMBER, 1.5)
+    text_mesh('Glit', 'G', 0.4, (0.05, face_y + 0.075, 1.55), extrude=0.003, mat=mark_glow)
+    text_mesh('blit', 'built this', 0.11, (0.05, face_y + 0.028, 1.29), extrude=0.002, face='im-fell-english-400-italic', mat=glow_mat('bglow', EMBER, 1.6))
     # (the Knocking-Stone: Duchess's own, round and mossy)
     knock_m = rock_mat('knocker', (0.26, 0.24, 0.22), moss=0.6, scale=2.4, bump=0.5)
-    boulder('knocker', (1.2, 0.0, 1.43), radius=0.3, mat=knock_m, squash=(1, 0.95, 0.85), rough=0.18, chips=0.55)
-    pulse_l = light('pulse', loc=(-1.15, -0.4, 1.5), energy=0, colour=EMBER, radius=0.2)
+    boulder('knocker', (1.05, 0.0, 1.43), radius=0.3, mat=knock_m, squash=(1, 0.95, 0.85), rough=0.18, chips=0.55)
+    pulse_l = light('pulse', loc=(-0.95, -0.4, 1.5), energy=0, colour=EMBER, radius=0.2)
     torches = [torch(f't{i}', (x, y, 2.4), energy=900, seed=i * 1.9) for i, (x, y) in enumerate([(-2.8, 1.4), (2.9, 1.6)])]
     light('fill', kind='AREA', loc=(0, -3.5, 1.4), energy=60, colour=(1.0, 0.7, 0.45), size=3, look=(0, 0, 1.2))
     motes = Motes('motes', 60, (-2.5, -1.5, 0.8), (2.5, 2, 3), size=0.008, seed=5)
-    cam = camera(lens=34, fstop=1.4, focus=3.0)
+    cam = camera(lens=20, fstop=2.2, focus=3.0)
 
     def at(t):
+        # (wide enough that each piece is whole in the frame: the flake and the Mark first, then the Mark and the Knocking-Stone)
         k = ease(t / 5.5)
-        x = lerp(-1.6, 1.4, k)
-        aim(cam, (x, -2.6, 1.62), (x * 0.45, 0.0, 1.38))
-        target = min(((-1.15, flake), (0.05, None), (1.2, None)), key=lambda p: abs(p[0] - x * 0.45))
-        cam.data.dof.focus_distance = math.hypot(target[0] - x, 2.6) - 0.05
+        x = lerp(-0.45, 0.5, k)
+        aim(cam, (x, -2.4, 1.7), (x * 0.95, 0.0, 1.36))
+        cam.data.dof.focus_distance = 2.42
+        mark_glow.node_tree.nodes['Emission'].inputs['Strength'].default_value = 1.3 + 0.9 * max(0.0, math.sin(t * 1.3 - 0.6)) ** 6
         pulse = max(0.0, math.sin(t * 1.3 - 0.6)) ** 6
         tick_cracks(flake_m, 1.0, reach=1.0, bright=4 + 10 * pulse)
         pulse_l.data.energy = 15 + 90 * pulse
@@ -474,14 +476,19 @@ def lifts(t, sc):
     running along their seams; and every brazier is nudged half a pace to the left."""
     reset(world_colour=(0.004, 0.004, 0.003), fog=0.012, fog_colour=(0.55, 0.42, 0.3))
     painted('hall', 'gorm-sanctum', 34, (0, 28, 8.0), emit=0.12, tint=(0.75, 0.6, 0.45), alpha=False)
-    floor = rock_mat('flags', (0.12, 0.11, 0.1), scale=1.2, bump=0.5)
+    floor = quarry_mat('flags', (0.2, 0.185, 0.17), scale=1.8, bump=0.9, strata=0.25, cracks=0.7, marks='DIAGONAL', world=False)
     seam_m = ember_seam_mat('seams')
     stones = flagstones('fl', 12, 1.3, 0.0, floor, seam_m, origin=(0, 4.5))
     ground('hallfloor', floor, z=-0.3, y=24)
-    granite = rock_mat('altar', (0.17, 0.15, 0.13), moss=0.15, scale=1.4, bump=0.7)
-    altar = [block('altar', (3.0, 1.3, 0.9), (0, 4.5, 0.45), granite, bevel=0.1), block('altarTop', (3.3, 1.6, 0.16), (0, 4.5, 0.98), granite, bevel=0.05)]
+    granite = quarry_mat('altar', (0.19, 0.17, 0.15), moss=0.1, scale=1.6, bump=0.8, strata=0.2, cracks=0.4, marks=None, world=False)
+    altar = carved_altar('altar', (0, 4.5, 0.0), granite, glow=glow_mat('motto', EMBER, 1.2))
+    for a in altar:
+        a['base_z'] = a.location.z
     braziers = [iron_brazier(f'br{i}', (x, y, 0.0), seed=i * 3.1) for i, (x, y) in enumerate([(-3.2, 2.4), (3.4, 2.8), (-3.0, 7.6), (3.2, 7.2)])]
-    under = light('under', kind='AREA', loc=(0, 4.5, -0.5), energy=0, colour=EMBER, size=8, look=(0, 4.5, 3))
+    # (the fire under the floor, between the hall's floor and the seams, lighting the stones from below as they part)
+    under = light('under', kind='AREA', loc=(0, 4.5, -0.24), energy=0, colour=EMBER, size=8, look=(0, 4.5, 3))
+    # (a low warm light from the lens's side, so the lifted stones' near faces are stone and not black)
+    light('front', kind='AREA', loc=(0.5, -2.8, 0.9), energy=320, colour=TORCH, size=4, look=(0, 4, 0.4), shadow=False)
     grit = Grit('grit', 60, (-5, 1, 0.1), (5, 9, 2.2), size=0.03, seed=7, fall=5)
     motes = Motes('motes', 70, (-5, 0, 0.3), (5, 9, 3.5), size=0.01, seed=7)
     cam = camera(lens=20, fstop=3.0, focus=8)
@@ -498,8 +505,8 @@ def lifts(t, sc):
             ob.location.z = ob['base_z'] + h
             ob.rotation_euler = (0.04 * h * math.sin(r), 0.04 * h * math.cos(r), 0)
         for a in altar:
-            a.location.z = (0.45 if a.name == 'altar' else 0.98) + max(0.0, 1.3 * lift)
-        seam_glow(seam_m, 2.6 * ease(seg(t, 0.4, 2.4)) * (1 + 0.12 * wobble(t, 9)))
+            a.location.z = a['base_z'] + max(0.0, 1.3 * lift)
+        seam_glow(seam_m, 1.1 * ease(seg(t, 0.4, 2.4)) * (1 + 0.12 * wobble(t, 9)))
         under.data.energy = 2600 * lift
         # (every brazier nudged half a pace to the left, all at once, gravely)
         nudge = ease(seg(t, 2.9, 3.25))
@@ -520,15 +527,14 @@ def getsup(t, sc):
     Then he is up, and still."""
     reset(world_colour=(0.004, 0.004, 0.003), fog=0.014, fog_colour=(0.55, 0.42, 0.3))
     painted('hall', 'gorm-sanctum', 34, (0, 30, 8.0), emit=0.1, tint=(0.7, 0.55, 0.42), alpha=False)
-    floor = rock_mat('flags', (0.12, 0.11, 0.1), scale=1.2, bump=0.5)
+    floor = quarry_mat('flags', (0.2, 0.185, 0.17), scale=1.8, bump=0.9, strata=0.25, cracks=0.7, marks='DIAGONAL', world=False)
     seam_m = ember_seam_mat('seams')
     flagstones('fl', 10, 1.4, 0.0, floor, seam_m, origin=(0, 2.0))
     seam_glow(seam_m, 2.4)
     # (the hall's floor running on past the flagstones to the far wall, so the lifted floor has no edge over nothing; under the seams' plane)
     ground('hallfloor', floor, z=-0.3, y=24)
-    granite = rock_mat('altar', (0.17, 0.15, 0.13), moss=0.15, scale=1.4, bump=0.7)
-    block('altar', (3.0, 1.3, 0.9), (0, 0.0, 0.45), granite, bevel=0.1)
-    block('altarTop', (3.3, 1.6, 0.16), (0, 0.0, 0.98), granite, bevel=0.05)
+    granite = quarry_mat('altar', (0.19, 0.17, 0.15), moss=0.1, scale=1.6, bump=0.8, strata=0.2, cracks=0.4, marks=None, world=False)
+    carved_altar('altar', (0, 0.0, 0.0), granite, glow=glow_mat('motto', EMBER, 1.2))
     rock = rock_mat('rubble', (0.17, 0.15, 0.13), moss=0.5, scale=1.2, bump=0.9)
     for i in range(8):
         a = i / 8 * math.pi
