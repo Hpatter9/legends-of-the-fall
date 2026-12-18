@@ -201,9 +201,9 @@ def banner(t, sc):
     flames = []
     if D['kind'] == 'burn':
         fl = D['flame']
-        n = 3 if D.get('way', 'up') == 'up' else 2
+        n = 3 if D.get('way', 'up') == 'up' else 0  # (a hole burnt from the heart out: its own burning lip is the fire)
         for i in range(n):
-            flames.append(Flames(f'fl{i}', (0, py - 0.1, 0), w=0.9, h=1.3, cards=3, energy=320, colours=fl, light_colour=D['edge'], seed=i * 2.7, strength=2.4))
+            flames.append(Flames(f'fl{i}', (0, py - 0.1, 0), w=0.9 if n == 3 else 0.6, h=1.3 if n == 3 else 1.6, cards=3, energy=320, colours=fl, light_colour=D['edge'], seed=i * 2.7, strength=2.4))
     drift = air(70, (-5, py - 3, -4.5), (5, py + 6, 5), seed=4)
     up_air = {'burn': 'embers', 'crumble': 'ash', 'slash': 'grass', 'rot': 'leaves', 'snap': 'snow'}[D['kind']]
     shed_col = {'crumble': to if not D.get('hot') else (0.1, 0.09, 0.08), 'burn': D['edge']}.get(D['kind'])
@@ -237,8 +237,9 @@ def banner(t, sc):
                 front.location = (0, py - 1.0, z)
             else:
                 z = bar - bh * 0.45
+                # (hellfire licking up from the hole's lower lip as it widens)
                 for i, f in enumerate(flames):
-                    f.update(t + i * 0.7, scale=live * (0.6 + 0.6 * ck), at=((i - 0.5) * bw * 0.3, py - 0.15, z - 0.9 * ck))
+                    f.update(t + i * 0.7, scale=live * (0.45 + 0.4 * ck), at=((i - 0.5) * bw * 0.28, py - 0.15, z - 0.35 - 1.1 * ck))
                 front.location = (0, py - 1.0, z)
             front.data.energy = 900 * live
             gust = 0.1 * ck
