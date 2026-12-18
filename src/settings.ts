@@ -302,7 +302,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [
         speedRow(s.speed),
         toggleRow('Hero quips', 'Heroes (and now and then Duchess) say the odd word in a small speech bubble', 'quips', s.quips),
-        toggleRow('Cinematics', 'Short scenes at big moments. Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
+        toggleRow('Cinematics', 'The painted scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
         // (OWNER-LIST B: the Nemesis War's cut-ins, not while the War is off)

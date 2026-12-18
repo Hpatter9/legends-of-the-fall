@@ -9,7 +9,8 @@
 // - `the-ending`: the first time all nine armies are beaten, once; the player's ruler's own cut (`films/ending/the-ending-<ruler>.mp4`,
 //   fetched when due, never kept offline) with the Iron Stag's (kept offline) in its place when it cannot be had (ENDING-ROAD-FILMS);
 // - `intro`: a brand-new save, after the title card's Begin, once (INTRO-FILM).
-// Each follows the Cinematics setting and Auto as the scenes do (`storyFilmsOn`). Pure: no DOM; the save is handed in.
+// They play by default, as the Eidolon films do: the Cinematics setting governs only the old painted scenes. None plays in an auto-replay
+// (`storyFilmsOn`): the ending's card at the camp covers a last clear made in Auto. Pure: no DOM; the save is handed in.
 
 import { ARMIES } from './sim/armies';
 import { keepLookOf } from './sim/keepMap';
@@ -34,8 +35,9 @@ export const STORY_FILM_NAMES: readonly string[] = [
   'intro',
 ];
 
-/** Whether the story films start by themselves now: as the scenes do, not in an auto-replay and only with Cinematics on. */
-export const storyFilmsOn = (auto: boolean, cinematics: boolean): boolean => !auto && cinematics;
+/** Whether the story films start by themselves now: whenever the player is not in an auto-replay (the director's call: on by default,
+ *  whatever the Cinematics setting, which governs the painted scenes). */
+export const storyFilmsOn = (auto: boolean): boolean => !auto;
 
 /** Whether a film has had its turn on this save. */
 export const filmPlayed = (m: { films?: string[] }, name: string): boolean => !!m.films?.includes(name);

@@ -18,9 +18,11 @@ reduced motion, offers it on a card of the standard ornate menu with a "Watch" r
 
 ## Every film, its hook, its flag
 
-Every hook plays only as the scenes do: with Settings' Cinematics on and not in an auto-replay (`storyFilmsOn`, the page's `scenesOn()`).
-Cinematics is off by default since CINE-OFF, so on a save that has not turned it on, none of them plays by itself (the Eidolon films still
-do: they never read it). A missing file, or one that will not play, leaves the moment as it was before.
+The story films play by default, as the Eidolon films do (the director's call): no hook reads the Cinematics setting, which governs only
+the old painted scenes (Settings' line now says so: "The painted scenes at big moments (the films play either way)"). None plays in an
+auto-replay (`storyFilmsOn(auto)`): a run in Auto is never held by a film, and the ending's card at the camp covers a last clear made in Auto.
+Every film has Skip, the reduced-motion card and its play-once flag. A missing file, or one that will not play, leaves the moment as it was
+before.
 
 | Film | Size | Plays | Then | Once, by |
 | --- | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ do: they never read it). A missing file, or one that will not play, leaves the m
 | `army-broken-<army>`, all nine | 1.2 to 1.4 MB each, 12.2 MB | `Game.playDue` for `clear:<army>` (an army's first clear), in place of the old scene; the Scenes list's replay of it too (`playScene`) | the scene's end card (`endCard`), the next army's reveal, the result | the scene seen (`markSeen`, as before) |
 | `keep-grows-1` to `keep-grows-5` | 1.4 to 2.1 MB each, 8.7 MB | `onBuilt`, when the keep's stage (`keepLookOf` of the castle's rank) passes the highest told; owed as a notice (`keepFilm`, first in the notices' order) so it plays on the main menus, never in a run | the Castle tab's map, its camera where the film ends (`filmEndCam`: world (512, 770), 360 world px across; `Home.keepFilmEnd`), then the building's card (the next notice) | `Meta.keepFilm`, the highest stage told; a save from before starts at its own stage (`settleKeepFilm`), so only stages still to come play |
 | `the-long-road` | 2.17 MB | `Game.setOutOnRoad`, a set-out that is not "continue" | the War Council's pick (or a waystone's kept run), as before | `RoadMeta.filmed` in the road's save, set as it starts |
-| `the-ending` (the Iron Stag's), or `ending/the-ending-<ruler>` | 5.6 MB; the cuts 3.4 MB each | a won wave's settle, the first clear that makes every army beaten (`endingDue`: `clearedCount` of nine), before that army's clear scene; or, for a save past all nine already (or the last clear made in Auto), a notice at the camp (`ending`: "The Last Keep stands" with Watch) | the army's clear scene, the hero earned, the result; the notice's Continue | `Meta.films` (`the-ending`), set as it starts; with Cinematics off it is not set, so the camp owes the card once they are on |
+| `the-ending` (the Iron Stag's), or `ending/the-ending-<ruler>` | 5.6 MB; the cuts 3.4 MB each | a won wave's settle, the first clear that makes every army beaten (`endingDue`: `clearedCount` of nine), before that army's clear scene; or, for a save past all nine already (or the last clear made in Auto), a notice at the camp (`ending`: "The Last Keep stands" with Watch) | the army's clear scene, the hero earned, the result; the notice's Continue | `Meta.films` (`the-ending`), set as it starts; a last clear in Auto leaves it unset, so the camp owes the card |
 | `intro` (not in yet) | | `init`, a new save's title card's Begin (a tap, so it plays with sound), before the king pick; not on a test page with a seed | the king pick, the opening, the starter pick | `Meta.films` (`intro`) |
 | `vaelkhar-part` (not in yet) | | the Guest Wing's deploy, before its card: the part-film slot `filmBattle(c, 'part')` already finds a chain's first battle part, its trial film its trial (`test/story-film-wire.test.ts` checks Vaelkhar's both) | the battle's card | as the Eidolon films |
 
@@ -66,7 +68,7 @@ credits audit know `src/films/ending/`.
   files touched (`first-hour-2`'s title-card order now lets the intro sit between Begin and the king pick).
 - `node tools/film-wire-2/check.mjs` (`ONLY=intro,warlord,reduced,fall,keep,road,ending`, `REBUILD=0`, `W=` / `H=` for another phone):
   builds a copy with a stand-in `intro.mp4` (taken out again) and checks every hook in the browser with `__game`, at
-  393 x 852: the intro after Begin, then the king pick (none with Cinematics off); the Orc Warlord's film with the deploy held, the short
+  393 x 852: on the default settings (Cinematics off): the intro after Begin, then the king pick (and with Cinematics on); the Orc Warlord's film with the deploy held, the short
   entrance after it, none the second time, the Forge Titan's film in the real build, then his short entrance;
   reduced motion's card with Watch, then the full entrance; the Undead Legion's fall, no old scene after it, its end card; the keep's film
   owed first, then the Castle's map at the film's last view (512, 770, 393 / 360), none for a build that leaves the stage; the road's film,
@@ -81,5 +83,3 @@ credits audit know `src/films/ending/`.
 - `vaelkhar-part.mp4`, being reworked: the slot is there.
 - The keep's films end by day; at dusk and night (from 18:00) the map draws its dusk set and the last frame will not match (KEEP-GROWS-FILMS'
   note: a dusk ending would be a second render of each last shot).
-- With Cinematics off by default, the story films are mostly unseen; turning them on for everyone (or making them ignore the setting, as
-  the Eidolon films do) is one line in `storyFilmsOn` and the page's hooks, and the owner's call.

@@ -616,8 +616,8 @@ class Game {
       } else {
         // (FIRST-HOUR-2: the game's name and a line of its story come first)
         await titleBeat();
-        // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound), with Cinematics on; once a save, never again)
-        const intro = storyFilmsOn(false, settings().cinematics) ? introFilm(this.meta) : undefined;
+        // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound); once a save, never again)
+        const intro = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
         if (intro) {
           markFilm(this.meta, intro.name);
           saveMeta(this.meta);
@@ -818,8 +818,8 @@ class Game {
           this.notices.owe(oweRoad);
         }
         // (FILM-WIRE-2: every army beaten and the ending never played (a save past all nine before it came, or the last clear in Auto): its
-        // card with Watch, once, with Cinematics on)
-        if (this.scenesOn() && endingDue(clearedCount(this.meta), this.meta)) {
+        // card with Watch, once)
+        if (storyFilmsOn(!!this.auto) && endingDue(clearedCount(this.meta), this.meta)) {
           markFilm(this.meta, 'the-ending');
           saveMeta(this.meta);
           this.notices.owe(oweEnding);
@@ -847,14 +847,14 @@ class Game {
         if (NEMESIS.on && this.meta.war?.end) void this.queueScene({ kind: 'warEnd' });
       },
       onBuilt: (site) => {
-        // (FILM-WIRE-2: a build that lifts the keep a stage owes its film first, once ever a stage, with Cinematics on: the film, then the
+        // (FILM-WIRE-2: a build that lifts the keep a stage owes its film first, once ever a stage: the film, then the
         // Castle's map as the film ends on it, then the building's card)
         const stage = keepStage(castleRank(this.meta), castleTopRank());
         const keepFilm = keepGrowsFilm(stage, this.meta.keepFilm);
         if (stage > (this.meta.keepFilm ?? 0)) {
           this.meta.keepFilm = stage;
           saveMeta(this.meta);
-          if (keepFilm && this.scenesOn()) this.notices.owe((q) => oweKeepFilm(q, stage));
+          if (keepFilm && storyFilmsOn(!!this.auto)) this.notices.owe((q) => oweKeepFilm(q, stage));
         }
         // (a Mage Tower level teaches its spells the moment it stands)
         const learnt = grantSpells(this.meta);
@@ -1453,8 +1453,9 @@ class Game {
     // (with the Cinematics setting off it is still marked seen, so the Scenes list can play it; it just does not start by itself)
     markSeen(this.meta, id);
     saveMeta(this.meta);
-    // (FILM-WIRE-2, ARMY-BROKEN-FILMS: an army's first clear plays its film in place of its old scene, when the film is in)
-    const broken = settings().cinematics ? armyBrokenFilm(id) : undefined;
+    // (FILM-WIRE-2, ARMY-BROKEN-FILMS: an army's first clear plays its film in place of its old scene, when the film is in, whatever the
+    // Cinematics setting says (it governs the painted scenes); the scene's reveal brings it here with the setting off too)
+    const broken = storyFilmsOn(!!this.auto) ? armyBrokenFilm(id) : undefined;
     if (broken) await playStory(broken);
     else if (settings().cinematics) await this.scenes.play(this.filmFor(id), players);
     // (REVEAL: a film that revealed something ends on its card, played through or skipped; with cinematics off the card comes alone,
@@ -1750,11 +1751,11 @@ class Game {
       markSeen(this.meta, `boss:${firstOf}`);
     }
     const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, nemesis: boss.nem?.id });
-    // (FILM-WIRE-2, WARLORD-FILMS: an army's warlord met for the first time has his film first, with Cinematics on and entrances not off;
+    // (FILM-WIRE-2, WARLORD-FILMS: an army's warlord met for the first time has his film first, with entrances not off (not in Auto);
     // marked as it starts, so a skip or a closed page does not bring it back. The short entrance follows it; with reduced motion its card
     // offers it, and the full entrance follows)
     const wf =
-      !sceneJustPlayed && this.scenesOn() && settings().bossEntrance !== 'off'
+      !sceneJustPlayed && storyFilmsOn(!!this.auto) && settings().bossEntrance !== 'off'
         ? warlordFilm({ def: boss.def, named: !!named, nemesis: !!boss.nem, met: hasMet(this.meta.entrances, ek) }, this.meta)
         : undefined;
     if (wf) {
@@ -4440,12 +4441,12 @@ class Game {
       this.placed.clear();
       return this.newBattle();
     }
-    // (FILM-WIRE-2: the road's film at its first set-out, once, with Cinematics on; marked as it starts. Then the War Council, as ever)
+    // (FILM-WIRE-2: the road's film at its first set-out, once; marked as it starts. Then the War Council, as ever)
     const rf = roadFilm(s.id, roadOf(this.meta).filmed);
     if (rf) {
       this.meta.longRoad = { ...roadOf(this.meta), filmed: true };
       saveMeta(this.meta);
-      if (this.scenesOn()) return void playStory(rf).then(() => this.setOutOnRoadNow(s));
+      if (storyFilmsOn(!!this.auto)) return void playStory(rf).then(() => this.setOutOnRoadNow(s));
     }
     this.setOutOnRoadNow(s);
   }
@@ -6086,9 +6087,9 @@ class Game {
       const taught = grantSpells(this.meta);
       if (taught.length) this.notices.owe((q) => oweSpells(q, taught));
       // (the fight's cinematics, one after another: an army's first clear, a hero earned has its own reveal)
-      // (FILM-WIRE-2: the first time every army is beaten, the ending first, once, with Cinematics on: the player's ruler's cut, the Iron
-      // Stag's in its place; in Auto or with Cinematics off it waits, and the camp owes its card)
-      if (army && this.pay?.firstClear && this.scenesOn() && endingDue(clearedCount(this.meta), this.meta)) {
+      // (FILM-WIRE-2: the first time every army is beaten, the ending first, once: the player's ruler's cut, the Iron Stag's in its place;
+      // in Auto it waits, and the camp owes its card)
+      if (army && this.pay?.firstClear && storyFilmsOn(!!this.auto) && endingDue(clearedCount(this.meta), this.meta)) {
         const film = endingFilm(rulerOf(settings().ruler).id);
         markFilm(this.meta, 'the-ending');
         saveMeta(this.meta);

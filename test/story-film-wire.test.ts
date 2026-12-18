@@ -140,10 +140,10 @@ test('the intro: once a save, and only when its file is in', () => {
   assert.equal(introFilm(m, ALL), undefined);
 });
 
-test('the films follow Cinematics and Auto; reduced motion offers each on its card', () => {
-  assert.ok(storyFilmsOn(false, true));
-  assert.ok(!storyFilmsOn(true, true), 'Auto');
-  assert.ok(!storyFilmsOn(false, false), 'Cinematics off');
+test('the films play by default and never in Auto; reduced motion offers each on its card', () => {
+  // (the director's call: on by default, as the Eidolon films; only an auto-replay holds them, and the camp's card covers the ending)
+  assert.ok(storyFilmsOn(false));
+  assert.ok(!storyFilmsOn(true), 'Auto');
   for (const n of STORY_FILM_NAMES) {
     const f = filmNamed(n, ALL)!;
     assert.equal(filmPlan(f, false), 'play');
@@ -161,25 +161,31 @@ test('Vaelkhar\u2019s Guest Wing has its part-film slot, beside its trial\u2019s
   assert.equal(filmOfBattle('vaelkharTrial', ['vaelkhar-trial'])?.name, 'vaelkhar-trial');
 });
 
-test('the page\u2019s hooks: each marks its film before it plays and follows the Cinematics setting', () => {
+test('the page\u2019s hooks: each marks its film before it plays, holds in Auto and never reads the Cinematics setting', () => {
   const src = readFileSync('src/main.ts', 'utf8');
   // (the warlord: before the entrance marks him met, with entrances not off; the short entrance after a film, the full one after its card)
-  assert.match(src, /!sceneJustPlayed && this\.scenesOn\(\) && settings\(\)\.bossEntrance !== 'off'\s*\? warlordFilm\(\{ def: boss\.def, named: !!named, nemesis: !!boss\.nem, met: hasMet\(this\.meta\.entrances, ek\) \}, this\.meta\)/);
+  assert.match(src, /!sceneJustPlayed && storyFilmsOn\(!!this\.auto\) && settings\(\)\.bossEntrance !== 'off'\s*\? warlordFilm\(\{ def: boss\.def, named: !!named, nemesis: !!boss\.nem, met: hasMet\(this\.meta\.entrances, ek\) \}, this\.meta\)/);
   assert.ok(src.indexOf('warlordFilm({') < src.indexOf('this.meta.entrances = withMet(this.meta.entrances, ek)'));
   assert.match(src, /markFilm\(this\.meta, wf\.name\);\s*saveMeta\(this\.meta\);/);
   assert.match(src, /this\.startIntro\(how === 'played'\)/);
   // (the army's fall in place of its scene, before its end card)
-  assert.match(src, /const broken = settings\(\)\.cinematics \? armyBrokenFilm\(id\) : undefined;\s*if \(broken\) await playStory\(broken\);\s*else if \(settings\(\)\.cinematics\) await this\.scenes\.play/);
-  // (the keep: the stage kept as told, its film owed with Cinematics on, and the map where it ends)
-  assert.match(src, /this\.meta\.keepFilm = stage;\s*saveMeta\(this\.meta\);\s*if \(keepFilm && this\.scenesOn\(\)\) this\.notices\.owe\(\(q\) => oweKeepFilm\(q, stage\)\)/);
+  assert.match(src, /const broken = storyFilmsOn\(!!this\.auto\) \? armyBrokenFilm\(id\) : undefined;\s*if \(broken\) await playStory\(broken\);\s*else if \(settings\(\)\.cinematics\) await this\.scenes\.play/);
+  // (the keep: the stage kept as told, its film owed outside Auto, and the map where it ends)
+  assert.match(src, /this\.meta\.keepFilm = stage;\s*saveMeta\(this\.meta\);\s*if \(keepFilm && storyFilmsOn\(!!this\.auto\)\) this\.notices\.owe\(\(q\) => oweKeepFilm\(q, stage\)\)/);
   assert.match(src, /playStory\(film\)\.then\(\(\) => this\.home\.keepFilmEnd\(\)\)\.finally\(done\)/);
   // (the road: its flag in the road's save, set before it plays; then the War Council)
-  assert.match(src, /this\.meta\.longRoad = \{ \.\.\.roadOf\(this\.meta\), filmed: true \};\s*saveMeta\(this\.meta\);\s*if \(this\.scenesOn\(\)\) return void playStory\(rf\)\.then\(\(\) => this\.setOutOnRoadNow\(s\)\)/);
+  assert.match(src, /this\.meta\.longRoad = \{ \.\.\.roadOf\(this\.meta\), filmed: true \};\s*saveMeta\(this\.meta\);\s*if \(storyFilmsOn\(!!this\.auto\)\) return void playStory\(rf\)\.then\(\(\) => this\.setOutOnRoadNow\(s\)\)/);
   // (the ending: before the last army's clear scene, the ruler's cut; a save past it owed its card at the camp)
   assert.ok(src.indexOf("endingFilm(rulerOf(settings().ruler).id);\n        markFilm(this.meta, 'the-ending')") < src.indexOf("void this.queueScene({ kind: 'armyClear', army: army.id })"));
-  assert.match(src, /if \(this\.scenesOn\(\) && endingDue\(clearedCount\(this\.meta\), this\.meta\)\) \{\s*markFilm\(this\.meta, 'the-ending'\);\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweEnding\)/);
+  assert.match(src, /if \(storyFilmsOn\(!!this\.auto\) && endingDue\(clearedCount\(this\.meta\), this\.meta\)\) \{\s*markFilm\(this\.meta, 'the-ending'\);\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweEnding\)/);
   // (the intro: after Begin, before the king's pick)
   assert.match(src, /await titleBeat\(\);[\s\S]{0,200}introFilm\(this\.meta\)[\s\S]{0,200}markFilm\(this\.meta, intro\.name\);\s*saveMeta\(this\.meta\);\s*await playStory\(intro\);\s*\}\s*await pickKing/);
+  assert.match(src, /army && this\.pay\?\.firstClear && storyFilmsOn\(!!this\.auto\) && endingDue\(/);
+  assert.match(src, /const intro = storyFilmsOn\(false\) \? introFilm\(this\.meta\)/);
+  // (no hook asks the Cinematics setting: it governs the painted scenes alone)
+  const hooks = src.split('\n').filter((l) => /warlordFilm|armyBrokenFilm\(id\)|oweKeepFilm\(q, stage\)|playStory\(rf\)|endingDue\(|introFilm\(/.test(l));
+  assert.ok(hooks.length >= 6);
+  for (const l of hooks) assert.doesNotMatch(l, /scenesOn|cinematics/, l.trim());
   // (none of it touches the simulation)
   for (const f of ['src/storyFilmRules.ts', 'src/storyFilm.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /stepBattle|\bplace\(|from '\.\/sim\/battle'/);
 });
