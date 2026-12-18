@@ -17,8 +17,8 @@ from stage import (FPS, Embers, Fire, aim, box, camera, card_mat, clamp, crack_m
                    new_mat, plane, render_frame, reset, seg, set_emit, stone_mat, tick_cracks, tick_flame, tick_volume, volume_box, volume_mat,
                    wobble)
 from props import worn_metal
-from kit3 import (Flakes, Sparks, card_fade, card_tint, crucible, crystal, crystal_mat, gear, lantern_glow, lava_mat, paper_lantern,
-                  petal_mat, petal_mesh, ribbon, set_fade, set_glow, tick_lava)
+from kit3 import (Flakes, Sparks, card_fade, card_tint, crucible, crystal, crystal_mat, gear, lantern_glow, lantern_halo, lantern_sway,
+                  lava_mat, paper_lantern, petal_mat, petal_mesh, ribbon, set_fade, set_glow, tick_lava)
 from prep3 import art, size
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
@@ -288,10 +288,14 @@ def shrine_steps(t, sc):
     # (the whole painting, its own steps and paving for the ground: the lanterns and the blossom in front of it give the depth)
     backdrop('shrine', 'shrine-full', 24, y=26, bottom=-6.5, emit=0.6)
     lans = []
-    for i in range(6):
+    # (no pair right at the lens: the nearest hung five metres off, so none reads as a flat blot across the frame)
+    for i in range(1, 6):
         y = 1.5 + i * 3.0
         for sx in (-1, 1):
-            lans.append(((5 - i) / 5, paper_lantern(f'lan{i}{sx}', (sx * (2.2 + i * 0.15), y, 5.6 + 0.2 * math.sin(i * 1.3 + sx)), r=0.3, energy=70, seed=i * 2 + sx)))
+            lan = paper_lantern(f'lan{i}{sx}', (sx * (2.2 + i * 0.15), y, 5.6 + 0.2 * math.sin(i * 1.3 + sx)), r=0.3, energy=70, seed=i * 2 + sx)
+            lantern_halo(lan, 1.5, (1.0, 0.42, 0.12))
+            lan['halo_k'] = 0.9
+            lans.append(((5 - i) / 4, lan))
     moon = light('moon', kind='SUN', loc=(0, 40, 30), energy=0.8, colour=(0.55, 0.68, 1.0), look=(0, 0, 0))
     rim = light('rim', kind='AREA', loc=(0, 26, 8), energy=700, colour=(0.5, 0.65, 1.0), size=12, look=(0, 0, 1))
     mist = volume_box('mist', (16, 30, 2.2), (0, 14, 0.4), volume_mat('mist', 'fog', density=0.06, colour=(0.55, 0.65, 0.95), scale=1.2, rise=0.03))
@@ -306,6 +310,7 @@ def shrine_steps(t, sc):
             on = seg(t, 0.6 + d * 2.4, 0.6 + d * 2.4 + 0.35)
             flare = math.exp(-max(0.0, t - (0.6 + d * 2.4)) * 4) * on
             lantern_glow(lan, on * (1 + 0.8 * flare), t)
+            lantern_sway(lan, t, 0.05)
         tick_volume(mist.data.materials[0], t, drift=(0.05, 0))
         set_dark(pm, 0.0)
         pet.update(t, wind=(0.35, -0.1))
@@ -389,21 +394,38 @@ def torii(name, loc, w=6.0, h=6.2, mat=None, black=None):
 
 
 def oni_king(t, sc):
-    """Yokai 3 (5 s): beyond a torii in the mist, the Oni King, a black shape against the moon; a drum-beat, and every lantern on the gate
-    flares blood red; he is lit, towering, as the darkened petals whirl; the camera pushing in through the gate."""
-    reset(world_colour=(0.003, 0.003, 0.01), fog=0.012, fog_colour=(0.4, 0.45, 0.85), fog_aniso=0.5)
-    backdrop('sky', 'shrine-sky', 48, y=40, bottom=-4.0, emit=0.45, tint=(0.75, 0.8, 1.0))
-    ground('ground', stone_mat('path', (0.008, 0.009, 0.013), rough=0.6, bump=0.5))
+    """Yokai 3 (5 s): night at the shrine's gate, the land's painting behind, wet black stone under a lacquered torii hung with warm
+    lanterns, the parade's foxfire and darkened petals carried on the air; beyond the gate the Oni King, a black shape against the lit
+    shrine; a drum-beat, every lantern flares blood red and he is lit full by them, towering, the brightest thing in the night; the
+    camera pushing in through the gate."""
+    reset(world_colour=(0.002, 0.002, 0.006), fog=0.006, fog_colour=(0.35, 0.3, 0.5), fog_aniso=0.5)
+    backdrop('shrine', 'shrine-full', 34, y=30, bottom=-9.5, emit=0.32, tint=(0.62, 0.62, 0.8))
+    # (wet stone: dark and near-glassy, so the lanterns and the foxfire lie in it as streaks of light)
+    ground('ground', stone_mat('path', (0.012, 0.011, 0.013), rough=0.14, bump=0.25))
     red = lacquer('red')
     black = lacquer('black', (0.01, 0.008, 0.008), 0.35)
     torii('gate', (0, 4.0, 0), w=5.4, h=5.6, mat=red, black=black)
-    oni, om = figure('oni', 'oni-king', 6.4, (0, 10.0, 0), emit=0.0, tint=(0.02, 0.02, 0.04))
-    lans = [paper_lantern(f'lan{i}', (x, 3.6, z), r=0.32, energy=90, seed=i) for i, (x, z) in enumerate([(-2.0, 4.2), (2.0, 4.2), (-4.6, 3.2), (4.6, 3.2), (-6.8, 2.8), (6.8, 2.8)])]
-    moon = light('moonBack', kind='AREA', loc=(0, 22, 9), energy=3500, colour=(0.55, 0.7, 1.0), size=10, look=(0, 8, 3))
-    blood = light('blood', kind='AREA', loc=(0, 6.0, 2.2), energy=0, colour=(1.0, 0.12, 0.08), size=4, look=(0, 10, 3.2))
-    light('front', kind='AREA', loc=(-3, -6, 3), energy=500, colour=(0.5, 0.6, 1.0), size=6, look=(0, 4, 3))
-    mist = volume_box('mist', (24, 20, 3.0), (0, 10, 0.8), volume_mat('mist', 'fog', density=0.2, colour=(0.5, 0.55, 0.9), scale=1.1, rise=0.03))
-    pet, pm = petals('pet', 220, (-5, -1, -0.2), (5, 11, 7), seed=3)
+    oni, om = figure('oni', 'oni-king', 6.4, (0, 10.0, 0), emit=0.0, tint=(0.02, 0.02, 0.03))
+    lans = []
+    for i, (x, z) in enumerate([(-2.0, 4.2), (2.0, 4.2), (-4.6, 3.2), (4.6, 3.2), (-6.8, 2.8), (6.8, 2.8)]):
+        lan = paper_lantern(f'lan{i}', (x, 3.6, z), r=0.32, energy=110, seed=i, colour=(1.0, 0.3, 0.06))
+        lantern_halo(lan, 1.7, (1.0, 0.45, 0.12))
+        lan['halo_k'] = 0.8
+        lans.append(lan)
+    wisps = [foxfire(f'ff{j}', (0, 6, 1.5), size_=0.55, seed=j * 2.3, strength=1.4) for j in range(4)]
+    moon = light('moonBack', kind='AREA', loc=(0, 24, 10), energy=900, colour=(0.5, 0.62, 1.0), size=10, look=(0, 10, 3))
+    # (the drum's light: the lanterns' red from low in front, the warm key on his face and a red rim behind)
+    blood = light('blood', kind='AREA', loc=(0, 6.2, 1.4), energy=0, colour=(1.0, 0.22, 0.08), size=4, look=(0, 10, 3.6))
+    key = light('key', kind='AREA', loc=(-2.4, 5.4, 5.2), energy=0, colour=(1.0, 0.82, 0.66), size=3, look=(0, 10, 4.2))
+    rimr = light('rimR', kind='AREA', loc=(2.6, 13.5, 6.0), energy=0, colour=(1.0, 0.25, 0.1), size=3, look=(0, 10, 3.5))
+    # (the lanterns' warm spill on the gate's face and a pool of it on the wet stone)
+    # (neither shows itself in the wet stone: only the lanterns and the foxfire should lie in it)
+    front = light('front', kind='AREA', loc=(-2.5, -3.0, 3.6), energy=260, colour=(1.0, 0.55, 0.3), size=6, look=(0, 4, 3))
+    pool = light('pool', kind='AREA', loc=(0, 2.2, 3.4), energy=380, colour=(1.0, 0.5, 0.2), size=5, look=(0, 2.6, 0))
+    for lt_ in (front, pool):
+        lt_.data.specular_factor = 0.0
+    mist = volume_box('mist', (24, 20, 1.4), (0, 10, 0.3), volume_mat('mist', 'fog', density=0.08, colour=(0.45, 0.4, 0.6), scale=1.1, rise=0.03))
+    pet, pm = petals('pet', 200, (-5, 2.5, -0.2), (5, 11, 7), seed=3)
     cam = camera(lens=24, fstop=2.4, focus=11)
 
     def at(t):
@@ -413,17 +435,26 @@ def oni_king(t, sc):
         s = shake(t, 0.05 * hit)
         aim(cam, (s[0], lerp(-9.5, -4.2, k), lerp(1.0, 1.3, k) + s[2]), (0, 10, lerp(3.0, 4.4, ease(seg(t, 1.6, 4.6)))))
         cam.data.dof.focus_distance = 10.0 - cam.location.y
-        lit = ease(seg(t, beat, beat + 1.4))
-        card_tint(om, lerpv((0.02, 0.02, 0.04), (0.95, 0.85, 0.85), lit))
-        set_emit(om, 0.3 * lit)
+        lit = ease(seg(t, beat, beat + 1.2))
+        card_tint(om, lerpv((0.02, 0.02, 0.03), (1.1, 1.06, 1.04), lit))
+        set_emit(om, 0.5 * lit)
         oni.location.z = 3.2 + 0.05 * hit
         for i, lan in enumerate(lans):
-            # (cold blue until the drum, then blood red, the nearest first)
-            flare = math.exp(-max(0.0, t - beat - i * 0.08) * 3.0) if t > beat + i * 0.08 else 0.0
-            red_k = 1.0 if t > beat + i * 0.08 else 0.0
-            lantern_glow(lan, 0.6 + 0.5 * red_k + 1.4 * flare, t, cold=1.0 - red_k, warm_light=(1.0, 0.15, 0.08))
-            lan['mat'].node_tree.nodes['hue'].inputs['A'].default_value = (1.0, 0.08, 0.04, 1)
-        blood.data.energy = 220 * lit * (1 + 0.1 * wobble(t, 4))
+            # (warm until the drum, then blood red, the nearest first, a flare as each catches)
+            on = t > beat + i * 0.08
+            flare = math.exp(-(t - beat - i * 0.08) * 3.0) if on else 0.0
+            lan['mat'].node_tree.nodes['hue'].inputs['A'].default_value = (1.0, 0.08, 0.04, 1) if on else (1.0, 0.3, 0.06, 1)
+            lantern_glow(lan, 0.9 + 0.3 * on + 1.4 * flare, t, warm_light=(1.0, 0.18, 0.08) if on else (1.0, 0.55, 0.25))
+            lantern_sway(lan, t, 0.04 + 0.05 * flare)
+        for j, (ob, fm, lt) in enumerate(wisps):
+            a = t * 0.9 + j * math.pi / 2
+            ob.location = (math.cos(a) * (2.4 + 0.4 * j), 5.5 + math.sin(a) * 1.4, 1.2 + 0.4 * j + 0.2 * math.sin(t * 2.4 + j))
+            lt.location = ob.location
+            tick_flame(fm, t + j, rise=1.2)
+        pool.data.energy = 380 * (1 + 0.6 * lit)
+        blood.data.energy = 800 * lit * (1 + 0.1 * wobble(t, 4))
+        key.data.energy = 1500 * lit
+        rimr.data.energy = 1800 * lit
         tick_volume(mist.data.materials[0], t, drift=(0.1, 0))
         set_dark(pm, 0.9)
         pet.update(t, wind=(0.2, 0.0), swirl=0.35 * seg(t, beat, beat + 1.0), centre=(0, 6))

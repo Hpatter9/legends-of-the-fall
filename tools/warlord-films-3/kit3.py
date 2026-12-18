@@ -346,7 +346,56 @@ def paper_lantern(name, loc, r=0.32, colour=(1.0, 0.16, 0.04), light_colour=(1.0
     bpy.context.object.name = name + '_cord'
     bpy.context.object.data.materials.append(lac)
     lt = light(name + '_light', loc=(x, y, z), energy=energy, colour=light_colour, radius=r * 0.6)
-    return {'mat': m, 'light': lt, 'globe': globe, 'seed': seed, 'energy': energy}
+    # (its caps, cord and light hung on the globe, so a sway moves the whole lantern)
+    for ob in [o for o in bpy.data.objects if o.name.startswith(name + '_') and o.parent is None]:
+        ob.parent = globe
+        ob.matrix_parent_inverse = globe.matrix_world.inverted()
+    return {'mat': m, 'light': lt, 'globe': globe, 'seed': seed, 'energy': energy, 'home': (x, y, z), 'halo': None}
+
+
+def lantern_halo(lan, size_=1.6, colour=(1.0, 0.45, 0.12)):
+    """A soft glow round a lantern in the night air: a card behind the globe, brightest at its middle and fading to nothing at its rim
+    (the glow a camera sees round a lamp in damp air). `lantern_glow` sets its strength with the lantern's."""
+    m = new_mat(lan['globe'].name + '_halo', blended=True)
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type == 'BSDF_PRINCIPLED':
+            nt.nodes.remove(n)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Location'].default_value = (-0.5, -0.5, 0)
+    nt.links.new(tc.outputs['UV'], mp.inputs['Vector'])
+    ln = nt.nodes.new('ShaderNodeVectorMath')
+    ln.operation = 'LENGTH'
+    nt.links.new(mp.outputs['Vector'], ln.inputs[0])
+    fall = _math(nt, 'POWER', _math(nt, 'SUBTRACT', 1.0, _math(nt, 'MULTIPLY', ln.outputs['Value'], 2.0), True), 2.4)
+    e = nt.nodes.new('ShaderNodeEmission')
+    e.name = 'halo'
+    e.inputs['Color'].default_value = (*colour, 1)
+    e.inputs['Strength'].default_value = 0.0
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(fall, mix.inputs['Fac'])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(e.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    x, y, z = lan['home']
+    ob = plane(lan['globe'].name + '_haloCard', size_, size_, m)
+    ob.location = (x, y + 0.05, z)
+    ob.visible_shadow = False
+    ob.parent = lan['globe']
+    ob.matrix_parent_inverse = lan['globe'].matrix_world.inverted()
+    lan['halo'] = e
+    return e
+
+
+def lantern_sway(lan, t, amount=0.04):
+    """A hung lantern swaying a little in the night air, each to its own time."""
+    sd = lan['seed']
+    a = amount * math.sin(t * 1.3 + sd * 2.1) + amount * 0.4 * math.sin(t * 2.9 + sd)
+    x, y, z = lan['home']
+    lan['globe'].rotation_euler = (0.5 * a, a, 0)
+    lan['globe'].location = (x + a * 1.2, y, z - abs(a) * 0.3)
 
 
 def lantern_glow(lan, k, t=0.0, cold=0.0, cold_light=(0.3, 0.6, 1.0), warm_light=(1.0, 0.55, 0.25)):
@@ -357,6 +406,9 @@ def lantern_glow(lan, k, t=0.0, cold=0.0, cold_light=(0.3, 0.6, 1.0), warm_light
     nt.nodes['hue'].inputs['Factor'].default_value = cold
     lan['light'].data.energy = lan['energy'] * k * fl
     lan['light'].data.color = tuple(a + (b - a) * cold for a, b in zip(warm_light, cold_light))
+    if lan.get('halo'):
+        lan['halo'].inputs['Strength'].default_value = lan.get('halo_k', 1.0) * k * fl
+        lan['halo'].inputs['Color'].default_value = (*(a + (b - a) * cold for a, b in zip(warm_light, cold_light)), 1)
 
 
 # ---- the forge's iron and the deep's crystal ------------------------------------------------------------------------------------------
