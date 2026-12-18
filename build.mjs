@@ -49,6 +49,10 @@ for (const d of kingArtDirs)
 const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
 // (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|part|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
 // page is told which are in (`__FILMS__`, `eidolonFilmRules.ts`), so a chain's films are added by adding its files)
+// (SCENES-ALIVE: the painted films' loops, `src/art/cine/alive/<name>.mp4` (a land's ambient loop, a figure's idle stacked over its
+//  coverage), packed by tools/scenes-alive/pack.py; served as cine-alive/<name>.mp4 and cached for offline play, and the page is told which
+//  are in (`__ALIVE__`, `render/aliveLoopRules.ts`), so a painting comes alive by adding its file)
+const ALIVE = existsSync('src/art/cine/alive') ? readdirSync('src/art/cine/alive').filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4)).sort() : [];
 const FILMS = existsSync('src/films') ? readdirSync('src/films').filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4)).sort() : [];
 // (FILM-WIRE-2: the rulers' own cuts of the ending, `src/films/ending/the-ending-<ruler>.mp4`: the web build alone, served as
 // films/ending/<name>.mp4 but never listed for offline play (the Iron Stag's `the-ending.mp4`, listed, plays in a cut's place when it cannot
@@ -71,7 +75,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __FILMS__: JSON.stringify(FILMS), __ENDING_CUTS__: JSON.stringify(ENDING_CUTS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __FILMS__: JSON.stringify(FILMS), __ALIVE__: JSON.stringify(ALIVE), __ENDING_CUTS__: JSON.stringify(ENDING_CUTS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -234,6 +238,11 @@ if (ROAD_ART.length) mkdirSync(`${out}/ui/long-road`, { recursive: true });
 for (const f of ROAD_ART) {
   copyFileSync(`src/art/long-road/${f}.webp`, `${out}/ui/long-road/${f}.webp`);
   UI_FILES.push(`ui/long-road/${f}.webp`);
+}
+if (ALIVE.length) mkdirSync(`${out}/cine-alive`, { recursive: true });
+for (const f of ALIVE) {
+  copyFileSync(`src/art/cine/alive/${f}.mp4`, `${out}/cine-alive/${f}.mp4`);
+  UI_FILES.push(`cine-alive/${f}.mp4`);
 }
 if (TACTIC_ART.length) mkdirSync(`${out}/ui/tactics`, { recursive: true });
 // (HERO-FIELD: the painted tavern's guests and room are no longer shipped: the Hero Field took the tavern's place. ART-TIDY took the

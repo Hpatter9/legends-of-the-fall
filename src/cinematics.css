@@ -57,6 +57,10 @@ body:has(> #cutscene:not([hidden])) #quip { display: none !important; }
 .pcCam, .pcFigCam { position: absolute; inset: 0; transform-origin: 50% 45%; will-change: transform; }
 .pcBack { position: absolute; inset: -3%; }
 .pcBackImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* SCENES-ALIVE: a land's loop fades in over its painting once it plays; a figure's loop plays from a video kept on the page, unseen */
+.pcLoop { opacity: 0; transition: opacity 0.35s; }
+.pcLoop.on { opacity: 1; }
+.pcLoopSrc { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 .pcBack.soft { filter: blur(3px) brightness(0.62) saturate(0.95); }
 .pcBack.dim { filter: brightness(0.55); }
 .pcLife { position: absolute; inset: 0; }

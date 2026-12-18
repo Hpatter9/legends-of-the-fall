@@ -23,5 +23,7 @@ declare const __KING_ART__: Record<string, string>;
 declare const __ROAD_ART__: string[] | undefined;
 /** EIDOLON-FILM-WIRE: the Eidolon chains' films the build found in src/films/ (names without .mp4). */
 declare const __FILMS__: string[] | undefined;
+/** SCENES-ALIVE: the painted films' loops built in (`src/art/cine/alive/<name>.mp4`, `render/aliveLoopRules.ts`). */
+declare const __ALIVE__: string[] | undefined;
 /** FILM-WIRE-2: the rulers whose own cut of the ending the build copied (src/films/ending/, the web build only, not kept offline). */
 declare const __ENDING_CUTS__: string[] | undefined;

@@ -54,7 +54,7 @@ for (const w of sizes) {
         await page.evaluate(([s, b, t]) => window.__game.scenes.seek(s, b, t), [s, b, t]);
         await page.waitForTimeout(played === 'painted' ? 700 : 450);
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) (problems++, console.log(w, id, style, 'WIDER THAN THE PAGE'));
-        if (played === 'painted' && (await page.evaluate(() => !!document.querySelector('#cutscene canvas:not(.pcAir):not(.ambBase):not(.ambLight)'))))
+        if (played === 'painted' && (await page.evaluate(() => !!document.querySelector('#cutscene canvas:not(.pcAir):not(.ambBase):not(.ambLight):not(.pcFig)'))))
           (problems++, console.log(w, id, 'A PIXEL CANVAS ON A PAINTED FILM'));
         await page.screenshot({ path: `${out}/${safe(id)}-${played}${calm ? '-calm' : ''}-${++n}-${w}.png` });
       }

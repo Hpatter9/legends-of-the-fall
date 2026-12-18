@@ -20,6 +20,8 @@ import { FrameGate, loopFps } from '../coolRules';
 import { rulerOf, rulerWords } from '../rulerRules';
 import { AmbientLayer } from './ambientLayer';
 import { SCENE_LIFE } from './ambientScenes';
+import { loopName, loopsPlay, loopUrl } from './aliveLoopRules';
+import { figLoop, landLoop, warmLoop, type Loop } from './aliveLoop';
 
 /** What a scene's end was: played to the end, or skipped. */
 export type Ending = 'done' | 'skipped';
@@ -163,7 +165,11 @@ class PanelView {
   private readonly cam = el('div', 'pcCam');
   private readonly figCam = el('div', 'pcFigCam');
   private life: AmbientLayer | null = null;
+  /** SCENES-ALIVE: the land's and the figures' loops playing over their stills. */
+  private readonly loops: Loop[] = [];
   constructor(readonly panel: Panel, names: Readonly<Record<string, string>>, saver: boolean, still: boolean) {
+    const alive = loopsPlay({ reduced: still, saver });
+    const ruler = settings().ruler;
     const back = el('div', `pcBack${panel.soft && !saver ? ' soft' : ''}${panel.soft && saver ? ' dim' : ''}`);
     const art = landArt(panel.land);
     if ('url' in art) {
@@ -173,8 +179,11 @@ class PanelView {
       img.draggable = false;
       img.src = art.url;
       back.append(img);
+      // (SCENES-ALIVE: the land's own loop over its painting, where it has one; it stands in for the painting's ALIVE life)
+      const loop = alive ? loopUrl(loopName({ land: panel.land })) : null;
+      if (loop) this.loops.push(landLoop(loop, img));
       // (ALIVE: the painting's own life, where it has one: the overlook's clouds, falls, pines and fires)
-      if (art.life && !panel.soft) {
+      else if (art.life && !panel.soft) {
         this.life = new AmbientLayer(SCENE_LIFE[art.life], art.url, { fit: 'cover' }, 'pcLife', still);
         back.append(this.life.root);
       }
@@ -186,6 +195,7 @@ class PanelView {
       back.append(stack);
     }
     this.cam.append(back);
+    const loopFor: [string, HTMLElement][] = [];
     for (const f of panel.figs) {
       const box = figBox(panel.layout, f.side);
       const a = figArt(f.key);
@@ -198,6 +208,9 @@ class PanelView {
         img.draggable = false;
         img.src = a.url;
         fig = img;
+        // (SCENES-ALIVE: the figure's idle loop in its painting's place, where it has one)
+        const loop = alive ? loopUrl(loopName({ fig: f.key, ruler })) : null;
+        if (loop) loopFor.push([loop, img]);
       } else {
         // (a stand-in until the figure is painted: a dark shape against the light, a foe's eyes burning)
         fig = el('div', `pcFig pcShadow${f.key === 'king' ? ' friend' : ''}`);
@@ -214,6 +227,7 @@ class PanelView {
       this.figCam.append(fig);
     }
     this.root.append(this.cam, this.figCam, el('i', `pcShadeTop`), el('i', `pcVig lay-${panel.layout}`));
+    for (const [url, img] of loopFor) this.loops.push(figLoop(url, img));
   }
 
   /** The camera: the land moves with it, the figures a little more (they stand nearer). */
@@ -224,6 +238,7 @@ class PanelView {
   }
 
   drop(): void {
+    for (const l of this.loops) l.drop();
     this.life?.dispose();
     this.root.remove();
   }
@@ -390,18 +405,24 @@ export class PaintedRun {
   /** Every painting the film will show, asked for up front, so a cut never waits on a picture. */
   private warm(): void {
     const urls = new Set<string>();
+    const loops = new Set<string | null>();
+    const alive = loopsPlay({ reduced: reduced(), saver: this.saver });
+    const ruler = settings().ruler;
     this.scene.shots.forEach((s, i) => {
       for (let b = 0; b <= (s.lines?.length ?? 0); b++) {
         const p = panelOf(this.scene, i, b, this.cast);
         const land = landArt(p.land);
         if ('url' in land) urls.add(land.url);
         else land.layers.forEach((u) => urls.add(u));
+        if (alive) loops.add(loopUrl(loopName({ land: p.land })));
         for (const f of p.figs) {
           const a = figArt(f.key);
           if (a) urls.add(a.url);
+          if (a && alive) loops.add(loopUrl(loopName({ fig: f.key, ruler })));
         }
       }
     });
+    for (const u of loops) if (u) warmLoop(u);
     for (const u of urls) {
       const i = new Image();
       i.decoding = 'async';
