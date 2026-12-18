@@ -293,6 +293,11 @@ def altar_set(sc, tint=(0.8, 0.88, 1.05), emit=0.3):
     box('altar', (3.2, 1.6, 1.6), (0, 6, -3.7), stone)
     box('altarTop', (3.5, 1.85, 0.16), (0, 6, -2.82), stone_mat('altarTop', (0.08, 0.08, 0.09), rough=0.35, bump=0.2))
     box('step', (5.2, 3.2, 0.3), (0, 6, -4.35), stone)
+    # (worn edges, not a box's: every block bevelled)
+    for nm in ('altar', 'altarTop', 'step'):
+        bv = bpy.data.objects[nm].modifiers.new('worn', 'BEVEL')
+        bv.width = 0.06
+        bv.segments = 3
 
 
 def pieces(t, sc):
@@ -303,7 +308,7 @@ def pieces(t, sc):
     altar_set(sc, tint=(0.95, 0.95, 1.0), emit=0.28)
     floor = flat('floor', frost_floor_mat('floor'), 40, 40, (0, 10, -4.5))
     tick_frost_floor(floor.data.materials[0], 0.0)
-    rime_scale('scale', (-0.95, 6.1, -2.2), r=0.6, turn=0.2, tilt=0.25)
+    rime_scale('scale', (-0.9, 6.1, -2.4), r=0.4, turn=0.2, tilt=0.25)
     pearl, pm = mere_pearl('pearl', (0.05, 5.9, -2.47), r=0.22)
     ph, mist, mist_m, cork = phial('phial', (0.95, 5.95, -2.74), h=0.75, r=0.17)
     b1 = BlueFire('bL', (-3.4, 7.5, -2.6), seed=1)
@@ -312,11 +317,11 @@ def pieces(t, sc):
         stem = mesh_op(bpy.ops.mesh.primitive_cylinder_add, f'stem{i}', stone_mat(f'stem{i}', (0.05, 0.05, 0.05), rough=0.5, bump=0.2), vertices=12, radius=0.1, depth=1.9, location=(x, 7.5, -3.55))
     chill = light('cold', kind='AREA', loc=(0, 2.5, 1.5), energy=500, colour=(0.6, 0.78, 1.0), size=4, look=(0, 6, -2.5))
     mist_room = volume_box('mist', (16, 16, 1.6), (0, 8, -3.9), volume_mat('mistr', 'fog', density=0.1, colour=(0.6, 0.65, 0.7), scale=1.2, rise=0.02))
-    cam = camera(lens=45, fstop=2.0, focus=4)
+    cam = camera(lens=35, fstop=2.2, focus=5)
 
     def at(t):
         k = glide(t, 5.0)
-        aim(cam, lerpv((-2.6, 1.6, -1.55), (2.2, 1.8, -1.6), k), lerpv((-0.6, 6.0, -2.4), (0.6, 6.0, -2.45), k))
+        aim(cam, lerpv((-1.9, 0.6, -1.75), (1.7, 0.8, -1.8), k), lerpv((-0.35, 6.0, -2.45), (0.35, 6.0, -2.5), k))
         # (the focus walks the pieces: scale, pearl, phial)
         cam.data.dof.focus_distance = (cam.location - __import__('mathutils').Vector(lerpv((-0.95, 6.1, -2.2), (0.95, 5.95, -2.4), k))).length
         tick_pearl(pm, t)
@@ -334,7 +339,7 @@ def ring(t, sc):
     cold(world_colour=(0.002, 0.003, 0.005), fog=0.01, fog_colour=(0.5, 0.6, 0.75))
     altar_set(sc, tint=(0.75, 0.85, 1.1), emit=0.25)
     floor = flat('floor', frost_floor_mat('floor'), 50, 50, (0, 6, -4.5))
-    rime_scale('scale', (-0.95, 6.1, -2.2), r=0.6, turn=0.2, tilt=0.25)
+    rime_scale('scale', (-0.9, 6.1, -2.4), r=0.4, turn=0.2, tilt=0.25)
     pearl, pm = mere_pearl('pearl', (0.05, 5.9, -2.47), r=0.22)
     ph, mist, mist_m, cork = phial('phial', (0.95, 5.95, -2.74), h=0.75, r=0.17)
     out_m = volume_mat('out', 'fog', density=0.8, colour=(0.85, 0.92, 1.0), scale=2.2, rise=0.0)
