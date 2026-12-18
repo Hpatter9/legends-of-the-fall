@@ -12,9 +12,9 @@ contact sheet of one still a shot (`<film>-sheet.jpg`).
 
 | Film | Length | MP4 | Contact sheet |
 | --- | --- | --- | --- |
-| [voltara-prologue](../samples/eidolon-film/voltara-prologue.mp4) | 16.2 s | SIZE_P | [sheet](../samples/eidolon-film/voltara-prologue-sheet.jpg) |
-| [voltara-trial](../samples/eidolon-film/voltara-trial.mp4) | 16.0 s | SIZE_T | [sheet](../samples/eidolon-film/voltara-trial-sheet.jpg) |
-| [voltara-binding](../samples/eidolon-film/voltara-binding.mp4) | 17.4 s | SIZE_B | [sheet](../samples/eidolon-film/voltara-binding-sheet.jpg) |
+| [voltara-prologue](../samples/eidolon-film/voltara-prologue.mp4) | 16.2 s | 2.80 MB | [sheet](../samples/eidolon-film/voltara-prologue-sheet.jpg) |
+| [voltara-trial](../samples/eidolon-film/voltara-trial.mp4) | 16.0 s | 2.80 MB | [sheet](../samples/eidolon-film/voltara-trial-sheet.jpg) |
+| [voltara-binding](../samples/eidolon-film/voltara-binding.mp4) | 17.4 s | 2.92 MB | [sheet](../samples/eidolon-film/voltara-binding-sheet.jpg) |
 
 Voltara's chain has a trial (EIDOLON-TRIAL: Voltara herself on the Lightning Heights, `src/sim/eidolonTrials.ts`), so the middle film is
 that meeting, not the chain's part battle (The Copper Works).
@@ -97,7 +97,8 @@ kit (`stage.py`, `prep.py`, `film.py`, `post.py`, `make.sh`, `sheet.py` in `tool
     copper hand), the storm-glass (a turned flask of glass with a fresnel edge, a swirling storm inside lit by its own glow and crawling
     with tiny bolts, a cork, red wax); and the altar in dark polished marble with gilt trim, crystals with veins of light, wet rock.
 - **`vprep.py`**: the paintings through the shared `prep.py` (its cache and its delivered overrides), with Voltara's sources added: the keep
-  (`src/art/cine/key-last-keep.webp`), the crystal land, Voltara's figure, Kwame (`src/art/heroes/knight-portrait.webp`); and the game's
+  (`src/art/cine/key-last-keep.webp`, made taller with its own storm sky mirrored above it, `last-keep-tall`, so a camera looking up past
+  the painting sees cloud and not the card's edge), the crystal land, Voltara's figure, Kwame (`src/art/heroes/knight-portrait.webp`); and the game's
   faces made TrueType before a render, for the clock's hours.
 - **`vscript.py`**: each film's shots with their strikes (in the shot's time), captions, weather, music and cues; the cuts and the film's
   strikes are worked out from the shots (`timeline`), so the render and the finish flash together.
@@ -146,5 +147,13 @@ What Voltara needed that the shared kit could take back (nothing in it was chang
 - Looked at every shot at quarter size while building it, and at the finished contact sheets: shots redone on the way (the volume clouds
   that showed their box and EEVEE's tiles became cloud cards; the bolts too thick in the close shots; crystals that read as camouflage; the
   storm-glass a white blob until its storm was a shell, not a volume; the pieces laid out for an upright frame; Voltara cropped in the last
-  shot; the binding's ring that did not read until a copper wire was drawn under the arcs).
+  shot; the binding's ring that did not read until a copper wire was drawn under the arcs). Then from the full-size frames: the night
+  opened up in the finish (each film its own `exposure`); the Heights' floor given the storm's own dim light; Voltara's heart burnt white
+  by lights hung between the lens and her painting (the arcs' and the descent's lights lowered, re-rendered); the polished marble's weave
+  (indoor fog at four samples: thinned, re-rendered); the milky glass (darkened, re-rendered); a seam across the keep's sky (the painting
+  made taller, the first two shots re-rendered); the ring shot lit white by its own arcs and too narrow (re-rendered); the descent's
+  tangle of bolts and washed-out sanctum (one column, re-rendered); the strike's bolt lost in its own white-out (re-rendered); the copper
+  epithets unreadable over the altar (a dark band behind the name).
+- The three MP4s probed: H.264 and AAC, 720 x 1280, 16.2 s, 16.0 s and 17.4 s, 2.80, 2.80 and 2.92 MB (each first encoded at a 1450k
+  ceiling came out at 3.2 to 3.4 MB, the rain's detail; the finish re-encodes at 1250k).
 - No game code changed, so no typecheck, build or tests were needed; the docs' links were checked.
