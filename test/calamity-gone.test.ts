@@ -141,11 +141,14 @@ test('an old spire climb is closed on load and paid its chests once, in either s
   assert.equal(migrateOldClimb(startedMeta(1), bare), 'The old tower climb has been closed.');
 });
 
-test("Vaelkhar's chain, opened by a Calamity cleared, is gone: a save part way through it drops it, and one that bound him keeps him", async () => {
+// (VAELKHAR-CHAIN: the owner's ask brought his chain back, opened by the other five bound, so a save part way through it now keeps its place;
+//  this test said a save dropped it while the chain was gone)
+test("Vaelkhar's chain, opened by a Calamity cleared, went with it and is back on another opening: a save part way through it keeps it, and one that bound him keeps him", async () => {
   const { readChainState, CHAINS } = await import('../src/sim/eidolonChainData');
   const { bindEidolon, boundOf } = await import('../src/sim/warHorn');
-  assert.ok(!CHAINS.some((c) => c.id === 'vaelkhar'));
-  assert.deepEqual(readChainState({ chains: { vaelkhar: { part: 2, progress: 0 }, askel: { part: 1, progress: 0 } } }).chains, { askel: { part: 1, progress: 0 } });
+  assert.notEqual(CHAINS.find((c) => c.id === 'vaelkhar')?.opens.kind, undefined);
+  assert.doesNotMatch(JSON.stringify(CHAINS.find((c) => c.id === 'vaelkhar')), /calamity/i, 'nothing of the Calamity opens or words it');
+  assert.deepEqual(readChainState({ chains: { vaelkhar: { part: 2, progress: 0 }, askel: { part: 1, progress: 0 } } }).chains, { vaelkhar: { part: 2, progress: 0 }, askel: { part: 1, progress: 0 } });
   const raw = oldSave();
   const m = startedMeta(5);
   bindEidolon(m, 'vaelkhar');
@@ -153,5 +156,5 @@ test("Vaelkhar's chain, opened by a Calamity cleared, is gone: a save part way t
   raw.quests = { active: [], offers: [], done: [], chains: { vaelkhar: { part: 5, progress: 0, bound: true } } };
   const back = loadMeta(1, store({ 'legends.meta': JSON.stringify(raw) }));
   assert.ok(boundOf(back).includes('vaelkhar'), 'he stays bound');
-  assert.equal(back.quests?.chains?.vaelkhar, undefined);
+  assert.deepEqual(back.quests?.chains?.vaelkhar, { part: 5, progress: 0, bound: true }, 'and his chain is kept as done');
 });
