@@ -12,7 +12,15 @@ for the wiring builder (EIDOLON-FILM-WIRE's player).
 Upright 720 x 1280, 24 frames a second, MP4 (H.264 and AAC, `faststart`), in `docs/samples/keep-grows-films/`, each with a contact sheet
 of six stills (`<film>-sheet.jpg`).
 
-FILMS_TABLE
+| Film | The keep | Length | MP4 | Rendered | Finished | Contact sheet |
+| --- | --- | --- | --- | --- | --- | --- |
+| [keep-grows-1](../samples/keep-grows-films/keep-grows-1.mp4) | I to II, *The Turreted Keep* | 6.5 s | 1.43 MB | 15 min | 1.2 min | [sheet](../samples/keep-grows-films/keep-grows-1-sheet.jpg) |
+| [keep-grows-2](../samples/keep-grows-films/keep-grows-2.mp4) | II to III, *The Donjon* | 7 s | 1.48 MB | 18 min | 1.6 min | [sheet](../samples/keep-grows-films/keep-grows-2-sheet.jpg) |
+| [keep-grows-3](../samples/keep-grows-films/keep-grows-3.mp4) | III to IV, *The Chapel Wing* | 8 s | 1.73 MB | 25 min | 2 min | [sheet](../samples/keep-grows-films/keep-grows-3-sheet.jpg) |
+| [keep-grows-4](../samples/keep-grows-films/keep-grows-4.mp4) | IV to V, *The Spired Keep* | 9 s | 1.95 MB | 30 min | 2.1 min | [sheet](../samples/keep-grows-films/keep-grows-4-sheet.jpg) |
+| [keep-grows-5](../samples/keep-grows-films/keep-grows-5.mp4) | V to VI, *The Citadel* | 10 s | 2.14 MB | 33.5 min | 2.4 min | [sheet](../samples/keep-grows-films/keep-grows-5-sheet.jpg) |
+
+The five together are 8.7 MB and 40.5 s.
 
 Each is three shots, longer and grander with each stage (`SPEC` in `film.py`: the length, the cuts, the dust, the ravens, the gold, how far
 the camera sweeps and climbs):
@@ -21,7 +29,8 @@ the camera sweeps and climbs):
    the far land (its fields, woods and river) fading into haze under a sunset over far mountains behind it. The builders' scaffold climbs its sides, dust stirring at its foot. Title:
    *The Keep Grows*, with *The keep, I to II* (the stage it rises from and to) over it.
 2. **The rise** (about a third): the camera climbs and circles from the south-east as the new keep's stone rises out of the ground round
-   the old one, past it and up: its walls grown from their feet with a ragged edge, the old keep's parts going as the new stone covers them,
+   the old one, past it and up: its walls grown from their feet with a ragged edge, each part only once what it stands on is up (a roof
+   waits for its walls, a spire for its tower: `_schedule`), the old keep's parts going as the new stone covers them,
    the scaffold climbing with the edge, dust boiling at the foot and pouring off the rising stone, the stone's blows and a rumble under it.
 3. **The crown** (the rest): the scaffold drops away into its dust, the heraldic banners unfurl from their rods, red pennants fly from
    every flagpole, every window of the keep lights, a glint runs up the highest finial (a chime; from the third film a horn, from the
@@ -90,7 +99,9 @@ Python with `bpy`):
 - The contact sheets are the kit's `sheet.py`.
 
 Rendered with EEVEE on this machine's CPU through lavapipe, 4 samples a pixel, in chunks of 70 frames a process (`CHUNK=70 RESUME=1`, as
-the kit's `make.sh`). RENDER_TIMES
+the kit's `make.sh`). A frame takes 5 to 6 s at 720 x 1280; each 70-frame chunk spends 40 s (the first film's
+small castle) to 2 min (the full castle) putting its castle together and joining it before its first frame; the finish (grade, captions,
+sound, the encoding) takes 1 to 2.5 min a film. All five: about two hours of rendering and ten minutes of finishing.
 
 ### What should go back into the kit
 
@@ -113,5 +124,7 @@ four times round the ring. Everything else is the map's own castle, so the keep 
 - Each film looked at as a contact sheet and frame by frame while it was made; the shots that read poorly were redone before the full
   renders (a wall tower or the gatehouse filling the frame in the small keeps' rise, a watchtower in front of the keep, the scaffold's
   braces sticking out, the haze washing out the settle, the pennants showing before they flew, the first horizon's foreground hills
-  standing over the hazed land, the far meadow reading as a lake, the captions' windows too short to read).
+  standing over the hazed land, the far meadow reading as a lake, the captions' windows too short to read). After the director's look:
+  film 3's chapel roof rose ahead of its walls (now each part waits for its supports), and in film 5's rise the Library hid half the
+  keep (that shot is now seen from over the town, `over` in `SPEC`, the horizon dropped to match).
 - No game code changed, so no typecheck, build or test was needed; `docs/art-needed.md`'s new row and prompt follow its "Adding a request".
