@@ -1,0 +1,123 @@
+# EIDOLON-FILM-Gorm: Gorm's chain as three short films
+
+The owner on Askel's three films ([eidolon-film.md](eidolon-film.md)): "These are so much better. Write these for each of the eidolons.
+Make them each feel unique and different though, with their own feel." These are Gorm's (the Quarry Titan, `eid-gorm-*`): the prologue,
+the chain's trial and the binding, shot in Blender like Askel's but with a feel of their own. Nothing is wired into the game yet.
+
+## The films
+
+Upright 720 x 1280, 24 frames a second, MP4 only (H.264 and AAC: one format will ship), in `docs/samples/eidolon-film/`, each with a
+contact sheet of six stills (`<film>-sheet.jpg`).
+
+| Film | Length | MP4 (H.264 + AAC) | Contact sheet |
+| --- | --- | --- | --- |
+| [gorm-prologue](../samples/eidolon-film/gorm-prologue.mp4) | 17.5 s | SIZE_P | [sheet](../samples/eidolon-film/gorm-prologue-sheet.jpg) |
+| [gorm-trial](../samples/eidolon-film/gorm-trial.mp4) | 16 s | SIZE_T | [sheet](../samples/eidolon-film/gorm-trial-sheet.jpg) |
+| [gorm-binding](../samples/eidolon-film/gorm-binding.mp4) | 17 s | SIZE_B | [sheet](../samples/eidolon-film/gorm-binding-sheet.jpg) |
+
+Gorm's chain has a trial (`GORM_TRIAL` in `src/sim/eidolonTrials.ts`, the Old Quarry), so the middle film is the trial.
+
+### The prologue, "A Goat of Consequence" (`gorm-prologue`)
+
+From `eid-gorm-prologue` in `src/sim/eidolonChainData.ts`: Duchess has butted one stone at the foot of the keep each dawn for a month, and
+it knocks back.
+
+1. **The knock** (6.5 s): dawn at the foot of the keep's wall, the camera low on the moss. Duchess trots in, lowers her head and butts the
+   stone. A beat. The stone knocks back: a jolt, a puff of grit, the frame shaken, and Duchess hops back a step and stares at it. Title:
+   *A Goat of Consequence* (Gorm's chain), stamped in carved stone. Her one comic beat, deadpan: *"Mehh."*
+2. **The roots** (5 s): under the keep, a cavern of the mountain's roots: boulder walls, a roof of great blocks, tree roots coiling down
+   through it, torches on poles. The camera sinks slowly down through it, grit falling past the lens. *The hill under your walls is him.*
+   (the Summoner's line).
+3. **He wakes** (6 s): deep in the dark, the rock is a face, framed in boulders. The ground shakes twice; his eyes kindle ember, then the
+   seams of his face, and the camera creeps in from below. **GORM**, *The Quarry Titan*.
+
+### The trial, "The Old Quarry" (`gorm-trial`)
+
+From `GORM_TRIAL`: "grey walls cut in great steps, moss on every ledge. A part of the hillside stands up and turns round."
+
+1. **The quarry** (5.5 s): the camera low in the cut, the grey walls stepping up on both sides with moss on every ledge, haze and dust in
+   the light from above, travelling slowly in. Title: *The Old Quarry* (Gorm's trial).
+2. **The hillside** (5.5 s): beyond the ridge, part of the hill stands up: Gorm rises behind it, boulders tumbling from his shoulders, the
+   frame shaking with each. *"Somebody has been knocking on my foundations."*
+3. **Rising Pillars** (5 s): his signature: four pillars of stone heave up out of the quarry floor one after another, each with a quake and
+   a burst of dust, the camera low between them. *"…Do you have the weight?"*
+
+### The binding (`gorm-binding`)
+
+From `GORM_BINDING`.
+
+1. **The pieces** (5.5 s): the three pieces on an altar of stone by torchlight: the Ember-Crack (a flake of his stone with fire in its
+   cracks), the Mason's Mark (a block carved with a great **G** and *built this*) and the Knocking-Stone. The camera drifts along them.
+   *The flake. The mark. The stone.*
+2. **The floor lifts** (5 s): the flagstones rise in a slow hill, ember seams opening between them; four iron braziers round it are nudged
+   half a pace to the left, all together. *The floor lifts, the way a hill does.* / *Every brazier is nudged half a pace to the left.*
+3. **He gets up** (6.5 s): out of the lifted floor Gorm gets up off the hill, turf and grit pouring off him, his seams lit, the camera
+   tilting up from below. **GORM**, *The Quarry Titan*; then **Bound**, *He gets up off the hill*.
+
+## Gorm's own feel (and how it differs from Askel's)
+
+| | Askel (fire) | Gorm (stone) |
+| --- | --- | --- |
+| Places | the sanctum's aisle, a burning ridge | the keep's foot at dawn, the mountain's roots, a stepped quarry, a stone floor |
+| Camera | glides, arcs and pushes in at eye height | low, below the eye, looking up; slow, heavy moves; shaken by quakes |
+| Movement | fire bursting, embers pouring | slow, massive: a hillside standing, pillars heaving, a floor lifting |
+| Effects | flames, embers, smoke | falling grit and chips, dust bursts, dust motes in torchlight, ember seams in rock |
+| Palette and grade | red and gold, a soft glow, a filmic shoulder, fine grain | stone grey, moss and ember: umber shadows and amber lights, greens and blues dulled, a heavier vignette above and below, coarse grain and film dust |
+| Cuts | a three-frame dip through black | a hard drop to black, two frames |
+| Titles | Cinzel Decorative drifting up | carved stone letters stamped in with a jolt and a puff of dust; the epithet glowing ember |
+| Lines | over the picture | on a rough slab of shadow |
+| Sound | `solemn`, `villain`, `spire`, fire and howl cues | `comic` under Duchess, then `boss` and `triumph` low-passed (heard through the rock) under a bed of slow deep drums built from the game's own drum and ram cues, quake rumbles on each shake |
+| Humour | none | Duchess's deadpan "Mehh." as the stone knocks back |
+
+## How they are made
+
+All in `tools/eidolon-film/gorm/`; the shared kit (`film.py`, `stage.py`, `post.py`, `make.sh`) is not changed, only imported.
+`sh tools/eidolon-film/gorm/make.sh` makes all three (`RESUME=1` carries on a render cut short, `POST=0` renders only).
+
+- **`gprep.py`**, the paintings made ready (into `out/eidolon-film/art/gorm-*.png`): Gorm's figure trimmed, his card's face, Duchess's
+  stand, butt, walk and lie poses cut from the Crown Terrace sheet, the land paintings behind (the forge cavern, the dungeon, the ruins,
+  the sanctum) and the stone golem; a glow mask of each Gorm painting found by its ember colour, so his seams can be kindled. A painting
+  delivered later under a stand-in's name in `src/art/eidolon-film/` is used in its place.
+- **`gstage.py`**, Gorm's stage pieces, on top of `stage.py`:
+  - `quake`: decaying jolts of the camera (up, down and a roll) at given moments;
+  - `rock_mat`, `boulder` (a displaced, faceted rock, its shape fixed when made), `block` (a bevelled cut stone), `wall` (coursed
+    masonry), `flagstones` (a floor of stones that can each lift), `ember_seam_mat` / `seam_glow` (fire between stones);
+  - `carved_text`: real carved letters in a game font (the Mason's Mark's **G**);
+  - `molten_card` / `kindle`: a painting whose ember parts light up from cold to glowing;
+  - `Grit` (falling chips) and `Motes` (dust hanging in the light); `torch`, a torch's fire on `stage.Fire`; a dust burst's volume.
+- **`gfilm.py`**, the nine shots (three a film).
+- **`gscript.py`**, each film's words and sound, by time; `drums` lays the slow drum bed.
+- **`gpost.py`**, the finish: the grade, the hard cuts, the carved titles and names, the slabbed lines, the sound (music segments with a
+  low-pass each, the cues, the drums) and the MP4 encode (H.264 `crf 27`, a 1250k ceiling, AAC 96k, `faststart`).
+- The contact sheets are the shared `sheet.py`, unchanged.
+
+Render times on this machine (CPU only, the software Vulkan driver, 4 samples a pixel): about 5.2 s a frame at 720 x 1280; RENDER_TIMES.
+The finish takes about FINISH a film.
+
+## What should go back into the shared kit
+
+Useful to the other Eidolons' films, and not Gorm's alone:
+- `carved_text` (text as real geometry in the game's fonts), for any inscription;
+- `quake`, the camera's jolts;
+- `boulder`, `block` and `wall`, for any stone set that should not be plain shapes;
+- `Grit` and `Motes`;
+- `molten_card` / `kindle` and the glow mask by colour, for any painting whose parts should light up (Voltara's sparks, Nivra's frost);
+- music in segments, each with its own low-pass, in the mix (`gpost.mix`);
+- the MP4-only encode with a rate ceiling (`gpost.encode`), since one format ships;
+- the two-line title split with a shadow band, for long titles.
+
+## Stand-ins, and the paintings asked for
+
+[eidolon-film-gorm-art-prompts.md](eidolon-film-gorm-art-prompts.md), with a row in [art-needed.md](../art-needed.md), asks for five
+pictures (ten images):
+- **The Old Quarry** in three depth layers: today it is modelled stone terraces;
+- **The roots under the keep** in three layers: today modelled boulders, blocks and roots;
+- **The keep's corner at dawn** in two layers: today modelled masonry;
+- **Gorm rising** out of the hillside: today his standing figure, raised behind a ridge;
+- **Gorm's three pieces** painted: today they are modelled (a cracked flake, a carved block, a rock) and textured.
+
+No story object is a plain primitive: each is a displaced, textured rock or a bevelled, carved block, lit by the torches.
+
+## Wiring them in
+
+As for Askel's (see [eidolon-film.md](eidolon-film.md), "Wiring them in"), with one format (MP4) to ship.
