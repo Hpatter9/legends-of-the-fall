@@ -168,7 +168,8 @@ def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38
     white line that glows as it opens; frost that blooms out across it as `frost` rises (fine crystals, white); and, with `hole`, a ragged
     hole broken in its middle (see-through), `hole` its radius; and, with `dust`, snow blown across it in long drifts and bare patches.
     With `size` (the plane's width and depth) its slow patterns are baked into pictures of `px` across, once, and read from them."""
-    m = new_mat(name, blended=True)
+    # (opaque ice, with no hole, is drawn solid: only then does the renderer's ray tracing mirror the sky and the shore in it)
+    m = new_mat(name, blended=alpha < 1.0 or hole > 0)
     nt = m.node_tree
     M = _math(nt)
     p = nt.nodes['Principled BSDF']
