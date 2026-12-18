@@ -22,6 +22,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | --- | --- | --- | --- | --- | --- |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
+| 2 | WARLORD-FILMS-2: the paintings for the warlords' films (the Wildwood, the Labyrinth, the Ogre Clans) | 8 (6 prompts) | [warlord-films-2-art-prompts.md](notes/warlord-films-2-art-prompts.md) | `art/warlord-films` | The first meeting with three armies' last bosses as Blender-shot films: the mire in three depth layers, the highlands at night (they have no land painting), a hero turned to stone, and each warlord in a pose made for its reveal (stand-ins from the game's art until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
@@ -157,6 +158,85 @@ lanterns hung on chains casting warm gold light; black banners with a gilt raven
 detail, as the screen's buttons and cards sit over it. Hand-painted dark gothic fantasy, rich colour, painterly, the same hand as the
 game's other paintings. Look at src/art/hall/sanctum.png (the painting it replaces) and src/art/keep-map/sanctum.webp (the Rookery from
 outside). Output art-source/ravens/rookery.png, 1024 x 1536, opaque, no text.
+```
+
+### WARLORD-FILMS-2 (`art/warlord-films`, files under `art-source/warlord-films/`; reasoning and the file table in `docs/notes/warlord-films-2-art-prompts.md`)
+
+**1. The mire at dusk, in three layers**
+
+```
+Paint a haunted forest mire at dusk for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-films), as THREE
+separate upright images of 1024 x 1820 each, the same scene split by depth so a camera can glide between them. Output
+art-source/warlord-films/mire-back.png, mire-mid.png and mire-front.png.
+BACK (opaque, no transparency): the far mire: still black water to the horizon, drowned ruins of a green-and-gold shrine half sunk in it,
+huge old trees with hanging moss, shafts of gold light falling through a green-gold haze, a few green will-o'-the-wisps; the water's edge
+two thirds of the way down, the black water running to the bottom edge.
+MID (transparent background): only the middle depth: gnarled roots arching out of the water and back into it, two or three moss-hung trunks,
+the green-gold haze lying low between them; transparent wherever the back should show.
+FRONT (transparent background): only what is nearest the viewer: the dark edges of two great trunks at the left and right borders, ropes of
+hanging moss from the top edge, a root breaking the water across the bottom; everything else transparent.
+Style: the game's dark gothic fantasy, hand-painted, rich greens and old gold against near-black, gilded details on the ruins, clean edges on
+every cut-out part, no figures, no text, no logos, no watermark, original work. Look at src/art/cine/land-swamp.webp and
+src/art/cine/land-forest.webp for the look and palette.
+```
+
+**2. The highlands at night**
+
+```
+Paint the highlands of the Ogre Clans on a winter night for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-films),
+on a 1024 x 1536 upright canvas, opaque. Output art-source/warlord-films/highlands.png.
+A wide valley between snowy crags under a deep blue night sky with a low band of dying orange at the horizon and snow falling; down the
+valley floor the ogre clans' great bonfires burn one after another into the distance, each with a ring of crude hide tents and totem poles of
+skulls and horns, smoke leaning in the wind; a broken stone tower on a ridge at the left. The near foreground (the bottom third) is open,
+trampled snow with a few boulders, empty, so figures can be stood on it. Cold blues and silvers, the fires the only warm light.
+Style: the game's dark gothic fantasy, hand-painted, gilded and brass accents where there is metal, no figures, no text, no logos, no
+watermark, original work. Look at src/art/cine/land-snow.webp and src/art/vista/highlands.webp for the land and palette.
+```
+
+**3. A hero turned to stone**
+
+```
+Paint a hero of the Last Keep turned to stone by a gorgon's gaze, standing full figure, for Legends of the Last Keep
+(hpatter9/legends-of-the-fall, branch art/warlord-films), on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output
+art-source/warlord-films/statue.png.
+An armoured knight caught mid-stride with a raised shield and his sword half drawn, his face turned aside in fear, all of him grey weathered
+stone: cracks across the armour, moss in the joints, a chipped shield rim, dust on the shoulders. Three-quarter view facing right, feet at the
+bottom with a little margin, lit from the right by warm torchlight. Hand-painted dark gothic fantasy, crisp clean silhouette, no ground, no
+shadow on the ground, no text. Look at src/art/heroes/knight.webp for the armour and src/art/cine/foe-gorgonQueen.webp for the style.
+```
+
+**4. The Grove Spearlord, stepping out of the roots**
+
+```
+Paint the Grove Spearlord, warlord of the Wildwood, full figure, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/warlord-films), on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/warlord-films/spearlord.png.
+The same warrior as src/art/cine/foe-forestBoss3.webp (antlered helm of bark, leaf-mail cloak, ash spear with a glowing gold head), seen a
+little from below, stepping forward out of a tangle of roots that still cling to his legs and cloak, the spear raised high in his right hand
+with its head blazing gold, fireflies streaming to it, his eyes glowing green-gold under the helm. Lit from above by a shaft of gold light
+and from behind by a green rim light. Feet at the bottom with a little margin. Hand-painted dark gothic fantasy, crisp clean silhouette, no
+ground, no text.
+```
+
+**5. The Minotaur Champion, stamping**
+
+```
+Paint the Minotaur Champion, warlord of the Labyrinth, full figure, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/warlord-films), on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/warlord-films/champion.png.
+The same champion as src/art/cine/foe-minotaurChampion.webp (bronze plate, red and gold sash, great double-bladed axe), seen from low in
+front, one hoof stamping down so dust bursts from under it, head lowered with the horns forward, breath steaming from the nostrils, the axe
+held across his body in both hands. Lit by a ring of torches behind him (warm rim light on the horns and shoulders) and warm light from
+the front left. Feet at the bottom with a little margin. Hand-painted dark gothic fantasy, crisp clean silhouette, no ground, no text.
+```
+
+**6. The Horned Ogre, striding out of the blizzard**
+
+```
+Paint the Horned Ogre, warlord of the Ogre Clans, full figure, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/warlord-films), on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/warlord-films/horned.png.
+The same ogre as src/art/cine/foe-hornedOgre.webp (great curled horns, furs and iron plates, a spiked club, skulls on the belt), huge and
+seen from low, mid-stride towards the viewer with snow caked on his furs and shoulders, the club dragging, his breath steaming; lit hard
+from behind by a bonfire (an orange rim round the whole silhouette) and from the front by a dimmer warm glow, so he reads first as a
+silhouette. Feet at the bottom with a little margin. Hand-painted dark gothic fantasy, crisp clean silhouette, no ground, no text.
 ```
 
 ### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
