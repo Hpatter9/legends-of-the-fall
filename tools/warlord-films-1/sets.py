@@ -42,6 +42,37 @@ def figure(name, key, h, loc, emit=0.35, face=0.0, tint=(1, 1, 1), mirror=False,
     return ob, m
 
 
+def halo(name, key, fig, colour=(0.7, 0.8, 1.0), strength=3.0, grow=14, soft=7, lift=0.0):
+    """A rim of light round a figure lit from behind (the moon behind a wolf): a card just behind it, the painting's shape spread out by
+    `grow` pixels and softened, glowing in `colour`; the figure in front hides all of it but its edge. It follows the figure: parented to it,
+    so `stand` moves both."""
+    from PIL import Image, ImageFilter
+    path = os.path.join(os.path.dirname(art(key)), f'{key}-halo-{grow}-{soft}.png')
+    if not os.path.exists(path):
+        a = Image.open(art(key)).convert('RGBA').split()[3]
+        a = a.filter(ImageFilter.MaxFilter(grow | 1)).filter(ImageFilter.GaussianBlur(soft))
+        Image.merge('RGBA', (a.point(lambda _: 255),) * 3 + (a,)).save(path)
+    m = new_mat(name, blended=True)
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    img = nt.nodes.new('ShaderNodeTexImage')
+    img.image = bpy.data.images.load(path, check_existing=True)
+    img.extension = 'CLIP'
+    p.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    p.inputs['Emission Color'].default_value = (*colour, 1)
+    p.inputs['Emission Strength'].default_value = strength
+    p.inputs['Specular IOR Level'].default_value = 0.0
+    nt.links.new(img.outputs['Alpha'], p.inputs['Alpha'])
+    iw, ih = size(key)
+    h = fig['h']
+    ob = plane(name, h * iw / ih, h, m)
+    ob.parent = fig
+    # (the figure's own plane, in its own units: a hair behind it, lifted a little towards the light)
+    ob.location = (0, 0.03, lift)
+    ob.visible_shadow = False
+    return ob, m
+
+
 def stand(ob, x, y, z):
     """Put a figure's feet at (x, y, z)."""
     ob.location = (x, y, z + ob['h'] / 2)
@@ -164,7 +195,7 @@ def war_drum(name, loc, r=0.7, h=1.1):
     return body, skin
 
 
-def cloth_mat(name, colour=(0.38, 0.02, 0.015), trim=(0.5, 0.36, 0.12), seed=0.0, mark=None, mark_colour=(0.02, 0.01, 0.01), aspect=1.86):
+def cloth_mat(name, colour=(0.38, 0.02, 0.015), trim=(0.5, 0.36, 0.12), seed=0.0, mark=None, mark_colour=(0.02, 0.01, 0.01), aspect=1.86, glow=None):
     """A war banner's cloth: stained and faded in patches, a dark hem down its sides and a band near its top, its foot torn into ragged
     tongues (see-through where it is torn); `mark`, a painting's name (`art`), painted on it in `mark_colour` (the Red Tusk's hand)."""
     m = new_mat(name, blended=True)
@@ -234,6 +265,10 @@ def cloth_mat(name, colour=(0.38, 0.02, 0.015), trim=(0.5, 0.36, 0.12), seed=0.0
     p.inputs['Subsurface Weight'].default_value = 0.0
     p.inputs['Emission Color'].default_value = (*colour, 1)
     p.inputs['Emission Strength'].default_value = 0.08
+    if glow:
+        # (a banner seen from its unlit side: the fires through it light the whole painted cloth, its mark too, not a blank slab)
+        nt.links.new(base, p.inputs['Emission Color'])
+        p.inputs['Emission Strength'].default_value = glow
     # (the torn foot: tongues cut by the noise, deeper in the middle)
     tear = nt.nodes.new('ShaderNodeTexNoise')
     tear.inputs['Scale'].default_value = 9.0
@@ -250,7 +285,7 @@ class Banner:
     """A war banner on a pole: an iron-tipped pole of dark wood, a crossbar, and a cloth hanging from it that ripples in the wind (its grid
     moved each frame: waves running down and across it, more at its free foot)."""
 
-    def __init__(self, name, loc, h=6.0, cw=1.4, ch=2.6, colour=(0.38, 0.02, 0.015), seed=0.0, face=0.0, mark='redHand', mark_colour=(0.42, 0.03, 0.02), trim=(0.12, 0.08, 0.05)):
+    def __init__(self, name, loc, h=6.0, cw=1.4, ch=2.6, colour=(0.38, 0.02, 0.015), seed=0.0, face=0.0, mark='redHand', mark_colour=(0.42, 0.03, 0.02), trim=(0.12, 0.08, 0.05), glow=None):
         x, y, z = loc
         wood = wood_mat(name + 'Pole', (0.07, 0.035, 0.02))
         iron = worn_metal(name + 'Iron', (0.08, 0.075, 0.07), rough=0.5)
@@ -283,7 +318,7 @@ class Banner:
                 i, j = vi % self.nx, vi // self.nx
                 uv.data[li].uv = (i / (self.nx - 1), 1 - j / (self.ny - 1))
             poly.use_smooth = True
-        me.materials.append(cloth_mat(name + 'Cloth', colour, trim=trim, seed=seed, mark=mark, mark_colour=mark_colour, aspect=ch / cw))
+        me.materials.append(cloth_mat(name + 'Cloth', colour, trim=trim, seed=seed, mark=mark, mark_colour=mark_colour, aspect=ch / cw, glow=glow))
         self.cloth = link(bpy.data.objects.new(name + 'Cloth', me))
         self.cloth.visible_shadow = True
         self.rest = np.array(vs, dtype=np.float32)
@@ -308,6 +343,105 @@ class Banner:
 
 
 # ---- the Undead Legion's graveyard: stones and a bell ---------------------------------------------------------------------------------
+
+def carved_grave_mat(name, w, h, colour=(0.035, 0.04, 0.04), moss=(0.03, 0.06, 0.02)):
+    """A great old stone, `w` wide and `h` tall, worked by a mason: a sunken panel framed by a groove, a cross cut in its head, lines of
+    worn letters under it, all dark with grime in the cuts; pitted and chipped (a cell noise), streaked dark from its foot, mossed thick
+    low down and in patches higher up."""
+    m = new_mat(name)
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
+    x, z = sep.outputs['X'], sep.outputs['Z']
+
+    def op(o, a, b=None):
+        nd = nt.nodes.new('ShaderNodeMath')
+        nd.operation = o
+        for k, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                nd.inputs[k].default_value = v
+            else:
+                nt.links.new(v, nd.inputs[k])
+        return nd.outputs[0]
+
+    def within(v, lo, hi):
+        return op('MULTIPLY', op('GREATER_THAN', v, lo), op('LESS_THAN', v, hi))
+
+    def groove(v, at, half):
+        return op('LESS_THAN', op('ABSOLUTE', op('SUBTRACT', v, at)), half)
+
+    ax = op('ABSOLUTE', x)
+    g = 0.022
+    top = h - w / 2
+    # (the panel's frame: its two sides, its foot, and its head following the arch)
+    frame = op('MULTIPLY', groove(ax, 0.36 * w, g), within(z, 0.16 * h, top))
+    frame = op('MAXIMUM', frame, op('MULTIPLY', groove(z, 0.16 * h, g), within(ax, 0, 0.36 * w + g)))
+    rr = op('SQRT', op('ADD', op('MULTIPLY', x, x), op('MULTIPLY', op('SUBTRACT', z, top), op('SUBTRACT', z, top))))
+    frame = op('MAXIMUM', frame, op('MULTIPLY', groove(rr, 0.36 * w, g), op('GREATER_THAN', z, top)))
+    # (the cross in its head, and the lines of letters)
+    cross = op('MAXIMUM', op('MULTIPLY', within(ax, 0, 0.045 * w), within(z, top - 0.12 * h, top + 0.08 * h)),
+               op('MULTIPLY', within(ax, 0, 0.16 * w), groove(z, top + 0.0 * h, 0.022 * h)))
+    words = op('MULTIPLY', within(ax, 0, 0.26 * w), op('MAXIMUM', groove(z, 0.42 * h, 0.012 * h), op('MAXIMUM', groove(z, 0.36 * h, 0.012 * h), groove(z, 0.30 * h, 0.012 * h))))
+    letters = nt.nodes.new('ShaderNodeTexNoise')
+    letters.inputs['Scale'].default_value = 26.0
+    nt.links.new(tc.outputs['Object'], letters.inputs['Vector'])
+    words = op('MULTIPLY', words, op('GREATER_THAN', letters.outputs['Fac'], 0.47))
+    cut = op('MINIMUM', op('MAXIMUM', frame, op('MAXIMUM', cross, words)), 1.0)
+    # (the stone's grain, pits and chips)
+    n = nt.nodes.new('ShaderNodeTexNoise')
+    n.inputs['Scale'].default_value = 7.0
+    n.inputs['Detail'].default_value = 12.0
+    nt.links.new(tc.outputs['Object'], n.inputs['Vector'])
+    vor = nt.nodes.new('ShaderNodeTexVoronoi')
+    vor.inputs['Scale'].default_value = 9.0
+    nt.links.new(tc.outputs['Object'], vor.inputs['Vector'])
+    chips = op('SUBTRACT', 1.0, op('MINIMUM', op('MULTIPLY', vor.outputs['Distance'], 3.2), 1.0))
+    chips = op('POWER', chips, 4.0)
+    big = nt.nodes.new('ShaderNodeTexNoise')
+    big.inputs['Scale'].default_value = 1.6
+    big.inputs['Detail'].default_value = 4.0
+    nt.links.new(tc.outputs['Object'], big.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (*(c * 0.4 for c in colour), 1)
+    ramp.color_ramp.elements[1].color = (*(c * 1.6 for c in colour), 1)
+    nt.links.new(n.outputs['Fac'], ramp.inputs['Fac'])
+    # (grime in the cuts and the chips, and streaks darkening the foot)
+    dark = op('MAXIMUM', op('MULTIPLY', cut, 0.75), op('MULTIPLY', chips, 0.5))
+    foot = op('MULTIPLY', op('SUBTRACT', 1.0, op('MINIMUM', op('DIVIDE', z, 0.5 * h), 1.0)), 0.5)
+    shade = op('SUBTRACT', 1.0, op('MAXIMUM', dark, foot))
+    tone = nt.nodes.new('ShaderNodeMix')
+    tone.data_type = 'RGBA'
+    tone.blend_type = 'MULTIPLY'
+    tone.inputs['Factor'].default_value = 1.0
+    nt.links.new(ramp.outputs['Color'], tone.inputs['A'])
+    comb = nt.nodes.new('ShaderNodeCombineXYZ')
+    for k in 'XYZ':
+        nt.links.new(shade, comb.inputs[k])
+    nt.links.new(comb.outputs['Vector'], tone.inputs['B'])
+    # (moss: thick low down, in patches higher, never in the fresh cuts)
+    low = op('SUBTRACT', 1.0, op('MINIMUM', op('DIVIDE', z, 0.35 * h), 1.0))
+    mossy = op('MAXIMUM', op('MULTIPLY', op('GREATER_THAN', big.outputs['Fac'], 0.56), 1.0), op('MULTIPLY', low, op('GREATER_THAN', n.outputs['Fac'], 0.42)))
+    mossy = op('MULTIPLY', mossy, op('SUBTRACT', 1.0, cut))
+    mix = nt.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    nt.links.new(mossy, mix.inputs['Factor'])
+    nt.links.new(tone.outputs['Result'], mix.inputs['A'])
+    mix.inputs['B'].default_value = (*moss, 1)
+    nt.links.new(mix.outputs['Result'], p.inputs['Base Color'])
+    height = op('SUBTRACT', op('ADD', op('MULTIPLY', n.outputs['Fac'], 0.25), op('MULTIPLY', mossy, 0.15)), op('ADD', op('MULTIPLY', cut, 0.6), op('MULTIPLY', chips, 0.35)))
+    b = nt.nodes.new('ShaderNodeBump')
+    b.inputs['Strength'].default_value = 0.9
+    b.inputs['Distance'].default_value = 0.02
+    nt.links.new(height, b.inputs['Height'])
+    nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
+    p.inputs['Roughness'].default_value = 0.92
+    p.inputs['Specular IOR Level'].default_value = 0.2
+    return m
+
 
 def grave_mat(name, colour=(0.09, 0.095, 0.09), moss=(0.04, 0.07, 0.03)):
     """Old grave-stone: grey, pitted, stained dark at its foot and mossed in patches."""
@@ -366,7 +500,7 @@ def _slab(name, outline, thick, mat):
     return ob
 
 
-def gravestone(name, loc, kind=0, h=1.2, mat=None, tilt=(0.0, 0.0), face=0.0):
+def gravestone(name, loc, kind=0, h=1.2, mat=None, tilt=(0.0, 0.0), face=0.0, chip=0.0):
     """A gravestone standing on the ground at `loc`: an arched headstone (`kind` 0), a cross (1) or a pointed one (2), leaning by `tilt`."""
     mat = mat or grave_mat(name + 'M')
     w = h * 0.55
@@ -376,7 +510,21 @@ def gravestone(name, loc, kind=0, h=1.2, mat=None, tilt=(0.0, 0.0), face=0.0):
     else:
         top = h - w / 2
         arc = [(math.cos(math.pi * k / 10) * w / 2, top + math.sin(math.pi * k / 10) * w / 2 * (1.0 if kind == 0 else 1.6)) for k in range(11)]
-        a = _slab(name, [(-w / 2, 0), (w / 2, 0)] + arc[:-1] + [arc[-1]], 0.18 * h, mat)
+        outline = [(-w / 2, 0), (w / 2, 0)] + arc[:-1] + [arc[-1]]
+        if chip:
+            # (an old stone's broken edges: the outline cut finer and bitten into here and there)
+            fine = []
+            for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1]):
+                for k in range(6):
+                    f = k / 6
+                    fine.append((x0 + (x1 - x0) * f, z0 + (z1 - z0) * f))
+            outline = []
+            for i, (px, pz) in enumerate(fine):
+                bite = chip * h * max(0.0, hash1(i, len(name) + 7) - 0.55) * 2.0 if pz > 0.05 else 0.0
+                cx, cz = 0.0, h * 0.45
+                d = math.hypot(px - cx, pz - cz) or 1.0
+                outline.append((px - (px - cx) / d * bite, pz - (pz - cz) / d * bite))
+        a = _slab(name, outline, 0.18 * h, mat)
     a.location = (loc[0], loc[1], loc[2] - 0.15)
     a.rotation_euler = (tilt[0], tilt[1], face)
     return a

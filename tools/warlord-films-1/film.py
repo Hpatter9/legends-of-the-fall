@@ -19,7 +19,8 @@ import bpy
 from stage import (FPS, Embers, Fire, aim, camera, clamp, crack_mat, ease, flame_mat, flicker, hash1, lerp, lerpv, light, plane,
                    render_frame, reset, seg, set_emit, stone_mat, tick_cracks, tick_flame, tick_volume, volume_box, volume_mat, wobble)
 from props import worn_metal
-from sets import (Banner, Eyes, Grass, Leaves, Wisps, backdrop, bell, belfry, figure, grass_mat, grave_mat, gravestone, stand, war_drum)
+from sets import (Banner, Eyes, Grass, Leaves, Wisps, backdrop, bell, belfry, carved_grave_mat, figure, grass_mat, grave_mat, gravestone, halo, stand,
+                  war_drum)
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
 
@@ -110,7 +111,7 @@ def warcamp(t, sc):
     ground('mud', mud_mat('mud'))
     drum, skin = war_drum('drum', (-1.5, 2.4, 0), r=0.75, h=1.15)
     drum2, skin2 = war_drum('drum2', (2.6, 6.0, 0), r=0.6, h=0.95)
-    banners = [Banner('b0', (-3.4, 7.5, 0), h=6.5, seed=0.3, **HIDE), Banner('b1', (3.6, 10.5, 0), h=7.0, seed=1.7, face=math.radians(-15), **RED),
+    banners = [Banner('b0', (-3.4, 7.5, 0), h=6.5, seed=0.3, glow=0.38, **HIDE), Banner('b1', (3.6, 10.5, 0), h=7.0, seed=1.7, face=math.radians(-15), **RED),
                Banner('b2', (-0.6, 15.0, 0), h=7.5, cw=1.6, ch=3.0, seed=3.1, **HIDE), Banner('b3', (6.5, 17.0, 0), h=7.0, seed=4.4, **RED)]
     fire = Fire('bon', (0.6, 11.0, 0), w=2.4, h=3.8, cards=4, energy=4200, seed=1.0)
     fires = [Fire(f'f{i}', (x, y, 0), w=w, h=w * 1.7, cards=3, energy=2400, seed=2 + i * 2.7) for i, (x, y, w) in enumerate([(-5.5, 18, 3.0), (5.0, 21, 3.4), (-1.5, 24, 2.6)])]
@@ -206,7 +207,7 @@ def warlord(t, sc):
     for i, (key, x, y, h, mir) in enumerate([('orcGrunt', -3.4, 4.5, 2.5, False), ('orcGrunt', 3.5, 4.8, 2.5, True), ('orcChieftain', -4.2, 7.5, 2.6, False),
                                              ('orcGorrak', 4.4, 7.8, 2.6, True), ('orcGrunt', -5.0, 10.5, 2.5, False), ('orcGrunt', 5.2, 10.8, 2.5, True)]):
         figure(f'guard{i}', key, h, (x, y, 0), emit=0.06, mirror=mir, face=math.radians(25 if x < 0 else -25), tint=(0.8, 0.62, 0.55))
-    banners = [Banner('b0', (-3.0, 9.0, 0), h=6.8, seed=1.3, **HIDE), Banner('b1', (2.6, 9.4, 0), h=6.8, seed=2.6, **HIDE)]
+    banners = [Banner('b0', (-3.0, 9.0, 0), h=6.8, seed=1.3, glow=0.4, **HIDE), Banner('b1', (2.6, 9.4, 0), h=6.8, seed=2.6, glow=0.4, **HIDE)]
     boss, bm = figure('warlord', 'orcWarlord', 3.5, (0.2, 13, 0), emit=0.02)
     columns = [Fire(f'col{i}', (x, 14.5, 0), w=3.0, h=7.0, cards=4, energy=0, seed=7 + i * 3) for i, x in enumerate((-2.6, 2.8))]
     back = light('back', kind='AREA', loc=(0, 15, 4), energy=0, colour=(1.0, 0.38, 0.1), size=8, look=(0, 0, 2), volume=0.15)
@@ -348,8 +349,9 @@ def lich(t, sc):
     backdrop('yard', 'graveyardTop', 44, (0, 32, 13.4), emit=0.32, tint=(0.55, 0.8, 1.0))
     floor = ground('frost', crack_mat('frost', colour=(0.02, 0.025, 0.035), scale=2.4, glow=(0.45, 0.8, 1.0), seam=0.025, rough=0.75), y=20)
     gm = grave_mat('stone', colour=(0.08, 0.09, 0.1))
-    gravestone('pillarL', (-2.5, 7.5, 0), 2, 3.0, gm, (0.0, 0.08))
-    gravestone('pillarR', (2.7, 7.8, 0), 2, 2.7, gm, (0.0, -0.1))
+    # (the two great stones either side of him: carved, chipped and mossed, and kept dark, so the Lich is the brightest thing there)
+    gravestone('pillarL', (-2.5, 7.5, 0), 2, 3.0, carved_grave_mat('carvedL', 3.0 * 0.55, 3.0, colour=(0.028, 0.032, 0.034), moss=(0.012, 0.026, 0.01)), (0.0, 0.08), chip=0.05)
+    gravestone('pillarR', (2.7, 7.8, 0), 2, 2.7, carved_grave_mat('carvedR', 2.7 * 0.55, 2.7, colour=(0.028, 0.032, 0.034), moss=(0.012, 0.026, 0.01)), (0.0, -0.1), chip=0.05)
     graves(9, 26, (-8, 10), (8, 26), gm, avoid=(0, 9, 3))
     boss, bm = figure('lich', 'lichKing', 3.7, (0, 6.5, 0), emit=0.05)
     w = 3.7 * 981 / 1529
@@ -459,6 +461,8 @@ def howl(t, sc):
                                                 ('alphaWolf', 1.9, 2.1, True, (0.35, 0.32, 0.42)), ('wolfWhite', 3.4, 1.9, True, (0.6, 0.38, 0.35))]):
         y = crest(x) - 0.4
         ob, m = figure(f'wolf{i}', key, h, (x, y, top(x) - 0.25), emit=0.34, mirror=mir, tint=tint)
+        # (the moon behind them: a cold rim of light round each, so they read as wolves, not shapes)
+        halo(f'wolfRim{i}', key, ob, colour=(0.62, 0.72, 1.0), strength=1.5, grow=7, soft=6, lift=0.05)
         pack.append((ob, m, x, y, top(x) - 0.25))
     rim = light('rim', kind='AREA', loc=(-1, 15, 5), energy=2500, colour=(0.75, 0.8, 1.0), size=10, look=(0, 0, 3), volume=0.2)
     light('moon', kind='SUN', loc=(0, 30, 10), energy=0.4, colour=(0.7, 0.75, 1.0), look=(0, 0, 0))

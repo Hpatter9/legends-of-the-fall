@@ -115,14 +115,19 @@ short). It is built on the shared kit, `tools/eidolon-film/` (`stage.py` and `pr
   - war drums: a barrel of dark staves (each seam cut by the angle round its axis), iron hoops, a hide head, laced down its sides with rope;
   - war banners: a pole, a crossbar and a cloth grid rippling in the wind (waves down and across it, more at its free foot), stained and
     hemmed, its foot torn into tongues, and the Red Tusk's hand painted on it: lifted as a mask from the Orc Warband's own war-table piece
-    (`src/art/war-table/army-orcs.webp`), red on hide or soot-black on red cloth;
-  - gravestones (arched, pointed, crosses; bevelled slabs of mossed, pitted stone) leaning every way;
+    (`src/art/war-table/army-orcs.webp`), red on hide or soot-black on red cloth; a banner seen from its unlit side glows with the
+    fires through it (`glow`), the painted cloth and its hand together, never a blank slab;
+  - gravestones (arched, pointed, crosses; bevelled slabs of mossed, pitted stone) leaning every way; the two great stones beside the
+    Lich (`carved_grave_mat`, `chip`) worked by a mason: a sunken panel framed by a groove, a cross in the head, worn lines of letters,
+    grime in the cuts, chipped edges bitten out of the outline, moss thick at the foot, and dark, so the Lich is the brightest thing there;
   - a belfry's bronze bell turned on a lathe (a thick sound-bow, bands, a crown of loops, a clapper) swinging in a ruined timber frame;
   - autumn grass: tens of thousands of blades, each a few bent triangles, gold at the tips with the low sun shining through them, bent by
     rolling gusts and pressed flat round a beast pushing through;
   - eyes in the grass (each pair opening at its own moment, blinking), falling leaves (cupped, tumbling, blown), ghost-lights (green motes
     wandering or circling a point, some with a light of their own);
-  - the owner's paintings as cards, turned or tinted as a shot needs.
+  - the owner's paintings as cards, turned or tinted as a shot needs; a figure lit from behind gets a rim of light (`halo`: a card behind
+    it of the painting's shape spread a few pixels and softened, glowing in the light's colour, so only its edge shows), as the wolves
+    against the moon.
 - **`film.py`**, the nine shots (three a film); everything moves by functions of the shot's time, so any frame renders alone.
 - **`art.py`**, the paintings made ready: every warlord, troop and land from `src/art/cine/`, each cut-out trimmed; the plains', the autumn
   land's and the graveyard's skies as the top of each painting, for a backdrop behind real ground; a delivered painting under a stand-in's
@@ -134,6 +139,11 @@ short). It is built on the shared kit, `tools/eidolon-film/` (`stage.py` and `pr
 
 Rendered with EEVEE on this machine's CPU through the software Vulkan driver (lavapipe), at 4 samples a pixel. The three films rendered side by side, each in chunks of 60 frames resumed across one container restart: about 19 s a frame for the Orcs (the warcamp, its fires and smoke, is the heaviest shot of the nine), 16 s for the Undead and 12 s for the Beasts, so about 1 h 50 min, 1 h 35 min and 1 h 10 min of render (one film alone runs at about 12.5 s a frame). The finish (grade, captions, sound, encode) takes about 3 minutes a film. The Beasts film is encoded a little harder (`CRF=28 MAXRATE=1150k`, both now settable on `post.py`) to keep its grass under 2.5 MB; the other two use the defaults (crf 26, 1500k).
 
+The director's first look asked for three fixes, each a re-render of only the shots it touched (the frames of the others kept): the Orcs'
+left banner, a blank grey slab at 1.5 s and 11.1 s, given its painted cloth (`glow`; the warcamp and the Warlord shots, 252 frames); the
+headstones either side of the Lich carved, chipped, mossed and darkened (the Lich shot, 144 frames); the wolves on the ridge, black blobs,
+given a moonlit rim (`halo`; the howl, 108 frames).
+
 ### What should go back into the kit
 
 - **`VTILE=4`** as the default. At 8 (the kit's), a dense volume (the graveyard's mist, the stampede's dust) shows the volumes' grid as a
@@ -141,7 +151,7 @@ Rendered with EEVEE on this machine's CPU through the software Vulkan driver (la
 - **Lights' `volume` and `specular_factor`** as arguments of `stage.light`: a big back light lighting a smoke or mist box turned it into a
   flat glowing wall, and its glints on anything glossy into white blobs.
 - **`post.py`'s slowed cue** (`(at, file, volume, rate)`) and an MP4-only switch.
-- **`sets.py`'s `Banner`, `Grass`, `Leaves`, `Wisps` and `figure(..., tint, mirror)`**, and `art.py`'s `_top` (a painting's sky for a
+- **`sets.py`'s `Banner`, `Grass`, `Leaves`, `Wisps`, `halo`, `carved_grave_mat` and `figure(..., tint, mirror)`**, and `art.py`'s `_top` (a painting's sky for a
   backdrop): any film with banners, a field, autumn or a night of ghost-lights can use them.
 
 ## Stand-ins, and the paintings asked for
