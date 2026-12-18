@@ -33,6 +33,8 @@ def shake(t, amount):
 
 def land(emit=0.5, y=30.0, w=34.0, z=9.0):
     """The army's land, far back behind everything."""
+    # (the highlands' vista is a dimmer painting than the cine lands: lifted to match)
+    emit *= 1.6 if ARMY == 'ogres' else 1.0
     iw, ih = size(A['land'])
     m, _ = card_mat('land', art(A['land']), emit=emit, alpha=False, tint=A['tint'])
     ob = plane('land', w, w * ih / iw, m)
@@ -195,7 +197,7 @@ def banner(t, sc):
         fl = D['flame']
         n = 3 if D.get('way', 'up') == 'up' else 2
         for i in range(n):
-            flames.append(Flames(f'fl{i}', (0, py - 0.1, 0), w=0.9, h=1.3, cards=3, energy=900, colours=fl, light_colour=D['edge'], seed=i * 2.7, strength=2.4))
+            flames.append(Flames(f'fl{i}', (0, py - 0.1, 0), w=0.9, h=1.3, cards=3, energy=320, colours=fl, light_colour=D['edge'], seed=i * 2.7, strength=2.4))
     drift = air(70, (-5, py - 3, -4.5), (5, py + 6, 5), seed=4)
     up_air = {'burn': 'embers', 'crumble': 'ash', 'slash': 'grass', 'rot': 'leaves', 'snap': 'snow'}[D['kind']]
     shed_col = {'crumble': to if not D.get('hot') else (0.1, 0.09, 0.08), 'burn': D['edge']}.get(D['kind'])
@@ -232,7 +234,7 @@ def banner(t, sc):
                 for i, f in enumerate(flames):
                     f.update(t + i * 0.7, scale=live * (0.6 + 0.6 * ck), at=((i - 0.5) * bw * 0.3, py - 0.15, z - 0.9 * ck))
                 front.location = (0, py - 1.0, z)
-            front.data.energy = 2500 * live
+            front.data.energy = 900 * live
             gust = 0.1 * ck
             shed.update(t, density=0.9 * live, wind=(0.1, 0))
         elif D['kind'] == 'crumble':
@@ -352,7 +354,7 @@ def table(t, sc):
         settle = math.exp(-(t - FALLS) * 6) * math.sin((t - FALLS) * 30) * 0.02 if t > FALLS else 0.0
         fhinge.location.z = 0.005 + abs(settle)
         fk = math.exp(-(t - FALLS) * 6) if t > FALLS else 0.0
-        flash.data.energy = 600 * fk
+        flash.data.energy = 120 * fk
         dust.update(t, FALLS)
         flicker(candle, t, 0.2, 1.4, 5.0)
         motes.update(t, density=0.8)

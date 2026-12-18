@@ -70,8 +70,8 @@ ARMIES = {
         'cloth': (0.10, 0.14, 0.22), 'trim': (0.45, 0.35, 0.25), 'shape': 'ragged',
         'fall': {'kind': 'topple', 'side': 0.15, 'dust': (0.85, 0.9, 1.0)},
         'death': {'kind': 'snap', 'edge': (0.9, 0.95, 1.0)},
-        'air': 'snow', 'sky': (0.01, 0.014, 0.025), 'fog': (0.7, 0.8, 1.0), 'key': (0.85, 0.9, 1.0), 'rim': (1.0, 0.7, 0.4),
-        'ground': (0.32, 0.35, 0.42), 'tint': (0.9, 0.95, 1.05),
+        'air': 'snow', 'sky': (0.01, 0.014, 0.025), 'fog': (0.45, 0.55, 0.75), 'key': (0.85, 0.9, 1.0), 'rim': (1.0, 0.7, 0.4),
+        'ground': (0.16, 0.18, 0.24), 'tint': (0.9, 0.95, 1.05),
     },
     'infernal': {
         'name': 'Infernal Host', 'word': 'Cast down', 'boss': 'demonLord', 'boss_name': 'The Demon Lord', 'land': 'land-volcano',
