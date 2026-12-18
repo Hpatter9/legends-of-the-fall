@@ -22,7 +22,7 @@ const NOW = ALL.filter((n) => n !== 'golems-warlord' && n !== 'intro');
 test('a story film is had by its name alone, when its file is in', () => {
   assert.deepEqual(filmNamed('the-long-road', ALL), { name: 'the-long-road', url: 'films/the-long-road.mp4' });
   assert.equal(filmNamed('the-long-road', []), undefined);
-  assert.equal(STORY_FILM_NAMES.length, ARMIES.length * 2 + 5 + 3);
+  assert.equal(STORY_FILM_NAMES.length, ARMIES.length * 2 + 5 + 3 + 2);
   for (const n of STORY_FILM_NAMES) assert.ok(!FILM_NAMES.includes(n), `${n} is not a chain film's name`);
 });
 

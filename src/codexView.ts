@@ -35,6 +35,7 @@ import { iconEl } from './sweepIcons';
 import { foeFace } from './foeFace';
 import { IDLE_MS } from './render/calmIdleRules';
 import { ravens } from './ravenWords';
+import { questFilmRows } from './storyFilmRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -377,6 +378,20 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         if (sc.seen && watch) {
           const b = el('button', '', 'Watch');
           b.addEventListener('click', () => watch(sc.id));
+          row.append(b);
+        }
+        grid.append(row);
+      }
+      // (WITCH-FILM: a quest battle's story that is a film, once the save has had it: watched again here)
+      for (const f of questFilmRows(m.quests)) {
+        if (!f.seen) continue;
+        const row = el('div', 'scRow');
+        const text = el('div');
+        text.append(el('b', '', f.title), el('small', '', f.text));
+        row.append(text);
+        if (watch) {
+          const b = el('button', '', 'Watch');
+          b.addEventListener('click', () => watch(f.id));
           row.append(b);
         }
         grid.append(row);

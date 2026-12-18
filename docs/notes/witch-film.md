@@ -1,0 +1,63 @@
+# WITCH-FILM: the Frost Witch's quest ending as two films
+
+The owner: "remake the frost witch cinematic like we did all the other videos". Her last quest battle, "The Annotated Winter"
+(`kbWitchWinter` in `src/sim/questBattleData/kings.ts`), told its story before and after the fight as painted motion comics: still
+paintings, a glide and dialogue boxes. They are now two films shot in Blender on the game's paintings, as the Eidolon films, the warlords'
+entrances and the intro are.
+
+| Film | Plays | Shots | Length |
+| --- | --- | --- | --- |
+| `witch-winter` | in place of the story before the fight (`quest:kbWitchWinter`), the deploy waiting under it | the heart of the Wildwood under a thin frost, her handwriting writing itself across the trunks; the Witch with her glowing book, lines of her notes rising out of it into the trees; the wood taking offence (a gust tearing the notes off the bark, leaves) and the Last Reader rising out of the mist, lit green as he stands, with a hit | 18 s |
+| `witch-joins` | in place of the story after the first win (`questAfter:kbWitchWinter`) | the Reader's book closed on the snow at dawn, frost writing across its cover; the Witch close, deciding on the keep; her own frozen terrace and its snowflake banner, the camera rising and drawing back | 16 s |
+
+720 x 1280, 24 frames a second, H.264 with faststart, AAC; in `src/films/` and kept offline with the other films.
+
+The words are the story's own, every line kept: the caption "The heart of the Wildwood" (with the title, *The Annotated Winter*), the
+Witch's "The oldest spirit in the wood has read everything I ever wrote. It has come to close the book.", the Last Reader's name card
+(*Who Closes Every Book*) and his "The end. Turn the page."; then her "Not the end, then. A new chapter. ..." and "I shall need to study it
+closely. ...", and "The Frost Witch joins your banner." A spoken line has its speaker's face in a ring of frost beside it (her quest face,
+the Reader's head from his painting).
+
+## How they are made
+
+`tools/witch-film/` (`sh tools/witch-film/make.sh` makes both from nothing; `W=360 H=640 SAMPLES=3 PAR=2` is the quick pass):
+- `film.py`: the six shots. It builds on the shared stage (`tools/eidolon-film/stage.py`: cards, fog volumes, lights, the camera with depth
+  of field), Nivra's snow (`tools/eidolon-film/nivra/ice.py` `Snow`), the intro's paintings given depth (`tools/intro-film/layers.py`
+  `relief`, the forest's depths written in `wood_depth`) and its moving cloth (`sway.py` `Figure`: her lace cape and sleeves stir, the
+  Reader's leaf cloak blows in the gust). Its own: the frost's handwriting as glowing cards that write themselves on from the left and can
+  be torn off on the wind (`Note`), snow lying on the floor fading into the painting's own ground (`snow_ground`), a modelled book
+  (`book`), leaves on the wind (`Leaves`). Every move is a function of the shot's time: any frame renders alone.
+- `art.py`: the paintings, added to the shared prep: the forest land (`src/art/cine/land-forest.webp`) taken to a winter night with rime
+  on what faces up (`_winter`); the Witch's ruler painting (`src/art/cine/ruler-frost_witch.webp`); the Last Reader is the Wildwood's great
+  spirit (`src/art/cine/foe-forestBoss3.webp`, his own foe, a book already at his belt); her frozen terrace (`src/art/crown-terrace/frost_witch.webp`);
+  the frost's annotations written in the game's book face (IM Fell English italic): "Too green.", "This oak: overstated.", "p. 40, out of
+  context", "Rewrite in white."
+- `script.py`: each film's captions, cuts, the one hard moment (the Reader lit; her banner), the frost's curve, music and cues. A hit
+  (`cineHit`) on every cut.
+- `post.py`: Nivra's cold finish, copied (her films and the Witch's share winter): the grade, frost creeping in at the edges, a breath of
+  haze at each cut, a white flash at the hard moment, the captions in the game's faces, the music (`spire`, `triumph`) thinned and given a
+  cold echo; frames rendered smaller are scaled to 720 x 1280 first.
+
+## In the game
+
+`src/storyFilmRules.ts`: `QUEST_FILMS` names the films by the story's key; `questFilm(key)` is the film when its file is in (else the
+painted scene plays, as before); `questFilmRows` the Scenes list's rows; `filmOffer` the reduced-motion card, which keeps every line of
+the story. `src/main.ts`: `tellQuestStory` plays `witch-winter` in place of the painted scene (the story still marked told first, so it is
+once a save), `questEnd` plays `witch-joins` on the first win (a practice replay has the painted scene), never in Auto, and `playScene`
+replays either by its key. `src/codexView.ts`: the Codex's Scenes tab lists each film once its moment has come, with Watch.
+
+Test: `test/witch-film-wire.test.ts` (the films by key, the card keeping every line, the script's captions carrying every line, the Scenes
+rows, the page's hooks, the files in and cached); `test/story-film-wire.test.ts` counts the two new names.
+
+## Samples (on this branch only)
+
+`docs/samples/witch-film/`: `witch-winter.mp4`, `witch-joins.mp4`, their contact sheets, and `old-vs-new.mp4` (the old painted scenes,
+filmed in the game by `tools/scenes-alive/clip.mjs --still` from `claude/scenes-alive`, beside the films).
+
+## Still to come
+
+- The animation pass: each painted shot sent to the free Wan 2.2 Space with its first and last clean frames
+  (`tools/films-alive/alive.py`, [anime-pilot.md](anime-pilot.md)), then the film's post laid back on. Six shots; the first runs of the
+  quota's next reset are this film's.
+- The art asked for ([witch-film-art-prompts.md](witch-film-art-prompts.md), a row in `docs/art-needed.md`): the Wildwood in winter in
+  three depth layers, the Last Reader rising with his book, his book closed in the snow.

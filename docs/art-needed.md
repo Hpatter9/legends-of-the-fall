@@ -29,6 +29,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 2 | EIDOLON-FILM-Vaelkhar: the Chamberlain, Vaelkhar passing, his five pieces | 3 | [eidolon-film-vaelkhar-art-prompts.md](notes/eidolon-film-vaelkhar-art-prompts.md) | `art/eidolon-film` | Vaelkhar's three films: the Guest Wing's Chamberlain (the Lich King's painting stands in), the Dragon King in side view passing behind the fog in the prologue (his standing figure stands in), and his five pieces on the binding's altar (modelled in Blender until then) |
 | 2 | EIDOLON-FILM-Gorm: the paintings for Gorm's films | 10 (5 prompts) | [eidolon-film-gorm-art-prompts.md](notes/eidolon-film-gorm-art-prompts.md) | `art/eidolon-film-gorm` | Gorm's chain as Blender-shot films: the Old Quarry, the hill's roots under the keep and the keep's corner at dawn in depth layers, Gorm rising out of the hill, and his three pieces (modelled stone and the nearest paintings stand in until then) |
 | 2 | EIDOLON-FILM-Nivra: the paintings for Nivra's films | 7 (5 prompts) | [eidolon-film-nivra-art-prompts.md](notes/eidolon-film-nivra-art-prompts.md) | `art/eidolon-film-nivra` | Nivra's three Blender-shot chain films: the frost-bitten hunter painted, the Glass Mere in three depth layers, Nivra's three pieces, Nivra rising, and Ayame from behind facing her (the snow land's peaks, modelled pieces, Nivra's one figure and portrait faces stand in until then) |
+| 2 | WITCH-FILM: the Wildwood in winter, the Last Reader rising, his book | 5 (3 prompts) | [witch-film-art-prompts.md](notes/witch-film-art-prompts.md) | `art/witch-film` | The Frost Witch's quest films, shot in Blender: the Wildwood in winter in three depth layers (the autumn land cooled in code until then), the Last Reader rising with his book (his standing foe painting stands in), and his book closed in the snow (modelled until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -602,6 +603,53 @@ scarf and dark hair blown back towards the viewer by a freezing wind, a kunai in
 face just visible in profile, set and unafraid, looking up at something huge above and ahead of her.
 Cold blue light from in front of her (from the wyrm), rimming her edges white. Style: the game's dark gothic fantasy, hand-painted, rich
 colour, clean cut-out edges, no ground shadow, no text, no logos, no watermark, original work.
+
+### WITCH-FILM (`art/witch-film`, files under `art-source/witch-film/`; reasoning and the file table in `docs/notes/witch-film-art-prompts.md`)
+
+#### 1. The Wildwood in winter, in three depth layers
+
+```
+Paint the heart of the Wildwood in winter, at night, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/witch-film),
+as THREE separate images that stack into one scene, each 1024 x 1820 upright. Output art-source/witch-film/witch-wood-back.png,
+art-source/witch-film/witch-wood-mid.png and art-source/witch-film/witch-wood-front.png.
+The scene: an ancient forest path running away from us between huge, mossy oaks, the same place as src/art/cine/land-forest.webp, but deep
+in winter at night: snow on every bough and root, a thin hoar-frost on the bark, a pale moon through the canopy, one warm lantern on a
+mossy stone at the path's side. On the trunks, the frost has formed lines of neat, slanted handwriting, as if someone had corrected the wood
+in the margins (pale glowing ice-blue strokes; make them look like script, but no real or readable words).
+- back (opaque): the night sky, the moon, the far hills and the path's far end through the gap in the trees.
+- mid (TRANSPARENT background): the path and the middle trunks, the lantern, the snow on the ground.
+- front (TRANSPARENT background): the great overhanging oak at the right and the nearest trunks and roots at the left and the foot, framing
+  the view; leave the middle clear.
+Style: the game's dark gothic fantasy, hand-painted, rich colour (cold blues and silver, one warm lantern), clean edges between the layers,
+no text, no logos, no watermark, original work. Look at src/art/cine/land-forest.webp (the place) and src/art/crown-terrace/frost_witch.webp
+(the Frost Witch's palette).
+```
+
+#### 2. The Last Reader rising
+
+```
+Paint the Last Reader, the oldest spirit of the Wildwood, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/witch-film),
+on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/witch-film/reader-rising.png.
+The same great forest spirit as src/art/cine/foe-forestBoss3.webp (antlered crown of branches, a body of bark and moss and leaves, a cloak of
+oak leaves, brass armour, a twisted staff with a glowing amber lamp), full figure, rising to his full height out of a low winter mist, seen a
+little from below: in both hands he holds a huge old book bound in green bark, half shut, as if about to close it for good; frost-white
+writing glows faintly on its open pages; his eyes glow green; leaves and snow whirl round him. Green light from below, cold moonlight from
+the upper left.
+Style: the game's dark gothic fantasy, hand-painted, rich colour, clean silhouette and clean cut-out edges, no ground shadow painted in, no
+text, no logos, no watermark, original work. Match src/art/cine/foe-forestBoss3.webp (the same spirit).
+```
+
+#### 3. The Last Reader's book, closed in the snow
+
+```
+Paint the Last Reader's book lying closed in fresh snow for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/witch-film),
+on a 1024 x 1024 canvas with a TRANSPARENT background. Output art-source/witch-film/reader-book.png.
+A great old book bound in green bark and moss, with brass corners and a brass clasp shut, seen from above at a slant, lying on a small patch
+of snow; across its cover, frost has written a few neat, slanted lines of handwriting in glowing ice-blue (script-like strokes, no real or
+readable words); a few oak leaves and flakes of snow on it; pale dawn light from the upper right.
+Style: the game's dark gothic fantasy, hand-painted, rich colour, clean cut-out edges, no text, no logos, no watermark, original work.
+Look at src/art/cine/foe-forestBoss3.webp (the book at his belt) for its binding.
+```
 
 ### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)
 

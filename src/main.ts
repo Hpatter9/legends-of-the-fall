@@ -116,7 +116,7 @@ import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
-import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
+import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, questFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory } from './storyFilm';
 import { playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank } from './sim/keepMap';
@@ -1616,6 +1616,9 @@ class Game {
     // (FILM-WIRE-2: an army's first-clear scene replays as its film, when the film is in; then its end card, as at the moment)
     const broken = armyBrokenFilm(id);
     if (broken) return playFilm(broken).then(async (e) => (await this.endCard(id, false), e));
+    // (WITCH-FILM: a quest battle's story that is a film replays as the film)
+    const quest = questFilm(id);
+    if (quest) return playFilm(quest);
     const film = SCENES[id] ? id : this.filmOf(id);
     if (!film) return Promise.resolve('skipped');
     return this.scenes.play(typeof film === 'string' ? this.filmFor(film) : film, five ? { ...this.players(), party: [...five] } : this.players()).then(async (e) => {
@@ -4487,7 +4490,10 @@ class Game {
     try {
       // (EIDOLON-CINE-OFF: an Eidolon chain's battle (a part or its trial) shows its card, naming the foe, in place of its film)
       const card = CHAIN_FILMS.on ? undefined : battleCard(id);
+      // (WITCH-FILM: a quest battle whose story is a film plays it in place of the painted scene, the deploy waiting under it)
+      const film = storyFilmsOn(!!this.auto) ? questFilm(`quest:${id}`) : undefined;
       if (card) await showChainCard(card);
+      else if (film) await playStory(film);
       else await this.scenes.play(qb.before(this.run.mode.cast), this.players());
     } finally {
       this.sceneHold--;
@@ -4525,7 +4531,10 @@ class Game {
     const practice = !!run.mode.practice;
     this.sceneHold++;
     // (EIDOLON-CINE-OFF: a chain battle's film after the win is off; the page goes on to its piece, or the binding, at once)
-    void (CHAIN_FILMS.on || !isChainBattle(qb.id) ? this.scenes.play(qb.after(run.mode.cast), this.players()) : Promise.resolve())
+    // (WITCH-FILM: a story after the win that is a film plays it in place of the painted scene, on the first win; a replay won (practice)
+    // has the painted scene as before, and the film waits in the Scenes list)
+    const after = storyFilmsOn(!!this.auto) && !practice ? questFilm(`questAfter:${qb.id}`) : undefined;
+    void (after ? playStory(after) : CHAIN_FILMS.on || !isChainBattle(qb.id) ? this.scenes.play(qb.after(run.mode.cast), this.players()) : Promise.resolve())
       .catch(() => undefined)
       .then(() => {
         this.sceneHold--;
