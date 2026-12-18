@@ -333,6 +333,12 @@ export class CastleScene {
     if (free) this.map.glidePlotTo(free, this.map.root.clientHeight / 2);
   }
 
+  /** FILM-WIRE-2: the map on the keep where its film ends. */
+  lookAtKeep(): void {
+    this.sizeMap();
+    this.map.lookAtKeep();
+  }
+
   /** Update the castle with the current meta (levels, crowns, works, unlocked heroes). */
   update(meta: Meta): void {
     this.meta = meta;

@@ -362,3 +362,7 @@ export function ravenFlock(t: number, u: number, v: number, reduced = false): { 
   }
   return out;
 }
+
+/** FILM-WIRE-2 (KEEP-GROWS-FILMS): where the keep's films end: the map's camera on the keep, 30 world px above its foot (`C`), 360 world px
+ *  across the screen, so the map takes up where the film's last frame leaves it (the screen's height shows a little more above and below). */
+export const filmEndCam = (vw: number): Cam => ({ x: C[0], y: C[1] - 30, s: vw / 360 });

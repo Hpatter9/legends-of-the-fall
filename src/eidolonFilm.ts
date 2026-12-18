@@ -4,10 +4,11 @@
 // (top right), Escape and the phone's Back end it; so does its end, a file that will not load or start in time, or a stall past its length.
 // Whichever way it ends, the video is stopped, emptied and taken off the page and the blob let go, so nothing of it stays in memory. The
 // game's own sound is held (faded out and its clock stopped, `holdSound`) while it plays, the film carrying its own music, and the screens
-// under it are left out of drawing (`body.filmUp`).
+// under it are left out of drawing (`body.filmUp`). FILM-WIRE-2: any film plays by name (`Film`), and one with a fallback (a ruler's cut of
+// the ending, not kept offline) plays its fallback when it cannot be fetched in time.
 
 import { holdSound } from './render/sound';
-import { filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
+import { FILM_CUT_WAIT_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
 
 const CSS = `
 #filmHost { position: fixed; inset: 0; z-index: 130; background: #000; display: grid; place-items: center; touch-action: none; }
@@ -42,6 +43,23 @@ async function fetchFilm(url: string, signal: AbortSignal): Promise<Blob | null>
   }
 }
 
+/** FILM-WIRE-2: a film, or its fallback when it cannot be fetched within `FILM_CUT_WAIT_MS` (or at all). */
+async function fetchWithFallback(film: Film, signal: AbortSignal): Promise<Blob | null> {
+  if (!film.fallback) return fetchFilm(film.url, signal);
+  const own = new AbortController();
+  const off = (): void => own.abort();
+  signal.addEventListener('abort', off);
+  const timer = window.setTimeout(off, FILM_CUT_WAIT_MS);
+  const b = await fetchFilm(film.url, own.signal);
+  clearTimeout(timer);
+  signal.removeEventListener('abort', off);
+  if (b || signal.aborted) return b;
+  // (the page says which played, for the tools)
+  const host = document.getElementById('filmHost');
+  if (host) host.dataset.film = film.fallback.name;
+  return fetchFilm(film.fallback.url, signal);
+}
+
 /** The film playing now, if one is (one at a time). */
 let current: Promise<FilmEnd> | null = null;
 
@@ -58,7 +76,7 @@ async function run(film: Film): Promise<FilmEnd> {
   style();
   const host = document.createElement('div');
   host.id = 'filmHost';
-  host.dataset.film = `${film.chain}-${film.part}`;
+  host.dataset.film = film.name;
   const video = document.createElement('video');
   video.playsInline = true;
   video.setAttribute('playsinline', '');
@@ -97,7 +115,7 @@ async function run(film: Film): Promise<FilmEnd> {
   // (the deadline: a film that never starts is given up on; one that starts is let run its length and a little more)
   const arm = (started: boolean): void => {
     clearTimeout(timer);
-    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, video.duration));
+    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, video.duration, !!film.fallback));
   };
   video.addEventListener('playing', () => arm(true), { once: true });
   arm(false);
@@ -106,7 +124,7 @@ async function run(film: Film): Promise<FilmEnd> {
   const fetching = new AbortController();
   void ended.then(() => fetching.abort());
   try {
-    const blob = await Promise.race([fetchFilm(film.url, fetching.signal), ended.then(() => null)]);
+    const blob = await Promise.race([fetchWithFallback(film, fetching.signal), ended.then(() => null)]);
     if (!blob) finish('failed');
     else if (!over) {
       blobUrl = URL.createObjectURL(blob);
