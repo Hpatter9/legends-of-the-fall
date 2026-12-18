@@ -20,6 +20,8 @@ Chronos later, so keep its conventions.
    merely to get it to pass; when an owner-approved requirement changes, update the affected coverage to match.
 4. Add a test in `test/` for any new rule in the simulation.
 5. Write a short note of what you built in `docs/notes/<topic>.md`.
+   Review samples (screenshots, contact sheets, clips) go in `docs/samples/<topic>/` on your own branch only, added with
+   `git add -f` (the folder is ignored); they never reach main, where the release strips them (`docs/notes/repo-trim.md`).
 6. Never put a model name or ID in code, comments or docs.
 7. **The version (the owner's ask):** the page shows "Version <package.json version> · <commit>" (top right).
    Every merge into the working branch bumps the minor version in `package.json`

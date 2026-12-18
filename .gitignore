@@ -17,8 +17,9 @@ art-source/heritage-heroes/
 tools/awaken/painted/
 .claude/worktrees/
 
-# ART-SWEEP: the full screens tools/art-sweep/shots.mjs writes; the crops beside them are kept
-docs/samples/art-sweep/raw/
+# REPO-TRIM: review samples (screenshots, contact sheets, clips) never reach main; a builder who is asked to show one pushes it
+# to their own branch with `git add -f`, and the release strips docs/samples (docs/notes/repo-trim.md).
+docs/samples/
 # MUSIC-REDO: the candidates' downloaded sources (large; `node tools/music-redo/fetch.mjs` fetches them again)
 music-source/candidates-src/
 # (and the chosen tracks' sources, copied from there by name, music-source/<track>.<ext>: music-source/picks.json says which candidate each is)
