@@ -10,9 +10,9 @@ each (`<film>-sheet.jpg`).
 
 | Film | Warlord | Length | MP4 | Render | Contact sheet |
 | --- | --- | --- | --- | --- | --- |
-| [infernal-warlord](../samples/warlord-films-3/infernal-warlord.mp4) | Demon Lord, *Master of the Imp Hordes* | 14 s | @INF_MB@ | @INF_T@ | [sheet](../samples/warlord-films-3/infernal-warlord-sheet.jpg) |
-| [yokai-warlord](../samples/warlord-films-3/yokai-warlord.mp4) | Oni King, *Lord of the Night Parade* | 14 s | @YOK_MB@ | @YOK_T@ | [sheet](../samples/warlord-films-3/yokai-warlord-sheet.jpg) |
-| [golems-warlord](../samples/warlord-films-3/golems-warlord.mp4) | Forge Titan, *Master of the Eternal Forge* | 14 s | @GOL_MB@ | @GOL_T@ | [sheet](../samples/warlord-films-3/golems-warlord-sheet.jpg) |
+| [infernal-warlord](../samples/warlord-films-3/infernal-warlord.mp4) | Demon Lord, *Master of the Imp Hordes* | 14 s | 2.85 MB | 31 min + 3 min | [sheet](../samples/warlord-films-3/infernal-warlord-sheet.jpg) |
+| [yokai-warlord](../samples/warlord-films-3/yokai-warlord.mp4) | Oni King, *Lord of the Night Parade* | 14 s | 2.73 MB | 62 min + 4 min | [sheet](../samples/warlord-films-3/yokai-warlord-sheet.jpg) |
+| [golems-warlord](../samples/warlord-films-3/golems-warlord.mp4) | Forge Titan, *Master of the Eternal Forge* | 14 s | 2.62 MB | 53 min + 4 min | [sheet](../samples/warlord-films-3/golems-warlord-sheet.jpg) |
 
 Each film has its own feel, apart from each other and from the Eidolons' (a sanctum's green and firelight):
 - the Host is hellish: red sky, ash storm, lava rivers, the boss music;
@@ -38,19 +38,22 @@ The names and titles are the boss card's own (`src/render/bossTitles.ts`), and t
 ### The Yokai Night Parade (`yokai-warlord`, 14 s; music `opening`)
 
 1. **The shrine** (4.5 s): the moonlit shrine and its torii (the shrine land's painting, whole); paper lanterns hang along the path, and
-   with no hand to light them they kindle one by one, from the gate down towards us; cherry petals drift. The camera rises slowly. Title:
+   with no hand to light them they kindle one by one, from the gate down towards us, each with a soft glow round it and its own sway
+   (`lantern_halo`, `lantern_sway`; no pair near the lens, where they read as flat blots); cherry petals drift. The camera rises slowly. Title:
    *Yokai Night Parade*.
 2. **The parade** (4.5 s): fox spirits and the nine-tailed fox pass along the shrine's red-railed terrace, pale as ghosts, foxfire
    circling them; the lanterns before us burn cold and blue as they pass, and the falling petals darken to black. The camera trucks with
    them. *Where the parade walks, the blossom dies.*
-3. **The Oni King** (5 s): beyond a torii (modelled), in the mist, a black shape against the moon; a drum-beat, every lantern on the gate
-   flares blood red and he is lit, the dark petals whirling; the camera pushes in through the gate. **ONI KING**, *Lord of the Night
+3. **The Oni King** (5 s): night at the gate: a red lacquered torii (modelled) over wet black stone, warm lanterns on it, the shrine's
+   painting behind, the parade's foxfire and dark petals carried on the air; beyond it he stands, a black shape; a drum-beat, every lantern
+   flares blood red and he is lit in full colour (a warm key, the lanterns' red low in front, a red rim), the brightest thing in the night;
+   the camera pushes in through the gate. (The director's notes: the first cut's gate stood in a pale blue fog and he read washed out.) **ONI KING**, *Lord of the Night
    Parade*.
 
 ### The Golem Forge (`golems-warlord`, 14 s; music `warend`)
 
 1. **The forge** (4.5 s): the forge's hall (the forge land's painting) behind great iron gears turning in the foreground; a crucible tipped,
-   white-hot metal pouring down into a channel that runs towards us in a storm of sparks; a smith's hammer throwing sparks in the dark. The
+   molten metal pouring down into a channel that runs towards us in a storm of sparks; a smith's hammer throwing sparks in the dark. The
    camera glides in past the wheels. Title: *The Golem Forge*.
 2. **The crystal deep** (4 s): the crystal cave under the forge (the crystal land's painting), crystals (modelled) crowding the foreground
    and pulsing in a slow wave of blue, violet and cyan light; in it the colossus and a stone golem stand dormant. The camera slides through
@@ -104,7 +107,7 @@ short). They stand on EIDOLON-FILM's kit (`tools/eidolon-film/`), which is used 
   encodings) run as it is with this folder's script.
 
 Rendered with EEVEE on this machine's CPU through lavapipe, at 4 samples a pixel and a finer volume grid than the kit's (`VTILE=4`; at 8 the
-moonlit mist read as a chequer). A frame takes about 13 s; a film's 336 frames about 75 min, the finish about 3 min.
+moonlit mist read as a chequer). A frame takes about 6 to 11 s (more with two renders at once); a film's 336 frames 31 to 62 min, the finish 3 to 5 min. The render times in the table are each film's last full render; the Yokai's two re-shot shots took 83 min more, run beside the Golems.
 
 ### What should go back into the kit
 
