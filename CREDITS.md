@@ -183,14 +183,6 @@ All Craftpix, copied one sprite or layer at a time; no PixelLab. Ground tops and
 
 These ascension effects are reused for combat tier-ups by ART-ASCEND, on either permanent hero form.
 
-## Summon tarot cards (SUMMON-TAROT, phase A mock-up)
-
-- `src/art/ui/tarot-frame.png`: the gold tarot card frame, generated with PixelLab (one generation) for this game.
-- `src/art/tarot/arcana.png`: 48 strips of the **5000 Pixel Effects** pack by blueberry (https://blueberry-assets.itch.io),
-  copied unchanged from `pixel-effects/sprites/<element>-<glyph|burst|circle|aura>/sheet-32.png` in the private assets
-  repository and packed twelve elements a row (light, earth, blood, wind, lightning, crystal, star, fire, dark, moon, forest,
-  sand): the class sigils on the cards and the burst, ring and halo of the first-time reveal (`src/summonTarot.ts`).
-
 ## Fight effects (`src/art/fx/vfx/`)
 
 - 26 Pixel Effects strips (six 32px frames each, copied unchanged from `pixel-effects/sprites/<effect>/sheet-32.png` in
@@ -328,8 +320,6 @@ painted effects replaced them; only their names, `atlas.json`, are kept as a cat
 
 ## The summoning hall (`src/art/hall/`)
 
-- The summoning's light pillar (`src/art/hall/fx_light-pillar.png`) is the light pillar strip of the **5000 Pixel Effects** pack by
-  blueberry (six 32px frames, as the fight effects' strips above).
 - (ART-TIDY: the old PixelLab hall and library pieces and the braziers' unTied Games flames, never shipped, were removed.)
 
 - The town square's fountain (`tools/castle/generated/fountain.png`) and its benches (`bench.png`) were generated with PixelLab (`/generate-with-style-v2`, kit pieces as style references; see `tools/castle/gen.py` and `docs/notes/castle-scene.md`): 10 generations; the picks are used as they came, halved by `prep.py` like the kit pieces. Nothing else in this look was generated.
@@ -473,7 +463,6 @@ No new art: the burning heart's flame is the `flame_fire` strip (`src/art/fx/vfx
 
 - `src/art/hall/sanctum.png`: original generated artwork created for the owner-approved Royal Arcane Summoning Sanctum concept (OpenAI image generation, October 2026). Chamber, ceremonial summoner and griffin altar; no third-party asset dependency.
 
-- `src/art/ui/summon-reveal-frame.png`: original generated pixel-art reveal frame (OpenAI image generation, October 2026), made for the approved Royal Arcane summon-results design; emerald banners, brass columns and griffin guardians.
 
 ## Painted battle effects
 
@@ -953,8 +942,11 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   and at dusk, the wall's runs and spurs, the gate, the outskirts, the plots and the town): rendered from code by
   `tools/keep-map/blender/build.py` (`--dusk` for the dusk set), given its painterly finish by `post.py` and packed by `pack.py`. See
   `docs/notes/keep-map-2.md` and `docs/notes/keep-map-3.md`.
-- **The summoning's show** (SUMMON-SHOW, `src/art/fx/summon/`): the rift, the charge, the burst, the flourish and the after-glow,
-  `tools/blender-fx/summon/` (`docs/notes/summon-show.md`).
+- **The Eidolon chains' films** (EIDOLON-FILM and EIDOLON-FILM-WIRE, `src/films/*.mp4`): short films staged and rendered in Blender by
+  `tools/eidolon-film/` round the game's own paintings (the Eidolons, the Sanctum, the lands, the foes, the gear the pieces are drawn from),
+  graded and captioned by its `post.py`. Their sound is the game's own: the music *Emotional Piano Loop* by Extenz, *Battle March* (OpenGameArt.org)
+  and *Soliloquy* by Matthew Pablo, as credited under the music above, and the CC0 sound effects of CC0-SOUNDS. See
+  `docs/notes/eidolon-film.md` and `docs/notes/eidolon-film-wire.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

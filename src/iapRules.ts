@@ -58,7 +58,7 @@ export const PRODUCTS: readonly Product[] = [
   { id: 'bundle_wardrobe', kind: 'cosmetic', name: 'Duchess: Wardrobe', entitlements: ['duchess_regalia', 'duchess_knight', 'duchess_lantern'], consumable: false, usd: 3.99, blurb: 'All three of her new costumes', art: 'costume_regalia', ready: true },
   { id: 'ruler_ember', kind: 'cosmetic', name: 'Ember Sovereign', entitlements: ['ruler_ember'], consumable: false, usd: 6.99, blurb: 'A new ruler: blackened gold armour and a mantle of embers', art: 'ruler_ember', ready: true },
   { id: 'ruler_starlit', kind: 'cosmetic', name: 'Starlit Empress', entitlements: ['ruler_starlit'], consumable: false, usd: 6.99, blurb: 'A new ruler: night-blue robes sewn with stars', art: 'ruler_starlit', ready: true },
-  { id: 'look_starfall', kind: 'cosmetic', name: 'Starfall ravens', entitlements: ['starfall_summons'], consumable: false, usd: 3.99, blurb: 'The ravens’ cards and burst in violet and gold', art: 'starfall_cardback', ready: true },
+  { id: 'look_starfall', kind: 'cosmetic', name: 'Starfall ravens', entitlements: ['starfall_summons'], consumable: false, usd: 3.99, blurb: 'The ravens’ stars and bursts in violet and gold', art: 'starfall_cardback', ready: true },
 ];
 
 export const productById = (id: string): Product | undefined => PRODUCTS.find((p) => p.id === id);

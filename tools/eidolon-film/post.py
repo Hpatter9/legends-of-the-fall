@@ -33,6 +33,9 @@ def face(family, weight, style='normal'):
 
 DISPLAY = face('cinzel-decorative', 900)
 DISPLAY_LIGHT = face('cinzel-decorative', 700)
+# EIDOLON-FILM-WIRE: the width every caption keeps inside, as a share of the frame's. The game shows a film filling an upright phone's
+# screen (`object-fit: cover`), and a phone taller than 16:9 crops its sides: 412 x 915, the tallest checked, shows the middle 80%.
+SAFE = 0.74
 BOOK = face('im-fell-english', 400, 'italic') if os.path.exists(os.path.join(ROOT, 'node_modules/@fontsource/im-fell-english/files/im-fell-english-latin-400-italic.woff2')) else face('alegreya-sans', 400, 'italic')
 SANS = face('alegreya-sans', 700)
 
@@ -93,7 +96,7 @@ def caption_layer(w, h, kind, text, small, k):
         size = 64 * s
         f = ImageFont.truetype(DISPLAY, int(size))
         # (shrunk until it fits four fifths of the frame's width, its spacing with it)
-        while size > 20 * s and sum(d.textlength(c, font=f) for c in text.upper()) + 4 * s * (len(text) - 1) > w * 0.8:
+        while size > 20 * s and sum(d.textlength(c, font=f) for c in text.upper()) + 4 * s * (len(text) - 1) > w * SAFE:
             size -= 2 * s
             f = ImageFont.truetype(DISPLAY, int(size))
         fs = ImageFont.truetype(SANS, int(22 * s))
@@ -107,13 +110,13 @@ def caption_layer(w, h, kind, text, small, k):
         y = h * 0.78 + lift
         size = 104 * s
         f = ImageFont.truetype(DISPLAY, int(size))
-        while size > 30 * s and sum(d.textlength(c, font=f) for c in text.upper()) + 10 * s * (len(text) - 1) > w * 0.86:
+        while size > 30 * s and sum(d.textlength(c, font=f) for c in text.upper()) + 10 * s * (len(text) - 1) > w * SAFE:
             size -= 4 * s
             f = ImageFont.truetype(DISPLAY, int(size))
         small_size = 30 * s
         fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
         # (the line under the name shrunk to fit too, its spacing with it)
-        while small_size > 14 * s and sum(d.textlength(c, font=fs) for c in small.upper()) + 8 * s * (len(small) - 1) > w * 0.86:
+        while small_size > 14 * s and sum(d.textlength(c, font=fs) for c in small.upper()) + 8 * s * (len(small) - 1) > w * SAFE:
             small_size -= 2 * s
             fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
         spaced(d, (w / 2, y), text.upper(), f, ink + (255,), 10 * s, shadow=(0, 4 * s, (0, 0, 0, 170)))
@@ -122,11 +125,11 @@ def caption_layer(w, h, kind, text, small, k):
         y = h * 0.82 + lift
         f = ImageFont.truetype(BOOK, int(40 * s))
         words = f'\u201c{text}\u201d' if kind == 'quote' else text
-        # (wrapped to the frame's middle two thirds)
+        # (wrapped to the safe width)
         lines, cur = [], ''
         for word in words.split():
             t = f'{cur} {word}'.strip()
-            if d.textlength(t, font=f) > w * 0.8 and cur:
+            if d.textlength(t, font=f) > w * SAFE and cur:
                 lines.append(cur)
                 cur = word
             else:
