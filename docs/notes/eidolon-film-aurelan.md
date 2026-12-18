@@ -63,6 +63,15 @@ Aurelan's chain has a trial (against the Lion himself on the Dawn Hill, `eidolon
    growing, with petals and feathers pouring past. The camera tilts up from the altar to him. **Aurelan**, *the Lion of Dawn*; then
    **Bound**, *The Lion of Dawn comes home*.
 
+## In the game
+
+The three are in `src/films/` under the wiring's names (EIDOLON-FILM-WIRE, `src/eidolonFilmRules.ts`):
+- `aurelan-prologue.mp4`;
+- `aurelan-trial.mp4`, before the chain's trial: Aurelan's middle film is the trial, so the part battle (The Sunless Shrine) has no film yet;
+- `aurelan-binding.mp4`.
+
+`build.mjs` copies them to `out/web/films/` and lists them in the service worker, so they play offline.
+
 ## How they are made
 
 In `tools/eidolon-film/aurelan/` (`sh tools/eidolon-film/aurelan/make.sh` makes all three from nothing). The shared kit
