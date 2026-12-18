@@ -23,6 +23,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
+| 2 | WARLORD-FILMS-3: the paintings for the three warlords' arrival films (Infernal Host, Night Parade, Golem Forge) | 6 (4 prompts) | [warlord-films-3-art-prompts.md](notes/warlord-films-3-art-prompts.md) | `art/warlord-films` | The Blender-shot arrival films of the Demon Lord, the Oni King and the Forge Titan: the imp host, the masked night parade and the dormant golems as crowd strips, and the burnt plain in three depth layers (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -157,6 +158,65 @@ lanterns hung on chains casting warm gold light; black banners with a gilt raven
 detail, as the screen's buttons and cards sit over it. Hand-painted dark gothic fantasy, rich colour, painterly, the same hand as the
 game's other paintings. Look at src/art/hall/sanctum.png (the painting it replaces) and src/art/keep-map/sanctum.webp (the Rookery from
 outside). Output art-source/ravens/rookery.png, 1024 x 1536, opaque, no text.
+```
+
+### WARLORD-FILMS-3 (`art/warlord-films`, files under `art-source/warlord-films/`; reasoning and the file table in `docs/notes/warlord-films-3-art-prompts.md`)
+
+#### 1. The Infernal Host waiting on a ridge
+
+```
+Paint a crowd of the Infernal Host for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-films), on a 2048 x 768
+canvas with a TRANSPARENT background. Output art-source/warlord-films/infernal-host.png.
+A long, shallow crowd seen from the front, feet along the bottom edge: some twenty red-skinned imps of different builds and poses (wings
+spread, crouched, leaning on pitchforks, one holding a ledger, one grinning with a quill), a few taller horned demons among them, all
+facing the viewer; the back row smaller and darker, so the crowd has depth. Lit strongly from BEHIND by a sea of lava (a hot red-orange
+rim on every horn, wing and shoulder), their fronts in deep shadow. Nothing behind them: transparent between and above the figures.
+Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no
+watermark, original work. Look at src/art/cine/foe-hellImp.webp and src/art/cine/foe-devilLeader.webp for the imps' and devils' look.
+```
+
+#### 2. The Night Parade, masked
+
+```
+Paint the Yokai Night Parade walking for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-films), on a 2048 x 768
+canvas with a TRANSPARENT background. Output art-source/warlord-films/night-parade.png.
+A procession seen from the side, walking from right to left, feet along the bottom edge: fox spirits in red and white robes carrying
+paper lanterns on poles, crow-headed tengu monks with staffs, a witch with a long-handled lantern, a veiled seer, spirits in white noh
+masks and red oni masks, small floating paper lanterns and wisps of blue foxfire among them. Uncanny and beautiful: moonlit, pale cold
+light on the masks and robes, the lanterns' own warm glow inside them. Nothing behind them: transparent between and above the figures.
+Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no
+watermark, original work. Look at src/art/cine/foe-yokaiFox.webp, src/art/cine/foe-nineTails.webp and src/art/foe-faces/yokaiCrow.webp,
+yokaiMonk.webp, yokaiWitch.webp, yokaiSeer.webp for the parade's look.
+```
+
+#### 3. The dormant golems of the forge
+
+```
+Paint the Golem Forge's golems standing dormant for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-films), on a
+2048 x 768 canvas with a TRANSPARENT background. Output art-source/warlord-films/golems-dormant.png.
+Five huge golems standing still in a row, heads bowed, arms hanging, as if asleep: a stone golem with moss, an iron golem with riveted
+plates, a crystal golem of violet and blue shards, a magma golem with cooled black crust and faint orange seams, and a sapphire colossus
+with blue crystal veins; lit only by cold crystal light from below and the side (blue and violet), their eyes dark. Feet along the bottom
+edge; transparent between and above them.
+Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no
+watermark, original work. Look at src/art/cine/foe-stoneGolem.webp, src/art/cine/foe-sapphireColossus.webp and src/art/foe-faces/
+ironGolem.webp, crystalGolem.webp, magmaGolem.webp for the golems' look.
+```
+
+#### 4. The burnt plain under the volcano, in three layers
+
+```
+Paint the Infernal Host's burnt plain for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/warlord-films), as THREE
+separate upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them. Output
+art-source/warlord-films/ash-plain-back.png, ash-plain-mid.png and ash-plain-front.png.
+BACK (opaque): a red sky heavy with ash cloud, an erupting volcano, the Host's black fortress on its slopes with lit windows, the far
+desert's dunes in red light; the horizon about two fifths up from the bottom.
+MID (transparent background): only the middle distance: black basalt ridges and broken spires, rivers of lava winding between them, columns
+of smoke; transparent where the sky shows.
+FRONT (transparent background): only what is nearest the viewer: jagged black rocks at the left and right borders and the cracked basalt
+across the bottom fifth with lava glowing in the cracks; everything else transparent.
+Style: the game's dark gothic fantasy, hand-painted, rich reds and oranges against near-black, clean edges on every cut-out part, no text,
+no logos, no watermark, original work. Look at src/art/cine/land-volcano.webp and src/art/cine/land-desert.webp for the land's look.
 ```
 
 ### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
