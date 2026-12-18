@@ -4,7 +4,7 @@ Askel's, and only the MP4 (H.264 and AAC) made: the films ship as MP4 alone (the
 
 Run: python3 tools/army-broken-films/post.py <army> <frames dir> <out dir>       (writes <out dir>/army-broken-<army>.mp4)
 """
-import os, runpy, subprocess, sys
+import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import script
@@ -32,7 +32,15 @@ def run(cmd, *a, **kw):
 
 subprocess.run = run
 sys.argv = [os.path.join(HERE, '..', 'eidolon-film', 'post.py'), film, frames, out]
-runpy.run_path(sys.argv[0], run_name='__main__')
+# (the line under the warlord sits high in the sky, clear of his figure, on a darker band: the kit lays a line low, at 82% of the height,
+#  which here falls across the warlord's robe and reads faintly (the director's note). The kit's file is read and run with that one
+#  place changed, never edited)
+src = open(sys.argv[0]).read()
+for old, new in (('y = h * 0.82 + lift', 'y = h * 0.15 + lift'), ('bd.rectangle([0, top, w, bottom], fill=150)', 'bd.rectangle([0, top, w, bottom], fill=190)')):
+    assert old in src, old
+    src = src.replace(old, new)
+code = compile(src, sys.argv[0], 'exec')
+exec(code, {'__name__': '__main__', '__file__': sys.argv[0]})
 webm = os.path.join(out, film + '.webm')
 if os.path.exists(webm) and os.path.getsize(webm) == 0:
     os.remove(webm)

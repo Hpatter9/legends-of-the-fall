@@ -43,7 +43,7 @@ def land(emit=0.5, y=30.0, w=34.0, z=9.0):
 
 
 def ground(z=-4.5):
-    rough = 0.45 if ARMY == 'ogres' else 0.85
+    rough = 0.85
     col = A['ground'] if ARMY == 'ogres' else tuple(c * 0.45 for c in A['ground'])
     g = plane('ground', 60, 60, stone_mat('ground', col, rough=rough, bump=0.5))
     g.rotation_euler = (math.radians(-90), 0, 0)
