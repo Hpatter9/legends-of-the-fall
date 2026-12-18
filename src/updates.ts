@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.790.0',
+    date: '2026-12-18',
+    title: 'The Lich King comes alive',
+    notes: ['The Lich King\'s entrance now moves: the bell swings, skeletons claw up from the graves, and the Lich King breathes as his staff\'s fire flares.', 'The same film as before, its shots, words and music kept; only the paintings in it are animated.', 'The other films will follow, a few at a time.'],
+  },
+  {
     version: '0.789.0',
     date: '2026-12-18',
     title: 'Nivra\'s films',
