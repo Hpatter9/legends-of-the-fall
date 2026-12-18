@@ -30,10 +30,10 @@ const style = (): void => {
   document.head.append(s);
 };
 
-/** Fetch a film whole, as a blob (from the service worker's cache when offline); null if it cannot be had. */
-async function fetchFilm(url: string): Promise<Blob | null> {
+/** Fetch a film whole, as a blob (from the service worker's cache when offline); null if it cannot be had or is called off. */
+async function fetchFilm(url: string, signal: AbortSignal): Promise<Blob | null> {
   try {
-    const r = await fetch(url);
+    const r = await fetch(url, { signal });
     if (!r.ok) return null;
     const b = await r.blob();
     return b.size ? b : null;
@@ -102,16 +102,21 @@ async function run(film: Film): Promise<FilmEnd> {
   video.addEventListener('playing', () => arm(true), { once: true });
   arm(false);
 
+  // (the fetch races the film's own end: a fetch that hangs is called off at the start's deadline, and the card shows then)
+  const fetching = new AbortController();
+  void ended.then(() => fetching.abort());
   try {
-    const blob = await fetchFilm(film.url);
+    const blob = await Promise.race([fetchFilm(film.url, fetching.signal), ended.then(() => null)]);
     if (!blob) finish('failed');
     else if (!over) {
       blobUrl = URL.createObjectURL(blob);
       video.src = blobUrl;
-      // (with sound: the film follows a tap, so the phone allows it; if it will not, the film plays muted rather than not at all)
-      await video.play().catch(async () => {
+      // (with sound: the film follows a tap, so the phone allows it; if it will not, the film plays muted rather than not at all; never
+      //  waited on, so a play that never settles still ends at the deadline)
+      video.play().catch(() => {
+        if (over) return;
         video.muted = true;
-        await video.play().catch(() => finish('failed'));
+        video.play().catch(() => finish('failed'));
       });
     }
     return await ended;

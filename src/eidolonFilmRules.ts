@@ -1,9 +1,11 @@
 // EIDOLON-FILM-WIRE (docs/notes/eidolon-film-wire.md): which of the Eidolon chains' films plays where, before the card that EIDOLON-CINE-OFF
-// put in the old films' place. Each chain has up to three films, rendered in Blender (`tools/eidolon-film/`) and dropped into `src/films/`
-// as `<chain>-prologue.mp4`, `<chain>-trial.mp4` and `<chain>-binding.mp4`; `build.mjs` copies whatever is there, lists it for offline play
-// and tells the page which exist (`__FILMS__`), so a chain's films are added by adding its files. Each plays before its card:
+// put in the old films' place. Each chain has up to four films, rendered in Blender (`tools/eidolon-film/`) and dropped into `src/films/`
+// as `<chain>-prologue.mp4`, `<chain>-part.mp4`, `<chain>-trial.mp4` and `<chain>-binding.mp4`; `build.mjs` copies whatever is there, lists
+// it for offline play and tells the page which exist (`__FILMS__`), so a chain's films are added by adding its files. Each plays before
+// its card:
 // - the prologue before the prologue's card;
-// - the "trial" film before the chain's trial battle, or, for a chain without a trial (Askel's), before its battle part (The Kennel Fires);
+// - the part film before the chain's battle part (each chain has one: Askel's The Kennel Fires, Vaelkhar's The Guest Wing);
+// - the trial film before the chain's trial battle, for a chain that has one;
 // - the binding before the binding's card (and its replay from the Pact Gallery).
 // A chain without a film, or a film that fails to load or play, shows the card alone, as before. With reduced motion the card shows at once
 // with a "Watch" button. None of it reads the Cinematics setting, as the cards did not. Pure: no DOM.
@@ -13,7 +15,7 @@ import { chainOfBattle } from './sim/eidolonChains';
 import { trialOfBattle, trialOfChainId } from './sim/eidolonTrials';
 
 /** A chain's three films, in the order they come. */
-export const FILM_PARTS = ['prologue', 'trial', 'binding'] as const;
+export const FILM_PARTS = ['prologue', 'part', 'trial', 'binding'] as const;
 export type FilmPart = (typeof FILM_PARTS)[number];
 
 /** A film: its chain, which of the three, and where the page fetches it. */
@@ -35,20 +37,22 @@ export function filmOf(chain: string, part: FilmPart, have: readonly string[] = 
   return have.includes(name) ? { chain, part, url: `films/${name}.mp4` } : undefined;
 }
 
-/** The battle a chain's "trial" film plays before: its trial if it has one written, else its first battle part. */
-export function filmBattle(c: ChainDef): string | undefined {
-  const t = c.trial ? trialOfChainId(c.id) : undefined;
-  if (t) return t.id;
+/** The battle a chain's battle film plays before: the part film before its battle part (its first, should it ever have more), the trial
+ *  film before its trial (none for a chain without one). */
+export function filmBattle(c: ChainDef, part: 'part' | 'trial'): string | undefined {
+  if (part === 'trial') return c.trial ? trialOfChainId(c.id)?.id : undefined;
   for (const p of c.parts) if (p.goal.kind === 'battle' && p.goal.battle) return p.goal.battle;
   return undefined;
 }
 
-/** The film before a battle's card: the chain's "trial" film when this is that battle; undefined for any other battle (another part, a
- *  quest-board battle, or a chain whose film is not in). */
+/** The film before a battle's card: the chain's part film before its battle part, its trial film before its trial; undefined for any other
+ *  battle (a quest-board battle) or a chain whose film is not in. */
 export function filmOfBattle(battle: string, have: readonly string[] = FILMS_HAD): Film | undefined {
-  const c = trialOfBattle(battle) ? chainById(trialOfBattle(battle)!.chain) : chainOfBattle(battle);
-  if (!c || filmBattle(c) !== battle) return undefined;
-  return filmOf(c.id, 'trial', have);
+  const t = trialOfBattle(battle);
+  const c = t ? chainById(t.chain) : chainOfBattle(battle);
+  if (!c) return undefined;
+  const part = filmBattle(c, 'trial') === battle ? 'trial' : filmBattle(c, 'part') === battle ? 'part' : undefined;
+  return part ? filmOf(c.id, part, have) : undefined;
 }
 
 /** What the page does with a card that may have a film: play the film then show the card, show the card with a "Watch" button (reduced
