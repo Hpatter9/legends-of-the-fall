@@ -284,21 +284,29 @@ def pieces(t, sc):
 
 def ring(t, sc):
     """The binding 2 (4.5 s): seen from high above the altar, the lantern flares and a ring of gold and rose runs out across the floor from
-    it, the candle-stands round the hall catching as it passes; the camera rising and turning slowly, looking straight down."""
-    dawn_world(fog=0.006, colour=(1.0, 0.86, 0.66))
-    fmat = ring_floor_mat('floor', base=(0.36, 0.3, 0.24), rough=0.3)
+    it; as it reaches each candle-lantern round the hall the lantern blazes and a pool of light opens on the floor round it; the camera
+    rising and turning slowly, looking straight down."""
+    dawn_world(fog=0.003, colour=(1.0, 0.86, 0.66))
+    # (a darker floor than the hall's elsewhere, so the light running across it reads)
+    fmat = ring_floor_mat('floor', base=(0.17, 0.13, 0.1), rough=0.3)
     fl = floor('floor', fmat, w=60, d=60, z=-1.5, y=0)
     top = altar('altar', (0, 0, -1.5), scale=1.0, runner=False)
     crown('crown', (0.05, 0.05, top), r=0.36, glow=0.2)
     fm, li, flame = lantern('lamp', (0.5, 0.6, top), s=1.0)
     thread('thread', (-0.4, -0.5, top), s=0.55, glow=2.0)
-    stands = []
+    stands, pools = [], []
     for i in range(10):
         a = i / 10 * math.tau
         x, y = math.cos(a) * 5.6, math.sin(a) * 5.6
-        stands.append(lantern(f'stand{i}', (x, y, -1.5), s=2.2))
+        sfm, sli, sfl = lantern(f'stand{i}', (x, y, -1.5), s=2.2)
+        # (the lanterns' own lights are left out: ten of them in the haze made every frame slow; their pools of light stand for them)
+        sli.hide_render = True
+        stands.append((sfm, sfl))
+        pool, pm = halo(f'pool{i}', 4.2, (x, y, -1.48), colour=(1.0, 0.66, 0.3), rays=8, strength=2.6, core=0.22)
+        pool.rotation_euler = (math.radians(-90), 0, a)
+        pools.append(pm)
     flare = light('flare', loc=(0.5, 0.6, top + 1.0), energy=0, colour=(1.0, 0.78, 0.45), radius=0.4)
-    light('amb', kind='SUN', energy=0.35, colour=(1.0, 0.9, 0.8), look=(0.2, 0.3, -1))
+    light('amb', kind='SUN', energy=0.3, colour=(1.0, 0.9, 0.8), look=(0.2, 0.3, -1))
     dust = motes('dust', 60, (-6, -6, -1.5), (6, 6, 3), seed=9, strength=6, size=0.03, speed=0.1)
     cam = camera(lens=24, fstop=5.0, focus=10)
 
@@ -310,15 +318,16 @@ def ring(t, sc):
         go = ease(seg(t, 0.4, 3.6))
         r = lerp(0.6, 11.0, go)
         set_value(fmat, 'radius', r)
-        set_value(fmat, 'width', 0.6 + 0.6 * go)
-        set_value(fmat, 'bright', 1.7 * ease(seg(t, 0.2, 0.8)) * (1 - 0.3 * seg(t, 3.6, 4.5)))
+        set_value(fmat, 'width', 0.9 + 0.8 * go)
+        set_value(fmat, 'bright', 4.5 * ease(seg(t, 0.2, 0.8)) * (1 - 0.3 * seg(t, 3.6, 4.5)))
         flare.data.energy = 900 * ease(seg(t, 0.1, 0.6)) * (1 - 0.4 * seg(t, 1.5, 4.5))
         fm.node_tree.nodes['Emission'].inputs['Strength'].default_value = 6 + 30 * ease(seg(t, 0.1, 0.6))
-        for (sfm, sli, sfl), i in zip(stands, range(10)):
-            on = ease(seg(r, 5.2, 6.2))
-            sfm.node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.4 + 9 * on
-            sli.data.energy = 5 + 220 * on
+        on = ease(seg(r, 5.0, 6.4))
+        for (sfm, sfl), pm, i in zip(stands, pools, range(10)):
+            sfm.node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.4 + 12 * on
             sfl.scale = (1, 1, 0.6 + 1.8 * on)
+            set_value(pm, 'opacity', 1.1 * on * (1 + 0.08 * wobble(t, i, 0.6)))
+            set_value(pm, 'spin', t * 0.2 + i)
         dust.update(t, density=0.8, burst=0.4 * go)
     return at, 4.5
 

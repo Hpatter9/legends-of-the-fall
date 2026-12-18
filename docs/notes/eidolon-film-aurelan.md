@@ -25,9 +25,9 @@ Upright 720 x 1280, 24 frames a second, H.264 and AAC in MP4 (one format, as ask
 
 | Film | Length | MP4 | Contact sheet |
 | --- | --- | --- | --- |
-| [aurelan-prologue](../samples/eidolon-film/aurelan-prologue.mp4) | 16 s | (see the report) | [sheet](../samples/eidolon-film/aurelan-prologue-sheet.jpg) |
-| [aurelan-trial](../samples/eidolon-film/aurelan-trial.mp4) | 15 s | | [sheet](../samples/eidolon-film/aurelan-trial-sheet.jpg) |
-| [aurelan-binding](../samples/eidolon-film/aurelan-binding.mp4) | 16 s | | [sheet](../samples/eidolon-film/aurelan-binding-sheet.jpg) |
+| [aurelan-prologue](../samples/eidolon-film/aurelan-prologue.mp4) | 16 s | 2.68 MB | [sheet](../samples/eidolon-film/aurelan-prologue-sheet.jpg) |
+| [aurelan-trial](../samples/eidolon-film/aurelan-trial.mp4) | 15 s | 2.31 MB | [sheet](../samples/eidolon-film/aurelan-trial-sheet.jpg) |
+| [aurelan-binding](../samples/eidolon-film/aurelan-binding.mp4) | 16 s | 2.59 MB | [sheet](../samples/eidolon-film/aurelan-binding-sheet.jpg) |
 
 Aurelan's chain has a trial (against the Lion himself on the Dawn Hill, `eidolonTrials.ts`), so the middle film is the trial.
 
@@ -122,6 +122,34 @@ paintings. Until they come, the films use the stand-ins below:
 - **Aurelan striding out of the light:** today his leaping figure, for all three of his shots.
 - **Kwame on the hillside:** today his portrait.
 
+## Looked at and redone
+
+Each contact sheet was looked at and the shots that read poorly were redone:
+- **The prologue's dawn:** the hall painting's top edge showed as the camera tilted up, and the pillars ended in mid-air. It now has a
+  slightly longer lens, and the pillars rise out of the frame.
+- **The trial's sunrise:** the sun rose from under the Lion's body, which read wrongly against the hill. It now gathers behind him and
+  climbs to blaze behind his head.
+- **The ring:** a faint pink haze, with the candle-lanterns hardly showing. It now has a darker floor, a brighter, wider band of gold and
+  rose, and a pool of light opening round each lantern as the ring reaches it. The lanterns' ten point lights were taken out, which also
+  made the shot several times quicker to render.
+- **Every spoken line** got a deeper warm glow behind it after the sunrise's line was lost against the gold.
+
+Earlier, from test frames:
+- the world haze that blacked the scenes out (see above);
+- painting edges showing as the camera rose;
+- the hall's greens left half-turned to olive;
+- the moon on the Dawn Hill;
+- the altar cloth reading as a block;
+- the crown's rays (cones, now blades of gold);
+- the pieces laid side by side, out of an upright frame (now in depth);
+- the floor ring drawn as two stripes (its distance measured in the wrong two axes of the turned floor).
+
 ## The cost
 
-See the report to the director for the render times and file sizes.
+- **Files:** the three MP4s are 7.6 MB together (2.68, 2.31 and 2.59 MB), each under 3 MB.
+- **Rendering** with EEVEE on this machine's CPU (lavapipe), 720 x 1280, 4 samples:
+  - about 5 to 8 s a frame, so a film is half an hour to three quarters;
+  - the prologue's 384 frames took 43 min and the trial's 360 took 29 min;
+  - the binding took about an hour: its ring shot ran at some 40 s a frame before its lanterns' lights were taken out;
+  - the three redone shots took about 50 min.
+- **The finish** (grade, captions, choir, encoding) takes about 4 min a film.
