@@ -24,6 +24,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
+| 2 | ARMY-BROKEN-FILMS: the nine war banners and the highlands | 4 (3 sheets of 3 banners, 1 land) | [army-broken-films-art-prompts.md](notes/army-broken-films-art-prompts.md) | `art/army-broken-films` | The "army broken" films (one per army, played at its first defeat): each army's banner, painted, in place of the code-made cloth with its crest cut from its war-table shield; and the highlands, the Ogre Clans' land, which has no cine painting (its vista stands in) |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -354,6 +355,70 @@ A high-end original hand-painted fantasy game VFX sprite atlas for the Death (th
 Row 1: GRAVE BOLT. Four stages: a bolt of grave magic: a small green soul-spark, a skull-headed bolt of green fire with a black-gold trail, the bolt bursting into green flame with a faint skull face, then wisps of green smoke. Row 2: BONE SPEAR. Four stages: a spear of bone erupting along the ground downward: bone splinters breaking the earth, a long jagged spear of ivory bone thrusting through with gold rings and green fire, the spear cracking apart, then bone chips and dust. Row 3: DEATH MARK. Four stages: a cursed death mark over a foe: a small gold sigil glowing, a large hovering skull sigil of gold and green fire, the sigil slamming down as a burst of black and green flame, then a faint glowing rune on the ground. Row 4: CORPSE BURST. Four stages: a corpse bursting in green soul-fire: a crack of green light on the ground, an explosion of green flame with bone fragments and black smoke, the burst spreading as rings of sickly fire, then smouldering green embers and bones. Row 5: ARMY OF THE DEAD. Four stages: wraiths rising from the ground: a green rune circle opening, a ghostly hooded wraith of green-white smoke rising from the circle with gold eyes, the wraith fully risen with trailing tatters, then the circle closing in green sparks.
 ```
 
+
+### ARMY-BROKEN-FILMS (`art/army-broken-films`, files under `art-source/army-broken-films/`; reasoning and the file table in `docs/notes/army-broken-films-art-prompts.md`)
+
+```
+Paint three war banners for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/army-broken-films), side by side on one
+sheet of 1536 x 1024 with a TRANSPARENT background, each banner filling its own 512 x 1024 cell (left, middle, right), hanging straight and
+flat as if pinned up to be seen whole, seen from the front, no pole and no crossbar (the film adds them). Output
+art-source/army-broken-films/banners-1.png.
+LEFT, the Orc Warband: rough blood-red cloth, dark iron-black trim, its foot torn into a ragged swallowtail; the warband's crest large in
+its upper half: the red hand between two tusks on a horned, spiked iron boss.
+MIDDLE, the Undead Legion: deep violet-black velvet gone to rot, bone-white trim, its foot tattered into strips with moth holes; the crest:
+a crowned skull over crossed bones, a pale blue gem in the crown.
+RIGHT, the Beast Packs: a stretched, stitched hide, dark brown, its edges uneven, laced with cords at the head; the crest: a crowned boar's
+head with great tusks, framed by claw marks.
+Each banner with real cloth texture (weave, wear, stains, frayed threads), gold or bronze embroidery round the crest, lit softly from
+the upper left. Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no
+text, no logos, no watermark, original work. Look at the shields on src/art/war-table/army-orcs.webp, army-undead.webp and
+army-beasts.webp: each crest must match its army's shield there.
+```
+
+```
+Paint three war banners for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/army-broken-films), side by side on one
+sheet of 1536 x 1024 with a TRANSPARENT background, each banner filling its own 512 x 1024 cell (left, middle, right), hanging straight and
+flat as if pinned up to be seen whole, seen from the front, no pole and no crossbar (the film adds them). Output
+art-source/army-broken-films/banners-2.png.
+LEFT, the Wildwood: moss-green cloth woven with living ivy and leaves at its edges, bark-brown and gold trim, its foot cut to a leaf's
+point; the crest: a flame-shaped spearhead inside a wreath of antlers and thorns.
+MIDDLE, the Labyrinth: heavy ochre and bronze cloth, a Greek-key maze border in dark bronze down both sides, its foot straight and
+weighted; the crest: a bull's head over a square maze.
+RIGHT, the Ogre Clans: thick slate-blue felt, crudely stitched, patched with furs, rough leather trim, its foot ragged; the crest: a
+horned ogre skull over a spiked club.
+Each banner with real cloth texture (weave, wear, stains, frayed threads), gold or bronze embroidery round the crest, lit softly from
+the upper left. Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no
+text, no logos, no watermark, original work. Look at the shields on src/art/war-table/army-wildwood.webp, army-labyrinth.webp and
+army-ogres.webp: each crest must match its army's shield there.
+```
+
+```
+Paint three war banners for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/army-broken-films), side by side on one
+sheet of 1536 x 1024 with a TRANSPARENT background, each banner filling its own 512 x 1024 cell (left, middle, right), hanging straight and
+flat as if pinned up to be seen whole, seen from the front, no pole and no crossbar (the film adds them). Output
+art-source/army-broken-films/banners-3.png.
+LEFT, the Infernal Host: black silk shot through with ember-red, crimson trim, its foot torn into flame-like tongues singed at the tips;
+the crest: a horned demon's face wreathed in red fire.
+MIDDLE, the Yokai Night Parade: a tall, narrow nobori standard of cream paper-cloth (it fills only the middle third of its cell, the rest
+transparent), a red border, a red sun-disc low on it; the crest: a red oni mask over a paper lantern.
+RIGHT, the Golem Forge: not cloth but a hanging plate of dark riveted iron with brass edging, its foot cut to a point; the crest: a hammer
+and anvil inside a brass gear ringed with blue forge-light.
+Each banner with real texture (weave, wear, scorch marks; the iron plate beaten and rusted), gold or bronze work round the crest, lit
+softly from the upper left. Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean
+silhouettes, no text, no logos, no watermark, original work. Look at the shields on src/art/war-table/army-infernal.webp,
+army-yokai.webp and army-golems.webp: each crest must match its army's shield there.
+```
+
+```
+Paint the highlands for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/army-broken-films), one upright image of
+1024 x 1536, opaque (no transparency). Output art-source/army-broken-films/land-highlands.png.
+A wind-scoured highland pass at dusk: snow on the crags, a path of flat stones climbing between boulders and heather, the ogre clans'
+camp far up the slope (rough hide tents, smoke, a great horned skull on a pole), cold blue shadows and a last warm light on the peaks;
+the ground across the bottom third open and level enough for a figure to stand on in front of it.
+Style: the game's dark gothic fantasy, hand-painted, rich colour, the same look, framing and light as the other land paintings, no text,
+no logos, no watermark, original work. Look at src/art/cine/land-snow.webp and src/art/cine/land-warcamp.webp (the framing and palette
+of the series) and src/art/vista/highlands.webp (the highlands themselves).
+```
 
 ## Done (kept for reference, nothing to paint)
 
