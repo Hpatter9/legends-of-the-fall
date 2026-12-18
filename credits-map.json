@@ -138,6 +138,7 @@
     { "files": "src/art/castle-remake/reliquary.webp", "record": "## ART-WIRE-6b: the kept relics and the relic pieces", "page": "original-art" },
     { "files": "src/art/castle-remake/{sanctum,heroHall,shrine}.webp", "record": "## ART-WIRE-7: the medals, the castle gates, the opening and the White Werewolf", "page": "original-art" },
     { "files": "src/art/castle-remake/*", "record": "**The castle's paintings** (CASTLE-REMAKE", "page": "original-art" },
+    { "files": "src/films/*.mp4", "record": "**The Eidolon chains' films**", "page": ["blender", "extenz", "oga-music", "pablo", "kenney", "untamedpixels", "rubberduck", "starninjas", "qubodup", "vehicle", "artisticdude", "oga-sounds"] },
     { "files": "src/art/keep-map/*", "record": "**The Castle map** (KEEP-MAP 2 and 3", "page": "blender" },
     { "files": "src/art/hall/{sanctum,summoner-active}.png", "record": "**Active ceremonial summoner**", "page": "original-art" },
     { "files": "src/art/hero-field/*", "record": "**The Hero Field's paintings**", "page": "original-art" },

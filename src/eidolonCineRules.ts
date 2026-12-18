@@ -4,7 +4,9 @@
 // (`eidolonBinding.ts`) each become a plain card of the standard ornate menu saying what the film told, in a few lines (`eidolonCineCards.ts`
 // draws them). The films' scripts stay in the code behind `CHAIN_FILMS` (a builder is redoing one chain's films; they may come back).
 // The Eidolon's call in battle, the quest battles of the quest board and the chains' rules and rewards are untouched. Pure: no DOM.
+// EIDOLON-FILM-WIRE: a card may carry its chain's new film (`film`, `eidolonFilmRules.ts`), which plays before the card shows.
 
+import { filmOf, filmOfBattle, type Film } from './eidolonFilmRules';
 import { chainById, type ChainDef } from './sim/eidolonChainData';
 import { chainOfBattle } from './sim/eidolonChains';
 import { trialOfBattle } from './sim/eidolonTrials';
@@ -26,6 +28,8 @@ export interface ChainCard {
   art?: string;
   /** The primary button's word. */
   button: string;
+  /** EIDOLON-FILM-WIRE: the chain's film that plays before the card, when its file is in (`eidolonFilmRules.ts`). */
+  film?: Film;
 }
 
 /** "a", "b and c", "a, b and c". */
@@ -48,6 +52,7 @@ export function prologueCard(c: ChainDef): ChainCard {
       ...(c.trial ? [`Then ${name} will test you before the binding.`] : []),
     ],
     button: 'Begin',
+    film: filmOf(c.id, 'prologue'),
   };
 }
 
@@ -81,6 +86,7 @@ export function battleCard(battle: string): ChainCard | undefined {
       t ? 'Beat it, and it will answer your call.' : 'Win, and the piece is yours.',
     ],
     button: 'To the field',
+    film: filmOfBattle(battle),
   };
 }
 
@@ -97,5 +103,6 @@ export function bindingCard(c: ChainDef): ChainCard {
     lines: [...(spoken ? [`“${spoken}”`] : []), `Call ${name} in battle with the War Horn, once it is full.`],
     art: c.eidolon,
     button: 'Continue',
+    film: filmOf(c.id, 'binding'),
   };
 }
