@@ -187,8 +187,12 @@ def wakes(t, sc):
     face.location = (0, 9.0, 4.4)
     # (his face is part of the cavern wall: rocks heaped round it, close to the lens)
     rock = rock_mat('rock', (0.12, 0.1, 0.085), moss=0.25, scale=1.2, bump=1.0)
-    for i, (x, y, z, r) in enumerate([(-4.6, 7.0, 1.0, 2.4), (4.8, 7.2, 0.6, 2.6), (-5.2, 8.2, 6.0, 2.4), (5.4, 8.0, 6.4, 2.2), (-1.6, 3.4, -0.2, 1.1), (2.4, 2.6, -0.4, 1.3), (0.4, 1.4, -0.6, 0.8)]):
+    # (the brow of the cavern heaped over the card's top edge, and the rock wall behind it, so no edge of the painting shows)
+    for i, (x, y, z, r) in enumerate([(-4.6, 7.0, 1.0, 2.4), (4.8, 7.2, 0.6, 2.6), (-5.2, 8.2, 6.0, 2.4), (5.4, 8.0, 6.4, 2.2), (-1.6, 3.4, -0.2, 1.1), (2.4, 2.6, -0.4, 1.3), (0.4, 1.4, -0.6, 0.8),
+                                      (0.2, 8.3, 10.0, 2.6), (-3.4, 8.1, 9.4, 2.3), (3.6, 8.2, 9.6, 2.4), (-6.4, 8.6, 10.5, 2.6), (6.6, 8.6, 10.8, 2.6)]):
         boulder(f'heap{i}', (x, y, z), radius=r, mat=rock, seed=i + 40, squash=(1, 0.8, 1.0))
+    back = plane('back', 40, 30, rock)
+    back.location = (0, 9.4, 8.0)
     ground('floor', rock_mat('floor', (0.1, 0.08, 0.06), moss=0.1, scale=1.4, bump=0.9))
     eyes = light('eyes', kind='AREA', loc=(0, 6.2, 6.4), energy=0, colour=EMBER, size=3.0, look=(0, -2, 2))
     under = light('under', kind='AREA', loc=(0, 4.0, -0.2), energy=0, colour=EMBER, size=6.0, look=(0, 9, 4))
@@ -206,9 +210,10 @@ def wakes(t, sc):
         cam.data.dof.focus_distance = 9.0 - cam.location.y
         eyes_k = ease(seg(t, 0.6, 1.8))
         seams = ease(seg(t, 2.0, 4.4))
-        kindle(face_m, 0.15 * eyes_k + 0.9 * seams, base=0.015 + 0.05 * seams)
-        eyes.data.energy = 400 * eyes_k + 900 * seams
-        under.data.energy = 1800 * seams * (1 + 0.15 * wobble(t, 5))
+        # (kept short of full: lit all the way the painting washes out and the face's stone is lost)
+        kindle(face_m, 0.15 * eyes_k + 0.5 * seams, base=0.012 + 0.015 * seams)
+        eyes.data.energy = 400 * eyes_k + 250 * seams
+        under.data.energy = 650 * seams * (1 + 0.15 * wobble(t, 5))
         tc.update(t)
         dust = 0.0
         for at_, s in hits:
@@ -343,7 +348,8 @@ def pillars(t, sc):
     spots = [(-1.8, 15.0, 1.1), (2.2, 10.5, 1.0), (-1.2, 6.5, 0.9), (0.9, 3.2, 0.9)]
     cols = []
     for i, (x, y, r) in enumerate(spots):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=7, radius=r, depth=6.0, location=(x, y, -3.0))
+        # (long enough that the tallest, risen, still has its foot in the floor)
+        bpy.ops.mesh.primitive_cylinder_add(vertices=7, radius=r, depth=12.0, location=(x, y, -6.0))
         ob = bpy.context.object
         ob.name = f'col{i}'
         # (a column of the quarry's own stone: its faces cut up and pushed out of true by a noise, its top broken)
@@ -382,7 +388,7 @@ def pillars(t, sc):
             u = t - a
             up = 0.0 if u < 0 else min(1.0, 1 - math.exp(-u * 10)) * (1 + 0.06 * math.exp(-u * 5) * math.sin(u * 30))
             hgt = 3.4 + 1.4 * i
-            ob.location.z = -3.0 + up * hgt
+            ob.location.z = -6.0 + up * hgt
             d = (u >= 0) * math.exp(-max(0, u) * 1.2)
             d_all += d
             set_thick(p.data.materials[0], 1.4 * d)
@@ -471,6 +477,7 @@ def lifts(t, sc):
     floor = rock_mat('flags', (0.12, 0.11, 0.1), scale=1.2, bump=0.5)
     seam_m = ember_seam_mat('seams')
     stones = flagstones('fl', 12, 1.3, 0.0, floor, seam_m, origin=(0, 4.5))
+    ground('hallfloor', floor, z=-0.3, y=24)
     granite = rock_mat('altar', (0.17, 0.15, 0.13), moss=0.15, scale=1.4, bump=0.7)
     altar = [block('altar', (3.0, 1.3, 0.9), (0, 4.5, 0.45), granite, bevel=0.1), block('altarTop', (3.3, 1.6, 0.16), (0, 4.5, 0.98), granite, bevel=0.05)]
     braziers = [iron_brazier(f'br{i}', (x, y, 0.0), seed=i * 3.1) for i, (x, y) in enumerate([(-3.2, 2.4), (3.4, 2.8), (-3.0, 7.6), (3.2, 7.2)])]
@@ -517,6 +524,8 @@ def getsup(t, sc):
     seam_m = ember_seam_mat('seams')
     flagstones('fl', 10, 1.4, 0.0, floor, seam_m, origin=(0, 2.0))
     seam_glow(seam_m, 2.4)
+    # (the hall's floor running on past the flagstones to the far wall, so the lifted floor has no edge over nothing; under the seams' plane)
+    ground('hallfloor', floor, z=-0.3, y=24)
     granite = rock_mat('altar', (0.17, 0.15, 0.13), moss=0.15, scale=1.4, bump=0.7)
     block('altar', (3.0, 1.3, 0.9), (0, 0.0, 0.45), granite, bevel=0.1)
     block('altarTop', (3.3, 1.6, 0.16), (0, 0.0, 0.98), granite, bevel=0.05)
@@ -534,6 +543,8 @@ def getsup(t, sc):
     rim = light('rim', kind='AREA', loc=(0, 13, 7), energy=0, colour=(1.0, 0.55, 0.3), size=8, look=(0, 7, 4))
     hot = light('hot', kind='AREA', loc=(0, 4.0, 0.4), energy=0, colour=EMBER, size=6, look=(0, 7, 5))
     dust = volume_box('dust', (12, 5, 6), (0, 6.5, 2.4), dust_burst_mat('dust'))
+    # (torchlight on the altar's near face, close to the lens, so it is stone and not a black slab across the frame's foot)
+    light('near', kind='AREA', loc=(-1.6, -2.6, 0.5), energy=420, colour=TORCH, size=2.5, look=(0, 0, 0.6))
     cam = camera(lens=19, fstop=2.4, focus=7)
     hits = [(0.5, 0.8), (1.5, 0.9), (2.5, 1.1), (3.4, 0.6)]
 
