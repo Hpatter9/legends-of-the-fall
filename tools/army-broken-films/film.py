@@ -69,15 +69,19 @@ def fall(t, sc):
     iw, ih = size(key_name)
     hgt = 6.4
     wid = hgt * iw / ih
+    # (a toppled warlord does not lie there as a flat painting: he breaks up into the dust as he lands, in pieces (the director's note
+    #  on the first cut); the Orc Warlord's film, approved before it, keeps him lying)
+    crumbles = F['kind'] == 'topple' and ARMY != 'orcs'
     if F['kind'] == 'melt':
         field = F['way']
-    elif F.get('stone'):
+    elif crumbles:
         field = 'cells'
     else:
         field = 'up'
     edge = F.get('edge', (1.0, 0.9, 0.8))
+    edge = F.get('dust', edge) if crumbles and not F.get('stone') else edge
     m = dissolve_mat('boss', art(key_name), emit=0.35, field=field, edge=edge, to=(0.36, 0.35, 0.33) if F.get('stone') else (0.12, 0.1, 0.1),
-                     edge_width=0.06, cells=7.0)
+                     edge_width=0.06, cells=11.0 if crumbles and not F.get('stone') else 7.0)
     hinge, boss = card('boss', m, wid, hgt, foot=(0, 7.0, -4.5))
     key = light('key', kind='AREA', loc=(-3.5, 2.0, 0.0), energy=1300, colour=A['key'], size=3.0, look=(0, 7, -1.5))
     rim = light('rim', loc=(1.8, 10.0, 0.5), energy=3500, colour=A['rim'], radius=1.0)
@@ -85,7 +89,7 @@ def fall(t, sc):
     hit = light('hit', loc=(1.2, 4.2, -1.0), energy=0, colour=(1.0, 0.95, 0.85), radius=0.4)
     glowl = light('melt', loc=(0, 5.5, -2.0), energy=0, colour=edge, radius=0.8)
     drift = air(90, (-7, 0.5, -4.5), (7, 16, 6), seed=1)
-    dust = Burst('dust', 110, (side * 4.0, 8.0, -4.3), F.get('dust', (0.4, 0.35, 0.3)), size=0.11, speed=4.0, spread=2.2, up=0.35, fall=2.0, life=1.6, seed=2)
+    dust = Burst('dust', 170 if crumbles else 110, (side * 3.2, 8.0, -4.2), F.get('dust', (0.4, 0.35, 0.3)), size=0.14 if crumbles else 0.11, speed=4.0, spread=2.4, up=0.35, fall=2.0, life=1.6, seed=2)
     puff = volume_box('puff', (12, 6, 4), (side * 3.5, 8.5, -3.0), volume_mat('puff', 'smoke', density=0.0, colour=tuple(c * 0.6 for c in F.get('dust', (0.4, 0.35, 0.3))), scale=1.6, rise=0.25))
     rise = Drift('rise', 'motes', 120, (-1.6, 6.0, -4.5), (1.6, 8.0, 2.5), seed=3, colour=F.get('air', (1, 1, 1)), glow=10.0, size=0.045)
     cam = camera(lens=24, fstop=2.2, focus=10)
@@ -114,6 +118,8 @@ def fall(t, sc):
             fk = seg(t, 0.55, LAND) ** 2.2
             bounce = 0.035 * math.exp(-(t - LAND) * 7) * abs(math.sin((t - LAND) * 18)) if t > LAND else 0.0
             hinge.rotation_euler = (-math.radians(22) * fk - sway, side * (math.radians(86) * fk - bounce), side * abs(F['side']) * 0.3 * fk)
+            if crumbles and not F.get('stone'):
+                setv(m, cut=lerp(-0.05, 1.1, ease(seg(t, LAND - 0.05, LAND + 0.55))), edgek=1.5)
             if F.get('stone'):
                 # (turned to stone by the last blow, he shatters where he lands)
                 setv(m, tintk=ease(seg(t, 0.15, 0.6)), cut=lerp(-0.05, 1.1, ease(seg(t, LAND, 2.4))), edgek=3.0)
