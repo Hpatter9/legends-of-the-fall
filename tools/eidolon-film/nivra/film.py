@@ -419,7 +419,7 @@ FILMS = {
 }
 
 
-HALF_SAMPLES = {'mere', 'hole', 'rises', 'closes', 'wake'}
+HALF_SAMPLES = {'mere', 'hole', 'rises', 'closes', 'ring', 'wake'}
 
 
 def main():

@@ -90,3 +90,17 @@ named her before she had risen.
 
 Still weak: the breath rolling over the ice in the trial's last shot reads as a white band more than a wall; the hunter is only a face;
 Nivra is the same figure in both her rises. The paintings asked for would mend the last two.
+
+## The director's review, and what was redone
+
+The prologue was approved; its crack is now a few thick white spokes that barely branch (it had read a little like lightning, which is
+Voltara's: `ice_mat`'s `spokes_n`, `sharp`, `wander`, `branch`). In the trial, the shards round the hole are faceted crystal clusters,
+tapering to chipped points (`altar.py` `crystal`), casting no long shadow; the ice there is old ice, with healed cracks, air caught in it
+and frost dusted over it (`old`, `bubbles`, `dust`); and the breath that rolled over the ice as a grey band is gone: a small plume at her
+jaws, and the frost at the frame's edges thickening over Ayame's answer. In the binding, the altar is carved like the hall (`carved_altar`:
+a two-step plinth, a base moulding, corner pilasters, the wyrm in relief on two framed panels of its face, waves on its ends, a moulded top,
+rime along its edges and icicles under its lip); four iron braziers (`Brazier`: foot, stem, bowl, coals) stand by it in shot, warm until
+the frost ring reaches them, then dropping and burning blue; the ring spreads over a floor that stays visible (a blue-grey crust, a slower
+ring, a high three-quarter camera, no white-out; the only full flash is the crack's, a tenth of a second); and the scale is fluted with
+growth steps and given a thickness. The films are in `src/films/` as `nivra-prologue.mp4`, `nivra-trial.mp4` (her middle film is her
+chain's trial) and `nivra-binding.mp4`. Only the changed shots were rendered again, at `VTILE=2`.
