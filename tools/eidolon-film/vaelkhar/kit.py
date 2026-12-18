@@ -490,7 +490,7 @@ def paper_mat(name, ink=True, colour=(0.72, 0.64, 0.5)):
     n = nt.nodes.new('ShaderNodeTexNoise')
     n.inputs['Scale'].default_value = 6.0
     n.inputs['Detail'].default_value = 6.0
-    nt.links.new(tc.outputs['UV'], n.inputs['Vector'])
+    nt.links.new(tc.outputs['Generated'], n.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].color = (colour[0] * 0.6, colour[1] * 0.5, colour[2] * 0.4, 1)
     ramp.color_ramp.elements[1].color = (*colour, 1)
@@ -503,10 +503,10 @@ def paper_mat(name, ink=True, colour=(0.72, 0.64, 0.5)):
         wv.inputs['Scale'].default_value = 7.0
         wv.inputs['Distortion'].default_value = 1.5
         wv.inputs['Detail'].default_value = 2.0
-        nt.links.new(tc.outputs['UV'], wv.inputs['Vector'])
+        nt.links.new(tc.outputs['Generated'], wv.inputs['Vector'])
         words = nt.nodes.new('ShaderNodeTexNoise')
         words.inputs['Scale'].default_value = 18.0
-        nt.links.new(tc.outputs['UV'], words.inputs['Vector'])
+        nt.links.new(tc.outputs['Generated'], words.inputs['Vector'])
         r1 = nt.nodes.new('ShaderNodeMath')
         r1.operation = 'GREATER_THAN'
         r1.inputs[1].default_value = 0.88
@@ -568,16 +568,18 @@ def seal(name, wax, r=0.1):
 
 
 def letter(name, w=0.62, h=0.42, paper=None, wax=None):
-    """The Unanswered Letter: a folded letter lying flat (two leaves, the flap a little lifted), sealed with violet wax."""
-    paper = paper or paper_mat(name + '_p', ink=False)
+    """The Unanswered Letter: a folded letter lying flat, its address in a very large hand across it, a second leaf showing under it a
+    little askew, and a blob of violet wax pressed with a crest on its fold."""
+    paper = paper or paper_mat(name + '_p', ink=True)
+    under = paper_mat(name + '_u', ink=False)
     wax = wax or wax_mat(name + '_w')
     root = link(bpy.data.objects.new(name, None))
-    base = box(name + '_leaf', (w, h, 0.012), (0, 0, 0.006), paper)
-    flap = box(name + '_flap', (w, h * 0.5, 0.008), (0, h * 0.12, 0.018), paper)
-    flap.rotation_euler = (math.radians(-3), 0, 0)
-    s = seal(name + '_seal', wax, r=0.065)
-    s.location = (0, -h * 0.1, 0.02)
-    parent_all(root, [base, flap, s])
+    base = box(name + '_leaf', (w, h, 0.01), (0, 0, 0.012), paper)
+    leaf2 = box(name + '_leaf2', (w * 0.98, h * 0.98, 0.008), (0.01, 0.008, 0.004), under)
+    leaf2.rotation_euler = (0, 0, math.radians(-4))
+    s = seal(name + '_seal', wax, r=min(w, h) * 0.2)
+    s.location = (w * 0.18, -h * 0.12, 0.017)
+    parent_all(root, [base, leaf2, s])
     return root
 
 
@@ -655,7 +657,7 @@ def cushion(name, mat, w=0.9, d=0.7, h=0.22):
     for v in ob.data.vertices:
         x, y, z = v.co
         k = max(0.0, 1 - (x / (w / 2)) ** 2) * max(0.0, 1 - (y / (d / 2)) ** 2)
-        v.co.z = z * (1 + 1.1 * k)
+        v.co.z = z * (1 + 0.5 * k)
     for v in ob.data.vertices:
         v.co.z += h * 0.9
     bpy.ops.object.shade_smooth()
@@ -664,4 +666,4 @@ def cushion(name, mat, w=0.9, d=0.7, h=0.22):
 
 def cushion_top(h=0.22):
     """The height of a cushion's top (from `cushion`), where something laid on it rests."""
-    return h * 0.9 + h / 2 * 0.62 * 2.1
+    return h * 0.9 + h / 2 * 1.5
