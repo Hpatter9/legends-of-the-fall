@@ -17,7 +17,10 @@ for film in films:
     names = [c for c in FILMS[film]['captions'] if c[2] == 'name']
     while len(times) < 6 and names:
         s, e = names.pop(0)[:2]
-        times.append(s + (e - s) * 0.6)
+        at = s + (e - s) * 0.6
+        # (not a second still of a moment a shot's still already shows)
+        if all(abs(at - x) > 1.0 for x in times):
+            times.append(at)
     times = sorted(times)[:6]
     picks = [f'f{min(int(t * FPS), int(length * FPS) - 1):04d}.png' for t in times]
     ims = [Image.open(os.path.join(src, f)).convert('RGB') for f in picks]

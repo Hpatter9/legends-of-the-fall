@@ -74,12 +74,19 @@ def goddess_point(ob, h, share):
 # night; the Summoner names what is looking for a house; the clouds tear open on Voltara.
 # ======================================================================================================================================
 
+# The keep painting made taller with sky (vprep `_keep_tall`): its card placed so the painting itself sits where it did (its foot at
+# z -14.5), and the tower's spire found in the taller picture.
+KEEP_H = 30 * (1536 + 700) / 1024
+KEEP_Z = -14.5 + KEEP_H / 2
+KEEP_TOWER = (0.389, (700 + 0.122 * 1536) / (1536 + 700))
+
+
 def keep(strikes):
     """The keep on its hill (the owner's painting), a dry storm rolling over it: dust driven across, cloud lit from inside; a far fork;
     then the bolt finds the tower again, and the film cuts on it."""
     reset(world_colour=(0.004, 0.004, 0.012), fog=0.003, fog_colour=(0.4, 0.38, 0.6))
-    bd, bm = backdrop('keep', 'last-keep', 30, (0, 34, 8.0), emit=0.32, tint=(0.55, 0.55, 0.95))
-    tower = Vector(on_card(bd, 'last-keep', 0.389, 0.122))
+    bd, bm = backdrop('keep', 'last-keep-tall', 30, (0, 34, KEEP_Z), emit=0.32, tint=(0.55, 0.55, 0.95))
+    tower = Vector(on_card(bd, 'last-keep-tall', *KEEP_TOWER))
     clouds = Sky('sky', 44, 20, (0, 29.5, 33), layers=3, depth=1.4, cover=0.6, seed=2)
     low = volume_box('low', (40, 20, 4), (0, 18, 2), volume_mat('low', 'fog', density=0.08, colour=(0.5, 0.48, 0.65), scale=0.9, rise=0.02))
     far = Bolt('far', (9, 30, 40), (7.5, 31, 12), seed=4, branches=3, width=0.07, energy=40000)
@@ -105,8 +112,8 @@ def tower(strikes):
     """Close on the keep's tower, long lens, the hands shaking: the bolt strikes it again and again, never the rod, sparks pouring off the
     spire; dust driving past."""
     reset(world_colour=(0.004, 0.004, 0.012), fog=0.004, fog_colour=(0.42, 0.4, 0.62))
-    bd, bm = backdrop('keep', 'last-keep', 30, (0, 34, 8.0), emit=0.45, tint=(0.5, 0.52, 0.95))
-    top = Vector(on_card(bd, 'last-keep', 0.389, 0.122))
+    bd, bm = backdrop('keep', 'last-keep-tall', 30, (0, 34, KEEP_Z), emit=0.45, tint=(0.5, 0.52, 0.95))
+    top = Vector(on_card(bd, 'last-keep-tall', *KEEP_TOWER))
     clouds = Sky('sky', 26, 12, (top.x, 31.0, top.z + 8.5), layers=2, depth=1.2, cover=0.62, scale=2.5, seed=5)
     bolts = [Bolt(f'b{i}', (top.x + dx, top.y - 0.6, top.z + 16), (top.x, top.y - 0.35, top.z - 0.1), seed=11 + i * 5, branches=4, width=0.06, energy=90000)
              for i, dx in enumerate((-2.0, 3.0, 0.8))]
