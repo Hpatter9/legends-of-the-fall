@@ -561,10 +561,12 @@ def descent(strikes):
     bm, cl, clock, glass = altar_set(emit=0.08)
     H = 5.5
     fig, fm = figure('voltara', 'voltara', H, (0, 2.0, 12.0), emit=0.6)
-    col = [Bolt(f'col{i}', (dx, 1.6, 22), (dx * 0.15, 0.25, 0.2), seed=90 + i, branches=4 if i == 0 else 2, width=0.022 if i == 0 else 0.01, energy=7000 if i == 0 else 1500) for i, dx in enumerate((0.3, -1.4, 1.6))]
+    # (one column straight down, the stair she comes down, and a thin second strand wound round it)
+    col = [Bolt(f'col{i}', (dx, 1.7, 22), (dx * 0.1, 0.25, 0.2), seed=90 + i, branches=3 if i == 0 else 1, width=0.024 if i == 0 else 0.009, energy=7000 if i == 0 else 1000, jag=0.1 if i == 0 else 0.14) for i, dx in enumerate((0.15, -0.5))]
     sp = Sparks('sp', 70, (0, 0.1, 0.25), speed=4.5, size=0.03, seed=14, up=0.6, gravity=8.0)
     sp2 = Sparks('sp2', 50, (0, 0.1, 0.25), speed=4.0, size=0.025, seed=15, up=0.6, gravity=8.0)
-    back = light('back', kind='AREA', loc=(0, 6, 5), energy=0, colour=(0.6, 0.6, 1.0), size=6, look=(0, 0, 3))
+    back = light('back', kind='AREA', loc=(0, 4, 6), energy=0, colour=(0.6, 0.6, 1.0), size=3, look=(0, 2, 4), shadow=False)
+    back.data.volume_factor = 0.0
     copperL = light('copperL', loc=(-2, -2, 4), energy=0, colour=(1.0, 0.55, 0.3), radius=1.0)
     cam = camera(lens=20, fstop=2.8, focus=7)
 
@@ -581,11 +583,11 @@ def descent(strikes):
             b.set(live * (0.5 + 0.5 * fl) * (1.0 if i == 0 or hash1(int(t * 12) + i, 6) > 0.4 else 0.0), reach=1.0, seed=bolt_seed(t, 14, 90 + i))
         sp.update(t, 0.0)
         sp2.update(t, 0.5)
-        back.data.energy = 20000 * (0.3 + fl) * live
+        back.data.energy = 2500 * (0.3 + fl) * live
         copperL.data.energy = 1000 * step
         glass.update(t, 0.8)
         set_emit(bm, 0.08 + 0.4 * fl)
-        world_flash(fl, 1.0, 4.0)
+        world_flash(fl, 1.0, 1.5)
     return at
 
 
