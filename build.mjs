@@ -47,9 +47,13 @@ for (const d of kingArtDirs)
 // (LONG-ROAD 2: the owner's paintings for the road's map, cut by tools/long-road/pack.py into src/art/long-road/<name>.webp; each found is
 //  served as ui/long-road/<name>.webp and cached, and the map draws it in place of its stand-in (`roadMapRules.ts` `artUrl`))
 const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
-// (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
+// (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|part|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
 // page is told which are in (`__FILMS__`, `eidolonFilmRules.ts`), so a chain's films are added by adding its files)
 const FILMS = existsSync('src/films') ? readdirSync('src/films').filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4)).sort() : [];
+// (FILM-WIRE-2: the rulers' own cuts of the ending, `src/films/ending/the-ending-<ruler>.mp4`: the web build alone, served as
+// films/ending/<name>.mp4 but never listed for offline play (the Iron Stag's `the-ending.mp4`, listed, plays in a cut's place when it cannot
+// be fetched); the store build has none. The page is told which rulers have one (`__ENDING_CUTS__`, `storyFilmRules.ts`))
+const ENDING_CUTS = storeArg !== 'play' && existsSync('src/films/ending') ? readdirSync('src/films/ending').filter((f) => /^the-ending-[a-z_]+\.mp4$/.test(f)).map((f) => f.slice('the-ending-'.length, -4)).sort() : [];
 const options = {
   entryPoints: ['src/main.ts'],
   outfile: `${out}/game.js`,
@@ -67,7 +71,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __FILMS__: JSON.stringify(FILMS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __FILMS__: JSON.stringify(FILMS), __ENDING_CUTS__: JSON.stringify(ENDING_CUTS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -287,6 +291,8 @@ for (const f of FILMS) {
   copyFileSync(`src/films/${f}.mp4`, `${out}/films/${f}.mp4`);
   AUDIO_FILES.push(`films/${f}.mp4`);
 }
+if (ENDING_CUTS.length) mkdirSync(`${out}/films/ending`, { recursive: true });
+for (const r of ENDING_CUTS) copyFileSync(`src/films/ending/the-ending-${r}.mp4`, `${out}/films/ending/the-ending-${r}.mp4`);
 // (CC0-SOUNDS: the recorded cues, cut by tools/cc0-sounds/ into src/sfx/cues/*.opus, served as sfx/cues/<name>.opus and cached with the
 // rest; `cueBank.ts` loads them, and each cue's synthesised voice stands in for any file that cannot load or decode)
 mkdirSync(`${out}/sfx/cues`, { recursive: true });

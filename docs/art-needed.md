@@ -23,7 +23,10 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | INTRO-FILM: the paintings for the game's intro film | 5 (3 prompts) | [intro-film-art-prompts.md](notes/intro-film-art-prompts.md) | `art/intro-film` | The intro, shot in Blender on the owner's paintings: the last keep in three depth layers (today the key art as one flat picture), the king's hands sealing the plea (today the letter alone), and the five heroes from behind on a ridge (today their portraits facing us) |
+| 2 | EIDOLON-FILM, Aurelan: the paintings for Aurelan's films | 6 | [eidolon-film-aurelan-art-prompts.md](notes/eidolon-film-aurelan-art-prompts.md) | `art/eidolon-film-aurelan` | Aurelan's three Blender-shot films: the Rookery's hall at dawn, the Dawn Hill before and after sunrise, Gwen with her lantern, Aurelan walking out of the light, and Kwame on the hillside (re-lit stand-ins from the game's art until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
+| 2 | EIDOLON-FILM, Voltara: the Lightning Heights, her pieces, her descent, Kwame in the storm | 6 (4 prompts) | [eidolon-film-voltara-art-prompts.md](notes/eidolon-film-voltara-art-prompts.md) | `art/eidolon-film` | Voltara's three storm films: the Heights in three depth layers (the crystal cavern stands in), her three pieces painted (modelled in Blender until then), Voltara stepping down a bolt, and Kwame soaked and shield raised (his sunlit portrait stands in) |
+| 2 | EIDOLON-FILM-Vaelkhar: the Chamberlain, Vaelkhar passing, his five pieces | 3 | [eidolon-film-vaelkhar-art-prompts.md](notes/eidolon-film-vaelkhar-art-prompts.md) | `art/eidolon-film` | Vaelkhar's three films: the Guest Wing's Chamberlain (the Lich King's painting stands in), the Dragon King in side view passing behind the fog in the prologue (his standing figure stands in), and his five pieces on the binding's altar (modelled in Blender until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -207,6 +210,78 @@ Cloaks and hair stirred by wind, the first sunlight catching the edges of their 
 Dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no watermark, original
 work. References: src/art/heroes/knight-portrait.webp, samurai-portrait.webp, archer-portrait.webp, paladin-portrait.webp,
 ranger-portrait.webp.
+
+### EIDOLON-FILM, Aurelan (`art/eidolon-film-aurelan`, files under `art-source/eidolon-film/aurelan/`; reasoning and the file table in `docs/notes/eidolon-film-aurelan-art-prompts.md`)
+
+**1. The Rookery's hall at dawn**
+
+```
+Paint the inside of a high gothic hall at dawn for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan),
+upright, 1024 x 1536, opaque. Output art-source/eidolon-film/aurelan/hall.png. The Rookery's great hall seen down its central aisle: tall
+pale-gold stone pillars, a raised altar on wide steps at the far end, above it a great rose window of gold and rose-pink glass with the
+first sunrise blazing through it, long shafts of golden light slanting down from high lancet windows through a fine haze, dust motes
+glittering in the beams, gilded brass rings hanging from the vault, banners of cream and gold with a sun emblem, a polished stone floor
+catching the light. Warm, sacred, reverent and bright: never dark; the shadows warm amber, not black. The lower third calm (the camera
+starts there). Style: the game's hand-painted gothic fantasy, gilded brass and gold trim, rich colour, no text, no logos, no watermark,
+original work. Look at src/art/hall/sanctum.png (the same hall at night, green) and src/art/cine/land-temple.webp for the look.
+```
+
+**2. The Dawn Hill, before sunrise**
+
+```
+Paint a grassy hill an hour before sunrise for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan),
+upright, 1024 x 1536, opaque. Output art-source/eidolon-film/aurelan/hill.png. Seen from partway up the slope: long wind-combed grass in
+the foreground, a worn path winding up to a broad crest with a few old standing stones, and beyond it far hills and a distant castle on a
+ridge. The sky the grey-blue of the hour before dawn, a few clouds, a pale fading moon high on one side, and along the eastern horizon behind
+the crest a band of warm gold where the sun will rise, just beginning to glow. Low mist in the hollows. Leave the crest's middle open (a great
+golden lion will stand there). Style: the game's hand-painted fantasy, soft and luminous, no figures, no text, no logos, no watermark,
+original work. Look at src/art/cine/land-plains.webp (the same land at night) for the look.
+```
+
+**3. The Dawn Hill, the sun up**
+
+```
+Paint the same grassy hill as art-source/eidolon-film/aurelan/hill.png at the moment the sun clears the horizon, for Legends of the Last
+Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), upright, 1024 x 1536, opaque, in the SAME composition so the two can
+be cross-faded. Output art-source/eidolon-film/aurelan/hill-dawn.png. The sun just risen behind the crest, its disc half above the far
+hills, long golden rays spreading up into a sky of gold and rose, the clouds lit pink from below, the grass and stones washed in warm gold
+light with long soft shadows towards the viewer, the mist glowing. Leave the crest's middle open. Style as the first, no figures, no text,
+no logos, no watermark, original work.
+```
+
+**4. Gwen Tallow with her lantern**
+
+```
+Paint Gwen Tallow, the tavern-keeper, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), on a
+1024 x 1024 canvas with a TRANSPARENT background. Output art-source/eidolon-film/aurelan/gwen.png. Half-length, from the waist up, facing
+three-quarters to the viewer: a strong, kind woman in her sixties with a long silver-grey braid, a rust-red dress with rolled sleeves and a
+worn leather apron, as in the reference; she holds up an old tavern lantern of dark iron and brass with glass panes, its candle guttering
+low, and looks at it with tired, wry worry. Lit warm from the lantern and from a window behind her. Style: the game's hand-painted portraits,
+crisp clean edge round the figure, no text, no logos, no watermark, original work. Look at art-source/eidolons/givers/gwen-tallow.png for
+her face, hair and clothes.
+```
+
+**5. Aurelan, the Lion of Dawn, walking out of the light**
+
+```
+Paint Aurelan, the Lion of Dawn, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), on a 1024 x
+1280 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/aurelan/aurelan.png. A huge, regal golden lion striding
+towards the viewer, seen from the front and a little below, head high and calm, mouth closed or just parted, his great mane of living gold
+streaked with rose-pink flame-light, a halo of golden rays behind his head, motes of light falling from him; powerful and gentle, a god of
+dawn rather than a beast. All of him in the picture, paws to halo. Lit from behind by a sunrise (a bright gold rim round him) and softly
+from the front. Style: the game's hand-painted fantasy, rich gold and rose, crisp clean edge round the figure, no text, no logos, no
+watermark, original work. Look at src/art/eidolons/aurelan-figure.webp and src/art/eidolons/aurelan-card.webp for him.
+```
+
+**6. Kwame on the hillside**
+
+```
+Paint Kwame, the knight, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), on a 768 x 1152
+upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/aurelan/kwame.png. Full length, standing on a slope and
+looking up and to one side at something huge and bright, sword lowered, shield on his arm, cape stirring in a dawn wind; the warm gold of a
+sunrise lighting his face and armour from the front, the cool blue of the hour before dawn on his back. His armour, blue and white surcoat
+with a gold cross, red cape and blue shield as in the reference. Style: the game's hand-painted heroes, crisp clean edge round the figure,
+no text, no logos, no watermark, original work. Look at src/art/heroes/knight-portrait.webp for him.
 ```
 
 ### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
@@ -293,6 +368,104 @@ raised and burning, red coat and wide hat whipping in a hot wind, rim-lit orange
 the whole figure inside. Hand-painted dark gothic fantasy, crisp silhouette, no ground, no text. Look at src/art/heroes/wizard.webp for his
 look.
 ```
+
+### EIDOLON-FILM, Voltara (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-voltara-art-prompts.md`)
+
+**1. The Lightning Heights in a storm, in three layers**
+
+```
+Paint the Lightning Heights in a thunderstorm at night for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/eidolon-film), as THREE separate upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them.
+Output art-source/eidolon-film/heights-back.png, heights-mid.png and heights-front.png.
+BACK (opaque, no transparency): a high mountain shelf above a far, tiny gothic keep on its hill; a huge storm sky the colour of a bruise
+(violet, indigo, slate blue), clouds piled and churning, lit from inside in places, one far fork of white lightning; the far ridges
+spiked with tall violet crystals catching the light.
+MID (transparent background): only the middle depth: crags of black wet rock with clusters of tall violet and electric-blue crystals
+growing out of them, faintly glowing from inside, rain-slick, their edges caught by a cold white rim light; nothing behind them.
+FRONT (transparent background): only what is nearest: a lip of black wet rock across the bottom fifth with puddles reflecting violet light,
+two or three big crystal shards at the left and right borders; everything else transparent.
+Style: the game's dark gothic fantasy, hand-painted, rich violet-blue palette with white-hot highlights, clean edges on every cut-out part,
+no rain drawn in (the film adds it), no text, no logos, no watermark, original work. Look at src/art/cine/land-crystal.webp (its crystals)
+and src/art/cine/key-last-keep.webp (the keep and the painting style).
+```
+
+**2. Voltara's three pieces**
+
+```
+Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film) on a 1536 x 512
+canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/voltara-pieces.png.
+LEFT, the Copper Coil: a coil of bright copper wire wound round and round like a wedding band, its two loose ends curling away, a faint
+blue spark crawling on it. MIDDLE, the Stopped Clock-Face: a round face of old white enamel, crazed with fine cracks, black Roman hours,
+in a copper bezel, ONE copper hand stopped a little past the half hour, no other hand. RIGHT, the Storm-Glass: a round-bellied flask of
+blown glass with a long neck, corked and sealed in red wax, a small dark-blue storm swirling inside it with tiny white bolts.
+Seen from a little above, three-quarter view, each lit by cool blue light from above and warm copper light from the front, a soft glow
+where they shine. Hand-painted dark gothic fantasy, crisp clean silhouettes, no ground, no shadows on the ground, no text. Look at
+src/art/eidolons/voltara-figure.webp (her copper) and src/art/relics/copperTorc.webp and src/art/relics/wyrmVial.webp for the relic style.
+```
+
+**3. Voltara stepping down**
+
+```
+Paint Voltara, the Copper Goddess, stepping down out of the storm for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/eidolon-film) on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/voltara-descending.png.
+The same goddess as src/art/eidolons/voltara-figure.webp (copper and brass armour of coils and clockwork, a blue-and-gold mask over her
+eyes, copper hair, a halo of copper rings, blue lightning in glass tubes at her heart), now coming down as if down an invisible stair: one
+foot reaching down, arms lowered and open at her sides, palms down, the storm running off her fingers in small blue arcs; her robes and
+wires streaming upwards with the wind of her descent. Full figure, the whole of her inside the canvas, front view, lit from above by white
+lightning and from below by warm copper light. Hand-painted dark gothic fantasy, crisp clean silhouette, no ground, no text.
+```
+
+**4. Kwame in the storm**
+
+```
+Paint Kwame, the knight, standing in a thunderstorm for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film)
+on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/kwame-storm.png.
+The same knight as src/art/heroes/knight-portrait.webp (dark skin, short twisted hair, silver plate with gold trim, white surcoat with a
+blue cross, red cloak, blue shield with a gold cross, a long sword) soaked by rain, his cloak heavy and dripping, looking up and to the
+right at something huge in the sky, his shield raised above his head against it, sword held low. Full figure, feet at the bottom with a
+little margin, lit cold violet-white from above as by a lightning flash, a thin rim of blue light on his armour. Hand-painted dark gothic
+fantasy, crisp clean silhouette, no rain drawn in, no ground, no text.
+```
+### EIDOLON-FILM-Vaelkhar (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-vaelkhar-art-prompts.md`)
+
+**1. The Chamberlain of the Guest Wing**
+
+Paint the Chamberlain of the Guest Wing, full figure, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film),
+on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/chamberlain.png.
+An undead steward three hundred years at his post: a tall, gaunt skeletal figure in a chamberlain's long tabard of faded violet and
+tarnished gold over a coat of RUSTED chain mail, a ring of heavy keys at his belt, a ledger as long as an arm open across one forearm, the
+other bony hand holding a polishing cloth raised as if polishing something that is not there. A stiff, dignified, slightly absurd bearing,
+chin up, a faint cold violet glow in his eye sockets. Front three-quarter view facing left, feet at the bottom of the canvas with a little
+margin, the whole figure inside the canvas, lit by cold blue moonlight from the upper left and a small warm candle glow from the right.
+Hand-painted dark gothic fantasy, gilded brass and gold trim, crisp clean silhouette, no ground, no shadow on the ground, no text, no logos,
+no watermark, original work. Look at src/art/cine/foe-lichKing.webp for the painting style and src/art/cine/foe-skeleton.webp for the
+undead's look.
+
+**2. Vaelkhar passing through the fog**
+
+Paint Vaelkhar the Dragon King seen from the side, moving, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/eidolon-film), on a 1536 x 1024 landscape canvas with a TRANSPARENT background. Output art-source/eidolon-film/vaelkhar-passing.png.
+The same black dragon as the reference: black scales with violet light glowing through the cracks between them, great curved black horns,
+a golden spiked crown, a halo of violet fire above his head, burning gold eyes. Here he is walking slowly from right to left in full side
+profile, head turned a little towards the viewer, wings half-furled and raised over his back, long tail trailing out of the right edge,
+huge and heavy. Lit only from behind by a deep violet glow, so he is mostly a dark shape with a violet rim along his back, horns and wing
+edges, his eyes and crown catching gold. Hand-painted dark gothic fantasy, clean silhouette, no ground, no background, no sun, no text, no
+logos, no watermark, original work. Look at src/art/eidolons/vaelkhar-figure.webp and src/art/eidolons/vaelkhar-card.webp and match them.
+
+**3. Vaelkhar's five pieces**
+
+Paint five objects as one sprite strip for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film), on a 2560 x 512
+canvas with a TRANSPARENT background, five cells of 512 x 512 side by side, one object centred in each with a margin. Output
+art-source/eidolon-film/vaelkhar-pieces.png.
+1. The Black Scale: one dragon's scale as broad as a shield, a domed teardrop of glossy black horn with a ridge down it, violet light
+   showing through fine cracks across it.
+2. The Unanswered Letter: a folded letter of old cream paper sealed with a blob of violet wax, addressed in a very large, elegant hand.
+3. The Crown-Tine: one long golden spike of a dragon's crown, gently curved like a horn, a banded collar at its root with a small violet gem.
+4. The Violet Seal: a disc of violet sealing wax the size of a coaster, a dragon's crest pressed into it, cracked through the middle.
+5. The Open Ledger: a page torn from an old ledger, its left edge ragged, rows of handwriting and one large final line.
+Each seen from slightly above, lit by a cool violet light from the left and a warm candle light from the right. Hand-painted dark gothic
+fantasy, gilded gold detail, clean edges, no text that can be read, no logos, no watermark, original work. Look at
+src/art/eidolons/vaelkhar-figure.webp for his colours and src/art/gear/gear-128.webp for the game's painted objects.
 
 ### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)
 

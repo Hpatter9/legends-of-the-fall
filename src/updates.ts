@@ -27,6 +27,42 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.786.0',
+    date: '2026-12-17',
+    title: 'Vaelkhar\'s films',
+    notes: ['Vaelkhar\'s chain opens with a film: the Guest\'s Things, left behind in the keep.', 'The Guest Wing gets its own film: the chamberlain, the last door, and a letter sealed in violet wax.', 'Binding the Dragon King plays his film: stained glass going dark, the altar ringed in violet fire, and his eyes opening.'],
+  },
+  {
+    version: '0.785.0',
+    date: '2026-12-17',
+    title: 'The story in films',
+    notes: ['Each army\'s warlord now strides in with a film of their own the first time you face them.', 'Breaking an army plays its fall: nine films, one for each army.', 'Your keep\'s growth is marked with a film at each new stage, and setting out on the Long Road has one too.', 'Beat all nine armies to see the ending, in your own ruler\'s cut.', 'Every film can be skipped and plays once; with reduced motion you get a card to watch it when you like.'],
+  },
+  {
+    version: '0.784.0',
+    date: '2026-12-17',
+    title: 'Aurelan\'s films',
+    notes: ['Aurelan\'s chain now plays three short films before its cards: Gwen Tallow\'s late dawn, the trial on the Dawn Hill, and his binding.', 'His are all warm gold light: god-rays through the hall, a sun rising behind the Lion, and the Sun-Crown, lantern and Dawn-Thread modelled in full.', 'Skip ends a film at once; with reduced motion the card shows first, with a Watch row to play it.'],
+  },
+  {
+    version: '0.783.0',
+    date: '2026-12-17',
+    title: 'Voltara\'s films',
+    notes: ['Voltara\'s chain now plays three short films before its cards: the dry storm over the keep, her trial on the Lightning Heights, and her binding.', 'Each film cuts on a lightning strike, in a violet storm all her own, with her copper coil, enamel clock and storm-glass modelled in full.', 'Skip ends a film at once; with reduced motion the card shows first, with a Watch row to play it.'],
+  },
+  {
+    version: '0.782.0',
+    date: '2026-12-17',
+    title: 'Askel\'s films',
+    notes: ['Askel\'s quest now has its own films: the Hearth Below, the Kennel Fires and the binding, rendered from the game\'s paintings.', 'Each plays before its card, with Skip; Reduce motion shows the card with a Watch button. The Pact Gallery can replay the binding.'],
+  },
+  {
+    version: '0.781.0',
+    date: '2026-12-17',
+    title: 'The Dragon King returns',
+    notes: ['Vaelkhar\'s quest is back: once the other five Eidolons are bound, the sixth alcove cracks with violet light.', 'Find his five pieces, face his trial and bind the Dragon King. A save that already holds him keeps him.'],
+  },
+  {
     version: '0.780.0',
     date: '2026-12-17',
     title: 'The map unrolled',

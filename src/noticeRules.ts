@@ -28,7 +28,11 @@ export type Notice =
   // (LONG-ROAD 3: a relic given as the camp opened, a Unique's feat (Gravesong for an old save): its reveal, one card at a time)
   | { kind: 'relics' }
   // (LONG-ROAD 5: the waystones a run passed without stopping, and what each paid: one card at the camp for them all)
-  | { kind: 'waystones'; pays: WaystonePay[] };
+  | { kind: 'waystones'; pays: WaystonePay[] }
+  // (FILM-WIRE-2: the keep rose a stage: its film, then the Castle's map where the film ends, before the building's card)
+  | { kind: 'keepFilm'; stage: number }
+  // (FILM-WIRE-2: a save already past all nine armies when the ending came: its card, with Watch, once)
+  | { kind: 'ending' };
 
 /** Where the notices are kept on the device. */
 export const NOTICE_KEY = 'legends.notices';
@@ -101,6 +105,20 @@ export function oweRoad(q: Notice[]): Notice[] {
   return q;
 }
 
+/** FILM-WIRE-2: owe the keep's film for the stage it rose to (a later stage owed replaces an earlier one not yet shown). */
+export function oweKeepFilm(q: Notice[], stage: number): Notice[] {
+  const i = q.findIndex((n) => n.kind === 'keepFilm');
+  if (i >= 0) q.splice(i, 1);
+  q.push({ kind: 'keepFilm', stage });
+  return q;
+}
+
+/** FILM-WIRE-2: owe the ending's card to a save already past all nine armies, once. */
+export function oweEnding(q: Notice[]): Notice[] {
+  if (!q.some((n) => n.kind === 'ending')) q.push({ kind: 'ending' });
+  return q;
+}
+
 /** LONG-ROAD 3: owe the reveal of the relics given as the camp opened (`reliquaryView.ts` `revealRelics` shows every one unseen), once. */
 export function oweRelics(q: Notice[]): Notice[] {
   if (!q.some((n) => n.kind === 'relics')) q.push({ kind: 'relics' });
@@ -116,15 +134,15 @@ export function oweWaystone(q: Notice[], pay: WaystonePay): Notice[] {
   return q;
 }
 
-/** The order they are shown in: a gate's card first (what a building opened), then the road's opening, the waystones passed, a relic's
+/** The order they are shown in: the keep's film first (FILM-WIRE-2: the building's card follows it over the map), the ending's card, a gate's card (what a building opened), then the road's opening, the waystones passed, a relic's
  *  reveal, the spells, then the buildings finished. */
-const RANK: Readonly<Record<Notice['kind'], number>> = { gate: 0, road: 1, waystones: 2, relics: 3, spells: 4, built: 5 };
+const RANK: Readonly<Record<Notice['kind'], number>> = { keepFilm: -2, ending: -1, gate: 0, road: 1, waystones: 2, relics: 3, spells: 4, built: 5 };
 /** The next notice to show, or undefined. */
 export const nextNotice = (q: readonly Notice[]): Notice | undefined => [...q].sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
 
 /** The same notice (for taking one shown off the queue). */
 export const sameNotice = (a: Notice, b: Notice): boolean =>
-  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
+  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || a.kind === 'keepFilm' || a.kind === 'ending' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
 
 /** The queue less one notice. */
 export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
@@ -167,6 +185,8 @@ function saneNotice(v: unknown): v is Notice {
   if (n.kind === 'spells') return Array.isArray(n.tiers) && n.tiers.every((t) => t && typeof t.tier === 'number' && Array.isArray(t.spells) && t.spells.every((s: unknown) => typeof s === 'string'));
   if (n.kind === 'built') return typeof n.site === 'string' && typeof n.level === 'number';
   if (n.kind === 'gate') return typeof n.feature === 'string';
+  if (n.kind === 'keepFilm') return typeof n.stage === 'number';
+  if (n.kind === 'ending') return true;
   if (n.kind === 'road' || n.kind === 'relics') return true;
   if (n.kind === 'waystones') return Array.isArray(n.pays) && n.pays.length > 0 && n.pays.every((p: unknown) => !!p && typeof p === 'object' && typeof (p as WaystonePay).n === 'number' && !!(p as WaystonePay).reward && typeof (p as WaystonePay).reward === 'object');
   return false;

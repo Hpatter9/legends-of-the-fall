@@ -90,6 +90,7 @@ export const FOE_EMIT: Readonly<Record<string, { kind: EmitKind; at: readonly [n
   summon_sentry: { kind: 'muzzle', at: [33, 53], frame: 1 },
   shaman_king: { kind: 'staffTip', at: [40, 42], frame: 3 },
   eidolon_voltara: { kind: 'hand', at: [55, 112], frame: 3 },
+  eidolon_vaelkhar: { kind: 'mouth', at: [52, 62], frame: 3 },
 };
 
 /** ULTIMATES: where an ultimate's own show leaves its caster, where that is not where its shot or cast leaves: the Queen Dragoon's
