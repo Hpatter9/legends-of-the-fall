@@ -63,6 +63,17 @@ def thin(end=60.0):
 
 # ---- fire as volumes ------------------------------------------------------------------------------------------------------------------
 
+def lit_raven_mat(name='raven'):
+    """The kit's raven feathers, a shade less black and glossier, so a rim light behind a raven draws its wings' edges and its feathers."""
+    m = raven_mat(name)
+    p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (0.03, 0.03, 0.036, 1)
+    p.inputs['Roughness'].default_value = 0.32
+    p.inputs['Specular IOR Level'].default_value = 0.85
+    p.inputs['Coat Weight'].default_value = 0.6
+    return m
+
+
 def flame_volume(name, scale=2.0, density=4.0, emission=14.0, reach=1.0, hot=(1.0, 0.55, 0.12), cool=(0.6, 0.08, 0.01)):
     """A tall flame for a box (the kit's `volume_mat` fire stays low in its box, a bed of coals): tongues licking up the whole box, the
     noise stretched upwards so they read as flames, hot and dense at the foot, thinning to wisps at the top. `reach` (0 to 1): how high
@@ -382,7 +393,9 @@ def plea():
     light('moon', kind='AREA', loc=(-3, 4, 5), energy=110, colour=(0.45, 0.5, 0.8), size=5, look=(0, 0.5, 0), volume=0.0)
     wisp = volume_box('wisp', (0.8, 0.8, 2.5), (1.43, 1.29, 2.6), volume_mat('wisp', 'smoke', density=0.35, colour=(0.4, 0.35, 0.32), scale=3.0, rise=0.4))
     emb = Embers('emb', 18, (1.2, 1.1, 1.3), (1.7, 1.5, 2.8), size=0.006, colour=(1.0, 0.45, 0.1), strength=12, speed=0.25, seed=9)
-    raven = Raven('raven', size=3.0, mat=raven_mat(), rate=2.6, phase=0.4)
+    raven = Raven('raven', size=2.2, mat=lit_raven_mat(), rate=2.6, phase=0.4)
+    # (a candle-warm rim from behind the raven, so its wings' edges and feathers read against the dark)
+    light('rim', kind='AREA', loc=(0.6, 5.5, 4.6), energy=1700, colour=(1.0, 0.62, 0.3), size=2.0, look=(0, -1.5, 2.6), volume=0.0)
     cam = camera(lens=34, fstop=1.6, focus=3.0)
     secs = LENGTHS['plea']
     TAKE = 2.15
@@ -393,7 +406,7 @@ def plea():
             k = ease(seg(t, 0.9, TAKE))
             return Vector(lerpv((-6.0, 5.0, 4.5), (0.0, 0.35, 0.75), k)), Vector((6.0, -4.6, -3.8 * (1 - k) - 0.2))
         k = seg(t, TAKE, secs)
-        return Vector(lerpv((0.0, 0.35, 0.75), (0.6, -3.4, 3.6), k * (0.6 + 0.4 * k))), Vector((0.6, -3.8, 2.0 + 2.5 * k))
+        return Vector(lerpv((0.0, 0.35, 0.75), (2.4, -1.2, 4.3), k * (0.6 + 0.4 * k))), Vector((2.4, -1.6, 2.0 + 1.5 * k))
 
     def at(t):
         k = ease(t / secs)
@@ -406,7 +419,7 @@ def plea():
         if t < 0.9:
             raven.root.scale = (0, 0, 0)
         else:
-            raven.root.scale = (3.0, 3.0, 3.0)
+            raven.root.scale = (2.2, 2.2, 2.2)
             p, d = path(t)
             flare = math.exp(-((t - TAKE) / 0.3) ** 2)
             raven.place(p, d, t, glide=0.5 * (1 - flare) if t < TAKE else 0.0, bank=0.25 * math.sin(t * 2), pitch=0.6 * flare)
@@ -427,10 +440,12 @@ def ravens():
     thin(80.0)
     relief('sky', 'highlands-sky', (0.0, 0.0, 0.0), lens=26, emit=1.5, tint=(0.9, 0.84, 0.92), lift=0.2, cover=2.3)
     light('dawn', kind='SUN', energy=2.5, colour=(1.0, 0.72, 0.55), look=(0, -1, -0.3), loc=(0, 50, 10), volume=0.0)
-    light('back', kind='AREA', loc=(0, -6, 2), energy=1600, colour=(0.75, 0.8, 1.0), size=8, look=(0, 6, 1), volume=0.0)
+    light('back', kind='AREA', loc=(0, -6, 2), energy=500, colour=(0.75, 0.8, 1.0), size=8, look=(0, 6, 1), volume=0.0)
     clouds = [volume_box(f'cloud{i}', (80, 6, 5), (0, y, z), volume_mat(f'cloud{i}', 'fog', density=d, colour=(0.75, 0.68, 0.72), scale=0.5, rise=0.02))
               for i, (y, z, d) in enumerate([(14, 7, 0.05), (28, 13, 0.06), (48, 22, 0.05)])]
-    mat = raven_mat()
+    light('rimL', kind='AREA', loc=(-6, 30, 14), energy=1500, colour=(0.82, 0.86, 0.95), size=20, look=(0, 0, 0), volume=0.0)
+    light('rimR', kind='AREA', loc=(8, 26, 4), energy=950, colour=(0.95, 0.8, 0.7), size=16, look=(0, 0, 0.5), volume=0.0)
+    mat = lit_raven_mat()
     flock = []
     for i in range(30):
         h = lambda k: hash1(i, 40 + k)
@@ -438,8 +453,8 @@ def ravens():
         start = Vector((lerp(-1.4, 1.4, h(1)) * 1.6, lerp(-3.5, -1.5, h(2)), lerp(-1.0, 0.8, h(3)) + (0.3 if near else -0.8)))
         if near:
             # (the near ones pass the lens by an arm's length, either side)
-            start.x = (0.2 + 0.35 * h(1)) * (1 if i % 2 else -1)
-            start.z = lerp(-0.35, 0.25, h(3))
+            start.x = (0.45 + 0.35 * h(1)) * (1 if i % 2 else -1)
+            start.z = lerp(0.15, 0.55, h(3)) * (1 if i % 3 else -1)
         to = Vector((lerp(-30, 30, (i + 0.5 * h(4)) / 30), 55 + 15 * h(5), lerp(8, 30, h(6))))
         delay = (0.08 * i if near else 0.2 + 0.11 * i) * (0.7 + 0.6 * h(7))
         flock.append((Raven(f'r{i}', size=1.0, mat=mat, rate=lerp(2.4, 3.2, h(9)), phase=h(10) * 6), start, to, delay, lerp(7, 9, h(11)),
@@ -482,20 +497,33 @@ def ridge(beat=None):
     """Dawn on a ridge above the realm: the five heroes who answered side by side, each lit (the sun behind them, warm, and the sky's cool
     light on their faces), their cloaks and capes in the wind, the sun breaking through the mist in beams. `beat` None: the wide shot,
     pushing slowly in; else one hero's beat, close on its face or weapon."""
-    reset(world_colour=(0.03, 0.022, 0.02), fog=0.0012, fog_colour=(0.95, 0.75, 0.6), fog_aniso=0.65)
+    close = beat is not None
+    # (the close beats graded as the warlords are: no haze over the heroes, deep blacks, the sky darker behind them)
+    reset(world_colour=(0.004, 0.003, 0.003) if close else (0.03, 0.022, 0.02), fog=0.00015 if close else 0.0012,
+          fog_colour=(0.95, 0.75, 0.6), fog_aniso=0.65)
     thin(70.0)
-    relief('sky', 'highlands-sky', (0, -7.0, -0.6), lens=24, emit=1.0, tint=(1.05, 0.9, 0.82), lift=0.18, scale=0.9)
+    relief('sky', 'highlands-sky', (0, -7.0, -0.6), lens=24, emit=0.55 if close else 1.0, tint=(1.0, 0.8, 0.68) if close else (1.05, 0.9, 0.82),
+           lift=0.18, scale=0.9)
     rough_ground('ridge', dark_ground('ridge', (0.07, 0.05, 0.032)), w=50, d=44, res=70, amp=0.2, seed=4, loc=(0, 10, -1.6))
     figs = []
     for i, (name, x, y, h, hues, areas, focus, glint) in enumerate(HEROES):
         key = 'hero-' + name
-        figs.append(Figure(name, key, h, (x, y, -1.62), emit=0.42, mask=cloth_mask(key, hues, areas), pin=0.18, amp=0.09, rate=0.5,
+        figs.append(Figure(name, key, h, (x, y, -1.62), emit=0.16 if close else 0.42, mask=cloth_mask(key, hues, areas), pin=0.18, amp=0.09, rate=0.5,
                            breath=0.005, seed=hash1(i, 3) * 6))
-    light('sun', kind='AREA', loc=(0, 20, 3.5), energy=16000, colour=(1.0, 0.68, 0.4), size=12, look=(0, 8, 0), volume=0.0)
-    light('key', kind='AREA', loc=(-4, 1.0, 2.5), energy=2600, colour=(1.0, 0.82, 0.68), size=8, look=(0, 9, 0.2), volume=0.0)
-    light('sky', kind='AREA', loc=(5, 2.0, 4.0), energy=1300, colour=(0.6, 0.7, 1.0), size=10, look=(0, 9, 0), volume=0.0)
-    light('beams', kind='SPOT', loc=(1.5, 30, 6.0), energy=60000, colour=(1.0, 0.72, 0.45), radius=1.5, spot=40, look=(0, 0, -1.5), volume=0.6)
-    mist = volume_box('mist', (34, 12, 2.5), (0, 16, -1.3), volume_mat('mist', 'fog', density=0.05, colour=(0.95, 0.8, 0.65), scale=1.0, rise=0.03))
+    if close:
+        # (a warm dawn key from the side the camera stands off to, low; a gold rim from behind; a whisper of cool fill)
+        hx = HEROES[beat][1]
+        side = (-1) ** beat
+        light('key', kind='AREA', loc=(hx + side * 3.2, 6.2, 1.6), energy=2400, colour=(1.0, 0.72, 0.45), size=2.5, look=(hx, 9.2, 0.8), volume=0.0)
+        light('rim', kind='AREA', loc=(hx - side * 1.5, 12.0, 2.6), energy=5000, colour=(1.0, 0.68, 0.28), size=2.0, look=(hx, 9.2, 1.0), volume=0.0)
+        light('fill', kind='AREA', loc=(hx - side * 3.0, 4.0, 1.0), energy=180, colour=(0.55, 0.62, 0.9), size=4, look=(hx, 9.2, 0.6), volume=0.0)
+    else:
+        light('sun', kind='AREA', loc=(0, 20, 3.5), energy=16000, colour=(1.0, 0.68, 0.4), size=12, look=(0, 8, 0), volume=0.0)
+        light('key', kind='AREA', loc=(-4, 1.0, 2.5), energy=2600, colour=(1.0, 0.82, 0.68), size=8, look=(0, 9, 0.2), volume=0.0)
+        light('sky', kind='AREA', loc=(5, 2.0, 4.0), energy=1300, colour=(0.6, 0.7, 1.0), size=10, look=(0, 9, 0), volume=0.0)
+        light('beams', kind='SPOT', loc=(1.5, 30, 6.0), energy=60000, colour=(1.0, 0.72, 0.45), radius=1.5, spot=40, look=(0, 0, -1.5), volume=0.6)
+    # (the mist far behind them)
+    mist = volume_box('mist', (34, 12, 2.5), (0, 16 if not close else 24, -1.3), volume_mat('mist', 'fog', density=0.05, colour=(0.95, 0.8, 0.65), scale=1.0, rise=0.03))
     dust = Embers('dust', 80, (-6, 3, -1.6), (6, 12, 3), size=0.016, colour=(1.0, 0.82, 0.55), strength=6, speed=0.12, seed=11)
     glints = [Glint(f'g{i}', 0.5, g[7][2], 14.0) for i, g in enumerate(HEROES)]
     cam = camera(lens=24, fstop=2.8, focus=16)
