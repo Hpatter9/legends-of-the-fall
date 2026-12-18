@@ -13,6 +13,8 @@ export interface RoadMeta {
   paid: number;
   /** Its opening has been owed to the player (QUIET-NOTICES), so it is told once. */
   told?: boolean;
+  /** FILM-WIRE-2: the road's film has had its turn, at the first set-out (`storyFilmRules.ts` `roadFilm`), so it plays once. */
+  filmed?: boolean;
   /** LONG-ROAD 2: the waystones' prizes given (`roadPrizes.ts` `prizeKey`), each once, ever. */
   got?: string[];
   /** ROAD-BOONS: the Boons found on the road's mid-bosses (`roadBoons.ts`), for the codex's Boons. */
@@ -26,6 +28,6 @@ export function readRoad(raw: unknown): RoadMeta | undefined {
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
   const got = Array.isArray(r.got) ? [...new Set(r.got.filter((g): g is string => typeof g === 'string' && /^[a-z]+:\w+$/.test(g)))] : [];
   const boons = Array.isArray(r.boons) ? [...new Set(r.boons.filter((g): g is string => typeof g === 'string' && /^\w+$/.test(g)))] : [];
-  const out: RoadMeta = { best: n(r.best), paid: n(r.paid), ...(r.told === true ? { told: true } : {}), ...(got.length ? { got } : {}), ...(boons.length ? { boons } : {}) };
-  return out.best || out.paid || out.told || out.got || out.boons ? out : undefined;
+  const out: RoadMeta = { best: n(r.best), paid: n(r.paid), ...(r.told === true ? { told: true } : {}), ...(r.filmed === true ? { filmed: true } : {}), ...(got.length ? { got } : {}), ...(boons.length ? { boons } : {}) };
+  return out.best || out.paid || out.told || out.filmed || out.got || out.boons ? out : undefined;
 }

@@ -942,11 +942,13 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   and at dusk, the wall's runs and spurs, the gate, the outskirts, the plots and the town): rendered from code by
   `tools/keep-map/blender/build.py` (`--dusk` for the dusk set), given its painterly finish by `post.py` and packed by `pack.py`. See
   `docs/notes/keep-map-2.md` and `docs/notes/keep-map-3.md`.
-- **The Eidolon chains' films** (EIDOLON-FILM and EIDOLON-FILM-WIRE, `src/films/*.mp4`): short films staged and rendered in Blender by
-  `tools/eidolon-film/` round the game's own paintings (the Eidolons, the Sanctum, the lands, the foes, the gear the pieces are drawn from),
-  graded and captioned by its `post.py`. Their sound is the game's own: the music *Emotional Piano Loop* by Extenz, *Battle March* (OpenGameArt.org)
-  and *Soliloquy* by Matthew Pablo, as credited under the music above, and the CC0 sound effects of CC0-SOUNDS. See
-  `docs/notes/eidolon-film.md` and `docs/notes/eidolon-film-wire.md`.
+- **The game's films** (EIDOLON-FILM, EIDOLON-FILM-WIRE and FILM-WIRE-2, `src/films/*.mp4` and `src/films/ending/*.mp4`): short films staged
+  and rendered in Blender by `tools/eidolon-film/` and the kits built on it (`tools/warlord-films-1/` to `3/`, `tools/army-broken-films/`,
+  `tools/keep-grows-films/`, `tools/ending-road-films/`, `tools/intro-film/`) round the game's own paintings (the Eidolons, the Sanctum, the
+  lands, the foes, the rulers, the war table and its pieces, the keep, the gear the pieces are drawn from), graded and captioned by their
+  `post.py`. Their sound is the game's own: its original music (EPIC-MUSIC), the music *Emotional Piano Loop* by Extenz, *Battle March*
+  (OpenGameArt.org) and *Soliloquy* by Matthew Pablo, as credited under the music above, and the CC0 sound effects of CC0-SOUNDS. See
+  `docs/notes/eidolon-film.md`, `docs/notes/eidolon-film-wire.md` and `docs/notes/film-wire-2.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

@@ -18,11 +18,20 @@ import { trialOfBattle, trialOfChainId } from './sim/eidolonTrials';
 export const FILM_PARTS = ['prologue', 'part', 'trial', 'binding'] as const;
 export type FilmPart = (typeof FILM_PARTS)[number];
 
-/** A film: its chain, which of the three, and where the page fetches it. */
+/** A film: its name (its file's, without `.mp4`), where the page fetches it, and for an Eidolon chain's, its chain and which of its films
+ *  it is. FILM-WIRE-2: any film in `src/films/` plays by its name (`storyFilmRules.ts`); a film may name another to play in its place
+ *  when it cannot be fetched (`fallback`: a ruler's cut of the ending, fetched when due, falls back to the Iron Stag's, kept offline). */
 export interface Film {
-  chain: string;
-  part: FilmPart;
+  name: string;
   url: string;
+  chain?: string;
+  part?: FilmPart;
+  fallback?: Film;
+}
+
+/** A film by its file's name, whatever it is, if its file is among `have`. */
+export function filmNamed(name: string, have: readonly string[] = FILMS_HAD): Film | undefined {
+  return have.includes(name) ? { name, url: `films/${name}.mp4` } : undefined;
 }
 
 /** The films the build found in `src/films/` (their names without `.mp4`): none outside a build (the tests). */
@@ -34,7 +43,7 @@ export const filmName = (chain: string, part: FilmPart): string => `${chain}-${p
 /** A chain's film, if its file is among `have`. */
 export function filmOf(chain: string, part: FilmPart, have: readonly string[] = FILMS_HAD): Film | undefined {
   const name = filmName(chain, part);
-  return have.includes(name) ? { chain, part, url: `films/${name}.mp4` } : undefined;
+  return have.includes(name) ? { name, chain, part, url: `films/${name}.mp4` } : undefined;
 }
 
 /** The battle a chain's battle film plays before: the part film before its battle part (its first, should it ever have more), the trial
@@ -72,10 +81,16 @@ export const FILM_START_MS = 6000;
 /** The longest a film is let run past its own length before the page ends it (a video that stalls part way). */
 export const FILM_SLACK_MS = 4000;
 
+/** FILM-WIRE-2: how long a film with a fallback (a ruler's cut, fetched when due and not kept offline) is waited for before its fallback
+ *  (kept offline) is fetched in its place. */
+export const FILM_CUT_WAIT_MS = 8000;
+
 /** When a playing film is given up on: its length known, `FILM_SLACK_MS` past it; before that, `FILM_START_MS` from the start with
- *  nothing shown. Times in ms from the start of its playing. */
-export function filmDeadline(started: boolean, lengthS: number): number {
-  return started && Number.isFinite(lengthS) && lengthS > 0 ? lengthS * 1000 + FILM_SLACK_MS : FILM_START_MS;
+ *  nothing shown (and `FILM_CUT_WAIT_MS` more for a film with a fallback, which may be fetched first). Times in ms from the start of its
+ *  playing. */
+export function filmDeadline(started: boolean, lengthS: number, hasFallback = false): number {
+  if (started && Number.isFinite(lengthS) && lengthS > 0) return lengthS * 1000 + FILM_SLACK_MS;
+  return FILM_START_MS + (hasFallback ? FILM_CUT_WAIT_MS : 0);
 }
 
 /** Every film a chain written so far could have, by name: what `src/films/` may hold. */
