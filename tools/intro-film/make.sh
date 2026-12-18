@@ -9,6 +9,8 @@ set -e
 cd "$(dirname "$0")/../.."
 export VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/opt/lavapipe/lvp_icd.json}"
 export SAMPLES="${SAMPLES:-4}"
+# (the volumes on their fine grid: crisp flame and smoke, docs/notes/intro-film-v2.md)
+export VTILE="${VTILE:-2}"
 TAG="${TAG:-intro}"
 FRAMES_DIR="out/intro-film/frames-$TAG"
 OUT=docs/samples/intro-film
@@ -29,11 +31,12 @@ worker() {
   done
 }
 
-worker ruins,keep,table,lichKing,demonLord,orcWarlord a &
-worker plea,ravens,heroes,title b &
+worker siege,table,lichKing,demonLord,orcWarlord,plea a &
+worker ravens,heroes,beats,title b &
 wait
 rendered=$(date +%s)
-python3 tools/intro-film/post.py intro "$FRAMES_DIR" out/intro-film "$TAG"
+# (finished by the Eidolon films' own post.py, with this film's script and only the MP4)
+FILM_SCRIPT=tools/intro-film/script.py ENCODINGS=mp4 python3 tools/eidolon-film/post.py intro "$FRAMES_DIR" out/intro-film "$TAG"
 cp "out/intro-film/$TAG.mp4" "$OUT/"
 echo "$TAG: rendered in $((rendered - start)) s, finished in $(( $(date +%s) - rendered )) s"
 python3 tools/intro-film/sheet.py out/intro-film "$OUT" "$TAG"

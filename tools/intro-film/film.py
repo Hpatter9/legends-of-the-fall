@@ -1,11 +1,16 @@
-"""INTRO-FILM (docs/notes/intro-film.md): the game's intro, shot in Blender on the EIDOLON-FILM stage (`tools/eidolon-film/stage.py`,
-used as it is) with the owner's paintings: the fallen realm, the last keep standing alone, the dark closing in on the war table, the
-armies' lords, the king's plea, the ravens flying out with it, the heroes who answer, and the title.
+"""INTRO-FILM (docs/notes/intro-film.md, its second cut docs/notes/intro-film-v2.md): the game's intro, shot in Blender on the
+EIDOLON-FILM stage (`tools/eidolon-film/stage.py` and `props.py`, used as they are) with the owner's paintings: the last keep under siege,
+the nine armies closing on the war table, three of their warlords, the king's plea taken by a raven, the ravens flying out to every land,
+the five heroes who answer at dawn, and the title.
+
+The second cut's places are paintings given depth (`layers.py`), so the camera moves through them; its warlords and heroes are paintings
+that move (`sway.py`): cloaks and capes in the wind, breath, glints in their eyes and on their weapons; its fires are real volumes.
 
 Run (tools/intro-film/make.sh does all of it):
   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json python3 tools/intro-film/film.py intro <out dir>
-    FRAMES=0,30,60 only those frames; STEP=6 every sixth; SHOTS=keep,ravens only those shots; W=360 H=640 a small look; RESUME=1 keeps
-    the frames already rendered; CHUNK=60 stops after sixty frames (code 3), so the software driver never runs long in one process
+    FRAMES=0,30,60 only those frames; STEP=6 every sixth; SHOTS=siege,ravens only those shots (lichKing for a lord, beats for the five
+    beats); W=180 H=320 a small look; RESUME=1 keeps the frames already rendered; CHUNK=60 stops after sixty frames (code 3), so the
+    software driver never runs long in one process; VTILE=2 the volumes' fine grid (as the film is rendered)
 The frames land in <out dir>/intro/f0000.png ... (numbered through the whole film, whichever shots are rendered).
 """
 import math, os, sys
@@ -13,29 +18,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'eidolon-film'))
 sys.path.insert(0, HERE)
 import bpy
-from stage import (FPS, Embers, Fire, aim, camera, card_mat, clamp, crack_mat, ease, tick_cracks, flicker, lerp, lerpv, light, plane, render_frame, reset, seg,
-                   set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble)
+from mathutils import Vector
+from stage import (FPS, Embers, Fire, aim, camera, card_mat, dark_ground, ease, face_camera, flicker, glow_mat, hash1, lerp, lerpv,
+                   light, plane, render_frame, reset, seg, set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble)
 from prep import art, size
 from props import Ash, Raven, broken_column, dark_map_mat, raven_mat, rough_ground, tick_dark
+from layers import relief
+from sway import Figure, Glint, cloth_mask
+from script import SHOTS as LENGTHS
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
 
 
-# ---- placing paintings (as the Eidolon films do) --------------------------------------------------------------------------------------
+# ---- placing paintings ----------------------------------------------------------------------------------------------------------------
 
-def backdrop(name, key, w, loc, emit=0.45, tint=(1, 1, 1)):
-    """A painting far back, filling the frame behind everything (a card, lit a little by the scene and mostly by itself)."""
+def figure(name, key, h, loc, emit=0.35, face=0.0):
+    """A cut-out painting standing still in the scene, `h` tall, its feet at `loc`."""
     iw, ih = size(key)
-    m, _ = card_mat(name, art(key), emit=emit, alpha=False, tint=tint)
-    ob = plane(name, w, w * ih / iw, m)
-    ob.location = loc
-    return ob, m
-
-
-def figure(name, key, h, loc, emit=0.35, face=0.0, tint=(1, 1, 1)):
-    """A cut-out painting standing in the scene, `h` tall, its feet at `loc`."""
-    iw, ih = size(key)
-    m, _ = card_mat(name, art(key), emit=emit, alpha=True, rough=0.7, tint=tint)
+    m, _ = card_mat(name, art(key), emit=emit, alpha=True, rough=0.7)
     ob = plane(name, h * iw / ih, h, m)
     ob.location = (loc[0], loc[1], loc[2] + h / 2)
     ob.rotation_euler = (0, 0, face)
@@ -43,7 +43,7 @@ def figure(name, key, h, loc, emit=0.35, face=0.0, tint=(1, 1, 1)):
 
 
 def flat(name, key, w, loc, emit=0.3, alpha=True, rot=0.0):
-    """A painting lying flat (the table, the map, the letter), `w` wide, its top edge away from the camera."""
+    """A painting lying flat (the table, the letter), `w` wide, its top edge away from the camera."""
     iw, ih = size(key)
     m, _ = card_mat(name, art(key), emit=emit, alpha=alpha, rough=0.75)
     ob = plane(name, w, w * ih / iw, m)
@@ -52,333 +52,539 @@ def flat(name, key, w, loc, emit=0.3, alpha=True, rot=0.0):
     return ob, m
 
 
-def face_camera(ob, cam):
-    """Turn a standing card about its upright to face the camera (a piece on the table seen from a moving camera)."""
-    d = cam.location - ob.location
-    ob.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
+def shake(t, amount):
+    return Vector((wobble(t, 3.0, 2.5) * amount, 0.0, wobble(t, 7.0, 2.2) * amount))
 
 
-def floor(name, mat, w=60, d=80, z=-4.5, y=20):
-    ob = plane(name, w, d, mat)
-    ob.rotation_euler = (math.radians(-90), 0, 0)
-    ob.location = (0, y, z)
-    return ob
+def thin(end=60.0):
+    """The volumes' depth for a shot: a near shot's fires sampled finely over a short reach, a wide one's over a long."""
+    bpy.context.scene.eevee.volumetric_end = end
 
 
-def dark_ground(name, colour):
-    """Ground that stays dark under a light grazing it from behind: rough, with no shine and only a whisper of bump (a fine bump on a
-    shiny ground sparkles at four samples a pixel)."""
-    m = stone_mat(name, colour, rough=1.0, bump=0.08)
-    m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.0
+# ---- fire as volumes ------------------------------------------------------------------------------------------------------------------
+
+def flame_volume(name, scale=2.0, density=4.0, emission=14.0, reach=1.0, hot=(1.0, 0.55, 0.12), cool=(0.6, 0.08, 0.01)):
+    """A tall flame for a box (the kit's `volume_mat` fire stays low in its box, a bed of coals): tongues licking up the whole box, the
+    noise stretched upwards so they read as flames, hot and dense at the foot, thinning to wisps at the top. `reach` (0 to 1): how high
+    the tongues get. Animated as the kit's volumes are (`tick_volume`)."""
+    m = volume_mat(name, 'fire', density=density, scale=scale, emission=emission, rise=1.6, hot=hot, cool=cool)
+    nt = m.node_tree
+    # (the noise stretched up: tall tongues, not round puffs)
+    nt.nodes['flow'].inputs['Scale'].default_value = (1.0, 1.0, 0.45)
+    # (the flame's body: in from the box's sides, thinning upwards only gently; the tongues pushed up through it)
+    sep = next(n for n in nt.nodes if n.type == 'SEPXYZ')
+    for n in nt.nodes:
+        if n.type == 'MATH' and n.operation == 'POWER' and n.inputs[1].default_value == 1.6:
+            n.inputs[1].default_value = 0.55 / max(0.2, reach)
+        if n.type == 'MATH' and n.operation == 'SUBTRACT' and n.use_clamp and abs(n.inputs[1].default_value - 0.95) < 1e-6:
+            n.inputs[1].default_value = 0.78
     return m
 
 
-def shake(t, amount):
-    return (wobble(t, 3.0, 2.5) * amount, 0.0, wobble(t, 7.0, 2.2) * amount)
+class Blaze:
+    """A fire as a real volume: a box of flame `w` wide and `h` tall standing at `loc`, its smoke rising out of it in a taller box, its
+    light flickering (a strong light, so it lights the ground and faces round it but never the fog: `volume=0`). Inside the volume, crossed
+    flame cards (`cards`, the kit's `Fire`, without its own light) give its tongues a crisp edge that a volume alone cannot."""
+
+    def __init__(self, name, loc, w=1.5, h=2.5, energy=1500, smoke=0.5, colour=(1.0, 0.5, 0.18), hot=(1.0, 0.55, 0.12),
+                 cool=(0.6, 0.08, 0.01), seed=0.0, emission=6.0, density=1.0, cards=3):
+        x, y, z = loc
+        self.fire = volume_box(name, (w, w * 0.8, h), (x, y, z + h / 2),
+                               flame_volume(name, scale=3.2 / max(0.4, w), density=4.0 * density, emission=emission * 2.0, hot=hot,
+                                            cool=cool))
+        self.smoke = None
+        if smoke > 0:
+            self.smoke = volume_box(name + 's', (w * 1.8, w * 1.6, h * 3.0), (x, y + 0.2, z + h * 0.8 + h * 1.5),
+                                    volume_mat(name + 's', 'smoke', density=smoke, colour=(0.08, 0.065, 0.06), scale=1.6 / max(0.4, w), rise=0.8))
+        self.light = light(name + 'L', loc=(x, y - 0.3 * w, z + h * 0.45), energy=energy, colour=colour, radius=w * 0.4, volume=0.0)
+        self.seed = seed
+        self.cards = None
+        if cards:
+            self.cards = Fire(name + 'c', (x, y, z), w=w * 0.75, h=h * 0.8, cards=cards, energy=0, seed=seed * 3.1, strength=2.5)
+
+    def update(self, t, scale=1.0):
+        tick_volume(self.fire.data.materials[0], t + self.seed, churn=0.9)
+        if self.smoke:
+            tick_volume(self.smoke.data.materials[0], t + self.seed, drift=(0.15, 0))
+        s = max(0.0, scale)
+        self.fire.scale = (1, 1, s) if s > 0.01 else (0, 0, 0)
+        flicker(self.light, t, 0.3, 1.6, self.seed + 1, s)
+        if self.cards:
+            self.cards.update(t, scale=s, rise=1.8)
 
 
-# ---- 1. the fallen realm --------------------------------------------------------------------------------------------------------------
+class Missile:
+    """A burning missile flung over the walls: a ball of flame (a small volume) on an arc from `a` to `b` between `t0` and `t1`, a trail of
+    sparks behind it, and a burst of light where it lands."""
 
-def ruins(t, sc):
-    """(4.5 s) The fallen realm at dusk: the camera craning down through a ruined hall of the old kings, past broken columns, fires
-    burning in the rubble, smoke rolling up and ash falling."""
-    reset(world_colour=(0.012, 0.006, 0.004), fog=0.003, fog_colour=(0.7, 0.42, 0.28))
-    backdrop('ruins', 'ruins', 32, (0, 34, 7.0), emit=0.5, tint=(1.0, 0.82, 0.7))
-    fl = floor('floor', crack_mat('floor', colour=(0.014, 0.011, 0.009), scale=1.4, glow=(1.0, 0.3, 0.04), seam=0.03, rough=0.9))
-    tick_cracks(fl.data.materials[0], 1.0, reach=14.0, bright=1.2)
-    fl.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.0
-    # (one broken column close on the left and a fallen drum at the right, both near the lens and soft in its focus: dark shapes with
-    #  the fires' light on their edges, framing the ruined hall)
-    stone = stone_mat('col', (0.035, 0.03, 0.026), rough=0.8, bump=0.15)
-    stone.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.2
-    c1 = broken_column('c1', stone, r=0.95, h=8.0, seed=1)
-    c1.location = (-2.9, 3.2, -4.5)
-    c3 = broken_column('c3', stone, r=0.9, h=3.0, seed=3)
-    c3.rotation_euler = (math.radians(88), 0, math.radians(-25))
-    c3.location = (2.4, 2.6, -3.7)
-    fires = [Fire(f'f{i}', (x, y, -4.5), w=w, h=w * 1.6, cards=3, energy=e, seed=i * 2.3)
-             for i, (x, y, w, e) in enumerate([(-0.6, 9.5, 3.2, 2600), (3.6, 14, 3.8, 2800), (-4.4, 15, 3.0, 2000), (1.8, 20, 2.6, 1400)])]
-    smoke = volume_box('smoke', (18, 12, 14), (0, 16, 3), volume_mat('smoke', 'smoke', density=0.1, colour=(0.16, 0.12, 0.1), scale=1.3, rise=0.5))
-    light('key', kind='AREA', loc=(0.5, 6.0, -1.0), energy=700, colour=(1.0, 0.45, 0.18), size=3, look=(-2.9, 3.2, -1.0))
-    ash = Ash('ash', 110, (-5, -1, -4.5), (5, 12, 5), size=0.035, hot=0.3, seed=1)
-    emb = Embers('emb', 60, (-5, 2, -4.5), (6, 18, 6), size=0.03, colour=(1.0, 0.34, 0.05), strength=14, speed=0.7, seed=4)
-    light('dusk', kind='AREA', loc=(0, 26, 10), energy=6000, colour=(1.0, 0.45, 0.25), size=14, look=(0, 0, -4))
-    cam = camera(lens=22, fstop=2.2, focus=10)
+    def __init__(self, name, a, b, t0, t1, peak=4.0, size=0.7, seed=0):
+        self.a, self.b, self.t0, self.t1, self.peak = Vector(a), Vector(b), t0, t1, peak
+        self.head = volume_box(name, (size, size, size), a, volume_mat(name, 'fire', density=2.0, scale=3.0, emission=9.0, rise=2.5, taper=False))
+        mat = glow_mat(name + 'trail', (1.0, 0.42, 0.08), 18.0)
+        me = bpy.data.meshes.new(name + 't')
+        me.from_pydata([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], [],
+                       [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)])
+        me.materials.append(mat)
+        self.trail = []
+        for i in range(26):
+            ob = bpy.data.objects.new(f'{name}t{i}', me)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.visible_shadow = False
+            self.trail.append(ob)
+        self.size, self.seed = size, seed
+        self.glow = light(name + 'L', loc=a, energy=0, colour=(1.0, 0.5, 0.15), radius=0.5, volume=0.0)
+        self.burst = light(name + 'B', loc=b, energy=0, colour=(1.0, 0.45, 0.12), radius=4.0, volume=0.0)
+
+    def pos(self, k):
+        p = self.a.lerp(self.b, k)
+        p.z += self.peak * 4 * k * (1 - k)
+        return p
+
+    def update(self, t):
+        k = (t - self.t0) / (self.t1 - self.t0)
+        on = 0.0 <= k <= 1.0
+        tick_volume(self.head.data.materials[0], t, churn=1.4)
+        if on:
+            self.head.location = self.pos(k)
+            self.head.scale = (1, 1, 1)
+            self.glow.location = self.head.location
+            self.glow.data.energy = 300
+        else:
+            self.head.scale = (0, 0, 0)
+            self.glow.data.energy = 0
+        for i, ob in enumerate(self.trail):
+            kk = k - (i + 1) * 0.012
+            if on and kk >= 0:
+                p = self.pos(kk)
+                j = Vector((hash1(i, self.seed) - 0.5, hash1(i, self.seed + 1) - 0.5, hash1(i, self.seed + 2) - 0.5)) * 0.25 * i / 26
+                ob.location = p + j
+                r = self.size * 0.12 * (1 - i / 26)
+                ob.scale = (r, r, r)
+            else:
+                ob.scale = (0, 0, 0)
+        # (the burst where it lands, a flash fading quickly)
+        self.burst.data.energy = 15000 * math.exp(-(t - self.t1) / 0.18) if t >= self.t1 else 0
+
+
+# ---- 1. the keep's last light ---------------------------------------------------------------------------------------------------------
+
+def siege():
+    """Black, thunder: lightning shows the last keep on its crag under siege for a heartbeat; then the camera pushes through drifting smoke
+    past burning rubble towards it, burning missiles arcing in over its walls, ash in the air, its beacon flickering."""
+    reset(world_colour=(0.003, 0.003, 0.006), fog=0.0012, fog_colour=(0.45, 0.42, 0.55))
+    thin(70.0)
+    rel, rm = relief('keep', 'keep', (0.0, 0.0, 0.0), lens=30, emit=0.42, tint=(0.9, 0.88, 0.98))
+    rough_ground('ground', dark_ground('ground', (0.014, 0.012, 0.011)), w=24, d=10, res=60, amp=0.25, seed=5, loc=(0, 3.5, -2.45))
+    stone = stone_mat('col', (0.035, 0.03, 0.026), rough=0.85, bump=0.15)
+    c1 = broken_column('c1', stone, r=0.55, h=4.2, seed=2)
+    c1.location = (-1.55, 5.0, -2.5)
+    c2 = broken_column('c2', stone, r=0.5, h=1.6, seed=5)
+    c2.rotation_euler = (math.radians(84), 0, math.radians(30))
+    c2.location = (2.2, 5.2, -2.1)
+    fires = [Blaze('fa', (1.15, 6.4, -2.45), w=1.3, h=2.0, energy=900, smoke=0.6, seed=0.0),
+             Blaze('fb', (-0.9, 7.6, -2.45), w=1.0, h=1.6, energy=600, smoke=0.5, seed=2.0),
+             Blaze('beacon', (-2.5, 32.5, 10.6), w=0.9, h=1.4, energy=0, smoke=0.0, seed=4.0, emission=10.0)]
+    beacon = light('beaconL', loc=(-2.5, 31.5, 11.4), energy=350, colour=(1.0, 0.55, 0.2), radius=1.0, volume=0.0)
+    smoke = volume_box('smoke', (12, 5, 5), (0, 3.2, -0.5), volume_mat('smoke', 'smoke', density=0.12, colour=(0.16, 0.14, 0.14), scale=1.0, rise=0.25))
+    mist = volume_box('mist', (40, 14, 6), (0, 26, 1.5), volume_mat('mist', 'fog', density=0.05, colour=(0.5, 0.5, 0.6), scale=0.8, rise=0.04))
+    sky = light('flash', kind='AREA', loc=(-2, 50, 30), energy=0, colour=(0.75, 0.8, 1.0), size=30, look=(0, 0, 0), volume=0.0)
+    missiles = [Missile('m0', (6.0, 10.0, -1.0), (-1.4, 31.0, 6.5), 1.1, 2.6, peak=6.0, seed=1),
+                Missile('m1', (-7.0, 14.0, 0.0), (-3.4, 31.5, 7.8), 2.0, 3.4, peak=5.0, seed=2),
+                Missile('m2', (5.0, 18.0, 2.0), (-2.0, 32.0, 9.0), 3.1, 4.3, peak=4.0, seed=3)]
+    ash = Ash('ash', 120, (-3, 0.5, -2.4), (3, 9, 3), size=0.03, hot=0.35, seed=1)
+    emb = Embers('emb', 70, (-3, 4, -2.4), (4, 9, 3), size=0.03, colour=(1.0, 0.38, 0.06), strength=16, speed=0.8, seed=4)
+    cam = camera(lens=30, fstop=2.8, focus=12)
+    secs = LENGTHS['siege']
 
     def at(t):
-        k = ease(t / 4.5)
-        aim(cam, lerpv((-1.6, -6.5, 1.4), (0.6, -3.2, -2.1), k), lerpv((0.0, 30, 3.5), (0.0, 30, 4.0), k))
-        cam.data.dof.focus_distance = lerp(12, 9.5, k)
-        for i, f in enumerate(fires):
-            f.update(t + i * 0.7, rise=1.8)
-        tick_volume(smoke.data.materials[0], t)
-        ash.update(t, wind=(0.6, 0), fall=0.7)
-        emb.update(t, density=0.7)
-    return at, 4.5
+        k = ease(t / secs)
+        aim(cam, Vector(lerpv((0.3, -1.4, -0.9), (-0.7, 4.0, 0.3), k)) + shake(t, 0.03), lerpv((-0.6, 40, 1.5), (-2.3, 32, 6.2), ease(seg(t, 0.6, secs))))
+        cam.data.dof.focus_distance = (Vector((-2.4, 32, 7.5)) - cam.location).length
+        # (black, then lightning twice: the keep shown for a heartbeat; then the fires take over)
+        f = max(0.0, 1 - abs(t - 0.35) / 0.07) + 0.7 * max(0.0, 1 - abs(t - 0.55) / 0.05) + 0.5 * max(0.0, 1 - abs(t - 3.9) / 0.06)
+        sky.data.energy = 140000 * f
+        up = ease(seg(t, 0.6, 1.6))
+        set_emit(rm, 0.06 + 0.52 * up + 1.2 * f)
+        for i, b in enumerate(fires):
+            b.update(t, scale=up if i < 2 else 1.0)
+        flicker(beacon, t, 0.3, 2.0, 4.0, 0.3 + 0.7 * up)
+        tick_volume(smoke.data.materials[0], t, drift=(0.2, 0.3))
+        tick_volume(mist.data.materials[0], t, drift=(0.1, 0))
+        for m in missiles:
+            m.update(t)
+        ash.update(t, wind=(0.5, 0), fall=0.6)
+        emb.update(t, density=0.8 * up, wind=(0.3, 0))
+    return at
 
 
-# ---- 2. the last keep -----------------------------------------------------------------------------------------------------------------
-
-def keep(t, sc):
-    """(5 s) The last keep on its crag under a burning sky, mist in the valley, a few ravens circling its towers; lightning breaks behind
-    it as the camera pushes in and up."""
-    reset(world_colour=(0.004, 0.004, 0.008), fog=0.0015, fog_colour=(0.5, 0.45, 0.55))
-    bd, bm = backdrop('keep', 'keep', 34, (0, 30, 9.0), emit=0.5)
-    mist = volume_box('mist', (30, 16, 4), (0, 18, -1.5), volume_mat('mist', 'fog', density=0.14, colour=(0.55, 0.55, 0.65), scale=1.2, rise=0.05))
-    mist2 = volume_box('mist2', (30, 8, 3), (0, 6, -3.5), volume_mat('mist2', 'fog', density=0.1, colour=(0.5, 0.5, 0.6), scale=1.6, rise=0.04))
-    emb = Embers('emb', 40, (-4, -2, -4), (4, 10, 6), size=0.025, colour=(1.0, 0.4, 0.08), strength=12, speed=0.5, seed=6)
-    sky = light('flash', kind='AREA', loc=(-2, 22, 26), energy=0, colour=(0.75, 0.8, 1.0), size=20, look=(0, 0, 8))
-    torch = light('torch', loc=(-1.5, 26, 20), energy=1200, colour=(1.0, 0.55, 0.2), radius=2.0)
-    mat = raven_mat()
-    ravens = [Raven(f'r{i}', size=1.3, mat=mat, rate=2.2 + 0.3 * i, phase=i * 1.7) for i in range(3)]
-    cam = camera(lens=30, fstop=4.0, focus=30)
-
-    def at(t):
-        k = ease(t / 5.0)
-        aim(cam, lerpv((0.2, -9.0, 1.0), (-0.4, -3.0, 3.6), k), lerpv((-0.3, 30, 11.0), (-1.0, 30, 15.0), k))
-        # (lightning: two quick strokes, the painting lit with it)
-        f = max(0.0, 1 - abs(t - 2.55) / 0.08) + 0.6 * max(0.0, 1 - abs(t - 2.8) / 0.06)
-        sky.data.energy = 90000 * f
-        set_emit(bm, 0.5 + 0.9 * f)
-        flicker(torch, t, 0.3, 1.0, 4.0)
-        tick_volume(mist.data.materials[0], t, drift=(0.08, 0))
-        tick_volume(mist2.data.materials[0], t, drift=(-0.1, 0))
-        emb.update(t, density=0.6)
-        for i, r in enumerate(ravens):
-            a = t * (0.5 + 0.12 * i) + i * 2.1
-            rad = 2.2 + 0.8 * i
-            loc = (-1.5 + math.cos(a) * rad, 27.5 + math.sin(a) * rad * 0.6, 22.5 + i * 0.9 + 0.3 * math.sin(a * 2))
-            r.place(loc, (-math.sin(a), math.cos(a) * 0.6, 0.0), t, glide=0.5 + 0.4 * math.sin(a), bank=0.5)
-    return at, 5.0
-
-
-# ---- 3. the war table: the dark closing in --------------------------------------------------------------------------------------------
+# ---- 2. the war table: the nine armies close in ---------------------------------------------------------------------------------------
 
 ARMIES = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems']
 
 
-def table(t, sc):
-    """(5.5 s) The war table by candlelight: the map of the realm, the keep's piece at its heart, and the nine armies' pieces closing in
-    on it while the dark spreads over the map from its edges, a rim of embers burning before it; the camera sinking towards the keep."""
-    reset(world_colour=(0.004, 0.003, 0.002), fog=0.02, fog_colour=(0.6, 0.45, 0.3))
-    tw = 10.0
-    tb, _ = flat('table', 'table', tw, (0, 2.0, 0.0), emit=0.08, alpha=False)
-    mw = 4.4
+def table():
+    """Low at the war table's edge between candles: the nine armies' pieces slide in across the map towards the keep at its heart, each
+    with a lurch, the dark spreading over the land behind them; the last slams down beside the keep, the table shakes and a candle
+    gutters out."""
+    reset(world_colour=(0.003, 0.0025, 0.002), fog=0.03, fog_colour=(0.6, 0.45, 0.3))
+    thin(14.0)
+    flat('table', 'table', 10.0, (0, 2.0, 0.0), emit=0.06, alpha=False)
     iw, ih = size('map')
-    mp = plane('map', mw, mw * ih / iw, dark_map_mat('map', art('map'), aspect=mw / (mw * ih / iw), emit=0.25))
+    mp = plane('map', 4.4, 4.4 * ih / iw, dark_map_mat('map', art('map'), aspect=iw / ih, emit=0.22))
     mp.rotation_euler = (math.radians(-90), 0, 0)
     mp.location = (0, 2.0, 0.01)
     base, _ = figure('base', 'keep-base', 0.55, (0, 2.0, 0.0), emit=0.3)
     kp, km = figure('keepPiece', 'keep-piece', 1.25, (0, 2.0, 0.26), emit=0.4)
     pieces = []
-    angles = [-20, 12, 38, 64, 90, 116, 142, 168, 200]
+    angles = [-25, 205, 12, 168, 40, 140, 66, 114, 250]
     for i, (name, a) in enumerate(zip(ARMIES, angles)):
-        ob, m = figure(f'army{i}', f'army-{name}', 0.72, (0, 0, 0.0), emit=0.32)
+        ob, m = figure(f'army{i}', f'army-{name}', 0.72, (0, 0, 0.0), emit=0.3)
         pieces.append((ob, math.radians(a), i))
-    candle, _ = figure('candle', 'candle', 1.15, (-2.4, 0.2, 0.0), emit=0.25)
-    flame = Fire('flame', (-2.47, 0.2, 1.08), w=0.16, h=0.36, cards=2, energy=260, colour=(1.0, 0.6, 0.25), seed=3.0, strength=3.0)
-    light('candle2', loc=(3.2, 1.0, 1.6), energy=160, colour=(1.0, 0.55, 0.25), radius=0.3)
-    light('moon', kind='AREA', loc=(0, 8, 6), energy=120, colour=(0.45, 0.5, 0.8), size=6, look=(0, 2, 0))
-    emb = Embers('emb', 40, (-2.2, -0.5, 0.0), (2.2, 5.0, 1.6), size=0.008, colour=(1.0, 0.35, 0.05), strength=12, speed=0.15, seed=8)
-    haze = volume_box('haze', (8, 8, 2.5), (0, 2.5, 1.0), volume_mat('haze', 'smoke', density=0.05, colour=(0.3, 0.25, 0.2), scale=1.4, rise=0.08))
-    cam = camera(lens=30, fstop=1.6, focus=6)
+    candles = []
+    for i, (x, y, h) in enumerate([(-0.95, -0.9, 0.95), (1.2, -0.2, 1.15), (-1.9, 3.8, 1.25)]):
+        c, _ = figure(f'candle{i}', 'candle', h, (x, y, 0.0), emit=0.25)
+        fl = Fire(f'flame{i}', (x - 0.06 * h, y, h * 0.94), w=0.14 * h, h=0.32 * h, cards=2, energy=90 * h, colour=(1.0, 0.6, 0.25),
+                  seed=3.0 + i, strength=3.0)
+        candles.append((c, fl))
+    light('moon', kind='AREA', loc=(0, 8, 6), energy=90, colour=(0.45, 0.5, 0.8), size=6, look=(0, 2, 0), volume=0.0)
+    dust = volume_box('dust', (1.6, 1.6, 0.8), (0.0, 1.2, 0.35), volume_mat('dust', 'smoke', density=0.0, colour=(0.5, 0.42, 0.34), scale=4.0, rise=0.3))
+    haze = volume_box('haze', (8, 8, 2.0), (0, 2.5, 0.9), volume_mat('haze', 'smoke', density=0.04, colour=(0.3, 0.25, 0.2), scale=1.4, rise=0.08))
+    emb = Embers('emb', 50, (-2.2, -0.5, 0.0), (2.2, 5.0, 1.4), size=0.007, colour=(1.0, 0.35, 0.05), strength=12, speed=0.15, seed=8)
+    cam = camera(lens=19, fstop=1.8, focus=3.2)
+    secs = LENGTHS['table']
+    SLAM = secs - 0.95
 
     def at(t):
-        k = ease(t / 5.5)
-        aim(cam, lerpv((0.4, -5.2, 3.5), (1.0, -2.3, 1.05), k), lerpv((0.0, 1.8, 0.2), (0.0, 2.2, 0.62), k))
+        k = ease(t / secs)
+        jolt = math.exp(-(t - SLAM) / 0.12) if t >= SLAM else 0.0
+        aim(cam, Vector(lerpv((0.15, -2.4, 0.5), (0.1, -1.0, 0.4), k)) + shake(t * 3, 0.05 * jolt), lerpv((0.0, 2.6, 0.45), (0.0, 2.1, 0.62), k))
         cam.data.dof.focus_distance = (cam.location - kp.location).length
-        tick_dark(mp.data.materials[0], lerp(0.62, 0.2, ease(seg(t, 0.2, 5.5))))
+        tick_dark(mp.data.materials[0], lerp(0.75, 0.2, ease(seg(t, 0.1, SLAM + 0.2))))
         for ob, a, i in pieces:
-            # (each piece slides in on its own beat, a little after the one before)
-            s = ease(seg(t, 0.2 + 0.25 * (i % 4), 4.0 + 0.2 * (i % 3)))
-            rx, ry = lerp(1.95, 0.95, s), lerp(3.2, 1.2, s)
-            ob.location = (math.cos(a) * rx, 2.0 + math.sin(a) * ry, 0.36)
+            # (each piece in on its own beat, sliding with a lurch; the last up in the air and slammed down at the keep's foot)
+            if i == 8:
+                s1 = ease(seg(t, SLAM - 0.45, SLAM))
+                r = lerp(1.4, 0.75, s1)
+                z = 0.36 + 0.8 * (1 - s1) ** 2
+            else:
+                t0 = 0.15 + 0.3 * i
+                s1 = ease(seg(t, t0, t0 + 0.7))
+                s1 = s1 + 0.05 * math.sin(seg(t, t0, t0 + 0.7) * math.pi * 3) * (1 - s1)
+                r = lerp(2.4, 0.85 + 0.12 * (i % 2), s1)
+                z = 0.36
+            ob.location = (math.cos(a) * r, 2.0 + math.sin(a) * r * 1.2, z)
             face_camera(ob, cam)
         face_camera(kp, cam)
         face_camera(base, cam)
-        face_camera(candle, cam)
-        flame.update(t, rise=1.2)
+        for i, (c, fl) in enumerate(candles):
+            face_camera(c, cam)
+            gutter = 1.0 - (ease(seg(t, SLAM + 0.1, SLAM + 0.55)) if i == 0 else 0.0)
+            fl.update(t, scale=max(0.0, gutter), rise=1.2)
+        dm = dust.data.materials[0]
+        dm.node_tree.nodes['thick'].inputs[1].default_value = 3.0 * 1.6 * jolt
+        tick_volume(dm, t, rise=0.6)
         tick_volume(haze.data.materials[0], t)
         emb.update(t, density=0.6)
-    return at, 5.5
+    return at
 
 
-# ---- 4. the armies' lords: three quick cuts --------------------------------------------------------------------------------------------
+# ---- 3-5. the warlords ----------------------------------------------------------------------------------------------------------------
 
-def lord(land, foe, rim, key, fires=(), ash=False, mist=(0.4, 0.5, 0.45), seed=0):
-    """One of the armies' lords striding out of the haze in its own land, lit from behind, the camera low and pushing in (1.75 s)."""
-    def shot(t, sc):
-        reset(world_colour=(0.004, 0.003, 0.003), fog=0.0015, fog_colour=mist)
-        backdrop(land, land, 36, (0, 28, 9.0), emit=0.38, tint=(0.85, 0.8, 0.8))
-        rough_ground('ground', dark_ground('ground', (0.012, 0.01, 0.009)), w=40, d=40, res=50, amp=0.35, seed=seed,
-                     loc=(0, 14, -4.7))
-        fig, fm = figure('lord', foe, 7.2, (0, 8.0, -4.5), emit=0.3)
-        back = light('rim', kind='AREA', loc=(0, 10.0, 2.5), energy=2600, colour=rim, size=4, look=(0, 7, -1), volume=0.2)
-        light('key', kind='AREA', loc=(-3, 1.0, -1.0), energy=500, colour=key, size=4, look=(0, 8, -1), volume=0.1)
-        fs = [Fire(f'f{i}', (x, y, -4.6), w=w, h=w * 1.6, cards=3, energy=1800, seed=seed + i * 2.1) for i, (x, y, w) in enumerate(fires)]
-        emb = (Ash('ash', 70, (-5, 0, -4.5), (5, 10, 5), size=0.035, hot=0.4, seed=seed) if ash else
-               Embers('emb', 60, (-5, 0, -4.5), (5, 12, 5), size=0.03, colour=(1.0, 0.35, 0.05), strength=14, speed=0.9, seed=seed))
-        cam = camera(lens=21, fstop=2.0, focus=10)
+LORDS = {
+    # land, cloth (hues, areas), eyes, the weapon's glint (from, to), the lights' colours, fires behind, ash or embers, the haze's colour
+    'lichKing': dict(land='graveyard', hues=[(170, 215, 40, 30)], areas=[(0.45, 0.8, 0.4, 0.25)], eyes=[(0.48, 0.095), (0.525, 0.095)],
+                     blade=((0.83, 0.12), (0.83, 0.04)), rim=(0.3, 1.0, 0.55), key=(0.5, 0.55, 0.8), eye=(0.4, 1.0, 0.6),
+                     fires=[], ash=True, mist=(0.4, 0.55, 0.5), flame=(0.83, 0.05), seed=1),
+    'demonLord': dict(land='volcano', hues=[(245, 12, 110, 40)], areas=[(0.12, 0.25, 0.14, 0.22), (0.88, 0.22, 0.14, 0.22)],
+                      eyes=[(0.488, 0.098), (0.528, 0.098)], blade=((0.3, 0.47), (0.68, 0.88)), rim=(1.0, 0.3, 0.06), key=(1.0, 0.5, 0.3),
+                      eye=(1.0, 0.45, 0.1), fires=[(-4.0, 13, 3.0), (3.8, 12, 3.4), (0.6, 16, 2.6)], ash=False, mist=(0.6, 0.3, 0.2), seed=2),
+    'orcWarlord': dict(land='warcamp', hues=[(245, 12, 110, 40)], areas=[(0.12, 0.55, 0.12, 0.35)], eyes=[(0.5, 0.108), (0.56, 0.108)],
+                       blade=((0.8, 0.58), (0.93, 0.86)), rim=(1.0, 0.5, 0.15), key=(0.9, 0.55, 0.35), eye=(1.0, 0.3, 0.1),
+                       fires=[(-3.8, 11, 2.6), (4.4, 13, 3.0)], ash=False, mist=(0.55, 0.4, 0.3), seed=3),
+}
+
+
+def lord(name):
+    """One of the armies' warlords in its own land, cut in hard: the camera snaps in from its waist to its face, its cloak and banners
+    swaying, its breath, a light in its eyes, a glint running along its weapon; fire and smoke behind it, embers past the lens."""
+    L = LORDS[name]
+
+    def shot():
+        secs = LENGTHS['lord_' + name]
+        reset(world_colour=(0.004, 0.003, 0.003), fog=0.0012, fog_colour=L['mist'])
+        thin(50.0)
+        relief('land', L['land'], (0.0, -1.6, -3.3), lens=24, emit=0.36, tint=(0.82, 0.78, 0.78), scale=1.7, lift=0.32)
+        rough_ground('ground', dark_ground('ground', (0.012, 0.01, 0.009)), w=40, d=26, res=50, amp=0.35, seed=L['seed'], loc=(0, 12, -4.7))
+        key = 'foe-' + name
+        fig = Figure('lord', key, 7.2, (0, 8.0, -4.55), emit=0.3, mask=cloth_mask(key, L['hues'], L['areas']), pin=0.22, amp=0.16,
+                     rate=0.55, breath=0.006, seed=L['seed'])
+        back = light('rim', kind='AREA', loc=(0, 10.5, 2.5), energy=3000, colour=L['rim'], size=4, look=(0, 7, -1), volume=0.0)
+        light('key', kind='AREA', loc=(-3, 2.0, -0.5), energy=650, colour=L['key'], size=4, look=(0, 8, -1), volume=0.0)
+        fs = [Blaze(f'f{i}', (x, y, -4.6), w=w * 0.7, h=w * 1.4, energy=2200, smoke=0.5, seed=L['seed'] + i * 2.1)
+              for i, (x, y, w) in enumerate(L['fires'])]
+        smoke = volume_box('smoke', (20, 8, 10), (0, 13, 0), volume_mat('smoke', 'smoke', density=0.07, colour=(0.12, 0.1, 0.09), scale=0.9, rise=0.35))
+        if L.get('flame'):
+            p = fig.at(*L['flame'])
+            fs.append(Blaze('staff', (p.x, p.y + 0.05, p.z - 0.35), w=0.45, h=0.9, energy=500, smoke=0.0, colour=(0.4, 0.7, 1.0),
+                            hot=(0.55, 0.85, 1.0), cool=(0.05, 0.2, 0.9), emission=9.0))
+        eyes = [Glint(f'eye{i}', 0.32, L['eye'], 16.0) for i in range(len(L['eyes']))]
+        blade = Glint('blade', 1.1, (1.0, 0.92, 0.8), 14.0)
+        near = (Ash('ash', 60, (-1.6, 1.0, -3.8), (1.6, 3.5, -1.0), size=0.018, hot=0.5, seed=L['seed']) if L['ash'] else
+                Embers('emb', 50, (-1.8, 1.0, -4.0), (1.8, 4.0, -0.5), size=0.012, colour=(1.0, 0.32, 0.04), strength=7, speed=0.9, seed=L['seed']))
+        far = Embers('far', 70, (-5, 5, -4.5), (5, 14, 4), size=0.035, colour=(1.0, 0.35, 0.05), strength=14, speed=0.9, seed=L['seed'] + 5)
+        cam = camera(lens=20, fstop=2.0, focus=9.6)
+        face = fig.at(0.5, 0.11)
 
         def at(t):
-            k = ease(t / 1.75)
-            s = shake(t + seed, 0.04 * (1 - k))
-            aim(cam, (s[0], lerp(-3.4, -1.2, k), -3.55 + s[2]), (0, 8, lerp(-0.4, 0.4, k)))
-            # (the lord strides out of the haze towards the lens)
-            fig.location.y = lerp(9.0, 7.2, k)
-            cam.data.dof.focus_distance = fig.location.y - cam.location.y
-            set_emit(fm, lerp(0.15, 0.34, k))
-            back.data.energy = 2600 * (1 + 0.12 * wobble(t, 2 + seed))
+            # (the snap: most of the way in the first third of a second, then a slow creep)
+            k = 0.85 * (1 - math.exp(-t / 0.16)) + 0.15 * (t / secs)
+            cam.data.lens = lerp(20, 58, k)
+            aim(cam, Vector((0.0, -1.6, -3.3)) + shake(t + L['seed'], 0.05 * math.exp(-t / 0.25)),
+                lerpv((0, 8, -0.6), (face.x, face.y, face.z - 0.25), k))
+            cam.data.dof.focus_distance = fig.ob.location.y - cam.location.y
+            fig.update(t + L['seed'] * 3)
+            back.data.energy = 3000 * (1 + 0.12 * wobble(t, 2 + L['seed']))
             for i, f in enumerate(fs):
                 f.update(t + i)
-            if ash:
-                emb.update(t, wind=(0.4, 0), fall=0.6)
+            tick_volume(smoke.data.materials[0], t, drift=(0.3, 0))
+            for g, (u, v) in zip(eyes, L['eyes']):
+                g.update(fig.at(u, v) - Vector((0, 0.06, 0)), 0.55 + 0.45 * ease(seg(t, 0.15, 0.5)) * (0.8 + 0.2 * math.sin(t * 9)), cam)
+            a, b = L['blade']
+            kk = seg(t, 0.25, secs - 0.1)
+            blade.update(fig.at(lerp(a[0], b[0], kk), lerp(a[1], b[1], kk)) - Vector((0, 0.08, 0)), math.sin(math.pi * kk), cam)
+            if L['ash']:
+                near.update(t, wind=(0.6, -0.4), fall=0.9)
             else:
-                emb.update(t, density=0.8)
-        return at, 1.75
-    shot.__name__ = 'lord_' + foe
+                near.update(t, density=0.9, wind=(0.6, -0.4))
+            far.update(t, density=0.8)
+        return at
+    shot.__name__ = 'lord_' + name
     return shot
 
 
-lich = lord('graveyard', 'foe-lichKing', (0.3, 1.0, 0.55), (0.5, 0.55, 0.8), ash=True, mist=(0.4, 0.55, 0.5), seed=1)
-demon = lord('volcano', 'foe-demonLord', (1.0, 0.3, 0.06), (1.0, 0.5, 0.3), fires=[(-4.5, 12, 2.6), (4.2, 11, 3.0), (0.8, 15, 2.2)], mist=(0.6, 0.3, 0.2), seed=2)
-warlord = lord('warcamp', 'foe-orcWarlord', (1.0, 0.5, 0.15), (0.9, 0.55, 0.35), fires=[(-3.8, 11, 2.4), (4.6, 13, 2.8)], mist=(0.55, 0.4, 0.3), seed=3)
+# ---- 6. the plea ----------------------------------------------------------------------------------------------------------------------
 
-
-# ---- 5. the king's plea ---------------------------------------------------------------------------------------------------------------
-
-def plea(t, sc):
-    """(4.5 s) Night in the keep: on the war table, by the one candle, the king's letter lies sealed in red wax; the camera sinks towards
-    the seal, still warm, as the candle gutters."""
-    reset(world_colour=(0.003, 0.002, 0.0015), fog=0.02, fog_colour=(0.6, 0.45, 0.3))
+def plea():
+    """Silence, a single candle: the king's letter lies sealed on the map; the camera moves in on the seal. A raven swoops down out of the
+    dark, takes the letter and beats away, its wings passing across the lens."""
+    reset(world_colour=(0.003, 0.002, 0.0015), fog=0.025, fog_colour=(0.6, 0.45, 0.3))
+    thin(18.0)
     flat('table', 'table', 10.0, (0, 1.5, 0.0), emit=0.06, alpha=False)
     iw, ih = size('map')
     mp = plane('map', 4.4, 4.4 * ih / iw, dark_map_mat('map', art('map'), aspect=iw / ih, emit=0.15))
     mp.rotation_euler = (math.radians(-90), 0, math.radians(8))
     mp.location = (0.6, 3.2, 0.005)
-    tick_dark(mp.data.materials[0], 2.0)
-    flat('letter', 'letter', 2.3, (0, 0.2, 0.02), emit=0.22, rot=math.radians(-6))
-    candle, _ = figure('candle', 'candle', 1.3, (1.5, 1.3, 0.0), emit=0.25, face=math.radians(-15))
+    tick_dark(mp.data.materials[0], 0.32)
+    letter, _ = flat('letter', 'letter', 2.3, (0, 0.2, 0.02), emit=0.22, rot=math.radians(-6))
+    figure('candle', 'candle', 1.3, (1.5, 1.3, 0.0), emit=0.25, face=math.radians(-15))
     flame = Fire('flame', (1.43, 1.29, 1.22), w=0.18, h=0.42, cards=2, energy=320, colour=(1.0, 0.58, 0.24), seed=5.0, strength=3.0)
-    # (the seal still warm: a red glow over it, breathing)
     warm = light('warm', loc=(0.0, -0.02, 0.35), energy=6, colour=(1.0, 0.25, 0.08), radius=0.15)
-    light('moon', kind='AREA', loc=(-3, 4, 5), energy=90, colour=(0.45, 0.5, 0.8), size=5, look=(0, 0.5, 0))
-    smoke = volume_box('wisp', (0.8, 0.8, 2.5), (1.43, 1.29, 2.6), volume_mat('wisp', 'smoke', density=0.35, colour=(0.4, 0.35, 0.32), scale=3.0, rise=0.4))
+    light('moon', kind='AREA', loc=(-3, 4, 5), energy=110, colour=(0.45, 0.5, 0.8), size=5, look=(0, 0.5, 0), volume=0.0)
+    wisp = volume_box('wisp', (0.8, 0.8, 2.5), (1.43, 1.29, 2.6), volume_mat('wisp', 'smoke', density=0.35, colour=(0.4, 0.35, 0.32), scale=3.0, rise=0.4))
     emb = Embers('emb', 18, (1.2, 1.1, 1.3), (1.7, 1.5, 2.8), size=0.006, colour=(1.0, 0.45, 0.1), strength=12, speed=0.25, seed=9)
-    cam = camera(lens=34, fstop=1.4, focus=3.0)
+    raven = Raven('raven', size=3.0, mat=raven_mat(), rate=2.6, phase=0.4)
+    cam = camera(lens=34, fstop=1.6, focus=3.0)
+    secs = LENGTHS['plea']
+    TAKE = 2.15
+
+    def path(t):
+        # (in from the dark at the upper left, down to the letter, then up and over the lens)
+        if t < TAKE:
+            k = ease(seg(t, 0.9, TAKE))
+            return Vector(lerpv((-6.0, 5.0, 4.5), (0.0, 0.35, 0.75), k)), Vector((6.0, -4.6, -3.8 * (1 - k) - 0.2))
+        k = seg(t, TAKE, secs)
+        return Vector(lerpv((0.0, 0.35, 0.75), (0.6, -3.4, 3.6), k * (0.6 + 0.4 * k))), Vector((0.6, -3.8, 2.0 + 2.5 * k))
 
     def at(t):
-        k = ease(t / 4.5)
-        aim(cam, lerpv((-0.7, -2.9, 3.2), (-0.15, -1.25, 1.7), k), lerpv((0.15, 0.6, 0.0), (0.0, 0.05, 0.0), k))
-        cam.data.dof.focus_distance = (cam.location - warm.location).length
+        k = ease(t / secs)
+        aim(cam, lerpv((-0.9, -3.8, 3.5), (-0.3, -2.3, 2.2), k), lerpv((0.0, 0.9, 0.2), (0.0, 0.3, 0.3), k))
+        cam.data.dof.focus_distance = (cam.location - Vector((0, 0.2, 0.1))).length
         flame.update(t, rise=1.3)
         warm.data.energy = 6 * (1 + 0.3 * math.sin(t * 2.2))
-        tick_volume(smoke.data.materials[0], t)
+        tick_volume(wisp.data.materials[0], t)
         emb.update(t, density=0.8)
-    return at, 4.5
+        if t < 0.9:
+            raven.root.scale = (0, 0, 0)
+        else:
+            raven.root.scale = (3.0, 3.0, 3.0)
+            p, d = path(t)
+            flare = math.exp(-((t - TAKE) / 0.3) ** 2)
+            raven.place(p, d, t, glide=0.5 * (1 - flare) if t < TAKE else 0.0, bank=0.25 * math.sin(t * 2), pitch=0.6 * flare)
+        if t >= TAKE:
+            p, d = path(t)
+            letter.location = p + Vector((0.0, 0.0, -0.45))
+            letter.rotation_euler = (math.radians(-90 + 40 * seg(t, TAKE, 3.0)), 0, math.radians(-6 + 30 * seg(t, TAKE, secs)))
+            warm.data.energy = 0
+    return at
 
 
-# ---- 6. the ravens fly out ------------------------------------------------------------------------------------------------------------
+# ---- 7. the ravens fly out ------------------------------------------------------------------------------------------------------------
 
-def ravens(t, sc):
-    """(5 s) High over the keep at dusk: the ravens burst up past the lens from below and away over the realm, fanning out to every
-    land, the lands below them fading into the haze."""
-    reset(world_colour=(0.02, 0.012, 0.012), fog=0.004, fog_colour=(0.8, 0.55, 0.45))
-    backdrop('sky', 'highlands-sky', 130, (0, 60, 7.5), emit=0.95)
-    light('sun', kind='SUN', energy=3.5, colour=(1.0, 0.62, 0.38), look=(0, -1, -0.35), loc=(0, 50, 10))
-    light('fill', kind='AREA', loc=(0, -5, 2), energy=400, colour=(0.5, 0.55, 0.8), size=6, look=(0, 2, 0))
-    haze = volume_box('haze', (60, 30, 6), (0, 32, -2), volume_mat('haze', 'fog', density=0.05, colour=(0.8, 0.6, 0.55), scale=0.6, rise=0.02))
+def ravens():
+    """From the keep's highest tower at the turn of the night: dozens of ravens burst from behind the camera and past it, some within an
+    arm's length, out over the lands towards the first grey of dawn; the camera tilts up after them through the clouds."""
+    reset(world_colour=(0.02, 0.015, 0.018), fog=0.0018, fog_colour=(0.65, 0.55, 0.6))
+    thin(80.0)
+    relief('sky', 'highlands-sky', (0.0, 0.0, 0.0), lens=26, emit=1.5, tint=(0.9, 0.84, 0.92), lift=0.2, cover=2.3)
+    light('dawn', kind='SUN', energy=2.5, colour=(1.0, 0.72, 0.55), look=(0, -1, -0.3), loc=(0, 50, 10), volume=0.0)
+    light('back', kind='AREA', loc=(0, -6, 2), energy=1600, colour=(0.75, 0.8, 1.0), size=8, look=(0, 6, 1), volume=0.0)
+    clouds = [volume_box(f'cloud{i}', (80, 6, 5), (0, y, z), volume_mat(f'cloud{i}', 'fog', density=d, colour=(0.75, 0.68, 0.72), scale=0.5, rise=0.02))
+              for i, (y, z, d) in enumerate([(14, 7, 0.05), (28, 13, 0.06), (48, 22, 0.05)])]
     mat = raven_mat()
     flock = []
-    for i in range(14):
-        h = lambda k: (math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1.0
-        start = (lerp(-2.4, 2.4, h(1)), lerp(0.2, 2.4, h(2)), lerp(-3.4, -2.7, h(3)))
-        # (each heading out to its own land: spread across the horizon, climbing)
-        aim_at = (lerp(-26, 26, (i + 0.5 * h(4)) / 14), 40 + 10 * h(5), lerp(14, 26, h(6)))
-        delay = 0.22 * i * (0.7 + 0.6 * h(7))
-        flock.append((Raven(f'r{i}', size=1.0, mat=mat, rate=lerp(3.0, 3.8, h(9)), phase=h(10) * 6), start, aim_at, delay,
-                      lerp(4.5, 6.5, h(11)), lerp(1.5, 1.9, h(8))))
-    cam = camera(lens=24, fstop=5.6, focus=12)
+    for i in range(30):
+        h = lambda k: hash1(i, 40 + k)
+        near = i < 6
+        start = Vector((lerp(-1.4, 1.4, h(1)) * 1.6, lerp(-3.5, -1.5, h(2)), lerp(-1.0, 0.8, h(3)) + (0.3 if near else -0.8)))
+        if near:
+            # (the near ones pass the lens by an arm's length, either side)
+            start.x = (0.2 + 0.35 * h(1)) * (1 if i % 2 else -1)
+            start.z = lerp(-0.35, 0.25, h(3))
+        to = Vector((lerp(-30, 30, (i + 0.5 * h(4)) / 30), 55 + 15 * h(5), lerp(8, 30, h(6))))
+        delay = (0.08 * i if near else 0.2 + 0.11 * i) * (0.7 + 0.6 * h(7))
+        flock.append((Raven(f'r{i}', size=1.0, mat=mat, rate=lerp(2.4, 3.2, h(9)), phase=h(10) * 6), start, to, delay, lerp(7, 9, h(11)),
+                      lerp(1.3, 1.7, h(8))))
+    cam = camera(lens=24, fstop=4.0, focus=6.0)
+    secs = LENGTHS['ravens']
 
     def at(t):
-        k = ease(t / 5.0)
-        aim(cam, lerpv((0, -3.8, 0.0), (0, -4.6, 0.4), k), lerpv((0, 40, -2.0), (0, 40, 7.0), k))
-        tick_volume(haze.data.materials[0], t, drift=(0.05, 0))
+        k = ease(t / secs)
+        aim(cam, lerpv((0, 0.0, 0.0), (0, 1.5, 0.6), k), lerpv((0, 40, 2.0), (0, 40, 16.0), ease(seg(t, 0.8, secs))))
+        for c in clouds:
+            tick_volume(c.data.materials[0], t, drift=(0.06, 0))
         for r, start, to, delay, speed, big in flock:
-            u = max(0.0, t - delay)
-            d = (to[0] - start[0], to[1] - start[1], to[2] - start[2])
-            length = math.sqrt(sum(c * c for c in d))
-            # (quick from the wall, slowing as they climb away; a little rise and sway on the way)
-            s = min(1.0, speed * (u + 0.6 * u * u) / length)
-            loc = (start[0] + d[0] * s + 0.3 * math.sin(u * 2 + delay), start[1] + d[1] * s, start[2] + d[2] * s + 1.2 * math.sin(math.pi * s))
-            if t < delay:
+            u = t - delay
+            if u < 0:
                 r.root.scale = (0, 0, 0)
                 continue
+            d = to - start
+            s = min(1.0, speed * (u + 0.3 * u * u) / d.length)
+            loc = start + d * s
+            loc.z += 1.0 * math.sin(math.pi * s) + 0.2 * math.sin(u * 2 + delay)
             r.root.scale = (big, big, big)
-            r.place(loc, (d[0], d[1], d[2] + 6 * (1 - s)), u, glide=0.15 * s, bank=0.2 * math.sin(u + delay))
-    return at, 5.0
+            r.place(loc, d + Vector((0, 0, 2.0 * (1 - s))), u, glide=0.1 * s, bank=0.25 * math.sin(u * 1.3 + delay), pitch=0.15)
+    return at
 
 
-# ---- 7. the heroes answer -------------------------------------------------------------------------------------------------------------
+# ---- 8. the heroes answer -------------------------------------------------------------------------------------------------------------
 
-HEROES = [('knight', (0.0, 5.5), 3.6), ('samurai', (-1.8, 8.0), 3.0), ('archer', (1.9, 9.0), 3.4), ('paladin', (-3.4, 11.0), 3.5),
-          ('ranger', (3.6, 12.0), 3.4)]
+HEROES = [
+    # name, x, y, height, cloth hues, cloth areas, the beat's point (u, v), its glint (u, v, colour)
+    ('ranger', -3.7, 9.6, 3.3, [(50, 115, 50, 25)], [(0.5, 0.08, 0.2, 0.07)], (0.5, 0.2), (0.86, 0.3, (1.0, 0.85, 0.6))),
+    ('barbarian', -1.85, 9.15, 3.55, [(245, 12, 110, 40)], [(0.45, 0.1, 0.12, 0.08)], (0.48, 0.17), (0.75, 0.06, (1.0, 0.95, 0.85))),
+    ('knight', 0.0, 8.8, 3.45, [(240, 14, 120, 40)], [], (0.5, 0.17), (0.4, 0.68, (1.0, 0.95, 0.85))),
+    ('lightningMage', 1.85, 9.15, 3.4, [(175, 215, 50, 40)], [(0.62, 0.22, 0.14, 0.14)], (0.5, 0.16), (0.25, 0.05, (0.55, 0.8, 1.0))),
+    ('cleric', 3.7, 9.6, 3.3, [(95, 140, 60, 30)], [(0.5, 0.78, 0.45, 0.22)], (0.52, 0.17), (0.12, 0.68, (1.0, 0.9, 0.6))),
+]
 
 
-def heroes(t, sc):
-    """(5.5 s) Dawn on a ridge above the realm: the heroes who answered stand in the first light, the sun behind them breaking through the
-    mist in beams, dust drifting; the camera trucks low along them."""
-    reset(world_colour=(0.02, 0.014, 0.012), fog=0.0008, fog_colour=(0.9, 0.7, 0.55), fog_aniso=0.6)
-    backdrop('sky', 'highlands-sky', 120, (0, 60, 12.0), emit=1.0, tint=(1.05, 0.9, 0.8))
-    rough_ground('ridge', dark_ground('ridge', (0.02, 0.018, 0.012)), w=40, d=26, res=60, amp=0.25, seed=4, loc=(0, 8, -1.6))
-    cards = []
-    for name, (x, y), h in HEROES:
-        ob, m = figure(name, f'hero-{name}', h, (x, y, -1.6), emit=0.32)
-        cards.append((ob, m))
-    light('rim', kind='AREA', loc=(0, 15, 3), energy=12000, colour=(1.0, 0.68, 0.4), size=10, look=(0, 6, 0), volume=0.0)
-    light('fill', kind='AREA', loc=(0, -6, 1), energy=700, colour=(0.6, 0.65, 0.9), size=8, look=(0, 6, 0), volume=0.0)
-    mist = volume_box('mist', (30, 14, 2.5), (0, 12, -1.2), volume_mat('mist', 'fog', density=0.03, colour=(0.9, 0.75, 0.62), scale=1.2, rise=0.03))
-    dust = Embers('dust', 70, (-6, 1, -1.6), (6, 12, 4), size=0.018, colour=(1.0, 0.8, 0.5), strength=6, speed=0.15, seed=11)
-    cam = camera(lens=26, fstop=2.2, focus=9)
+def ridge(beat=None):
+    """Dawn on a ridge above the realm: the five heroes who answered side by side, each lit (the sun behind them, warm, and the sky's cool
+    light on their faces), their cloaks and capes in the wind, the sun breaking through the mist in beams. `beat` None: the wide shot,
+    pushing slowly in; else one hero's beat, close on its face or weapon."""
+    reset(world_colour=(0.03, 0.022, 0.02), fog=0.0012, fog_colour=(0.95, 0.75, 0.6), fog_aniso=0.65)
+    thin(70.0)
+    relief('sky', 'highlands-sky', (0, -7.0, -0.6), lens=24, emit=1.0, tint=(1.05, 0.9, 0.82), lift=0.18, scale=0.9)
+    rough_ground('ridge', dark_ground('ridge', (0.07, 0.05, 0.032)), w=50, d=44, res=70, amp=0.2, seed=4, loc=(0, 10, -1.6))
+    figs = []
+    for i, (name, x, y, h, hues, areas, focus, glint) in enumerate(HEROES):
+        key = 'hero-' + name
+        figs.append(Figure(name, key, h, (x, y, -1.62), emit=0.42, mask=cloth_mask(key, hues, areas), pin=0.18, amp=0.09, rate=0.5,
+                           breath=0.005, seed=hash1(i, 3) * 6))
+    light('sun', kind='AREA', loc=(0, 20, 3.5), energy=16000, colour=(1.0, 0.68, 0.4), size=12, look=(0, 8, 0), volume=0.0)
+    light('key', kind='AREA', loc=(-4, 1.0, 2.5), energy=2600, colour=(1.0, 0.82, 0.68), size=8, look=(0, 9, 0.2), volume=0.0)
+    light('sky', kind='AREA', loc=(5, 2.0, 4.0), energy=1300, colour=(0.6, 0.7, 1.0), size=10, look=(0, 9, 0), volume=0.0)
+    light('beams', kind='SPOT', loc=(1.5, 30, 6.0), energy=60000, colour=(1.0, 0.72, 0.45), radius=1.5, spot=40, look=(0, 0, -1.5), volume=0.6)
+    mist = volume_box('mist', (34, 12, 2.5), (0, 16, -1.3), volume_mat('mist', 'fog', density=0.05, colour=(0.95, 0.8, 0.65), scale=1.0, rise=0.03))
+    dust = Embers('dust', 80, (-6, 3, -1.6), (6, 12, 3), size=0.016, colour=(1.0, 0.82, 0.55), strength=6, speed=0.12, seed=11)
+    glints = [Glint(f'g{i}', 0.5, g[7][2], 14.0) for i, g in enumerate(HEROES)]
+    cam = camera(lens=24, fstop=2.8, focus=16)
 
     def at(t):
-        k = ease(t / 5.5)
-        aim(cam, lerpv((-3.0, -2.6, -1.25), (2.2, -1.4, -1.35), k), lerpv((-0.8, 9, 1.3), (0.5, 9, 1.6), k))
-        cam.data.dof.focus_distance = (cam.location - cards[0][0].location).length
+        for f in figs:
+            f.update(t + (beat or 0) * 0.7)
         tick_volume(mist.data.materials[0], t, drift=(0.15, 0))
         dust.update(t, density=0.9, wind=(0.4, 0))
-    return at, 5.5
+        if beat is None:
+            k = ease(t / LENGTHS['heroes'])
+            aim(cam, lerpv((0.0, -7.6, -1.15), (0.0, -6.2, -1.0), k), lerpv((0.0, 9, 2.3), (0.0, 9, 2.0), k))
+            cam.data.dof.focus_distance = (cam.location - figs[2].ob.location).length
+            cam.data.dof.aperture_fstop = 5.6
+            for g in glints:
+                g.ob.scale = (0, 0, 0)
+            return
+        fg = figs[beat]
+        focus, glint = HEROES[beat][6], HEROES[beat][7]
+        p = fg.at(*focus)
+        k = ease(t / LENGTHS['beat'])
+        side = (-1) ** beat
+        aim(cam, p + Vector((side * lerp(0.55, 0.35, k), lerp(-4.4, -3.9, k), lerp(-0.3, -0.2, k))), p + Vector((0, 0, lerp(-0.05, 0.05, k))))
+        cam.data.lens = 50
+        cam.data.dof.focus_distance = (cam.location - p).length
+        cam.data.dof.aperture_fstop = 2.0
+        for j, g in enumerate(glints):
+            if j == beat:
+                g.update(fg.at(glint[0], glint[1]) - Vector((0, 0.06, 0)), math.sin(math.pi * seg(t, 0.05, LENGTHS['beat'] - 0.05)) * 1.2, cam)
+            else:
+                g.ob.scale = (0, 0, 0)
+    return at
 
 
-# ---- 8. the title ---------------------------------------------------------------------------------------------------------------------
+def heroes():
+    return ridge()
 
-def title(t, sc):
-    """(7 s) The keep again at first light, its beacons lit, ravens wheeling about its towers, embers and motes rising; the camera pulls
-    back and down to the whole of it as the title comes up."""
-    reset(world_colour=(0.01, 0.008, 0.01), fog=0.0015, fog_colour=(0.8, 0.6, 0.5))
-    bd, bm = backdrop('keep', 'keep', 34, (0, 30, 9.0), emit=0.62, tint=(1.08, 0.96, 0.86))
-    mist = volume_box('mist', (30, 16, 4), (0, 18, -1.5), volume_mat('mist', 'fog', density=0.12, colour=(0.85, 0.7, 0.62), scale=1.2, rise=0.05))
-    light('beacon', loc=(-1.5, 26, 20), energy=2500, colour=(1.0, 0.6, 0.25), radius=2.0)
-    light('dawn', kind='AREA', loc=(6, 20, 30), energy=30000, colour=(1.0, 0.7, 0.45), size=18, look=(-1, 28, 14))
-    emb = Embers('emb', 90, (-6, -2, -4), (6, 12, 10), size=0.03, colour=(1.0, 0.55, 0.15), strength=12, speed=0.6, seed=12)
+
+def beat_shot(i):
+    def shot():
+        return ridge(beat=i)
+    shot.__name__ = 'beat_' + HEROES[i][0]
+    return shot
+
+
+# ---- 9. the title ---------------------------------------------------------------------------------------------------------------------
+
+def title():
+    """The keep at full dawn, its beacons lit and the smoke clearing, ravens wheeling about its towers; the camera rises and pulls back as
+    the title comes up."""
+    reset(world_colour=(0.012, 0.009, 0.01), fog=0.0012, fog_colour=(0.85, 0.65, 0.55))
+    thin(70.0)
+    relief('keep', 'keep', (0, 0, 0), lens=30, emit=0.95, tint=(1.15, 1.0, 0.86), cover=1.5)
+    light('dawn', kind='AREA', loc=(10, 30, 30), energy=40000, colour=(1.0, 0.7, 0.45), size=20, look=(-2, 32, 8), volume=0.0)
+    beacons = [Blaze(f'b{i}', p, w=0.8, h=1.2, energy=1500, smoke=0.25, seed=i * 1.7, emission=9.0)
+               for i, p in enumerate([(-2.5, 32.5, 10.6), (-6.4, 33, 7.3), (1.2, 33, 7.0)])]
+    smoke = volume_box('smoke', (30, 10, 12), (-2, 30, 8), volume_mat('smoke', 'smoke', density=0.06, colour=(0.5, 0.42, 0.4), scale=0.8, rise=0.3))
+    mist = volume_box('mist', (40, 14, 5), (0, 22, -1.0), volume_mat('mist', 'fog', density=0.06, colour=(0.9, 0.72, 0.62), scale=1.0, rise=0.04))
+    emb = Embers('emb', 80, (-5, 2, -3), (5, 12, 6), size=0.03, colour=(1.0, 0.55, 0.15), strength=12, speed=0.5, seed=12)
     mat = raven_mat()
-    flock = [Raven(f'r{i}', size=1.4, mat=mat, rate=2.4 + 0.25 * i, phase=i * 1.3) for i in range(5)]
-    cam = camera(lens=30, fstop=4.0, focus=30)
+    flock = [Raven(f'r{i}', size=2.2, mat=mat, rate=2.3 + 0.2 * i, phase=i * 1.3) for i in range(7)]
+    cam = camera(lens=30, fstop=5.6, focus=30)
+    secs = LENGTHS['title']
 
     def at(t):
-        k = ease(t / 7.0)
-        aim(cam, lerpv((-0.6, -2.0, 4.6), (0.0, -11.0, 1.0), k), lerpv((-1.2, 30, 17.0), (-0.8, 30, 12.5), k))
+        k = ease(t / secs)
+        aim(cam, lerpv((-0.8, 6.0, 2.2), (0.0, -1.5, 0.0), k), lerpv((-2.0, 32, 9.5), (-1.2, 40, 6.0), k))
+        cam.data.dof.focus_distance = (cam.location - Vector((-2.4, 32, 8))).length
+        for b in beacons:
+            b.update(t)
+        sm = smoke.data.materials[0]
+        sm.node_tree.nodes['thick'].inputs[1].default_value = 3.0 * 0.06 * (1 - 0.7 * k)
+        tick_volume(sm, t, drift=(0.25, 0))
         tick_volume(mist.data.materials[0], t, drift=(0.06, 0))
         emb.update(t, density=0.8)
         for i, r in enumerate(flock):
-            a = t * (0.45 + 0.08 * i) + i * 1.25
-            rad = 2.5 + 0.9 * i
-            loc = (-1.5 + math.cos(a) * rad, 27 + math.sin(a) * rad * 0.6, 21.5 + i * 0.8)
-            r.place(loc, (-math.sin(a), math.cos(a) * 0.6, 0.0), t, glide=0.4 + 0.4 * math.sin(a * 1.3), bank=0.5)
-    return at, 7.0
+            a = t * (0.42 + 0.07 * i) + i * 0.9
+            rad = 4.0 + 1.3 * i
+            loc = (-2.4 + math.cos(a) * rad, 30 + math.sin(a) * rad * 0.7, 13.0 + i * 0.9 + 0.4 * math.sin(a * 2))
+            r.place(loc, (-math.sin(a), math.cos(a) * 0.7, 0.05 * math.cos(a * 2)), t, glide=0.4 + 0.4 * math.sin(a * 1.3), bank=0.45)
+    return at
 
 
-SHOTS = [ruins, keep, table, lich, demon, warlord, plea, ravens, heroes, title]
+SHOTS = [siege, table, lord('lichKing'), lord('demonLord'), lord('orcWarlord'), plea, ravens, heroes, *[beat_shot(i) for i in range(5)], title]
+
+
+def length(shot):
+    n = shot.__name__
+    return LENGTHS['beat'] if n.startswith('beat_') else LENGTHS[n]
 
 
 def main():
@@ -391,15 +597,13 @@ def main():
     resume = os.environ.get('RESUME')
     done, start = 0, 0
     for shot in SHOTS:
-        at0, secs = None, None
-        # (each shot's length without building it: the shot is built only if it has frames to render)
-        secs = {'ruins': 4.5, 'keep': 5.0, 'table': 5.5, 'plea': 4.5, 'ravens': 5.0, 'heroes': 5.5, 'title': 7.0}.get(shot.__name__, 1.75)
-        n = int(round(secs * FPS))
+        n = int(round(length(shot) * FPS))
         name = shot.__name__
-        want = lambda i: not ((only and start + i not in only) or (not only and i % step)) and not (pick and name not in pick and name.replace('lord_foe-', '') not in pick)
-        todo = [i for i in range(n) if want(i) and not (resume and os.path.exists(os.path.join(out, f'f{start + i:04d}.png')))]
+        picked = not pick or name in pick or name.replace('lord_', '') in pick or (name.startswith('beat_') and 'beats' in pick)
+        todo = [i for i in range(n) if picked and ((start + i in only) if only else (i % step == 0))
+                and not (resume and os.path.exists(os.path.join(out, f'f{start + i:04d}.png')))]
         if todo:
-            at, _ = shot(0, None)
+            at = shot()
             for i in todo:
                 at(i / FPS)
                 render_frame(os.path.join(out, f'f{start + i:04d}.png'))

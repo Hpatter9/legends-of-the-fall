@@ -7,7 +7,10 @@ Run: python3 tools/eidolon-film/post.py <film> <frames dir> <out dir> [<name>]  
   FILM_SCRIPT=    another film's script.py (its FILMS) in place of this folder's, as tools/intro-film/ does
   ENCODINGS=mp4   only the MP4 (the one encoding the game ships); both by default
 From INTRO-FILM (docs/notes/intro-film.md): the 'logo' caption (the game's name), music in several crossfaded pieces, and the MP4's rate
-ceiling following the frame's size (unchanged at 720 x 1280).
+ceiling following the frame's size (unchanged at 720 x 1280). From its second cut (intro-film-v2.md), three things a film's script may
+ask for, each left out by default: `hard` (cuts made with no dip through black), `flashes` ((at, length, (r, g, b)): the picture blown
+to a colour and falling back) and `shimmer` ((from, to, x0, y0, x1, y1, px): the air over a fire wavering, the box in fractions of the
+frame, `px` the most it bends at 720 wide).
 """
 import math, os, subprocess, sys
 import numpy as np
@@ -195,6 +198,39 @@ def caption_layer(w, h, kind, text, small, k):
     return layer
 
 
+def shimmer(a, t, boxes):
+    """Heat in the air: the pixels in each box bent sideways and a little up and down by slow waves that rise, strongest in the box's
+    middle and nothing at its edges (so no seam shows), the picture taken from where the bend points."""
+    h, w, _ = a.shape
+    for (s, e, x0, y0, x1, y1, px) in boxes:
+        k = opacity(t, s, e, 0.3)
+        if k <= 0:
+            continue
+        X0, X1, Y0, Y1 = int(x0 * w), int(x1 * w), int(y0 * h), int(y1 * h)
+        bw, bh = X1 - X0, Y1 - Y0
+        if bw < 4 or bh < 4:
+            continue
+        yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32)
+        fx, fy = xx / bw, yy / bh
+        env = (np.sin(np.pi * fx) * np.sin(np.pi * fy)) ** 0.8 * k
+        amp = px * w / 720.0
+        dx = amp * env * (np.sin(yy * 0.11 + t * 9.0 + np.sin(xx * 0.05 + t * 3.1) * 1.5) * 0.7 + np.sin(yy * 0.23 - t * 13.0 + xx * 0.03) * 0.3)
+        dy = amp * 0.5 * env * np.sin(xx * 0.09 + t * 7.0 + yy * 0.06)
+        sx = np.clip((xx + X0 + dx).round().astype(np.int32), 0, w - 1)
+        sy = np.clip((yy + Y0 + dy).round().astype(np.int32), 0, h - 1)
+        a[Y0:Y1, X0:X1] = a[sy, sx]
+    return a
+
+
+def flash(a, t, flashes):
+    """A flash: the picture blown towards a colour at `at`, falling back over `length`."""
+    for (at, length, colour) in flashes:
+        if at - 1.5 / FPS <= t <= at + length:
+            k = clamp((t - at + 1.5 / FPS) / (1.5 / FPS)) if t < at else (1 - (t - at) / length) ** 2
+            a = a + (np.array(colour, dtype=np.float32) - a) * k
+    return a
+
+
 def opacity(t, a, b, fade=0.45):
     if t < a or t > b:
         return 0.0
@@ -213,10 +249,17 @@ def main():
     for i, name in enumerate(frames):
         t = i / FPS
         im = Image.open(os.path.join(src, name)).convert('RGB')
+        if spec.get('shimmer'):
+            im = Image.fromarray(shimmer(np.asarray(im).copy(), t, spec['shimmer']))
         a = grade(im, i)
-        # (a dip through black at each cut, three frames each side; a fade in and out)
+        if spec.get('flashes'):
+            a = np.clip(flash(a, t, spec['flashes']), 0, 1)
+        # (a dip through black at each cut, three frames each side, but for a hard cut; a fade in and out)
         dip = 1.0
+        hard = spec.get('hard', ())
         for c in spec['cuts']:
+            if any(abs(c - x) < 0.5 / FPS for x in hard):
+                continue
             dip = min(dip, clamp(abs(t - c) / (3 / FPS)))
         dip = min(dip, clamp(t / 0.6), clamp((total - t) / 0.8))
         a *= dip
