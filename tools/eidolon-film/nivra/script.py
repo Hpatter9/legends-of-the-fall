@@ -14,7 +14,7 @@ A sound: (at, file, volume) from src/sfx/cues.
 # (the speakers' faces: a painting and the square in it that holds the face, in the painting's own pixels)
 FACES = {
     'hunter': ('src/art/quests/hunter-face.png', (8, 0, 120, 112)),
-    'nivra': ('src/art/eidolons/nivra-card.webp', (118, 18, 250, 150)),
+    'nivra': ('src/art/eidolons/nivra-card.webp', (62, 30, 212, 180)),
     'ayame': ('src/art/heroes/kunoichi-portrait.webp', (318, 128, 448, 258)),
 }
 
