@@ -112,6 +112,11 @@ sound, the encoding) takes 1 to 2.5 min a film. All five: about two hours of ren
   hands over to a screen; and the glint, as a general sparkle at a point the render writes beside each frame.
 - `make.sh` taking `PY=`, so a Python with `bpy` that is not the system's can render.
 
+- A known flaw, for the next films (the director's note, not re-rendered): at about 3.2 s in film 3 the chapel wall's ragged edge sits at
+  its foot, so for a moment it looks to be lowering rather than rising (the dust mostly hides it). A part grows from its own foot, but
+  the wall's buttress piers, started a little later, end in points as they grow; the rise reads better if a part's newest course is at
+  its top and nothing above it shows until it is up.
+
 ## The art
 
 [keep-grows-films-art-prompts.md](keep-grows-films-art-prompts.md), with a row in [art-needed.md](../art-needed.md), asks for one
