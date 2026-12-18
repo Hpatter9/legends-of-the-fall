@@ -1,6 +1,6 @@
 #!/bin/sh
 # ENDING-ROAD-FILMS (docs/notes/ending-road-films.md): renders the ending and the Long Road's films and finishes them into
-# docs/samples/ending-road-films/ (MP4, H.264 and AAC, with a contact sheet each).
+# src/films/ (MP4, H.264 and AAC), with a contact sheet each in docs/samples/ending-road-films/.
 #   sh tools/ending-road-films/make.sh [film ...]     (default both; RESUME=1 carries on a render cut short; RENDER=0 only finishes)
 # Needs what tools/eidolon-film/make.sh needs: pip install bpy numpy pillow fonttools brotli; ffmpeg; lavapipe on a machine with no
 # graphics card. Uses that kit's stage.py, props.py and sheet.py as they are.
@@ -32,7 +32,9 @@ for film in $FILMS; do
   fi
   rendered=$(date +%s)
   python3 tools/ending-road-films/post.py "$film" "$FRAMES_DIR" "$WORK"
-  cp "$WORK/$film.mp4" "$OUT/"
+  # (the films the game ships go in src/films/, which build.mjs copies and caches offline; the samples folder keeps the contact sheets)
+  mkdir -p src/films
+  cp "$WORK/$film.mp4" src/films/
   echo "$film: rendered in $((rendered - start)) s, finished in $(( $(date +%s) - rendered )) s"
 done
 python3 tools/eidolon-film/sheet.py "$WORK" "$OUT" $FILMS

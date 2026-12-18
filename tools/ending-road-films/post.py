@@ -233,9 +233,11 @@ def encode(frames, sound, total):
     while it loads."""
     pattern = os.path.join(frames, 'f%04d.png')
     mp4 = os.path.join(OUT, FILM + '.mp4')
+    # (RATE= and CRF= for a smaller file: the rulers' cuts, fetched only when due, are made at about 3.5 MB)
     rate = os.environ.get('RATE', '1300k')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', pattern, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24',
-                    '-maxrate', rate, '-bufsize', '2600k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k',
+    crf = os.environ.get('CRF', '24')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', pattern, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', crf,
+                    '-maxrate', rate, '-bufsize', str(2 * int(rate.rstrip('k'))) + 'k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k',
                     '-shortest', mp4], check=True)
     print(mp4, round(os.path.getsize(mp4) / 1e6, 2), 'MB')
 

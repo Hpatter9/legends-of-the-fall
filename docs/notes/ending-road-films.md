@@ -9,13 +9,14 @@ game's own music and cues:
 Nothing is wired into the game yet. EIDOLON-FILM-WIRE is building the film player (`src/eidolonFilm.ts`: a full-screen video with Skip,
 then the card, the file from `src/films/`, cached offline); the hooks each of these films would hang on are below.
 
-Upright 720 x 1280, 24 frames a second, MP4 only (H.264 and AAC, `faststart`), in `docs/samples/ending-road-films/`, with a contact sheet
-of six stills each (`<film>-sheet.jpg`).
+Upright 720 x 1280, 24 frames a second, MP4 only (H.264 and AAC, `faststart`), in `src/films/` where the game's films go, with a contact
+sheet of six stills each in `docs/samples/ending-road-films/` (`<film>-sheet.jpg`).
 
 | Film | Length | MP4 | Frames | Render | Contact sheet |
 | --- | --- | --- | --- | --- | --- |
-| [the-ending](../samples/ending-road-films/the-ending.mp4) | 36 s | ENDING_MB | 864 | ENDING_TIME | [sheet](../samples/ending-road-films/the-ending-sheet.jpg) |
-| [the-long-road](../samples/ending-road-films/the-long-road.mp4) | 16 s | ROAD_MB | 384 | ROAD_TIME | [sheet](../samples/ending-road-films/the-long-road-sheet.jpg) |
+| [the-ending](../../src/films/the-ending.mp4) (the Iron Stag's) | 36 s | ENDING_MB | 864 | ENDING_TIME | [sheet](../samples/ending-road-films/the-ending-sheet.jpg) |
+| `src/films/ending/the-ending-<ruler>.mp4`, the nine other rulers' | 36 s | about 3.5 MB each | 144 each (the king's shot) | about 15 min each | |
+| [the-long-road](../../src/films/the-long-road.mp4) | 16 s | ROAD_MB | 384 | ROAD_TIME | [sheet](../samples/ending-road-films/the-long-road-sheet.jpg) |
 
 ## The ending (`the-ending`, 36 s)
 
@@ -50,7 +51,8 @@ The film shows the player's own ruler: ten cuts, `the-ending-<ruler>.mp4` by the
 and the line in that ruler's name. `the-ending.mp4` is the Iron Stag's. The king's shot is frames 504 to 647; `rulers.sh` links the
 ending's frames and graded frames into each cut and renders and grades only those again (about 15 minutes of render and 1.5 of finish a
 ruler). A king's shot spliced in at play time was not done: the cuts dip through black and the music runs across them, so a splice would
-show. The cuts are whole files, about 5.5 MB each.
+show. The cuts are whole files; the nine others are encoded smaller (CRF 28, a ceiling of 850 kbit/s: about 3.5 MB), since only the
+king's shot differs and they are fetched, not cached.
 
 ## The Long Road (`the-long-road`, 16 s)
 
@@ -83,12 +85,17 @@ once, on the Normal first clear that makes nine (the Golem Forge's, as the armie
   ```ts
   if (army && this.pay?.firstClear && tierOfRun(run) === 0 && clearedCount(this.meta) === ARMIES.length) playEnding();
   ```
-  (`clearedCount` from `./sim/armies`; `playEnding` plays `src/films/the-ending-<ruler>.mp4` for the save's ruler, falling back to
-  `the-ending.mp4`, through `playFilm`, once: a flag such as
+  (`clearedCount` from `./sim/armies`; `playEnding` plays the save's ruler's cut, falling back to the Iron Stag's (below), through
+  `playFilm`, once: a flag such as
   `Meta.films: ['the-ending']` set as it starts, so a reload mid-film does not play it twice.)
 - **What follows:** the Golem Forge's `armyClear` scene if the Cinematics switch is on (it is off by default since CINE-OFF), the hero
   the first clear brought in (`this.earned`), then the wave's result card with "First clear!" (`showResult`). The film is the most fitting
   first; the result card is what the player is used to seeing after it.
+- **Which file, and offline (the director's plan):** only the Iron Stag's ending, `src/films/the-ending.mp4`, is cached offline and
+  bundled in the Play build (`build.mjs` already copies and lists every `.mp4` at the top of `src/films/`, and only those). The player's own
+  ruler's cut, `src/films/ending/the-ending-<ruler>.mp4`, is fetched when it is due, and the Iron Stag's plays in its place if that fetch
+  fails or the device is offline. The nine stay out of the service worker's `FILES` and out of the store build: the wiring pass copies
+  `src/films/ending/` to `out/web/films/ending/` for the web build alone, unlisted.
 - **A save that has already beaten all nine** when the film ships: owe it once on load as a QUIET-NOTICE (`this.notices.owe`, as the
   road's opening is), a card "The Last Keep stands" with Watch.
 - **Replay:** the codex's Scenes list, beside the War's end.
