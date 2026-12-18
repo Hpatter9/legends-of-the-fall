@@ -2,18 +2,31 @@
 a fine grain), a short dip through black at each cut, a fade in and out, the captions laid in the game's own faces, then the sound (the
 game's music with fire, wind and bell cues under it) and the two encodings: VP9 in WebM and H.264 in MP4.
 
-Run: python3 tools/eidolon-film/post.py <film> <frames dir> <out dir>       (pip install numpy pillow fonttools brotli; ffmpeg)
+Run: python3 tools/eidolon-film/post.py <film> <frames dir> <out dir> [<name>]   (pip install numpy pillow fonttools brotli; ffmpeg)
+  <name>          the files' name (<name>.mp4, <name>-graded/), the film's by default
+  FILM_SCRIPT=    another film's script.py (its FILMS) in place of this folder's, as tools/intro-film/ does
+  ENCODINGS=mp4   only the MP4 (the one encoding the game ships); both by default
+From INTRO-FILM (docs/notes/intro-film.md): the 'logo' caption (the game's name), music in several crossfaded pieces, and the MP4's rate
+ceiling following the frame's size (unchanged at 720 x 1280).
 """
 import math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from script import FILMS
+if os.environ.get('FILM_SCRIPT'):
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location('film_script', os.environ['FILM_SCRIPT'])
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    FILMS = _mod.FILMS
+else:
+    from script import FILMS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FPS = 24
 FILM, FRAMES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+NAME = sys.argv[4] if len(sys.argv) > 4 else FILM
 spec = FILMS[FILM]
 
 
@@ -106,6 +119,29 @@ def caption_layer(w, h, kind, text, small, k):
         # (a thin rule under it, drawn from its middle outwards as it shows)
         half = width / 2 * min(1, k * 1.4)
         d.line([(w / 2 - half, y + 50 * s), (w / 2 + half, y + 50 * s)], fill=gold + (200,), width=max(1, int(2 * s)))
+    elif kind == 'logo':
+        # (the game's name: LEGENDS OF THE small and spaced over LAST KEEP, the biggest type in the film, a rule either side of the small
+        #  line drawn outwards as it shows, and a warm glow behind the letters)
+        y = h * 0.74 + lift
+        big = 116 * s
+        f = ImageFont.truetype(DISPLAY, int(big))
+        while big > 40 * s and sum(d.textlength(c, font=f) for c in small.upper()) + 8 * s * (len(small) - 1) > w * SAFE:
+            big -= 4 * s
+            f = ImageFont.truetype(DISPLAY, int(big))
+        fs = ImageFont.truetype(DISPLAY_LIGHT, int(34 * s))
+        glow = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+        spaced(gd, (w / 2, y), small.upper(), f, (255, 170, 70, 200), 8 * s)
+        glow = glow.filter(ImageFilter.GaussianBlur(18 * s))
+        layer.alpha_composite(glow)
+        top = spaced(d, (w / 2, y - 92 * s), text.upper(), fs, gold + (240,), 10 * s, shadow=(0, 2 * s, (0, 0, 0, 170)))
+        half = min(1, k * 1.3)
+        for sign in (-1, 1):
+            x0 = w / 2 + sign * (top / 2 + 16 * s)
+            d.line([(x0, y - 92 * s), (x0 + sign * 70 * s * half, y - 92 * s)], fill=gold + (210,), width=max(1, int(2 * s)))
+        spaced(d, (w / 2, y), small.upper(), f, ink + (255,), 8 * s, shadow=(0, 5 * s, (0, 0, 0, 190)))
+        width = sum(d.textlength(c, font=f) for c in small.upper()) + 8 * s * (len(small) - 1)
+        d.line([(w / 2 - width / 2 * half, y + 76 * s), (w / 2 + width / 2 * half, y + 76 * s)], fill=gold + (220,), width=max(1, int(3 * s)))
     elif kind == 'name':
         y = h * 0.78 + lift
         size = 104 * s
@@ -172,7 +208,7 @@ def main():
     frames = sorted(f for f in os.listdir(src) if f.startswith('f') and f.endswith('.png'))
     n = len(frames)
     total = n / FPS
-    dst = os.path.join(OUT, FILM + '-graded')
+    dst = os.path.join(OUT, NAME + '-graded')
     os.makedirs(dst, exist_ok=True)
     for i, name in enumerate(frames):
         t = i / FPS
@@ -201,7 +237,9 @@ def clamp(x, a=0.0, b=1.0):
 
 
 def mix(total):
-    """The sound: the music from its start, faded in and out, with the cues laid at their times; written as Opus in a WAV-free stream."""
+    """The sound (`music` one track, or a list of pieces: `mix_pieces`): the music from its start, faded in and out, with the cues laid at their times; written as Opus in a WAV-free stream."""
+    if isinstance(spec['music'], list):
+        return mix_pieces(total)
     music, start, vol = spec['music']
     inputs = ['-ss', str(start), '-t', f'{total:.3f}', '-i', os.path.join(ROOT, 'src/audio', music)]
     filters = [f'[0:a]volume={vol},afade=t=in:d=1.2,afade=t=out:st={max(0, total - 1.6):.2f}:d=1.6[m]']
@@ -212,25 +250,59 @@ def mix(total):
         filters.append(f'[{i}:a]volume={v},adelay={ms}|{ms}[s{i}]')
         labels.append(f'[s{i}]')
     filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,atrim=0:{total:.3f},alimiter=limit=0.9[a]")
-    out = os.path.join(OUT, FILM + '.sound.wav')
+    out = os.path.join(OUT, NAME + '.sound.wav')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(filters), '-map', '[a]', '-ac', '2', '-ar', '48000', out], check=True)
+    return out
+
+
+def mix_pieces(total):
+    """The sound: the music's pieces, each faded in and out over its own ends so they crossfade where they meet, with the cues laid at
+    their times; the whole faded in and out with the picture and held under a limiter."""
+    inputs, filters, labels = [], [], []
+    n = 0
+    for (music, start, at, length, vol) in spec['music']:
+        inputs += ['-ss', str(start), '-t', f'{length:.3f}', '-i', os.path.join(ROOT, 'src/audio', music)]
+        ms = int(at * 1000)
+        fade_in = 1.2 if at == 0 else 0.5
+        filters.append(f'[{n}:a]volume={vol},afade=t=in:d={fade_in},afade=t=out:st={max(0, length - 0.6):.2f}:d=0.6,adelay={ms}|{ms}[m{n}]')
+        labels.append(f'[m{n}]')
+        n += 1
+    for (at, cue, v) in spec['sounds']:
+        inputs += ['-i', os.path.join(ROOT, 'src/sfx/cues', cue)]
+        ms = int(at * 1000)
+        filters.append(f'[{n}:a]volume={v},adelay={ms}|{ms}[s{n}]')
+        labels.append(f'[s{n}]')
+        n += 1
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1.4):.2f}:d=1.4,"
+                   "alimiter=limit=0.9[a]")
+    out = os.path.join(OUT, NAME + '.sound.wav')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(filters), '-map', '[a]', '-ac', '2', '-ar', '48000', out], check=True)
     return out
 
 
 def encode(frames, sound, total):
     pattern = os.path.join(frames, 'f%04d.png')
-    webm = os.path.join(OUT, FILM + '.webm')
-    mp4 = os.path.join(OUT, FILM + '.mp4')
-    # (VP9, two passes at a constant quality with a ceiling on the rate, so a film of about fifteen seconds stays near three megabytes)
+    webm = os.path.join(OUT, NAME + '.webm')
+    mp4 = os.path.join(OUT, NAME + '.mp4')
+    which = os.environ.get('ENCODINGS', 'webm,mp4').split(',')
     common = ['-framerate', str(FPS), '-i', pattern]
-    log = os.path.join(OUT, FILM + '.vp9log')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-c:v', 'libvpx-vp9', '-b:v', '1300k', '-maxrate', '1800k', '-crf', '34', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-pass', '1', '-passlogfile', log, '-an', '-f', 'null', '/dev/null'], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libvpx-vp9', '-b:v', '1300k', '-maxrate', '1800k', '-crf', '34', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-pass', '2', '-passlogfile', log, '-c:a', 'libopus', '-b:a', '96k', '-shortest', webm], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-maxrate', '1500k', '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k', '-shortest', mp4], check=True)
-    for p in (webm, mp4):
+    made = []
+    if 'webm' in which:
+        # (VP9, two passes at a constant quality with a ceiling on the rate, so a film of about fifteen seconds stays near three megabytes)
+        log = os.path.join(OUT, NAME + '.vp9log')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-c:v', 'libvpx-vp9', '-b:v', '1300k', '-maxrate', '1800k', '-crf', '34', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-pass', '1', '-passlogfile', log, '-an', '-f', 'null', '/dev/null'], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libvpx-vp9', '-b:v', '1300k', '-maxrate', '1800k', '-crf', '34', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-pass', '2', '-passlogfile', log, '-c:a', 'libopus', '-b:a', '96k', '-shortest', webm], check=True)
+        made.append(webm)
+    if 'mp4' in which:
+        # (the rate ceiling follows the frame's size: 1.5 Mbit/s at 720 x 1280, about 2.5 MB for fifteen seconds; 3.4 at 1080 x 1920)
+        w = Image.open(os.path.join(frames, sorted(os.listdir(frames))[0])).width
+        rate = int(1500 * (w / 720) ** 2)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-maxrate', f'{rate}k', '-bufsize', f'{2 * rate}k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k', '-shortest', mp4], check=True)
+        made.append(mp4)
+    for p in made:
         print(p, round(os.path.getsize(p) / 1e6, 2), 'MB')
     for p in os.listdir(OUT):
-        if p.startswith(FILM + '.vp9log'):
+        if p.startswith(NAME + '.vp9log'):
             os.remove(os.path.join(OUT, p))
 
 
