@@ -301,7 +301,7 @@ def mix(total):
         ms = int(at * 1000)
         filters.append(f'[{i}:a]volume={v},adelay={ms}|{ms}[s{i}]')
         labels.append(f'[s{i}]')
-    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,atrim=0:{total:.3f},alimiter=limit=0.9[a]")
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={total:.3f},atrim=0:{total:.3f},alimiter=limit=0.9[a]")
     out = os.path.join(OUT, NAME + '.sound.wav')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(filters), '-map', '[a]', '-ac', '2', '-ar', '48000', out], check=True)
     return out
@@ -309,7 +309,8 @@ def mix(total):
 
 def mix_pieces(total):
     """The sound: the music's pieces, each faded in and out over its own ends so they crossfade where they meet, with the cues laid at
-    their times; the whole faded in and out with the picture and held under a limiter."""
+    their times; the whole faded in and out with the picture and held under a limiter, and padded with silence to the picture's length
+    (a piece that ends early would otherwise cut the film short)."""
     inputs, filters, labels = [], [], []
     n = 0
     for (music, start, at, length, vol) in spec['music']:
@@ -325,7 +326,7 @@ def mix_pieces(total):
         filters.append(f'[{n}:a]volume={v},adelay={ms}|{ms}[s{n}]')
         labels.append(f'[s{n}]')
         n += 1
-    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1.4):.2f}:d=1.4,"
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={total:.3f},atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1.4):.2f}:d=1.4,"
                    "alimiter=limit=0.9[a]")
     out = os.path.join(OUT, NAME + '.sound.wav')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(filters), '-map', '[a]', '-ac', '2', '-ar', '48000', out], check=True)
