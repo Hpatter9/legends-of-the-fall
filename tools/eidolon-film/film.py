@@ -14,6 +14,7 @@ import bpy
 from stage import (FPS, Embers, Fire, aim, box, camera, card_mat, clamp, crack_mat, ease, flicker, glow_mat, lerp, lerpv, light, mesh_op,
                    metal_mat, plane, render_frame, reset, seg, set_emit, stone_mat, tick_cracks, tick_volume, volume_box, volume_mat, wobble)
 from prep import size
+from props import kennel_bell, kennel_collar, wood_mat, worn_metal
 from prep import art
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
@@ -57,6 +58,25 @@ def figure(name, key, h, loc, emit=0.35, face=0.0):
     ob.location = (loc[0], loc[1], loc[2] + h / 2)
     ob.rotation_euler = (0, 0, face)
     return ob, m
+
+
+def altar_pieces(top=0.16):
+    """EIDOLON-FILM-WIRE: Askel's three pieces on the altar (its top at `top`): the Ember Heart (the piece's painting, standing, glowing,
+    to be turned to the camera), the Kennel Collar lying flat and the Kennel Bell standing on its mouth. Returns the heart, its material and
+    the collar's crest's material (the shot pulses both)."""
+    heart, heart_m = figure('heart', 'ember-heart', 0.62, (-1.0, 0.0, top), emit=1.4)
+    iron = worn_metal('iron', (0.11, 0.1, 0.095), rough=0.5, grime=0.6, glow=(1.0, 0.25, 0.03), glow_strength=0.05)
+    brass = worn_metal('brass', (0.7, 0.5, 0.22), rough=0.5, grime=0.35)
+    collar, crest = kennel_collar('collar', iron, brass)
+    collar.scale = (0.38, 0.38, 0.38)
+    collar.location = (0.05, 0.1, top)
+    collar.rotation_euler = (0, 0, math.radians(-12))
+    silver = worn_metal('silver', (0.75, 0.74, 0.72), rough=0.25, grime=0.5, scale=10.0)
+    bell = kennel_bell('bell', silver, wood_mat('handle'))
+    bell.scale = (0.78, 0.78, 0.78)
+    bell.location = (1.0, 0.05, top)
+    bell.rotation_euler = (0, 0, math.radians(20))
+    return heart, heart_m, crest
 
 
 def floor_plane(name, mat, w=40, d=60, z=-4.5, y=18):
@@ -231,12 +251,14 @@ def collar(t, sc):
     reset(world_colour=(0.004, 0.002, 0.001), fog=0.003, fog_colour=(0.6, 0.35, 0.2))
     bed = floor_plane('embers', crack_mat('bed', colour=(0.02, 0.012, 0.008), scale=9.0, glow=(1.0, 0.3, 0.04), seam=0.02), w=16, d=16, z=0, y=0)
     tick_cracks(bed.data.materials[0], 1.0, reach=2.6, bright=4)
-    iron = metal_mat('iron', (0.035, 0.03, 0.028), rough=0.62, glow=(1.0, 0.25, 0.03), glow_strength=0.12)
-    ring = mesh_op(bpy.ops.mesh.primitive_torus_add, 'collar', iron, major_radius=0.9, minor_radius=0.16, major_segments=48, minor_segments=12, location=(0, 0, 0.16))
-    ring.scale = (1, 1, 0.7)
-    bpy.ops.object.shade_smooth()
-    buckle = mesh_op(bpy.ops.mesh.primitive_torus_add, 'buckle', metal_mat('brass', (0.6, 0.42, 0.18), rough=0.3), major_radius=0.17, minor_radius=0.045, location=(0, -0.9, 0.2), rotation=(math.radians(90), 0, 0))
-    crest = mesh_op(bpy.ops.mesh.primitive_cylinder_add, 'crest', glow_mat('crest', (1.0, 0.5, 0.12), 3.0), vertices=6, radius=0.11, depth=0.04, location=(0, -0.98, 0.2), rotation=(math.radians(90), 0, 0))
+    # (EIDOLON-FILM-WIRE: the modelled collar, its iron heated at the rim by the embers it lies in, half sunk in them)
+    iron = worn_metal('iron', (0.07, 0.065, 0.06), rough=0.5, grime=0.65, glow=(1.0, 0.25, 0.03), glow_strength=0.12)
+    brass = worn_metal('brass', (0.7, 0.5, 0.22), rough=0.5, grime=0.35)
+    ring, crest_m = kennel_collar('collar', iron, brass)
+    ring.location = (0, 0, -0.03)
+    ring.rotation_euler = (math.radians(3), 0, math.radians(8))
+    light('rim', kind='AREA', loc=(1.5, 2.5, 2.0), energy=180, colour=(1.0, 0.55, 0.25), size=2.0, look=(0, 0, 0.1))
+    light('key', kind='AREA', loc=(-1.2, -3.2, 1.0), energy=160, colour=(1.0, 0.62, 0.32), size=1.5, look=(0, -0.9, 0.1))
     fires = [Fire(f'f{i}', (x, y, 0), w=w, h=w * 1.9, energy=420, seed=i * 4.4) for i, (x, y, w) in enumerate([(-1.6, 1.2, 0.8), (1.4, 1.6, 1.0), (0.2, 2.6, 1.3), (-2.4, 3.2, 1.1)])]
     emb = Embers('emb', 70, (-2.5, -1.5, 0), (2.5, 3.5, 3.5), size=0.018, colour=(1.0, 0.4, 0.06), strength=18, speed=0.5, seed=6)
     cam = camera(lens=32, fstop=1.6, focus=4)
@@ -245,7 +267,7 @@ def collar(t, sc):
         k = ease(t / 4.0)
         aim(cam, (lerp(-1.6, -0.8, k), lerp(-6.0, -4.4, k), lerp(2.4, 1.7, k)), (0, 0.2, 0.25))
         cam.data.dof.focus_distance = (cam.location - ring.location).length - 0.6
-        crest.data.materials[0].node_tree.nodes['Emission'].inputs['Strength'].default_value = 2.0 + 1.5 * (0.5 + 0.5 * math.sin(t * 2.4))
+        crest_m.node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.6 + 0.5 * (0.5 + 0.5 * math.sin(t * 2.4))
         for i, f in enumerate(fires):
             f.update(t + i * 0.6)
         emb.update(t, density=0.8)
@@ -263,22 +285,16 @@ def pieces(t, sc):
     stone = stone_mat('altar', (0.03, 0.028, 0.026), rough=0.7, bump=0.6)
     box('altar', (3.2, 1.6, 1.0), (0, 0, -0.5), stone)
     box('altarTop', (3.5, 1.9, 0.16), (0, 0, 0.08), stone)
-    heart_m = glow_mat('heart', (1.0, 0.22, 0.02), 2.0)
-    heart = mesh_op(bpy.ops.mesh.primitive_ico_sphere_add, 'heart', heart_m, subdivisions=3, radius=0.2, location=(-0.95, 0, 0.36))
-    iron = metal_mat('iron', (0.06, 0.05, 0.045), rough=0.4, glow=(1.0, 0.25, 0.03), glow_strength=0.3)
-    ring = mesh_op(bpy.ops.mesh.primitive_torus_add, 'collar', iron, major_radius=0.36, minor_radius=0.06, location=(0.05, 0.05, 0.24))
-    ring.rotation_euler = (math.radians(8), 0, math.radians(15))
-    bronze = metal_mat('bronze', (0.55, 0.36, 0.14), rough=0.28)
-    bell = mesh_op(bpy.ops.mesh.primitive_cone_add, 'bell', bronze, vertices=32, radius1=0.24, radius2=0.1, depth=0.42, location=(0.95, 0, 0.38))
-    mesh_op(bpy.ops.mesh.primitive_uv_sphere_add, 'bellTop', bronze, radius=0.1, location=(0.95, 0, 0.62))
-    bpy.ops.object.shade_smooth()
-    hl = light('heartLight', loc=(-0.95, -0.3, 0.6), energy=150, colour=(1.0, 0.4, 0.1), radius=0.2)
+    heart, heart_m, crest = altar_pieces()
+    hl = light('heartLight', loc=(-1.0, -0.35, 0.5), energy=150, colour=(1.0, 0.4, 0.1), radius=0.2)
+    # (a cool rim from behind, so the metal's edges catch against the dark)
+    light('rim', kind='AREA', loc=(0, 3.0, 2.2), energy=260, colour=(0.55, 0.9, 0.75), size=2.5, look=(0, 0, 0.3))
     candles = [Fire(f'c{i}', (x, y, 0.16), w=0.18, h=0.4, cards=2, energy=60, seed=i * 2.0) for i, (x, y) in enumerate([(-1.55, -0.75), (1.55, -0.75), (-1.55, 0.75), (1.55, 0.75)])]
     green = light('green', loc=(0, 8, 4), energy=1800, colour=(0.3, 1.0, 0.55), radius=2.0)
     emb = Embers('emb', 30, (-2, -1, 0), (2, 2, 3), size=0.012, colour=(1.0, 0.4, 0.06), strength=14, speed=0.3, seed=7)
     # A warm light from the camera's side, so the altar's front and the floor before it are not a black half-frame.
     light('front', kind='AREA', loc=(0, -4.0, 1.2), energy=110, colour=(1.0, 0.6, 0.3), size=3.0, look=(0, 0, -0.3))
-    cam = camera(lens=30, fstop=1.8, focus=5)
+    cam = camera(lens=25, fstop=1.8, focus=5)
 
     def at(t):
         k = ease(t / 5.0)
@@ -287,7 +303,9 @@ def pieces(t, sc):
         aim(cam, (math.sin(a) * r, -math.cos(a) * r, lerp(2.6, 2.0, k)), (0, 0, lerp(-0.35, -0.2, k)))
         cam.data.dof.focus_distance = r
         pulse = 0.5 + 0.5 * math.sin(t * 3.2)
-        heart_m.node_tree.nodes['Emission'].inputs['Strength'].default_value = 1.2 + 2.0 * pulse
+        heart.rotation_euler.z = a
+        set_emit(heart_m, 0.9 + 1.1 * pulse)
+        crest.node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.7 + 0.5 * pulse
         hl.data.energy = 120 + 160 * pulse
         for i, c in enumerate(candles):
             c.update(t + i * 0.3, rise=1.2)
@@ -304,8 +322,7 @@ def circle(t, sc):
     stone = stone_mat('altar', (0.03, 0.028, 0.026), rough=0.7, bump=0.6)
     box('altar', (3.2, 1.6, 1.0), (0, 0, -0.5), stone)
     box('altarTop', (3.5, 1.9, 0.16), (0, 0, 0.08), stone)
-    heart_m = glow_mat('heart', (1.0, 0.22, 0.02), 2.0)
-    mesh_op(bpy.ops.mesh.primitive_ico_sphere_add, 'heart', heart_m, subdivisions=3, radius=0.2, location=(-0.95, 0, 0.36))
+    heart, heart_m, crest = altar_pieces()
     n = 22
     ring = []
     for i in range(n):
@@ -327,7 +344,8 @@ def circle(t, sc):
             on = ease(seg(lit, d * 0.9, d * 0.9 + 0.12))
             f.update(t + a, scale=on, rise=2.0)
         glow.data.energy = 2500 * ease(lit) * (1 + 0.15 * wobble(t, 4))
-        heart_m.node_tree.nodes['Emission'].inputs['Strength'].default_value = 2 + 4 * lit
+        set_emit(heart_m, 1.2 + 2.5 * lit)
+        crest.node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.8 + 1.5 * lit
         emb.update(t, density=0.3 + 0.7 * lit, burst=0.3 * lit)
     return at, 4.5
 

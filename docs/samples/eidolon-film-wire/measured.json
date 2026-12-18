@@ -1,0 +1,215 @@
+{
+ "prologue-393": {
+  "playing": {
+   "t": 6.516321,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "ended": "ran out 10.6 s after the shot",
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "trial-393": {
+  "playing": {
+   "t": 7.513875,
+   "len": 14,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "binding-393": {
+  "button": "Watch the binding",
+  "playing": {
+   "t": 12.513179,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "prologue-360": {
+  "playing": {
+   "t": 6.51577,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "ended": "skipped",
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "trial-360": {
+  "playing": {
+   "t": 7.504039,
+   "len": 14,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "binding-360": {
+  "button": "Watch the binding",
+  "playing": {
+   "t": 12.514096,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "prologue-412": {
+  "playing": {
+   "t": 6.512361,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "ended": "skipped",
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "trial-412": {
+  "playing": {
+   "t": 7.514197,
+   "len": 14,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "binding-412": {
+  "button": "Watch the binding",
+  "playing": {
+   "t": 12.503548,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "after": {
+   "films": 0,
+   "filmUp": false
+  }
+ },
+ "reduced": {
+  "filmFirst": false,
+  "watched": {
+   "t": 2.01606,
+   "len": 16,
+   "muted": false,
+   "w": 720,
+   "h": 1280
+  },
+  "cardStill": true
+ },
+ "failed": {
+  "after": {
+   "films": 0,
+   "filmUp": false
+  },
+  "cardIn": "2.3 s"
+ },
+ "memory": [
+  {
+   "at": "before",
+   "heapMB": 23.5,
+   "nodes": 2995,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  },
+  {
+   "at": "after 1",
+   "heapMB": 23.6,
+   "nodes": 3007,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  },
+  {
+   "at": "after 2",
+   "heapMB": 23.7,
+   "nodes": 3015,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  },
+  {
+   "at": "after 3",
+   "heapMB": 23.8,
+   "nodes": 3016,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  },
+  {
+   "at": "after 4",
+   "heapMB": 23.8,
+   "nodes": 3024,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  },
+  {
+   "at": "after 5",
+   "heapMB": 23.9,
+   "nodes": 3024,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  },
+  {
+   "at": "after 6",
+   "heapMB": 23.9,
+   "nodes": 3040,
+   "listeners": 1957,
+   "docs": 1,
+   "mediaFrames": 1,
+   "videos": 0,
+   "hosts": 0
+  }
+ ]
+}
