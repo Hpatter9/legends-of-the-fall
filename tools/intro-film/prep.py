@@ -2,7 +2,7 @@
 a landscape's sky and horizon cropped from its vista. Each is looked up by name with `art(name)`; a painting delivered later under its
 name in `src/art/intro-film/` (docs/notes/intro-film-art-prompts.md) is used in its place."""
 import os
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = os.path.join(ROOT, 'out', 'intro-film', 'art')
@@ -19,6 +19,15 @@ def _trim(im, pad=6):
         return im
     x0, y0, x1, y1 = box
     return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
+
+
+def _hd(key):
+    """A cut-out at twice its size, sharpened, for a close shot: the camera so near that the painting's own pixels would show soft."""
+    im = SOURCES[key]()
+    im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+    rgb = im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=2.2, percent=90, threshold=2))
+    rgb.putalpha(im.getchannel('A'))
+    return rgb
 
 
 def _crop(rel, top, bottom):
@@ -49,6 +58,7 @@ SOURCES = {
        for k in ('orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems')},
     **{f'hero-{k}': (lambda k=k: _trim(_open(f'src/art/heroes/{k}-portrait.webp')))
        for k in ('knight', 'samurai', 'archer', 'paladin', 'ranger', 'barbarian', 'lightningMage', 'cleric')},
+    **{f'hero-{k}-hd': (lambda k=k: _hd(f'hero-{k}')) for k in ('ranger', 'barbarian', 'knight', 'lightningMage', 'cleric')},
 }
 
 
