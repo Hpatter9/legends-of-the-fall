@@ -96,3 +96,14 @@ test('the air of a panel: the shot\'s own, else the Frost Witch\'s winter, else 
   assert.ok(mistOf('swamp'));
   assert.equal(mistOf('volcano'), null);
 });
+
+test('a line said by someone other than the one the shot is framed on shows the speaker too (the Frost Witch over the lead)', () => {
+  const s = direct(questBattleById('kbWitchWinter')!.after([]));
+  const cast = castOf(s, players);
+  const i = s.shots.findIndex((sh) => sh.subject === 'lead' && sh.lines?.some((l) => l.who === 'witch'));
+  assert.ok(i >= 0);
+  const p = panelOf(s, i, 0, cast);
+  assert.equal(p.layout, 'two');
+  assert.deepEqual(p.figs.map((f) => f.who).sort(), ['lead', 'witch']);
+  assert.ok(p.figs.some((f) => f.key === 'giver:kWitch'));
+});

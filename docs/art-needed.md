@@ -20,6 +20,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
+| 1 | SCENES-ALIVE: Duchess's painted figure | 1 | [scenes-alive-art-prompts.md](notes/scenes-alive-art-prompts.md) | `art/scenes-alive` | Duchess (the keep's goat) is in about sixty painted films, the opening and every awakening among them, but her only painting is a 128 px face drawn at full height, so she is blurred beside the others: a 1024 x 1536 figure like the rulers', which her generated idle loop will also be made from (her face stands in until then) |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | INTRO-FILM: the paintings for the game's intro film | 5 (3 prompts) | [intro-film-art-prompts.md](notes/intro-film-art-prompts.md) | `art/intro-film` | The intro, shot in Blender on the owner's paintings: the last keep in three depth layers (today the key art as one flat picture), the king's hands sealing the plea (today the letter alone), and the five heroes from behind on a ridge (today their portraits facing us) |
@@ -37,6 +38,22 @@ Every other request has landed and is wired in (the last, PR #900, the Long Road
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+### SCENES-ALIVE (`art/scenes-alive`, files under `art-source/scenes-alive/`; reasoning and the file table in `docs/notes/scenes-alive-art-prompts.md`)
+
+```
+Legends of the Last Keep, hpatter9/legends-of-the-fall, branch art/scenes-alive. Deliver art-source/scenes-alive/duchess-figure.png at
+1024 x 1536 pixels, upright, on a fully TRANSPARENT background.
+A high-end original hand-painted fantasy illustration of Duchess, the keep's beloved small white goat: a young nanny goat with a soft,
+fluffy cream-white coat, short curved tan horns, pink-lined ears, warm amber eyes with a clever, slightly smug look, a small white
+beard, and a gilded gold collar with a gold bow and a round gold medallion. She stands proudly on all four hooves, three-quarter view
+facing left, head up as if she owns the castle, her whole body in frame from horns to hooves, filling about 70% of the canvas height and
+standing on the lower edge's ground line with a little clear space below the hooves. Soft warm rim light from the upper left, gentle
+shadow under her. Painterly, detailed fur, rich colour, clean silhouette with no stray background, no ground, no scenery, no border, no
+text, no logo, no watermark. The game's style: dark gothic fantasy, hand-painted, gilded brass and gold trim. Look at
+src/art/quests/duchess-face.png (her face, collar and bow: keep her design exactly), art-source/crown-terrace/duchess.png (her body and
+proportions) and src/art/cine/ruler-rose_duchess.webp (the painted figures she stands beside, for the painting style and finish).
+```
 
 ### RAVENS (`art/ravens`, files under `art-source/ravens/`; reasoning and the file table in `docs/notes/ravens-art-prompts.md`)
 

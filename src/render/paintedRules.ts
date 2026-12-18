@@ -121,6 +121,8 @@ export function panelOf(scene: Scene, shot: number, beat: number, cast: Readonly
   }
   // (a pair framed together, no one speaking: both)
   if (Array.isArray(on) && !speaker && on.length >= 2 && !s.subject) return pairOf(land, on, fig, move, cut);
+  // (SCENES-ALIVE: a line said by someone other than the one the shot is framed on: the two of them together, so the speaker is seen)
+  if (speaker && subject !== speaker && fig(speaker, 'right')) return pairOf(land, [subject, speaker], fig, move, cut);
   const one = fig(subject, 'mid');
   if (!one) return { land, layout: 'vista', figs: [], move, cut, soft: false };
   const layout: Layout = angle === 'low' ? 'arrival' : angle === 'dutch' ? 'dutch' : 'solo';

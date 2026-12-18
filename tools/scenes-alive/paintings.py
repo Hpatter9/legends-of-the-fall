@@ -29,7 +29,9 @@ def source_of(key: str) -> str:
     """The painting a key is drawn from, as `paintedArt.ts` `figArt` / `landArt` find it."""
     kind, _, id_ = key.partition(':')
     if kind == 'land':
-        return os.path.join(ART, 'camp', 'overlook.png') if id_ == 'highlands' else os.path.join(ART, 'cine', f'land-{id_}.webp')
+        places = {'place:sanctum': ('hall', 'sanctum.png'), 'place:throneHall': ('castle-remake', 'throne-hall.webp'),
+                  'place:lastKeep': ('cine', 'key-last-keep.webp'), 'highlands': ('camp', 'overlook.png')}
+        return os.path.join(ART, *places[id_]) if id_ in places else os.path.join(ART, 'cine', f'land-{id_}.webp')
     if kind == 'foe':
         return os.path.join(ART, 'cine', f'foe-{id_}.webp')
     if kind == 'king':
@@ -82,6 +84,14 @@ LAND_MOTION = {
     'swamp': 'mist drifts slowly over the dark water, gentle ripples spread and the reflections shimmer, the candle flames and lanterns '
              'flicker, green will-o-wisps bob and glow, the hanging moss and the banner sway in a light breeze, the sunset clouds drift',
 }
+LAND_MOTION.update({
+    'highlands': 'low clouds and mist drift slowly through the valley and along the cliffs, the sunset light glows and shimmers on the river, '
+                 'the far waterfall falls, the banners on the ledge flap in the wind, the lantern and candle flames flicker, the pines sway '
+                 'gently, the purple light round the far floating castle pulses softly',
+    'place:lastKeep': 'storm clouds roll slowly across the sky, the keep\'s windows and torches flicker warmly, the banners flap in the wind, '
+                      'the brazier flame dances and throws sparks, mist drifts in the valley and round the waterfalls, smoke rises from the '
+                      'far burning fields, the lanterns along the road flicker',
+})
 LAND_DEFAULT = 'mist drifts slowly, flames and lights flicker, leaves and grass sway in a light breeze, the clouds drift slowly'
 
 # What moves in each figure's painting: an idle, never a step or a gesture.
@@ -93,6 +103,12 @@ FIG_MOTION = {
     'foe:forestBoss3': 'the antlered forest spirit stands still and breathes slowly, his cloak of leaves and moss rustles in the wind, a few '
                        'leaves flutter, the ember on his staff glows and flickers, his eyes glow faintly',
 }
+FIG_MOTION.update({
+    'king:iron_stag': 'the armoured king breathes slowly and steadily, his red fur-trimmed cloak and royal tabard stir in the wind, his grey '
+                      'beard and hair stir, his raised hand opens slightly, the gold of his crown and armour glints, he blinks once',
+    'duchess': 'the little white goat breathes, flicks her ears, blinks, and her fluffy coat and beard stir in a breeze, the gold bow '
+               'at her collar glints',
+})
 FIG_DEFAULT = 'the figure stands still and breathes slowly, its hair and clothes stir gently in a light breeze, its glows flicker softly'
 
 

@@ -129,8 +129,8 @@ function setFace(box: HTMLElement, key: FigKey | null, name: string): void {
   if (art.fit === 'square') {
     i.style.backgroundSize = 'cover';
     i.style.backgroundPosition = '50% 30%';
-  } else if (key.startsWith('hero:') || key.startsWith('awake:')) {
-    // (a full figure: drawn large, with its head in the frame's middle)
+  } else if (key.startsWith('hero:') || key.startsWith('awake:') || key.startsWith('foe:') || key.startsWith('eidolon:') || key === 'king') {
+    // (a full figure: drawn large, with its head in the frame's middle; a foe, the ruler and an Eidolon as a hero is)
     const S = 2.6;
     i.style.backgroundSize = `${S * 100}% auto`;
     i.style.backgroundPosition = '50% 4%';
@@ -305,6 +305,7 @@ export class PaintedRun {
   private specks: Speck[] = [];
   private weather: Weather = 'none';
   private readonly saver = saverOn();
+  private readonly held: HTMLImageElement[] = [];
   private readonly gate = new FrameGate();
   private last = 0;
   private readonly keys = (e: KeyboardEvent): void => {
@@ -447,10 +448,13 @@ export class PaintedRun {
       }
     });
     for (const u of loops) if (u) warmLoop(u);
+    // (held, decoded, for the film's length, so a face or a figure shown at a cut is there at once)
     for (const u of urls) {
       const i = new Image();
       i.decoding = 'async';
       i.src = u;
+      void i.decode().catch(() => {});
+      this.held.push(i);
     }
   }
 
