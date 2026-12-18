@@ -11,9 +11,11 @@ contact sheet of six stills (`<film>-sheet.jpg`).
 
 | Film | Length | MP4 (H.264 + AAC) | Contact sheet |
 | --- | --- | --- | --- |
-| [gorm-prologue](../samples/eidolon-film/gorm-prologue.mp4) | 17.5 s | SIZE_P | [sheet](../samples/eidolon-film/gorm-prologue-sheet.jpg) |
-| [gorm-trial](../samples/eidolon-film/gorm-trial.mp4) | 16 s | SIZE_T | [sheet](../samples/eidolon-film/gorm-trial-sheet.jpg) |
-| [gorm-binding](../samples/eidolon-film/gorm-binding.mp4) | 17 s | SIZE_B | [sheet](../samples/eidolon-film/gorm-binding-sheet.jpg) |
+| [gorm-prologue](../samples/eidolon-film/gorm-prologue.mp4) | 17.5 s | 2.59 MB | [sheet](../samples/eidolon-film/gorm-prologue-sheet.jpg) |
+| [gorm-trial](../samples/eidolon-film/gorm-trial.mp4) | 16 s | 2.45 MB | [sheet](../samples/eidolon-film/gorm-trial-sheet.jpg) |
+| [gorm-binding](../samples/eidolon-film/gorm-binding.mp4) | 17 s | 2.51 MB | [sheet](../samples/eidolon-film/gorm-binding-sheet.jpg) |
+
+The three together are 7.55 MB.
 
 Gorm's chain has a trial (`GORM_TRIAL` in `src/sim/eidolonTrials.ts`, the Old Quarry), so the middle film is the trial.
 
@@ -91,8 +93,20 @@ All in `tools/eidolon-film/gorm/`; the shared kit (`film.py`, `stage.py`, `post.
   low-pass each, the cues, the drums) and the MP4 encode (H.264 `crf 27`, a 1250k ceiling, AAC 96k, `faststart`).
 - The contact sheets are the shared `sheet.py`, unchanged.
 
-Render times on this machine (CPU only, the software Vulkan driver, 4 samples a pixel): about 5.2 s a frame at 720 x 1280; RENDER_TIMES.
-The finish takes about FINISH a film.
+Render times on this machine (CPU only, the software Vulkan driver, 4 samples a pixel): about 5 s a frame at 720 x 1280 with eight cores and
+9 to 18 s with four (the trial's pillars, with their four dust volumes, are the slowest); a film is 25 min to an hour, all three one and
+a half to three hours. The finish takes about 4 min a film. Each 60-frame chunk is a fresh Blender that reads `gfilm.py` again, so a
+fix to a shot applies to every frame rendered after it, and `RESUME=1` carries on after the machine is restarted.
+
+## Shots redone after looking
+
+- **He wakes:** lit all the way, his face washed out to a flat orange and the painting's top edge showed above it; now his seams kindle
+  only part way, the eye and under lights are lower, and a rock wall and a heaped brow hide every edge of the card.
+- **The knock:** Duchess hopped out of the frame on her recoil and the stone's knock back was too small to see; now she stays in, and the
+  stone jolts, rocks and throws more grit.
+- **Rising Pillars:** the columns were shorter than their rise, so the last hung in the air on a black foot; now they are rooted.
+- **The floor lifts / He gets up:** the flagstones ended over nothing, and the altar's front was a black slab across the frame's foot;
+  the hall's floor now runs on (under the seams' glow) and a low torchlight lights the altar.
 
 ## What should go back into the shared kit
 
