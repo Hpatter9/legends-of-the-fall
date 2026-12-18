@@ -1,7 +1,7 @@
 // FILM-WIRE-2 (docs/notes/film-wire-2.md): the story films' hooks in the game, at an upright phone (393 x 852 by default; `W=360 H=780`).
 // It builds a copy of the game with a stand-in for the film not made yet (`intro.mp4`, a copy of the road's film, taken out again after
-// the build) into out/film-check, and checks, with Cinematics on:
-// - the intro after the title card's Begin on a new save, then the king pick; none with Cinematics off;
+// the build) into out/film-check, and checks, on the default settings (Cinematics off: it governs the painted scenes alone):
+// - the intro after the title card's Begin on a new save, then the king pick (with Cinematics on as well);
 // - a warlord's film at his first meeting, then the short entrance; none the second time; under reduced motion its card with Watch, then
 //   the full entrance; and the Golem Forge's (the last to land) in the real build;
 // - an army's fall at its first clear's scene; the keep's film, then the Castle's map on the keep; the road's film at the first set-out,
@@ -61,7 +61,7 @@ async function open(srv, { save = meta(), settings = {}, reduced = false, block 
     localStorage.clear();
     if (save) localStorage.setItem('legends.meta', JSON.stringify(save));
     localStorage.setItem('lotf-tips-off', '1');
-    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: true, speed: 1, cineOff: true, ruler: 'iron_stag', ...settings }));
+    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, cineOff: true, ruler: 'iron_stag', ...settings }));
   }, [save, settings]);
   await page.goto(`http://localhost:${srv.address().port}/`);
   return { ctx, page };
@@ -110,10 +110,11 @@ if (want('intro')) {
   ok(!!(await page.waitForSelector('#kingPick', { timeout: 20000 }).catch(() => null)), 'then the king pick');
   ok((await saved(page))?.films?.includes('intro'), 'marked once in the save');
   await ctx.close();
-  const off = await open(check, { save: null, settings: { cinematics: false } });
-  await off.page.waitForSelector('#titleBeat .omPrimary');
-  await off.page.click('#titleBeat .omPrimary');
-  ok((await filmUp(off.page, 4000)) === null && !!(await off.page.waitForSelector('#kingPick', { timeout: 20000 }).catch(() => null)), 'Cinematics off: the king pick, no film');
+  const on = await open(check, { save: null, settings: { cinematics: true } });
+  await on.page.waitForSelector('#titleBeat .omPrimary');
+  await on.page.click('#titleBeat .omPrimary');
+  ok((await filmUp(on.page)) === 'intro', 'Cinematics on: the intro all the same');
+  const off = on;
   await off.ctx.close();
 }
 
