@@ -18,6 +18,7 @@ from stage import (FPS, aim, box, camera, card_mat, clamp, ease, lerp, lerpv, li
 from ice import (BlueFire, Snow, breath, frost_floor_mat, glass_mat, ice_mat, mere_pearl, phial, rime_scale, shard, tick_breath,
                  tick_frost_floor, tick_ice, tick_pearl, tick_phial, tick_water, water_mat)
 from art import art, size
+from altar import Brazier, carved_altar, crystal
 
 
 def light(*a, spec=0.0, **k):
@@ -153,7 +154,8 @@ def under(t, sc):
     within; the camera sinks slowly towards it. Silence; then the ice cracks once, white lines racing out from the middle, and frost
     blooms across the cracks."""
     cold(world_colour=(0.002, 0.004, 0.009), fog=0.0)
-    icem = ice_mat('ice', scale=0.9, alpha=0.38, tint=(0.06, 0.14, 0.26), size=(90, 90))
+    # (the strike: a few thick white cracks, little branching; ice's, not lightning's)
+    icem = ice_mat('ice', scale=0.9, alpha=0.38, tint=(0.06, 0.14, 0.26), size=(90, 90), spokes_n=2.5, sharp=9.0, wander=1.4, branch=0.15)
     ice = flat('ice', icem, 90, 90, (0, 0, 0))
     ice.rotation_euler = (0, 0, 0)
     wyrm, wm = figure('wyrm', 'nivra', 7.0, (0, 0, -7.5), emit=0.55)
@@ -189,16 +191,19 @@ def hole(t, sc):
     cold(world_colour=(0.006, 0.012, 0.024), fog=0.0)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 13), emit=0.55, tint=(0.75, 0.85, 1.05))
     water = flat('water', water_mat('water'), 80, 80, (0, 30, -4.8))
-    icem = ice_mat('ice', scale=0.6, centre=(0.0, -8.0), hole=3.0, alpha=0.8, size=(80, 80))
+    # (old ice: healed cracks, air caught in it, frost dusted over it)
+    icem = ice_mat('ice', scale=0.6, centre=(0.0, -8.0), hole=3.0, alpha=0.8, size=(80, 80), dust=0.3, old=0.35, bubbles=0.3, tint=(0.08, 0.17, 0.3),
+                   spokes_n=2.5, sharp=9.0, wander=1.4, branch=0.15)
     ice = flat('ice', icem, 80, 80, (0, 22, -4.5))
     tick_ice(icem, crack=6.5, frost=3.0, glow=1.5)
     moon(loc=(18, 40, 10), energy=5.0)
-    gm = glass_mat('shardm', frost=0.6, glow=0.2)
+    gm = glass_mat('shardm', frost=0.5, glow=0.45)
     rim = [(-3.2, 13.0, 1.6), (-2.4, 15.6, 2.3), (2.9, 12.6, 1.4), (3.4, 15.2, 2.0), (0.4, 17.0, 2.6), (-1.1, 11.6, 0.9), (1.5, 11.8, 1.0)]
+    # (faceted crystals, tapering and chipped, heaved up round the hole; they cast no long shadow across the ice)
     for i, (x, y, hh) in enumerate(rim):
-        shard(f'r{i}', (x, y, -4.6), h=hh, w=0.38, lean=((y - 14) * -0.08, x * 0.07), turn=i * 1.3, seed=10 + i, mat=gm)
+        crystal(f'r{i}', (x, y, -4.6), h=hh, w=0.3, lean=((y - 14) * -0.08, x * 0.07), turn=i * 1.3, seed=10 + i, mat=gm, spikes=3 + i % 3).visible_shadow = False
     for i, (x, y, hh) in enumerate([(-1.6, 1.5, 1.4), (1.9, 4.0, 1.1)]):
-        shard(f'n{i}', (x, y, -4.6), h=hh, w=0.3, lean=(0.1, -x * 0.05), turn=i, seed=30 + i, mat=gm)
+        crystal(f'n{i}', (x, y, -4.6), h=hh, w=0.24, lean=(0.1, -x * 0.05), turn=i, seed=30 + i, mat=gm, spikes=4).visible_shadow = False
     under = light('under', loc=(0, 14.2, -5.4), energy=1200, colour=(0.35, 0.7, 1.0), radius=1.5)
     mist = volume_box('mist', (40, 40, 0.9), (0, 18, -4.2), volume_mat('mist', 'fog', density=0.25, colour=(0.8, 0.88, 1.0), scale=0.9, rise=0.01))
     snow = Snow('snow', 150, (-6, -2, -4.5), (6, 20, 5), size=0.03, speed=0.3, wind=(-0.3, 0.0), seed=7, strength=1.4)
@@ -253,8 +258,8 @@ def rises(t, sc):
 
 
 def closes(t, sc):
-    """Trial 3 (4.5 s): her breath goes out over the ice towards us, a white wall rolling low; frost races across the ice ahead of it and
-    climbs the shards; the camera holds, then is swallowed in white. The answer, and one crack."""
+    """Trial 3 (4.5 s): she looms, a small plume of breath at her jaws; frost races across the ice towards us and climbs the crystals, and
+    creeps in from the frame's edges (post.py) as Ayame answers; one crack."""
     cold(world_colour=(0.006, 0.012, 0.024), fog=0.012, fog_colour=(0.6, 0.72, 0.9), fog_aniso=0.6)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 12), emit=0.4, tint=(0.7, 0.8, 1.0))
     icem = ice_mat('ice', scale=0.6, centre=(0.0, 8.0), alpha=0.85, size=(60, 60))
@@ -263,10 +268,9 @@ def closes(t, sc):
     wyrm, wm = figure('wyrm', 'nivra', 10.0, (0.6, 14.0, -5.6), emit=0.4)
     gm = glass_mat('shardm', frost=0.9, glow=0.25)
     for i, (x, y, hh) in enumerate([(-1.6, 3.0, 1.2), (2.2, 5.0, 1.6), (-3.0, 7.0, 1.9)]):
-        shard(f'n{i}', (x, y, -4.6), h=hh, w=0.35, lean=(0.05, x * 0.05), turn=i * 2.1, seed=70 + i, mat=gm)
-    wall_m = volume_mat('wall', 'fog', density=4.0, colour=(0.9, 0.95, 1.0), scale=1.4, rise=0.0)
-    wall = volume_box('wall', (18, 7, 4.5), (0, 16, -2.6), wall_m)
-    light('wallglow', loc=(0, 10, 2), energy=2500, colour=(0.75, 0.88, 1.0), radius=3)
+        crystal(f'n{i}', (x, y, -4.6), h=hh, w=0.28, lean=(0.05, x * 0.05), turn=i * 2.1, seed=70 + i, mat=gm, spikes=4).visible_shadow = False
+    # (her breath: a small white plume at her jaws, no more; the frost at the frame's edges (post.py) does the closing in)
+    bre, brm = breath('breath', (3.0, 13.6, 1.4), size=(1.4, 0.9, 0.8), density=0.6)
     key = light('key', kind='AREA', loc=(0, 6, 4), energy=1600, colour=(0.7, 0.85, 1.0), size=10, look=(0, 10, -4))
     snow = Snow('snow', 120, (-5, -2, -4.5), (5, 14, 5), size=0.03, speed=0.25, wind=(0.0, -0.9), seed=12, strength=1.4)
     cam = camera(lens=26, fstop=2.2, focus=6)
@@ -275,8 +279,7 @@ def closes(t, sc):
         k = glide(t, 4.5)
         aim(cam, lerpv((0.0, -3.0, -3.7), (0.0, -2.6, -3.7), k), (0.2, 10, -2.6))
         roll = ease(seg(t, 0.2, 4.2))
-        wall.location.y = lerp(16.0, -1.5, roll)
-        tick_volume(wall_m, t, rise=0.0, drift=(0.0, 0.6))
+        tick_breath(bre, brm, t, period=3.0, phase=0.4, reach=0.8)
         tick_ice(icem, crack=0.0, frost=lerp(0.0, 30.0, ease(seg(t, 0.0, 3.6))), glow=0.5)
         set_emit(wm, 0.4 * (1 - 0.6 * roll))
         snow.update(t, density=0.8)
@@ -290,15 +293,8 @@ def closes(t, sc):
 
 def altar_set(sc, tint=(0.8, 0.88, 1.05), emit=0.3):
     backdrop('sanctum', 'sanctum', 30, (0, 30, 8.0), emit=emit, tint=tint)
-    stone = stone_mat('altar', (0.06, 0.06, 0.07), rough=0.5, bump=0.3)
-    box('altar', (3.2, 1.6, 1.6), (0, 6, -3.7), stone)
-    box('altarTop', (3.5, 1.85, 0.16), (0, 6, -2.82), stone_mat('altarTop', (0.08, 0.08, 0.09), rough=0.35, bump=0.2))
-    box('step', (5.2, 3.2, 0.3), (0, 6, -4.35), stone)
-    # (worn edges, not a box's: every block bevelled)
-    for nm in ('altar', 'altarTop', 'step'):
-        bv = bpy.data.objects[nm].modifiers.new('worn', 'BEVEL')
-        bv.width = 0.06
-        bv.segments = 3
+    # (carved as the hall is: a plinth, pilasters, the wyrm in relief on its face, waves on its ends, a moulded top, rime and icicles)
+    carved_altar('altar', (0, 6), art('nivra'))
 
 
 def pieces(t, sc):
@@ -309,13 +305,11 @@ def pieces(t, sc):
     altar_set(sc, tint=(0.95, 0.95, 1.0), emit=0.28)
     floor = flat('floor', frost_floor_mat('floor'), 40, 40, (0, 10, -4.5))
     tick_frost_floor(floor.data.materials[0], 0.0)
-    rime_scale('scale', (-0.9, 6.1, -2.4), r=0.4, turn=0.2, tilt=0.25)
+    rime_scale('scale', (-0.9, 6.15, -2.38), r=0.4, turn=0.45, tilt=-0.35)
     pearl, pm = mere_pearl('pearl', (0.05, 5.9, -2.47), r=0.22)
     ph, mist, mist_m, cork = phial('phial', (0.95, 5.95, -2.74), h=0.75, r=0.17)
-    b1 = BlueFire('bL', (-3.4, 7.5, -2.6), seed=1)
-    b2 = BlueFire('bR', (3.4, 7.5, -2.6), seed=2)
-    for i, x in enumerate((-3.4, 3.4)):
-        stem = mesh_op(bpy.ops.mesh.primitive_cylinder_add, f'stem{i}', stone_mat(f'stem{i}', (0.05, 0.05, 0.05), rough=0.5, bump=0.2), vertices=12, radius=0.1, depth=1.9, location=(x, 7.5, -3.55))
+    b1 = Brazier('bL', (-3.0, 7.6), seed=1)
+    b2 = Brazier('bR', (3.0, 7.6), seed=2)
     chill = light('cold', kind='AREA', loc=(0, 2.5, 1.5), energy=500, colour=(0.6, 0.78, 1.0), size=4, look=(0, 6, -2.5))
     mist_room = volume_box('mist', (16, 16, 1.6), (0, 8, -3.9), volume_mat('mistr', 'fog', density=0.1, colour=(0.6, 0.65, 0.7), scale=1.2, rise=0.02))
     cam = camera(lens=35, fstop=2.2, focus=5)
@@ -340,28 +334,28 @@ def ring(t, sc):
     cold(world_colour=(0.002, 0.003, 0.005), fog=0.01, fog_colour=(0.5, 0.6, 0.75))
     altar_set(sc, tint=(0.75, 0.85, 1.1), emit=0.25)
     floor = flat('floor', frost_floor_mat('floor'), 50, 50, (0, 6, -4.5))
-    rime_scale('scale', (-0.9, 6.1, -2.4), r=0.4, turn=0.2, tilt=0.25)
+    rime_scale('scale', (-0.9, 6.15, -2.38), r=0.4, turn=0.45, tilt=-0.35)
     pearl, pm = mere_pearl('pearl', (0.05, 5.9, -2.47), r=0.22)
     ph, mist, mist_m, cork = phial('phial', (0.95, 5.95, -2.74), h=0.75, r=0.17)
     out_m = volume_mat('out', 'fog', density=0.8, colour=(0.85, 0.92, 1.0), scale=2.2, rise=0.0)
     out = volume_box('out', (1.0, 1.0, 0.8), (0.95, 5.95, -1.6), out_m)
-    fires = [BlueFire(f'b{i}', (x, y, -2.6), seed=i) for i, (x, y) in enumerate([(-4.0, 3.0), (4.0, 3.0), (-4.5, 9.5), (4.5, 9.5)])]
-    for i, (x, y) in enumerate([(-4.0, 3.0), (4.0, 3.0), (-4.5, 9.5), (4.5, 9.5)]):
-        mesh_op(bpy.ops.mesh.primitive_cylinder_add, f'stem{i}', stone_mat(f'stem{i}', (0.05, 0.05, 0.05), rough=0.5, bump=0.2), vertices=12, radius=0.1, depth=1.9, location=(x, y, -3.55))
+    # (braziers close by the altar, in shot: each drops and turns blue as the frost reaches it)
+    fires = [Brazier(f'b{i}', (x, y), seed=i) for i, (x, y) in enumerate([(-1.95, 3.5), (1.95, 3.5), (-3.4, 8.2), (3.4, 8.2)])]
     chill = light('cold', loc=(0, 6, 3), energy=0, colour=(0.55, 0.8, 1.0), radius=3)
-    cam = camera(lens=24, fstop=4.0, focus=10)
+    cam = camera(lens=20, fstop=4.0, focus=10)
 
     def at(t):
         k = glide(t, 4.5)
-        aim(cam, lerpv((0.0, -1.5, 0.2), (0.0, 0.5, 5.4), k), lerpv((0.0, 6.0, -2.6), (0.0, 6.5, -4.2), k))
-        cam.data.dof.focus_distance = (cam.location - __import__('mathutils').Vector((0, 6, -4.2))).length
+        # (rising to a high three-quarter view, not straight down: the braziers stay in shot and the ring's edge runs over dark floor)
+        aim(cam, lerpv((0.0, -1.5, -0.6), (0.0, -1.2, 2.8), k), lerpv((0.0, 6.0, -2.6), (0.0, 6.0, -3.8), k))
+        cam.data.dof.focus_distance = (cam.location - __import__('mathutils').Vector((0, 6, -3.4))).length
         op = ease(seg(t, 0.2, 1.0))
         tick_phial(mist, mist_m, cork, -2.74, 0.75, t, op)
         out.scale = (1 + 4 * seg(t, 0.5, 2.5),) * 2 + (1 + 1.5 * seg(t, 0.5, 2.5),)
         out.location.z = -1.6 - 1.6 * seg(t, 0.6, 2.2)
         out_m.node_tree.nodes['thick'].inputs[1].default_value = 2.4 * seg(t, 0.4, 0.9) * (1 - seg(t, 2.2, 3.6))
         tick_volume(out_m, t, rise=0.0)
-        r = ease(seg(t, 0.7, 4.2)) * 13.0
+        r = ease(seg(t, 0.7, 4.4)) * 8.0
         tick_frost_floor(floor.data.materials[0], r)
         tick_pearl(pm, t, wake=1.0 + 2.0 * seg(t, 0.7, 2.0))
         for i, f in enumerate(fires):
@@ -369,7 +363,7 @@ def ring(t, sc):
             reach = math.dist((0, 6), (f.light.location.x, f.light.location.y))
             turn = seg(r, reach - 1.0, reach + 0.8)
             f.update(t + i * 0.5, blue=ease(turn), gutter=turn * (1 - turn) * 4)
-        chill.data.energy = 1500 * seg(t, 1.0, 4.0)
+        chill.data.energy = 600 * seg(t, 1.0, 4.0)
     return at, 4.5
 
 
@@ -378,7 +372,7 @@ def wake(t, sc):
     through the ice, towering, snow whirling up past her; cold light; the camera tilts slowly up from the altar to her."""
     cold(world_colour=(0.003, 0.005, 0.01), fog=0.012, fog_colour=(0.55, 0.7, 0.9), fog_aniso=0.5)
     altar_set(sc, tint=(0.6, 0.75, 1.1), emit=0.2)
-    icem = ice_mat('floorice', scale=0.8, centre=(0.0, -8.0), alpha=0.92, tint=(0.18, 0.3, 0.45), size=(50, 50))
+    icem = ice_mat('floorice', scale=0.8, centre=(0.0, -8.0), alpha=0.92, tint=(0.18, 0.3, 0.45), size=(50, 50), spokes_n=2.5, sharp=9.0, wander=1.4, branch=0.15)
     floor = flat('floor', icem, 50, 50, (0, 8, -4.5))
     wyrm, wm = figure('wyrm', 'nivra', 12.0, (0.2, 9.5, -18.0), emit=0.5)
     gm = glass_mat('shardm', frost=0.7, glow=0.35)
@@ -387,7 +381,7 @@ def wake(t, sc):
         a = math.radians(-70 + i * 140 / 8)
         x, y = math.sin(a) * (3.2 + (i % 3) * 0.6), 7.5 + math.cos(a) * 2.4
         burst.append((shard(f'b{i}', (x, y, -6.0), h=1.4 + (i % 4) * 0.5, w=0.36, lean=(math.cos(a) * -0.3, math.sin(a) * 0.3), turn=i, seed=90 + i, mat=gm), -6.0))
-    fires = [BlueFire(f'f{i}', (x, y, -2.6), seed=i) for i, (x, y) in enumerate([(-4.2, 4.0), (4.2, 4.0)])]
+    fires = [Brazier(f'f{i}', (x, y), seed=i) for i, (x, y) in enumerate([(-1.95, 3.5), (1.95, 3.5)])]
     key = light('key', kind='AREA', loc=(-4, 2, 6), energy=2600, colour=(0.65, 0.82, 1.0), size=8, look=(0, 9, 2))
     back = light('back', loc=(0, 14, 4), energy=3500, colour=(0.4, 0.7, 1.0), radius=3)
     flash = light('flash', loc=(0, 5, -3.6), energy=0, colour=(0.85, 0.95, 1.0), radius=0.5)
