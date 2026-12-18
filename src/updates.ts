@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.783.0',
+    date: '2026-12-17',
+    title: 'Voltara\'s films',
+    notes: ['Voltara\'s chain now plays three short films before its cards: the dry storm over the keep, her trial on the Lightning Heights, and her binding.', 'Each film cuts on a lightning strike, in a violet storm all her own, with her copper coil, enamel clock and storm-glass modelled in full.', 'Skip ends a film at once; with reduced motion the card shows first, with a Watch row to play it.'],
+  },
+  {
     version: '0.782.0',
     date: '2026-12-17',
     title: 'Askel\'s films',
