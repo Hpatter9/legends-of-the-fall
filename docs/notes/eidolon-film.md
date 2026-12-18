@@ -23,10 +23,11 @@ contact sheet of six stills each (`<film>-sheet.jpg`).
 | Film | Length | WebM (VP9 + Opus) | MP4 (H.264 + AAC) | Contact sheet |
 | --- | --- | --- | --- | --- |
 | [askel-prologue](../samples/eidolon-film/askel-prologue.webm) | 16 s | 2.75 MB | 2.75 MB | [sheet](../samples/eidolon-film/askel-prologue-sheet.jpg) |
-| [askel-trial](../samples/eidolon-film/askel-trial.webm) | 14 s | 2.40 MB | 2.80 MB | [sheet](../samples/eidolon-film/askel-trial-sheet.jpg) |
-| [askel-binding](../samples/eidolon-film/askel-binding.webm) | 16 s | 2.77 MB | 2.33 MB | [sheet](../samples/eidolon-film/askel-binding-sheet.jpg) |
+| [askel-trial](../samples/eidolon-film/askel-trial.webm) | 14 s | 2.40 MB | 2.82 MB | [sheet](../samples/eidolon-film/askel-trial-sheet.jpg) |
+| [askel-binding](../samples/eidolon-film/askel-binding.webm) | 16 s | 2.76 MB | 2.64 MB | [sheet](../samples/eidolon-film/askel-binding-sheet.jpg) |
 
-The three together are 7.9 MB in WebM and 7.9 MB in MP4.
+The three together are 7.9 MB in WebM and 8.2 MB in MP4. (EIDOLON-FILM-WIRE rendered the binding's altar and the trial's collar again with
+modelled pieces and finished all three with a narrower caption width; these are the sizes after it.)
 
 Askel's chain has no trial (its middle beat is the part battle, The Kennel Fires), so the "trial" film is that meeting.
 
@@ -114,12 +115,16 @@ would lift the films further:
 - **The Sanctum and the burning kennels**, each in three depth layers (back, middle, front, the nearer ones see-through), so the camera's
   moves give real parallax. Today each is one flat painting with 3D pillars, fires and fog in front of it.
 - **The Summoner, painted:** today she is the pixel-art sheet, cut out.
-- **Askel's three pieces:** today they are simple 3D shapes, the weakest shots of the three films (the altar, and the collar in the
-  trial's last shot).
+- **Askel's three pieces:** since EIDOLON-FILM-WIRE, the heart is the game's own painting of it and the collar and bell are modelled
+  (`props.py`); a painting of the three would still lift the altar's close shot.
 - **Askel rising:** today it is his leaping figure.
 - **Ravi**, seen from behind, facing the Ash-Mane: no hero is shown yet.
 
-## Wiring them in (not done; for the owner's yes)
+## Wiring them in
+
+Done since, by EIDOLON-FILM-WIRE ([eidolon-film-wire.md](eidolon-film-wire.md)): MP4 only, from `src/films/`, before each card. What
+follows is the plan as it was first written.
+
 
 - **Playing:** a `<video>` element over the page (`playsinline`, muted until the first tap for autoplay, then with sound), full screen
   upright, `object-fit: cover`. It is laid in `#revealHost`'s way (its own holder, `body.filmUp`) so the board underneath can stop drawing

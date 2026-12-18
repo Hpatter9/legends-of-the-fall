@@ -99,6 +99,8 @@ import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDa
 import { Gacha } from './gacha';
 import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
+import { battleCard, CHAIN_FILMS, isChainBattle } from './eidolonCineRules';
+import { showChainCard } from './eidolonCineCards';
 import { settleStandSlot, standGoneLine } from './sim/standGone';
 import { showTwistBanner } from './twistView';
 import { migrateOldClimb } from './sim/oldClimb';
@@ -4402,7 +4404,10 @@ class Game {
     saveMeta(this.meta);
     this.sceneHold++;
     try {
-      await this.scenes.play(qb.before(this.run.mode.cast), this.players());
+      // (EIDOLON-CINE-OFF: an Eidolon chain's battle (a part or its trial) shows its card, naming the foe, in place of its film)
+      const card = CHAIN_FILMS.on ? undefined : battleCard(id);
+      if (card) await showChainCard(card);
+      else await this.scenes.play(qb.before(this.run.mode.cast), this.players());
     } finally {
       this.sceneHold--;
     }
@@ -4438,8 +4443,8 @@ class Game {
     }
     const practice = !!run.mode.practice;
     this.sceneHold++;
-    void this.scenes
-      .play(qb.after(run.mode.cast), this.players())
+    // (EIDOLON-CINE-OFF: a chain battle's film after the win is off; the page goes on to its piece, or the binding, at once)
+    void (CHAIN_FILMS.on || !isChainBattle(qb.id) ? this.scenes.play(qb.after(run.mode.cast), this.players()) : Promise.resolve())
       .catch(() => undefined)
       .then(() => {
         this.sceneHold--;
