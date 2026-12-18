@@ -162,12 +162,15 @@ def _baked(nt, M, tc, scale, dust, size, px):
     return out
 
 
-def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38), alpha=0.62, dust=0.0, size=None, px=6144):
+def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38), alpha=0.62, dust=0.0, size=None, px=6144,
+            spokes_n=3.5, sharp=28.0, wander=4.0, branch=1.0, old=0.0, bubbles=0.0):
     """The mere's ice: dark blue glass, glossy, a little see-through (`alpha`), so what lies under it shows dimly; plates of old ice (a
     Voronoi's cells, their seams a faint white); cracks that race out from `centre` (in the plane's own x, y) as `crack` rises, each a thin
     white line that glows as it opens; frost that blooms out across it as `frost` rises (fine crystals, white); and, with `hole`, a ragged
     hole broken in its middle (see-through), `hole` its radius; and, with `dust`, snow blown across it in long drifts and bare patches.
-    With `size` (the plane's width and depth) its slow patterns are baked into pictures of `px` across, once, and read from them."""
+    With `size` (the plane's width and depth) its slow patterns are baked into pictures of `px` across, once, and read from them.
+    The strike's star: `spokes_n` (twice the spokes' count), `sharp` (higher, thinner), `wander` (how far each wanders), `branch` (how much
+    the cells near the middle crack with it). `old`: old healed cracks across the whole surface, faint; `bubbles`: air caught in the ice."""
     # (opaque ice, with no hole, is drawn solid: only then does the renderer's ray tracing mirror the sky and the shore in it)
     m = new_mat(name, blended=alpha < 1.0 or hole > 0)
     nt = m.node_tree
@@ -188,12 +191,12 @@ def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38
     open_ = M('SUBTRACT', reach, M('ADD', dist, M('MULTIPLY', warp_fac, 0.8)), True)
     # (a star of long cracks out from the point struck: the angle round it, a few spokes, each wandering with the noise)
     ang = M('ARCTAN2', dy, dx)
-    spoke = M('ABSOLUTE', M('SINE', M('ADD', M('MULTIPLY', ang, 3.5), M('MULTIPLY', warp_fac, 4.0))))
-    spokes = M('MULTIPLY', M('POWER', M('SUBTRACT', 1.0, spoke, True), 28.0), 1.0)
+    spoke = M('ABSOLUTE', M('SINE', M('ADD', M('MULTIPLY', ang, spokes_n), M('MULTIPLY', warp_fac, wander))))
+    spokes = M('MULTIPLY', M('POWER', M('SUBTRACT', 1.0, spoke, True), sharp), 1.0)
     cell = M('SUBTRACT', 1.0, M('DIVIDE', f['cracks'], 0.012), True)
     # (the cell edges crack only near the spokes and near the middle, so it reads as a strike, not a broken pane)
     near = M('POWER', M('SUBTRACT', 1.0, M('DIVIDE', dist, M('ADD', M('MULTIPLY', reach, 0.09), 0.01)), True), 2.0)
-    line = M('MAXIMUM', spokes, M('MULTIPLY', M('POWER', cell, 1.5), M('MAXIMUM', near, M('MULTIPLY', spokes, 0.0))))
+    line = M('MAXIMUM', spokes, M('MULTIPLY', M('POWER', cell, 1.5), M('MULTIPLY', near, branch)))
     crack = M('MULTIPLY', line, M('MINIMUM', M('MULTIPLY', open_, 3.0), 1.0))
     edge_near = M('SUBTRACT', 1.0, M('DIVIDE', f['cracks'], 0.09), True)
     # (the frost: tiny crystals, white, blooming out from the centre as `frost` rises)
@@ -204,6 +207,14 @@ def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38
     frost = M('MULTIPLY', M('MULTIPLY', M('MINIMUM', M('MULTIPLY', fro, 1.6), 1.0), M('SUBTRACT', 1.0, M('MULTIPLY', f['grain'], 1.6), True)), M('MINIMUM', along, 1.0))
     # (colour: the dark blue glass, the seams and the frost white)
     whiten = M('MINIMUM', M('ADD', M('MULTIPLY', seam, 0.12), M('ADD', crack, M('MULTIPLY', frost, 0.85))), 1.0)
+    if old > 0:
+        # (old cracks, long healed: the finer cells' edges, faint and broken by the noise)
+        healed = M('MULTIPLY', M('SUBTRACT', 1.0, M('DIVIDE', f['cracks'], 0.02), True), M('SUBTRACT', M('MULTIPLY', warp_fac, 2.0), 0.6, True))
+        whiten = M('MINIMUM', M('ADD', whiten, M('MULTIPLY', healed, old)), 1.0)
+    if bubbles > 0:
+        # (air caught in the ice: small pale specks where the frost's grain is near a cell's heart)
+        speck = M('LESS_THAN', f['grain'], 0.09)
+        whiten = M('MINIMUM', M('ADD', whiten, M('MULTIPLY', speck, bubbles)), 1.0)
     if f['drift'] is not None:
         # (the drifts cut sharp, so bare black ice lies between white tongues)
         drifts = M('MINIMUM', M('MULTIPLY', M('SUBTRACT', f['drift'], 1.0 - dust * 0.95, True), 3.2), 0.92)
@@ -425,7 +436,7 @@ def rime_scale(name, loc, r=0.55, turn=0.0, tilt=0.35):
     """The Rime Scale: a scale of blue ice as broad as a shield, a shallow curved plate rounded at its top and pointed at its foot, ridged
     with fine growth lines, clear at its edge and deep blue in its heart, rime caught in its ridges."""
     verts, faces = [], []
-    rings, segs = 7, 28
+    rings, segs = 14, 60
     for j in range(rings + 1):
         k = j / rings
         for i in range(segs):
@@ -434,8 +445,11 @@ def rime_scale(name, loc, r=0.55, turn=0.0, tilt=0.35):
             px, pz = math.sin(a), math.cos(a)
             pz = pz if pz > 0 else pz * (1.25 + 0.25 * abs(px))
             x, z = px * r * k * (0.9 if pz < 0 else 1.0), pz * r * k
-            y = -0.22 * r * (1 - k * k)  # (domed: its middle stands proud)
-            verts.append((x, y + 0.02 * math.sin(k * 18), z))
+            y = -0.26 * r * (1 - k * k)  # (domed: its middle stands proud)
+            # (ridged as a wyrm's scale is: flutes running out from its root, and growth steps across them)
+            flute = 0.07 * r * abs(math.sin(a * 5)) * k
+            step = 0.025 * r * (1 if (k * 7) % 2 < 1 else 0) * k
+            verts.append((x, y - flute - step, z))
     for j in range(rings):
         for i in range(segs):
             a, b = j * segs + i, j * segs + (i + 1) % segs
@@ -470,6 +484,9 @@ def rime_scale(name, loc, r=0.55, turn=0.0, tilt=0.35):
     ob = link(bpy.data.objects.new(name, me))
     ob.location = loc
     ob.rotation_euler = (tilt, 0, turn)
+    # (a plate with a thickness, so its edge catches the light)
+    sol = ob.modifiers.new('thick', 'SOLIDIFY')
+    sol.thickness = 0.05 * r / 0.4
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
     bpy.ops.object.shade_smooth()
@@ -602,8 +619,9 @@ def frost_floor_mat(name, colour=(0.03, 0.032, 0.04), scale=1.2):
     mix = nt.nodes.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
     mix.inputs['A'].default_value = (*colour, 1)
-    mix.inputs['B'].default_value = (0.8, 0.9, 1.0, 1)
-    nt.links.new(M('MINIMUM', M('ADD', M('MULTIPLY', frost, 0.9), M('MULTIPLY', seam, 0.015)), 1.0), mix.inputs['Factor'])
+    # (the frost a pale blue-grey crust, not a white sheet: the floor still reads under it)
+    mix.inputs['B'].default_value = (0.5, 0.62, 0.76, 1)
+    nt.links.new(M('MINIMUM', M('ADD', M('MULTIPLY', frost, 0.75), M('MULTIPLY', seam, 0.015)), 1.0), mix.inputs['Factor'])
     nt.links.new(mix.outputs['Result'], p.inputs['Base Color'])
     nt.links.new(M('ADD', 0.12, M('MULTIPLY', frost, 0.4)), p.inputs['Roughness'])
     p.inputs['Emission Color'].default_value = (0.6, 0.85, 1.0, 1)
