@@ -14,9 +14,9 @@ sheet of six stills each in `docs/samples/ending-road-films/` (`<film>-sheet.jpg
 
 | Film | Length | MP4 | Frames | Render | Contact sheet |
 | --- | --- | --- | --- | --- | --- |
-| [the-ending](../../src/films/the-ending.mp4) (the Iron Stag's) | 36 s | ENDING_MB | 864 | ENDING_TIME | [sheet](../samples/ending-road-films/the-ending-sheet.jpg) |
+| [the-ending](../../src/films/the-ending.mp4) (the Iron Stag's) | 36 s | 5.58 MB | 864 | about 90 min (6 s a frame); finish 6.5 min | [sheet](../samples/ending-road-films/the-ending-sheet.jpg) |
 | `src/films/ending/the-ending-<ruler>.mp4`, the nine other rulers' | 36 s | about 3.5 MB each | 144 each (the king's shot) | about 15 min each | |
-| [the-long-road](../../src/films/the-long-road.mp4) | 16 s | ROAD_MB | 384 | ROAD_TIME | [sheet](../samples/ending-road-films/the-long-road-sheet.jpg) |
+| [the-long-road](../../src/films/the-long-road.mp4) | 16 s | 2.22 MB | 384 | about 45 min (7 s a frame); finish 2.5 min | [sheet](../samples/ending-road-films/the-long-road-sheet.jpg) |
 
 ## The ending (`the-ending`, 36 s)
 
@@ -162,6 +162,9 @@ camera), `props.py` (wood, worn metal, the lathe) and `sheet.py`.
 - **The road beyond** into the dark: today the plains land, darkened in fog.
 
 ## Limits
+
+- **The road's first shot:** as the camera draws back, the thin haze over the keep shows a faint mottle (the fog's volume at four samples
+  a pixel). The heroes read clearly through it; more volume samples (`VSAMPLES=64`) would smooth it at about twice the render time.
 
 - **The heroes are fixed:** nine heroes (the knight, archer, paladin, wizard, ranger, cleric, lancer, banneret and samurai) on the walls,
   five in the warband. The player's own heroes would need those shots drawn live or rendered per party. The ruler is the player's own
