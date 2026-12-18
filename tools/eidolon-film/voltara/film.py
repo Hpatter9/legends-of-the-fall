@@ -500,7 +500,7 @@ def ring(strikes):
     n = 16
     R = 2.5
     pts = [(math.cos(i / n * math.tau - math.pi / 2) * R, math.sin(i / n * math.tau - math.pi / 2) * R, -0.96) for i in range(n)]
-    arcs = [Bolt(f'r{i}', pts[i], pts[(i + 1) % n], seed=80 + i, branches=1, depth=5, width=0.01, energy=1500,
+    arcs = [Bolt(f'r{i}', pts[i], pts[(i + 1) % n], seed=80 + i, branches=1, depth=5, width=0.01, energy=120,
                  colour=(0.6, 0.7, 1.0), jag=0.12) for i in range(n)]
     # (the copper: two bright wires drawn round the floor from the front, both ways, under the blue arcs)
     rings = []
@@ -521,12 +521,12 @@ def ring(strikes):
     braziers = [StormFire(f'br{i}', (x, y, -1.0), w=0.7, h=1.1, cards=3, energy=110, seed=i * 3.0) for i, (x, y) in enumerate([(-2.1, 3.2), (2.1, 3.2)])]
     glow = light('glow', kind='AREA', loc=(0, 0, 5.0), energy=0, colour=(0.55, 0.6, 1.0), size=8.0, look=(0, 0, -1))
     beams = window_beams(strikes)
-    cam = camera(lens=20, fstop=3.5, focus=9)
+    cam = camera(lens=16, fstop=4.0, focus=9)
 
     def at(t):
         k = ease(t / 3.0)
         fl = flash(t, strikes)
-        held(cam, t, lerpv((0, -5.0, 2.6), (0, -6.0, 6.5), k), (0, 0.5, lerp(-0.2, -0.8, k)), amount=1.1, seed=37, jolt=0.5 * fl)
+        held(cam, t, lerpv((0, -4.2, 5.0), (0, -4.6, 8.0), k), (0, 0.4, -0.9), amount=1.1, seed=37, jolt=0.5 * fl)
         cam.data.dof.focus_distance = cam.location.length
         lit = seg(t, 0.1, 1.6)
         for i, b in enumerate(arcs):
