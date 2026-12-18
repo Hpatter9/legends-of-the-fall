@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.788.0',
+    date: '2026-12-18',
+    title: 'Gorm\'s films',
+    notes: ['Gorm\'s chain opens with a film: a goat of consequence, and the hill under your walls waking up.', 'The Old Quarry trial plays its film: pillars of raw stone tear out of the ground with fire in their cracks.', 'Binding the Quarry Titan plays his film: the mason\'s mark glows, the floor lifts the way a hill does, and he gets up.'],
+  },
+  {
     version: '0.787.0',
     date: '2026-12-18',
     title: 'The opening film',
