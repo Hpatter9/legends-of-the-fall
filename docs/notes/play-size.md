@@ -282,3 +282,72 @@ take WebP as they took PNG; no code looks at a `.png` in a URL.
   `delays.mjs` four times, `soak.mjs --minutes 12`, `film.mjs`.
 - `cap sync`, `assembleRelease`, `pack.mjs`, `bundleRelease`, `sizes.mjs`, for main and for this branch.
 - Not run: anything on Android (no `/dev/kvm`). On the phone: the internal-test list under A; the app's storage (about 277 MB).
+
+## PLAY-SIZE 2: the films (main 0.784.0, and with FILM-WIRE-2), 18 December 2026
+
+The ask was to move the films (and the big audio and art if needed) out of the base module into install-time asset packs. **That
+was already the case**: A above put every web file, films included, in the one install-time pack `web`, and the base module holds
+only the app's code and Capacitor's config. Nothing needed to move, `build.mjs` is unchanged (the web build too), and one pack is
+kept: splitting the films into a second pack would change no limit that matters here and add a module to look after.
+
+### What makes up the Play build (the pack's `public/` at 0.784.0, source maps left out)
+
+| Folder | MB | | Type | MB |
+| --- | --- | --- | --- | --- |
+| `art/` (the pictures `game.js` imports) | 165 | | `.webp` (2,783 files) | 339.9 |
+| `awakened/` | 46 | | `.mp4` (9) | 24.4 |
+| `heroes/` | 45 | | `.png` (260) | 9.8 |
+| `ui/` | 43 | | `.js` (4) | 9.5 |
+| `films/` | 24 | | `.opus` (220) | 8.7 |
+| `eidolons/` | 13 | | `.woff2` | 0.2 |
+| `fx/`, `assault/` (the hold sheets) | 11 each | | | |
+| `game.js` | 9 | | | |
+| `audio/` | 8 | | | |
+
+3,289 files, 394.4 MB. The paintings are the weight; the films are a twentieth of it on main and a little over a sixth with FILM-WIRE-2.
+
+### Sizes (bundletool 1.18.1 `get-size total` through `tools/play-size/sizes.mjs`, debug-signed here, nothing uploaded)
+
+| | main 0.784.0 | main + `claude/film-wire-2` (merged locally, not pushed) |
+| --- | --- | --- |
+| films in the pack | 9, 24.4 MB | 33, 73.7 MB (the rulers' own ending cuts stay out of the Play build, as FILM-WIRE-2 has it) |
+| web files moved into the pack | 3,289, 394.4 MB | 3,313, 443.7 MB |
+| `app-release.aab` | 395.7 MB | 444.7 MB |
+| **base module, download** | **6.1 MB** | **6.1 MB** |
+| `web` asset pack, download | 388.7 MB | 437.7 MB |
+| whole install, download | 394.8 MB | 443.8 MB |
+| universal APK set | 401.6 MB | 450.9 MB |
+
+The base module is far under Play's 200 MB, and the pack under a third of Play's 1.5 GB for one asset pack. (The 465 MB guessed for
+the films was the raw files plus maps; the films are already compressed, so the bundle grows by about their size, 49 MB.)
+
+### The page finds the films in the pack, and plays them
+
+- Capacitor 7.6.10 reads every page file through `AndroidProtocolHandler.openAsset`, `context.getAssets().open(path,
+  ACCESS_STREAMING)`, under `public/` (`WebViewLocalServer`). Android merges an installed asset pack's `assets/` into that one
+  `AssetManager`, so `films/<name>.mp4` is found at `public/films/<name>.mp4` as in an APK; the bundle has every web file at
+  `web/assets/public/...` and none under `base/assets/public`. Nothing to add.
+- One catch, the same in the base module or the pack: when the WebView asks for a video with a `Range` header, Capacitor answers
+  `206` with the right `Content-Range` but streams the file **from its first byte** whatever offset was asked
+  (`handleLocalRequest`). A film plays only if the WebView never seeks for its index, so its `moov` box must come before its `mdat`
+  (ffmpeg's `-movflags +faststart`). Every shipped film is so, main's nine and FILM-WIRE-2's 24 (and its seven ending cuts);
+  `test/play-size.test.ts` now checks every `.mp4` under `src/films/`, so a film rendered without faststart fails the tests
+  rather than a phone. (The sample films under `docs/samples/` are not faststart, but they are never shipped.)
+
+### What changed
+
+- `tools/play-size/sizes.mjs` also fails when the asset pack's download is over Play's 1.5 GB for one pack.
+- `test/play-size.test.ts`: the films' faststart check and the two limits in the size check.
+
+### What ran (PLAY-SIZE 2)
+
+- Android SDK (platform 36, build-tools 35) fetched into scratch; `npm run web:play`, `npx cap sync android`,
+  `node tools/play-size/pack.mjs`, `./gradlew bundleRelease`, `node tools/play-size/sizes.mjs`, on main and again with
+  `claude/film-wire-2` merged locally (a clean merge).
+- `npm test -- play-size store-ready`, and the play-size test again with FILM-WIRE-2's films in `src/films/`.
+- Not run: the app on a phone (no emulator here, as before).
+
+### The owner, in the Play Console
+
+Nothing new. Each release's AAB already carries the pack; upload it as before. App bundle explorer should show the base module at
+about 6 MB and the install-time asset pack `web` at about 390 MB (440 MB once the films land).

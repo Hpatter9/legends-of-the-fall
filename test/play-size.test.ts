@@ -3,7 +3,8 @@
 // The build itself is not run here (it takes a while); these hold its rules in place, and C's check decodes every converted picture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const build = readFileSync('build.mjs', 'utf8');
@@ -67,4 +68,36 @@ test('every PNG the build may write as WebP decodes to the very same pixels', ()
   const run = spawnSync(process.execPath, ['tools/play-size/webp-check.mjs'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /every pixel the same/);
+});
+
+// (PLAY-SIZE 2: in the app, Capacitor's local server answers a video's Range request with the file from its first byte whatever
+//  offset was asked (WebViewLocalServer.handleLocalRequest), so a film plays only if the WebView never has to seek for its index:
+//  the `moov` box must come before the `mdat` (ffmpeg's `-movflags +faststart`). The same holds in the base module or the asset pack.)
+const boxes = (file: string): string[] => {
+  const b = readFileSync(file);
+  const out: string[] = [];
+  for (let i = 0; i + 8 <= b.length; ) {
+    let n = b.readUInt32BE(i);
+    out.push(b.toString('latin1', i + 4, i + 8));
+    if (n === 1) n = Number(b.readBigUInt64BE(i + 8));
+    if (n < 8) break;
+    i += n;
+  }
+  return out;
+};
+const films = (dir: string): string[] =>
+  !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? films(join(dir, d.name)) : d.name.endsWith('.mp4') ? [join(dir, d.name)] : []));
+
+test('every film the game ships has its index first, so the app can play it from its first byte', () => {
+  for (const f of films('src/films')) {
+    const order = boxes(f);
+    assert.ok(order.includes('moov') && order.includes('mdat'), `${f}: not an MP4 with moov and mdat`);
+    assert.ok(order.indexOf('moov') < order.indexOf('mdat'), `${f}: moov after mdat; re-encode with -movflags +faststart`);
+  }
+});
+
+test('the size check fails a base module over 200 MB and an asset pack over 1.5 GB', () => {
+  const sizes = readFileSync('tools/play-size/sizes.mjs', 'utf8');
+  assert.match(sizes, /if \(base > 200e6\)/);
+  assert.match(sizes, /if \(total - base > 1\.5e9\)/);
 });

@@ -1,6 +1,6 @@
 // PLAY-SIZE (docs/notes/play-size.md): what Google Play will download for a bundle, read by bundletool from the bundle's own
 // split APKs: the base module, the web asset pack and the whole install, and the universal APK made from it. Fails when the base
-// module's download is over Play's 200 MB limit (the reason the asset pack exists).
+// module's download is over Play's 200 MB limit (the reason the asset pack exists), or the asset pack's is over Play's 1.5 GB for one pack.
 //
 //   node tools/play-size/sizes.mjs <app-release.aab> <bundletool.jar> [--keep <dir>]
 //
@@ -43,4 +43,9 @@ if (base > 200e6) {
   console.error(`The base module's download (${mb(base)}) is over Play's 200 MB limit.`);
   process.exit(1);
 }
-console.log(`The base module is under Play's 200 MB limit.`);
+// (Play's limit for one asset pack, 1.5 GB, read as 1,500,000,000 bytes; one pack holds every web file, films included)
+if (total - base > 1.5e9) {
+  console.error(`The web asset pack's download (${mb(total - base)}) is over Play's 1.5 GB limit for one asset pack.`);
+  process.exit(1);
+}
+console.log(`The base module is under Play's 200 MB limit, and the web asset pack under its 1.5 GB.`);
