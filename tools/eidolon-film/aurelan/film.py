@@ -313,7 +313,8 @@ def ring(t, sc):
     def at(t):
         k = ease(t / 4.5)
         z = lerp(7.5, 15.0, k)
-        aim(cam, (0.0, -0.05, z), (0.0, 0.0, -1.5), roll=math.radians(lerp(0, 25, k)))
+        # (tilted a little off straight down, so the lanterns' glass and flames show, not only their roofs)
+        aim(cam, (0.0, lerp(-3.2, -4.6, k), z), (0.0, 0.6, -1.5), roll=math.radians(lerp(0, 20, k)))
         cam.data.dof.focus_distance = z + 1.5
         go = ease(seg(t, 0.4, 3.6))
         r = lerp(0.6, 11.0, go)
@@ -325,6 +326,7 @@ def ring(t, sc):
         on = ease(seg(r, 5.0, 6.4))
         for (sfm, sfl), pm, i in zip(stands, pools, range(10)):
             sfm.node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.4 + 12 * on
+            bpy.data.materials[f'stand{i}_capglass'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 0.2 + 4.5 * on
             sfl.scale = (1, 1, 0.6 + 1.8 * on)
             set_value(pm, 'opacity', 1.1 * on * (1 + 0.08 * wobble(t, i, 0.6)))
             set_value(pm, 'spin', t * 0.2 + i)

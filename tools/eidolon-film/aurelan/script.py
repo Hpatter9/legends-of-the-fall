@@ -25,7 +25,8 @@ FILMS = {
         'cuts': [5.0, 10.0],
         'captions': [
             (0.8, 4.5, 'title', 'The Dawn Hill', "Aurelan's trial"),
-            (5.8, 9.6, 'quote', 'You have the pieces. Do you have the light?', 'Aurelan'),
+            # (Kwame's own answer to the Lion's challenge, over Kwame: the Lion speaks only once he is on the screen)
+            (5.8, 9.6, 'quote', 'We have been standing in the dark a long time. Show us the dawn.', 'Kwame'),
             (10.9, 14.5, 'quote', 'The dawn is here. Stand in my light, if you can.', 'Aurelan'),
         ],
         'music': ('deploy.opus', 0.0, 0.36),
