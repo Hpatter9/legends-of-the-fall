@@ -6,13 +6,14 @@ are in; the other four chains' sets are being made from the same tools and slot 
 
 ## What plays where
 
-Each chain has up to three films, `src/films/<chain>-prologue.mp4`, `<chain>-trial.mp4` and `<chain>-binding.mp4`
+Each chain has up to four films, `src/films/<chain>-prologue.mp4`, `<chain>-part.mp4`, `<chain>-trial.mp4` and `<chain>-binding.mp4`
 (`src/eidolonFilmRules.ts`):
 
 | Film | Plays before | From |
 | --- | --- | --- |
 | `<chain>-prologue` | the prologue's card | the Summoner's plaque and the quest log's "read it again" (`home.ts` `chainStory`) |
-| `<chain>-trial` | the battle's card, over its deploy | the chain's trial battle; for a chain with no trial (Askel's), its battle part: The Kennel Fires (`filmBattle`) |
+| `<chain>-part` | the battle's card, over its deploy | the chain's battle part (each chain has one: Askel's The Kennel Fires, Vaelkhar's The Guest Wing; `filmBattle`) |
+| `<chain>-trial` | the trial's card, over its deploy | the chain's trial battle, for a chain that has one (Askel's has none) |
 | `<chain>-binding` | the binding's card | the binding at the Summoner (`home.ts` `bind`) and its replay from the Pact Gallery, whose button reads "Watch the binding" once the film is in |
 
 - The film plays full screen, then the card shows as before, with its words and buttons. This happens however the film ended: it ran out,
@@ -24,8 +25,10 @@ Each chain has up to three films, `src/films/<chain>-prologue.mp4`, `<chain>-tri
 
 ## Adding a chain's films
 
-Drop its files into `src/films/`, named `<chain>-<prologue|trial|binding>.mp4` (the chain ids: `askel`, `nivra`, `aurelan`, `voltara`,
-`gorm`), and build. Nothing else changes:
+Drop its files into `src/films/`, named `<chain>-<prologue|part|trial|binding>.mp4` (the chain ids: `askel`, `nivra`, `aurelan`,
+`voltara`, `gorm`, and `vaelkhar` once his chain is back), and build. A chain with both a battle part and a trial (Vaelkhar's, and the four
+with trials) can have a film for each; the slots were keyed by the battle a film belongs to after the Vaelkhar film's builder found that
+one "trial" slot could not hold both. Nothing else changes:
 - `build.mjs` copies whatever is there to `out/web/films/`;
 - it lists each file in the service worker's `FILES`, so it plays offline;
 - it tells the page which are in (`__FILMS__`).
@@ -71,7 +74,7 @@ caption width. What ships in `src/films/`:
 | File | Length | Size |
 | --- | --- | --- |
 | `askel-prologue.mp4` | 16 s | 2.75 MB |
-| `askel-trial.mp4` | 14 s | 2.82 MB |
+| `askel-part.mp4` | 14 s | 2.82 MB |
 | `askel-binding.mp4` | 16 s | 2.64 MB |
 
 That is 8.2 MB for Askel's set. All five chains at the same rate would add about 41 MB to the offline cache (372 MB today), MP4 only.

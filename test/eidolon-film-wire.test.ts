@@ -20,25 +20,27 @@ test('a chain film is there only when its file is', () => {
   for (const c of CHAINS) for (const p of FILM_PARTS) assert.ok(ALL.includes(`${c.id}-${p}`));
 });
 
-test('the middle film plays before the chain\u2019s trial, or before its battle part when it has no trial', () => {
-  // (Askel's chain has no trial: its film is The Kennel Fires')
-  assert.equal(filmBattle(chainById('askel')!), 'kennelFires');
-  assert.deepEqual(filmOfBattle('kennelFires', ALL), { chain: 'askel', part: 'trial', url: 'films/askel-trial.mp4' });
+test('the part film plays before the chain\u2019s battle part, the trial film before its trial', () => {
+  // (Askel's chain has no trial: its battle film is The Kennel Fires', a part film)
+  assert.equal(filmBattle(chainById('askel')!, 'part'), 'kennelFires');
+  assert.equal(filmBattle(chainById('askel')!, 'trial'), undefined);
+  assert.deepEqual(filmOfBattle('kennelFires', ALL), { chain: 'askel', part: 'part', url: 'films/askel-part.mp4' });
   for (const c of CHAINS) {
-    const at = filmBattle(c);
-    assert.ok(at, `${c.id} has a battle for its film`);
+    const at = filmBattle(c, 'part');
+    assert.ok(at, `${c.id} has a battle part for its part film`);
+    assert.deepEqual(filmOfBattle(at!, ALL), { chain: c.id, part: 'part', url: `films/${c.id}-part.mp4` });
     const t = c.trial ? trialOfChainId(c.id) : undefined;
-    if (t) assert.equal(at, t.id, `${c.id}'s film is before its trial`);
-    assert.equal(filmOfBattle(at!, ALL)?.chain, c.id);
-    // (its other battles play no film, only their cards)
-    for (const p of c.parts) if (p.goal.kind === 'battle' && p.goal.battle !== at) assert.equal(filmOfBattle(p.goal.battle, ALL), undefined, p.goal.battle);
+    assert.equal(filmBattle(c, 'trial'), t?.id, `${c.id}'s trial film is before its trial, if it has one`);
+    // (a chain with both has both: its part and its trial each play their own film)
+    if (t) assert.deepEqual(filmOfBattle(t.id, ALL), { chain: c.id, part: 'trial', url: `films/${c.id}-trial.mp4` });
   }
-  // (with the file not in, the card alone)
+  // (with the file not in, the card alone; one film in does not stand in for the other)
   assert.equal(filmOfBattle('kennelFires', []), undefined);
+  assert.equal(filmOfBattle('kennelFires', ['askel-trial']), undefined);
 });
 
 test('no quest-board battle plays a chain film', () => {
-  const chainBattles = new Set(CHAINS.map((c) => filmBattle(c)));
+  const chainBattles = new Set(CHAINS.flatMap((c) => [filmBattle(c, 'part'), filmBattle(c, 'trial')]));
   assert.ok(QUEST_BATTLES.length > 5);
   for (const { id } of QUEST_BATTLES) {
     assert.ok(!chainBattles.has(id));
@@ -66,7 +68,7 @@ test('every file in src/films is a chain film, an MP4 the build copies and cache
   const files = existsSync('src/films') ? readdirSync('src/films') : [];
   for (const f of files) {
     assert.match(f, /\.mp4$/, `${f}: films ship as MP4 only`);
-    assert.ok(ALL.includes(f.slice(0, -4)), `${f} is named <chain>-<prologue|trial|binding>.mp4`);
+    assert.ok(ALL.includes(f.slice(0, -4)), `${f} is named <chain>-<prologue|part|trial|binding>.mp4`);
   }
   const build = readFileSync('build.mjs', 'utf8');
   assert.match(build, /readdirSync\('src\/films'\)\.filter\(\(f\) => f\.endsWith\('\.mp4'\)\)/);
