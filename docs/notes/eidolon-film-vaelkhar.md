@@ -17,7 +17,14 @@ His own feel, kept apart from the other five Eidolons' films:
 Upright 720 x 1280, 24 frames a second, H.264 and AAC in MP4 (the kit's finish also writes a WebM; only the MP4 ships, as EIDOLON-FILM-WIRE
 says). In `docs/samples/eidolon-film/vaelkhar/`, each with a contact sheet of six stills.
 
-FILMTABLE
+| Film | Length | MP4 (H.264 + AAC) | Contact sheet | Render (CPU, lavapipe) | Finish |
+| --- | --- | --- | --- | --- | --- |
+| [vaelkhar-prologue](../samples/eidolon-film/vaelkhar/vaelkhar-prologue.mp4) | 15.5 s | 1.67 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-prologue-sheet.jpg) | about 61 min (372 frames, 8 to 12 s a frame; cut by a container restart and carried on with `RESUME=1`) | 4 min |
+| [vaelkhar-guestwing](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing.mp4) | 14.5 s | 1.68 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing-sheet.jpg) | 43 min (348 frames), and 12 min for its last shot again | 4 min |
+| [vaelkhar-binding](../samples/eidolon-film/vaelkhar/vaelkhar-binding.mp4) | 19.5 s | 2.70 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-binding-sheet.jpg) | 65 min (468 frames) | 5 min |
+
+The three are 6.05 MB together, under the house's 2.5 MB for 15 s each. Each frame was rendered at 4 samples (`SAMPLES=4`) in chunks of 60
+(`CHUNK=60`, as the kit's `make.sh` does).
 
 ### The prologue, "The Guest's Things" (`vaelkhar-prologue`, 15.5 s)
 
@@ -109,4 +116,12 @@ What could go back into the kit: `VFire` (a fire of any colour), `stone`'s grain
 
 ## Checked
 
-CHECKS
+- Each film's frames looked at before the full render (small test frames of every shot), and the finished contact sheets and the frames
+  between them looked at after. Redone on the way:
+  - the stone's grain shimmered into a mesh on the large walls (the kit's grain, nine to a metre), so `stone` makes it larger;
+  - the crack's glow was a fat neon tube, so it is now a thin lip with a hard-edged opening;
+  - the corridor was too dark and its fog too blocky, so it has a vault fill and thinner fog;
+  - The Guest Wing's last shot opened its doors onto a solid wall (the sheet's 13 s still was blank purple), so the end wall now has a
+    doorway with a lit room behind it; the letter was redone to show its seal, and the leak of violet round the doors goes once they open.
+- No game code changed: nothing to typecheck or test, and the films are not in `src/films/` (see above), so the build is untouched.
+- The captions keep within the kit's safe width (`SAFE` in `post.py`), for phones taller than 16:9.
