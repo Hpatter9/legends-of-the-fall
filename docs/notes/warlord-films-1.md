@@ -20,9 +20,9 @@ stills (`<film>-sheet.jpg`).
 
 | Film | Length | MP4 | Render | Contact sheet |
 | --- | --- | --- | --- | --- |
-| [warlord-orcs](../samples/warlord-films-1/warlord-orcs.mp4) | 15 s | MB_ORCS | TIME_ORCS | [sheet](../samples/warlord-films-1/warlord-orcs-sheet.jpg) |
-| [warlord-undead](../samples/warlord-films-1/warlord-undead.mp4) | 15 s | MB_UNDEAD | TIME_UNDEAD | [sheet](../samples/warlord-films-1/warlord-undead-sheet.jpg) |
-| [warlord-beasts](../samples/warlord-films-1/warlord-beasts.mp4) | 15 s | MB_BEASTS | TIME_BEASTS | [sheet](../samples/warlord-films-1/warlord-beasts-sheet.jpg) |
+| [warlord-orcs](../samples/warlord-films-1/warlord-orcs.mp4) | 15 s | 2.6 MB | about 1 h 50 min | [sheet](../samples/warlord-films-1/warlord-orcs-sheet.jpg) |
+| [warlord-undead](../samples/warlord-films-1/warlord-undead.mp4) | 15 s | 2.6 MB | about 1 h 35 min | [sheet](../samples/warlord-films-1/warlord-undead-sheet.jpg) |
+| [warlord-beasts](../samples/warlord-films-1/warlord-beasts.mp4) | 15 s | 2.5 MB | about 1 h 10 min | [sheet](../samples/warlord-films-1/warlord-beasts-sheet.jpg) |
 
 Each film has the same three beats: the army's land and mood with its title, the army itself with one line, then the warlord, his name and
 his title. The words are the game's own: the army's title and setup line from its story film (`src/sim/sceneFamilies.ts`, shortened), the
@@ -132,7 +132,7 @@ short). It is built on the shared kit, `tools/eidolon-film/` (`stage.py` and `pr
 - **`post.py`**, the finish: a copy of the kit's (the same grade, dips at the cuts, fades and captions in the game's faces), reading this
   set's script, able to play a cue slower (the bell), and making the MP4 only.
 
-Rendered with EEVEE on this machine's CPU through the software Vulkan driver (lavapipe), at 4 samples a pixel. RENDER_TIMES
+Rendered with EEVEE on this machine's CPU through the software Vulkan driver (lavapipe), at 4 samples a pixel. The three films rendered side by side, each in chunks of 60 frames resumed across one container restart: about 19 s a frame for the Orcs (the warcamp, its fires and smoke, is the heaviest shot of the nine), 16 s for the Undead and 12 s for the Beasts, so about 1 h 50 min, 1 h 35 min and 1 h 10 min of render (one film alone runs at about 12.5 s a frame). The finish (grade, captions, sound, encode) takes about 3 minutes a film. The Beasts film is encoded a little harder (`CRF=28 MAXRATE=1150k`, both now settable on `post.py`) to keep its grass under 2.5 MB; the other two use the defaults (crf 26, 1500k).
 
 ### What should go back into the kit
 

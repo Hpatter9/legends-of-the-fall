@@ -225,7 +225,7 @@ def encode(frames, sound, total):
     mp4 = os.path.join(OUT, FILM + '.mp4')
     common = ['-framerate', str(FPS), '-i', pattern]
     # (H.264 at a constant quality with a ceiling on the rate, so a film of about fifteen seconds stays near two and a half megabytes)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-maxrate', '1500k', '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k', '-shortest', mp4], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '26'), '-maxrate', os.environ.get('MAXRATE', '1500k'), '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k', '-shortest', mp4], check=True)
     print(mp4, round(os.path.getsize(mp4) / 1e6, 2), 'MB')
 
 
