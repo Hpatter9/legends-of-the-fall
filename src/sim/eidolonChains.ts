@@ -9,7 +9,7 @@
 //   next part begins. Losing never takes progress away.
 // - **The owner's rule on heroes:** a chain only asks for starter heroes (both packs, `chainBattleData.ts`), so it never waits on luck; a
 //   part whose battle's cast cannot be filled at all still says so (`partBlocked`) rather than vanish.
-// - **The trial** (EIDOLON-TRIAL, the owner's call for chains 2 to 5): a chain whose trial is written (`eidolonTrials.ts`) has one more
+// - **The trial** (EIDOLON-TRIAL, the owner's call for chains 2 to 6): a chain whose trial is written (`eidolonTrials.ts`) has one more
 //   step once every piece is in: the fight against the Eidolon itself (`trialDue`). Won (`noteChains` sees its battle won), the chain is
 //   ready to bind; lost, it waits, as a quest battle does. It finds no piece and pays nothing: the binding is its reward.
 // - **Bound** at the Summoner (`bindChain`) once every piece is in (and its trial won): the Eidolon is bound and becomes the one the War

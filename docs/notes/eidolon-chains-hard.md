@@ -2,7 +2,7 @@
 
 The owner's call (`quests-design.md` section 5): each of the chains becomes a four-to-five-star Campaign. Nothing is reordered or removed,
 so a chain in progress keeps its part; every old part is hardened in place and two new parts are appended after the old three (before the
-trial or binding). Every id is kept. A chain now has five parts (six steps with its trial; Askel has no trial). (Vaelkhar's chain has since been withdrawn.)
+trial or binding). Every id is kept. A chain now has five parts (six steps with its trial; Askel has no trial). (Vaelkhar's chain was withdrawn with the Calamity and is back as the capstone: `vaelkhar-chain.md`.)
 
 Stars and length (for the quest log; chains are not in `STAR_TABLE`): all are Campaign length. Askel, Nivra and Aurelan are 4 stars;
 Voltara and Gorm are 5 stars. The chain battles open at about 4 stars of difficulty and the trials at 5; Askel's finale battle
