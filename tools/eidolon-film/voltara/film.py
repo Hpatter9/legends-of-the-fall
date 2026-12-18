@@ -355,8 +355,8 @@ def strike(strikes):
             c.set(flash(t, [(0.36 + i * 0.05, 0.8), (1.3 + i * 0.04, 0.6)]), seed=bolt_seed(t, 18, i * 4))
         sp.update(t, 0.3)
         sp2.update(t, 1.25)
-        front.data.energy = 6000 * hit
-        set_emit(fm, 0.12 + 1.2 * hit)
+        front.data.energy = 1200 * hit
+        set_emit(fm, 0.12 + 0.3 * hit)
         glow_crystals(mats, fl)
         rain.update(t, fl, cam=cam)
         set_emit(bm, 0.3 + 0.6 * fl)

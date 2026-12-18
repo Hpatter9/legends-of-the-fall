@@ -13,7 +13,10 @@ work, out, films = sys.argv[1], sys.argv[2], sys.argv[3:]
 for film in films:
     src = os.path.join(work, film + '-graded')
     shots, _, length = timeline(film)
-    times = [start + secs * 0.62 for _, start, secs, _ in shots]
+    # (each shot's still where its light has settled: the moment between 45% and 80% of it furthest from any strike)
+    def lit(t, strikes):
+        return max([max(0.0, 1 - (t - s) / 0.4) * k for s, k in strikes if t >= s] + [0.0])
+    times = [min((start + secs * (0.45 + 0.05 * i) for i in range(8)), key=lambda t: lit(t, ss)) for _, start, secs, ss in shots]
     names = [c for c in FILMS[film]['captions'] if c[2] == 'name']
     while len(times) < 6 and names:
         s, e = names.pop(0)[:2]
