@@ -186,7 +186,8 @@ def banner(t, sc):
     field = {'burn': D.get('way', 'up'), 'crumble': 'cells', 'slash': 'slash', 'rot': 'edges', 'snap': 'up'}[D['kind']]
     to = D.get('to', (0.3, 0.3, 0.3))
     if D.get('hot'):
-        to = D['edge']
+        # (red heat in the iron: deeper than the edge's orange, so the plate glows and does not wash to white)
+        to = (0.85, 0.2, 0.03)
     m = dissolve_mat('banner', art(f'banner-{ARMY}'), emit=0.25, field=field, edge=D['edge'], to=to, rough=0.35 if plate else 0.85,
                      edge_width=0.075 if D['kind'] != 'slash' else 0.02, slashes=[(0.5, 0.02), (0.5, 0.2), (0.5, 0.38)], cells=8.0)
     cloth = Cloth('cloth', bw, bh, m, nx=20 if plate else 24, ny=44, seed=len(ARMY))
@@ -248,9 +249,9 @@ def banner(t, sc):
             if D.get('hot'):
                 heat = ease(seg(t, 0.1, 0.7))
                 cool = ease(seg(t, 0.8, 1.4))
-                setv(m, tintk=heat * (1 - 0.6 * cool), cut=lerp(-0.05, 1.1, ease(seg(t, 1.0, 2.15))), edgek=8.0)
-                emit = 0.25 + 3.0 * heat * (1 - cool)
-                front.data.energy = 3000 * heat * (1 - cool)
+                setv(m, tintk=heat * (1 - 0.6 * cool), cut=lerp(-0.05, 1.1, ease(seg(t, 1.0, 2.15))), edgek=4.0)
+                emit = 0.25 + 1.1 * heat * (1 - cool)
+                front.data.energy = 1100 * heat * (1 - cool)
                 front.location = (0, py - 1.2, mid_z)
                 stiff = 1.0
             else:

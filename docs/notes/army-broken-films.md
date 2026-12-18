@@ -11,7 +11,19 @@ then the existing card; MP4 from `src/films/`, cached offline). The hook for eac
 Upright 720 x 1280, 24 frames a second, MP4 only (H.264 and AAC, `faststart`), in `docs/samples/army-broken-films/`, each with a
 contact sheet of six stills (`army-broken-<army>-sheet.jpg`).
 
-SIZES_TABLE
+| Film | Army | The warlord | The banner | MP4 | Sheet |
+| --- | --- | --- | --- | --- | --- |
+| [army-broken-orcs](../samples/army-broken-films/army-broken-orcs.mp4) | Orc Warband | topples (lies) | burns | 1.44 MB | [sheet](../samples/army-broken-films/army-broken-orcs-sheet.jpg) |
+| [army-broken-undead](../samples/army-broken-films/army-broken-undead.mp4) | Undead Legion | dissolves from his crown | crumbles to dust | 1.33 MB | [sheet](../samples/army-broken-films/army-broken-undead-sheet.jpg) |
+| [army-broken-beasts](../samples/army-broken-films/army-broken-beasts.mp4) | Beast Packs | topples, breaks into dust | raked by claws | 1.32 MB | [sheet](../samples/army-broken-films/army-broken-beasts-sheet.jpg) |
+| [army-broken-wildwood](../samples/army-broken-films/army-broken-wildwood.mp4) | The Wildwood | topples, breaks into leaf-litter | rots and withers | 1.40 MB | [sheet](../samples/army-broken-films/army-broken-wildwood-sheet.jpg) |
+| [army-broken-labyrinth](../samples/army-broken-films/army-broken-labyrinth.mp4) | The Labyrinth | turns to stone, shatters | turns to stone, breaks | 1.36 MB | [sheet](../samples/army-broken-films/army-broken-labyrinth-sheet.jpg) |
+| [army-broken-ogres](../samples/army-broken-films/army-broken-ogres.mp4) | Ogre Clans | topples, breaks into snow | pole snaps, falls | 1.16 MB | [sheet](../samples/army-broken-films/army-broken-ogres-sheet.jpg) |
+| [army-broken-infernal](../samples/army-broken-films/army-broken-infernal.mp4) | Infernal Host | burns away from his feet | hellfire from its heart | 1.36 MB | [sheet](../samples/army-broken-films/army-broken-infernal-sheet.jpg) |
+| [army-broken-yokai](../samples/army-broken-films/army-broken-yokai.mp4) | Yokai Night Parade | burns away in foxfire | blue foxfire | 1.42 MB | [sheet](../samples/army-broken-films/army-broken-yokai-sheet.jpg) |
+| [army-broken-golems](../samples/army-broken-films/army-broken-golems.mp4) | Golem Forge | forge-light dies, breaks into dust | red-hot, cools, breaks | 1.38 MB | [sheet](../samples/army-broken-films/army-broken-golems-sheet.jpg) |
+
+Each is 7.5 s (180 frames). The nine together are 12.2 MB (1.2 to 1.4 MB each, about the rate the brief asks for: 2.5 MB for 15 s). Each was sent to the director as it landed.
 
 ## The three shots (the same for every army, so the nine sit together as a set)
 
@@ -24,7 +36,10 @@ SIZES_TABLE
    - **comes apart where he stands** (Undead, Infernal, Yokai): an edge of light eats him (the Lich King from his crown down, in grave
      green; the Demon Lord from his feet up, in hellfire; the Oni King from his feet up, in blue foxfire), what is left of him rising
      off him as motes.
-   Caption: *The Orc Warlord falls.* (the boss's name from `src/sim/foes.ts`).
+   Caption: *The Orc Warlord falls.* (the boss's name from `src/sim/foes.ts`), high in the sky above him on a dark band (the kit lays a
+   line low, where it fell across the warlord's robe; `post.py` moves it, the director's note).
+   A toppled warlord breaks up into his dust as he lands, so he is never left lying as a flat painting (the director's note on the first
+   cut); the Orc Warlord's film, approved before that note, keeps him lying.
 2. **The banner** (2.25 s). The army's banner on its pole (dark wood or iron, a crossbar with knobs, a brass spearhead and collar), the
    cloth a real hanging cloth moved by the wind, its crest the shield of the army's own war-table piece. It dies its army's way:
    - Orcs: **burns** from its foot up, flames riding the burning edge, embers;
@@ -90,7 +105,12 @@ render cut short), on top of EIDOLON-FILM's kit, which is imported and run as it
   with this set's script, making the MP4 only.
 - The contact sheets are the kit's `sheet.py`.
 
-Render cost on this machine (CPU only, lavapipe, 4 samples): RENDER_COST
+Render cost on this machine (CPU only, lavapipe, 4 samples, 720 x 1280):
+- a frame takes 6 to 9 s alone, 9 to 15 s with two or three films rendering side by side; a film's 180 frames took 20 to 50 minutes
+  (Orcs 35 min, Beasts 51, Yokai 52, Golems 39, two or three at once), the nine about four hours of wall time in two to four streams;
+- the finish (grade, captions, sound, the MP4) takes about 100 s a film;
+- `make.sh` renders in chunks of 60 frames, each a fresh process, carrying on from the last frame on disk (`RESUME=1`): a container
+  restart midway lost nothing but the frame in flight.
 
 ### What should go back into the kit
 
