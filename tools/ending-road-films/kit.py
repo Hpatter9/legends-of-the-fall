@@ -74,7 +74,7 @@ def _math(nt, op, a, b=None, clamp_=False):
     return n.outputs[0]
 
 
-def masonry_mat(name, colour=(0.32, 0.28, 0.24), scale=1.0, mortar=0.025, rough=0.85, axis='XZ'):
+def masonry_mat(name, colour=(0.32, 0.28, 0.24), scale=1.0, mortar=0.025, rough=0.85, axis='XZ', streaks=False):
     """Dressed stone blocks in courses (a castle's wall): each block its own shade, worn by a noise, the mortar dark and sunk (a bump).
     `scale` is blocks a metre; laid on the object's own X and Z (a wall facing -Y) or X and Y (a floor)."""
     m = new_mat(name)
@@ -128,7 +128,30 @@ def masonry_mat(name, colour=(0.32, 0.28, 0.24), scale=1.0, mortar=0.025, rough=
     worn.inputs['Factor'].default_value = 1.0
     nt.links.new(mix.outputs['Result'], worn.inputs['A'])
     nt.links.new(sr.outputs['Color'], worn.inputs['B'])
-    nt.links.new(worn.outputs['Result'], p.inputs['Base Color'])
+    out = worn.outputs['Result']
+    if streaks:
+        # (rain streaks down the face: a noise stretched tall, darkening in long runs; and a little green damp in the darkest)
+        st = nt.nodes.new('ShaderNodeMapping')
+        st.inputs['Scale'].default_value = (7.0, 7.0, 0.35)
+        nt.links.new(tc.outputs['Object'], st.inputs['Vector'])
+        sn = nt.nodes.new('ShaderNodeTexNoise')
+        sn.inputs['Scale'].default_value = 1.0
+        sn.inputs['Detail'].default_value = 5.0
+        nt.links.new(st.outputs['Vector'], sn.inputs['Vector'])
+        sr2 = nt.nodes.new('ShaderNodeValToRGB')
+        sr2.color_ramp.elements[0].position = 0.35
+        sr2.color_ramp.elements[0].color = (0.66, 0.67, 0.6, 1)
+        sr2.color_ramp.elements[1].position = 0.6
+        sr2.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1)
+        nt.links.new(sn.outputs['Fac'], sr2.inputs['Fac'])
+        rain = nt.nodes.new('ShaderNodeMix')
+        rain.data_type = 'RGBA'
+        rain.blend_type = 'MULTIPLY'
+        rain.inputs['Factor'].default_value = 1.0
+        nt.links.new(out, rain.inputs['A'])
+        nt.links.new(sr2.outputs['Color'], rain.inputs['B'])
+        out = rain.outputs['Result']
+    nt.links.new(out, p.inputs['Base Color'])
     bump = nt.nodes.new('ShaderNodeBump')
     bump.inputs['Strength'].default_value = 0.9
     nt.links.new(_math(nt, 'ADD', _math(nt, 'SUBTRACT', 1.0, br.outputs['Fac']), _math(nt, 'MULTIPLY', noise.outputs['Fac'], 0.3)), bump.inputs['Height'])

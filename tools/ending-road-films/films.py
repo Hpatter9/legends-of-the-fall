@@ -21,6 +21,9 @@ from kit import (Cloth, backdrop, cloth_mat, figure, flag_mat, flying, hanging, 
 from emblems import ARMY_ORDER
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
+# (a ruler's own cut of the ending, `the-ending-<ruler>`: the same film with that ruler on the tower; RULER= picks it too)
+RULER = FILM[len('the-ending-'):] if FILM.startswith('the-ending-') else os.environ.get('RULER', 'iron_stag')
+BASE = 'the-ending' if FILM.startswith('the-ending') else FILM
 
 NIGHT = (0.32, 0.38, 0.62)
 DAWN = (1.0, 0.78, 0.62)
@@ -192,14 +195,33 @@ def walls(t, sc):
     # (no world fog: with it, EEVEE leaves stone lit by a low sun black, whatever its volume shadows are set to)
     reset(world_colour=(0.06, 0.045, 0.04))
     backdrop('sky', 'sky', 260, (0, 80, 34.0), emit=0.9, tint=(1.0, 0.9, 0.82))
-    stone = masonry_mat('wall', (0.26, 0.22, 0.18), scale=2.4)
+    stone = masonry_mat('wall', (0.31, 0.25, 0.19), scale=2.4, streaks=True)
+    dressed = masonry_mat('dressed', (0.36, 0.3, 0.23), scale=3.2, streaks=True)
+    slit = new_mat('slit')
+    slit.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.005, 0.004, 0.004, 1)
     top = 0.0
-    box('wall', (60, 2.6, 22), (0, 11.3, top - 11), stone)
-    box('walk', (60, 3.0, 0.3), (0, 11.5, top - 0.15), stone)
+
+    def worn(ob, w=0.035):
+        bv = ob.modifiers.new('worn', 'BEVEL')
+        bv.width = w
+        bv.segments = 2
+        return ob
+    # (the curtain wall; a string course and a row of corbels carrying the parapet out over its face, so the sun throws their shadows down
+    #  the stones; the parapet's breastwork; the wall-walk behind it)
+    box('wall', (60, 2.6, 22), (0, 11.4, top - 12.2), stone)
+    worn(box('course', (60, 0.55, 0.28), (0, 10.0, top - 1.06), dressed))
+    for i in range(-36, 37):
+        worn(box(f'corbel{i}', (0.32, 0.42, 0.5), (i * 0.85, 10.05, top - 1.42), dressed), 0.04)
+    worn(box('breast', (60, 0.7, 1.0), (0, 10.1, top - 0.4), stone))
+    box('walk', (60, 2.6, 0.3), (0, 11.75, top - 0.15), stone)
+    # (the merlons, each capped with a coping stone and pierced by an arrow slit; a sill stone along each crenel the heroes stand in)
     merlons = []
     for i in range(-24, 25):
         x = i * 1.7
-        merlons.append(box(f'm{i}', (1.0, 0.7, 0.95), (x, 10.35, top + 0.475), stone))
+        merlons.append(worn(box(f'm{i}', (1.0, 0.7, 1.05), (x, 10.1, top + 0.625), stone)))
+        worn(box(f'cap{i}', (1.12, 0.84, 0.12), (x, 10.1, top + 1.21), dressed), 0.03)
+        box(f'slit{i}', (0.07, 0.04, 0.5), (x, 9.74, top + 0.66), slit)
+        worn(box(f'sill{i}', (0.72, 0.84, 0.1), (x + 0.85, 10.1, top + 0.15), dressed), 0.025)
     # (two towers breaking the wall's line, one either side)
     for sx in (-1, 1):
         tw = mesh_op(bpy.ops.mesh.primitive_cylinder_add, f'tower{sx}', masonry_mat(f'tw{sx}', (0.26, 0.22, 0.18), scale=2.4), vertices=48, radius=3.2, depth=30, location=(sx * 13.0, 11.2, -6))
@@ -211,14 +233,14 @@ def walls(t, sc):
     for i, hkey in enumerate(heroes):
         x = (i - 4) * 1.7 + 0.85
         h = 2.3 + 0.15 * hash1(i, 3)
-        ob, m = figure(f'h{i}', f'hero-{hkey}', h, (x, 10.95, top), emit=0.42)
+        ob, m = figure(f'h{i}', f'hero-{hkey}', h, (x, 10.55, top + 0.2), emit=0.42)
         figs.append((ob, m))
     bans = []
     for i, x in enumerate((-8.5, -0.0, 8.5)):
         c = Cloth(f'kb{i}', cloth_mat(f'kb{i}', 'king-banner', emit=0.2), hanging(1.6, 4.4, seed=i * 1.3), nx=10, ny=24)
-        c.ob.location = (x + 0.85, 9.9, top - 0.4)
+        c.ob.location = (x + 0.85, 9.62, top - 1.75)
         bans.append(c)
-        pole(f'rod{i}', (x + 0.85 - 0.95, 9.88, top - 0.38), (x + 0.85 + 0.95, 9.88, top - 0.38), r=0.04)
+        pole(f'rod{i}', (x + 0.85 - 0.95, 9.6, top - 1.73), (x + 0.85 + 0.95, 9.6, top - 1.73), r=0.04)
     sun = light('sun', kind='SUN', energy=4.0, colour=(1.0, 0.74, 0.48), look=(0, 0, 0), loc=(-14, -12, 3))
     sun.data.angle = math.radians(2)
     rim = light('rim', kind='AREA', loc=(0, 16, 6), energy=6000, colour=(1.0, 0.7, 0.45), size=40, look=(0, 10, 1))
@@ -255,7 +277,7 @@ def king(t, sc):
             continue
         m = box(f'tm{j}', (0.95, 0.7, 1.1), (cx + math.cos(a) * (r - 0.3), cy + math.sin(a) * (r - 0.3), 0.55), stone)
         m.rotation_euler = (0, 0, a + math.pi / 2)
-    ob, km = figure('king', 'king', 2.5, (0.15, cy - r + 0.75, 0.0), emit=0.42)
+    ob, km = figure('king', f'king-{RULER}', 2.5, (0.15, cy - r + 0.75, 0.0), emit=0.42)
     wood = wood_mat('mast', (0.08, 0.045, 0.025))
     pole('mast', (-1.6, cy + 1.2, 0), (-1.6, cy + 1.2, 6.4), r=0.07, mat=wood)
     flag = Cloth('flag', cloth_mat('flag', 'king-flag', emit=0.25), flying(3.0, 2.0, amp=0.35, speed=0.9), nx=24, ny=16)
@@ -435,7 +457,7 @@ FILMS = {
 
 
 def main():
-    shots = FILMS[FILM]
+    shots = FILMS[BASE]
     out = os.path.join(OUT, FILM)
     os.makedirs(out, exist_ok=True)
     only = {int(x) for x in os.environ.get('FRAMES', '').split(',') if x}

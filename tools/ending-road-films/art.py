@@ -130,6 +130,9 @@ def art(name):
     if not os.path.exists(p):
         if name in SOURCES:
             im = SOURCES[name]()
+        elif name.startswith('king-') and name not in ('king-flag', 'king-banner'):
+            # (a ruler standing, a hand raised: every ruler's film painting is in this pose)
+            im = _trim(_open(f'src/art/cine/ruler-{name[5:]}.webp'))
         elif name.startswith('hero-'):
             im = _trim(_open(f'src/art/crown-terrace/{name}.webp'))
         elif name.startswith('banner-'):

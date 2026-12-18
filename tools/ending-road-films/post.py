@@ -10,12 +10,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from script import FILMS
+from script import film_spec
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FPS = 24
 FILM, FRAMES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-spec = FILMS[FILM]
+spec = film_spec(FILM)
 
 
 # ---- the game's faces, made into TrueType once (the game ships them as WOFF2) ---------------------------------------------------------
@@ -177,6 +177,9 @@ def main():
     os.makedirs(dst, exist_ok=True)
     for i, name in enumerate(frames):
         t = i / FPS
+        # (KEEP=1: a frame already graded is kept, so a ruler's cut grades only its own king's shot, the rest linked from the ending's)
+        if os.environ.get('KEEP') and os.path.exists(os.path.join(dst, name)):
+            continue
         im = Image.open(os.path.join(src, name)).convert('RGB')
         a = grade(im, i)
         # (a dip through black at each cut, three frames each side; a fade in and out)

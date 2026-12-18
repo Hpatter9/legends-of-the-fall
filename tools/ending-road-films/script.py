@@ -39,3 +39,23 @@ FILMS = {
                    (9.0, 'holyChime-2.opus', 0.35), (11.3, 'windGust-2.opus', 0.5), (11.8, 'shadowHum-1.opus', 0.55), (13.5, 'windGust-1.opus', 0.35)],
     },
 }
+
+
+# The rulers (src/rulerRules.ts `RULERS`): each has its own cut of the ending, `the-ending-<ruler>`, the king's shot rendered with that ruler
+# on the tower and the line spoken in that ruler's name. `the-ending` is the Iron Stag's.
+RULERS = {'iron_stag': 'Iron Stag', 'sun_viper': 'Sun Viper', 'frost_witch': 'Frost Witch', 'ash_empress': 'Ash Empress',
+          'rose_duchess': 'Rose Duchess', 'moon_oracle': 'Moon Oracle', 'storm_corsair': 'Storm Corsair',
+          'gilded_necromancer': 'Gilded Necromancer', 'ember_sovereign': 'Ember Sovereign', 'starlit_empress': 'Starlit Empress'}
+
+
+def film_spec(film):
+    """A film's words and sound; a ruler's cut of the ending is the ending's with the king's line in that ruler's name."""
+    if film.startswith('the-ending-'):
+        name = RULERS[film[len('the-ending-'):]]
+        base = FILMS['the-ending']
+        caps = [(a, b, k, t, name if k == 'quote' else sm) for (a, b, k, t, sm) in base['captions']]
+        return {**base, 'captions': caps}
+    if film == 'the-ending':
+        base = FILMS['the-ending']
+        return {**base, 'captions': [(a, b, k, t, RULERS['iron_stag'] if k == 'quote' else sm) for (a, b, k, t, sm) in base['captions']]}
+    return FILMS[film]

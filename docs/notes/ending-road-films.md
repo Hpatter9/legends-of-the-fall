@@ -31,12 +31,26 @@ the walls, four bells for the king.
    flagstones, side by side, each on its fallen pole with its cross-bar, the low sun raking their folds. The camera glides over them from the
    Orc Warband's to the Golem Forge's, one emblem after another. *Nine armies. Nine banners, thrown down.*
 3. **The heroes on the walls** (7.5 s): the keep's wall from below, the heroes standing in the crenels along the wall-walk, the dawn on
-   them and the land beyond, the king's banners stirring down the stones; the camera trucks along the wall's foot, looking up. *They answered
+   them and the land beyond, the king's banners stirring down the stones; the camera trucks along the wall's foot, looking up. The wall is
+   built in its parts: the curtain, a string course and a row of corbels carrying the parapet out over the face (their shadows thrown down
+   the stones by the low sun), the breastwork, merlons each with a coping stone and an arrow slit, a sill stone in each crenel, every edge
+   worn round, the stone streaked by rain. *They answered
    the ravens, and they held.*
-4. **The king** (6 s): the top of the keep's tower, the king at its edge against the sunrise, a hand raised over the field, the royal flag
-   streaming behind; the camera cranes up the tower's stones to him. *"Ring every bell in the keep."* (the King)
+4. **The king** (6 s): the top of the keep's tower, the player's ruler at its edge against the sunrise, a hand raised over the field, the
+   royal flag streaming behind; the camera cranes up the tower's stones to him or her. *"Ring every bell in the keep."*, in the ruler's
+   name.
 5. **Dawn over the keep** (9 s): full dawn on the Last Keep, gold on its towers, mist burning off the valley, the sun's shafts through it;
    the camera draws back from the road to the whole keep. **THE LAST KEEP STANDS**, *Legends of the Last Keep*.
+
+### Each ruler's cut
+
+The film shows the player's own ruler: ten cuts, `the-ending-<ruler>.mp4` by the ruler's id (`src/rulerRules.ts` `RULERS`: `iron_stag`,
+`sun_viper`, `frost_witch`, `ash_empress`, `rose_duchess`, `moon_oracle`, `storm_corsair`, `gilded_necromancer`, `ember_sovereign`,
+`starlit_empress`), each that ruler's standing painting (`src/art/cine/ruler-<id>.webp`, all in the same pose, a hand raised) on the tower
+and the line in that ruler's name. `the-ending.mp4` is the Iron Stag's. The king's shot is frames 504 to 647; `rulers.sh` links the
+ending's frames and graded frames into each cut and renders and grades only those again (about 15 minutes of render and 1.5 of finish a
+ruler). A king's shot spliced in at play time was not done: the cuts dip through black and the music runs across them, so a splice would
+show. The cuts are whole files, about 5.5 MB each.
 
 ## The Long Road (`the-long-road`, 16 s)
 
@@ -69,7 +83,8 @@ once, on the Normal first clear that makes nine (the Golem Forge's, as the armie
   ```ts
   if (army && this.pay?.firstClear && tierOfRun(run) === 0 && clearedCount(this.meta) === ARMIES.length) playEnding();
   ```
-  (`clearedCount` from `./sim/armies`; `playEnding` plays `src/films/the-ending.mp4` through `playFilm`, once: a flag such as
+  (`clearedCount` from `./sim/armies`; `playEnding` plays `src/films/the-ending-<ruler>.mp4` for the save's ruler, falling back to
+  `the-ending.mp4`, through `playFilm`, once: a flag such as
   `Meta.films: ['the-ending']` set as it starts, so a reload mid-film does not play it twice.)
 - **What follows:** the Golem Forge's `armyClear` scene if the Cinematics switch is on (it is off by default since CINE-OFF), the hero
   the first clear brought in (`this.earned`), then the wave's result card with "First clear!" (`showResult`). The film is the most fitting
@@ -94,7 +109,7 @@ once, on the Normal first clear that makes nine (the Golem Forge's, as the armie
 ## How they are made
 
 All in `tools/ending-road-films/` (`sh tools/ending-road-films/make.sh` makes both from nothing; `RESUME=1` carries on a render cut short;
-`RENDER=0` only finishes). EIDOLON-FILM's kit is used as it is and not edited: `stage.py` (the scene, cards, fire, smoke, embers, lights,
+`RENDER=0` only finishes; then `sh tools/ending-road-films/rulers.sh` makes the rulers' cuts). EIDOLON-FILM's kit is used as it is and not edited: `stage.py` (the scene, cards, fire, smoke, embers, lights,
 camera), `props.py` (wood, worn metal, the lathe) and `sheet.py`.
 
 - **`films.py`**, the eight shots (five and three), each building its own scene and moving everything by its time: any frame renders alone
@@ -141,11 +156,9 @@ camera), `props.py` (wood, worn metal, the lathe) and `sheet.py`.
 
 ## Limits
 
-- **The heroes and the king are fixed:** the film shows nine heroes (the knight, archer, paladin, wizard, ranger, cleric, lancer,
-  banneret and samurai) on the walls, five in the warband, and the Iron Stag as the king. A player's own ruler and heroes would need the
-  walls, the king and the warband's shots rendered per ruler and per party, or drawn live; the king's shot alone is 144 frames, about
-  15 minutes a ruler on this machine, so the ten rulers' versions of it are within reach (the rulers' paintings,
-  `src/art/cine/ruler-*.webp`, are all standing with a hand raised).
+- **The heroes are fixed:** nine heroes (the knight, archer, paladin, wizard, ranger, cleric, lancer, banneret and samurai) on the walls,
+  five in the warband. The player's own heroes would need those shots drawn live or rendered per party. The ruler is the player's own
+  (above).
 - **Captions burned in**, as EIDOLON-FILM's: not translatable.
 - **Render:** EEVEE on the CPU through lavapipe at 4 samples, about 6 s a frame at 720 x 1280, in chunks of 60 frames a process.
 
