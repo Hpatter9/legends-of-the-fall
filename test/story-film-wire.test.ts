@@ -16,7 +16,7 @@ import { dropNotice, nextNotice, oweBuilt, oweEnding, oweKeepFilm, readNotices, 
 import { C, filmEndCam } from '../src/keepMapRules';
 
 const ALL = [...FILM_NAMES, ...STORY_FILM_NAMES];
-/** The films in now: every army's warlord but the Golem Forge's, no intro. */
+/** A build missing a warlord's film (the Golem Forge's here) and the intro: their moments go on as before. */
 const NOW = ALL.filter((n) => n !== 'golems-warlord' && n !== 'intro');
 
 test('a story film is had by its name alone, when its file is in', () => {
@@ -33,7 +33,7 @@ test('the warlord\u2019s film: an army\u2019s last boss met the first time, not 
   for (const a of ARMIES) {
     const boss = a.waves[a.waves.length - 1].foes[0];
     assert.equal(warlordArmy(boss), a.id);
-    if (a.id === 'golems') assert.equal(meet(boss), undefined, 'the Golem Forge\u2019s is not in yet: its entrance as today');
+    if (a.id === 'golems') assert.equal(meet(boss), undefined, 'a warlord without his film: his entrance as today');
     else assert.deepEqual(meet(boss), { name: `${a.id}-warlord`, url: `films/${a.id}-warlord.mp4` });
   }
   assert.deepEqual(warlordFilm({ def: 'forgeTitan', named: false, nemesis: false, met: false }, m, ALL)?.name, 'golems-warlord', 'it plays once its file lands');

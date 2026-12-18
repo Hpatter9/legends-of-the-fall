@@ -1,15 +1,15 @@
 // FILM-WIRE-2 (docs/notes/film-wire-2.md): the story films' hooks in the game, at an upright phone (393 x 852 by default; `W=360 H=780`).
-// It builds a copy of the game with two stand-in files for the films not made yet (`intro.mp4` and `golems-warlord.mp4`, copies of the
-// road's film, taken out again after the build) into out/film-check, and checks, with Cinematics on:
+// It builds a copy of the game with a stand-in for the film not made yet (`intro.mp4`, a copy of the road's film, taken out again after
+// the build) into out/film-check, and checks, with Cinematics on:
 // - the intro after the title card's Begin on a new save, then the king pick; none with Cinematics off;
 // - a warlord's film at his first meeting, then the short entrance; none the second time; under reduced motion its card with Watch, then
-//   the full entrance; and in the real build (out/web, no Golem Forge film) the Forge Titan's entrance as today;
+//   the full entrance; and the Golem Forge's (the last to land) in the real build;
 // - an army's fall at its first clear's scene; the keep's film, then the Castle's map on the keep; the road's film at the first set-out,
 //   then the War Council, and not at the second;
 // - the ending's card for a save past all nine, its Watch playing the ruler's cut, and the Iron Stag's when the cut cannot be fetched.
 // Writes docs/samples/film-wire-2/<shot>-<width>.jpg; fails on a page error or a check.     npm run web && node tools/film-wire-2/check.mjs
 import { createRequire } from 'node:module';
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve } from '../audit/lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -17,7 +17,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const W = +(process.env.W ?? 393), H = +(process.env.H ?? 852);
 const out = 'docs/samples/film-wire-2';
 mkdirSync(out, { recursive: true });
-const STANDINS = ['src/films/intro.mp4', 'src/films/golems-warlord.mp4'];
+// (a stand-in only for a film not in yet, and only the stand-ins made are taken out again)
+const STANDINS = ['src/films/intro.mp4'].filter((f) => !existsSync(f));
 // (ONLY=intro,warlord,reduced,fall,keep,road,ending runs those alone; REBUILD=0 keeps out/film-check as it is)
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const want = (k) => !ONLY || ONLY.includes(k);
@@ -132,17 +133,15 @@ if (want('warlord')) {
   await page.waitForFunction(() => !window.__game.intro, null, { timeout: 60000, polling: 200 }).catch(() => undefined);
   await bossWave(page, 'orcs');
   ok((await filmUp(page, 8000)) === null, 'none the second time');
-  await bossWave(page, 'golems');
-  ok((await filmUp(page, 60000)) === 'golems-warlord', 'the Golem Forge\u2019s plays once its file is in');
   await ctx.close();
 }
 if (want('warlord')) {
   const { ctx, page } = await open(real);
   await ready(page);
   await bossWave(page, 'golems');
-  const film = await filmUp(page, 8000);
-  ok(film === null, 'the real build has no Golem Forge film: none plays');
-  ok((await introMode(page)) === 'full', 'and the Forge Titan walks in as today');
+  ok((await filmUp(page, 60000)) === 'golems-warlord', 'the real build: the Forge Titan\u2019s film');
+  await skip(page);
+  ok((await introMode(page)) === 'short', 'then his short entrance');
   await ctx.close();
 }
 if (want('reduced')) {
