@@ -100,11 +100,41 @@ def glass_power(k):
         p.inputs['Emission Strength'].default_value = lerp(base, lit, k)
 
 
-def rise(front):
-    """The new keep up to the height `front` (metres): each part grown from its foot as the front passes, a ragged edge (each part a little
-    behind or ahead), and the old keep's parts dropped as the new stone covers them."""
+def _schedule():
+    """When each part of the new keep rises, as heights of the rising edge: each from its foot, a little behind or ahead of the edge (a ragged
+    edge), but never before every part it stands on is up (a roof waits for its walls, a spire for its tower): a part's supports are the
+    parts under its footprint whose tops reach its foot. Returns each part's (start, length) and the height at which all of it is up."""
+    bpy.context.view_layer.update()
+    boxes = []
     for o, z0, z1, lz, sz, h in RISE:
-        f = clamp((front - z0 - h * 0.9) / max(0.3, z1 - z0))
+        ps = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        boxes.append((min(p.x for p in ps), max(p.x for p in ps), min(p.y for p in ps), max(p.y for p in ps)))
+    order = sorted(range(len(RISE)), key=lambda i: RISE[i][1])
+    plan = {}
+    for i in order:
+        o, z0, z1, lz, sz, h = RISE[i]
+        x0, x1, y0, y1 = boxes[i]
+        start = z0 + h * 0.9
+        for j in order:
+            if j == i or j not in plan:
+                continue
+            _, jz0, jz1, _, _, _ = RISE[j]
+            a0, a1, b0, b1 = boxes[j]
+            if jz0 < z0 - 0.05 and z0 - 0.6 <= jz1 <= z0 + 0.6 and a0 < x1 and x0 < a1 and b0 < y1 and y0 < b1:
+                start = max(start, plan[j][0] + plan[j][1])
+        plan[i] = (start, max(0.3, z1 - z0))
+    full = max(a + b for a, b in plan.values()) + 0.2
+    return [plan[i] for i in range(len(RISE))], full
+
+
+PLAN, FULL = _schedule()
+
+
+def rise(front):
+    """The new keep up to the height `front` of its rising edge (`PLAN`; all of it is up at `FULL`), and the old keep's parts dropped as the
+    new stone covers them."""
+    for (o, z0, z1, lz, sz, h), (start, length) in zip(RISE, PLAN):
+        f = clamp((front - start) / length)
         if f <= 0.0:
             o.hide_render = True
             continue
@@ -433,7 +463,7 @@ def frame(t):
     if t < CUT2:
         # B: the rise
         k = (t - CUT1) / (CUT2 - CUT1)
-        front = lerp(0.0, TOP + 1.0, ease(seg(k, 0.05, 0.92)))
+        front = lerp(0.0, FULL, ease(seg(k, 0.05, 0.92)))
         rise(front)
         scaf_to(min(H_NEW + 2.5, max(H_OLD + 1.0, front + 1.5)))
         dist = lerp(1.5, 1.85, ease(k)) * TOP + 5
@@ -445,7 +475,7 @@ def frame(t):
         return None
     # C: the crown, and the settle into the map's view
     k = (t - CUT2) / (SECS - CUT2)
-    rise(TOP + 2.0)
+    rise(FULL + 1.0)
     for o in C['old']:
         o.hide_render = True
     scaf_to(H_NEW + 2.5, drop=ease(seg(k, 0.0, 0.22)))
