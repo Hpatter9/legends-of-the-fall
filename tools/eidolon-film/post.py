@@ -10,7 +10,8 @@ From INTRO-FILM (docs/notes/intro-film.md): the 'logo' caption (the game's name)
 ceiling following the frame's size (unchanged at 720 x 1280). From its second cut (intro-film-v2.md), three things a film's script may
 ask for, each left out by default: `hard` (cuts made with no dip through black), `flashes` ((at, length, (r, g, b)): the picture blown
 to a colour and falling back) and `shimmer` ((from, to, x0, y0, x1, y1, px): the air over a fire wavering, the box in fractions of the
-frame, `px` the most it bends at 720 wide).
+frame, `px` the most it bends at 720 wide). And `glow` ((from, to, amount): the grade's glow scaled by `amount` over that stretch,
+0 for none, as the intro's close shots of its heroes ask, sharp and unwashed).
 """
 import math, os, subprocess, sys
 import numpy as np
@@ -58,7 +59,7 @@ SANS = face('alegreya-sans', 700)
 
 # ---- the grade ------------------------------------------------------------------------------------------------------------------------
 
-def grade(im, f):
+def grade(im, f, glow_k=1.0):
     a = np.asarray(im, dtype=np.float32) / 255.0
     h, w, _ = a.shape
     # (the glow: the bright parts, blurred wide and laid back over the picture)
@@ -69,7 +70,7 @@ def grade(im, f):
     for r, k in ((3, 0.55), (10, 0.45), (24, 0.35)):
         g = small.filter(ImageFilter.GaussianBlur(r)).resize((w, h), Image.BILINEAR)
         glow += np.asarray(g, dtype=np.float32) / 255.0 * k
-    a = a + glow * 0.9
+    a = a + glow * 0.9 * glow_k
     # (a gentle filmic shoulder, the darks a touch cool and the lights warm)
     a = 1 - np.exp(-a * 1.15)
     a = a / (1 - math.exp(-1.15))
@@ -222,6 +223,14 @@ def shimmer(a, t, boxes):
     return a
 
 
+def glow_at(t, glows):
+    """How much of the grade's glow is laid at `t`: 1 unless a stretch of `glows` covers it."""
+    for (t0, t1, k) in glows:
+        if t0 <= t < t1:
+            return k
+    return 1.0
+
+
 def flash(a, t, flashes):
     """A flash: the picture blown towards a colour at `at`, falling back over `length`."""
     for (at, length, colour) in flashes:
@@ -251,7 +260,7 @@ def main():
         im = Image.open(os.path.join(src, name)).convert('RGB')
         if spec.get('shimmer'):
             im = Image.fromarray(shimmer(np.asarray(im).copy(), t, spec['shimmer']))
-        a = grade(im, i)
+        a = grade(im, i, glow_at(t, spec.get('glow', ())))
         if spec.get('flashes'):
             a = np.clip(flash(a, t, spec['flashes']), 0, 1)
         # (a dip through black at each cut, three frames each side, but for a hard cut; a fade in and out)

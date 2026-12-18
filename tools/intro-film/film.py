@@ -20,10 +20,11 @@ sys.path.insert(0, HERE)
 import bpy
 from mathutils import Vector
 from stage import (FPS, Embers, Fire, aim, camera, card_mat, dark_ground, ease, face_camera, flicker, glow_mat, hash1, lerp, lerpv,
-                   light, plane, render_frame, reset, seg, set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble)
+                   light, link, plane, render_frame, reset, seg, set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble)
 from prep import art, size
 from props import Ash, Raven, broken_column, dark_map_mat, raven_mat, rough_ground, tick_dark
 from layers import relief
+from feathers import FeatherRaven
 from sway import Figure, Glint, cloth_mask
 from script import SHOTS as LENGTHS
 
@@ -393,9 +394,11 @@ def plea():
     light('moon', kind='AREA', loc=(-3, 4, 5), energy=110, colour=(0.45, 0.5, 0.8), size=5, look=(0, 0.5, 0), volume=0.0)
     wisp = volume_box('wisp', (0.8, 0.8, 2.5), (1.43, 1.29, 2.6), volume_mat('wisp', 'smoke', density=0.35, colour=(0.4, 0.35, 0.32), scale=3.0, rise=0.4))
     emb = Embers('emb', 18, (1.2, 1.1, 1.3), (1.7, 1.5, 2.8), size=0.006, colour=(1.0, 0.45, 0.1), strength=12, speed=0.25, seed=9)
-    raven = Raven('raven', size=2.2, mat=lit_raven_mat(), rate=2.6, phase=0.4)
+    raven = FeatherRaven('raven', size=2.2, mat=lit_raven_mat(), rate=2.6, phase=0.4)
     # (a candle-warm rim from behind the raven, so its wings' edges and feathers read against the dark)
     light('rim', kind='AREA', loc=(0.6, 5.5, 4.6), energy=1700, colour=(1.0, 0.62, 0.3), size=2.0, look=(0, -1.5, 2.6), volume=0.0)
+    # (and a soft key on the raven alone, from above the candle's side, so its feathers' sheen and shape read on the side we see)
+    raven.lit_by(light('rkey', kind='AREA', loc=(2.2, -2.6, 4.2), energy=700, colour=(1.0, 0.8, 0.6), size=2.5, look=(0, 0.4, 1.2), volume=0.0))
     cam = camera(lens=34, fstop=1.6, focus=3.0)
     secs = LENGTHS['plea']
     TAKE = 2.15
@@ -440,11 +443,11 @@ def ravens():
     thin(80.0)
     relief('sky', 'highlands-sky', (0.0, 0.0, 0.0), lens=26, emit=1.5, tint=(0.9, 0.84, 0.92), lift=0.2, cover=2.3)
     light('dawn', kind='SUN', energy=2.5, colour=(1.0, 0.72, 0.55), look=(0, -1, -0.3), loc=(0, 50, 10), volume=0.0)
-    light('back', kind='AREA', loc=(0, -6, 2), energy=500, colour=(0.75, 0.8, 1.0), size=8, look=(0, 6, 1), volume=0.0)
+    light('back', kind='AREA', loc=(0, -6, 2), energy=400, colour=(0.75, 0.8, 1.0), size=8, look=(0, 6, 1), volume=0.0)
     clouds = [volume_box(f'cloud{i}', (80, 6, 5), (0, y, z), volume_mat(f'cloud{i}', 'fog', density=d, colour=(0.75, 0.68, 0.72), scale=0.5, rise=0.02))
               for i, (y, z, d) in enumerate([(14, 7, 0.05), (28, 13, 0.06), (48, 22, 0.05)])]
-    light('rimL', kind='AREA', loc=(-6, 30, 14), energy=1500, colour=(0.82, 0.86, 0.95), size=20, look=(0, 0, 0), volume=0.0)
-    light('rimR', kind='AREA', loc=(8, 26, 4), energy=950, colour=(0.95, 0.8, 0.7), size=16, look=(0, 0, 0.5), volume=0.0)
+    light('rimL', kind='AREA', loc=(-6, 30, 14), energy=1050, colour=(0.82, 0.86, 0.95), size=20, look=(0, 0, 0), volume=0.0)
+    light('rimR', kind='AREA', loc=(8, 26, 4), energy=680, colour=(0.95, 0.8, 0.7), size=16, look=(0, 0, 0.5), volume=0.0)
     mat = lit_raven_mat()
     flock = []
     for i in range(30):
@@ -457,8 +460,12 @@ def ravens():
             start.z = lerp(0.15, 0.55, h(3)) * (1 if i % 3 else -1)
         to = Vector((lerp(-30, 30, (i + 0.5 * h(4)) / 30), 55 + 15 * h(5), lerp(8, 30, h(6))))
         delay = (0.08 * i if near else 0.2 + 0.11 * i) * (0.7 + 0.6 * h(7))
-        flock.append((Raven(f'r{i}', size=1.0, mat=mat, rate=lerp(2.4, 3.2, h(9)), phase=h(10) * 6), start, to, delay, lerp(7, 9, h(11)),
+        flock.append((FeatherRaven(f'r{i}', size=1.0, mat=mat, rate=lerp(2.4, 3.2, h(9)), phase=h(10) * 6), start, to, delay, lerp(7, 9, h(11)),
                       lerp(1.3, 1.7, h(8))))
+    # (a dawn-grey key from behind the camera on the flock alone, so the sheen on their backs and wings shows as they fly off)
+    near_key = light('nkey', kind='AREA', loc=(1.5, -5.0, 4.0), energy=1500, colour=(0.85, 0.88, 1.0), size=6, look=(0, 6, 2.0), volume=0.0)
+    for r, *_ in flock:
+        r.lit_by(near_key)
     cam = camera(lens=24, fstop=4.0, focus=6.0)
     secs = LENGTHS['ravens']
 
@@ -485,15 +492,64 @@ def ravens():
 
 HEROES = [
     # name, x, y, height, cloth hues, cloth areas, the beat's point (u, v), its glint (u, v, colour)
-    ('ranger', -3.7, 9.6, 3.3, [(50, 115, 50, 25)], [(0.5, 0.08, 0.2, 0.07)], (0.5, 0.2), (0.86, 0.3, (1.0, 0.85, 0.6))),
+    ('ranger', -3.7, 9.6, 3.3, [(50, 115, 50, 25)], [(0.5, 0.08, 0.2, 0.07)], (0.6, 0.22), (0.86, 0.3, (1.0, 0.85, 0.6))),
     ('barbarian', -1.85, 9.15, 3.55, [(245, 12, 110, 40)], [(0.45, 0.1, 0.12, 0.08)], (0.48, 0.17), (0.75, 0.06, (1.0, 0.95, 0.85))),
-    ('knight', 0.0, 8.8, 3.45, [(240, 14, 120, 40)], [], (0.5, 0.17), (0.4, 0.68, (1.0, 0.95, 0.85))),
-    ('lightningMage', 1.85, 9.15, 3.4, [(175, 215, 50, 40)], [(0.62, 0.22, 0.14, 0.14)], (0.5, 0.16), (0.25, 0.05, (0.55, 0.8, 1.0))),
+    ('knight', 0.0, 8.8, 3.45, [(240, 14, 120, 40)], [], (0.5, 0.27), (0.4, 0.68, (1.0, 0.95, 0.85))),
+    ('lightningMage', 1.85, 9.15, 3.4, [(175, 215, 50, 40)], [(0.62, 0.22, 0.14, 0.14)], (0.42, 0.17), (0.25, 0.05, (0.55, 0.8, 1.0))),
     ('cleric', 3.7, 9.6, 3.3, [(95, 140, 60, 30)], [(0.5, 0.78, 0.45, 0.22)], (0.52, 0.17), (0.12, 0.68, (1.0, 0.9, 0.6))),
 ]
 
 # (how much light each hero's close beat takes, by how pale its cloth is)
 BEAT_GAIN = {'ranger': 1.0, 'barbarian': 0.55, 'knight': 0.85, 'lightningMage': 0.6, 'cleric': 0.55}
+# (each beat's glint runs from one point of the painting to another (u0, v0, u1, v1): up the ranger's bow, over the barbarian's axe
+# head, down the knight's blade, held on the mage's crystal, over the cleric's book)
+BEAT_SWEEP = {'ranger': (0.9, 0.08, 0.84, 0.4), 'barbarian': (0.86, 0.05, 0.76, 0.13), 'knight': (0.3, 0.545, 0.52, 0.7),
+              'lightningMage': (0.23, 0.07, 0.23, 0.07), 'cleric': (0.9, 0.25, 0.9, 0.3)}
+
+
+class Crackle:
+    """Lightning crackling round a point: `n` jagged threads of blue-white light, drawn afresh each frame from a hash of the frame (so a
+    frame is the same every time), some frames dark, and a light that flickers with them."""
+
+    def __init__(self, name, n=4):
+        self.mat = glow_mat(name, (0.4, 0.66, 1.0), 60.0)
+        self.obs = []
+        for i in range(n):
+            me = bpy.data.meshes.new(f'{name}{i}')
+            me.materials.append(self.mat)
+            ob = link(bpy.data.objects.new(f'{name}{i}', me))
+            ob.visible_shadow = False
+            self.obs.append(ob)
+        self.lamp = light(name + '_l', loc=(0, 0, 0), energy=0, colour=(0.55, 0.75, 1.0), radius=0.05, volume=0.0)
+
+    def update(self, c, t):
+        f = int(round(t * FPS))
+        lit = 0
+        for i, ob in enumerate(self.obs):
+            h = lambda k: hash1(f * 13 + i, k + 70)
+            verts, faces = [], []
+            if h(0) < 0.7:
+                lit += 1
+                a = h(1) * math.tau
+                reach = 0.15 + 0.3 * h(2)
+                end = c + Vector((math.cos(a) * reach, -0.04, math.sin(a) * reach * 1.3))
+                pts = []
+                for s_ in range(10):
+                    u = s_ / 9
+                    q = c.lerp(end, u)
+                    if 0 < s_ < 9:
+                        q = q + Vector((h(10 + s_) - 0.5, 0, h(30 + s_) - 0.5)) * 0.1
+                    pts.append(q)
+                for j, q in enumerate(pts):
+                    nxt = pts[min(j + 1, 9)] - pts[max(j - 1, 0)]
+                    perp = Vector((-nxt.z, 0, nxt.x)).normalized() * 0.013 * (1.2 - 0.8 * j / 9)
+                    verts += [tuple(q + perp), tuple(q - perp)]
+                faces = [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(9)]
+            me = ob.data
+            me.clear_geometry()
+            me.from_pydata(verts, [], faces)
+        self.lamp.location = c + Vector((0, -0.15, 0))
+        self.lamp.data.energy = 25 + 70 * lit * (0.6 + 0.4 * hash1(f, 99))
 
 
 def ridge(beat=None):
@@ -512,7 +568,7 @@ def ridge(beat=None):
     for i, (name, x, y, h, hues, areas, focus, glint) in enumerate(HEROES):
         key = 'hero-' + name
         figs.append(Figure(name, key, h, (x, y, -1.62), emit=0.16 if close else 0.42, mask=cloth_mask(key, hues, areas), pin=0.18, amp=0.09, rate=0.5,
-                           breath=0.005, seed=hash1(i, 3) * 6))
+                           breath=0.005, seed=hash1(i, 3) * 6, tex=key + '-hd' if close else None))
     if close:
         # (a warm dawn key from the side the camera stands off to, low; a gold rim from behind; a whisper of cool fill)
         # (the heroes in white and pale cloth, the barbarian's furs, the mage's hair, the cleric's robes, take less light, or the grade's
@@ -524,6 +580,13 @@ def ridge(beat=None):
         light('key', kind='AREA', loc=(hx + side * 3.2, 6.2, 1.6), energy=2400 * g, colour=(1.0, 0.72, 0.45), size=2.5, look=(hx, 9.2, 0.8), volume=0.0)
         light('rim', kind='AREA', loc=(hx - side * 1.5, 12.0, 2.6), energy=5000 * g, colour=(1.0, 0.68, 0.28), size=2.0, look=(hx, 9.2, 1.0), volume=0.0)
         light('fill', kind='AREA', loc=(hx - side * 3.0, 4.0, 1.0), energy=180, colour=(0.55, 0.62, 0.9), size=4, look=(hx, 9.2, 0.6), volume=0.0)
+        # (each hero's own moment: the mage's staff crackling, the cleric's light rising up her with motes of gold)
+        who = HEROES[beat][0]
+        crackle = Crackle('crackle') if who == 'lightningMage' else None
+        if who == 'cleric':
+            rising = light('rising', loc=(hx, 8.3, -1.2), energy=0, colour=(1.0, 0.82, 0.5), radius=0.25, volume=0.0)
+            motes = Embers('motes', 45, (hx - 0.9, 8.9, -1.6), (hx + 0.9, 9.5, 2.0), size=0.012, colour=(1.0, 0.8, 0.45), strength=16,
+                           speed=0.55, seed=21)
     else:
         light('sun', kind='AREA', loc=(0, 20, 3.5), energy=16000, colour=(1.0, 0.68, 0.4), size=12, look=(0, 8, 0), volume=0.0)
         light('key', kind='AREA', loc=(-4, 1.0, 2.5), energy=2600, colour=(1.0, 0.82, 0.68), size=8, look=(0, 9, 0.2), volume=0.0)
@@ -532,7 +595,8 @@ def ridge(beat=None):
     # (the mist far behind them)
     mist = volume_box('mist', (34, 12, 2.5), (0, 16 if not close else 24, -1.3), volume_mat('mist', 'fog', density=0.05, colour=(0.95, 0.8, 0.65), scale=1.0, rise=0.03))
     dust = Embers('dust', 80, (-6, 3, -1.6), (6, 12, 3), size=0.016, colour=(1.0, 0.82, 0.55), strength=6, speed=0.12, seed=11)
-    glints = [Glint(f'g{i}', 0.5, g[7][2], 14.0) for i, g in enumerate(HEROES)]
+    # (smaller on the close beats: with no glow in the finish there, a big star reads as a grey cross)
+    glints = [Glint(f'g{i}', 0.24 if close else 0.5, g[7][2], 22.0 if close else 14.0) for i, g in enumerate(HEROES)]
     cam = camera(lens=24, fstop=2.8, focus=16)
 
     def at(t):
@@ -549,19 +613,34 @@ def ridge(beat=None):
                 g.ob.scale = (0, 0, 0)
             return
         fg = figs[beat]
-        focus, glint = HEROES[beat][6], HEROES[beat][7]
+        focus = HEROES[beat][6]
         p = fg.at(*focus)
-        k = ease(t / LENGTHS['beat'])
+        secs = LENGTHS['beat']
+        k = ease(t / secs)
         side = (-1) ** beat
-        aim(cam, p + Vector((side * lerp(0.55, 0.35, k), lerp(-4.4, -3.9, k), lerp(-0.3, -0.2, k))), p + Vector((0, 0, lerp(-0.05, 0.05, k))))
+        # (a slow push in, the hero pin-sharp: the depth of field only softens the far sky)
+        aim(cam, p + Vector((side * lerp(0.55, 0.3, k), lerp(-4.4, -3.8, k), lerp(-0.3, -0.2, k))), p + Vector((0, 0, lerp(-0.05, 0.05, k))))
+        if who == 'barbarian':
+            # (the axe settling on his shoulder: the frame lands with a jolt and settles)
+            cam.location.z += 0.07 * math.exp(-t / 0.2) * math.cos(t * 22)
+            cam.rotation_euler.y += 0.012 * math.exp(-t / 0.25) * math.sin(t * 19)
         cam.data.lens = 50
         cam.data.dof.focus_distance = (cam.location - p).length
-        cam.data.dof.aperture_fstop = 2.0
+        cam.data.dof.aperture_fstop = 8.0
+        u0, v0, u1, v1 = BEAT_SWEEP[who]
+        r = ease(seg(t, 0.1, secs - 0.15))
         for j, g in enumerate(glints):
             if j == beat:
-                g.update(fg.at(glint[0], glint[1]) - Vector((0, 0.06, 0)), math.sin(math.pi * seg(t, 0.05, LENGTHS['beat'] - 0.05)) * 1.2, cam)
+                g.update(fg.at(lerp(u0, u1, r), lerp(v0, v1, r)) - Vector((0, 0.06, 0)), math.sin(math.pi * seg(t, 0.05, secs - 0.05)) * 1.2, cam)
             else:
                 g.ob.scale = (0, 0, 0)
+        if crackle:
+            crackle.update(fg.at(0.23, 0.07) - Vector((0, 0.05, 0)), t)
+        if who == 'cleric':
+            q = ease(seg(t, 0.0, secs))
+            rising.location = fg.at(0.5, lerp(0.95, 0.25, q)) - Vector((0, 0.6, 0))
+            rising.data.energy = 220 * math.sin(math.pi * min(1.0, 0.15 + 0.85 * q)) + 60
+            motes.update(t, density=1.0)
     return at
 
 

@@ -52,7 +52,7 @@ class Figure:
     the side the wind blows to (+1 to the right); `rate` its gusts a second; `breath` the rise of the chest (a fraction of its height)."""
 
     def __init__(self, name, key, h, loc, emit=0.35, tint=(1, 1, 1), mask=None, pin=0.3, amp=0.08, wind=1.0, rate=0.35, breath=0.004,
-                 res=(48, 72), seed=0.0):
+                 res=(48, 72), seed=0.0, tex=None):
         iw, ih = size(key)
         w = h * iw / ih
         nx, ny = res
@@ -71,7 +71,8 @@ class Figure:
         for poly in me.polygons:
             for li in poly.loop_indices:
                 uv.data[li].uv = uvs[me.loops[li].vertex_index]
-        self.mat, _ = card_mat(name, art(key), emit=emit, alpha=True, rough=0.7, tint=tint)
+        # (`tex`: another painting of the same figure to show, its own size; a close shot's sharper copy)
+        self.mat, _ = card_mat(name, art(tex or key), emit=emit, alpha=True, rough=0.7, tint=tint)
         me.materials.append(self.mat)
         self.ob = link(bpy.data.objects.new(name, me))
         self.ob.location = loc
