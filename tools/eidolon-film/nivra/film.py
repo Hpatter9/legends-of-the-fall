@@ -125,24 +125,25 @@ def mere(t, sc):
     # (no even fog here: a world fog under a low moon leaves the ice unlit; the mist lying on the ice is the air)
     cold(world_colour=COLD_SKY, fog=0.0)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 14), emit=0.5, tint=(0.7, 0.82, 1.05))
-    water = flat('water', water_mat('water'), 120, 120, (0, 30, -4.75))
-    icem = ice_mat('ice', scale=0.5, alpha=0.82, tint=(0.16, 0.28, 0.44), dust=0.55, size=(120, 120), px=4096)
+    # (the ice solid and glassy here, a dark mirror: the shore, the peaks and the shards stand in it upside down)
+    icem = ice_mat('ice', scale=0.5, alpha=1.0, tint=(0.07, 0.13, 0.22), dust=0.4, size=(120, 120), px=4096)
     ice = flat('ice', icem, 120, 120, (0, 30, -4.5))
     tick_ice(icem, crack=0.0, frost=0.0)
     moon(loc=(-20, 40, 14), energy=6.0)
     # (the sky low over the far shore, caught as a long sheen across the ice)
     light('sheen', kind='AREA', loc=(0, 55, 0), energy=2500, colour=(0.55, 0.7, 1.0), size=30, look=(0, 0, -4.5), volume=0.0, spec=1.0)
-    for i, (x, y, hh, lx, ly) in enumerate([(-5.5, 6, 1.4, 0.25, -0.1), (-6.4, 7.2, 0.9, -0.2, 0.15), (6.0, 11, 1.8, -0.15, 0.2), (5.2, 12, 1.0, 0.3, -0.2)]):
-        shard(f'sh{i}', (x, y, -4.55), h=hh, w=0.32, lean=(lx, ly), turn=i, seed=i + 3)
-    mist = volume_box('mist', (60, 50, 0.7), (0, 25, -4.3), volume_mat('mist', 'fog', density=0.22, colour=(0.75, 0.85, 1.0), scale=0.9, rise=0.01))
+    # (old shards heaved up by the cold, standing in the ice the camera glides past)
+    gm = glass_mat('shardm', frost=0.5, glow=0.15)
+    for i, (x, y, hh, lx, ly) in enumerate([(-2.6, 5.5, 1.1, 0.25, -0.1), (-3.3, 6.6, 0.7, -0.2, 0.15), (-1.2, 11.0, 0.6, 0.1, 0.1),
+                                             (2.9, 8.0, 1.5, -0.15, 0.2), (3.6, 9.2, 0.8, 0.3, -0.2), (1.4, 15.0, 1.2, -0.1, -0.1),
+                                             (-4.5, 14.0, 1.6, 0.2, 0.1), (5.5, 16.0, 1.1, -0.2, 0.0)]):
+        shard(f'sh{i}', (x, y, -4.55), h=hh, w=0.3, lean=(lx, ly), turn=i, seed=i + 3, mat=gm)
     snow = Snow('snow', 140, (-8, -2, -4.5), (8, 18, 5), size=0.03, speed=0.35, wind=(0.4, 0.0), seed=4, strength=1.4)
     cam = camera(lens=28, fstop=2.4, focus=10)
 
     def at(t):
         k = glide(t, 5.0)
         aim(cam, lerpv((-2.4, -3.0, -3.6), (2.0, -2.0, -3.5), k), lerpv((-1.0, 30, -1.8), (2.2, 30, -1.9), k))
-        tick_water(water.data.materials[0], t, 0.1)
-        tick_volume(mist.data.materials[0], t, rise=0.0, drift=(0.08, 0.0))
         snow.update(t, density=0.8)
     return at, 5.0
 
