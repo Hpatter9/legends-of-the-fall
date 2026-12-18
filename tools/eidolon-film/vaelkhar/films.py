@@ -178,7 +178,11 @@ def corridor(chamberlain=True, door_open=None):
     leaking round its edges. Returns what the shots move."""
     wall = stone('wall', (0.05, 0.046, 0.05), rough=0.8, bump=0.7)
     frame = stone('frame', (0.07, 0.065, 0.068), rough=0.7, bump=0.5)
-    floor('floor', dust_floor_mat('dust', stripe=1.1, dust=(0.16, 0.15, 0.14)), w=5.2, d=CORRIDOR_END + 6, y=CORRIDOR_END / 2 - 2)
+    import dressing as dr
+    # (the floor dusty all over; the clean line runs down the rug)
+    floor('floor', dust_floor_mat('dust', stripe=-1.0, dust=(0.16, 0.15, 0.14)), w=5.2, d=CORRIDOR_END + 6, y=CORRIDOR_END / 2 - 2)
+    rug = floor('rug', dr.rug_mat('rug', stripe=0.6, half=0.75), w=1.5, d=CORRIDOR_END + 1.6, y=CORRIDOR_END / 2 - 1.0)
+    rug.location.z = 0.006
     box('wallL', (0.4, CORRIDOR_END + 8, 8), (-2.7, CORRIDOR_END / 2, 4), wall)
     box('wallR', (0.4, CORRIDOR_END + 8, 8), (2.7, CORRIDOR_END / 2, 4), wall)
     box('ceil', (6, CORRIDOR_END + 8, 0.4), (0, CORRIDOR_END / 2, 7.2), wall)
@@ -190,12 +194,24 @@ def corridor(chamberlain=True, door_open=None):
     iron = worn_metal('iron', (0.06, 0.058, 0.055), rough=0.55, grime=0.6)
     from kit import plank_mat
     wood = plank_mat('oak')
+    fluted = dr.fluted_mat('fluted')
+    gilt = worn_metal('gilt', (0.72, 0.5, 0.2), rough=0.35, grime=0.55)
+    brass = worn_metal('brass', (0.6, 0.42, 0.18), rough=0.4, grime=0.5)
+    panel = plank_mat('panel', colour=(0.06, 0.03, 0.018))
+    paper = dr.wallpaper_mat('paper')
+    doors_y = list(range(3, int(CORRIDOR_END) - 2, 5))
+    pil_y = [y + 0.5 for y in range(0, int(CORRIDOR_END) + 1, 5)]
+    P = dr.PORTRAITS
+    dr.dress_wall('wl', -1, CORRIDOR_END + 1.0, -1.5, doors_y, pil_y, paper, panel, frame, gilt, panel, brass,
+                  [(4.5, P[0]), (9.6, P[2]), (14.5, P[4]), (19.6, P[6])], [4.5, 14.5])
+    dr.dress_wall('wr', 1, CORRIDOR_END + 1.0, -1.5, doors_y, pil_y, paper, panel, frame, gilt, panel, brass,
+                  [(6.5, P[1]), (11.5, P[3]), (16.5, P[5])], [11.5])
     for i, y in enumerate(range(3, int(CORRIDOR_END) - 2, 5)):
         for side in (-1, 1):
             d = door(f'd{i}{side}', w=1.3, h=2.6, wood=wood, iron=iron)
             d.location = (side * 2.48, y + (0.65 if side < 0 else -0.65), 0)
             d.rotation_euler = (0, 0, math.radians(-90 if side < 0 else 90))
-            door_frame(f'df{i}{side}', 1.3, 2.6, frame, (side * 2.5, y, 0), face=math.radians(-90 if side < 0 else 90))
+            dr.carved_frame(f'df{i}{side}', 1.3, 2.6, frame, fluted, (side * 2.5, y, 0), face=math.radians(-90 if side < 0 else 90))
     # (the ribs of the vault, every five metres)
     for i, y in enumerate(range(0, int(CORRIDOR_END) + 1, 5)):
         box(f'rib{i}', (5.2, 0.35, 0.5), (0, y + 0.5, 6.8), frame)
@@ -208,7 +224,7 @@ def corridor(chamberlain=True, door_open=None):
     rest.location = (1.6, CORRIDOR_END + 0.15, 0)
     rest.rotation_euler = (0, 0, math.pi)
     rest.scale = (1, -1, 1)
-    door_frame('lastF', 3.2, 3.6, frame, (0, CORRIDOR_END + 0.1, 0))
+    dr.carved_frame('lastF', 3.2, 3.6, frame, fluted, (0, CORRIDOR_END + 0.1, 0), gilt=gilt, crest=True)
     leak = glow_mat('leak', (0.6, 0.2, 1.0), 6.0)
     leaks = []
     for i, (sz, loc) in enumerate([((3.2, 0.05, 0.03), (0, CORRIDOR_END + 0.12, 0.02)), ((0.03, 0.05, 3.5), (-1.62, CORRIDOR_END + 0.12, 1.8)), ((0.03, 0.05, 3.5), (1.62, CORRIDOR_END + 0.12, 1.8)), ((0.025, 0.05, 3.5), (0, CORRIDOR_END + 0.12, 1.8))]):
@@ -292,18 +308,32 @@ def letter_shot(t, sc):
     box('roomT', (6.5, 6.5, 0.3), (0, CORRIDOR_END + 3.4, 6.0), pm)
     floor('roomfloor', stone('rf', (0.03, 0.025, 0.035), rough=0.3, bump=0.2), w=8, d=6, y=CORRIDOR_END + 3.5, z=0.01)
     Y = CORRIDOR_END + 3.0
-    box('plinth', (0.9, 0.7, 1.0), (0, Y, 0.5), pm)
-    box('plinthTop', (1.05, 0.85, 0.08), (0, Y, 1.04), pm)
-    from kit import cushion_top
-    cu = cushion('cushion', velvet_mat('velvet'), w=0.72, d=0.56, h=0.12)
-    cu.location = (0, Y, 1.08)
-    let = letter('letter', w=0.36, h=0.25)
-    let.location = (0, Y - 0.02, 1.08 + cushion_top(0.12) - 0.03)
+    import dressing as dr
+    from kit import cushion_top, plank_mat
+    # (the guest's room: papered, his own portrait on its far wall in a gilt frame, and the letter on a velvet-draped table)
+    paper = dr.wallpaper_mat('roompaper')
+    gilt = worn_metal('rgilt', (0.72, 0.5, 0.2), rough=0.35, grime=0.5)
+    back = plane('roomback', 6.0, 6.0, paper)
+    back.location = (0, CORRIDOR_END + 6.33, 3.0)
+    for s_ in (-1, 1):
+        sw = plane(f'roomside{s_}', 6.5, 6.0, paper)
+        sw.location = (s_ * 2.83, CORRIDOR_END + 3.4, 3.0)
+        sw.rotation_euler = (0, 0, math.radians(90 if s_ < 0 else -90))
+    prep_key = 'vaelkhar-head'
+    dr.portrait('guestPortrait', prep_key, 1.3, (0, CORRIDOR_END + 6.25, 2.9), 0.0, gilt, dust=(0.75, 0.72, 0.8))
+    TH = 0.95
+    tb = dr.draped_table('table', plank_mat('tw', colour=(0.07, 0.035, 0.02)), velvet_mat('drape', colour=(0.1, 0.012, 0.16)), gilt, r=0.45, h=TH)
+    tb.location = (0, Y, 0)
+    cu = cushion('cushion', velvet_mat('velvet'), w=0.6, d=0.46, h=0.1)
+    cu.location = (0, Y, TH + 0.012)
+    let = letter('letter', w=0.34, h=0.24)
+    let.location = (0, Y - 0.02, TH + 0.012 + cushion_top(0.1) - 0.025)
     let.rotation_euler = (0, 0, math.radians(8))
     glow = light('within', loc=(0, Y + 1.6, 3.0), energy=0, colour=(0.6, 0.25, 1.0), radius=0.6)
     rimL = light('rimL', loc=(-1.6, Y + 1.0, 1.8), energy=0, colour=(0.55, 0.2, 1.0), radius=0.3)
-    key = light('key', kind='SPOT', loc=(0.4, Y - 1.2, 3.4), energy=0, colour=(1.0, 0.88, 0.75), spot=25, look=(0, Y, 1.3), radius=0.1)
-    motes = Embers('motes', 60, (-1.5, Y - 2, 0.5), (1.5, Y + 1, 3.5), size=0.008, colour=(0.85, 0.7, 1.0), strength=7, speed=0.08, seed=23)
+    key = light('key', kind='SPOT', loc=(0.4, Y - 1.2, 3.4), energy=0, colour=(1.0, 0.88, 0.75), spot=25, look=(0, Y, 1.1), radius=0.1)
+    light('portraitLight', kind='SPOT', loc=(0, CORRIDOR_END + 4.5, 5.2), energy=400, colour=(0.85, 0.7, 1.0), spot=30, look=(0, CORRIDOR_END + 6.25, 2.9), radius=0.1)
+    motes = Embers('motes', 60, (-1.5, Y - 1.1, 0.5), (1.5, Y + 2, 3.5), size=0.008, colour=(0.85, 0.7, 1.0), strength=7, speed=0.08, seed=23)
     cam = camera(lens=26, fstop=2.0, focus=5)
 
     def at(t):
@@ -311,7 +341,7 @@ def letter_shot(t, sc):
         c['last'].rotation_euler.z = math.radians(100) * op
         c['rest'].rotation_euler.z = math.pi - math.radians(100) * op
         k = ease(seg(t, 0.6, 4.5))
-        aim(cam, lerpv((0, CORRIDOR_END - 4.5, 1.6), (0.25, Y - 1.45, 1.75), k), lerpv((0, CORRIDOR_END + 2, 1.6), (0, Y, 1.25), k))
+        aim(cam, lerpv((0, CORRIDOR_END - 4.5, 1.6), (0.3, Y - 2.0, 1.7), k), lerpv((0, CORRIDOR_END + 2, 1.6), (0, Y, 1.2), k))
         cam.data.dof.focus_distance = max(0.5, (cam.location - let.location).length)
         glow.data.energy = 900 * op
         rimL.data.energy = 300 * op
