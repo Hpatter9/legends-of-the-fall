@@ -88,6 +88,65 @@ npm run web && node tools/scenes-alive/clip.mjs && node tools/scenes-alive/clip.
 node tools/scenes-alive/side.mjs docs/samples/scenes-alive/quest_kbWitchWinter+questAfter_kbWitchWinter-{still,alive}-393.mp4 docs/samples/scenes-alive/witch-side-by-side.mp4
 ```
 
+## Stage 1: alive in code, on every painted film
+
+The owner, after the design above: "For the many quest ones, make them the best you can for now and animate them as much as possible."
+So every painted film now has life made in code, with no quota needed. A generated loop replaces it painting by painting as each one
+arrives.
+
+- **The figures breathe and sway** (`render/figureLife.ts`, its numbers in `render/figureLifeRules.ts`). Each figure's painting is drawn
+  by a small WebGL canvas in its place, warped each frame:
+  - **the breath** (4.2 s, in quickly and out slowly): the feet are planted, everything above the chest rises 0.65% of the figure's
+    height, and the chest widens a little. A bust, cut off at the foot of its picture, rises from the shoulders;
+  - **the sway**: a slow wave (3.3 s) runs down the loose edges. A mask made once per painting from its outline marks them: strongest
+    along the silhouette and in thin parts such as hair, a cape's hem or a staff, nothing deep inside the body;
+  - **a light that breathes** with it (2.5%).
+  The body (where the head, the chest and the feet are, and whether the picture is a bust) is read from the painting's outline
+  (`bodyOf`). Each figure breathes at its own phase (`phaseOf`). They are drawn 20 times a second at three quarters of the stage's
+  resolution. The still stays underneath until the first frame is drawn, and comes back if WebGL is missing or lost.
+- **Depth:** the figures drift slowly against the land (11 s, 0.4% of the panel, `driftAt`), on top of the glide's parallax, so a still
+  shot has depth too.
+- **The air:** a shot that names no weather now takes the air of a figure who brings their own (the Frost Witch brings snow) or of its
+  land (leaves in the forest, embers in the volcano, dust in the desert, ash in the graveyard...: `airOf`), drawn by the panel's air
+  canvas as before.
+- **Mist:** a low mist drifts over the misty lands (forest, swamp, graveyard, snow, shrine, temple, ruins, dungeon, crystal, the
+  highlands: `mistOf`), as two banks moved by the compositor.
+- **When it is off:** reduced motion, the battery saver and the automatic cool mode turn all of it off, so the panels are as they were.
+  A figure with a generated loop plays its loop instead.
+- **Checks:**
+  - `test/scenes-alive.test.ts` covers the breath, the drift, the body found in a painting, the air and the mist;
+  - a page with only the warp, rendered at breath out and breath in: the boss's feet stay on the same row (595) while the head and
+    chest move up and out by 2 to 3 px;
+  - `node tools/scenes-alive/perf.mjs [web]` plays three films at 393 x 852 with the processor slowed four times and counts the
+    frames.
+- **Cost:** this machine's browser draws WebGL in software, on the slowed processor, so it overstates a phone's graphics cost. There:
+
+  | Film | main | alive |
+  | --- | --- | --- |
+  | The Frost Witch | 14.4 frames/s, p95 150 ms | 13.3 frames/s, p95 133 ms |
+  | The knight and the peasant's bond | 16.8 frames/s, p95 83 ms | 11.1 frames/s, p95 133 ms |
+  | The knight's awakening | 17.5 frames/s, p95 83 ms | 12.1 frames/s, p95 117 ms |
+
+  Drawing at 30 frames a second and full resolution cost about a third more, so the figures are drawn at 20 and three quarters. The
+  worst single frames (0.3 to 0.6 s, against 0.3 s on main) come at a cut, when a new painting is handed to WebGL.
+
+### Stage 1's samples (on this branch only)
+
+All are in `docs/samples/scenes-alive/`, at 393 x 852. Each `-side-by-side-393.mp4` has the film as it is on main on the left and alive
+on the right. They are made by `clip.mjs` (main built from its own worktree, then `--still`) and `side.mjs`.
+- `frost-witch-side-by-side-393.mp4`: The Annotated Winter, before and after.
+- `bond-knight-peasant-side-by-side-393.mp4`: the knight and the peasant's first tale.
+- `awaken-knight-side-by-side-393.mp4`: the knight's awakening.
+
+The single recordings are beside them (`<film>-<still|alive>-393.mp4`).
+
+### Still to come (stage 2)
+
+- a speaker's figure leaning in and brightening while they talk;
+- glints and eye glows from a painting's brightest spots;
+- small entrance and exit moves;
+- then the generated loops, as planned above.
+
 ## The list (most seen first)
 
 The order: the lands, the ten rulers, the Duchess, the quest givers, then the heroes and the foes. "Waiting" means no loop yet: the

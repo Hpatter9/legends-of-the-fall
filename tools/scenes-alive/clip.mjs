@@ -34,7 +34,7 @@ let problems = 0;
 page.on('pageerror', (e) => (problems++, console.log('PAGE ERROR', e.message)));
 await page.goto(`http://localhost:${PORT}/?seed=7&nocool`);
 await page.evaluate(() => localStorage.setItem('lotf-tips-off', '1'));
-await page.waitForFunction(() => window.__game, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__game, null, { timeout: 90000 });
 await page.waitForTimeout(1500);
 const up = () => page.evaluate(() => !(document.getElementById('cutscene')?.hidden ?? true));
 for (let k = 0; k < 20 && (await up()); k++) {

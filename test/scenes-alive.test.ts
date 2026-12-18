@@ -59,3 +59,40 @@ test('every loop built in is a painting the films show by that name', () => {
     assert.match(f, /^(land|giver|foe|king|hero|awake|eidolon)-[\w-]+\.mp4$|^duchess\.mp4$/, f);
   }
 });
+
+/* ------------------------------------------------------------ stage 1: alive in code */
+import { airOf, bodyOf, breathAt, driftAt, mistOf, phaseOf, BREATH_S, DRIFT } from '../src/render/figureLifeRules';
+
+test('a breath rises and falls once a cycle, in quickly and out slowly, and two figures do not breathe together', () => {
+  assert.ok(breathAt(0) < 0.01);
+  assert.ok(Math.abs(breathAt(BREATH_S * 0.4) - 1) < 0.01);
+  assert.ok(breathAt(BREATH_S * 0.999) < 0.01);
+  for (let t = 0; t < 10; t += 0.1) assert.ok(breathAt(t) >= 0 && breathAt(t) <= 1);
+  assert.notEqual(phaseOf('giver:kWitch'), phaseOf('foe:forestBoss3'));
+  assert.equal(phaseOf('hero:knight'), phaseOf('hero:knight'));
+  for (let t = 0; t < 30; t += 0.5) assert.ok(Math.abs(driftAt(t).x) <= DRIFT && Math.abs(driftAt(t).y) <= DRIFT);
+});
+
+test('the body in a painting: a full figure is planted at its feet, a bust is not, and the chest sits where each has it', () => {
+  // (a standing figure: margin, a head, a body, feet, margin)
+  const full = [0, 0, 10, 20, 40, 40, 40, 40, 40, 30, 30, 20, 0];
+  const b = bodyOf(full, 100);
+  assert.equal(b.bust, false);
+  assert.ok(b.top > 0.1 && b.bottom < 1);
+  assert.ok(b.chest > b.top && b.chest < b.top + (b.bottom - b.top) * 0.5);
+  // (a bust: cut off at the picture's foot, wide there)
+  const bust = bodyOf([0, 20, 30, 50, 70, 80, 90, 90], 100);
+  assert.equal(bust.bust, true);
+  assert.ok(bust.chest > 0.5);
+});
+
+test('the air of a panel: the shot\'s own, else the Frost Witch\'s winter, else the land\'s; the mist of a land', () => {
+  assert.equal(airOf('embers', 'forest', ['giver:kWitch'], 'iron_stag'), 'embers');
+  assert.equal(airOf(undefined, 'forest', ['giver:kWitch'], 'iron_stag'), 'snow');
+  assert.equal(airOf('none', 'forest', ['hero:knight'], 'iron_stag'), 'leaves');
+  assert.equal(airOf(undefined, 'forest', ['king'], 'frost_witch'), 'snow');
+  assert.equal(airOf(undefined, 'volcano', [], 'iron_stag'), 'embers');
+  assert.equal(airOf(undefined, 'nowhere', [], 'iron_stag'), 'motes');
+  assert.ok(mistOf('swamp'));
+  assert.equal(mistOf('volcano'), null);
+});

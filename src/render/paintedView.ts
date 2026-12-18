@@ -22,6 +22,9 @@ import { AmbientLayer } from './ambientLayer';
 import { SCENE_LIFE } from './ambientScenes';
 import { loopName, loopsPlay, loopUrl } from './aliveLoopRules';
 import { figLoop, landLoop, warmLoop, type Loop } from './aliveLoop';
+import { FigureLife } from './figureLife';
+import { airOf, driftAt, mistOf } from './figureLifeRules';
+import { stageRes } from '../coolRules';
 
 /** What a scene's end was: played to the end, or skipped. */
 export type Ending = 'done' | 'skipped';
@@ -167,8 +170,12 @@ class PanelView {
   private life: AmbientLayer | null = null;
   /** SCENES-ALIVE: the land's and the figures' loops playing over their stills. */
   private readonly loops: Loop[] = [];
+  /** SCENES-ALIVE stage 1: the figures without a loop, alive in code (breathing, swaying); and whether the figures drift. */
+  private readonly lives: FigureLife[] = [];
+  private readonly alive: boolean;
   constructor(readonly panel: Panel, names: Readonly<Record<string, string>>, saver: boolean, still: boolean) {
     const alive = loopsPlay({ reduced: still, saver });
+    this.alive = alive;
     const ruler = settings().ruler;
     const back = el('div', `pcBack${panel.soft && !saver ? ' soft' : ''}${panel.soft && saver ? ' dim' : ''}`);
     const art = landArt(panel.land);
@@ -195,6 +202,14 @@ class PanelView {
       back.append(stack);
     }
     this.cam.append(back);
+    // (SCENES-ALIVE: the land's low mist, drifting)
+    const mist = alive ? mistOf(panel.land) : null;
+    if (mist) {
+      const m = el('i', 'pcMist');
+      m.style.setProperty('--mist', mist);
+      m.append(el('b'), el('b'));
+      this.cam.append(m);
+    }
     const loopFor: [string, HTMLElement][] = [];
     for (const f of panel.figs) {
       const box = figBox(panel.layout, f.side);
@@ -211,6 +226,7 @@ class PanelView {
         // (SCENES-ALIVE: the figure's idle loop in its painting's place, where it has one)
         const loop = alive ? loopUrl(loopName({ fig: f.key, ruler })) : null;
         if (loop) loopFor.push([loop, img]);
+        else if (alive) this.lives.push(new FigureLife(img, f.key, stageRes(devicePixelRatio, saver)));
       } else {
         // (a stand-in until the figure is painted: a dark shape against the light, a foe's eyes burning)
         fig = el('div', `pcFig pcShadow${f.key === 'king' ? ' friend' : ''}`);
@@ -231,14 +247,22 @@ class PanelView {
   }
 
   /** The camera: the land moves with it, the figures a little more (they stand nearer). */
-  place(k: { s: number; x: number; y: number; r: number }, jx: number, jy: number): void {
-    const t = (m: number): string => `translate3d(${(k.x * m * 100).toFixed(3)}%, ${(k.y * m * 100).toFixed(3)}%, 0) translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px) rotate(${k.r.toFixed(2)}deg) scale(${(1 + (k.s - 1) * m).toFixed(4)})`;
+  place(k: { s: number; x: number; y: number; r: number }, jx: number, jy: number, clock = 0): void {
+    // (SCENES-ALIVE: the figures drift a little against the land, so a still shot has depth too)
+    const d = this.alive ? driftAt(clock) : { x: 0, y: 0 };
+    const t = (m: number): string => `translate3d(${((k.x * m + (m > 1 ? d.x : 0)) * 100).toFixed(3)}%, ${((k.y * m + (m > 1 ? d.y : 0)) * 100).toFixed(3)}%, 0) translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px) rotate(${k.r.toFixed(2)}deg) scale(${(1 + (k.s - 1) * m).toFixed(4)})`;
     this.cam.style.transform = t(1);
     this.figCam.style.transform = t(PARALLAX);
   }
 
+  /** The figures alive in code, drawn at the film's time (s). */
+  tick(t: number): void {
+    for (const l of this.lives) l.tick(t);
+  }
+
   drop(): void {
     for (const l of this.loops) l.drop();
+    for (const l of this.lives) l.drop();
     this.life?.dispose();
     this.root.remove();
   }
@@ -531,10 +555,12 @@ export class PaintedRun {
         jy += Math.cos(this.clock * 11) * 1.8;
       }
     }
-    this.cur!.place(ken, jx, jy);
+    this.cur!.place(ken, jx, jy, this.clock);
+    this.cur!.tick(this.clock);
+    this.prev?.tick(this.clock);
     this.drawCut();
     this.drawVeil(shot, c.shotT, len);
-    this.drawAir(shot.weather ?? 'none', dt, still);
+    this.drawAir(airOf(shot.weather, panel.land, panel.figs.map((f) => f.key), settings().ruler), dt, still);
     // the words
     const line = lineNow(c, scene);
     this.words(c, line?.who ?? null, line?.tone);

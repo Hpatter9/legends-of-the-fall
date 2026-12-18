@@ -57,6 +57,11 @@ body:has(> #cutscene:not([hidden])) #quip { display: none !important; }
 .pcCam, .pcFigCam { position: absolute; inset: 0; transform-origin: 50% 45%; will-change: transform; }
 .pcBack { position: absolute; inset: -3%; }
 .pcBackImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* SCENES-ALIVE stage 1: a land's low mist, two banks drifting across it at their own pace (none with reduced motion or the saver) */
+.pcMist { position: absolute; inset: -3%; pointer-events: none; overflow: hidden; }
+.pcMist b { position: absolute; left: -40%; width: 180%; height: 38%; bottom: 4%; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(var(--mist), 0.2), rgba(var(--mist), 0) 70%); animation: pcMist 26s ease-in-out infinite alternate; will-change: transform; }
+.pcMist b + b { bottom: 22%; height: 30%; opacity: 0.7; animation-duration: 37s; animation-direction: alternate-reverse; }
+@keyframes pcMist { from { transform: translate3d(-9%, 0, 0); } to { transform: translate3d(9%, -2%, 0); } }
 /* SCENES-ALIVE: a land's loop fades in over its painting once it plays; a figure's loop plays from a video kept on the page, unseen */
 .pcLoop { opacity: 0; transition: opacity 0.35s; }
 .pcLoop.on { opacity: 1; }
