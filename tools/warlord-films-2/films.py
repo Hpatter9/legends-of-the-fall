@@ -16,7 +16,7 @@ sys.path.insert(1, os.path.join(HERE, '..', 'eidolon-film'))
 import bpy
 from stage import (FPS, Embers, Fire, aim, box, camera, clamp, ease, flicker, glow_mat, lerp, lerpv, light, mesh_op, metal_mat, plane,
                    render_frame, reset, seg, set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble, hash1)
-from kit import (Burst, Drift, Root, arc_wall, sconce, backdrop, beam, tick_beam, size, bark_mat, block_mat, figure, ground_mat, rock, rock_mat, set_tint, snow_mat, tick_water,
+from kit import (Burst, Drift, Root, floor_mat, leaf_litter, wet_bark_mat, arc_wall, sconce, backdrop, beam, tick_beam, size, bark_mat, block_mat, figure, ground_mat, rock, rock_mat, set_tint, snow_mat, tick_water,
                  water_mat)
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
@@ -161,9 +161,10 @@ def roots(t, sc):
     the trunks the grove's satyrs watch from the gloom; spores puff up where the roots pass."""
     reset(world_colour=(0.003, 0.005, 0.002), fog=0.006, fog_colour=(0.45, 0.55, 0.25), fog_aniso=0.5)
     backdrop('forest', 'forest', 24, (0, 26, 6.0), emit=0.5, tint=(0.75, 0.9, 0.55))
-    floor('ground', ground_mat('ground', colour=(0.022, 0.026, 0.01)), y=12, d=30)
+    floor('ground', floor_mat('ground'), y=12, d=30)
+    leaf_litter('leaves', 2200, (-3.2, -1.5), (3.2, 12.0), seed=2)
     bark = bark_mat('bark', mossy=0.5)
-    live = bark_mat('live', colour=(0.045, 0.032, 0.02), moss=(0.06, 0.09, 0.02), mossy=0.4)
+    live = wet_bark_mat('live')
     crawl = []
     for i, (x, y0, y1, side, r) in enumerate([(-0.5, -5, 8, 1, 0.26), (0.7, -5, 9.5, -1, 0.22), (-1.6, -4, 9, 1, 0.18), (1.6, -4, 10, -1, 0.24), (0.1, -3, 12, 1, 0.16)]):
         def path(s, t, x=x, y0=y0, y1=y1, side=side, i=i):
@@ -171,10 +172,20 @@ def roots(t, sc):
             reach = ease(seg(t, 0.1 + i * 0.2, 3.6))
             ss = s * (0.3 + 0.7 * reach)
             y = lerp(y0, y1, ss)
-            xx = x + side * math.sin(ss * 5 + t * 1.5 + i) * 0.55
+            xx = x + side * (math.sin(ss * 5 + t * 1.5 + i) * 0.55 + math.sin(ss * 13 + i * 2) * 0.12)
             lift = max(0.0, s - 0.8) * 5 * (0.6 + 0.3 * math.sin(t * 3 + i))
-            return (xx, y, 0.1 + lift + 0.04 * math.sin(ss * 20 + t * 4))
-        crawl.append(Root(f'c{i}', path, n=14, r0=r, r1=0.015, mat=live))
+            return (xx, y, 0.1 + lift + 0.04 * math.sin(ss * 20 + t * 4) + 0.05 * max(0.0, math.sin(ss * 17 + i)) ** 4)
+        crawl.append(Root(f'c{i}', path, n=24, r0=r, r1=0.006, mat=live, knots=0.45, seed=i))
+        # (its tendrils: thin rootlets leaving it along its length, curling off to the side and feeling the ground)
+        for j, s0 in enumerate((0.35, 0.55, 0.72)):
+            def tendril(s, t, parent=path, s0=s0, j=j, side=side, i=i):
+                px, py, pz = parent(s0, t)
+                grow = ease(seg(t, 0.6 + i * 0.2 + j * 0.3, 3.4))
+                ss = s * grow
+                d = (1 if (j + i) % 2 else -1)
+                return (px + d * ss * (0.55 + 0.25 * math.sin(t * 2 + j)) + 0.06 * math.sin(ss * 14 + t * 3),
+                        py + ss * 0.45, max(0.03, pz * (1 - ss) + 0.04 + ss * ss * 0.25 * (0.5 + 0.5 * math.sin(t * 3 + j))))
+            crawl.append(Root(f'c{i}t{j}', tendril, n=8, r0=r * 0.28, r1=0.004, mat=live, res=2))
     trunks = [trunk(f't{i}', x, y, r, bark) for i, (x, y, r) in enumerate([(-2.2, 2.5, 0.9), (2.4, 3.5, 0.8), (-2.6, 10, 1.0), (2.8, 11, 1.1), (-3.4, 16, 1.2), (3.2, 18, 1.2)])]
     stone = bark_mat('stones', colour=(0.03, 0.03, 0.025), moss=(0.04, 0.07, 0.015), mossy=0.8)
     for i, (x, y, r) in enumerate([(-1.9, 1.0, 0.45), (2.1, 4.0, 0.6), (-1.4, 6.5, 0.35), (1.3, 8.5, 0.5), (-2.4, 9.5, 0.7), (0.6, -0.5, 0.3)]):
@@ -183,7 +194,10 @@ def roots(t, sc):
     beams = [beam(f'b{i}', (x + 2, 18, 14), (x, 14, -0.2), width=w, colour=GOLD, strength=1.0, seed=i + 5) for i, (x, w) in enumerate([(-0.6, 2.0), (1.2, 1.2)])]
     light('rim', kind='AREA', loc=(0, 16, 3), energy=2500, colour=GOLD, size=6, look=(0, 5, 0.5), volume=0.0)
     light('rake', kind='AREA', loc=(2.8, 1.5, 0.7), energy=2600, colour=(0.75, 0.9, 0.45), size=3, look=(-0.5, 6, 0), volume=0.0)
-    light('fill', kind='AREA', loc=(-4, -1, 5), energy=300, colour=GLOOM, size=8, look=(0, 8, 0), volume=0.0)
+    light('fill', kind='AREA', loc=(-4, -1, 5), energy=650, colour=GLOOM, size=8, look=(0, 8, 0), volume=0.0)
+    # (the satyrs caught at their edges by a green-gold light behind them, and a little from the front, so they read in the gloom)
+    light('srim', kind='AREA', loc=(0.2, 16.5, 2.6), energy=900, colour=(0.8, 1.0, 0.45), size=3, look=(0, 12.5, 1.4), volume=0.0)
+    light('sfront', kind='AREA', loc=(0.3, 6.0, 2.4), energy=260, colour=(0.75, 0.9, 0.5), size=2, look=(0, 13, 1.4), volume=0.0)
     mist = mist_box('mist', (10, 30, 1.6), (0, 13, 0.2), kind='fog', density=0.14, colour=(0.55, 0.65, 0.4), scale=1.4, rise=0.03)
     flies = Drift('fly', 40, (-2.4, 3, 0.3), (2.4, 16, 3.5), size=0.028, colour=(0.75, 1.0, 0.25), strength=40, wander=0.6, blink=0.9, seed=3)
     spores = Drift('spore', 110, (-1.8, 0, 0), (1.8, 10, 2.5), size=0.016, colour=(0.95, 0.9, 0.6), strength=7, fall=-0.35, wander=0.35, seed=4)
@@ -196,7 +210,7 @@ def roots(t, sc):
         for r in crawl:
             r.update(t)
         for i, (ob, m) in enumerate(satyrs):
-            set_emit(m, 0.02 + 0.07 * seg(t, 1.5 + i * 0.4, 3.2))
+            set_emit(m, 0.06 + 0.12 * seg(t, 1.2 + i * 0.4, 3.0))
         for b, m in beams:
             tick_beam(m, t)
         tick_volume(mist.data.materials[0], t, drift=(0.05, 0))

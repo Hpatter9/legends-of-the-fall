@@ -355,7 +355,7 @@ class Root:
     """A root (or a hanging strand of moss): a curve through `n` points with bark on it, thick at its foot and thin at its tip. Its shape is
     `path(s, t)` for s 0 (its foot) to 1 (its tip) at the shot's time t; `update(t)` moves its points there, so it writhes."""
 
-    def __init__(self, name, path, n=10, r0=0.35, r1=0.03, mat=None, res=4):
+    def __init__(self, name, path, n=10, r0=0.35, r1=0.03, mat=None, res=4, knots=0.0, seed=0.0):
         cu = bpy.data.curves.new(name, 'CURVE')
         cu.dimensions = '3D'
         cu.bevel_depth = 1.0
@@ -369,7 +369,7 @@ class Root:
         self.ob = link(bpy.data.objects.new(name, cu))
         if mat:
             cu.materials.append(mat)
-        self.sp, self.path, self.n, self.r0, self.r1 = sp, path, n, r0, r1
+        self.sp, self.path, self.n, self.r0, self.r1, self.knots, self.seed = sp, path, n, r0, r1, knots, seed
         self.update(0.0)
 
     def update(self, t, grow=1.0):
@@ -377,7 +377,11 @@ class Root:
             s = i / (self.n - 1)
             x, y, z = self.path(s * grow, t)
             pt.co = (x, y, z, 1)
-            pt.radius = max(0.0005, (self.r0 + (self.r1 - self.r0) * s ** 0.7) * (1 if grow >= 1 else min(1, grow * 1.5)))
+            r = (self.r0 + (self.r1 - self.r0) * s ** 0.7) * (1 if grow >= 1 else min(1, grow * 1.5))
+            # (`knots`: the root swelling here and there along its length, as an old root does at its joints)
+            if self.knots:
+                r *= 1 + self.knots * max(0.0, math.sin(s * 23 + self.seed * 3.7)) ** 6 + 0.12 * self.knots * math.sin(s * 9 + self.seed)
+            pt.radius = max(0.0005, r)
 
 
 # ---- drifting lights and motes --------------------------------------------------------------------------------------------------------
@@ -612,3 +616,80 @@ class Burst:
             ob.location = (x, y, max(self.at.z - 0.05, z))
             r = self.size * (0.5 + h(5)) * (1 - dt / (self.life * (0.6 + 0.4 * h(1))))
             ob.scale = (r, r, r)
+
+
+# ---- the forest floor, broken up ------------------------------------------------------------------------------------------------------
+
+def wet_bark_mat(name, colour=(0.028, 0.018, 0.011)):
+    """Bark on a living root, dark and wet: the old bark's fibres and cracks, deep and near-black in the cracks, with a wet sheen on the
+    ridges (low roughness where the fibres stand up)."""
+    m = bark_mat(name, colour=colour, moss=(0.03, 0.05, 0.012), mossy=0.25)
+    p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Roughness'].default_value = 0.42
+    p.inputs['Specular IOR Level'].default_value = 0.55
+    for n in m.node_tree.nodes:
+        if n.type == 'BUMP':
+            n.inputs['Strength'].default_value = 1.4
+    return m
+
+
+def floor_mat(name, moss=(0.03, 0.05, 0.012), mud=(0.02, 0.013, 0.008), loam=(0.03, 0.022, 0.013)):
+    """A forest floor in patches: moss, bare loam and wet black mud (glossy in its hollows), mixed by broad noises."""
+    m = new_mat(name)
+    N = Nodes(m)
+    p = N.nt.nodes['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    a = N.new('ShaderNodeTexNoise', Scale=0.45, Detail=4.0)
+    b = N.new('ShaderNodeTexNoise', Scale=1.3, Detail=6.0)
+    fine = N.new('ShaderNodeTexNoise', Scale=9.0, Detail=4.0)
+    for n in (a, b, fine):
+        N.link(tc.outputs['Object'], n.inputs['Vector'])
+    col = N.ramp(N.math('ADD', N.math('MULTIPLY', a.outputs['Fac'], 0.7), N.math('MULTIPLY', b.outputs['Fac'], 0.3)),
+                 [(0.45, mud), (0.53, loam), (0.6, moss), (0.75, tuple(c * 1.4 for c in moss))])
+    speck = N.new('ShaderNodeMix', Factor=N.math('MULTIPLY', N.math('SUBTRACT', fine.outputs['Fac'], 0.5, True), 1.2, True))
+    speck.data_type = 'RGBA'
+    speck.blend_type = 'MULTIPLY'
+    N.link(col, speck.inputs['A'])
+    speck.inputs['B'].default_value = (0.55, 0.5, 0.45, 1)
+    N.link(speck.outputs['Result'], p.inputs['Base Color'])
+    wet = N.math('SUBTRACT', 1.0, N.math('MULTIPLY', N.math('SUBTRACT', 0.46, a.outputs['Fac'], True), 9.0, True))
+    N.link(N.math('ADD', N.math('MULTIPLY', wet, 0.8), 0.12), p.inputs['Roughness'])
+    p.inputs['Specular IOR Level'].default_value = 0.4
+    bump = N.new('ShaderNodeBump', Strength=0.5, Distance=0.1)
+    N.link(N.math('ADD', b.outputs['Fac'], N.math('MULTIPLY', fine.outputs['Fac'], 0.3)), bump.inputs['Height'])
+    N.link(bump.outputs['Normal'], p.inputs['Normal'])
+    return m
+
+
+def leaf_litter(name, n, lo, hi, seed=0):
+    """Fallen leaves strewn on the ground: `n` small curled leaf shapes (each a little fan of faces, lying a touch off flat) between `lo`
+    and `hi` (x, y), in browns, ochres and dull olives by a noise, so the floor is not one flat colour."""
+    vs, fs = [], []
+    for i in range(n):
+        h = lambda k: hash1(i, seed * 31 + k)
+        x, y = lo[0] + (hi[0] - lo[0]) * h(1), lo[1] + (hi[1] - lo[1]) * h(2)
+        a = h(3) * math.tau
+        L, W = 0.035 + 0.045 * h(4), 0.015 + 0.02 * h(5)
+        c, s = math.cos(a), math.sin(a)
+        lift = 0.01 + 0.02 * h(6)
+        # (a leaf: tip, two sides, stem; its middle raised a little, curled)
+        pts = [(0, -L), (W, 0), (0, L), (-W, 0), (0, 0)]
+        base = len(vs)
+        for j, (u, v) in enumerate(pts):
+            z = lift + (0.012 if j == 4 else 0.0) + (0.01 * h(7) if j in (1, 3) else 0)
+            vs.append((x + u * c - v * s, y + u * s + v * c, z))
+        fs += [(base, base + 1, base + 4), (base + 1, base + 2, base + 4), (base + 2, base + 3, base + 4), (base + 3, base, base + 4)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(vs, [], fs)
+    me.update()
+    m = new_mat(name + '_m')
+    N = Nodes(m)
+    p = N.nt.nodes['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    n_ = N.new('ShaderNodeTexNoise', Scale=7.0, Detail=1.0)
+    N.link(tc.outputs['Object'], n_.inputs['Vector'])
+    N.link(N.ramp(n_.outputs['Fac'], [(0.3, (0.025, 0.013, 0.006)), (0.45, (0.06, 0.032, 0.01)), (0.6, (0.03, 0.033, 0.01)), (0.72, (0.08, 0.05, 0.018))]), p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value = 0.6
+    me.materials.append(m)
+    ob = link(bpy.data.objects.new(name, me))
+    return ob

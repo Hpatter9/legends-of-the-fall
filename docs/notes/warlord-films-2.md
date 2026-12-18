@@ -12,7 +12,7 @@ sheet of six stills each (`<film>-sheet.jpg`).
 
 | Film | Warlord | Length | MP4 | Contact sheet | Render (CPU) |
 | --- | --- | --- | --- | --- | --- |
-| [wildwood-warlord](../samples/warlord-films-2/wildwood-warlord.mp4) | the Grove Spearlord (`forestBoss3`) | 14.5 s | 2.53 MB | [sheet](../samples/warlord-films-2/wildwood-warlord-sheet.jpg) | about 55 min (348 frames) |
+| [wildwood-warlord](../samples/warlord-films-2/wildwood-warlord.mp4) | the Grove Spearlord (`forestBoss3`) | 14.5 s | 2.55 MB | [sheet](../samples/warlord-films-2/wildwood-warlord-sheet.jpg) | about 55 min (348 frames) |
 | [labyrinth-warlord](../samples/warlord-films-2/labyrinth-warlord.mp4) | the Minotaur Champion (`minotaurChampion`) | 15 s | 2.34 MB | [sheet](../samples/warlord-films-2/labyrinth-warlord-sheet.jpg) | 53 min (360 frames) |
 | [ogres-warlord](../samples/warlord-films-2/ogres-warlord.mp4) | the Horned Ogre (`hornedOgre`) | 14 s | 2.23 MB | [sheet](../samples/warlord-films-2/ogres-warlord-sheet.jpg) | 45 min (336 frames) |
 
@@ -25,8 +25,9 @@ our own a film. Each film has its own music: the Wildwood `opening` (the music b
 1. **The mire** (4.5 s): low over the black water at dusk (the swamp painting far off), the camera glides under a root that arches out of
    the water, between ropes of hanging moss; fireflies blink and are mirrored in the water, spores drift up through a low green-gold mist,
    shafts of gold fall far off. *The Wildwood* (*Its warlord wakes*).
-2. **The roots** (4 s): on the forest floor the roots wake and crawl forward up the path like feelers, their tips lifting; between the trunks
-   two of the grove's satyrs stand watching in the gloom; spores puff up. *The roots are listening.*
+2. **The roots** (4 s): on a forest floor of moss, wet mud and leaf litter the roots wake and crawl forward up the path like feelers,
+   dark wet bark knotted along their length, rootlets curling off them, their tips lifting; between the trunks two of the grove's satyrs
+   stand watching in the gloom, caught at their edges; spores puff up. *The roots are listening.*
 3. **The Spearlord** (6 s): roots curled across the way like a gate, the Spearlord a silhouette behind them; they draw apart, a shaft of gold
    falls on him on his mound of knotted roots, the fireflies stream to his spear's head and it flares; the camera pushes in low.
    **GROVE SPEARLORD**, *Spear of the Old Grove*; then *"The old grove has waited long for this spear."*
@@ -96,7 +97,9 @@ short). EIDOLON-FILM's kit (`tools/eidolon-film/stage.py`) is used as it is and 
 Rendered with EEVEE on this machine's CPU through lavapipe at 4 samples a pixel, 720 x 1280: about 7 to 11 s a frame (the ray-traced
 reflections on the water and the wet stone cost the most), a film in 45 to 55 minutes, and the finish (grade, captions, sound, the MP4)
 2.5 minutes a film. The three are 7.1 MB together. Each was looked at in its frames and contact sheet and reworked where it read poorly:
-the Wildwood's roots and gate were relit (they were lost in the dark), the Ogre Clans' pool shot relit (its snow blew out) with deeper
+the Wildwood's roots and gate were relit (they were lost in the dark), and, on the director's review, its roots shot made again:
+knotted, tapering roots of dark wet bark with rootlets (`Root`'s `knots`, `wet_bark_mat`), the satyrs lit at their edges, and the floor
+broken into moss, loam and wet mud (`floor_mat`) under fallen leaves (`leaf_litter`); the Ogre Clans' pool shot relit (its snow blew out) with deeper
 ripples, and the finish gives a boss's name the dark band a line has (it washed out over the snow).
 
 Known soft spots: the pool reflects the fire's glint but not its flames (EEVEE's screen-space reflections); the first Ogre Clans shot
