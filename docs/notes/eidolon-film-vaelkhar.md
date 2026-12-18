@@ -20,10 +20,10 @@ says). In `docs/samples/eidolon-film/vaelkhar/`, each with a contact sheet of si
 | Film | Length | MP4 (H.264 + AAC) | Contact sheet | Render (CPU, lavapipe) | Finish |
 | --- | --- | --- | --- | --- | --- |
 | [vaelkhar-prologue](../samples/eidolon-film/vaelkhar/vaelkhar-prologue.mp4) | 15.5 s | 1.67 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-prologue-sheet.jpg) | about 61 min (372 frames, 8 to 12 s a frame; cut by a container restart and carried on with `RESUME=1`) | 4 min |
-| [vaelkhar-guestwing](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing.mp4) | 14.5 s | 1.68 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing-sheet.jpg) | 43 min (348 frames), and 12 min for its last shot again | 4 min |
+| [vaelkhar-guestwing](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing.mp4) | 14.5 s | 2.10 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing-sheet.jpg) | 54 min (348 frames), dressed and rendered again whole | 4 min |
 | [vaelkhar-binding](../samples/eidolon-film/vaelkhar/vaelkhar-binding.mp4) | 19.5 s | 2.70 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-binding-sheet.jpg) | 65 min (468 frames) | 5 min |
 
-The three are 6.05 MB together, under the house's 2.5 MB for 15 s each. Each frame was rendered at 4 samples (`SAMPLES=4`) in chunks of 60
+The three are 6.47 MB together, under the house's 2.5 MB for 15 s each. Each frame was rendered at 4 samples (`SAMPLES=4`) in chunks of 60
 (`CHUNK=60`, as the kit's `make.sh` does).
 
 ### The prologue, "The Guest's Things" (`vaelkhar-prologue`, 15.5 s)
@@ -40,14 +40,18 @@ The three are 6.05 MB together, under the house's 2.5 MB for 15 s each. Each fra
 
 ### The Guest Wing (`vaelkhar-guestwing`, 14.5 s)
 
-1. **The corridor** (5 s): the keep's oldest wing by moonlight, shut oak doors in stone frames down both walls, cold shafts from the high
-   windows, dust hanging in them, and one perfectly straight clean line down the middle of the dusty floor; the camera low, gliding down
+1. **The corridor** (5 s): the keep's oldest wing by moonlight, a once-grand guest wing three hundred years under dust: faded plum damask
+   over oak panelling, the old kings' portraits in gilt frames, side tables with burnt-down candles, shut oak doors in carved stone frames
+   (fluted pilasters, a stepped cornice) down both walls, cold shafts from the high
+   windows, dust hanging in them, and down the long runner rug one perfectly straight clean line in the dust, where its wine red and gold still show; the camera low, gliding down
    the line to the last door, where a figure stands. Title: *The Guest Wing*.
-2. **The Chamberlain** (5 s): at the last door, violet leaking round its edges; the camera pushes in; he turns a page of his ledger, then
+2. **The Chamberlain** (5 s): at the last door (a pointed arch over its cornice, a gilt crest with a violet stone), violet leaking round
+   its edges; the camera pushes in; he turns a page of his ledger, then
    shouts: the frame jolts, the sconces gutter, dust shakes down from the vault, the violet at the door flares. *"THE GUEST HAS NOT CHECKED
    OUT."*, the Chamberlain.
-3. **The letter** (4.5 s): the last doors swing open on violet light; the camera moves through to a velvet cushion on a plinth, and on it
-   a letter sealed in violet wax. *"To the Keep. Re: my things."*, in violet wax.
+3. **The letter** (4.5 s): the last doors swing open on violet light; the camera moves through into the guest's room, papered, his own
+   portrait on its far wall, to a small round table draped in velvet with a gold fringe, a cushion on it, and on that a letter sealed in
+   violet wax. *"To the Keep. Re: my things."*, in violet wax.
 
 ### The binding (`vaelkhar-binding`, 19.5 s)
 
@@ -64,22 +68,18 @@ The three are 6.05 MB together, under the house's 2.5 MB for 15 s each. Each fra
 
 ## Where each plays (for the wiring)
 
-EIDOLON-FILM-WIRE ([eidolon-film-wire.md](eidolon-film-wire.md)) plays a chain's films by file name from `src/films/` (`src/eidolonFilmRules.ts`).
+EIDOLON-FILM-WIRE ([eidolon-film-wire.md](eidolon-film-wire.md)) plays a chain's films by file name from `src/films/`, its battle films keyed
+by battle (`src/eidolonFilmRules.ts`: `FILM_PARTS`, `filmBattle(c, 'part' | 'trial')`). This branch has `origin/claude/eidolon-film` merged
+in, and the films are in `src/films/`:
 
-| Film | File it ships as | Hook | Then |
+| Film | In the game as | Hook | Then |
 | --- | --- | --- | --- |
-| The prologue | `src/films/vaelkhar-prologue.mp4` | `prologueCard` in `src/eidolonCineRules.ts`, `filmOf('vaelkhar', 'prologue')`: the Summoner's plaque ("The sixth alcove has cracked") and the quest log's read-again (`home.ts` `chainStory`), once Gorm's binding opens the chain | the prologue's card |
-| The Guest Wing | **needs a rule** (below) | `battleCard('guestWing')`, `filmOfBattle`: before the quest battle The Guest Wing (part `vaelkhar2`), over its deploy | the battle's card, then its fight |
-| The binding | `src/films/vaelkhar-binding.mp4` | `bindingCard` in `src/eidolonCineRules.ts`, `filmOf('vaelkhar', 'binding')`: the binding at the Summoner (`home.ts` `bind`) once his trial is won, and its replay from the Pact Gallery ("Watch the binding") | the binding's card (Vaelkhar is bound) |
+| The prologue | `src/films/vaelkhar-prologue.mp4` | `prologueCard` in `src/eidolonCineRules.ts` (`filmOf('vaelkhar', 'prologue')`): the Summoner's plaque ("The sixth alcove has cracked") and the quest log's read-again (`home.ts` `chainStory`), once Gorm's binding opens the chain | the prologue's card |
+| The Guest Wing | `src/films/vaelkhar-part.mp4` | `battleCard('guestWing')` (`filmOfBattle`: the chain's battle part, part `vaelkhar2`), over its deploy | the battle's card, then its fight |
+| The binding | `src/films/vaelkhar-binding.mp4` | `bindingCard` in `src/eidolonCineRules.ts` (`filmOf('vaelkhar', 'binding')`): the binding at the Summoner (`home.ts` `bind`) once his trial is won, and its replay from the Pact Gallery ("Watch the binding") | the binding's card (Vaelkhar is bound) |
 
-**The Guest Wing needs a rule change.** The wire gives each chain one battle film, `<chain>-trial.mp4`, played before its trial if it has
-one, else before its first battle part (`filmBattle`). Vaelkhar has a trial (`vaelkharTrial`), so a film named `vaelkhar-trial.mp4` would
-play before the trial on the Black Summit, not before the Guest Wing. Either a fourth film part (say `<chain>-part.mp4`, played before the
-chain's first battle part when the chain also has a trial: `FILM_PARTS` and `filmOfBattle`), or the Guest Wing film kept out until a trial
-film is made. The file is `vaelkhar-guestwing.mp4` in the samples so it is not mistaken for a trial film.
-
-I have not copied the films into `src/films/`: that puts them in every build's offline cache (about 2 MB each), which is the director's
-call.
+`vaelkhar-trial.mp4`, before the trial on the Black Summit, is free for a fourth film if one is wanted. The three add about 6 MB to the
+offline cache.
 
 ## How they are made
 
@@ -99,10 +99,14 @@ In `tools/eidolon-film/vaelkhar/`, on the shared kit (`stage.py`, `props.py`, `p
   - his five pieces modelled, not plain shapes: the Black Scale (a domed teardrop of black horn, its cracks lit violet), the letter (folded
     paper with a lathe-turned blob of violet wax), the Crown-Tine (a curved golden spike turned with banded collars), the Violet Seal, the
     ledger's page (torn, curled, rows of a large hand).
+- **`dressing.py`**, the Guest Wing's dressing (the director's pass): damask wallpaper (`wallpaper_mat`) over a panelled dado with a rail
+  and raised panels; the runner rug with the clean line on it (`rug_mat`); the old kings' portraits (the game's ruler paintings) and the
+  guest's (his card) in gilt frames (`portrait`); side tables with turned legs, a candlestick and a dish (`side_table`); carved door frames
+  (`carved_frame`, `fluted_mat`); the velvet-draped table (`draped_table`).
 - **`films.py`**, the nine shots; **`script.py`**, the words and sound; **`post.py`**, the kit's finish run on this script.
 
 What could go back into the kit: `VFire` (a fire of any colour), `stone`'s grain scale as a parameter of `stone_mat`, `arch_frame`,
-`Lancet`, `crack_wall_mat` and `door`; and `post.py` taking its script by path rather than by import.
+`Lancet`, `crack_wall_mat`, `door`, and the dressing (`wallpaper_mat`, `rug_mat`, `portrait`, `side_table`, `carved_frame`, `draped_table`); and `post.py` taking its script by path rather than by import.
 
 ## Stand-ins, and the paintings asked for
 
@@ -123,5 +127,7 @@ What could go back into the kit: `VFire` (a fire of any colour), `stone`'s grain
   - the corridor was too dark and its fog too blocky, so it has a vault fill and thinner fog;
   - The Guest Wing's last shot opened its doors onto a solid wall (the sheet's 13 s still was blank purple), so the end wall now has a
     doorway with a lit room behind it; the letter was redone to show its seal, and the leak of violet round the doors goes once they open.
-- No game code changed: nothing to typecheck or test, and the films are not in `src/films/` (see above), so the build is untouched.
+- The Guest Wing was dressed after the director's note that it read as bare boxes, and its three shots rendered again.
+- No game code changed. With the three films in `src/films/`: `npm test -- eidolon-film-wire` (8 pass), `npm run typecheck`, `npm run web`
+  (the films copied to `out/web/films/` and listed in the service worker's `FILES`).
 - The captions keep within the kit's safe width (`SAFE` in `post.py`), for phones taller than 16:9.
