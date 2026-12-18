@@ -39,33 +39,21 @@ def _value(nt, name, v=0.0):
     return n.outputs[0]
 
 
-def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38), alpha=0.62, dust=0.0):
-    """The mere's ice: dark blue glass, glossy, a little see-through (`alpha`), so what lies under it shows dimly; plates of old ice (a
-    Voronoi's cells, their seams a faint white); cracks that race out from `centre` (in the plane's own x, y) as `crack` rises, each a thin
-    white line that glows as it opens; frost that blooms out across it as `frost` rises (fine crystals, white); and, with `hole`, a ragged
-    hole broken in its middle (see-through), `hole` its radius; and, with `dust`, snow blown across it in long drifts and bare patches."""
-    m = new_mat(name, blended=True)
-    nt = m.node_tree
-    M = _math(nt)
-    p = nt.nodes['Principled BSDF']
-    tc = nt.nodes.new('ShaderNodeTexCoord')
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
-    # (the plane is built in x and z (`stage.plane`), so its own z is the ice's second axis)
-    dx = M('SUBTRACT', sep.outputs['X'], centre[0])
-    dy = M('SUBTRACT', sep.outputs['Z'], centre[1])
-    dist = M('SQRT', M('ADD', M('MULTIPLY', dx, dx), M('MULTIPLY', dy, dy)))
-    # (the plates: wide cells, their seams faint)
+BAKE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'out', 'eidolon-film', 'nivra-bake')
+
+
+def _fields(nt, M, tc, scale, dust):
+    """The ice's slow patterns as procedural nodes: the plates' seams, the finer cells the cracks run along (warped), a soft noise that
+    wanders them, the frost's grain, and the drifts of snow. Returns their sockets: plates and cracks as distances to a cell's edge (Voronoi
+    units), warp, grain and drift as 0 to 1."""
     plates = nt.nodes.new('ShaderNodeTexVoronoi')
     plates.feature = 'DISTANCE_TO_EDGE'
     plates.inputs['Scale'].default_value = scale
     nt.links.new(tc.outputs['Object'], plates.inputs['Vector'])
-    # (the cracks: a finer Voronoi's edges, warped, opening from the centre out to `crack` times the reach)
     warp = nt.nodes.new('ShaderNodeTexNoise')
     warp.inputs['Scale'].default_value = 2.5
     warp.inputs['Detail'].default_value = 4.0
     nt.links.new(tc.outputs['Object'], warp.inputs['Vector'])
-    seam = M('MULTIPLY', M('SUBTRACT', 1.0, M('DIVIDE', plates.outputs['Distance'], 0.012), True), M('MULTIPLY', warp.outputs['Fac'], 0.9))
     wv = nt.nodes.new('ShaderNodeVectorMath')
     wv.operation = 'ADD'
     nt.links.new(tc.outputs['Object'], wv.inputs[0])
@@ -78,31 +66,13 @@ def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38
     cracks.feature = 'DISTANCE_TO_EDGE'
     cracks.inputs['Scale'].default_value = scale * 1.1
     nt.links.new(wv.outputs[0], cracks.inputs['Vector'])
-    reach = _value(nt, 'crack')
-    open_ = M('SUBTRACT', reach, M('ADD', dist, M('MULTIPLY', warp.outputs['Fac'], 0.8)), True)
-    # (a star of long cracks out from the point struck: the angle round it, a few spokes, each wandering with the noise)
-    ang = M('ARCTAN2', dy, dx)
-    spoke = M('ABSOLUTE', M('SINE', M('ADD', M('MULTIPLY', ang, 3.5), M('MULTIPLY', warp.outputs['Fac'], 4.0))))
-    spokes = M('MULTIPLY', M('POWER', M('SUBTRACT', 1.0, spoke, True), 28.0), 1.0)
-    cell = M('SUBTRACT', 1.0, M('DIVIDE', cracks.outputs['Distance'], 0.012), True)
-    # (the cell edges crack only near the spokes and near the middle, so it reads as a strike, not a broken pane)
-    near = M('POWER', M('SUBTRACT', 1.0, M('DIVIDE', dist, M('ADD', M('MULTIPLY', reach, 0.09), 0.01)), True), 2.0)
-    line = M('MAXIMUM', spokes, M('MULTIPLY', M('POWER', cell, 1.5), M('MAXIMUM', near, M('MULTIPLY', spokes, 0.0))))
-    crack = M('MULTIPLY', line, M('MINIMUM', M('MULTIPLY', open_, 3.0), 1.0))
-    edge_near = M('SUBTRACT', 1.0, M('DIVIDE', cracks.outputs['Distance'], 0.09), True)
-    # (the frost: tiny crystals, white, blooming out from the centre as `frost` rises)
     grain = nt.nodes.new('ShaderNodeTexVoronoi')
     grain.inputs['Scale'].default_value = scale * 26
     nt.links.new(tc.outputs['Object'], grain.inputs['Vector'])
-    bloom = _value(nt, 'frost')
-    fro = M('SUBTRACT', bloom, M('ADD', dist, M('MULTIPLY', warp.outputs['Fac'], 1.2)), True)
-    # (frost feathers out along the cracks first, then hazes the whole surface white)
-    along = M('MAXIMUM', M('MULTIPLY', M('MAXIMUM', spokes, M('MULTIPLY', edge_near, near)), 1.0), M('MULTIPLY', M('SUBTRACT', fro, 2.0, True), 0.25))
-    frost = M('MULTIPLY', M('MULTIPLY', M('MINIMUM', M('MULTIPLY', fro, 1.6), 1.0), M('SUBTRACT', 1.0, M('MULTIPLY', grain.outputs['Distance'], 1.6), True)), M('MINIMUM', along, 1.0))
-    # (colour: the dark blue glass, the seams and the frost white)
-    whiten = M('MINIMUM', M('ADD', M('MULTIPLY', seam, 0.12), M('ADD', crack, M('MULTIPLY', frost, 0.85))), 1.0)
+    out = {'plates': plates.outputs['Distance'], 'cracks': cracks.outputs['Distance'], 'warp': warp.outputs['Fac'],
+           'grain': grain.outputs['Distance'], 'drift': None}
     if dust > 0:
-        # (snow blown in long drifts: a stretched noise, cut sharp, so bare black ice lies between white tongues)
+        # (snow blown in long drifts: a stretched noise)
         drift = nt.nodes.new('ShaderNodeMapping')
         drift.inputs['Scale'].default_value = (0.08, 1.0, 0.35)
         nt.links.new(tc.outputs['Object'], drift.inputs['Vector'])
@@ -111,7 +81,131 @@ def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38
         dn.inputs['Detail'].default_value = 6.0
         dn.inputs['Roughness'].default_value = 0.62
         nt.links.new(drift.outputs[0], dn.inputs['Vector'])
-        drifts = M('MINIMUM', M('MULTIPLY', M('SUBTRACT', dn.outputs['Fac'], 1.0 - dust * 0.95, True), 3.2), 0.92)
+        out['drift'] = dn.outputs['Fac']
+    return out
+
+
+def _bake_fields(scale, dust, w, d, px):
+    """The ice's patterns baked once into two pictures over a `w` by `d` plane (cached under out/eidolon-film/nivra-bake/): on the
+    software graphics driver, three Voronoi a pixel cost a minute and a half a frame; read from a picture they cost nothing. A plane's
+    patterns depend only on these four numbers, so every shot and every chunk of frames shares the bake."""
+    import numpy as np
+    from PIL import Image
+    os.makedirs(BAKE, exist_ok=True)
+    key = f'ice-{scale}-{dust}-{w}x{d}-{px}'
+    paths = (os.path.join(BAKE, key + '-a.png'), os.path.join(BAKE, key + '-b.png'))
+    if all(os.path.exists(q) for q in paths):
+        return paths
+    sc = bpy.context.scene
+    engine = sc.render.engine
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = 1
+    sc.cycles.device = 'CPU'
+    m = bpy.data.materials.new('icebake')
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    em = nt.nodes.new('ShaderNodeEmission')
+    nt.links.new(em.outputs[0], out.inputs['Surface'])
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    M = _math(nt)
+    f = _fields(nt, M, tc, scale, dust)
+    comb = nt.nodes.new('ShaderNodeCombineColor')
+    nt.links.new(comb.outputs[0], em.inputs['Color'])
+    target = nt.nodes.new('ShaderNodeTexImage')
+    nt.nodes.active = target
+    ob = plane('icebake', w, d, m)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    hh = int(px * d / w)
+    for path, chans in zip(paths, ((M('MULTIPLY', f['plates'], 8.0, True), M('MULTIPLY', f['cracks'], 8.0, True), f['warp']),
+                                   (M('MINIMUM', f['grain'], 1.0), f['drift'] if f['drift'] is not None else 0.0, 0.0))):
+        for i, c in enumerate(chans):
+            if isinstance(c, float):
+                comb.inputs[i].default_value = c
+            else:
+                nt.links.new(c, comb.inputs[i])
+        img = bpy.data.images.new(os.path.basename(path), px, hh, float_buffer=True)
+        img.colorspace_settings.name = 'Non-Color'
+        target.image = img
+        bpy.ops.object.bake(type='EMIT', margin=2)
+        a = np.array(img.pixels[:], dtype=np.float32).reshape(hh, px, 4)[::-1, :, :3]
+        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path)
+        bpy.data.images.remove(img)
+    bpy.data.objects.remove(ob)
+    bpy.data.materials.remove(m)
+    sc.render.engine = engine
+    return paths
+
+
+def _baked(nt, M, tc, scale, dust, size, px):
+    """The ice's patterns read from their baked pictures (see `_bake_fields`), decoded back into the sockets `_fields` gives."""
+    pa, pb = _bake_fields(scale, dust, size[0], size[1], px)
+    out = {}
+    for path, names in ((pa, ('plates', 'cracks', 'warp')), (pb, ('grain', 'drift', None))):
+        tex = nt.nodes.new('ShaderNodeTexImage')
+        tex.image = bpy.data.images.load(path, check_existing=True)
+        tex.image.colorspace_settings.name = 'Non-Color'
+        tex.interpolation = 'Linear'
+        nt.links.new(tc.outputs['UV'], tex.inputs['Vector'])
+        sp = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(tex.outputs['Color'], sp.inputs[0])
+        for i, nm in enumerate(names):
+            if nm:
+                out[nm] = sp.outputs[i]
+    out['plates'] = M('DIVIDE', out['plates'], 8.0)
+    out['cracks'] = M('DIVIDE', out['cracks'], 8.0)
+    if dust <= 0:
+        out['drift'] = None
+    return out
+
+
+def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38), alpha=0.62, dust=0.0, size=None, px=6144):
+    """The mere's ice: dark blue glass, glossy, a little see-through (`alpha`), so what lies under it shows dimly; plates of old ice (a
+    Voronoi's cells, their seams a faint white); cracks that race out from `centre` (in the plane's own x, y) as `crack` rises, each a thin
+    white line that glows as it opens; frost that blooms out across it as `frost` rises (fine crystals, white); and, with `hole`, a ragged
+    hole broken in its middle (see-through), `hole` its radius; and, with `dust`, snow blown across it in long drifts and bare patches.
+    With `size` (the plane's width and depth) its slow patterns are baked into pictures of `px` across, once, and read from them."""
+    m = new_mat(name, blended=True)
+    nt = m.node_tree
+    M = _math(nt)
+    p = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['Object'], sep.inputs['Vector'])
+    # (the plane is built in x and z (`stage.plane`), so its own z is the ice's second axis)
+    dx = M('SUBTRACT', sep.outputs['X'], centre[0])
+    dy = M('SUBTRACT', sep.outputs['Z'], centre[1])
+    dist = M('SQRT', M('ADD', M('MULTIPLY', dx, dx), M('MULTIPLY', dy, dy)))
+    f = _baked(nt, M, tc, scale, dust, size, px) if size else _fields(nt, M, tc, scale, dust)
+    warp_fac = f['warp']
+    # (the plates: wide cells, their seams faint)
+    seam = M('MULTIPLY', M('SUBTRACT', 1.0, M('DIVIDE', f['plates'], 0.012), True), M('MULTIPLY', warp_fac, 0.9))
+    reach = _value(nt, 'crack')
+    open_ = M('SUBTRACT', reach, M('ADD', dist, M('MULTIPLY', warp_fac, 0.8)), True)
+    # (a star of long cracks out from the point struck: the angle round it, a few spokes, each wandering with the noise)
+    ang = M('ARCTAN2', dy, dx)
+    spoke = M('ABSOLUTE', M('SINE', M('ADD', M('MULTIPLY', ang, 3.5), M('MULTIPLY', warp_fac, 4.0))))
+    spokes = M('MULTIPLY', M('POWER', M('SUBTRACT', 1.0, spoke, True), 28.0), 1.0)
+    cell = M('SUBTRACT', 1.0, M('DIVIDE', f['cracks'], 0.012), True)
+    # (the cell edges crack only near the spokes and near the middle, so it reads as a strike, not a broken pane)
+    near = M('POWER', M('SUBTRACT', 1.0, M('DIVIDE', dist, M('ADD', M('MULTIPLY', reach, 0.09), 0.01)), True), 2.0)
+    line = M('MAXIMUM', spokes, M('MULTIPLY', M('POWER', cell, 1.5), M('MAXIMUM', near, M('MULTIPLY', spokes, 0.0))))
+    crack = M('MULTIPLY', line, M('MINIMUM', M('MULTIPLY', open_, 3.0), 1.0))
+    edge_near = M('SUBTRACT', 1.0, M('DIVIDE', f['cracks'], 0.09), True)
+    # (the frost: tiny crystals, white, blooming out from the centre as `frost` rises)
+    bloom = _value(nt, 'frost')
+    fro = M('SUBTRACT', bloom, M('ADD', dist, M('MULTIPLY', warp_fac, 1.2)), True)
+    # (frost feathers out along the cracks first, then hazes the whole surface white)
+    along = M('MAXIMUM', M('MULTIPLY', M('MAXIMUM', spokes, M('MULTIPLY', edge_near, near)), 1.0), M('MULTIPLY', M('SUBTRACT', fro, 2.0, True), 0.25))
+    frost = M('MULTIPLY', M('MULTIPLY', M('MINIMUM', M('MULTIPLY', fro, 1.6), 1.0), M('SUBTRACT', 1.0, M('MULTIPLY', f['grain'], 1.6), True)), M('MINIMUM', along, 1.0))
+    # (colour: the dark blue glass, the seams and the frost white)
+    whiten = M('MINIMUM', M('ADD', M('MULTIPLY', seam, 0.12), M('ADD', crack, M('MULTIPLY', frost, 0.85))), 1.0)
+    if f['drift'] is not None:
+        # (the drifts cut sharp, so bare black ice lies between white tongues)
+        drifts = M('MINIMUM', M('MULTIPLY', M('SUBTRACT', f['drift'], 1.0 - dust * 0.95, True), 3.2), 0.92)
         whiten = M('MINIMUM', M('ADD', whiten, drifts), 1.0)
     mix = nt.nodes.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
@@ -130,7 +224,7 @@ def ice_mat(name, scale=1.4, centre=(0.0, 0.0), hole=0.0, tint=(0.10, 0.22, 0.38
     # (see-through glass, white where it is cracked or frosted; and the hole, ragged, cut out)
     op = M('ADD', alpha, M('MULTIPLY', whiten, 1.0 - alpha))
     if hole > 0:
-        rim = M('SUBTRACT', M('ADD', dist, M('MULTIPLY', warp.outputs['Fac'], hole * 0.55)), hole * 1.1, True)
+        rim = M('SUBTRACT', M('ADD', dist, M('MULTIPLY', warp_fac, hole * 0.55)), hole * 1.1, True)
         op = M('MULTIPLY', op, M('MINIMUM', M('MULTIPLY', rim, 6.0), 1.0))
     nt.links.new(op, p.inputs['Alpha'])
     return m

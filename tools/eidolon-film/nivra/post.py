@@ -380,10 +380,15 @@ def main():
     total = n / FPS
     dst = os.path.join(OUT, FILM + '-graded')
     os.makedirs(dst, exist_ok=True)
+    # (first the render's own noise smoothed over neighbouring frames: the cheap shots take few samples, and the camera moves slowly)
+    clean = os.path.join(OUT, FILM + '-clean')
+    os.makedirs(clean, exist_ok=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(src, 'f%04d.png'), '-vf', 'hqdn3d=2.5:2:5:4',
+                    '-start_number', '0', os.path.join(clean, 'f%04d.png')], check=True)
     crack = spec['crack']
     for i, name in enumerate(frames):
         t = i / FPS
-        im = Image.open(os.path.join(src, name)).convert('RGB')
+        im = Image.open(os.path.join(clean, name)).convert('RGB')
         a = grade(im, i)
         a = lay_frost(a, track(spec['frost'], t))
         # (each cut passes through a pale breath of haze, four frames each side)

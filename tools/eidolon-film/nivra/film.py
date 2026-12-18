@@ -37,7 +37,7 @@ def cold(world_colour=COLD_SKY, fog=0.004, fog_colour=(0.6, 0.7, 0.85), fog_anis
     # (the even fog thinner than the shots ask: a thick one draws a grid in the sky at few samples)
     sc = reset(world_colour=world_colour, fog=fog * 0.5, fog_colour=fog_colour, fog_aniso=fog_aniso)
     ee = sc.eevee
-    ee.use_raytracing = True
+    ee.use_raytracing = os.environ.get('RT', '1') == '1'
     ee.ray_tracing_method = 'SCREEN'
     ee.ray_tracing_options.resolution_scale = '2'
     ee.ray_tracing_options.screen_trace_quality = 0.5
@@ -126,7 +126,7 @@ def mere(t, sc):
     cold(world_colour=COLD_SKY, fog=0.0)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 14), emit=0.5, tint=(0.7, 0.82, 1.05))
     water = flat('water', water_mat('water'), 120, 120, (0, 30, -4.75))
-    icem = ice_mat('ice', scale=0.5, alpha=0.82, tint=(0.16, 0.28, 0.44), dust=0.55)
+    icem = ice_mat('ice', scale=0.5, alpha=0.82, tint=(0.16, 0.28, 0.44), dust=0.55, size=(120, 120), px=4096)
     ice = flat('ice', icem, 120, 120, (0, 30, -4.5))
     tick_ice(icem, crack=0.0, frost=0.0)
     moon(loc=(-20, 40, 14), energy=6.0)
@@ -152,7 +152,7 @@ def under(t, sc):
     within; the camera sinks slowly towards it. Silence; then the ice cracks once, white lines racing out from the middle, and frost
     blooms across the cracks."""
     cold(world_colour=(0.002, 0.004, 0.009), fog=0.0)
-    icem = ice_mat('ice', scale=0.9, alpha=0.38, tint=(0.06, 0.14, 0.26))
+    icem = ice_mat('ice', scale=0.9, alpha=0.38, tint=(0.06, 0.14, 0.26), size=(90, 90))
     ice = flat('ice', icem, 90, 90, (0, 0, 0))
     ice.rotation_euler = (0, 0, 0)
     wyrm, wm = figure('wyrm', 'nivra', 7.0, (0, 0, -7.5), emit=0.55)
@@ -188,7 +188,7 @@ def hole(t, sc):
     cold(world_colour=(0.006, 0.012, 0.024), fog=0.0)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 13), emit=0.55, tint=(0.75, 0.85, 1.05))
     water = flat('water', water_mat('water'), 80, 80, (0, 30, -4.8))
-    icem = ice_mat('ice', scale=0.6, centre=(0.0, -8.0), hole=3.0, alpha=0.8)
+    icem = ice_mat('ice', scale=0.6, centre=(0.0, -8.0), hole=3.0, alpha=0.8, size=(80, 80))
     ice = flat('ice', icem, 80, 80, (0, 22, -4.5))
     tick_ice(icem, crack=6.5, frost=3.0, glow=1.5)
     moon(loc=(18, 40, 10), energy=5.0)
@@ -220,7 +220,7 @@ def rises(t, sc):
     cold(world_colour=(0.006, 0.012, 0.024), fog=0.012, fog_colour=(0.6, 0.72, 0.9), fog_aniso=0.6)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 12), emit=0.45, tint=(0.7, 0.8, 1.0))
     water = flat('water', water_mat('water'), 80, 80, (0, 30, -4.8))
-    icem = ice_mat('ice', scale=0.6, centre=(0.0, -2.0), hole=3.2, alpha=0.8)
+    icem = ice_mat('ice', scale=0.6, centre=(0.0, -2.0), hole=3.2, alpha=0.8, size=(60, 60))
     ice = flat('ice', icem, 60, 60, (0, 10, -4.5))
     tick_ice(icem, crack=8.0, frost=4.0, glow=1.2)
     moon(loc=(-14, 30, 8), energy=6.0)
@@ -256,7 +256,7 @@ def closes(t, sc):
     climbs the shards; the camera holds, then is swallowed in white. The answer, and one crack."""
     cold(world_colour=(0.006, 0.012, 0.024), fog=0.012, fog_colour=(0.6, 0.72, 0.9), fog_aniso=0.6)
     backdrop('far', 'nivra-peaks', 80, (0, 60, 12), emit=0.4, tint=(0.7, 0.8, 1.0))
-    icem = ice_mat('ice', scale=0.6, centre=(0.0, 8.0), alpha=0.85)
+    icem = ice_mat('ice', scale=0.6, centre=(0.0, 8.0), alpha=0.85, size=(60, 60))
     ice = flat('ice', icem, 60, 60, (0, 10, -4.5))
     moon(loc=(-14, 30, 8), energy=5.0)
     wyrm, wm = figure('wyrm', 'nivra', 10.0, (0.6, 14.0, -5.6), emit=0.4)
@@ -372,7 +372,7 @@ def wake(t, sc):
     through the ice, towering, snow whirling up past her; cold light; the camera tilts slowly up from the altar to her."""
     cold(world_colour=(0.003, 0.005, 0.01), fog=0.012, fog_colour=(0.55, 0.7, 0.9), fog_aniso=0.5)
     altar_set(sc, tint=(0.6, 0.75, 1.1), emit=0.2)
-    icem = ice_mat('floorice', scale=0.8, centre=(0.0, -8.0), alpha=0.92, tint=(0.18, 0.3, 0.45))
+    icem = ice_mat('floorice', scale=0.8, centre=(0.0, -8.0), alpha=0.92, tint=(0.18, 0.3, 0.45), size=(50, 50))
     floor = flat('floor', icem, 50, 50, (0, 8, -4.5))
     wyrm, wm = figure('wyrm', 'nivra', 12.0, (0.2, 9.5, -18.0), emit=0.5)
     gm = glass_mat('shardm', frost=0.7, glow=0.35)
@@ -419,6 +419,9 @@ FILMS = {
 }
 
 
+HALF_SAMPLES = {'mere', 'hole', 'rises', 'closes', 'wake'}
+
+
 def main():
     shots = FILMS[FILM]
     out = os.path.join(OUT, FILM)
@@ -435,6 +438,10 @@ def main():
             start += n
             continue
         at, _ = shot(0, None)
+        # (the shots that are ice and mist from edge to edge cost eight seconds a sample a frame on the software driver: they take half
+        # the samples, and post.py's denoise over neighbouring frames makes up the difference; the slow glides hide it)
+        if shot.__name__ in HALF_SAMPLES:
+            bpy.context.scene.eevee.taa_render_samples = max(1, bpy.context.scene.eevee.taa_render_samples // 2)
         for i in todo:
             f = start + i
             at(i / FPS)
