@@ -129,7 +129,7 @@ def fall(t, sc):
                 emit = (0.35 + 1.4 * hk) * (1 - 0.85 * seg(t, 0.4, 1.4))
                 setv(m, tintk=0.6 * seg(t, 0.4, 1.4))
             dust.update(t, LAND)
-            puff.data.materials[0].node_tree.nodes['thick'].inputs[1].default_value = 2.2 * seg(t, LAND, LAND + 0.15) * (1 - 0.6 * seg(t, LAND + 0.3, FALL))
+            puff.data.materials[0].node_tree.nodes['thick'].inputs[1].default_value = (0.7 if ARMY == 'ogres' else 2.2) * seg(t, LAND, LAND + 0.15) * (1 - 0.6 * seg(t, LAND + 0.3, FALL))
             rise.update(t, density=0.0)
             glowl.data.energy = 0
         else:
