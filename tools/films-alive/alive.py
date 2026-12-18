@@ -42,6 +42,36 @@ FILMS = {
            'the others lift their heads after it, their fur stirring in the wind, the grass swaying, leaves blowing',
         3: 'a wall of golden dust rolls over the autumn plain, the armoured boar king charges out of it through the tall grass, his tusks '
            'and mane tossing, and skids to a halt, breathing hard, dust and leaves bursting round his feet, the grass swaying'}),
+    'wildwood-warlord': dict(W2, key='wildwood-warlord', shots={
+        2: 'a dark ancient forest floor, knotted roots twitch and creep slowly across the moss as if listening, satyrs peer out from '
+           'behind the great trunks and duck back, shafts of light shift, fireflies and leaves drift',
+        3: 'a tall armoured forest warlord with a spear steps forward into a shaft of light in the old grove, breathing, his leafy '
+           'mantle and antlers stirring in the wind, he grips his spear, fireflies and leaves drift around him'}),
+    'labyrinth-warlord': dict(W2, key='labyrinth-warlord', shots={
+        1: 'a torchlit stone corridor of a labyrinth, the torch flames flicker, a pale green ghostly figure drifts down the corridor, '
+           'its robes trailing, dust motes float',
+        3: 'the minotaur champion stands on a round stone dais in the heart of the labyrinth, breathing heavily through his nostrils, '
+           'his shoulders rising, he grips his great axe, his cloak stirring, the torch flames along the walls flickering'}),
+    'ogres-warlord': dict(W2, key='ogres-warlord', shots={
+        1: 'a snowy mountain camp at night, huge ogres stand round a fire, breathing out clouds of frost, shifting their weight, their '
+           'furs stirring in the wind, the fire flickering on them, snow falling',
+        3: 'the horned ogre warlord steps out of the dark beside a bonfire on the snow, breathing heavily, his furs and hair stirring, '
+           'he grips his weapon and stands tall, the fire flickering on him, snow falling'}),
+    'infernal-warlord': dict(W3, key='infernal-warlord', shots={
+        2: 'a host of demons and imps advances along a road of lava, their wings flexing, tails lashing, weapons raised, flames '
+           'flickering round them, embers rising, heat haze',
+        3: 'the demon lord stands between roaring walls of fire, his great wings unfold, his flaming sword blazes, he breathes, his '
+           'eyes glow, lava glow and embers swirling round him'}),
+    'yokai-warlord': dict(W3, key='yokai-warlord', shots={
+        2: 'a nine-tailed fox spirit woman in white and red robes turns her head, her tails sway, her robes and long hair stir, paper '
+           'lanterns swing gently, blossom petals drift in the night',
+        3: 'the armoured oni king steps out under the red torii gates, breathing, his robes and hair stirring, he grips his club and '
+           'stands tall, the lanterns swaying and glowing'}),
+    'golems-warlord': dict(W3, key='golems-warlord', shots={
+        2: 'deep under a forge, great stone golems slowly come awake, their rune cracks glowing, their heavy shoulders shifting, dust '
+           'falling from them, glowing crystals pulsing',
+        3: 'the colossal forge titan stirs to life, molten light pulsing through the cracks in its armour, its shoulders rising as it '
+           'breathes, sparks and smoke drifting, great gears turning behind it'}),
 }
 
 
@@ -64,6 +94,7 @@ def kit(film):
 
 def script(film):
     f, d = spec(film)
+    kit(film)
     sys.path.insert(0, os.path.join(d, 'tools', f['tool']))
     from script import FILMS as S
     sys.path.pop(0)
