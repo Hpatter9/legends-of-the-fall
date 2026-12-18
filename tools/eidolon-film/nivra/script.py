@@ -50,14 +50,14 @@ FILMS = {
         'captions': [
             (0.9, 4.6, 'line', 'The scale. The pearl. The breath.', '', None),
             (5.4, 9.2, 'line', 'Every brazier in the Rookery gutters blue.', '', None),
-            (11.4, 13.6, 'name', 'Nivra', 'The Rime Wyrm', None),
-            (13.9, 16.0, 'name', 'Bound', 'The Rime Wyrm wakes for the keep', None),
+            # (no name before she is seen: the prologue named her; here one word, once she has risen)
+            (13.0, 16.0, 'name', 'Bound', 'The Rime Wyrm wakes for the keep', None),
         ],
         'crack': 10.1,
         'frost': [(0.0, 0.1), (5.4, 0.15), (8.0, 0.4), (10.1, 0.45), (10.3, 0.8), (16.0, 0.6)],
         'music': ('triumph.opus', 0.0, 0.8),
         'sounds': [(0.0, 'crackle-1.opus', 0.25), (5.5, 'frostShatter-2.opus', 0.3), (6.0, 'windGust-1.opus', 0.5),
                    (10.1, 'frostCrack-1.opus', 1.0), (10.2, 'frostShatter-1.opus', 0.6), (11.3, 'holyChime-1.opus', 0.4),
-                   (13.9, 'holyChime-2.opus', 0.35)],
+                   (13.0, 'holyChime-2.opus', 0.35)],
     },
 }

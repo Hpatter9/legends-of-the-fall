@@ -13,7 +13,8 @@ cold, slow and hushed where his are hot and loud.
 720 x 1280, 24 frames a second, H.264 in MP4 only (one format will ship), each under 3 MB. The words are the chain's own
 (`src/sim/eidolonChainData.ts`, `src/sim/chainBattleData.ts`), cut short: the hunter's "The pack ran south this winter. Not hunting.
 Running."; Nivra's "You have the pieces. Do you have the nerve?" and Ayame's answer "We came all this way. We are not going home cold.";
-the binding's "The scale. The pearl. The breath." and "Every brazier in the Rookery gutters blue."
+the binding's "The scale. The pearl. The breath." and "Every brazier in the Rookery gutters blue." The binding does not name her
+again: one word, "Bound", once she has risen.
 
 ## What makes them Nivra's, not a re-skin of Askel's
 
@@ -70,5 +71,22 @@ her one figure. The prompts for the paintings are in [eidolon-film-nivra-art-pro
 
 ## Rendering
 
-On the cloud machine (no graphics card, lavapipe), at 4 samples: see the timings below. The driver falls over after a hundred frames or so,
-so the frames are made sixty to a process, as the shared kit does.
+On the cloud machine (no graphics card, lavapipe), at 720 x 1280:
+- The ice's three Voronoi patterns cost about 85 s a frame on the software driver. They are baked once into two pictures a plane
+  (`ice.py` `_bake_fields`, Cycles, cached under `out/eidolon-film/nivra-bake/`) and read from them: a frame of the mere fell to 22 s.
+- The cost is then about 8 s a sample; the shots that are ice and mist from edge to edge (`HALF_SAMPLES`: the mere, the hole, the rise,
+  the breath, the waking) take 2 samples, the rest 4, and `post.py` smooths the render's noise over neighbouring frames (`hqdn3d`) before
+  the grade. The slow glides hide it.
+- About 4 hours for the three films (the trial and the binding about 75 minutes each), and 4 to 5 minutes each to finish.
+- The driver falls over after a hundred frames or so, so the frames are made sixty to a process, as the shared kit does.
+
+## Looked at, and redone
+
+From the contact sheets and full-size stills: the mere was a flat blue band (now solid, glassy ice that mirrors the shore, with shards
+near the camera; a world fog had left it black, and the far painting had shaded it from the moon); a lamp's highlight on the ice read as
+a second moon (lamps now leave no highlight); the speakers' faces were cropped wrong (Nivra's showed her body, Ayame's her scarf); the
+pieces were framed too close; the frost at the frame's edges first read as a window frame (now ragged, corners first); and the binding
+named her before she had risen.
+
+Still weak: the breath rolling over the ice in the trial's last shot reads as a white band more than a wall; the hunter is only a face;
+Nivra is the same figure in both her rises. The paintings asked for would mend the last two.
