@@ -44,6 +44,36 @@ def outline(ns, rr):
     return pts
 
 
+def far_land(ns):
+    """The land beyond the castle's own: the map's rendered ground (src/art/keep-map/ground.webp, the countryside seen from the map's
+    camera) laid back on the ground where it was rendered from, and mirrored on out to the horizon, so the far land has its fields, woods
+    and river under the haze (a plain meadow there read as a lake). Seen far off and low, a picture of the land is as good as the land."""
+    import os
+    m = bpy.data.materials.new('far_land')
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != 'OUTPUT_MATERIAL':
+            nt.nodes.remove(n)
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    # (a ground point (x, y) in metres was drawn at world px (CX + 8x, CY - 8 sin55 y): the picture's u and v from its foot)
+    WW, WH, PX, S55 = ns['WW'], ns['WH'], ns['PX_M'], ns['S55']
+    CX, CY = ns['CX'], ns['CY']
+    mp.inputs['Scale'].default_value = (PX / WW, PX * S55 / WH, 1)
+    mp.inputs['Location'].default_value = (CX / WW, 1 - CY / WH, 0)
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+    img = nt.nodes.new('ShaderNodeTexImage')
+    img.image = bpy.data.images.load(os.path.join(ns['ROOT'], 'src', 'art', 'keep-map', 'ground.webp'))
+    img.extension = 'MIRROR'
+    nt.links.new(mp.outputs['Vector'], img.inputs['Vector'])
+    em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Strength'].default_value = 0.85
+    nt.links.new(img.outputs['Color'], em.inputs['Color'])
+    nt.links.new(em.outputs[0], [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0].inputs['Surface'])
+    return m
+
+
 def build(ns, film):
     """The castle for film `film` (it rises from stage film-1 to film). Returns {'old': keep objects, 'new': keep objects, 'all': ...}."""
     G, ground, M, OBJS = ns['GEO'], ns['ground'], ns['M'], ns['OBJS']
@@ -55,7 +85,7 @@ def build(ns, film):
     inside, edge_dist = ns['inside'], ns['edge_dist']
     # (the land: the countryside round the largest wall, as the map's ground is; then a wide meadow out to the horizon under it)
     ns['countryside'](ring=2)
-    ns['plane']([(math.cos(a / 48 * math.tau) * 330, math.sin(a / 48 * math.tau) * 330) for a in range(48)], -0.05, M['grass'])
+    ns['plane']([(math.cos(a / 48 * math.tau) * 330, math.sin(a / 48 * math.tau) * 330) for a in range(48)], -0.05, far_land(ns))
     # (the town: the full castle's, kept only inside the wall as it stands, as the map clips it)
     town = built(ns, lambda: ns['town'](ring=top))
     bpy.context.view_layer.update()

@@ -261,17 +261,10 @@ def encode(frames, sound, total):
     pattern = os.path.join(frames, 'f%04d.png')
     webm = os.path.join(OUT, FILM + '.webm')
     mp4 = os.path.join(OUT, FILM + '.mp4')
-    # (VP9, two passes at a constant quality with a ceiling on the rate, so a film of about fifteen seconds stays near three megabytes)
+    # (MP4 only, as the brief asks: H.264 with faststart, the kit's settings)
     common = ['-framerate', str(FPS), '-i', pattern]
-    log = os.path.join(OUT, FILM + '.vp9log')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-c:v', 'libvpx-vp9', '-b:v', '1300k', '-maxrate', '1800k', '-crf', '34', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-pass', '1', '-passlogfile', log, '-an', '-f', 'null', '/dev/null'], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libvpx-vp9', '-b:v', '1300k', '-maxrate', '1800k', '-crf', '34', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-pass', '2', '-passlogfile', log, '-c:a', 'libopus', '-b:a', '96k', '-shortest', webm], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *common, '-i', sound, '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-maxrate', '1500k', '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '112k', '-shortest', mp4], check=True)
-    for p in (webm, mp4):
+    for p in (mp4,):
         print(p, round(os.path.getsize(p) / 1e6, 2), 'MB')
-    for p in os.listdir(OUT):
-        if p.startswith(FILM + '.vp9log'):
-            os.remove(os.path.join(OUT, p))
-
 
 main()

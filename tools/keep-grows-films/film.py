@@ -24,6 +24,7 @@ import bpy, bmesh
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 import kit, castle
+from script import TIMES
 from look import (FPS, aim, follow, horizon, clamp, ease, ease_out, film_set, hash1, haze_at, lerp, lerpv, map_view, seg, sun_at)
 
 N = int(sys.argv[-2])
@@ -32,12 +33,14 @@ NAME = f'keep-grows-{N}'
 
 # (each film bigger than the last: its length, and the three shots' shares of it; the dust, the birds and the gold at the top)
 SPEC = {
-    1: {'secs': 6.5, 'cuts': (0.3, 0.7), 'dust': 14, 'ravens': 0, 'motes': 0, 'orbit': 70, 'climb': 0.8},
-    2: {'secs': 7.0, 'cuts': (0.3, 0.68), 'dust': 18, 'ravens': 0, 'motes': 0, 'orbit': 85, 'climb': 0.9},
-    3: {'secs': 8.0, 'cuts': (0.28, 0.66), 'dust': 24, 'ravens': 3, 'motes': 0, 'orbit': 100, 'climb': 1.0},
-    4: {'secs': 9.0, 'cuts': (0.27, 0.64), 'dust': 30, 'ravens': 5, 'motes': 40, 'orbit': 120, 'climb': 1.1},
-    5: {'secs': 10.0, 'cuts': (0.25, 0.6), 'dust': 36, 'ravens': 7, 'motes': 80, 'orbit': 150, 'climb': 1.25},
+    1: {'dust': 14, 'ravens': 0, 'motes': 0, 'orbit': 70, 'climb': 0.8},
+    2: {'dust': 18, 'ravens': 0, 'motes': 0, 'orbit': 85, 'climb': 0.9},
+    3: {'dust': 24, 'ravens': 3, 'motes': 0, 'orbit': 100, 'climb': 1.0},
+    4: {'dust': 30, 'ravens': 5, 'motes': 40, 'orbit': 120, 'climb': 1.1},
+    5: {'dust': 36, 'ravens': 7, 'motes': 80, 'orbit': 150, 'climb': 1.25},
 }[N]
+# (the length and the cuts, shared with the words and the sound)
+SPEC['secs'], *SPEC['cuts'] = TIMES[N]
 
 import time
 _t0 = time.time()
@@ -436,7 +439,7 @@ def frame(t):
         dist = lerp(1.5, 1.85, ease(k)) * TOP + 5
         z = lerp(max(20.0, 0.6 * TOP), (0.65 + 0.25 * climb) * TOP + 6, ease(k))
         look_z = clamp(front * 0.6, H_OLD * 0.45, TOP * 0.55)
-        orbit(40 + sweep * 0.45 * ease(k), dist, z, look_z, 26)
+        orbit(42 + sweep * 0.2 * ease(k), dist, z, look_z, 26)
         dust(t, 0.6 + 0.4 * climb * math.sin(math.pi * k), 1.0 if 0.05 < k < 0.95 else 0.0, front)
         unfurl(0.0)
         return None

@@ -6,8 +6,8 @@ A caption: (start, end, kind, text, small), the kinds of tools/eidolon-film/scri
 A sound: (at, file, volume) from src/sfx/cues; the music: (file, from, volume) from src/audio.
 """
 
-# (as film.py's SPEC: the length, the two cuts as shares of it)
-TIMES = {1: (6.5, 0.3, 0.7), 2: (7.0, 0.3, 0.68), 3: (8.0, 0.28, 0.66), 4: (9.0, 0.27, 0.64), 5: (10.0, 0.25, 0.6)}
+# (each film's length and its two cuts as shares of it; film.py reads them from here)
+TIMES = {1: (6.5, 0.28, 0.58), 2: (7.0, 0.28, 0.6), 3: (8.0, 0.27, 0.6), 4: (9.0, 0.26, 0.6), 5: (10.0, 0.25, 0.58)}
 # (the keep's stage each film rises to: its name and a line under it, from the stage's look in docs/notes/keep-map-3.md)
 STAGES = {
     1: ('The Turreted Keep', 'Turrets and a great hall'),
@@ -45,8 +45,9 @@ def spec(n):
         'cuts': [cut1, cut2],
         'settle': settle,
         'captions': [
-            (0.5, cut1 - 0.15, 'title', 'The Keep Grows', f'The keep, {ROMAN[n - 1]} to {ROMAN[n]}'),
-            (cut2 + crown * 0.12, settle[0] + 0.25, 'name', name, line),
+            (0.3, cut1 + 0.6, 'title', 'The Keep Grows', f'The keep, {ROMAN[n - 1]} to {ROMAN[n]}'),
+            # (the stage's name from the crown until a moment before the end: the last frames are the map's, with nothing over them)
+            (cut2 + crown * 0.1, secs - 0.4, 'name', name, line),
         ],
         'music': (MUSIC[n], 0.0, 0.5),
         'sounds': sounds,

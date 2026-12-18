@@ -128,7 +128,7 @@ def hazed(m):
     return mr
 
 
-def haze_at(ns, k, near=60.0, far=420.0, most=0.9):
+def haze_at(ns, k, near=50.0, far=380.0, most=0.75):
     """The haze's strength, 0 (none: the map's own clear air) to 1: none nearer than `near` metres, `most` at `far`."""
     for mr in ns['_haze']:
         if mr is None:
