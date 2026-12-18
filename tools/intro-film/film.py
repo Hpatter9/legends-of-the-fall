@@ -460,10 +460,10 @@ def ravens():
             start.z = lerp(0.15, 0.55, h(3)) * (1 if i % 3 else -1)
         to = Vector((lerp(-30, 30, (i + 0.5 * h(4)) / 30), 55 + 15 * h(5), lerp(8, 30, h(6))))
         delay = (0.08 * i if near else 0.2 + 0.11 * i) * (0.7 + 0.6 * h(7))
-        flock.append((FeatherRaven(f'r{i}', size=1.0, mat=mat, rate=lerp(2.4, 3.2, h(9)), phase=h(10) * 6), start, to, delay, lerp(7, 9, h(11)),
+        flock.append((FeatherRaven(f'r{i}', size=1.0, mat=mat, rate=lerp(2.4, 3.2, h(9)), phase=h(10) * 6, own=True), start, to, delay, lerp(7, 9, h(11)),
                       lerp(1.3, 1.7, h(8))))
     # (a dawn-grey key from behind the camera on the flock alone, so the sheen on their backs and wings shows as they fly off)
-    near_key = light('nkey', kind='AREA', loc=(1.5, -5.0, 4.0), energy=1500, colour=(0.85, 0.88, 1.0), size=6, look=(0, 6, 2.0), volume=0.0)
+    near_key = light('nkey', kind='AREA', loc=(1.5, -5.0, 4.0), energy=700, colour=(0.85, 0.88, 1.0), size=6, look=(0, 6, 2.0), volume=0.0)
     for r, *_ in flock:
         r.lit_by(near_key)
     cam = camera(lens=24, fstop=4.0, focus=6.0)
@@ -484,7 +484,11 @@ def ravens():
             loc = start + d * s
             loc.z += 1.0 * math.sin(math.pi * s) + 0.2 * math.sin(u * 2 + delay)
             r.root.scale = (big, big, big)
-            r.place(loc, d + Vector((0, 0, 2.0 * (1 - s))), u, glide=0.1 * s, bank=0.25 * math.sin(u * 1.3 + delay), pitch=0.15)
+            # (a black silhouette once it is some way off: no sheen, no shine, its wings one dark shape, held out in a glide more often
+            # the further it goes, banking, and climbing nose up, so the camera below sees its wings spread and not edge on)
+            r.far(((loc - cam.location).length - 3.0) / 4.0)
+            r.place(loc, d + Vector((0, 0, 2.0 * (1 - s))), u, glide=0.15 + 0.45 * s, bank=0.5 * math.sin(u * 1.3 + delay),
+                    pitch=0.15 + 0.75 * min(1.0, 4 * s))
     return at
 
 
