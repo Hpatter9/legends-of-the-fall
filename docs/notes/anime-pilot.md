@@ -68,3 +68,25 @@ All three were kept at the first take, with no morphing. What differs from the o
 
 **Quota:** a free account's daily ZeroGPU allowance covered five runs that day, the army introduction included: about 4.5 min of
 generation in all. The Space reserves time by the clip's length (57 s for a 3 s clip), and the sixth call was refused with 45 s left.
+
+## FILMS-ALIVE: every film, the same pass
+
+The owner's call: every story film gets the Lich King's pass. Each film's shots, timing, camera, captions, title and sound are kept; only
+its painted figures and props are animated, each shot from its first to its last clean frame. The finished film is written over
+`src/films/<film>.mp4`, at about its old size, with its side-by-side and sheet in `docs/samples/anime-pilot/<film>/`.
+
+`tools/films-alive/alive.py` does it for any film whose tool is listed in its `FILMS`: `kit`, `keys`, `clip`, `plates`, `finish`. It
+renders the key frames raw from the film's own tool on its source commit, so the film's own `post.py` grades and captions the new frames
+exactly as it did the old. It then copies the shipped film's sound back on. Shots the tool already animates, and pure camera or title
+shots, keep their own frames (`plates`), which saves quota. A shot over 5 s is made from a 5 s clip, slowed. The seeds, times and prompts
+are in each film's `log.json`.
+
+The free quota is about five clips a day, so the queue runs about a film and a half a day.
+
+| # | Film | Tool | Shots to the Space | Status | Seeds |
+| --- | --- | --- | --- | --- | --- |
+| 1 | undead-warlord | warlord-films-1 | 1, 2, 3 | done (ANIME-PILOT 2) | 133553000, 1127244602, 1478405824 |
+| 2 | orcs-warlord | warlord-films-1 | 1, 2, 3 | keys rendered | |
+| 3 | beasts-warlord | warlord-films-1 | 2, 3 (the grass already moves) | keys and plates rendered | |
+| 4 to 9 | wildwood, labyrinth, ogres (warlord-films-2); infernal, yokai, golems (warlord-films-3) | | | to do | |
+| | intro; the nine army-broken films; the Eidolon films; keep-grows-1 to 5; the road; the nine endings | | | to do | |
