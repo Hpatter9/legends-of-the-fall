@@ -469,6 +469,8 @@ def circle(t, sc):
         ring.append((a, f))
     glow = light('glow', kind='AREA', loc=(0, -1.5, 5.0), energy=0, colour=(0.6, 0.25, 1.0), size=8.0, look=(0, 0, 0))
     under = light('under', loc=(0, 0, 0.4), energy=0, colour=(0.55, 0.2, 1.0), radius=3.0)
+    # (a faint violet underlight on the altar's front, so the beat of dark between the candles and the ring is never an empty screen)
+    keep = light('keepLit', kind='AREA', loc=(0, -2.6, 0.5), energy=0, colour=(0.5, 0.2, 1.0), size=2.5, look=(0, 0, 0.9), shadow=False)
     emb = Embers('emb', 90, (-4.5, -4.5, 0), (4.5, 4.5, 5), size=0.015, colour=(0.7, 0.4, 1.0), strength=14, speed=0.6, seed=32)
     cam = camera(lens=20, fstop=3.2, focus=8)
     RING = 1.75
@@ -487,6 +489,7 @@ def circle(t, sc):
         for a, f in ring:
             f.update(t + a, scale=(0.25 + 0.75 * on) * (on > 0.001) * (1 + 0.15 * (1 - seg(t, RING + 0.4, RING + 1.3))), rise=2.4)
         glow.data.energy = 3000 * on * (1 + 0.12 * wobble(t, 4))
+        keep.data.energy = 70 * seg(t, 0.6, 1.2) * (1 - on)
         under.data.energy = 2000 * on
         from stage import tick_cracks
         tick_cracks(sm, 1.0, reach=6.0, bright=2 + 10 * on)

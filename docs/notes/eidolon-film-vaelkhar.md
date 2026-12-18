@@ -21,7 +21,7 @@ says). In `docs/samples/eidolon-film/vaelkhar/`, each with a contact sheet of si
 | --- | --- | --- | --- | --- | --- |
 | [vaelkhar-prologue](../samples/eidolon-film/vaelkhar/vaelkhar-prologue.mp4) | 15.5 s | 1.67 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-prologue-sheet.jpg) | about 61 min (372 frames, 8 to 12 s a frame; cut by a container restart and carried on with `RESUME=1`) | 4 min |
 | [vaelkhar-guestwing](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing.mp4) | 14.5 s | 2.10 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing-sheet.jpg) | 54 min (348 frames), dressed and rendered again whole | 4 min |
-| [vaelkhar-binding](../samples/eidolon-film/vaelkhar/vaelkhar-binding.mp4) | 19.5 s | 3.40 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-binding-sheet.jpg) | 64 min (468 frames), rendered again with the director's pass | 5 min |
+| [vaelkhar-binding](../samples/eidolon-film/vaelkhar/vaelkhar-binding.mp4) | 19.5 s | 3.39 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-binding-sheet.jpg) | 100 min (468 frames) at `VTILE=2`, the finer fog grid, with the director's pass | 5 min |
 
 The three are 7.2 MB together; the binding is a little over the house's 2.5 MB for 15 s, its stained glass being fine detail. Each frame was rendered at 4 samples (`SAMPLES=4`) in chunks of 60
 (`CHUNK=60`, as the kit's `make.sh` does).
@@ -130,8 +130,8 @@ What could go back into the kit: `VFire` (a fire of any colour), `stone`'s grain
   - The Guest Wing's last shot opened its doors onto a solid wall (the sheet's 13 s still was blank purple), so the end wall now has a
     doorway with a lit room behind it; the letter was redone to show its seal, and the leak of violet round the doors goes once they open.
 - The binding was given the director's pass: real lancet windows (`JewelLancet`, `jewel_glass_mat`: the panes a voronoi's cells in a shader,
-  each going out in its own turn), coloured shafts, the carved altar (`carved_altar`), the black beat cut to about 0.3 s, and the crown of
-  fire taller in both its shots.
+  each going out in its own turn), coloured shafts, the carved altar (`carved_altar`), the black beat cut to about 0.3 s with a faint violet
+  underlight keeping the altar in view through it, and the crown of fire taller in both its shots; rendered at `VTILE=2`.
 - The Guest Wing was dressed after the director's note that it read as bare boxes, and its three shots rendered again.
 - No game code changed. With the three films in `src/films/`: `npm test -- eidolon-film-wire` (8 pass), `npm run typecheck`, `npm run web`
   (the films copied to `out/web/films/` and listed in the service worker's `FILES`).
