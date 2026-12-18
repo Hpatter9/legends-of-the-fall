@@ -257,6 +257,11 @@ export interface Meta {
   /** BOSS-ENTRANCE (`bossEntranceRules.ts`): the bosses this save has met on their wave (`entranceKey`): the first meeting walks in full,
    *  later ones are short. A save from before has met none. */
   entrances?: string[];
+  /** FILM-WIRE-2 (`storyFilmRules.ts`): the story films that have had their one turn (a warlord's entrance, the ending, the intro), by
+   *  film name: each plays once a save. A save from before has none. */
+  films?: string[];
+  /** FILM-WIRE-2: the highest stage of the keep whose film (`keep-grows-<stage>`) has had its turn, so each plays once ever. */
+  keepFilm?: number;
   /** FIRST-STEPS: the guided first run and the camp's tour (`firstStepsRules.ts`): the steps done, the first run ended (`ran`), and
    *  `off` once skipped (or on a save from before that had played past its first run, `settleFirstSteps`). Optional: no version bump. */
   /** (FIRST-HOUR-3: `held`, the gate buildings whose call has held the next army's card once; `hold`, the one holding it now) */

@@ -12,7 +12,7 @@ import { ART_STAND_IN, PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, 
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plateX, plotLook } from './keepBuildRules';
 import { gateOffered, gateOfSite } from './sim/castleGates';
 import {
-  C, FIXED_AT, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, onHeroBody, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
+  C, FIXED_AT, filmEndCam, HALL_AT, HALL_BOX, HALL_FOOT, SANCTUM_AT, SANCTUM_FOOT, ART_LEVELS, GROUND_TILE, KEEP_BOX, PIECE_TILE, WORLD, artLevel, groundTiles, outskirtsShown, clampCam, gateOf, hitAt, homeCam, onHeroBody, tapWinner, inPoly, keepPaths, mapFps, mapRes, plotBox, route, towersOf, wallPieces, wallPolygon, walkersFor,
   zoomLimits, type Cam, type Paths, type Pt, type WallPiece,
   ravenFlock,
 } from './keepMapRules';
@@ -308,6 +308,15 @@ export class KeepMapView {
       this.draw();
     }
     if (open) this.hooks.site(id);
+  }
+
+  /** FILM-WIRE-2: the camera where a keep's film ends (`filmEndCam`), at once: the film hands over to the map. */
+  lookAtKeep(): void {
+    this.glide = null;
+    this.fit();
+    if (!this.vw) return;
+    this.cam = clampCam(filmEndCam(this.vw), this.vw, this.vh);
+    this.draw();
   }
 
   /** CASTLE-GATES: glide to a point of the world (a fixed site's spot), zoomed in a little. */

@@ -46,6 +46,7 @@ import { giveShards } from './unlock';
 import { grantBook } from './books';
 import { isSecret } from './secretHeroes';
 import { gotOf, totalOf } from './codex';
+import { boundOf } from './warHorn';
 import { COMBOS } from './combos';
 import { chestHoldsStones, rewardOf } from './questPay';
 import { lengthOf } from './questStars';
@@ -192,6 +193,8 @@ export function needMet(m: Meta, n: Need): boolean {
       return spellsOpen(m);
     case 'bestiary':
       return gotOf(m, 'bestiary') >= Math.ceil(totalOf('bestiary') * n.share);
+    case 'bound':
+      return n.eidolons.every((e) => boundOf(m).includes(e));
     case 'all':
       return n.of.every((x) => needMet(m, x));
     default:

@@ -104,8 +104,9 @@ test('what only the Calamity or the old spire gave is no longer offered: achieve
   const all = { ...m, codex: { met: [...FOE_ENTRIES.flatMap((e) => e.defs), 'calBoss1'], kills: {} } };
   assert.equal(gotOf(all, 'bestiary'), totalOf('bestiary'), 'a herald met before is not counted over the total');
   assert.equal(allMilestones().find((x) => x.id === 'bestiary100')!.need, shownEntries().length);
-  // Vaelkhar's chain opened with the Calamity cleared: it went with it
-  assert.ok(!CHAINS.some((c) => c.id === 'vaelkhar'));
+  // Vaelkhar's chain opened with the Calamity cleared and went with it; VAELKHAR-CHAIN brought it back, opened by the other five bound
+  // (nothing of the Calamity opens it)
+  assert.deepEqual(CHAINS.find((c) => c.id === 'vaelkhar')?.opens, { kind: 'bound', eidolons: ['askel', 'nivra', 'aurelan', 'voltara', 'gorm'] });
   // the legends of the old spire and the Calamity, and Gravesong of the old endless mode, had no source left (STAND-GONE, CALAMITY-GONE);
   // LONG-ROAD 4 gave each a waystone of the Long Road, so they are listed while the road is on, and with it off only for a save that found one
   const { LONG_ROAD } = await import('../src/sim/roadSave');

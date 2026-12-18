@@ -512,6 +512,13 @@ export class Home {
     };
   }
 
+  /** FILM-WIRE-2: a keep's film is over: the Castle's map, on the keep where the film ends (the building's card follows over it). */
+  keepFilmEnd(): void {
+    if (!this.isOpen) return;
+    if (this.tab !== 'castle') this.show('castle');
+    this.castle.lookAtKeep();
+  }
+
   show(tab: Tab): void {
     // (CASTLE-GATES: a tab whose building does not stand yet opens its shut card, never a dead end)
     const gate = TAB_GATE[tab];
