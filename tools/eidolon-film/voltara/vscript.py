@@ -5,7 +5,7 @@ cut lands on a strike, so the first frame of a shot is the flash and the thunder
 A shot: (name, seconds, strikes), its strikes (time in the shot, strength 0 to 1) lighting the scene (film.py) and the finish (post.py).
 A caption: (start, end, kind, text, small), in the film's time. Kinds: 'title' (struck in on a flash, crackling), 'quote' (spoken, typed
 on fast, the speaker over it), 'line' (the same, unspoken), 'name' (the Eidolon's name, its letters striking in one by one).
-Weather: (start, end, kind, amount) laid in the finish: 'rain' (driven sideways by the wind) or 'grit' (a dry storm's dust).
+Weather: (start, end, kind, amount) laid in the finish (and 'exposure', how far the finish opens up the night, 1.55 if not given): 'rain' (driven sideways by the wind) or 'grit' (a dry storm's dust).
 A sound: (at, file, volume) from src/sfx/cues; the music: (file, from, volume) from src/audio.
 """
 
@@ -66,6 +66,8 @@ FILMS = {
             (14.0, 17.2, 'name', 'Bound', 'In out of the storm'),
         ],
         'weather': [],
+        # (indoors, lit closer: less opening up in the finish than the open-air films)
+        'exposure': 1.2,
         'music': ('triumph.opus', 0.0, 0.42),
         'sounds': [(0.0, 'windGust-1.opus', 0.35), (1.6, 'thunder-2.opus', 0.35), (3.4, 'thunder-1.opus', 0.3), (4.6, 'crackle-1.opus', 0.5),
                    (5.2, 'fuse-1.opus', 0.5), (5.35, 'cineWhoosh-1.opus', 0.6), (5.4, 'crackle-2.opus', 0.8), (6.8, 'thunder-1.opus', 0.8),

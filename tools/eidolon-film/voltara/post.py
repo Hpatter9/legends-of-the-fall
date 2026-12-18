@@ -87,12 +87,13 @@ def grade(im, f, fl, cut_pop):
     sky = 1.0 - 0.55 * (yy / h)
     a += (fl * 0.16 * sky)[..., None] * np.array([0.75, 0.72, 1.0], dtype=np.float32)
     a += cut_pop * 0.35
-    # (a storm's curve: a hard shoulder, deep darks)
+    # (a storm's curve: the night opened up (the renders are dark between strikes), a hard shoulder, a little bite in the darks)
+    a = a * spec.get('exposure', 1.55) + 0.006
     a = 1 - np.exp(-a * 1.3)
     a = a / (1 - math.exp(-1.3))
     a = np.clip(a, 0, 1)
     s = a * a * (3 - 2 * a)
-    a = a * 0.6 + s * 0.4
+    a = a * 0.78 + s * 0.22
     # (split tone: the darks sunk into indigo, the lights a cool white; warm colours kept, the copper must stay copper)
     luma = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     dark = (1 - luma) ** 3
@@ -101,7 +102,7 @@ def grade(im, f, fl, cut_pop):
     a[..., 2] = a[..., 2] * 1.02 + 0.01
     # (the vignette)
     d = ((xx - w / 2) / (w * 0.6)) ** 2 + ((yy - h / 2) / (h * 0.58)) ** 2
-    a *= (1 - 0.62 * np.clip(d, 0, 1) ** 1.3)[..., None]
+    a *= (1 - 0.5 * np.clip(d, 0, 1) ** 1.4)[..., None]
     a = np.clip(a, 0, 1)
     # (the colours parting at the edges, more as the light hits: red pushed out, blue pulled in)
     c = 0.0025 + 0.006 * fl

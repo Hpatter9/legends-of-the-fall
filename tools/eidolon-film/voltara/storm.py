@@ -121,7 +121,7 @@ class Bolt:
             self.forks.append(s)
         # (its light lights the scene but not the air: a strike's glow in the air is the finish's (post.py); a light this strong in the
         #  froxels of EEVEE's fog shows as blocks)
-        self.light = light(name + '_light', loc=tuple(self.a.lerp(self.b, light_at)), energy=0, colour=colour, radius=1.5, shadow=energy >= 20000, volume=0.0)
+        self.light = light(name + '_light', loc=tuple(self.a.lerp(self.b, light_at)), energy=0, colour=colour, radius=1.5, shadow=energy >= 50000, volume=0.0)
         self.energy, self.light_at = energy, light_at
         self.seed = None
         self.shape(seed)
@@ -554,15 +554,16 @@ def glass_mat(name, tint=(0.75, 0.82, 1.0)):
     m = new_mat(name, blended=True)
     nt = m.node_tree
     p = nt.nodes['Principled BSDF']
-    p.inputs['Base Color'].default_value = (*tint, 1)
+    # (dark in itself, so the glass shows as its highlights and its edges, not as a milky body)
+    p.inputs['Base Color'].default_value = (tint[0] * 0.08, tint[1] * 0.08, tint[2] * 0.1, 1)
     p.inputs['Roughness'].default_value = 0.03
     p.inputs['Specular IOR Level'].default_value = 1.0
     p.inputs['IOR'].default_value = 1.5
     lw = nt.nodes.new('ShaderNodeLayerWeight')
-    lw.inputs['Blend'].default_value = 0.35
+    lw.inputs['Blend'].default_value = 0.25
     r = nt.nodes.new('ShaderNodeMapRange')
-    r.inputs['To Min'].default_value = 0.06
-    r.inputs['To Max'].default_value = 0.75
+    r.inputs['To Min'].default_value = 0.03
+    r.inputs['To Max'].default_value = 0.55
     nt.links.new(lw.outputs['Facing'], r.inputs['Value'])
     nt.links.new(r.outputs['Result'], p.inputs['Alpha'])
     m.use_backface_culling = True
@@ -590,7 +591,7 @@ def storm_mat(name, seed=0.0):
     ramp.color_ramp.elements[0].position = 0.45
     ramp.color_ramp.elements[0].color = (0.005, 0.006, 0.03, 1)
     ramp.color_ramp.elements[1].position = 0.78
-    ramp.color_ramp.elements[1].color = (0.12, 0.25, 1.0, 1)
+    ramp.color_ramp.elements[1].color = (0.08, 0.18, 0.9, 1)
     nt.links.new(n.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
     nt.links.new(ramp.outputs['Color'], p.inputs['Emission Color'])
@@ -710,7 +711,7 @@ class StormGlass:
         for i, b in enumerate(self.arcs):
             on = (hash1(int(t * 9) + i * 5, self.seed) > 0.55 - 0.3 * k)
             b.set((0.6 + 0.4 * k) if on else 0.0, seed=bolt_seed(t, 18, i * 7))
-        self.inner.data.energy = (10 + 40 * k) * (0.8 + 0.4 * wobble(t, self.seed, 3))
+        self.inner.data.energy = (4 + 14 * k) * (0.8 + 0.4 * wobble(t, self.seed, 3))
 
     def uncork(self, c, spin=0.0):
         self.cork.location = self.cork_home + Vector((0.05 * c, -0.02 * c, 1.6 * self.h * c))
