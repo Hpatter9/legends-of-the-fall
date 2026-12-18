@@ -182,7 +182,10 @@ def corridor(chamberlain=True, door_open=None):
     box('wallL', (0.4, CORRIDOR_END + 8, 8), (-2.7, CORRIDOR_END / 2, 4), wall)
     box('wallR', (0.4, CORRIDOR_END + 8, 8), (2.7, CORRIDOR_END / 2, 4), wall)
     box('ceil', (6, CORRIDOR_END + 8, 0.4), (0, CORRIDOR_END / 2, 7.2), wall)
-    box('endwall', (6, 0.4, 8), (0, CORRIDOR_END + 0.4, 4), wall)
+    # (the end wall in three pieces round the last door's opening, 3.2 wide and 3.6 tall, so the room behind it can be seen once it opens)
+    box('endwallL', (1.4, 0.4, 8), (-2.3, CORRIDOR_END + 0.4, 4), wall)
+    box('endwallR', (1.4, 0.4, 8), (2.3, CORRIDOR_END + 0.4, 4), wall)
+    box('endwallT', (3.2, 0.4, 4.4), (0, CORRIDOR_END + 0.4, 5.8), wall)
     wood = None
     iron = worn_metal('iron', (0.06, 0.058, 0.055), rough=0.55, grime=0.6)
     from kit import plank_mat
@@ -207,9 +210,11 @@ def corridor(chamberlain=True, door_open=None):
     rest.scale = (1, -1, 1)
     door_frame('lastF', 3.2, 3.6, frame, (0, CORRIDOR_END + 0.1, 0))
     leak = glow_mat('leak', (0.6, 0.2, 1.0), 6.0)
+    leaks = []
     for i, (sz, loc) in enumerate([((3.2, 0.05, 0.03), (0, CORRIDOR_END + 0.12, 0.02)), ((0.03, 0.05, 3.5), (-1.62, CORRIDOR_END + 0.12, 1.8)), ((0.03, 0.05, 3.5), (1.62, CORRIDOR_END + 0.12, 1.8)), ((0.025, 0.05, 3.5), (0, CORRIDOR_END + 0.12, 1.8))]):
         s = box(f'leak{i}', sz, loc, leak)
         s.visible_shadow = False
+        leaks.append(s)
     # (the moon through the high windows on the left: cold shafts slanting down across the floor)
     moons = [light(f'moon{i}', kind='SPOT', loc=(-2.3, y, 6.6), energy=5000, colour=(0.55, 0.65, 1.0), spot=20, look=(1.4, y + 1.5, 0), radius=0.25) for i, y in enumerate(range(1, int(CORRIDOR_END) - 2, 5))]
     # (a cold fill from the vault, so the doors and the dust read between the shafts)
@@ -223,7 +228,7 @@ def corridor(chamberlain=True, door_open=None):
     ch = None
     if chamberlain:
         ch = figure('chamberlain', 'chamberlain', 3.0, (1.25, CORRIDOR_END - 1.6, 0.0), emit=0.1, face=math.radians(-10))
-    return dict(last=last, rest=rest, leak=leak, moons=moons, sconces=sconces, chamberlain=ch)
+    return dict(last=last, rest=rest, leak=leak, leaks=leaks, moons=moons, sconces=sconces, chamberlain=ch)
 
 
 def wing(t, sc):
@@ -282,17 +287,21 @@ def letter_shot(t, sc):
     c = corridor(chamberlain=False)
     pm = stone('plinth', (0.06, 0.055, 0.06), rough=0.6, bump=0.4)
     box('room', (8, 0.3, 8), (0, CORRIDOR_END + 6.5, 4), pm)
+    box('roomL', (0.3, 6.5, 8), (-3.0, CORRIDOR_END + 3.4, 4), pm)
+    box('roomR', (0.3, 6.5, 8), (3.0, CORRIDOR_END + 3.4, 4), pm)
+    box('roomT', (6.5, 6.5, 0.3), (0, CORRIDOR_END + 3.4, 6.0), pm)
     floor('roomfloor', stone('rf', (0.03, 0.025, 0.035), rough=0.3, bump=0.2), w=8, d=6, y=CORRIDOR_END + 3.5, z=0.01)
     Y = CORRIDOR_END + 3.0
     box('plinth', (0.9, 0.7, 1.0), (0, Y, 0.5), pm)
     box('plinthTop', (1.05, 0.85, 0.08), (0, Y, 1.04), pm)
     from kit import cushion_top
-    cu = cushion('cushion', velvet_mat('velvet'), w=0.8, d=0.62, h=0.14)
+    cu = cushion('cushion', velvet_mat('velvet'), w=0.72, d=0.56, h=0.12)
     cu.location = (0, Y, 1.08)
-    let = letter('letter', w=0.5, h=0.34)
-    let.location = (0, Y - 0.02, 1.08 + cushion_top(0.14) - 0.02)
+    let = letter('letter', w=0.36, h=0.25)
+    let.location = (0, Y - 0.02, 1.08 + cushion_top(0.12) - 0.03)
     let.rotation_euler = (0, 0, math.radians(8))
-    glow = light('within', loc=(0, Y + 1.2, 3.2), energy=0, colour=(0.6, 0.25, 1.0), radius=0.5)
+    glow = light('within', loc=(0, Y + 1.6, 3.0), energy=0, colour=(0.6, 0.25, 1.0), radius=0.6)
+    rimL = light('rimL', loc=(-1.6, Y + 1.0, 1.8), energy=0, colour=(0.55, 0.2, 1.0), radius=0.3)
     key = light('key', kind='SPOT', loc=(0.4, Y - 1.2, 3.4), energy=0, colour=(1.0, 0.88, 0.75), spot=25, look=(0, Y, 1.3), radius=0.1)
     motes = Embers('motes', 60, (-1.5, Y - 2, 0.5), (1.5, Y + 1, 3.5), size=0.008, colour=(0.85, 0.7, 1.0), strength=7, speed=0.08, seed=23)
     cam = camera(lens=26, fstop=2.0, focus=5)
@@ -302,11 +311,14 @@ def letter_shot(t, sc):
         c['last'].rotation_euler.z = math.radians(100) * op
         c['rest'].rotation_euler.z = math.pi - math.radians(100) * op
         k = ease(seg(t, 0.6, 4.5))
-        aim(cam, lerpv((0, CORRIDOR_END - 4.5, 1.5), (0.3, Y - 1.5, 1.8), k), lerpv((0, CORRIDOR_END + 2, 1.6), (0, Y, 1.3), k))
+        aim(cam, lerpv((0, CORRIDOR_END - 4.5, 1.6), (0.25, Y - 1.45, 1.75), k), lerpv((0, CORRIDOR_END + 2, 1.6), (0, Y, 1.25), k))
         cam.data.dof.focus_distance = max(0.5, (cam.location - let.location).length)
-        glow.data.energy = 600 * op
-        key.data.energy = 500 * ease(seg(t, 1.0, 3.0))
+        glow.data.energy = 900 * op
+        rimL.data.energy = 300 * op
+        key.data.energy = 900 * ease(seg(t, 1.0, 3.0))
         set_glow(c['leak'], 6.0 * (1 - op))
+        for o in c['leaks']:
+            o.hide_render = op > 0.04
         for i, f in enumerate(c['sconces']):
             f.update(t + i)
         motes.update(t, density=0.3 + 0.7 * op)
