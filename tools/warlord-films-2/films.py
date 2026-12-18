@@ -473,7 +473,7 @@ def tremor(t, sc):
     stones = [rock(f'st{i}', (x, y, 0.05), r=r, mat=rmat, seed=i + 3, squash=(1, 1, 0.6)) for i, (x, y, r) in
               enumerate([(-1.7, 1.8, 0.45), (1.6, 2.4, 0.38), (-0.9, 3.9, 0.3), (1.0, 4.2, 0.5), (0.2, 0.3, 0.16), (-0.5, 0.6, 0.1), (0.6, 0.8, 0.12)])]
     base = [s.location.z for s in stones]
-    fire = quiet(Fire('camp', (0.6, 8.0, 0), w=1.6, h=2.6, cards=3, energy=900, seed=4.0, strength=2.6))[0]
+    fire = quiet(Fire('camp', (0.6, 8.0, 0), w=1.6, h=2.6, cards=3, energy=380, seed=4.0, strength=2.6))[0]
     fire.light.data.shadow_soft_size = 0.15
     light('moon', 'SUN', energy=0.8, colour=NIGHT, loc=(0, 0, 30), look=(6, 30, 0))
     snow_m = glow_mat('puffm', (0.8, 0.85, 0.95), 0.6)
@@ -494,7 +494,7 @@ def tremor(t, sc):
         for st, z0 in zip(stones, base):
             jump = power * 0.08 * max(0.0, math.sin(min(dt, 0.35) / 0.35 * math.pi)) if dt < 0.35 else 0
             st.location.z = z0 + jump
-        tick_water(pool.data.materials[0], t, ring_at=(0.0, 0.0), ring_k=dt * 1.3 if past else 0, ring_a=0.06 * power * math.exp(-dt * 1.2) if past else 0)
+        tick_water(pool.data.materials[0], t, ring_at=(0.0, 0.0), ring_k=dt * 1.3 if past else 0, ring_a=0.3 * power * math.exp(-dt * 1.2) if past else 0)
         for p in puffs:
             p.update(t, [s_ for s_, pw in zip(STEPS, POWER) if pw >= 0.6])
         fire.update(t, rise=1.8)

@@ -1,5 +1,6 @@
-"""WARLORD-FILMS-2: EIDOLON-FILM's finish (`tools/eidolon-film/post.py`), copied with three changes: this folder's words and sound
-(`script.py`), each film's own cast laid over the grade (`grade`), and the H.264 MP4 only (the director's ask).
+"""WARLORD-FILMS-2: EIDOLON-FILM's finish (`tools/eidolon-film/post.py`), copied with four changes: this folder's words and sound
+(`script.py`), each film's own cast laid over the grade (`grade`), a dark band behind a name as the lines have, and the H.264 MP4 only
+(the director's ask).
 
 EIDOLON-FILM: finishes a film from its rendered frames (film.py): a grade (a glow round everything bright, a filmic curve, a vignette,
 a fine grain), a short dip through black at each cut, a fade in and out, the captions laid in the game's own faces, then the sound (the
@@ -124,6 +125,12 @@ def caption_layer(w, h, kind, text, small, k):
         while small_size > 14 * s and sum(d.textlength(c, font=fs) for c in small.upper()) + 8 * s * (len(small) - 1) > w * SAFE:
             small_size -= 2 * s
             fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
+        # (WARLORD-FILMS-2: a soft dark band behind the name, as the lines have, so it reads over snow or a bright floor)
+        band = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(band).rectangle([0, y - 70 * s, w, y + 115 * s], fill=140)
+        shade = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        shade.putalpha(band.filter(ImageFilter.GaussianBlur(30 * s)))
+        layer.alpha_composite(shade)
         spaced(d, (w / 2, y), text.upper(), f, ink + (255,), 10 * s, shadow=(0, 4 * s, (0, 0, 0, 170)))
         spaced(d, (w / 2, y + 74 * s), small.upper(), fs, gold + (235,), 8 * s, shadow=(0, 2 * s, (0, 0, 0, 160)))
     else:

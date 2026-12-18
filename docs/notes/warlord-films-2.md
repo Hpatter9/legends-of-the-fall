@@ -12,9 +12,9 @@ sheet of six stills each (`<film>-sheet.jpg`).
 
 | Film | Warlord | Length | MP4 | Contact sheet | Render (CPU) |
 | --- | --- | --- | --- | --- | --- |
-| [wildwood-warlord](../samples/warlord-films-2/wildwood-warlord.mp4) | the Grove Spearlord (`forestBoss3`) | 14.5 s | @WW_MB@ MB | [sheet](../samples/warlord-films-2/wildwood-warlord-sheet.jpg) | @WW_T@ |
-| [labyrinth-warlord](../samples/warlord-films-2/labyrinth-warlord.mp4) | the Minotaur Champion (`minotaurChampion`) | 15 s | @LB_MB@ MB | [sheet](../samples/warlord-films-2/labyrinth-warlord-sheet.jpg) | @LB_T@ |
-| [ogres-warlord](../samples/warlord-films-2/ogres-warlord.mp4) | the Horned Ogre (`hornedOgre`) | 14 s | @OG_MB@ MB | [sheet](../samples/warlord-films-2/ogres-warlord-sheet.jpg) | @OG_T@ |
+| [wildwood-warlord](../samples/warlord-films-2/wildwood-warlord.mp4) | the Grove Spearlord (`forestBoss3`) | 14.5 s | 2.53 MB | [sheet](../samples/warlord-films-2/wildwood-warlord-sheet.jpg) | about 55 min (348 frames) |
+| [labyrinth-warlord](../samples/warlord-films-2/labyrinth-warlord.mp4) | the Minotaur Champion (`minotaurChampion`) | 15 s | 2.34 MB | [sheet](../samples/warlord-films-2/labyrinth-warlord-sheet.jpg) | 53 min (360 frames) |
+| [ogres-warlord](../samples/warlord-films-2/ogres-warlord.mp4) | the Horned Ogre (`hornedOgre`) | 14 s | 2.23 MB | [sheet](../samples/warlord-films-2/ogres-warlord-sheet.jpg) | 45 min (336 frames) |
 
 The words are the game's own: the boss's name, its title (`src/render/bossTitles.ts`) and its line (`src/bossWords.ts`), with one line of
 our own a film. Each film has its own music: the Wildwood `opening` (the music box and drone), the Labyrinth `villain`, the Ogre Clans
@@ -94,7 +94,14 @@ short). EIDOLON-FILM's kit (`tools/eidolon-film/stage.py`) is used as it is and 
   `make.sh` renders in chunks of sixty frames a process and makes the contact sheet with the kit's `sheet.py`.
 
 Rendered with EEVEE on this machine's CPU through lavapipe at 4 samples a pixel, 720 x 1280: about 7 to 11 s a frame (the ray-traced
-reflections on the water and the wet stone cost the most), a film in about an hour.
+reflections on the water and the wet stone cost the most), a film in 45 to 55 minutes, and the finish (grade, captions, sound, the MP4)
+2.5 minutes a film. The three are 7.1 MB together. Each was looked at in its frames and contact sheet and reworked where it read poorly:
+the Wildwood's roots and gate were relit (they were lost in the dark), the Ogre Clans' pool shot relit (its snow blew out) with deeper
+ripples, and the finish gives a boss's name the dark band a line has (it washed out over the snow).
+
+Known soft spots: the pool reflects the fire's glint but not its flames (EEVEE's screen-space reflections); the first Ogre Clans shot
+shows a thin dark strip above the painting's top edge; the Labyrinth's meander is plain bars of gold. Each would want a re-render of its
+shot, not a change of the film.
 
 ### What should go back into the kit
 
