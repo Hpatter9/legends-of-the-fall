@@ -56,11 +56,11 @@ def _feather_png():
     return p
 
 
-def feather_mat(base=(0.03, 0.03, 0.036), sheen=0.8, shade=2.6):
+def feather_mat(base=(0.03, 0.03, 0.036), sheen=0.8, shade=2.6, tag=''):
     """Black feathers from the drawn feather: its grey darkening a near-black, its alpha cut hard (a feather is there or not, so the cards
     sort as solid things and leave no speckle at a few samples a pixel), a little glossy, a blue-violet sheen in the coat."""
     # (one a shot: looked up by name, as each shot starts from an empty scene)
-    name = 'feather-%.3f-%.3f-%.3f-%.2f-%.2f' % (*base, sheen, shade)
+    name = 'feather-%.3f-%.3f-%.3f-%.2f-%.2f%s' % (*base, sheen, shade, tag)
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     m = new_mat(name)
@@ -73,7 +73,9 @@ def feather_mat(base=(0.03, 0.03, 0.036), sheen=0.8, shade=2.6):
     mul.data_type = 'RGBA'
     mul.blend_type = 'MULTIPLY'
     mul.inputs['Factor'].default_value = 1.0
+    mul.name = 'shade'
     mul.inputs['B'].default_value = (*[c * shade for c in base], 1)
+    m['base'], m['sheen'], m['shade'] = base, sheen, shade
     nt.links.new(img.outputs['Color'], mul.inputs['A'])
     nt.links.new(mul.outputs['Result'], p.inputs['Base Color'])
     cut = nt.nodes.new('ShaderNodeMath')
@@ -122,7 +124,7 @@ class Feather:
         self.root, self.angle, self.length, self.width, self.z, self.side = Vector((*root, 0)), angle, length, width, z, side
         self.shape(0.0, 0.0)
 
-    def shape(self, bend, spread):
+    def shape(self, bend, spread, widen=1.0):
         a = self.angle + spread
         # (along: trailing back (-x) at angle 0, out along the wing (+y on the right, -y on the left) at a quarter turn)
         d = Vector((-math.cos(a), math.sin(a) * self.side, 0.0))
@@ -130,7 +132,7 @@ class Feather:
         co = []
         for r in range(self.ROWS + 1):
             s = r / self.ROWS
-            w = self.width * 0.5
+            w = self.width * 0.5 * widen
             lift = bend * s * s
             for c in (-1, 1):
                 p = self.root + d * (self.length * s) + n * (w * c)
@@ -193,16 +195,25 @@ def contour(name, parent, mat):
 class FeatherRaven:
     """A raven of feathers, `size` times its own, placed and beating as the kit's `Raven`."""
 
-    def __init__(self, name, size=1.0, mat=None, rate=2.6, phase=0.0):
+    def __init__(self, name, size=1.0, mat=None, rate=2.6, phase=0.0, own=False):
         mat = mat or raven_mat(name + '_m')
-        fm = feather_mat()
+        # (`own`: materials of its own, so `far` can turn this raven matte black as it flies off without touching the others)
+        tag = '-' + name if own else ''
+        if own:
+            mat = mat.copy()
+            mat.name = name + '_body_m'
+        fm = feather_mat(tag=tag)
+        self.mats = [mat]
+        self.widen = 1.0
         self.root = link(bpy.data.objects.new(name, None))
         self.root.scale = (size, size, size)
         body = _body(name + '_body', mat)
         body.parent = self.root
         body.visible_shadow = True
         # (the body's feathers darker and less glossy than the wings', or the rows of them read as stripes)
-        coat = contour(name + '_coat', self.root, feather_mat(sheen=0.3, shade=1.3))
+        cm = feather_mat(sheen=0.3, shade=1.3, tag=tag)
+        coat = contour(name + '_coat', self.root, cm)
+        self.mats += [fm, cm]
         self.parts = [body, coat]
         self.wings, self.long, self.primaries = [], [], []
         for side in (1, -1):
@@ -254,6 +265,22 @@ class FeatherRaven:
             coll.objects.link(ob)
         lamp.light_linking.receiver_collection = coll
 
+    def far(self, k):
+        """How far off this raven is, 0 near to 1 far (a raven made with `own`): far off, a raven is a black silhouette, so its sheen,
+        its shine and the feathers' grey all fade out, and its feathers widen so a wing reads as one dark shape and not as a skeleton of
+        cards with the sky between them."""
+        k = max(0.0, min(1.0, k))
+        for m in self.mats:
+            p = m.node_tree.nodes['Principled BSDF']
+            if 'sheen' in m:
+                p.inputs['Coat Weight'].default_value = m['sheen'] * (1 - k)
+                m.node_tree.nodes['shade'].inputs['B'].default_value = (*[c * m['shade'] * (1 - 0.75 * k) for c in m['base']], 1)
+            else:
+                p.inputs['Coat Weight'].default_value = 0.6 * (1 - k)
+            p.inputs['Specular IOR Level'].default_value = 0.85 * (1 - k)
+            p.inputs['Roughness'].default_value = 0.3 + 0.7 * k
+        self.widen = 1.0 + 0.7 * k
+
     def place(self, loc, heading, t, glide=0.0, bank=0.0, pitch=0.0):
         """At `loc`, flying along `heading` (a direction), its wings and feathers at time `t`."""
         d = Vector(heading).normalized()
@@ -274,6 +301,6 @@ class FeatherRaven:
         # later than the one before it out along the wing; the fingers spread on the upstroke and close on the down)
         for f, lag, flex, spread in self.long:
             down = -math.cos(ph - lag)
-            f.shape(flex * f.length * down * beat - 0.012 * glide, spread * (0.5 + 0.5 * s) * beat + spread * 0.6 * glide)
+            f.shape(flex * f.length * down * beat - 0.012 * glide, spread * (0.5 + 0.5 * s) * beat + spread * 0.6 * glide, self.widen)
         for f, k in self.tail:
-            f.shape(0.02 * math.sin(ph * 0.5 + k) * beat, math.radians(4) * k * (0.6 + glide))
+            f.shape(0.02 * math.sin(ph * 0.5 + k) * beat, math.radians(4) * k * (0.6 + glide), self.widen)

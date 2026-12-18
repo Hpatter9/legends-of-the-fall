@@ -129,6 +129,10 @@ and milky, so in the third pass:
   latest) and the primaries spread on the upstroke. The black has a blue-violet sheen, shown by a key light linked to the ravens alone
   (`lit_by`, Blender's light linking), so it does not wash the set: candle-warm on the war table, dawn-grey behind the camera over the
   lands, with the rims as before. The title's distant ravens keep the kit's raven.
+  Far off, the flock first read as pale grey skeletons, the sheen and the cards' edges catching the light at that size, so each raven
+  of the flock has materials of its own and `far(k)` fades it by its distance from the camera (full by 7 m): no coat, no shine, the
+  feathers' grey down to black, and its feather cards widened 70% so a wing is one dark shape. The far ones also glide more, bank,
+  and climb nose up, so the camera below sees their wings spread and not edge on.
 - **The finish:** the kit's `post.py` grew four optional keys in a film's script: `hard` (cuts with no dip), `flashes` (the
   lightning and the hits to white), `shimmer` (heat over the near fires) and `glow` (the glow scaled over a stretch). `FILM_SCRIPT`
   points it at the intro's script. A film that does not use them is finished as before. The sound is now padded with silence to the
