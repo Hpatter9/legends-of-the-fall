@@ -7,10 +7,10 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** The kinds of file that are art, sound or type (data such as an atlas's .json is not an asset). */
-export const ASSET_EXT = /\.(png|webp|jpe?g|gif|svg|avif|opus|ogg|mp3|wav|m4a|flac|woff2?|ttf|otf)$/i;
+export const ASSET_EXT = /\.(png|webp|jpe?g|gif|svg|avif|opus|ogg|mp3|wav|m4a|flac|woff2?|ttf|otf|mp4|webm)$/i;
 
 /** The folders whose every asset is listed (the build copies or bundles from them). */
-export const ASSET_ROOTS = ['src/art', 'src/sfx', 'src/audio'];
+export const ASSET_ROOTS = ['src/art', 'src/sfx', 'src/audio', 'src/films'];
 
 function walk(root, dir, out) {
   for (const e of readdirSync(join(root, dir), { withFileTypes: true })) {

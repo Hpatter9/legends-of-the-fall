@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.782.0',
+    date: '2026-12-17',
+    title: 'Askel\'s films',
+    notes: ['Askel\'s quest now has its own films: the Hearth Below, the Kennel Fires and the binding, rendered from the game\'s paintings.', 'Each plays before its card, with Skip; Reduce motion shows the card with a Watch button. The Pact Gallery can replay the binding.'],
+  },
+  {
     version: '0.781.0',
     date: '2026-12-17',
     title: 'The Dragon King returns',
