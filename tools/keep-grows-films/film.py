@@ -37,7 +37,7 @@ SPEC = {
     2: {'dust': 18, 'ravens': 0, 'motes': 0, 'orbit': 85, 'climb': 0.9},
     3: {'dust': 24, 'ravens': 3, 'motes': 0, 'orbit': 100, 'climb': 1.0},
     4: {'dust': 30, 'ravens': 5, 'motes': 40, 'orbit': 120, 'climb': 1.1},
-    5: {'dust': 36, 'ravens': 7, 'motes': 80, 'orbit': 150, 'climb': 1.25},
+    5: {'dust': 36, 'ravens': 7, 'motes': 80, 'orbit': 150, 'climb': 1.25, 'over': 1.1},
 }[N]
 # (the length and the cuts, shared with the words and the sound)
 SPEC['secs'], *SPEC['cuts'] = TIMES[N]
@@ -468,6 +468,9 @@ def frame(t):
         scaf_to(min(H_NEW + 2.5, max(H_OLD + 1.0, front + 1.5)))
         dist = lerp(1.5, 1.85, ease(k)) * TOP + 5
         z = lerp(max(20.0, 0.6 * TOP), (0.65 + 0.25 * climb) * TOP + 6, ease(k))
+        if SPEC.get('over'):
+            # (the full castle's buildings stand tall round the keep: the rise is seen from over them, its whole height clear)
+            z = lerp(SPEC['over'] * TOP, (SPEC['over'] + 0.2) * TOP, ease(k))
         look_z = clamp(front * 0.6, H_OLD * 0.45, TOP * 0.55)
         orbit(42 + sweep * 0.2 * ease(k), dist, z, look_z, 26)
         dust(t, 0.6 + 0.4 * climb * math.sin(math.pi * k), 1.0 if 0.05 < k < 0.95 else 0.0, front)
@@ -520,7 +523,8 @@ def main():
         if os.environ.get('RESUME') and os.path.exists(path):
             continue
         g = frame(f / FPS)
-        follow(RING, cam)
+        # (seen from high over the town the land's edge drops further below the eye: the horizon drops with it, so no sky shows between)
+        follow(RING, cam, drop=85.0 if SPEC.get('over') and CUT1 <= f / FPS < CUT2 else 60.0)
         json.dump(g, open(path[:-4] + '.json', 'w'))
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)

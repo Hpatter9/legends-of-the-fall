@@ -254,7 +254,7 @@ def horizon(ns, key='highlands', top=0.14, radius=650.0, height=230.0, base=0.0)
     return o
 
 
-def follow(ring, cam, far=600.0):
+def follow(ring, cam, far=600.0, drop=60.0):
     """The horizon ring's foot at the camera's eye level (a little under it, into the haze); hidden once the camera backs out past it."""
-    ring.location.z = cam.location.z - 60.0
+    ring.location.z = cam.location.z - drop
     ring.hide_render = Vector((cam.location.x, cam.location.y)).length > far
