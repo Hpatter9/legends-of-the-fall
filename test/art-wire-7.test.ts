@@ -30,8 +30,9 @@ test('the three gate buildings wear their own paintings, served by URL with the 
   assert.match(readFileSync('build.mjs', 'utf8'), /readdirSync\('src\/art\/castle-remake'\)[\s\S]{0,200}UI_FILES\.push\(`ui\/castle\/\$\{f\}`\)/);
 });
 
-test('the opening backdrop stands behind the first screens, the pixel gate gone; the dais under the summoned hero', () => {
+test('the opening backdrop stands behind the first screens, the pixel gate gone', () => {
   for (const f of ['src/titleBeat.ts', 'src/kingPick.ts', 'src/starter.ts']) assert.match(readFileSync(f, 'utf8'), /art\/first-hour\/opening-backdrop\.webp/, f);
   assert.ok(!existsSync('src/art/release/starter-backdrop.webp'));
-  assert.match(readFileSync('src/summonTarot.ts', 'utf8'), /art\/first-hour\/summon-dais\.webp/);
+  // (RAVENS 2b: the summoning's dais went with the summoner's chamber; a hero who answers arrives at the overlook)
+  assert.ok(!existsSync('src/art/first-hour/summon-dais.webp'));
 });

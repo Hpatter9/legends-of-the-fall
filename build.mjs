@@ -47,6 +47,9 @@ for (const d of kingArtDirs)
 // (LONG-ROAD 2: the owner's paintings for the road's map, cut by tools/long-road/pack.py into src/art/long-road/<name>.webp; each found is
 //  served as ui/long-road/<name>.webp and cached, and the map draws it in place of its stand-in (`roadMapRules.ts` `artUrl`))
 const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
+// (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|part|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
+// page is told which are in (`__FILMS__`, `eidolonFilmRules.ts`), so a chain's films are added by adding its files)
+const FILMS = existsSync('src/films') ? readdirSync('src/films').filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4)).sort() : [];
 const options = {
   entryPoints: ['src/main.ts'],
   outfile: `${out}/game.js`,
@@ -64,7 +67,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __FILMS__: JSON.stringify(FILMS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -278,6 +281,12 @@ for (const f of readdirSync('src/sfx').filter((f) => f.endsWith('.opus'))) {
   copyFileSync(`src/sfx/${f}`, `${out}/sfx/${f}`);
   AUDIO_FILES.push(`sfx/${f}`);
 }
+// (EIDOLON-FILM-WIRE: the chains' films, served as films/<name>.mp4 and cached with the rest, so they play offline)
+if (FILMS.length) mkdirSync(`${out}/films`, { recursive: true });
+for (const f of FILMS) {
+  copyFileSync(`src/films/${f}.mp4`, `${out}/films/${f}.mp4`);
+  AUDIO_FILES.push(`films/${f}.mp4`);
+}
 // (CC0-SOUNDS: the recorded cues, cut by tools/cc0-sounds/ into src/sfx/cues/*.opus, served as sfx/cues/<name>.opus and cached with the
 // rest; `cueBank.ts` loads them, and each cue's synthesised voice stands in for any file that cannot load or decode)
 mkdirSync(`${out}/sfx/cues`, { recursive: true });
@@ -347,14 +356,6 @@ mkdirSync(`${out}/fx/blender`, { recursive: true });
 for (const f of readdirSync('src/art/fx/blender').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/fx/blender/${f}`, `${out}/fx/blender/${f}`);
   BLENDER_FX_FILES.push(`fx/blender/${f}`);
-}
-// (SUMMON-SHOW: the summoning's show, rendered in Blender (tools/blender-fx/summon/), loads by URL as the sanctum opens; the service worker
-// keeps it for offline play)
-const SUMMON_FX_FILES = [];
-mkdirSync(`${out}/fx/summon`, { recursive: true });
-for (const f of readdirSync('src/art/fx/summon').filter((f) => f.endsWith('.webp'))) {
-  copyFileSync(`src/art/fx/summon/${f}`, `${out}/fx/summon/${f}`);
-  SUMMON_FX_FILES.push(`fx/summon/${f}`);
 }
 // (BATTLE-VISTA: each land's painting of the view below the battlefield (tools/battle-vista/pack.py) loads by URL as its land's fight is
 // shown; the service worker keeps them for offline play. A land without one shows the stand-in, drawn in CSS)
@@ -482,7 +483,7 @@ writeFileSync(
 const writeServiceWorker = () => writeFileSync(
   `${out}/sw.js`,
   `const CACHE = 'legends-${version}';
-const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${SUMMON_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
+const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
 const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
 // (IPHONE-MEMORY: a browser tab that is not installed keeps only the shell up front, and the rest as the game fetches it, up to RUNTIME_CAP
 // files; the whole game is kept for offline play once the page has said it is installed (opened from the Home Screen, or an installed
