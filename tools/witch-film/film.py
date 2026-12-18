@@ -210,7 +210,7 @@ class Leaves(Embers):
     """Leaves torn off and blown across the shot: the shared embers' paths, flattened and tumbling, driven sideways by `gust`."""
 
     def __init__(self, name, n, lo, hi, seed=0):
-        super().__init__(name, n, lo, hi, size=0.09, colour=(0.45, 0.3, 0.08), strength=0.8, speed=0.7, seed=seed)
+        super().__init__(name, n, lo, hi, size=0.06, colour=(0.28, 0.2, 0.07), strength=0.25, speed=0.7, seed=seed)
 
     def update(self, t, gust=0.0, density=1.0):
         span = self.hi - self.lo
@@ -235,8 +235,9 @@ class Leaves(Embers):
 
 WOOD_EYE = (0.0, 0.0, 0.0)
 # (laid on the trunks as the painting has them: the great oak at the right, the trees at the left; a line on the path's far bend)
-NOTES = [('notes-0', 2.4, (-2.1, 9.6, 0.5), 0.35, 0.3), ('notes-1', 2.6, (1.5, 8.0, 1.3), -0.4, 1.1), ('notes-2', 1.9, (0.2, 15.0, 0.2), 0.0, 1.9),
-         ('notes-3', 2.2, (1.4, 7.4, -0.8), -0.3, 2.7)]
+# (none in the middle band, where the title is)
+NOTES = [('notes-0', 2.2, (-1.7, 9.6, 2.7), 0.35, 0.3), ('notes-1', 2.2, (1.2, 8.0, -1.7), -0.4, 1.1), ('notes-2', 1.7, (-0.4, 15.0, -2.4), 0.0, 1.9),
+         ('notes-3', 2.0, (1.3, 7.6, 2.0), -0.3, 2.7)]
 
 
 def wood(t, sc):
@@ -276,9 +277,9 @@ def witch(t, sc):
     """Winter 2 (6 s): the Witch in the wood with her annotated book. She stands on the snow among the trunks, the wood soft behind her;
     her book glows ice-blue, motes of frost lift off its pages and lines of her handwriting rise out of it and drift away into the trees.
     The camera eases in and round her a little. Her words, with her face."""
-    winter(fog=0.01)
+    winter(fog=0.0)
     relief('wood', 'witch-wood', (0, -2.0, 0.0), lens=28, cover=1.3, emit=0.7, tint=(0.8, 0.9, 1.12), depth=wood_depth, scale=1.2)
-    snow_ground('ground', 9, 7, (0, 4.6, -1.8))
+    snow_ground('ground', 9, 7, (0, 4.6, -1.8), colour=(0.42, 0.5, 0.64))
     fig = witch_figure(3.4, (0.0, 4.2, -1.8))
     moon(energy=2.8, loc=(10, -6, 16))
     book_at = fig.at(0.79, 0.32)
@@ -319,12 +320,12 @@ def reader(t, sc):
     """Winter 3 (6 s): the wood takes offence. Low between the trunks the mist thickens and the wood creaks; the Witch's notes on the bark
     are torn off on a gust, leaves with them; and out of the dark the Last Reader rises to his height, his staff's lamp and his eyes
     catching, the book at his belt. A hit as he is lit; the camera low, pushing in, shaken. His name, then his line."""
-    winter(fog=0.014, colour=(0.004, 0.007, 0.012))
-    relief('wood', 'witch-wood', (0, -2.0, 0.0), lens=28, cover=1.3, emit=0.25, tint=(0.6, 0.75, 1.0), depth=wood_depth, scale=1.2)
+    winter(fog=0.0, colour=(0.004, 0.007, 0.012))
+    relief('wood', 'witch-wood', (0, -2.0, 0.0), lens=28, cover=1.3, emit=0.5, tint=(0.6, 0.78, 1.0), depth=wood_depth, scale=1.2)
     snow_ground('ground', 10, 7, (0, 5.0, -1.8), colour=(0.45, 0.52, 0.65))
     rd = Figure('reader', 'reader', 4.6, (0.2, 5.5, -1.8), emit=0.15, tint=(0.9, 0.95, 1.0), mask=cloth_mask('reader', hues=((30, 75, 60, 40),), blur=0.05),
                 pin=0.2, amp=0.06, wind=1.0, rate=0.5, breath=0.004)
-    moon(energy=1.6, loc=(-10, -4, 14))
+    moon(energy=2.2, loc=(-10, -4, 14))
     # (the light that finds him: green from below and the side, as the wood's own; the lamp on his staff)
     up = light('uplight', kind='AREA', loc=(0.2, 3.6, -1.5), energy=0, colour=(0.45, 1.0, 0.45), size=2.5, look=(0.2, 5.5, 1.2))
     lamp_at = rd.at(0.79, 0.08)
@@ -347,7 +348,7 @@ def reader(t, sc):
         # (he rises out of the mist as it parts)
         rd.ob.location.z = -1.8 - 1.6 * (1 - ease(seg(t, 0.4, READER_HIT + 0.2)))
         rd.update(t, gust=0.5 + 1.5 * hit)
-        set_emit(rd.mat, 0.08 + 0.4 * hit)
+        set_emit(rd.mat, 0.16 + 0.3 * hit)
         up.data.energy = 900 * hit * (0.85 + 0.15 * wobble(t, 4, 3))
         lamp.data.energy = 120 * hit * (0.8 + 0.2 * wobble(t, 9, 6))
         lamp.location = (rd.at(0.79, 0.08).x, rd.at(0.79, 0.08).y - 0.3, rd.at(0.79, 0.08).z)
@@ -396,7 +397,7 @@ def closed(t, sc):
 def study(t, sc):
     """Joins 2 (5 s): the Witch, close. Her book open and glowing in her hand, frost motes rising, her cape stirring; the camera eases in
     on her face as she decides on the keep."""
-    winter(fog=0.008, colour=(0.01, 0.014, 0.024))
+    winter(fog=0.0, colour=(0.01, 0.014, 0.024))
     relief('wood', 'witch-wood', (0, -2.0, 0.0), lens=28, cover=1.3, emit=0.45, tint=(0.8, 0.88, 1.1), depth=wood_depth, scale=1.2)
     fig = witch_figure(3.4, (0.0, 4.2, -1.8), emit=0.5)
     moon(energy=2.4, loc=(10, -6, 14), colour=(0.8, 0.85, 1.0))
@@ -436,7 +437,7 @@ def banner(t, sc):
 
     def at(t):
         k = glide(t, 5.5)
-        aim(cam, lerpv((1.3, 5.2, -5.6), (0.6, -6.0, 1.5), k), lerpv((1.6, 10.0, -5.6), (2.2, 14, 3.5), k))
+        aim(cam, lerpv((1.3, 5.2, -5.6), (0.8, -0.5, -3.4), k), lerpv((1.6, 10.0, -5.6), (2.0, 12, -3.2), k))
         cam.data.dof.focus_distance = (Vector(cam.location) - Vector((1.6, 10.0, -5.4))).length
         fig.update(t, gust=0.6)
         near.update(t)

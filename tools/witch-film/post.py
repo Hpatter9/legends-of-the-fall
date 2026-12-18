@@ -24,6 +24,10 @@ FPS = 24
 FILM, FRAMES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 spec = FILMS[FILM]
 
+# (the words kept inside what a narrow phone shows: the films fill the screen, so a 360 x 780 phone loses about a tenth of the width at
+# each side; everything is laid within the middle three quarters)
+SAFE_W = 0.74
+SAFE_X = 62
 ICE = (232, 242, 255)
 PALE = (166, 204, 240)
 GLOW = (110, 170, 255)
@@ -276,7 +280,7 @@ def caption_layer(w, h, cap, t):
         y = h * 0.40 + sink
         size = 50 * s
         f = ImageFont.truetype(DISPLAY_LIGHT, int(size))
-        while size > 20 * s and spaced_width(d, text.upper(), f, 12 * s) > w * 0.84:
+        while size > 20 * s and spaced_width(d, text.upper(), f, 12 * s) > w * SAFE_W:
             size -= 2 * s
             f = ImageFont.truetype(DISPLAY_LIGHT, int(size))
         words = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -307,7 +311,7 @@ def caption_layer(w, h, cap, t):
         y = h * 0.76 + sink
         size = 112 * s
         f = ImageFont.truetype(DISPLAY, int(size))
-        while size > 30 * s and spaced_width(d, text.upper(), f, 22 * s) > w * 0.84:
+        while size > 30 * s and spaced_width(d, text.upper(), f, 22 * s) > w * SAFE_W:
             size -= 4 * s
             f = ImageFont.truetype(DISPLAY, int(size))
         words = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -329,7 +333,7 @@ def caption_layer(w, h, cap, t):
         words = Image.fromarray(arr.astype(np.uint8), 'RGBA')
         small_size = 26 * s
         fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
-        while small_size > 14 * s and spaced_width(wd, small.upper(), fs, 8 * s) > w * 0.84:
+        while small_size > 14 * s and spaced_width(wd, small.upper(), fs, 8 * s) > w * SAFE_W:
             small_size -= 2 * s
             fs = ImageFont.truetype(DISPLAY_LIGHT, int(small_size))
         ks = clamp((age - 0.5) / 0.8)
@@ -338,11 +342,11 @@ def caption_layer(w, h, cap, t):
         layer.alpha_composite(iced(words, 14 * s, GLOW, 1.8))
     elif kind == 'quote':
         y = h * 0.80 + sink
-        f = ImageFont.truetype(BOOK, int(36 * s))
-        size = int(112 * s)
+        f = ImageFont.truetype(BOOK, int(34 * s))
+        size = int(104 * s)
         md = medallion(who, size)
-        textx = 40 * s + md.size[0] - size * 0.15
-        lines = wrap(d, f'\u201c{text}\u201d', f, w - textx - 36 * s)
+        textx = SAFE_X * s + 40 * s + md.size[0] - size * 0.15
+        lines = wrap(d, f'\u201c{text}\u201d', f, w - textx - SAFE_X * s - 30 * s)
         lh = 44 * s
         top = y - len(lines) * lh / 2
         layer.alpha_composite(band(w, h, top - 70 * s, top + len(lines) * lh + 70 * s, s))
@@ -354,11 +358,11 @@ def caption_layer(w, h, cap, t):
         wd.text((textx, top + len(lines) * lh + 18 * s), small.upper(), font=fs, fill=PALE + (220,), anchor='lm')
         layer.alpha_composite(iced(words, 6 * s, GLOW, 1.0))
         my = int(top + len(lines) * lh / 2 + 8 * s - md.size[1] / 2)
-        layer.alpha_composite(md, (int(28 * s - size * 0.25 + 12 * s), my))
+        layer.alpha_composite(md, (int(SAFE_X * s + 28 * s - size * 0.25 + 12 * s), my))
     else:
         y = h * 0.80 + sink
         f = ImageFont.truetype(BOOK, int(40 * s))
-        lines = wrap(d, text, f, w * 0.8)
+        lines = wrap(d, text, f, w * SAFE_W)
         lh = 50 * s
         top = y - len(lines) * lh / 2
         layer.alpha_composite(band(w, h, top - 60 * s, top + len(lines) * lh + 60 * s, s))
