@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.789.0',
+    date: '2026-12-18',
+    title: 'Nivra\'s films',
+    notes: ['Nivra\'s chain opens with a film: the road in snow, and something coiled beneath the frozen mere.', 'The Glass Mere trial plays its film: the ice breaks, she rises, and asks if you have the nerve.', 'Binding the Rime Wyrm plays her film: frost runs out from the altar, the braziers gutter blue, and she wakes for the keep.', 'Every Eidolon\'s chain now has its films, each with its own look.'],
+  },
+  {
     version: '0.788.0',
     date: '2026-12-18',
     title: 'Gorm\'s films',
