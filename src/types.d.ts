@@ -21,3 +21,5 @@ declare const __RC_KEY__: string | undefined;
 declare const __KING_ART__: Record<string, string>;
 /** LONG-ROAD 2: the road map's paintings landed (names under `ui/long-road/`, `roadMapRules.ts` `ROAD_ART`). */
 declare const __ROAD_ART__: string[] | undefined;
+/** EIDOLON-FILM-WIRE: the Eidolon chains' films the build found in src/films/ (names without .mp4). */
+declare const __FILMS__: string[] | undefined;
