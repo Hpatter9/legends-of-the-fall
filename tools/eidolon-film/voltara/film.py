@@ -183,12 +183,12 @@ def goddess(strikes):
         front.update(t, fl, wind=(0.040, 0))
         back.update(t, fl, wind=(0.020, 0))
         reveal = ease(seg(t, 0.0, 1.2))
-        set_emit(fm, 0.06 + 0.45 * reveal + 0.9 * fl)
+        set_emit(fm, 0.06 + 0.34 * reveal + 0.6 * fl)
         live = 0.25 + 0.75 * fl
         for i, b in enumerate(arcs):
             on = hash1(int(t * 11) + i * 3, 5) > 0.3
             b.set(live * (1.0 if on else 0.35) * reveal, seed=bolt_seed(t, 16, i * 5))
-        core.data.energy = (1200 + 7000 * fl) * reveal * (1 + 0.3 * wobble(t, 2, 3))
+        core.data.energy = (500 + 2500 * fl) * reveal * (1 + 0.3 * wobble(t, 2, 3))
         rim.data.energy = 30000 * (0.2 + fl) * reveal
         world_flash(fl, 1.0, 3.0)
     return at
@@ -209,6 +209,9 @@ def heights_set(seed=0, near=True, tint=(0.6, 0.55, 1.0), emit=0.45):
              (-1.8, 15, 3.0, 0.5), (2.2, 17, 4.2, 0.6), (-6.5, 16, 5.0, 0.8), (7.0, 18, 5.5, 0.8), (0.4, 22, 3.0, 0.5)]
     if near:
         spots += [(-2.4, 1.6, 1.4, 0.22), (2.6, 2.2, 1.8, 0.28)]
+    # (the storm's own dim light on the near rock, so the ground between strikes is wet stone, not a void)
+    fill = light('groundFill', kind='AREA', loc=(0, 3.0, 5.0), energy=900, colour=(0.42, 0.4, 0.9), size=14, look=(0, 6.0, -3.0), shadow=False)
+    fill.data.specular_factor = 1.6
     cr = []
     for i, (x, y, h, r) in enumerate(spots):
         for j in range(3):
@@ -258,9 +261,10 @@ def hanging(strikes):
     fig, fm = figure('voltara', 'voltara', H, (0, 12, 2.0), emit=0.45)
     clouds = Sky('sky', 64, 30, (0, 30, 22), layers=3, depth=1.4, cover=0.78, scale=3.0, seed=4)
     hl, hr, heart = goddess_point(fig, H, V_LEFT), goddess_point(fig, H, V_RIGHT), goddess_point(fig, H, V_HEART)
-    arcs = [Bolt('aL', tuple(hl), (-5.2, 7.5, 0.6), seed=5, branches=3, width=0.04, energy=25000),
-            Bolt('aR', tuple(hr), (4.0, 6.0, 0.4), seed=6, branches=3, width=0.04, energy=25000),
-            Bolt('aU', tuple(hl), tuple(hl + Vector((-3, 1, 12))), seed=7, branches=2, width=0.05, energy=10000)]
+    # (their lights kept low: they hang between the lens and her painting, and a strike's worth of light there burns her out to white)
+    arcs = [Bolt('aL', tuple(hl), (-5.2, 7.5, 0.6), seed=5, branches=3, width=0.04, energy=4000, light_at=0.85),
+            Bolt('aR', tuple(hr), (4.0, 6.0, 0.4), seed=6, branches=3, width=0.04, energy=4000, light_at=0.85),
+            Bolt('aU', tuple(hl), tuple(hl + Vector((-3, 1, 12))), seed=7, branches=2, width=0.05, energy=2000)]
     halo = light('halo', loc=tuple(heart + Vector((0, 1.5, 0))), energy=0, colour=(0.6, 0.6, 1.0), radius=1.0)
     key = light('key', kind='AREA', loc=(3, 6, -1), energy=0, colour=(0.65, 0.7, 1.0), size=4, look=tuple(heart))
     rain = Rain3D('rain', 190, (-4, -2, -3), (4, 6, 5), length=0.5, width=0.0025, speed=16, wind=(-6, 0), seed=2)
@@ -273,13 +277,13 @@ def hanging(strikes):
         cam.data.dof.focus_distance = 12 - cam.location.y
         fig.rotation_euler = (0, 0, math.sin(t * 0.9) * 0.18)
         fig.location.z = 2.0 + H / 2 + math.sin(t * 1.3) * 0.15
-        set_emit(fm, 0.4 + 0.6 * fl)
+        set_emit(fm, 0.3 + 0.4 * fl)
         live = 0.35 + 0.65 * fl
         for i, b in enumerate(arcs):
             on = hash1(int(t * 12) + i * 7, 3) > 0.35
             b.set(live if on else live * 0.2, seed=bolt_seed(t, 15, i * 9))
-        halo.data.energy = 2500 * (0.5 + fl)
-        key.data.energy = 1500 * (0.3 + fl)
+        halo.data.energy = 900 * (0.5 + fl)
+        key.data.energy = 350 * (0.3 + fl)
         glow_crystals(mats, 0.3 + fl)
         clouds.update(t, fl, wind=(0.045, 0))
         rain.update(t, fl, cam=cam)
@@ -363,7 +367,7 @@ def rain_shot(strikes):
     vol, vm = figure('voltara', 'voltara', H, (1.6, 13, 6.0), emit=0.4)
     clouds = Sky('sky', 64, 30, (0, 32, 24), layers=2, depth=1.0, cover=0.6, scale=3.0, seed=9, idle=0.1)
     soft = light('soft', kind='AREA', loc=(0, 4, 10), energy=4000, colour=(0.7, 0.72, 0.9), size=12, look=(0, 10, 0))
-    glowv = light('glowv', loc=(1.6, 11.5, 9), energy=1200, colour=(1.0, 0.6, 0.35), radius=1.0)
+    glowv = light('glowv', loc=(1.6, 11.5, 9), energy=400, colour=(1.0, 0.6, 0.35), radius=1.0)
     rain = Rain3D('rain', 150, (-5, 0, -3), (5, 8, 6), length=0.35, width=0.002, speed=12, wind=(-1.0, 0), seed=5)
     cam = camera(lens=24, fstop=4.0, focus=10)
 
@@ -374,7 +378,7 @@ def rain_shot(strikes):
         down = ease(seg(t, 0.0, 3.4))
         vol.location.z = lerp(6.0, 2.2, down) + H / 2
         glowv.location.z = vol.location.z
-        set_emit(vm, 0.4 + 0.4 * fl)
+        set_emit(vm, 0.3 + 0.3 * fl)
         glow_crystals(mats, 0.1 - 0.1 * k)
         clouds.update(t, fl * 0.5, wind=(0.010, 0))
         rain.update(t, 0.2 * fl, cam=cam)
@@ -394,6 +398,9 @@ NECK = Vector((GLASS_AT[0], GLASS_AT[1], GLASS_AT[2] + 0.74 * 0.72))
 def altar_set(tint=(0.5, 0.55, 1.0), emit=0.12):
     """The sanctum at night in the storm: its painting far back, the floor of polished stone, the altar of dark stone, and on it the three
     pieces: the coil, the clock-face and the storm-glass."""
+    # (no screen-space ray tracing indoors: on polished stone at four samples it shows as a noisy weave; the stone's gloss comes from the
+    #  lights' own highlights instead)
+    bpy.context.scene.eevee.use_raytracing = False
     bd, bm = backdrop('sanctum', 'sanctum', 30, (0, 30, 8.0), emit=emit, tint=tint)
     floor('floor', marble_mat('floorM', colour=(0.012, 0.012, 0.02), vein=(0.06, 0.06, 0.08), rough=0.42), z=-1.0, y=10)
     mb = marble_mat('altar', rough=0.38)
@@ -423,7 +430,7 @@ def window_beams(strikes):
 def altar(strikes):
     """The three pieces on the altar in the dark, the copper catching what little light there is, the storm in the glass turning; the
     lightning comes in at the windows in beams through the haze; the camera close, circling, not steady."""
-    reset(world_colour=(0.002, 0.002, 0.006), fog=0.02, fog_colour=(0.55, 0.55, 0.8), fog_aniso=0.6)
+    reset(world_colour=(0.002, 0.002, 0.006), fog=0.005, fog_colour=(0.55, 0.55, 0.8), fog_aniso=0.6)
     bm, cl, clock, glass = altar_set()
     beams = window_beams(strikes)
     warm = light('warm', kind='AREA', loc=(0.4, -2.6, 2.2), energy=90, colour=(1.0, 0.6, 0.35), size=2.5, look=(0, 0, 0), shadow=False)
@@ -433,7 +440,6 @@ def altar(strikes):
     for l in (warm, top, cool):
         l.data.specular_factor = 0.0
     candles = [StormFire(f'c{i}', (x, y, 0.16), w=0.14, h=0.32, cards=2, energy=25, seed=i * 2.0) for i, (x, y) in enumerate([(-1.55, -0.78), (1.6, -0.75), (-1.55, 0.76), (1.55, 0.76)])]
-    haze = volume_box('haze', (12, 12, 6), (0, 2, 2), volume_mat('haze', 'fog', density=0.05, colour=(0.6, 0.6, 0.8), scale=1.2, rise=0.05))
     cam = camera(lens=30, fstop=2.2, focus=3)
 
     def at(t):
@@ -447,7 +453,6 @@ def altar(strikes):
         glass.update(t, 0.35 + 0.4 * fl)
         for i, c in enumerate(candles):
             c.update(t + i * 0.3, stand=0.2 * fl)
-        tick_volume(haze.data.materials[0], t)
         set_emit(bm, 0.12 + 0.5 * fl)
         world_flash(fl, 1.0, 3.0)
     return at
@@ -456,7 +461,7 @@ def altar(strikes):
 def cork(strikes):
     """Close on the storm-glass: the storm inside it thrashing, the cork working loose; it shoots out, and the storm comes up out of the
     neck in arcs, crackling up into the dark."""
-    reset(world_colour=(0.002, 0.002, 0.006), fog=0.015, fog_colour=(0.55, 0.55, 0.8))
+    reset(world_colour=(0.002, 0.002, 0.006), fog=0.005, fog_colour=(0.55, 0.55, 0.8))
     bm, cl, clock, glass = altar_set(emit=0.08)
     neck = NECK
     out = [Bolt(f'out{i}', tuple(neck), tuple(neck + Vector(d)), seed=70 + i, branches=2, depth=5, width=0.0006, energy=800)
@@ -545,11 +550,11 @@ def ring(strikes):
 def descent(strikes):
     """A bolt comes down on the altar and does not stop: and down it, as down a stair, Voltara steps out of the storm, the column of
     lightning crawling round her, sparks pouring off the stone; the camera low, tilting up after her as she comes."""
-    reset(world_colour=(0.002, 0.002, 0.008), fog=0.014, fog_colour=(0.5, 0.5, 0.8))
+    reset(world_colour=(0.002, 0.002, 0.008), fog=0.005, fog_colour=(0.5, 0.5, 0.8))
     bm, cl, clock, glass = altar_set(emit=0.08)
     H = 5.5
     fig, fm = figure('voltara', 'voltara', H, (0, 2.0, 12.0), emit=0.6)
-    col = [Bolt(f'col{i}', (dx, 1.6, 22), (dx * 0.15, 0.25, 0.2), seed=90 + i, branches=4 if i == 0 else 2, width=0.022 if i == 0 else 0.01, energy=30000 if i == 0 else 8000) for i, dx in enumerate((0.3, -1.4, 1.6))]
+    col = [Bolt(f'col{i}', (dx, 1.6, 22), (dx * 0.15, 0.25, 0.2), seed=90 + i, branches=4 if i == 0 else 2, width=0.022 if i == 0 else 0.01, energy=7000 if i == 0 else 1500) for i, dx in enumerate((0.3, -1.4, 1.6))]
     sp = Sparks('sp', 70, (0, 0.1, 0.25), speed=4.5, size=0.03, seed=14, up=0.6, gravity=8.0)
     sp2 = Sparks('sp2', 50, (0, 0.1, 0.25), speed=4.0, size=0.025, seed=15, up=0.6, gravity=8.0)
     back = light('back', kind='AREA', loc=(0, 6, 5), energy=0, colour=(0.6, 0.6, 1.0), size=6, look=(0, 0, 3))
@@ -561,7 +566,7 @@ def descent(strikes):
         fl = flash(t, strikes)
         step = ease(seg(t, 0.25, 2.6))
         fig.location.z = lerp(12.0, 1.0, step) + H / 2
-        set_emit(fm, 0.42 + 0.6 * fl)
+        set_emit(fm, 0.34 + 0.45 * fl)
         held(cam, t, lerpv((0.4, -7.5, 0.2), (0.2, -8.6, 0.6), k), (0, 1.6, lerp(2.6, 3.4, k) + 2.5 * (1 - step)), amount=1.5, seed=41, jolt=fl)
         cam.data.dof.focus_distance = 9.8
         live = (1 - 0.8 * seg(t, 2.4, 3.2))
@@ -570,7 +575,7 @@ def descent(strikes):
         sp.update(t, 0.0)
         sp2.update(t, 0.5)
         back.data.energy = 20000 * (0.3 + fl) * live
-        copperL.data.energy = 3000 * step
+        copperL.data.energy = 1000 * step
         glass.update(t, 0.8)
         set_emit(bm, 0.08 + 0.4 * fl)
         world_flash(fl, 1.0, 4.0)
@@ -580,14 +585,14 @@ def descent(strikes):
 def bound(strikes):
     """Bound: she hangs over the altar at rest, copper-warm, the storm gone quiet in her hands; the three pieces glowing under her; the
     camera, for once, almost still, easing back."""
-    reset(world_colour=(0.004, 0.003, 0.008), fog=0.012, fog_colour=(0.6, 0.5, 0.7))
+    reset(world_colour=(0.004, 0.003, 0.008), fog=0.005, fog_colour=(0.6, 0.5, 0.7))
     bm, cl, clock, glass = altar_set(emit=0.18, tint=(0.7, 0.65, 0.95))
     H = 5.5
     fig, fm = figure('voltara', 'voltara', H, (0, 2.0, 1.0), emit=0.7)
     hl, hr = goddess_point(fig, H, V_LEFT), goddess_point(fig, H, V_RIGHT)
     arcs = [Bolt('kL', tuple(hl), tuple(hl + Vector((-0.8, -0.2, 1.0))), seed=3, branches=1, depth=4, width=0.015, energy=800),
             Bolt('kR', tuple(hr), tuple(hr + Vector((0.9, -0.2, 0.9))), seed=4, branches=1, depth=4, width=0.015, energy=800)]
-    warm = light('warm', kind='AREA', loc=(0, -3, 3.5), energy=2500, colour=(1.0, 0.62, 0.38), size=5, look=(0, 2, 3))
+    warm = light('warm', kind='AREA', loc=(0, -3, 3.5), energy=1100, colour=(1.0, 0.62, 0.38), size=5, look=(0, 2, 3))
     blue = light('blue', kind='AREA', loc=(0, 5, 6), energy=5000, colour=(0.5, 0.58, 1.0), size=6, look=(0, 2, 3))
     braziers = [StormFire(f'br{i}', (x, y, -1.0), w=0.7, h=1.1, cards=3, energy=100, seed=i * 3.0) for i, (x, y) in enumerate([(-2.4, 3.0), (2.4, 3.0)])]
     cam = camera(lens=24, fstop=2.8, focus=8)
@@ -598,7 +603,7 @@ def bound(strikes):
         held(cam, t, lerpv((0.0, -7.8, 1.2), (0.0, -9.6, 1.7), k), (0, 1.6, lerp(2.9, 2.7, k)), amount=0.4, seed=43)
         cam.data.dof.focus_distance = 9.8 + 1.8 * k
         fig.location.z = 1.0 + H / 2 + math.sin(t * 1.1) * 0.08
-        set_emit(fm, 0.5 + 0.4 * fl)
+        set_emit(fm, 0.38 + 0.3 * fl)
         for i, b in enumerate(arcs):
             b.set(0.6 * (hash1(int(t * 10) + i, 8) > 0.5), seed=bolt_seed(t, 12, i))
         for i, br in enumerate(braziers):
