@@ -159,7 +159,8 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
     assert.equal(TITLE_BEAT.title, 'Legends of the Last Keep');
     assert.ok(TITLE_BEAT.line.length > 40 && TITLE_BEAT.line.length <= 180);
     const main = readFileSync('src/main.ts', 'utf8');
-    assert.match(main, /await titleBeat\(\);\n\s*await pickKing\(this\.meta\);/);
+    // (FILM-WIRE-2: the intro film, when it is in, plays between the title card's Begin and the king pick, and nothing else does)
+    assert.match(main, /await titleBeat\(\);\n(?:\s*\/\/[^\n]*\n)?\s*const intro = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(intro\) \{\n\s*markFilm\(this\.meta, intro\.name\);\n\s*saveMeta\(this\.meta\);\n\s*await playStory\(intro\);\n\s*\}\n\s*await pickKing\(this\.meta\);/);
     assert.match(readFileSync('src/titleBeat.ts', 'utf8'), /ornateMenu\(\{ id: 'titleBeat'/);
   });
 });
