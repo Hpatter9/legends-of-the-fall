@@ -48,7 +48,7 @@ SOURCES = {
     **{f'army-{k}': (lambda k=k: _trim(_open(f'src/art/war-table/army-{k}.webp')))
        for k in ('orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems')},
     **{f'hero-{k}': (lambda k=k: _trim(_open(f'src/art/heroes/{k}-portrait.webp')))
-       for k in ('knight', 'samurai', 'archer', 'paladin', 'ranger')},
+       for k in ('knight', 'samurai', 'archer', 'paladin', 'ranger', 'barbarian', 'lightningMage', 'cleric')},
 }
 
 
