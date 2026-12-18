@@ -26,8 +26,8 @@ Upright 720 x 1280, 24 frames a second, H.264 and AAC in MP4 (one format, as ask
 | Film | Length | MP4 | Contact sheet |
 | --- | --- | --- | --- |
 | [aurelan-prologue](../samples/eidolon-film/aurelan-prologue.mp4) | 16 s | 2.68 MB | [sheet](../samples/eidolon-film/aurelan-prologue-sheet.jpg) |
-| [aurelan-trial](../samples/eidolon-film/aurelan-trial.mp4) | 15 s | 2.31 MB | [sheet](../samples/eidolon-film/aurelan-trial-sheet.jpg) |
-| [aurelan-binding](../samples/eidolon-film/aurelan-binding.mp4) | 16 s | 2.59 MB | [sheet](../samples/eidolon-film/aurelan-binding-sheet.jpg) |
+| [aurelan-trial](../samples/eidolon-film/aurelan-trial.mp4) | 15 s | 2.32 MB | [sheet](../samples/eidolon-film/aurelan-trial-sheet.jpg) |
+| [aurelan-binding](../samples/eidolon-film/aurelan-binding.mp4) | 16 s | 2.68 MB | [sheet](../samples/eidolon-film/aurelan-binding-sheet.jpg) |
 
 Aurelan's chain has a trial (against the Lion himself on the Dawn Hill, `eidolonTrials.ts`), so the middle film is the trial.
 
@@ -143,6 +143,21 @@ Each contact sheet was looked at and the shots that read poorly were redone:
   made the shot several times quicker to render.
 - **Every spoken line** got a deeper warm glow behind it after the sunrise's line was lost against the gold.
 
+After the director's review:
+- **The trial's speaker:** "You have the pieces. Do you have the light?" was credited to Aurelan over Kwame's portrait, so Kwame read as
+  the Lion. Kwame's shot now carries his own answer from the trial, *"We have been standing in the dark a long time. Show us the
+  dawn."*, credited to him, and the Lion speaks only once he is on the screen. That was a change of captions only (`script.py`).
+- **The Sun-Crown** read as a toy. It is now engraved gold (scrolls cut into it, darker in the cuts, `engraved_gold_mat`) on a band with
+  beaded rims. Its blades are in two layers, each bevelled with a ridge and a gold bead at its tip. It has cut rubies in gold bezels and an
+  oval amber sunstone with a clear-coat sheen.
+- **The lanterns from above** read as black dice. Their roofs are now brass, with a cap of lit glass and slots of light that catch as the
+  ring reaches them. The ring shot's camera is tilted a little off straight down, so their glass and flames show.
+- **The altar** read as a plain slab. Its top now carries a gilt border inlaid twice round its edge, gilt rosettes at the corners and a
+  sun of gold inlaid in the middle.
+
+Only the binding's first two shots were rendered again (40 min); the Lion's shot is as it was. The prologue was rendered before these
+changes, so rendering Gwen's shot again would show the new lantern.
+
 Earlier, from test frames:
 - the world haze that blacked the scenes out (see above);
 - painting edges showing as the camera rose;
@@ -155,7 +170,7 @@ Earlier, from test frames:
 
 ## The cost
 
-- **Files:** the three MP4s are 7.6 MB together (2.68, 2.31 and 2.59 MB), each under 3 MB.
+- **Files:** the three MP4s are 7.7 MB together (2.68, 2.32 and 2.68 MB), each under 3 MB.
 - **Rendering** with EEVEE on this machine's CPU (lavapipe), 720 x 1280, 4 samples:
   - about 5 to 8 s a frame, so a film is half an hour to three quarters;
   - the prologue's 384 frames took 43 min and the trial's 360 took 29 min;

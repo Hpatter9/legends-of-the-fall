@@ -417,6 +417,24 @@ def altar(name, loc, scale=1.0, runner=True):
     bevelled(box(name + '_top', (3.6 * s, 2.0 * s, 0.22 * s), (x, y, top - 0.11 * s), mar), 0.06 * s)
     for zz in (z + 0.36 * s, top - 0.23 * s):
         bevelled(box(name + f'_band{zz:.2f}', (3.14 * s, 1.64 * s, 0.06 * s), (x, y, zz), gilt), 0.01 * s)
+    # (the top's carving, seen from above: a gilt border inlaid a hand's width in from its edge, a second fine line inside it, gilt
+    #  rosettes at its corners, and a sun of gold inlaid in the middle, its rays running out towards the border)
+    for k, inset in enumerate((0.14, 0.22)):
+        wd, dp, th = 3.6 * s - 2 * inset * s, 2.0 * s - 2 * inset * s, (0.035 if k == 0 else 0.015) * s
+        for bx, by, bw, bd in [(0, dp / 2, wd, th), (0, -dp / 2, wd, th), (wd / 2, 0, th, dp), (-wd / 2, 0, th, dp)]:
+            box(name + f'_inlay{k}{bx:.2f}{by:.2f}', (bw, bd, 0.006 * s), (x + bx, y + by, top + 0.003 * s), gilt)
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            ro = mesh_op(bpy.ops.mesh.primitive_torus_add, name + f'_rose{cx}{cy}', gilt, major_radius=0.06 * s, minor_radius=0.014 * s,
+                         location=(x + cx * (1.8 - 0.14) * s, y + cy * (1.0 - 0.14) * s, top + 0.004 * s))
+            smooth(ro)
+    sunr = mesh_op(bpy.ops.mesh.primitive_torus_add, name + '_sunring', gilt, major_radius=0.55 * s, minor_radius=0.012 * s, location=(x, y, top + 0.003 * s))
+    sunr.scale = (1, 1, 0.3)
+    for i in range(24):
+        a = i / 24 * math.tau
+        L = (0.38 if i % 2 == 0 else 0.22) * s
+        ray = box(name + f'_sunray{i}', (L, 0.012 * s, 0.005 * s), (x + math.cos(a) * (0.6 * s + L / 2), y + math.sin(a) * (0.6 * s + L / 2) * 0.62, top + 0.003 * s), gilt)
+        ray.rotation_euler = (0, 0, math.atan2(math.sin(a) * 0.62, math.cos(a)))
     linen = new_mat(name + '_cloth')
     lp = linen.node_tree.nodes['Principled BSDF']
     # (a cloth of deep red velvet, its sheen catching the light, hemmed in gold)
@@ -452,60 +470,142 @@ def column(name, loc, h=12.0, r=0.62, mat=None):
     return sh
 
 
+def engraved_gold_mat(name, colour=(1.0, 0.6, 0.16), rough=0.24, glow=0.0):
+    """Gold worked by an engraver: fine scrolls cut into it (a twisted wave pattern), the cuts darker and rougher so they read, the raised
+    gold bright; with a faint glow of its own if `glow`."""
+    m = new_mat(name)
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    wave = nt.nodes.new('ShaderNodeTexWave')
+    wave.wave_type = 'RINGS'
+    wave.inputs['Scale'].default_value = 26.0
+    wave.inputs['Distortion'].default_value = 7.0
+    wave.inputs['Detail'].default_value = 3.0
+    nt.links.new(tc.outputs['Object'], wave.inputs['Vector'])
+    cut = _math(nt, 'POWER', _math(nt, 'SUBTRACT', 1.0, wave.outputs['Fac'], True), 6.0)
+    col = nt.nodes.new('ShaderNodeMix')
+    col.data_type = 'RGBA'
+    nt.links.new(cut, col.inputs['Factor'])
+    col.inputs['A'].default_value = (*colour, 1)
+    col.inputs['B'].default_value = (colour[0] * 0.35, colour[1] * 0.25, colour[2] * 0.1, 1)
+    nt.links.new(col.outputs['Result'], p.inputs['Base Color'])
+    nt.links.new(_math(nt, 'ADD', rough, _math(nt, 'MULTIPLY', cut, 0.35)), p.inputs['Roughness'])
+    p.inputs['Metallic'].default_value = 1.0
+    b = nt.nodes.new('ShaderNodeBump')
+    b.inputs['Strength'].default_value = 0.6
+    b.inputs['Distance'].default_value = 0.002
+    nt.links.new(_math(nt, 'SUBTRACT', 1.0, cut), b.inputs['Height'])
+    nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
+    if glow:
+        p.inputs['Emission Color'].default_value = (*colour, 1)
+        p.inputs['Emission Strength'].default_value = glow
+    return m
+
+
+def ruby_mat(name):
+    """A cut ruby: deep red, clear and glassy, a clear coat for its sharp highlights, a little of its own glow so it burns in the light."""
+    m = new_mat(name)
+    p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (0.6, 0.01, 0.04, 1)
+    p.inputs['Roughness'].default_value = 0.02
+    p.inputs['IOR'].default_value = 1.77
+    p.inputs['Transmission Weight'].default_value = 0.45
+    p.inputs['Coat Weight'].default_value = 1.0
+    p.inputs['Emission Color'].default_value = (1.0, 0.05, 0.1, 1)
+    p.inputs['Emission Strength'].default_value = 0.25
+    return m
+
+
+def blade(name, mat, w, h, th=0.012, bevel=0.004):
+    """A ray of the crown: a blade of gold tapering to a point, a raised ridge down its middle, its edges bevelled so they catch the light."""
+    me = bpy.data.meshes.new(name)
+    vs = [(-w, -th, 0), (w, -th, 0), (0, -th * 2.6, h * 0.55), (0, -th, h), (-w, th, 0), (w, th, 0), (0, th, h)]
+    me.from_pydata(vs, [], [(0, 1, 2), (1, 3, 2), (2, 3, 0), (4, 6, 5), (0, 4, 5, 1), (1, 5, 6, 3), (0, 3, 6, 4)])
+    me.materials.append(mat)
+    ob = link(bpy.data.objects.new(name, me))
+    mod = ob.modifiers.new('bevel', 'BEVEL')
+    mod.width = bevel
+    mod.segments = 2
+    return ob
+
+
 def crown(name, loc, r=0.42, glow=0.4):
-    """The Sun-Crown: a band of beaten gold, spiked like rays, the long and short rays turn about, a sunstone set at the brow and small
-    gems round the band."""
-    x, y, z = loc
-    g = gold_mat(name + '_gold', rough=0.22, hammered=0.25, glow=glow)
-    band = mesh_op(bpy.ops.mesh.primitive_cylinder_add, name + '_band', g, vertices=48, radius=r, depth=0.16, location=(x, y, z + 0.08))
-    mod = band.modifiers.new('solid', 'SOLIDIFY')
-    mod.thickness = 0.04
-    smooth(band)
-    # (no caps: an open band)
-    bpy.context.view_layer.objects.active = band
-    bm_del = [p for p in band.data.polygons if abs(p.normal.z) > 0.9]
+    """The Sun-Crown, a crown of beaten and engraved gold: a band with beaded rims and an engraved scroll, two layers of blades like rays
+    (long and short in front, taller ones behind them between), each blade bevelled with a ridge and a gold bead at its tip; cut rubies in
+    gold settings round the band, and at the brow a great oval sunstone in its bezel, glowing with a sheen."""
     import bmesh
+    x, y, z = loc
+    g = engraved_gold_mat(name + '_gold', glow=glow * 0.4)
+    plain = gold_mat(name + '_plain', rough=0.18, hammered=0.15, glow=glow * 0.3)
+    band = mesh_op(bpy.ops.mesh.primitive_cylinder_add, name + '_band', g, vertices=64, radius=r, depth=0.18, location=(x, y, z + 0.09))
     bm = bmesh.new()
     bm.from_mesh(band.data)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.z) > 0.9], context='FACES')
     bm.to_mesh(band.data)
     bm.free()
-    for zz in (0.01, 0.15):
-        rim = mesh_op(bpy.ops.mesh.primitive_torus_add, name + f'_rim{zz}', g, major_radius=r + 0.01, minor_radius=0.018, location=(x, y, z + zz))
-        smooth(rim)
+    mod = band.modifiers.new('solid', 'SOLIDIFY')
+    mod.thickness = 0.035
+    mod = band.modifiers.new('bevel', 'BEVEL')
+    mod.width = 0.006
+    mod.segments = 2
+    smooth(band)
+    # (beaded rims, top and bottom)
+    for zz in (0.012, 0.172):
+        for i in range(56):
+            a = i / 56 * math.tau
+            bead = mesh_op(bpy.ops.mesh.primitive_uv_sphere_add, name + f'_bead{zz}{i}', plain, segments=8, ring_count=5, radius=0.011,
+                           location=(x + math.cos(a) * (r + 0.006), y + math.sin(a) * (r + 0.006), z + zz))
+            smooth(bead)
+    # (the rays: the front layer long and short in turn, the back layer taller, between them)
     n = 14
-    for i in range(n):
-        a = i / n * math.tau
-        long = i % 2 == 0
-        hgt = 0.36 if long else 0.2
-        # (a ray: a flat blade of gold tapering to its point, a ridge down its middle catching the light)
-        me = bpy.data.meshes.new(name + f'_ray{i}')
-        bw, th = (0.07 if long else 0.05), 0.012
-        vs = [(-bw, -th, 0), (bw, -th, 0), (0, -th * 2.2, hgt * 0.5), (0, -th, hgt), (-bw, th, 0), (bw, th, 0), (0, th, hgt)]
-        me.from_pydata(vs, [], [(0, 1, 2), (1, 3, 2), (2, 3, 0), (4, 6, 5), (0, 4, 5, 1), (1, 5, 6, 3), (0, 3, 6, 4)])
-        me.materials.append(g)
-        sp = link(bpy.data.objects.new(name + f'_ray{i}', me))
-        sp.location = (x + math.cos(a) * r, y + math.sin(a) * r, z + 0.15)
-        # (the blades face outwards and lean out a little, like the sun's rays)
-        sp.rotation_euler = (0, 0, a - math.pi / 2)
-        sp.rotation_euler.rotate_axis('X', -0.2)
-    sun = glow_mat(name + '_sunstone', (1.0, 0.45, 0.08), 1.6)
-    mesh_op(bpy.ops.mesh.primitive_ico_sphere_add, name + '_stone', sun, subdivisions=2, radius=0.045, location=(x, y - r - 0.02, z + 0.09))
-    gem = new_mat(name + '_gem')
-    gp = gem.node_tree.nodes['Principled BSDF']
-    gp.inputs['Base Color'].default_value = (0.8, 0.15, 0.2, 1)
-    gp.inputs['Roughness'].default_value = 0.05
-    gp.inputs['Transmission Weight'].default_value = 0.6
+    for layer, (count, rr, off) in enumerate([(n, r, 0.0), (n // 2, r * 0.9, math.pi / n)]):
+        for i in range(count):
+            a = i / count * math.tau + off
+            long = layer == 1 or i % 2 == 0
+            hgt = 0.46 if layer == 1 else (0.34 if long else 0.2)
+            w = 0.05 if layer == 1 else (0.07 if long else 0.05)
+            sp = blade(name + f'_ray{layer}_{i}', plain if layer == 1 else g, w, hgt)
+            sp.location = (x + math.cos(a) * rr, y + math.sin(a) * rr, z + 0.17)
+            sp.rotation_euler = (0, 0, a - math.pi / 2)
+            sp.rotation_euler.rotate_axis('X', -0.18 if layer == 0 else -0.1)
+            if long:
+                tip = Vector((0, -0.01, hgt))
+                tip.rotate(sp.rotation_euler)
+                mesh_op(bpy.ops.mesh.primitive_uv_sphere_add, name + f'_tip{layer}_{i}', plain, segments=10, ring_count=6, radius=0.016,
+                        location=(sp.location.x + tip.x, sp.location.y + tip.y, sp.location.z + tip.z))
+    # (the rubies: cut stones, flat-faceted, each in a gold bezel)
+    ruby = ruby_mat(name + '_ruby')
     for i in range(1, 8):
         a = -math.pi / 2 + i / 8 * math.tau
-        mesh_op(bpy.ops.mesh.primitive_ico_sphere_add, name + f'_gem{i}', gem, subdivisions=1, radius=0.025,
-                location=(x + math.cos(a) * (r + 0.02), y + math.sin(a) * (r + 0.02), z + 0.08))
+        px, py = x + math.cos(a) * (r + 0.025), y + math.sin(a) * (r + 0.025)
+        gem = mesh_op(bpy.ops.mesh.primitive_ico_sphere_add, name + f'_gem{i}', ruby, subdivisions=1, radius=0.028, location=(px, py, z + 0.09))
+        gem.scale = (1, 1, 1.25)
+        gem.rotation_euler = (0, 0, a)
+        bz = mesh_op(bpy.ops.mesh.primitive_torus_add, name + f'_bezel{i}', plain, major_radius=0.03, minor_radius=0.007, location=(px, py, z + 0.09))
+        bz.rotation_euler = (math.pi / 2, 0, a + math.pi / 2)
+    # (the sunstone at the brow: an oval cabochon of warm amber, glowing, with a clear coat for its sheen, in a gold bezel)
+    sun = new_mat(name + '_sunstone')
+    sp_ = sun.node_tree.nodes['Principled BSDF']
+    sp_.inputs['Base Color'].default_value = (0.85, 0.28, 0.02, 1)
+    sp_.inputs['Roughness'].default_value = 0.08
+    sp_.inputs['Coat Weight'].default_value = 1.0
+    sp_.inputs['Emission Color'].default_value = (1.0, 0.32, 0.04, 1)
+    sp_.inputs['Emission Strength'].default_value = 0.45
+    sp_.inputs['Subsurface Weight'].default_value = 0.5
+    st = mesh_op(bpy.ops.mesh.primitive_uv_sphere_add, name + '_stone', sun, segments=24, ring_count=12, radius=0.06, location=(x, y - r - 0.035, z + 0.09))
+    st.scale = (1.0, 0.45, 1.3)
+    smooth(st)
+    bz = mesh_op(bpy.ops.mesh.primitive_torus_add, name + '_sunbezel', plain, major_radius=0.064, minor_radius=0.01, location=(x, y - r - 0.03, z + 0.09))
+    bz.rotation_euler = (math.pi / 2, 0, 0)
+    bz.scale = (1.0, 1.3, 1.0)
     return g
 
 
 def lantern(name, loc, s=1.0):
-    """Gwen's hearth-lamp, from the tavern door: a lantern of dark iron with brass caps, four panes of old glass, a ring to hang it by, and
-    a flame inside (a glowing teardrop and its own light). Returns (flame material, its light) to brighten."""
+    """Gwen's hearth-lamp, from the tavern door: a lantern of dark iron posts with a brass base and roof, four panes of old glass, a cap of
+    lit glass on its roof, a ring to hang it by, and a flame inside (a glowing teardrop and its own light). Returns (flame material, its
+    light, the flame) to brighten."""
     x, y, z = loc
     iron = new_mat(name + '_iron')
     ip = iron.node_tree.nodes['Principled BSDF']
@@ -529,10 +629,21 @@ def lantern(name, loc, s=1.0):
         p = box(name + f'_pane{i}', (w * 0.95, 0.008 * s, hgt * 0.95), (x + dx * w / 2, y + dy * w / 2, z + 0.07 * s + hgt / 2), glass)
         p.rotation_euler = (0, 0, rot)
     bevelled(box(name + '_cap', (w + 0.1 * s, w + 0.1 * s, 0.06 * s), (x, y, z + 0.07 * s + hgt + 0.03 * s), brass), 0.01 * s)
-    roof = mesh_op(bpy.ops.mesh.primitive_cone_add, name + '_roof', iron, vertices=4, radius1=(w + 0.06 * s) * 0.72, radius2=0.04 * s, depth=0.2 * s,
+    # (the roof of brass, pierced, and on its top a little cap of lit glass, so the lantern reads as lit from above too)
+    roof = mesh_op(bpy.ops.mesh.primitive_cone_add, name + '_roof', brass, vertices=4, radius1=(w + 0.06 * s) * 0.72, radius2=0.06 * s, depth=0.2 * s,
                    location=(x, y, z + 0.07 * s + hgt + 0.16 * s))
     roof.rotation_euler = (0, 0, math.pi / 4)
-    ring = mesh_op(bpy.ops.mesh.primitive_torus_add, name + '_ring', brass, major_radius=0.07 * s, minor_radius=0.012 * s, location=(x, y, z + 0.07 * s + hgt + 0.33 * s))
+    capg = glow_mat(name + '_capglass', (1.0, 0.68, 0.3), 2.2)
+    cap = mesh_op(bpy.ops.mesh.primitive_uv_sphere_add, name + '_capglass', capg, segments=16, ring_count=8, radius=0.07 * s,
+                  location=(x, y, z + 0.07 * s + hgt + 0.27 * s))
+    cap.scale = (1, 1, 0.7)
+    smooth(cap)
+    for k in range(4):
+        # (slots of light in the roof's four faces)
+        a = k * math.pi / 2
+        sl = box(name + f'_slot{k}', (0.05 * s, 0.012 * s, 0.07 * s), (x + math.cos(a) * w * 0.3, y + math.sin(a) * w * 0.3, z + 0.07 * s + hgt + 0.13 * s), capg)
+        sl.rotation_euler = (0, 0, a + math.pi / 2)
+    ring = mesh_op(bpy.ops.mesh.primitive_torus_add, name + '_ring', brass, major_radius=0.07 * s, minor_radius=0.012 * s, location=(x, y, z + 0.07 * s + hgt + 0.4 * s))
     ring.rotation_euler = (math.pi / 2, 0, 0)
     # (the flame: a glowing teardrop on a stub of candle)
     wax = new_mat(name + '_wax')
