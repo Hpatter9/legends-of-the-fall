@@ -1,4 +1,7 @@
-# INTRO-FILM v2: the shot list
+# INTRO-FILM v2: the shot list, and the cut as built
+
+**The cut:** [`intro-v2.mp4`](../samples/intro-film/intro-v2.mp4) (720x1280, 24 fps, 34.29 s, H.264 and AAC, 5.8 MB) and its contact
+sheet [`intro-v2-sheet.jpg`](../samples/intro-film/intro-v2-sheet.jpg). What changed from the plan below is in "As built" at the end.
 
 The owner watched the first cut (`intro-film.md`, 42 s) and asked for three things: less slideshow, the five heroes shown properly,
 and a tighter story that builds. This is the plan for the second cut, for the director to check before it is rendered. The music
@@ -83,3 +86,40 @@ The camera rises and pulls back as the logo comes up on the victory theme's peak
 No new paintings are needed for this cut. The keep's three layers and the king's hands (`intro-film-art-prompts.md`) would still
 improve shots 1 and 6 if they come. Until then, the layers are cut from the keep painting by hand, and the plea is shown with the
 letter and the raven, without hands.
+
+## As built
+
+**Timings** (`tools/intro-film/script.py`, 823 frames, 34.29 s): siege 5.0 s, war table 4.5 s, the Lich King 1.5 s, the Demon Lord
+1.42 s, the Orc Warlord 1.33 s (each at least 1.3 s, as the director asked), the plea 4.0 s, the ravens 4.5 s, the five heroes 3.0 s
+wide then five beats of 0.71 s, the title 5.5 s. The cuts into each lord, into the plea's white and between the beats are hard; the
+others dip through black.
+
+**The five heroes** are five classes with five shapes, not the first cut's knight, samurai, archer, paladin and ranger: from left to
+right the **ranger** (bow and quiver, green hood), the **barbarian** (red hair, furs, a great axe), the **knight** in the middle (plate
+and a cross shield), the **lightning mage** (a tall hat, a staff) and the **cleric** (a white hood, a holy book). Each is a moving card
+(`sway.py`): its cloth found by hue, faded in down the figure, swaying in the wind, the figure breathing.
+
+**The close beats** are graded as the lords are: near-black sky behind, the haze pushed far back, a warm dawn key low from one side, a
+gold rim from behind and a whisper of cool fill. The heroes in pale cloth (the barbarian's furs, the mage's hair, the cleric's robes)
+take less of that light (`BEAT_GAIN`), or the finish's glow blew them out to white in the first full render.
+
+**Under the hood, against the plan:**
+- **Parallax:** the paintings are not cut into layers. Each is one finely divided sheet whose every point is pushed back along the
+  ray from the camera to a depth set by hand (`layers.py`: bands and soft blobs, the nearest winning), so it parts in depth as the
+  camera moves and never opens a gap. A depth model would have set the depths by itself, but its download host is not open to this
+  machine's network, so they are by hand.
+- **Fire:** the kit's volume fire alone reads as a soft cone, so each blaze (`Blaze`) is a taller volume flame (`flame_volume`) with
+  the kit's crisp flame cards inside it, and its light at `volume=0`. The siege's missiles are a volume head, a glowing trail and a
+  burst of light where they land.
+- **Ravens:** the kit's modelled raven in a lit black with a sheen, picked out by a rim light: candle-warm on the war table,
+  dawn-grey over the lands.
+- **The finish:** the kit's `post.py` grew three optional keys in a film's script: `hard` (cuts with no dip), `flashes` (the
+  lightning and the hits to white) and `shimmer` (heat over the near fires). `FILM_SCRIPT` points it at the intro's script. A film
+  that does not use them is finished as before.
+- `tools/intro-film/props.py` and `post.py` are gone: the kit's own copies (`tools/eidolon-film/`) are used.
+
+**Render time:** at 720x1280, `VTILE=2`, two workers: **1 h 43 min** of rendering for the 823 frames (about 15 s a frame a worker),
+then **6 min** for the finish. The five close beats were rendered again after the pale-cloth fix (85 frames). A quarter-size preview
+(every second frame) took 11 min, and was checked by the director before the full render.
+
+**Still to do:** the 1080x1920 store cut, from these scenes, once the owner has seen this cut.
