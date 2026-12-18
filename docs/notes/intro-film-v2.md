@@ -1,7 +1,8 @@
 # INTRO-FILM v2: the shot list, and the cut as built
 
-**The cut:** [`intro-v2.mp4`](../samples/intro-film/intro-v2.mp4) (720x1280, 24 fps, 34.29 s, H.264 and AAC, 5.8 MB) and its contact
-sheet [`intro-v2-sheet.jpg`](../samples/intro-film/intro-v2-sheet.jpg). What changed from the plan below is in "As built" at the end.
+**The cut:** [`intro-v2.mp4`](../samples/intro-film/intro-v2.mp4) (720x1280, 24 fps, 35.63 s, H.264 and AAC, 6.4 MB) and its contact
+sheet [`intro-v2-sheet.jpg`](../samples/intro-film/intro-v2-sheet.jpg). What changed from the plan below is in "As built" at the end. It
+plays in the game as `src/films/intro.mp4` (FILM-WIRE-2's hook: a new save's title card's Begin, then the king pick).
 
 The owner watched the first cut (`intro-film.md`, 42 s) and asked for three things: less slideshow, the five heroes shown properly,
 and a tighter story that builds. This is the plan for the second cut, for the director to check before it is rendered. The music
@@ -89,9 +90,11 @@ letter and the raven, without hands.
 
 ## As built
 
-**Timings** (`tools/intro-film/script.py`, 823 frames, 34.29 s): siege 5.0 s, war table 4.5 s, the Lich King 1.5 s, the Demon Lord
-1.42 s, the Orc Warlord 1.33 s (each at least 1.3 s, as the director asked), the plea 4.0 s, the ravens 4.5 s, the five heroes 3.0 s
-wide then five beats of 0.71 s, the title 5.5 s. The cuts into each lord, into the plea's white and between the beats are hard; the
+**Timings** (`tools/intro-film/script.py`, 855 frames, 35.63 s): siege 5.0 s, war table 4.5 s, the Lich King 1.5 s, the Demon Lord
+1.42 s, the Orc Warlord 1.33 s (each at least 1.3 s, as the director asked), the plea 3.75 s, the ravens 4.0 s, the five heroes 3.0 s
+wide then five beats of 1.125 s, the title 5.5 s. The beats are two beats each of the victory theme (108 to the minute), laid so a
+beat of it falls on every cut between them (`VICTORY_AT`); the plea and the ravens gave up 0.75 s between them to keep the film under
+36 s. The cuts into each lord, into the plea's white and between the beats are hard; the
 others dip through black.
 
 **The five heroes** are five classes with five shapes, not the first cut's knight, samurai, archer, paladin and ranger: from left to
@@ -101,7 +104,14 @@ and a cross shield), the **lightning mage** (a tall hat, a staff) and the **cler
 
 **The close beats** are graded as the lords are: near-black sky behind, the haze pushed far back, a warm dawn key low from one side, a
 gold rim from behind and a whisper of cool fill. The heroes in pale cloth (the barbarian's furs, the mage's hair, the cleric's robes)
-take less of that light (`BEAT_GAIN`), or the finish's glow blew them out to white in the first full render.
+take less of that light (`BEAT_GAIN`), or the finish's glow blew them out to white in the first full render. The owner found them soft
+and milky, so in the third pass:
+- **sharp:** f/8 in place of f/2 (the far sky alone softens), and each painting at twice its size, sharpened (`prep.py`, `hero-<k>-hd`,
+  given to the figure as `tex`), since the camera is close enough to see the painting's own pixels;
+- **no glow:** the finish lays none of its glow over them (the script's `glow` key);
+- **a move each**, besides the slow push in: a glint up the ranger's bow, the barbarian's axe settling (the frame lands with a jolt and
+  settles), a glint down the knight's blade, lightning crackling round the mage's crystal (`Crackle`: threads of light drawn afresh each
+  frame from a hash of it, and a flickering light), a warm light rising up the cleric with motes of gold.
 
 **Under the hood, against the plan:**
 - **Parallax:** the paintings are not cut into layers. Each is one finely divided sheet whose every point is pushed back along the
@@ -111,15 +121,33 @@ take less of that light (`BEAT_GAIN`), or the finish's glow blew them out to whi
 - **Fire:** the kit's volume fire alone reads as a soft cone, so each blaze (`Blaze`) is a taller volume flame (`flame_volume`) with
   the kit's crisp flame cards inside it, and its light at `volume=0`. The siege's missiles are a volume head, a glowing trail and a
   burst of light where they land.
-- **Ravens:** the kit's modelled raven in a lit black with a sheen, picked out by a rim light: candle-warm on the war table,
-  dawn-grey over the lands.
-- **The finish:** the kit's `post.py` grew three optional keys in a film's script: `hard` (cuts with no dip), `flashes` (the
-  lightning and the hits to white) and `shimmer` (heat over the near fires). `FILM_SCRIPT` points it at the intro's script. A film
-  that does not use them is finished as before.
+- **Ravens:** the kit's raven read as paper up close, so the plea's and the flock's are a raven of feathers (`feathers.py`,
+  `FeatherRaven`): the kit's body and wingbeat, its wings built of feather cards (a feather drawn once in numpy: vanes, shaft, slanting
+  barbs, splits, a ragged edge; its alpha cut hard so the cards sort as solid things): two rows of coverts over ten secondaries on the
+  arm, coverts over seven primaries fanned on the hand with their tips apart, a wedge of ten tail feathers, and the body coated in
+  small overlapping contour feathers. The long feathers bend with the beat (tips pressed up on the downstroke, the outer ones most and
+  latest) and the primaries spread on the upstroke. The black has a blue-violet sheen, shown by a key light linked to the ravens alone
+  (`lit_by`, Blender's light linking), so it does not wash the set: candle-warm on the war table, dawn-grey behind the camera over the
+  lands, with the rims as before. The title's distant ravens keep the kit's raven.
+- **The finish:** the kit's `post.py` grew four optional keys in a film's script: `hard` (cuts with no dip), `flashes` (the
+  lightning and the hits to white), `shimmer` (heat over the near fires) and `glow` (the glow scaled over a stretch). `FILM_SCRIPT`
+  points it at the intro's script. A film that does not use them is finished as before. The sound is now padded with silence to the
+  picture's length: the victory theme, laid earlier for the beats, ends before the film, and `-shortest` cut the picture with it.
 - `tools/intro-film/props.py` and `post.py` are gone: the kit's own copies (`tools/eidolon-film/`) are used.
 
 **Render time:** at 720x1280, `VTILE=2`, two workers: **1 h 43 min** of rendering for the 823 frames (about 15 s a frame a worker),
 then **6 min** for the finish. The five close beats were rendered again after the pale-cloth fix (85 frames). A quarter-size preview
-(every second frame) took 11 min, and was checked by the director before the full render.
+(every second frame) took 11 min, and was checked by the director before the full render. The third pass rendered only the plea,
+the ravens and the beats again (321 frames, the other shots' frames renumbered into place; `make.sh` takes `SPLIT_A` and `SPLIT_B`):
+about **45 min** on two workers, then the finish.
+
+**In the game:** `src/films/intro.mp4` (6.4 MB) is FILM-WIRE-2's `intro`, kept offline by the build. Checked: `npm run typecheck`;
+`npm test -- eidolon-film-wire story-film credits-now store-credits first-hour-2` (65 pass); `npm run web` (the film in `out/web/films/`
+and the service worker's list); `ONLY=intro,reduced node tools/film-wire-2/check.mjs` at 393x852 with the real film: no film before
+Begin, Begin plays it, then the king pick, marked once in the save, played with Cinematics on too, and reduced motion's card with Watch
+(the shot `docs/samples/film-wire-2/intro-393.jpg`).
+
+**A known nit:** the lightning flash at about 0.5 s lights the keep painting's back edge as a curve for a few frames, the ground still
+dark below; it has been there since the second cut.
 
 **Still to do:** the 1080x1920 store cut, from these scenes, once the owner has seen this cut.
