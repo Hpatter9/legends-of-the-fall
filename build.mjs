@@ -47,7 +47,7 @@ for (const d of kingArtDirs)
 // (LONG-ROAD 2: the owner's paintings for the road's map, cut by tools/long-road/pack.py into src/art/long-road/<name>.webp; each found is
 //  served as ui/long-road/<name>.webp and cached, and the map draws it in place of its stand-in (`roadMapRules.ts` `artUrl`))
 const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
-// (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
+// (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|part|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
 // page is told which are in (`__FILMS__`, `eidolonFilmRules.ts`), so a chain's films are added by adding its files)
 const FILMS = existsSync('src/films') ? readdirSync('src/films').filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4)).sort() : [];
 const options = {

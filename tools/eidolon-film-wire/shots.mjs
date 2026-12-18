@@ -4,7 +4,7 @@
 // - the binding from the Pact Gallery ("Watch the binding"): the film, then the binding's card;
 // - reduced motion: the card at once, with Watch; a film that will not load: the card alone;
 // - memory: the binding watched and skipped six times over, the page's media, nodes and heap read after each (nothing may stay).
-// Writes docs/samples/eidolon-film-wire/<shot>-<width>.png and prints what it measured; fails on a page error, a film left on the page
+// Writes docs/samples/eidolon-film-wire/<shot>-<width>.jpg and prints what it measured; fails on a page error, a film left on the page
 // or a card missing after its film.    npm run web && node tools/eidolon-film-wire/shots.mjs
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -31,7 +31,9 @@ const errors = [];
 const res = {};
 
 async function open(save, [w, h], opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: opts.reduced ? 'reduce' : 'no-preference',
+    // (the service worker is kept out where a film is to fail: what it answers, the page's route cannot stop)
+    ...(opts.block ? { serviceWorkers: 'block' } : {}) });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${w}: ${e.message}`));
   if (opts.block) await page.route('**/films/*.mp4', (r) => r.fulfill({ status: 404, body: '' }));
@@ -66,7 +68,7 @@ async function filmShot(page, at, path) {
   await page.waitForSelector('#filmHost video', { timeout: 20000 });
   await page.waitForFunction((t) => { const v = document.querySelector('#filmHost video'); return v && v.currentTime >= t; }, at, { timeout: 30000 });
   const state = await page.evaluate(() => { const v = document.querySelector('#filmHost video'); return { t: v.currentTime, len: v.duration, muted: v.muted, w: v.videoWidth, h: v.videoHeight }; });
-  await page.screenshot({ path });
+  await page.screenshot({ path, type: 'jpeg', quality: 82 });
   return state;
 }
 const skip = (page) => page.click('#filmHost .efSkip');
@@ -74,7 +76,7 @@ const cardAfter = async (page, id, path) => {
   await page.waitForSelector(`#${id} .om`, { timeout: 30000 });
   await page.waitForFunction((id) => [...document.querySelectorAll(`#${id} img`)].every((i) => i.complete), id, { timeout: 10000 });
   await page.waitForTimeout(600);
-  await page.screenshot({ path });
+  await page.screenshot({ path, type: 'jpeg', quality: 82 });
   return page.evaluate(() => ({ films: document.querySelectorAll('#filmHost, video').length, filmUp: document.body.classList.contains('filmUp') }));
 };
 const toGalleryBinding = async (page) => {
@@ -95,11 +97,11 @@ for (const phone of PHONES) {
   {
     const { ctx, page } = await open(save0, phone);
     await page.evaluate(() => void window.__game.home.summonerTap());
-    const playing = await filmShot(page, 6.5, `${out}/prologue-film-${w}.png`);
+    const playing = await filmShot(page, 6.5, `${out}/prologue-film-${w}.jpg`);
     const t0 = Date.now();
     if (w === 393) await page.waitForSelector('#filmHost', { state: 'detached', timeout: 30000 });
     else await skip(page);
-    const after = await cardAfter(page, 'chainPrologue', `${out}/prologue-card-${w}.png`);
+    const after = await cardAfter(page, 'chainPrologue', `${out}/prologue-card-${w}.jpg`);
     res[`prologue-${w}`] = { playing, ended: w === 393 ? `ran out ${((Date.now() - t0) / 1000).toFixed(1)} s after the shot` : 'skipped', after };
     await ctx.close();
   }
@@ -112,9 +114,9 @@ for (const phone of PHONES) {
       [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(Got it|Skip tutorial)$/.test(x.textContent?.trim() ?? ''))?.click();
       [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && /^(To the quest|March|Fight|Begin)/i.test(x.textContent?.trim() ?? ''))?.click();
     });
-    const playing = await filmShot(page, 7.5, `${out}/trial-film-${w}.png`);
+    const playing = await filmShot(page, 7.5, `${out}/trial-film-${w}.jpg`);
     await skip(page);
-    const after = await cardAfter(page, 'chainBattle', `${out}/trial-card-${w}.png`);
+    const after = await cardAfter(page, 'chainBattle', `${out}/trial-card-${w}.jpg`);
     res[`trial-${w}`] = { playing, after };
     await ctx.close();
   }
@@ -122,9 +124,9 @@ for (const phone of PHONES) {
   {
     const { ctx, page } = await open(bound, phone);
     const button = await toGalleryBinding(page);
-    const playing = await filmShot(page, 12.5, `${out}/binding-film-${w}.png`);
+    const playing = await filmShot(page, 12.5, `${out}/binding-film-${w}.jpg`);
     await skip(page);
-    const after = await cardAfter(page, 'chainBinding', `${out}/binding-card-${w}.png`);
+    const after = await cardAfter(page, 'chainBinding', `${out}/binding-card-${w}.jpg`);
     res[`binding-${w}`] = { button, playing, after };
     await ctx.close();
   }
@@ -137,9 +139,9 @@ for (const phone of PHONES) {
   await page.waitForSelector('#chainBinding .om', { timeout: 20000 });
   const filmFirst = await page.evaluate(() => !!document.querySelector('#filmHost'));
   await page.waitForTimeout(600);
-  await page.screenshot({ path: `${out}/reduced-card-393.png` });
+  await page.screenshot({ path: `${out}/reduced-card-393.jpg`, type: 'jpeg', quality: 82 });
   await page.evaluate(() => [...document.querySelectorAll('#chainBinding .omChoice')].find((b) => /Watch/.test(b.textContent ?? ''))?.click());
-  const watched = await filmShot(page, 2, `${out}/reduced-watch-393.png`);
+  const watched = await filmShot(page, 2, `${out}/reduced-watch-393.jpg`);
   await skip(page);
   await page.waitForSelector('#filmHost', { state: 'detached', timeout: 10000 });
   const cardStill = await page.evaluate(() => !!document.querySelector('#chainBinding .om'));
@@ -151,7 +153,7 @@ for (const phone of PHONES) {
   const { ctx, page } = await open(bound, PHONES[0], { block: true });
   const t0 = Date.now();
   await toGalleryBinding(page);
-  const after = await cardAfter(page, 'chainBinding', `${out}/failed-card-393.png`);
+  const after = await cardAfter(page, 'chainBinding', `${out}/failed-card-393.jpg`);
   res.failed = { after, cardIn: `${((Date.now() - t0) / 1000).toFixed(1)} s` };
   await ctx.close();
 }
@@ -171,12 +173,12 @@ for (const phone of PHONES) {
   };
   const rows = [{ at: 'before', ...(await read()) }];
   for (let i = 1; i <= 6; i++) {
+    // (waits and clicks that hold no handle on the page's elements: a handle left undisposed would keep the video alive itself)
     await toGalleryBinding(page);
-    await page.waitForSelector('#filmHost video', { timeout: 20000 });
     await page.waitForFunction(() => (document.querySelector('#filmHost video')?.currentTime ?? 0) >= 3, null, { timeout: 30000 });
-    await skip(page);
-    await page.waitForSelector('#chainBinding .om', { timeout: 20000 });
-    await page.click('#chainBinding .omPrimary');
+    await page.evaluate(() => document.querySelector('#filmHost .efSkip')?.click());
+    await page.waitForFunction(() => !!document.querySelector('#chainBinding .om'), null, { timeout: 20000 });
+    await page.evaluate(() => document.querySelector('#chainBinding .omPrimary')?.click());
     await page.waitForTimeout(500);
     await page.evaluate(() => document.querySelectorAll('.omVeil .omBack').forEach((b) => b.click()));
     await page.waitForTimeout(700);
@@ -201,8 +203,11 @@ for (const [w] of PHONES) {
 assert.equal(res.reduced.filmFirst, false, 'reduced motion: no film on its own');
 assert.ok(res.reduced.cardStill, 'reduced motion: the card stays under its film');
 assert.deepEqual(res.failed.after, { films: 0, filmUp: false });
+assert.ok(parseFloat(res.failed.cardIn) < 10, 'a film that will not load gives way to its card at once');
 const last = res.memory.at(-1);
 assert.equal(last.videos, 0, 'no video left on the page');
 assert.equal(last.hosts, 0);
 assert.ok(last.heapMB - res.memory[1].heapMB < 3, 'the heap does not climb film after film');
+assert.ok(last.nodes - res.memory[1].nodes < 100, 'no page elements kept film after film');
+assert.equal(last.listeners, res.memory[1].listeners, 'no listeners kept film after film');
 assert.deepEqual(errors, [], 'no page errors');
