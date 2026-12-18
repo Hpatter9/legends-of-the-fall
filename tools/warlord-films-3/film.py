@@ -472,7 +472,8 @@ def iron():
 
 
 def forge_floor(name='floor'):
-    m = crack_mat(name, colour=(0.03, 0.028, 0.026), scale=2.6, glow=(1.0, 0.45, 0.1), seam=0.012, rough=0.55)
+    # (rough, so the big warm lights make no pale glare of it: the floor stays iron-dark and the molten metal reads against it)
+    m = crack_mat(name, colour=(0.016, 0.014, 0.013), scale=2.6, glow=(1.0, 0.45, 0.1), seam=0.012, rough=0.88)
     tick_cracks(m, 1.0, reach=60, bright=0.3)
     return m
 
@@ -490,7 +491,7 @@ def forge_hall(t, sc):
     g2.location = (-0.98, 3.0, 4.3)
     g3 = gear('g3', teeth=28, r=3.0, depth=0.4, mat=ir)
     g3.location = (5.2, 8.0, 4.2)
-    molten = lava_mat('molten', scale=1.6, strength=7.0, crusted=0.3, hot=(1.0, 0.45, 0.06), white=(1.0, 0.85, 0.55), seams=0.2)
+    molten = lava_mat('molten', scale=1.6, strength=6.0, crusted=0.1, hot=(1.0, 0.09, 0.0), white=(1.0, 0.36, 0.02), seams=0.2)
     melt_top = lava_mat('meltTop', scale=2.0, strength=12.0, crusted=0.15, hot=(1.0, 0.55, 0.1), white=(1.0, 0.92, 0.7), edge=False)
     pot = crucible('pot', (2.6, 12.0, 5.0), r=1.1, mat=ir, molten=melt_top, tilt=0.6)
     pour = ribbon('pour', [(1.55, 11.95, 5.7), (1.35, 11.95, 4.0), (1.25, 11.95, 2.0), (1.2, 11.95, 0.1)], 0.32, molten, widths=[0.36, 0.3, 0.26, 0.3])
@@ -501,6 +502,8 @@ def forge_hall(t, sc):
     hammer = Sparks('hs', 60, (-4.5, 9.0, 1.1), aim=(0.3, -0.5, 1), cone=0.9, speed=3.0, life=0.7, size=0.01, colour=(1.0, 0.75, 0.35), strength=60, seed=2)
     steam = volume_box('steam', (10, 8, 8), (1, 11, 3.5), volume_mat('steam', 'smoke', density=0.08, colour=(0.35, 0.3, 0.28), scale=1.2, rise=0.5))
     warm = light('warm', kind='AREA', loc=(2, -2, 5), energy=500, colour=(1.0, 0.6, 0.35), size=6, look=(0, 6, 2))
+    for lt_ in (chan_l, warm):
+        lt_.data.specular_factor = 0.1
     cam = camera(lens=24, fstop=2.8, focus=9)
 
     def at(t):
@@ -510,7 +513,7 @@ def forge_hall(t, sc):
         g1.rotation_euler.y = a
         g2.rotation_euler.y = -a * 22 / 12 + 0.13
         g3.rotation_euler.y = -t * 0.22
-        tick_lava(molten, t, speed=0.9, bright=7.0)
+        tick_lava(molten, t, speed=0.9, bright=6.0)
         tick_lava(melt_top, t, speed=0.1)
         flicker(splash, t, 0.3, 2.0, 1)
         flicker(chan_l, t, 0.1, 0.8, 2)
@@ -527,7 +530,7 @@ def crystal_deep(t, sc):
     glow stand the golems, dormant, the colossus's veins answering; the camera sliding through the crystals."""
     reset(world_colour=(0.004, 0.004, 0.01), fog=0.012, fog_colour=(0.45, 0.5, 0.95), fog_aniso=0.4)
     backdrop('cave', 'crystal-cave', 34, y=30, bottom=-3.0, emit=0.5)
-    ground('floor', stone_mat('floor', (0.012, 0.012, 0.018), rough=0.6, bump=0.5))
+    ground('floor', stone_mat('floor', (0.01, 0.01, 0.016), rough=0.88, bump=0.5))
     blue = crystal_mat('blue', colour=(0.25, 0.55, 1.0), deep=(0.005, 0.01, 0.05))
     violet = crystal_mat('violet', colour=(0.65, 0.3, 1.0), deep=(0.02, 0.005, 0.05))
     cyan = crystal_mat('cyan', colour=(0.2, 0.95, 0.9), deep=(0.003, 0.03, 0.04))
@@ -546,6 +549,7 @@ def crystal_deep(t, sc):
     col, cm = figure('colossus', 'colossus', 5.2, (-1.6, 13.0, 0), emit=0.12, tint=(0.6, 0.65, 0.9))
     gol, gm = figure('golem', 'stone-golem', 4.6, (2.4, 15.0, 0), emit=0.08, tint=(0.38, 0.4, 0.6))
     rim = light('rim', kind='AREA', loc=(0, 19, 5), energy=1500, colour=(0.45, 0.55, 1.0), size=10, look=(0, 13, 2.5))
+    rim.data.specular_factor = 0.15
     mist = volume_box('mist', (20, 20, 2.0), (0, 10, 0.5), volume_mat('mist', 'fog', density=0.14, colour=(0.5, 0.55, 1.0), scale=1.2, rise=0.03))
     motes = Embers('motes', 70, (-5, 0, 0), (5, 14, 5), size=0.018, colour=(0.45, 0.7, 1.0), strength=16, speed=0.25, seed=21)
     cam = camera(lens=28, fstop=1.8, focus=12)
@@ -578,7 +582,7 @@ def forge_titan(t, sc):
     wr = gear('wr', teeth=26, r=2.9, depth=0.45, mat=ir)
     wr.location = (5.0, 12.0, 5.6)
     titan, tm = figure('titan', 'forge-titan', 8.0, (0, 9.0, 0), emit=0.0, tint=(0.05, 0.05, 0.07))
-    molten = lava_mat('molten', scale=1.6, strength=4.0, crusted=0.4, hot=(1.0, 0.55, 0.1), white=(1.0, 0.92, 0.7))
+    molten = lava_mat('molten', scale=1.6, strength=4.0, crusted=0.2, hot=(1.0, 0.09, 0.0), white=(1.0, 0.36, 0.02))
     ribbon('channelL', [(-6, 8.0, 0.04), (-2.5, 7.6, 0.04), (-1.4, 4, 0.04), (-1.8, -3, 0.04)], 0.6, molten)
     ribbon('channelR', [(6, 8.0, 0.04), (2.5, 7.6, 0.04), (1.4, 4, 0.04), (1.8, -3, 0.04)], 0.6, molten)
     blue = crystal_mat('blue', colour=(0.3, 0.6, 1.0))
@@ -592,8 +596,10 @@ def forge_titan(t, sc):
     under = light('under', kind='AREA', loc=(0, 6.0, 0.5), energy=0, colour=(1.0, 0.45, 0.12), size=5, look=(0, 9, 6))
     back = light('back', kind='AREA', loc=(0, 16, 6), energy=1500, colour=(1.0, 0.5, 0.2), size=14, look=(0, 8, 3))
     burst = Sparks('burst', 160, heart, aim=(0, -1, 0.3), cone=1.2, speed=5.0, life=1.0, size=0.014, colour=(1.0, 0.7, 0.3), strength=70, seed=3)
-    steam = volume_box('steam', (18, 12, 12), (0, 12, 5), volume_mat('steam', 'smoke', density=0.07, colour=(0.3, 0.26, 0.24), scale=1.1, rise=0.35))
+    steam = volume_box('steam', (18, 12, 12), (0, 12, 5), volume_mat('steam', 'smoke', density=0.035, colour=(0.3, 0.26, 0.24), scale=1.1, rise=0.35))
     emb = Embers('emb', 90, (-6, 2, 0), (6, 12, 8), size=0.025, colour=(1.0, 0.55, 0.15), strength=18, speed=0.7, seed=31)
+    for lt_ in (key, under, back):
+        lt_.data.specular_factor = 0.15
     cam = camera(lens=21, fstop=2.4, focus=10)
 
     def at(t):
@@ -604,18 +610,18 @@ def forge_titan(t, sc):
         s = shake(t, 0.06 * hit)
         aim(cam, (s[0], lerp(-5.5, -2.4, k), lerp(0.6, 0.9, k) + s[2]), (0, 9, lerp(2.8, 6.2, ease(seg(t, wake, 5.2)))))
         cam.data.dof.focus_distance = 9.0 - cam.location.y
-        card_tint(tm, lerpv((0.05, 0.05, 0.07), (1.0, 0.92, 0.86), lit))
-        set_emit(tm, lerp(0.0, 0.35, lit))
+        card_tint(tm, lerpv((0.05, 0.05, 0.07), (1.05, 1.0, 0.96), lit))
+        set_emit(tm, lerp(0.0, 0.22, lit))
         titan.location.z = 4.0 + 0.05 * hit
         spin = ease(seg(t, wake + 0.3, wake + 2.4))
         # (the wheels: still, then winding up to speed; their angle the sum of the speed so far)
         ang = 0.0 if t < wake + 0.3 else (t - wake - 0.3) * 0.4 * spin
         wl.rotation_euler.y = ang
         wr.rotation_euler.y = -ang * 30 / 26
-        furnace.data.energy = 4000 * ease(seg(t, wake - 0.3, wake + 0.4)) * (1 + 0.15 * wobble(t, 5))
-        key.data.energy = 2200 * lit
-        under.data.energy = 2500 * lit
-        tick_lava(molten, t, speed=0.6, bright=lerp(3.0, 16.0, ease(seg(t, wake, wake + 1.0))))
+        furnace.data.energy = 2400 * ease(seg(t, wake - 0.3, wake + 0.4)) * (1 + 0.15 * wobble(t, 5))
+        key.data.energy = 1500 * lit
+        under.data.energy = 1100 * lit
+        tick_lava(molten, t, speed=0.6, bright=lerp(2.5, 8.0, ease(seg(t, wake, wake + 1.0))))
         burst.update(t, rate=1.0 * ease(seg(t, wake, wake + 0.2)) * (1 - 0.7 * seg(t, wake + 1.2, wake + 2.4)), burst=0.8 * thump(t, wake, 1.0))
         tick_volume(steam.data.materials[0], t)
         emb.update(t, density=0.3 + 0.6 * lit, burst=0.6 * hit)
