@@ -88,5 +88,10 @@ The free quota is about five clips a day, so the queue runs about a film and a h
 | 1 | undead-warlord | warlord-films-1 | 1, 2, 3 | done (ANIME-PILOT 2) | 133553000, 1127244602, 1478405824 |
 | 2 | orcs-warlord | warlord-films-1 | 1, 2, 3 | keys rendered | |
 | 3 | beasts-warlord | warlord-films-1 | 2, 3 (the grass already moves) | keys and plates rendered | |
-| 4 to 9 | wildwood, labyrinth, ogres (warlord-films-2); infernal, yokai, golems (warlord-films-3) | | | to do | |
+| 4 | wildwood-warlord | warlord-films-2 | 2, 3 | keys rendered | |
+| 5 | labyrinth-warlord | warlord-films-2 | 1, 3 (the maze from above is left) | keys rendered | |
+| 6 | ogres-warlord | warlord-films-2 | 1, 3 (the bonfire already moves) | keys rendered | |
+| 7 | infernal-warlord | warlord-films-3 | 2, 3 | keys rendered | |
+| 8 | yokai-warlord | warlord-films-3 | 2, 3 (the lantern stair already moves) | keys rendered | |
+| 9 | golems-warlord | warlord-films-3 | 2, 3 | keys rendered | |
 | | intro; the nine army-broken films; the Eidolon films; keep-grows-1 to 5; the road; the nine endings | | | to do | |
