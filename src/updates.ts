@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.784.0',
+    date: '2026-12-17',
+    title: 'Aurelan\'s films',
+    notes: ['Aurelan\'s chain now plays three short films before its cards: Gwen Tallow\'s late dawn, the trial on the Dawn Hill, and his binding.', 'His are all warm gold light: god-rays through the hall, a sun rising behind the Lion, and the Sun-Crown, lantern and Dawn-Thread modelled in full.', 'Skip ends a film at once; with reduced motion the card shows first, with a Watch row to play it.'],
+  },
+  {
     version: '0.783.0',
     date: '2026-12-17',
     title: 'Voltara\'s films',
