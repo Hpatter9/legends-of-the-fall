@@ -134,4 +134,9 @@ No story object is a plain primitive: each is a displaced, textured rock or a be
 
 ## Wiring them in
 
+The three are in `src/films/` as `gorm-prologue.mp4`, `gorm-trial.mp4` (before the Old Quarry's trial battle) and `gorm-binding.mp4`,
+which EIDOLON-FILM-WIRE (`src/eidolonFilmRules.ts`, `build.mjs`) plays and caches for offline play. Gorm has no part film yet (his battle
+part, the Buried Foundation, shows its card alone).
+
+
 As for Askel's (see [eidolon-film.md](eidolon-film.md), "Wiring them in"), with one format (MP4) to ship.
