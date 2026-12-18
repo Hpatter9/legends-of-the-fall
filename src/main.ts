@@ -38,7 +38,7 @@ import { showRecap } from './recapView';
 import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
-import { ARMIES, armyById, theArmy, armyIndex, armyXpShare, bossOf, armyUnlocked, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
+import { ARMIES, armyById, theArmy, armyIndex, armyXpShare, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
@@ -114,7 +114,12 @@ import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
-import { oweBuilt, oweGate, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
+// (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
+import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
+import { offerFilm, playStory } from './storyFilm';
+import { playFilm } from './eidolonFilm';
+import { castleRank, castleTopRank } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
@@ -153,7 +158,7 @@ import { NEMESIS } from './sim/nemesis';
 import { startMuster } from './sim/muster';
 import { offerBoons } from './sim/roadBoons';
 import { openBoonPick } from './roadBoonsView';
-import { noteRoadStage, passWaystone, roadNoticeDue, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
+import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
 import { roadBack, type RoadStart } from './roadRules';
@@ -594,6 +599,8 @@ class Game {
     // (FIRST-STEPS: a new save is guided through its first run and the camp; a save from before that has played past its first run is not.
     // The old bubbles it says better stay quiet while it is on, the rest wait until its run's steps are over, and none shows beside a mark)
     settleFirstSteps(this.meta);
+    // (FILM-WIRE-2: a save from before the keep's films counts its keep's stage as told, so only a stage still to come plays)
+    settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
     tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
     tips.cover(tips.covered());
     tips.quiet = () => coach.showing || runPartOn(this.meta.firstSteps);
@@ -609,6 +616,13 @@ class Game {
       } else {
         // (FIRST-HOUR-2: the game's name and a line of its story come first)
         await titleBeat();
+        // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound); once a save, never again)
+        const intro = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
+        if (intro) {
+          markFilm(this.meta, intro.name);
+          saveMeta(this.meta);
+          await playStory(intro);
+        }
         await pickKing(this.meta);
       }
       saveMeta(this.meta);
@@ -803,6 +817,13 @@ class Game {
           saveMeta(this.meta);
           this.notices.owe(oweRoad);
         }
+        // (FILM-WIRE-2: every army beaten and the ending never played (a save past all nine before it came, or the last clear in Auto): its
+        // card with Watch, once)
+        if (storyFilmsOn(!!this.auto) && endingDue(clearedCount(this.meta), this.meta)) {
+          markFilm(this.meta, 'the-ending');
+          saveMeta(this.meta);
+          this.notices.owe(oweEnding);
+        }
         // (LONG-ROAD 3: a Unique whose feat was done outside a fight's end is given as the camp opens, its reveal played once: Gravesong for a
         // save that has its legend, won at the road's sixth waystone on 0.757.0 or found while the gear was kept)
         if (KEPT_RELICS.on && settleKept(this.meta).length) {
@@ -826,6 +847,15 @@ class Game {
         if (NEMESIS.on && this.meta.war?.end) void this.queueScene({ kind: 'warEnd' });
       },
       onBuilt: (site) => {
+        // (FILM-WIRE-2: a build that lifts the keep a stage owes its film first, once ever a stage: the film, then the
+        // Castle's map as the film ends on it, then the building's card)
+        const stage = keepStage(castleRank(this.meta), castleTopRank());
+        const keepFilm = keepGrowsFilm(stage, this.meta.keepFilm);
+        if (stage > (this.meta.keepFilm ?? 0)) {
+          this.meta.keepFilm = stage;
+          saveMeta(this.meta);
+          if (keepFilm && storyFilmsOn(!!this.auto)) this.notices.owe((q) => oweKeepFilm(q, stage));
+        }
         // (a Mage Tower level teaches its spells the moment it stands)
         const learnt = grantSpells(this.meta);
         if (learnt.length) saveMeta(this.meta);
@@ -1423,7 +1453,11 @@ class Game {
     // (with the Cinematics setting off it is still marked seen, so the Scenes list can play it; it just does not start by itself)
     markSeen(this.meta, id);
     saveMeta(this.meta);
-    if (settings().cinematics) await this.scenes.play(this.filmFor(id), players);
+    // (FILM-WIRE-2, ARMY-BROKEN-FILMS: an army's first clear plays its film in place of its old scene, when the film is in, whatever the
+    // Cinematics setting says (it governs the painted scenes); the scene's reveal brings it here with the setting off too)
+    const broken = storyFilmsOn(!!this.auto) ? armyBrokenFilm(id) : undefined;
+    if (broken) await playStory(broken);
+    else if (settings().cinematics) await this.scenes.play(this.filmFor(id), players);
     // (REVEAL: a film that revealed something ends on its card, played through or skipped; with cinematics off the card comes alone,
     // UNLOCK-ONCE: it is the only thing that tells the player)
     await this.endCard(id);
@@ -1579,6 +1613,9 @@ class Game {
     // (a Last Oath is played by its set's five, however it is started)
     const mo = SCENES[id]?.moment;
     const five = mo && (mo.kind === 'combo' || mo.kind === 'comboCut') ? comboById(mo.set)?.heroes : undefined;
+    // (FILM-WIRE-2: an army's first-clear scene replays as its film, when the film is in; then its end card, as at the moment)
+    const broken = armyBrokenFilm(id);
+    if (broken) return playFilm(broken).then(async (e) => (await this.endCard(id, false), e));
     const film = SCENES[id] ? id : this.filmOf(id);
     if (!film) return Promise.resolve('skipped');
     return this.scenes.play(typeof film === 'string' ? this.filmFor(film) : film, five ? { ...this.players(), party: [...five] } : this.players()).then(async (e) => {
@@ -1714,6 +1751,29 @@ class Game {
       markSeen(this.meta, `boss:${firstOf}`);
     }
     const ek = entranceKey({ def: boss.def, quest: named ? qb!.id : undefined, nemesis: boss.nem?.id });
+    // (FILM-WIRE-2, WARLORD-FILMS: an army's warlord met for the first time has his film first, with entrances not off (not in Auto);
+    // marked as it starts, so a skip or a closed page does not bring it back. The short entrance follows it; with reduced motion its card
+    // offers it, and the full entrance follows)
+    const wf =
+      !sceneJustPlayed && storyFilmsOn(!!this.auto) && settings().bossEntrance !== 'off'
+        ? warlordFilm({ def: boss.def, named: !!named, nemesis: !!boss.nem, met: hasMet(this.meta.entrances, ek) }, this.meta)
+        : undefined;
+    if (wf) {
+      markFilm(this.meta, wf.name);
+      saveMeta(this.meta);
+      const b = this.b;
+      this.sceneHold++;
+      this.sceneChain = this.sceneChain
+        .then(() => playStory(wf))
+        .catch(() => 'none' as const)
+        .then((how) => {
+          this.sceneHold--;
+          if (this.b !== b || b.phase !== 'deploy') return;
+          this.introduced.delete(key);
+          this.startIntro(how === 'played');
+        });
+      return;
+    }
     const mode = entranceMode(settings().bossEntrance, hasMet(this.meta.entrances, ek), sceneJustPlayed, !!finalDef && boss.def === finalDef);
     if (mode === 'none') {
       saveMeta(this.meta);
@@ -2047,6 +2107,16 @@ class Game {
       if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
       // (LONG-ROAD 5: the waystones a run walked straight on past, and what each paid)
       if (n.kind === 'waystones') return void showWaystones(n.pays, done);
+      // (FILM-WIRE-2: the keep's film, then the Castle's map where it ends; the building's card follows as the next notice)
+      if (n.kind === 'keepFilm') {
+        const film = keepGrowsFilm(n.stage, n.stage - 1);
+        return void playStory(film).then(() => this.home.keepFilmEnd()).finally(done);
+      }
+      // (FILM-WIRE-2: the ending's card for a save past all nine before it came: Watch plays the ruler's cut)
+      if (n.kind === 'ending') {
+        const film = endingFilm(rulerOf(settings().ruler).id);
+        return void (film ? offerFilm(film) : Promise.resolve()).finally(done);
+      }
       showBuilt(n.site, n.level, done);
     },
   });
@@ -4371,6 +4441,17 @@ class Game {
       this.placed.clear();
       return this.newBattle();
     }
+    // (FILM-WIRE-2: the road's film at its first set-out, once; marked as it starts. Then the War Council, as ever)
+    const rf = roadFilm(s.id, roadOf(this.meta).filmed);
+    if (rf) {
+      this.meta.longRoad = { ...roadOf(this.meta), filmed: true };
+      saveMeta(this.meta);
+      if (storyFilmsOn(!!this.auto)) return void playStory(rf).then(() => this.setOutOnRoadNow(s));
+    }
+    this.setOutOnRoadNow(s);
+  }
+
+  private setOutOnRoadNow(s: RoadStart): void {
     // (LONG-ROAD 5: a waystone with its snapshot takes the run up exactly as it stood there: no party to pick, the same heroes)
     const kept = s.id === 'waystone' ? loadStone(s.from) : null;
     if (kept) return this.startRun(kept);
@@ -6006,6 +6087,15 @@ class Game {
       const taught = grantSpells(this.meta);
       if (taught.length) this.notices.owe((q) => oweSpells(q, taught));
       // (the fight's cinematics, one after another: an army's first clear, a hero earned has its own reveal)
+      // (FILM-WIRE-2: the first time every army is beaten, the ending first, once: the player's ruler's cut, the Iron Stag's in its place;
+      // in Auto it waits, and the camp owes its card)
+      if (army && this.pay?.firstClear && storyFilmsOn(!!this.auto) && endingDue(clearedCount(this.meta), this.meta)) {
+        const film = endingFilm(rulerOf(settings().ruler).id);
+        markFilm(this.meta, 'the-ending');
+        saveMeta(this.meta);
+        this.sceneHold++;
+        this.sceneChain = this.sceneChain.then(() => playStory(film)).catch(() => undefined).then(() => void this.sceneHold--);
+      }
       if (army && this.pay?.firstClear) void this.queueScene({ kind: 'armyClear', army: army.id });
       this.earned.push(...joined);
       // (FIRST-HOUR 3: the hero a first clear gave has its join reveal with them)

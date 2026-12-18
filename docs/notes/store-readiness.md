@@ -14,7 +14,8 @@ below is the record of 14 November (0.590) and STORE-KIT's update of 26 November
 
 - **Size.** The 0.771.0 bundle (AAB) is 373.7 MB (356 MiB). bundletool in the release run reads the base module at **6.1 MB**, far
   under Play's 200 MB, with the web files in an install-time asset pack of 366.5 MB. The workflow stops a release whose base module is
-  over 200 MB.
+  over 200 MB, or whose asset pack is over Play's 1.5 GB. With FILM-WIRE-2's films (measured 18 December, PLAY-SIZE 2,
+  `docs/notes/play-size.md`): base 6.1 MB, the pack 437.7 MB, the bundle 444.7 MB; the films need only be faststart (a test checks).
 - **The Android project.** Target API 36, portrait, the `INTERNET` and Play Billing permissions only, the release key, the save
   backed up. The Play build has no update check and no Developer page.
 - **Credits and licences.** Every asset file the game can ship has a credit (CREDITS-NOW's audit: "Every asset file has a credit").

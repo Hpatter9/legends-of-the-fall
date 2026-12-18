@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.785.0',
+    date: '2026-12-17',
+    title: 'The story in films',
+    notes: ['Each army\'s warlord now strides in with a film of their own the first time you face them.', 'Breaking an army plays its fall: nine films, one for each army.', 'Your keep\'s growth is marked with a film at each new stage, and setting out on the Long Road has one too.', 'Beat all nine armies to see the ending, in your own ruler\'s cut.', 'Every film can be skipped and plays once; with reduced motion you get a card to watch it when you like.'],
+  },
+  {
     version: '0.784.0',
     date: '2026-12-17',
     title: 'Aurelan\'s films',
