@@ -355,7 +355,7 @@ def waystone_mat(name, glow=(1.0, 0.72, 0.28)):
     ramp.color_ramp.elements[0].color = (0.05, 0.05, 0.045, 1)
     ramp.color_ramp.elements[1].color = (0.3, 0.28, 0.24, 1)
     lichen = ramp.color_ramp.elements.new(0.75)
-    lichen.color = (0.16, 0.18, 0.09, 1)
+    lichen.color = (0.2, 0.2, 0.14, 1)
     nt.links.new(noise.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], p.inputs['Base Color'])
     # (the runes: a band round the stone's middle, cut in short strokes: a Voronoi's thin edges kept where a wave says)

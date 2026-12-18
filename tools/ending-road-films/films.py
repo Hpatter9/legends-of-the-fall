@@ -352,10 +352,9 @@ def setout(t, sc):
     reset(world_colour=(0.02, 0.015, 0.02), fog=0.01, fog_colour=(0.8, 0.6, 0.5))
     keep, km = backdrop('keep', 'keep', 60, (0, 70, 16.0), emit=0.6, tint=(1.0, 0.85, 0.8))
     ground('road', road_mat('road', amp=1.5, freq=0.08, width=1.9), w=60, d=120, y=40)
-    volume_box('mist', (60, 30, 5), (0, 40, 1.5), volume_mat('mist', 'fog', density=0.1, colour=(0.8, 0.65, 0.6), scale=0.6, rise=0.02))
     wm = waystone_mat('ws')
-    ws = waystone('ws0', wm, (2.3, 3.0, 0), h=2.5, seed=3)
-    lamp = light('wsl', loc=(1.8, 2.6, 1.6), energy=600, colour=(1.0, 0.7, 0.3), radius=0.4)
+    ws = waystone('ws0', wm, (-2.1, 9.8, 0), h=2.4, seed=3)
+    lamp = light('wsl', loc=(-1.6, 9.3, 1.6), energy=600, colour=(1.0, 0.7, 0.3), radius=0.4)
     figs = []
     for i, k in enumerate(WARBAND):
         ob, m = figure(f'h{i}', f'hero-{k}', 1.85, (0, 0, 0), emit=0.35)
@@ -379,7 +378,7 @@ def setout(t, sc):
         cy = 1.6 - 1.05 * t
         aim(cam, (0.5, cy - 2.6, 1.25), (0.0, cy + 12, 2.2))
         cam.data.dof.focus_distance = (8.0 - walk) - (cy - 2.6)
-        light_stone(ws, lamp, ease(seg(t, 1.2, 2.2)), t, 0)
+        light_stone(ws, lamp, ease(seg(t, 0.7, 1.7)), t, 0)
         motes.update(t, density=0.8)
     return at, 5.0
 
