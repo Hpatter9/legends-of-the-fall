@@ -360,6 +360,15 @@ def letter_shot(t, sc):
 # the dark behind the altar, the Dragon King, revealed by it.
 # ======================================================================================================================================
 
+SHAFTS = []
+
+
+def shafts_lit(lit):
+    """The coloured shafts' strength, with the windows' light still lit (0 to 1)."""
+    for sp in SHAFTS:
+        sp.data.energy = sp['base'] * lit
+
+
 def sanctum_set(windows=True):
     """The Rookery's sanctum at night for his binding: three tall lancet windows behind the altar (their panes alight with the night), the
     altar, a dark floor; the sanctum's painting far behind and very dim. Returns the windows and the altar's top."""
@@ -369,13 +378,24 @@ def sanctum_set(windows=True):
     wall.location = (0, 7.0, 7)
     floor('floor', stone('floor', (0.018, 0.017, 0.022), rough=0.25, bump=0.3), w=30, d=24, y=0)
     wins = []
+    from kit import JewelLancet, carved_altar, art as _art
+    import dressing as dr
+    gal = stone('gal', (0.06, 0.054, 0.062), rough=0.65, bump=0.5)
     if windows:
-        for i, (x, w, hj) in enumerate([(-3.6, 1.7, 5.0), (0, 2.2, 6.2), (3.6, 1.7, 5.0)]):
-            wins.append(Lancet(f'win{i}', (x, 6.9, 1.4), w=w, hj=hj, seed=i, smat=smat))
-    box('altar', (3.2, 1.6, 1.0), (0, 0, 0.5), smat)
-    box('altarTop', (3.5, 1.9, 0.16), (0, 0, 1.08), smat)
-    # (a faint cold light raking the window wall, so the tracery's stone reads round the glass)
-    light('rake', kind='AREA', loc=(0, 3.5, 9.5), energy=160, colour=(0.5, 0.5, 0.85), size=6, look=(0, 6.9, 4), shadow=False)
+        for i, (x, w, hj, motif) in enumerate([(-3.7, 1.8, 4.6, 'summoner'), (0, 2.5, 5.6, 'vaelkhar'), (3.7, 1.8, 4.6, 'aurelan')]):
+            wins.append(JewelLancet(f'win{i}', (x, 6.9, 1.6), w=w, hj=hj, smat=gal, motif=_art(motif), seed=i, strength=1.7))
+    # (the altar carved, in the alcoves' stone)
+    carved_altar('altar', gal, dr.fluted_mat('afluted', colour=(0.07, 0.063, 0.07)), worn_metal('agilt', (0.72, 0.5, 0.2), rough=0.35, grime=0.5), 'vaelkhar-head')
+    # (the windows' light falling in coloured shafts across the altar: violet, crimson, gold and blue, dimming as the panes go out)
+    from kit import JEWELS
+    shafts = []
+    for i, (x, w, hj, _) in enumerate([(-3.7, 1.8, 4.6, 0), (0, 2.5, 5.6, 0), (3.7, 1.8, 4.6, 0)]):
+        for j, dx in enumerate((-0.45, 0.0, 0.45)):
+            col = [JEWELS[0], JEWELS[1], JEWELS[2], JEWELS[3]][(i + j) % 4]
+            sp = light(f'shaft{i}{j}', kind='SPOT', loc=(x + dx * w, 7.3, 1.6 + hj * 0.8), energy=1400, colour=tuple(min(1.0, c * 1.3 + 0.05) for c in col),
+                       spot=14, look=(x * 0.35 + dx * 1.5, -0.2, 1.0), radius=0.15)
+            shafts.append(sp)
+    SHAFTS[:] = shafts
     return wins, 1.16
 
 
@@ -408,20 +428,20 @@ def pieces(t, sc):
     sm, wax = altar_things(top)
     candles = [Fire(f'c{i}', (x, y, top), w=0.16, h=0.36, cards=2, energy=45, seed=i * 2.0) for i, (x, y) in enumerate([(-1.6, -0.8), (1.6, -0.8), (-1.6, 0.8), (1.6, 0.8)])]
     light('front', kind='AREA', loc=(0, -4.0, 2.4), energy=90, colour=(0.75, 0.65, 1.0), size=3.0, look=(0, 0, 1.0))
-    shafts = [light(f'sh{i}', kind='SPOT', loc=(x, 6.4, 6.0), energy=1600, colour=(0.55, 0.62, 1.0), spot=30, look=(x * 0.4, 0, 0), radius=0.4) for i, x in enumerate((-3.6, 0, 3.6))]
     motes = Embers('motes', 50, (-3, -1.5, 0.5), (3, 6, 6), size=0.008, colour=(0.8, 0.8, 1.0), strength=5, speed=0.08, seed=31)
     cam = camera(lens=24, fstop=2.0, focus=5)
 
     def at(t):
         k = ease(t / 6.0)
-        a = math.radians(lerp(-24, 10, k))
-        r = lerp(6.4, 4.6, k)
-        aim(cam, (math.sin(a) * r, -math.cos(a) * r, lerp(2.9, 2.4, k)), (0, 0.4, lerp(1.3, 1.6, k)))
-        cam.data.dof.focus_distance = r
+        a = math.radians(lerp(-18, 8, k))
+        r = lerp(8.0, 4.8, k)
+        # (it opens on the windows' pointed heads and the figures in their glass, and tilts down to the altar as the panes go out)
+        tilt = ease(seg(t, 0.4, 4.2))
+        aim(cam, (math.sin(a) * r, -math.cos(a) * r, lerp(2.2, 2.5, k)), (0, lerp(4.0, 0.4, tilt), lerp(6.8, 1.5, tilt)))
+        cam.data.dof.focus_distance = lerp(r + 6.0, r, tilt)
         dark = 0.62 * seg(t, 1.6, 6.0)
         lit = sum(w.update(dark, t) for w in wins) / len(wins)
-        for s in shafts:
-            s.data.energy = 1600 * lit
+        shafts_lit(lit)
         pulse = 0.5 + 0.5 * math.sin(t * 2.4)
         from stage import tick_cracks
         tick_cracks(sm, 1.0, reach=6.0, bright=4 + 5 * pulse)
@@ -443,29 +463,29 @@ def circle(t, sc):
     for i in range(n):
         a = i / n * math.tau
         # (the flames' heights rise and fall round the ring, so it reads as a crown's points)
-        hh = 1.2 + 1.0 * (0.5 + 0.5 * math.cos(a * 6))
-        f = VFire(f'r{i}', (math.cos(a) * 4.0, math.sin(a) * 4.0, 0.0), w=1.1, h=hh, cards=2, energy=0, seed=i * 1.7, face=-a + math.pi / 2)
+        hh = 2.4 + 1.8 * (0.5 + 0.5 * math.cos(a * 6))
+        near = max(0.0, -math.sin(a))
+        f = VFire(f'r{i}', (math.cos(a) * 4.0, math.sin(a) * 4.0, 0.0), w=1.3, h=hh * (1 - 0.5 * near), cards=2, energy=0, seed=i * 1.7, face=-a + math.pi / 2)
         ring.append((a, f))
     glow = light('glow', kind='AREA', loc=(0, -1.5, 5.0), energy=0, colour=(0.6, 0.25, 1.0), size=8.0, look=(0, 0, 0))
     under = light('under', loc=(0, 0, 0.4), energy=0, colour=(0.55, 0.2, 1.0), radius=3.0)
     emb = Embers('emb', 90, (-4.5, -4.5, 0), (4.5, 4.5, 5), size=0.015, colour=(0.7, 0.4, 1.0), strength=14, speed=0.6, seed=32)
     cam = camera(lens=20, fstop=3.2, focus=8)
-    RING = 2.3
+    RING = 1.75
 
     def at(t):
         k = ease(t / 4.5)
-        aim(cam, (0, lerp(-6.0, -10.5, ease(seg(t, 1.8, 4.5))), lerp(2.6, 7.5, ease(seg(t, 1.8, 4.5)))), (0, 0.3, lerp(1.2, 0.0, ease(seg(t, 1.8, 4.5)))))
+        aim(cam, (0, lerp(-6.5, -10.0, ease(seg(t, 1.6, 4.5))), lerp(2.4, 5.2, ease(seg(t, 1.6, 4.5)))), (0, 0.3, lerp(1.3, 0.8, ease(seg(t, 1.6, 4.5)))))
         cam.data.dof.focus_distance = cam.location.length
         dark = 0.62 + 0.38 * seg(t, 0.0, 1.0)
-        for w in wins:
-            w.update(dark, t)
+        shafts_lit(sum(w.update(dark, t) for w in wins) / len(wins))
         # (the candles out, one after another, before the ring)
         for i, cnd in enumerate(candles):
-            out = seg(t, 1.0 + i * 0.18, 1.15 + i * 0.18)
+            out = seg(t, 0.9 + i * 0.13, 1.02 + i * 0.13)
             cnd.update(t + i * 0.3, scale=1 - out, rise=1.2)
-        on = ease(seg(t, RING, RING + 0.35))
+        on = ease(seg(t, RING, RING + 0.5))
         for a, f in ring:
-            f.update(t + a, scale=on * (1 + 0.15 * (1 - seg(t, RING + 0.3, RING + 1.2))), rise=2.0)
+            f.update(t + a, scale=(0.25 + 0.75 * on) * (on > 0.001) * (1 + 0.15 * (1 - seg(t, RING + 0.4, RING + 1.3))), rise=2.4)
         glow.data.energy = 3000 * on * (1 + 0.12 * wobble(t, 4))
         under.data.energy = 2000 * on
         from stage import tick_cracks
@@ -483,14 +503,15 @@ def king(t, sc):
     sm, wax = altar_things(top)
     for w in wins:
         w.update(1.0, 0)
+    shafts_lit(0.0)
     n = 32
     ring = []
     for i in range(n):
         a = i / n * math.tau
-        hh = 1.2 + 1.0 * (0.5 + 0.5 * math.cos(a * 6))
-        # (the near side of the ring kept low, so it frames the altar rather than hides it)
+        hh = 2.4 + 1.8 * (0.5 + 0.5 * math.cos(a * 6))
+        # (the near side of the ring kept lower, so it frames the altar rather than hides it)
         near = max(0.0, -math.sin(a))
-        f = VFire(f'r{i}', (math.cos(a) * 4.0, math.sin(a) * 4.0, 0.0), w=1.1, h=hh * (1 - 0.55 * near), cards=2, energy=0, seed=i * 1.7, face=-a + math.pi / 2)
+        f = VFire(f'r{i}', (math.cos(a) * 4.0, math.sin(a) * 4.0, 0.0), w=1.3, h=hh * (1 - 0.45 * near), cards=2, energy=0, seed=i * 1.7, face=-a + math.pi / 2)
         ring.append((a, f))
     dragon, dm = figure('vaelkhar', 'vaelkhar', 11.0, (0, 5.4, -0.6), emit=0.0, tint=(0.6, 0.5, 0.75))
     em, _ = eyes('eyes', dragon, 'vaelkhar', strength=0.0, r=0.006)
@@ -510,7 +531,7 @@ def king(t, sc):
         cam.data.dof.focus_distance = 12.0
         set_glow(em, 120 * ease(seg(t, 0.4, 1.0)))
         # (the ring burns low at first, then leans and flares as it lights him, then sinks back: the darkness is his)
-        fl = 0.45 + 0.75 * reveal * (1 - 0.4 * seg(t, 4.5, 8.0))
+        fl = (0.85 + 0.3 * reveal) * (1 - 0.3 * seg(t, 4.5, 8.0))
         for a, f in ring:
             f.update(t + a, scale=fl, rise=2.0 + 1.5 * reveal)
             for ob in f.obs:

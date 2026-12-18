@@ -667,3 +667,209 @@ def cushion(name, mat, w=0.9, d=0.7, h=0.22):
 def cushion_top(h=0.22):
     """The height of a cushion's top (from `cushion`), where something laid on it rests."""
     return h * 0.9 + h / 2 * 1.5
+
+
+# ---- the binding's windows and altar (the director's pass) -----------------------------------------------------------------------------
+
+JEWELS = [(0.22, 0.01, 0.7), (0.6, 0.0, 0.03), (0.85, 0.45, 0.02), (0.01, 0.05, 0.6), (0.35, 0.02, 0.45), (0.45, 0.0, 0.1), (0.03, 0.15, 0.7)]
+
+
+def jewel_glass_mat(name, w, h, motif=None, motif_box=(0.15, 0.08, 0.85, 0.8), density=4.5, strength=3.0, seed=0.0):
+    """Leaded stained glass in deep jewel colours (violet, crimson, gold, deep blue): irregular panes (a voronoi's cells, `density` a
+    metre) parted by black lead; inside the `motif` painting's silhouette (laid over `motif_box` of the window, as shares of its width and
+    height: left, bottom, right, top) the panes turn to gold and violet, so a figure shows in the glass. The panes go out one at a time
+    (`tick_glass`, `dark` 0 to 1): each cell its own turn, the top first, a little out of order."""
+    m = new_mat(name, blended=False)
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type == 'BSDF_PRINCIPLED':
+            nt.nodes.remove(n)
+
+    def op(o, a, b=None, clamp_=False):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = o
+        n.use_clamp = clamp_
+        for i, v in enumerate([a, b]):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tc.outputs['UV'], sep.inputs['Vector'])
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (w * density, h * density, 1)
+    mp.inputs['Location'].default_value = (seed * 3.7, seed * 1.3, 0)
+    nt.links.new(tc.outputs['UV'], mp.inputs['Vector'])
+    vo = nt.nodes.new('ShaderNodeTexVoronoi')
+    vo.inputs['Randomness'].default_value = 0.85
+    vo.inputs['Scale'].default_value = 1.0
+    nt.links.new(mp.outputs['Vector'], vo.inputs['Vector'])
+    ve = nt.nodes.new('ShaderNodeTexVoronoi')
+    ve.feature = 'DISTANCE_TO_EDGE'
+    ve.inputs['Randomness'].default_value = 0.85
+    ve.inputs['Scale'].default_value = 1.0
+    nt.links.new(mp.outputs['Vector'], ve.inputs['Vector'])
+    cs = nt.nodes.new('ShaderNodeSeparateColor')
+    nt.links.new(vo.outputs['Color'], cs.inputs['Color'])
+    r1, r2 = cs.outputs['Red'], cs.outputs['Green']
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.interpolation = 'CONSTANT'
+    els = ramp.color_ramp.elements
+    els[0].color = (*JEWELS[0], 1)
+    els[1].position = 0.86
+    els[1].color = (*JEWELS[-1], 1)
+    for i, c in enumerate(JEWELS[1:-1], start=1):
+        e = els.new(i / (len(JEWELS) - 1) * 0.86)
+        e.color = (*c, 1)
+    nt.links.new(r1, ramp.inputs['Fac'])
+    col = ramp.outputs['Color']
+    if motif:
+        img = nt.nodes.new('ShaderNodeTexImage')
+        img.image = bpy.data.images.load(os.path.abspath(motif), check_existing=True)
+        img.extension = 'CLIP'
+        # (the motif's place: the cell's own point, so a whole pane is in it or out of it)
+        pos = nt.nodes.new('ShaderNodeSeparateXYZ')
+        nt.links.new(vo.outputs['Position'], pos.inputs['Vector'])
+        l, b, rr, t = motif_box
+        u = op('DIVIDE', op('SUBTRACT', op('DIVIDE', pos.outputs['X'], w * density), l), rr - l)
+        v = op('DIVIDE', op('SUBTRACT', op('DIVIDE', pos.outputs['Y'], h * density), b), t - b)
+        cmb = nt.nodes.new('ShaderNodeCombineXYZ')
+        nt.links.new(u, cmb.inputs['X'])
+        nt.links.new(v, cmb.inputs['Y'])
+        nt.links.new(cmb.outputs['Vector'], img.inputs['Vector'])
+        inside = op('GREATER_THAN', img.outputs['Alpha'], 0.5)
+        mramp = nt.nodes.new('ShaderNodeValToRGB')
+        mramp.color_ramp.interpolation = 'CONSTANT'
+        mramp.color_ramp.elements[0].color = (1.0, 0.62, 0.08, 1)
+        mramp.color_ramp.elements[1].position = 0.6
+        mramp.color_ramp.elements[1].color = (0.55, 0.15, 1.0, 1)
+        nt.links.new(r2, mramp.inputs['Fac'])
+        mix = nt.nodes.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        nt.links.new(inside, mix.inputs['Factor'])
+        nt.links.new(col, mix.inputs['A'])
+        nt.links.new(mramp.outputs['Color'], mix.inputs['B'])
+        col = mix.outputs['Result']
+    # (each pane's turn to go out: the top first, a little out of order)
+    pos2 = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(vo.outputs['Position'], pos2.inputs['Vector'])
+    vy = op('DIVIDE', pos2.outputs['Y'], h * density)
+    turn = op('ADD', op('MULTIPLY', op('SUBTRACT', 1.0, vy), 0.8), op('MULTIPLY', r2, 0.2))
+    dark = nt.nodes.new('ShaderNodeValue')
+    dark.name = 'dark'
+    dark.outputs[0].default_value = 0.0
+    off = op('MULTIPLY', op('SUBTRACT', op('MULTIPLY', dark.outputs[0], 1.08), turn), 25.0, True)
+    # (lead between the panes, and each pane a little uneven in its brightness, as old glass is)
+    lead = op('GREATER_THAN', ve.outputs['Distance'], 0.06)
+    shade = op('ADD', 0.6, op('MULTIPLY', r2, 0.8))
+    bright = nt.nodes.new('ShaderNodeValue')
+    bright.name = 'bright'
+    bright.outputs[0].default_value = strength
+    k = op('MULTIPLY', op('MULTIPLY', op('MULTIPLY', lead, shade), op('SUBTRACT', 1.0, off)), bright.outputs[0])
+    em = nt.nodes.new('ShaderNodeEmission')
+    nt.links.new(col, em.inputs['Color'])
+    nt.links.new(k, em.inputs['Strength'])
+    nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    return m
+
+
+def arch_glass(name, w, hj, mat, loc, peak=0.82):
+    """The glass of a pointed window: one face in the arch's outline, its UVs the window's width and height (0 to 1)."""
+    pts = arch_points(w, hj, peak=peak)
+    top = arch_top(w, hj, peak)
+    bm = bmesh.new()
+    vs = [bm.verts.new((x, 0, z)) for x, z in pts]
+    f = bm.faces.new(vs)
+    uv = bm.loops.layers.uv.new()
+    for lp in f.loops:
+        lp[uv].uv = (lp.vert.co.x / w + 0.5, lp.vert.co.z / top)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = link(bpy.data.objects.new(name, me))
+    ob.location = loc
+    ob.visible_shadow = False
+    return ob
+
+
+class JewelLancet:
+    """A tall pointed window of stained glass in its stone tracery (facing -y, its foot at `loc`): the outer arch, a mullion dividing it into
+    two lights, each with its own pointed head, and a round oculus in the head between them; the glass behind, deep jewel colours in
+    irregular leaded panes with a figure in them (`motif`). `update(dark)` puts the panes out one at a time, the top first, and returns how
+    much is still lit."""
+
+    def __init__(self, name, loc, w=2.0, hj=5.0, smat=None, motif=None, motif_box=(0.12, 0.08, 0.88, 0.82), seed=0, strength=3.0):
+        smat = smat or stone(name + '_s', (0.06, 0.054, 0.062), rough=0.7, bump=0.5)
+        x0, y0, z0 = loc
+        self.mat = jewel_glass_mat(name + '_glass', w, arch_top(w, hj), motif=motif, motif_box=motif_box, seed=seed, strength=strength)
+        arch_glass(name + '_glass', w, hj, self.mat, (x0, y0 + 0.05, z0))
+        arch_frame(name + '_frame', w, hj, 0.34, 0.45, smat, loc=(x0, y0 - 0.25, z0))
+        # (the tracery: a mullion, two lights' heads and an oculus)
+        t = 0.09
+        box(name + '_mullion', (t * 1.4, 0.22, hj), (x0, y0 - 0.06, z0 + hj / 2), smat)
+        lw = (w - t * 1.4) / 2
+        for s in (-1, 1):
+            arch_frame(f'{name}_light{s}', lw - 0.04, 0.0, t, 0.22, smat, loc=(x0 + s * (lw / 2 + t * 0.7), y0 - 0.17, z0 + hj), peak=0.9)
+        top = arch_top(w, hj)
+        r = w * 0.2
+        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=t * 0.7, major_segments=40, minor_segments=8,
+                                         location=(x0, y0 - 0.06, z0 + hj + (top - hj) * 0.58), rotation=(math.radians(90), 0, 0))
+        ring = bpy.context.object
+        ring.name = name + '_oculus'
+        ring.data.materials.append(smat)
+        # (a sill)
+        box(name + '_sill', (w + 0.9, 0.6, 0.18), (x0, y0 - 0.25, z0 - 0.09), smat)
+
+    def update(self, dark, t=0.0):
+        self.mat.node_tree.nodes['dark'].outputs[0].default_value = dark
+        return 1.0 - max(0.0, min(1.0, (dark * 1.08 - 0.1) / 0.9))
+
+
+def carved_altar(name, smat, fluted, gilt, crest_key, top=1.16):
+    """The altar carved: a stepped plinth, a moulded base and cornice, fluted pilasters at its corners, a frieze of sunk panels along its
+    front, and in its middle a round crest of the dragon king (his painting as a gilt-and-stone relief, its light dim) in a moulded ring.
+    Its top at `top`."""
+    from props import lathe as _lathe
+    root = link(bpy.data.objects.new(name, None))
+
+    def bev(ob, wv=0.02):
+        b = ob.modifiers.new('bevel', 'BEVEL')
+        b.width = wv
+        b.segments = 2
+        return ob
+
+    kids = [bev(box(name + '_step1', (3.8, 2.2, 0.14), (0, 0, 0.07), smat)), bev(box(name + '_step2', (3.5, 1.95, 0.12), (0, 0, 0.2), smat)),
+            bev(box(name + '_base', (3.3, 1.75, 0.1), (0, 0, 0.31), smat)), box(name + '_body', (3.0, 1.45, 0.62), (0, 0, 0.67), smat),
+            bev(box(name + '_corn1', (3.25, 1.7, 0.07), (0, 0, 1.015), smat), 0.015), bev(box(name + '_slab', (3.5, 1.9, 0.11), (0, 0, top - 0.055), smat), 0.025)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            kids.append(bev(box(f'{name}_pil{sx}{sy}', (0.26, 0.26, 0.62), (sx * 1.47, sy * 0.7, 0.67), fluted), 0.01))
+    # (the frieze's sunk panels: frames proud of the body, four along the front, two at each end)
+    for i, x in enumerate((-1.05, -0.55, 0.55, 1.05)):
+        for j, (sz, dz, dx) in enumerate([((0.42, 0.04, 0.05), 0.2, 0), ((0.42, 0.04, 0.05), -0.2, 0), ((0.05, 0.04, 0.45), 0, -0.19), ((0.05, 0.04, 0.45), 0, 0.19)]):
+            kids.append(box(f'{name}_fr{i}{j}', sz, (x + dx, -0.74, 0.67 + dz), smat))
+    # (the crest: his painting in a gilt ring)
+    from stage import card_mat as _card
+    cm, _ = _card(name + '_crestm', art(crest_key), emit=0.45, alpha=False, tint=(0.75, 0.62, 0.45), rough=0.5)
+    bpy.ops.mesh.primitive_circle_add(vertices=48, radius=0.27, fill_type='NGON', location=(0, -0.75, 0.67), rotation=(math.radians(90), 0, 0))
+    disc = bpy.context.object
+    disc.name = name + '_crest'
+    disc.data.materials.append(cm)
+    # (UVs for the disc: its own x and z, 0 to 1)
+    uvl = disc.data.uv_layers.new()
+    for poly in disc.data.polygons:
+        for li in poly.loop_indices:
+            co = disc.data.vertices[disc.data.loops[li].vertex_index].co
+            uvl.data[li].uv = (co.x / 0.54 + 0.5, co.y / 0.54 + 0.5)
+    ring = _lathe(name + '_ring', [(0.26, 0.0), (0.36, 0.0), (0.38, 0.03), (0.34, 0.06), (0.27, 0.05)], gilt, steps=48)
+    ring.rotation_euler = (math.radians(90), 0, 0)
+    ring.location = (0, -0.74, 0.67)
+    kids += [disc, ring]
+    parent_all(root, kids)
+    return root
