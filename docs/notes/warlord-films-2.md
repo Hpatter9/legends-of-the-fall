@@ -14,7 +14,7 @@ sheet of six stills each (`<film>-sheet.jpg`).
 | --- | --- | --- | --- | --- | --- |
 | [wildwood-warlord](../samples/warlord-films-2/wildwood-warlord.mp4) | the Grove Spearlord (`forestBoss3`) | 14.5 s | 2.55 MB | [sheet](../samples/warlord-films-2/wildwood-warlord-sheet.jpg) | about 55 min (348 frames) |
 | [labyrinth-warlord](../samples/warlord-films-2/labyrinth-warlord.mp4) | the Minotaur Champion (`minotaurChampion`) | 15 s | 2.34 MB | [sheet](../samples/warlord-films-2/labyrinth-warlord-sheet.jpg) | 53 min (360 frames) |
-| [ogres-warlord](../samples/warlord-films-2/ogres-warlord.mp4) | the Horned Ogre (`hornedOgre`) | 14 s | 2.23 MB | [sheet](../samples/warlord-films-2/ogres-warlord-sheet.jpg) | 45 min (336 frames) |
+| [ogres-warlord](../samples/warlord-films-2/ogres-warlord.mp4) | the Horned Ogre (`hornedOgre`) | 14 s | 2.44 MB | [sheet](../samples/warlord-films-2/ogres-warlord-sheet.jpg) | 45 min (336 frames) |
 
 The words are the game's own: the boss's name, its title (`src/render/bossTitles.ts`) and its line (`src/bossWords.ts`), with one line of
 our own a film. Each film has its own music: the Wildwood `opening` (the music box and drone), the Labyrinth `villain`, the Ogre Clans
@@ -96,7 +96,7 @@ short). EIDOLON-FILM's kit (`tools/eidolon-film/stage.py`) is used as it is and 
 
 Rendered with EEVEE on this machine's CPU through lavapipe at 4 samples a pixel, 720 x 1280: about 7 to 11 s a frame (the ray-traced
 reflections on the water and the wet stone cost the most), a film in 45 to 55 minutes, and the finish (grade, captions, sound, the MP4)
-2.5 minutes a film. The three are 7.1 MB together. Each was looked at in its frames and contact sheet and reworked where it read poorly:
+2.5 minutes a film. The three are 7.3 MB together. Each was looked at in its frames and contact sheet and reworked where it read poorly:
 the Wildwood's roots and gate were relit (they were lost in the dark), and, on the director's review, its roots shot made again:
 knotted, tapering roots of dark wet bark with rootlets (`Root`'s `knots`, `wet_bark_mat`), the satyrs lit at their edges, and the floor
 broken into moss, loam and wet mud (`floor_mat`) under fallen leaves (`leaf_litter`); the Ogre Clans' pool shot relit (its snow blew out) with deeper
