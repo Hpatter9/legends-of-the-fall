@@ -356,6 +356,13 @@ def caption_layer(w, h, t, frame, cap, fl):
             size -= 4 * s
             f = ImageFont.truetype(DISPLAY, int(size))
         width = spaced_width(d0, up, f, 8 * s)
+        # (a soft dark band behind the name and its epithet, so the copper reads over a lit altar or a flash)
+        band = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(band).rectangle([0, y - 70 * s, w, y + 120 * s], fill=165)
+        band = band.filter(ImageFilter.GaussianBlur(36 * s))
+        shade = Image.new('RGBA', (w, h), (4, 2, 14, 0))
+        shade.putalpha(band.point(lambda v: int(v * clamp(age / 0.2))))
+        layer.alpha_composite(shade)
         # (each letter strikes in on its own, 0.07 s apart, white-hot on its frame, then settling)
         x = w / 2 - width / 2
         core = Image.new('RGBA', (w, h), (0, 0, 0, 0))
