@@ -349,7 +349,11 @@ def light_stone(ob, lamp, k, t, i):
 def setout(t, sc):
     """1 (5 s): the warband sets out from the keep at evening: five heroes walking down the road towards the camera, the keep on its hill
     behind them, the first waystone beside the road catching light as they pass; the camera walks backwards ahead of them."""
-    reset(world_colour=(0.02, 0.015, 0.02), fog=0.01, fog_colour=(0.8, 0.6, 0.5))
+    sc = reset(world_colour=(0.02, 0.015, 0.02), fog=0.01, fog_colour=(0.8, 0.6, 0.5))
+    # (the thin haze over the keep, at the kit's volume grid, showed a mottle as the camera drew back: a finer grid and more samples here,
+    #  at about twice the time a frame)
+    sc.eevee.volumetric_tile_size = '2'
+    sc.eevee.volumetric_samples = 64
     keep, km = backdrop('keep', 'keep', 60, (0, 70, 16.0), emit=0.6, tint=(1.0, 0.85, 0.8))
     ground('road', road_mat('road', amp=1.5, freq=0.08, width=1.9), w=60, d=120, y=40)
     wm = waystone_mat('ws')

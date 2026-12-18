@@ -163,8 +163,8 @@ camera), `props.py` (wood, worn metal, the lathe) and `sheet.py`.
 
 ## Limits
 
-- **The road's first shot:** as the camera draws back, the thin haze over the keep shows a faint mottle (the fog's volume at four samples
-  a pixel). The heroes read clearly through it; more volume samples (`VSAMPLES=64`) would smooth it at about twice the render time.
+- **The road's first shot's haze:** at the kit's volume grid (tiles of 8 pixels, 32 samples) the thin haze over the keep showed a mottle
+  as the camera drew back; that shot alone renders at tiles of 2 and 64 samples (`setout` sets them), about twice the time a frame.
 
 - **The heroes are fixed:** nine heroes (the knight, archer, paladin, wizard, ranger, cleric, lancer, banneret and samurai) on the walls,
   five in the warband. The player's own heroes would need those shots drawn live or rendered per party. The ruler is the player's own
