@@ -594,3 +594,19 @@ def tick_cracks(mat, k, reach=8.0, bright=None):
     nt.nodes['reach'].outputs[0].default_value = k * reach
     if bright is not None:
         nt.nodes['bright'].outputs[0].default_value = bright
+
+
+# ---- from INTRO-FILM (docs/notes/intro-film.md) ---------------------------------------------------------------------------------------
+
+def face_camera(ob, cam):
+    """Turn a standing card about its upright to face the camera (a piece on a table, seen from a camera that moves round it)."""
+    d = cam.location - ob.location
+    ob.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
+
+
+def dark_ground(name, colour):
+    """Ground that stays dark under a light grazing it from behind: rough, with no shine and only a whisper of bump (a fine bump on a
+    shiny ground sparkles at four samples a pixel)."""
+    m = stone_mat(name, colour, rough=1.0, bump=0.08)
+    m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.0
+    return m
