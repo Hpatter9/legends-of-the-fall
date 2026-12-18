@@ -311,15 +311,18 @@ def rock_mat(name, colour=(0.11, 0.11, 0.12), snow=0.0):
         geo = N.new('ShaderNodeNewGeometry')
         sep = N.new('ShaderNodeSeparateXYZ')
         N.link(geo.outputs['Normal'], sep.inputs['Vector'])
-        up = N.math('MULTIPLY', N.math('SUBTRACT', N.math('ADD', sep.outputs['Z'], N.math('MULTIPLY', n.outputs['Fac'], 0.4)), 0.55), 6.0, True)
+        up = N.math('MULTIPLY', N.math('SUBTRACT', N.math('ADD', sep.outputs['Z'], N.math('MULTIPLY', n.outputs['Fac'], 0.35)), 0.88), 8.0, True)
         mm = N.new('ShaderNodeMix', Factor=N.math('MULTIPLY', up, snow))
         mm.data_type = 'RGBA'
         N.link(col, mm.inputs['A'])
         mm.inputs['B'].default_value = (0.8, 0.86, 0.96, 1)
         col = mm.outputs['Result']
     N.link(col, p.inputs['Base Color'])
-    b = N.new('ShaderNodeBump', Strength=0.7)
-    N.link(n.outputs['Fac'], b.inputs['Height'])
+    cr = N.new('ShaderNodeTexVoronoi', Scale=3.0)
+    cr.feature = 'DISTANCE_TO_EDGE'
+    N.link(tc.outputs['Object'], cr.inputs['Vector'])
+    b = N.new('ShaderNodeBump', Strength=1.0)
+    N.link(N.math('SUBTRACT', n.outputs['Fac'], N.math('MULTIPLY', N.math('SUBTRACT', 1.0, N.math('DIVIDE', cr.outputs['Distance'], 0.05), True), 0.6)), b.inputs['Height'])
     N.link(b.outputs['Normal'], p.inputs['Normal'])
     p.inputs['Roughness'].default_value = 0.85
     return m
@@ -693,3 +696,70 @@ def leaf_litter(name, n, lo, hi, seed=0):
     me.materials.append(m)
     ob = link(bpy.data.objects.new(name, me))
     return ob
+
+
+# ---- a bonfire, built ------------------------------------------------------------------------------------------------------------------
+
+def charred_mat(name):
+    """Burning wood: black char cracked into scales (a Voronoi's edges) whose seams glow orange (the `heat` value: 0 cold to 1 hot)."""
+    m = new_mat(name)
+    N = Nodes(m)
+    p = N.nt.nodes['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord')
+    v = N.new('ShaderNodeTexVoronoi', Scale=22.0)
+    v.feature = 'DISTANCE_TO_EDGE'
+    N.link(tc.outputs['Object'], v.inputs['Vector'])
+    n = N.new('ShaderNodeTexNoise', Scale=3.0, Detail=4.0)
+    N.link(tc.outputs['Object'], n.inputs['Vector'])
+    seam = N.math('SUBTRACT', 1.0, N.math('DIVIDE', v.outputs['Distance'], 0.025), True)
+    N.link(N.ramp(n.outputs['Fac'], [(0.3, (0.008, 0.006, 0.005)), (0.7, (0.03, 0.022, 0.016))]), p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value = 0.85
+    p.inputs['Emission Color'].default_value = (1.0, 0.32, 0.05, 1)
+    heat = N.new('ShaderNodeValue')
+    heat.name = 'heat'
+    heat.outputs[0].default_value = 1.0
+    # (hot only low down, where the fire is: the seams cool and go dark up the log)
+    sep = N.new('ShaderNodeSeparateXYZ')
+    N.link(tc.outputs['Object'], sep.inputs['Vector'])
+    low = N.math('SUBTRACT', 1.0, N.math('MULTIPLY', sep.outputs['Z'], 1.6), True)
+    N.link(N.math('MULTIPLY', N.math('MULTIPLY', N.math('MULTIPLY', N.math('POWER', seam, 3.0), N.math('SUBTRACT', n.outputs['Fac'], 0.35, True)), low), N.math('MULTIPLY', heat.outputs[0], 14.0)), p.inputs['Emission Strength'])
+    b = N.new('ShaderNodeBump', Strength=0.8)
+    N.link(N.math('MULTIPLY', seam, -1.0), b.inputs['Height'])
+    N.link(b.outputs['Normal'], p.inputs['Normal'])
+    return m
+
+
+def bonfire_wood(name, loc, size=1.0, seed=0):
+    """A bonfire's wood: split logs leant together in a cone over a bed of glowing coals and stones, charred and glowing in their cracks
+    (the flames, its light and its smoke are the caller's). Returns the coals' material (its `heat` to flicker)."""
+    x0, y0, z0 = loc
+    char = charred_mat(name + '_char')
+    logs = 7
+    for i in range(logs):
+        a = i / logs * math.tau + hash1(i, seed) * 0.4
+        r = 0.55 * size
+        foot = (x0 + math.cos(a) * r, y0 + math.sin(a) * r, z0 + 0.05 * size)
+        top = (x0 + math.cos(a) * 0.08 * size, y0 + math.sin(a) * 0.08 * size, z0 + (0.85 + 0.25 * hash1(i, seed + 1)) * size)
+        Root(f'{name}log{i}', (lambda f, t_: lambda s, t: (lerp(f[0], t_[0], s), lerp(f[1], t_[1], s), lerp(f[2], t_[2], s)))(foot, top),
+             n=4, r0=0.1 * size, r1=0.065 * size, mat=char, res=3, knots=0.3, seed=i)
+    # (two logs fallen across the foot)
+    for i, a in enumerate((0.6, 2.9)):
+        c, s_ = math.cos(a), math.sin(a)
+        Root(f'{name}fallen{i}', (lambda c, s_: lambda s, t: (x0 + (s - 0.5) * 1.3 * size * c, y0 + (s - 0.5) * 1.3 * size * s_, z0 + 0.07 * size))(c, s_),
+             n=4, r0=0.08 * size, r1=0.07 * size, mat=char, res=2)
+    # (the coal bed: a heap of small glowing lumps, and a ring of stones round it)
+    coal = glow_mat(name + '_coal', (1.0, 0.3, 0.05), 6.0)
+    for i in range(26):
+        a, d = hash1(i, seed + 3) * math.tau, (hash1(i, seed + 4) ** 0.5) * 0.45 * size
+        rock(f'{name}coal{i}', (x0 + math.cos(a) * d, y0 + math.sin(a) * d, z0 + 0.02), r=(0.035 + 0.04 * hash1(i, seed + 5)) * size, mat=coal,
+             seed=i + seed, squash=(1, 1, 0.6), detail=1)
+    ring = rock_mat(name + '_ring', snow=0.6)
+    for i in range(11):
+        a = i / 11 * math.tau
+        rock(f'{name}st{i}', (x0 + math.cos(a) * 0.78 * size, y0 + math.sin(a) * 0.78 * size, z0 + 0.03), r=(0.11 + 0.05 * hash1(i, seed + 6)) * size,
+             mat=ring, seed=i + 40, squash=(1, 1, 0.7), detail=2)
+    return coal
+
+
+def lerp(a, b, k):
+    return a + (b - a) * k

@@ -16,7 +16,7 @@ sys.path.insert(1, os.path.join(HERE, '..', 'eidolon-film'))
 import bpy
 from stage import (FPS, Embers, Fire, aim, box, camera, clamp, ease, flicker, glow_mat, lerp, lerpv, light, mesh_op, metal_mat, plane,
                    render_frame, reset, seg, set_emit, stone_mat, tick_volume, volume_box, volume_mat, wobble, hash1)
-from kit import (Burst, Drift, Root, floor_mat, leaf_litter, wet_bark_mat, arc_wall, sconce, backdrop, beam, tick_beam, size, bark_mat, block_mat, figure, ground_mat, rock, rock_mat, set_tint, snow_mat, tick_water,
+from kit import (bonfire_wood, Burst, Drift, Root, floor_mat, leaf_litter, wet_bark_mat, arc_wall, sconce, backdrop, beam, tick_beam, size, bark_mat, block_mat, figure, ground_mat, rock, rock_mat, set_tint, snow_mat, tick_water,
                  water_mat)
 
 FILM, OUT = sys.argv[-2], sys.argv[-1]
@@ -135,6 +135,8 @@ def mire(t, sc):
     trunks = [trunk(f't{i}', x, y, r, bark) for i, (x, y, r) in enumerate([(-2.3, 1.0, 0.8), (2.6, 2.0, 0.9), (-3.4, 9.5, 1.0), (3.8, 12.0, 1.1)])]
     beams = [beam(f'b{i}', (x + 3, 24, 16), (x, 21, -0.3), width=w, colour=GOLD, strength=1.2, seed=i) for i, (x, w) in enumerate([(-1.5, 2.4), (1.4, 1.6), (0.2, 1.0)])]
     light('rimL', kind='AREA', loc=(0, 20, 3.5), energy=4000, colour=GOLD, size=6, look=(0, 6, 1), volume=0.0)
+    # (the near root and trunks lit from the camera's side, so the arch reads as a root, not a black cut-out)
+    light('near', kind='AREA', loc=(1.2, 1.0, 3.2), energy=700, colour=(0.85, 0.95, 0.55), size=4, look=(-0.3, 6.3, 1.6), volume=0.0)
     light('fill', kind='AREA', loc=(0, -2, 6), energy=700, colour=GLOOM, size=10, look=(0, 10, 0), volume=0.0)
     mist = mist_box('mist', (9, 30, 1.6), (0, 15, 0.2), kind='fog', density=0.16, colour=(0.55, 0.65, 0.4), scale=1.3, rise=0.03)
     flies = Drift('fly', 60, (-2.6, 2, 0.3), (2.6, 22, 4.5), size=0.03, colour=(0.75, 1.0, 0.25), strength=40, wander=0.6, blink=0.9, seed=1)
@@ -174,7 +176,8 @@ def roots(t, sc):
             y = lerp(y0, y1, ss)
             xx = x + side * (math.sin(ss * 5 + t * 1.5 + i) * 0.55 + math.sin(ss * 13 + i * 2) * 0.12)
             lift = max(0.0, s - 0.8) * 5 * (0.6 + 0.3 * math.sin(t * 3 + i))
-            return (xx, y, 0.1 + lift + 0.04 * math.sin(ss * 20 + t * 4) + 0.05 * max(0.0, math.sin(ss * 17 + i)) ** 4)
+            # (half sunk in the moss and the leaves while it lies, its back breaking the surface)
+            return (xx, y, 0.02 + lift + 0.04 * math.sin(ss * 20 + t * 4) + 0.05 * max(0.0, math.sin(ss * 17 + i)) ** 4)
         crawl.append(Root(f'c{i}', path, n=24, r0=r, r1=0.006, mat=live, knots=0.45, seed=i))
         # (its tendrils: thin rootlets leaving it along its length, curling off to the side and feeling the ground)
         for j, s0 in enumerate((0.35, 0.55, 0.72)):
@@ -195,6 +198,8 @@ def roots(t, sc):
     light('rim', kind='AREA', loc=(0, 16, 3), energy=2500, colour=GOLD, size=6, look=(0, 5, 0.5), volume=0.0)
     light('rake', kind='AREA', loc=(2.8, 1.5, 0.7), energy=2600, colour=(0.75, 0.9, 0.45), size=3, look=(-0.5, 6, 0), volume=0.0)
     light('fill', kind='AREA', loc=(-4, -1, 5), energy=650, colour=GLOOM, size=8, look=(0, 8, 0), volume=0.0)
+    # (the trunks at the frame's sides caught from the front, so the edges are bark, not a black void)
+    light('sides', kind='AREA', loc=(0, -3.5, 1.8), energy=700, colour=(0.8, 0.9, 0.55), size=7, look=(0, 6, 1.2), volume=0.0)
     # (the satyrs caught at their edges by a green-gold light behind them, and a little from the front, so they read in the gloom)
     light('srim', kind='AREA', loc=(0.2, 16.5, 2.6), energy=900, colour=(0.8, 1.0, 0.45), size=3, look=(0, 12.5, 1.4), volume=0.0)
     light('sfront', kind='AREA', loc=(0.3, 6.0, 2.4), energy=260, colour=(0.75, 0.9, 0.5), size=2, look=(0, 13, 1.4), volume=0.0)
@@ -444,7 +449,7 @@ def highland(t, sc):
     """Ogre Clans 1 (4.5 s): night on a snowy ridge of the highlands, snow driving in the wind; down the valley the clans' bonfires burn
     one after another into the distance, ogres standing round the nearest, black against it; the camera trucks along the ridge."""
     reset(world_colour=(0.006, 0.009, 0.02))
-    backdrop('highlands', 'highlands', 60, (0, 80, -8.0), emit=0.45, tint=(0.55, 0.65, 0.95))
+    backdrop('highlands', 'highlands', 60, (0, 80, -3.5), emit=0.45, tint=(0.55, 0.65, 0.95))
     floor('ground', snow_mat('snow'), w=120, d=120, y=40)
     rmat = rock_mat('rock', snow=1.0)
     for i, (x, y, r) in enumerate([(-1.6, 2.2, 1.3), (1.7, 3.0, 1.0), (-0.6, 1.4, 0.7), (2.4, 5.0, 1.5), (-2.8, 5.5, 1.8)]):
@@ -483,12 +488,18 @@ def tremor(t, sc):
     pool = mesh_op(bpy.ops.mesh.primitive_circle_add, 'pool', water_mat('pool', colour=(0.004, 0.006, 0.01), ripple=0.02, scale=4.0),
                    vertices=48, radius=1.0, fill_type='NGON', location=(0, 2.2, 0.03))
     pool.scale = (1.9, 1.5, 1)
+    # (a planar probe on the pool: true reflections of the fire, the stones and the night sky, where screen-space ones find nothing)
+    bpy.ops.object.lightprobe_add(type='PLANE', location=(0, 2.2, 0.035))
+    probe = bpy.context.object
+    probe.scale = (2.0, 1.6, 1)
     rmat = rock_mat('rock', snow=1.0)
-    stones = [rock(f'st{i}', (x, y, 0.05), r=r, mat=rmat, seed=i + 3, squash=(1, 1, 0.6)) for i, (x, y, r) in
+    stones = [rock(f'st{i}', (x, y, 0.05), r=r, mat=rmat, seed=i + 3, squash=(1, 1, 0.8), detail=4) for i, (x, y, r) in
               enumerate([(-1.7, 1.8, 0.45), (1.6, 2.4, 0.38), (-0.9, 3.9, 0.3), (1.0, 4.2, 0.5), (0.2, 0.3, 0.16), (-0.5, 0.6, 0.1), (0.6, 0.8, 0.12)])]
     base = [s.location.z for s in stones]
-    fire = quiet(Fire('camp', (0.6, 8.0, 0), w=1.6, h=2.6, cards=3, energy=380, seed=4.0, strength=2.6))[0]
+    coals = bonfire_wood('camp', (0.6, 8.0, 0.0), size=1.25, seed=3)
+    fire = quiet(Fire('camp', (0.6, 8.0, 0.15), w=1.5, h=2.4, cards=3, energy=380, seed=4.0, strength=2.6))[0]
     fire.light.data.shadow_soft_size = 0.15
+    smoke = mist_box('smoke', (3, 3, 6), (0.8, 8.3, 4.5), kind='smoke', density=0.3, colour=(0.12, 0.11, 0.11), scale=1.4, rise=0.6)
     light('moon', 'SUN', energy=0.8, colour=NIGHT, loc=(0, 0, 30), look=(6, 30, 0))
     snow_m = glow_mat('puffm', (0.8, 0.85, 0.95), 0.6)
     puffs = [Burst(f'puff{i}', 24, (s.location.x, s.location.y, s.location.z + 0.3), snow_m, size=0.03, speed=1.2, up=1.4, life=1.2, seed=i + 20) for i, s in enumerate(stones[:4])]
@@ -512,6 +523,8 @@ def tremor(t, sc):
         for p in puffs:
             p.update(t, [s_ for s_, pw in zip(STEPS, POWER) if pw >= 0.6])
         fire.update(t, rise=1.8)
+        coals.node_tree.nodes['Emission'].inputs['Strength'].default_value = 5.0 * (1 + 0.25 * wobble(t, 5.0)) * (1 + hit)
+        tick_volume(smoke.data.materials[0], t, drift=(0.25, 0))
         emb.update(t, density=0.8, burst=hit)
         snow.update(t, wind=(0.4, 0.1))
     return at, 4.0
