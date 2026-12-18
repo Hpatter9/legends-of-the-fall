@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.787.0',
+    date: '2026-12-18',
+    title: 'The opening film',
+    notes: ['A new game now opens with a film: the realm falls, the nine warlords march, and the king sends his last plea by raven.', 'The heroes answer: each steps forward in their own moment before the title rises over the Last Keep.', 'Vaelkhar\'s binding keeps a faint violet light on the altar through its darkest beat.'],
+  },
+  {
     version: '0.786.0',
     date: '2026-12-17',
     title: 'Vaelkhar\'s films',
