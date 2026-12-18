@@ -1,5 +1,11 @@
 # INTRO-FILM: the game's intro, a film shot in Blender
 
+> **The second cut replaces this one:** [intro-film-v2.md](intro-film-v2.md) (34 s, `intro-v2.mp4`): parallax through the paintings,
+> moving warlords, volume fire, modelled ravens and the five heroes at dawn. The first cut below stays as a record. Since this note:
+> - **The hook is decided:** the film plays after the title card's **Begin**, so it starts with sound, then the king's pick.
+> - **The kit took back its pieces:** `face_camera`, `dark_ground`, the raven and the props, music in pieces and the size-following
+>   rate are in `tools/eidolon-film/`; `tools/intro-film/props.py` and `post.py` are gone.
+
 The game's first moment: one film of 42 s, played on a new save's first launch, before the title card and the king's pick. It is built
 like a trailer: the fallen realm, the last keep standing alone, the dark closing in on the war table, the armies' lords, the king's plea,
 the ravens carrying it out, the heroes who answer, and the title. It is made the way the Eidolon films are (EIDOLON-FILM,

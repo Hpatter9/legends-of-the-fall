@@ -492,6 +492,9 @@ HEROES = [
     ('cleric', 3.7, 9.6, 3.3, [(95, 140, 60, 30)], [(0.5, 0.78, 0.45, 0.22)], (0.52, 0.17), (0.12, 0.68, (1.0, 0.9, 0.6))),
 ]
 
+# (how much light each hero's close beat takes, by how pale its cloth is)
+BEAT_GAIN = {'ranger': 1.0, 'barbarian': 0.55, 'knight': 0.85, 'lightningMage': 0.6, 'cleric': 0.55}
+
 
 def ridge(beat=None):
     """Dawn on a ridge above the realm: the five heroes who answered side by side, each lit (the sun behind them, warm, and the sky's cool
@@ -512,10 +515,14 @@ def ridge(beat=None):
                            breath=0.005, seed=hash1(i, 3) * 6))
     if close:
         # (a warm dawn key from the side the camera stands off to, low; a gold rim from behind; a whisper of cool fill)
+        # (the heroes in white and pale cloth, the barbarian's furs, the mage's hair, the cleric's robes, take less light, or the grade's
+        # glow blows them out)
         hx = HEROES[beat][1]
         side = (-1) ** beat
-        light('key', kind='AREA', loc=(hx + side * 3.2, 6.2, 1.6), energy=2400, colour=(1.0, 0.72, 0.45), size=2.5, look=(hx, 9.2, 0.8), volume=0.0)
-        light('rim', kind='AREA', loc=(hx - side * 1.5, 12.0, 2.6), energy=5000, colour=(1.0, 0.68, 0.28), size=2.0, look=(hx, 9.2, 1.0), volume=0.0)
+        g = BEAT_GAIN[HEROES[beat][0]]
+        set_emit(figs[beat].mat, 0.16 * g)
+        light('key', kind='AREA', loc=(hx + side * 3.2, 6.2, 1.6), energy=2400 * g, colour=(1.0, 0.72, 0.45), size=2.5, look=(hx, 9.2, 0.8), volume=0.0)
+        light('rim', kind='AREA', loc=(hx - side * 1.5, 12.0, 2.6), energy=5000 * g, colour=(1.0, 0.68, 0.28), size=2.0, look=(hx, 9.2, 1.0), volume=0.0)
         light('fill', kind='AREA', loc=(hx - side * 3.0, 4.0, 1.0), energy=180, colour=(0.55, 0.62, 0.9), size=4, look=(hx, 9.2, 0.6), volume=0.0)
     else:
         light('sun', kind='AREA', loc=(0, 20, 3.5), energy=16000, colour=(1.0, 0.68, 0.4), size=12, look=(0, 8, 0), volume=0.0)
