@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.786.0',
+    date: '2026-12-17',
+    title: 'Vaelkhar\'s films',
+    notes: ['Vaelkhar\'s chain opens with a film: the Guest\'s Things, left behind in the keep.', 'The Guest Wing gets its own film: the chamberlain, the last door, and a letter sealed in violet wax.', 'Binding the Dragon King plays his film: stained glass going dark, the altar ringed in violet fire, and his eyes opening.'],
+  },
+  {
     version: '0.785.0',
     date: '2026-12-17',
     title: 'The story in films',
