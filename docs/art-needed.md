@@ -25,6 +25,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 2 | EIDOLON-FILM, Aurelan: the paintings for Aurelan's films | 6 | [eidolon-film-aurelan-art-prompts.md](notes/eidolon-film-aurelan-art-prompts.md) | `art/eidolon-film-aurelan` | Aurelan's three Blender-shot films: the Rookery's hall at dawn, the Dawn Hill before and after sunrise, Gwen with her lantern, Aurelan walking out of the light, and Kwame on the hillside (re-lit stand-ins from the game's art until then) |
 | 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
 | 2 | EIDOLON-FILM, Voltara: the Lightning Heights, her pieces, her descent, Kwame in the storm | 6 (4 prompts) | [eidolon-film-voltara-art-prompts.md](notes/eidolon-film-voltara-art-prompts.md) | `art/eidolon-film` | Voltara's three storm films: the Heights in three depth layers (the crystal cavern stands in), her three pieces painted (modelled in Blender until then), Voltara stepping down a bolt, and Kwame soaked and shield raised (his sunlit portrait stands in) |
+| 2 | EIDOLON-FILM-Vaelkhar: the Chamberlain, Vaelkhar passing, his five pieces | 3 | [eidolon-film-vaelkhar-art-prompts.md](notes/eidolon-film-vaelkhar-art-prompts.md) | `art/eidolon-film` | Vaelkhar's three films: the Guest Wing's Chamberlain (the Lich King's painting stands in), the Dragon King in side view passing behind the fog in the prologue (his standing figure stands in), and his five pieces on the binding's altar (modelled in Blender until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -376,6 +377,46 @@ right at something huge in the sky, his shield raised above his head against it,
 little margin, lit cold violet-white from above as by a lightning flash, a thin rim of blue light on his armour. Hand-painted dark gothic
 fantasy, crisp clean silhouette, no rain drawn in, no ground, no text.
 ```
+### EIDOLON-FILM-Vaelkhar (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-vaelkhar-art-prompts.md`)
+
+**1. The Chamberlain of the Guest Wing**
+
+Paint the Chamberlain of the Guest Wing, full figure, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film),
+on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/chamberlain.png.
+An undead steward three hundred years at his post: a tall, gaunt skeletal figure in a chamberlain's long tabard of faded violet and
+tarnished gold over a coat of RUSTED chain mail, a ring of heavy keys at his belt, a ledger as long as an arm open across one forearm, the
+other bony hand holding a polishing cloth raised as if polishing something that is not there. A stiff, dignified, slightly absurd bearing,
+chin up, a faint cold violet glow in his eye sockets. Front three-quarter view facing left, feet at the bottom of the canvas with a little
+margin, the whole figure inside the canvas, lit by cold blue moonlight from the upper left and a small warm candle glow from the right.
+Hand-painted dark gothic fantasy, gilded brass and gold trim, crisp clean silhouette, no ground, no shadow on the ground, no text, no logos,
+no watermark, original work. Look at src/art/cine/foe-lichKing.webp for the painting style and src/art/cine/foe-skeleton.webp for the
+undead's look.
+
+**2. Vaelkhar passing through the fog**
+
+Paint Vaelkhar the Dragon King seen from the side, moving, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
+art/eidolon-film), on a 1536 x 1024 landscape canvas with a TRANSPARENT background. Output art-source/eidolon-film/vaelkhar-passing.png.
+The same black dragon as the reference: black scales with violet light glowing through the cracks between them, great curved black horns,
+a golden spiked crown, a halo of violet fire above his head, burning gold eyes. Here he is walking slowly from right to left in full side
+profile, head turned a little towards the viewer, wings half-furled and raised over his back, long tail trailing out of the right edge,
+huge and heavy. Lit only from behind by a deep violet glow, so he is mostly a dark shape with a violet rim along his back, horns and wing
+edges, his eyes and crown catching gold. Hand-painted dark gothic fantasy, clean silhouette, no ground, no background, no sun, no text, no
+logos, no watermark, original work. Look at src/art/eidolons/vaelkhar-figure.webp and src/art/eidolons/vaelkhar-card.webp and match them.
+
+**3. Vaelkhar's five pieces**
+
+Paint five objects as one sprite strip for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film), on a 2560 x 512
+canvas with a TRANSPARENT background, five cells of 512 x 512 side by side, one object centred in each with a margin. Output
+art-source/eidolon-film/vaelkhar-pieces.png.
+1. The Black Scale: one dragon's scale as broad as a shield, a domed teardrop of glossy black horn with a ridge down it, violet light
+   showing through fine cracks across it.
+2. The Unanswered Letter: a folded letter of old cream paper sealed with a blob of violet wax, addressed in a very large, elegant hand.
+3. The Crown-Tine: one long golden spike of a dragon's crown, gently curved like a horn, a banded collar at its root with a small violet gem.
+4. The Violet Seal: a disc of violet sealing wax the size of a coaster, a dragon's crest pressed into it, cracked through the middle.
+5. The Open Ledger: a page torn from an old ledger, its left edge ragged, rows of handwriting and one large final line.
+Each seen from slightly above, lit by a cool violet light from the left and a warm candle light from the right. Hand-painted dark gothic
+fantasy, gilded gold detail, clean edges, no text that can be read, no logos, no watermark, original work. Look at
+src/art/eidolons/vaelkhar-figure.webp for his colours and src/art/gear/gear-128.webp for the game's painted objects.
 
 ### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)
 
