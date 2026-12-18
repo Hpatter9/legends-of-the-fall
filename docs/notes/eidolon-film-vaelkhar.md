@@ -21,9 +21,9 @@ says). In `docs/samples/eidolon-film/vaelkhar/`, each with a contact sheet of si
 | --- | --- | --- | --- | --- | --- |
 | [vaelkhar-prologue](../samples/eidolon-film/vaelkhar/vaelkhar-prologue.mp4) | 15.5 s | 1.67 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-prologue-sheet.jpg) | about 61 min (372 frames, 8 to 12 s a frame; cut by a container restart and carried on with `RESUME=1`) | 4 min |
 | [vaelkhar-guestwing](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing.mp4) | 14.5 s | 2.10 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-guestwing-sheet.jpg) | 54 min (348 frames), dressed and rendered again whole | 4 min |
-| [vaelkhar-binding](../samples/eidolon-film/vaelkhar/vaelkhar-binding.mp4) | 19.5 s | 2.70 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-binding-sheet.jpg) | 65 min (468 frames) | 5 min |
+| [vaelkhar-binding](../samples/eidolon-film/vaelkhar/vaelkhar-binding.mp4) | 19.5 s | 3.40 MB | [sheet](../samples/eidolon-film/vaelkhar/vaelkhar-binding-sheet.jpg) | 64 min (468 frames), rendered again with the director's pass | 5 min |
 
-The three are 6.47 MB together, under the house's 2.5 MB for 15 s each. Each frame was rendered at 4 samples (`SAMPLES=4`) in chunks of 60
+The three are 7.2 MB together; the binding is a little over the house's 2.5 MB for 15 s, its stained glass being fine detail. Each frame was rendered at 4 samples (`SAMPLES=4`) in chunks of 60
 (`CHUNK=60`, as the kit's `make.sh` does).
 
 ### The prologue, "The Guest's Things" (`vaelkhar-prologue`, 15.5 s)
@@ -55,13 +55,15 @@ The three are 6.47 MB together, under the house's 2.5 MB for 15 s each. Each fra
 
 ### The binding (`vaelkhar-binding`, 19.5 s)
 
-1. **The pieces and the windows** (6 s): the altar in the dark sanctum with his five pieces on it (the Black Scale, its cracks pulsing
-   violet; the Unanswered Letter; the Crown-Tine; the Violet Seal; the Open Ledger's page) and candles at its corners; behind it three tall
-   lancet windows of stained glass, and they begin to go dark, one pane at a time, from the top, the moonlight's shafts dimming with them;
-   the camera circling in. *The scale, the letter, the tine, the seal, the ledger.*
-2. **The crown of fire** (4.5 s): the last panes go out, the candles one after another; a beat of black and silence; then a ring of
-   violet fire stands up round the altar all at once, its flames rising and falling like a crown's points, and the camera rises to show
-   it whole. *For a moment, the whole keep is under a crown.*
+1. **The pieces and the windows** (6 s): it opens on three tall lancet windows, stone tracery (a mullion, two lights' pointed heads, an
+   oculus) round leaded glass of irregular panes in deep jewel colours (violet, crimson, gold, deep blue), a figure in each in gold and
+   violet (the Summoner, the Dragon King, Aurelan), their light falling in coloured shafts; the camera tilts down to the carved altar
+   (a stepped plinth, mouldings, fluted corner pilasters, a frieze of panels and the dragon king's crest in a gilt ring) with his five pieces on it (the Black Scale, its cracks pulsing
+   violet; the Unanswered Letter; the Crown-Tine; the Violet Seal; the Open Ledger's page) and candles at its corners; the windows go dark, one pane at a time, from
+   the top, the coloured shafts dimming with them. *The scale, the letter, the tine, the seal, the ledger.*
+2. **The crown of fire** (4.5 s): the last panes go out, the candles one after another; a beat of black (about 0.3 s); then a ring of
+   violet fire stands up round the altar and rises tall, its flames rising and falling like a crown's points, filling the frame's lower
+   third, and the camera rises a little to show it whole. *For a moment, the whole keep is under a crown.*
 3. **The Dragon King** (9 s): in the dark behind the altar two gold eyes open, high up (the sting); the ring leans in and flares, and he is
    lit from below, wings spread, his halo of violet fire burning; the camera low, tilting up to him; then the fire sinks back, the darkness
    his. **VAELKHAR**, *The Dragon King*; *"Kneel, little king. No. Do not kneel. Stand, and watch."*; **Bound**, *The sixth alcove is full*.
@@ -127,6 +129,9 @@ What could go back into the kit: `VFire` (a fire of any colour), `stone`'s grain
   - the corridor was too dark and its fog too blocky, so it has a vault fill and thinner fog;
   - The Guest Wing's last shot opened its doors onto a solid wall (the sheet's 13 s still was blank purple), so the end wall now has a
     doorway with a lit room behind it; the letter was redone to show its seal, and the leak of violet round the doors goes once they open.
+- The binding was given the director's pass: real lancet windows (`JewelLancet`, `jewel_glass_mat`: the panes a voronoi's cells in a shader,
+  each going out in its own turn), coloured shafts, the carved altar (`carved_altar`), the black beat cut to about 0.3 s, and the crown of
+  fire taller in both its shots.
 - The Guest Wing was dressed after the director's note that it read as bare boxes, and its three shots rendered again.
 - No game code changed. With the three films in `src/films/`: `npm test -- eidolon-film-wire` (8 pass), `npm run typecheck`, `npm run web`
   (the films copied to `out/web/films/` and listed in the service worker's `FILES`).
