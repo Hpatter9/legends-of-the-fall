@@ -48,7 +48,7 @@ our own a film. Each film has its own music: the Wildwood `opening` (the music b
 1. **The highlands** (4.5 s): night on a snowy ridge, snow driving in the wind, a haze down the valley; the clans' bonfires burn one after
    another into the distance, ogres and their shaman standing round the nearest; the camera trucks along the ridge.
    *The Ogre Clans* (*Their warlord comes*).
-2. **The tremor** (4 s): low by a pool of meltwater among snowy stones, the camp's fire glinting in it; a step far off, then nearer and
+2. **The tremor** (4 s): low by a pool of meltwater among snowy granite, the camp's bonfire (logs, coals, smoke) mirrored in it; a step far off, then nearer and
    nearer: rings run across the water, the stones jump, snow shakes off them, sparks leap, the camera shakes. *The ground knows him first.*
 3. **The mountain** (5.5 s): through the blizzard, black against a great bonfire, a hulking horned shape walks forward, the ground
    shaking at each step: *"Mountains do not step aside. Neither do I."*; at the camp's fire its light takes him, the camera low and
@@ -102,9 +102,13 @@ knotted, tapering roots of dark wet bark with rootlets (`Root`'s `knots`, `wet_b
 broken into moss, loam and wet mud (`floor_mat`) under fallen leaves (`leaf_litter`); the Ogre Clans' pool shot relit (its snow blew out) with deeper
 ripples, and the finish gives a boss's name the dark band a line has (it washed out over the snow).
 
-Known soft spots: the pool reflects the fire's glint but not its flames (EEVEE's screen-space reflections); the first Ogre Clans shot
-shows a thin dark strip above the painting's top edge; the Labyrinth's meander is plain bars of gold. Each would want a re-render of its
-shot, not a change of the film.
+On the director's second review: the Wildwood's first shot lights its near root (it read as a black cut-out) and its roots shot lights
+the trunks at the frame's edges and sinks the roots half into the moss; the Ogre Clans' pool has a planar reflection probe (true
+reflections of the fire, the stones and the night sky, where the screen-space ones found nothing), its rocks are granite with cracks and
+snow only on top, its fire a built bonfire (charred logs leant in a cone, glowing low down, on a bed of coals ringed with stones, with
+smoke: `bonfire_wood`, `charred_mat`), and the first shot's painting is raised to close a dark strip above it.
+
+A known soft spot: the Labyrinth's meander is plain bars of gold (the Labyrinth was approved as it is).
 
 ### What should go back into the kit
 
