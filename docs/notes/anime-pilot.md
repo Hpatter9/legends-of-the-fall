@@ -81,7 +81,10 @@ exactly as it did the old. It then copies the shipped film's sound back on. Shot
 shots, keep their own frames (`plates`), which saves quota. A shot over 5 s is made from a 5 s clip, slowed. The seeds, times and prompts
 are in each film's `log.json`.
 
-The free quota is about five clips a day, so the queue runs about a film and a half a day.
+The free quota is about five clips a day, so the queue runs about a film and a half a day. It is shared with other builders
+(the witch film, 2026-12-19). The Space reserves time before a run by the clip's length (92 s for 4.5 s, 57 s for 3 s) and charges
+what the run took (52 to 62 s). On 2026-12-19 the witch film's four runs took 3.8 min, the 77 s left was short of a 4.5 s clip's 92 s,
+and the queue made nothing that day.
 
 | # | Film | Tool | Shots to the Space | Status | Seeds |
 | --- | --- | --- | --- | --- | --- |
