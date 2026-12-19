@@ -278,22 +278,24 @@ def caption_layer(w, h, cap, t):
     sink = age * 3.0 * s
     if kind == 'title':
         y = h * 0.40 + sink
-        size = 50 * s
-        f = ImageFont.truetype(DISPLAY_LIGHT, int(size))
-        while size > 20 * s and spaced_width(d, text.upper(), f, 12 * s) > w * SAFE_W:
+        size = 46 * s
+        f = ImageFont.truetype(DISPLAY, int(size))
+        # (fitted with a margin inside what the narrowest phone shows, and centred)
+        while size > 20 * s and spaced_width(d, text.upper(), f, 10 * s) > w * (SAFE_W - 0.06):
             size -= 2 * s
-            f = ImageFont.truetype(DISPLAY_LIGHT, int(size))
+            f = ImageFont.truetype(DISPLAY, int(size))
+        layer.alpha_composite(band(w, h, y - 110 * s, y + 80 * s, s, 150))
         words = Image.new('RGBA', (w, h), (0, 0, 0, 0))
         wd = ImageDraw.Draw(words)
-        spots = spaced(wd, (w / 2, y), text.upper(), f, ICE + (255,), 12 * s)
+        spots = spaced(wd, (w / 2, y), text.upper(), f, (250, 252, 255, 255), 10 * s)
         fs = ImageFont.truetype(SANS, int(20 * s))
         spaced(wd, (w / 2, y - 62 * s), small.upper(), fs, PALE + (220,), 9 * s)
         # (thin rules each side of the small line, like a crack in a pane)
         left, right = spots[0][0], spots[-1][0] + spots[-1][1]
         wd.line([(left, y + 44 * s), (right, y + 44 * s)], fill=PALE + (150,), width=1)
-        words = iced(words, 9 * s, GLOW, 1.6)
+        words = iced(words, 8 * s, GLOW, 2.2)
         # (swept in from the left by a bright edge of frost)
-        sweep = clamp(age / 1.4)
+        sweep = clamp(age / 0.8)
         sweep = 1 - (1 - sweep) ** 2
         edge = left - 40 * s + (right - left + 80 * s) * sweep
         mask = Image.new('L', (w, h), 0)

@@ -236,8 +236,7 @@ class Leaves(Embers):
 WOOD_EYE = (0.0, 0.0, 0.0)
 # (laid on the trunks as the painting has them: the great oak at the right, the trees at the left; a line on the path's far bend)
 # (none in the middle band, where the title is)
-NOTES = [('notes-0', 2.2, (-1.7, 9.6, 2.7), 0.35, 0.3), ('notes-1', 2.2, (1.2, 8.0, -1.7), -0.4, 1.1), ('notes-2', 1.7, (-0.4, 15.0, -2.4), 0.0, 1.9),
-         ('notes-3', 2.0, (1.3, 7.6, 2.0), -0.3, 2.7)]
+NOTES = [('notes-0', 1.7, (-1.6, 8.2, -0.5), 0.35, 0.3), ('notes-1', 1.7, (1.0, 7.6, -1.6), -0.4, 1.1), ('notes-3', 1.6, (1.2, 7.2, 1.9), -0.3, 2.2)]
 
 
 def wood(t, sc):
@@ -248,16 +247,16 @@ def wood(t, sc):
     relief('wood', 'witch-wood', WOOD_EYE, lens=28, cover=1.15, emit=1.0, tint=(0.95, 1.0, 1.12), depth=wood_depth)
     moon(energy=2.5)
     lan = light('lantern', loc=(-1.8, 6.2, -1.4), energy=60, colour=(1.0, 0.62, 0.3), radius=0.2)
-    notes = [Note(f'n{i}', k, w, loc, turn, at, strength=5.0) for i, (k, w, loc, turn, at) in enumerate(NOTES)]
-    near = Snow('snear', 50, (-2.5, 2.0, -2.5), (2.5, 4.5, 3), size=0.012, speed=0.45, wind=(0.2, 0.0), seed=1, strength=1.1)
+    notes = [Note(f'n{i}', k, w, loc, turn, at, strength=1.6) for i, (k, w, loc, turn, at) in enumerate(NOTES)]
+    near = Snow('snear', 40, (-2.5, 2.8, -2.5), (2.5, 4.8, 3), size=0.007, speed=0.45, wind=(0.2, 0.0), seed=1, strength=1.1)
     mid = Snow('smid', 140, (-6, 4.5, -3), (6, 16, 6), size=0.03, speed=0.5, wind=(0.25, 0.0), seed=2, strength=1.5)
     haze = volume_box('haze', (24, 26, 2.2), (0, 14, -3.4), volume_mat('haze', 'fog', density=0.18, colour=(0.7, 0.8, 0.95), scale=1.0, rise=0.02))
-    cam = camera(lens=28, fstop=2.8, focus=9)
+    cam = camera(lens=28, fstop=6.0, focus=8)
 
     def at(t):
         k = glide(t, 5.5)
         aim(cam, lerpv((0.0, 0.0, 0.2), (0.15, 2.6, -0.3), k), lerpv((0.0, 20, 0.6), (0.3, 20, 0.2), k))
-        cam.data.dof.focus_distance = lerp(9.0, 6.5, k)
+        cam.data.dof.focus_distance = lerp(8.0, 5.2, k)
         for n in notes:
             n.update(t)
         lan.data.energy = 60 * (0.85 + 0.15 * wobble(t, 3, 2.0))
@@ -287,7 +286,7 @@ def witch(t, sc):
     rim = light('rim', kind='AREA', loc=(-2.5, 7.5, 1.5), energy=300, colour=(0.5, 0.65, 1.0), size=3, look=(0, 4.2, 0))
     motes = Embers('motes', 40, (book_at.x - 0.3, book_at.y - 0.2, book_at.z), (book_at.x + 0.3, book_at.y + 0.1, book_at.z + 2.2), size=0.014,
                    colour=(0.6, 0.8, 1.0), strength=30, speed=0.35, seed=4)
-    rise = [Note(f'r{i}', f'notes-{i}', 0.9, (book_at.x + 0.2, book_at.y - 0.1, book_at.z + 0.2), 0.0, 0.6 + i * 1.3, write=0.8, strength=3.0)
+    rise = [Note(f'r{i}', f'notes-{i}', 1.1, (book_at.x + 0.2, book_at.y - 0.1, book_at.z + 0.2), 0.0, 0.6 + i * 1.3, write=0.8, strength=1.6)
             for i in range(3)]
     snow = Snow('snow', 120, (-3, 1.0, -1.8), (3, 9, 3.5), size=0.022, speed=0.4, wind=(0.15, 0.0), seed=3, strength=1.2)
     haze = volume_box('haze', (20, 14, 1.4), (0, 9, -1.6), volume_mat('haze', 'fog', density=0.2, colour=(0.7, 0.8, 0.95), scale=1.2, rise=0.02))

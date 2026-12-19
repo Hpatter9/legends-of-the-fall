@@ -52,23 +52,21 @@ NOTES = [
 
 
 def _notes(i):
-    """A sheet of the frost's handwriting: a few neat lines with an underline and a caret, ice-white on nothing, slightly slanted."""
-    font = ImageFont.truetype(_ttf('im-fell-english', 400, 'italic'), 68)
-    w, h = 900, 360
+    """A sheet of the frost's handwriting: a few neat lines with an underline, thin pale-blue ink-frost on nothing, slightly slanted,
+    written small on a large sheet so the strokes stay fine and crisp (no glow of its own: it would read as a blur)."""
+    font = ImageFont.truetype(_ttf('im-fell-english', 400, 'italic'), 52)
+    w, h = 1100, 330
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    y = 18
+    y = 24
     for k, line in enumerate(NOTES[i % len(NOTES)]):
-        x = 24 + k * 40
-        d.text((x, y), line, font=font, fill=(235, 245, 255, 255))
+        x = 30 + k * 34
+        d.text((x, y), line, font=font, fill=(214, 232, 255, 255))
         if k == 0:
             tw = d.textlength(line, font=font)
-            d.line((x, y + 84, x + tw, y + 80), fill=(235, 245, 255, 230), width=4)
-        y += 108
-    im = im.rotate(-4, resample=Image.BICUBIC, expand=False)
-    glow = im.filter(ImageFilter.GaussianBlur(10))
-    out = Image.alpha_composite(glow, im)
-    return out
+            d.line((x, y + 64, x + tw, y + 61), fill=(214, 232, 255, 220), width=2)
+        y += 88
+    return im.rotate(-4, resample=Image.BICUBIC, expand=False)
 
 
 def _book_page():
