@@ -36,7 +36,14 @@ the Reader's head from his painting).
   (`cineHit`) on every cut.
 - `post.py`: Nivra's cold finish, copied (her films and the Witch's share winter): the grade, frost creeping in at the edges, a breath of
   haze at each cut, a white flash at the hard moment, the captions in the game's faces, the music (`spire`, `triumph`) thinned and given a
-  cold echo; frames rendered smaller are scaled to 720 x 1280 first.
+  cold echo; frames rendered smaller are scaled to 720 x 1280 first. Every caption is laid inside the middle two thirds of the width
+  (`SAFE_W`, `SAFE_X`): the player fills the screen, so a 360 x 780 phone loses about a tenth of the picture at each side.
+- `alive.py`: the animation pass (below).
+
+Render: on this machine (no graphics card, lavapipe), at 720 x 1280 and 4 samples, both films side by side took about 1 h 40 min
+(the shots with the wood and its fog the slowest, about 15 s a frame), and the finish about 4 min a film. The quick pass (`W=360 H=640
+SAMPLES=3`) took 40 min. The shots without an even world fog (the Witch's, the Reader's, the close one) lay their mist in local volumes:
+the world fog drew a grid of dots across the dark behind the figures.
 
 ## In the game
 
@@ -56,8 +63,9 @@ filmed in the game by `tools/scenes-alive/clip.mjs --still` from `claude/scenes-
 
 ## Still to come
 
-- The animation pass: each painted shot sent to the free Wan 2.2 Space with its first and last clean frames
-  (`tools/films-alive/alive.py`, [anime-pilot.md](anime-pilot.md)), then the film's post laid back on. Six shots; the first runs of the
-  quota's next reset are this film's.
+- The animation pass: `tools/witch-film/alive.py` (`keys`, `clip`, `finish`; FILMS-ALIVE's way, [anime-pilot.md](anime-pilot.md)) sends
+  four of the six shots to the free Wan 2.2 Space with their first and last clean frames: the Witch and her book, the Reader rising, the
+  Witch close, the banner. The wood's and the book's shots keep their render: their frost writing is the shot, and the model would smear
+  the letters. The quota's first runs of the 2026-12-19 reset are this film's.
 - The art asked for ([witch-film-art-prompts.md](witch-film-art-prompts.md), a row in `docs/art-needed.md`): the Wildwood in winter in
   three depth layers, the Last Reader rising with his book, his book closed in the snow.

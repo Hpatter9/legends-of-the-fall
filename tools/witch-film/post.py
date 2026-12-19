@@ -26,8 +26,8 @@ spec = FILMS[FILM]
 
 # (the words kept inside what a narrow phone shows: the films fill the screen, so a 360 x 780 phone loses about a tenth of the width at
 # each side; everything is laid within the middle three quarters)
-SAFE_W = 0.74
-SAFE_X = 62
+SAFE_W = 0.66
+SAFE_X = 70
 ICE = (232, 242, 255)
 PALE = (166, 204, 240)
 GLOW = (110, 170, 255)
