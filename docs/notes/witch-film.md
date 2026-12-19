@@ -77,6 +77,10 @@ frost writing is the shot, and the model would smear the letters.
 | joins 2, the Witch close (she breathes and turns her head, her hair and lace stir) | 5 s | 5 s | 1971975074 | 56 s |
 | joins 3, the banner (snow drifts, the camera draws back up the carpet) | 5.5 s | 5 s, slowed | 2138498611 | 56 s |
 
+The banner's clip is used for its first 2 s only: as its camera drew back, the terrace's steps came in at the top and their small
+snowflake borders turned to garbled letters ("IE3"). From 2 s its last clean frame is held and eased slowly in on her (`HOLD` in
+`alive.py`), with no new run.
+
 All four kept at the first take: faces, crowns and clothes hold, with no morphing. The prompts are in `alive.py` (`SHOTS`) and each clip's
 log (`docs/samples/witch-film/alive/<film>/log.json`). Four runs of the day's free quota, at the 2026-12-19 reset. The clips are softer than
 the render (the Space makes 480 x 832).

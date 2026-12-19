@@ -48,6 +48,12 @@ SHOTS = {
 }
 
 
+# (a clip that goes wrong late in its shot ends early: from `at` seconds into the shot its last clean frame is held and eased slowly in
+# on (to `zoom`, about `centre`, fractions of the frame), so the shot still moves. The banner's pull-back: as the camera drew back, the
+# steps at the top of the terrace came in and their small snowflake borders turned to garbled letters)
+HOLD = {('witch-joins', 3): dict(at=2.0, zoom=1.07, centre=(0.5, 0.58))}
+
+
 def shots(film):
     """Each shot's (first frame, frame count), from the script's cuts and the rendered frames."""
     n = len([f for f in os.listdir(os.path.join(FRAMES, film)) if f.startswith('f') and f.endswith('.png')])
@@ -116,6 +122,19 @@ def finish(film):
               f'scale=-2:1280:flags=lanczos,crop=720:1280,tpad=stop_mode=clone:stop_duration=1')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', cp, '-vf', vf, '-frames:v', str(n), '-start_number', str(a),
                         os.path.join(final, 'f%04d.png')], check=True)
+        hold = HOLD.get((film, i))
+        if hold:
+            from PIL import Image
+            h0 = a + round(hold['at'] * FPS)
+            still = Image.open(os.path.join(final, f'f{h0:04d}.png')).convert('RGB')
+            W, H = still.size
+            cx, cy = hold['centre']
+            for x in range(h0 + 1, a + n):
+                k = (x - h0) / max(1, a + n - 1 - h0)
+                z = 1 + (hold['zoom'] - 1) * k * k * (3 - 2 * k)
+                w, h = W / z, H / z
+                l, t = min(max(0, cx * W - w / 2), W - w), min(max(0, cy * H - h / 2), H - h)
+                still.resize((W, H), Image.LANCZOS, box=(l, t, l + w, t + h)).save(os.path.join(final, f'f{x:04d}.png'))
     post_out = os.path.join(WORK, 'post')
     subprocess.run(['python3', os.path.join(HERE, 'post.py'), film, os.path.dirname(final), post_out], check=True, stdout=subprocess.DEVNULL)
     made = os.path.join(post_out, film + '.mp4')
