@@ -10,6 +10,18 @@ export type SaveTrouble = 'full' | 'refused';
 
 let listener: ((why: SaveTrouble, key: string) => void) | null = null;
 
+/** START-OVER-FIX: set once Start over has wiped the saves, so nothing in memory (the page's save as it is put away, a wave's end) writes
+ *  the old game back before the page has loaded again. Only a new page clears it. */
+let stopped = false;
+
+/** Stop every save until the page is loaded again (Start over). */
+export function stopSaves(): void {
+  stopped = true;
+}
+
+/** Whether saves are stopped (Start over has wiped them). */
+export const savesStopped = (): boolean => stopped;
+
 /** The page's ear for a failed save (one listener: the page's notice). */
 export function onSaveTrouble(fn: ((why: SaveTrouble, key: string) => void) | null): void {
   listener = fn;
@@ -23,6 +35,7 @@ export function isQuotaError(e: unknown): boolean {
 
 /** Write `value` under `key`. True if it was written; false if the storage refused it (the listener is told why), never a throw. */
 export function guardedSave(store: Pick<Storage, 'setItem'>, key: string, value: string): boolean {
+  if (stopped) return false;
   try {
     store.setItem(key, value);
     return true;
