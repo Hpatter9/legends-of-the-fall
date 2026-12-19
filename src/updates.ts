@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.791.0',
+    date: '2026-12-19',
+    title: 'Start over starts over',
+    notes: ['Start over now begins a truly new game: your old keep could be saved straight back as the page reloaded.', 'It also clears what the old game had already shown you, so a new game\'s notices, arrivals and tips come fresh. Settings, sound and purchases stay.'],
+  },
+  {
     version: '0.790.0',
     date: '2026-12-18',
     title: 'The Lich King comes alive',
