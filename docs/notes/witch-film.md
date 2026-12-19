@@ -58,14 +58,30 @@ rows, the page's hooks, the files in and cached); `test/story-film-wire.test.ts`
 
 ## Samples (on this branch only)
 
-`docs/samples/witch-film/`: `witch-winter.mp4`, `witch-joins.mp4`, their contact sheets, and `old-vs-new.mp4` (the old painted scenes,
+`docs/samples/witch-film/`: `witch-winter.mp4`, `witch-joins.mp4` (the still-rendered films), their contact sheets; in `alive/<film>/` the
+key frames, the clips, `<film>-alive.mp4`, `<film>-alive-vs-painted.mp4` and `<film>-alive-sheet.jpg`; and `old-vs-new.mp4` (the old painted scenes,
 filmed in the game by `tools/scenes-alive/clip.mjs --still` from `claude/scenes-alive`, beside the films).
+
+## Alive: the animation pass
+
+Four of the six shots were made again by the free Wan 2.2 video Space (`tools/witch-film/alive.py`; FILMS-ALIVE's way,
+[anime-pilot.md](anime-pilot.md)): each shot's first and last rendered frames as its start and end images, so the camera begins and ends
+where it did; the 16 fps clip stretched to the shot's length and blended to 24 by motion; then the film's own finish (`post.py`) over it,
+captions and sound as before. `src/films/witch-winter.mp4` and `witch-joins.mp4` are these. The wood and the book keep their render: their
+frost writing is the shot, and the model would smear the letters.
+
+| Film, shot | Length | Clip | Seed | Time |
+| --- | --- | --- | --- | --- |
+| winter 2, the Witch and her book (she breathes, her cape stirs, blue frost-fire rises from the pages) | 6 s | 5 s, slowed | 487036022 | 60 s |
+| winter 3, the Last Reader (he rises from the mist and is lit, leaves and snow whirl, his lamp flares) | 6.5 s | 5 s, slowed | 253008520 | 56 s |
+| joins 2, the Witch close (she breathes and turns her head, her hair and lace stir) | 5 s | 5 s | 1971975074 | 56 s |
+| joins 3, the banner (snow drifts, the camera draws back up the carpet) | 5.5 s | 5 s, slowed | 2138498611 | 56 s |
+
+All four kept at the first take: faces, crowns and clothes hold, with no morphing. The prompts are in `alive.py` (`SHOTS`) and each clip's
+log (`docs/samples/witch-film/alive/<film>/log.json`). Four runs of the day's free quota, at the 2026-12-19 reset. The clips are softer than
+the render (the Space makes 480 x 832).
 
 ## Still to come
 
-- The animation pass: `tools/witch-film/alive.py` (`keys`, `clip`, `finish`; FILMS-ALIVE's way, [anime-pilot.md](anime-pilot.md)) sends
-  four of the six shots to the free Wan 2.2 Space with their first and last clean frames: the Witch and her book, the Reader rising, the
-  Witch close, the banner. The wood's and the book's shots keep their render: their frost writing is the shot, and the model would smear
-  the letters. The quota's first runs of the 2026-12-19 reset are this film's.
 - The art asked for ([witch-film-art-prompts.md](witch-film-art-prompts.md), a row in `docs/art-needed.md`): the Wildwood in winter in
   three depth layers, the Last Reader rising with his book, his book closed in the snow.
