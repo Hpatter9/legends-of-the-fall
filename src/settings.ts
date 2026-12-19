@@ -33,6 +33,7 @@ import type { DevGift } from './sim/devGrant';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
+import { stopSaves } from './sim/saveGuard';
 
 const KEY = 'legends.settings';
 
@@ -892,6 +893,10 @@ function resetTipsRow(): HTMLElement {
 // so Start over wipes one never settled and an old save code still carries it, to be paid on its first load: `oldClimb.ts`, `standGone.ts`,
 // `calamityGone.ts`)
 export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, 'legends.questRun', 'legends.muster', 'legends.road', 'legends.roadStones', 'legends.tips', 'lotf-achievements-seen', OLD_CALAMITY_HINTS[0], 'lotf.tavern.cam', 'lotf-army-shown'];
+/** START-OVER-FIX: what Start over wipes: the saves, and the device's record of what this game has shown (the notices owed, the heroes'
+ *  arrivals, the war table's ranks, the quest board's stamps, the tips) so the new game starts as a new game does. Settings, sound, the
+ *  updates read and purchases stay. */
+export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable'];
 
 /** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
  *  place (the ruler chosen travels with it, set here if it is one of the game's). */
@@ -930,7 +935,9 @@ function startOverRow(): HTMLElement {
       }, 4100);
       return;
     }
-    for (const k of SAVE_KEYS)
+    // (START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back)
+    stopSaves();
+    for (const k of WIPE_KEYS)
       try {
         localStorage.removeItem(k);
       } catch {
