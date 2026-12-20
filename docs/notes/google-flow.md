@@ -4,6 +4,8 @@ The owner makes generated anime clips in Google Flow (the web app), not through 
 Flow prompt to fit how it works:
 
 - **Lengths:** one clip is 3 to 15 seconds with Omni 1.2 Flash (the length is picked exactly), or 8 seconds with Veo 3.1 Lite.
+- **Say the length:** a prompt that doesn't state its length comes out at 4 s or less. Every prompt starts with its
+  length ("A 15-second clip"), times each beat ("0-3 s: ..."), and the owner sets the length picker to match.
 - **Extend:** a clip can be extended by 3 to 10 seconds at a time while the source is under 30 seconds, so a longer
   sequence (up to about 30 s and a little over) can be built as one continuous shot. Clips can be trimmed inline.
 - **Input:** Flow takes text, images and videos only, never documents: give prompts as text to paste and references as
