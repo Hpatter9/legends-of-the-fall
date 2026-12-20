@@ -84,13 +84,14 @@ are in each film's `log.json`.
 The free quota is about five clips a day, so the queue runs about a film and a half a day. It is shared with other builders
 (the witch film, 2026-12-19). The Space reserves time before a run by the clip's length (92 s for 4.5 s, 57 s for 3 s) and charges
 what the run took (52 to 62 s). On 2026-12-19 the witch film's four runs took 3.8 min, the 77 s left was short of a 4.5 s clip's 92 s,
-and the queue made nothing that day.
+and the queue made nothing that day. With the whole day (2026-12-20): four clips (49 to 56 s each), then a 5 s clip's
+105 s refused with 90 s left.
 
 | # | Film | Tool | Shots to the Space | Status | Seeds |
 | --- | --- | --- | --- | --- | --- |
 | 1 | undead-warlord | warlord-films-1 | 1, 2, 3 | done (ANIME-PILOT 2) | 133553000, 1127244602, 1478405824 |
-| 2 | orcs-warlord | warlord-films-1 | 1, 2, 3 | keys rendered | |
-| 3 | beasts-warlord | warlord-films-1 | 2, 3 (the grass already moves) | keys and plates rendered | |
+| 2 | orcs-warlord | warlord-films-1 | 1, 2, 3 | done 2026-12-20 (2.96 MB, was 2.57; the last shot's embers drawn larger and paler) | 1: 1157554886, 2: 2001833228, 3: 2126410559 |
+| 3 | beasts-warlord | warlord-films-1 | 2, 3 (the grass already moves) | shot 2 made; shot 3 next | 2: 1044160990 |
 | 4 | wildwood-warlord | warlord-films-2 | 2, 3 | keys rendered | |
 | 5 | labyrinth-warlord | warlord-films-2 | 1, 3 (the maze from above is left) | keys rendered | |
 | 6 | ogres-warlord | warlord-films-2 | 1, 3 (the bonfire already moves) | keys rendered | |
