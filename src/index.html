@@ -189,8 +189,6 @@
   /* the trait strip, in the deploy phase only */
   #traits { display: flex; gap: 5px; overflow-x: auto; min-height: 32px; }
   #traitHint { min-height: 13px; font-size: 11px; color: var(--dim); text-align: center; }
-  /* (FIX-UI: the line keeps clear of the round buttons at the panel's sides: at 360 it ran under the formation button) */
-  body[data-phase='deploy'] #traitHint { padding-left: 52px; padding-right: 52px; }
   body:not([data-phase='deploy']) #traits, body:not([data-phase='deploy']) #traitHint { display: none; }
   .trait { flex: none; padding: 3px 8px; font-size: 12px; border-radius: 12px; border: 1px solid var(--s7); background: rgb(var(--black-rgb) / 0.35); color: var(--dim); }
   .trait.class { border-style: dashed; }

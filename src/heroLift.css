@@ -8,7 +8,8 @@ body.heroLift #buttons, body.heroLift #spellFan, body.heroLift .ehHorn, body.her
 }
 body.heroLift #sky { filter: brightness(0.34); }
 /* (the fight's "Paused" moves to the top of the board, clear of the hero hovering over the panel) */
-body.heroLift #stage::after { top: 150px; }
+/* (FIX-UI: and clear of a boss's bar, which stands at 149 to 183 px: it hid all but the top of the word) */
+body.heroLift #stage::after { top: 208px; }
 @media (prefers-reduced-motion: reduce) {
   body.heroLift #top, body.heroLift #hudSpells, body.heroLift #autoBar, body.heroLift #bossBar, body.heroLift #twistBanner,
   body.heroLift #runeHover, body.heroLift #traits, body.heroLift #traitLine, body.heroLift #relics, body.heroLift #benchWrap,
