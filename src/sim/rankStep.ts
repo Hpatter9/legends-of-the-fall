@@ -8,6 +8,9 @@ import { statMults } from './statPower';
 import { ABILITIES, ABILITY_SHORT, derivedOf, profileOf, type Ability, type Scores } from './stats';
 import { scoreEffects, signed, type HeroAt } from './statLines';
 import { UNITS } from './units';
+import type { Meta } from './meta';
+import { heroFigures } from './power';
+import { nextRank } from './rankUp';
 
 /** A hero's health and attack as a fight gives them at a level and whole rank (as `heroRank` counts it), grade 1: the level's and rank's
  *  boost, with the six scores' shares on top, and the score points its talents and gear add (`extra`). The hero sheet shows the same. */
@@ -79,4 +82,17 @@ export function stepPlan(kind: string, level: number, from: number, to: number, 
   const x = fightFigures(kind, level, from, extra);
   const y = fightFigures(kind, level, to, extra);
   return { hp: [x.hp, y.hp], atk: [x.atk, y.atk], scores, figures, figureSteps };
+}
+
+/** FIX-PAID: a save's hero's health and attack before and after the step a tap would take (its next earned rank, else its next awakened
+ *  step), as the hero sheet and the fight have them: with the shares its talents and the Hall of Heroes add, which `fightFigures` leaves
+ *  out, and the Hall's own lift from the step (the card read up to 9% under the sheet beside it). The save is not touched. */
+export function saveFigures(m: Meta, kind: string): { hp: [number, number]; atk: [number, number] } {
+  const after = JSON.parse(JSON.stringify(m)) as Meta;
+  const to = nextRank(m, kind);
+  if (to !== null) (after.ranked ??= {})[kind] = to;
+  else (after.awakened ??= {})[kind] = (after.awakened?.[kind] ?? 0) + 1;
+  const a = heroFigures(m, kind);
+  const b = heroFigures(after, kind);
+  return { hp: [a.hp, b.hp], atk: [a.atk, b.atk] };
 }
