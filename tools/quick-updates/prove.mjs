@@ -1,0 +1,317 @@
+// QUICK-UPDATES (docs/notes/quick-updates.md): the proofs, on the built game in a real browser opened as an installed app is. The server
+// counts every file it sends, so each proof says how many files and megabytes an install or an update fetched.
+//
+//   npm run web && node tools/quick-updates/prove.mjs [upgrade] [ten] [cut-install] [cut-update]      (all four when none is named)
+//       NEW=out/web        the game with the new worker
+//       MAIN=out/main-web  the game as players have it today (main built as it is: a worktree of main, `node build.mjs --out …`)
+//
+//   upgrade      today's worker and its cache, then the new worker: what it fetched, the game starting, the save whole, every file of
+//                the list given with the server stopped, the old cache gone
+//   ten          an update that changes ten files: fetched by today's worker (MAIN), and by the new one (NEW)
+//   cut-install  a first install cut off part of the way, then finished at the next start: only the rest fetched
+//   cut-update   an update of 400 changed files cut off half way: the version before still whole and playing with the server stopped;
+//                then finished: only the rest fetched
+// (a run in progress through an update is `node tools/fix-first-hour/offline.mjs --only-update`)
+// Each proof fails the tool (exit 1) with what went wrong.
+import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { chromiumPath } from '../lib/browser.mjs';
+import { settled } from '../lib/settledSave.mjs';
+import { listedFiles } from '../fix-first-hour/list.mjs';
+const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
+
+const NEW = process.env.NEW ?? 'out/web';
+const MAIN = process.env.MAIN ?? 'out/main-web';
+const OUT = process.env.OUT ?? 'out/quick-updates';
+const PORT = Number(process.env.PORT ?? 8741);
+const base = `http://localhost:${PORT}/`;
+const which = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const wanted = (name) => !which.length || which.includes(name);
+mkdirSync(OUT, { recursive: true });
+let failed = false;
+const fail = (what) => { failed = true; console.log(`   FAIL ${what}`); };
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+const hashOf = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 16);
+
+/* ------------------------------------------------------------------ the server: a folder, or a version made of one */
+
+const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/manifest+json', ogg: 'audio/ogg', opus: 'audio/ogg', mp4: 'video/mp4', css: 'text/css' };
+/** `state.root`: the folder served. `state.over`: files served in place of the folder's (path -> Buffer). `state.left`: how many more
+ *  files are sent before the connection drops (every request after it is cut). `state.sent`: what has been sent since it was last emptied. */
+function serve() {
+  const state = { root: NEW, over: new Map(), left: Infinity, sent: [], bytes: 0 };
+  const srv = createServer((q, r) => {
+    const name = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html';
+    if (state.left <= 0) return void q.socket.destroy();
+    const body = state.over.get(name) ?? (existsSync(`${state.root}/${name}`) && !statSync(`${state.root}/${name}`).isDirectory() ? readFileSync(`${state.root}/${name}`) : null);
+    if (!body) { r.writeHead(404); return r.end(); }
+    state.left--;
+    if (name !== 'sw.js') { state.sent.push(name); state.bytes += body.length; }
+    r.writeHead(200, { 'content-type': types[name.split('.').pop()] ?? 'application/octet-stream', 'content-length': body.length, 'cache-control': 'no-cache' });
+    r.end(body);
+  }).listen(PORT);
+  srv.state = state;
+  return srv;
+}
+const reset = (server) => { server.state.sent = []; server.state.bytes = 0; };
+
+/** A next version of the game in `root`: another name, and `n` files changed (the code, and pictures after it; a few bytes added to
+ *  each, which no decoder minds). For the new worker the changed files' hashes are written into its list; today's worker has none. */
+function nextOf(root, n, label = 'next') {
+  const files = listedFiles(root);
+  const sw = readFileSync(`${root}/sw.js`, 'utf8');
+  const pick = ['game.js', ...files.filter((f) => /^art\/units\/.*\.webp$/.test(f))].slice(0, n);
+  const over = new Map(pick.map((f) => [f, Buffer.concat([readFileSync(`${root}/${f}`), Buffer.from(f === 'game.js' ? `\n// ${label}\n` : `\0${label}`)])]));
+  let text;
+  if (/const HASHES = '/.test(sw)) {
+    let hashes = /const HASHES = '([0-9a-f]*)'/.exec(sw)[1];
+    for (const [f, buf] of over) { const i = files.indexOf(f); hashes = hashes.slice(0, i * 16) + hashOf(buf) + hashes.slice((i + 1) * 16); }
+    text = sw.replace(/const HASHES = '[0-9a-f]*'/, `const HASHES = '${hashes}'`).replace(/const VERSION = "([^"]*)"/, (_, v) => `const VERSION = "${v}-${label}"`);
+  } else text = sw.replace(/const CACHE = '([^']*)'/, (_, v) => `const CACHE = '${v}-${label}'`);
+  over.set('sw.js', Buffer.from(text));
+  return { over, changed: pick, bytes: pick.reduce((s, f) => s + over.get(f).length, 0) };
+}
+
+/* ------------------------------------------------------------------ the phone */
+
+const HEROES = (() => { const u = readFileSync('src/sim/units.ts', 'utf8'); const list = (n) => [...(u.match(new RegExp(`export const ${n}[^=]*= \\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1]); return [...new Set([...list('HEROES'), ...list('ALL_HEROES'), ...list('MYTHIC_KINDS')])]; })();
+function save() {
+  const s = { seed: 7, crowns: 4321, stones: 9, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 2, barracks: 2, armoury: 1, mageTower: 1, stable: 1, library: 1 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 26000])), bestStage: 20, daily: {}, bosses: [], achievements: [], armies: { orcs: { met: { 0: 7 }, best: 15 } }, armySeen: ['orcs'], stash: [] };
+  return { ...s, ...settled(s) };
+}
+async function phone(name) {
+  const profile = `${OUT}/profile-${name}`;
+  rmSync(profile, { recursive: true, force: true });
+  const ctx = await chromium.launchPersistentContext(profile, {
+    executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+    viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true,
+  });
+  const page = ctx.pages()[0] ?? (await ctx.newPage());
+  const cdp = await ctx.newCDPSession(page);
+  // (opened as an installed app is: the page tells the worker so)
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: 'standalone' }] });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return { ctx, page, errors };
+}
+/** The page opened, with the save put in first if it has none; true when the camp is up. */
+async function start(page, withSave = false) {
+  if (withSave) {
+    await page.goto(base, { timeout: 180000 }).catch(() => {});
+    await page.evaluate((s) => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.')) localStorage.removeItem(k); localStorage.setItem('legends.meta', JSON.stringify(s)); localStorage.setItem('lotf-tips-off', '1'); }, save());
+  }
+  const opened = await page.goto(base, { timeout: 180000 }).then(() => true, () => false);
+  if (!opened) return false;
+  return page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 180000 }).then(() => true, () => false);
+}
+/** How many files the phone holds (every cache but the small records), and its caches' names. */
+const holds = (page) => page.evaluate(async () => {
+  const out = {};
+  for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).length;
+  return out;
+});
+const count = (h) => Object.entries(h).filter(([k]) => k !== 'legends-meta' && k !== 'legends-installed' && k !== 'legends-extra').reduce((s, [, n]) => s + n, 0);
+/** Wait until the phone holds `n` files (or `ms` have passed); what it holds then. */
+async function until(page, n, ms = 900000) {
+  const t0 = Date.now();
+  let h = await holds(page);
+  // (the page's word that it is installed, said again as the page of the new version does each minute: a browser stops a worker's
+  //  work a few minutes after the last word to it)
+  let said = 0;
+  while (count(h) < n && Date.now() - t0 < ms) {
+    if (Date.now() - said > 30000) { said = Date.now(); await page.evaluate(() => navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' }))).catch(() => {}); }
+    await page.waitForTimeout(1500);
+    h = await holds(page);
+  }
+  return h;
+}
+/** Ask after a new version, as a browser does at a start, and wait for its worker to end its install: 'took over' or 'failed'. */
+async function update(page, ms = 1200000) {
+  return page.evaluate(async (ms) => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const was = reg.active;
+    await reg.update().catch(() => {});
+    const w = reg.installing ?? reg.waiting;
+    if (!w) return reg.active !== was ? 'took over' : 'no new version seen';
+    return new Promise((done) => {
+      const t = setTimeout(() => done('still installing'), ms);
+      const look = () => { if (w.state === 'activated') { clearTimeout(t); done('took over'); } else if (w.state === 'redundant') { clearTimeout(t); done('failed'); } };
+      w.addEventListener('statechange', look);
+      look();
+    });
+  }, ms);
+}
+/** Every file of a list asked of the worker with the server stopped: those it could not give. */
+const lostOffline = (page, files) => page.evaluate(async (files) => {
+  const out = [];
+  for (let i = 0; i < files.length; i += 24) await Promise.all(files.slice(i, i + 24).map((f) => fetch(f).then(async (r) => { if (!r.ok || (await r.arrayBuffer()).byteLength === 0) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`))));
+  return out;
+}, files.filter((f) => f !== '.'));
+const saveOf = (page) => page.evaluate(() => { const m = JSON.parse(localStorage.getItem('legends.meta') ?? 'null'); return m ? { crowns: m.crowns, stones: m.stones, heroes: m.unlocked?.length, orcs: m.armies?.orcs?.best } : null; });
+const stop = (server) => new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); });
+/** How many different files a game is made of (two names with one content are kept once by the new worker). */
+const different = (root) => new Set(listedFiles(root).map((f) => hashOf(readFileSync(`${root}/${f === '.' ? 'index.html' : f}`)))).size;
+const total = (root) => listedFiles(root).filter((f) => f !== '.').reduce((s, f) => s + statSync(`${root}/${f}`).size, 0);
+
+/* ------------------------------------------------------------------ the proofs */
+
+async function upgrade() {
+  console.log('upgrade: from the worker players have today to the new one');
+  if (!existsSync(`${MAIN}/sw.js`)) return fail(`no build of main at ${MAIN}`);
+  const server = serve();
+  server.state.root = MAIN;
+  const { ctx, page, errors } = await phone('upgrade');
+  const n = listedFiles(MAIN).length;
+  if (!(await start(page, true))) fail('the game of today did not start');
+  const before = await until(page, n);
+  console.log(`   today's game installed: ${count(before)} of ${n} files held (${mb(total(MAIN))}), in ${Object.keys(before).join(', ')}`);
+  const saved = await saveOf(page);
+  server.state.root = NEW;
+  reset(server);
+  const t0 = Date.now();
+  const how = await update(page);
+  console.log(`   the new worker: ${how} after ${((Date.now() - t0) / 1000).toFixed(0)} s, having fetched ${server.state.sent.length} files, ${mb(server.state.bytes)} (the whole game is ${listedFiles(NEW).length} files, ${mb(total(NEW))})`);
+  if (how !== 'took over') fail(`the new worker ${how}`);
+  if (server.state.sent.length > 200) fail('it fetched far more than what changed');
+  console.log(`   fetched: ${server.state.sent.slice(0, 12).join(', ')}${server.state.sent.length > 12 ? ', …' : ''}`);
+  // (the next start is the new version: the game up, the save as it was)
+  reset(server);
+  if (!(await start(page))) fail('the new version did not start');
+  const after = await saveOf(page);
+  if (JSON.stringify(after) !== JSON.stringify(saved)) fail(`the save changed: ${JSON.stringify(saved)} -> ${JSON.stringify(after)}`);
+  else console.log(`   the next start is the new version; the save is whole: ${JSON.stringify(after)}`);
+  // (the old cache is taken into the store a file at a time, then dropped)
+  let h = await holds(page);
+  for (let i = 0; i < 200 && Object.keys(h).some((k) => k.startsWith('legends-0')); i++) { await page.waitForTimeout(3000); h = await holds(page); }
+  console.log(`   a little later the phone holds: ${JSON.stringify(h)}`);
+  if (Object.keys(h).some((k) => k.startsWith('legends-0'))) fail('the old cache is still there');
+  await stop(server);
+  if (!(await start(page))) fail('the new version did not start with the server stopped');
+  const lost = await lostOffline(page, listedFiles(NEW));
+  if (lost.length) fail(`${lost.length} files could not be given with the server stopped: ${lost.slice(0, 5).join(', ')}`);
+  else console.log(`   with the server stopped: the game starts, and every one of its ${listedFiles(NEW).length} files is given`);
+  if (errors.length) fail(`page errors: ${errors.slice(0, 3).join(' | ')}`);
+  await ctx.close();
+}
+
+async function ten() {
+  console.log('ten: an update that changes ten files');
+  for (const [label, root] of [['today\'s worker', MAIN], ['the new worker', NEW]]) {
+    if (!existsSync(`${root}/sw.js`)) { fail(`no build at ${root}`); continue; }
+    const server = serve();
+    server.state.root = root;
+    const { ctx, page } = await phone(`ten-${root === MAIN ? 'main' : 'new'}`);
+    const n = listedFiles(root).length;
+    if (!(await start(page, true))) fail(`${label}: the game did not start`);
+    await until(page, root === MAIN ? n : different(root));
+    const next = nextOf(root, 10);
+    server.state.over = next.over;
+    reset(server);
+    const t0 = Date.now();
+    const how = await update(page);
+    console.log(`   ${label}: ${how} after ${((Date.now() - t0) / 1000).toFixed(0)} s; fetched ${server.state.sent.length} files, ${mb(server.state.bytes)} (ten files changed, ${mb(next.bytes)}; the whole game ${n} files, ${mb(total(root))})`);
+    if (how !== 'took over') fail(`${label}: the update ${how}`);
+    if (root === NEW && server.state.sent.length !== 10) fail(`the new worker fetched ${server.state.sent.length} files for ten changed: ${server.state.sent.slice(0, 14).join(', ')}`);
+    if (root === NEW) {
+      await start(page);
+      await page.waitForTimeout(8000);
+      await stop(server);
+      if (!(await start(page))) fail('the updated game did not start with the server stopped');
+      const lost = await lostOffline(page, listedFiles(root));
+      if (lost.length) fail(`${lost.length} files lost after the update: ${lost.slice(0, 5).join(', ')}`);
+      else console.log('   after it, with the server stopped: the game starts and every file is given');
+    } else await stop(server);
+    await ctx.close();
+  }
+}
+
+async function cutInstall() {
+  console.log('cut-install: a first install cut off part of the way, then finished');
+  const server = serve();
+  const { ctx, page } = await phone('cut-install');
+  const files = listedFiles(NEW);
+  const n = different(NEW);
+  server.state.left = 1500;
+  await start(page, true);
+  await page.waitForTimeout(20000);
+  let h = await holds(page);
+  for (let i = 0; i < 60 && server.state.left > 0; i++) { await page.waitForTimeout(2000); h = await holds(page); }
+  await page.waitForTimeout(25000);
+  h = await holds(page);
+  const first = h['legends-store'] ?? 0;
+  console.log(`   the connection dropped after 1,500 files sent: the phone holds ${first} of ${n} (${files.length} names)`);
+  if (!(first > 500 && first < n)) fail(`expected part of the game held, got ${first}`);
+  server.state.left = Infinity;
+  reset(server);
+  if (!(await start(page))) fail('the game did not start once the connection was back');
+  h = await until(page, n);
+  const second = h['legends-store'] ?? 0;
+  const again = server.state.sent.filter((f) => /^(art|audio|films|heroes|ui|fx|sfx)\//.test(f));
+  console.log(`   at the next start it carried on: ${second} of ${n} held; ${server.state.sent.length} files sent in all this time (the page's own start among them), ${mb(server.state.bytes)}`);
+  if (second !== n) fail(`the install did not finish: ${second} of ${n}`);
+  if (again.length > n - first + 400) fail(`it fetched ${again.length} files to finish, with only ${n - first} missing`);
+  await stop(server);
+  if (!(await start(page))) fail('the game did not start with the server stopped');
+  const lost = await lostOffline(page, files);
+  if (lost.length) fail(`${lost.length} files lost: ${lost.slice(0, 5).join(', ')}`);
+  else console.log('   with the server stopped: the game starts and every file is given');
+  await ctx.close();
+}
+
+async function cutUpdate() {
+  console.log('cut-update: an update of 400 changed files cut off half way');
+  const server = serve();
+  const { ctx, page } = await phone('cut-update');
+  const files = listedFiles(NEW);
+  const n = different(NEW);
+  if (!(await start(page, true))) fail('the game did not start');
+  await until(page, n);
+  const next = nextOf(NEW, 400);
+  server.state.over = next.over;
+  reset(server);
+  // (the worker's own file, then 200 of the 400)
+  server.state.left = 201;
+  const how = await update(page);
+  const got = server.state.sent.length;
+  console.log(`   cut off after ${got} of 400 files: the new worker ${how}`);
+  if (how !== 'failed') fail(`a cut-off update should not take over; it ${how}`);
+  const h = await holds(page);
+  console.log(`   the phone holds ${h['legends-store']} files: the ${n} of the version before and what the new one fetched so far`);
+  // (the version before, with the server stopped: starts, and whole)
+  await stop(server);
+  if (!(await start(page))) fail('the version before did not start with the server stopped');
+  const code = await page.evaluate(() => fetch('game.js').then((r) => r.text()).then((t) => /\/\/ next\n$/.test(t)));
+  if (code) fail('the code served is the new version\'s: a mix');
+  const lost = await lostOffline(page, files);
+  if (lost.length) fail(`${lost.length} files of the version before lost: ${lost.slice(0, 5).join(', ')}`);
+  else console.log(`   with the server stopped the version before starts, its own code served, and every one of its ${files.length} files is given`);
+  // (the connection back: the update carries on)
+  const server2 = serve();
+  server2.state.over = next.over;
+  const how2 = await update(page);
+  console.log(`   the connection back: the new worker ${how2}, having fetched ${server2.state.sent.length} more files, ${mb(server2.state.bytes)} (${400 - got} were missing)`);
+  if (how2 !== 'took over') fail(`the update did not finish: ${how2}`);
+  if (server2.state.sent.length > 400 - got + 6) fail('it fetched files it already had');
+  await start(page);
+  await page.waitForTimeout(9000);
+  const after = await holds(page);
+  console.log(`   after the next start the phone holds ${after['legends-store']} files (what only the version before needed is cleared)`);
+  if ((after['legends-store'] ?? 0) !== n) fail(`expected ${n} files held, got ${after['legends-store']}`);
+  await stop(server2);
+  if (!(await start(page))) fail('the new version did not start with the server stopped');
+  const isNew = await page.evaluate(() => fetch('game.js').then((r) => r.text()).then((t) => /\/\/ next\n$/.test(t)));
+  if (!isNew) fail('the code served is not the new version\'s');
+  const lost2 = await lostOffline(page, files);
+  if (lost2.length) fail(`${lost2.length} files of the new version lost: ${lost2.slice(0, 5).join(', ')}`);
+  else console.log('   with the server stopped the new version starts and every file is given');
+  await ctx.close();
+}
+
+if (wanted('upgrade')) await upgrade();
+if (wanted('ten')) await ten();
+if (wanted('cut-install')) await cutInstall();
+if (wanted('cut-update')) await cutUpdate();
+console.log(failed ? 'FAILED' : 'OK');
+process.exit(failed ? 1 : 0);

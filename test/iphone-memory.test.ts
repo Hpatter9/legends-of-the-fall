@@ -89,14 +89,17 @@ test('the service worker: a tab keeps the shell up front and the rest as used, u
   assert.match(sw, /k\.startsWith\('legends-'\) && k !== STORE && k !== META && k !== EXTRA && k !== MARK/);
   // (the page's word that it is installed: the mark made and every missing file kept)
   assert.match(sw, /e\.data\?\.kind !== 'installed'/);
-  assert.match(sw, /caches\.open\(MARK\)\.then\(\(\) => fill\(FILES, false\)\)/);
+  assert.match(sw, /caches\.open\(MARK\)\.then\(fillAll\)/);
+  assert.match(sw, /fill\(FILES, false\)/);
   // (the cap, a tab's only: an installed game keeps everything; the shell is never given up)
   assert.match(sw, /const RUNTIME_CAP = 1500;/);
   assert.match(sw, /\(await caches\.has\(MARK\)\)\) return;/);
   assert.match(sw, /keys\.filter\(\(k\) => !SHELL_HASHES\.has\(/);
   assert.match(sw, /await trim\(\);/, 'a file kept as the game uses it is counted');
   // (the page tells the worker when it is opened from the Home Screen or as an installed app)
-  assert.match(readFileSync('src/main.ts', 'utf8'), /if \(browserFlags\(\)\.standalone\) void navigator\.serviceWorker\.ready\.then\(\(reg\) => reg\.active\?\.postMessage\(\{ kind: 'installed' \}\)\)/);
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /if \(browserFlags\(\)\.standalone\) \{/);
+  assert.match(main, /navigator\.serviceWorker\.ready\.then\(\(reg\) => reg\.active\?\.postMessage\(\{ kind: 'installed' \}\)\)/);
 });
 
 test('Safari’s one tip says how long the keep is kept, how to keep it for good, and where its save code is', async () => {

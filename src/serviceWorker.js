@@ -31,6 +31,8 @@ const RUNTIME_CAP = 1500;
 /** How many files are fetched at once, and how often one is tried before it counts as failed. */
 const AT_ONCE = 6;
 const TRIES = 4;
+/** An installed game's filling gives up for now after this many files have failed. */
+const GIVE_UP = 3;
 const HASH_LEN = 16;
 
 const scope = self.registration.scope;
@@ -151,8 +153,10 @@ const fill = async (files, must) => {
   const store = await caches.open(STORE);
   let next = 0;
   let failed = 0;
+  // (an install stops at the first file that cannot be had; the filling of an installed game after three, the connection being gone:
+  //  it is asked again at the next start)
   const worker = async () => {
-    while (next < need.length && !(must && failed)) {
+    while (next < need.length && failed < (must ? 1 : GIVE_UP)) {
       const [href, hash] = need[next++];
       if (!(await fetchOne(store, href, hash))) failed++;
     }
@@ -244,10 +248,15 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+/** The filling of an installed game, one at a time: asked for again while it runs, it is the same one. */
+let filling = null;
+const fillAll = () => (filling ??= fill(FILES, false).finally(() => (filling = null)));
+
 self.addEventListener('message', (e) => {
   if (e.data?.kind !== 'installed') return;
-  // (the page's word that it is installed: the mark made, and every file not yet kept fetched; one that fails is left for next time)
-  e.waitUntil(caches.open(MARK).then(() => fill(FILES, false)).catch(() => {}));
+  // (the page's word that it is installed: the mark made, and every file not yet kept fetched; one that fails is left for next time.
+  //  The page says it again every minute: a browser stops a worker's work a few minutes after the last word to it)
+  e.waitUntil(caches.open(MARK).then(fillAll).catch(() => {}));
 });
 
 /* ------------------------------------------------------------------ answering the page */
