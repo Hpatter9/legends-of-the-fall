@@ -22,6 +22,12 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         }
+        // TEXT-SCALE (docs/notes/text-scale.md): a web view multiplies every size of text by the phone's own font size (Settings, Display). At
+        // "Large" that is a third more in cards laid out to the pixel: words run out of their plates and under one another. The game keeps the
+        // size it was drawn for, as the web version does.
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().getSettings().setTextZoom(100);
+        }
         // PHONE-BACK (docs/notes/phone-back.md): the system Back (the button and the back gesture) never closes the game. Capacitor's bridge
         // leaves Back to the activity, which would finish; instead it goes to the page, which closes the topmost thing open, goes to the
         // Battle tab, or opens the place's own leave or pause control (`phoneBack.ts`). The app is left with the home button or the task list.
