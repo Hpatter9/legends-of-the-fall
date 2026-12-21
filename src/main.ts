@@ -108,7 +108,7 @@ import { settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calami
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
-import { dailyBonus, dailyCleared, dailyInProgress, modeNote, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
+import { dailyBonus, dailyCleared, dailyInProgress, modeNote, checkRun, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
 import { settleTrialSlot, trialGoneLine } from './sim/trialGone';
 import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
@@ -727,7 +727,8 @@ class Game {
       () => {
       this.syncPool();
       // (a pull can earn an achievement too)
-      toastAchievements(settleRun(this.meta, this.run, { won: false, stage: this.run.stage, stars: 0 }));
+      // (FIX-PAID: a look, not a settled fight: `checkRun`)
+      toastAchievements(checkRun(this.meta, this.run));
       saveMeta(this.meta);
       saveRun(this.run);
       this.refresh();

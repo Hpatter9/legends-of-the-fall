@@ -254,6 +254,16 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   return checkAchievements(ctx);
 }
 
+/**
+ * FIX-PAID: look at the run in hand for an achievement earned outside a fight (a raven sent can earn one), and change nothing else. The
+ * page used to hand the run to `settleRun` as a lost fight for this, after every raven: that wrote a lost, empty wave into the run's
+ * record (`logWave`: a raven sent between two waves spoilt a clear asked for with no hero falling), counted a finished run's end again
+ * for the heroes' rest and the Informant, and showed the quests a fight that was never fought.
+ */
+export function checkRun(m: Meta, run: Run): Achievement[] {
+  return checkAchievements({ won: false, stage: run.stage, stars: 0, run, meta: m });
+}
+
 /** The daily's standing for a date, in words: "not tried", "wave 4/10" (a run going), "fell at 6/10" or "cleared ✓". */
 export function dailyStatus(m: Meta, date: number): string {
   const e = m.daily[String(date)];
