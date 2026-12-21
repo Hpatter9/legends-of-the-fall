@@ -3819,6 +3819,7 @@ class Game {
     for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
     bindDuck($('events'), 'event');
+    this.events.onPack = (open) => duck(open, 'event');
     $('fight').addEventListener('click', () => this.begin());
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {

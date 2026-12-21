@@ -47,13 +47,13 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await g(() => { window.__game.run.items = [['weapon', 1], ['weapon', 3], ['armour', 2], ['armour', 1], ['charm', 2], ['weapon', 2]].map(([slot, tier], i) => ({ id: 900 + i, slot, tier, name: `${slot} ${tier}`, hp: slot === 'armour' ? 0.08 * tier : 0.03 * tier, atk: slot === 'weapon' ? 0.08 * tier : 0.03 * tier })); });
   await page.locator('#pack').click();
   await page.waitForTimeout(500);
-  console.log(w, 'pack heroes', await g(() => document.querySelectorAll('.evcard.pack .heroes .pick').length));
+  console.log(w, 'pack heroes', await g(() => document.querySelectorAll('#satchel .heroes .pick').length));
   await shot('pack');
   await page.locator('.equipBest').click();
   await page.waitForTimeout(600);
   await shot('pack-equipped');
   console.log(w, 'items left', await g(() => window.__game.run.items.length));
-  await page.locator('.evcard.pack header button').click();
+  await page.locator('#satchel .omBack').click();
   await page.waitForTimeout(600);
   await page.locator('#fight').click();
   await page.waitForTimeout(3500);

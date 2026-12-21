@@ -1773,7 +1773,7 @@ body #spellbook h2 {
 .dayPrize { border-radius: 6px; }
 
 /* the pack: its section labels ("The bag", "Remedies") as brass headings */
-.rnHead, .evcard.pack .rmHead { font: 400 14px var(--display); color: var(--ornate-brass); letter-spacing: 0.04em; margin-top: 4px; }
+.rnHead, .satchelBody .rmHead { font: 400 14px var(--display); color: var(--ornate-brass); letter-spacing: 0.04em; margin-top: 4px; }
 .rnWords small { font-size: 11px; }
 
 /* the hero sheet's foot: Back as the plain secondary button, full width */

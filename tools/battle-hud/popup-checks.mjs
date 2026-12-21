@@ -16,7 +16,7 @@ export async function checkBattlePopups(page, { prefix, w }) {
     // Wait for the popup's entrance fade, rather than capturing an almost
     // transparent first frame while the large game bundle is still busy.
     await page.locator(selector).first().evaluate(async (e) => {
-      const root = e.closest('.omVeil, #events, #tacticSheet, .fhSheet, .stSheet') ?? e;
+      const root = e.closest('.omVeil, #events, .fhSheet, .stSheet') ?? e;
       await Promise.allSettled(root.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished));
     });
     check(`${name}: painted panel`, await page.locator(selector).first().evaluate((e) => getComputedStyle(e).borderImageSource.includes('combat-panel.png')));
@@ -69,12 +69,12 @@ export async function checkBattlePopups(page, { prefix, w }) {
     g.run.relics = [Object.keys(PopupReview.RELICS)[0]];
     g.events.openPack(g.run, true, () => {});
   });
-  await shot('equipment', '#events .evcard');
+  await shot('equipment', '#satchel .om');
   await page.evaluate(() => { const g = window.__game; PopupReview.openRelicCard(g.run, g.run.relics[0], document.body); });
   await shot('relic', '#relicCard .om');
   await page.locator('#relicCard .omBack').click();
-  check('relic Close removes only relic sheet', await page.locator('#relicCard').count() === 0 && await page.locator('#events').isVisible());
-  await page.locator('#events .evcard header button').click();
+  check('relic Close removes only relic sheet', await page.locator('#relicCard').count() === 0 && await page.locator('#satchel').isVisible());
+  await page.locator('#satchel .omBack').click();
   await page.evaluate(() => {
     const g = window.__game;
     PopupReview.openMarchOrders(g.meta, 'orcs', 0, 4242, PopupReview.defaultPicks(g.meta, 'orcs'), (pick) => { window.reviewMarchPick = pick; });

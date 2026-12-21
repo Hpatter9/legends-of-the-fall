@@ -1,5 +1,6 @@
 // The run's layer between fights: the event card (a choice among two or three options), the relics strip under the
 // traits, and the pack (relic list, a hero's three gear slots and the gear not worn; tap a hero, then an item).
+// The pack, the Satchel, is a standard ornate menu (`ornateMenu.ts`, FIX-UI).
 // Like gacha.ts it only reads and changes the Run through the sim's own functions (`chooseOption`, `equip`, ...).
 
 import { chooseOption, leaveEvent, type EventOption } from './sim/events';
@@ -7,6 +8,7 @@ import { gearText, SLOTS, type Gear } from './sim/gear';
 import { relicName, RELICS } from './sim/relics';
 import { setOf } from './sim/relicSets';
 import { openRelicCard } from './relicCard';
+import { menuFoot, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { equip, unequip, type Run } from './sim/run';
 import { saveMeta, type Meta } from './sim/meta';
 import { UNITS } from './sim/units';
@@ -61,6 +63,10 @@ export class Events {
 
   /** The save, for the satchel's remedies (the page sets it). */
   metaOf: () => Meta | undefined = () => undefined;
+  /** The Satchel's card while it is open (a standard ornate menu), and the column its contents are drawn in. */
+  private pack?: { menu: OrnateMenu; box: HTMLElement };
+  /** Told as the Satchel opens and closes (the page quietens the sound under it, as under the road's cards). */
+  onPack: (open: boolean) => void = () => {};
 
   constructor(private equipmentStep: (kind: string) => number = () => 0) {
     this.root.id = 'events';
@@ -69,7 +75,7 @@ export class Events {
   }
 
   get isOpen(): boolean {
-    return !this.root.hidden;
+    return !this.root.hidden || !!this.pack;
   }
 
   /* ------------------------------------------------------------ the event card */
@@ -177,8 +183,19 @@ export class Events {
     this.onChange = change;
     this.only = only;
     if (!this.listed().some((h) => h.id === this.hero)) this.hero = this.listed()[0]?.id ?? 0;
-    this.root.hidden = false;
     this.after = () => {};
+    const menu = ornateMenu({
+      id: 'satchel', title: 'Satchel', sub: run.runes ? 'Boons, runes and remedies' : 'Boons and gear', label: run.runes ? 'Satchel · Boons, runes and remedies' : 'Satchel · Boons and gear', asked: true,
+      onClose: () => {
+        this.pack = undefined;
+        this.onPack(false);
+      },
+    });
+    const box = el('div', 'satchelBody');
+    menu.body.append(box);
+    menuFoot(menu, { back: { word: 'close' } });
+    this.pack = { menu, box };
+    this.onPack(true);
     this.drawPack();
   }
 
@@ -189,17 +206,9 @@ export class Events {
 
   private drawPack(): void {
     const run = this.run;
-    this.root.replaceChildren();
-    const card = el('div', 'evcard pack');
-    this.root.append(card);
-    const head = el('header');
-    const close = el('button', '', 'Close');
-    close.addEventListener('click', () => {
-      this.root.hidden = true;
-      this.root.replaceChildren();
-    });
-    head.append(el('h2', '', run.runes ? 'Satchel · Boons, runes and remedies' : 'Satchel · Boons and gear'), close);
-    card.append(head);
+    const card = this.pack?.box;
+    if (!card) return;
+    card.replaceChildren();
     // relics
     const relics = el('div', 'list');
     // (by chapter, in the keep's order; tap a row for the relic's card)

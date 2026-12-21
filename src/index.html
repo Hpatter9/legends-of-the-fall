@@ -604,26 +604,13 @@
   .evcard p { margin: 0; color: var(--dim); text-align: center; }
   .evcard p.note { font-size: 12px; color: var(--ink); }
   .evcard .gold { text-align: center; color: var(--gold); font-weight: bold; }
-  .evcard header { display: flex; align-items: center; gap: 10px; }
-  .evcard header h2 { flex: 1; text-align: left; }
   .evcard .opt { display: flex; align-items: center; gap: 10px; text-align: left; font-weight: normal; }
   .evcard .opt span { flex: 1; }
-  .evcard .opt b, .evcard .row b { display: block; }
-  .evcard .opt small, .evcard .row small { display: block; font-size: 11px; color: var(--dim); }
+  .evcard .opt b { display: block; }
+  .evcard .opt small { display: block; font-size: 11px; color: var(--dim); }
   .evcard .opt em { font-style: normal; color: var(--gold); font-weight: bold; }
   .evcard .opt em::after { content: ' gold'; font-size: 10px; }
   .evcard .opt.curse { border-color: var(--red); }
-  .evcard .list { display: flex; flex-direction: column; gap: 4px; }
-  .evcard .row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; background: rgb(var(--black-rgb) / 0.3); border-radius: 6px; text-align: left; font-weight: normal; }
-  .evcard button.row { border: 2px solid var(--s7); }
-  .evcard .heroes { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
-  .evcard .pick { padding: 2px; line-height: 0; flex: none; }
-  .evcard .pick.on { border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
-  .evcard .pick canvas { width: 40px; height: 40px; image-rendering: pixelated; }
-  .evcard .slots { display: flex; gap: 6px; }
-  .evcard .slot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-weight: normal; min-height: 64px; }
-  .evcard .slot i { width: 28px; height: 28px; line-height: 28px; font-style: normal; color: var(--dim); border: 2px dashed var(--s7); border-radius: 6px; }
-  .evcard .slot small { font-size: 10px; color: var(--dim); }
 
   /* the settings page: over the home screen or the fight */
   #settings { position: fixed; inset: 0; z-index: 7; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); background: rgb(var(--s1-rgb) / 0.96); overflow-y: auto; touch-action: pan-y; }

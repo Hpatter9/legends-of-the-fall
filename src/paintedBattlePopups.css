@@ -2,7 +2,7 @@
    This changes their skin and readability, not their lifecycle or game rules. */
 .fhSheet .fsCard,
 #events .evcard,
-:is(#marchOrders, #relicCard, #tacticSheet) .om {
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .om {
   box-sizing: border-box;
   border: 6px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 9px / 0 stretch;
@@ -30,8 +30,8 @@
 
 /* Buttons use a different painted material so choices stand apart from panels. */
 .fhSheet .fsCard button,
-#events .evcard :is(button, .opt, .pick),
-:is(#marchOrders, #relicCard, #tacticSheet) .om button {
+#events .evcard :is(button, .opt),
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .om button {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
   border-radius: 0;
@@ -41,14 +41,14 @@
   text-shadow: none;
 }
 .fhSheet .fsTabs button.on,
-#events .evcard .pick.on,
-:is(#marchOrders, #relicCard, #tacticSheet) .omChoice.on {
+#satchel .pick.on,
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .omChoice.on {
   box-shadow: inset 0 0 0 2px #efd292, inset 0 0 16px #cda35928;
   color: #fff2cc;
 }
 .fhSheet .fsCard button:focus-visible,
 #events .evcard button:focus-visible,
-:is(#marchOrders, #relicCard, #tacticSheet) .om button:focus-visible {
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .om button:focus-visible {
   outline: 2px solid #ffe4a5; outline-offset: 2px;
 }
 #events .evcard { padding: 18px 14px; }
@@ -60,6 +60,6 @@
 #events .evcard .opt em { color: #f3d391; }
 #events .evcard button:disabled { opacity: .5; }
 
-:is(#marchOrders, #relicCard, #tacticSheet) .omTitle { color: #f1d29a; }
-:is(#marchOrders, #relicCard, #tacticSheet) .omWell { background: #07110c99; border-color: #9c8051; }
-:is(#marchOrders, #relicCard, #tacticSheet) .omFoot { background: #0c1810; }
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .omTitle { color: #f1d29a; }
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .omWell { background: #07110c99; border-color: #9c8051; }
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel) .omFoot { background: #0c1810; }

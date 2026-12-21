@@ -61,8 +61,8 @@ export async function checkDeployment(page, { prefix, w }) {
   await shot('placed');
   check('battle synergies use painted badges', await page.locator('#traits .trait .thead').evaluateAll(es=>es.length>0&&es.every(e=>e.querySelector('img.battleTraitIcon'))));
   await page.locator('#pack').tap();
-  check('Pack opens', await page.locator('#events').isVisible());
-  await page.locator('#events header button').click();
+  check('Pack opens', await page.locator('#satchel').isVisible());
+  await page.locator('#satchel .omBack').click();
   await page.locator('#formBtn').click();
   check('Formation opens', await page.locator('#tacticSheet').isVisible());
   await page.locator('#tacticSheet .omBack').click();

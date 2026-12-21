@@ -59,7 +59,8 @@ menuFoot(menu, { back: { word: 'close' }, primary: { label: 'Set orders', onClic
 - **FIX-UI's five** (hand-drawn cards that set no `role="dialog"`, so the test did not see them), moved one at a time:
   the codex's entry sheet (`sheet` in `codexView.ts`: the name is the menu's title, the picture stands beside it in the header, "Close"
   is the foot's); the Formation card (`openForms` in `tacticsView.ts`: the shapes are choice rows with their painted medallions, in the
-  battle cards' material).
+  battle cards' material); the Satchel (`openPack` in `events.ts`, `#satchel`: "Satchel" is the title, "Boons, runes and
+  remedies" the line under it, the rune tray and the remedies as they were).
 
 ## Not on it yet (the list in the test)
 

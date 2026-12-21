@@ -54,7 +54,7 @@ test('a dialog is built with the standard ornate menu (the menus from before it 
 // What it catches: a new veil, overlay or sheet with a card of its own, named or laid in the usual way.
 // What it cannot: a card with no layer of its own (one laid `position: absolute` in a page under a plain name, or placed from script
 // with `style.position`), and a name put on the wrong list: the lists are read by people, so each "not a menu" says what the thing is.
-const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuildVeil', '.oddsSheet', '.sbOverlay', '#stallSheet', '#tomeSheet', '#tacticSheet'];
+const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuildVeil', '.oddsSheet', '.sbOverlay', '#stallSheet', '#tomeSheet', '#tacticSheet', '#satchel'];
 
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
@@ -119,7 +119,7 @@ test('every layer over the page is the standard menu, a listed hand-drawn card f
 });
 
 test('the hand-drawn cards FIX-UI moved are standard menus', () => {
-  for (const [file, marker] of [['codexView.ts', 'function sheet('], ['tacticsView.ts', 'private openForms(']] as const) {
+  for (const [file, marker] of [['codexView.ts', 'function sheet('], ['tacticsView.ts', 'private openForms('], ['events.ts', '  openPack(']] as const) {
     const src = readFileSync(`src/${file}`, 'utf8');
     assert.match(src, /from '\.\/ornateMenu'/, `${file} imports the standard menu`);
     const body = src.slice(src.indexOf(marker));
@@ -129,6 +129,8 @@ test('the hand-drawn cards FIX-UI moved are standard menus', () => {
   // (the codex's sheet no longer has an overlay or a Close button of its own, nor the Formation card a card and Close of its own)
   assert.doesNotMatch(readFileSync('src/codexView.ts', 'utf8'), /cxOverlay|hsheet/);
   assert.doesNotMatch(readFileSync('src/tacticsView.ts', 'utf8'), /tacCard|tacClose/);
+  // (nor the Satchel a card in the road cards' layer)
+  assert.doesNotMatch(readFileSync('src/events.ts', 'utf8'), /evcard pack/);
 });
 
 // (KING-FIRST: the Spell Lectern was retired, test/lectern.test.ts; the other two stay standard menus)

@@ -149,8 +149,8 @@ body .sbMeter i span { background: linear-gradient(var(--e8) 50%, var(--e5) 50%)
 @media (prefers-reduced-motion: reduce) { .tipLit { animation: none; } }
 
 /* ---- rows and cards (6px) ---- */
-.hcard, .hrow, .brow, .setting, .hmBuild, .hmNote, .hmCard, .chip, .ptSlot, #stars .star, #armyStars, #xp .xprow, #fightStats, .toast, #collection .hero, #relics .relic, .evcard .row, .evcard .opt, .evcard .slot,
-.evcard .pick, body .sbCard, body .sbSlot, .ptCard {
+.hcard, .hrow, .brow, .setting, .hmBuild, .hmNote, .hmCard, .chip, .ptSlot, #stars .star, #armyStars, #xp .xprow, #fightStats, .toast, #collection .hero, #relics .relic, .evcard .opt,
+body .sbCard, body .sbSlot, .ptCard {
   border-style: solid; border-width: 6px; border-radius: 0; box-shadow: none; background: none; border-image: url(ui/card.png) 3 fill / 6px stretch;
 }
 .hmCard { border-image-source: url(ui/card-r4.png); }
@@ -162,7 +162,7 @@ body .sbMeter i span { background: linear-gradient(var(--e8) 50%, var(--e5) 50%)
 .hcard canvas, .hpic, .hrow canvas { border-radius: 0; }
 .hpic { border: 2px solid var(--deep); }
 .hstats div { border-radius: 0; }
-.ach.done, body .sbCard.on, body .sbSlot.on, .evcard .pick.on, #relics .relic.picked, .evcard .opt.curse { border-image-source: url(ui/card-r4.png); box-shadow: none; }
+.ach.done, body .sbCard.on, body .sbSlot.on, #relics .relic.picked, .evcard .opt.curse { border-image-source: url(ui/card-r4.png); box-shadow: none; }
 .evcard .opt.curse { border-image-source: url(ui/card-r5.png); }
 .ptCard.picked { outline: 2px solid var(--gold-hi); outline-offset: -2px; }
 .ptSlot.empty { border-image-source: url(ui/card.png); }
