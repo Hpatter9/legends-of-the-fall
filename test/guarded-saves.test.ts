@@ -139,5 +139,7 @@ test('the page keeps a damaged run aside and tells the player, with its own word
   assert.match(RUN_UNREADABLE_WORDS.kept, /heroes, crowns and castle are safe/);
   const src = readFileSync('src/main.ts', 'utf8');
   assert.match(src, /loadRun\(localStorage, \(raw\) => \(runRaw = raw\)\)/);
-  assert.match(src, /if \(runRaw !== null\) await tellUnreadable\(keepUnreadable\(runRaw, localStorage, RUN_UNREADABLE_KEY\), 'run'\);/);
+  // (FIX-SAVES: kept aside through `setAside`, which also takes the damaged run out of its slot once its text is safe)
+  assert.match(src, /if \(runRaw !== null\) await tellUnreadable\(setAside\(runRaw, RUN_KEY\), 'run'\);/);
+  assert.match(src, /const kept = keepUnreadable\(raw, localStorage, RUN_UNREADABLE_KEY\);/);
 });
