@@ -624,12 +624,14 @@ test('kept relics: the Marrow Chalice still gives whole lives, +1 +2 +2 +3 +3 (F
   // (FIX-PAID: a quest battle whose paper says "No lives" has none, whatever the king carries; it had the Chalice's one to three)
   const none = allQuestBattles().filter((q) => q.rules?.noHearts);
   assert.ok(none.length > 0);
+  let fought = 0;
   for (const qb of none) {
     const m = save();
     (m.quests = blankQuests()).won = [qb.id];
     m.unlocked = Object.values(UNITS).filter((d) => d.side === 'hero' && !d.summon).map((d) => d.id);
     const run = startQuestBattle(m, qb.id, m.party);
     if (!run) continue;
+    fought++;
     assert.equal(livesLeft(run), 0, `${qb.id} without the Chalice`);
     for (let rank = 1; rank <= RANK_MAX; rank++) {
       run.keptRelics = loadAt('marrowChalice', rank);
@@ -637,6 +639,7 @@ test('kept relics: the Marrow Chalice still gives whole lives, +1 +2 +2 +3 +3 (F
       assert.equal(startStage(run).lives!.left, 0);
     }
   }
+  assert.ok(fought > 0, 'a no-lives battle was begun');
 });
 
 // ---- part 1: shards, ranks and what they cost ------------------------------------------------------------------------------------
