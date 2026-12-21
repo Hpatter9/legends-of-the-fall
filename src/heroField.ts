@@ -39,7 +39,7 @@ import {
 } from './heroFieldRules';
 import {
   ARRIVALS_KEY, CLOSE_MS, circling, flicker, horizonOrder, horizonWords, kindHash, revealAt, revealsDue, roadAt, roadBend, roadLength,
-  secretKind, type HorizonWords,
+  ravenArtToLoad, secretKind, type HorizonWords,
 } from './heroHorizonRules';
 import { secretFigure } from './secretView';
 import { lettersBlock } from './heroLettersView';
@@ -70,9 +70,9 @@ export interface FieldHooks {
 const PLATE_H = 20;
 /** The title's room (CSS px, as heroField.css lays it). */
 const HEAD_PX = 40;
-/** RAVENS stage 4's paintings, wired in by file name before they exist (docs/design/ravens.md): each loads with its stand-in on a miss. A
- *  raven sheet is a strip of square frames, side by side. */
-const RAVEN_ART = { perch: 'ravens/raven-perch.webp', fly: 'ravens/raven-fly.webp', letter: 'ravens/letter-sealed.webp', fire: 'ravens/campfire-far.webp' } as const;
+/** RAVENS stage 4's paintings, wired in by file name before they exist (docs/design/ravens.md; `RAVEN_ART` in `heroHorizonRules.ts`): only
+ *  those the build found are asked for (FIX-FIRST-HOUR), the rest keep their stand-ins. */
+const RAVEN_FILES = ravenArtToLoad(typeof __RAVEN_ART__ !== 'undefined' ? __RAVEN_ART__ : []);
 /** A far hero's still picture's box, in shares of its figure from its feet (x0, y0 its top left), and its pixels a share. */
 const STILL = { x0: -0.78, y0: -1.06, w: 1.56, h: 1.2 } as const;
 const STILL_PX = 84;
@@ -265,10 +265,10 @@ export class HeroField {
     };
     void loadImage(fireBaseUrl).then(got((im) => (this.fireBase = im)), () => {});
     void loadImage(fireFlameUrl).then(got((im) => (this.fireFlame = im)), () => {});
-    void loadImage(RAVEN_ART.fire).then(got((im) => (this.farFire = im)), () => {});
-    void loadImage(RAVEN_ART.perch).then(got((im) => (this.ravenPerch = im)), () => {});
-    void loadImage(RAVEN_ART.fly).then(got((im) => (this.ravenFly = im)), () => {});
-    void loadImage(RAVEN_ART.letter).then(got((im) => (this.letterArt = im)), () => {});
+    if (RAVEN_FILES.fire) void loadImage(RAVEN_FILES.fire).then(got((im) => (this.farFire = im)), () => {});
+    if (RAVEN_FILES.perch) void loadImage(RAVEN_FILES.perch).then(got((im) => (this.ravenPerch = im)), () => {});
+    if (RAVEN_FILES.fly) void loadImage(RAVEN_FILES.fly).then(got((im) => (this.ravenFly = im)), () => {});
+    if (RAVEN_FILES.letter) void loadImage(RAVEN_FILES.letter).then(got((im) => (this.letterArt = im)), () => {});
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.fit()).observe(this.root);
   }
 

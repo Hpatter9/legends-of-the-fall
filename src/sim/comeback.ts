@@ -43,6 +43,10 @@ export interface ComebackContext {
   tier?: number;
   /** The party that fell (hero kinds). */
   party: readonly string[];
+  /** FIX-FIRST-HOUR: what is still shut in a new save (CASTLE-GATES: 'heroes' until the Hall of Heroes stands, 'summoning' until the
+   *  Rookery does): no pointer sends the player to a place not built yet. The first loss told a new player to spend a talent point and
+   *  to train "at Heroes", and both buttons led to "Not yet built". */
+  shut?: readonly string[];
 }
 
 /** The hero level each tier is meant for at its entry (`docs/notes/difficulty.md`): Normal is the army's own level. */
@@ -74,10 +78,12 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   const level = partyLevel(m, party);
   const meant = army ? meantLevel(army, tier) : 0;
   const under = !!army && level + UNDER_BY <= meant;
+  const heroesOpen = !ctx.shut?.includes('heroes');
+  const rookeryOpen = !ctx.shut?.includes('summoning');
 
   // (too low for the army: train first, and say where the XP is easier to come by)
   if (army && under) {
-    out.push({ id: 'train', text: `Train your heroes: ${the(army)} ${tier ? `on ${tierOf(tier).name} ` : ''}is meant for level ${meant}, and your party averages level ${level}.`, button: 'Heroes', go: { to: 'heroes' } });
+    out.push({ id: 'train', text: `Train your heroes: ${the(army)} ${tier ? `on ${tierOf(tier).name} ` : ''}is meant for level ${meant}, and your party averages level ${level}.`, ...(heroesOpen ? { button: 'Heroes', go: { to: 'heroes' } as ComebackGo } : {}) });
     if (tier > 0) out.push({ id: 'easier', text: `Drop back to ${tierOf(tier - 1).name} for a while. The XP still counts, and so does your dignity.`, button: 'Armies', go: { to: 'armies', army: army.id } });
     else {
       // (the strongest army the party is already up to, a cleared one first: the place to farm)
@@ -87,9 +93,9 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   }
 
   // (strength the save has earned but not taken: a rank or an awakening, talent points)
-  const rise = party.find((k) => readyToRise(m, k));
+  const rise = heroesOpen ? party.find((k) => readyToRise(m, k)) : undefined;
   if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. It is free strength; take it.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
-  const thinker = party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id)));
+  const thinker = heroesOpen ? party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id))) : undefined;
   if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Points in the pocket stop no axes.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
 
   // (things bought with what the save holds: chests at the camp, a castle upgrade, a summon)
@@ -103,7 +109,9 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   }
   // (summoning stones waiting, or crowns enough for the cheapest chest of stones)
   const stones = stonesOf(m);
-  if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. One might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
+  if (!rookeryOpen) {
+    /* (no Rookery yet: nowhere to send a raven from) */
+  } else if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. One might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
   else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${count(m.crowns, 'crown')} doing nothing. A chest of ravens might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
 
   // (the party itself: a synergy one hero short, with an owned hero who would wake it; no one at the front)
