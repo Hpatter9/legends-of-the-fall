@@ -333,6 +333,9 @@ export class Home {
   /** The builders' second: raise what is done (saved, with its build in the courtyard), else tick the countdowns on the page. */
   private tickWorks(): void {
     const m = this.meta;
+    // (FIX-LATE-GAME: the day has turned with the page open: what it shows of the day is drawn again, the Daily's mark, the board's
+    // papers, the stall's news; not under an open card, which the next second sees to)
+    if (this.isOpen && !this.cardOpen && this.dayShown && this.dayShown !== todayKey()) this.refresh();
     if (!m.works) return;
     // (FIX-LATE-GAME: the clock set back never holds the builders longer than the build's own length)
     if (settleClockBack(m, Date.now())) saveMeta(m);
@@ -775,9 +778,13 @@ export class Home {
   }
 
   /** Redraw the page that is showing (after crowns or unlocks change elsewhere). */
+  /** FIX-LATE-GAME: the day (yyyymmdd) the page was last drawn on, so a day's turn with the page open is seen (`tickWorks`). */
+  private dayShown = 0;
+
   refresh(): void {
     if (!this.isOpen) return;
     const m = this.meta;
+    this.dayShown = todayKey();
     // (FIX-LATE-GAME: a wait written while the device's clock was ahead is brought back to its own length, `clockBack.ts`)
     if (settleClockBack(m, Date.now())) saveMeta(m);
     // (a build that finished while the game was away stands now)

@@ -43,9 +43,9 @@ test('a build under way by a right clock is left alone, to the last millisecond 
 
 test('a recalled mentor\'s seat is empty for seven days from now at the longest', () => {
   const m = startedMeta(5);
-  m.recalled = { warrior: NOW + YEAR + LEGACY.RECALL_MS, mage: NOW + 3 * DAY_MS };
+  m.recalled = { martial: NOW + YEAR + LEGACY.RECALL_MS, arcane: NOW + 3 * DAY_MS };
   assert.equal(settleClockBack(m, NOW), true);
-  assert.deepEqual(m.recalled, { warrior: NOW + LEGACY.RECALL_MS, mage: NOW + 3 * DAY_MS });
+  assert.deepEqual(m.recalled, { martial: NOW + LEGACY.RECALL_MS, arcane: NOW + 3 * DAY_MS });
 });
 
 const fight = (over: Partial<QuestFight>): QuestFight => ({ won: true, waves: 1, boss: false, heroes: ['knight', 'archer', 'wizard'], flawless: true, kills: [], dailyCleared: false, mode: 'army', army: 'beasts', tier: 1, spells: [], ults: [], ...over });

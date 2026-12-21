@@ -787,9 +787,11 @@ class Game {
       onDaily: () => {
         if (dailyInProgress(loadRun(), todayKey())) return this.resume();
         // (the start card names the boss and the land; a tap on Fight! starts the run, the first of the date counting)
-        showDailyStart(this.meta, todayKey(), (auto) => {
-          this.startRun(startDaily(this.meta, todayKey()));
-          if (auto) this.beginAuto({ daily: todayKey() }, auto);
+        // (FIX-LATE-GAME: the day the card showed is the day that starts, though midnight pass while it is read: its boss, its heroes, its record)
+        const date = todayKey();
+        showDailyStart(this.meta, date, (auto) => {
+          this.startRun(startDaily(this.meta, date));
+          if (auto) this.beginAuto({ daily: date }, auto);
         }, () => this.home.open());
       },
       onScene: () => this.syncScene(),
