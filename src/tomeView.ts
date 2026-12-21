@@ -13,6 +13,7 @@ import { portrait } from './render/sheets';
 import { play } from './render/sound';
 import { TOME_ICON } from './tomeArt';
 import { menuFoot, ornateMenu } from './ornateMenu';
+import { heroName } from './sim/heroNames';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -40,7 +41,7 @@ export function tomeControl(m: Meta, kind: string, after: () => void): HTMLEleme
   const use = el('button', 'tomeUse', 'Use tome');
   use.type = 'button';
   use.disabled = roomOf(m, kind) <= 0;
-  use.setAttribute('aria-label', roomOf(m, kind) <= 0 ? 'Use tome: this hero is at the level cap' : `Use an XP tome on ${UNITS[kind].name}`);
+  use.setAttribute('aria-label', roomOf(m, kind) <= 0 ? 'Use tome: this hero is at the level cap' : `Use an XP tome on ${heroName(kind)}`);
   use.addEventListener('click', () => openTomeSheet(m, kind, after));
   box.append(held, use);
   return box;
@@ -51,7 +52,7 @@ export function openTomeSheet(m: Meta, kind: string, after: () => void): void {
   const timers: number[] = [];
   // (a standard ornate menu, INT-386: the hero's row, the tomes and the hint in its body, Close in its footer)
   const menu = ornateMenu({
-    id: 'tomeSheet', eyebrow: UNITS[kind].name, title: 'Use an XP tome', label: `Use an XP tome on ${UNITS[kind].name}`,
+    id: 'tomeSheet', eyebrow: heroName(kind), title: 'Use an XP tome', label: `Use an XP tome on ${heroName(kind)}`,
     onClose: () => {
       timers.forEach(clearTimeout);
       after();
@@ -62,7 +63,7 @@ export function openTomeSheet(m: Meta, kind: string, after: () => void): void {
   const face = el('div', 'tomeFace');
   let badge = levelBadge(progressOf(xpOf(m, kind)).level, 'tomeLv');
   face.append(portrait(UNITS[kind].sheet, 64), badge);
-  const name = el('span', 'tomeName', UNITS[kind].name);
+  const name = el('span', 'tomeName', heroName(kind));
   const gainLine = el('em', 'tomeGain');
   const bar = el('i', 'tomeBar');
   const fill = el('span');

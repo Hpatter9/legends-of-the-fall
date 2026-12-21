@@ -527,3 +527,19 @@ fix, but it changes who gets a slot auto-filled and when smokeTheBees appears, a
 - `docs/notes/<topic>.md` for this pass not written (left for the pass's own note).
 - Seen in passing, not mine: `modes.ts`, `run.ts` and `road.ts` each took a small edit for the record; `src/home.ts` comment on the
   Chapel card still says "the spellbook with it, still waits for 10".
+
+## The screens builder's words faults (after the first push)
+
+Six faults found walking every page, each checked on main 0.793.0 first:
+
+| Fault | State on main | What was done |
+| --- | --- | --- |
+| The Unlocked card: "...led by a lich. Led by the Lich King." | there (`sceneReveal.ts`; the Night Parade's blurb did the same) | "Led by the ..." is left off when the army's blurb names its leader already |
+| "12850 crowns" in the pay-back notices where the gear card writes "48,250" | there, and on other pages | one helper, `commas` (`src/sim/numWords.ts`), used wherever a sum of crowns is written: the four pay-back notices and the lectern's, quest rewards (`rewardWords`), chests, achievements, the codex, the shop, the castle's costs, respecs, the Hall's set, the save code's summary, the War's pay; 31 lines in 23 files. Gold in a run is left: it does not reach a thousand |
+| "Build the Hall to seat a martial mentor" / "Retire to the Hall" | already gone (FIX-WORDS: the Mentors' Lodge in both) | nothing |
+| "their gear goes to the stash" | already gone (FIX-WORDS) | nothing |
+| "Moonmilk Pearls drops from..." | there (`awakenView.ts`) | "drop" for an ore whose name is plural |
+| The Auto-spend card and the tome sheet titled with the unit's name | there (`talentView.ts`, `tomeView.ts`; the court's hero choice in `castle.ts` too) | the hero's own name (`heroName`), as the talents panel's head now is |
+
+Pins moved to the comma in `test/release-trim`, `stand-gone` and `iphone-saves`; `test/fix-words-ui.test.ts` holds the rest.
+Ran: typecheck, the web build, the whole suite (3,954: the three pins above failed, were moved and their files pass).

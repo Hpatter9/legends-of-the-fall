@@ -16,6 +16,7 @@ import { canLearn, pointsFree, TREES } from './talents';
 import { countTraits, traitsOf } from './traits';
 import { TIERS, tierOf } from './tiers';
 import { UNITS } from './units';
+import { commas } from './numWords';
 
 /** Where a pointer's button goes: a tab of the home screen, a hero's sheet (on a tab), or the armies (on a card). */
 export type ComebackGo =
@@ -103,7 +104,7 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   // (summoning stones waiting, or crowns enough for the cheapest chest of stones)
   const stones = stonesOf(m);
   if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. One might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
-  else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${m.crowns} crowns doing nothing. A chest of ravens might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
+  else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${commas(m.crowns)} crowns doing nothing. A chest of ravens might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
 
   // (the party itself: a synergy one hero short, with an owned hero who would wake it; no one at the front)
   const benched = m.unlocked.filter((k) => !party.includes(k) && UNITS[k]);

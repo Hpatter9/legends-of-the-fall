@@ -103,6 +103,7 @@ import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from '.
 import { campGate, castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
 import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { commas } from './sim/numWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -1297,7 +1298,7 @@ export class Home {
       if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
       const grid = menuSection(menu.body, undefined, undefined, 2);
       for (const r of pageRows(rows, per, page)) {
-        const price = `${r.cost} crowns · ${clockText(r.ms)}`;
+        const price = `${commas(r.cost)} crowns · ${clockText(r.ms)}`;
         const pick = menuChoice(grid, {
           title: siteName(r.id),
           lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
@@ -1533,7 +1534,7 @@ export class Home {
     });
     if (primary) {
       primary.replaceChildren(words);
-      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${cost} crowns, ${clockText(ms)}`);
+      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${commas(cost)} crowns, ${clockText(ms)}`);
     }
     if (on === 'elsewhere') {
       const w = this.meta.works!;
