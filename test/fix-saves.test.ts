@@ -311,3 +311,29 @@ test('a keep kept aside that reads now is offered back, changed over only on the
   assert.ok(view.indexOf('restoreAside(') > view.indexOf('primary:'), 'restored only from the button');
   assert.ok(view.indexOf('stopSaves()') < view.indexOf('location.reload()'));
 });
+
+test('the heroes’ places are kept with the run, read with care, and never read by the fight', async () => {
+  const { armyRun, loadRun, saveSlot, startStage, summon } = await import('../src/sim/run');
+  const { newCastle } = await import('../src/sim/castle');
+  const run = armyRun(5, 'orcs', ['knight', 'archer', 'wizard'], newCastle());
+  summon(run);
+  summon(run);
+  const [a, b] = run.roster.map((h) => h.id);
+  const plain = JSON.stringify(startStage(run).units.map((u) => [u.def, u.u, u.v]));
+  run.spots = { [a]: [3, 9], [b]: [4, 10] };
+  const s = store();
+  saveSlot(run, s);
+  const back = loadRun(s)!;
+  assert.deepEqual(back.spots, { [a]: [3, 9], [b]: [4, 10] });
+  // (the fight's rules do not read them: the same board with or without)
+  assert.equal(JSON.stringify(startStage(back).units.map((u) => [u.def, u.u, u.v])), plain);
+  // (only what reads as places: a hero of the run, a tile of two whole numbers)
+  const odd = { ...JSON.parse(s.data.get('legends.run')!), spots: { [a]: [3, 9], 999: [1, 1], [b]: [1.5, 2], x: 'no' } };
+  assert.deepEqual(loadRun(store({ 'legends.run': JSON.stringify(odd) }))!.spots, { [a]: [3, 9] });
+  for (const bad of ['x', 5, [], { [a]: 'x' }, null]) assert.equal(loadRun(store({ 'legends.run': JSON.stringify({ ...odd, spots: bad }) }))!.spots, undefined);
+  // (the page: every save of the run on the screen carries them, and a run taken up from the storage sets its heroes back on them)
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.ok(!main.includes('saveSlot as saveRun'));
+  assert.match(main, /function saveRun\(run: Run\): boolean \{[\s\S]*?return saveSlot\(run\);\n\}/);
+  assert.ok((main.match(/this\.takeSpots\(\);/g) ?? []).length >= 5, 'the start, Continue and the three slots');
+});

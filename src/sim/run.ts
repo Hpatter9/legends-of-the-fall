@@ -163,6 +163,9 @@ export interface Run {
   bonds?: Record<string, number>;
   /** KEPT-RELICS: the king's relics this run carries, with their ranks, as they were set when it began (`keptRelics.ts`). */
   keptRelics?: KeptLoadout;
+  /** FIX-SAVES 2: the tile each hero of the squad was set on at the deploy, by roster id (the page's, for a deploy loaded again to look
+   *  as it was left; the fight's rules never read it). */
+  spots?: Record<string, [number, number]>;
   /** The Nemesis War (`nemesis.ts`): the nemeses this army run meets, frozen as it began, and the waves they stand in; none is none. */
   nemesis?: RunNemesis;
   /** The Nemesis War, phase 4 (`duel.ts`): the run's one challenge, once a nemesis has made it: whom, and what became of it. */
@@ -773,6 +776,15 @@ export function catalogueRun(r: Run): Run {
     if (Array.isArray(r.squad)) r.squad = r.squad.filter((id) => r.roster.some((h) => h.id === id));
   }
   if (Array.isArray(r.pool) && r.pool.some((k) => !UNITS[k])) r.pool = r.pool.filter((k) => !!UNITS[k]);
+  // (FIX-SAVES 2: the heroes' places, only what reads as them: a tile of whole numbers for a hero of the run)
+  if (r.spots !== undefined) {
+    const ok: Record<string, [number, number]> = {};
+    if (r.spots && typeof r.spots === 'object' && !Array.isArray(r.spots))
+      for (const [id, at] of Object.entries(r.spots as Record<string, unknown>))
+        if (Array.isArray(at) && at.length === 2 && Number.isInteger(at[0]) && Number.isInteger(at[1]) && Array.isArray(r.roster) && r.roster.some((h) => String(h?.id) === id)) ok[id] = [at[0] as number, at[1] as number];
+    if (Object.keys(ok).length) r.spots = ok;
+    else delete r.spots;
+  }
   // (FIX-SAVES: the king's relics the run carries, only what reads as them: anything else threw as the board was laid)
   if (r.keptRelics !== undefined) {
     const kept = readKeptLoadout(r.keptRelics);
