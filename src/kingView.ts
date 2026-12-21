@@ -12,12 +12,13 @@ import { spellIconHtml } from './spellIcons';
 import { rulerOf, type RulerId } from './rulerRules';
 import { RULER_HEADS } from './rulerHeads';
 import { showKingMoment } from './kingMoment';
+import { twoTap } from './twoTap';
 import { learnMoment } from './kingMomentRules';
 import type { Meta } from './sim/meta';
-import { kingProgress } from './sim/king';
+import { kingLevel, kingProgress } from './sim/king';
 import {
   enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
-  kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot,
+  kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot, FREE_RESPEC_BELOW, RESET_TIMES, RESPEC_CROWNS,
 } from './sim/kingTree';
 import { schoolOf } from './sim/schools';
 import { TOWER_ROW } from './sim/spellSources';
@@ -398,7 +399,11 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const cost = respecCost(m, host.week());
     const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${commas(cost)} crowns` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
-    b.addEventListener('click', () => act(() => respec(host.meta(), s.id, host.week())));
+    // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
+    const level = kingLevel(m);
+    const later = level >= FREE_RESPEC_BELOW ? RESET_TIMES * RESPEC_CROWNS * level : 0;
+    const ask = cost ? `Take back all points for ${commas(cost)} crowns?` : later ? `Take back all points? The next costs ${commas(later)} crowns` : 'Take back all points? Tap again';
+    twoTap(b, ask, () => act(() => respec(host.meta(), s.id, host.week())));
     foot.append(el('span', 'kgSpent', `${spent} point${spent === 1 ? '' : 's'} spent`), b);
   }
 

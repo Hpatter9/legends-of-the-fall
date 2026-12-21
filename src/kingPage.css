@@ -140,3 +140,5 @@
 .kgPips .kgTower { width: 12px; height: 12px; object-fit: contain; }
 /* (the Decree's chip is a thin line on the plate: a taller place to tap, unseen) */
 .kgDecree::after { content: ''; position: absolute; inset: -13px 0; }
+/* (FIX-UI: Respec's question, on its first tap, may take two lines) */
+.kgRespec { max-width: 66%; white-space: normal; line-height: 1.2; text-align: center; }
