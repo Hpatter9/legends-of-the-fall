@@ -102,6 +102,8 @@ function inPage() {
       const r = g.run;
       return { home: !!g.homeUp, phase: g.b.phase, bt: g.b.t, settled: !!g.settled, stage: r.stage, kind: r.mode?.kind, over: !!r.over, cleared: !!r.cleared, result: fs.vis(document.getElementById('result')), recap: fs.vis(document.getElementById('recap')), cards: fs.cards(), move: document.body.dataset.move ?? null, passing: !!g.passing, paused: g.paused ?? null, boons: !!document.getElementById('roadBoons') };
     },
+    /** The fighters as they stand: who, where, how strong (a deploy's layout, to hold a reload to). */
+    field: () => window.__game.b.units.map((u) => ({ side: u.side, def: u.def, u: u.u, v: u.v, hp: Math.round(u.hp), maxHp: Math.round(u.maxHp), charge: Math.round((u.charge ?? 0) * 100) / 100, charge2: Math.round((u.charge2 ?? 0) * 100) / 100, facing: u.facing })).sort((a, b) => (a.side + a.def + a.u + a.v < b.side + b.def + b.u + b.v ? -1 : 1)),
     /** The run in memory, as its save would hold it. */
     run: () => JSON.parse(JSON.stringify(window.__game.run)),
   });
@@ -156,6 +158,8 @@ async function shut(page, tries = 16) {
 }
 
 const at = (page) => page.evaluate(() => window.__fs.at());
+const field = (page) => page.evaluate(() => window.__fs.field());
+const fieldDiff = (a, b) => diff(Object.fromEntries(a.map((x, i) => [`${x.side}${i}:${x.def}`, x])), Object.fromEntries(b.map((x, i) => [`${x.side}${i}:${x.def}`, x])));
 const memRun = (page) => page.evaluate(() => window.__fs.run());
 const store = (page) => page.evaluate(() => Object.fromEntries(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).map((k) => [k, localStorage.getItem(k)])));
 const parse = (s) => { try { return JSON.parse(s ?? 'null'); } catch { return '<unreadable>'; } };
@@ -330,6 +334,7 @@ async function onward(page, pickBoon = true) {
 async function bounce(page, kind) {
   const before = await store(page);
   const mem = await memRun(page);
+  const laid = await field(page);
   if (kind === 'hideShow') {
     await page.evaluate(() => window.__fs.hide(true));
     const hidden = await store(page);
@@ -338,7 +343,7 @@ async function bounce(page, kind) {
     await page.waitForTimeout(200);
     // (PAUSE-TIPS: a fight hidden is paused until Resume)
     await page.evaluate(() => { const g = window.__game; if (g.paused) g.resumeFight(); });
-    return { before, hidden, after: await store(page), mem, reloaded: false };
+    return { before, hidden, after: await store(page), mem, laid, reloaded: false };
   }
   if (kind !== 'kill') await page.evaluate(() => window.__fs.hide(true));
   const hidden = await store(page);
@@ -350,7 +355,7 @@ async function bounce(page, kind) {
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
     await ready(page);
   }
-  return { before, hidden, after: await store(page), mem, reloaded: true };
+  return { before, hidden, after: await store(page), mem, laid, reloaded: true };
 }
 
 /* ------------------------------------------------------------------------------------------------ the scenarios */
@@ -397,6 +402,11 @@ async function play(mode, path, moment, kind, o) {
     if (expect === 'same') {
       const d = diff(runFace(bounced.mem), runFace(run));
       if (d.length) fails.push(`the run that came back is not the run on the screen: ${d.join('; ')}`);
+      // (and at a deploy the heroes stand where they were set, as strong as they were)
+      if (pre.phase === 'deploy') {
+        const fd = fieldDiff(bounced.laid, await field(page));
+        if (fd.length) fails.push(`the deploy that came back is not laid out as it was (before -> after): ${fd.slice(0, 8).join('; ')}`);
+      }
     }
     return expect === 'waveStart' ? 'again' : 'on';
   };
@@ -404,11 +414,19 @@ async function play(mode, path, moment, kind, o) {
   /** One wave, with every moment in it; `last`: what its end is ('won', 'lost', 'cleared'). Returns false when the run is over. */
   const wave = async (hires, end, here) => {
     const tag = (m) => (here ? m : '');
+    let first = null;
     for (let tries = 0; ; tries++) {
       if (tries > 2) throw new Error('the wave was fought again more than twice');
       await deploy(page, hires);
       if (tries === 0 && (await maybe(tag(end === 'won' ? 'deploy' : `${end}Deploy`), 'same')) === 'gone') return false;
       if (tries > 0) await deploy(page, 0);
+      // (a wave fought again must be the wave that was begun: the same fighters in the same places)
+      const laid = await field(page);
+      if (tries === 0) first = laid;
+      else {
+        const fd = fieldDiff(first, laid);
+        if (fd.length) fails.push(`the wave fought again after the reload is not laid out as the wave that was begun (before -> after): ${fd.slice(0, 8).join('; ')}`);
+      }
       await fight(page, end === 'lost');
       let r = await page.evaluate(() => window.__fs.until('mid', 4000));
       if (tries === 0 && r.ok && (await maybe(tag(end === 'won' ? 'fight' : `${end}Fight`), 'waveStart')) === 'again') continue;
@@ -561,7 +579,7 @@ async function matrix() {
         if (rm.length) fails.push(`the run at the end is not the control's (control -> this): ${rm.slice(0, 10).join('; ')}`);
         const go = diff(c1.canGoOn, t.canGoOn);
         if (go.length) fails.push(`what the home screen offers to carry on differs: ${go.join('; ')}`);
-        say(!fails.length, name, fails.length ? `${fails.join('\n')}\n${t.notes.join('\n')}` : '');
+        say(!fails.length, name, fails.length ? `${fails.join('\n')}${VERBOSE ? `\n${t.notes.join('\n')}` : ''}` : '');
       });
     }
     await pool(tasks, JOBS);

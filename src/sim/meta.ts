@@ -805,6 +805,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (raised.length) {
         m.gatesNote = [...(m.gatesNote ?? []), ...raised];
         settleKeep(m);
+        // (FIX-SAVES: a Mage Tower raised here teaches its level's spells in this same load, as a tower already standing did above; they
+        // were left for the next load, or learnt at the first wave's end with a notice for spells the save had long had the right to)
+        grantSpells(m);
       }
       return m;
     }

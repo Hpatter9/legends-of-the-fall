@@ -40,6 +40,14 @@ const worth = (m: Meta) => ({
   achievements: [...m.achievements].sort(),
   claimed: [...(m.claimed ?? [])].sort(),
   armies: m.armies,
+  keep: m.keep ?? null,
+  spells: m.spellbook,
+  // (the king's level and what it owns; a count of nought is written or left out, which is the same thing)
+  kings: { ...(m.king ?? {}), bonus: m.king?.bonus ?? 0 },
+  talents: m.talents ?? null,
+  opened: m.opened,
+  quests: m.quests ?? null,
+  hall: m.hallSets ?? null,
 });
 
 test('there are old saves to load, from the game’s first weeks to today', () => {

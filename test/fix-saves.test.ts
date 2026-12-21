@@ -109,3 +109,15 @@ test('a run whose gold was written as no value is still that run, with no gold',
   assert.equal(loadRun(store({ 'legends.run': JSON.stringify({ gold: 5 }) }), () => (damaged = true)), null);
   assert.equal(damaged, true);
 });
+
+test('an old keep given its Mage Tower as it loads learns that tower’s spells in the same load, not the next', async () => {
+  const { loadMeta, saveMeta } = await import('../src/sim/meta');
+  // (a save from before the castle's gates that used its spells: the tower is raised for it as it loads)
+  const old = JSON.parse(readFileSync('test/fixtures/save-0613-assault.json', 'utf8')) as Record<string, unknown>;
+  const s = store({ 'legends.meta': JSON.stringify(old) });
+  const first = loadMeta(1, s);
+  assert.ok(first.castle.mageTower >= 1, 'the tower stands');
+  const learnt = [...first.spellbook.owned];
+  saveMeta(first, s);
+  assert.deepEqual(loadMeta(1, s).spellbook.owned, learnt, 'the second load learns nothing the first had not');
+});
