@@ -1,0 +1,65 @@
+1. the list: 3320 files listed, 3332 built
+4. a new version arrives mid-run
+   the version before: the worker holds 3320 of 3320 files
+   the new version's worker has taken over; caches now: legends-installed, legends-0.791.0 · a95f111-next
+FAIL pictures of the version before that its page, still on show, could no longer get (115):
+   art/areas/common/ice-6WAASJNQ.webp (404)
+   art/attack-inbetweens/awakened_archer_attack2-RQEYJW26.webp (404)
+   art/attack-inbetweens/awakened_beastmaster_back-7T6VW2NA.webp (404)
+   art/attack-inbetweens/awakened_cleric_back_attack2-Q3SFBAUQ.webp (404)
+   … (115 in all)
+   … and 75 more
+FAIL requests that went wrong for the page on show after the new version took over (120):
+   the version before: answered 404: ravens/campfire-far.webp
+   the version before: answered 404: ravens/raven-perch.webp
+   the version before: answered 404: ravens/raven-fly.webp
+   the version before: answered 404: ravens/letter-sealed.webp
+   playing on under the new worker: answered 404: art/cine/foe-devilLeader-4J4RZEJA.webp
+   playing on under the new worker: answered 404: art/areas/common/ice-6WAASJNQ.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_archer_attack2-RQEYJW26.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_beastmaster_back-7T6VW2NA.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_cleric_back_attack2-Q3SFBAUQ.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_dreadPirate-RM3VEBTW.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_gorgon_attack2-N5SNFGWS.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_illusionist_back-KEWCYQOR.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_karasu_back_attack2-WOHIEBBM.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_kraken-XVMV4OOE.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_lancer_attack2-M7XD7PJA.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_mercenary_back-PHO5QYFP.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_mummy_back_attack2-ISINOY46.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_peasant-DVMJVBVS.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_ranger_attack2-CWRR35NY.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_rifleBot_back-DXCTEXNK.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_samuraiCommander_back-M4CQAC6C.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_shambler-VUFATSAK.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_timeWitch_attack2-M2QAODTO.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_treant3_attack2-NV6AHY72.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_tyrant_back_attack2-7CSVOGRX.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_werewolf-5JKBOU4X.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_wizard_attack2-DEKCQQKD.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/awakened_yamabushi_back-5JKLX2UM.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_astral_sphinx_back_attack2-UJE6LKMK.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_barbarian_back-W5DEUSPJ.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_blood_gargoyle-37APWK4F.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_buccaneer_attack2-DT2ESZKJ.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_demon_swordsman-TDWOBSZT.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_dragoon_attack2-QFSCD6S5.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_druid_back-RF3RX3GB.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_gorgon-LIYFGUJT.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_harpooner_back-2OPNE7IE.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_illusionist_back_attack2-T5OYPPRY.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_karasu-ILI6GFBK.webp
+   playing on under the new worker: answered 404: art/attack-inbetweens/hero_res_kraken_back-MR7F6J7D.webp
+   … and 80 more
+   the run in the save: {"stage":2,"army":"orcs","roster":5}
+   the next start, offline: "Continuewave 2/150"
+   caches after the next start: legends-installed, legends-0.791.0 · a95f111-next
+FAIL requests that went wrong at the next start, offline (7):
+   playing on under the new worker: answered 404: art/king/king-plate-2OQNNUZB.webp
+   playing on under the new worker: answered 404: art/king/tree-band-U3Z4TER2.webp
+   playing on under the new worker: answered 404: art/king/node-frames-BNT3OJIJ.webp
+   the next start, offline: failed: ravens/campfire-far.webp (net::ERR_FAILED)
+   the next start, offline: failed: ravens/raven-perch.webp (net::ERR_FAILED)
+   the next start, offline: failed: ravens/raven-fly.webp (net::ERR_FAILED)
+   the next start, offline: failed: ravens/letter-sealed.webp (net::ERR_FAILED)
+FAILED
