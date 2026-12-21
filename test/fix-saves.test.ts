@@ -234,3 +234,19 @@ test('a life spent mid-fight is not written until the wave ends, and a Boon pick
   settleLives(run, b);
   assert.equal(livesLeft(run), had - 2);
 });
+
+test('a game that cannot start offers a way back: try again, the save code, start over', async () => {
+  const { START_FAILED_WORDS, faultText } = await import('../src/startFailedRules');
+  assert.equal(faultText(new TypeError('x is not a function')), 'TypeError: x is not a function');
+  assert.equal(faultText('plain\nsecond line'), 'plain');
+  assert.ok(faultText('y'.repeat(500)).length <= 160);
+  assert.equal(faultText(''), 'unknown');
+  assert.ok(START_FAILED_WORDS.lines[0].includes('still on this phone'));
+  const main = readFileSync('src/main.ts', 'utf8');
+  const tail = main.slice(main.indexOf('new Game().start().catch('));
+  assert.ok(tail.includes('showStartFailed(err)') && tail.includes('Could not start'));
+  // (the card needs nothing of the game: the storage, the save code and the wipe)
+  const view = readFileSync('src/startFailed.ts', 'utf8');
+  for (const need of ['location.reload()', 'showCopyCode(SAVE_KEYS', 'startOver()', 'SURE_MS']) assert.ok(view.includes(need), need);
+  assert.ok(!/from '\.\/main'|__game/.test(view));
+});

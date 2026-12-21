@@ -64,6 +64,7 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
+import { showStartFailed } from './startFailed';
 import { browserFlags, tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
@@ -6597,7 +6598,14 @@ function overBench(x: number, y: number): boolean {
 installPopupGuard();
 installTapGuard();
 new Game().start().catch((err) => {
+  // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
+  // code, or start over, none of which needs the game to have started: `startFailed.ts`)
   $('loading').textContent = `Could not start: ${err}`;
+  try {
+    showStartFailed(err);
+  } catch {
+    /* (the line above is all there is) */
+  }
 });
 
 // (the app bundles every file itself, so its page skips the service worker; the web page keeps it)

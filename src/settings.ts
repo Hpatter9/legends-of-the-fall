@@ -923,6 +923,19 @@ function saveCodeRow(which: 'copy' | 'load'): HTMLElement {
   return r;
 }
 
+/** Wipe every save and load the page again as a new game (Settings' Start over, and the card of a game that could not start).
+ *  START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back. */
+export function startOver(): void {
+  stopSaves();
+  for (const k of WIPE_KEYS)
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* storage blocked: nothing saved to wipe */
+    }
+  location.reload();
+}
+
 /** Start over: wipe every save and reload to a fresh game. Two taps, the second within a few seconds, so it can't happen by a slip. */
 function startOverRow(): HTMLElement {
   const [r] = row('Start over', 'Wipes all progress: heroes, crowns, castle, armies and relics. Settings stay.');
@@ -939,15 +952,7 @@ function startOverRow(): HTMLElement {
       }, 4100);
       return;
     }
-    // (START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back)
-    stopSaves();
-    for (const k of WIPE_KEYS)
-      try {
-        localStorage.removeItem(k);
-      } catch {
-        /* storage blocked: nothing saved to wipe */
-      }
-    location.reload();
+    startOver();
   });
   r.append(b);
   return r;
