@@ -165,7 +165,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     stars: 3,
     length: 'campaign',
     needs: { kind: 'army', army: 'yokai' },
-    text: 'Win a Night Parade wave from wave 10 on Hard or harder, on 3 days running',
+    text: 'Win a Yokai Night Parade wave from wave 10 on Hard or harder, on 3 days running',
     offer: [
       'Every hundred nights the parade sets up a market on the shrine road, one stall a night, and sells what the dead cannot carry. I have a stall to open before the fox-lights go out.',
       'Walk the parade deep, past the tenth wave on Hard, three nights running, and the first stall will have a place to stand.',
@@ -207,7 +207,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'army', army: 'yokai' },
     after: 'marketPaper',
-    text: 'Fell the Nine-Tails on Hard or harder, no hero falling, on 2 days running',
+    text: 'Fell the Nine-Tailed Fox on Hard or harder, no hero falling, on 2 days running',
     offer: [
       'The third night belongs to the mask seller, who has a thousand faces and sells a different one to each customer. She will not set up her stall while the Nine-Tails sits on the road.',
       'Fell the fox on Hard, with every one of yours standing at the end, and do it two nights together. She is superstitious, and so, a little, am I.',

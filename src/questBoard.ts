@@ -5,19 +5,20 @@
 // - A paper not yet read wears a small red marker. A tap opens it full size, as if reading the paper itself (its hand-lettered title, who
 //   gives it, the task, the reward and how far it is); opening it is reading it, and only from then does anything count.
 // - A paper done is stamped Complete: the stamp thumps down the first time the board shows it so. Opened, it shows its reward and Claim;
-//   claimed, the reward is paid and the paper is torn down, its pin left in the cork with a scrap of paper. The place stays empty until the
-//   board is left and opened again (`openBoard`), when the pool's next paper is pinned up there.
+//   claimed, the reward is paid and the paper is torn down, its pin left in the cork with a scrap of paper. QUEST-WAIT: the place stays
+//   empty for four hours (`QUEST_WAIT_MS`) or until the day turns, its nail saying how long is left ("New quest in 2 h 14 m"), counted
+//   down while the board is open; as a wait ends the pool's next paper is pinned up there, the board open or not.
 // - Nothing on the board can be swapped, rerolled or dropped.
 //
 // The rules are the sim's (`sim/questBoard.ts`, `sim/quests.ts`); the places and the papers' words are `questBoardRules.ts`. The papers are
 // drawn in CSS (`questBoard.css`) until their painted art lands (`docs/notes/quest-board-art-prompts.md`).
 
 import { menuFoot, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { boardPlaces, claimPaper, openBoard, paperKind, questAt, readPaper, type BoardPlace, type PaperKind } from './sim/questBoard';
+import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, readPaper, waitLeft, type BoardPlace, type PaperKind } from './sim/questBoard';
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { EMPTY_LINE, artState, layBoard, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, layBoard, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -194,14 +195,27 @@ function place(e: HTMLElement, box: PaperBox): void {
   e.style.setProperty('--tilt', `${box.deg}deg`);
 }
 
-/** An empty place: a paper torn down this visit leaves its nail and a scrap of itself (`torn`, its kind); QUEST-DAILY: and every empty
- *  place has its quiet line burnt into the planks, "New quests tomorrow" (`EMPTY_LINE`): it fills at the next day's restock. */
-function emptyPlace(box: PaperBox, torn: PaperKind | undefined): HTMLElement {
+/** QUEST-WAIT: how long until the device's local midnight, when the day's restock fills every empty place (ms). */
+function toMidnight(now: number): number {
+  const d = new Date(now);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - now;
+}
+
+/** QUEST-WAIT: an empty place's line at `now`: how long until its next paper (its own wait or the day's turn, whichever is sooner), or
+ *  that no quest waits to be given. */
+const emptyLine = (m: Meta, at: number, now: number): string => (emptiedAt(m, at) === null ? EMPTY_LINE : waitLine(soonest(waitLeft(m, at, now), toMidnight(now))));
+
+/** An empty place: its nail left in the cork, with a scrap of the paper torn down this visit (`torn`, its kind); and its quiet line burnt
+ *  into the planks (QUEST-WAIT): how long until its next paper, written again as the time passes (`data-at`: its place). */
+function emptyPlace(m: Meta, at: number, box: PaperBox, torn: PaperKind | undefined): HTMLElement {
   const e = el('div', `qbEmpty${torn ? ' torn' : ''}`);
   place(e, box);
   e.style.setProperty('--tilt', '0deg');
-  if (torn) e.append(el('i', `qbScrap s${scrapCell(torn)}`), nailAt(0.5, 0.06));
-  e.append(el('span', 'qbTomorrow', EMPTY_LINE));
+  if (torn) e.append(el('i', `qbScrap s${scrapCell(torn)}`));
+  e.append(nailAt(0.5, 0.06));
+  const line = el('span', 'qbTomorrow', emptyLine(m, at, Date.now()));
+  line.dataset.at = String(at);
+  e.append(line);
   return e;
 }
 
@@ -219,8 +233,10 @@ function fitWords(box: HTMLElement): void {
 export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): OrnateMenu {
   const date = todayKey();
   // (the board opened: the pool's papers pinned into every empty place, before anything is drawn)
-  const filled = openBoard(m, date);
+  const filled = openBoard(m, date, undefined, Date.now());
   if (filled.length) hooks.changed();
+  /** QUEST-WAIT: the countdowns' clock while the board is open. */
+  let ticking = 0;
   /** The places torn down this visit, and the kind of paper each was (its scrap is left under the nail). */
   const torn = new Map<number, PaperKind>();
   let reading: number | null = null;
@@ -234,6 +250,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     label: 'The quest board',
     asked: true,
     onClose: () => {
+      clearInterval(ticking);
       window.removeEventListener('resize', onResize);
       hooks.closed?.();
     },
@@ -298,7 +315,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     places.forEach((p: BoardPlace) => {
       const box = boxes[p.at];
       if (p.state === 'empty' || p.at === tearing) {
-        if (p.at !== tearing) cork.append(emptyPlace(box, torn.get(p.at)));
+        if (p.at !== tearing) cork.append(emptyPlace(m, p.at, box, torn.get(p.at)));
         return;
       }
       const t = textOf(m, p.at, date)!;
@@ -425,7 +442,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const kind = paperKind(qa.q);
     const box = layBoard(cork.clientWidth, cork.clientHeight, boardPlaces(m).map((p) => (p.id ? { id: p.id, q: questAt(m, p.at)!.q } : undefined)))[at];
     const t = textOf(m, at, date)!;
-    if (!claimPaper(m, qa.q.id, date)) return;
+    if (!claimPaper(m, qa.q.id, date, Date.now())) return;
     play('coinClaim');
     hooks.changed(true);
     torn.set(at, kind);
@@ -456,7 +473,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
       rip.append(half);
     }
     rip.append(stamp());
-    const left = emptyPlace(box, kind);
+    const left = emptyPlace(m, at, box, kind);
     cork.append(left, rip);
     setTimeout(() => play('rustle'), 220);
     setTimeout(done, 900);
@@ -466,6 +483,33 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const sub = menu.card.querySelector('.omSub');
     if (sub) sub.textContent = subLine(m);
   };
+
+  /** QUEST-WAIT: the time passing while the board is open: each empty place's line written again, and, as a place's wait ends (or the
+   *  day turns), the pool's next paper pinned up there. Held while a paper is being read or torn down; the next tick sees to it. */
+  const tick = () => {
+    const now = Date.now();
+    const today = todayKey();
+    const due = boardPlaces(m).some((p) => p.state === 'empty' && emptiedAt(m, p.at) !== null && waitLeft(m, p.at, now) <= 0) || m.quests?.stocked !== today;
+    if (due && reading === null && tearing === null) {
+      const up = openBoard(m, today, undefined, now);
+      hooks.changed(true);
+      if (up.length) {
+        fresh = new Set(up);
+        for (const at of up) torn.delete(at);
+        play('ledger');
+        draw();
+      }
+    }
+    // (a place the home screen's own restock filled while the board was open: its paper is shown)
+    const places = boardPlaces(m);
+    if (reading === null && tearing === null && [...cork.querySelectorAll<HTMLElement>('.qbTomorrow[data-at]')].some((l) => places[Number(l.dataset.at)]?.state !== 'empty')) draw();
+    for (const line of cork.querySelectorAll<HTMLElement>('.qbTomorrow[data-at]')) {
+      const words = emptyLine(m, Number(line.dataset.at), now);
+      if (line.textContent !== words) line.textContent = words;
+    }
+    menuSub();
+  };
+  ticking = window.setInterval(tick, WAIT_TICK_MS);
 
   const onResize = () => {
     if (reading !== null) open(reading);
@@ -487,7 +531,11 @@ function subLine(m: Meta): string {
   const up = places.filter((p) => p.state !== 'empty').length;
   const unread = places.filter((p) => p.state === 'unread').length;
   const complete = places.filter((p) => p.state === 'complete').length;
-  if (!up) return `Nothing pinned up yet · ${EMPTY_LINE.toLowerCase()}`;
+  // (QUEST-WAIT: the soonest paper to come, or, with nothing to wait for, that no quest waits)
+  const now = Date.now();
+  const waits = places.filter((p) => p.state === 'empty' && emptiedAt(m, p.at) !== null).map((p) => soonest(waitLeft(m, p.at, now), toMidnight(now)));
+  const next = waits.length ? waitLine(Math.min(...waits)) : EMPTY_LINE;
+  if (!up) return `Nothing pinned up yet · ${next.toLowerCase()}`;
   const empty = places.length - up;
-  return [`${up} paper${up === 1 ? '' : 's'} up`, unread ? `${unread} unread` : '', complete ? `${complete} complete` : '', empty ? EMPTY_LINE.toLowerCase() : ''].filter(Boolean).join(' · ');
+  return [`${up} paper${up === 1 ? '' : 's'} up`, unread ? `${unread} unread` : '', complete ? `${complete} complete` : '', empty ? next.toLowerCase() : ''].filter(Boolean).join(' · ');
 }

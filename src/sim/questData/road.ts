@@ -11,7 +11,7 @@ const PEDLAR: readonly QuestDef[] = [
     giver: 'pedlar',
     needs: { kind: 'any' },
     text: 'Clear a daily challenge',
-    offer: ["Bread! Fresh bread! Well. Yesterday's. Clear the road for me, the day's challenge, and I'll pay you in ravens; I've no use for them, they keep eating the sandwiches."],
+    offer: ["Bread! Fresh bread! Well. Yesterday's. Clear the road for me, the day's challenge, and I'll pay you in crowns; I'd pay in bread, but you have seen the bread."],
     going: 'Still on the road with my bread. It is getting less fresh.',
     done: ['The road is clear and the bread is... bread. Three ravens, as promised.'],
     goal: { kind: 'clearDaily', n: 1 },

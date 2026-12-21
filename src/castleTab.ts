@@ -14,7 +14,8 @@ export function siteBenefit(id: SiteId, level: number): string {
     case 'mageTower': return `+${Math.min(MANA_LEVELS, level) * 12}% mana recovery${level > MANA_LEVELS ? `, +${level - MANA_LEVELS} starting mana` : ''}`;
     case 'stable': return `+${level * 4}% movement speed`;
     case 'library': return `+${level * 6}% battle XP`;
-    case 'chapel': return level ? 'Spellcraft & sacred rites' : 'Unlock spellcraft';
+    // (FIX-RULES: the Mage Tower opens the spells now; the Chapel gives its rooms, the Vigil and Last Rites, from level 2)
+    case 'chapel': return level > 1 ? 'Rites for the fallen' : 'Rooms for the fallen, from level 2';
     case 'smithy': return 'Camp repairs & gear care';
     case 'watchtower': return 'March orders & scouting';
     case 'hall': return `${level} mentor ${level === 1 ? 'seat' : 'seats'}`;

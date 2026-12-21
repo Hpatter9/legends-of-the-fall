@@ -238,7 +238,8 @@ test('the codex explains every ground, with the rules\' own numbers, and every b
   const ids = TERRAIN_INFO.map((t) => t.id);
   for (const g of Object.keys(GROUND_COST)) assert.ok(ids.includes(g), `${g} is explained`);
   for (const extra of ['wall', 'barrel', 'bridge']) assert.ok(ids.includes(extra), `${extra} is explained`);
-  assert.ok(TERRAIN_INFO.find((t) => t.id === 'lava')!.tip.includes(`${Math.round(LAVA_BURN * 100)}%`));
+  // (FIX-WORDS: a step onto lava sears half of `LAVA_BURN` and sets the walker burning, `walk` in `battle.ts`)
+  assert.ok(TERRAIN_INFO.find((t) => t.id === 'lava')!.tip.includes(`${Math.round((LAVA_BURN / 2) * 100)}%`));
   assert.ok(TERRAIN_INFO.find((t) => t.id === 'tall')!.tip.includes(`+${TALL_AC} Armour Class`));
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(LAYOUT_LIST.length, 9);

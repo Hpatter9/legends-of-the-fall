@@ -30,7 +30,8 @@ export function ratingOf(b: Battle, boss: boolean): Rating {
   const limit = boss ? BOSS_STAR_TIME_MS : STAR_TIME_MS;
   const rules: StarRule[] = [
     { text: 'Victory', earned: won },
-    { text: 'No one fell', earned: won && b.units.every((u) => u.side !== 'hero' || u.alive || UNITS[u.def].summon) },
+    // (FIX-RULES, the director's rule: a hero a life raised fell, so the star is lost, as a quest's "no hero falling" reads it, `lifeRises`)
+    { text: 'No one fell', earned: won && b.units.every((u) => u.side !== 'hero' || UNITS[u.def].summon || (u.alive && !u.lifeRises)) },
     { text: `Under ${limit / 1000} s`, earned: won && b.t < limit },
   ];
   return { stars: rules.filter((r) => r.earned).length, rules };

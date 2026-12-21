@@ -53,7 +53,7 @@ import { claimCodex, codexWaiting, gotOf, totalOf } from './sim/codex';
 import { todayKey } from './modes';
 import { openSettings, settings } from './settings';
 import { homeMotion, type Motion } from './homeMotionRules';
-import { chapelOpen, chapelWaits, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
+import { chapelOpen, chapelWaits, MODE_NEED, progressLine } from './sim/modeUnlock';
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, strongest } from './menuHeroes';
@@ -561,7 +561,7 @@ export class Home {
     const m = this.meta;
     const q = questById(id);
     const snap = snapOf(m, id, todayKey());
-    if (!q || !snap || !handIn(m, id, todayKey())) return false;
+    if (!q || !snap || !handIn(m, id, todayKey(), Date.now())) return false;
     saveMeta(m);
     this.refresh();
     openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
@@ -796,11 +796,12 @@ export class Home {
     };
     // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it. QUEST-DAILY: and the board's restock, once a
     //  day, as the home screen is first drawn on a new day, so the papers it pins are up, unread, before the bundle or the "!" glows for
-    //  them; `restockBoard` does nothing more the same day but put up a king's quest)
+    //  them. QUEST-WAIT: and, by the device's clock, each place whose four hours since its claim are up; nothing else goes up the same day
+    //  but a king's quest)
     const today = todayKey();
     const stocked = m.quests?.stocked;
     const offersMoved = refreshOffers(m, today);
-    if (restockBoard(m, today).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
+    if (restockBoard(m, today, undefined, Date.now()).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
@@ -859,7 +860,7 @@ export class Home {
     // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Mage Tower in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
     // (CASTLE-GATES: a tab whose building does not stand yet wears the lock, and its marks are off)
     for (const [tab, f] of Object.entries(TAB_GATE) as [Tab, GateFeature][]) {
       const b = this.tabBtns.get(tab)!;
@@ -1181,16 +1182,18 @@ export class Home {
     stall.addEventListener('click', () => this.openShop());
     row.append(stall, cdx);
     bar.append(row, el('div', 'ctHelp', 'drag to look round · tap + to build · tap a building to upgrade it'));
-    // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
+    // (CASTLE-GATES: the Castle opens once the guided first run is over, `castleUp`: until then the courtyard is a locked gate)
     this.castle.root.hidden = !up;
     this.castleShut.hidden = up;
     if (!up) {
       // (FIRST-HOUR: the "Open Castle Gate (Preview)" button that stood here was a testing door on every new player's Castle tab: it
       // opened the gate and gave 3000 crowns and six buildings; its later home, Settings › Developer, went before release too, RELEASE-TRIM.)
       this.castleShut.replaceChildren(
+        // (FIX-RULES: the card shows only while `castleUp` is false, which is before the guided first run is over (CASTLE-GATES: the
+        // Castle opens then, not at `MODE_NEED.castle` stars as these words said), so it says that)
         el('b', '', 'The castle is shut'),
-        el('p', '', `${opensAt(MODE_NEED.castle)} · ${progressLine(m, MODE_NEED.castle)}`),
-        el('small', '', 'Win stars on the armies to open the gate.'),
+        el('p', '', 'Opens after your first battle'),
+        el('small', '', 'Fight your first battle and the gate opens.'),
       );
     }
   }
@@ -1350,8 +1353,8 @@ export class Home {
     const m = this.meta;
     const menu = this.castleCard('chapel', 'Chapel', m.works?.id === 'chapel' ? 'being built' : 'not built yet');
     this.cardArt(menu.body, 'chapel', 0);
-    menuNote(menu.body, 'A place to study the ruler\'s spells: opens the spellbook.');
-    menuNote(menu.body, 'One purchase, no levels. Your starting spells still work in fights until then.');
+    // (FIX-WORDS: the Mage Tower opens the Spells tab now and the Chapel has levels; the card says what the built one's does)
+    menuNote(menu.body, 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.');
     // (FIRST-HOUR 3: the Castle's gate opens at 6 stars now; the Chapel, and the spellbook with it, still waits for 10)
     const open = chapelOpen(m);
     if (!open) menuNote(menu.body, `${chapelWaits(m)}.`);
@@ -1398,7 +1401,7 @@ export class Home {
     const top = siteTop(id);
     const menu = this.castleCard(id, siteName(id), this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
-    const blurb = id === 'chapel' ? 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
+    const blurb = id === 'chapel' ? 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
     this.gateOpenButton(menu, id);
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
@@ -1472,7 +1475,7 @@ export class Home {
           }
         });
         row.append(words, back);
-      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Hall to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
+      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Mentors’ Lodge to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
       wrap.append(row);
     }
     return wrap;

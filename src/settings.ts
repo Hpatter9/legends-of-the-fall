@@ -4,6 +4,7 @@
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
 import { OLD_STAND_KEY } from './sim/standGone';
+import { SCREEN_SHAKE } from './render/juiceRules';
 import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
 import { OLD_CLIMB_KEY } from './sim/oldClimb';
 import { PRIVACY_URL, TERMS_URL } from './storeLinks';
@@ -29,6 +30,7 @@ import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { iconText } from './sweepIcons';
 import { toastLines } from './achievementsView';
+import { fastLockLine, fastOpen } from './sim/speedLock';
 import type { DevGift } from './sim/devGrant';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
@@ -206,7 +208,7 @@ export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' |
 /** Each submenu's name and its one-line hint on the top list, in the order shown. */
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'sound', title: 'Sound', hint: 'Music and effects volumes' },
-  { id: 'display', title: 'Display and motion', hint: 'Screen shake, damage numbers, battery saver, keep awake' },
+  { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
@@ -294,7 +296,10 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [volumeRow('Music', 'music', s.music, 'Off turns the music and the ambience off and keeps the effects'), volumeRow('Effects', 'effects', s.effects)];
     case 'display':
       return [
-        toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake),
+        // (OWNER-LIST D: with the game's screen shake off, `SCREEN_SHAKE`, the row says what it still does: the flashes and the held beat)
+        SCREEN_SHAKE
+          ? toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake)
+          : toggleRow('Impact flashes', 'A white flash and a held beat on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
         toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
@@ -310,7 +315,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
         ...(NEMESIS.on ? [cutRow(s.nemesisCut)] : []),
         entranceRow(s.bossEntrance),
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
-        toggleRow('King on the field', 'On, your king stands on a dais behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
+        toggleRow('King on the field', 'On, your king rides a magic disc behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
         resetTipsRow(),
       ];
@@ -717,15 +722,31 @@ function volumeRow(title: string, key: 'music' | 'effects', value: number, offHi
   return r;
 }
 
+/** SPEED-LOCK: whether the save has the faster speeds open, and the shut row's words (read from the stored save, as Duchess's looks are;
+ *  a save that cannot be read counts as shut: the fight's own button is the rule, this row only its echo). */
+function fastSpeeds(): { open: boolean; line: string } {
+  try {
+    const raw = localStorage.getItem('legends.meta');
+    const m = { armies: (raw ? JSON.parse(raw).armies : null) ?? {} };
+    return { open: fastOpen(m), line: fastLockLine(m) };
+  } catch {
+    return { open: false, line: fastLockLine({ armies: {} }) };
+  }
+}
+
 function speedRow(value: 1 | 2): HTMLElement {
-  const [r] = row('Fight speed', 'The speed a fight starts at (the speed button in the fight changes it, and is remembered)');
+  const fast = fastSpeeds();
+  const [r] = row('Fight speed', fast.open ? 'The speed a fight starts at (the speed button in the fight changes it, and is remembered)' : fast.line);
   const pair = document.createElement('div');
   pair.className = 'pair';
   for (const n of [1, 2] as const) {
     const b = document.createElement('button');
     b.textContent = `×${n}`;
-    b.setAttribute('aria-pressed', String(n === value));
-    b.classList.toggle('on', n === value);
+    // (shut, ×1 is the speed whatever was picked before)
+    const on = fast.open ? n === value : n === 1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+    b.disabled = !fast.open && n === 2;
     b.addEventListener('click', () => {
       setSetting('speed', n);
       draw();

@@ -366,6 +366,8 @@ export function walkOn(run: Run): Run {
   run.lives = 0;
   run.retries = 0;
   run.falls = 0;
+  // (FIX-RULES: the record of the stretch's waves ends with it; the next stretch's begins at its first wave)
+  delete run.clearLog;
   run.event = undefined;
   return run;
 }

@@ -128,9 +128,14 @@ test('auto-replay is offered only on armies and tiers already cleared', () => {
   for (const n of AUTO_COUNTS) assert.ok(startAuto(m, first.id, 0, n));
 });
 
-test('x3 speed is for cleared tiers and auto-replay only', () => {
+test('x3 speed is for cleared tiers and auto-replay only, once the stars have opened the faster speeds (SPEED-LOCK)', () => {
   const m = startedMeta(1);
   const id = ARMIES[0].id;
+  // (under the stars: ×1 alone, an auto-replay too)
+  assert.equal(maxSpeed(m, id, 0, false), 1);
+  assert.equal(maxSpeed(m, id, 0, true), 1);
+  // (the stars won on another army, so this one's tiers are still uncleared)
+  m.armies[ARMIES[1].id] = { best: 8, won: 8, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7 } };
   assert.equal(maxSpeed(m, id, 0, false), 2);
   assert.equal(maxSpeed(m, undefined, 0, false), 2);
   assert.equal(maxSpeed(m, id, 0, true), 3);

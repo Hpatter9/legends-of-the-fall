@@ -119,7 +119,7 @@ test("the ultimate's sheet: locked below level 30, else its meter and how it fir
   const s = sheetOf(b, u, 'ult', false)!;
   assert.equal(whichCast(u, keyOf(s.skill)), 'ult');
   assert.match(s.rows.find(([k]) => k === 'Meter')![1], /^50%/);
-  assert.match(s.rows.find(([k]) => k === 'To fire')![1], /TAP/);
+  assert.match(s.rows.find(([k]) => k === 'To fire')![1], /ULT/);
   assert.match(sheetOf(b, u, 'ult', true)!.rows.find(([k]) => k === 'To fire')![1], /Auto is on/);
   u.charge2 = CHARGE_MAX;
   assert.ok(ultOf(b, u).ready);

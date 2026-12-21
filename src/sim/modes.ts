@@ -31,7 +31,7 @@ import { endOfRun, noteWar, turnLines } from './council';
 import type { NemesisTally } from './nemesisLog';
 import { noteCombos } from './combos';
 import { dailyTheme, themeGoalText, themePool } from './dailyThemes';
-import { noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
+import { logWave, noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
 import { noteBattleWon } from './questRun';
 import { payTrialShards } from './mythicEcho';
 import { noteChains } from './eidolonChains';
@@ -237,7 +237,8 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   const ctx = { battle: fight.battle, won: fight.won, stage: fight.stage, stars: fight.stars, run, meta: m };
   // (the quests taken count the fight too, from the same facts and the page's tallies: `quests.ts`; the page sees a quest done by
   // `readyQuests`; a boss won may turn up spoils on the quest board)
-  const qf = questFightOf(ctx, { stats: fight.stats, ults: fight.ults });
+  // (FIX-RULES: and the wave is written into the run's record, so a clear asked for a certain way is held to every wave of it)
+  const qf = logWave(run, questFightOf(ctx, { stats: fight.stats, ults: fight.ults }));
   // (a replay of a quest battle already won is practice: it counts for nothing)
   if (!(run.mode?.kind === 'quest' && run.mode.practice)) {
     noteQuests(m, qf);

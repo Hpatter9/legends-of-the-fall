@@ -17,6 +17,7 @@ import { openAllGates, settleGates, type GateFeature } from './castleGates';
 import type { KeptId } from './keptRelics';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
+import { settleFast } from './speedLock';
 import { DAILY_WAVES } from './daily';
 import { settleTrialMeta, type TrialGone } from './trialGone';
 import { readRoad, type RoadMeta } from './roadSave';
@@ -276,6 +277,9 @@ export interface Meta {
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
+  /** SPEED-LOCK: the faster fight speeds' opening has been told (`speedLock.ts`), once a save. A save from before the lock has no such
+   *  key: with the stars already won it is told nothing (`settleFast`). */
+  fastTold?: boolean;
   /** KING-FIRST: the Spell Lectern's retirement settled (`lectern.ts`); a new save is born settled. */
   lecternGone?: boolean;
   /** The crowns the Lectern's retirement paid on this load, to be told once by the page (then dropped). */
@@ -779,6 +783,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       else delete m.firstSteps;
       // (SPELL-SLOTS: a save from before the slots is not told of the slots it already holds; a new save's first is never told)
       m.slotsTold = Math.max(1, Math.min(4, typeof m.slotsTold === 'number' ? Math.floor(m.slotsTold) : spellSlots(m)));
+      // (SPEED-LOCK: a save from before the lock with the stars already won is not told of the speeds it always had)
+      settleFast(m as Meta);
       // (KING-FIRST: the Spell Lectern retired; a save whose Mage Tower had opened it is paid back once, `lectern.ts`; told by the page)
       const lectern = settleLecternGone(m as Meta);
       if (lectern) m.lecternPaid = lectern;

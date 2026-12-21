@@ -105,7 +105,8 @@ export function ruleLines(q: QuestDef, goal: Goal = q.goal): string[] {
   if (q.within) out.push(`Within ${q.within} day${q.within === 1 ? '' : 's'} of taking it`);
   // (QUEST-POSSIBLE: the Auto switches would break these rules by themselves, so the chip says which to turn off)
   if (c.noUlts) out.push('No ultimates in this fight (ULT Auto off)');
-  if (c.noSpells) out.push("No king's spells (SPELL Auto off)");
+  // (FIX-WORDS: the king's spells are cast by hand alone since KING-FIRST 6: there is no SPELL Auto to turn off)
+  if (c.noSpells) out.push("No king's spells");
   if (c.noHires) out.push('No sellsword hired at the cart');
   if (c.noHeart) out.push('The whole party never falls');
   if (c.flawless) out.push('No hero falls');

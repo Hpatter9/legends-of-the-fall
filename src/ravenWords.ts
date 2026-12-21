@@ -13,6 +13,8 @@ export const DAWN_RAVEN = 'the dawn raven';
 
 const plural = (n: number, one: string, many: string): string => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
+/** The currency's bare word beside a number shown on its own (a tile's label under its count): "raven", "ravens". */
+export const ravenWord = (n: number): string => (n === 1 ? 'raven' : 'ravens');
 /** A sum of the currency: "1 raven", "10 ravens". */
 export const ravens = (n: number): string => plural(n, 'raven', 'ravens');
 /** A not-yet-joined hero's progress (once its shards): "1 plea", "7 pleas". */

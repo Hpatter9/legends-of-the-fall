@@ -5,7 +5,7 @@
 
 import type { Area } from './sim/board';
 import { LAND_WORD } from './sim/nemesisMoments';
-import { lapOf, legArmy, legOf, roadBudget, roadLand, STRETCH, waystoneReward, waystoneStage } from './sim/road';
+import { lapOf, legArmy, legOf, roadLand, STRETCH, waystoneReward, waystoneStage } from './sim/road';
 import { rewardWords } from './roadRules';
 
 /** The world, in world px: one scroll across; each stretch a band of the road up it, the first at the foot; a margin above and below. */
@@ -172,7 +172,8 @@ export function markLine(hit: RoadHit | null, paid: number, best: number): strin
   if (hit.kind === 'waystone') {
     const st = waystoneStage(hit.n);
     const state = stoneState(hit.n, paid);
-    if (state === 'lit') return `Waystone ${hit.n} · start from stage ${st + 1} with ${roadBudget(hit.n).toLocaleString('en-GB')} gold`;
+    // (FIX-WORDS: no gold named: a waystone with its snapshot starts the run as it stood there, and the choice below says which, `roadStarts`)
+    if (state === 'lit') return `Waystone ${hit.n} · lit · start from stage ${st + 1}`;
     return `Waystone ${hit.n} · stage ${st} · ${legArmy(hit.n).name}'s last boss · pays ${rewardWords(waystoneReward(hit.n))}`;
   }
   if (hit.kind === 'boss') return `Stage ${hit.stage} · ${legArmy(legOf(hit.stage)).name}'s mid-boss${best >= hit.stage ? ' · beaten' : ''}`;

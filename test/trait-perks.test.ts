@@ -183,7 +183,8 @@ test('Mystic: spells cost less, they echo, and every so often one is free', () =
 
 test('Yokai: slips and wisps, a foxfire twin, the night parade slows the foes', () => {
   const b = started(['kitsune', 'karasu', 'yamabushi', 'gorgon']);
-  assert.ok(b.traits!.yokaiWisp && b.traits!.dodge);
+  // (FIX-RULES: the slip is the Yokai's own, `dodgeOf`, not the whole party's)
+  assert.ok(b.traits!.yokaiWisp && b.traits!.dodgeOf?.yokai && !b.traits!.dodge);
   const f = foe(b);
   assert.ok(speedOf(b, f) < 1);
   b.t += PERK.DUSK_MS;

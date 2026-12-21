@@ -51,7 +51,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'shepherd',
     needs: { kind: 'army', army: 'beasts' },
     after: 'taleFoldTracks',
-    text: 'Win the quest battle The Moonlit Fold (a hero of yours must fight)',
+    text: 'Win the quest battle The Moonlit Fold (Kwame or Minh must fight)',
     offer: [
       'Full moon tomorrow. The pack is coming back, the white-eyed one, and her at the head of it. My lodger says she is coming for him.',
       'He asked me, very politely, to ask you. He has nice manners for a thing that lives in a sheep fold.',
@@ -106,7 +106,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'gaoler',
     needs: { kind: 'armies', n: 3 },
     after: 'taleChainsCrew',
-    text: 'Win the quest battle The Tide in the Moat (a hero of yours must fight)',
+    text: 'Win the quest battle The Tide in the Moat (Kenji or Ayame must fight)',
     offer: ['Spring tide tonight. The moat comes up to the grates. He says that is when they will come up with it, and he says, would we mind awfully not letting them have him.'],
     going: 'He is standing at the grate with his chains wrapped round his fists. I have stopped asking.',
     done: [
@@ -141,7 +141,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'smith',
     needs: { kind: 'army', army: 'golems' },
     after: 'taleIronSlag',
-    text: 'Win the quest battle The Long March (a hero of yours must fight)',
+    text: 'Win the quest battle The Long March (Kwame or Ravi must fight)',
     offer: [
       'It has stopped hiding. It is walking up the Forge road in the open, with a door on its back, and the Foreman is coming down after it.',
       'The Foreman counts every stone that leaves. It will not stop counting until this one comes home. Go and stand in the road.',
@@ -196,7 +196,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'sexton',
     needs: { kind: 'army', army: 'undead' },
     after: 'taleLedgerBell',
-    text: 'Win the quest battle The Thirteenth Bell (a hero of yours must fight)',
+    text: 'Win the quest battle The Thirteenth Bell (Natsu or Ravi must fight)',
     offer: [
       'Tonight the bell rings thirteen. The Legion is coming to the yard for the ledger, and my visitor means to stand at the gate with it.',
       'I would stand there too, but I am seventy-three and I have a cough. Would you mind awfully?',
@@ -234,7 +234,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'pawnbroker',
     needs: { kind: 'army', army: 'infernal' },
     after: 'talePawnTicket',
-    text: 'Win the quest battle The Debt Collectors (a hero of yours must fight)',
+    text: 'Win the quest battle The Debt Collectors (Kenji or Minh must fight)',
     offer: [
       'The collectors are coming up Lantern Row tonight with a cart, a ledger and a great deal of fire. My customer says he would rather they did not burn my shop down on his account.',
       'I would rather that too. Will you stand in the street with him?',
@@ -289,7 +289,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'lantern',
     needs: { kind: 'army', army: 'yokai' },
     after: 'taleBannerCrows',
-    text: 'Win the quest battle A Hundred Lanterns (a hero of yours must fight)',
+    text: 'Win the quest battle A Hundred Lanterns (Ayame or Kwame must fight)',
     offer: [
       'Tonight I am lighting every lantern I own, all hundred, all the way up to the banner. The soldier says the Parade will come up the road to put them out.',
       'The soldier asked me to ask you, and then bowed again, lower. I think it is the most anyone has asked of anyone in a long time.',
@@ -344,7 +344,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'herald',
     needs: { kind: 'armies', n: 6 },
     after: 'taleThroneContempt',
-    text: 'Win the quest battle The Appeal (a hero of yours must fight)',
+    text: 'Win the quest battle The Appeal (Kwame or Ayame must fight)',
     offer: [
       'The appeal is heard tonight, in the throne room. The occupant will sit, the appellants will come in at the doors, I am to announce them, and you are to stand in between.',
       "I am asked to put it exactly so: 'the keep is summoned to give evidence'.",
@@ -382,7 +382,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'clock',
     needs: { kind: 'armies', n: 5 },
     after: 'taleClockStopped',
-    text: 'Win the quest battle The Hour Out of Place (a hero of yours must fight)',
+    text: 'Win the quest battle The Hour Out of Place (Ravi or Natsu must fight)',
     offer: [
       'It comes tonight at a quarter past three, which in my shop is now every hour. The lady says she has fought it before, or will have, and lost, or will not have, depending on you.',
       'I have stopped trying to follow it. Please just be there at a quarter past three.',
@@ -437,7 +437,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'falconer',
     needs: { kind: 'all', of: [{ kind: 'armies', n: 6 }, { kind: 'tier', tier: 2 }] },
     after: 'taleEyrieNets',
-    text: 'Win the quest battle The Scorched Eyrie (a hero of yours must fight)',
+    text: 'Win the quest battle The Scorched Eyrie (Natsu or Ayame must fight)',
     offer: [
       'The chief of the net-men climbs tonight. The rider and her beast will hold the nest, but there are two eggs in it and only one of her.',
       'Go up the crags. Take a cloak: it is cold up there, until it very suddenly is not.',
@@ -492,7 +492,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     giver: 'archivist',
     needs: { kind: 'bestiary', share: 0.35 },
     after: 'taleStarCaves',
-    text: 'Win the quest battle The Star-Hearted (a hero of yours must fight)',
+    text: 'Win the quest battle The Star-Hearted (Minh or Kenji must fight)',
     offer: [
       'Tonight the colossus starts to climb. The star-counter means to put the star back where it belongs, which means reaching its heart, which means getting past the rest of it.',
       'He has done the sums. He says they work out, with you in them.',
