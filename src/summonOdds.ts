@@ -119,4 +119,4 @@ export const luckyWords = (all: boolean): string =>
 export const shardWords = (o: StoneOdds): string =>
   o.pity
     ? `One plea: your luck is due, so this raven flies to the hero closest to answering.`
-    : `One reply from one hero, each of the ${o.shardFrom.length} heroes below equally likely: a plea received from a hero not yet with you, a renewed oath from one who is (it counts towards its rank).`;
+    : `One reply from one hero, ${o.shardFrom.length === 1 ? 'the one hero below' : `each of the ${o.shardFrom.length} heroes below equally likely`}: a plea received from a hero not yet with you, a renewed oath from one who is (it counts towards its rank).`;

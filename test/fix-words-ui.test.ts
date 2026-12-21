@@ -119,3 +119,20 @@ test('FIX-RULES: no line pays "stones" for ravens, and no army is "the The"', as
   const { campWarning } = await import('../src/campAdviceRules');
   assert.equal(typeof campWarning, 'function');
 });
+
+// FIX-RULES: "cleared in 1 fights". A count that can be one agrees with its noun, through `count`.
+test('FIX-RULES: a count of one is not plural', async () => {
+  const { count } = await import('../src/sim/numWords');
+  assert.equal(count(1, 'fight'), '1 fight');
+  assert.equal(count(2, 'fight'), '2 fights');
+  assert.equal(count(0, 'wave'), '0 waves');
+  assert.equal(count(1, 'hero', 'heroes'), '1 hero');
+  assert.equal(count(12850, 'crown'), '12,850 crowns');
+  const { rewardWords } = await import('../src/sim/rewardWords');
+  assert.match(rewardWords({ crowns: 1 }), /^1 crown$/);
+  const { readFileSync } = await import('node:fs');
+  // the lines that end a run, open chests and name a sum of crowns write their counts through it
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.doesNotMatch(main, /\$\{[^{}`]*\} (fights|waves cleared|heroes owned|hires)\b/);
+  for (const f of ['src/chestStash.ts', 'src/sim/questBattles.ts', 'src/sim/rewardWords.ts', 'src/keepBuildRules.ts']) assert.match(readFileSync(f, 'utf8'), /\bcount\(/, f);
+});
