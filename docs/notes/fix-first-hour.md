@@ -53,6 +53,10 @@ needs a renewed oath), the Long Road's notice at 15 stars.
 2. **The tutorial's first drag ended behind the king.** *Seen:* "Drag your hero up onto a lit blue tile", the hand pointing at a tile
    in the middle of the near row, where the king stands in front of it: the hero placed there was hidden. *Cause:* the tile chosen
    (`coachSpot`) kept clear of standing heroes but not of the king's figure. *Fix:* it keeps clear of the king too (`kingCover`).
+   **And the hand ended 20 px short of where a finger must let go.** *Seen* (at 360x780, forty tries): a drag ended exactly where the
+   hand showed placed nothing; a tap on the hero and then the tile did. *Cause:* a held hero is drawn, and dropped, 44 px over the
+   finger (`HOLD_LIFT`, raised from 24 by THUMB-HUD), and the hand still allowed 24: the drop fell on the row behind, which took the
+   hero by luck on most boards and refused it on some. *Fix:* the hand ends `HOLD_LIFT` under its tile (`fingerUnder`).
 3. **"A rune: drag it onto a hero", with the rune out of reach.** *Seen:* the card came on wave 2's deploy, and the next five marks dimmed
    the screen over the rune and took every drag until the wave was fought. *Cause:* the card fired the moment a rune first floated,
    whatever the guided run was doing. *Fix:* it waits until the guided run's marks are done (`runeCardWaits`), and comes straight after
@@ -108,7 +112,14 @@ with the files named.
 
 **Results** (the final build):
 
-RESULTS_HERE
+- *The list:* 3,320 files listed, 3,332 written; the twelve not listed are the five kinds named above. Nothing missing, nothing twice.
+- *Online:* 1,250 different files asked for across the tour, **all 1,250 in `FILES`**; no request answered 404 (before fix 1: the four
+  raven pictures at every start), none to another site, no page error.
+- *Offline:* the worker held 3,320 of 3,320 files; the tour again with the server stopped asked for the same 1,250 and **none failed**;
+  every one of the 3,320 listed files was then asked of the worker and given (every film, every track and sound, every painting); no
+  picture on the page failed to load, no page error. The intro film played from the cache, a whole guided first fight was played, a draw
+  of ten ravens flown and 27 fights fought, with no connection.
+- The log is `docs/samples/fix-first-hour/offline-final-build.log`.
 
 ## The update path
 
@@ -130,7 +141,11 @@ version's cache at once.
   plays three more armies and asks for 115 of its old pictures; the run is looked for in the save; the server is stopped; the next
   start must be the new version, offer the run to continue, get its renamed pictures and fight, and the old cache must be gone.
 
-UPDATE_RESULTS_HERE
+**Results.** On main's worker (`update-before-old-worker.log`): the old cache was gone the moment the new worker took over, and all
+115 of the old pictures asked for failed (404). On the final build: the old cache was kept beside the new one; the old page played on
+and got all 115; the run was in the save (wave 2, the Orc Warband, five heroes); the next start, with the server stopped, was the new
+version, offered "Continue · wave 2/15", got its renamed pictures and fought two more fights; and the old cache was gone a few seconds
+after it opened.
 
 What is still true and by design, for the owner to know:
 
@@ -170,10 +185,14 @@ For the owner or the director to decide; none is a bug in this area's sense.
 Noted for other areas (not fixed here): the words "Three bands" / "Choose a pack" / "Start with this pack" for one thing, and "A wolf
 answers his call" on Itzel's skill (fix-words); the Hero Field's card still says "the shadowed crowd behind them" for the heroes now by
 far campfires (fix-words); "The Keep" and "Castle rank 0 of 47" wrap in the Castle's head at 393 px, and the rank stays 0 with three
-buildings standing (fix-ui); on the victory recap the "New clue" toast covers the Waves and Spent boxes for a moment (fix-ui).
+buildings standing (fix-ui); on the victory recap the "New clue" toast covers the Waves and Spent boxes for a moment (fix-ui); at
+360x780 the king pick's third crown has its two spell chips cut off by the button under it (`guided-start-at-360x780.jpg`, fix-ui).
 
 ## What ran
 
-`npm run typecheck`; `npm run web` (and builds to `out/web2` … `out/web4` beside it); `npm test -- fix-first-hour first-steps first-hour
-decree comeback quiet-notices spell-aim tutorial`; `node tools/fix-first-hour/offline.mjs --update` on the final build and
-`--only-update` on main's build; the hand-played saves and the walk above. The full test suite was not run.
+`npm run typecheck`; `npm run web` (the build's own list check passing; builds of each stage beside it while the walk played); `npm test
+-- fix-first-hour first-steps first-hour decree comeback quiet-notices spell-aim tutorial hero-field ravens king-first-8 combat-king
+offline update merge thumb store-ready` (243 tests, all passing); `node tools/fix-first-hour/offline.mjs --update` on the final build
+(all four checks) and `--only-update` on main's build (failing, as above); the guided start by touch at 393x852, 360x780 and 412x915 on
+the fixed build (every mark's card clear of its ring and its target, every drag landing first time); the hand-played saves and the walk
+above. The full test suite was not run.
