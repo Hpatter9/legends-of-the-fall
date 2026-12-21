@@ -7,7 +7,7 @@ import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
 import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
-import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
+import { armKing, convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, waveXp } from './sim/king';
 import { rulerOf, setKingsHere } from './rulerRules';
@@ -48,7 +48,7 @@ import { TIERS, tierOf } from './sim/tiers';
 import { ALL_HEROES, formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
-import { isRested, RESTED_RUNS, RESTED_XP, restedXp, withoutHall } from './sim/hall';
+import { isRested, RESTED_RUNS, RESTED_XP, restedOf, restedXp, withoutHall } from './sim/hall';
 import { openArmyMatchCard } from './armyMatchView';
 import { classSigil } from './classSigil';
 import { ARMY_MATCH } from './sim/armyWeakness';
@@ -112,7 +112,7 @@ import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY, settleCalamitySlot, calamityGoneL
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
-import { dailyBonus, dailyCleared, dailyInProgress, modeNote, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
+import { dailyBonus, dailyCleared, dailyInProgress, modeNote, checkRun, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
 import { settleTrialSlot, trialGoneLine } from './sim/trialGone';
 import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
@@ -130,7 +130,7 @@ import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
+import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -774,7 +774,8 @@ class Game {
       () => {
       this.syncPool();
       // (a pull can earn an achievement too)
-      toastAchievements(settleRun(this.meta, this.run, { won: false, stage: this.run.stage, stars: 0 }));
+      // (FIX-PAID: a look, not a settled fight: `checkRun`)
+      toastAchievements(checkRun(this.meta, this.run));
       saveMeta(this.meta);
       // (FIX-SAVES: only a run the storage already holds: the board behind the home screen is a run never begun, and writing it here
       // had the camp offer to carry on a run the player had not started)
@@ -813,6 +814,9 @@ class Game {
             const road = army ? routeLand(orders, landsOf(army)) : undefined;
             if (road) next.area = road;
           }
+          // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
+          const kept = withVigil(next.orders, this.meta);
+          if (kept) next.orders = kept;
           this.startRun(next);
           if (auto) this.beginAuto({ army: id, tier }, auto);
         }, { army: id, tier }, () => {
@@ -2076,8 +2080,7 @@ class Game {
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
-    this.b.spells.kingFx = { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) };
-    this.b.spells.mana += this.b.spells.kingFx.mods.start;
+    armKing(this.b, { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) });
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
@@ -4426,6 +4429,11 @@ class Game {
       const nextRun = a.kind === 'quest' ? startQuestBattle(this.meta, a.quest!, this.run.pool ?? this.meta.party) : a.kind === 'daily' ? startDaily(this.meta, a.daily!) : armyRun(clockSeed(), a.army, this.meta.party, this.meta.castle, a.tier);
       if (!nextRun) return void this.endAuto('stopped');
       if (nextRun.mode?.kind === 'army' && this.run.mode?.kind === 'army' && this.run.mode.scenario) nextRun.mode.scenario = this.run.mode.scenario;
+      // (FIX-PAID: an auto replay's next army run keeps the Chapel's Vigil, as its first does)
+      if (nextRun.mode?.kind === 'army') {
+        const kept = withVigil(nextRun.orders, this.meta);
+        if (kept) nextRun.orders = kept;
+      }
       this.startRun(nextRun);
       this.autoPrep();
     } else this.endAuto(a.ended ?? 'done');
@@ -6211,6 +6219,9 @@ class Game {
       // (EIDOLON-CHAINS: the pieces of a pact found by this fight show as a card over its result)
       const piecesBefore = [...(this.meta.quests?.pieces ?? [])];
       const offersBefore = (this.meta.quests?.offers ?? []).map((o) => o.id);
+      // (HALL-OF-HEROES, FIX-PAID: who came to this army run rested, asked before the settle: a run's last fight starts their rest again
+      // there, and its XP is paid further down)
+      const cameRested = run.mode?.kind === 'army' ? restedOf(this.meta, run.roster.filter((h) => !h.guest).map((h) => h.kind)) : [];
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
@@ -6262,7 +6273,7 @@ class Game {
       // (HERO-RISE: the fielded heroes of the save as they stood before this wave's XP and skill use, for the plates over them after)
       const riseBefore = new Map([...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
       // (HALL-OF-HEROES: in an army run, a rested hero earns half again, `restedXp`)
-      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
+      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x, cameRested) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
       this.noteRecap(gains, ups.filter((u) => !(u.kind in bench)), won);
       // (QUEST-COMPLETE 2: a quest battle's record, once its last fight is in the run's books)
       if (won && noteBattleHow(this.meta, run)) saveMeta(this.meta);

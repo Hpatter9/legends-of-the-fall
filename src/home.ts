@@ -21,7 +21,7 @@ import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
-import { siteBenefit } from './castleTab';
+import { dailyNote, siteBenefit } from './castleTab';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -1430,7 +1430,8 @@ export class Home {
       next.append(el('i', '', `Level ${level + 1}: `), effectText(id, level + 1));
       gives.append(next);
     } else gives.append(el('p', '', 'Fully built.'));
-    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on.`);
+    // (FIX-PAID: the Daily is fought with no castle, `dailyNote`)
+    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on. ${dailyNote(id)}`);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
     // (DEPTH-BUILD: the Barracks' Sparring Yard: two heroes spar while you are away, for bond points)

@@ -351,7 +351,7 @@ function stampede(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   return n > 0;
 }
 
-/** Reaper: every foe within five tiles is cut, those under a third of their health are reaped for far more, and each kill feeds him. */
+/** Reaper: every foe within five tiles is cut, those under 35% of their health are reaped for far more, and each kill feeds him. */
 function harvest(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   const near = foesOf(b, me).filter((f) => apart(me, f) <= reachOf(me, 5));
   if (!near.length) return false;

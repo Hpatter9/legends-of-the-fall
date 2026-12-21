@@ -44,7 +44,7 @@ export interface EndCard {
 
 /** What the castle's buildings do, for the card (one line each; the castle's own sheets have the numbers by level). */
 const BUILT_LINE: Readonly<Record<BuildingId, string>> = {
-  treasury: `Every run you start now begins with +${GOLD_PER_LEVEL} gold a level in the purse, for hiring heroes.`,
+  treasury: `Every run you start now, the Daily aside, begins with +${GOLD_PER_LEVEL} gold a level in the purse, for hiring heroes.`,
   barracks: 'Every hero now fights with more health.',
   armoury: 'Every hero now hits harder.',
   mageTower: "The king's mana fills faster, and new spells are taught.",

@@ -221,7 +221,7 @@ export function sheetOf(b: Battle, u: Unit, which: Which, auto = false, use?: (k
   if (slot.revive) rows.push(['Revive', `${slot.revive.skill.name}: with a friend fallen, it raises them instead (${reviveCost(hk)} ${hk.pool}, once every ${REVIVE.GAP_MS / 1000}s)`]);
   // (the skills overhaul's batch 3, the owner's rule: a rank gives health and attack only, never a better skill; batch 5: the skill's levels by
   // use take the tier lines' place)
-  const tiers = levelSteps(keyOf(s)).map((line, i) => {
+  const tiers = levelSteps(keyOf(s), u.def).map((line, i) => {
     const [title, text] = line.split(': ');
     return { title, text, on: i < lv, now: i === lv - 1 };
   });
