@@ -165,6 +165,7 @@ export async function play(p, opts = {}) {
     const s = await read(p, opts);
     for (const e of await p.page.evaluate(() => window.__wd.errors.splice(0))) note('error', e, { at: `${s.mode} stage ${s.stage} ${s.kind}` });
     for (const e of p.errors.splice(0)) note('error', e, { at: `${s.mode} stage ${s.stage} ${s.kind}` });
+    for (const w of await p.page.evaluate(() => window.__wd.swallowed.splice(0))) if (!(diary.swallowed ??= []).includes(w)) diary.swallowed.push(w);
     if (s.veilIds.length > 1) {
       const key = s.veilIds.join(' + ');
       if (!diary.stacks?.includes(key)) { (diary.stacks ??= []).push(key); note('stack', key, { at: `${s.mode} stage ${s.stage}` }); await shot(`stack-${diary.stacks.length}`); }
