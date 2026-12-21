@@ -167,6 +167,25 @@ BURST = ['paladin', 'kitsune', 'wizard', 'gunslinger', 'reaper', 'druid', 'werew
          'ranger', 'siegeBot', 'priestess', 'vampireLord', 'gorgon', 'ninjaMonk', 'dragoon', 'sage', 'mummy', 'seraph',
          'buccaneer', 'tyrant', 'beastmaster', 'arcBlade']
 NEW = {'seraph', 'dragoon'}  # (kept as portraits; the heroes-20 cut-outs are used where the portrait is missing)
+# Each star's close shot: where the face is in the cut-out's own box (as fractions), and how tall the whole figure would be.
+CLOSE = {
+    'knight': (0.50, 0.115, 2050), 'samurai': (0.70, 0.215, 2000), 'archer': (0.46, 0.135, 2100), 'lightningMage': (0.50, 0.175, 2000),
+    'barbarian': (0.60, 0.13, 1950), 'minotaur': (0.63, 0.19, 1750), 'lancer': (0.40, 0.17, 2000), 'kunoichi': (0.63, 0.215, 2000),
+}
+CLOSE_W, CLOSE_H, FACE_X, FACE_Y = 960, 1560, 480, 560
+
+def close(rel, fx, fy, height):
+    """The close shot: the same figure cut again at twice the size, framed on the face."""
+    f = figure(rel, height, ink=10)
+    pad = 13
+    cx, cy = int(pad + fx * (f.shape[1] - 2 * pad)), int(pad + fy * (f.shape[0] - 2 * pad))
+    out = np.zeros((CLOSE_H, CLOSE_W, 4), np.uint8)
+    x0, y0 = cx - FACE_X, cy - FACE_Y
+    sx0, sy0 = max(0, x0), max(0, y0)
+    sx1, sy1 = min(f.shape[1], x0 + CLOSE_W), min(f.shape[0], y0 + CLOSE_H)
+    out[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = f[sy0:sy1, sx0:sx1]
+    return out
+
 POSES = {
     'pose-samurai-draw': (U('samurai-iaido-crouch'), 760, {}),
     'pose-samurai-sheathe': (U('samurai-sheathe'), 900, {}),
@@ -176,9 +195,9 @@ POSES = {
     'pose-kunoichi-kneel': (U('kunoichi-kneeling-finish'), 760, {}),
 }
 LORDS = {
-    'lichKing': (F('lichKing'), 1180, (150, 225, 255), 120, 200),
-    'demonLord': (F('demonLord'), 1180, (255, 70, 40), 105, 190),
-    'orcWarlord': (F('orcWarlord'), 1180, (190, 235, 80), 105, 190),
+    'lichKing': (F('lichKing'), 1180, (150, 225, 255), 100, 185),
+    'demonLord': (F('demonLord'), 1180, (255, 70, 40), 82, 170),
+    'orcWarlord': (F('orcWarlord'), 1180, (190, 235, 80), 88, 175),
 }
 
 def main():
@@ -188,6 +207,8 @@ def main():
         return not only or n in only
     for k, (rel, h, o) in STARS.items():
         if want(k): meta[k] = save(k, figure(rel, h, **o))
+    for k, (fx, fy, h) in CLOSE.items():
+        if want('c-' + k): meta['c-' + k] = save('c-' + k, close(STARS[k][0], fx, fy, h))
     for k in BURST:
         if want(k): meta['b-' + k] = save('b-' + k, figure(P(k), 880, ink=6))
     for k, (rel, h, o) in POSES.items():
@@ -197,8 +218,8 @@ def main():
             meta[k] = save(k, warlord(rel, h, acc, lo, hi))
             meta['s-' + k] = save('s-' + k, silhouette(rel, 700))
     if want('keep'):
-        tones = [(0, (14, 12, 30)), (0.13, (44, 30, 78)), (0.27, (122, 52, 96)), (0.45, (232, 120, 60)), (0.66, (255, 214, 120))]
-        meta['keep'] = save('keep', poster('src/art/cine/key-last-keep.webp', (860, 1290), tones))
+        tones = [(0, (16, 12, 34)), (0.11, (52, 32, 96)), (0.22, (150, 50, 92)), (0.36, (240, 110, 50)), (0.55, (255, 200, 70)), (0.8, (255, 244, 214))]
+        meta['keep'] = save('keep', poster('src/art/cine/key-last-keep.webp', (1024, 1024), tones, crop=(0, 60, 1024, 1084)))
     p = os.path.join(OUT, 'meta.json')
     old = json.load(open(p)) if os.path.exists(p) else {}
     old.update(meta)
