@@ -126,7 +126,7 @@ import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
+import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -767,6 +767,9 @@ class Game {
             const road = army ? routeLand(orders, landsOf(army)) : undefined;
             if (road) next.area = road;
           }
+          // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
+          const kept = withVigil(next.orders, this.meta);
+          if (kept) next.orders = kept;
           this.startRun(next);
           if (auto) this.beginAuto({ army: id, tier }, auto);
         }, { army: id, tier }, () => {
@@ -4322,6 +4325,11 @@ class Game {
       const nextRun = a.kind === 'quest' ? startQuestBattle(this.meta, a.quest!, this.run.pool ?? this.meta.party) : a.kind === 'daily' ? startDaily(this.meta, a.daily!) : armyRun(clockSeed(), a.army, this.meta.party, this.meta.castle, a.tier);
       if (!nextRun) return void this.endAuto('stopped');
       if (nextRun.mode?.kind === 'army' && this.run.mode?.kind === 'army' && this.run.mode.scenario) nextRun.mode.scenario = this.run.mode.scenario;
+      // (FIX-PAID: an auto replay's next army run keeps the Chapel's Vigil, as its first does)
+      if (nextRun.mode?.kind === 'army') {
+        const kept = withVigil(nextRun.orders, this.meta);
+        if (kept) nextRun.orders = kept;
+      }
       this.startRun(nextRun);
       this.autoPrep();
     } else this.endAuto(a.ended ?? 'done');
