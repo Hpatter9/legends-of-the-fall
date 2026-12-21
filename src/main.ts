@@ -555,7 +555,19 @@ class Game {
     }, 100);
     // (the fonts first, so the first damage number is not drawn in a fallback face; a slow load gives up after a moment)
     const fonts = Promise.all(['900 16px "Cinzel Decorative"', '700 16px "Alegreya Sans"', '16px "Press Start 2P"'].map((f) => document.fonts.load(f))).catch(() => {});
-    await Promise.all([loadSheets(), loadBoardArt(), loadFx(), Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))])]);
+    const fontsIn = Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))]);
+    // (FIX-SPEED, docs/notes/fix-speed.md: a player with no save at all reads the title while the game's pictures are still on their way,
+    //  not after them: a first visit fetches some 130 MB before a fight can be drawn, and the title needs none of it. Begin tapped early
+    //  shows the loading card until they are in. A test page with a seed has no title)
+    let fresh = false;
+    try {
+      fresh = localStorage.getItem('legends.meta') === null && !new URLSearchParams(toolsOn() ? location.search : '').get('seed');
+    } catch {
+      /* storage that cannot be read: the title waits its turn */
+    }
+    const title = fresh ? fontsIn.then(() => titleBeat()) : null;
+    await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
+    if (title) await title;
     this.world.sortableChildren = true;
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
     // (FIXES-4: the effects lay their tile marks on the tiles' own ground, under the fighters)
@@ -615,7 +627,7 @@ class Game {
         setSetting('ruler', 'iron_stag');
       } else {
         // (FIRST-HOUR-2: the game's name and a line of its story come first)
-        await titleBeat();
+        if (!title) await titleBeat();
         // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound); once a save, never again)
         const intro = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
         if (intro) {

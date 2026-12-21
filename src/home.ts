@@ -900,11 +900,6 @@ export class Home {
     else this.library.update(m);
   }
 
-  /** Every page still behind the save, drawn now (before a still picture of each is painted). */
-  private drawStale(): void {
-    for (const id of [...this.stale]) this.drawPage(id);
-  }
-
   /** The pages not on show, drawn one to a turn while the page is idle, so no tap waits on a page it cannot see. */
   private drawLater(): void {
     if (this.laterAsked || !this.stale.size) return;
@@ -993,15 +988,21 @@ export class Home {
   private primeScenes(): void {
     if (this.primed) return;
     this.primed = true;
+    // (FIX-SPEED: a page to an idle turn, each drawn from the save and then painted, so the camp just opened is never held by one long
+    //  turn that prepares the four pages behind it)
     const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1500 }) : setTimeout(f, 300));
-    idle(() => {
-      this.drawStale();
-      if (this.tab !== 'heroes') this.tavern.paintOnce();
-      if (this.tab !== 'recruit') this.hall.paintOnce();
-      if (this.tab !== 'spells') this.library.paintOnce();
-      if (this.tab !== 'battle') this.camp.paintOnce();
-      warmPortraits();
-    });
+    const steps: (() => void)[] = [
+      () => { if (this.tab !== 'heroes') { this.drawPage('heroes'); this.tavern.paintOnce(); } },
+      () => { if (this.tab !== 'recruit') { this.drawPage('recruit'); this.hall.paintOnce(); } },
+      () => { if (this.tab !== 'spells') { this.drawPage('spells'); this.library.paintOnce(); } },
+      () => { if (this.tab !== 'battle') { this.drawPage('battle'); this.camp.paintOnce(); } },
+      () => warmPortraits(),
+    ];
+    const next = (): void => {
+      steps.shift()?.();
+      if (steps.length) idle(next);
+    };
+    idle(next);
   }
 
   private drawBattle(): void {

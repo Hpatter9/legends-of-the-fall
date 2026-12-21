@@ -933,7 +933,7 @@ export class KeepMapView {
             this.pics.set(name, true);
           }
           if (name.startsWith('ground') || name.startsWith('town')) this.baseKey = '';
-          this.draw();
+          this.drawSoon();
         })
         .catch(() => undefined);
     }
@@ -1107,6 +1107,17 @@ export class KeepMapView {
     this.paintBase();
     this.baseKey = KEEP_ART.ground ? '' : key;
     this.textureBytes = WORLD.w * WORLD.h * 4;
+  }
+
+  /** FIX-SPEED (docs/notes/fix-speed.md): a picture has arrived: the map is drawn once on the next frame, however many arrived in this
+   *  one (the loop's own next frame, while it runs). Each of the castle's fifty pictures used to draw the whole map as it landed. */
+  private soon = 0;
+  private drawSoon(): void {
+    if ((this.running && this.raf) || this.soon) return;
+    this.soon = requestAnimationFrame(() => {
+      this.soon = 0;
+      this.draw();
+    });
   }
 
   draw(): void {

@@ -14,14 +14,24 @@ import { iconEl } from './sweepIcons';
 /** HALL-LIGHT (docs/notes/hall-light.md): each hero's portrait as a picture made once from its sheet's canvas and kept, by sheet: a cell
  *  shows an <img> of it, never a canvas of its own (seventy canvases, each its own layer, made the Hall the heaviest screen to scroll). */
 const PICS = new Map<string, string>();
-const picOf = (sheet: string): string | null => {
+/** FIX-SPEED: the portraits being made into pictures now, by sheet, with the cells waiting on each. Seventy pictures were once encoded
+ *  in the tap that first opened the Hall (most of a second on a mid-range phone); each is now encoded off the tap's turn (`toBlob`) and
+ *  shown as it arrives, a moment after the page. */
+const MAKING = new Map<string, HTMLImageElement[]>();
+const picInto = (img: HTMLImageElement, sheet: string): void => {
   const had = PICS.get(sheet);
-  if (had) return had;
-  // (a sheet not loaded yet draws a blank: nothing is kept, and the next look tries again)
-  if (!hasSheet(sheet)) return null;
-  const url = portrait(sheet, 40).toDataURL();
-  PICS.set(sheet, url);
-  return url;
+  if (had) return void (img.src = had);
+  const waiting = MAKING.get(sheet);
+  if (waiting) return void waiting.push(img);
+  MAKING.set(sheet, [img]);
+  portrait(sheet, 40).toBlob((blob) => {
+    const cells = MAKING.get(sheet) ?? [];
+    MAKING.delete(sheet);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    PICS.set(sheet, url);
+    for (const c of cells) c.src = url;
+  });
 };
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -83,11 +93,11 @@ export function openHall(m: Meta, save: () => void, onClose?: () => void): void 
       const cell = el('div', `hallHero${r.owned ? '' : ' shut'}`);
       cell.dataset.kind = r.kind;
       const pic = el('span', 'hallPic');
-      const url = picOf(UNITS[r.kind].sheet);
-      if (url) {
+      // (a sheet not loaded yet draws a blank: nothing is kept, and the next look tries again)
+      if (hasSheet(UNITS[r.kind].sheet)) {
         const img = el('img');
-        img.src = url;
         img.alt = '';
+        picInto(img, UNITS[r.kind].sheet);
         pic.append(img);
       }
       const pips = iconEl('i', 'hallPips', r.owned ? '●'.repeat(Math.min(HALL_RANK_MAX, r.rank)) + '○'.repeat(Math.max(0, HALL_RANK_MAX - r.rank)) : '');
