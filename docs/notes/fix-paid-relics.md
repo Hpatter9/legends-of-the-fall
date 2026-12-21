@@ -50,7 +50,7 @@ of a rune.
 | A shard past rank V | (the shard) | "At its highest rank: a shard more is crowns." | 25, 60, 150, 400 crowns (Common to Legendary), paid at once; none held | paid, but **nothing said how many, or that it had happened**; fixed (fix 4) |
 | A Unique | a feat | one rank | takes no shards; no seller, chest, army or altar can draw one (400 seeds and 600 pulls) | yes |
 | The Relic Altar | 1 raven a pull | "2 shards a raven ... every 30th pull a Legendary's" | 1 raven, 2 shards, pulls 30 and 60 a Legendary's | yes |
-| Hester's Relic shelf | 150, 400, 1200, 3000 crowns | 3, 3, 3, 2 shards | the price charged, the shards all counted | yes; a relic at rank V is still sold, at a loss (open 5) |
+| Hester's Relic shelf | 150, 400, 1200, 3000 crowns | 3, 3, 3, 2 shards | the price charged, the shards all counted | yes; a relic at rank V is no longer sold (settled by the shop's half, `fix-paid-shop.md`: "Already at its last rank") |
 | The caravan | 2600 crowns | 6 Epic shards | (as the shelf; its sum checked) | yes; the same loss |
 | The bosses' trophies | (a run) | "n relic shards · name" | 2 shards a trophy of the army's own relic | yes; the crowns named now (fix 4) |
 
@@ -152,7 +152,7 @@ road wave puts in the bag.
      keep the rune's own card to "+0.15 skill power".
    - B: make the rune a true share (multiply the tune), which evens it and is balance.
    - Recommend A.
-5. **A relic at its highest rank is still sold, at a loss.** Hester's 3 Common shards cost 150 crowns and come to 75; the Legendary
+5. **SETTLED (the shop's half of FIX-PAID refuses the sale, "Already at its last rank"; the warning below stays for the sheet).** A relic at its highest rank was still sold, at a loss. Hester's 3 Common shards cost 150 crowns and come to 75; the Legendary
    pair costs 3000 and comes to 800; the caravan's Epic six cost 2600 and come to 900. The sheet now says so (fix 4).
    - A: leave it with the warning.
    - B: when the day's relic is at rank V, draw another of its rarity that is not (the shelf's stream allows it).

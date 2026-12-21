@@ -781,12 +781,10 @@ test("shards: Hester's shelf and the caravan charge their price for their bundle
     const worth = w.n * OVER_CROWNS[KEPT[w.relic].rarity as keyof typeof OVER_CROWNS];
     assert.match(overWarning(top, w.relic, w.n), new RegExp(`highest rank: these shards would come to ${worth} crowns instead`));
     const crowns = top.crowns;
-    const got = buyWare(top, w.key, DAY);
-    assert.ok(got && got.type === 'relic');
-    assert.equal(got.gain.crowns, worth);
-    assert.equal(crowns - top.crowns, w.price - worth, `${w.key}: ${w.price} paid, ${worth} back`);
-    // (open 5 in the note: the sale is at a loss, every time)
+    // (and since the shop's half of FIX-PAID the sale is refused outright: it was at a loss every time, `worth` back for the price)
     assert.ok(worth < w.price);
+    assert.equal(buyWare(top, w.key, DAY), null, `${w.key}: not sold at its last rank`);
+    assert.equal(top.crowns, crowns, `${w.key}: nothing taken`);
   }
   assert.ok(CARAVAN_RELIC.n * OVER_CROWNS.epic < CARAVAN_RELIC.price);
 });
