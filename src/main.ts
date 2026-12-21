@@ -1050,6 +1050,8 @@ class Game {
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
+      // (FIX-SPEED: the runes' band rests its own clock under the home screen)
+      this.runeFloat.rest(this.homeUp);
       // (a board that is not in a fight stops its ticker under the home screen; coming back starts it again)
       if (!this.homeUp) this.app.ticker.start();
       // (an earned deploy helper is told on the deploy screen the player comes back to: DEPLOY-ZOOM)

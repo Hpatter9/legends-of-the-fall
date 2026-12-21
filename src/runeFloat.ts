@@ -356,13 +356,22 @@ export class RuneFloat {
     this.draw(t);
   }
 
+  /** FIX-SPEED (docs/notes/fix-speed.md): the home screen is over the board: the band cannot be seen, so its own clock rests (it used to
+   *  turn and draw the stones sixty times a second under every menu) and starts again as the board comes back. */
+  private covered = false;
+  rest(covered: boolean): void {
+    if (covered === this.covered) return;
+    this.covered = covered;
+    if (!covered) this.loop();
+  }
+
   /** The band's own clock, only while the game's frames are not driving it: the stones turn while it shows (never in a fight); reduced
    *  motion draws them once, still. */
   private loop(): void {
-    if (this.raf || this.band.hidden) return;
+    if (this.raf || this.band.hidden || this.covered) return;
     const step = (t: number) => {
       this.raf = 0;
-      if (this.band.hidden && !this.ghost) return;
+      if ((this.band.hidden && !this.ghost) || this.covered) return;
       if (t - this.lastDraw >= DRAW_MS && t - this.driven > 250) this.draw(t);
       const busy = !reduced() || this.ghost || [...this.clusters.values()].some((c) => c.arrive);
       if (busy) this.raf = requestAnimationFrame(step);

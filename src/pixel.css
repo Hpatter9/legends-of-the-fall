@@ -373,6 +373,10 @@ body:has(> dialog.heroArtViewer[open]) > :is(#stage, #home, #top, #panel, #gacha
    screen opened from it (`.handoff`, the home closed but still drawn) has them back) */
 body:has(> #home:not([hidden])) > :is(#sky, #stage, #top, #twistBanner, #hudSpells, #autoBar, #bossBar, #panel, .duchess),
 body:has(> #home:not([hidden])) > :is(#sky, #stage, #top, #twistBanner, #hudSpells, #autoBar, #bossBar, #panel, .duchess) * { visibility: hidden !important; }
+/* (FIX-SPEED, docs/notes/fix-speed.md: hidden so, the sky's life (its birds, mist and motes) still ran its animations, and the page was
+   restyled for them on every frame of every menu: a tenth of a mid-range phone's main thread at the camp. They rest while the home
+   screen is open and go on from where they were) */
+body:has(> #home:not([hidden])) > #sky *, body:has(> #home:not([hidden])) > #sky *::before, body:has(> #home:not([hidden])) > #sky *::after { animation-play-state: paused !important; }
 /* (HERO-SHEET-GLITCH: the party screen is opaque too, but once it has taken over from the home screen the home is hidden, so the
    rule above let go and the sky, the board's canvas, the HUD and the bench were all painted again under it. A hero's sheet opened
    on the party screen then ran out of the phone's graphics memory: the art cut off, the board's sprites through it, the tabs'
