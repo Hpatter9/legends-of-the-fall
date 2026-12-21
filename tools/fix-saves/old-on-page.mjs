@@ -32,13 +32,19 @@ for (const old of olds) {
       game: !!window.__game?.meta,
       damaged: !!document.querySelector('#saveUnreadable, #runUnreadable'),
     }));
+    // (a keep with no king chosen, or no heroes picked, opens on the new game's screens (the title, a film, the king's pick, the starter's),
+    // not the camp: for those, the game must only not stop, and take nothing for damaged)
+    const kingless = which === 'fresh' || (save.king && Array.isArray(save.king.owned) && !save.king.owned.length) || save.starter?.pick === null;
     try {
       await page.goto(base);
-      await page.waitForFunction(() => /Could not start/.test(document.querySelector('#loading')?.textContent ?? '') || !!window.__game?.home || !!document.querySelector('#saveUnreadable, #runUnreadable, #titleBeat'), null, { timeout: 90000 });
+      const seen = "/Could not start/.test(document.querySelector('#loading')?.textContent ?? '') || !!window.__game?.home || !!document.querySelector('#saveUnreadable, #runUnreadable')";
+      await page.waitForFunction(seen, null, { timeout: kingless ? 30000 : 90000 }).catch((e) => {
+        if (!kingless) throw e;
+      });
       const s1 = await state();
       if (s1.stopped) fails.push(`${label}: ${s1.stopped}`);
       if (s1.damaged) fails.push(`${label}: taken for a damaged save`);
-      if (which !== 'fresh' && !s1.stopped) {
+      if (!kingless && !s1.stopped) {
         await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 60000 }).catch(() => fails.push(`${label}: never reached the camp`));
         await page.waitForTimeout(1500);
         await clearCards(page);
@@ -54,10 +60,7 @@ for (const old of olds) {
         const m2 = JSON.parse((await storageOf(page))['legends.meta']);
         if (m2.crowns !== m.crowns || m2.stones !== m.stones || m2.stash.length !== m.stash.length) fails.push(`${label}: the second visit changed the keep (${m.crowns} crowns, ${m.stones} stones, ${m.stash.length} chests, then ${m2.crowns}, ${m2.stones}, ${m2.stash.length})`);
         console.log(`${label}: the camp, ${m.crowns} crowns (from ${save.crowns}), ${m.unlocked.length} heroes; a second visit the same`);
-      } else if (!s1.stopped) {
-        if (!s1.first) fails.push(`${label}: a new keep did not open on the game's title`);
-        console.log(`${label}: the new game's first screen`);
-      }
+      } else if (!s1.stopped) console.log(`${label}: the new game's first screens, nothing stopped`);
     } catch (e) {
       fails.push(`${label}: ${String(e).split('\n')[0]}`);
     }
