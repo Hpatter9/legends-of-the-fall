@@ -4,6 +4,8 @@
 // another. A code is read in full and checked before anything is written; a bad one is refused and the save is left as it was.
 // Pure: no Pixi, no DOM (the stream classes are the platform's own, in the browser and in Node alike).
 
+import { commas } from './sim/numWords';
+
 /** A code starts with this and its form: '1' deflated, '0' plain (where the browser has no `CompressionStream`). */
 export const CODE_HEAD = 'LOTK';
 /** The longest code read (a guard against a paste of something else entirely): far over any real save. */
@@ -140,7 +142,7 @@ export function packSummary(pack: SavePack): string {
   try {
     const m = JSON.parse(pack.keys['legends.meta']) as { unlocked?: unknown[]; crowns?: number; bestStage?: number };
     const heroes = Array.isArray(m.unlocked) ? m.unlocked.length : 0;
-    return `${heroes} hero${heroes === 1 ? '' : 'es'}, ${Math.floor(m.crowns ?? 0)} crowns, furthest wave ${Math.max(1, m.bestStage ?? 1)}`;
+    return `${heroes} hero${heroes === 1 ? '' : 'es'}, ${commas(Math.floor(m.crowns ?? 0))} crowns, furthest wave ${Math.max(1, m.bestStage ?? 1)}`;
   } catch {
     return '';
   }

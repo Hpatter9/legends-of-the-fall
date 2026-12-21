@@ -69,6 +69,9 @@ export function bodyBox(footX: number, footY: number, tall: number, wide: number
 /** THUMB-HUD (docs/notes/thumb-hud.md): how far over the finger a held hero's feet are drawn (screen px), so neither the finger nor the
  *  hand hides it; its drop tile is the one under its feet. (EASY-MERGE drew it 24 px over: the feet were still under the fingertip.) */
 export const HOLD_LIFT = 44;
+/** FIX-FIRST-HOUR: where a finger must let go for a held hero to land on a tile at screen height `y`: `HOLD_LIFT` under it (a drop
+ *  lands on the tile under the hero's feet, `y - HOLD_LIFT`). The tutorial's hand shows its drag ending there. */
+export const fingerUnder = (y: number): number => y + HOLD_LIFT;
 /** THUMB-HUD: how far past a match's drawn body a held hero snaps to it (screen px): a generous reach, wider than EASY-MERGE's pad. */
 export const SNAP_PAD = 40;
 /** THUMB-HUD: once snapped, how much further the finger may wander before the hero comes off the match again (so it does not flicker on
