@@ -54,6 +54,14 @@ function veteran(more = {}) {
   return { ...save, ...settled(save) };
 }
 
+/** The veteran with the pedlar's quest taken (A Crown of Cinders: win the quest battle The Kiln Road). */
+function questSave() {
+  const now = new Date(Date.now() - 7 * 3600e3);
+  const day = now.getUTCFullYear() * 10000 + (now.getUTCMonth() + 1) * 100 + now.getUTCDate();
+  const v = veteran();
+  return { ...v, armies: { ...v.armies, orcs: { ...cleared } }, quests: { active: [{ id: 'cinderCrown', progress: 0, took: day, v: 1 }], offers: [], board: ['cinderCrown', null, null, null, null, null], done: [], told: ['kilnRoad'], day } };
+}
+
 /* ------------------------------------------------------------------------------------------------ the page */
 
 /** Put in the page before the game loads: the stepped clock, the hide, and what the tool reads. */
@@ -551,7 +559,158 @@ const MATRIX = [
   { mode: 'road', path: 'lose', o: {} },
   { mode: 'road', path: 'boon', o: { stage: 5, gold: 600 } },
   { mode: 'road', path: 'stone', o: { stage: 10, gold: 600 } },
+  // (a quest battle: The Kiln Road, three waves, opened by its quest taken; its story already told)
+  { mode: 'quest', path: 'win', o: { quest: 'kilnRoad', save: questSave() } },
+  { mode: 'quest', path: 'lose', o: { quest: 'kilnRoad', save: questSave() } },
+  { mode: 'quest', path: 'clear', o: { quest: 'kilnRoad', stage: 3, gold: 600, save: questSave() } },
 ];
+
+/* ------------------------------------------------------------------------------------------------ the slots, and the rest */
+
+/** A scenario of its own: returns the failures it found (none: it passed), or a note. */
+const EXTRAS = {
+  /** A road run begun and played over an army run in progress: `legends.run` is not touched, both are offered after a reload mid-road,
+   *  and the army run taken up again is the run that was left; then the reverse, the army run played on: `legends.road` is not touched. */
+  'slots · the road over an army run': async () => {
+    const { context, page, errors } = await open(veteran());
+    const fails = [];
+    await begin(page, 'army', { army: 'orcs', seed: 4410, stage: 1 });
+    await deploy(page, 3); await relay(page); await fight(page);
+    await page.evaluate(() => window.__fs.until('settled'));
+    await onward(page);
+    await deploy(page, 1);
+    const left = runFace(await memRun(page));
+    await page.evaluate(() => document.getElementById('homeBtn').click());
+    await page.waitForTimeout(500); await shut(page);
+    const army0 = (await store(page))['legends.run'];
+    if (diff(left, runFace(parse(army0))).length) fails.push(`leaving for the home screen did not save the army run as it stood: ${diff(left, runFace(parse(army0))).join('; ')}`);
+    await begin(page, 'road', {});
+    await deploy(page, 3); await relay(page); await fight(page);
+    await page.evaluate(() => window.__fs.until('mid', 4000));
+    if ((await store(page))['legends.run'] !== army0) fails.push('beginning the road changed legends.run');
+    await bounce(page, 'reload');
+    const st = await store(page);
+    if (diff(runFace(parse(army0)), runFace(parse(st['legends.run']))).length) fails.push(`after a reload mid-road the army run saved is not the run that was left: ${diff(runFace(parse(army0)), runFace(parse(st['legends.run']))).join('; ')}`);
+    const offers = await page.evaluate(() => { const h = window.__game.home.hooks; return { run: h.hasRun(), info: h.runInfo(), road: h.roadSaved() }; });
+    if (!offers.run || offers.road === null) fails.push(`after a reload mid-road the home screen does not offer both runs: ${JSON.stringify(offers)}`);
+    const why = await takeUp(page, 'road', {});
+    if (why) fails.push(why);
+    else {
+      await shut(page, 4); await deploy(page, 0); await relay(page); await fight(page);
+      await page.evaluate(() => window.__fs.until('settled'));
+      await onward(page);
+      const road1 = (await store(page))['legends.road'];
+      if (diff(runFace(parse(army0)), runFace(parse((await store(page))['legends.run']))).length) fails.push('a road wave won changed legends.run');
+      await page.evaluate(() => document.getElementById('homeBtn').click());
+      await page.waitForTimeout(500); await shut(page);
+      const road2 = (await store(page))['legends.road'];
+      const why2 = await takeUp(page, 'army', {});
+      if (why2) fails.push(why2);
+      else {
+        await shut(page, 4);
+        const back = runFace(await memRun(page));
+        if (diff(left, back).length) fails.push(`the army run taken up again is not the run that was left: ${diff(left, back).join('; ')}`);
+        await relay(page); await fight(page);
+        await page.evaluate(() => window.__fs.until('settled'));
+        await onward(page);
+        await page.evaluate(() => window.__fs.hide(true));
+        const road3 = (await store(page))['legends.road'];
+        if (diff(parse(road2), parse(road3)).length) fails.push(`an army wave won changed legends.road: ${diff(parse(road2), parse(road3)).slice(0, 5).join('; ')}`);
+        if (!road1) fails.push('the road run was not saved');
+      }
+    }
+    if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
+    await context.close();
+    return { fails };
+  },
+  /** The daily begun while an army run is in progress (they share `legends.run`): is the player asked, and what is left of the army run. And
+   *  the reverse loss: an army run begun over the day's counted daily. */
+  'slots · the daily over an army run': async () => {
+    const { context, page, errors } = await open(veteran());
+    const fails = [];
+    await begin(page, 'army', { army: 'orcs', seed: 4411, stage: 1 });
+    await deploy(page, 3); await relay(page); await fight(page);
+    await page.evaluate(() => window.__fs.until('settled'));
+    await onward(page);
+    await deploy(page, 1);
+    const left = runFace(await memRun(page));
+    await page.evaluate(() => document.getElementById('homeBtn').click());
+    await page.waitForTimeout(500); await shut(page);
+    await page.evaluate(() => window.__game.home.go(window.__game.home.hooks.onDaily));
+    await page.waitForTimeout(600);
+    const words = await page.evaluate(() => document.getElementById('dailyCard')?.textContent ?? '');
+    const warned = /lose|leave|in progress|abandon|give up/i.test(words);
+    await page.evaluate(() => [...document.querySelectorAll('#dailyCard button')].find((b) => /fight/i.test(b.textContent ?? ''))?.click());
+    await page.waitForTimeout(600);
+    const asked = await page.evaluate(() => window.__fs.cards());
+    const now = runFace(parse((await store(page))['legends.run']));
+    if (now?.kind === 'daily' && !warned && !asked.length) fails.push(`the daily's Fight! replaced the army run in progress (${JSON.stringify(left)}) without a word: legends.run now holds the daily, and no card asked`);
+    if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
+    await context.close();
+    return { fails };
+  },
+  /** The Rookery opened and closed from the camp after an army run has ended: nothing was fought, so nothing of the keep may change. */
+  'pay · the Rookery closed after a run has ended': async () => {
+    const { context, page, errors } = await open(veteran());
+    const fails = [];
+    await begin(page, 'army', { army: 'orcs', seed: 4412, stage: 2 });
+    await deploy(page, 3); await relay(page); await fight(page, true);
+    await page.evaluate(() => window.__fs.until('settled'));
+    await onward(page);
+    // (loaded again, as a player who comes back later: the ended run is still what the page holds)
+    await bounce(page, 'reload');
+    const m0 = parse((await store(page))['legends.meta']);
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => window.__game.home.hooks.onRecruit());
+      await page.waitForTimeout(700);
+      await page.evaluate(() => document.getElementById('gachaClose').click());
+      await page.waitForTimeout(500);
+    }
+    await page.evaluate(() => window.__fs.hide(true));
+    const m1 = parse((await store(page))['legends.meta']);
+    const d = diff(m0, m1);
+    if (d.length) fails.push(`opening and closing the Rookery three times, with no pull and no fight, changed the keep: ${d.slice(0, 12).join('; ')}`);
+    if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
+    await context.close();
+    return { fails };
+  },
+  /** The War Horn blown mid-fight, then the page thrown away: the horn is spent in the keep at once, and the wave is fought again. */
+  'lost · the War Horn blown, then a reload mid-fight': async () => {
+    const { context, page, errors } = await open(veteran({ eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true }, ultSeen: {} }));
+    const fails = [];
+    await begin(page, 'army', { army: 'orcs', seed: 4413, stage: 5, gold: 600 });
+    await deploy(page, 5); await relay(page); await fight(page);
+    await page.evaluate(() => window.__fs.until('mid', 4000));
+    const h0 = await page.evaluate(() => window.__game.meta.eidolons?.horn);
+    await page.evaluate(() => { const h = document.querySelector('.ehFight'); if (h && !h.hidden) h.click(); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { document.querySelector('.ehRow .primary')?.click(); window.__fs.step(300); });
+    const h1 = await page.evaluate(() => window.__game.meta.eidolons?.horn);
+    if (!(h1 < h0)) { await context.close(); return { note: `not covered: the horn could not be blown here (horn ${h0} -> ${h1})` }; }
+    const phase = (await at(page)).phase;
+    await bounce(page, 'reload');
+    const m = parse((await store(page))['legends.meta']);
+    const why = await takeUp(page, 'army', {});
+    const s = await at(page);
+    if (phase === 'fight' && !why && s.phase === 'deploy' && (m.eidolons?.horn ?? 0) < h0) fails.push(`the horn was blown (${h0} -> ${h1}) in a fight the reload threw away: the wave (stage ${s.stage}) is to be fought again from its start, and the keep's horn is ${m.eidolons?.horn ?? 0}: the call is lost (by design, eidolonCall.ts blow(): "so quitting mid-fight cannot keep a full horn and a struck boss")`);
+    if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
+    await context.close();
+    return { fails };
+  },
+};
+
+async function extras() {
+  const tasks = Object.entries(EXTRAS).filter(([name]) => !ONLY || name.includes(ONLY)).map(([name, run]) => async () => {
+    try {
+      const r = await run();
+      if (r.note) say(null, name, r.note);
+      else say(!r.fails.length, name, r.fails.join('\n'));
+    } catch (e) {
+      say(false, name, `could not be driven: ${String(e.message).split('\n')[0]}`);
+    }
+  });
+  await pool(tasks, JOBS);
+}
 
 const results = [];
 const say = (ok, name, why = '') => {
@@ -602,6 +761,7 @@ async function matrix() {
 }
 
 await matrix();
+if (!MOMENT && !KIND) await extras();
 const failed = results.filter((r) => r.ok === false);
 const noted = results.filter((r) => r.ok === null);
 console.log(`\n${results.filter((r) => r.ok === true).length} passed, ${failed.length} failed, ${noted.length} noted`);
