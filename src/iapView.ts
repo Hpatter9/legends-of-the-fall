@@ -32,7 +32,8 @@ import { ICONS, icon } from './menuArt';
 import {
   bonusOf,
   contentsOf,
-  grantPurchase,
+  grantBought,
+  meetStore,
   noteStarter,
   OWNED_KEY,
   ownedFrom,
@@ -97,6 +98,8 @@ export async function startPurchases(m: Meta, changed: () => void): Promise<void
   if (!p || !online()) return;
   try {
     await p.start();
+    // (FIX-PAID: the save's first meeting with the store is kept at once, before anything can be bought: see `meetStore`)
+    if (meetStore(m, Date.now())) saveMeta(m);
     const c = await p.customer();
     keepOwned(c);
     const got = recoverMissed(m, c.txns, Date.now());
@@ -182,6 +185,8 @@ function wearOf(id: string): (() => void) | undefined {
 export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
   const p = shopProvider();
   if (!p) return null;
+  // (FIX-PAID: a save that was offline at the start meets the store here, and that is saved before a purchase can be made)
+  if (meetStore(m, Date.now())) saveMeta(m);
   lookStarter(m);
   const menu = ornateMenu({ id: 'iapShop', eyebrow: 'The Treasury', title: 'Shop', sub: 'ravens, crowns and new looks', kind: 'sheet', asked: true, onClose: () => {
     window.removeEventListener('online', redraw);
@@ -271,15 +276,17 @@ export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
     if (busy) return;
     busy = true;
     draw();
+    if (meetStore(m, Date.now())) saveMeta(m);
     const r = await p!.buy(pr.id);
     busy = false;
     if (r.ok) {
       keepOwned(r.customer);
-      const g = grantPurchase(m, r.txn, Date.now());
+      // (FIX-PAID: granted by the store's own record of the account, so the next start's look at that record finds nothing owed: `grantBought`)
+      const got = grantBought(m, r.txn, r.customer.txns, Date.now());
       saveMeta(m);
       changed();
       draw();
-      showGranted(g ? [g] : []);
+      showGranted(got);
     } else {
       restored = r.why === 'cancelled' ? '' : `The purchase did not go through${r.message ? ` (${r.message})` : ''}. Nothing was charged here.`;
       draw();
