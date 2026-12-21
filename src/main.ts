@@ -739,9 +739,7 @@ class Game {
       runInfo: () => {
         const r = loadRun();
         if (!r || r.over) return null;
-        const army = armyOfRun(r);
-        const label = army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : `stage ${r.stage}`;
-        return { stage: r.stage, gold: r.gold, army: army?.id, label };
+        return { stage: r.stage, gold: r.gold, army: armyOfRun(r)?.id, label: campRunLabel(r) };
       },
       onContinue: () => this.resume(),
       // (an army starts from wave 1 once its party is picked)
@@ -784,10 +782,13 @@ class Game {
       onDaily: () => {
         if (dailyInProgress(loadRun(), todayKey())) return this.resume();
         // (the start card names the boss and the land; a tap on Fight! starts the run, the first of the date counting)
+        // (FIX-RUNS: the daily shares the armies' save slot: with a run going its Fight! asks first, as the army page's does)
+        const going = loadRun();
+        const leave = going && !going.over ? campRunLabel(going) : null;
         showDailyStart(this.meta, todayKey(), (auto) => {
           this.startRun(startDaily(this.meta, todayKey()));
           if (auto) this.beginAuto({ daily: todayKey() }, auto);
-        }, () => this.home.open());
+        }, () => this.home.open(), leave);
       },
       onScene: () => this.syncScene(),
       onWatchScene: (id) => void this.playScene(id),
@@ -6282,7 +6283,8 @@ class Game {
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
             : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires · +${this.crownGain} crowns${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
-      if (card && b.phase === 'won') moneyText($('summary'), qrun ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
+      // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
+      if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
       result.classList.toggle('short', !!card);
       // (JRPG-RECAP: the results screen, started the first time the card shows; it keeps the card's heading as its line)
       if (this.jrData && !this.jr) this.jr = playResults({ head: $('jrHead'), body: $('jrBody') }, this.jrData);
@@ -6563,6 +6565,12 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
   if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+}
+
+/** A run in progress in the camp's words: "Beast Packs · wave 4/15", "daily · wave 3/10". */
+function campRunLabel(r: Run): string {
+  const army = armyOfRun(r);
+  return army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : `stage ${r.stage}`;
 }
 
 /** IPHONE-SAVES 2: whether the storage already holds `run`, under its own key (an army's or the daily's under `RUN_KEY`, a mode with a
