@@ -3,6 +3,7 @@
 // passives at every rank, the Key Passives, the Decrees, a bought ruler, and a respec's or a point back's refund to the last point.
 // Every check loops over the catalogue (`SCHOOLS`, `SPELLS`, `PASSIVES`, `KEYS`, `DECREES`, `RULERS`), so a spell, passive, Decree or
 // ruler added later is held to the same.
+// FIX-PAID 2 (the foot of this file): the owner's decisions on round one's open questions, each held the same way.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
@@ -14,20 +15,20 @@ import { BUILDINGS } from '../src/sim/castle';
 import { armDecree, castDecree, DECREE_FULL, DECREE_PER_SEC, DECREE_PER_SPENT, decreeReady, DECREES, type DecreeId } from '../src/sim/decrees';
 import { gainKingXp, KING_AT, KING_CAP, kingLevel, kingPoints, kingProgress, tellKing } from '../src/sim/king';
 import {
-  armKing, enhance, enhanceBlock, FREE_PLACES, FREE_RESPEC_BELOW, KEY_NEED, keyBlock, KEYS, KING_ROW, kingFxOf, learn, learnBlock, PASSIVE_NEED, PASSIVE_RANKS,
-  passiveBlock, PASSIVES, passiveUp, passiveWords, pointsFree, pointsHeld, pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, takeKey, treeOf,
+  armKing, convertOld, enhance, enhanceBlock, FREE_PLACES, FREE_RESPEC_BELOW, KEY_NEED, keyBlock, KEYS, KING_ROW, kingFxOf, learn, learnBlock, PASSIVE_NEED, PASSIVE_RANKS,
+  passiveBlock, PASSIVES, passiveUp, passiveWords, pointsFree, pointsHeld, pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, RISEN_PASSIVE, takeKey, treeOf,
   type KingTree,
 } from '../src/sim/kingTree';
-import { newMeta, type Meta } from '../src/sim/meta';
+import { loadMeta, newMeta, saveMeta, type Meta } from '../src/sim/meta';
 import { dailyRun } from '../src/sim/modes';
 import { QUEST_BATTLES } from '../src/sim/questBattleData';
 import { startRoad } from '../src/sim/road';
 import { armyRun, newRun, startStage, type Run } from '../src/sim/run';
 import { SCHOOL_IDS, SCHOOLS, schoolOf, SHARED_SCHOOL, type SchoolId } from '../src/sim/schools';
-import { choosePassive, chosenPassive, passivesOf } from '../src/sim/spellPassives';
+import { choosePassive, chosenPassive, passivesOf, SPELL_PASSIVES, type PassiveN } from '../src/sim/spellPassives';
 import { TOWER_ROW } from '../src/sim/spellSources';
 import {
-  BASIC_MANA, castSpell, fillMana, HASTE_MS, MANA_MAX, MANA_START, noMods, RIDERS, SLOW_MS, speedOf, SPELL_IDS, SPELLS, TREE_RANK_MAX, WALLS, WARD_SPELLS,
+  BASIC_MANA, canAfford, castSpell, costOf, fillMana, HASTE_MS, MANA_MAX, MANA_START, noMods, RIDERS, SLOW_MS, speedOf, SPELL_IDS, SPELLS, TREE_RANK_MAX, WALLS, WARD_SPELLS,
   type KingFx, type KingMods, type SpellId,
 } from '../src/sim/spells';
 import { spellCard, statDefs } from '../src/sim/spellStats';
@@ -120,6 +121,13 @@ function measure(id: SpellId, fx: KingFx, tile = TILE(id)): { cast: boolean; har
     tally();
   }
   return { cast, harm: foes0 - b.units.filter((x) => x.side === 'foe').reduce((n, x) => n + x.hp, 0), ward: healed + shield, cool, mana };
+}
+/** What one cast in the still arena raises to fight for the king (wraiths, wolves...): each one's kind, health and attack's share. */
+function raised(id: SpellId, fx: KingFx, tile = TILE(id)): { def: string; hp: number; atk: number }[] {
+  const b = still(fx);
+  const before = new Set(b.units.map((x) => x.id));
+  castSpell(b, id, tile[0], tile[1]);
+  return b.units.filter((x) => !before.has(x.id) && x.side === 'hero' && defOf(x).summon).map((x) => ({ def: x.def, hp: x.maxHp, atk: x.power ?? 1 }));
 }
 /** Whether a spell's card shows a greater blow, heal or shield under one tree than another (a share too small to move a small blow's
  *  rounded number moves nothing in the fight either, and the card says so). */
@@ -438,6 +446,25 @@ test('the tree\'s passives: each, at every rank, does in a fight what its words 
           armKing(b1, fx);
           assert.equal(b0.spells.mana, MANA_START);
           assert.equal(Math.round((b1.spells.mana - b0.spells.mana) * 1000), Math.round(step * 1000 * r), `${what}: the mana a fight starts with`);
+        } else if (p.id === RISEN_PASSIVE) {
+          // (FIX-PAID 2, Gilded Bones: the dead the king raises and the wolves he calls, each with the share more health and attack; a
+          // spell that raises nothing plays the same)
+          let reached = 0;
+          for (const id of s.spells) {
+            const was = raised(id, none);
+            const now = raised(id, fx);
+            assert.equal(now.length, was.length, `${what}: ${SPELLS[id].name} raises as many`);
+            if (!was.length) {
+              assert.deepEqual(measure(id, fx), measure(id, none), `${what}: ${SPELLS[id].name} raises nothing and plays the same`);
+              continue;
+            }
+            reached++;
+            was.forEach((w, i) => {
+              assert.ok(Math.abs(now[i].hp / w.hp - (1 + step * r)) < 0.01, `${what}: ${SPELLS[id].name}'s ${w.def} has ${now[i].hp} health, ${w.hp} before`);
+              assert.ok(Math.abs(now[i].atk / w.atk - (1 + step * r)) < 1e-9, `${what}: ${SPELLS[id].name}'s ${w.def} strikes ${(now[i].atk / w.atk).toFixed(3)} as hard`);
+            });
+          }
+          if (!reached) barren.add(p.id);
         } else {
           let reached = 0;
           for (const id of s.spells) {
@@ -459,10 +486,9 @@ test('the tree\'s passives: each, at every rank, does in a fight what its words 
       }
     }
   }
-  // (a passive that takes its three points and moves nothing in its school. One is known and is the owner's to settle, docs/notes/
-  // fix-paid-king.md: the Death school has no heal and no shield for Gilded Bones to grow. When it is settled this list is empty; a new
-  // passive that reaches nothing fails here)
-  assert.deepEqual([...barren].sort(), ['gilded_necromancer:ward'], 'the passives that reach no spell of their school');
+  // (a passive that takes its three points and moves nothing in its school fails here. FIX-PAID 2: the one known exception, Gilded
+  // Bones, now grows what the Death school raises, so the list is empty)
+  assert.deepEqual([...barren].sort(), [], 'the passives that reach no spell of their school');
 });
 
 test('a passive\'s words name only what its share reaches: no buff grows, so none is promised', () => {
@@ -712,6 +738,10 @@ test('the tree and the Decree reach an army run, the daily, the Long Road and a 
     const h = b.units.find((x) => x.side === 'hero')!;
     assert.equal(h.shield!.until - b.t, 9000, `${name}: with its Enhancement`);
     assert.equal(h.shield!.hp, Math.round(h.maxHp * spellCard(fx, 'shield').lines.find((l) => l.label === 'Shield')!.value), `${name}: as strong as its card`);
+    // (FIX-PAID 2, the owner's call: a shield never takes the place of a larger one. The Shield spell's, at its top rank, is the larger;
+    // it is taken off here so the Decree's own is read. That the larger one stays is held at the foot of this file.)
+    assert.ok(h.shield!.hp > Math.round(h.maxHp * pcIn(DECREES.standFast.text)));
+    h.shield = undefined;
     b.spells.decree!.fill = DECREE_FULL;
     assert.ok(castDecree(b), `${name}: the Decree`);
     assert.equal(h.shield!.hp, Math.round(h.maxHp * pcIn(DECREES.standFast.text)), `${name}: and it does what it says`);
@@ -771,7 +801,7 @@ test('a respec gives every point back, charges what its button says, keeps the f
       const crowns = m.crowns;
       const stones = m.stones;
       // (the week's free one)
-      assert.equal(respecCost(m, WEEK), 0, 'the week\'s first is free');
+      assert.equal(respecCost(m, WEEK, school), 0, 'the week\'s first is free');
       assert.ok(respec(m, school, WEEK));
       assert.equal(m.crowns, crowns, 'and takes no crowns');
       assert.equal(pointsSpent(treeOf(m, school), school), 0, `${school}: nothing left spent`);
@@ -785,14 +815,14 @@ test('a respec gives every point back, charges what its button says, keeps the f
       // (the same tree bought again costs the same points)
       assert.equal(spendAll(m, school, key).length, bought.length, 'and the same tree can be bought again');
       // (a second in the week costs what the button says, and still gives every point back)
-      const cost = respecCost(m, WEEK);
+      const cost = respecCost(m, WEEK, school);
       assert.ok(cost > 0, 'a second in the week costs crowns');
       assert.ok(respec(m, school, WEEK));
       assert.equal(crowns - m.crowns, cost, 'the crowns its button says');
       assert.equal(pointsFree(m, school), held);
       // (and the next week's first is free again)
       spendAll(m, school, key);
-      assert.equal(respecCost(m, 'w2'), 0, 'free again the week after');
+      assert.equal(respecCost(m, 'w2', school), 0, 'free again the week after');
     }
   }
 });
@@ -803,7 +833,7 @@ test('a respec too dear changes nothing; below the level where it stops being fr
   spendAll(m, school);
   assert.ok(respec(m, school, WEEK));
   spendAll(m, school);
-  m.crowns = respecCost(m, WEEK) - 1;
+  m.crowns = respecCost(m, WEEK, school) - 1;
   const before = JSON.stringify(m);
   assert.equal(respec(m, school, WEEK), false);
   assert.equal(JSON.stringify(m), before, 'nothing taken, nothing reset');
@@ -812,7 +842,7 @@ test('a respec too dear changes nothing; below the level where it stops being fr
   for (let i = 0; i < 3; i++) {
     const n: number = spendAll(young, school).length;
     assert.ok(n > 0);
-    assert.equal(respecCost(young, WEEK), 0);
+    assert.equal(respecCost(young, WEEK, school), 0);
     assert.equal(refundCost(young), 0);
     assert.ok(respec(young, school, WEEK));
     assert.equal(pointsFree(young, school), pointsHeld(young));
@@ -870,4 +900,386 @@ test('the week of the free respec turns on Monday at midnight, Mountain time, an
   // (summer time: an hour earlier by UTC)
   assert.notEqual(week('2026-07-06T05:59:59Z'), week('2026-07-06T06:00:00Z'));
   assert.equal(week('2026-07-06T06:00:00Z'), week('2026-07-12T23:00:00Z'));
+});
+
+/* ================================================================== FIX-PAID 2: the owner's decisions */
+
+/* ------------------------------------------------------------------ an old save's spells are free */
+
+const ST: SchoolId = 'iron_stag';
+/** The page's load, as `main.ts` does it: the save written and read back, then its old spellbook settled into the king's tree. */
+function reload(m: Meta, ruler: string = ST): Meta {
+  const raw: Record<string, string> = {};
+  const store = { getItem: (k: string) => raw[k] ?? null, setItem: (k: string, v: string) => void (raw[k] = v) };
+  saveMeta(m, store);
+  const out = loadMeta(1, store);
+  convertOld(out, ruler);
+  return out;
+}
+/** A save as text, whatever order its fields were written in (a load writes a record's fields in its own order). */
+const canon = (x: unknown): string => JSON.stringify(x, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v as object).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+/** The points a tree was held to owe under the old rule: every spell past the first two, every rank, Enhancement and passive, free or not. */
+function oldSpent(t: KingTree, school: SchoolId): number {
+  let n = 0;
+  for (const [id, node] of Object.entries(t.nodes)) n += (SCHOOLS[school].spells.indexOf(id as SpellId) >= FREE_PLACES ? 1 : 0) + (node!.r - 1) + (node!.e ? 1 : 0) + (node!.s ? 1 : 0);
+  for (const r of Object.values(t.passives)) n += r;
+  return n + (t.key ? 1 : 0);
+}
+/** What a tree gives the player, without the marks of what was free: every spell, its rank, its Enhancement and chosen passive, the
+ *  passives, the Key and the slots. */
+const holds = (t: KingTree) =>
+  JSON.stringify({ nodes: Object.fromEntries(Object.entries(t.nodes).sort().map(([id, n]) => [id, { r: n!.r, e: !!n!.e, s: n!.s ?? '', p: n!.p ?? 0 }])), passives: t.passives, key: t.key ?? '', slots: t.slots });
+/** An old save's shell: a king at this level with no army cleared (so its points are its levels' and its marks'), the Mage Tower at its top. */
+function oldSave(level: number): Meta {
+  const m = newMeta(7);
+  m.castle.mageTower = BUILDINGS.mageTower.costs.length;
+  m.king = { xp: KING_AT[level], told: level, owned: [ST], quests: true };
+  return m;
+}
+const steel = SCHOOLS[ST].spells;
+
+/** Three old saves of different shapes, each as it lies in storage before this build first loads it. `owed`: the points its tree truly
+ *  spent (bought with a point since the tree came), which must still be spent after the load. */
+const OLD_SAVES: { name: string; make: () => Meta; owed: number; inDebt: boolean }[] = [
+  {
+    // (never turned into a tree: the old spellbook knows eight of the school's ten, two at rank 3 and one at rank 2)
+    name: 'a save from before the tree: many spells known and two Enhancements earned',
+    owed: 0,
+    inDebt: false,
+    make: () => {
+      const m = oldSave(12);
+      m.spellbook = { owned: ['heal', 'meteor', 'haste', ...steel.slice(0, 8)], equipped: ['rally', 'shield'], open: 'heal', school: ST, ranks: { rally: 3, bulwark: 3, shield: 2 } };
+      return m;
+    },
+  },
+  {
+    // (turned under the old rule: its eight known spells and its Enhancement were counted as nine points spent, and it holds seven)
+    name: 'a save already turned under the old rule and in debt, at a middling level',
+    owed: 0,
+    inDebt: true,
+    make: () => {
+      const m = oldSave(5);
+      m.spellbook = { owned: ['heal', 'meteor', 'haste', ...steel], equipped: ['rally', 'shield'], open: 'heal', school: ST, ranks: { rally: 3, shield: 2 } };
+      m.king = { ...m.king!, converted: true, bonus: 3, trees: { [ST]: { nodes: Object.fromEntries(steel.map((id) => [id, id === 'rally' ? { r: 1, e: true } : { r: 1 }])), passives: {}, slots: ['rally', 'shield', steel[0]] } } };
+      return m;
+    },
+  },
+  {
+    // (turned under the old rule with four spells and an Enhancement free, and since then a spell learnt, three ranks and two passive
+    // ranks bought with points: six honestly spent. The spell learnt had its moment, `shown`, and the tower has since put it in the old
+    // book too, as `grantSpells` does on every load)
+    name: 'a save turned under the old rule with points honestly spent since',
+    owed: 6,
+    inDebt: false,
+    make: () => {
+      const m = oldSave(14);
+      m.spellbook = { owned: ['heal', 'meteor', 'haste', ...steel], equipped: ['rally', 'shield'], open: 'heal', school: ST, ranks: { rally: 3 } };
+      const nodes: KingTree['nodes'] = { [steel[0]]: { r: 1 }, shield: { r: 3 }, rally: { r: 2, e: true }, spearThrow: { r: 1 }, warcry: { r: 1, p: 1 }, bulwark: { r: 1 }, pikeWall: { r: 1 } };
+      m.king = { ...m.king!, converted: true, bonus: 2, shown: ['pikeWall'], trees: { [ST]: { nodes, passives: { [PASSIVES[ST]![0].id]: 2 }, slots: ['rally', 'shield', 'pikeWall'] } } };
+      return m;
+    },
+  },
+];
+
+test('FIX-PAID 2: an old save\'s spells are free: on load no spell, rank, Enhancement or point is lost, nothing is owed, and it happens once', () => {
+  for (const save of OLD_SAVES) {
+    const stored = save.make();
+    const was: KingTree | undefined = stored.king!.trees?.[ST];
+    const heldBefore = pointsHeld(stored);
+    if (was) assert.equal(oldSpent(was, ST) > heldBefore, save.inDebt, `${save.name}: ${oldSpent(was, ST)} points counted against ${heldBefore} held under the old rule`);
+    const m = reload(stored);
+    const t = treeOf(m, ST);
+    // (everything kept)
+    if (was) assert.equal(holds(t), holds(was), `${save.name}: every spell, rank, Enhancement, passive and slot kept`);
+    else {
+      // (every spell of the school the old book knows: its own, and what the Mage Tower has taught since, `grantSpells` on the load)
+      for (const id of stored.spellbook.owned.filter((x) => steel.includes(x))) assert.ok(t.nodes[id], `${save.name}: ${id} is learnt`);
+      for (const id of steel) assert.equal(!!t.nodes[id], id === steel[0] || id === steel[1] || m.spellbook.owned.includes(id), `${save.name}: ${id}`);
+      for (const [id, r] of Object.entries(stored.spellbook.ranks ?? {})) if (r >= 3 && steel.includes(id as SpellId)) assert.equal(t.nodes[id as SpellId]!.e, true, `${save.name}: ${id} keeps its Enhancement`);
+    }
+    assert.ok(pointsHeld(m) >= heldBefore, `${save.name}: no point taken (${pointsHeld(m)} held, ${heldBefore} before)`);
+    // (nothing owed for what the save brought; what was bought with a point is still spent)
+    assert.equal(pointsSpent(t, ST), save.owed, `${save.name}: the points spent are the points bought`);
+    assert.ok(pointsHeld(m) - pointsSpent(t, ST) >= 0, `${save.name}: the points to spend are never below nothing`);
+    assert.equal(pointsFree(m, ST), pointsHeld(m) - save.owed);
+    // (a second load changes nothing)
+    const again = reload(m);
+    assert.equal(canon(again), canon(m), `${save.name}: a second load changes nothing`);
+    const third = reload(again);
+    assert.equal(canon(third), canon(m), `${save.name}: nor a third`);
+    // (the next level's point is one to spend, and is spent)
+    const free = pointsFree(m, ST);
+    const level = kingLevel(m);
+    gainKingXp(m, KING_AT[level + 1] - m.king!.xp);
+    assert.equal(kingLevel(m), level + 1);
+    assert.equal(pointsFree(m, ST), free + 1, `${save.name}: the next level gives a point to spend`);
+    assert.equal(rankBlock(m, ST, 'shield'), null, `${save.name}: and it can be spent`);
+    assert.ok(rankUp(m, ST, 'shield'));
+    assert.equal(pointsFree(m, ST), free);
+  }
+});
+
+test('FIX-PAID 2: under the old rule the same saves\' next levels gave nothing: the debt this heals, in numbers', () => {
+  // (the second save: nine points counted against seven held; levels 6 and 7 would both have been swallowed)
+  const stored = OLD_SAVES[1].make();
+  const debt = oldSpent(stored.king!.trees![ST]!, ST) - pointsHeld(stored);
+  assert.equal(debt, 2);
+  const m = reload(stored);
+  assert.equal(pointsFree(m, ST), 7, 'all seven of its points are its to spend now');
+  // (the third: eleven counted against fifteen held left four; the six truly bought leave nine)
+  const third = OLD_SAVES[2].make();
+  assert.equal(pointsHeld(third) - oldSpent(third.king!.trees![ST]!, ST), 4);
+  assert.equal(pointsFree(reload(third), ST), 9);
+});
+
+test('FIX-PAID 2: a tree bought with points is given nothing by the healing, and a debt nothing explains is forgiven', () => {
+  // (a save that never had old spells: every spell learnt on the King page had its moment, and the tower has put them in the old book)
+  const honest = oldSave(14);
+  honest.spellbook = { owned: ['heal', 'meteor', 'haste', ...steel], equipped: [], school: ST };
+  honest.king = { ...honest.king!, converted: true, shown: ['rally', 'spearThrow'], trees: { [ST]: { nodes: { [steel[0]]: { r: 1 }, shield: { r: 2 }, rally: { r: 2, e: true }, spearThrow: { r: 1 } }, passives: {}, slots: [] } } };
+  const h = reload(honest);
+  assert.equal(pointsSpent(treeOf(h, ST), ST), 5, 'two spells learnt, two ranks and an Enhancement: five points, still spent');
+  // (a save in debt whose old book no longer says why: nothing can be marked free, so the debt itself is forgiven)
+  const lost = OLD_SAVES[1].make();
+  lost.castle.mageTower = 0;
+  lost.spellbook = { owned: ['heal', 'meteor', 'haste'], equipped: [], school: ST };
+  const before = holds(lost.king!.trees![ST]!);
+  const l = reload(lost);
+  assert.equal(holds(treeOf(l, ST)), before, 'everything kept');
+  assert.equal(pointsHeld(l) - pointsSpent(treeOf(l, ST), ST), 0, 'the debt forgiven: nothing owed');
+  gainKingXp(l, KING_AT[kingLevel(l) + 1] - l.king!.xp);
+  assert.equal(pointsFree(l, ST), 1, 'and the next level\'s point is one to spend');
+  assert.equal(canon(reload(l)), canon(l), 'once');
+});
+
+test('FIX-PAID 2: what an old save brought free stays through a respec and cannot be sold back for a point', () => {
+  const m = reload(OLD_SAVES[0].make());
+  const t = () => treeOf(m, ST);
+  const brought = Object.keys(t().nodes).sort();
+  m.crowns = 1_000_000;
+  // (points bought on top of the free spells come back; the free spells stay)
+  assert.ok(rankUp(m, ST, 'rally') && rankUp(m, ST, 'bulwark') && passiveUp(m, ST, PASSIVES[ST]![0].id));
+  assert.equal(pointsSpent(t(), ST), 3);
+  const held = pointsHeld(m);
+  for (const week of ['w1', 'w1']) {
+    assert.ok(respec(m, ST, week));
+    assert.deepEqual(Object.keys(t().nodes).sort(), brought, 'a reset keeps every spell the save brought');
+    assert.equal(t().nodes.rally!.e, true, 'and the Enhancement that came with it');
+    assert.equal(pointsFree(m, ST), held, 'every point back');
+    assert.ok(rankUp(m, ST, 'rally'));
+  }
+  // (a rank bought on a free spell goes back for its point; the spell and its free Enhancement do not: no point was paid for them)
+  const crowns = m.crowns;
+  assert.ok(refund(m, ST, { spell: 'rally' }));
+  assert.equal(crowns - m.crowns, refundCost(m));
+  assert.equal(refund(m, ST, { spell: 'rally' }), false, 'nothing more to give back');
+  assert.deepEqual([t().nodes.rally!.r, t().nodes.rally!.e], [1, true]);
+  assert.equal(pointsFree(m, ST), held);
+});
+
+/* ------------------------------------------------------------------ Gilded Bones */
+
+const DEATH: SchoolId = 'gilded_necromancer';
+
+test('FIX-PAID 2: Gilded Bones has a line of its own, and what it grows is the dead raised and the wolves called, however the spell is played', () => {
+  const bones = PASSIVES[DEATH]!.find((p) => p.id === RISEN_PASSIVE)!;
+  assert.equal(bones.name, 'Gilded Bones');
+  assert.match(passiveWords(bones), /dead you raise.*wolves you call.*5% stronger a rank/);
+  for (const school of SCHOOL_IDS) for (const p of PASSIVES[school]!.filter((x) => x.kind === 'ward' && x.id !== RISEN_PASSIVE)) assert.equal(passiveWords(p), 'heals and shields 5% stronger a rank', p.name);
+  // (bought on the page, carried to the fight: each spell of the school, plain and with each of its three passives)
+  const m = flush();
+  for (const id of SCHOOLS[DEATH].spells) if (!treeOf(m, DEATH).nodes[id]) learn(m, DEATH, id);
+  for (const id of SCHOOLS[DEATH].spells) while (pointsSpent(treeOf(m, DEATH), DEATH) < bones.need && rankUp(m, DEATH, id));
+  const none = kingFxOf(m, DEATH);
+  for (let r = 1; r <= PASSIVE_RANKS; r++) assert.ok(passiveUp(m, DEATH, bones.id));
+  const full = kingFxOf(m, DEATH);
+  assert.equal(Math.round(full.mods.ward * 100), 15);
+  const raisers = new Set<string>();
+  for (const id of SCHOOLS[DEATH].spells) {
+    for (const n of [0, 1, 2, 3] as const) {
+      if (n && !SPELL_PASSIVES[id]) continue;
+      const pass = n ? { [id]: n as PassiveN } : {};
+      const was = raised(id, { ...none, pass });
+      const now = raised(id, { ...full, pass });
+      assert.equal(now.length, was.length, `${id}:${n} raises as many`);
+      was.forEach((w, i) => {
+        raisers.add(id);
+        assert.ok(Math.abs(now[i].hp / w.hp - 1.15) < 0.01, `${id}:${n}: its ${w.def} has ${now[i].hp} health with three ranks, ${w.hp} with none`);
+        assert.ok(Math.abs(now[i].atk / w.atk - 1.15) < 1e-9, `${id}:${n}: its ${w.def} strikes 15% harder`);
+      });
+    }
+  }
+  assert.deepEqual([...raisers].sort(), ['armyOfDead', 'raisedead', 'wolves'], 'the spells that raise or call');
+  // (Resurrect is not its to grow: a hero rises with the share of health its card says)
+  const up = (fx: KingFx) => {
+    const b = still(fx);
+    assert.ok(castSpell(b, 'resurrect', 4, 10));
+    return b.units.find((x) => x.u === 4 && x.v === 10)!.hp;
+  };
+  assert.equal(up(full), up(none), 'Resurrect lifts a hero with the same health');
+});
+
+/* ------------------------------------------------------------------ the free third cast */
+
+test('FIX-PAID 2: the free third spell asks for no mana in hand: with an empty bar it is cast, and the casts before and after it are not', () => {
+  for (const school of SCHOOL_IDS) {
+    const k = KEYS[school]!.find((x) => x.mods.thirdFree)!;
+    assert.ok(k, `${school} has the Key Passive`);
+    const fx: KingFx = { ranks: {}, enh: {}, mods: { ...noMods(), thirdFree: true } };
+    const paid = SCHOOLS[school].spells.filter((id) => !SPELLS[id].basic && SPELLS[id].cost > 0 && measure(id, { ranks: {}, enh: {}, mods: noMods() }).cast).slice(0, 3);
+    const basic = SCHOOLS[school].spells.find((id) => SPELLS[id].basic)!;
+    assert.equal(paid.length, 3);
+    const b = still(fx);
+    const fresh = (id: SpellId) => void (b.spells.ready[id] = 0);
+    // (the first two are paid for: refused a hair short, cast with the mana, which is taken)
+    for (const id of paid.slice(0, 2)) {
+      fresh(id);
+      b.spells.mana = SPELLS[id].cost - 0.01;
+      assert.equal(costOf(b, id), SPELLS[id].cost);
+      assert.equal(canAfford(b, id), false, `${k.name}: ${id} needs its mana`);
+      assert.equal(castSpell(b, id, ...TILE(id)), false);
+      b.spells.mana = SPELLS[id].cost;
+      assert.ok(castSpell(b, id, ...TILE(id)));
+      assert.equal(b.spells.mana, 0);
+      // (a Basic between them is not counted, and with nothing to pay for it is cast as ever)
+      fresh(basic);
+      b.spells.mana = SPELLS[basic].cost;
+      castSpell(b, basic, 3, 6);
+      b.spells.mana = 0;
+    }
+    // (the third: free, and so castable from an empty bar; every paid spell reads as free on its button)
+    for (const id of paid) {
+      fresh(id);
+      assert.equal(costOf(b, id), 0, `${k.name}: ${id} would cost nothing`);
+      assert.ok(canAfford(b, id), `${k.name}: ${id} can be cast with no mana`);
+    }
+    assert.ok(costOf(b, basic) === SPELLS[basic].cost, 'a Basic is never the free one');
+    assert.ok(castSpell(b, paid[2], ...TILE(paid[2])), `${k.name}: the third paid spell is cast from an empty bar`);
+    assert.equal(b.spells.mana, 0, 'and takes nothing');
+    // (the fourth is paid for again)
+    fresh(paid[0]);
+    assert.equal(costOf(b, paid[0]), SPELLS[paid[0]].cost);
+    assert.equal(canAfford(b, paid[0]), false);
+    assert.equal(castSpell(b, paid[0], ...TILE(paid[0])), false, `${k.name}: the fourth needs its mana`);
+    // (without the Key Passive nothing is ever free)
+    const plain = still({ ranks: {}, enh: {}, mods: noMods() });
+    for (let i = 0; i < 4; i++) {
+      plain.spells.ready[paid[0]] = 0;
+      plain.spells.mana = 0;
+      assert.equal(canAfford(plain, paid[0]), false);
+      plain.spells.mana = MANA_MAX;
+      assert.ok(castSpell(plain, paid[0], ...TILE(paid[0])));
+      assert.equal(MANA_MAX - plain.spells.mana, SPELLS[paid[0]].cost);
+    }
+  }
+});
+
+/* ------------------------------------------------------------------ the respec's price */
+
+test('FIX-PAID 2: a respec costs the lesser of the whole reset\'s price and the Point backs for what is spent, and charges what it says', () => {
+  for (const level of [FREE_RESPEC_BELOW, 12, 20, KING_CAP]) {
+    for (const want of [0, 1, 3, 9, 10, 11, 25]) {
+      const school: SchoolId = 'sun_viper';
+      const m = crowned(level);
+      m.king!.bonus = 99;
+      // (the week's free reset used, so the next has a price)
+      rankUp(m, school, SCHOOLS[school].spells[0]);
+      assert.ok(respec(m, school, WEEK));
+      const order = [...SCHOOLS[school].spells, ...SCHOOLS[school].spells];
+      for (const id of order) while (pointsSpent(treeOf(m, school), school) < want && (learn(m, school, id) || rankUp(m, school, id) || enhance(m, school, id)));
+      for (const p of PASSIVES[school]!) while (pointsSpent(treeOf(m, school), school) < want && passiveUp(m, school, p.id));
+      const spent = pointsSpent(treeOf(m, school), school);
+      if (spent < want) continue;
+      const what = `level ${level}, ${spent} spent`;
+      const cost = respecCost(m, WEEK, school);
+      const whole = 10 * refundCost(m);
+      assert.equal(cost, Math.min(whole, spent * refundCost(m)), `${what}: the lesser of the two prices`);
+      // (giving the same points back one press at a time, on a copy of the save: never cheaper than the reset)
+      const copy = structuredClone(m);
+      const t = treeOf(copy, school);
+      let presses = 0;
+      for (let guard = 0; guard < 200 && pointsSpent(t, school) > 0; guard++) {
+        const before = copy.crowns;
+        const done: boolean = (!!t.key && refund(copy, school, { key: true })) || Object.keys(t.passives).some((pid) => refund(copy, school, { passive: pid })) || [...SCHOOLS[school].spells].reverse().some((id) => refund(copy, school, { spell: id }));
+        assert.ok(done, `${what}: a point can be given back`);
+        assert.equal(before - copy.crowns, refundCost(m));
+        presses++;
+      }
+      assert.equal(presses, spent, `${what}: a press a point`);
+      assert.ok(cost <= m.crowns - copy.crowns, `${what}: the reset (${cost}) is never dearer than its Point backs (${m.crowns - copy.crowns})`);
+      // (and the reset takes exactly what it said)
+      const crowns = m.crowns;
+      const held = pointsHeld(m);
+      assert.ok(respec(m, school, WEEK));
+      assert.equal(crowns - m.crowns, cost, `${what}: the crowns named`);
+      assert.equal(pointsFree(m, school), held);
+      // (too poor by a crown: nothing happens)
+      if (cost > 0) {
+        const poor = crowned(level, 0);
+        poor.king = structuredClone(copy.king);
+        poor.king!.trees = structuredClone(copy.king!.trees);
+        rankUp(poor, school, SCHOOLS[school].spells[0]);
+        poor.king!.freeWeek = WEEK;
+        poor.crowns = respecCost(poor, WEEK, school) - 1;
+        assert.equal(respec(poor, school, WEEK), false);
+      }
+    }
+  }
+  // (the numbers of round one's example: king level 12, three points spent: 720 crowns, where it was 2,400)
+  const m = crowned(12);
+  m.king!.freeWeek = WEEK;
+  const school: SchoolId = 'iron_stag';
+  for (let i = 0; i < 3; i++) assert.ok(rankUp(m, school, 'shield'));
+  assert.equal(respecCost(m, WEEK, school), 720);
+});
+
+/* ------------------------------------------------------------------ a shield never takes the place of a larger one */
+
+/** Every way the king lays a shield: each spell plain and by each of its three passives, with and without its Enhancement. */
+const SHIELD_CASTS: { id: SpellId; fx: KingFx; what: string }[] = SPELL_IDS.flatMap((id) =>
+  ([0, 1, 2, 3] as const).filter((n) => !n || SPELL_PASSIVES[id]).flatMap((n) => [false, true].map((enh) => ({ id, fx: { ...fxOf(id, 1, enh), pass: n ? { [id]: n as PassiveN } : {} }, what: `${id}${n ? `:${n}` : ''}${enh ? ' enhanced' : ''}` }))),
+);
+
+test('FIX-PAID 2: a shield of the king\'s never takes the place of a larger one, and still takes the place of a smaller or a spent one', () => {
+  // (the heroes standing as the cast is made; the arena is built the same each time, so a hero has the same id in each)
+  const heroesOf = (b: Battle) => b.units.filter((x) => x.side === 'hero' && x.alive && !defOf(x).summon);
+  const BIG = 1_000_000;
+  let layers = 0;
+  for (const c of SHIELD_CASTS) {
+    // (what the cast lays on a hero with no shield)
+    const bare0 = still(c.fx);
+    const stood = heroesOf(bare0);
+    if (!castSpell(bare0, c.id, ...TILE(c.id))) continue;
+    const laid = new Map(stood.map((x) => [x.id, x.shield?.hp ?? 0]));
+    if (![...laid.values()].some((n) => n > 0)) continue;
+    layers++;
+    // (under a larger shield with time left: kept whole, with its own time)
+    const big = still(c.fx);
+    const bigs = heroesOf(big);
+    for (const x of bigs) x.shield = { hp: BIG, until: big.t + 60_000 };
+    assert.ok(castSpell(big, c.id, ...TILE(c.id)), c.what);
+    for (const x of bigs) assert.deepEqual(x.shield, { hp: BIG, until: big.t + 60_000 }, `${c.what}: the larger shield stays`);
+    // (under a smaller one: the new shield is laid as on a bare hero)
+    const small = still(c.fx);
+    const smalls = heroesOf(small);
+    for (const x of smalls) x.shield = { hp: 1, until: small.t + 60_000 };
+    assert.ok(castSpell(small, c.id, ...TILE(c.id)));
+    for (const x of smalls) assert.equal(x.shield!.hp, laid.get(x.id) || 1, `${c.what}: the smaller shield gives way`);
+    // (under a larger one whose time is up: it is gone, so the new one is laid)
+    const spent = still(c.fx);
+    const spents = heroesOf(spent);
+    for (const x of spents) x.shield = { hp: BIG, until: spent.t };
+    assert.ok(castSpell(spent, c.id, ...TILE(c.id)));
+    for (const x of spents) if (laid.get(x.id)) assert.equal(x.shield!.hp, laid.get(x.id), `${c.what}: a spent shield gives way`);
+  }
+  assert.ok(layers >= 10, `the casts that lay a shield were found (${layers})`);
+  // (Stand Fast, the Iron Stag's Decree, the same)
+  for (const worn of [BIG, 1]) {
+    const b = still({ ranks: {}, enh: {}, mods: noMods() });
+    armDecree(b, 'standFast');
+    b.spells.decree!.fill = DECREE_FULL;
+    for (const x of heroesOf(b)) x.shield = { hp: worn, until: b.t + 60_000 };
+    assert.ok(castDecree(b));
+    for (const x of heroesOf(b)) assert.equal(x.shield!.hp, worn === BIG ? BIG : Math.round(x.maxHp * 0.4), `Stand Fast over a shield of ${worn}`);
+  }
 });

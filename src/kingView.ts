@@ -402,7 +402,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     const s = school();
     foot.replaceChildren();
     const spent = pointsSpent(treeOf(m, s.id), s.id);
-    const cost = respecCost(m, host.week());
+    const cost = respecCost(m, host.week(), s.id);
     const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${commas(cost)} crowns` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
     // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
