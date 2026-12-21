@@ -64,7 +64,14 @@ await page.waitForSelector('#titleBeat .omPrimary, #kingPick .kpKing', { timeout
 if (await page.$('#titleBeat')) {
   await shot('title card', await page.evaluate(() => document.querySelector('#titleBeat')?.innerText ?? ''));
   await p.tap(...(await mid('#titleBeat .omPrimary')));
-  await page.waitForFunction(() => !!document.querySelector('#kingPick .kpKing'), null, { timeout: 30000 });
+  // (FIX-FIRST-HOUR: the intro film plays after Begin, once a save; FILM=watch sits through it, else its Skip is tapped)
+  await page.waitForSelector('#filmHost .efSkip, #kingPick .kpKing', { timeout: 30000 });
+  if (await page.$('#filmHost .efSkip')) {
+    await p.wait(1500);
+    await shot('the intro film', '');
+    if (process.env.FILM !== 'watch') await p.tap(...(await mid('#filmHost .efSkip')));
+  }
+  await page.waitForFunction(() => !!document.querySelector('#kingPick .kpKing'), null, { timeout: 90000 });
   await p.wait(800);
 }
 await shot('first screen: choose your king', await page.evaluate(() => document.querySelector('#kingPick')?.innerText ?? ''));
@@ -101,6 +108,7 @@ let adds = 0;
 const claims = {};
 const gates = {};
 let lastMetric = '';
+let looks = 0;
 const metrics = [];
 // (FIRST-HOUR-3: a call to a building tried again on later visits, up to three times each)
 while (Date.now() - t0 < LIMIT) {
@@ -170,6 +178,8 @@ while (Date.now() - t0 < LIMIT) {
     return { kind: 'play', phase, status, fight: btn('fight'), hire: vis(hire) && !hire.disabled && gold >= cost ? mid(hire) : null, auto: btn('auto'), speed: btn('speed'), speedOn: document.getElementById('speed')?.dataset.speed, ready, spell, nodes, decree, bench, fanOpen: document.getElementById('spellFan')?.classList.contains('open') };
   });
 
+  // (FIX-FIRST-HOUR: NOW=1 keeps a picture of the screen as it is, _now.jpg, and a line of what the walk sees, every twentieth look)
+  if (process.env.NOW && ++looks % 20 === 0) { await page.screenshot({ path: `${OUT}/_now.jpg`, type: 'jpeg', quality: 60 }); console.log(`  now ${clock()}: ${s.kind} ${s.phase ?? ''} ${s.status ?? ''} ${s.title ?? ''}`); }
   if (s.kind === 'coach') {
     await once(`coach:${s.title}`, `coach: ${s.title}`, s.words);
     // (the spell's mark, as its line says: the spell button, then a spell, then a tile)

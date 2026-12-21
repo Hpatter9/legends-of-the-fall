@@ -230,7 +230,7 @@ import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
 import { showKingMoment } from './kingMoment';
 import { levelMoment } from './kingMomentRules';
-import { kingShown } from './kingFieldRules';
+import { kingCover, kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -304,7 +304,7 @@ import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
 import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
-import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
+import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 import { openDecreeCard } from './decreeCard';
@@ -4051,6 +4051,13 @@ class Game {
     const k = this.world.scale.x;
     // (not a tile behind a hero standing: a finger let go over a hero's body is a drop on that hero)
     const bodies = b.units.filter((u) => u.side === 'hero' && u.alive).map((u) => this.spriteBox(u.id)).filter((x): x is Box => !!x);
+    // (FIX-FIRST-HOUR: nor one behind the king, who stands nearer the eye than the heroes' rows: the first hero a new player set went
+    //  where the hand showed and was hidden behind the king)
+    if (this.kingField.root.visible) {
+      const feet = this.kingField.feet();
+      const c = kingCover(feet.x, feet.y);
+      bodies.push({ x: this.world.x + c.x * k, y: this.world.y + c.y * k, w: c.w * k, h: c.h * k });
+    }
     const hidden = (x: number, y: number) => bodies.some((r) => x > r.x - 14 && x < r.x + r.w + 14 && y > r.y - 14 && y < r.y + r.h + 30);
     let best: { x: number; y: number; d: number } | null = null;
     for (let v = 0; v < b.board.d; v++)
@@ -4143,11 +4150,18 @@ class Game {
     if (document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
     // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
+    // (FIX-FIRST-HOUR: while the guided run's marks still hold the deploy screen the card waits (`runeCardWaits`): it says "drag it onto a
+    //  hero", and the marks' dim covered the rune and took every drag until the wave was fought. It comes as the last mark is done)
+    const runeWaits = runeCardWaits(this.meta.firstSteps, !!this.meta.runeMet, this.run.runes?.bag.length ?? 0);
     if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
-      this.meta.runeMet = true;
-      saveMeta(this.meta);
       tips.cover(['runes']);
+      if (!runeWaits) {
+        this.meta.runeMet = true;
+        saveMeta(this.meta);
+      }
     }
+    // (the screen is asked again while the rune's card waits; any other card due is told now)
+    if (runeWaits) this.deployTipsFor = null;
     const ids = dueAtDeploy(this.meta);
     const next = (i: number): void => {
       if (i >= ids.length) return;

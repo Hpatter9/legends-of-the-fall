@@ -405,6 +405,11 @@ export const COVERED_TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'summon
 export const coachOn = (fs: FirstSteps | undefined): fs is FirstSteps => !!fs && !fs.off;
 
 /** Whether the guided run's steps are still to come (not every one done, and its run not ended). */
+/** FIX-FIRST-HOUR: the first rune's card ("drag it onto a hero") waits while the guided run still has marks to show: a mark dims the deploy
+ *  screen and takes every touch but its own, so the rune could not be dragged until the marks were done (a wave later). `met`: the card
+ *  has been told (`Meta.runeMet`); `runes`: the runes floating over the bar. */
+export const runeCardWaits = (fs: FirstSteps | undefined, met: boolean, runes: number): boolean => !met && runes > 0 && runPartOn(fs);
+
 export const runPartOn = (fs: FirstSteps | undefined): boolean => coachOn(fs) && !fs.ran && RUN_ORDER.some((id) => !fs.done.includes(id));
 
 /** Whether a step is open to the save's tutorial now: its part's time has come and it is not done. */
