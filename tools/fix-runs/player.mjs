@@ -90,6 +90,46 @@ const pokes = (p) => p.page.evaluate(() => {
   };
 });
 
+/** What is drawn against what is fought: every fighter of the battle has its sprite on the board, shown, at a real place and size; in a
+ *  fight every hero of the player's has its row; nothing drawn for a fighter the battle no longer holds. */
+const drawn = (p) => p.page.evaluate(() => {
+  const g = window.__game;
+  const b = g.b;
+  if (!b || !g.sprites || g.homeUp) return [];
+  const bad = [];
+  // (a boss waits unseen for its entrance: not a fighter missing)
+  const entrance = !!g.intro;
+  // (a deploy at rest: a hero of the player's whose middle lies under a button of the HUD cannot be seen or picked up)
+  if (b.phase === 'deploy' && !entrance && Math.abs((g.zoom ?? 1) - (g.tzoom ?? 1)) < 0.01) {
+    const covers = ['formBtn', 'tacticBtn', 'top', 'relicSeal'].map((id) => [id, document.getElementById(id)]).filter(([, e]) => e && !e.hidden && e.getBoundingClientRect().width > 0).map(([id, e]) => [id, e.getBoundingClientRect()]);
+    for (const u of b.units) {
+      if (u.side !== 'hero' || !u.alive) continue;
+      const box = g.spriteBox?.(u.id);
+      if (!box) continue;
+      const x = box.x + box.w / 2;
+      const y = box.y + box.h / 2;
+      for (const [id, r] of covers) if (x > r.left && x < r.right && y > r.top && y < r.bottom) bad.push(`COVERED a placed hero stands under #${id} at the deploy's own framing`);
+      if (x < 0 || x > innerWidth || y < 0) bad.push('COVERED a placed hero stands off the screen at the deploy\'s own framing');
+    }
+  }
+  for (const u of b.units) {
+    const s = g.sprites.get(u.id);
+    if (!s) { bad.push(`no sprite for ${u.side} ${u.def} (alive ${u.alive})`); continue; }
+    const r = s.root;
+    if (r.destroyed || !r.parent) { bad.push(`${u.def}'s sprite is off the stage`); continue; }
+    if (u.alive && u.u >= 0 && (!r.visible || !(r.alpha > 0.05)) && !u.hidden && !u.stealth && b.phase === 'deploy' && !entrance) bad.push(`${u.side} ${u.def} is alive and not shown (visible ${r.visible}, alpha ${r.alpha})`);
+    if (!Number.isFinite(r.x) || !Number.isFinite(r.y) || !Number.isFinite(r.scale.x) || r.scale.x === 0) bad.push(`${u.def}'s sprite has no real place or size (${r.x}, ${r.y}, x${r.scale.x})`);
+    if (u.alive && u.u >= 0 && b.phase === 'deploy' && !entrance) { const box = g.spriteBox?.(u.id); if (!box || !(box.w > 4) || !(box.h > 4)) bad.push(`${u.side} ${u.def} has no box on the screen in a deploy (${JSON.stringify(box)})`); }
+  }
+  for (const id of g.sprites.keys()) if (!b.units.some((u) => u.id === id)) bad.push(`a sprite for a fighter that is gone (${id})`);
+  if (b.phase === 'fight') {
+    const mine = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && u.tag !== undefined).length;
+    const rows = document.querySelectorAll('#fightHud .fhRow, .fhRow').length;
+    if (rows && mine && rows < mine && g.hud?.picked == null) bad.push(`${mine} heroes fight and the fight HUD has ${rows} rows`);
+  }
+  return bad;
+});
+
 const tap = async (p, at) => { await p.page.touchscreen.tap(at[0], at[1]); await p.page.waitForTimeout(40); };
 
 /** Compare the run kept on the device with the page's, once a wave has settled. */
@@ -128,6 +168,17 @@ export async function play(p, opts = {}) {
     if (s.veilIds.length > 1) {
       const key = s.veilIds.join(' + ');
       if (!diary.stacks?.includes(key)) { (diary.stacks ??= []).push(key); note('stack', key, { at: `${s.mode} stage ${s.stage}` }); await shot(`stack-${diary.stacks.length}`); }
+    }
+    if ((s.kind === 'fight' || s.kind === 'deploy') && !s.move && step % 2 === 0) {
+      for (const w of await drawn(p)) {
+        const key = w.replace(/\d+/g, 'N');
+        // (a hero under a button: counted, by the wave, not flagged each time)
+        if (w.startsWith('COVERED')) { ((diary.covered ??= {})[w] ??= new Set()).add(s.stage); if (!diary.coveredShot) { diary.coveredShot = true; await shot('covered'); } continue; }
+        if ((diary.drawnSeen ??= []).includes(key)) continue;
+        diary.drawnSeen.push(key);
+        note('drawn', w, { at: `${s.mode} stage ${s.stage} ${s.kind} t ${s.t}` });
+        await shot(`drawn-${diary.problems.length}`);
+      }
     }
     const stop = await opts.onLook?.(s, diary);
     if (stop === 'stop') return { diary, state: s, why: 'hook' };
