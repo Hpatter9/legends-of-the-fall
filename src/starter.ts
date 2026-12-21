@@ -109,7 +109,7 @@ export function chooseStarter(meta: Meta): Promise<void> {
     list.classList.add('stThree');
     menu.root.classList.add('stThreeSheet');
   }
-  const { primary: go } = menuFoot(menu, { primary: { label: 'Choose a pack', disabled: true, onClick: () => undefined } });
+  const { primary: go } = menuFoot(menu, { primary: { label: 'Choose a band', disabled: true, onClick: () => undefined } });
   go!.classList.add('stGo');
   const cards = packs.map((pack, i) => {
     // (a fixed pack is named, with its line and chips; an old save's seeded pack is just numbered)
@@ -160,7 +160,7 @@ export function chooseStarter(meta: Meta): Promise<void> {
         c.setAttribute('aria-pressed', String(n === i));
       });
       go!.disabled = false;
-      go!.textContent = 'Start with this pack';
+      go!.textContent = 'Start with this band';
       // (no hello bubble here: the director's rule, a bubble never lies over a hero's row on a list, and a pack is all hero rows)
     });
     return card;
