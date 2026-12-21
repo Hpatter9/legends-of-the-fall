@@ -93,6 +93,7 @@
 // (FIX-RULES, docs/notes/fix-rules.md, re-recorded from the tests' own output every scenario with the Gorgon, the Falconer or the Shambler in it:
 // the Gorgon's base health went from 205 to 226, the Falconer's from 174 to 168 and the Shambler's ultimate fills at 0.97 for 1.04, to keep
 // the roster within its band once the Yokai's slip and a weakening's end were put right. Every scenario passed before those three numbers moved.)
+import { MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { identityHashes } from '../tools/spells/identity';
@@ -126,6 +127,9 @@ ARMY_WEAKNESS.on = false;
 // (RUNE-FLOOR: nor did a wave drop a rune at least and a boss two, `runGear.ts`: off here, as the greedy player wears what it finds, so more
 //  runes make its later waves other fights (`army` and `calamity` move with it on). The floor is held by its own test, `rune-floor`.)
 RUNE_FLOOR.on = false;
+// (FIX-PAID 2: nor was every quickening of a hero's step counted whole, `MOVE_EVEN` in `battle.ts`: off here, so a hasted or fleet-footed
+//  hero steps on the tick as it did and every fight plays as recorded. The rule is held by its own test, `fix-paid-moves`.)
+MOVE_EVEN.on = false;
 
 // (ONE-OF-EACH, the owner's rule of one unit of a hero on the field, docs/notes/one-of-each.md, re-recorded `army` and `daily`: the greedy player
 // fields one of each kind, where it fielded two of a kind before; `daily` again for its foes' new start, `DAILY_START` 0.565; every other

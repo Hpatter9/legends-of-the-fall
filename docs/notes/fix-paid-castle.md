@@ -29,7 +29,7 @@ Last Rites (Chapel 3), and the two leftover Chapel readers (`tellSlots` / `slotW
 | Last Rites (Chapel 3) | 1000 | - | Known, not mine | - | - |
 | Watchtower 1, 2 | 120, 350 | - | Known, not mine | - | - |
 | Far Sight (Watchtower 3) | 800 | "The card after each wave names the next wave's foes" | Read only: `farSightLine` does it. It also sends every chosen army march by the army's first land (`defaultPicks`), which no card says. The Watchtower is another branch's: noted, not touched | A | Line yes; see "Noticed" |
-| Mentors' Lodge 1 to 4 | 600, 1200, 2000, 3000 | "one mentor seat a level, one for each calling" | With heroes of level 60 in all four callings, exactly 0, 1, 2, 3, 4 can retire at levels 0 to 4 | the save | Seats yes. The mentor's perk reaches army runs only: owner's call, below |
+| Mentors' Lodge 1 to 4 | 600, 1200, 2000, 3000 | "one mentor seat a level, one for each calling" | With heroes of level 60 in all four callings, exactly 0, 1, 2, 3, 4 can retire at levels 0 to 4 | the save | Seats yes. The mentor's perk reaches every run since round two |
 | Rookery | free | "Send ravens to call new heroes" | `featureOpen('summoning')` only once it stands | - | Yes |
 | Hall of Heroes | 50 | "every hero owned lends the roster its strength" | `featureOpen('heroes')`; `hall.ts` lends nothing before it | - | Yes (the Hall's own numbers are another area) |
 | Eidolon Shrine | 400 | "Where the Eidolons are bound" | `featureOpen('eidolons')`; no chain offered before it | - | Yes |
@@ -62,12 +62,8 @@ scaled to the heroes' own power, not the castle's). A: keep it, and the cards no
 `dailyScale` would then have to answer the castle too or a full castle (+42% health, +35% attack) makes it trivial, and
 `npm run daily-rate` re-run. Recommendation: A.
 
-**The Mentors' Lodge's perk reaches army runs only.** `main.ts` takes the run's snapshot of the perks (`legacySnapshot`) only when
-`run.mode.kind === 'army'`; the hero's sheet says "apprentices +2% attack" with no place named, and talents (which the rule was
-written to follow) count in every run now. The seats cost 600 to 3,000 crowns. A: take the snapshot for the road, quest battles and
-the Muster too (one condition; +2 to +8% for apprentices there, so `node tools/long-road/reach.mjs` re-run). B: leave the rule and
-add "in army runs" to `perkLine` and the Lodge's card. Recommendation: A for the road and the Muster, B's words if quest battles are
-to stay as tuned.
+**The Mentors' Lodge's perk.** Decided and built in round two: it counts in every run (`takeLegacy`; `docs/notes/fix-paid-hall.md`,
+5, with the road measured again).
 
 **The Library's study.** A book takes whole fights, rounded up, so 8% a level is lost to the rounding at the low levels (a Common
 book: 5, 5, 5, 4, 4, 3 fights). A: keep, with the words now "up to" (done). B: round to the nearest fight instead of up (Common 5,
@@ -83,10 +79,11 @@ its reload). Recommendation: A unless the day-long levels are felt as a wall; it
 - **Far Sight (Watchtower 3)** makes `defaultPicks` take "the first road", so every army march a player starts is fought on the
   army's first land, where without it the land is drawn by the run's seed from the army's lands. No card says so, and nothing lets
   the player choose. It belongs with the Watchtower's other two levels.
-- **The hero's live stats** (`main.ts` `xpOf`) show "this fight's XP" by `fightXp(this.b)` with no rate, so with a Library, or on a
-  harder tier, the number shown mid-fight is lower than what is paid at the end.
-- **Other things that quicken a step** (a rune's or relic's move speed, haste) divide the same ms and meet the same tick, so small
-  ones are lost the way the Stable's were. Only the Stable is paid for in the castle; the rest is the runes' and Boons' area.
+- **The hero's live stats** showed "this fight's XP" with no rate. Built in round two: the panel and the settle ask one sum
+  (`src/sim/fightPay.ts`; `docs/notes/fix-paid-hall.md`, 6).
+- **Other things that quicken a step** are lost to the tick as the Stable's levels were. Counted in round two, source by source, and
+  the Stable's evening-out built for all of them behind `MOVE_EVEN`, which is off (the recorded fights move with it on):
+  `docs/notes/fix-paid-moves.md`.
 - The old spellbook's "school marks" (`spellRanks.ts`: one a Mage Tower level) are read only by a view nothing shows; no card
   promises them now.
 
@@ -107,5 +104,5 @@ Did not run:
   not looked at on the three phone sizes. The auto replay's Vigil is two lines in `main.ts`, read and type-checked, not played.
 - The Muster and a duel were not measured: the Nemesis War is off. By reading, the Muster starts through `newRun(seed, party,
   m.castle, ...)` and a duel through `startStage(run)`, so both take the castle as an army run does.
-- The Library's XP is multiplied in by the page (`main.ts`, `xpRate(this.meta.castle)`), which no test can import; the test holds
-  `fightXp` at the rate, and the line that passes it was read.
+- The Library's XP was multiplied in by the page in round one (`main.ts`), which no test can import. Since round two the sum is the
+  sim's (`paidXp`), and `test/fix-paid-hall.test.ts` holds a full Library's rate in the XP really paid in every kind of run.
