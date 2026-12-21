@@ -8,6 +8,7 @@
 import { loadMeta, UNREADABLE_KEY, type Meta } from './meta';
 import { RUN_KEY, SLOT_KEYS } from './run';
 import { STONES_KEY } from './roadStones';
+import { commas } from './numWords';
 
 const META_KEY = 'legends.meta';
 /** Where the copy the player chose to leave aside is marked (its length and a sum of its text), so they are asked once about each. */
@@ -112,4 +113,4 @@ export const ASIDE_WORDS = {
   failed: 'The phone would not let the game change the keeps over, so nothing was changed.',
 } as const;
 
-export const sumWords = (s: KeepSum): string => `${s.heroes} hero${s.heroes === 1 ? '' : 'es'}, ${s.crowns} crowns and ${s.waves} army wave${s.waves === 1 ? '' : 's'} won`;
+export const sumWords = (s: KeepSum): string => `${s.heroes} hero${s.heroes === 1 ? '' : 'es'}, ${commas(s.crowns)} crowns and ${s.waves} army wave${s.waves === 1 ? '' : 's'} won`;
