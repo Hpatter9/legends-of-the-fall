@@ -9,8 +9,16 @@ import { schoolOf } from './sim/schools';
 /** The tutorial's id, kept in `Meta.tutorials` once the first-time card has been shown (`tutorialRules.ts`). */
 export const DECREE_TUTORIAL = 'decree';
 
-/** Where the Decree is cast from: the crown in the spell fan (a fight). */
-export type DecreePlace = 'fan';
+/** Where the Decree is cast from: the crown in the spell fan (a fight), or, for a king with no spell to cast yet (a new save, before the
+ *  Mage Tower stands), the crown standing alone low on the right, where the spell button will be (`alone`: FIX-FIRST-HOUR; the card told a
+ *  new player in the first fight to look in a spell fan that was not there). */
+export type DecreePlace = 'fan' | 'alone';
+
+/** How it is cast, where the player is. */
+export const DECREE_CAST: Readonly<Record<DecreePlace, string>> = {
+  fan: 'When the crown in the spell fan glows gold, tap it to cast it.',
+  alone: 'When the crown low on the right glows gold, tap it to cast it.',
+};
 
 /** A ruler's Decree (its school's). */
 export const decreeOfRuler = (ruler: string | undefined): DecreeId => schoolOf(ruler).decree as DecreeId;
@@ -26,13 +34,13 @@ export function decreeLine(id: DecreeId): string {
 export const DECREE_WHY = 'Once a fight: best saved for a boss, or for a wave about to break you.';
 
 /** The card's lines: what it does, what it is, how it fills, how to cast it, and why. */
-export function decreeLines(id: DecreeId, _where: DecreePlace = 'fan'): string[] {
+export function decreeLines(id: DecreeId, where: DecreePlace = 'fan'): string[] {
   const d = DECREES[id];
   return [
     decreeLine(id),
     `It is your king's own great call, once a fight: no aim, it reaches every ${d.aim === 'foes' ? 'foe' : 'hero'} at once.`,
     'It fills from the mana that will not fit in the bar, from the mana your spells spend, and slowly by itself.',
-    'When the crown in the spell fan glows gold, tap it to cast it.',
+    DECREE_CAST[where],
     DECREE_WHY,
   ];
 }

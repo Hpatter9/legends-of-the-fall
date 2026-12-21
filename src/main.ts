@@ -91,7 +91,7 @@ import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
 import { autoMergeOpen, autoPlaceOpen, autoRunesOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
 import { spellSlots } from './sim/spellSlots';
 import { autoMerge, canMerge, merge, mergeMatches, mergeReady, type Merged } from './sim/merge';
-import { bodyBox, CARD_PAD, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
+import { bodyBox, CARD_PAD, fingerUnder, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
@@ -116,7 +116,7 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory } from './storyFilm';
@@ -196,7 +196,7 @@ import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
-import { aimPlan, type AimHow, type AimPlan } from './spellAimRules';
+import { aimHits, aimPlan, aimSide, type AimHow, type AimPlan } from './spellAimRules';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
@@ -232,7 +232,7 @@ import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
 import { showKingMoment } from './kingMoment';
 import { levelMoment } from './kingMomentRules';
-import { kingShown } from './kingFieldRules';
+import { kingCover, kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -306,7 +306,7 @@ import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
 import { autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
-import { coachOn, COVERED_TIPS, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
+import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
 import { bossFigure, foeFace } from './foeFace';
 import { GOOD_CASTS, GOOD_REACT } from './sim/autoCast';
 import { openDecreeCard } from './decreeCard';
@@ -2130,7 +2130,11 @@ class Game {
       return { menus, cardUp: this.cardUp(), coachUp: coach.showing };
     },
     show: (n, done) => {
-      if (n.kind === 'spells') return showSpellTier(n, () => this.home.openGate('spells'), done);
+      if (n.kind === 'spells') {
+        // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
+        const mine = spellsOfMine(n, new Set((this.meta.king?.owned ?? [settings().ruler]).flatMap((r) => schoolOf(r).spells)));
+        return mine ? showSpellTier(mine, () => this.home.openGate('spells'), done) : done();
+      }
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
@@ -3985,7 +3989,8 @@ class Game {
     }
     openDecreeCard(id, {
       first,
-      where: 'fan',
+      // (FIX-FIRST-HOUR: a king with no spell to cast yet has no fan: the crown stands alone)
+      where: this.fan.decreeOnly ? 'alone' : 'fan',
       onClose: () => {
         this.decreeCardUp = false;
         if (hold && this.paused === 'tips') this.resumeFight();
@@ -4064,6 +4069,21 @@ class Game {
         const y = Math.min(...boxes.map((b) => b.y));
         return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
       },
+      // (FIX-FIRST-HOUR: the fighters the spell in hand is for, or the first spell ready: the foes on the screen when it strikes foes)
+      aim: () => {
+        const b = this.b;
+        if (b.phase !== 'fight') return null;
+        const id = this.spell ?? kingCastList(this.meta, settings().ruler).find((s) => SPELLS[s].target !== 'all' && canAfford(b, s));
+        const foe = b.units.find((u) => u.side === 'foe' && u.alive);
+        if (!id || !foe) return null;
+        const side = aimSide(aimHits(b, id, foe.u, foe.v).map((u) => u.side));
+        const open = { top: $('top').getBoundingClientRect().bottom, foot: $('panel').getBoundingClientRect().top };
+        const boxes = b.units.filter((u) => u.side === side && u.alive).map((u) => this.coachBox(this.spriteBox(u.id))).filter((x): x is CoachBox => !!x && x.x + x.w > 0 && x.x < innerWidth && x.y > open.top && x.y + x.h < open.foot);
+        if (!boxes.length) return null;
+        const x = Math.max(0, Math.min(...boxes.map((r) => r.x)));
+        const y = Math.min(...boxes.map((r) => r.y));
+        return { x, y, w: Math.min(innerWidth, Math.max(...boxes.map((r) => r.x + r.w))) - x, h: Math.max(...boxes.map((r) => r.y + r.h)) - y };
+      },
       skipped: () => tips.skipAll(),
       shown: (id) => {
         if (this.b.phase === 'fight' && !this.fightCards.includes(id)) this.fightCards.push(id);
@@ -4093,6 +4113,13 @@ class Game {
     const k = this.world.scale.x;
     // (not a tile behind a hero standing: a finger let go over a hero's body is a drop on that hero)
     const bodies = b.units.filter((u) => u.side === 'hero' && u.alive).map((u) => this.spriteBox(u.id)).filter((x): x is Box => !!x);
+    // (FIX-FIRST-HOUR: nor one behind the king, who stands nearer the eye than the heroes' rows: the first hero a new player set went
+    //  where the hand showed and was hidden behind the king)
+    if (this.kingField.root.visible) {
+      const feet = this.kingField.feet();
+      const c = kingCover(feet.x, feet.y);
+      bodies.push({ x: this.world.x + c.x * k, y: this.world.y + c.y * k, w: c.w * k, h: c.h * k });
+    }
     const hidden = (x: number, y: number) => bodies.some((r) => x > r.x - 14 && x < r.x + r.w + 14 && y > r.y - 14 && y < r.y + r.h + 30);
     let best: { x: number; y: number; d: number } | null = null;
     for (let v = 0; v < b.board.d; v++)
@@ -4106,7 +4133,9 @@ class Game {
         if (!best || d < best.d) best = { x: sx, y: sy, d };
       }
     const spot = best && this.coachBox({ x: best.x, y: best.y, w: 0, h: 0 });
-    return spot && { x: spot.x - 1, y: spot.y + 24 - 1, w: 2, h: 2 };
+    // (FIX-FIRST-HOUR: the finger's place for that tile is `HOLD_LIFT` under it. It was 24 px, the lift before THUMB-HUD raised it to 44:
+    //  a drag ended where the hand showed dropped the hero a row further back, or, where that row would not take it, nowhere at all)
+    return spot && { x: spot.x - 1, y: spot.y + fingerUnder(0) - 1, w: 2, h: 2 };
   }
 
   /** FIRST-STEPS 2: the bench card of a hero that can be neither placed nor merged: one of its kind stands on the field (at another grade:
@@ -4185,11 +4214,18 @@ class Game {
     if (document.querySelector('.omVeil, .rvCard, .unlock, .earnedArrival, .chestShow, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden])')) return;
     this.deployTipsFor = this.b;
     // (FIRST-HOUR-2: the first rune floating over the bar is told by its card here; the old bubble for it is counted seen)
+    // (FIX-FIRST-HOUR: while the guided run's marks still hold the deploy screen the card waits (`runeCardWaits`): it says "drag it onto a
+    //  hero", and the marks' dim covered the rune and took every drag until the wave was fought. It comes as the last mark is done)
+    const runeWaits = runeCardWaits(this.meta.firstSteps, !!this.meta.runeMet, this.run.runes?.bag.length ?? 0);
     if (!this.meta.runeMet && (this.run.runes?.bag.length ?? 0) > 0) {
-      this.meta.runeMet = true;
-      saveMeta(this.meta);
       tips.cover(['runes']);
+      if (!runeWaits) {
+        this.meta.runeMet = true;
+        saveMeta(this.meta);
+      }
     }
+    // (the screen is asked again while the rune's card waits; any other card due is told now)
+    if (runeWaits) this.deployTipsFor = null;
     const ids = dueAtDeploy(this.meta);
     const next = (i: number): void => {
       if (i >= ids.length) return;
@@ -4982,7 +5018,7 @@ class Game {
       : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires` };
     const joke = Rng.from(run.seed, won ? 0x7e1 : 0x7e2).pick(won ? RECAP_WIN : RECAP_LOSS);
     // (a real defeat, no heart left: a few pointers on how to come back stronger, each with its way there once the recap is left)
-    const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
+    const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
     // (JRPG-RECAP: the run's results screen at the top: each hero's XP over the run, the MVP, the gold and crowns counted up)
     const results = runResult(this.meta, recapOf(run), head, { cleared: recapOf(run).cleared, hearts: heartsBurned(recapOf(run)) }, run);
     // (KEPT-RELICS 4: the bosses' trophies, home as relic shards)
