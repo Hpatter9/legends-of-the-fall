@@ -57,7 +57,7 @@ cut, the frame before them the blow, the three before that the smear.
 | 6.75 | 18 | *The Lich King* (black and ice), close: the arrow stops in his open hand, freezes, and falls in splinters | hard cut |
 | 7.50 | 20 | **Malia, Herald of the Storm** (violet, three beats): face, whole pose, staff up and the sky dark, the bolt | the bolt burns the frame away from its own path |
 | 8.63 | 23 | **Eirik, Red Axe of the North** (teal): face, whole pose, crouch, head over heels in the air, the fall with the axe overhead | a crack runs up the frame and the two slabs fall apart |
-| 9.75 | 26 | **Asterion, Horn of the Labyrinth** (green, his name up the side): face, whole pose, drops into the charge and comes on | he fills the frame; in the dark the Demon Lord stands up |
+| 9.75 | 26 | **Asterion, Horn of the Labyrinth** (green, his name up the side, clear of his face): face, whole pose, drops into the charge and comes on | he fills the frame; in the dark the Demon Lord stands up |
 | 10.88 | 29 | *The Demon Lord* (black and red), close, then closer on the horns as his wings spread behind | hard cut |
 | 11.63 | 31 | **Bataar, Thunder of the Steppe** (orange, two beats): the pose, then at the gallop with the lance down | he rides across and the next colour comes in on his heels |
 | 12.38 | 33 | **Jiro, Fist of the Quiet Vow** (pink): the stance, then the flurry | three more blows knock the frame off |
@@ -68,7 +68,7 @@ cut, the frame before them the blow, the three before that the smear.
 | 17.63 | 47 | The rush, three frames a shot: Bataar from the left, the Lich King from the right, Eirik from above, the Orc Warlord from the right; then Kwame and the Demon Lord nose to nose, the gap shutting | the clash: a star |
 | 18.38 | 49 | **LEGENDS OF THE LAST KEEP** over the keep, held 4 s: its windows light one after another, ravens cross, the banner stirs, embers rise; on the second stroke (19.88) a rule and a glint that travels along the letters | ends on the hold |
 
-A two-beat hero's name rides over the first frames of the cut, so it is up for about half a second. The warlords' cards are two beats:
+The warlords' cards are two beats:
 the band stops, a low wrong chord and a gong answer, and the band comes back on a new downbeat. The build is six beats on the dominant
 with a growing snare roll, two beats of drums alone, and the title on the tonic with the theme's hook once as a fanfare and a last
 stroke that rings out.

@@ -229,7 +229,7 @@ const HEROES = {
     x: 360, foot: 1262, slabDeg: -12, halfDeg: 100, lines: [360, 520], enter: 'lines', letterX: 140, letterY: 600, typeInk: '#fff',
   },
   minotaur: {
-    vert: 'right', len: 3, ny: 1090, tilt: 4, glint: [300, 1030], name: 'ASTERION', title: 'Horn of the Labyrinth', bg: '#2f9a3a', bg2: '#1c7430', hot: '#ffd23a', pale: '#58bd52', shade: '#0e4a1e',
+    vert: 'left', len: 3, ny: 1090, tilt: 4, glint: [300, 1030], name: 'ASTERION', title: 'Horn of the Labyrinth', bg: '#2f9a3a', bg2: '#1c7430', hot: '#ffd23a', pale: '#58bd52', shade: '#0e4a1e',
     x: 360, foot: 1250, slabDeg: 18, halfDeg: -110, lines: [360, 600], enter: 'invert', letterX: 570, letterY: 600,
   },
   lancer: {
@@ -241,7 +241,7 @@ const HEROES = {
     x: 360, foot: 1250, slabDeg: 22, halfDeg: 140, lines: [360, 520], enter: 'lines', letterX: 150, letterY: 600,
   },
   beastmaster: {
-    vert: 'left', len: 2, ny: 1090, tilt: -4, glint: [0, 0], name: 'ITZEL', title: 'Caller of the Grey Pack', bg: '#2f9fe6', bg2: '#1a74c0', hot: '#ffffff', pale: '#66bdf2', shade: '#0c4580',
+    len: 2, ny: 1090, tilt: -4, glint: [0, 0], name: 'ITZEL', title: 'Caller of the Grey Pack', bg: '#2f9fe6', bg2: '#1a74c0', hot: '#ffffff', pale: '#66bdf2', shade: '#0c4580',
     x: 370, foot: 1262, slabDeg: -40, halfDeg: 80, lines: [360, 500], enter: 'invert', letterX: 570, letterY: 620,
   },
   kunoichi: {
@@ -756,7 +756,7 @@ const CUT = {
       // (the half on this side of the line: far out along its normal)
       ctx.lineTo(x1 + ux * 2000 - uy * 3000 * side, y1 + uy * 2000 + ux * 3000 * side); ctx.lineTo(x0 - ux * 2000 - uy * 3000 * side, y0 - uy * 2000 + ux * 3000 * side);
       ctx.closePath();
-      ctx.save(); ctx.clip(); ctx.drawImage(A, 0, 0); ctx.restore();
+      ctx.save(); ctx.clip(); ctx.fillStyle = HEROES.samurai.bg; ctx.fillRect(-1600, -1600, W + 3200, H + 3200); ctx.drawImage(A, 0, 0); ctx.restore();
       ctx.restore();
     }
     // (the cut itself: white while it holds, then an ink edge on each half)
@@ -811,7 +811,7 @@ const CUT = {
       ctx.beginPath();
       CRACK.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
       ctx.lineTo(side < 0 ? -900 : W + 900, H + 10); ctx.lineTo(side < 0 ? -900 : W + 900, -10); ctx.closePath();
-      ctx.save(); ctx.clip(); ctx.drawImage(A, 0, 0); ctx.restore();
+      ctx.save(); ctx.clip(); ctx.fillStyle = HEROES.barbarian.bg; ctx.fillRect(-1600, -1600, W + 3200, H + 3200); ctx.drawImage(A, 0, 0); ctx.restore();
       ctx.lineJoin = 'miter'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.stroke();
       ctx.restore();
     }
@@ -865,7 +865,10 @@ const CUT = {
         for (const [x, y, rad] of live) { ctx.beginPath(); ctx.arc(x, y, rad + grow, 0, 7); ctx.fill(); }
       }
     }
-    if (k >= 7) { ctx.fillStyle = '#0a0a0e'; ctx.fillRect(0, 0, W, H); }
+    if (k >= 6) { // the last of it: the dark, and the Orc Warlord's shape already in it
+      ctx.globalAlpha = k === 6 ? 0.6 : 1; ctx.fillStyle = '#0a0a0e'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      lordPic(ctx, 'orcWarlord', { colour: k === 6 ? LORDS.orcWarlord.dim : LORDS.orcWarlord.mid });
+    }
   },
 };
 
@@ -1166,8 +1169,6 @@ function draw(g) {
       if (c.id === 'minotaur') { minotaurTail(ctx, f - T.cut); break; }
       FLUT = 0;
       CUT[c.id](ctx, snap('after-' + c.id, (x) => heroScene(x, c.id, T.cut)), waiting(next), f - T.cut);
-      // (a two-beat hero's name rides over the cut, so it is up long enough to read)
-      if (h.len === 2 && f - T.cut < 6) words(ctx, h, 9);
       break;
     }
     case 'lord':
