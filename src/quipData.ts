@@ -977,7 +977,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: every hero learns an ultimate at level 30. It is worth the wait, and the grumbling.',
   'Tip: the Library adds extra XP from every fight. The books stay unread, but the XP is real.',
   'Tip: Crowns buy chests, and chests hold ravens. Duchess has checked the ravens. They have checked her back.',
-  'Tip: three spells of your ruler\'s school, one of any: cast them where it hurts.',
+  'Tip: your king carries three spells into every fight: cast them where it hurts.',
   'Tip: tap Duchess and she will answer. She has opinions, and none of them are in words.',
 ];
 

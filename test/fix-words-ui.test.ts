@@ -14,7 +14,7 @@ import { HUNT } from '../src/sim/hunt';
 import { LIVES, REVIVE_MS } from '../src/sim/lives';
 import { SPELLS_NEED } from '../src/sim/modeUnlock';
 import { MAX_GRADE } from '../src/sim/run';
-import { LOADOUT_SLOTS, SCHOOL_SLOTS } from '../src/sim/schools';
+import { KING_SLOTS } from '../src/sim/kingTree';
 import { SPARE } from '../src/sim/spare';
 import { SLOT_STARS } from '../src/sim/spellSlots';
 import { LEVEL_POINT_EVERY } from '../src/sim/talents';
@@ -43,7 +43,8 @@ test('the tutorials name the levels, stars and counts the sim uses', () => {
   assert.equal(when('autoRunes'), `${AUTO_RUNES_STARS} army stars`);
   assert.ok(when('spellSlots').startsWith(`${SLOT_STARS[1]} army stars`), 'the second slot’s stars');
   assert.ok(when('spellSlots').includes(gateOf('spells').name), 'the second slot waits for the building that opens the spells');
-  assert.ok(words('spellSlots').includes(`${NUMBER[LOADOUT_SLOTS]} in all`), 'the slots in all');
+  assert.ok(words('spellSlots').includes(`${NUMBER[KING_SLOTS]} spells into every fight`), 'the king’s battle slots');
+  assert.doesNotMatch(words('spellSlots'), /stars open/, 'no star opens a slot: the three are open from the start');
   assert.equal(when('chapel'), `${SPELLS_NEED} army stars`);
   assert.ok(when('eidolons').includes(gateOf('eidolons').name), 'the Eidolons wait for their building');
   assert.ok(when('hall').includes(gateOf('heroes').name), 'the Hall’s tutorial waits for the Hall');
@@ -58,7 +59,8 @@ test('the tips and the coach name the lives, grades and slots the sim uses', () 
   assert.ok(TIPS.retry.text.includes(`shares ${NUMBER[LIVES]}`) && TIPS.retry.text.includes(`after ${REVIVE_MS / 1000} seconds`), 'the lives tip');
   assert.ok(TIPS.summon.text.includes(`up to grade ${NUMBER[MAX_GRADE]}`), 'the merge tip');
   assert.ok(TIPS.summon.text.includes(`Beating the ${ORDINAL[FEATURES.autoMerge.army! + 1]} army unlocks Auto merge`), 'the Auto merge tip');
-  assert.ok(TIPS.spellbook.text.includes(`up to ${NUMBER[LOADOUT_SLOTS]}`) && TIPS.spellbook.text.includes(`${NUMBER[SCHOOL_SLOTS]} of your ruler's school`), 'the spellbook tip');
+  assert.ok(TIPS.spellbook.text.includes(`${NUMBER[KING_SLOTS]} ride into every fight`), 'the spellbook tip');
+  assert.doesNotMatch(TIPS.mana.text, /begin with Heal|slots open/, 'a king begins with its own school’s first two, and no star opens a slot');
   const lives = STEPS.find((s) => s.id === 'lives' || s.title === 'Ten lives');
   assert.ok(lives, 'the coach’s lives step');
   assert.ok(lives.line.includes(`${NUMBER[LIVES]} lives`) && lives.line.includes(`${NUMBER[REVIVE_MS / 1000]} seconds`), 'the coach’s lives line');

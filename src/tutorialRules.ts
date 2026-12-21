@@ -18,6 +18,7 @@ import { castleUp, featureOpen } from './sim/castleGates';
 import { chapelOpen } from './sim/modeUnlock';
 import { FATE_MEETINGS, NEMESIS } from './sim/nemesis';
 import { slotsAtStars } from './sim/spellSlots';
+import { KING_SLOTS } from './sim/kingTree';
 import { pointsEarned } from './sim/talents';
 import { hornHeld, hornReady } from './sim/warHorn';
 import { KEPT_RELICS } from './sim/keptRelics';
@@ -125,9 +126,10 @@ export const TUTORIALS: readonly Tutorial[] = [
   },
   {
     id: 'spellSlots',
-    title: 'A second spell slot',
+    title: 'Your battle slots',
     // (TUTORIAL-REFRESH: no Spell switch since KING-FIRST 6: every spell is cast by hand, from the spell button low on the right)
-    lines: ['Army stars open more of your king\'s spell slots: four in all.', 'Each slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.'],
+    // (FIX-WORDS: the king's slots are three and open from the start since KING-FIRST 3b, `KING_SLOTS`: no star opens one)
+    lines: [`Your king carries ${['', 'one spell', 'two spells', 'three spells', 'four spells'][KING_SLOTS]} into every fight: set them in the battle slots on the Spells tab.`, 'Each slot holds a spell for the fan of the spell button, low on the right. Your spells are cast by your hand alone.'],
     art: 'ui/buttons/spells.webp',
     at: 'fight',
     // (CASTLE-GATES: and the Mage Tower standing)
