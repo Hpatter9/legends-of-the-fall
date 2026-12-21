@@ -55,7 +55,9 @@ test('the daily\'s featured trait counts one hero more', () => {
 });
 
 test('the old team bonuses kept on the ladder: the Yokai slip from two', () => {
-  assert.equal(started(['kitsune', 'karasu']).traits!.dodge, TRAITS.yokai.tiers[0].effects.dodge);
+  // (FIX-RULES: the Yokai's slip is the Yokai's own, `dodgeOf`: the whole party had it before)
+  assert.equal(started(['kitsune', 'karasu']).traits!.dodgeOf?.yokai, TRAITS.yokai.tiers[0].effects.dodge);
+  assert.equal(started(['kitsune', 'karasu']).traits!.dodge, undefined);
   assert.equal(started(['knight', 'peasant']).traits!.guard, undefined);
   // (no flat attack or health any more)
   assert.equal(hero(started(['samurai', 'kunoichi']), 'samurai').power ?? 1, hero(started(['samurai']), 'samurai').power ?? 1);

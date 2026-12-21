@@ -6,7 +6,7 @@
 
 import { atkOf, hurt, type Battle, type BattleEvent, type Unit } from './battle';
 import { apart, foesOf, gain, mendUnit, net, slowFor } from './abilities';
-import { cleanse, stunFor } from './ailments';
+import { cleanse, dotOf, setDot, stunFor } from './ailments';
 
 const alliesOf = (b: Battle, me: Unit): Unit[] => b.units.filter((a) => a.alive && a.side === me.side);
 
@@ -17,6 +17,37 @@ const alliesOf = (b: Battle, me: Unit): Unit[] => b.units.filter((a) => a.alive 
 export const DUO_WINDOW_MS = 3000;
 /** Closer still (ms), the duo fires as a Harmonic Resonance, its stronger form (the owner's first pitch: both ultimates within a second and a half). */
 export const HARMONIC_MS = 1500;
+
+/** FIX-RULES: what the duos leave on their heroes, read by the fight (they were set and never read). The Samurai's next blows make the foe
+ *  bleed (`BLEED` of his attack a second for `BLEED_MS`); the Kunoichi's shadow shroud is `SHROUD_CRIT` more crit chance and `SHROUD_DODGE`
+ *  more dodge while it lasts; the Yokai pair's phantasm is `PHANTASM_DODGE` more dodge; the machines' splash rounds deal `SPLASH` of the
+ *  blow to the foes beside the target. Nothing here draws from a stream. */
+export const DUO_FX = { BLEED: 0.25, BLEED_MS: 3000, SHROUD_CRIT: 0.3, SHROUD_DODGE: 0.25, PHANTASM_DODGE: 0.25, SPLASH: 0.5 };
+
+/** The dodge a duo has left on a fighter now (`dodgeShareOf` adds it): the Kunoichi's shroud, the Yokai pair's phantasm. */
+export function duoDodge(b: Battle, to: Unit): number {
+  const k = to.kx;
+  if (!k) return 0;
+  return (k.shadowShroudUntil !== undefined && k.shadowShroudUntil > b.t ? DUO_FX.SHROUD_DODGE : 0) + (k.bonusDodgeUntil !== undefined && k.bonusDodgeUntil > b.t ? DUO_FX.PHANTASM_DODGE : 0);
+}
+/** The crit chance a duo has left on a fighter now (`critOf` adds it): the Kunoichi's shroud. */
+export const duoCrit = (b: Battle, me: Unit): number => (me.kx?.shadowShroudUntil !== undefined && me.kx.shadowShroudUntil > b.t ? DUO_FX.SHROUD_CRIT : 0);
+
+/** A blow of `by` reached `target` for `dmg`: a duo's bleeding blade (one of the Samurai's counted blows) and splash round (one of the
+ *  machines' counted shots). A fighter no duo has touched has neither, so every other fight plays as before. */
+export function duoBlow(b: Battle, by: Unit, target: Unit, dmg: number, out: BattleEvent[]): void {
+  const k = by.kx;
+  if (!k) return;
+  if (k.bleedHits && k.bleedHits > 0) {
+    k.bleedHits--;
+    // (never over a burn or bleed already on the foe, as the talents' bleeds)
+    if (target.alive && !dotOf(target)) setDot(b, target, { kind: 'bleed', dmg: Math.max(1, Math.round(atkOf(by) * DUO_FX.BLEED)), every: 1000, ms: DUO_FX.BLEED_MS, by: by.id, next: b.t + 1000, until: b.t + DUO_FX.BLEED_MS });
+  }
+  if (k.splashShots && k.splashShots > 0) {
+    k.splashShots--;
+    for (const f of foesOf(b, by)) if (f !== target && apart(f, target) <= 1) hurt(b, by, f, Math.max(1, Math.round(dmg * DUO_FX.SPLASH)), false, true, out, 'skill');
+  }
+}
 
 export interface DuoCombo {
   id: string;
@@ -62,7 +93,8 @@ export const DUO_COMBOS: readonly DuoCombo[] = [
 
       // Knight gets Rally (attack bonus) and mending
       const bannerDur = harmonic ? 10000 : 8000;
-      knight.rallyUntil = Math.max(knight.rallyUntil ?? 0, b.t + bannerDur);
+      // (FIX-RULES: the rally is the banner alone; it also set `rallyUntil`, whose end, the king's Rally's, took an attack share off him that
+      // nothing had given, so he ended the duo weaker than he began)
       if (knight.banner === undefined) knight.power = (knight.power ?? 1) * 1.25;
       knight.banner = { until: b.t + bannerDur };
       out.push({ kind: 'banner', by: knight.id, ms: bannerDur });
@@ -99,7 +131,7 @@ export const DUO_COMBOS: readonly DuoCombo[] = [
       samurai.kx ??= {};
       samurai.kx.bleedHits = (samurai.kx.bleedHits ?? 0) + (harmonic ? 6 : 4);
 
-      // Kunoichi shadow shroud (+30% crit, +25% dodge)
+      // Kunoichi shadow shroud (`DUO_FX.SHROUD_CRIT` crit chance, `DUO_FX.SHROUD_DODGE` dodge)
       kunoichi.kx ??= {};
       kunoichi.kx.shadowShroudUntil = b.t + (harmonic ? 8000 : 6000);
 
@@ -116,7 +148,7 @@ export const DUO_COMBOS: readonly DuoCombo[] = [
     heroes: ['archer', 'lightningMage'],
     title: 'Electrified Arrows',
     banner: 'Archer & Mage Duo: Electrified Arrows!',
-    text: 'Archer arrows become electrified, arcing lightning to nearby foes. Lightning Mage gains bonus height reach and skill charge.',
+    text: 'Archer arrows become electrified, arcing lightning to nearby foes. Lightning Mage regains some of her pool and her lightning strikes the toughest foes.',
     execute: (b, caster, partner, harmonic, out) => {
       const archer = caster.def === 'archer' ? caster : partner;
       const mage = caster.def === 'lightningMage' ? caster : partner;
@@ -125,9 +157,7 @@ export const DUO_COMBOS: readonly DuoCombo[] = [
       archer.electrifiedUntil = Math.max(archer.electrifiedUntil ?? 0, b.t + dur);
       out.push({ kind: 'spellfx', id: 'chain', to: archer.id });
 
-      // Mage gains temporary extra reach and skill charge
-      mage.kx ??= {};
-      mage.kx.tempReach = (mage.kx.tempReach ?? 0) + 2;
+      // Mage regains some of her pool (FIX-RULES: the "extra reach" was a number nothing read, and it never ended; it and its words are gone)
       gain(mage, harmonic ? 40 : 25);
 
       // Lightning arcs strike toughest foes

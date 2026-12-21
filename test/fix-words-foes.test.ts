@@ -360,3 +360,33 @@ test('a duel\'s card says its stakes', () => {
   assert.ok(w.time.includes(`under ${DUEL_SHAMED * 100}% health`), w.time);
   assert.ok(w.refuse.includes(`+${MOCKING_ATK * 100}% attack`), w.refuse);
 });
+
+// FIX-RULES (docs/notes/fix-rules.md): the Bestiary counts only the foes some battle a player can reach fields, so its 100% can be had.
+test('FIX-RULES: the Bestiary counts only foes that can be met, and no save goes back', async () => {
+  const { canBeMet, countedEntries, fieldedDefs, gotOf, milestonesOf, totalOf } = await import('../src/sim/codex');
+  const { newMeta } = await import('../src/sim/meta');
+  const { ARMIES } = await import('../src/sim/armies');
+  // the Skeleton Archer keeps its entry, is fielded by nothing and is not counted
+  const archer = shownEntries().find((e) => e.id === 'boneArcher');
+  assert.ok(archer, 'its entry stays');
+  assert.equal(canBeMet(archer), false);
+  assert.ok(!countedEntries().includes(archer));
+  assert.match(whereMet(archer)[0], /does not count it/);
+  // every army's foes, and a quest battle's own (the Satyrs), are counted
+  for (const a of ARMIES) for (const w of a.waves) for (const f of w.foes) assert.ok(fieldedDefs().has(f), f);
+  const satyr = shownEntries().find((e) => e.id === 'satyr1')!;
+  assert.equal(canBeMet(satyr), true);
+  assert.deepEqual(whereMet(satyr), ['A quest battle']);
+  assert.equal(totalOf('bestiary'), shownEntries().length - 1);
+  // 100% is reached by meeting every foe that can be met
+  const m = newMeta(1);
+  m.codex = { met: countedEntries().map((e) => e.defs[0]), kills: {} };
+  assert.equal(gotOf(m, 'bestiary'), totalOf('bestiary'));
+  assert.ok(gotOf(m, 'bestiary') >= milestonesOf('bestiary').at(-1)!.need);
+  // an old save that met the archer still counts it, never over the total
+  const old = newMeta(2);
+  old.codex = { met: ['boneArcher', 'skeleton'], kills: {} };
+  assert.equal(gotOf(old, 'bestiary'), 2);
+  m.codex.met.push('boneArcher');
+  assert.equal(gotOf(m, 'bestiary'), totalOf('bestiary'));
+});

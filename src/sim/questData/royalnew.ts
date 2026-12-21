@@ -243,7 +243,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     ],
     going: 'The recruits ask whether you have cleared the morning\'s drill. They are keeping a tally. It is flattering and a little alarming.',
     done: ['Three mornings, three clears, and the recruits stand a little straighter. A drill, I find, teaches the drillers most.'],
-    goal: { kind: 'clearDaily', n: 3 },
+    goal: { kind: 'clearDaily', n: 1 }, // (FIX-RULES: a streak's goal is the amount a day, one daily; the days running are `streak`)
     streak: 3,
     reward: { crowns: 320 },
     mood: 'funny',

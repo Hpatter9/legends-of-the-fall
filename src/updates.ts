@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.794.0',
+    date: '2026-12-21',
+    title: 'Rules that keep their word',
+    notes: ['Nine king\'s spell passives now find their own best spot on the field, so Rally to Me, Sun Aura, Fissure and the rest do what they say.', 'Five hero duos fixed: the Samurai\'s blades bleed, splash rounds splash, and the Knight no longer ends his rally weaker than he began.', 'Quests that ask for a whole clear a certain way check every wave of it. A run already under way is judged as before.', 'The Bestiary counts only foes you can meet, so 100% can be reached. No one fell is lost if a life had to raise a hero.', 'Hero talents now show their true strength. Xanthe is tougher, Aisling a little less so, and Hobb\'s ultimate fills more slowly.'],
+  },
+  {
     version: '0.793.0',
     date: '2026-12-21',
     title: 'The owner\'s list',

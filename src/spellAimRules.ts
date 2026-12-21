@@ -11,7 +11,7 @@
 import { tileAt, type At } from './sim/board';
 import { apart, defOf, type Battle, type Unit } from './sim/battle';
 import { hasAil } from './sim/ailments';
-import { CHAIN_JUMPS, CHAIN_REACH, EYE_COUNT, QUAKE_LOW, RIDER_SPOTS, SHOWER_SPOTS, SPELLS, STRIKES, spellGrade, type SpellId } from './sim/spells';
+import { CHAIN_JUMPS, CHAIN_REACH, EYE_COUNT, QUAKE_LOW, RIDER_SPOTS, SHOWER_SPOTS, SPELLS, STRIKES, WELL_REACH, WELL_TOP, spellGrade, type SpellId } from './sim/spells';
 import { inReach, reachOf } from './sim/spellShapes';
 import { harmsFoes } from './sim/spellAim';
 import { spellTiles } from './render/fxPlace';
@@ -129,7 +129,7 @@ export function aimHits(b: Battle, id: SpellId, u: number, v: number, top = spel
     case 'thunderclap':
       return foes.filter((y) => b.units.some((h) => h.alive && h.side === 'hero' && h.id !== 0 && apart(h, y) <= 1));
     case 'gravityWell':
-      return foes.filter((y) => apart(y, { u, v }) <= 2 && apart(y, { u, v }) > 0);
+      return foes.filter((y) => apart(y, { u, v }) <= (top ? WELL_TOP : WELL_REACH) && apart(y, { u, v }) > 0);
     case 'flameLeap': {
       // (the hero nearest the tile leaps onto it, and the foes beside it are struck)
       const leaper = nearest(realHeroes(b), { u, v })[0];

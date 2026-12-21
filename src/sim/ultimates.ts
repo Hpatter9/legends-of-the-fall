@@ -527,7 +527,7 @@ const TUNE: Record<string, NonNullable<Skill['tuned']>> = {
   warlock: { rate: 0.5, power: 0.955 }, // (RPG-SPELLS batch 6: 1.07 before, then 0.929; STATS batch 5 lifted it back to 1.0: with the saves he fell to -6.5 at level 30)
   illusionist: { rate: 1.08, power: 0.445 },
   gunslinger: { rate: 0.37, power: 1.544 },
-  shambler: { rate: 1.04, power: 0.723 }, // (the joint rebalance: 0.709 to 0.933, level-30 parity, docs/notes/joint-rebalance.md) // (RPG-SPELLS batch 7: 0.9 before; the burrow and its launch) // (0.99 until STATUS-FX: Plague Tide's curse now also turns the foes' healing to harm)
+  shambler: { rate: 0.97, power: 0.723 }, // (FIX-RULES: rate 1.04 to 0.97, level-30 parity after the weakening's and the Yokai slip's fixes, docs/notes/fix-rules.md) // (the joint rebalance: 0.709 to 0.933, level-30 parity, docs/notes/joint-rebalance.md) // (RPG-SPELLS batch 7: 0.9 before; the burrow and its launch) // (0.99 until STATUS-FX: Plague Tide's curse now also turns the foes' healing to harm)
   rifleBot: { rate: 1.01, power: 1.812 },
   mercenary: { rate: 1.21, power: 2.633 },
   mummy: { rate: 0.99, power: 0.433 },

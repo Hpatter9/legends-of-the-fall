@@ -106,6 +106,9 @@ export function rankValue(id: KeptId, key: string, rank: number): number {
   const r = Math.max(1, Math.min(ranksOf(id), Math.round(rank)));
   const top = ranksOf(id) - 1;
   const v = top ? s[0] + ((s[1] - s[0]) * (r - 1)) / top : s[0];
+  // (FIX-RULES: lives are whole: the Marrow Chalice's 1.5 and 2.5 at ranks II and IV are 2 and 3, rounded as the ranks and the health
+  // here are, the half going up; a fight already gave the half life whole, so no run has fewer than it had)
+  if (key === 'lives') return Math.round(v);
   return Math.round(v * 10000) / 10000;
 }
 
