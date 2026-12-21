@@ -208,7 +208,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     id: 'chapel',
     title: 'The Chapel',
     // (TUTORIAL-REFRESH: the King page is open from the start since KING-FIRST 4; the Chapel keeps its rooms, for the fallen)
-    lines: ['The Chapel can be raised in the Castle now: tap a glowing + on the map.', 'Its rooms watch over your fallen: Vigil chooses how a hero rises on a life, and Last Rites lifts the first to fall in a wave.'],
+    lines: ['The Chapel can be raised in the Castle now: tap a glowing + on the map.', 'Its rooms watch over your fallen: the Vigil shields a hero a life raises, and Last Rites lifts the first to fall in a wave.'],
     // (FIX-UI: the Chapel's own picture; it showed the cancel button's cross)
     art: 'ui/castle/chapel.webp',
     at: 'fight',

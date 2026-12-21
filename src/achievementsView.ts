@@ -9,6 +9,7 @@ import { fightToastTop, toastFloor } from './hudClear';
 import { reclearQuip } from './quipView';
 import { readMs } from './popupGuardRules';
 import { ravens } from './ravenWords';
+import { commas } from './sim/numWords';
 
 /** The Achievements page: every achievement, the earned ones marked, the counting ones with a bar. One earned and not yet
  *  claimed has a Claim button (they come first), and `claim` takes its crowns and stones (or every waiting one's, for Claim all). */
@@ -23,7 +24,7 @@ export function drawAchievements(body: HTMLElement, m: Meta, claim: (ids: string
   if (waiting.length > 1) {
     const all = document.createElement('button');
     all.className = 'primary claimAll';
-    all.textContent = `Claim all · +${waiting.reduce((n, a) => n + a.crowns, 0)} crowns, +${ravens(waiting.reduce((n, a) => n + stonesOfAchievement(a), 0))}`;
+    all.textContent = `Claim all · +${commas(waiting.reduce((n, a) => n + a.crowns, 0))} crowns, +${ravens(waiting.reduce((n, a) => n + stonesOfAchievement(a), 0))}`;
     all.addEventListener('click', () => claim(waiting.map((a) => a.id)));
     body.append(all);
   }
@@ -50,7 +51,7 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
   medal.style.setProperty('--medal', `url(${medalUrl(a.id)})`);
   medal.setAttribute('aria-hidden', 'true');
   const what = document.createElement('em');
-  what.textContent = `${a.text} · ${a.crowns} crowns, ${stoneWord(stonesOfAchievement(a))}`;
+  what.textContent = `${a.text} · ${commas(a.crowns)} crowns, ${stoneWord(stonesOfAchievement(a))}`;
   text.append(name, what);
   const joke = AWARD_JOKES[a.id];
   if (joke) text.append(Object.assign(document.createElement('small'), { className: 'achJoke', textContent: joke }));
@@ -78,7 +79,7 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
 
 /** Pop up a toast for each achievement just earned, one after another. */
 export function toastAchievements(list: readonly Achievement[]): void {
-  for (const a of list) toast(`Achievement: ${a.name} · claim ${a.crowns} crowns and ${stoneWord(stonesOfAchievement(a))}`);
+  for (const a of list) toast(`Achievement: ${a.name} · claim ${commas(a.crowns)} crowns and ${stoneWord(stonesOfAchievement(a))}`);
 }
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */

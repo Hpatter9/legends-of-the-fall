@@ -53,7 +53,7 @@ import { claimCodex, codexWaiting, gotOf, totalOf } from './sim/codex';
 import { todayKey } from './modes';
 import { openSettings, settings } from './settings';
 import { homeMotion, type Motion } from './homeMotionRules';
-import { chapelOpen, chapelWaits, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
+import { chapelOpen, chapelWaits, MODE_NEED, progressLine } from './sim/modeUnlock';
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, strongest } from './menuHeroes';
@@ -103,6 +103,7 @@ import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from '.
 import { campGate, castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
 import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { commas } from './sim/numWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -1183,16 +1184,18 @@ export class Home {
     stall.addEventListener('click', () => this.openShop());
     row.append(stall, cdx);
     bar.append(row, el('div', 'ctHelp', 'drag to look round · tap + to build · tap a building to upgrade it'));
-    // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
+    // (CASTLE-GATES: the Castle opens once the guided first run is over, `castleUp`: until then the courtyard is a locked gate)
     this.castle.root.hidden = !up;
     this.castleShut.hidden = up;
     if (!up) {
       // (FIRST-HOUR: the "Open Castle Gate (Preview)" button that stood here was a testing door on every new player's Castle tab: it
       // opened the gate and gave 3000 crowns and six buildings; its later home, Settings › Developer, went before release too, RELEASE-TRIM.)
       this.castleShut.replaceChildren(
+        // (FIX-RULES: the card shows only while `castleUp` is false, which is before the guided first run is over (CASTLE-GATES: the
+        // Castle opens then, not at `MODE_NEED.castle` stars as these words said), so it says that)
         el('b', '', 'The castle is shut'),
-        el('p', '', `${opensAt(MODE_NEED.castle)} · ${progressLine(m, MODE_NEED.castle)}`),
-        el('small', '', 'Win stars on the armies to open the gate.'),
+        el('p', '', 'Opens after your first battle'),
+        el('small', '', 'Fight your first battle and the gate opens.'),
       );
     }
   }
@@ -1296,7 +1299,7 @@ export class Home {
       if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
       const grid = menuSection(menu.body, undefined, undefined, 2);
       for (const r of pageRows(rows, per, page)) {
-        const price = `${r.cost} crowns · ${clockText(r.ms)}`;
+        const price = `${commas(r.cost)} crowns · ${clockText(r.ms)}`;
         const pick = menuChoice(grid, {
           title: siteName(r.id),
           lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
@@ -1353,7 +1356,7 @@ export class Home {
     const menu = this.castleCard('chapel', 'Chapel', m.works?.id === 'chapel' ? 'being built' : 'not built yet');
     this.cardArt(menu.body, 'chapel', 0);
     // (FIX-WORDS: the Mage Tower opens the Spells tab now and the Chapel has levels; the card says what the built one's does)
-    menuNote(menu.body, 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.');
+    menuNote(menu.body, 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.');
     // (FIRST-HOUR 3: the Castle's gate opens at 6 stars now; the Chapel, and the spellbook with it, still waits for 10)
     const open = chapelOpen(m);
     if (!open) menuNote(menu.body, `${chapelWaits(m)}.`);
@@ -1400,7 +1403,7 @@ export class Home {
     const top = siteTop(id);
     const menu = this.castleCard(id, siteName(id), this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
-    const blurb = id === 'chapel' ? 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
+    const blurb = id === 'chapel' ? 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
     this.gateOpenButton(menu, id);
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
@@ -1532,7 +1535,7 @@ export class Home {
     });
     if (primary) {
       primary.replaceChildren(words);
-      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${cost} crowns, ${clockText(ms)}`);
+      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${commas(cost)} crowns, ${clockText(ms)}`);
     }
     if (on === 'elsewhere') {
       const w = this.meta.works!;
@@ -1596,6 +1599,8 @@ export class Home {
     if (go.to === 'party') return this.go(this.hooks.onParty);
     if (go.to === 'heroes' && go.hero) {
       this.show('heroes');
+      // (FIX-FIRST-HOUR: the Hall of Heroes not standing yet, its shut card is the answer: the hero's sheet used to open under it)
+      if (!featureOpen(this.meta, 'heroes')) return;
       return this.openSheet(go.hero, go.tab);
     }
     this.show(go.to === 'chests' ? 'battle' : go.to);

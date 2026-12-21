@@ -26,6 +26,9 @@ await esbuild.build({
   logLevel: 'warning',
   loader: { '.png': 'empty', '.webp': 'empty' },
 });
-const files = names.map((f) => `${outdir}/${f.replace(/\.ts$/, '.cjs')}`);
+// (TEST-SPLIT: the slowest files first, so none of them is left running alone at the end; the rest in their own order)
+const SLOW = ['hero-balance.test.ts', 'hero-balance-ultimates.test.ts', 'difficulty.test.ts', 'stats-blow.test.ts', 'spells-identity.test.ts', 'daily.test.ts', 'foes.test.ts', 'armies.test.ts'];
+const late = (f) => (SLOW.includes(f) ? SLOW.indexOf(f) : SLOW.length);
+const files = [...names].sort((a, b) => late(a) - late(b)).map((f) => `${outdir}/${f.replace(/\.ts$/, '.cjs')}`);
 const run = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit' });
 process.exit(run.status ?? 1);

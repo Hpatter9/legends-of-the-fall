@@ -61,6 +61,7 @@ import tomeUrl from './art/items/hourglass.png';
 import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
 import { isPainted, buildingArt, gateArtUrl, isGateArt } from './castleArt';
+import { heroName } from './sim/heroNames';
 
 export interface ChamberDef {
   id: SiteId;
@@ -491,7 +492,7 @@ export class CastleScene {
     } else {
       const grid = menuSection(menu.body,'Heroes at the keep',undefined,2);
       for (const kind of this.meta.unlocked.filter(k => !!UNITS[k])) {
-        const button = menuChoice(grid,{title:UNITS[kind].name,on:this.heroKinds[slot]===kind,lines:[this.heroKinds.includes(kind)?'In your court':'Available'],onPick:() => {
+        const button = menuChoice(grid,{title:heroName(kind),on:this.heroKinds[slot]===kind,lines:[this.heroKinds.includes(kind)?'In your court':'Available'],onPick:() => {
           setSetting('courtHeroes',changeCourtGuard(this.heroKinds,Math.min(slot,this.heroKinds.length),kind)); menu.close(); this.openCourtPicker();
         }});
         button.dataset.hero = kind;

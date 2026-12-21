@@ -85,7 +85,7 @@ test('after a clear the armies screen opens on the army it opened', async () => 
 
 test('what only the Calamity or the old spire gave is no longer offered: achievements, the bestiary, Vaelkhar\'s chain, the legends', async () => {
   const { ACHIEVEMENTS } = await import('../src/sim/achievements');
-  const { allMilestones, gotOf, shownEntries, totalOf } = await import('../src/sim/codex');
+  const { allMilestones, canBeMet, gotOf, shownEntries, totalOf } = await import('../src/sim/codex');
   const { CHAINS } = await import('../src/sim/eidolonChainData');
   const { LEGEND_LIST } = await import('../src/sim/legendBases');
   const { legendShown, SOURCELESS_LEGENDS } = await import('../src/sim/legends');
@@ -100,10 +100,11 @@ test('what only the Calamity or the old spire gave is no longer offered: achieve
   assert.ok(shownEntries().every((e) => e.class === 'common' || e.class === 'boss'));
   // (the named elites keep their entries for their card, met now only as the Council's lieutenants, but are not listed or counted)
   assert.deepEqual(FOE_ENTRIES.filter((e) => !shownEntries().includes(e)).map((e) => e.class), FOE_ENTRIES.filter((e) => e.class === 'elite').map(() => 'elite'));
-  assert.equal(totalOf('bestiary'), shownEntries().length);
+  // (FIX-RULES: and a foe no battle fields, the Skeleton Archer, keeps its entry uncounted)
+  assert.equal(totalOf('bestiary'), shownEntries().filter(canBeMet).length);
   const all = { ...m, codex: { met: [...FOE_ENTRIES.flatMap((e) => e.defs), 'calBoss1'], kills: {} } };
   assert.equal(gotOf(all, 'bestiary'), totalOf('bestiary'), 'a herald met before is not counted over the total');
-  assert.equal(allMilestones().find((x) => x.id === 'bestiary100')!.need, shownEntries().length);
+  assert.equal(allMilestones().find((x) => x.id === 'bestiary100')!.need, shownEntries().filter(canBeMet).length);
   // Vaelkhar's chain opened with the Calamity cleared and went with it; VAELKHAR-CHAIN brought it back, opened by the other five bound
   // (nothing of the Calamity opens it)
   assert.deepEqual(CHAINS.find((c) => c.id === 'vaelkhar')?.opens, { kind: 'bound', eidolons: ['askel', 'nivra', 'aurelan', 'voltara', 'gorm'] });

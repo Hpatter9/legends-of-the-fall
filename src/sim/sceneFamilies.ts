@@ -397,14 +397,15 @@ const BUILDS: Build[] = [
     joke: 'Sufficient lodging exists for everyone, provided none of the occupants harbour conflicting grudges.',
   },
   {
-    site: 'armoury', name: 'Armoury',
-    title: 'The Racks Assembled',
-    blurb: 'The builders finish the Armoury and immediately disagree on the structural integrity of the roof.',
-    cap: 'Armoury built',
-    built: 'With a final deafening salvo of mallet blows, the new armoury annex was proudly erected.',
-    done: 'Behold! Every halberd, broadsword, and buckler now possesses an assigned peg.',
-    roof: ['The western rafter groans whenever a brisk westerly breeze touches the shingles.', 'That is the natural flexibility of seasoned highland pine, you uncultured apprentice.', 'That is the sound of eighty square yards of slate preparing to descend upon the claymores.'],
-    joke: 'Every peg has been meticulously labelled. Unfortunately, the labels were hung upon a single hook.',
+    // (FIX-RULES: the plot's building is the Reliquary since KEPT-RELICS; the scene tells of it, its site id kept)
+    site: 'armoury', name: 'Reliquary',
+    title: 'The Glass Sealed',
+    blurb: 'The builders finish the Reliquary and immediately disagree on the structural integrity of the roof.',
+    cap: 'Reliquary built',
+    built: 'With a final, very careful salvo of mallet blows, the keep\'s new reliquary was proudly glazed.',
+    done: 'Behold! Every relic of the keep now rests behind dragonfire glass, on a cushion of its own.',
+    roof: ['The western rafter groans whenever a brisk westerly breeze touches the shingles.', 'That is the natural flexibility of seasoned highland pine, you uncultured apprentice.', 'That is the sound of eighty square yards of slate preparing to descend upon the glass.'],
+    joke: 'Every case has been meticulously labelled. Unfortunately, the labels were locked inside the cases.',
   },
   {
     site: 'mageTower', name: 'Mage Tower',

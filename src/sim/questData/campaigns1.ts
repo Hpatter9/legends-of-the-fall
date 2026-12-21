@@ -282,7 +282,9 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     offer: ['Eleven keys, and the twelfth is under a boss I cannot name. I will not know it until it falls. Fell four bosses on Hard, no ultimates, and one of them will have it. Quietly, please.'],
     going: 'Eleven keys on the board and a twelfth on the way. I have not slept. I do not sleep. It is a gaoler\'s habit.',
     done: ['The twelfth key came out of the fourth, and the fourth was surprised. One cell left, and the one inside it is awake. I would like you there.'],
-    goal: { kind: 'bossDown', n: 4, tier: 1, noUlts: true, boss: ['orcWarlord', 'lichKing', 'hornedOgre', 'demonLord', 'boarKing', 'devilLeader', 'shamanKing'] },
+    // (FIX-RULES: any army's boss, as the paper and the gaoler say ("a boss I cannot name"): the goal named seven of the nineteen, so a
+    // boss of the Wildwood, the Labyrinth, the Night Parade or the Forge counted for nothing)
+    goal: { kind: 'bossDown', n: 4, mode: 'army', tier: 1, noUlts: true },
     reward: { crowns: 260 },
     mood: 'mysterious',
   },

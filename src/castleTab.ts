@@ -1,6 +1,7 @@
 // Presentation shared by the Castle tab's hall and building ledger. Castle rules remain in sim/castle.
 import { BUILDING_IDS, MANA_LEVELS, ROOM_BUILDING_IDS, buildMs, chapelBuilt, clockText, siteLevel, siteNextCost, siteTop, worksLeft, type SiteId } from './sim/castle';
 import type { Meta } from './sim/meta';
+import { commas } from './sim/numWords';
 export const CASTLE_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS];
 export const HALL_WIDTH = 800;
 export const HALL_HEIGHT = 540;
@@ -14,7 +15,8 @@ export function siteBenefit(id: SiteId, level: number): string {
     case 'mageTower': return `+${Math.min(MANA_LEVELS, level) * 12}% mana recovery${level > MANA_LEVELS ? `, +${level - MANA_LEVELS} starting mana` : ''}`;
     case 'stable': return `+${level * 4}% movement speed`;
     case 'library': return `+${level * 6}% battle XP`;
-    case 'chapel': return level ? 'Spellcraft & sacred rites' : 'Unlock spellcraft';
+    // (FIX-RULES: the Mage Tower opens the spells now; the Chapel gives its rooms, the Vigil and Last Rites, from level 2)
+    case 'chapel': return level > 1 ? 'Rites for the fallen' : 'Rooms for the fallen, from level 2';
     case 'smithy': return 'Camp repairs & gear care';
     case 'watchtower': return 'March orders & scouting';
     case 'hall': return `${level} mentor ${level === 1 ? 'seat' : 'seats'}`;
@@ -36,7 +38,7 @@ export function sitePresentation(meta: Meta, id: SiteId, now: number) {
     benefit: siteBenefit(id, Math.max(1, level)),
     levelText: level ? `Lv ${level} / ${siteTop(id)}` : 'Unbuilt',
     action: working ? 'Building' : full ? 'Complete' : busy ? 'Builders busy' : level ? 'Upgrade' : 'Build',
-    detail: working ? clockText(worksLeft(meta, now)) : full ? 'All levels built' : `${cost} crowns`,
+    detail: working ? clockText(worksLeft(meta, now)) : full ? 'All levels built' : `${commas(cost)} crowns`,
   };
 }
 export function constructionProgress(meta: Meta, now: number): number {

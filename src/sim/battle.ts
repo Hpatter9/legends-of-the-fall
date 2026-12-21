@@ -51,7 +51,7 @@ import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicF
 import { featuredOf, isShade, keptDamage, keptFell, keptSpare, keptStart, keptSummon, keptTick, keptTraits, type KeptState } from './keptFight';
 import type { KeptId, KeptLoadout } from './keptRelics';
 import { landCombo, startCombo, tickCombo, type ComboState } from './combos';
-import { startDuoCombos, type DuoState } from './duoCombos';
+import { duoBlow, startDuoCombos, type DuoState } from './duoCombos';
 import type { EquipStats } from './equipment';
 import { heroKitOf, startPool, startUlt, ultOnDamage, type KitState } from './heroKits';
 import { applyOrders, type LogEntry, type Order } from './orders';
@@ -169,6 +169,8 @@ export interface Unit {
   rallyUntil?: number;
   /** Attack cut (Hex) until then (reverted when it fades). */
   weakUntil?: number;
+  /** What the weakening multiplied its attack by, when not the Hex's (`weakFor` with its own share: Askel's): what its end undoes. */
+  weakMult?: number;
   /** Takes extra from every blow until then (Deep Freeze). */
   brittleUntil?: number;
   /** Charmed (Kitsune) until then: fights its own side. */
@@ -1212,6 +1214,8 @@ function settle(b: Battle, p: Pending, out: BattleEvent[]): void {
     if (b.perk) perkBlow(b, by, target, !!p.crit, p.dmg, out);
     kitBlow(b, by, target, !!p.crit, p.dmg, out);
     if (isMythic(by.def)) mythicBlow(b, by, out);
+    // (FIX-RULES: a duo's bleeding blade and splash rounds, `duoCombos.ts`)
+    if (by.kx) duoBlow(b, by, target, p.dmg, out);
     if (by.electrifiedUntil && by.electrifiedUntil > b.t) {
       const chainTargets = b.units
         .filter((u) => u.alive && u.side === target.side && u.id !== target.id && apart(target, u) <= 2)

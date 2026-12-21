@@ -28,6 +28,9 @@ export interface CoachHooks {
   board: () => CoachBox | null;
   /** Where the heroes stand on the board (a spell is aimed there: the card keeps clear of it). */
   heroes: () => CoachBox | null;
+  /** FIX-FIRST-HOUR: where the spell in hand (or the first ready to cast) is aimed: the foes on the screen for one that strikes foes, the
+   *  heroes for one that helps them. Every king's first Free spell strikes a foe, and the ring used to frame the player's own heroes. */
+  aim?: () => CoachBox | null;
   /** Skipped: the old tips go quiet too. */
   skipped: () => void;
   /** FIRST-HOUR-2: a mark has come up (the page counts the cards over a fight). */
@@ -202,7 +205,7 @@ class Coach {
     // (FIRST-HOUR-3: a spell picked and waiting for its tile: the ring frames the heroes (or the board), not the faded node, and the card
     //  drops low, clear of the board's middle and of the spell button)
     const aiming = step.target === 'spell' && !!document.querySelector('.sfNodes.aiming');
-    const aimAt = aiming ? (h.heroes() ?? h.board()) : null;
+    const aimAt = aiming ? (h.aim?.() ?? h.heroes() ?? h.board()) : null;
     const lit = aimAt ?? boxOf(target, 4);
     const holes = [lit];
     const keep: CoachBox[] = [];
@@ -211,7 +214,7 @@ class Coach {
       const board = h.board();
       if (board) holes.push(board);
       // (a hero to a free tile, a pair to its twin, a spell onto the heroes; none while aiming: the ring is on them already)
-      to = aiming ? null : step.target === 'pair' ? h.pair().to : step.target === 'spell' ? h.heroes() : h.spot();
+      to = aiming ? null : step.target === 'pair' ? h.pair().to : step.target === 'spell' ? (h.aim?.() ?? h.heroes()) : h.spot();
       // (the card keeps clear of the whole of the heroes' rows, not just the tile shown)
       const tiles = step.target === 'bench' ? h.tiles() : to;
       if (tiles) keep.push(tiles);
@@ -252,7 +255,7 @@ class Coach {
       hand.style.removeProperty('--dy');
     }
     hand.hidden = aiming;
-    const at = aiming ? aimPlace(size, { w: W, h: H }, ['#spellBtn', '#spellHint', '#tacticDock', '#ultDock'].flatMap((sel) => { const e = q(sel); return e && e.offsetParent ? [boxOf(e, 6)] : []; })) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
+    const at = aiming ? aimPlace(size, { w: W, h: H }, ['#spellBtn', '#spellHint', '#tacticDock', '#ultDock'].flatMap((sel) => { const e = q(sel); return e && e.offsetParent ? [boxOf(e, 6)] : []; }), 8, aimAt) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
     Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px` });
     card.dataset.side = at.side;
   }
