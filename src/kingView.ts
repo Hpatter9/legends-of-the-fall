@@ -29,7 +29,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
 import { panHints } from './treePanRules';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -370,7 +370,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       if (t.slots.includes(id)) acts.append(button('Take out', null, () => unslot(host.meta(), s.id, id)));
       else acts.append(button('Put in a slot', t.slots.length >= KING_SLOTS ? 'Tap a slot above to swap it' : null, () => slotSpell(host.meta(), s.id, id, t.slots.length)));
       const cost = refundCost(m);
-      acts.append(button(cost ? `Point back · ${commas(cost)} crowns` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
+      acts.append(button(cost ? `Point back · ${count(cost, 'crown')}` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
     }
     body.append(acts);
     // (KING-FIRST 9: the spell's three passives side by side, one chosen; each opened by the king's level and the spell's casts)
@@ -397,7 +397,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     foot.replaceChildren();
     const spent = pointsSpent(treeOf(m, s.id), s.id);
     const cost = respecCost(m, host.week());
-    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${commas(cost)} crowns` : 'Respec · free');
+    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${count(cost, 'crown')}` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
     // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
     const level = kingLevel(m);

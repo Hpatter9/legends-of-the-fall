@@ -11,7 +11,7 @@
 // save's `assault` and the castle's `drillYard` are dropped. Pure rules: no Pixi, no DOM.
 
 import { armyById, armyIndex } from './armies';
-import { commas } from './numWords';
+import { count } from './numWords';
 
 /** What the Assault charged: a recruit, and the scouts. */
 export const ASSAULT_REFUND = { recruit: 60, scouts: 100 } as const;
@@ -86,5 +86,5 @@ export function assaultGoneLine(g: AssaultGone): string {
     g.drill ? 'the Drill Yard' : '',
   ].filter(Boolean);
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
-  return g.crowns ? `The Assault has been withdrawn for now: ${commas(g.crowns)} crowns returned for ${what}` : 'The Assault has been withdrawn for now';
+  return g.crowns ? `The Assault has been withdrawn for now: ${count(g.crowns, 'crown')} returned for ${what}` : 'The Assault has been withdrawn for now';
 }

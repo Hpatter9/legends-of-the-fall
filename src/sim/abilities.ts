@@ -1396,7 +1396,7 @@ export const KITS: Record<string, Kit> = {
   },
   wizard: {
     skill: { name: 'Fireball', key: 'Meteor', text: 'A ball of fire flies to the thickest 3x3 and bursts, leaving it burning', need: CHARGE_MAX, dealt: 9, taken: 4, perSec: 2, castMs: 800, anim: 'attack', cast: meteor },
-    passive: { name: 'Cinders', text: 'Its blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
+    passive: { name: 'Cinders', text: 'His blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
   },
   ninjaMonk: {
     skill: { name: 'Flurry of Blows', key: 'Thousand Fists', text: 'Three quick strikes on one foe, who is stunned for 1.5s', need: CHARGE_MAX, dealt: 8, taken: 3, perSec: 2, castMs: 700, anim: 'attack2', cast: flurry },
@@ -1450,8 +1450,8 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Long Shot', text: 'Arrows deal 15% more to foes 4 or more tiles away', far: 0.15 }, // (the joint rebalance: 35% to 15%, the Ranger trimmed by his kit at level 10, docs/notes/joint-rebalance.md)
   },
   warlock: {
-    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and he drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
-    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage his blows deal', leech: 0.2 },
+    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and she drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
+    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage her blows deal', leech: 0.2 },
   },
   illusionist: {
     skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys that draw the foes nearby for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },

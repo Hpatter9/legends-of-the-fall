@@ -20,7 +20,7 @@ for (const u of Object.values(TALENT_ICONS)) warmIcon(u);
 import { glyphOf } from './sim/talentGlyph';
 import { autoPlan, planCost } from './sim/talentAuto';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 import { heroName } from './sim/heroNames';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -262,7 +262,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
       view();
     });
     const cost = respecCost(meta, kind);
-    const re = button(confirming ? `Tap again: ${commas(cost)} crowns` : cost ? `Respec (${commas(cost)} crowns)` : 'Respec', confirming ? 'primary' : '');
+    const re = button(confirming ? `Tap again: ${count(cost, 'crown')}` : cost ? `Respec (${count(cost, 'crown')})` : 'Respec', confirming ? 'primary' : '');
     re.disabled = !cost || meta.crowns < cost;
     re.addEventListener('click', () => {
       if (!confirming) {
@@ -276,7 +276,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
       view();
     });
     bar.append(buy, re);
-    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${commas(meta.crowns)} crowns.`));
+    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${count(meta.crowns, 'crown')}.`));
     const back = button('‹ Back');
     back.addEventListener('click', () => {
       confirming = false;
