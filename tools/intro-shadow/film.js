@@ -151,7 +151,7 @@ function siegeTower(ctx, x, y, s, t) {
 
 /** A column of smoke as one piece of paper: it climbs, leans on the wind and billows down one side, then thins away. */
 function plume(ctx, x, y, age, t, k) {
-  if (age <= 0 || age > 4.6) return; const hgt = 560 * out(sat(age / 2.6)), fat = (1 - io(seg(age, 2.6, 4.6))) * (0.8 + 0.4 * rnd(k + 60));
+  if (age <= 0 || age > 3.7) return; const hgt = 560 * out(sat(age / 2.2)), fat = (1 - io(seg(age, 1.7, 3.7))) * (0.8 + 0.4 * rnd(k + 60)); x -= 34 * age * age * 0.3;
   const pt = (s) => [x - 260 * Math.pow(s, 1.7) * sat(age / 2) + 16 * Math.sin(s * 7 - t * 1.4 + k) * s, y - hgt * s];
   const wd = (s) => 46 * fat * (0.12 + Math.pow(s, 0.75)) * (1 - seg(s, 0.8, 1) * 0.75) * (1 + 0.3 * Math.sin(s * 19 - t * 2.2 + k * 2));
   ctx.beginPath(); ctx.moveTo(x, y);
@@ -180,12 +180,6 @@ function army(t) {
     drawFrame(mid, img.skeleton, 7, a * 10 + i * 3.1, x, flat(x), 0.62, true, 0.9);
     if (i % 4 === 1) banner(mid, x + 10, flat(x) - 30, 190, t, i);
   }
-  // (the bank of smoke they walk out of, rolling back as they come)
-  const bk = 1 - io(seg(a, 0.9, 3.4));
-  if (bk > 0.01) { const bx = 700 + 330 * (1 - bk), by = 1010; mid.beginPath();
-    for (let j = 0; j <= 60; j++) { const th = j / 60 * 6.2832; const R = 300 * (0.55 + 0.45 * bk) * (1 + 0.16 * Math.sin(th * 5 + t * 0.9) + 0.09 * Math.sin(th * 11 - t * 1.4) + 0.05 * Math.sin(th * 17 + t));
-      mid.lineTo(bx + Math.cos(th) * R * 0.95, by + Math.sin(th) * R * 0.8); }
-    mid.closePath(); mid.fill(); }
   for (let i = 0; i < 5; i++) {
     const x = 900 + i * 210 + 60 * rnd(i + 11) - 430 * (a - 1.2); if (x < -260 || x > 1000) continue;
     drawFrame(nearRaw, img.orc, 5, a * 7 + i * 1.7, x, 1790 + 10 * Math.sin(a * 7 + i), 2.5, true, 0.9);
@@ -227,16 +221,16 @@ function legend(ctx, cam, str, y, px, t, t0, t1, col = '#ff9a3c') {
 }
 
 function flame(t, G, C) {
-  const u = t - T.flame; const z = lerp(1.5, 1, io(seg(u, 0.3, 3.4))); const cam = [360, lerp(760, 640, io(seg(u, 0.3, 3.4))) - 4 * u, z];
+  const u = t - T.flame; const z = lerp(1.55, 1, io(seg(u, 0.2, 4.6))); const cam = [360, lerp(760, 622, io(seg(u, 0.2, 4.6))), z];
   const lit = out(seg(u, 0.1, 0.9)); const L = [360 + 50 * Math.sin(u * 0.34), 700 - 12 * u - 3 * Math.sin(t * 2.1)];
   Object.assign(G, { uTexA: tex.plains, uTexB: tex.volcano, uMix: 0, uCam: cam, uSat: 1.55, uAmb: 0.3 * seg(u, 0.8, 3.0),
-    uLight: L, uLightR: 520, uLightI: 1.5 * lit * breath(t), uLightCol: [1.0, 0.82, 0.55], uReveal: [360, 700, 1700 * io(seg(u, 0.2, 2.7)) - 20] });
+    uLight: L, uLightR: 520, uLightI: 1.5 * lit * breath(t), uLightCol: [1.0, 0.82, 0.55], uReveal: [360, 700, 1700 * (0.45 * out(seg(u, 0.2, 1.6)) + 0.55 * io(seg(u, 1.0, 3.9))) - 20] });
   const lk = seg(u, 0.5, 2.2);
   Object.assign(C, { uLightS: toScreen(cam, L), uHaze: 0.5 * lk, uShaft: 0.7, uFarTint: [0.03 * lk, 0.07 * lk, 0.09 * lk] });
   camSet(far, cam); camSet(mid, cam); camSet(nearRaw, cam);
   far.fillStyle = '#000'; ground(far, 1000, 46, 9.1); stage(mid); villages(mid, t, 0);
   // (birds over a land at peace)
-  mid.fillStyle = '#000'; for (let i = 0; i < 7; i++) { const bx = -260 + 190 * u - i * 46 - 30 * rnd(i), by = 430 + 26 * (i % 3) + 50 * rnd(i + 2) - 22 * u + 14 * Math.sin(u * 1.6 + i); ravenSide(mid, bx, by, 0.26 + 0.07 * rnd(i + 4), -0.1 + 0.06 * Math.sin(u * 1.3 + i), u * 10 + i * 2); }
+  mid.fillStyle = '#000'; for (let i = 0; i < 7; i++) { const bx = -260 + 190 * u - i * 46 - 30 * rnd(i), by = 430 + 26 * (i % 3) + 50 * rnd(i + 2) - 22 * u + 14 * Math.sin(u * 1.6 + i); ravenSide(mid, bx, by, 0.34 + 0.09 * rnd(i + 4), -0.1 + 0.06 * Math.sin(u * 1.3 + i), u * 10 + i * 2); }
   // (the flame itself, as it catches)
   const [fx, fy] = toScreen(cam, L); const fk = out(seg(u, 0.05, 0.5)) * (1 - 0.75 * seg(u, 1.2, 2.8));
   ember(fx, fy - 10 * z, 34 * z * fk * breath(t * 1.3, 1), [1.0, 0.62, 0.2], fk, 0.62); ember(fx, fy, 13 * z * fk, [1, 0.95, 0.75], fk, 0.7);
@@ -250,7 +244,7 @@ function flame(t, G, C) {
 }
 
 function armies(t, G, C) {
-  const u = t - T.armies; const cam = [360, 640, 1];
+  const u = t - T.armies; const cam = [360, lerp(622, 640, io(seg(u, 0, 2))), 1];
   const burn = seg(u, 0.0, 2.4); const L = [lerp(410, 360, io(burn)), lerp(645, 850, io(burn))];
   Object.assign(G, { uTexA: tex.plains, uTexB: tex.volcano, uMix: seg(u, 0.1, 2.8), uCam: cam, uSat: lerp(1.55, 1.3, burn), uAmb: lerp(0.3, 0.22, burn),
     uTint: [1, lerp(1, 0.56, burn), lerp(1, 0.42, burn)], uLight: L, uLightR: lerp(520, 620, burn), uLightI: lerp(1.5, 1.55, burn) * breath(t),
