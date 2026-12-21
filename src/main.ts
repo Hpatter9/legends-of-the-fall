@@ -23,8 +23,8 @@ import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
-// (`saveSlot` as `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+// (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -64,6 +64,8 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
+import { showStartFailed } from './startFailed';
+import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
@@ -102,10 +104,11 @@ import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
 import { battleCard, CHAIN_FILMS, isChainBattle } from './eidolonCineRules';
 import { showChainCard } from './eidolonCineCards';
-import { settleStandSlot, standGoneLine } from './sim/standGone';
+import { OLD_STAND_KEY, settleStandSlot, standGoneLine } from './sim/standGone';
+import { heldSlots, onceSaved } from './sim/saveGuard';
 import { showTwistBanner } from './twistView';
-import { migrateOldClimb } from './sim/oldClimb';
-import { settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
+import { migrateOldClimb, OLD_CLIMB_KEY } from './sim/oldClimb';
+import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY, settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
@@ -479,6 +482,12 @@ class Game {
   private gain = 0;
   /** Where each hero (by roster id) was placed, so the next stage puts them back. */
   private placed = new Map<string, [number, number]>();
+  /** FIX-SAVES 2: a run taken up from the storage: the places its heroes were left on (`Run.spots`), in place of whatever run was here
+   *  before. A tile that can no longer be stood on is passed over as the squad is placed (`placeSquad`). */
+  private takeSpots(): void {
+    this.placed.clear();
+    for (const [id, at] of Object.entries(this.run.spots ?? {})) this.placed.set(id, [at[0], at[1]]);
+  }
   private chosen: string | null = null;
   /** ONE-OF-EACH: the fielded hero whose tile is lit after a copy of it was refused, and until when. */
   private twinLit: { tag: number; until: number } | null = null;
@@ -592,6 +601,8 @@ class Game {
     // (KING-FIRST 9: an old save is credited its known spells' first passives' casts, once)
     settleCasts(this.meta);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
+    // (FIX-SAVES 2: a keep kept aside as damaged that can be read now is offered back, never swapped in unasked: `asideKeepView.ts`)
+    else await offerAsideKeep(this.meta);
     // (IPHONE-SAVES: the browser asked to keep the storage for good, and the player told where their progress may not be kept: an app's own
     // browser on an iPhone, storage that will not hold a write, or Safari not opened from the home screen; before a new save's first choice)
     await tellStorage();
@@ -679,11 +690,15 @@ class Game {
       }
     }
     // (a spire climb saved by an older version is closed and paid)
-    const closed = migrateOldClimb(this.meta, localStorage);
+    // (FIX-SAVES 2: the old modes' slots are emptied only once the keep that holds their pay is written. They were emptied first, so with
+    // the storage full a page closed before a save went in lost that one-time pay. A slot still there is read again at the next start,
+    // and paid then; it is never paid twice, because it goes the moment the keep with its pay is safe: `onceSaved`)
+    const oldSlots = heldSlots(localStorage, [OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, ...OLD_CALAMITY_HINTS]);
+    const closed = migrateOldClimb(this.meta, oldSlots.store);
     if (closed) saveMeta(this.meta);
     // (STAND-GONE: a run left in the Last Stand's slot is paid as its end paid and the slot emptied; what the save was settled with is said
     // once, if anything was paid: `standGone.ts`)
-    const standGone = settleStandSlot(this.meta, localStorage, this.meta.standGone);
+    const standGone = settleStandSlot(this.meta, oldSlots.store, this.meta.standGone);
     if (standGone) {
       const g = standGone;
       if (g.crowns || g.stones || g.badges || g.waves) toastLines([standGoneLine(g)]);
@@ -692,10 +707,14 @@ class Game {
     }
     // (CALAMITY-GONE: a run left in the Calamity's slot is paid as giving it up paid, and the slot emptied; what the save was settled with
     // is said once, if anything was paid: `calamityGone.ts`)
-    const calamityGone = settleCalamitySlot(this.meta, localStorage, this.meta.calamityGone);
+    const calamityGone = settleCalamitySlot(this.meta, oldSlots.store, this.meta.calamityGone);
     if (calamityGone) {
       if (calamityPaid(calamityGone)) toastLines([calamityGoneLine(calamityGone)]);
       delete this.meta.calamityGone;
+      saveMeta(this.meta);
+    }
+    if (oldSlots.held.length) {
+      onceSaved('legends.meta', oldSlots.empty);
       saveMeta(this.meta);
     }
     // (TRIAL-GONE: a trial run left in the run slot is ended and the slot emptied; what the save was settled with is said once, `trialGone.ts`)
@@ -716,6 +735,9 @@ class Game {
       savedRun = null;
     }
     this.run = savedRun || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
+    // (FIX-SAVES 2: the loaded run's heroes stand where they were left; from here every save of the run on the screen keeps their places)
+    this.takeSpots();
+    spotsFor = (run) => (run === this.run ? Object.fromEntries([...this.placed].filter(([id]) => run.squad.includes(Number(id)))) : undefined);
     if (runRaw !== null) await tellUnreadable(setAside(runRaw, RUN_KEY), 'run');
     // (FIRST-HOUR-2 B: the board laid here is a new save's guided run, played without passing `startRun`: a run made fresh, not loaded, is
     //  marked for the first runs' easier hiring as `startRun` marks one)
@@ -4493,7 +4515,7 @@ class Game {
     if (saved?.mode?.kind === 'quest' && saved.mode.quest === id) {
       this.run = saved;
       this.syncPool();
-      this.placed.clear();
+      this.takeSpots();
       return this.newBattle();
     }
     const qb = questBattleById(id);
@@ -4509,7 +4531,7 @@ class Game {
     if (saved) {
       this.run = saved;
       this.syncPool();
-      this.placed.clear();
+      this.takeSpots();
       return this.newBattle();
     }
     this.party.open('start', () => {
@@ -4541,7 +4563,7 @@ class Game {
       if (!saved) return this.openRoad();
       this.run = saved;
       this.syncPool();
-      this.placed.clear();
+      this.takeSpots();
       this.newBattle();
       // (FIX-SAVES: a pick of three Boons left waiting when the page was closed is raised again as the road is taken up, as Continue
       // raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
@@ -4731,7 +4753,7 @@ class Game {
     // (FIX-SAVES: only a run whose board can be laid is taken up)
     if (r && !r.over && runLays(r)) this.run = r;
     this.syncPool();
-    this.placed.clear();
+    this.takeSpots();
     this.newBattle();
     if (this.run.boons) this.offerBoonsWhenClear();
     if (this.run.event) {
@@ -6666,7 +6688,14 @@ function overBench(x: number, y: number): boolean {
 installPopupGuard();
 installTapGuard();
 new Game().start().catch((err) => {
+  // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
+  // code, or start over, none of which needs the game to have started: `startFailed.ts`)
   $('loading').textContent = `Could not start: ${err}`;
+  try {
+    showStartFailed(err);
+  } catch {
+    /* (the line above is all there is) */
+  }
 });
 
 // (the app bundles every file itself, so its page skips the service worker; the web page keeps it)
@@ -6676,6 +6705,18 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
   if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+}
+
+/** FIX-SAVES 2: where the heroes stand, for the run about to be written (the page's, set as the game starts): the tiles the player set
+ *  them on are kept with the run, so a deploy loaded again looks as it was left. */
+let spotsFor: ((run: Run) => Run['spots']) | null = null;
+/** Save a run where it belongs (`saveSlot`: a mode with a slot of its own in it, any other in the ordinary one), with its heroes' places. */
+function saveRun(run: Run): boolean {
+  const spots = spotsFor?.(run);
+  // (none placed: none kept; a run that is not the one on the screen is written as it is)
+  if (spots && Object.keys(spots).length) run.spots = spots;
+  else if (spots) delete run.spots;
+  return saveSlot(run);
 }
 
 /** FIX-SAVES: the text saved under `key`, or null (none, or a storage that will not be read). */
