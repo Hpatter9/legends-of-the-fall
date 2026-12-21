@@ -20,7 +20,7 @@ import {
   CHAIN_FALLOFF, CHAIN_POWER, CHAIN_REACH, HASTE_MS, HEX_MS, HEX_MULT, kingMight, POISON_DMG, SHATTER_POWER, SLOW_MS, SQUALL_SHARE, STORM_POWER, STRIKES,
   THUNDER_POWER, WALLS,
   ARMY_WRAITHS, BURST_POWER, DECOYS, DRAIN_POWER, ECLIPSE_MS, MANA_MAX, RAISE_COUNT, RENEWAL_MS, RENEWAL_SHARE, RISEN_BOOST, SLIP_COOL_MS, SPELLS, STAR_POWER,
-  WALL_HALF, WELL_REACH, WELL_TOP, WOLF_BOOST, WOLVES, feedDecree, risen, SPILL_MAX, BASIC_MANA,
+  WALL_HALF, WELL_REACH, WELL_TOP, WOLF_BOOST, WOLVES, feedDecree, layShield, risen, SPILL_MAX, BASIC_MANA,
 } from './spells';
 
 type At = { u: number; v: number };
@@ -228,7 +228,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'shield:1': case 'shield:3': {
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v, id))) {
         const hp = Math.round(x.maxHp * (n === 3 ? 0.2 : SHIELD_SHARE) * pot);
-        x.shield = { hp, until: n === 3 ? 1e9 : b.t + SHIELD_MS * (top ? 1.5 : 1), ...(n === 1 ? { burst: hp } : {}) };
+        layShield(b, x, { hp, until: n === 3 ? 1e9 : b.t + SHIELD_MS * (top ? 1.5 : 1), ...(n === 1 ? { burst: hp } : {}) });
         look(ev, id, x);
       }
       return true;
@@ -339,7 +339,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       for (const x of allHeroes(b)) {
         const by = allHeroes(b).filter((y) => y !== x && apart(y, x) === 1).length;
         const share = Math.min(PV.formationMax, PV.formationEach * by);
-        if (share > 0) x.shield = { hp: Math.round(x.maxHp * share * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) };
+        if (share > 0) layShield(b, x, { hp: Math.round(x.maxHp * share * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) });
         look(ev, id, x);
       }
       return true;
@@ -351,7 +351,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     case 'bulwark:3':
       for (const x of heroes(b).sort((y, z) => y.hp / y.maxHp - z.hp / z.maxHp || y.id - z.id).slice(0, 2)) {
-        x.shield = { hp: Math.round(x.maxHp * PV.rearguard * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) };
+        layShield(b, x, { hp: Math.round(x.maxHp * PV.rearguard * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) });
         look(ev, id, x);
       }
       return true;
@@ -868,7 +868,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v, id))) {
         const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
         const hp = Math.round(x.maxHp * (n === 1 ? 0.2 : 0.35) * pot);
-        x.shield = { hp, until, ...(n === 3 ? { burst: hp } : {}) };
+        layShield(b, x, { hp, until, ...(n === 3 ? { burst: hp } : {}) });
         if (n === 1) (x.pv ??= {}).bite = until;
         else (x.pv ??= {}).rime = true;
         look(ev, id, x);
@@ -878,7 +878,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const x = allHeroes(b).filter((y) => inArea(y, u, v, id)).sort((y, z) => y.hp / y.maxHp - z.hp / z.maxHp || y.id - z.id)[0];
       if (!x) return true;
       const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
-      x.shield = { hp: Math.round(x.maxHp * PV.shell * pot), until };
+      layShield(b, x, { hp: Math.round(x.maxHp * PV.shell * pot), until });
       x.rootUntil = Math.max(x.rootUntil ?? 0, until);
       x.step = undefined;
       look(ev, id, x);
@@ -1168,7 +1168,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const line = n === 3 ? fullest(heroes(b), 'v') : undefined;
       const hs = n === 3 ? allHeroes(b).filter((y) => y.v === line) : allHeroes(b);
       for (const x of hs) {
-        if (n !== 1) x.shield = { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.4) * pot), until: b.t + SHIELD_MS };
+        if (n !== 1) layShield(b, x, { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.4) * pot), until: b.t + SHIELD_MS });
         if (n !== 2) {
           const ms = n === 1 ? 6000 : 5000;
           x.hasteUntil = b.t + ms;
@@ -1350,7 +1350,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'thornMantle:2': case 'thornMantle:3':
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v, id))) {
         const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
-        x.shield = { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.15) * pot), until };
+        layShield(b, x, { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.15) * pot), until });
         if (n === 2) later(b, { at: until - 100, what: 'roseEnd', to: x.id });
         else ward(b, x, until - b.t);
         look(ev, id, x);

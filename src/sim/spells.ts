@@ -478,6 +478,15 @@ export const costOf = (b: Battle, id: SpellId): number => (freeNext(b, id) ? 0 :
  *  no mana in hand, so the button lights with an empty bar (it used to need its whole cost held, and then keep it). A Basic is never counted. */
 export const freeNext = (b: Battle, id: SpellId): boolean => !!b.spells.kingFx?.mods.thirdFree && !SPELLS[id].basic && ((b.spells.paid ?? 0) + 1) % 3 === 0;
 
+/** FIX-PAID 2 (the owner's call): a shield of the king's never takes the place of a larger one. A hero already under a live shield with
+ *  more left on it than the new one would give keeps it, whole and with its own time; otherwise the new shield is laid as ever. (Every
+ *  shield spell, its passives' shields and Stand Fast lay theirs through here; the heroes' own skills lay theirs as they did.) */
+export function layShield(b: Battle, x: Unit, sh: NonNullable<Unit['shield']>): void {
+  const worn = x.shield;
+  if (worn && worn.until > b.t && worn.hp > sh.hp) return;
+  x.shield = sh;
+}
+
 /** KING-SPELLS batch 4: the schools' new spells' numbers. */
 export const SHATTER_POWER = 90;
 export const THUNDER_POWER = 50;
@@ -711,7 +720,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
           x.hasteUntil = b.t + HASTE_MS;
           ev.push({ kind: 'haste', to: x.id, ms: HASTE_MS });
           if (top) x.charge = Math.min(CHARGE_MAX, x.charge + 20);
-        } else x.shield = { hp: Math.round(x.maxHp * SHIELD_SHARE * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
+        } else layShield(b, x, { hp: Math.round(x.maxHp * SHIELD_SHARE * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) });
         fx(x);
       }
       break;
@@ -779,7 +788,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'bulwark':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero') continue;
-        x.shield = { hp: Math.round(x.maxHp * BULWARK_SHARE * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) };
+        layShield(b, x, { hp: Math.round(x.maxHp * BULWARK_SHARE * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) });
         fx(x);
       }
       break;
@@ -910,7 +919,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'phoenix': {
       const x = ashen!;
       raise(b, x, top ? 0.6 : PHOENIX_SHARE, ev);
-      x.shield = { hp: Math.round(x.maxHp * PHOENIX_SHIELD * pot), until: b.t + SHIELD_MS };
+      layShield(b, x, { hp: Math.round(x.maxHp * PHOENIX_SHIELD * pot), until: b.t + SHIELD_MS });
       fx(x);
       break;
     }
@@ -987,7 +996,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'thornMantle':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        x.shield = { hp: Math.round(x.maxHp * (id === 'frostArmour' ? FROST_ARMOUR_SHARE : MANTLE_SHARE) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
+        layShield(b, x, { hp: Math.round(x.maxHp * (id === 'frostArmour' ? FROST_ARMOUR_SHARE : MANTLE_SHARE) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) });
         fx(x);
       }
       break;
@@ -1025,7 +1034,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'seaSpray':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero') continue;
-        x.shield = { hp: Math.round(x.maxHp * SPRAY_SHARE * pot), until: b.t + SHIELD_MS };
+        layShield(b, x, { hp: Math.round(x.maxHp * SPRAY_SHARE * pot), until: b.t + SHIELD_MS });
         x.hasteUntil = b.t + (top ? 5000 : SPRAY_HASTE_MS);
         ev.push({ kind: 'haste', to: x.id, ms: top ? 5000 : SPRAY_HASTE_MS });
         fx(x);
@@ -1196,7 +1205,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
         mendUnit(x, x.maxHp * CLEANSE_HEAL * pot, ev);
         // (and wards them a moment against the next: STATUS-FX)
         ward(b, x);
-        if (top) x.shield = { hp: Math.round(x.maxHp * 0.15), until: b.t + SHIELD_MS };
+        if (top) layShield(b, x, { hp: Math.round(x.maxHp * 0.15), until: b.t + SHIELD_MS });
         fx(x);
       }
       break;
