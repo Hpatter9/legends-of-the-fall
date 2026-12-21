@@ -15,7 +15,7 @@ const read = (p, opts = {}) => p.page.evaluate((opts) => {
   const txt = (e) => (e?.innerText ?? '').replace(/\s+/g, ' ').trim();
   const phase = g.b?.phase;
   const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
-  const base = { phase, t: g.b?.t, stage: g.run?.stage, mode: g.run?.mode?.kind, veilIds: veils.map((v) => v.id || txt(v.querySelector('.omTitle'))), home: !document.getElementById('home').hidden };
+  const base = { phase, t: g.b?.t, stage: g.run?.stage, over: !!g.run?.over, mode: g.run?.mode?.kind, veilIds: veils.map((v) => v.id || txt(v.querySelector('.omTitle'))), home: !document.getElementById('home').hidden };
   // (a film playing over everything: watched, or skipped by its own button)
   const skip = [...document.querySelectorAll('.efSkip')].filter(vis)[0];
   if (skip) return { ...base, kind: 'film', at: mid(skip) };
@@ -31,6 +31,14 @@ const read = (p, opts = {}) => p.page.evaluate((opts) => {
     const prim = [...veil.querySelectorAll('.omPrimary')].filter((b) => vis(b) && !b.disabled);
     const back = [...veil.querySelectorAll('.omBack')].filter(vis);
     return { ...base, kind: 'card', id: veil.id, title, words: txt(veil).slice(0, 300), choices: choice.map((c) => ({ at: mid(c), text: txt(c).slice(0, 60) })), primary: prim.length ? { at: mid(prim.at(-1)), text: txt(prim.at(-1)) } : null, back: back.length ? { at: mid(back[0]), text: txt(back[0]) } : null };
+  }
+  // (any other layer the page can put up, from the Back rules' own list (`backRules.ts`): its way out by its words, else Back itself)
+  const layers = ['#cutscene:not([hidden])', '#ask:not([hidden])', '#tip:not([hidden])', '.fhSheet:not([hidden])', '.chestShow', '.dayCard', '.qcWrap', '.ulBack', '.uiSheet:not([hidden])', 'dialog.heroArtViewer[open]', '.twOverlay:not([hidden])', '.spOverlay', '#settings:not([hidden])', '#shop', '#stall', '#hmSheet:not([hidden])', '#gacha:not([hidden])', '.ebLayer', '.earnedArrival'];
+  for (const sel of layers) {
+    const layer = [...document.querySelectorAll(sel)].filter(vis).at(-1);
+    if (!layer) continue;
+    const out = [...layer.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled && /^(‹ ?)?(Back|Close|Not now|Skip|Continue|Got it|OK|Done|Retain Hero)/.test(txt(b)))[0];
+    return { ...base, kind: 'layer', id: sel, at: out ? mid(out) : null, words: txt(layer).slice(0, 120) };
   }
   const ev = [...document.querySelectorAll('#events button')].filter((b) => vis(b) && !b.disabled);
   if (ev.length && vis(document.getElementById('events')) && document.getElementById('events').classList.contains('open')) return { ...base, kind: 'event', at: mid(ev[0]), words: txt(document.getElementById('events')).slice(0, 200) };
@@ -64,6 +72,24 @@ const read = (p, opts = {}) => p.page.evaluate((opts) => {
   return { ...base, kind: phase === 'fight' ? 'fight' : 'ended', ready, paused: g.paused ?? null, picked: g.hud?.picked ?? null, endWait: Math.round(g.endWait ?? 0), settled: !!g.settled };
 }, { campCards: !!opts.campCards });
 
+/** RESTLESS: the things a restless finger can reach now (each a point on the screen), for the phase. */
+const pokes = (p) => p.page.evaluate(() => {
+  const g = window.__game;
+  const vis = (e) => !!e && !e.hidden && e.getBoundingClientRect().width > 0 && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+  const mid = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; };
+  const one = (sel) => [...document.querySelectorAll(sel)].filter((e) => vis(e) && !e.disabled).map(mid);
+  const box = (u) => { const b = g.spriteBox?.(u.id); return b && b.y > 100 && b.y + b.h < innerHeight - 320 && b.x > 0 && b.x + b.w < innerWidth ? [Math.round(b.x + b.w / 2), Math.round(b.y + b.h / 2)] : null; };
+  const units = g.b?.units ?? [];
+  return {
+    phase: g.b?.phase,
+    pause: one('#pause'), gear: one('#gear'), speed: one('#speed'), mute: one('#mute'), spell: one('#spellBtn'), nodes: one('#spellFan .sfNode'), horn: one('.ehFight'),
+    chips: one('.fhRow .fhChip'), rows: one('.fhRow .fhPic'), back: one('.fhlBack'), tactic: one('#tacticBtn'), form: one('#formBtn'), ultDock: one('#ultDock button'), advance: one('#advance'),
+    traits: one('#traits .trait'), satchel: one('#satchelBtn'), seal: one('#relicSeal'), bench: one('#bench .card'), recycle: one('#bench .card .recycle'), home: one('#homeBtn'),
+    heroes: units.filter((u) => u.side === 'hero' && u.alive).map(box).filter(Boolean), foes: units.filter((u) => u.side === 'foe' && u.alive).map(box).filter(Boolean),
+    runes: one('.rfRune'),
+  };
+});
+
 const tap = async (p, at) => { await p.page.touchscreen.tap(at[0], at[1]); await p.page.waitForTimeout(40); };
 
 /** Compare the run kept on the device with the page's, once a wave has settled. */
@@ -89,6 +115,8 @@ export async function play(p, opts = {}) {
     console.log(`  !! ${opts.label ?? ''} ${kind}: ${what} ${more.detail ? `| ${String(more.detail).slice(0, 700)}` : ''}`);
   };
   const shot = async (name) => { if (opts.out) await p.page.screenshot({ path: `${opts.out}/${name}.png` }).catch(() => {}); };
+  let seed = (opts.seed ?? 12345) >>> 0;
+  const rnd = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
   let last = '';
   let same = 0;
   let lastWave = '';
@@ -136,6 +164,15 @@ export async function play(p, opts = {}) {
       await run(p, 400);
       continue;
     }
+    if (s.kind === 'layer') {
+      const key = `layer:${s.id}`;
+      if (!diary.cards.includes(key)) diary.cards.push(key);
+      if (s.at && same % 4 !== 3) await tap(p, s.at);
+      else await p.page.keyboard.press('Escape');
+      await p.page.waitForTimeout(150);
+      await run(p, 400);
+      continue;
+    }
     if (s.kind === 'event' || s.kind === 'recap' || s.kind === 'bossCard' || s.kind === 'over') {
       const key = `${s.kind}:${s.id ?? ''}:${(s.words ?? '').slice(0, 50)}`;
       if (!diary.cards.includes(key)) diary.cards.push(key);
@@ -151,6 +188,10 @@ export async function play(p, opts = {}) {
         lastWave = key;
         const sv = await savedRun(p);
         diary.waves.push({ banner: s.banner, summary: s.summary, notes: s.notes, next: s.next, ...sv });
+        // (the card's pay against the purse: "+41 · +23 · 0:14" is gold and crowns; what the purse gained beyond the card is listed, to be read)
+        const said = /^\+(\d+) · \+(\d+)/.exec(s.summary ?? '');
+        if (said && diary.crownsWas !== undefined && sv.crowns - diary.crownsWas !== Number(said[2])) (diary.payOdd ??= []).push(`${s.banner}: the card says +${said[2]} crowns, the purse moved ${sv.crowns - diary.crownsWas} (${s.notes})`);
+        diary.crownsWas = sv.crowns;
         if (opts.verbose) console.log(`  ${opts.label ?? ''} ${s.banner} | ${s.summary} | next: ${s.next} | crowns ${sv.crowns}`);
         if (sv.saved && sv.page && !sv.page.over && JSON.stringify(sv.saved) !== JSON.stringify(sv.page)) note('mismatch', 'the saved run is not the page\'s run after a wave settled', { detail: JSON.stringify(sv) });
         await opts.onWave?.(s, diary, sv);
@@ -161,7 +202,54 @@ export async function play(p, opts = {}) {
       await run(p, 500);
       continue;
     }
-    if (s.kind === 'home') return { diary, state: s, why: 'home' };
+    if (s.kind === 'home') {
+      // (RESTLESS: Back in a deploy is Home: the run is carried on from the camp's Continue)
+      if (opts.restless && !(await p.page.evaluate(() => window.__game.run.over)) && same < 12) {
+        const cont = await p.page.evaluate(() => { const e = document.querySelector('.hmCont'); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+        if (cont) { (diary.did ??= {}).continue = (diary.did.continue ?? 0) + 1; await tap(p, cont); await p.page.waitForTimeout(200); await run(p, 1500); continue; }
+        await p.page.waitForTimeout(300); await run(p, 600);
+        continue;
+      }
+      return { diary, state: s, why: 'home' };
+    }
+    // (RESTLESS: something poked, as a finger that cannot keep still pokes it)
+    if (opts.restless && (s.kind === 'fight' || s.kind === 'deploy') && !s.move && !s.intro && rnd() < (s.kind === 'fight' ? 0.45 : 0.35)) {
+      const k = await pokes(p);
+      const pick = (a) => a[Math.floor(rnd() * a.length)];
+      const did = (name) => { (diary.did ??= {})[name] = (diary.did[name] ?? 0) + 1; diary.last = [...(diary.last ?? []).slice(-12), `${name}@${s.kind}${s.stage}`]; };
+      const drag = async (a, b) => {
+        const cdp = (p.cdp ??= await p.context.newCDPSession(p.page));
+        const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y]) => ({ x, y })) });
+        await touch('touchStart', [a]);
+        for (let i = 1; i <= 8; i++) { await touch('touchMove', [[a[0] + ((b[0] - a[0]) * i) / 8, a[1] + ((b[1] - a[1]) * i) / 8]]); await p.page.waitForTimeout(12); }
+        await touch('touchEnd', []);
+      };
+      const fightActs = ['pause', 'gear', 'speed', 'mute', 'spell', 'horn', 'chip', 'hero', 'foe', 'escape', 'tactic', 'ultDock', 'row', 'hide'];
+      const deployActs = ['form', 'trait', 'satchel', 'seal', 'dragHero', 'dragBench', 'heroTap', 'benchTap', 'gear', 'speed', 'escape', 'recycle', 'rune', 'foe', 'hide'];
+      const act = pick(s.kind === 'fight' ? fightActs : deployActs);
+      if (act === 'escape') { did(act); await p.page.keyboard.press('Escape'); }
+      else if (act === 'hide') { did(act); await p.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); }); await p.page.waitForTimeout(150); await p.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }); }
+      else if (act === 'spell' && k.spell.length) {
+        did(act);
+        await tap(p, k.spell[0]); await p.page.waitForTimeout(120); await run(p, 200);
+        const k2 = await pokes(p);
+        if (k2.nodes.length) { await tap(p, pick(k2.nodes)); await run(p, 200); const to = pick([...k2.foes, ...k2.heroes]); if (to) await tap(p, to); }
+      } else if (act === 'horn' && k.horn.length) { did(act); await tap(p, k.horn[0]); }
+      else if (act === 'chip' && k.chips.length) { did(act); await tap(p, pick(k.chips)); }
+      else if (act === 'row' && k.rows.length) { did(act); await tap(p, pick(k.rows)); }
+      else if ((act === 'hero' || act === 'heroTap') && k.heroes.length) { did(act); await tap(p, pick(k.heroes)); }
+      else if (act === 'foe' && k.foes.length) { did(act); await tap(p, pick(k.foes)); }
+      else if (act === 'dragHero' && k.heroes.length > 1) { did(act); await drag(k.heroes[0], k.heroes[1]); }
+      else if (act === 'dragBench' && k.heroes.length && k.bench.length) { did(act); if (rnd() < 0.5) await drag(pick(k.heroes), pick(k.bench)); else await drag(pick(k.bench), pick(k.heroes)); }
+      else if (act === 'benchTap' && k.bench.length) { did(act); await tap(p, pick(k.bench)); }
+      else if (act === 'recycle' && k.recycle.length && rnd() < 0.3) { did(act); await tap(p, pick(k.recycle)); }
+      else if (act === 'rune' && k.runes.length && k.heroes.length) { did(act); await drag(pick(k.runes), pick(k.heroes)); }
+      else if (act === 'trait' && k.traits.length) { did(act); await tap(p, pick(k.traits)); }
+      else if (k[act]?.length) { did(act); await tap(p, pick(k[act])); }
+      await p.page.waitForTimeout(120);
+      await run(p, 300);
+      continue;
+    }
     if (s.kind === 'deploy') {
       if (s.move || s.intro) { await run(p, 700); continue; }
       if (s.hire && (opts.hires ?? 1) && s.roster < 10) { await tap(p, s.hire); await run(p, 200); continue; }
@@ -174,8 +262,10 @@ export async function play(p, opts = {}) {
       continue;
     }
     if (s.kind === 'fight') {
-      if (s.paused) { note('paused', `a fight held (${s.paused}) with no card up`, { at: `stage ${s.stage}` }); await p.page.evaluate(() => window.__game.resumeFight()); }
-      if (s.picked != null) await p.page.evaluate(() => window.__game.hud.pick(null));
+      // (a fight held with no card up to let it go: flagged once it has stayed so for a few looks, then let go so the run can be played on)
+      if (s.paused && same >= 6) { note('paused', `a fight held (${s.paused}) with no card up`, { at: `stage ${s.stage}`, detail: (diary.last ?? []).join(' ') }); await shot(`paused-${diary.problems.length}`); await p.page.evaluate(() => window.__game.resumeFight()); }
+      // (the live stats pause the fight by design: closed by their own way back)
+      if (s.picked != null) { const back = await p.page.evaluate(() => { const e = document.querySelector('.fhlBack'); if (!e || !e.checkVisibility()) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); if (back) await tap(p, back); else await p.page.evaluate(() => window.__game.hud.pick(null)); }
       if ((opts.ults ?? true) && s.ready.length && step % 3 === 0) await tap(p, s.ready[0]);
       await run(p, opts.fightStep ?? 1500);
       continue;

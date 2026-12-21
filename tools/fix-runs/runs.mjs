@@ -15,10 +15,11 @@ import { play } from './player.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const ONLY = opt('--only', 'army,daily,road,loss,quit,reload').split(',');
+const ONLY = opt('--only', 'army,daily,road,loss,quit,reload,restless').split(',');
 const ARMY_IS = opt('--armies', '0,1,2,3,4,5,6,7,8').split(',').map(Number);
 const TIERS = opt('--tiers', '0,1,2,3,4').split(',').map(Number);
 const PAGES = Number(opt('--pages', '3'));
+const STRONG = args.includes('--strong');
 const [W, H] = opt('--size', '393x852').split('x').map(Number);
 const OUT = outDir(opt('--name', 'runs'));
 const server = await serve();
@@ -133,7 +134,8 @@ if (ONLY.includes('army'))
       scenarios.push({
         name: `army-${ARMIES[ai]}-t${tier}`,
         // (the higher tiers want the higher levels: the party is levelled to match, so most runs reach the boss)
-        save: () => richSave({ level: [34, 50, 70, 90, 100][tier], castle: tier > 0, extra: { armies: allTiers() } }),
+        // (`--strong`: level 100, rank 4, talents and the castle at its top on every tier, so the later armies are played to their bosses)
+        save: () => (STRONG ? richSave({ level: 100, castle: true, strong: true, extra: { armies: allTiers() } }) : richSave({ level: [34, 50, 70, 90, 100][tier], castle: tier > 0, extra: { armies: allTiers() } })),
         async go(p, d) {
           const before = await metaOf(p);
           if (!(await marchOn(p, ai, tier, d.problems))) return;
@@ -273,7 +275,7 @@ if (ONLY.includes('road'))
       if (r.why !== 'answer') return;
       // (the loss card: from the waystone, the run as it stood there)
       if (stones > 0) {
-        const taken = (await tapOn(p, 'Start from waystone', 0, 2500)) || (await tapOn(p, 'From waystone', 0, 2500));
+        const taken = (await tapOn(p, 'Restart from the waystone', 0, 2500)) || (await tapOn(p, 'From waystone', 0, 2500));
         d.afterLoss = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 200) ?? '');
         if (!taken) d.problems.push({ kind: 'wrong', what: `the loss card offers no start from the waystone: ${d.lossCard}` });
         else {
@@ -412,6 +414,23 @@ if (ONLY.includes('reload'))
       d.result = { reloads: d.reloads, over: a.run.over, cleared: a.run.cleared, stage: a.run.stage };
     },
   });
+
+if (ONLY.includes('restless'))
+  for (const [i, ai] of ARMY_IS.entries())
+    scenarios.push({
+      name: `restless-${ARMIES[ai]}`,
+      save: () => richSave({ level: 100, castle: true, strong: true, extra: { armies: allTiers() } }),
+      async go(p, d) {
+        const before = await metaOf(p);
+        if (!(await marchOn(p, ai, ai % 2, d.problems))) return;
+        const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 777 + i * 31 + Number(opt('--seed', '0')), stuckAfter: 150, onLook: (s) => (s.kind === 'home' && !s.veilIds.length && s.over ? 'stop' : undefined) });
+        d.end = r.why;
+        const l = await look(p);
+        const after = await metaOf(p);
+        d.result = { stage: l.run.stage, over: l.run.over, cleared: l.run.cleared, crowns: after.crowns - before.crowns, did: d.did };
+        if (after.crowns < before.crowns) d.problems.push({ kind: 'wrong', what: `crowns fell over the run: ${before.crowns} to ${after.crowns}` });
+      },
+    });
 
 /** Write the report as it stands. */
 const keep = () => writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));

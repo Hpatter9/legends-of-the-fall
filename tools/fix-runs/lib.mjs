@@ -38,13 +38,13 @@ let FACTS;
 export function facts() {
   if (FACTS) return FACTS;
   const out = 'out/fix-runs-facts.cjs';
-  esbuild.buildSync({ stdin: { contents: "export { xpFor } from './src/sim/levels'; import { BUILDINGS, maxLevel, newCastle } from './src/sim/castle'; export function maxed() { const c = newCastle(); for (const id of Object.keys(BUILDINGS)) c[id] = maxLevel(id); return c; }", resolveDir: '.', loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, loader: { '.png': 'empty', '.webp': 'empty' }, logLevel: 'silent' });
+  esbuild.buildSync({ stdin: { contents: "export { xpFor } from './src/sim/levels'; import { BUILDINGS, maxLevel, newCastle } from './src/sim/castle'; export function maxed() { const c = newCastle(); for (const id of Object.keys(BUILDINGS)) c[id] = maxLevel(id); return c; } import { learn, tierNodes } from './src/sim/talents'; export function dress(meta, kinds) { for (const k of kinds) for (const t of [1, 2, 3, 4, 5, 6, 7]) for (const n of tierNodes(k, t)) learn(meta, k, n.id); return meta.talents; }", resolveDir: '.', loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, loader: { '.png': 'empty', '.webp': 'empty' }, logLevel: 'silent' });
   return (FACTS = createRequire(import.meta.url)(`../../${out}`));
 }
 export const xpAt = (level) => facts().xpFor(level);
 
 /** A long-played save: every hero owned at `level`, every army open, the Eidolons bound, the road open, the tutorials read. */
-export function richSave({ level = 34, stars = true, castle = false, extra = {} } = {}) {
+export function richSave({ level = 34, stars = true, castle = false, strong = false, extra = {} } = {}) {
   const owned = heroKinds();
   const met = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } };
   const base = {
@@ -56,7 +56,13 @@ export function richSave({ level = 34, stars = true, castle = false, extra = {} 
     ultSeen: Object.fromEntries(owned.map((k) => [k, 1])), eidolons: { horn: 1000, bound: EIDOLONS, chosen: EIDOLONS[0], confirmed: true },
     longRoad: { told: true, filmed: true },
   };
-  return { ...base, ...settled(base), ...extra };
+  const save = { ...base, ...settled(base), ...extra };
+  // (`strong`: the party at rank 4 with every talent row its level opens, so a run reaches the later armies' bosses)
+  if (strong) {
+    save.shards = Object.fromEntries(owned.map((k) => [k, 9999]));
+    facts().dress(save, save.party);
+  }
+  return save;
 }
 
 /** The watch put in the page before the game loads: errors kept, and the stepped clock. */
