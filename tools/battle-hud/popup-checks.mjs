@@ -41,12 +41,12 @@ export async function checkBattlePopups(page, { prefix, w }) {
     g.newBattle(); g.autoArrange(true);
   });
   await page.locator('#formBtn').click();
-  await shot('formation', '#tacticSheet .tacCard');
+  await shot('formation', '#tacticSheet .om');
   await page.locator('#tacticSheet .tacForm').first().click();
   check('formation choice closes sheet', await page.locator('#tacticSheet').isHidden());
   await page.locator('#formBtn').click();
   check('formation choice remains selected', await page.locator('#tacticSheet .tacForm.on').count() === 1);
-  await page.locator('#tacticSheet .tacClose').click();
+  await page.locator('#tacticSheet .omBack').click();
 
   await page.evaluate(() => {
     const g = window.__game;

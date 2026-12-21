@@ -1586,36 +1586,8 @@ body #spellbook h2 {
 }
 #formBtn small { font-size: 11px; color: var(--ornate-brass-mid); letter-spacing: 0.08em; text-transform: uppercase; }
 #formBtn b { font-family: var(--display); color: var(--ornate-brass-hi); text-shadow: 0 1px 2px #000; }
-/* BATTLE-FEEL round 3: the shape picked is out of this party's reach: the tag in warning amber, and the card's line */
+/* BATTLE-FEEL round 3: the shape picked is out of this party's reach: the tag in warning amber (the card's line is in tactics.css) */
 #formBtn[data-short] small { color: #ffb15a; }
-#tacticSheet .tacAdvice.tacShort { color: #ffb15a; font-weight: bold; }
-
-/* The Formation sheet: the ornate card, and the chosen shape gilded (it was the old ember orange) */
-#tacticSheet { background: radial-gradient(circle at 50% 80%, rgba(16, 20, 15, 0.7), rgba(5, 7, 5, 0.9)); }
-#tacticSheet .tacCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%), linear-gradient(180deg, #242720fa 0%, #151812fd 100%), url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-  box-shadow: var(--ornate-shadow);
-}
-#tacticSheet h2 { color: var(--ornate-brass); font-size: 22px; letter-spacing: 0.05em; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.25); }
-#tacticSheet h2::after { content: ''; display: block; width: 140px; height: 1px; margin: 6px auto 0; background: linear-gradient(90deg, transparent, var(--ornate-brass-mid), transparent); }
-#tacticSheet .tacForm {
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4);
-}
-#tacticSheet .tacForm b { font-family: var(--display); color: var(--ornate-brass); }
-#tacticSheet .tacForm span { color: #c4ba9f; }
-#tacticSheet .tacForm.on {
-  border-color: #f2dc9f;
-  background: linear-gradient(180deg, #444c38 0%, #293021 100%);
-  box-shadow: inset 0 0 0 1px #d8b97660, 0 0 12px rgba(219, 193, 139, 0.3);
-}
-#tacticSheet .tacForm.on b { color: var(--ornate-brass-hi); }
-#tacticSheet .tacForm.on span { color: #e6dcc4; }
 
 /* The "Unlocked" end card and the new-army card: a gilded banner and a brass bezel in place of the old pixel ribbon's slate and orange */
 .unlockRib {

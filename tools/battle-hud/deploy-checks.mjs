@@ -65,7 +65,7 @@ export async function checkDeployment(page, { prefix, w }) {
   await page.locator('#events header button').click();
   await page.locator('#formBtn').click();
   check('Formation opens', await page.locator('#tacticSheet').isVisible());
-  await page.locator('#tacticSheet .tacClose').click();
+  await page.locator('#tacticSheet .omBack').click();
   // Drag a real fielded hero back into the broad bench return area.
   const from = await page.evaluate(()=>{
     const g=window.__game, heroes=g.b.units.filter(u=>u.side==='hero'&&u.alive&&u.tag!==undefined);

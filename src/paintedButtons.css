@@ -13,7 +13,7 @@ button:not([class]):not(#mute):not(#gear):not(#speed),
 button.small, button.pbPlate, button.pbSecondary,
 .omFoot button, button.omBack,
 #hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop, #gachaClose:not(.primary),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
   padding: 6px 15px; color: #f4ead2; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
@@ -22,12 +22,12 @@ button:not([class]):not(#mute):not(#gear):not(#speed):active:not(:disabled),
 button.small:active:not(:disabled), button.pbPlate:active:not(:disabled), button.pbSecondary:active:not(:disabled),
 .omFoot button:active:not(:disabled), button.omBack:active:not(:disabled),
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):active:not(:disabled),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; background: none; box-shadow: none; transform: translateY(1px);
 }
 button:not([class]):not(#mute):not(#gear):not(#speed):disabled, button.small:disabled, button.pbPlate:disabled, .omFoot button:disabled,
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):disabled,
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
   border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4;
 }
 button.primary, button.pbPrimary, .omFoot button.omPrimary, .omFoot button.primary {
@@ -346,16 +346,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
   background: url(ui/buttons/ultimate.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px #ffd27a);
 }
 .fightHud .fhPic { position: relative; }
-.tacForm {
-  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; position: relative; padding-left: 54px;
-  border-image: url(ui/buttons/plate-choice.webp) var(--plate-choice-slice) / var(--plate-choice-width) / 0 stretch;
-}
-.tacForm.on { border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--plate-choice-width) / 0 stretch; background: none; }
-.tacForm::before { content: ''; position: absolute; left: 8px; top: 50%; width: 38px; height: 38px; transform: translateY(-50%); background: url(ui/buttons/formations.webp) center / contain no-repeat; }
-.tacForm[data-form='wall']::before { background-image: url(ui/buttons/form-wall.webp); }
-.tacForm[data-form='spear']::before { background-image: url(ui/buttons/form-wedge.webp); }
-.tacForm[data-form='square']::before { background-image: url(ui/buttons/form-square.webp); }
-.tacForm[data-form='skirmish']::before { background-image: url(ui/buttons/form-spread.webp); }
 #autoStop::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/stop.webp) center / contain no-repeat; }
 
 /* --------------------------------------------------------------------------
