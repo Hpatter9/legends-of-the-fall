@@ -3,12 +3,8 @@
 
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
-import {
-  MANA_LEVELS,
-  towerMana,
-  siteTop,
-  type SiteId,
-} from './sim/castle';
+import { siteTop, type SiteId } from './sim/castle';
+import { DAILY_BARE, keepPills } from './castleTab';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -287,7 +283,7 @@ export class CastleScene {
     this.nav.append(head);
     this.mapPanel.append(this.map.root);
     // (KEEP-MAP 4: the Castle and Buildings tabs are gone, the owner's call: the map is the whole page; its open plots' "+" build)
-    this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run');
+    this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run but the Daily');
     this.stage.append(this.nav, this.mapPanel);
     this.scroll.append(this.stage);
     this.root.append(this.scroll, this.trophyModal.root);
@@ -372,15 +368,8 @@ export class CastleScene {
   }
 
   private renderPowerBanner(meta: Meta): void {
-    const c = meta.castle;
-    const pills: { icon: PbIcon; label: string; val: string; active: boolean }[] = [
-      { icon: 'gold', label: 'Gold', val: `+${c.treasury * 10}`, active: c.treasury > 0 },
-      { icon: 'sword', label: 'Attack', val: `+${c.armoury * 5}%`, active: c.armoury > 0 },
-      { icon: 'heart', label: 'Health', val: `+${c.barracks * 6}%`, active: c.barracks > 0 },
-      { icon: 'mana', label: 'Mana', val: `+${Math.min(MANA_LEVELS, c.mageTower) * 12}%${towerMana(c) ? ` · +${towerMana(c)}` : ''}`, active: c.mageTower > 0 },
-      { icon: 'speed-2', label: 'Speed', val: `+${c.stable * 4}%`, active: c.stable > 0 },
-      { icon: 'g-star', label: 'XP', val: `+${c.library * 6}%`, active: c.library > 0 },
-    ];
+    // (FIX-PAID: the figures from the rules the fights read, `keepPills`)
+    const pills: { icon: PbIcon; label: string; val: string; active: boolean }[] = keepPills(meta.castle);
 
     // (MENU-GLITCH: drawn again only when a figure changes)
     const key = pills.map((p) => p.val).join('|');
@@ -417,8 +406,10 @@ export class CastleScene {
     portrait.src = terraceArtUrl(`ruler-${ruler}`);
     portrait.alt = rulerOf(ruler).name;
     head.append(portrait);
-    const gives = menuSection(menu.body, 'Castle bonuses', 'every run');
+    // (FIX-PAID: the Daily is fought with no castle, `dailyRun`; the card said "every run")
+    const gives = menuSection(menu.body, 'Castle bonuses', 'every run but the Daily');
     gives.append(this.powerBanner);
+    menuNote(menu.body, DAILY_BARE);
     const doors = menuSection(menu.body, 'The keep', undefined, 2);
     menuChoice(doors, { title: 'Change ruler', lines: [rulerOf(ruler).name], onPick: () => this.openRulerPicker() });
     menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() });
