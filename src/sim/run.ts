@@ -437,7 +437,11 @@ export const isCastHero = (run: Run, h: Owned): boolean => run.mode?.kind === 'q
 export const hasLives = (_run: Run): boolean => true;
 /** The lives a run starts with: `LIVES`, less a cursed march's price. */
 // (KEPT-RELICS: and the Marrow Chalice's)
-export const livesMax = (run: Run): number => Math.max(0, LIVES + keptLives(run.keptRelics) - heartsLost(run.orders) * HEART_LIVES);
+// (FIX-PAID: but not in a quest battle fought with no lives, `noHearts`: its ten are spent as it begins (`startQuestBattle`), and the
+// Chalice's one to three on top were lives left to a battle whose paper says "No lives")
+export const livesMax = (run: Run): number => Math.max(0, LIVES + (noLives(run) ? 0 : keptLives(run.keptRelics)) - heartsLost(run.orders) * HEART_LIVES);
+/** Whether the run is a quest battle with no lives (`questRules.ts` `noHearts`). */
+const noLives = (run: Run): boolean => run.mode?.kind === 'quest' && !!questBattleById(run.mode.quest)?.rules?.noHearts;
 /** The lives a run has spent: its own count, and `HEART_LIVES` for each heart an older save's run had burnt. */
 export const livesSpent = (run: Run): number => (run.lives ?? 0) + (run.retries ?? 0) * HEART_LIVES;
 /** The lives left in the run (none in a run without them). */
@@ -650,7 +654,9 @@ export function finish(run: Run, won: boolean, stars = 0): void {
     if (run.runes && waveGivesRune(run.stage, army?.waves.length ?? 0)) prizes.push(waveRune(run));
     // (NO-LAST-RUNES: the run's last wave, an army's last boss, the daily's tenth, a quest's or a muster's last: its
     // runes are drawn as ever and let go, for none could be worn after it; a cursed path's prize, already promised, is still paid)
-    const last = !!army && run.stage >= army.waves.length;
+    // (FIX-PAID: not a Long Road stretch's last boss: the warband walks on past the waystone with its runes (`walkOn`), so its runes can be
+    // worn after it, and letting them go took the boss's two from every stretch)
+    const last = !!army && run.stage >= army.waves.length && run.mode?.kind !== 'road';
     // (RUNE-FLOOR: at least one rune a wave and two a boss's, the drops it has counting towards it (a boss's own find is a rune in a rune
     // run); the rest of level I from their own side stream; on the last wave they go too)
     const promised = run.buff?.gear;

@@ -23,7 +23,7 @@ import { CHEST_STONES, DAILY_CHEST_STONES } from './unlockRules';
 import { rollScroll, scrollWords } from './spellSources';
 import type { SpellId } from './spells';
 import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts, type TomeSize } from './tomes';
-import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
+import { addShards, chestRelics, firstClearRelic, overWords, shardsPeek, type Bundle } from './keptCollection';
 import { featureOpen } from './castleGates';
 import { KEPT, type KeptId } from './keptRelics';
 import { ravens } from '../ravenWords';
@@ -333,8 +333,9 @@ export function relicOrCrowns(m: Meta, x: Bundle, apply: boolean): LootItem[] {
 
 /** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */
 export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
-  const rank = apply ? addShards(m, x.id, x.n).to : rankAfter(m, x.id, x.n);
-  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
+  // (FIX-PAID: shards past the relic's highest rank come as crowns, and the line says so)
+  const { to: rank, crowns } = apply ? addShards(m, x.id, x.n) : shardsPeek(m, x.id, x.n);
+  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}${overWords(crowns)}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
 }
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's
