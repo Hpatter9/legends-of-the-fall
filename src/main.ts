@@ -7,7 +7,7 @@ import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
 import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
-import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
+import { armKing, convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, waveXp } from './sim/king';
 import { rulerOf, setKingsHere } from './rulerRules';
@@ -2008,8 +2008,7 @@ class Game {
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
-    this.b.spells.kingFx = { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) };
-    this.b.spells.mana += this.b.spells.kingFx.mods.start;
+    armKing(this.b, { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) });
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
