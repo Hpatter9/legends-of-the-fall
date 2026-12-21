@@ -114,7 +114,7 @@ import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory } from './storyFilm';
@@ -194,7 +194,7 @@ import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
 import { bindSpellbook } from './spellbook';
 import { snapSpell } from './sim/spellAim';
-import { aimPlan, type AimHow, type AimPlan } from './spellAimRules';
+import { aimHits, aimPlan, aimSide, type AimHow, type AimPlan } from './spellAimRules';
 import { fitSchool, schoolOf } from './sim/schools';
 import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId } from './sim/decrees';
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
@@ -2099,7 +2099,11 @@ class Game {
       return { menus, cardUp: this.cardUp(), coachUp: coach.showing };
     },
     show: (n, done) => {
-      if (n.kind === 'spells') return showSpellTier(n, () => this.home.openGate('spells'), done);
+      if (n.kind === 'spells') {
+        // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
+        const mine = spellsOfMine(n, new Set((this.meta.king?.owned ?? [settings().ruler]).flatMap((r) => schoolOf(r).spells)));
+        return mine ? showSpellTier(mine, () => this.home.openGate('spells'), done) : done();
+      }
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
@@ -4022,6 +4026,21 @@ class Game {
         const x = Math.min(...boxes.map((b) => b.x));
         const y = Math.min(...boxes.map((b) => b.y));
         return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+      },
+      // (FIX-FIRST-HOUR: the fighters the spell in hand is for, or the first spell ready: the foes on the screen when it strikes foes)
+      aim: () => {
+        const b = this.b;
+        if (b.phase !== 'fight') return null;
+        const id = this.spell ?? kingCastList(this.meta, settings().ruler).find((s) => SPELLS[s].target !== 'all' && canAfford(b, s));
+        const foe = b.units.find((u) => u.side === 'foe' && u.alive);
+        if (!id || !foe) return null;
+        const side = aimSide(aimHits(b, id, foe.u, foe.v).map((u) => u.side));
+        const open = { top: $('top').getBoundingClientRect().bottom, foot: $('panel').getBoundingClientRect().top };
+        const boxes = b.units.filter((u) => u.side === side && u.alive).map((u) => this.coachBox(this.spriteBox(u.id))).filter((x): x is CoachBox => !!x && x.x + x.w > 0 && x.x < innerWidth && x.y > open.top && x.y + x.h < open.foot);
+        if (!boxes.length) return null;
+        const x = Math.max(0, Math.min(...boxes.map((r) => r.x)));
+        const y = Math.min(...boxes.map((r) => r.y));
+        return { x, y, w: Math.min(innerWidth, Math.max(...boxes.map((r) => r.x + r.w))) - x, h: Math.max(...boxes.map((r) => r.y + r.h)) - y };
       },
       skipped: () => tips.skipAll(),
       shown: (id) => {

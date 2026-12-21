@@ -349,7 +349,9 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
   await ensure();
   await home().catch(() => {});
   await page.evaluate(() => window.__game.home.show('recruit')).catch(() => {});
-  await wait(1500);
+  await page.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /^Send 10 ravens/.test(x.textContent.trim()) && !x.disabled && x.getBoundingClientRect().width > 0), null, { timeout: 15000 }).catch(() => {});
+  await page.evaluate(() => document.querySelectorAll('.omVeil .omPrimary').forEach((b) => b.click()));
+  await wait(800);
   const sent = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Send 10 ravens/.test(x.textContent.trim()) && !x.disabled && x.getBoundingClientRect().width > 0); b?.click(); return !!b; });
   if (!sent) rec.bad.push(`${rec.where}: no Send 10 ravens to press`);
   for (let i = 0; i < 50; i++) { await wait(1500); await page.touchscreen.tap(196, 430); if (i > 6 && !(await page.evaluate(() => document.body.classList.contains('revealUp') || !!document.querySelector('.rkFlight, #revealHost > *, .earnedArrival')))) break; }

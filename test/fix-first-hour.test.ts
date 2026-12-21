@@ -6,10 +6,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
-import { currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
+import { aimPlace, currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
 import { DECREE_CAST, decreeLines } from '../src/decreeWords';
 import { comebackTips } from '../src/sim/comeback';
+import { spellsOfMine, spellsWords } from '../src/noticeRules';
+import { SCHOOLS, firstSpells } from '../src/sim/schools';
+import { aimSide } from '../src/spellAimRules';
+import { BASIC_MANA, SPELLS } from '../src/sim/spells';
 import { startedMeta } from '../src/sim/meta';
 import { xpFor } from '../src/sim/levels';
 
@@ -118,5 +122,44 @@ describe('FIX-FIRST-HOUR: the first loss\'s pointers', () => {
     const home = readFileSync('src/home.ts', 'utf8');
     const go = home.slice(home.indexOf('goTo(go: ComebackGo)'), home.indexOf('goTo(go: ComebackGo)') + 600);
     assert.match(go, /if \(!featureOpen\(this\.meta, 'heroes'\)\) return;/);
+  });
+});
+
+describe('FIX-FIRST-HOUR: the new spells\' card', () => {
+  const tier1 = { kind: 'spells' as const, tiers: [{ tier: 1, spells: ['chain', 'frost', 'rally', 'hex', 'venom', 'spearThrow', 'cinders'] as never[] }] };
+  it('names only the spells the save\'s own king can learn', () => {
+    const mine = spellsOfMine(tier1, new Set(SCHOOLS.iron_stag.spells));
+    assert.deepEqual(mine?.tiers, [{ tier: 1, spells: ['rally', 'spearThrow'] }]);
+    assert.match(spellsWords(mine!).sub, /^2 new spells to learn/);
+  });
+  it('a second king\'s spells are named too, and a tier with none of theirs has no card', () => {
+    assert.equal(spellsOfMine(tier1, new Set([...SCHOOLS.iron_stag.spells, ...SCHOOLS.ash_empress.spells]))?.tiers[0].spells.length, 3);
+    assert.equal(spellsOfMine({ kind: 'spells', tiers: [{ tier: 1, spells: ['chain', 'frost'] as never[] }] }, new Set(SCHOOLS.iron_stag.spells)), null);
+  });
+});
+
+describe('FIX-FIRST-HOUR: the first spell\'s ring', () => {
+  it('a strike is aimed at the foes, a spell that only helps at the heroes', () => {
+    assert.equal(aimSide(['foe']), 'foe');
+    assert.equal(aimSide(['foe', 'hero']), 'foe');
+    assert.equal(aimSide(['hero', 'hero']), 'hero');
+    assert.equal(aimSide([]), 'hero');
+  });
+  it('every starting king\'s Free spell strikes a foe, so its ring frames the foes', () => {
+    assert.ok(BASIC_MANA > 0);
+    for (const school of ['iron_stag', 'ash_empress', 'sun_viper'] as const) {
+      const basic = firstSpells(SCHOOLS[school]).find((id) => SPELLS[id].basic)!;
+      assert.match(SPELLS[basic].text, /foe/, `${basic} is a strike`);
+    }
+  });
+  it('the card stands clear of the fighters the ring frames', () => {
+    const size = { w: 340, h: 120 };
+    const view = { w: 393, h: 852 };
+    const controls = [{ x: 320, y: 660, w: 70, h: 70 }];
+    const high = { x: 240, y: 110, w: 90, h: 70 };
+    const at = aimPlace(size, view, controls, 8, high);
+    assert.ok(at.y >= high.y + high.h || at.y + size.h <= high.y, `the card at ${at.y} is off the foes at ${high.y}`);
+    assert.ok(at.y + size.h <= 660, 'and above the fight\'s controls');
+    assert.deepEqual(aimPlace(size, view, controls, 8, { x: 10, y: 300, w: 80, h: 40 }), aimPlace(size, view, controls), 'fighters in the board\'s middle leave it where it stood');
   });
 });

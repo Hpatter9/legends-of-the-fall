@@ -540,16 +540,22 @@ export function placeCoach(anchor: CoachBox, keep: readonly CoachBox[], size: { 
 
 /** FIRST-HOUR-3: where the spell's card goes while a spell waits for its tile: low on the screen, clear of the board's middle where the
  *  player aims, and above the spell button (`button`) if the bottom would cover it. Centred across. */
-export function aimPlace(size: { w: number; h: number }, view: { w: number; h: number }, avoid: CoachBox | readonly CoachBox[] | null, margin = 8): { x: number; y: number; side: 'above' | 'below' } {
+export function aimPlace(size: { w: number; h: number }, view: { w: number; h: number }, avoid: CoachBox | readonly CoachBox[] | null, margin = 8, aimed: CoachBox | null = null): { x: number; y: number; side: 'above' | 'below' } {
   const x = Math.max(margin, (view.w - size.w) / 2);
   const low = view.h - margin - size.h;
+  // (FIX-FIRST-HOUR: nor does it cover the fighters the ring frames (`aimed`: the foes, for a spell that strikes them, often high on the
+  //  board where the card would stand): then it goes just under them, if that keeps it above the controls)
+  const covers = (y: number) => !!aimed && aimed.w > 0 && aimed.h > 0 && y < aimed.y + aimed.h + margin && y + size.h > aimed.y - margin;
   // (NEXT-FIGHT, the director: while aiming, the card covers none of the fight's own controls low on the board: the spell button, its
   //  "tap a tile" line, Advance and the column over the horn. It stands at the foot of the screen, over the heroes' rows, under them all)
   const boxes = (avoid ? (Array.isArray(avoid) ? avoid : [avoid]) : []) as readonly CoachBox[];
   const floor = Math.max(0, ...boxes.filter((b) => b.w > 0 && b.h > 0 && b.y > view.h / 2).map((b) => b.y + b.h));
-  if (low >= floor + margin && low >= view.h * 0.62) return { x, y: low, side: 'above' };
+  if (low >= floor + margin && low >= view.h * 0.62 && !covers(low)) return { x, y: low, side: 'above' };
   // (no room under them: the top of the screen, out of the board's middle third)
-  return { x, y: margin, side: 'above' };
+  if (!covers(margin) || !aimed) return { x, y: margin, side: 'above' };
+  const under = aimed.y + aimed.h + margin * 2;
+  const ceiling = Math.min(view.h, ...boxes.filter((b) => b.w > 0 && b.h > 0 && b.y > view.h / 2).map((b) => b.y));
+  return { x, y: under + size.h + margin <= ceiling ? under : margin, side: 'above' };
 }
 
 /** FIRST-HOUR-3: on a step that waits for something done, the shut button says what does it ("Cast to go on"), in the quiet style; it
