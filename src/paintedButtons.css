@@ -524,3 +524,10 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 .om .dayTheme { width: 100%; max-width: 100%; }
 .om .dtHead { flex-wrap: wrap; row-gap: 2px; }
 .om .dtHead b { flex: 1 1 0; min-width: 0; }
+/* (FIX-UI: and at 360x780 the themed card fits without a scroll: the crest and the rule give their room, the gaps close a little) */
+@media (max-height: 800px) {
+  .om.themed .omCrest, .om.themed .omRule { display: none; }
+  .om.themed .omBody { gap: 6px; }
+  .om.themed .omSection { gap: 4px; }
+  .om.themed .dtHead b { font-size: 21px; }
+}
