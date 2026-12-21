@@ -74,7 +74,8 @@ export class Gacha {
     $('flipFoot').hidden = true;
     $('reveal').replaceChildren();
     $('gacha').querySelector('h2')!.textContent = 'The Rookery';
-    $('gachaClose').textContent = 'Back to the Rookery';
+    // (FIX-UI: a full page's way out is "‹ Back"; it said "Back to the Rookery" on a page titled "The Rookery")
+    $('gachaClose').textContent = '‹ Back';
     // (BATTLE-POLISH: the whole collection starts closed, the director's call; the short row above it shows the heroes nearest to joining,
     // and the full roster is on the Heroes tab)
     ($('collectionPanel') as HTMLDetailsElement).open = false;

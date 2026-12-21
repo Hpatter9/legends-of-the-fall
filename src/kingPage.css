@@ -142,3 +142,5 @@
 .kgDecree::after { content: ''; position: absolute; inset: -13px 0; }
 /* (FIX-UI: Respec's question, on its first tap, may take two lines) */
 .kgRespec { max-width: 66%; white-space: normal; line-height: 1.2; text-align: center; }
+/* (FIX-UI: at 360 a Key Passive picked made the page scroll 6 px: the panel's own padding gives them) */
+@media (max-width: 374px) { .lbKingPage .lbPanel { padding-top: 4px; padding-bottom: 6px; } .kgFoot { margin-top: -2px; } }
