@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- INTRO-ROLLCALL: the page render.mjs steps a frame at a time (film.js draws; the fonts are the game's own). -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Cinzel Decorative'; font-weight: 700; src: url(/node_modules/@fontsource/cinzel-decorative/files/cinzel-decorative-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Cinzel Decorative'; font-weight: 900; src: url(/node_modules/@fontsource/cinzel-decorative/files/cinzel-decorative-latin-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url(/node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 900; src: url(/node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 900; font-style: italic; src: url(/node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-900-italic.woff2) format('woff2'); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style>
+<canvas id="c" width="720" height="1280"></canvas>
+<script src="film.js"></script>
