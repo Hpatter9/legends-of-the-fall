@@ -26,7 +26,7 @@ test('a 0.613 save that played the Assault loads, paid back for its soldiers, sc
   assert.ok(!('assault' in m), 'the Assault\'s data is gone');
   assert.ok(!('drillYard' in m.castle), 'the Drill Yard is gone from the castle');
   assert.equal(m.works, undefined, 'its level being built is dropped (and paid back)');
-  assert.match(assaultGoneLine(m.assaultGone!), /The Assault has been withdrawn for now: 4103 crowns returned for 28 soldiers, 1 scouts' report, the last tribute of 2 holds and the Drill Yard/);
+  assert.match(assaultGoneLine(m.assaultGone!), /The Assault has been withdrawn for now: 4,103 crowns returned for 28 soldiers, 1 scouts' report, the last tribute of 2 holds and the Drill Yard/);
   // (the Conquest chest won before stays in the stash and opens as before)
   assert.equal(m.stash.length, was.stash.length);
   const i = m.stash.findIndex((c) => c.conquest);

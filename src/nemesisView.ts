@@ -35,6 +35,7 @@ import { WAR_END_SCENE } from './sim/warEndScene';
 import { endScene, playScene } from './render/sound';
 import { iconEl, iconText } from './sweepIcons';
 import { foeFace } from './foeFace';
+import { commas } from './sim/numWords';
 export { NEWS_ICON, TROPHY_ICON } from './councilArt';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -205,7 +206,7 @@ function drawKneel(m: Meta, pane: HTMLElement, done: () => void): void {
   const words = el('div', 'nmFacts');
   words.append(el('b', '', `${fullName(k.n)} kneels`), el('small', '', `Beaten by ${heroName(k.by)}, it begs for its life.`));
   top.append(words);
-  const grid = menuSection(pane, 'Slay or spare', `its pay held back: ${k.crowns} crowns, ${k.trophies} War ${k.trophies === 1 ? 'Trophy' : 'Trophies'}`, 2);
+  const grid = menuSection(pane, 'Slay or spare', `its pay held back: ${commas(k.crowns)} crowns, ${k.trophies} War ${k.trophies === 1 ? 'Trophy' : 'Trophies'}`, 2);
   menuChoice(grid, { title: 'Slay it', lines: ['it falls for good, and pays'], onPick: () => { slayKneeler(m); done(); } });
   menuChoice(grid, { title: 'Spare it', lines: [`it informs for ${SPARE.runs} runs, no pay`], onPick: () => { spareKneeler(m); done(); } });
   menuNote(pane, `Spared, it tells every secret of its old brothers and names the nemeses in each next wave of its army's runs. When its runs are done, it leaves with thanks half the time; else it betrays you and returns to the Council, Vengeful against ${heroName(k.by)}. Each brother of its you slay meanwhile makes that likelier.`);
@@ -473,7 +474,7 @@ export function openNemesisCard(m: Meta, n: Nemesis, hunt?: () => void, save?: (
   top.classList.add('nmTop');
   top.append(face(n, 72));
   const facts = el('div', 'nmFacts');
-  facts.append(iconEl('b', 'nmPips', mightPips(n.might)), el('small', '', metLine(n.met)), el('small', 'omPay', `Slay: ${payOf(n) * (n.trophies?.length ? 2 : 1)} crowns${n.trophies?.length ? ', doubled for the trophy' : ''}`));
+  facts.append(iconEl('b', 'nmPips', mightPips(n.might)), el('small', '', metLine(n.met)), el('small', 'omPay', `Slay: ${commas(payOf(n) * (n.trophies?.length ? 2 : 1))} crowns${n.trophies?.length ? ', doubled for the trophy' : ''}`));
   top.append(facts);
   // (NEMESIS-DEPTH: its temperament, felt in the fight, on the Council and in its voice)
   if (n.temper) {

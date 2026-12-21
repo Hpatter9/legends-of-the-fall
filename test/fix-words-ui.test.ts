@@ -71,3 +71,22 @@ test('no tutorial, tip or coach line names a thing that is gone', () => {
   const lines = [...TUTORIALS.flatMap((t) => [t.title, t.when, ...t.lines]), ...Object.values(TIPS).map((t) => t.text), ...STEPS.flatMap((s) => [s.title, s.line])];
   for (const line of lines) assert.ok(!gone.test(line), `"${line}" names a thing that is gone`);
 });
+
+// FIX-RULES: the screens builder's words faults.
+test('FIX-RULES: one way of writing numbers, no leader named twice, a plural ore', async () => {
+  const { commas } = await import('../src/sim/numWords');
+  assert.equal(commas(12850), '12,850');
+  assert.equal(commas(950), '950');
+  const { rewardWords } = await import('../src/sim/rewardWords');
+  assert.match(rewardWords({ crowns: 12850 }), /12,850 crowns/);
+  const { readFileSync } = await import('node:fs');
+  // every pay-back notice and page that names a sum of crowns writes it through `commas`
+  for (const f of ['src/sim/trialGone.ts', 'src/sim/standGone.ts', 'src/sim/calamityGone.ts', 'src/sim/assaultGone.ts', 'src/sim/lectern.ts', 'src/sim/armyStars.ts', 'src/achievementsView.ts', 'src/codexView.ts', 'src/shopView.ts']) {
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /\$\{(?![^}]*(?:commas\(|toLocaleString))[^{}`]+\} crowns\b/, `${f} writes crowns without the comma`);
+  }
+  // an army's blurb that names its leader is not followed by "Led by" again
+  assert.match(readFileSync('src/sim/sceneReveal.ts', 'utf8'), /\\bled by\\b\/i\.test\(next\.blurb\)/);
+  // a plural ore's line agrees with it, and the cards about a hero are titled with the hero's own name
+  assert.match(readFileSync('src/awakenView.ts', 'utf8'), /\? 'drop' : 'drops'/);
+  for (const f of ['src/talentView.ts', 'src/tomeView.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /(title|eyebrow): UNITS\[kind\]\.name/, f);
+});

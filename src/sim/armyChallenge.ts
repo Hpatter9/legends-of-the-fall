@@ -1,7 +1,7 @@
 // Campaign advice, not a battle prediction. Normal uses the army's published recommended
 // level and a reference company; harder tiers follow their actual peak-wave power ratio.
 // Formation, bonds, spells, castle bonuses and player decisions are outside this estimate.
-import { tierOpen, waveBoost, waveFoes, type Army } from './armies';
+import { ARMIES, armyCleared, tierOpen, waveBoost, waveFoes, type Army } from './armies';
 import { partySlots, type Meta } from './meta';
 import { partyPower, powerOf } from './power';
 import { gradeBoost } from './run';
@@ -31,10 +31,19 @@ export function armyTarget(a: Army, tier: number, slots = 5): number {
   return Math.round(normal * peakPower(a, tier) / Math.max(1, peakPower(a, 0)));
 }
 
+/** FIX-FIRST-HOUR: a new save's first army (the first of the war table, on Normal, with no army beaten yet) is never called Overmatched.
+ *  The estimate holds a party against a full company of five, and a new save has its starter band of three: two of the three bands read
+ *  "Overmatched, you are likely to lose" on a brand-new save's camp, of the one fight the game is built for them to win (the guided run:
+ *  a band of three, merged as it goes, takes all fifteen waves). It is a Stretch at worst. */
+export const firstArmyAhead = (m: Pick<Meta, 'armies'>, a: Army, tier: number): boolean =>
+  tier === 0 && a.id === ARMIES[0].id && !ARMIES.some((x) => armyCleared(m as Meta, x.id));
+
 export function armyChallenge(m: Meta, a: Army, tier: number, party: readonly string[] = m.party) {
   const strength = partyPower(m, party);
   const target = armyTarget(a, tier, partySlots(m));
-  return { strength, target, label: challengeLabel(strength, target) };
+  const label = challengeLabel(strength, target);
+  // (a party with no one in it is Overmatched by anything)
+  return { strength, target, label: label === 'Overmatched' && party.length > 0 && firstArmyAhead(m, a, tier) ? ('Stretch' as Challenge) : label };
 }
 
 /** Aim for a stretch among unlocked tiers, favouring an attainable fight over a wall. */

@@ -123,7 +123,7 @@ export function drawAwaken(meta: Meta, kind: string, changed: (taken: Taken) => 
       }),
     );
     panel.append(bar, go);
-    if (plan.shardsReady && ore && !plan.can) panel.append(el('small', 'awNote', `${ore.name} drops from some armies' boss waves: see each army's card.`));
+    if (plan.shardsReady && ore && !plan.can) panel.append(el('small', 'awNote', `${ore.name} ${/s$/.test(ore.name) ? 'drop' : 'drops'} from some armies' boss waves: see each army's card.`));
   } else panel.append(el('small', 'awNote', 'Fully awakened. More renewed oaths from this hero pay crowns once they have nothing left to buy.'));
   // (every class's ores held, so the player sees what else waits)
   if (ore) panel.append(orePouch(meta));

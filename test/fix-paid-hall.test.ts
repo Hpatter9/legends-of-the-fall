@@ -499,7 +499,9 @@ test('every quest’s hand-in pays what its card lists, no more and no less, and
         else if (!m.unlocked.includes(x.ref!)) check(`pleas of ${x.ref}`, (m.unlock?.[x.ref!] ?? 0) - (was.unlock?.[x.ref!] ?? 0), x.n!);
       }
       // (the paper's line tells the same sums as the card's rows)
-      if (n('crowns') && !words.includes(`${n('crowns')} crowns`)) bad.push(`${at}: the paper does not tell ${n('crowns')} crowns`);
+      // (a sum of a thousand or more is written with its comma, "1,500 crowns": read the figures without it)
+      const plain = words.replace(/(\d),(?=\d)/g, '$1');
+      if (n('crowns') && !plain.includes(`${n('crowns')} crowns`)) bad.push(`${at}: the paper does not tell ${n('crowns')} crowns`);
       if (n('stones') && !words.includes(ravens(n('stones')))) bad.push(`${at}: the paper does not tell ${ravens(n('stones'))}`);
       // (a hero quest's end: the hero joins once, at the level its kind joins at)
       if (r.hero && !have) {

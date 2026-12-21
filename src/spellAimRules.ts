@@ -183,3 +183,7 @@ const foeSpell = (id: SpellId) => ['quake', 'absoluteZero', 'eclipse', 'eyeOfSto
 
 /** The tiles of a plan as keys, to light and to compare. */
 export const tileKeys = (tiles: readonly At[]): string[] => tiles.map((t) => `${t.u},${t.v}`).sort();
+
+/** FIX-FIRST-HOUR: the side a spell is aimed at, from the fighters it would touch (`aimHits` on a foe's tile): the foes when it touches
+ *  any foe (a strike, even one that also mends a hero), else the heroes. The tutorial's ring frames that side. */
+export const aimSide = (touched: readonly string[]): 'foe' | 'hero' => (touched.includes('foe') ? 'foe' : 'hero');

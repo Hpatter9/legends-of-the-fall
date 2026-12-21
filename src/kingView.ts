@@ -28,6 +28,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
 import { panHints } from './treePanRules';
+import { commas } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -236,7 +237,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
   /** FIX-PAID: a point back's button, with what it costs (nothing below the level where a respec stops being free). */
   const backWord = (m: Meta): string => {
     const cost = refundCost(m);
-    return cost ? `Point back · ${cost} crowns` : 'Point back';
+    return cost ? `Point back · ${commas(cost)} crowns` : 'Point back';
   };
 
   function button(label: string, why: string | null, fn: () => boolean, primary = false): HTMLButtonElement {
@@ -394,7 +395,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     foot.replaceChildren();
     const spent = pointsSpent(treeOf(m, s.id), s.id);
     const cost = respecCost(m, host.week());
-    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${cost} crowns` : 'Respec · free');
+    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${commas(cost)} crowns` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
     b.addEventListener('click', () => act(() => respec(host.meta(), s.id, host.week())));
     foot.append(el('span', 'kgSpent', `${spent} point${spent === 1 ? '' : 's'} spent`), b);
