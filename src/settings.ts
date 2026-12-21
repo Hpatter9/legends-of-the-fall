@@ -4,6 +4,7 @@
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
 import { OLD_STAND_KEY } from './sim/standGone';
+import { SCREEN_SHAKE } from './render/juiceRules';
 import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
 import { OLD_CLIMB_KEY } from './sim/oldClimb';
 import { PRIVACY_URL, TERMS_URL } from './storeLinks';
@@ -206,7 +207,7 @@ export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' |
 /** Each submenu's name and its one-line hint on the top list, in the order shown. */
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'sound', title: 'Sound', hint: 'Music and effects volumes' },
-  { id: 'display', title: 'Display and motion', hint: 'Screen shake, damage numbers, battery saver, keep awake' },
+  { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
   { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
@@ -294,7 +295,10 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [volumeRow('Music', 'music', s.music, 'Off turns the music and the ambience off and keeps the effects'), volumeRow('Effects', 'effects', s.effects)];
     case 'display':
       return [
-        toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake),
+        // (OWNER-LIST D: with the game's screen shake off, `SCREEN_SHAKE`, the row says what it still does: the flashes and the held beat)
+        SCREEN_SHAKE
+          ? toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake)
+          : toggleRow('Impact flashes', 'A white flash and a held beat on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
         toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
