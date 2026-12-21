@@ -26,7 +26,7 @@ def paper(alpha, blur, scale=1.0):
     return out
 
 
-# (the painted cut-outs: the three warlords, the five heroes, the keep)
+# (the painted cut-outs: the three warlords, the five heroes, the old king (only his outline is taken), the keep)
 FIGURES = {
     'lich': ('src/art/cine/foe-lichKing.webp', 1.0, 4.0),
     'demon': ('src/art/cine/foe-demonLord.webp', 1.0, 4.0),
@@ -36,6 +36,7 @@ FIGURES = {
     'harpooner': ('src/art/heroes/harpooner-portrait.webp', 1.0, 2.2),
     'reaver': ('src/art/heroes/seaReaver-portrait.webp', 1.0, 2.2),
     'banneret': ('src/art/heroes/banneret-portrait.webp', 1.0, 2.2),
+    'king': ('src/art/cine/ruler-iron_stag.webp', 1.0, 3.0),
     'keep': ('src/art/war-table/keep-5.webp', 3.0, 3.0),
     'ship': ('art-source/ult-showcase/dread-pirate-ghost-ship.png', 1.5, 2.0),
 }
@@ -70,9 +71,6 @@ def strip(name, src, fw, fh, row, count, scale, blur):
     print(name, out.size)
 
 
-strip('king-kneel', 'src/art/king-field/iron_stag-kneel.webp', 192, 192, 0, 10, 3.0, 1.5)
-strip('king-rise', 'src/art/king-field/iron_stag-rise.webp', 192, 192, 0, 10, 3.0, 1.5)
-strip('king-cast', 'src/art/king-field/iron_stag-cast.webp', 192, 192, 0, 12, 3.0, 1.5)
 strip('skeleton-walk', 'src/art/units/hires/skeleton_spearman.png', 252, 188, 0, 7, 2.0, 2.0)
 strip('orc-walk', 'src/art/units/hires/hk_orc_grunt.png', 144, 136, 0, 5, 2.0, 2.0)
 

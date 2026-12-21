@@ -155,7 +155,8 @@ void main(){
 }`;
 
 export const COMP = COMMON + `
-uniform sampler2D uGlass, uFar, uMid, uNear, uGlow;
+uniform sampler2D uGlass, uFar, uBack, uMid, uNear, uGlow;
+uniform vec3 uFog;              // the glow that climbs the back plane: from y, to y (screen), how strong
 uniform vec2 uLightS;           // the light, on the screen
 uniform float uHaze, uShaft, uDust; uniform vec3 uFarTint; uniform float uSeed;
 out vec4 o;
@@ -182,6 +183,10 @@ void main(){
   c += sh;
   // (the far plane: paper seen through the lit air, not black)
   c = mix(c, uFarTint + bloom*0.16 + sh*0.22, far.a*0.975);
+  // (the back plane: black giants, the fire's glow climbing over them from the ground on a long slope)
+  float bk = texture(uBack, suv).a;
+  if(bk > 0.0){ float fy = (1.0 - uv.y)*uRes.y; float f = smoothstep(uFog.x, uFog.y, fy); f = f*f*uFog.z;
+    c = mix(c, (bloom*1.5 + vec3(0.2, 0.045, 0.02))*f, bk); }
   // (the middle plane: black, the light wrapping its edge a little)
   c = mix(c, bloom*(1.0 - midSoft)*0.5*uHaze, mid.a);
   // (the slits of colour, burning)

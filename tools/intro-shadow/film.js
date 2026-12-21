@@ -21,7 +21,7 @@ const rnd = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s
 const breath = (t, k = 0) => 1 + 0.06 * Math.sin(t * 1.7 + k) + 0.035 * Math.sin(t * 2.9 + k * 2.3) + 0.018 * Math.sin(t * 4.3 + k * 0.7);
 
 const layer = () => { const c = new OffscreenCanvas(W, H); return c.getContext('2d'); };
-const over = layer();
+const over = layer(), back2 = layer();
 const far = layer(), mid = layer(), nearRaw = layer(), near = layer(), glow = layer();
 const img = {}, tex = {};
 let glx;
@@ -424,7 +424,8 @@ function lords(t, G, C) {
   Object.assign(G, { uTexA: tex.keep, uTexB: tex.volcano, uMix: 1, uCam: cam, uTint: [1.0, 0.56, 0.42], uSat: 1.3, uAmb: 0.22,
     uLight: [360, 850], uLightR: 700, uLightI: 1.55 * breath(t), uLightCol: [1.0, 0.5, 0.22], uDark: [0, -1, -470 + 12 * u, 0.3], uCrack: 1 });
   Object.assign(C, { uLightS: toScreen(cam, [360, 850]), uHaze: 0.55, uShaft: 0.75, uFarTint: [0.17, 0.03, 0.03] });
-  for (const c of [far, mid, nearRaw]) camSet(c, cam);
+  for (const c of [far, mid, nearRaw, back2]) camSet(c, cam);
+  C.uFog = [470, 1090, 0.62];
   const eyes = [];
   // (the lich king, far and tallest, the last to rise)
   {
@@ -445,20 +446,18 @@ function lords(t, G, C) {
     const pose = { x: 108, y: lerp(1900, 1135, k), scale: 0.5, rot: 0.035 * Math.sin(x * 6.3) * (1 - sat(x)) - 0.01 + 0.005 * Math.sin(u * 0.8),
       sy: 1 + 0.007 * Math.sin(u * 1.1 + 1), parts: { head: { rot: lerp(0.4, 0, back(sat((x - 0.72) / 0.4))) + 0.025 * Math.sin(u * 0.6) },
         wingL: { rot: lerp(-0.2, 0.06, open) + 0.045 * Math.sin(u * 1.2) }, wingR: { rot: lerp(0.2, -0.06, open) - 0.045 * Math.sin(u * 1.2 + 0.4) } } };
-    const m = drawPuppet(mid, RIGS.demon, pose, t);
-    eyes.push([m, RIGS.demon, [1.0, 0.42, 0.06], seg(u, 2.05, 2.35), 6, mid]);
+    const m = drawPuppet(back2, RIGS.demon, pose, t);
+    eyes.push([m, RIGS.demon, [1.0, 0.42, 0.06], seg(u, 2.05, 2.35), 6, back2]);
   }
   // (the minotaur, right: the axe trails him up, then swings to his shoulder)
   {
     const x = (u - 1.3) / 1.9, k = heave(x), sw = back(sat((x - 0.7) / 0.5));
-    const pose = { x: 620, y: lerp(1900, 1145, k), scale: 0.5, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
+    const pose = { x: 556, y: lerp(1900, 1145, k), scale: 0.5, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
       sy: 1 + 0.007 * Math.sin(u * 1.0 + 2), parts: { head: { rot: lerp(0.38, 0, back(sat((x - 0.72) / 0.4))) + 0.02 * Math.sin(u * 0.65 + 1) },
         axe: { rot: lerp(0.75, -0.3, sw) + 0.02 * Math.sin(u * 0.9), dy: lerp(120, -40, sw) } } };
-    const m = drawPuppet(mid, RIGS.mino, pose, t);
-    eyes.push([m, RIGS.mino, [0.35, 1.0, 0.2], seg(u, 3.0, 3.3), 6, mid]);
+    const m = drawPuppet(back2, RIGS.mino, pose, t);
+    eyes.push([m, RIGS.mino, [0.35, 1.0, 0.2], seg(u, 3.0, 3.3), 6, back2]);
   }
-  for (const c of [far, mid]) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out';
-    const g = c.createLinearGradient(0, 770, 0, 1050); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.95)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }
   for (const [m, rig, col, k, r, ctx] of eyes) {
     const inv = ctx.getTransform().inverse(); const fl = k < 1 ? 1 + 0.8 * Math.sin(k * Math.PI) : breath(t * 1.2, r) * (0.92 + 0.0);
     for (const e of rig.eyes) { const [x, y] = toScreen(cam, at(inv.multiply(m[rig.eyePart]), e)); ember(x, y, r * 1.5 * fl, col, k * 1.2, 1.7); ember(x, y, r * 0.5, [1, 1, 1], k * 0.8, 1.6); }
@@ -485,7 +484,7 @@ function king(t, G, C) {
   const fb = io(seg(u, 4.98, 5.9)); if (fb > 0) { const zz = Math.exp(lerp(Math.log(cam[2]), Math.log(1.5), fb)); cam = [lerp(cam[0], 372, fb), lerp(cam[1], 318, fb), zz]; }
   const L = (x, y) => [WIN.x + x / ZK, WIN.y + y / ZK];   // the window's own space: the close-up's pixels, from its base's middle
   const lit = 1;
-  const candle = L(155, -322 - 3 * Math.sin(t * 2.3));
+  const candle = L(165, -502 - 3 * Math.sin(t * 2.3));
   Object.assign(G, { uTexA: tex.graveyard, uMix: 0, uCam: cam, uCell: 15, uLead: 0.55, uTint: [0.3, 0.5, 1.0], uSat: 1.0, uAmb: 0.2 + 0.2 * fb,
     uStars: 0.9, uLight2: [505, 150], uLight2R: 230, uLight2I: 0.9 + 0.7 * fb, uLight2Col: [0.6, 0.76, 1.0], uLight: candle, uLightR: 44, uLightI: 1.05 * breath(t * 1.1, 5) * lit, uLightCol: [1.0, 0.72, 0.38],
     uWin: [WIN.x, WIN.y, WIN.hw, WIN.h], uWinI: lit });
@@ -497,27 +496,31 @@ function king(t, G, C) {
   mid.save(); mid.translate(WIN.x, WIN.y); mid.scale(1 / ZK, 1 / ZK);
   mid.save(); mid.globalCompositeOperation = 'destination-out'; lancetPath(mid, WIN.hw * ZK, WIN.h * ZK); mid.fill(); mid.restore();
   lancetPath(mid, WIN.hw * ZK, WIN.h * ZK); mid.clip();
-  // (he writes, bowed; presses the seal; straightens; throws up his hand)
-  let strip = img.kneel, n = 10, fr = 5, bob = 0;
-  if (u < 2.2) { fr = 0; bob = 1.5 * Math.sin(u * 2.1); }
-  else if (u < 2.7) { fr = [1, 2, 3, 4, 5][Math.min(4, Math.floor((u - 2.2) / 0.1))]; }
-  else if (u < 3.7) { fr = 5 + (Math.sin(u * 5.0) > 0.2 ? 1 : 0); bob = 2 * Math.sin(u * 10); }
-  else if (u < 4.35) { fr = u < 3.78 ? 6 : 7; bob = 6 * Math.sin(sat((u - 3.78) / 0.25) * Math.PI); }
-  else if (u < 4.92) { fr = [6, 5, 4, 3, 2, 1, 0][Math.min(6, Math.floor((u - 4.35) / 0.08))]; }
-  else { strip = img.cast; n = 12; fr = [1, 2, 6, 6, 7, 7][Math.min(5, Math.floor((u - 4.92) / 0.09))]; }
-  drawFrame(mid, strip, n, fr, -52, 98 + bob, 1.08);
+  // (he stands at his window; bows his head to the letter and writes; presses the seal; lifts his head; throws up his hand)
+  const bow = io(seg(u, 2.1, 2.6)) * (1 - io(seg(u, 4.3, 4.85)));
+  const writing = seg(u, 2.6, 2.75) * (1 - seg(u, 3.6, 3.7));
+  const press = Math.sin(seg(u, 3.7, 3.95) * Math.PI) * -0.16 + 0.09 * Math.sin(seg(u, 3.92, 4.1) * Math.PI);
+  const fling = back(seg(u, 4.86, 5.22));
+  const armRot = lerp(lerp(1.02, 0.75, io(seg(u, 2.1, 2.6))) + writing * (0.035 * Math.sin(u * 15) + 0.02 * Math.sin(u * 6.1)) + press, 0, fling);
+  const pose = { x: -78 + 3 * bow, y: -512 + 5 * bow + 1.5 * Math.sin(u * 1.9), scale: 0.37, sy: 1 + 0.004 * Math.sin(u * 1.9),
+    parts: { head: { rot: 0.3 * bow - 0.07 * fling + 0.012 * Math.sin(u * 1.3) + writing * 0.02 * Math.sin(u * 3.1) }, arm: { rot: armRot, dx: writing * 4 * Math.sin(u * 7.5) } } };
+  const km = drawPuppet(mid, RIGS.king, pose, t);
+  // (the quill in his hand, while he writes)
+  const qk = seg(u, 2.0, 2.2) * (1 - seg(u, 3.62, 3.72));
+  if (qk > 0) { const base2 = mid.getTransform(); mid.setTransform(km.arm); mid.translate(905, 150); mid.rotate(-2.5); mid.scale(qk, qk);
+    mid.beginPath(); mid.moveTo(0, 0); mid.lineTo(70, 4); mid.quadraticCurveTo(190, -52, 318, -18); mid.quadraticCurveTo(210, 46, 78, 16); mid.closePath(); mid.fill(); mid.setTransform(base2); }
   // (the lectern, its candle)
-  mid.beginPath(); mid.moveTo(58, -206); mid.lineTo(190, -256); mid.lineTo(190, -230); mid.lineTo(146, -208); mid.lineTo(152, -20); mid.lineTo(190, 0); mid.lineTo(190, 40); mid.lineTo(60, 40); mid.lineTo(106, -18); mid.lineTo(112, -196); mid.lineTo(62, -186); mid.closePath(); mid.fill();
-  mid.fillRect(150, -300, 11, 60); mid.fillRect(140, -248, 31, 9);
+  mid.beginPath(); mid.moveTo(34, -372); mid.lineTo(200, -424); mid.lineTo(200, -398); mid.lineTo(132, -374); mid.lineTo(138, -30); mid.lineTo(176, 0); mid.lineTo(176, 40); mid.lineTo(50, 40); mid.lineTo(50, 0); mid.lineTo(88, -30); mid.lineTo(94, -362); mid.lineTo(38, -346); mid.closePath(); mid.fill();
+  mid.fillRect(160, -478, 11, 70); mid.fillRect(150, -424, 31, 9);
   mid.restore();
   // (the letter on the lectern, pale; its seal, the only red)
   const ls = (x, y) => toScreen(cam, L(x, y)); const zz = z / ZK;
   if (lit > 0.3) {
-    glow.save(); glow.globalAlpha = 0.5 * sat(lit) * seg(u, 1.2, 2.2) * (1 - seg(u, 5.0, 5.4)); glow.fillStyle = '#e8d2a0'; glow.beginPath();
-    for (const [i, p] of [[66, -214], [128, -237], [134, -220], [72, -197]].entries()) { const q = ls(...p); i ? glow.lineTo(...q) : glow.moveTo(...q); }
+    glow.save(); glow.globalAlpha = 0.62 * sat(lit) * seg(u, 1.2, 2.2) * (1 - seg(u, 5.0, 5.4)); glow.fillStyle = '#e8d2a0'; glow.beginPath();
+    for (const [i, p] of [[44, -384], [116, -407], [122, -387], [50, -364]].entries()) { const q = ls(...p); i ? glow.lineTo(...q) : glow.moveTo(...q); }
     glow.fill(); glow.restore();
-    const sk = seg(u, 3.72, 3.86); const [sx, sy] = ls(102, -217);
-    ember(sx, sy, 15 * zz * (1 + 0.7 * Math.sin(sk * Math.PI)), [1.0, 0.07, 0.05], sk * (1 - seg(u, 5.0, 5.4)) * 1.3, 1.25);
+    const sk = seg(u, 3.9, 4.02); const [sx, sy] = ls(96, -390);
+    ember(sx, sy, 17 * zz * (1 + 0.7 * Math.sin(sk * Math.PI)), [1.0, 0.07, 0.05], sk * (1 - seg(u, 5.0, 5.4)) * 1.3, 1.25);
   }
   { const [fx, fy] = toScreen(cam, candle); const fk = lit * zz; ember(fx, fy, 30 * fk * breath(t * 1.3, 2), [1.0, 0.7, 0.3], lit, 0.65); ember(fx, fy + 6 * fk, 11 * fk, [1, 0.95, 0.8], lit, 0.7); }
   // (the words, cut in the tower's dark under the window, lit as the letter is written)
@@ -527,12 +530,14 @@ function king(t, G, C) {
   words(glow, 'one last plea\u2026', 360, 1064, 42, wk * 2 - 1, 'glow', { alpha: 0.85 * wa, col: '#ffad42', space: 1.5 });
   // (the ravens burst from the window, at us)
   mid.setTransform(1, 0, 0, 1, 0, 0);
-  const [ox, oy] = ls(-10, -380);
-  for (let i = 0; i < 17; i++) {
-    const p = (u - 4.98 - i * 0.045 - rnd(i + 3) * 0.04) / (0.8 + rnd(i) * 0.4); if (p <= 0 || p > 1.4) continue;
-    const a = -Math.PI / 2 + (rnd(i + 9) - 0.5) * 3.0; const d = 760 * Math.pow(p, 1.5);
-    ravenFront(mid, ox + Math.cos(a) * d, oy + Math.sin(a) * d * 0.8 - 90 * p, 0.2 + 3.6 * Math.pow(p, 2.0), (rnd(i + 5) - 0.5) * 0.9 + Math.cos(a) * 0.5, u * 20 + i * 2.4);
+  const [ox, oy] = ls(-10, -420); const ORDER = [5, 0, 9, 3, 7, 1, 10, 4, 8, 2, 6];
+  for (let i = 0; i < 11; i++) {
+    const p = (u - 4.98 - i * 0.085) / (0.95 + rnd(i) * 0.3); if (p <= 0 || p > 1.5) continue;
+    const a = -Math.PI / 2 + (ORDER[i] / 10 - 0.5) * 3.3 + (rnd(i + 9) - 0.5) * 0.12; const d = 860 * Math.pow(p, 1.15);
+    ravenFront(mid, ox + Math.cos(a) * d, oy + Math.sin(a) * d * 0.85 - 60 * p, 0.22 + 2.3 * Math.pow(p, 1.8), (rnd(i + 5) - 0.5) * 0.5 + Math.cos(a) * 0.45, u * 19 + i * 2.4);
   }
+  // (the nearest comes straight at us, large and clear, and its wing is the wipe)
+  { const p = (u - 5.2) / 0.85; if (p > 0) ravenFront(mid, lerp(ox, 330, sat(p)), lerp(oy, 600, sat(p)), 0.3 + 9 * Math.pow(sat(p), 2.2), 0.12, u * 16); }
   return 3;
 }
 
@@ -555,22 +560,22 @@ function bands(t) {
     sweep(over, inn(s1) * 0.3 + s1 * 0.7, b.ang, b.seed, t, b.tooth, b.n, b.round);
     if (s2 > 0) { over.globalCompositeOperation = 'destination-out'; sweep(over, out(s2) * 0.4 + s2 * 0.6, b.ang, b.seed + 40, t, b.tooth, b.n, b.round); over.globalCompositeOperation = 'source-over'; }
     for (const c of [mid]) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(over.canvas, 0, 0); }
-    for (const c of [glow, far]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.drawImage(over.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; }
+    for (const c of [glow]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.drawImage(over.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; }
   }
 }
 
 function frame(t) {
-  for (const c of [far, mid, nearRaw, near, glow]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; }
+  for (const c of [far, mid, nearRaw, near, glow, back2]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; }
   const G = { uTime: t, uTexA: tex.keep, uTexB: tex.volcano, uMix: 0, uCam: [360, 640, 1], uRect: [-90, -150, 900, 1580], uCell: 46, uLead: 2.2,
     uLight: [360, 900], uLightR: 400, uLightI: 1.2, uAmb: 0.2, uLightCol: [1, 0.8, 0.55], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1],
     uReveal: [360, 640, 9000], uDark: [1, 0, 99999, 0], uCrack: 1, uSat: 1.5, uStars: 0, uTint: [1, 1, 1], uWin: [0, 0, 0, 0], uWinI: 1,
     uRose: [0, 0, 1, 0], uRoseI: 0, uBand: [0, 0, 0, 0], uBandI: 0 };
-  const C = { uTime: t, uLightS: [360, 900], uHaze: 0.5, uShaft: 0.6, uDust: 0.55, uFarTint: [0.05, 0.012, 0.012], uSeed: Math.round(t * FPS) % 251 };
+  const C = { uTime: t, uLightS: [360, 900], uHaze: 0.5, uShaft: 0.6, uDust: 0.55, uFarTint: [0.05, 0.012, 0.012], uFog: [0, 1, 0], uSeed: Math.round(t * FPS) % 251 };
   const sc = SCENES.find(([a, b]) => t >= a && t < b) ?? SCENES[SCENES.length - 1];
   const blur = sc[2](t, G, C) ?? 6;
   bands(t);
   near.setTransform(1, 0, 0, 1, 0, 0); near.filter = `blur(${blur}px)`; near.drawImage(nearRaw.canvas, 0, 0); near.filter = 'none';
-  glx.draw(G, C, { uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas });
+  glx.draw(G, C, { uBack: back2.canvas, uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas });
   return document.getElementById('film').toDataURL('image/png');
 }
 
@@ -578,7 +583,7 @@ async function load() {
   const get = async (name) => { const r = await fetch(`work/${name}`); return createImageBitmap(await r.blob()); };
   glx = makeGL(document.getElementById('film'));
   for (const name of Object.keys(RIGS)) buildRig(RIGS[name], await get(`${name}.png`));
-  img.keep = await get('keep.png'); img.kneel = await get('king-kneel.png'); img.cast = await get('king-cast.png'); img.rise = await get('king-rise.png');
+  img.keep = await get('keep.png');
   img.skeleton = await get('skeleton-walk.png'); img.orc = await get('orc-walk.png'); img.ship = await get('ship.png');
   for (const land of ['keep', 'plains', 'volcano', 'snow', 'desert', 'forest', 'oasis', 'graveyard', 'warcamp', 'autumn', 'ruins']) tex[land] = glx.tex(await get(`land-${land}.jpg`), true);
   await Promise.all([document.fonts.load("40px 'IM Fell English'"), document.fonts.load("italic 40px 'IM Fell English'"), document.fonts.load("900 40px 'Cinzel Decorative'"), document.fonts.load("700 40px 'Cinzel Decorative'")]);

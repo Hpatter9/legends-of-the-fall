@@ -33,7 +33,7 @@ SOUNDS = [
     # (the cloak falls: the night)
     (K - 0.75, 'cineWhoosh-1.opus', 0.75), (K - 0.6, 'windGust-2.opus', 0.5),
     # (the held breath: a candle, a quill, the seal)
-    (K + 0.2, 'crackle-1.opus', 0.18), (K + 2.7, 'ledger-1.opus', 0.4), (K + 3.2, 'ledger-2.opus', 0.35), (K + 3.8, 'hitFist-1.opus', 0.3), (K + 3.85, 'coin-1.opus', 0.25),
+    (K + 0.2, 'crackle-1.opus', 0.18), (K + 2.7, 'ledger-1.opus', 0.4), (K + 3.2, 'ledger-2.opus', 0.35), (K + 3.93, 'hitFist-1.opus', 0.3), (K + 3.97, 'coin-1.opus', 0.25),
     # (the ravens)
     (K + 4.9, 'rustle-1.opus', 0.75), (K + 5.0, 'rustle-2.opus', 0.7), (K + 5.1, 'windGust-1.opus', 0.5), (K + 5.15, 'rustle-3.opus', 0.6),
     (K + 5.05, 'greatHorn-1.opus', 0.55), (K + 5.6, 'cineWhoosh-2.opus', 0.6),

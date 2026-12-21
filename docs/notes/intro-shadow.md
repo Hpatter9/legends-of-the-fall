@@ -18,8 +18,8 @@ a light that moves. Every scene turns into the next inside the picture; there is
 |---|---|---|
 | 0.0 to 4.6 | Dark glass. A flame catches behind it and its light spreads pane by pane: the realm, gold, green and blue, the keep small on its rock, villages and a mill along the horizon, a flight of birds. Cut into the stage's front: **Once, the realm was whole.** | The light itself turns red. |
 | 4.6 to 10.4 | The villages catch, right to left; black smoke climbs and leans across the glass, and out of a rolling bank of it the host marches: spearmen, banners, siege towers of lattice, a vanguard striding past the keep. Pane by pane the glass goes from the realm's colours to fire, then dark and cracked from the top down. **Then the nine armies came.** | The host never stops marching; the spears of the nearest rank rise at the frame's foot. |
-| 10.4 to 16.4 | Three warlords heave up out of the fire's glow behind the keep, one after another: the Demon Lord (his wings open, eyes of ember), the Minotaur (his axe swings up to his shoulder, eyes of green), and behind and above them the Lich King, a red shadow in the smoke with eyes and a staff of cold blue. **One keep still stood.** | The Lich King's cloak falls across the frame, ragged hem first. |
-| 16.4 to 22.5 | The cloak is the night: blue glass with stars for panes, the keep's whole outline, one lit window in its highest tower. We go in to it: the old king's shadow on amber glass, standing, then bowed over a letter at his lectern by a candle. He presses the seal, the only red in the frame. He straightens, throws up his hand, and ravens burst out at us as the camera falls back into the night. **Its old king sent one last plea...** | A raven's wing wipes the frame. |
+| 10.4 to 16.4 | Three warlords heave up behind the keep, standing to the ground with the fire's glow climbing their legs, one after another: the Demon Lord (his wings open, eyes of ember), the Minotaur (his axe swings up to his shoulder, eyes of green), and behind and above them the Lich King, a red shadow in the smoke with eyes and a staff of cold blue. **One keep still stood.** | The Lich King's cloak falls across the frame, ragged hem first. |
+| 16.4 to 22.5 | The cloak is the night: blue glass with stars for panes, the keep's whole outline, one lit window in its highest tower. We go in to it: the old king's shadow on amber glass, crowned, standing at a lectern by a candle. He bows his head and writes, a quill in his hand; presses the seal, the only red in the frame. He straightens, throws up his hand, and ravens burst out at us as the camera falls back into the night. **Its old king sent one last plea...** | A raven's wing wipes the frame. |
 | 22.5 to 29.2 | Four lands, a pane of glass each, a wing between them, on the music's beat: snow (the Harpooner), desert (the Wizard), forest (the Archer), sea (the Sea Reaver). In each a raven crosses, the hero looks up after it from a crouch and rises, weapon lifting. **...to every land.** | A wing. |
 | 29.2 to 32.5 | A ridge at dawn. The sun that rises behind it is a rose window; the five come up over the crest (the Banneret in the middle, her banner flying) and raise their weapons as colour floods back into the glass. **And legends answered.** | We go into the sun until its gold hub fills the frame. |
 | 32.5 to 36.5 | We come back out of the hub: it is the rose of a great window, the keep's outline before it, and cut out of the dark under it the name, **LEGENDS OF THE LAST KEEP**, with the five as figures of light. Held about 2.5 s. | |
@@ -37,7 +37,7 @@ smoothed until it reads as cut paper):
 |---|---|
 | The Lich King, the Demon Lord, the Minotaur | `src/art/cine/foe-lichKing.webp`, `foe-demonLord.webp`, `foe-minotaurChampion.webp` |
 | The Harpooner, Wizard, Archer, Sea Reaver, Banneret | `src/art/heroes/<id>-portrait.webp` |
-| The old king (standing, bowing to write, straightening, the thrown hand) | the Iron Stag's own battle frames, `src/art/king-field/iron_stag-kneel.webp` and `-cast.webp` (not the cine painting) |
+| The old king (his outline only: crown, beard, cloak, the open hand) | `src/art/cine/ruler-iron_stag.webp`, jointed at the neck and the shoulder (the director's call: an outline has no colours, so the painting whose colours are wrong may lend its shape) |
 | The keep | the war table's keep, `src/art/war-table/keep-5.webp` |
 | The marching host | the skeleton spearman's and orc grunt's walk cycles, `src/art/units/hires/` |
 | The ship on the sea pane | `art-source/ult-showcase/dread-pirate-ghost-ship.png` |
@@ -90,12 +90,12 @@ sh tools/intro-shadow/make.sh     # about ten minutes: prep, two renders side by
 
 - **The sound is unheard.** I cannot hear; the mix is placed by tempo and measured for level. The joins between the four pieces of music
   (5 s, 16.5 s, 22.5 s) and the weight of each cue need a listen.
-- **The king is soft.** He is cut from 192 px battle frames, so his outline is squat and rounded; the crown reads when he stands, less
-  when he is bowed. His acting is the sheet's own frames, stepped, not a jointed puppet.
+- **The king is a head and shoulders.** He is cut from a painting of him facing us, so there is no profile: the crown, the bowed
+  head, the quill and the thrown hand read, but his cloak fills the window's lower left as one black mass, and his bow is small.
 - **The Lich King is a red shadow, not black.** That is on purpose (he is on the hazed plane so the keep and the other two read in
   front of him), but the direction asked for all three pure black.
-- **The warlords fade into the fire's glow below the chest** so the keep and the marching host read before them. They loom rather than
-  stand; a viewer never sees one whole.
+- **The warlords overlap.** The Demon Lord's wing, the Minotaur's axe and the Lich King's robe cross in the middle; the heads, eyes,
+  horns and weapons read, the bodies less.
 - **The marching host is one walk cycle.** Every soldier is the skeleton spearman's seven frames, out of step with his neighbours, small
   on the horizon; the vanguard figures are the same sheet larger and a little soft. It reads as ranks, not as nine different armies.
 - **Each hero has under two seconds,** and a painted portrait can only do so much as a puppet: a crouch, a look up, a rise with an
