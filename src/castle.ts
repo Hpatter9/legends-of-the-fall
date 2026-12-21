@@ -4,7 +4,7 @@
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
 import { siteTop, type SiteId } from './sim/castle';
-import { DAILY_BARE, keepPills } from './castleTab';
+import { keepPills } from './castleTab';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -410,8 +410,8 @@ export class CastleScene {
     // (FIX-PAID: the Daily is fought with no castle, `dailyRun`; the card said "every run")
     const gives = menuSection(menu.body, 'Castle bonuses', 'every run but the Daily');
     gives.append(this.powerBanner);
-    // (FIX-UI: and why the rank can read 0 with buildings standing, in plain words)
-    menuNote(menu.body, `${DAILY_BARE} Castle rank counts the levels of the buildings raised on the plots. The Rookery and the Hall of Heroes stand apart and add nothing to it.`);
+    // (FIX-UI: why the rank can read 0 with buildings standing, in plain words)
+    menuNote(menu.body, 'Castle rank counts the levels of the buildings on the plots. The Rookery and the Hall of Heroes add nothing to it.');
     const doors = menuSection(menu.body, 'The keep', undefined, 2);
     // (FIX-UI: these picks have no picture: `crKeepDoor` keeps them a plain row's height)
     const door = (b: HTMLElement): HTMLElement => (b.classList.add('crKeepDoor'), b);
