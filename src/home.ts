@@ -22,6 +22,7 @@ import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } fro
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { siteBenefit } from './castleTab';
+import { settleClockBack } from './sim/clockBack';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -333,6 +334,8 @@ export class Home {
   private tickWorks(): void {
     const m = this.meta;
     if (!m.works) return;
+    // (FIX-LATE-GAME: the clock set back never holds the builders longer than the build's own length)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     const raised = settleWorks(m, Date.now());
     if (raised) {
       saveMeta(m);
@@ -775,6 +778,8 @@ export class Home {
   refresh(): void {
     if (!this.isOpen) return;
     const m = this.meta;
+    // (FIX-LATE-GAME: a wait written while the device's clock was ahead is brought back to its own length, `clockBack.ts`)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     // (a build that finished while the game was away stands now)
     const raised = settleWorks(m, Date.now());
     if (raised) {
