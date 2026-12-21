@@ -1,4 +1,4 @@
-// OWNER-LIST D (docs/notes/owner-list-d.md): films a busy fight, for the owner's list of faults. Two films:
+// OWNER-LIST D (docs/notes/owner-list-d-2.md): films a busy fight, for the owner's list of faults. Two films:
 //   --mode fight   the Orc Warband's boss wave with a party of level 40 (ultimates, falls, a boss): the screen shake, before and after;
 //                  prints how far the board's picture was moved, at most, through the film.
 //   --mode nivra   the same fight with the War Horn blown and Nivra called: the ice's glitter, before and after (--pick for another).
