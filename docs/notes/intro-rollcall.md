@@ -117,3 +117,17 @@ figure's size). Minjun's dash strip is not used: its frames are about 100 px tal
 - **The title's life is drawn in code** (windows, ravens as flat shapes, a glint); painted ravens would be better.
 - **Version 2's new parts had one review pass**, not the three the first six heroes had.
 - **The sound is unheard.** The score has dynamics by the numbers, but the balance of cues against music needs an ear.
+
+## If the owner picks this one: cheap ideas for the next pass
+
+Not rendered; the director asked for the branch to stay as it is.
+
+- **The Demon Lord's second beat** (11.3 s reads as red texture). Do not enlarge the close picture. Hold the close shot and cut his two
+  wings out of the full figure as ovals (as Kwame's shield is cut: `oval` in `prep.py`), then swing each out from his shoulders in three
+  held steps in flat dark red behind him. Or go the other way: black frame, only his eyes and the horns' rim in red, as two flat shapes.
+- **The Orc Warlord's axe** (15.2 s, the same trouble). Stop the axe at about 2.7x, where the blade still reads as a blade, and let the
+  last two frames be an impact frame instead: the axe as a flat black shape on his green, then a crack from its edge into the burst.
+- **Second poses for Kwame, Natsu and Malia.** The battle sheets at double size (`art-source/hero-hires/awakened/`) hold attack frames
+  for all three; traced the way the showcase poses are, one frame each may be big enough for a three-frame smear. Failing that, they
+  are the three worth one ChatGPT painting each (Kwame mid-slam, Natsu at full draw, Malia with the staff high), in the showcase
+  poses' style at 1024 px.
