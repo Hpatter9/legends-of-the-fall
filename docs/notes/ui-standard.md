@@ -56,6 +56,10 @@ menuFoot(menu, { back: { word: 'close' }, primary: { label: 'Set orders', onClic
 - **The Rank up and Awakening card** (`rankUpView.ts`; RANKUP-LAYOUT, `docs/notes/rankup-layout.md`): the stats before and after are
   the shared stat rows (`statRows.ts`: name, old, arrow, new, gain, in columns that line up), in a slate well.
 
+- **FIX-UI's five** (hand-drawn cards that set no `role="dialog"`, so the test did not see them), moved one at a time:
+  the codex's entry sheet (`sheet` in `codexView.ts`: the name is the menu's title, the picture stands beside it in the header, "Close"
+  is the foot's).
+
 ## Not on it yet (the list in the test)
 
 These dialogs were drawn before the standard, each with its own card. Most already wear the ornate look (`ornateMenus.css` sections 1
@@ -69,6 +73,10 @@ to 23), but they do not share the builder: `chestStash`, `dailyView`, `earnedArr
 - every class the builder names is styled in `ornateMenus.css`, and it names no class it does not list (`OM_CLASSES`);
 - any file in `src/` that sets `role="dialog"` is built with `ornateMenu`, unless it is on the list of menus from before the standard. The
   list may only shrink: a file on it that no longer draws its own dialog must come off;
+- every layer over the page is on one of three lists (FIX-UI): a full-screen fixed layer in any stylesheet, or a class or id named as a
+  layer is (ending in Overlay, Veil, Scrim, Modal, Popup, Dialog or Sheet), is the standard menu's (`STANDARD_LAYERS`), a hand-drawn
+  card from before it (`HAND_DRAWN_LAYERS`, which may only shrink) or not a menu, with a word of what it is (`NOT_A_MENU`). It cannot
+  see a card with no layer of its own, or a name put on the wrong list;
 - the March orders, the Lectern and the Anvil are built with it, and so are the dialogs moved from PR #386;
 - the March orders' picks become the run's orders as before (a plain march with nothing open gives none, a Cursed march carries the
   seed's curse, a marked hero no longer in the party falls to the party's first).

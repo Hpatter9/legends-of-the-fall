@@ -982,25 +982,8 @@ button.danger:active:not(:disabled) {
 }
 
 /* --------------------------------------------------------------------------
-   13. CODEX DETAIL MODAL (.cxOverlay, .cxSheet)
+   13. CODEX DETAIL (the entry sheet itself is a standard menu, section 24; codex.css holds its header)
    -------------------------------------------------------------------------- */
-.cxOverlay {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.78), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 90;
-}
-
-.cxSheet {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  padding: 16px;
-}
-
 .cxH {
   font-family: var(--display);
   color: var(--ornate-brass);
@@ -1506,7 +1489,6 @@ body #spellbook h2 {
   #ask,
   #autoSum,
   .spOverlay,
-  .cxOverlay,
   .turnUpMedallion {
     animation: none !important;
     transition: none !important;

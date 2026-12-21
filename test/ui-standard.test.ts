@@ -43,6 +43,93 @@ test('a dialog is built with the standard ornate menu (the menus from before it 
     assert.ok(dialogs.some((p) => p.split(/[\\/]/).pop() === name), `${name} no longer builds its own dialog: take it off the list`);
 });
 
+// FIX-UI: the check above only sees a card that says role="dialog", and five hand-drawn cards slipped past it by not saying so. This one
+// looks at what a card cannot leave out: the layer it stands in. It reads every stylesheet (src/*.css, the page's own <style>, and the
+// styles written inside .ts files) and gathers
+//   - every full-screen layer: a rule with `position: fixed` and `inset: 0`;
+//   - every class or id named as a layer is usually named: ending in Overlay, Veil, Scrim, Modal, Popup, Dialog or Sheet.
+// Each name found must be on one of three lists: built by the standard menu, a hand-drawn card from before it (this list may only
+// shrink), or not a menu at all (a page, the stage, a film's or an effect's layer). A new layer on none of them fails, and whoever adds
+// it has to say which it is.
+// What it catches: a new veil, overlay or sheet with a card of its own, named or laid in the usual way.
+// What it cannot: a card with no layer of its own (one laid `position: absolute` in a page under a plain name, or placed from script
+// with `style.position`), and a name put on the wrong list: the lists are read by people, so each "not a menu" says what the thing is.
+const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuildVeil', '.oddsSheet', '.sbOverlay', '#stallSheet', '#tomeSheet'];
+
+/** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
+const HAND_DRAWN_LAYERS = [
+  // (the deploy screen and the fight)
+  '#tacticSheet', '#events', '.fhSheet', '.uiSheet', '#ask', '#autoSum', '#result', '#recap', '.rcSheet',
+  // (the home pages)
+  '#hmSheet', '#ptSheet', '.spOverlay', '.twOverlay', '.twDetailOverlay',
+  // (rewards and reveals)
+  '.chestShow', '.unlock', '.earnedArrival', '.ehSheet', '.ebLayer', '.ecnLayer',
+];
+
+/** Layers that are not menus, and what each is. */
+const NOT_A_MENU: Record<string, string> = {
+  '#home': 'the home page', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
+  '.shopView': 'the Shop page', '.stallView': 'Hester’s Stall, a page', '#stage': 'the board’s canvas', '#sky': 'the sky behind the board',
+  '#loading': 'the loading screen', '#turnUp': 'the ask to hold the phone upright', '#coach': 'the guided run’s pointer layer',
+  '#filmHost': 'an Eidolon’s film', '#bossCard': 'a boss’s walk-in, a cut-in', '.beLayer': 'a boss’s entrance', '.bmLayer': 'a boss’s moment',
+  '.dsVeil': 'a duel’s walk-in', '.ecLayer': 'an Eidolon’s call', '.tcLayer': 'a nemesis’s taunt, a cut-in', '.umLayer': 'an ultimate’s show',
+  '.umVeil': 'the dim under an ultimate’s show', '.pcVeil': 'a painted film’s fade', '.plVeil': 'the shade over the War Council’s land',
+  '.fhFx': 'the fight HUD’s effects', '.rsLayer': 'the plates over heroes who rose', '.hfLayer': 'the War Horn’s fan', '.sfNodes': 'the spell fan’s nodes',
+  '.qbSheet': 'a quest’s paper read on the board, the owner’s painting',
+  '.dayCard': 'styles left from the Daily’s old card: nothing builds it now',
+};
+
+/** Every stylesheet's text: the .css files, the page, and the .ts files that write styles of their own. */
+const styleTexts = (): string[] => [...readdirSync('src').filter((f) => f.endsWith('.css')).map((f) => join('src', f)), 'src/index.html', ...sources('src')].map((p) => readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+
+/** The layers the stylesheets hold: full-screen fixed ones, and those named as layers are. */
+function layersFound(): Set<string> {
+  const found = new Set<string>();
+  const lastName = (sel: string): string | undefined => sel.trim().split('\n').pop()!.match(/[#.][A-Za-z_][\w-]*/g)?.pop();
+  for (const text of styleTexts()) {
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/position:\s*fixed/.test(m[2]) || !/inset:\s*0\s*(;|$)/.test(m[2])) continue;
+      for (const part of m[1].split(',')) {
+        const name = lastName(part);
+        if (name) found.add(name);
+      }
+    }
+  }
+  for (const p of [...readdirSync('src').filter((f) => f.endsWith('.css')).map((f) => join('src', f)), 'src/index.html'])
+    for (const m of readFileSync(p, 'utf8').matchAll(/[#.][A-Za-z][A-Za-z0-9]*(?:Overlay|Veil|Scrim|Modal|Popup|Dialog|Sheet)\b/g)) found.add(m[0]);
+  return found;
+}
+
+test('every layer over the page is the standard menu, a listed hand-drawn card from before it, or not a menu (FIX-UI)', () => {
+  const found = layersFound();
+  assert.ok(found.has('.omVeil') && found.has('#home'), 'the search finds the layers it should');
+  for (const name of found) {
+    if (STANDARD_LAYERS.includes(name) || HAND_DRAWN_LAYERS.includes(name) || name in NOT_A_MENU) continue;
+    assert.fail(`${name} is a layer over the page on no list: build a card with ornateMenu (docs/notes/ui-standard.md) and add its name to STANDARD_LAYERS, or, if it is no menu, say what it is in NOT_A_MENU`);
+  }
+  // (a name on the standard's list is put on a menu the builder made: some file names it and calls `ornateMenu`)
+  const ts = sources('src').map((p) => readFileSync(p, 'utf8'));
+  for (const name of STANDARD_LAYERS)
+    assert.ok(ts.some((src) => new RegExp(`\\b${name.slice(1)}\\b`).test(src) && /ornateMenu\(/.test(src)), `${name} is named by no file that builds with ornateMenu`);
+  // (the hand-drawn list only shrinks: one no longer found comes off; and no name is on two lists)
+  for (const name of HAND_DRAWN_LAYERS) {
+    assert.ok(found.has(name), `${name} is no longer a layer of its own: take it off HAND_DRAWN_LAYERS`);
+    assert.ok(!STANDARD_LAYERS.includes(name) && !(name in NOT_A_MENU), `${name} is on two lists`);
+  }
+});
+
+test('the hand-drawn cards FIX-UI moved are standard menus', () => {
+  for (const [file, marker] of [['codexView.ts', 'function sheet(']] as const) {
+    const src = readFileSync(`src/${file}`, 'utf8');
+    assert.match(src, /from '\.\/ornateMenu'/, `${file} imports the standard menu`);
+    const body = src.slice(src.indexOf(marker));
+    assert.ok(src.includes(marker), `${file} still has ${marker}`);
+    assert.match(body.slice(0, body.indexOf('\n}\n')), /ornateMenu\(/, `${marker} (${file}) builds its card with ornateMenu`);
+  }
+  // (the codex's sheet no longer has an overlay or a Close button of its own)
+  assert.doesNotMatch(readFileSync('src/codexView.ts', 'utf8'), /cxOverlay|hsheet/);
+});
+
 // (KING-FIRST: the Spell Lectern was retired, test/lectern.test.ts; the other two stay standard menus)
 test('the March orders are a standard menu (the Field Anvil went with the gear, KEPT-RELICS 5)', () => {
   const src = readFileSync('src/marchCard.ts', 'utf8');

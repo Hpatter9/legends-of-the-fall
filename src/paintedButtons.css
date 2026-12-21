@@ -510,9 +510,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 .setting input[type='range'] { height: 36px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#121510, #121510) center / calc(100% - 2px) 6px no-repeat, linear-gradient(#5a4e37, #5a4e37) center / 100% 8px no-repeat; }
 .setting em a, .crLink { display: inline-block; padding: 12px 0; }
 
-/* FIX-UI: the codex's entry sheet: its Close stays in sight at the sheet's foot (at 360 a foe's Close was under the fold) */
-.cxSheet > button.primary:last-child { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 10px #151812; }
-
 /* FIX-UI: a ware's drawer at Hester's Stall showed a third of its words at 360 (two thirds of the screen was too little for it) */
 #stallSheet .om { max-height: 86%; }
 
