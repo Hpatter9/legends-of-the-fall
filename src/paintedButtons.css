@@ -518,3 +518,9 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 
 /* FIX-UI: a two-line name over a two-line hint ended on the plate's lower ornaments (Settings, Tutorials) */
 .tuRow { padding-bottom: 14px; }
+
+/* FIX-UI: a themed Daily's card: the theme block was 90% of the screen wide inside a narrower card, and ran past the card's frame to the
+   screen's edge; it takes the card's width, and "Trickster counts one more" goes under a long name rather than push it out */
+.om .dayTheme { width: 100%; max-width: 100%; }
+.om .dtHead { flex-wrap: wrap; row-gap: 2px; }
+.om .dtHead b { flex: 1 1 0; min-width: 0; }

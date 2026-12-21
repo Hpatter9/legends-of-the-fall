@@ -419,6 +419,8 @@ export class CastleScene {
     head.append(portrait);
     const gives = menuSection(menu.body, 'Castle bonuses', 'every run');
     gives.append(this.powerBanner);
+    // (FIX-UI: why the rank can read 0 with buildings standing, in plain words)
+    menuNote(menu.body, 'Castle rank counts the levels of the buildings raised on the plots. The Rookery and the Hall of Heroes stand apart and add nothing to it.');
     const doors = menuSection(menu.body, 'The keep', undefined, 2);
     // (FIX-UI: these picks have no picture: `crKeepDoor` keeps them a plain row's height)
     const door = (b: HTMLElement): HTMLElement => (b.classList.add('crKeepDoor'), b);
