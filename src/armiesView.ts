@@ -1,6 +1,7 @@
 // Painted War Room campaign selection. Battle rules, rewards and tier gates remain in sim/.
 // WAR-TABLE (docs/notes/war-table.md): the page is a campaign map on a war-room table (`warTableView.ts`); a tap on an army's camp opens
 // its full page (`openArmyPage`), with everything the swipe card and its information showed.
+import { twoTap } from './twoTap';
 import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { WarTableView } from './warTableView';
 import { matchBlock } from './armyMatchView';
@@ -258,7 +259,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const relic = open && !tierDone && KEPT_RELICS.on ? armyRelicWords(a.id, tier, LEGEND_TIER) : null;
     if (relic) {
       const line = el('p', 'asRelic wtT');
-      line.append(relicIcon(relic.id, 1, { px: 20 }), el('span', '', relic.line));
+      line.append(relicIcon(relic.id, 1, { px: 20, room: true }), el('span', '', relic.line));
       info.append(line);
     }
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
@@ -348,24 +349,6 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
   };
   draw();
   return info;
-}
-
-/** A button that asks first: the first tap changes its words, the second does it (and a pause puts it back). */
-function twoTap(btn: HTMLButtonElement, ask: string, then: () => void): void {
-  const words = btn.textContent;
-  let armed: ReturnType<typeof setTimeout> | undefined;
-  btn.addEventListener('click', () => {
-    if (armed === undefined) {
-      btn.textContent = ask;
-      armed = setTimeout(() => {
-        btn.textContent = words;
-        armed = undefined;
-      }, 3000);
-      return;
-    }
-    clearTimeout(armed);
-    then();
-  });
 }
 
 /** The army stars of a cleared run, on the result screen: the three conditions, which are new, the total, and any chests it reached. `tierName` is the difficulty. */

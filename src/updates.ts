@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.796.0',
+    date: '2026-12-21',
+    title: 'Quicker menus and tidier screens',
+    notes: ['Every tab opens far quicker, the Hall of Heroes and the War Room most of all, and the game itself starts up to a third quicker.', 'About fifty screen faults fixed: words cut off or lying over one another, buttons under buttons, a hero grid that shrank to one row, a cart\'s squashed wares.', 'If the game ever cannot start, a card offers Try again, Copy save code or Start over. An old keep set aside as damaged is offered back if it can be read.', 'Your heroes stay where you set them when the game is closed on the deploy screen and opened again.', 'The king\'s Respec asks before it takes your points back, and the phone\'s Back button collects an opened chest.'],
+  },
+  {
+    version: '0.795.0',
+    date: '2026-12-21',
+    title: 'Safe saves and a smoother start',
+    notes: ['Loading a save code now really loads it, and a second open tab can no longer write an old keep over a newer one.', 'A damaged run no longer stops the game from starting, and a wave never costs its lives twice after a reload.', 'The Daily asks before it takes the place of an army run you have under way, and an auto-replay shows its summary at the end.', 'A new player\'s first hour is clearer: the tutorial\'s hand, the first rune, the first spell and the first loss all point the right way.', 'An update arriving mid-run no longer takes that run\'s pictures away, and a phone set to large text no longer swells words out of their cards.'],
+  },
+  {
     version: '0.794.0',
     date: '2026-12-21',
     title: 'Rules that keep their word',

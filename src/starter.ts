@@ -53,7 +53,8 @@ const CSS = `
 #starter .stTrio .stHero canvas { width: 44px; height: 44px; }
 #starter .stTrio .stHero div { align-items: center; text-align: center; }
 #starter .stTrio .stHero b { font-size: 12px; }
-#starter .stTrio .stHero b em { display: block; margin: 1px 0 0; font-size: 9px; }
+#starter .stTrio .stHero b em { display: block; margin: 1px 0 0; font-size: 9px; white-space: normal; letter-spacing: 0.2px; }
+@media (max-height: 800px) { #starter .stPacks { gap: 5px; } #starter .stPacks.stThree .stPack { padding-top: 5px; padding-bottom: 6px; } }
 #starter .stTrio .stHero span { display: none; }
 #starter .stPacks.stThree .stPack { padding: 7px 9px 8px; gap: 4px; }
 #starter .stPacks.stThree .stPack > span { display: none; }

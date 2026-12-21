@@ -105,3 +105,31 @@ test('every ornate menu is one Back closes, whatever builds it', () => {
   const src = readFileSync('src/ornateMenu.ts', 'utf8');
   assert.match(src, /root\.addEventListener\('omclose', close\)/, 'the veil closes on its omclose event, which Back sends when it has no way out');
 });
+
+// FIX-RUNS: Back on a chest's rewards did nothing: its one button reads "Collect" (or "Collect all"), which no way-out word matches, so
+// Back fell through to a tap on the card, which only hurries a chest still opening.
+test('Back collects an opened chest: its Collect button is named, since its words are no way out', () => {
+  const chest = BACK_LAYERS.find((l) => l.sel === '.chestShow');
+  assert.ok(chest && chest.kind === 'overlay');
+  assert.equal(wayOut(['Collect']), -1, 'the words alone would not find it');
+  assert.equal(wayOut(['Collect all']), -1);
+  assert.deepEqual(chest.act, ['.chestGo']);
+  // (and the button the chest builds is that one, on both the single chest and the summary of several)
+  const src = readFileSync('src/chestStash.ts', 'utf8');
+  assert.equal([...src.matchAll(/el\('button', 'primary chestGo'/g)].length, 2);
+});
+
+// (every overlay that names no control must have a button whose words are a way out; the ones built before the standard are checked
+//  here by their source, so a new button label cannot quietly leave Back with nothing to press)
+test('the overlays Back closes by their words have such words', () => {
+  const words: Record<string, RegExp> = {
+    'recapView.ts': /el\('button', 'primary', 'Continue'\)/,
+    'revealCard.ts': /'Continue'\)/,
+    'events.ts': /'Close'\)|'Continue'\)/,
+  };
+  for (const [file, re] of Object.entries(words)) {
+    const layer = BACK_LAYERS.find((l) => l.file === file);
+    assert.ok(layer && !layer.act?.length, `${file} is closed by its words`);
+    assert.match(readFileSync(`src/${file}`, 'utf8'), re, `${file} has a button Back can read as a way out`);
+  }
+});

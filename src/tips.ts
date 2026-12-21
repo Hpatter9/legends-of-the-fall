@@ -230,12 +230,22 @@ class Tips {
     lit?.classList.add('tipLit');
     this.shown = { id, anchor, lit };
     card.hidden = false;
+    this.placed = '';
     this.position(box);
   }
 
+  /** FIX-SPEED (docs/notes/fix-speed.md): where the bubble was last put, as its sums' inputs: a frame that would put it in the same place
+   *  writes nothing. (It was written afresh on every frame of a fight, so the page was laid out twice a frame while a tip was up.) */
+  private placed = '';
+
   private position(box: Box): void {
     const card = this.cardEl();
-    const p = placeBubble(box, { w: card.offsetWidth, h: card.offsetHeight }, { w: viewW(), h: viewH() });
+    const size = { w: card.offsetWidth, h: card.offsetHeight };
+    const view = { w: viewW(), h: viewH() };
+    const key = `${box.x},${box.y},${box.w},${box.h},${size.w},${size.h},${view.w},${view.h}`;
+    if (key === this.placed) return;
+    this.placed = key;
+    const p = placeBubble(box, size, view);
     card.style.left = `${p.x}px`;
     card.style.top = `${p.y}px`;
     card.dataset.side = p.side;

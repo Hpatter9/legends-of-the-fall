@@ -137,7 +137,7 @@ function lootIcon(it: LootItem): HTMLElement {
   if (it.type === 'spell' && it.spell) return spellIcon(it.spell);
   if (it.type === 'book' && it.book && bookById(it.book)) return bookIcon(bookById(it.book)!, 48);
   // (KEPT-RELICS: a bundle of relic shards: the relic's own icon at the rank they took it to)
-  if (it.type === 'relic' && it.relic) return relicIcon(it.relic, it.rank ?? 0, { px: 48 });
+  if (it.type === 'relic' && it.relic) return relicIcon(it.relic, it.rank ?? 0, { px: 36, room: true }) /* (FIX-UI: its frame inside its row: it hid the count beside it) */;
   return el('span', 'lootIco');
 }
 

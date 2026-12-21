@@ -64,7 +64,8 @@ export function revealCard(r: Reveal, m: Meta): EndCard | null {
         key: `army:${next.id}`,
         label: 'Unlocked',
         name: next.name,
-        line: `A new army marches: ${next.blurb.replace(/\.$/, '')}. Led by the ${UNITS[boss]?.name ?? 'warlord'}.`,
+        // (FIX-RULES: a blurb that names its leader already, "led by a lich", is not followed by "Led by the Lich King")
+        line: `A new army marches: ${next.blurb.replace(/\.$/, '')}.${/\bled by\b/i.test(next.blurb) ? '' : ` Led by the ${UNITS[boss]?.name ?? 'warlord'}.`}`,
         where: 'On the Battle tab: Armies.',
         art: { kind: 'unit', unit: boss },
         go: { to: { to: 'armies', army: next.id }, label: 'To the armies' },

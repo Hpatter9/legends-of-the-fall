@@ -12,7 +12,7 @@ import { heartsLost, marchFx, readOrders, shopShut, skipsWave, type Orders } fro
 import { keepSummons, keptBoost, type KeptForm, type KeptSummon } from './carry';
 import { duchessModeOk, type DuchessWish } from './duchessFight';
 import { startBattle, type Battle, type Boost, type Stage } from './battle';
-import { CLASSIC_AREAS, type Area } from './board';
+import { AREAS, CLASSIC_AREAS, type Area } from './board';
 import { buildChain, type Section } from './chain';
 import { isScenario, planScenario, scenarioForArmy, type ScenarioId } from './scenario';
 import { hazardLevel } from './fieldTraps';
@@ -45,7 +45,7 @@ import { TIER_PROFICIENCY } from './stats';
 import type { RoadState } from './midEvents';
 import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
-import { KEPT_RELICS, type KeptLoadout } from './keptRelics';
+import { KEPT_RELICS, readLoadout as readKeptLoadout, type KeptLoadout } from './keptRelics';
 import { keptLives } from './keptFight';
 import { readClearLog, type WaveFacts } from './clearLog';
 
@@ -167,6 +167,9 @@ export interface Run {
   bonds?: Record<string, number>;
   /** KEPT-RELICS: the king's relics this run carries, with their ranks, as they were set when it began (`keptRelics.ts`). */
   keptRelics?: KeptLoadout;
+  /** FIX-SAVES 2: the tile each hero of the squad was set on at the deploy, by roster id (the page's, for a deploy loaded again to look
+   *  as it was left; the fight's rules never read it). */
+  spots?: Record<string, [number, number]>;
   /** The Nemesis War (`nemesis.ts`): the nemeses this army run meets, frozen as it began, and the waves they stand in; none is none. */
   nemesis?: RunNemesis;
   /** The Nemesis War, phase 4 (`duel.ts`): the run's one challenge, once a nemesis has made it: whom, and what became of it. */
@@ -730,10 +733,32 @@ export const SLOT_KEYS = { quest: 'legends.questRun', muster: 'legends.muster', 
 export type SlotKind = keyof typeof SLOT_KEYS;
 /** Save a run where it belongs: a mode with a slot of its own in it, any other in the ordinary one. */
 export const saveSlot = (run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean => ((run.relicBook = RELIC_BOOK), guardedSave(store, run.mode?.kind === 'quest' || run.mode?.kind === 'muster' || run.mode?.kind === 'road' ? SLOT_KEYS[run.mode.kind] : KEY, JSON.stringify(run)));
+/** FIX-SAVES: a run whose gold is not a number (a bad sum is written as `null`) is still that run, with no gold: it is not taken for a
+ *  damaged run and dropped. */
+export function mendRun<T>(r: T): T {
+  const k = r as { roster?: unknown; gold?: unknown; castle?: unknown; area?: unknown } | null;
+  if (!k || typeof k !== 'object' || !Array.isArray(k.roster)) return r;
+  if (typeof k.gold !== 'number' || !Number.isFinite(k.gold)) k.gold = 0;
+  // (a castle that is none reads as a new one; a land the game does not have, as the run's own land by its army and seed)
+  if ('castle' in k && (!k.castle || typeof k.castle !== 'object' || Array.isArray(k.castle))) k.castle = newCastle();
+  if ('area' in k && !AREAS.includes(k.area as Area)) delete k.area;
+  return r;
+}
+/** FIX-SAVES: whether a run can lay its next board (`startStage`, which changes nothing of the run). The page lays a loaded run's board as
+ *  it starts: one that threw there stopped the game at its loading screen on every visit, the keep safe in the storage but out of
+ *  reach. A run that cannot is treated as a damaged one: kept aside, and the game goes on without it. */
+export function runLays(run: Run): boolean {
+  try {
+    startStage(run);
+    return true;
+  } catch {
+    return false;
+  }
+}
 /** The run saved in a mode's slot, if it is still going (a lost or cleared one is no run to carry on). */
 export function loadSlot(kind: SlotKind, store: Pick<Storage, 'getItem'> = localStorage): Run | null {
   try {
-    const r = JSON.parse(store.getItem(SLOT_KEYS[kind]) ?? 'null') as Run | null;
+    const r = mendRun(JSON.parse(store.getItem(SLOT_KEYS[kind]) ?? 'null') as Run | null);
     return r && Array.isArray(r.roster) && typeof r.gold === 'number' && r.mode?.kind === kind && !r.over && runFits(r) ? catalogueRun(r) : null;
   } catch {
     return null;
@@ -749,6 +774,28 @@ export function catalogueRun(r: Run): Run {
   if (r.runes) r.runes = readRunes(r.runes) ?? newRunes();
   // (REMOVE-DYNASTY: a run saved under the Legend Oath marches on free of it, its slain back in the squad's reach)
   for (const k of ['oath', 'slain', 'oathFalls', 'oathWave']) delete (r as unknown as Record<string, unknown>)[k];
+  // (FIX-SAVES: a hero of a kind the game does not have (one taken out or renamed since the run was saved) leaves the run, the squad and the draw pool: the
+  // page drew every hired hero as it started, and one with no kind to draw stopped the game at its loading screen on every visit)
+  if (Array.isArray(r.roster) && r.roster.some((h) => !h || typeof h !== 'object' || !UNITS[h.kind])) {
+    r.roster = r.roster.filter((h) => !!h && typeof h === 'object' && !!UNITS[h.kind]);
+    if (Array.isArray(r.squad)) r.squad = r.squad.filter((id) => r.roster.some((h) => h.id === id));
+  }
+  if (Array.isArray(r.pool) && r.pool.some((k) => !UNITS[k])) r.pool = r.pool.filter((k) => !!UNITS[k]);
+  // (FIX-SAVES 2: the heroes' places, only what reads as them: a tile of whole numbers for a hero of the run)
+  if (r.spots !== undefined) {
+    const ok: Record<string, [number, number]> = {};
+    if (r.spots && typeof r.spots === 'object' && !Array.isArray(r.spots))
+      for (const [id, at] of Object.entries(r.spots as Record<string, unknown>))
+        if (Array.isArray(at) && at.length === 2 && Number.isInteger(at[0]) && Number.isInteger(at[1]) && Array.isArray(r.roster) && r.roster.some((h) => String(h?.id) === id)) ok[id] = [at[0] as number, at[1] as number];
+    if (Object.keys(ok).length) r.spots = ok;
+    else delete r.spots;
+  }
+  // (FIX-SAVES: the king's relics the run carries, only what reads as them: anything else threw as the board was laid)
+  if (r.keptRelics !== undefined) {
+    const kept = readKeptLoadout(r.keptRelics);
+    if (kept?.length) r.keptRelics = kept;
+    else delete r.keptRelics;
+  }
   // (QUEST-POSSIBLE: the outside help hired, a whole count or none)
   if (r.hired !== undefined && !(Number.isInteger(r.hired) && r.hired >= 0)) delete r.hired;
   // (FIX-RULES: the record of the run's waves, read safely; an odd one is dropped, and the run judged by its last wave)
@@ -786,6 +833,8 @@ export const runFits = (r: Run): boolean => {
   if (r.mode?.kind === 'army' && r.mode.scenario !== undefined && r.mode.scenario !== 'classic' && !isScenario(r.mode.scenario)) return false;
   // (a quest battle no longer in the game, or with no cast, is no run to carry on)
   if (r.mode?.kind === 'quest' && (!questBattleById(r.mode.quest) || !Array.isArray(r.mode.cast))) return false;
+  // (FIX-SAVES: a road run's stretch is a whole number from 1: any other has no army to meet)
+  if (r.mode?.kind === 'road' && !(Number.isInteger(r.mode.leg) && r.mode.leg >= 1)) return false;
   const army = waveArmyOf(r);
   return !army || (r.stage >= 1 && r.stage <= army.waves.length);
 };
@@ -799,7 +848,7 @@ export function loadRun(store: Pick<Storage, 'getItem'> = localStorage, unreadab
   let raw: string | null = null;
   try {
     raw = store.getItem(KEY);
-    const r = JSON.parse(raw ?? 'null') as Run | null;
+    const r = mendRun(JSON.parse(raw ?? 'null') as Run | null);
     if (r !== null && !(typeof r === 'object' && Array.isArray(r.roster) && typeof r.gold === 'number')) {
       if (raw !== null && raw.trim() !== '') unreadable?.(raw);
       return null;

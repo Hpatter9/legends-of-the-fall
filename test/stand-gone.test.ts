@@ -77,7 +77,7 @@ test('a run left in the old slot is paid as its end paid, once, and the slot emp
   assert.equal(g.waves, 26);
   assert.equal(g.chests, fresh.length);
   assert.ok(!s.kept.has(OLD_STAND_KEY), 'the slot is emptied');
-  assert.match(standGoneLine(g), /^The Last Stand has been retired: \d+ crowns and 5 ravens paid for 26 waves of an unfinished run \(\d+ chests to your stash\); 3 achievements retired with it$/);
+  assert.match(standGoneLine(g), /^The Last Stand has been retired: [\d,]+ crowns and 5 ravens paid for 26 waves of an unfinished run \(\d+ chests to your stash\); 3 achievements retired with it$/);
   assert.equal(standGoneLine({ crowns: 40, stones: 3, badges: 1, waves: 0, chests: 0 }), 'The Last Stand has been retired: 40 crowns and 3 ravens paid for its achievements; 1 achievement retired with it');
   // (a second load finds nothing more)
   assert.equal(settleStandSlot(m, s), undefined);
