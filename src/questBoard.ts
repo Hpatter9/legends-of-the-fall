@@ -219,12 +219,21 @@ function emptyPlace(m: Meta, at: number, box: PaperBox, torn: PaperKind | undefi
   return e;
 }
 
+/** FIX-UI: the wide kinds read on an upright sheet: the share of the painting kept whole at each edge (`slice`, a nine-slice), the
+ *  words' top and bottom margins and the broken seal's height from the foot, as shares of the painting's own height. */
+const TALL_READ: Partial<Record<PaperKind, { slice: number; top: number; bottom: number; seal?: number; side?: number }>> = {
+  letter: { slice: 33, top: 0.2, bottom: 0.2, seal: 0.14 },
+  // (`side`: the words' side margins, a little more than the painting's own: a word touched the torn edge)
+  scroll: { slice: 30, top: 0.17, bottom: 0.17, seal: 0.075, side: 0.14 },
+  card: { slice: 30, top: 0.2, bottom: 0.1, side: 0.12 },
+};
+
 /** Shrink a read paper's words until they fit it (it never scrolls). */
 function fitWords(box: HTMLElement): void {
   let size = 1;
   box.style.setProperty('--fit', '1');
-  // (FIX-UI: never under three quarters of its size: smaller than that it cannot be read)
-  for (let i = 0; i < 5 && box.scrollHeight > box.clientHeight + 1; i++) {
+  // (FIX-UI: never under two thirds of its size, about 10 px: smaller than that it cannot be read)
+  for (let i = 0; i < 7 && box.scrollHeight > box.clientHeight + 1; i++) {
     size -= 0.05;
     box.style.setProperty('--fit', size.toFixed(2));
   }
@@ -356,19 +365,35 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     reading = at;
     const t = textOf(m, at, date)!;
     reader.replaceChildren();
-    // (FIX-UI: a card is a wide, short paper: read at its own shape its words were shrunk to about 6 px, so it is read on the parchment,
-    // the tall paper, which has the room)
-    const kind: PaperKind = t.kind === 'card' ? 'parchment' : t.kind;
-    const size = readSize(kind, body.clientWidth, body.clientHeight);
-    const sheet = el('article', `qbSheet k-${kind} s-${t.state}`);
+    // (FIX-UI: a letter, a scroll and a card are wide, short papers: read at their own shape their words were shrunk to 6 to 9 px. They
+    // are read on an upright sheet instead: the same painting, its torn edges kept and only its middle band drawn taller (a nine-slice),
+    // the words' margins and the seal kept where the painting has them)
+    const tall = TALL_READ[t.kind];
+    const size = readSize(t.kind, body.clientWidth, body.clientHeight);
+    // (the painting's own height at this width: what its edges and margins are measured by)
+    const ih = size.h;
+    if (tall) size.h = Math.round(Math.min(body.clientHeight * 0.97, size.w * 1.3));
+    const sheet = el('article', `qbSheet k-${t.kind} s-${t.state}`);
     sheet.style.width = `${size.w}px`;
     sheet.style.height = `${size.h}px`;
     sheet.setAttribute('aria-label', `${t.title}, from ${t.giver}`);
     // (the paper's painting, open; as it is first taken up, the sealed painting over it unfolds away)
-    sheet.append(artImg(kind, 'open'));
-    if (takingUp) sheet.append(artImg(kind, 'sealed', 'was'));
+    if (tall) {
+      sheet.style.border = '0 solid transparent';
+      sheet.style.borderImage = `url(${QB_ART.papers[t.kind].open.file}) ${tall.slice}% fill / ${(ih * tall.slice) / 100}px ${(size.w * tall.slice) / 100}px / 0 stretch`;
+    } else sheet.append(artImg(t.kind, 'open'));
+    if (takingUp) {
+      const was = artImg(t.kind, 'sealed', 'was');
+      if (tall) Object.assign(was.style, { inset: 'auto', left: '0', top: `${(size.h - ih) / 2}px`, height: `${ih}px` });
+      sheet.append(was);
+    }
     const words = el('div', 'qbWords');
-    inset(words, wordsBox(kind, 'open'));
+    inset(words, wordsBox(t.kind, 'open'));
+    if (tall) {
+      words.style.top = `${ih * tall.top}px`;
+      words.style.bottom = `${ih * tall.bottom}px`;
+      if (tall.side) words.style.left = words.style.right = `${tall.side * 100}%`;
+    }
     if (takingUp) {
       const taken = iconEl('p', 'qbTaken', '✓ Quest taken up: it counts from now');
       taken.setAttribute('role', 'status');
@@ -404,7 +429,12 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     sheet.append(words);
     // (its seal: broken on its mark; as it is first taken up, the whole seal on the sealed painting cracks, breaks and goes with it)
     const mark = markOf(t.kind);
-    if (mark) sheet.append(sealAt(mark[0], mark[1], 2));
+    if (mark) {
+      const seal = sealAt(mark[0], mark[1], 2);
+      // (on the taller sheet the seal keeps its place by the painting's foot)
+      if (tall?.seal) Object.assign(seal.style, { top: 'auto', bottom: `${ih * tall.seal}px`, transform: 'translate(-50%, 50%)' });
+      sheet.append(seal);
+    }
     const whole = (QB_ART.papers[t.kind] as { sealedSeal?: readonly number[] }).sealedSeal;
     if (takingUp && whole) sheet.append(sealAt(whole[0], whole[1], 0, 'cracking'));
     if (takingUp) sheet.classList.add('takingUp');

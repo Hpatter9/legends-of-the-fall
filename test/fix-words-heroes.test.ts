@@ -18,6 +18,10 @@ import { REVIVE } from '../src/sim/kits/revive';
 import { TUNE1 } from '../src/sim/kits/table';
 import { LEVEL_STEPS, LV5_DUR, LV5_POW, levelSteps } from '../src/sim/skillLevels';
 import { PASSIVES } from '../src/sim/awaken';
+import { TREES } from '../src/sim/talents';
+import { HERO_STORY } from '../src/sim/codexLore';
+import { DUO_COMBOS } from '../src/sim/duoCombos';
+import { SHOWCASES } from '../src/ultShowRules';
 import { ABILITIES } from '../src/sim/equipBases';
 import { LOW_SHARE } from '../src/sim/equipFx';
 import { secretHint } from '../src/sim/secretHeroes';
@@ -295,18 +299,55 @@ test('a hero\'s role promises only what its kit does: who raises the fallen has 
 
 // ---- the words that must not come back ----
 
-test('no hero\'s words point at what is gone, and each hero is one he or one she', () => {
+test('no hero\'s words point at what is gone', () => {
   const gone = /tavern|weekly trial|calamity|last stand|assault|drill yard|smithy|rarity|two hearts|auto spell|legends of the fall|landscape|sideways/i;
   for (const kind of ALL_HEROES) {
     const words = wordsOf(kind).join(' | ');
     assert.ok(!gone.test(words), `${kind}: ${words.match(gone)?.[0]}`);
-    const he = /\b(he|his|him|himself)\b/i.test(words);
-    const she = /\b(she|her|hers|herself)\b/i.test(words);
-    assert.ok(!(he && she), `${kind} is written both he and she: ${words}`);
   }
-  // (Itzel the Beastmaster is a woman: `docs/notes/heritage-art-prompt.md`)
-  assert.ok(!/\b(he|his|him)\b/i.test(wordsOf('beastmaster').join(' ')), 'the Beastmaster is she');
   assert.ok(!/tavern/i.test(secretHint('werewolf')), 'a secret hero\'s hint names no page that is gone');
+});
+
+// ---- he, she or it: every line said of a hero uses that hero's own pronoun ----
+
+/** The heroes who are "she" (by the given name in `heroNames.ts` and the heritage notes) and the ones that are "it" (two machines and a star
+ *  dragon); every other hero is "he". */
+const SHE: readonly string[] = ['kunoichi', 'archer', 'lightningMage', 'kitsune', 'gorgon', 'cleric', 'druid', 'ranger', 'warlock', 'illusionist', 'gunslinger', 'beastmaster', 'timeWitch', 'priestess', 'dragoon',
+  'hemomancer', 'dhampir', 'geomancer', 'falconer', 'banneret', 'astralSphinx', 'mirageDancer', 'astrologer', 'inquisitor', 'seraph', 'ilyra', 'nyxara'];
+const IT: readonly string[] = ['rifleBot', 'siegeBot', 'astrax'];
+const pronounOf = (kind: string): 'he' | 'she' | 'it' => (SHE.includes(kind) ? 'she' : IT.includes(kind) ? 'it' : 'he');
+const HE_WORDS = /\b(he|his|him|himself)\b/i;
+const SHE_WORDS = /\b(she|her|hers|herself)\b/i;
+
+/** Every line said of a hero by its kind: its kit's words, its talents (the deep ones too), its story in the codex and its ultimate's show. */
+function saidOf(kind: string): string[] {
+  return [...wordsOf(kind), ...(TREES[kind]?.nodes ?? []).flatMap((n) => [n.name, n.text]), HERO_STORY[kind] ?? '', SHOWCASES[kind]?.line ?? ''].filter(Boolean);
+}
+
+test('every line said of a hero uses its own pronoun: he, she, or it for the machines and the star dragon', () => {
+  assert.deepEqual([...SHE, ...IT].filter((k) => !ALL_HEROES.includes(k)), [], 'the table names only heroes');
+  for (const kind of ALL_HEROES) {
+    const p = pronounOf(kind);
+    for (const line of saidOf(kind)) {
+      if (p !== 'he') assert.ok(!HE_WORDS.test(line), `${kind} is ${p}: "${line}"`);
+      if (p !== 'she') assert.ok(!SHE_WORDS.test(line), `${kind} is ${p}: "${line}"`);
+    }
+  }
+  // (a person is not "it": an awakened passive speaks of its own hero)
+  for (const kind of ALL_HEROES) {
+    if (pronounOf(kind) === 'it') continue;
+    assert.ok(!/\b(it takes|hastens? it|mends it|its skill|itself|it would fall|beside it|onto it|near it|it deals)\b/i.test(PASSIVES[kind].text), `${kind}: "${PASSIVES[kind].text}"`);
+  }
+  // (the deep talents' shared lines name no "it" for the hero)
+  for (const kind of ALL_HEROES) for (const n of TREES[kind]?.nodes ?? []) assert.ok(!/the hero[^.;]*\b(its|it)\b(?! \()/i.test(n.text) || /rest of it/.test(n.text), `${kind} ${n.name}: "${n.text}"`);
+  // (a duo names both its heroes: each pronoun in it must fit one of the two)
+  for (const d of DUO_COMBOS) {
+    const ps = d.heroes.map(pronounOf);
+    for (const line of [d.title, d.banner, d.text]) {
+      if (!ps.includes('he')) assert.ok(!HE_WORDS.test(line), `${d.id}: "${line}"`);
+      if (!ps.includes('she')) assert.ok(!SHE_WORDS.test(line), `${d.id}: "${line}"`);
+    }
+  }
 });
 
 test('the live panel\'s marks say what the fight does', () => {

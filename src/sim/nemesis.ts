@@ -40,7 +40,7 @@ import { PLOT, readPlot, type Plot } from './politics';
 import { readInformant, readKneel, type Informant, type Kneel } from './spare';
 import { drawTemper, readTemper, TEMPER_SALT, type Temper } from './nemesisTemper';
 import { epithetFrom, keepMoment, mayGrowEpithet, momentsOf, MOMENTS_MAX, readMoment, WAS_MAX, type NemMoment } from './nemesisMoments';
-import { commas } from './numWords';
+import { count } from './numWords';
 
 /** The side streams: births and fates at settle, and where the nemeses stand in a run. */
 export const NEMESIS_SALT = 0x4e3e51;
@@ -1014,7 +1014,7 @@ export function nemesisLines(n: NemNote | undefined): string[] {
   if (!n) return [];
   const out: string[] = [];
   if (n.opened) out.push('The Nemesis War begins: the foes who hurt you will be remembered');
-  for (const x of n.slain) out.push(`Slain: ${fullName(x)}${x.by ? ` by ${heroName(x.by)}` : ''} · ${commas(x.crowns)} crowns`);
+  for (const x of n.slain) out.push(`Slain: ${fullName(x)}${x.by ? ` by ${heroName(x.by)}` : ''} · ${count(x.crowns, 'crown')}`);
   for (const x of n.born) out.push(`Remembered: ${fullName(x)}, ${rankWord(x.rank).toLowerCase()}, ${DEED_WORD[x.deed]}`);
   for (const x of n.grew) out.push(`${fullName(x)} grows stronger · Might ${x.might}`);
   for (const l of n.renamed ?? []) out.push(l);

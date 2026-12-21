@@ -9,7 +9,7 @@ import { STUDY_CUT, studentCap } from '../sim/books';
 import { BUILDING_IDS, BUILDINGS, GOLD_PER_LEVEL, HP_PER_LEVEL, ATK_PER_LEVEL, MANA_LEVELS, MANA_PER_LEVEL, MOVE_PER_LEVEL, XP_PER_LEVEL, maxLevel, isRoomBuilding, siteName, siteTop, type BuildingId, type SiteId } from '../sim/castle';
 import { roomsOpenedAt, roomToast } from '../sim/rooms';
 import { KEPT_RELICS } from '../sim/keptRelics';
-import { reliquaryShards } from '../sim/keptCollection';
+import { reliquaryShards, SHELF_EXTRA_LEVEL } from '../sim/keptCollection';
 
 /** How many looks a building has: 0 an empty plot, 1 small, 2 bigger, 3 grand. */
 export const STAGES = 4;
@@ -617,11 +617,14 @@ export function effectText(id: BuildingId, level: number): string {
       return `+${Math.round(HP_PER_LEVEL * level * 100)}% hp for every hero`;
     case 'armoury':
       // (KEPT-RELICS: the Reliquary's relic shards from level 2)
-      return `+${Math.round(ATK_PER_LEVEL * level * 100)}% attack for every hero${KEPT_RELICS.on && reliquaryShards(level) ? `; +${reliquaryShards(level)} relic shard${reliquaryShards(level) > 1 ? 's' : ''} in every chest` : ''}`;
+      // (FIX-PAID: and the level-5 bundle on Hester's Relic shelf, which no card told of)
+      return `+${Math.round(ATK_PER_LEVEL * level * 100)}% attack for every hero${KEPT_RELICS.on && reliquaryShards(level) ? `; +${reliquaryShards(level)} relic shard${reliquaryShards(level) > 1 ? 's' : ''} in every chest` : ''}${KEPT_RELICS.on && level >= SHELF_EXTRA_LEVEL ? '; a second Rare bundle on Hester’s Relic shelf' : ''}`;
     case 'stable':
       return `heroes walk ${Math.round(MOVE_PER_LEVEL * level * 100)}% faster`;
     case 'library':
-      return `heroes earn ${Math.round(XP_PER_LEVEL * level * 100)}% more XP from every fight${level > 0 ? `; study ${Math.round(STUDY_CUT * level * 100)}% shorter, ${studentCap(level)} students at once` : ''}`;
+      // (FIX-PAID: a book is studied in whole fights, rounded up, so the cut is "up to": a Common book's five fights are five still at
+      //  levels 1 and 2, `studyLength`)
+      return `heroes earn ${Math.round(XP_PER_LEVEL * level * 100)}% more XP from every fight${level > 0 ? `; study up to ${Math.round(STUDY_CUT * level * 100)}% shorter (whole fights), ${studentCap(level)} students at once` : ''}`;
     case 'mageTower':
       // (FIX-WORDS: the mana's speed stops at level `MANA_LEVELS`; each level above adds 1 to the mana a fight starts with, `towerMana`)
       return `mana fills ${Math.round(MANA_PER_LEVEL * Math.min(MANA_LEVELS, level) * 100)}% faster${level > MANA_LEVELS ? `; each fight starts with ${level - MANA_LEVELS} more mana` : ''}`;

@@ -172,5 +172,17 @@ export function routesOf(lands: readonly Area[], castle: Castle | undefined): Ar
 }
 /** The land a run's orders send it by, if a road was taken and it is one of the army's. */
 export const routeLand = (o: Orders | undefined, lands: readonly Area[]): Area | undefined => (o?.route && (lands as readonly string[]).includes(o.route) ? (o.route as Area) : undefined);
+/* ------------------------------------------------------------------ the Chapel's Vigil (FIX-PAID) */
+
+/** The Vigil a march takes when none is chosen (nothing opens the orders' card since PARTY-LINE 2): the Shielded Vigil, once the
+ *  Chapel's room stands. */
+export const standingVigil = (m: { castle: Castle; chapel?: boolean }): VigilId | undefined => (roomOpen(m.castle, 'vigil', m.chapel) ? 'shielded' : undefined);
+/** FIX-PAID: an army run's orders with the Chapel's Vigil laid on when they hold none: an auto replay marches plain, and its runs had no
+ *  orders at all, so a Vigil paid for did nothing in them. Undefined for a plain march with no Vigil, as before. */
+export function withVigil(orders: Orders | undefined, m: { castle: Castle; chapel?: boolean }): Orders | undefined {
+  const vigil = standingVigil(m);
+  return orders?.vigil || !vigil ? orders : { ...(orders ?? {}), vigil };
+}
+
 /** Far Sight: the short card after each wave names the next wave's foes. */
 export const farSight = (castle: Castle | undefined): boolean => roomOpen(castle, 'farSight');
