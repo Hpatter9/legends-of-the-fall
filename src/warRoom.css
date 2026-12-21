@@ -119,6 +119,10 @@ body:has(> #hallOfHeroes) #hmSheet * { animation-play-state: paused !important; 
 .hmPage.hm-battle:has(.hmGateCall) { --hmBar: 136px; }
 .hmPage.hm-battle:has(.hmGateCall):not(:has(.hmBanner)) { --hmBar: 114px; }
 .hm-battle .hmGateCall { flex: none; width: 100%; min-height: 40px; /* (FIX-UI: a finger's height; it was 24 px) */ padding: 2px 8px; border: 1px solid #d6b26a; border-radius: 4px; background: linear-gradient(#3a2f17, #241c0d); box-shadow: 0 0 10px #ffd98a55; color: #ffe7b0; font: 600 12px/1.25 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: hmGateGlow 2.4s ease-in-out infinite; }
+/* (FIX-UI: its icon is the Castle tab's medallion, beside the words) */
+.hm-battle .hmGateCall { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.hm-battle .hmGateCall .pbIco { width: 26px; height: 26px; flex: none; }
+.hm-battle .hmGateCall span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @keyframes hmGateGlow { 0%, 100% { box-shadow: 0 0 6px #ffd98a44; } 50% { box-shadow: 0 0 14px #ffd98aaa; } }
 /* FIRST-HOUR-3: the call a new save's camp waits on glows the louder */
 .hm-battle .hmGateCall.hmLoud { border-color: #ffe08a; color: #fff3cf; animation: hmGateLoud 1.6s ease-in-out infinite; }

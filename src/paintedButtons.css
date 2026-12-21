@@ -476,3 +476,45 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 .hm-battle .cpRoadSlot { --plateH: 46px; }
 .hm-battle .cpSlot.cpRoadSlot .cpTag { --pbw: 8px 10px; }
 .hm-battle .hmGo .hmLink.hmCont { padding: 0 14px 0 42px; }
+
+/* FIX-UI: the Daily's label whole (its tag clipped the letters' feet), and cleared it wears one frame, not a second through its word */
+.hm-battle .cpSlot.cpDailySlot .cpTag { overflow: visible; }
+.hm-battle .cpSlot.cpDailySlot .cpPlace.done .cpTag { border-image: none; }
+
+/* FIX-UI: an army's page (the War Room).
+   The 10-star and 11-star chests lay on each other ("10★11★"): the last two are narrower and the tenth leans left.
+   "Prepare Battle · Hard" beside Auto broke in two with its dot left hanging.
+   The run counts (1 3 5 10) were 40x32 plates whose corner pieces hid the digits: a finger's size.
+   The picked tier's name was near-black on the dark plate; at 360 the tiers' words ran over their frames. */
+.wtPage .asStarCol:nth-last-child(-n+2) .asChest { width: 26px; }
+.wtPage .asStarCol:nth-last-child(-n+2) .asChest .chestPic { max-width: 26px; }
+.wtPage .asStarCol:nth-last-child(2) .asChest { left: auto; right: 50%; transform: translateX(35%); }
+.wtPage .asGo .asFight { font-size: 16px; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.wtPage .asCounts button { min-width: 44px; min-height: 44px; }
+#armyPage .asCounts button:not(.on) { border: 1px solid #9b8050; border-image: none; border-radius: 6px; background: #1b2e23; color: #f1e2be; padding: 0; }
+#armyPage .asCounts button { font-size: 15px; }
+.asTier.on { color: #fff3c8; text-shadow: 0 1px 2px #000; }
+@media (max-width: 380px) { .wtPage .asTier b { font-size: 10px; } .wtPage .asTier small { font-size: 10px; letter-spacing: -0.3px; } }
+/* (with the Auto row up on a short screen the boss's keepsake was squashed to a strip: it steps aside) */
+@media (max-height: 800px) { .wtPage:has(.asCounts) .wtBanner { display: none; } }
+
+/* FIX-UI: Achievements: a row with a Claim gave the button half its width and squeezed its words to seven short lines: the Claim goes
+   under the words */
+.brow.ach { flex-wrap: wrap; }
+.brow.ach > div { flex: 1 1 60%; }
+.brow.ach > button { flex: 1 1 100%; }
+
+/* FIX-UI: Settings: the header was squeezed (71 px to 48) on any page longer than the screen, "‹ Back" on the rule under the title;
+   the sliders and the small links get a finger's height */
+#settings header { flex: none; }
+.setting input[type='range'] { height: 36px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#121510, #121510) center / calc(100% - 2px) 6px no-repeat, linear-gradient(#5a4e37, #5a4e37) center / 100% 8px no-repeat; }
+.setting em a, .crLink { display: inline-block; padding: 12px 0; }
+
+/* FIX-UI: the codex's entry sheet: its Close stays in sight at the sheet's foot (at 360 a foe's Close was under the fold) */
+.cxSheet > button.primary:last-child { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 10px #151812; }
+
+/* FIX-UI: a ware's drawer at Hester's Stall showed a third of its words at 360 (two thirds of the screen was too little for it) */
+#stallSheet .om { max-height: 86%; }
+
+/* FIX-UI: a two-line name over a two-line hint ended on the plate's lower ornaments (Settings, Tutorials) */
+.tuRow { padding-bottom: 14px; }

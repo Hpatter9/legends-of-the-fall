@@ -1003,7 +1003,8 @@ export class Home {
       call.classList.toggle('hmLoud', sanctumFirst(m) || gateHeld(m));
       call.type = 'button';
       call.dataset.gate = gate.feature;
-      call.append(iconEl('span', '', `⌂ ${gate.line}`));
+      // (FIX-UI: the Castle tab's own painted medallion, where a text glyph of a house stood in for an icon)
+      call.append(medal('tab-castle'), iconEl('span', '', gate.line));
       call.addEventListener('click', () => {
         this.show('castle');
         this.castle.focusGate(gateOf(gate.feature).site);

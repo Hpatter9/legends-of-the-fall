@@ -161,7 +161,14 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     b.dataset.spell = id;
     b.innerHTML = `${spellIconHtml(id)}`;
     const label = el('small', 'kgNodeName', SPELLS[id].name);
-    const pips = el('span', 'kgPips', node ? `${node.r}/${TREE_RANK_MAX}${node.e ? ' ◆' : ''}` : place < 2 ? '' : `Lv ${KING_ROW[place]} · ⌂${TOWER_ROW[place]}`);
+    const pips = el('span', 'kgPips', node ? `${node.r}/${TREE_RANK_MAX}${node.e ? ' ◆' : ''}` : place < 2 ? '' : `Lv ${KING_ROW[place]} · `);
+    if (!node && place >= 2) {
+      // (FIX-UI: the Mage Tower's own picture and its level, where a text glyph of a house stood in for it)
+      const tower = el('img', 'kgTower');
+      tower.src = 'ui/castle/mageTower.webp';
+      tower.alt = 'Mage Tower level';
+      pips.append(tower, String(TOWER_ROW[place]));
+    }
     // (KING-FIRST art: the painted ring round the spell, by its state)
     b.append(nodeFrame('spell', node ? (node.r >= TREE_RANK_MAX ? 'maxed' : 'learnt') : can ? 'open' : 'locked'), pips, label);
     b.setAttribute('aria-label', `${SPELLS[id].name}${node ? `, rank ${node.r}${node.e ? ', enhanced' : ''}` : ', not learnt'}`);
