@@ -213,7 +213,7 @@ export class Events {
       row.addEventListener('click', () => openRelicCard(run, id));
       relics.append(row);
     }
-    if (!relics.children.length) relics.append(el('p', 'note', 'No Boons yet: events, chests and merchants have them.'));
+    if (!relics.children.length) relics.append(el('p', 'note', 'No Boons yet: the Long Road’s mid-bosses offer them.'));
     card.append(relics);
     // the heroes, then the chosen one's slots
     const heroes = el('div', 'heroes');

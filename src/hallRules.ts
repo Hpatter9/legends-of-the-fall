@@ -1,7 +1,7 @@
 // HALL-OF-HEROES's page in rows (docs/notes/hall-of-heroes.md): the Hall's four stats with what each holds and its cap, every hero with
 // what it lends, and every trait set with its progress. Pure: no DOM, no Pixi; `hallView.ts` draws them.
 
-import { HALL_CAP, HALL_STAT, HALL_STAT_NAME, HALL_STATS, hallBonus, lentBy, pct, SET_REWARD, SET_TRAITS, setProgress, setTitle, type HallStat } from './sim/hall';
+import { classPlural, HALL_CAP, HALL_STAT, HALL_STAT_NAME, HALL_STATS, hallBonus, lentBy, pct, SET_REWARD, SET_TRAITS, setProgress, setTitle, type HallStat } from './sim/hall';
 import { heroRank, type Meta } from './sim/meta';
 import { roadMarks } from './sim/road';
 import { TRAITS, traitsOf } from './sim/traits';
@@ -17,7 +17,7 @@ export function statRows(m: Meta): { stat: HallStat; name: string; now: string; 
     now: `+${pct(b[s])}`,
     cap: `+${pct(HALL_CAP[s])}`,
     full: b[s] >= HALL_CAP[s],
-    classes: Object.keys(HALL_STAT).filter((c) => HALL_STAT[c] === s).map((c) => `${TRAITS[c]?.name ?? c}s`).join(', '),
+    classes: Object.keys(HALL_STAT).filter((c) => HALL_STAT[c] === s).map((c) => classPlural(TRAITS[c]?.name ?? c)).join(', '),
   }));
 }
 

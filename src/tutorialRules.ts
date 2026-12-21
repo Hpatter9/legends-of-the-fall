@@ -235,7 +235,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     id: 'duels',
     war: true,
     title: 'Duels',
-    lines: ['A nemesis you have met twice may call one of your heroes out.', `Accept and the two fight alone in a ring for ${clockWords(duelMs())}: win and the nemesis falls for good and its wave breaks; lose and it fights the wave stronger.`],
+    lines: ['A nemesis you have met twice may call one of your heroes out.', `Accept and they fight alone in a ring for ${clockWords(duelMs())}: win and the nemesis falls for good and its wave breaks; lose and it fights on stronger.`],
     art: 'ui/buttons/sword.webp',
     at: 'fight',
     open: (m) => !!m.war?.members.some((n) => n.met >= FATE_MEETINGS),
@@ -297,7 +297,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     lines: [
       'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
       'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
-      'The shadows by the far campfires are heroes still to answer: tap one to read its letters and learn how.',
+      'The shadows by the far campfires are heroes still to unlock: tap one to read its letters and learn how.',
     ],
     art: 'ui/buttons/tab-heroes.webp',
     at: 'tavern',

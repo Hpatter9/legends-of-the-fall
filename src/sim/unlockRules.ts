@@ -8,6 +8,8 @@ import { MYTHIC_KINDS } from './mythicRules';
 /** The heroes that join on a milestone, never from a pull or a chest (their milestones are in `contentHeroes.ts`). */
 export const CONTENT_KINDS: readonly string[] = ['werewolf', 'reaper', 'demonSwordsman', 'samuraiCommander', 'juggernaut', 'dreadPirate', 'tyrant', 'timeWitch', 'dragoon', 'sage', ...MYTHIC_KINDS];
 export const isContent = (kind: string): boolean => CONTENT_KINDS.includes(kind);
+/** How many heroes join on a milestone, as the Rookery's rule says it ("Fifteen"): read from the list, so the words keep up with it. */
+export const contentCountWord = (): string => ({ 10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen', 16: 'Sixteen' } as Record<number, string>)[CONTENT_KINDS.length] ?? String(CONTENT_KINDS.length);
 /** The heroes pulls and chests can unlock, collected by shards. */
 export const PULL_HEROES: readonly string[] = ALL_HEROES.filter((k) => !isContent(k));
 
