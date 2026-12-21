@@ -172,7 +172,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 .heroDetail[data-class='shooter'] { --card-colour: #355c51; --card-light: #9cccb2; --card-dark: #142c27; }
 .heroDetail[data-class='support'] { --card-colour: #55466b; --card-light: #c7b4e0; --card-dark: #241d35; }
 .heroDetail .hhead {
-  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 0; padding: 20px 23px 38px;
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 0; padding: 20px 23px 58px; /* (FIX-UI: the foot clears the frame's lower rail: the tomes row and Rank up lay on it) */
   border: 0; border-radius: 12px; background: #101711 url(ui/hero-brass-frame.png) center / 100% 100% no-repeat;
   box-shadow: 0 6px 15px #0007;
 }
@@ -252,7 +252,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 .dossierAbility .skillLvBar span { display: block; height: 100%; background: linear-gradient(90deg, #b98a3e, #f2d48c); }
 .heroDetail .heroTabPanel { scroll-margin-top: 10px; }
 @media (max-width: 375px) {
-  .heroDetail .hhead { padding: 18px 22px 36px; }
+  .heroDetail .hhead { padding: 18px 22px 54px; }
   .heroDetail .heroTabs button { font-size: 12px; }
   .heroDetail .hhead h3 { font-size: 25px; }
   .dossierAbility { gap: 9px; padding: 12px; grid-template-columns: 36px minmax(0, 1fr); }
