@@ -11,6 +11,7 @@ import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
 import { aimPlace, currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
 import { DECREE_CAST, decreeLines } from '../src/decreeWords';
+import { fingerUnder, HOLD_LIFT } from '../src/mergeDropRules';
 import { comebackTips } from '../src/sim/comeback';
 import { spellsOfMine, spellsWords } from '../src/noticeRules';
 import { SCHOOLS, firstSpells } from '../src/sim/schools';
@@ -27,6 +28,13 @@ describe('FIX-FIRST-HOUR: the tutorial\'s tile', () => {
     assert.ok(inside(100, 200 - KING_FIELD_H), 'so is one behind the crown');
     assert.ok(!inside(100 + KING_FIELD_H, 200 - KING_FIELD_H * 0.3), 'a tile a king\'s height to the side is clear');
     assert.ok(!inside(100, 200 - KING_FIELD_H * 1.5), 'and one well beyond the crown');
+  });
+  it('the hand ends where a finger must let go for the hero to land on that tile', () => {
+    assert.equal(fingerUnder(300) - HOLD_LIFT, 300, 'the drop lands HOLD_LIFT over the finger');
+    const main = readFileSync('src/main.ts', 'utf8');
+    const spot = main.slice(main.indexOf('private coachSpot()'), main.indexOf('private coachLone()'));
+    assert.match(spot, /spot\.y \+ fingerUnder\(0\) - 1/);
+    assert.doesNotMatch(spot, /spot\.y \+ 24/, 'not the lift of before THUMB-HUD');
   });
   it('the page leaves a tile behind the king out, as it does one behind a hero', () => {
     const main = readFileSync('src/main.ts', 'utf8');

@@ -90,7 +90,7 @@ import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
 import { autoMergeOpen, autoPlaceOpen, autoRunesOpen, FEATURES, featuresToTell, markTold } from './sim/featureUnlocks';
 import { spellSlots } from './sim/spellSlots';
 import { autoMerge, canMerge, merge, mergeMatches, mergeReady, type Merged } from './sim/merge';
-import { bodyBox, CARD_PAD, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
+import { bodyBox, CARD_PAD, fingerUnder, HOLD_LIFT, mergeDropTarget, mergePreview, snapTarget, type DropBody } from './mergeDropRules';
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
@@ -4091,7 +4091,9 @@ class Game {
         if (!best || d < best.d) best = { x: sx, y: sy, d };
       }
     const spot = best && this.coachBox({ x: best.x, y: best.y, w: 0, h: 0 });
-    return spot && { x: spot.x - 1, y: spot.y + 24 - 1, w: 2, h: 2 };
+    // (FIX-FIRST-HOUR: the finger's place for that tile is `HOLD_LIFT` under it. It was 24 px, the lift before THUMB-HUD raised it to 44:
+    //  a drag ended where the hand showed dropped the hero a row further back, or, where that row would not take it, nowhere at all)
+    return spot && { x: spot.x - 1, y: spot.y + fingerUnder(0) - 1, w: 2, h: 2 };
   }
 
   /** FIRST-STEPS 2: the bench card of a hero that can be neither placed nor merged: one of its kind stands on the field (at another grade:
