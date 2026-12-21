@@ -106,10 +106,12 @@ export function setProgress(m: Meta, trait: string): { have: number; of: number;
   return { have: all.length - missing.length, of: all.length, missing, done: all.length > 0 && !missing.length };
 }
 
-/** A set's title, for the Hall and the player's badges ("Keeper of the Undead", "Master of Blades"). */
+/** A set's title, for the Hall and the player's badges ("Keeper of the Undead", "Master of the Blades"). */
 export function setTitle(t: Trait): string {
-  return t.kind === 'origin' ? `Keeper of the ${t.name}` : `Master of the ${t.name}s`;
+  return t.kind === 'origin' ? `Keeper of the ${t.name}` : `Master of the ${classPlural(t.name)}`;
 }
+/** A class's name for more than one of it ("Blades"; "Marksmen", not "Marksmans"). */
+export const classPlural = (name: string): string => (name.endsWith('man') ? `${name.slice(0, -3)}men` : `${name}s`);
 
 /** Every trait with a set (both kinds; a trait with no heroes on the roster has none). */
 export const SET_TRAITS = (): Trait[] => Object.values(TRAITS).filter((t) => setOf(t.id).length > 1);

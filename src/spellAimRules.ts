@@ -11,7 +11,7 @@
 import { tileAt, type At } from './sim/board';
 import { apart, defOf, type Battle, type Unit } from './sim/battle';
 import { hasAil } from './sim/ailments';
-import { CHAIN_JUMPS, CHAIN_REACH, EYE_COUNT, QUAKE_LOW, RIDER_SPOTS, SHOWER_SPOTS, SPELLS, STRIKES, spellGrade, type SpellId } from './sim/spells';
+import { CHAIN_JUMPS, CHAIN_REACH, EYE_COUNT, QUAKE_LOW, RIDER_SPOTS, SHOWER_SPOTS, SPELLS, STRIKES, WELL_REACH, WELL_TOP, spellGrade, type SpellId } from './sim/spells';
 import { inReach, reachOf } from './sim/spellShapes';
 import { harmsFoes } from './sim/spellAim';
 import { spellTiles } from './render/fxPlace';
@@ -129,7 +129,7 @@ export function aimHits(b: Battle, id: SpellId, u: number, v: number, top = spel
     case 'thunderclap':
       return foes.filter((y) => b.units.some((h) => h.alive && h.side === 'hero' && h.id !== 0 && apart(h, y) <= 1));
     case 'gravityWell':
-      return foes.filter((y) => apart(y, { u, v }) <= 2 && apart(y, { u, v }) > 0);
+      return foes.filter((y) => apart(y, { u, v }) <= (top ? WELL_TOP : WELL_REACH) && apart(y, { u, v }) > 0);
     case 'flameLeap': {
       // (the hero nearest the tile leaps onto it, and the foes beside it are struck)
       const leaper = nearest(realHeroes(b), { u, v })[0];
@@ -183,3 +183,7 @@ const foeSpell = (id: SpellId) => ['quake', 'absoluteZero', 'eclipse', 'eyeOfSto
 
 /** The tiles of a plan as keys, to light and to compare. */
 export const tileKeys = (tiles: readonly At[]): string[] => tiles.map((t) => `${t.u},${t.v}`).sort();
+
+/** FIX-FIRST-HOUR: the side a spell is aimed at, from the fighters it would touch (`aimHits` on a foe's tile): the foes when it touches
+ *  any foe (a strike, even one that also mends a hero), else the heroes. The tutorial's ring frames that side. */
+export const aimSide = (touched: readonly string[]): 'foe' | 'hero' => (touched.includes('foe') ? 'foe' : 'hero');

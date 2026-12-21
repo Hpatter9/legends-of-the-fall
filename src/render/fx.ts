@@ -41,7 +41,7 @@ import type { Shot } from '../sim/units';
 import { settings, saverOn } from '../settings';
 import { at, depth, facesRight, getFrame, FOOT, HH, TH, TW, type Frame } from './iso';
 import { breathes, strokeLands, strokeLay } from './emitRules';
-import { fadeTrauma, popScale, shakeOf, traumaFor } from './juiceRules';
+import { fadeTrauma, popScale, screenShakes, shakeBy, shakeOf, traumaFor } from './juiceRules';
 import { BIG_FOE_HP, SPELL_GLOW, SPELL_WORD, type MagicKey } from './skillFx';
 import type { UnitSprite } from './unitView';
 import { Particles } from './particles';
@@ -2021,8 +2021,9 @@ export class Fx {
     this.clock += dt;
     this.bossFx.step(dt);
     this.trauma = fadeTrauma(this.trauma, dt / 1000);
-    const s = this.calm() || this.still ? 0 : shakeOf(this.trauma);
-    if (this.thudLeft > 0 && !this.still) {
+    // (OWNER-LIST D: every shake of the board goes through the one switch, `SCREEN_SHAKE`; the trauma is counted and fades as ever)
+    const s = this.still ? 0 : shakeBy(shakeOf(this.trauma), this.calm());
+    if (this.thudLeft > 0 && !this.still && screenShakes(this.calm())) {
       this.thudLeft = Math.max(0, this.thudLeft - dt);
       const p = this.thudLeft / this.thudDuration;
       const k = Math.sin(p * Math.PI);

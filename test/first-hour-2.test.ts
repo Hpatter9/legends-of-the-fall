@@ -130,8 +130,8 @@ describe('FIRST-HOUR-2: one card a fight in the first runs', () => {
     assert.deepEqual(dueOnPage(m, 'camp'), []);
     // (a page's cards wait for a hero's reveal, showing or queued, to close)
     const view = readFileSync('src/tutorialView.ts', 'utf8');
-    assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
-    assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(show, 1000\);/);
+    assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
+    assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(show, 1000\);/);
   });
 });
 

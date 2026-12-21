@@ -740,7 +740,7 @@ export class RuneFloat {
     well.classList.add('rbInfo');
     well.append(runeStone(r), el('p', '', runeText(r)));
     if (r.lv < 5) {
-      menuNote(menu.body, `Drag any rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: the merged rune takes the kind of the one it lands on. Drag it onto a hero to set it.`);
+      menuNote(menu.body, `Drag another ${RUNE_NAMES[r.kind]} rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: only two runes of one colour and level merge. Drag it onto a hero to set it.`);
       menuNote(menu.body, `Its signature grows with its level; at level V it adds ${RUNE_FLOURISH[r.kind]!.name.split(': ')[1]}.`);
     } else if (RUNE_FLOURISH[r.kind]) menuNote(menu.body, `The top level: ${RUNE_FLOURISH[r.kind]!.name}.`);
     menuFoot(menu, { back: { word: 'close' } });

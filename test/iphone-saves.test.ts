@@ -189,6 +189,6 @@ test('a storage that refuses the write mid-load is put back as it was, and the l
 });
 
 test('the confirmation says what the code holds', () => {
-  assert.equal(packSummary({ v: 1, keys: { 'legends.meta': META } }), '3 heroes, 4321 crowns, furthest wave 14');
+  assert.equal(packSummary({ v: 1, keys: { 'legends.meta': META } }), '3 heroes, 4,321 crowns, furthest wave 14');
   assert.match(CODE_WORDS.confirm('3 heroes'), /replaces everything saved here/);
 });

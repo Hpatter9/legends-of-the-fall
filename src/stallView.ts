@@ -22,7 +22,7 @@ import { saveMeta, type Meta } from './sim/meta';
 import { STALL_TABS, STANDINGS, STANDING_LINES, buyWare, copiesLeft, hesterLine, markSeen, standingOf, stockOf, toNextStanding, whyNotBuy, type StallTab, type Ware } from './sim/stall';
 import { TOMES } from './sim/tomes';
 import { TRADER_NAMES, buyFromTrader, caravanHere, oreWareName, stockOfTrader, tradeLeft, traderLine, whyNotBuyFrom, type TradeWare, type Trader } from './sim/traders';
-import { REMEDIES } from './sim/remedies';
+import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX } from './sim/remedies';
 import { REMEDY_ICON } from './gearUiArt';
 
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
@@ -34,6 +34,7 @@ import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
 import { rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
+import { commas } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -189,7 +190,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = copiesLeft(m, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${commas(w.price)} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -216,7 +217,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = tradeLeft(m, trader, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${commas(w.price)} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -252,7 +253,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     else if (w.type === 'book') bookDetail(sheet, bookById(w.book)!);
     else if (w.type === 'tome') sheet.append(el('p', 'hsLine', `${TOMES[w.size].xp.toLocaleString('en-GB')} XP for one hero, read from its page.`));
     else if (w.type === 'relic') sheet.append(el('p', 'hsLine', `${keptRule(w.relic, Math.max(1, rankOf(m, w.relic)))} ${rankOf(m, w.relic) ? `You hold it at ${rankWord(w.relic, rankOf(m, w.relic))}.` : 'You have not unlocked it yet.'}`));
-    else if (w.type === 'remedy') sheet.append(el('p', 'hsLine', `A remedy: ${REMEDIES[w.remedy].text}, used between waves from the run's pack. You own ${m.satchel?.[w.remedy] ?? 0}; a run takes up to five (one Elixir), chosen in the War Council’s supplies (the Supplies tab on its right edge).`));
+    else if (w.type === 'remedy') sheet.append(el('p', 'hsLine', `A remedy: ${REMEDIES[w.remedy].text}, used between waves from the run's pack. You own ${m.satchel?.[w.remedy] ?? 0}; a run carries the best you own, up to ${SATCHEL_MAX} (${ELIXIR_MAX === 1 ? 'one Elixir' : `${ELIXIR_MAX} Elixirs`}).`));
     const why = trader ? whyNotBuyFrom(m, trader, w as TradeWare, todayKey()) : whyNotBuy(m, w as Ware, todayKey());
     if (why) menuNote(sheet, why).classList.add('hsWhy');
     const { primary: buy } = menuFoot(menu, {

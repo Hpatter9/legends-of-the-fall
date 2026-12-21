@@ -6,7 +6,7 @@
 import { buildLand, type Land } from './castleLand';
 // (the Library's study, docs/notes/shop-books-gear.md)
 import { STUDY_CUT, studentCap } from '../sim/books';
-import { BUILDING_IDS, BUILDINGS, GOLD_PER_LEVEL, HP_PER_LEVEL, ATK_PER_LEVEL, MANA_PER_LEVEL, MOVE_PER_LEVEL, XP_PER_LEVEL, maxLevel, isRoomBuilding, siteName, siteTop, type BuildingId, type SiteId } from '../sim/castle';
+import { BUILDING_IDS, BUILDINGS, GOLD_PER_LEVEL, HP_PER_LEVEL, ATK_PER_LEVEL, MANA_LEVELS, MANA_PER_LEVEL, MOVE_PER_LEVEL, XP_PER_LEVEL, maxLevel, isRoomBuilding, siteName, siteTop, type BuildingId, type SiteId } from '../sim/castle';
 import { roomsOpenedAt, roomToast } from '../sim/rooms';
 import { KEPT_RELICS } from '../sim/keptRelics';
 import { reliquaryShards } from '../sim/keptCollection';
@@ -623,7 +623,8 @@ export function effectText(id: BuildingId, level: number): string {
     case 'library':
       return `heroes earn ${Math.round(XP_PER_LEVEL * level * 100)}% more XP from every fight${level > 0 ? `; study ${Math.round(STUDY_CUT * level * 100)}% shorter, ${studentCap(level)} students at once` : ''}`;
     case 'mageTower':
-      return `mana fills ${Math.round(MANA_PER_LEVEL * level * 100)}% faster`;
+      // (FIX-WORDS: the mana's speed stops at level `MANA_LEVELS`; each level above adds 1 to the mana a fight starts with, `towerMana`)
+      return `mana fills ${Math.round(MANA_PER_LEVEL * Math.min(MANA_LEVELS, level) * 100)}% faster${level > MANA_LEVELS ? `; each fight starts with ${level - MANA_LEVELS} more mana` : ''}`;
   }
 }
 

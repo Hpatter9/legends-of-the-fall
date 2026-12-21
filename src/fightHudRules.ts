@@ -197,7 +197,7 @@ export function sheetOf(b: Battle, u: Unit, which: Which, auto = false, use?: (k
     if (v.locked) rows.push(['Locked', `Opens at level ${ult.unlock ?? ULT_LEVEL}`]);
     else {
       rows.push(['Meter', `${Math.round(v.meter * 100)}%: it fills as the hero deals and takes blows, and a little each second`]);
-      rows.push(['To fire', auto ? 'Auto is on: it goes off by itself when full' : 'Tap the hero’s row when it shows TAP']);
+      rows.push(['To fire', auto ? 'Auto is on: it goes off by itself when full' : 'Tap the hero’s row when it shows ULT']);
     }
     rows.push(['Cast time', secs(ult.castMs)]);
     return { name: ult.name, label: 'Ultimate', skill: ult, text: ult.text, rows, tiers: [EVERY_RANK] };

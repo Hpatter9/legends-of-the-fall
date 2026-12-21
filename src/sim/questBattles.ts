@@ -84,6 +84,8 @@ export interface QuestBattle {
 // hero quests' battles, each opened by its tale's last part as any battle quest is)
 const BY_ID = new Map([...QUEST_BATTLES, ...CHAIN_BATTLES, ...TALE_BATTLES, ...LOST_BATTLES, ...NEW_BATTLES, ...MYTHIC_BATTLES, ...KING_BATTLES].map((q) => [q.id, q]));
 export const questBattleById = (id: string): QuestBattle | undefined => BY_ID.get(id);
+/** Every quest battle there is (FIX-RULES: the codex counts a foe only if some battle a player can reach fields it). */
+export const allQuestBattles = (): QuestBattle[] => [...BY_ID.values()];
 export { QUEST_BATTLES, CHAIN_BATTLES, TALE_BATTLES, LOST_BATTLES, NEW_BATTLES, KING_BATTLES };
 
 /* ------------------------------------------------------------------ the army it is */

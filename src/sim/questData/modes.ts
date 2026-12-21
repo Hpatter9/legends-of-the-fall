@@ -13,7 +13,7 @@ const DAILY: readonly QuestDef[] = [
     offer: ["Bread! Fresh bread! And this time it's actually fresh. Two days running, the road cleared for the day's loaf, and I'll prove it.", 'I bake nothing myself, of course. I have a cousin. She has an oven and a grudge.'],
     going: 'Day one is baked. Day two is rising. Do not miss the second, it falls flat.',
     done: ['Two days running, two loaves out of the oven, two fewer complaints from the cousin. The bread was fresh. I am as shocked as you.'],
-    goal: { kind: 'clearDaily', n: 2 },
+    goal: { kind: 'clearDaily', n: 1 }, // (FIX-RULES: a streak's goal is the amount a day, one daily; the days running are `streak`)
     streak: 2,
     reward: { crowns: 100 },
     mood: 'funny',

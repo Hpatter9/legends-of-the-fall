@@ -27,6 +27,30 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.795.0',
+    date: '2026-12-21',
+    title: 'Safe saves and a smoother start',
+    notes: ['Loading a save code now really loads it, and a second open tab can no longer write an old keep over a newer one.', 'A damaged run no longer stops the game from starting, and a wave never costs its lives twice after a reload.', 'The Daily asks before it takes the place of an army run you have under way, and an auto-replay shows its summary at the end.', 'A new player\'s first hour is clearer: the tutorial\'s hand, the first rune, the first spell and the first loss all point the right way.', 'An update arriving mid-run no longer takes that run\'s pictures away, and a phone set to large text no longer swells words out of their cards.'],
+  },
+  {
+    version: '0.794.0',
+    date: '2026-12-21',
+    title: 'Rules that keep their word',
+    notes: ['Nine king\'s spell passives now find their own best spot on the field, so Rally to Me, Sun Aura, Fissure and the rest do what they say.', 'Five hero duos fixed: the Samurai\'s blades bleed, splash rounds splash, and the Knight no longer ends his rally weaker than he began.', 'Quests that ask for a whole clear a certain way check every wave of it. A run already under way is judged as before.', 'The Bestiary counts only foes you can meet, so 100% can be reached. No one fell is lost if a life had to raise a hero.', 'Hero talents now show their true strength. Xanthe is tougher, Aisling a little less so, and Hobb\'s ultimate fills more slowly.'],
+  },
+  {
+    version: '0.793.0',
+    date: '2026-12-21',
+    title: 'The owner\'s list',
+    notes: ['Screen shake is gone from fights, Eidolon calls and films; flashes, sparks and sound stay.', 'x2 fight speed now opens at 7 army stars; the speed button shows a lock until then.', 'A claimed quest\'s place refills 4 hours later, with a countdown on the empty place; midnight still refills them all.', 'The ice in Nivra\'s attack glints calmly now, and the chest stash\'s summary calls ravens ravens.'],
+  },
+  {
+    version: '0.792.0',
+    date: '2026-12-21',
+    title: 'Words you can trust',
+    notes: ['About 310 descriptions now say what the game really does: hero ultimates and passives, talents, traits, spell passives, Eidolons and buildings.', 'Ultimates state their true strength and length; talents that follow a skill now name the right skill.', 'Tips and the tutorial no longer mention things that are gone, and quest papers name the heroes they need.', 'Quest-givers promise only what their quests pay, and the rune card says only runes of the same kind merge.'],
+  },
+  {
     version: '0.791.0',
     date: '2026-12-19',
     title: 'Start over starts over',

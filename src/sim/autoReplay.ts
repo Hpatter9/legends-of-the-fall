@@ -4,6 +4,7 @@
 
 import { armyById, armyUnlocked, recordOf } from './armies';
 import type { Meta } from './meta';
+import { fastOpen } from './speedLock';
 import { battleWon, canFightBattle } from './questRun';
 import { questBattleById } from './questBattles';
 
@@ -39,8 +40,10 @@ export function tierCleared(m: Meta, armyId: string, tier: number): boolean {
 /** Auto-replay is offered only on an army that is open and a tier already cleared, so it can never skip new content. */
 export const canAutoReplay = (m: Meta, armyId: string, tier: number): boolean => !!armyById(armyId) && armyUnlocked(m, armyId) && tierCleared(m, armyId, tier);
 
-/** The fastest speed a fight may run at: ×3 only on a tier already cleared, or while auto-replaying one. */
-export const maxSpeed = (m: Meta, armyId: string | undefined, tier: number, auto: boolean): 2 | 3 => (auto || (!!armyId && tierCleared(m, armyId, tier)) ? 3 : 2);
+/** The fastest speed a fight may run at. SPEED-LOCK: ×1 alone until the save's army stars open the faster speeds (`fastOpen`), an
+ *  auto-replay's fights too; then ×2, and ×3 only on a tier already cleared, or while auto-replaying one. */
+export const maxSpeed = (m: Meta, armyId: string | undefined, tier: number, auto: boolean): 1 | 2 | 3 =>
+  !fastOpen(m) ? 1 : auto || (!!armyId && tierCleared(m, armyId, tier)) ? 3 : 2;
 
 /** A quest battle (an ordinary quest's, a hero's tale, a lost technique's, an Eidolon chain's part or trial) may be auto-played once it has
  * been won and its cast is owned: the replay is practice, so it can never skip a story or a first win. */

@@ -22,7 +22,7 @@ import { castOf, questBattleById, TALE_BATTLES } from '../src/sim/questBattles';
 import { guestKinds } from '../src/sim/guest';
 import { armyRun } from '../src/sim/run';
 import type { Scene } from '../src/sim/sceneKit';
-import { FOE_ENTRIES, shownEntries } from '../src/sim/codex';
+import { countedEntries, FOE_ENTRIES } from '../src/sim/codex';
 
 const DAY = 20261101;
 const clear = (m: Meta, ...ids: string[]) => ids.forEach((id) => (m.armies[id] = { ...recordOf(m, id), clears: 1 }));
@@ -266,7 +266,8 @@ test('the new needs: six armies and an Elite clear, and a share of the bestiary 
   m.armies.orcs = { ...m.armies.orcs, first: 0b111 };
   assert.ok(canOffer(m, eyrie));
   // (the share is of the entries the bestiary lists: the Nemesis War's elites are not among them)
-  const shown = shownEntries();
+  // (FIX-RULES: and of those some battle fields, `countedEntries`)
+  const shown = countedEntries();
   const need = Math.ceil(shown.length * 0.35);
   m.codex = { ...(m.codex ?? { met: [], kills: {} }), met: shown.slice(0, need - 1).map((e) => e.defs[0]) };
   m.bosses = [];

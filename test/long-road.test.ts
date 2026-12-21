@@ -473,7 +473,7 @@ test('LONG-ROAD 4: the Calamity\'s orphans are waystone prizes, once each: six l
   assert.match(rewardWords(waystoneReward(10)), /Karnok's Hourglass \(Unique relic\)/);
   assert.match(rewardWords(waystoneReward(20)), /Vaelkhar \(Eidolon\)/);
   assert.match(rewardWords(waystoneReward(9)), /Words of Unmaking \(book\)/);
-  assert.equal(prizeWords({ kind: 'legend', id: 'unwrittenBook' }), 'The Unwritten Book (Legendary)');
+  assert.equal(prizeWords({ kind: 'legend', id: 'unwrittenBook' }), 'The Unwritten Book (legend)');
   // (the stones and crowns are the table's, untouched: the year is unchanged)
   for (const n of [8, 9, 10, 12, 14, 16, 18, 20]) assert.equal(waystoneReward(n).stones, WAYSTONES[n - 1].stones, `waystone ${n}`);
   assert.equal(waystoneReward(22).stones, 25);
