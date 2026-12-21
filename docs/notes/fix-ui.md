@@ -73,9 +73,15 @@ feature. What was wrong and what was done is below, screen by screen, then what 
   with its dot hanging; the run counts (1 3 5 10) were 40 by 32 with the plate's corners over the digits; the picked tier's name was
   near-black on a dark plate; at 360 the tiers' words ran over their frames; with the runs row up at 360x780 the boss's keepsake was
   squashed to a strip (it steps aside); the relic line's icon hung out of its well.
-- **A quest "card" paper, opened, had words of about 6 px**: the wide, short paper was shrunk to fit and its words with it. A card is
-  now read on the parchment, the tall paper, and no paper's words go under three quarters of their size. "Follow on the Battle tab" was
-  30 px high; it is 40 (`questBoard.ts`, `questBoard.css`).
+- **A read quest paper's words were 6 to 9 px** on letters, scrolls and cards (224 of the 343 quests under 12 px at 360; the longer
+  lines of 0.792.0 made it a step worse). Those three paintings are wider than tall, a read paper never scrolls, and the words were
+  shrunk until they fitted. They are now read on an upright sheet: the same painting, its torn edges kept and only its middle band
+  drawn taller (a nine-slice), the seal by the painting's foot. No paper's words go under two thirds of their size. After: 13 papers
+  under 12 px at 360 and 2 under 10.5, none running over (`walk-words.mjs questScan` reads every quest's paper). "Follow on the Battle
+  tab" was 30 px high; it is 40 (`questBoard.ts`, `questBoard.css`).
+- **A paper on the board**: its progress broke in two ("0 of / 12"); a sealed letter or scroll lost its title to the giver's name (a
+  king's letter showed only "The Rose Duchess"); a third title line showed its top half on the short kinds; a word wider than the
+  paper ("CALIBRATION") was cut at both ends; a scroll's broken seal lay on its title.
 - **A chest's loot**: a relic's framed icon was bigger than its row and hid the count beside it ("5 relic shards" lost its 5).
 - **Achievements with a Claim waiting**: the button took half the row and squeezed the words to seven short lines. The Claim goes
   under the words.
@@ -119,12 +125,24 @@ feature. What was wrong and what was done is below, screen by screen, then what 
 - **The Overlook at 360 with a quest followed**: the taller bar shortens the painting and "The enemy below" covers the front heroes
   from the waist down.
 - **The king's page at 360** scrolls 6 px when a Key Passive is picked.
+- **"New quest in 2 h 14 m"** on an empty place of the quest board is hard to read where it lies on the board's dark iron bands (top
+  and bottom rows); the words fit. Moving the line off the bands is a look for the owner to call.
+- **The fight's skill sheet at 360** grows up over the lower half of the top bar when its level ladder is long.
 - **The Hero Field, pinched in on a young save**: sixty silhouettes' "Pleas 0/3" plates run into one another.
 - **Three spell names and one keystone** are cut with an ellipsis under their nodes ("Chain Light…").
 - **Seven-digit gold at 360** loses its last digit in the fight's top bar (an ellipsis by design; only a made-up sum shows it).
 - **Not reachable, so not looked at**: the Nemesis War's Council, duels, taunts and the Muster (`NEMESIS.on` is false); the Treasury
   (off in the web build); the March orders (`openMarchOrders` has no caller, so its emoji icons are never seen); the Lectern and the
   Anvil (retired).
+
+## The lines that grew in 0.792.0
+
+Looked at at 360 first, then 393 and 412, wherever each is shown: the hero skill lines (Sanctuary Vault, Holy Nova, Full Moon, Wild
+Shape, Circle of Death, Bane, Catchy Tune) on the hero page, the unit card, the deploy stats panel, the fight's sheets and the codex;
+the talent card (Retaliation, Wrath of the Wall, Hired Protection, Healing Font); the formation sheet (Hollow Square); the king's spell
+card with the longest passives open and shut; a level V Ember rune's line; the trait cards (Vampire III, Frontier I); the codex's
+Terrain tab and the twelve ailment tips; the speed button's lock. All of them fit whole and none makes a card scroll that should not.
+The one place that did not hold its words was the quest board's read papers (above).
 
 ## Text glyphs that stand in for icons
 

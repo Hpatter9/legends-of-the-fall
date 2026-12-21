@@ -277,3 +277,15 @@
    warmer, wider light round the ink, and the figures kept from jumping as they change */
 .qbTomorrow[data-at] { font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(255, 226, 178, 0.75), 0 0 5px rgba(255, 214, 150, 0.85), 0 0 11px rgba(255, 200, 130, 0.6); }
 .qbEmpty.torn .qbTomorrow { top: 66%; }
+
+/* FIX-UI: a paper on the board. Its progress on one line ("0 of / 12" broke in two); its title never squeezed away by the giver's name
+   (a sealed king's letter showed only "The Rose Duchess"); two lines on the short kinds (a third showed its top half); a word wider
+   than the paper broken rather than cut at both ends; a scroll's broken seal on its lower rod, off its title */
+.qbInk { max-width: 100%; }
+.qbInk b { white-space: nowrap; }
+.qbInkBar { flex: 1 1 32px; max-width: 32px; min-width: 8px; }
+.qbPaper .qbTitle { flex: 0 0 auto; max-width: 100%; overflow-wrap: anywhere; }
+.qbPaper:is(.k-letter, .k-scroll, .k-card) .qbTitle { -webkit-line-clamp: 2; }
+.qbPaper .qbGiver { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.qbPaper.s-unread:is(.k-letter, .k-scroll) .qbGiver { display: none; }
+.qbPaper.k-scroll .qbSeal { top: 90% !important; }
