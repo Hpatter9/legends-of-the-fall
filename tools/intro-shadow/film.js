@@ -1,0 +1,594 @@
+// INTRO-SHADOW: the film, a frame at a time. The legend of the last keep as a shadow play: black paper puppets before a wall of
+// stained glass, lit from behind by a light that moves. `FILM.frame(t)` draws the frame at t seconds (nothing reads a clock) and
+// hands it back as a PNG; render.mjs steps it. The glass and the light are gl.js, the puppets puppet.js; this file is the play.
+
+import { makeGL } from './gl.js';
+import { RIGS, buildRig, drawPuppet, at, drawFrame, ravenSide, ravenFront } from './puppet.js';
+
+const W = 720, H = 1280, FPS = 30;
+// (each scene's first second; the scenes turn into one another inside the picture, so these are where the play's weight shifts)
+export const T = { flame: 0, armies: 4.6, lords: 10.4, king: 16.4, lands: 22.5, ridge: 29.17, title: 32.5, end: 36.5 };
+
+const sat = (x) => Math.min(1, Math.max(0, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (u, a, b) => sat((u - a) / (b - a));
+const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const inn = (x) => x * x * x;
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const rnd = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
+/** Firelight: it breathes, slowly, and never strobes. */
+const breath = (t, k = 0) => 1 + 0.06 * Math.sin(t * 1.7 + k) + 0.035 * Math.sin(t * 2.9 + k * 2.3) + 0.018 * Math.sin(t * 4.3 + k * 0.7);
+
+const layer = () => { const c = new OffscreenCanvas(W, H); return c.getContext('2d'); };
+const over = layer();
+const far = layer(), mid = layer(), nearRaw = layer(), near = layer(), glow = layer();
+const img = {}, tex = {};
+let glx;
+
+const camSet = (ctx, cam, par = 1) => { const z = cam[2]; ctx.setTransform(z, 0, 0, z, W / 2 - (360 + (cam[0] - 360) * par) * z, H / 2 - (640 + (cam[1] - 640) * par) * z); };
+const toScreen = (cam, [x, y]) => [(x - cam[0]) * cam[2] + W / 2, (y - cam[1]) * cam[2] + H / 2];
+
+// ---- small paper pieces -------------------------------------------------------------------------------------------------
+
+/** Rolling ground: black from a wavering line down to `floor`. */
+function ground(ctx, y0, amp, seed, floor = 1500, x0 = -400, x1 = 1120, bump = null) {
+  ctx.beginPath(); ctx.moveTo(x0, floor);
+  for (let x = x0; x <= x1; x += 8) {
+    let y = y0 + amp * (Math.sin(x * 0.006 + seed) * 0.6 + Math.sin(x * 0.017 + seed * 2.1) * 0.3 + Math.sin(x * 0.041 + seed * 3.3) * 0.1);
+    if (bump) y -= bump(x);
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(x1, floor); ctx.closePath(); ctx.fill();
+}
+const groundY = (x, y0, amp, seed) => y0 + amp * (Math.sin(x * 0.006 + seed) * 0.6 + Math.sin(x * 0.017 + seed * 2.1) * 0.3 + Math.sin(x * 0.041 + seed * 3.3) * 0.1);
+
+/** A burning slit: an eye, a jewel, a seal. Drawn on the glow plane. */
+function ember(x, y, r, col, k = 1, wide = 1.5) {
+  if (k <= 0) return;
+  glow.save(); glow.globalCompositeOperation = 'lighter'; glow.translate(x, y); glow.scale(wide, 1);
+  const g = glow.createRadialGradient(0, 0, 0, 0, 0, r);
+  const c = (a, w) => `rgba(${Math.round(255 * lerp(col[0], 1, w))},${Math.round(255 * lerp(col[1], 1, w))},${Math.round(255 * lerp(col[2], 1, w))},${a * Math.min(1, k)})`;
+  g.addColorStop(0, c(1, 0.75)); g.addColorStop(0.35, c(0.95, 0.15)); g.addColorStop(1, c(0, 0));
+  glow.fillStyle = g; glow.beginPath(); glow.arc(0, 0, r, 0, 7); glow.fill(); glow.restore();
+}
+
+/** A ragged black edge crossing the frame (a cloak's hem, a wing's feathers): everything behind the edge is black. `s` 0 to 1
+ *  takes it from off one side to past the other; `ang` is the way it travels. */
+function sweep(ctx, s, ang, seed, t, tooth = 260, n = 9, round = false) {
+  const dx = Math.cos(ang), dy = Math.sin(ang), vx = -dy, vy = dx; const R = 900;
+  const pos = lerp(-R - tooth, R + 40, s);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.beginPath();
+  const P = (a, b) => [360 + vx * a + dx * b, 640 + vy * a + dy * b];
+  ctx.moveTo(...P(-R, -3000)); ctx.lineTo(...P(-R, pos));
+  for (let i = 0; i < n; i++) {
+    const a0 = lerp(-R, R, i / n), a1 = lerp(-R, R, (i + 1) / n);
+    const len = tooth * (0.45 + 0.55 * rnd(seed + i)) * (0.86 + 0.14 * Math.sin(t * 5 + i * 1.7));
+    const sway = 26 * Math.sin(t * 3.1 + i);
+    if (round) { ctx.quadraticCurveTo(...P(lerp(a0, a1, 0.15) + sway, pos + len * 1.05), ...P(lerp(a0, a1, 0.62) + sway, pos + len)); ctx.quadraticCurveTo(...P(lerp(a0, a1, 0.9), pos + len * 0.6), ...P(a1, pos)); }
+    else { ctx.lineTo(...P(lerp(a0, a1, 0.3) + sway, pos + len * 0.55)); ctx.lineTo(...P(lerp(a0, a1, 0.5) + sway, pos + len)); ctx.lineTo(...P(lerp(a0, a1, 0.66) + sway * 0.5, pos + len * 0.4)); ctx.lineTo(...P(a1, pos)); }
+  }
+  ctx.lineTo(...P(R, -3000)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+/** Words lit one letter after another (`k` 0 to 1), centred on x. `mode` 'cut' cuts them out of the paper already drawn, so the
+ *  glass shows through; 'glow' sets them burning on the glow plane; 'ink' paints them black (on a band of pale glass). */
+function words(ctx, str, x, y, px, k, mode, o = {}) {
+  ctx.save(); ctx.font = `${o.style ?? ''} ${o.weight ?? 400} ${px}px '${o.font ?? 'IM Fell English'}'`; ctx.textBaseline = 'alphabetic';
+  ctx.letterSpacing = `${o.space ?? 1}px`;
+  const total = ctx.measureText(str).width; let cx = x - total / 2; const n = str.length;
+  if (mode === 'cut') ctx.globalCompositeOperation = 'destination-out';
+  if (mode === 'glow') ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const a = sat(k * (n + 4) - i); const w = ctx.measureText(str[i]).width;
+    if (a > 0 && str[i] !== ' ') {
+      ctx.globalAlpha = a * (o.alpha ?? 1);
+      ctx.fillStyle = mode === 'glow' ? (o.col ?? '#ffb040') : '#000';
+      ctx.fillText(str[i], cx, y + (1 - a) * (o.drop ?? 0));
+    }
+    cx += w;
+  }
+  ctx.restore();
+}
+
+/** The pointed window's outline (the shader's own shape), its base's middle at the origin, y up the page. */
+function lancetPath(ctx, hw, h) {
+  const spring = h - 1.732 * hw; ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(-hw, -spring);
+  ctx.arc(hw, -spring, 2 * hw, Math.PI, Math.PI + Math.PI / 3); ctx.arc(-hw, -spring, 2 * hw, -Math.PI / 3, 0); ctx.lineTo(hw, 0); ctx.closePath();
+}
+
+// ---- the realm's stage (the flame, the armies and the warlords all play on it) ---------------------------------------------
+
+const crag = (x) => { const d = Math.abs(x - 358); return d > 150 ? 0 : 190 * Math.pow(sat((150 - d) / 54), 0.62) + 8 * Math.sin(x * 0.21) * sat((150 - d) / 40) * sat((d - 92) / 14); };
+const stageY = (x) => groundY(x, 1046, 20, 2.2) - crag(x);
+/** The realm's ground with the keep small on its crag, as one piece of paper. */
+function stage(ctx) {
+  ctx.fillStyle = '#000'; ground(ctx, 1046, 20, 2.2, 1500, -400, 1120, crag);
+  ctx.drawImage(img.keep, 0, 0, 1242, 830, 358 - 621 * 0.15, 858 - 830 * 0.15, 1242 * 0.15, 830 * 0.15);
+}
+const HOUSES = [[62, 1], [108, 0], [150, 2], [196, 0], [238, 1], [492, 0], [536, 1], [584, 3], [640, 0], [684, 1]];
+/** The villages along the horizon: houses, a chapel, a mill whose sails turn; `fall` 0 to 1 brings each down in its turn. */
+function villages(ctx, t, fall) {
+  HOUSES.forEach(([x, kind], i) => {
+    const f = 1 - 0.75 * io(sat(fall * 1.6 - (9 - i) * 0.07)); const y = stageY(x) + 4;
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, f); ctx.beginPath();
+    if (kind === 0) { ctx.rect(-13, -16, 26, 16); ctx.moveTo(-17, -16); ctx.lineTo(0, -32); ctx.lineTo(17, -16); }
+    else if (kind === 1) { ctx.rect(-10, -22, 20, 22); ctx.moveTo(-13, -22); ctx.lineTo(0, -40); ctx.lineTo(13, -22); ctx.rect(4, -44, 4, 12); }
+    else if (kind === 2) { ctx.rect(-9, -30, 18, 30); ctx.moveTo(-11, -30); ctx.lineTo(0, -66); ctx.lineTo(11, -30); ctx.rect(-1, -74, 2, 10); ctx.rect(-4, -71, 8, 2); }
+    else { ctx.moveTo(-11, 0); ctx.lineTo(-7, -40); ctx.lineTo(7, -40); ctx.lineTo(11, 0); }
+    ctx.fill();
+    if (kind === 3) { ctx.translate(0, -40); ctx.rotate(t * 0.9 * (1 - sat(fall * 3))); for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.fillRect(-1.5, 0, 3, 34); ctx.fillRect(1, 8, 8, 24); } }
+    ctx.restore();
+  });
+  for (const [x, r] of [[30, 13], [88, 10], [172, 12], [218, 9], [470, 11], [514, 13], [562, 9], [612, 12], [664, 10], [705, 13]]) {
+    const y = stageY(x) + 3; const f = 1 - 0.7 * io(sat(fall * 1.5 - (720 - x) / 1500));
+    ctx.fillRect(x - 1.5, y - 16 * f, 3, 16 * f); ctx.beginPath(); ctx.arc(x, y - (16 + r * 0.7) * f, r * f, 0, 7); ctx.fill();
+  }
+}
+
+/** A siege tower of lattice, rolling: the glass shows through its braces. */
+function siegeTower(ctx, x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(0.014 * Math.sin(t * 2.6)); ctx.scale(s, s); ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
+  const w0 = 78, w1 = 54, hgt = 400;
+  ctx.beginPath(); ctx.moveTo(-w0, -30); ctx.lineTo(-w1, -hgt); ctx.moveTo(w0, -30); ctx.lineTo(w1, -hgt); ctx.stroke();
+  for (let k = 0; k < 4; k++) {
+    const ya = -30 - (hgt - 30) * k / 4, yb = -30 - (hgt - 30) * (k + 1) / 4, wa = lerp(w0, w1, k / 4), wb = lerp(w0, w1, (k + 1) / 4);
+    ctx.fillRect(-wa - 6, ya - 7, wa * 2 + 12, 14);
+    ctx.beginPath(); ctx.moveTo(-wa, ya); ctx.lineTo(wb, yb); ctx.moveTo(wa, ya); ctx.lineTo(-wb, yb); ctx.lineWidth = 6; ctx.stroke();
+  }
+  ctx.fillRect(-w1 - 14, -hgt - 40, w1 * 2 + 28, 46);
+  for (let k = 0; k < 5; k++) ctx.fillRect(-w1 - 14 + k * (w1 * 2 + 28 - 14) / 4, -hgt - 60, 14, 22);
+  ctx.fillRect(-w1 - 14, -hgt - 4, -70, 9);
+  ctx.fillRect(-3, -hgt - 150, 6, 100); ctx.beginPath(); ctx.moveTo(0, -hgt - 150);
+  for (let j = 0; j <= 6; j++) ctx.lineTo(-j * 11, -hgt - 150 + 6 * Math.sin(t * 5 + j) * j / 6);
+  for (let j = 6; j >= 0; j--) ctx.lineTo(-j * 11, -hgt - 118 - (j === 6 ? 14 : 0) + 6 * Math.sin(t * 5 + j + 0.6) * j / 6); ctx.fill();
+  for (const wx of [-58, 58]) {
+    ctx.save(); ctx.translate(wx, -26); ctx.rotate(-t * 2.2); ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 26, 0, 7); ctx.stroke();
+    ctx.lineWidth = 5; for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.stroke(); } ctx.restore();
+  }
+  ctx.restore();
+}
+
+/** A column of smoke as one piece of paper: it climbs, leans on the wind and billows down one side, then thins away. */
+function plume(ctx, x, y, age, t, k) {
+  if (age <= 0 || age > 4.6) return; const hgt = 560 * out(sat(age / 2.6)), fat = (1 - io(seg(age, 2.6, 4.6))) * (0.8 + 0.4 * rnd(k + 60));
+  const pt = (s) => [x - 260 * Math.pow(s, 1.7) * sat(age / 2) + 16 * Math.sin(s * 7 - t * 1.4 + k) * s, y - hgt * s];
+  const wd = (s) => 46 * fat * (0.12 + Math.pow(s, 0.75)) * (1 - seg(s, 0.8, 1) * 0.75) * (1 + 0.3 * Math.sin(s * 19 - t * 2.2 + k * 2));
+  ctx.beginPath(); ctx.moveTo(x, y);
+  for (let j = 1; j <= 30; j++) { const s2 = j / 30; const [px, py] = pt(s2); ctx.lineTo(px - wd(s2), py + wd(s2) * 0.25); }
+  for (let j = 30; j >= 1; j--) { const s2 = j / 30; const [px, py] = pt(s2); ctx.lineTo(px + wd(s2) * (0.75 + 0.3 * Math.sin(s2 * 31 + t * 1.6 + k)), py - wd(s2) * 0.25); }
+  ctx.closePath(); ctx.fill();
+}
+
+/** A banner on a pole, its cloth waving behind the march. */
+function banner(ctx, x, y, hgt, t, k) {
+  ctx.fillRect(x - 2.5, y - hgt, 5, hgt); ctx.beginPath(); ctx.moveTo(x, y - hgt);
+  for (let j = 0; j <= 7; j++) ctx.lineTo(x + j * 9, y - hgt + 7 * Math.sin(t * 6 + j * 0.9 + k) * j / 7);
+  for (let j = 7; j >= 0; j--) ctx.lineTo(x + j * 9, y - hgt + 46 - (j === 7 ? 16 : j === 6 ? 4 : 0) + 7 * Math.sin(t * 6 + j * 0.9 + k + 0.5) * j / 7);
+  ctx.fill();
+}
+
+/** The host, marching right to left: small spears along the horizon, the ranks before the keep (each walking out of its own
+ *  puff of the realm's smoke), a siege tower, and the nearest heads large and soft at the frame's foot. */
+function army(t) {
+  const a = t - T.armies; if (a < 0.5) return;
+  far.fillStyle = '#000'; mid.fillStyle = '#000'; nearRaw.fillStyle = '#000';
+  const flat = (x) => groundY(x, 1046, 20, 2.2) + 7;
+  for (const k of [5, 24]) { const tx = 800 + (k + 0.5) * 44 + (k > 5 ? 170 : 0) + 85 - 200 * (a - 0.7); if (tx > -160 && tx < 900) siegeTower(mid, tx, flat(tx) + 4, 0.66, t); }
+  for (let i = 0; i < 50; i++) {
+    const x = 800 + i * 44 + (i > 5 ? 170 : 0) + (i > 24 ? 170 : 0) + 10 * rnd(i) - 200 * (a - 0.7); if (x < -120 || x > 860) continue;
+    drawFrame(mid, img.skeleton, 7, a * 10 + i * 3.1, x, flat(x), 0.62, true, 0.9);
+    if (i % 4 === 1) banner(mid, x + 10, flat(x) - 30, 190, t, i);
+  }
+  // (the bank of smoke they walk out of, rolling back as they come)
+  const bk = 1 - io(seg(a, 0.9, 3.4));
+  if (bk > 0.01) { const bx = 700 + 330 * (1 - bk), by = 1010; mid.beginPath();
+    for (let j = 0; j <= 60; j++) { const th = j / 60 * 6.2832; const R = 300 * (0.55 + 0.45 * bk) * (1 + 0.16 * Math.sin(th * 5 + t * 0.9) + 0.09 * Math.sin(th * 11 - t * 1.4) + 0.05 * Math.sin(th * 17 + t));
+      mid.lineTo(bx + Math.cos(th) * R * 0.95, by + Math.sin(th) * R * 0.8); }
+    mid.closePath(); mid.fill(); }
+  for (let i = 0; i < 5; i++) {
+    const x = 900 + i * 210 + 60 * rnd(i + 11) - 430 * (a - 1.2); if (x < -260 || x > 1000) continue;
+    drawFrame(nearRaw, img.orc, 5, a * 7 + i * 1.7, x, 1790 + 10 * Math.sin(a * 7 + i), 2.5, true, 0.9);
+    nearRaw.save(); nearRaw.translate(x + 50, 1420); nearRaw.rotate(-0.12 + 0.03 * Math.sin(a * 7 + i)); nearRaw.fillRect(-5, -330, 10, 420);
+    nearRaw.beginPath(); nearRaw.moveTo(-15, -330); nearRaw.lineTo(0, -400); nearRaw.lineTo(15, -330); nearRaw.fill(); nearRaw.restore();
+  }
+}
+
+/** The host's vanguard: a few large figures striding across before the keep, nearer than the ranks. */
+function vanguard(t) {
+  const a = t - T.armies; mid.fillStyle = '#000';
+  for (let i = 0; i < 5; i++) {
+    const x = 880 + i * 250 + 40 * rnd(i + 90) - 335 * (a - 2.1); if (x < -260 || x > 980) continue;
+    const y = groundY(x, 1046, 20, 2.2) + 12;
+    drawFrame(mid, img.skeleton, 7, a * 9 + i * 2.3, x, y, 1.28, true, 0.9);
+    if (i % 2 === 0) banner(mid, x + 26, y - 70, 390, t, i + 7);
+  }
+}
+
+/** The host halted round the keep: its spears and banners, near and soft, at the frame's feet; `up` 0 to 1 raises them. */
+function nearSpears(u, up) {
+  nearRaw.fillStyle = '#000';
+  for (let i = 0; i < 9; i++) {
+    const left = i % 2 === 0; const bx = left ? 70 + rnd(i) * 95 : 650 - rnd(i) * 95; const sw = 0.03 * Math.sin(u * 1.1 + i * 2.1) + (left ? 0.05 : -0.05);
+    nearRaw.save(); nearRaw.translate(bx, 1300 + 460 * (1 - out(sat(up * 1.5 - rnd(i + 40) * 0.5)))); nearRaw.rotate(sw); const top = -230 - rnd(i + 20) * 130;
+    nearRaw.fillRect(-4, top, 8, 400); nearRaw.beginPath(); nearRaw.moveTo(-13, top); nearRaw.lineTo(0, top - 58); nearRaw.lineTo(13, top); nearRaw.fill();
+    if (i % 4 === 1) { nearRaw.beginPath(); nearRaw.moveTo(0, top + 20); for (let j = 0; j <= 8; j++) nearRaw.lineTo((left ? 1 : -1) * j * 14, top + 20 + 10 * Math.sin(u * 2.2 + j * 0.8) * j / 8);
+      for (let j = 8; j >= 0; j--) nearRaw.lineTo((left ? 1 : -1) * j * 14, top + 95 - (j === 8 ? 26 : 0) + 10 * Math.sin(u * 2.2 + j * 0.8 + 0.5) * j / 8); nearRaw.fill(); }
+    nearRaw.restore();
+  }
+}
+
+/** A line of the legend, cut out of the stage's front so the glass burns through it: lit letter by letter, then put out. */
+function legend(ctx, cam, str, y, px, t, t0, t1, col = '#ff9a3c') {
+  const k = seg(t, t0, t0 + 0.9), a = 1 - seg(t, t1 - 0.45, t1); if (k <= 0 || a <= 0) return;
+  words(ctx, str, 360, y, px, k, 'cut', { space: 1.5, alpha: a });
+  glow.setTransform(1, 0, 0, 1, 0, 0); const [sx, sy] = toScreen(cam, [360, y]);
+  words(glow, str, sx, sy, px * cam[2], k, 'glow', { space: 1.5 * cam[2], col, alpha: 0.6 * a });
+}
+
+function flame(t, G, C) {
+  const u = t - T.flame; const z = lerp(1.5, 1, io(seg(u, 0.3, 3.4))); const cam = [360, lerp(760, 640, io(seg(u, 0.3, 3.4))) - 4 * u, z];
+  const lit = out(seg(u, 0.1, 0.9)); const L = [360 + 50 * Math.sin(u * 0.34), 700 - 12 * u - 3 * Math.sin(t * 2.1)];
+  Object.assign(G, { uTexA: tex.plains, uTexB: tex.volcano, uMix: 0, uCam: cam, uSat: 1.55, uAmb: 0.3 * seg(u, 0.8, 3.0),
+    uLight: L, uLightR: 520, uLightI: 1.5 * lit * breath(t), uLightCol: [1.0, 0.82, 0.55], uReveal: [360, 700, 1700 * io(seg(u, 0.2, 2.7)) - 20] });
+  const lk = seg(u, 0.5, 2.2);
+  Object.assign(C, { uLightS: toScreen(cam, L), uHaze: 0.5 * lk, uShaft: 0.7, uFarTint: [0.03 * lk, 0.07 * lk, 0.09 * lk] });
+  camSet(far, cam); camSet(mid, cam); camSet(nearRaw, cam);
+  far.fillStyle = '#000'; ground(far, 1000, 46, 9.1); stage(mid); villages(mid, t, 0);
+  // (birds over a land at peace)
+  mid.fillStyle = '#000'; for (let i = 0; i < 7; i++) { const bx = -260 + 190 * u - i * 46 - 30 * rnd(i), by = 430 + 26 * (i % 3) + 50 * rnd(i + 2) - 22 * u + 14 * Math.sin(u * 1.6 + i); ravenSide(mid, bx, by, 0.26 + 0.07 * rnd(i + 4), -0.1 + 0.06 * Math.sin(u * 1.3 + i), u * 10 + i * 2); }
+  // (the flame itself, as it catches)
+  const [fx, fy] = toScreen(cam, L); const fk = out(seg(u, 0.05, 0.5)) * (1 - 0.75 * seg(u, 1.2, 2.8));
+  ember(fx, fy - 10 * z, 34 * z * fk * breath(t * 1.3, 1), [1.0, 0.62, 0.2], fk, 0.62); ember(fx, fy, 13 * z * fk, [1, 0.95, 0.75], fk, 0.7);
+  // (a branch near the eye, soft)
+  nearRaw.fillStyle = '#000'; nearRaw.save(); nearRaw.translate(-30, 250); nearRaw.rotate(0.02 * Math.sin(u * 0.9));
+  nearRaw.lineWidth = 16; nearRaw.strokeStyle = '#000'; nearRaw.lineCap = 'round'; nearRaw.beginPath(); nearRaw.moveTo(-40, -120); nearRaw.quadraticCurveTo(120, -40, 250, 30); nearRaw.stroke();
+  for (let i = 0; i < 16; i++) { const k = i / 15; nearRaw.beginPath(); nearRaw.ellipse(k * 250 + 20 * rnd(i), -100 + k * 130 + (i % 2 ? 46 : -30) + 8 * Math.sin(u * 1.4 + i), 34, 15, 0.5 + rnd(i) + 0.08 * Math.sin(u * 1.2 + i), 0, 7); nearRaw.fill(); }
+  nearRaw.restore();
+  legend(mid, cam, 'Once, the realm was whole.', 1200, 42, t, 1.5, T.armies + 0.35, '#ffb65c');
+  return 8;
+}
+
+function armies(t, G, C) {
+  const u = t - T.armies; const cam = [360, 640, 1];
+  const burn = seg(u, 0.0, 2.4); const L = [lerp(410, 360, io(burn)), lerp(645, 850, io(burn))];
+  Object.assign(G, { uTexA: tex.plains, uTexB: tex.volcano, uMix: seg(u, 0.1, 2.8), uCam: cam, uSat: lerp(1.55, 1.3, burn), uAmb: lerp(0.3, 0.22, burn),
+    uTint: [1, lerp(1, 0.56, burn), lerp(1, 0.42, burn)], uLight: L, uLightR: lerp(520, 620, burn), uLightI: lerp(1.5, 1.55, burn) * breath(t),
+    uLightCol: [1.0, lerp(0.82, 0.5, burn), lerp(0.55, 0.22, burn)], uDark: [0, -1, lerp(240, -470, io(seg(u, 0.9, 5.8))), 0.3] });
+  Object.assign(C, { uLightS: toScreen(cam, L), uHaze: 0.5, uShaft: 0.72, uFarTint: [lerp(0.03, 0.17, burn), lerp(0.07, 0.03, burn), lerp(0.09, 0.03, burn)] });
+  camSet(far, cam); camSet(mid, cam); camSet(nearRaw, cam);
+  far.fillStyle = '#000'; ground(far, 1000, 46, 9.1);
+  // (the villages burn: a flame on each, right to left, and its smoke climbing and leaning on the wind)
+  mid.fillStyle = '#000';
+  HOUSES.forEach(([x], i) => {
+    const s0 = 0.1 + (9 - i) * 0.13; const fk = seg(u, s0, s0 + 0.3) * (1 - seg(u, s0 + 1.6, s0 + 2.6)); const y = stageY(x) - 14;
+    ember(x, y - 8 * breath(t * 1.5, i), 15 * fk * breath(t * 1.6, i * 3), [1.0, 0.45, 0.08], fk, 0.75);
+    plume(mid, x, y, u - s0 - 0.1, t, i);
+  });
+  army(t);
+  stage(mid); villages(mid, t, seg(u, 0.5, 3.4)); vanguard(t);
+  nearSpears(u, seg(u, 4.6, 5.8));
+  legend(mid, cam, 'Then the nine armies came.', 1200, 42, t, T.armies + 0.8, T.lords + 0.75, '#ff7a2e');
+  return 8;
+}
+
+// ---- the lands ---------------------------------------------------------------------------------------------------------------
+
+const BEAT = 60 / 108, PANE = 3 * BEAT;
+function pine(ctx, x, y, h) {
+  ctx.beginPath(); ctx.moveTo(x, y - h);
+  for (let k = 1; k <= 5; k++) { const w = h * 0.07 * k + 8, yy = y - h + h * 0.19 * k; ctx.lineTo(x + w, yy); ctx.lineTo(x + w * 0.45, yy - h * 0.035); }
+  ctx.lineTo(x + 6, y - h * 0.04); ctx.lineTo(x + 6, y + 40); ctx.lineTo(x - 6, y + 40); ctx.lineTo(x - 6, y - h * 0.04);
+  for (let k = 5; k >= 1; k--) { const w = h * 0.07 * k + 8, yy = y - h + h * 0.19 * k; ctx.lineTo(x - w * 0.45, yy - h * 0.035); ctx.lineTo(x - w, yy); }
+  ctx.closePath(); ctx.fill();
+}
+function palm(ctx, x, y, h, t, lean) {
+  ctx.save(); ctx.translate(x, y); ctx.lineWidth = 13; ctx.strokeStyle = '#000'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 30); ctx.quadraticCurveTo(lean * 0.2, -h * 0.5, lean, -h); ctx.stroke(); ctx.translate(lean, -h);
+  for (let k = 0; k < 7; k++) { const a = -Math.PI + (k + 0.5) * Math.PI / 7 + 0.04 * Math.sin(t * 1.5 + k); const len = 120 + 20 * (k % 2);
+    ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.5, -34, len, 24);
+    for (let j = 5; j >= 1; j--) { ctx.lineTo(len * j / 6 + 6, 24 * j / 6 - 34 * Math.sin(j / 6 * Math.PI) * 0.5 + 16); ctx.lineTo(len * (j - 0.5) / 6, 24 * (j - 0.5) / 6 - 34 * Math.sin((j - 0.5) / 6 * Math.PI) * 0.6 + 2); }
+    ctx.closePath(); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+}
+const LANDS = [
+  { tex: 'snow', tint: [0.78, 0.95, 1.2], col: [0.8, 0.92, 1.0], hero: 'harpooner', x: 330, flip: false, lift: 'harpoon', slit: ['harpoon', [140, 42], [0.7, 0.9, 1.0], 13] },
+  { tex: 'desert', tint: [1.1, 0.9, 0.72], col: [1.0, 0.78, 0.42], hero: 'wizard', x: 372, flip: true, lift: 'staff', slit: ['staff', [72, 58], [1.0, 0.5, 0.12], 17] },
+  { tex: 'forest', tint: [0.8, 1.12, 0.7], col: [0.85, 1.0, 0.55], hero: 'archer', x: 350, flip: false, lift: 'arm', slit: ['head', [262, 62], [1.0, 0.84, 0.35], 9] },
+  { tex: 'oasis', tint: [0.45, 0.95, 1.25], col: [0.6, 0.95, 1.0], hero: 'reaver', x: 380, flip: false, lift: 'anchor', slit: ['head', [318, 60], [0.4, 0.95, 0.9], 0] },
+];
+/** A hero's pose by `c`, how far crouched (1) to risen (0, past it as it settles), `look` its head, `lift` its weapon (0 to 1). */
+function heroPose(name, x, y, scale, flip, c, look, lift, t, k = 0) {
+  const parts = { head: { rot: look } };
+  if (name === 'harpooner') parts.harpoon = { rot: -0.1 * lift + 0.01 * Math.sin(t * 1.3 + k), dy: -95 * lift };
+  if (name === 'wizard') { parts.staff = { rot: 0.42 * lift + 0.015 * Math.sin(t * 1.4 + k), dy: -30 * lift }; parts.arm = { rot: -0.5 * (1 - lift) * 0 + 0.35 * c + 0.03 * Math.sin(t * 1.7) }; parts.robe = { wave: 1 + 2 * Math.abs(c) }; }
+  if (name === 'archer') { parts.arm = { rot: 0.5 * c - 0.2 * lift }; parts.hair = { wave: 1 + 2.5 * Math.abs(c), rot: 0.25 * c }; }
+  if (name === 'reaver') parts.anchor = { rot: 0.12 * c - 0.06 * lift + 0.008 * Math.sin(t * 1.2 + k), dy: -40 * lift };
+  if (name === 'banneret') parts.flag = { dy: -40 * lift, rot: -0.05 * lift, wave: 1 + 0.8 * lift };
+  return { x: x + (flip ? 1 : -1) * 40 * c, y: y + 250 * scale * c / 0.72, scale, flip, rot: (flip ? -1 : 1) * 0.2 * c, sy: 1 - 0.13 * c + 0.006 * Math.sin(t * 1.5 + k), parts };
+}
+
+function lands(t, G, C) {
+  const u = t - T.lands; const n = Math.min(3, Math.floor(u / PANE)); const v = u - n * PANE; const land = LANDS[n];
+  const cam = [350 + 18 * v, 640, 1.04 - 0.015 * v];
+  const L = [470, 380 + 8 * Math.sin(t * 0.9)];
+  Object.assign(G, { uTexA: tex[land.tex], uMix: 0, uCam: cam, uCell: 52, uSat: 1.6, uTint: land.tint, uAmb: 0.34, uLight: L, uLightR: 560, uLightI: 1.4 * breath(t, n), uLightCol: land.col });
+  Object.assign(C, { uLightS: toScreen(cam, L), uHaze: 0.6, uShaft: 0.9, uFarTint: [0.02 * land.tint[0], 0.03 * land.tint[1], 0.04 * land.tint[2]] });
+  camSet(far, cam, 0.5); camSet(mid, cam); camSet(nearRaw, cam, 1.6);
+  far.fillStyle = '#000'; mid.fillStyle = '#000'; nearRaw.fillStyle = '#000';
+  const gy = (x) => groundY(x, 1030, 16, 3 + n * 1.7);
+  if (n === 0) {
+    far.beginPath(); far.moveTo(-100, 1300); for (let x = -100; x <= 840; x += 20) far.lineTo(x, 800 - 150 * Math.abs(Math.sin(x * 0.0072 + 1)) - 60 * Math.abs(Math.sin(x * 0.019)) - 30 * rnd(x)); far.lineTo(840, 1300); far.fill();
+    for (const [x, h] of [[70, 380], [150, 250], [612, 300], [690, 430]]) pine(mid, x, gy(x) + 10, h);
+    pine(nearRaw, -20, 1330, 760); pine(nearRaw, 790, 1360, 640);
+  } else if (n === 1) {
+    far.beginPath(); far.moveTo(-100, 1300); for (let x = -100; x <= 840; x += 12) far.lineTo(x, 880 - 70 * Math.sin(x * 0.006 + 2) - 40 * Math.sin(x * 0.013)); far.lineTo(840, 1300); far.fill();
+    far.fillRect(120, 620, 22, 240); far.fillRect(180, 660, 22, 200); far.fillRect(108, 600, 108, 24); far.fillRect(240, 720, 20, 150);
+    palm(mid, 640, gy(640), 430, t, -50); palm(mid, 95, gy(95), 300, t, 30);
+    palm(nearRaw, 800, 1400, 900, t, -160);
+  } else if (n === 2) {
+    for (const [x, w] of [[200, 22], [520, 26], [660, 36]]) { far.fillRect(x - w / 2, -100, w, 1300); for (let k = 0; k < 5; k++) { far.beginPath(); far.arc(x + (rnd(x + k) - 0.5) * 220, 80 + 190 * rnd(x + k + 3), 90 + 40 * rnd(k), 0, 7); far.fill(); } }
+    mid.beginPath(); mid.moveTo(-200, 1300); mid.lineTo(-200, -200); mid.lineTo(20, -200); mid.quadraticCurveTo(64, 500, 40, 900); mid.quadraticCurveTo(60, 1000, 140, gy(140) + 6); mid.lineTo(140, 1300); mid.fill();
+    mid.lineWidth = 26; mid.strokeStyle = '#000'; mid.lineCap = 'round'; mid.beginPath(); mid.moveTo(30, 150); mid.quadraticCurveTo(330, 50, 640, 130 + 8 * Math.sin(t)); mid.stroke();
+    for (let k = 0; k < 22; k++) { mid.beginPath(); mid.ellipse(80 + 27 * k + 20 * rnd(k), 120 + 60 * rnd(k + 5) + (k % 3) * 26 + 6 * Math.sin(t * 1.3 + k), 40, 17, rnd(k) * 3 + 0.06 * Math.sin(t * 1.1 + k), 0, 7); mid.fill(); }
+    for (let k = 0; k < 9; k++) { const x = 480 + k * 30, y = gy(x) + 8; mid.save(); mid.translate(x, y); mid.rotate(-0.9 + k * 0.22 + 0.04 * Math.sin(t * 1.6 + k)); mid.beginPath(); mid.ellipse(0, -44, 9, 48, 0, 0, 7); mid.fill(); mid.restore(); }
+  } else {
+    const sx = 520 + 12 * v, sy = 905 + 8 * Math.sin(t * 1.4);
+    far.save(); far.translate(sx, sy); far.rotate(0.03 * Math.sin(t * 1.4 + 1)); far.drawImage(img.ship, -210, -330, 420, 420); far.restore();
+    far.beginPath(); far.moveTo(-100, 1300); for (let x = -100; x <= 840; x += 6) far.lineTo(x, 905 - 12 * Math.abs(Math.sin(x * 0.03 + t * 1.2))); far.lineTo(840, 1300); far.fill();
+    mid.beginPath(); mid.moveTo(-100, 1300); for (let x = -100; x <= 840; x += 5) mid.lineTo(x, 985 - 22 * Math.abs(Math.sin(x * 0.021 - t * 1.5)) + 26 * Math.exp(-Math.pow((x - 380) / 170, 2)) * 0); mid.lineTo(840, 1300); mid.fill();
+    mid.beginPath(); mid.moveTo(150, 1100); mid.quadraticCurveTo(230, 930, 380, 950); mid.quadraticCurveTo(540, 940, 600, 1100); mid.fill();
+    nearRaw.beginPath(); nearRaw.moveTo(-100, 1400); for (let x = -100; x <= 900; x += 8) nearRaw.lineTo(x, 1215 - 46 * Math.abs(Math.sin(x * 0.011 + t * 1.8))); nearRaw.lineTo(900, 1400); nearRaw.fill();
+  }
+  ground(mid, 1030, 16, 3 + n * 1.7);
+  // (the raven crosses; the hero looks up after it, and rises)
+  const rx = -160 + 950 * (v / 1.05), ry = 250 - 50 * Math.sin(v * 2.6) + n * 12;
+  ravenSide(mid, rx, ry, 0.95, -0.08 + 0.1 * Math.sin(v * 3), t * 15);
+  const c = 1 - back(seg(v, 0.52, 0.98)); const dir = land.flip ? -1 : 1;
+  const look = dir * (lerp(0.3, -0.3, io(seg(v, 0.1, 0.45))) * (1 - seg(v, 0.95, 1.35)));
+  const lift = back(seg(v, 0.85, 1.22));
+  const pose = heroPose(land.hero, land.x, gy(land.x) + 34, 0.74, land.flip, c, look, lift, t);
+  const m = drawPuppet(mid, RIGS[land.hero], pose, t);
+  if (land.slit[3]) { const [gx, gy2] = toScreen(cam, at(mid.getTransform().inverse().multiply(m[land.slit[0]]), land.slit[1])); ember(gx, gy2, land.slit[3] * (0.4 + 0.9 * lift) * breath(t * 1.3, n), land.slit[2], 0.3 + lift, 0.8); }
+  if (n < 2) legend(mid, cam, '\u2026to every land.', 1200, 42, t, T.lands + 0.35, T.lands + 2 * PANE - 0.1, '#ffd9a0');
+  return 9;
+}
+
+// ---- the ridge, and the title -------------------------------------------------------------------------------------------------
+
+const FIVE = [['harpooner', 110, 0.27, false], ['archer', 232, 0.28, false], ['banneret', 362, 0.33, false], ['wizard', 496, 0.28, true], ['reaver', 612, 0.27, false]];
+function ridge(t, G, C) {
+  const u = t - T.ridge; const sun = [360, lerp(950, 520, io(seg(u, 0.0, 2.4)))];
+  const zin = inn(seg(u, T.title - T.ridge - 0.42, T.title - T.ridge)); const z = Math.exp(lerp(0, Math.log(8), zin));
+  const cam = [360, lerp(640 - 8 * u, sun[1], sat(zin * 1.6)), z];
+  const day = seg(u, 0.2, 2.9);
+  Object.assign(G, { uTexA: tex.desert, uTexB: tex.plains, uMix: 0, uCam: cam, uCell: 54, uSat: 1.6, uAmb: 0.16 + 0.26 * day, uLight: sun, uLightR: 520, uLightI: 1.7 * breath(t, 2),
+    uLightCol: [1.0, 0.8, 0.46], uReveal: [sun[0], sun[1], 330 + 1100 * io(seg(u, 0.0, 2.6))], uRose: [sun[0], sun[1], 475, 1], uRoseI: 1 });
+  Object.assign(C, { uLightS: toScreen(cam, sun), uHaze: 0.6, uShaft: 1.1, uFarTint: [0.05 + 0.08 * day, 0.03 + 0.03 * day, 0.03] });
+  camSet(far, cam, 0.6); camSet(mid, cam); camSet(nearRaw, cam, 1.5);
+  far.fillStyle = '#000'; ground(far, 870, 46, 8.2);
+  mid.fillStyle = '#000';
+  const crest = (x) => groundY(x, 935, 18, 4.4) - 34 * Math.exp(-Math.pow((x - 360) / 230, 2));
+  const raiseAt = 3 * BEAT;
+  FIVE.forEach(([name, x, s, flip], i) => {
+    const order = Math.abs(i - 2); const up = back(seg(u, 0.12 + order * 0.16, 0.75 + order * 0.16));
+    const lift = back(seg(u, raiseAt + order * 0.05, raiseAt + 0.34 + order * 0.05));
+    const pose = heroPose(name, x, crest(x) + 16 + 430 * s / 0.34 * (1 - up), s, flip, 0.25 * (1 - up) - 0.05 * Math.sin(sat((u - raiseAt) / 0.4) * Math.PI), -0.1 * lift * (flip ? -1 : 1), lift, t, i);
+    const m = drawPuppet(mid, RIGS[name], pose, t);
+    const land = LANDS.find((l) => l.hero === name);
+    if (land && land.slit[3]) { const [gx, gy2] = toScreen(cam, at(mid.getTransform().inverse().multiply(m[land.slit[0]]), land.slit[1])); ember(gx, gy2, land.slit[3] * 0.6 * z * (0.3 + lift), land.slit[2], lift, 0.8); }
+  });
+  ground(mid, 935, 18, 4.4, 1600, -400, 1120, (x) => 34 * Math.exp(-Math.pow((x - 360) / 230, 2)));
+  nearRaw.fillStyle = '#000';
+  for (let i = 0; i < 26; i++) { const x = -40 + i * 32 + 14 * rnd(i); nearRaw.save(); nearRaw.translate(x, 1330); nearRaw.rotate(0.12 * Math.sin(t * 1.3 + i) + (rnd(i + 3) - 0.5) * 0.5); nearRaw.beginPath(); nearRaw.ellipse(0, -60 - 50 * rnd(i + 8), 5, 80, 0, 0, 7); nearRaw.fill(); nearRaw.restore(); }
+  legend(mid, cam, 'And legends answered.', 1150, 44, t, T.ridge + 0.9, T.title - 0.3, '#ffcf6e');
+  return 7;
+}
+
+const ROSE = [360, 352, 286];
+function title(t, G, C) {
+  const u = t - T.title; const zo = out(seg(u, 0.0, 1.7)); const z = Math.exp(lerp(Math.log(14.5), 0, zo));
+  const cam = [360, lerp(ROSE[1], 640, io(seg(u, 0.05, 1.7))), z];
+  const sun = [ROSE[0], ROSE[1]];
+  Object.assign(G, { uTexA: tex.plains, uMix: 0, uCam: cam, uCell: 34, uLead: 1.6, uSat: 1.6, uAmb: 0.4, uLight: sun, uLightR: 420, uLightI: 1.7 * breath(t, 2), uLightCol: [1.0, 0.8, 0.46],
+    uLight2: [360, 1020], uLight2R: 420, uLight2I: 0.9 * seg(u, 0.5, 1.8) * breath(t * 0.9, 4), uLight2Col: [1.0, 0.72, 0.36], uRose: [ROSE[0], ROSE[1], ROSE[2], 1], uRoseI: 1 });
+  Object.assign(C, { uLightS: toScreen(cam, sun), uHaze: 0.55, uShaft: 0.85, uFarTint: [0.1, 0.05, 0.03] });
+  camSet(mid, cam); mid.fillStyle = '#000';
+  // (the window's stone: a ring round the rose, the arch)
+  mid.lineWidth = 11; mid.strokeStyle = '#000'; mid.beginPath(); mid.arc(ROSE[0], ROSE[1], ROSE[2] + 4, 0, 7); mid.stroke();
+  mid.lineWidth = 5; mid.beginPath(); mid.arc(ROSE[0], ROSE[1], ROSE[2] + 22, 0, 7); mid.stroke();
+  mid.beginPath(); mid.rect(-2000, -2000, 4720, 5280); mid.moveTo(52, 1400); mid.lineTo(52, 470); mid.arc(668, 470, 616, Math.PI, Math.PI + Math.PI / 3); mid.arc(52, 470, 616, -Math.PI / 3, 0); mid.lineTo(668, 1400); mid.closePath(); mid.fill('evenodd');
+  // (the keep before the rose, on its hill)
+  const rise = back(seg(u, 0.25, 1.5)); const ky = 262 + 500 * (1 - rise);
+  mid.drawImage(img.keep, 360 - 621 * 0.43, ky, 1242 * 0.43, 1320 * 0.43);
+  ground(mid, 752 + 460 * (1 - rise), 14, 6.1, 1700, -400, 1120, (x) => 30 * Math.exp(-Math.pow((x - 360) / 260, 2)));
+  for (let i = 0; i < 3; i++) { const a = u * 0.5 + i * 2.1; ravenSide(mid, 360 + 230 * Math.cos(a), 250 + 60 * Math.sin(a * 1.3) + i * 30, 0.2 * (Math.sin(a) > 0 ? 1 : 1), Math.sin(a) > 0 ? Math.PI : 0, t * 11 + i); }
+  // (the name, cut out of the hill, the glass burning through; the five beneath it, cut out the same)
+  const k1 = seg(u, 0.9, 1.7), k2 = seg(u, 1.15, 2.1);
+  const big = { font: 'Cinzel Decorative', weight: 900, space: 3 }, small = { font: 'Cinzel Decorative', weight: 700, space: 7 };
+  words(mid, 'LEGENDS OF THE', 360, 868, 33, k1, 'cut', small); words(mid, 'LAST KEEP', 360, 972, 84, k2, 'cut', big);
+  glow.setTransform(1, 0, 0, 1, 0, 0);
+  const gs = (o) => ({ ...o, space: o.space * z, col: '#ffbe55', alpha: 0.5 });
+  words(glow, 'LEGENDS OF THE', ...toScreen(cam, [360, 868]), 33 * z, k1, 'glow', gs(small)); words(glow, 'LAST KEEP', ...toScreen(cam, [360, 972]), 84 * z, k2, 'glow', gs(big));
+  const hk = seg(u, 1.5, 2.4);
+  if (hk > 0) {
+    over.setTransform(1, 0, 0, 1, 0, 0); over.clearRect(0, 0, W, H); over.globalCompositeOperation = 'source-over';
+    FIVE.forEach(([name, x, s, flip], i) => { if (sat(hk * 5 - Math.abs(i - 2)) <= 0) return; drawPuppet(over, RIGS[name], heroPose(name, 360 + (x - 360) * 0.86, 1218, s * 0.72 * (0.6 + 0.4 * out(sat(hk * 5 - Math.abs(i - 2)))), flip, 0, 0, 1, t, i), t); });
+    over.globalCompositeOperation = 'source-in'; over.fillStyle = '#ffb648'; over.fillRect(0, 0, W, H); over.globalCompositeOperation = 'source-over';
+    glow.setTransform(1, 0, 0, 1, 0, 0); glow.globalAlpha = 0.62 * sat(hk * 1.5); glow.drawImage(over.canvas, 0, 0); glow.globalAlpha = 1;
+  }
+  return 6;
+}
+
+// ---- the scenes ------------------------------------------------------------------------------------------------------------
+
+/** The warlords' heave: two pushes with a breath between, as a giant climbs. */
+const heave = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : out(sat(x / 0.5)) * 0.62 + io(sat((x - 0.42) / 0.58)) * 0.38);
+
+function lords(t, G, C) {
+  const u = t - T.lords; const cam = [360, 640 - 6 * u, 1 + 0.008 * u];
+  Object.assign(G, { uTexA: tex.keep, uTexB: tex.volcano, uMix: 1, uCam: cam, uTint: [1.0, 0.56, 0.42], uSat: 1.3, uAmb: 0.22,
+    uLight: [360, 850], uLightR: 700, uLightI: 1.55 * breath(t), uLightCol: [1.0, 0.5, 0.22], uDark: [0, -1, -470 + 12 * u, 0.3], uCrack: 1 });
+  Object.assign(C, { uLightS: toScreen(cam, [360, 850]), uHaze: 0.55, uShaft: 0.75, uFarTint: [0.17, 0.03, 0.03] });
+  for (const c of [far, mid, nearRaw]) camSet(c, cam);
+  const eyes = [];
+  // (the lich king, far and tallest, the last to rise)
+  {
+    const x = (u - 2.5) / 2.3, k = heave(x), a = seg(u, 4.75, 5.5);
+    const lift = back(sat((x - 0.7) / 0.45));
+    const pose = { x: 352 + 5 * Math.sin(u * 0.5), y: lerp(2060, 1180, k), scale: 0.66, rot: 0.03 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.006 * Math.sin(u * 0.9),
+      sy: 1 + 0.006 * Math.sin(u * 1.3), parts: { head: { rot: lerp(0.42, 0, lift) + 0.02 * Math.sin(u * 0.8) },
+        staff: { rot: lerp(0.3, 0, back(sat((x - 0.6) / 0.5))) + 0.012 * Math.sin(u * 0.7 + 1) },
+        sleeve: { rot: 0.5 * io(a) + 0.015 * Math.sin(u) } } };
+    const m = drawPuppet(far, RIGS.lich, pose, t);
+    eyes.push([m, RIGS.lich, [0.2, 0.62, 1.0], seg(u, 4.55, 4.9), 3.6, far]);
+    const [fx, fy] = at(far.getTransform().inverse().multiply(m.staff), [858, 150]); const fk = seg(u, 4.4, 4.9) * breath(t * 1.4, 3);
+    const [sx, sy] = toScreen(cam, [fx, fy]); ember(sx, sy - 4 * fk, 24 * fk, [0.3, 0.7, 1.0], fk, 0.8); ember(sx, sy - 26 * fk, 12 * fk, [0.5, 0.85, 1.0], fk * 0.9, 0.6);
+  }
+  // (the demon lord, left, the first: his wings come up folded and open)
+  {
+    const x = (u - 0.35) / 1.9, k = heave(x), open = back(sat((x - 0.78) / 0.5));
+    const pose = { x: 108, y: lerp(1900, 1135, k), scale: 0.5, rot: 0.035 * Math.sin(x * 6.3) * (1 - sat(x)) - 0.01 + 0.005 * Math.sin(u * 0.8),
+      sy: 1 + 0.007 * Math.sin(u * 1.1 + 1), parts: { head: { rot: lerp(0.4, 0, back(sat((x - 0.72) / 0.4))) + 0.025 * Math.sin(u * 0.6) },
+        wingL: { rot: lerp(-0.2, 0.06, open) + 0.045 * Math.sin(u * 1.2) }, wingR: { rot: lerp(0.2, -0.06, open) - 0.045 * Math.sin(u * 1.2 + 0.4) } } };
+    const m = drawPuppet(mid, RIGS.demon, pose, t);
+    eyes.push([m, RIGS.demon, [1.0, 0.42, 0.06], seg(u, 2.05, 2.35), 6, mid]);
+  }
+  // (the minotaur, right: the axe trails him up, then swings to his shoulder)
+  {
+    const x = (u - 1.3) / 1.9, k = heave(x), sw = back(sat((x - 0.7) / 0.5));
+    const pose = { x: 620, y: lerp(1900, 1145, k), scale: 0.5, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
+      sy: 1 + 0.007 * Math.sin(u * 1.0 + 2), parts: { head: { rot: lerp(0.38, 0, back(sat((x - 0.72) / 0.4))) + 0.02 * Math.sin(u * 0.65 + 1) },
+        axe: { rot: lerp(0.75, -0.3, sw) + 0.02 * Math.sin(u * 0.9), dy: lerp(120, -40, sw) } } };
+    const m = drawPuppet(mid, RIGS.mino, pose, t);
+    eyes.push([m, RIGS.mino, [0.35, 1.0, 0.2], seg(u, 3.0, 3.3), 6, mid]);
+  }
+  for (const c of [far, mid]) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out';
+    const g = c.createLinearGradient(0, 770, 0, 1050); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.95)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }
+  for (const [m, rig, col, k, r, ctx] of eyes) {
+    const inv = ctx.getTransform().inverse(); const fl = k < 1 ? 1 + 0.8 * Math.sin(k * Math.PI) : breath(t * 1.2, r) * (0.92 + 0.0);
+    for (const e of rig.eyes) { const [x, y] = toScreen(cam, at(inv.multiply(m[rig.eyePart]), e)); ember(x, y, r * 1.5 * fl, col, k * 1.2, 1.7); ember(x, y, r * 0.5, [1, 1, 1], k * 0.8, 1.6); }
+  }
+  // (the land below them hides their feet; the keep, small on its crag; the host still passing, then halted round it)
+  far.globalAlpha = 1 - seg(u, 0, 1.2); far.fillStyle = '#000'; ground(far, 1000, 46, 9.1); far.globalAlpha = 1;
+  army(t); stage(mid); villages(mid, t, 1); vanguard(t); nearSpears(u, 1);
+  legend(mid, cam, 'One keep still stood.', 1200, 42, t, T.lords + 1.0, T.king, '#ff7a2e');
+  return 7;
+}
+
+// (the king's window in the keep's highest tower, in the keep outline's own pixels)
+const KEEP = { s: 0.8, x: 360 - 621 * 0.8, y: 150 };
+const WIN = { x: KEEP.x + 615 * 0.8, y: KEEP.y + 292 * 0.8, hw: 16, h: 62 };
+const ZK = 11.5;
+
+function king(t, G, C) {
+  const u = t - T.king;
+  // (the push in, from the whole keep to its one window)
+  const e = io(seg(u, 0.1, 2.9)), z = Math.exp(lerp(0, Math.log(ZK), e)) * (1 + 0.012 * seg(u, 2.9, 6));
+  const tx = WIN.x, ty = WIN.y - WIN.h * 0.5 + (640 - 546) / ZK; const f = (1 / z - 1 / ZK) / (1 - 1 / ZK);
+  let cam = [lerp(tx, 360, f), lerp(ty, 640, f), z];
+  // (the ravens out, the camera lets go of the window and falls back up into the night with them)
+  const fb = io(seg(u, 4.98, 5.9)); if (fb > 0) { const zz = Math.exp(lerp(Math.log(cam[2]), Math.log(1.5), fb)); cam = [lerp(cam[0], 372, fb), lerp(cam[1], 318, fb), zz]; }
+  const L = (x, y) => [WIN.x + x / ZK, WIN.y + y / ZK];   // the window's own space: the close-up's pixels, from its base's middle
+  const lit = 1;
+  const candle = L(155, -322 - 3 * Math.sin(t * 2.3));
+  Object.assign(G, { uTexA: tex.graveyard, uMix: 0, uCam: cam, uCell: 15, uLead: 0.55, uTint: [0.3, 0.5, 1.0], uSat: 1.0, uAmb: 0.2 + 0.2 * fb,
+    uStars: 0.9, uLight2: [505, 150], uLight2R: 230, uLight2I: 0.9 + 0.7 * fb, uLight2Col: [0.6, 0.76, 1.0], uLight: candle, uLightR: 44, uLightI: 1.05 * breath(t * 1.1, 5) * lit, uLightCol: [1.0, 0.72, 0.38],
+    uWin: [WIN.x, WIN.y, WIN.hw, WIN.h], uWinI: lit });
+  Object.assign(C, { uLightS: toScreen(cam, candle), uHaze: 0.5, uShaft: 0.9, uFarTint: [0.01, 0.014, 0.03] });
+  camSet(mid, cam); mid.fillStyle = '#000';
+  ground(mid, 1010, 30, 5.1); ground(mid, 1090, 22, 1.3);
+  mid.drawImage(img.keep, KEEP.x, KEEP.y, 1242 * KEEP.s, 1320 * KEEP.s);
+  // (the window is a hole in the paper; the king's shadow is on its glass)
+  mid.save(); mid.translate(WIN.x, WIN.y); mid.scale(1 / ZK, 1 / ZK);
+  mid.save(); mid.globalCompositeOperation = 'destination-out'; lancetPath(mid, WIN.hw * ZK, WIN.h * ZK); mid.fill(); mid.restore();
+  lancetPath(mid, WIN.hw * ZK, WIN.h * ZK); mid.clip();
+  // (he writes, bowed; presses the seal; straightens; throws up his hand)
+  let strip = img.kneel, n = 10, fr = 5, bob = 0;
+  if (u < 2.2) { fr = 0; bob = 1.5 * Math.sin(u * 2.1); }
+  else if (u < 2.7) { fr = [1, 2, 3, 4, 5][Math.min(4, Math.floor((u - 2.2) / 0.1))]; }
+  else if (u < 3.7) { fr = 5 + (Math.sin(u * 5.0) > 0.2 ? 1 : 0); bob = 2 * Math.sin(u * 10); }
+  else if (u < 4.35) { fr = u < 3.78 ? 6 : 7; bob = 6 * Math.sin(sat((u - 3.78) / 0.25) * Math.PI); }
+  else if (u < 4.92) { fr = [6, 5, 4, 3, 2, 1, 0][Math.min(6, Math.floor((u - 4.35) / 0.08))]; }
+  else { strip = img.cast; n = 12; fr = [1, 2, 6, 6, 7, 7][Math.min(5, Math.floor((u - 4.92) / 0.09))]; }
+  drawFrame(mid, strip, n, fr, -52, 98 + bob, 1.08);
+  // (the lectern, its candle)
+  mid.beginPath(); mid.moveTo(58, -206); mid.lineTo(190, -256); mid.lineTo(190, -230); mid.lineTo(146, -208); mid.lineTo(152, -20); mid.lineTo(190, 0); mid.lineTo(190, 40); mid.lineTo(60, 40); mid.lineTo(106, -18); mid.lineTo(112, -196); mid.lineTo(62, -186); mid.closePath(); mid.fill();
+  mid.fillRect(150, -300, 11, 60); mid.fillRect(140, -248, 31, 9);
+  mid.restore();
+  // (the letter on the lectern, pale; its seal, the only red)
+  const ls = (x, y) => toScreen(cam, L(x, y)); const zz = z / ZK;
+  if (lit > 0.3) {
+    glow.save(); glow.globalAlpha = 0.5 * sat(lit) * seg(u, 1.2, 2.2) * (1 - seg(u, 5.0, 5.4)); glow.fillStyle = '#e8d2a0'; glow.beginPath();
+    for (const [i, p] of [[66, -214], [128, -237], [134, -220], [72, -197]].entries()) { const q = ls(...p); i ? glow.lineTo(...q) : glow.moveTo(...q); }
+    glow.fill(); glow.restore();
+    const sk = seg(u, 3.72, 3.86); const [sx, sy] = ls(102, -217);
+    ember(sx, sy, 15 * zz * (1 + 0.7 * Math.sin(sk * Math.PI)), [1.0, 0.07, 0.05], sk * (1 - seg(u, 5.0, 5.4)) * 1.3, 1.25);
+  }
+  { const [fx, fy] = toScreen(cam, candle); const fk = lit * zz; ember(fx, fy, 30 * fk * breath(t * 1.3, 2), [1.0, 0.7, 0.3], lit, 0.65); ember(fx, fy + 6 * fk, 11 * fk, [1, 0.95, 0.8], lit, 0.7); }
+  // (the words, cut in the tower's dark under the window, lit as the letter is written)
+  const wk = seg(u, 1.9, 3.7), wa = 1 - seg(u, 4.95, 5.2);
+  glow.setTransform(1, 0, 0, 1, 0, 0);
+  words(glow, 'Its old king sent', 360, 1010, 42, wk * 2, 'glow', { alpha: 0.85 * wa, col: '#ffad42', space: 1.5 });
+  words(glow, 'one last plea\u2026', 360, 1064, 42, wk * 2 - 1, 'glow', { alpha: 0.85 * wa, col: '#ffad42', space: 1.5 });
+  // (the ravens burst from the window, at us)
+  mid.setTransform(1, 0, 0, 1, 0, 0);
+  const [ox, oy] = ls(-10, -380);
+  for (let i = 0; i < 17; i++) {
+    const p = (u - 4.98 - i * 0.045 - rnd(i + 3) * 0.04) / (0.8 + rnd(i) * 0.4); if (p <= 0 || p > 1.4) continue;
+    const a = -Math.PI / 2 + (rnd(i + 9) - 0.5) * 3.0; const d = 760 * Math.pow(p, 1.5);
+    ravenFront(mid, ox + Math.cos(a) * d, oy + Math.sin(a) * d * 0.8 - 90 * p, 0.2 + 3.6 * Math.pow(p, 2.0), (rnd(i + 5) - 0.5) * 0.9 + Math.cos(a) * 0.5, u * 20 + i * 2.4);
+  }
+  return 3;
+}
+
+const SCENES = [[T.flame, T.armies, flame], [T.armies, T.lords, armies], [T.lords, T.king, lords], [T.king, T.lands, king], [T.lands, T.ridge, lands], [T.ridge, T.title, ridge], [T.title, T.end + 1, title]];
+
+// (what crosses the whole frame between two scenes: a band of black with a ragged edge before and behind)
+const BANDS = [
+  { at: T.king, lead: 0.8, trail: 0.6, ang: 0.62, seed: 7, tooth: 300, n: 8, round: false },   // the lich king's cloak
+  { at: T.lands, lead: 0.42, trail: 0.4, ang: -2.5, seed: 3, tooth: 460, n: 5, round: true },   // a raven's wing
+  { at: T.lands + PANE, lead: 0.2, trail: 0.2, ang: 0.1, seed: 11, tooth: 420, n: 5, round: true },
+  { at: T.lands + 2 * PANE, lead: 0.2, trail: 0.2, ang: -0.12, seed: 13, tooth: 420, n: 5, round: true },
+  { at: T.lands + 3 * PANE, lead: 0.2, trail: 0.2, ang: 0.08, seed: 17, tooth: 420, n: 5, round: true },
+  { at: T.ridge, lead: 0.22, trail: 0.26, ang: -0.5, seed: 19, tooth: 440, n: 5, round: true },
+];
+function bands(t) {
+  for (const b of BANDS) {
+    const s1 = seg(t, b.at - b.lead, b.at), s2 = seg(t, b.at + 0.04, b.at + 0.04 + b.trail);
+    if (s1 <= 0 || s2 >= 1) continue;
+    over.setTransform(1, 0, 0, 1, 0, 0); over.globalCompositeOperation = 'source-over'; over.clearRect(0, 0, W, H);
+    sweep(over, inn(s1) * 0.3 + s1 * 0.7, b.ang, b.seed, t, b.tooth, b.n, b.round);
+    if (s2 > 0) { over.globalCompositeOperation = 'destination-out'; sweep(over, out(s2) * 0.4 + s2 * 0.6, b.ang, b.seed + 40, t, b.tooth, b.n, b.round); over.globalCompositeOperation = 'source-over'; }
+    for (const c of [mid]) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(over.canvas, 0, 0); }
+    for (const c of [glow, far]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.drawImage(over.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; }
+  }
+}
+
+function frame(t) {
+  for (const c of [far, mid, nearRaw, near, glow]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; }
+  const G = { uTime: t, uTexA: tex.keep, uTexB: tex.volcano, uMix: 0, uCam: [360, 640, 1], uRect: [-90, -150, 900, 1580], uCell: 46, uLead: 2.2,
+    uLight: [360, 900], uLightR: 400, uLightI: 1.2, uAmb: 0.2, uLightCol: [1, 0.8, 0.55], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1],
+    uReveal: [360, 640, 9000], uDark: [1, 0, 99999, 0], uCrack: 1, uSat: 1.5, uStars: 0, uTint: [1, 1, 1], uWin: [0, 0, 0, 0], uWinI: 1,
+    uRose: [0, 0, 1, 0], uRoseI: 0, uBand: [0, 0, 0, 0], uBandI: 0 };
+  const C = { uTime: t, uLightS: [360, 900], uHaze: 0.5, uShaft: 0.6, uDust: 0.55, uFarTint: [0.05, 0.012, 0.012], uSeed: Math.round(t * FPS) % 251 };
+  const sc = SCENES.find(([a, b]) => t >= a && t < b) ?? SCENES[SCENES.length - 1];
+  const blur = sc[2](t, G, C) ?? 6;
+  bands(t);
+  near.setTransform(1, 0, 0, 1, 0, 0); near.filter = `blur(${blur}px)`; near.drawImage(nearRaw.canvas, 0, 0); near.filter = 'none';
+  glx.draw(G, C, { uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas });
+  return document.getElementById('film').toDataURL('image/png');
+}
+
+async function load() {
+  const get = async (name) => { const r = await fetch(`work/${name}`); return createImageBitmap(await r.blob()); };
+  glx = makeGL(document.getElementById('film'));
+  for (const name of Object.keys(RIGS)) buildRig(RIGS[name], await get(`${name}.png`));
+  img.keep = await get('keep.png'); img.kneel = await get('king-kneel.png'); img.cast = await get('king-cast.png'); img.rise = await get('king-rise.png');
+  img.skeleton = await get('skeleton-walk.png'); img.orc = await get('orc-walk.png'); img.ship = await get('ship.png');
+  for (const land of ['keep', 'plains', 'volcano', 'snow', 'desert', 'forest', 'oasis', 'graveyard', 'warcamp', 'autumn', 'ruins']) tex[land] = glx.tex(await get(`land-${land}.jpg`), true);
+  await Promise.all([document.fonts.load("40px 'IM Fell English'"), document.fonts.load("italic 40px 'IM Fell English'"), document.fonts.load("900 40px 'Cinzel Decorative'"), document.fonts.load("700 40px 'Cinzel Decorative'")]);
+  window.FILM = { fps: FPS, total: T.end, frame, T };
+  window.ready = true;
+}
+load();
