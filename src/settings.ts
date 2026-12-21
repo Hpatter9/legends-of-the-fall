@@ -246,11 +246,14 @@ export function openSettings(at: Page | null = null): void {
   page = at;
   draw();
   $('settings').hidden = false;
+  // (FIX-UI: the fight's spell nodes stand aside: they floated over the Settings rows, `spellFan.css`)
+  document.body.classList.add('settingsUp');
 }
 
 export function closeSettings(): void {
   closePicker();
   $('settings').hidden = true;
+  document.body.classList.remove('settingsUp');
   // (CLOSE-SCREENS: closed, not kept under the page: each opening draws it afresh)
   $('settingsBody').replaceChildren();
   document.querySelector('#settings header .setBack')?.remove();

@@ -23,7 +23,9 @@
 @media (prefers-reduced-motion: reduce) { .awakeShow, .awakeShow .ring { animation: none; } .awakeShow .ring { display: none; } .awakeShow b { animation: awWord 1.8s linear 1 both; transform: none; } }
 
 /* The Rank up badge (the card it opens, `rankUpView.ts`, is a standard ornate menu: `ornateMenus.css`, section 25). Text is 12px, never bold; nothing loops. */
-.rankBadge { display: inline-block; align-self: flex-start; min-height: 36px; margin: 0; padding: 0 12px; font: 400 12px var(--display); letter-spacing: 0; color: var(--btn-ink); background: linear-gradient(var(--e9), var(--e6)); border: 2px solid var(--gold-hi); box-shadow: 0 0 0 2px var(--s0); }
+.rankBadge { display: inline-block; align-self: flex-start; min-height: 44px; margin: 0; padding: 0 12px; font: 400 12px var(--display); letter-spacing: 0; color: var(--btn-ink); background: linear-gradient(var(--e9), var(--e6)); border: 2px solid var(--gold-hi); box-shadow: 0 0 0 2px var(--s0); }
 .rankTag { display: block; margin-top: 2px; font: 400 12px var(--body); color: var(--gold-hi); }
 /* The awakened aura's layers round a menu picture (`render/auraCanvas.ts`): never caught by the pictures' own canvas rules. */
+/* (FIX-UI: on a hero's card the badge stands in the middle with the rest, not on the frame's corner) */
+.heroDetail .hhead .rankBadge { align-self: center; }
 canvas.auraLayer { filter: none !important; max-width: none !important; border-radius: 0 !important; background: transparent !important; image-rendering: pixelated; }

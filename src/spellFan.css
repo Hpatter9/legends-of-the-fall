@@ -124,3 +124,6 @@ body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack { left: 76px; }
 #spellBtn.arrive { animation: sfArrive 1.3s ease-out 1; }
 @keyframes sfArrive { 0% { transform: scale(0.2); filter: brightness(2.4) drop-shadow(0 0 18px #ffd56b); } 55% { transform: scale(1.18); filter: brightness(1.6) drop-shadow(0 0 14px #ffd56b); } 100% { transform: scale(1); filter: none; } }
 @media (prefers-reduced-motion: reduce) { #spellBtn.arrive { animation: none; } }
+
+/* FIX-UI: with Settings open mid-fight the resting spell nodes (a fixed layer above it) showed over its rows */
+body.settingsUp .sfNodes { visibility: hidden; }
