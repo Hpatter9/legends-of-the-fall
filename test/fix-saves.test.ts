@@ -157,3 +157,37 @@ test('closing the Rookery saves the run only where the storage already holds it,
   assert.ok(gacha.includes('if (runSavedHere(this.run)) saveRun(this.run);'));
   assert.ok(!/\n\s+saveRun\(this\.run\);/.test(gacha), 'no save of the run without the check');
 });
+
+test('every key the game keeps on the device is either wiped by Start over or kept on purpose', () => {
+  const { readdirSync, statSync } = require('node:fs') as typeof import('node:fs');
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const f of readdirSync(dir)) {
+      const p = `${dir}/${f}`;
+      if (statSync(p).isDirectory()) walk(p);
+      else if (p.endsWith('.ts')) files.push(p);
+    }
+  };
+  walk('src');
+  const found = new Set<string>();
+  for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/['"`]((?:legends\.|lotf[-.])[A-Za-z0-9_.-]+)['"`]/g)) found.add(m[1]);
+  // (kept through Start over, each for its reason)
+  const KEPT: Record<string, string> = {
+    'legends.settings': 'the settings stay (the row says so)',
+    'legends.sound': 'the sound switch stays',
+    'legends.updatesSeen': 'the release notes read: the device’s, not the keep’s',
+    'legends.purchases': 'what was bought is the player’s, whatever the keep',
+    'legends.fakeStore': 'the test store’s record of purchases',
+    'legends.diag': 'the device’s log of stops, for a report',
+    'legends.probe': 'written and removed at once, to see whether the storage holds',
+    'legends.ctxReloaded': 'the session’s mark of a reload after a lost graphics context',
+    'legends.assault': 'the withdrawn Assault’s database, dropped on load (`assaultGone.ts`)',
+    // (file names in comments and credits, not keys)
+    'legends.ts': 'a file name',
+  };
+  const loose = [...found].filter((k) => !WIPE_KEYS.includes(k) && !(k in KEPT)).sort();
+  assert.deepEqual(loose, [], 'a key neither wiped by Start over nor kept on purpose');
+  for (const k of Object.keys(KEPT)) assert.ok(!WIPE_KEYS.includes(k), `${k} is kept`);
+  // (and every save key is one Start over wipes and a save code carries)
+  for (const k of SAVE_KEYS) assert.ok(WIPE_KEYS.includes(k), k);
+});

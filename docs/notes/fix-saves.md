@@ -1,0 +1,142 @@
+# FIX-SAVES: saving and loading, audited
+
+Release 0.791.0 fixed Start over ([start-over-fix.md](start-over-fix.md)): the page's save as it is put away wrote the old game back. The
+owner's worry was that there were more bugs of that kind. This is the audit of everything that saves or loads, the bugs it found and
+fixed, what was checked and found sound, every key the game keeps on the device, and the ideas not acted on.
+
+## Bugs fixed
+
+Each was reproduced first, on the built page or in a test, and has a test in `test/`.
+
+1. **Load save code did nothing.** A player pasted a code from another phone, tapped Replace and reload, and came back to the keep
+   they already had. The cause was the Start over bug again: the code's keep was written, then the page's save as it is put away for
+   the reload wrote the keep still in memory over it. Now saves stop (`stopSaves`) once the code is written, as Start over stops them.
+   The old keep's notices owed and marks of what it had been shown (`SHOWN_KEYS` in `src/settings.ts`: the notices, the heroes'
+   arrivals, the war table's ranks, the quest board's stamps) are cleared too, so the loaded keep is not shown the old keep's notices.
+   `src/saveCodeView.ts`, `src/saveCode.ts` (`clearShown`); `node tools/fix-saves/load-code.mjs`.
+2. **Two tabs: the tab left behind wrote its old keep over the newer one.** With the game open in two tabs or windows of one browser,
+   whatever was earned in one was lost the next time the other saved (a wave's end, or just being put away), and a Start over made in
+   one tab was undone by the other. Each page holds the whole keep in memory and writes the whole of it. Now a page that sees another
+   page write a save (the browser's `storage` event) stops saving at once and puts up a card, "The game is open elsewhere", with one
+   button, "Load the game again", which picks up the newer keep. `src/otherTabRules.ts`, `src/otherTab.ts`;
+   `node tools/fix-saves/two-tabs.mjs`, the card at the three phones `node tools/fix-saves/shots.mjs`.
+3. **A saved run that could not lay its board left the game on "Could not start" for good.** The page lays a loaded run's board as it
+   starts. A run that read as a run but threw there (its king's relics written as something else, a land the game does not have, a
+   castle of nothing) stopped the start on every visit, with the keep safe in the storage and no way to reach it. Three things now:
+   - such runs are mended as they load (`mendRun`, `catalogueRun` in `src/sim/run.ts`: the castle a new one, the land the run's own by
+     its army, the relics only what reads as relics; a road run on a stretch that is no whole number is not carried on);
+   - the start-up tries the board first (`runLays`), and a run that still cannot lay it is treated as a damaged run: kept aside under
+     `legends.run.unreadable`, taken out of its slot once that copy is safe, and the player told once ("Your run could not be read");
+   - Continue and the three modes' own slots (quest battle, Muster, Long Road) check the same way, so a button never does nothing.
+   A damaged run was also told of again at every visit until a new run was begun; it is now told of once.
+   `node tools/fix-saves/bad-run.mjs` (run it with `ROOT=` on an older build to see "Could not start").
+4. **One bad number could cost the whole keep.** `loadMeta` took a save for a keep only if its crowns and seed were numbers and its
+   heroes a list. A number that is not one (the result of a bad sum anywhere in the game) is written to the storage as `null`, so one
+   such sum in the crowns would have had the whole keep taken for a damaged save and begun afresh (the old one kept aside, but out of
+   the game). Now a save that reads as a keep by the rest of it is mended (`mendKeep` in `src/sim/meta.ts`): crowns that are no number
+   read as none, a missing seed takes a new one, a missing list of heroes is put together from the party and the heroes with XP or
+   shards. The same for a run's gold (`mendRun`). No such bad sum was found; this is the net under one.
+5. **An old keep learnt some spells a visit late.** A save from before the castle's gates is given its Mage Tower as it loads, but the
+   tower's spells had been handed out a few lines earlier, so they arrived on the second visit, or at the first wave's end with a "new
+   spells" notice for spells the save had long had the right to. They are now learnt in the same load (`loadMeta`).
+6. **The camp offered to carry on a run never begun.** Closing the Rookery saved "the run"; with none going that is the board behind
+   the home screen, so the Battle page showed Continue for wave 1 of a run the player had not started. It now saves only a run the
+   storage already holds (`src/main.ts`). `node tools/fix-saves/phantom-run.mjs`.
+
+## Checked and found sound
+
+- **Every settle-once migration**, run twice, three times, and half-way (the keep read and saved, the page closed before the slots
+  were settled or the notes said): the Assault, the Last Stand, the Calamity, the Weekly Trial, the old tower climb, the gear, the
+  Spell Lectern, the stones' gift, the keep's map, the castle's gates, the kings, the spell tree and the passives' casts. Nothing is
+  paid twice and nothing lost. `test/fix-saves-old.test.ts` does this on:
+  - **24 real old saves**, made by those versions' own code out of the git history (0.25.0 to 0.791.0, evenly spread:
+    `node tools/fix-saves/old-saves.mjs` writes `test/fixtures/fix-saves/<version>.json`: a new keep, a keep past the starter pick with
+    some progress, the old starting five's keep, and a run at wave 1);
+  - **one keep holding everything since retired at once**, with a run left in each old slot.
+- **Missing fields, extra fields, wrong types**: `test/fix-saves-fuzz.test.ts` loads about 8,000 keeps as the page loads them (every
+  field of three keeps, at every depth, swapped for each kind of wrong value or taken away, and every field `Meta` names that the keep
+  lacks set to each wrong value): none throws, none is taken for a damaged save, each saves and loads again. `test/fix-saves-run-fuzz.test.ts`
+  does the same for about 2,000 runs (an army's, the daily's, the road's), loading each and laying its board; this is what found bug 3.
+- **A truncated or unreadable save**: kept aside under `legends.meta.unreadable` (a run's under `legends.run.unreadable`) and the
+  player told, as GUARDED-SAVES built it (`node tools/release-audit/robust.mjs --only corrupt`, `--only run`: both pass).
+- **Storage that is full, refuses or cannot be reached**: every write on the device is inside a `try` or goes through `guardedSave`;
+  a storage that cannot be reached at all is stood in for in memory (IPHONE-SAVES 2). Read through, call by call.
+- **The service worker updating mid-run** (`node tools/release-audit/sw-update.mjs`, passes): the new worker takes over without loading
+  the page again; the card is offered on the home screen only, never in a fight; its Reload goes through the page's save as it is put
+  away, and the new version reads the save the old one wrote.
+- **Every key on the device** is either wiped by Start over or kept on purpose: `test/fix-saves.test.ts` reads every `legends.*` and
+  `lotf*` name out of the source and fails on one that is neither (so a new key cannot be forgotten).
+
+<!-- RELOADS -->
+
+## Every key the game keeps, and what clears it
+
+In `localStorage` unless marked. "Code" is whether a save code carries it (`SAVE_KEYS`). "Start over" is `WIPE_KEYS`. "Load code"
+replaces a key the code holds, removes a save key it does not hold, and clears the four marks of `SHOWN_KEYS`.
+
+| Key | What it is | Code | Start over | Load code |
+| --- | --- | --- | --- | --- |
+| `legends.meta` | the keep: heroes, crowns, castle, armies, quests, everything lasting | yes | wiped | replaced |
+| `legends.run` | the run in progress (an army's, the daily's) | yes | wiped | replaced or removed |
+| `legends.questRun` | a quest battle in progress | yes | wiped | replaced or removed |
+| `legends.muster` | the Warchief's Muster in progress | yes | wiped | replaced or removed |
+| `legends.road` | the Long Road's run in progress | yes | wiped | replaced or removed |
+| `legends.roadStones` | the waystones' snapshots (the run as it stood at each) | yes | wiped | replaced or removed |
+| `legends.tips` | the tips seen | yes | wiped | replaced or removed |
+| `lotf-achievements-seen` | how many achievements the page has shown | yes | wiped | replaced or removed |
+| `lotf-army-shown` | the army the Battle page last named | yes | wiped | replaced or removed |
+| `legends.tower`, `legends.stand`, `legends.calamity`, `lotf-cal-hint` | old modes' slots and hint, read once on load, paid and emptied | yes | wiped | replaced or removed |
+| `lotf.tavern.cam` | the old tavern's camera (`sessionStorage`; on the lists, never in a code) | no | (not reached) | (not reached) |
+| `legends.notices` | notices owed to the keep, shown on the main menus | no | wiped | cleared |
+| `legends.heroStatues` | the heroes the Heroes field has shown arriving | no | wiped | cleared |
+| `legends.tableRanks` | the ranks the war table last showed | no | wiped | cleared |
+| `legends.boardStamps` | the quest board's stamps seen landing | no | wiped | cleared |
+| `legends.homeTip` | Safari's "add to home screen" tip, shown | no | wiped | kept |
+| `legends.altarHelp` | an old help mark (also emptied on load, with the Calamity's) | no | wiped | kept |
+| `legends.meta.unreadable` | a damaged keep's text, kept aside (the first only) | no | wiped | kept |
+| `legends.run.unreadable` | a damaged run's text, kept aside (the first only) | no | wiped | kept |
+| `legends.ctxResume` | where to go back to after a lost graphics context (`sessionStorage`; read and removed at each start) | no | (not reached) | kept |
+| `legends.ctxReloaded` | when the page last reloaded for a lost context (`sessionStorage`) | no | kept | kept |
+| `legends.settings` | the settings, the ruler among them (the ruler travels in a code beside the keys) | ruler only | kept | ruler set |
+| `legends.sound` | the sound switch | no | kept | kept |
+| `legends.updatesSeen` | the release notes read | no | kept | kept |
+| `legends.purchases`, `legends.fakeStore` | what was bought (the store's, and the test store's) | no | kept | kept |
+| `legends.diag` | the device's log of stops (Settings, Diagnostics) | no | kept | kept |
+| `legends.probe` | written and removed at once, to see whether the storage holds | no | kept | kept |
+| `legends.assault` (IndexedDB) | the withdrawn Assault's stored battle, dropped on load | no | kept | kept |
+
+Two entries on Start over's list reach nothing, because the keys are in `sessionStorage` and it clears `localStorage`:
+`lotf.tavern.cam` and `legends.ctxResume`. Neither matters (one is a camera, the other is read and removed at every start); they are
+left as they are.
+
+## The tools
+
+All in `tools/fix-saves/`, each against the built game (`npm run web` first; `ROOT=<folder>` for another build):
+`load-code.mjs`, `two-tabs.mjs`, `bad-run.mjs`, `phantom-run.mjs`, `shots.mjs` (the card at 393 × 852, 360 × 780 and 412 × 915, into
+`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), and `lib.mjs` (the shared start).
+
+## Found, not mine to fix
+
+- **The Rookery settles the last run's end again each time it is closed** (`src/main.ts`, the Rookery's on-close callback calls
+  `settleRun(..., { won: false })`). With an ended army run in memory, every close adds a "sat out" run to each hero not in it (three
+  visits and every other hero is Rested), counts the Informant's runs down and ends a hunt again. Seen on the built page. Told to the
+  director for FIX-RUNS.
+
+## Suggestions not acted on
+
+- **A way back for a save kept aside.** A damaged keep is kept under `legends.meta.unreadable` and never looked at again. Two small
+  things would make that copy worth having: try it again at start-up (bug 4's mending means some that were refused would now read) and
+  offer "Restore the old keep"; and a "Copy the damaged save" button on the card, so a player can send it.
+- **A save code from the "Could not start" screen.** If the start ever fails, the keep is out of reach. That screen could offer Copy
+  save code and Start over, which need nothing of the game to have started.
+- **Slots emptied after the pay is safe.** The old modes' slots (`legends.stand`, `legends.calamity`, `legends.tower`) are emptied
+  first and the keep saved after. With the storage full, a page closed in between would lose that one-time pay. Saving the keep first
+  and emptying the slot on success would close it; it needs an old slot and a full storage together, so it was left.
+- **A version stamp in the save.** The loader works out what to settle from the shape of the save. A `v` written with each save would
+  let a future migration say exactly which saves it is for, and let an older version of the game (a tab left open, an old installed
+  app) refuse to write over a newer save.
+- **One reader for the last unchecked fields.** Nineteen fields of the keep pass through `loadMeta` as they are (`purchases`,
+  `clearHeroes`, `sparring`, `recalled`, `entrances`, `films`, `gatesNote`, `relicOwed`, `studyNext`, `lecternPaid` and nine flags).
+  None has ever changed type, so no save can hold a wrong one today; a reader for each would keep that true if one ever does.
+- **The other tab's small keys.** A tab that has stopped saving still writes its notices and tips. Routing those through
+  `guardedSave` would make "stopped" complete.

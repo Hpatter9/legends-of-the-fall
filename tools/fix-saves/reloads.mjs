@@ -295,8 +295,8 @@ async function relay(page) {
 
 /** Fight! (a wave to be lost: the party's lives gone and its heroes at a touch of death, set as the fight begins, so it is the same fight
  *  every time). */
-async function fight(page, lose = false) {
-  const r = await page.evaluate((lose) => {
+async function fight(page, lose = false, help = false) {
+  const r = await page.evaluate(([lose, help]) => {
     const g = window.__game;
     document.getElementById('bossCard')?.click();
     document.getElementById('fight').click();
@@ -304,12 +304,14 @@ async function fight(page, lose = false) {
     if (lose) {
       if (g.b.lives) g.b.lives.left = 0;
       for (const u of g.b.units) {
-        if (u.side === 'hero') u.hp = 1;
+        if (u.side === 'hero') { u.hp = 1; u.power = 1e-6; }
         else u.power = 1e5;
       }
     }
+    // (a last boss too strong for this warband: its band at a touch of death as the fight begins, the same every time)
+    if (help) for (const u of g.b.units) if (u.side === 'foe') u.hp = 1;
     return '';
-  }, lose);
+  }, [lose, help]);
   if (r) throw new Error(r);
 }
 
@@ -451,8 +453,14 @@ async function play(mode, path, moment, kind, o) {
         const fd = fieldDiff(first, laid);
         if (fd.length) fails.push(`the wave fought again after the reload is not laid out as the wave that was begun (before -> after): ${fd.slice(0, 8).join('; ')}`);
       }
-      await fight(page, end === 'lost');
+      await fight(page, end === 'lost', end === 'cleared' || !!o.help);
       let r = await page.evaluate(() => window.__fs.until('mid', 4000));
+      // (a film over the fight's start, a boss's or a land's, holds its clock: skipped by its own Skip, as a player may)
+      for (let i = 0; i < 12 && r.phase === 'fight' && r.bt === 0; i++) {
+        await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => window.__fs.vis(b) && /^skip/i.test((b.textContent ?? '').trim())).forEach((b) => b.click()));
+        await page.waitForTimeout(700);
+        r = await page.evaluate(() => window.__fs.until('mid', 4000));
+      }
       if (tries === 0 && r.ok && (await maybe(tag(end === 'won' ? 'fight' : `${end}Fight`), 'waveStart')) === 'again') continue;
       r = await page.evaluate(() => window.__fs.until('ended'));
       if (!r.ok) throw new Error(`the fight did not end: ${JSON.stringify(r)}`);
@@ -640,11 +648,14 @@ const EXTRAS = {
     await page.evaluate(() => window.__game.home.go(window.__game.home.hooks.onDaily));
     await page.waitForTimeout(600);
     const words = await page.evaluate(() => document.getElementById('dailyCard')?.textContent ?? '');
-    const warned = /lose|leave|in progress|abandon|give up/i.test(words);
+    // (a word of the run that would go: its name, or any talk of a run in progress, as the armies' "Leave <run>?" second tap gives)
+    const warned = /orc warband|run in progress|leave .{0,40}\?|lose the run/i.test(words);
     await page.evaluate(() => [...document.querySelectorAll('#dailyCard button')].find((b) => /fight/i.test(b.textContent ?? ''))?.click());
     await page.waitForTimeout(600);
     const asked = await page.evaluate(() => window.__fs.cards());
     const now = runFace(parse((await store(page))['legends.run']));
+    if (VERBOSE) console.log('    daily over army:', { warned, asked, now, words: words.slice(0, 200) });
+    if (now?.kind !== 'daily' && !asked.length) fails.push(`the daily did not begin (${JSON.stringify(now)})`);
     if (now?.kind === 'daily' && !warned && !asked.length) fails.push(`the daily's Fight! replaced the army run in progress (${JSON.stringify(left)}) without a word: legends.run now holds the daily, and no card asked`);
     if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
     await context.close();
@@ -659,17 +670,21 @@ const EXTRAS = {
     await page.evaluate(() => window.__fs.until('settled'));
     await onward(page);
     // (loaded again, as a player who comes back later: the ended run is still what the page holds)
+    if (VERBOSE) console.log('    rookery before the reload:', JSON.stringify(await at(page)), JSON.stringify(runFace(parse((await store(page))['legends.run']))));
     await bounce(page, 'reload');
+    if (VERBOSE) console.log('    rookery after the reload:', JSON.stringify(runFace(await memRun(page))), JSON.stringify(runFace(parse((await store(page))['legends.run']))));
     const m0 = parse((await store(page))['legends.meta']);
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => window.__game.home.hooks.onRecruit());
       await page.waitForTimeout(700);
+      if (VERBOSE) console.log('    rookery open:', await page.evaluate(() => !document.getElementById('gacha').hidden), await page.evaluate(() => window.__fs.cards()));
       await page.evaluate(() => document.getElementById('gachaClose').click());
       await page.waitForTimeout(500);
     }
     await page.evaluate(() => window.__fs.hide(true));
     const m1 = parse((await store(page))['legends.meta']);
     const d = diff(m0, m1);
+    if (VERBOSE) console.log('    rookery:', JSON.stringify(await page.evaluate(() => ({ over: window.__game.run.over, kind: window.__game.run.mode?.kind, roster: window.__game.run.roster.length, rest: window.__game.meta.rest ?? null, gacha: !!document.getElementById('gacha') }))), JSON.stringify(m0.rest ?? null));
     if (d.length) fails.push(`opening and closing the Rookery three times, with no pull and no fight, changed the keep: ${d.slice(0, 12).join('; ')}`);
     if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
     await context.close();
