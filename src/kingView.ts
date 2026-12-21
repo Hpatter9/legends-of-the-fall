@@ -402,7 +402,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
     const level = kingLevel(m);
     const later = level >= FREE_RESPEC_BELOW ? RESET_TIMES * RESPEC_CROWNS * level : 0;
-    const ask = cost ? `Take back all points for ${commas(cost)} crowns?` : later ? `Take back all points? The next costs ${commas(later)} crowns` : 'Take back all points? Tap again';
+    const ask = cost ? `Take back all points for ${count(cost, 'crown')}?` : later ? `Take back all points? The next costs ${count(later, 'crown')}` : 'Take back all points? Tap again';
     twoTap(b, ask, () => act(() => respec(host.meta(), s.id, host.week())));
     foot.append(el('span', 'kgSpent', `${spent} point${spent === 1 ? '' : 's'} spent`), b);
   }
