@@ -35,6 +35,9 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--s0); }
+  /* TEXT-SCALE: a browser's own text scaling (Android's font size, an iPhone turned on its side) swells some blocks of words and not others; the
+     cards are laid out to the pixel, so the words keep the size they were drawn at (the app does the same: MainActivity's text zoom) */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
   /* the game is a phone-width column: on a wide desktop window it stays centred with the dark backdrop either side
      (the transform makes the column the box that the fixed layers fill) */
