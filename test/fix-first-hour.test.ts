@@ -4,7 +4,9 @@
 // writes for the page is in the service worker's list.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+// @ts-expect-error: a plain Node module of the tool's, with no types
+import { listFaults, NOT_KEPT } from '../tools/fix-first-hour/list.mjs';
 import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
 import { aimPlace, currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
@@ -161,5 +163,32 @@ describe('FIX-FIRST-HOUR: the first spell\'s ring', () => {
     assert.ok(at.y >= high.y + high.h || at.y + size.h <= high.y, `the card at ${at.y} is off the foes at ${high.y}`);
     assert.ok(at.y + size.h <= 660, 'and above the fight\'s controls');
     assert.deepEqual(aimPlace(size, view, controls, 8, { x: 10, y: 300, w: 80, h: 40 }), aimPlace(size, view, controls), 'fighters in the board\'s middle leave it where it stood');
+  });
+});
+
+describe('FIX-FIRST-HOUR: playing offline', () => {
+  const build = readFileSync('build.mjs', 'utf8');
+  it('the build holds the service worker\'s list to the files it wrote, and fails on one left out', () => {
+    assert.match(build, /const faults = listFaults\(out\);/);
+    assert.match(build, /process\.exitCode = 1;/);
+  });
+  it('only the worker, the source map, the policy pages and the rulers\' own cuts of the ending are never kept', () => {
+    const kept = (f: string) => !NOT_KEPT.some((re: RegExp) => re.test(f));
+    for (const f of ['sw.js', 'game.js.map', 'privacy.html', 'terms.html', 'films/ending/the-ending-rose_duchess.mp4']) assert.ok(!kept(f), f);
+    for (const f of ['game.js', 'index.html', 'films/the-ending.mp4', 'films/intro.mp4', 'audio/camp.opus', 'ravens/raven-fly.webp', 'art/units/knight-ABCDEFGH.webp']) assert.ok(kept(f), f);
+  });
+  it('the built game, when there is one: every file written for the page is listed, every listed file written', { skip: !existsSync('out/web/sw.js') }, () => {
+    const f = listFaults('out/web');
+    assert.deepEqual(f.unlisted, [], 'written and not listed');
+    assert.deepEqual(f.missing, [], 'listed and not written');
+    assert.deepEqual(f.twice, []);
+    assert.ok(f.listed > 1000);
+  });
+  it('a new version\'s worker keeps the version before\'s files while its page may still be on show', () => {
+    const sw = build.slice(build.indexOf('const writeServiceWorker'));
+    assert.match(sw, /addEventListener\('activate', \(e\) => \{ e\.waitUntil\(pages\(\)\.then\(\(ps\) => \(ps\.length \? undefined : drop\(\)\)\)\)/, 'nothing is cleared at once while a page is open');
+    assert.match(sw, /if \(e\.request\.mode === 'navigate'\) e\.waitUntil\(old\(\)\.then\(\(ks\) => \(ks\.length \? tidy\(\) : undefined\)\)\);/, 'cleared once a page has been opened under the new worker');
+    assert.match(sw, /self\.navigator\.onLine !== false \? drop\(\)/, 'and never with no connection');
+    assert.match(sw, /return r\.ok \? r : fromCache\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from the kept cache');
   });
 });

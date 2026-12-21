@@ -8,6 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { losslessWebp } from './tools/play-size/webpLossless.mjs';
+import { listFaults } from './tools/fix-first-hour/list.mjs';
 
 const serve = process.argv.includes('--serve');
 // (`--board 7x9` builds with the old board size, to compare against the usual one)
@@ -580,5 +581,14 @@ if (serve) {
   console.log(`Serving ${out} at http://localhost:${port}`);
 } else {
   await esbuild.build(options);
+  // (FIX-FIRST-HOUR: the build holds its own list to what it wrote: a file put in the folder for the page and left out of the service
+  //  worker's FILES would break the game offline the day the page asked for it, and a listed file not written fails the worker's whole
+  //  install. `tools/fix-first-hour/list.mjs` says which files are never kept, and why)
+  const faults = listFaults(out);
+  for (const [what, list] of [['written for the page but not in the service worker\'s FILES', faults.unlisted], ['in FILES but not written', faults.missing], ['in FILES twice', faults.twice]])
+    if (list.length) {
+      console.error(`The game would not play offline: ${list.length} ${what}:\n  ${list.slice(0, 30).join('\n  ')}`);
+      process.exitCode = 1;
+    }
   console.log(`Built ${out} (version ${version}${storeArg ? `, for the ${storeArg} store` : ''})`);
 }

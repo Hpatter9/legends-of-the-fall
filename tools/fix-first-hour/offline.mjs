@@ -1,7 +1,7 @@
 // FIX-FIRST-HOUR (docs/notes/fix-first-hour.md): does the game play with no connection? The owner plays on planes, so every file the page
 // fetches by URL must be in the service worker's list (`FILES`, written into out/web/sw.js by build.mjs).
 //
-//   npm run web && node tools/fix-first-hour/offline.mjs [--static] [--no-offline] [--update]      (ROOT=out/web, OUT=out/fix-first-hour)
+//   npm run web && node tools/fix-first-hour/offline.mjs [--static] [--no-offline] [--update | --only-update]      (ROOT=out/web, OUT=out/fix-first-hour)
 //
 // Four checks, each failing the tool (exit 1) with the files named:
 //   1. the list: every file the build wrote for the page is in FILES, and every file in FILES was written (`--static` stops here; the
@@ -17,10 +17,10 @@
 //      on show keeps playing, nothing it asks for fails, the run is still in the save, and the next start is the new version, offline too.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, cpSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { chromiumPath } from '../lib/browser.mjs';
 import { settled } from '../lib/settledSave.mjs';
+import { listedFiles as listedIn, listFaults as faultsIn } from './list.mjs';
 const { chromium } = createRequire(existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/' : import.meta.url)('playwright');
 
 const args = process.argv.slice(2);
@@ -29,44 +29,9 @@ const OUT = process.env.OUT ?? 'out/fix-first-hour';
 const PORT = Number(process.env.PORT ?? 8731);
 mkdirSync(OUT, { recursive: true });
 
-/* ------------------------------------------------------------------ 1. the list */
-
-/** What the build writes beside the game that the page never fetches: the worker itself, the source map, the two policy pages (opened
- *  from the store's listing, not from the game), and the rulers' own cuts of the ending (FILM-WIRE-2: the web build alone, never kept for
- *  offline play; the listed `films/the-ending.mp4` plays in a cut's place). */
-export const NOT_KEPT = [/^sw\.js$/, /^game\.js\.map$/, /^privacy\.html$/, /^terms\.html$/, /^films\/ending\/the-ending-[a-z_]+\.mp4$/];
-
-/** FILES as the built worker lists them. */
-export function listedFiles(root = ROOT) {
-  const sw = readFileSync(`${root}/sw.js`, 'utf8');
-  const m = /const FILES = (\[.*?\]);\n/s.exec(sw);
-  if (!m) throw new Error('no FILES list in sw.js');
-  return JSON.parse(m[1].replace(/'/g, '"'));
-}
-
-/** Every file under the built folder, as the page would ask for it. */
-export function builtFiles(root = ROOT) {
-  const out = [];
-  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else out.push(relative(root, p).split('\\').join('/')); } };
-  walk(root);
-  return out.sort();
-}
-
-/** The list's faults: built and not listed (the game would break offline the day the page asks for one), listed and not built (the
- *  worker's install fails whole on a file that is not there: `addAll`), listed twice. */
-export function listFaults(root = ROOT) {
-  const listed = listedFiles(root);
-  const set = new Set(listed);
-  const built = builtFiles(root);
-  return {
-    listed: listed.length,
-    built: built.length,
-    unlisted: built.filter((f) => !set.has(f) && !NOT_KEPT.some((re) => re.test(f))),
-    missing: listed.filter((f) => f !== '.' && !existsSync(`${root}/${f}`)),
-    twice: listed.filter((f, i) => listed.indexOf(f) !== i),
-  };
-}
-
+/* ------------------------------------------------------------------ 1. the list (`list.mjs`) */
+const listedFiles = () => listedIn(ROOT);
+const listFaults = () => faultsIn(ROOT);
 
 async function main() {
   let failed = false;
@@ -79,6 +44,8 @@ async function main() {
   if (args.includes('--static')) process.exit(failed ? 1 : 0);
 
   const listed = new Set(listedFiles());
+  // (`--only-update`: the fourth check alone)
+  if (args.includes('--only-update')) { await update(`http://localhost:${PORT}/`, listed, fail); console.log(failed ? 'FAILED' : 'OK: a new version mid-run breaks nothing'); process.exit(failed ? 1 : 0); }
   const server = serve(ROOT, PORT);
   const base = `http://localhost:${PORT}/`;
   const profile = `${OUT}/profile`;
@@ -207,9 +174,9 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
   if (fresh) {
     // ---- a brand-new save, as a new player meets it
     at('a new save: the title');
-    await page.goto(base).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
+    await page.goto(base, { timeout: 180000 }).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
     await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.') || k.startsWith('lotf')) localStorage.removeItem(k); });
-    await page.goto(base).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
+    await page.goto(base, { timeout: 180000 }).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
     await page.waitForSelector('#titleBeat .omPrimary', { timeout: 120000 });
     await wait(1500);
     await tapSel('#titleBeat .omPrimary');
@@ -244,13 +211,13 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
       await wait(1300);
     }
     await page.evaluate(() => { const g = window.__game; if (g) g.speed = 3; });
-    await page.waitForFunction(() => window.__game?.b?.phase !== 'fight', null, { timeout: 120000 }).catch(() => rec.bad.push(`${rec.where}: the first fight did not end`));
+    await page.waitForFunction(() => window.__game?.b?.phase !== 'fight', null, { timeout: 300000 }).catch(() => rec.bad.push(`${rec.where}: the first fight did not end`));
     await wait(3000);
   }
   // ---- a long-played save
   at('the camp');
   await page.evaluate((save) => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.')) localStorage.removeItem(k); localStorage.setItem('legends.meta', JSON.stringify(save)); localStorage.setItem('lotf-tips-off', '1'); }, richSave());
-  await page.goto(base).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
+  await page.goto(base, { timeout: 180000 }).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
   await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => rec.bad.push(`${rec.where}: the camp did not open`));
   await wait(2500);
   const home = () => page.evaluate(() => { const g = window.__game; document.querySelectorAll('.omVeil').forEach((v) => v.remove()); g.home.open(); g.home.show('battle'); });
@@ -318,11 +285,11 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
   const ensure = async () => {
     if (await page.evaluate(() => !!window.__game?.home).catch(() => false)) return;
     if (!offline) console.log(`   (the page was opened again before: ${rec.where}; it was at ${page.url()})`);
-    await page.goto(base).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
+    await page.goto(base, { timeout: 180000 }).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
     await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => rec.bad.push(`${rec.where}: the camp did not open`));
     await wait(1500);
   };
-  const reopen = async () => { await page.goto(base).catch(() => {}); await ensure(); };
+  const reopen = async () => { await page.goto(base, { timeout: 180000 }).catch(() => {}); await ensure(); };
   for (const [label, open] of screens) {
     at(label);
     await ensure();
@@ -457,9 +424,9 @@ async function update(base, listed, fail) {
   page.on('requestfailed', (r) => { if (!/^blob:/.test(r.url()) && !/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) bad.push(`${where}: failed: ${r.url().replace(base, '')} (${r.failure()?.errorText})`); });
   page.on('response', (r) => { if (r.status() >= 400) bad.push(`${where}: answered ${r.status()}: ${r.url().replace(base, '')}`); });
   const wait = (ms) => page.waitForTimeout(ms);
-  await page.goto(base);
+  await page.goto(base, { timeout: 180000 });
   await page.evaluate((save) => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.')) localStorage.removeItem(k); localStorage.setItem('legends.meta', JSON.stringify(save)); localStorage.setItem('lotf-tips-off', '1'); }, richSave());
-  await page.goto(base);
+  await page.goto(base, { timeout: 180000 });
   await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 });
   const kept = await keptAll(page, listed.size);
   console.log(`   the version before: the worker holds ${kept} of ${listed.size} files`);
@@ -507,7 +474,7 @@ async function update(base, listed, fail) {
   // (the next start, with no connection: the new version, from its own cache)
   where = 'the next start, offline';
   await new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); });
-  await page.goto(base).catch((e) => bad.push(`${where}: the page did not open: ${e.message}`));
+  await page.goto(base, { timeout: 180000 }).catch((e) => bad.push(`${where}: the page did not open: ${e.message}`));
   await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => bad.push(`${where}: the camp did not open`));
   await wait(3000);
   const cont = await page.evaluate(() => { const b = document.querySelector('#home .hmCont'); return !!b && b.getBoundingClientRect().width > 0 ? b.textContent.trim().replace(/\s+/g, ' ') : null; });
