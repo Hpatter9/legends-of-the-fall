@@ -7,14 +7,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ultimateOf } from '../src/sim/abilities';
-import { ARMIES } from '../src/sim/armies';
-import { addUnit, startBattle, type Boost, type Unit } from '../src/sim/battle';
-import { ROOM_BUILDINGS, settleWorks, siteNextCost, siteTop, startSite } from '../src/sim/castle';
+import { ARMIES, armyXpShare } from '../src/sim/armies';
+import { autoDeploy, autoRound } from '../src/sim/autoplay';
+import { addUnit, fight, playOut, startBattle, stepBattle, type Boost, type Unit } from '../src/sim/battle';
+import { liveXp, paidXp, restedFor } from '../src/sim/fightPay';
+import { TIERS } from '../src/sim/tiers';
+import { liveOf } from '../src/heroLiveRules';
+import { maxLevel, ROOM_BUILDINGS, settleWorks, siteNextCost, siteTop, startSite } from '../src/sim/castle';
 import { claimSet, claimSets, HALL, HALL_CAP, HALL_RANK_MAX, HALL_STATS, hallBonus, hallLine, isRested, RESTED_RUNS, RESTED_XP, restedOf, restedXp, SET_TRAITS, setOf, setProgress, setTarget, withoutHall, type HallStat } from '../src/sim/hall';
 import { chooseKing, settleKings } from '../src/sim/kingsOwned';
-import { CALLINGS, callingOf, LEGACY, legacyBoost, legacySnapshot, mentoredXp, perkFor, perkLine, PERKS, retire, retired, seats, whyNotRetire } from '../src/sim/legacy';
+import { CALLINGS, callingOf, LEGACY, legacyBoost, mentoredXp, perkFor, perkLine, PERKS, recall, retire, retired, seats, takeLegacy, whyNotRetire } from '../src/sim/legacy';
 import { HERO_KINDS_OF_CALLING } from '../src/sim/legacyData';
-import { gainXp, levelOfKind, xpFor } from '../src/sim/levels';
+import { fightXp, gainXp, levelOfKind, xpFor } from '../src/sim/levels';
 import { heroRank, loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { settleRun, startDaily } from '../src/sim/modes';
 import { isMythicQuest, MYTHIC_QUESTS } from '../src/sim/mythicQuests';
@@ -52,14 +56,8 @@ const nm = (k: string): string => UNITS[k]?.name ?? k;
 function pageBoost(m: Meta, run: Run, h: Owned): Boost {
   return legacyBoost(run.legacy, h.kind, boostOf(h, heroRank(m, h.kind), levelOfKind(m, h.kind), runKitStats(m, run, h.kind, heroStats)));
 }
-/** As the page does when a run starts: an army run keeps the mentors' perks for its party. */
-function begin(m: Meta, run: Run): Run {
-  if (run.mode?.kind === 'army' && !run.legacy) {
-    const snap = legacySnapshot(m, m.party);
-    if (Object.keys(snap).length) run.legacy = snap;
-  }
-  return run;
-}
+/** As the page does when a run starts (`startRun`): every run keeps the mentors' perks, by the sim's own `takeLegacy`. */
+const begin = (m: Meta, run: Run): Run => takeLegacy(m, run);
 /** A fighter of a run's own next fight, made from the page's boost. */
 const fighter = (m: Meta, run: Run, h: Owned, boost = pageBoost(m, run, h)): Unit => addUnit(startStage(run), h.kind, 0, 0, boost, h.id);
 
@@ -132,7 +130,7 @@ test('the Mentors’ Lodge: each level costs its price once, and gives one more 
   assert.equal(m.crowns, 0);
 });
 
-test('every mentor’s perk, at each of its three bands, gives an apprentice in an army run what its line says', () => {
+test('every mentor’s perk, at each of its three bands, gives an apprentice what its line says, in an army run, the Daily, the Long Road and a quest battle', () => {
   let seen = 0;
   for (const [mentor, perk] of Object.entries(PERKS)) {
     const calling = callingOf(mentor);
@@ -149,40 +147,51 @@ test('every mentor’s perk, at each of its three bands, gives an apprentice in 
       const p = perkFor(m, pupil)!;
       const said = share(perkLine(p.perk, p.value));
       assert.ok(near(said, perk.steps[band]), `${mentor} at ${level}: the line says ${said}`);
-      assert.match(perkLine(p.perk, p.value), /army/, 'the line says where it counts');
-      const run = begin(m, armyRun(7, ARMIES[0].id, m.party, m.castle));
-      const b = startBattle(1, []);
-      const h: Owned = { id: 1, kind: pupil, grade: 1 };
-      const plain = addUnit(b, pupil, 0, 0, boostOf(h, heroRank(m, pupil), levelOfKind(m, pupil), heroStats(m, pupil)));
-      const taught = addUnit(b, pupil, 1, 0, pageBoost(m, run, h));
-      const where = `${mentor} (${perk.name}) at ${level} on ${pupil}`;
-      if (perk.kind === 'atk') assert.ok(near((taught.power ?? 1) / (plain.power ?? 1), 1 + said), `${where}: attack x${(taught.power ?? 1) / (plain.power ?? 1)}`);
-      else assert.equal(taught.power, plain.power, `${where}: no attack`);
-      if (perk.kind === 'hp') assert.ok(Math.abs(taught.maxHp - plain.maxHp * (1 + said)) <= 1 && taught.maxHp > plain.maxHp, `${where}: health ${plain.maxHp} to ${taught.maxHp}`);
-      else assert.equal(taught.maxHp, plain.maxHp, `${where}: no health`);
-      if (perk.kind === 'shield') assert.equal(taught.shield?.hp, Math.round(taught.maxHp * said), `${where}: a shield of ${said} of its health`);
-      else assert.equal(taught.shield, undefined, `${where}: no shield`);
-      // (and only an apprentice: a hero of another calling in the same run is as it was)
-      const o: Owned = { id: 2, kind: other, grade: 1 };
-      assert.deepEqual(pageBoost(m, run, o), boostOf(o, heroRank(m, other), levelOfKind(m, other), heroStats(m, other)), `${where}: ${other} is no apprentice`);
+      assert.doesNotMatch(perkLine(p.perk, p.value), /army|daily|road|quest/i, 'the line names no place: it counts in every run');
+      // (the same fighter in each kind of run: the first band in all four, the other bands in an army's, to keep the test short)
+      const modes = band === 0 ? runsOf(m) : { army: begin(m, armyRun(7, ARMIES[0].id, m.party, m.castle)) };
+      for (const [mode, run] of Object.entries(modes)) {
+        const b = startBattle(1, []);
+        const h: Owned = { id: 1, kind: pupil, grade: 1 };
+        const plain = addUnit(b, pupil, 0, 0, boostOf(h, heroRank(m, pupil), levelOfKind(m, pupil), heroStats(m, pupil)));
+        const taught = addUnit(b, pupil, 1, 0, pageBoost(m, run, h));
+        const where = `${mode}: ${mentor} (${perk.name}) at ${level} on ${pupil}`;
+        if (perk.kind === 'atk') assert.ok(near((taught.power ?? 1) / (plain.power ?? 1), 1 + said), `${where}: attack x${(taught.power ?? 1) / (plain.power ?? 1)}`);
+        else assert.equal(taught.power, plain.power, `${where}: no attack`);
+        if (perk.kind === 'hp') assert.ok(Math.abs(taught.maxHp - plain.maxHp * (1 + said)) <= 1 && taught.maxHp > plain.maxHp, `${where}: health ${plain.maxHp} to ${taught.maxHp}`);
+        else assert.equal(taught.maxHp, plain.maxHp, `${where}: no health`);
+        if (perk.kind === 'shield') assert.equal(taught.shield?.hp, Math.round(taught.maxHp * said), `${where}: a shield of ${said} of its health`);
+        else assert.equal(taught.shield, undefined, `${where}: no shield`);
+        // (and only an apprentice: a hero of another calling in the same run is as it was)
+        const o: Owned = { id: 2, kind: other, grade: 1 };
+        assert.deepEqual(pageBoost(m, run, o), boostOf(o, heroRank(m, other), levelOfKind(m, other), heroStats(m, other)), `${where}: ${other} is no apprentice`);
+      }
       seen++;
     });
   }
   assert.equal(seen, ALL_HEROES.length * LEGACY.BANDS.length, 'every hero, every band');
 });
 
-test('a mentor’s perk is an army run’s: the page keeps it for no other run, as its line says', () => {
-  // (the rule as it stands, docs/notes/depth-design.md 8: "where talents count (armies), not in the daily". Should the owner carry it to
-  // the other modes, this fails, and `perkLine` should then lose its "in army runs")
-  assert.match(MAIN, /if \(run\.mode\?\.kind === 'army' && !run\.legacy\) \{\s*const snap = legacySnapshot\(this\.meta, this\.meta\.party\);/);
+test('a mentor’s perk is every run’s: the page takes it for each run it starts, whatever the mode, and a run keeps the one it began with', () => {
+  // (FIX-PAID 2, the owner's call: it was an army run's alone. The page's one place a run begins asks the sim, with no mode in the way)
+  assert.match(MAIN, /\n    takeLegacy\(this\.meta, run\);\n    this\.run = run;/);
+  assert.doesNotMatch(MAIN, /legacySnapshot/);
   const m = startedMeta(33);
   m.castle.hall = 1;
   m.xp.knight = xpFor(100);
   m.party = [...HEROES];
   assert.ok(retire(m, 'knight', T));
   const runs = runsOf(m);
-  assert.ok(runs.army.legacy?.samurai, 'the army run has the samurai’s perk');
-  for (const mode of ['daily', 'road', 'quest']) assert.equal(runs[mode].legacy, undefined, `${mode}: none`);
+  for (const mode of ['army', 'daily', 'road', 'quest']) assert.deepEqual(runs[mode].legacy?.samurai, { [PERKS.knight.kind]: PERKS.knight.steps[2] }, `${mode}: the samurai has the knight’s perk at its top band`);
+  // (a hero of a quest battle's cast or a run's pool that is not in the party has it too)
+  m.party = m.party.filter((k) => k !== 'samurai');
+  const run = takeLegacy(m, { pool: ['samurai'] } as { pool: string[]; legacy?: Run['legacy'] });
+  assert.ok(run.legacy?.samurai, 'a hero the run can field, outside the party');
+  // (the mentor recalled mid-run: the run keeps what it began with, so its fights replay; the next run has none)
+  const before = JSON.stringify(runs.road.legacy);
+  assert.ok(recall(m, callingOf('knight')!, T));
+  assert.equal(JSON.stringify(takeLegacy(m, runs.road).legacy), before, 'a run taken up again keeps its snapshot');
+  assert.equal(takeLegacy(m, armyRun(12, ARMIES[0].id, m.party, m.castle)).legacy, undefined, 'a new run after the recall has none');
 });
 
 test('an apprentice’s +50% XP arrives while it is below half its mentor’s level, and stops there', () => {
@@ -201,8 +210,8 @@ test('an apprentice’s +50% XP arrives while it is below half its mentor’s le
   assert.equal(paid('samurai', 39), 100 * (1 + LEGACY.CATCH_UP), 'the last level below half of 80');
   assert.equal(paid('samurai', 40), 100, 'at half the mentor’s level it stops');
   assert.equal(paid('cleric', 1), 100, 'another calling is no apprentice');
-  // (the page lays it on every mode's fight XP, before the rest: one line, read here so a change to it is seen)
-  assert.match(MAIN, /mentoredXp\(this\.meta, \{ \.\.\.splitGuestXp\(run, gains\)\.lasting, \.\.\.bench \}\)/);
+  // (the page pays the sim's own sum, `paidXp`, which lays this on every mode's fight XP before the rest: held, with the page's two
+  // lines, by the XP test below)
 });
 
 // ------------------------------------------------------------------------------------------------------------ the Hall of Heroes
@@ -421,10 +430,89 @@ test('a rested hero’s +50% XP arrives in every fight of its next army run, the
   // (why the page asks first: the save asked after the settle of a run's last fight knows of no rest)
   assert.deepEqual(playRun(m, ['archer'], 73, { old: true }), { archer: 100 });
   // (the page's order: who came rested, then the settle, then the XP with that answer)
-  const asked = MAIN.indexOf('const cameRested = run.mode?.kind === \'army\' ? restedOf(this.meta,');
+  const asked = MAIN.indexOf('const cameRested = restedFor(this.meta, run);');
   const settled = MAIN.indexOf('const earned = settleRun(this.meta, run, settled);');
-  const paid = MAIN.indexOf('restedXp(this.meta, x, cameRested)');
+  const paid = MAIN.indexOf('paidXp(this.meta, run, b, cameRested)');
   assert.ok(asked > 0 && asked < settled && settled < paid, 'asked before the settle, paid after it');
+});
+
+// ------------------------------------------------------------------------------------------------------------ the XP a fight pays
+
+test('the live stats’ "XP from this fight so far" is what the fight pays: the Library’s, the tier’s, a mentor’s and the rested share in it, in every kind of run', () => {
+  // (FIX-PAID 2: it was `fightXp(b)` bare, "before bonuses": lower than what was paid with a Library, on a harder tier, under a mentor
+  // or rested. The page's two places now ask the sim's one sum)
+  assert.match(MAIN, /xpOf: \(u\) => liveXp\(this\.meta, this\.run, this\.b, u\),/);
+  assert.match(MAIN, /const xpPay = paidXp\(this\.meta, run, b, cameRested\);/);
+  assert.match(MAIN, /const ups = gainXp\(this\.meta, xpPay\.lasting\);/);
+  assert.doesNotMatch(MAIN, /fightXp\(/, 'the page multiplies no XP of its own');
+  let cases = 0;
+  const seen = { library: 0, tier: 0, mentor: 0, rested: 0 };
+  for (const library of [0, maxLevel('library')]) {
+    for (const tier of TIERS.map((_, i) => i)) {
+      const m = startedMeta(91);
+      m.castle.library = library;
+      m.castle.hall = 1;
+      for (const k of HEROES) m.xp[k] = xpFor(20);
+      // (a mentor of the knight's calling at 100: its apprentices at 20 are below half its level, +50%; the wizard came rested)
+      const mentor = HERO_KINDS_OF_CALLING(callingOf('knight')!).find((k) => !HEROES.includes(k) && UNITS[k] && !isMythic(k))!;
+      m.unlocked.push(mentor);
+      m.xp[mentor] = xpFor(100);
+      m.party = [...HEROES, mentor];
+      assert.ok(retire(m, mentor, T));
+      m.rest = { wizard: RESTED_RUNS };
+      const runs: Record<string, Run> = tier ? { army: begin(m, armyRun(11, ARMIES[0].id, m.party, m.castle, tier)) } : runsOf(m);
+      for (const [mode, run] of Object.entries(runs)) {
+        run.gold = 9999;
+        autoRound(run, m, false);
+        const b = startStage(run);
+        autoDeploy(b, run, m);
+        assert.ok(fight(b), `${mode}: the fight begins`);
+        for (let i = 0; i < 40 && b.phase === 'fight'; i++) stepBattle(b);
+        const check = (when: string): Record<string, number> => {
+          const shown: Record<string, number> = {};
+          for (const u of b.units.filter((x) => x.side === 'hero' && x.owner === undefined && !UNITS[x.def].summon)) {
+            const live = liveXp(m, run, b, u);
+            assert.ok(live, `${mode}: ${u.def} is the save's own hero`);
+            const bare = fightXp(b)[u.def];
+            // (held to the parts, each from its own rule: the Library's 6% a level, the tier's rate, the army's share, the mentor's and the rest's halves)
+            const army = mode === 'army' ? ARMIES[0] : undefined;
+            const rate = (1 + 0.06 * library) * TIERS[tier].xp * (army ? armyXpShare(army, tier) : 1);
+            const pupil = callingOf(u.def) === callingOf(mentor);
+            const rested = mode === 'army' && u.def === 'wizard';
+            if (mode !== 'road') {
+              const want = bare * rate * (pupil ? 1.5 : 1) * (rested ? 1.5 : 1);
+              // (each rule rounds to a whole XP: the fight's at its rate, then each half again)
+              assert.ok(Math.abs(live!.fight! - want) <= 0.5 * rate * (pupil ? 1.5 : 1) * (rested ? 1.5 : 1) + 1.5, `${mode} tier ${tier} library ${library} ${when}: ${u.def} shows ${live!.fight}, its parts make ${want.toFixed(1)} (bare ${bare})`);
+            }
+            if (library) seen.library++;
+            if (tier) seen.tier++;
+            if (pupil) seen.mentor++;
+            if (rested) seen.rested++;
+            // (and the panel's own line says that number)
+            const note = liveOf(b, u, undefined, undefined, { xp: (x) => liveXp(m, run, b, x) }).notes.find((n) => / XP from this fight/.test(n));
+            assert.equal(note, `About +${live!.fight} XP from this fight so far (paid when it ends)`);
+            shown[u.def] = live!.fight!;
+          }
+          return shown;
+        };
+        check('mid-fight');
+        playOut(b);
+        // (the fight's end, as the page ends it: what the panel shows now, who came rested, the settle, then the save is paid)
+        const shown = check('at the end');
+        const came = restedFor(m, run);
+        const won = b.phase === 'won';
+        finish(run, won, won ? 3 : 0);
+        settleRun(m, run, { won, stage: 1, stars: won ? 3 : 0, battle: b });
+        const before = { ...m.xp };
+        gainXp(m, paidXp(m, run, b, came).lasting);
+        for (const [k, n] of Object.entries(shown)) assert.equal((m.xp[k] ?? 0) - (before[k] ?? 0), n, `${mode} tier ${tier} library ${library}: ${k} was shown ${n} and paid ${(m.xp[k] ?? 0) - (before[k] ?? 0)}`);
+        assert.ok(Object.keys(shown).length > 0, `${mode}: heroes fought`);
+        cases++;
+      }
+    }
+  }
+  assert.ok(cases >= 2 * (TIERS.length + 3), `${cases} fights`);
+  for (const [k, n] of Object.entries(seen)) assert.ok(n > 0, `a hero with the ${k}'s share was checked`);
 });
 
 test('the rest is the armies’: a daily, a road or a quest run neither spends a hero’s rest nor counts as a run sat out', () => {
@@ -439,7 +527,15 @@ test('the rest is the armies’: a daily, a road or a quest run neither spends a
     assert.deepEqual(m.rest, { wizard: RESTED_RUNS, archer: 1 }, `${mode}: the rest is as it was`);
   }
   // (and the bonus is paid, and the bench marked, in an army run alone)
-  assert.match(MAIN, /run\.mode\?\.kind === 'army' \? \(x: Record<string, number>\) => restedXp\(this\.meta, x, cameRested\)/);
+  // (measured: the same 100 for a rested wizard through the sum the page pays, `paidXp`, is 150 in an army run and 100 in any other)
+  for (const [mode, run] of Object.entries(runsOf(m))) {
+    const b = startBattle(1, []);
+    addUnit(b, 'wizard', 0, 0);
+    run.roster.push({ id: 999, kind: 'wizard', grade: 1 });
+    const bare = paidXp({ ...m, rest: {} } as Meta, run, b, []).lasting.wizard;
+    const got = paidXp(m, run, b).lasting.wizard;
+    assert.equal(got, mode === 'army' ? Math.round(bare * (1 + RESTED_XP)) : bare, `${mode}: a rested wizard's ${bare} is ${got}`);
+  }
   assert.match(MAIN, /this\.run\.mode\?\.kind === 'army' && isRested\(this\.meta, h\.kind\)\) card\.append\(/);
 });
 
