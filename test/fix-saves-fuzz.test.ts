@@ -45,7 +45,8 @@ const META_FIELDS = (() => {
 
 const WRONG: unknown[] = [null, 0, -1, 1.5, 1e308, 'x', '', true, false, [], [null], ['x', 3, {}], {}, { x: 'y' }, { a: null, b: [], c: -5 }];
 const DEEP_WRONG: unknown[] = [null, -1, 1e308, 'x', true, [], [null], {}, { x: 'y' }];
-const KEEP = ['crowns', 'unlocked', 'seed'];
+// (FIX-SAVES: the crowns, the seed and the list of heroes too: `mendKeep`)
+const KEEP: string[] = [];
 
 test('a keep with any one field missing or of the wrong type still loads as that keep, never as a damaged save', () => {
   let tried = 0;

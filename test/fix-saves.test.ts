@@ -51,3 +51,61 @@ test('another tab writing a save takes the game over from this one; its settings
   assert.ok(view.indexOf('stopSaves()') > 0 && view.indexOf('stopSaves()') < view.indexOf('tell();\n  });'));
   assert.ok(view.includes('location.reload()') && !view.includes('back:'), 'no way past the card but the reload');
 });
+
+test('a keep whose crowns, seed or list of heroes was written as no value is still that keep, mended, not begun afresh', async () => {
+  const { loadMeta, startedMeta, saveMeta } = await import('../src/sim/meta');
+  const base = () => {
+    const m = startedMeta(31);
+    m.crowns = 900;
+    m.xp = { knight: 5000, archer: 10 };
+    return JSON.parse(JSON.stringify(m)) as Record<string, unknown>;
+  };
+  const load = (o: unknown) => {
+    let damaged = false;
+    const m = loadMeta(77, store({ 'legends.meta': JSON.stringify(o) }), () => (damaged = true));
+    return { m, damaged };
+  };
+  // (a sum that was no number is written as null: the crowns read as none, and everything else is kept)
+  for (const crowns of [null, undefined, 'x', {}, []]) {
+    const r = load({ ...base(), crowns });
+    assert.equal(r.damaged, false, `crowns ${JSON.stringify(crowns)}`);
+    assert.equal(r.m.crowns, 0);
+    assert.equal(r.m.xp.knight, 5000);
+    assert.ok(r.m.unlocked.includes('knight'));
+  }
+  assert.equal(load({ ...base(), crowns: '250' }).m.crowns, 250, 'crowns written as text are read');
+  // (no seed: the load's own)
+  const noSeed = load({ ...base(), seed: null });
+  assert.equal(noSeed.damaged, false);
+  assert.equal(noSeed.m.seed, 77);
+  assert.equal(noSeed.m.crowns, 900);
+  // (no list of heroes: the party's, and those with XP)
+  const noHeroes = load({ ...base(), unlocked: null });
+  assert.equal(noHeroes.damaged, false);
+  for (const k of base().party as string[]) assert.ok(noHeroes.m.unlocked.includes(k), k);
+  assert.equal(noHeroes.m.crowns, 900);
+  // (the mended keep saves and loads as any other)
+  const s = store();
+  saveMeta(noHeroes.m, s);
+  assert.equal(load(JSON.parse(s.data.get('legends.meta')!)).damaged, false);
+  // (what is no keep at all is still refused, and handed over to be kept aside)
+  for (const not of [{ crowns: null }, { hello: 1 }, [1, 2], 'text', 5, { party: ['knight'] }, { castle: {} }]) assert.equal(load(not).damaged, true, JSON.stringify(not));
+});
+
+test('a run whose gold was written as no value is still that run, with no gold', async () => {
+  const { armyRun, loadRun, loadSlot, SLOT_KEYS } = await import('../src/sim/run');
+  const { newCastle } = await import('../src/sim/castle');
+  const run = JSON.parse(JSON.stringify(armyRun(5, 'orcs', ['knight', 'archer', 'wizard'], newCastle()))) as Record<string, unknown>;
+  let damaged = false;
+  const r = loadRun(store({ 'legends.run': JSON.stringify({ ...run, gold: null }) }), () => (damaged = true));
+  assert.equal(damaged, false);
+  assert.equal(r?.gold, 0);
+  assert.equal(r?.stage, run.stage);
+  // (a mode's slot the same)
+  const road = { ...run, gold: null, mode: { kind: 'muster' } };
+  assert.doesNotThrow(() => loadSlot('muster', store({ [SLOT_KEYS.muster]: JSON.stringify(road) })));
+  // (what is no run is still handed over as damaged)
+  damaged = false;
+  assert.equal(loadRun(store({ 'legends.run': JSON.stringify({ gold: 5 }) }), () => (damaged = true)), null);
+  assert.equal(damaged, true);
+});

@@ -725,10 +725,17 @@ export const SLOT_KEYS = { quest: 'legends.questRun', muster: 'legends.muster', 
 export type SlotKind = keyof typeof SLOT_KEYS;
 /** Save a run where it belongs: a mode with a slot of its own in it, any other in the ordinary one. */
 export const saveSlot = (run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean => ((run.relicBook = RELIC_BOOK), guardedSave(store, run.mode?.kind === 'quest' || run.mode?.kind === 'muster' || run.mode?.kind === 'road' ? SLOT_KEYS[run.mode.kind] : KEY, JSON.stringify(run)));
+/** FIX-SAVES: a run whose gold is not a number (a bad sum is written as `null`) is still that run, with no gold: it is not taken for a
+ *  damaged run and dropped. */
+export function mendRun<T>(r: T): T {
+  const k = r as { roster?: unknown; gold?: unknown } | null;
+  if (k && typeof k === 'object' && Array.isArray(k.roster) && (typeof k.gold !== 'number' || !Number.isFinite(k.gold))) k.gold = 0;
+  return r;
+}
 /** The run saved in a mode's slot, if it is still going (a lost or cleared one is no run to carry on). */
 export function loadSlot(kind: SlotKind, store: Pick<Storage, 'getItem'> = localStorage): Run | null {
   try {
-    const r = JSON.parse(store.getItem(SLOT_KEYS[kind]) ?? 'null') as Run | null;
+    const r = mendRun(JSON.parse(store.getItem(SLOT_KEYS[kind]) ?? 'null') as Run | null);
     return r && Array.isArray(r.roster) && typeof r.gold === 'number' && r.mode?.kind === kind && !r.over && runFits(r) ? catalogueRun(r) : null;
   } catch {
     return null;
@@ -788,7 +795,7 @@ export function loadRun(store: Pick<Storage, 'getItem'> = localStorage, unreadab
   let raw: string | null = null;
   try {
     raw = store.getItem(KEY);
-    const r = JSON.parse(raw ?? 'null') as Run | null;
+    const r = mendRun(JSON.parse(raw ?? 'null') as Run | null);
     if (r !== null && !(typeof r === 'object' && Array.isArray(r.roster) && typeof r.gold === 'number')) {
       if (raw !== null && raw.trim() !== '') unreadable?.(raw);
       return null;
