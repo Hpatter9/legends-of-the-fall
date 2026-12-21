@@ -1200,3 +1200,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 .hallPlinth { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(233, 213, 255, 0.18); }
 .hallPlinth div { display: flex; flex-direction: column; min-width: 0; }
 .hallPlinth small { color: #c9bf9e; overflow-wrap: anywhere; }
+
+/* FIX-UI: two "‹ Back" buttons stood one above the other at the foot of a hero's talents: while the tree is open its own is the one */
+.heroDetail:has(.tPanel.tTreeOpen) .heroFootBack { display: none; }
+/* FIX-UI: Settings' header stays at the top of a long page, so "‹ Back" is always in reach (Updates and notes is very long) */
+#settings header { position: sticky; top: 0; z-index: 3; background: #171b14; box-shadow: 0 6px 8px -4px #000c; }

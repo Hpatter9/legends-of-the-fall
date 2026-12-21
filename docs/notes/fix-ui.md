@@ -112,6 +112,15 @@ feature. What was wrong and what was done is below, screen by screen, then what 
 - **A hero's card**: Rank up / Awaken hung off the frame's bottom-left corner, 36 px high; the tomes row lay on the frame's rail.
 - **A building's rooms** on its card were 11 px grey on near-black; the Ledger's "Story" link was 36 px high.
 
+### Six more, first listed as suggestions (the director's call: plain faults to a player)
+- **Two "‹ Back" buttons** stood one above the other at the foot of a hero's talents: while the tree is open its own is the one.
+- **"Back to the Rookery"** on a page titled "The Rookery": a full page's way out says "‹ Back".
+- **The Hall of Heroes' "Missing: …" lines** and its hero cells were 10 to 11 px; they are 12.
+- **Settings' header** stays at the top of a long page, so "‹ Back" is always in reach.
+- **A placed hero's stats on the deploy screen** ended their Moves list on half a line when runes were worn, with nothing to say there
+  was more: the panel's foot fades, so a cut row reads as "more below" (it scrolls inside its fixed room, as before).
+- **The king's page at 360** scrolled 6 px with a Key Passive picked: the panel's padding gives them.
+
 ### Menus moved to the standard ornate menu
 (see the end of this note: filled in as each lands)
 
@@ -119,12 +128,9 @@ feature. What was wrong and what was done is below, screen by screen, then what 
 
 - **The deploy screen's king's seal under the Formation button** (the kept relics' button cannot be seen or tapped on a save with
   Formation open): the whole-run builder has that corner (the camera and `#formBtn`).
-- **A placed hero's stats panel on deploy** cuts its Moves list mid-row when the hero wears runes (`--inspect-h` does not count the
-  Runes row).
 - **Hero-rise plates** lie over the result card's first lines for a few seconds.
 - **The Overlook at 360 with a quest followed**: the taller bar shortens the painting and "The enemy below" covers the front heroes
   from the waist down.
-- **The king's page at 360** scrolls 6 px when a Key Passive is picked.
 - **"New quest in 2 h 14 m"** on an empty place of the quest board is hard to read where it lies on the board's dark iron bands (top
   and bottom rows); the words fit. Moving the line off the bands is a look for the owner to call.
 - **The fight's skill sheet at 360** grows up over the lower half of the top bar when its level ladder is long.
@@ -159,12 +165,7 @@ March orders, which nothing opens), and `tavern.ts` (the Tavern page is gone).
 
 - Settings mixes plain rectangle buttons (Copy, Load, Change, What is it?) with the ornate ones; so do "Auto" on the army page and the
   green buy bars on the Stall's Chests tab.
-- "Back to the Rookery" on the hero collection page, which is itself titled "The Rookery"; the standard says a full page's way out is
-  "‹ Back".
-- A hero's page shows two "‹ Back" buttons one above the other at the foot of the talents.
 - The Mage Tower's gate cards show a square scene painting where the other buildings are cut-outs.
-- The Hall of Heroes' "Missing: …" lines are 10 to 11 px, the smallest text in the game.
-- Settings' header could stay at the top of a long page (Updates and notes is very long), so "‹ Back" is always in reach.
 - The codex's Terrain tab uses flat colour swatches; the caravan's trader is a flat stand-in.
 
 ## What ran

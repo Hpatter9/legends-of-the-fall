@@ -84,16 +84,16 @@
 .hallSetHead b { flex: 0 0 auto; font: 700 12px/1.2 var(--body); color: #f1e4c8; }
 .hallBar { position: relative; flex: 1 1 auto; height: 6px; min-width: 40px; background: rgba(0, 0, 0, 0.5); border-radius: 3px; overflow: hidden; }
 .hallBar::after { content: ''; position: absolute; inset: 0; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #8a6a2e, #f0d48a); }
-.hallSet small { grid-column: 1; font: 11px/1.3 var(--body); color: #c1baa5; overflow: hidden; text-overflow: ellipsis; }
+.hallSet small { grid-column: 1; font: 12px/1.3 var(--body); /* (FIX-UI: 12 px at the least; "Missing: …" was 11) */ color: #c1baa5; overflow: hidden; text-overflow: ellipsis; }
 .hallSet.done small { color: #9be38a; }
 .hallSet.paid { opacity: 0.75; }
 .hallClaim { grid-column: 2; grid-row: 1 / span 2; padding: 6px 12px; font: 700 12px/1 var(--body); color: #2a1a06; background: linear-gradient(180deg, #f6d98c, #c9963a); border: 1px solid #fff2c4; border-radius: 6px; }
 .hallHeroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .hallHero { display: grid; justify-items: center; gap: 1px; padding: 4px 2px; text-align: center; background: rgba(0, 0, 0, 0.25); border-radius: 6px; min-width: 0; }
 .hallHero.shut { opacity: 0.45; filter: grayscale(0.8); }
-.hallHero b { font: 700 11px/1.15 var(--body); color: #f1e4c8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hallHero small { font: 10px/1.15 var(--body); color: #c1baa5; }
-.hallHero em { font: 600 10px/1.15 var(--body); font-style: normal; color: #9be38a; }
+.hallHero b { font: 700 12px/1.15 var(--body); color: #f1e4c8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hallHero small { font: 12px/1.15 var(--body); color: #c1baa5; }
+.hallHero em { font: 600 12px/1.15 var(--body); font-style: normal; color: #9be38a; }
 .hallHero.shut em { color: #a99f88; }
 .hallPips { font-size: 8px; letter-spacing: 1px; color: #f0d48a; font-style: normal; min-height: 9px; }
 .hallPic { width: 40px; height: 40px; }
