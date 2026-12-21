@@ -41,7 +41,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     title: "The Pilgrim's Escort",
     giver: 'pilgrim',
     needs: { kind: 'army', army: 'wildwood' },
-    text: 'Win the quest battle The Pilgrim\'s Escort (keep the pilgrim alive through three waves)',
+    text: 'Win the quest battle The Pilgrim\'s Escort (Kwame or Minh must fight; keep the pilgrim alive through three waves)',
     offer: [
       'The shrine road runs through the Wildwood, and the Wildwood does not care for my sandals. I have walked it twice. It remembers.',
       'Walk it beside me, would you? I shall hum. You shall stand in front of the humming. It is a modest arrangement.',
@@ -115,7 +115,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     title: 'A Cart in the River',
     giver: 'messenger',
     needs: { kind: 'army', army: 'labyrinth' },
-    text: 'Win the quest battle A Cart in the River (hold the ford for 90 seconds while the cart is hauled out)',
+    text: 'Win the quest battle A Cart in the River (Kenji or Ayame must fight; hold the ford for 90 seconds while the cart is hauled out)',
     offer: [
       'The Crown\'s mail cart has gone into the river at the old ford, wheels first, horse indignant. Eleven sacks of letters.',
       'It takes ninety seconds to haul it out, if nobody interrupts. The ford has an audience of stony-faced locals who have noticed. Keep them off the rope.',
@@ -159,7 +159,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     giver: 'pilgrim',
     needs: { kind: 'armies', n: 5 },
     after: 'longWayRound1',
-    text: 'Fell an army boss with no hero falling',
+    text: 'Fell a boss with no hero falling',
     offer: [
       'The causeway has a keeper, I am told. Every long road does. He does not charge a toll; he charges an apology.',
       'Fell a boss without any of yours hitting the floor, and he will see you are in earnest. I would try it myself, but I have sandals and doubts.',
@@ -178,7 +178,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     giver: 'pilgrim',
     needs: { kind: 'armies', n: 5 },
     after: 'longWayRound2',
-    text: 'Win the quest battle The Flood on the Causeway (every wave won inside the time)',
+    text: 'Win the quest battle The Flood on the Causeway (Natsu or Ravi must fight; every wave won inside the time)',
     offer: [
       'The river has risen across the causeway. The shrine is on the far side, and the water is on its way up to the near.',
       'Clear it before the flood closes the road: every wave, against the clock. The long way round is the only way left, and it is shrinking.',

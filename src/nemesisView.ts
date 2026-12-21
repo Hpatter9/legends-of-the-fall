@@ -208,7 +208,7 @@ function drawKneel(m: Meta, pane: HTMLElement, done: () => void): void {
   const grid = menuSection(pane, 'Slay or spare', `its pay held back: ${k.crowns} crowns, ${k.trophies} War ${k.trophies === 1 ? 'Trophy' : 'Trophies'}`, 2);
   menuChoice(grid, { title: 'Slay it', lines: ['it falls for good, and pays'], onPick: () => { slayKneeler(m); done(); } });
   menuChoice(grid, { title: 'Spare it', lines: [`it informs for ${SPARE.runs} runs, no pay`], onPick: () => { spareKneeler(m); done(); } });
-  menuNote(pane, `Spared, it tells every secret of its old brothers, names the nemeses in each next wave of its army's runs, and gives you the scouts' report on its hold. When its runs are done, it leaves with thanks half the time; else it betrays you and returns to the Council, Vengeful against ${heroName(k.by)}. Each brother of its you slay meanwhile makes that likelier.`);
+  menuNote(pane, `Spared, it tells every secret of its old brothers and names the nemeses in each next wave of its army's runs. When its runs are done, it leaves with thanks half the time; else it betrays you and returns to the Council, Vengeful against ${heroName(k.by)}. Each brother of its you slay meanwhile makes that likelier.`);
 }
 
 /** NEMESIS-DEPTH, idea 6: the camp's card for one kneeling (a standard card: its face, Slay or Spare, Close to decide later). */

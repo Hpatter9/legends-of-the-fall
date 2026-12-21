@@ -73,7 +73,7 @@ export const TWISTS: Record<string, Twist> = Object.fromEntries(
     t('glory', 'Glory', 'blessing', 'Old banners stir: the heroes strike 10% harder.', { heroAtk: 1.1 }),
     t('fortified', 'Fortified', 'curse', 'The foes have dug in: +20% hp for every foe.', { foeHp: 1.2 }),
     t('rollingGales', 'Rolling Gales', 'mixed', 'A wild shifting crosswind: projectile paths shift by 1 tile.', { gales: 1 }),
-    t('hotCoals', 'Hot Coal Ground', 'mixed', 'Hot coals smolder across the earth: 4 tiles heat up and burn anyone standing on them.', { coals: 4 }),
+    t('hotCoals', 'Hot Coal Ground', 'mixed', 'Hot coals smoulder across the earth: 4 tiles heat up and burn anyone standing on them.', { coals: 4 }),
   ].map((x) => [x.id, x]),
 );
 export const TWIST_IDS = Object.keys(TWISTS);

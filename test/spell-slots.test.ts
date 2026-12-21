@@ -161,7 +161,8 @@ test('the quest that counts Meteor waits for the spellbook; the first-hour tips 
   assert.equal(needMet(m, q.needs!), false);
   m.chapel = true;
   assert.equal(needMet(m, q.needs!), true);
-  assert.match(TIPS.mana.text, /begin with Heal/);
+  // (FIX-WORDS: a king begins with its own school's first two spells, and its three battle slots are open from the start, KING-FIRST 3b)
+  assert.doesNotMatch(TIPS.mana.text, /begin with Heal/);
   assert.doesNotMatch(TIPS.mana.text, /has spells/);
-  assert.match(TIPS.spellbook.text, /up to four as stars open slots/);
+  assert.match(TIPS.spellbook.text, /Three spells ride into every fight/);
 });
