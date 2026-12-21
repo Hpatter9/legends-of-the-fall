@@ -64,7 +64,7 @@ export const FOE_LORE: Record<string, string> = {
   eliteSethra: 'Avert your eyes or join the masonry. Crossbow quarrels glance from her scales; her stare never wavers.',
   eliteBrakka: 'The maze spat him out, and he remains deeply aggrieved. The frailer you appear, the harder he clubs.',
   eliteCindra: 'Where her hooves fall, the heather ignites. Her sweeping strikes leave lingering embers to finish you.',
-  eliteVexor: 'Never engages alone. When his skirmishers fall, a sharp whistle summons another ragged dozen.',
+  eliteVexor: 'Never engages alone. When his skirmishers fall, a sharp whistle summons another ragged pair.',
   eliteThrum: 'Older than the stone turnpike, and in no hurry. He shoves the front rank back without flinching once.',
   eliteNyssa: 'Her pale touch withers the stoutest knight. The vigour she drains tastes sweetest from the mighty.',
   eliteWarden: 'Nothing passes without toll, and he dislikes your face. Plated and grounded; don\'t bother shoving.',
