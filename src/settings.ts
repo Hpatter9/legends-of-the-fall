@@ -29,6 +29,7 @@ import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { iconText } from './sweepIcons';
 import { toastLines } from './achievementsView';
+import { fastLockLine, fastOpen } from './sim/speedLock';
 import type { DevGift } from './sim/devGrant';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
@@ -717,15 +718,31 @@ function volumeRow(title: string, key: 'music' | 'effects', value: number, offHi
   return r;
 }
 
+/** SPEED-LOCK: whether the save has the faster speeds open, and the shut row's words (read from the stored save, as Duchess's looks are;
+ *  a save that cannot be read counts as shut: the fight's own button is the rule, this row only its echo). */
+function fastSpeeds(): { open: boolean; line: string } {
+  try {
+    const raw = localStorage.getItem('legends.meta');
+    const m = { armies: (raw ? JSON.parse(raw).armies : null) ?? {} };
+    return { open: fastOpen(m), line: fastLockLine(m) };
+  } catch {
+    return { open: false, line: fastLockLine({ armies: {} }) };
+  }
+}
+
 function speedRow(value: 1 | 2): HTMLElement {
-  const [r] = row('Fight speed', 'The speed a fight starts at (the speed button in the fight changes it, and is remembered)');
+  const fast = fastSpeeds();
+  const [r] = row('Fight speed', fast.open ? 'The speed a fight starts at (the speed button in the fight changes it, and is remembered)' : fast.line);
   const pair = document.createElement('div');
   pair.className = 'pair';
   for (const n of [1, 2] as const) {
     const b = document.createElement('button');
     b.textContent = `×${n}`;
-    b.setAttribute('aria-pressed', String(n === value));
-    b.classList.toggle('on', n === value);
+    // (shut, ×1 is the speed whatever was picked before)
+    const on = fast.open ? n === value : n === 1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+    b.disabled = !fast.open && n === 2;
     b.addEventListener('click', () => {
       setSetting('speed', n);
       draw();
