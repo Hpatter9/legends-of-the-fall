@@ -19,7 +19,7 @@ export const BUILDINGS: Record<BuildingId, Building> = {
   treasury: { id: 'treasury', name: 'Treasury', perLevel: '+10 starting gold', costs: [50, 100, 180, 300, 500] },
   barracks: { id: 'barracks', name: 'Barracks', perLevel: '+6% hp for every hero', costs: [60, 120, 200, 320, 520, 850, 1400] },
   // (KEPT-RELICS: the Armoury is the Reliquary now, on the same plot: its attack kept, and a little more of the relics by level, `reliquaryShards`)
-  armoury: { id: 'armoury', name: 'Reliquary', perLevel: '+5% attack for every hero; more relic shards at levels 2, 4 and 6', costs: [60, 120, 200, 320, 520, 850, 1400] },
+  armoury: { id: 'armoury', name: 'Reliquary', perLevel: '+5% attack for every hero; more relic shards at levels 2, 4 and 6, and a fifth bundle on Hester’s Relic shelf at level 5', costs: [60, 120, 200, 320, 520, 850, 1400] },
   stable: { id: 'stable', name: 'Stable', perLevel: '+4% move speed for every hero', costs: [60, 120, 200, 320, 520] },
   library: { id: 'library', name: 'Library', perLevel: '+6% XP from every fight; study goes faster, and more heroes can study at once', costs: [60, 120, 200, 320, 520] },
   // (KING-FIRST 1: seven levels; each opens a row of the king's school, levels 1 to 4 also speed the mana, 5 to 7 add to the mana a fight starts with)
@@ -156,7 +156,11 @@ export function startChapel(m: WorksMeta, now: number): boolean {
 /** Finish the works if their time is up: the level (or the Chapel) is raised. Returns what was finished, or null. */
 export function settleWorks(m: WorksMeta, now: number): BuildSite | null {
   const w = m.works;
-  if (!w || now < w.doneAt) return null;
+  if (!w) return null;
+  // (FIX-PAID: a device clock set back, or one that was wrong when the build was paid for, never holds the builders longer than the
+  //  level's own time from now: a build paid for is never further off than it was the moment it began)
+  if (w.doneAt - now > buildMs(w.id, w.level)) w.doneAt = now + buildMs(w.id, w.level);
+  if (now < w.doneAt) return null;
   if (w.id === 'chapel') {
     m.chapel = true;
     m.castle.chapel = Math.max(chapelLevel(m), Math.min(CHAPEL_COSTS.length, w.level));
