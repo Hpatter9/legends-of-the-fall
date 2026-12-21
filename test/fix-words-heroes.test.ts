@@ -222,7 +222,9 @@ test('a skill\'s levels are written as the steps make them', () => {
     if (s.dur) assert.ok(lines[i].includes(`lasts ${pc(s.dur)} longer`), lines[i]);
   });
   // (the Level 5 step, by the skill's own kind of step: `kits/lv5.ts`)
-  assert.ok(levelSteps('Abduct')[4].endsWith(`lasts ${pc(LV5_DUR)} longer again`), levelSteps('Abduct')[4]);
+  // (FIX-RULES: a skill whose step is to last longer says the one sum, the level's 25% and the step's 15%, not the two apart)
+  assert.ok(levelSteps('Abduct')[4].endsWith(`lasts ${pc(LEVEL_STEPS[4].dur + LV5_DUR)} longer`), levelSteps('Abduct')[4]);
+  assert.doesNotMatch(levelSteps('Abduct')[4], /longer.*longer/);
   assert.ok(levelSteps('Blood Price')[4].endsWith(`${pc(LV5_POW)} stronger again`), levelSteps('Blood Price')[4]);
 });
 

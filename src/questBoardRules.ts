@@ -145,3 +145,10 @@ export const EMPTY_LINE = 'No quest waiting';
 export const soonest = (waitMs: number, toMidnight: number): number => Math.max(0, Math.min(waitMs, toMidnight));
 /** QUEST-WAIT: how often the board's countdowns are written again while it is open (ms). */
 export const WAIT_TICK_MS = 5000;
+
+/** FIX-RULES: a giver's line as the paper shows it: in quote marks. A line that opens with its own ("...", a captive's own words) keeps
+ *  them, made the paper's curly ones, and is not wrapped in a second pair; speech inside a line that is wrapped takes single marks. */
+export function saidLine(w: string): string {
+  if (/^["“]/.test(w)) return w.replace(/"([^"]*)"/g, '“$1”');
+  return `“${w.replace(/"([^"]*)"/g, '‘$1’').replace(/“([^”]*)”/g, '‘$1’')}”`;
+}
