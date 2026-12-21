@@ -24,7 +24,9 @@ test('once Start over stops the saves, the meta is not written back', () => {
 
 test('Start over stops the saves before it wipes, and wipes what the game has shown as well as the saves', () => {
   const src = readFileSync('src/settings.ts', 'utf8');
-  const row = src.slice(src.indexOf('function startOverRow'));
+  // (FIX-SAVES 2: the wipe is `startOver`, which the row calls, as does the card of a game that could not start)
+  const row = src.slice(src.indexOf('export function startOver'));
+  assert.ok(src.slice(src.indexOf('function startOverRow')).includes('startOver();'));
   assert.ok(row.indexOf('stopSaves()') > 0 && row.indexOf('stopSaves()') < row.indexOf('WIPE_KEYS'), 'saves stop before the wipe');
   for (const k of ['legends.meta', 'legends.run', 'legends.notices', 'legends.heroStatues']) assert.ok(src.includes(`'${k}'`), k);
   const wipe = src.slice(src.indexOf('export const WIPE_KEYS'), src.indexOf('\n', src.indexOf('export const WIPE_KEYS')));

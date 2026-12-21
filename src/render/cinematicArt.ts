@@ -77,6 +77,39 @@ export function paintedStrip(el: PaintedElement, family: Family, form = formOf(e
   return frames;
 }
 
+/** FIX-SPEED (docs/notes/fix-speed.md): a table of strips whose entries are made the first time each is read, or in an idle moment
+ *  before that, and then kept. Every strip was once tinted pixel by pixel before the loading card went (some 300 cutouts of 128 px: most
+ *  of half a second of a phone's start); what a fight reads is the same strip, made when first wanted. */
+const cold: (() => unknown)[] = [];
+let warming = false;
+export function lazyStrips<T extends object>(target: T, makers: { [K in keyof T]?: () => T[K] }): void {
+  for (const key of Object.keys(makers) as (keyof T)[]) {
+    const make = makers[key]!;
+    let made = false;
+    let value: T[keyof T];
+    const get = (): T[keyof T] => {
+      if (!made) {
+        value = make();
+        made = true;
+      }
+      return value;
+    };
+    Object.defineProperty(target, key, { enumerable: true, configurable: true, get, set: (v: T[keyof T]) => { value = v; made = true; } });
+    cold.push(get);
+  }
+  if (warming || typeof window === 'undefined') return;
+  warming = true;
+  const idle = (f: (d?: IdleDeadline) => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 250));
+  const step = (d?: IdleDeadline): void => {
+    // (at least one a turn, then as many as the idle moment has room for)
+    do cold.shift()?.();
+    while (cold.length && d && d.timeRemaining() > 4);
+    if (cold.length) idle(step);
+    else warming = false;
+  };
+  idle(step);
+}
+
 /** Register a shared source with a logical 32px frame and continuous material motion. */
 export function materialFrames(base: Texture, family: Family, form?: Form, sequence?: readonly Texture[]): Texture[] {
   const logical = (source: Texture): Texture => {

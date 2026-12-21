@@ -223,7 +223,8 @@ function emptyPlace(m: Meta, at: number, box: PaperBox, torn: PaperKind | undefi
 function fitWords(box: HTMLElement): void {
   let size = 1;
   box.style.setProperty('--fit', '1');
-  for (let i = 0; i < 12 && box.scrollHeight > box.clientHeight + 1; i++) {
+  // (FIX-UI: never under three quarters of its size: smaller than that it cannot be read)
+  for (let i = 0; i < 5 && box.scrollHeight > box.clientHeight + 1; i++) {
     size -= 0.05;
     box.style.setProperty('--fit', size.toFixed(2));
   }
@@ -355,16 +356,19 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     reading = at;
     const t = textOf(m, at, date)!;
     reader.replaceChildren();
-    const size = readSize(t.kind, body.clientWidth, body.clientHeight);
-    const sheet = el('article', `qbSheet k-${t.kind} s-${t.state}`);
+    // (FIX-UI: a card is a wide, short paper: read at its own shape its words were shrunk to about 6 px, so it is read on the parchment,
+    // the tall paper, which has the room)
+    const kind: PaperKind = t.kind === 'card' ? 'parchment' : t.kind;
+    const size = readSize(kind, body.clientWidth, body.clientHeight);
+    const sheet = el('article', `qbSheet k-${kind} s-${t.state}`);
     sheet.style.width = `${size.w}px`;
     sheet.style.height = `${size.h}px`;
     sheet.setAttribute('aria-label', `${t.title}, from ${t.giver}`);
     // (the paper's painting, open; as it is first taken up, the sealed painting over it unfolds away)
-    sheet.append(artImg(t.kind, 'open'));
-    if (takingUp) sheet.append(artImg(t.kind, 'sealed', 'was'));
+    sheet.append(artImg(kind, 'open'));
+    if (takingUp) sheet.append(artImg(kind, 'sealed', 'was'));
     const words = el('div', 'qbWords');
-    inset(words, wordsBox(t.kind, 'open'));
+    inset(words, wordsBox(kind, 'open'));
     if (takingUp) {
       const taken = iconEl('p', 'qbTaken', '✓ Quest taken up: it counts from now');
       taken.setAttribute('role', 'status');

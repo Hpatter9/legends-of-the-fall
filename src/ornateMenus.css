@@ -906,6 +906,8 @@ button.danger:active:not(:disabled) {
 .toast {
   position: fixed;
   left: 50%;
+  /* (FIX-UI: its own words' width up to the max below; without it the box shrank to the half of the screen right of `left`, and a line wrapped to five or six) */
+  width: max-content;
   top: calc(env(safe-area-inset-top) + 14px);
   z-index: 120;
   transform: translate(-50%, -150%);
