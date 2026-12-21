@@ -1,0 +1,579 @@
+// FIX-SAVES (docs/notes/fix-saves.md): the page thrown away and loaded again at every awkward moment of a run, in each run mode, on the
+// real page. For each mode and moment the same run is played twice from the same save and seed: once straight through (the control), once
+// with the page hidden (`visibilitychange` to hidden, as a phone's home button does) and then loaded again (`pagehide`, a reload: iOS
+// throwing a background tab away) at the moment. After the reload the run is taken up as a player would (Continue, the road's page, the
+// quest's Fight) and played to the same end. Then:
+//   1. nothing paid twice, nothing lost: the keep at the end is the control's keep (every field but the clocks'), and so is the run;
+//   2. at a deploy the run that comes back is the run that was on the screen (gold, roster, squad, runes, lives, Boons, stage);
+//   3. a run that ended does not come back as playable, and its end's pay is there once;
+//   4. no page error, a usable screen, no `legends.*.unreadable`;
+//   5. the same with two reloads in a row, and with a hide and a show and no reload.
+// The slots: a road run played over an army run in progress leaves `legends.run` as it was, and the reverse.
+//
+//   cp -r out/web out/web-reloads && node tools/fix-saves/reloads.mjs [--only army] [--moment card] [--kind reload|twice|hideShow|kill] [--jobs 4] [-v]
+//
+// It prints one PASS/FAIL line per mode x moment x kind and exits 1 on any FAIL. The fights are stepped on the game's own clock by hand
+// (the page's ticker stopped, 33 ms a frame), so the control and the reloaded page play the same fights.
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { serve, launch } from './lib.mjs';
+import { settled } from '../lib/settledSave.mjs';
+
+const args = process.argv.slice(2);
+const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+const ROOT = process.env.ROOT || (existsSync('out/web-reloads') ? 'out/web-reloads' : 'out/web');
+const ONLY = opt('--only', '');
+const MOMENT = opt('--moment', '');
+const KIND = opt('--kind', '');
+const JOBS = Number(opt('--jobs', '4'));
+const VERBOSE = args.includes('-v');
+const OUT = 'out/fix-saves';
+mkdirSync(OUT, { recursive: true });
+
+const server = serve(ROOT);
+const base = `http://localhost:${server.address().port}/`;
+const browser = await launch();
+
+/* ------------------------------------------------------------------------------------------------ the save */
+
+const units = readFileSync('src/sim/units.ts', 'utf8');
+const list = (name) => [...(units.match(new RegExp(`export const ${name}[^=]*= \\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([A-Za-z]+)'/g)].map((m) => m[1]);
+const HEROES = ['knight', 'wizard', 'archer', 'cleric', 'samurai', ...list('HEROES')].filter((k, i, a) => a.indexOf(k) === i).slice(0, 12);
+const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 1));
+const cleared = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } };
+/** A veteran's keep: strong heroes, five armies cleared (the Long Road open and told), every tutorial read. */
+function veteran(more = {}) {
+  const save = {
+    seed: 7, crowns: 5000, stones: 10, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 30, dry: 0, dryMythic: 0,
+    castle: { treasury: 1, barracks: 1, armoury: 1, mageTower: 1, stable: 0, library: 0 }, shards: {}, stars: {},
+    xp: Object.fromEntries(HEROES.map((k) => [k, xpAt(34)])), bestStage: 30, daily: {}, bosses: [], achievements: [],
+    armies: Object.fromEntries(['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'].map((id) => [id, { ...cleared }])),
+    armySeen: ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'], stash: [], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
+    longRoad: { best: 4, paid: 0, told: true, filmed: true },
+    ...more,
+  };
+  return { ...save, ...settled(save) };
+}
+
+/* ------------------------------------------------------------------------------------------------ the page */
+
+/** Put in the page before the game loads: the stepped clock, the hide, and what the tool reads. */
+function inPage() {
+  const fs = (window.__fs = {
+    faults: [],
+    /** The game's loop is the tool's alone: the ticker stopped and kept stopped, the loop's watchdog (which would start it again, or
+     *  load the page again) told to rest. */
+    arm() {
+      const g = window.__game;
+      g.app.ticker.stop();
+      g.app.ticker.start = () => {};
+      g.watchLoop = () => {};
+    },
+    step(ms) {
+      const g = window.__game;
+      for (let t = 0; t < ms; t += 33) {
+        try {
+          g.frame(33, 33);
+        } catch (e) {
+          if (fs.faults.length < 5) fs.faults.push(String(e?.stack ?? e).slice(0, 300));
+        }
+      }
+    },
+    /** Step until a moment of the wave (or `max` ms of the game's time): 'mid' a fight a little way in, 'ended' the fight just over and
+     *  nothing settled, 'settled' its result worked out, 'march' the walk to the next wave. */
+    until(what, max = 240000) {
+      const g = window.__game;
+      const ended = () => g.b.phase === 'won' || g.b.phase === 'lost';
+      const ok = () => (what === 'mid' ? g.b.phase === 'fight' && g.b.t >= 600 : what === 'ended' ? ended() : what === 'settled' ? ended() && g.settled : what === 'march' ? !!document.body.dataset.move : false);
+      let t = 0;
+      for (; !ok() && t < max; t += 33) fs.step(33);
+      return { ok: ok(), t, phase: g.b.phase, bt: g.b.t, settled: !!g.settled };
+    },
+    hide(on) {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => on });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (on ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    },
+    vis: (el) => !!el && !el.hidden && el.offsetParent !== null,
+    /** The cards up (the ornate veils), by id. */
+    cards: () => [...document.querySelectorAll('.omVeil')].filter((v) => getComputedStyle(v).display !== 'none').map((v) => v.id || v.querySelector('.om')?.id || 'card'),
+    /** Where the page is. */
+    at() {
+      const g = window.__game;
+      const r = g.run;
+      return { home: !!g.homeUp, phase: g.b.phase, bt: g.b.t, settled: !!g.settled, stage: r.stage, kind: r.mode?.kind, over: !!r.over, cleared: !!r.cleared, result: fs.vis(document.getElementById('result')), recap: fs.vis(document.getElementById('recap')), cards: fs.cards(), move: document.body.dataset.move ?? null, passing: !!g.passing, paused: g.paused ?? null, boons: !!document.getElementById('roadBoons') };
+    },
+    /** The run in memory, as its save would hold it. */
+    run: () => JSON.parse(JSON.stringify(window.__game.run)),
+  });
+}
+
+async function open(save, storage = {}) {
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e.message)));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text()) && errors.push(`console: ${m.text().slice(0, 200)}`));
+  await page.addInitScript(inPage);
+  await page.addInitScript(([save, storage]) => {
+    if (sessionStorage.getItem('fs-set')) return;
+    sessionStorage.setItem('fs-set', '1');
+    localStorage.clear();
+    localStorage.setItem('legends.meta', JSON.stringify(save));
+    localStorage.setItem('lotf-tips-off', '1');
+    localStorage.setItem('legends.homeTip', '1');
+    localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, music: 0, effects: 0, quips: false, speed: 1 }));
+    for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+  }, [save, storage]);
+  await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await ready(page);
+  return { context, page, errors };
+}
+
+/** The game loaded and at rest on its first screen, its cards closed, the loop the tool's. */
+async function ready(page) {
+  await page.waitForFunction(() => !!window.__game?.home && !!window.__game?.b, null, { timeout: 120000 });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { window.__fs.arm(); document.getElementById('tipSkip')?.click(); });
+  await shut(page);
+}
+
+/** Close whatever cards are up, by their own way out, until the screen has been clear for two looks. */
+async function shut(page, tries = 16) {
+  for (let quiet = 0, i = 0; quiet < 2 && i < tries; i++) {
+    const up = await page.evaluate(() => {
+      const veils = [...document.querySelectorAll('.omVeil')].filter((v) => getComputedStyle(v).display !== 'none' && v.id !== 'roadBoons' && !v.querySelector('#roadBoons'));
+      const top = veils[veils.length - 1];
+      for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
+      if (!top) return false;
+      const b = [...top.querySelectorAll('button')].find((x) => /^(close|continue|later|ok|done|got it|‹ back)$/i.test((x.textContent ?? '').trim()));
+      if (b) b.click();
+      else top.dispatchEvent(new Event('omclose'));
+      return true;
+    });
+    quiet = up ? 0 : quiet + 1;
+    await page.waitForTimeout(up ? 500 : 250);
+  }
+}
+
+const at = (page) => page.evaluate(() => window.__fs.at());
+const memRun = (page) => page.evaluate(() => window.__fs.run());
+const store = (page) => page.evaluate(() => Object.fromEntries(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).map((k) => [k, localStorage.getItem(k)])));
+const parse = (s) => { try { return JSON.parse(s ?? 'null'); } catch { return '<unreadable>'; } };
+
+/* ------------------------------------------------------------------------------------------------ comparing */
+
+/** The paths of a keep or a run that are clocks, or only say what the page has shown: never pay. */
+const CLOCKS = [/^diag/, /\.at$/, /^seenAt/, /^lastSeen/, /^firstSteps/, /^runsBegun/, /^noticeRun/];
+function diff(a, b, path = '', out = []) {
+  if (out.length > 40) return out;
+  // (nothing, none and empty are one: a keep read again drops a count of 0 it wrote)
+  const none = (x) => x === undefined || x === null || x === 0 || x === false || x === '' || (typeof x === 'object' && Object.keys(x).length === 0);
+  if (a === b || (none(a) && none(b))) return out;
+  const obj = (x) => x !== null && typeof x === 'object';
+  if (obj(a) && obj(b)) {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diff(a[k], b[k], path ? `${path}.${k}` : k, out);
+    return out;
+  }
+  if (CLOCKS.some((r) => r.test(path))) return out;
+  out.push(`${path}: ${JSON.stringify(a)?.slice(0, 90)} -> ${JSON.stringify(b)?.slice(0, 90)}`);
+  return out;
+}
+
+/** The keep's ledger: what a wave pays, in a line. */
+function ledger(meta, armyId) {
+  if (!meta || typeof meta !== 'object') return String(meta);
+  const sum = (o) => Object.values(o ?? {}).reduce((n, x) => n + (typeof x === 'number' ? x : 0), 0);
+  const a = meta.armies?.[armyId];
+  const day = Object.values(meta.daily ?? {})[0];
+  return `crowns ${meta.crowns} stones ${meta.stones} xp ${sum(meta.xp)} shards ${sum(meta.shards)}+${sum(meta.unlock)} king ${meta.king?.xp ?? 0} horn ${meta.eidolons?.horn ?? 0} stash ${meta.stash?.length ?? 0}${a ? ` army[${armyId}] waves ${a.waves} won ${a.won} clears ${a.clears}` : ''}${day ? ` daily ${JSON.stringify(day)}` : ''} road ${JSON.stringify(meta.longRoad ?? null)}`;
+}
+
+/** What of a run a player would see was lost: the fields compared at a deploy. */
+const runFace = (r) => r && { kind: r.mode?.kind, seed: r.seed, stage: r.stage, gold: r.gold, roster: (r.roster ?? []).map((h) => `${h.kind}${h.grade ?? 1}`).sort().join(','), squad: (r.squad ?? []).length, lives: r.lives ?? 0, relics: (r.relics ?? []).join(','), runes: JSON.stringify(r.runes?.bag?.map((x) => `${x.kind}${x.level ?? ''}`).sort() ?? []), boons: (r.boons ?? []).join(','), over: !!r.over, cleared: !!r.cleared };
+
+/* ------------------------------------------------------------------------------------------------ the modes */
+
+const SLOT = { army: 'legends.run', daily: 'legends.run', road: 'legends.road', quest: 'legends.questRun', muster: 'legends.muster' };
+
+/** Begin a mode's run from the home screen. `stage`: the wave it is set on (the run saved again as it starts there). */
+async function begin(page, mode, o) {
+  if (mode === 'army') {
+    // (the board behind the home screen is a fresh army run: it is given a fixed seed, the army and the wave, and begun as a march begins)
+    await page.evaluate((o) => {
+      const g = window.__game;
+      const r = JSON.parse(JSON.stringify(g.run));
+      if (r.roster.length || r.stage !== 1) throw new Error('the board behind the home screen is not a fresh run');
+      Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, gold: o.gold ?? r.gold });
+      g.home.go(() => g.startRun(r));
+    }, o);
+  } else if (mode === 'daily') {
+    await page.evaluate(() => window.__game.home.go(window.__game.home.hooks.onDaily));
+    await page.waitForTimeout(600);
+    await page.evaluate(() => [...document.querySelectorAll('#dailyCard button')].find((b) => /fight/i.test(b.textContent ?? ''))?.click());
+  } else if (mode === 'road') {
+    await page.evaluate(() => window.__game.home.go(window.__game.home.hooks.onRoad));
+    await page.waitForTimeout(900);
+    await page.locator('#roadPage .omChoice[data-road="beginning"]').first().click();
+    await page.waitForTimeout(700);
+    await page.evaluate(() => [...document.querySelectorAll('#party button')].find((b) => /march|battle|go|start/i.test(b.textContent ?? '') && !b.disabled)?.click());
+  } else if (mode === 'quest') {
+    await page.evaluate((id) => window.__game.home.go(() => window.__game.beginQuestTry(id, window.__game.meta.party)), o.quest);
+  } else throw new Error(`no way to begin ${mode}`);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.__fs.arm());
+  await shut(page);
+  // (a later wave: the run moved there and saved as a run begun there is)
+  if (mode !== 'army' && o.stage && o.stage > 1) await page.evaluate((o) => { const g = window.__game; g.run.stage = o.stage; if (o.gold) g.run.gold = o.gold; g.startRun(g.run); }, o);
+  const s = await at(page);
+  if (s.home || s.phase !== 'deploy' || s.kind !== mode) throw new Error(`${mode} did not begin: ${JSON.stringify(s)}`);
+}
+
+/** Take the saved run up again from the home screen, as a player does. */
+async function takeUp(page, mode, o) {
+  const how = await page.evaluate(([mode, o]) => {
+    const g = window.__game;
+    const h = g.home.hooks;
+    if (mode === 'army' || mode === 'daily') {
+      if (!h.hasRun()) return 'no run to continue';
+      g.home.go(h.onContinue);
+    } else if (mode === 'road') {
+      if (h.roadSaved() === null) return 'no road run saved';
+      g.home.go(() => g.setOutOnRoad({ id: 'continue' }));
+    } else if (mode === 'quest') {
+      if (h.questSaved() !== o.quest) return 'no quest battle saved';
+      g.home.go(() => h.onQuestBattle(o.quest));
+    } else if (mode === 'muster') {
+      if (!h.musterSaved()) return 'no muster saved';
+      g.home.go(h.onMuster);
+    }
+    return '';
+  }, [mode, o]);
+  if (how) return how;
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__fs.arm());
+  return '';
+}
+
+/** The deploy: hire what the gold buys (up to `hires`), and Auto sets the squad out. */
+async function deploy(page, hires = 2) {
+  await shut(page, 4);
+  for (let i = 0; i < hires; i++) {
+    if (await page.locator('#summon:disabled').count()) break;
+    await page.evaluate(() => document.getElementById('summon').click());
+    await page.waitForTimeout(40);
+  }
+  await page.evaluate(() => { const g = window.__game; g.autoArrange(true); window.__fs.step(400); if (g.intro) window.__fs.step(12500); document.getElementById('bossCard')?.click(); });
+}
+
+/** Fight! (a wave to be lost: the party's lives gone and its heroes at a touch of death, set as the fight begins, so it is the same fight
+ *  every time). */
+async function fight(page, lose = false) {
+  const r = await page.evaluate((lose) => {
+    const g = window.__game;
+    document.getElementById('bossCard')?.click();
+    document.getElementById('fight').click();
+    if (g.b.phase !== 'fight') return `Fight! did not begin the fight (phase ${g.b.phase}, cards ${window.__fs.cards()})`;
+    if (lose) {
+      if (g.b.lives) g.b.lives.left = 0;
+      for (const u of g.b.units) {
+        if (u.side === 'hero') u.hp = 1;
+        else u.power = 1e5;
+      }
+    }
+    return '';
+  }, lose);
+  if (r) throw new Error(r);
+}
+
+/** From a settled wave's card to wherever the game goes: the next wave's deploy (true), or the run's end and the home screen (false). */
+async function onward(page, pickBoon = true) {
+  for (let i = 0; i < 80; i++) {
+    const s = await page.evaluate((pickBoon) => {
+      const g = window.__game;
+      const fs = window.__fs;
+      const a = fs.at();
+      if (a.home) return { ...a, done: 'home' };
+      // (ROAD-BOONS: the pick of three: the first card, then Take)
+      const boons = document.getElementById('roadBoons');
+      if (boons && pickBoon) {
+        if (!boons.querySelector('.rbCard.on')) boons.querySelector('.rbCard')?.click();
+        else boons.querySelector('.omPrimary')?.click();
+        return { ...a, did: 'boon' };
+      }
+      if (a.phase === 'deploy' && !a.result && !a.recap && !boons) return { ...a, done: 'deploy' };
+      if (a.recap) { document.querySelector('#recap .rcFoot button')?.click(); return { ...a, did: 'recap' }; }
+      if (a.result) {
+        if (g.passing) g.passOn();
+        else document.getElementById('next')?.click();
+        return { ...a, did: 'next' };
+      }
+      fs.step(500);
+      return a;
+    }, pickBoon);
+    if (s.done === 'deploy') {
+      await shut(page, 6);
+      const b = await at(page);
+      if (b.boons && pickBoon) continue;
+      return true;
+    }
+    if (s.done === 'home') { await shut(page); return false; }
+    await page.waitForTimeout(s.did ? 350 : 60);
+    if (i % 4 === 3) await shut(page, 2);
+  }
+  throw new Error(`the wave's end led nowhere: ${JSON.stringify(await at(page))}`);
+}
+
+/* ------------------------------------------------------------------------------------------------ the bounce */
+
+/** Hide the page and load it again (`kind`: 'reload' once, 'twice', 'hideShow' no reload at all, 'kill' the storage as it stood with no
+ *  hide event: a crash). Returns what the storage held before, once hidden and once loaded again, and where the page is. */
+async function bounce(page, kind) {
+  const before = await store(page);
+  const mem = await memRun(page);
+  if (kind === 'hideShow') {
+    await page.evaluate(() => window.__fs.hide(true));
+    const hidden = await store(page);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.__fs.hide(false));
+    await page.waitForTimeout(200);
+    // (PAUSE-TIPS: a fight hidden is paused until Resume)
+    await page.evaluate(() => { const g = window.__game; if (g.paused) g.resumeFight(); });
+    return { before, hidden, after: await store(page), mem, reloaded: false };
+  }
+  if (kind !== 'kill') await page.evaluate(() => window.__fs.hide(true));
+  const hidden = await store(page);
+  if (kind === 'kill') {
+    // (no event at all: the listeners that would write as the page goes are deafened)
+    await page.evaluate(() => { window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); document.addEventListener('visibilitychange', (e) => e.stopImmediatePropagation(), true); });
+  }
+  for (let n = 0; n < (kind === 'twice' ? 2 : 1); n++) {
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 });
+    await ready(page);
+  }
+  return { before, hidden, after: await store(page), mem, reloaded: true };
+}
+
+/* ------------------------------------------------------------------------------------------------ the scenarios */
+
+/** A scenario's script: `path` is 'win' (three waves won, ended on the fourth's deploy), 'lose' (a wave won, the next lost: the run over),
+ *  'clear' (the mode's last wave won), 'boon' (the road's mid-boss won, its pick of three taken) or 'stone' (the road's waystone passed).
+ *  `moment` is where the bounce comes (none: the control). Returns the storage at the end, back on the home screen. */
+async function play(mode, path, moment, kind, o) {
+  const { context, page, errors } = await open(o.save ?? veteran(), o.storage);
+  const notes = [];
+  const fails = [];
+  const log = (s) => VERBOSE && console.log(`    [${mode} ${path} ${moment ?? 'control'}] ${s}`);
+  let bounced = null;
+  /** The bounce at `here`, if this is the moment; then back into the run where the game allows. `expect`: 'same' the run on the screen
+   *  comes back as it was; 'waveStart' the wave is to be fought again; 'gone' no run to take up. Returns what to do next. */
+  const maybe = async (here, expect) => {
+    if (moment !== here) return 'on';
+    const pre = await at(page);
+    bounced = await bounce(page, kind);
+    const s = await at(page);
+    log(`bounced at ${here}: before ${JSON.stringify(pre)}`);
+    log(`after ${JSON.stringify(s)}`);
+    const keys = Object.keys(bounced.after);
+    for (const k of keys) if (/unreadable/.test(k)) fails.push(`${k} was written`);
+    notes.push(`keep before: ${ledger(parse(bounced.before['legends.meta']), o.army)}`, `keep hidden: ${ledger(parse(bounced.hidden['legends.meta']), o.army)}`, `keep loaded: ${ledger(parse(bounced.after['legends.meta']), o.army)}`);
+    const slot = SLOT[mode];
+    notes.push(`run in memory: ${JSON.stringify(runFace(bounced.mem))}`, `run saved before: ${JSON.stringify(runFace(parse(bounced.before[slot])))}`, `hidden: ${JSON.stringify(runFace(parse(bounced.hidden[slot])))}`, `loaded: ${JSON.stringify(runFace(parse(bounced.after[slot])))}`);
+    if (!bounced.reloaded) return 'on';
+    if (!s.home && s.phase !== 'deploy') fails.push(`after the reload the page is on neither the home screen nor a deploy: ${JSON.stringify(s)}`);
+    const why = await takeUp(page, mode, o);
+    if (expect === 'gone') {
+      if (!why) fails.push('a run that had ended came back as a run to carry on');
+      return 'gone';
+    }
+    if (why) {
+      fails.push(`after the reload: ${why}`);
+      return 'gone';
+    }
+    await shut(page, 6);
+    const back = await at(page);
+    const run = await memRun(page);
+    log(`taken up: ${JSON.stringify(back)} ${JSON.stringify(runFace(run))}`);
+    if (back.phase !== 'deploy' || back.home) fails.push(`the run taken up is not at a deploy: ${JSON.stringify(back)}`);
+    if (expect === 'same') {
+      const d = diff(runFace(bounced.mem), runFace(run));
+      if (d.length) fails.push(`the run that came back is not the run on the screen: ${d.join('; ')}`);
+    }
+    return expect === 'waveStart' ? 'again' : 'on';
+  };
+
+  /** One wave, with every moment in it; `last`: what its end is ('won', 'lost', 'cleared'). Returns false when the run is over. */
+  const wave = async (hires, end, here) => {
+    const tag = (m) => (here ? m : '');
+    for (let tries = 0; ; tries++) {
+      if (tries > 2) throw new Error('the wave was fought again more than twice');
+      await deploy(page, hires);
+      if (tries === 0 && (await maybe(tag(end === 'won' ? 'deploy' : `${end}Deploy`), 'same')) === 'gone') return false;
+      if (tries > 0) await deploy(page, 0);
+      await fight(page, end === 'lost');
+      let r = await page.evaluate(() => window.__fs.until('mid', 4000));
+      if (tries === 0 && r.ok && (await maybe(tag(end === 'won' ? 'fight' : `${end}Fight`), 'waveStart')) === 'again') continue;
+      r = await page.evaluate(() => window.__fs.until('ended'));
+      if (!r.ok) throw new Error(`the fight did not end: ${JSON.stringify(r)}`);
+      if ((end === 'lost') !== (r.phase === 'lost')) throw new Error(`the wave was ${r.phase}, meant to be ${end}`);
+      if (tries === 0 && (await maybe(tag(end === 'won' ? 'ended' : `${end}Ended`), 'waveStart')) === 'again') continue;
+      break;
+    }
+    const r = await page.evaluate(() => window.__fs.until('settled', 6000));
+    if (!r.ok) throw new Error(`the wave was not settled: ${JSON.stringify(r)}`);
+    await page.waitForTimeout(150);
+    const gone = end !== 'won' && path !== 'stone';
+    const m = await maybe(tag(end === 'won' ? 'card' : `${end}Card`), gone ? 'gone' : 'same');
+    if (m === 'gone') return false;
+    if (moment === tag(end === 'won' ? 'card' : `${end}Card`) && bounced?.reloaded) return true;
+    if (end === 'won' && here) {
+      // (the march: the card's wait over, the party walking)
+      if (moment === 'march') {
+        const mv = await page.evaluate(() => window.__fs.until('march', 3000));
+        if (!mv.ok) notes.push('no march was seen: bounced on the card instead');
+        await maybe('march', 'same');
+        if (bounced?.reloaded) return true;
+      }
+    }
+    if (end !== 'won' && here && moment === `${end}Recap`) {
+      // (the run's end recap, one tap on from the card)
+      await page.evaluate(() => { const g = window.__game; if (g.passing) g.passOn(); else document.getElementById('next')?.click(); });
+      await page.waitForTimeout(500);
+      const s = await at(page);
+      if (!s.recap && !s.home) notes.push(`no recap came up (${JSON.stringify(s)})`);
+      if ((await maybe(`${end}Recap`, 'gone')) === 'gone') return false;
+    }
+    if (path === 'boon' && here && moment === 'boonCard') {
+      await onward(page, false);
+      await page.evaluate(() => window.__fs.step(600));
+      await page.waitForTimeout(900);
+      const s = await at(page);
+      if (!s.boons) notes.push(`the pick of three was not up at the bounce (${JSON.stringify(s)})`);
+      await maybe('boonCard', 'same');
+      await page.evaluate(() => window.__fs.step(600));
+      await page.waitForTimeout(900);
+      const s2 = await at(page);
+      if (bounced?.reloaded && !s2.boons) fails.push('the pick of three Boons did not come back after the reload');
+    }
+    return onward(page);
+  };
+
+  try {
+    await begin(page, mode, o);
+    if (path === 'win') {
+      await wave(o.hires ?? 3, 'won', false);
+      await wave(1, 'won', true);
+      await maybe('next', 'same');
+      await wave(1, 'won', false);
+    } else if (path === 'lose') {
+      await wave(o.hires ?? 3, 'won', false);
+      await wave(0, 'lost', true);
+    } else if (path === 'clear') {
+      await wave(o.hires ?? 5, 'cleared', true);
+    } else if (path === 'boon' || path === 'stone') {
+      if (await wave(o.hires ?? 5, path === 'stone' ? 'cleared' : 'won', true)) await wave(0, 'won', false);
+    }
+    // (both ways end on the home screen, their cards read, so what is owed there is told in both)
+    const s = await at(page);
+    if (!s.home) {
+      await page.evaluate(() => document.getElementById('homeBtn')?.click());
+      await page.waitForTimeout(600);
+    }
+    await shut(page);
+    await page.evaluate(() => window.__fs.hide(true));
+    const end = await store(page);
+    const where = await at(page);
+    const canGoOn = await page.evaluate(() => { const h = window.__game.home.hooks; return { run: h.hasRun(), road: h.roadSaved(), quest: h.questSaved(), muster: h.musterSaved() }; });
+    const faults = await page.evaluate(() => window.__fs.faults);
+    if (errors.length) fails.push(`page errors: ${[...new Set(errors)].slice(0, 3).join(' | ')}`);
+    if (faults.length) fails.push(`a frame faulted: ${faults[0]}`);
+    await context.close();
+    return { end, where, canGoOn, notes, fails, bounced: !!bounced };
+  } catch (e) {
+    const s = await at(page).catch(() => null);
+    await page.screenshot({ path: `${OUT}/${mode}-${path}-${moment ?? 'control'}-${kind ?? ''}.png` }).catch(() => {});
+    await context.close();
+    return { error: String(e.message).split('\n')[0], where: s, notes, fails };
+  }
+}
+
+/** Every moment of a path. */
+const MOMENTS = {
+  win: ['deploy', 'fight', 'ended', 'card', 'march', 'next'],
+  lose: ['lostFight', 'lostEnded', 'lostCard', 'lostRecap'],
+  clear: ['clearedEnded', 'clearedCard', 'clearedRecap'],
+  boon: ['card', 'boonCard'],
+  stone: ['clearedEnded', 'clearedCard'],
+};
+const KINDS = ['reload', 'twice', 'hideShow', 'kill'];
+
+/** The modes' matrix: each path's own start. */
+const MATRIX = [
+  { mode: 'army', path: 'win', o: { army: 'orcs', seed: 4401, stage: 1 } },
+  { mode: 'army', path: 'lose', o: { army: 'orcs', seed: 4402, stage: 2 } },
+  { mode: 'army', path: 'clear', o: { army: 'orcs', seed: 4403, stage: 15, gold: 600 } },
+  { mode: 'daily', path: 'win', o: {} },
+  { mode: 'daily', path: 'lose', o: {} },
+  { mode: 'daily', path: 'clear', o: { stage: 10, gold: 600 } },
+  { mode: 'road', path: 'win', o: {} },
+  { mode: 'road', path: 'lose', o: {} },
+  { mode: 'road', path: 'boon', o: { stage: 5, gold: 600 } },
+  { mode: 'road', path: 'stone', o: { stage: 10, gold: 600 } },
+];
+
+const results = [];
+const say = (ok, name, why = '') => {
+  results.push({ ok, name, why });
+  console.log(`${ok === true ? 'PASS' : ok === false ? 'FAIL' : 'NOTE'}  ${name}${why ? `\n      ${why.replace(/\n/g, '\n      ')}` : ''}`);
+};
+
+/** A pool: `jobs` at a time. */
+async function pool(tasks, jobs) {
+  let i = 0;
+  await Promise.all(Array.from({ length: jobs }, async () => { while (i < tasks.length) await tasks[i++](); }));
+}
+
+async function matrix() {
+  for (const row of MATRIX) {
+    if (ONLY && !`${row.mode}-${row.path}`.includes(ONLY)) continue;
+    const head = `${row.mode} · ${row.path}`;
+    // (the control, twice: the two must agree, or nothing can be told from a difference)
+    const [c1, c2] = await Promise.all([play(row.mode, row.path, null, null, row.o), play(row.mode, row.path, null, null, row.o)]);
+    if (c1.error || c2.error) { say(false, `${head} · control`, `could not be driven: ${c1.error ?? c2.error} ${JSON.stringify(c1.where ?? c2.where)}`); continue; }
+    const cm = parse(c1.end['legends.meta']);
+    const slot = SLOT[row.mode];
+    const wobble = [...diff(cm, parse(c2.end['legends.meta'])).map((d) => `keep ${d}`), ...diff(parse(c1.end[slot]), parse(c2.end[slot])).map((d) => `run ${d}`)];
+    if (wobble.length) say(null, `${head} · control`, `two plain playthroughs differ (the comparison below ignores nothing of this, so read its failures with care): ${wobble.slice(0, 8).join('; ')}`);
+    else say(true, `${head} · control (two plain playthroughs agree; ends ${JSON.stringify(c1.canGoOn)}; ${ledger(cm, row.o.army)})`);
+    const tasks = [];
+    for (const moment of MOMENTS[row.path]) for (const kind of KINDS) {
+      if ((MOMENT && moment !== MOMENT) || (KIND && kind !== KIND)) continue;
+      // (a crash with no hide is tried where it differs from a hide: at the deploys and on the cards)
+      tasks.push(async () => {
+        const t = await play(row.mode, row.path, moment, kind, row.o);
+        const name = `${head} · ${moment} · ${kind}`;
+        if (t.error) return say(false, name, `could not be driven: ${t.error} ${JSON.stringify(t.where)}\n${[...t.fails, ...t.notes].join('\n')}`);
+        if (!t.bounced) return say(null, name, `not covered: the moment never came (${t.notes.join('; ')})`);
+        const fails = [...t.fails];
+        const km = diff(cm, parse(t.end['legends.meta']));
+        if (km.length) fails.push(`the keep at the end is not the control's (control -> this): ${km.slice(0, 14).join('; ')}`);
+        const rm = diff(parse(c1.end[slot]), parse(t.end[slot]));
+        // (a wave fought again at a deploy re-rolls nothing: the run must match too, except a wave card bounced, see the report)
+        if (rm.length) fails.push(`the run at the end is not the control's (control -> this): ${rm.slice(0, 10).join('; ')}`);
+        const go = diff(c1.canGoOn, t.canGoOn);
+        if (go.length) fails.push(`what the home screen offers to carry on differs: ${go.join('; ')}`);
+        say(!fails.length, name, fails.length ? `${fails.join('\n')}\n${t.notes.join('\n')}` : '');
+      });
+    }
+    await pool(tasks, JOBS);
+  }
+}
+
+await matrix();
+const failed = results.filter((r) => r.ok === false);
+const noted = results.filter((r) => r.ok === null);
+console.log(`\n${results.filter((r) => r.ok === true).length} passed, ${failed.length} failed, ${noted.length} noted`);
+console.log('not covered: an event card and a duel challenge (events and the Nemesis War are switched off in this build: RUN_EVENTS.on, NEMESIS.on are false), the Warchief\'s Muster (the War is off)');
+writeFileSync(`${OUT}/reloads.json`, JSON.stringify(results, null, 2));
+await browser.close();
+server.close();
+process.exit(failed.length ? 1 : 0);

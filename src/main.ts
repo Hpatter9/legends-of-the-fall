@@ -63,6 +63,7 @@ import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
+import { watchOtherTab } from './otherTab';
 import { browserFlags, tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
@@ -577,6 +578,9 @@ class Game {
     watchSaves();
     let unreadable: string | null = null;
     this.meta = loadMeta((Date.now() % 100000) + 1, localStorage, (raw) => (unreadable = raw));
+    // (FIX-SAVES: from here this page holds the keep: if another tab of the game writes a save, this one stops saving and says so,
+    // rather than write its older keep back over it: `otherTab.ts`)
+    watchOtherTab();
     // (KING-FIRST 4: the kings owned: an old save owns the three, its own and those it has won; the page's pickers read them)
     settleKings(this.meta, settings().ruler);
     setKingsHere(() => kingsOwned(this.meta));

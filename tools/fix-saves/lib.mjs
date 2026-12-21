@@ -46,3 +46,10 @@ export async function openSaveSettings(page) {
   await page.locator('.setMenu[data-page="data"]').click();
   await page.waitForTimeout(400);
 }
+
+/** Wait until the game has started on the page (its keep read, the tools' hook up), then close what cards it raised. */
+export async function ready(page) {
+  await page.waitForFunction(() => typeof window.__game?.meta?.crowns === 'number' && !!window.__game?.home, null, { timeout: 90000 });
+  await page.waitForTimeout(1500);
+  await clearCards(page);
+}
