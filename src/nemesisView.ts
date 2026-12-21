@@ -36,6 +36,7 @@ import { endScene, playScene } from './render/sound';
 import { iconEl, iconText } from './sweepIcons';
 import { foeFace } from './foeFace';
 import { commas } from './sim/numWords';
+import { midArmy } from './sim/armies';
 export { NEWS_ICON, TROPHY_ICON } from './councilArt';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -279,7 +280,7 @@ function drawCouncil(m: Meta, pane: HTMLElement, menu: OrnateMenu, hooks: BoardH
   });
   if (war.informant) {
     const inf = war.informant;
-    const well = sectionWell(pane, 'Your Informant', `${inf.runs} more ${inf.runs === 1 ? 'run' : 'runs'} of the ${informantArmy(inf)}`);
+    const well = sectionWell(pane, 'Your Informant', `${inf.runs} more ${inf.runs === 1 ? 'run' : 'runs'} of ${midArmy(informantArmy(inf))}`);
     well.append(el('p', 'nmOathLine', `${fullName(inf.n)}, spared by ${heroName(inf.by)}, names the nemeses in the next wave of every ${informantArmy(inf)} run. When its runs are done it leaves with thanks, or betrays you and returns${inf.betrayed ? `: you have slain ${inf.betrayed} of the brothers it sold, and it has noticed` : ''}.`));
   }
   const chief = warchiefOf(war);

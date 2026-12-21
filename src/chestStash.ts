@@ -23,6 +23,7 @@ import { openScreen } from './screens';
 import { iconEl } from './sweepIcons';
 import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
+import { midArmy } from './sim/armies';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -50,7 +51,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
   const army = armyById(c.army);
   const kind: ChestKind = c.daily !== undefined ? 'daily' : chestKind(c.at);
   const b = el('button', `csChest ${kind}`);
-  b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from the ${army?.name ?? 'army'}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
+  b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from ${midArmy(army?.name ?? 'army')}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
   b.append(chestPicture(kind, 1).root, iconEl('small', 'countMark', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
   b.addEventListener('click', () => {
     const loot = openChest(m, i);

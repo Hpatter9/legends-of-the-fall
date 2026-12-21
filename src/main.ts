@@ -318,6 +318,7 @@ import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { showGearGone } from './gearGoneCard';
+import { midArmy } from './sim/armies';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -4364,7 +4365,7 @@ class Game {
     card.querySelector('h2')!.textContent = why === 'done' ? 'Auto-replay done' : why === 'loss' ? 'Auto-replay stopped' : 'Auto-replay stopped';
     card.querySelector('.asumWhy')!.textContent =
       why === 'done'
-        ? `${a.totals.runs} of ${a.count} runs of the ${army.name} cleared`
+        ? `${a.totals.runs} of ${a.count} runs of ${midArmy(army.name)} cleared`
         : why === 'loss'
           ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${a.count} runs cleared first`
           : why === 'tickets'

@@ -36,6 +36,7 @@ import { foeFace } from './foeFace';
 import { IDLE_MS } from './render/calmIdleRules';
 import { ravens } from './ravenWords';
 import { commas } from './sim/numWords';
+import { levelOfKind } from './sim/levels';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -90,7 +91,7 @@ function stat(box: HTMLElement, rows: readonly (readonly [string, string])[]): v
 }
 
 /** A kit's lines (a hero's too lists the level its ultimate unlocks at; since the skills overhaul's batch 3 a rank no longer changes a skill). */
-function kitLines(box: HTMLElement, kit: Kit | undefined, hero?: string): void {
+function kitLines(box: HTMLElement, kit: Kit | undefined, hero?: string, level = 0): void {
   if (!kit) return;
   // (a hero: its two skills and what they cost from its pool, COMBAT-002; a foe: its one skill)
   const hk = hero ? HERO_KITS()[hero] : undefined;
@@ -108,7 +109,8 @@ function kitLines(box: HTMLElement, kit: Kit | undefined, hero?: string): void {
   for (const [label, a, unlock] of rows) {
     const p = el('p');
     p.append(el('i', '', `${label} · ${a.name}: `), a.text);
-    if (unlock) p.append(el('span', 'ultLock', ` Unlocks at level ${unlock}.`));
+    // (FIX-RULES: said only while it is still shut: a hero past the level read "Unlocks at level 10" for good)
+    if (unlock && level < unlock) p.append(el('span', 'ultLock', ` Unlocks at level ${unlock}.`));
     box.append(p);
   }
 }
@@ -213,7 +215,7 @@ function openHero(root: HTMLElement, m: Meta, kind: string): void {
   } else {
     box.append(el('p', 'cxLore', HERO_STORY[kind]));
     stat(box, [['HP', String(def.hp)], ['Attack', String(def.atk)], ['Defence', String(def.def)], ['Range', String(def.range)], ['Walk', paceOf(def.moveMs)], ['Jump', def.flies ? 'Flies' : String(def.jump)], ['Blows', paceOf(def.atkMs * 0.8)]]);
-    kitLines(box, KITS[kind], kind);
+    kitLines(box, KITS[kind], kind, known ? levelOfKind(m, kind) : 0);
     const mine = COMBOS.filter((c) => c.heroes.includes(kind));
     if (mine.length) section(box, `${COMBO_NAME} (five heroes together)`, mine.map((c) => (comboSeen(m, c.id) ? `${c.name}: ${c.heroes.map((k) => UNITS[k].name).join(', ')}` : `${c.name}: not yet seen`)));
   }

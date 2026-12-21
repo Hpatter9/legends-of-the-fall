@@ -90,3 +90,32 @@ test('FIX-RULES: one way of writing numbers, no leader named twice, a plural ore
   assert.match(readFileSync('src/awakenView.ts', 'utf8'), /\? 'drop' : 'drops'/);
   for (const f of ['src/talentView.ts', 'src/tomeView.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /(title|eyebrow): UNITS\[kind\]\.name/, f);
 });
+
+// FIX-RULES: the owner's "ravens are called stones", and "the The Labyrinth": every source file's words walked.
+test('FIX-RULES: no line pays "stones" for ravens, and no army is "the The"', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { ARMIES, midArmy } = await import('../src/sim/armies');
+  const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+  const files = walk('src').filter((f) => f.endsWith('.ts') && !/updates\.ts$|ArtData\.ts$|artData\.ts$/.test(f));
+  // the lines of code, not of comment
+  const code = (f: string): string[] => readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).map((l) => l.replace(/\/\/ .*$/, ''));
+  // (1) the summoning currency is ravens in every word a player reads: a count of "stones", or "summoning stones", in a string is the old word
+  const stones = /(\$\{[^}`]*\}|\d) ?(summoning )?stones?\b(?! of (lion|gristle))|summoning stones?/i;
+  for (const f of files) for (const l of code(f)) {
+    const strings = l.match(/'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [];
+    for (const s of strings) assert.ok(!stones.test(s), `${f}: ${s.slice(0, 120)} pays stones, not ravens`);
+  }
+  // (2) an army's name after "the" goes through `midArmy` (or `theArmy`), so "The Labyrinth" is never "the The Labyrinth"
+  for (const a of ARMIES) {
+    assert.doesNotMatch(midArmy(a.name), /the The /i, a.name);
+    assert.match(midArmy(a.name), /^the [A-Z]/, a.name);
+  }
+  const bare = /\b[Tt]he \$\{[^}`]*\b(army|a|other\.army|ARMIES[^}]*)\??\.name\b[^}`]*\}|\b[Tt]he \$\{informantArmy\(/;
+  for (const f of files) for (const l of code(f)) {
+    if (/\.replace\(\/\^The \//.test(l)) continue;
+    assert.ok(!bare.test(l), `${f}: an army's name after a bare "the": ${l.trim().slice(0, 140)}`);
+  }
+  const { campWarning } = await import('../src/campAdviceRules');
+  assert.equal(typeof campWarning, 'function');
+});
