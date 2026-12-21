@@ -870,16 +870,53 @@ export class Home {
         b.setAttribute('aria-label', `${TABS.find((t) => t.id === tab)!.label} (locked: build the ${gateOf(f).name} in the Castle)`);
       }
     }
-    this.drawBattle();
-    this.tavern.update(m);
-    this.drawCastle();
-    this.castle.update(m);
-    // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
-    this.castle.setShopNews(shop);
-    this.hall.update(m);
-    this.library.update(m);
+    // (FIX-SPEED: only the page on show is drawn in the tap's own turn; the four that cannot be seen are drawn one at a time once the
+    //  page is idle, or as their tab is opened, whichever comes first. Every tap on a tab used to draw all five: `docs/notes/fix-speed.md`)
+    this.shopNews = shop;
+    for (const id of order) this.stale.add(id);
+    this.drawPage(this.tab);
+    this.drawLater();
     this.hooks.onScene?.();
     this.syncMotion();
+  }
+
+  /** FIX-SPEED: the pages whose picture is behind the save (drawn by `drawPage`, in the tap's turn if on show, else when idle). */
+  private stale = new Set<Tab>();
+  private shopNews: ReturnType<typeof hesterNews> = { fresh: false, visitor: null };
+  private laterAsked = false;
+
+  /** Draw one tab's page from the save, if it is behind it. */
+  private drawPage(tab: Tab): void {
+    if (!this.stale.delete(tab)) return;
+    const m = this.meta;
+    if (tab === 'battle') this.drawBattle();
+    else if (tab === 'heroes') this.tavern.update(m);
+    else if (tab === 'castle') {
+      this.drawCastle();
+      this.castle.update(m);
+      // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
+      this.castle.setShopNews(this.shopNews);
+    } else if (tab === 'recruit') this.hall.update(m);
+    else this.library.update(m);
+  }
+
+  /** Every page still behind the save, drawn now (before a still picture of each is painted). */
+  private drawStale(): void {
+    for (const id of [...this.stale]) this.drawPage(id);
+  }
+
+  /** The pages not on show, drawn one to a turn while the page is idle, so no tap waits on a page it cannot see. */
+  private drawLater(): void {
+    if (this.laterAsked || !this.stale.size) return;
+    this.laterAsked = true;
+    const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1200 }) : setTimeout(f, 200));
+    idle(() => {
+      this.laterAsked = false;
+      if (!this.isOpen) return;
+      const next = [...this.stale][0];
+      if (next) this.drawPage(next);
+      this.drawLater();
+    });
   }
 
   /** RELEASE-AUDIT: a page over the whole home screen (Settings, or the achievements, codex or armies page) is all but opaque (97%),
@@ -958,6 +995,7 @@ export class Home {
     this.primed = true;
     const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1500 }) : setTimeout(f, 300));
     idle(() => {
+      this.drawStale();
       if (this.tab !== 'heroes') this.tavern.paintOnce();
       if (this.tab !== 'recruit') this.hall.paintOnce();
       if (this.tab !== 'spells') this.library.paintOnce();
