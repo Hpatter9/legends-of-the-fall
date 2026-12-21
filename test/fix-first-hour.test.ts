@@ -9,6 +9,9 @@ import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
 import { currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
 import { DECREE_CAST, decreeLines } from '../src/decreeWords';
+import { comebackTips } from '../src/sim/comeback';
+import { startedMeta } from '../src/sim/meta';
+import { xpFor } from '../src/sim/levels';
 
 describe('FIX-FIRST-HOUR: the tutorial\'s tile', () => {
   it('the king covers the tiles straight behind the feet, and none to the side or beyond the crown', () => {
@@ -85,5 +88,35 @@ describe('FIX-FIRST-HOUR: the camp\'s tour lets the Rookery be raised', () => {
   it('it comes once the Rookery stands, or back on the Battle tab', () => {
     assert.equal(currentStep(fs, camp({ tab: 'castle', shut: shut.filter((f) => f !== 'summoning') }))?.id, 'campTrophy');
     assert.equal(currentStep(fs, camp({ tab: 'battle', shut }))?.id, 'campTrophy');
+  });
+});
+
+describe('FIX-FIRST-HOUR: the first loss\'s pointers', () => {
+  const lost = () => {
+    const m = startedMeta(7);
+    m.ranked = {};
+    for (const k of m.party) m.xp[k] = xpFor(5);
+    m.stones = 3;
+    return m;
+  };
+  it('send no one to the Heroes tab or the Rookery before they are built', () => {
+    const m = lost();
+    const tips = comebackTips(m, { army: 'undead', tier: 0, party: m.party, shut: ['summoning', 'heroes', 'spells'] }, 10);
+    assert.ok(!tips.some((t) => t.go?.to === 'heroes' || t.go?.to === 'recruit'), JSON.stringify(tips.map((t) => [t.id, t.go])));
+    assert.ok(!tips.some((t) => t.id === 'talents' || t.id === 'rank' || t.id === 'summon'));
+    const train = tips.find((t) => t.id === 'train');
+    assert.ok(train && !train.button, 'the levels are still named, with no button to a shut tab');
+    assert.ok(tips.length >= 2);
+  });
+  it('and send them there as before once the buildings stand', () => {
+    const m = lost();
+    const tips = comebackTips(m, { army: 'undead', tier: 0, party: m.party, shut: [] }, 10);
+    assert.deepEqual(tips.find((t) => t.id === 'train')?.go, { to: 'heroes' });
+    assert.ok(tips.some((t) => t.id === 'summon'));
+  });
+  it('a pointer to a hero opens no sheet under the Hall\'s shut card', () => {
+    const home = readFileSync('src/home.ts', 'utf8');
+    const go = home.slice(home.indexOf('goTo(go: ComebackGo)'), home.indexOf('goTo(go: ComebackGo)') + 600);
+    assert.match(go, /if \(!featureOpen\(this\.meta, 'heroes'\)\) return;/);
   });
 });

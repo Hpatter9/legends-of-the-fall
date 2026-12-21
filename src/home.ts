@@ -1594,6 +1594,8 @@ export class Home {
     if (go.to === 'party') return this.go(this.hooks.onParty);
     if (go.to === 'heroes' && go.hero) {
       this.show('heroes');
+      // (FIX-FIRST-HOUR: the Hall of Heroes not standing yet, its shut card is the answer: the hero's sheet used to open under it)
+      if (!featureOpen(this.meta, 'heroes')) return;
       return this.openSheet(go.hero, go.tab);
     }
     this.show(go.to === 'chests' ? 'battle' : go.to);

@@ -147,9 +147,9 @@ async function main() {
     const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute('src')).map((i) => i.getAttribute('src').slice(0, 120)));
     fail('pictures on the page that did not load offline', broken);
   }
-  if (args.includes('--update')) failed = (await update(ctx, page, rec, fail)) || failed;
   await ctx.close();
-  try { server.close(); } catch { /* (already stopped) */ }
+  await new Promise((ok) => { try { server.closeAllConnections?.(); server.close(ok); } catch { ok(); } });
+  if (args.includes('--update')) await update(base, listed, fail);
   console.log(failed ? 'FAILED' : 'OK: the game plays offline');
   process.exit(failed ? 1 : 0);
 }
@@ -160,7 +160,13 @@ function serve(root, port) {
   const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/manifest+json', ogg: 'audio/ogg', opus: 'audio/ogg', mp4: 'video/mp4', css: 'text/css' };
   const state = { root };
   const srv = createServer((q, r) => {
-    const p = `${state.root}/` + (decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html');
+    let name = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html';
+    // (the next version, for `--update`: its own sw.js and game.js, its renamed pictures under their new names only)
+    const nx = state.next;
+    if (nx && (name === 'sw.js' || name === 'game.js')) { const body = Buffer.from(name === 'sw.js' ? nx.sw : nx.game); r.writeHead(200, { 'content-type': 'text/javascript', 'content-length': body.length, 'cache-control': 'no-cache' }); return r.end(body); }
+    if (nx?.gone.has(name)) { r.writeHead(404); return r.end(); }
+    if (nx?.back.has(name)) name = nx.back.get(name);
+    const p = `${state.root}/${name}`;
     if (!existsSync(p) || statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     const size = statSync(p).size;
     const type = types[p.split('.').pop()] ?? 'application/octet-stream';
@@ -308,34 +314,46 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
   ];
   const tabs = await page.evaluate(() => { const g = window.__game; return Object.keys(g.home).filter((k) => /tab/i.test(k)).map((k) => `${k}=${typeof g.home[k] === 'string' ? g.home[k] : typeof g.home[k]}`); });
   if (!offline) console.log(`   (the camp's tabs: ${await page.evaluate(() => [...document.querySelectorAll('#hmTabs .hmTab')].map((b) => b.dataset.tab ?? b.textContent.trim()).join(', '))}; ${tabs.join(', ')})`);
+  /** The game up and at the camp (the page opened again if a button led away from it, or a start is still under way). */
+  const ensure = async () => {
+    if (await page.evaluate(() => !!window.__game?.home).catch(() => false)) return;
+    if (!offline) console.log(`   (the page was opened again before: ${rec.where}; it was at ${page.url()})`);
+    await page.goto(base).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
+    await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => rec.bad.push(`${rec.where}: the camp did not open`));
+    await wait(1500);
+  };
+  const reopen = async () => { await page.goto(base).catch(() => {}); await ensure(); };
   for (const [label, open] of screens) {
     at(label);
+    await ensure();
     await home().catch(() => {});
     await wait(300);
     const err = await page.evaluate((src) => { try { (0, eval)(`(${src})`)(window.__game); return null; } catch (e) { return String(e.message ?? e); } }, typeof open === 'string' ? open : open.toString());
     if (err) { if (!offline) console.log(`   (${label}: ${err})`); continue; }
     await wait(1500);
-    if ((await crawl(label)) === 'left') await page.goto(base).then(() => wait(4000));
+    if ((await crawl(label)) === 'left') await reopen();
   }
   // (the camp's own tabs by touch too, whatever they are called)
   for (let i = 0; i < 5; i++) {
     at(`the camp's tab ${i + 1}`);
+    await ensure();
     await home().catch(() => {});
     const b = await page.locator('#hmTabs .hmTab').nth(i).boundingBox().catch(() => null);
     if (!b) continue;
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     await wait(1800);
-    if ((await crawl(`the camp's tab ${i + 1}`)) === 'left') await page.goto(base).then(() => wait(4000));
+    if ((await crawl(`the camp's tab ${i + 1}`)) === 'left') await reopen();
   }
   // ---- a draw at the Rookery, watched whole
   at('a draw at the Rookery');
+  await ensure();
   await home().catch(() => {});
   await page.evaluate(() => window.__game.home.show('recruit')).catch(() => {});
   await wait(1500);
   const sent = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Send 10 ravens/.test(x.textContent.trim()) && !x.disabled && x.getBoundingClientRect().width > 0); b?.click(); return !!b; });
   if (!sent) rec.bad.push(`${rec.where}: no Send 10 ravens to press`);
   for (let i = 0; i < 50; i++) { await wait(1500); await page.touchscreen.tap(196, 430); if (i > 6 && !(await page.evaluate(() => document.body.classList.contains('revealUp') || !!document.querySelector('.rkFlight, #revealHost > *, .earnedArrival')))) break; }
-  await page.goto(base).then(() => wait(4000));
+  await reopen();
   // ---- a fight on every army's land: spells, ultimates, an Eidolon each
   for (const [i, army] of ARMIES.entries()) {
     for (const stage of [1, 8, 15]) {
@@ -392,6 +410,117 @@ async function drag(page, [x0, y0], [x1, y1], steps = 14) {
 }
 
 /* ------------------------------------------------------------------ 4. a new version, mid-run */
-async function update() { return false; }
+
+/** The whole game in the worker's cache (the page told it is installed): how many files it holds once it has them all, or after ten minutes. */
+const keptAll = (page, n, cache = null) => page.evaluate(async ([n, cache]) => {
+  const reg = await navigator.serviceWorker.ready;
+  reg.active?.postMessage({ kind: 'installed' });
+  let have = 0;
+  for (let i = 0; i < 600; i++) {
+    have = 0;
+    for (const k of await caches.keys()) if (k !== 'legends-installed' && (!cache || k === cache)) have += (await (await caches.open(k)).keys()).length;
+    if (have >= n) break;
+    await new Promise((ok) => setTimeout(ok, 1000));
+  }
+  return have;
+}, [n, cache]);
+
+/** The next version, made of this one: another cache name, and every picture the build names by its contents (`name-HASH.webp`) under a
+ *  new name, as if each had been painted again; game.js asks for the new names, and the server no longer has the old ones. */
+function nextVersion(listed) {
+  const hashed = [...listed].filter((f) => /-[A-Z0-9]{8}\.\w+$/.test(f));
+  const renamed = (f) => f.replace(/-([A-Z0-9]{8})(\.\w+)$/, (_, h, ext) => `-Z${h.slice(0, 7)}${ext}`);
+  const to = new Map(hashed.map((f) => [f.split('/').pop(), renamed(f).split('/').pop()]));
+  const swap = (text) => text.replace(/[\w.-]+-[A-Z0-9]{8}\.\w+/g, (m) => to.get(m) ?? m);
+  const sw = swap(readFileSync(`${ROOT}/sw.js`, 'utf8')).replace(/const CACHE = '([^']*)'/, (_, v) => `const CACHE = '${v}-next'`);
+  return { sw, game: swap(readFileSync(`${ROOT}/game.js`, 'utf8')), gone: new Set(hashed), back: new Map(hashed.map((f) => [renamed(f), f])), hashed, cache: /const CACHE = '([^']*)'/.exec(sw)[1] };
+}
+
+async function update(base, listed, fail) {
+  console.log('4. a new version arrives mid-run');
+  const server = serve(ROOT, PORT);
+  const profile = `${OUT}/profile-update`;
+  rmSync(profile, { recursive: true, force: true });
+  const ctx = await chromium.launchPersistentContext(profile, {
+    executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+    viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true,
+  });
+  const page = ctx.pages()[0] ?? (await ctx.newPage());
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: 'standalone' }] });
+  const bad = [];
+  const errors = [];
+  let where = 'the version before';
+  page.on('pageerror', (e) => errors.push(`${where}: ${e.message}`));
+  page.on('requestfailed', (r) => { if (!/^blob:/.test(r.url()) && !/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) bad.push(`${where}: failed: ${r.url().replace(base, '')} (${r.failure()?.errorText})`); });
+  page.on('response', (r) => { if (r.status() >= 400) bad.push(`${where}: answered ${r.status()}: ${r.url().replace(base, '')}`); });
+  const wait = (ms) => page.waitForTimeout(ms);
+  await page.goto(base);
+  await page.evaluate((save) => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.')) localStorage.removeItem(k); localStorage.setItem('legends.meta', JSON.stringify(save)); localStorage.setItem('lotf-tips-off', '1'); }, richSave());
+  await page.goto(base);
+  await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 });
+  const kept = await keptAll(page, listed.size);
+  console.log(`   the version before: the worker holds ${kept} of ${listed.size} files`);
+  // (a run begun and a wave fought, so the save holds a run under way)
+  const begin = (army, stage) => page.evaluate(([army, stage, party]) => {
+    const g = window.__game;
+    document.querySelectorAll('.omVeil').forEach((v) => v.remove());
+    g.closeResult?.();
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 5000 + stage, mode: { kind: 'army', army }, stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: party.map((kind, k) => ({ id: 100 + k, kind, grade: 2, paid: 30 })), squad: [], nextId: 200 });
+    document.getElementById('home').hidden = true;
+    g.startRun(r);
+    g.autoArrange(true);
+  }, [army, stage, HEROES.slice(0, 5)]);
+  const fightOn = async (ms) => { await page.evaluate(() => { document.getElementById('bossCard')?.click(); document.querySelectorAll('.omVeil .omPrimary').forEach((b) => b.click()); document.getElementById('fight').click(); window.__game.speed = 3; }); await wait(ms); };
+  await begin('orcs', 1);
+  await wait(1200);
+  await fightOn(1000);
+  await page.waitForFunction(() => window.__game.b.phase !== 'fight', null, { timeout: 90000 }).catch(() => bad.push(`${where}: the wave did not end`));
+  await wait(4000);
+  const before = await page.evaluate(() => ({ wave: window.__game.run.stage, phase: window.__game.b.phase }));
+  // (the new version is published; the page on show asks after it, as a browser does at a start, and its worker takes over)
+  where = 'the new version taking over';
+  const next = nextVersion(listed);
+  server.state.next = next;
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+  const took = await page.evaluate(async (cache) => { for (let i = 0; i < 900; i++) { if ((await caches.keys()).includes(cache) && navigator.serviceWorker.controller && (await navigator.serviceWorker.getRegistration()).active?.state === 'activated' && !(await navigator.serviceWorker.getRegistration()).installing && !(await navigator.serviceWorker.getRegistration()).waiting) return true; await new Promise((ok) => setTimeout(ok, 1000)); } return false; }, next.cache);
+  if (!took) fail('the new version', ['its worker did not take over within fifteen minutes']);
+  const caches2 = await page.evaluate(() => caches.keys());
+  console.log(`   the new version's worker has taken over; caches now: ${caches2.join(', ')}`);
+  // (the page of the version before plays on: armies and lands it has not shown yet, whose pictures the server no longer has)
+  where = 'playing on under the new worker';
+  for (const [army, stage] of [['undead', 2], ['infernal', 8], ['yokai', 15]]) { await begin(army, stage); await wait(1200); await fightOn(9000); }
+  const lostOld = await page.evaluate(async (files) => { const out = []; for (const f of files) await fetch(f).then((r) => { if (!r.ok) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`)); return out; }, next.hashed.filter((_, i) => i % 9 === 0));
+  fail('pictures of the version before that its page, still on show, could no longer get', lostOld);
+  fail('requests that went wrong for the page on show after the new version took over', bad.splice(0));
+  // (the run: still in the save, and there to continue at the next start, which is the new version)
+  await begin('orcs', before.wave);
+  await wait(1500);
+  await page.evaluate(() => document.getElementById('homeBtn')?.click());
+  await wait(1500);
+  const saved = await page.evaluate(() => { try { const r = JSON.parse(localStorage.getItem('legends.run') ?? 'null'); return r ? { stage: r.stage, army: r.mode?.army, roster: r.roster?.length } : null; } catch { return null; } });
+  console.log(`   the run in the save: ${JSON.stringify(saved)}`);
+  if (!saved) fail('the run', ['no run in the save after the new version took over']);
+  // (the next start, with no connection: the new version, from its own cache)
+  where = 'the next start, offline';
+  await new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); });
+  await page.goto(base).catch((e) => bad.push(`${where}: the page did not open: ${e.message}`));
+  await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => bad.push(`${where}: the camp did not open`));
+  await wait(3000);
+  const cont = await page.evaluate(() => { const b = document.querySelector('#home .hmCont'); return !!b && b.getBoundingClientRect().width > 0 ? b.textContent.trim().replace(/\s+/g, ' ') : null; });
+  console.log(`   the next start, offline: ${cont ? `"${cont}"` : 'no run to continue'}`);
+  if (!cont) fail('the run', ['the next start offers no run to continue']);
+  const asksNew = await page.evaluate(async (files) => { const out = []; for (const f of files) await fetch(f).then((r) => { if (!r.ok) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`)); return out; }, [...next.back.keys()].filter((_, i) => i % 9 === 0));
+  fail('pictures of the new version it could not get offline', asksNew);
+  for (const [army, stage] of [['beasts', 3], ['golems', 8]]) { await begin(army, stage); await wait(1200); await fightOn(8000); }
+  await wait(7000);
+  const caches3 = await page.evaluate(() => caches.keys());
+  console.log(`   caches after the next start: ${caches3.join(', ')}`);
+  if (caches3.some((k) => k !== next.cache && k !== 'legends-installed')) fail('the version before', [`its cache was not cleared once the new version's page was the only one open: ${caches3.join(', ')}`]);
+  fail('requests that went wrong at the next start, offline', bad.splice(0));
+  fail('page errors through the update', errors.splice(0));
+  await ctx.close();
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();

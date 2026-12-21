@@ -519,7 +519,19 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.has(MARK).then((installed) => caches.open(CACHE).then((c) => c.addAll((installed ? FILES : SHELL).map(fresh)))));
   self.skipWaiting();
 });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== MARK).map((k) => caches.delete(k))))); self.clients.claim(); });
+// (FIX-FIRST-HOUR: a new version's worker takes over while the page of the version before is still on show, often mid-run (the browser
+// finds the new sw.js as that page starts). That page has not fetched all it will need: the next land's floor, a foe's sheet, a film; and
+// those were only in its own version's cache, which this worker used to delete as it took over, so a picture renamed by the new version
+// was gone for the rest of the session. The caches of versions before are now kept while a page from before may still be on show: they
+// go once a page has been opened under this worker and is the only one (tidy, a few seconds after a page is opened), or at once when
+// no page is open at all)
+const old = () => caches.keys().then((ks) => ks.filter((k) => k !== CACHE && k !== MARK));
+const drop = () => old().then((ks) => Promise.all(ks.map((k) => caches.delete(k))));
+const pages = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+// (and never while there is no connection: a browser tab that is not installed has only the shell of the new version, and what it kept of
+// the version before is all it can play from until it is online again)
+const tidy = () => new Promise((ok) => setTimeout(ok, 5000)).then(pages).then((ps) => (ps.length <= 1 && self.navigator.onLine !== false ? drop() : undefined)).catch(() => {});
+self.addEventListener('activate', (e) => { e.waitUntil(pages().then((ps) => (ps.length ? undefined : drop()))); self.clients.claim(); });
 self.addEventListener('message', (e) => {
   if (e.data?.kind !== 'installed') return;
   e.waitUntil(caches.open(MARK).then(keepAll));
@@ -539,6 +551,7 @@ const fromCache = (req) => caches.match(req, { ignoreSearch: true });
 const bare = (url) => { const u = new URL(url); u.search = ''; return u.href; };
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.mode === 'navigate') e.waitUntil(old().then((ks) => (ks.length ? tidy() : undefined)));
   if (e.request.mode === 'navigate' || OWN.has(bare(e.request.url))) {
     // (this version's own file: its copy in this version's cache; a copy missing (the phone cleared it) is fetched and kept)
     e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => {
@@ -548,9 +561,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // (anything else: network first, but a connection that hangs, like a plane's, gives up after a few seconds and the saved copy is used)
+  // (FIX-FIRST-HOUR: a file the server no longer has, a picture of the version before asked for by its page still on show, is answered
+  // from that version's kept cache; with no copy, the server's own answer stands)
   const net = fetch(e.request).then((r) => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)).then(trim).catch(() => {}); }
-    return r;
+    return r.ok ? r : fromCache(e.request).then((hit) => hit || r);
   });
   const slow = new Promise((ok) => setTimeout(ok, 4000)).then(fromCache);
   e.respondWith(Promise.race([net.catch(() => fromCache(e.request)), slow.then((r) => r || net)]).then((r) => r || fromCache(e.request)));
