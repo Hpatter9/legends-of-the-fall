@@ -81,12 +81,12 @@ export const COMBOS: readonly Combo[] = [
   },
   {
     id: 'shadowClan', heroes: ['samurai', 'kunoichi', 'ninjaMonk', 'karasu', 'mercenary'], name: 'The Shadow Clan', move: 'Thousand Cuts', tone: 'shadow',
-    text: 'The five flash through the field: every foe takes a storm of cuts and bleeds for 4s, and the five are hastened for 5s',
+    text: 'The five flash through the field: every foe takes a storm of cuts and bleeds for 4s, and every ally is hastened for 5s',
     beats: [{ k: 'hurt', mult: 0.77 }, { k: 'burn', mult: 0.055, ms: 4000, kind: 'bleed' }, { k: 'haste', ms: 5000 }],
   },
   {
     id: 'fleet', heroes: ['buccaneer', 'dreadPirate', 'kraken', 'siegeBot', 'gunslinger'], name: 'The Black Fleet', move: 'Full Broadside', tone: 'sea',
-    text: 'A ghost fleet fires every gun at once: every foe is hurt and slowed for 4s, and a tide of water shields the five',
+    text: 'A ghost fleet fires every gun at once: every foe is hurt and slowed for 4s, and a tide of water shields every ally',
     beats: [{ k: 'hurt', mult: 0.66 }, { k: 'slow', ms: 4000 }, { k: 'ward', share: 0.15, ms: 4000 }],
   },
   {

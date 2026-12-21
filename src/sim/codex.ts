@@ -9,7 +9,7 @@ import type { Battle } from './battle';
 import { KITS, type Kit } from './abilities';
 import { ARMIES } from './armies';
 import { ELITE_FOES } from './eliteFoes';
-import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS, isBoss } from './foes';
+import { isBoss } from './foes';
 import { TRIALS } from './eidolonTrials';
 import type { Meta } from './meta';
 import { ALL_HEROES, UNITS, type UnitDef } from './units';
@@ -177,10 +177,8 @@ export function whereMet(e: FoeEntry): string[] {
   if (e.id.startsWith('trial_')) return ['Beyond the veil of an ancient rumour'];
   if (e.class === 'elite') return ["The Nemesis War: a lieutenant of the Dark Council's"];
   const out: string[] = [];
-  const inBand = (bands: readonly string[]) => bands.some((b) => FOE_BANDS[b].some((d) => e.defs.includes(d)));
-  if (e.defs.some((d) => BOSS_BANDS.some((b) => FOE_BANDS[b][0] === d))) out.push('Boss stage of a run');
-  else if (inBand(FIELD_BANDS)) out.push('Stages of a run');
-  else if (inBand(BOSS_BANDS)) out.push('Boss stages of a run');
+  // (FIX-WORDS: "Stages of a run" and "Boss stage of a run" are gone: every run is an army's, the daily's, the road's or a quest's now, and
+  // none walks the old bands of stages)
   for (const a of ARMIES) {
     if (!a.waves.some((w) => w.foes.some((f) => e.defs.includes(f)))) continue;
     const boss = a.waves.some((w) => w.boss && e.defs.includes(w.foes[0]));
@@ -188,6 +186,8 @@ export function whereMet(e: FoeEntry): string[] {
   }
   // (EIDOLON-TRIAL: an Eidolon met in its own trial)
   for (const t of TRIALS) if (e.defs.includes(t.boss.id)) out.push(`${t.part.title}: the last part of ${t.boss.name}'s Eidolon chain`);
+  // (a foe of the old bands that no army fields: the Satyrs of a quest battle, the Skeleton Archer)
+  if (!out.length) out.push('No army marches with it now');
   return out;
 }
 

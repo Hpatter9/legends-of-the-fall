@@ -67,7 +67,7 @@ export const GIVERS: Record<GiverId, Giver> = {
   archivist: { id: 'archivist', name: 'Ivy Penhallow', title: "Keeper of the keep's bestiary", slot: 'tale' },
   // (LOST-TECHNIQUES: the chains that end in a Legendary book; a part with a `hero` is told in that hero's own face and name)
   // (QUESTS-3: the new givers: the drillmaster's proving grounds, and the tellers of four of the long campaigns)
-  oswy: { id: 'oswy', name: 'Oswy Carne', title: 'Drillmaster, at the tavern\'s back table', slot: 'notice' },
+  oswy: { id: 'oswy', name: 'Oswy Carne', title: 'Drillmaster, at the hall\'s back table', slot: 'notice' },
   teal: { id: 'teal', name: 'Mother Teal', title: 'A fisherwife from the lake shore', slot: 'campaign' },
   pim: { id: 'pim', name: 'Pim Ashby', title: 'Mapmaker, with ink to the elbows', slot: 'campaign' },
   widow: { id: 'widow', name: 'Maren Fold', title: 'A farmer\'s widow from the high pastures', slot: 'campaign' },

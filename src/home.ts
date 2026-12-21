@@ -561,7 +561,7 @@ export class Home {
     const m = this.meta;
     const q = questById(id);
     const snap = snapOf(m, id, todayKey());
-    if (!q || !snap || !handIn(m, id, todayKey())) return false;
+    if (!q || !snap || !handIn(m, id, todayKey(), Date.now())) return false;
     saveMeta(m);
     this.refresh();
     openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
@@ -796,11 +796,12 @@ export class Home {
     };
     // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it. QUEST-DAILY: and the board's restock, once a
     //  day, as the home screen is first drawn on a new day, so the papers it pins are up, unread, before the bundle or the "!" glows for
-    //  them; `restockBoard` does nothing more the same day but put up a king's quest)
+    //  them. QUEST-WAIT: and, by the device's clock, each place whose four hours since its claim are up; nothing else goes up the same day
+    //  but a king's quest)
     const today = todayKey();
     const stocked = m.quests?.stocked;
     const offersMoved = refreshOffers(m, today);
-    if (restockBoard(m, today).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
+    if (restockBoard(m, today, undefined, Date.now()).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
@@ -859,7 +860,7 @@ export class Home {
     // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Mage Tower in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
     // (CASTLE-GATES: a tab whose building does not stand yet wears the lock, and its marks are off)
     for (const [tab, f] of Object.entries(TAB_GATE) as [Tab, GateFeature][]) {
       const b = this.tabBtns.get(tab)!;
@@ -1350,8 +1351,8 @@ export class Home {
     const m = this.meta;
     const menu = this.castleCard('chapel', 'Chapel', m.works?.id === 'chapel' ? 'being built' : 'not built yet');
     this.cardArt(menu.body, 'chapel', 0);
-    menuNote(menu.body, 'A place to study the ruler\'s spells: opens the spellbook.');
-    menuNote(menu.body, 'One purchase, no levels. Your starting spells still work in fights until then.');
+    // (FIX-WORDS: the Mage Tower opens the Spells tab now and the Chapel has levels; the card says what the built one's does)
+    menuNote(menu.body, 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.');
     // (FIRST-HOUR 3: the Castle's gate opens at 6 stars now; the Chapel, and the spellbook with it, still waits for 10)
     const open = chapelOpen(m);
     if (!open) menuNote(menu.body, `${chapelWaits(m)}.`);
@@ -1472,7 +1473,7 @@ export class Home {
           }
         });
         row.append(words, back);
-      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Hall to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
+      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Mentors’ Lodge to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
       wrap.append(row);
     }
     return wrap;

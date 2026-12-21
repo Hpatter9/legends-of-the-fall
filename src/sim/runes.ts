@@ -90,7 +90,7 @@ export const SIGNATURE_S: readonly number[] = [0, 0.5, 0.65, 0.8, 0.9, 1];
 export const FLOURISH_S = 1;
 /** The flourish a level V rune adds on top of its signature: a signature ability the gear already knows (`equipBases.ts`), at `FLOURISH_S`. */
 export const RUNE_FLOURISH: Readonly<Partial<Record<RuneKind, { id: string; name: string }>>> = {
-  ember: { id: 'dragonfire', name: 'Ember V: blows burn' },
+  ember: { id: 'dragonfire', name: 'Ember V: three blows in ten burn' },
   bulwark: { id: 'scaledWard', name: 'Bulwark V: a ward at the start' },
   arcana: { id: 'meditation', name: 'Arcana V: the mind gathers charge' },
   gale: { id: 'sprint', name: 'Gale V: haste at the start' },

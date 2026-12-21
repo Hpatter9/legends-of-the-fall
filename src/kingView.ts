@@ -16,7 +16,7 @@ import { learnMoment } from './kingMomentRules';
 import type { Meta } from './sim/meta';
 import { kingProgress } from './sim/king';
 import {
-  enhance, enhanceBlock, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
+  enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
   kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot,
 } from './sim/kingTree';
 import { schoolOf } from './sim/schools';
@@ -291,7 +291,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       const k = KEYS[s.id]!.find((x) => x.id === kid)!;
       const taken = treeOf(m, s.id).key === kid;
       well.append(el('h3', 'kgWellTitle', `Key Passive · ${k.name}`));
-      well.append(el('p', 'kgWellText', `${k.text}. One of two; opens at 24 points spent.`));
+      well.append(el('p', 'kgWellText', `${k.text}. One of two; opens at ${KEY_NEED} points spent.`));
       if (taken) acts.append(button('Point back', m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { key: true })));
       else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => takeKey(host.meta(), s.id, kid), true));
     }
