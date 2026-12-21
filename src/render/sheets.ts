@@ -6,7 +6,7 @@ import { SOFT } from './softCanvas';
 import { idleBoxOf } from './idleBoxRules';
 import { CanvasSource, ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadRulers } from './rulerArt';
-import { loadUndecoded } from './loadImage';
+import { loadImage } from './loadImage';
 import { attackTween } from './motionRules';
 import { attackInbetweenUrls } from './attackInbetweenArt';
 import { FOE_HIRES, FOE_HIRES_DENSITY, hiresCel } from './foeHiresData';
@@ -445,16 +445,16 @@ function loadSheet(id: string): Promise<void> {
   if (pending) return pending;
   const task = (async () => {
     const transitionUrls = attackInbetweenUrls[id];
-    const primary = transitionUrls?.attack ? loadUndecoded(transitionUrls.attack) : undefined;
+    const primary = transitionUrls?.attack ? loadImage(transitionUrls.attack) : undefined;
     const alternate = transitionUrls?.attack2 === transitionUrls?.attack ? primary
-      : transitionUrls?.attack2 ? loadUndecoded(transitionUrls.attack2) : undefined;
+      : transitionUrls?.attack2 ? loadImage(transitionUrls.attack2) : undefined;
     // (FOE-HIRES-WIRE: a foe whose sheet was painted again at twice the pixel density draws its frames on the board from that picture, at a
     // resolution of two, so every frame, size and box keeps the old sheet's units and the foe stands as large as before, sharper. The page's
     // own picture (`images`: the codex, the cards, the party line) stays the old sheet. A painting that will not load leaves the old sheet)
     const hires = FOE_HIRES[id];
     // (IPHONE-MEMORY: not on a device short of memory: the 1x sheet, a quarter of the memory)
     const hiresUrl = hires && hiresFoes(memoryLow()) ? FOE_HIRES_URLS[id] : undefined;
-    const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadUndecoded(URLS[id]), primary, alternate, hiresUrl ? loadUndecoded(hiresUrl).catch(() => undefined) : undefined]);
+    const [img, basicDrawing, alternateDrawing, big] = await Promise.all([loadImage(URLS[id]), primary, alternate, hiresUrl ? loadImage(hiresUrl).catch(() => undefined) : undefined]);
     // (COSMETICS: Duchess's battle sheet in the costume she wears, `redressDuchess` when it changes)
     const base = big ? new Texture({ source: new ImageSource({ resource: big, resolution: FOE_HIRES_DENSITY }) }) : Texture.from(id === DUCHESS_SHEET ? await dressBattle(img) : img);
     const l = LAYOUT[id];
