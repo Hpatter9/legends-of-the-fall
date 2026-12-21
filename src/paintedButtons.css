@@ -90,6 +90,12 @@ button.primary::after, button.pbPrimary::after { content: none; }
 #top #speed { background-image: url(ui/buttons/speed-1.webp); }
 #top #speed[data-speed='2'] { background-image: url(ui/buttons/speed-2.webp); }
 #top #speed[data-speed='3'] { background-image: url(ui/buttons/speed-3.webp); }
+/* SPEED-LOCK: shut until the army stars are won: the one-chevron medallion dimmed, the painted lock (ART-SWEEP) over its foot */
+#top #speed[data-locked] { filter: drop-shadow(0 2px 3px #000b) saturate(0.45) brightness(0.72); }
+#top #speed[data-locked]::after {
+  content: ''; position: absolute; right: -3px; bottom: -4px; width: 56%; height: 56%;
+  background: url(ui/sweep/lock.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px #000c) saturate(2.2) brightness(1.4); pointer-events: none;
+}
 /* (the fight's top bar: its three medallions in 44 px columns, so each is a thumb's width) */
 #top { grid-template-columns: auto minmax(0, 1fr) auto repeat(3, 44px); }
 #top #mute, #top #gear, #top #speed { width: 44px; height: 44px; }

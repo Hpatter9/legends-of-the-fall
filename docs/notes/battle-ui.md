@@ -3,7 +3,7 @@
 What changed on the fight screen (upright phone only; checked at 393x852, 360x780 and 412x915; shots in `docs/samples/battle-ui-*.png`,
 made by `tools/battle-ui/shots.mjs`, `fullfight.mjs` and `duchess.mjs`).
 
-1. **Speed.** The speed picked in a fight (x1, x2, and x3 where a tier is cleared) now carries on from wave to wave and fight to
+1. **Speed.** (SPEED-LOCK: ×2 and ×3 are shut until 7 army stars, `docs/notes/speed-lock-quest-wait.md`.) The speed picked in a fight (x1, x2, and x3 where a tier is cleared) now carries on from wave to wave and fight to
    fight, and the last choice (x1 or x2) is saved in the settings, so the next visit starts there. The settings row's hint says so.
    The button sits in the top bar beside sound and settings in the deploy as well as the fight (it was fight only).
 2. **Drag a spell onto the grid.** Press a spell card and drag: the card's icon follows the finger and the tiles the spell would hit
