@@ -125,6 +125,16 @@ export function applySave(store: Pick<Storage, 'getItem' | 'setItem' | 'removeIt
   }
 }
 
+/** FIX-SAVES: clear the device's records of what the keep replaced was shown (`SHOWN_KEYS`); a storage that refuses is left as it is. */
+export function clearShown(store: Pick<Storage, 'removeItem'>, shown: readonly string[]): void {
+  for (const k of shown)
+    try {
+      store.removeItem(k);
+    } catch {
+      /* (a look only: the worst is a notice shown to the wrong keep) */
+    }
+}
+
 /** A short account of a pack for the confirmation (pure: the test reads it). */
 export function packSummary(pack: SavePack): string {
   try {
