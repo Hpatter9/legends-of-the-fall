@@ -197,3 +197,6 @@ body[data-move] #result.jr { background: #08110e66; }
 @media (max-width: 370px) {
   .jrBody .jrGearList.many { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* FIX-UI: at 360 the last letter of VICTORY ran under Skip: the title a little smaller on a narrow phone */
+:is(#result, #recap) .jrHead .jrTitle { font-size: clamp(32px, 9.6vw, 52px); }

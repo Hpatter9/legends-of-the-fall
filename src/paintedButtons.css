@@ -468,3 +468,11 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 /* FIRST-FIVE (the release audit's tap targets): the codex's Claim (32 px) and its tabs (30 px) stand 44 px tall, the tap floor every other
    control keeps. */
 .cxReward button, .cxTabs .cxTab { min-height: 44px; }
+
+/* FIX-UI: the Overlook's plaques. The Daily's (and the Council's) word sat on its plaque's lower frame, gold on gold; the Long Road sign's
+   second line was half under its plate's frame; Continue's arrow lay over its word (a more specific `padding: 0` won) */
+.hm-battle .cpDailySlot .cpPlace, .hm-battle .cpCouncilSlot .cpPlace.council { padding: 4px 7px 10px; gap: 1px; }
+.hm-battle .cpDailySlot .cpDailyIcon, .hm-battle .cpCouncilBadge { width: 36px; height: 36px; }
+.hm-battle .cpRoadSlot { --plateH: 46px; }
+.hm-battle .cpSlot.cpRoadSlot .cpTag { --pbw: 8px 10px; }
+.hm-battle .hmGo .hmLink.hmCont { padding: 0 14px 0 42px; }
