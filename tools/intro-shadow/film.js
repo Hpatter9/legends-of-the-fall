@@ -168,18 +168,25 @@ function banner(ctx, x, y, hgt, t, k) {
   ctx.fill();
 }
 
+// (the armies in the ranks, a block of each: its strip, frames, size, where its feet are in the frame, its pace)
+const KINDS = () => [[img.skeleton, 7, 0.62, 0.9, 10, 44], [img.brute, 5, 0.6, 0.92, 7, 84], [img.wolf, 11, 0.66, 0.93, 12, 92], [img.golem, 8, 0.5, 0.93, 7, 104], [img.mino, 12, 0.7, 0.9, 10, 98]];
+// (the column: spearmen, with a few of another army between them, each given the room its own width needs)
+const COLUMN = (() => { const seq = []; for (const [k, n] of [[0, 6], [4, 3], [0, 6], [2, 3], [0, 6], [1, 3], [0, 6], [3, 2], [0, 6], [4, 3], [0, 6], [2, 3], [0, 8]]) for (let j = 0; j < n; j++) seq.push(k); return seq; })();
 /** The host, marching right to left: small spears along the horizon, the ranks before the keep (each walking out of its own
  *  puff of the realm's smoke), a siege tower, and the nearest heads large and soft at the frame's foot. */
 function army(t) {
   const a = t - T.armies; if (a < 0.5) return;
   far.fillStyle = '#000'; mid.fillStyle = '#000'; nearRaw.fillStyle = '#000';
   const flat = (x) => groundY(x, 1046, 20, 2.2) + 7;
-  for (const k of [5, 24]) { const tx = 800 + (k + 0.5) * 44 + (k > 5 ? 170 : 0) + 85 - 200 * (a - 0.7); if (tx > -160 && tx < 900) siegeTower(mid, tx, flat(tx) + 4, 0.66, t); }
-  for (let i = 0; i < 50; i++) {
-    const x = 800 + i * 44 + (i > 5 ? 170 : 0) + (i > 24 ? 170 : 0) + 10 * rnd(i) - 200 * (a - 0.7); if (x < -120 || x > 860) continue;
-    drawFrame(mid, img.skeleton, 7, a * 10 + i * 3.1, x, flat(x), 0.62, true, 0.9);
-    if (i % 4 === 1) banner(mid, x + 10, flat(x) - 30, 190, t, i);
-  }
+  const kinds = KINDS(); let cx = 800 - 200 * (a - 0.7), prev = 44;
+  COLUMN.forEach((kind, i) => {
+    const [strip, n, sc, ft, pace, room] = kinds[kind];
+    cx += (room + prev) / 2 + 6 * rnd(i); prev = room;
+    if (i === 6 || i === 27) { if (cx + 90 > -160 && cx + 90 < 900) siegeTower(mid, cx + 90, flat(cx + 90) + 4, 0.66, t); cx += 180; }
+    if (cx < -140 || cx > 880) return;
+    drawFrame(mid, strip, n, a * pace + i * 3.1, cx, flat(cx), sc, true, ft);
+    if (kind === 0 && i % 4 === 1) banner(mid, cx + 10, flat(cx) - 30, 190, t, i);
+  });
   for (let i = 0; i < 5; i++) {
     const x = 900 + i * 210 + 60 * rnd(i + 11) - 430 * (a - 1.2); if (x < -260 || x > 1000) continue;
     drawFrame(nearRaw, img.orc, 5, a * 7 + i * 1.7, x, 1790 + 10 * Math.sin(a * 7 + i), 2.5, true, 0.9);
@@ -194,7 +201,8 @@ function vanguard(t) {
   for (let i = 0; i < 5; i++) {
     const x = 880 + i * 250 + 40 * rnd(i + 90) - 335 * (a - 2.1); if (x < -260 || x > 980) continue;
     const y = groundY(x, 1046, 20, 2.2) + 12;
-    drawFrame(mid, img.skeleton, 7, a * 9 + i * 2.3, x, y, 1.28, true, 0.9);
+    const [strip, n, sc, ft, pace] = KINDS()[[0, 4, 0, 2, 0][i]];
+    drawFrame(mid, strip, n, a * pace * 0.9 + i * 2.3, x, y, sc * (i % 2 ? 1.4 : 1.75), true, ft);
     if (i % 2 === 0) banner(mid, x + 26, y - 70, 390, t, i + 7);
   }
 }
@@ -222,9 +230,9 @@ function legend(ctx, cam, str, y, px, t, t0, t1, col = '#ff9a3c') {
 
 function flame(t, G, C) {
   const u = t - T.flame; const z = lerp(1.55, 1, io(seg(u, 0.2, 4.6))); const cam = [360, lerp(760, 622, io(seg(u, 0.2, 4.6))), z];
-  const lit = out(seg(u, 0.1, 0.9)); const L = [360 + 50 * Math.sin(u * 0.34), 700 - 12 * u - 3 * Math.sin(t * 2.1)];
+  const lit = out(seg(u, 0.02, 0.6)); const L = [360 + 50 * Math.sin(u * 0.34), 700 - 12 * u - 3 * Math.sin(t * 2.1)];
   Object.assign(G, { uTexA: tex.plains, uTexB: tex.volcano, uMix: 0, uCam: cam, uSat: 1.55, uAmb: 0.3 * seg(u, 0.8, 3.0),
-    uLight: L, uLightR: 520, uLightI: 1.5 * lit * breath(t), uLightCol: [1.0, 0.82, 0.55], uReveal: [360, 700, 1700 * (0.45 * out(seg(u, 0.2, 1.6)) + 0.55 * io(seg(u, 1.0, 3.9))) - 20] });
+    uLight: L, uLightR: 520, uLightI: 1.5 * lit * breath(t), uLightCol: [1.0, 0.82, 0.55], uReveal: [360, 700, 1700 * (0.45 * out(seg(u, 0.04, 1.4)) + 0.55 * io(seg(u, 1.0, 3.9))) + 30 * sat(u * 20) - 20] });
   const lk = seg(u, 0.5, 2.2);
   Object.assign(C, { uLightS: toScreen(cam, L), uHaze: 0.5 * lk, uShaft: 0.7, uFarTint: [0.03 * lk, 0.07 * lk, 0.09 * lk] });
   camSet(far, cam); camSet(mid, cam); camSet(nearRaw, cam);
@@ -232,7 +240,7 @@ function flame(t, G, C) {
   // (birds over a land at peace)
   mid.fillStyle = '#000'; for (let i = 0; i < 7; i++) { const bx = -260 + 190 * u - i * 46 - 30 * rnd(i), by = 430 + 26 * (i % 3) + 50 * rnd(i + 2) - 22 * u + 14 * Math.sin(u * 1.6 + i); ravenSide(mid, bx, by, 0.34 + 0.09 * rnd(i + 4), -0.1 + 0.06 * Math.sin(u * 1.3 + i), u * 10 + i * 2); }
   // (the flame itself, as it catches)
-  const [fx, fy] = toScreen(cam, L); const fk = out(seg(u, 0.05, 0.5)) * (1 - 0.75 * seg(u, 1.2, 2.8));
+  const [fx, fy] = toScreen(cam, L); const fk = out(seg(u, 0.0, 0.3)) * (1 - 0.75 * seg(u, 1.2, 2.8));
   ember(fx, fy - 10 * z, 34 * z * fk * breath(t * 1.3, 1), [1.0, 0.62, 0.2], fk, 0.62); ember(fx, fy, 13 * z * fk, [1, 0.95, 0.75], fk, 0.7);
   // (a branch near the eye, soft)
   nearRaw.fillStyle = '#000'; nearRaw.save(); nearRaw.translate(-30, 250); nearRaw.rotate(0.02 * Math.sin(u * 0.9));
@@ -292,7 +300,8 @@ const LANDS = [
   { tex: 'oasis', tint: [0.45, 0.95, 1.25], col: [0.6, 0.95, 1.0], hero: 'reaver', x: 380, flip: false, lift: 'anchor', slit: ['head', [318, 60], [0.4, 0.95, 0.9], 0] },
 ];
 /** A hero's pose by `c`, how far crouched (1) to risen (0, past it as it settles), `look` its head, `lift` its weapon (0 to 1). */
-function heroPose(name, x, y, scale, flip, c, look, lift, t, k = 0) {
+function heroPose(name, x, y, scale, flip, c, look, lift0, t, k = 0, amp = 1) {
+  const lift = lift0 * amp;
   const parts = { head: { rot: look } };
   if (name === 'harpooner') parts.harpoon = { rot: -0.1 * lift + 0.01 * Math.sin(t * 1.3 + k), dy: -95 * lift };
   if (name === 'wizard') { parts.staff = { rot: 0.42 * lift + 0.015 * Math.sin(t * 1.4 + k), dy: -30 * lift }; parts.arm = { rot: -0.5 * (1 - lift) * 0 + 0.35 * c + 0.03 * Math.sin(t * 1.7) }; parts.robe = { wave: 1 + 2 * Math.abs(c) }; }
@@ -350,7 +359,7 @@ function lands(t, G, C) {
 
 // ---- the ridge, and the title -------------------------------------------------------------------------------------------------
 
-const FIVE = [['harpooner', 110, 0.27, false], ['archer', 232, 0.28, false], ['banneret', 362, 0.33, false], ['wizard', 496, 0.28, true], ['reaver', 612, 0.27, false]];
+const FIVE = [['harpooner', 104, 0.245, false], ['archer', 226, 0.25, false], ['banneret', 362, 0.31, false], ['wizard', 506, 0.25, true], ['reaver', 618, 0.245, false]];
 function ridge(t, G, C) {
   const u = t - T.ridge; const sun = [360, lerp(950, 520, io(seg(u, 0.0, 2.4)))];
   const zin = inn(seg(u, T.title - T.ridge - 0.42, T.title - T.ridge)); const z = Math.exp(lerp(0, Math.log(8), zin));
@@ -366,11 +375,13 @@ function ridge(t, G, C) {
   const raiseAt = 3 * BEAT;
   FIVE.forEach(([name, x, s, flip], i) => {
     const order = Math.abs(i - 2); const up = back(seg(u, 0.12 + order * 0.16, 0.75 + order * 0.16));
-    const lift = back(seg(u, raiseAt + order * 0.05, raiseAt + 0.34 + order * 0.05));
-    const pose = heroPose(name, x, crest(x) + 16 + 430 * s / 0.34 * (1 - up), s, flip, 0.25 * (1 - up) - 0.05 * Math.sin(sat((u - raiseAt) / 0.4) * Math.PI), -0.1 * lift * (flip ? -1 : 1), lift, t, i);
+    const lift = back(seg(u, raiseAt - 0.12, raiseAt + 0.16));
+    // (on the beat: a dip, then every weapon up at once and held)
+    const dip = Math.sin(seg(u, raiseAt - 0.3, raiseAt - 0.06) * Math.PI) * 0.09 - 0.07 * sat(lift);
+    const pose = heroPose(name, x, crest(x) + 16 + 430 * s / 0.34 * (1 - up), s, flip, 0.25 * (1 - up) + dip, -0.14 * lift * (flip ? -1 : 1), lift, t, i, 2.3);
     const m = drawPuppet(mid, RIGS[name], pose, t);
     const land = LANDS.find((l) => l.hero === name);
-    if (land && land.slit[3]) { const [gx, gy2] = toScreen(cam, at(mid.getTransform().inverse().multiply(m[land.slit[0]]), land.slit[1])); ember(gx, gy2, land.slit[3] * 0.6 * z * (0.3 + lift), land.slit[2], lift, 0.8); }
+    if (land && land.slit[3]) { const [gx, gy2] = toScreen(cam, at(mid.getTransform().inverse().multiply(m[land.slit[0]]), land.slit[1])); ember(gx, gy2, land.slit[3] * 0.6 * z * (0.3 + lift + 0.8 * Math.sin(seg(u, raiseAt, raiseAt + 0.5) * Math.PI)), land.slit[2], lift, 0.8); }
   });
   ground(mid, 935, 18, 4.4, 1600, -400, 1120, (x) => 34 * Math.exp(-Math.pow((x - 360) / 230, 2)));
   nearRaw.fillStyle = '#000';
@@ -584,7 +595,7 @@ async function load() {
   glx = makeGL(document.getElementById('film'));
   for (const name of Object.keys(RIGS)) buildRig(RIGS[name], await get(`${name}.png`));
   img.keep = await get('keep.png');
-  img.skeleton = await get('skeleton-walk.png'); img.orc = await get('orc-walk.png'); img.ship = await get('ship.png');
+  img.skeleton = await get('skeleton-walk.png'); img.orc = await get('orc-walk.png'); img.ship = await get('ship.png'); img.brute = await get('brute-walk.png'); img.wolf = await get('wolf-walk.png'); img.golem = await get('golem-walk.png'); img.mino = await get('mino-walk.png');
   for (const land of ['keep', 'plains', 'volcano', 'snow', 'desert', 'forest', 'oasis', 'graveyard', 'warcamp', 'autumn', 'ruins']) tex[land] = glx.tex(await get(`land-${land}.jpg`), true);
   await Promise.all([document.fonts.load("40px 'IM Fell English'"), document.fonts.load("italic 40px 'IM Fell English'"), document.fonts.load("900 40px 'Cinzel Decorative'"), document.fonts.load("700 40px 'Cinzel Decorative'")]);
   window.FILM = { fps: FPS, total: T.end, frame, T };

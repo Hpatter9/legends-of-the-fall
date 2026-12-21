@@ -73,6 +73,11 @@ def strip(name, src, fw, fh, row, count, scale, blur):
 
 strip('skeleton-walk', 'src/art/units/hires/skeleton_spearman.png', 252, 188, 0, 7, 2.0, 2.0)
 strip('orc-walk', 'src/art/units/hires/hk_orc_grunt.png', 144, 136, 0, 5, 2.0, 2.0)
+# (other armies for the ranks: the orc brute, the werewolf, the stone golem, the minotaur)
+strip('brute-walk', 'src/art/units/hires/hk_orc_brute.png', 196, 190, 0, 5, 2.0, 2.0)
+strip('wolf-walk', 'src/art/units/hires/werewolf_black.png', 228, 180, 0, 11, 2.0, 2.0)
+strip('golem-walk', 'src/art/units/hires/golem_stone.png', 264, 254, 0, 8, 2.0, 2.0)
+strip('mino-walk', 'src/art/units/hires/minotaur_champion.png', 288, 190, 0, 12, 2.0, 2.0)
 
 # (the glass's colours)
 for land in ['plains', 'volcano', 'snow', 'desert', 'forest', 'oasis', 'graveyard', 'warcamp', 'autumn', 'ruins']:
