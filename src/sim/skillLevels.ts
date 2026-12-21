@@ -44,7 +44,7 @@ export const LEVEL_STEPS: readonly LevelStep[] = [
 ];
 
 /** The Level 5 step, by the design's rule (`kits/lv5.ts` has each skill's): a skill that makes several things makes one more (`extra`), one that
- *  reaches reaches a tile further (`reach`), any other lasts 15% longer again (`dur`); one with nothing that lasts (a plain blow, a heal) hits
+ *  reaches a tile further (`reach`), any other lasts 15% longer again (`dur`); one with nothing that lasts (a plain blow, a heal) hits
  *  harder again (`pow`, this batch's answer to a step that would do nothing). */
 export type Lv5Step = 'extra' | 'reach' | 'dur' | 'pow';
 export const LV5_DUR = 0.15;
@@ -243,13 +243,14 @@ export function levelShare(points: number): number {
 
 /** What each level does, in words, for the skill sheet's "Skill level" list. */
 export function levelSteps(key: string): string[] {
-  const s5 = key === SUMMON_BEAST ? 'a dire wolf answers each call beside the wolf' : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: 'lasts 15% longer again', pow: '8% stronger again' } as const)[LV5[key] ?? 'dur'];
+  const s5 = key === SUMMON_BEAST ? 'a dire wolf answers each call beside the wolf' : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: '', pow: '8% stronger again' } as const)[LV5[key] ?? 'dur'];
   return [
     'Level 1: as it is learnt',
     'Level 2: 8% stronger',
     `Level 3: 15% stronger, costs 10% less${key === SUMMON_BEAST ? ', three wolves may stand' : ''}`,
     'Level 4: 22% stronger, costs 10% less, 10% shorter cooldown, lasts 15% longer',
-    `Level 5: 30% stronger, costs 15% less, 15% shorter cooldown, lasts 25% longer; ${s5}`,
+    // (FIX-RULES: a skill whose Level 5 step is to last longer read "lasts 25% longer; lasts 15% longer again": the two are one sum)
+    `Level 5: 30% stronger, costs 15% less, 15% shorter cooldown, lasts ${Math.round((LEVEL_STEPS[MAX_LEVEL - 1].dur + (s5 ? 0 : LV5_DUR)) * 100)}% longer${s5 ? `; ${s5}` : ''}`,
   ];
 }
 

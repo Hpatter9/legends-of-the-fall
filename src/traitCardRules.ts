@@ -32,7 +32,8 @@ export function ladderRows(id: string, kinds: readonly string[], featured?: stri
 export function countLine(id: string, kinds: readonly string[], featured?: string): string {
   const had = countTraits(kinds).find((x) => x.trait.id === id)?.count ?? 0;
   const top = TRAITS[id]?.tiers.at(-1)?.need ?? 4;
-  return `${had} of ${top} on the field${featured === id && had ? ', and one more today' : ''}`;
+  // (FIX-RULES: five heroes of a trait whose last tier wakes at four read "5 of 4": past the last tier it is a plain count)
+  return `${had > top ? `${had}` : `${had} of ${top}`} on the field${featured === id && had ? ', and one more today' : ''}`;
 }
 
 /** The heroes of a trait (Mythics left out, as the roster's counts do), the ones on the field first. */

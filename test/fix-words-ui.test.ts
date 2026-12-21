@@ -136,3 +136,18 @@ test('FIX-RULES: a count of one is not plural', async () => {
   assert.doesNotMatch(main, /\$\{[^{}`]*\} (fights|waves cleared|heroes owned|hires)\b/);
   for (const f of ['src/chestStash.ts', 'src/sim/questBattles.ts', 'src/sim/rewardWords.ts', 'src/keepBuildRules.ts']) assert.match(readFileSync(f, 'utf8'), /\bcount\(/, f);
 });
+
+// FIX-RULES: four small faults from the screens builder's walk.
+test('FIX-RULES: no doubled quote marks, no "5 of 4", no "longer; longer again"', async () => {
+  const { saidLine } = await import('../src/questBoardRules');
+  assert.equal(saidLine('Safe roads.'), '“Safe roads.”');
+  assert.equal(saidLine('"The hideout shuts its door at the last bell."'), '“The hideout shuts its door at the last bell.”');
+  assert.equal(saidLine('"Get me there," they said. "Quickly."'), '“Get me there,” they said. “Quickly.”');
+  const { QUESTS } = await import('../src/sim/questData');
+  for (const q of QUESTS) for (const w of [...(q.offer ?? []), ...(Array.isArray(q.done) ? q.done : [])]) assert.doesNotMatch(saidLine(w), /^“["“]|["”]”$/, `${q.id}: ${w.slice(0, 60)}`);
+  const { levelSteps } = await import('../src/sim/skillLevels');
+  const { LV5 } = await import('../src/sim/kits/lv5');
+  for (const key of ['Whirlwind', ...Object.keys(LV5)]) assert.doesNotMatch(levelSteps(key)[4], /longer.*longer/, key);
+  const { sumWords } = await import('../src/sim/asideKeep');
+  assert.equal(sumWords({ heroes: 1, crowns: 12850, waves: 1 } as never), '1 hero, 12,850 crowns and 1 army wave won');
+});
