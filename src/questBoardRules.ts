@@ -129,6 +129,19 @@ export function stampsToLand(complete: readonly string[], seen: readonly string[
   return complete.filter((id) => !seen.includes(id));
 }
 
-/** QUEST-DAILY: the line on an empty place of the board, and at the end of its sub line: a claimed paper's place fills at the next day's
- *  restock (the Daily's own day, so it says "tomorrow" as the Daily's cards do; neither shows a countdown). */
-export const EMPTY_LINE = 'New quests tomorrow';
+/** QUEST-WAIT: the line on an empty place whose wait is running, and at the end of the board's sub line: how long until its next paper,
+ *  to the minute, rounded up ("New quest in 2 h 14 m", "New quest in 4 h", "New quest in 14 m", "New quest in 1 m"). */
+export function waitLine(leftMs: number): string {
+  const mins = Math.max(1, Math.ceil(leftMs / 60000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `New quest in ${[h ? `${h} h` : '', m ? `${m} m` : ''].filter(Boolean).join(' ')}`;
+}
+/** QUEST-WAIT: the line on an empty place that waits for nothing but a quest to give: the waiting pool is empty (more join it as the
+ *  days turn and as heroes, armies and buildings are won). */
+export const EMPTY_LINE = 'No quest waiting';
+/** QUEST-WAIT: how long an empty place really has to wait: its own wait, or the day's turn (which fills every empty place), whichever
+ *  comes first (ms; `toMidnight`: how long until the device's local midnight). */
+export const soonest = (waitMs: number, toMidnight: number): number => Math.max(0, Math.min(waitMs, toMidnight));
+/** QUEST-WAIT: how often the board's countdowns are written again while it is open (ms). */
+export const WAIT_TICK_MS = 5000;

@@ -20,6 +20,8 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
+| 1 | OWNER-LIST D: the Iron Stag, one look (**the owner chooses A or B first**) | 1 (choice B) or 8 (choice A) | [owner-list-d-art-prompts.md](notes/owner-list-d-art-prompts.md#the-iron-stag-one-look-item-4-is-the-stag-king-black-or-white) | `art/iron-stag` | The first ruler is two different men: a Black king in blue and gold on the badge, the king's pick and the films; a white-bearded king in red on the battlefield, the throne and the Crown Terrace (`docs/samples/owner-list-d/iron-stag-contact-sheet.png`). Choice B repaints the one film figure; choice A the atlas, the seated figure and six battlefield strips. Nothing is changed until then |
+| 2 | OWNER-LIST D: Raiden's hands | 2 | [owner-list-d-art-prompts.md](notes/owner-list-d-art-prompts.md#raidens-hands-item-5-raiden-drawn-art-screen-his-hands-are-backwards) | `art/owner-list-d` | Raiden's painting and its cut-out with the hands put right: his left hand is painted as a right hand (the back of the hand to us, no thumb, the stick behind it) and his raised right fist sits a quarter-turn wrong on its wrist. The old painting stays until then |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon, the Rookery | 10 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class, and the Rookery's inside (stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
 | 2 | INTRO-FILM: the paintings for the game's intro film | 5 (3 prompts) | [intro-film-art-prompts.md](notes/intro-film-art-prompts.md) | `art/intro-film` | The intro, shot in Blender on the owner's paintings: the last keep in three depth layers (today the key art as one flat picture), the king's hands sealing the plea (today the letter alone), and the five heroes from behind on a ridge (today their portraits facing us) |
@@ -30,6 +32,7 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 2 | EIDOLON-FILM-Gorm: the paintings for Gorm's films | 10 (5 prompts) | [eidolon-film-gorm-art-prompts.md](notes/eidolon-film-gorm-art-prompts.md) | `art/eidolon-film-gorm` | Gorm's chain as Blender-shot films: the Old Quarry, the hill's roots under the keep and the keep's corner at dawn in depth layers, Gorm rising out of the hill, and his three pieces (modelled stone and the nearest paintings stand in until then) |
 | 2 | EIDOLON-FILM-Nivra: the paintings for Nivra's films | 7 (5 prompts) | [eidolon-film-nivra-art-prompts.md](notes/eidolon-film-nivra-art-prompts.md) | `art/eidolon-film-nivra` | Nivra's three Blender-shot chain films: the frost-bitten hunter painted, the Glass Mere in three depth layers, Nivra's three pieces, Nivra rising, and Ayame from behind facing her (the snow land's peaks, modelled pieces, Nivra's one figure and portrait faces stand in until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
+| 3 | OWNER-LIST D: the Treasury's raven packs | 4 | [owner-list-d-art-prompts.md](notes/owner-list-d-art-prompts.md#the-treasurys-raven-packs-item-1-ravens-are-called-stones-when-gained-from-a-chest) | `art/owner-list-d` | The store builds' four raven packs still show the old purple summoning stones (`src/art/treasury/shop_stones_1..4.webp`); ravens with sealed letters in their place (the old pictures stay until then) |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
 
@@ -37,6 +40,166 @@ Every other request has landed and is wired in (the last, PR #900, the Long Road
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
+
+### OWNER-LIST D: the Iron Stag, one look (`art/iron-stag`; the owner chooses first: paint ONLY choice B's one prompt or choice A's eight; the reasoning in `docs/notes/owner-list-d-art-prompts.md`)
+
+**S-B1. CHOICE B (the white-bearded king in red: one painting). The Iron Stag's film figure (`art-source/cine/ruler-iron_stag.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/cine/ruler-iron_stag.png (replacing the old figure).
+Paint an upright 1024 x 1536 figure for a story cutscene of a mobile game: the Iron Stag as he is drawn in src/art/rulers/iron_stag.png and art-source/king-field/iron_stag-idle-se.png: an older white man with pale weathered skin, white hair and a long full white beard, a gold crown, heavy dark steel plate armour with gold trim, a great red cloak trimmed in ermine with a gold stag on it, and a longsword held point-down before him. The Veteran: old scars, a treasured keepsake and a steady hand. The whole figure from head to feet, standing, three-quarter view facing slightly right, one hand raised in command and the other on the pommel of his sword, filling most of the canvas height (the same place and size as the old figure, reference), warm rim light, on a fully transparent background (a clean cut-out). The face clear and well lit: it is cut out as his portrait.
+In the game's painted gothic dark-fantasy style: a rich, detailed digital oil painting with deep shadows, warm light against cold dusk, crisp edges and fine ornament (worn gold filigree, iron, leather, heraldry). No text, no lettering, no logos, no frame, no UI, no watermark; original work.
+```
+
+References: src/art/rulers/iron_stag.png and art-source/king-field/iron_stag-idle-se.png (the man and the costume to paint); src/art/cine/ruler-iron_stag.webp (the old figure: the pose, the place, the size and the finish to keep, NOT the man or the blue surcoat); src/art/crown-terrace/ruler-iron_stag.webp (the same king seated)
+
+**S-A1. CHOICE A (the Black king in blue and gold: eight sheets). The Iron Stag's ruler atlas (`art-source/rulers/iron_stag.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/rulers/iron_stag.png.
+Repaint the Iron Stag's action atlas for a mobile game: 896 x 1792 px, a grid of 4 columns and 8 rows of 224 x 224 px cells on a fully transparent background, the SAME poses in the same cells as the reference atlas (src/art/rulers/iron_stag.png; the rows are idle, walk, strike, cast, hurt, dead, seated, command; four frames a row), the figure the same size and in the same place in every cell. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it. Keep the longsword.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: src/art/rulers/iron_stag.png (the atlas: every pose and cell to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A2. CHOICE A. The Iron Stag seated, for the Crown Terrace and the keep (`art-source/crown-terrace/ruler-iron_stag.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/crown-terrace/ruler-iron_stag.png.
+Repaint the Iron Stag seated on his antlered throne, 720 x 926 px on a fully transparent background, the same throne, pose, place and size as the reference (src/art/crown-terrace/ruler-iron_stag.webp, drawn here at twice its size). Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: src/art/crown-terrace/ruler-iron_stag.webp (the throne and the pose to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A3. CHOICE A. The Iron Stag on the battlefield: idle-ne (`art-source/king-field/iron_stag-idle-ne.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/king-field/iron_stag-idle-ne.png (replacing the old strip).
+Repaint this strip: a horizontal strip of 16 animation frames, each 224 x 224 px (the whole image 3584 x 224), on a fully transparent background: the 16-frame idle seen from behind (turned three-quarters away, looking up and to the right). The SAME frames, poses and timing as the reference strip (art-source/king-field/iron_stag-idle-ne.png), frame for frame, the feet at the middle of each frame's bottom edge about 12 px up, the figure about 200 px tall and in the same place in every frame. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: art-source/king-field/iron_stag-idle-ne.png (the strip: every frame to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A4. CHOICE A. The Iron Stag on the battlefield: idle-se (`art-source/king-field/iron_stag-idle-se.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/king-field/iron_stag-idle-se.png (replacing the old strip).
+Repaint this strip: a horizontal strip of 16 animation frames, each 224 x 224 px (the whole image 3584 x 224), on a fully transparent background: the 16-frame idle seen from the front (turned three-quarters towards us, looking down and to the right). The SAME frames, poses and timing as the reference strip (art-source/king-field/iron_stag-idle-se.png), frame for frame, the feet at the middle of each frame's bottom edge about 12 px up, the figure about 200 px tall and in the same place in every frame. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: art-source/king-field/iron_stag-idle-se.png (the strip: every frame to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A5. CHOICE A. The Iron Stag on the battlefield: cast (`art-source/king-field/iron_stag-cast.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/king-field/iron_stag-cast.png (replacing the old strip).
+Repaint this strip: a horizontal strip of 12 animation frames, each 224 x 224 px (the whole image 2688 x 224), on a fully transparent background: the 12-frame cast (wind-up, release up and to the right with a burst of #e6bc67 light, recovery). The SAME frames, poses and timing as the reference strip (art-source/king-field/iron_stag-cast.png), frame for frame, the feet at the middle of each frame's bottom edge about 12 px up, the figure about 200 px tall and in the same place in every frame. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: art-source/king-field/iron_stag-cast.png (the strip: every frame to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A6. CHOICE A. The Iron Stag on the battlefield: kneel (`art-source/king-field/iron_stag-kneel.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/king-field/iron_stag-kneel.png (replacing the old strip).
+Repaint this strip: a horizontal strip of 10 animation frames, each 224 x 224 px (the whole image 2240 x 224), on a fully transparent background: the 10-frame defeat (struck, swaying, sinking to one knee, the head bowed). The SAME frames, poses and timing as the reference strip (art-source/king-field/iron_stag-kneel.png), frame for frame, the feet at the middle of each frame's bottom edge about 12 px up, the figure about 200 px tall and in the same place in every frame. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: art-source/king-field/iron_stag-kneel.png (the strip: every frame to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A7. CHOICE A. The Iron Stag on the battlefield: revive (`art-source/king-field/iron_stag-revive.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/king-field/iron_stag-revive.png (replacing the old strip).
+Repaint this strip: a horizontal strip of 12 animation frames, each 224 x 224 px (the whole image 2688 x 224), on a fully transparent background: the 12-frame raising of one hero (the sword planted, the free hand raised, #e6bc67 light gathering in the palm; the last four frames loop). The SAME frames, poses and timing as the reference strip (art-source/king-field/iron_stag-revive.png), frame for frame, the feet at the middle of each frame's bottom edge about 12 px up, the figure about 200 px tall and in the same place in every frame. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: art-source/king-field/iron_stag-revive.png (the strip: every frame to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+**S-A8. CHOICE A. The Iron Stag on the battlefield: rise (`art-source/king-field/iron_stag-rise.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/king-field/iron_stag-rise.png (replacing the old strip).
+Repaint this strip: a horizontal strip of 10 animation frames, each 224 x 224 px (the whole image 2240 x 224), on a fully transparent background: the 10-frame raising of the whole party (the sword planted, both arms raised wide, light gathering in both hands). The SAME frames, poses and timing as the reference strip (art-source/king-field/iron_stag-rise.png), frame for frame, the feet at the middle of each frame's bottom edge about 12 px up, the figure about 200 px tall and in the same place in every frame. Change only who he is: paint the Iron Stag as he is painted in src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp: an older Black man with dark brown skin, short grey hair and a full grey beard, a scar over the brow and cheek, a tall gold antlered crown, plate armour under a deep blue and gold surcoat with a gold cross and fleur-de-lis, and a red, ermine-trimmed cloak with a gold stag on it.
+The game's painted pixel-art style, matching the other rulers' sheets: dark gothic fantasy, rich colour, gilded trim, a clean silhouette, lit from the top left. No ground, no shadow, no text, no logo, no watermark; original work.
+```
+
+References: art-source/king-field/iron_stag-rise.png (the strip: every frame to keep); src/art/cine/ruler-iron_stag.webp and src/art/rulers/iron_stag-bust.webp (the man and the costume to paint)
+
+### OWNER-LIST D: Raiden's hands (`art/owner-list-d`, files under `art-source/heroes-20/`)
+
+**R1. Raiden's painting, the hands put right (`art-source/heroes-20/warDrummer.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/heroes-20/warDrummer.png (replacing the old painting).
+Repaint this upright 1024 x 1536 hero painting for a mobile game, keeping EVERYTHING as it is in the reference (src/art/heroes/warDrummer.webp) except the two hands: Raiden, Thunder of the Keep, a broad-shouldered Japanese taiko drummer with a topknot and a white headband, an open dark-blue happi coat with gold wave patterns over lacquered red samurai shoulder guards and tassets, dark hakama, black and gold greaves; a great oxhide taiko drum on a wooden frame on his back; on a grassy ridge in a thunderstorm, rings of golden sound rolling out over hills, banners and a far castle. The same pose, the same costume, the same framing, colours, light and background, the figure in the same place and at the same size.
+Fix the hands, which are drawn wrong in the reference:
+- His LEFT hand (the lower one, at the right of the picture, holding the drumstick that rests on the drum's skin) is painted as a right hand: we see the back of the hand, with no thumb, and the stick passes behind it. Paint a correct LEFT hand closed round the stick in a firm hammer grip: the stick lies across the palm, the four fingers wrap round the FRONT of the stick with their fingertips towards us, and the thumb closes over them on the side nearest the drum (the stick's striking end), the little finger nearest the gold butt cap.
+- His RIGHT hand (the raised one, at the top left) sits a quarter-turn wrong on its wrist: the stick runs straight on from the forearm as if it grew out of the bracer. Paint a correct RIGHT fist gripping the stick near its butt end, the wrist cocked back for a downward strike so the stick makes a clear angle with the forearm, the knuckles in a row across the top of the fist, the thumb wrapped round on the side of the striking end, and a short length of the butt showing below the little finger.
+Both hands: five fingers each, natural proportions, the same skin tone and the same black and gold bracers as the reference.
+In the game's painted gothic dark-fantasy style: a rich, detailed digital oil painting with deep shadows, warm light against cold dusk, crisp edges and fine ornament (worn gold filigree, iron, leather, heraldry). No text, no lettering, no logos, no frame, no UI, no watermark; original work. A full painted scene: no transparency.
+```
+
+References: src/art/heroes/warDrummer.webp (the painting to keep: change only the hands); docs/samples/owner-list-d/raiden-hands.png (the two hands as they are now, enlarged); src/art/awakened/awakened_warDrummer.png (his sprite: how he holds the sticks)
+
+**R2. Raiden's cut-out, the same figure (`art-source/heroes-20/warDrummer-cutout.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/heroes-20/warDrummer-cutout.png (replacing the old cut-out).
+The same figure as the corrected art-source/heroes-20/warDrummer.png, alone: Raiden with his drum, its frame and his two drumsticks, the whole figure from head to boots, cut out cleanly on a FULLY TRANSPARENT background, 1024 x 1536, the figure in the same place and at the same size as in the old cut-out (reference). Both hands as corrected in that painting: the left hand (at the right of the picture) a true left hand with its fingers round the front of the stick and its thumb closed over them; the raised right hand a true right fist with the stick at an angle to the forearm. No ground, no storm, no sound rings, no shadow.
+In the game's painted gothic dark-fantasy style: a rich, detailed digital oil painting with deep shadows, warm light against cold dusk, crisp edges and fine ornament (worn gold filigree, iron, leather, heraldry). No text, no lettering, no logos, no frame, no UI, no watermark; original work.
+```
+
+References: src/art/heroes/warDrummer-portrait.webp (the old cut-out: the same figure, place and size); the corrected art-source/heroes-20/warDrummer.png from R1
+
+### OWNER-LIST D: the Treasury's raven packs (`art/owner-list-d`, files under `art-source/owner-list-d/`)
+
+**T1. A brace of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_1.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "A brace of ravens": two ravens perched side by side on a small gilded perch, each with a sealed letter (red wax) in its beak. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 1 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_1.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
+**T2. A flight of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_2.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "A flight of ravens": five ravens taking wing together from a gilded perch, sealed letters in their beaks. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 2 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_2.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
+**T3. An unkindness of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_3.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "An unkindness of ravens": a gilded rookery cage-stand crowded with a dozen ravens, several taking off, sealed letters among them. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 3 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_3.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
+**T4. A conspiracy of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_4.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "A conspiracy of ravens": a great gilded rookery tower-top with a dark cloud of ravens wheeling up out of it, sealed letters carried among them, a soft gold glow behind: the richest of the four. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 4 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_4.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
 
 ### RAVENS (`art/ravens`, files under `art-source/ravens/`; reasoning and the file table in `docs/notes/ravens-art-prompts.md`)
 

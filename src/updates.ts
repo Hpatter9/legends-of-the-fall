@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.793.0',
+    date: '2026-12-21',
+    title: 'The owner\'s list',
+    notes: ['Screen shake is gone from fights, Eidolon calls and films; flashes, sparks and sound stay.', 'x2 fight speed now opens at 7 army stars; the speed button shows a lock until then.', 'A claimed quest\'s place refills 4 hours later, with a countdown on the empty place; midnight still refills them all.', 'The ice in Nivra\'s attack glints calmly now, and the chest stash\'s summary calls ravens ravens.'],
+  },
+  {
     version: '0.792.0',
     date: '2026-12-21',
     title: 'Words you can trust',

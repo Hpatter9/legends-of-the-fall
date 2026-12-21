@@ -75,6 +75,7 @@ import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
 import { foeMiddle, keptAim, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { settings, saverOn } from './settings';
+import { screenShakes } from './render/juiceRules';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -1380,7 +1381,8 @@ export class EidolonCall {
   /** The cinematic's board layer shaken with the board's picture. */
   private shakeBoard(sig: StrikeLook['sig']): void {
     const L = this.board;
-    if (this.reduced || !settings().shake) return;
+    // (OWNER-LIST D: the game's one switch, `SCREEN_SHAKE`)
+    if (!screenShakes(this.reduced || !settings().shake)) return;
     L.style.setProperty('--shk', String(sig.shake.amp));
     L.style.setProperty('--shkMs', `${sig.shake.ms}ms`);
     L.classList.remove('shake');

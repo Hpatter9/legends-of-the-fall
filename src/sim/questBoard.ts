@@ -3,6 +3,12 @@
 // shows, and which kind of paper a quest is written on. Pure: no Pixi, no DOM, no clock (the page passes the date in).
 //
 // - **Six places**, every paper up at once and under way.
+// - **A claimed place waits four hours** (QUEST-WAIT, the owner's call; docs/notes/speed-lock-quest-wait.md): a place emptied by a claim
+//   records when (`QuestState.emptied`, the device's clock, passed in by the page as the date is), and takes the pool's next paper the
+//   first time the board is opened, or the home screen seen, `QUEST_WAIT_MS` or more after; each place by its own wait, one by one. The
+//   day's turn (below) still fills every empty place, so nobody waits longer than before. A clock set back never holds a place longer
+//   than the wait from now (`waitLeft`). An empty place with no time recorded (a save from before, or a place the pool had nothing for)
+//   fills at the next opening.
 // - **Restocked once a day** (QUEST-DAILY, the owner's "the quests should restock once a day only"): the first time the board is opened
 //   on a new day (or the home screen is seen that day), every empty place, in order, takes the paper at the waiting pool's head
 //   (`restockBoard`, `openBoard`). A paper claimed leaves its place empty until the next day's restock. The day is the Daily's own
@@ -39,17 +45,41 @@ export const restockDue = (m: Meta, date: number): boolean => m.quests?.stocked 
 export const pinsAtOnce = (q: Pick<QuestDef, 'id'>): boolean => KING_QUEST_IDS.has(q.id);
 const KING_QUEST_IDS: ReadonlySet<string> = new Set(Object.values(KING_QUESTS).flat());
 
+/** QUEST-WAIT: how long a place emptied by a claim waits for its next paper (ms): four hours. */
+export const QUEST_WAIT_MS = 4 * 60 * 60 * 1000;
+
+/** QUEST-WAIT: when a place was emptied by a claim (ms), or null: it has a paper up, or no time was recorded. */
+export const emptiedAt = (m: Meta, at: number): number | null => (m.quests && boardOf(m.quests)[at] === null ? m.quests.emptied?.[at] ?? null : null);
+
+/** QUEST-WAIT: how long a place has still to wait at `now` (ms; 0: it may be filled). Never more than the whole wait: a time recorded
+ *  later than now (the device's clock set back) counts as now. A place with no time recorded waits nothing. */
+export function waitLeft(m: Meta, at: number, now: number): number {
+  const t = emptiedAt(m, at);
+  return t === null ? 0 : Math.max(0, Math.min(QUEST_WAIT_MS, t + QUEST_WAIT_MS - now));
+}
+
 /**
- * The board's restock (QUEST-DAILY): the pool brought up to date, then, once a day, every empty place, in order, takes the paper at the pool's
- * head, and the board is stamped with the day. On a day already restocked only a king's quest goes up (`pinsAtOnce`), into the first empty
- * place. Returns the places filled. The page calls it as the board is opened and as the home screen is drawn on a new day; the same day
- * twice fills nothing the second time. `pool`: the quests to draw on (the tests' own).
+ * The board's restock (QUEST-DAILY, QUEST-WAIT): the pool brought up to date, then
+ * - on a new day (once a day), every empty place, in order, takes the paper at the pool's head, and the board is stamped with the day;
+ * - on a day already restocked, given the time (`now`, ms), each empty place whose wait is over (`waitLeft`), in order, takes the pool's
+ *   head: a place emptied four hours ago or more, or one with no time recorded. A time recorded later than now (the clock set back) is
+ *   brought back to now, so the place is never held longer than the wait from now;
+ * - and a king's quest goes up (`pinsAtOnce`), into the first empty place, waiting or not.
+ * Returns the places filled. The page calls it as the board is opened and as the home screen is drawn; twice at the same moment fills
+ * nothing the second time. `pool`: the quests to draw on (the tests' own). Without `now` (no clock handed in) only the day's turn and the
+ * king's quests fill a place, as before the wait.
  */
-export function restockBoard(m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): number[] {
+export function restockBoard(m: Meta, date: number, pool: readonly QuestDef[] = QUESTS, now?: number): number[] {
   const s = (m.quests ??= blankQuests());
   refreshOffers(m, date, pool);
   const filled: number[] = [];
   const b = boardOf(s);
+  /** A place filled, or never emptied by a claim, keeps no time. */
+  const tidy = (): void => {
+    if (!s.emptied) return;
+    s.emptied = b.map((id, at) => (id === null ? s.emptied![at] ?? null : null));
+    if (s.emptied.every((t) => t === null)) delete s.emptied;
+  };
   if (restockDue(m, date)) {
     for (let at = 0; at < BOARD_SLOTS; at++) {
       if (b[at] !== null) continue;
@@ -58,7 +88,21 @@ export function restockBoard(m: Meta, date: number, pool: readonly QuestDef[] = 
       filled.push(at);
     }
     s.stocked = date;
+    // (the day's turn ends every wait: a place the pool had nothing for fills as soon as it has)
+    delete s.emptied;
     return filled;
+  }
+  if (now !== undefined) {
+    for (let at = 0; at < BOARD_SLOTS; at++) {
+      if (b[at] !== null) continue;
+      // (the clock set back: the wait runs from now at the longest)
+      if (s.emptied && (s.emptied[at] ?? 0) > now) s.emptied[at] = now;
+      if (waitLeft(m, at, now) > 0) continue;
+      // (its wait is over, whether or not the pool has a paper for it: from now it waits only for a quest to give)
+      if (s.emptied) s.emptied[at] = null;
+      const head = s.offers[0];
+      if (head && takeQuest(m, head.id, date, at)) filled.push(at);
+    }
   }
   for (const o of [...s.offers]) {
     const at = b.indexOf(null);
@@ -66,11 +110,13 @@ export function restockBoard(m: Meta, date: number, pool: readonly QuestDef[] = 
     if (!pinsAtOnce(o) || !takeQuest(m, o.id, date, at)) continue;
     filled.push(at);
   }
+  tidy();
   return filled;
 }
 
-/** The board opened (the page calls it each time the board is entered, never while it is open): its restock, once a day (`restockBoard`). */
-export const openBoard = (m: Meta, date: number, pool: readonly QuestDef[] = QUESTS): number[] => restockBoard(m, date, pool);
+/** The board opened (the page calls it each time the board is entered, and as a place's wait ends while it is open): its restock
+ *  (`restockBoard`). */
+export const openBoard = (m: Meta, date: number, pool: readonly QuestDef[] = QUESTS, now?: number): number[] => restockBoard(m, date, pool, now);
 
 /** The board's six places as they stand. */
 export function boardPlaces(m: Meta): BoardPlace[] {
@@ -89,9 +135,9 @@ export const placeOfQuest = (m: Meta, id: string): number => (m.quests ? boardOf
 /** Read a paper (the page calls it as the paper is opened): from now on its goals count. */
 export const readPaper = (m: Meta, id: string, date: number): boolean => readQuest(m, id, date);
 
-/** Claim a paper stamped Complete: the reward is paid and the paper torn down, its place left empty until the next day's restock.
- *  False (nothing changes) when it is not stamped. */
-export const claimPaper = (m: Meta, id: string, date: number): boolean => handIn(m, id, date);
+/** Claim a paper stamped Complete: the reward is paid and the paper torn down, its place left empty for `QUEST_WAIT_MS` from `now` (the
+ *  device's clock, ms), or until the day turns. False (nothing changes) when it is not stamped. */
+export const claimPaper = (m: Meta, id: string, date: number, now?: number): boolean => handIn(m, id, date, now);
 
 /** The quest pinned in a place, as it is counted (its present goal, or the one it was taken with). */
 export function questAt(m: Meta, at: number): { q: QuestDef; a: QuestActive } | undefined {

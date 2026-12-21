@@ -16,6 +16,7 @@ import { saveMeta, type Meta } from './sim/meta';
 import { tierOf } from './sim/tiers';
 import { play } from './render/sound';
 import { ICONS, icon } from './menuArt';
+import { ravenWord } from './ravenWords';
 import { sweepUrl, type SweepIcon } from './sweepIconRules';
 
 import { openScreen } from './screens';
@@ -244,7 +245,8 @@ export function showChestSummary(loots: readonly Loot[], then: () => void): void
     tiles.append(t);
   };
   tile(ICONS.crowns, sum.crowns, 'crowns');
-  tile(ICONS.stones, sum.stones, sum.stones === 1 ? 'stone' : 'stones');
+  // (OWNER-LIST D: the Rookery's own word; this tile said "stones" long after the currency became ravens)
+  tile(ICONS.stones, sum.stones, ravenWord(sum.stones));
   for (const size of TOME_SIZES) if (sum.tomes[size]) tile(TOME_ICON[size], sum.tomes[size]!, `${size} tome${sum.tomes[size] === 1 ? '' : 's'}`);
   for (const d of sum.ores) tile(ORE_ICON[d.trait], d.n, ORES[d.trait].name);
   const found = [sum.spells.length ? `Spells learnt: ${sum.spells.length}` : '', sum.books.length ? `Books found: ${sum.books.length}` : '', sum.relics.length ? `Relic shards: ${sum.relics.length} bundle${sum.relics.length === 1 ? '' : 's'}` : ''].filter(Boolean);

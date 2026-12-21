@@ -561,7 +561,7 @@ export class Home {
     const m = this.meta;
     const q = questById(id);
     const snap = snapOf(m, id, todayKey());
-    if (!q || !snap || !handIn(m, id, todayKey())) return false;
+    if (!q || !snap || !handIn(m, id, todayKey(), Date.now())) return false;
     saveMeta(m);
     this.refresh();
     openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
@@ -796,11 +796,12 @@ export class Home {
     };
     // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it. QUEST-DAILY: and the board's restock, once a
     //  day, as the home screen is first drawn on a new day, so the papers it pins are up, unread, before the bundle or the "!" glows for
-    //  them; `restockBoard` does nothing more the same day but put up a king's quest)
+    //  them. QUEST-WAIT: and, by the device's clock, each place whose four hours since its claim are up; nothing else goes up the same day
+    //  but a king's quest)
     const today = todayKey();
     const stocked = m.quests?.stocked;
     const offersMoved = refreshOffers(m, today);
-    if (restockBoard(m, today).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
+    if (restockBoard(m, today, undefined, Date.now()).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
