@@ -2049,6 +2049,9 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    // (FIX-FINGERS: a fight that ended with a spell half aimed left the aim's slow pace (or, with Pause while aiming, its stop) behind:
+    // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
+    this.aimPace = 1;
     coach.event('fight');
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)

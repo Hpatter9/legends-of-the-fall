@@ -50,6 +50,7 @@ async function play(saveName, size, seed) {
   let clockAt = null;
   let deadAt = null;
   let step = 0;
+  let atHome = 0;
   const flag = async (kind, what, l) => {
     const key = `${kind}: ${what}`;
     if (flags.some((f) => f.key === key)) return;
@@ -85,7 +86,7 @@ async function play(saveName, size, seed) {
     await held('something lit for a tip with no tip up', l.tipLit > 0 && !l.tip, l);
     await held('the spell fan open outside a fight', l.fanOpen && !fight, l);
     await held('a spell being aimed outside a fight', !!l.spell && !fight, l);
-    await held('the fight slowed for aiming with nothing aimed', l.aimPace !== 1 && !l.fanOpen && !l.spell, l);
+    await held('the fight slowed for aiming with nothing aimed', fight && l.aimPace !== 1 && !l.fanOpen && !l.spell, l);
     await held('the fight paused outside a fight', !!l.paused && !fight, l);
     for (const [c, ok] of [['heroLift', l.drag], ['spellFanOpen', l.fanOpen], ['inspectPaused', fight], ['deployInspect', l.phase === 'deploy'], ['gamePaused', !!l.paused], ['revealUp', l.cine.length > 0 || l.veils.length > 0 || l.cls.includes('revealUp') && l.top !== 'stage']]) await held(`the page still marked "${c}"`, l.cls.split(' ').includes(c) && !ok, l);
     // (the fight's clock)
@@ -129,7 +130,9 @@ async function play(saveName, size, seed) {
     const changed = step > 1 && face(last) !== lastFace;
     lastFace = face(last);
     // (a way on is pressed more often than a way out, so the player gets somewhere; Back and Close still have their share)
-    const weight = (t) => (/back|close|skip|later|not now|cancel|^‹/i.test(t.w) ? 1 : /fight|battle|continue|claim|buy|build|send|merge|rank|hire|begin|start|go|next|ok|take|open|upgrade|march/i.test(t.w) ? 5 : 3);
+    // (in a run the ways out of the run are pressed seldom, or every player ends at the camp within a minute)
+    const inRun = !last.homeUp && (last.phase === 'deploy' || last.phase === 'fight' || last.phase === 'won' || last.phase === 'lost');
+    const weight = (t) => (/leave|give up|abandon|go home|to the camp|retreat|settings|pause/i.test(t.w) ? (inRun ? 0.15 : 1) : /back|close|skip|later|not now|cancel|^‹/i.test(t.w) ? 1 : /fight!|^fight|march to battle|continue|next|hire|auto|ultimate|skill|horn|resume|tap to continue/i.test(t.w) ? (inRun ? 9 : 5) : /battle|claim|buy|build|send|merge|rank|begin|start|go|ok|take|open|upgrade|march/i.test(t.w) ? 5 : 3);
     const pickTarget = () => {
       if (!targets.length) return anywhere();
       let n = r.next() * targets.reduce((s, t) => s + weight(t), 0);
@@ -138,10 +141,20 @@ async function play(saveName, size, seed) {
     };
     const roll = r.next();
     const careless = changed ? 0.5 : 0.25;
+    // (a player that has drifted back to the camp from a run goes back in after a while, as a person who came to play does)
+    if (start !== 'home' && last.homeUp && !last.veils.length) {
+      atHome++;
+      if (atHome > 25) {
+        atHome = 0;
+        await p.page.evaluate(() => { const g = window.__game; const h = g.home.hooks; if (h.hasRun()) g.home.go(h.onContinue); }).catch(() => {});
+        trail.push(`${step}: (Continue, from the camp)`);
+        await p.wait(500);
+      }
+    } else atHome = 0;
     let did;
     if (roll < careless * 0.3) { const t = pickTarget(); const gap = r.int(50); did = `double "${t.w ?? ''}" ${t.x},${t.y} (${gap} ms)`; await p.fingers.double(t, gap); }
     else if (roll < careless * 0.55) { const a = pickTarget(); const b = pickTarget(); did = `two fingers "${a.w ?? ''}" ${a.x},${a.y} + "${b.w ?? ''}" ${b.x},${b.y}`; await p.fingers.two(a, b, r.int(20)); }
-    else if (roll < careless * 0.72) { did = 'Back'; await p.fingers.back(); }
+    else if (roll < careless * (inRun ? 0.6 : 0.72)) { did = 'Back'; await p.fingers.back(); }
     else if (roll < careless * 0.86) {
       const from = board.length && r.chance(0.7) ? r.pick(board) : pickTarget();
       const to = r.chance(0.5) ? edge() : board.length && r.chance(0.5) ? r.pick(board) : anywhere();

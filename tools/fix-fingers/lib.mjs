@@ -27,6 +27,8 @@ export const SAVES = {
       armySeen: ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'], opened: ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'],
       stash: [{ army: 'orcs', at: 10, tier: 0, seed: 12345 }, { army: 'undead', at: 5, tier: 0, seed: 777 }, { army: 'orcs', at: 3, tier: 0, seed: 99 }],
       longRoad: { best: 4, paid: 0, told: true, filmed: true },
+      // (the War Horn full and an Eidolon bound, so a call can be blown; level 30, so the ultimates are open)
+      eidolons: { horn: 1000, bound: ['askel', 'nivra'], chosen: 'askel', confirmed: true },
     };
     return { ...save, ...settled(save) };
   },
