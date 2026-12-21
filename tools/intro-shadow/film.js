@@ -149,15 +149,19 @@ function siegeTower(ctx, x, y, s, t) {
   ctx.restore();
 }
 
-/** A column of smoke as one piece of paper: it climbs, leans on the wind and billows down one side, then thins away. */
+/** A plume of smoke: narrow at its fire, curling as it climbs, thinning to nothing; two soft layers the glass shows through. */
 function plume(ctx, x, y, age, t, k) {
-  if (age <= 0 || age > 3.7) return; const hgt = 560 * out(sat(age / 2.2)), fat = (1 - io(seg(age, 1.7, 3.7))) * (0.8 + 0.4 * rnd(k + 60)); x -= 34 * age * age * 0.3;
-  const pt = (s) => [x - 260 * Math.pow(s, 1.7) * sat(age / 2) + 16 * Math.sin(s * 7 - t * 1.4 + k) * s, y - hgt * s];
-  const wd = (s) => 46 * fat * (0.12 + Math.pow(s, 0.75)) * (1 - seg(s, 0.8, 1) * 0.75) * (1 + 0.3 * Math.sin(s * 19 - t * 2.2 + k * 2));
-  ctx.beginPath(); ctx.moveTo(x, y);
-  for (let j = 1; j <= 30; j++) { const s2 = j / 30; const [px, py] = pt(s2); ctx.lineTo(px - wd(s2), py + wd(s2) * 0.25); }
-  for (let j = 30; j >= 1; j--) { const s2 = j / 30; const [px, py] = pt(s2); ctx.lineTo(px + wd(s2) * (0.75 + 0.3 * Math.sin(s2 * 31 + t * 1.6 + k)), py - wd(s2) * 0.25); }
-  ctx.closePath(); ctx.fill();
+  if (age <= 0 || age > 3.6) return; const hgt = 620 * out(sat(age / 2.4)), life = 1 - io(seg(age, 2.0, 3.6));
+  const pt = (s) => [x - 60 * Math.pow(s, 1.7) + (10 + 26 * s) * Math.sin(s * 8.5 - t * 1.5 + k * 1.9) * s, y - hgt * s];
+  const wd = (s) => 30 * (0.14 + Math.pow(s, 0.8)) * (1 - Math.pow(s, 3)) * (1 + 0.22 * Math.sin(s * 15 - t * 2 + k * 2));
+  ctx.save(); ctx.filter = 'blur(3.5px)';
+  for (const [wide, alpha] of [[1, 0.3 * life], [0.5, 0.32 * life]]) {
+    ctx.globalAlpha = alpha; ctx.beginPath(); ctx.moveTo(x, y);
+    for (let j = 1; j <= 34; j++) { const s2 = j / 34; const [px, py] = pt(s2); ctx.lineTo(px - wd(s2) * wide, py); }
+    for (let j = 34; j >= 1; j--) { const s2 = j / 34; const [px, py] = pt(s2); ctx.lineTo(px + wd(s2) * wide, py); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
 }
 
 /** A banner on a pole, its cloth waving behind the march. */
@@ -220,12 +224,14 @@ function nearSpears(u, up) {
   }
 }
 
-/** A line of the legend, cut out of the stage's front so the glass burns through it: lit letter by letter, then put out. */
+/** A line of the legend, cut out of the stage's front so the glass burns through it: lit letter by letter, then put out. It is
+ *  set on the screen, not in the scene: always the same place and size, whatever the camera does. */
 function legend(ctx, cam, str, y, px, t, t0, t1, col = '#ff9a3c') {
   const k = seg(t, t0, t0 + 0.9), a = 1 - seg(t, t1 - 0.45, t1); if (k <= 0 || a <= 0) return;
-  words(ctx, str, 360, y, px, k, 'cut', { space: 1.5, alpha: a });
-  glow.setTransform(1, 0, 0, 1, 0, 0); const [sx, sy] = toScreen(cam, [360, y]);
-  words(glow, str, sx, sy, px * cam[2], k, 'glow', { space: 1.5 * cam[2], col, alpha: 0.6 * a });
+  const m = ctx.getTransform(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  words(ctx, str, 360, 1200, 42, k, 'cut', { space: 1.5, alpha: a }); ctx.setTransform(m);
+  glow.setTransform(1, 0, 0, 1, 0, 0);
+  words(glow, str, 360, 1200, 42, k, 'glow', { space: 1.5, col, alpha: 0.6 * a });
 }
 
 function flame(t, G, C) {
@@ -265,7 +271,9 @@ function armies(t, G, C) {
   HOUSES.forEach(([x], i) => {
     const s0 = 0.1 + (9 - i) * 0.13; const fk = seg(u, s0, s0 + 0.3) * (1 - seg(u, s0 + 1.6, s0 + 2.6)); const y = stageY(x) - 14;
     ember(x, y - 8 * breath(t * 1.5, i), 15 * fk * breath(t * 1.6, i * 3), [1.0, 0.45, 0.08], fk, 0.75);
-    plume(mid, x, y, u - s0 - 0.1, t, i);
+    if ([0, 2, 4, 7, 9].includes(i)) plume(mid, x, y, u - s0 - 0.1, t, i);
+    // (embers drifting up from it)
+    for (let k = 0; k < 4; k++) { const e = ((u - s0) * 0.45 + k * 0.27 + rnd(i * 5 + k)) % 1; if (u > s0 && fk > 0) ember(x - 30 * e + 14 * Math.sin(e * 9 + k + i), y - 240 * e, 3.2 * (1 - e), [1.0, 0.55, 0.15], fk * (1 - e), 1); }
   });
   army(t);
   stage(mid); villages(mid, t, seg(u, 0.5, 3.4)); vanguard(t);
@@ -409,13 +417,13 @@ function title(t, G, C) {
   ground(mid, 752 + 460 * (1 - rise), 14, 6.1, 1700, -400, 1120, (x) => 30 * Math.exp(-Math.pow((x - 360) / 260, 2)));
   for (let i = 0; i < 3; i++) { const a = u * 0.5 + i * 2.1; ravenSide(mid, 360 + 230 * Math.cos(a), 250 + 60 * Math.sin(a * 1.3) + i * 30, 0.2 * (Math.sin(a) > 0 ? 1 : 1), Math.sin(a) > 0 ? Math.PI : 0, t * 11 + i); }
   // (the name, cut out of the hill, the glass burning through; the five beneath it, cut out the same)
-  const k1 = seg(u, 0.9, 1.7), k2 = seg(u, 1.15, 2.1);
+  const k1 = seg(u, 1.25, 1.95), k2 = seg(u, 1.45, 2.25);
   const big = { font: 'Cinzel Decorative', weight: 900, space: 3 }, small = { font: 'Cinzel Decorative', weight: 700, space: 7 };
   words(mid, 'LEGENDS OF THE', 360, 868, 33, k1, 'cut', small); words(mid, 'LAST KEEP', 360, 972, 84, k2, 'cut', big);
   glow.setTransform(1, 0, 0, 1, 0, 0);
   const gs = (o) => ({ ...o, space: o.space * z, col: '#ffbe55', alpha: 0.5 });
   words(glow, 'LEGENDS OF THE', ...toScreen(cam, [360, 868]), 33 * z, k1, 'glow', gs(small)); words(glow, 'LAST KEEP', ...toScreen(cam, [360, 972]), 84 * z, k2, 'glow', gs(big));
-  const hk = seg(u, 1.5, 2.4);
+  const hk = seg(u, 1.75, 2.6);
   if (hk > 0) {
     over.setTransform(1, 0, 0, 1, 0, 0); over.clearRect(0, 0, W, H); over.globalCompositeOperation = 'source-over';
     FIVE.forEach(([name, x, s, flip], i) => { if (sat(hk * 5 - Math.abs(i - 2)) <= 0) return; drawPuppet(over, RIGS[name], heroPose(name, 360 + (x - 360) * 0.86, 1218, s * 0.72 * (0.6 + 0.4 * out(sat(hk * 5 - Math.abs(i - 2)))), flip, 0, 0, 1, t, i), t); });
