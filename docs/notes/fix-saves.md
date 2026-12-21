@@ -42,6 +42,14 @@ Each was reproduced first, on the built page or in a test, and has a test in `te
 6. **The camp offered to carry on a run never begun.** Closing the Rookery saved "the run"; with none going that is the board behind
    the home screen, so the Battle page showed Continue for wave 1 of a run the player had not started. It now saves only a run the
    storage already holds (`src/main.ts`). `node tools/fix-saves/phantom-run.mjs`.
+7. **A run holding a hero the game does not have stopped the game from starting.** Found by opening the old saves in the built game.
+   The fight's rules laid such a run's board without complaint, but the page draws every hired hero as it starts and had no picture to
+   draw: "Could not start", on every visit. No hero has left the game so far, so no real save holds one today (the old run that showed
+   it was made by the tool with a name 0.25.0 let through); the day a hero is taken out or renamed, this would have been the start of
+   every player with one hired. A hero of a kind the game does not have now leaves the run as it loads, with its place in the squad
+   and the draw pool (`catalogueRun`), and the rest of the run carries on. The page's first board is also laid inside a net of its own:
+   whatever a saved run cannot draw, the game starts, the run is kept aside and the player told.
+   `node tools/fix-saves/old-on-page.mjs` opens all 24 old saves in the built game.
 
 ## Checked and found sound
 
@@ -114,7 +122,7 @@ left as they are.
 All in `tools/fix-saves/`, each against the built game (`npm run web` first; `ROOT=<folder>` for another build):
 `load-code.mjs`, `two-tabs.mjs`, `bad-run.mjs`, `phantom-run.mjs`, `start-over.mjs` (Start over with every key on the device and a
 second tab open: nothing of the old game left, nothing written back), `shots.mjs` (the card at 393 × 852, 360 × 780 and 412 × 915, into
-`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), and `lib.mjs` (the shared start).
+`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), `old-on-page.mjs` (each of them opened in the built game), and `lib.mjs` (the shared start).
 
 ## Found, not mine to fix
 

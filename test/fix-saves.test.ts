@@ -192,12 +192,12 @@ test('every key the game keeps on the device is either wiped by Start over or ke
   for (const k of SAVE_KEYS) assert.ok(WIPE_KEYS.includes(k), k);
 });
 
-test('a hero of a kind the game no longer has leaves a loaded run, its squad and its pool; the rest of the run carries on', async () => {
+test('a hero of a kind the game does not have leaves a loaded run, its squad and its pool; the rest of the run carries on', async () => {
   const { loadRun, runLays } = await import('../src/sim/run');
   const { UNITS } = await import('../src/sim/units');
-  // (the run 0.25.0 saved, by its own code: a Rogue hired, and in the pool)
+  // (a run made by 0.25.0's own code with a Rogue hired and in the pool: a name that version let through, and no hero of today's)
   const old = JSON.parse(readFileSync('test/fixtures/fix-saves/0.25.0.json', 'utf8')) as { run: { roster: { id: number; kind: string }[]; squad: number[]; pool: string[]; gold: number } };
-  assert.ok(old.run.roster.some((h) => !UNITS[h.kind]), 'the old run holds a kind since gone');
+  assert.ok(old.run.roster.some((h) => !UNITS[h.kind]), 'the old run holds a kind the game does not have');
   const r = loadRun(store({ 'legends.run': JSON.stringify(old.run) }))!;
   assert.ok(r, 'still a run');
   assert.ok(r.roster.length > 0 && r.roster.every((h) => !!UNITS[h.kind]));

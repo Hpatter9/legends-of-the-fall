@@ -28,13 +28,13 @@ for (const old of olds) {
       stopped: /Could not start/.test(document.querySelector('#loading')?.textContent ?? '') ? document.querySelector('#loading').textContent : '',
       home: !!window.__game?.home && !document.querySelector('#home')?.hidden,
       // (a new keep's first screens: the title, the king's pick, the starter's)
-      first: !!document.querySelector('#titleBeat, #kingPick, #starter:not([hidden]), .titleBeat, .kingPick'),
+      first: !!document.querySelector('#titleBeat'),
       game: !!window.__game?.meta,
       damaged: !!document.querySelector('#saveUnreadable, #runUnreadable'),
     }));
     try {
       await page.goto(base);
-      await page.waitForFunction(() => /Could not start/.test(document.querySelector('#loading')?.textContent ?? '') || !!window.__game?.home || !!document.querySelector('#saveUnreadable, #runUnreadable'), null, { timeout: 90000 });
+      await page.waitForFunction(() => /Could not start/.test(document.querySelector('#loading')?.textContent ?? '') || !!window.__game?.home || !!document.querySelector('#saveUnreadable, #runUnreadable, #titleBeat'), null, { timeout: 90000 });
       const s1 = await state();
       if (s1.stopped) fails.push(`${label}: ${s1.stopped}`);
       if (s1.damaged) fails.push(`${label}: taken for a damaged save`);
@@ -54,7 +54,10 @@ for (const old of olds) {
         const m2 = JSON.parse((await storageOf(page))['legends.meta']);
         if (m2.crowns !== m.crowns || m2.stones !== m.stones || m2.stash.length !== m.stash.length) fails.push(`${label}: the second visit changed the keep (${m.crowns} crowns, ${m.stones} stones, ${m.stash.length} chests, then ${m2.crowns}, ${m2.stones}, ${m2.stash.length})`);
         console.log(`${label}: the camp, ${m.crowns} crowns (from ${save.crowns}), ${m.unlocked.length} heroes; a second visit the same`);
-      } else if (!s1.stopped) console.log(`${label}: the new game's first screen`);
+      } else if (!s1.stopped) {
+        if (!s1.first) fails.push(`${label}: a new keep did not open on the game's title`);
+        console.log(`${label}: the new game's first screen`);
+      }
     } catch (e) {
       fails.push(`${label}: ${String(e).split('\n')[0]}`);
     }
