@@ -122,3 +122,32 @@ test('every place that shakes a picture asks the one switch', () => {
   const shaken = [...css.matchAll(/([^\n{}]*)\{[^{}]*animation:[^;{}]*[sS]hake/g)].map((m) => m[1].trim());
   assert.deepEqual(shaken.sort(), ['.chestPic.shaking', '.ecBoard.shake', '.rfGhost.refused .rfGhostStones']);
 });
+
+// Item 3: "The ice shimmers too fast on the ice dragon attack." Nivra's glassy ice holds each frame of its glint longer.
+import { ICEFLOOR, ICE_GLINT_MS, ICE_GLINT_WAS, iceFrame } from '../src/eidolonEpicRules';
+
+test('Nivra\'s ice glitters at about two fifths of its old rate, and never strobes', () => {
+  assert.equal(ICE_GLINT_WAS, 110);
+  const share = ICE_GLINT_WAS / ICE_GLINT_MS;
+  assert.ok(share >= 1 / 3 && share <= 1 / 2, `the new rate is ${share.toFixed(2)} of the old`);
+  // (no more than four frames a second: a glitter, not a flicker)
+  assert.ok(1000 / ICE_GLINT_MS <= 4);
+  // (a tile's glint: each frame of the loop held `ICE_GLINT_MS`, the eight in order, a whole crossing in eight of them)
+  const at = 1000, melt = 60000;
+  const changes: number[] = [];
+  let last = -1;
+  for (let t = at + 280; t < at + 280 + ICE_GLINT_MS * 16; t += 5) {
+    const f = iceFrame(t, at, melt, 0);
+    assert.ok(f >= 4 && f <= 11);
+    if (f !== last) { changes.push(t); if (last >= 0) assert.equal(f, 4 + ((last - 4 + 1) % 8)); last = f; }
+  }
+  assert.equal(changes.length, 16);
+  for (let i = 1; i < changes.length; i++) assert.ok(Math.abs(changes[i] - changes[i - 1] - ICE_GLINT_MS) <= 5);
+  // (the band lies over the field as it did: the next tile out is the same part of a frame behind, 90 ms of the old loop)
+  const lag = (phase: number) => { for (let t = at + 280; ; t += 1) if (iceFrame(t, at, melt, phase) !== iceFrame(at + 280, at, melt, phase)) return t - at - 280; };
+  assert.ok(Math.abs(lag(0) - lag(90) - (90 / ICE_GLINT_WAS) * ICE_GLINT_MS) <= 2);
+  // (the freezing on and the melting off are as they were)
+  assert.deepEqual([0, 70, 140, 210].map((o) => iceFrame(at + o, at, melt, 0)), [0, 1, 2, 3]);
+  assert.deepEqual([0, 250, 500, 750, 1000].map((s) => iceFrame(melt + s, at, melt, 0)), [12, 13, 14, 15, -1]);
+  assert.equal(ICEFLOOR.n, 16);
+});
