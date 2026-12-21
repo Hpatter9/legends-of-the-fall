@@ -34,6 +34,7 @@ import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
 import { rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
+import { commas } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -189,7 +190,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = copiesLeft(m, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${commas(w.price)} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -216,7 +217,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = tradeLeft(m, trader, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${commas(w.price)} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;

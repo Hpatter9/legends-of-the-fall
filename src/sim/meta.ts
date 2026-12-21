@@ -587,6 +587,7 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
   try {
     raw = store.getItem(KEY);
     const m = JSON.parse(raw ?? 'null') as Meta | null;
+    mendKeep(m, seed);
     if (m && typeof m.crowns === 'number' && Array.isArray(m.unlocked) && typeof m.seed === 'number') {
       // (a save from before the starter pick always has the old five; one with a pick keeps just what it unlocked, and its pack)
       m.starter = readStarter(m.starter);
@@ -810,6 +811,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (raised.length) {
         m.gatesNote = [...(m.gatesNote ?? []), ...raised];
         settleKeep(m);
+        // (FIX-SAVES: a Mage Tower raised here teaches its level's spells in this same load, as a tower already standing did above; they
+        // were left for the next load, or learnt at the first wave's end with a notice for spells the save had long had the right to)
+        grantSpells(m);
       }
       return m;
     }
@@ -818,6 +822,24 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
   }
   if (raw !== null && raw !== 'null' && raw.trim() !== '') unreadable?.(raw);
   return newMeta(seed);
+}
+
+/** FIX-SAVES: a keep whose crowns or seed is not a number, or whose list of heroes is not a list, is still that player's keep: one bad
+ *  sum anywhere in the game (a number that is not one is written as `null`) would otherwise have the whole keep taken for a damaged save
+ *  and begun afresh. What reads as a keep by the rest of it (a castle, a party, the heroes' XP or the armies' records) is mended in
+ *  place: crowns that are no number read as none, a missing seed takes `seed`, and a missing list of heroes is put together from the
+ *  party, the heroes with XP or shards and those met. Anything else is left for `loadMeta` to refuse. */
+export function mendKeep(m: unknown, seed: number): void {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+  const k = m as Record<string, unknown>;
+  const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const heroes = Array.isArray(k.unlocked);
+  // (what makes it a keep: its heroes, or enough of the rest to know it by)
+  if (!heroes && [isMap(k.castle), Array.isArray(k.party), isMap(k.xp), isMap(k.armies)].filter(Boolean).length < 2) return;
+  if (!heroes) k.unlocked = [...new Set([...strings(k.party), ...Object.keys(isMap(k.xp) ? k.xp : {}), ...Object.keys(isMap(k.shards) ? k.shards : {}), ...strings(k.heroesSeen)])];
+  if (typeof k.crowns !== 'number' || !Number.isFinite(k.crowns)) k.crowns = Math.max(0, Number(typeof k.crowns === 'string' ? k.crowns : 0) || 0);
+  if (typeof k.seed !== 'number' || !Number.isFinite(k.seed)) k.seed = seed;
 }
 
 /** GUARDED-SAVES: keep an unreadable save's text under `key` (the meta's `UNREADABLE_KEY`, or a run's `RUN_UNREADABLE_KEY`), unless one is
