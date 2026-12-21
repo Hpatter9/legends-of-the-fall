@@ -26,11 +26,11 @@ export async function checkBattlePopups(page, { prefix, w }) {
   };
   await page.locator('#fightHud .fhChip').first().click();
   check('skill pauses combat', await page.evaluate(() => window.__game.hud.holding));
-  await shot('skill', '.fhSheet:not([hidden]) .fsCard');
-  check('skill tab targets are at least 44px tall', await page.locator('.fhSheet:not([hidden]) .fsTabs button').evaluateAll((es) => es.every((e) => e.getBoundingClientRect().height >= 44)));
-  await page.locator('.fhSheet:not([hidden]) [data-tab="ult"]').click();
-  await shot('ultimate', '.fhSheet:not([hidden]) .fsCard');
-  await page.locator('.fhSheet:not([hidden]) .fsClose').click();
+  await shot('skill', '#skillSheet .om');
+  check('skill tab targets are at least 44px tall', await page.locator('#skillSheet .fsTabs button').evaluateAll((es) => es.every((e) => e.getBoundingClientRect().height >= 44)));
+  await page.locator('#skillSheet [data-tab="ult"]').click();
+  await shot('ultimate', '#skillSheet .om');
+  await page.locator('#skillSheet .omBack').click();
   check('Close releases skill pause', await page.evaluate(() => !window.__game.hud.holding));
   await page.evaluate(() => {
     const g = window.__game;
