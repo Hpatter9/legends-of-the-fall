@@ -126,18 +126,34 @@ export function addShards(m: Meta, id: KeptId, n: number): ShardGain {
   return out;
 }
 
-/** The rank `n` more shards would take a relic to, nothing changed (a chest's peek shows what its open will). */
-export function rankAfter(m: Meta, id: KeptId, n: number): number {
+/** What `n` more shards would do, nothing changed (a chest's peek shows what its open will): the rank they would take the relic to, and
+ *  the crowns the shards past its highest rank would come to (`addShards`' own sums). */
+export function shardsPeek(m: Meta, id: KeptId, n: number): { to: number; crowns: number } {
   // (read only: a save with no collection yet is not given one by a peek)
   const r = m.reliquary ?? fresh();
   let rank = r.ranks[id] ?? 0;
-  if (KEPT[id].rarity === 'unique') return rank;
+  const rarity = KEPT[id].rarity;
+  if (rarity === 'unique' || n <= 0) return { to: rank, crowns: 0 };
   let have = (r.shards[id] ?? 0) + n;
   for (let need = shardsNeed(id, rank); need !== undefined && have >= need; need = shardsNeed(id, rank)) {
     have -= need;
     rank++;
   }
-  return rank;
+  return { to: rank, crowns: rank >= RANK_MAX ? have * OVER_CROWNS[rarity] : 0 };
+}
+/** The rank `n` more shards would take a relic to, nothing changed. */
+export const rankAfter = (m: Meta, id: KeptId, n: number): number => shardsPeek(m, id, n).to;
+
+/** FIX-PAID: the words that go after a line naming a bundle of shards when some of them were past the relic's highest rank and came as
+ *  crowns instead (a chest's line, the Found row, the altar's card); nothing when every shard counted. Before, the crowns were paid and
+ *  nothing said so: the line still read "8 relic shards". */
+export const overWords = (crowns: number): string => (crowns > 0 ? ` (past its highest rank: ${crowns} crowns instead)` : '');
+/** FIX-PAID: what a bundle on sale would give of a relic already at its highest rank, for the stall's sheet (none below it). */
+export function overWarning(m: Meta, id: KeptId, n: number): string {
+  const at = m.reliquary?.ranks[id] ?? 0;
+  const { crowns } = shardsPeek(m, id, n);
+  if (!crowns) return '';
+  return at >= RANK_MAX ? `It is at its highest rank: these shards would come to ${crowns} crowns instead.` : `Some of these shards are past its highest rank: they would come to ${crowns} crowns instead.`;
 }
 
 /** Give a Unique whole (its feat). False when it was already held. */
