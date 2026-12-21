@@ -112,7 +112,8 @@ left as they are.
 ## The tools
 
 All in `tools/fix-saves/`, each against the built game (`npm run web` first; `ROOT=<folder>` for another build):
-`load-code.mjs`, `two-tabs.mjs`, `bad-run.mjs`, `phantom-run.mjs`, `shots.mjs` (the card at 393 × 852, 360 × 780 and 412 × 915, into
+`load-code.mjs`, `two-tabs.mjs`, `bad-run.mjs`, `phantom-run.mjs`, `start-over.mjs` (Start over with every key on the device and a
+second tab open: nothing of the old game left, nothing written back), `shots.mjs` (the card at 393 × 852, 360 × 780 and 412 × 915, into
 `docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), and `lib.mjs` (the shared start).
 
 ## Found, not mine to fix
