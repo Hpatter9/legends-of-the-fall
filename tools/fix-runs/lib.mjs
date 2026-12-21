@@ -119,8 +119,8 @@ export async function load(p, reload = false) {
   if (p.stepped) await page.evaluate(() => window.__game.app.ticker.stop());
 }
 
-/** Step the game's clock. */
-export const run = (p, ms) => p.page.evaluate((ms) => window.__run(ms), ms);
+/** Step the game's clock; on a page left to its own clock (`stepped: false`), wait a little of the real one instead. */
+export const run = (p, ms) => (p.stepped ? p.page.evaluate((ms) => window.__run(ms), ms) : p.page.waitForTimeout(Math.min(ms, 700)));
 
 /** What is on the screen now, as a player would see it. */
 export const look = (p) => p.page.evaluate(() => {

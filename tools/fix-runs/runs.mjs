@@ -1,7 +1,8 @@
 // FIX-RUNS (docs/notes/fix-runs.md): whole runs played from the camp through the game's own menus, by touch, on a stepped clock, several
 // pages at once. Each scenario is a save and a script; what a player would call broken is written to OUT/report.json and printed.
 //
-//   npm run web && node tools/fix-runs/runs.mjs [--only army,daily,road,loss,quit,reload] [--armies 0,3] [--tiers 0,2] [--pages 3] [--size 393x852]
+//   npm run web && node tools/fix-runs/runs.mjs [--only army,daily,road,loss,quit,reload,restless] [--armies 0,3] [--tiers 0,2] [--pages 3]
+//                                               [--size 393x852] [--strong] [--real] [--seed 1] [--name runs]
 //
 //   army    every army (or --armies) at every tier (or --tiers) from the war table to the run's end and the camp
 //   daily   the daily, from its card to its chest
@@ -9,6 +10,7 @@
 //   loss    a weak warband against a hard tier: every life spent, the loss card, the camp
 //   quit    Home pressed in a deploy and in a fight, the run carried on from the camp
 //   reload  the page loaded again mid-deploy, mid-fight, on a result card and on the run's recap; the run and the save compared
+//   restless  an army run with every control poked on the way (pause, Settings, speed, spells, the horn, Back, drags, hero taps)
 import { writeFileSync } from 'node:fs';
 import { serve, launch, open, load, look, run, richSave, outDir, ARMIES } from './lib.mjs';
 import { play } from './player.mjs';
@@ -20,6 +22,8 @@ const ARMY_IS = opt('--armies', '0,1,2,3,4,5,6,7,8').split(',').map(Number);
 const TIERS = opt('--tiers', '0,1,2,3,4').split(',').map(Number);
 const PAGES = Number(opt('--pages', '3'));
 const STRONG = args.includes('--strong');
+/** `--real`: the page left to its own clock (slow under a software renderer, but its timers and frames are the real ones). */
+const REAL = args.includes('--real');
 const [W, H] = opt('--size', '393x852').split('x').map(Number);
 const OUT = outDir(opt('--name', 'runs'));
 const server = await serve();
@@ -432,6 +436,45 @@ if (ONLY.includes('restless'))
       },
     });
 
+if (ONLY.includes('restless-modes')) {
+  scenarios.push({
+    name: 'restless-daily',
+    save: () => richSave({ level: 100, castle: true, strong: true, extra: { armies: allTiers() } }),
+    async go(p, d) {
+      await quiet(p, d.problems);
+      if (!(await tapOn(p, '#hmDaily', 0, 1500)) || !(await tapOn(p, 'Fight!', 0, 2000))) return void d.problems.push({ kind: 'stuck', what: 'the daily did not start' });
+      const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 4242 + Number(opt('--seed', '0')), stuckAfter: 150, onLook: (s) => (s.kind === 'home' && !s.veilIds.length && s.over ? 'stop' : undefined) });
+      d.end = r.why;
+      const l = await look(p);
+      d.result = { stage: l.run.stage, over: l.run.over, cleared: l.run.cleared, did: d.did, daily: (await metaOf(p)).daily };
+    },
+  });
+  scenarios.push({
+    name: 'restless-road',
+    save: () => richSave({ level: 100, castle: true, strong: true, extra: { armies: allTiers() } }),
+    async go(p, d) {
+      await quiet(p, d.problems);
+      if (!(await tapOn(p, '#hmRoad', 0, 2000)) || !(await tapOn(p, 'Start from the beginning', 0, 2000))) return void d.problems.push({ kind: 'stuck', what: 'the road did not start' });
+      // (two stretches and a little of the third, then the camp by Home)
+      const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 9090 + Number(opt('--seed', '0')), stuckAfter: 150,
+        // (the road is carried on from its own page, not the camp's Continue)
+        onLook: async (s) => {
+          if (s.mode === 'road' && s.kind === 'deploy' && (await p.page.evaluate(() => window.__game.run.mode.leg)) >= 3 && s.stage >= 2) return 'stop';
+          if (s.kind === 'home' && !s.veilIds.length) {
+            if (s.over) return 'stop';
+            await quiet(p, d.problems);
+            if (!(await tapOn(p, '#hmRoad', 0, 1800)) || !(await tapOn(p, 'Continue', 0, 2000))) { d.problems.push({ kind: 'wrong', what: 'Home pressed on the road, and the road page offers no Continue' }); return 'stop'; }
+          }
+          return undefined;
+        },
+      });
+      d.end = r.why;
+      const l = await look(p);
+      d.result = { run: l.run, did: d.did, road: (await metaOf(p)).road };
+    },
+  });
+}
+
 /** Write the report as it stands. */
 const keep = () => writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
 
@@ -441,7 +484,7 @@ async function runOne(sc) {
   const t0 = Date.now();
   let p;
   try {
-    p = await open(browser, port, { width: W, height: H, save: sc.save(), slots: sc.slots?.() ?? {}, settings: sc.settings ?? {} });
+    p = await open(browser, port, { width: W, height: H, save: sc.save(), slots: sc.slots?.() ?? {}, settings: sc.settings ?? {}, stepped: !REAL });
     await run(p, 800);
     await sc.go(p, d);
     for (const e of p.errors.splice(0)) d.problems.push({ kind: 'error', what: e, at: 'the end' });
