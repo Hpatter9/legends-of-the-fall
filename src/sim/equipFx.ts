@@ -22,7 +22,7 @@ const DIRS = [
 /** Below this share of max hp the `low` abilities fire. */
 export const LOW_SHARE = 0.35;
 /** The `execute` kinds' mark. */
-const EXECUTE_UNDER = 0.3;
+export const EXECUTE_UNDER = 0.3;
 /** Kinds that act on a foe (the one struck, the attacker, or the slain). */
 const FOE_KINDS: ReadonlySet<Kind> = new Set<Kind>(['burn', 'bleed', 'curse', 'slow', 'stun', 'chain', 'splash', 'pierce', 'smite', 'execute', 'burst', 'reflect', 'counter', 'taunt', 'leech']);
 /** Kinds that need the foe to be at arm's length (they are melee things). */

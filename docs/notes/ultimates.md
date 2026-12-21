@@ -97,7 +97,7 @@ directly for how much; a talent's `pow` and `ultPow` add to it).
 | Beastmaster | Hunt of the Pack | Four dire wolves answer his call at once | 1.09 | 0.05 |
 | Kraken Mate | Maelstrom | A whirlpool drags every foe within 6 tiles toward him, hurts and slows it | 0.84 | 0.07 |
 | Lancer | Charge of the Knights | A long charge for a huge blow, and the riders near him gallop faster for 4s | 1.11 | 0.07 |
-| Reaper | Harvest of Souls | Every foe within 5 tiles is cut; those under a third of their health are reaped for far more, and each kill feeds him | 1.38 | 0.09 |
+| Reaper | Harvest of Souls | Every foe within 5 tiles is cut; those under 35% of their health are reaped for far more, and each kill feeds him | 1.38 | 0.09 |
 | Time Witch | Time Stop | Every foe within 8 tiles is stopped where it stands for 2.6s, while her friends are hastened for 5s | 0.88 | 0.05 |
 | Arc Blade | Thunder Cascade | Lightning leaps to every foe within 6 tiles, hurting and stunning each for 1.4s | 1.10 | 0.07 |
 | Dread Pirate | Ghost Fleet | Three broadsides from the ghost fleet fall on separate crowds | 0.93 | 0.07 |
