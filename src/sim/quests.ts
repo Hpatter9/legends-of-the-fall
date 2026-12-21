@@ -37,7 +37,8 @@ import type { Meta } from './meta';
 import { matchOf } from './armyWeakness';
 import { roadOpen } from './road';
 import { Rng, hashSeed, mixSeed } from './rng';
-import { isBossRun, partyFalls, tierOfRun, waveArmyOf } from './run';
+import { isBossRun, partyFalls, tierOfRun, waveArmyOf, type Run } from './run';
+import { CLEAR_LOG_MAX, type WaveFacts } from './clearLog';
 import { traitsOf } from './traits';
 import { UNITS } from './units';
 import { grantOres } from './awakenMats';
@@ -92,6 +93,10 @@ export interface QuestActive {
   /** QUESTS-3: the run a one-run quest is counting in, and the last day a streak counted (yyyymmdd). */
   runId?: number;
   streakDay?: number;
+  /** FIX-RULES: a streak whose goal asks an amount a day ("fell 80 foes in the daily, 3 days running"): the day being counted (yyyymmdd)
+   *  and how much of the amount it has so far. The day joins the streak only when the amount is met. */
+  dayOn?: number;
+  dayGot?: number;
   /** QUESTS-3 (Q4): taken since the retune (the quest's present goal); a quest taken before has none and keeps its old goal (`defFor`). */
   v?: 1;
   /** QUEST-BOARD: its paper is up on the board but not yet opened and read; until it is, nothing counts towards it. (A quest under way
@@ -264,6 +269,8 @@ const resetCounts = (a: QuestActive): void => {
   delete a.more;
   delete a.runId;
   delete a.streakDay;
+  delete a.dayOn;
+  delete a.dayGot;
 };
 /** Whether objective `i` of a quest taken is done. */
 export const objectiveDone = (a: QuestActive, q: QuestDef, i: number): boolean => countOf(a, i) >= needOf(q, i);
@@ -590,6 +597,9 @@ export interface QuestFight {
   /** QUESTS-3: the fielded heroes' levels, and the save's highest-level hero (for a level cap and for benching the best). */
   levels?: Readonly<Record<string, number>>;
   best?: string;
+  /** FIX-RULES: the run's waves so far, this one among them (`logWave`): a clear asked for a certain way is held to every one. None for
+   *  a run with no record (one saved before the record was kept): its clear is judged by this fight alone, as it was. */
+  log?: readonly WaveFacts[];
 }
 
 /** The foes of a family (by their look's sheet: every skeleton's sheet is a skeleton's). */
@@ -694,6 +704,81 @@ export function bestHero(m: Meta): string | undefined {
   return best;
 }
 
+/* ------------------------------------------------------------------ the whole clear (FIX-RULES) */
+
+/**
+ * Write a settled fight into its run's record of waves (`Run.clearLog`, `clearLog.ts`) and hand the fight back with the record on it.
+ * Army runs and the Long Road only (the modes a clear goal counts). The record begins at the run's first wave and not otherwise: a run
+ * under way from before it was kept gets none, and its clear is judged by its last wave as it always was. A wave noted twice is kept
+ * once (and a hero's fall in either telling stands).
+ */
+export function logWave(run: Run, f: QuestFight): QuestFight {
+  if (f.mode !== 'army' && f.mode !== 'road') return f;
+  const stage = f.stage ?? 0;
+  if (!run.clearLog) {
+    if (stage !== 1) return f;
+    run.clearLog = [];
+  }
+  const log = run.clearLog;
+  const levels = f.heroes.map((k) => f.levels?.[k] ?? 1);
+  const e: WaveFacts = {
+    s: stage,
+    h: [...f.heroes],
+    fl: f.flawless,
+    ...(f.spells?.length ? { sp: [...new Set(f.spells)] } : {}),
+    ...(f.ults?.length ? { ul: f.ults.length } : {}),
+    ...(levels.length ? { lv: Math.max(...levels) } : {}),
+    ...(f.best && f.heroes.includes(f.best) ? { bi: true as const } : {}),
+    ...(f.weak ? { wk: f.weak } : {}),
+  };
+  const last = log[log.length - 1];
+  if (last && last.s === stage) log[log.length - 1] = { ...e, fl: e.fl && last.fl };
+  else if (log.length < CLEAR_LOG_MAX) log.push(e);
+  return { ...f, log };
+}
+
+/** The riders a clear is held to in every one of its waves (the others are of one fight: its time, its boss, its wave, a hero left low;
+ *  and `noHeart` and `noHires` are the run's own counts already). */
+const pickWhole = (c: Cond): Cond => ({
+  ...(c.flawless ? { flawless: true } : {}),
+  ...(c.most !== undefined ? { most: c.most } : {}),
+  ...(c.exactly !== undefined ? { exactly: c.exactly } : {}),
+  ...(c.noSpells ? { noSpells: true } : {}),
+  ...(c.spellsOnly ? { spellsOnly: c.spellsOnly } : {}),
+  ...(c.noUlts ? { noUlts: true } : {}),
+  ...(c.with ? { with: c.with } : {}),
+  ...(c.all ? { all: c.all } : {}),
+  ...(c.only ? { only: c.only } : {}),
+  ...(c.without ? { without: c.without } : {}),
+  ...(c.levelCap !== undefined ? { levelCap: c.levelCap } : {}),
+  ...(c.benchBest ? { benchBest: true } : {}),
+  ...(c.weak !== undefined ? { weak: c.weak } : {}),
+});
+
+/** A wave of the record as a fight the riders can read. */
+const waveFight = (e: WaveFacts): QuestFight => ({
+  won: true,
+  waves: 1,
+  boss: false,
+  heroes: e.h,
+  flawless: e.fl,
+  kills: [],
+  dailyCleared: false,
+  spells: e.sp ?? [],
+  ults: Array.from({ length: e.ul ?? 0 }, () => ''),
+  levels: Object.fromEntries(e.h.map((k) => [k, e.lv ?? 1])),
+  // (the best hero fought in it, or a name no hero has: it sat out)
+  best: e.bi ? e.h[0] : '-',
+  weak: e.wk ?? 0,
+});
+
+/** Whether every wave of the run met a clear's riders (true for a run with no record: its last wave is all that can be asked). */
+export function wholeMet(c: Cond, f: QuestFight): boolean {
+  if (!f.log?.length) return true;
+  const whole = pickWhole(c);
+  return f.log.every((e) => condMet(whole, waveFight(e)));
+}
+
 /** Whether a fight meets a goal's riders. */
 export function condMet(c: Cond, f: QuestFight): boolean {
   const h = f.heroes;
@@ -741,7 +826,8 @@ export function goalGain(g: Goal, f: QuestFight): number {
     case 'clearDaily':
       return f.dailyCleared ? 1 : 0;
     case 'clearArmy':
-      return f.won && f.cleared && f.mode === 'army' && condMet(g, f) ? 1 : 0;
+      // (FIX-RULES: the clear's riders are asked of every wave of it, `wholeMet`)
+      return f.won && f.cleared && f.mode === 'army' && condMet(g, f) && wholeMet(g, f) ? 1 : 0;
     case 'tally':
       return condMet(g, f) ? Math.round(tallyOf(f, g.stat, g.by)) : 0;
     case 'ults':
@@ -755,7 +841,7 @@ export function goalGain(g: Goal, f: QuestFight): number {
     case 'mvp':
       return f.won && f.mvp && fits(g.by, f.mvp) && condMet(g, f) ? 1 : 0;
     case 'roadStretch':
-      return f.won && f.cleared && f.mode === 'road' && condMet(g, f) ? 1 : 0;
+      return f.won && f.cleared && f.mode === 'road' && condMet(g, f) && wholeMet(g, f) ? 1 : 0;
     case 'battle':
       return f.won && f.battle === g.battle ? 1 : 0;
   }
@@ -787,6 +873,17 @@ export function noteQuests(m: Meta, f: QuestFight, date: number = m.quests?.day 
       if (i === 0 && q.streak) {
         // (a streak: one count a day; the days in a row are the progress)
         if (a.streakDay === date) return;
+        // (FIX-RULES: a goal that asks an amount a day counts the day only once the amount is met; what the day has so far is kept)
+        if (g.n > 1) {
+          const got = (a.dayOn === date ? a.dayGot ?? 0 : 0) + add;
+          if (got < g.n) {
+            a.dayOn = date;
+            a.dayGot = got;
+            return;
+          }
+        }
+        delete a.dayOn;
+        delete a.dayGot;
         const next = a.streakDay && date && dayNumber(date) - dayNumber(a.streakDay) === 1 ? countOf(a, 0) + 1 : 1;
         a.streakDay = date;
         setCount(a, 0, Math.min(need, next));
@@ -881,6 +978,11 @@ export function readQuests(raw: unknown): QuestState | undefined {
     }
     if (d.oneRun && typeof a.runId === 'number' && Number.isFinite(a.runId)) got.runId = a.runId;
     if (d.streak && isDate(a.streakDay)) got.streakDay = a.streakDay;
+    // (FIX-RULES: a streak's day under way, and how much of its amount it has)
+    if (d.streak && isDate(a.dayOn) && typeof a.dayGot === 'number' && Number.isFinite(a.dayGot) && a.dayGot > 0) {
+      got.dayOn = a.dayOn;
+      got.dayGot = Math.floor(a.dayGot);
+    }
     if (!old && a.unread === true) got.unread = true;
     s.active.push(got);
   }

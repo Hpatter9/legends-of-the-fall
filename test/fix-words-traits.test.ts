@@ -263,7 +263,8 @@ test('the lives: ten, a rise after five seconds, in every place that says so', (
   const tips = readFileSync('src/tips.ts', 'utf8');
   has(tips, `the party shares ten, and a fallen hero rises after ${REVIVE_MS / 1000} seconds for one`, 'the tip');
   const road = readFileSync('src/roadRules.ts', 'utf8');
-  has(road, 'Your lives are refilled to ten.', 'the waystone');
+  // (FIX-RULES: built from the run's real all, `livesMax`: "ten", or the Marrow Chalice's more; `fix-rules-traits.test.ts` reads both)
+  has(road, "Your lives are refilled to ${lives === 10 ? 'ten' : lives}.", 'the waystone');
   // (the Vigil's gifts to a hero a life raises)
   has(VIGILS.shielded.line, `shield of ${pct(RITES.SHIELD)} of its health`, 'the Vigil');
   has(VIGILS.swift.line, `hasted for ${RITES.HASTE_MS / 1000} s`, 'the Vigil');

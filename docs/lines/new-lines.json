@@ -8226,8 +8226,8 @@
    ]
   },
   "castle:armoury": {
-   "title": "The Racks Assembled",
-   "blurb": "The builders finish the Armoury and immediately disagree on the structural integrity of the roof.",
+   "title": "The Glass Sealed",
+   "blurb": "The builders finish the Reliquary and immediately disagree on the structural integrity of the roof.",
    "cast": {
     "mason": "unit:peasant",
     "sawyer": "unit:peasant",
@@ -8235,15 +8235,15 @@
    },
    "shots": [
     {
-     "caption": "Armoury built",
+     "caption": "Reliquary built",
      "lines": [
       {
        "who": "narrator",
-       "text": "With a final deafening salvo of mallet blows, the new armoury annex was proudly erected."
+       "text": "With a final, very careful salvo of mallet blows, the keep's new reliquary was proudly glazed."
       },
       {
        "who": "mason",
-       "text": "Behold! Every halberd, broadsword, and buckler now possesses an assigned peg."
+       "text": "Behold! Every relic of the keep now rests behind dragonfire glass, on a cushion of its own."
       }
      ]
     },
@@ -8260,7 +8260,7 @@
       },
       {
        "who": "sawyer",
-       "text": "That is the sound of eighty square yards of slate preparing to descend upon the claymores."
+       "text": "That is the sound of eighty square yards of slate preparing to descend upon the glass."
       }
      ]
     },
@@ -8269,7 +8269,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Every peg has been meticulously labelled. Unfortunately, the labels were hung upon a single hook."
+       "text": "Every case has been meticulously labelled. Unfortunately, the labels were locked inside the cases."
       },
       {
        "who": "duchess",

@@ -47,6 +47,7 @@ import { TWISTS } from './twists';
 import { HEROES, UNITS } from './units';
 import { KEPT_RELICS, type KeptLoadout } from './keptRelics';
 import { keptLives } from './keptFight';
+import { readClearLog, type WaveFacts } from './clearLog';
 
 /** The top grade (rank): 1+1 make 2, 2+2 make 3, 3+3 make 4 (MERGE-TWO; it was three of a kind up to 3). */
 export const MAX_GRADE = 4;
@@ -140,6 +141,9 @@ export interface Run {
   /** QUEST-POSSIBLE: outside help hired this run: the passing cart's sellsword and guest, and a deserters' captain paid his wages (not the
    *  party's own heroes bought with Hire, `summons`). Optional: a run saved before it has hired none. A quest's "no sellsword hired" reads it. */
   hired?: number;
+  /** FIX-RULES: the run's waves as the quests' riders read them, from its first (`clearLog.ts`): a clear asked for a certain way is held
+   *  to every one. Optional: a run saved before it has none, and is judged by its last wave as it was. */
+  clearLog?: WaveFacts[];
   /** FIRST-HOUR-2 B: a brand-new save's first runs: no copy hired before the band is all held, and the Hire's price rising more slowly
    *  (`firstHires.ts`). Set by the page as such a run begins; any other run has none. */
   easyStart?: boolean;
@@ -432,7 +436,8 @@ export const livesMax = (run: Run): number => Math.max(0, LIVES + keptLives(run.
 /** The lives a run has spent: its own count, and `HEART_LIVES` for each heart an older save's run had burnt. */
 export const livesSpent = (run: Run): number => (run.lives ?? 0) + (run.retries ?? 0) * HEART_LIVES;
 /** The lives left in the run (none in a run without them). */
-export const livesLeft = (run: Run): number => (hasLives(run) ? Math.max(0, livesMax(run) - livesSpent(run)) : 0);
+/** (FIX-RULES: whole lives. A run saved while the Marrow Chalice gave half a life may hold a half spent; it is counted as spent.) */
+export const livesLeft = (run: Run): number => (hasLives(run) ? Math.floor(Math.max(0, livesMax(run) - livesSpent(run))) : 0);
 /** How many times the run's whole party fell at once or ran out of time (an older save's burnt hearts among them). */
 export const partyFalls = (run: Run): number => (run.falls ?? 0) + (run.retries ?? 0);
 /** The gold a party's fall pays to help it on, as a burnt heart did: one Hire at the price it stands at. */
@@ -746,6 +751,12 @@ export function catalogueRun(r: Run): Run {
   for (const k of ['oath', 'slain', 'oathFalls', 'oathWave']) delete (r as unknown as Record<string, unknown>)[k];
   // (QUEST-POSSIBLE: the outside help hired, a whole count or none)
   if (r.hired !== undefined && !(Number.isInteger(r.hired) && r.hired >= 0)) delete r.hired;
+  // (FIX-RULES: the record of the run's waves, read safely; an odd one is dropped, and the run judged by its last wave)
+  if (r.clearLog !== undefined) {
+    const log = readClearLog(r.clearLog);
+    if (log) r.clearLog = log;
+    else delete r.clearLog;
+  }
   // (ROAD-BOONS: a road mid-boss's offer, only Boons there are)
   if (r.boons !== undefined) {
     const ok = Array.isArray(r.boons) ? r.boons.filter((id): id is string => typeof id === 'string' && !!RELICS[id]) : [];

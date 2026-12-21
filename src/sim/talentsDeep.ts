@@ -112,13 +112,14 @@ interface Pick {
 export type AbMaker = (id: string, name: string, trig: Trig, kind: Kind, o?: Partial<Ability>) => string;
 export type StatWords = (stats: Stats) => string;
 
+// (a `pow` node's words carry `{pow}` for its number: `talents.ts` fills it in from the skill's own strength, FIX-RULES)
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const secs = (ms: number) => `${Math.round(ms / 100) / 10}s`;
 
 /** What a skill effect (a `TAL_KEYS` key of the hero's second row) becomes one row deeper: the size of the change, and how it reads. */
 function deepen(key: string, v: number, skill: string): { tal: Record<string, number>; text: string } {
   switch (key) {
-    case 'pow': return { tal: { pow: 0.4 }, text: `${skill} is 40% stronger still.` };
+    case 'pow': return { tal: { pow: 0.4 }, text: `${skill} is a further {pow} stronger.` };
     case 'dur': return { tal: { dur: 0.5 }, text: `${skill} lasts half as long again.` };
     case 'reach': return { tal: { reach: 1 }, text: `${skill} reaches a tile further.` };
     case 'extra': return { tal: { extra: 1 }, text: `${skill} makes one more of what it makes.` };
@@ -208,12 +209,12 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
       ];
       row7 = [
         { name: 'Perfect Aim', icon: 'longbow', text: '', stats: { crit: 0.12, atk: 0.12 } },
-        { name: 'Rain of Ruin', icon: 'blunderbuss', text: 'The skill makes one more of what it makes and is 30% stronger, and +10% pool refill.', stats: { charge: 0.1 }, tal: { extra: 1, pow: 0.3 } },
+        { name: 'Rain of Ruin', icon: 'blunderbuss', text: 'The skill makes one more of what it makes and is {pow} stronger, and +10% pool refill.', stats: { charge: 0.1 }, tal: { extra: 1, pow: 0.3 } },
       ];
       break;
     case 'archmage':
       row5 = [
-        { name: 'Arcane Surge', icon: 'wand', text: 'The skill is 25% stronger, and +20% pool refill.', stats: { charge: 0.2 }, tal: { pow: 0.25 } },
+        { name: 'Arcane Surge', icon: 'wand', text: 'The skill is {pow} stronger, and +20% pool refill.', stats: { charge: 0.2 }, tal: { pow: 0.25 } },
         { name: 'Spell Echo', icon: 'sapphire', text: '35% of the blows burst: half again on the foes beside the target.', abilities: [ab(id('echo'), 'Spell Echo', 'hit', 'splash', { p: 0.35, v: 0.5 })] },
       ];
       row6 = [
@@ -222,7 +223,7 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
       ];
       row7 = [
         { name: "Archmage's Will", icon: 'idol', text: `${ult} is 50% stronger and charges 50% faster.`, tal: { ultPow: 0.5, ultRate: 0.5 } },
-        { name: 'Spellstorm', icon: 'stormstaff', text: 'The skill makes one more of what it makes and is 35% stronger, and +15% pool refill.', stats: { charge: 0.15 }, tal: { extra: 1, pow: 0.35 } },
+        { name: 'Spellstorm', icon: 'stormstaff', text: 'The skill makes one more of what it makes and is {pow} stronger, and +15% pool refill.', stats: { charge: 0.15 }, tal: { extra: 1, pow: 0.35 } },
       ];
       break;
     case 'healer':
@@ -235,7 +236,7 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
         { name: 'Renewal', icon: 'feather', text: 'Every 5s the weakest ally is healed 14% of its health.', abilities: [ab(id('renewal'), 'Renewal', 'tick', 'healAlly', { n: 5, v: 0.14, show: true })] },
       ];
       row7 = [
-        { name: 'Everlasting Light', icon: 'lyre', text: 'The skill is 40% stronger and lasts 40% longer, and +10% hp.', stats: { hp: 0.1 }, tal: { pow: 0.4, dur: 0.4 } },
+        { name: 'Everlasting Light', icon: 'lyre', text: 'The skill is {pow} stronger and lasts 40% longer, and +10% hp.', stats: { hp: 0.1 }, tal: { pow: 0.4, dur: 0.4 } },
         { name: 'Miracle', icon: 'circlet', text: 'Once a fight, below 35% health, the hero is healed 50% of max hp; and every 4s the allies beside it heal 6%.', abilities: [ab(id('miracle'), 'Miracle', 'low', 'heal', { v: 0.5 }), ab(id('miracle2'), 'Miracle', 'tick', 'aura', { n: 4, v: 0.06 })] },
       ];
       break;
@@ -260,7 +261,7 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
     if (!('plain' in kit && kit.plain) || !p.tal?.extra) return p;
     const { extra: _extra, ...rest } = p.tal;
     void _extra;
-    return { ...p, tal: { ...rest, pow: (rest.pow ?? 0) + 0.15 }, text: p.text.replace(/makes one more of what it makes and is (\d+)% stronger/, (_m, n: string) => `is ${Number(n) + 15}% stronger`) };
+    return { ...p, tal: { ...rest, pow: (rest.pow ?? 0) + 0.15 }, text: p.text.replace('makes one more of what it makes and is {pow} stronger', 'is {pow} stronger') };
   };
   const rows: [Pick, Pick][] = [row4, row5, row6, row7].map(([a, b]) => [unextra(a), unextra(b)]);
   const out: TalentNode[] = [];

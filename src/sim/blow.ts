@@ -25,7 +25,9 @@
 import { mixSeed } from './rng';
 import { ABILITIES, BASE_CRIT, blowResult, d20At, derivedOf, foeStatsOf, initiativeRoll, JOINT, profileOf, STATS_SALT, TIER_PROFICIENCY, type BlowResult, type Scores, type StatInput } from './stats';
 import { kitOf } from './abilities';
+import { duoDodge } from './duoCombos';
 import { relicDodge } from './relicFight';
+import { traitDodge } from './traits';
 import { TALL_AC } from './board';
 import { perceptionOf } from './statRest';
 import { UNITS } from './units';
@@ -183,7 +185,7 @@ export function blowStatsOf(b: Battle, u: Unit): BlowStats {
 /** The old dodge shares on a fighter (its kit's, its side's traits', its gear's, the relics'). */
 export function dodgeShareOf(b: Battle, to: Unit): number {
   const team = to.side === 'hero' ? b.traits : undefined;
-  return (kitOf(to)?.passive.dodge ?? 0) + (team?.dodge ?? 0) + (to.eq?.dodge ?? 0) + relicDodge(b, to);
+  return (kitOf(to)?.passive.dodge ?? 0) + traitDodge(team, to.def) + (to.eq?.dodge ?? 0) + relicDodge(b, to) + (to.kx ? duoDodge(b, to) : 0);
 }
 
 /** What a target's AC is worth now, struck from height `hBy`: its own AC, the dodge shares as AC, and cover (tall grass, higher ground). Also

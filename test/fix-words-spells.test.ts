@@ -280,7 +280,7 @@ test('the passives\' numbers are the numbers their code runs on', () => {
   assert.ok(4 * PV.formationEach <= PV.formationMax);
   says(p('bulwark', 1), 'four at most', 'Iron Formation');
   // (Shed Skin: one mana more than a Basic's own)
-  assert.equal(PV.chargeBack - 1 + BASIC_MANA, 2);
+  assert.equal(PV.shedBack, 2);
   says(p('viperStrike', 3), 'two mana back instead of one', 'Shed Skin');
 });
 

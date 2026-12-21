@@ -8,7 +8,7 @@
 
 import { tileAt, type At, type Board } from '../sim/board';
 import type { SpellId } from '../sim/spells';
-import { SPELLS } from '../sim/spells';
+import { SPELLS, WELL_REACH, WELL_TOP } from '../sim/spells';
 import { reachOf, reachTilesOn, type Reach } from '../sim/spellShapes';
 
 /** Every tile within `r` of (u, v) on the board: a square (`'square'`, the grid's 3x3 counting) or a diamond (`'diamond'`, Manhattan reach). */
@@ -91,7 +91,8 @@ export function spellTiles(board: Board, id: SpellId, u: number, v: number, rank
     for (let du = -half; du <= half; du++) if (tileAt(board, u + du, v)) out.push({ u: u + du, v });
     return out;
   }
-  if (id === 'gravityWell') return tilesWithin(board, u, v, 2, 'square');
+  // (FIX-RULES: the well's own reach: every tile within two steps, three with its Enhancement, as the cast pulls from)
+  if (id === 'gravityWell') return tilesWithin(board, u, v, top ? WELL_TOP : WELL_REACH, 'diamond');
   // (OWNER-LIST C: a spell's own shape, `spellShapes.ts`; the 3x3 for the rest)
   const r = reachOf(id);
   if (r !== 'square3') return reachTilesOn(r, u, v, board.w, board.d).filter((t) => tileAt(board, t.u, t.v));
