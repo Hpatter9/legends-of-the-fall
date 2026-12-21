@@ -46,6 +46,7 @@ import type { HomeSpot } from './render/audioRules';
 import { UNITS } from './sim/units';
 import { levelOfKind } from './sim/levels';
 import { drawArmies } from './armiesView';
+import { dropWarTable, warmWarTable } from './warTableView';
 import { drawChestStash } from './chestStash';
 import { drawAchievements } from './achievementsView';
 import { drawCodex, stopCodex } from './codexView';
@@ -449,6 +450,8 @@ export class Home {
     this.castle.stop();
     this.hall.stop();
     this.library.stop();
+    // (FIX-SPEED: the War Room's laid table is kept only while the home screen is open)
+    dropWarTable();
     this.note = '';
     this.hooks.onScene?.();
     then();
@@ -997,6 +1000,7 @@ export class Home {
       () => { if (this.tab !== 'spells') { this.drawPage('spells'); this.library.paintOnce(); } },
       () => { if (this.tab !== 'battle') { this.drawPage('battle'); this.camp.paintOnce(); } },
       () => warmPortraits(),
+      () => warmWarTable(),
     ];
     const next = (): void => {
       steps.shift()?.();

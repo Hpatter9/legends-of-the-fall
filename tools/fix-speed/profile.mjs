@@ -33,6 +33,32 @@ if (what.startsWith('boot')) {
   await page.waitForFunction(() => !document.getElementById('loading') || [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Begin' && b.offsetParent), null, { timeout: 240000, polling: 100 });
   await page.waitForTimeout(1500);
   profile = (await cdp.send('Profiler.stop')).profile;
+} else if (what === 'fight') {
+  // (a fight's first twenty seconds: the Orc Warband's sixth wave, five heroes, both Autos on, the horn blown at four seconds; no throttle
+  //  while it is set up. The WebGL draws are skipped, as tools/fix-speed/fight.mjs skips them)
+  await page.addInitScript(() => { for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { if (P[k]) P[k] = function () {}; } });
+  await page.goto(`${url}?nocool`, { timeout: 240000 });
+  await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
+  await page.waitForTimeout(4000);
+  await page.evaluate(() => {
+    const g = window.__game;
+    Object.assign(g.meta, { ultAuto: true, spellAuto: true, eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true } });
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 777, mode: { kind: 'army', army: 'orcs' }, stage: 6, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: ['knight', 'wizard', 'cleric', 'archer', 'samurai'].map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    document.getElementById('home').hidden = true;
+    g.startRun(r);
+  });
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => { window.__game.autoArrange(true); document.getElementById('bossCard')?.click(); });
+  await page.waitForTimeout(1500);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  await cdp.send('Profiler.start');
+  await page.evaluate(() => { document.getElementById('fight').click(); });
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { const g = window.__game; if (g.b.t > 4000 && !g.eid.p && !window.__horned) { const h = document.querySelector('.ehFight'); if (h && !h.hidden) { h.click(); window.__horned = true; } } });
+  }
+  profile = (await cdp.send('Profiler.stop')).profile;
 } else {
   await page.goto(url, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
@@ -72,7 +98,8 @@ const walk = (n, stack) => {
 };
 const all = walk(profile.nodes[0], new Set());
 const show = (m, title) => { console.log(`\n${title}`); for (const [k, v] of [...m].sort((a, b) => b[1] - a[1]).slice(0, TOP)) console.log(`  ${String(Math.round(v)).padStart(6)} ms  ${k}`); };
-console.log(`${what}: ${Math.round(all)} ms sampled at CPU x${CPU}`);
+const idleMs = (own.get('(idle) :0') ?? 0), progMs = (own.get('(program) :0') ?? 0), gcMs = (own.get('(garbage collector) :0') ?? 0);
+console.log(`${what}: ${Math.round(all)} ms sampled at CPU x${CPU}: script ${Math.round(all - idleMs - progMs - gcMs)} ms, the browser's own ${Math.round(progMs)} ms, collecting garbage ${Math.round(gcMs)} ms, idle ${Math.round(idleMs)} ms`);
 show(own, 'time of their own');
 show(total, 'time in and under');
 await browser.close();
