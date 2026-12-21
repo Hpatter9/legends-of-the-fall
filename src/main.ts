@@ -4476,7 +4476,11 @@ class Game {
       this.run = saved;
       this.syncPool();
       this.placed.clear();
-      return this.newBattle();
+      this.newBattle();
+      // (FIX-SAVES: a pick of three Boons left waiting when the page was closed is raised again as the road is taken up, as Continue
+      // raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
+      if (this.run.boons) this.offerBoonsWhenClear();
+      return;
     }
     // (FILM-WIRE-2: the road's film at its first set-out, once; marked as it starts. Then the War Council, as ever)
     const rf = roadFilm(s.id, roadOf(this.meta).filmed);
@@ -4814,7 +4818,9 @@ class Game {
     const gold = settleLives(this.run, b);
     const left = livesLeft(this.run);
     this.heartsBurned += before - left;
-    saveRun(this.run);
+    // (FIX-SAVES: the run is not written here, mid-fight: a page closed and opened again fights the wave from its start (`flushRules.ts`),
+    // and it began that fight with these lives already spent and a party fall's gold already paid, so one wave cost its lives twice. The
+    // wave's end writes the run, with the lives it spent)
     this.drawLives(this.run);
     play('sparkle');
     if (gold) {

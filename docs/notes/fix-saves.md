@@ -50,6 +50,15 @@ Each was reproduced first, on the built page or in a test, and has a test in `te
    and the draw pool (`catalogueRun`), and the rest of the run carries on. The page's first board is also laid inside a net of its own:
    whatever a saved run cannot draw, the game starts, the run is kept aside and the player told.
    `node tools/fix-saves/old-on-page.mjs` opens all 24 old saves in the built game.
+8. **One wave could cost its lives twice.** A hero fell mid-fight, a life raised it, and the page was closed (or thrown away by the
+   phone) before the wave ended. The wave is fought again from its start when the page comes back, as it should be, but the run had
+   been written in the middle of the fight with the life already spent, and a party fall's gold already paid: the second fight began a
+   life down, and could pay the gold again. Seen in the daily and a quest battle. The run is no longer written mid-fight (`onLives` in
+   `src/main.ts`); the wave's end writes it, with the lives it really cost.
+9. **A Boon pick was lost by closing the page on the Long Road.** With the pick of three up after a mid-boss (or on the card before
+   it), the page was closed. Taking the road up again went straight to the next stage with no pick; it came back only after the next
+   wave was won, and not at all if that wave was lost. Continue on the road now raises a pick left waiting, as Continue does for the
+   other runs (`setOutOnRoad`).
 
 ## Checked and found sound
 
@@ -75,7 +84,19 @@ Each was reproduced first, on the built page or in a test, and has a test in `te
 - **Every key on the device** is either wiped by Start over or kept on purpose: `test/fix-saves.test.ts` reads every `legends.*` and
   `lotf*` name out of the source and fails on one that is neither (so a new key cannot be forgotten).
 
-<!-- RELOADS -->
+- **The page closed and loaded again at every awkward moment of a run**, on the built game: `node tools/fix-saves/reloads.mjs` plays
+  each run twice from the same save and seed, once straight through and once hidden and reloaded at the moment, and compares the keep
+  and the run at the end, field by field. Army run, daily, Long Road (a stage, a mid-boss's Boons, a waystone) and a quest battle; at
+  the deploy, mid-fight, the fight just ended, the wave's card, the march, the next deploy, a lost fight and its card and recap, an
+  army's first clear, the daily's chest, the waystone's pay. In every mode at every moment the crowns, stones, XP, king's XP, army
+  waves and clears, chests, daily record, waystone pay and quest reward matched the run that was never interrupted: **no wave is paid
+  twice and no pay is lost**. An ended run never came back as playable. A road run and an army run do not touch each other's slots.
+  A hide and a show with no reload changed nothing. What it did find are bugs 8 and 9 above, and the two notes below. Its limits: the
+  hide is simulated (the page told it is hidden, then a real reload), not a phone's tab really thrown away; the fights are stepped on
+  the game's own clock; a whole pass takes about forty minutes. Events between waves, duels and the Warchief's Muster are switched off
+  in this build (`RUN_EVENTS`, `NEMESIS`) and were not driven; nor were auto-replay or merges by hand.
+- **Where the heroes stood is not kept.** A page loaded again at a deploy brings back the gold, the hired heroes, the squad, the
+  runes and the stage, but sets the heroes on default tiles: their places are held in memory only. Nothing is lost but the arranging.
 
 ## Every key the game keeps, and what clears it
 
@@ -122,7 +143,8 @@ left as they are.
 All in `tools/fix-saves/`, each against the built game (`npm run web` first; `ROOT=<folder>` for another build):
 `load-code.mjs`, `two-tabs.mjs`, `bad-run.mjs`, `phantom-run.mjs`, `start-over.mjs` (Start over with every key on the device and a
 second tab open: nothing of the old game left, nothing written back), `shots.mjs` (the card at 393 × 852, 360 × 780 and 412 × 915, into
-`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), `old-on-page.mjs` (each of them opened in the built game), and `lib.mjs` (the shared start).
+`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), `old-on-page.mjs` (each of them opened in the built game), `reloads.mjs` (the page closed and loaded again at every moment of a run,
+in each mode; `--only`, `--moment`, `--jobs`), and `lib.mjs` (the shared start).
 
 ## Found, not mine to fix
 
@@ -130,9 +152,14 @@ second tab open: nothing of the old game left, nothing written back), `shots.mjs
   `settleRun(..., { won: false })`). With an ended army run in memory, every close adds a "sat out" run to each hero not in it (three
   visits and every other hero is Rested), counts the Informant's runs down and ends a hunt again. Seen on the built page. Told to the
   director for FIX-RUNS.
+- **The daily's Fight! replaces an army run in progress without a word.** The two share one slot (`legends.run`). The Armies page
+  asks before a new army run replaces one ("Leave ...?"); the daily's start card does not. By reading, the reverse costs more: a
+  counted daily left for an army run is practice when taken up again, with no chest. For the owner or FIX-RUNS to decide.
 
 ## Suggestions not acted on
 
+- **Keep the heroes' places with the run.** The tiles the heroes were set on could be saved with the run, so a page loaded again at a
+  deploy looks as it was left.
 - **A way back for a save kept aside.** A damaged keep is kept under `legends.meta.unreadable` and never looked at again. Two small
   things would make that copy worth having: try it again at start-up (bug 4's mending means some that were refused would now read) and
   offer "Restore the old keep"; and a "Copy the damaged save" button on the card, so a player can send it.

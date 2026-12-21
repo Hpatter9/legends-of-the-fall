@@ -213,3 +213,24 @@ test('a hero of a kind the game does not have leaves a loaded run, its squad and
   const net = main.slice(at, main.indexOf('// (the game opens on the castle', at));
   assert.ok(net.includes('if (!savedRun) throw err;') && net.includes('setAside(raw, RUN_KEY)') && net.includes("tellUnreadable(kept, 'run')"));
 });
+
+test('a life spent mid-fight is not written until the wave ends, and a Boon pick left waiting is raised as the road is taken up', async () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+  const lives = main.slice(main.indexOf('private onLives('), main.indexOf('private drawLives('));
+  assert.ok(lives.includes('settleLives(this.run, b)'));
+  assert.ok(!/\n\s+saveRun\(/.test(lives), 'no save of the run in the middle of a fight');
+  const road = main.slice(main.indexOf('private setOutOnRoad('), main.indexOf('private setOutOnRoadNow('));
+  assert.ok(road.includes('if (this.run.boons) this.offerBoonsWhenClear();'));
+  // (the rule the lives now keep: the run is written as the page is put away only at a deploy)
+  const { flushPlan } = await import('../src/flushRules');
+  assert.deepEqual(flushPlan({ started: true, phase: 'fight', runSaved: true }), { meta: true, run: false });
+  // (and the lives a fight spent are still the run's at its end, counted once however often they are settled)
+  const { armyRun, settleLives, livesLeft } = await import('../src/sim/run');
+  const { newCastle } = await import('../src/sim/castle');
+  const run = armyRun(5, 'orcs', ['knight', 'archer', 'wizard'], newCastle());
+  const had = livesLeft(run);
+  const b = { lives: { spent: 2, falls: 0 } } as never;
+  settleLives(run, b);
+  settleLives(run, b);
+  assert.equal(livesLeft(run), had - 2);
+});

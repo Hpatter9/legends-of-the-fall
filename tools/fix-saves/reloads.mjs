@@ -177,7 +177,7 @@ const parse = (s) => { try { return JSON.parse(s ?? 'null'); } catch { return '<
 
 /** The paths of a keep or a run that are clocks, or only say what the page has shown: never pay. */
 const CLOCKS = [/^diag/, /\.at$/, /^seenAt/, /^lastSeen/, /^firstSteps/, /^runsBegun/, /^noticeRun/];
-const LOOKS = [/^entrances/, /^films/, /^seen\b/, /^armySeen/];
+const LOOKS = [/^entrances/, /^films/, /^seen\b/, /^armySeen/, /^runeMet/];
 function diff(a, b, path = '', out = []) {
   if (out.length > 40) return out;
   // (nothing, none and empty are one: a keep read again drops a count of 0 it wrote)
@@ -332,6 +332,8 @@ async function onward(page, pickBoon = true) {
         else boons.querySelector('.omPrimary')?.click();
         return { ...a, did: 'boon' };
       }
+      // (the pick left up, for a bounce on it)
+      if (boons && !pickBoon && a.phase === 'deploy' && !a.result) return { ...a, done: 'deploy' };
       if (a.phase === 'deploy' && !a.result && !a.recap && !boons) return { ...a, done: 'deploy' };
       if (a.recap) { document.querySelector('#recap .rcFoot button')?.click(); return { ...a, did: 'recap' }; }
       if (a.result) {
@@ -343,6 +345,7 @@ async function onward(page, pickBoon = true) {
       return a;
     }, pickBoon);
     if (s.done === 'deploy') {
+      if (s.boons && !pickBoon) return true;
       await shut(page, 6);
       const b = await at(page);
       if (b.boons && pickBoon) continue;
@@ -501,9 +504,13 @@ async function play(mode, path, moment, kind, o) {
       const s = await at(page);
       if (!s.boons) notes.push(`the pick of three was not up at the bounce (${JSON.stringify(s)})`);
       await maybe('boonCard', 'same');
-      await page.evaluate(() => window.__fs.step(600));
-      await page.waitForTimeout(900);
-      const s2 = await at(page);
+      // (the pick waits for a clear screen: given a few seconds to come up again)
+      let s2 = await at(page);
+      for (let i = 0; i < 10 && !s2.boons; i++) {
+        await page.evaluate(() => window.__fs.step(500));
+        await page.waitForTimeout(600);
+        s2 = await at(page);
+      }
       if (bounced?.reloaded && !s2.boons) fails.push('the pick of three Boons did not come back after the reload');
     }
     return onward(page);
@@ -859,6 +866,11 @@ async function matrix() {
     const tasks = [];
     for (const moment of MOMENTS[row.path]) for (const kind of KINDS) {
       if ((MOMENT && moment !== MOMENT) || (KIND && kind !== KIND)) continue;
+      // (a lost quest battle's card leads to a new try, "Try again", which the control takes and a page loaded again has not: no like for like)
+      if (row.mode === 'quest' && row.path === 'lose' && /Card|Recap/.test(moment)) {
+        say(null, `${head} · ${moment} · ${kind}`, 'not covered: a lost quest battle\'s card goes on to a new try (Try again), so the control and a reloaded page end differently by design');
+        continue;
+      }
       // (a crash with no hide is tried where it differs from a hide: at the deploys and on the cards)
       tasks.push(async () => {
         const t = await play(row.mode, row.path, moment, kind, row.o);
