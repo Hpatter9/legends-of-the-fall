@@ -34,7 +34,7 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   crowns: { text: 'Crowns buy chests in the Rookery, and chests hold ravens. Each raven carries your plea to a hero. Army stars open the Castle\'s buildings.', page: 'home' },
   talents: { text: 'Spend talent points here to change how this hero fights. Each hero has its own tree.', page: 'any' },
   castle: { text: 'Each build takes real time, and the builders do one at a time. It carries on while the game is closed.', page: 'home' },
-  spellbook: { text: 'Your spells: three ride into every fight, set in the battle slots here. Each king level brings a point to spend. Spare mana fills your Decree.', page: 'home' },
+  spellbook: { text: 'Three spells ride into every fight, set in the battle slots here. Spare mana fills your Decree.', page: 'home' },
   // (FIRST-HOUR-2: "the cart" was named nowhere on the screen; the chests sit at the foot of the Battle tab)
   stash: { text: 'Chests from army stars wait at the camp, bottom left of the Battle tab. Tap one to open it.', page: 'home' },
   recycle: { text: 'Drag a spare hero off the bench and a Recycle spot appears: drop it there to turn it back into gold.', page: 'game', during: 'deploy' },

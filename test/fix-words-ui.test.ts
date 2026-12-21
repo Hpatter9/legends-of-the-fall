@@ -59,7 +59,7 @@ test('the tips and the coach name the lives, grades and slots the sim uses', () 
   assert.ok(TIPS.retry.text.includes(`shares ${NUMBER[LIVES]}`) && TIPS.retry.text.includes(`after ${REVIVE_MS / 1000} seconds`), 'the lives tip');
   assert.ok(TIPS.summon.text.includes(`up to grade ${NUMBER[MAX_GRADE]}`), 'the merge tip');
   assert.ok(TIPS.summon.text.includes(`Beating the ${ORDINAL[FEATURES.autoMerge.army! + 1]} army unlocks Auto merge`), 'the Auto merge tip');
-  assert.ok(TIPS.spellbook.text.includes(`${NUMBER[KING_SLOTS]} ride into every fight`), 'the spellbook tip');
+  assert.ok(TIPS.spellbook.text.toLowerCase().includes(`${NUMBER[KING_SLOTS]} spells ride into every fight`), 'the spellbook tip');
   assert.doesNotMatch(TIPS.mana.text, /begin with Heal|slots open/, 'a king begins with its own school’s first two, and no star opens a slot');
   const lives = STEPS.find((s) => s.id === 'lives' || s.title === 'Ten lives');
   assert.ok(lives, 'the coach’s lives step');

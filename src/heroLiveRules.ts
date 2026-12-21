@@ -242,14 +242,14 @@ export function effectsOf(b: Battle, u: Unit): LiveEffect[] {
     add('parry', x.parry, true, 'parry', 'Parrying', 'Melee blows on it are parried and answered.');
     add('reflect', x.reflect, true, 'wind', 'Wind ward', 'Shots at its friends are blown back.');
     add('vow', x.vow, true, 'shield', 'Vow', 'Takes half its friends’ wounds.');
-    add('fury', x.fury, true, 'axe', 'Blood Fury', 'Strikes faster in its fury.');
-    add('tree', x.tree?.until, true, 'treant', 'Treeform', 'A treant: tougher and harder to move.');
-    add('guise', x.guise?.until, true, 'fox', 'Guise', 'Wears a foe’s shape, with its reach.');
+    add('fury', x.fury, true, 'axe', 'Rage', 'Strikes faster in its rage, drinks from its blows and cannot fall below 1 health.');
+    add('tree', x.tree?.until, true, 'treant', 'Wild Shape', 'A treant: more health and more defence.');
+    add('guise', x.guise?.until, true, 'fox', 'Alter Self', 'Wears a foe’s shape, with its reach.');
     add('moon', x.moon, true, 'moon', 'Full Moon', 'Has both of its forms’ strengths.');
-    add('wolfForm', x.wolfUntil, true, 'paw', x.wolf === 'brute' ? 'Brute form' : 'Hunter form', x.wolf === 'brute' ? 'Tougher, and hits harder.' : 'Quicker blows.');
-    add('charged', x.charged, true, 'lightning', 'Charged', 'Its blows carry a charge.');
+    add('wolfForm', x.wolfUntil, true, 'paw', x.wolf === 'brute' ? 'Brute form' : 'Hunter form', x.wolf === 'brute' ? 'Takes a quarter less, and its blows splash.' : 'Quicker, and its bites bleed.');
+    add('charged', x.charged, true, 'lightning', 'Charged', 'Marked by lightning: a Storm Surge sets it off.');
     add('siege', x.siege, true, 'cannon', 'Anchored', 'Reaches further and splashes, but does not walk.');
-    add('angel', x.angel, true, 'angel', 'Guardian angel', 'Watched over by an angel.');
+    add('angel', x.angel, true, 'angel', 'Death Ward', 'The first blow that would fell it leaves it at 1 health and heals it.');
     add('scales', x.scales, true, 'dragon', 'Scale Ward', 'Takes less, and blows on it burn the striker.');
     add('dawn', x.dawn, true, 'star', 'Hymn of Dawn', 'Cannot fall below 1 health.');
     add('lifesteal', x.lifestealUntil, true, 'blood', 'Lifesteal', 'Drinks some of what it deals.');
@@ -271,7 +271,7 @@ export function effectsOf(b: Battle, u: Unit): LiveEffect[] {
     add('condemned', x.condemned?.until, false, 'chain', 'Condemned', 'Takes more damage.');
     add('stone', x.stone, false, 'golem', 'Turned to stone', 'Cannot act.');
     add('suppressed', x.suppressed, false, 'cannon', 'Suppressed', 'Its skill meter stops filling.');
-    add('exposed', x.exposed?.until, false, 'skull', 'Exposed', `Takes ${pct((x.exposed?.mult ?? 1) - 1)} more from blows and skills.`);
+    add('exposed', x.exposed?.until, false, 'skull', 'Exposed', `Takes ${pct(x.exposed?.mult ?? 0)} more from blows and skills.`);
     add('branded', x.brand, false, 'firewall', 'Branded', 'Marked by a brand.');
     if (x.missNext) out.push({ key: 'missNext', name: 'Next blow misses', good: false, icon: { motif: 'star' }, text: 'Dazzled: its next blow misses.' });
   }
