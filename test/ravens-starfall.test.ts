@@ -34,8 +34,8 @@ test('the flight reads it: the seal, the ravens and each reply wear it only when
   // (every burst behind the one check: none is drawn unguarded)
   assert.equal((view.match(/starfallBurst\(/g) ?? []).length, 2);
   const css = readFileSync('src/summonFlip.css', 'utf8');
-  assert.match(css, /\.rkFlight\.starfall \.rkRaven::after \{/);
-  assert.match(css, /\.rkFlight\.starfall \.rkBird svg \{/);
+  assert.match(css, /\.rkFlight\.starfall \.rtBird:is\([^)]*\)::after \{/);
+  assert.match(css, /\.rkFlight\.starfall \.rtBird svg, /);
   // (its bursts are placed for the seal and the rows, and none plays with motion reduced)
   const starfall = readFileSync('src/starfall.ts', 'utf8');
   assert.match(starfall, /\.sfBurstSeal \{/);

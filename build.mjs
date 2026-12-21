@@ -46,6 +46,7 @@ for (const d of kingArtDirs)
   for (const f of readdirSync(d).filter((f) => /\.(webp|png)$/.test(f))) KING_ART[f.replace(/\.(webp|png)$/, '')] ??= `${d}/${f}`;
 // (LONG-ROAD 2: the owner's paintings for the road's map, cut by tools/long-road/pack.py into src/art/long-road/<name>.webp; each found is
 //  served as ui/long-road/<name>.webp and cached, and the map draws it in place of its stand-in (`roadMapRules.ts` `artUrl`))
+const RAVEN_ART = existsSync('src/art/ravens') ? readdirSync('src/art/ravens').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
 const ROAD_ART = existsSync('src/art/long-road') ? readdirSync('src/art/long-road').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
 // (EIDOLON-FILM-WIRE: the Eidolon chains' films, `src/films/<chain>-<prologue|part|trial|binding>.mp4`, rendered by tools/eidolon-film/; the
 // page is told which are in (`__FILMS__`, `eidolonFilmRules.ts`), so a chain's films are added by adding its files)
@@ -71,7 +72,7 @@ const options = {
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
-  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __FILMS__: JSON.stringify(FILMS), __ENDING_CUTS__: JSON.stringify(ENDING_CUTS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
+  define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __RAVEN_ART__: JSON.stringify(RAVEN_ART), __FILMS__: JSON.stringify(FILMS), __ENDING_CUTS__: JSON.stringify(ENDING_CUTS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
@@ -223,6 +224,24 @@ if (existsSync('src/art/quest-board'))
     copyFileSync(`src/art/quest-board/${f}`, `${out}/ui/quest-board/${f}`);
     UI_FILES.push(`ui/quest-board/${f}`);
   }
+// (ROOKERY-TOWER: the raven tower's room, ui/rookery-tower/{sky,wall,fore}.webp (the owner's paintings packed by tools/rookery-tower/pack.py,
+//  or the stand-ins tools/rookery-tower/standin.py composes), and RAVENS stage 4's paintings as they land, src/art/ravens/ served as
+//  ravens/<name> (the raven sheets, the letters, the seal, the horizon; its tokens/ and silhouettes/ folders too), all cached for offline.
+//  The page is told which of the ravens' top-level paintings are in (`__RAVEN_ART__`))
+mkdirSync(`${out}/ui/rookery-tower`, { recursive: true });
+if (existsSync('src/art/rookery-tower'))
+  for (const f of readdirSync('src/art/rookery-tower').filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/rookery-tower/${f}`, `${out}/ui/rookery-tower/${f}`);
+    UI_FILES.push(`ui/rookery-tower/${f}`);
+  }
+for (const sub of ['', 'tokens/', 'silhouettes/']) {
+  if (!existsSync(`src/art/ravens/${sub}`)) continue;
+  mkdirSync(`${out}/ravens/${sub}`, { recursive: true });
+  for (const f of readdirSync(`src/art/ravens/${sub}`).filter((f) => f.endsWith('.webp'))) {
+    copyFileSync(`src/art/ravens/${sub}${f}`, `${out}/ravens/${sub}${f}`);
+    UI_FILES.push(`ravens/${sub}${f}`);
+  }
+}
 // (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
 mkdirSync(`${out}/ui/war-table`, { recursive: true });
 if (existsSync('src/art/war-table'))
@@ -453,7 +472,7 @@ const writeIndexHtml = () => {
             readFileSync('src/eidolonChains.css', 'utf8') +
             readFileSync('src/stall.css', 'utf8'),
         )
-        .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/heroField.css', 'utf8') + readFileSync('src/questBoard.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/vista.css', 'utf8') + readFileSync('src/summonFlip.css', 'utf8') + readFileSync('src/decree.css', 'utf8') + readFileSync('src/heroLift.css', 'utf8') + readFileSync('src/recycleSpot.css', 'utf8') + readFileSync('src/countMarks.css', 'utf8') + readFileSync('src/bossEntrance.css', 'utf8') + readFileSync('src/foeFace.css', 'utf8') + readFileSync('src/keptRelics.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
+        .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/heroField.css', 'utf8') + readFileSync('src/questBoard.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/vista.css', 'utf8') + readFileSync('src/summonFlip.css', 'utf8') + readFileSync('src/rookeryTower.css', 'utf8') + readFileSync('src/decree.css', 'utf8') + readFileSync('src/heroLift.css', 'utf8') + readFileSync('src/recycleSpot.css', 'utf8') + readFileSync('src/countMarks.css', 'utf8') + readFileSync('src/bossEntrance.css', 'utf8') + readFileSync('src/foeFace.css', 'utf8') + readFileSync('src/keptRelics.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
         .replace('__VERSION__', version),
     ),
   );
