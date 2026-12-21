@@ -473,7 +473,10 @@ export const cooldownLeft = (b: Battle, id: SpellId) => Math.max(0, b.spells.rea
 /** Whether a spell could be cast now (mana and cooldown; the tile is checked by `castSpell`). */
 export const canAfford = (b: Battle, id: SpellId) => b.phase === 'fight' && b.spells.mana >= costOf(b, id) && cooldownLeft(b, id) === 0;
 /** What a spell costs in this fight (TRAIT-PERKS: Mystic I's Ley Lines take a share off). */
-export const costOf = (b: Battle, id: SpellId): number => spellCost(b, SPELLS[id].cost);
+export const costOf = (b: Battle, id: SpellId): number => (freeNext(b, id) ? 0 : spellCost(b, SPELLS[id].cost));
+/** FIX-PAID 2: whether this spell's next cast is the free third of a Key Passive ("Every third spell you pay for costs no mana"): it asks for
+ *  no mana in hand, so the button lights with an empty bar (it used to need its whole cost held, and then keep it). A Basic is never counted. */
+export const freeNext = (b: Battle, id: SpellId): boolean => !!b.spells.kingFx?.mods.thirdFree && !SPELLS[id].basic && ((b.spells.paid ?? 0) + 1) % 3 === 0;
 
 /** KING-SPELLS batch 4: the schools' new spells' numbers. */
 export const SHATTER_POWER = 90;
@@ -482,6 +485,13 @@ export const SUNBEAM_POWER = 75;
 export const VENOM_POWER = 40;
 export const DRAIN_POWER = 100;
 export const RISEN_BOOST = { hp: 1.3, atk: 1.1 };
+/** FIX-PAID 2, Gilded Bones (the Death school's ward passive, which reached nothing): the dead the king raises and the wolves he calls come
+ *  with 5% more health and attack a rank. Only the Death school summons, and its only ward share is this passive's, so the share is read
+ *  where the other schools' heals and shields read theirs. A fight without a king's tree (a recorded one) is as it was. */
+export const risen = (b: Battle, boost: { hp: number; atk: number }): { hp: number; atk: number } => {
+  const w = b.spells.kingFx?.mods.ward ?? 0;
+  return w ? { hp: boost.hp * (1 + w), atk: boost.atk * (1 + w) } : boost;
+};
 /** The walls: what kind (`toolkit/walls.ts`) and how long they stand. */
 export const WALLS = { firewall: { kind: 'fire', ms: 6000 }, icewall: { kind: 'ice', ms: 6000 }, bonewall: { kind: 'stone', ms: 8000 }, pikeWall: { kind: 'stone', ms: 6000 } } as const;
 /** A row of tiles centred on (u, v), `half` either side, on the board. */
@@ -652,12 +662,10 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   const graves = id === 'armyOfDead' ? freeIn(b, u, v) : [];
   if (id === 'armyOfDead' && !graves.length && own === undefined) return false;
   const s = b.spells;
-  let cost = costOf(b, id);
-  // (KING-FIRST 3: a Key Passive frees every third paid spell)
-  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) {
-    s.paid = (s.paid ?? 0) + 1;
-    if (s.paid % 3 === 0) cost = 0;
-  }
+  // (KING-FIRST 3: a Key Passive frees every third paid spell; FIX-PAID 2: `costOf` answers nothing for the free one, so `canAfford` asked
+  // for no mana either. An echo pays nothing in any case and is not counted.)
+  const cost = costOf(b, id);
+  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) s.paid = (s.paid ?? 0) + 1;
   if (echo === undefined) {
     s.mana -= cost;
     feedDecree(b, cost * DECREE_PER_SPENT);
@@ -803,7 +811,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       });
       break;
     case 'wolves':
-      for (const at of room.slice(0, WOLVES + (top ? 1 : 0))) fx(addUnit(b, 'wolf', at.u, at.v, WOLF_BOOST));
+      for (const at of room.slice(0, WOLVES + (top ? 1 : 0))) fx(addUnit(b, 'wolf', at.u, at.v, risen(b, WOLF_BOOST)));
       break;
     // (KING-SPELLS batch 4: the schools' new spells)
     case 'firewall':
@@ -1079,7 +1087,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
     case 'armyOfDead':
-      for (const at of graves.slice(0, top ? 5 : ARMY_WRAITHS)) fx(addUnit(b, 'wraith', at.u, at.v, RISEN_BOOST));
+      for (const at of graves.slice(0, top ? 5 : ARMY_WRAITHS)) fx(addUnit(b, 'wraith', at.u, at.v, risen(b, RISEN_BOOST)));
       break;
     case 'dawn':
       for (const x of fallenAll(b)) {
@@ -1172,7 +1180,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'raisedead':
       for (const x of corpses.slice(0, top ? 3 : RAISE_COUNT)) {
         (s.risen ??= []).push(x.id);
-        fx(addUnit(b, 'wraith', x.u, x.v, RISEN_BOOST));
+        fx(addUnit(b, 'wraith', x.u, x.v, risen(b, RISEN_BOOST)));
       }
       break;
     case 'cleanse':

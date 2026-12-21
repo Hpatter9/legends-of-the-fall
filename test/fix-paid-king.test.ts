@@ -15,7 +15,7 @@ import { armDecree, castDecree, DECREE_FULL, DECREE_PER_SEC, DECREE_PER_SPENT, d
 import { gainKingXp, KING_AT, KING_CAP, kingLevel, kingPoints, kingProgress, tellKing } from '../src/sim/king';
 import {
   armKing, enhance, enhanceBlock, FREE_PLACES, FREE_RESPEC_BELOW, KEY_NEED, keyBlock, KEYS, KING_ROW, kingFxOf, learn, learnBlock, PASSIVE_NEED, PASSIVE_RANKS,
-  passiveBlock, PASSIVES, passiveUp, passiveWords, pointsFree, pointsHeld, pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, takeKey, treeOf,
+  passiveBlock, PASSIVES, passiveUp, passiveWords, pointsFree, pointsHeld, pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, RISEN_PASSIVE, takeKey, treeOf,
   type KingTree,
 } from '../src/sim/kingTree';
 import { newMeta, type Meta } from '../src/sim/meta';
@@ -120,6 +120,13 @@ function measure(id: SpellId, fx: KingFx, tile = TILE(id)): { cast: boolean; har
     tally();
   }
   return { cast, harm: foes0 - b.units.filter((x) => x.side === 'foe').reduce((n, x) => n + x.hp, 0), ward: healed + shield, cool, mana };
+}
+/** What one cast in the still arena raises to fight for the king (wraiths, wolves...): each one's kind, health and attack's share. */
+function raised(id: SpellId, fx: KingFx, tile = TILE(id)): { def: string; hp: number; atk: number }[] {
+  const b = still(fx);
+  const before = new Set(b.units.map((x) => x.id));
+  castSpell(b, id, tile[0], tile[1]);
+  return b.units.filter((x) => !before.has(x.id) && x.side === 'hero' && defOf(x).summon).map((x) => ({ def: x.def, hp: x.maxHp, atk: x.power ?? 1 }));
 }
 /** Whether a spell's card shows a greater blow, heal or shield under one tree than another (a share too small to move a small blow's
  *  rounded number moves nothing in the fight either, and the card says so). */
@@ -438,6 +445,25 @@ test('the tree\'s passives: each, at every rank, does in a fight what its words 
           armKing(b1, fx);
           assert.equal(b0.spells.mana, MANA_START);
           assert.equal(Math.round((b1.spells.mana - b0.spells.mana) * 1000), Math.round(step * 1000 * r), `${what}: the mana a fight starts with`);
+        } else if (p.id === RISEN_PASSIVE) {
+          // (FIX-PAID 2, Gilded Bones: the dead the king raises and the wolves he calls, each with the share more health and attack; a
+          // spell that raises nothing plays the same)
+          let reached = 0;
+          for (const id of s.spells) {
+            const was = raised(id, none);
+            const now = raised(id, fx);
+            assert.equal(now.length, was.length, `${what}: ${SPELLS[id].name} raises as many`);
+            if (!was.length) {
+              assert.deepEqual(measure(id, fx), measure(id, none), `${what}: ${SPELLS[id].name} raises nothing and plays the same`);
+              continue;
+            }
+            reached++;
+            was.forEach((w, i) => {
+              assert.ok(Math.abs(now[i].hp / w.hp - (1 + step * r)) < 0.01, `${what}: ${SPELLS[id].name}'s ${w.def} has ${now[i].hp} health, ${w.hp} before`);
+              assert.ok(Math.abs(now[i].atk / w.atk - (1 + step * r)) < 1e-9, `${what}: ${SPELLS[id].name}'s ${w.def} strikes ${(now[i].atk / w.atk).toFixed(3)} as hard`);
+            });
+          }
+          if (!reached) barren.add(p.id);
         } else {
           let reached = 0;
           for (const id of s.spells) {
@@ -459,10 +485,9 @@ test('the tree\'s passives: each, at every rank, does in a fight what its words 
       }
     }
   }
-  // (a passive that takes its three points and moves nothing in its school. One is known and is the owner's to settle, docs/notes/
-  // fix-paid-king.md: the Death school has no heal and no shield for Gilded Bones to grow. When it is settled this list is empty; a new
-  // passive that reaches nothing fails here)
-  assert.deepEqual([...barren].sort(), ['gilded_necromancer:ward'], 'the passives that reach no spell of their school');
+  // (a passive that takes its three points and moves nothing in its school fails here. FIX-PAID 2: the one known exception, Gilded
+  // Bones, now grows what the Death school raises, so the list is empty)
+  assert.deepEqual([...barren].sort(), [], 'the passives that reach no spell of their school');
 });
 
 test('a passive\'s words name only what its share reaches: no buff grows, so none is promised', () => {
@@ -771,7 +796,7 @@ test('a respec gives every point back, charges what its button says, keeps the f
       const crowns = m.crowns;
       const stones = m.stones;
       // (the week's free one)
-      assert.equal(respecCost(m, WEEK), 0, 'the week\'s first is free');
+      assert.equal(respecCost(m, WEEK, school), 0, 'the week\'s first is free');
       assert.ok(respec(m, school, WEEK));
       assert.equal(m.crowns, crowns, 'and takes no crowns');
       assert.equal(pointsSpent(treeOf(m, school), school), 0, `${school}: nothing left spent`);
@@ -785,14 +810,14 @@ test('a respec gives every point back, charges what its button says, keeps the f
       // (the same tree bought again costs the same points)
       assert.equal(spendAll(m, school, key).length, bought.length, 'and the same tree can be bought again');
       // (a second in the week costs what the button says, and still gives every point back)
-      const cost = respecCost(m, WEEK);
+      const cost = respecCost(m, WEEK, school);
       assert.ok(cost > 0, 'a second in the week costs crowns');
       assert.ok(respec(m, school, WEEK));
       assert.equal(crowns - m.crowns, cost, 'the crowns its button says');
       assert.equal(pointsFree(m, school), held);
       // (and the next week's first is free again)
       spendAll(m, school, key);
-      assert.equal(respecCost(m, 'w2'), 0, 'free again the week after');
+      assert.equal(respecCost(m, 'w2', school), 0, 'free again the week after');
     }
   }
 });
@@ -803,7 +828,7 @@ test('a respec too dear changes nothing; below the level where it stops being fr
   spendAll(m, school);
   assert.ok(respec(m, school, WEEK));
   spendAll(m, school);
-  m.crowns = respecCost(m, WEEK) - 1;
+  m.crowns = respecCost(m, WEEK, school) - 1;
   const before = JSON.stringify(m);
   assert.equal(respec(m, school, WEEK), false);
   assert.equal(JSON.stringify(m), before, 'nothing taken, nothing reset');
@@ -812,7 +837,7 @@ test('a respec too dear changes nothing; below the level where it stops being fr
   for (let i = 0; i < 3; i++) {
     const n: number = spendAll(young, school).length;
     assert.ok(n > 0);
-    assert.equal(respecCost(young, WEEK), 0);
+    assert.equal(respecCost(young, WEEK, school), 0);
     assert.equal(refundCost(young), 0);
     assert.ok(respec(young, school, WEEK));
     assert.equal(pointsFree(young, school), pointsHeld(young));
