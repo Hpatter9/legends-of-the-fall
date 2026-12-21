@@ -4,10 +4,11 @@
 // writes for the page is in the service worker's list.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
-import { RUN_ORDER, runeCardWaits, runPartOn, type FirstSteps } from '../src/firstStepsRules';
+import { currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
+import { DECREE_CAST, decreeLines } from '../src/decreeWords';
 
 describe('FIX-FIRST-HOUR: the tutorial\'s tile', () => {
   it('the king covers the tiles straight behind the feet, and none to the side or beyond the crown', () => {
@@ -58,5 +59,31 @@ describe('FIX-FIRST-HOUR: the raven paintings', () => {
     assert.match(build, /__RAVEN_ART__: JSON\.stringify\(RAVEN_ART\)/);
     assert.match(build, /UI_FILES\.push\(`ravens\/\$\{f\}\.webp`\)/);
     assert.doesNotMatch(readFileSync('src/heroField.ts', 'utf8'), /loadImage\('ravens\//, 'no painting asked for by a fixed name');
+  });
+});
+
+describe('FIX-FIRST-HOUR: the Decree\'s card in a new save', () => {
+  it('says where the crown is when it stands alone, and names no spell fan', () => {
+    const alone = decreeLines('standFast', 'alone');
+    assert.ok(alone.includes(DECREE_CAST.alone));
+    assert.ok(!alone.some((l) => /spell fan/.test(l)), 'no fan is on the screen before the Mage Tower stands');
+    assert.match(DECREE_CAST.alone, /low on the right/);
+    assert.ok(decreeLines('standFast', 'fan').includes(DECREE_CAST.fan), 'with spells, the fan as before');
+  });
+  it('the page tells the card which it is', () => {
+    assert.match(readFileSync('src/main.ts', 'utf8'), /where: this\.fan\.decreeOnly \? 'alone' : 'fan'/);
+  });
+});
+
+describe('FIX-FIRST-HOUR: the camp\'s tour lets the Rookery be raised', () => {
+  const fs: FirstSteps = { done: [...RUN_ORDER, 'campCastle'], ran: true };
+  const shut = ['summoning', 'heroes', 'spells', 'relics', 'eidolons'] as const;
+  const camp = (more: Partial<CoachScreen>): CoachScreen => ({ where: 'home', clear: true, tab: 'battle', claimable: 2, castleOpen: true, ...more });
+  it('the achievements\' mark does not come up over the Castle\'s map while the Rookery is still to raise', () => {
+    assert.equal(currentStep(fs, camp({ tab: 'castle', shut })), null, 'the call was tapped, the map is on the Rookery\'s plot: nothing covers it');
+  });
+  it('it comes once the Rookery stands, or back on the Battle tab', () => {
+    assert.equal(currentStep(fs, camp({ tab: 'castle', shut: shut.filter((f) => f !== 'summoning') }))?.id, 'campTrophy');
+    assert.equal(currentStep(fs, camp({ tab: 'battle', shut }))?.id, 'campTrophy');
   });
 });

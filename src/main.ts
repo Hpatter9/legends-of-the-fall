@@ -3943,7 +3943,8 @@ class Game {
     }
     openDecreeCard(id, {
       first,
-      where: 'fan',
+      // (FIX-FIRST-HOUR: a king with no spell to cast yet has no fan: the crown stands alone)
+      where: this.fan.decreeOnly ? 'alone' : 'fan',
       onClose: () => {
         this.decreeCardUp = false;
         if (hold && this.paused === 'tips') this.resumeFight();

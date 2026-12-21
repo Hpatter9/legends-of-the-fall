@@ -332,7 +332,9 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Deeds done pay crowns and ravens. Tap to claim them.',
     target: 'trophy',
     loose: true,
-    due: (s) => home(s) && (s.claimable ?? 0) > 0,
+    // (FIX-FIRST-HOUR: not on the Castle's map while the Rookery is still to raise: the mark before it sent the player there to raise it,
+    //  and this one came up over the map as it arrived, dimmed the Rookery's plot and sent the player off to the trophy instead)
+    due: (s) => home(s) && (s.claimable ?? 0) > 0 && !(s.tab === 'castle' && (s.shut ?? []).includes('summoning')),
     doneOn: ['tap'],
   },
   {
