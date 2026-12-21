@@ -44,7 +44,7 @@ export const REACH_WORDS: Readonly<Record<Reach, string>> = {
   square5: 'a 5x5',
   tile: 'one tile',
   cross: 'a cross of five tiles',
-  bigCross: 'a cross five tiles each way',
+  bigCross: 'a cross five tiles across',
   diamond: 'a diamond five tiles across',
   ring: 'the ring of eight tiles round the tapped one',
   cone: 'a cone of nine tiles opening up the board',
