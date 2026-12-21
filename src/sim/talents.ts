@@ -1029,8 +1029,12 @@ export const pointsSpent = (m: Meta, kind: string): number => picksOf(m, kind).r
 export const pointsFree = (m: Meta, kind: string): number => pointsEarned(m, kind) - pointsSpent(m, kind);
 /** Shards of a kind not yet turned into points. */
 export const shardsToSpend = (m: Meta, kind: string): number => (m.shards[kind] ?? 0) - boughtOf(m, kind) * SHARD_POINT_COST - awakenSpent(m.awakened?.[kind] ?? 0);
-/** Whether shards can buy another point now. */
-export const canBuyPoint = (m: Meta, kind: string): boolean => m.unlocked.includes(kind) && !!TREES[kind] && boughtOf(m, kind) < MAX_SHARD_POINTS && shardsToSpend(m, kind) >= SHARD_POINT_COST;
+/** Whether the points a kind has already (its level's and those bought) pay for its whole tree, so one more could buy nothing: at level 100
+ *  the levels alone give more than a whole tree takes. */
+export const treePaid = (m: Meta, kind: string): boolean => pointsEarned(m, kind) >= FULL_TREE_POINTS + DEEP_TREE_POINTS;
+/** Whether shards can buy another point now. (FIX-PAID 2: never a point no talent is left to take; it took the oaths and gave nothing.) */
+export const canBuyPoint = (m: Meta, kind: string): boolean =>
+  m.unlocked.includes(kind) && !!TREES[kind] && boughtOf(m, kind) < MAX_SHARD_POINTS && shardsToSpend(m, kind) >= SHARD_POINT_COST && !treePaid(m, kind);
 export function buyPoint(m: Meta, kind: string): boolean {
   if (!canBuyPoint(m, kind)) return false;
   const t = ((m.talents ??= {})[kind] ??= { picks: [], bought: 0 });
