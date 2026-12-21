@@ -104,10 +104,11 @@ import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
 import { battleCard, CHAIN_FILMS, isChainBattle } from './eidolonCineRules';
 import { showChainCard } from './eidolonCineCards';
-import { settleStandSlot, standGoneLine } from './sim/standGone';
+import { OLD_STAND_KEY, settleStandSlot, standGoneLine } from './sim/standGone';
+import { heldSlots, onceSaved } from './sim/saveGuard';
 import { showTwistBanner } from './twistView';
-import { migrateOldClimb } from './sim/oldClimb';
-import { settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
+import { migrateOldClimb, OLD_CLIMB_KEY } from './sim/oldClimb';
+import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY, settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
@@ -686,11 +687,15 @@ class Game {
       }
     }
     // (a spire climb saved by an older version is closed and paid)
-    const closed = migrateOldClimb(this.meta, localStorage);
+    // (FIX-SAVES 2: the old modes' slots are emptied only once the keep that holds their pay is written. They were emptied first, so with
+    // the storage full a page closed before a save went in lost that one-time pay. A slot still there is read again at the next start,
+    // and paid then; it is never paid twice, because it goes the moment the keep with its pay is safe: `onceSaved`)
+    const oldSlots = heldSlots(localStorage, [OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, ...OLD_CALAMITY_HINTS]);
+    const closed = migrateOldClimb(this.meta, oldSlots.store);
     if (closed) saveMeta(this.meta);
     // (STAND-GONE: a run left in the Last Stand's slot is paid as its end paid and the slot emptied; what the save was settled with is said
     // once, if anything was paid: `standGone.ts`)
-    const standGone = settleStandSlot(this.meta, localStorage, this.meta.standGone);
+    const standGone = settleStandSlot(this.meta, oldSlots.store, this.meta.standGone);
     if (standGone) {
       const g = standGone;
       if (g.crowns || g.stones || g.badges || g.waves) toastLines([standGoneLine(g)]);
@@ -699,10 +704,14 @@ class Game {
     }
     // (CALAMITY-GONE: a run left in the Calamity's slot is paid as giving it up paid, and the slot emptied; what the save was settled with
     // is said once, if anything was paid: `calamityGone.ts`)
-    const calamityGone = settleCalamitySlot(this.meta, localStorage, this.meta.calamityGone);
+    const calamityGone = settleCalamitySlot(this.meta, oldSlots.store, this.meta.calamityGone);
     if (calamityGone) {
       if (calamityPaid(calamityGone)) toastLines([calamityGoneLine(calamityGone)]);
       delete this.meta.calamityGone;
+      saveMeta(this.meta);
+    }
+    if (oldSlots.held.length) {
+      onceSaved('legends.meta', oldSlots.empty);
       saveMeta(this.meta);
     }
     // (TRIAL-GONE: a trial run left in the run slot is ended and the slot emptied; what the save was settled with is said once, `trialGone.ts`)

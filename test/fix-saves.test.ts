@@ -337,3 +337,47 @@ test('the heroes’ places are kept with the run, read with care, and never read
   assert.match(main, /function saveRun\(run: Run\): boolean \{[\s\S]*?return saveSlot\(run\);\n\}/);
   assert.ok((main.match(/this\.takeSpots\(\);/g) ?? []).length >= 5, 'the start, Continue and the three slots');
 });
+
+test('an old mode’s slot is emptied only once the keep that holds its pay is written, and is never paid twice', async () => {
+  const { guardedSave, heldSlots, onceSaved } = await import('../src/sim/saveGuard');
+  const { settleStandSlot, OLD_STAND_KEY } = await import('../src/sim/standGone');
+  const { startedMeta, saveMeta, loadMeta } = await import('../src/sim/meta');
+  const slot = JSON.stringify({ v: 1, seed: 99, wave: 14, best: 14, armies: ['orcs'] });
+  // (a storage that is full for now: reads and removals go through, writes are refused)
+  const s = store({ [OLD_STAND_KEY]: slot, 'other.key': '1' });
+  let full = true;
+  const real = { ...s, setItem: (k: string, v: string) => { if (full) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); s.setItem(k, v); } };
+  const m = startedMeta(4);
+  const before = m.crowns;
+  const held = heldSlots(real, [OLD_STAND_KEY]);
+  const g = settleStandSlot(m, held.store)!;
+  assert.ok(g.crowns > 0 && m.crowns === before + g.crowns, 'paid in memory');
+  assert.deepEqual(held.held, [OLD_STAND_KEY]);
+  assert.equal(s.data.get(OLD_STAND_KEY), slot, 'the slot is still there');
+  // (a key that is not an old slot is removed at once; a slot that is not there does not wait)
+  held.store.removeItem('other.key');
+  assert.equal(s.data.has('other.key'), false);
+  onceSaved('legends.meta', held.empty);
+  assert.equal(saveMeta(m, real), false, 'the save is refused');
+  assert.equal(s.data.get(OLD_STAND_KEY), slot, 'and the slot stays: the pay is not lost if the page closes now');
+  // (closed now: the next start reads the slot and pays, once)
+  const next = loadMeta(1, { getItem: () => JSON.stringify(startedMeta(4)) });
+  assert.equal(settleStandSlot(next, heldSlots(real, [OLD_STAND_KEY]).store)!.crowns, g.crowns);
+  // (or the storage frees up this visit: the first save that goes in empties the slot, so it cannot be paid again)
+  full = false;
+  assert.equal(saveMeta(m, real), true);
+  assert.equal(s.data.has(OLD_STAND_KEY), false, 'emptied as the keep with its pay went in');
+  assert.equal(JSON.parse(s.data.get('legends.meta')!).crowns, before + g.crowns);
+  assert.equal(settleStandSlot(loadMeta(1, s), heldSlots(real, [OLD_STAND_KEY]).store), undefined, 'nothing left to pay');
+  // (what waits runs once, after a write of its own key, and a fault in it does not fail the save)
+  let n = 0;
+  onceSaved('k', () => { n++; throw new Error('x'); });
+  assert.equal(guardedSave(s, 'other', '1'), true);
+  assert.equal(n, 0);
+  assert.equal(guardedSave(s, 'k', '1'), true);
+  assert.equal(guardedSave(s, 'k', '2'), true);
+  assert.equal(n, 1);
+  // (the page settles the old slots through it, and waits on the keep's save)
+  const main = readFileSync('src/main.ts', 'utf8');
+  for (const call of ['migrateOldClimb(this.meta, oldSlots.store)', 'settleStandSlot(this.meta, oldSlots.store,', 'settleCalamitySlot(this.meta, oldSlots.store,', "onceSaved('legends.meta', oldSlots.empty)"]) assert.ok(main.includes(call), call);
+});
