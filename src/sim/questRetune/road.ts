@@ -288,7 +288,7 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
       'Harrow says I stole his ship. I say he sank it, and drowned with it, twice, so legally it was salvage.',
       "Put us on the field together. A dozen fights. Whoever does more is right about the ship. He'll lose. He always loses. That's how he drowns.",
     ],
-    done: ['A dozen wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; she says we\'re both "a lot". Take her word: she answers when you call.'],
+    done: ['A dozen wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; he says we\'re both "a lot". Take his word: he answers when you call.'],
   },
   harrowWhoPaysForRum: {
     stars: 4,
