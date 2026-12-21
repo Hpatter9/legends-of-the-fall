@@ -27,12 +27,6 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
-    version: '0.795.0',
-    date: '2026-12-21',
-    title: 'Safe saves and a smoother start',
-    notes: ['Loading a save code now really loads it, and a second open tab can no longer write an old keep over a newer one.', 'A damaged run no longer stops the game from starting, and a wave never costs its lives twice after a reload.', 'The Daily asks before it takes the place of an army run you have under way, and an auto-replay shows its summary at the end.', 'A new player\'s first hour is clearer: the tutorial\'s hand, the first rune, the first spell and the first loss all point the right way.', 'A new version arriving in the middle of a run no longer takes that run\'s pictures away.'],
-  },
-  {
     version: '0.794.0',
     date: '2026-12-21',
     title: 'Rules that keep their word',
