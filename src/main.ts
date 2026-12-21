@@ -161,7 +161,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -1489,7 +1489,11 @@ class Game {
   private offerBoonsWhenClear(): void {
     const go = (): void => {
       if (!this.run.boons?.length) return;
-      if (!$('result').hidden || this.cardUp()) return void setTimeout(go, 300);
+      // (FIX-RUNS: only ever over a deploy: a fight begun while another card was still up used to get the pick in its middle; the offer
+      // stays on the run and the next deploy looks for it again, `boonPickNow`)
+      const now = boonPickNow({ phase: this.b.phase, campUp: this.homeUp || !$('home').hidden, resultUp: !$('result').hidden, cardUp: this.cardUp() });
+      if (now === 'later') return;
+      if (now === 'wait') return void setTimeout(go, 300);
       const buffWas = JSON.stringify(this.run.buff ?? null);
       openBoonPick(this.run, this.meta, (took) => {
         saveRun(this.run);
@@ -4443,7 +4447,10 @@ class Game {
       this.run = saved;
       this.syncPool();
       this.placed.clear();
-      return this.newBattle();
+      this.newBattle();
+      // (FIX-RUNS: a pick of Boons that was waiting when the road was left is raised over its deploy, as the armies' Continue does)
+      if (this.run.boons) this.offerBoonsWhenClear();
+      return;
     }
     // (FILM-WIRE-2: the road's film at its first set-out, once; marked as it starts. Then the War Council, as ever)
     const rf = roadFilm(s.id, roadOf(this.meta).filmed);

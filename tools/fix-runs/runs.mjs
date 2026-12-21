@@ -427,7 +427,7 @@ if (ONLY.includes('restless'))
       async go(p, d) {
         const before = await metaOf(p);
         if (!(await marchOn(p, ai, ai % 2, d.problems))) return;
-        const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 777 + i * 31 + Number(opt('--seed', '0')), stuckAfter: 150, onLook: (s) => (s.kind === 'home' && !s.veilIds.length && s.over ? 'stop' : undefined) });
+        const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 777 + i * 31 + Number(opt('--seed', '0')), stuckAfter: 150, onLook: (s) => (s.home && s.over ? 'stop' : undefined) });
         d.end = r.why;
         const l = await look(p);
         const after = await metaOf(p);
@@ -443,7 +443,7 @@ if (ONLY.includes('restless-modes')) {
     async go(p, d) {
       await quiet(p, d.problems);
       if (!(await tapOn(p, '#hmDaily', 0, 1500)) || !(await tapOn(p, 'Fight!', 0, 2000))) return void d.problems.push({ kind: 'stuck', what: 'the daily did not start' });
-      const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 4242 + Number(opt('--seed', '0')), stuckAfter: 150, onLook: (s) => (s.kind === 'home' && !s.veilIds.length && s.over ? 'stop' : undefined) });
+      const r = await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 6000, restless: true, campCards: true, seed: 4242 + Number(opt('--seed', '0')), stuckAfter: 150, onLook: (s) => (s.home && s.over ? 'stop' : undefined) });
       d.end = r.why;
       const l = await look(p);
       d.result = { stage: l.run.stage, over: l.run.over, cleared: l.run.cleared, did: d.did, daily: (await metaOf(p)).daily };

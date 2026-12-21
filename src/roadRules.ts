@@ -105,3 +105,14 @@ export function lossChoices(m: Meta, saved: readonly number[] = []): RoadStart[]
  *  the War Council takes the page over. */
 export type RoadBack = 'home' | 'stay' | 'none';
 export const roadBack = (picked: boolean, homeShown: boolean): RoadBack => (picked ? 'none' : homeShown ? 'stay' : 'home');
+
+/** ROAD-BOONS, FIX-RUNS: what the page does with a road run's pick of Boons that is waiting to be shown:
+ *  - `show`: the next wave's deploy is up with nothing over it: the pick is raised;
+ *  - `wait`: the deploy is up under the wave's result card or another card: look again in a moment;
+ *  - `later`: there is no deploy to raise it over (the next fight has begun, or the camp is up): the offer stays on the run, and is
+ *    looked for again at the next deploy.
+ *  Before, only the cards were looked at, never the fight: a notice still up as the player began the next fight (the king's level
+ *  plate, say) made the pick wait, and it then opened in the middle of that fight, which went on unseen under it. */
+export type BoonPickNow = 'show' | 'wait' | 'later';
+export const boonPickNow = (s: { phase: string; campUp: boolean; resultUp: boolean; cardUp: boolean }): BoonPickNow =>
+  s.phase !== 'deploy' || s.campUp ? 'later' : s.resultUp || s.cardUp ? 'wait' : 'show';

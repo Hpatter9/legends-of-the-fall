@@ -191,6 +191,19 @@ export async function play(p, opts = {}) {
       await shot(`stuck-${diary.problems.length}`);
       return { diary, state: s, why: 'stuck' };
     }
+    // (BACK-ONLY: everything that is up is answered with the phone's Back (Escape), never its own button; the War Council is marched, a
+    //  pick that must be made is made, and a screen Back cannot leave shows as stuck)
+    if (opts.backOnly && ['film', 'card', 'layer', 'event', 'recap', 'bossCard', 'over', 'result'].includes(s.kind) && s.id !== 'council' && !(s.kind === 'result' && s.passing) && same < 30) {
+      const key = `back:${s.kind}:${s.id ?? ''}:${s.title ?? ''}`;
+      if (!diary.cards.includes(key)) diary.cards.push(key);
+      if (s.kind === 'result' && key !== lastWave) { lastWave = key + s.banner; diary.waves.push({ banner: s.banner, summary: s.summary, notes: s.notes, next: s.next }); }
+      if (s.kind === 'recap') diary.recap = s.words;
+      if (s.kind === 'film') await p.page.waitForTimeout(1200);
+      await p.page.keyboard.press('Escape');
+      await p.page.waitForTimeout(160);
+      await run(p, 450);
+      continue;
+    }
     if (s.kind === 'film') {
       diary.films = (diary.films ?? 0) + 1;
       // (films play on the real clock: watched to the end, or a moment and then Skip)
