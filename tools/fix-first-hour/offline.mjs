@@ -211,7 +211,9 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
       await wait(1300);
     }
     await page.evaluate(() => { const g = window.__game; if (g) g.speed = 3; });
-    await page.waitForFunction(() => window.__game?.b?.phase !== 'fight', null, { timeout: 300000 }).catch(() => rec.bad.push(`${rec.where}: the first fight did not end`));
+    // (the Decree's card holds the fight the first time it fills: closed by its own button, as any card that comes up is)
+    for (let i = 0; i < 150 && (await page.evaluate(() => window.__game?.b?.phase)) === 'fight'; i++) { await page.evaluate(() => document.querySelectorAll('.omVeil .omPrimary').forEach((b) => b.click())); await wait(2000); }
+    if ((await page.evaluate(() => window.__game?.b?.phase)) === 'fight') rec.bad.push(`${rec.where}: the first fight did not end`);
     await wait(3000);
   }
   // ---- a long-played save
@@ -279,12 +281,9 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
     ['the Codex', (g) => g.home.openCodex()],
     ['Settings', () => document.querySelector('#hmSettings, #settingsBtn, [aria-label="Settings"]')?.click()],
   ];
-  const tabs = await page.evaluate(() => { const g = window.__game; return Object.keys(g.home).filter((k) => /tab/i.test(k)).map((k) => `${k}=${typeof g.home[k] === 'string' ? g.home[k] : typeof g.home[k]}`); });
-  if (!offline) console.log(`   (the camp's tabs: ${await page.evaluate(() => [...document.querySelectorAll('#hmTabs .hmTab')].map((b) => b.dataset.tab ?? b.textContent.trim()).join(', '))}; ${tabs.join(', ')})`);
   /** The game up and at the camp (the page opened again if a button led away from it, or a start is still under way). */
   const ensure = async () => {
     if (await page.evaluate(() => !!window.__game?.home).catch(() => false)) return;
-    if (!offline) console.log(`   (the page was opened again before: ${rec.where}; it was at ${page.url()})`);
     await page.goto(base, { timeout: 180000 }).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
     await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => rec.bad.push(`${rec.where}: the camp did not open`));
     await wait(1500);
@@ -315,12 +314,13 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
   at('a draw at the Rookery');
   await ensure();
   await home().catch(() => {});
-  await page.evaluate(() => window.__game.home.show('recruit')).catch(() => {});
+  // (the crawl has sent the save's ravens already: ten more put in hand)
+  await page.evaluate(() => { const g = window.__game; g.meta.stones = Math.max(g.meta.stones ?? 0, 20); g.home.show('battle'); g.home.show('recruit'); }).catch(() => {});
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some((x) => /^Send 10 ravens/.test(x.textContent.trim()) && !x.disabled && x.getBoundingClientRect().width > 0), null, { timeout: 15000 }).catch(() => {});
   await page.evaluate(() => document.querySelectorAll('.omVeil .omPrimary').forEach((b) => b.click()));
   await wait(800);
   const sent = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Send 10 ravens/.test(x.textContent.trim()) && !x.disabled && x.getBoundingClientRect().width > 0); b?.click(); return !!b; });
-  if (!sent) rec.bad.push(`${rec.where}: no Send 10 ravens to press`);
+  if (!sent) rec.bad.push(`${rec.where}: no Send 10 ravens to press (on the screen: ${await page.evaluate(() => [...document.querySelectorAll('button')].filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.textContent.trim().replace(/\s+/g, ' ').slice(0, 24) + (x.disabled ? ' [off]' : '')).slice(0, 14).join(' | '))})`);
   for (let i = 0; i < 50; i++) { await wait(1500); await page.touchscreen.tap(196, 430); if (i > 6 && !(await page.evaluate(() => document.body.classList.contains('revealUp') || !!document.querySelector('.rkFlight, #revealHost > *, .earnedArrival')))) break; }
   await reopen();
   // ---- a fight on every army's land: spells, ultimates, an Eidolon each
