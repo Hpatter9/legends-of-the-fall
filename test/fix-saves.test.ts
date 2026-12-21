@@ -250,3 +250,64 @@ test('a game that cannot start offers a way back: try again, the save code, star
   for (const need of ['location.reload()', 'showCopyCode(SAVE_KEYS', 'startOver()', 'SURE_MS']) assert.ok(view.includes(need), need);
   assert.ok(!/from '\.\/main'|__game/.test(view));
 });
+
+test('a keep kept aside that reads now is offered back, changed over only on the player’s word, and nothing is lost either way', async () => {
+  const { asideOffer, ASIDE_LEFT_KEY, leaveAside, restoreAside, RUN_KEYS, sumWords } = await import('../src/sim/asideKeep');
+  const { startedMeta, newMeta, saveMeta, loadMeta } = await import('../src/sim/meta');
+  const old = startedMeta(41);
+  old.crowns = 4321;
+  // (set aside by an earlier version for one bad number: its crowns written as no value)
+  const oldText = JSON.stringify({ ...old, crowns: null, xp: { knight: 999 } });
+  const hereKeep = startedMeta(42);
+  hereKeep.crowns = 15;
+  const s = store({ 'legends.meta.unreadable': oldText, 'legends.run': '{"run":1}', 'legends.road': '{"road":1}', 'legends.settings': '{}' });
+  saveMeta(hereKeep, s);
+  const hereText = s.data.get('legends.meta')!;
+  const offer = asideOffer(s, 1)!;
+  assert.ok(offer, 'offered');
+  assert.equal(offer.raw, oldText);
+  assert.equal(offer.sum.heroes, old.unlocked.length);
+  assert.match(sumWords(offer.sum), /5 heroes, 0 crowns and 0 army waves won/);
+  // (looking changes nothing)
+  assert.equal(s.data.get('legends.meta'), hereText);
+  assert.equal(s.data.get('legends.meta.unreadable'), oldText);
+  // (no: marked, not asked again about that copy; a different copy is asked about)
+  const no = store(Object.fromEntries(s.data));
+  leaveAside(no, oldText);
+  assert.equal(asideOffer(no, 1), null);
+  assert.equal(no.data.get('legends.meta.unreadable'), oldText, 'the copy stays');
+  no.data.set('legends.meta.unreadable', JSON.stringify(startedMeta(43)));
+  assert.ok(asideOffer(no, 1));
+  // (yes: the two change places, the replaced keep's runs go, the settings stay)
+  assert.equal(restoreAside(s, oldText), true);
+  assert.equal(s.data.get('legends.meta'), oldText);
+  assert.equal(s.data.get('legends.meta.unreadable'), hereText);
+  for (const k of RUN_KEYS) assert.equal(s.data.has(k), false, k);
+  assert.equal(s.data.get('legends.settings'), '{}');
+  assert.equal(loadMeta(1, s).xp.knight, 999, 'the old keep is the keep');
+  // (and back the same way)
+  const back = asideOffer(s, 1)!;
+  assert.equal(back.raw, hereText);
+  assert.equal(restoreAside(s, back.raw), true);
+  assert.equal(s.data.get('legends.meta'), hereText);
+  // (never offered: none aside, text that is still no keep, a game never begun)
+  assert.equal(asideOffer(store({}), 1), null);
+  for (const bad of ['{"seed":7,"crowns":120,"unlocked":["knight"', 'hello', '{"x":1}', JSON.stringify(newMeta(3))]) assert.equal(asideOffer(store({ 'legends.meta.unreadable': bad }), 1), null, bad.slice(0, 20));
+  // (a storage that refuses the change is put back as it was)
+  const full = store({ 'legends.meta.unreadable': oldText, 'legends.meta': hereText });
+  const set = full.setItem;
+  full.setItem = (k: string, v: string) => {
+    if (k === 'legends.meta' && v === oldText) throw new Error('full');
+    set(k, v);
+  };
+  assert.equal(restoreAside(full, oldText), false);
+  assert.equal(full.data.get('legends.meta'), hereText);
+  assert.equal(full.data.get('legends.meta.unreadable'), oldText);
+  assert.ok(WIPE_KEYS.includes(ASIDE_LEFT_KEY));
+  // (the page asks at the start, only when this load read its keep, and never changes them over itself)
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /if \(unreadable !== null\) await tellUnreadable\(keepUnreadable\(unreadable\)\);\s+\/\/[^\n]*\n\s+else await offerAsideKeep\(this\.meta\);/);
+  const view = readFileSync('src/asideKeepView.ts', 'utf8');
+  assert.ok(view.indexOf('restoreAside(') > view.indexOf('primary:'), 'restored only from the button');
+  assert.ok(view.indexOf('stopSaves()') < view.indexOf('location.reload()'));
+});

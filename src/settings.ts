@@ -896,7 +896,7 @@ export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAN
 /** START-OVER-FIX: what Start over wipes: the saves, and the device's record of what this game has shown (the notices owed, the heroes'
  *  arrivals, the war table's ranks, the quest board's stamps, the tips) so the new game starts as a new game does. Settings, sound, the
  *  updates read and purchases stay. */
-export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable'];
+export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable', 'legends.meta.unreadable.left'];
 /** FIX-SAVES: the device's record of what the keep here has been shown (the notices owed to it, its heroes' arrivals, its war table's
  *  ranks, its quest board's stamps). A save code does not carry them, and they are the old keep's, not the loaded one's: Load save code
  *  clears them, so the keep loaded is not shown the old keep's notices. (An unreadable save kept aside stays: it is the player's.) */

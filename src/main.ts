@@ -65,6 +65,7 @@ import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
 import { showStartFailed } from './startFailed';
+import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
@@ -590,6 +591,8 @@ class Game {
     // (KING-FIRST 9: an old save is credited its known spells' first passives' casts, once)
     settleCasts(this.meta);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
+    // (FIX-SAVES 2: a keep kept aside as damaged that can be read now is offered back, never swapped in unasked: `asideKeepView.ts`)
+    else await offerAsideKeep(this.meta);
     // (IPHONE-SAVES: the browser asked to keep the storage for good, and the player told where their progress may not be kept: an app's own
     // browser on an iPhone, storage that will not hold a write, or Safari not opened from the home screen; before a new save's first choice)
     await tellStorage();
