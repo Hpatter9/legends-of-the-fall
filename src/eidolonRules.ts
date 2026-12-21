@@ -186,7 +186,7 @@ export const CHOREO: Readonly<Record<string, readonly BeatSpots[]>> = {
 export const hornShown = (o: { held: boolean; ready: boolean; armed: boolean; spent: boolean }): boolean => o.held && o.ready && o.armed && !o.spent;
 /** HORN-QUIET: the Pact Gallery's line for the horn (its home now): how full it is, and how it fills. */
 export const hornStateLine = (fill: number, boss: number, foe: number): string =>
-  `${fill >= HORN_FULL ? 'The War Horn is full: it rises in your next fight, ready to blow.' : `The War Horn is ${hornWords(fill)}.`} Each boss wave won adds ${boss}, each foe slain ${foe}.`;
+  `${fill >= HORN_FULL ? 'The War Horn is full: it rises in your next fight, ready to blow.' : `The War Horn is ${hornWords(fill)}.`} Each boss wave won adds ${boss}, each foe slain ${foe}; an auto-replay adds half.`;
 
 /** How long the horn's rise lasts as it appears, and its fade once blown (`ehRise`, `ehGone` in eidolons.css). */
 export const HORN_RISE_MS = 520;
@@ -210,11 +210,11 @@ export const motesFor = (gain: number, saver: boolean): number => {
 
 /** The words when the horn is tapped but cannot be blown. */
 export const NO_EIDOLON = 'No Eidolon has answered you yet';
-export const SUMMONER_HINT = 'The Summoner in the Rookery knows the old pacts: when one is bound, a full horn calls it in any fight.';
+export const SUMMONER_HINT = 'The Summoner in the Rookery knows the old pacts: when one is bound, a full horn calls it in any fight but a duel.';
 
 /** The wave card's line for what a fight added to the horn: "War Horn +100 · 740/1000", "The War Horn is full", or none. */
 export function hornLine(add: { added: number; fill: number; filled: boolean }): string | undefined {
-  if (add.filled) return 'The War Horn is full: blow it in any fight';
+  if (add.filled) return 'The War Horn is full: blow it in any fight but a duel';
   if (add.added <= 0) return undefined;
   return `War Horn +${Math.round(add.added * 10) / 10} · ${hornWords(add.fill)}`;
 }

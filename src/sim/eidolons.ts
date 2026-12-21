@@ -1,9 +1,10 @@
 // The Eidolons in a fight (EIDOLONS batch 3, docs/notes/eidolons.md; the design is docs/notes/quests-summons-design.md, its last sections
 // "The owner's decisions", "Making the Eidolons feel epic" and "The six Eidolons chosen"). Six great beings the keep may call once its War
 // Horn is full (`warHorn.ts`): Askel the Cinderhound, Nivra the Rime Wyrm, Aurelan the Lion of Dawn, Voltara the Copper Goddess, Gorm the
-// Quarry Titan and Vaelkhar the Dragon King. Called, an Eidolon strikes the whole board at once with the same strength for all six: every
-// ordinary foe falls, an elite or a mid-boss loses 65% of its full health, a last boss 45%, a great being in its
-// own trial 25%. Then its effect, the thing that makes the choice matter (EIDOLON-RIDERS, docs/notes/eidolon-riders.md: the foes burnt and
+// Quarry Titan and Vaelkhar the Dragon King. Called, an Eidolon strikes the whole board at once. The shares are of full health: an
+// ordinary foe all of it, an elite or a mid-boss 65%, a last boss 45%, a great being in its own trial 25%; each Eidolon's shape
+// (`eidolonShapes.ts`) then takes a multiple of that share by where a foe stands, so an ordinary foe at full health outside the shape
+// may be left standing (FIX-PAID measured it: docs/notes/fix-paid-eidolons.md). Then its effect, the thing that makes the choice matter (EIDOLON-RIDERS, docs/notes/eidolon-riders.md: the foes burnt and
 // weakened, blinded while the heroes heal, frozen, stunned then slowed; the heroes guarded and shielded; or, Vaelkhar's, the hardest strike).
 //
 // The page arms a fight with the Eidolon chosen (`armEidolon`) when the horn is full and one is bound; the player's tap is an order
@@ -52,7 +53,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'fire',
     attack: 'The Burning Run',
     beats: ['A howl', 'A ring of fire run round the field', 'The ring erupts inward', 'Embers rain'],
-    rider: 'Every foe left burns for 6s and is weakened, 45% less attack, for 10s',
+    rider: 'Every foe left burns for 6s and is weakened, 45% less attack, for 10s (a boss for half)',
     line: 'Little keep. You blew, and I ran. Point me at them.',
     lines: ['Point. I run. They burn.', 'The horn again? Good. I was getting cold.', 'Stay behind me, little ones.'],
   },
@@ -74,7 +75,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'light',
     attack: 'Dawnbreak Roar',
     beats: ['A pillar of sunlight', 'He leaps down', 'A crescent of light rolls across', 'Sunrise'],
-    rider: 'Every foe left is blinded for 7s, its attacks missing; every hero is healed half its health, up to full',
+    rider: 'Every foe left is blinded for 7s (a boss for half), its attacks missing; every hero is healed half its health, up to full',
     line: 'Night is long. It always ends.',
     lines: ['Look up. The sun is late, but it comes.', 'Stand in my light, and do not fall.', 'Every night I have outlasted. This one too.'],
   },
@@ -85,7 +86,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'lightning',
     attack: 'Overload',
     beats: ['Her coils spin up', 'A lattice of lightning', 'One colossal bolt', 'Static'],
-    rider: 'Every foe left is stunned for 2.5s, then slowed for 6s',
+    rider: 'Every foe left is stunned for 2.5s, then slowed for 6s (a boss for half)',
     line: 'Wound, sprung and ready. Shall we?',
     lines: ['Tick. Tock. Strike.', 'Charged, calibrated, and very cross.', 'Stand clear of the coils, darlings.'],
   },
@@ -342,7 +343,8 @@ function effect(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent
       for (const h of heroes) {
         const until = b.t + ms(EFFECT.GUARD_MS);
         const had = h.auraGuard && h.auraGuard.until > b.t ? h.auraGuard : undefined;
-        h.auraGuard = { share: Math.max(EFFECT.GUARD, had?.share ?? 0), until: Math.max(until, had?.until ?? 0) };
+        // (FIX-PAID: `own`, so an aura of the same share that ticks after does not cut the ten seconds to its own second, `toolkit/auras.ts`)
+        h.auraGuard = { share: Math.max(EFFECT.GUARD, had?.share ?? 0), until: Math.max(until, had?.until ?? 0), own: true };
         const hp = Math.round(h.maxHp * EFFECT.SHIELD);
         if (!h.shield || h.shield.until <= b.t || h.shield.hp < hp) h.shield = { hp, until: b.t + ms(EFFECT.SHIELD_MS) };
         out.push({ kind: 'mark', to: h.id, by: EIDOLON_BY, what: 'eidolonSkin', ms: ms(EFFECT.GUARD_MS) });

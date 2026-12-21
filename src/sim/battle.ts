@@ -295,7 +295,7 @@ export interface Unit {
    *  burrows (it cannot act, be targeted or be struck, and its tile is free); an aura's guard (a share less damage taken) and attack lift. */
   air?: number;
   under?: Burrowing;
-  auraGuard?: { share: number; until: number };
+  auraGuard?: { share: number; until: number; /** An Eidolon's own (Gorm's): an aura as strong does not take its place while it lasts. */ own?: true };
   auraAtk?: { mult: number; until: number };
 }
 
