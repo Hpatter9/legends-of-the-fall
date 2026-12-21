@@ -14,30 +14,32 @@ const out = arg('--out', 'out/intro-rollcall/rollcall.mp4');
 const music = 'out/intro-rollcall/music.wav';
 if (!existsSync(music)) execFileSync('node', ['tools/intro-rollcall/music.mjs', music], { stdio: 'inherit' });
 
-/** The cues: [frame, cue, gain in dB]. A hero's bar: the slam on its first frame, the swing on 24, the blow on 27, the cut on 28. */
+/** The cues: [frame, cue, gain in dB]. A hero's time: the slam on its first frame; the swing, the blow and the cut on its last thirteen, nine and eight. */
 const cues = [];
 const add = (frame, cue, db = 0) => cues.push([frame, cue, db]);
 for (const [b, c] of [[0, 'drumHit-1'], [4, 'drumHit-2'], [6, 'slam-2']]) add(b * BEAT, c, -4);
 add(63, 'cineWhoosh-1', -10);
 const HERO = {
-  knight: { at: 8, swing: ['swingHeavy-1', -12], blow: ['block-1', -2], cut: ['frostShatter-1', -3], cut2: ['wallBreak-1', -9] },
-  samurai: { at: 12, swing: ['swingSword-1', -3], blow: ['ultSlash-1', 0], cut: ['hitSword-1', -6], cut2: ['cineWhoosh-1', -12] },
-  archer: { at: 16, swing: ['swingLight-1', -12], blow: ['arrowFly-1', -6], cut: ['cineWhoosh-2', -10] },
-  lightningMage: { at: 22, swing: ['crackle-1', 0], blow: ['thunder-1', -3], cut: ['crackle-2', -2], cut2: ['fireWhoosh-1', -4] },
-  barbarian: { at: 26, swing: ['swingHeavy-2', -12], blow: ['hitHeavy-1', -5], cut: ['frostCrack-1', -3], cut2: ['wallBreak-2', -8] },
-  minotaur: { at: 30, swing: ['steps-1', -6], blow: ['ramHit-1', -8], cut: ['earthRumble-1', -16] },
-  lancer: { at: 36, swing: ['steps-2', -5], blow: ['hitSpear-1', -2], cut: ['dash-1', -8], cut2: ['steps-1', -6] },
-  kunoichi: { at: 40, swing: ['swingLight-2', -12], blow: ['hitLight-1', -6], cut: ['windGust-1', -10] },
+  knight: { at: 8, len: 4, swing: ['swingHeavy-1', -12], blow: ['block-1', -2], cut: ['frostShatter-1', -3], cut2: ['wallBreak-1', -9] },
+  samurai: { at: 12, len: 4, swing: ['swingSword-1', -3], blow: ['ultSlash-1', 0], cut: ['hitSword-1', -6], cut2: ['cineWhoosh-1', -12] },
+  archer: { at: 16, len: 4, swing: ['swingLight-1', -12], blow: ['arrowFly-1', -6], cut: ['cineWhoosh-2', -10] },
+  lightningMage: { at: 22, len: 3, swing: ['crackle-1', 0], blow: ['thunder-1', -3], cut: ['crackle-2', -2], cut2: ['fireWhoosh-1', -4] },
+  barbarian: { at: 25, len: 3, swing: ['swingHeavy-2', -12], blow: ['hitHeavy-1', -5], cut: ['frostCrack-1', -3], cut2: ['wallBreak-2', -8] },
+  minotaur: { at: 28, len: 3, swing: ['steps-1', -6], blow: ['ramHit-1', -8], cut: ['earthRumble-1', -16] },
+  lancer: { at: 33, len: 2, swing: ['steps-2', -5], blow: ['hitSpear-1', -2], cut: ['dash-1', -8] },
+  ninjaMonk: { at: 35, len: 2, swing: ['swingFist-1', -8], blow: ['hitFist-1', -3], cut: ['hitFist-2', -4], cut2: ['hitFist-3', -4] },
+  beastmaster: { at: 37, len: 2, swing: ['horn-1', -12], blow: ['wolfHowl-1', -12], cut: ['windGust-2', -12] },
+  kunoichi: { at: 39, len: 2, swing: ['swingLight-2', -12], blow: ['hitLight-1', -6], cut: ['windGust-1', -10] },
 };
 let n = 0;
 for (const h of Object.values(HERO)) {
-  const f = h.at * BEAT;
+  const f = h.at * BEAT, L = h.len * BEAT;
   add(f, n++ % 2 ? 'slam-2' : 'slam-1', -5);
-  add(f + 9, 'crit-1', -4);
-  add(f + 23, ...h.swing);
-  add(f + 27, ...h.blow);
-  add(f + 28, ...h.cut);
-  if (h.cut2) add(f + 30, ...h.cut2);
+  if (h.len > 2) add(f + 9, 'crit-1', -4);
+  add(f + L - 13, ...h.swing);
+  add(f + L - 9, ...h.blow);
+  add(f + L - 8, ...h.cut);
+  if (h.cut2) add(f + L - 6, ...h.cut2);
 }
 for (const b of [BEATS.lord1, BEATS.lord2, BEATS.lord3]) { add(b * BEAT, 'bossImpact-1', -7); add(b * BEAT + 2, 'shadowHum-1', -9); }
 add(BEATS.lord1 * BEAT, 'arrowHit-1', 0);

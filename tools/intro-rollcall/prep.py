@@ -45,7 +45,52 @@ def cel(rgb):
     hsv[..., 1] = np.clip(hsv[..., 1] * 1.18, 0, 255)
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)
 
-def figure(rel, height, ink=7, flip=False, crop=None, erase=()):
+# What flutters on each star, so no hold is ever fully still: (x, y, x radius, y radius) in the cut-out's own box, as fractions.
+FLUTTER = {
+    'knight': [(0.10, 0.55, 0.16, 0.26), (0.92, 0.80, 0.12, 0.16), (0.62, 0.66, 0.07, 0.16)],
+    'samurai': [(0.20, 0.27, 0.24, 0.10), (0.30, 0.09, 0.28, 0.09), (0.18, 0.74, 0.20, 0.14)],
+    'archer': [(0.84, 0.36, 0.18, 0.26), (0.14, 0.42, 0.14, 0.22), (0.22, 0.72, 0.16, 0.14)],
+    'lightningMage': [(0.76, 0.26, 0.22, 0.20), (0.14, 0.58, 0.14, 0.20), (0.88, 0.62, 0.12, 0.2), (0.5, 0.9, 0.4, 0.08)],
+    'barbarian': [(0.30, 0.13, 0.22, 0.10), (0.50, 0.74, 0.26, 0.12), (0.2, 0.32, 0.14, 0.12)],
+    'minotaur': [(0.50, 0.76, 0.22, 0.14), (0.12, 0.62, 0.1, 0.12)],
+    'lancer': [(0.36, 0.07, 0.16, 0.08), (0.82, 0.20, 0.18, 0.18), (0.08, 0.68, 0.10, 0.2), (0.3, 0.72, 0.2, 0.1)],
+    'kunoichi': [(0.30, 0.12, 0.32, 0.13), (0.16, 0.30, 0.2, 0.10), (0.5, 0.80, 0.3, 0.1)],
+    'ninjaMonk': [(0.30, 0.50, 0.26, 0.2), (0.12, 0.2, 0.12, 0.12)],
+    'beastmaster': [(0.10, 0.30, 0.12, 0.3), (0.4, 0.62, 0.16, 0.14), (0.86, 0.6, 0.1, 0.1)],
+}
+VARIANTS = 3
+
+def flutter(rgb, a, regions, v):
+    """One step of the flutter: the cloth and hair pushed a few pixels along a wave, the rest untouched."""
+    h, w = a.shape
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx = np.zeros((h, w), np.float32); dy = np.zeros((h, w), np.float32)
+    amp = h * 0.0075
+    for i, (cx, cy, rx, ry) in enumerate(regions):
+        wgt = np.exp(-((xs / w - cx) / rx) ** 2 - ((ys / h - cy) / ry) ** 2)
+        ph = 2 * np.pi * v / VARIANTS + (ys / h - cy) / ry * 2.2 + (xs / w - cx) / rx * 1.4 + i * 1.7
+        dx += amp * wgt * np.sin(ph); dy += amp * 0.55 * wgt * np.cos(ph)
+    return (cv2.remap(rgb, xs + dx, ys + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE),
+            cv2.remap(a, xs + dx, ys + dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0))
+
+def trace(rgb, a, s, colours=22):
+    """A small painting to flat shapes with smooth edges, so it is crisp at any size: a few colours, each region's edge rounded."""
+    for _ in range(3):
+        rgb = cv2.bilateralFilter(rgb, 9, 45, s * 2.5)
+    m = a > 120
+    cv2.setRNGSeed(7)
+    _, lab, cen = cv2.kmeans(rgb[m].astype(np.float32), colours, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2, cv2.KMEANS_PP_CENTERS)
+    labels = np.full(a.shape, -1, np.int32); labels[m] = lab[:, 0]
+    best = np.full(a.shape, -1.0, np.float32); out = np.zeros(a.shape, np.int32)
+    for i in range(colours):
+        f = cv2.GaussianBlur((labels == i).astype(np.float32), (0, 0), s * 0.55)
+        u = f > best; best[u] = f[u]; out[u] = i
+    res = cen[out].astype(np.uint8)
+    hsv = cv2.cvtColor(res, cv2.COLOR_RGB2HSV).astype(np.float32)
+    hsv[..., 1] = np.clip(hsv[..., 1] * 1.15, 0, 255)
+    return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)
+
+def figure(rel, height, ink=7, flip=False, crop=None, erase=(), warp=None, v=0, traced=False, oval=None):
     """A cut-out at `height` film pixels tall (its painted box), cel-toned, with an ink line `ink` pixels wide."""
     src = load(rel)
     for (x0, y0, x1, y1) in erase:
@@ -65,10 +110,22 @@ def figure(rel, height, ink=7, flip=False, crop=None, erase=()):
     big = cv2.resize(pm, (w, h), interpolation=cv2.INTER_LANCZOS4 if s > 1 else cv2.INTER_AREA)
     a = np.clip(big[..., 3], 0, 255)
     rgb = np.clip(big[..., :3] / np.maximum(a[..., None] / 255, 1e-3), 0, 255).astype(np.uint8)
-    if s > 1.05:
-        blur = cv2.GaussianBlur(rgb, (0, 0), 1.2 * s)
-        rgb = np.clip(rgb.astype(np.float32) * 1.5 - blur.astype(np.float32) * 0.5, 0, 255).astype(np.uint8)
-    rgb = cel(rgb)
+    if traced:
+        rgb = trace(rgb, a, s)
+    else:
+        if s > 1.05:
+            blur = cv2.GaussianBlur(rgb, (0, 0), 1.2 * s)
+            rgb = np.clip(rgb.astype(np.float32) * 1.5 - blur.astype(np.float32) * 0.5, 0, 255).astype(np.uint8)
+        rgb = cel(rgb)
+    if warp:
+        rgb, a = flutter(rgb, a, warp, v)
+    if oval:  # (one piece cut out of the figure: Kwame's shield)
+        cx, cy, rx, ry, deg = oval
+        mask = np.zeros(a.shape, np.uint8)
+        cv2.ellipse(mask, (int(cx * w), int(cy * h)), (int(rx * w), int(ry * h)), deg, 0, 360, 255, -1)
+        a = np.where(mask > 0, a, 0).astype(np.float32)
+        x0, y0, x1, y1 = bbox(a)
+        rgb, a = rgb[y0:y1, x0:x1], a[y0:y1, x0:x1]
     pad = ink + 3
     am = cv2.copyMakeBorder(((a > 120) * 255).astype(np.uint8), pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
     am = ((cv2.GaussianBlur(am, (0, 0), 1.3) > 127) * 255).astype(np.uint8)
@@ -161,10 +218,12 @@ STARS = {
     'minotaur': (P('minotaur'), 1000, {}),
     'lancer': (P('lancer'), 1060, {}),
     'kunoichi': (P('kunoichi'), 1090, {}),
+    'ninjaMonk': (P('ninjaMonk'), 1040, {}),
+    'beastmaster': (P('beastmaster'), 1090, {}),
 }
 # The roster's burst: many more, a few frames each. (Not Raiden, the five who are not cut-outs, or any with slivers left.)
 BURST = ['paladin', 'kitsune', 'wizard', 'gunslinger', 'reaper', 'druid', 'werewolf', 'cleric', 'dreadPirate', 'timeWitch',
-         'ranger', 'siegeBot', 'priestess', 'vampireLord', 'gorgon', 'ninjaMonk', 'dragoon', 'sage', 'mummy', 'seraph',
+         'ranger', 'siegeBot', 'priestess', 'vampireLord', 'gorgon', 'dragoon', 'sage', 'mummy', 'seraph',
          'buccaneer', 'tyrant', 'beastmaster', 'arcBlade']
 NEW = {'seraph', 'dragoon'}  # (kept as portraits; the heroes-20 cut-outs are used where the portrait is missing)
 # Each star's close shot: where the face is in the cut-out's own box (as fractions), and how tall the whole figure would be.
@@ -174,9 +233,9 @@ CLOSE = {
 }
 CLOSE_W, CLOSE_H, FACE_X, FACE_Y = 960, 1560, 480, 560
 
-def close(rel, fx, fy, height):
+def close(rel, fx, fy, height, warp=None, v=0):
     """The close shot: the same figure cut again at twice the size, framed on the face."""
-    f = figure(rel, height, ink=10)
+    f = figure(rel, height, ink=10, warp=warp, v=v)
     pad = 13
     cx, cy = int(pad + fx * (f.shape[1] - 2 * pad)), int(pad + fy * (f.shape[0] - 2 * pad))
     out = np.zeros((CLOSE_H, CLOSE_W, 4), np.uint8)
@@ -194,6 +253,12 @@ POSES = {
     'pose-minotaur-charge': (U('minotaur-charge'), 760, {}),
     'pose-kunoichi-kneel': (U('kunoichi-kneeling-finish'), 760, {}),
 }
+# The action poses as whole figures, traced: (file, height in film pixels).
+POSEFIG = {
+    'p-samurai-draw': (U('samurai-iaido-crouch'), 840), 'p-samurai-sheathe': (U('samurai-sheathe'), 1040), 'p-barbarian-leap': (U('barbarian-mid-air'), 920),
+    'p-lancer-gallop': (U('lancer-gallop'), 660), 'p-minotaur-charge': (U('minotaur-charge'), 820), 'p-kunoichi-kneel': (U('kunoichi-kneeling-finish'), 860),
+    'p-monk-flurry': (U('ninja-monk-flurry'), 800), 'p-beastmaster-horn': (U('beastmaster-horn'), 1060),
+}
 LORDS = {
     'lichKing': (F('lichKing'), 1180, (150, 225, 255), 100, 185),
     'demonLord': (F('demonLord'), 1180, (255, 70, 40), 82, 170),
@@ -206,9 +271,14 @@ def main():
     def want(n):
         return not only or n in only
     for k, (rel, h, o) in STARS.items():
-        if want(k): meta[k] = save(k, figure(rel, h, **o))
+        if want(k):
+            for v in range(VARIANTS): meta[f'{k}~{v}'] = save(f'{k}~{v}', figure(rel, h, warp=FLUTTER[k], v=v, **o))
     for k, (fx, fy, h) in CLOSE.items():
-        if want('c-' + k): meta['c-' + k] = save('c-' + k, close(STARS[k][0], fx, fy, h))
+        if want('c-' + k):
+            for v in range(VARIANTS): meta[f'c-{k}~{v}'] = save(f'c-{k}~{v}', close(STARS[k][0], fx, fy, h, warp=FLUTTER[k], v=v))
+    if want('shield'): meta['shield'] = save('shield', figure(P('knight'), 1090, ink=9, oval=(0.805, 0.445, 0.185, 0.235, 8)))
+    for k, (rel, h) in POSEFIG.items():
+        if want(k): meta[k] = save(k, figure(rel, h, ink=7, traced=True))
     for k in BURST:
         if want(k): meta['b-' + k] = save('b-' + k, figure(P(k), 880, ink=6))
     for k, (rel, h, o) in POSES.items():

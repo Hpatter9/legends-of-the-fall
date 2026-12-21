@@ -8,8 +8,9 @@ import { Song } from '../epic-music/song.mjs';
 import { MELODY } from '../epic-music/theme.mjs';
 import { SR } from '../epic-music/dsp.mjs';
 
-/** Where each part of the film starts, in beats. A warlord's card is a two-beat stop: the band cuts out and comes back on a new downbeat. */
-export const BEATS = { open: 0, a1: 8, lord1: 20, a2: 22, lord2: 34, a3: 36, lord3: 44, burst: 46, rush: 52, title: 54, tag: 58, end: 62 };
+/** Where each part of the film starts, in beats. A warlord's card is a two-beat stop: the band cuts out and comes back on a new downbeat.
+ *  The roll call quickens: three heroes of four beats (a1), three of three (a2, in bars of three), four of two (a3). */
+export const BEATS = { open: 0, a1: 8, lord1: 20, a2: 22, lord2: 31, a3: 33, lord3: 41, burst: 43, rush: 49, title: 51, tag: 55, end: 59 };
 
 const B = BEATS;
 const bar = (beat) => beat / 4;
@@ -20,7 +21,7 @@ export function score() {
   // the chords: the theme's A section, cut in three by the warlords, then the dominant for the build and the tonic for the title
   s.prog(bar(B.open), 'd1 d1');
   s.prog(bar(B.a1), 'd1 d6 d3');
-  s.prog(bar(B.a2), 'd7 d1 d6');
+  s.beatsPerBar = 3; s.prog(B.a2 / 3, 'd7 d1 d6'); s.beatsPerBar = 4;
   s.prog(bar(B.a3), 'd4+d5M d1');
   s.prog(bar(B.burst), 'd5M d5M7');   // (six beats of build and two of the rush: two bars on the dominant)
   s.prog(bar(B.title), 'd1 d1');
@@ -38,26 +39,36 @@ export function score() {
   s.swellTo(B.a1, 2.5, 0.8);
 
   // the roll call: the whole band on the theme, a bar a hero
-  const bands = [[B.a1, B.lord1, A.slice(0, 3)], [B.a2, B.lord2, A.slice(3, 6)], [B.a3, B.lord3, A.slice(6, 8)]];
-  bands.forEach(([from, to, tune], i) => {
-    const f = bar(from), t = bar(to);
+  // (the middle three are bars of three: the tune's bars cut to their first three beats, the kit's to twelve sixteenths)
+  const THREE = ['^4:.75 ^3:.75 ^4:.5 ^2:1', '^1:.75 5:.75 ^1:.5 ^5:1', '^6:1.5 ^5:.5 ^3:1'];
+  const bands = [[B.a1, B.lord1, A.slice(0, 3), 4], [B.a2, B.lord2, THREE, 3], [B.a3, B.lord3, A.slice(6, 8), 4]];
+  bands.forEach(([from, to, tune, per], i) => {
+    s.beatsPerBar = per;
+    const f = from / per, t = to / per - 1e-6;
+    const cutTo = (pat) => pat.slice(0, per * 4);
     const text = tune.join(' | ');
     s.mel('trumpet', f, text, { oct: 4, vel: 0.8 });
     s.mel('violins', f, text, { oct: 4, vel: 0.58 });
     if (i > 0) s.mel('guitar', f, text, { oct: 4, vel: 0.7, glide: 1.5, o: { slide: 0 } });
     if (i === 2) s.mel('trumpet', f, text, { oct: 3, vel: 0.6 });
-    s.line('horn', f, t, { lo: 55, hi: 70, vel: 0.58 });
+    s.line('horn', f, t, { lo: 55, hi: 70, vel: 0.58, rhythm: per === 3 ? [1.5, 1, 0.5] : [2, 1.5, 0.5] });
     s.pad('strings', f, t, { lo: 50, hi: 69, vel: 0.5 });
     if (i > 0) s.pad('choir', f, t, { lo: 57, hi: 77, vel: 0.42 + i * 0.06, o: { vowel: 'ah' } });
-    s.bassline('bass', f, t, { pat: 'r.ror.ror.ror.ro', base: 26, vel: 0.84 });
-    s.bassline('chug', f, t, { pat: 'r.rrr.rrr.rrr.r.', base: 38, vel: 0.6, len: 0.5, o: { mute: true } });
-    s.stab('brass', f, t, { pat: 'X..X..X.X...x...', step: 0.25, lo: 53, hi: 72, n: 3, vel: 0.68, len: 0.4 });
+    s.bassline('bass', f, t, { pat: cutTo('r.ror.ror.ror.ro'), base: 26, vel: 0.84 });
+    s.bassline('chug', f, t, { pat: cutTo('r.rrr.rrr.rrr.r.'), base: 38, vel: 0.6, len: 0.5, o: { mute: true } });
+    s.stab('brass', f, t, { pat: cutTo('X..X..X.X...x...'), step: 0.25, lo: 53, hi: 72, n: 3, vel: 0.68, len: 0.4 });
     // (every bar's downbeat is a hero's slam: a crash and a timpani stroke under each)
-    s.kit(f, t, { groove: i === 2 ? 'gallop' : 'drive', crash: Array.from({ length: t - f }, (_, k) => f + k), map: { kick: 'kick2', snare: 'snare2' } });
-    s.timp(f, t, { pat: 'R.......r.r.....', vel: 0.72 });
+    const groove = [{ kick: 'X.xxx.x.X.xxx.x.', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.xo' }, { kick: 'X.xxx.x.X.x.', snare: '....X.....X.', hat: 'x.x.x.x.x.xo' }, { kick: 'X.xxX.xxX.xxX.xx', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }][i];
+    // (every hero's slam is a crash and a timpani stroke: each bar's downbeat, and in the last band each half bar)
+    const slams = [];
+    for (let b = from; b < to; b += i === 2 ? 2 : per) slams.push(b);
+    s.kit(f, t, { groove, map: { kick: 'kick2', snare: 'snare2' } });
+    for (const b of slams) { s.hit('crash', b, 0.95, { pan: -0.2 }); s.add('timp', b, 0.5, 38, 0.8, {}); }
+    s.timp(f, t, { pat: cutTo('........r.r.....'), vel: 0.7 });
     // (the last beat before a warlord: the hero's blow, a hard stop)
     s.hit('snare2', to - 0.5, 0.9);
     s.hit('snare2', to - 0.25, 1);
+    s.beatsPerBar = 4;
   });
 
   // the warlords' answers: the band gone, a low wrong chord (the flat second under the tonic), a gong and a great drum

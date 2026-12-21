@@ -207,35 +207,43 @@ function titleBar(ctx, text, cx, y, o = {}) {
 // Each hero: a colour world of their own, where they stand, their words, how they arrive and how they strike.
 const HEROES = {
   knight: {
-    tilt: -4, glint: [262, 800], name: 'KWAME', title: 'Shield of the Dawn', bg: '#1c3fae', bg2: '#122a80', hot: '#ffd23a', pale: '#3559cf', shade: '#0b1b57',
+    len: 4, ny: 1090, tilt: -4, glint: [262, 800], name: 'KWAME', title: 'Shield of the Dawn', bg: '#1c3fae', bg2: '#122a80', hot: '#ffd23a', pale: '#3559cf', shade: '#0b1b57',
     x: 372, foot: 1262, slabDeg: -24, halfDeg: 60, lines: [400, 500], enter: 'invert', letterX: 150, letterY: 640,
   },
   samurai: {
-    tilt: 5, glint: [505, 690], name: 'KENJI', title: 'Sword of the Eastern Sea', bg: '#c41832', bg2: '#8e0b22', hot: '#ffffff', pale: '#e0344c', shade: '#5c0616',
+    len: 4, ny: 1178, tilt: 5, glint: [505, 690], name: 'KENJI', title: 'Sword of the Eastern Sea', bg: '#c41832', bg2: '#8e0b22', hot: '#ffffff', pale: '#e0344c', shade: '#5c0616',
     x: 352, foot: 1270, slabDeg: 32, halfDeg: 120, lines: [330, 560], enter: 'ink', letterX: 560, letterY: 560,
   },
   archer: {
-    tilt: -5, glint: [590, 420], name: 'NATSU', title: 'Eye of the High Crags', bg: '#f2b820', bg2: '#e58a12', hot: '#15131d', pale: '#ffd45a', shade: '#a55a06',
+    len: 4, ny: 1090, tilt: -5, glint: [590, 420], name: 'NATSU', title: 'Eye of the High Crags', bg: '#f2b820', bg2: '#e58a12', hot: '#15131d', pale: '#ffd45a', shade: '#a55a06',
     x: 350, foot: 1268, slabDeg: -58, halfDeg: 20, lines: [380, 470], enter: 'card', letterX: 140, letterY: 620, typeInk: '#fff6da',
   },
   lightningMage: {
-    tilt: 4, glint: [262, 190], name: 'MALIA', title: 'Herald of the Storm', bg: '#5a2bc4', bg2: '#3a1690', hot: '#ffe94a', pale: '#7a4be0', shade: '#220a5e',
+    len: 3, ny: 1090, tilt: 4, glint: [262, 190], name: 'MALIA', title: 'Herald of the Storm', bg: '#5a2bc4', bg2: '#3a1690', hot: '#ffe94a', pale: '#7a4be0', shade: '#220a5e',
     x: 362, foot: 1262, slabDeg: 70, halfDeg: -60, lines: [360, 420], enter: 'bolt', letterX: 580, letterY: 660,
   },
   barbarian: {
-    tilt: -5, glint: [520, 250], name: 'EIRIK', title: 'Red Axe of the North', bg: '#1fa8a0', bg2: '#0f7f86', hot: '#ff3b2f', pale: '#52c9bd', shade: '#085058',
+    len: 3, ny: 1090, tilt: -5, glint: [520, 250], name: 'EIRIK', title: 'Red Axe of the North', bg: '#1fa8a0', bg2: '#0f7f86', hot: '#ff3b2f', pale: '#52c9bd', shade: '#085058',
     x: 360, foot: 1262, slabDeg: -12, halfDeg: 100, lines: [360, 520], enter: 'lines', letterX: 140, letterY: 600, typeInk: '#fff',
   },
   minotaur: {
-    tilt: 4, glint: [300, 1030], name: 'ASTERION', title: 'Horn of the Labyrinth', bg: '#2f9a3a', bg2: '#1c7430', hot: '#ffd23a', pale: '#58bd52', shade: '#0e4a1e',
+    len: 3, ny: 1090, tilt: 4, glint: [300, 1030], name: 'ASTERION', title: 'Horn of the Labyrinth', bg: '#2f9a3a', bg2: '#1c7430', hot: '#ffd23a', pale: '#58bd52', shade: '#0e4a1e',
     x: 360, foot: 1250, slabDeg: 18, halfDeg: -110, lines: [360, 600], enter: 'invert', letterX: 570, letterY: 600,
   },
   lancer: {
-    tilt: -4, glint: [560, 260], name: 'BATAAR', title: 'Thunder of the Steppe', bg: '#f0641e', bg2: '#c8420e', hot: '#ffffff', pale: '#ff8a44', shade: '#7c2404',
+    len: 2, ny: 1090, tilt: -4, glint: [560, 260], name: 'BATAAR', title: 'Thunder of the Steppe', bg: '#f0641e', bg2: '#c8420e', hot: '#ffffff', pale: '#ff8a44', shade: '#7c2404',
     x: 366, foot: 1256, slabDeg: -8, halfDeg: 170, lines: [360, 560], enter: 'gallop', letterX: 150, letterY: 600,
   },
+  ninjaMonk: {
+    len: 2, ny: 1090, tilt: 4, glint: [0, 0], name: 'JIRO', title: 'Fist of the Quiet Vow', bg: '#d6246e', bg2: '#a4104e', hot: '#ffe94a', pale: '#ee5a96', shade: '#6a0632',
+    x: 360, foot: 1250, slabDeg: 22, halfDeg: 140, lines: [360, 520], enter: 'lines', letterX: 150, letterY: 600,
+  },
+  beastmaster: {
+    len: 2, ny: 1090, tilt: -4, glint: [0, 0], name: 'ITZEL', title: 'Caller of the Grey Pack', bg: '#2f9fe6', bg2: '#1a74c0', hot: '#ffffff', pale: '#66bdf2', shade: '#0c4580',
+    x: 370, foot: 1262, slabDeg: -40, halfDeg: 80, lines: [360, 500], enter: 'invert', letterX: 570, letterY: 620,
+  },
   kunoichi: {
-    inkSil: '#e8173a', tilt: 5, glint: [150, 880], name: 'AYAME', title: 'Smoke on the Rooftops', bg: '#e8e4f0', bg2: '#c9c2dc', hot: '#e8173a', pale: '#f6f3fb', shade: '#8d84a8',
+    len: 2, ny: 1090, inkSil: '#e8173a', tilt: 5, glint: [150, 880], name: 'AYAME', title: 'Smoke on the Rooftops', bg: '#e8e4f0', bg2: '#c9c2dc', hot: '#e8173a', pale: '#f6f3fb', shade: '#8d84a8',
     x: 356, foot: 1268, slabDeg: 44, halfDeg: 40, lines: [360, 520], enter: 'ink', letterX: 560, letterY: 620, lineInk: '#15131d',
   },
 };
@@ -255,25 +263,26 @@ function world(ctx, h, boil) {
   ctx.restore();
   burstLines(ctx, h.lines[0], h.lines[1], 100 + boil, h.lineInk ?? h.shade, { n: 40, inner: 520, jitter: 260, alpha: 0.9 });
 }
-/** The hero in the frame: a hard flat shadow, then the figure. */
+/** Which step of the flutter this frame shows: cloth and hair move on twos, all through (set by draw). */
+let FLUT = 0;
+const star0 = (id) => `${id}~${FLUT}`;
+/** The hero in the frame: a hard flat shadow, then the figure. `pic` names another picture of them (an action pose). */
 function body(ctx, id, h, o = {}) {
-  const { dx = 0, dy = 0, s = 1, rot = 0, sx = 1, sy = 1, mode = 'full', colour = INK, shadow = true } = o;
-  const pic = IMG[id];
+  const { dx = 0, dy = 0, s = 1, rot = 0, sx = 1, sy = 1, mode = 'full', colour = INK, shadow = true, pic = star0(id), x = h.x, foot = h.foot } = o;
   if (mode === 'full') {
-    if (shadow) stand(ctx, tint(id, h.shade), h.x + dx + 26, h.foot + dy + 18, { s, rot, sx, sy });
-    stand(ctx, pic, h.x + dx, h.foot + dy, { s, rot, sx, sy });
+    if (shadow) stand(ctx, tint(pic, h.shade), x + dx + 26, foot + dy + 18, { s, rot, sx, sy });
+    stand(ctx, IMG[pic], x + dx, foot + dy, { s, rot, sx, sy });
   } else {
-    stand(ctx, tint(id, colour), h.x + dx, h.foot + dy, { s, rot, sx, sy });
+    stand(ctx, tint(pic, colour), x + dx, foot + dy, { s, rot, sx, sy });
   }
 }
-/** A hero's name and title, as they stand through the hold. `k` is the frames since they landed (the name pops, the title wipes on). */
-function words(ctx, h, k) {
+/** A hero's name and title. `k` is the frames since the name landed (it pops); `t` the frames since the title did (it wipes on), or -1. */
+function words(ctx, h, k, t = 9) {
   const size = fitSize(ctx, h.name, NAME_FONT, 900, 'italic', 215, SAFE_W - 40);
-  const pop = k < 0 ? 0 : pick([1.3, 1.08, 1, 1, 1, 1, 1, 1.06, 1], k);
-  if (pop) bigType(ctx, h.name, W / 2, 1090, { size, fill: h.hot, ink: h.typeInk && h.hot === '#15131d' ? h.typeInk : INK, scale: pop, shadowColour: h.shade });
-  if (k >= 7) titleBar(ctx, h.title, W / 2 + 8, 1158, { reveal: pick([0.5, 0.9, 1], k - 7) });
+  const pop = k < 0 ? 0 : pick([1.3, 1.08, 1], k);
+  if (pop) bigType(ctx, h.name, W / 2, h.ny, { size, fill: h.hot, ink: h.typeInk && h.hot === '#15131d' ? h.typeInk : INK, scale: pop, shadowColour: h.shade });
+  if (t >= 0) titleBar(ctx, h.title, W / 2 + 8, h.ny + 68, { reveal: pick([0.5, 0.9, 1], t) });
 }
-
 /** A glint: a four-pointed star of light on a blade or a shield's rim, for a few frames. */
 function glint(ctx, x, y, s) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(0.3);
@@ -287,38 +296,38 @@ function glint(ctx, x, y, s) {
 
 /** How each hero arrives, on the bar's first two frames: an impact frame of their own. */
 function arrive(ctx, id, h, f) {
-  const sil = (colour, o = {}) => body(ctx, id, h, { mode: 'flat', colour, ...o });
+  const sil = (colour, o = {}) => body(ctx, id, h, { mode: 'flat', colour, pic: id + '~0', ...o });
   switch (h.enter) {
     case 'invert': // the colours turned inside out
       ctx.fillStyle = h.hot; ctx.fillRect(0, 0, W, H);
       burstLines(ctx, h.x, 620, 7 + f, '#fff', { n: 30, inner: 420, alpha: 0.9 });
-      sil(INK, { s: f ? 1.04 : 1.1 });
+      sil(INK, { dy: f ? 10 : -30 });
       break;
     case 'ink': // ink thrown on white
       ctx.fillStyle = '#fbf8f0'; ctx.fillRect(0, 0, W, H);
       splash(ctx, h.x + 20, 640, f ? 330 : 270, 31, INK);
-      sil(h.inkSil ?? h.bg, { s: f ? 1.04 : 1.1 });
+      sil(h.inkSil ?? h.bg, { dy: f ? 10 : -30 });
       break;
     case 'card': // the name alone, as big as the frame
       ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
       slab(ctx, W / 2, H / 2, -12, 560, h.bg);
       bigType(ctx, h.name, W / 2, 760, { size: 330, fill: INK, edge: 0, shadow: 0, rot: -12 });
-      if (f) sil(INK, { s: 1.06 });
+      if (f) sil(INK, { dy: -20 });
       break;
     case 'bolt': // a bolt down a black frame
       ctx.fillStyle = '#0d0820'; ctx.fillRect(0, 0, W, H);
       bolt(ctx, boltPath(5, h.x + 60), f ? 34 : 60, h.hot, '#fff');
-      sil(f ? '#fff' : h.pale, { s: f ? 1.04 : 1.1 });
+      sil(f ? '#fff' : h.pale, { dy: f ? 10 : -30 });
       break;
     case 'lines': // black, with the lines rushing in
       ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
       burstLines(ctx, h.x, 600, 3 + f, h.hot, { n: 60, inner: f ? 330 : 420, width: 0.04 });
-      sil(f ? '#fff' : h.bg, { s: f ? 1.04 : 1.1 });
+      sil(f ? '#fff' : h.bg, { dy: f ? 10 : -30 });
       break;
     case 'gallop': // he rides in: the rider's shape streaked across
       ctx.fillStyle = h.bg2; ctx.fillRect(0, 0, W, H);
       streaks(ctx, 0, 11 + f, '#fff', { n: 40 });
-      stand(ctx, tint('pose-lancer-gallop', INK), f ? 300 : 60, 900, { s: 1.15 });
+      stand(ctx, IMG['p-lancer-gallop'], f ? 330 : 40, 900, { s: 1.1 });
       break;
   }
 }
@@ -330,33 +339,41 @@ function closeShot(ctx, id, h, f) {
   slab(ctx, W / 2, 500, h.slabDeg + 90, 560, h.bg);
   ctx.drawImage(halftone(h.pale, h.halfDeg + 180, 'c'), 0, 0);
   burstLines(ctx, W / 2, 470, 300 + Math.floor(f / 3), h.lineInk ?? h.shade, { n: 54, inner: 470, jitter: 200, width: 0.04 });
-  const s = pick([1.1, 1.03, 1], k);
-  for (const [im, ox, oy] of [[tint('c-' + id, h.shade), 36, 26], [IMG['c-' + id], 0, 0]]) {
-    ctx.save(); ctx.translate(W / 2 + ox, 500 + oy); ctx.rotate(h.tilt * Math.PI / 180); ctx.scale(s, s);
+  const s = 1, land = pick([-30, 10, 0], k); // (it lands: over, back, still. No zoom.)
+  for (const [im, ox, oy] of [[tint('c-' + star0(id), h.shade), 36, 26], [IMG['c-' + star0(id)], 0, 0]]) {
+    ctx.save(); ctx.translate(W / 2 + ox, 500 + oy + land); ctx.rotate(h.tilt * Math.PI / 180); ctx.scale(s, s);
     ctx.drawImage(im, -480, -560); ctx.restore();
   }
-  words(ctx, h, k);
+  words(ctx, h, k, -1);
 }
 
-/** A hero's bar up to the cut: frames -1 (waiting, as a shape) to 27 (the blow), and 28 for what the blow leaves standing. */
+/** A hero's time, by its length in beats (4, then 3, then 2: the roll call quickens). The last eight frames are always the cut,
+ *  the frame before them the blow, the three before that the smear. A four or three has the face first; a two goes straight to the pose. */
+function timing(h) {
+  const L = h.len * BEAT;
+  return { L, cut: L - 8, blow: L - 9, smear: L - 12, wind: h.len === 4 ? 18 : h.len === 3 ? 12 : 6, wide: h.len === 2 ? 2 : 9 };
+}
 function heroScene(ctx, id, f) {
-  const h = HEROES[id];
-  if (f < 0) { // waiting behind the last cut: the world, and the hero as an ink shape
+  const h = HEROES[id], T = timing(h);
+  if (f < 0) { // waiting behind the last cut: the world, and the hero as a shape in its darker tone
     world(ctx, h, 0);
-    body(ctx, id, h, { mode: 'flat', colour: h.shade });
+    body(ctx, id, h, { mode: 'flat', colour: h.shade, pic: id + '~0' });
     return;
   }
   if (f < 2) { arrive(ctx, id, h, f); return; }
   const boil = Math.floor(f / 3);
-  if (f < 9) { closeShot(ctx, id, h, f); return; } // the first beat: the face, close, and the name
-  if (f < 18) { // the second: cut wide to the whole pose, held; the title lands, and a glint of steel
+  if (f < T.wide) { closeShot(ctx, id, h, f); return; } // the first beat: the face, close, and the name
+  if (f < T.wind) { // the whole pose, landing; the title, and a glint of steel
     world(ctx, h, boil);
-    body(ctx, id, h, { s: pick([1.06, 1.02, 1], f - 9) });
-    if (f >= 9 && f < 14) glint(ctx, h.glint[0], h.glint[1], pick([1, 1.5, 1.1, 0.7, 0.35], f - 9));
-    words(ctx, h, f - 2);
+    body(ctx, id, h, { dy: pick([-30, 10, 0], f - T.wide) });
+    if (h.len > 2 && f < T.wide + 5) glint(ctx, h.glint[0], h.glint[1], pick([1, 1.5, 1.1, 0.7, 0.35], f - T.wide));
+    words(ctx, h, f - 2, f - T.wide);
     return;
   }
-  ACT[id](ctx, h, f, boil);
+  if (f < T.smear) ACT[id](ctx, h, 'wind', f - T.wind, boil);
+  else if (f < T.blow) ACT[id](ctx, h, 'smear', f - T.smear, boil);
+  else if (f === T.blow) ACT[id](ctx, h, 'blow', 0, boil);
+  else ACT[id](ctx, h, 'after', 0, 8);
 }
 
 // ---------------------------------------------------------------- each hero's blow (frames 20 to 27, and 28: what it leaves)
@@ -414,52 +431,58 @@ function arrow(ctx, x, y, o = {}) {
   ctx.restore();
 }
 
+/** Kwame's shield, driven at the lens: where its middle is and how big, at each of the smear's frames and after. */
+const SHIELD = [[540, 640, 1.5], [450, 640, 2.4], [390, 640, 3.4]];
+function shield(ctx, i, colour) {
+  const [x, y, sc] = SHIELD[i];
+  const pic = colour ? tint('shield', colour) : IMG.shield;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.drawImage(pic, -pic.width / 2, -pic.height / 2); ctx.restore();
+}
 const ACT = {
-  // Kwame: draws the shield back, drives it forward, and the frame breaks on it
-  knight(ctx, h, f, boil) {
-    if (f < 24) { world(ctx, h, boil); body(ctx, 'knight', h, { dx: -70, rot: -6, sx: 0.95 }); streaks(ctx, 0, 33, '#fff', { n: 6, alpha: 0.9 }); words(ctx, h, 9); return; }
-    if (f < 27) {
+  // Kwame: draws the shield back, then drives it straight at us until it is the whole frame, and the frame breaks on its boss
+  knight(ctx, h, ph, k, boil) {
+    if (ph === 'wind') { world(ctx, h, boil); body(ctx, 'knight', h, { dx: -70, rot: -6, sx: 0.95 }); streaks(ctx, 0, 33, '#fff', { n: 6, alpha: 0.9 }); words(ctx, h, 9); return; }
+    if (ph === 'smear') {
       world(ctx, h, boil);
-      const k = f - 24;
-      smear(ctx, 'knight', h, [-70, 0], [pick([20, 60, 84], k), 0], [h.shade, h.pale, h.hot], { s: 1.1 });
-      body(ctx, 'knight', h, { dx: pick([30, 70, 96], k), s: 1.12, shadow: false });
-      streaks(ctx, 0, 40 + k, '#fff', { n: 14, alpha: 0.9 });
-      words(ctx, h, 9);
+      body(ctx, 'knight', h, { dx: -20 });
+      burstLines(ctx, 390, 640, 40 + k, '#fff', { n: 26, inner: pick([330, 470, 620], k), width: 0.03 });
+      shield(ctx, k);
+      if (k < 2) words(ctx, h, 9);
       return;
     }
-    if (f === 27) { // the blow: gold, and the knight a black shape behind his shield's flash
+    if (ph === 'blow') { // the blow: gold, the shield a black shape as big as the frame, the flash on its boss
       ctx.fillStyle = h.hot; ctx.fillRect(0, 0, W, H);
-      star(ctx, 500, 620, 250, 900, 13, 4, '#fff');
-      body(ctx, 'knight', h, { mode: 'flat', colour: INK, dx: 96, s: 1.12 });
-      star(ctx, 520, 640, 60, 240, 9, 9, '#fff');
+      burstLines(ctx, 390, 640, 47, '#fff', { n: 30, inner: 500, width: 0.05 });
+      shield(ctx, 2, INK);
+      star(ctx, 390, 640, 70, 300, 9, 9, '#fff');
       return;
     }
-    world(ctx, h, 8); body(ctx, 'knight', h, { dx: 96, s: 1.12 }); words(ctx, h, 9);
+    world(ctx, h, 8); body(ctx, 'knight', h, { dx: -20 }); shield(ctx, 2);
   },
-  // Kenji: sinks, and is gone across the frame; one white line is left where he passed
-  samurai(ctx, h, f, boil) {
-    if (f < 24) { world(ctx, h, boil); body(ctx, 'samurai', h, { dy: 26, sy: 0.955, sx: 1.03, dx: -30 }); words(ctx, h, 9); return; }
-    if (f < 27) {
-      const k = f - 24;
+  // Kenji: drops into the draw, and is gone across the frame; one white line is left, and he stands beyond it, sheathing
+  samurai(ctx, h, ph, k, boil) {
+    const draw = { pic: 'p-samurai-draw', x: 330, foot: 1150 };
+    if (ph === 'wind') { world(ctx, h, boil); body(ctx, 'samurai', h, { ...draw, dy: pick([-26, 8, 0], k) }); words(ctx, h, 9); return; }
+    if (ph === 'smear') {
       world(ctx, h, boil);
-      smear(ctx, 'samurai', h, [-30, 20], [pick([180, 420, 700], k), pick([-40, -120, -220], k)], [h.shade, h.bg2, h.pale, INK], { sx: 1.18 });
+      smear(ctx, 'samurai', h, [0, 0], [pick([150, 330, 540], k), pick([-40, -110, -200], k)], [h.shade, h.bg2, h.pale], { ...draw, sx: 1.15 });
+      body(ctx, 'samurai', h, { ...draw, dx: pick([190, 420, 700], k), dy: pick([-50, -140, -250], k), shadow: false });
       slashLine(ctx, pick([0.45, 0.8, 1], k), '#fff', 16);
       words(ctx, h, 9);
       return;
     }
-    if (f === 27) { // the blow: black, one line, and the swordsman small at the end of it
+    if (ph === 'blow') { // the blow: black, one line
       ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
       slashLine(ctx, 1, '#fff', 26);
-      stand(ctx, tint('pose-samurai-draw', h.bg), 470, 1180, { s: 0.74 });
+      stand(ctx, tint('p-samurai-sheathe', h.bg), 470, 1230, { s: 0.9 });
       return;
     }
-    world(ctx, h, 8); body(ctx, 'samurai', h, { dx: -30 }); words(ctx, h, 9);
+    world(ctx, h, 8); body(ctx, 'samurai', h, { pic: 'p-samurai-sheathe', x: 470, foot: 1250 }); words(ctx, h, 9);
   },
   // Natsu: leans into the draw, looses, and the camera goes with the arrow
-  archer(ctx, h, f, boil) {
-    if (f < 24) { world(ctx, h, boil); body(ctx, 'archer', h, { dx: -34, rot: -3.5 }); words(ctx, h, 9); return; }
-    if (f < 27) {
-      const k = f - 24;
+  archer(ctx, h, ph, k, boil) {
+    if (ph === 'wind') { world(ctx, h, boil); body(ctx, 'archer', h, { dx: pick([-20, -40, -34], k), rot: -3.5 }); words(ctx, h, 9); return; }
+    if (ph === 'smear') {
       world(ctx, h, boil);
       body(ctx, 'archer', h, { dx: 14, rot: 2 });
       streaks(ctx, 0, 60 + k, INK, { n: 20, alpha: 0.9, thick: 10 });
@@ -467,7 +490,7 @@ const ACT = {
       words(ctx, h, 9);
       return;
     }
-    if (f === 27) { // the loose: only the arrow, the world gone to lines
+    if (ph === 'blow') { // the loose: only the arrow, the world gone to lines
       ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
       streaks(ctx, 0, 71, h.bg, { n: 70, thick: 30, minLen: 400, maxLen: 1400 });
       arrow(ctx, 560, 560, { colour: '#fff', edge: INK, s: 1.2 });
@@ -476,132 +499,165 @@ const ACT = {
     world(ctx, h, 8); body(ctx, 'archer', h, { dx: 14, rot: 2 }); words(ctx, h, 9);
   },
   // Malia: lifts the staff, the sky goes dark, and the bolt comes down through everything
-  lightningMage(ctx, h, f, boil) {
-    if (f < 24) {
-      ctx.fillStyle = '#160a3a'; ctx.fillRect(0, 0, W, H);
-      slab(ctx, W / 2 + 60, H / 2 - 40, h.slabDeg, 520, '#0d0624');
-      burstLines(ctx, 250, 240, 200 + boil, h.bg, { n: 40, inner: 380 });
-      body(ctx, 'lightningMage', h, { dy: -26, s: 1.03 }); words(ctx, h, 9);
-      return;
-    }
+  lightningMage(ctx, h, ph, k, boil) {
+    const dark = (seed) => { ctx.fillStyle = '#160a3a'; ctx.fillRect(0, 0, W, H); slab(ctx, W / 2 + 60, H / 2 - 40, h.slabDeg, 520, '#0d0624'); burstLines(ctx, 250, 240, seed, h.bg, { n: 40, inner: 380 }); };
     const path = boltPath(12, 330);
-    if (f < 27) {
-      const k = f - 24;
-      ctx.fillStyle = '#160a3a'; ctx.fillRect(0, 0, W, H);
-      burstLines(ctx, 250, 240, 210 + k, h.bg, { n: 40, inner: 380 });
-      body(ctx, 'lightningMage', h, { dy: -26, s: 1.03, shadow: false });
+    if (ph === 'wind') { dark(200 + boil); body(ctx, 'lightningMage', h, { dy: pick([-40, -20, -26], k) }); words(ctx, h, 9); return; }
+    if (ph === 'smear') {
+      dark(210 + k);
+      body(ctx, 'lightningMage', h, { dy: -26, shadow: false });
       bolt(ctx, path.slice(0, pick([4, 7, 10], k)), 30, h.hot, '#fff');
       words(ctx, h, 9);
       return;
     }
-    if (f === 27) { // the strike: the frame's colours struck out
+    if (ph === 'blow') { // the strike: the frame's colours struck out
       ctx.fillStyle = '#fffbe0'; ctx.fillRect(0, 0, W, H);
-      body(ctx, 'lightningMage', h, { mode: 'flat', colour: INK, dy: -26, s: 1.03 });
+      body(ctx, 'lightningMage', h, { mode: 'flat', colour: INK, dy: -26 });
       bolt(ctx, path, 54, h.hot, '#fff');
       return;
     }
-    ctx.fillStyle = '#160a3a'; ctx.fillRect(0, 0, W, H);
-    burstLines(ctx, 250, 240, 212, h.bg, { n: 40, inner: 380 });
-    body(ctx, 'lightningMage', h, { dy: -26, s: 1.03, shadow: false }); words(ctx, h, 9);
+    dark(212); body(ctx, 'lightningMage', h, { dy: -26, shadow: false }); words(ctx, h, 9);
   },
-  // Eirik: leaps out of the top of the frame and comes down axe first
-  barbarian(ctx, h, f, boil) {
-    if (f < 22) { world(ctx, h, boil); body(ctx, 'barbarian', h, { dy: 30, sy: 0.94, sx: 1.04 }); words(ctx, h, 9); return; }
-    if (f < 24) { // gone up: only streaks where he stood
+  // Eirik: crouches, leaps with the axe over his head, and comes down on the frame
+  barbarian(ctx, h, ph, k, boil) {
+    const leap = { pic: 'p-barbarian-leap', x: 360 };
+    if (ph === 'wind') {
       world(ctx, h, boil);
-      smear(ctx, 'barbarian', h, [0, 0], [0, -520], [h.shade, h.bg2, h.pale], { sy: 1.2, sx: 0.9 });
-      streaks(ctx, 90, 80 + f, '#fff', { n: 16 });
+      if (k === 0) body(ctx, 'barbarian', h, { dy: 30, sy: 0.94, sx: 1.04 });
+      else { streaks(ctx, 90, 80 + k, '#fff', { n: 14 }); body(ctx, 'barbarian', h, { ...leap, foot: pick([0, 1120, 860], k), s: 0.9 }); }
       words(ctx, h, 9);
       return;
     }
-    if (f < 27) { // the leap, as a shape against the sky, falling
-      const k = f - 24;
+    if (ph === 'smear') { // the top of the leap and the fall, against his red
       ctx.fillStyle = h.hot; ctx.fillRect(0, 0, W, H);
       streaks(ctx, 90, 90 + k, '#fff', { n: 44, thick: 26, minLen: 400, maxLen: 1300 });
-      stand(ctx, tint('pose-barbarian-leap', INK), 360, pick([560, 800, 1060], k), { s: pick([0.7, 0.9, 1.1], k) });
+      stand(ctx, tint('p-barbarian-leap', '#8a120c'), 386, pick([700, 880, 1120], k) + 18, { s: pick([0.85, 0.95, 1.08], k) });
+      stand(ctx, IMG['p-barbarian-leap'], 360, pick([700, 880, 1120], k), { s: pick([0.85, 0.95, 1.08], k) });
       return;
     }
-    if (f === 27) { // the axe lands: white, and the crack starts
+    if (ph === 'blow') { // the axe lands: white, and the crack starts
       ctx.fillStyle = '#fbf8f0'; ctx.fillRect(0, 0, W, H);
       splash(ctx, 360, 1040, 260, 77, INK, 18);
-      stand(ctx, tint('pose-barbarian-leap', h.hot), 360, 1150, { s: 1.15 });
+      stand(ctx, tint('p-barbarian-leap', h.hot), 360, 1180, { s: 1.12 });
       crackLine(ctx, 1, INK, 16);
       return;
     }
-    world(ctx, h, 8); words(ctx, h, 9);
+    world(ctx, h, 8); body(ctx, 'barbarian', h, { ...leap, foot: 1200, s: 1.08 }); words(ctx, h, 9);
   },
-  // Asterion: lowers his horns, and charges straight down the lens until he is all there is
-  minotaur(ctx, h, f, boil) {
-    if (f < 24) {
-      world(ctx, h, boil); body(ctx, 'minotaur', h, { dy: 22, sy: 0.95, sx: 1.05 });
-      if (f >= 22) streaks(ctx, 0, 30 + f, '#fff', { n: 10, alpha: 0.9 });
-      words(ctx, h, 9);
-      return;
-    }
-    const k = f - 24;
-    if (k < 3) {
+  // Asterion: drops into the charge, and comes on until he is all there is
+  minotaur(ctx, h, ph, k, boil) {
+    const charge = { pic: 'p-minotaur-charge', x: 340, foot: 1190 };
+    if (ph === 'wind') { world(ctx, h, boil); streaks(ctx, 0, 30 + k, '#fff', { n: 10, alpha: 0.9 }); body(ctx, 'minotaur', h, { ...charge, dx: pick([-60, -30, -40], k) }); words(ctx, h, 9); return; }
+    if (ph === 'smear') {
       world(ctx, h, boil);
       burstLines(ctx, 360, 640, 300 + k, '#fff', { n: 50, inner: pick([520, 600, 700], k), width: 0.04 });
-      if (k < 2) body(ctx, 'minotaur', h, { s: pick([1.35, 1.9], k), dy: pick([150, 520], k), shadow: false });
-      else body(ctx, 'minotaur', h, { mode: 'flat', colour: INK, s: 1.75, dy: 560 });
+      if (k < 2) body(ctx, 'minotaur', h, { ...charge, s: pick([1.3, 1.75], k), dx: pick([40, 120], k), dy: pick([90, 330], k), shadow: false });
+      else body(ctx, 'minotaur', h, { ...charge, mode: 'flat', colour: INK, s: 2.5, dx: 240, dy: 760 });
       return;
     }
-    // (frame 27 on: black, his red eyes the last of him, and something else stands up in the dark)
+    // (the blow: black, his red eyes the last of him)
     ctx.fillStyle = '#08070b'; ctx.fillRect(0, 0, W, H);
-    if (f === 27) {
-      burstLines(ctx, 360, 600, 310, h.bg, { n: 60, inner: 560, width: 0.03 });
-      for (const sx of [-1, 1]) { ctx.fillStyle = '#ff2a1a'; ctx.beginPath(); ctx.moveTo(360 + sx * 60, 590); ctx.lineTo(360 + sx * 230, 520); ctx.lineTo(360 + sx * 190, 620); ctx.fill(); }
-    }
+    burstLines(ctx, 360, 600, 310, h.bg, { n: 60, inner: 560, width: 0.03 });
+    for (const sx of [-1, 1]) { ctx.fillStyle = '#ff2a1a'; ctx.beginPath(); ctx.moveTo(360 + sx * 60, 590); ctx.lineTo(360 + sx * 230, 520); ctx.lineTo(360 + sx * 190, 620); ctx.fill(); }
   },
-  // Bataar: the horse goes up on its hind legs, comes down running, and is across the frame
-  lancer(ctx, h, f, boil) {
-    if (f < 24) { world(ctx, h, boil); body(ctx, 'lancer', h, { rot: -7, dy: -16, dx: -20 }); words(ctx, h, 9); return; }
-    if (f < 27) {
-      const k = f - 24;
+  // Bataar: the lance comes down, and he is at the gallop and across the frame
+  lancer(ctx, h, ph, k, boil) {
+    if (ph === 'smear') {
       world(ctx, h, boil);
       streaks(ctx, 0, 120 + k, '#fff', { n: 26 });
-      smear(ctx, 'lancer', h, [-20, 0], [pick([120, 330, 640], k), 0], [h.shade, h.bg2, h.pale, INK], { sx: 1.08 });
+      const x = pick([210, 400, 640], k);
+      for (const [i, c] of [h.shade, h.bg2].entries()) stand(ctx, tint('p-lancer-gallop', c), x - 260 + i * 110, 930, { s: 1.15 });
+      stand(ctx, IMG['p-lancer-gallop'], x, 930, { s: 1.15 });
       words(ctx, h, 9);
       return;
     }
-    if (f === 27) { // the charge: white, the rider a shape at full stretch
+    if (ph === 'blow') { // the charge: white, the rider a shape at full stretch
       ctx.fillStyle = '#fbf8f0'; ctx.fillRect(0, 0, W, H);
       streaks(ctx, 0, 131, h.bg, { n: 60, thick: 30, minLen: 400, maxLen: 1400 });
-      stand(ctx, tint('pose-lancer-gallop', INK), 380, 900, { s: 1.12 });
+      stand(ctx, tint('p-lancer-gallop', INK), 400, 930, { s: 1.3 });
       return;
     }
     world(ctx, h, 8); words(ctx, h, 9);
   },
-  // Ayame: drops low, three blades leave her hand, and smoke takes the frame
-  kunoichi(ctx, h, f, boil) {
-    if (f < 24) { world(ctx, h, boil); body(ctx, 'kunoichi', h, { dy: 24, sy: 0.95, dx: 20, rot: 3 }); words(ctx, h, 9); return; }
-    const knives = (k, colour) => {
+  // Jiro: one stance, then more fists than the eye can count
+  ninjaMonk(ctx, h, ph, k, boil) {
+    const flurry = { pic: 'p-monk-flurry', x: 330, foot: 1200 };
+    const hits = [[560, 520], [610, 640], [540, 760]];
+    if (ph === 'smear') {
+      world(ctx, h, boil);
+      body(ctx, 'ninjaMonk', h, { ...flurry, dx: pick([-20, 10, 0], k) });
+      star(ctx, hits[k][0], hits[k][1], 40, 170, 8, 20 + k, '#fff');
+      streaks(ctx, 0, 140 + k, '#fff', { n: 12 });
+      words(ctx, h, 9);
+      return;
+    }
+    if (ph === 'blow') {
+      ctx.fillStyle = h.hot; ctx.fillRect(0, 0, W, H);
+      for (const [x, y] of hits) star(ctx, x, y, 50, 260, 9, x, '#fff');
+      body(ctx, 'ninjaMonk', h, { ...flurry, mode: 'flat', colour: INK });
+      return;
+    }
+    world(ctx, h, 8); body(ctx, 'ninjaMonk', h, flurry); words(ctx, h, 9);
+  },
+  // Itzel: lifts the horn, and the call rolls out of it
+  beastmaster(ctx, h, ph, k, boil) {
+    const horn = { pic: 'p-beastmaster-horn', x: 330, foot: 1262 };
+    if (ph === 'smear') {
+      world(ctx, h, boil);
+      rings(ctx, pick([90, 210, 360], k), '#fff');
+      body(ctx, 'beastmaster', h, { ...horn, dy: pick([-24, 8, 0], k) });
+      words(ctx, h, 9);
+      return;
+    }
+    if (ph === 'blow') {
+      ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+      rings(ctx, 470, h.bg);
+      body(ctx, 'beastmaster', h, { ...horn, mode: 'flat', colour: '#fff' });
+      return;
+    }
+    world(ctx, h, 8); body(ctx, 'beastmaster', h, horn); words(ctx, h, 9);
+  },
+  // Ayame: three blades leave her hand, and she is down on one knee as the smoke goes up
+  kunoichi(ctx, h, ph, k, boil) {
+    const knives = (kk, colour) => {
       for (let i = 0; i < 3; i++) {
         ctx.save(); ctx.translate(420, 640); ctx.rotate((-150 - i * 16) * Math.PI / 180);
-        const d = pick([140, 420, 820], k);
+        const d = pick([140, 420, 820], kk);
         ctx.beginPath(); ctx.moveTo(d + 150, 0); ctx.lineTo(d - 60, -13); ctx.lineTo(d - 420, 0); ctx.lineTo(d - 60, 13); ctx.closePath();
         ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.lineJoin = 'miter'; ctx.stroke(); ctx.fillStyle = colour; ctx.fill();
         ctx.restore();
       }
     };
-    if (f < 27) {
-      const k = f - 24;
+    const kneel = { pic: 'p-kunoichi-kneel', x: 380, foot: 1250 };
+    if (ph === 'smear') {
       world(ctx, h, boil);
-      body(ctx, 'kunoichi', h, { dx: -30, rot: -4, s: 1.04 });
+      body(ctx, 'kunoichi', h, { dx: -30, rot: -4 });
       knives(k, '#fff');
       words(ctx, h, 9);
       return;
     }
-    if (f === 27) {
+    if (ph === 'blow') {
       ctx.fillStyle = h.hot; ctx.fillRect(0, 0, W, H);
       slab(ctx, W / 2, H / 2, -62, 420, INK);
-      body(ctx, 'kunoichi', h, { mode: 'flat', colour: '#fff', dx: -30, rot: -4, s: 1.04 });
+      body(ctx, 'kunoichi', h, { ...kneel, mode: 'flat', colour: '#fff' });
       knives(2, '#fff');
       return;
     }
-    world(ctx, h, 8); body(ctx, 'kunoichi', h, { dx: -30, rot: -4, s: 1.04 }); words(ctx, h, 9);
+    world(ctx, h, 8); body(ctx, 'kunoichi', h, kneel); words(ctx, h, 9);
   },
 };
+/** The horn's call: rings of sound from its mouth, flat. */
+const HORN = [520, 250];
+function rings(ctx, r, colour) {
+  ctx.save(); ctx.lineJoin = 'round';
+  for (const [rr, w] of [[r, 34], [r * 0.66, 22], [r * 0.36, 12]]) {
+    if (rr < 20) continue;
+    ctx.beginPath(); ctx.arc(HORN[0], HORN[1], rr, 0, 7);
+    ctx.strokeStyle = INK; ctx.lineWidth = w + 14; ctx.stroke();
+    ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.stroke();
+  }
+  ctx.restore();
+}
 
 /** Kenji's line: from the frame's lower left to its upper right. `t` is how much of it is drawn. */
 const SLASH = { x0: -40, y0: 1010, x1: 760, y1: 330 };
@@ -644,7 +700,7 @@ const CUT = {
   // Kwame: the frame breaks from the shield into shards that fly off
   knight(ctx, A, B, k) {
     ctx.drawImage(B, 0, 0);
-    const cx = 520, cy = 640;
+    const cx = 390, cy = 640;
     const r = rng(17);
     const n = 11;
     const ang = [], mid = [];
@@ -758,7 +814,25 @@ const CUT = {
     ctx.save(); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore();
     ctx.restore();
     streaks(ctx, 0, 520 + k, '#fff', { n: 16, alpha: 0.9 });
-    stand(ctx, tint('pose-lancer-gallop', INK), x + 80, 1000, { s: 1.5 });
+    stand(ctx, IMG['p-lancer-gallop'], x + 60, 960, { s: 1.3 });
+  },
+  // Jiro: three more blows, and the frame is knocked clean off
+  ninjaMonk(ctx, A, B, k) {
+    ctx.drawImage(B, 0, 0);
+    const x = pick([0, 70, 50, 250, 220, 520, 490, 900], k), rot = pick([0, 2.5, 2, 7, 6, 13, 12, 22], k);
+    ctx.save(); ctx.translate(W + x, H); ctx.rotate(rot * Math.PI / 180); ctx.translate(-W, -H);
+    ctx.drawImage(A, 0, 0); ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.strokeRect(0, 0, W, H);
+    ctx.restore();
+    if (k % 2 === 1 && k < 7) star(ctx, pick([0, 150, 0, 300, 0, 520], k), pick([0, 520, 0, 700, 0, 600], k), 50, 240, 9, 30 + k, '#fff');
+  },
+  // Itzel: the call rolls out in rings, and the next frame is inside them
+  beastmaster(ctx, A, B, k) {
+    ctx.drawImage(A, 0, 0);
+    const r = pick([70, 170, 300, 450, 620, 820, 1060, 1500], k);
+    ctx.save(); ctx.beginPath(); ctx.arc(HORN[0], HORN[1], r, 0, 7); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore();
+    ctx.save();
+    for (const [rr, w, c] of [[r, 30, '#fff'], [r + 70, 14, '#fff']]) { ctx.beginPath(); ctx.arc(HORN[0], HORN[1], rr, 0, 7); ctx.strokeStyle = INK; ctx.lineWidth = w + 14; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
+    ctx.restore();
   },
   // Ayame: smoke, in flat puffs, until the frame is dark
   kunoichi(ctx, A, B, k) {
@@ -767,7 +841,7 @@ const CUT = {
     const tones = ['#f3f0f8', '#b9b1cf', '#5c5478', '#1b1826', '#0a0a0e'];
     const puffs = [];
     // (it bursts at her feet and rolls outwards: each puff further from the middle than the last, each ring a darker tone)
-    for (let i = 0; i < 48; i++) { const a = i * 2.4, d = 30 + i * 17; puffs.push({ x: 330 + Math.cos(a) * d * 0.8, y: 860 + Math.sin(a) * d * 1.25 - i * 5, start: Math.floor(i / 7), tone: Math.min(4, Math.floor(i / 10)), big: 130 + r() * 150 }); }
+    for (let i = 0; i < 48; i++) { const a = i * 2.4, d = 30 + i * 17; puffs.push({ x: 380 + Math.cos(a) * d * 0.8, y: 1000 + Math.sin(a) * d * 1.25 - i * 5, start: Math.floor(i / 7), tone: Math.min(4, Math.floor(i / 10)), big: 130 + r() * 150 }); }
     for (let tone = 0; tone < 5; tone++) {
       // (each tone is one cloud: its puffs drawn as one shape with one ink edge)
       const live = puffs.filter((p) => p.tone === tone && k >= p.start).map((p) => [p.x, p.y, p.big * pick([0.35, 0.75, 1, 1.15, 1.25, 1.32, 1.38, 1.42], k - p.start)]);
@@ -842,9 +916,9 @@ function openScene(ctx, f) {
 
 // ---------------------------------------------------------------- the roster's burst
 const BURST = ['paladin', 'kitsune', 'wizard', 'gunslinger', 'reaper', 'druid', 'werewolf', 'cleric', 'dreadPirate', 'timeWitch',
-  'ranger', 'siegeBot', 'priestess', 'vampireLord', 'gorgon', 'ninjaMonk', 'dragoon', 'sage', 'mummy', 'seraph'];
+  'ranger', 'siegeBot', 'priestess', 'vampireLord', 'gorgon', 'buccaneer', 'dragoon', 'sage', 'mummy', 'seraph'];
 const BURST_NAMES = { paladin: 'KARIM', kitsune: 'KOHAKU', wizard: 'RAVI', gunslinger: 'MAEVE', reaper: 'VESPER', druid: 'ISLA', werewolf: 'VUK', cleric: 'SELAM', dreadPirate: 'HARROW', timeWitch: 'ADAEZE',
-  ranger: 'INTI', siegeBot: 'BASTION', priestess: 'LINNEA', vampireLord: 'VLADISLAV', gorgon: 'XANTHE', ninjaMonk: 'JIRO', dragoon: 'TIZIRI', sage: 'SEYDOU', mummy: 'SENEB', seraph: 'GABRIELA' };
+  ranger: 'INTI', siegeBot: 'BASTION', priestess: 'LINNEA', vampireLord: 'VLADISLAV', gorgon: 'XANTHE', buccaneer: 'TIAGO', dragoon: 'TIZIRI', sage: 'SEYDOU', mummy: 'SENEB', seraph: 'GABRIELA' };
 const BURST_LEN = [4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2];
 function burstScene(ctx, f) {
   let i = 0, t = f;
@@ -884,8 +958,8 @@ function rushScene(ctx, f) {
     ctx.drawImage(halftone('#ffe27a', 70, 'b'), 0, 0);
     streaks(ctx, -15, 800 + Math.floor(f / 3), '#fff', { n: 30, thick: 20, minLen: 300, maxLen: 1100 });
     for (const [id, x, foot, sc] of [['lancer', 585, 590, 0.5], ['samurai', 350, 650, 0.5], ['knight', 135, 700, 0.5]]) {
-      stand(ctx, tint(id, '#15122b'), x - go + 14, foot + 10, { s: sc });
-      stand(ctx, IMG[id], x - go, foot, { s: sc });
+      stand(ctx, tint(star0(id), '#15122b'), x - go + 14, foot + 10, { s: sc });
+      stand(ctx, IMG[star0(id)], x - go, foot, { s: sc });
     }
     ctx.restore();
     ctx.save();
@@ -906,7 +980,7 @@ function rushScene(ctx, f) {
   ctx.fillStyle = HEROES.knight.bg; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(halftone(HEROES.knight.pale, 60, 'w'), 0, 0);
   streaks(ctx, 0, 830 + step, '#fff', { n: 26, thick: 14 });
-  ctx.drawImage(IMG['c-knight'], 170 - go - 480, 520 - 560);
+  ctx.drawImage(IMG['c-' + star0('knight')], 170 - go - 480, 520 - 560);
   ctx.restore();
   ctx.save();
   ctx.beginPath(); ctx.moveTo(top, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(bot, H); ctx.closePath(); ctx.clip();
@@ -958,24 +1032,17 @@ function titleScene(ctx, f) {
 }
 
 // ---------------------------------------------------------------- the cut list (in beats; music.mjs holds the same numbers)
-const CUTS = [
-  { at: 0, kind: 'open' },
-  { at: 8, kind: 'hero', id: 'knight' },
-  { at: 12, kind: 'hero', id: 'samurai' },
-  { at: 16, kind: 'hero', id: 'archer' },
-  { at: 20, kind: 'lord', id: 'lichKing' },
-  { at: 22, kind: 'hero', id: 'lightningMage' },
-  { at: 26, kind: 'hero', id: 'barbarian' },
-  { at: 30, kind: 'hero', id: 'minotaur' },
-  { at: 34, kind: 'lord', id: 'demonLord' },
-  { at: 36, kind: 'hero', id: 'lancer' },
-  { at: 40, kind: 'hero', id: 'kunoichi' },
-  { at: 44, kind: 'lord', id: 'orcWarlord' },
-  { at: 46, kind: 'burst' },
-  { at: 52, kind: 'rush' },
-  { at: 54, kind: 'title' },
+const ORDER = [
+  ['open', null, 8],
+  ['hero', 'knight'], ['hero', 'samurai'], ['hero', 'archer'], ['lord', 'lichKing', 2],
+  ['hero', 'lightningMage'], ['hero', 'barbarian'], ['hero', 'minotaur'], ['lord', 'demonLord', 2],
+  ['hero', 'lancer'], ['hero', 'ninjaMonk'], ['hero', 'beastmaster'], ['hero', 'kunoichi'], ['lord', 'orcWarlord', 2],
+  ['burst', null, 6], ['rush', null, 2], ['title', null, 0],
 ];
-const FRAMES = 54 * BEAT + 84;
+const CUTS = [];
+let beatAt = 0;
+for (const [kind, id, beats] of ORDER) { CUTS.push({ at: beatAt, kind, id }); beatAt += beats ?? HEROES[id].len; }
+const FRAMES = beatAt * BEAT + 84;
 
 /** A scene as it waits behind a cut (frame -1 of it). */
 function waiting(c) {
@@ -984,16 +1051,23 @@ function waiting(c) {
 function draw(g) {
   const ctx = document.getElementById('c').getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  FLUT = [0, 1, 2, 1][Math.floor(g / 2) % 4];
   let i = CUTS.length - 1;
   while (i > 0 && g < CUTS[i].at * BEAT) i--;
   const c = CUTS[i], f = g - c.at * BEAT, next = CUTS[i + 1];
   switch (c.kind) {
     case 'open': openScene(ctx, f); break;
-    case 'hero':
+    case 'hero': {
+      const h = HEROES[c.id], T = timing(h);
+      if (f < T.cut) { heroScene(ctx, c.id, f); break; }
       // (the minotaur's charge is its own cut: he fills the frame himself)
-      if (f < 28 || c.id === 'minotaur') { heroScene(ctx, c.id, f); if (c.id === 'minotaur' && f >= 28) minotaurTail(ctx, f - 28); break; }
-      CUT[c.id](ctx, snap('after-' + c.id, (x) => heroScene(x, c.id, 28)), waiting(next), f - 28);
+      if (c.id === 'minotaur') { minotaurTail(ctx, f - T.cut); break; }
+      FLUT = 0;
+      CUT[c.id](ctx, snap('after-' + c.id, (x) => heroScene(x, c.id, T.cut)), waiting(next), f - T.cut);
+      // (a two-beat hero's name rides over the cut, so it is up long enough to read)
+      if (h.len === 2 && f - T.cut < 6) words(ctx, h, 9);
       break;
+    }
     case 'lord':
       lordScene(ctx, c.id, f);
       if (c.id === 'lichKing') lichArrow(ctx, f);
@@ -1030,10 +1104,7 @@ window.FRAMES = FRAMES;
 window.draw = draw;
 window.ready = (async () => {
   const meta = await (await fetch(ART + 'meta.json')).json();
-  const need = [...Object.keys(HEROES), ...Object.keys(LORDS), ...Object.keys(LORDS).map((k) => 's-' + k), ...BURST.map((k) => 'b-' + k), ...Object.keys(HEROES).map((k) => 'c-' + k),
-    'pose-samurai-draw', 'pose-barbarian-leap', 'pose-lancer-gallop', 'pose-minotaur-charge', 'keep'];
-  for (const n of need) if (!meta[n]) throw new Error('prep.py has not made ' + n);
-  await loadAll(need);
+  await loadAll(Object.keys(meta));
   await Promise.all([`italic 900 100px ${NAME_FONT}`, `900 100px ${NAME_FONT}`, `700 100px ${NAME_FONT}`, `900 100px ${LOGO_FONT}`, `700 100px ${LOGO_FONT}`].map((f) => document.fonts.load(f)));
   return true;
 })();
