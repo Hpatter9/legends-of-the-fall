@@ -150,3 +150,10 @@ test('a run that cannot lay its board is known before the page lays it, and the 
   assert.ok(/if \(r && !r\.over && runLays\(r\)\) this\.run = r;/.test(main), 'Continue');
   for (const kind of ['quest', 'muster', 'road']) assert.ok(main.includes(`this.slotRun('${kind}')`), kind);
 });
+
+test('closing the Rookery saves the run only where the storage already holds it, never a run not begun', () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+  const gacha = main.slice(main.indexOf('this.gacha = new Gacha('), main.indexOf('this.home = new Home('));
+  assert.ok(gacha.includes('if (runSavedHere(this.run)) saveRun(this.run);'));
+  assert.ok(!/\n\s+saveRun\(this\.run\);/.test(gacha), 'no save of the run without the check');
+});

@@ -737,7 +737,9 @@ class Game {
       // (a pull can earn an achievement too)
       toastAchievements(settleRun(this.meta, this.run, { won: false, stage: this.run.stage, stars: 0 }));
       saveMeta(this.meta);
-      saveRun(this.run);
+      // (FIX-SAVES: only a run the storage already holds: the board behind the home screen is a run never begun, and writing it here
+      // had the camp offer to carry on a run the player had not started)
+      if (runSavedHere(this.run)) saveRun(this.run);
       this.refresh();
       this.home.refresh();
     },

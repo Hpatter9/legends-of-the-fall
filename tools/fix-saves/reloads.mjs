@@ -14,7 +14,8 @@
 //
 // It prints one PASS/FAIL line per mode x moment x kind and exits 1 on any FAIL. The fights are stepped on the game's own clock by hand
 // (the page's ticker stopped, 33 ms a frame), so the control and the reloaded page play the same fights.
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { serve, launch } from './lib.mjs';
 import { settled } from '../lib/settledSave.mjs';
 
@@ -696,6 +697,90 @@ const EXTRAS = {
     if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
     await context.close();
     return { fails };
+  },
+  /** A new version's service worker found mid-fight: the page must not load itself again, the card waits for the home screen, and after
+   *  its Reload the run is the run that was saved. */
+  'update · a new service worker found mid-run': async () => {
+    // (a server of its own, whose sw.js can be changed by a byte: a new version)
+    let bumped = false;
+    const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', json: 'application/json', opus: 'audio/ogg', webmanifest: 'application/manifest+json' };
+    const srv = createServer((q, r) => {
+      let path = `${ROOT}/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
+      if (existsSync(path) && statSync(path).isDirectory()) path += '/index.html';
+      if (!existsSync(path)) { r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'content-type': types[path.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-cache' });
+      const body = readFileSync(path);
+      r.end(bumped && path.endsWith('/sw.js') ? String(body).replace(/const CACHE = '([^']*)'/, "const CACHE = '$1+1'") : body);
+    }).listen(0);
+    const url = `http://localhost:${srv.address().port}/`;
+    const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'allow' });
+    const page = await context.newPage();
+    const errors = [];
+    const fails = [];
+    page.on('pageerror', (e) => errors.push(String(e.message)));
+    await page.addInitScript(inPage);
+    await page.addInitScript((save) => {
+      if (sessionStorage.getItem('fs-set')) return;
+      sessionStorage.setItem('fs-set', '1');
+      localStorage.clear();
+      localStorage.setItem('legends.meta', JSON.stringify(save));
+      localStorage.setItem('lotf-tips-off', '1');
+      localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, music: 0, effects: 0, quips: false, speed: 1 }));
+    }, veteran());
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
+      await ready(page);
+      const has = await page.evaluate(() => navigator.serviceWorker.ready.then(() => true)).catch(() => false);
+      if (!has) return { note: 'not covered: no service worker was registered here' };
+      // (loaded again, so the page is in the first worker's charge, as on any visit after the first)
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await ready(page);
+      if (!(await page.evaluate(() => !!navigator.serviceWorker.controller))) return { note: 'not covered: the page is in no worker\'s charge after a reload' };
+      await begin(page, 'army', { army: 'orcs', seed: 4414, stage: 1 });
+      await deploy(page, 3); await relay(page); await fight(page);
+      await page.evaluate(() => window.__fs.until('settled'));
+      await onward(page);
+      await deploy(page, 1);
+      const left = runFace(await memRun(page));
+      await relay(page); await fight(page);
+      await page.evaluate(() => window.__fs.until('mid', 4000));
+      let navs = 0;
+      page.on('framenavigated', (f) => f === page.mainFrame() && navs++);
+      bumped = true;
+      const took = await page.evaluate(() => new Promise((ok) => { navigator.serviceWorker.addEventListener('controllerchange', () => ok('taken over')); navigator.serviceWorker.getRegistration().then((r) => r.update()); setTimeout(() => ok('no new worker in 20 s'), 20000); }));
+      await page.waitForTimeout(1500);
+      const mid = await at(page).catch(() => null);
+      if (took !== 'taken over') return { note: `not covered: ${took}` };
+      if (navs || !mid) fails.push('the page loaded itself again mid-fight when the new worker took over');
+      else {
+        if (mid.phase !== 'fight') fails.push(`the fight did not go on under the new worker: ${JSON.stringify(mid)}`);
+        if (mid.cards.includes('updateReady')) fails.push('the new version\'s card came up over the fight');
+        // (the wave finished, then the home screen: the card, and its Reload)
+        await page.evaluate(() => window.__fs.until('settled'));
+        await onward(page, true);
+        const after = runFace(await memRun(page));
+        await page.evaluate(() => document.getElementById('homeBtn').click());
+        await page.waitForFunction(() => !!document.getElementById('updateReady'), null, { timeout: 8000 }).catch(() => {});
+        const card = await page.evaluate(() => !!document.getElementById('updateReady'));
+        if (!card) fails.push('no "A new version is ready" card came up on the home screen');
+        else {
+          await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.evaluate(() => [...document.querySelectorAll('#updateReady button')].find((b) => /reload/i.test(b.textContent ?? ''))?.click())]);
+          await ready(page);
+          const why = await takeUp(page, 'army', {});
+          if (why) fails.push(`after the card's Reload: ${why}`);
+          else {
+            const d = diff(after, runFace(await memRun(page)));
+            if (d.length) fails.push(`after the card's Reload the run is not the run that was left: ${d.join('; ')}`);
+          }
+        }
+        if (left.stage + 1 !== after.stage) fails.push(`the wave under the new worker did not count once: stage ${left.stage} -> ${after.stage}`);
+      }
+      if (errors.length) fails.push(`page errors: ${[...new Set(errors)].slice(0, 2).join(' | ')}`);
+      return { fails };
+    } finally {
+      await context.close();
+      srv.close();
+    }
   },
 };
 
