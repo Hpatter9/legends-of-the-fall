@@ -22,6 +22,8 @@ import { pointsEarned } from './sim/talents';
 import { hornHeld, hornReady } from './sim/warHorn';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { runPartOn } from './firstStepsRules';
+import { clockWords } from './duelRules';
+import { duelMs } from './sim/duel';
 import { firstRuns } from './firstHourRules';
 
 /** The two moments of a wave a tutorial can hold: its deploy screen opening, or its fight beginning (the fight held). */
@@ -130,7 +132,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     at: 'fight',
     // (CASTLE-GATES: and the Mage Tower standing)
     open: (m) => featureOpen(m, 'spells') && slotsAtStars(totalStars(m)) >= 2,
-    when: '3 army stars',
+    when: '3 army stars, the Mage Tower raised',
   },
   {
     // (FIRST-HOUR-2: told at the camp, beside the Daily's own button; the guided camp tour's "The Daily" says it already, so it is told only
@@ -150,7 +152,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     art: 'ui/buttons/tab-recruit.webp',
     at: 'fight',
     open: (m) => !!offeredChain(m),
-    when: 'Your first army beaten',
+    when: 'The Eidolon Shrine raised',
   },
   {
     id: 'castle',
@@ -233,7 +235,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     id: 'duels',
     war: true,
     title: 'Duels',
-    lines: ['A nemesis you have met twice may call one of your heroes out.', 'Accept and the two fight alone in a ring for a minute: win and the nemesis falls for good and its wave breaks; lose and it fights the wave stronger.'],
+    lines: ['A nemesis you have met twice may call one of your heroes out.', `Accept and the two fight alone in a ring for ${clockWords(duelMs())}: win and the nemesis falls for good and its wave breaks; lose and it fights the wave stronger.`],
     art: 'ui/buttons/sword.webp',
     at: 'fight',
     open: (m) => !!m.war?.members.some((n) => n.met >= FATE_MEETINGS),
@@ -295,7 +297,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     lines: [
       'Your heroes stand on this plain in rows: drag to look along them, pinch to look closer.',
       'Tap a hero for its sheet, to upgrade it and spend its talents; a gold chevron means an upgrade is ready.',
-      'The shadowed crowd behind them are heroes still to unlock: tap it to learn how.',
+      'The shadows by the far campfires are heroes still to answer: tap one to read its letters and learn how.',
     ],
     art: 'ui/buttons/tab-heroes.webp',
     at: 'tavern',
@@ -410,7 +412,7 @@ export const TUTORIALS: readonly Tutorial[] = [
     art: 'ui/buttons/all-heroes.webp',
     at: 'castle',
     open: (m) => HALL.on && featureOpen(m, 'heroes') && HALL_STATS.some((s) => hallBonus(m)[s] > 0),
-    when: 'A hero ranks up, the Castle open',
+    when: 'A hero ranks up, the Hall of Heroes raised',
     newer: true,
   },
   {

@@ -81,7 +81,7 @@ function legacyBlock(box: HTMLElement, meta: Meta, kind: string, redraw: () => v
     btn.addEventListener('click', () => {
       if (btn.dataset.sure !== '1') {
         btn.dataset.sure = '1';
-        btn.textContent = 'Retire? They leave the party; their gear goes to the stash. Tap again';
+        btn.textContent = 'Retire? They leave the party. Tap again';
         return;
       }
       if (retire(meta, kind, Date.now())) {

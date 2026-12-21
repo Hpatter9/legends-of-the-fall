@@ -859,7 +859,7 @@ export class Home {
     // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Mage Tower in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
     // (CASTLE-GATES: a tab whose building does not stand yet wears the lock, and its marks are off)
     for (const [tab, f] of Object.entries(TAB_GATE) as [Tab, GateFeature][]) {
       const b = this.tabBtns.get(tab)!;
@@ -1350,8 +1350,8 @@ export class Home {
     const m = this.meta;
     const menu = this.castleCard('chapel', 'Chapel', m.works?.id === 'chapel' ? 'being built' : 'not built yet');
     this.cardArt(menu.body, 'chapel', 0);
-    menuNote(menu.body, 'A place to study the ruler\'s spells: opens the spellbook.');
-    menuNote(menu.body, 'One purchase, no levels. Your starting spells still work in fights until then.');
+    // (FIX-WORDS: the Mage Tower opens the Spells tab now and the Chapel has levels; the card says what the built one's does)
+    menuNote(menu.body, 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.');
     // (FIRST-HOUR 3: the Castle's gate opens at 6 stars now; the Chapel, and the spellbook with it, still waits for 10)
     const open = chapelOpen(m);
     if (!open) menuNote(menu.body, `${chapelWaits(m)}.`);

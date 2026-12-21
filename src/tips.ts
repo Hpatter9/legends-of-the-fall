@@ -31,7 +31,7 @@ export const TIPS: Readonly<Record<TipId, TipDef>> = {
   skill: { text: 'Heroes cast their skills on their own, paid from the blue mana or gold stamina bar under each portrait.', page: 'game', during: 'fight' },
   ult: { text: 'A glowing portrait means its ultimate is ready: tap it to fire. The Auto ultimates button fires them for you; your king\'s spells are cast by your hand alone.', page: 'game', during: 'fight' },
   summon: { text: 'Spend gold to Hire a hero. Drag a hero onto another of the same kind and grade to merge them into a stronger one (up to grade four), or tap one then the other. Beating the second army unlocks Auto merge.', page: 'game', during: 'deploy' },
-  crowns: { text: 'Crowns buy chests in the Rookery, and chests hold ravens. Each raven carries your plea to a hero. Army stars open the Castle.', page: 'home' },
+  crowns: { text: 'Crowns buy chests in the Rookery, and chests hold ravens. Each raven carries your plea to a hero. Army stars open the Castle\'s buildings.', page: 'home' },
   talents: { text: 'Spend talent points here to change how this hero fights. Each hero has its own tree.', page: 'any' },
   castle: { text: 'Each build takes real time, and the builders do one at a time. It carries on while the game is closed.', page: 'home' },
   spellbook: { text: 'Your spells: up to four as stars open slots, three of your ruler\'s school and one of any. Spare mana fills your Decree.', page: 'home' },

@@ -6249,7 +6249,7 @@ class Game {
     $('panel').classList.toggle('canMerge', pairs > 0);
     mergeAll.textContent = `Auto merge · ${pairs}`;
     mergeAll.dataset.n = String(pairs);
-    mergeAll.title = pairs ? `Merge every pair ready (${pairs}), and the pairs those make, up to rank 4${run.runes ? '; and the runes\' twins' : ''}` : '';
+    mergeAll.title = pairs ? `Merge every pair ready (${pairs}), and the pairs those make, up to grade 4${run.runes ? '; and the runes\' twins' : ''}` : '';
     ($('fight') as HTMLButtonElement).disabled = b.phase !== 'deploy' || n === 0 || !!this.questBlock();
     $('clock').textContent = b.phase === 'deploy' ? '' : clock(b.t);
     const result = $('result');
