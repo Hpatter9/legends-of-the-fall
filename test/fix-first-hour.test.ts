@@ -13,6 +13,10 @@ import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
 import { DECREE_CAST, decreeLines } from '../src/decreeWords';
 import { fingerUnder, HOLD_LIFT } from '../src/mergeDropRules';
 import { comebackTips } from '../src/sim/comeback';
+import { ARMIES } from '../src/sim/armies';
+import { armyChallenge, firstArmyAhead } from '../src/sim/armyChallenge';
+import { campWarning, overmatchAdvice } from '../src/campAdviceRules';
+import { FIXED_PACKS } from '../src/sim/starter';
 import { spellsOfMine, spellsWords } from '../src/noticeRules';
 import { SCHOOLS, firstSpells } from '../src/sim/schools';
 import { aimSide } from '../src/spellAimRules';
@@ -198,5 +202,39 @@ describe('FIX-FIRST-HOUR: playing offline', () => {
     assert.match(sw, /if \(e\.request\.mode === 'navigate'\) e\.waitUntil\(old\(\)\.then\(\(ks\) => \(ks\.length \? tidy\(\) : undefined\)\)\);/, 'cleared once a page has been opened under the new worker');
     assert.match(sw, /self\.navigator\.onLine !== false \? drop\(\)/, 'and never with no connection');
     assert.match(sw, /return r\.ok \? r : fromCache\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from the kept cache');
+  });
+});
+
+describe('FIX-FIRST-HOUR: a new save\'s first army', () => {
+  it('is never called Overmatched, whichever band was chosen, on the camp or the army\'s page', () => {
+    for (const pack of FIXED_PACKS) {
+      const m = startedMeta(7);
+      m.unlocked = [...pack.heroes];
+      m.party = [...pack.heroes];
+      m.xp = {};
+      const c = armyChallenge(m, ARMIES[0], 0);
+      assert.notEqual(c.label, 'Overmatched', `${pack.name}: ${c.strength} against ${c.target}`);
+      assert.equal(campWarning(m, ARMIES[0]), null, pack.name);
+      assert.equal(overmatchAdvice(m, ARMIES[0], 0), null, pack.name);
+    }
+  });
+  it('the estimate is as it was for every other fight: a harder tier, the next army, a save with an army beaten', () => {
+    const m = startedMeta(7);
+    m.party = [...FIXED_PACKS[1].heroes];
+    m.xp = {};
+    assert.equal(firstArmyAhead(m, ARMIES[0], 0), true);
+    assert.equal(firstArmyAhead(m, ARMIES[0], 1), false);
+    assert.equal(firstArmyAhead(m, ARMIES[1], 0), false);
+    assert.equal(armyChallenge(m, ARMIES[1], 0).label, 'Overmatched', 'the second army at level 1 still is');
+    m.armies[ARMIES[0].id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 1 } };
+    assert.equal(firstArmyAhead(m, ARMIES[0], 0), false);
+  });
+});
+
+describe('FIX-FIRST-HOUR: a page\'s card and a tip\'s bubble', () => {
+  it('the card waits for the bubble to go, as it does for a hero\'s reveal', () => {
+    const view = readFileSync('src/tutorialView.ts', 'utf8');
+    assert.equal(view.match(/if \(revealing\(\) \|\| tipUp\(\)\)/g)?.length, 2);
+    assert.match(view, /#tip:not\(\[hidden\]\)/);
   });
 });

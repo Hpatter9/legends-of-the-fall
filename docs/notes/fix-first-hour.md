@@ -84,6 +84,21 @@ needs a renewed oath), the Long Road's notice at 15 stars.
    of the fighters it frames (`aimPlace`).
 9. **A new version arriving mid-run took the old version's files away.** See "The update path" below.
 
+10. **"Orc Warband: Overmatched, you are likely to lose. First try the Daily."** on a brand-new save (the director's, from the screens
+    builder). *Seen:* that line on the Overlook before the first fight, for two of the three starter bands (The Holy read "Stretch").
+    *Is the reading right?* No. The estimate (`armyChallenge`) holds the party against a full company of five at the army's level, and
+    a new save has its band of three: three fifths of the target, under the 0.7 that is "Overmatched". In play the band of three, hired
+    and merged as the run goes, won all fifteen waves of the Orc Warband on Normal (the walk here, with The Holy; FIRST-HOUR-3's walk
+    before it), and a lone cleric won wave 1. *Fix:* a new save's first army (the first of the war table, on Normal, no army beaten yet)
+    is never Overmatched: a Stretch at worst (`firstArmyAhead`), so the camp has no warning, the army's page no "likely to lose", and
+    nothing sends a new player to the Daily before the first fight. Every other fight reads as before.
+11. **A page's card over a tip's bubble** (the director's). *Reachable:* yes: a bubble shows on the camp a frame or two after a tab
+    opens, and the tab's own card ("The Castle opens", the Pause, the Daily) was raised with no look at it; the bubble was left under
+    the card's shade. *Fix:* the card waits for the bubble to go, as it already waited for a hero's reveal (`tipUp`).
+
+On the first loss's buttons (the director's second item): "Heroes", "Rank up", "Talents" and "Send ravens" are now offered only when
+their building stands (bug 6). "Party" stays: it opens the War Council, which every save can open from Choose your battle.
+
 `tools/new-player/play.mjs` was mended to know the intro film (FILM=watch sits through it) and to keep a picture of the screen as it
 plays (NOW=1).
 
