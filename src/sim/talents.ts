@@ -189,7 +189,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'kunoichi',
     [['Light Foot', 'boots', { moveSpeed: 0.06 }], ['Poisoned Edge', 'dagger', { atk: ATK }], ['Dancer', 'silk', { dodge: 0.03 }], ['Keen Eyes', 'spectacles', { crit: 0.03 }]],
     [
-      { name: 'Lingering Shadow', icon: 'shadowcloak', text: 'After Sneak Attack she is hasted for 3s.', tal: { castHaste: 3000 } },
+      { name: 'Lingering Shadow', icon: 'shadowcloak', text: 'After her skill 2 or her ultimate she is hasted for 3s.', tal: { castHaste: 3000 } },
       { name: 'Deadly Backstab', icon: 'dagger', text: 'Sneak Attack stabs 40% harder.', tal: { pow: 0.4 } },
     ],
     [
@@ -286,7 +286,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Black Feathers', 'feather', { atk: ATK }], ['Hollow Bones', 'bone', { moveSpeed: 0.06 }], ['Sharp Talons', 'dagger', { crit: 0.03 }], ['Wing Muscle', 'harness', { hp: 0.04 }]],
     [
       { name: 'Talon Strike', icon: 'scythe', text: 'Swoop strikes 40% harder.', tal: { pow: 0.4 } },
-      { name: 'Wind Rider', icon: 'feather', text: 'After a dive he is hasted for 3s.', tal: { castHaste: 3000 } },
+      { name: 'Wind Rider', icon: 'feather', text: 'After his skill 2 or his ultimate he is hasted for 3s.', tal: { castHaste: 3000 } },
     ],
     [
       { name: 'Storm Caller', icon: 'stormstaff', text: 'Cloud of Daggers hits 40% harder and charges 40% faster.', tal: { ultPow: 0.4, ultRate: 0.4 } },
@@ -326,7 +326,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Rampage', icon: 'axe', text: 'Each kill gives back 30% of the pool.', abilities: [ab('tl_minotaur_rampage', 'Rampage', 'kill', 'charge', { v: 60 })] },
-      { name: 'Thick Hide', icon: 'bastion', text: 'Blows from the front lose a further 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
+      { name: 'Thick Hide', icon: 'bastion', text: 'Blows from the front lose 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
     ],
   ),
   satyr: tree(
@@ -361,7 +361,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Far Banner', icon: 'bell', text: 'War Banner covers allies 2 tiles further.', tal: { reach: 2 } },
     ],
     [
-      { name: 'Inspiring Presence', icon: 'circlet', text: 'Rallying Cry charges 60% faster.', tal: { ultRate: 0.6 }, stats: { charge: 0.1 } },
+      { name: 'Inspiring Presence', icon: 'circlet', text: 'Rallying Cry charges 60% faster, and +10% pool refill.', tal: { ultRate: 0.6 }, stats: { charge: 0.1 } },
       { name: "Warlord's Stride", icon: 'harness', text: 'Every 8s he is hasted for 3s, and he hits 5% harder.', stats: { atk: 0.05 }, abilities: [ab('tl_samuraiCommander_stride', "Warlord's Stride", 'tick', 'haste', { n: 8, w: 3, show: true })] },
     ],
   ),
@@ -373,8 +373,8 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Lay on Hands', icon: 'emerald', text: 'Divine Smite heals and strikes 45% harder.', tal: { pow: 0.45 } },
     ],
     [
-      { name: 'Aegis of Light', icon: 'bastion', text: 'Divine Smite gives him a shield of 15% of his health.', tal: { castShield: 0.15 } },
-      { name: 'Retribution', icon: 'thornplate', text: '30% of blows taken are answered with half the blow.', abilities: [ab('tl_paladin_retribution', 'Retribution', 'struck', 'reflect', { p: 0.3, v: 0.5 })] },
+      { name: 'Aegis of Light', icon: 'bastion', text: 'His skill 2 and his ultimate give him a shield of 15% of his health for 3s.', tal: { castShield: 0.15 } },
+      { name: 'Retribution', icon: 'thornplate', text: '30% of melee blows taken are answered with half the blow.', abilities: [ab('tl_paladin_retribution', 'Retribution', 'struck', 'reflect', { p: 0.3, v: 0.5 })] },
     ],
   ),
   cleric: tree(
@@ -422,7 +422,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: "Hunter's Mark", icon: 'ring', text: '40% of her shots slow the foe for 1.5s.', abilities: [ab('tl_ranger_mark', "Hunter's Mark", 'hit', 'slow', { p: 0.4, w: 1.5 })] },
-      { name: 'Poisoned Tips', icon: 'elixir', text: '30% of her shots make the foe bleed.', abilities: [ab('tl_ranger_poison', 'Poisoned Tips', 'hit', 'bleed', { p: 0.3, v: 0.2 })] },
+      { name: 'Poisoned Tips', icon: 'elixir', text: '30% of her shots poison the foe.', abilities: [ab('tl_ranger_poison', 'Poisoned Tips', 'hit', 'bleed', { p: 0.3, v: 0.2 })] },
     ],
   ),
   warlock: tree(
@@ -430,7 +430,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Dark Focus', 'tome', { atk: 0.03 }], ['Shadow Weave', 'silk', { hp: 0.03 }], ['Whispers', 'scroll', { charge: 0.06 }], ['Bone Charm', 'bone', { def: 1 }]],
     [
       { name: 'Lingering Curse', icon: 'orb', text: 'Eldritch Blast\'s hex burns for 7s.', tal: { dur: 0.4 } },
-      { name: 'Soul Feast', icon: 'shard', text: 'Casting Eldritch Blast heals him 15% of his health.', tal: { castHeal: 0.15 } },
+      { name: 'Soul Feast', icon: 'shard', text: 'Casting his skill 2 or his ultimate heals him 15% of his health.', tal: { castHeal: 0.15 } },
     ],
     [
       { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage his blows deal.', tal: { leech: 0.1 } },
@@ -442,10 +442,10 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Nimble Fingers', 'ring', { atkSpeed: 0.04 }], ['Silk Sleeves', 'silk', { dodge: 0.03 }], ['Trickster\'s Edge', 'dagger', { atk: ATK }], ['Quick Feet', 'boots', { moveSpeed: 0.06 }]],
     [
       { name: 'Lasting Mirage', icon: 'orb', text: 'The decoys draw the foes 80% longer (5.4s).', tal: { dur: 0.8 } },
-      { name: 'Cloak of Mirrors', icon: 'shadowcloak', text: 'Mirror Image gives her a shield of 12% of her health.', tal: { castShield: 0.12 } },
+      { name: 'Cloak of Mirrors', icon: 'shadowcloak', text: 'Her skill 2 and her ultimate give her a shield of 12% of her health for 3s.', tal: { castShield: 0.12 } },
     ],
     [
-      { name: 'Trickster', icon: 'charm', text: '+8% dodge, and 20% of blows taken are answered with a strike.', stats: { dodge: 0.08 }, abilities: [ab('tl_illusionist_trick', 'Trickster', 'struck', 'counter', { p: 0.2, v: 0.8 })] },
+      { name: 'Trickster', icon: 'charm', text: '+8% dodge, and 20% of melee blows taken are answered with a strike.', stats: { dodge: 0.08 }, abilities: [ab('tl_illusionist_trick', 'Trickster', 'struck', 'counter', { p: 0.2, v: 0.8 })] },
       { name: 'Vanishing Act', icon: 'vial', text: 'Hidden for 2s at the start and again every 14s.', abilities: [ab('tl_illusionist_vanish', 'Vanishing Act', 'start', 'stealth', { w: 2 }), ab('tl_illusionist_vanish2', 'Vanishing Act', 'tick', 'stealth', { n: 14, w: 2, show: true })] },
     ],
   ),
@@ -492,11 +492,11 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Veteran Grit', 'jerkin', { hp: HP }], ['Notched Sabre', 'sword', { atk: ATK }], ['Coin Purse', 'pendant', { crit: 0.03 }], ['Marching Boots', 'boots', { moveSpeed: 0.06 }]],
     [
       { name: 'Bigger Bounty', icon: 'dagger', text: 'Ambush cuts 40% deeper.', tal: { pow: 0.4 } },
-      { name: 'Quick Contract', icon: 'ring', text: 'After Ambush he is hasted for 3s.', tal: { castHaste: 3000 } },
+      { name: 'Quick Contract', icon: 'ring', text: 'After his skill 2 or his ultimate he is hasted for 3s.', tal: { castHaste: 3000 } },
     ],
     [
       { name: 'Dirty Fighter', icon: 'axe', text: 'Every 3rd blow hits nearly twice as hard.', abilities: [ab('tl_mercenary_dirty', 'Dirty Fighter', 'nth', 'smite', { n: 3, v: 0.9 })] },
-      { name: 'Hired Protection', icon: 'bastion', text: 'Ambush gives him a shield of 12% of his health, and +8% hp.', tal: { castShield: 0.12 }, stats: { hp: 0.08 } },
+      { name: 'Hired Protection', icon: 'bastion', text: 'His skill 2 and his ultimate give him a shield of 12% of his health for 3s, and +8% hp.', tal: { castShield: 0.12 }, stats: { hp: 0.08 } },
     ],
   ),
   mummy: tree(
@@ -604,7 +604,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Overload', icon: 'orb', text: '30% of his blows leap on to a second foe.', abilities: [ab('tl_arcBlade_overload', 'Overload', 'hit', 'chain', { p: 0.3, v: 0.6 })] },
-      { name: 'Shock Plating', icon: 'thornplate', text: 'Sends back a further quarter of a melee blow.', tal: { thorns: 0.25 } },
+      { name: 'Shock Plating', icon: 'thornplate', text: 'Sends back a quarter of a melee blow.', tal: { thorns: 0.25 } },
     ],
   ),
   dreadPirate: tree(
@@ -651,7 +651,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Searing Flame', icon: 'emberrobe', text: 'Dragon Breath hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
-      { name: 'Dragon Blood', icon: 'ruby', text: 'Heals for a further 10% of the damage her blows deal.', tal: { leech: 0.1 } },
+      { name: 'Dragon Blood', icon: 'ruby', text: 'Heals for 10% of the damage her blows deal.', tal: { leech: 0.1 } },
       { name: 'Wyvern Rider', icon: 'feather', text: 'Every 8s she is hasted for 3s, and hits 6% harder.', stats: { atk: 0.06 }, abilities: [ab('tl_dragoon_rider', 'Wyvern Rider', 'tick', 'haste', { n: 8, w: 3, show: true })] },
     ],
   ),
@@ -664,7 +664,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Unstoppable', icon: 'bastion', text: 'Blows from the front lose a further 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
-      { name: 'Seismic Counter', icon: 'thornplate', text: 'Sends back a further third of a melee blow.', tal: { thorns: 0.33 } },
+      { name: 'Seismic Counter', icon: 'thornplate', text: 'Sends back a third of a melee blow.', tal: { thorns: 0.33 } },
     ],
   ),
   sage: tree(
@@ -700,7 +700,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Absolute Rule', icon: 'drum', text: 'Reign of Terror charges 50% faster and lasts 40% longer.', tal: { ultRate: 0.5, dur: 0.4 } },
-      { name: "Tyrant's Due", icon: 'ruby', text: 'Each kill gives back 40 charge, and +5% attack speed.', stats: { atkSpeed: 0.05 }, abilities: [ab('tl_tyrant_due', "Tyrant's Due", 'kill', 'charge', { v: 40 })] },
+      { name: "Tyrant's Due", icon: 'ruby', text: 'Each kill gives back 20% of the pool, and +5% attack speed.', stats: { atkSpeed: 0.05 }, abilities: [ab('tl_tyrant_due', "Tyrant's Due", 'kill', 'charge', { v: 40 })] },
     ],
   ),
   vampireLord: tree(
@@ -731,7 +731,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'nightstalker',
     [['Silent Wing', 'boots', { moveSpeed: 0.06 }], ['Curved Talons', 'dagger', { atk: ATK }], ['Dusk Hide', 'shadowcloak', { dodge: 0.03 }], ['Slit Pupils', 'spectacles', { crit: 0.03 }]],
     [
-      { name: 'Dusk Dash', icon: 'boots', text: 'After Dusk Dive he is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Dusk Dash', icon: 'boots', text: 'After his skill 2 or his ultimate he is hasted for 2.5s.', tal: { castHaste: 2500 } },
       { name: 'Jugular Rip', icon: 'dagger', text: 'Dusk Dive hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
@@ -748,14 +748,14 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Gargoyle Carapace', icon: 'bastion', text: 'Blows from the front lose a further 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
-      { name: 'Jagged Masonry', icon: 'thornplate', text: 'Sends back a further third of a melee blow.', tal: { thorns: 0.33 } },
+      { name: 'Jagged Masonry', icon: 'thornplate', text: 'Sends back a third of a melee blow.', tal: { thorns: 0.33 } },
     ],
   ),
   dhampir: tree(
     'dhampir',
     [['Silver Quarrels', 'crossbow', { atk: ATK }], ['Half-Blood Grit', 'jerkin', { hp: 0.04 }], ['Quick Trigger', 'ring', { atkSpeed: 0.04 }], ['Hunter Sight', 'spectacles', { crit: 0.03 }]],
     [
-      { name: 'Quick Reload', icon: 'crossbow', text: 'After Silver Stake she is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Quick Reload', icon: 'crossbow', text: 'After her skill 2 or her ultimate she is hasted for 2.5s.', tal: { castHaste: 2500 } },
       { name: 'Blessed Tip', icon: 'spear', text: 'Silver Stake hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
@@ -772,7 +772,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Warband Rhythm', icon: 'drum', text: 'Every 10s, allies within 3 tiles hit a quarter harder for 4s.', abilities: [ab('tl_warDrummer_rhythm', 'Warband Rhythm', 'tick', 'rally', { n: 10, w: 4, show: true })] },
-      { name: 'Thunderous Echo', icon: 'bell', text: 'Thunder Beat also shields him for 10% of max hp.', tal: { castShield: 0.1 } },
+      { name: 'Thunderous Echo', icon: 'bell', text: 'His skill 2 and his ultimate shield him for 10% of max hp for 3s.', tal: { castShield: 0.1 } },
     ],
   ),
   geomancer: tree(
@@ -783,7 +783,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Shattering Spire', icon: 'maul', text: 'Tectonic Shove hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
-      { name: 'Bedrock Ward', icon: 'bastion', text: 'Tectonic Shove also shields her for 10% of max hp.', tal: { castShield: 0.1 } },
+      { name: 'Bedrock Ward', icon: 'bastion', text: 'Her skill 2 and her ultimate shield her for 10% of max hp for 3s.', tal: { castShield: 0.1 } },
       { name: 'Fault Line', icon: 'idol', text: '35% of her blows splash half again onto foes beside the target.', abilities: [ab('tl_geomancer_fault', 'Fault Line', 'hit', 'splash', { p: 0.35, v: 0.5 })] },
     ],
   ),
@@ -795,7 +795,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Deafening Chime', icon: 'idol', text: 'Bronze Peal silences 60% longer.', tal: { dur: 0.6 } },
     ],
     [
-      { name: 'Belfry Aegis', icon: 'aegis', text: 'Blows from the front lose a further 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
+      { name: 'Belfry Aegis', icon: 'aegis', text: 'Blows from the front lose 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
       { name: 'Ringing Retort', icon: 'bell', text: 'Every 3rd blow rings the foe still for 0.8s.', abilities: [ab('tl_bellWarden_retort', 'Ringing Retort', 'nth', 'stun', { n: 3, w: 0.8 })] },
     ],
   ),
@@ -808,7 +808,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Circling Gyrfalcon', icon: 'feather', text: '30% of her shots make the foe bleed.', abilities: [ab('tl_falconer_bleed', 'Circling Gyrfalcon', 'hit', 'bleed', { p: 0.3, v: 0.25 })] },
-      { name: 'Tailwind', icon: 'boots', text: 'After Falcon Stoop she is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Tailwind', icon: 'boots', text: 'After her skill 2 or her ultimate she is hasted for 2.5s.', tal: { castHaste: 2500 } },
     ],
   ),
   banneret: tree(
@@ -831,7 +831,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Solar Weight', icon: 'idol', text: 'Rift Pounce hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
-      { name: 'Aegis of the Riddle', icon: 'aegis', text: 'Rift Pounce also shields her for 10% of max hp.', tal: { castShield: 0.1 } },
+      { name: 'Aegis of the Riddle', icon: 'aegis', text: 'Her skill 2 and her ultimate shield her for 10% of max hp for 3s.', tal: { castShield: 0.1 } },
       { name: 'Starlit Conduit', icon: 'sapphire', text: 'Every 8s allies within 3 tiles hit a quarter harder for 4s.', abilities: [ab('tl_astralSphinx_conduit', 'Starlit Conduit', 'tick', 'rally', { n: 8, w: 4, show: true })] },
     ],
   ),
@@ -839,7 +839,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'mirageDancer',
     [['Curved Scimitars', 'blade', { atk: ATK }], ['Desert Silk', 'silk', { dodge: 0.03 }], ['Dune Step', 'boots', { moveSpeed: 0.06 }], ['Gold Anklet', 'ring', { crit: 0.03 }]],
     [
-      { name: 'Whirling Step', icon: 'boots', text: 'After Whirling Veils she is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Whirling Step', icon: 'boots', text: 'After her skill 2 or her ultimate she is hasted for 2.5s.', tal: { castHaste: 2500 } },
       { name: 'Flashing Twinblades', icon: 'katana', text: 'Whirling Veils cuts 40% harder.', tal: { pow: 0.4 } },
     ],
     [
@@ -851,7 +851,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'plagueDoctor',
     [['Beaked Mask', 'spectacles', { hp: HP }], ['Acrid Satchel', 'vial', { atk: ATK }], ['Waxed Coat', 'cloak', { def: 1 }], ['Measured Dose', 'scroll', { charge: 0.1 }]],
     [
-      { name: 'Fuming Flask', icon: 'vial', text: 'Censer Swing also heals him for 10% of max hp.', tal: { castHeal: 0.1 } },
+      { name: 'Fuming Flask', icon: 'vial', text: 'His skill 2 and his ultimate heal him for 10% of max hp.', tal: { castHeal: 0.1 } },
       { name: 'Wide Vapours', icon: 'orb', text: 'Censer Swing reaches 2 tiles further.', tal: { reach: 2 } },
     ],
     [
@@ -863,7 +863,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'bombardier',
     [['Black Powder Keg', 'blunderbuss', { atk: ATK }], ['Blast Apron', 'hide', { hp: HP }], ['Quick Fuse', 'ring', { atkSpeed: 0.04 }], ['Brass Goggles', 'spectacles', { crit: 0.03 }]],
     [
-      { name: 'Recoil Hop', icon: 'boots', text: 'After Concussion Mortar he is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Recoil Hop', icon: 'boots', text: 'After his skill 2 or his ultimate he is hasted for 2.5s.', tal: { castHaste: 2500 } },
       { name: 'Packed Powder', icon: 'blunderbuss', text: 'Concussion Mortar hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
@@ -892,7 +892,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Purging Bolt', icon: 'ruby', text: 'Every 4th shot hits twice as hard.', abilities: [ab('tl_inquisitor_purge', 'Purging Bolt', 'nth', 'smite', { n: 4, v: 1 })] },
-      { name: 'Iron Writ', icon: 'bell', text: 'Chains of Judgement also shields her for 10% of max hp.', tal: { castShield: 0.1 } },
+      { name: 'Iron Writ', icon: 'bell', text: 'Her skill 2 and her ultimate shield her for 10% of max hp for 3s.', tal: { castShield: 0.1 } },
     ],
   ),
   seraph: tree(
@@ -912,7 +912,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Bone Saw', 'dagger', { atk: ATK }], ['Rum Flask', 'vial', { hp: HP }], ['Tarred Apron', 'jerkin', { def: 1 }], ['Quick Stitch', 'ring', { charge: 0.1 }]],
     [
       { name: 'Double Tot', icon: 'vial', text: 'Boarding Swing mends and strikes half as hard again.', tal: { pow: 0.5 } },
-      { name: 'Brisk Physic', icon: 'elixir', text: 'After Boarding Swing he is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Brisk Physic', icon: 'elixir', text: 'After his skill 2 or his ultimate he is hasted for 2.5s.', tal: { castHaste: 2500 } },
     ],
     [
       { name: 'Combat Triage', icon: 'emerald', text: 'Every 7s the weakest ally is healed 18% of its health.', abilities: [ab('tl_corsairSurgeon_triage', 'Combat Triage', 'tick', 'healAlly', { n: 7, v: 0.18, show: true })] },
@@ -928,7 +928,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     ],
     [
       { name: 'Gaffed Quarry', icon: 'dagger', text: '35% of his throws make the foe bleed.', abilities: [ab('tl_harpooner_gaff', 'Gaffed Quarry', 'hit', 'bleed', { p: 0.35, v: 0.28 })] },
-      { name: 'Reel Them In', icon: 'boots', text: 'After Barbed Harpoon he is hasted for 2.5s.', tal: { castHaste: 2500 } },
+      { name: 'Reel Them In', icon: 'boots', text: 'After his skill 2 or his ultimate he is hasted for 2.5s.', tal: { castHaste: 2500 } },
     ],
   ),
   seaReaver: tree(
@@ -939,7 +939,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Crushing Iron', icon: 'battleaxe', text: 'Breaker Rush hits 40% harder.', tal: { pow: 0.4 } },
     ],
     [
-      { name: 'Drowned Grit', icon: 'ruby', text: 'Heals for a further 12% of the damage his blows deal.', tal: { leech: 0.12 } },
+      { name: 'Drowned Grit', icon: 'ruby', text: 'Heals for 12% of the damage his blows deal.', tal: { leech: 0.12 } },
       { name: 'Hull Breaker', icon: 'idol', text: 'Every 4th blow stuns the foe for 0.8s.', abilities: [ab('tl_seaReaver_breaker', 'Hull Breaker', 'nth', 'stun', { n: 4, w: 0.8 })] },
     ],
   ),
@@ -949,8 +949,8 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
 for (const kind of MYTHIC_KINDS) {
   (TREES as Record<string, TalentTree>)[kind] = tree(kind,
     [['Ancient Heart', 'emerald', { hp: HP }], ['Mythic Might', 'sword', { atk: ATK }], ['Timeless Ward', 'plate', { def: 1 }], ['Deep Resolve', 'orb', { charge: 0.1 }]],
-    [{ name: 'Gathering Power', icon: 'orb', text: 'Skills hit and heal 30% harder.', tal: { pow: 0.3 } }, { name: 'Unbroken Will', icon: 'aegis', text: 'After skill 2 or an ultimate, gain a shield worth 10% of maximum health.', tal: { castShield: 0.1 } }],
-    [{ name: 'Legend Unbound', icon: 'circlet', text: 'Ultimates are 25% stronger.', tal: { ultPow: 0.25 } }, { name: 'Deathless Memory', icon: 'emerald', text: 'Gain 12% health and 8% resistance.', stats: { hp: 0.12, resist: 0.08 } }]);
+    [{ name: 'Gathering Power', icon: 'orb', text: 'Skills hit and heal 30% harder.', tal: { pow: 0.3 } }, { name: 'Unbroken Will', icon: 'aegis', text: 'After skill 2 or the ultimate, gain a shield worth 10% of maximum health for 3s.', tal: { castShield: 0.1 } }],
+    [{ name: 'Legend Unbound', icon: 'circlet', text: 'Ultimates are 25% stronger.', tal: { ultPow: 0.25 } }, { name: 'Deathless Memory', icon: 'emerald', text: 'Gain 12% health and 8% resistance to burning and bleeding.', stats: { hp: 0.12, resist: 0.08 } }]);
 }
 
 // ---- the deep rows (tiers 4 to 7), added to every tree ----

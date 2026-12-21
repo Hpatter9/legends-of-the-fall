@@ -131,7 +131,8 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     well.append(pic, el('p', '', n.text));
     if (n.tier === 2 || n.tier === 4) {
       const skill = KITS[kind]?.skill;
-      if (skill) menuNote(menu.body, `Changes ${skill.name}.`);
+      // (FIX-WORDS: only a node whose words name that skill; an ultimate's node, or one for skill 2 and the ultimate, changes another)
+      if (skill && n.text.includes(skill.name)) menuNote(menu.body, `Changes ${skill.name}.`);
     }
     const free = pointsFree(meta, kind);
     if (state === 'taken') menuNote(menu.body, 'Learned.').classList.add('tGood');

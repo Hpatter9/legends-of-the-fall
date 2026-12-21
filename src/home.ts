@@ -1472,7 +1472,7 @@ export class Home {
           }
         });
         row.append(words, back);
-      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Hall to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
+      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Mentors’ Lodge to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
       wrap.append(row);
     }
     return wrap;
