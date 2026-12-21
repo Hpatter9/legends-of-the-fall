@@ -14,9 +14,16 @@ if (!names.length) {
   process.exit(1);
 }
 const outdir = 'out/test';
+// (TEST-SPLIT: the slowest files first, so none of them is left running alone at the end. `node --test` runs its files in the order of their
+// names, whatever order they are given in, so these are built under names that come first)
+const SLOW = ['hero-balance', 'hero-balance-ultimates', 'difficulty', 'armies', 'spells-identity', 'stats-blow', 'foes', 'daily'];
+const built = (f) => {
+  const at = SLOW.indexOf(f.replace('.test.ts', ''));
+  return `${at < 0 ? '' : `0${at}-`}${f.replace(/\.ts$/, '')}`;
+};
 rmSync(outdir, { recursive: true, force: true });
 await esbuild.build({
-  entryPoints: names.map((f) => `test/${f}`),
+  entryPoints: names.map((f) => ({ in: `test/${f}`, out: built(f) })),
   outdir,
   outExtension: { '.js': '.cjs' },
   bundle: true,
@@ -26,9 +33,6 @@ await esbuild.build({
   logLevel: 'warning',
   loader: { '.png': 'empty', '.webp': 'empty' },
 });
-// (TEST-SPLIT: the slowest files first, so none of them is left running alone at the end; the rest in their own order)
-const SLOW = ['hero-balance.test.ts', 'hero-balance-ultimates.test.ts', 'difficulty.test.ts', 'stats-blow.test.ts', 'spells-identity.test.ts', 'daily.test.ts', 'foes.test.ts', 'armies.test.ts'];
-const late = (f) => (SLOW.includes(f) ? SLOW.indexOf(f) : SLOW.length);
-const files = [...names].sort((a, b) => late(a) - late(b)).map((f) => `${outdir}/${f.replace(/\.ts$/, '.cjs')}`);
+const files = names.map((f) => `${outdir}/${built(f)}.cjs`);
 const run = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit' });
 process.exit(run.status ?? 1);

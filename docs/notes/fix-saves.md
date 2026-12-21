@@ -95,8 +95,7 @@ Each was reproduced first, on the built page or in a test, and has a test in `te
   hide is simulated (the page told it is hidden, then a real reload), not a phone's tab really thrown away; the fights are stepped on
   the game's own clock; a whole pass takes about forty minutes. Events between waves, duels and the Warchief's Muster are switched off
   in this build (`RUN_EVENTS`, `NEMESIS`) and were not driven; nor were auto-replay or merges by hand.
-- **Where the heroes stood is not kept.** A page loaded again at a deploy brings back the gold, the hired heroes, the squad, the
-  runes and the stage, but sets the heroes on default tiles: their places are held in memory only. Nothing is lost but the arranging.
+- **Where the heroes stood was not kept** (a page loaded again at a deploy set them on default tiles). Built since: see below.
 
 ## Every key the game keeps, and what clears it
 
@@ -124,6 +123,7 @@ replaces a key the code holds, removes a save key it does not hold, and clears t
 | `legends.altarHelp` | an old help mark (also emptied on load, with the Calamity's) | no | wiped | kept |
 | `legends.meta.unreadable` | a damaged keep's text, kept aside (the first only) | no | wiped | kept |
 | `legends.run.unreadable` | a damaged run's text, kept aside (the first only) | no | wiped | kept |
+| `legends.meta.unreadable.left` | the mark of a keep kept aside that the player chose to leave there | no | wiped | kept |
 | `legends.ctxResume` | where to go back to after a lost graphics context (`sessionStorage`; read and removed at each start) | no | (not reached) | kept |
 | `legends.ctxReloaded` | when the page last reloaded for a lost context (`sessionStorage`) | no | kept | kept |
 | `legends.settings` | the settings, the ruler among them (the ruler travels in a code beside the keys) | ruler only | kept | ruler set |
@@ -143,7 +143,7 @@ left as they are.
 All in `tools/fix-saves/`, each against the built game (`npm run web` first; `ROOT=<folder>` for another build):
 `load-code.mjs`, `two-tabs.mjs`, `bad-run.mjs`, `phantom-run.mjs`, `start-over.mjs` (Start over with every key on the device and a
 second tab open: nothing of the old game left, nothing written back), `shots.mjs` (the card at 393 × 852, 360 × 780 and 412 × 915, into
-`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), `old-on-page.mjs` (each of them opened in the built game), `reloads.mjs` (the page closed and loaded again at every moment of a run,
+`docs/samples/fix-saves/`), `old-saves.mjs` (the old saves, from the git history), `old-on-page.mjs` (each of them opened in the built game), `start-failed.mjs`, `aside-keep.mjs`, `old-slots.mjs` (the second round's three), `reloads.mjs` (the page closed and loaded again at every moment of a run,
 in each mode; `--only`, `--moment`, `--jobs`), and `lib.mjs` (the shared start).
 
 ## Found, not mine to fix
@@ -156,18 +156,36 @@ in each mode; `--only`, `--moment`, `--jobs`), and `lib.mjs` (the shared start).
   asks before a new army run replaces one ("Leave ...?"); the daily's start card does not. By reading, the reverse costs more: a
   counted daily left for an army run is practice when taken up again, with no chest. For the owner or FIX-RUNS to decide.
 
+## Built next (FIX-SAVES 2, the director's four)
+
+Four of the suggestions, built on the same branch after the first merge.
+
+1. **A way back from "Could not start".** The loading screen's one line is now under a standard card, "The game could not start",
+   with three choices that need nothing of the game to have started: Try again (load the page again), Copy save code (read straight
+   from the storage) and Start over (two taps, as in Settings; `startOver` in `src/settings.ts` is now the one wipe both use). The
+   fault is named in a line at the foot, for a report. `src/startFailed.ts`, `src/startFailedRules.ts`;
+   `node tools/fix-saves/start-failed.mjs` (the start made to fail by a browser that gives no graphics context; the three phones).
+2. **A damaged keep kept aside is tried again at each start.** If `legends.meta.unreadable` reads as a keep now (a later version may
+   read what an earlier one could not), a card says what it holds and what the keep being played holds, and offers "Restore the old
+   keep" or "Keep this one". It is never swapped in unasked. Restoring changes the two over: the old keep becomes the keep, and the
+   keep being played is set aside in its place (with its runs in progress ended), so nothing is lost and the change can be made back
+   the same way. "Keep this one" is remembered for that copy (`legends.meta.unreadable.left`, wiped by Start over), so the player is
+   asked once. `src/sim/asideKeep.ts`, `src/asideKeepView.ts`; `node tools/fix-saves/aside-keep.mjs`.
+3. **The heroes' places are kept with the run** (`Run.spots`, read with care in `catalogueRun`; the fight's rules never read it).
+   Every save of the run on the screen carries them (`saveRun` in `src/main.ts`), and a run taken up from the storage (the start,
+   Continue, a quest battle's, the Muster's and the road's slots) sets its heroes back on them; a tile that can no longer be stood on
+   is passed over. The reload tool's deploy row, which failed on exactly this, passes.
+4. **Old modes' slots are emptied only once the pay is safe.** The Last Stand's, the Calamity's and the old climb's slots are settled
+   through a storage that holds their emptying back (`heldSlots`), and emptied by the first save of the keep that goes in (`onceSaved`,
+   both in `src/sim/saveGuard.ts`). With the storage full, a page closed before a save goes in finds the slot again at the next start
+   and pays it then; once the keep with the pay is written the slot is gone, so it is never paid twice.
+   `node tools/fix-saves/old-slots.mjs`.
+
+Two new cards (1 and 2) and the first round's "open elsewhere" card are all the standard ornate menu; shots of each at the three
+phones are in `docs/samples/fix-saves/` on the branch.
+
 ## Suggestions not acted on
 
-- **Keep the heroes' places with the run.** The tiles the heroes were set on could be saved with the run, so a page loaded again at a
-  deploy looks as it was left.
-- **A way back for a save kept aside.** A damaged keep is kept under `legends.meta.unreadable` and never looked at again. Two small
-  things would make that copy worth having: try it again at start-up (bug 4's mending means some that were refused would now read) and
-  offer "Restore the old keep"; and a "Copy the damaged save" button on the card, so a player can send it.
-- **A save code from the "Could not start" screen.** If the start ever fails, the keep is out of reach. That screen could offer Copy
-  save code and Start over, which need nothing of the game to have started.
-- **Slots emptied after the pay is safe.** The old modes' slots (`legends.stand`, `legends.calamity`, `legends.tower`) are emptied
-  first and the keep saved after. With the storage full, a page closed in between would lose that one-time pay. Saving the keep first
-  and emptying the slot on success would close it; it needs an old slot and a full storage together, so it was left.
 - **A version stamp in the save.** The loader works out what to settle from the shape of the save. A `v` written with each save would
   let a future migration say exactly which saves it is for, and let an older version of the game (a tab left open, an old installed
   app) refuse to write over a newer save.
