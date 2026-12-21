@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot` as `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -705,8 +705,15 @@ class Game {
     // (a fresh page with no saved run shows the first army's board behind the home screen)
     // (GUARDED-SAVES: a damaged run save is kept aside and the player told, as the meta's is; the Keep goes on without that run)
     let runRaw: string | null = null;
-    this.run = (!seed && loadRun(localStorage, (raw) => (runRaw = raw))) || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
-    if (runRaw !== null) await tellUnreadable(keepUnreadable(runRaw, localStorage, RUN_UNREADABLE_KEY), 'run');
+    let savedRun = seed ? null : loadRun(localStorage, (raw) => (runRaw = raw));
+    // (FIX-SAVES: a run that reads but cannot lay its board is a damaged one too: its board is laid below as the game starts, and a throw
+    // there stopped the game at its loading screen on every visit)
+    if (savedRun && !runLays(savedRun)) {
+      runRaw = rawOf(RUN_KEY);
+      savedRun = null;
+    }
+    this.run = savedRun || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
+    if (runRaw !== null) await tellUnreadable(setAside(runRaw, RUN_KEY), 'run');
     // (FIRST-HOUR-2 B: the board laid here is a new save's guided run, played without passing `startRun`: a run made fresh, not loaded, is
     //  marked for the first runs' easier hiring as `startRun` marks one)
     if (!seed && this.run.mode?.kind === 'army' && this.run.easyStart === undefined && this.run.summons === 0 && this.run.roster.length === 0 && easyStartFor(this.meta)) this.run.easyStart = true;
@@ -4383,6 +4390,16 @@ class Game {
 
   /* -------------------------------------------------------------- quest battles (QUEST-BATTLES, batch 2 of the quests) */
 
+  /** FIX-SAVES: the run saved in a mode's slot, to carry on: one that reads but cannot lay its board is a damaged run (kept aside, its
+   *  slot emptied, the player told), and the mode starts as it does with none saved, rather than a button that does nothing for good. */
+  private slotRun(kind: keyof typeof SLOT_KEYS): Run | null {
+    const saved = loadSlot(kind);
+    if (!saved || runLays(saved)) return saved;
+    const raw = rawOf(SLOT_KEYS[kind]);
+    void tellUnreadable(raw !== null && setAside(raw, SLOT_KEYS[kind]), 'run');
+    return null;
+  }
+
   /** A quest battle's Fight: the one saved part-way carries on; else the party screen with its cast locked in, then a new try. */
   private openQuestBattle(id: string, auto?: number): void {
     // (an auto-replay of a battle already won: a fresh try with the saved party, no picker; the cast is kept by the squad pick)
@@ -4390,7 +4407,7 @@ class Game {
       if (!canAutoQuest(this.meta, id)) return this.home.open();
       return this.beginQuestTry(id, this.meta.party, auto);
     }
-    const saved = loadSlot('quest');
+    const saved = this.slotRun('quest');
     if (saved?.mode?.kind === 'quest' && saved.mode.quest === id) {
       this.run = saved;
       this.syncPool();
@@ -4406,7 +4423,7 @@ class Game {
   /** The Warchief's Muster (the Nemesis War, `muster.ts`): the one saved part-way carries on; else the party is picked and it begins, in its
    *  own slot (an army run saved is not touched). */
   private openMuster(): void {
-    const saved = loadSlot('muster');
+    const saved = this.slotRun('muster');
     if (saved) {
       this.run = saved;
       this.syncPool();
@@ -4438,7 +4455,7 @@ class Game {
    *  waystone with none, a fresh warband with its gold budget) or from the beginning, the party picked first. */
   private setOutOnRoad(s: RoadStart): void {
     if (s.id === 'continue') {
-      const saved = loadSlot('road');
+      const saved = this.slotRun('road');
       if (!saved) return this.openRoad();
       this.run = saved;
       this.syncPool();
@@ -4625,7 +4642,8 @@ class Game {
   /** Carry on with the saved run (a run saved between an event's card and the next fight picks its card up again). */
   private resume(): void {
     const r = loadRun();
-    if (r && !r.over) this.run = r;
+    // (FIX-SAVES: only a run whose board can be laid is taken up)
+    if (r && !r.over && runLays(r)) this.run = r;
     this.syncPool();
     this.placed.clear();
     this.newBattle();
@@ -6567,6 +6585,27 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
   if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+}
+
+/** FIX-SAVES: the text saved under `key`, or null (none, or a storage that will not be read). */
+function rawOf(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** FIX-SAVES: keep a damaged run's text aside (`RUN_UNREADABLE_KEY`, the first only) and, once that very text is safe there, take it out
+ *  of the slot it was in, so the game is not told of the same damaged run at every visit. True if a damaged run is kept aside. */
+function setAside(raw: string, from: string): boolean {
+  const kept = keepUnreadable(raw, localStorage, RUN_UNREADABLE_KEY);
+  try {
+    if (kept && localStorage.getItem(RUN_UNREADABLE_KEY) === raw && localStorage.getItem(from) === raw) localStorage.removeItem(from);
+  } catch {
+    /* (a storage that will not let go: the run is told of again next time) */
+  }
+  return kept;
 }
 
 /** IPHONE-SAVES 2: whether the storage already holds `run`, under its own key (an army's or the daily's under `RUN_KEY`, a mode with a

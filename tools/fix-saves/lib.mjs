@@ -53,3 +53,17 @@ export async function ready(page) {
   await page.waitForTimeout(1500);
   await clearCards(page);
 }
+
+/** A run as the game's own code makes and saves it: an army's first wave with four heroes hired (the sim bundled and asked). */
+export async function simRun() {
+  const esbuild = await import('esbuild');
+  const { pathToFileURL } = await import('node:url');
+  const out = 'out/fix-saves/sim-run.cjs';
+  await esbuild.build({
+    stdin: { contents: `import { armyRun, summon } from './src/sim/run'; import { newCastle } from './src/sim/castle';
+      const r = armyRun(21, 'orcs', ['knight', 'samurai', 'kunoichi', 'archer', 'wizard'], newCastle()); for (let i = 0; i < 4; i++) summon(r);
+      module.exports = JSON.parse(JSON.stringify(r));`, resolveDir: process.cwd(), loader: 'ts' },
+    outfile: out, bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent', loader: { '.png': 'empty', '.webp': 'empty' },
+  });
+  return (await import(`${pathToFileURL(out).href}?${Date.now()}`)).default;
+}

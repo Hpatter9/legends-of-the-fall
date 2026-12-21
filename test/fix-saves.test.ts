@@ -121,3 +121,32 @@ test('an old keep given its Mage Tower as it loads learns that tower’s spells 
   saveMeta(first, s);
   assert.deepEqual(loadMeta(1, s).spellbook.owned, learnt, 'the second load learns nothing the first had not');
 });
+
+test('a run that cannot lay its board is known before the page lays it, and the page treats it as a damaged run', async () => {
+  const { armyRun, loadRun, runFits, runLays, summon } = await import('../src/sim/run');
+  const { newCastle } = await import('../src/sim/castle');
+  const run = armyRun(5, 'orcs', ['knight', 'archer', 'wizard'], newCastle());
+  summon(run);
+  assert.equal(runLays(run), true);
+  // (laying the board changes nothing of the run)
+  const before = JSON.stringify(run);
+  runLays(run);
+  assert.equal(JSON.stringify(run), before);
+  // (a run whose board throws: not laid, and no throw)
+  const broken = { ...JSON.parse(before), mode: { kind: 'road', leg: 1.5 } } as never;
+  assert.doesNotThrow(() => runLays(broken));
+  assert.equal(runLays(broken), false);
+  // (what once threw there is mended as the run loads: a castle that is none, a land the game does not have, relics that are not relics)
+  for (const change of [{ castle: null }, { area: 'atlantis' }, { keptRelics: { slots: [null, 'x'], ranks: null } }, { keptRelics: 'x' }]) {
+    const r = loadRun(store({ 'legends.run': JSON.stringify({ ...JSON.parse(before), ...change }) }));
+    assert.ok(r && runLays(r), JSON.stringify(change));
+  }
+  // (a road run on a stretch that is no whole number is no run to carry on)
+  assert.equal(runFits({ ...JSON.parse(before), mode: { kind: 'road', leg: 1.5 } } as never), false);
+  // (the page: the run's board tried before it is laid for real, at the start and wherever a saved run is taken up)
+  const main = readFileSync('src/main.ts', 'utf8');
+  const start = main.slice(main.indexOf('let savedRun ='), main.indexOf('this.newBattle();', main.indexOf('let savedRun =')));
+  assert.ok(start.includes('!runLays(savedRun)') && start.includes("tellUnreadable(setAside(runRaw, RUN_KEY), 'run')"));
+  assert.ok(/if \(r && !r\.over && runLays\(r\)\) this\.run = r;/.test(main), 'Continue');
+  for (const kind of ['quest', 'muster', 'road']) assert.ok(main.includes(`this.slotRun('${kind}')`), kind);
+});

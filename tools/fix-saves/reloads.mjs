@@ -266,7 +266,22 @@ async function deploy(page, hires = 2) {
     await page.evaluate(() => document.getElementById('summon').click());
     await page.waitForTimeout(40);
   }
-  await page.evaluate(() => { const g = window.__game; g.autoArrange(true); window.__fs.step(400); if (g.intro) window.__fs.step(12500); document.getElementById('bossCard')?.click(); });
+  await page.evaluate(() => { window.__game.autoArrange(true); window.__fs.step(200); });
+}
+
+/** The wave's board laid afresh from the run, and Auto again, just before Fight!: how a fight goes depends on the order its fighters were
+ *  set down in (a hero hired and placed after the others has a later number), which a page loaded again cannot repeat; laid afresh in
+ *  both the control and the reloaded page, the two fight the very same fight, and what they are paid can be compared to the crown. */
+async function relay(page) {
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.placed.clear();
+    g.newBattle();
+    g.autoArrange(true);
+    window.__fs.step(400);
+    if (g.intro) window.__fs.step(12500);
+    document.getElementById('bossCard')?.click();
+  });
 }
 
 /** Fight! (a wave to be lost: the party's lives gone and its heroes at a touch of death, set as the fight begins, so it is the same fight
@@ -417,9 +432,9 @@ async function play(mode, path, moment, kind, o) {
     let first = null;
     for (let tries = 0; ; tries++) {
       if (tries > 2) throw new Error('the wave was fought again more than twice');
-      await deploy(page, hires);
+      if (tries === 0) await deploy(page, hires);
       if (tries === 0 && (await maybe(tag(end === 'won' ? 'deploy' : `${end}Deploy`), 'same')) === 'gone') return false;
-      if (tries > 0) await deploy(page, 0);
+      await relay(page);
       // (a wave fought again must be the wave that was begun: the same fighters in the same places)
       const laid = await field(page);
       if (tries === 0) first = laid;
