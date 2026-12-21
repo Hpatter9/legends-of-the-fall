@@ -173,6 +173,8 @@ export interface Run {
   duel?: RunDuel;
   /** DEPTH-BUILD: the mentors' perks for the party as the run began (`legacy.ts`); none is none. */
   legacy?: Record<string, { hp?: number; atk?: number; shield?: number }>;
+  /** HALL-OF-HEROES (FIX-PAID): this run's end has been counted for the heroes' rest (`noteRest` in `hall.ts`): once a run. */
+  restNoted?: true;
   /** The castle's levels when the run began (the fights keep them); none when unset. */
   castle?: Castle;
   /** Relic ids held (`relics.ts`). */
