@@ -1,5 +1,8 @@
 # QUEST-DAILY: the quest board restocks once a day
 
+(QUEST-WAIT changed the wait after a claim: a claimed place now refills 4 hours after its claim, or at the day's turn, whichever comes
+first, and says how long is left: `docs/notes/speed-lock-quest-wait.md`. The day's restock below is unchanged.)
+
 The owner: "the queasts should restock once a day only". Before this, a paper's claim left its place empty only until the board was next
 opened, when `openBoard` pinned the next paper from the waiting pool. So a player could claim, reopen and get fresh quests all day.
 

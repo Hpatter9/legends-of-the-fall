@@ -1,5 +1,8 @@
 # QUEST-BOARD: the quest menu as a board with papers pinned on it
 
+(QUEST-DAILY, then QUEST-WAIT, changed when an empty place refills: 4 hours after its claim, or at the day's turn:
+`docs/notes/speed-lock-quest-wait.md`.)
+
 The owner's ask: "Change the quest menu to be a quest board, with papers pinned on it. You click a paper and look at the quest it gives,
 looking like you're reading the actual quest paper. There should be a nice variety of papers. Any and all of them on the board can be done
 at the same time. Only 6 can be up on the board at any time. They can be completed only after they've been looked at… When it's completed
