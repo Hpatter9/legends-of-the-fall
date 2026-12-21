@@ -206,7 +206,7 @@ export const GWEN_RETUNE: Readonly<Record<string, Retune>> = {
     stars: 2,
     length: 'long',
     goal: { kind: 'tally', n: 60000, stat: 'dealt', by: { traits: ['caster', 'mystic', 'arcanist'] } },
-    text: 'Your casters deal 60,000 damage, across fights',
+    text: 'Your Caster, Mystic or Arcanist heroes deal 60,000 damage, across fights',
     offer: ['APPRENTICE WANTED at the candle-works. Must enjoy fire, not too much. To test the applicants we will be watching your spellcasters at work. Sixty thousand worth of scorch and we will know what good looks like.'],
   },
   choirAuditions: {

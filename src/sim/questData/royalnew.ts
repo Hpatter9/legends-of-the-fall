@@ -36,7 +36,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'armies', n: 3 },
     after: 'surveyStones',
-    text: 'Fell a boss in the Restless Dead with no hero falling',
+    text: 'Fell a boss of the Undead Legion with no hero falling',
     offer: [
       'The second corner lies among the barrows, and the barrows have opinions about surveyors.',
       'Bring down a boss of the dead and lose nobody doing it. I have lost enough surveyors; I am running short of men who can hold a chain.',
@@ -56,7 +56,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'armies', n: 3 },
     after: 'surveyBarrows',
-    text: 'Fell a boss among the beasts with no hero falling',
+    text: 'Fell a boss of the Beast Packs with no hero falling',
     offer: [
       'The third corner is a river the wolves have claimed. The map calls it the Wolf Water; so, I gather, do the wolves.',
       'Fell the alpha, or the boar, whichever answers the door, and let no one of yours fall. A river looks well on a map once it is ours.',
@@ -196,7 +196,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'tier', tier: 1 },
     after: 'musterOrcs',
-    text: 'Clear the Restless Dead on Hard or harder',
+    text: 'Clear the Undead Legion on Hard or harder',
     offer: [
       'The dead do not feel the cold, which is why they are so cheerful about winter.',
       'Clear the barrow road on the Hard setting before the snow comes. A muster that leaves the dead at its back is a muster of the very brave or the very foolish.',
@@ -216,7 +216,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'tier', tier: 1 },
     after: 'musterDead',
-    text: 'Clear the Beast Pack on Hard or harder',
+    text: 'Clear the Beast Packs on Hard or harder',
     offer: [
       'The pack comes down off the heights as soon as the first snow lies. It is, by my reckoning, the only part of the winter that arrives on time.',
       'Meet it first. Break the pack on the Hard road and the villages will sleep. My word on it.',
@@ -375,7 +375,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'tier', tier: 2 },
     after: 'crownOrcs',
-    text: 'Clear the Restless Dead on Elite or harder',
+    text: 'Clear the Undead Legion on Elite or harder',
     offer: [
       'The old kings lie in the barrows, and they are consulted on every coronation, whether or not they approve.',
       'Clear the dead on the Elite road, so that when they are consulted this time they answer with respect. A second jewel waits.',
@@ -395,7 +395,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'tier', tier: 2 },
     after: 'crownDead',
-    text: 'Clear the Beast Pack on Elite or harder',
+    text: 'Clear the Beast Packs on Elite or harder',
     offer: [
       'The beasts have no crown to speak of, but they have a king, and he has a bad temper. A coronation requires his blessing, or at least his absence.',
       'Break the pack on the Elite road. I shall settle for the absence.',
@@ -455,7 +455,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'tier', tier: 2 },
     after: 'crownClans',
-    text: 'Clear the Night Parade on Elite or harder',
+    text: 'Clear the Yokai Night Parade on Elite or harder',
     offer: [
       'The Night Parade passes the keep on the eve of every great event, as a courtesy, and ruins the event as a consequence.',
       'Clear them on the Elite road. I should like, for once, to be crowned without a procession of lanterns going the other way.',
@@ -538,8 +538,8 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     after: 'keepMythicClear',
     text: 'Win 15 waves in one Mythic run without the whole party falling',
     offer: [
-      'The chronicle asks whether the keep wins by luck, which is to say, by retries. I should like to answer it.',
-      'Win fifteen Mythic waves in a single run and never let the whole party fall. No second tries. The chronicle will put it in a footnote; I will put it on a banner.',
+      'The chronicle asks whether the keep wins by luck, which is to say, by falling down and getting up again. I should like to answer it.',
+      'Win fifteen Mythic waves in a single run and never let the whole party fall. Not once. The chronicle will put it in a footnote; I will put it on a banner.',
     ],
     going: 'The hearts of the court are kept in a bowl on my desk. I am looking at them. They are looking back.',
     done: ['Fifteen waves and every heart still beating. The scribe said the word "unprecedented" and then asked how to spell it.'],
@@ -598,7 +598,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     length: 'campaign',
     needs: { kind: 'tier', tier: 4 },
     after: 'keepBosses',
-    text: 'Clear the Stone Golems on Mythic in one run, without the whole party falling',
+    text: 'Clear the Golem Forge on Mythic in one run, without the whole party falling',
     offer: [
       'Here is what I could not find the words for. The last road, the hardest, the Golems on Mythic: the whole of it in one run, with the party never once all down.',
       'Then I shall say what the chronicle will say: the keep held. I will write it myself, in ink.',
