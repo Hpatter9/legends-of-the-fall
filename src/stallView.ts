@@ -32,7 +32,7 @@ import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
 import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
-import { rankOf } from './sim/keptCollection';
+import { overWarning, rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
 import { commas } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -252,7 +252,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     if (w.type === 'ore') sheet.append(el('p', 'hsLine', `${w.n} ${ORES[w.trait]?.name ?? w.trait}, the awakening ore of ${classWord(w.trait)}s, for any hero of that class on its awakening panel.`));
     else if (w.type === 'book') bookDetail(sheet, bookById(w.book)!);
     else if (w.type === 'tome') sheet.append(el('p', 'hsLine', `${TOMES[w.size].xp.toLocaleString('en-GB')} XP for one hero, read from its page.`));
-    else if (w.type === 'relic') sheet.append(el('p', 'hsLine', `${keptRule(w.relic, Math.max(1, rankOf(m, w.relic)))} ${rankOf(m, w.relic) ? `You hold it at ${rankWord(w.relic, rankOf(m, w.relic))}.` : 'You have not unlocked it yet.'}`));
+    else if (w.type === 'relic') sheet.append(el('p', 'hsLine', `${keptRule(w.relic, Math.max(1, rankOf(m, w.relic)))} ${rankOf(m, w.relic) ? `You hold it at ${rankWord(w.relic, rankOf(m, w.relic))}.` : 'You have not unlocked it yet.'}${overWarning(m, w.relic, w.n) ? ` ${overWarning(m, w.relic, w.n)}` : ''}`));
     else if (w.type === 'remedy') sheet.append(el('p', 'hsLine', `A remedy: ${REMEDIES[w.remedy].text}, used between waves from the run's pack. You own ${m.satchel?.[w.remedy] ?? 0}; a run carries the best you own, up to ${SATCHEL_MAX} (${ELIXIR_MAX === 1 ? 'one Elixir' : `${ELIXIR_MAX} Elixirs`}).`));
     const why = trader ? whyNotBuyFrom(m, trader, w as TradeWare, todayKey()) : whyNotBuy(m, w as Ware, todayKey());
     if (why) menuNote(sheet, why).classList.add('hsWhy');
