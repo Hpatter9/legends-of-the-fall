@@ -191,3 +191,25 @@ test('every key the game keeps on the device is either wiped by Start over or ke
   // (and every save key is one Start over wipes and a save code carries)
   for (const k of SAVE_KEYS) assert.ok(WIPE_KEYS.includes(k), k);
 });
+
+test('a hero of a kind the game no longer has leaves a loaded run, its squad and its pool; the rest of the run carries on', async () => {
+  const { loadRun, runLays } = await import('../src/sim/run');
+  const { UNITS } = await import('../src/sim/units');
+  // (the run 0.25.0 saved, by its own code: a Rogue hired, and in the pool)
+  const old = JSON.parse(readFileSync('test/fixtures/fix-saves/0.25.0.json', 'utf8')) as { run: { roster: { id: number; kind: string }[]; squad: number[]; pool: string[]; gold: number } };
+  assert.ok(old.run.roster.some((h) => !UNITS[h.kind]), 'the old run holds a kind since gone');
+  const r = loadRun(store({ 'legends.run': JSON.stringify(old.run) }))!;
+  assert.ok(r, 'still a run');
+  assert.ok(r.roster.length > 0 && r.roster.every((h) => !!UNITS[h.kind]));
+  assert.equal(r.roster.length, old.run.roster.filter((h) => !!UNITS[h.kind]).length, 'only the vanished kind left');
+  assert.ok(r.squad.every((id) => r.roster.some((h) => h.id === id)));
+  assert.ok((r.pool ?? []).every((k) => !!UNITS[k]));
+  assert.equal(r.gold, old.run.gold);
+  assert.ok(runLays(r));
+  // (the page's own net under it: the start-up's first board is tried, and a saved run that cannot be drawn is kept aside)
+  const main = readFileSync('src/main.ts', 'utf8');
+  const at = main.indexOf('this.wire();\n    try {\n      this.newBattle();');
+  assert.ok(at > 0, 'the first board is laid inside a try');
+  const net = main.slice(at, main.indexOf('// (the game opens on the castle', at));
+  assert.ok(net.includes('if (!savedRun) throw err;') && net.includes('setAside(raw, RUN_KEY)') && net.includes("tellUnreadable(kept, 'run')"));
+});

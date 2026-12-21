@@ -766,6 +766,13 @@ export function catalogueRun(r: Run): Run {
   if (r.runes) r.runes = readRunes(r.runes) ?? newRunes();
   // (REMOVE-DYNASTY: a run saved under the Legend Oath marches on free of it, its slain back in the squad's reach)
   for (const k of ['oath', 'slain', 'oathFalls', 'oathWave']) delete (r as unknown as Record<string, unknown>)[k];
+  // (FIX-SAVES: a hero of a kind the game no longer has (the Rogue of the first weeks) leaves the run, the squad and the draw pool: the
+  // page drew every hired hero as it started, and one with no kind to draw stopped the game at its loading screen on every visit)
+  if (Array.isArray(r.roster) && r.roster.some((h) => !h || typeof h !== 'object' || !UNITS[h.kind])) {
+    r.roster = r.roster.filter((h) => !!h && typeof h === 'object' && !!UNITS[h.kind]);
+    if (Array.isArray(r.squad)) r.squad = r.squad.filter((id) => r.roster.some((h) => h.id === id));
+  }
+  if (Array.isArray(r.pool) && r.pool.some((k) => !UNITS[k])) r.pool = r.pool.filter((k) => !!UNITS[k]);
   // (FIX-SAVES: the king's relics the run carries, only what reads as them: anything else threw as the board was laid)
   if (r.keptRelics !== undefined) {
     const kept = readKeptLoadout(r.keptRelics);

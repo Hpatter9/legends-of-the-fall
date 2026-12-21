@@ -905,7 +905,21 @@ class Game {
     fit();
     onSettings(fit);
     this.wire();
-    this.newBattle();
+    try {
+      this.newBattle();
+    } catch (err) {
+      // (FIX-SAVES: the loaded run's board could not be drawn (`runLays` tries the fight's rules; this is the picture). The game does not
+      // stop at its loading screen for it: the run is a damaged one, kept aside, and the board behind the camp is a fresh run's)
+      if (!savedRun) throw err;
+      console.warn('the saved run could not be drawn', err);
+      const raw = rawOf(RUN_KEY);
+      const kept = raw !== null && setAside(raw, RUN_KEY);
+      this.run = armyRun((Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
+      this.syncPool();
+      this.placed.clear();
+      this.newBattle();
+      void tellUnreadable(kept, 'run');
+    }
     // (the game opens on the castle, unless a seed is given in the address)
     // (UX-FIXES: ... except a new save's first session, which starts on wave 1 of the first army: the run is saved, and Home is one tap away)
     // (UX-FIXES: the home screen's opening tells the unlock cards held back during a run)

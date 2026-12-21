@@ -10,7 +10,7 @@
 //   5. the same with two reloads in a row, and with a hide and a show and no reload.
 // The slots: a road run played over an army run in progress leaves `legends.run` as it was, and the reverse.
 //
-//   cp -r out/web out/web-reloads && node tools/fix-saves/reloads.mjs [--only army] [--moment card] [--kind reload|twice|hideShow|kill] [--jobs 4] [-v]
+//   cp -r out/web out/web-reloads && node tools/fix-saves/reloads.mjs [--only army] [--moment card] [--kinds reload,twice,hideShow,kill] [--kind twice] [--jobs 4] [-v]
 //
 // It prints one PASS/FAIL line per mode x moment x kind and exits 1 on any FAIL. The fights are stepped on the game's own clock by hand
 // (the page's ticker stopped, 33 ms a frame), so the control and the reloaded page play the same fights.
@@ -177,6 +177,7 @@ const parse = (s) => { try { return JSON.parse(s ?? 'null'); } catch { return '<
 
 /** The paths of a keep or a run that are clocks, or only say what the page has shown: never pay. */
 const CLOCKS = [/^diag/, /\.at$/, /^seenAt/, /^lastSeen/, /^firstSteps/, /^runsBegun/, /^noticeRun/];
+const LOOKS = [/^entrances/, /^films/, /^seen\b/, /^armySeen/];
 function diff(a, b, path = '', out = []) {
   if (out.length > 40) return out;
   // (nothing, none and empty are one: a keep read again drops a count of 0 it wrote)
@@ -236,7 +237,8 @@ async function begin(page, mode, o) {
   await page.evaluate(() => window.__fs.arm());
   await shut(page);
   // (a later wave: the run moved there and saved as a run begun there is)
-  if (mode !== 'army' && o.stage && o.stage > 1) await page.evaluate((o) => { const g = window.__game; g.run.stage = o.stage; if (o.gold) g.run.gold = o.gold; g.startRun(g.run); }, o);
+  // (and a seed of the tool's own where the game takes the clock's, so the control and the reloaded page hire the same heroes)
+  if (mode !== 'army' && ((o.stage && o.stage > 1) || o.seed)) await page.evaluate((o) => { const g = window.__game; if (o.stage) g.run.stage = o.stage; if (o.gold) g.run.gold = o.gold; if (o.seed) g.run.seed = o.seed; g.startRun(g.run); }, o);
   const s = await at(page);
   if (s.home || s.phase !== 'deploy' || s.kind !== mode) throw new Error(`${mode} did not begin: ${JSON.stringify(s)}`);
 }
@@ -554,7 +556,9 @@ const MOMENTS = {
   boon: ['card', 'boonCard'],
   stone: ['clearedEnded', 'clearedCard'],
 };
-const KINDS = ['reload', 'twice', 'hideShow', 'kill'];
+/** The bounces tried at every moment: one reload by default (a full table in a quarter of an hour); `--kinds reload,twice,hideShow,kill`
+ *  for the rest (two reloads in a row; a hide and a show with no reload; a crash with no hide event at all). */
+const KINDS = opt('--kinds', 'reload').split(',').filter(Boolean);
 
 /** The modes' matrix: each path's own start. */
 const MATRIX = [
@@ -564,10 +568,10 @@ const MATRIX = [
   { mode: 'daily', path: 'win', o: {} },
   { mode: 'daily', path: 'lose', o: {} },
   { mode: 'daily', path: 'clear', o: { stage: 10, gold: 600 } },
-  { mode: 'road', path: 'win', o: {} },
-  { mode: 'road', path: 'lose', o: {} },
-  { mode: 'road', path: 'boon', o: { stage: 5, gold: 600 } },
-  { mode: 'road', path: 'stone', o: { stage: 10, gold: 600 } },
+  { mode: 'road', path: 'win', o: { seed: 4421 } },
+  { mode: 'road', path: 'lose', o: { seed: 4422 } },
+  { mode: 'road', path: 'boon', o: { seed: 4423, stage: 5, gold: 600, help: true } },
+  { mode: 'road', path: 'stone', o: { seed: 4424, stage: 10, gold: 600, help: true } },
   // (a quest battle: The Kiln Road, three waves, opened by its quest taken; its story already told)
   { mode: 'quest', path: 'win', o: { quest: 'kilnRoad', save: questSave() } },
   { mode: 'quest', path: 'lose', o: { quest: 'kilnRoad', save: questSave() } },
@@ -593,7 +597,7 @@ const EXTRAS = {
     await page.waitForTimeout(500); await shut(page);
     const army0 = (await store(page))['legends.run'];
     if (diff(left, runFace(parse(army0))).length) fails.push(`leaving for the home screen did not save the army run as it stood: ${diff(left, runFace(parse(army0))).join('; ')}`);
-    await begin(page, 'road', {});
+    await begin(page, 'road', { seed: 4425 });
     await deploy(page, 3); await relay(page); await fight(page);
     await page.evaluate(() => window.__fs.until('mid', 4000));
     if ((await store(page))['legends.run'] !== army0) fails.push('beginning the road changed legends.run');
@@ -690,6 +694,22 @@ const EXTRAS = {
     await context.close();
     return { fails };
   },
+  /** The Rookery opened and closed with no run ever begun: the board behind the home screen is no run to save or to offer. */
+  'slots · the Rookery closed with no run begun': async () => {
+    const { context, page, errors } = await open(veteran());
+    const fails = [];
+    const before = await page.evaluate(() => ({ saved: localStorage.getItem('legends.run') !== null, offered: window.__game.home.hooks.hasRun() }));
+    await page.evaluate(() => window.__game.home.hooks.onRecruit());
+    await page.waitForTimeout(700);
+    await page.evaluate(() => document.getElementById('gachaClose').click());
+    await page.waitForTimeout(600);
+    const after = await page.evaluate(() => ({ saved: localStorage.getItem('legends.run') !== null, offered: window.__game.home.hooks.hasRun(), info: window.__game.home.hooks.runInfo() }));
+    if (before.saved || before.offered) fails.push(`a fresh keep already had a run: ${JSON.stringify(before)}`);
+    else if (after.saved || after.offered) fails.push(`closing the Rookery saved a run that was never begun, and the home screen offers to continue it: ${JSON.stringify(after)}`);
+    if (errors.length) fails.push(`page errors: ${errors.slice(0, 2).join(' | ')}`);
+    await context.close();
+    return { fails };
+  },
   /** The War Horn blown mid-fight, then the page thrown away: the horn is spent in the keep at once, and the wave is fought again. */
   'lost · the War Horn blown, then a reload mid-fight': async () => {
     const { context, page, errors } = await open(veteran({ eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true }, ultSeen: {} }));
@@ -698,7 +718,7 @@ const EXTRAS = {
     await deploy(page, 5); await relay(page); await fight(page);
     await page.evaluate(() => window.__fs.until('mid', 4000));
     const h0 = await page.evaluate(() => window.__game.meta.eidolons?.horn);
-    await page.evaluate(() => { const h = document.querySelector('.ehFight'); if (h && !h.hidden) h.click(); });
+    await page.evaluate(() => { window.__fs.step(2200); const h = document.querySelector('.ehFight'); if (h && !h.hidden) h.click(); });
     await page.waitForTimeout(300);
     await page.evaluate(() => { document.querySelector('.ehRow .primary')?.click(); window.__fs.step(300); });
     const h1 = await page.evaluate(() => window.__game.meta.eidolons?.horn);
@@ -846,14 +866,20 @@ async function matrix() {
         if (t.error) return say(false, name, `could not be driven: ${t.error} ${JSON.stringify(t.where)}\n${[...t.fails, ...t.notes].join('\n')}`);
         if (!t.bounced) return say(null, name, `not covered: the moment never came (${t.notes.join('; ')})`);
         const fails = [...t.fails];
-        const km = diff(cm, parse(t.end['legends.meta']));
+        // (what only says a show has been played, a boss's entrance met, is told apart: it is no pay)
+        const all = diff(cm, parse(t.end['legends.meta']));
+        const km = all.filter((d) => !LOOKS.some((r) => r.test(d)));
+        const looks = all.filter((d) => LOOKS.some((r) => r.test(d)));
         if (km.length) fails.push(`the keep at the end is not the control's (control -> this): ${km.slice(0, 14).join('; ')}`);
-        const rm = diff(parse(c1.end[slot]), parse(t.end[slot]));
+        // (an ended run left in its slot is no run: the game reads it as none, `loadSlot`, `hasRun`; the road empties its slot only as its
+        // loss card is left, so a reload on that card leaves the dead run there, which is the same as none)
+        const live = (r) => (r && r.over ? null : r);
+        const rm = diff(live(parse(c1.end[slot])), live(parse(t.end[slot])));
         // (a wave fought again at a deploy re-rolls nothing: the run must match too, except a wave card bounced, see the report)
         if (rm.length) fails.push(`the run at the end is not the control's (control -> this): ${rm.slice(0, 10).join('; ')}`);
         const go = diff(c1.canGoOn, t.canGoOn);
         if (go.length) fails.push(`what the home screen offers to carry on differs: ${go.join('; ')}`);
-        say(!fails.length, name, fails.length ? `${fails.join('\n')}${VERBOSE ? `\n${t.notes.join('\n')}` : ''}` : '');
+        say(!fails.length, looks.length ? `${name}  (looks only, control -> this: ${looks.join('; ')})` : name, fails.length ? `${fails.join('\n')}${VERBOSE ? `\n${t.notes.join('\n')}` : ''}` : '');
       });
     }
     await pool(tasks, JOBS);
