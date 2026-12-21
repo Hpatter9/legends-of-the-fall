@@ -114,6 +114,7 @@ import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
+import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
@@ -494,6 +495,8 @@ class Game {
   private hover: [number, number] | null = null;
   /** The fight speed: kept from wave to wave and fight to fight, and the last choice is remembered in the settings. */
   private speed: 1 | 2 | 3 = settings().speed;
+  /** SPEED-LOCK: when the shut speed button last said why (the page's clock, ms). */
+  private lockSaid = -1e9;
   private acc = 0;
   private scale = 1;
   /** The spell card chosen, waiting for a tile (armed by a tap, or held in a drag). */
@@ -3868,6 +3871,13 @@ class Game {
     });
     $('bossCard').addEventListener('click', () => this.endIntro());
     $('speed').addEventListener('click', () => {
+      // (SPEED-LOCK: shut until the army stars are won: a tap says why, and nothing changes)
+      if (!fastOpen(this.meta)) {
+        // (said once a few seconds, however often it is tapped: the toasts show one at a time)
+        if (performance.now() - this.lockSaid > 4000) toastLines([fastLockLine(this.meta)]);
+        this.lockSaid = performance.now();
+        return;
+      }
       this.setSpeed(this.speed >= this.fastest() ? 1 : ((this.speed + 1) as 2 | 3));
       // (the last choice is remembered; ×3 is only for tiers already cleared, so the setting keeps ×2 at most)
       setSetting('speed', Math.min(this.speed, 2) as 1 | 2);
@@ -3886,8 +3896,9 @@ class Game {
     refreshUpdatesDot(); // (the gears' dot while the Updates page has news: settings.ts)
   }
 
-  /** The fastest speed this fight may run at: ×3 on an army tier already cleared, or during an auto-replay; ×2 otherwise. */
-  private fastest(): 2 | 3 {
+  /** The fastest speed this fight may run at: ×3 on an army tier already cleared, or during an auto-replay; ×2 otherwise; and ×1 alone
+   *  until the army stars open the faster speeds (SPEED-LOCK, `maxSpeed`). */
+  private fastest(): 1 | 2 | 3 {
     return maxSpeed(this.meta, armyOfRun(this.run)?.id, tierOfRun(this.run), !!this.auto);
   }
 
@@ -3897,7 +3908,10 @@ class Game {
     $('speed').textContent = `×${momentSpeed(this.speed, this.speedShown)}`;
     // (PAINTED-BUTTONS: the painted chevrons, one, two or three, by the CSS from this; the words for a reader)
     $('speed').dataset.speed = String(this.speed);
-    $('speed').setAttribute('aria-label', `Fight speed ×${this.speed}`);
+    // (SPEED-LOCK: shut, the medallion wears the painted lock, and says so to a reader)
+    const locked = !fastOpen(this.meta);
+    $('speed').toggleAttribute('data-locked', locked);
+    $('speed').setAttribute('aria-label', locked ? `Fight speed ×1. ${fastLockLine(this.meta)}` : `Fight speed ×${this.speed}`);
   }
 
   /* -------------------------------------------------------------- PAUSE-TIPS: the pause, and the wave's unlock tutorials */
@@ -4232,6 +4246,7 @@ class Game {
   /** The one-time notice of an earned deploy helper (Auto merge, Auto place), shown on the deploy screen after its army falls (DEPLOY-ZOOM). */
   private tellUnlocks(): void {
     this.tellSpellSlots();
+    this.tellFastSpeed();
     const due = featuresToTell(this.meta);
     if (!due.length) return;
     markTold(this.meta, due);
@@ -4240,6 +4255,16 @@ class Game {
     // tutorial was already seen, so nothing is told twice and nothing goes untold)
     const lines = due.filter((f) => tutorialSeen(this.meta, f)).map((f) => FEATURES[f].line);
     if (lines.length) toastLines(lines);
+  }
+
+  /** SPEED-LOCK: the faster fight speeds, opened by the army stars, are told once by the standard notice (a toast, on the deploy screen
+   *  after the stars are won), and the speed button loses its lock. */
+  private tellFastSpeed(): void {
+    const lines = tellFast(this.meta);
+    if (!lines.length) return;
+    saveMeta(this.meta);
+    this.setSpeed(this.speed);
+    toastLines(lines);
   }
 
   /** SPELL-SLOTS: a spell slot the stars have just opened is told once, by the standard notice (a toast, which the run's recap lists in
@@ -6249,7 +6274,7 @@ class Game {
     $('panel').classList.toggle('canMerge', pairs > 0);
     mergeAll.textContent = `Auto merge · ${pairs}`;
     mergeAll.dataset.n = String(pairs);
-    mergeAll.title = pairs ? `Merge every pair ready (${pairs}), and the pairs those make, up to rank 4${run.runes ? '; and the runes\' twins' : ''}` : '';
+    mergeAll.title = pairs ? `Merge every pair ready (${pairs}), and the pairs those make, up to grade 4${run.runes ? '; and the runes\' twins' : ''}` : '';
     ($('fight') as HTMLButtonElement).disabled = b.phase !== 'deploy' || n === 0 || !!this.questBlock();
     $('clock').textContent = b.phase === 'deploy' ? '' : clock(b.t);
     const result = $('result');

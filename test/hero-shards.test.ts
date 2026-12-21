@@ -261,11 +261,11 @@ test('a hero not owned says how to get it: a secret hint for one earned in play,
   // (SECRET-HEROES, the owner's ask: a hero earned in play is a secret, with a vague hint, no name and no bar, however far on the save is)
   const tyrant = lockInfo(m, 'tyrant')!;
   // (HERO-TALES-2: every one of them comes by a tale now, so every hint is the tavern's)
-  assert.equal(tyrant.line, 'A hero waits for a tale to be told in the tavern');
+  assert.equal(tyrant.line, 'A hero waits for a tale to be told');
   assert.deepEqual([tyrant.now, tyrant.need, tyrant.named], [0, 0, false]);
   m.tower = 22;
   assert.equal(lockInfo(m, 'tyrant')!.need, 0, 'no bar to give it away');
-  assert.equal(lockInfo(m, 'werewolf')!.line, 'A hero waits for a tale to be told in the tavern');
+  assert.equal(lockInfo(m, 'werewolf')!.line, 'A hero waits for a tale to be told');
   // (past the party's first two, whose single shard brings them in whole, so a bar shows)
   m.unlocked.push(...toCollect(m).slice(0, WELCOME));
   const kind = toCollect(m)[0];

@@ -9,7 +9,7 @@ import { heroClassLabel, heroName } from './sim/heroNames';
 import { awakenedOf, AWAKEN_SHARDS } from './sim/awaken';
 import { LUCKY_ODDS, MAX_RANK, RANK_MULT, RANK_SHARDS, rankOf, saveMeta, stoneCost, stonesOf, takenRank, useStones, type Meta, type Pull } from './sim/meta';
 import { closest, haveOf, nearestBegun, needOf, ownedCount } from './sim/unlock';
-import { pityAt } from './sim/unlockRules';
+import { contentCountWord, pityAt } from './sim/unlockRules';
 import { isSecret } from './sim/secretHeroes';
 import { secretFigure } from './secretView';
 import { portrait } from './render/sheets';
@@ -342,7 +342,7 @@ export function pityLine(m: Meta): string {
 
 /** The recruit page's short rule: what a stone is, the lucky chance, and why new heroes turn up less as the roster grows. */
 export function ratesText(): string {
-  return `Each raven you send carries the keep's plea to one hero. A new hero answers your call when its pleas are all received; one you have renews its oath and earns rank (+${Math.round((RANK_MULT - 1) * 100)}% hp and attack a rank, up to ${MAX_RANK}, then awakening): tap Rank up on its sheet to take it. One raven in ${LUCKY_ODDS} is a lucky one: a whole hero you do not have answers at once. The more heroes you have, the more ravens fly to them rather than to a new one. Ravens come in chests: buy them in the chest shop with crowns, or win them from armies and the daily. Ten heroes answer only when word of your deeds reaches them, never by raven: see the Heroes tab.`;
+  return `Each raven you send carries the keep's plea to one hero. A new hero answers your call when its pleas are all received; one you have renews its oath and earns rank (+${Math.round((RANK_MULT - 1) * 100)}% hp and attack a rank, up to ${MAX_RANK}, then awakening): tap Rank up on its sheet to take it. One raven in ${LUCKY_ODDS} is a lucky one: a whole hero you do not have answers at once. The more heroes you have, the more ravens fly to them rather than to a new one. Ravens come in chests: buy them in the chest shop with crowns, or win them from armies and the daily. ${contentCountWord()} heroes answer only when word of your deeds reaches them, never by raven: see the Heroes tab.`;
 }
 
 /** The plain line under the summon buttons. */

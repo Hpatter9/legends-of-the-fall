@@ -29,6 +29,7 @@ import { costumeNow, dressWalk } from '../duchessDress';
 import { AwakenAura } from './awakenAura';
 import { FRAME as GOAT_FRAME } from './duchessRules';
 import { settings, saverOn } from '../settings';
+import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps, stageRes } from '../coolRules';
 import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
@@ -740,7 +741,8 @@ class Run {
     let sx = f.jx;
     let sy = f.jy;
     const fx = shot.fx ?? [];
-    if (!calm()) {
+    // (OWNER-LIST D: a film's shakes go through the game's one switch, `SCREEN_SHAKE`)
+    if (screenShakes(calm())) {
       if (fx.includes('shake') && c.shotT < SHAKE_S) {
         const k = (1 - c.shotT / SHAKE_S) * 3;
         sx += Math.sin(c.shotT * 90) * k;

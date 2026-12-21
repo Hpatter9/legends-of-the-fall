@@ -83,22 +83,22 @@ export const TRAITS: Record<string, Trait> = {
   ]),
   mystic: trait('mystic', 'Mystic', 'origin', 'My', [
     tier(2, 'Ley Lines', "King's spells cost a quarter less", "The king's spells cost a quarter less mana."),
-    tier(3, 'Echo', "Each king's spell echoes at 30%", "Every king's spell (but those that call or raise) echoes 1.5 seconds later on the same spot at 30% of its strength."),
+    tier(3, 'Echo', "Each king's spell echoes at 30%", "Every king's spell (but those that call, raise or move) echoes 1.5 seconds later on the same spot at 30% of its strength."),
     tier(4, 'Conflux', 'Every fourth spell is free, and cast twice', "Every fourth king's spell of a fight is free, and lands a second time at full strength."),
   ]),
   yokai: trait('yokai', 'Yokai', 'origin', 'Yo', [
     tier(2, "Will-o'-Wisps", 'Yokai slip 8% of blows and leave wisps', 'Yokai slip 8% of blows, and a Yokai that slips one leaves a spirit wisp on its tile that hurts the foe who steps on it.', { dodge: 0.08, yokaiWisp: true }),
-    tier(3, 'Foxfire Twin', 'A Yokai brought low splits in two', 'Once a wave, a Yokai brought below 40% health splits: a foxfire twin with a quarter of its health and half its attack stands beside it for 10 seconds and draws blows.', { dodge: 0.08, yokaiWisp: true }),
+    tier(3, 'Foxfire Twin', 'A Yokai brought low splits in two', 'Once a wave, a Yokai brought below 40% health splits: a foxfire twin with a fifth of its health and half its attack stands beside it for 10 seconds and draws blows.', { dodge: 0.08, yokaiWisp: true }),
     tier(4, 'Night Parade', 'Each wave opens in spirit dusk', 'Each wave opens in spirit dusk for 5 seconds: the foes walk and act 15% slower, and every foe slain in the dusk leaves a wisp where it fell.', { dodge: 0.08, yokaiWisp: true }),
   ]),
   knightly: trait('knightly', 'Knightly', 'origin', 'Kn', [
-    tier(2, 'Shield Wall', '10% less damage shoulder to shoulder', 'A Knightly hero with a friend on a tile beside it takes 10% less damage.'),
+    tier(2, 'Shield Wall', '8% less damage shoulder to shoulder', 'A Knightly hero with a friend on a tile beside it takes 8% less damage.'),
     tier(3, 'Oath of Protection', 'Knights take blows for the badly hurt', 'A blow on a hero below 30% health is taken instead by the nearest Knightly hero within 2 tiles (each knight once every 6 seconds).'),
     tier(4, "The Order's Standard", 'A standard is planted each wave: +15%, -10%', "At each wave's start the Order plants its standard among the party. Friends within 2 tiles of it deal 15% more, take 10% less and mend 1% of their health a second while it stands."),
   ]),
   holy: trait('holy', 'Holy', 'origin', 'Ho', [
     tier(2, 'Blessing', 'Healing is 15% stronger', 'Every heal on a hero is 15% stronger.'),
-    tier(3, 'Consecrated Ground', 'Holy ground mends friends and burns foes', "At each wave's start the ground round each Holy hero is hallowed: a hero on it mends 1% of its health a second, and a foe on it is burnt by the light."),
+    tier(3, 'Consecrated Ground', 'Holy ground mends friends and burns foes', "At each wave's start the ground round each Holy hero is hallowed: a hero on it mends 0.2% of its health a second, and a foe on it is burnt by the light."),
     tier(4, 'Resurrection', 'Once a wave, the first to fall rises at once, free', 'Once a wave, the first hero to fall is raised by light at once, at a fifth of its health, and no life is spent.'),
   ]),
   wild: trait('wild', 'Wild', 'origin', 'Wi', [
@@ -107,12 +107,12 @@ export const TRAITS: Record<string, Trait> = {
     tier(4, 'Stampede', "A stampede tramples the foes' thickest file", "3 seconds into each wave, and every 20 seconds after, a stampede thunders down the file with the most foes: each foe in it is trampled for more than the party's might and knocked back a tile."),
   ]),
   arcane: trait('arcane', 'Arcane', 'origin', 'Ar', [
-    tier(2, 'Flux', "Each skill tops up a friend's pool 10%", 'When a hero casts a skill, the friend with the emptiest pool gains a tenth of a pool.'),
+    tier(2, 'Flux', "Each skill tops up a friend's pool 8%", 'When a hero casts a skill, the friend with the emptiest pool gains 8% of a pool.'),
     tier(3, 'Spell Weave', 'Three skills in 3 s: an arcane burst', "When three skills are cast within 3 seconds, an arcane burst strikes round the third one's nearest foe for one and a half times the party's might."),
     tier(4, 'Overload', 'Ultimates start 30% fuller, refund a quarter', 'Every ultimate meter starts each wave 30% fuller, and casting an ultimate gives a quarter of the meter back.'),
   ]),
   frontier: trait('frontier', 'Frontier', 'origin', 'Fr', [
-    tier(2, 'Trailblazers', 'The party moves quicker, over rough ground unslowed', 'Heroes act and walk 4% faster, are not slowed by mud, tall grass, water or snow, and are not held by the field\'s snares.'),
+    tier(2, 'Trailblazers', 'The party moves quicker, over rough ground unslowed', 'Heroes act and walk 4% faster, are not slowed by water, mud, brambles, bogs, lava or hot coals, and are not held by the field\'s snares.'),
     tier(3, 'Ambush', "Three snares laid in the foes' path each wave", "At each wave's start three snares are laid on the tiles the foes nearest the party will step on."),
     tier(4, 'Wanted', 'The toughest foe is Wanted: +40% against it', "The wave's toughest foe is marked Wanted: heroes deal 40% more to it, and when it falls every hero gains 4 seconds of haste and mends 10%."),
   ]),
@@ -134,7 +134,7 @@ export const TRAITS: Record<string, Trait> = {
   vampire: trait('vampire', 'Vampire', 'origin', 'Vm', [
     tier(2, 'Thirst', 'Vampires drink 8% of what they deal', 'A Vampire drinks back 8% of the damage it deals.'),
     tier(3, 'Swarm', 'A Vampire brought low bursts into bats', 'Once a wave, a Vampire brought below 30% health bursts into bats, mends 15% and comes together away from the foes.', { vampireSwarm: true }),
-    tier(4, 'Blood Thralls', 'The first two foes slain rise as your thralls', 'The first two foes slain each wave rise as blood thralls with a third of their health and half their bite, and fight for the party until the wave ends. Bosses and nemeses do not rise.', { vampireSwarm: true }),
+    tier(4, 'Blood Thralls', 'The first two foes slain rise as your thralls', 'The first two foes slain each wave rise as blood thralls with a quarter of their health and 40% of their bite, and fight for the party until the wave ends. Bosses, nemeses, large foes and summoned ones do not rise.', { vampireSwarm: true }),
   ]),
   guardian: trait('guardian', 'Guardian', 'class', 'Gu', [
     tier(2, 'Challenge', 'Foes beside a Guardian must strike it', 'A foe beside a Guardian must strike a Guardian, and the Guardians take 7% less damage.'),
@@ -158,7 +158,7 @@ export const TRAITS: Record<string, Trait> = {
   ]),
   warden: trait('warden', 'Warden', 'class', 'Wa', [
     tier(2, 'Watchful', 'Heroes beside a Warden take 5% less', 'A hero on a tile beside a Warden takes 5% less damage.'),
-    tier(3, 'Sanctuary', 'Heroes behind a Warden take 5% less', 'A hero with a Warden standing in front of it in the same file takes 5% less damage.'),
+    tier(3, 'Sanctuary', 'Heroes behind a Warden take 5% less', 'A hero with a Warden standing in front of it in the same file, within 3 tiles, takes 5% less damage.'),
     tier(4, 'Warding Circle', 'At half health, the Wardens raise circles', "Once a wave, when the party's health falls below half, every Warden raises a warding circle round it for 6 seconds: heroes in it take a quarter less damage."),
   ]),
   trickster: trait('trickster', 'Trickster', 'class', 'Tr', [
@@ -193,7 +193,7 @@ export const TRAITS: Record<string, Trait> = {
   ]),
   arcanist: trait('arcanist', 'Arcanist', 'class', 'Ac', [
     tier(2, 'Runic Study', "King's spells 15% stronger", "The king's spells hit and heal 15% harder."),
-    tier(3, 'Spell Sling', "King's spells make Arcanists cast", "When the king casts a spell, each Arcanist's pool gains a tenth and it is ready to cast at once."),
+    tier(3, 'Spell Sling', "King's spells make Arcanists cast", "When the king casts a spell, each Arcanist's pool gains 5% and it is ready to cast at once."),
     tier(4, 'Chronal Anchor', 'Once a wave, time turns back 4 s for the party', "Once a wave, when the party's health first falls below a fifth, time turns back 4 seconds for every hero: its place returns to where it was and its health toward what it was (a tenth of its health at most), and a hero fallen in those 4 seconds stands again without spending a life."),
   ]),
   bulwark: trait('bulwark', 'Bulwark', 'class', 'Bw', [

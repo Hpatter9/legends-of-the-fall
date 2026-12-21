@@ -120,7 +120,7 @@ export const SETS: Record<string, RelicSet> = {
     story: "What the keep kept when it could, and what it pawned when it couldn't.",
     relics: ['luckyCoin', 'gildedIngot', 'jewelCrown', 'spyglass'],
     two: { text: '+6 gold for every win', fx: { gold: 6 } },
-    three: { text: '+10 gold for every win, and +3% hp', fx: { gold: 10, hp: 1.03 } },
+    three: { text: '+10 gold more for every win, and +3% hp', fx: { gold: 10, hp: 1.03 } },
   },
 };
 // (the Eidolons' six reliquaries, RELICS-3: three relics each, drawn by no run since CALAMITY-GONE. Two give a small bonus in the Eidolon's element; all three

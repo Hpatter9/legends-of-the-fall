@@ -557,20 +557,20 @@ export function heroUltimates(first: (kind: string) => Skill | undefined): Recor
     // ---- the front line ----
     // (RPG-SPELLS batch 3: the tanks' and supports' ultimates, renamed, with what the toolkit adds: the Knight's aura, the Peasant's charge,
     // the Fissure's spires, the Bard's thunderclap; the Commander's charge is below, with the first eight)
-    knight: ult('Indomitable', 'Every foe within 5 tiles must go for him for 6s; he takes half damage, a quarter of his health forms a shield, and the allies within 2 of him take a fifth less for 6s', 700, 'defend', (b, me, out) => {
+    knight: ult('Indomitable', 'Every foe within 5 tiles must go for him for 3.6s; he takes half damage, 9% of his health forms a shield, and the allies within 2 of him take a fifth less for 3.6s', 700, 'defend', (b, me, out) => {
       if (!fortify(b, me, out, { reach: 5, taunt: 6000, guard: 6000, shield: 0.25 })) return false;
       knightsAura(b, me, dur(me, 6000), out);
       return true;
     }, 'Last Bastion'),
-    peasant: ult('Call to Arms', 'Every ally closes ranks and takes half damage for 6s, a sixth of their health comes back, and he leads a charge of up to 3 tiles at the nearest foe', 700, 'attack2', (b, me, out) => {
+    peasant: ult('Call to Arms', 'Every ally closes ranks and takes half damage for 5.1s, 12% of their health comes back, and he leads a charge of up to 3 tiles at the nearest foe', 700, 'attack2', (b, me, out) => {
       if (!inSight(b, me)) return false;
       bless(b, me, out, { guard: 6000, healShare: 1 / 6 });
       chargeNearest(b, me, 3, 1.5, out);
       return true;
     }, 'Mass Muster'),
-    paladin: ult('Holy Nova', 'Foes within 4 tiles are struck and must go for him for 5s; the allies near him are healed and shielded', 800, 'attack2', (b, me, out) =>
+    paladin: ult('Holy Nova', 'Foes within 4 tiles are struck and must go for him for 4.1s; he and the allies within 3 of him take half damage for as long, and those allies are healed', 800, 'attack2', (b, me, out) =>
       fortify(b, me, out, { reach: 4, taunt: 5000, guard: 5000, allies: 3, heal: 7, smite: 1.2 }), 'Divine Aegis'),
-    juggernaut: ult('Fissure', 'The ground splits: every foe within 6 tiles is hurt hard and held still for 2s, and rock spires rise where the rift is widest for 6s', 900, 'attack', (b, me, out) => {
+    juggernaut: ult('Fissure', 'The ground splits: every foe within 6 tiles is hurt hard and held still for 2.5s, and rock spires rise where the rift is widest for 7.5s', 900, 'attack', (b, me, out) => {
       if (!smite(b, me, out, { reach: 6, mult: 2.2, stun: 2000 })) return false;
       fissureSpires(b, me, dur(me, 6000), out);
       return true;
@@ -596,24 +596,24 @@ export function heroUltimates(first: (kind: string) => Skill | undefined): Recor
     samurai: ult('Issen', '"The one cut": dashes up to 7 tiles in a line, cutting every foe on it with a huge blow', 500, 'attack2', (b, me, out) => iaido(b, me, out, 7, 3.0), 'Heaven-Splitting Cut'),
     kunoichi: ult('Assassinate', 'A teleport slash: she slips behind the four weakest foes in turn and backstabs each', 600, 'attack2', (b, me, out) => blinks(b, me, out, 4, 1.4, (x, y) => x.hp - y.hp || x.id - y.id), 'Shadow Dance'),
     mercenary: ult('Killing Spree', 'Slips beside the three hardest-hitting foes in turn and cuts each hard', 600, 'attack2', (b, me, out) => blinks(b, me, out, 3, 2.1, strongest), 'Contract Killer'),
-    ninjaMonk: ult('Hundred-Hand Strike', 'Five blows on each of the three nearest foes, each stunned for 1.2s; the last blow throws each 2 tiles', 700, 'attack2', (b, me, out) => fists(b, me, out, 3, 5, 0.65, 1200, true), 'Hundred Fists'),
-    barbarian: ult('Berserker Leap', 'He leaps up to 4 tiles onto the thickest crowd: the 3x3 round him is struck and shoved a tile out; he drinks a third of what it deals and runs fast for 5s', 700, 'attack2', (b, me, out) => berserkerLeap(b, me, out, 3.0, dur(me, 5000), (n) => mendUnit(me, n, out)), 'Bloodlust'),
+    ninjaMonk: ult('Hundred-Hand Strike', 'Five blows on each of the three nearest foes, each stunned for 2.2s; the last blow throws each 2 tiles', 700, 'attack2', (b, me, out) => fists(b, me, out, 3, 5, 0.65, 1200, true), 'Hundred Fists'),
+    barbarian: ult('Berserker Leap', 'He leaps up to 4 tiles onto the thickest crowd: the 3x3 round him is struck and shoved a tile out; he drinks 30% of what it deals and runs fast for 6.6s', 700, 'attack2', (b, me, out) => berserkerLeap(b, me, out, 3.0, dur(me, 5000), (n) => mendUnit(me, n, out)), 'Bloodlust'),
     werewolf: ult('Full Moon', 'His frenzy fills to the brim and he is both his forms at once for 15s (it carries into the next wave), and a quarter of his health comes back', 700, 'attack2', fullMoon),
-    lancer: ult('Cavalry Charge', 'He rides up to 7 tiles in a line through every foe on it, each struck and thrown a tile aside, and the riders near him gallop faster for 4s', 700, 'attack2', cavalry, 'Charge of the Knights'),
-    reaper: ult('Harvest of Souls', 'The scythe\'s sweep drags every foe within 5 tiles a tile towards him, then cuts them all; those under a third of their health are reaped for far more, each kill feeds him and rises as a wraith for 12s', 800, 'attack2', (b, me, out) => {
+    lancer: ult('Cavalry Charge', 'He rides up to 7 tiles in a line through every foe on it, each struck and thrown a tile aside, and he and the friends within 4 of him gallop faster for 7.1s', 700, 'attack2', cavalry, 'Charge of the Knights'),
+    reaper: ult('Harvest of Souls', 'The scythe\'s sweep drags every foe within 5 tiles a tile towards him, then cuts them all; those under 35% of their health are reaped for far more, each kill feeds him and rises as a wraith for 12s', 800, 'attack2', (b, me, out) => {
       // (RPG-SPELLS batch 5: the sweep drags them in first)
       if (!foesOf(b, me).some((f) => apart(me, f) <= reachOf(me, 5))) return false;
       reaperDrag(b, me, reachOf(me, 5), out);
       return harvest(b, me, out);
     }),
-    dragoon: ult('Inferno Breath', 'Fire down the longest line of foes, up to 8 tiles, burning each for 5s; the line stays alight for 4s', 800, 'attack2', infernoBreath),
-    arcBlade: ult('Lightning Storm', 'He becomes lightning: a teleport slash through up to six foes within 6 tiles, each shocked and stunned for 1.4s, then back where he started', 700, 'attack2', (b, me, out) =>
+    dragoon: ult('Inferno Breath', 'Fire down the longest line of foes, up to 8 tiles, burning each for 8.4s; the line stays alight for 6.7s', 800, 'attack2', infernoBreath),
+    arcBlade: ult('Lightning Storm', 'He becomes lightning: a teleport slash through up to six foes within 6 tiles, each shocked and stunned for 2s, then back where he started', 700, 'attack2', (b, me, out) =>
       lightningStorm(b, me, out, 1.9, dur(me, 1400)), 'Thunder Cascade'),
-    buccaneer: ult('Keelhaul', 'Hooks the three nearest shooters (or foes) in beside him; each cut is a roll of the die (x1 to x3), and each is held 1.5s', 700, 'attack2', keelhaul),
+    buccaneer: ult('Keelhaul', 'Hooks the three nearest shooters (or foes) in beside him; each cut is a roll of the die (x1 to x3), and each is held 2.7s', 700, 'attack2', keelhaul),
     // ---- the guile ----
-    illusionist: ult('Hall of Mirrors', 'Four decoys appear round her and every foe within 6 tiles turns on them for 4.5s', 800, 'attack2', hallOfMirrors),
+    illusionist: ult('Hall of Mirrors', 'Four decoys appear round her and every foe within 6 tiles turns on them for 3s', 800, 'attack2', hallOfMirrors),
     // (RPG-SPELLS batch 6: a ring of death holds round him as well)
-    warlock: ult('Circle of Death', 'Every foe within 7 tiles is cursed and burns for 6s, and he drinks from each; a ring of death holds round him for 6s: a foe within 2 takes 0.3 of his attack a second, and he drinks a third of it', 800, 'attack2', (b, me, out) => {
+    warlock: ult('Circle of Death', 'Every foe within 7 tiles is cursed and burns for 5.9s, and he drinks from each; a ring of death holds round him for 5.9s: a foe within 2 takes 29% of his attack a second, and he drinks a third of it', 800, 'attack2', (b, me, out) => {
       if (!smite(b, me, out, { reach: 7, mult: 1.0, curse: { ms: 6000, dot: 0.45 }, drink: { each: 0.06, cap: 0.36 } })) return false;
       circleOfDeath(b, me, out, dur(me, CIRCLE.MS));
       return true;
@@ -624,13 +624,13 @@ export function heroUltimates(first: (kind: string) => Skill | undefined): Recor
     wizard: ult('Meteor Swarm', 'Three meteors fall on separate crowds, each leaving the ground burning; the foe at the heart of each is thrown a tile', 900, 'attack', (b, me, out) =>
       sky(b, me, out, { n: 3, reach: 8, mult: 2.6, ms: 1000, kind: 'meteor', gap: 220, repeat: true, throws: SWARM_THROWS, throwsAll: true }), 'Armageddon'),
     // (RPG-SPELLS batch 6: a storm cloud that strikes once a second, where six bolts fell at once)
-    lightningMage: ult('Call Lightning', 'A storm cloud gathers over her for 6s: each second a bolt strikes the toughest foe within 6 tiles, stunned for 0.8s and Charged', 800, 'attack', (b, me, out) =>
+    lightningMage: ult('Call Lightning', 'A storm cloud gathers over her for 7s: each second a bolt strikes the toughest foe within 6 tiles, stunned for 0.8s and Charged', 800, 'attack', (b, me, out) =>
       callLightning(b, me, out, dur(me, CALL.MS)), 'Thunderstorm'),
-    ranger: ult('Entangle', 'A net of vines hurts every foe in sight within 8 tiles and holds it for 2.2s; each takes a third more from every blow for 6s', 800, 'attack2', (b, me, out) =>
+    ranger: ult('Entangle', 'A net of vines hurts every foe in sight within 8 tiles and holds it for 2.4s; each takes 30% more from every blow for 6.5s', 800, 'attack2', (b, me, out) =>
       smite(b, me, out, { reach: 8, sight: true, mult: 1.0, stun: 2200, brittle: 6000 }), "Hunter's Net"),
     gunslinger: ult('High Noon', 'Six shots at the hardest-hitting foes in reach', 700, 'attack2', (b, me, out) =>
       shots(b, me, out, { n: 6, mult: 2.6, order: strongest, shot: 'bullet' })),
-    rifleBot: ult('Overclock', 'It jets to the highest ground in reach, then hits half as hard again and shoots faster for 7s, and fires four shots at the weakest foe', 700, 'attack2', (b, me, out) => {
+    rifleBot: ult('Overclock', 'It jets to the highest ground in reach, then hits half as hard again and shoots faster for 9.4s, and fires four shots at the weakest foe', 700, 'attack2', (b, me, out) => {
       // (RPG-SPELLS batch 5: it jets to the heights, or clear of a foe beside it, first)
       if (!foesOf(b, me).length) return false;
       jets(b, me, out);
@@ -644,30 +644,30 @@ export function heroUltimates(first: (kind: string) => Skill | undefined): Recor
     siegeBot: ult('Orbital Strike', 'A great shell on the thickest crowd, throwing every foe in the 3x3 2 tiles outward, and a second on the same spot a moment after', 900, 'attack', orbital),
     dreadPirate: ult('Ghost Fleet', 'Three broadsides from the ghost fleet fall on separate crowds and set off the powder barrels there', 800, 'attack2', (b, me, out) =>
       sky(b, me, out, { n: 3, reach: 8, mult: 2.4, ms: 800, kind: 'rain', gap: 200, repeat: true, barrels: true })),
-    timeWitch: ult('Time Stop', 'Every foe within 8 tiles is stopped where it stands for 2.6s, while her friends are hastened for 5s', 900, 'attack2', timeStop),
+    timeWitch: ult('Time Stop', 'Every foe within 8 tiles is stopped where it stands for 2.5s, while her friends are hastened for 4.8s', 900, 'attack2', timeStop),
     // ---- the healers and callers ----
     // (RPG-SPELLS batch 2: Divine Intervention became Spirit Guardians, an aura round her)
-    cleric: ult('Spirit Guardians', 'Spirits circle her for 10s: foes within 3 are hurt each second and slowed; friends within 3 heal each second, and are cleansed as the spirits come', 900, 'attack2', spiritGuardians, 'Divine Intervention'),
-    wanderer: ult('Panacea', 'A cure for every ill: every ally is healed, shielded for 3s and hastened for 4s', 800, 'attack2', (b, me, out) => {
+    cleric: ult('Spirit Guardians', 'Spirits circle her for 9.6s: foes within 3 are hurt each second and slowed; friends within 3 heal each second, and are cleansed as the spirits come', 900, 'attack2', spiritGuardians, 'Divine Intervention'),
+    wanderer: ult('Panacea', 'A cure for every ill: every ally is healed, takes half damage for 3.3s and is hastened for 4.5s', 800, 'attack2', (b, me, out) => {
       if (!wounded(b, me)) return false;
       bless(b, me, out, { heal: 9, guard: 3000, haste: 4000 });
       return true;
     }, 'Dawn Light'),
-    priestess: ult('Mass Resurrection', 'Up to three fallen heroes rise with 40% of their health (each once a wave), every ally is healed and cleansed, and a Wall of Light rises between the foes and her friends for 5s', 1000, 'attack2', resurrection, 'Resurrection'),
-    wolfBard: ult('Battle Hymn', 'The opening chord shoves the foes within 2 tiles 2 tiles back; then allies are hastened and rallied (attack up a quarter) for 6s, and every foe within 7 tiles is slowed', 800, 'attack2', (b, me, out) => {
+    priestess: ult('Mass Resurrection', 'Up to three fallen heroes rise with 40% of their health (each once a wave), every ally is healed and cleansed, and a Wall of Light rises between the foes and her friends for 3.5s', 1000, 'attack2', resurrection, 'Resurrection'),
+    wolfBard: ult('Battle Hymn', 'The opening chord shoves the foes within 2 tiles 2 tiles back; then allies are hastened and rallied (attack up a quarter) for 4.1s, and every foe within 7 tiles is slowed', 800, 'attack2', (b, me, out) => {
       if (!inSight(b, me)) return false;
       thunderclap(b, me, out);
       smite(b, me, out, { reach: 7, mult: 0, slow: 5000 });
       bless(b, me, out, { haste: 6000, banner: 6000, song: 6000 });
       return true;
     }),
-    satyr: ult('Bacchanal', 'Allies are hastened for 6s, mended over time and their skills surge', 800, 'attack2', (b, me, out) => {
+    satyr: ult('Bacchanal', 'Allies are hastened for 5.3s, mended over time and their skills surge', 800, 'attack2', (b, me, out) => {
       if (!inSight(b, me)) return false;
       bless(b, me, out, { haste: 6000, hot: { amount: 1.0, ms: 6000 }, charge: 30, song: 6000 });
       return true;
     }),
-    beastmaster: ult('Conjure Animals', 'Four wolves answer his call at once, for 30s of fighting, wave to wave', 800, 'attack2', (b, me) => summon(b, me, 'wolf', 4), 'Hunt of the Pack'),
-    druid: ult('Wall of Thorns', 'A hedge of thorns rises across the foes\' way for 8s, two treants rise at her side for 30s, and every ally is healed', 900, 'attack2', (b, me, out) => {
+    beastmaster: ult('Conjure Animals', 'Four wolves answer her call at once, for 30s of fighting, wave to wave', 800, 'attack2', (b, me) => summon(b, me, 'wolf', 4), 'Hunt of the Pack'),
+    druid: ult('Wall of Thorns', 'A hedge of thorns rises across the foes\' way for 4.5s, two treants rise at her side for 30s, and every ally is healed', 900, 'attack2', (b, me, out) => {
       if (!summon(b, me, 'treant', 2)) return false;
       bless(b, me, out, { heal: 4 });
       const line = chokeLine(b, me, THORN_WALL);
@@ -684,7 +684,7 @@ export function heroUltimates(first: (kind: string) => Skill | undefined): Recor
     ...form,
     name: 'Metamorphosis',
     key: 'Demon Form',
-    text: 'Chains of hellfire drag the three nearest foes within 4 tiles to him; for 15s (it carries into the next wave) he hits half as hard again, and a fifth of his health comes back',
+    text: 'Chains of hellfire drag the three nearest foes within 4 tiles to him; for 24.7s (it carries into the next wave) he hits half as hard again, and 54% of his health comes back',
     cast: (b, me, out) => {
       hellChains(b, me, out);
       return form.cast(b, me, out);

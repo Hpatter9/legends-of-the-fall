@@ -116,7 +116,7 @@ export const DUO_COMBOS: readonly DuoCombo[] = [
     heroes: ['archer', 'lightningMage'],
     title: 'Electrified Arrows',
     banner: 'Archer & Mage Duo: Electrified Arrows!',
-    text: 'Archer arrows become electrified, arcing lightning to adjacent foes. Lightning Mage gains bonus height reach and skill charge.',
+    text: 'Archer arrows become electrified, arcing lightning to nearby foes. Lightning Mage gains bonus height reach and skill charge.',
     execute: (b, caster, partner, harmonic, out) => {
       const archer = caster.def === 'archer' ? caster : partner;
       const mage = caster.def === 'lightningMage' ? caster : partner;
@@ -204,7 +204,7 @@ export const DUO_COMBOS: readonly DuoCombo[] = [
     heroes: ['werewolf', 'barbarian'],
     title: 'Primal Bloodlust',
     banner: 'Werewolf & Barbarian Duo: Primal Bloodlust!',
-    text: 'Both enter savage bloodlust with haste and lifesteal. A ferocious roar slows and frightens nearby foes.',
+    text: 'Both enter savage bloodlust with haste and lifesteal. A ferocious roar slows nearby foes.',
     execute: (b, caster, partner, harmonic, out) => {
       const dur = harmonic ? 9000 : 6000;
       caster.hasteUntil = Math.max(caster.hasteUntil ?? 0, b.t + dur);

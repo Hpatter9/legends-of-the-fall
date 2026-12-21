@@ -39,7 +39,7 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'clearDaily', n: 1 },
     streak: 4,
     text: "Clear the day's challenge, 4 days running",
-    offer: ["Four days of clear roads, one after the other, and I'll do you a bulk rate on everything: ravens, pans, a goose. Miss a day and the goose gets nervous. I can't promise the goose. The goose has her own ideas."],
+    offer: ["Four days of clear roads, one after the other, and I'll do you a bulk rate on everything: pots, pans, a goose. Miss a day and the goose gets nervous. I can't promise the goose. The goose has her own ideas."],
     done: ["Four clear roads in a row! I've doubled my rounds. The goose has left me for a miller. Bulk rate, no goose."],
   },
   loadedDice: {

@@ -5,6 +5,7 @@
 // shots with the same rules: `frame(angle, move, ...)` is the whole camera.
 
 import type { Angle, Cut, Move, Weather } from '../sim/sceneKit';
+import { shakeBy } from './juiceRules';
 
 /* ------------------------------------------------------------ the camera */
 
@@ -91,8 +92,9 @@ export function frame(angle: Angle, move: Move, base: { x: number; y: number; zo
         blur = Math.max(blur, 1) * clamp01((t - 0.15) / 0.7);
         break;
       case 'shake':
-        jx = Math.sin(t * 23) * 1.5 + Math.sin(t * 41) * 0.8;
-        jy = Math.cos(t * 19) * 1.1;
+        // (OWNER-LIST D: the game's one switch, `SCREEN_SHAKE`)
+        jx = shakeBy(Math.sin(t * 23) * 1.5 + Math.sin(t * 41) * 0.8);
+        jy = shakeBy(Math.cos(t * 19) * 1.1);
         break;
       case 'track':
       case 'still':

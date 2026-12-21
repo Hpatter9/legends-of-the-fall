@@ -47,7 +47,7 @@ reads "Paused" meanwhile).
 
 ## x3 speed
 
-The top bar's speed button cycles x1, x2 and x3. **x3** is allowed only on a tier already cleared, or during an auto-replay
+(SPEED-LOCK: both are shut until 7 army stars, `docs/notes/speed-lock-quest-wait.md`.) The top bar's speed button cycles x1, x2 and x3. **x3** is allowed only on a tier already cleared, or during an auto-replay
 (`maxSpeed`); elsewhere it stays x1/x2. The fight loop already scales its ticks by the speed, so the battle is unchanged
 beyond running faster; the sound hush at speed x2 and up applies to x3 as well.
 

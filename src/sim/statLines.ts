@@ -4,7 +4,7 @@
 // stay true as the later batches change what a score does.
 
 import {
-  ABILITIES, ABILITY_NAME, ABILITY_SHORT, ASI_LEVELS, BOON_LEVELS, GLANCE_BAND, derivedOf, foeStatsOf, orderOf, profileOf, scoresAtLevel,
+  ABILITIES, ABILITY_NAME, ABILITY_SHORT, ASI_LEVELS, BASE_CRIT, BOON_LEVELS, GLANCE_BAND, PER_POINT, derivedOf, foeStatsOf, orderOf, profileOf, scoresAtLevel,
   type Ability, type Derived, type Scores, type StatInput, type StatProfile,
 } from './stats';
 import type { UnitDef } from './units';
@@ -98,11 +98,11 @@ export function figureWhy(key: FigureRow['key'], d: Derived): string {
     case 'ac': return `A foe rolls a d20 and adds its to hit; it must reach ${d.ac} to hit fully, and a roll up to ${GLANCE_BAND} short only glances.`;
     case 'hit': return `Your blow rolls a d20 and adds ${signed(d.toHit)} (proficiency and your blow score); it must reach the foe's AC. A natural 20 is always a crit.`;
     case 'dc': return `Your skills' save DC is ${d.dc}: a foe rolls a d20 and adds its save, and a save halves what the skill does.`;
-    case 'crit': return `A natural 20 crits (5%), and every point of DEX above +0 adds 1% more.`;
+    case 'crit': return `A natural 20 crits (${Math.round(BASE_CRIT * 100)}%), and every point of DEX above +0 adds ${Math.round(PER_POINT.CRIT * 100)}% more.`;
     case 'init': return `Initiative is the DEX modifier: ${signed(d.initiative)} on the d20 that says who acts first.`;
     case 'prof': return `Proficiency ${signed(d.proficiency)} grows with level and is added to to hit, skill DC and the two saves the calling is trained in.`;
-    case 'pool': return `The pool's top and how fast it fills follow CON for stamina and the casting score for mana: 3 SP or 5 MP and 4% a point, against the heroes' average.`;
-    case 'ult': return `The ultimate's meter fills 3% faster a point of CHA, against the heroes' average.`;
+    case 'pool': return `The pool's top and how fast it fills follow CON for stamina and the casting score for mana: ${PER_POINT.STAM_TOP} SP or ${PER_POINT.MANA_TOP} MP and ${Math.round(PER_POINT.REFILL * 100)}% a point.`;
+    case 'ult': return `The ultimate's meter fills ${Math.round(PER_POINT.ULT_FILL * 100)}% faster a point of CHA.`;
   }
 }
 
@@ -229,7 +229,7 @@ export function heroCardScores(kind: string, level: number, grade: number, awake
 
 /** A boss's Legendary Resistance (STATS batch 5): its old ladder against hard control, named as the design's section 3.3 names it. A boss
  *  makes no saving throws; this is its save. */
-export const LEGENDARY_RESISTANCE = { name: 'Legendary Resistance', text: 'hard control fades faster, and three in a row it shrugs off' } as const;
+export const LEGENDARY_RESISTANCE = { name: 'Legendary Resistance', text: 'hard control fades faster each time, and after three in a row it shrugs the next off' } as const;
 
 /** A foe's card scores from its family block; the card has no army tier to read, so it shows the Normal tier's. */
 export function foeCardScores(def: Pick<UnitDef, 'id' | 'sheet' | 'shot' | 'flies'>, tier = 0): CardScores {

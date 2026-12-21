@@ -21,7 +21,7 @@ export const AUTO_RUNES_STARS = 6;
 export const FEATURES: Readonly<Record<Feature, { army?: number; stars?: number; line: string }>> = {
   autoMerge: { army: 1, line: 'Auto merge unlocked · merge every pair ready with one tap' },
   autoPlace: { army: 3, line: 'Auto place unlocked · set your heroes out with one tap' },
-  autoRunes: { stars: AUTO_RUNES_STARS, line: 'Rune Auto unlocked · socket your runes with one tap' },
+  autoRunes: { stars: AUTO_RUNES_STARS, line: 'Rune Auto unlocked · Auto sets your runes as it places your heroes' },
 };
 /** The order they unlock in on a normal pace (and are told in). */
 const ORDER: readonly Feature[] = ['autoMerge', 'autoRunes', 'autoPlace'];

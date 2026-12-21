@@ -372,7 +372,7 @@ export class FightHud {
         setText(ce.querySelector('em')!, lines[i]);
         setAttr(ce, 'title', `${c.name}: ${c.open ? `${c.cost} ${c.tag}` : lines[i]} (tap for more)`);
       });
-      setAttr(el, 'title', ult.locked ? heroClassLabel(u.def) : `${heroClassLabel(u.def)}: tap the row when it says TAP to fire its ultimate (hold for its sheet)`);
+      setAttr(el, 'title', ult.locked ? heroClassLabel(u.def) : `${heroClassLabel(u.def)}: tap the row when it pulses ULT to fire its ultimate (hold for its sheet)`);
       setAttr(el, 'aria-label', `${heroClassLabel(u.def)}${ult.locked ? '' : ult.ready ? ', ultimate ready: tap to fire' : `, ultimate ${Math.round(ult.meter * 10) * 10}%`}`);
     }
     // (an open sheet follows the hero's numbers while the fight is held: a tab's change shows at once)
