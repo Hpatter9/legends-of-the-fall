@@ -1,6 +1,6 @@
 // FIX-SPEED (docs/notes/fix-speed.md): the browser's own timeline for a screen at rest: the main thread's time by kind of work (script,
 // style, layout, paint, ...) over a few seconds, and what was laid out or restyled most often.
-//   npm run web && node tools/fix-speed/trace.mjs overlook|heroes|castle|rookery|king|warRoom [--cpu 4] [--secs 4]
+//   npm run web && node tools/fix-speed/trace.mjs overlook|heroes|castle|rookery|king|warRoom|deploy|fight [--cpu 4] [--nodraw] [--secs 4]
 import { serve, launch, phone, opt, args } from './lib.mjs';
 const what = args[0] ?? 'overlook';
 const CPU = Number(opt('--cpu', 4));
@@ -9,12 +9,27 @@ const TABS = { overlook: 'battle', heroes: 'heroes', castle: 'castle', rookery: 
 const srv = serve();
 const browser = await launch();
 const { page, cdp } = await phone(browser);
-await page.goto(`http://localhost:${srv.port()}/`, { timeout: 240000 });
+// (`--nodraw`: the WebGL draws skipped, as tools/fix-speed/fight.mjs)
+if (args.includes('--nodraw')) await page.addInitScript(() => { for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { if (P[k]) P[k] = function () {}; } });
+await page.goto(`http://localhost:${srv.port()}/?nocool`, { timeout: 240000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
 await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
 await page.waitForTimeout(6000);
-await page.evaluate(([what, tab]) => (what === 'warRoom' ? window.__game.home.openArmies() : window.__game.home.show(tab)), [what, TABS[what]]);
-await page.waitForTimeout(4000);
+if (what === 'deploy' || what === 'fight') {
+  // (a run's deploy screen, the party placed; `fight`: the fight begun. The home screen is closed as the game closes it)
+  await page.evaluate(() => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 777, mode: { kind: 'army', army: 'orcs' }, stage: 6, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: ['knight', 'wizard', 'cleric', 'archer', 'samurai'].map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    g.home.go(() => g.startRun(r));
+  });
+  await page.waitForTimeout(3000);
+  await page.evaluate((fight) => { const g = window.__game; g.autoArrange(true); document.getElementById('bossCard')?.click(); if (fight) document.getElementById('fight').click(); }, what === 'fight');
+  await page.waitForTimeout(2500);
+} else {
+  await page.evaluate(([what, tab]) => (what === 'warRoom' ? window.__game.home.openArmies() : window.__game.home.show(tab)), [what, TABS[what]]);
+  await page.waitForTimeout(4000);
+}
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
 const events = [];
 cdp.on('Tracing.dataCollected', (e) => events.push(...e.value));
