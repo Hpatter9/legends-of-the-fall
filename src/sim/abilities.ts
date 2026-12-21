@@ -862,13 +862,15 @@ const callTreant = (b: Battle, me: Unit) => callSummon(b, me, 'treant', tal(me, 
 const callWolves = (b: Battle, me: Unit) => {
   if (!callSummon(b, me, 'wolf', 1 + tal(me, 'extra'))) return false;
   // (Summon Beast at Level 5: a dire wolf answers beside the wolf, one at a time, `skillLevels.ts`)
-  if (tal(me, 'dire')) callSummon(b, me, 'direWolf', 0);
+  // (FIX-PAID 2: `dire` is the dire wolf's own strength, 1 unless the hero's Level 5 has its own measure, `LV5_OWN`)
+  const dire = tal(me, 'dire');
+  if (dire) callSummon(b, me, 'direWolf', 0, TIMER.beast, dire);
   return true;
 };
 /** A fighter of `kind` rises on the free tile beside the caster that is nearest the nearest foe, unless more than `more` of its kind stand already.
  *  A hero's summon lasts `ms` of fighting time (SUMMON-TIMERS, `carry.ts`: a minute, half that from an ultimate) and carries into the next
  *  wave; with the summons at their cap, a call renews the one of the caster's nearest its end once it has a quarter of its time left. */
-function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number = TIMER.beast): boolean {
+function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number = TIMER.beast, share = 1): boolean {
   const time = me.side === 'hero' ? durOf(me, ms) : 0;
   if (b.units.filter((x) => x.alive && x.side === me.side && x.def === kind).length > more) {
     const old = time ? renewable(b, me, [kind]) : undefined;
@@ -890,7 +892,7 @@ function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number 
   if (!spots.length) return false;
   spots.sort((x, y) => apart(x, near) - apart(y, near) || apart(me, x) - apart(me, y) || x.v - y.v || x.u - y.u);
   const to = spots[0];
-  const t = addUnit(b, kind, to.u, to.v, { atk: me.power ?? 1, hp: me.maxHp / defOf(me).hp, grade: me.grade });
+  const t = addUnit(b, kind, to.u, to.v, { atk: (me.power ?? 1) * share, hp: (me.maxHp / defOf(me).hp) * share, grade: me.grade });
   t.owner = me.id;
   t.facing = wayTo(t, near);
   if (time) timeSummon(b, t, time);
