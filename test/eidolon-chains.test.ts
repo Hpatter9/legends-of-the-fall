@@ -15,7 +15,7 @@ import { boundOf, chosenOf, bindEidolon } from '../src/sim/warHorn';
 import { castOf, CHAIN_BATTLES, QUEST_BATTLES, questBattleById } from '../src/sim/questBattles';
 import { canFightBattle, startQuestBattle } from '../src/sim/questRun';
 import { readQuests, type QuestFight } from '../src/sim/quests';
-import { CHAINS, PIECES, chainById, readChainState } from '../src/sim/eidolonChainData';
+import { CHAINS, PIECES, chainById, readChainState, opensWith } from '../src/sim/eidolonChainData';
 import {
   activeChain,
   beginChain,
@@ -287,4 +287,11 @@ test('the same fights give the same chain, and the save keeps it (junk dropped; 
   assert.equal(s.chains, undefined);
   assert.equal(s.pieces, undefined);
   assert.equal(newMeta(1).quests, undefined);
+});
+
+test('what opens a chain is said once and in full: the Eidolon before it is named only where its own words do not', () => {
+  const said = CHAINS.map((c) => opensWith(c));
+  assert.equal(said[0], 'the Orc Warband cleared');
+  assert.equal(said[1], 'the Beast Packs cleared and the Eidolon before it bound');
+  assert.equal(said[5], 'the other five Eidolons bound', 'not "...bound, once the Eidolon before it is bound"');
 });
