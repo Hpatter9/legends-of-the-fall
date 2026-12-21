@@ -161,27 +161,44 @@ def silhouette(rel, height, flip=False, crop=None):
     out[..., 3] = hard
     return out
 
-def warlord(rel, height, accent, lo=150, hi=215):
-    """A warlord as ink: black, with only his brightest paint kept, in one colour."""
+def warlord(rel, height, accent, lo=150, hi=215, crop=None, oval=None):
+    """A warlord as ink and three flat tones of one colour: black, a dark tone, the colour, and its lightest for the brightest paint.
+    The paint is smoothed first, so the lit areas are broad shapes that read on a phone. `crop` (fractions of his box) frames him close;
+    `oval` cuts one piece out (the Orc Warlord's axe)."""
     src = load(rel)
     x0, y0, x1, y1 = bbox(src[..., 3])
     src = src[y0:y1, x0:x1]
+    if crop:
+        hh, ww = src.shape[:2]
+        src = src[int(crop[1] * hh):int(crop[3] * hh), int(crop[0] * ww):int(crop[2] * ww)]
     s = height / src.shape[0]
     big = cv2.resize(src, (int(round(src.shape[1] * s)), int(round(height))), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_LANCZOS4)
-    g = cv2.cvtColor(big[..., :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
-    g = cv2.bilateralFilter(g, 7, 30, 5)
-    mid = np.clip((g - lo * 0.55) * 6, 0, 255) / 255      # a dim second tone
-    top = np.clip((g - lo) / (hi - lo), 0, 1)
-    top = (top > 0.25).astype(np.float32) * 0.55 + (top > 0.7).astype(np.float32) * 0.45
-    top = cv2.GaussianBlur(top, (0, 0), 0.6)
+    g = cv2.cvtColor(big[..., :3], cv2.COLOR_RGB2GRAY)
+    for _ in range(2):
+        g = cv2.bilateralFilter(g, 9, 40, 7)
+    g = cv2.GaussianBlur(g, (0, 0), max(1.2, 1.6 * s)).astype(np.float32)
+    step = lambda t: cv2.GaussianBlur((g > t).astype(np.float32), (0, 0), 0.7)[..., None]
     acc = np.array(accent, np.float32)
-    rgb = acc[None, None, :] * (mid[..., None] * 0.16 + top[..., None] * 0.84)
-    rgb = np.clip(rgb + (top[..., None] > 0.8) * 60, 0, 255)
-    a = ((cv2.GaussianBlur(((big[..., 3] > 120) * 255).astype(np.uint8), (0, 0), 1.2) > 127) * 255).astype(np.uint8)
-    a = cv2.GaussianBlur(a, (0, 0), 0.7)
-    out = np.zeros(big.shape[:2] + (4,), np.uint8)
-    out[..., :3] = rgb.astype(np.uint8)
-    out[..., 3] = a
+    rgb = acc * 0.30 * step(lo * 0.5) + acc * 0.42 * step(lo) + (acc * 0.28 + 40) * step(hi)
+    rgb = np.clip(rgb, 0, 255)
+    am = (big[..., 3] > 120).astype(np.uint8) * 255
+    if oval:
+        cx, cy, rx, ry, deg = oval
+        mask = np.zeros(am.shape, np.uint8)
+        cv2.ellipse(mask, (int(cx * am.shape[1]), int(cy * am.shape[0])), (int(rx * am.shape[1]), int(ry * am.shape[0])), deg, 0, 360, 255, -1)
+        am = np.where(mask > 0, am, 0).astype(np.uint8)
+        bx0, by0, bx1, by1 = bbox(am)
+        rgb, am = rgb[by0:by1, bx0:bx1], am[by0:by1, bx0:bx1]
+    pad = 10
+    am = cv2.copyMakeBorder(am, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+    rgb = cv2.copyMakeBorder(rgb.astype(np.uint8), pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+    am = ((cv2.GaussianBlur(am, (0, 0), 1.2) > 127) * 255).astype(np.uint8)
+    # (a rim of his colour round the black, so his shape reads against a dark ground)
+    rim = cv2.GaussianBlur(cv2.dilate(am, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))), (0, 0), 0.7)
+    inner = (cv2.GaussianBlur(am, (0, 0), 0.7) / 255.0)[..., None]
+    out = np.zeros(am.shape + (4,), np.uint8)
+    out[..., :3] = (rgb * inner + acc * 0.75 * (1 - inner)).astype(np.uint8)
+    out[..., 3] = rim
     return out
 
 def poster(rel, size, tones, crop=None):
@@ -222,9 +239,8 @@ STARS = {
     'beastmaster': (P('beastmaster'), 1090, {}),
 }
 # The roster's burst: many more, a few frames each. (Not Raiden, the five who are not cut-outs, or any with slivers left.)
-BURST = ['paladin', 'kitsune', 'wizard', 'gunslinger', 'reaper', 'druid', 'werewolf', 'cleric', 'dreadPirate', 'timeWitch',
-         'ranger', 'siegeBot', 'priestess', 'vampireLord', 'gorgon', 'dragoon', 'sage', 'mummy', 'seraph',
-         'buccaneer', 'tyrant', 'beastmaster', 'arcBlade']
+BURST = ['paladin', 'kitsune', 'wizard', 'gunslinger', 'reaper', 'cleric', 'dreadPirate', 'timeWitch', 'ranger', 'siegeBot',
+         'vampireLord', 'gorgon', 'buccaneer', 'dragoon', 'sage', 'mummy', 'seraph', 'tyrant', 'hemomancer', 'banneret']
 NEW = {'seraph', 'dragoon'}  # (kept as portraits; the heroes-20 cut-outs are used where the portrait is missing)
 # Each star's close shot: where the face is in the cut-out's own box (as fractions), and how tall the whole figure would be.
 CLOSE = {
@@ -260,10 +276,12 @@ POSEFIG = {
     'p-monk-flurry': (U('ninja-monk-flurry'), 800), 'p-beastmaster-horn': (U('beastmaster-horn'), 1060),
 }
 LORDS = {
-    'lichKing': (F('lichKing'), 1180, (150, 225, 255), 100, 185),
-    'demonLord': (F('demonLord'), 1180, (255, 70, 40), 82, 170),
-    'orcWarlord': (F('orcWarlord'), 1180, (190, 235, 80), 88, 175),
+    'lichKing': (F('lichKing'), 1180, (150, 225, 255), 78, 165),
+    'demonLord': (F('demonLord'), 1180, (255, 70, 40), 58, 140),
+    'orcWarlord': (F('orcWarlord'), 1180, (190, 235, 80), 62, 145),
 }
+# Each warlord close: the part of his box that is framed (fractions), and its height in film pixels. The Lich King's takes in his open hand.
+LORD_CLOSE = {'lichKing': ((0.0, 0.0, 1.0, 0.62), 1500), 'demonLord': ((0.0, 0.0, 1.0, 0.5), 1400), 'orcWarlord': ((0.0, 0.0, 1.0, 0.52), 1400)}
 
 def main():
     only = set(sys.argv[1:])
@@ -286,10 +304,16 @@ def main():
     for k, (rel, h, acc, lo, hi) in LORDS.items():
         if want(k):
             meta[k] = save(k, warlord(rel, h, acc, lo, hi))
+            crop, ch = LORD_CLOSE[k]
+            meta['L-' + k] = save('L-' + k, warlord(rel, ch, acc, lo, hi, crop=crop))
+            if k == 'orcWarlord': meta['axe'] = save('axe', warlord(rel, 1180, acc, lo, hi, oval=(0.70, 0.74, 0.22, 0.2, 20)))
             meta['s-' + k] = save('s-' + k, silhouette(rel, 700))
     if want('keep'):
         tones = [(0, (16, 12, 34)), (0.11, (52, 32, 96)), (0.22, (150, 50, 92)), (0.36, (240, 110, 50)), (0.55, (255, 200, 70)), (0.8, (255, 244, 214))]
-        meta['keep'] = save('keep', poster('src/art/cine/key-last-keep.webp', (1024, 1024), tones, crop=(0, 60, 1024, 1084)))
+        keep = poster('src/art/cine/key-last-keep.webp', (1024, 1024), tones, crop=(0, 60, 1024, 1084))
+        for v in range(VARIANTS):
+            rgb, _ = flutter(keep[..., :3].copy(), keep[..., 3].copy(), [(0.09, 0.52, 0.07, 0.12), (0.72, 0.8, 0.03, 0.05)], v)
+            meta[f'keep~{v}'] = save(f'keep~{v}', np.dstack([rgb, keep[..., 3]]))
     p = os.path.join(OUT, 'meta.json')
     old = json.load(open(p)) if os.path.exists(p) else {}
     old.update(meta)

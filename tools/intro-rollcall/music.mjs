@@ -10,7 +10,7 @@ import { SR } from '../epic-music/dsp.mjs';
 
 /** Where each part of the film starts, in beats. A warlord's card is a two-beat stop: the band cuts out and comes back on a new downbeat.
  *  The roll call quickens: three heroes of four beats (a1), three of three (a2, in bars of three), four of two (a3). */
-export const BEATS = { open: 0, a1: 8, lord1: 20, a2: 22, lord2: 31, a3: 33, lord3: 41, burst: 43, rush: 49, title: 51, tag: 55, end: 59 };
+export const BEATS = { open: 0, a1: 6, lord1: 18, a2: 20, lord2: 29, a3: 31, lord3: 39, burst: 41, rush: 47, title: 49, tag: 53, end: 57 };
 
 const B = BEATS;
 const bar = (beat) => beat / 4;
@@ -19,7 +19,7 @@ const A = MELODY.A.split('|').map((x) => x.trim());
 export function score() {
   const s = new Song({ id: 'rollcall', key: 'D', bpm: 160, bars: B.end / 4, loop: false, tail: 3.2, target: 0.17, seed: 29, mix: { levels: { brass: 1.08, strings: 1, guitar: 0.9, drums: 1 } } });
   // the chords: the theme's A section, cut in three by the warlords, then the dominant for the build and the tonic for the title
-  s.prog(bar(B.open), 'd1 d1');
+  s.prog(bar(B.open), 'd1');
   s.prog(bar(B.a1), 'd1 d6 d3');
   s.beatsPerBar = 3; s.prog(B.a2 / 3, 'd7 d1 d6'); s.beatsPerBar = 4;
   s.prog(bar(B.a3), 'd4+d5M d1');
@@ -27,16 +27,16 @@ export function score() {
   s.prog(bar(B.title), 'd1 d1');
 
   // the cold open: three drum strokes for the three cards, a low drone, and a fill into the drop
-  for (const [beat, v] of [[0, 1], [4, 1], [6, 0.9]]) {
+  for (const [beat, v] of [[0, 1], [2, 1], [4, 0.9]]) {
     s.hit('taiko', beat, v);
     s.hit('wardrum', beat, v * 0.9);
-    if (beat !== 6) s.hit('gong', beat, 0.5);
+    if (beat !== 4) s.hit('gong', beat, 0.5);
   }
-  s.add('organ', 0, 7.5, 26, 0.5, { reg: 'pedal', r: 0.4 });
-  s.add('cello', 0, 7.5, 38, 0.45, {});
-  s.add('choir', 4, 3.6, 50, 0.4, { vowel: 'oo' });
+  s.add('organ', 0, 5.5, 26, 0.5, { reg: 'pedal', r: 0.4 });
+  s.add('cello', 0, 5.5, 38, 0.45, {});
+  s.add('choir', 2, 3.6, 50, 0.4, { vowel: 'oo' });
   s.fill(bar(B.a1) - 1, 'war', 1);
-  s.swellTo(B.a1, 2.5, 0.8);
+  s.swellTo(B.a1, 2, 0.8);
 
   // the roll call: the whole band on the theme, a bar a hero
   // (the middle three are bars of three: the tune's bars cut to their first three beats, the kit's to twelve sixteenths)
