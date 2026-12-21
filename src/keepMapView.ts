@@ -933,7 +933,7 @@ export class KeepMapView {
             this.pics.set(name, true);
           }
           if (name.startsWith('ground') || name.startsWith('town')) this.baseKey = '';
-          this.draw();
+          this.drawSoon();
         })
         .catch(() => undefined);
     }
@@ -1107,6 +1107,17 @@ export class KeepMapView {
     this.paintBase();
     this.baseKey = KEEP_ART.ground ? '' : key;
     this.textureBytes = WORLD.w * WORLD.h * 4;
+  }
+
+  /** FIX-SPEED (docs/notes/fix-speed.md): a picture has arrived: the map is drawn once on the next frame, however many arrived in this
+   *  one (the loop's own next frame, while it runs). Each of the castle's fifty pictures used to draw the whole map as it landed. */
+  private soon = 0;
+  private drawSoon(): void {
+    if ((this.running && this.raf) || this.soon) return;
+    this.soon = requestAnimationFrame(() => {
+      this.soon = 0;
+      this.draw();
+    });
   }
 
   draw(): void {
@@ -1855,6 +1866,23 @@ export class KeepMapView {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const toRaise = sitesToPlace(m).length;
+    // (FIX-UI: every name plate is drawn after every "+" and lock, so a neighbour's "+" never lies over a building's name)
+    const later: (() => void)[] = [];
+    const plate = (text: string, cx: number, cy: number, pad: number, works = false): void => {
+      g.font = 'bold 10px Georgia, serif';
+      const tw = g.measureText(text).width + pad;
+      // (ART-WIRE-7c: held whole inside the view while its building is on the screen, `plateX`)
+      const px = plateX(cx, tw, this.vw);
+      g.fillStyle = 'rgba(28,26,22,.85)';
+      g.strokeStyle = works ? '#9cc8ff' : '#dbc18b';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.roundRect?.(px - tw / 2, cy - 7, tw, 14, 4);
+      g.fill();
+      g.stroke();
+      g.fillStyle = works ? '#bfe0ff' : '#f1d9a5';
+      g.fillText(text, px, cy + 0.5);
+    };
     for (const p of PLOT_IDS) {
       const b = plotBox(p);
       const id = this.plots.plots[p];
@@ -1871,19 +1899,7 @@ export class KeepMapView {
       const [bx, py] = toScreen(b.x + b.w / 2, b.y + b.h + 2);
       // (LOOSE-ENDS: every building's name on its plate at every zoom, `plateText`, as the Hall of Heroes' is)
       const text = plateText(siteName(id), level, siteTop(id), works ? clockText(worksLeft(m, Date.now())) : undefined);
-      g.font = 'bold 10px Georgia, serif';
-      const tw = g.measureText(text).width + 10;
-      // (ART-WIRE-7c: held whole inside the view while its building is on the screen, `plateX`)
-      const px = plateX(bx, tw, this.vw);
-      g.fillStyle = 'rgba(28,26,22,.85)';
-      g.strokeStyle = works ? '#9cc8ff' : '#dbc18b';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.roundRect?.(px - tw / 2, py - 7, tw, 14, 4);
-      g.fill();
-      g.stroke();
-      g.fillStyle = works ? '#bfe0ff' : '#f1d9a5';
-      g.fillText(text, px, py + 0.5);
+      later.push(() => plate(text, bx, py, 10, works));
     }
     // (CASTLE-GATES: a fixed site not built yet wears the open plot's "+" on its ground, gold while it can be raised, dim before its stars)
     for (const id of ['heroHall', 'sanctum'] as const) {
@@ -1897,23 +1913,15 @@ export class KeepMapView {
     }
     // (HERO-FIELD 2: the Hall of Heroes' name on a plate at the front of its forecourt, at every zoom, so it is found; CASTLE-GATES: and
     // the Sanctum's, its twin)
-    for (const [fx, fy, text] of [[HALL_AT[0], HALL_FOOT + 2, 'Hall of Heroes'], [SANCTUM_AT[0], SANCTUM_FOOT + 2, 'The Rookery']] as const) {
-    const [cx, hy] = toScreen(fx, fy);
-    if (cx > -60 && cx < this.vw + 60 && hy > -40 && hy < this.vh + 40) {
-      g.font = 'bold 10px Georgia, serif';
-      const tw = g.measureText(text).width + 12;
-      const hx = plateX(cx, tw, this.vw);
-      g.fillStyle = 'rgba(28,26,22,.85)';
-      g.strokeStyle = '#dbc18b';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.roundRect?.(hx - tw / 2, hy - 7, tw, 14, 4);
-      g.fill();
-      g.stroke();
-      g.fillStyle = '#f1d9a5';
-      g.fillText(text, hx, hy + 0.5);
+    for (const [id, fx, fy, text] of [['heroHall', HALL_AT[0], HALL_FOOT + 2, 'Hall of Heroes'], ['sanctum', SANCTUM_AT[0], SANCTUM_FOOT + 2, 'The Rookery']] as const) {
+      const [cx, at] = toScreen(fx, fy);
+      // (FIX-UI: not yet built, its plate sits on the lower rim of its own "+", clear of the cross, and not over the middle of it)
+      const { box } = FIXED_AT[id];
+      const unbuilt = !(siteLevel(m.castle, id) > 0 || m.works?.id === id);
+      const hy = unbuilt ? Math.max(at, toScreen(0, box.y + box.h * 0.55)[1] + PLOT_MARK_R + 4) : at;
+      if (cx > -60 && cx < this.vw + 60 && hy > -40 && hy < this.vh + 40) plate(text, cx, hy, 12);
     }
-    }
+    for (const draw of later) draw();
   }
 }
 

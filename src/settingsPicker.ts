@@ -3,6 +3,8 @@
 // one, the ✕, a tap on the dimmed backdrop or Escape closes it. The overlay is hidden with the `hidden` attribute, and the
 // CSS keeps `[hidden]` as display: none (the trophy wall's bug was its own `display: flex` beating `hidden`).
 
+import { sweepImg } from './sweepIcons';
+
 export interface PickerOption {
   /** What is saved when it is picked. */
   id: string;
@@ -75,7 +77,8 @@ export function openPicker(host: HTMLElement, spec: PickerSpec, opener?: HTMLEle
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'spClose';
-  close.textContent = '✕';
+  // (FIX-UI: the painted cross, where a text glyph stood in for it)
+  close.append(sweepImg('cross', 'swIco spCloseIco'));
   close.setAttribute('aria-label', 'Close');
   close.addEventListener('click', closePicker);
   header.append(h, close);
