@@ -5,7 +5,8 @@
 import type { Battle } from './sim/battle';
 import { awakenedOf } from './sim/awaken';
 import { heroGrowth, mvpLine, partyRows, questMoves, resultLines, type QuestMove, type StatMult } from './sim/jrpgRecap';
-import { heroRank, rankMult, type Meta } from './sim/meta';
+import { heroRank, type Meta } from './sim/meta';
+import { recapMult } from './sim/power';
 import type { Run } from './sim/run';
 import type { FightStats } from './sim/fightStats';
 import { fieldedHero, mvpOf, recapKind } from './sim/fightStats';
@@ -75,11 +76,9 @@ export function facePortrait(sheet: string, grade = 1): HTMLCanvasElement {
   return c;
 }
 
-/** A kind's lasting stats' multiplier besides its level: its rank (as the hero menu reads it). */
-const lastingMult = (meta: Meta, kind: string): StatMult => {
-  const m = rankMult(heroRank(meta, kind));
-  return { hp: m, atk: m };
-};
+/** A kind's lasting stats' multiplier besides its level: its rank, its talents' and the Hall's shares and its scores, as the fight has
+ *  them (`recapMult`, FIX-PAID: the rank alone left the level-up's numbers short of the hero sheet's). */
+const lastingMult = (meta: Meta, kind: string): StatMult => recapMult(meta, kind);
 
 /** The items a fight brought in, as chips with their icons. */
 export function gainItems(gains: readonly WaveGain[]): JrItem[] {
