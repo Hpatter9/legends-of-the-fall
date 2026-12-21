@@ -55,7 +55,8 @@
 .qbPaper .qbTitle, .qbHalf .qbTitle {
   font-style: italic;
   font-weight: 400;
-  font-size: min(13px, 22cqw);
+  /* (no larger than lets its longest word stand whole on a line: `longestWord`) */
+  font-size: min(13px, 22cqw, max(8px, calc(97cqw / var(--word, 4))));
   line-height: 1.06;
   color: #24150a;
   display: -webkit-box;

@@ -18,7 +18,7 @@ import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, read
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, layBoard, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -101,6 +101,13 @@ function inkLine(t: PaperText): HTMLElement {
   return line;
 }
 
+/** A paper's title on the board, its longest word told to the stylesheet (`--word`), which sets the title so that the word fits. */
+function titleEl(title: string): HTMLElement {
+  const b = el('b', 'qbTitle', title);
+  b.style.setProperty('--word', longestWord(title).toFixed(2));
+  return b;
+}
+
 /**
  * One paper as it hangs on the board: its kind's look, its title and who gives it, and its state plainly (the owner's ask, "a way to tell if
  * you've looked at it"): **unread**, closed its kind's way (a letter's wax seal unbroken, a scroll tied with a ribbon and sealed, a card
@@ -118,7 +125,7 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   const face = el('span', 'qbFace');
   inset(face, wordsBox(t.kind, art));
   if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) face.append(el('span', 'qbWanted', 'Wanted'));
-  face.append(el('b', 'qbTitle', t.title), el('small', 'qbGiver', t.giver));
+  face.append(titleEl(t.title), el('small', 'qbGiver', t.giver));
   if (t.state === 'going') face.append(inkLine(t));
   p.append(face);
   const [nx, ny] = nailOf(t.kind, art);
@@ -503,7 +510,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
       const half = el('span', `qbHalf ${side} k-${kind}`);
       const face = el('span', 'qbFace');
       inset(face, wordsBox(kind, 'open'));
-      face.append(el('b', 'qbTitle', t.title));
+      face.append(titleEl(t.title));
       half.append(artImg(kind, 'open'), face);
       rip.append(half);
     }
