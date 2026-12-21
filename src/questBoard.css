@@ -272,4 +272,7 @@
   text-align: center; font: italic 700 13px/1.25 var(--display); letter-spacing: 0.02em;
   color: rgba(26, 15, 6, 0.95); text-shadow: 0 1px 0 rgba(255, 222, 170, 0.5), 0 0 6px rgba(255, 210, 150, 0.25);
 }
+/* QUEST-WAIT: the line now counts down ("New quest in 2 h 14 m"), so it must read wherever its place falls, the iron bands too: a
+   warmer, wider light round the ink, and the figures kept from jumping as they change */
+.qbTomorrow[data-at] { font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(255, 226, 178, 0.75), 0 0 5px rgba(255, 214, 150, 0.85), 0 0 11px rgba(255, 200, 130, 0.6); }
 .qbEmpty.torn .qbTomorrow { top: 66%; }
