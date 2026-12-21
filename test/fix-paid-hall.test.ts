@@ -454,7 +454,7 @@ test('the live stats’ "XP from this fight so far" is what the fight pays: the 
       m.castle.hall = 1;
       for (const k of HEROES) m.xp[k] = xpFor(20);
       // (a mentor of the knight's calling at 100: its apprentices at 20 are below half its level, +50%; the wizard came rested)
-      const mentor = HERO_KINDS_OF_CALLING(callingOf('knight')!).find((k) => !HEROES.includes(k) && UNITS[k] && !isMythic(k))!;
+      const mentor = HERO_KINDS_OF_CALLING(callingOf('knight')!).find((k) => !(HEROES as readonly string[]).includes(k) && UNITS[k] && !isMythic(k))!;
       m.unlocked.push(mentor);
       m.xp[mentor] = xpFor(100);
       m.party = [...HEROES, mentor];

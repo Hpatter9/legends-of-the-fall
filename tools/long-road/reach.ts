@@ -66,8 +66,8 @@ function seatMentors(meta: Meta): void {
   for (const c of CALLINGS) {
     const kind = Object.keys(PERKS).find((k) => callingOf(k) === c && PERKS[k].kind === MENTOR && !PARTY.includes(k));
     if (!kind) continue;
+    // (its level alone is set: it is not added to the heroes owned, so nothing but its perk reaches the fights)
     meta.xp[kind] = xpFor(100);
-    if (!meta.unlocked.includes(kind)) meta.unlocked.push(kind);
     meta.mentors[c] = { kind, since: 0 };
   }
 }
