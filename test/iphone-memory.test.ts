@@ -77,22 +77,24 @@ test('the page asks the rules: the spell loader, the foe sheets, the Blender eff
 });
 
 test('the service worker: a tab keeps the shell up front and the rest as used, up to a cap; installed, the whole game, kept across versions', () => {
+  // (QUICK-UPDATES: the worker is `src/serviceWorker.js`, its lists filled in by the build; `test/quick-updates.test.ts` runs it against a
+  //  pretend browser. The same promises, read from its text here)
   const build = readFileSync('build.mjs', 'utf8');
-  const sw = build.slice(build.indexOf('const writeServiceWorker'));
+  const sw = readFileSync('src/serviceWorker.js', 'utf8');
   // (the shell: the page, the code, the manifest, the icons and the fonts)
-  assert.match(sw, /const SHELL = \['\.', 'index\.html', 'game\.js', 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
+  assert.match(build, /const SHELL = eval\(`\['\.', 'index\.html', 'game\.js', 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
   // (installed (the mark kept from an earlier version): the whole game at the install; else the shell)
-  assert.match(sw, /caches\.has\(MARK\)\.then\(\(installed\) => caches\.open\(CACHE\)\.then\(\(c\) => c\.addAll\(\(installed \? FILES : SHELL\)\.map\(fresh\)\)\)\)/);
-  // (the mark outlives a version: the old version's cache is cleared, never the mark)
-  assert.match(sw, /ks\.filter\(\(k\) => k !== CACHE && k !== MARK\)/);
+  assert.match(sw, /await fill\(\(await caches\.has\(MARK\)\) \? FILES : SHELL, true\);/);
+  // (the mark outlives a version: it is never among the caches cleared)
+  assert.match(sw, /k\.startsWith\('legends-'\) && k !== STORE && k !== META && k !== EXTRA && k !== MARK/);
   // (the page's word that it is installed: the mark made and every missing file kept)
   assert.match(sw, /e\.data\?\.kind !== 'installed'/);
-  assert.match(sw, /caches\.open\(MARK\)\.then\(keepAll\)/);
+  assert.match(sw, /caches\.open\(MARK\)\.then\(\(\) => fill\(FILES, false\)\)/);
   // (the cap, a tab's only: an installed game keeps everything; the shell is never given up)
   assert.match(sw, /const RUNTIME_CAP = 1500;/);
   assert.match(sw, /\(await caches\.has\(MARK\)\)\) return;/);
-  assert.match(sw, /keys\.filter\(\(k\) => !shell\.has\(bare\(k\.url\)\)\)/);
-  assert.equal((sw.match(/\.then\(trim\)/g) ?? []).length, 2, 'both runtime puts are trimmed');
+  assert.match(sw, /keys\.filter\(\(k\) => !SHELL_HASHES\.has\(/);
+  assert.match(sw, /await trim\(\);/, 'a file kept as the game uses it is counted');
   // (the page tells the worker when it is opened from the Home Screen or as an installed app)
   assert.match(readFileSync('src/main.ts', 'utf8'), /if \(browserFlags\(\)\.standalone\) void navigator\.serviceWorker\.ready\.then\(\(reg\) => reg\.active\?\.postMessage\(\{ kind: 'installed' \}\)\)/);
 });

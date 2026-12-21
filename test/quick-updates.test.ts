@@ -1,0 +1,386 @@
+// QUICK-UPDATES (docs/notes/quick-updates.md): the service worker itself (`src/serviceWorker.js`, the file the build writes out as sw.js)
+// run against a pretend browser: its caches, its network and its pages. An update fetches only the files that changed; an install cut
+// off carries on; the version before stays whole until the new one is; what no version needs is cleared once the new page is the only
+// one; a tab keeps its limits; the caches of the worker players have today are taken over without a file fetched twice.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const SCOPE = 'http://keep.test/game/';
+const SOURCE = readFileSync('src/serviceWorker.js', 'utf8');
+const hash = (b: Uint8Array) => createHash('sha256').update(b).digest('hex').slice(0, 16);
+const bytes = (s: string) => new TextEncoder().encode(s);
+const bare = (url: string) => { const u = new URL(url); u.search = ''; u.hash = ''; return u.href; };
+const urlOf = (r: unknown): string => (typeof r === 'string' ? new URL(r, SCOPE).href : (r as { url: string }).url);
+
+class FakeCache {
+  m = new Map<string, { body: Uint8Array; type: string }>();
+  async match(req: unknown, o?: { ignoreSearch?: boolean }) {
+    const url = urlOf(req);
+    const key = o?.ignoreSearch ? [...this.m.keys()].find((k) => bare(k) === bare(url)) : url;
+    const e = key ? this.m.get(key) : undefined;
+    return e ? new Response(e.body as BodyInit, { headers: { 'content-type': e.type } }) : undefined;
+  }
+  async put(req: unknown, res: Response) { this.m.set(urlOf(req), { body: new Uint8Array(await res.arrayBuffer()), type: res.headers.get('content-type') ?? '' }); }
+  async delete(req: unknown) { return this.m.delete(urlOf(req)); }
+  async keys() { return [...this.m.keys()].map((url) => ({ url })); }
+}
+class FakeCaches {
+  all = new Map<string, FakeCache>();
+  async open(name: string) { if (!this.all.has(name)) this.all.set(name, new FakeCache()); return this.all.get(name)!; }
+  async has(name: string) { return this.all.has(name); }
+  async keys() { return [...this.all.keys()]; }
+  async delete(name: string) { return this.all.delete(name); }
+  async match(req: unknown, o?: { cacheName?: string; ignoreSearch?: boolean }) {
+    if (o?.cacheName) return this.all.get(o.cacheName)?.match(req, o);
+    for (const c of this.all.values()) { const r = await c.match(req, o); if (r) return r; }
+    return undefined;
+  }
+}
+
+/** A version: its files by path ('.' is the page), as the server holds them. */
+type Files = Record<string, string>;
+const version = (n: number, changed: Files = {}): Files => {
+  const f: Files = { '.': `page ${n}`, 'index.html': `page ${n}`, 'game.js': `code ${n}`, 'manifest.webmanifest': 'manifest', 'fonts/a.woff2': 'font' };
+  for (let i = 0; i < 40; i++) f[`art/pic${i}.webp`] = `picture ${i}`;
+  return { ...f, ...changed };
+};
+const SHELL = ['.', 'index.html', 'game.js', 'manifest.webmanifest', 'fonts/a.woff2'];
+
+/** A phone: its caches, the server it reaches, its open pages, and the workers it has been given. */
+class Phone {
+  caches = new FakeCaches();
+  server: Files = {};
+  online = true;
+  /** Fetches still allowed before the connection drops (Infinity: it holds). */
+  budget = Infinity;
+  fetched: string[] = [];
+  pages: object[] = [];
+  active: Worker | null = null;
+
+  fetch = async (req: unknown): Promise<Response> => {
+    const path = decodeURIComponent(bare(urlOf(req)).slice(SCOPE.length)) || '.';
+    if (!this.online || this.budget <= 0) throw new TypeError('Failed to fetch');
+    this.budget--;
+    const body = this.server[path];
+    if (body === undefined) return new Response('', { status: 404 });
+    this.fetched.push(path);
+    // (a file of the page's own site: `basic`, as a browser marks it)
+    const res = new Response(bytes(body) as BodyInit, { headers: { 'content-type': path.endsWith('.webp') ? 'image/webp' : 'text/plain' } });
+    const basic = (r: Response): Response => { Object.defineProperty(r, 'type', { value: 'basic' }); const clone = r.clone.bind(r); r.clone = () => basic(clone()); return r; };
+    return basic(res);
+  };
+
+  /** The worker of a version, as the build writes it, loaded but not yet installed. */
+  boot(name: string, files: Files, source = SOURCE): Worker {
+    const paths = Object.keys(files);
+    const code = source
+      .replace("'__VERSION__'", JSON.stringify(name))
+      .replace('__FILES__', JSON.stringify(paths))
+      .replace("'__HASHES__'", `'${paths.map((p) => hash(bytes(files[p]))).join('')}'`)
+      .replace('__SHELL__', JSON.stringify(SHELL));
+    const on: Record<string, (e: unknown) => void> = {};
+    const self = {
+      registration: { scope: SCOPE },
+      location: { origin: new URL(SCOPE).origin },
+      navigator: { onLine: true },
+      addEventListener: (type: string, fn: (e: unknown) => void) => (on[type] = fn),
+      skipWaiting: () => undefined,
+      clients: { matchAll: async () => this.pages, claim: async () => undefined },
+    };
+    // (the worker's waits, its retries' and the few seconds before it clears, pass at once)
+    const soon = (fn: () => void) => setTimeout(fn, 0);
+    new Function('self', 'caches', 'fetch', 'setTimeout', code)(self, this.caches, this.fetch, soon);
+    return { name, on };
+  }
+
+  /** One event to a worker, waited to its end. Throws if what it waited on failed. */
+  private async send(w: Worker, type: string, e: Record<string, unknown> = {}): Promise<Response | undefined> {
+    const waits: Promise<unknown>[] = [];
+    let answer: Promise<Response> | undefined;
+    w.on[type]?.({ ...e, waitUntil: (p: Promise<unknown>) => waits.push(p), respondWith: (p: Promise<Response>) => (answer = Promise.resolve(p)) });
+    const res = answer ? await answer : undefined;
+    await Promise.all(waits);
+    return res;
+  }
+
+  /** A new version found: installed, and, only if its install ends well, put in charge. True when it took over. */
+  async update(name: string, files: Files, source = SOURCE): Promise<boolean> {
+    this.server = files;
+    const w = this.boot(name, files, source);
+    try {
+      await this.send(w, 'install');
+    } catch {
+      return false;
+    }
+    await this.send(w, 'activate');
+    this.active = w;
+    return true;
+  }
+  /** The page says it is installed (opened from the Home Screen). */
+  said = () => this.send(this.active!, 'message', { data: { kind: 'installed' } });
+  /** The page asks for a file. */
+  async get(path: string): Promise<{ ok: boolean; text: string }> {
+    const r = await this.send(this.active!, 'fetch', { request: new Request(new URL(path, SCOPE).href) });
+    if (!r || r.type === 'error') return { ok: false, text: '' };
+    return { ok: r.ok, text: r.ok ? await r.text() : '' };
+  }
+  /** A page is opened (the only one, unless `beside`), and the few seconds after it pass. */
+  async open(beside = false): Promise<string> {
+    this.pages = beside ? [...this.pages, {}] : [{}];
+    const r = await this.send(this.active!, 'fetch', { request: { method: 'GET', url: SCOPE, mode: 'navigate', headers: new Headers() } });
+    return r ? r.text() : '';
+  }
+  stored = (name = 'legends-store') => this.caches.all.get(name)?.m.size ?? 0;
+  /** Every file of a version, asked for with no connection: those it could not give. */
+  async missingOffline(files: Files): Promise<string[]> {
+    const was = this.online;
+    this.online = false;
+    const out: string[] = [];
+    for (const p of Object.keys(files)) { const r = await this.get(p); if (!r.ok || r.text !== files[p]) out.push(p); }
+    this.online = was;
+    return out;
+  }
+}
+interface Worker { name: string; on: Record<string, (e: unknown) => void> }
+
+/** A phone with a version installed as an app: the whole game kept. */
+async function installed(files: Files, name = 'v1'): Promise<Phone> {
+  const p = new Phone();
+  assert.equal(await p.update(name, files), true);
+  await p.open();
+  await p.said();
+  p.fetched = [];
+  return p;
+}
+const unique = (files: Files) => new Set(Object.values(files)).size;
+
+describe('QUICK-UPDATES: the first visit', () => {
+  it('a browser tab keeps the shell, then what the game asks for', async () => {
+    const v1 = version(1);
+    const p = new Phone();
+    assert.equal(await p.update('v1', v1), true);
+    assert.deepEqual([...new Set(p.fetched)].sort(), ['.', 'game.js', 'fonts/a.woff2', 'manifest.webmanifest'].sort(), 'the shell, the page fetched once for its two names');
+    await p.open();
+    assert.equal((await p.get('art/pic3.webp')).text, 'picture 3');
+    await new Promise((ok) => setTimeout(ok, 5));
+    p.online = false;
+    assert.equal((await p.get('art/pic3.webp')).text, 'picture 3', 'kept as it was used');
+    assert.equal((await p.get('art/pic4.webp')).ok, false, 'one never used is not there offline: a tab keeps only what it has shown');
+    assert.equal(await p.open(), 'page 1', 'the page opens with no connection');
+    assert.equal((await p.get('./?seed=7')).text, 'page 1', 'and so does the page asked for with a seed');
+  });
+  it('an installed game keeps every file, each once', async () => {
+    const v1 = version(1);
+    const p = await installed(v1);
+    assert.equal(p.stored(), unique(v1));
+    assert.deepEqual(await p.missingOffline(v1), []);
+    assert.equal(await p.caches.has('legends-installed'), true);
+  });
+  it('an install cut off half way carries on from where it stopped', async () => {
+    const v1 = version(1);
+    const p = new Phone();
+    await p.update('v1', v1);
+    await p.open();
+    p.fetched = [];
+    p.budget = 20;
+    await p.said();
+    const first = p.fetched.length;
+    assert.ok(first > 0 && first < 40, `${first} files before the connection dropped`);
+    assert.ok(p.stored() < unique(v1));
+    p.budget = Infinity;
+    p.fetched = [];
+    await p.said();
+    assert.equal(p.fetched.length, 40 - first, 'only the rest are fetched');
+    assert.equal(new Set(p.fetched).size, p.fetched.length, 'none twice');
+    assert.deepEqual(await p.missingOffline(v1), []);
+  });
+});
+
+describe('QUICK-UPDATES: an update', () => {
+  const changed: Files = { '.': 'page 2', 'index.html': 'page 2', 'game.js': 'code 2' };
+  for (let i = 0; i < 8; i++) changed[`art/pic${i}.webp`] = `picture ${i}, painted again`;
+
+  it('fetches only the files whose content is new', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    const p = await installed(v1);
+    assert.equal(await p.update('v2', v2), true);
+    assert.deepEqual([...p.fetched].sort(), ['.', 'game.js', ...Array.from({ length: 8 }, (_, i) => `art/pic${i}.webp`)].sort(), 'ten files, of forty-five');
+    await p.open();
+    assert.deepEqual(await p.missingOffline(v2), []);
+    assert.equal(p.stored(), unique(v2), 'and what only the version before needed is cleared');
+  });
+  it('a file that moved to another name with the same content is not fetched again', async () => {
+    const v1 = version(1);
+    const v2 = version(1);
+    delete v2['art/pic0.webp'];
+    v2['art/renamed.webp'] = 'picture 0';
+    const p = await installed(v1);
+    await p.update('v2', v2);
+    assert.deepEqual(p.fetched, []);
+    assert.equal((await p.get('art/renamed.webp')).text, 'picture 0');
+  });
+  it('cut off half way, the version before still plays, whole, with no connection; the next try fetches only the rest', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    const p = await installed(v1);
+    p.budget = 5;
+    assert.equal(await p.update('v2', v2), false, 'the new version does not take over');
+    const got = p.fetched.length;
+    assert.ok(got > 0 && got < 10);
+    assert.equal(p.active!.name, 'v1');
+    assert.deepEqual(await p.missingOffline(v1), [], 'every file of the version before is still there');
+    assert.equal(await p.open(), 'page 1');
+    assert.deepEqual(await p.missingOffline(v1), [], 'and still after its page is opened again: what the new one has fetched is kept, what the old one needs is too');
+    p.budget = Infinity;
+    p.fetched = [];
+    assert.equal(await p.update('v2', v2), true);
+    assert.equal(p.fetched.length, 10 - got, 'only the files not yet fetched');
+    await p.open();
+    assert.deepEqual(await p.missingOffline(v2), []);
+    assert.equal(p.stored(), unique(v2));
+  });
+  it('one file that fails is tried again, not the whole install', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    const p = await installed(v1);
+    let dropped = 0;
+    const real = p.fetch;
+    p.fetch = async (req) => { if (urlOf(req).endsWith('art/pic3.webp') && dropped++ < 2) throw new TypeError('Failed to fetch'); return real(req); };
+    assert.equal(await p.update('v2', v2), true);
+    assert.equal(dropped, 3, 'two failures, then it came');
+    assert.equal(p.fetched.length, 10);
+  });
+  it('a file of another version on the server (a release half way out) is never kept under this version\'s name', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    const p = await installed(v1);
+    const half = { ...v2, 'game.js': 'code 3' };
+    p.server = half;
+    const w = p.boot('v2', v2);
+    await assert.rejects(async () => { const waits: Promise<unknown>[] = []; w.on.install({ waitUntil: (x: Promise<unknown>) => waits.push(x) }); await Promise.all(waits); });
+    assert.equal(p.active!.name, 'v1');
+    assert.deepEqual(await p.missingOffline(v1), []);
+    assert.ok(![...p.caches.all.get('legends-store')!.m.values()].some((e) => new TextDecoder().decode(e.body) === 'code 3'));
+  });
+  it('a page of the version before, still on show, gets its own files until a new page is the only one', async () => {
+    const v1 = version(1, { 'art/old-ABCDEFGH.webp': 'an old painting' });
+    const v2 = version(2, { ...changed, 'art/new-HGFEDCBA.webp': 'a new painting' });
+    const p = await installed(v1);
+    assert.equal(await p.update('v2', v2), true);
+    // (the old page is still the one on show: nothing is cleared, and the server no longer has its picture)
+    assert.equal((await p.get('art/old-ABCDEFGH.webp')).text, 'an old painting');
+    p.online = false;
+    assert.equal((await p.get('art/old-ABCDEFGH.webp')).text, 'an old painting', 'with no connection too');
+    p.online = true;
+    // (a second page beside it: still nothing cleared)
+    await p.open(true);
+    assert.equal((await p.get('art/old-ABCDEFGH.webp')).text, 'an old painting');
+    // (the new page alone: cleared)
+    await p.open();
+    assert.equal((await p.get('art/old-ABCDEFGH.webp')).ok, false);
+    assert.equal(p.stored(), unique(v2));
+  });
+  it('the version in charge clears nothing a newer one has fetched so far', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    const p = await installed(v1);
+    p.budget = 6;
+    assert.equal(await p.update('v2', v2), false);
+    const kept = p.stored();
+    await p.open();
+    assert.equal(p.stored(), kept, 'the page opened under the old worker: the new one\'s files so far are left');
+    p.budget = Infinity;
+    p.fetched = [];
+    await p.update('v2', v2);
+    assert.equal(p.fetched.length, 10 - 6);
+  });
+  it('a browser tab keeps what it had of the files that did not change, and its limit', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    const p = new Phone();
+    await p.update('v1', v1);
+    await p.open();
+    for (const f of ['art/pic2.webp', 'art/pic20.webp', 'art/pic21.webp']) await p.get(f);
+    await new Promise((ok) => setTimeout(ok, 5));
+    p.fetched = [];
+    assert.equal(await p.update('v2', v2), true);
+    assert.deepEqual([...p.fetched].sort(), ['.', 'game.js'], 'the shell\'s changed files, nothing more: a tab is not sent the whole game');
+    await p.open();
+    p.online = false;
+    assert.equal((await p.get('art/pic20.webp')).text, 'picture 20', 'a picture that did not change is still kept');
+    assert.equal((await p.get('art/pic2.webp')).ok, false, 'one painted again is fetched when next used');
+    assert.equal(await p.caches.has('legends-installed'), false);
+    assert.match(SOURCE, /const RUNTIME_CAP = 1500;/);
+    assert.match(SOURCE, /if \(\+\+puts % 50 \|\| \(await caches\.has\(MARK\)\)\) return;/, 'an installed game is never trimmed');
+    assert.match(SOURCE, /keys\.filter\(\(k\) => !SHELL_HASHES\.has\(/, 'the shell is never given up');
+  });
+});
+
+describe('QUICK-UPDATES: the upgrade from the worker players have today', () => {
+  /** A phone as today's worker leaves it: one cache a version, each file under its own address, and the installed mark. */
+  const today = async (files: Files, share = 1): Promise<Phone> => {
+    const p = new Phone();
+    const c = await p.caches.open('legends-0.793.0 · old');
+    const paths = Object.keys(files);
+    for (const f of paths.slice(0, Math.ceil(paths.length * share))) await c.put(new URL(f, SCOPE).href, new Response(bytes(files[f]) as BodyInit, { headers: { 'content-type': 'text/plain' } }));
+    await p.caches.open('legends-installed');
+    p.pages = [{}];
+    return p;
+  };
+  const v2 = version(2, { 'art/pic5.webp': 'picture 5, painted again' });
+
+  it('fetches only what changed, and plays whole with no connection at once', async () => {
+    const p = await today(version(1));
+    assert.equal(await p.update('v2', v2), true);
+    assert.deepEqual([...p.fetched].sort(), ['.', 'art/pic5.webp', 'game.js'], 'three files of forty-five: the rest are read from the old cache where they lie');
+    assert.equal(p.stored('legends-0.793.0 · old'), Object.keys(version(1)).length, 'nothing of the old cache is touched while its page is on show');
+    assert.deepEqual(await p.missingOffline(v2), []);
+  });
+  it('once the new page is the only one, the old cache is taken in a file at a time and dropped: never two whole games', async () => {
+    const p = await today(version(1));
+    await p.update('v2', v2);
+    let most = 0;
+    const store = await p.caches.open('legends-store');
+    const put = store.put.bind(store);
+    store.put = async (req, res) => { await put(req, res); most = Math.max(most, p.stored() + p.stored('legends-0.793.0 · old')); };
+    await p.open();
+    assert.equal(await p.caches.has('legends-0.793.0 · old'), false, 'the old cache is gone');
+    assert.equal(p.stored(), unique(v2));
+    assert.ok(most <= Object.keys(version(1)).length + 4, `at most ${most} files held at once`);
+    assert.deepEqual(await p.missingOffline(v2), []);
+    assert.equal(await p.caches.has('legends-installed'), true, 'the mark outlives the upgrade');
+  });
+  it('an old cache that holds only part of the game (the phone cleared some) is used for what it has', async () => {
+    const p = await today(version(1), 0.5);
+    assert.equal(await p.update('v2', v2), true);
+    assert.ok(p.fetched.length > 3 && p.fetched.length < 30, `${p.fetched.length} fetched`);
+    await p.open();
+    assert.deepEqual(await p.missingOffline(v2), []);
+  });
+  it('a file of the old cache whose content is not the one listed is fetched, not trusted', async () => {
+    const p = await today({ ...version(1), 'art/pic9.webp': 'something else under the same name' });
+    await p.update('v2', v2);
+    assert.ok(p.fetched.includes('art/pic9.webp'));
+    assert.equal((await p.get('art/pic9.webp')).text, 'picture 9');
+  });
+});
+
+describe('QUICK-UPDATES: the build', () => {
+  const build = readFileSync('build.mjs', 'utf8');
+  it('writes this worker with each file\'s hash, sixteen characters a file', () => {
+    assert.match(build, /readFileSync\('src\/serviceWorker\.js', 'utf8'\)/);
+    assert.match(build, /createHash\('sha256'\)\.update\(readFileSync\(.*\)\)\.digest\('hex'\)\.slice\(0, 16\)/);
+    assert.match(SOURCE, /const HASH_LEN = 16;/);
+    for (const hole of ["'__VERSION__'", '__FILES__', "'__HASHES__'", '__SHELL__']) assert.ok(SOURCE.includes(hole) && build.includes(hole), hole);
+  });
+  it('the shell is the page, the code, the manifest, the icons and the fonts', () => {
+    assert.match(build, /const SHELL = eval\(`\['\.', 'index\.html', 'game\.js', 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
+  });
+  it('a few files at a time, each tried again', () => {
+    assert.match(SOURCE, /const AT_ONCE = 6;/);
+    assert.match(SOURCE, /const TRIES = 4;/);
+  });
+});

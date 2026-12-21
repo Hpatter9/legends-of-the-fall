@@ -197,11 +197,12 @@ describe('FIX-FIRST-HOUR: playing offline', () => {
     assert.ok(f.listed > 1000);
   });
   it('a new version\'s worker keeps the version before\'s files while its page may still be on show', () => {
-    const sw = build.slice(build.indexOf('const writeServiceWorker'));
-    assert.match(sw, /addEventListener\('activate', \(e\) => \{ e\.waitUntil\(pages\(\)\.then\(\(ps\) => \(ps\.length \? undefined : drop\(\)\)\)\)/, 'nothing is cleared at once while a page is open');
-    assert.match(sw, /if \(e\.request\.mode === 'navigate'\) e\.waitUntil\(old\(\)\.then\(\(ks\) => \(ks\.length \? tidy\(\) : undefined\)\)\);/, 'cleared once a page has been opened under the new worker');
-    assert.match(sw, /self\.navigator\.onLine !== false \? drop\(\)/, 'and never with no connection');
-    assert.match(sw, /return r\.ok \? r : fromCache\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from the kept cache');
+    // (QUICK-UPDATES moved the worker to `src/serviceWorker.js`; `test/quick-updates.test.ts` plays this through)
+    const sw = readFileSync('src/serviceWorker.js', 'utf8');
+    assert.match(sw, /if \(\(await pages\(\)\)\.length > 1\) return;/, 'nothing is cleared while another page is open');
+    assert.match(sw, /if \(!\(await pages\(\)\)\.length\) await tidy\(\);/, 'at once only when no page is open');
+    assert.match(sw, /if \(nav\) e\.waitUntil\(wait\(5000\)\.then\(tidy\)/, 'else once a page has been opened under the new worker');
+    assert.match(sw, /return r\.ok \? r : fromBefore\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from what was kept');
   });
 });
 
