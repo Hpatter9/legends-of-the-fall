@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.792.0',
+    date: '2026-12-21',
+    title: 'Words you can trust',
+    notes: ['About 310 descriptions now say what the game really does: hero ultimates and passives, talents, traits, spell passives, Eidolons and buildings.', 'Ultimates state their true strength and length; talents that follow a skill now name the right skill.', 'Tips and the tutorial no longer mention things that are gone, and quest papers name the heroes they need.', 'Quest-givers promise only what their quests pay, and the rune card says only runes of the same kind merge.'],
+  },
+  {
     version: '0.791.0',
     date: '2026-12-19',
     title: 'Start over starts over',
