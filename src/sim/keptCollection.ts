@@ -91,6 +91,12 @@ export function shardsNeed(id: KeptId, rank: number): number | undefined {
   return rank >= RANK_MAX ? undefined : RANK_SHARDS[r][rank - 1];
 }
 
+/** FIX-PAID: a relic with no rank left to reach: its shards would all be paid back as crowns (`OVER_CROWNS`, less than any shelf's price), so
+ *  no shelf sells them (`whyNotBuy`, `whyNotBuyFrom`). Read only: a save with no collection yet is not given one. */
+export const relicFull = (m: Meta, id: KeptId): boolean => KEPT[id].rarity !== 'unique' && shardsNeed(id, m.reliquary?.ranks[id] ?? 0) === undefined;
+/** Why such a bundle cannot be bought. */
+export const RELIC_FULL = 'Already at its last rank';
+
 /** What shards gave: the relic unlocked, the rank it reached, and crowns for the shards past rank V. */
 export interface ShardGain {
   id: KeptId;
