@@ -30,14 +30,16 @@ await Promise.all(Array.from({ length: Number(arg('--jobs', 4)) }, async () => {
 const all = readFileSync(out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const cells = [...new Set(all.map((x) => x.cell))].sort((a, b) => { const [x, y] = [a, b].map((s) => s.split(':').map(Number)); return x[1] - y[1] || x[0] - y[0] || x[2] - y[2]; });
 const names = ['Normal', 'Hard', 'Elite', 'Legendary', 'Mythic'];
-const ks = arms.split(',').filter((k) => k !== 'off');
-console.log(`| Army | Tier | Level | Runs | Both off | ${ks.join(' | ')} |\n|${' --- |'.repeat(5 + ks.length)}`);
+// (what the others are measured against: `off`, or with `--arms tal,pow` the talents as the game ships them)
+const base = arms.split(',')[0];
+const ks = arms.split(',').slice(1);
+console.log(`| Army | Tier | Level | Runs | ${base === 'off' ? 'Both off' : base} | ${ks.join(' | ')} |\n|${' --- |'.repeat(5 + ks.length)}`);
 for (const c of cells) {
   const xs = all.filter((x) => x.cell === c);
   const join = (k) => xs.map((x) => x[k]).join('');
-  const off = join('off');
+  const off = join(base);
   const waves = (k) => xs.flatMap((x) => x[`${k}W`]);
-  const offW = waves('off');
+  const offW = waves(base);
   const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
   const pair = (v, w, x, dp) => {
     const d = v.map((n, i) => (Number(n) - Number(w[i])) * x);

@@ -28,11 +28,13 @@ function tree(kind: string): EquipStats | undefined {
   }
   return talentStats(m, kind);
 }
-const worn = new Map(SWEEP_POOL.map((k) => [k, tree(k)]));
+// (made afresh for each way the switch stands: some talents have a figure of their own with it on)
+let worn = new Map<string, EquipStats | undefined>();
 SWEEP.equip = (kind) => worn.get(kind);
 const out: Record<string, unknown> = {};
 for (const on of process.argv.includes('--on-only') ? [true] : [false, true]) {
   POW_SHARE.on = on;
+  worn = new Map(SWEEP_POOL.map((k) => [k, tree(k)]));
   const t = heroTally(GAMES, STAGE, 0, LEVEL, PART, PARTS);
   out[on ? 'on' : 'off'] = { n: Object.fromEntries(t.inN), w: Object.fromEntries(t.inW) };
 }
