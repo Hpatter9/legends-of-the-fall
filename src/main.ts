@@ -842,9 +842,11 @@ class Game {
         // (FIX-RUNS: the daily shares the armies' save slot: with a run going its Fight! asks first, as the army page's does)
         const going = loadRun();
         const leave = going && !going.over ? campRunLabel(going) : null;
-        showDailyStart(this.meta, todayKey(), (auto) => {
-          this.startRun(startDaily(this.meta, todayKey()));
-          if (auto) this.beginAuto({ daily: todayKey() }, auto);
+        // (FIX-LATE-GAME: the day the card showed is the day that starts, though midnight pass while it is read: its boss, its heroes, its record)
+        const date = todayKey();
+        showDailyStart(this.meta, date, (auto) => {
+          this.startRun(startDaily(this.meta, date));
+          if (auto) this.beginAuto({ daily: date }, auto);
         }, () => this.home.open(), leave);
       },
       onScene: () => this.syncScene(),

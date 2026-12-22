@@ -168,6 +168,14 @@ const stateOf = (m: Meta): QuestState => (m.quests ??= blankQuests());
 /** A date (yyyymmdd) as a count of days, so offers can be aged across months. */
 export const dayNumber = (date: number): number => Math.floor(Date.UTC(Math.floor(date / 10000), (Math.floor(date / 100) % 100) - 1, date % 100) / 86_400_000);
 
+/** FIX-LATE-GAME: the days from a day the save wrote (`then`) to `date`, for a wait counted in days. A day later than `date` can only
+ *  have been written while the device's clock was ahead (set forward and put right, or a traveller back over the date line): it counts
+ *  as long ago, so the wait is over, and a quest is never held for the months the clock was ahead. */
+export const daysSince = (then: number, date: number): number => {
+  const d = dayNumber(date) - dayNumber(then);
+  return d < 0 ? Infinity : d;
+};
+
 /* ------------------------------------------------------------------ who may be offered what */
 
 /** The best level of any hero owned. */
@@ -285,7 +293,8 @@ export const isCampaign = (q: QuestDef): boolean => lengthOf(q) === 'campaign';
 /** Whether a repeatable's cooldown has run on `date` (a unique, or a date not given, has none to wait). */
 export function cooledDown(m: Meta, q: QuestDef, date?: number): boolean {
   const last = m.quests?.last?.[q.id];
-  return !q.repeat || !last || date === undefined || dayNumber(date) - dayNumber(last) >= q.repeat;
+  // (FIX-LATE-GAME: a day later than today, written while the device's clock was ahead, holds nothing back: `daysSince`)
+  return !q.repeat || !last || date === undefined || daysSince(last, date) >= q.repeat;
 }
 
 /** Whether a quest could be offered now: its needs met, the quest before it handed in, heroes to do it owned, and not taken, on offer, done already (a unique) or cooling down (a repeatable). */
@@ -296,7 +305,7 @@ export function canOffer(m: Meta, q: QuestDef, date?: number): boolean {
   if (q.after && !s?.done.includes(q.after)) return false;
   // (QUESTS-3: a quest that failed waits out its cooldown)
   const failed = s?.failed?.[q.id];
-  if (failed && date !== undefined && dayNumber(date) - dayNumber(failed) < FAIL_COOLDOWN) return false;
+  if (failed && date !== undefined && daysSince(failed, date) < FAIL_COOLDOWN) return false;
   return needMet(m, q.needs) && heroesOwnedFor(m, q) && cooledDown(m, q, date);
 }
 
@@ -884,6 +893,9 @@ export function noteQuests(m: Meta, f: QuestFight, date: number = m.quests?.day 
       if (i === 0 && q.streak) {
         // (a streak: one count a day; the days in a row are the progress)
         if (a.streakDay === date) return;
+        // (FIX-LATE-GAME: a traveller back over the date line lives a day twice: yesterday by the phone, already counted, neither counts
+        // again nor breaks the streak. A day further ahead than that is a clock that was set wrong: the streak starts again below)
+        if (a.streakDay && date && dayNumber(date) - dayNumber(a.streakDay) === -1) return;
         // (FIX-RULES: a goal that asks an amount a day counts the day only once the amount is met; what the day has so far is kept)
         if (g.n > 1) {
           const got = (a.dayOn === date ? a.dayGot ?? 0 : 0) + add;
@@ -921,6 +933,8 @@ export function tickQuests(m: Meta, date: number): string[] {
   for (const a of [...s.active]) {
     const q = activeDef(a);
     if (!q || a.unread || isDone(a)) continue;
+    // (FIX-LATE-GAME: taken on a day later than today, by a clock that was ahead: its days run from today, never more than it gives)
+    if (q.within && dayNumber(a.took) > dayNumber(date)) a.took = date;
     if (q.within && dayNumber(date) - dayNumber(a.took) > q.within) {
       resetCounts(a);
       a.took = date;
@@ -936,7 +950,7 @@ export function tickQuests(m: Meta, date: number): string[] {
 /** The days a quest taken has left (none for a quest without a limit); 0 on its last day. */
 export const daysLeft = (a: QuestActive, date: number): number | undefined => {
   const q = activeDef(a);
-  return q?.within ? Math.max(0, q.within - (dayNumber(date) - dayNumber(a.took))) : undefined;
+  return q?.within ? Math.max(0, Math.min(q.within, q.within - (dayNumber(date) - dayNumber(a.took)))) : undefined;
 };
 
 /* ------------------------------------------------------------------ the save */
