@@ -25,7 +25,7 @@ export async function clearCards(page, tries = 14) {
   let clear = 0;
   for (let i = 0; i < tries && clear < 2; i++) {
     const up = await page.evaluate(() => {
-      const veils = [...document.querySelectorAll('.omVeil')].filter((v) => getComputedStyle(v).display !== 'none');
+      const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => getComputedStyle(v).display !== 'none');
       const top = veils[veils.length - 1];
       if (!top) return false;
       [...top.querySelectorAll('button')].find((x) => /^(close|continue|later|ok|done|got it|‹ back)$/i.test((x.textContent ?? '').trim()))?.click();

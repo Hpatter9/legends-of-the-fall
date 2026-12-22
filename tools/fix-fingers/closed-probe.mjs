@@ -73,7 +73,7 @@ export function probe([layers]) {
       canvases: cs.length, area: cs.reduce((n, c) => n + c.width * c.height, 0), names: cs.map(nameOf).sort(),
       nodes: document.getElementsByTagName('*').length, bodyKids: document.body.children.length, fixed,
       listeners: Object.fromEntries([...cl.listeners].map(([k, v]) => [k, [...v.values()].reduce((n, s) => n + s.size, 0)])),
-      veils: [...document.querySelectorAll('.omVeil')].length,
+      veils: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].length,
     };
   };
   /** The layers Back knows that are open, and what is uppermost at the screen's middle. */

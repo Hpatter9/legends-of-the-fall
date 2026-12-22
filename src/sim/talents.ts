@@ -267,7 +267,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Radiant Wave', icon: 'emerald', text: 'Healing Mist heals {pow} more.', tal: { pow: 0.5 } },
     ],
     [
-      { name: 'Second Chance', icon: 'feather', text: 'Once a fight, when he would fall he rises at 30% health.', abilities: [ab('tl_wanderer_chance', 'Second Chance', 'death', 'revive', { v: 0.3 })] },
+      { name: 'Second Chance', icon: 'feather', text: 'Once a fight, when she would fall she rises at 30% health.', abilities: [ab('tl_wanderer_chance', 'Second Chance', 'death', 'revive', { v: 0.3 })] },
       { name: "Shepherd's Flame", icon: 'vial', text: 'Every 8s the weakest ally is healed 18% of its health.', abilities: [ab('tl_wanderer_flame', "Shepherd's Flame", 'tick', 'healAlly', { n: 8, v: 0.18, show: true })] },
     ],
   ),
@@ -432,11 +432,11 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Dark Focus', 'tome', { atk: 0.03 }], ['Shadow Weave', 'silk', { hp: 0.03 }], ['Whispers', 'scroll', { charge: 0.06 }], ['Bone Charm', 'bone', { def: 1 }]],
     [
       { name: 'Lingering Curse', icon: 'orb', text: 'Eldritch Blast\'s hex burns for 7s.', tal: { dur: 0.4 } },
-      { name: 'Soul Feast', icon: 'shard', text: 'Casting her skill 2 or her ultimate heals her 15% of her health.', tal: { castHeal: 0.15 } },
+      { name: 'Soul Feast', icon: 'shard', text: 'Casting his skill 2 or his ultimate heals him 15% of his health.', tal: { castHeal: 0.15 } },
     ],
     [
-      { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage her blows deal.', tal: { leech: 0.1 } },
-      { name: 'Dread Harvest', icon: 'scythe', text: 'The slain burst for her full attack on the foes beside them.', abilities: [ab('tl_warlock_harvest', 'Dread Harvest', 'kill', 'burst', { v: 1 })] },
+      { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage his blows deal.', tal: { leech: 0.1 } },
+      { name: 'Dread Harvest', icon: 'scythe', text: 'The slain burst for his full attack on the foes beside them.', abilities: [ab('tl_warlock_harvest', 'Dread Harvest', 'kill', 'burst', { v: 1 })] },
     ],
   ),
   illusionist: tree(

@@ -31,7 +31,7 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
 /* ------------------------------------------------------------------------------------------------ the saves */
 const CASTLE_NEW = { castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false, keep: { plots: {} }, crowns: 5 };
 const CASTLE_MID = { castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, heroHall: 1, sanctum: 1 }, chapel: true };
-const CASTLE_MAX = { castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, watchtower: 3, hall: 4, heroHall: 1, sanctum: 1, shrine: 1 }, chapel: true };
+const CASTLE_MAX = { castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, hall: 4, heroHall: 1, sanctum: 1, shrine: 1 }, chapel: true };
 /** Every hero owned at the top level and rank, twice awakened: the richest save. */
 const richHeroes = () => ({
   unlocked: [...K.ALL_HEROES],
@@ -129,7 +129,7 @@ async function heroPages(kinds, max) {
   } finally { await ctx.close(); }
 }
 
-const SITES = ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'watchtower', 'hall', 'shrine', 'sanctum', 'heroHall'];
+const SITES = ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'hall', 'shrine', 'sanctum', 'heroHall'];
 
 /* ------------------------------------------------------------------------------------------------ the scenes */
 const scenes = {
@@ -209,7 +209,7 @@ const scenes = {
     try {
       await castle(page);
       await shot(page, 'works-map');
-      for (const id of ['barracks', 'mageTower', 'watchtower']) {
+      for (const id of ['barracks', 'mageTower', 'hall']) {
         await ev(page, (id) => window.__game.home.openBuilding(id), id);
         await wait(page, 500);
         await shotBoth(page, `works-card-${id}`);
@@ -548,6 +548,17 @@ const scenes = {
       await ev(page, () => window.__game.autoArrange(true));
       await wait(page, 800);
       await shot(page, 'info-deploy');
+      // (by touch: a finger rested on a hero opens its card and the lift does not close it; then a tap outside, Close and Back each do)
+      // (the middle of the knight as it stands now: the deploy's camera may still be easing)
+      const find = () => ev(page, () => { const g = window.__game, at = []; for (let y = 200; y < innerHeight - 260; y += 4) for (let x = 20; x < innerWidth - 20; x += 4) if (g.unitAtScreen(x, y)?.def === 'knight') at.push([x, y]); return at[at.length >> 1] ?? null; });
+      const up = () => ev(page, () => document.querySelector('#unitInfo .omTitle')?.textContent ?? null);
+      for (const [way, go] of [['a tap outside', () => page.mouse.click(W / 2, 8)], ['Close', () => page.locator('#unitInfo .omBack').click()], ['Back', () => page.goBack().catch(() => {})]]) {
+        const spot = await find();
+        if (!spot) { console.log(`  HOLD FAIL: no knight to press before ${way}`); continue; }
+        await page.mouse.move(spot[0], spot[1]); await page.mouse.down(); await wait(page, 600); await page.mouse.up(); await wait(page, 500);
+        const was = await up(); if (!was) { console.log(`  HOLD FAIL: no card before ${way}; over the spot: ${await ev(page, ([x, y]) => { const e = document.elementFromPoint(x, y); return `${e?.tagName}#${e?.id}.${e?.className}`; }, spot)}`); await shot(page, 'hold-fail'); continue; } await go(); await wait(page, 500);
+        console.log(`  HOLD ${was && !(await up()) ? 'ok' : 'FAIL'}: ${was} opened, ${way} closes it (now ${await up()})`);
+      }
       const units = await ev(page, () => window.__game.b.units.map((u, i) => [i, u.def, u.side, !!u.boss || /Chief|Warlord|King|Lord/.test(u.def)]));
       console.log('  units:', JSON.stringify(units));
       const pick = [units.find((u) => u[1] === 'knight'), units.find((u) => u[1] === 'lightningMage'), units.find((u) => u[1] === 'samuraiCommander'), units.find((u) => u[2] === 'foe' && u[3]), units.find((u) => u[2] === 'foe' && !u[3])].filter(Boolean);
@@ -555,7 +566,7 @@ const scenes = {
         await ev(page, (i) => { const g = window.__game; g.openInfo(g.b.units[i]); }, i);
         await wait(page, 700);
         await shot(page, `info-${side}-${kind}`);
-        const more = await ev(page, () => { const c = document.querySelector('.uiSheet .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight}`; });
+        const more = await ev(page, () => { const c = document.querySelector('#unitInfo .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight}`; });
         if (more) { console.log('   ', more); if (more !== 'no card') await shot(page, `info-${side}-${kind}-foot`); }
         await ev(page, () => window.__game.info.close());
         await wait(page, 300);

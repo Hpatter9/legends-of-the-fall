@@ -501,8 +501,8 @@ test('the keep card\'s pills are what a run gets, at every level of every buildi
 
 /* ------------------------------------------------------------------ the rooms */
 
-/** Other branches have these (docs/notes/fix-rules.md): the Watchtower's rooms and Last Rites. Listed, not proved here. */
-const NOT_MINE: readonly RoomId[] = ['lookout', 'nightWatch', 'farSight', 'lastRites'];
+/** Another branch has this (docs/notes/fix-rules.md): Last Rites. Listed, not proved here. */
+const NOT_MINE: readonly RoomId[] = ['lastRites'];
 
 /** Each room's proof: what the game does with the room standing (`true`) and without it (`false`); the two must differ. */
 const ROOM_PROOF: Partial<Record<RoomId, (castle: Castle) => unknown>> = {

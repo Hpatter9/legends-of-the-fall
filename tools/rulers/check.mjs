@@ -17,11 +17,11 @@ const heroes = ['knight','samurai','kunoichi','archer','wizard','paladin','druid
 const errors = [];
 // (Settings shows one Ruler row; its button opens the picker of the nine, which closes on a pick)
 const openRulers = async (page) => {
-  if (await page.locator('.spOverlay:not([hidden])').count()) return;
+  if (await page.locator('#settingsPick').count()) return;
   if (!(await page.locator('.rulerOpen').count())) await page.locator('.setMenu[data-page="ruler"]').click(); // (its own submenu)
   await page.locator('.rulerOpen').click();
 };
-const closeRulers = async (page) => { if (await page.locator('.spOverlay:not([hidden])').count()) await page.locator('.spClose').click(); };
+const closeRulers = async (page) => { if (await page.locator('#settingsPick').count()) await page.locator('#settingsPick .omBack').click(); };
 const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 try {
 for (const [width,height] of [[393,852],[360,780],[412,915]]) {

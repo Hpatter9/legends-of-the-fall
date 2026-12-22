@@ -15,6 +15,7 @@ import { relicIcon } from './render/items';
 import { openRelicCard } from './relicCard';
 import type { Run } from './sim/run';
 import type { Meta } from './sim/meta';
+import { play } from './render/sound';
 
 /** The card's last line: which hoard a Boon is of, or Storied. */
 export const boonKin = (id: string): string => {
@@ -130,6 +131,7 @@ export function openBoonPick(run: Run, meta: Meta, done: (took?: string) => void
     const id = picked;
     if (!id || settled) return;
     settled = true;
+    play('runeMerge');
     foot.primary!.disabled = true;
     if (foot.back) foot.back.disabled = true;
     const card = cards.find((c) => c.dataset.boon === id)!;

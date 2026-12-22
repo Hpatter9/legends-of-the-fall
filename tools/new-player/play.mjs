@@ -129,7 +129,7 @@ while (Date.now() - t0 < LIMIT) {
       return { kind: 'coach', title: card.querySelector('.omTitle')?.textContent ?? '', words: txt(card), next: nx ? mid(nx) : null, from: ring ? [ring.left + ring.width / 2, ring.top + ring.height / 2] : null, to: Number.isFinite(dx) ? [hx + dx, hy + dy] : null, phase, status, homeOpen };
     }
     // (any standard card over the page: its title, its words, a choice to make, its buttons)
-    const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+    const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
     const veil = veils.at(-1);
     if (veil) {
       const title = veil.querySelector('.omTitle')?.textContent?.trim() ?? veil.id;
@@ -249,7 +249,8 @@ while (Date.now() - t0 < LIMIT) {
       const map = [...document.querySelectorAll('.kmWrap')].find(vis);
       let camp = null;
       if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); const glow = table.table.states?.indexOf('next') ?? -1; for (const i of [...(glow >= 0 ? [glow] : []), ...Array.from({ length: 12 }, (_, k) => k)]) { if (!r || camp) break; const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
-      return { gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
+      const dailyGlow = [...document.querySelectorAll('#hmDaily.cpNext')].find(vis);
+      return { daily: dailyGlow ? mid(dailyGlow) : null, gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);
     if (homeVisits % 5 === 1) console.log(`  camp: ${JSON.stringify({ claim: look.claim?.[1], march: !!look.march, prep: !!look.prep, camp: !!look.camp, choose: !!look.choose, back: !!look.back, summon: !!look.summon, tabs: s.tabs.map((t) => t.name + (t.on ? '*' : '')).join('|') })}`);
@@ -268,6 +269,8 @@ while (Date.now() - t0 < LIMIT) {
       continue;
     }
     if (runs > RUNS) break;
+    // (FIRST-WIN: the Daily's plaque glowing is where the camp points: followed)
+    if (look.daily && !look.council && !look.prep && !s.sub && s.tabs.some((t) => t.on && t.name.startsWith('Battle'))) { await once(`daily:${runs}`, 'camp: the Daily glows', look.words); await p.tap(...look.daily); await p.wait(2500); continue; }
     if (look.council) await once(`council:${runs}`, 'the war council', look.words);
     if (look.council && !look.march && look.autoPick && !picked) { picked = true; await p.tap(...look.autoPick); await p.wait(1500); await shot('war council: auto-pick', ''); continue; }
     if (look.council && !look.march && picked && look.offTile && (adds++ < 3)) { await p.tap(...look.offTile); await p.wait(1200); await once(`added:${runs}`, 'war council: a fourth hero added by hand', ''); continue; }

@@ -51,6 +51,10 @@ test('not a scratch: a win with no hero lost', () => {
   hurt.units.find((u) => u.side === 'hero')!.alive = false;
   assert.equal(earned('flawless', ctx({ won: true, battle: hurt })), false);
   assert.equal(earned('flawless', ctx({ won: false, battle: clean })), false);
+  // (FIX-RUNS: a hero a life raised fell, though it stands at the end)
+  const raised = fight(['knight', 'archer']);
+  raised.units.find((u) => u.side === 'hero')!.lifeRises = 1;
+  assert.equal(earned('flawless', ctx({ won: true, battle: raised })), false);
 });
 
 test('three stars: a win with all three stars', () => {

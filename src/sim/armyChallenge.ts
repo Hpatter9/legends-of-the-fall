@@ -2,6 +2,7 @@
 // level and a reference company; harder tiers follow their actual peak-wave power ratio.
 // Formation, bonds, spells, castle bonuses and player decisions are outside this estimate.
 import { ARMIES, armyCleared, tierOpen, waveBoost, waveFoes, type Army } from './armies';
+import { tooSoon } from './firstWin';
 import { partySlots, type Meta } from './meta';
 import { partyPower, powerOf } from './power';
 import { gradeBoost } from './run';
@@ -43,6 +44,8 @@ export function armyChallenge(m: Meta, a: Army, tier: number, party: readonly st
   const target = armyTarget(a, tier, partySlots(m));
   const label = challengeLabel(strength, target);
   // (a party with no one in it is Overmatched by anything)
+  // (FIRST-WIN: to a newcomer any fight but the first army's Normal is lost, whatever the estimate makes of it: measured)
+  if (tooSoon(m, a, tier, party)) return { strength, target, label: 'Overmatched' as Challenge };
   return { strength, target, label: label === 'Overmatched' && party.length > 0 && firstArmyAhead(m, a, tier) ? ('Stretch' as Challenge) : label };
 }
 

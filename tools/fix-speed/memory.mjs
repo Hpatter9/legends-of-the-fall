@@ -131,14 +131,14 @@ await page.waitForTimeout(1500);
 await sample('camp, start');
 const tabs = async () => {
   for (const t of ['heroes', 'castle', 'recruit', 'spells', 'battle']) {
-    await page.evaluate((t) => { document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show(t); }, t);
+    await page.evaluate((t) => { document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show(t); }, t);
     await page.waitForTimeout(1500);
   }
   await page.evaluate(() => { window.__game.home.openArmies(); });
   await page.waitForTimeout(1500);
   await page.evaluate(() => { window.__game.home.closeSub?.(); window.__game.home.openCodex(); });
   await page.waitForTimeout(1200);
-  await page.evaluate(() => { for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show('battle'); });
+  await page.evaluate(() => { for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show('battle'); });
   await page.waitForTimeout(1500);
 };
 await tabs();

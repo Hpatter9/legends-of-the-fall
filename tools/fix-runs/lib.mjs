@@ -142,7 +142,7 @@ export const look = (p) => p.page.evaluate(() => {
   const g = window.__game;
   const vis = (e) => !!e && !e.hidden && e.getBoundingClientRect().width > 0 && (e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.offsetParent !== null);
   const txt = (e) => (e?.innerText ?? '').replace(/\s+/g, ' ').trim();
-  const veils = [...document.querySelectorAll('.omVeil')].filter(vis).map((v) => ({ id: v.id, title: txt(v.querySelector('.omTitle')), buttons: [...v.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled).map((b) => txt(b).slice(0, 40)) }));
+  const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis).map((v) => ({ id: v.id, title: txt(v.querySelector('.omTitle')), buttons: [...v.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled).map((b) => txt(b).slice(0, 40)) }));
   const b = g.b;
   const run = g.run;
   return {

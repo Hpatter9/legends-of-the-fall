@@ -1,9 +1,11 @@
 // QUICK-UPDATES (docs/notes/quick-updates.md): the proofs, on the built game in a real browser opened as an installed app is. The server
 // counts every file it sends, so each proof says how many files and megabytes an install or an update fetched.
 //
-//   npm run web && node tools/quick-updates/prove.mjs [upgrade] [cut-upgrade] [ten] [cut-install] [cut-update]      (all when none is named)
+//   npm run web && node tools/quick-updates/prove.mjs [upgrade] [cut-upgrade] [ten] [cut-install] [cut-update] [progress]      (all when none is named)
 //       NEW=out/web        the game with the new worker
 //       MAIN=out/main-web  the game as players have it today (main built as it is: a worktree of main, `node build.mjs --out …`)
+//
+//       PAGES=1            the files served as GitHub Pages does (max-age=600, ETag and 304, gzip), and the megabytes sent told zipped
 //
 //   upgrade      today's worker and its cache, then the new worker: what it fetched, the game starting, the save whole, every file of
 //                the list given with the server stopped, the old cache gone
@@ -12,11 +14,13 @@
 //   cut-install  a first install cut off part of the way, then finished at the next start: only the rest fetched
 //   cut-update   an update of 400 changed files cut off half way: the version before still whole and playing with the server stopped;
 //                then finished: only the rest fetched
+//   progress     the line on Settings' Updates page as an update comes down a slow line
 // (a run in progress through an update is `node tools/fix-first-hour/offline.mjs --only-update`)
 // Each proof fails the tool (exit 1) with what went wrong.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { chromiumPath } from '../lib/browser.mjs';
 import { settled } from '../lib/settledSave.mjs';
@@ -31,6 +35,11 @@ const base = `http://localhost:${PORT}/`;
 const which = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const wanted = (name) => !which.length || which.includes(name);
 mkdirSync(OUT, { recursive: true });
+/** PAGES=1: the files served with GitHub Pages' headers. */
+const PAGES = process.env.PAGES === '1';
+const PAGES_DATE = new Date().toUTCString();
+const zips = new Map();
+const zipped = (tag, body) => { if (!zips.has(tag)) zips.set(tag, gzipSync(body)); return zips.get(tag); };
 let failed = false;
 const fail = (what) => { failed = true; console.log(`   FAIL ${what}`); };
 const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
@@ -42,7 +51,14 @@ const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp
 /** `state.root`: the folder served. `state.over`: files served in place of the folder's (path -> Buffer). `state.left`: how many more
  *  files are sent before the connection drops (every request after it is cut). `state.sent`: what has been sent since it was last emptied. */
 function serve() {
-  const state = { root: NEW, over: new Map(), left: Infinity, sent: [], bytes: 0 };
+  const state = { root: NEW, over: new Map(), left: Infinity, sent: [], bytes: 0, wire: 0, same: 0, rate: 0 };
+  /** The body sent, at `state.rate` bytes a second when one is set. */
+  const send = (r, body) => {
+    if (!state.rate) return r.end(body);
+    let at = 0;
+    const step = () => { if (r.destroyed) return; const n = Math.max(1, Math.round(state.rate / 20)); r.write(body.subarray(at, at + n)); at += n; if (at < body.length) setTimeout(step, 50); else r.end(); };
+    step();
+  };
   const srv = createServer((q, r) => {
     const name = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html';
     if (state.left <= 0) return void q.socket.destroy();
@@ -50,13 +66,21 @@ function serve() {
     if (!body) { r.writeHead(404); return r.end(); }
     state.left--;
     if (name !== 'sw.js') { state.sent.push(name); state.bytes += body.length; }
-    r.writeHead(200, { 'content-type': types[name.split('.').pop()] ?? 'application/octet-stream', 'content-length': body.length, 'cache-control': 'no-cache' });
-    r.end(body);
+    const type = types[name.split('.').pop()] ?? 'application/octet-stream';
+    if (!PAGES) { r.writeHead(200, { 'content-type': type, 'content-length': body.length, 'cache-control': 'no-cache' }); return send(r, body); }
+    // (as GitHub Pages serves a file: kept by the browser ten minutes, named by an ETag, a 304 for one it has, text sent gzipped)
+    const head = { 'content-type': /text|json/.test(type) ? `${type}; charset=utf-8` : type, 'cache-control': 'max-age=600', etag: `"${hashOf(body)}"`, 'last-modified': PAGES_DATE, vary: 'Accept-Encoding', 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' };
+    if (q.headers['if-none-match']?.includes(head.etag)) { state.same++; r.writeHead(304, head); return r.end(); }
+    const zip = /text|json/.test(type) && /gzip/.test(q.headers['accept-encoding'] ?? '');
+    const out = zip ? zipped(head.etag, body) : body;
+    state.wire += out.length;
+    r.writeHead(200, { ...head, ...(zip ? { 'content-encoding': 'gzip' } : {}), 'content-length': out.length });
+    send(r, out);
   }).listen(PORT);
   srv.state = state;
   return srv;
 }
-const reset = (server) => { server.state.sent = []; server.state.bytes = 0; };
+const reset = (server) => { server.state.sent = []; server.state.bytes = 0; server.state.wire = 0; server.state.same = 0; };
 
 /** A next version of the game in `root`: another name, and `n` files changed (the code, and pictures after it; a few bytes added to
  *  each, which no decoder minds). For the new worker the changed files' hashes are written into its list; today's worker has none. */
@@ -384,10 +408,51 @@ async function cutUpdate() {
   await ctx.close();
 }
 
+/** The line on Settings' Updates page while an update comes down a slow line: nothing before it, megabytes counted up, nothing after. */
+async function progress() {
+  console.log('progress: the line on the Updates page while an update of ten files is fetched, in a browser tab');
+  const server = serve();
+  const { ctx, page, errors } = await phone('progress', false);
+  if (!(await start(page, true))) fail('the game did not start');
+  if (!(await start(page))) fail('the game did not start again');
+  await page.locator('#hmGear').click();
+  await page.getByText('Updates and notes').first().click();
+  const line = () => page.evaluate(() => { const e = document.querySelector('.updateFetching'); return !e ? 'no line at all' : e.hidden || !e.getBoundingClientRect().height ? '' : e.textContent; });
+  const first = await line();
+  if (first) fail(`a line with nothing to fetch: ${first}`);
+  server.state.over = nextOf(NEW, 10).over;
+  server.state.rate = 2 * 1048576;
+  let over = false;
+  const done = update(page, 90000).then((how) => { over = true; return how; });
+  const said = [];
+  let shot = false;
+  while (!over) {
+    const now = await line();
+    if (now && now !== said.at(-1)) said.push(now);
+    if (!shot && said.length > 4) { shot = true; await page.screenshot({ path: `${OUT}/progress.png` }); }
+    await page.waitForTimeout(150);
+    // (installed, it waits to be asked in, which the page does from the home screen alone: the fetching is over then)
+    if (!over && (await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r.waiting)))) break;
+  }
+  void done.catch(() => {});
+  await page.waitForTimeout(1500);
+  console.log(`   it said: ${said.join(' | ')}`);
+  const nums = said.map((t) => /, (\d+) of (\d+) MB$/.exec(t)).filter(Boolean).map((m) => [+m[1], +m[2]]);
+  if (nums.length < 4) fail('it did not count up');
+  if (nums.some(([a, b], i) => a > b || (i && a < nums[i - 1][0]))) fail('it counted wrong');
+  const last = await line();
+  if (last) fail(`the line stayed after the end: ${last}`);
+  else console.log('   and nothing once it had been fetched');
+  if (errors.length) fail(`page errors: ${errors.slice(0, 3).join(' | ')}`);
+  await ctx.close();
+  await stop(server);
+}
+
 if (wanted('upgrade')) await upgrade();
 if (wanted('cut-upgrade')) await cutUpgrade();
 if (wanted('ten')) await ten();
 if (wanted('cut-install')) await cutInstall();
 if (wanted('cut-update')) await cutUpdate();
+if (wanted('progress')) await progress();
 console.log(failed ? 'FAILED' : 'OK');
 process.exit(failed ? 1 : 0);

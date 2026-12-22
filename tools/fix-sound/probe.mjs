@@ -1,6 +1,6 @@
 // FIX-SOUND (docs/notes/fix-sound.md): the page's sound through a phone's life, in headless Chromium at 393x852 with a phone's own rule on
 // (no sound before a tap). Nobody hears it: it reads `__audioDebug()` and `__sfxLog` and says what the engine did.
-//   npm run web && node tools/fix-sound/probe.mjs [scene ...]     (scenes: tap boss away home volume mute filmEarly filmLate offline; three at a time)
+//   npm run web && node tools/fix-sound/probe.mjs [scene ...]     (scenes: tap boss away home volume mute filmEarly filmLate offline quiet; three at a time)
 //   ROOT=<another build's out/web> node tools/fix-sound/probe.mjs   (an older build, for a before and after)
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
@@ -73,7 +73,7 @@ const win = async (page) => {
     for (const u of window.__game.b.units) if (u.side === 'foe') u.hp = Math.min(u.hp, 1);
     return window.__game.b.phase === 'won';
   }, {}, { timeout: 25000, polling: 400 }).catch(async () => {
-    throw new Error(`the fight did not end: ${JSON.stringify(await page.evaluate(() => { const g = window.__game; return { phase: g.b.phase, t: g.b.t, paused: g.paused, hold: g.sceneHold, veil: [...document.querySelectorAll('.omVeil')].map((v) => `${v.id} ${v.textContent.slice(0, 90)}`), foes: g.b.units.filter((u) => u.side === 'foe' && u.alive).length }; }))}`);
+    throw new Error(`the fight did not end: ${JSON.stringify(await page.evaluate(() => { const g = window.__game; return { phase: g.b.phase, t: g.b.t, paused: g.paused, hold: g.sceneHold, veil: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((v) => `${v.id} ${v.textContent.slice(0, 90)}`), foes: g.b.units.filter((u) => u.side === 'foe' && u.alive).length }; }))}`);
   });
 };
 
@@ -270,6 +270,32 @@ SCENES.offline = async (say) => {
     played.push(`${t}${ok ? '' : ' SILENT'}`);
   }
   say(`tracks: ${played.join(', ')}; stand-ins ${(await dbg(page)).fallback.join(',') || 'none'}`);
+  return page;
+};
+// the quiet moments: the sound each makes as it comes up, and how often a trait's waking is heard over three deploys
+SCENES.quiet = async (say) => {
+  const page = await open();
+  await start(page, say);
+  const cues = () => page.evaluate(() => window.__sfxLog.splice(0).join(' ') || 'none');
+  await page.waitForTimeout(800);
+  await cues();
+  await page.evaluate(() => window.__kingMoment(1, 2));
+  await page.waitForTimeout(1300);
+  say(`the king's level: ${await cues()}`);
+  for (const w of [2, 3, 4]) { await wave(page, w, 'orcs'); await page.evaluate(() => window.__game.autoArrange(true)); await page.waitForTimeout(900); say(`wave ${w}'s deploy laid out: ${await cues()}; "${await page.evaluate(() => document.querySelector('.wake')?.textContent?.slice(0, 60) ?? '')}"`); }
+  await page.evaluate(() => window.__game.home.open());
+  await page.waitForTimeout(1200);
+  await cues();
+  for (const [what, tab, canvas] of [['the hero field', 'heroes', '#home canvas'], ['the castle', 'castle', '#home canvas']]) {
+    await page.evaluate((t) => window.__game.home.show(t), tab);
+    await page.waitForTimeout(2500);
+    await cues();
+    const boxes = await page.evaluate((c) => [...document.querySelectorAll(c)].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 300 && r.height > 300 && r.left > -5 && r.left < 50).map((r) => [r.left, r.top, r.width, r.height]), canvas);
+    const b = boxes[0];
+    let heard = 'none';
+    if (b) for (const [fx, fy] of [[0.5, 0.5], [0.5, 0.45], [0.5, 0.6], [0.3, 0.6], [0.7, 0.65], [0.4, 0.7]]) { await page.touchscreen.tap(b[0] + b[2] * fx, b[1] + b[3] * fy); await page.waitForTimeout(400); heard = await cues(); if (heard !== 'none') break; }
+    say(`${what} tapped: ${heard}`);
+  }
   return page;
 };
 SCENES.filmEarly = film(true);

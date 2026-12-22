@@ -196,7 +196,7 @@ const CASES = {
     await p.wait(600);
     await p.fingers.double(await at(p, '#askYes'), 20);
     await p.wait(1200);
-    const s = await p.page.evaluate((id) => { const g = window.__game; return { has: g.run.roster.some((h) => h.id === id), n: g.run.roster.length, gold: g.run.gold, ask: !document.getElementById('ask').hidden }; }, id);
+    const s = await p.page.evaluate((id) => { const g = window.__game; return { has: g.run.roster.some((h) => h.id === id), n: g.run.roster.length, gold: g.run.gold, ask: !!document.getElementById('ask') }; }, id);
     if (s.has || s.n !== 2 || s.ask || s.gold <= gold || s.gold > gold + 100) return `Yes pressed with a bouncing finger: ${JSON.stringify(s)} from ${gold} gold`;
   },
   async 'respec-bounce'(p) {

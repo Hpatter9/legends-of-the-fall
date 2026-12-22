@@ -70,12 +70,12 @@ async function winWave(page) {
   await page.evaluate(() => { const g = window.__game; for (const u of g.b.units.filter((x) => x.side === 'foe' && x.alive)) { u.hp = 0; u.alive = false; } });
   await page.waitForFunction(() => window.__game.b.phase !== 'fight', null, { timeout: 60000 });
   // (the settle waits on the fight's end beat, then the wave's card and its drops)
-  await page.waitForFunction(() => !document.getElementById('result').hidden || !document.getElementById('recap').hidden, null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => !document.getElementById('result').hidden || !!document.getElementById('recap'), null, { timeout: 60000 }).catch(() => {});
   await wait(page, 1200);
 }
 const tapOn = (page) => page.evaluate(() => { for (const id of ['next', 'mcGo', 'marchGo']) { const e = document.getElementById(id); if (e && !e.hidden) e.click(); } });
 async function toEndCard(page) {
-  for (let i = 0; i < 15 && !(await page.evaluate(() => !document.getElementById('recap').hidden)); i++) {
+  for (let i = 0; i < 15 && !(await page.evaluate(() => !!document.getElementById('recap'))); i++) {
     await tapOn(page);
     await wait(page, 1200);
   }
@@ -88,7 +88,7 @@ async function toDeploy(page) {
   }
   await wait(page, 800);
 }
-const leftOver = (page) => page.evaluate(() => ({ pops: document.querySelectorAll('.rfPop').length, ghost: document.querySelectorAll('.rfGhost').length, recap: !document.getElementById('recap').hidden }));
+const leftOver = (page) => page.evaluate(() => ({ pops: document.querySelectorAll('.rfPop').length, ghost: document.querySelectorAll('.rfGhost').length, recap: !!document.getElementById('recap') }));
 
 /** Whether a drop hung over `sel` (a card's content) draws over it: hung at that content's middle, then (the drop made hittable for the
  *  question) either the card is what shows there, or the drop has moved off it (DROP-VIEW: a drop keeps clear of the wave's card). */
@@ -164,7 +164,7 @@ for (const [w, h] of SIZES) {
     check(end.recap && end.pops === 0 && end.ghost === 0, `${w}: the army's end card: no drop, no held rune (${JSON.stringify(end)})`);
     // (z-order: Settings and the codex, over the home screen)
     // (the home screen, nothing else over it: the road's card the run left set aside)
-    await page.evaluate(() => { const g = window.__game; document.getElementById('recap').hidden = true; document.getElementById('events').hidden = true; g.home.open(); });
+    await page.evaluate(() => { const g = window.__game; document.getElementById('recap')?.remove(); document.getElementById('events').hidden = true; g.home.open(); });
     await wait(page, 800);
     await page.evaluate(() => document.getElementById('gear')?.click() ?? document.querySelector('#hmGear, [aria-label="Settings"]')?.click());
     await wait(page, 800);

@@ -37,13 +37,14 @@ test('only the drops the settle recorded pop: a rune that came into the bag anot
   assert.deepEqual(dropsShown([], new Set(), [{ id: 50, kind: 'ember', lv: 2 }, { id: 51, kind: 'wellspring', lv: 2 }]), [], 'a rune handed back to the bag is not a drop');
 });
 
-// (FIX-UI: the road's cards are standard ornate menus now, so the layer that must be over a drop is the menu's veil, not `#events`)
+// (FIX-UI: the road's cards are standard ornate menus now, so the layer that must be over a drop is the menu's veil, not `#events`; the auto-replay's
+// summary likewise)
 test('the drop layer is under every full-screen card and sheet, over the board', () => {
   const html = readFileSync('src/index.html', 'utf8');
   const pop = zOf(css, '.rfPop');
   assert.ok(pop >= 1, 'over the board and the wave\'s card (which has no z-index)');
   assert.ok(!/#result\s*\{[^}]*z-index/.test(html + readFileSync('src/battleReports.css', 'utf8')), 'the wave\'s card is at the page\'s own level');
-  for (const [sheet, sel] of [[readFileSync('src/pixel.css', 'utf8'), '#recap'], [html, '#settings'], [html, '#home'], [html, '#gacha'], [readFileSync('src/ornateMenus.css', 'utf8'), '.omVeil'], [readFileSync('src/pixel.css', 'utf8'), '#autoSum']] as const)
+  for (const [sheet, sel] of [[readFileSync('src/pixel.css', 'utf8'), '#recap'], [html, '#settings'], [html, '#home'], [html, '#gacha'], [readFileSync('src/ornateMenus.css', 'utf8'), '.omVeil']] as const)
     assert.ok(zOf(sheet, sel) > pop, `${sel} (${zOf(sheet, sel)}) over a drop (${pop})`);
 });
 

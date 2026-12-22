@@ -29,6 +29,9 @@ body[data-phase='deploy'] #runeHover { display: flex; position: absolute; left: 
 }
 /* (over the board, a soft dark halo under each rune so it reads over bright ground; no box) */
 .rfHalo { position: absolute; inset: -8% -12% -16%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(10 7 4 / .6), rgb(10 7 4 / .28) 62%, transparent); }
+/* FIX-RUNS: the bag's count at its last place (amber) and full (red), over the row's head */
+.rfCount { position: absolute; left: 0; top: -17px; padding: 1px 7px; border-radius: 6px; background: rgb(10 12 10 / .86); border: 1px solid #b9822e; color: #ffca6a; font: 700 12px/1.3 var(--body); white-space: nowrap; pointer-events: none; }
+.rfCount.full { border-color: #c0432f; color: #ff9d87; }
 .rfRune:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 1px; }
 .rfStone { position: absolute; left: 50%; top: 50%; background-repeat: no-repeat; pointer-events: none; }
 /* RUNE-FLOAT 2: each rune's flames round it, flickering in its colour (`flames.webp`, laid and wavered by runeFloat.ts), and the drops of

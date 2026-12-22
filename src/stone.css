@@ -6,8 +6,7 @@ html { background: var(--page); }
 .hmBanner, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2, #party h2, .asRib b, .unlockRib b, #bossCard b, #banner { color: var(--text); text-shadow: 0 2px 0 var(--black); }
 .hmBanner b, .hmBanner span { color: inherit; }
 .rcSheet h3 { background: linear-gradient(var(--s8), var(--s6)); border-top-color: var(--accent); border-bottom-color: var(--s1); color: var(--text); }
-.rcTitle.won, #banner.won { color: var(--accent-hi); }
-.rcTitle.lost { color: var(--danger); }
+#banner.won { color: var(--accent-hi); }
 /* wells under the bars */
 #mana i, .sbMeter i, #bossBar i, #xp .xprow i, #fightStats .cell i, #collection .bar, .xpbar, .rcBar i { background: var(--s1); }
 .asTier { background: var(--s6); border-color: var(--s1); }
@@ -26,6 +25,8 @@ button:disabled, button.primary:disabled, .hmBig:disabled { color: var(--off-ink
    ones glow amber now and then (a gentle warning; steady with reduced motion). The words are on the box's title and label. */
 #lives { --heart: 20px; display: flex; gap: 4px; align-items: center; }
 #lives[hidden] { display: none; }
+/* LAST RITES: the word under the hearts when a hero is raised for no life */
+.wordUnder { position: fixed; z-index: 9; pointer-events: none; white-space: nowrap; margin-top: 2px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--gold-lo); background: rgba(10, 12, 10, 0.92); color: #ffe27a; font: 700 14px/1.2 var(--body); }
 /* (a narrow phone, 360 px: smaller hearts, so a five-figure purse and the clock still sit clear of each other) */
 @media (max-width: 379px) { #lives { --heart: 16px; } }
 #lives .hearts { display: grid; grid-template-columns: repeat(5, var(--heart)); grid-auto-rows: var(--heart); gap: 2px 0; }

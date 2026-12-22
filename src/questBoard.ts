@@ -13,6 +13,7 @@
 // The rules are the sim's (`sim/questBoard.ts`, `sim/quests.ts`); the places and the papers' words are `questBoardRules.ts`. The papers are
 // drawn in CSS (`questBoard.css`) until their painted art lands (`docs/notes/quest-board-art-prompts.md`).
 
+import { resumeWord } from './livesKeptRules';
 import { menuFoot, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, readPaper, waitLeft, type BoardPlace, type PaperKind } from './sim/questBoard';
 import { trackedQuest, trackQuest } from './sim/quests';
@@ -45,6 +46,8 @@ export interface BoardHooks {
   fight?(battle: string): void;
   /** The quest battle saved part-way, if there is one (its Fight reads Continue). */
   saved?(): string | null;
+  /** LIVES-KEPT: and the lives it has left. */
+  savedLives?(): number | null;
   /** "Take me there": go where a goal is done. */
   goTo?(dest: Destination): void;
   /** The ledger: the quests done, and the Eidolons' chains (the old log's last tabs). */
@@ -309,7 +312,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     }
     const qb = battleOfQuest(qa.q.id);
     if (qb && hooks.fight) {
-      menuFoot(menu, { back, primary: { label: hooks.saved?.() === qb.id ? 'Continue' : 'Fight', disabled: !canFightBattle(m, qb.id), onClick: () => hooks.fight!(qb.id) } });
+      menuFoot(menu, { back, primary: { label: hooks.saved?.() === qb.id ? resumeWord('Continue', hooks.savedLives?.()) : 'Fight', disabled: !canFightBattle(m, qb.id), onClick: () => hooks.fight!(qb.id) } });
       return;
     }
     if (hooks.goTo) {
