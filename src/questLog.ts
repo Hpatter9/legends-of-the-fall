@@ -13,7 +13,7 @@ import { TRIAL_SHARDS, trialMythic } from './sim/mythicEcho';
 import { giverKeyOf, giverName, giverWords, questFace } from './questCard';
 import { questById } from './sim/questData';
 import { starLine } from './sim/questStars';
-import { FAIL_COOLDOWN, dayNumber, timesDone } from './sim/quests';
+import { FAIL_COOLDOWN, daysSince, timesDone } from './sim/quests';
 import type { Meta } from './sim/meta';
 import { todayKey } from './modes';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -115,7 +115,7 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
   const today = todayKey();
   for (const [id, when] of Object.entries(m.quests?.failed ?? {})) {
     const q = questById(id);
-    const back = FAIL_COOLDOWN - (dayNumber(today) - dayNumber(when));
+    const back = FAIL_COOLDOWN - daysSince(when, today);
     if (!q || back <= 0) continue;
     const row = el('div', 'qlRow failed');
     const body = el('div', 'qlBody');

@@ -18,7 +18,7 @@ import { HERO_KITS, slotOpen, type HeroKit, type Slot } from './heroKits';
 import { fightLoadout, kitWithLoadout } from './books';
 import { LOST } from './kits/lost';
 import { LV5 } from './kits/lv5';
-import { LV5_TUNE } from './kits/lv5Tune';
+import { LV5_OWN, LV5_TUNE } from './kits/lv5Tune';
 import type { Meta } from './meta';
 import { ALL_HEROES, UNITS } from './units';
 
@@ -97,15 +97,19 @@ export function fightLevels(m: Meta, kind: string): number[] | undefined {
   return lv.some((x) => x > 1) ? lv : undefined;
 }
 
+/** The dire wolf a hero kind's Level 5 call brings, as a share of a dire wolf's own health and attack (1 unless the hero has its own measure). */
+export const direShare = (kind?: string): number => (kind ? (LV5_OWN[kind]?.dire ?? 1) : 1);
+
 /** What a levelled skill adds to its caster's talents while it is cast: its durations (Level 4 and 5), its Level 5 step, and the two named
- *  summons' riders. Undefined when it adds nothing. */
-export function castModsOf(key: string, lv: number): Record<string, number> | undefined {
+ *  summons' riders. Undefined when it adds nothing. `kind` is the hero whose skill it is, for its own Level 5 measure (`LV5_OWN`). */
+export function castModsOf(key: string, lv: number, kind?: string): Record<string, number> | undefined {
   const mods: Record<string, number> = {};
   const step = LEVEL_STEPS[lv - 1];
   if (step?.dur) mods.dur = step.dur;
   if (key === SUMMON_BEAST) {
     if (lv >= 3) mods.extra = 1;
-    if (lv >= 5) mods.dire = 1;
+    // (the dire wolf's own strength: 1, a dire wolf as it is, unless the hero has its own measure)
+    if (lv >= 5) mods.dire = direShare(kind);
   } else if (lv >= MAX_LEVEL) {
     const s = LV5[key] ?? 'dur';
     if (s === 'extra') mods.extra = 1;
@@ -115,16 +119,26 @@ export function castModsOf(key: string, lv: number): Record<string, number> | un
   return Object.keys(mods).length ? mods : undefined;
 }
 
+/** A skill's strength at a level as a multiple of Level 1's, for the hero `kind`: the level's step, a `pow` Level 5 step's 8%, and at Level 5
+ *  the hero's own measure (`LV5_TUNE`). FIX-PAID 2: a mastered skill is never weaker than at Level 4, for any hero and any measure. */
+export function powAt(key: string, lv: number, kind?: string): number {
+  if (lv <= 1) return 1;
+  const top = lv >= MAX_LEVEL;
+  const step = LEVEL_STEPS[Math.min(MAX_LEVEL, lv) - 1];
+  const own = top && kind ? (LV5_TUNE[kind] ?? 1) : 1;
+  const pow = (step.pow + (top && LV5[key] === 'pow' && key !== SUMMON_BEAST ? LV5_POW : 0)) * own;
+  return top ? Math.max(LEVEL_STEPS[MAX_LEVEL - 2].pow, pow) : pow;
+}
+
 /** A slot at a level: its strength, cost and cooldown by the level's step (and a `pow` Level 5 step's strength), what it adds while cast, and
  *  its Level 1 cooldown kept for the points a cast earns. Level 1 is the slot itself. At Level 5 the hero `kind`'s own tune (`LV5_TUNE`) is on
- *  its strength too. */
+ *  its strength too, but never so as to leave it weaker than Level 4 (FIX-PAID 2: `powAt`). */
 export function levelSlot(s: Slot, lv: number, kind?: string): Slot {
   if (lv <= 1) return s;
   const step = LEVEL_STEPS[Math.min(MAX_LEVEL, lv) - 1];
   const key = keyOf(s.skill);
-  const own = lv >= MAX_LEVEL && kind ? (LV5_TUNE[kind] ?? 1) : 1;
-  const pow = (step.pow + (lv >= MAX_LEVEL && LV5[key] === 'pow' && key !== SUMMON_BEAST ? LV5_POW : 0)) * own;
-  const mods = castModsOf(key, lv);
+  const pow = powAt(key, lv, kind);
+  const mods = castModsOf(key, lv, kind);
   return { ...s, tune: s.tune * pow, cost: Math.round(s.cost * step.cost * 10) / 10, cd: Math.round(s.cd * step.cd), lv, baseCd: s.baseCd ?? s.cd, ...(mods ? { mods } : {}) };
 }
 
@@ -251,23 +265,27 @@ const strengthWords = (pow: number): string => {
 };
 
 /** What each level does, in words, for the skill sheet's "Skill level" list. `kind` is the hero whose skill it is: at Level 5 a few heroes
- *  have a measure of their own on top of the rule's (`LV5_TUNE`), and the line gives the strength the fight gives (FIX-PAID: it said "30%
- *  stronger" for every hero, where the Knight's is 17%, the Shambler's 10% and the Beastmaster's below Level 1's). A skill with nothing
- *  that lasts (its Level 5 step is `pow`, by the probe of its cast) is not said to last longer. */
+ *  have a measure of their own beside the rule's (`LV5_TUNE`, `LV5_OWN`), and the line gives what the fight gives (FIX-PAID: it said "30%
+ *  stronger" for every hero; FIX-PAID 2: no hero's Level 5 is under its Level 4 now, and what was taken instead, a lesser dire wolf, is
+ *  said as it is). A skill with nothing that lasts (its Level 5 step is `pow`, by the probe of its cast) is not said
+ *  to last longer. */
 export function levelSteps(key: string, kind?: string): string[] {
   const step = LV5[key] ?? 'dur';
-  const s5 = key === SUMMON_BEAST ? 'a dire wolf answers each call beside the wolf' : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: '', pow: '8% stronger again' } as const)[step];
+  const dire = direShare(kind);
+  const wolf = dire === 1 ? 'a dire wolf answers each call beside the wolf' : `a dire wolf at ${Math.round(dire * 100)}% of its strength answers each call beside the wolf`;
+  const s5 = key === SUMMON_BEAST ? wolf : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: '', pow: '8% stronger again' } as const)[step];
+  const plain = step === 'pow' && key !== SUMMON_BEAST;
   // (the durations a level lengthens: only for a skill that has one; FIX-RULES: a skill whose own Level 5 step is to last longer read "lasts 25%
   //  longer; lasts 15% longer again": the two are one sum)
-  const lasts = (lv: number): string => (step === 'pow' && key !== SUMMON_BEAST ? '' : `, lasts ${Math.round((LEVEL_STEPS[lv - 1].dur + (lv === MAX_LEVEL && !s5 ? LV5_DUR : 0)) * 100)}% longer`);
+  const lasts = (lv: number): string => (plain ? '' : `, lasts ${Math.round((LEVEL_STEPS[lv - 1].dur + (lv === MAX_LEVEL && !s5 ? LV5_DUR : 0)) * 100)}% longer`);
   const tail = s5 ? `; ${s5}` : '';
-  const own = kind ? (LV5_TUNE[kind] ?? 1) : 1;
-  // (a hero with its own measure: the one figure of all its Level 5 strength, the step's 8% in it)
   const top = LEVEL_STEPS[MAX_LEVEL - 1].pow;
-  const five =
-    own === 1
-      ? `${strengthWords(top)}, costs 15% less, 15% shorter cooldown${lasts(5)}${tail}`
-      : `${strengthWords((top + (step === 'pow' && key !== SUMMON_BEAST ? LV5_POW : 0)) * own)} (this hero's own measure), costs 15% less, 15% shorter cooldown${lasts(5)}${step === 'pow' && key !== SUMMON_BEAST ? '' : tail}`;
+  // (a hero with its own measure of strength: the one figure of all its Level 5 strength, the step's 8% in it)
+  const pow5 = powAt(key, MAX_LEVEL, kind);
+  const own = Math.abs(pow5 - (top + (plain ? LV5_POW : 0))) > 1e-9;
+  const five = own
+    ? `${strengthWords(pow5)} (this hero's own measure), costs 15% less, 15% shorter cooldown${lasts(5)}${plain ? '' : tail}`
+    : `${strengthWords(top)}, costs 15% less, 15% shorter cooldown${lasts(5)}${tail}`;
   return [
     'Level 1: as it is learnt',
     'Level 2: 8% stronger',
