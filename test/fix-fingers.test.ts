@@ -29,10 +29,11 @@ test('a "Sure? Tap again" is not answered by the bounce of the finger that asked
   assert.equal(answersSure(1000, 1000 + SURE_READ_MS), true);
   // (every button that asks twice goes through the rule: Start over, a game that could not start, leaving a run, Recycle, Respec, Recall, Retire)
   for (const f of ['settings', 'startFailed', 'twoTap', 'main', 'talentView', 'home', 'menuHeroes']) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), /!?answersSure\(/, f);
-  // (and a new one that asks in its own way is caught: whoever writes "Sure?" or "Tap again" on a button uses the rule)
+  // (and a new one that asks in its own way is caught: whoever writes "Sure?" or "Tap again" on a button uses the rule, or hands its
+  // words to `twoTap`, which is held to the rule just above)
   for (const f of readdirSync('src').filter((x) => x.endsWith('.ts') && x !== 'startFailedRules.ts' && x !== 'sureRules.ts')) {
     const src = readFileSync(`src/${f}`, 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
-    if (/['`](Sure\?|[^'`\n]*Tap again)/.test(src)) assert.ok(src.includes('answersSure('), `${f} asks twice without the rule in sureRules.ts`);
+    if (/['`](Sure\?|[^'`\n]*Tap again)/.test(src)) assert.ok(src.includes('answersSure(') || src.includes("import { twoTap } from './twoTap'"), `${f} asks twice without the rule in sureRules.ts`);
   }
 });
 
