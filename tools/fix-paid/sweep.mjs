@@ -19,7 +19,7 @@ for (let from = start; from < start + runs; from += chunk) for (const cell of ar
 await Promise.all(Array.from({ length: Number(arg('--jobs', 4)) }, async () => {
   for (let j; (j = jobs.shift()); ) {
     const text = await new Promise((ok, bad) => {
-      const p = spawn(process.execPath, [js, '--cells', j.cell, '--runs', String(chunk), '--from', String(j.from), '--arms', arms], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const p = spawn(process.execPath, [js, '--cells', j.cell, '--runs', String(chunk), '--from', String(j.from), '--arms', arms, '--scale', arg('--scale', '1')], { stdio: ['ignore', 'pipe', 'inherit'] });
       let s = '';
       p.stdout.on('data', (d) => (s += d));
       p.on('close', (c) => (c ? bad(new Error(`${j.cell} from ${j.from}: exit ${c}`)) : ok(s)));
