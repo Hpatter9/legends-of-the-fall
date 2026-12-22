@@ -482,6 +482,10 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhLive h4 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .fhlSockets { min-height: 30px; padding: 0 10px; margin: 1px 0 2px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body); cursor: pointer;
   background: linear-gradient(#3a4530, #1b2720); box-shadow: inset 0 0 0 1px #0c1712; }
+.fhlSell { margin: 8px 0 4px; }
+.fhlSell[hidden] { display: none; }
+.fhlRecycle { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #c9a95c; border-radius: 4px; background: #24170f; color: #ffe7b0; font: 400 14px/1.2 var(--body); cursor: pointer; }
+.fhlRecycle:active { filter: brightness(1.2); }
 .fhlSockets:active { filter: brightness(1.2); }
 /* RUN-TALLY (docs/notes/run-tally.md): the tally counts the whole run, its heading says so, and the wave being fought shows small beside
    each number; a worn rune's Take off between waves, and mid-fight the runes read only with when they come off */

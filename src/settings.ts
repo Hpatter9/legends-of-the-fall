@@ -36,7 +36,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
-import { answersSure } from './sureRules';
+import { answersSure, tapAt } from './sureRules';
 
 const KEY = 'legends.settings';
 
@@ -969,9 +969,11 @@ function startOverRow(): HTMLElement {
   b.className = 'danger';
   b.textContent = 'Start over';
   let armed = 0;
+  let askedAt = 0;
   b.addEventListener('click', () => {
     if (Date.now() - armed > 4000) {
       armed = Date.now();
+      askedAt = performance.now();
       b.textContent = 'Sure? Tap again';
       setTimeout(() => {
         if (Date.now() - armed >= 4000) b.textContent = 'Start over';
@@ -979,7 +981,7 @@ function startOverRow(): HTMLElement {
       return;
     }
     // (FIX-FINGERS: a finger's bounce is no answer: it wiped the keep before the question could be read)
-    if (answersSure(armed, Date.now())) startOver();
+    if (answersSure(askedAt, tapAt())) startOver();
   });
   r.append(b);
   return r;
