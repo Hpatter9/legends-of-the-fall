@@ -103,3 +103,27 @@ span.eqIcon.painted { position: relative; border: 0; background: radial-gradient
   background-size: 600% 100%; background-repeat: no-repeat; animation: rnSpark 0.6s steps(6) 1 forwards; }
 @keyframes rnSpark { from { background-position: 0 0; } to { background-position: 120% 0; } }
 @media (prefers-reduced-motion: reduce) { .rnStone.twin:not(.empty) { animation: none; } .rnSpark { display: none; } }
+
+/* FIX-UI: the Satchel is a standard ornate menu (`ornateMenu.ts`, `events.ts`), in the battle cards' material
+   (`paintedBattlePopups.css`). Its contents are set as the old card set them: the Boons' rows, the notes with their brass edge, and, for a
+   run from before the runes, the heroes, a hero's three slots and the loose pieces. */
+#satchel .omBody { gap: 8px; }
+/* (the crest gives its room to the rune tray: at 393x852 the whole Satchel fits without a scroll, as it did) */
+#satchel .omCrest { display: none; }
+#satchel .omHead { padding: 12px 18px 6px; }
+#satchel .omRule { margin-top: 6px; }
+.satchelBody { display: flex; flex-direction: column; gap: 8px; }
+.satchelBody > * { flex: none; }
+.satchelBody p { margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #ede5d3; }
+.satchelBody p.note { text-align: left; padding: 6px 8px; background: rgb(var(--s0-rgb) / 0.5); border-left: 3px solid var(--accent); border-radius: 4px; }
+.satchelBody .list { display: flex; flex-direction: column; gap: 4px; }
+.satchelBody .row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; text-align: left; font-weight: normal; border: 1px solid #8d7c54; border-radius: 4px; background: linear-gradient(#354332, #1b2a20); color: #f1e6cc; }
+.satchelBody .row b { display: block; }
+.satchelBody .row small { display: block; font-size: 11px; color: var(--dim); }
+.satchelBody .heroes { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.satchelBody .pick { padding: 2px; line-height: 0; flex: none; }
+.satchelBody .pick canvas { width: 40px; height: 40px; image-rendering: pixelated; }
+.satchelBody .slots { display: flex; gap: 6px; }
+.satchelBody .slot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-weight: normal; min-height: 64px; }
+.satchelBody .slot i { width: 28px; height: 28px; line-height: 28px; font-style: normal; color: var(--dim); border: 2px dashed var(--s7); border-radius: 6px; }
+.satchelBody .slot small { font-size: 10px; color: var(--dim); }

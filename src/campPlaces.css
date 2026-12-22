@@ -172,8 +172,9 @@
 .omVeil.rbScreen .om { max-height: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column;
   background-image: var(--rb-backdrop, radial-gradient(ellipse at 50% 30%, rgb(92 64 28 / 0.55), transparent 62%)), url(ui/page.png); background-size: cover, auto; }
 .omVeil.rbScreen .omBody { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow-y: auto; }
-.rbStage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 2px 6px; perspective: 700px; }
-.rbCard { position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-content: start; gap: 4px; min-height: clamp(196px, 27vh, 260px);
+/* (FIX-LATE-GAME: a row, not three columns: a late road's last offers hold two cards or one, and they stand in the middle, each as wide as ever) */
+.rbStage { display: flex; justify-content: center; gap: 8px; padding: 14px 2px 6px; perspective: 700px; }
+.rbCard { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; box-sizing: border-box; position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-content: start; gap: 4px; min-height: clamp(196px, 27vh, 260px);
   padding: 12px 6px 10px; border-radius: 10px; cursor: pointer; color: #f2e6c8; text-align: center; font: inherit;
   background: linear-gradient(170deg, rgb(255 255 255 / 0.06), transparent 40%), linear-gradient(180deg, #2c2418, #15110b);
   border: 3px solid var(--rb-hue, #8a6cc4); box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px rgb(255 240 200 / 0.18), 0 6px 14px #000b, 0 0 14px color-mix(in srgb, var(--rb-hue, #8a6cc4) 45%, transparent);

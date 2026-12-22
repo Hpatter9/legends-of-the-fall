@@ -14,10 +14,13 @@ export const TITLE_BEAT = {
   go: 'Begin',
 } as const;
 
+/** The painting behind the card, darkened to its foot (the intro film shows it until its first frame). */
+export const TITLE_PICTURE = `linear-gradient(#0b151300, #0b151366 60%, #0b1513aa), url(${backdropUrl})`;
+
 /** The title card; settles when Begin is tapped. */
 export function titleBeat(): Promise<void> {
   const menu = ornateMenu({ id: 'titleBeat', kind: 'sheet', eyebrow: TITLE_BEAT.eyebrow, title: TITLE_BEAT.title, label: TITLE_BEAT.title });
-  menu.root.style.backgroundImage = `linear-gradient(#0b151300, #0b151366 60%, #0b1513aa), url(${backdropUrl})`;
+  menu.root.style.backgroundImage = TITLE_PICTURE;
   menu.root.style.backgroundSize = 'cover';
   menuNote(menu.body, TITLE_BEAT.line).classList.add('tbLine');
   const holdEscape = (e: KeyboardEvent) => {

@@ -113,6 +113,8 @@ export function inPage() {
         cls,
         ghost: !!g?.ghost?.visible,
         drag: !!g?.drag,
+        // (a hero lifted out of the board to be inspected)
+        lift: !!g?.lift,
         mergeTag: !!q('#mergeTag').length,
         fanOpen: !!g?.fan?.open,
         spell: g?.spell ?? null,
@@ -122,7 +124,7 @@ export function inPage() {
         hidden: document.hidden,
         auto: !!g?.auto,
         speed: g?.speed ?? null,
-        holds: (() => { try { return { eid: !!g?.eid?.holds, ult: !!g?.ultm?.queue?.current, intro: !!g?.intro, scene: g?.sceneHold ?? 0, waveTips: g?.waveTips?.length ?? 0, inspect: document.body.classList.contains('inspectPaused') }; } catch { return null; } })(),
+        holds: (() => { try { return { eid: !!g?.eid?.holds, ult: !!g?.ultm?.queue?.current, intro: !!g?.intro, scene: g?.sceneHold ?? 0, sheet: !!g?.hud?.holding, seal: !!g?.seal?.isOpen, waveTips: g?.waveTips?.length ?? 0, inspect: document.body.classList.contains('inspectPaused') }; } catch { return null; } })(),
         top: top ? (top.id || String(top.className).split(' ')[0] || top.tagName) : null,
         wallet: g?.meta ? { crowns: g.meta.crowns, stones: g.meta.stones, heroes: g.meta.unlocked.length, shards: Object.values(g.meta.shards ?? {}).reduce((n, x) => n + x, 0), stash: g.meta.stash?.length ?? 0, castle: Object.values(g.meta.castle ?? {}).reduce((n, x) => n + (typeof x === 'number' ? x : 0), 0), gold: g.run?.gold ?? null, lives: g.run?.lives ?? null, roster: g.run?.roster?.length ?? null, runes: g.run?.runes?.bag?.length ?? null, stage: g.run?.stage ?? null, mode: g.run?.mode?.kind ?? null } : null,
         errors: window.__ff.errors.splice(0),
@@ -142,7 +144,7 @@ export function inPage() {
 export async function phone(browser, base, { w = 393, h = 852, save = null, storage = {} } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   const page = await context.newPage();
-  await page.addInitScript(`if (!sessionStorage.getItem('ff-set')) { sessionStorage.setItem('ff-set', '1'); localStorage.clear(); const s = ${JSON.stringify(save)}; if (s) localStorage.setItem('legends.meta', JSON.stringify(s)); for (const [k, v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k, v); }\n(${inPage.toString()})();`);
+  await page.addInitScript(`if (!sessionStorage.getItem('ff-set')) { sessionStorage.setItem('ff-set', '1'); localStorage.clear(); const s = ${JSON.stringify(save)}; if (s) localStorage.setItem('legends.meta', JSON.stringify(s)); for (const [k, v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k, v); }\n(${inPage.toString()})();\n// (every click the browser made of a finger, heard before the game's own guards: what the game drops is the difference)\nwindow.__raw = []; window.addEventListener('click', (e) => { if (e.isTrusted) window.__raw.push({ x: Math.round(e.clientX), y: Math.round(e.clientY), t: Math.round(e.timeStamp) }); }, true);`);
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(`pageerror: ${e.message}`));
   const cdp = await context.newCDPSession(page);
@@ -151,7 +153,14 @@ export async function phone(browser, base, { w = 393, h = 852, save = null, stor
   const fingers = {
     async tap(p, hold = 40) { await send('touchStart', [p]); await wait(hold); await send('touchEnd', []); },
     /** Two taps on one spot, `gap` ms apart (a finger that bounces). */
-    async double(p, gap = 30) { await this.tap(p, 15); if (gap) await wait(gap); await this.tap(p, 15); },
+    // (stamped with the finger's own times and sent without waiting for the page's answers: a page under load took half a second to answer
+    // each, and the "bounce" became two slow taps)
+    async double(p, gap = 30) {
+      const t = Date.now() / 1000;
+      const pt = [{ x: p.x, y: p.y, id: 0, radiusX: 8, radiusY: 8, force: 1 }];
+      const one = (type, at, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: t + at / 1000 }).catch(() => {});
+      await Promise.all([one('touchStart', 0, pt), one('touchEnd', 15, []), one('touchStart', 15 + gap, pt), one('touchEnd', 30 + gap, [])]);
+    },
     /** Two fingers down on two spots, almost at once, lifted one after the other. */
     async two(a, b, gap = 10) { await send('touchStart', [{ ...a, id: 0 }]); if (gap) await wait(gap); await send('touchStart', [{ ...a, id: 0 }, { ...b, id: 1 }]); await wait(40); await send('touchEnd', [{ ...b, id: 1 }]); await wait(15); await send('touchEnd', []); },
     /** A drag from `a` to `b`: let go there ('drop'), or taken away by the phone ('cancel': a call, a gesture of the system's). */
@@ -175,5 +184,5 @@ export async function phone(browser, base, { w = 393, h = 852, save = null, stor
     l.errors = [...(l.errors ?? []), ...pageErrors.splice(0)];
     return l;
   };
-  return { context, page, fingers, look, wait, w, h, targets: () => page.evaluate(() => window.__ff.targets()).catch(() => []), board: () => page.evaluate(() => window.__ff.board()).catch(() => []) };
+  return { context, page, cdp, fingers, look, wait, w, h, targets: () => page.evaluate(() => window.__ff.targets()).catch(() => []), board: () => page.evaluate(() => window.__ff.board()).catch(() => []) };
 }

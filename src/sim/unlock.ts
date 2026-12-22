@@ -98,6 +98,10 @@ export const pityDue = (m: Meta): boolean => (m.unlockDry ?? 0) + 1 >= pityAt(ow
 /** IAP (the odds table): the heroes an even pull draws from, each as likely as any other: every pullable hero, and the content heroes owned (never a Mythic). */
 export const drawPool = (m: Meta): string[] => [...PULL_HEROES, ...m.unlocked.filter((k) => isContent(k) && !isMythic(k))];
 
+/** FIX-LATE-GAME: whether a raven can still bring something a hero uses: a plea from a hero not yet owned, or a renewed oath for one whose
+ *  oaths still buy a rank, an awakening or a talent point (under `SHARD_CAP`). With neither, every raven comes home with crowns in tribute. */
+export const ravensHelp = (m: Meta): boolean => drawPool(m).some((k) => !owns(m, k) || (m.shards[k] ?? 0) < SHARD_CAP);
+
 /** The kind a pull draws: any pullable hero or owned content hero, each as likely as any other (FAIR-SUMMONS); every `PITY_PULLS` pulls without unlock shards, the hero closest to joining.
  *  A Mythic never comes from a pull, owned or not (docs/notes/mythic-heroes.md). */
 export function drawKind(m: Meta, rng: Rng): { kind: string; pity: boolean } {

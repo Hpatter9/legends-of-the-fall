@@ -122,7 +122,25 @@ feature. What was wrong and what was done is below, screen by screen, then what 
 - **The king's page at 360** scrolled 6 px with a Key Passive picked: the panel's padding gives them.
 
 ### Menus moved to the standard ornate menu
-(see the end of this note: filled in as each lands)
+The codex's entry sheet, the Formation card, the Satchel, the fight's skill and ultimate sheet and the road's event cards
+(`docs/notes/fix-ui-menus.md`; before and after in `docs/samples/fix-ui/menus/`). `test/ui-standard.test.ts` now reads the stylesheets
+for full-screen layers, so a card drawn by hand cannot slip past by leaving out `role="dialog"`. Back on a road card still waiting for
+its answer leaves it up; answered, Back is its Continue.
+
+### The second pass (393 and 412)
+- **Two faults of this work's own.** The Credits page's lists ran off the page on one line from 0.796.0: `.crSub` was made one line
+  for the Castle's header, and the Credits page has a class of the same name (now `.crHead .crSub`). And the move of the road's cards
+  took about a hundred other rules out of `battleReports.css`, so the wave's, win's and loss's cards lost their chips and notes; that
+  was mended before any release. Both have a test in `test/ui-standard.test.ts`.
+- **The king's plate**: the level sat on its XP bar's lower rim; it is inside the bar at every width, and the full bar at the crown's
+  height is a deeper bronze so the words read on it.
+- **The War Council**: a trait with three pips wrapped them two and one on the Trait perks card; "Relics" ran under the first socket.
+- **An army's page at 393 with Auto on** squashed the boss's keepsake, as at 360.
+- **The Long Road's map** stopped short of its frame at the right and the foot: it was measured while its sheet was still growing
+  into place.
+- **The Boons' pick of three**: names sat to the right and touched their cards' frames.
+- **Words showed above** a hero page's held tabs and Settings' held header. The Castle header's plates have their room back at 412.
+- **About's links** had opened a gap in their sentences (the larger reach is unseen now).
 
 ## Seen and not acted on
 

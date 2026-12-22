@@ -159,7 +159,33 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhCutIn b { font: 400 13px/13px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fhCutIn.ult b { color: #fff4c0; }
 
-/* ---- the skill's sheet (the fight is held while it is open) ---- */
+/* ---- the skill's sheet (the fight is held while it is open): a standard ornate menu (`ornateMenu.ts`, FIX-UI) in the battle cards'
+   material (`paintedBattlePopups.css`), set just above the hero rows (`--fs-dock`, the room they take), which stay in sight under it.
+   The move's icon stands beside its name; the crest gives its room to the move's words. ---- */
+#skillSheet { align-items: flex-end; padding: calc(env(safe-area-inset-top) + 12px) 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
+#skillSheet .om { width: min(372px, 100%); }
+#skillSheet .omCrest { display: none; }
+#skillSheet .omHead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 12px 12px 6px; text-align: left; }
+#skillSheet .fsIcon { flex: none; display: flex; }
+/* (the words take the row beside the icon, so the rule falls under both) */
+#skillSheet .fsWords { flex: 1 1 0; min-width: calc(100% - 60px); display: flex; flex-direction: column; gap: 2px; }
+#skillSheet .omTitle { font: 700 21px/1.12 var(--display); }
+#skillSheet .omSub { margin: 0; font: 400 13px/1.25 var(--body); color: #c5c7b5; }
+#skillSheet .omRule { flex: none; margin-top: 8px; }
+#skillSheet .omBody { padding: 8px 12px 10px; }
+.fsBody { font: 400 14.5px/1.35 var(--body); color: #f1e7cf; }
+.fsBody .fsTabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.fsBody .fsTabs button { min-height: 44px; padding: 2px 4px; font: 400 13px/1.1 var(--body); }
+.fsBody .fsTabs button.on { color: #fff2cc; box-shadow: inset 0 0 0 2px #efd292, inset 0 0 16px #cda35928; }
+.fsBody p { margin: 12px 0; }
+.fsBody dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; margin: 0 0 12px; }
+.fsBody dt { color: #dfc08a; }
+.fsBody dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fsBody .fsTiers { gap: 7px; }
+.fsBody .fsTiers li { padding: 8px; font-size: 14px; border-left-width: 2px; }
+#skillSheet .fsHeld { flex: 1 1 0; min-width: 0; align-self: center; text-align: center; font: 400 13px/1.25 var(--body); color: #c9c8b6; }
+#skillSheet .omFoot { padding-top: 8px; padding-bottom: 8px; }
+/* ---- the unit's info card (`unitInfo.ts`) still draws its own sheet and card with these ---- */
 .fhSheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
 .fhSheet[hidden] { display: none; }
 .fsCard { width: min(372px, 100%); max-height: calc(100% - var(--fs-dock, 8px) - 100px); overflow-y: auto; box-sizing: border-box; padding: 8px 10px 10px; color: var(--text, #f0e6d2);
@@ -170,9 +196,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fsHead b { font: 400 14px/14px var(--body); color: var(--el); text-shadow: var(--outline); }
 .fsHead small { font: 400 12px/12px var(--body); color: var(--text-dim, #b8ad94); }
 .fsClose { min-height: 32px; width: 32px; padding: 0; font-size: 16px; }
-.fsTabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 6px; }
-.fsTabs button { min-height: 28px; padding: 2px 4px; font: 400 12px/12px var(--body); }
-.fsTabs button.on { border-color: var(--el); color: #fff; box-shadow: inset 0 -2px 0 var(--el); }
 .fsCard p { margin: 6px 0; }
 .fsCard dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 0 0 6px; }
 .fsCard dt { color: var(--gold, #f5c542); }
@@ -183,7 +206,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fsTiers li.now { background: color-mix(in srgb, var(--el) 18%, rgb(0 0 0 / 0.5)); }
 .fsTiers b { display: block; font-weight: 400; color: var(--text, #f0e6d2); }
 .fsTiers span { color: var(--text-dim, #b8ad94); }
-.fsHeld { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 4px 10px 6px; text-align: center; color: var(--text-faint, #b5aa90); background: var(--s3); border-top: 1px solid rgb(255 255 255 / 0.12); }
 
 @keyframes fhPearl { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
 @keyframes fhSheen { 0% { transform: translateX(-45%); } 100% { transform: translateX(45%); } }
@@ -460,6 +482,10 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhLive h4 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .fhlSockets { min-height: 30px; padding: 0 10px; margin: 1px 0 2px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body); cursor: pointer;
   background: linear-gradient(#3a4530, #1b2720); box-shadow: inset 0 0 0 1px #0c1712; }
+.fhlSell { margin: 8px 0 4px; }
+.fhlSell[hidden] { display: none; }
+.fhlRecycle { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #c9a95c; border-radius: 4px; background: #24170f; color: #ffe7b0; font: 400 14px/1.2 var(--body); cursor: pointer; }
+.fhlRecycle:active { filter: brightness(1.2); }
 .fhlSockets:active { filter: brightness(1.2); }
 /* RUN-TALLY (docs/notes/run-tally.md): the tally counts the whole run, its heading says so, and the wave being fought shows small beside
    each number; a worn rune's Take off between waves, and mid-fight the runes read only with when they come off */
