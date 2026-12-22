@@ -105,3 +105,13 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 - Kohaku's shrine stood empty for sixty years before soldiers came. Kavi: a hundred and eight strokes for the dead.
 - Tiziri drops a stone on a field for her father. Klara met one who knew her father's name. Nakoa's people chant their dead back to the
   first canoe. Siku's grandfather threw as he does.
+
+## Added by the quests and the Eidolon chains
+
+- Gwen's brother Tam rode into the Wildwood with eleven others; the horses came back. She lights the end window for whoever is out.
+- Brannock, the turnkey, passed bread through the thirteenth door for nineteen winters. Edda lost her choir, and her brother, under the mountain.
+- The Ninth King was the first to wear a crown on the hill, and was walled in alive three hundred years ago; his brothers' line called itself the first.
+- Six hundred men died raising the keep's walls and were put in a ditch; the Gilded Necromancer had given them his word.
+- Askel ran into the burning kennels after his master. Nivra was never told that the pacts broke. Aurelan waits for one light left burning.
+  Voltara lit the keep's lamps once. Vaelkhar woke in the burning keep and wrote to ask whether anyone was hurt; his chest held gifts.
+- Brigid is the keep's baker; Dilly, her husband, was held by an ogre. The frost-bitten hunter had a boy, and taught Inti the bow.

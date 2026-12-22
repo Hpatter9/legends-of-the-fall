@@ -19,4 +19,16 @@ is the quests' part. It overrules the moods and jokes of `quests.md`, `humour.md
   the chosen ruler's word; the ruler speaks of "this throne", never of a family of their own.
 - **Tests:** `test/voice-quests.test.ts` fails on the old jokes' words, on dashes and comic brackets, and on a third line in an offer. Every
   paper was measured at 360 and 393 wide: `node tools/fix-ui/walk-words.mjs questScan --w 360` (none runs over).
-- **Not touched:** the Eidolon chains (`eidolonChainData.ts`), which are no quest file, and the films.
+- **Not touched:** the films, whose words are painted in.
+
+## The files and their state
+
+| File | State |
+| --- | --- |
+| `src/sim/questData.ts` (givers' titles, moods), `src/sim/questData/*` | done, every quest |
+| `src/sim/questRetune/*` | done: words moved to `questData/`; goals and rule texts as they were |
+| `src/sim/questBattleData.ts`, `src/sim/questBattleData/*`, `src/sim/taleBattleData.ts` | done, every battle |
+| `src/sim/lostBattleData.ts`, `src/sim/chainBattleData.ts` | done by VOICE B |
+| `src/sim/eidolonChainData.ts` | done: prologues, bindings, parts and pieces. Gorm's chain is now The Stone That Answered; every other chain keeps its name |
+| `src/sim/mythicQuests.ts` | done, a light pass: most of it was in the voice |
+| `src/questCard.ts`, `src/questBoard*.ts`, `src/questLog.ts`, `src/questComplete.ts` | done |
