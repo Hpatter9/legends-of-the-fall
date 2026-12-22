@@ -20,7 +20,7 @@ import { battleSheet } from './awakenLook';
 import { backdropFiles } from './backdrop';
 import { AREA_URLS } from './areaArt';
 import { loadImage } from './loadImage';
-import { facesRightOf, framesOf, figureOf, type Anim } from './sheets';
+import { facesRightOf, framesOf, figureOf, hasSheet, needSheets, type Anim } from './sheets';
 import { actorsAt, cameraAt, keepInside, lineNow, lineStart, lookAt, next, shotLength, start, tick, type ActorNow, type Cursor } from './sceneClock';
 import { barsOf, blipsBetween, cutVeil, emphasis, frame, HIT_CUTS, outVeil, PORTRAIT_ANGLES, pressOf, sharpScale, typedCount, typeLength, VOICE_CUE, weightOf, type Aim, type Voice } from './cineShots';
 import { duck, endScene, play, playScene } from './sound';
@@ -31,7 +31,7 @@ import { FRAME as GOAT_FRAME } from './duchessRules';
 import { settings, saverOn } from '../settings';
 import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps, stageRes } from '../coolRules';
-import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
+import { loadRuler, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
 import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
@@ -431,6 +431,13 @@ class Run {
 
   /** Play to the end. A stage that cannot start (no WebGL, say) is a scene skipped: the game goes on without it. */
   async go(): Promise<Ending> {
+    // (FIX-SPEED 2: the scene's own cast is in before it plays: their sheets, and the ruler's if the Crown stands in it; a line that will
+    //  not bring them in a few seconds does not hold the scene, and a figure then shows the moment its sheet lands)
+    const kinds = Object.values(this.cast).map((c) => c.kind).filter((k): k is string => !!k && !!UNITS[k]);
+    await Promise.race([
+      Promise.all([needSheets(kinds.map((k) => UNITS[k].sheet)), kinds.includes('standKing') ? loadRuler(settings().ruler) : undefined]).catch(() => undefined),
+      new Promise((ok) => setTimeout(ok, 6000)),
+    ]);
     const hud = this.hud;
     hud.show(true);
     hud.line(null, '', 0, '', false);
@@ -620,7 +627,7 @@ class Run {
           this.giverFrames.set(key, Array.from({ length: GWEN.talk }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * GWEN.cell, GWEN.cell, GWEN.cell, GWEN.cell) })));
         } else if (key === 'ruler') {
           // (the Crown speaks with the face of the ruler picked in Settings)
-          await loadRulers();
+          await loadRuler(settings().ruler);
           this.giverFrames.set(key, [rulerPortraitTexture(settings().ruler)]);
         } else {
           const t = await textureOf(FACES[key as GiverId] ?? FACES.gwen);
@@ -1010,7 +1017,7 @@ class Run {
       const anim: Anim = a.walking ? 'walk' : a.pose === 'strike' || a.pose === 'cast' ? 'attack' : a.pose === 'hurt' ? 'hurt' : a.pose === 'down' ? 'dead' : 'idle';
       const hero = ALL_HEROES.includes(kind);
       const sheet = hero ? battleSheet(kind, a.look ?? 0, 1) : def.sheet;
-      const list = framesOf(sheet, anim) ?? framesOf(def.sheet, anim);
+      const list = hasSheet(sheet) ? framesOf(sheet, anim) : framesOf(def.sheet, anim);
       // (a sheet not loaded yet, an awakened one the first time: the figure keeps its last frame for now)
       if (!list?.length) continue;
       const frame = anim === 'dead' ? list.length - 1 : anim === 'walk' ? Math.floor(a.walked * 9) : anim === 'attack' ? Math.floor(this.now / 120) : Math.floor(this.now / 170);

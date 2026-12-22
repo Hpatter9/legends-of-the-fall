@@ -1,0 +1,22 @@
+{
+  "title": "The Graves Open: the Lich King",
+  "length": 15,
+  "kbps": 1250,
+  "figures": {
+    "lich": ["src/art/cine/foe-lichKing.webp", 1, 2.4]
+  },
+  "strips": {
+    "sword": ["src/art/units/hires/skeleton_warrior.png", 216, 156, 0, 7, 2, 1.4],
+    "spear": ["src/art/units/hires/skeleton_spearman.png", 252, 188, 0, 7, 2, 1.4],
+    "swordFall": ["src/art/units/hires/skeleton_warrior.png", 216, 156, 4, 4, 2, 1.4],
+    "spearFall": ["src/art/units/hires/skeleton_spearman.png", 252, 188, 4, 4, 2, 1.4]
+  },
+  "lands": ["graveyard", "snow"],
+  "music": [["opening", 0, 0, 7.4, 0.55, 0.4, 0.8], ["boss", 0, 6.9, 8.1, 0.6, 0.5, 1]],
+  "cues": [
+    [0, "windGust-1", 0.35], [0.5, "holyChime-1", 0.3, 0.6], [1.9, "holyChime-1", 0.25, 0.6], [1.6, "boneClatter-1", 0.35], [2.3, "boneClatter-2", 0.4], [3.0, "boneClatter-1", 0.45],
+    [4.15, "earthRumble-1", 0.6], [4.3, "wallBreak-1", 0.4], [4.5, "boneClatter-2", 0.8], [4.9, "boneClatter-1", 0.8], [5.3, "boneClatter-2", 0.7],
+    [6.5, "steps-1", 0.6], [7.3, "steps-2", 0.6], [6.9, "frostCrack-1", 0.7], [7.5, "frostCrack-2", 0.7], [8.1, "frostCrack-1", 0.6], [8.6, "shadowHum-1", 0.7], [9.2, "shadowHum-1", 0.7, 0.8],
+    [10.0, "frostCrack-2", 0.8], [10.3, "frostCrack-1", 0.9], [10.6, "frostShatter-1", 1.0], [10.62, "bossImpact-1", 0.8], [10.7, "earthRumble-2", 0.6], [11.6, "fireWhoosh-2", 0.7, 0.8], [11.9, "cineHit-1", 0.7], [12.3, "boneClatter-1", 0.7], [12.5, "windGust-2", 0.5], [13.5, "slam-1", 0.7, 0.8], [13.52, "frostCrack-2", 0.8], [13.6, "holyChime-1", 0.3, 0.5]
+  ]
+}

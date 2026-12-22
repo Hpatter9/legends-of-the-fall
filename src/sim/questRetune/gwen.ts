@@ -1,6 +1,6 @@
 // The retune of Gwen Tallow's quests and the notices on the board (QUESTS-3, Q4): bigger counts, riders and a few extra objectives,
-// the stories, givers, needs and ids kept. The first two errands and Sir Pounce's notice stay easy, as the tutorial. A quest's own
-// words are kept unless they named the old count or the pay; those are replaced here. Pure data (`../questData.ts` has the shapes).
+// the stories, givers, needs and ids kept. The first two errands and Edna's notice stay easy, as the tutorial. The words
+// all live with the quests themselves (`questData/`), written for the goals here. Pure data (`../questData.ts` has the shapes).
 
 import type { Retune } from '../questData';
 

@@ -1,6 +1,6 @@
-// The passersby's quests (one passes each day, gone at midnight): the pedlar (patter, bargains, nothing quite as advertised), the
-// pilgrim (serene, oddly specific, fond of soup), the royal messenger (breathless, official, overworked) and the frost-bitten hunter
-// (few words, from the north). Each has a short story running through some of theirs. Pure data (`../questData.ts` has the shapes).
+// The passersby's quests (one passes each day, gone at midnight): the pedlar (lost a street, carries what
+// people need), the pilgrim (calm, and patient with grief), the royal messenger (young, honest, always riding) and the frost-bitten
+// hunter (few words, from the north; voices: `docs/design/voice.md`). Each has a short story running through some of theirs. Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
 
@@ -12,11 +12,11 @@ const PEDLAR: readonly QuestDef[] = [
     needs: { kind: 'any' },
     text: 'Clear a daily challenge',
     offer: [
-      'I had a stall in Carrow Street, before there was no Carrow Street. Now I have a cart, and forty loaves in it for the soldiers at the outer wall. They have had nothing hot in a week.',
+      'I had a stall in Carrow Street, before there was no Carrow Street. Now I have a cart, and a hundred loaves in it for the soldiers at the outer wall. They have had nothing hot in a week.',
       'The daily road goes there. Clear it for me and I will be behind you, as fast as this horse can pull.',
     ],
     going: 'I have wrapped the loaves in my coat. They were still warm at noon.',
-    done: ['They ate it standing up, in the snow, and one of them asked me what street I baked in. He used to live on the corner. We stood there and named all the shops. Here, take this. I am going back tomorrow.'],
+    done: ['They ate it standing up, in the snow, and one of them wanted to know what street I baked in. He used to live on the corner. We stood there and named all the shops. Here, take this. I am going back tomorrow.'],
     goal: { kind: 'clearDaily', n: 1 },
     reward: { stones: 3 },
     mood: 'warm',
@@ -98,7 +98,7 @@ const PILGRIM: readonly QuestDef[] = [
       'There is a shrine on the far side of the Wildwood, where people have always gone to lay down what they cannot carry. For two years nobody has reached it. They come this far, and they turn back still carrying it.',
       'Open the road for them. Take a healer. Everyone who walks that road is hurt already.',
     ],
-    going: 'There are eleven people waiting at the edge of the trees. They do not say much. They share their food.',
+    going: 'There are a dozen people waiting at the edge of the trees. They do not say much. They share their food.',
     done: ['They went up together this morning, and I went behind. I will not tell you what they laid down there. They came home standing straighter. They asked me to bring you these, from the shrine step.'],
     goal: { kind: 'wavesWon', n: 3, army: 'wildwood', with: { heroes: ['cleric', 'wanderer', 'druid', 'priestess'] } },
     reward: { crowns: 200, ores: [{ trait: 'support', n: 2 }, { trait: 'warden', n: 2 }] },
@@ -261,11 +261,11 @@ const MESSENGER: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 2 },
     text: 'Your heroes fell 300 foes, across fights',
     offer: [
-      'The council meets in five days to decide if the valley can be held, or if everybody in it must take to the road in midwinter. They say they will go by the numbers. I am to bring them the numbers.',
-      'So make them good. Twelve hundred of the enemy brought down. Fifty thousand in wounds mended. Six blows struck by two fighting as one, for there is an old man on that council who says our people have stopped trusting each other.',
+      'In five days the council decides if the valley can be held, or if everybody must take to the road in midwinter. They will go by the numbers. I am to bring them the numbers.',
+      'So make them good. The enemy brought down, our own mended, and our people fighting side by side.',
     ],
     going: 'I write it all down each night, and I ride with it under my arm. I have never wanted so much to be able to add.',
-    done: ['I read it out to them. When I had finished, nobody spoke, and then the old man asked me to read the last figure once more. They are staying. The whole valley is staying. This is the book itself. They said that it ought to be with you.'],
+    done: ['I read it out to them. When I had finished, nobody spoke, and then the oldest of them asked me to read the last figure once more. They are staying. The whole valley is staying. This is the book itself. They said that it ought to be with you.'],
     goal: { kind: 'tally', n: 300, stat: 'kills' },
     reward: { crowns: 300, stones: 2, keepsake: 'The count that kept the valley' },
     mood: 'solemn',
@@ -313,11 +313,11 @@ const HUNTER: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'undead' },
     text: 'A Marksman or Gunner is the MVP of 3 wins',
     offer: [
-      'I cannot draw a bow now. But I can see. There are forty youngsters on your wall with bows in their hands, and most of them shut their eyes when they loose.',
+      'I cannot draw a bow now. But I can see. There are thirty youngsters on your wall with bows in their hands, and most of them shut their eyes when they loose.',
       'I will teach them. I need someone for them to watch. One of your marksmen, or a gunner, leading the field. Ten fights. Tell them to breathe out first.',
     ],
     going: 'A girl of twelve hit the post today. She turned round to see if I had noticed. I had.',
-    done: ['Forty of them on the wall last night, and not one with their eyes shut. I had a boy who would have been the right age for it. Here. For the strings.'],
+    done: ['Thirty of them on the wall last night, and not one with their eyes shut. I had a boy who would have been the right age for it. Here. For the strings.'],
     goal: { kind: 'mvp', n: 3, by: { traits: ['marksman', 'gunner'] } },
     reward: { crowns: 240, ores: [{ trait: 'marksman', n: 3 }] },
     mood: 'solemn',
@@ -333,7 +333,7 @@ const HUNTER: readonly QuestDef[] = [
       'Someone of the frontier would know what to look for. Take them through, ten fights, in one go. Nobody caught. Cut every wire.',
     ],
     going: 'Watch the ground. Then look up. That is what the last man did not do.',
-    done: ['All cut. I went along behind you with a lamp and made sure. I took down eleven people, too, and they are buried. A family came through at noon with a handcart. They did not know there had ever been anything there. That is right. That is how it should be.'],
+    done: ['All cut. I went along behind you with a lamp and made sure. I took down six people, too, and they are buried. A family came through at noon with a handcart. They did not know there had ever been anything there. That is right. That is how it should be.'],
     goal: { kind: 'wavesWon', n: 3, army: 'wildwood', with: { traits: ['frontier'] } },
     reward: { crowns: 280, stones: 2 },
     mood: 'grim',
@@ -349,7 +349,7 @@ const HUNTER: readonly QuestDef[] = [
       'So have him down inside the minute. He comes back with each pack, four of them, and they will all pass this way in six days. Four times.',
     ],
     going: 'He is at the river. Count when he starts to run. Do not stop counting.',
-    done: ['Four times, and never the full minute. They are building the school again. I cut the beams. I told the children there would be nothing coming through that wall, and one of them asked me how I knew. Give her this to look at, if she asks you.'],
+    done: ['Four times, and never the full minute. They are building the school again. I cut the beams. I told the children there would be nothing coming through that wall, and one small girl wanted to know how I could be sure. Give her this to look at, if you see her.'],
     goal: { kind: 'bossDown', n: 1, boss: ['boarKing'], quick: 90 },
     reward: { crowns: 260, chest: 'bronze', keepsake: "The Boar King's tusk" },
     mood: 'grim',
@@ -361,8 +361,8 @@ const HUNTER: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'yokai' },
     text: 'Win 3 waves of the Yokai Night Parade',
     offer: [
-      'Where I was born, the sun goes down in autumn and does not come up until spring. Things walk in that dark, with lanterns. My mother would sit with her back against the door. Now they are here.',
-      'They come towards magic as moths do. So no spells. Twelve of their nights in one march, and nobody lost. She did it with a bread knife, and four children behind her.',
+      'Where I was born, the dark comes in autumn and stays until spring. Things walk in it, with lanterns. My mother would sit with her back against the door. Now they are here.',
+      'They come towards magic as moths do. So no spells, and nobody lost.',
     ],
     going: 'Keep a fire. Do not answer if they call. They will know your name.',
     done: ['The lanterns went out, one, and then another. I had only ever heard about that. I wish that I could tell her. She used to say that it could be done, and we thought she was saying it for our sakes.'],

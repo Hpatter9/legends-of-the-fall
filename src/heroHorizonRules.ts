@@ -98,7 +98,7 @@ export function horizonWords(m: Meta, kind: string): HorizonWords {
 }
 
 /** The few words a secret's card leads with: a tale's hero or an old legend. */
-export const secretKind = (kind: string): string => (isMythic(kind) ? 'An old legend' : 'A tavern tale');
+export const secretKind = (kind: string): string => (isMythic(kind) ? 'An old legend' : 'A tale untold');
 
 /* ------------------------------------------------------------ the arrival, played once */
 

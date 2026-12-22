@@ -26,7 +26,7 @@ const DRAFTS: readonly BondDraft[] = [
     ['a', 'You held the left with a fork. I have seen trained men give ground there.'],
     ['b', 'I have stood in a narrow place before, sir. There were thirteen of us then.'],
     ['a', 'How many are left?'],
-    ['b', 'Three. We still stand in the same order. We leave the gaps.'],
+    ['b', 'Four. We still stand in the same order. We leave the gaps.'],
     ['a', 'Then tomorrow I will stand in one of them, if you will let me.'],
   ]),
   D('samurai', 'kunoichi', 1, 'Two Kinds of Quiet', 'shrine', 'A sword drawn in the open, and a blade that never is.', [

@@ -1,0 +1,99 @@
+{
+  "title": "The Infernal Host, cast down",
+  "out": "army-broken-infernal",
+  "length": 7.5,
+  "kbps": 1200,
+  "figures": {
+    "lord": [
+      "src/art/cine/foe-demonLord.webp",
+      1,
+      2.6
+    ],
+    "imp": [
+      "src/art/cine/foe-hellImp.webp",
+      0.5,
+      1.6
+    ],
+    "keep": [
+      "src/art/war-table/keep-5.webp",
+      1,
+      1.6
+    ]
+  },
+  "strips": {},
+  "lands": [
+    "volcano",
+    "forge"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      2.6,
+      4.9,
+      0.65,
+      0.6,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.2,
+      "swingHeavy-1",
+      0.9
+    ],
+    [
+      0.38,
+      "ultImpact-1",
+      0.8
+    ],
+    [
+      1.2,
+      "earthRumble-1",
+      0.8
+    ],
+    [
+      1.3,
+      "fireWhoosh-1",
+      0.9
+    ],
+    [
+      1.6,
+      "deathBurn-1",
+      0.8,
+      0.7
+    ],
+    [
+      2.2,
+      "windGust-1",
+      0.7
+    ],
+    [
+      2.6,
+      "earthRumble-2",
+      0.7
+    ],
+    [
+      3.2,
+      "slam-1",
+      1.0,
+      0.7
+    ],
+    [
+      3.3,
+      "crackle-1",
+      0.5
+    ],
+    [
+      3.6,
+      "windGust-2",
+      0.4
+    ],
+    [
+      4.6,
+      "holyChime-1",
+      0.3,
+      0.8
+    ]
+  ]
+}

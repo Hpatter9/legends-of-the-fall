@@ -63,7 +63,7 @@ export const BOOKS: readonly BookDef[] = [
   { id: 'wellOfStars', title: 'A Well of Stars', kind: 'universal', rarity: 'rare', from: { hero: 'sage', slot: 2 }, history: 'A sage’s diary of the nights the sky gave more than it took.' },
   // (LOST-TECHNIQUES: the four Legendary books, never sold, each but the Words of Unmaking the end of a quest chain (its chain went with the
   //  old Calamity: a save that earned it keeps it). `docs/notes/lost-techniques.md`)
-  { id: 'ninefoldCut', title: 'The Ninefold Cut', kind: 'manual', rarity: 'legendary', from: LOST_FROM, lost: 'ninefoldCut', history: 'The Bridge School taught one cut for nine hundred years. Its last student carried the book out of the fire, and nothing else.' },
+  { id: 'ninefoldCut', title: 'The Ninefold Cut', kind: 'manual', rarity: 'legendary', from: LOST_FROM, lost: 'ninefoldCut', history: 'The Bridge School taught one cut for nine hundred years. Its last master kept this book in his sleeve.' },
   { id: 'wordsOfUnmaking', title: 'Words of Unmaking', kind: 'grimoire', rarity: 'legendary', from: LOST_FROM, lost: 'wordsOfUnmaking', history: 'A single page. Whatever is read aloud from it is no longer there.' },
   { id: 'longDawn', title: 'The Hymn of the Long Dawn', kind: 'hymnal', rarity: 'legendary', from: LOST_FROM, lost: 'longDawn', history: 'Sung once, at a siege that should have been lost. Nobody wrote down the tune; the wounded remembered it.' },
   { id: 'oldHunger', title: 'The Old Hunger', kind: 'bestiary', rarity: 'legendary', from: LOST_FROM, lost: 'oldHunger', history: 'Not a book. A hide, scratched with claws, rolled and tied. Whatever wrote it was very hungry and very patient.' },

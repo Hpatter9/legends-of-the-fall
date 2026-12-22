@@ -9,9 +9,13 @@
 import { Rng, mixSeed } from '../sim/rng';
 import { BANTER, FOE_THREATS, HERO_QUIPS, type QuipKind } from '../quipData';
 import { traitsOf } from '../sim/traits';
+import { readMs } from '../popupGuardRules';
 import { keyOf, ultimateOf } from '../sim/abilities';
 import type { Battle, BattleEvent, Unit } from '../sim/battle';
 
+/** How long (ms) a bubble stays: long enough to read its words, and never less than a moment. A reply waits as long behind the first line. */
+export const HOLD_MS = 2600;
+export const quipHold = (text: string): number => Math.max(HOLD_MS, readMs(text));
 /** The least time (ms) between two bubbles. */
 export const GAP_MS = 5000;
 /** The most bubbles in one scene (a fight, or a visit to a screen). */

@@ -69,6 +69,7 @@ import { statMults, type StatMults } from './statPower';
 import { blastThrows, type Throws } from './kits/ranged';
 import { swapPlaces } from './toolkit/blink';
 import { FEEL } from './feel';
+import { tellTire, tickTire } from './foesTire';
 import { fightLives, LIVES_RULE, outOfTime, partyFell, tickLives, type FightLives } from './lives';
 import type { VigilId } from './chapelRooms';
 import { airborne, erupt, shotWall, tickToolkit, WALL, type Aura, type Burrowing, type Wall, type WallKind } from './toolkit';
@@ -261,6 +262,8 @@ export interface Unit {
   owner?: number;
   /** All healing it receives is multiplied by this (a holy-ground twist); absent is x1. */
   healMult?: number;
+  /** FOES-TIRE: the share of its healing a foe has left in a long fight (`foesTire.ts`; none: all of it). */
+  tired?: number;
   /** RELICS-3 (`relicFight.ts`): kills this fight (Ash-Tooth), blows struck (Tempest Ring), where it stood at the start (Quarry Gauntlet), and
    *  until when a foe is slowed by the Rime Pearl. */
   relicKills?: number;
@@ -437,6 +440,8 @@ export type BattleEvent =
   | { kind: 'aura'; by: number; at: At | null; reach: number; what: string; ms: number }
   /** A healer raised a fallen hero (RPG-SPELLS batch 2): the page plays its getting up. */
   | { kind: 'revive'; by: number; to: number; hp: number }
+  /** FOES-TIRE: the foes' healing has begun to fade (`foesTire.ts`), said once, as one of them first heals after it. */
+  | { kind: 'tire' }
   /** TEN-LIVES: lives were spent: the heroes they raised (none for a clock bought back), the lives left, and why (a fallen hero's
    *  timer, the whole party down at once, or the time run out). */
   | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time'; /** LAST RITES: the hero among them who cost no life. */ rite?: number }
@@ -527,6 +532,8 @@ export interface Battle {
   heroHeal?: number;
   /** DEPTH-BUILD: the foes' heals' multiplier (a night march halves them) and the night itself (shots below height 2 reach a tile less). */
   foeHeal?: number;
+  /** FOES-TIRE: the page has been told that the foes' healing fades. */
+  tireTold?: boolean;
   night?: boolean;
   /** The five-hero combo this fight has, when the placed heroes make one (`combos.ts`). */
   combo?: ComboState;
@@ -1098,6 +1105,7 @@ function stepOnce(b: Battle): BattleEvent[] {
     return out;
   }
   b.t += TICK_MS;
+  tickTire(b);
   const rng = new Rng(b.rng);
   out.push(...b.spells.events.splice(0));
   // (the player's taps since the last tick are applied now, so each is tied to a tick and the fight replays)
@@ -1129,6 +1137,7 @@ function stepOnce(b: Battle): BattleEvent[] {
   }
   b.rng = rng.state;
   tickCombo(b, out);
+  tellTire(b, out);
   for (const u of b.units) if (u.alive && u.phase && !u.phase.done && u.hp <= u.maxHp * u.phase.at) enterPhase(b, u, out);
   // (the Nemesis War, phase 4: a duel ends with the champion's fall, the nemesis's, or its sixty seconds, `duelRing.ts`)
   if (b.duel) {

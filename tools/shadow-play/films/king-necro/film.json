@@ -1,0 +1,22 @@
+{
+  "title": "The Gilded Debt: the Gilded Necromancer",
+  "out": "king-gilded_necromancer",
+  "length": 25,
+  "kbps": 1080,
+  "figures": { "r_gilded_necromancer": ["src/art/cine/ruler-gilded_necromancer.webp", 1, 2.6], "captain": ["src/art/cine/foe-boneCaptain.webp", 1, 2.4], "keep": ["src/art/war-table/keep-5.webp", 2, 2] },
+  "lights": { "win": ["src/art/war-table/keep-5.webp", 2] },
+  "strips": {
+    "wolf": ["src/art/units/hires/werewolf_white.png", 228, 180, 1, 11, 2, 1.5],
+    "sword": ["src/art/units/hires/skeleton_warrior.png", 216, 156, 0, 7, 2, 1.4],
+    "spear": ["src/art/units/hires/skeleton_spearman.png", 252, 188, 0, 7, 2, 1.4],
+    "swordFall": ["src/art/units/hires/skeleton_warrior.png", 216, 156, 4, 4, 2, 1.4],
+    "spearFall": ["src/art/units/hires/skeleton_spearman.png", 252, 188, 4, 4, 2, 1.4]
+  },
+  "lands": ["graveyard", "oasis"],
+  "music": [["solemn", 0, 0, 13.2, 0.75, 0.8, 0.6], ["villain", 0, 12.6, 4.6, 0.6, 0.5, 0.3], ["camp", 0, 17.0, 8, 0.75, 1, 1.6]],
+  "cues": [
+    [0.3, "hitHeavy-1", 0.3, 0.7], [1.2, "hitHeavy-2", 0.3, 0.7], [2.1, "hitHeavy-1", 0.3, 0.7], [3.6, "earthRumble-1", 0.4], [5.6, "boneClatter-1", 0.5], [6.6, "boneClatter-2", 0.5], [7.4, "boneClatter-1", 0.6], [8.3, "boneClatter-2", 0.7],
+    [9.4, "steps-1", 0.6, 0.9], [10.3, "steps-2", 0.6, 0.9], [11.2, "steps-1", 0.6, 0.9], [13.1, "greatHorn-1", 0.7, 0.8], [13.6, "hitBone-1", 0.6, 0.7], [15.3, "cineWhoosh-1", 0.7], [15.9, "ultImpact-1", 0.8], [16.1, "deathBones-1", 1.0], [16.3, "earthRumble-2", 0.5],
+    [18.0, "holyChime-1", 0.5, 0.8], [18.9, "holyChime-2", 0.4, 0.8], [19.8, "holyChime-1", 0.4], [21.0, "windGust-1", 0.35], [21.6, "coin-1", 0.35, 0.7], [22.1, "coin-2", 0.35, 0.7], [22.6, "coin-3", 0.3, 0.7]
+  ]
+}

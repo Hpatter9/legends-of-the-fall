@@ -87,13 +87,13 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
     after: () =>
       story('kbNecroPaidAfter', 'The Gilded Necromancer', 'graveyard', { necro: NECRO(), lead: lead(260) }, [
-        { cam: close('lead'), ...shoot('close', 'lead', 'pushIn'), lines: [say('necro', 'Three hundred years I have worn this gold. Look. It is coming off. There is a hand under it.')] },
+        { cam: close('lead'), ...shoot('close', 'lead', 'pushIn'), lines: [say('necro', 'Two hundred years I have worn this gold. Look. It is coming off. There is a hand under it.')] },
         { cam: close('lead'), ...shoot('close', 'lead', 'pushIn'), lines: [say('necro', 'I have no debts now. I should like to do some good with what is left. My banner is yours.')] },
         { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), cue: 'eliteSting', hold: 1.4, lines: [tell('The Gilded Necromancer joins your banner.')] },
       ]),
   },
 
-  /* ------------------------------------------------------------ The Annotated Winter: the Frost Witch */
+  /* ------------------------------------------------------------ The Book of Winter: the Frost Witch */
   {
     id: 'kbWitchMargins',
     title: 'The Names of the Wood',
@@ -130,7 +130,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     ],
     before: () =>
       story('kbWitchFootnote', 'The Spirit in the Swamp', 'swamp', { witch: WITCH(), lead: lead(236), note: foe('forestBoss2', 420, 1.3, { name: 'The Nameless One', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The low swamp, where the wood keeps its records', lines: [say('witch', 'It used to look after the frogs here. I took its name, and now it does not know what it is.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The low swamp, under a dead moon', lines: [say('witch', 'It used to look after the frogs here. I took its name, and now it does not know what it is.')] },
         { cam: wide(420, 205), ...shoot('low', 'note', 'pushIn', 'smash'), acts: [{ who: 'note', enter: 420, from: 'right' }], cue: 'slam', title: card('The Nameless One', 'Whose Name Was Taken'), lines: [say('note', 'WHO AM I? You have it! You *have* it! Give it back!', 'shout')] },
       ]),
     after: () =>
@@ -165,7 +165,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ A Rose by Any Other Name: the Rose Duchess */
+  /* ------------------------------------------------------------ The Rose in the Labyrinth: the Rose Duchess */
   {
     id: 'kbRoseInvitation',
     title: 'A Letter in Red',
@@ -237,7 +237,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ The Lucky Coin: the Storm Corsair */
+  /* ------------------------------------------------------------ The Captain and the Clans: the Storm Corsair */
   {
     id: 'kbCorsairToss',
     title: 'The Pens on the Moor',
@@ -309,7 +309,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ Written in the Stars: the Moon Oracle */
+  /* ------------------------------------------------------------ The Unwritten Night: the Moon Oracle */
   {
     id: 'kbOracleForetold',
     title: 'Foretold',

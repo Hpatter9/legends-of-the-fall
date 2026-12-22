@@ -1,6 +1,7 @@
 # FIX-LATE-GAME: three proposals for the owner
 
-Nothing here is built. Each is a choice, with what was measured and one recommendation.
+The owner said yes to all three. The first is built (`foes-tire.md`), the second too (`daily-late.md`); the third, the building looks, is being built apart.
+What follows is the choice as it was put.
 
 ## 1. Fights that run out of time
 

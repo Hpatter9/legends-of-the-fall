@@ -205,7 +205,7 @@ test('the binding: he is bound and chosen, a gold chest, the horn untouched, the
 test('EIDOLON-CINE-OFF: his opening card, his parts\' cards and his binding card', () => {
   const open = prologueCard(vaelkhar);
   assert.equal(open.title, "The Guest's Things");
-  assert.equal(open.sub, 'The Summoner, Before the sixth alcove');
+  assert.equal(open.sub, 'The Summoner, before the sixth alcove');
   assert.match(open.lines.join(' '), /Vaelkhar.*five pieces.*The Black Scale.*The Open Ledger.*test you/);
   assert.match(battleCard('guestWing')!.lines[0], /The Chamberlain, Who Keeps the Guest's Things/);
   assert.match(battleCard('vaelkharTrial')!.lines[0], /The trial: Vaelkhar rises/);

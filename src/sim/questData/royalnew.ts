@@ -1,7 +1,7 @@
 // The Crown's campaigns (QUESTS-3, `docs/notes/quests-design.md` section 6): six Royal charges told in parts, in the ruler's own voice.
 // Three are campaigns of five to eight parts (the Border Survey, the Winter Muster, the Second Coronation, the Last Keep Holds: their parts
 // take the campaign slot, so each is offered as a campaign and its later parts as the part before is handed in); two are chains of three
-// and four that keep the ruler's own slot (the Tax Road, the Embassy). The page turns "the king" into the chosen ruler's title. The battles
+// and four that keep the ruler's own slot (the Widows' Road, the Embassy). The page turns "the king" into the chosen ruler's title. The battles
 // they open are in `../questBattleData/royalnew.ts`. Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
@@ -109,7 +109,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     mood: 'heroic',
   },
 
-  /* ---------------------------------------------------------------- The Tax Road (chain, 3) */
+  /* ---------------------------------------------------------------- The Widows' Road (chain, 3) */
   {
     id: 'taxQuiet',
     title: "The Widows' Road: the Lean Purse",
@@ -119,11 +119,11 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 4 },
     text: 'Win 10 waves with no sellsword hired at the cart in the run',
     offer: [
-      "There are three hundred and twelve widows on the keep's roll, and the tax from the plains road feeds them. It has not come in full since spring. Half of what is left goes to the sellswords' cart.",
-      "Win ten waves without hiring one of them. Whatever you do not spend goes to the fund. I have stopped my own table's wine as well.",
+      "There are three hundred and twelve widows on the keep's roll, and the plains road's tax feeds them. It has not come in full since spring. Half of what is left goes to the sellswords' cart.",
+      'Whatever you do not spend there goes to the fund.',
     ],
     going: 'The clerk put bread on the scales this morning, and cut each loaf again. He could not look at the people in the line.',
-    done: ['Ten waves, and nothing spent at the cart. There was a full loaf for everyone today. But the tax is still short, and now I know that it is not lost. Someone is taking it.'],
+    done: ['Nothing was spent at the cart, and there was a full loaf for everyone today. But the tax is still short, and now I know that it is not lost. Someone is taking it.'],
     goal: { kind: 'wavesWon', n: 10, noHires: true },
     reward: { crowns: 200 },
     mood: 'solemn',
@@ -182,7 +182,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
       'First, the pass the orcs use. Clear their Warband on the Hard road, before they can winter below our walls.',
     ],
     going: 'The muster roll is nailed to the hall door. Men are standing in front of it, reading it, and then going home to talk to their wives.',
-    done: ['The orc pass is shut, and forty names went on to the roll tonight. The first was a boy of fifteen. I have put him in the kitchens. He is not to know why.'],
+    done: ['The orc pass is shut, and thirty names went on to the roll tonight. The first was a boy of fifteen. I have put him in the kitchens. He is not to know why.'],
     goal: { kind: 'clearArmy', n: 1, army: 'orcs', tier: 1 },
     reward: { crowns: 250 },
     mood: 'heroic',
@@ -218,7 +218,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     after: 'musterDead',
     text: 'Clear the Beast Packs on Hard or harder',
     offer: [
-      'When the first snow lies, the Beast Packs come down from the heights. Last year they took eleven people from the upper villages. Seven of them were gone from inside their own houses.',
+      'When the first snow lies, the Beast Packs come down from the heights. Last year they took fourteen people from the upper villages. Seven of them were gone from inside their own houses.',
       'Meet them on the Hard road before they reach the first farm.',
     ],
     going: 'In the upper villages they have put a lamp in every window that faces the hill. I can see them from the tower. I count them before I sleep.',
@@ -321,7 +321,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
       'She will watch from the hill. Fell a boss on the Hard road, and lose nobody, so that she can write home that those who stand with us come back.',
     ],
     going: 'She has the treaty on her knees and a pen in her hand. She has not dipped it yet.',
-    done: ["She signed it on the hill, on Osric's shield, while the smoke was still rising. Forty ships of grain, and two thousand spears in the spring. I had to ask her to read it to me twice."],
+    done: ["She signed it on the hill, on Osric's shield, while the smoke was still rising. Sixty ships of grain, and two thousand spears in the spring. I had to ask her to read it to me twice."],
     goal: { kind: 'bossDown', n: 1, tier: 1, flawless: true },
     reward: { crowns: 380 },
     mood: 'solemn',
@@ -437,11 +437,11 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     after: 'crownDeep',
     text: 'Clear the Ogre Clans on Elite or harder',
     offer: [
-      'The Ogre Clans took the fifth jewel as a ransom for forty prisoners. They kept the jewel, and they kept the forty. That is how they have dealt with this crown ever since, because nobody made them stop.',
+      'The Ogre Clans took the fifth jewel as a ransom for fifty prisoners. They kept the jewel, and they kept the fifty. That is how they have dealt with this crown ever since, because nobody made them stop.',
       'Break them on the Elite road. I am not asking for the jewel. I am asking for whoever is still alive.',
     ],
-    going: 'I have had forty beds made up in the long hall. The steward asked me gently if I was sure of the number.',
-    done: ['Eleven beds are filled. They have been in the dark so long that we have hung blankets over the windows. One of them had the jewel. He had stolen it back, years ago, and kept it for us.'],
+    going: 'I have had fifty beds made up in the long hall. The steward asked me gently if I was sure of the number.',
+    done: ['Twelve beds are filled. They have been in the dark so long that we have hung blankets over the windows. One of them had the jewel. He had stolen it back, years ago, and kept it for us.'],
     goal: { kind: 'clearArmy', n: 1, army: 'ogres', tier: 2 },
     reward: { crowns: 520, chest: 'silver' },
     mood: 'grim',
@@ -542,7 +542,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
       'Win fifteen waves there in one run, and never let that hour come. If one of you falls, let there be another on their feet beside them.',
     ],
     going: 'I went along the wall tonight and asked each of them who stands on their left. Every one of them knew.',
-    done: ['Fifteen, and there was always someone standing. I have had it cut over the gate, on the inside, where the garrison will see it as they go out: "Who stands on your left?"'],
+    done: ['In all that time there was always someone standing. I have had it cut over the gate, on the inside, where the garrison will see it as they go out: "Who stands on your left?"'],
     goal: { kind: 'wavesWon', n: 15, tier: 4, noHeart: true },
     oneRun: true,
     reward: { crowns: 800, chest: 'silver' },
@@ -600,8 +600,8 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     after: 'keepBosses',
     text: 'Clear the Golem Forge on Mythic in one run, without the whole party falling',
     offer: [
-      "This is the last of it. The Golem Forge made the engines that broke every other wall in the world. On Mythic, it is making one with our gate's measure cut into its fist.",
-      'Go through the whole Forge in one run, and let there always be someone standing. If you do it, this keep will still be here for people who are not yet born. If you do not, I will be at the gate.',
+      "This is the last of it. The Golem Forge made the engines that broke every other wall in the world. It is making one now with our gate's measure cut into its fist.",
+      'If you do this, the keep will still be here for people not yet born. If you do not, I will be at the gate.',
     ],
     going: 'The garrison is on the wall. The children are in the chapel. I have put on my mail, and I have left the last page of the chronicle open.',
     done: ['It is finished, and here is the page. I wrote it with the whole hall reading over my shoulder. It says: "They came with every army in the world. The keep held." There is nothing after it. I wanted you to have it.'],

@@ -67,7 +67,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (A Sellsword in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
+    // (A Captain in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
     id: 'chainsTide',
     title: 'The Tide in the Moat',
     blurb: "A drowned crew wades up the keep's moat at the spring tide, to take their captain back down with them.",
@@ -146,7 +146,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', caption: 'The chapel yard, at the thirteenth bell', lines: [say('pell', 'That is twelve. And that is thirteen. I will be in the chapel. I will keep on reading.')] },
         { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('At the gate of the yard a thin figure waits, with a ledger under one arm and a scythe in his hand.')] },
         { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'The sexton sent us. He says that you are not to do this alone.'), say('who', 'I do not know how that is done. Will you show me?', 'whisper')] },
-        { cam: wide(460, 205), ...shoot('low', 'caller', 'pushIn', 'smash'), acts: [{ who: 'caller', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Roll-Caller', 'Who Reads the Names of the Dead'), lines: [say('caller', 'Those names are *mine*. They have been mine for three hundred years.', 'shout')] },
+        { cam: wide(460, 205), ...shoot('low', 'caller', 'pushIn', 'smash'), acts: [{ who: 'caller', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Roll-Caller', 'Who Reads the Names of the Dead'), lines: [say('caller', 'Those names are *mine*. They have been mine since the day they were buried.', 'shout')] },
         { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Then come and take them from us.')] },
       ]),
     after: (c) =>
@@ -172,7 +172,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'Grisk the Reclaimer', title: 'Who Forged the Black Blade' },
     before: (c) =>
       story('debtCollectors', 'The Host on Lantern Row', 'desert', { ottilie: giver('pawnbroker', 'Ottilie Marsh'), a: hero(c[0] ?? 'samurai', 220), who: stranger('demonSwordsman', 330), grisk: foe('devilLeader', 460, 1.2, { name: 'Grisk the Reclaimer', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are eleven families behind these shutters. You will not get past my door. Do you hear me?')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are nine families behind these shutters. You will not get past my door. Do you hear me?')] },
         { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'embers', lines: [tell('A man stands in the middle of the street with a black sword. His hands are shaking.')] },
         { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Can you hold it? Tell me the truth.'), say('who', 'If I have something to hold it for. I believe that I do, tonight.')] },
         { cam: wide(460, 205), ...shoot('low', 'grisk', 'pushIn', 'smash'), acts: [{ who: 'grisk', enter: 460, from: 'right' }], cue: 'slam', fx: ['shake'], title: card('Grisk the Reclaimer', 'Who Forged the Black Blade'), lines: [say('grisk', 'We made that blade, and it has made *you*. Come home, or watch them burn.', 'shout')] },
@@ -214,10 +214,10 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to appeal)
+    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to pull him down)
     id: 'theAppeal',
     title: 'The Appeal',
-    blurb: 'Those whom Edmund condemned come for him through the breach, all together, with an army behind them.',
+    blurb: 'Those whom an old judge condemned come for him through the breach, all together, with an army behind them.',
     land: 'dungeon',
     like: { army: 'golems', wave: 15 },
     ease: 0.45,
@@ -291,14 +291,14 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       story('scorchedEyrie', 'The Scorched Eyrie', 'snow', { wren: giver('falconer', 'Wren Halloway'), a: hero(c[0] ?? 'archer', 220), who: stranger('dragoon', 330), hrask: foe('hornedOgre', 460, 1.2, { name: 'Hrask the Wing-Breaker', hidden: true }) }, [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'snow', caption: 'The high crags above the keep', lines: [say('wren', 'That is her. She has not slept in four days. Go on up. I will bring the bandages.')] },
         { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'snow', lines: [tell('By a scorched nest stands a rider with a lance. Behind her a great beast is curled round two eggs.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), weather: 'snow', lines: [say('a', 'We came to help.'), say('who', 'No one ever comes up here to help. Stand on the right of him. His left wing is broken.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), weather: 'snow', lines: [say('a', 'We came to help.'), say('who', 'No one ever comes up here to help. Stand on the right of her. Her left wing is broken.')] },
         { cam: wide(460, 205), ...shoot('low', 'hrask', 'pushIn', 'smash'), weather: 'snow', acts: [{ who: 'hrask', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('Hrask the Wing-Breaker', 'Chief of the Net-Men'), lines: [say('hrask', "Cut the wings first! Leave the eggs for me! And bring the girl's *crown*!", 'shout')] },
         { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), weather: 'snow', acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'You will not lay a hand on any of them.')] },
       ]),
     after: (c) =>
       story('scorchedEyrieAfter', 'The Scorched Eyrie', 'snow', { a: hero(c[0] ?? 'archer', 240), who: stranger('dragoon', 340) }, [
         { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'snow', lines: [tell('The net-men are gone from the mountain. Snow falls on the nest, and it melts there.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'One of them is moving. Come here, all of you, close in. He will let you. He has never let anyone.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'One of them is moving. Come here, all of you, close in. She will let you. She has never let anyone.')] },
       ]),
   },
   {

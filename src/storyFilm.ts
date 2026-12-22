@@ -6,7 +6,10 @@
 import { menuChoice, menuFoot, menuWell, ornateMenu } from './ornateMenu';
 import { playFilm, warmFilm, type FilmEdges } from './eidolonFilm';
 import { filmPlan, type Film } from './eidolonFilmRules';
-import { filmOffer, introFilm } from './storyFilmRules';
+import { filmOffer, introFilm, kingFilm, markFilm } from './storyFilmRules';
+import { rewardOf } from './sim/questPay';
+import type { QuestDef } from './sim/questData';
+import type { Meta } from './sim/meta';
 import { TITLE_PICTURE } from './titleBeat';
 
 /** Whether the phone asks for reduced motion. */
@@ -17,9 +20,9 @@ const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMe
 const edgesOf = (film: Film): FilmEdges => (film.name === 'intro' ? { still: TITLE_PICTURE, clear: true } : {});
 
 /** The intro's file fetched while a new player reads the title, so that it is in by Begin (not where the phone asks for less motion). */
-export function warmIntro(): void {
+export function warmIntro(): Promise<unknown> {
   const film = introFilm({});
-  if (film && !reducedMotion()) warmFilm(film);
+  return film && !reducedMotion() ? warmFilm(film) : Promise.resolve();
 }
 
 /** How a story film's moment went: it played (however it ended), it was offered on its card (reduced motion), or there was none. */
@@ -35,6 +38,16 @@ export async function playStory(film: Film | undefined): Promise<StoryFilmHow> {
   }
   await offerFilm(film);
   return 'offered';
+}
+
+/** SHADOW-PLAY: a quest handed in that has just brought a king (`snap`, read before): their tale first, the one time, marked before it plays; then what
+ *  follows (the Quest complete card), at once where there is no film to play. The caller saves with `save`. */
+export function kingTaleFirst(m: Meta, snap: { def: QuestDef; kingJoins?: boolean }, save: () => void, then: () => void): void {
+  const film = snap.kingJoins ? kingFilm(rewardOf(snap.def).king?.id, m) : undefined;
+  if (!film) return then();
+  markFilm(m, film.name);
+  save();
+  void playStory(film).then(then);
 }
 
 /** The card a story film is offered on: what it tells, a "Watch" row that plays it over the card, and the button that goes on. */

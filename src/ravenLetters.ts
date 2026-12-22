@@ -20,7 +20,7 @@ export interface HeroLetters {
 /** Every hero's replies, by kind (`ALL_HEROES`). */
 export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   knight: { land: 'highlands', lines: [
-    'The raven came back with its letter unopened. Kwame was on watch, and would not take his hand from the shield.',
+    'Kwame was on watch when the raven landed, and would not take his hand from the shield. The letter came home unopened.',
     'Your letter reached me by the gate lamp. I have a gate of my own. Give me time to think on it.',
     'My captain asked who would hold here if I went. I said that if your keep falls, there will be nothing here to hold.',
     'The young ones have the gate now. I set out in the morning. Put me where the blow will land.',
@@ -38,7 +38,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'Leave a window open on the north side. By the time you read this I will be inside.',
   ] },
   archer: { land: 'highlands', lines: [
-    'The raven came back worn out. Natsu had seen it from the crags, and she had gone higher.',
+    'Natsu saw the raven from the crags, and she went higher. It came home worn out.',
     'I read it on the ledge with the wind at my back. You write that they are many. I can count from here. You are right.',
     'Tell me which is your highest tower, and how far a person can see from it.',
     'My people are safe in the caves for the winter. I leave the ledge tonight. Keep the high tower for me.',
@@ -52,8 +52,8 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   peasant: { land: 'plains', lines: [
     'The raven came back with a crust of bread tied to its leg. Minh had no one to read him the letter.',
     'The miller\'s girl read it to me twice. I am no soldier. I held one lane for one night, with my neighbours.',
-    'There are three of us left who stood in that lane. We sat by the graves and talked about your wall.',
-    'The harvest is in and the forks are sharp. We are coming, the three of us, and we will stand close together.',
+    'There are four of us left who stood in that lane. We sat by the graves and talked about your wall.',
+    'The harvest is in and the forks are sharp. We are coming, the four of us, and we will stand close together.',
   ] },
   ninjaMonk: { land: 'shrine', lines: [
     'The raven sat all morning on the broken post while Jiro trained. He bowed to it and sent it home.',
@@ -62,7 +62,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I come as I am, with nothing in my hands. It will be enough.',
   ] },
   wanderer: { land: 'forest', lines: [
-    'The raven came back smelling of wood smoke and mint. Rhian had been gone from her camp for two days.',
+    'The raven found a cold hearth and a sprig of mint. Rhian had been gone from her camp for two days.',
     'Your letter found me at a sickbed, and I read it aloud there. The boy wants to know if your keep is real.',
     'He is well enough to walk now, and I have no one else to stop for. Twenty years on this road, and I never asked where it ended.',
     'I have packed the herbs and the kettle, and I am on my way. Tell your wounded to hold on until I come.',
@@ -92,7 +92,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'The mountain has given me leave. When the wind drops at your gate, look up. I will be there.',
   ] },
   werewolf: { land: 'autumn', lines: [
-    'The raven came back with torn feathers. It had come to the sheep fold on the wrong night.',
+    'The raven reached the sheep fold on the wrong night. It came home with torn feathers.',
     'I am sorry about your bird. I read the letter by day, when I can. Do not send another when the moon is round.',
     'You have children behind that wall. The lambs do not mind me, but you must know what I am before you ask me to stand near them.',
     'You asked again, so I will come. Put me in front, facing out, and bar the gate behind me when the moon is up.',
@@ -104,7 +104,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I will come. I will sleep outside, under the sky. But if they try to shut you in, I know what to do with a wall.',
   ] },
   satyr: { land: 'forest', lines: [
-    'The raven came back humming a slow tune. Dorion was playing at a graveside and had not looked up.',
+    'Dorion was playing at a graveside and did not look up. The raven stayed to the end of the tune, and flew home.',
     'I read your letter to the grove. It was quiet for a long time, and then the old ones asked me to play something.',
     'I have buried forty friends since the axes came. I know every kind of song but one. I do not know how a won war sounds.',
     'The pipes are tuned, and I would learn that song from you. Tell your people to march when they hear me.',
@@ -134,13 +134,13 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I am walking to you. If you see one small light on the south road after dark, open the gate.',
   ] },
   druid: { land: 'forest', lines: [
-    'The raven came back with moss between its feathers. It had stood a whole day on Isla\'s shoulder, and she had not stirred.',
+    'The raven stood a whole day on Isla\'s shoulder, and she did not stir. There was moss between its feathers when it came home.',
     'I read your letter to the oaks. They have not answered yet. They think in seasons.',
     'They want to know whether your keep cuts living wood. I told them I would find out before I asked them for anything.',
     'They have agreed. One of them is coming with me. We walk slowly, but do not lose heart. We are on our way.',
   ] },
   barbarian: { land: 'snow', lines: [
-    'The raven came back with frost on its wings. Eirik had been out on the ice for a week, alone.',
+    'Eirik had been out on the ice for a week, alone. The raven turned back when its wings froze.',
     'Read. I have my own dead to sing for first. Then I will think about yours.',
     'How many are they? You did not say. A man wants to know what he is being asked to spend himself on.',
     'Too many, then. Good. The boat is in the water. I will be with you before the ice closes.',
@@ -170,7 +170,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I will ride in by the south road at night. Tell your watch to hold their fire. I will not be long about it.',
   ] },
   shambler: { land: 'graveyard', lines: [
-    'The raven came back in the rain. Hobb had held it in both hands all night to keep it dry, and let it go.',
+    'It rained all night, and Hobb held the raven in both hands to keep it dry. In the morning he let it go.',
     'I can read. I did not know that until your letter came. I have read it many times now.',
     'There is a stone here with my name on it. It says that I was kind. I think a kind man would go.',
     'I am walking to you. I go by night, so that I will not frighten anyone. Please tell them at the gate. The name is Hobb.',
@@ -188,7 +188,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'It is signed. I fight for you until the work is done. Send me after the worst of them, and keep the young ones back.',
   ] },
   mummy: { land: 'desert', lines: [
-    'The raven came back with sand in its feathers. It had called down into the tomb, and nothing had answered.',
+    'The raven called down into the tomb, and nothing answered. It came home with sand in its feathers.',
     'The sand carried your words down to me. I have been alone here for three thousand years, and I read them slowly.',
     'A king put me in the dark so that he should not be alone. What would you ask of me? Say it plainly.',
     'You ask me to stand in the sun beside others. The tomb is open. I had forgotten how warm it is.',
@@ -212,7 +212,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'They all got up. We are running to you. Open the gate wide, and let no one reach for a whip.',
   ] },
   kraken: { land: 'swamp', lines: [
-    'The raven came back drenched, on a day with no rain. Skerry had come up out of the water to look at it, and gone down again.',
+    'Skerry came up out of the water to look at the raven, and went down again. It was drenched when it came home, on a day with no rain.',
     'The ink ran. I could still read the end of it, where you say that you are going under. I know those words.',
     'Seven years I was below. I thought no one had looked for me. Did you look for your own, when they were lost?',
     'Then I will not let you drown either. Look for me in the river. The tide will be with me.',
@@ -236,7 +236,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I have put one grain aside for you. Leave a lamp in the window. This time I will not turn the glass.',
   ] },
   arcBlade: { land: 'forge', lines: [
-    'The raven came back with its feathers standing. Minjun had warned it off. He was holding too much that day.',
+    'Minjun warned the raven off. He was holding too much that day. Its feathers were still standing when it came home.',
     'I have read it at arm\'s length, so as not to burn the paper. I am not easy to stand beside.',
     'You say they strike hard. I can take that. It is what they made me for. I would like it to be of use to someone.',
     'I am on the road, and I am carrying very little. Let them fill me up. Then stand clear.',
@@ -254,7 +254,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'THEN IT WILL NOT FALL. ANCHORS RAISED. BASTION IS COMING TO THE KEEP.',
   ] },
   priestess: { land: 'temple', lines: [
-    'The raven came back at dawn. Linnea had been at a deathbed, and it had waited with her until the end.',
+    'Linnea was at a deathbed, and the raven waited with her until the end. It came home at dawn.',
     'It is the hour after, and I have your letter open. I am sorry to be slow. I do not like to hurry away from them.',
     'You write that some of yours have died with no one beside them. I have not slept well since I read that.',
     'From tonight, no one in your keep will be alone at the last. I am on my way. Some of them I may be able to call back.',
@@ -332,7 +332,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I have taken the old road under the hill. Do not be troubled if the ground shakes. That is only me.',
   ] },
   bellWarden: { land: 'temple', lines: [
-    'The raven came back slowly. Kavi had been sitting in the ashes of his temple, polishing the bell, and he had not seen it.',
+    'Kavi sat in the ashes of his temple, polishing the bell, and did not see the raven. It came home slowly.',
     'No one rang this bell when my own people needed it. I hear that silence more than I hear anything. I heard it in your letter.',
     'Have you someone who keeps watch at night, and something for them to strike? You must have both. We had only the one.',
     'I am bringing the bell on my back. When they come, you will hear it, and so will everyone for thirty miles.',
@@ -368,7 +368,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'You did as I asked, and they lived. It is the first letter of that kind I have had. I would like to see their faces.',
   ] },
   bombardier: { land: 'forge', lines: [
-    'The raven came back smelling of powder. There had been a red flag up at Soren\'s mine, and it had not dared to land.',
+    'There was a red flag up at Soren\'s mine, and the raven did not dare to land. It came home smelling of powder.',
     'I have read it. I read everything twice now, and check the sum three times. I did not always.',
     'Send me the distance from your wall to the river, in paces. Have two people walk it, and send me both numbers.',
     'The numbers agree. I am bringing forty shells, each one weighed. Keep every flame away from the cart until I say so.',
@@ -398,7 +398,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I have left the ship in good hands, and I have my needles and a long rope. Tell me where it is worst, and I will start there.',
   ] },
   harpooner: { land: 'snow', lines: [
-    'The raven came back with ice on its wings. Siku was far out on the floe and would not be home before the moon changed.',
+    'Siku was far out on the floe, and would not be home before the moon changed. The raven came home with ice on its wings.',
     'I read your letter out in the village. We do not have a word for siege. I told them it is a winter that people make.',
     'The old ones say that a hunter feeds whoever is hungry, and does not ask whose children they are.',
     'The meat is stored, and the village will last without me. I start south with one harpoon. One has always been enough.',

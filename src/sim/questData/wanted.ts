@@ -1,5 +1,5 @@
-// Wanted posters (QUESTS-3, `docs/notes/quests-design.md` section 6): bounties pinned to the board by people with grudges and
-// conditions. Each names a boss, and how the poster's author would like it dealt with: quickly, politely, or by Tuesday.
+// Wanted posters (QUESTS-3, `docs/notes/quests-design.md` section 6): bounties pinned to the board by people who have
+// lost something. Each names a boss, and says why it must be brought down in just that way.
 // Eleven entries, one of them a two-part chain (the Bone Captain, on Normal and then on Hard). Pure data.
 
 import type { QuestDef } from '../questData';
@@ -109,7 +109,7 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
       'Take no bow, no gun, no wizard, nobody who strikes from far off. Go close, and look at her feet. It is the only way. Tobin Lark, once of the Crag Archers.',
     ],
     going: 'A man stands by the board all day, telling anyone who will stop: "Her feet. Only look at her feet."',
-    done: ['Tobin Lark: They are out. All eight. They were very stiff, and they wanted to know who had won. I told them that I had shut my eyes. Hanne said, "I wish that I had thought of it." I have carried this for six years. It was part of her bow hand. She says that she does not need it.'],
+    done: ['Tobin Lark: They are out. All eight. They were very stiff, and they wanted to know who had won. I told them that I had shut my eyes. Hanne said, "I wish that I had thought of it." I have carried this for six years. It broke off her bow hand as she woke. She laughed, and told me who should have it.'],
     goal: {
       kind: 'bossDown',
       n: 1,
@@ -129,11 +129,11 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
     text: 'Within a day: fell the Ogre Shaman King and the Horned Ogre',
     steps: ['Fell the Shaman King', 'Fell the Horned Ogre'],
     offer: [
-      'WANTED: the OGRE SHAMAN KING and the HORNED OGRE. They are kin, and they share one heart between them. The shaman saw to that. We killed the horned one in the spring, and by the next evening the other had raised him up.',
-      'Both must fall within one day. We lost twenty men learning that. It should be some use to somebody. The bridge-wardens.',
+      'WANTED: the OGRE SHAMAN KING and the HORNED OGRE. They share one heart between them. We killed the horned one in the spring, and by the next evening the other had raised him up.',
+      'Both must fall within one day. We lost twenty men learning that. The bridge-wardens.',
     ],
     going: 'There are two drawings, and a single line drawn between them, from chest to chest.',
-    done: ["The bridge-wardens: We sat up all that night with torches, on both sides of the river, watching. Neither of them moved. When the sun rose somebody started to sing, and it went along the bank. These are the twenty's books. They would want them used."],
+    done: ["The bridge-wardens: We sat up all that night with torches, on both sides of the river, watching. Neither of them moved. When the sun rose somebody started to sing, and it went along the bank. The twenty left these books in their packs, and their families have sent them on to you."],
     goal: { kind: 'bossDown', n: 1, army: 'ogres', boss: ['shamanKing'] },
     goals: [{ kind: 'bossDown', n: 1, army: 'ogres', boss: ['hornedOgre'] }],
     within: 1,
@@ -153,7 +153,7 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
       'He can finish a name in half a minute. After that you belong to him. Thirty seconds, no longer, and if he begins to say yours, cover your ears. The Hart and Lantern.',
     ],
     going: 'The poster has a page of a guest book pinned to it. Nine names have been burned out of the paper.',
-    done: ['The Hart and Lantern: They walked in at breakfast, all nine, and asked why we were crying. We have put them back in the book, in fresh ink. This is what he paid us with. It has gone cold. We thought that you should have it, because it was the price of them.'],
+    done: ['The Hart and Lantern: They walked in at breakfast, all nine, and asked why we were crying. We have put them back in the book, in fresh ink. This is what he paid us with. It has gone cold. It was the price of them, and none of us will have it under this roof.'],
     goal: { kind: 'bossDown', n: 1, boss: ['devilLeader'], tier: 1, quick: 30 },
     reward: { crowns: 130, keepsake: 'A coin of hell-gold, gone cold' },
     mood: 'grim',
@@ -204,14 +204,14 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
     length: 'long',
     text: 'Within 5 days: fell 3 bosses on Elite, none of them with a hero falling',
     offer: [
-      'This is not a poster. It is a plank from the gate of Harrowgate, and the names of three companies are cut in it. Each of them brought down three of the Elite lords in five days, and lost nobody.',
+      'This is not a poster. It is a plank from the gate of Stannergate, and the names of three companies are cut in it. Each of them brought down three of the Elite lords in five days, and lost nobody.',
       'Those three companies held this land for a whole generation. They are all dead now. We leave a space at the bottom. We do not like it to be empty. The Carpenters.',
     ],
     going: 'The space at the bottom has been planed smooth. There is a lamp beside it.',
     done: ['The Carpenters: We cut you in this morning. The wood is hard, and it took the three of us. There were a good many people who had come to watch, and when it was finished somebody read out all four, from the top. It sounded as it should.'],
     goal: { kind: 'bossDown', n: 3, tier: 2, flawless: true },
     within: 5,
-    reward: { crowns: 220, keepsake: "Your company's name, cut in the plank from Harrowgate" },
+    reward: { crowns: 220, keepsake: "Your company's name, cut in the plank from Stannergate" },
     mood: 'heroic',
   },
 ];

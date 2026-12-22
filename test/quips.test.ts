@@ -13,7 +13,7 @@ import { addUnit, startBattle, type Battle, type BattleEvent } from '../src/sim/
 import { KITS, tryCast, ULT_LEVEL } from '../src/sim/abilities';
 import { gradeBoost } from '../src/sim/run';
 import {
-  closeCalls, GAP_MS, KIND_MAX, LOW_HP, pickPair, QuipBox, SCENE_MAX, ultimatesCast,
+  closeCalls, GAP_MS, KIND_MAX, LOW_HP, pickPair, QuipBox, quipHold, SCENE_MAX, ultimatesCast,
 } from '../src/render/quipRules';
 import { DEFAULTS, parseSettings } from '../src/settings';
 
@@ -102,6 +102,16 @@ const talker = (enabled = () => true) => {
   }
   throw new Error('no seed talks');
 };
+
+test('a bubble stays long enough to read its line, and is gone before the next may come', () => {
+  let longest = 0;
+  for (const d of Object.values(HERO_QUIPS)) for (const lines of Object.values(d)) for (const t of lines) {
+    const words = t.split(/\s+/).length;
+    assert.ok(quipHold(t) >= words * 260, t);
+    longest = Math.max(longest, quipHold(t));
+  }
+  assert.ok(longest <= GAP_MS + 500, `${longest}`);
+});
 
 test('a quip is held back inside the gap and let through after it', () => {
   const b = talker();
