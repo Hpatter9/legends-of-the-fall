@@ -81,14 +81,13 @@ export const SPRITE_SIZE: Record<string, readonly [number, number]> = {
   thatch: [129, 118],
   wall: [93, 121],
   watchtower: [79, 134],
-  watchtower_grand: [79, 134],
   well: [50, 81],
   woodpile: [50, 54],
   workshop: [95, 110],
 };
 
 /** The pictures only a building card shows (the three room buildings' own paintings, not in the yard's looks: `lookPicture` in src/castle.ts). */
-export const CARD_SPRITES: readonly string[] = ['smithy', 'watchtower_grand', 'hall_of_legends'];
+export const CARD_SPRITES: readonly string[] = ['smithy', 'hall_of_legends'];
 
 /** One picture in a look: its centre across and where its bottom edge sits, from the building's plot (y down, 0 = the foot line). */
 export interface Part {

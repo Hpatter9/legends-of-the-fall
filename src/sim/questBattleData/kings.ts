@@ -141,7 +141,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
   },
   {
     id: 'kbWitchWinter',
-    title: 'The Annotated Winter',
+    title: 'Winter, Annotated',
     blurb: 'The wood\'s oldest spirit comes to close the Frost Witch\'s book for good.',
     land: 'forest',
     like: { army: 'wildwood', wave: 14 },
@@ -153,7 +153,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       { foes: ['forestBoss3', 'groveSatyr1', 'groveSatyr2', 'groveSatyr3', 'groveSatyr1'], boss: 'final' },
     ],
     before: () =>
-      story('kbWitchWinter', 'The Annotated Winter', 'forest', { witch: WITCH(), lead: lead(236), reader: foe('forestBoss3', 420, 1.3, { name: 'The Last Reader', hidden: true }) }, [
+      story('kbWitchWinter', 'Winter, Annotated', 'forest', { witch: WITCH(), lead: lead(236), reader: foe('forestBoss3', 420, 1.3, { name: 'The Last Reader', hidden: true }) }, [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The heart of the Wildwood', lines: [say('witch', 'The oldest spirit in the wood has read everything I ever wrote. It has come to close the book.')] },
         { cam: wide(420, 205), ...shoot('low', 'reader', 'pushIn', 'smash'), acts: [{ who: 'reader', enter: 420, from: 'right' }], cue: 'eliteSting', title: card('The Last Reader', 'Who Closes Every Book'), lines: [say('reader', 'The end. Turn the page.', 'shout')] },
       ]),
@@ -213,7 +213,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
   },
   {
     id: 'kbRoseCentre',
-    title: 'A Rose by Any Other Name',
+    title: 'Any Other Name',
     blurb: 'At the Labyrinth\'s heart, its champion keeps the Rose Duchess, and the tea has gone cold.',
     land: 'temple',
     like: { army: 'labyrinth', wave: 14 },
@@ -225,7 +225,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       { foes: ['minotaurChampion', 'mazeMino1', 'mazeGorgon1', 'mazeMino2'], boss: 'final' },
     ],
     before: () =>
-      story('kbRoseCentre', 'A Rose by Any Other Name', 'temple', { rose: ROSE(), lead: lead(236), host: foe('minotaurChampion', 420, 1.3, { name: 'The Host', hidden: true }) }, [
+      story('kbRoseCentre', 'Any Other Name', 'temple', { rose: ROSE(), lead: lead(236), host: foe('minotaurChampion', 420, 1.3, { name: 'The Host', hidden: true }) }, [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The centre of the Labyrinth', lines: [say('rose', 'You came. How lovely. My host has been ever so attentive, and he will not let me leave.')] },
         { cam: wide(420, 205), ...shoot('low', 'host', 'pushIn', 'smash'), acts: [{ who: 'host', enter: 420, from: 'right' }], cue: 'eliteSting', title: card('The Host', 'Who Never Lets a Guest Leave'), lines: [say('host', 'More tea?', 'shout')] },
       ]),

@@ -211,3 +211,14 @@ offline update merge thumb store-ready` (243 tests, all passing); `node tools/fi
 (all four checks) and `--only-update` on main's build (failing, as above); the guided start by touch at 393x852, 360x780 and 412x915 on
 the fixed build (every mark's card clear of its ring and its target, every drag landing first time); the hand-played saves and the walk
 above. The full test suite was not run.
+
+## Two things the owner asked for after 0.795.0
+
+- **The draw's page.** The button that leaves it stands lowest, where the camp's tabs were, and "Send 1 raven" above it. Tapping it through
+  showed why ravens went by themselves: a hero's arrival closed as the finger went *down*, and that tap's click then fell on whatever lay
+  under the scene, "Send 1 raven" among it. The arrival closes on its own click now. Checked at 393x852: a tap on the arrival right over
+  the raven button leaves three ravens as three and shows the results; a tap where the tabs were leaves the page and sends nothing.
+- **Sound and Settings under a guided mark.** Both answer (`ALWAYS_OPEN` in `firstStepsRules.ts`) and stand out of the dim; the mark
+  stays, and is there again when Settings is closed; every other button under it is still shut. Checked at 393x852 and 412x915.
+
+Samples: `docs/samples/first-win/`.

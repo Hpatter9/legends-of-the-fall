@@ -869,3 +869,17 @@ None needed (no test pinned a changed string).
   hero in today's roster.
 - `docs/notes/quest-possible.md` holds the old paper texts in its table (a generated snapshot); not regenerated.
 - No `docs/notes/<topic>.md` written: left for the pass's own note.
+
+## Rhian and Zenon (the owner's names)
+
+Two heroes were called by a name that did not match their painting. The Wanderer, painted as a woman, was Rhys and is now **Rhian** (she);
+the Warlock, painted as a man, was Zofia and is now **Zenon** (he). Every line of theirs and about them follows: their kits, talents,
+ultimates, awakened passive, codex stories, scenes, raven letters, quests, the quest battle The Audit, the tavern, and
+`docs/lines/new-lines.json`. Rhian is a Welsh name and Zenon a Polish one as well as a Greek one, so both keep their heritage.
+This settles questions 16 and 4 above ("Warlock: he or she?").
+
+What did not change: the kinds (`wanderer`, `warlock`) and the quests' ids (`zofiaSmallPrint`, `zofiaAudit`, `zofiaSecondAudit`), as saves
+hold them. `lines-before.json` and `gemini-lines.json` are records and keep the old names. `test/fix-words-heroes.test.ts` holds the
+pronouns, and fails on either old name anywhere in the source or the new lines.
+
+"Sir Aldric" was an older name for Kwame, the Knight: his boot lace in Duchess's list is now Kwame's.

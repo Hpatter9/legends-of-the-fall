@@ -63,6 +63,8 @@ export interface CoachScreen {
   gateCall?: GateFeature;
   /** FIRST-HOUR-3: a new save's camp waits for the Sanctum and its first summon (`sanctumFirst`): the War Room and the Daily wait too. */
   sanctumFirst?: boolean;
+  /** FIRST-WIN: today's Daily is the fight the camp points a newcomer to (`firstWinStep`). */
+  dailyNext?: boolean;
   /** FIRST-HOUR-2: the features still shut (`shutFeatures`: CASTLE-GATES opens them by building); a step that needs one waits. */
   shut?: readonly GateFeature[];
 }
@@ -379,14 +381,15 @@ export const STEPS: readonly CoachStep[] = [
     line: 'Choose your battle on the war table: tap an army\'s camp for its tiers and what it is weak to. The quest board waits by the keep.',
     target: 'battle',
     loose: true,
-    due: (s) => onBattleTab(s) && !s.sanctumFirst,
+    // (FIRST-WIN: after the Daily's mark, on a day the Daily is the fight a newcomer can win)
+    due: (s) => onBattleTab(s) && !s.sanctumFirst && !s.dailyNext,
     doneOn: ['tap'],
   },
   {
     id: 'campDaily',
     part: 'camp',
     title: 'The Daily',
-    line: 'A new battle every day, the same for every player. Try it whenever you like.',
+    line: 'A new battle every day: ten waves and a boss, the same for every player. The war table\'s armies can wait while your band grows.',
     target: 'daily',
     next: true,
     loose: true,
@@ -394,6 +397,10 @@ export const STEPS: readonly CoachStep[] = [
     doneOn: ['tap'],
   },
 ];
+
+/** What answers under any mark, whatever it lights: the sound and Settings (a new player could not quiet the game in its first minute
+ *  without skipping the tutorial). The mark stays where it is, and waits behind Settings while that is open. */
+export const ALWAYS_OPEN = ['#mute', '#gear', '#hmGear'] as const;
 
 /** The run's steps that must be done in order (the guided run is over when all are done, or the run ends). */
 export const RUN_ORDER: readonly string[] = STEPS.filter((s) => s.part === 'run' && !s.loose).map((s) => s.id);

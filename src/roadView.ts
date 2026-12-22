@@ -13,6 +13,7 @@ import { toolHook } from './toolHooks';
 import { heroTitle } from './sim/heroNames';
 import { pbUrl } from './paintedButton';
 import signpostUrl from './art/castle/signpost.png';
+import { play } from './render/sound';
 
 /** The ways onto the road, each with its painted picture (no glyph stands in for an icon): the warband waiting, a waystone (the road's
  *  signpost, a stand-in until its painting lands), the beginning. */
@@ -94,8 +95,12 @@ export function showWaystones(pays: readonly WaystonePay[], done: () => void): O
     title: pays.length > 1 ? `${pays.length} waystones passed` : `Waystone ${last.n} passed`,
     eyebrow: ROAD_NAME,
     sub: `Your run is saved at each: start again from stage ${waystoneStage(last.n) + 1} any time`,
-    onClose: done,
+    onClose: () => {
+      play('coinClaim');
+      done();
+    },
   });
+  play('setChime3');
   menu.root.classList.add('roadStoneCard');
   // (LONG-ROAD-ART: the moment the stone is reached, the owner's painting over what it paid)
   const scene = roadPicture('waystone-arrival', HAVE);

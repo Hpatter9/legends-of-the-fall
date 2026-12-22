@@ -210,7 +210,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     title: 'The Long Table',
     giver: 'gwen',
     needs: { kind: 'armies', n: 3 },
-    text: 'Set off the Holy Order\'s combo (Kwame, Karim, Selam, Linnea and Rhys together)',
+    text: 'Set off the Holy Order\'s combo (Kwame, Karim, Selam, Linnea and Rhian together)',
     offer: [
       'There was a night, years back, when five of the keep\'s best sat at my long table and sang the old hymn and the candles all lit by themselves.',
       'Your lot could do it. I know who: the knight, the paladin, the cleric, the priestess and that brewer. Get them in step on the field, and I\'ll set the table.',
@@ -236,7 +236,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'twosCompany',
-    title: "Two's Company, Three's a Siege",
+    title: "Three's a Siege",
     giver: 'gwen',
     needs: { kind: 'armies', n: 3 },
     text: 'Win a boss wave with three heroes or fewer on the field',
@@ -262,7 +262,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'theLastLight',
-    title: 'The Last Light in the Window',
+    title: 'A Light in the Window',
     giver: 'gwen',
     needs: { kind: 'tier', tier: 1 },
     text: 'Win a boss wave on Elite or harder',

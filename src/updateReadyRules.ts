@@ -24,3 +24,8 @@ export const updateDue = (l: UpdateLook): boolean => l.ready && !l.shown && l.ho
 
 /** A worker taking charge is a new version only when one was in charge before it. */
 export const isNewVersion = (hadController: boolean): boolean => hadController;
+
+/** QUICK-UPDATES: how often the page asks a waiting version to take over (ms). */
+export const ASK_EVERY_MS = 10000;
+/** Whether the page may ask it now: on the home screen, no fight on, and not asked a moment ago. */
+export const takeOverDue = (s: { home: boolean; fighting: boolean; sinceAsked: number }): boolean => s.home && !s.fighting && s.sinceAsked >= ASK_EVERY_MS;

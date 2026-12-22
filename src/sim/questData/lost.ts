@@ -105,12 +105,12 @@ export const LOST_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'lostHungerDen',
-    title: 'The Old Hunger, III: The Den Beneath the Snow',
+    title: 'The Old Hunger, III: The Den in the Snow',
     giver: 'lost',
     hero: 'werewolf',
     needs: { kind: 'all', of: [LV30, { kind: 'army', army: 'beasts' }] },
     after: 'lostHungerWood',
-    text: 'Win the quest battle The Den Beneath the Snow (Vuk must fight)',
+    text: 'Win the quest battle The Den in the Snow (Vuk must fight)',
     offer: [
       'There is a grandmother under the snow. She is the oldest of us, and she wrote it. She will not give it to anyone who runs. I do not run. I do, rather, make a lot of noise on the way in.',
       'Come along. Bring the nice sword. She likes to see what the pack has been eating.',

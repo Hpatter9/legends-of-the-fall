@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.801.0',
+    date: '2026-12-21',
+    title: 'Light updates',
+    notes: ['Updates are light from now on: only the files that changed are fetched, about 10 MB in place of the whole game, and never in the middle of a run.', 'Small buttons keep their place under your finger, and an effect tapped in a fight opens its own words.', 'Every quest title fits its paper on the board, and the time to the next quest is easy to read.', 'Closing a hero\'s arrival no longer sends another raven, and Sound and Settings answer during the tutorial.', 'The music plays on while Settings is open in a fight, so its slider can be heard. A Boon you take is yours at once.'],
+  },
+  {
     version: '0.800.0',
     date: '2026-12-21',
     title: 'The shadow play',

@@ -69,7 +69,7 @@ export const KING_QUEST_DEFS: readonly QuestDef[] = [
     title: 'The Annotated Winter',
     ids: ['kqWitch1', 'kqWitch2', 'kqWitch3'],
     battles: ['kbWitchMargins', 'kbWitchFootnote', 'kbWitchWinter'],
-    names: ['Notes in the Margin', 'The Footnote', 'The Annotated Winter'],
+    names: ['Notes in the Margin', 'The Footnote', 'Winter, Annotated'],
     offers: [
       ['You have been through the Wildwood. So have I, with a pencil. I made a few corrections. The wood objects.', 'Stand between me and its rebuttal, would you? I have a chapter to finish.'],
       ['A grove spirit I cited without asking has come to the swamp to object. Loudly. In the third person.', 'Persuade it, in whatever way your keep persuades things.'],
@@ -91,7 +91,7 @@ export const KING_QUEST_DEFS: readonly QuestDef[] = [
     title: 'A Rose by Any Other Name',
     ids: ['kqRose1', 'kqRose2', 'kqRose3'],
     battles: ['kbRoseInvitation', 'kbRoseThorns', 'kbRoseCentre'],
-    names: ['An Invitation', 'The Thorned Hall', 'A Rose by Any Other Name'],
+    names: ['An Invitation', 'The Thorned Hall', 'Any Other Name'],
     offers: [
       ['A letter, sealed in red wax, smelling faintly of roses: "I am at the centre of the Labyrinth, taking tea. Do fetch me."', '"You have been through it once. You know the way. Mostly."'],
       ['"The gardener of the stone roses is cross with me. I may have looked at her roses. They may have looked back."', '"Do not look her in the eye. I always do. It is my one flaw."'],

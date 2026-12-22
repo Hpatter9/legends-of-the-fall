@@ -1,7 +1,7 @@
 // FIX-FIRST-HOUR (docs/notes/fix-first-hour.md): does the game play with no connection? The owner plays on planes, so every file the page
 // fetches by URL must be in the service worker's list (`FILES`, written into out/web/sw.js by build.mjs).
 //
-//   npm run web && node tools/fix-first-hour/offline.mjs [--static] [--no-offline] [--update | --only-update]      (ROOT=out/web, OUT=out/fix-first-hour)
+//   npm run web && node tools/fix-first-hour/offline.mjs [--static] [--no-offline | --only-offline] [--update | --only-update]      (ROOT=out/web, OUT=out/fix-first-hour)
 //
 // Four checks, each failing the tool (exit 1) with the files named:
 //   1. the list: every file the build wrote for the page is in FILES, and every file in FILES was written (`--static` stops here; the
@@ -16,6 +16,7 @@
 //   4. `--update`: a new version arrives while a run is on (the server swapped to a second build under another version's name): the page
 //      on show keeps playing, nothing it asks for fails, the run is still in the save, and the next start is the new version, offline too.
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { chromiumPath } from '../lib/browser.mjs';
@@ -71,6 +72,9 @@ async function main() {
   page.on('response', (r) => { if (r.status() >= 400) rec.bad.push(`${rec.where}: answered ${r.status()}: ${r.url().replace(base, '')}`); });
 
   /* ---------------------------------------------------------------- 2. the tour, online */
+  // (`--only-offline`: the page opened once online, no tour, then the third check alone: the two tours can then run side by side)
+  if (args.includes('--only-offline')) await page.goto(base, { timeout: 180000 });
+  else {
   console.log('2. the tour, online');
   await tour(page, rec, base, { fresh: true });
   const outside = [...rec.asked].filter(([p]) => !listed.has(p) && p !== 'sw.js' && p !== 'index.html').map(([p, where]) => `${p}   (first asked: ${where})`);
@@ -79,24 +83,15 @@ async function main() {
   fail('requests that went wrong online', rec.bad.splice(0));
   fail('page errors online', rec.errors.splice(0));
   writeFileSync(`${OUT}/asked.json`, JSON.stringify(Object.fromEntries(rec.asked), null, 1));
+  }
 
   if (!args.includes('--no-offline')) {
     /* -------------------------------------------------------------- 3. the tour, offline */
     // (the worker keeps the whole game once told the page is installed: wait for its cache to hold every file)
-    const kept = await page.evaluate(async (n) => {
-      const reg = await navigator.serviceWorker.ready;
-      reg.active?.postMessage({ kind: 'installed' });
-      let have = 0;
-      for (let i = 0; i < 600; i++) {
-        have = 0;
-        for (const k of await caches.keys()) if (k !== 'legends-installed') have += (await (await caches.open(k)).keys()).length;
-        if (have >= n) break;
-        await new Promise((ok) => setTimeout(ok, 1000));
-      }
-      return have;
-    }, listed.size);
-    console.log(`3. the tour, offline: the worker holds ${kept} of ${listed.size} files`);
-    if (kept < listed.size) fail('the worker did not keep the whole game', [`${kept} of ${listed.size}`]);
+    const whole = different(listed);
+    const kept = await keptAll(page, whole);
+    console.log(`3. the tour, offline: the worker holds ${kept} of the game's ${whole} different files (${listed.size} names)`);
+    if (kept < whole) fail('the worker did not keep the whole game', [`${kept} of ${whole}`]);
     await new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); });
     rec.asked.clear();
     await tour(page, rec, base, { fresh: true, offline: true });
@@ -157,7 +152,7 @@ const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 
 function richSave() {
   const save = {
     seed: 7, crowns: 90000, stones: 40, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0,
-    castle: { treasury: 3, barracks: 3, armoury: 3, mageTower: 3, stable: 3, library: 3, sanctum: 1, heroHall: 1, shrine: 1, reliquary: 1, chapel: 1, watchtower: 1 },
+    castle: { treasury: 3, barracks: 3, armoury: 3, mageTower: 3, stable: 3, library: 3, sanctum: 1, heroHall: 1, shrine: 1, reliquary: 1, chapel: 1 },
     shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, xpAt(32)])), bestStage: 30, daily: {}, bosses: [], achievements: [],
     armies: Object.fromEntries(ARMIES.map((a) => [a, { met: { 0: 7, 1: 3 }, best: 15 }])), armySeen: ARMIES, stash: [],
     eidolons: { bound: EIDOLONS, chosen: 'askel', confirmed: true, horn: 1000 },
@@ -381,18 +376,21 @@ async function drag(page, [x0, y0], [x1, y1], steps = 14) {
 /* ------------------------------------------------------------------ 4. a new version, mid-run */
 
 /** The whole game in the worker's cache (the page told it is installed): how many files it holds once it has them all, or after ten minutes. */
-const keptAll = (page, n, cache = null) => page.evaluate(async ([n, cache]) => {
+const keptAll = (page, n) => page.evaluate(async (n) => {
   const reg = await navigator.serviceWorker.ready;
   reg.active?.postMessage({ kind: 'installed' });
   let have = 0;
   for (let i = 0; i < 600; i++) {
     have = 0;
-    for (const k of await caches.keys()) if (k !== 'legends-installed' && (!cache || k === cache)) have += (await (await caches.open(k)).keys()).length;
+    for (const k of await caches.keys()) if (!['legends-installed', 'legends-meta', 'legends-extra'].includes(k)) have += (await (await caches.open(k)).keys()).length;
     if (have >= n) break;
     await new Promise((ok) => setTimeout(ok, 1000));
   }
   return have;
-}, [n, cache]);
+}, n);
+const hashOf = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 16);
+/** How many different files the game is made of (QUICK-UPDATES: two names with one content are kept once). */
+const different = (listed) => new Set([...listed].map((f) => hashOf(readFileSync(`${ROOT}/${f === '.' ? 'index.html' : f}`)))).size;
 
 /** The next version, made of this one: another cache name, and every picture the build names by its contents (`name-HASH.webp`) under a
  *  new name, as if each had been painted again; game.js asks for the new names, and the server no longer has the old ones. */
@@ -401,8 +399,14 @@ function nextVersion(listed) {
   const renamed = (f) => f.replace(/-([A-Z0-9]{8})(\.\w+)$/, (_, h, ext) => `-Z${h.slice(0, 7)}${ext}`);
   const to = new Map(hashed.map((f) => [f.split('/').pop(), renamed(f).split('/').pop()]));
   const swap = (text) => text.replace(/[\w.-]+-[A-Z0-9]{8}\.\w+/g, (m) => to.get(m) ?? m);
-  const sw = swap(readFileSync(`${ROOT}/sw.js`, 'utf8')).replace(/const CACHE = '([^']*)'/, (_, v) => `const CACHE = '${v}-next'`);
-  return { sw, game: swap(readFileSync(`${ROOT}/game.js`, 'utf8')), gone: new Set(hashed), back: new Map(hashed.map((f) => [renamed(f), f])), hashed, cache: /const CACHE = '([^']*)'/.exec(sw)[1] };
+  const game = swap(readFileSync(`${ROOT}/game.js`, 'utf8'));
+  // (QUICK-UPDATES: the worker's list carries each file's hash: the renamed pictures keep theirs, the code's is its new one)
+  const at = [...listed].indexOf('game.js');
+  const sw = swap(readFileSync(`${ROOT}/sw.js`, 'utf8'))
+    .replace(/const VERSION = "([^"]*)"/, (_, v) => `const VERSION = "${v}-next"`)
+    .replace(/const HASHES = '([0-9a-f]*)'/, (_, h) => `const HASHES = '${h.slice(0, at * 16)}${hashOf(Buffer.from(game))}${h.slice((at + 1) * 16)}'`)
+    .replace(/const CACHE = '([^']*)'/, (_, v) => `const CACHE = '${v}-next'`);
+  return { sw, game, gone: new Set(hashed), back: new Map(hashed.map((f) => [renamed(f), f])), hashed };
 }
 
 async function update(base, listed, fail) {
@@ -428,8 +432,8 @@ async function update(base, listed, fail) {
   await page.evaluate((save) => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.')) localStorage.removeItem(k); localStorage.setItem('legends.meta', JSON.stringify(save)); localStorage.setItem('lotf-tips-off', '1'); }, richSave());
   await page.goto(base, { timeout: 180000 });
   await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 });
-  const kept = await keptAll(page, listed.size);
-  console.log(`   the version before: the worker holds ${kept} of ${listed.size} files`);
+  const kept = await keptAll(page, different(listed));
+  console.log(`   the version before: the worker holds ${kept} of the game's ${different(listed)} different files`);
   // (a run begun and a wave fought, so the save holds a run under way)
   const begin = (army, stage) => page.evaluate(([army, stage, party]) => {
     const g = window.__game;
@@ -453,16 +457,35 @@ async function update(base, listed, fail) {
   const next = nextVersion(listed);
   server.state.next = next;
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-  const took = await page.evaluate(async (cache) => { for (let i = 0; i < 900; i++) { if ((await caches.keys()).includes(cache) && navigator.serviceWorker.controller && (await navigator.serviceWorker.getRegistration()).active?.state === 'activated' && !(await navigator.serviceWorker.getRegistration()).installing && !(await navigator.serviceWorker.getRegistration()).waiting) return true; await new Promise((ok) => setTimeout(ok, 1000)); } return false; }, next.cache);
-  if (!took) fail('the new version', ['its worker did not take over within fifteen minutes']);
-  const caches2 = await page.evaluate(() => caches.keys());
-  console.log(`   the new version's worker has taken over; caches now: ${caches2.join(', ')}`);
-  // (the page of the version before plays on: armies and lands it has not shown yet, whose pictures the server no longer has)
-  where = 'playing on under the new worker';
+  /** Wait for the new version's worker to come to `state`; the state it is in then. */
+  const comes = (state, ms) => page.evaluate(async ([state, ms]) => {
+    const t0 = Date.now();
+    const at = async () => { const r = await navigator.serviceWorker.getRegistration(); return r.installing ? 'installing' : r.waiting ? 'waiting' : window.__wasWaiting ? 'in charge' : 'no new version seen'; };
+    let now = await at();
+    while (now !== state && Date.now() - t0 < ms) { await new Promise((ok) => setTimeout(ok, 250)); now = await at(); }
+    if (now === 'waiting') window.__wasWaiting = true;
+    return now;
+  }, [state, ms]);
+  const sample = () => page.evaluate(async (files) => { const out = []; for (const f of files) await fetch(f).then(async (r) => { await r.arrayBuffer(); if (!r.ok) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`)); return out; }, next.hashed.filter((_, i) => i % 9 === 0));
+  // (QUICK-UPDATES: installed whole, it waits while the run is played, on the version the run was begun on)
+  const came = await comes('waiting', 300000);
+  if (came !== 'waiting') fail('the new version', [`expected it installed and waiting, it is ${came}`]);
+  where = 'playing on with the new version waiting';
   for (const [army, stage] of [['undead', 2], ['infernal', 8], ['yokai', 15]]) { await begin(army, stage); await wait(1200); await fightOn(9000); }
-  const lostOld = await page.evaluate(async (files) => { const out = []; for (const f of files) await fetch(f).then((r) => { if (!r.ok) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`)); return out; }, next.hashed.filter((_, i) => i % 9 === 0));
-  fail('pictures of the version before that its page, still on show, could no longer get', lostOld);
-  fail('requests that went wrong for the page on show after the new version took over', bad.splice(0));
+  const still = await comes('waiting', 0);
+  console.log(`   the new version is installed; three more fights on, it is ${still}`);
+  if (still !== 'waiting') fail('the new version', [`it did not wait for the run: ${still}`]);
+  fail('pictures of the version before its page could not get while playing', await sample());
+  // (home: the page asks, and it takes over; the old page is still the one on show)
+  await begin('orcs', before.wave);
+  await wait(1500);
+  await page.evaluate(() => document.getElementById('homeBtn')?.click());
+  where = 'the new version taking over, at the home screen';
+  const over = await comes('in charge', 90000);
+  console.log(`   at the home screen it is ${over}`);
+  if (over !== 'in charge') fail('the new version', [`it did not take over at the home screen: ${over}`]);
+  fail('pictures of the version before that its page, still on show, could no longer get', await sample());
+  fail('requests that went wrong for the page on show', bad.splice(0));
   // (the run: still in the save, and there to continue at the next start, which is the new version)
   await begin('orcs', before.wave);
   await wait(1500);
@@ -486,7 +509,9 @@ async function update(base, listed, fail) {
   await wait(7000);
   const caches3 = await page.evaluate(() => caches.keys());
   console.log(`   caches after the next start: ${caches3.join(', ')}`);
-  if (caches3.some((k) => k !== next.cache && k !== 'legends-installed')) fail('the version before', [`its cache was not cleared once the new version's page was the only one open: ${caches3.join(', ')}`]);
+  const left = await page.evaluate(async () => (await caches.has('legends-store') ? (await (await caches.open('legends-store')).keys()).length : -1));
+  console.log(`   files held after the next start: ${left} (the game is ${different(listed)} different files)`);
+  if (caches3.some((k) => /^legends-\d/.test(k) && !k.endsWith('-next')) || (left >= 0 && left !== different(listed))) fail('the version before', [`what only it needed was not cleared once the new version's page was the only one open: ${caches3.join(', ')}; ${left} files held`]);
   fail('requests that went wrong at the next start, offline', bad.splice(0));
   fail('page errors through the update', errors.splice(0));
   await ctx.close();

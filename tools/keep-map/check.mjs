@@ -21,10 +21,11 @@ import { chromiumPath } from '../lib/browser.mjs';
 
 const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : 'docs/samples/keep-map-2';
 mkdirSync(out, { recursive: true });
+const root = process.argv.includes('--root') ? process.argv[process.argv.indexOf('--root') + 1] : 'out/web';
 const port = Number(process.env.PORT || 8761);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', opus: 'audio/ogg', json: 'application/json', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 const server = createServer((q, r) => {
-  const file = `out/web/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
+  const file = `${root}/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
   if (!existsSync(file)) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'content-type': types[file.split('.').pop()] || 'application/octet-stream' });
   r.end(readFileSync(file));
@@ -33,7 +34,9 @@ const server = createServer((q, r) => {
 const party = ['knight', 'cleric', 'wizard', 'archer', 'samurai'];
 const heroes = [...party, 'paladin', 'druid', 'barbarian', 'ranger', 'warlock', 'illusionist', 'gunslinger', 'mercenary', 'buccaneer', 'lancer', 'reaper', 'sage', 'priestess', 'dragoon', 'peasant'];
 /** An old save: a built castle, the builders at work, and no map at all (as every save from before KEEP-MAP). */
+// (keepFilm: every stage of the keep's film already seen, so no film waits in front of the card this looks for)
 const oldSave = {
+  keepFilm: 5,
   seed: 7, crowns: 6000, stones: 25, unlocked: heroes, party, starter: { packs: [], pick: 0 },
   castle: { treasury: 3, barracks: 4, armoury: 2, mageTower: 1, stable: 0, library: 2, chapel: 2 }, chapel: true,
   works: { id: 'stable', level: 1, doneAt: Date.now() + 4 * 60_000 },
@@ -239,7 +242,7 @@ try {
         r.list.all = seen.size;
       }
       const pick = list.rows.find((x) => !x.off).id;
-      const own = await page.evaluate((id) => ({ chapel: 'N1', library: 'NW1', treasury: 'NE1', armoury: 'SW1', barracks: 'SE1', mageTower: 'N2', watchtower: 'NE2', stable: 'SE2', smithy: 'SW2', hall: 'NW2' })[id], pick);
+      const own = await page.evaluate((id) => ({ chapel: 'N1', library: 'NW1', treasury: 'NE1', armoury: 'SW1', barracks: 'SE1', mageTower: 'N2', stable: 'SE2', hall: 'NW2' })[id], pick);
       await page.locator(`#castleBuild [data-site="${pick}"]`).click();
       await page.waitForSelector('#castleCard', { timeout: 5000 });
       assert.equal(await page.locator('#castleCard [data-plot]').getAttribute('data-plot'), free, 'the card says it will stand on the tapped plot');

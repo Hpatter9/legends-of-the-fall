@@ -92,8 +92,10 @@ test("the build list (once a plot's card) offers every building not yet raised, 
   assert.ok(!offer.includes('treasury'));
   // (KEPT-RELICS 4: no Smithy with the gear gone)
   assert.ok(!offer.includes('smithy'));
+  // (WATCHTOWER-GONE: nor a Watchtower)
+  assert.ok(!offer.includes('watchtower'));
   // (CASTLE-GATES: the Eidolon Shrine among them)
-  assert.equal(offer.length, 9);
+  assert.equal(offer.length, 8);
   assert.ok(offer.includes('shrine'));
 });
 
@@ -102,9 +104,9 @@ test('KEEP-MAP 3: a building shows one look a level, and the keep six stages by 
   assert.deepEqual([0, 1, 2, 3, 9].map((l) => lookOf(l, 3)), [0, 0, 1, 2, 2]);
   for (const id of MAP_SITES) assert.equal(lookOf(siteTop(id), siteTop(id)), siteTop(id) - 1);
   const most = MAP_SITES.reduce((n, id) => n + siteTop(id), 0);
-  assert.equal(most, 47, 'forty-seven looks in all, one a level (the Smithy\'s three went with the gear, KEPT-RELICS 5; the Eidolon Shrine\'s one came with CASTLE-GATES)');
+  assert.equal(most, 44, 'forty-four looks in all, one a level (the Smithy\'s three went with the gear, KEPT-RELICS 5, and the Watchtower\'s three after them, WATCHTOWER-GONE; the Eidolon Shrine\'s one came with CASTLE-GATES)');
   assert.equal(castleTopRank(), most);
-  assert.deepEqual([0, 7, 8, 15, 16, 23, 24, 31, 32, 39, 40, 46, 47].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
+  assert.deepEqual([0, 7, 8, 14, 15, 21, 22, 29, 30, 36, 37, 43, 44].map((r) => keepLookOf(r, most)), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5]);
 });
 
 test('KEPT-RELICS 5: a castle built to its top reaches the keep\'s top stage, the Smithy counted nowhere', () => {
@@ -118,6 +120,7 @@ test('KEPT-RELICS 5: a castle built to its top reaches the keep\'s top stage, th
   assert.equal(keepLookOf(castleRank(m), castleTopRank()), KEEP_STAGES - 1);
   // (an old Smithy's levels add nothing)
   m.castle.smithy = 3;
+  m.castle.watchtower = 3;
   assert.equal(castleRank(m), castleTopRank());
 });
 
@@ -144,7 +147,10 @@ test('the wall moves out side by side, and holds the keep and every building', (
   assert.equal(maps.length, 243);
   for (const k of maps) {
     const r = wallRings(k);
-    for (const s of SIDES) assert.equal(r[s], k.plots[outerOf(s)] ? 2 : k.plots[innerOf(s)] ? 1 : 0);
+    // (WATCHTOWER-GONE: with every building raised one plot is left over, and the wall is out all the way round it: a finished castle has no gap)
+    const whole = MAP_SITES.every((id) => Object.values(k.plots).includes(id));
+    if (whole) assert.deepEqual(Object.values(r), [2, 2, 2, 2, 2, 2]);
+    else for (const s of SIDES) assert.equal(r[s], k.plots[outerOf(s)] ? 2 : k.plots[innerOf(s)] ? 1 : 0);
     assert.equal(r.S, Math.min(r.SE, r.SW));
     const poly = wallPolygon(r);
     for (const p of PLOT_IDS) {
@@ -154,7 +160,7 @@ test('the wall moves out side by side, and holds the keep and every building', (
     }
     for (const c of [[KEEP_BOX.x, KEEP_BOX.y], [KEEP_BOX.x + KEEP_BOX.w, KEEP_BOX.y + KEEP_BOX.h]] as Pt[]) assert.ok(inPoly(c, poly));
     // (an open plot that is still empty lies outside: building on it is what pushes the wall out)
-    for (const p of PLOT_IDS) if (!k.plots[p] && plotOpen(k, p)) {
+    for (const p of PLOT_IDS) if (!whole && !k.plots[p] && plotOpen(k, p)) {
       const b = plotBox(p);
       assert.ok(!inPoly([b.x + b.w / 2, b.y + b.h / 2], poly), `${p} empty and outside`);
     }

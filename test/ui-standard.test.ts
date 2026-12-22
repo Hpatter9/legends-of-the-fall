@@ -185,14 +185,14 @@ test('the standard has a bottom drawer, its veil is light, and a ware at the sta
 
 test('March orders: a plain march with nothing open gives no orders; the picks become the run orders', () => {
   const m = newMeta(7);
-  const plain = defaultPicks(m, 'orcs');
+  const plain = defaultPicks(m);
   assert.equal(plain.chosen, 'plain');
   assert.equal(ordersOf(plain, 99), undefined, 'nothing open: a plain march');
   assert.equal(marchLine(plain), 'Plain march');
   // (a Cursed march carries the run's own curse, from its seed)
   assert.deepEqual(ordersOf({ chosen: 'cursed' }, 1234), { mod: 'cursed', curse: curseFor(1234) });
-  // (the Vigil, the road and the spare go with the march)
-  assert.deepEqual(ordersOf({ chosen: 'scouted', vigil: 'swift', road: 'snow', spare: 'meteor' }, 5), { mod: 'scouted', vigil: 'swift', route: 'snow', spare: 'meteor' });
+  // (the Vigil and the spare go with the march)
+  assert.deepEqual(ordersOf({ chosen: 'forced', vigil: 'swift', spare: 'meteor' }, 5), { mod: 'forced', vigil: 'swift', spare: 'meteor' });
 });
 
 test('a note in a menu keeps the room its words need, however full the card', () => {
@@ -217,4 +217,13 @@ test("the wave's result card and the run's recap are dressed: the classes they d
 test("the Castle header's one-line rule does not reach the Credits page's lists", () => {
   const css = readFileSync('src/castleRemake.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/([^{}]*\.crSub[^{}]*)\{([^}]*)\}/g)) if (/nowrap/.test(m[2])) for (const sel of m[1].split(',')) if (/\.crSub/.test(sel)) assert.match(sel, /\.crHead\s/, `"${sel.trim()}" is the header's alone`);
+});
+
+// (FIX-UI: the general rule for a pressed button gave every one the same padding, so a small button grew as it was pressed: the last chip of
+// a full row wrapped to the next line under the finger, and the tap was lost)
+test('a pressed button keeps its size: the general pressed rules move and shade it, and never resize it', () => {
+  const css = [...readdirSync('src').filter((f) => f.endsWith('.css')), 'index.html'].map((f) => readFileSync(join('src', f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/(?:^|[}\n,])\s*(button:active(?::not\(:disabled\))?)\s*(?:,[^{}]*)?\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 4, `the general pressed rules are found (${rules.length})`);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /(?:^|[;\s])(padding|margin|border-width|font-size|min-height|height|width|letter-spacing)[\w-]*\s*:/, `"${sel}" resizes a pressed button`);
 });
