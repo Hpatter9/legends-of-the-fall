@@ -11,13 +11,13 @@ FILMS = {
         # (nothing: he hangs there)
         (3.02, 'cineWhoosh-1', 1.2, 0.9), (3.06, 'windGust-1', 1.0, 1.2),
         (3.45, 'bossImpact-1', 1.8, 0.45), (3.45, 'cineHit-1', 1.5, 0.5), (3.45, 'ultImpact-1', 1.4, 0.6), (3.46, 'thunder-1', 1.2, 0.55), (3.47, 'earthRumble-1', 1.6, 0.6), (3.5, 'fireBoom-1', 1.0, 0.5), (3.6, 'wallBreak-1', 0.8, 0.7), (3.7, 'holyChime-1', 0.9, 0.6), (3.95, 'fireWhoosh-1', 1.0, 0.5), (4.1, 'holyChime-2', 0.8, 0.8)]),
-    'gormcall-a': (4.85, [('solemn.opus', 12.0, 0.95, 1.95, 0.55, 0.3, 0.06)], [
+    'gormcall-a': (5.0, [('solemn.opus', 12.0, 0.95, 1.95, 0.55, 0.3, 0.06)], [
         (0.0, 'windGust-2', 0.35, 0.7), *[(0.06 + 0.115 * i, 'coin-1' if i % 3 == 0 else 'block-1', 0.16 + 0.02 * i, 0.55 + 0.03 * i) for i in range(8)], (0.55, 'earthRumble-1', 0.8, 0.5), (0.9, 'runeSlide-1', 0.8, 0.5),
         (0.98, 'earthRumble-2', 1.4, 0.55), (1.0, 'wallBreak-1', 0.8, 0.55), (1.2, 'rustle-1', 0.7, 0.6), (1.32, 'wallBreak-2', 0.6, 0.6), (1.52, 'bossSkill-1', 0.8, 0.4), (1.74, 'bossImpact-1', 0.8, 0.5), (2.02, 'slam-1', 0.9, 0.45), (2.05, 'runeSlide-2', 0.9, 0.42), (2.3, 'cineWhoosh-1', 0.8, 0.4), (2.4, 'gateHit-1', 0.6, 0.45), (2.80, 'slam-2', 1.1, 0.42), (2.80, 'gateHit-2', 0.8, 0.4),
         # (nothing: it stays up there)
         (3.22, 'cineWhoosh-2', 1.3, 0.7), (3.24, 'windGust-1', 1.0, 0.6),
-        (3.47, 'bossImpact-1', 2.0, 0.40), (3.47, 'cineHit-1', 1.6, 0.45), (3.48, 'ultImpact-1', 1.4, 0.5), (3.48, 'earthRumble-1', 1.8, 0.5), (3.5, 'thunder-2', 1.2, 0.5), *[(3.53 + 0.105 * i, 'slam-' + str(1 + i % 2), 1.15, 0.62 - 0.02 * i) for i in range(8)], *[(3.57 + 0.105 * i, 'block-' + str(1 + i % 3), 0.8, 0.5) for i in range(8)], (4.2, 'gateHit-1', 0.8, 0.5),
-        # (the last of them)
-        (4.46, 'gateHit-1', 1.5, 0.42), (4.46, 'bossImpact-1', 1.1, 0.42), (4.47, 'slam-1', 1.2, 0.45), (4.55, 'rustle-2', 0.35, 0.5)]),
+        (3.47, 'bossImpact-1', 2.0, 0.40), (3.47, 'cineHit-1', 1.6, 0.45), (3.48, 'ultImpact-1', 1.4, 0.5), (3.48, 'earthRumble-1', 1.8, 0.5), (3.5, 'thunder-2', 1.2, 0.5), *[(3.52 + 0.062 * i, ('slam-1', 'wallBreak-1', 'slam-2', 'gateHit-1', 'wallBreak-2')[i % 5], 0.62 + 0.10 * (i % 3), 0.50 + 0.05 * (i % 4)) for i in range(12)], (3.6, 'crackle-1', 0.6, 0.6), (4.0, 'fireWhoosh-1', 0.5, 0.45),
+        # (the last of them, over his eyes; then the crack)
+        (4.36, 'slam-1', 1.4, 0.42), (4.36, 'bossImpact-1', 1.0, 0.42), (4.50, 'frostCrack-1', 1.3, 0.6), (4.56, 'frostCrack-2', 1.1, 0.5), (4.62, 'fireBoom-1', 1.3, 0.5), (4.62, 'cineHit-1', 1.3, 0.5), (4.64, 'thunder-1', 1.2, 0.5), (4.66, 'fireWhoosh-2', 1.2, 0.5)]),
 }
 HUSH = {'gormcall-a': [(2.98, 3.20)], 'aurelancall-a': [(2.60, 2.84)], 'aurelancall-b': [(2.46, 3.0), (3.30, 3.44)]}
