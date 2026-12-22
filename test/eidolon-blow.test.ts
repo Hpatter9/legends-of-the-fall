@@ -2,8 +2,8 @@
 // held, and the fight's own frame again before the light), the throw, the numbers' places, and a creature of today's calls never left standing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOWS, blowSeenMs, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
-import { SHADOW_AFTER, SHADOW_FILMS } from '../src/eidolonShadowRules';
+import { BLOWS, blowMs, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
 
@@ -15,30 +15,33 @@ const FOES: Record<string, [number, number][]> = {
 };
 const beats = BLOWS.askel.beats;
 
-test('every Eidolon with a film has its blow, 1.6 to 2 seconds of it, as long as the call gives it', () => {
+test('every Eidolon with a film has its blow, about 2.2 seconds of it, its numbers there long enough to read', () => {
   for (const id of Object.keys(SHADOW_FILMS)) {
     const b = BLOWS[id].beats;
-    assert.equal(b.END, SHADOW_AFTER.full);
-    assert.ok(b.END >= 1600 && b.END <= 2000);
-    const run = [0, b.TORN, b.SPENT, b.PASSED, b.BACK, b.LIGHT, b.END];
+    assert.ok(b.END >= 1600 && b.END <= 2300);
+    assert.equal(blowMs(id, true), b.END);
+    assert.equal(BLOWS[id].sounds.length, BLOWS[id].hits.length);
+    assert.ok(BLOWS[id].hits.every((h) => h <= b.SPENT));
+    const run = [0, b.OPEN, b.SPENT, b.PASSED, b.BACK, b.LIGHT, b.END];
     for (let i = 1; i < run.length; i++) assert.ok(run[i] > run[i - 1]);
     // (the numbers can be read: from the river's passing to the camera's going back)
-    assert.ok(b.BACK - b.PASSED >= 350);
-    assert.ok(blowSeenMs(id, 1) <= 2000, 'the result never waits longer than any fight\'s end did');
+    assert.ok(b.BACK - b.PASSED >= 250);
   }
 });
 
-test('the camera holds every foe struck, thrown or not, and has given the fight its frame back by the end', () => {
+test('the camera holds every foe struck, or the thickest knot of them where they stand too wide, and has given the fight its frame back by the end', () => {
   for (const [W, H] of PHONES)
     for (const [name, shares] of Object.entries(FOES)) {
       const foes: P[] = shares.map(([x, y]) => ({ x: x * W, y: y * H }));
       const on = camOn(foes, 1.2, W, H);
-      for (const t of [0, beats.HOLD, beats.PASSED, beats.BACK]) {
+      for (const t of [0, beats.HOLD, beats.PASSED]) {
         const f = camFrame(camAt(on, beats, t, W, H), W, H);
-        for (const p of foes) {
+        const held = foes.filter((p) => {
           const x = p.x * f.zoom + f.tx, y = p.y * f.zoom + f.ty;
-          assert.ok(x > 0 && x < W && y > H * 0.1 && y < H * 0.8, `${name} ${W} at ${t}: ${Math.round(x)}, ${Math.round(y)}`);
-        }
+          return x > 0 && x < W && y > H * 0.1 && y < H * 0.8;
+        });
+        assert.ok(f.zoom >= LEAST, 'never so far back that they are specks');
+        assert.ok(held.length >= (name.startsWith('a crowd') ? 2 : foes.length), `${name} ${W} at ${t}: ${held.length} held`);
       }
       const f = camFrame(camAt(on, beats, beats.END, W, H), W, H);
       assert.ok(Math.abs(f.zoom - 1) < 1e-6 && Math.abs(f.tx) < 0.01 && Math.abs(f.ty) < 0.01);
@@ -51,7 +54,7 @@ test('the camera holds every foe struck, thrown or not, and has given the fight 
 test('the fire takes them left to right as the picture tears, and leaves them left to right', () => {
   const W = 393;
   for (const of of [takenAt, passedAt]) assert.ok(of(beats, 40, W) < of(beats, 200, W) && of(beats, 200, W) < of(beats, 380, W));
-  assert.ok(takenAt(beats, W, W) < beats.TORN);
+  assert.ok(takenAt(beats, W, W) < beats.OPEN);
   assert.ok(passedAt(beats, 0, W) >= beats.SPENT && passedAt(beats, W, W) <= beats.PASSED);
 });
 

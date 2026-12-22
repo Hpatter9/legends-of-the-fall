@@ -674,7 +674,7 @@ export class Fx {
             if (frames) this.particles.spawn({ frames, art: 'spell:poison', x: to.x, y: to.y - to.tall * 0.45, scale: 0.9, life: 300, alpha: 0.65 });
           }
           if (!(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         if (e.src === 'dot') {
@@ -684,7 +684,7 @@ export class Fx {
           else if (e.ail === 'poison') this.particles.spawn({ frames: PACK['poison-puff'], x: to.x, y: to.y - to.tall * 0.45, scale: 0.7, life: 300, alpha: 0.8 });
           else if (e.ail !== 'shock') this.anim(burn ? fire : impact, to.x, to.y - to.tall * 0.45, burn ? 0.7 : 0.6, 60);
           this.number(e.dmg, to.x, to.y - to.tall - 10, false, target.side === 'hero', false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         // (EMIT-POINTS: the weapon's stroke, as the blow lands: with the spark, on the strike frame, where the weapon is)
@@ -777,7 +777,7 @@ export class Fx {
         } else if (isCrit) {
           this.microThud(to.x, to.y, 1.0, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
         }
-        if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+        if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
         if (e.heavy && e.src === 'blow') {
           // (a crit, or a blow from height: a gold burst; a big one, a third of the target's health or more, also blinks the screen)
           if (!cut) {

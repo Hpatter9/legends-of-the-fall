@@ -4,42 +4,57 @@
 // returns. Each Eidolon's numbers are a `BlowSpec`; the camera, the throw, the numbers' places and the dark are worked out here. Pure: no DOM,
 // no Pixi, so the tests read it. `render/blowView.ts` draws it.
 
+import type { Cue } from './render/soundRules';
+
 export interface P {
   x: number;
   y: number;
 }
 
-/** When it all happens, ms from the strike in full (a short call plays the same quicker). */
+/** When it all happens, ms from the strike in full (a short call plays the same quicker: `SHORT_PACE`). */
 export interface BlowBeats {
-  /** The film's last picture has torn away: the river alone is left. */
-  TORN: number;
-  /** The held beat, the foes in the air: when, and how long (real ms, inside the blow's own length). */
+  /** The film's last picture has gone: torn away, or fallen in slabs. */
+  OPEN: number;
+  /** A held beat: when, and how long. */
   HOLD: number;
   HOLD_MS: number;
-  /** The river's root leaves the left edge, and its end has gone off the right. */
+  /** The element spent: it begins to go, and has gone. For fire the river's root and its end; for ice the blocks burst at the first, and their pieces
+   *  have fallen by the second. */
   SPENT: number;
   PASSED: number;
   /** The camera goes back to the fight's own frame. */
   BACK: number;
   /** The light and the HUD come back. */
   LIGHT: number;
-  /** The fight runs again (`SHADOW_AFTER.full`). */
+  /** The fight runs again. */
   END: number;
 }
 export interface BlowSpec {
+  /** What it is drawn as (`render/blowView.ts`: one file an element). */
+  element: 'fire' | 'ice';
   beats: BlowBeats;
-  /** The river: how tall it is on the screen (a share of its height) and how far over the foes' feet its middle runs (tiles' heights). */
+  /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
+  hits: readonly number[];
+  /** Fire: the river, how tall it is on the screen (a share of its height) and how far over the foes' feet its middle runs. */
   tall: number;
   over: number;
   /** How far a foe is thrown, and how high (px of the screen). */
   out: number;
   up: number;
+  /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`). */
+  ground: 'scorch' | 'ice';
+  /** The sounds of each hit, and how loud: kept under full together, for the film's own roar is still dying as the first lands. */
+  sounds: readonly (readonly { cue: Cue; gain: number }[])[];
 }
 export const BLOWS: Readonly<Record<string, BlowSpec>> = {
-  askel: { beats: { TORN: 300, HOLD: 300, HOLD_MS: 110, SPENT: 560, PASSED: 860, BACK: 1230, LIGHT: 1250, END: 1700 }, tall: 0.3, over: 0.7, out: 58, up: 62 },
+  askel: { element: 'fire', beats: { OPEN: 320, HOLD: 330, HOLD_MS: 170, SPENT: 820, PASSED: 1160, BACK: 1720, LIGHT: 1740, END: 2200 }, hits: [0], tall: 0.3, over: 0.7, out: 62, up: 66, ground: 'scorch', sounds: [[{ cue: 'fireBoom', gain: 0.7 }, { cue: 'ultImpact', gain: 0.6 }]] },
+  // (the slabs fall; a held breath, nothing moving; the cracks run; every block bursts at once, and the second hit is that)
+  nivra: { element: 'ice', beats: { OPEN: 520, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1500, BACK: 1780, LIGHT: 1800, END: 2240 }, hits: [0, 1080], tall: 0, over: 0.7, out: 46, up: 40, ground: 'ice', sounds: [[{ cue: 'frostShatter', gain: 0.8 }], [{ cue: 'frostShatter', gain: 1 }, { cue: 'ultImpact', gain: 0.7 }]] },
 };
-/** How long the page's result waits for a blow that ended the fight to be seen (ms after the fight's end): its whole length. */
-export const blowSeenMs = (id: string, pace: number): number => Math.round((BLOWS[id]?.beats.END ?? 0) * pace);
+/** The short call's blow: the same, this much of the time. */
+export const SHORT_PACE = 0.7;
+/** How long the board has for the blow before the fight runs again (ms). */
+export const blowMs = (id: string, full: boolean): number => Math.round((BLOWS[id]?.beats.END ?? 1500) * (full ? 1 : SHORT_PACE));
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const seg = (t: number, a: number, b: number): number => (b <= a ? (t >= a ? 1 : 0) : clamp((t - a) / (b - a)));
@@ -65,14 +80,37 @@ export interface Cam {
 /** A camera as a scale and a shift of the whole picture. */
 export const camFrame = (c: Cam, W: number, H: number): { zoom: number; tx: number; ty: number } => ({ zoom: c.zoom, tx: W * c.ax - c.x * c.zoom, ty: H * c.ay - c.y * c.zoom });
 
-/** The camera on the foes struck (their feet, page px, and a tile's scale `k`): all of them held with room to be thrown, as close as that allows. */
+/** The closest the camera comes, and what it will not go under for the sake of holding everyone: past that it holds the thickest knot of them, and the
+ *  rest are struck at the picture's edges (their numbers shown all the same). */
+export const CLOSEST = 2.3;
+export const LEAST = 1.32;
+/** The camera on the foes struck (their feet, page px, and a tile's scale `k`): as close as holding all of them allows, or the thickest knot of them. */
 export function camOn(foes: readonly P[], k: number, W: number, H: number): Cam {
   if (!foes.length) return { x: W / 2, y: H * 0.42, zoom: 1, ax: 0.5, ay: 0.42 };
-  const xs = foes.map((p) => p.x), ys = foes.map((p) => p.y);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const zoom = clamp(Math.min((W * 0.84) / (x1 - x0 + 84 * k), (H * 0.46) / (y1 - y0 + 96 * k)), 0.7, 2.1);
+  const box = (ps: readonly P[]) => {
+    const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  };
+  const fit = (b: ReturnType<typeof box>) => Math.min((W * 0.92) / (b.x1 - b.x0 + 50 * k), (H * 0.5) / (b.y1 - b.y0 + 76 * k));
+  let b = box(foes);
+  if (fit(b) < LEAST) {
+    // (the most of them that stand in one picture at the least closeness: those round each in turn; a tie to the tighter knot)
+    let best: P[] = [foes[0]], tight = Infinity;
+    for (const c of foes) {
+      const near = [...foes].sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y));
+      const held: P[] = [];
+      for (const p of near) if (fit(box([...held, p])) >= LEAST) held.push(p);
+      const h = box(held);
+      const size = h.x1 - h.x0 + h.y1 - h.y0;
+      if (held.length > best.length || (held.length === best.length && size < tight)) {
+        best = held;
+        tight = size;
+      }
+    }
+    b = box(best);
+  }
   // (a little left of the middle: they are thrown to the right; a little low, for the numbers over them)
-  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 18 * k, zoom, ax: 0.44, ay: 0.46 };
+  return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 - 18 * k, zoom: clamp(fit(b), LEAST, CLOSEST), ax: 0.46, ay: 0.47 };
 }
 /** Where it looks at `t`: already there at the cut, drawn slowly closer, and back to the fight's own frame before the light is. */
 export function camAt(on: Cam, b: BlowBeats, t: number, W: number, H: number): Cam {
@@ -85,7 +123,7 @@ export function camAt(on: Cam, b: BlowBeats, t: number, W: number, H: number): C
 export const darkAt = (b: BlowBeats, t: number): number => 1 - easeInOut(seg(t, b.LIGHT, b.END));
 
 /** When the river takes each foe (ms): as the tear reaches it, from the left; and when it has left it. */
-export const takenAt = (b: BlowBeats, sx: number, W: number): number => b.TORN * (0.13 + 0.57 * clamp(sx / W));
+export const takenAt = (b: BlowBeats, sx: number, W: number): number => b.OPEN * (0.13 + 0.57 * clamp(sx / W));
 export const passedAt = (b: BlowBeats, sx: number, W: number): number => lerp(b.SPENT, b.PASSED, clamp(sx / W));
 
 /** A foe `ms` after it was taken: `x` and `lift` shares of the spec's throw, `rot` radians. One felled lies where it was thrown; one left standing

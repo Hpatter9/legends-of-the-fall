@@ -424,7 +424,7 @@ body.eidScene > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfN
 body.eidAway > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidAway #panel > :is(.ehFight, #spellFan) { opacity: 0 !important; }
 /* ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): the attack as a film over the whole page, cut to and from the board */
 .ecLayer > .ecFilm { inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-.ecLayer.shadow :is(.ecName, .ecSay, .ecBars) { display: none; }
+.ecLayer.shadow :is(.ecName, .ecSay, .ecBars, .ecFlash) { display: none; }
 .ecLayer.shadow:is([data-stage='sprite'], [data-stage='build']) .ecSkip { opacity: 1; }
 /* (EIDOLON-RESTAGE: dark from the horn on, straight into the film; the blow after it has a dark of its own) */
 .ecLayer.shadow .ecDim { background: #090403; opacity: 0.9; transition: none; }
