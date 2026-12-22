@@ -80,7 +80,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
       'We are not looking for singers. We are looking for whoever it is that people follow back on to their feet. Your holy ones, your wardens, those who tend the rest: let them lead the field in eight fights, and we will know who to ask. The Choirmaster.',
     ],
     going: 'The list of the choir hangs beside the notice. Somebody has begun to write new names under the old ones, and crossed none of them out.',
-    done: ["The Choirmaster: They came last night, straight from the field, and stood among us. They did not know the words. It did not matter. A man named Lovell heard it from the road, a wolf's head on his shoulders, and came in and took the low part. He asks if he may sing with your company too."],
+    done: ["The Choirmaster: They came last night, straight from the field, and stood among us. They did not know the words. It did not matter. A wolf named Lovell heard it from the road, with a lute on his back, and came in and took the low part. He asks if he may sing with your company too."],
     goal: { kind: 'mvp', n: 3, by: { traits: ['holy', 'warden', 'support'] } },
     reward: { crowns: 200, shards: { kind: 'wolfBard', n: 3 } },
     mood: 'sad',

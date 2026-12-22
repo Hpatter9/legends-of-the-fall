@@ -66,8 +66,8 @@ export const DUCHESS_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'spell', id: 'wolves' }] },
     text: 'The king casts Call the Wolves 3 times',
     offer: [
-      'Duchess was a kid when wolves took the rest of her herd. When the king calls the pack she shakes from her horns to her hooves, and still she will not leave the gate.',
-      'Call the Wolves often, says the old shepherd, fifteen times or so. Let her see what it is that they go after, and what they let alone.',
+      'The herd scatters when the king calls the wolves. Duchess does not. She walks out and stands between the pack and the kids, by herself, and she will not leave the gate until it has gone.',
+      'Call the Wolves often, says the old shepherd, fifteen times or so. Let her see what it is that they go after, and what they let alone. Then she might rest.',
     ],
     going: 'The pack passed within a yard of Duchess today. She did not run. She has never run.',
     done: [

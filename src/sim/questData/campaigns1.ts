@@ -650,7 +650,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'golems' },
     text: 'Clear the Golem Forge on Hard with no hero falling',
     offer: [
-      'The Forge Titan was poured last, from the deepest part of our hall. The strongest voices are in it, and its furnace gives breath to all the rest.',
+      'The Forge Titan is the first thing that the old forge ever made. The deepest part of our hall went into its furnace, with the strongest voices, and that furnace gives breath to all the rest.',
       'Clear the whole Golem Forge on Hard, first wave to last, and let nobody fall. My people have had enough company down there.',
     ],
     going: 'The furnace glows on the underside of the clouds tonight. I have put on my forge apron. I do not know why. It seemed right.',

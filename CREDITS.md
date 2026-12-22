@@ -955,6 +955,12 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   lands. Its music is the game's own `camp` and `victory` (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and *Battle March*
   (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
   Cinzel Decorative. See `docs/notes/intro-shadow.md`.
+- **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`): in place of the Blender films of the same names. Drawn and lit by
+  the game's own code (`tools/eidolon-shadow/`): black paper cut from the game's own paintings and sheets (the Eidolon's own paintings and
+  motion strips, the Summoner, the Alpha Werewolf, the werewolves) before a wall of stained glass, its colours taken from the cutscene lands; what burns
+  in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and
+  *Battle March* (OpenGameArt.org), as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
+  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

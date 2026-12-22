@@ -54,6 +54,7 @@ import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
+import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
 import { RUN_EVENTS } from '../src/sim/events';
 
@@ -83,6 +84,9 @@ MOVE_EVEN.on = false;
 //  the skill (`ARCANA_SHARE`; the greedy player of `daily` wears one): off here. Both are held by their own test, `fix-paid-relics-2`.)
 BLOW_EVEN.on = false;
 ARCANA_SHARE.on = false;
+// (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
+// recorded; the rule has its own tests in `foes-tire.test.ts`.)
+FOES_TIRE.on = false;
 
 // (MERGE-TWO, the owner's change to merging, re-recorded the three scenarios that hire and merge: `army`, `daily` and `tower` (two of a kind merge,
 // by the greedy player's Auto merge, and the spire's foes grow faster); every other scenario's hash is the one recorded on main)

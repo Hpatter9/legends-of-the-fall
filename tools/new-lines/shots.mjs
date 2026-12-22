@@ -8,7 +8,7 @@ const lines = JSON.parse(readFileSync('docs/lines/new-lines.json', 'utf8'));
 const kindOf = (text) => {
   for (const [h, q] of Object.entries(lines.hero_quips)) for (const [k, v] of Object.entries(q)) if (v.includes(text)) return `${h}.${k}`;
   for (const [k, v] of Object.entries(lines.king)) if (v.includes(text)) return `king.${k}`;
-  if (lines.foe_grumbles.includes(text)) return 'foe grumble';
+  if (lines.foe_threats.includes(text)) return 'foe threat';
   for (const [t, ps] of Object.entries(lines.banter)) for (const p of ps) if (p.includes(text)) return `banter.${t}`;
   return '?';
 };
