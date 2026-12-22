@@ -27,6 +27,7 @@ import { settleClockBack } from './sim/clockBack';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
+import { ravensHelp } from './sim/unlock';
 import { SPAR, settleSparring, startSparring } from './sim/bonds';
 import { CALLINGS, PERKS, recall } from './sim/legacy';
 import { roomsStrip } from './castle';
@@ -71,7 +72,7 @@ import { Library } from './library';
 import { CampScene } from './camp';
 import { readyKinds } from './sim/rankUp';
 import type { ComebackGo } from './sim/comeback';
-import { announceArmy } from './armyShown';
+import { announceArmy, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
@@ -848,7 +849,7 @@ export class Home {
     void fresh;
     this.tabBtns.get('castle')!.classList.toggle('new', affordable || canBuildChapel(m));
     // (EIDOLON-CHAINS: the Summoner has a chain to tell, or one to bind)
-    this.tabBtns.get('recruit')!.classList.toggle('new', stonesOf(m) > 0 || summonerWaiting(m));
+    this.tabBtns.get('recruit')!.classList.toggle('new', (stonesOf(m) > 0 && ravensHelp(m)) || summonerWaiting(m));
     // (a rank earned, or an awakening paid for, waits for the player's tap on the Heroes tab; a quest waits at the tavern; Hester's
     // stall has new stock or a trader. BENCH-MARKS: the tab wears one mark at most, the most pressing one: `heroesTabMark`)
     const readyN = readyKinds(m, m.unlocked).length;
@@ -1051,7 +1052,7 @@ export class Home {
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
     const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
     if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
-    else if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    else if (!info && armyIsNext(progress) && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
     const gate = campGate(m);
     if (gate) {
@@ -1828,7 +1829,6 @@ export class Home {
     $('hmSub').hidden = true;
     // (CLOSE-SCREENS: the armies, codex or achievements page left is emptied (a codex entry's sheet with it))
     $('hmSubBody').replaceChildren();
-    $('hmSub').querySelector('.cxOverlay')?.remove();
     this.hooks.onScene?.();
   }
 }

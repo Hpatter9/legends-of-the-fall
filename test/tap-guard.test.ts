@@ -44,6 +44,27 @@ test('no tap before it, a tap long gone, or a redrawn list: the click passes', (
   assert.equal(isGhostClick(old, fresh, 10), false);
 });
 
+// FIX-RUNS: a finger down on a button's icon, its click aimed by the phone at the label beside it: siblings, neither inside the other, so
+// the rule read it as a ghost and the button did nothing (the middle of every tier pill on an army's page at 360 px wide).
+test('a click that lands in the very control the finger went down in is that tap\'s own, whichever of its parts it lands on', () => {
+  const kids = new Map<TapNode, TapNode[]>();
+  const node = (...children: TapNode[]): TapNode => {
+    const n: TapNode = { isConnected: true, contains: (o) => o === n || (kids.get(n) ?? []).some((c) => c.contains(o)) };
+    kids.set(n, children);
+    return n;
+  };
+  const icon = node();
+  const label = node();
+  node(icon, label);
+  // (what the page saw: siblings, soon after the finger lifted)
+  assert.equal(isGhostClick(icon, label, 15), true, 'by their places in the tree alone it reads as a ghost');
+  assert.equal(isGhostClick(icon, label, 15, true), false, 'in one control: the tap\'s own click');
+  assert.equal(isGhostClick(label, icon, 15, true), false);
+  // (and a click on another control is still a ghost)
+  const other = node();
+  assert.equal(isGhostClick(icon, other, 15, false), true);
+});
+
 // FIX-FINGERS (docs/notes/fix-fingers.md): a finger that skips on the glass is one tap, whatever button is under it.
 test('a finger that lands again at once on the same spot is the same tap bouncing; a double tap, or a tap elsewhere, is not', () => {
   const up = { x: 100, y: 200, t: 1000 };
@@ -62,7 +83,6 @@ test('a tap and its bounce make one click between them, in whatever order a busy
   class El {
     isConnected = true;
     closest() { return this; }
-    matches() { return true; }
     contains(o: unknown) { return o === this; }
     id = 'b';
     className = '';
@@ -115,25 +135,4 @@ test('a tap and its bounce make one click between them, in whatever order a busy
   assert.equal(count(() => (down(12000), up(12060), click(), click(1, 12900), click(1, 13800))), 3, 'a screen reader after a tap');
   assert.equal(count(() => (down(22800, 12), up(22815, 12), down(22830, 20), up(22845, 20), click(1, 22815, 20), click(1, 22845, 20))), 2, 'two thumbs, the first click moved to the second’s place');
   Object.assign(g, { Node: was.Node, HTMLElement: was.HTMLElement, Element: was.Element, document: was.document });
-});
-
-// FIX-RUNS: a finger down on a button's icon, its click aimed by the phone at the label beside it: siblings, neither inside the other, so
-// the rule read it as a ghost and the button did nothing (the middle of every tier pill on an army's page at 360 px wide).
-test('a click that lands in the very control the finger went down in is that tap\'s own, whichever of its parts it lands on', () => {
-  const kids = new Map<TapNode, TapNode[]>();
-  const node = (...children: TapNode[]): TapNode => {
-    const n: TapNode = { isConnected: true, contains: (o) => o === n || (kids.get(n) ?? []).some((c) => c.contains(o)) };
-    kids.set(n, children);
-    return n;
-  };
-  const icon = node();
-  const label = node();
-  node(icon, label);
-  // (what the page saw: siblings, soon after the finger lifted)
-  assert.equal(isGhostClick(icon, label, 15), true, 'by their places in the tree alone it reads as a ghost');
-  assert.equal(isGhostClick(icon, label, 15, true), false, 'in one control: the tap\'s own click');
-  assert.equal(isGhostClick(label, icon, 15, true), false);
-  // (and a click on another control is still a ghost)
-  const other = node();
-  assert.equal(isGhostClick(icon, other, 15, false), true);
 });

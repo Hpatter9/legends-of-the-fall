@@ -174,7 +174,7 @@ export async function play(p, opts = {}) {
       for (const w of await drawn(p)) {
         const key = w.replace(/\d+/g, 'N');
         // (a hero under a button: counted, by the wave, not flagged each time)
-        if (w.startsWith('COVERED')) { ((diary.covered ??= {})[w] ??= new Set()).add(s.stage); if (!diary.coveredShot) { diary.coveredShot = true; await shot('covered'); } continue; }
+        if (w.startsWith('COVERED')) { { const l = ((diary.covered ??= {})[w] ??= []); if (!l.includes(s.stage)) l.push(s.stage); } if (!diary.coveredShot) { diary.coveredShot = true; await shot('covered'); } continue; }
         if ((diary.drawnSeen ??= []).includes(key)) continue;
         diary.drawnSeen.push(key);
         note('drawn', w, { at: `${s.mode} stage ${s.stage} ${s.kind} t ${s.t}` });

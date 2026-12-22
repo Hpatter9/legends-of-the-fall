@@ -106,7 +106,7 @@ export class Gacha {
       const b = $(id) as HTMLButtonElement;
       const price = document.createElement('small');
       // (ART-SWEEP: the stones held with the painted summoning stone)
-      price.replaceChildren(sweepImg('stone'), ` ${stonesOf(m)} held`);
+      price.replaceChildren(sweepImg('stone'), ` ${stonesOf(m).toLocaleString('en-GB')} held`);
       b.replaceChildren(`Send ${ravens(stoneCost(n))}`, price);
       b.disabled = this.busy || stonesOf(m) < stoneCost(n);
     }

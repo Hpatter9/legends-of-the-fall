@@ -73,8 +73,11 @@ export interface EquipStats {
   skillLv?: number[];
   /** Ability score points from the talents' stat nodes (STATS batch 2; `statPower.ts` reads them). */
   scores?: Partial<Scores>;
+  /** FIX-PAID: how much of `atkSpeed` (after its cap) the hero's worn runes gave, so the fight can count a rune's faster blows evenly
+   *  (`BLOW_EVEN` in `battle.ts`). Unset with no rune that quickens blows. */
+  runeQuick?: number;
 }
-export type StatKey = Exclude<keyof EquipStats, 'abilities' | 'tal' | 'book' | 'skillLv' | 'scores'>;
+export type StatKey = Exclude<keyof EquipStats, 'abilities' | 'tal' | 'book' | 'skillLv' | 'scores' | 'runeQuick'>;
 export const STAT_KEYS: readonly StatKey[] = ['atk', 'hp', 'def', 'atkSpeed', 'moveSpeed', 'crit', 'range', 'dodge', 'charge', 'regen', 'resist', 'jump'];
 export const emptyStats = (): EquipStats => ({ hp: 0, atk: 0, def: 0, atkSpeed: 0, moveSpeed: 0, crit: 0, range: 0, dodge: 0, charge: 0, regen: 0, resist: 0, jump: 0, abilities: [] });
 

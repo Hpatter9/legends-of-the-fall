@@ -29,16 +29,16 @@ const note = (list: typeof eaten, e: MouseEvent, t: Node | null): void => {
   if (list.length > 400) list.shift();
 };
 
-/** The things a tap presses as one: a click anywhere in one of them is that control's, whichever of its parts it lands on. */
-const CONTROL = 'button, a, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]';
 /** The control a node is of (the thing a tap on it presses), or the node itself. */
-const controlOf = (n: EventTarget | null): Element | null => (n instanceof Element ? (n.closest(CONTROL) ?? n) : null);
+const controlOf = (n: EventTarget | null): Element | null => (n instanceof Element ? (n.closest('button, a, input, select, textarea, summary, [role="button"]') ?? n) : null);
+/** The things a tap presses as one: a click anywhere in one of them is that control's, whichever of its parts it lands on. */
+const PRESSED_AS_ONE = 'button, a[href], label, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]';
+const wholeOf = (n: Node | null): Element | null => (n instanceof Element ? n : n?.parentElement ?? null)?.closest(PRESSED_AS_ONE) ?? null;
 /** FIX-RUNS: whether the finger went down in, and the click landed in, the very same control (a button's icon and its label, say). */
-const sameControl = (a: EventTarget | null, b: EventTarget | null): boolean => {
-  const c = controlOf(a);
-  return !!c && c === controlOf(b) && c.matches(CONTROL);
+const sameControl = (a: Node | null, b: Node | null): boolean => {
+  const c = wholeOf(a);
+  return !!c && c === wholeOf(b);
 };
-
 /** Whether the control last tapped is still what a finger finds where it was tapped (not gone, nor under something its tap opened). */
 const stillThere = (l: Lift): boolean => {
   const at = document.elementFromPoint(l.x, l.y);

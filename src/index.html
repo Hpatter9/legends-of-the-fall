@@ -594,33 +594,6 @@
   #relics .relic.picked { border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
   #relics .hint { flex: 1 1 100%; font-size: 11px; color: var(--dim); }
   img.icon { width: 28px; height: 28px; image-rendering: pixelated; flex: none; }
-  #events { position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); background: rgb(var(--s0-rgb) / 0.7); overflow-y: auto; touch-action: pan-y; animation: fade 0.3s ease-out; }
-  #events[hidden] { display: none; }
-  .evcard { width: min(380px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--wood); border: 3px solid var(--edge); border-radius: 12px; box-shadow: 0 6px 24px rgb(var(--black-rgb) / 0.6); }
-  .evcard h2 { margin: 0; font-size: 20px; color: var(--gold); text-align: center; }
-  .evcard p { margin: 0; color: var(--dim); text-align: center; }
-  .evcard p.note { font-size: 12px; color: var(--ink); }
-  .evcard .gold { text-align: center; color: var(--gold); font-weight: bold; }
-  .evcard header { display: flex; align-items: center; gap: 10px; }
-  .evcard header h2 { flex: 1; text-align: left; }
-  .evcard .opt { display: flex; align-items: center; gap: 10px; text-align: left; font-weight: normal; }
-  .evcard .opt span { flex: 1; }
-  .evcard .opt b, .evcard .row b { display: block; }
-  .evcard .opt small, .evcard .row small { display: block; font-size: 11px; color: var(--dim); }
-  .evcard .opt em { font-style: normal; color: var(--gold); font-weight: bold; }
-  .evcard .opt em::after { content: ' gold'; font-size: 10px; }
-  .evcard .opt.curse { border-color: var(--red); }
-  .evcard .list { display: flex; flex-direction: column; gap: 4px; }
-  .evcard .row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; background: rgb(var(--black-rgb) / 0.3); border-radius: 6px; text-align: left; font-weight: normal; }
-  .evcard button.row { border: 2px solid var(--s7); }
-  .evcard .heroes { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
-  .evcard .pick { padding: 2px; line-height: 0; flex: none; }
-  .evcard .pick.on { border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
-  .evcard .pick canvas { width: 40px; height: 40px; image-rendering: pixelated; }
-  .evcard .slots { display: flex; gap: 6px; }
-  .evcard .slot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-weight: normal; min-height: 64px; }
-  .evcard .slot i { width: 28px; height: 28px; line-height: 28px; font-style: normal; color: var(--dim); border: 2px dashed var(--s7); border-radius: 6px; }
-  .evcard .slot small { font-size: 10px; color: var(--dim); }
 
   /* the settings page: over the home screen or the fight */
   #settings { position: fixed; inset: 0; z-index: 7; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); background: rgb(var(--s1-rgb) / 0.96); overflow-y: auto; touch-action: pan-y; }
@@ -750,14 +723,14 @@
   /* framed panels: a gold rim, a dark inner rim, parchment-dark wood, corner studs */
   :root { --panel-bg: linear-gradient(rgb(var(--e8-rgb) / 0.07), rgb(var(--black-rgb) / 0) 40%), linear-gradient(var(--s5), var(--s2));
     --frame: 0 0 0 2px var(--gold-lo), 0 0 0 4px var(--deep), inset 0 0 0 2px rgb(var(--e8-rgb) / 0.18), 0 8px 22px rgb(var(--black-rgb) / 0.65); }
-  .hmPanel, .hsheet, .evcard, #tip { background: var(--panel-bg); border: 2px solid var(--gold-hi); border-radius: 12px; outline: 0; box-shadow: var(--frame); }
+  .hmPanel, .hsheet, #tip { background: var(--panel-bg); border: 2px solid var(--gold-hi); border-radius: 12px; outline: 0; box-shadow: var(--frame); }
   .hmPanel { border-width: 2px; margin: 4px auto; max-width: 436px; }
   .hmNote, .toast { background: var(--panel-bg); border: 2px solid var(--gold-lo); box-shadow: 0 0 0 2px var(--deep), 0 4px 12px rgb(var(--black-rgb) / 0.6); font-family: var(--body); }
-  .hmPanel h2, .evcard h2, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2 { font-family: var(--display); font-weight: 900; color: var(--gold-hi); letter-spacing: 1px;
+  .hmPanel h2, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2 { font-family: var(--display); font-weight: 900; color: var(--gold-hi); letter-spacing: 1px;
     text-shadow: 0 2px 0 var(--black), 0 0 14px rgb(var(--e6-rgb) / 0.45); }
   #hmSub h2, #settings h2, #gacha h2, body #spellbook h2 { font-size: 22px; }
   /* a title with a ribbon: the screen titles sit on a swallow-tailed band */
-  .ribbon, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2, .evcard h2 { position: relative; }
+  .ribbon, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2 { position: relative; }
   #hmSub h2, #settings h2, #gacha h2, body #spellbook h2 { padding: 6px 18px 5px; flex: 0 1 auto; margin-right: auto; background: linear-gradient(var(--r2), var(--r0)); border-top: 2px solid var(--r4); border-bottom: 2px solid var(--s2);
     clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); filter: drop-shadow(0 2px 0 var(--black)); }
   #hmSub header, #settings header, #gacha header, body #spellbook header { padding-bottom: 8px; border-bottom: 2px solid var(--gold-lo); box-shadow: 0 2px 0 var(--deep); }
@@ -780,14 +753,14 @@
     box-shadow: inset 0 1px 0 rgb(var(--e8-rgb) / 0.14), 0 2px 4px rgb(var(--black-rgb) / 0.4); }
   .card.g2 { background: linear-gradient(var(--s6), rgb(var(--black-rgb) / 0.35)); } .card.g3 { background: linear-gradient(var(--s3), rgb(var(--black-rgb) / 0.35)); } .card.g4 { background: linear-gradient(var(--p1), rgb(var(--black-rgb) / 0.35)); }
   .card.chosen { box-shadow: 0 0 0 1px var(--gold-hi), 0 0 14px var(--ember); }
-  .card b, .spell b, .hcard b, .hrow b, .brow b, .setting b, .evcard .opt b { font-family: var(--body); font-weight: 700; }
+  .card b, .spell b, .hcard b, .hrow b, .brow b, .setting b { font-family: var(--body); font-weight: 700; }
   .card b { font-size: 12px; } .spell { font-size: 13px; } .spell em, #mana b, .card em { font-family: var(--pixel); font-size: 8px; }
   .spell.armed { border-color: var(--gold-hi); box-shadow: 0 0 0 1px var(--gold), 0 0 16px var(--ember); }
   #mana i { height: 12px; border: 2px solid var(--gold-lo); background: var(--s1); box-shadow: inset 0 2px 3px rgb(var(--black-rgb) / 0.7); }
   #mana i span { background: linear-gradient(var(--b5), var(--b2)); box-shadow: 0 0 8px rgb(var(--b4-rgb) / 0.7); }
   .trait { font-family: var(--body); font-size: 13px; border-color: var(--s8); }
   .trait.on { background: linear-gradient(var(--gold-hi), var(--e5)); box-shadow: 0 0 8px rgb(var(--e6-rgb) / 0.6); }
-  .hint, .hmCard small, .hstats small, .evcard .opt small { font-size: 12px; }
+  .hint, .hmCard small, .hstats small { font-size: 12px; }
   .hmCard { background: var(--panel-bg); border: 2px solid var(--gold-lo); box-shadow: 0 0 0 2px var(--deep), 0 3px 8px rgb(var(--black-rgb) / 0.6); }
   .hmCard b { font-family: var(--display); font-weight: 700; font-size: 12px; }
   .hmCard img, .round img, .chip img, .hmTab img { image-rendering: pixelated; }
@@ -814,7 +787,7 @@
   #bossCard b { font-weight: 900; }
 
   /* modals slide up, the pages ease in; the tip bubble gets the framed look */
-  .hsheet, .evcard { animation: slideUp 0.3s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .hsheet { animation: slideUp 0.3s cubic-bezier(0.2, 1.3, 0.4, 1); }
   #hmSub, #settings, #gacha, body #spellbook { animation: slideUp 0.28s ease-out; }
   @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } }
   #tip { border-color: var(--gold-hi); font-size: 16px; } #tip button { font-size: 14px; }

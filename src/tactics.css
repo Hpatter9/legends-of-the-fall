@@ -1,18 +1,28 @@
 /* The party's tactics (docs/notes/tactics.md, docs/notes/tactics-overview.md, `tacticsView.ts`): the fight's tactic button above the hero rows
-   and the word it shows, and the prep screen's Formation button and its sheet. */
-#tacticSheet { position: fixed; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; background: rgb(var(--s0-rgb) / 0.72); padding: 0 0 env(safe-area-inset-bottom, 0px); }
-#tacticSheet[hidden] { display: none; }
-#tacticSheet .tacCard { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 16px; background: var(--wood); border-top: 2px solid var(--gold); border-radius: 12px 12px 0 0; box-shadow: 0 -6px 18px #0008; }
-#tacticSheet h2 { margin: 0 0 2px; font-family: var(--display); font-size: 18px; color: var(--gold-hi); text-align: center; }
-#tacticSheet .tacClose { align-self: center; min-width: 120px; margin-top: 2px; }
-#tacticSheet h3 { margin: 6px 0 0; font-size: 14px; color: var(--gold-hi); }
-#tacticSheet .tacForms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-#tacticSheet .tacForm { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; padding: 7px 9px; min-width: 0; }
-#tacticSheet .tacForm b { font-size: 14px; }
-#tacticSheet .tacForm span { font-weight: normal; font-size: 12px; color: var(--dim); line-height: 1.2; }
-#tacticSheet .tacForm.on { border-color: var(--gold); background: linear-gradient(var(--e4), var(--e1)); }
-#tacticSheet .tacForm.on span { color: var(--ink); }
-#tacticSheet .tacAdvice { margin: -2px 0 2px; font-size: 13px; color: var(--dim); text-align: center; }
+   and the word it shows, and the prep screen's Formation button and its card. */
+/* (FIX-UI: the Formation card is a standard ornate menu, `ornateMenu.ts`, in the battle cards' material, `paintedBattlePopups.css`. Only
+   its own bits are here: the lines of advice centred, the shape this party cannot make in warning amber, and each shape's painted
+   medallion beside its name, its words running the row's full width below) */
+#tacticSheet .omBody { gap: 8px; }
+#tacticSheet .omBody > * { flex: none; }
+/* (at 360x780 the card fits without a scroll, as it did: the crest gives its room and the header closes up) */
+@media (max-height: 800px) {
+  #tacticSheet .omCrest { display: none; }
+  #tacticSheet .omHead { padding: 12px 18px 6px; }
+  #tacticSheet .omRule { margin-top: 6px; }
+  #tacticSheet .omBody, #tacticSheet .tacForms { gap: 6px; }
+}
+#tacticSheet .tacAdvice { margin: 0; font-size: 14px; line-height: 1.35; color: #c5c7b5; text-align: center; }
+#tacticSheet .tacAdvice.tacShort { color: #ffb15a; font-weight: bold; }
+#tacticSheet .tacForms { gap: 8px; }
+#tacticSheet .tacForm { position: relative; padding: 10px; min-height: 76px; }
+#tacticSheet .tacForm::before { content: ''; position: absolute; left: 8px; top: 8px; width: 32px; height: 32px; background: url(ui/buttons/formations.webp) center / contain no-repeat; }
+#tacticSheet .tacForm[data-form='wall']::before { background-image: url(ui/buttons/form-wall.webp); }
+#tacticSheet .tacForm[data-form='spear']::before { background-image: url(ui/buttons/form-wedge.webp); }
+#tacticSheet .tacForm[data-form='square']::before { background-image: url(ui/buttons/form-square.webp); }
+#tacticSheet .tacForm[data-form='skirmish']::before { background-image: url(ui/buttons/form-spread.webp); }
+#tacticSheet .tacForm b { display: flex; align-items: center; min-height: 32px; padding-left: 38px; font-size: 16px; color: #f0d6a6; }
+#tacticSheet .tacForm .omLine { font-size: 13px; line-height: 1.3; color: #d0c9b7; }
 /* (TACTIC-ORB, docs/notes/tactic-size.md; the owner: "tactic button should be the size of the auto buttons next to it"): the fight's
    tactic button is an orb of the Auto buttons' make: the tactic's painted medallion, round, with its name as the small label under it in
    the Auto buttons' lettering. Its size is not set here: it is in the Auto buttons' own rule (`paintedButtons.css`, where
@@ -41,6 +51,9 @@ body[data-phase='fight'] #tacticDock { display: block; }
 /* (the prep screen's Formation button: at the right of the board, under the top bar, once the formations are open) */
 #formBtn { position: fixed; z-index: 4; right: max(8px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 96px); min-width: 64px; min-height: 44px; padding: 4px 10px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; box-shadow: 0 2px 8px #0009; }
+/* (FIX-RUNS: the king's relic seal hangs in this corner in a deploy and a fight alike; with one up the button stands to its left. Before, it
+   lay over the seal, which could be neither seen nor tapped) */
+body.hasSeal #formBtn { right: calc(max(8px, env(safe-area-inset-right, 0px)) + 56px); }
 #formBtn[hidden] { display: none; }
 body:not([data-phase='deploy']) #formBtn { display: none; }
 #formBtn small { font-size: 10px; font-weight: normal; color: var(--gold-hi); }

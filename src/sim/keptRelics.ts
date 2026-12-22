@@ -159,7 +159,8 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'scribeInkwell':
       return `The king starts each fight with +${v('mana')} mana.`;
     case 'scoutLedger':
-      return `Heroes of a class the army is weak to deal +${pct(v('weak'))} more.`;
+      // (FIX-PAID: only an army run and the Long Road meet an army with a weakness, `Battle.foeArmy`; the card says so)
+      return `In army runs and on the Long Road: heroes of a class the army is weak to deal +${pct(v('weak'))} more.`;
     case 'mourningBell':
       return `A hero a life raises rises at ${pct(v('hp'))} health (not 50%).`;
     case 'runeLoupe':
@@ -179,7 +180,7 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'spellCrown':
       return `Each spell the king casts: every hero +${pct(v('atk'))} attack for 6 s, stacking 3 times.`;
     case 'weakCodex':
-      return `The army's weakness hits ×${v('weak')} (not ×1.3)${rank >= 3 ? '; its resistances are ignored' : ''}.`;
+      return `In army runs and on the Long Road: the army's weakness hits ×${v('weak')} (not ×1.3)${rank >= 3 ? '; its resistances are ignored' : ''}.`;
     case 'marrowChalice':
       return `A run starts with ${10 + v('lives')} lives (not 10); a hero a life raises rises after ${sec(v('ms'))} (not 5 s).`;
     case 'greatEmber':

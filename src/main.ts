@@ -122,7 +122,7 @@ import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
-import { offerFilm, playStory } from './storyFilm';
+import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
@@ -167,7 +167,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { boonPickNow, roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, endStage, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -236,7 +236,7 @@ import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
 import { showKingMoment } from './kingMoment';
 import { levelMoment } from './kingMomentRules';
-import { kingCover, kingShown } from './kingFieldRules';
+import { KING_FADE, kingCover, kingHides, kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -247,11 +247,11 @@ import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
 import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
-import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
+import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
 import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
-import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
+import { deployBox, deployClear, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
@@ -581,6 +581,8 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
+    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
+    if (fresh) warmIntro();
     const title = fresh ? fontsIn.then(() => titleBeat()) : null;
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
     if (title) await title;
@@ -2503,7 +2505,8 @@ class Game {
     // (EIDOLON-EPIC: the king on his disc steps out of an Eidolon's call: he fades as it begins and comes back once it is over, so nothing
     // of his stands in a strike's frame)
     {
-      const want = this.eid.playing ? 0 : 1;
+      // (FIX-RUNS: and he is seen through while he stands before a hero, or before the tile one is being set on: `kingHides`)
+      const want = this.eid.playing ? 0 : this.kingInTheWay() ? KING_FADE : 1;
       const r = this.kingField.root;
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
@@ -3235,6 +3238,8 @@ class Game {
     const L = colLeft();
     const r = measureSafe({ x0: L, y0: 0, x1: L + viewW(), y1: viewH() });
     this.safeTo = { x0: r.x0 - L, y0: r.y0, x1: r.x1 - L, y1: r.y1 };
+    // (FIX-RUNS: and everything that lies over a deploy's board, the small controls too, for its own framing: `deployClear`)
+    this.deployCovers = deployCoverBoxes().map((c) => ({ x0: c.x0 - L, y0: c.y0, x1: c.x1 - L, y1: c.y1 }));
     if (snap || reducedMotion()) this.safe = { x: this.safeTo.x0, y: this.safeTo.y0, w: this.safeTo.x1 - this.safeTo.x0, h: this.safeTo.y1 - this.safeTo.y0 };
   }
 
@@ -3401,7 +3406,37 @@ class Game {
     if (!box) return null;
     const { lo, hi } = this.camLimits();
     // (FIRST-FIVE: set down on the board, the rows comfortably inside, rather than centred on them with the void beyond the near edge)
-    return deployFit(deployView(box, this.safe.w, this.safe.h, this.scale, lo, hi), box, this.bbox, this.safe.w, this.safe.h, this.scale, lo);
+    const fit = deployFit(deployView(box, this.safe.w, this.safe.h, this.scale, lo, hi), box, this.bbox, this.safe.w, this.safe.h, this.scale, lo);
+    // (FIX-RUNS: and moved until nothing of the page lies over a placement tile or a hero on one, the king in sight where there is room:
+    // worked out once for each board and each layout of the page, not each frame)
+    const key = [fit.cx, fit.cy, fit.zoom, this.scale, lo, this.safe.x, this.safe.y, this.safe.w, this.safe.h, ...this.deployCovers.flatMap((c) => [c.x0, c.y0, c.x1, c.y1]), settings().kingField !== false].join();
+    if (this.clearFor?.board !== this.b.board || this.clearFor.key !== key) {
+      const at = KingField.restOn(this.b.board);
+      const c = kingCover(at.x, at.y);
+      const { x, y, w, h } = this.safe;
+      this.clearFor = { board: this.b.board, key, view: deployClear(fit, { tops: this.placementTops(), covers: this.deployCovers, room: { x0: x, y0: y, x1: x + w, y1: y + h }, mid: { x: x + w / 2, y: y + h / 2 }, king: settings().kingField !== false ? { x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h } : null, base: this.scale, lo }) };
+    }
+    return this.clearFor.view;
+  }
+  private clearFor: { board: Battle['board']; key: string; view: View } | null = null;
+  private deployCovers: Rect[] = [];
+
+  /** FIX-RUNS: whether the king stands before a hero of the player's (deploying or fighting), or before the tile a held or chosen one would
+   *  be set on. Not while he acts in a fight's march or its end. */
+  private kingInTheWay(): boolean {
+    const b = this.b;
+    if ((b.phase !== 'deploy' && b.phase !== 'fight') || !this.kingField.root.visible || this.chain.active) return false;
+    const z = this.kingField.root.zIndex;
+    const spot = (u: number, v: number): { x: number; y: number; before: boolean } => {
+      const [x, y] = at(u, v, tileAt(b.board, Math.round(u), Math.round(v))?.h ?? 0);
+      return { x, y, before: z > depth(u, v) };
+    };
+    const spots = b.units.filter((u) => u.side === 'hero' && u.alive && u.u >= 0).map((u) => spot(u.u, u.v));
+    if (b.phase === 'deploy' && this.hover && this.drag?.moved) spots.push(spot(this.hover[0], this.hover[1]));
+    // (a hero chosen with a tap: any free tile may be the next tap's, so those behind him show)
+    if (b.phase === 'deploy' && !this.drag?.moved && this.chosen !== null && !this.onBoard(this.chosen)) for (let u = 0; u < b.board.w; u++) if (standable(tileAt(b.board, u, b.board.d - 1))) spots.push(spot(u, b.board.d - 1));
+    const feet = this.kingField.feet();
+    return kingHides(feet.x, feet.y, spots);
   }
 
   /** Each frame of a deploy: the camera eases in on the placement rows (a cut with reduced motion), unless the player has taken it, or an
@@ -3438,6 +3473,8 @@ class Game {
 
   /** Keep the camera over the board: no scrolling past its edge, and a board that fits stays centred. */
   private clampCam(): void {
+    // (FIX-RUNS: a deploy's own framing is already where it must be (`deployClear`); the edge's limits are for the player's pans)
+    if (this.b.phase === 'deploy' && !this.manualCam && !this.intro && !this.chain.active && !this.survey && !this.destinationReveal) return;
     const { x0, x1, y0, y1 } = this.reachBox();
     const hw = this.safe.w / 2 / (this.scale * this.zoom);
     const hh = this.safe.h / 2 / (this.scale * this.zoom);
@@ -3902,7 +3939,8 @@ class Game {
     //  judged while it is set, and a full screen is not a muffled one: docs/notes/sound-pass.md)
     for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
-    bindDuck($('events'), 'event');
+    // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
+    this.events.onShow = (open) => duck(open, 'event');
     $('fight').addEventListener('click', () => this.begin());
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {
@@ -4611,8 +4649,8 @@ class Game {
       this.syncPool();
       this.takeSpots();
       this.newBattle();
-      // (FIX-SAVES: a pick of three Boons left waiting when the page was closed is raised again as the road is taken up, as Continue
-      // raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
+      // (FIX-RUNS and FIX-SAVES: a pick of three Boons left waiting when the road was left, or the page closed, is raised again as the road is
+      // taken up, as Continue raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
       if (this.run.boons) this.offerBoonsWhenClear();
       return;
     }
@@ -6449,7 +6487,7 @@ class Game {
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
+            : `The run ends at stage ${endStage(run)} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);

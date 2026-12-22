@@ -31,7 +31,7 @@ before.
 | `keep-grows-1` to `keep-grows-5` | 1.4 to 2.1 MB each, 8.7 MB | `onBuilt`, when the keep's stage (`keepLookOf` of the castle's rank) passes the highest told; owed as a notice (`keepFilm`, first in the notices' order) so it plays on the main menus, never in a run | the Castle tab's map, its camera where the film ends (`filmEndCam`: world (512, 770), 360 world px across; `Home.keepFilmEnd`), then the building's card (the next notice) | `Meta.keepFilm`, the highest stage told; a save from before starts at its own stage (`settleKeepFilm`), so only stages still to come play |
 | `the-long-road` | 2.17 MB | `Game.setOutOnRoad`, a set-out that is not "continue" | the War Council's pick (or a waystone's kept run), as before | `RoadMeta.filmed` in the road's save, set as it starts |
 | `the-ending` (the Iron Stag's), or `ending/the-ending-<ruler>` | 5.6 MB; the cuts 3.4 MB each | a won wave's settle, the first clear that makes every army beaten (`endingDue`: `clearedCount` of nine), before that army's clear scene; or, for a save past all nine already (or the last clear made in Auto), a notice at the camp (`ending`: "The Last Keep stands" with Watch) | the army's clear scene, the hero earned, the result; the notice's Continue | `Meta.films` (`the-ending`), set as it starts; a last clear in Auto leaves it unset, so the camp owes the card |
-| `intro` (not in yet) | | `init`, a new save's title card's Begin (a tap, so it plays with sound), before the king pick; not on a test page with a seed | the king pick, the opening, the starter pick | `Meta.films` (`intro`) |
+| `intro` (the shadow play, `intro-shadow.md`) | 6.2 MB | `init`, a new save's title card's Begin (a tap, so it plays with sound), before the king pick; not on a test page with a seed | the king pick, the opening, the starter pick | `Meta.films` (`intro`) |
 | `vaelkhar-part` (not in yet) | | the Guest Wing's deploy, before its card: the part-film slot `filmBattle(c, 'part')` already finds a chain's first battle part, its trial film its trial (`test/story-film-wire.test.ts` checks Vaelkhar's both) | the battle's card | as the Eidolon films |
 
 **Reduced motion:** each moment shows its card first (the warlord's "A warlord comes", the army's fall, the keep, the road, the ending,
@@ -79,7 +79,6 @@ credits audit know `src/films/ending/`.
 
 ## Left for later
 
-- The intro's v2 file: drop it into `src/films/` as `intro.mp4`; nothing else.
 - `vaelkhar-part.mp4`, being reworked: the slot is there.
 - The keep's films end by day; at dusk and night (from 18:00) the map draws its dusk set and the last frame will not match (KEEP-GROWS-FILMS'
   note: a dusk ending would be a second render of each last shot).

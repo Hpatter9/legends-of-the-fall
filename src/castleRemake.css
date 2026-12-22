@@ -10,7 +10,8 @@
 .crCrest { width:38px; height:42px; object-fit:contain; flex:none; }
 .crHeading { flex:1; min-width:0; }
 .crHead h2 { margin:0; font:700 22px/1.2 var(--display); color:#f4d795; white-space:nowrap; }
-.crSub { margin:2px 0 4px; font:12px/1.2 var(--body); color:#cabd9d; white-space:nowrap; }
+/* (only the Castle's own line: the Credits page has a `.crSub` too, and its lists of what each artist made ran off the page on one line) */
+.crHead .crSub { margin:2px 0 4px; font:12px/1.2 var(--body); color:#cabd9d; white-space:nowrap; }
 .crRank { display:block; appearance:none; width:100%; max-width:132px; height:4px; border:0; border-radius:2px; background:#06100b; overflow:hidden; }
 .crRank::-webkit-progress-bar { background:#06100b; }
 .crRank::-webkit-progress-value { background:linear-gradient(90deg,#99773d,#edce88); }
@@ -43,7 +44,7 @@
   .crHead { padding:8px; gap:5px; }
   .crCrest { width:30px; height:36px; }
   .crHead h2 { font-size:20px; }
-  .crSub { font-size:11px; }
+  .crHead .crSub { font-size:11px; }
   .crUtilities .pbPlate { padding:5px 6px; font-size:10px; }
   .crUtilities .pbIco { width:17px; height:17px; }
   .crHallPanel { padding:7px; }

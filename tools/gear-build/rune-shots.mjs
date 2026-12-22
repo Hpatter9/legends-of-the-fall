@@ -65,7 +65,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await wait(page, 200);
   await page.screenshot({ path: `docs/samples/gear-build-remedies-${w}x${h}.png` });
   // (the party screen's satchel and Auto's switch)
-  await page.evaluate(() => [...document.querySelectorAll('.evcard.pack header button')].find((b) => b.textContent === 'Close')?.click());
+  await page.evaluate(() => document.querySelector('#satchel .omBack')?.click());
   await wait(page, 300);
   await page.evaluate(() => {
     const g = window.__game;

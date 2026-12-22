@@ -32,10 +32,10 @@ try {
       g.run.squad=party.map((_,i)=>i+1);g.run.nextId=6;g.newBattle();g.refresh();
       g.run.items=[{id:900,slot:'weapon',tier:3,name:'Royal blade',atk:.24,hp:0},{id:901,slot:'armour',tier:2,name:'Steel mail',atk:0,hp:.16}];
     });
-    await page.click('#pack'); await shot('pack','#events');
+    await page.click('#pack'); await shot('pack','#satchel');
     await page.click('.equipBest');
     assert.equal(await page.evaluate(()=>window.__game.run.items.length),0,'Equip best still works');
-    await page.click('.evcard.pack header button');
+    await page.click('#satchel .omBack');
     await page.evaluate(()=>{
       const g=window.__game;
       g.run.event={kind:'shrine',stage:1,title:'A shrine in the ruins',text:'A weathered altar offers aid before the next battle.',options:[{label:'Take the offering',text:'Gain 20 gold.',cost:0,effect:{t:'gold',n:20}},{label:'Move on',text:'Leave the shrine untouched.',cost:0,effect:{t:'leave'}}]};
