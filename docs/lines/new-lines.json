@@ -2,86 +2,86 @@
  "hero_quips": {
   "knight": {
    "hired": [
-    "Forty winters at the gate, and not once offered a folding chair.",
-    "I am sworn to hold the line. Also to a sensible four o'clock tea.",
-    "My shield is yours. My knees make no promises."
+    "Forty winters I have kept this gate. I will keep it one more.",
+    "Give me a place on the wall and tell me who is coming.",
+    "Nobody sent for me. I saw the smoke and took down my shield."
    ],
    "placed": [
-    "I shall stand right here and look deeply inconvenient.",
-    "Do ask the enemy to form an orderly queue in front of my shield.",
-    "Planted. Rooted. Slightly draughty round the ankles."
+    "Here, then. Stand behind me and stay there.",
+    "My shield is up. They reach you through it or not at all.",
+    "Good ground. I have held worse."
    ],
    "won": [
-    "The line held. My lower back, however, has filed a formal protest.",
-    "Victory! And I barely had to move my feet. Ideal, really.",
-    "They bounced right off. Very satisfying clonk, that."
+    "The gate is shut, and we are on the right side of it.",
+    "They struck the oak all day. It is still oak.",
+    "Count heads twice. Then we sleep."
    ],
    "lost": [
-    "The line did not break. It simply relocated horizontally.",
-    "I am lying down for tactical reasons. Do not fuss.",
-    "Forty winters, and then some oaf trips me in a puddle."
+    "The gate stands open. That is my shame, not yours.",
+    "I gave them the ground. I will go back and take it from them.",
+    "Forty winters, and they came through on my watch."
    ],
    "levelUp": [
-    "Ah! My armour feels slightly less like a tin coffin.",
-    "Stronger! Though the breastplate still pinches under the arms.",
-    "A promotion! Does this come with a cushion?"
+    "The shield sits lighter than it did.",
+    "An old guard can still learn to stand better.",
+    "They will have to hit harder than that now."
    ],
    "ultimate": [
-    "NONE SHALL PASS! Unless you have a valid permit!",
-    "FORM UP! Behind the very large piece of tin!",
-    "FOR THE KEEP! And my pension!"
+    "NONE SHALL PASS!",
+    "BEHIND MY SHIELD, ALL OF YOU!",
+    "THE GATE HOLDS!"
    ],
    "revived": [
-    "I was only resting my eyes. Inside my helmet.",
-    "Back on my feet! Who took my shield? Oh, I am lying on it.",
-    "Right. Where was I? Ah yes, being hit by everything."
+    "I heard the gate bell, so I got up.",
+    "My watch was not finished.",
+    "Hand me the shield. I know where I was standing."
    ],
    "lowHp": [
-    "'Tis merely a dent! A rather deep, draughty dent.",
-    "My shield has a hole in it. That seems poor workmanship.",
-    "Still standing! Mostly because my armour has locked at the knees."
+    "The oak is splitting. I am not.",
+    "Go. I can hold them a little longer.",
+    "I have bled on this stone before. It knows me."
    ]
   },
   "samurai": {
    "hired": [
-    "One blade. One oath. No time for picnics.",
-    "I crossed an ocean to be here. Do make it worth the seasickness.",
-    "I speak with my steel. It is much ruder than I am."
+    "I crossed the eastern sea to keep a promise. It ends here.",
+    "Do not ask what I swore. Ask if I will stay. I will.",
+    "You have a wall. I have a sword. Let us begin."
    ],
    "placed": [
-    "This grass is acceptable. I shall stain it shortly.",
-    "A fine spot for a quiet contemplation of violence.",
-    "I am in position. Please tell the loud ones to stand elsewhere."
+    "I have watched the wind in the grass. I am ready.",
+    "My hand is on the hilt. It is quiet there.",
+    "Let them come to me."
    ],
    "won": [
-    "One cut. Two halves. Maths is very simple, really.",
-    "My blade remains clean. My boots, regrettably, are ruined.",
-    "A quiet victory. Do not ruin it by cheering."
+    "One cut was enough. I am glad of it.",
+    "I wipe the blade and remember their faces.",
+    "It is done. Let nobody cheer over the dead."
    ],
    "lost": [
-    "I have dishonoured my ancestors. They are going to be so smug.",
-    "A miscalculation. The wind was impertinent.",
-    "I shall go sit under a waterfall and sulk for a fortnight."
+    "I drew too late. The fault is mine.",
+    "The oath still stands, though I did not.",
+    "I will sit with this tonight. Tomorrow I will train."
    ],
    "levelUp": [
-    "The edge sharpens. My patience remains the same.",
-    "Another step towards perfection. Only ten thousand left.",
-    "Hmm. That felt mildly enlightening."
+    "The sword has not changed. My hand has.",
+    "One breath quicker.",
+    "There is less in my way now."
    ],
    "ultimate": [
-    "A SINGLE STROKE! Plus tax!",
-    "BLINK AND YOU SHALL MISS YOUR OWN HEAD!",
-    "STILLNESS! And then a great deal of falling over!"
+    "A SINGLE STROKE!",
+    "THE SEA TAKES YOU!",
+    "BE STILL!"
    ],
    "revived": [
-    "Death rejected me. I was too polite for it.",
-    "We do not speak of that nap. Ever.",
-    "My promise is not yet kept. Nor is my tab at the tavern."
+    "My promise is not kept yet. I could not stay there.",
+    "It was dark, like the crossing. I knew the way.",
+    "I am standing. Say no more of it."
    ],
    "lowHp": [
-    "Flesh is temporary. This tunic, however, was expensive.",
-    "I am bleeding. Inwardly, I am also quite annoyed.",
-    "A scratch. Do not look at it. Stop looking at it."
+    "I can still lift the sword. That is enough.",
+    "The sea was colder than this.",
+    "If I fall, turn me to face the east."
    ]
   },
   "kunoichi": {
@@ -128,86 +128,86 @@
   },
   "archer": {
    "hired": [
-    "Give me a hill and a quiver, and I shall give you a quiet afternoon.",
-    "I never miss. Sometimes the target simply moves unhelpfully.",
-    "Point me at the tall ones. They fall with a better thud."
+    "I hunted the crags alone. This is no hunt for one.",
+    "Something drove the deer down from the snow. I followed it here.",
+    "Give me the highest place you have, and thirty arrows."
    ],
    "placed": [
-    "Wind from the east. Foes from the front. Lovely.",
-    "A bit higher up would be nice, if you have a spare mountain.",
-    "Sightlines are clear. Do keep your heads down in front."
+    "I can see the whole slope from here.",
+    "Wind from the left. I have it.",
+    "Quiet now. I am counting them."
    ],
    "won": [
-    "Every arrow found a home. I am very generous like that.",
-    "Can someone go fetch my shafts? Only wipe them on the grass first.",
-    "Pincushions, the lot of them."
+    "I will walk out for my arrows before dark.",
+    "Not one of them reached the foot of my rock.",
+    "Nothing moves on the slope. I have watched a long while."
    ],
    "lost": [
-    "Someone jogged my elbow. From forty yards away.",
-    "The fletching was damp! You cannot shoot with damp goose!",
-    "I am an artist of distance. That was far too much proximity."
+    "I had arrows left. That is what I cannot forgive.",
+    "They came up the blind side. I should have watched it.",
+    "The slope is theirs. I know every path back up it."
    ],
    "levelUp": [
-    "Eyes like a hawk. A hawk with a very good pension.",
-    "Tighter draw. Further reach. Fewer survivors.",
-    "I could pin a fly to a turnip at three hundred paces."
+    "I know where it will land before I let go.",
+    "The string is harder to draw. I draw it further.",
+    "I can count the rings on their mail from here."
    ],
    "ultimate": [
-    "BLOT OUT THE SUN! Or at least provide some shade!",
-    "RAIN OF FEATHERS! Mind your hats!",
-    "EVERYONE CATCH!"
+    "FROM THE HIGH CRAGS!",
+    "NOT ONE STEP CLOSER!",
+    "LOOK UP!"
    ],
    "revived": [
-    "My bowstring survived! Oh, and me. Hooray for me.",
-    "Right, step back. Further back. Into the next parish.",
-    "I hate it when the targets hit back. Deeply unnatural."
+    "I was cold. Then I heard a bowstring, and it was mine.",
+    "My bow is whole. So am I, near enough.",
+    "The mountain has dropped me before. I climbed back."
    ],
    "lowHp": [
-    "They are within twenty paces! This is a breach of etiquette!",
-    "If anyone needs me, I shall be hiding behind this shrub.",
-    "My shooting arm is fine! The rest of me is up for debate."
+    "They are too close for a bow. I will use it anyway.",
+    "My hands are shaking. Give me one more breath.",
+    "I have crawled home over ice with less blood than this."
    ]
   },
   "wizard": {
    "hired": [
-    "Only two barns burnt down, and frankly the second was squinting at me.",
-    "Have you considered solving your problems by making them ash?",
-    "I am completely under control. Do not stand near the curtains."
+    "I burned down a barn when I was a boy. I have been careful since.",
+    "Fire does as I ask. I have learned to ask for little.",
+    "Put me far from the thatch and close to the enemy."
    ],
    "placed": [
-    "Flammable foes to the front, please!",
-    "I would step back three tiles if you value your eyebrows.",
-    "Ooh, dry grass. How wonderfully cooperative."
+    "Give me a clear line. I will not risk our own.",
+    "It is warm in my hands already.",
+    "Stand upwind of me."
    ],
    "won": [
-    "Problem solved! And the whole field smells of toast.",
-    "See? Not a single barn harmed. Mostly because there weren't any.",
-    "I call that a warm reception."
+    "It is out. I checked every ember myself.",
+    "They burned like dry wood. I take no joy in it.",
+    "The fire wanted the trees as well. I did not let it."
    ],
    "lost": [
-    "I appear to have overcooked myself. How embarrassing.",
-    "The fire went out! Who let the fire go out?!",
-    "My robes are smouldering. And not in the dramatic way."
+    "I held it back, afraid of what it would take. I was wrong.",
+    "There is only ash in my hands tonight.",
+    "I could not light the one spark we needed."
    ],
    "levelUp": [
-    "Hotter! Brighter! Significantly less safe for bystanders!",
-    "I have discovered a new colour of fire. It is called 'oops'.",
-    "More power! Hide the haystacks!"
+    "The flame leans towards me now. I must watch it.",
+    "It burns whiter. It wants a steadier hand.",
+    "More heat than I have ever held, and I am holding it."
    ],
    "ultimate": [
-    "EVERYTHING MUST BURN! Except the pub!",
-    "CATCH THIS! Actually, don't, it is four thousand degrees!",
-    "BONFIRE NIGHT, EVERYONE!"
+    "BURN, ALL OF YOU!",
+    "THE PYRE IS LIT!",
+    "GET CLEAR OF THE FIRE!"
    ],
    "revived": [
-    "Like a phoenix! A slightly singed, coughing phoenix!",
-    "Back from the ashes! Literal ashes, they are in my boots.",
-    "Who put me out?! Oh, you healed me. Carry on."
+    "One coal was still red. I breathed on it.",
+    "It was cold there. I had never been cold before.",
+    "I am lit again. Stay close if you need the warmth."
    ],
    "lowHp": [
-    "My flame is flickering! Somebody fetch some kindling!",
-    "If I go down, I am taking the lawn with me!",
-    "Ow! Do you know how thin wizard robes are?!"
+    "My fire is low. Do not let it go out.",
+    "If I fall, run from me. It will all come loose.",
+    "I can hold the flame or the wound. I choose the flame."
    ]
   },
   "ninjaMonk": {
@@ -254,44 +254,44 @@
   },
   "peasant": {
    "hired": [
-    "Wait, this isn't the queue for turnips? Oh, bother.",
-    "I brought my own pitchfork! Mum said I have to bring it back clean.",
-    "Does it cover teeth? My cousin lost two to a goblin."
+    "They burned our rice in the field. Twelve of us walked here.",
+    "I have no armour. I have a fork and good neighbours.",
+    "I would sooner be home. That is why I came."
    ],
    "placed": [
-    "Right in front of the monsters? You're the king, I suppose.",
-    "If I stand very still, maybe they'll think I'm a scarecrow.",
-    "Pointy end towards the scary things. Got it."
+    "Close together, all of us, as at harvest.",
+    "My neighbour is on my left. I will not run.",
+    "Somebody ploughs this field. We will mind it for them."
    ],
    "won": [
-    "Nobody died! Well, they did, obviously. Terrible day to be them.",
-    "Did you see that?! I poked a monster! Wait till I tell the village!",
-    "We won! Does this mean I don't have to pay taxes this Tuesday?"
+    "I called twelve names, and twelve answered.",
+    "We can plant in the spring, then.",
+    "I never wanted to be good at this."
    ],
    "lost": [
-    "Oh dear. Mum is going to be furious about the shirt.",
-    "I knew I should have stayed in bed and weeded the leeks.",
-    "Tell my wife... the cow needs milking..."
+    "There is a mother in our village I must tell. Let me go alone.",
+    "We have lost a harvest before. We sowed again.",
+    "They went over us like stubble."
    ],
    "levelUp": [
-    "Blimey! I feel like I've had two breakfasts!",
-    "Look at my arms! I could lift a whole sheep!",
-    "Am I a knight now? No? Senior Peasant? I'll take it!"
+    "My hands were hard already. Now the rest of me is.",
+    "My father would not know me. I think he would be proud.",
+    "I know what to do with my fear now."
    ],
    "ultimate": [
-    "FOR THE TURNIP PATCH!",
-    "ANGRY MOB OF ONE!",
-    "GET OFF OUR LAND! Well, the king's land!"
+    "EVERYONE TOGETHER, NOW!",
+    "THIS IS OUR LAND!",
+    "FOR THE VILLAGE!"
    ],
    "revived": [
-    "Whoa! I saw a bright light and a tax collector, so I came back!",
-    "Not dead! Take that, mortality!",
-    "Still got all my fingers! Seven, eight, nine... ten! Lovely!"
+    "I was walking home between the rows. Then you called.",
+    "Pull me up. There is work left.",
+    "My neighbours would not let go of my hands."
    ],
    "lowHp": [
-    "Excuse me, my insides are trying to become my outsides!",
-    "I'm only a hired hand! Stop hitting the hired hand!",
-    "Medic! Or a priest! Or a nice cup of broth!"
+    "Tell them at home I did not run.",
+    "I am only tired. I have been tired before.",
+    "If I go down, somebody take up the fork."
    ]
   },
   "lightningMage": {
@@ -506,44 +506,44 @@
   },
   "werewolf": {
    "hired": [
-    "I am a civilised gentleman. Until I get peckish.",
-    "Do not throw sticks. It is demeaning, and I will chase them.",
-    "Full moon, half moon, Tuesday afternoon. Any excuse will do."
+    "The moon is near full. Better I am with you than loose.",
+    "I smelled them three nights off. Too many for one wolf.",
+    "I hunt beside you. Do not stand in front of me."
    ],
    "placed": [
-    "Is that an orc, or a very loud sausage?",
-    "Tell them to run. They taste better when they've had a brisk jog.",
-    "Tail tucked. Claws out. Try not to squeak near me."
+    "I have their scent.",
+    "Open the line. I run first.",
+    "Quiet. Let me hear their hearts."
    ],
    "won": [
-    "Delicious! Er, I mean, a glorious triumph of arms.",
-    "Does anyone have a toothpick? Perhaps a small lance?",
-    "Good boy? Who's a good boy? I am. Obviously."
+    "Their blood is cooling. So is mine.",
+    "I knew my own pack, even at the worst of it. Good.",
+    "It is over. Give me time to come back to myself."
    ],
    "lost": [
-    "Rolled over. Not for belly rubs, regrettably.",
-    "Someone hit me on the nose with a rolled-up scroll!",
-    "Playing dead. It is a classic canine strategy."
+    "They bled us. I will remember the smell.",
+    "I ran too far and left you open.",
+    "Lick the wound. Wait. Hunt again."
    ],
    "levelUp": [
-    "Sharper fangs! Glossier coat! Look at that shine!",
-    "The beast within just got a larger flat.",
-    "Faster! Hungrier! Hide the livestock!"
+    "The teeth come easier now.",
+    "More wolf tonight. Still me.",
+    "My legs want the hill."
    ],
    "ultimate": [
-    "DINNER BELL IS RINGING! AWOOOO!",
-    "FETCHING THEIR SPINES!",
-    "OFF THE LEASH!"
+    "RUN WHILE YOU CAN!",
+    "THE MOON IS UP!",
+    "I HAVE YOUR SCENT!"
    ],
    "revived": [
-    "Hair of the dog that bit me! Well, I am the dog!",
-    "Shake it off! From the nose to the tail!",
-    "Did someone say walkies?! No? Just war? Fine!"
+    "The moon pulled me out of the ground.",
+    "I woke with a growl in my throat. Good.",
+    "Dirt in my mouth. I can still smell them."
    ],
    "lowHp": [
-    "Whimpering is entirely tactical, I assure you!",
-    "I am leaking claret all over my nice fur!",
-    "Cornered wolf! Very dangerous! Also very keen on a healer!"
+    "A hurt wolf is the worst kind.",
+    "I can run on three legs.",
+    "Blood in my eyes. My nose still works."
    ]
   },
   "minotaur": {
@@ -758,44 +758,44 @@
   },
   "cleric": {
    "hired": [
-    "I brought bandages, herbal tea, and a tone of mild disappointment.",
-    "I will keep you alive, though you will receive a lecture about it.",
-    "Do try not to bleed on the vestments. Boil-washing is a chore."
+    "I ask the wounded one thing only: where does it hurt?",
+    "My lantern is lit. Bring them to it.",
+    "You will need somebody who stays when the fighting stops."
    ],
    "placed": [
-    "Kettle is on. Try not to lose anything that doesn't grow back.",
-    "Now, play nicely, and come back when you've grazed your knees.",
-    "Standing at the back with the tweezers and the stern looks."
+    "I am where you can reach me.",
+    "Do not hide a wound from me. I will not be angry.",
+    "I have linen, water, and a prayer for each of you."
    ],
    "won": [
-    "Nobody died, though three of you owe me a thorough explanation.",
-    "All mended. Now drink your chamomile before I get cross.",
-    "Cleanliness is next to godliness, and this field is a disgrace."
+    "Sit down, all of you. Let me look.",
+    "Everyone who came back is mine to mend tonight.",
+    "Breathe. It is over, and you are here."
    ],
    "lost": [
-    "I only have two hands and one teapot! What did you expect?!",
-    "You all ran out of range! Every single one of you!",
-    "Right. Everyone goes to bed without supper. Including me."
+    "I had only two hands. I am sorry.",
+    "I will sit with them until it is light.",
+    "I knew all their names. I will say them now."
    ],
    "levelUp": [
-    "Stronger prayers! Hotter tea! Sterner eyebrows!",
-    "I can now cleanse curses and grass stains simultaneously!",
-    "Blessed with the patience of a saint. Which I sorely need."
+    "The light goes further than it did.",
+    "My hands are steadier. That will save somebody.",
+    "There is one more of you I can reach now."
    ],
    "ultimate": [
-    "DEEP BREATHS AND DRINK YOUR TEA!",
-    "CLEANSED, MENDED, AND TUCKED IN!",
-    "BE WHOLE! AND STOP WHINGING!"
+    "RISE, ALL OF YOU!",
+    "THE LANTERN BURNS FOR YOU!",
+    "NO ONE DIES HERE!"
    ],
    "revived": [
-    "Well! Thank heavens someone remembered who holds the bandages!",
-    "Back on my feet. Who made this mess while I was unconscious?!",
-    "A brief lie-down. Now, who has a splinter?"
+    "I saw the light. But the wounded are here, so I came back.",
+    "Somebody kept my lantern burning. Thank you.",
+    "Let me up. I heard one of you cry out."
    ],
    "lowHp": [
-    "Excuse me! Who let the riff-raff into the dispensary?!",
-    "I cannot pour from an empty teapot! Help!",
-    "If the cleric faints, nobody gets a biscuit after!"
+    "See to the others first. I know how long I have.",
+    "My lantern is guttering. Stay near it.",
+    "It hurts. So I am still here, and I can still help."
    ]
   },
   "druid": {
@@ -1010,44 +1010,44 @@
   },
   "gunslinger": {
    "hired": [
-    "Bows are charming. If you enjoy living in the twelfth century.",
-    "One bullet, three foes in a row. I do love a bargain.",
-    "Earplugs in, darlings. This thing barks."
+    "I count my shot and I count my friends. I have room for both.",
+    "Six years I held the Marches alone. It was long enough.",
+    "Pay me in powder. I will not waste a grain of it."
    ],
    "placed": [
-    "Line them up nicely for me. Powder isn't cheap.",
-    "Sighting down the barrel... mind your plumed helmets in front.",
-    "Deep breath. Slow squeeze. Big bang."
+    "Clear lane. Keep it that way.",
+    "Loaded. Say when.",
+    "I will take the one giving the orders."
    ],
    "won": [
-    "Blow the smoke off the barrel. Pose dramatically. Collect pay.",
-    "Right between the eyes, and the eyes of the two blokes behind him.",
-    "And that is why we invented gunpowder."
+    "Five shots, five down. I kept the sixth.",
+    "The smoke is clearing. Nobody is standing in it.",
+    "Reload first. Be glad after."
    ],
    "lost": [
-    "Misfire! Damp powder! Sun in my eyes! Pick one!",
-    "Caught me mid-reload. Deeply unsporting.",
-    "Do not scratch the stock! It is walnut!"
+    "I ran dry. I swore that would never happen again.",
+    "I had their captain in my sights, and I waited. Never wait.",
+    "We leave at dark. I will cover the road."
    ],
    "levelUp": [
-    "Rifled barrel! Heavier grain! Louder bang!",
-    "I could shoot the pip out of an apple through a keyhole.",
-    "Steady hand, colder eye."
+    "A breath quicker on the reload. That is somebody's life.",
+    "The barrel does not wander any more.",
+    "Last year I could not have made that shot."
    ],
    "ultimate": [
-    "HIGH NOON! GIVE OR TAKE FOUR HOURS!",
-    "LINE THEM UP AND KNOCK THEM DOWN!",
-    "ONE SHOT, NO SURVIVORS!"
+    "EVERY LAST ROUND!",
+    "DROP WHERE YOU STAND!",
+    "EYES ON ME!"
    ],
    "revived": [
-    "Reloaded and back in the saddle!",
-    "Ricochet! Didn't even pierce the duster!",
-    "Right. The safety is officially off."
+    "I felt for my pistol first. It was there. So was I.",
+    "Not in the dirt. Not with a round left.",
+    "That is one I owe you. I pay what I owe."
    ],
    "lowHp": [
-    "Spitting blood and chewing lead here!",
-    "They are in pistol-whipping range! I hate pistol-whipping!",
-    "Need cover to reload! And possibly a surgeon!"
+    "I am hit. I can still see down the barrel.",
+    "Bind it tight. I need that hand.",
+    "Get behind me. I have two shots left and I mean them."
    ]
   },
   "shambler": {
@@ -1094,44 +1094,44 @@
   },
   "rifleBot": {
    "hired": [
-    "STEAM PRESSURE: OPTIMAL. MORAL COMPASS: NOT INSTALLED.",
-    "GREETINGS, FLESH KING. POINT ME AT THE UNINVITED GUESTS.",
-    "AMMUNITION: LOADED. TEA URN IN CHEST CAVITY: BOILING."
+    "BUILT FOR A WAR THAT ENDED BEFORE I WOKE. THIS ONE WILL SERVE.",
+    "BOILER LIT. ORDERS RECEIVED. I WILL HOLD.",
+    "MY MAKERS ARE DEAD. I WILL TAKE YOUR ORDERS."
    ],
    "placed": [
-    "TRIPOD DEPLOYED. PLEASE DO NOT LEAN ON THE AUTOMATON.",
-    "SCANNING FIELD... LOCATED SEVERAL TARGETS WITH POOR POSTURE.",
-    "FIRING SOLUTION CALCULATED. BY WHICH I MEAN: SHOOT EVERYTHING."
+    "POSITION HELD. FIELD OF FIRE CLEAR.",
+    "BARRELS TURNING. WAITING FOR RANGE.",
+    "STAND BEHIND ME. I DO NOT TIRE."
    ],
    "won": [
-    "HOSTILES: PERFORATED. BARREL TEMPERATURE: TOASTY.",
-    "VICTORY ACHIEVED. DISPENSING CELEBRATORY WHISTLE: TOOT.",
-    "ZERO JAMS. ZERO REMORSE. ONE SLIGHT SQUEAK IN LEFT HIP."
+    "NO TARGETS. BARRELS COOLING.",
+    "FRIENDS STANDING. THAT WAS THE ORDER.",
+    "SHELLS SPENT: MANY. WALL STANDING: YES."
    ],
    "lost": [
-    "CRITICAL FAILURE: MY INSIDES ARE NOW OUTSIDE.",
-    "PRESSURE LOSS DETECTED. HISSING SADLY.",
-    "GUARANTEE VOIDED BY LARGE BLUNT INSTRUMENT."
+    "LINE BROKEN. I STAYED AT MY POST.",
+    "I COUNT FEWER FRIENDS. I WILL COUNT AGAIN.",
+    "THE ORDER WAS TO HOLD. THE ORDER STANDS."
    ],
    "levelUp": [
-    "NEW COGS FITTED: NOW SHOOTS TWENTY PERCENT MORE RUDELY.",
-    "GEARS OILED. SIGHTS CALIBRATED. ANNOYANCE OUTPUT DOUBLED.",
-    "REFITTING COMPLETE. I HAVE ACHIEVED HIGHER CALIBRE."
+    "NEW PARTS SEATED. AIM IMPROVED.",
+    "PRESSURE HIGHER. PLATE HOLDING.",
+    "I HAVE LEARNED HOW THIS ENEMY MOVES."
    ],
    "ultimate": [
-    "SUPPRESSING FIRE! AND ALSO REGULAR FIRE!",
-    "EMPTYING MAGAZINE! RELOADING IS FOR COWARDS!",
-    "MAXIMUM ROUNDS! MINIMUM DIPLOMACY!"
+    "ALL BARRELS. FIRE.",
+    "CLEAR THE FIELD.",
+    "NOTHING CROSSES THIS LINE."
    ],
    "revived": [
-    "HAVE YOU TRIED WINDING ME UP AGAIN? YES. THANK YOU.",
-    "BOILER RELIT. GRUDGE DATABASE RESTORED.",
-    "SPRINGS RE-WOUND. WHO DENTED MY CHASSIS?!"
+    "FIRE OUT. FIRE LIT. ROOK-7 STANDING.",
+    "DARK. THEN YOUR VOICE. RESUMING.",
+    "SOMEONE TURNED THE KEY. THANK YOU."
    ],
    "lowHp": [
-    "WARNING: LEAKING STEAM AND VERY IMPORTANT SPRINGS!",
-    "STRUCTURAL INTEGRITY AT TWELVE PERCENT! SEND A SPANNER!",
-    "CLANKING OMINOUSLY! THIS IS NOT A GOOD CLANK!"
+    "PLATE BREACHED. STILL FIRING.",
+    "BOILER LEAKING. GET CLEAR OF ME.",
+    "IF I STOP, TAKE MY SHELLS."
    ]
   },
   "mercenary": {
@@ -1892,44 +1892,44 @@
   },
   "vampireLord": {
    "hired": [
-    "I never drink... cheap claret. Only the finest frontline vintage.",
-    "Do draw the velvet curtains. The midday glare is terribly vulgar.",
-    "Three centuries of nobility, and I still must queue for deployment."
+    "Three hundred years I ruled those crags. They did not ask leave.",
+    "I have watched many keeps fall. I would like to see one stand.",
+    "You need not trust me. Let me in, and watch what I do."
    ],
    "placed": [
-    "Point me towards someone with a lively pulse and poor footwork.",
-    "Mind the silk lining on the cape. It is dry-clean only.",
-    "A delightful evening for a lunge and a light refreshment."
+    "I have stood on this field before. It had another name.",
+    "Let them tire themselves. I do not tire.",
+    "I can hear every heart on that side of the field."
    ],
    "won": [
-    "Exquisite bouquet! Though the orc had a rather earthy aftertaste.",
-    "Victory, and not a single drop spilled on my lace cravat.",
-    "The night belongs to us. The spoils belong to my chateau."
+    "The world will forget them in a hundred years. I will not.",
+    "I have taken what I need. Bury the rest with honour.",
+    "How quiet it is. My halls were quiet like this."
    ],
    "lost": [
-    "Retreating into a cloud of bats! Purely for dramatic effect!",
-    "Someone left a garlic clove in the baggage cart! Sabotage!",
-    "I shall return to my coffin and sulk until next century."
+    "I lost a kingdom once. This is smaller. It hurts the same.",
+    "They have one night. I have a great many.",
+    "I was slow to care, and then it was too late."
    ],
    "levelUp": [
-    "Aged like a fine burgundy! Sharper fangs, silkier cape!",
-    "My noble bloodline grows ever more intoxicating!",
-    "Stronger! Faster! And forty percent more gothic!"
+    "Something old in me has woken.",
+    "I had forgotten how strong I was.",
+    "The dark comes nearer when I call it."
    ],
    "ultimate": [
-    "BEHOLD THE BLOOD MOON, PEASANTS!",
-    "FEAST UPON THE NIGHT, MY COURT!",
-    "YOUR VITALITY IS HEREBY REQUISITIONED!"
+    "KNEEL TO THE VOIVODE!",
+    "YOUR BLOOD IS MINE!",
+    "THE RED KEEP REMEMBERS!"
    ],
    "revived": [
-    "You forgot the wooden stake, amateurs! Up I rise!",
-    "A brief nap in the crypt. Did I miss the second course?",
-    "Immortality is terribly convenient on a Tuesday afternoon."
+    "The grave has had me before. It has never kept me.",
+    "I closed my eyes, and it is still night. Good.",
+    "You called me back. I will not forget who called."
    ],
    "lowHp": [
-    "I am feeling distinctly anaemic! Somebody lend me a neck!",
-    "My velvet collar is frayed! This is an outrage!",
-    "A little transfusion would not go amiss right now!"
+    "It is long since anyone saw me bleed.",
+    "I thirst. Keep your distance from me.",
+    "Three centuries, and I find I do not wish to end."
    ]
   },
   "hemomancer": {
@@ -3644,60 +3644,60 @@
   "If I survive this skirmish, I am defecting to the tavern. They have warm porridge."
  ],
  "recap_win": [
-  "The enemy has lodged a formal complaint with their guild. It has been filed in the grate.",
-  "Duchess watched the whole fight from a comfortable mound. She looked mildly amused.",
-  "A handsome victory. The tavern bard has drafted three wildly inaccurate ballads.",
-  "The realm rejoices. The enemy baggage train has been impounded for tea and biscuits.",
-  "The heralds were routed in exemplary fashion. Not a single royal tea saucer was cracked.",
-  "A masterclass in battlefield tactics. Even the castle stonemason offered a grudging nod.",
-  "The surviving foes were seen sprinting for the horizon in some disarray.",
-  "A clean sweep. The quartermaster is already pricing their rusted helmets.",
-  "Duchess nibbled a corner of the victory ribbon. High praise indeed from the court goat.",
-  "The heroes stood proud upon the ridge, pretending their knees were not shaking violently.",
-  "The kingdom is safe for another afternoon. The heroes have demanded a four-course supper.",
-  "The warlord left his ceremonial hat behind in his haste. It makes a fine soup bowl."
+  "Their banners burn on the ridge. Let the next army see the smoke.",
+  "The road is open again. Carts will come along it in the spring.",
+  "They marched on the keep. They will not march home.",
+  "The bells rang in the keep before we were through the gate.",
+  "Write the names in the book: those who stood, and those who fell.",
+  "Their camp is cold. Nobody is left to light the fires.",
+  "Their war drums lie split in the grass.",
+  "We went out to meet them, so that the keep would not have to.",
+  "Night comes down on the field, and there are lamps lit in the keep.",
+  "It took all of us, to the last arrow. It was worth it.",
+  "The gate opened today, and only to let us home.",
+  "The horizon is empty. Look at it as long as you like."
  ],
  "recap_loss": [
-  "Duchess has witnessed more competent tactical displays from a herd of drunken sheep.",
-  "A slight miscalculation. The heroes have agreed to blame the crosswind.",
-  "The party was routed, though everyone kept an exceptionally high standard of posture.",
-  "A learning experience. Chiefly, that charging five ogres at once is ill-advised.",
-  "The heroes insist the enemy broke several unwritten rules. A report will be drawn up.",
-  "Duchess sniffed the battlefield, sighed deeply, and returned to her thistles in disgust.",
-  "Defeat tastes remarkably like damp grass and bruised pride. Onward to the next attempt.",
-  "The king dropped a meteor, but it landed on a patch of exceptionally dry clover.",
-  "A temporary setback. The heroes are soaking their bruises in vinegar.",
-  "The enemy celebrated by eating our packed lunches. That was the cruellest insult of all.",
-  "The line buckled. We shall tell the town crier it was a planned retreat.",
-  "The party fell in a heap. The heap declines to take responsibility for the formation."
+  "The march ends here. The keep still has its walls.",
+  "We went as far as our strength went. Next time, further.",
+  "Their fires are lit on the ground we meant to hold.",
+  "The wounded came home on shields. They came home.",
+  "The gate is barred and the watch is doubled. We are not finished.",
+  "We know their faces now, and the way they fight.",
+  "The names are in the book. We will say them before we march again.",
+  "Somebody must carry this news to the keep. Carry it standing.",
+  "The road was longer than our strength. It will still be there.",
+  "They hold the field. They have not taken the keep.",
+  "Told plainly: we were beaten. We will go back.",
+  "The embers are still red. Rest by them. Then we march again."
  ],
  "result_win": [
-  "The foes have retired to reconsider their careers. Excellent work all round.",
-  "Victory is ours. Please scrape the mud off your boots before entering the Great Hall.",
-  "Rousing cheers from the parapets! Duchess celebrated by eating a spare banner tassel.",
-  "Still on our feet, mostly. That is the accepted technical definition of military success.",
-  "The battlefield is cleared. Collect the loose arrows and see to the wounded.",
-  "A splendid demonstration of martial vigour. The king awards everyone an extra biscuit.",
-  "The enemy line dissolved like cheap sugar in a hot cup of tea. Top marks, heroes.",
-  "Not a scratch on the royal carriage. The party, however, could use a thorough polishing.",
-  "The foe was routed, their standards captured, and their complaints utterly disregarded.",
-  "Triumph achieved with minimal fuss. Now, who remembered to light the tavern fire?",
-  "The kingdom endures, largely thanks to good placement and remarkably sturdy shields.",
-  "A grand outcome. The enemy will think twice before trampling the king's flowerbeds again."
+  "The wall held. Count the living.",
+  "Their line broke before ours did.",
+  "Smoke drifts off the field. Nothing moves beneath it.",
+  "They came in good order. They left in none.",
+  "The drums have stopped. Listen how quiet it is.",
+  "The ground is ours, and we paid for it. Bind the wounds.",
+  "The last of them ran for the trees. Let them carry the news.",
+  "Broken shields lie in the mud, and most of them are theirs.",
+  "The banner is torn, and it is still ours.",
+  "Drink, sharpen your steel, and stay on your feet.",
+  "The crows are coming down. They have no business with us today.",
+  "Steel, nerve and good ground. It was enough."
  ],
  "result_loss": [
-  "Everyone is in a bruised heap. The heap blames the king; the king blames the gradient.",
-  "A minor catastrophe. Let us pretend it was an elaborate dress rehearsal.",
-  "Heroes fall, empires crumble, but goats, notably, continue chewing indifferent thistle.",
-  "You may now claim you were merely luring them into a false sense of overwhelming triumph.",
-  "The field belongs to the enemy for the moment. They are welcome to the mud and midges.",
-  "Down for the count. A hot bath and six yards of fresh linen should mend the damage.",
-  "Tactical disaster, though the heroism displayed was of an exceptionally photogenic order.",
-  "The line collapsed. Fortunately, the tavern cellar remains entirely unbreached.",
-  "A bruising defeat. We shall review the placement charts and omit the embarrassing parts.",
-  "Flat on your backs, looking at the clouds. A tranquil end to a rather noisy afternoon.",
-  "The party needs a great deal of stitching. The cleric has prepared a very stern face.",
-  "Defeated, but undefeated in spirit. By spirit, we mean stubborn refusal to admit fault."
+  "The field is theirs tonight. The keep still stands.",
+  "The line gave way. It was held as long as flesh could hold it.",
+  "They walk where we stood an hour ago. Remember the place.",
+  "We carried our own home by torchlight.",
+  "We lost the ground a step at a time. Not one step was given.",
+  "Rain on the field. The stones will be clean when we see them again.",
+  "Nobody threw down a shield.",
+  "The gate is shut behind the last of us. Rest, then go out again.",
+  "They were stronger today. Learn what made them so.",
+  "A torch still burns on the wall. Come home by it.",
+  "Grief tonight. Whetstones in the morning.",
+  "The horn called us back, and it called some who could not come."
  ],
  "award_jokes": {
   "duchessCrown": "The crown is tin. Her Grace has not been told, and nobody is volunteering.",
