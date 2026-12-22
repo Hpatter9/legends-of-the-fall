@@ -70,7 +70,7 @@ import { Library } from './library';
 import { CampScene } from './camp';
 import { readyKinds } from './sim/rankUp';
 import type { ComebackGo } from './sim/comeback';
-import { announceArmy } from './armyShown';
+import { announceArmy, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
@@ -1050,7 +1050,7 @@ export class Home {
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
     const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
     if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
-    else if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    else if (!info && armyIsNext(progress) && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
     const gate = campGate(m);
     if (gate) {
