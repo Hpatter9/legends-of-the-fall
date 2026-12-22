@@ -43,12 +43,14 @@ const style = (): void => {
 /** INTRO-SHADOW: a film being fetched before its moment (the intro, while the title card is read). */
 let warm: { url: string; off: AbortController; blob: Promise<Blob | null> } | null = null;
 
-/** Start fetching a film that is about to be wanted, behind whatever else the page is loading; the film's playing takes it as it is. */
-export function warmFilm(film: Film): void {
-  if (warm?.url === film.url) return;
+/** Start fetching a film that is about to be wanted, behind whatever else the page is loading; the film's playing takes it as it is.
+ *  (FIX-SPEED 2: settles once it is in, or cannot be had, so what may wait for it can.) */
+export function warmFilm(film: Film): Promise<unknown> {
+  if (warm?.url === film.url) return warm.blob;
   warm?.off.abort();
   const off = new AbortController();
   warm = { url: film.url, off, blob: fetchFilm(film.url, off.signal, 'low') };
+  return warm.blob;
 }
 
 /** Fetch a film whole, as a blob (from the service worker's cache when offline); null if it cannot be had or is called off. */

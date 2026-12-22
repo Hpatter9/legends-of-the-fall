@@ -32,7 +32,10 @@ test('the start does not wait on cutouts or strips a fight has not asked for', (
 
 test('a player with no save reads the title while the pictures load', () => {
   const main = read('src/main.ts');
-  assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\) : null;\n\s*[\s\S]{0,400}?await Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\), fontsIn\]\);\n\s*if \(title\) await title;/);
+  assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\)/);
+  // (the film first, then the fight's pictures, held up no more than twelve seconds)
+  assert.match(main, /await Promise\.all\(\[filmIn\.then\(\(\) => Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\)\]\)\), fontsIn\]\);\n\s*if \(title\) await title;/);
+  assert.match(main, /Promise\.race\(\[warmIntro\(\), new Promise\(\(ok\) => setTimeout\(ok, 12000\)\)\]\)/);
   assert.match(main, /if \(!title\) await titleBeat\(\);/);
 });
 

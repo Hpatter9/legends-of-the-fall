@@ -17,9 +17,9 @@ const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMe
 const edgesOf = (film: Film): FilmEdges => (film.name === 'intro' ? { still: TITLE_PICTURE, clear: true } : {});
 
 /** The intro's file fetched while a new player reads the title, so that it is in by Begin (not where the phone asks for less motion). */
-export function warmIntro(): void {
+export function warmIntro(): Promise<unknown> {
   const film = introFilm({});
-  if (film && !reducedMotion()) warmFilm(film);
+  return film && !reducedMotion() ? warmFilm(film) : Promise.resolve();
 }
 
 /** How a story film's moment went: it played (however it ended), it was offered on its card (reduced motion), or there was none. */

@@ -586,12 +586,17 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
-    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
-    if (fresh) warmIntro();
-    const title = fresh ? fontsIn.then(() => titleBeat()) : null;
+    // (INTRO-SHADOW: the intro is fetched while the title is read, so it is in by Begin on all but the slowest connection)
+    // (FIX-SPEED 2: and first: on a new player's line the film comes before the fight's pictures, which it needs none of, and they come
+    //  while it plays; together, a player who had read the title waited ten seconds more on a 20 Mbps line. A film long in coming, or that
+    //  cannot be had, holds the pictures up twelve seconds at the most)
+    const filmIn = fresh ? Promise.race([warmIntro(), new Promise((ok) => setTimeout(ok, 12000))]) : Promise.resolve();
+    // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one)
+    const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
+    const title = fresh ? fontsIn.then(() => titleBeat()).then(() => (intro ? playStory(intro) : undefined)) : null;
     // (FIX-SPEED 2, docs/notes/fix-speed.md: the fighters' sheets are no longer all waited for here: the worn ruler's alone, and below,
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
-    await Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx(), fontsIn]);
+    await Promise.all([filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()])), fontsIn]);
     if (title) await title;
     this.world.sortableChildren = true;
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
@@ -657,13 +662,13 @@ class Game {
         setSetting('ruler', 'iron_stag');
       } else {
         // (FIRST-HOUR-2: the game's name and a line of its story come first)
+        // (a save that is there but has no king yet has them here; a new player has just had both, above)
         if (!title) await titleBeat();
-        // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound); once a save, never again)
-        const intro = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
-        if (intro) {
-          markFilm(this.meta, intro.name);
+        const film = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
+        if (film) {
+          markFilm(this.meta, film.name);
           saveMeta(this.meta);
-          await playStory(intro);
+          if (!title) await playStory(film);
         }
         await pickKing(this.meta);
       }
@@ -6946,11 +6951,12 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   // (QUICK-UPDATES: said again every minute for the first half hour: a browser stops a worker's work a few minutes after the last word to
   //  it, and a first install of the whole game on a slow connection takes longer; the worker fetches only what is still missing)
   const sayInstalled = (): void => {
-    if (!browserFlags().standalone) return;
-    const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
-    say();
-    let said = 0;
-    const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
+    if (browserFlags().standalone) {
+      const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+      say();
+      let said = 0;
+      const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
+    }
   };
   // (FIX-SPEED 2, docs/notes/fix-speed.md: on a first visit the worker's own fetching shares the line with the pictures the first screens
   //  are waiting for. With no worker in charge yet it is registered once the game is up, or after two minutes whatever happens; a visit
