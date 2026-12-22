@@ -1,6 +1,6 @@
 // FIX-SOUND (docs/notes/fix-sound.md): the page's sound through a phone's life, in headless Chromium at 393x852 with a phone's own rule on
 // (no sound before a tap). Nobody hears it: it reads `__audioDebug()` and `__sfxLog` and says what the engine did.
-//   npm run web && node tools/fix-sound/probe.mjs [scene ...]     (scenes: tap boss away home volume mute; three at a time)
+//   npm run web && node tools/fix-sound/probe.mjs [scene ...]     (scenes: tap boss away home volume mute filmEarly filmLate offline; three at a time)
 //   ROOT=<another build's out/web> node tools/fix-sound/probe.mjs   (an older build, for a before and after)
 import { createRequire } from 'node:module';
 import { serve } from '../battle-ui/lib.mjs';
@@ -203,6 +203,77 @@ SCENES.mute = async (say) => {
   say(`after a call took the clock: ${line(await dbg(page))}`);
   return page;
 };
+// a brand-new save: the title, Begin (as soon as it can be tapped, or once the game is loaded), the intro film with a tap in the middle of it, and the
+// king's pick: is the film alone, and does the game's music come in after it?
+const film = (early) => async (say) => {
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(60000);
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.addInitScript(() => { const A = window.AudioContext; window.__ctx = []; window.AudioContext = class extends A { constructor(...a) { super(...a); window.__ctx.push(this); } }; });
+  await page.goto(`http://localhost:${port}/`);
+  const go = page.locator('#titleBeat button').last();
+  await go.waitFor();
+  if (!early) await page.waitForFunction(() => window.__audioDebug, {}, { timeout: 60000 }).catch(() => {});
+  await page.waitForTimeout(early ? 500 : 1500);
+  const box = await go.boundingBox();
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  const look = async (what) => {
+    const r = await page.evaluate(() => { const v = document.querySelector('#filmHost video, .filmClear video'); const d = window.__audioDebug?.() ?? { started: false }; return { film: v ? `film at ${v.currentTime.toFixed(1)} s${v.paused ? ' paused' : ''}${v.muted ? ' muted' : ''} volume ${v.volume.toFixed(2)}` : 'no film', on: !!v && !v.paused && !v.muted, d, clocks: window.__ctx.map((c) => c.state).join(','), up: [...document.querySelectorAll('.omVeil, .om')].map((x) => x.id).filter(Boolean).join(',') }; });
+    say(`${what}: ${r.film}; sound clock ${r.clocks || 'none'}; ${r.d.started ? `track=${r.d.track} sounding=${r.d.sounding.join('+') || '-'} master=${r.d.master.toFixed(2)}` : 'engine not started'}; up: ${r.up || '-'}${r.on && r.d.started && r.d.state === 'running' && r.d.master > 0.05 ? '   <- the game sounds under the film' : ''}`);
+  };
+  await page.waitForFunction(() => (document.querySelector('#filmHost video')?.currentTime ?? 0) > 0.5, {}, { timeout: 40000 }).catch(() => say('the film never began'));
+  await look('film begun');
+  await page.touchscreen.tap(200, 500);
+  await page.waitForTimeout(2500);
+  await look('after a tap on the film');
+  const skip = await page.locator('#filmHost .efSkip').boundingBox().catch(() => null);
+  if (skip) await page.touchscreen.tap(skip.x + skip.width / 2, skip.y + skip.height / 2);
+  await page.waitForTimeout(150);
+  await look('skipped, 0.15 s');
+  await page.waitForTimeout(3000);
+  await look('skipped, 3 s');
+  return page;
+};
+// on a plane: every sound in the worker's keeping, the server gone, the page loaded again: does every recording, spell and track not only
+// come from the worker but decode and play?
+SCENES.offline = async (say) => {
+  const own = serve(process.env.ROOT ?? 'out/web', port + 7);
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(90000);
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  await page.addInitScript(([meta]) => { if (!localStorage.getItem('legends.meta')) { localStorage.setItem('legends.meta', JSON.stringify(meta)); localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false })); } }, [META]);
+  await page.goto(`http://localhost:${port + 7}/?seed=42`);
+  const sw = await (await fetch(`http://localhost:${port + 7}/sw.js`)).text();
+  const want = [...new Set(sw.match(/(?:audio|sfx)\/[\w/.-]+\.opus/g))];
+  // (the worker keeps what a page has used: every sound is asked for once, the page's own files come with it, and it is loaded twice)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => 1));
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.b && navigator.serviceWorker.controller);
+  await page.evaluate(async (files) => { for (let i = 0; i < files.length; i += 24) await Promise.all(files.slice(i, i + 24).map((f) => fetch(f).then((r) => r.arrayBuffer()))); }, want);
+  await page.waitForTimeout(1500);
+  own.closeAllConnections?.();
+  await new Promise((r) => own.close(r));
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.b && window.__audioApi && !document.getElementById('loading')?.offsetParent);
+  await start(page, say);
+  await page.waitForFunction(() => window.__audioDebug().cueFiles >= 132, {}, { timeout: 20000 }).catch(() => {});
+  const bad = await page.evaluate(async (files) => { const oc = new OfflineAudioContext(2, 1, 32000); const bad = []; for (const f of files) try { const r = await fetch(f); if (!r.ok) throw new Error(String(r.status)); const b = await oc.decodeAudioData(await r.arrayBuffer()); if (!(b.duration > 0.02)) throw new Error('empty'); } catch (e) { bad.push(`${f} (${e.message})`); } return bad; }, want);
+  say(`server gone: ${want.length} sound files asked of the worker and decoded, ${bad.length} failed${bad.length ? `: ${bad.slice(0, 5).join(', ')}` : ''}; the page decoded ${(await dbg(page)).cueFiles} recordings for itself`);
+  const played = [];
+  for (const t of ['camp', 'deploy', 'battle', 'boss', 'triumph', 'opening', 'villain', 'comic', 'solemn', 'spire', 'tavern', 'warend']) {
+    await page.evaluate((t) => window.__audioApi.setMusic(t), t);
+    const ok = await page.waitForFunction((t) => window.__audioDebug().sounding.includes(t), t, { timeout: 12000 }).then(() => true, () => false);
+    played.push(`${t}${ok ? '' : ' SILENT'}`);
+  }
+  say(`tracks: ${played.join(', ')}; stand-ins ${(await dbg(page)).fallback.join(',') || 'none'}`);
+  return page;
+};
+SCENES.filmEarly = film(true);
+SCENES.filmLate = film(false);
 const asked = process.argv.slice(2);
 const names = asked.length ? asked : Object.keys(SCENES);
 const outs = [];
