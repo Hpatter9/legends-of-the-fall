@@ -67,4 +67,18 @@ In `tools/fix-fingers/`, against the built game (`ROOT=<folder>` for another bui
 - `faults.mjs`: the few steps of each fault fixed.
 - `lib.mjs`: the three saves and the real touches.
 
-<!-- RESULTS -->
+## What was run
+
+All in the built page, in a desktop browser made to send real touches. Nothing was run on a real phone.
+
+- `taps.mjs` at 360x780, on the build with the sound branch merged in: 173 meant taps, none dropped; 30 of 30 stuttering taps made one click
+  each. Two thumbs down at the very same instant make no click at all: that is the browser's own rule.
+- `faults.mjs` at 360x780: every case passes (`music-under-settings` at 393x852 too).
+- `player.mjs`: 15 players of 200 steps at 360x780, then more at 393x852. No fault. What it flagged was its own mistake: it took a fight held by
+  a skill's sheet or by Settings for one left slowed; those checks now know the difference.
+- `twice.mjs`: the castle's Upgrade, the stall's Buy, the daily chest, a quest's Claim, the achievements' Claim and Claim all, talents, Auto
+  talents, Send again, a spell's Rank up, the Hall's Claim, a wave's card and March to battle. The Hall's Claim pressed twice moves on to the next
+  set, which is right.
+
+Not covered: double taps on the road's pick of a Boon, on rune merges, on the list of heroes ready to rank up and in the Rookery's chest shop;
+`closed.mjs`'s Back walker (rule 2); the player at 412x915.

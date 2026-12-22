@@ -178,6 +178,8 @@ export class HeroLivePanel {
       this.el.querySelector('.fhlWho b')!.textContent = v.name;
       // (FIRST-HOUR-2: its class, the word an army is weak to or resists)
       const cls = weakClassName(v.kind);
+      // (FIX-RULES: the stars are pictures, so the line is given its words too: read aloud, or as text, it had an empty item between two dots)
+      this.el.querySelector<HTMLElement>('.fhlWho small')!.setAttribute('aria-label', [`Level ${v.level}`, cls, v.rank ? `Rank ${v.rank}` : '', v.grade ? `grade ${v.grade}` : '', v.awaken ? `Awakened ${v.awaken}` : ''].filter(Boolean).join(', '));
       iconText(this.el.querySelector<HTMLElement>('.fhlWho small')!, `Lv ${v.level}${cls ? ` · ${cls}` : ''}${v.rank ? ` · Rank ${v.rank}` : ''}${stars ? ` · ${stars}` : ''}${v.awaken ? ` · Awakened ${v.awaken}` : ''}`);
     }
     const ult = this.el.querySelector<HTMLElement>('.fhlUlt')!;

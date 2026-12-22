@@ -514,3 +514,7 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 }
 @keyframes rsFade { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
+
+/* FIX-UI: a placed hero's stats on the deploy screen scroll inside their fixed room; with runes worn the Moves list ended on half a
+   line and nothing said there was more: the foot fades, so a cut row reads as "more below" */
+body.deployInspect #deployLive { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); padding-bottom: 14px; }

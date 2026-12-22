@@ -84,7 +84,9 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '#tip:not([hidden])', kind: 'overlay', act: ['#tipGot'], file: 'tips.ts' },
   { sel: '.fhSheet:not([hidden])', kind: 'overlay', act: ['.fsClose'], file: 'fightHud.ts' },
   // (the cards and pages built before the standard)
-  { sel: '.chestShow', kind: 'overlay', file: 'chestStash.ts' },
+  // (FIX-RUNS: a chest's way out reads "Collect", which is none of the way-out words: named, so Back collects once it shows; while the
+  //  chest is still opening the button is hidden, and Back falls through to the tap that hurries it)
+  { sel: '.chestShow', kind: 'overlay', act: ['.chestGo'], file: 'chestStash.ts' },
   { sel: '.dayCard', kind: 'overlay', file: 'dailyView.ts' },
   { sel: '.ecnLayer', kind: 'overlay', file: 'eidolonChainView.ts' },
   { sel: '.qcWrap', kind: 'overlay', file: 'questCard.ts' },

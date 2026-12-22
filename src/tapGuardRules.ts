@@ -15,8 +15,12 @@ export interface TapNode {
 export const GHOST_MS = 600;
 
 /** Whether a click is a ghost to swallow: `down` is what the finger went down on, `msSinceUp` the time since it lifted. A click with no
- *  tap before it (a key, a script, a screen reader) is never one. */
-export function isGhostClick(down: TapNode | null, target: TapNode | null, msSinceUp: number): boolean {
+ *  tap before it (a key, a script, a screen reader) is never one. FIX-RUNS: nor is one that lands in the very control the finger went
+ *  down in (`sameControl`: both inside one button, link or label): a phone aims the click afresh, and a finger down on a button's icon
+ *  often has its click aimed at the label beside it, a sibling, neither inside the other. That click was swallowed, and the button did
+ *  nothing: at 360 px wide the middle of every tier pill on an army's page (its star beside its count) was such a seam. */
+export function isGhostClick(down: TapNode | null, target: TapNode | null, msSinceUp: number, sameControl = false): boolean {
+  if (sameControl) return false;
   if (!down || !target || msSinceUp > GHOST_MS) return false;
   // (what the finger went down on was taken away, a list drawn again under it: the click on the new one is the tap's own)
   if (!down.isConnected) return false;

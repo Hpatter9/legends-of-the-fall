@@ -14,7 +14,6 @@
 
 import type { Battle } from './battle';
 import { isBoss } from './foes';
-import { ELITE_FOES } from './eliteFoes';
 import { EIDOLON_IDS } from './eidolons';
 
 export const HORN_FULL = 1000;
@@ -97,8 +96,9 @@ export function hornGain(f: HornFight): number {
   return (boss + Math.max(0, f.foes) * HORN.FOE) * (f.auto ? HORN.AUTO : 1);
 }
 
-/** The ordinary foes a fight's heroes have slain so far: fallen foes that are not bosses or elites (their adds count). */
-export const foesSlain = (b: Battle): number => b.units.filter((u) => u.side === 'foe' && !u.alive && !isBoss(u.def) && !ELITE_FOES[u.def]).length;
+/** The foes a fight's heroes have slain so far: fallen foes that are not bosses (their adds count). FIX-PAID: a named elite counts as a
+ *  foe, as the horn's words say ("each foe slain 1"): it had its own 25 in the old Calamity alone, and since that went it added nothing. */
+export const foesSlain = (b: Battle): number => b.units.filter((u) => u.side === 'foe' && !u.alive && !isBoss(u.def)).length;
 
 /** What the horn took: how much went in (none while full), the fill now, and whether it filled just now. */
 export interface HornAdd {

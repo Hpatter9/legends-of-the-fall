@@ -114,7 +114,10 @@ test('buying from the caravan: only on its day, once a ware, with reasons, stand
   // (a poor save is told how much it needs)
   const poor = meta();
   poor.crowns = 10;
-  assert.match(whyNotBuyFrom(poor, 'caravan', caravanStock(poor, day)[1], day)!, /^Needs \d+ more crowns$/);
+  const ware = caravanStock(poor, day)[1];
+  assert.equal(whyNotBuyFrom(poor, 'caravan', ware, day), `Needs ${(ware.price - 10).toLocaleString('en-GB')} more crowns`);
+  poor.crowns = ware.price - 1;
+  assert.equal(whyNotBuyFrom(poor, 'caravan', ware, day), 'Needs 1 more crown');
   // (next week the caravan has new wares and none sold)
   const next = day + 7 <= 0 ? day : dayKey(new Date(Date.UTC(Math.floor(day / 10000), (Math.floor(day / 100) % 100) - 1, day % 100) + 7 * 86400000));
   assert.ok(caravanHere(m, next));

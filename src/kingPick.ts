@@ -45,7 +45,7 @@ const CSS = `
 #kingPick .kpSpells .spIcon { transform: scale(0.42); margin: -18px; }
 #kingPick .kpKing.on { box-shadow: 0 0 0 2px #ffd98a; }
 #kingPick .omFoot .kpGo { flex: 1; }
-@media (max-height: 800px) { #kingPick .kpKing { grid-template-columns: 60px minmax(0, 1fr); } #kingPick .kpKing > .kpFrame { width: 60px; } }
+@media (max-height: 800px) { #kingPick .om { max-height: 98%; } #kingPick .omCrest, #kingPick .omRule { display: none; } #kingPick .kpKings { gap: 5px; } #kingPick .kpKing { padding: 5px 10px; grid-template-columns: 60px minmax(0, 1fr); } #kingPick .kpKing > .kpFrame { width: 60px; } }
 `;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {

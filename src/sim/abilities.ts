@@ -862,13 +862,15 @@ const callTreant = (b: Battle, me: Unit) => callSummon(b, me, 'treant', tal(me, 
 const callWolves = (b: Battle, me: Unit) => {
   if (!callSummon(b, me, 'wolf', 1 + tal(me, 'extra'))) return false;
   // (Summon Beast at Level 5: a dire wolf answers beside the wolf, one at a time, `skillLevels.ts`)
-  if (tal(me, 'dire')) callSummon(b, me, 'direWolf', 0);
+  // (FIX-PAID 2: `dire` is the dire wolf's own strength, 1 unless the hero's Level 5 has its own measure, `LV5_OWN`)
+  const dire = tal(me, 'dire');
+  if (dire) callSummon(b, me, 'direWolf', 0, TIMER.beast, dire);
   return true;
 };
 /** A fighter of `kind` rises on the free tile beside the caster that is nearest the nearest foe, unless more than `more` of its kind stand already.
  *  A hero's summon lasts `ms` of fighting time (SUMMON-TIMERS, `carry.ts`: a minute, half that from an ultimate) and carries into the next
  *  wave; with the summons at their cap, a call renews the one of the caster's nearest its end once it has a quarter of its time left. */
-function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number = TIMER.beast): boolean {
+function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number = TIMER.beast, share = 1): boolean {
   const time = me.side === 'hero' ? durOf(me, ms) : 0;
   if (b.units.filter((x) => x.alive && x.side === me.side && x.def === kind).length > more) {
     const old = time ? renewable(b, me, [kind]) : undefined;
@@ -890,7 +892,7 @@ function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number 
   if (!spots.length) return false;
   spots.sort((x, y) => apart(x, near) - apart(y, near) || apart(me, x) - apart(me, y) || x.v - y.v || x.u - y.u);
   const to = spots[0];
-  const t = addUnit(b, kind, to.u, to.v, { atk: me.power ?? 1, hp: me.maxHp / defOf(me).hp, grade: me.grade });
+  const t = addUnit(b, kind, to.u, to.v, { atk: (me.power ?? 1) * share, hp: (me.maxHp / defOf(me).hp) * share, grade: me.grade });
   t.owner = me.id;
   t.facing = wayTo(t, near);
   if (time) timeSummon(b, t, time);
@@ -1396,7 +1398,7 @@ export const KITS: Record<string, Kit> = {
   },
   wizard: {
     skill: { name: 'Fireball', key: 'Meteor', text: 'A ball of fire flies to the thickest 3x3 and bursts, leaving it burning', need: CHARGE_MAX, dealt: 9, taken: 4, perSec: 2, castMs: 800, anim: 'attack', cast: meteor },
-    passive: { name: 'Cinders', text: 'Its blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
+    passive: { name: 'Cinders', text: 'His blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
   },
   ninjaMonk: {
     skill: { name: 'Flurry of Blows', key: 'Thousand Fists', text: 'Three quick strikes on one foe, who is stunned for 1.5s', need: CHARGE_MAX, dealt: 8, taken: 3, perSec: 2, castMs: 700, anim: 'attack2', cast: flurry },
@@ -1450,8 +1452,8 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Long Shot', text: 'Arrows deal 15% more to foes 4 or more tiles away', far: 0.15 }, // (the joint rebalance: 35% to 15%, the Ranger trimmed by his kit at level 10, docs/notes/joint-rebalance.md)
   },
   warlock: {
-    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and he drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
-    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage his blows deal', leech: 0.2 },
+    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and she drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
+    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage her blows deal', leech: 0.2 },
   },
   illusionist: {
     skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys that draw the foes nearby for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },

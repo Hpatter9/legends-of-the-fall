@@ -255,7 +255,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Overcharge', icon: 'sapphire', text: 'Chain Lightning hits {pow} harder.', tal: { pow: 0.35 } },
     ],
     [
-      { name: 'Storm Conduit', icon: 'orb', text: '30% of his blows leap on to a second foe.', abilities: [ab('tl_lightningMage_conduit', 'Storm Conduit', 'hit', 'chain', { p: 0.3, v: 0.6 })] },
+      { name: 'Storm Conduit', icon: 'orb', text: '30% of her blows leap on to a second foe.', abilities: [ab('tl_lightningMage_conduit', 'Storm Conduit', 'hit', 'chain', { p: 0.3, v: 0.6 })] },
       { name: 'Thunderclap', icon: 'bell', text: 'Foes struck by Chain Lightning are held for 0.7s.', tal: { skillStun: 700 } },
     ],
   ),
@@ -267,7 +267,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Radiant Wave', icon: 'emerald', text: 'Healing Mist heals {pow} more.', tal: { pow: 0.5 } },
     ],
     [
-      { name: 'Second Chance', icon: 'feather', text: 'Once a fight, when she would fall she rises at 30% health.', abilities: [ab('tl_wanderer_chance', 'Second Chance', 'death', 'revive', { v: 0.3 })] },
+      { name: 'Second Chance', icon: 'feather', text: 'Once a fight, when he would fall he rises at 30% health.', abilities: [ab('tl_wanderer_chance', 'Second Chance', 'death', 'revive', { v: 0.3 })] },
       { name: "Shepherd's Flame", icon: 'vial', text: 'Every 8s the weakest ally is healed 18% of its health.', abilities: [ab('tl_wanderer_flame', "Shepherd's Flame", 'tick', 'healAlly', { n: 8, v: 0.18, show: true })] },
     ],
   ),
@@ -324,7 +324,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Bull Neck', 'plate', { hp: HP }], ['Heavy Horns', 'maul', { atk: ATK }], ['Hide Plates', 'scale', { def: 1 }], ['Thundering Hooves', 'boots', { moveSpeed: 0.06 }]],
     [
       { name: 'Longer Charge', icon: 'boots', text: 'Gore Charge runs 2 tiles further.', tal: { reach: 2 } },
-      { name: 'Skull Crusher', icon: 'maul', text: 'The foe it hits is stunned for 2.7s.', tal: { dur: 0.8 } },
+      { name: 'Skull Crusher', icon: 'maul', text: 'The foe he hits is stunned for 2.7s.', tal: { dur: 0.8 } },
     ],
     [
       { name: 'Rampage', icon: 'axe', text: 'Each kill gives back 30% of the pool.', abilities: [ab('tl_minotaur_rampage', 'Rampage', 'kill', 'charge', { v: 60 })] },
@@ -432,11 +432,11 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Dark Focus', 'tome', { atk: 0.03 }], ['Shadow Weave', 'silk', { hp: 0.03 }], ['Whispers', 'scroll', { charge: 0.06 }], ['Bone Charm', 'bone', { def: 1 }]],
     [
       { name: 'Lingering Curse', icon: 'orb', text: 'Eldritch Blast\'s hex burns for 7s.', tal: { dur: 0.4 } },
-      { name: 'Soul Feast', icon: 'shard', text: 'Casting his skill 2 or his ultimate heals him 15% of his health.', tal: { castHeal: 0.15 } },
+      { name: 'Soul Feast', icon: 'shard', text: 'Casting her skill 2 or her ultimate heals her 15% of her health.', tal: { castHeal: 0.15 } },
     ],
     [
-      { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage his blows deal.', tal: { leech: 0.1 } },
-      { name: 'Dread Harvest', icon: 'scythe', text: 'The slain burst for his full attack on the foes beside them.', abilities: [ab('tl_warlock_harvest', 'Dread Harvest', 'kill', 'burst', { v: 1 })] },
+      { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage her blows deal.', tal: { leech: 0.1 } },
+      { name: 'Dread Harvest', icon: 'scythe', text: 'The slain burst for her full attack on the foes beside them.', abilities: [ab('tl_warlock_harvest', 'Dread Harvest', 'kill', 'burst', { v: 1 })] },
     ],
   ),
   illusionist: tree(
@@ -485,7 +485,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Armour-piercing Rounds', icon: 'shard', text: 'Rapid Shot hits {pow} harder.', tal: { pow: 0.35 } },
     ],
     [
-      { name: 'Suppressing Fire', icon: 'bell', text: '40% of his shots slow the foe for 1.5s.', abilities: [ab('tl_rifleBot_suppress', 'Suppressing Fire', 'hit', 'slow', { p: 0.4, w: 1.5 })] },
+      { name: 'Suppressing Fire', icon: 'bell', text: '40% of its shots slow the foe for 1.5s.', abilities: [ab('tl_rifleBot_suppress', 'Suppressing Fire', 'hit', 'slow', { p: 0.4, w: 1.5 })] },
       { name: 'Target Lock', icon: 'ring', text: 'Rapid Shot gives back 40% of its cost, and +8% attack speed.', tal: { refund: 40 }, stats: { atkSpeed: 0.08 } },
     ],
   ),
@@ -541,11 +541,11 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'beastmaster',
     [['Leather Gloves', 'jerkin', { hp: HP }], ['Hooked Whip', 'dagger', { atk: ATK }], ['Animal Lore', 'scroll', { charge: 0.1 }], ['Sure Footing', 'boots', { moveSpeed: 0.06 }]],
     [
-      { name: 'Third Wolf', icon: 'bone', text: 'He can keep a third wolf at his side.', tal: { extra: 1 } },
-      { name: "Alpha's Howl", icon: 'bell', text: 'The wolves he calls hit {pow} harder.', tal: { pow: 0.4 } },
+      { name: 'Third Wolf', icon: 'bone', text: 'She can keep a third wolf at her side.', tal: { extra: 1 } },
+      { name: "Alpha's Howl", icon: 'bell', text: 'The wolves she calls hit {pow} harder.', tal: { pow: 0.4 } },
     ],
     [
-      { name: 'Pack Hunter', icon: 'charm', text: 'Takes 6% less from each ally beside him (the wolves count), and +5% hp.', tal: { huddle: 0.06 }, stats: { hp: 0.05 } },
+      { name: 'Pack Hunter', icon: 'charm', text: 'Takes 6% less from each ally beside her (the wolves count), and +5% hp.', tal: { huddle: 0.06 }, stats: { hp: 0.05 } },
       { name: 'Wild Bond', icon: 'emerald', text: 'Every 6s the weakest ally is healed 15% of its health.', abilities: [ab('tl_beastmaster_bond', 'Wild Bond', 'tick', 'healAlly', { n: 6, v: 0.15, show: true })] },
     ],
   ),
@@ -629,7 +629,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Longer Barrel', icon: 'longbow', text: 'Bombard reaches 2 tiles further.', tal: { reach: 2 } },
     ],
     [
-      { name: 'Cluster Rounds', icon: 'orb', text: '40% of his shots burst: half again on the foes beside the target.', abilities: [ab('tl_siegeBot_cluster', 'Cluster Rounds', 'hit', 'splash', { p: 0.4, v: 0.5 })] },
+      { name: 'Cluster Rounds', icon: 'orb', text: '40% of its shots burst: half again on the foes beside the target.', abilities: [ab('tl_siegeBot_cluster', 'Cluster Rounds', 'hit', 'splash', { p: 0.4, v: 0.5 })] },
       { name: 'Fortress Mode', icon: 'bastion', text: 'Blows from the front lose a further 15%, and +1 defence.', tal: { block: 0.15 }, stats: { def: 1 } },
     ],
   ),
@@ -1029,8 +1029,12 @@ export const pointsSpent = (m: Meta, kind: string): number => picksOf(m, kind).r
 export const pointsFree = (m: Meta, kind: string): number => pointsEarned(m, kind) - pointsSpent(m, kind);
 /** Shards of a kind not yet turned into points. */
 export const shardsToSpend = (m: Meta, kind: string): number => (m.shards[kind] ?? 0) - boughtOf(m, kind) * SHARD_POINT_COST - awakenSpent(m.awakened?.[kind] ?? 0);
-/** Whether shards can buy another point now. */
-export const canBuyPoint = (m: Meta, kind: string): boolean => m.unlocked.includes(kind) && !!TREES[kind] && boughtOf(m, kind) < MAX_SHARD_POINTS && shardsToSpend(m, kind) >= SHARD_POINT_COST;
+/** Whether the points a kind has already (its level's and those bought) pay for its whole tree, so one more could buy nothing: at level 100
+ *  the levels alone give more than a whole tree takes. */
+export const treePaid = (m: Meta, kind: string): boolean => pointsEarned(m, kind) >= FULL_TREE_POINTS + DEEP_TREE_POINTS;
+/** Whether shards can buy another point now. (FIX-PAID 2: never a point no talent is left to take; it took the oaths and gave nothing.) */
+export const canBuyPoint = (m: Meta, kind: string): boolean =>
+  m.unlocked.includes(kind) && !!TREES[kind] && boughtOf(m, kind) < MAX_SHARD_POINTS && shardsToSpend(m, kind) >= SHARD_POINT_COST && !treePaid(m, kind);
 export function buyPoint(m: Meta, kind: string): boolean {
   if (!canBuyPoint(m, kind)) return false;
   const t = ((m.talents ??= {})[kind] ??= { picks: [], bought: 0 });

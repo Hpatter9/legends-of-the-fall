@@ -598,6 +598,10 @@ export class Party {
     // the grid: three or four across, as many rows as fit, a page at a time on a strip that slides sideways; never a scroll
     const grid = $('ptGrid');
     const kinds = this.shown();
+    // (FIX-UI: shown before it is measured: hidden after a search with no answer (and the "no hero" line in its room) it measured next to nothing, and came back as one row of three
+    // giant tiles)
+    $('ptNoResults').hidden = true;
+    grid.hidden = false;
     const shape = gridShape(grid.clientWidth - 8, grid.clientHeight - 8, TILE_W, TILE_H);
     this.per = shape.cols * shape.rows;
     this.tileW = (grid.clientWidth - 8 - 4 * (shape.cols - 1)) / shape.cols;

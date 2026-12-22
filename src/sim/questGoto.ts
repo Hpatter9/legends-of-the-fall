@@ -13,6 +13,7 @@ import { heroName } from './heroNames';
 import type { Cond, Goal, QuestDef } from './questData';
 import { objectiveDone, objectivesOf, type QuestActive } from './quests';
 import { TIERS } from './tiers';
+import { count } from './numWords';
 
 export type Destination =
   /** A quest battle (the party with its cast locked in, then the story). */
@@ -114,7 +115,7 @@ export function ruleLines(q: QuestDef, goal: Goal = q.goal): string[] {
   if (c.levelCap !== undefined) out.push(`Heroes of level ${c.levelCap} or lower`);
   if (c.benchBest) out.push('Your best hero sits out');
   if (c.without?.length) out.push(`Without ${c.without.map(heroName).join(', ')}`);
-  if (c.exactly !== undefined) out.push(`Exactly ${c.exactly} heroes`);
+  if (c.exactly !== undefined) out.push(`Exactly ${count(c.exactly, 'hero', 'heroes')}`);
   if (c.most !== undefined) out.push(`At most ${c.most} hero${c.most === 1 ? '' : 'es'}`);
   return out;
 }

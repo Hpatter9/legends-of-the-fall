@@ -5,7 +5,7 @@
 // Each relic wears its own painting and glow (ART-WIRE-6b), the three folded in their run relic's; a relic with none shows its letter on the
 // rarity's colour.
 
-import { KEPT, type KeptId, type KeptRarity } from './sim/keptRelics';
+import { KEPT, rankValue, shareWord, waitWord, type KeptId, type KeptRarity } from './sim/keptRelics';
 import { LONG_ROAD } from './sim/roadSave';
 import { ARMY_RELIC, FIRST_CLEAR_SHARDS, LEGEND_CLEAR_SHARDS } from './sim/keptCollection';
 
@@ -71,19 +71,16 @@ export function lookOf(id: KeptId, rank: number): RelicLook {
 const KEY_WORD: Readonly<Record<string, string>> = { atk: 'Attack', hp: 'Health', mana: 'Mana', weak: 'Weakness', rune: 'Runes', spell: 'Spells', summon: 'Summons', decree: 'Decree', guard: 'Guard', per: 'A foe', max: 'Most', lives: 'Lives', ms: 'Rise after' };
 export function rankDiff(id: KeptId, from: number, to: number): string[] {
   const out: string[] = [];
-  const fmt = (key: string, v: number): string => (key === 'ms' ? `${Math.round(v / 100) / 10} s` : key === 'mana' || key === 'lives' ? `+${v}` : key === 'weak' && id === 'weakCodex' ? `×${v}` : `+${Math.round(v * 100)}%`);
+  // (FIX-PAID: the fight's own numbers, `rankValue`, in the card's own words: whole lives, exact shares, the rise as the fight steps it;
+  // this had its own sum and rounding, so it told "Lives +1 → +1.5" and "A foe +3% → +3%")
+  const fmt = (key: string, v: number): string => (key === 'ms' ? waitWord(v) : key === 'mana' || key === 'lives' ? `+${v}` : key === 'weak' && id === 'weakCodex' ? `×${v}` : `+${shareWord(v)}`);
   for (const key of Object.keys(KEPT[id].n)) {
-    const a = rankValueAt(id, key, Math.max(1, from));
-    const b = rankValueAt(id, key, to);
-    if (a !== b) out.push(`${KEY_WORD[key] ?? key} ${fmt(key, a)} → ${fmt(key, b)}`);
+    const a = fmt(key, rankValue(id, key, Math.max(1, from)));
+    const b = fmt(key, rankValue(id, key, to));
+    if (a !== b) out.push(`${KEY_WORD[key] ?? key} ${a} → ${b}`);
   }
   return out;
 }
-const rankValueAt = (id: KeptId, key: string, r: number): number => {
-  const s = KEPT[id].n[key];
-  const v = s[0] + ((s[1] - s[0]) * (Math.min(5, r) - 1)) / 4;
-  return Math.round(v * 10000) / 10000;
-};
 
 /** Where a relic is found, in words (its card's last line). */
 export function whereFound(id: KeptId): string {

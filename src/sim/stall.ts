@@ -14,7 +14,8 @@ import { mixSeed, Rng } from './rng';
 import { grantTomes, type TomeSize } from './tomes';
 import { readTrade } from './traders';
 import { REMEDY_LIST, grantRemedy, type RemedyId } from './remedies';
-import { addShards, relicShelf, type ShardGain } from './keptCollection';
+import { addShards, relicFull, RELIC_FULL, relicShelf, type ShardGain } from './keptCollection';
+import { count } from './numWords';
 import type { KeptId } from './keptRelics';
 
 const STALL_SALT = 0x57a11;
@@ -93,7 +94,9 @@ export const copiesLeft = (m: Meta, w: Ware, day: number): number => Math.max(0,
 export function whyNotBuy(m: Meta, w: Ware, day: number): string | null {
   if (standingOf(m) < w.standing) return `Standing ${w.standing}`;
   if (copiesLeft(m, w, day) <= 0) return 'Sold out';
-  if (m.crowns < w.price) return `Needs ${w.price - m.crowns} more crowns`;
+  // (FIX-PAID: shards of a relic at its last rank only came back as crowns, fewer than the price: a bundle bought for nothing)
+  if (w.type === 'relic' && relicFull(m, w.relic)) return RELIC_FULL;
+  if (m.crowns < w.price) return `Needs ${count(w.price - m.crowns, 'more crown')}`;
   return null;
 }
 

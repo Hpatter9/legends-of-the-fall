@@ -29,8 +29,16 @@ const note = (list: typeof eaten, e: MouseEvent, t: Node | null): void => {
   if (list.length > 400) list.shift();
 };
 
+/** The things a tap presses as one: a click anywhere in one of them is that control's, whichever of its parts it lands on. */
+const CONTROL = 'button, a, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]';
 /** The control a node is of (the thing a tap on it presses), or the node itself. */
-const controlOf = (n: EventTarget | null): Element | null => (n instanceof Element ? (n.closest('button, a, input, select, textarea, summary, [role="button"]') ?? n) : null);
+const controlOf = (n: EventTarget | null): Element | null => (n instanceof Element ? (n.closest(CONTROL) ?? n) : null);
+/** FIX-RUNS: whether the finger went down in, and the click landed in, the very same control (a button's icon and its label, say). */
+const sameControl = (a: EventTarget | null, b: EventTarget | null): boolean => {
+  const c = controlOf(a);
+  return !!c && c === controlOf(b) && c.matches(CONTROL);
+};
+
 /** Whether the control last tapped is still what a finger finds where it was tapped (not gone, nor under something its tap opened). */
 const stillThere = (l: Lift): boolean => {
   const at = document.elementFromPoint(l.x, l.y);
@@ -85,7 +93,7 @@ export function installTapGuard(): void {
     }
     l.tap.clicked = true;
     // (given a newer touch's place, it lands on what that touch was on: the browser's doing, and no panel opened under the finger)
-    if (Math.hypot(e.clientX - l.x, e.clientY - l.y) > 1 || !isGhostClick(l.down, t, e.timeStamp - l.t)) return;
+    if (Math.hypot(e.clientX - l.x, e.clientY - l.y) > 1 || !isGhostClick(l.down, t, e.timeStamp - l.t, sameControl(l.down, t))) return;
     // (a label passes its click on to its control: that is the tap's own)
     if (t instanceof HTMLElement && 'labels' in t && [...((t as HTMLInputElement).labels ?? [])].some((x) => l.down && x.contains(l.down))) return;
     note(ghosts, e, t);

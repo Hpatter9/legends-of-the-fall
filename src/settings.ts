@@ -247,7 +247,7 @@ export function openSettings(at: Page | null = null): void {
   page = at;
   draw();
   $('settings').hidden = false;
-  // (FIX-FINGERS: the king's spell nodes are laid over the page, above Settings, and answered taps there: `spellFan.css` hides them)
+  // (FIX-UI: the fight's spell nodes stand aside: they floated over the Settings rows, `spellFan.css`)
   document.body.classList.add('settingsUp');
 }
 
@@ -715,6 +715,7 @@ function volumeRow(title: string, key: 'music' | 'effects', value: number, offHi
   slider.max = '100';
   slider.step = String(SLIDER_STEP);
   slider.value = String(value);
+  slider.dataset.volume = key;
   slider.setAttribute('aria-label', `${title} volume`);
   const readout = r.querySelector('em')!;
   // (the volume follows the slider as it moves, so it can be set by ear; the settings are not ducked under the music)

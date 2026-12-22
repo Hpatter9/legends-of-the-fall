@@ -14,14 +14,39 @@ import { iconEl } from './sweepIcons';
 /** HALL-LIGHT (docs/notes/hall-light.md): each hero's portrait as a picture made once from its sheet's canvas and kept, by sheet: a cell
  *  shows an <img> of it, never a canvas of its own (seventy canvases, each its own layer, made the Hall the heaviest screen to scroll). */
 const PICS = new Map<string, string>();
-const picOf = (sheet: string): string | null => {
+/** FIX-SPEED (docs/notes/fix-speed.md): the portraits still to be made, by sheet, with the cells waiting on each. Seventy portraits were
+ *  once cut from their sheets (each sheet decoded for it) and encoded in the tap that first opened the Hall: most of a second on a
+ *  mid-range phone. They are now made a few to a turn once the page is up, and each encoded off the page's own thread (`toBlob`), so
+ *  the Hall opens at once and its portraits arrive over the next moments. */
+const WAITING = new Map<string, HTMLImageElement[]>();
+let making = false;
+const makeSome = (): void => {
+  let n = 0;
+  for (const [sheet, cells] of WAITING) {
+    WAITING.delete(sheet);
+    portrait(sheet, 40).toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      PICS.set(sheet, url);
+      for (const c of cells) c.src = url;
+      // (a cell that asked while this one was being encoded)
+      for (const c of WAITING.get(sheet) ?? []) c.src = url;
+      WAITING.delete(sheet);
+    });
+    if (++n >= 4) break;
+  }
+  if (WAITING.size) setTimeout(makeSome, 16);
+  else making = false;
+};
+const picInto = (img: HTMLImageElement, sheet: string): void => {
   const had = PICS.get(sheet);
-  if (had) return had;
-  // (a sheet not loaded yet draws a blank: nothing is kept, and the next look tries again)
-  if (!hasSheet(sheet)) return null;
-  const url = portrait(sheet, 40).toDataURL();
-  PICS.set(sheet, url);
-  return url;
+  if (had) return void (img.src = had);
+  const cells = WAITING.get(sheet);
+  if (cells) cells.push(img);
+  else WAITING.set(sheet, [img]);
+  if (making) return;
+  making = true;
+  setTimeout(makeSome, 0);
 };
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -83,11 +108,11 @@ export function openHall(m: Meta, save: () => void, onClose?: () => void): void 
       const cell = el('div', `hallHero${r.owned ? '' : ' shut'}`);
       cell.dataset.kind = r.kind;
       const pic = el('span', 'hallPic');
-      const url = picOf(UNITS[r.kind].sheet);
-      if (url) {
+      // (a sheet not loaded yet draws a blank: nothing is kept, and the next look tries again)
+      if (hasSheet(UNITS[r.kind].sheet)) {
         const img = el('img');
-        img.src = url;
         img.alt = '';
+        picInto(img, UNITS[r.kind].sheet);
         pic.append(img);
       }
       const pips = iconEl('i', 'hallPips', r.owned ? '●'.repeat(Math.min(HALL_RANK_MAX, r.rank)) + '○'.repeat(Math.max(0, HALL_RANK_MAX - r.rank)) : '');

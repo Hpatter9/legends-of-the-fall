@@ -27,11 +27,13 @@ const OWNS: readonly SkillPick[] = [OWN1, OWN2, OWN3];
 /** A kind's slots in order (skill 1, 2, 3; two for a kit with no third skill). */
 export type Loadout = SkillPick[];
 
-/** The library cuts study by this share a level (rounded up, at least one fight). */
+/** The library cuts study by this share a level (to the nearest whole fight, at least one). */
 export const STUDY_CUT = 0.08;
 
-/** Fights a book takes to study with a library of `library` levels. */
-export const studyLength = (book: BookDef, library = 0): number => Math.max(1, Math.ceil(STUDY[book.rarity] * (1 - STUDY_CUT * library)));
+/** Fights a book takes to study with a library of `library` levels. FIX-PAID 2 (the director's call): to the nearest fight, where it was
+ *  rounded up and the first levels' cut was mostly lost (a Common book's five fights were five still at levels 1 and 2). The share is
+ *  rounded to a ten-thousandth first, so a half is a half whatever the floats make of it. */
+export const studyLength = (book: BookDef, library = 0): number => Math.max(1, Math.round(Math.round(STUDY[book.rarity] * (1 - STUDY_CUT * library) * 1e4) / 1e4));
 /** Heroes that may study at once: one with no library, two from level 1, three from level 3, four at level 5. */
 export const studentCap = (library = 0): number => (library >= 5 ? 4 : library >= 3 ? 3 : library >= 1 ? 2 : 1);
 
@@ -322,11 +324,17 @@ export function readBooks(m: Meta): void {
   const books: Record<string, number> = {};
   if (m.books && typeof m.books === 'object') for (const [id, n] of Object.entries(m.books)) if (bookById(id) && typeof n === 'number' && n >= 1) books[id] = Math.floor(n);
   m.books = books;
+  // (FIX-PAID: the Scriptorium's book of another calling is the hero's own too: one a hero, never a lost technique, and only while the
+  // room stands. Read as `suitedTo` alone, a reload forgot the skill it had learnt, emptied its slot, and dropped a book half read with
+  // its copy.)
+  const cross: Record<string, string> = {};
+  const scriptorium = roomOpen(m.castle, 'scriptorium');
+  const mayHold = (kind: string, book: BookDef): boolean => suitedTo(kind, book) || (scriptorium && !book.lost && (cross[kind] ??= book.id) === book.id);
   const learned: Record<string, string[]> = {};
   if (m.learned && typeof m.learned === 'object')
     for (const [kind, ids] of Object.entries(m.learned)) {
       if (!ALL_HEROES.includes(kind) || !Array.isArray(ids)) continue;
-      const ok = [...new Set(ids)].filter((id): id is string => typeof id === 'string' && !!bookById(id) && bookById(id)!.from.hero !== kind && suitedTo(kind, bookById(id)!));
+      const ok = [...new Set(ids)].filter((id): id is string => typeof id === 'string' && !!bookById(id) && bookById(id)!.from.hero !== kind && mayHold(kind, bookById(id)!));
       if (ok.length) learned[kind] = ok;
     }
   m.learned = learned;
@@ -334,7 +342,7 @@ export function readBooks(m: Meta): void {
   if (m.study && typeof m.study === 'object')
     for (const [kind, s] of Object.entries(m.study)) {
       const book = s && typeof s.book === 'string' ? bookById(s.book) : undefined;
-      if (!ALL_HEROES.includes(kind) || !book || !suitedTo(kind, book) || knowsBook(m, kind, book)) continue;
+      if (!ALL_HEROES.includes(kind) || !book || !mayHold(kind, book) || knowsBook(m, kind, book)) continue;
       study[kind] = { book: book.id, done: Math.max(0, Math.floor(Number(s.done) || 0)) };
     }
   m.study = study;
