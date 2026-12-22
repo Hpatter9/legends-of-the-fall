@@ -414,6 +414,12 @@ for (const f of readdirSync('src/art/fx/spells').filter((f) => f.endsWith('.webp
 }
 // (IPHONE-MEMORY: each atlas's half-size copy, which a device short of memory loads in its place (tools/iphone-memory/half.py); listed for
 // the service worker too, so it plays offline)
+// KF-SPELLS: the 45 newer royal spells' paintings, a sheet a school
+mkdirSync(`${out}/fx/royal`, { recursive: true });
+for (const f of readdirSync('src/art/fx/royal').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/fx/royal/${f}`, `${out}/fx/royal/${f}`);
+  SPELL_ART_FILES.push(`fx/royal/${f}`);
+}
 mkdirSync(`${out}/fx/spells/half`, { recursive: true });
 for (const f of readdirSync('src/art/fx/spells/half').filter((f) => f.endsWith('.webp'))) {
   copyFileSync(`src/art/fx/spells/half/${f}`, `${out}/fx/spells/half/${f}`);

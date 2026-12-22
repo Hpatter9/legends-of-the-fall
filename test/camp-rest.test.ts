@@ -10,6 +10,7 @@ import { canRest, holdWake, lightenArt, restArt, restState, restable, resting, s
 import { leanSheet, predictKept } from '../src/render/texReadyRules';
 import { KEPT_NEEDS } from '../src/render/keptNeedsData';
 import { SPELL_SESSIONS } from '../src/render/spellLooks';
+import { ROYAL_ROWS } from '../src/render/royalPaintRules';
 import { BFX_CORE, BFX_PX, BFX_SOFT } from '../src/render/blenderFxData';
 import { KIT_SESSION } from '../src/ultEpicRules';
 import { BfxPages } from '../src/render/blenderFxBudget';
@@ -25,6 +26,7 @@ function sizeOf(file: string): number {
 const MB = new Map<string, number>([
   ...Object.keys(SPELL_SESSIONS).map((s) => [`spell-sheet-${s}`, (sizeOf(`src/art/fx/spells/${s}.webp`) * 4) / 1048576] as const),
   ...BFX_CORE.map((a) => [`bfx-px-${a}`, (BFX_PX[a][0] * BFX_PX[a][1] * 4) / 1048576] as const),
+  ...Object.keys(ROYAL_ROWS).map((s) => [`royal-${s}`, (sizeOf(`src/art/fx/royal/${s}.webp`) * 4) / 1048576] as const),
   ...BFX_SOFT.map((_, i) => [`bfx-soft-${i}`, (sizeOf(`src/art/fx/blender/soft-${i}.webp`) * 4) / 1048576] as const),
 ]);
 const IDS = [...MB.keys()];
