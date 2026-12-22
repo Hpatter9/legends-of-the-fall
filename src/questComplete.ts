@@ -110,7 +110,7 @@ export function openQuestComplete(view: CompleteView, hooks: CompleteHooks = {})
   }
   const say = (line: string): string => (hooks.quest ? giverWords(hooks.quest, line) : line);
   // (told words, a find's or Duchess's, wear no speech marks: `toldPlainly`)
-  const quoted = (line: string): string => saidLine(say(line), !!hooks.quest && toldPlainly(hooks.quest));
+  const quoted = (line: string): string => saidLine(say(line), view.story?.plain || (!!hooks.quest && toldPlainly(hooks.quest)));
 
   // the giver: their painted face, name and the line under it
   const who = view.giver.key ? giverName(view.giver.key) : { name: view.giver.name ?? '', title: view.giver.title ?? '' };
@@ -136,7 +136,7 @@ export function openQuestComplete(view: CompleteView, hooks: CompleteHooks = {})
     for (const line of view.story.told) well.append(el('p', '', line));
     view.story.said.forEach((line, i) => {
       const q = el('p', 'qxSaid', quoted(line));
-      if (i === view.story!.said.length - 1 && who.name) q.append(el('cite', '', ` ${who.name}`));
+      if (i === view.story!.said.length - 1 && who.name && !view.story!.plain) q.append(el('cite', '', ` ${who.name}`));
       well.append(q);
     });
   }

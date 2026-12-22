@@ -32,7 +32,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
       'Come back to me from ten fights, and let me fill them. I have had too many evenings of washing cups that nobody drank from.',
     ],
     going: 'Your cups are on the shelf by the fire. I have not put them away.',
-    done: ['Ten times I have poured, and every cup was used. There was a chest left in my keeping by a man who did not come back for his. He would want it to go to someone who does.'],
+    done: ['I have poured for all of you, ten nights over, and there was not a cup left dry. There is a chest under the bench that a man left in my keeping, a long time ago. I have stopped waiting for him. Open it.'],
     goal: { kind: 'wavesWon', n: 10 },
     reward: { crowns: 150, chest: 'bronze' },
     mood: 'warm',

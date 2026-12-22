@@ -10,8 +10,8 @@ W=tools/intro-shadow/work
 OUT=docs/samples/intro-shadow
 mkdir -p "$W" "$OUT"
 python3 tools/intro-shadow/prep.py > /dev/null
-node tools/intro-shadow/render.mjs --from 0 --to 18.2 --out "$W/a.mp4" > "$W/a.log" 2>&1 &
-node tools/intro-shadow/render.mjs --from 18.2 --to 36.5 --out "$W/b.mp4" > "$W/b.log" 2>&1 &
+node tools/shadow-play/render.mjs tools/intro-shadow --from 0 --to 18.2 --out "$W/a.mp4" > "$W/a.log" 2>&1 &
+node tools/shadow-play/render.mjs tools/intro-shadow --from 18.2 --to 36.5 --out "$W/b.mp4" > "$W/b.log" 2>&1 &
 wait
 printf "file 'a.mp4'\nfile 'b.mp4'\n" > "$W/parts.txt"
 ffmpeg -v error -y -f concat -safe 0 -i "$W/parts.txt" -c copy "$W/video.mp4"
@@ -19,5 +19,5 @@ ffmpeg -v error -y -f concat -safe 0 -i "$W/parts.txt" -c copy "$W/video.mp4"
 ffmpeg -v error -y -i "$W/video.mp4" -c:v libx264 -preset slower -b:v 1225k -pass 1 -passlogfile "$W/x264" -pix_fmt yuv420p -an -f mp4 /dev/null
 ffmpeg -v error -y -i "$W/video.mp4" -c:v libx264 -preset slower -b:v 1225k -pass 2 -passlogfile "$W/x264" -pix_fmt yuv420p -an "$W/video-small.mp4"
 python3 tools/intro-shadow/sound.py "$W/video-small.mp4" src/films/intro.mp4
-python3 tools/intro-shadow/sheet.py src/films/intro.mp4 "$OUT/intro-shadow-sheet.jpg" 4 12
+ffmpeg -v error -y -i src/films/intro.mp4 -vf "fps=4,scale=180:-1,tile=12x13" -frames:v 1 -q:v 3 "$OUT/intro-shadow-sheet.jpg"
 ls -la src/films/intro.mp4

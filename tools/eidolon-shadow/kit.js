@@ -53,12 +53,15 @@ export function block(draw) { glow.save(); glow.globalCompositeOperation = 'dest
  *  foot [x, y] in the picture, sy. */
 export function figure(c, name, o) {
   const im = img[name], li = img[name + '-light']; const base = c.getTransform(); for (const [ctx, pic, a, block] of planes(c, im, li, o)) { if (!pic || a <= 0) continue;
-    ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); if (o.skew) ctx.transform(1, 0, o.skew, 1, 0, 0); ctx.scale(o.s * (o.flip ? -1 : 1), o.s * (o.sy ?? 1)); ctx.translate(-o.foot[0], -o.foot[1]); ctx.globalAlpha = Math.min(1, a); ctx.drawImage(pic, 0, 0); if (a > 1 && pic === li) { ctx.globalAlpha = a - 1; ctx.drawImage(pic, 0, 0); } ctx.restore(); }
+    ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); if (o.skew) ctx.transform(1, 0, o.skew, 1, 0, 0); ctx.scale(o.s * (o.flip ? -1 : 1) * (o.sx ?? 1), o.s * (o.sy ?? 1)); ctx.translate(-o.foot[0], -o.foot[1]); ctx.globalAlpha = Math.min(1, a); ctx.drawImage(pic, 0, 0); if (a > 1 && pic === li) { ctx.globalAlpha = a - 1; ctx.drawImage(pic, 0, 0); } ctx.restore(); }
 }
+/** Which pose a puppet is in at `t`, and how wide it stands: `acts` is [[from, pose], ...], and it goes from one to the next as a paper puppet does, turned
+ *  edge-on (`half` seconds either side) and showing its other side, never in one frame. */
+export function turned(acts, t, half = 0.15) { let i = 0; while (i + 1 < acts.length && t >= acts[i + 1][0]) i++; let d = 9; for (const [a] of acts.slice(1)) d = Math.min(d, Math.abs(t - a)); const u = Math.min(1, d / half); return { pose: acts[i][1], sx: Math.max(0.07, Math.sin(u * PI / 2)) }; }
 /** One frame of a strip of `n` square cells; `foot` in the cell. */
 export function frameOf(c, name, n, f, o) {
   const im = img[name], li = img[name + '-light'], w = im.width / n, h = im.height; f = ((Math.floor(f) % n) + n) % n;
-  const base = c.getTransform(); for (const [ctx, pic, a, block] of planes(c, im, li, o)) { if (!pic || a <= 0) continue; ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); ctx.scale(o.s * (o.flip ? -1 : 1), o.s * (o.sy ?? 1)); ctx.globalAlpha = Math.min(1, a); const [fx, fy] = o.foot ?? [w / 2, h]; ctx.drawImage(pic, f * w, 0, w, h, -fx, -fy, w, h); ctx.restore(); }
+  const base = c.getTransform(); for (const [ctx, pic, a, block] of planes(c, im, li, o)) { if (!pic || a <= 0) continue; ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); ctx.scale(o.s * (o.flip ? -1 : 1) * (o.sx ?? 1), o.s * (o.sy ?? 1)); ctx.globalAlpha = Math.min(1, a); const [fx, fy] = o.foot ?? [w / 2, h]; ctx.drawImage(pic, f * w, 0, w, h, -fx, -fy, w, h); ctx.restore(); }
 }
 
 // ---- jointed heads and figures ------------------------------------------------------------------------------------------------------------

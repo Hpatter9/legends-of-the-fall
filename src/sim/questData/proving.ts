@@ -1,5 +1,5 @@
 // The Keep's Proving Grounds (QUESTS-3, `docs/notes/quests-design.md` section 6): Oswy Carne, drillmaster, who has
-// buried eleven companies, with twelve pure challenges. Each teaches what one of them died of not knowing: fewer heroes, no spells, no hires,
+// buried seven companies, with twelve pure challenges. Each teaches what one of them died of not knowing: fewer heroes, no spells, no hires,
 // lower levels, one run without a mistake. Each opens with an army, or a tier, and rises from two stars to five. Pure data.
 
 import type { QuestDef } from '../questData';
@@ -14,11 +14,11 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     length: 'short',
     text: 'Fell the Orc Chieftain with two heroes or fewer on the field',
     offer: [
-      'I am Oswy Carne. I drill this garrison. I have buried eleven companies, and most of them died the same way: they were split up, and nobody had ever taught them how to be two.',
+      'I am Oswy Carne. I drill this garrison. I have buried seven companies, and most of them died the same way: they were split up, and nobody had ever taught them how to be two.',
       'So I start with that. Take the Orc Chieftain with two heroes. Learn it here, where somebody can still carry you home.',
     ],
     going: 'Two. If one of you starts looking round for the rest, then you have not learned it yet.',
-    done: ['Good. You watched each other and not the crowd. I had a pair once who could do that. They held a stair for an hour, and forty people got out behind them. You can go on.'],
+    done: ['Good. You watched each other and not the crowd. I had a pair once who could do that. They held a stair for an hour, and a whole street got out behind them. You can go on.'],
     goal: { kind: 'bossDown', n: 1, boss: ['orcChieftain'], most: 2 },
     reward: { crowns: 60 },
     mood: 'grim',
@@ -36,7 +36,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
       'Ten waves. No ultimate, no spell. You must know in your bones that you can win without them. Then you will use them when they matter, and not when you are frightened.',
     ],
     going: 'I take that horn down and clean it every night. It still has their mud in it.',
-    done: ['Ten, and you never once reached for it. Now, when you do sound it, it will mean something. These are the drill books from Aldermoor. I went back for them.'],
+    done: ['You never once reached for it. Now, when you do sound it, it will mean something. These are the drill books from Aldermoor. I went back for them.'],
     goal: { kind: 'wavesWon', n: 10, noUlts: true, noSpells: true },
     reward: { crowns: 90, tomes: { small: 2 } },
     mood: 'heroic',
@@ -90,7 +90,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
       'Leave your strongest hero behind. Win five boss waves. Do it now, on a day when it is only practice.',
     ],
     going: 'Your best has been in here twice to ask me how it goes. I said, sit down. They will tell you themselves.',
-    done: ['Five, with nobody to look to. Your champion counted you back in at the gate, and then went away and wept, where they thought that nobody could see. Do not say I told you.'],
+    done: ['You had nobody to look to, and you did not look. Your champion counted you back in at the gate, and then went away and wept, where they thought that nobody could see. Do not say I told you.'],
     goal: { kind: 'bossDown', n: 5, benchBest: true },
     reward: { crowns: 100, tomes: { small: 3 } },
     mood: 'grim',

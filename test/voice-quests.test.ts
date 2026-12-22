@@ -13,9 +13,6 @@ import { CHAINS } from '../src/sim/eidolonChainData';
 /** The guide's silly words, and the props the old quests' jokes were built on. */
 const SILLY = /\b(biscuits?|tea|teacups?|tea-towel|turnips?|trousers|breeches|paperwork|permits?|forms? in triplicate|triplicate|queues?|promotions?|holidays?|pay ?slips?|cushions?|cabbages?|spoons?|haiku|napkins?|pamphlets?|abacus|invoices?|receipts?|audit(s|or|ors)?|footnotes?|insurance|policy-holders?|tabs?|plaques?|snacks?|hat stand|menus?|goose|geese|socks?|insufferable|chandelier|certificates?|landlubbers?|kettle-lid)\b/i;
 
-/** The Eidolon chains' own battles are not this rewrite's: their words are left to their own pass. */
-const chainBattles = new Set(CHAINS.flatMap((c) => c.parts.map((p) => (p.goal.kind === 'battle' ? p.goal.battle : ''))));
-
 /** Everything a player reads of the quests, each with where it stands. */
 function lines(): [string, string][] {
   const out: [string, string][] = [];
@@ -23,10 +20,15 @@ function lines(): [string, string][] {
   for (const g of Object.values(GIVERS)) out.push([g.id, g.title]);
   for (const [id, l] of Object.entries(GWEN_REMARKS)) out.push([`remark ${id}`, l]);
   for (const qb of QUEST_BATTLES) {
-    if (chainBattles.has(qb.id)) continue;
     out.push([qb.id, qb.title], [qb.id, qb.blurb], [qb.id, qb.boss?.name ?? ''], [qb.id, qb.boss?.title ?? '']);
     const cast = qb.cast.map((s) => s.heroes[0]);
     for (const sc of [qb.before(cast), qb.after(cast)]) for (const s of sc.shots) for (const l of [s.caption ?? '', ...(s.lines ?? []).map((x) => x.text)]) out.push([qb.id, l]);
+  }
+  for (const c of CHAINS) {
+    out.push([c.id, c.title], [c.id, c.giver.title], [c.id, c.call?.line ?? '']);
+    for (const p of c.parts) out.push([p.id, p.title], [p.id, p.begin], [p.id, p.piece.name], [p.id, p.piece.lines[0]], [p.id, p.piece.lines[1]]);
+    for (const s of c.prologue?.shots ?? []) for (const l of s.lines ?? []) out.push([`${c.id} prologue`, l.text]);
+    for (const b of c.binding ?? []) out.push([`${c.id} binding`, b.text ?? '']);
   }
   return out;
 }

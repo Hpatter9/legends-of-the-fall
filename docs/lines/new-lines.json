@@ -5404,7 +5404,7 @@
    ]
   },
   "clear:ogres": {
-   "title": "Ogre Clans: Sent Home",
+   "title": "Ogre Clans: Turned Back",
    "blurb": "The Horned Ogre falls, and the clans climb back to the crags.",
    "cast": {
     "boss": "unit:hornedOgre",
@@ -5536,7 +5536,7 @@
    ]
   },
   "clear:yokai": {
-   "title": "Night Parade: Concluded",
+   "title": "Night Parade: Ended",
    "blurb": "The Oni King falls, and the lanterns go out along the mountain.",
    "cast": {
     "boss": "unit:oniKing",

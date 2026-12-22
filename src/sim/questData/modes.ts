@@ -15,7 +15,7 @@ const DAILY: readonly QuestDef[] = [
       'Two days running, if you can. They tell me that the bread for the second day is for the ones who could not get to the front of the line on the first.',
     ],
     going: 'They are baking tonight. You can smell it from the bend in the road. I saw people standing there just to breathe.',
-    done: ['Two days, and nobody went without. I helped to carry the last of it down. A boy asked me whether there would be more tomorrow, and I told him yes, before I had thought. So I am going to go and learn how to bake.'],
+    done: ['Nobody went without, either day. I helped to carry the last of it down. A boy said, "Will there be more tomorrow?" and I told him yes, before I had thought. So I am going to go and learn how to bake.'],
     goal: { kind: 'clearDaily', n: 1 }, // (FIX-RULES: a streak's goal is the amount a day, one daily; the days running are `streak`)
     streak: 2,
     reward: { crowns: 100 },
@@ -31,7 +31,7 @@ const DAILY: readonly QuestDef[] = [
     text: 'Clear the daily challenge on 5 days',
     offer: ["Brigid the baker has flour for a week, and there are more to feed than she has ever fed. She can manage it if the wood gets in for the ovens. That comes by the daily road. She needs five days. She has burnt the shop's own shelves for the other two."],
     going: 'She has a tally chalked on the oven door, one stroke for each day that the wood came. She pats it as she goes by.',
-    done: ['Five, and nobody in this keep has gone to bed hungry this week. I had not been able to say that since the spring. She fell asleep with her head on the kneading board, and I left her there. She wanted you to have this.'],
+    done: ['Nobody in this keep has gone to bed hungry this week. I had not been able to say that since the spring. She fell asleep with her head on the kneading board, and I left her there. She wanted you to have this.'],
     goal: { kind: 'clearDaily', n: 5 },
     reward: { crowns: 220, tomes: { small: 1 } },
     mood: 'warm',

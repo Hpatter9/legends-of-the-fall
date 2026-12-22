@@ -1,0 +1,122 @@
+{
+  "title": "The Beast Packs, dispersed",
+  "out": "army-broken-beasts",
+  "length": 7.5,
+  "kbps": 1150,
+  "figures": {
+    "boar": [
+      "src/art/cine/foe-boarKing.webp",
+      1,
+      2.6
+    ],
+    "keep": [
+      "src/art/war-table/keep-5.webp",
+      2,
+      2.4
+    ]
+  },
+  "strips": {
+    "black": [
+      "src/art/units/hires/werewolf_black.png",
+      228,
+      180,
+      0,
+      11,
+      2,
+      1.5
+    ],
+    "red": [
+      "src/art/units/hires/werewolf_red.png",
+      228,
+      180,
+      0,
+      11,
+      2,
+      1.5
+    ],
+    "white": [
+      "src/art/units/hires/werewolf_white.png",
+      228,
+      180,
+      1,
+      11,
+      2,
+      1.5
+    ]
+  },
+  "lands": [
+    "autumn",
+    "plains"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      2.0,
+      5.5,
+      0.65,
+      0.8,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.2,
+      "cineWhoosh-1",
+      0.8
+    ],
+    [
+      0.38,
+      "ultImpact-1",
+      0.7
+    ],
+    [
+      1.0,
+      "slam-1",
+      0.6,
+      0.8
+    ],
+    [
+      1.6,
+      "slam-2",
+      0.9,
+      0.7
+    ],
+    [
+      1.62,
+      "earthRumble-2",
+      0.8
+    ],
+    [
+      1.7,
+      "windGust-1",
+      0.7
+    ],
+    [
+      2.9,
+      "earthRumble-1",
+      0.5
+    ],
+    [
+      3.5,
+      "slam-1",
+      0.4,
+      0.6
+    ],
+    [
+      4.2,
+      "rustle-1",
+      0.6
+    ],
+    [
+      4.9,
+      "wolfHowl-2",
+      0.6
+    ],
+    [
+      5.6,
+      "rustle-3",
+      0.5
+    ]
+  ]
+}
