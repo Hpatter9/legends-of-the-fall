@@ -45,6 +45,16 @@ const BOSS = args.includes('--boss');
 /** An entrance up as a wave's deploy is laid is played through on the stepped clock before Fight! is pressed (its own deadline is 12 s;
  *  one still up after it is flagged). */
 const PLAY_ENTRANCE = `{ const g = window.__game; if (g.intro && window.__wd.stepped) { window.__run(12500); if (g.intro) window.__wd.flags.push({ kind: 'entrance', message: 'a boss entrance outlived its deadline' }); } }`;
+/** A story film (FILM-WIRE-2: a warlord's entrance, an army broken) plays full screen on the real clock, over everything: skipped by its own
+ *  button, as a player does, before the soak goes on. One that will not go is left up, and the fight under it is flagged. */
+const skipFilms = async (page) => {
+  for (let i = 0; i < 12; i++) {
+    const up = await page.evaluate(() => { const b = [...document.querySelectorAll('#filmHost .efSkip')].find((e) => e.getClientRects().length); b?.click(); return !!b || window.__game.sceneHold > 0; });
+    if (!up) return;
+    if (i === 0) totals.films++;
+    await page.waitForTimeout(250);
+  }
+};
 /** The longest the wave-end flow may take to show something (the result, or the next deploy), ms of the game's time. */
 const END_MS = Number(opt('--end', '8000'));
 /** One frame's own work (ms, stepped clock) that is kept as a slow frame; and the party: new heroes every fight, or the same five (`--party fixed`). */
@@ -77,7 +87,7 @@ let seed = 0x9e3779b9;
 const rnd = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
-const totals = { waves: 0, flags: [], slow: [], ends: [], endsDown: 0, endsLost: 0, faults: { failed: 0, late: 0 }, hides: 0, skips: 0, ults: 0, horns: 0, spells: 0 };
+const totals = { waves: 0, flags: [], slow: [], ends: [], endsDown: 0, endsLost: 0, faults: { failed: 0, late: 0 }, hides: 0, resumes: 0, films: 0, eidolons: 0, skips: 0, ults: 0, horns: 0, spells: 0 };
 
 /** The watchdog and the hidden-tab stand-in, put in the page before the game loads. */
 function inPage([STALL, LONG, HELD, SLOW]) {
@@ -279,7 +289,9 @@ async function begin(page, n, mode) {
   }, o);
   await page.waitForTimeout(STEPPED ? 150 : 500);
   if (STEPPED) await page.evaluate(() => (window.__game.app.ticker.stop(), window.__run(400)));
+  await skipFilms(page);
   await page.evaluate(PLAY_ENTRANCE);
+  await skipFilms(page);
   await page.evaluate((o) => {
     const g = window.__game;
     document.getElementById('bossCard')?.click();
@@ -298,6 +310,10 @@ async function poke(page, mode) {
     const out = { phase: b.phase, t: b.t, slow: (window.__wd.slow ?? []).splice(0), flags: window.__wd.flags.splice(0), longest: Math.round(window.__wd.longest), did: [] };
     if (b.phase !== 'fight' || window.__wd.hidden) return out;
     document.getElementById('bossCard')?.click();
+    // (PAUSE-TIPS: a tab hidden mid-fight comes back to the "Paused" card, held until Resume is tapped: tapped, as a player taps it. A pause
+    //  with no such card up is left alone, so a fight held with no way on is still flagged as the stall it is)
+    const resume = document.querySelector('#fightPause .omPrimary');
+    if (resume) { resume.click(); out.did.push('resume'); }
     // (a row tapped for an ultimate that had just been fired opens that hero's stats, which pause the fight by design (ULT-BAR): closed
     // again, as a player closes them, so the pause is never taken for a stall)
     if (g.hud?.picked != null) g.hud.pick(null);
@@ -313,6 +329,9 @@ async function poke(page, mode) {
         out.did.push('ult');
       }
     }
+    // (HORN-FAN: the horn's ring of Eidolons, the fight held while it is open: one is tapped, any of them, as a player chooses)
+    const ring = [...document.querySelectorAll('.hfNode')].filter((e) => e.getClientRects().length && !e.disabled);
+    if (ring.length) { ring[Math.floor(r2 * ring.length)].click(); out.did.push('eidolon'); }
     if ((mode === 'horn' || mode === 'spells') && b.t > 2500 && r3 < 0.35 && !g.eid.p) {
       const h = document.querySelector('.ehFight');
       if (h && !h.hidden) { h.click(); out.did.push('horn'); }
@@ -382,6 +401,7 @@ async function waveEnd(page, mode, o, note) {
       return { done: false, did, phase: g.b.phase, same: g.b === window.__endB, screens: window.__screens?.() ?? [], over: !!g.run.over, cleared: !!g.run.cleared, home: !!g.homeUp, result: vis(r) };
     });
     if (at.done) return true;
+    await skipFilms(page);
     for (const x of at.screens) seen.add(x);
     // (the run is over, or the game has gone somewhere this driver does not play: a new run)
     if (at.home || ((at.over || at.cleared) && !at.result)) return false;
@@ -418,7 +438,9 @@ async function soak(mode) {
       else {
         // (the next wave of the same run, as a player goes on: set out, and the fight begun)
         const speed = 1 + (n++ % 3);
-        await page.evaluate(PLAY_ENTRANCE);
+        await skipFilms(page);
+  await page.evaluate(PLAY_ENTRANCE);
+  await skipFilms(page);
         await page.evaluate((speed) => { const g = window.__game; g.autoArrange(true); window.__run(300); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); g.speed = speed; g.app.ticker.stop(); }, speed);
         o = { ...o, speed, stage: await page.evaluate(() => window.__game.run.stage) };
       }
@@ -433,12 +455,13 @@ async function soak(mode) {
           if (took === -1) { await note({ kind: 'hung', state: null }, o); stalled = true; hung = true; break; }
           await page.waitForTimeout(15);
         } else await page.waitForTimeout(400 + rnd() * 500);
+        await skipFilms(page);
         const s = await poke(page, mode);
         for (const sl of s.slow) {
           totals.slow.push({ mode, fight: `${o.army} ${o.stage} x${o.speed} seed ${o.seed}`, ...sl });
           console.log(`SLOW ${mode} ${sl.ms} ms | ${o.army} stage ${o.stage} x${o.speed} seed ${o.seed} ${o.party.join(',')} | ${sl.phase} t ${sl.t} ${sl.area} show[${sl.show}] eidolon[${sl.eidolon}] entrance[${sl.entrance ?? ''}] units ${sl.units}`);
         }
-        for (const d of s.did) totals[d === 'ult' ? 'ults' : d === 'horn' ? 'horns' : d === 'spell' ? 'spells' : 'skips']++;
+        for (const d of s.did) totals[d === 'eidolon' ? 'eidolons' : d === 'resume' ? 'resumes' : d === 'ult' ? 'ults' : d === 'horn' ? 'horns' : d === 'spell' ? 'spells' : 'skips']++;
         for (const f of s.flags) {
           await note(f, o);
           if (f.kind === 'stall' || f.kind === 'noFrames') stalled = true;
@@ -501,7 +524,7 @@ const sum = { ...totals, results, cpu: CPU, faultsOn: FAULTS };
 writeFileSync(`${OUT}/soak.json`, JSON.stringify(sum, null, 2));
 console.log(`\nslow frames (over ${SLOW_MS} ms of work): ${totals.slow.length}, the worst ${Math.max(0, ...totals.slow.map((x) => x.ms))} ms`);
 if (totals.ends.length) console.log(`wave ends: ${totals.ends.length}; from the fight's end to something shown: ${[...totals.ends].sort((a, b) => a - b)[Math.floor(totals.ends.length / 2)]} ms at the middle, ${Math.max(...totals.ends)} ms at the worst, ${totals.ends.filter((x) => x > END_MS).length} over ${END_MS} ms; ${totals.endsDown} ended with a hero down and lives left, ${totals.endsLost} lost`);
-console.log(`fights ${totals.waves}; flags ${totals.flags.length} (${[...new Set(totals.flags.map((f) => f.kind))].join(', ') || 'none'}); ultimates by hand ${totals.ults}, horns ${totals.horns}, spells ${totals.spells}, skips ${totals.skips}, tab hidden ${totals.hides} times; sheets failed ${totals.faults.failed}, late ${totals.faults.late}`);
+console.log(`fights ${totals.waves}; flags ${totals.flags.length} (${[...new Set(totals.flags.map((f) => f.kind))].join(', ') || 'none'}); ultimates by hand ${totals.ults}, horns ${totals.horns} (an Eidolon chosen ${totals.eidolons} times), spells ${totals.spells}, skips ${totals.skips}, tab hidden ${totals.hides} times, ${totals.resumes} resumed; films skipped ${totals.films}; sheets failed ${totals.faults.failed}, late ${totals.faults.late}`);
 // (the frame times are only real with `--real`: the stepped clock draws one picture a second)
 for (const r of results) console.log(`  ${r.mode}: ${r.waves} fights, most texture memory ${r.peak} MB, ${STEPPED ? '' : `longest frame ${r.longest} ms, longest task ${r.task} ms, ${r.fps} frames a second in fights, `}page errors ${r.errors.length}`);
 closing = true;
