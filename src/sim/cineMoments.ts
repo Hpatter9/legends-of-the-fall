@@ -8,25 +8,25 @@ import { say, shoot, wide, type Scene, type Shot } from './sceneKit';
 
 /** What each boss says as it arrives (by its fighter's id); one with no line of its own growls the plain one. */
 export const ARRIVAL_LINES: Readonly<Record<string, string>> = {
-  orcWarlord: 'NINE KEEPS I HAVE BURNED. *KNEEL*, OR BE THE TENTH.',
-  demonLord: 'EVERY SOUL HERE IS *ALREADY* MINE.',
-  hornedOgre: 'THE MOUNTAIN HAS COME DOWN. THE MOUNTAIN IS *HUNGRY*.',
-  forestBoss1: 'The bramble remembers every boot. *Every* one.',
+  orcWarlord: 'KNEEL, OR WATCH YOUR TOWER *BURN*.',
+  demonLord: 'EVERY SOUL BEHIND THAT WALL IS *ALREADY* MINE.',
+  hornedOgre: 'THE MOUNTAIN COMES DOWN. STAND *UNDER* IT.',
+  forestBoss1: 'The bramble remembers every one who cut it. *Every* one.',
   forestBoss2: 'You walked through my wood. Now my wood walks through *you*.',
-  forestBoss3: 'The old grove has waited long. So has its *spear*.',
+  forestBoss3: 'The grove was old before your king had a name. It will *bury* him.',
   boarKing: 'THE HERD DOES NOT GO ROUND. THE HERD GOES *THROUGH*.',
   devilLeader: 'Light the fires. All of them. *Now*.',
-  shamanKing: 'Your dead are with me now. They ask why you left them.',
-  orcChieftain: 'SHIELDS UP. LET ME HEAR THEM *CRACK*.',
-  boneCaptain: 'Fall in, my fallen. The living are *waiting*.',
+  shamanKing: 'Your dead are standing behind me. They are *asking* for you.',
+  orcChieftain: 'SHIELDS UP. I *LIKE* IT WHEN THEY CRACK.',
+  boneCaptain: 'Fall in, my drowned. There are *living* on the shore.',
   alphaWolf: 'The moon is up. The pack is *hungry*.',
-  gorgonQueen: 'Look at me. Go on. Just *once*.',
+  gorgonQueen: 'Lift your eyes, little soldier. Everyone does, in the *end*.',
   lichKing: 'I HAVE OUTLIVED KINGS. I SHALL *OUTLIVE* YOU.',
   minotaurChampion: 'NO ONE LEAVES THE MAZE. *NO ONE*.',
-  nineTails: 'Nine tails, nine lanterns, and not one of them for *you*.',
+  nineTails: 'Nine lanterns to lead you out into the dark. *Follow* one.',
   oniKing: 'BEAT THE DRUM. THE PARADE IS *HERE*.',
   sapphireColossus: 'THE BLUE VEIN WAKES. THE STONE *REMEMBERS*.',
-  forgeTitan: 'THE FORGE IS LIT. YOU ARE *ORE*.',
+  forgeTitan: 'THE FORGE IS LIT. IT WANTS *IRON*. IT WANTS BONE.',
 };
 const PLAIN_LINE = 'So. *You* are what stands in the way.';
 

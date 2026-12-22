@@ -10,7 +10,7 @@ export const RULERS = [
   { id: 'rose_duchess', name: 'Rose Duchess', role: 'The Schemer', female: true, colour: '#ed91b1', detail: 'Pearls, rose ink and a pocketful of secrets.' },
   { id: 'moon_oracle', name: 'Moon Oracle', role: 'The Dreamer', female: true, colour: '#c8b4ff', detail: 'Moonstones, crescent ink and dreams written in the stars.' },
   { id: 'storm_corsair', name: 'Storm Corsair', role: 'The Rogue', female: false, colour: '#65c9e8', detail: 'Compass ink, mismatched rings and one lucky coin.' },
-  { id: 'gilded_necromancer', name: 'Gilded Necromancer', role: 'The Eccentric', female: false, colour: '#9dd59a', detail: 'Runic fingers, linked earrings and a spectral companion.' },
+  { id: 'gilded_necromancer', name: 'Gilded Necromancer', role: 'The Gravekeeper', female: false, colour: '#9dd59a', detail: 'Runic fingers, linked earrings and a spectral companion.' },
   // (COSMETICS, docs/notes/cosmetics.md: the two bought in the Shop, owned by their entitlement (`PAID_RULERS`); each leads a school a free
   //  ruler leads, so the purchase is the look alone: `SHARED_SCHOOL` in sim/schools.ts)
   { id: 'ember_sovereign', name: 'Ember Sovereign', role: 'The Tyrant King', female: false, colour: '#ff6a3d', detail: 'Blackened gold plate, a mantle of embers and a crown of burning iron.' },

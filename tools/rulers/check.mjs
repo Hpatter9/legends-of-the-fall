@@ -86,7 +86,7 @@ for (const [width,height] of [[393,852],[360,780],[412,915]]) {
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('legends.settings')).ruler),'gilded_necromancer');
   await page.locator('#hmGear').click();
   await openRulers(page);
-  assert.equal(await page.locator('.rulerChoice[aria-pressed="true"]').getAttribute('aria-label'),'Gilded Necromancer, The Eccentric');
+  assert.equal(await page.locator('.rulerChoice[aria-pressed="true"]').getAttribute('aria-label'),'Gilded Necromancer, The Gravekeeper');
   // (the Gilded Necromancer stays picked, for the offline reload's check)
   await closeRulers(page); await page.locator('#settingsClose').click();
   if (width === 393) {
@@ -98,7 +98,7 @@ for (const [width,height] of [[393,852],[360,780],[412,915]]) {
     await openRulers(page);
     assert.equal(await page.locator('.rulerChoice').count(),9);
     await openRulers(page);
-    assert.equal(await page.locator('.rulerChoice[aria-pressed="true"]').getAttribute('aria-label'),'Gilded Necromancer, The Eccentric');
+    assert.equal(await page.locator('.rulerChoice[aria-pressed="true"]').getAttribute('aria-label'),'Gilded Necromancer, The Gravekeeper');
     await page.screenshot({path:'docs/samples/rulers-offline-393x852.png'});
     await context.setOffline(false);
     console.log('PASS offline reload and saved ruler');

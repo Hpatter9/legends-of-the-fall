@@ -426,10 +426,10 @@ export const HERO_QUIPS: Record<string, HeroQuips> = {
     lowHp: ['Her wing is torn. Mine is only an arm.', 'Hold together, my heart. One more pass.', 'I will not come down where they can touch her.'],
   },
   juggernaut: {
-    hired: ['The Forge built me to break walls like yours. I walked out.', 'My name is Kerem. I chose it myself. I have chosen you as well.', 'Where do you want your wall?'],
+    hired: ['I was a wall once, and everyone behind me starved. I have come to do better.', 'My name is Kerem. I chose it myself. I have chosen you as well.', 'Where do you want your wall?'],
     placed: ['This is the wall now.', 'I have set my weight. The hill has settled under it.', 'Lean on me. That is what I am for.'],
     won: ['I am chipped. I am standing.', 'They looked for a gate in me. There is none.', 'Come round to this side. It is safe on this side.'],
-    lost: ['A wall is no use lying down.', 'I was moved. I did not think I could be.', 'They built me so that I would not grieve. I grieve.'],
+    lost: ['A wall is no use lying down.', 'I was moved. I did not think I could be.', 'I was a wall that fell. I know what is behind a wall when it falls.'],
     levelUp: ['Another course of stone.', 'Wider at the foot. Harder at the top.', 'The frost cannot get into me now.'],
     ultimate: ['THE WALL MARCHES!', 'BENEATH MY FOOT!', 'FALL LIKE RUBBLE!'],
     revived: ['They piled the stones up again. I knew the order.', 'Rubble remembers.', 'I counted the bricks. All there but one.'],
@@ -446,7 +446,7 @@ export const HERO_QUIPS: Record<string, HeroQuips> = {
     lowHp: ['My own star is dim. I will steer by yours.', 'Let me finish the line. Then I may rest.', 'I knew this wound was coming. It hurts no less.'],
   },
   demonSwordsman: {
-    hired: ['The sword wants this war. I came to see that it kills the right men.', 'Do not touch the hilt. Do not speak to it. Speak to me.', 'I served the Host until I saw what they burned. I am paying it back.'],
+    hired: ['The sword wants this war. I came to see that it kills the right men.', 'Do not touch the hilt. Do not speak to it. Speak to me.', 'My village had one sword, and it was this. I am the one who chooses where it feeds.'],
     placed: ['It is pulling at my arm already.', 'Put me at the end of the line, away from the others.', 'It knows how many they are. It has been counting.'],
     won: ['It has drunk enough. I am going to let go of it now.', 'Say my name. Yes. That is me.', 'I counted those I killed. The sword counted more.'],
     lost: ['It fed. It does not care who won.', 'I held it back, for your sakes, and we fell.', 'The Host will burn this too. I have seen how they do it.'],
