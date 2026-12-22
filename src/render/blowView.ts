@@ -4,7 +4,7 @@
 // it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
-import { Container, Mesh, Texture, type Geometry, type Shader, type Sprite } from 'pixi.js';
+import { Container, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
 import { BLOWS, camAt, camFrame, camOn, darkAt, easeInOut, easeOut, heldAt, layNumbers, seg, type BlowSpec, type Cam, type P } from '../eidolonBlowRules';
 import { Bits, Body, DARK_N, darkLook, FIG, grid, mesh, numberOf, quad } from './blowKit';
 import { FireBlow } from './blowFire';
@@ -134,10 +134,64 @@ export function warmBlow(id: string, stage: Container): void {
   const num = numberOf(0);
   num.scale.set(0.05);
   num.alpha = 0.01;
-  box.addChild(mesh(quad(0, 0, 4, 4), darkLook()), ...ELEMENTS[kind].warm(), bits.mesh, num);
+  const body = new Body(new Sprite(Texture.WHITE));
+  body.mesh.alpha = 0;
+  body.set({ x: 0, y: 0, rot: 0, size: 1, hot: 1, ice: 0, rim: 1, alpha: 0.02 });
+  box.addChild(mesh(quad(0, 0, 4, 4), darkLook()), ...ELEMENTS[kind].warm(), bits.mesh, body.mesh, num);
   box.eventMode = 'none';
   stage.addChild(box);
   setTimeout(() => !box.destroyed && box.destroy({ children: true }), 400);
+}
+
+/** How long before the strike the film's cover is used for it (ms). */
+export const REHEARSE_MS = 1300;
+/** What the blow will ask of the graphics card, asked for ahead, under the film that covers the board: its last picture handed over, and each of its shaders
+ *  drawn once over the whole screen, one a frame, so that none of it is done for the first time on the frame of the cut. Called every frame until it
+ *  answers false; `drop` takes it away. */
+export class Rehearsal {
+  private box = new Container();
+  private left: (() => Container)[];
+  constructor(stage: Container, id: string, last: HTMLCanvasElement | null, copy: () => Sprite | null) {
+    const W = innerWidth, H = innerHeight;
+    const kind = BLOWS[id].element;
+    const whole = (m: Mesh<Geometry, Shader>) => {
+      m.scale.set(W / 4, H / 4);
+      return m;
+    };
+    this.left = [
+      () => {
+        const sp = new Sprite(last ? Texture.from(last) : Texture.EMPTY);
+        sp.setSize(W, H);
+        return sp;
+      },
+      () => whole(mesh(quad(0, 0, 4, 4), darkLook())),
+      ...ELEMENTS[kind].warm().map((m) => () => whole(m)),
+      () => {
+        const bits = new Bits(16);
+        bits.begin();
+        for (let i = 0; i < 9; i++) bits.put(i, W / 2, H / 2, W / 2, H / 4, i, 0.8, 0.5);
+        bits.end(0);
+        return bits.mesh;
+      },
+      () => {
+        const sp = copy();
+        return sp ? new Body(sp).mesh : new Container();
+      },
+    ];
+    this.box.eventMode = 'none';
+    stage.addChild(this.box);
+  }
+  step(): boolean {
+    for (const c of this.box.removeChildren()) c.destroy();
+    const next = this.left.shift();
+    if (next) this.box.addChild(next());
+    else this.drop();
+    return !!next;
+  }
+  drop(): void {
+    this.left = [];
+    if (!this.box.destroyed) this.box.destroy({ children: true });
+  }
 }
 
 /** A number's size on the screen, of its figures'. */

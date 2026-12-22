@@ -1,7 +1,7 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): a call filmed from a real fight, a frame at a time on a clock of our own (so the clip is whole on
 // any machine), with its sound laid from the cues the page asked for; and the checks of it: the strike on the cut, a skip, a wave that
 // ends on the strike, reduced motion, no film in hand.
-//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--check]
+//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra] [--check]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -14,19 +14,19 @@ const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp
 const srv = createServer((q, r) => { const p = `${ROOT}/` + (decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html'); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' }); r.end(readFileSync(p)); });
 await new Promise((ok) => srv.listen(0, ok));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'], xp = Math.round(30 * 39 * 40 * 4);
+const PICK = opt('--pick', 'askel'), PARTY = ['knight', 'paladin', 'archer', 'wizard', 'cleric'], xp = Math.round(30 * 39 * 40 * 4);
 let faults = 0; const fault = (m) => { faults++; console.log('FAULT', m); };
 
 /** A fight, the horn full, stopped on a clock of ours just before it is blown. */
 async function fight({ style, stage, short, reduced = false }) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage(); page.on('pageerror', (e) => fault(`page: ${e.message}`)); page.on('response', (r) => r.status() === 404 && fault(`404 ${r.url()}`));
-  await page.addInitScript(([owned, xp, short]) => {
+  await page.addInitScript(([owned, xp, short, pick]) => {
     let z = 0x2545f491; Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('set')) return; sessionStorage.setItem('set', '1'); localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), eidolons: { horn: 1000, bound: ['askel'], chosen: 'askel', confirmed: true, ...(short ? { seen: ['askel'] } : {}) } }));
+    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned, pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), eidolons: { horn: 1000, bound: [pick], chosen: pick, confirmed: true, ...(short ? { seen: [pick] } : {}) } }));
     localStorage.setItem('lotf-tips-off', '1'); localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}) }));
-  }, [PARTY, xp, short]);
+  }, [PARTY, xp, short, PICK]);
   await page.goto(`http://localhost:${srv.address().port}/`, { timeout: 240000 }); await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 }); await page.waitForTimeout(1500);
   const gotIt = async () => { for (let i = 0; i < 10; i++) { if (!(await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Got it|Close|.? ?Close$)/.test((x.textContent ?? '').trim()) && x.getClientRects().length); b?.click(); return !!b; }))) return; await page.waitForTimeout(150); } };
   await page.evaluate(() => {
@@ -43,7 +43,7 @@ async function fight({ style, stage, short, reduced = false }) {
   });
   await page.evaluate(([party, stage]) => { const g = window.__game; g.app.ticker.start(); const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); }, [PARTY, stage]);
   await page.waitForTimeout(800); await gotIt();
-  if (style === 'film') { const ok = await page.evaluate(() => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow('askel'); }); if (!ok) fault('the film was not fetched'); }
+  if (style === 'film') { const ok = await page.evaluate((id) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id); }, PICK); if (!ok) fault('the film was not fetched'); }
   await page.evaluate(() => { document.getElementById('fight').click(); window.__game.watchLoop = () => {}; window.__game.app.ticker.stop(); });
   for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__step(64)); await page.waitForTimeout(250); await gotIt(); }
   await page.evaluate(() => window.__step(3400)); await gotIt(); if (await page.evaluate(() => !!document.querySelector('.omVeil:not([hidden])'))) fault('a card stands over the fight'); return { ctx, page };

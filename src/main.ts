@@ -6328,7 +6328,8 @@ class Game {
       const boss = isBoss(u.def);
       // (a boss's fall keeps the place: its rune is the boss's)
       if (this.lastFoeAt?.boss && !boss) continue;
-      const box = this.app.canvas.getBoundingClientRect();
+      // (the box kept, not measured afresh: many falling on one frame had the page laid out again on it)
+      const box = this.canvasBox();
       const k = box.width / (this.app.renderer.screen.width || box.width);
       const p = sp.root.toGlobal({ x: 0, y: -28 });
       // (RUNE-FLOAT 2: and where that is in the board's world, so a rune it drops stays over its tile as the camera moves)
