@@ -3941,7 +3941,7 @@ class Game {
         if (sp) sp.toss = px;
       },
       // (EIDOLON-RESTAGE: a call staged in the board's own picture, and the fighters its blow throws)
-      pixi: () => ({ stage: this.app.stage, renderer: this.app.renderer, world: this.world }),
+      pixi: () => ({ stage: this.app.stage, world: this.world }),
       pose: (id, t) => {
         const sp = this.sprites.get(id);
         if (sp) sp.thrown = t;

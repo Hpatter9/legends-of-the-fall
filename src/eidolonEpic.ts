@@ -568,7 +568,8 @@ export class EpicRun {
       else if (s.loop && o.until !== undefined) col = Math.floor(t / fd) % s.n;
       else col = Math.min(s.n - 1, Math.floor(t / fd));
       const ra = this.e.reduced ? Math.min(1, t / 250) : 1;
-      return { x, y, alpha: max * fade * fadeOut * ra, col, flip: o.flip, ...(o.rot ? { rot: o.rot } : {}), ...(o.sy ? { scale: 1, sx: 1 / o.sy } : {}) };
+      // (and gone with its creature when the strike has ended the fight, a moment after it)
+      return { x, y, alpha: max * fade * fadeOut * ra * this.staying(n - 100), col, flip: o.flip, ...(o.rot ? { rot: o.rot } : {}), ...(o.sy ? { scale: 1, sx: 1 / o.sy } : {}) };
     };
     const pieces = [{ look: look(s, w), pose }];
     if (s.lit) pieces.unshift({ look: look(s, w, true), pose });

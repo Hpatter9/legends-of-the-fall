@@ -497,7 +497,10 @@ export class EidolonCall {
     corner: () => this.horn.root,
     reduced: () => this.reduced || reducedNow(),
     picked: (id) => this.pickFromFan(id),
-    cancelled: () => this.refresh(),
+    cancelled: () => {
+      document.body.classList.remove('eidSoon');
+      this.refresh();
+    },
   });
   /** A pick waiting on its pictures behind the horn's flourish. */
   private pickWait = false;
@@ -512,6 +515,8 @@ export class EidolonCall {
     const m = this.opts.meta();
     const nodes = fanNodes(boundOf(m), b.eidolon?.id, this.trialOf);
     this.fan.show(nodes);
+    // (EIDOLON-RESTAGE: the HUD is made ready to slide while the fan is up)
+    document.body.classList.toggle('eidSoon', eidolonStyle() !== 'today');
     // (each node's sheets fetched and decoded once the burst has played, so the burst is not kept waiting on them)
     setTimeout(() => {
       if (this.fan.open) for (const n of nodes) if (!n.why) this.warm(n.id, false);
@@ -699,6 +704,7 @@ export class EidolonCall {
     if (!this.rs) return;
     this.rs.drop();
     this.rs = null;
+    document.body.classList.remove('eidSoon');
     if (!this.p) {
       this.layer.hidden = true;
       this.layer.replaceChildren();
@@ -750,6 +756,7 @@ export class EidolonCall {
     const was = rs.over;
     rs.frame(dt, free);
     if (rs.over && !was) {
+      document.body.classList.remove('eidSoon');
       duck(false, 'eidolon');
       this.layer.hidden = true;
       if (this.b?.phase === 'fight') this.opts.cheer?.(this.b, reactionOf(rs.element, this.opts.meta().eidolons?.calls ?? 0));

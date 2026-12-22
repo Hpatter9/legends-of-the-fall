@@ -419,6 +419,8 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 body.eidScene :is(#top, #panel) { transition: transform 0.34s cubic-bezier(.5,0,.3,1); }
 body.eidAway #top { transform: translateY(-320%); }
 body.eidAway #panel { transform: translateY(115%); }
+body.eidGone :is(#top, #panel) { visibility: hidden; }
+body.eidSoon :is(#top, #panel) { will-change: transform; }
 body.eidScene > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidScene #panel > :is(.ehFight, #spellFan) { transition: opacity 0.2s ease; }
 body.eidAway > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidAway #panel > :is(.ehFight, #spellFan) { opacity: 0 !important; }
 body.eidScene .ecLayer.restaged > * { position: absolute; pointer-events: none; }

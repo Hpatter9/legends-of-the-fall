@@ -28,12 +28,14 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return m
 void main(){
   float bd = vP.x, r1 = vP.y, r2 = vP.z;
   float A = vA*uShow;
+  // (the leading's own pass has nothing to say in the middle of a pane)
+  if(uMode > 0.5 && vP.x > 13.0){ o = vec4(0.0); return; }
   vec3 hue = r1 < 0.36 ? vec3(0.95,0.30,0.07) : r1 < 0.66 ? vec3(0.78,0.13,0.06) : r1 < 0.88 ? vec3(1.0,0.56,0.13) : vec3(0.42,0.07,0.10);
   float d1 = length(vG-uL1.xy)/uL1.z, d2 = length(vG-uL2.xy)/uL2.z;
   float L = 0.10 + uL1.w*(1.0/(1.0+d1*d1*1.6) + 0.55*exp(-d1*d1*5.0)) + uL2.w*(1.0/(1.0+d2*d2*1.6) + 0.5*exp(-d2*d2*5.0)); L *= uLit;
   float smoke = (0.66 + 0.40*vn(vG*0.055 + r1*31.0) + 0.14*vn(vG*0.7))*mix(0.60,1.0,smoothstep(0.0,uCell*0.26,bd));
   vec3 c = hue*(0.45 + 0.75*r2)*smoke*L;
-  float flow = 0.45 + 0.75*vn(vG*0.022 + vec2(uT*0.5,-uT*0.7)) + 0.35*vn(vG*0.08 - uT*0.8);
+  float flow = 0.60 + 0.80*vn(vG*0.022 + vec2(uT*0.5,-uT*0.7));
   float w = 1.25 + 0.8*vn(vG*0.05 + 9.0); float hot = uMolten*flow*(0.30 + 0.85*L)*uLit;
   float line = smoothstep(w + 0.9, w*0.35, bd); vec3 lead = mix(vec3(0.75,0.10,0.02), vec3(1.0,0.74,0.30), clamp(hot*0.75,0.0,1.0))*hot*1.15;
   vec3 spill = vec3(1.0,0.24,0.04)*exp(-bd/(w*3.0))*hot*0.30;
@@ -47,7 +49,7 @@ const f = (value = 0) => ({ value, type: 'f32' });
 const v = (n: number) => ({ value: new Float32Array(n), type: `vec${n}<f32>` });
 const make = (mode: number): Shader => Shader.from({
   gl: { vertex: VERT, fragment: FRAG },
-  resources: { own: { uT: f(), uLit: f(), uShow: f(1), uMode: f(mode), uCell: f(60), uMolten: f(1), uBreak: f(), uReach: f(400), uAt: v(2), uL1: v(4), uL2: v(4) } as never },
+  resources: { own: { uT: f(), uLit: f(), uShow: f(), uMode: f(mode), uCell: f(60), uMolten: f(1), uBreak: f(), uReach: f(400), uAt: v(2), uL1: v(4), uL2: v(4) } as never },
 });
 let SHADERS: Shader[] | null = null;
 /** Its two shaders, made once (`warmRestage`). */

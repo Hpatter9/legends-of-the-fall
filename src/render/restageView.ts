@@ -5,7 +5,7 @@
 // the blow). Four drawings a frame, no page element, nothing fetched in the call. The times and places are `eidolonRestageRules.ts`'s.
 // Looks only: it reads the battle and never changes it.
 
-import { Assets, Buffer, BufferUsage, Container, Geometry, Mesh, MeshGeometry, Rectangle, RenderTexture, Shader, Sprite, Text, Texture, type Renderer } from 'pixi.js';
+import { Assets, Buffer, BufferUsage, Container, Geometry, Mesh, MeshGeometry, Rectangle, Shader, Sprite, Texture } from 'pixi.js';
 import {
   camAt, camFrame, catchOrder, darkAt, easeInOut, easeOut, onPicture, reachAt, RESTAGE, runFlames, seg, thrownAt,
   GLASS, panesOf, type P, type RestageBeats, type RestageGeo, type RestageSpec,
@@ -30,17 +30,21 @@ vec3 fire(float h){ // black, deep red, orange, amber, near white
 
 /** The dark over the whole screen, its lights cut out of it and warmed (`uL`: x, y, radius, strength, in screen px). */
 const DARK_N = 12;
-const DARK = `
-precision highp float; in vec2 vUV; out vec4 o;
+const DARK_V = `
+in vec2 aPosition; in vec2 aUV; out vec4 vC;
+uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
 uniform vec2 uScreen; uniform float uDark; uniform vec4 uL[${DARK_N}]; uniform vec3 uGlow; uniform float uFoot;
 void main(){
-  vec2 p = vUV * uScreen; float lit = 0.0, warm = 0.0;
-  for(int i=0;i<${DARK_N};i++){ vec4 l = uL[i]; if(l.w <= 0.0) continue; vec2 d = (p - l.xy) / l.z; d.y *= 1.35; float k = max(0.0, 1.0 - dot(d,d)); lit += k*l.w; warm += k*k*l.w; }
+  // (worked out at the corners of a fine grid, not at every pixel: its lights are soft, and it covers the whole screen every frame)
+  vec2 p = aUV * uScreen; float lit = 0.0, warm = 0.0;
+  for(int i=0;i<${DARK_N};i++){ vec4 l = uL[i]; if(l.w <= 0.0) break; vec2 d = (p - l.xy) / l.z; d.y *= 1.35; float k = max(0.0, 1.0 - dot(d,d)); lit += k*l.w; warm += k*k*l.w; }
   // (coals under it all: a breath of ember light from the ground up)
-  float a = uDark * (0.955 - 0.05*vUV.y) * (1.0 - min(0.93, lit));
-  vec3 c = vec3(0.020,0.008,0.010) * a + uGlow * (min(1.0, warm) * 0.15 * uDark + uFoot * uDark * 0.05 * vUV.y * vUV.y);
-  o = vec4(c, a);
+  float a = uDark * (0.955 - 0.05*aUV.y) * (1.0 - min(0.93, lit));
+  vC = vec4(vec3(0.020,0.008,0.010) * a + uGlow * (min(1.0, warm) * 0.15 * uDark + uFoot * uDark * 0.05 * aUV.y * aUV.y), a);
+  gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
 }`;
+const DARK = `
+precision mediump float; in vec4 vC; out vec4 o; void main(){ o = vC; }`;
 
 /** The painting, moved. `uT` s, `uLit` how much of its rock shows (0: only what burns in it), `uHeat` its fire's strength, `uBreath` its chest
  *  filled, `uNod` its head turned (radians), `uGone` burnt away from the feet up. Its parts are Askel's, in shares of the painting. */
@@ -149,7 +153,7 @@ function lookOf(name: 'dark' | 'hound' | 'jet' | 'bits', tex?: Texture): Look {
     : name === 'hound' ? { uT: f(), uLit: f(), uHeat: f(), uBreath: f(), uNod: f(), uPaw: f(), uGone: f(), uAlpha: f(1) }
       : name === 'jet' ? { uT: f(), uHead: f(), uTail: f(), uAspect: f(3), uSeed: f(3.7) } : { uT: f() };
   const shader = Shader.from({
-    gl: { vertex: ES3 + (name === 'bits' ? BITS_V : VERT), fragment: ES3 + { dark: DARK, hound: HOUND, jet: JET, bits: BITS }[name] },
+    gl: { vertex: ES3 + (name === 'bits' ? BITS_V : name === 'dark' ? DARK_V : VERT), fragment: ES3 + { dark: DARK, hound: HOUND, jet: JET, bits: BITS }[name] },
     resources: { own: uniforms as never, ...(tex ? { uTex: tex.source, uSampler: tex.source.style } : {}) },
   });
   const l = { shader, u: (shader.resources.own as { uniforms: Uniforms }).uniforms };
@@ -158,6 +162,18 @@ function lookOf(name: 'dark' | 'hound' | 'jet' | 'bits', tex?: Texture): Look {
 }
 
 const quad = (x0: number, y0: number, x1: number, y1: number) => new MeshGeometry({ positions: new Float32Array([x0, y0, x1, y0, x1, y1, x0, y1]), uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
+/** A square of `nx` by `ny` cells. */
+function grid(nx: number, ny: number): MeshGeometry {
+  const at: number[] = [];
+  const idx: number[] = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) at.push(i / nx, j / ny);
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i;
+      idx.push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1);
+    }
+  return new MeshGeometry({ positions: new Float32Array(at), uvs: new Float32Array(at), indices: new Uint32Array(idx) });
+}
 const mesh = (g: Geometry, l: Look): Mesh<Geometry, Shader> => new Mesh<Geometry, Shader>({ geometry: g, shader: l.shader });
 
 /** The batch of small burning things: quads written afresh each frame into one buffer. */
@@ -204,6 +220,46 @@ class Bits {
   }
 }
 
+/* ------------------------------------------------------------------ the numbers */
+
+/** The ten figures the strike's numbers are set from, drawn once ahead (a number written out at the blow would be a picture made and handed
+ *  to the graphics card on its very frame). */
+const FIG = { w: 44, h: 72, size: 60, step: 33 };
+let FIGS: Texture[] | null = null;
+function figures(): Texture[] {
+  if (FIGS) return FIGS;
+  const c = document.createElement('canvas');
+  c.width = FIG.w * 10;
+  c.height = FIG.h;
+  const g = c.getContext('2d')!;
+  g.font = `900 ${FIG.size}px Georgia, serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  for (let i = 0; i < 10; i++) {
+    const x = (i + 0.5) * FIG.w;
+    g.lineWidth = 11;
+    g.strokeStyle = '#2a0a02';
+    g.strokeText(String(i), x, FIG.h / 2);
+    g.fillStyle = '#fff0c4';
+    g.fillText(String(i), x, FIG.h / 2);
+  }
+  const base = Texture.from(c);
+  return (FIGS = Array.from({ length: 10 }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * FIG.w, 0, FIG.w, FIG.h) })));
+}
+/** A number, its foot at the origin. */
+function numberOf(n: number): Container {
+  const box = new Container();
+  const s = String(Math.max(0, Math.round(n)));
+  [...s].forEach((d, i) => {
+    const sp = new Sprite(figures()[Number(d)]);
+    sp.anchor.set(0.5, 1);
+    sp.x = (i - (s.length - 1) / 2) * FIG.step;
+    box.addChild(sp);
+  });
+  return box;
+}
+
 /* ------------------------------------------------------------------ the pictures */
 
 const PICS = new Map<string, Promise<Texture>>();
@@ -216,7 +272,7 @@ const GOT = new Map<string, Texture>();
 
 /** Everything the scene draws with made ready while the heroes are placed: the painting and the run's strip on the graphics card and the
  *  shaders made, each drawn once, small and unseen. */
-export async function warmRestage(figure: string, runUrl: string, renderer: Renderer): Promise<void> {
+export async function warmRestage(figure: string, runUrl: string, stage: Container): Promise<void> {
   if (GOT.has(figure)) return;
   const [fig, run] = await Promise.all([pic(figure), pic(runUrl)]);
   GOT.set(figure, fig);
@@ -224,16 +280,27 @@ export async function warmRestage(figure: string, runUrl: string, renderer: Rend
   const box = new Container();
   const bits = new Bits(4);
   bits.begin();
-  bits.put(0, 2, 2, 4, 4, 1, 1, 1);
+  bits.put(0, 2, 2, 4, 4, 1, 1, 0.012);
   bits.end(0);
-  box.addChild(mesh(quad(0, 0, 4, 4), lookOf('dark')), mesh(quad(0, 0, 4, 4), lookOf('hound', fig)), mesh(quad(0, 0, 4, 4), lookOf('jet')), bits.mesh, new Sprite({ texture: run, width: 4, height: 4 }));
+  box.addChild(mesh(quad(0, 0, 4, 4), lookOf('dark')), mesh(quad(0, 0, 4, 4), lookOf('hound', fig)), mesh(quad(0, 0, 4, 4), lookOf('jet')), bits.mesh, new Sprite({ texture: run, width: 4, height: 4, alpha: 0.01 }));
+  const num = numberOf(0);
+  num.scale.set(0.05);
+  num.alpha = 0.01;
+  box.addChild(num);
+  box.eventMode = 'none';
   const win = new GlassWindow(panesOf(4, 4, 4), 4);
   box.addChild(win.panes, win.lead);
-  const rt = RenderTexture.create({ width: 4, height: 4 });
-  renderer.render({ container: box, target: rt });
-  rt.destroy(true);
-  win.destroy();
-  box.destroy({ children: true });
+  // (on the board's own canvas, in its corner, for a few of its frames, and nothing of it to see: a card makes a shader ready for the
+  //  picture it is first drawn on, so one warmed elsewhere would be made ready again in the call)
+  lookOf('hound').u.uAlpha = 0;
+  win.panes.alpha = 1;
+  stage.addChild(box);
+  setTimeout(() => {
+    lookOf('hound').u.uAlpha = 1;
+    if (box.destroyed) return;
+    win.destroy();
+    box.destroy({ children: true });
+  }, 400);
 }
 
 /* ------------------------------------------------------------------ the scene */
@@ -254,7 +321,6 @@ export interface Thrown {
 }
 export interface RestageEnv {
   id: string;
-  renderer: Renderer;
   stage: Container;
   figure: string;
   run: string;
@@ -272,6 +338,7 @@ export interface RestageEnv {
   /** A copy of a fighter's body as it stands, in the board's own space, and where that space lay on the page as the scene began. */
   copy: (id: number) => Sprite | null;
   world: { x: number; y: number; k: number };
+  board: Container;
   /** Whether the strike felled it. */
   felled: (id: number) => boolean;
   /** Where the board's picture stands now against where it stood as the scene began (the fight runs on under its last flames). */
@@ -298,7 +365,7 @@ export class RestageScene {
   /** The struck, drawn again over the fire (made as it leaves the jaws), each with its place and size as it stood. */
   private bodies = new Container();
   private copies: ({ sp: Sprite; x: number; y: number; sx: number; sy: number } | null)[] | null = null;
-  private nums: { t: Text; at: number; x: number; y: number }[] = [];
+  private nums: { t: Container; at: number; x: number; y: number }[] = [];
   private flames: ReturnType<typeof runFlames>;
   private due: number[];
   private spec: RestageSpec;
@@ -311,7 +378,7 @@ export class RestageScene {
     const g = e.geo;
     const fig = GOT.get(e.figure) ?? Texture.EMPTY;
     const run = GOT.get(e.run) ?? Texture.EMPTY;
-    this.dark = mesh(quad(0, 0, 1, 1), lookOf('dark'));
+    this.dark = mesh(grid(22, 44), lookOf('dark'));
     const hl = lookOf('hound', fig);
     hl.shader.resources.uTex = fig.source;
     // (about its feet, mirrored to face them)
@@ -347,8 +414,7 @@ export class RestageScene {
     this.e.foes.forEach((fo, i) => {
       const n = hits.get(fo.id);
       if (!n) return;
-      const t = new Text({ text: String(Math.round(n)), style: { fontFamily: 'Georgia, serif', fontWeight: '900', fontSize: 60, fill: 0xfff0c4, stroke: { color: 0x2a0a02, width: 11, join: 'round' } } });
-      t.anchor.set(0.5, 1);
+      const t = numberOf(n);
       // (none over another: one that would lie on the last is set above it)
       const at = { x: fo.at.x, y: fo.at.y - 62 * this.e.k };
       const wide = String(Math.round(n)).length * 17;
@@ -394,7 +460,9 @@ export class RestageScene {
     if (this.glass) {
       const w = this.glass;
       const broken = Math.max(0, t - b.LEAP) / 1000;
-      const on = broken < 0.85 && leaving <= 0;
+      const on = t > 0 && broken < 0.85 && leaving <= 0;
+      // (while the glass is whole and lit it is all there is to see: the board under it is not drawn)
+      e.board.renderable = !(t > GLASS.LIT && behind);
       w.panes.visible = on;
       // (the first to break fly from round him; from then on the shards are in front of him)
       const through = broken > 0.085;
@@ -626,7 +694,7 @@ export class RestageScene {
     // (it lies on the screen, whatever the camera does)
     this.dark.position.set(-cam.tx / cam.zoom, -cam.ty / cam.zoom);
     this.dark.scale.set(W / cam.zoom, H / cam.zoom);
-    this.dark.visible = night > 0.003;
+    this.dark.visible = night > 0.003 && !(behind && t > GLASS.LIT);
 
     // the numbers: up with a snap, held to be read, gone before the light is
     const read = Math.min(1500, b.LIGHT - b.HIT - 100);
@@ -668,6 +736,7 @@ export class RestageScene {
       geo.destroy(true);
     }
     this.glass?.destroy();
+    this.e.board.renderable = true;
     this.root.destroy({ children: true });
     this.done = true;
   }

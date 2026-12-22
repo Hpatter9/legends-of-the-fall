@@ -3,7 +3,7 @@
 // its beats and places `eidolonRestageRules.ts`'s. `eidolonCall.ts` starts it in place of today's call and passes the page's frames on.
 // It never changes the battle: the page steps the one tick it waits for, as for any call.
 
-import type { Container, Renderer, Sprite } from 'pixi.js';
+import type { Container, Sprite } from 'pixi.js';
 import type { Battle, BattleEvent } from './sim/battle';
 import type { Eidolon } from './sim/eidolons';
 import { strikeOverdue } from './eidolonRules';
@@ -21,10 +21,9 @@ import { toolsOn } from './toolHooks';
 /** The staging in force: the code's own (`EIDOLON_STYLE`), or the one a tool asks for (`window.__eidStage`), to film them side by side. */
 export const eidolonStyle = (): EidolonStyle => (toolsOn() && (window as unknown as { __eidStage?: EidolonStyle }).__eidStage) || EIDOLON_STYLE;
 
-/** The board's renderer, its stage, and where the board's picture lies on the screen. */
+/** The board's stage, and where the board's picture lies on the screen. */
 export interface RestagePixi {
   stage: Container;
-  renderer: Renderer;
   world: Container;
 }
 export interface RestageOpts {
@@ -48,10 +47,11 @@ export interface RestageOpts {
 
 const runUrl = (id: string): string => fxUrl(RESTAGE[id].run.strip);
 /** Its pictures and shaders made ready while the heroes are placed. */
-export const warmRestaged = (id: string, figure: string, pixi: RestagePixi): Promise<void> => warmRestage(figure, runUrl(id), pixi.renderer);
+export const warmRestaged = (id: string, figure: string, pixi: RestagePixi): Promise<void> => warmRestage(figure, runUrl(id), pixi.stage);
 
 /** The body's class while the scene has the screen: the HUD slides away by it (`eidolons.css`). */
 const AWAY = 'eidAway';
+const GONE = 'eidGone';
 /** The body's class from the call's start until its HUD is back: the slides' own times. */
 const SCENE = 'eidScene';
 let scenes = 0;
@@ -90,9 +90,9 @@ export class RestagedCall {
     const felled = new Set<number>();
     this.felled = felled;
     this.scene = new RestageScene({
-      id: o.e.id, renderer: o.pixi.renderer, stage: o.pixi.stage, figure: o.figure, run: runUrl(o.e.id),
+      id: o.e.id, stage: o.pixi.stage, figure: o.figure, run: runUrl(o.e.id),
       geo: restageGeo(o.e.id, o.foes.map((f) => f.at), o.dir, innerWidth, innerHeight), beats: b, foes: o.foes, glass: o.mode === 'glass', reduced: o.reduced, saver: saverOn(), k: o.k,
-      numbers: settings().numbers, pose: o.pose, copy: o.copy, world: from, felled: (id) => felled.has(id),
+      numbers: settings().numbers, pose: o.pose, copy: o.copy, world: from, board: w, felled: (id) => felled.has(id),
       drift: () => ({ k: w.scale.x / from.k, x: w.x - (from.x * w.scale.x) / from.k, y: w.y - (from.y * w.scale.x) / from.k }),
       sound: (n) => this.sound(n),
     });
@@ -219,10 +219,13 @@ export class RestagedCall {
     if (this.overAt !== null) this.overAt += ms;
     const leaving = this.overAt === null ? 0 : Math.max(0, Math.min(1, (this.overAt - BLOW_SEEN_MS + 100) / 300));
     if (this.t >= b.END && !this.over) this.end();
-    this.scene.frame(this.t, this.now, leaving);
+    // (taken down already, the fight over: only its scorched ground is left to cool)
+    if (!this.scene.done) this.scene.frame(this.t, this.now, leaving);
     this.stepScorch();
     if (leaving >= 1) this.scene.drop();
     if (this.over) return;
+    // (once it is off the screen it is not drawn at all)
+    document.body.classList.toggle(GONE, this.t > 420 && this.t < b.LIGHT + 100);
     document.body.classList.toggle(AWAY, this.t < b.LIGHT + 150);
     this.skipTip.classList.toggle('on', this.t > 250 && this.t < b.LIGHT);
     this.name.classList.toggle('on', this.t >= b.NAME && this.t < b.NAME_OFF);
@@ -233,7 +236,7 @@ export class RestagedCall {
   private end(): void {
     this.over = true;
     this.releasing = false;
-    document.body.classList.remove(AWAY);
+    document.body.classList.remove(AWAY, GONE);
     if (this.ended) return;
     this.ended = true;
     const n = scenes;

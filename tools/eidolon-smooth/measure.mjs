@@ -61,7 +61,7 @@ async function take(pick) {
     setInterval(() => { const all = document.querySelectorAll('.ecLayer *, .ecBoard *'); if (all.length <= m.dom.most) return; const kinds = {}; let filtered = 0;
       for (const x of all) { const k = x.className && typeof x.className === 'string' ? x.className.split(' ').slice(0, 3).join('.') : x.tagName; kinds[k] = (kinds[k] ?? 0) + 1; if (getComputedStyle(x).filter !== 'none') filtered++; }
       m.dom = { most: all.length, filtered, kinds: Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${v} ${k}`).join(', ') }; }, 300);
-    const tick = (now) => { if (last) m.frames.push({ at: now, ms: now - last, on: !!window.__game?.eid?.playing }); last = now; requestAnimationFrame(tick); };
+    const tick = (now) => { if (last) m.frames.push({ at: now, ms: now - last, on: !!window.__game?.eid?.playing, c: Math.round(window.__game?.eid?.clock ?? -1) }); last = now; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     if (sessionStorage.getItem('es-set')) return;
     sessionStorage.setItem('es-set', '1');
@@ -95,6 +95,12 @@ async function take(pick) {
   await page.evaluate(() => document.getElementById('fight').click());
   await page.waitForTimeout(600);
   await gotIt();
+  // (a warlord's film plays over the wave's start: skipped, and the fight let run on, or the call is measured under it)
+  for (let i = 0; i < 40; i++) {
+    const up = await page.evaluate(() => { [...document.querySelectorAll('button')].find((x) => /^Skip$/.test((x.textContent ?? '').trim()) && x.offsetParent)?.click(); return window.__game.sceneHold > 0; });
+    if (!up && i > 6) break;
+    await page.waitForTimeout(250);
+  }
   // (both sides outlast the measure: the wave must not end under the call)
   await page.evaluate(() => { for (const u of window.__game.b.units) { u.maxHp *= 50; u.hp = u.maxHp; } });
   const cdp = await ctx.newCDPSession(page);
@@ -136,8 +142,9 @@ async function take(pick) {
   const t1 = await now();
   const call = await between(t0, t1);
   // (EIDOLON-RESTAGE: the frames of the show itself, from its first to its last, without the wait for its pictures before it)
-  const show = await page.evaluate((a) => { const f = window.__sm.frames.filter((x) => x.at > a); const from = f.findIndex((x) => x.on); const on = f.filter((x) => x.on).slice(1); return { ms: on.map((x) => x.ms), at: Math.round((f[from]?.at ?? a) - a), worst: on.map((x) => `${Math.round(x.ms)}@${Math.round(x.at - f[from].at)}`).sort((p, q) => parseInt(q) - parseInt(p)).slice(0, 6).join(' ') }; }, t0);
-  console.log('  show', pick, 'begins', show.at, JSON.stringify(stat(show.ms, [])), 'worst', show.worst);
+  const show = await page.evaluate((a) => { const f = window.__sm.frames.filter((x) => x.at > a); const from = f.findIndex((x) => x.on); const on = f.filter((x) => x.on).slice(1); return { ms: on.map((x) => x.ms), at: Math.round((f[from]?.at ?? a) - a), worst: on.map((x) => `${Math.round(x.ms)}@${x.c}`).sort((p, q) => parseInt(q) - parseInt(p)).slice(0, 6).join(' ') }; }, t0);
+  console.log('  show', pick, 'begins', show.at, JSON.stringify(stat(show.ms, [])), 'worst (ms@the show\'s clock)', show.worst, 'lasted', show.ms.reduce((a, b) => a + b, 0) | 0);
+  if (process.env.CLOCKS) console.log(await page.evaluate(() => window.__sm.frames.filter((x, i) => x.on && i % 8 === 0).map((x) => `${Math.round(x.at)}:${x.c}`).join(' ')));
   const out = { pick, blown, deploy: stat(deploy.frames, deploy.tasks), dom: await page.evaluate(() => window.__sm.dom), glFight: fight.gl, glCall: call.gl, callMs: Math.round(over - t0), fight: stat(fight.frames, fight.tasks), call: stat(call.frames, call.tasks), gaps: call.gaps, tasks: call.big, errors };
   if (PROFILE) {
     const { profile } = await cdp.send('Profiler.stop');

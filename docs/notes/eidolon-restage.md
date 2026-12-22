@@ -8,7 +8,7 @@ on Askel only, are here; the third (the attack as a shadow-play film) is another
 | --- | --- |
 | `today` | EIDOLON-EPIC's call, as it was (11.2 s) |
 | `restaged` | the scene below (5.4 s with its freeze) |
-| `glass` | the stained-glass window, then the scene from his leap on (5.8 s) |
+| `glass` | the stained-glass window, then the scene from his leap on (5.9 s) |
 
 The clips: `docs/samples/eidolon-restage/{today,restaged,glass}.mp4` and a contact sheet of each, the same fight and moment.
 
@@ -71,3 +71,42 @@ Looks only: `src/sim` is untouched, the strike is let through on its one tick as
   context on that clock, so picture and sound are what the game plays, at true speed, whatever the machine. `--shots <dir>` photographs.
 - `tools/eidolon-restage/flashes.py`: a clip's brightness and its flashes.
 - `STYLE=restaged node tools/eidolon-smooth/measure.mjs --picks askel`.
+
+## Smoothness (`measure.mjs --picks askel`, four times throttled, software renderer, 393 x 852; the same build and sitting)
+
+The frames of the show alone, from its first to its last (the tool now reports these). It also skips a warlord's film first: the orcs' film
+had come to play over the measured wave, and the call was being measured under it.
+
+| | mean frame | 95th | worst | frames over 100 ms |
+| --- | --- | --- | --- | --- |
+| today (three runs) | 70, 77, 92 ms | 83, 117, 117 | 233, 233, 467 | 4, 10, 17 |
+| restaged, as first built | 79 | 117 | 400 | 4 |
+| restaged, now | 73 | 100 | 283 | 4 |
+| glass (the last three runs) | 71, 72, 79 | 100, 117, 117 | 317, 333, 350 | 3, 6, 6 |
+
+Restaged is level with today's. **The glass's worst single frame is some 100 ms over today's better runs** (at its first, as the HUD leaves and
+the window is first drawn). What helped: the dark worked out at a grid's corners and not at each pixel; the HUD not drawn while it is away;
+the board not drawn under whole glass; the numbers set from ten figures made ahead; the shaders first drawn on the board's own canvas while
+the heroes are placed. This machine draws everything on its processor; nothing was measured on a phone.
+
+Flashes (`flashes.py`): at most one swing of a tenth of full brightness in any second (the window's breaking); none in `restaged`.
+
+## Checked
+
+- `npm run typecheck`, `npm run web`; `npm test -- eidolon ult film` (278 pass) and `offline fix-fingers freeze quick-updates credits
+  release-trim ui-standard new-lines horn` (101 pass, 1 fail: `horn-gift.test.ts`, "the binding's story hands the horn over", which fails on
+  the branch this was cut from too: a line was reworded and the test still asks for "next fight").
+- Skip before the blow and after it; the last edits after the full runs: `eidolon-restage eidolon-epic eidolons freeze-fix eidolon-smooth` again.
+- Looked at frame by frame: 360 x 780, 393 x 852, 412 x 915; the Orc Warband's green field, the Beasts' bright autumn, the Infernal fort;
+  foes in a knot, spread, close and far; a wave the strike ends; short; reduced motion; Gorm and a wave his strike ends.
+- Offline: no new file (the painting and the strip are in the service worker's list already; the window and the fire are code).
+
+## Weak, honestly
+
+- He is one painting, bent. He breathes, turns his head and paws, but he cannot take a step or open his jaws wider at that size; the run in
+  and the run off are the small strips. The join is hidden by the dark and by the camera, not solved.
+- His hind feet are cut off by the painting's edge; ground fire covers it.
+- Beside the painting the foes and heroes are small: his size makes theirs plain.
+- With reduced motion he stands partly off the screen's side, as no camera brings him in.
+- In `glass` the run past the window is quick (0.6 s) and his shape there is the small strip.
+- The sound is the game's own cues at new moments, measured and never heard.

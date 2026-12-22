@@ -4,6 +4,7 @@
 //
 //   npm run web && node tools/eidolon-restage/film.mjs --style restaged --out <file.mp4>
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
+//     [--skip 600,3000: a tap at those times of the call]
 //     [--shots <dir> --every 200 --from 0 --most 16000]   photographs every so many ms instead (no sound, one device pixel), with the brightness of each
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -20,6 +21,7 @@ const [W, H] = opt('--size', '393x852').split('x').map(Number);
 const SHOTS = opt('--shots', ''), EVERY = Number(opt('--every', 200));
 const FPS = Number(opt('--fps', 30)), DPR = Number(opt('--dpr', SHOTS ? 1 : 2));
 const LEAD = Number(opt('--lead', SHOTS ? 0 : 700)), TAIL = Number(opt('--tail', 1500)), WAIT = Number(opt('--wait', 3900)), MOST = Number(opt('--most', 16000)), FROM = Number(opt('--from', 0));
+const SKIPS = opt('--skip', '').split(',').filter(Boolean).map((at) => ({ at: Number(at), done: false }));
 const OUT = opt('--out', 'out/eidolon-restage.mp4');
 const root = process.env.ROOT ?? 'out/web';
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
@@ -137,6 +139,7 @@ for (let t = 0; (begun < 0 ? t < 12000 : t - begun < MOST) && (over < 0 || over 
   if (begun < 0 && s.playing) { begun = t; n = 0; console.log('call begins', Math.round(t)); }
   if (!SHOTS) await frame(n++);
   else if (begun >= 0) { const at = Math.round(n++ * MS); if (at >= FROM) await frame(at); }
+  for (const k of SKIPS.filter((k) => !k.done && begun >= 0 && s.clock >= k.at)) { k.done = true; await page.evaluate(() => document.querySelector('.ecLayer').click()); console.log('skipped at', s.clock); }
   if (begun >= 0 && !s.playing) { if (over < 0) console.log('call over', Math.round(t - begun)); over = over < 0 ? 0 : over + MS; }
 }
 if (!SHOTS) {
