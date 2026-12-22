@@ -51,6 +51,10 @@ def cut(d, c):
         im = src(f); r, g, b, al = im.split(); m = al.point(lambda v: 255 if v > 180 else 0)
         for k in (r.point(lambda v: 255 if v > 165 else 0), g.point(lambda v: 255 if v > 88 else 0), ImageChops.subtract(r, b).point(lambda v: 255 if v > 88 else 0), ImageChops.subtract(g, b).point(lambda v: 255 if v > 26 else 0)): m = ImageChops.darker(m, k)
         im = Image.merge('RGB', (r, g, b)).resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS); im.putalpha(m.resize(im.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(scale * 0.8))); im.save(os.path.join(w, n + '.png'))
+    # (`pierced`: name: [sheet, frame w, frame h, row, frames, scale, how bright a pixel must be, the light's colour?]: what shines in a figure's sheet (its gold, its white), cut through the paper, for the glow plane)
+    for n, (f, fw, fh, row, count, scale, lo, *tint) in c.get('pierced', {}).items():
+        im = src(f).crop((0, row * fh, count * fw, (row + 1) * fh)); im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS); v = im.convert('RGB').convert('L').filter(ImageFilter.GaussianBlur(scale * 0.35)); hard = im.split()[3].filter(ImageFilter.MinFilter(5)); rgb = Image.merge('RGB', [b.point(lambda q, k=k: round(q * k)) for b, k in zip(im.split(), tint[0] if tint else (1, 0.93, 0.8))])
+        rgb.putalpha(ImageChops.darker(hard, v.point(lambda q, lo=lo: max(0, min(255, round((q - lo) * 5)))))); rgb.save(os.path.join(w, n + '.png'))
     for l in c.get('lands', []): src('src/art/cine/land-%s.webp' % l).convert('RGB').resize((384, 576), Image.LANCZOS).save(os.path.join(w, 'land-%s.jpg' % l), quality=90)
 
 
