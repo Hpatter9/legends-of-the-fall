@@ -6,6 +6,8 @@
 
 import { ARMIES, armyById, armyCleared, armyUnlocked, type Army } from './armies';
 import { BUILDING_IDS, BUILDINGS, nextCost } from './castle';
+import { dailyTheme } from './dailyThemes';
+import { FAIR_THEMES } from './firstWin';
 import { levelOfKind, MAX_LEVEL } from './levels';
 import { stonesOf, type Meta } from './meta';
 import { shopPrice } from './chestShop';
@@ -30,7 +32,7 @@ export type ComebackGo =
 
 export interface ComebackTip {
   /** What kind of pointer it is (one of each at most). */
-  id: 'train' | 'easier' | 'rank' | 'talents' | 'chests' | 'castle' | 'summon' | 'synergy' | 'front' | 'ground' | 'again';
+  id: 'train' | 'easier' | 'rank' | 'talents' | 'chests' | 'castle' | 'summon' | 'synergy' | 'front' | 'ground' | 'again' | 'runes' | 'merge' | 'king' | 'day' | 'own';
   text: string;
   /** The button's words and where it goes (none for the plain advice). */
   button?: string;
@@ -48,6 +50,38 @@ export interface ComebackContext {
    *  Rookery does): no pointer sends the player to a place not built yet. The first loss told a new player to spend a talent point and
    *  to train "at Heroes", and both buttons led to "Not yet built". */
   shut?: readonly string[];
+  /** The run was a Daily: fought by the day's five, so nothing done to the player's own heroes answers it. Its date, the runes left lying
+   *  in its bag, and the army the camp points the player's own heroes to. */
+  daily?: { date: number; runes: number; grow: string };
+}
+
+/** How many days ahead a kinder Daily is looked for. */
+const LOOK_AHEAD = 6;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** The next kind Daily after a date that is not one itself (`FAIR_THEMES`): its theme, and "tomorrow" or its day of the week. */
+export function kinderDay(date: number): { name: string; when: string } | null {
+  const kind = (d: number) => FAIR_THEMES.includes(dailyTheme(d)?.id ?? '');
+  if (!dailyTheme(date) || kind(date)) return null;
+  for (let n = 1; n <= LOOK_AHEAD; n++) {
+    const d = new Date(Date.UTC(Math.floor(date / 10000), (Math.floor(date / 100) % 100) - 1, (date % 100) + n));
+    const key = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    if (kind(key)) return { name: dailyTheme(key)!.name, when: n === 1 ? 'tomorrow' : `on ${DAYS[d.getUTCDay()]}` };
+  }
+  return null;
+}
+
+/** The pointers after a lost Daily: how the day's five are fought better, the day that suits, and where the player's own heroes grow. */
+function dailyTips(d: NonNullable<ComebackContext['daily']>): ComebackTip[] {
+  const out: ComebackTip[] = [];
+  if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, drag one onto a hero: the day's five start small and need them.` });
+  out.push({ id: 'merge', text: 'Hire the day\'s heroes and merge two of a kind. Sturdy ones in front, shooters behind them on high ground.' });
+  if (!d.runes) out.push({ id: 'king', text: 'The king fights in the Daily too: cast his Decree when its ring is full. It fills again each wave.' });
+  const next = kinderDay(d.date);
+  out.push({ id: 'day', text: next ? `Today's was a hard one. A kinder Daily, ${next.name}, comes ${next.when}. Another try today is practice, with no reward.` : 'Another try today is practice, with no reward. A new Daily comes tomorrow.' });
+  const army = armyById(d.grow);
+  if (army) out.push({ id: 'own', text: `The day's five are not your own band. Your heroes grow on ${the(army)}.`, button: 'Armies', go: { to: 'armies', army: army.id } });
+  return out;
 }
 
 /** The hero level each tier is meant for at its entry (`docs/notes/difficulty.md`): Normal is the army's own level. */
@@ -72,6 +106,7 @@ const the = (a: Army, start = false): string => (/^The /.test(a.name) ? (start ?
 
 /** The pointers for a defeat, most useful first: at most `max` (four), at least two. */
 export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTip[] {
+  if (ctx.daily) return dailyTips(ctx.daily);
   const out: ComebackTip[] = [];
   const party = ctx.party.filter((k) => UNITS[k]);
   const army = ctx.army ? armyById(ctx.army) : undefined;

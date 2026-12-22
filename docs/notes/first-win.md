@@ -69,3 +69,11 @@ Rookery raised and four ravens sent; the camp's line, the glowing camp and the p
 first try, four of ten lives spent, the two strongest heroes at level 10. That day's boss was the Boar King, so the Daily was not pointed
 to; the Daily's day was looked at with the page's clock a day on (the Grove Spearlord), its line, glow and mark, but not walked to a win.
 The camp was looked at at 360, 393 and 412 px wide. Samples: `docs/samples/first-win/`.
+
+## After a lost Daily
+
+"How to come back stronger" used to speak of the player's own heroes, their talents, ravens and party, none of which fights a Daily. A
+lost Daily has pointers of its own now (`dailyTips` in `src/sim/comeback.ts`): the runes left lying in the bag, if any (else the king's
+Decree); hiring, merging and placing the day's heroes; that another try today is practice with no reward, and which day soon is a kinder
+one (`kinderDay`); and that the player's own heroes grow in the army the camp points to, with a button there. The line over them says the
+boss of the day "still stands" when it was reached (it said "was not reached" even then).
