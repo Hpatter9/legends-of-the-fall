@@ -147,12 +147,12 @@ export function scene(n, fn, t) {
  *  the page under this one. Figures, strips and lands come from the folder's film.json by name (`img`, `tex`, and `rigs`). */
 export async function play(film) {
   const get = async (n) => createImageBitmap(await (await fetch(`work/${n}`)).blob()), cfg = await (await fetch('film.json')).json(); glx = makeGL(document.getElementById('film'));
-  for (const n of [...Object.keys(cfg.figures ?? {}), ...Object.keys(cfg.strips ?? {}), ...Object.keys(cfg.lights ?? {}), ...Object.keys(cfg.pierced ?? {})]) img[n] = await get(`${n}.png`); for (const n of cfg.lands ?? []) tex[n] = glx.tex(await get(`land-${n}.jpg`), true); for (const [n, rig] of Object.entries(film.rigs ?? {})) buildRig(rig, img[rig.img ?? n]);
+  for (const n of [...Object.keys(cfg.figures ?? {}), ...Object.keys(cfg.strips ?? {}), ...Object.keys(cfg.lights ?? {}), ...Object.keys(cfg.pierced ?? {}), ...Object.keys(cfg.borrow ?? {})]) img[n] = await get(`${n}.png`); for (const n of cfg.lands ?? []) tex[n] = glx.tex(await get(`land-${n}.jpg`), true); for (const [n, rig] of Object.entries(film.rigs ?? {})) buildRig(rig, img[rig.img ?? n]);
   await Promise.all(["40px 'IM Fell English'", "italic 40px 'IM Fell English'", "900 40px 'Cinzel Decorative'", "700 40px 'Cinzel Decorative'"].map((f) => document.fonts.load(f))); film.ready?.();
   const frame = (t) => {
     wipe([top, topGlow, wordsUp]); const P = { uTime: t, uSeed: Math.round(t * FPS) % 251, uTurn: -1, uBend: 0, uShut: -1, uSeam: 0, uSeamCol: [0.55, 0.85, 1], uGust: 0, uGustCol: [0.42, 0.54, 0.86], uFade: 0, uFadeCol: [0, 0, 0], uKick: [0, 0] };
     const sc = film.scenes.find(([a, b]) => t >= a && t < b) ?? film.scenes[film.scenes.length - 1]; scene(0, sc[2], t); film.before?.(t, P); legend(t, film.captions ?? [], film.words ?? {}); for (const n of film.names ?? []) nameplate(t, n);
     glx.page(P, { uCover: cover.canvas, uTop: top.canvas, uTopGlow: topGlow.canvas, uWords: wordsUp.canvas }); return document.getElementById('film').toDataURL('image/png');
   };
-  window.FILM = { fps: FPS, total: film.length, frame }; window.ready = true;
+  window.FILM = { fps: film.fps ?? FPS, total: film.length, frame }; window.ready = true;
 }
