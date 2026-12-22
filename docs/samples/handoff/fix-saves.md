@@ -33,37 +33,79 @@ Written as the builder was moved to another session. Everything below is on the 
   run (seeds 2,5,8,11,14,3, rich and mid, 360 wide, 450 steps) was stopped part-way for the hand-over. The `new` save has not been run
   at all, nor 412 wide. `--until N` replays only the first N steps of a seed, for shrinking; replay is in real time, so it is close to
   repeatable, not exactly.
-- **`tools/fix-fingers/twice.mjs`** (a helper's: every Buy, Claim, Send, Build, Merge, Rank up, Fight! pressed twice within 50 ms and
-  with a second finger, against a control page). Unfinished; its probes' pictures are in `out/fix-fingers/twice/` (not committed). I had
-  no report from it when I stopped: treat it as a draft and run it before trusting it.
-- **`tools/fix-fingers/closed.mjs`** (a helper's: every closed screen's sound and loops, and Back from every layer). It ran several
-  batches; its logs are in `out/fix-fingers/closed/run-393-*.log` (not committed; the lines that matter are copied below).
+- **`tools/fix-fingers/twice.mjs`** (a helper's): runs end to end, `--only a,b --kinds d0,d15,d30,d50,two,roll,close --probe --list -v`;
+  20 to 35 s a trial, so run it in `--only` batches; `--probe` first on the scenarios never run. A press that does what two patient
+  presses would is passed only where the scenario carries a `twice:` reason (the helper set that on Hire, talents, a spell's Rank up,
+  achievements' Claim and the Hall's Claim: the last four are guesses to check).
+- **`tools/fix-fingers/closed.mjs`** with `closed-probe.mjs` (a helper's): rule 1 runs end to end
+  (`--sizes 393 --rule 1 --quick --only name --ways own,back -v`); rule 2 has never run. Its results file is written only at the end,
+  so read the `-v` log; a leftover from one scenario gets into the next one's baseline and hides a repeat.
 
-## Faults seen, not yet fixed (none confirmed by me; each needs its three re-runs and its cause)
+## Read this first: the player's taps were not landing
 
-From `closed.mjs`'s logs at 393 wide (129 and 336 checks; the helper had not yet sent its own account of which are real):
+`fingers.tap(target)` passed a target's `id: ''` (its element id) as the touch's id, the debugger refused it, and the error was
+swallowed. So in every player run so far, **taps, double taps and two-finger presses on buttons did nothing**; only taps on bare
+points, drags, pinches and Back reached the page. That is why the player barely left the camp, and its "no flags" means little.
+Fixed in `tools/fix-fingers/lib.mjs` in the WIP commit (`typeof p.id === 'number'`), not yet re-run. **Run the player again before
+anything else.** The helpers' tools passed bare points and were not affected.
 
-1. **A fight ran on under Settings.** Back in a fight opened Settings; the fight's clock went 3500 to 4300 ms in 1.5 s under it, and the
-   king's spell nodes lay over Settings and answered taps (picture: `out/fix-fingers/closed/393-fight-settings.png`). Likely the most
-   serious. Look at `pauseFight` and the Back hook's `pause(place)` in `src/main.ts`, and `#spellFan`'s layer against `#settings`.
-2. **Back twice during a ten-raven draw** left the hero's arrival (`.earnedArrival` in `#revealHost`) up over the Rookery.
-3. **Back mid Eidolon call, then the wave won, then Back** ended with Settings open over a running fight (same family as 1).
-4. **The rune drips' canvas kept painting** (`src/runeFloat.ts:368`, about 57 frames a second, `canvas.rfDrips`) four seconds after a
-   boss entrance was backed out of and the wave won; again after Settings, Back, a wave won and the next deploy.
-5. **The daily opened five times ran its loops several times over**: Pixi's ticker and `runeFloat`'s frame 25 a second on the fifth
-   visit against 3 on the first; the interval at `src/main.ts:566` 10.8 a second against 2.2.
-6. **The Castle visited five times** left one more fixed layer and one more child of the body each time (45 to 46, 43 to 44).
-7. **After a loss, at the camp, the defeat sting still rang** four seconds on.
-8. **The achievements view's interval** (`src/achievementsView.ts:158`) ran about ten times a second after a draw and after a victory;
-   the log says it was gone four seconds on, so this may be nothing.
+## Faults confirmed by a helper, not yet fixed (393x852, rich save; none re-checked by me)
 
-From the player:
+1. **The king's spell nodes lie over Settings in a fight and answer taps.** Rich save, army run, Hire, Fight!, phone's Back (Settings
+   opens): four small spell nodes show on top of the Settings list, and a tap on one opens the spell fan over Settings. 4 of 4.
+   Cause: `src/spellFan.css:40`, `.sfNodes` is fixed at z-index 15 and `#settings` is 7 (`src/index.html`); the rule near
+   `spellFan.css:100` hides the peek outside a fight but not under Settings. Smallest fix: hide it while Settings is up. Picture:
+   `out/fix-fingers/closed/393-fight-settings.png` (not committed).
+2. **Back cannot close the War Horn's fan, and opens Settings under it.** A save with a full horn and an Eidolon bound, a fight, tap
+   the War Horn (the fan `.hfLayer` opens), Back: Settings opens underneath, and every later Back does the same; nothing closes. 3 of 3.
+   Cause: `.hfLayer` (`src/hornFan.ts:36`) is not in `BACK_LAYERS` (`src/backRules.ts`). Smallest fix: add it as an overlay (check that
+   a tap on the layer is its close, else name its control).
+3. **The rune row's frame loop runs on under the camp.** A run, a wave won so the run holds a rune, the next deploy, Back to the
+   camp: `src/runeFloat.ts:368` runs at about 57 frames a second and its drips canvas is painted 5 to 7 times a second, for minutes.
+   3 of 3 with a rune in the bag. Cause: under the camp `Game.frame` returns early, so RuneFloat's own `loop()` takes over, gated only
+   on the band being hidden; the band is not hidden because `canEdit` (`src/main.ts`, about 5804) ignores `homeUp`. Smallest fix:
+   `canEdit` false while the camp is up, with a `syncRunes()` where `homeUp` changes. (Speed and battery: tell the director too.)
+4. **Back does nothing while a tip's "Got it" is up beside its anchor.** Rich save with no tips seen: Back closes the first tip, the
+   next tip is up, Back answers "none" five times. Seen in one run only. Cause: `topLayer()` (`src/phoneBack.ts`) hit-tests four
+   points on the centre column, and a bubble beside its anchor can miss all four. Smallest fix: also hit-test each open layer's own
+   middle.
 
-9. **Settings, a sub-page, at 360 wide** (`rich-360-s11`, steps 377 to 390, picture `out/fix-fingers/rich-360-s11-0-dead.png`): flagged
-   "nothing to tap for 6 s" four times. I think this is the tool not seeing that page's rows as buttons, not a dead screen. Check the
-   picture first.
+## Suspected, not confirmed
 
-For the director, not for this branch: none of the above is layout, speed or words as far as I could tell.
+- **The fight runs on under Settings** (the clock went 3500 to 4300 ms in 1.5 s with Settings open, 2 of 2). The gear does the same, so
+  it may be by design; with fault 1 it means spells can be cast from under Settings. Ask the director.
+- **The defeat sting rings on at the camp** after a loss, result, recap and home (seen once). Nothing stops it on leaving
+  (`endVictory` in `src/render/sound.ts` returns unless victory music is on; `setScene` never stops a sting). May be intended: the
+  owner's call.
+- **Recycle's "Sure?" on a two-star hero** (`src/main.ts`, about 5745): the confirm is "a second tap within 3 s" with no least gap,
+  so a 30 ms bounce should ask and answer at once and sell the hero. By reading only: the helper could not reach the button.
+- **`afterResult()` has no guard of its own** (`src/main.ts`, about 4865; `#next`): fine in what was run; the army's last wave
+  (`armyWon`) was never pressed twice.
+- **A chest's button keeps the index it was drawn with** (`src/chestStash.ts:55-60`): passed every press because the chest's show
+  covers the button at once; safe by accident, not by rule.
+- **Ten ravens, Back twice mid-flight**: a hero's arrival was still up after four more Backs. May simply not be skippable yet.
+- **Between a won wave and the next deploy, Back does nothing for about 7 s** (through the march). Probably by design.
+- **Settings, a sub-page, at 360 wide** (`rich-360-s11`): the player flagged "nothing to tap". With its taps not landing (above), this
+  is almost certainly the tool.
+- Not faults: the Castle's one extra layer after five visits (probably one element made lazily), the daily's "loops doubled" (a slow
+  first visit), the achievements view's interval (a toast's timer, gone in four seconds).
+- **Seen in passing:** this build shows a "Developer" row in Settings under automation, though CLAUDE.md says no build has one. Check
+  whether a player's build does (`toolsOn`), and tell the director if so.
+
+## What the helpers' checks passed
+
+- **Twice (`twice.mjs`), against a single-press control:** Build on a plot, a chest from the stash, Open all chests, the Rank up card,
+  the wave card between waves, a lost run's Next, Auto merge, merge by tap, Fight! (the clock not running double), Send 1 raven, Send 10
+  ravens. Hire pressed twice hires twice, as two patient presses would. Two fingers truly down at once make no click in Chromium, so
+  the real second-finger test is a tap on a second button 20 ms later (`roll`). **Never run:** Upgrade, Hester's stall, the quest
+  board's Claim, achievements' Claim and Claim all, the Hall's set, talents and Auto talents, a spell's Rank up, the daily chest, the
+  plot's "+" and list, Auto place, March to battle, the army's last wave, Recycle, a Boon pick, the card's Merge button, rune merges,
+  merge by drag, the rank-up list, the raven shop's Chests; gaps of 15 and 50 ms.
+- **Closed (`closed.mjs` rule 1), sound, loops, paint and leftovers:** the camp, Castle, Heroes, Rookery, king's tree, Settings and a
+  page of it, achievements, codex, shop, trophies, a hero's page (own way out, Back, Back twice, Back at 50 ms, two fingers, five
+  visits); the War Room, quest board, Long Road, party, a film skipped mid-way, one raven's draw (own, Back, Back at 50 ms); a deploy,
+  a fight, an ultimate, victory music. **Never run:** anything at 360 wide; rule 2 (Back from every layer: its walker was rewritten
+  and has not run once); a show confirmed up at the moment of Back (boss entrance, ultimate, Eidolon call); a loss confirmed lost.
 
 ## Left to do, in order, with the director's decisions
 

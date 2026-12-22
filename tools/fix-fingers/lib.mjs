@@ -146,7 +146,7 @@ export async function phone(browser, base, { w = 393, h = 852, save = null, stor
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(`pageerror: ${e.message}`));
   const cdp = await context.newCDPSession(page);
-  const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p.x, y: p.y, id: p.id ?? i, radiusX: 8, radiusY: 8, force: 1 })) }).catch(() => {});
+  const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p.x, y: p.y, id: typeof p.id === 'number' ? p.id : i, radiusX: 8, radiusY: 8, force: 1 })) }).catch(() => {});
   const wait = (ms) => page.waitForTimeout(ms);
   const fingers = {
     async tap(p, hold = 40) { await send('touchStart', [p]); await wait(hold); await send('touchEnd', []); },
