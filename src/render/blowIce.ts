@@ -126,8 +126,11 @@ export class IceBlow implements BlowElement {
       for (let j = 0; j < chips; j++) {
         const a = -Math.PI * (0.04 + 0.92 * ((j + rnd(i * 11 + j)) / chips));
         const v = (tall * 0.6 + tall * 1.1 * rnd(i * 7 + j)) * easeOut(q);
-        const z = tall * (0.12 + 0.24 * rnd(i * 13 + j)) * (1 - 0.35 * q);
-        O.put(7, x + Math.cos(a) * v * 1.25, y - tall * 0.42 + Math.sin(a) * v + tall * 1.25 * easeIn(q), z, z * (1.2 + rnd(j)), rnd(j), rnd(i + j), 1 - easeIn(seg(q, 0.45, 1)), false, a + (rnd(j + i) - 0.5) * 16 * q);
+        const z = tall * (0.09 + 0.26 * rnd(i * 13 + j) ** 2) * (1 - 0.35 * q);
+        // (each from its own place in the block, lying its own way)
+        const px = x + (rnd(i * 17 + j + 3) - 0.5) * wide, py = y - tall * (0.08 + 0.8 * rnd(i * 19 + j + 5));
+        const turn = 6.28 * rnd(i * 23 + j + 7) + (rnd(i * 29 + j) - 0.5) * 11 * q;
+        O.put(7, px + Math.cos(a) * v, py + Math.sin(a) * v * 0.8 + tall * 1.25 * easeIn(q), z * (0.55 + 0.6 * rnd(i * 31 + j)), z * (1 + rnd(i * 37 + j)), rnd(j), rnd(i + j), 0.92 * (1 - easeIn(seg(q, 0.45, 1))), false, turn);
       }
       if (q < 0.55) O.put(3, x, y - 20 * k, (70 + 130 * easeOut(q)) * k, (56 + 60 * easeOut(q)) * k, i, 1, 0.75 * (1 - q / 0.55));
     }

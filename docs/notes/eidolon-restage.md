@@ -62,26 +62,33 @@ its picture's opening and its own shader, named in `ELEMENTS`. A film must end o
 
 | | mean frame | 95th | worst | frames over 100 ms |
 | --- | --- | --- | --- | --- |
-| today's call (two runs) | 102, 102 ms | 150, 150 | 350, 733 | 37, 31 |
-| the film and its blow (two runs) | 84, 91 | 150, 167 | 350, 333 | 9, 15 |
+| Askel, today's call | 102 ms | 133 | 283 | 37 of 123 |
+| Askel, the film and its blow | 83 | 117 | 400 | 13 of 146 |
+| Nivra, today's call | 121 | 167 | 300 | 75 of 114 |
+| Nivra, the film and her blow | 84 | 133 | 367 | 16 of 142 |
 
-Its worst frame is the join, where the film's last picture is copied. This machine does everything on its processor, the film's decoding too;
-nothing was measured on a phone. Flashes (`tools/eidolon-restage/flashes.py`): one at most in any second, in both cuts.
+One sitting, one run of each. Smoother throughout, but **the join is one long frame** (about 0.4 s here), where the film's last picture is copied into the board's
+renderer; it falls on a still picture. This machine does everything on its processor, the film's decoding too; nothing was measured on a phone.
+
+Flashes (`flashes.py`, at most in any second): Askel 1, his short call 1, Nivra 3, her short call 1. Nivra's three are inside her film, where the frost goes over the
+camp; the landing adds none. Three is the limit, not over it.
+
+Sound (measured from the clips, never heard): the cut and Nivra's burst each stand over what comes before them; a handful of samples in Askel's touch full, and none
+in Nivra's.
 
 ## Checked
 
-- `npm run typecheck`, `npm run web`; `npm test -- eidolon askel-shadow offline fix-fingers freeze film` (215 pass), and `eidolon askel-shadow` again after
-  the last fix (a skipped film's blow never began: it does now).
-- `clip.mjs --check`: the strike on the cut, a skip, a wave ending on it (seen for 1.7 s), reduced motion, today's call as the default.
-- Looked at: 360 x 780, 393 x 852, 412 x 915; the orcs' green field (foes spread wide), the Beasts' bright autumn (three wolves close), the Infernal
-  fort (a boss and his crowd, six large numbers); full, short, skipped, and a wave the strike ends.
+- `npm run typecheck`, `npm run web`; `npm test -- eidolon askel-shadow offline fix-fingers freeze film credits quick-updates light-code` (260 pass), and `eidolon-blow
+  askel-shadow-call` again after the last changes, which were to the sounds' levels.
+- `clip.mjs --check`, with Askel's: a skip, a wave ending on the strike (seen for 2.2 s), reduced motion, today's call as the default. The check called `full` was not run
+  to its end at the new length: the clips show the same thing.
+- Looked at: both on the Beasts' wolves (close) and the orcs (spread wide), full and short; a skip in the middle of Askel's film; 360 x 780, 393 x 852, 412 x 915.
 
 ## Weak, honestly
 
-- **Foes spread across the whole board stay small**: the camera must hold them all. The orcs are the worst case, the wolves the best.
-- Burnt black, some foes are only a lump (the round-shouldered orcs); those with wings, limbs or weapons read at once.
-- A skip leaves a quarter of a second of dark before the blow.
-- As the light returns the last of the numbers may lie under a boss's bar for a moment.
-- The fire on the board is drawn by code and is not of the film's glass; the torn picture carries one into the other.
-- Beats after the blow are quick by design (1.7 s): the ground's burning is mostly seen once the fight runs again.
-- Its sound is the game's own, measured and never heard. The film's roar and the blow's boom come to full level together on the cut.
+- **Foes spread across the whole board stay small**, and on the orcs those at the right are cut by the picture's edge. The wolves are the best case.
+- **The round-shouldered orcs still read as lumps**, some as a heart, though their armour now shows in ember light. They are 40 px high.
+- A skip's fire is there on the next frame, but with no torn picture: a harder cut than the whole film's.
+- Nivra's shards are large flat pieces, and for a moment they cross her numbers.
+- Her blocks of ice stand a little to one side of the largest foes.
+- The offline list now carries about 4.7 MB of films.
