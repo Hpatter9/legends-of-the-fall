@@ -11,33 +11,18 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     length: 'chain',
     goal: { kind: 'clearArmy', n: 2, tier: 1 },
     text: 'Clear armies twice on Hard or harder',
-    offer: [
-      'By my word: the realm has grown used to hearing that the keep wins on the easy roads.',
-      'I would have them hear something harder. Break two armies on the Hard road, and I shall hang both their banners in the great hall, where the ambassadors can see them while they eat.',
-    ],
   },
   royalFeast: {
     stars: 4,
     length: 'chain',
     goal: { kind: 'wavesWon', n: 30, tier: 2 },
     text: 'Win 30 waves on Elite or harder',
-    offer: [
-      'The banners brought ambassadors, the ambassadors brought appetites, and now I am obliged to hold a feast.',
-      'A feast needs a reason, and a long table needs a long list of reasons. Win me waves on the Elite road, enough to fill every course, and the ambassadors will go home and tell their masters to think again.',
-    ],
-    going: 'The cooks have drawn up a menu with a line left blank for every victory. They are running out of paper.',
-    done: ['A cup for every victory, and the table groaned. One of the ambassadors wept into the soup. The tomes are from the royal library, which nobody reads.'],
   },
   royalTreasury: {
     stars: 3,
     length: 'long',
     goal: { kind: 'spells', n: 100, tier: 1 },
     text: 'The king casts 100 spells in Hard or harder army runs',
-    offer: [
-      'My treasurer informs me that my spells cost the realm money. Every meteor, a little less in the coffers.',
-      'I have decided to prove him wrong by casting a hundred, on the Hard roads where the foes are costliest, and showing him the realm still stands. It is either that or have him thrown in the moat, and the moat is being cleaned.',
-    ],
-    done: ['A hundred! The realm stands. The treasurer has resigned to write a pamphlet against me. It sells very well; I am buying copies. Here is your share of the profit.'],
   },
   royalHeir: {
     stars: 3,
@@ -46,20 +31,12 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     goals: [{ kind: 'bossDown', n: 2, tier: 1, with: { traits: ['royal'] } }],
     steps: ['A Royal hero MVP of 8 wins on Hard', 'Fell 2 bosses with a Royal at the front'],
     text: 'A Royal hero is the MVP of 8 wins on Hard or harder, and fell 2 bosses there with a Royal hero on the field',
-    offer: [
-      'Those of the blood ride with you. I watch them more than I admit.',
-      'One day one of them may sit where I sit. By my word, show me which, eight times on the hard roads, the best of the field, and have them take down two bosses besides. Then I shall know whom to teach the weight of this chair.',
-    ],
   },
   royalLastKeep: {
     stars: 5,
     length: 'short',
     goal: { kind: 'bossDown', n: 2, tier: 3, flawless: true },
     text: 'Win 2 boss waves on Legendary or harder, no hero falling',
-    offer: [
-      'When I was crowned, my old tutor said: a keep is not the stone. It is the people who will not let it fall.',
-      'By my word: go to the Legendary road, where nobody sane goes, and bring down two of what waits there with every one of yours still standing. Then let anyone say this keep is only stone.',
-    ],
   },
 
   // ---- spoils of war ----
