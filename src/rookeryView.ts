@@ -22,7 +22,7 @@ import { play } from './render/sound';
 import { toolHook } from './toolHooks';
 import { starfallBurst, starfallWorn } from './starfall';
 import type { Area } from './sim/board';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -314,7 +314,7 @@ function fillRow(row: HTMLElement, r: Report): void {
   if (r.answers) gains.push(r.lucky ? 'A lucky raven: answers your call!' : 'Answers your call!');
   else if (r.pleas) gains.push(`+${pleas(r.pleas)}${r.need ? ` · ${pleasReceived(r.have ?? 0, r.need)}` : ''}`);
   if (r.oaths) gains.push(`${r.lucky ? 'A lucky raven: ' : ''}+${oaths(r.oaths)}`);
-  if (r.crowns) gains.push(`+${commas(r.crowns)} crowns in tribute`);
+  if (r.crowns) gains.push(`+${count(r.crowns, 'crown')} in tribute`);
   words.append(name, el('em', 'rkGain', gains.join(' · ')));
   if (r.line) words.append(el('q', 'rkLine', r.line));
   row.replaceChildren(face, words);

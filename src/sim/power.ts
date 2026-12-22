@@ -7,7 +7,8 @@
 
 import type { Boost } from './battle';
 import { levelOfKind } from './levels';
-import { heroRank, type Meta } from './meta';
+import type { StatMult } from './jrpgRecap';
+import { heroRank, rankMult, type Meta } from './meta';
 import { gradeBoost } from './run';
 import { statMults } from './statPower';
 import { heroStats } from './talents';
@@ -53,6 +54,15 @@ export const rateText = (r: number): string => `${r >= 1 ? r.toFixed(1) : r.toFi
 
 /** A power for the page: 1,234. */
 export const powerText = (p: number): string => p.toLocaleString('en-GB');
+
+/** What multiplies a kind's base health and attack besides its level, for the after-fight screen's and a tome's level-up numbers
+ *  (`statsAt` in `jrpgRecap.ts`): its rank, the shares its talents and the Hall add, and its scores, so "HP 1,124" there is the
+ *  hero sheet's own figure (`heroFigures`) at that level (FIX-PAID). */
+export function recapMult(m: Meta, kind: string): StatMult {
+  const k = rankMult(heroRank(m, kind));
+  const eq = heroStats(m, kind);
+  return { hp: k * (1 + (eq?.hp ?? 0)), atk: k * (1 + (eq?.atk ?? 0)), scores: { rank: heroRank(m, kind), ...(eq?.scores ? { extra: eq.scores } : {}) } };
+}
 
 /** A hero's health, attack and armour as a fight outside a run gives them (`addUnit`, `defenceOf`): its level's and rank's boost, the six
  *  scores' shares, and the shares and armour its equipment, runes and talents add (`heroStats`). The hero sheet's Overview shows these.

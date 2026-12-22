@@ -16,7 +16,7 @@
 
 import { grantOres, ORES, type OreDrop } from './awakenMats';
 import type { Meta } from './meta';
-import { commas } from './numWords';
+import { count } from './numWords';
 
 /** The slot the Calamity saved its run in. Read once, here, and emptied (Start over wipes it too, `SAVE_KEYS`). */
 export const OLD_CALAMITY_KEY = 'legends.calamity';
@@ -134,7 +134,7 @@ export const calamityPaid = (g: CalamityGone): boolean => g.crowns > 0 || g.ores
 
 /** The page's words for what was settled. */
 export function calamityGoneLine(g: CalamityGone): string {
-  const paid = [g.crowns ? `${commas(g.crowns)} crowns` : '', g.ores ? `${g.ores} rift ore${g.ores === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
+  const paid = [g.crowns ? `${count(g.crowns, 'crown')}` : '', g.ores ? `${g.ores} rift ore${g.ores === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
   const run = g.maps ? ` for ${g.maps} map${g.maps === 1 ? '' : 's'} of an unfinished run` : ' for an unfinished run';
   return `The Calamity has been retired${paid ? `: ${paid} paid${run}` : ''}`;
 }

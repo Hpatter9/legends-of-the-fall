@@ -961,7 +961,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: drag a hero you do not need onto Recycle to get gold back. They are told it is a promotion.',
   'Tip: the king\'s spells run on mana, which fills slowly as the fight goes on. Spend it where it hurts.',
   'Tip: the Mage Tower makes the king\'s mana fill faster. The wizards say it was their idea.',
-  'Tip: the Treasury adds starting gold to every run. The coins do not multiply, but they do get counted twice.',
+  'Tip: the Treasury adds starting gold to every run but the Daily. The coins do not multiply, but they do get counted twice.',
   'Tip: the Barracks add health and the Reliquary adds attack for every hero. The builders argue about the roofs.',
   'Tip: castle builds take real time, one at a time, and carry on while the game is closed. Duchess supervises.',
   'Tip: a fallen hero rises after 5 seconds for one of the party\'s ten lives. No lives left, no second chance.',

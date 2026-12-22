@@ -8,6 +8,7 @@ import { armyChallenge, type Challenge } from './sim/armyChallenge';
 import { levelOfKind } from './sim/levels';
 import type { Meta } from './sim/meta';
 import { TIERS } from './sim/tiers';
+import { midArmy } from './sim/armies';
 
 /** One thing to do instead. */
 export interface AdviceTip {
@@ -55,12 +56,12 @@ export function overmatchAdvice(m: Meta, a: Army, tier: number): OvermatchAdvice
   if (label !== 'Overmatched') return null;
   const tips: AdviceTip[] = [];
   const other = beatenTier(m, a.id);
-  if (other) tips.push({ kind: 'tier', text: `Play the ${other.army.name} on ${TIERS[other.tier].name} (${other.label.toLowerCase()}) for XP and crowns`, army: other.army.id, tier: other.tier });
+  if (other) tips.push({ kind: 'tier', text: `Play ${midArmy(other.army.name)} on ${TIERS[other.tier].name} (${other.label.toLowerCase()}) for XP and crowns`, army: other.army.id, tier: other.tier });
   tips.push({ kind: 'daily', text: 'Try the Daily: ten waves, the same for every player' });
   const lv = partyLevel(m);
   if (tier === 0 && lv < a.level) tips.push({ kind: 'level', text: `Level your heroes: this army is meant for level ${a.level}, and your party averages ${lv}` });
   else tips.push({ kind: 'level', text: 'Level your heroes, or bring stronger ones from the Hero Field' });
-  return { warn: `You are likely to lose: the ${a.name} is far stronger than your party (Overmatched).`, tips };
+  return { warn: `You are likely to lose: ${midArmy(a.name)} is far stronger than your party (Overmatched).`, tips };
 }
 
 /** The camp's short line for the army ahead, when it is Overmatched: what to do first. */
@@ -68,6 +69,6 @@ export function campWarning(m: Meta, a: Army): string | null {
   const adv = overmatchAdvice(m, a, 0);
   if (!adv) return null;
   const first = adv.tips[0];
-  const instead = first.kind === 'tier' ? `play the ${ARMIES.find((x) => x.id === first.army)!.name} on ${TIERS[first.tier!].name}` : first.kind === 'daily' ? 'try the Daily' : 'level your heroes';
+  const instead = first.kind === 'tier' ? `play ${midArmy(ARMIES.find((x) => x.id === first.army)!.name)} on ${TIERS[first.tier!].name}` : first.kind === 'daily' ? 'try the Daily' : 'level your heroes';
   return `${a.name}: Overmatched, you are likely to lose. First ${instead}.`;
 }
