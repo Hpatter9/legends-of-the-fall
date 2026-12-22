@@ -79,7 +79,7 @@ export const CHAIN_BATTLES: readonly QuestBattle[] = [
       story('kennelFires', 'The Kennel Fires', 'autumn', { a: hero(c[0] ?? 'wizard', 230), mane: foe('alphaWolf', 380, 1.3, { name: 'The Ash-Mane', hidden: true }) }, [
         { cam: wide(290, 200), fx: ['fadeIn', 'glow'], caption: 'The old kennels', lines: [tell('The first kings\' kennels. Black timbers on a hill, and a fire that has burned for three hundred years with nothing left to feed it.')] },
         { angle: 'wide', move: 'still', cam: wide(300, 205), lines: [say('a', 'There are tracks in the ash. A pack is living here.'), tell('Red wolves, with ash in their fur. They are circling an iron collar, and none of them will step over it.')] },
-        { cam: wide(310, 205), acts: [{ who: 'mane', enter: 380, from: 460 }], cue: 'boom', fx: ['shake'], lines: [say('mane', 'THE HOUND RAN, AND LEFT HIS FIRE BEHIND. IT IS MINE NOW.', 'shout')] },
+        { cam: wide(310, 205), acts: [{ who: 'mane', enter: 380, from: 460 }], cue: 'boom', fx: ['shake'], lines: [say('mane', 'THE HOUND RAN. THE FIRE\'S KENNEL IS *MINE*.', 'shout')] },
         { angle: 'wide', move: 'still', cam: wide(300, 205), lines: [say('a', 'He did not run. He is waiting to be called. Stand away from that collar.')] },
       ]),
     after: (c) =>

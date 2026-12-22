@@ -71,9 +71,9 @@ test('the armies\' scenes agree with the words painted into their films', () => 
     beasts: [/the grass lies flat in a line that points at the keep\./, 'Beast Packs: Dispersed'],
     wildwood: [/The roots are listening\./, 'The Wildwood: Felled'],
     labyrinth: [/labyrinth/i, 'The Labyrinth: Broken'],
-    ogres: [/The ground knew it first\./, 'Ogre Clans: Sent Home'],
+    ogres: [/The ground knew it first\./, 'Ogre Clans: Turned Back'],
     infernal: [/red/, 'Infernal Host: Cast Down'],
-    yokai: [/lanterns/, 'Night Parade: Concluded'],
+    yokai: [/lanterns/, 'Night Parade: Ended'],
     golems: [/forge/, 'Golem Forge: Cold'],
   };
   for (const [army, [march, falls]] of Object.entries(FILM)) {
