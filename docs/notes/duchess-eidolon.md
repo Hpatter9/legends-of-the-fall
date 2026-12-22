@@ -115,3 +115,21 @@ The seventh chain, in the chains' own machinery, behind the same switch. Its wor
   file, words off the page or a step that does not lead to the next. `test/duchess-chain.test.ts` holds the rules.
 
 Stand-ins until the art lands: the five things wear gear icons, and the dead are ordinary foes tinted grey.
+
+## Stage 4: day to day
+
+All behind the same switch; with it off she hops, kicks her cabbage and wears her three hats as before.
+
+- **Four looks** by the Eidolons bound (0, 2, 4, 6; her own is not counted): `duchessLook` in `src/sim/duchessDay.ts`, drawn by `walkArt` (`duchessDress.ts`) at the camp, on the
+  castle map, in the cutscenes and in the fight. The first time each is seen at the camp a line is said of it, once (`Meta.duchessLook`). A save that comes with six bound hears the last only.
+- **The tap**: she bleats and comes a few steps nearer for a while (`comeNearer`). No hop anywhere, nor at a victory. Her hay is as it was.
+- **In a fight**, once: she goes to the hero worst hurt and a tenth of its health is mended as she reaches it (`worstHurt`, `goatMend`). If nobody is hurt her once is kept. It takes the
+  place of both old effects: the cabbage's tenth, and the startle (a foe held 0.4 s) she did half the time.
+- **The vigil**: a hero no life will raise is stood beside until the fight ends (`fallenForGood`, `PageGoat.goTo`). Looks only. Not on the Old Road, nor in a fight she is in.
+- **What is hung on her**: the tin crown, the wizard's hat and the quiver are a garland of thyme, a mourning ribbon and an iron bell (`hung` in `duchessRules.ts`): the same ids, earned the
+  same ways, so nothing is lost, and the three achievements say so too.
+- **The rare visit**: for that one wave she is the great beast (`BEAST` in `unitView.ts`): her size and colour only. Her odds, level and strength are untouched.
+- `node tools/duchess-eidolon/day.mjs 393x852` (`REDUCED=1`) checks and photographs each; `test/duchess-day.test.ts` holds the rules.
+
+Stand-ins: `tools/duchess-eidolon/looks.py` draws looks 2 to 4 from the goat of today (`goat-look-2.png` to `-4.png`); the things hung on her are a few pixels each; the beast is her fight sheet at
+twice its size. The Shop's three costumes are her old sheets, whatever her look, until they are redrawn.

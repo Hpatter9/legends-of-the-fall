@@ -296,6 +296,8 @@ import { aimRate } from './spellFanRules';
 import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
+import { duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
+import { DUCHESS_LOOK } from './duchessDress';
 import heartUrl from './art/ui/combat-heart.png';
 import { COMBAT_ART } from './combatArtAssets';
 import { EidolonCall } from './eidolonCall';
@@ -1213,6 +1215,8 @@ class Game {
     // (the screenshot tool draws the wave card's lines from given moments)
     toolHook('__waveNotes', (m: WaveMoments) => drawWaveNotes($('waveNotes'), waveNotes(m), []));
     // (a hero's first awakening has its cinematic)
+    this.goat.onMend = () => this.goatMends();
+    DUCHESS_LOOK.of = () => duchessLook(this.meta);
     this.goat.onLuckyBleat = (effect) => this.handleDuchessLuckyBleat(effect);
     onAwakened((kind, step) => {
       if (step === 1) void this.queueScene({ kind: 'awaken', hero: kind });
@@ -1518,6 +1522,37 @@ class Game {
     hideQuip();
     const first = dueScene(this.meta, { kind: 'combo', set: setId });
     return this.queueScene(first ? { kind: 'combo', set: setId } : { kind: 'comboCut', set: setId }, set.heroes);
+  }
+
+  /** DUCHESS-EIDOLON: where she stands on the page to be beside a fighter (its feet, a step to the right), or null when it is not on the board. */
+  private besideOf(id: number): { x: number; y: number } | null {
+    const s = this.sprites.get(id);
+    if (!s) return null;
+    const k = this.world.scale.x;
+    const feet = this.world.x + s.x * k;
+    const y = this.world.y + s.y * k + 5;
+    // (kept whole on the screen beside one who is on it; off the screen with one the camera has left)
+    const seen = feet > 0 && feet < innerWidth;
+    return { x: seen ? Math.max(20, Math.min(innerWidth - 20, feet + 24)) : feet + 24, y };
+  }
+
+  /** Tapped in a fight, once: she goes to the hero worst hurt, and a tenth of its health is mended as she reaches it. False when nobody is hurt. */
+  private goatMends(): boolean {
+    const hurt = this.b?.phase === 'fight' ? worstHurt(this.b) : undefined;
+    if (!hurt) return false;
+    const b = this.b;
+    this.goat.goTo({ kind: 'mend', at: () => this.besideOf(hurt.id), walkMs: 1100, stayMs: 1600, arrive: () => void (this.b === b && goatMend(b, hurt.id)) });
+    this.meta.duchessLucky = true;
+    saveMeta(this.meta);
+    return true;
+  }
+
+  /** A hero has fallen for good: she walks out and stands beside it until the fight ends. Looks only; not where she is on the field herself. */
+  private goatVigil(): void {
+    const b = this.b;
+    if (!SEVENTH.on || this.goat.out || b.duchess || b.climb || this.eid.playing) return;
+    const down = fallenForGood(b);
+    if (down) this.goat.goTo({ kind: 'vigil', at: () => this.besideOf(down.id), walkMs: 2600, stayMs: Infinity, over: () => down.alive });
   }
 
   /** Tactical Lucky Bleat effect triggered once per battle when Duchess is tapped during combat. */
@@ -2722,6 +2757,7 @@ class Game {
         if (end) endWave(b.duel && !end.won ? 'none' : endOfFight(this.run, end.won));
         // (Duchess has wandered on: the first time, her cinematic (not in an auto-replay), then her card; and her bubbles as she fights)
         if (events.some((e) => e.kind === 'duchess')) void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
+        this.goatVigil();
         // (DUCHESS-EIDOLON: the Old Road: a line as each thing first happens on the way up)
         for (const e of events) if (e.kind === 'climb') this.roadBeat(e.what);
         if (this.b.duchess) duchessFightSays(b, events, () => this.anchorOfKind('duchess'));

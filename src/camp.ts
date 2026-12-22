@@ -17,6 +17,7 @@ import { loadImage } from './render/loadImage';
 import { onSettings, settings, saverOn } from './settings';
 import { EMOTE_NAMES, EMOTES } from './tavern';
 import { goatSheet } from './duchess';
+import { lookLineDue, lookTold } from './sim/duchessDay';
 import { goatSays } from './quips';
 import { showQuip } from './quipView';
 import {
@@ -26,6 +27,7 @@ import {
   FRAME,
   goatFrame,
   hopLift,
+  nearOf,
   newGoat,
   rollDailyTreat,
   stepGoat,
@@ -677,7 +679,7 @@ export class CampScene {
     this.goat ??= { ...newGoat(ground.min, this.now), face: 1 };
     this.goat.x = Math.max(ground.min, Math.min(ground.max, this.goat.x));
     // Duchess occasionally nests on the haystack
-    if (this.goat.mode !== 'nest' && this.goat.mode !== 'hop' && Math.random() < 0.003) {
+    if (this.goat.mode !== 'nest' && this.goat.mode !== 'hop' && this.goat.mode !== 'come' && Math.random() < 0.003) {
       this.goat.mode = 'nest';
       this.goat.x = hayX;
       this.goat.at = this.now + 12000;
@@ -685,9 +687,23 @@ export class CampScene {
     // (heroes' feet along her strip: she may go and nibble one; only those standing near her line, not across the fire)
     const friends = [...this.actors.values()].filter((a) => Math.abs(a.y - ground.y) < 22).map((a) => a.x);
     stepGoat(this.goat, dt, this.now, { min: ground.min, max: ground.max, friends }, Math.random, this.reduced);
+    this.tellLook(ground.y);
     // (a nibble starts: now and then she says so)
     if (this.goat.mode === 'nibble' && this.goatWas !== 'nibble') this.goatSpeak('nibble');
     this.goatWas = this.goat.mode;
+  }
+
+  /** DUCHESS-EIDOLON: the first time she is seen in a new look, one line is said of it over her, once (`duchessDay.ts`). It waits its turn: tried now and then until the
+   *  bubble is truly up, and only then is it told. */
+  private lookTry = 4000;
+  private tellLook(foot: number): void {
+    const line = this.meta && this.goat && this.now > this.lookTry && this.canvas.offsetParent ? lookLineDue(this.meta) : undefined;
+    if (!line) return;
+    this.lookTry = this.now + 2500;
+    const box = this.canvas.getBoundingClientRect();
+    if (!showQuip({ x: box.left + this.goat!.x * this.unit, y: box.top + (foot - 34) * this.unit }, line, { goat: true, hold: 6500 })) return;
+    lookTold(this.meta!);
+    saveMeta(this.meta!);
   }
 
   /** Duchess's bubble, over her head. */
@@ -959,9 +975,11 @@ export class CampScene {
   /** Duchess herself: a shadow, then her frame (the sheet is 48-pixel frames, her feet at the bottom). */
   private duchess(g: CanvasRenderingContext2D, camp: Camp): void {
     const goat = this.goat!;
-    const foot = this.goatGround(camp).y;
+    const ground = this.goatGround(camp).y;
     const hayX = this.goatGround(camp).min + 8;
-    drawHaystack(g, hayX, foot, 1);
+    drawHaystack(g, hayX, ground, 1);
+    // (DUCHESS-EIDOLON: tapped, she comes nearer: a few steps down the ledge)
+    const foot = Math.round(ground + (this.reduced ? 0 : nearOf(goat, this.now) * 8));
     const x = Math.round(goat.x);
     g.fillStyle = 'rgba(8, 3, 1, 0.4)';
     g.fillRect(x - 10, foot - 1, 20, 2);
@@ -970,7 +988,7 @@ export class CampScene {
     const bob = chewBob(goat, this.now, this.reduced);
     const dy = foot - FRAME - lift - bob;
     // (COSMETICS: her dressed strip, when the costume she wears has one)
-    g.drawImage(walkArt(this.goatArt!), goatFrame(goat) * FRAME, 0, FRAME, FRAME, x - FRAME / 2, dy, FRAME, FRAME);
+    g.drawImage(walkArt(this.goatArt!), goatFrame(goat, this.now) * FRAME, 0, FRAME, FRAME, x - FRAME / 2, dy, FRAME, FRAME);
     drawDuchessCosmetic(g, settings().duchessHat, x - FRAME / 2, dy, 1, goat.face, 0);
   }
 

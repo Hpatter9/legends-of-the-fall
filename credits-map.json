@@ -166,7 +166,7 @@
     { "files": "src/art/nemesis-traits/*", "record": "## Remaining Nemesis trait symbols", "page": "original-art" },
     { "files": "src/art/duel/ring-stones.png", "record": "The duel's ring of standing stones", "page": "original-art" },
     { "files": "src/art/duel/*", "record": "## Duel show (UI-ART-WIRE)", "page": "original-art" },
-    { "files": "src/art/duchess/{goat,goat-half}.png", "record": "## Duchess the goat", "page": "original-art" },
+    { "files": "src/art/duchess/{goat,goat-half,goat-look-2,goat-look-3,goat-look-4}.png", "record": "## Duchess the goat", "page": "original-art" },
     { "files": "src/art/duchess/hat-wizard.png", "record": "**ROUND4-WIRE**", "page": "original-art" },
     { "files": "src/art/duchess/hat-crown.png", "record": "**ART-FINAL**", "page": "original-art" },
     { "files": "src/art/duchess/duchess_*", "record": "## Duchess's three costumes", "page": ["original-art", "pixellab"] },

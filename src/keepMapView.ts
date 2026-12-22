@@ -25,7 +25,7 @@ import { ROWS, shrinkRig, canvasOf, type Small } from './render/smallRig';
 import { UNITS } from './sim/units';
 import { goatSheet } from './duchess';
 import { walkArt } from './duchessDress';
-import { FRAME, drawHaystack, goatFrame, hopLift, tapNudgeGoat, type Goat } from './render/duchessRules';
+import { COME_MS, FRAME, drawHaystack, goatFrame, hopLift, nearOf, tapNudgeGoat, type Goat } from './render/duchessRules';
 import { terraceArtUrl } from './crownTerrace';
 import { KEEP_ART, KEEP_ART_RES, KEEP_FX, KEEP_OUTSKIRTS, type KeepFx } from './keepMapArtData';
 import { sheetInfo } from './render/sheets';
@@ -635,6 +635,10 @@ export class KeepMapView {
 
   private stepGoat(dt: number): void {
     const g = this.goat;
+    if (g?.mode === 'come') {
+      if (this.now - g.at >= COME_MS) g.mode = 'graze';
+      return;
+    }
     if (!g || this.reduced) return;
     if (g.mode === 'hop') {
       if (this.now - g.at >= 450) g.mode = 'graze';
@@ -1868,13 +1872,14 @@ export class KeepMapView {
     const g = this.g;
     const s = 0.72;
     const x = Math.round(goat.px);
-    const y = Math.round(goat.py);
+    // (DUCHESS-EIDOLON: tapped, she comes nearer: a few steps down the map)
+    const y = Math.round(goat.py + (this.reduced ? 0 : nearOf(goat, this.now) * 9));
     g.fillStyle = 'rgba(10,8,4,.35)';
     g.beginPath();
     g.ellipse(x, y, 9, 3, 0, 0, Math.PI * 2);
     g.fill();
     const lift = this.reduced ? 0 : hopLift(goat, this.now);
-    const frame = goatFrame(goat);
+    const frame = goatFrame(goat, this.now);
     g.imageSmoothingEnabled = false;
     g.drawImage(walkArt(this.goatArt!), frame * FRAME, 0, FRAME, FRAME, x - (FRAME * s) / 2, y - FRAME * s - lift, FRAME * s, FRAME * s);
     g.imageSmoothingEnabled = true;

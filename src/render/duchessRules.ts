@@ -5,6 +5,7 @@
 // Everything is a one-shot or a slow amble: nothing blinks or flashes.
 
 import { entitledHere } from '../iapRules';
+import { SEVENTH } from '../sim/seventh';
 import knightWalkUrl from '../art/duchess/duchess_knight_walk.png';
 import knightBattleUrl from '../art/duchess/duchess_knight.png';
 import regaliaWalkUrl from '../art/duchess/duchess_regalia_walk.png';
@@ -12,7 +13,8 @@ import regaliaBattleUrl from '../art/duchess/duchess_regalia.png';
 import lanternWalkUrl from '../art/duchess/duchess_lantern_walk.png';
 import lanternBattleUrl from '../art/duchess/duchess_lantern.png';
 
-export type GoatMode = 'graze' | 'walk' | 'nibble' | 'hop' | 'nest';
+/** (`come`, DUCHESS-EIDOLON: tapped, she comes a little nearer and stands: in place of the hop.) */
+export type GoatMode = 'graze' | 'walk' | 'nibble' | 'hop' | 'nest' | 'come';
 
 export interface Goat {
   /** Her centre along the ground, in scene pixels. */
@@ -58,6 +60,13 @@ export function stepGoat(g: Goat, dt: number, now: number, ground: Ground, rand:
   g.x = clamp(g.x, ground.min, ground.max);
   if (g.mode === 'hop') {
     if (now - g.at >= HOP_MS) {
+      g.mode = 'graze';
+      g.at = now + 1200 + rand() * 2200;
+    }
+    return;
+  }
+  if (g.mode === 'come') {
+    if (now - g.at >= COME_MS) {
       g.mode = 'graze';
       g.at = now + 1200 + rand() * 2200;
     }
@@ -117,6 +126,7 @@ export function nearest(x: number, xs: readonly number[]): number {
 
 /** A tap: she hops once. A tap while she is still hopping is ignored, so a hammering finger gets one "Mehh." per hop. Returns false (and does nothing) if she is already mid-hop. */
 export function tapGoat(g: Goat, now: number): boolean {
+  if (SEVENTH.on) return comeNearer(g, now);
   if (g.mode === 'hop') return false;
   g.mode = 'hop';
   g.at = now;
@@ -126,6 +136,10 @@ export function tapGoat(g: Goat, now: number): boolean {
 /** A tap that gently nudges Duchess off if she is nesting on a haystack, or causes her to hop normally.
  *  Returns whether she hopped and whether she was nudged from a nest. */
 export function tapNudgeGoat(g: Goat, now: number): { hopped: boolean; nudgedFromNest: boolean } {
+  if (SEVENTH.on) {
+    const nested = g.mode === 'nest';
+    return { hopped: comeNearer(g, now), nudgedFromNest: nested };
+  }
   if (g.mode === 'hop') return { hopped: false, nudgedFromNest: false };
   const wasNesting = g.mode === 'nest';
   g.mode = 'hop';
@@ -137,6 +151,30 @@ export function tapNudgeGoat(g: Goat, now: number): { hopped: boolean; nudgedFro
   return { hopped: true, nudgedFromNest: wasNesting };
 }
 
+/** DUCHESS-EIDOLON: tapped, she bleats and comes nearer: a few steps towards whoever called her, a while there, and back to her grazing. */
+export const COME_STEP_MS = 700;
+export const COME_MS = 5200;
+export function comeNearer(g: Goat, now: number): boolean {
+  // (called again as she stands there, she stays longer; a finger hammering while she is still walking is one call, as it was one hop)
+  if (g.mode === 'come') {
+    if (now - g.at < COME_STEP_MS) return false;
+    g.at = now - COME_STEP_MS;
+    return true;
+  }
+  g.mode = 'come';
+  g.at = now;
+  return true;
+}
+/** How near she has come, 0 to 1. */
+export function nearOf(g: Goat, now: number): number {
+  if (g.mode !== 'come') return 0;
+  const t = now - g.at;
+  const k = Math.min(t / COME_STEP_MS, (COME_MS - t) / COME_STEP_MS);
+  return Math.max(0, Math.min(1, k));
+}
+/** Whether her legs are going as she comes or goes back. */
+const stepping = (g: Goat, now: number): boolean => g.mode === 'come' && nearOf(g, now) < 1;
+
 /** How far up (scene pixels) she is in her hop at `now`: a single arc, zero otherwise. */
 export function hopLift(g: Goat, now: number): number {
   if (g.mode !== 'hop') return 0;
@@ -147,9 +185,9 @@ export function hopLift(g: Goat, now: number): number {
 }
 
 /** Her sheet frame (0 to 5) at `now`. */
-export function goatFrame(g: Goat): number {
-  const walking = g.mode === 'walk';
-  const step = walking ? [0, 1, 2, 1][Math.floor(g.steps / 4) % 4] : 1;
+export function goatFrame(g: Goat, now?: number): number {
+  const coming = now !== undefined && stepping(g, now);
+  const step = g.mode === 'walk' || coming ? [0, 1, 2, 1][Math.floor((coming ? (now! - g.at) / 45 : g.steps) / 4) % 4] : 1;
   return (g.face === 1 ? 3 : 0) + step;
 }
 
@@ -285,11 +323,19 @@ export interface DuchessCosmeticDef {
   unlocked(meta?: { duchessTaps?: number; duchessLucky?: boolean; duchessHay?: boolean }): boolean;
 }
 
+/** DUCHESS-EIDOLON: the three earned hats are things people have hung on her once her switch is on: the same ids, earned the same ways, in other words (read as they are shown,
+ *  so nothing keeps the old ones). */
+type Words = { name: string; desc: string; hint: string };
+function hung(id: DuchessCosmeticId, was: Words, now: Words, unlocked: DuchessCosmeticDef['unlocked']): DuchessCosmeticDef {
+  const at = (): Words => (SEVENTH.on ? now : was);
+  return { id, unlocked, get name() { return at().name; }, get desc() { return at().desc; }, get hint() { return at().hint; } };
+}
+
 export const DUCHESS_COSMETICS: readonly DuchessCosmeticDef[] = [
   { id: 'none', name: 'None', desc: 'Duchess as she is.', hint: 'Default', unlocked: () => true },
-  { id: 'crown', name: 'Tiny Tin Crown', desc: 'A small crown of tin, made for her by the children of the keep.', hint: 'Tap Duchess 5 times', unlocked: (m) => (m?.duchessTaps ?? 0) >= 5 },
-  { id: 'wizard', name: 'Wizard Hat', desc: 'A pointed hat sewn with stars. It belonged to a wizard who did not come home.', hint: 'Trigger Lucky Bleat in battle', unlocked: (m) => !!m?.duchessLucky },
-  { id: 'quiver', name: 'Archery Quiver', desc: 'A little leather quiver, slung across her back.', hint: 'Find her daily haystack treat', unlocked: (m) => !!m?.duchessHay },
+  hung('crown', { name: 'Tiny Tin Crown', desc: 'A small crown of tin, made for her by the children of the keep.', hint: 'Tap Duchess 5 times' }, { name: 'Garland of Thyme', desc: 'Wild thyme and white hill flowers, tied round her neck by a child. When it dries, the children make another.', hint: 'Tap Duchess 5 times' }, (m) => (m?.duchessTaps ?? 0) >= 5),
+  hung('wizard', { name: 'Wizard Hat', desc: 'A pointed hat sewn with stars. It belonged to a wizard who did not come home.', hint: 'Trigger Lucky Bleat in battle' }, { name: 'Mourning Ribbon', desc: 'A plain black ribbon. Somebody tied it on her the night after a battle, and gave no name.', hint: 'Tap Duchess in a fight while a hero is hurt' }, (m) => !!m?.duchessLucky),
+  hung('quiver', { name: 'Archery Quiver', desc: 'A little leather quiver, slung across her back.', hint: 'Find her daily haystack treat' }, { name: 'Iron Bell', desc: 'The old bell of the north gate, on a plaited rope. It is heavy, and she has never tried to shake it off.', hint: 'Find what is in her hay' }, (m) => !!m?.duchessHay),
   // (COSMETICS: the Shop's three; owned by the store's entitlement, never by play)
   { id: 'regalia', name: 'Royal Regalia', desc: 'An ermine cape and a jewelled crown.', hint: 'In the Shop', entitlement: 'duchess_regalia', unlocked: () => entitledHere('duchess_regalia') },
   { id: 'knight', name: 'Little Knight', desc: 'A plumed steel helm, polished for the charge.', hint: 'In the Shop', entitlement: 'duchess_knight', unlocked: () => entitledHere('duchess_knight') },
@@ -303,6 +349,23 @@ export function wornCostume(chosen: DuchessCosmeticId, meta?: { duchessTaps?: nu
   // (the free ones keep their old rule: chosen is worn; a bought one needs its entitlement)
   return c.entitlement && !c.unlocked(meta) ? 'none' : chosen;
 }
+
+/** DUCHESS-EIDOLON: the garland, the mourning ribbon and the iron bell on her neck, a few pixels each until they are painted (`keepsakes.png` in the art prompts). */
+function drawKeepsake(ctx: CanvasRenderingContext2D, id: DuchessCosmeticId, left: number, top: number, s: number, face: 1 | -1): boolean {
+  const dots = KEEPSAKE_DOTS[id];
+  if (!dots) return false;
+  for (const [x, y, w, h, col] of dots) {
+    ctx.fillStyle = col;
+    ctx.fillRect(left + (face === -1 ? x + 2 : FRAME - 2 - x - w) * s, top + (y - 1) * s, w * s, h * s);
+  }
+  return true;
+}
+/** Each thing's pixels on her standing frame facing left: x, y, width, height, colour. */
+const KEEPSAKE_DOTS: Partial<Record<DuchessCosmeticId, readonly (readonly [number, number, number, number, string])[]>> = {
+  crown: [[14, 30, 7, 2, '#3f5d34'], [15, 32, 5, 2, '#567a42'], [14, 30, 1, 1, '#f3efe2'], [17, 31, 1, 1, '#f3efe2'], [20, 30, 1, 1, '#b49ac6'], [16, 33, 1, 1, '#b49ac6'], [19, 32, 1, 1, '#f3efe2']],
+  wizard: [[14, 30, 7, 2, '#15131a'], [15, 32, 2, 6, '#15131a'], [18, 32, 2, 5, '#24212c'], [15, 30, 2, 1, '#3a3644']],
+  quiver: [[14, 30, 7, 1, '#8a6a42'], [15, 31, 5, 1, '#6d5130'], [15, 32, 5, 5, '#3a3d42'], [14, 36, 7, 2, '#2a2c30'], [16, 33, 1, 3, '#6a7078'], [17, 38, 1, 1, '#17181a']],
+};
 
 /** Draw Duchess's equipped cosmetic accessory onto a 2D canvas, aligned to her frame, facing, and bob. */
 export function drawDuchessCosmetic(
@@ -321,6 +384,10 @@ export function drawDuchessCosmetic(
   const s = scale;
   const fl = Math.round(frameLeft);
   const ft = Math.round(frameTop);
+  if (SEVENTH.on && drawKeepsake(ctx, cosmetic, fl, ft + Math.round(bob * s), s, face)) {
+    ctx.restore();
+    return;
+  }
   // (ROUND4-WIRE: the Wizard Hat is a painted strip laid over her (`duchessHats.ts`), from her standing frame for the way she faces (her
   // steps move it a pixel at most); the pixels below draw it only until the strip loads, and draw the quiver; ART-FINAL: the crown is a painted strip too)
   if (HAT_ART.draw?.(ctx, cosmetic, face === 1 ? 3 : 0, fl, ft + Math.round(bob * s), s)) {
