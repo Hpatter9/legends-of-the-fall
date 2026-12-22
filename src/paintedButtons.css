@@ -498,7 +498,11 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
    the sliders and the small links get a finger's height */
 #settings header { flex: none; }
 .setting input[type='range'] { height: 36px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#121510, #121510) center / calc(100% - 2px) 6px no-repeat, linear-gradient(#5a4e37, #5a4e37) center / 100% 8px no-repeat; }
-.setting em a, .crLink { display: inline-block; padding: 12px 0; }
+/* (the reach is unseen, so a link in the middle of a sentence keeps its line) */
+.setting em a, .crLink { position: relative; }
+.setting em a::after, .crLink::after { content: ''; position: absolute; inset: -13px 0; }
+/* (and nothing shows above the held header as a long page scrolls under it) */
+#settings header::before { content: ''; position: absolute; left: -4px; right: -4px; bottom: 100%; height: calc(env(safe-area-inset-top) + 24px); background: #10130f; pointer-events: none; }
 
 /* FIX-UI: a ware's drawer at Hester's Stall showed a third of its words at 360 (two thirds of the screen was too little for it) */
 #stallSheet .om { max-height: 86%; }
@@ -547,3 +551,8 @@ body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.3
 .kgPlate .kgBar i { background: linear-gradient(90deg, #5a3d10, #8a6420); }
 /* a hero's page: words showed in the sliver above the held tab row as the page scrolled under it */
 .heroDetail .heroTabs::before { content: ''; position: absolute; left: -4px; right: -4px; bottom: 100%; height: 18px; background: #101710; pointer-events: none; }
+/* the Boons' pick of three: the card's one column was as wide as its picture, wider than the card on a narrow phone, so a name sat to the
+   right and touched the frame */
+.rbCard { grid-template-columns: minmax(0, 1fr); }
+.rbCard .rbName { max-width: 100%; text-align: center; }
+@media (max-width: 400px) { .rbCard .rbName { font-size: 13.5px; } }

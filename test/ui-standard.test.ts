@@ -211,3 +211,10 @@ test("the wave's result card and the run's recap are dressed: the classes they d
     '#result.short #stars {', 'body #result.passing {', "body[data-phase='lost'] #result:not(.jr) {", '#recap .rcWaves {', '#recap .rcWave {', '.rcFound {', '.asumFinds {',
   ]) assert.ok(css.includes(sel), `${sel} is styled`);
 });
+
+// (FIX-UI: `.crSub` is the Castle header's line under its title and the Credits page's list of what an artist made: a rule for the first,
+// one line and no wrap, once cut the second off at the page's edge)
+test("the Castle header's one-line rule does not reach the Credits page's lists", () => {
+  const css = readFileSync('src/castleRemake.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of css.matchAll(/([^{}]*\.crSub[^{}]*)\{([^}]*)\}/g)) if (/nowrap/.test(m[2])) for (const sel of m[1].split(',')) if (/\.crSub/.test(sel)) assert.match(sel, /\.crHead\s/, `"${sel.trim()}" is the header's alone`);
+});
