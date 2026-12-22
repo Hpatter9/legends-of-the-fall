@@ -17,11 +17,19 @@ const inChains = (id: string): Scene => {
   };
   return seen({ ...chains }, 0)!;
 };
-const party = { party: ['knight', 'peasant', 'samurai', 'cleric', 'wizard'] };
-const before = (id: string): Scene => {
-  const b = QUEST_BATTLES.find((q) => q.id === id)!.before as unknown;
+const party = ['knight', 'peasant', 'samurai', 'cleric', 'wizard'];
+const battle = (id: string, when: 'before' | 'after'): Scene => {
+  const b = QUEST_BATTLES.find((q) => q.id === id)![when] as unknown;
   return (typeof b === 'function' ? b(party) : b) as Scene;
 };
-const films: Record<string, Scene> = { bond: SCENES['bond:knight|peasant:1'], awakening: SCENES['awaken:knight'], march: SCENES['intro:undead'], quest: before('bridgeBlades'), eidolon: inChains('eid-nivra-prologue'), form: SCENES['form:demonLord'] };
+const before = (id: string): Scene => battle(id, 'before');
+/** A film's first few shots alone (the opening is a minute long: what is judged is its empty land). */
+const first = (s: Scene, n: number): Scene => ({ ...s, shots: s.shots.slice(0, n) });
+// The six the director asked for: a quest's opening, a battle's end, two people talking, a letter, a land with nobody in it, a boss; and two more kinds
+// from the first asking: an awakening, an army on the march.
+const films: Record<string, Scene> = {
+  quest: before('bridgeBlades'), end: SCENES['clear:undead'], talk: SCENES['bond:knight|peasant:1'], letter: inChains('eid-vaelkhar-prologue'), land: first(SCENES.opening, 2), boss: SCENES['form:demonLord'],
+  nivra: inChains('eid-nivra-prologue'), awakening: SCENES['awaken:knight'], march: SCENES['intro:undead'],
+};
 // (`play`: as written, which the page directs itself; `shots`: as directed, so the tools know each shot and line)
 console.log(JSON.stringify(Object.fromEntries(Object.entries(films).map(([k, s]) => [k, { play: s, shots: direct(s, { calm: false }).shots }]))));

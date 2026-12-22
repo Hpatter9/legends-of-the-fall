@@ -469,12 +469,18 @@ export class PaintedRun {
     return /wolf|boar|beast|bear|hound|fox|crow|spider|drake/.test(name) ? 'beast' : 'hero';
   }
 
+  /** A sound of the film's; the clip tool (`tools/shadow-scenes/clip.mjs`) is told when. */
+  private sound(cue: Parameters<typeof play>[0]): void {
+    play(cue);
+    (window as { __cueLog?: [string, number][] }).__cueLog?.push([cue, this.clock]);
+  }
+
   /** A shot begins: its sound, its cut's hit. */
   private beginShot(shot: Shot): void {
-    if (shot.cue) play(shot.cue);
-    if (shot.cut && HIT_CUTS.has(shot.cut)) play(shot.cut === 'smash' ? 'cineHit' : 'cineWhoosh');
-    if (shot.move === 'snapZoom') play('cineWhoosh');
-    if (shot.angle === 'low' && !shot.react) play('cineSwell');
+    if (shot.cue) this.sound(shot.cue);
+    if (shot.cut && HIT_CUTS.has(shot.cut)) this.sound(shot.cut === 'smash' ? 'cineHit' : 'cineWhoosh');
+    if (shot.move === 'snapZoom') this.sound('cineWhoosh');
+    if (shot.angle === 'low' && !shot.react) this.sound('cineSwell');
   }
 
   private frame(dt: number): void {
@@ -681,7 +687,7 @@ export class PaintedRun {
     }
     if (who && n > this.typed && !reduced()) {
       const v = VOICE_CUE[this.voiceOf(who)];
-      if (blipsBetween(plain, this.typed, n, v.every)) play(v.cue);
+      if (blipsBetween(plain, this.typed, n, v.every)) this.sound(v.cue);
     }
     this.typed = n;
     if (!!text && !this.ducked) {
@@ -724,5 +730,8 @@ export class PaintedRun {
       this.titleName.textContent = t.name;
     }
     this.title.style.opacity = t ? String(alpha) : '0';
+    // (the shadow play stands both in one place: the caption goes up out of the title's way, and "Legends of" goes before its name)
+    this.ui.classList.toggle('titled', !!t);
+    this.title.classList.toggle('before', !!t && / of$/.test(t.over));
   }
 }

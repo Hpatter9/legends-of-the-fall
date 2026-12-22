@@ -133,7 +133,7 @@ const crystal = (g: G, x: number, y: number, h: number, a: number): void => {
 };
 
 /** The horizon: `far` across the picture's width, its feet at `y`. */
-export function drawFar(g: G, w: number, h: number, y: number, shape: Shape, seed: number, keep?: CanvasImageSource & { width: number; height: number }): void {
+export function drawFar(g: G, w: number, h: number, y: number, shape: Shape, seed: number): void {
   const r = rnd(seed + 3);
   g.fillStyle = g.strokeStyle = '#000';
   g.lineCap = 'round';
@@ -259,12 +259,9 @@ export function drawFar(g: G, w: number, h: number, y: number, shape: Shape, see
       g.fillRect(0, y - 6 * u, w, h - y + 6 * u);
       break;
     case 'keep':
+      // (the keep itself is its painting, stood on this: `shadowStage.ts`)
       ground(g, w, h, y, 40 * u, seed);
-      if (keep) {
-        const kw = 470 * u;
-        const kh = (kw * keep.height) / keep.width;
-        g.drawImage(keep, w / 2 - kw / 2, y - kh * 0.86, kw, kh);
-      }
+      row(12, (x) => pine(g, x, y + 8 * u, (50 + r() * 60) * u));
       break;
     default:
       // (peaks: two ranges, one behind the other)
@@ -348,5 +345,63 @@ export function drawNear(g: G, w: number, h: number, shape: Shape, seed: number)
       }
       break;
     default:
+  }
+}
+
+/** A rook on the wing, its four beats side by side in a cell each of `s` px, flying to the right. */
+export function drawRook(g: G, s: number): void {
+  g.fillStyle = '#000';
+  [-0.34, -0.1, 0.2, 0.02].forEach((up, i) => {
+    g.save();
+    g.translate((i + 0.5) * s, s * 0.5);
+    g.beginPath();
+    g.ellipse(0, 0, s * 0.17, s * 0.055, 0, 0, 7);
+    g.fill();
+    poly(g, [[-s * 0.14, 0], [-s * 0.3, -s * 0.05], [-s * 0.27, s * 0.05]]);
+    poly(g, [[s * 0.13, -s * 0.04], [s * 0.27, s * 0.005], [s * 0.13, s * 0.04]]);
+    for (const [back, k] of [[-0.05, 1], [0.05, 0.8]] as const) poly(g, [[s * 0.08, -s * 0.02], [s * (back + 0.02), s * up * 0.75 * k], [s * (back - 0.1), s * up * 1.2 * k], [s * (back - 0.13), s * up * 0.8 * k], [s * (back - 0.17), s * up * 0.72 * k], [-s * 0.11, s * 0.02]]);
+    g.restore();
+  });
+}
+
+/** How many of a letter's lines are written in its last cell, and the shape of a cell. */
+export const LETTER_LINES = 7;
+/** A sealed letter, its lines written one more in each cell (`w` by `h` px each): black paper, the writing and the seal cut through it. */
+export function drawLetter(g: G, w: number, h: number): void {
+  for (let i = 0; i <= LETTER_LINES; i++) {
+    const r = rnd(5);
+    g.save();
+    g.translate(i * w, 0);
+    g.fillStyle = '#000';
+    // (a sheet of parchment, its edges torn, its foot curling)
+    g.beginPath();
+    for (let k = 0; k <= 22; k++) g.lineTo(w * 0.12 + (k / 22) * w * 0.76, h * 0.07 + (r() - 0.5) * h * 0.012);
+    for (let k = 0; k <= 26; k++) g.lineTo(w * (0.88 + 0.02 * Math.sin(k * 0.5)) + (r() - 0.5) * w * 0.016, h * 0.07 + (k / 26) * h * 0.85);
+    for (let k = 0; k <= 22; k++) g.lineTo(w * 0.88 - (k / 22) * w * 0.76, h * (0.92 + 0.02 * Math.sin(k * 0.4)) + (r() - 0.5) * h * 0.012);
+    for (let k = 0; k <= 26; k++) g.lineTo(w * (0.12 - 0.015 * Math.sin(k * 0.45)) + (r() - 0.5) * w * 0.016, h * 0.92 - (k / 26) * h * 0.85);
+    g.fill();
+    g.strokeStyle = '#fff';
+    g.lineWidth = h * 0.011;
+    g.lineCap = 'round';
+    for (let k = 0; k < i; k++) {
+      const y = h * (0.19 + k * 0.075);
+      let x = w * 0.22;
+      const end = w * (k === LETTER_LINES - 1 ? 0.5 : 0.78);
+      while (x < end) {
+        const l = w * (0.04 + r() * 0.09);
+        g.beginPath();
+        for (let q = 0; q <= 8; q++) g.lineTo(x + (q / 8) * l, y + Math.sin(q * 1.9 + x) * h * 0.009);
+        g.stroke();
+        x += l + w * 0.035;
+      }
+    }
+    // (the seal, a dragon's ring)
+    g.lineWidth = h * 0.012;
+    g.beginPath();
+    g.arc(w * 0.66, h * 0.81, h * 0.052, 0, 7);
+    g.stroke();
+    g.fillStyle = '#fff';
+    poly(g, [[w * 0.66, h * 0.775], [w * 0.7, h * 0.82], [w * 0.66, h * 0.845], [w * 0.62, h * 0.82]]);
+    g.restore();
   }
 }

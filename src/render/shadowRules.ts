@@ -300,13 +300,18 @@ export function bodyAt(t: number, clock: number, speaking: boolean, tone: 'shout
   return { bend, lift, grow, rot };
 }
 
-/** An Eidolon spoken of: its shadow stands in the window behind those who speak, for as long as the line does. */
+/** An Eidolon spoken of, or a letter: its shadow stands in the window behind those who speak, for as long as the line does. */
 const TOLD = ['askel', 'nivra', 'gorm', 'voltara', 'aurelan', 'vaelkhar'] as const;
 export const toldOf = (text: string | undefined): string | null => {
   const said = text?.toLowerCase() ?? '';
+  // (a letter spoken of is seen too, its lines being written)
+  if (/\b(wrote|letter)\b/.test(said)) return 'letter';
   const id = TOLD.find((n) => new RegExp(`\\b${n}\\b`).test(said));
   return id ? `eidolon:${id}` : null;
 };
+
+/** The Eidolons that have fought (their chains' trials), whose shadows move: each one's battle sheet. The others stand as their paintings. */
+export const TOLD_SHEET: Readonly<Record<string, string>> = { 'eidolon:nivra': 'eidolon_nivra', 'eidolon:voltara': 'eidolon_voltara', 'eidolon:gorm': 'eidolon_gorm', 'eidolon:aurelan': 'eidolon_aurelan', 'eidolon:vaelkhar': 'eidolon_vaelkhar' };
 
 /* ------------------------------------------------------------ the light */
 

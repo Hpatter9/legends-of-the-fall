@@ -13,11 +13,11 @@ import { facesRightOf, figureOf, framesOf, loadAwakenedSheets, loadSomeSheets } 
 import { loadRulers, rulerTextures } from './rulerArt';
 import { figArt, landArt } from './paintedArt';
 import { figKeyOf, landAt, lookOf } from './paintedRules';
-import { drawFar, drawGround, drawNear } from './shadowLands';
+import { drawFar, drawGround, drawLetter, drawNear, drawRook, LETTER_LINES } from './shadowLands';
 import { MARGIN, SCENE_W, ShadowGl, type Window } from './shadowGl';
 import {
   actingAt, bodyAt, burstOf, CLOSE_S, EYES, gestureAt, keepsClose, opening, PACE, EYE_COL, framingOf, GROUND, KINDLE_S, lightAt, lookOfLand, playsFor, poseSince, spread, riseAt, rowOf, sinkAt, SINK_S, TURN_S, turnAt,
-  toldOf, type Acting, type Framing, type LandLook, type Row,
+  toldOf, TOLD_SHEET, type Acting, type Framing, type LandLook, type Row,
 } from './shadowRules';
 
 const ROWS: readonly Row[] = ['idle', 'walk', 'attack', 'attack2', 'hurt', 'dead'];
@@ -113,7 +113,7 @@ export class ShadowStage {
   private drawn = 0;
   private pace = 20;
   private stepped = 0;
-  private readonly ghost = { key: '', on: 0 };
+  private readonly ghost = { key: '', on: 0, at: 0 };
   private land = '';
   private landAt = 0;
   private leaving = -1;
@@ -164,6 +164,7 @@ export class ShadowStage {
         lands.add(landAt(s, i));
         const acts = this.home(i);
         for (const id of Object.keys(s.cast)) {
+          if (!acts[id].visible && !shot.acts?.some((a) => a.who === id && ('enter' in a || 'exit' in a))) continue;
           if (!looks.has(id)) looks.set(id, new Set());
           looks.get(id)!.add(acts[id].look);
         }
@@ -179,12 +180,20 @@ export class ShadowStage {
       const pictures = new Map([...paints].map((k) => [k, figArt(k as never)] as const));
       for (const land of lands) jobs.push(() => this.makeLand(land));
       for (const [id, set] of looks) for (const look of set) jobs.push(() => this.makePaper(id, look));
-      for (const [k, a] of pictures) if (a) jobs.push(() => this.makePaint(k, a.url));
+      if ([...lands].some((l) => lookOfLand(l).far === 'keep')) jobs.push(() => this.makePaint('keep', 'ui/war-table/keep-5.webp'));
+      if (paints.has('letter')) jobs.push(() => this.makeLetter());
+      if (s.shots.some((_, i) => !this.peopled(i))) jobs.push(() => this.makeRook());
+      for (const k of paints) if (TOLD_SHEET[k]) jobs.push(() => this.makePaper('', 0, TOLD_SHEET[k]));
+      for (const [k, a] of pictures) if (a && !TOLD_SHEET[k]) jobs.push(() => this.makePaint(k, a.url));
       for (const from = performance.now(); !this.gl.compiled && performance.now() - from < 5000; ) await nextFrame();
+      // (as many to a frame as fit in half of one, so the dark is short and the page still answers a tap)
+      let from = performance.now();
       for (const job of jobs) {
         await job();
         if (this.lost) return false;
+        if (performance.now() - from < 8) continue;
         await nextFrame();
+        from = performance.now();
       }
       return true;
     } catch (e) {
@@ -207,13 +216,13 @@ export class ShadowStage {
     return this.cast[id]?.kind === 'standKing' ? 'king' : this.sheetOf(id, look);
   }
 
-  private async makePaper(id: string, look: number): Promise<void> {
-    const key = this.paperKey(id, look);
+  private async makePaper(id: string, look: number, sheet?: string): Promise<void> {
+    const key = sheet ?? this.paperKey(id, look);
     if (!key || this.papers.has(key)) return;
     const king = key === 'king';
     if (!king) await loadSomeSheets([key]);
     // (only the rows this film plays)
-    const wants = new Set<Row>(['idle', 'walk']);
+    const wants = new Set<Row>(sheet ? ['idle'] : ['idle', 'walk']);
     // (one who speaks steps up and raises what it carries)
     if (this.scene.shots.some((s) => s.lines?.some((l) => l.who === id))) wants.add('attack');
     for (const s of this.scene.shots)
@@ -237,7 +246,7 @@ export class ShadowStage {
     }
     const one = rows.get('idle')![0];
     const figure = king ? one.frame.height * 0.8 : figureOf(key);
-    const k = PAPER_FIG / figure;
+    const k = (sheet ? 420 : PAPER_FIG) / figure;
     const total = [...rows.values()].reduce((n, l) => n + l.length, 0);
     const cw = Math.round(one.frame.width * k) + 6;
     const ch = Math.round(one.frame.height * k) + 6;
@@ -266,9 +275,28 @@ export class ShadowStage {
     const d = tg.getImageData(0, 0, 48, 24).data;
     let [x0, x1] = [24, 24];
     for (let q = 0; q < 48 * 24; q++) if (d[q * 4 + 3] > 90) [x0, x1] = [Math.min(x0, q % 48), Math.max(x1, (q % 48) + 1)];
-    const reach = [((24 - x0) / 48) * (cw / PAPER_FIG), ((x1 - 24) / 48) * (cw / PAPER_FIG)];
-    this.papers.set(key, { back: reach[right ? 0 : 1], fore: reach[right ? 1 : 0],  tex: this.gl.paper(cv, (0.62 * k) / res, 0), cw: cw / cv.width, ch: ch / cv.height, per, tall: ch / PAPER_FIG, aspect: cw / ch, first, n, right });
+    const reach = [((24 - x0) / 48) * (cw / (figure * k)), ((x1 - 24) / 48) * (cw / (figure * k))];
+    this.papers.set(key, { back: reach[right ? 0 : 1], fore: reach[right ? 1 : 0],  tex: this.gl.paper(cv, (0.62 * k) / res, sheet ? 1 : 0), cw: cw / cv.width, ch: ch / cv.height, per, tall: ch / (figure * k), aspect: cw / ch, first, n, right });
     cv.width = cv.height = 1;
+  }
+
+  /** Whether anyone stands on the stage in a shot. */
+  private peopled(shot: number): boolean {
+    return Object.values(this.home(shot)).some((a) => a.visible) || this.scene.shots[shot].acts?.some((a) => 'enter' in a) === true;
+  }
+
+  private makeRook(): void {
+    const [cv, g] = canvas(4 * 128, 128);
+    drawRook(g, 128);
+    this.papers.set('rook', { tex: this.gl.paper(cv, 0.8, 0), cw: 0.25, ch: 1, per: 4, tall: 1, aspect: 1, first: { walk: 0 }, n: { walk: 4 }, right: true, back: 0.5, fore: 0.5 });
+  }
+
+  private makeLetter(): void {
+    const [w, h] = [250, 340];
+    const [cv, g] = canvas((LETTER_LINES + 1) * w, h);
+    drawLetter(g, w, h);
+    this.paints.set('letter', { tex: this.gl.paper(cv, 0.7, 1), aspect: w / h, x: 0.5, top: 0.05, bottom: 0.95, wide: 0.8 });
+    cv.width = 1;
   }
 
   private async makePaint(key: string, url: string): Promise<void> {
@@ -355,6 +383,7 @@ export class ShadowStage {
   /** The Eidolon a line speaks of, if none stands on the stage as itself. */
   private told(text: string | undefined): string | null {
     const k = toldOf(text);
+    if (k === 'letter') return k;
     return k && !Object.keys(this.scene.cast).some((id) => figKeyOf(this.scene.cast[id], this.cast[id], 0) === k) ? k : null;
   }
 
@@ -445,7 +474,8 @@ export class ShadowStage {
     const glide = still ? 0 : s.move === 'pan' || s.move === 'track' ? (0.5 - u) * 44 : Math.sin(clock * 0.21) * 10;
     const push = still ? 0 : s.move === 'pullOut' ? 0.05 * (1 - u) : s.move === 'pushIn' ? 0.05 * u : s.move === 'snapZoom' ? 0.06 * Math.min(1, c.shotT / 0.2) : 0.02;
     const zoom = 1.01 + push + this.near * 0.03;
-    const L = [look.light[0] * SCENE_W, look.light[1] * sh] as const;
+    // (over an empty land the sun goes down as we watch)
+    const L = [look.light[0] * SCENE_W, (look.light[1] + (still || this.peopled(c.shot) ? 0 : 0.09 * u)) * sh] as const;
     const at = (depth: number): Record<string, number | number[]> => ({ uZoom: 1 + (zoom - 1) * depth, uOff: [MARGIN - (glide + kick[0]) * depth, MARGIN - kick[1] * depth] });
     const lamp = look.power * light.gain * Math.min(1, light.reveal * 1.4);
     const fade = GROUND * sh;
@@ -463,7 +493,24 @@ export class ShadowStage {
     const haze = mul(hue, (0.11 / Math.max(0.2, 0.3 * hue[0] + 0.59 * hue[1] + 0.11 * hue[2])) * (0.45 + 0.4 * lamp));
     gl.layer(land.far, foot, { ...at(0.6), uFade: fade, uInk: haze, uCol: mul(look.col, 0.12), uReach: look.reach * 1.2, uGain: lamp, uLight: L });
 
-    const fig = { uLight: L, uReach: look.reach * 1.5, uCol: look.col };
+    const fig = { uLight: L, uCol: look.col, uReach: look.reach * 1.5 };
+    // the last keep on its hill, its windows cut through
+    const castle = look.far === 'keep' ? this.paints.get('keep') : undefined;
+    if (castle) {
+      const kh = 560 * (1 + push);
+      gl.figure(castle.tex, land.win, { ...fig, uA: [0, 0, 1, 1], uB: [0, 0, 1, 1], uU: 0, uBox: [SCENE_W / 2 + (glide + kick[0]) * 0.7, fade + 26, kh * castle.aspect, kh], uBend: [0, 0, 0, 0], uFlip: 1, uPierce: 1.6, uInk: mul(haze, 0.3), uGain: lamp });
+    }
+    // a land with nobody in it is not still: rooks go over, near and far
+    const rook = this.papers.get('rook');
+    if (rook && !still && !this.peopled(c.shot) && !f.close.length)
+      for (let i = 0; i < 9; i++) {
+        const near = i % 3;
+        const size = [46, 74, 128][near];
+        const run = SCENE_W + 400;
+        const x = ((clock * [54, 84, 150][near] + i * 263) % run) - 200;
+        const y = sh * (0.16 + 0.34 * ((i * 0.37) % 1)) + 20 * Math.sin(clock * 0.9 + i * 2);
+        this.puppet(rook, actingAt('walk', clock * 0.9 + i * 0.21, 4), [x, y, size, size], 1, [0, 0], { ...fig, uInk: mul(haze, [0.5, 0.2, 0][near]), uGain: lamp * 0.5 });
+      }
     const acts = actorsAt(scene, c);
     // one who is only spoken of: a shadow on the glass itself, risen behind them all
     let told = this.told(line?.text);
@@ -475,12 +522,25 @@ export class ShadowStage {
     if (told && told !== this.ghost.key && this.ghost.on < 0.02) this.ghost.key = told;
     if (snap) this.ghost.key = told ?? this.ghost.key;
     this.ghost.on = snap ? (told ? 1 : 0) : ease(this.ghost.on, told && told === this.ghost.key ? 1 : 0, dt, told ? 0.7 : 0.3);
+    const wild = this.papers.get(TOLD_SHEET[this.ghost.key] ?? '');
+    if (wild && this.ghost.on > 0.01) {
+      // (one that has fought is seen moving, as it does)
+      const hh = Math.min(0.5 * sh * wild.tall, (SCENE_W * 1.06 * wild.tall) / Math.max(0.4, wild.back + wild.fore));
+      this.puppet(wild, actingAt('idle', clock * 0.6, wild.n.idle ?? 1, still), [SCENE_W / 2 + glide * 0.5, fade - sh * 0.03 + (1 - this.ghost.on) * hh * 0.7, wild.aspect * hh, hh], wild.right ? -1 : 1, [0, 0], { ...fig, uInk: mul(haze, 0.55), uGain: lamp * 0.9, uPierce: 0.9 });
+    }
     const gp = this.ghost.on > 0.01 ? this.paints.get(this.ghost.key) : undefined;
     if (gp) {
       const tall = gp.bottom - gp.top;
-      const h = Math.min(0.56 * sh / tall, (SCENE_W * 0.98) / (gp.aspect * gp.wide)) * (still ? 1 : 1 + 0.012 * Math.sin(clock * 1.1));
-      const y = fade - sh * 0.03 + (1 - gp.bottom) * h + (1 - this.ghost.on) * h * 0.7;
-      gl.figure(gp.tex, land.win, { ...fig, uA: [0, 0, 1, 1], uB: [0, 0, 1, 1], uU: 0, uBox: [SCENE_W / 2 + (0.5 - gp.x) * h * gp.aspect + glide * 0.5, y, h * gp.aspect, h], uBend: [still ? 0 : 0.03 * Math.sin(clock * 0.7), 0, 0, 0], uFlip: 1, uPierce: 0.8, uInk: mul(haze, 0.55), uGain: lamp * 0.9 });
+      // (a letter's lines are written as it is told of)
+      const letter = this.ghost.key === 'letter';
+      if (told === 'letter' && /\b(wrote|letter)\b/i.test(line?.text ?? '')) this.ghost.at ||= clock - (snap ? 9 : 0);
+      if (!told) this.ghost.at = 0;
+      const written = letter ? Math.min(LETTER_LINES - 0.01, still ? 99 : Math.max(0, clock - this.ghost.at - 0.8) * 1.3) : 0;
+      const cell = Math.floor(written);
+      const page = (i: number): number[] => (letter ? [i / (LETTER_LINES + 1), 0, 1 / (LETTER_LINES + 1), 1] : [0, 0, 1, 1]);
+      const h = Math.min((letter ? 0.68 : 1) * 0.56 * sh / tall, (SCENE_W * 0.98) / (gp.aspect * gp.wide)) * (still ? 1 : 1 + 0.012 * Math.sin(clock * 1.1));
+      const y = fade - sh * (letter ? 0.19 : 0.03) + (1 - gp.bottom) * h + (1 - this.ghost.on) * h * 0.7;
+      gl.figure(gp.tex, land.win, { ...fig, uA: page(cell), uB: page(Math.min(LETTER_LINES, cell + 1)), uU: letter ? Math.max(0, (written - cell - 0.6) / 0.4) : 0, uBox: [SCENE_W / 2 + (0.5 - gp.x) * h * gp.aspect + glide * 0.5, y, h * gp.aspect, h], uBend: [still ? 0 : 0.03 * Math.sin(clock * 0.7), 0, 0, 0], uFlip: 1, uPierce: letter ? 2.4 : 0.8, uInk: mul(haze, letter ? 0.25 : 0.55), uGain: lamp * 0.9 });
     }
     // an army on the march behind its lord
     const crowd = this.crowd();

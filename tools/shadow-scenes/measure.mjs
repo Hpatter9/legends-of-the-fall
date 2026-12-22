@@ -1,5 +1,5 @@
 // SHADOW-SCENES: what the live shadow play costs on a slowed phone (the page's own thread four times slower, by the real clock):
-//   node tools/shadow-scenes/measure.mjs [web dir] [--only=march,form] [--rate=4] [--style=shadow|painted] [--dpr=2]
+//   node tools/shadow-scenes/measure.mjs [web dir] [--only=march,boss] [--rate=4] [--style=shadow|painted] [--dpr=2]
 // For each film: how long it takes to be made ready, the frames drawn a second, the longest wait between two, the page's own work a frame
 // (this machine has no graphics card, so the picture itself is drawn by the processor: the wait between frames is far worse than a phone's,
 // the page's work is not), long tasks, and what is still held once it is over.
@@ -31,7 +31,7 @@ await page.evaluate(() => {
 const cdp = await page.context().newCDPSession(page);
 await cdp.send('HeapProfiler.enable');
 const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize / 1e6; };
-await begin(page, films.form.play, style);
+await begin(page, films.boss.play, style);
 await page.waitForFunction(() => window.__over, null, { timeout: 120000 });
 const h0 = await heap();
 for (const id of only) {

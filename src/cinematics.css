@@ -140,3 +140,5 @@ body:has(> #cutscene:not([hidden])) #quip { display: none !important; }
 .pcRoot.shadow .pcTitle small { order: 2; font: 400 17px/1.4 'IM Fell English', var(--body); letter-spacing: 1px; color: #e9dcc0; text-transform: none; }
 .pcRoot.shadow .pcTitle::after { display: none; }
 .pcRoot.shadow .pcYet { visibility: hidden; }
+.pcRoot.shadow.titled .pcCap { top: calc(env(safe-area-inset-top) + 20px); right: 88px; text-align: left; }
+.pcRoot.shadow .pcTitle.before small { order: 0; }
