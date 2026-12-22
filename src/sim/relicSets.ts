@@ -51,23 +51,23 @@ export interface RelicSet {
 const e = (id: string, name: string, lore: string, text: string, effects: Relic['effects'], more: Partial<Relic> = {}): Relic => ({ id, name, lore, text, effects, rarity: 'eidolon', ...more });
 export const SET_RELICS: Record<string, Relic> = {
   // ---- Askel, the Cinderhound
-  cinderCollar: e('cinderCollar', 'Cinder Collar', 'It never fitted him. He wore it anyway.', '+14% attack for every hero', { atk: 1.14, hooks: { healLess: 0.2 } }, { price: 'heroes heal 20% less' }),
+  cinderCollar: e('cinderCollar', 'Cinder Collar', 'No one has ever held the other end of it.', '+14% attack for every hero', { atk: 1.14, hooks: { healLess: 0.2 } }, { price: 'heroes heal 20% less' }),
   ashTooth: e('ashTooth', "Hound's Ash-Tooth", 'Lost in a fight with something larger. He won.', "a hero's kill gives it +4% attack for the rest of the fight (to +20%)", { hooks: { killAtk: { v: 0.04, max: 0.2 } } }),
   emberBrand: e('emberBrand', 'Ember Brand', 'Where Askel lay down, the ground kept the shape.', '+10% crit chance; crits leave the foe burning', { crit: 0.1, hooks: { critBurn: 0.06 } }),
   // ---- Nivra, the Rime Wyrm
-  rimePearl: e('rimePearl', 'Rime Pearl', 'It forms in her throat once a century. She coughs.', 'foes that strike a hero are slowed 5% for 2 seconds', { hooks: { foeSlow: { v: 0.05, ms: 2000 } } }),
-  wyrmVial: e('wyrmVial', "Wyrm's Breath Vial", 'Do not open indoors.', 'skills charge 10% faster; the first skill each fight freezes its target for a second', { charge: 1.1, hooks: { firstFreeze: 1000 } }),
+  rimePearl: e('rimePearl', 'Rime Pearl', 'One forms in her throat each century, and she leaves it in the snow.', 'foes that strike a hero are slowed 5% for 2 seconds', { hooks: { foeSlow: { v: 0.05, ms: 2000 } } }),
+  wyrmVial: e('wyrmVial', "Wyrm's Breath Vial", 'One breath, held in glass. Frost grows on whatever it stands on.', 'skills charge 10% faster; the first skill each fight freezes its target for a second', { charge: 1.1, hooks: { firstFreeze: 1000 } }),
   glacierStep: e('glacierStep', 'Glacier Step', 'Her tracks, kept in ice, from when she still walked.', 'heroes slip 2% of blows, 6% while they stand still', { dodge: 0.02, hooks: { stillDodge: 0.04 } }),
   // ---- Aurelan, the Lion of Dawn
-  maneThread: e('maneThread', 'Mane-Gold Thread', 'One hair, and enough to sew a banner with.', '+6% hp; the first hero to drop under a quarter health heals 15% (once a fight)', { hp: 1.06, hooks: { rescue: { under: 0.25, heal: 0.15 } } }),
+  maneThread: e('maneThread', 'Mane-Gold Thread', 'One hair of his mane. It gives light enough to read by.', '+6% hp; the first hero to drop under a quarter health heals 15% (once a fight)', { hp: 1.06, hooks: { rescue: { under: 0.25, heal: 0.15 } } }),
   dawnChart: e('dawnChart', 'The Dawn Chart', 'Where the sun rose on the day he first spoke.', "the king's mana fills 35% faster", { mana: 1.35 }),
-  oathRing: e('oathRing', "Lion's Oath-Ring", 'Whoever wears it cannot lie. It is rarely worn.', 'heroes heal 2% of their health whenever a foe falls', { hooks: { killHeal: 0.02 } }),
+  oathRing: e('oathRing', "Lion's Oath-Ring", 'Whoever wears it cannot lie. Few have asked to.', 'heroes heal 2% of their health whenever a foe falls', { hooks: { killHeal: 0.02 } }),
   // ---- Voltara, the Copper Goddess
-  thunderHorn: e('thunderHorn', 'Thunder Horn', "Her herald's. It only plays one note, and it is loud.", 'heroes act and walk 6% faster', { speed: 1.06 }),
-  copperTorc: e('copperTorc', 'Copper Torc', 'Struck by lightning every hour, on the hour.', 'skills charge 30% faster', { charge: 1.3, hp: 0.98 }, { price: 'heroes have 2% less hp' }),
-  tempestRing: e('tempestRing', 'Tempest Ring', 'Small, and humming.', '+6% crit chance; every sixth blow strikes a second foe nearby', { crit: 0.06, hooks: { echoEvery: 6 } }),
+  thunderHorn: e('thunderHorn', 'Thunder Horn', 'Her herald\'s. It has one note, and it carries from valley to valley.', 'heroes act and walk 6% faster', { speed: 1.06 }),
+  copperTorc: e('copperTorc', 'Copper Torc', 'Lightning finds it, wherever it is hidden.', 'skills charge 30% faster', { charge: 1.3, hp: 0.98 }, { price: 'heroes have 2% less hp' }),
+  tempestRing: e('tempestRing', 'Tempest Ring', 'It hums when a storm is still a day away.', '+6% crit chance; every sixth blow strikes a second foe nearby', { crit: 0.06, hooks: { echoEvery: 6 } }),
   // ---- Gorm, the Quarry Titan
-  graniteHeart: e('graniteHeart', 'Granite Heart', 'It beats once a day, which is plenty.', '+10% hp for every hero', { hp: 1.1, speed: 0.97 }, { price: 'heroes act and walk 3% slower' }),
+  graniteHeart: e('graniteHeart', 'Granite Heart', 'It beats once a day. It has never missed.', '+10% hp for every hero', { hp: 1.1, speed: 0.97 }, { price: 'heroes act and walk 3% slower' }),
   quarryGauntlet: e('quarryGauntlet', 'Quarry Gauntlet', "He wore it to dig the keep's first foundation.", 'heroes take 5% less damage; 10% for heroes who have not moved this fight', { guard: 0.05, hooks: { stillGuard: 0.05 } }),
   mossBell: e('mossBell', 'Moss Bell', 'Rung once, it has been ringing slowly ever since.', 'heroes heal 0.5% of their health a second', { hooks: { regen: 0.005 } }),
   // ---- Vaelkhar, the Dragon King
@@ -81,21 +81,21 @@ export const SET_RELICS: Record<string, Relic> = {
 export const SETS: Record<string, RelicSet> = {
   holy: {
     id: 'holy', name: 'The Founding', colour: 'var(--e8)', chapter: 1,
-    story: 'Before the walls there was a hill, a banner and nine stubborn people.',
+    story: 'Before the walls there was a hill, a banner, and nine people who would not leave.',
     relics: ['banner', 'scholarScroll', 'holyChalice', 'saintMedal'],
     two: { text: '+2% hp', fx: { hp: 1.02 } },
     three: { text: 'heroes heal 0.5% of their hp a second', hooks: { regen: 0.005 } },
   },
   frost: {
     id: 'frost', name: 'The Long Winter', colour: 'var(--b4)', chapter: 2,
-    story: 'The winter the gate froze shut, and the keep lived on what was in the cellar and what came over the wall.',
+    story: 'The winter the gate froze shut, and the keep lived on what was in the cellar.',
     relics: ['ironShield', 'hourglass', 'frostSapphire', 'winterCloak'],
     two: { text: 'heroes take 2% less damage', fx: { guard: 0.02 } },
     three: { text: 'the first blow on each foe chills it', hooks: { chill: 1000 } },
   },
   fire: {
     id: 'fire', name: 'The Burning', colour: 'var(--e6)', chapter: 3,
-    story: 'The night the Infernal Host reached the inner hall, and the hall was the thing that burned.',
+    story: 'The night the Infernal Host reached the inner hall, and the hall burned.',
     // (KEPT-RELICS 5: the Bellows and the Bucket in place of the Phoenix Feather and the Ember, folded into the king's kept relics)
     relics: ['bellows', 'warDrum', 'fireBucket', 'dragonScale'],
     two: { text: '+2% crit chance', fx: { crit: 0.02 } },
@@ -117,7 +117,7 @@ export const SETS: Record<string, RelicSet> = {
   },
   fortune: {
     id: 'fortune', name: 'The Treasury', colour: 'var(--e9)', chapter: 6,
-    story: "What the keep kept when it could, and what it pawned when it couldn't.",
+    story: 'What the keep saved when it could, and what it sold to live when it could not.',
     relics: ['luckyCoin', 'gildedIngot', 'jewelCrown', 'spyglass'],
     two: { text: '+6 gold for every win', fx: { gold: 6 } },
     three: { text: '+10 gold more for every win, and +3% hp', fx: { gold: 10, hp: 1.03 } },
@@ -134,12 +134,12 @@ Object.assign(SETS, {
   },
   nivra: {
     id: 'nivra', name: "Nivra's Hoard", colour: 'var(--b4)', eidolon: 'nivra', relics: ['rimePearl', 'wyrmVial', 'glacierStep'],
-    story: 'What the Rime Wyrm shed, coughed up and walked away from.',
+    story: 'What the Rime Wyrm shed, and left behind her in the snow.',
     two: { text: 'heroes take 3% less damage', fx: { guard: 0.03 } }, three: echo('Nivra'),
   },
   aurelan: {
     id: 'aurelan', name: "Aurelan's Hoard", colour: 'var(--e9)', eidolon: 'aurelan', relics: ['maneThread', 'dawnChart', 'oathRing'],
-    story: 'The Lion of Dawn kept nothing, and the keep kept all of it.',
+    story: 'The Lion of Dawn kept nothing for himself. The keep has kept these.',
     two: { text: '+3% hp', fx: { hp: 1.03 } }, three: echo('Aurelan'),
   },
   voltara: {
@@ -149,12 +149,12 @@ Object.assign(SETS, {
   },
   gorm: {
     id: 'gorm', name: "Gorm's Hoard", colour: 'var(--g2)', eidolon: 'gorm', relics: ['graniteHeart', 'quarryGauntlet', 'mossBell'],
-    story: 'The Quarry Titan built the keep and forgot to say so.',
+    story: 'What the Quarry Titan left behind when he had finished building the keep.',
     two: { text: '+3% hp', fx: { hp: 1.03 } }, three: echo('Gorm'),
   },
   vaelkhar: {
     id: 'vaelkhar', name: "Vaelkhar's Hoard", colour: 'var(--p2)', eidolon: 'vaelkhar', relics: ['voidShard', 'dragonSigil', 'doomHelm'],
-    story: 'The Dragon King came as a guest and left his things.',
+    story: 'The Dragon King came once as a guest, and these are what he left.',
     two: { text: 'the foes wait a third of a second at the start', fx: { first: 300 } }, three: echo('Vaelkhar'),
   },
 } satisfies Record<string, RelicSet>);

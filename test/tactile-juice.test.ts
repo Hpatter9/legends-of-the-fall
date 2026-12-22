@@ -44,7 +44,7 @@ test('isBackstab: detects strikes from behind defender facing', () => {
   assert.equal(isBackstab(0, 1, 3), false, 'way opposite target facing is not backstab');
 });
 
-test('BOSS_TROPHIES: catalogues the armies\' bosses with humorous blurbs (CALAMITY-GONE: the Calamity\'s six heralds went with it)', () => {
+test('BOSS_TROPHIES: catalogues the armies\' bosses with how each fell (CALAMITY-GONE: the Calamity\'s six heralds went with it)', () => {
   assert.ok(BOSS_TROPHIES.length >= 12, 'has at least 12 boss trophies');
   assert.ok(!BOSS_TROPHIES.some((t) => t.id.startsWith('calBoss')), 'no herald of the Calamity');
 
@@ -52,8 +52,8 @@ test('BOSS_TROPHIES: catalogues the armies\' bosses with humorous blurbs (CALAMI
     assert.ok(t.id, 'trophy has id');
     assert.ok(t.name, 'trophy has name');
     assert.ok(t.title, 'trophy has title');
-    assert.ok(t.blurb && t.blurb.length > 20, `${t.name} has substantial humorous defeat blurb`);
-    assert.ok(t.humorousLore && t.humorousLore.length > 15, `${t.name} has incident report / humorous lore`);
+    assert.ok(t.blurb && t.blurb.length > 20, `${t.name} has a line for how it fell`);
+    assert.ok(t.after && t.after.length > 15, `${t.name} says what came after`);
     assert.ok(t.defeatTag, `${t.name} has defeat status tag`);
   }
 });
