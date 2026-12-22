@@ -63,7 +63,8 @@ const reset = (server) => { server.state.sent = []; server.state.bytes = 0; };
 function nextOf(root, n, label = 'next') {
   const files = listedFiles(root);
   const sw = readFileSync(`${root}/sw.js`, 'utf8');
-  const pick = ['game.js', ...files.filter((f) => /^art\/units\/.*\.webp$/.test(f))].slice(0, n);
+  const pick = ['game.js', ...files.filter((f) => /^art\/.*\.webp$/.test(f))].slice(0, n);
+  if (pick.length !== n) throw new Error(`only ${pick.length} files to change, ${n} asked for`);
   const over = new Map(pick.map((f) => [f, Buffer.concat([readFileSync(`${root}/${f}`), Buffer.from(f === 'game.js' ? `\n// ${label}\n` : `\0${label}`)])]));
   let text;
   if (/const HASHES = '/.test(sw)) {
@@ -234,6 +235,9 @@ async function cutUpgrade() {
   if (!(await start(page))) fail('today\'s game did not start after the cut');
   const how = await update(page);
   console.log(`   the next start, the connection back: the new worker ${how}, ${server.state.sent.length} files sent, ${mb(server.state.bytes)}`);
+  const kinds = {};
+  for (const f of server.state.sent) kinds[next.changed.includes(f) ? 'changed' : 'not changed'] = (kinds[next.changed.includes(f) ? 'changed' : 'not changed'] ?? 0) + 1;
+  console.log(`   of those: ${JSON.stringify(kinds)}, ${new Set(server.state.sent).size} different`);
   if (how !== 'took over') fail(`the upgrade did not finish: ${how}`);
   await stop(server);
   const lost = await lostOffline(page, listedFiles(NEW));
@@ -284,11 +288,10 @@ async function cutInstall() {
   const n = different(NEW);
   server.state.left = 1500;
   await start(page, true);
-  await page.waitForTimeout(20000);
+  // (until the connection has dropped, or, the worker having stopped of itself, nothing more is sent)
+  for (let i = 0; i < 90 && server.state.left > 0; i++) await page.waitForTimeout(1000);
+  await quiet(page, server, 8000);
   let h = await holds(page);
-  for (let i = 0; i < 60 && server.state.left > 0; i++) { await page.waitForTimeout(2000); h = await holds(page); }
-  await page.waitForTimeout(25000);
-  h = await holds(page);
   const first = h['legends-store'] ?? 0;
   console.log(`   the connection dropped after 1,500 files sent: the phone holds ${first} of ${n} (${files.length} names)`);
   if (!(first > 500 && first < n)) fail(`expected part of the game held, got ${first}`);

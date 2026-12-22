@@ -453,21 +453,35 @@ async function update(base, listed, fail) {
   const next = nextVersion(listed);
   server.state.next = next;
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-  const took = await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker.getRegistration();
-    const w = reg.installing ?? reg.waiting;
-    if (!w) return 'no new version seen';
-    return new Promise((done) => { const t = setTimeout(() => done('still installing'), 900000); const look = () => { if (w.state === 'activated') { clearTimeout(t); done('took over'); } else if (w.state === 'redundant') { clearTimeout(t); done('failed'); } }; w.addEventListener('statechange', look); look(); });
-  });
-  if (took !== 'took over') fail('the new version', [`its worker ${took}`]);
-  const caches2 = await page.evaluate(() => caches.keys());
-  console.log(`   the new version's worker has taken over; caches now: ${caches2.join(', ')}`);
-  // (the page of the version before plays on: armies and lands it has not shown yet, whose pictures the server no longer has)
-  where = 'playing on under the new worker';
+  /** Wait for the new version's worker to come to `state`; the state it is in then. */
+  const comes = (state, ms) => page.evaluate(async ([state, ms]) => {
+    const t0 = Date.now();
+    const at = async () => { const r = await navigator.serviceWorker.getRegistration(); return r.installing ? 'installing' : r.waiting ? 'waiting' : window.__wasWaiting ? 'in charge' : 'no new version seen'; };
+    let now = await at();
+    while (now !== state && Date.now() - t0 < ms) { await new Promise((ok) => setTimeout(ok, 250)); now = await at(); }
+    if (now === 'waiting') window.__wasWaiting = true;
+    return now;
+  }, [state, ms]);
+  const sample = () => page.evaluate(async (files) => { const out = []; for (const f of files) await fetch(f).then(async (r) => { await r.arrayBuffer(); if (!r.ok) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`)); return out; }, next.hashed.filter((_, i) => i % 9 === 0));
+  // (QUICK-UPDATES: installed whole, it waits while the run is played, on the version the run was begun on)
+  const came = await comes('waiting', 300000);
+  if (came !== 'waiting') fail('the new version', [`expected it installed and waiting, it is ${came}`]);
+  where = 'playing on with the new version waiting';
   for (const [army, stage] of [['undead', 2], ['infernal', 8], ['yokai', 15]]) { await begin(army, stage); await wait(1200); await fightOn(9000); }
-  const lostOld = await page.evaluate(async (files) => { const out = []; for (const f of files) await fetch(f).then((r) => { if (!r.ok) out.push(`${f} (${r.status})`); }, (e) => out.push(`${f} (${e.message})`)); return out; }, next.hashed.filter((_, i) => i % 9 === 0));
-  fail('pictures of the version before that its page, still on show, could no longer get', lostOld);
-  fail('requests that went wrong for the page on show after the new version took over', bad.splice(0));
+  const still = await comes('waiting', 0);
+  console.log(`   the new version is installed; three more fights on, it is ${still}`);
+  if (still !== 'waiting') fail('the new version', [`it did not wait for the run: ${still}`]);
+  fail('pictures of the version before its page could not get while playing', await sample());
+  // (home: the page asks, and it takes over; the old page is still the one on show)
+  await begin('orcs', before.wave);
+  await wait(1500);
+  await page.evaluate(() => document.getElementById('homeBtn')?.click());
+  where = 'the new version taking over, at the home screen';
+  const over = await comes('in charge', 90000);
+  console.log(`   at the home screen it is ${over}`);
+  if (over !== 'in charge') fail('the new version', [`it did not take over at the home screen: ${over}`]);
+  fail('pictures of the version before that its page, still on show, could no longer get', await sample());
+  fail('requests that went wrong for the page on show', bad.splice(0));
   // (the run: still in the save, and there to continue at the next start, which is the new version)
   await begin('orcs', before.wave);
   await wait(1500);

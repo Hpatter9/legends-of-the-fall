@@ -39,10 +39,12 @@ The small records are in the cache `legends-meta` (the lists `current`, `previou
 
 - If the new worker is wrong in a way these checks did not find, the way back is the same as ever: the browser compares `sw.js` at
   every start, so the next version's worker replaces it. It can read both this store and the old per-version caches.
-- A worker of before (main's, or FIX-FIRST-HOUR's first) put back in charge would clear the store, not knowing it, and fetch the game
-  again its own way: slow, not broken. For the same reason, on the one start where FIX-FIRST-HOUR's first worker is still in charge
-  while this one installs, it may clear what this one has fetched; this one then fetches the missing files as they are asked for and
-  at the next start's filling.
+- **Never a version with files missing, whatever the worker in charge clears.** The worker of 0.795 to 0.797 deletes every cache it does
+  not know a few seconds after a page opens. An upgrade cut off once and begun again under it had its store deleted in the middle, what
+  it then kept was lost without a word, and it took over with files missing (found on the way, and reproduced by a test). So an install
+  never trusts its own count: it looks again at what is on the phone, fetches what was lost, and ends only when nothing is missing
+  (`fillWhole`); it looks once more as it takes over. The same worker put back in charge later would clear the store and fetch the game
+  its own way: slow, not broken.
 - The page on show through an update still runs the old code under the new worker, and files that keep their name across versions come
   from the new version (as before; the "A new version is ready" card offers the reload at the camp).
 - Not done: showing the player an update's progress; fetching a changed file as a difference from the old one (a changed 9 MB

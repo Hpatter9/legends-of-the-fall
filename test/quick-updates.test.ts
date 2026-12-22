@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { ASK_EVERY_MS, takeOverDue } from '../src/updateReadyRules';
 
 const SCOPE = 'http://keep.test/game/';
 const SOURCE = readFileSync('src/serviceWorker.js', 'utf8');
@@ -58,6 +59,12 @@ class Phone {
   fetched: string[] = [];
   pages: object[] = [];
   active: Worker | null = null;
+  /** A new worker installed and waiting to be let in, as the worker in charge sees it. */
+  waiting: { postMessage: (m: unknown) => void } | null = null;
+  /** How often a worker has asked to be put in charge at once. */
+  skipped = 0;
+  /** The new worker, installed and not yet in charge. */
+  coming: Worker | null = null;
   /** What happens on the phone between a new worker's install and its taking over. */
   beforeActivate: () => Promise<void> = async () => undefined;
 
@@ -84,11 +91,11 @@ class Phone {
       .replace('__SHELL__', JSON.stringify(SHELL));
     const on: Record<string, (e: unknown) => void> = {};
     const self = {
-      registration: { scope: SCOPE },
+      registration: Object.defineProperty({ scope: SCOPE }, 'waiting', { get: () => this.waiting }),
       location: { origin: new URL(SCOPE).origin },
       navigator: { onLine: true },
       addEventListener: (type: string, fn: (e: unknown) => void) => (on[type] = fn),
-      skipWaiting: () => undefined,
+      skipWaiting: async () => void this.skipped++,
       clients: { matchAll: async () => this.pages, claim: async () => undefined },
     };
     // (the worker's waits, its retries' and the few seconds before it clears, pass at once)
@@ -116,6 +123,7 @@ class Phone {
     } catch {
       return false;
     }
+    this.coming = w;
     await this.beforeActivate();
     await this.send(w, 'activate');
     this.active = w;
@@ -133,7 +141,10 @@ class Phone {
   async open(beside = false): Promise<string> {
     this.pages = beside ? [...this.pages, {}] : [{}];
     const r = await this.send(this.active!, 'fetch', { request: { method: 'GET', url: SCOPE, mode: 'navigate', headers: new Headers() } });
-    return r ? r.text() : '';
+    const text = r ? await r.text() : '';
+    // (the clearing a few seconds on is not held by the worker: given its time here)
+    await new Promise((ok) => setTimeout(ok, 40));
+    return text;
   }
   stored = (name = 'legends-store') => this.caches.all.get(name)?.m.size ?? 0;
   /** Every file of a version, asked for with no connection: those it could not give. */
@@ -286,6 +297,33 @@ describe('QUICK-UPDATES: an update', () => {
     assert.equal((await p.get('art/old-ABCDEFGH.webp')).ok, false);
     assert.equal(p.stored(), unique(v2));
   });
+  it('asked by the old page before its takeover has been run, the new worker still finds the old page\'s files', async () => {
+    const v1 = version(1, { 'art/old-ABCDEFGH.webp': 'an old painting' });
+    const p = await installed(v1);
+    // (a browser does this: requests are handed to the new worker while its `activate` is still to come)
+    p.beforeActivate = async () => {
+      const was = p.active;
+      p.active = p.coming;
+      assert.equal((await p.get('art/old-ABCDEFGH.webp')).text, 'an old painting');
+      p.active = was;
+    };
+    assert.equal(await p.update('v2', version(2, changed)), true);
+    assert.equal((await p.get('art/old-ABCDEFGH.webp')).text, 'an old painting', 'and after it');
+  });
+  it('a page left open through two updates still gets its own files', async () => {
+    const v1 = version(1, { 'art/first-AAAAAAAA.webp': 'the first painting' });
+    const v2 = version(2, { ...changed, 'art/second-BBBBBBBB.webp': 'the second painting' });
+    const v3 = version(3, { ...changed, 'art/third-CCCCCCCC.webp': 'the third painting' });
+    const p = await installed(v1);
+    assert.equal(await p.update('v2', v2), true);
+    assert.equal(await p.update('v3', v3), true);
+    p.online = false;
+    assert.equal((await p.get('art/first-AAAAAAAA.webp')).text, 'the first painting');
+    assert.equal((await p.get('art/second-BBBBBBBB.webp')).text, 'the second painting');
+    p.online = true;
+    await p.open();
+    assert.equal(p.stored(), unique(v3), 'and all of it is cleared once the new page is the only one');
+  });
   it('the version in charge clears nothing a newer one has fetched so far', async () => {
     const v1 = version(1);
     const v2 = version(2, changed);
@@ -403,6 +441,43 @@ describe('QUICK-UPDATES: the worker in charge clears caches it does not know (0.
     p.beforeActivate = () => wipe(p);
     assert.equal(await p.update('v2', v2), true);
     assert.deepEqual(await p.missingOffline(v2), []);
+  });
+});
+
+describe('QUICK-UPDATES: the handover', () => {
+  it('a new version pushes in only over the worker of before; else it waits until the page asks', async () => {
+    const skips = async (p: Phone, name: string, files: Files) => { p.server = files; const w = p.boot(name, files); const waits: Promise<unknown>[] = []; w.on.install({ waitUntil: (x: Promise<unknown>) => waits.push(x) }); await Promise.all(waits); const at = p.skipped; w.on.message({ data: { kind: 'takeOver' }, waitUntil: () => undefined }); return [at, p.skipped]; };
+    const p = await installed(version(1));
+    p.skipped = 0;
+    assert.deepEqual(await skips(p, 'v2', version(2)), [0, 1], 'it waits, and takes over when asked');
+    const q = new Phone();
+    await (await q.caches.open('legends-0.797.0 · old')).put(SCOPE, new Response('page 1'));
+    assert.equal((await skips(q, 'v2', version(2)))[0], 1, 'the old page cannot ask');
+  });
+  it('the worker in charge lets the new one in only with nothing in hand', async () => {
+    const p = await installed(version(1));
+    const told: unknown[] = [];
+    p.waiting = { postMessage: (m) => told.push(m) };
+    const ask = () => p.active!.on.message({ data: { kind: 'handOver' }, waitUntil: () => undefined });
+    let answered: Promise<unknown> = Promise.resolve();
+    p.active!.on.fetch({ request: new Request(new URL('art/pic1.webp', SCOPE).href), respondWith: (r: Promise<unknown>) => (answered = r), waitUntil: () => undefined });
+    ask();
+    assert.deepEqual(told, [], 'an answer under way: not now');
+    await answered;
+    await new Promise((ok) => setTimeout(ok, 5));
+    ask();
+    assert.deepEqual(told, [], 'nor straight after one');
+    const now = Date.now;
+    Date.now = () => now() + 2500;
+    try { ask(); } finally { Date.now = now; }
+    assert.deepEqual(told, [{ kind: 'takeOver' }], 'after a rest, yes');
+  });
+  it('the page asks from the home screen alone, never in a fight, and not over and over', () => {
+    assert.equal(takeOverDue({ home: true, fighting: false, sinceAsked: ASK_EVERY_MS }), true);
+    assert.equal(takeOverDue({ home: false, fighting: false, sinceAsked: 1e9 }), false);
+    assert.equal(takeOverDue({ home: true, fighting: true, sinceAsked: 1e9 }), false);
+    assert.equal(takeOverDue({ home: true, fighting: false, sinceAsked: 500 }), false);
+    assert.match(readFileSync('src/updateReady.ts', 'utf8'), /export function offerUpdate\(\): void \{\n  askTakeOver\(\);/);
   });
 });
 

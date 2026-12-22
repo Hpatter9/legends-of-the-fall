@@ -35,6 +35,8 @@ const TRIES = 4;
 const GIVE_UP = 3;
 /** How often a filling is looked over again when files kept were lost meanwhile (`fillWhole`). */
 const ROUNDS = 4;
+/** How long nothing must have been asked of the worker in charge before it lets a new one in (ms). */
+const REST_MS = 2000;
 const HASH_LEN = 16;
 
 const scope = self.registration.scope;
@@ -177,7 +179,8 @@ const fill = async (files, must) => {
   // (an install stops at the first file that cannot be had; the filling of an installed game after three, the connection being gone:
   //  it is asked again at the next start)
   const worker = async () => {
-    while (next < need.length && failed < (must ? 1 : GIVE_UP)) {
+    // (nor does it go on once a newer version stands ready: this one's files are about to be needless, and the work would hold it off)
+    while (next < need.length && failed < (must ? 1 : GIVE_UP) && (must || !self.registration.waiting)) {
       const [href, hash] = need[next++];
       if (!(await fetchOne(store, href, hash))) failed++;
     }
@@ -272,8 +275,12 @@ self.addEventListener('install', (e) => {
     await writeMeta('next', listOf());
     await fillWhole((await caches.has(MARK)) ? FILES : SHELL, true);
     await writeMeta('next', listOf());
+    // (the page of a worker before this kind cannot ask: taken over at once, as that worker's versions always were)
+    if ((await legacy()).length) await self.skipWaiting();
   })());
-  self.skipWaiting();
+  // (else it waits to be asked by the page, `takeOver`, from the home screen, or for the game to be closed. A page opened again while
+  //  the worker in charge is busy and a new one is set to push it aside never opened: the browser retired the old one in the middle of
+  //  its answer. Any worker that answers pages from a cache is open to it; one that waits is not: `tools/quick-updates/handover.mjs`)
 });
 
 self.addEventListener('activate', (e) => {
@@ -281,10 +288,12 @@ self.addEventListener('activate', (e) => {
     // (lost between the install's end and now: fetched before the first page is answered. Nothing lost, as ever: a look, no more)
     await fillWhole((await caches.has(MARK)) ? FILES : SHELL, false).catch(() => false);
     const was = await readMeta('current');
-    if (was && was.version !== VERSION) await writeMeta('previous', was);
+    // (every version before whose page may still be on show: a page left open through two updates is two versions behind)
+    if (was && was.version !== VERSION) await writeMeta('previous', [was, ...((await readMeta('previous')) ?? []).filter((x) => x.version !== was.version)]);
     await writeMeta('current', listOf());
     if ((await readMeta('next'))?.version === VERSION) await dropMeta('next');
     if (!(await pages()).length) await tidy();
+    inCharge = true;
     await self.clients.claim();
   })());
 });
@@ -294,6 +303,11 @@ let filling = null;
 const fillAll = () => (filling ??= fill(FILES, false).finally(() => (filling = null)));
 
 self.addEventListener('message', (e) => {
+  // (the page asks the worker in charge, which alone knows whether it has work in hand: it lets the waiting one in between two answers,
+  //  never in the middle of one, and only after a rest: under a steady run of requests a browser finds no moment for the change, and the
+  //  page opened next is the one that never opens. Not now, the page asks again)
+  if (e.data?.kind === 'handOver') return void (!answering && Date.now() - askedLast >= REST_MS && !filling && self.registration.waiting?.postMessage({ kind: 'takeOver' }));
+  if (e.data?.kind === 'takeOver') return void self.skipWaiting();
   if (e.data?.kind !== 'installed') return;
   // (the page's word that it is installed: the mark made, and every file not yet kept fetched; one that fails is left for next time.
   //  The page says it again every minute: a browser stops a worker's work a few minutes after the last word to it)
@@ -326,22 +340,35 @@ const own = async (request, href, hash) => {
 /** A file this version does not list, asked for by the page of the version before still on show: from that version's list and the
  *  store, or from an older worker's cache. */
 let before = null;
+let inCharge = false;
+/** The page's requests being answered now. */
+let answering = 0;
+let askedLast = 0;
+const answer = (e, res) => { answering++; askedLast = Date.now(); const done = () => { answering--; }; res.then(done, done); e.respondWith(res); };
 const fromBefore = async (request) => {
   const href = bare(request.url);
-  const was = await readMeta('previous');
-  if (was?.files && (!before || before.version !== was.version)) before = { version: was.version, at: new Map(was.files.map((f, i) => [hrefOf(f), was.hashes.slice(i * HASH_LEN, (i + 1) * HASH_LEN)])) };
-  const hash = was?.files ? before.at.get(href) : undefined;
-  return (hash && (await caches.match(keyOf(hash), { cacheName: STORE }))) || caches.match(request, { ignoreSearch: true });
+  // (a browser may hand this worker the page's requests before its `activate` has been run to the end, or at all: until then the version
+  //  before is still the one written down as `current`, and nothing read is kept for good)
+  const lists = before ?? [await readMeta('current'), ...((await readMeta('previous')) ?? [])].filter((was) => was && was.version !== VERSION).map((was) => new Map(was.files.map((f, i) => [hrefOf(f), was.hashes.slice(i * HASH_LEN, (i + 1) * HASH_LEN)])));
+  if (inCharge) before = lists;
+  for (const list of lists) {
+    const hash = list.get(href);
+    const hit = hash && (await caches.match(keyOf(hash), { cacheName: STORE }));
+    if (hit) return hit;
+  }
+  return caches.match(request, { ignoreSearch: true });
 };
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
   const nav = e.request.mode === 'navigate';
   // (a page opened under this worker: what the versions before left is cleared a few seconds on, if it is the only page)
-  if (nav) e.waitUntil(wait(5000).then(tidy).catch(() => {}));
+  // (not held with waitUntil: a browser lets no new worker take over while the one in charge has work under way, and five seconds of it at
+  //  every page left a new version installed and waiting. Stopped part of the way, the clearing is begun again at the next page)
+  if (nav) void wait(5000).then(tidy).catch(() => {});
   const href = nav ? scope : bare(e.request.url);
   const hash = HASH_AT.get(href);
-  if (hash) return void e.respondWith(own(e.request, href, hash));
+  if (hash) return void answer(e, own(e.request, href, hash));
   // (anything else: network first, but a connection that hangs, like a plane's, gives up after a few seconds and the saved copy is used)
   const net = fetch(e.request).then((r) => {
     if (r.ok) { const copy = r.clone(); caches.open(EXTRA).then((c) => c.put(e.request, copy)).catch(() => {}); }
@@ -349,5 +376,5 @@ self.addEventListener('fetch', (e) => {
     return r.ok ? r : fromBefore(e.request).then((hit) => hit || r);
   });
   const slow = wait(4000).then(() => fromBefore(e.request));
-  e.respondWith(Promise.race([net.catch(() => fromBefore(e.request)), slow.then((r) => r || net)]).then((r) => r || fromBefore(e.request)).then((r) => r || Response.error()));
+  answer(e, Promise.race([net.catch(() => fromBefore(e.request)), slow.then((r) => r || net)]).then((r) => r || fromBefore(e.request)).then((r) => r || Response.error()));
 });

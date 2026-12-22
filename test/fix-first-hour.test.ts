@@ -201,7 +201,7 @@ describe('FIX-FIRST-HOUR: playing offline', () => {
     const sw = readFileSync('src/serviceWorker.js', 'utf8');
     assert.match(sw, /if \(\(await pages\(\)\)\.length > 1\) return;/, 'nothing is cleared while another page is open');
     assert.match(sw, /if \(!\(await pages\(\)\)\.length\) await tidy\(\);/, 'at once only when no page is open');
-    assert.match(sw, /if \(nav\) e\.waitUntil\(wait\(5000\)\.then\(tidy\)/, 'else once a page has been opened under the new worker');
+    assert.match(sw, /if \(nav\) void wait\(5000\)\.then\(tidy\)/, 'else once a page has been opened under the new worker');
     assert.match(sw, /return r\.ok \? r : fromBefore\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from what was kept');
   });
 });
