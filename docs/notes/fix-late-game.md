@@ -79,14 +79,27 @@ was ten days off), late saves, a walk of every page on them, and real late runs.
   new-version check compare version numbers, never dates. No test and no tool the tests run reads the real clock, so none will start
   failing on 1 January.
 
+### One week, turning on Monday (agreed with the director)
+
+The King's free respec and Rustam's caravan turned on Mondays, but "the week's first daily clear" (the Warband chests) and the "one plea
+a week" turned on **Thursdays** (their weeks were counted in sevens from 1 January 1970). From Monday 4 January 2027 they turn on Monday
+too, by the phone's own day as the caravan does (`weekOf`, `MONDAY_WEEKS_FROM` in `src/sim/council.ts`). The respec keeps Mountain time.
+The changeover cuts no week short and pays nobody twice: the week that began on Thursday 31 December runs on to Sunday 10 January,
+eleven days, once. Claimed from 31 December on, the next comes on Monday the 11th; not claimed, it is still there on the 4th. Weeks
+before 31 December are as they were. Tested with a save that has claimed and one that has not, for the plea and for the chests.
+
+### The starter pack's 72 hours
+
+8. **The offer stood for a year.** Clear the second army while the phone's clock is a year ahead, put the clock right, and the Shop
+   offered the starter pack with "8832 h left". A start later than now is now brought back to now: 72 hours, no more (`noteStarter`,
+   `starterState`, `starterLeft` in `src/iapRules.ts`).
+
+Found sound: a clock set forward and put right loses nothing (the offer reads gone while it is ahead and is back with the time it truly
+has left; its start is never rewritten), and a day's turn or a flight does not move it. Setting the clock back can stretch it to 72
+hours from that moment; a player who keeps setting the clock back can keep it open, as with anything that trusts the phone's clock.
+
 ### For the owner (unchanged in the game)
 
-- **The game has three weeks.** The King's free respec turns Monday 00:00 Mountain time for everyone; Rustam's caravan and its week's
-  sales turn Monday by the phone's own day; and "the week's first daily clear" (the Warband chests) and the Council's "one plea a week"
-  turn on **Thursday** by the phone's day (their week is counted in sevens from 1 January 1970, a Thursday). Nothing breaks; a player
-  who watches closely sees "another next week" come true on a Thursday. Options: (a) leave it; (b) move the Thursday week to Monday
-  (one line in `council.ts`'s `weekOf`; a save mid-week gets one short week, once). Recommendation: (b), after the New Year, as it
-  changes when two rewards come round.
 - **A day never lived breaks a streak.** Flying east over the date line skips a calendar day, and a "days running" quest starts again.
   Options: (a) leave it (rare, and the quest only starts again); (b) forgive one missed day when the day before was counted.
   Recommendation: (a).
