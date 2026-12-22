@@ -622,9 +622,9 @@ export function effectText(id: BuildingId, level: number): string {
     case 'stable':
       return `heroes walk ${Math.round(MOVE_PER_LEVEL * level * 100)}% faster`;
     case 'library':
-      // (FIX-PAID: a book is studied in whole fights, rounded up, so the cut is "up to": a Common book's five fights are five still at
-      //  levels 1 and 2, `studyLength`)
-      return `heroes earn ${Math.round(XP_PER_LEVEL * level * 100)}% more XP from every fight${level > 0 ? `; study up to ${Math.round(STUDY_CUT * level * 100)}% shorter (whole fights), ${studentCap(level)} students at once` : ''}`;
+      // (FIX-PAID: a book is studied in whole fights, so the cut is never exact. FIX-PAID 2: to the nearest fight, where it was rounded
+      //  up, so the words are "about": within half a fight of the share, either way, `studyLength`)
+      return `heroes earn ${Math.round(XP_PER_LEVEL * level * 100)}% more XP from every fight${level > 0 ? `; study about ${Math.round(STUDY_CUT * level * 100)}% shorter (whole fights), ${studentCap(level)} students at once` : ''}`;
     case 'mageTower':
       // (FIX-WORDS: the mana's speed stops at level `MANA_LEVELS`; each level above adds 1 to the mana a fight starts with, `towerMana`)
       return `mana fills ${Math.round(MANA_PER_LEVEL * Math.min(MANA_LEVELS, level) * 100)}% faster${level > MANA_LEVELS ? `; each fight starts with ${level - MANA_LEVELS} more mana` : ''}`;

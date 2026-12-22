@@ -26,13 +26,13 @@ the first wave of a real army run, daily, Long Road run and quest battle.
 | Cooldown passives (Oathbound...) | as above | "every cooldown 3% shorter a rank" | Every spell of the school 3%, 6%, 9% sooner (to the millisecond's rounding) | all eight | Yes |
 | Start passives (Muster...) | as above | "half a mana more at a fight's start a rank" | +0.5, +1, +1.5 mana as the fight begins, in an army run, the daily, the road and a quest battle; fits the bar with the Mage Tower's 3 | all eight | Yes |
 | Harm passives (Steel Edge...) | as above | "harm spells 5% stronger a rank" | Every harm spell whose card shows a blow does more, by the rank; the spells with no blow (a freeze, a hex, a wall, a summons) are untouched, as their cards say | see the table below | Yes (see the notes on small blows) |
-| Ward passives (Iron Will...) | as above | was "heals, shields and buffs 5% stronger a rank" | Heals and shields x1.05, x1.10, x1.15; **no buff grows** (haste, rally, guard, battle cry, mirage...) | see the table below | **No: words fixed.** One, Gilded Bones, reaches nothing: open |
-| Key Passive, the free third (8 of them) | 1 point, at 24 spent | "Every third spell you pay for costs no mana" | Casts 1 and 2 take their mana, the third 0, the fourth its mana; a Basic is not counted | all eight | Yes, but see open 2 |
+| Ward passives (Iron Will...) | as above | was "heals, shields and buffs 5% stronger a rank" | Heals and shields x1.05, x1.10, x1.15; **no buff grows** (haste, rally, guard, battle cry, mirage...) | see the table below | **No: words fixed.** One, Gilded Bones, reached nothing: built in round two, below |
+| Key Passive, the free third (8 of them) | 1 point, at 24 spent | "Every third spell you pay for costs no mana" | Casts 1 and 2 take their mana, the third 0, the fourth its mana; a Basic is not counted. Round two: the third is cast from an empty bar | all eight | Yes (round two, below) |
 | Key Passive, 20% (8 of them) | as above | "Your fire strikes 20% harder", "Your heals and wards are 20% stronger", was "Your shields and rallies are 20% stronger" | Blows more; heals and shields x1.20; **a rally is not stronger** | its school | **No for the Old Guard's rallies: words fixed** |
 | The eight Decrees | none: once a fight, the meter full | each Decree's line | To the number: Stand Fast 40% shield, 6 s, fear lifted; Red Sky 110 raw on each (the Meteor spell's own card says 91) and burning; Long Winter 3 s frozen then half speed; The Tempest a strike and shock on each; The Rose's Price 3 poisons, 30% weaker for 8 s and the strength back after; Stop the Clock 3 s frozen, heroes hasted 5 s; High Noon 30% health, a strike on each foe; The Gilded Toll the fallen rise with 40% and every hero (the risen too) regains 15% | army, daily, road, quest; refused in a duel | Yes |
 | The Decree's meter | - | "from the mana that will not fit in the bar, from the mana your spells spend, and slowly by itself" | All of the overflow, 0.75 of the mana spent, 0.1 a second | as above | Yes |
 | A ruler | free (three to choose, five won); two bought in the Shop | The Shop: "A new ruler: ..." (a look) | Every ruler leads a school of ten spells, six passives, two Key Passives and a Decree. No ruler has a stat gift of its own: what differs is the school. A bought ruler is the free ruler's very tree (the same object), the same fight, the same Decree, the same points | all ten rulers | Yes |
-| A respec | free below king level 10; one free a week; then 200 crowns a king level (2,000 at 10, 6,000 at 30) | "Respec · free" / "Respec · N crowns" | Every point back, to the last, in all eight trees with either Key; the crowns on the button and no more; too poor changes nothing; the casts counted, the XP and the stones untouched; the same tree can be bought again for the same points; below level 10 the free week is not used up | all eight trees | Yes (one small loss fixed, below) |
+| A respec | free below king level 10; one free a week; then (round two) the lesser of 200 crowns a king level and 20 a king level for each point spent | "Respec · free" / "Respec · N crowns" | Every point back, to the last, in all eight trees with either Key; the crowns on the button and no more; too poor changes nothing; the casts counted, the XP and the stones untouched; the same tree can be bought again for the same points; below level 10 the free week is not used up | all eight trees | Yes (one small loss fixed, below) |
 | A point back | free below level 10; then 20 crowns a king level (200 at 10, 600 at 30) | "Point back · N crowns" | One press, one point, N crowns, down to the bare tree; a refused press takes nothing; the first two spells cannot be given back | spells, passives, Key | Yes, but **the passives' and Key's buttons did not say the crowns: fixed** |
 | The week of the free respec | - | (free once a week) | Turns at Monday 00:00 Mountain time, winter and summer, and at no other moment of the week | `weekClock.ts`, `traders.ts weekOf` | Yes |
 
@@ -47,7 +47,7 @@ What each school's harm and ward passive (and its 20% Key) reaches, by the cards
 | Storm | Squall, Sea Spray | 3 (not Haste) | 5 of 7 | Static Shock, Gale |
 | Thorns | Rosewater, Thorn Mantle | 2 | 5 of 8 | Hex, Snare, Charm |
 | Stars | Renewal | 5 (not Mirage, Blink, Foresight, Time Slip) | 3 of 5 | Gravity Well, Eclipse |
-| Death | **nothing** | 2 (Resurrect, Army of the Dead) | 5 of 8 | Bone Wall, Call the Wolves, Raise Dead |
+| Death | no heal or shield; round two: Gilded Bones grows the wraiths and wolves raised (Call the Wolves, Raise Dead, Army of the Dead) | 2 (Resurrect, Army of the Dead) | 5 of 8 | Bone Wall, Call the Wolves, Raise Dead |
 
 ## What was fixed
 
@@ -71,31 +71,95 @@ What each school's harm and ward passive (and its 20% Key) reaches, by the cards
 No recorded fight moves: a recorded fight carries no king's tree (`spells-identity` passes unchanged), and none of the fixes
 changes what a cast does.
 
+## Round two: the owner's decisions, built
+
+Each is held at the foot of `test/fix-paid-king.test.ts` (the tests named "FIX-PAID 2").
+
+1. **An old save's spells are free** (`src/sim/kingTree.ts` `convertOld`, `healOld`, `pointsSpent`, `respec`, `refund`; `src/sim/king.ts`
+   `readKing`). Before: the spells an old save already knew, and the Enhancement a rank-3 spell kept, were put in the tree and
+   counted as points spent, while only the marks came back as points; a save with more known spells than marks was in debt, the
+   debt was hidden (the page showed 0 to spend) and its next level-ups gave nothing. After: what the save brings is marked free
+   (`SpellNode.f` the spell, `fe` its Enhancement) and no point is owed for it. A free spell stays through a respec and cannot be
+   given back for a point (as the king's first two); a rank bought on it can.
+   - A save already turned under the old rule is put right on its next load, once (`KingRecord.freed`). Which spells came free was
+     never written down, so it is read from what the save holds: a learnt spell the old book knows (`spellbook.owned`) that never
+     had its learning's moment (`KingRecord.shown`, noted each time a spell is learnt on the King page) came with the save; an
+     Enhancement on a spell the old book had at rank 3 came with it. If a tree still owes more than the crown holds after that, the
+     debt is forgiven (`bonus` raised by it). Nothing is taken: no spell, rank, Enhancement, passive, Key or slot changes.
+   - Measured on three old saves (the test's `OLD_SAVES`): a save from before the tree at king level 12 with eight known spells and
+     two rank-3 spells: 0 points owed where the old rule counted 10 (eight spells past the first two, two of them taught by the
+     Mage Tower, and two Enhancements), all 16 points its to spend; a save turned under the old rule at level 5, 9 points counted against 7 held (levels 6 and 7 would have given
+     nothing): 0 owed, 7 to spend; a save turned at level 14 with six points bought since, 11 counted against 15 held: 6 owed, 9 to
+     spend where it had 4. For each: every spell, rank, Enhancement, passive and slot the same, the points held never fewer, the
+     next level's point spent on a rank, and a second and a third load change nothing.
+   - What it cannot tell: a spell learnt with a point on the King page before the learning's moment was recorded (`shown` came
+     with KING-FIRST 8, the tree with KING-FIRST 3) looks like one the save brought, and is marked free: such a player gets a point
+     back. It errs towards the player, never against.
+   - A side effect: "Opens at N points spent" counts points spent, and free spells are no longer points spent. A save whose count
+     was made up by free spells sees a passive's row or the Key shut again for new ranks until it has spent that many; what it
+     already holds there stays.
+   - `test/king-first-3.test.ts` pinned the old count ("Rally and Bulwark learnt (2), Rally enhanced (1)": 3); it now holds 0.
+2. **Gilded Bones raises stronger dead** (`src/sim/spells.ts` `risen`; `kingTree.ts` `passiveWords`, `RISEN_PASSIVE`). Before: three
+   points, nothing in any fight. After: the dead the king raises and the wolves he calls come with 5% more health and attack a
+   rank. Which: the wraiths of Raise Dead and Army of the Dead and of their passives (the grave warrior, the risen champion, the
+   legion, the haunting wraiths), Grave Echo's wraith, and the wolves and dire wolf of Call the Wolves (the school's earliest
+   summons, at king level 8, so the passive has something to grow when it opens at 14 points). Not Resurrect: a hero rises with the
+   half of its health its card says. Its line is its own: "the dead you raise and the wolves you call 5% stronger a rank".
+   Measured: a wolf 156 health, x1.10 attack with none; 164, 172, 179 health and x1.155, x1.21, x1.265 at ranks 1 to 3; a wraith
+   130, then 137, 143, 150. The known-exception list in the passives' test is empty, so a passive that reaches nothing now fails.
+   Grave Echo's wraith was read, not measured (nothing dies in the still arena).
+3. **The free third cast asks for no mana** (`spells.ts` `freeNext`, `costOf`, `castSpell`; `autoCast.ts`). Before: with 2 mana and
+   a 3-mana spell due free, refused; with 3, cast and the 3 kept. After: `costOf` answers 0 for the cast that is the free one, so
+   `canAfford`, the cast and the spell button's cost all agree: cast from an empty bar, nothing taken; the casts before and after
+   need their mana to the hundredth. The casting bot weighs a free cast as free too (it kept its own "mana less the cost" check).
+   - The gain, measured with the bot over 30 army runs a cell (three kings' worth of arms: no Key, the Key under the old rule, the
+     Key under the new), a harm loadout (Meteor, Inferno, Meteor Shower) and a ward loadout (Shield, Rally, Unbroken):
+
+     | Bot | Loadout | Cell | No Key | Key, old rule | Key, new rule |
+     |---|---|---|---|---|---|
+     | hand (1.5 s, 4 casts) | harm | orcs 28 Elite | 7% cleared, 1.77 casts a fight | 3%, 1.82 | 10%, 1.86 |
+     | hand | harm | undead 20 Hard | 33%, 1.68 | 37%, 1.71 | 30%, 1.74 |
+     | hand | harm | beasts 18 | 23%, 1.40 | 20%, 1.46 | 20%, 1.46 |
+     | hand | ward | orcs 28 Elite | 17%, 1.31 | 17%, 1.32 | 17%, 1.32 |
+     | hand | ward | undead 20 Hard | 43%, 1.16 | 43%, 1.16 | 43%, 1.16 |
+     | hand | ward | beasts 18 | 57%, 1.30 | 53%, 1.30 | 53%, 1.30 |
+     | instant, no cap | harm | orcs 28 Elite | 7%, 2.13 | 10%, 2.32 | 10%, 2.58 |
+     | instant, no cap | harm | undead 20 Hard | 40%, 2.02 | 37%, 2.18 | 33%, 2.43 |
+     | instant, no cap | harm | beasts 18 | 23%, 1.68 | 20%, 1.79 | 23%, 1.93 |
+     | instant, no cap | ward | orcs 28 Elite | 50%, 1.90 | 57%, 1.98 | 53%, 2.00 |
+     | instant, no cap | ward | undead 20 Hard | 77%, 1.77 | 80%, 1.84 | 80%, 1.92 |
+     | instant, no cap | ward | beasts 18 | 67%, 1.61 | 70%, 1.65 | 70%, 1.68 |
+
+     The free cast comes sooner, so a few more are cast: for the player the bot stands for, 0.00 to 0.04 more casts a fight; for
+     a bot that casts the instant it can, 0.25 more of a harm loadout (2.32 to 2.58, the mana's worth cast free a fight 1.5 to
+     2.7) and 0.02 to 0.08 of a ward loadout. The share of runs cleared does not move beyond the noise of 30 runs (a run either
+     way is 3%). A small gain, not a large one. The bot casts under two spells a fight at these stages, so a third paid cast is
+     not common; a long boss fight cast by a quick hand gains the most.
+4. **A respec costs the lesser price** (`kingTree.ts` `respecCost`, `respec`; `src/kingView.ts`). Before: ten points' price whatever
+   was spent (king level 12, three points spent: 2,400 crowns, against 720 for three Point backs). After: the lesser of the whole
+   reset's price and a Point back for each point spent: 720 in that case, 2,400 from ten points up. The button and the charge read
+   the one function (`respecCost(m, week, school)`, the school now asked for, so no caller can read the old price), and the test
+   takes the same points back one press at a time on a copy of the save to hold the reset to never being the dearer, at king
+   levels 10, 12, 20 and 30 and from 1 to 25 points spent. `test/king-first-3.test.ts` pinned 2,400 for one point spent; it now
+   holds 240, and 2,400 at eleven.
+5. **A shield of the king's never takes the place of a larger one** (`spells.ts` `layShield`; the six shield casts in `spells.ts`,
+   the seven in `spellPassiveFx.ts` that laid one outright, and Stand Fast in `decrees.ts`). Before: `x.shield = ...`, so a hero
+   under 240 of Shield cast at its top rank was left with Stand Fast's 120. After: a hero under a live shield with more left on it
+   keeps that shield, whole and with its own time; a smaller or a spent one gives way as before. Held for every spell, plain and by
+   each of its three passives, with and without its Enhancement (every cast that lays a shield is found by casting it, not
+   listed), and for Stand Fast. The heroes' own skills lay their shields as they did (their code is not shared and was not
+   touched). The recorded fights replay the same, and the bot's runs with no Key, Shield in the loadout, are the same to the last
+   figure before and after. One round-one test cast Stand Fast over the Shield spell's larger shield and read the Decree's 40%;
+   it now takes the larger shield off first. A thing to know: a larger shield with a second left still keeps out a smaller one
+   with six.
+
+No recorded fight moves (`ailments-identical`, `spells-identity`, `nemesis-regression` pass unchanged): a recorded fight carries
+no king's tree, so nothing is free, nothing is raised stronger, and no cast of theirs laid a shield over a larger one.
+
 ## Open, for the owner
 
-1. **Gilded Bones (the Gilded Necromancer's ward passive) takes three points and does nothing.** Its line is "heals and shields
-   5% stronger a rank"; the Death school has no heal and no shield whose strength a share can grow. Its two ward spells are
-   Resurrect (a fixed half of the hero's health) and Army of the Dead (a count of wraiths); Drain Life's heal follows the harm
-   done, so it grows with Grave Chill, not with this. Measured at ranks 1, 2 and 3: every spell of the school plays the same.
-   - Option A: give it the school's own thing, the dead the king raises: the wraiths and wolves of Raise Dead, Army of the Dead
-     and Call the Wolves come with 5% more health and attack a rank (its name says as much), with a line of its own.
-   - Option B: let its share reach Resurrect's health (50% to 57.5% at rank 3) and Drain Life's heal, and keep the line.
-   - Recommendation: A. It suits the school, and B leaves the card's "rises with half its health" inexact. Either moves the
-     balance a little, so nothing was changed. `test/fix-paid-king.test.ts` names this one passive as known; when it is settled
-     the list there goes empty, and any new passive that reaches nothing fails the test.
-2. **The free third spell still needs its mana in hand.** With "Every third spell you pay for costs no mana" taken, the third
-   cast takes 0 mana, but `canAfford` still asks for the spell's full cost before it will cast: with 2 mana and a 3-mana Shield
-   due free, the cast is refused (measured); with 3 it is cast and the 3 are kept.
-   - Option A: a free cast asks for no mana (`costOf` answers 0 when the next paid cast is the free one, so the button lights too).
-   - Option B: keep the rule and say it: "Every third spell you pay for gives its mana back".
-   - Recommendation: A, with a look at the balance first: a king could then cast two cheap spells and an 8-mana grand spell
-     without ever banking the 8, which is a real gain in mana.
-3. **A whole respec can cost more than giving the points back one by one.** After the week's free one, a reset is ten points'
-   price whatever is spent: at king level 12 with three points spent, "Respec" is 2,400 crowns and three presses of "Point back"
-   are 720.
-   - Option A: a reset costs the lesser of the two (the points spent, at most ten, times a point back).
-   - Option B: leave it; the buttons both say their price.
-   - Recommendation: A; it only ever lowers a price.
+(The numbers are round one's; 1 to 3 are built, above.)
+
 4. **A rank of a harm passive can move nothing on a small blow.** A share is taken of the blow and rounded: Hail's 9 is still 9
    with one rank of Hoarfrost (10 with two, 10 with three), the Poison Cloud's bite goes 8, 9, 9, 10, Briar Lash 15, 16, 17, 17.
    The card shows the true number each time, so nothing is said that is not so; but the point bought nothing for that spell.
@@ -108,19 +172,26 @@ changes what a cast does.
 
 ## Seen on the way, not mine to change
 
-- **An old save's "free" spells are counted as points spent** (`convertOld`, a migration, pinned by `test/king-first-3.test.ts`):
-  the spells of its school it already knew, and a rank-3 spell's Enhancement, are put in the tree and `pointsSpent` counts each
-  as a point, while only the marks come back as points. A save with more known spells than marks starts with a debt that
-  swallows its next level-ups' points. For the saves and migrations branch.
-- **Stand Fast puts its shield in place of the one a hero wears**, as every shield spell does (`x.shield = ...`): a hero under a
-  larger shield is left with the smaller. Read, not measured.
 - **The king's XP has no line a player reads** saying what pays it; the page pays it for every mode's wave (`main.ts`, with the
   wave's casts counted to four whether or not they hit, and auto-replay's casts counted towards the spell passives' "casts").
   Read, not measured; nothing promised, so nothing broken.
 - **Red Sky's "a meteor's blow"** is 110 raw on every foe; the Meteor spell itself, since its crater became a diamond, shows 91
   on its card. The Decree gives more than its words, not less.
 
-## What ran, and what did not
+## What ran, and what did not (round two)
+
+- `npm test -- fix-paid-king king-first king-spells spells spell- auto-cast auto-replay decree fix-words-spells fix-rules-spells
+  king-casts ui-standard rulers ailments-identical nemesis-regression trait-perks`: 289 tests, 289 pass (the recorded fights among
+  them; `spells-identity` is matched by `spells`).
+- `npm run typecheck`: clean. `npm run web`: built.
+- The bot measure: a throwaway script (not kept) on `tools/autoplay.ts` `playArmy`, 30 seeds a cell, the Key Passive put on each
+  fight's tree; the old rule's arm run from the branch as it stood before this work.
+- Not run: the whole suite; any balance sweep beyond the table above; the King page in a browser at the three phone sizes (the
+  one page change is the number in "Respec · N crowns").
+- Not built, as decided: the small blows' rounding (4) and the ward and harm passives' reach (5).
+
+## What ran, and what did not (round one)
+
 
 - `npm test -- fix-paid-king`: 20 tests, 20 pass.
 - `npm test -- fix-paid-king king-first fix-words-spells fix-rules-spells decree-explain king-spells spells-identity ui-standard
