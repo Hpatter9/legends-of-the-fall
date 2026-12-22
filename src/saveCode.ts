@@ -5,6 +5,7 @@
 // Pure: no Pixi, no DOM (the stream classes are the platform's own, in the browser and in Node alike).
 
 import { count } from './sim/numWords';
+import { tooNew } from './sim/saveFormat';
 
 /** A code starts with this and its form: '1' deflated, '0' plain (where the browser has no `CompressionStream`). */
 export const CODE_HEAD = 'LOTK';
@@ -21,7 +22,7 @@ export interface SavePack {
 }
 
 /** Why a code was refused (the page's words for each are `CODE_WORDS`). */
-export type CodeTrouble = 'empty' | 'notCode' | 'broken' | 'noSave' | 'unsupported';
+export type CodeTrouble = 'empty' | 'notCode' | 'broken' | 'noSave' | 'unsupported' | 'newer';
 
 const toBase64 = (bytes: Uint8Array): string => {
   let s = '';
@@ -96,6 +97,8 @@ export async function decodeSave(code: string): Promise<{ pack: SavePack } | { t
   if (Object.values(pack.keys).some((v) => typeof v !== 'string')) return { trouble: 'broken' };
   if (pack.ruler !== undefined && typeof pack.ruler !== 'string') return { trouble: 'broken' };
   const meta = pack.keys['legends.meta'];
+  // (SAVE-FORMAT: a newer version's keep is told as such before its shape is judged. The code's own form stays 1: the keep's number says it all)
+  if (tooNew(meta)) return { trouble: 'newer' };
   try {
     const m = JSON.parse(meta ?? 'null') as { crowns?: unknown; unlocked?: unknown; seed?: unknown } | null;
     if (!m || typeof m.crowns !== 'number' || !Array.isArray(m.unlocked) || typeof m.seed !== 'number') return { trouble: 'noSave' };
@@ -171,5 +174,6 @@ export const CODE_WORDS = {
     broken: 'That code is damaged or cut short. Copy it again in full.',
     noSave: 'That code holds no keep to load.',
     unsupported: 'This browser cannot read a compressed save code. Update it, or load the code in another browser.',
+    newer: 'That code is from a newer version of the game. Update this one first.',
   } satisfies Record<CodeTrouble, string>,
 } as const;

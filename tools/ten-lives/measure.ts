@@ -7,7 +7,7 @@
 //   node tools/ten-lives/run.mjs daily            SAVES days of the daily, a fresh save each
 //   node tools/ten-lives/run.mjs rites PROFILE    LAST RITES (the Chapel's third level) off and on, every army and tier: PROFILE `new` (a new
 //                                                 save's starter packs), `mid` (each tier at the level it is for) or `full` (level 100,
-//                                                 the whole castle); ONLY (army ids), TIER (one tier), LEVEL, SAVES (MORE: tries for the unsettled)
+//                                                 the whole castle); ONLY (army ids), TIER (one tier), LEVEL, FROM, SAVES (MORE: tries for the unsettled)
 //
 // Each line is played three ways: `none` (a lost wave ends the try: what the other balance tools measure), `hearts` (the old rule as
 // the page played it: a lost wave burns one of two hearts, the fallen rise whole in the same fight, a Hire's gold is paid) and `lives`
@@ -135,7 +135,10 @@ if (what === 'rites') {
       // (the two paths' differences, for the change's own margin: the same save and seed with and without)
       let sq = 0;
       let n = 0;
-      const try1 = (s: number): void => {
+      // (FROM: the first save's number, for a second sample of saves never tried before)
+      const FROM = Number(process.env.FROM ?? 0);
+      const try1 = (k0: number): void => {
+        const s = k0 + FROM;
         const cleared = (['off', 'on'] as const).map((k) => {
           const meta = profile === 'new' ? newSaveMeta(1000 + s, s % FIXED_PACKS.length) : savedAt(L, party, 500 + s);
           if (profile !== 'new') dress(meta);

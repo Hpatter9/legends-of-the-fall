@@ -87,14 +87,14 @@ export const STABLE_EVEN = { on: true };
  *  few ms and it still ended on the same tick (`node tools/fix-paid/moves.mjs` counts it: a +4% glyph moves 65 heroes of 70 no faster, a +6% talent 33).
  *  On, a hero's quickened step is what it takes on the tick with nothing quickening it, less the whole share, and the tick's wait is owed
  *  to its next step (`Unit.stepOwed`), as the Stable's is. The heroes' side only: a foe's pace is no promise made to the player, and the
- *  foes walk as they did. A step that nothing quickens is as it always was. Off for the recorded fights. */
-export const MOVE_EVEN = { on: false };
+ *  foes walk as they did. A step that nothing quickens is as it always was. On since the owner's yes (docs/notes/fix-paid-moves.md); off for the recorded fights. */
+export const MOVE_EVEN = { on: true };
 /** FIX-PAID: faster blows a player collected, counted evenly over a fight (`swing`). A fighter acts on the tick, so a blow a few ms shorter
  *  ended on the same tick: a knight's Gale rune II swung exactly as often as its Gale I, and Gale V gave +57% for the +80% on its card.
  *  On: for a hero whose blows are quickened (or slowed) by a rune (the Loupe's share with it) or a Boon, the blow is what it takes on the
  *  tick without those, less their share, and what the tick still makes the hero wait is owed to its next blow (`Unit.blowOwed`). A
  *  fighter with none of them swings exactly as it always did. Off: every blow as it was. */
-export const BLOW_EVEN = { on: false };
+export const BLOW_EVEN = { on: true };
 /** How many tiles fog takes off every shooter's range. */
 export const FOG_RANGE = 1;
 /** A fight still going after this long is lost (the foes held). */

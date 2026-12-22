@@ -2,86 +2,86 @@
  "hero_quips": {
   "knight": {
    "hired": [
-    "Forty winters at the gate, and not once offered a folding chair.",
-    "I am sworn to hold the line. Also to a sensible four o'clock tea.",
-    "My shield is yours. My knees make no promises."
+    "Forty winters I have kept this gate. I will keep it one more.",
+    "Give me a place on the wall and tell me who is coming.",
+    "Nobody sent for me. I saw the smoke and took down my shield."
    ],
    "placed": [
-    "I shall stand right here and look deeply inconvenient.",
-    "Do ask the enemy to form an orderly queue in front of my shield.",
-    "Planted. Rooted. Slightly draughty round the ankles."
+    "Here, then. Stand behind me and stay there.",
+    "My shield is up. They reach you through it or not at all.",
+    "Good ground. I have held worse."
    ],
    "won": [
-    "The line held. My lower back, however, has filed a formal protest.",
-    "Victory! And I barely had to move my feet. Ideal, really.",
-    "They bounced right off. Very satisfying clonk, that."
+    "The gate is shut, and we are on the right side of it.",
+    "They struck the oak all day. It is still oak.",
+    "Count heads twice. Then we sleep."
    ],
    "lost": [
-    "The line did not break. It simply relocated horizontally.",
-    "I am lying down for tactical reasons. Do not fuss.",
-    "Forty winters, and then some oaf trips me in a puddle."
+    "The gate stands open. That is my shame, not yours.",
+    "I gave them the ground. I will go back and take it from them.",
+    "Forty winters, and they came through on my watch."
    ],
    "levelUp": [
-    "Ah! My armour feels slightly less like a tin coffin.",
-    "Stronger! Though the breastplate still pinches under the arms.",
-    "A promotion! Does this come with a cushion?"
+    "The shield sits lighter than it did.",
+    "An old guard can still learn to stand better.",
+    "They will have to hit harder than that now."
    ],
    "ultimate": [
-    "NONE SHALL PASS! Unless you have a valid permit!",
-    "FORM UP! Behind the very large piece of tin!",
-    "FOR THE KEEP! And my pension!"
+    "NONE SHALL PASS!",
+    "BEHIND MY SHIELD, ALL OF YOU!",
+    "THE GATE HOLDS!"
    ],
    "revived": [
-    "I was only resting my eyes. Inside my helmet.",
-    "Back on my feet! Who took my shield? Oh, I am lying on it.",
-    "Right. Where was I? Ah yes, being hit by everything."
+    "I heard the gate bell, so I got up.",
+    "My watch was not finished.",
+    "Hand me the shield. I know where I was standing."
    ],
    "lowHp": [
-    "'Tis merely a dent! A rather deep, draughty dent.",
-    "My shield has a hole in it. That seems poor workmanship.",
-    "Still standing! Mostly because my armour has locked at the knees."
+    "The oak is splitting. I am not.",
+    "Go. I can hold them a little longer.",
+    "I have bled on this stone before. It knows me."
    ]
   },
   "samurai": {
    "hired": [
-    "One blade. One oath. No time for picnics.",
-    "I crossed an ocean to be here. Do make it worth the seasickness.",
-    "I speak with my steel. It is much ruder than I am."
+    "I crossed the eastern sea to keep a promise. It ends here.",
+    "Do not ask what I swore. Ask if I will stay. I will.",
+    "You have a wall. I have a sword. Let us begin."
    ],
    "placed": [
-    "This grass is acceptable. I shall stain it shortly.",
-    "A fine spot for a quiet contemplation of violence.",
-    "I am in position. Please tell the loud ones to stand elsewhere."
+    "I have watched the wind in the grass. I am ready.",
+    "My hand is on the hilt. It is quiet there.",
+    "Let them come to me."
    ],
    "won": [
-    "One cut. Two halves. Maths is very simple, really.",
-    "My blade remains clean. My boots, regrettably, are ruined.",
-    "A quiet victory. Do not ruin it by cheering."
+    "One cut was enough. I am glad of it.",
+    "I wipe the blade and remember their faces.",
+    "It is done. Let nobody cheer over the dead."
    ],
    "lost": [
-    "I have dishonoured my ancestors. They are going to be so smug.",
-    "A miscalculation. The wind was impertinent.",
-    "I shall go sit under a waterfall and sulk for a fortnight."
+    "I drew too late. The fault is mine.",
+    "The oath still stands, though I did not.",
+    "I will sit with this tonight. Tomorrow I will train."
    ],
    "levelUp": [
-    "The edge sharpens. My patience remains the same.",
-    "Another step towards perfection. Only ten thousand left.",
-    "Hmm. That felt mildly enlightening."
+    "The sword has not changed. My hand has.",
+    "One breath quicker.",
+    "There is less in my way now."
    ],
    "ultimate": [
-    "A SINGLE STROKE! Plus tax!",
-    "BLINK AND YOU SHALL MISS YOUR OWN HEAD!",
-    "STILLNESS! And then a great deal of falling over!"
+    "A SINGLE STROKE!",
+    "THE SEA TAKES YOU!",
+    "BE STILL!"
    ],
    "revived": [
-    "Death rejected me. I was too polite for it.",
-    "We do not speak of that nap. Ever.",
-    "My promise is not yet kept. Nor is my tab at the tavern."
+    "My promise is not kept yet. I could not stay there.",
+    "It was dark, like the crossing. I knew the way.",
+    "I am standing. Say no more of it."
    ],
    "lowHp": [
-    "Flesh is temporary. This tunic, however, was expensive.",
-    "I am bleeding. Inwardly, I am also quite annoyed.",
-    "A scratch. Do not look at it. Stop looking at it."
+    "I can still lift the sword. That is enough.",
+    "The sea was colder than this.",
+    "If I fall, turn me to face the east."
    ]
   },
   "kunoichi": {
@@ -128,86 +128,86 @@
   },
   "archer": {
    "hired": [
-    "Give me a hill and a quiver, and I shall give you a quiet afternoon.",
-    "I never miss. Sometimes the target simply moves unhelpfully.",
-    "Point me at the tall ones. They fall with a better thud."
+    "I hunted the crags alone. This is no hunt for one.",
+    "Something drove the deer down from the snow. I followed it here.",
+    "Give me the highest place you have, and thirty arrows."
    ],
    "placed": [
-    "Wind from the east. Foes from the front. Lovely.",
-    "A bit higher up would be nice, if you have a spare mountain.",
-    "Sightlines are clear. Do keep your heads down in front."
+    "I can see the whole slope from here.",
+    "Wind from the left. I have it.",
+    "Quiet now. I am counting them."
    ],
    "won": [
-    "Every arrow found a home. I am very generous like that.",
-    "Can someone go fetch my shafts? Only wipe them on the grass first.",
-    "Pincushions, the lot of them."
+    "I will walk out for my arrows before dark.",
+    "Not one of them reached the foot of my rock.",
+    "Nothing moves on the slope. I have watched a long while."
    ],
    "lost": [
-    "Someone jogged my elbow. From forty yards away.",
-    "The fletching was damp! You cannot shoot with damp goose!",
-    "I am an artist of distance. That was far too much proximity."
+    "I had arrows left. That is what I cannot forgive.",
+    "They came up the blind side. I should have watched it.",
+    "The slope is theirs. I know every path back up it."
    ],
    "levelUp": [
-    "Eyes like a hawk. A hawk with a very good pension.",
-    "Tighter draw. Further reach. Fewer survivors.",
-    "I could pin a fly to a turnip at three hundred paces."
+    "I know where it will land before I let go.",
+    "The string is harder to draw. I draw it further.",
+    "I can count the rings on their mail from here."
    ],
    "ultimate": [
-    "BLOT OUT THE SUN! Or at least provide some shade!",
-    "RAIN OF FEATHERS! Mind your hats!",
-    "EVERYONE CATCH!"
+    "FROM THE HIGH CRAGS!",
+    "NOT ONE STEP CLOSER!",
+    "LOOK UP!"
    ],
    "revived": [
-    "My bowstring survived! Oh, and me. Hooray for me.",
-    "Right, step back. Further back. Into the next parish.",
-    "I hate it when the targets hit back. Deeply unnatural."
+    "I was cold. Then I heard a bowstring, and it was mine.",
+    "My bow is whole. So am I, near enough.",
+    "The mountain has dropped me before. I climbed back."
    ],
    "lowHp": [
-    "They are within twenty paces! This is a breach of etiquette!",
-    "If anyone needs me, I shall be hiding behind this shrub.",
-    "My shooting arm is fine! The rest of me is up for debate."
+    "They are too close for a bow. I will use it anyway.",
+    "My hands are shaking. Give me one more breath.",
+    "I have crawled home over ice with less blood than this."
    ]
   },
   "wizard": {
    "hired": [
-    "Only two barns burnt down, and frankly the second was squinting at me.",
-    "Have you considered solving your problems by making them ash?",
-    "I am completely under control. Do not stand near the curtains."
+    "I burned down a barn when I was a boy. I have been careful since.",
+    "Fire does as I ask. I have learned to ask for little.",
+    "Put me far from the thatch and close to the enemy."
    ],
    "placed": [
-    "Flammable foes to the front, please!",
-    "I would step back three tiles if you value your eyebrows.",
-    "Ooh, dry grass. How wonderfully cooperative."
+    "Give me a clear line. I will not risk our own.",
+    "It is warm in my hands already.",
+    "Stand upwind of me."
    ],
    "won": [
-    "Problem solved! And the whole field smells of toast.",
-    "See? Not a single barn harmed. Mostly because there weren't any.",
-    "I call that a warm reception."
+    "It is out. I checked every ember myself.",
+    "They burned like dry wood. I take no joy in it.",
+    "The fire wanted the trees as well. I did not let it."
    ],
    "lost": [
-    "I appear to have overcooked myself. How embarrassing.",
-    "The fire went out! Who let the fire go out?!",
-    "My robes are smouldering. And not in the dramatic way."
+    "I held it back, afraid of what it would take. I was wrong.",
+    "There is only ash in my hands tonight.",
+    "I could not light the one spark we needed."
    ],
    "levelUp": [
-    "Hotter! Brighter! Significantly less safe for bystanders!",
-    "I have discovered a new colour of fire. It is called 'oops'.",
-    "More power! Hide the haystacks!"
+    "The flame leans towards me now. I must watch it.",
+    "It burns whiter. It wants a steadier hand.",
+    "More heat than I have ever held, and I am holding it."
    ],
    "ultimate": [
-    "EVERYTHING MUST BURN! Except the pub!",
-    "CATCH THIS! Actually, don't, it is four thousand degrees!",
-    "BONFIRE NIGHT, EVERYONE!"
+    "BURN, ALL OF YOU!",
+    "THE PYRE IS LIT!",
+    "GET CLEAR OF THE FIRE!"
    ],
    "revived": [
-    "Like a phoenix! A slightly singed, coughing phoenix!",
-    "Back from the ashes! Literal ashes, they are in my boots.",
-    "Who put me out?! Oh, you healed me. Carry on."
+    "One coal was still red. I breathed on it.",
+    "It was cold there. I had never been cold before.",
+    "I am lit again. Stay close if you need the warmth."
    ],
    "lowHp": [
-    "My flame is flickering! Somebody fetch some kindling!",
-    "If I go down, I am taking the lawn with me!",
-    "Ow! Do you know how thin wizard robes are?!"
+    "My fire is low. Do not let it go out.",
+    "If I fall, run from me. It will all come loose.",
+    "I can hold the flame or the wound. I choose the flame."
    ]
   },
   "ninjaMonk": {
@@ -254,44 +254,44 @@
   },
   "peasant": {
    "hired": [
-    "Wait, this isn't the queue for turnips? Oh, bother.",
-    "I brought my own pitchfork! Mum said I have to bring it back clean.",
-    "Does it cover teeth? My cousin lost two to a goblin."
+    "They burned our rice in the field. Twelve of us walked here.",
+    "I have no armour. I have a fork and good neighbours.",
+    "I would sooner be home. That is why I came."
    ],
    "placed": [
-    "Right in front of the monsters? You're the king, I suppose.",
-    "If I stand very still, maybe they'll think I'm a scarecrow.",
-    "Pointy end towards the scary things. Got it."
+    "Close together, all of us, as at harvest.",
+    "My neighbour is on my left. I will not run.",
+    "Somebody ploughs this field. We will mind it for them."
    ],
    "won": [
-    "Nobody died! Well, they did, obviously. Terrible day to be them.",
-    "Did you see that?! I poked a monster! Wait till I tell the village!",
-    "We won! Does this mean I don't have to pay taxes this Tuesday?"
+    "I called twelve names, and twelve answered.",
+    "We can plant in the spring, then.",
+    "I never wanted to be good at this."
    ],
    "lost": [
-    "Oh dear. Mum is going to be furious about the shirt.",
-    "I knew I should have stayed in bed and weeded the leeks.",
-    "Tell my wife... the cow needs milking..."
+    "There is a mother in our village I must tell. Let me go alone.",
+    "We have lost a harvest before. We sowed again.",
+    "They went over us like stubble."
    ],
    "levelUp": [
-    "Blimey! I feel like I've had two breakfasts!",
-    "Look at my arms! I could lift a whole sheep!",
-    "Am I a knight now? No? Senior Peasant? I'll take it!"
+    "My hands were hard already. Now the rest of me is.",
+    "My father would not know me. I think he would be proud.",
+    "I know what to do with my fear now."
    ],
    "ultimate": [
-    "FOR THE TURNIP PATCH!",
-    "ANGRY MOB OF ONE!",
-    "GET OFF OUR LAND! Well, the king's land!"
+    "EVERYONE TOGETHER, NOW!",
+    "THIS IS OUR LAND!",
+    "FOR THE VILLAGE!"
    ],
    "revived": [
-    "Whoa! I saw a bright light and a tax collector, so I came back!",
-    "Not dead! Take that, mortality!",
-    "Still got all my fingers! Seven, eight, nine... ten! Lovely!"
+    "I was walking home between the rows. Then you called.",
+    "Pull me up. There is work left.",
+    "My neighbours would not let go of my hands."
    ],
    "lowHp": [
-    "Excuse me, my insides are trying to become my outsides!",
-    "I'm only a hired hand! Stop hitting the hired hand!",
-    "Medic! Or a priest! Or a nice cup of broth!"
+    "Tell them at home I did not run.",
+    "I am only tired. I have been tired before.",
+    "If I go down, somebody take up the fork."
    ]
   },
   "lightningMage": {
@@ -506,44 +506,44 @@
   },
   "werewolf": {
    "hired": [
-    "I am a civilised gentleman. Until I get peckish.",
-    "Do not throw sticks. It is demeaning, and I will chase them.",
-    "Full moon, half moon, Tuesday afternoon. Any excuse will do."
+    "The moon is near full. Better I am with you than loose.",
+    "I smelled them three nights off. Too many for one wolf.",
+    "I hunt beside you. Do not stand in front of me."
    ],
    "placed": [
-    "Is that an orc, or a very loud sausage?",
-    "Tell them to run. They taste better when they've had a brisk jog.",
-    "Tail tucked. Claws out. Try not to squeak near me."
+    "I have their scent.",
+    "Open the line. I run first.",
+    "Quiet. Let me hear their hearts."
    ],
    "won": [
-    "Delicious! Er, I mean, a glorious triumph of arms.",
-    "Does anyone have a toothpick? Perhaps a small lance?",
-    "Good boy? Who's a good boy? I am. Obviously."
+    "Their blood is cooling. So is mine.",
+    "I knew my own pack, even at the worst of it. Good.",
+    "It is over. Give me time to come back to myself."
    ],
    "lost": [
-    "Rolled over. Not for belly rubs, regrettably.",
-    "Someone hit me on the nose with a rolled-up scroll!",
-    "Playing dead. It is a classic canine strategy."
+    "They bled us. I will remember the smell.",
+    "I ran too far and left you open.",
+    "Lick the wound. Wait. Hunt again."
    ],
    "levelUp": [
-    "Sharper fangs! Glossier coat! Look at that shine!",
-    "The beast within just got a larger flat.",
-    "Faster! Hungrier! Hide the livestock!"
+    "The teeth come easier now.",
+    "More wolf tonight. Still me.",
+    "My legs want the hill."
    ],
    "ultimate": [
-    "DINNER BELL IS RINGING! AWOOOO!",
-    "FETCHING THEIR SPINES!",
-    "OFF THE LEASH!"
+    "RUN WHILE YOU CAN!",
+    "THE MOON IS UP!",
+    "I HAVE YOUR SCENT!"
    ],
    "revived": [
-    "Hair of the dog that bit me! Well, I am the dog!",
-    "Shake it off! From the nose to the tail!",
-    "Did someone say walkies?! No? Just war? Fine!"
+    "The moon pulled me out of the ground.",
+    "I woke with a growl in my throat. Good.",
+    "Dirt in my mouth. I can still smell them."
    ],
    "lowHp": [
-    "Whimpering is entirely tactical, I assure you!",
-    "I am leaking claret all over my nice fur!",
-    "Cornered wolf! Very dangerous! Also very keen on a healer!"
+    "A hurt wolf is the worst kind.",
+    "I can run on three legs.",
+    "Blood in my eyes. My nose still works."
    ]
   },
   "minotaur": {
@@ -758,44 +758,44 @@
   },
   "cleric": {
    "hired": [
-    "I brought bandages, herbal tea, and a tone of mild disappointment.",
-    "I will keep you alive, though you will receive a lecture about it.",
-    "Do try not to bleed on the vestments. Boil-washing is a chore."
+    "I ask the wounded one thing only: where does it hurt?",
+    "My lantern is lit. Bring them to it.",
+    "You will need somebody who stays when the fighting stops."
    ],
    "placed": [
-    "Kettle is on. Try not to lose anything that doesn't grow back.",
-    "Now, play nicely, and come back when you've grazed your knees.",
-    "Standing at the back with the tweezers and the stern looks."
+    "I am where you can reach me.",
+    "Do not hide a wound from me. I will not be angry.",
+    "I have linen, water, and a prayer for each of you."
    ],
    "won": [
-    "Nobody died, though three of you owe me a thorough explanation.",
-    "All mended. Now drink your chamomile before I get cross.",
-    "Cleanliness is next to godliness, and this field is a disgrace."
+    "Sit down, all of you. Let me look.",
+    "Everyone who came back is mine to mend tonight.",
+    "Breathe. It is over, and you are here."
    ],
    "lost": [
-    "I only have two hands and one teapot! What did you expect?!",
-    "You all ran out of range! Every single one of you!",
-    "Right. Everyone goes to bed without supper. Including me."
+    "I had only two hands. I am sorry.",
+    "I will sit with them until it is light.",
+    "I knew all their names. I will say them now."
    ],
    "levelUp": [
-    "Stronger prayers! Hotter tea! Sterner eyebrows!",
-    "I can now cleanse curses and grass stains simultaneously!",
-    "Blessed with the patience of a saint. Which I sorely need."
+    "The light goes further than it did.",
+    "My hands are steadier. That will save somebody.",
+    "There is one more of you I can reach now."
    ],
    "ultimate": [
-    "DEEP BREATHS AND DRINK YOUR TEA!",
-    "CLEANSED, MENDED, AND TUCKED IN!",
-    "BE WHOLE! AND STOP WHINGING!"
+    "RISE, ALL OF YOU!",
+    "THE LANTERN BURNS FOR YOU!",
+    "NO ONE DIES HERE!"
    ],
    "revived": [
-    "Well! Thank heavens someone remembered who holds the bandages!",
-    "Back on my feet. Who made this mess while I was unconscious?!",
-    "A brief lie-down. Now, who has a splinter?"
+    "I saw the light. But the wounded are here, so I came back.",
+    "Somebody kept my lantern burning. Thank you.",
+    "Let me up. I heard one of you cry out."
    ],
    "lowHp": [
-    "Excuse me! Who let the riff-raff into the dispensary?!",
-    "I cannot pour from an empty teapot! Help!",
-    "If the cleric faints, nobody gets a biscuit after!"
+    "See to the others first. I know how long I have.",
+    "My lantern is guttering. Stay near it.",
+    "It hurts. So I am still here, and I can still help."
    ]
   },
   "druid": {
@@ -1010,44 +1010,44 @@
   },
   "gunslinger": {
    "hired": [
-    "Bows are charming. If you enjoy living in the twelfth century.",
-    "One bullet, three foes in a row. I do love a bargain.",
-    "Earplugs in, darlings. This thing barks."
+    "I count my shot and I count my friends. I have room for both.",
+    "Six years I held the Marches alone. It was long enough.",
+    "Pay me in powder. I will not waste a grain of it."
    ],
    "placed": [
-    "Line them up nicely for me. Powder isn't cheap.",
-    "Sighting down the barrel... mind your plumed helmets in front.",
-    "Deep breath. Slow squeeze. Big bang."
+    "Clear lane. Keep it that way.",
+    "Loaded. Say when.",
+    "I will take the one giving the orders."
    ],
    "won": [
-    "Blow the smoke off the barrel. Pose dramatically. Collect pay.",
-    "Right between the eyes, and the eyes of the two blokes behind him.",
-    "And that is why we invented gunpowder."
+    "Five shots, five down. I kept the sixth.",
+    "The smoke is clearing. Nobody is standing in it.",
+    "Reload first. Be glad after."
    ],
    "lost": [
-    "Misfire! Damp powder! Sun in my eyes! Pick one!",
-    "Caught me mid-reload. Deeply unsporting.",
-    "Do not scratch the stock! It is walnut!"
+    "I ran dry. I swore that would never happen again.",
+    "I had their captain in my sights, and I waited. Never wait.",
+    "We leave at dark. I will cover the road."
    ],
    "levelUp": [
-    "Rifled barrel! Heavier grain! Louder bang!",
-    "I could shoot the pip out of an apple through a keyhole.",
-    "Steady hand, colder eye."
+    "A breath quicker on the reload. That is somebody's life.",
+    "The barrel does not wander any more.",
+    "Last year I could not have made that shot."
    ],
    "ultimate": [
-    "HIGH NOON! GIVE OR TAKE FOUR HOURS!",
-    "LINE THEM UP AND KNOCK THEM DOWN!",
-    "ONE SHOT, NO SURVIVORS!"
+    "EVERY LAST ROUND!",
+    "DROP WHERE YOU STAND!",
+    "EYES ON ME!"
    ],
    "revived": [
-    "Reloaded and back in the saddle!",
-    "Ricochet! Didn't even pierce the duster!",
-    "Right. The safety is officially off."
+    "I felt for my pistol first. It was there. So was I.",
+    "Not in the dirt. Not with a round left.",
+    "That is one I owe you. I pay what I owe."
    ],
    "lowHp": [
-    "Spitting blood and chewing lead here!",
-    "They are in pistol-whipping range! I hate pistol-whipping!",
-    "Need cover to reload! And possibly a surgeon!"
+    "I am hit. I can still see down the barrel.",
+    "Bind it tight. I need that hand.",
+    "Get behind me. I have two shots left and I mean them."
    ]
   },
   "shambler": {
@@ -1094,44 +1094,44 @@
   },
   "rifleBot": {
    "hired": [
-    "STEAM PRESSURE: OPTIMAL. MORAL COMPASS: NOT INSTALLED.",
-    "GREETINGS, FLESH KING. POINT ME AT THE UNINVITED GUESTS.",
-    "AMMUNITION: LOADED. TEA URN IN CHEST CAVITY: BOILING."
+    "BUILT FOR A WAR THAT ENDED BEFORE I WOKE. THIS ONE WILL SERVE.",
+    "BOILER LIT. ORDERS RECEIVED. I WILL HOLD.",
+    "MY MAKERS ARE DEAD. I WILL TAKE YOUR ORDERS."
    ],
    "placed": [
-    "TRIPOD DEPLOYED. PLEASE DO NOT LEAN ON THE AUTOMATON.",
-    "SCANNING FIELD... LOCATED SEVERAL TARGETS WITH POOR POSTURE.",
-    "FIRING SOLUTION CALCULATED. BY WHICH I MEAN: SHOOT EVERYTHING."
+    "POSITION HELD. FIELD OF FIRE CLEAR.",
+    "BARRELS TURNING. WAITING FOR RANGE.",
+    "STAND BEHIND ME. I DO NOT TIRE."
    ],
    "won": [
-    "HOSTILES: PERFORATED. BARREL TEMPERATURE: TOASTY.",
-    "VICTORY ACHIEVED. DISPENSING CELEBRATORY WHISTLE: TOOT.",
-    "ZERO JAMS. ZERO REMORSE. ONE SLIGHT SQUEAK IN LEFT HIP."
+    "NO TARGETS. BARRELS COOLING.",
+    "FRIENDS STANDING. THAT WAS THE ORDER.",
+    "SHELLS SPENT: MANY. WALL STANDING: YES."
    ],
    "lost": [
-    "CRITICAL FAILURE: MY INSIDES ARE NOW OUTSIDE.",
-    "PRESSURE LOSS DETECTED. HISSING SADLY.",
-    "GUARANTEE VOIDED BY LARGE BLUNT INSTRUMENT."
+    "LINE BROKEN. I STAYED AT MY POST.",
+    "I COUNT FEWER FRIENDS. I WILL COUNT AGAIN.",
+    "THE ORDER WAS TO HOLD. THE ORDER STANDS."
    ],
    "levelUp": [
-    "NEW COGS FITTED: NOW SHOOTS TWENTY PERCENT MORE RUDELY.",
-    "GEARS OILED. SIGHTS CALIBRATED. ANNOYANCE OUTPUT DOUBLED.",
-    "REFITTING COMPLETE. I HAVE ACHIEVED HIGHER CALIBRE."
+    "NEW PARTS SEATED. AIM IMPROVED.",
+    "PRESSURE HIGHER. PLATE HOLDING.",
+    "I HAVE LEARNED HOW THIS ENEMY MOVES."
    ],
    "ultimate": [
-    "SUPPRESSING FIRE! AND ALSO REGULAR FIRE!",
-    "EMPTYING MAGAZINE! RELOADING IS FOR COWARDS!",
-    "MAXIMUM ROUNDS! MINIMUM DIPLOMACY!"
+    "ALL BARRELS. FIRE.",
+    "CLEAR THE FIELD.",
+    "NOTHING CROSSES THIS LINE."
    ],
    "revived": [
-    "HAVE YOU TRIED WINDING ME UP AGAIN? YES. THANK YOU.",
-    "BOILER RELIT. GRUDGE DATABASE RESTORED.",
-    "SPRINGS RE-WOUND. WHO DENTED MY CHASSIS?!"
+    "FIRE OUT. FIRE LIT. ROOK-7 STANDING.",
+    "DARK. THEN YOUR VOICE. RESUMING.",
+    "SOMEONE TURNED THE KEY. THANK YOU."
    ],
    "lowHp": [
-    "WARNING: LEAKING STEAM AND VERY IMPORTANT SPRINGS!",
-    "STRUCTURAL INTEGRITY AT TWELVE PERCENT! SEND A SPANNER!",
-    "CLANKING OMINOUSLY! THIS IS NOT A GOOD CLANK!"
+    "PLATE BREACHED. STILL FIRING.",
+    "BOILER LEAKING. GET CLEAR OF ME.",
+    "IF I STOP, TAKE MY SHELLS."
    ]
   },
   "mercenary": {
@@ -1892,44 +1892,44 @@
   },
   "vampireLord": {
    "hired": [
-    "I never drink... cheap claret. Only the finest frontline vintage.",
-    "Do draw the velvet curtains. The midday glare is terribly vulgar.",
-    "Three centuries of nobility, and I still must queue for deployment."
+    "Three hundred years I ruled those crags. They did not ask leave.",
+    "I have watched many keeps fall. I would like to see one stand.",
+    "You need not trust me. Let me in, and watch what I do."
    ],
    "placed": [
-    "Point me towards someone with a lively pulse and poor footwork.",
-    "Mind the silk lining on the cape. It is dry-clean only.",
-    "A delightful evening for a lunge and a light refreshment."
+    "I have stood on this field before. It had another name.",
+    "Let them tire themselves. I do not tire.",
+    "I can hear every heart on that side of the field."
    ],
    "won": [
-    "Exquisite bouquet! Though the orc had a rather earthy aftertaste.",
-    "Victory, and not a single drop spilled on my lace cravat.",
-    "The night belongs to us. The spoils belong to my chateau."
+    "The world will forget them in a hundred years. I will not.",
+    "I have taken what I need. Bury the rest with honour.",
+    "How quiet it is. My halls were quiet like this."
    ],
    "lost": [
-    "Retreating into a cloud of bats! Purely for dramatic effect!",
-    "Someone left a garlic clove in the baggage cart! Sabotage!",
-    "I shall return to my coffin and sulk until next century."
+    "I lost a kingdom once. This is smaller. It hurts the same.",
+    "They have one night. I have a great many.",
+    "I was slow to care, and then it was too late."
    ],
    "levelUp": [
-    "Aged like a fine burgundy! Sharper fangs, silkier cape!",
-    "My noble bloodline grows ever more intoxicating!",
-    "Stronger! Faster! And forty percent more gothic!"
+    "Something old in me has woken.",
+    "I had forgotten how strong I was.",
+    "The dark comes nearer when I call it."
    ],
    "ultimate": [
-    "BEHOLD THE BLOOD MOON, PEASANTS!",
-    "FEAST UPON THE NIGHT, MY COURT!",
-    "YOUR VITALITY IS HEREBY REQUISITIONED!"
+    "KNEEL TO THE VOIVODE!",
+    "YOUR BLOOD IS MINE!",
+    "THE RED KEEP REMEMBERS!"
    ],
    "revived": [
-    "You forgot the wooden stake, amateurs! Up I rise!",
-    "A brief nap in the crypt. Did I miss the second course?",
-    "Immortality is terribly convenient on a Tuesday afternoon."
+    "The grave has had me before. It has never kept me.",
+    "I closed my eyes, and it is still night. Good.",
+    "You called me back. I will not forget who called."
    ],
    "lowHp": [
-    "I am feeling distinctly anaemic! Somebody lend me a neck!",
-    "My velvet collar is frayed! This is an outrage!",
-    "A little transfusion would not go amiss right now!"
+    "It is long since anyone saw me bleed.",
+    "I thirst. Keep your distance from me.",
+    "Three centuries, and I find I do not wish to end."
    ]
   },
   "hemomancer": {
@@ -3644,60 +3644,60 @@
   "If I survive this skirmish, I am defecting to the tavern. They have warm porridge."
  ],
  "recap_win": [
-  "The enemy has lodged a formal complaint with their guild. It has been filed in the grate.",
-  "Duchess watched the whole fight from a comfortable mound. She looked mildly amused.",
-  "A handsome victory. The tavern bard has drafted three wildly inaccurate ballads.",
-  "The realm rejoices. The enemy baggage train has been impounded for tea and biscuits.",
-  "The heralds were routed in exemplary fashion. Not a single royal tea saucer was cracked.",
-  "A masterclass in battlefield tactics. Even the castle stonemason offered a grudging nod.",
-  "The surviving foes were seen sprinting for the horizon in some disarray.",
-  "A clean sweep. The quartermaster is already pricing their rusted helmets.",
-  "Duchess nibbled a corner of the victory ribbon. High praise indeed from the court goat.",
-  "The heroes stood proud upon the ridge, pretending their knees were not shaking violently.",
-  "The kingdom is safe for another afternoon. The heroes have demanded a four-course supper.",
-  "The warlord left his ceremonial hat behind in his haste. It makes a fine soup bowl."
+  "Their banners burn on the ridge. Let the next army see the smoke.",
+  "The road is open again. Carts will come along it in the spring.",
+  "They marched on the keep. They will not march home.",
+  "The bells rang in the keep before we were through the gate.",
+  "Write the names in the book: those who stood, and those who fell.",
+  "Their camp is cold. Nobody is left to light the fires.",
+  "Their war drums lie split in the grass.",
+  "We went out to meet them, so that the keep would not have to.",
+  "Night comes down on the field, and there are lamps lit in the keep.",
+  "It took all of us, to the last arrow. It was worth it.",
+  "The gate opened today, and only to let us home.",
+  "The horizon is empty. Look at it as long as you like."
  ],
  "recap_loss": [
-  "Duchess has witnessed more competent tactical displays from a herd of drunken sheep.",
-  "A slight miscalculation. The heroes have agreed to blame the crosswind.",
-  "The party was routed, though everyone kept an exceptionally high standard of posture.",
-  "A learning experience. Chiefly, that charging five ogres at once is ill-advised.",
-  "The heroes insist the enemy broke several unwritten rules. A report will be drawn up.",
-  "Duchess sniffed the battlefield, sighed deeply, and returned to her thistles in disgust.",
-  "Defeat tastes remarkably like damp grass and bruised pride. Onward to the next attempt.",
-  "The king dropped a meteor, but it landed on a patch of exceptionally dry clover.",
-  "A temporary setback. The heroes are soaking their bruises in vinegar.",
-  "The enemy celebrated by eating our packed lunches. That was the cruellest insult of all.",
-  "The line buckled. We shall tell the town crier it was a planned retreat.",
-  "The party fell in a heap. The heap declines to take responsibility for the formation."
+  "The march ends here. The keep still has its walls.",
+  "We went as far as our strength went. Next time, further.",
+  "Their fires are lit on the ground we meant to hold.",
+  "The wounded came home on shields. They came home.",
+  "The gate is barred and the watch is doubled. We are not finished.",
+  "We know their faces now, and the way they fight.",
+  "The names are in the book. We will say them before we march again.",
+  "Somebody must carry this news to the keep. Carry it standing.",
+  "The road was longer than our strength. It will still be there.",
+  "They hold the field. They have not taken the keep.",
+  "Told plainly: we were beaten. We will go back.",
+  "The embers are still red. Rest by them. Then we march again."
  ],
  "result_win": [
-  "The foes have retired to reconsider their careers. Excellent work all round.",
-  "Victory is ours. Please scrape the mud off your boots before entering the Great Hall.",
-  "Rousing cheers from the parapets! Duchess celebrated by eating a spare banner tassel.",
-  "Still on our feet, mostly. That is the accepted technical definition of military success.",
-  "The battlefield is cleared. Collect the loose arrows and see to the wounded.",
-  "A splendid demonstration of martial vigour. The king awards everyone an extra biscuit.",
-  "The enemy line dissolved like cheap sugar in a hot cup of tea. Top marks, heroes.",
-  "Not a scratch on the royal carriage. The party, however, could use a thorough polishing.",
-  "The foe was routed, their standards captured, and their complaints utterly disregarded.",
-  "Triumph achieved with minimal fuss. Now, who remembered to light the tavern fire?",
-  "The kingdom endures, largely thanks to good placement and remarkably sturdy shields.",
-  "A grand outcome. The enemy will think twice before trampling the king's flowerbeds again."
+  "The wall held. Count the living.",
+  "Their line broke before ours did.",
+  "Smoke drifts off the field. Nothing moves beneath it.",
+  "They came in good order. They left in none.",
+  "The drums have stopped. Listen how quiet it is.",
+  "The ground is ours, and we paid for it. Bind the wounds.",
+  "The last of them ran for the trees. Let them carry the news.",
+  "Broken shields lie in the mud, and most of them are theirs.",
+  "The banner is torn, and it is still ours.",
+  "Drink, sharpen your steel, and stay on your feet.",
+  "The crows are coming down. They have no business with us today.",
+  "Steel, nerve and good ground. It was enough."
  ],
  "result_loss": [
-  "Everyone is in a bruised heap. The heap blames the king; the king blames the gradient.",
-  "A minor catastrophe. Let us pretend it was an elaborate dress rehearsal.",
-  "Heroes fall, empires crumble, but goats, notably, continue chewing indifferent thistle.",
-  "You may now claim you were merely luring them into a false sense of overwhelming triumph.",
-  "The field belongs to the enemy for the moment. They are welcome to the mud and midges.",
-  "Down for the count. A hot bath and six yards of fresh linen should mend the damage.",
-  "Tactical disaster, though the heroism displayed was of an exceptionally photogenic order.",
-  "The line collapsed. Fortunately, the tavern cellar remains entirely unbreached.",
-  "A bruising defeat. We shall review the placement charts and omit the embarrassing parts.",
-  "Flat on your backs, looking at the clouds. A tranquil end to a rather noisy afternoon.",
-  "The party needs a great deal of stitching. The cleric has prepared a very stern face.",
-  "Defeated, but undefeated in spirit. By spirit, we mean stubborn refusal to admit fault."
+  "The field is theirs tonight. The keep still stands.",
+  "The line gave way. It was held as long as flesh could hold it.",
+  "They walk where we stood an hour ago. Remember the place.",
+  "We carried our own home by torchlight.",
+  "We lost the ground a step at a time. Not one step was given.",
+  "Rain on the field. The stones will be clean when we see them again.",
+  "Nobody threw down a shield.",
+  "The gate is shut behind the last of us. Rest, then go out again.",
+  "They were stronger today. Learn what made them so.",
+  "A torch still burns on the wall. Come home by it.",
+  "Grief tonight. Whetstones in the morning.",
+  "The horn called us back, and it called some who could not come."
  ],
  "award_jokes": {
   "duchessCrown": "The crown is tin. Her Grace has not been told, and nobody is volunteering.",
@@ -3728,138 +3728,138 @@
   "duchessFavour": "Her Grace has asked to be paid in cabbages. The treasurer is weighing it."
  },
  "hero_story": {
-  "knight": "Kwame guarded the gate for forty winters without once inquiring why. They say a blow that falls upon his oak shield vibrates through the castle foundations, rattling every kettle.",
-  "samurai": "He crossed the eastern ocean carrying one blade and an unspoken oath. No soul has dared ask what he promised, largely because he looks like a man who dislikes small talk.",
-  "kunoichi": "Moonlit slates and a brisk breeze are all she requires. She was already crouching behind your left shoulder before you even had the bright idea to look behind you.",
-  "archer": "She hunted the freezing crags where one high arrow outmatches three from the mud. She has never missed a stag, and no enemy has ever survived to critique her aim.",
-  "wizard": "His first spark incinerated a barn, and his second flattened a dovecote. He now aims his conflagrations exclusively at things that thoroughly deserve a good roasting.",
-  "peasant": "Armed with a rusty fork and twelve neighbours who all chose the same dawn to be brave. In a packed crowd, an outraged farmer hits harder than three paid mercenaries.",
-  "ninjaMonk": "He swore a sacred vow never to bear cold steel, then swore an equal vow to win every bout. His calloused knuckles are the diplomatic compromise between piety and violence.",
-  "wanderer": "She strolled off the king's highway one twilight and declined to explain her origin. Wherever her muddy boots tread, the wounded dust themselves off and stand tall.",
-  "lightningMage": "Thunderstorms dog her footsteps from shire to shire, and neither is certain who leads. Her electric arcs leap playfully between foes, accompanied by a rather alarming chuckle.",
-  "kitsune": "A fox spirit who learned to tolerate humans, and then learned how to bamboozle them. Any foe ensnared by her melody will gleefully thump its comrades until the jig ends.",
-  "karasu": "A crow spirit of the windy crags, slow to anger and delightfully quick to dive. Bowmen lurking at the rear of the enemy line are his preferred afternoon sport.",
-  "yamabushi": "He meditated in a gale so ferocious it carved jagged peaks into his bones. Now when he snaps his fan, the mountain winds obey and shove foes off the ledges.",
-  "werewolf": "The first full moon was polite; the second tore his breeches to ribbons. He retained the lupine savagery and completely discarded the habit of apologising.",
-  "minotaur": "He discovered the labyrinth's exit by simply walking through the exterior masonry. He has favoured the direct, headlong approach to problem-solving ever since.",
-  "satyr": "He pipes at rustic weddings, and at border wars when the coin purse is heavier. His lively tempo tricks exhausted calves into sprinting straight into the fray.",
-  "gorgon": "She keeps her veil pinned in town, and removes it only for pressing social engagements. Foes who hold her gaze discover they suddenly have urgent business being marble.",
-  "samuraiCommander": "He once defended a stone bridge with a hundred brave men against a thousand. The ragged standard he carries is the selfsame silk, mended with care in nine places.",
-  "paladin": "He took his holy vows amidst the gore of a battlefield and has been scouring it ever since. Foes are drawn to his blinding sheen, while his shield knits his flesh.",
-  "cleric": "She asks no foolish questions of the bleeding, only whether they take sugar in their tea. Her quiet prayers mend shattered bones slowly, ensuring they knit to stay.",
-  "druid": "The ancient oaks do her bidding whenever she remembers to ask politely. A towering treant at her flank serves as a living bulwark that sprouts fresh leaves as it thumps.",
-  "barbarian": "He enters the fray as though each fresh wound were an affectionate promise. The more vitality the enemy carves from his hide, the harder his great axe swings.",
-  "ranger": "She lays her iron snares in the midnight weeds and notches her arrows by dawn. By the hour the enemy notices either, it is far too late to dodge both.",
-  "warlock": "He inked an eldritch contract without bothering to consult a qualified notary. His curses scorch the foe and, per the binding terms of clause four, feed his vigour.",
-  "illusionist": "There is a woman before you, another behind your guard, and a third slipping away. Only one is flesh and blood, and she has no intention of spoiling the mystery.",
-  "gunslinger": "A deliberate pull, immense reach, and never a grain of black powder wasted. She reloads her smoking iron in the brief time it takes a pious soldier to say grace.",
-  "shambler": "He cannot recall the details of his passing, and sees no profit in brooding over it. His rotting touch spreads pestilence, and his severed bits stitch back together.",
-  "rifleBot": "Forged for an ancient war that concluded before its boiler was lit. It rattles off brass bursts, tallies every shell, and has never submitted an official complaint.",
-  "mercenary": "He fights solely for cold crowns, though he holds strong professional principles. The most formidable monster on the field carries the fattest bounty, so he strikes it first.",
-  "mummy": "Enveloped in three centuries of dusty linen and an unresolved personal grudge. His trailing wrappings entangle the enemy, leaving them thoroughly bound and embarrassed.",
-  "buccaneer": "He hooks enemy shooters with a roguish wink and cuts them down before the grin fades. Across fifty boarding actions, he has never once surrendered his tricorn.",
-  "wolfBard": "A mournful dirge for the dying and a jaunty tune for his companions. The pack howls enthusiastically along, and nobody possesses the cruelty to tell him he is flat.",
-  "beastmaster": "The grey wolves rallied to her copper whistle and refused to depart. A cracking bullwhip hobbles the vanguard, leaving her beasts to finish the debate.",
-  "kraken": "He drifted with the leviathan until the beast grew bored and coughed him ashore. The roaring undertow clings to his heels, dragging foes into boarding distance.",
-  "lancer": "A couched lance, iron stirrups, and a heavy destrier that listens far better than the king. Once he smashes through their battle line, the momentum only accelerates.",
-  "reaper": "Death is a bureaucratic trade like any other, and he prefers the quiet night shift. Any wretch teetering on the edge of the grave falls under his jurisdiction.",
-  "timeWitch": "She cradles an invisible hourglass carved from starlight. While the enemy's seconds drag like cold molasses, her companions dart forward like midsummer swallows.",
-  "arcBlade": "A mechanical swordsman engineered to blink into enemy clusters and discharge a thunderbolt. A fresh scent of ozone and scorched earth lingers in his wake.",
-  "dreadPirate": "Drowned in iron twice, and thoroughly bored by the experience. The ghostly broadside he unleashes is merely an overture; strike him down, and he rises again.",
-  "siegeBot": "Constructed to reduce granite battlements to powder. It makes do with clustered foes, lobbing heavy iron shells with the cold, measured rhythm of a clocktower.",
-  "priestess": "The floating halo is far from decorative. She knits the deepest wounds of her allies, while radiating an aegis that shields all who cluster beneath her mantle.",
-  "dragoon": "The wyvern queen wears an iron diadem and has never slipped from the saddle. She wheels through the clouds, bathing enemy files in continuous torrents of fire.",
-  "juggernaut": "A fortress wall that grew tired of standing still and learned to march. When its granite foot stamps down, every living thing in the parish reconsiders its purpose.",
-  "sage": "He studied the heavens so intensely that the constellations began studying him back. He calls down stellar fire on three crowds, replenishing his allies' skill meters as he watches.",
-  "demonSwordsman": "He feeds upon the lifeblood he cleaves, while the demon slumbering in the steel drains him. The longer the battle drags, the fuzzier the distinction between them.",
-  "tyrant": "He reigns through ruthless decree, crushing the mutinous and rallying the loyal with a glare. In forty years on the magistrate's bench, he has never lost a verdict.",
-  "vampireLord": "Voivode Vladislav ruled the high crags for three centuries before taking an interest in border politics. He lunges through the battle line in a swirl of crimson velvet, drinking back whatever vigour his blade spills.",
-  "hemomancer": "Countess Carmilla regards the circulatory system as a needlessly closed loop. Her blood-lash binds whole ranks together, and the chalice she pours puts the colour back in her flagging companions.",
-  "nightstalker": "Sorin roosts in the belfry rafters until the lanterns dim and the stragglers drift apart. A flutter of leathery wings and a flash of fangs are the only warning the enemy rear guard ever receives.",
-  "bloodGargoyle": "Gavril was chiselled from dark cathedral basalt to ward off evil, then grew peckish and joined the fray himself. When he turns to granite, blades simply bounce off the masonry.",
-  "dhampir": "Born between dusk and daybreak, Klara hunts her noisier cousins with a repeating crossbow and a pocketful of silver stakes. She vaults clear of charging brutes before pinning them neatly to the turf.",
-  "warDrummer": "Raiden hauls a great oxhide taiko onto the ridge and beats a cadence that rattles enemy teeth loose. Every thunderous strike rolls a wave of sound across the grass and puts fresh wind into friendly lungs.",
-  "geomancer": "Tenzin listens to the slow grumbling of the bedrock and turns its complaints into jagged granite spires. With a sharp stamp of her staff, whole enemy files are tossed skyward or fenced behind fresh stone.",
-  "bellWarden": "Kavi marches into battle with a two-ton bronze temple bell upon his shoulders. One swing of the striker knocks the front rank flat and wraps his neighbours in a soothing golden chime.",
-  "falconer": "Aisling whistles from the heather, and her gyrfalcon drops out of the sun like a feathered thunderbolt. Between stoops, a gale from its wings blows encroaching swordsmen back down the slope.",
-  "vael": "Vael ruled a kingdom whose last sunrise never ended. He carries its eclipse above his crown, and offers his sword only to those who can refuse a throne.",
-  "astrax": "Astrax swallowed the final spark of a dying constellation and taught it to burn again. The star within its chest answers no astronomer, but it recognises courage.",
-  "ilyra": "Ilyra was buried beneath the names of everyone she failed to save. She returned with a broken halo and an unfinished vow: this time, everyone comes home.",
-  "orrun": "The first forest grew in Orrun’s antlers, long before anyone thought to name a tree. Beneath his stone ribs, an emerald heart still remembers every root.",
-  "nyxara": "Nyxara once ruled a future that the world chose to forget. Each of her spectral hands holds another ending, and she is becoming remarkably selective.",
-  "banneret": "Isolde carries the keep's silk guidon at the tip of her couched lance. When she plants the standard in the thick of the press, even the most bruised footmen straighten their backs and swing harder.",
-  "astralSphinx": "Nenet is older than the desert pyramids and twice as fond of riddles. She lounges in starlight until a foe steps too close, and a wrong answer sends the asker flying.",
-  "mirageDancer": "Zahara spins across the dunes in a haze of shimmering silk and twin scimitars. Foes who swing at her find only a laughing sand-mirage while she cuts from behind.",
-  "plagueDoctor": "Doctor Corvus insists his bubbling green vials are strictly preventative medicine, though the enemy rarely survives the dosage. His miasma rots hostile armour while his tinctures patch up the party.",
-  "bombardier": "Soren measures black powder by eye and considers eyebrows an entirely optional feature. When the front rank crowds too close, he lights a fuse at his feet and rocket-jumps merrily to safety.",
-  "astrologer": "Cyra charts the motion of the spheres with a brass astrolabe and a very long quill. At her word, stray stars tumble onto enemy heads while their gravity drags the formation into a tidy heap.",
-  "inquisitor": "Armed with a sanctified arbalest and a ledger of heresies, Soraya chains the wicked to the earth with solar fire. Any foe who weighs light on her golden scales receives an immediate, fiery audit.",
-  "seraph": "Six golden wings carry Gabriela above the smoke of the fray, her halberd gleaming like daybreak. She dives upon the wicked in a pillar of light and calls fallen comrades back to their feet.",
-  "corsairSurgeon": "Tariq learned his anatomy during pitch-black boarding actions and sees no reason to slow down on dry land. A splash of spiced rum and a brisk stitch put the wounded right back into the scrap.",
-  "harpooner": "Siku spent twenty winters hauling leviathans from the icy main and treats enemy warlords much the same. Once his barbed iron bites, a sharp haul on the line drags the quarry straight to his boots.",
-  "seaReaver": "Nakoa swings a barnacle-crusted ship's anchor as though it were a willow switch. Each sweeping haul drags clustered foes into the surf before his crushing overhead slam splits the deck."
+  "knight": "Kwame has guarded the gate for forty winters, through two kings and one siege. When a blow lands on his oak shield, the men behind him feel it in the stones. He has never stepped back from it.",
+  "samurai": "Kenji crossed the eastern sea with one blade and one promise, made to a lord who died before he could keep it. He does not speak of it. He trains at dawn, and he draws only when he means to finish.",
+  "kunoichi": "Ayame was raised on rooftops by people who had no names. She learned to cross a sleeping house without waking the dog. The night she was sent to kill a child she walked away, and she has been hunted since.",
+  "archer": "Natsu fed her village from the high crags, where one arrow had to be enough. She can wait a whole day in the wind for a single shot. When the armies came through her valley, she climbed to the highest ledge and stayed there.",
+  "wizard": "Ravi's first spark burned his father's barn to the ground, with the harvest inside. He has studied fire every night since, so that it will never again go where he did not send it. It goes to the enemy now.",
+  "peasant": "When the raiders came, Minh took the hayfork from the wall, and twelve neighbours came out and stood beside him. They held the lane until morning. Nine of them are buried there, and he fights in their row still.",
+  "ninjaMonk": "Jiro killed a man with a sword when he was young, and he vowed never to hold one again. He struck a stone post each morning for twelve years. The post broke before his hands did.",
+  "wanderer": "Rhian has walked the long road for twenty years with a kettle, a pack of herbs and no one waiting for her. She learned her draughts in plague villages, where nobody else would stop. She stops for the hurt first and asks their names after.",
+  "lightningMage": "Lightning found Malia on a mountain when she was nine, and it did not let her die. Storms follow her from valley to valley now. She marks a foe with her hand, and the sky remembers where she pointed.",
+  "kitsune": "Kohaku has worn a hundred faces, and lived for a time behind each one. She began by watching people, and in the end she grew fond of them. Foes who hear her sing forget whose side they are on.",
+  "karasu": "Kurogane nests on crags where no ladder reaches, among the things he has taken from armies. He dives out of the sun at the archers in the last rank. He once stole a warlord's horn, and that army never heard the order to advance.",
+  "yamabushi": "Kazan sat on the mountain through a winter gale to learn what it wanted. It took two fingers from him, and it taught him its name. When he opens his fan, arrows turn in the air.",
+  "werewolf": "Vuk was a woodsman until the winter he was bitten. At the first full moon he locked himself in the barn. At the second he broke the door, and he has hunted far from any village since, so that the wolf finds only enemies.",
+  "minotaur": "Asterion was shut in the labyrinth as a calf, and he grew up in the dark counting its turnings. One night he lowered his horns and walked out through the wall. He will not sleep under a roof.",
+  "satyr": "Dorion piped for the weddings of the grove until the axes came. Then he found that the same tune could drive tired legs up a hill, or draw a foe out from its shield wall. He plays the old wedding songs at gravesides.",
+  "gorgon": "Xanthe has not looked a friend in the face since she was a girl. The first people she loved stand in a temple garden, in stone, and she keeps the ivy from them. She lifts her veil only for those who come to do harm.",
+  "samuraiCommander": "Hideo held a bridge with a hundred men against a thousand, from sunset until dawn. Nineteen walked off it. The standard he carries is the same silk, mended in nine places, and he knows who was standing under each tear.",
+  "paladin": "Karim took his vows on a battlefield, kneeling among men he could not save. He asked to be given their wounds instead, and he was heard. When a friend beside him is cut, it is Karim who bleeds.",
+  "cleric": "Selam keeps one lantern, lit from the shrine at home on the morning she left. She has knelt by the wounded of both sides with it. Her prayers mend slowly, and what they mend stays whole.",
+  "druid": "The oaks took Isla in when she was lost as a child, and they gave her back a year later, speaking their language. They do not leave their ground for many. When she calls, one of them pulls up its roots and walks.",
+  "barbarian": "Eirik's people hold that a man is given only so much blood, and that he must choose where to spend it. He came south because this fight is worth the price. The more he loses, the harder his axe swings.",
+  "ranger": "Inti kept the mountain passes for her people with wire, stakes and patience. She sets her snares at midnight and has an arrow on the string by dawn. A whole army once turned back from her valley and never saw who had stopped it.",
+  "warlock": "Zenon signed a pact to save his brother from a fever, and he read the terms afterwards. His brother lived. The curse feeds on whatever he points it at, and so he takes care that it is always an enemy.",
+  "illusionist": "Luana's sister vanished in a crowd, and she learned to make shapes in the air so that she might see that face again. Now the enemy strikes at the woman before them and cuts only light. The true one has already led your wounded away.",
+  "gunslinger": "Maeve rode the marches alone with a long gun and a list of eleven names. Ten are crossed out. She takes her time over each shot, because powder is dear and because she has never wanted to fire twice.",
+  "shambler": "Hobb woke in the rain beside his own open grave, and he does not know who dug it or who opened it. The rot in his hands spreads to whatever he strikes. He was a gentle man, by the word on the stone.",
+  "rifleBot": "Rook-7 was built for a war that ended before its boiler was lit. It stood in a sealed hall for ninety years with a full belt and no orders. The keep gave it one: hold this lane.",
+  "mercenary": "Kian was sold to a free company at twelve, and he bought himself back at twenty. He takes the price on the most dangerous head in the field, so that nobody younger is sent for it. He has never broken a contract.",
+  "mummy": "Seneb was bound alive in the tomb of a king who did not want to be alone. Three thousand years later the linen still obeys him. It takes hold of a foe and walks him back into his own ranks.",
+  "buccaneer": "Tiago lost his ship, his crew and his left hand in one night, on one bad wager with a storm. The hook has served him in fifty boardings since. He still throws the dice before a fight, to see whether the sea is done with him.",
+  "wolfBard": "Lovell was born to the pack with a voice that could hold a tune, and he walked down to the villages to learn their songs. He carries both into battle: one to mend, one to drive, one for the dead. The wolves still answer him, wherever he plays.",
+  "beastmaster": "Itzel cut a grey wolf from a hunter's trap when she was a girl, and it brought her the rest of the pack. They have never worn a collar. At the call of her copper whistle they choose, every time, to come.",
+  "kraken": "Skerry went over the side in deep water, and something vast closed round him and would not let him drown. It kept him seven years, and it changed him. The undertow came ashore with him, and it still takes hold of anything he reaches for.",
+  "lancer": "Bataar learned to ride before he could walk, on a steppe with no walls in it. He buried three horses in the long war, and he remembers their names before every charge. Give him open ground, and nothing holds the line he aims at.",
+  "reaper": "Vesper sat with the dying of his village until there was no one left to sit with. Then the last hour itself gave him its scythe. Those he reaps rise and walk behind him a while, for he does not like anyone to go alone.",
+  "timeWitch": "Adaeze carries an hourglass cut from starlight, and it holds the hour in which her city fell. She has turned it back four hundred times and lost each time. What she learned there she gives to the keep: a moment more for a friend, a moment less for a foe.",
+  "arcBlade": "Minjun was dying of his wounds when the smiths of the storm forge set a coil where his heart had been. Every blow he takes is kept there. He can hold a great deal of it, and then he must let it go.",
+  "dreadPirate": "Harrow went down with his ship, and he went down again with the next. The sea gave him back both times, and his crew only as voices. They still man the guns when he calls, and he will not strike his flag while they are listening.",
+  "siegeBot": "Bastion was built to bring down city walls, and it brought down nine. In the tenth city it found children in the rubble, and it did not fire again for forty years. It has set its anchors at the keep to guard a wall.",
+  "priestess": "Linnea's halo came to her at a deathbed, on the third night of a vigil no one else would keep. It has never gone out. She goes first to whoever is nearest death, and she has called some of them back.",
+  "dragoon": "Tiziri was crowned in iron at sixteen, when the last of her line fell in the passes. She never sat down on the throne. She climbed on the wyvern no one else could ride, and she rules from its saddle.",
+  "juggernaut": "Kerem was the last stone of a fortress whose garrison was starved out behind it. A wall that only stands cannot save anyone, and so he learned to walk. When his foot comes down, the ground rises to stand beside him.",
+  "sage": "Seydou has read the stars for sixty years, and one winter they began to answer. They told him the night his library would burn, and he saved the students and left the books. The strength he draws down now he pours into those beside him.",
+  "demonSwordsman": "Aram drew the sword because his village had no other, and the demon in the steel woke hungry. It gives him strength, and it is paid in his own blood. He fights at the front, where it can feed on the enemy instead.",
+  "tyrant": "Edmund sat in judgement for forty years, and he hanged his own brother when the law asked it of him. Some call him tyrant, and he has never disputed it. When he names a foe before the army, every blade turns the same way.",
+  "vampireLord": "Vladislav has held the Red Keep for three hundred years against every army that climbed to it. He drank from the first invader to save his people, and he has outlived them all. He knows what a last keep is worth.",
+  "hemomancer": "Countess Carmilla was a physician before she was a vampire, and blood was the only cure she ever found. She binds foes together by it, so that one wound serves for all. What she draws from them she pours back into her friends.",
+  "nightstalker": "Sorin was the bell-ringer of a town that died in one night, and he woke in the rafters with wings. He still keeps to the belfry until the lamps go out. The last man in an enemy column hears leather in the dark, and then nothing.",
+  "bloodGargoyle": "Gavril was carved to watch over a cathedral, and he watched it sacked while his wings were still stone. The blood on the steps reached his feet, and he moved. He has not been late to a gate since.",
+  "dhampir": "Klara's mother was a village baker, and her father came to the window at night. She buried the one and hunts the other. Until that is done she keeps her quiver full of silver, and she sleeps by day with the crossbow strung.",
+  "warDrummer": "Raiden drummed the retreat once, on another king's order, and he heard men die with their backs turned. He broke those sticks. The great taiko he carries now knows only one beat, and it goes forward.",
+  "geomancer": "Tenzin was four days under a rockfall, and she lived by listening for where the mountain meant to move. She can hear it still, through the soles of her feet. When she sets her staff down, the bedrock stands up in front of her friends.",
+  "bellWarden": "Kavi's temple was burned while its great bell stood silent, for nobody had been left to ring it. He took it down from the ashes and put it on his back. When he strikes it, the front rank falls and those beside him stand unharmed.",
+  "falconer": "Aisling found the gyrfalcon with a broken wing in the winter her own family froze, and the two of them fed each other until spring. The bird wears no jess. It goes up at her whistle, and it comes down out of the sun.",
+  "vael": "Vael ruled a kingdom until the sun went black above it and stayed so. He carries that eclipse over his crown still. He gives his sword only to those who could refuse a throne.",
+  "astrax": "Astrax swallowed the last spark of a dying constellation and taught it to burn again. The star in its chest is older than any chart. It comes when it sees courage, and for nothing else.",
+  "ilyra": "Ilyra was buried beneath the names of everyone she failed to save. She rose with a broken halo and an unfinished vow. This time, everyone comes home.",
+  "orrun": "The first forest grew in Orrun's antlers, before anyone lived to name a tree. Beneath his stone ribs an emerald heart still beats, and it remembers every root.",
+  "nyxara": "Nyxara once ruled a future that never came to pass, and she alone remembers the people in it. Each of her spectral hands holds another ending. She is searching them for one where the keep stands.",
+  "banneret": "Isolde was a squire of fifteen when the standard fell, and she picked it up because no one else was near. The broken rank turned and formed behind her. She has carried it at the point of her lance through every battle since.",
+  "astralSphinx": "Nenet lay at the gate of a desert city and asked each traveller one question, to learn whether they came in peace. The city is sand now. She has come to the keep because it still has a gate, and someone must ask who comes.",
+  "mirageDancer": "Zahara danced for a sultan until her sisters were put to death at that court, and she walked out into the desert to die. The heat haze danced back. It moves beside her still, and the enemy cannot tell which of them is holding the blades.",
+  "plagueDoctor": "Corvus treated the plague until he was the last one living in the city, and then he died of it and went on with his rounds. His censer rots armour and closes wounds. He remembers the name of everyone he could not cure.",
+  "bombardier": "Soren mixed powder for the mines until a bad charge buried his crew. He has measured every grain since, and he lights every fuse himself. When the enemy comes too close he fires the ground beneath him and lands behind a new line.",
+  "astrologer": "Cyra charted the paths of the stars for a court that wanted only good news. She told it the truth, and she was put out of the city with her astrolabe and nothing else. At her word the stars leave their paths, and foes are dragged together beneath them.",
+  "inquisitor": "Soraya carries a set of golden scales, and the first person she weighed on them was herself. She has not said what they showed. She chains the wicked with sunfire and brands them, so that no one can call them innocent again.",
+  "seraph": "Gabriela slept in the reliquary glass for two hundred years, until soldiers came in and prayed there before a battle none of them survived. Her six wings opened a day too late. She means never to be late again, and the fallen rise where she lands.",
+  "corsairSurgeon": "Tariq learned to stitch in the dark, on a rolling deck, with the fight still going on above him. He took ship to bury his father at sea and stayed for the wounded. He goes in by rope, because the ones who need him are never at the back.",
+  "harpooner": "Siku hunted the ice for twenty winters, alone in a skin boat, with a village waiting on each catch. He learned to throw once, hold fast and never let the line run. An enemy captain weighs far less than a whale.",
+  "seaReaver": "Nakoa's island went under in a single wave, and all he pulled from the water was a ship's anchor. He swings it as other men swing an axe. When it comes round, the sea comes with it."
  },
  "foe_lore": {
-  "skeleton": "Bound to a long-dead king, he still hoists his rusted rim for an impact that never arrived.",
-  "spearman": "The extended reach of an ancient pledge. He jabs from two tiles off, convinced he is still on shift.",
-  "boneArcher": "Whatever quarry he chased in life is dust, so he shoots heroes instead. Being dead hasn't hurt his eye.",
-  "boneVolley": "A marksman of the ancient barrows. The dry clatter of his willow bow is a scout's final memory.",
-  "wolfBlack": "Senior hunter of the timber pack. He strikes alone when his cousins hesitate, which is almost never.",
-  "wolfRed": "Stained crimson from muzzle to flank, and rarely with his own blood. Quick to snap, quicker to bolt.",
-  "wolfWhite": "Pale as mountain rime and lighter on his paws than his kin. By the hour you spot him, you are dinner.",
-  "minotaur1": "The winding corridors conceal him well. When he lowers his horns, only exterior walls halt the rush.",
-  "gorgon1": "Her stony scowl is charming to hear about by a tavern fire. Her bone-barbed bolts are far less poetic.",
-  "satyr1": "A merry rogue until the music ceases. He skirmishes as he reels: nimble, swift, and never stationary.",
-  "groveSatyr1": "The grove-dwellers pipe to the timber wolves, quickening their stride. Silence the flute, or run.",
-  "orcGrunt": "Inexpensive, deafening, and everywhere. A horde relies on grunts, winning by sheer disposable bulk.",
-  "orcArcher": "Bent bow and a crooked sneer. He loiters behind the line, letting expendable grunts soak the steel.",
-  "orcBrute": "Far too bulky for the iron welded onto his hide. Each heavy blow gathers momentum and lands hard.",
-  "imp": "A splinter of malice with a rusted fork. Imps avoid solitary skirmishes; no single imp has the spine.",
-  "demon": "Wings of cracked hide and a temper to match. He drops upon the frailest defender without asking names.",
-  "ogre": "Possesses a knotty club and an atrocious temper. The two are closely linked, and neither will improve.",
-  "orcWarlord": "Stood upon a heap of dented bucklers to claim the mantle. He awaits someone fool enough to challenge it.",
-  "demonLord": "He rarely bothers to draw steel. Raising a single talon brings imps pouring from the jagged dark.",
-  "hornedOgre": "An ogre who survived long enough to sprout horns and the foul spite to use them. The ground heaves.",
-  "forestBoss1": "Tangled briars, gnarled roots, and a long memory. The thicket grew round him; he will not yield.",
-  "forestBoss2": "A marauder of the high canopy, darting like an owl through boughs. Nothing under the leaves escapes him.",
-  "forestBoss3": "His ash spear outdates the sacred grove it defends. Its tip finds your throat before you close the gap.",
-  "orcChieftain": "Carries the clan's totems and ancient grudges. Wherever his banner planted, the rabble forget fear.",
-  "boneCaptain": "Leader of a cohort that never returned from the crusade. His guidon is lint; his dead follow still.",
-  "alphaWolf": "The pack obeys his guttural snarl. He singles out the limping defender first, and his jaws never fail.",
-  "gorgonQueen": "Her unblinking glare is the last sight many a hero beholds: a creeping frost, and eternal stone.",
-  "lichKing": "Dead for an age and occupied every day of it. He chills the living and recruits the fallen for company.",
-  "minotaurChampion": "The labyrinth's finest butcher. He gores, charges, and ignores wounds that would fell three horses.",
-  "yokaiFox": "A spectral fox who never occupies the spot you strike. Cleave twice, and you have struck two phantoms.",
-  "yokaiWitch": "She hexes the sturdiest defender; the mighty offer the sweetest tribute. Her smile is part of the hex.",
-  "yokaiCrow": "He drops from storm clouds onto the backline shooter, evaporating before a return arrow is nocked.",
-  "yokaiSeer": "A raven seer who knows too much. One glance at your greatest knight, and he strikes for the spirits.",
-  "yokaiMonk": "The alpine blizzard answers his chant. Heroes lingering near slippery drops rarely linger long.",
-  "nineTails": "Nine velvet brushes, nine centuries of malice. Her shimmering foxfire turns trusted comrades on each other.",
-  "oniKing": "The midnight parade bows to his iron club. One thunderous roar drives the vanguard back in disarray.",
-  "stoneGolem": "Chiselled from the ridge and commanded to guard it. He has stood his watch, and the cliff is secure.",
-  "ironGolem": "Plated in thick pig iron and slow to the verge of insult. Heroes strike his plating, and blades snap.",
-  "crystalGolem": "A pulsing core of raw geode. Jagged splinters fly from his flanks to pin heroes to the turf.",
-  "magmaGolem": "Still glowing from the subterranean furnace. His fist leaves molten slag, and the mud remembers.",
-  "sapphireColossus": "Deep blue as a mountain tarn and hard as diamond. When his crystal shrapnel flies, take cover.",
+  "skeleton": "Bound to a king long dead, he still lifts his rusted shield in front of the archers behind him. He was told to hold, and no one lived to tell him to stop.",
+  "spearman": "His oath outlasted his flesh. He strikes from two tiles away, as he was drilled to, and he does not tire.",
+  "boneArcher": "He has no eyes, and he does not miss. The dead feel where the living stand by their warmth.",
+  "boneVolley": "A bowman of the old barrows. The dry click of his bow is the only warning, and it comes after the arrow has gone.",
+  "wolfBlack": "The old hunter of the timber pack. When the others circle, he is the one who has already chosen.",
+  "wolfRed": "Red from muzzle to flank, and little of it is his own. He is quick to bite and gone before the blow lands.",
+  "wolfWhite": "Pale as frost on the ridge, and quieter than his kin. If you can see him, he has let you.",
+  "minotaur1": "Bred in the dark of the maze, he fights by sound and by smell. Once he lowers his horns, only a wall will stop him.",
+  "gorgon1": "She hunts with bolts of barbed bone, and her glare turns the legs to lead. The maze is lined with those who looked back at her.",
+  "satyr1": "He pipes as he fights, and he never stands still. The maze taught him to strike and be round the corner before the cry.",
+  "groveSatyr1": "He plays for the wolves of the wood, and they run faster for it. When the piping stops, they are already among you.",
+  "orcGrunt": "Raised on the march and promised a share of every wall that falls. There are always more behind him, and he knows it.",
+  "orcArcher": "He shoots from behind the line, over the heads of his own. If one of them falls to it, the horde does not count him.",
+  "orcBrute": "The horde rivets iron to the strongest and sends them in first. Each blow he lands gathers weight for the next.",
+  "imp": "A splinter of the pit with a rusted fork. One will wait. Six will not.",
+  "demon": "Wings of cracked hide, and the heat of the pit still on them. He falls on the weakest in the line, and he has found them before he lands.",
+  "ogre": "The crag clans raise their young on hunger. He carries a tree for a club, and he has never needed to swing it twice.",
+  "orcWarlord": "He took the horde by killing the last lord of the Red Tusk before all its banners. He has promised them the keep, and he cannot go home without it.",
+  "demonLord": "He seldom draws his sword. He lifts one claw, and the dark behind him fills with imps. He says they are hungry, and he is not lying.",
+  "hornedOgre": "Few of the crag live long enough to grow horns. When he comes down the pass, the ground knows it before the watch does.",
+  "forestBoss1": "He was a woodcutter's son until the brambles took him. The thorns grew through him, and now they decide who may pass.",
+  "forestBoss2": "He hunts from the high branches and drops without a sound. The grove feeds him, and he keeps the paths beneath it empty.",
+  "forestBoss3": "His ash spear was cut before the grove had a name. He has counted every axe that ever came under the leaves, and he remembers whose they were.",
+  "orcChieftain": "He breaks the shields of those he kills and nails them to his standard. Where it is planted, the horde forgets how to run.",
+  "boneCaptain": "He led a company out on crusade, and none of it came home. He called the roll in the dark, and they answered.",
+  "alphaWolf": "The pack moves when he growls and stops when he stops. He picks out the wounded first, and he does not let go.",
+  "gorgonQueen": "Those who entered her garden still stand in it. She has given each of them a name, and she speaks to them in the evenings.",
+  "lichKing": "He gave up his people to live for ever, and now he rules what is left of them. He does not hate the living. He is waiting for them.",
+  "minotaurChampion": "He was put in the labyrinth to kill whatever came through it. He has run out of enemies there, and the maze has opened its doors.",
+  "yokaiFox": "Strike at her and the blade meets lantern smoke. By then there are two of her, and one is behind you.",
+  "yokaiWitch": "She lays her curse on the strongest in the line, and she smiles as his strength leaves him. It goes to her.",
+  "yokaiCrow": "He drops out of the storm on to the archers and is gone before a string is drawn. Only a black feather is left where a man stood.",
+  "yokaiSeer": "A crow who reads men. He looks once along the line, chooses the strongest there, and speaks through his mouth.",
+  "yokaiMonk": "The mountain wind answers his chant. Those who stand near an edge when he begins do not stand there long.",
+  "nineTails": "Nine hundred years old, with a tail for each hundred. Her foxfire shows you a friend's face, and you put your sword down.",
+  "oniKing": "The Night Parade walks to the beat of his drum. Where it passes the blossom dies, and the villages are found with their lamps still lit.",
+  "stoneGolem": "Cut from the ridge and told to guard it. The ones who gave the order are gone, and the order still stands.",
+  "ironGolem": "Plate over plate, with nothing inside that can be hurt. Swords break on him, and he does not look down.",
+  "crystalGolem": "A lit heart in a body of raw crystal. When he is struck, the pieces fly, and they find skin.",
+  "magmaGolem": "He was poured, not carved, and he has not cooled. Where his fist comes down, the ground goes on burning.",
+  "sapphireColossus": "The miners followed the blue vein down until it moved. He carries their picks in his chest still, sealed under the stone.",
   "nivraWyrm": "The Rime Wyrm herself, awake and testing the keep before she answers its horn. She breathes winter down a whole rank and calls the white wolves to heel.",
-  "forgeTitan": "The primal forge's opening hammer and its last. Each strike rings like an anvil; his chest furnace roars.",
-  "boarKing": "He brakes for no wall and swerves for no hero. The line is merely an obstacle between him and forage.",
-  "devilLeader": "Commands the pit from the vanguard, showering hellfire upon anything that isn't actively incinerating.",
-  "shamanKing": "Sizzling arcs from afar and wards for his braves. He understands a war is decided behind the ranks.",
-  "eliteGorrak": "The horde's master bone-breaker. The more iron you drive into his ribs, the wider his ugly grin.",
-  "eliteYsolde": "The pack follows her eerie yip. Each slaughter quickens her paws, and she has had centuries of drill.",
-  "eliteHollow": "A sacred oath that outlasted its master. He wanders in rusted iron, holding the gate with an empty shrug.",
-  "eliteSethra": "Avert your eyes or join the masonry. Crossbow quarrels glance from her scales; her stare never wavers.",
-  "eliteBrakka": "The maze spat him out, and he remains deeply aggrieved. The frailer you appear, the harder he clubs.",
-  "eliteCindra": "Where her hooves fall, the heather ignites. Her sweeping strikes leave lingering embers to finish you.",
-  "eliteVexor": "Never engages alone. When his skirmishers fall, a sharp whistle summons another ragged pair.",
-  "eliteThrum": "Older than the stone turnpike, and in no hurry. He shoves the front rank back without flinching once.",
-  "eliteNyssa": "Her pale touch withers the stoutest knight. The vigour she drains tastes sweetest from the mighty.",
-  "eliteWarden": "Nothing passes without toll, and he dislikes your face. Plated and grounded; don't bother shoving.",
-  "eliteKuro": "Plummets onto archers from the overcast, vanishing back into the grey before boots hit the heather.",
-  "eliteSilenus": "Every jig concludes with a funeral. His frantic pipes drive the pack into a relentless frenzy.",
-  "aurelanLion": "The Lion of Dawn himself, crowned and cross, testing the keep before he answers its horn. Lances of light fall on a column of heroes, his roar stuns the front rank, and a dome of sunrise shuts round him.",
-  "voltaraGoddess": "The Copper Goddess herself, bright and impatient, testing the keep before she answers its horn. A chain of lightning leaps from hero to hero, a storm falls where she has marked, and a ring of copper turns shots aside.",
+  "forgeTitan": "The first thing the old forge made, and the maker of all the rest. His chest is its furnace, and it has never once gone out.",
+  "boarKing": "The grass lies flat for a mile behind him. He has never turned aside for a wall, and no wall has yet made him.",
+  "devilLeader": "He walks ahead of the Host, so that the first thing its enemies see is fire. He asks for surrender after the burning, not before.",
+  "shamanKing": "He speaks for the dead of the crag, and they lend him their lightning. While he stands behind the clans, their wounds close.",
+  "eliteGorrak": "The horde's breaker of bones. Every wound you give him makes his next blow heavier, and he waits for them.",
+  "eliteYsolde": "The pack runs to her thin, high cry. Each kill makes her faster, and she never stops at one.",
+  "eliteHollow": "A suit of armour that kept its oath after the knight inside was gone. It holds a gate no one has passed through in a hundred years.",
+  "eliteSethra": "Shots glance from her scales, and her stare does not waver. The stones around her were an army once.",
+  "eliteBrakka": "He was driven out of the maze for what he did there. He looks for the weakest in the line, and he strikes them hardest.",
+  "eliteCindra": "The heath burns where her hooves come down. She strikes once and lets the fire finish.",
+  "eliteVexor": "He never stands alone. When his imps fall he whistles, and another pair climbs out of the ground.",
+  "eliteThrum": "Older than the road that runs past him. He walks through a shield wall as others walk through grass.",
+  "eliteNyssa": "She touches a hand to the strongest, and the strength goes out of them. She has lived a long time on other people's years.",
+  "eliteWarden": "An iron gate that learned to walk. Nothing passes him unasked, and no one has yet given him the right answer.",
+  "eliteKuro": "He falls on the archers from low cloud and is back in it before they can turn. He takes one each time.",
+  "eliteSilenus": "The pack hunts to his pipes, and he plays faster as the blood comes. When the tune ends, there is no one left to hear it.",
+  "aurelanLion": "The Lion of Dawn himself, crowned and unbending, testing the keep before he answers its horn. Lances of light fall on a column of heroes, his roar stuns the front rank, and a dome of sunrise shuts round him.",
+  "voltaraGoddess": "The Copper Goddess herself, bright and terrible, testing the keep before she answers its horn. A chain of lightning leaps from hero to hero, a storm falls where she has marked, and a ring of copper turns shots aside.",
   "vaelkharKing": "The Dragon King himself, black-scaled and haloed in violet fire, testing the keep before he answers its horn. A torrent of black fire runs down a whole line, the void drags heroes in, and his scales drink what they stop.",
   "gormTitan": "The Quarry Titan himself, half hill and half stone, testing the keep he built before he answers its horn. A landslide clears the ground round him, pillars rise where he has marked, and nothing shoves him.",
   "trial_vael": "An empty throne casts a shadow towards dawn. Its keeper tests those who would refuse a crown.",
@@ -4237,7 +4237,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Smoke on the horizon. Drums. A great many boots, most of them on the wrong feet."
+       "text": "Smoke on the horizon. Drums. The villages on the east road have stopped answering."
       }
      ]
     },
@@ -4254,15 +4254,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "I HAVE BURNED NINE KEEPS! YOURS WILL BE A *ROUND TEN*!"
+       "text": "I HAVE BURNED NINE KEEPS. YOURS IS THE *LAST*."
       },
       {
        "who": "escort",
-       "text": "It was eight, boss. One was a barn."
+       "text": "Red Tusk takes the gate! Red Tusk takes the wall! Red Tusk takes it all!"
       },
       {
        "who": "hero",
-       "text": "Then we shall be the one that does not burn."
+       "text": "Then we will be the one that does not burn."
       }
      ]
     },
@@ -4271,14 +4271,14 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Orc Warband was on the road. It had brought its own kindling."
+       "text": "The Orc Warband took the road at dusk. By midnight the watch could count its fires."
       }
      ]
     }
    ]
   },
   "intro:undead": {
-   "title": "The Frozen Crown",
+   "title": "The Graves Open",
    "blurb": "Undead Legion marches on the keep for the first time.",
    "cast": {
     "boss": "unit:lichKing",
@@ -4292,7 +4292,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The graves along the old road have been opened from the inside. Tidily, at least."
+       "text": "The graves along the old road have been opened from the inside."
       }
      ]
     },
@@ -4309,15 +4309,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE LIVING ARE A *PASSING PHASE*. I HAVE COME TO PASS THEM."
+       "text": "THE LIVING ARE A *SEASON*. I HAVE COME FOR THE HARVEST."
       },
       {
        "who": "escort",
-       "text": "Clack. Clack-clack. (It always agrees.)"
+       "text": "We held this road once, as you do. Put down your sword and stand with us."
       },
       {
        "who": "hero",
-       "text": "He is very cold for someone so keen on fire."
+       "text": "We buried you with honour. We will do it again."
       }
      ]
     },
@@ -4326,7 +4326,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Undead Legion marched. It was in no hurry. It never is."
+       "text": "The Undead Legion marched without a drum. It did not stop to sleep, or to eat, or to rest."
       }
      ]
     }
@@ -4347,7 +4347,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Out on the plains, the grass has been flattened in a line that points at the keep."
+       "text": "Out on the plains, the grass lies flat in a line that points at the keep."
       }
      ]
     },
@@ -4364,15 +4364,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE HERD DOES NOT STOP. THE HERD DOES NOT *TURN*. THE HERD..."
+       "text": "THE HERD DOES NOT STOP. THE HERD DOES NOT *TURN*."
       },
       {
        "who": "escort",
-       "text": "Has stopped for clover again, sire."
+       "text": "We smell your fires from here. We smell which of you is afraid."
       },
       {
        "who": "hero",
-       "text": "A very large pig with a very large grudge."
+       "text": "Then come and see which of us runs."
       }
      ]
     },
@@ -4381,7 +4381,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Beast Packs came on at a gallop, with stops for clover."
+       "text": "All night the ground shook. In the morning there was not a bird left on the plains."
       }
      ]
     }
@@ -4402,7 +4402,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The forest has moved closer in the night. The rangers have measured it twice."
+       "text": "The forest has moved closer in the night. The roots are listening."
       }
      ]
     },
@@ -4423,11 +4423,11 @@
       },
       {
        "who": "escort",
-       "text": "He keeps a ledger on birch bark. It is very long."
+       "text": "Do you hear the pipes? The wolves hear them too."
       },
       {
        "who": "hero",
-       "text": "I have only ever chopped kindling. Mostly."
+       "text": "We cut wood to keep children warm. We will answer for it here, not at the keep."
       }
      ]
     },
@@ -4436,14 +4436,14 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Wildwood advanced, one root at a time, holding every grudge."
+       "text": "The Wildwood came on, one root at a time, and behind it there was no road left."
       }
      ]
     }
    ]
   },
   "intro:labyrinth": {
-   "title": "The Maze Comes Calling",
+   "title": "The Walls Move",
    "blurb": "The Labyrinth marches on the keep for the first time.",
    "cast": {
     "boss": "unit:minotaurChampion",
@@ -4457,7 +4457,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "A labyrinth has unfolded across the valley overnight. It has a gift shop."
+       "text": "A labyrinth stands in the valley this morning. Last night there was a village there."
       }
      ]
     },
@@ -4474,15 +4474,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "NONE WHO ENTER MY MAZE HAVE *EVER* FOUND THE WAY OUT!"
+       "text": "NO ONE LEAVES MY MAZE. NOW IT HAS COME TO *YOUR* DOOR."
       },
       {
        "who": "escort",
-       "text": "Because you keep moving the walls, boss."
+       "text": "We hunt by sound in there. Breathe softly."
       },
       {
        "who": "hero",
-       "text": "Then we shall walk straight through them."
+       "text": "Then we will not look for the way out. We will come for you."
       }
      ]
     },
@@ -4491,7 +4491,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Labyrinth marched on the keep. It took the scenic route."
+       "text": "The Labyrinth closed round the valley, and the road to the keep became one of its turnings."
       }
      ]
     }
@@ -4512,7 +4512,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The mountain clans have come down from the crags. The crags are relieved."
+       "text": "The clans have come down from the crags. The ground knew it first."
       }
      ]
     },
@@ -4529,15 +4529,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "OGRE CLANS CRUSH! OGRE CLANS SMASH! OGRE CLANS... WHAT IS FOR *LUNCH*?"
+       "text": "MOUNTAINS DO NOT STEP ASIDE. THE MOUNTAIN IS *HUNGRY*."
       },
       {
        "who": "escort",
-       "text": "Broth, chief. Again."
+       "text": "Winter took our young. This winter it can have yours."
       },
       {
        "who": "hero",
-       "text": "If we hold until noon, they will stop to eat."
+       "text": "There are children behind this wall. You will not reach it."
       }
      ]
     },
@@ -4546,14 +4546,14 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Ogre Clans came down the pass, arguing about mutton."
+       "text": "The Ogre Clans came down the pass, and the pines fell in front of them."
       }
      ]
     }
    ]
   },
   "intro:infernal": {
-   "title": "Terms and Conditions",
+   "title": "The Sky Turns Red",
    "blurb": "Infernal Host marches on the keep for the first time.",
    "cast": {
     "boss": "unit:demonLord",
@@ -4567,7 +4567,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The sky over the volcano has turned the colour of an unpaid bill."
+       "text": "The sky over the volcano has turned red, and ash is falling on the keep."
       }
      ]
     },
@@ -4584,15 +4584,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "SIGN OVER THE KEEP, AND I SHALL MAKE IT *QUICK*."
+       "text": "MY IMPS ARE HUNGRY, LITTLE KING. *FEED* THEM."
       },
       {
        "who": "escort",
-       "text": "There is a cooling-off period of six hundred years, sire."
+       "text": "Give us one. Only one. Then we will ask again."
       },
       {
        "who": "hero",
-       "text": "We do not sign. We read the small print and then we hit you."
+       "text": "You will have steel from us, and nothing else."
       }
      ]
     },
@@ -4601,7 +4601,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Infernal Host advanced, in triplicate."
+       "text": "The Infernal Host came down the burning slope, and the river below it began to steam."
       }
      ]
     }
@@ -4622,7 +4622,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Paper lanterns on the mountain path, a hundred of them, and none of them carried by hands."
+       "text": "A hundred paper lanterns are coming down the mountain path, and no hand carries them."
       }
      ]
     },
@@ -4639,15 +4639,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "WHERE THE PARADE PASSES, NOTHING IS *EVER* THE SAME AGAIN."
+       "text": "WHERE THE PARADE WALKS, THE BLOSSOM *DIES*."
       },
       {
        "who": "escort",
-       "text": "The last village did get very good at lantern-making."
+       "text": "Someone you lost is calling from the lanterns. Will you not go to them?"
       },
       {
        "who": "hero",
-       "text": "Then let it pass round us. We are staying the same."
+       "text": "Do not listen. Do not follow the lights. Stay by me."
       }
      ]
     },
@@ -4656,7 +4656,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Yokai Night Parade wound down the mountain, drums and all."
+       "text": "The Night Parade wound down to the valley. As it passed the temple, the bells would not ring."
       }
      ]
     }
@@ -4677,7 +4677,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The old forge in the hills has been lit again. Something in it is hammering itself."
+       "text": "The old forge in the hills is lit again. No one living lit it."
       }
      ]
     },
@@ -4694,15 +4694,15 @@
      "lines": [
       {
        "who": "boss",
-       "text": "FORGE. HOT. KEEP. *FLAT*."
+       "text": "THE FORGE IS LIT. THE KEEP IS *ORE*."
       },
       {
        "who": "escort",
-       "text": "He means it in the nicest way. He means it literally."
+       "text": "Stone remembers the hand that broke it."
       },
       {
        "who": "hero",
-       "text": "I have never been hammered by a building before."
+       "text": "This wall was stone before you were. It has not moved yet."
       }
      ]
     },
@@ -4711,7 +4711,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Golem Forge marched, glowing, and every step rang like an anvil."
+       "text": "The Golem Forge marched, and every step rang like an anvil."
       }
      ]
     }
@@ -5106,7 +5106,7 @@
   },
   "clear:orcs": {
    "title": "Orc Warband: Routed",
-   "blurb": "The Orc Warlord takes a knee to catch his breath and lodge an administrative complaint.",
+   "blurb": "The Orc Warlord falls, and the Red Tusk has no lord left to follow.",
    "cast": {
     "boss": "unit:orcWarlord",
     "escort": "unit:orcGrunt",
@@ -5120,7 +5120,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Orc Warlord dropped onto one knee, the traditional tribal gesture meaning 'mild setback'."
+       "text": "The Orc Warlord falls. All down the line, the drums stop one by one."
       }
      ]
     },
@@ -5129,7 +5129,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THIS ENGAGEMENT IS VOID! TAKE DOWN THAT STATEMENT IN THE CHRONICLES!"
+       "text": "NINE KEEPS I BURNED... AND NOT ONE OF THEM STOOD LIKE THIS..."
       }
      ]
     },
@@ -5138,7 +5138,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "Who has the quill, boss? Someone took it to draw on the wall."
+       "text": "The lord is down! The Red Tusk is broken! Run!"
       }
      ]
     },
@@ -5147,11 +5147,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "He will require a remarkably large scroll to list all the grievances."
+       "text": "This one held."
       },
       {
        "who": "mate",
-       "text": "Shall we inform his dear mother, or will the surviving grunts draft the letter?"
+       "text": "Let them run. Let them tell the rest what they saw here."
       },
       {
        "who": "duchess",
@@ -5164,15 +5164,15 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The remaining orcs held a brief symposium on maternal correspondence. The heroes waited politely."
+       "text": "By nightfall the east road was empty, and the first carts were coming home along it."
       }
      ]
     }
    ]
   },
   "clear:undead": {
-   "title": "Undead Legion: Taking a Number",
-   "blurb": "The Lich King falls apart with poise, and joins the queue for reincarnation.",
+   "title": "Undead Legion: Laid to Rest",
+   "blurb": "The Lich King falls, and the dead are let go.",
    "cast": {
     "boss": "unit:lichKing",
     "escort": "unit:skeleton",
@@ -5186,7 +5186,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Lich King collapsed into a tidy pile of bleached calcium with immense theatrical dignity."
+       "text": "The Lich King falls. The frost goes out of the ground beneath him."
       }
      ]
     },
@@ -5195,7 +5195,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "DEATH IS MERELY A PAUSE! ...HOLD ON, I AM FOURTH IN THE QUEUE FOR REINCARNATION."
+       "text": "I GAVE THEM AN END TO DYING. WHO WILL KEEP THEM NOW?"
       }
      ]
     },
@@ -5204,7 +5204,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "Please take a number, your majesty."
+       "text": "Is it over? May we lie down?"
       }
      ]
     },
@@ -5213,11 +5213,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "I always assumed the underworld ran more smoothly."
+       "text": "Lie down, soldier. Your watch is done."
       },
       {
        "who": "mate",
-       "text": "Is it bad form to leave a skeleton waiting in the queue?"
+       "text": "We will cut their names again, on every stone we can still read."
       },
       {
        "who": "duchess",
@@ -5230,7 +5230,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The bony cohort filed quietly back into their crypts. Several noted their upcoming appointments."
+       "text": "The dead walked back to their graves. The keep lit lanterns for them along the road."
       }
      ]
     }
@@ -5238,7 +5238,7 @@
   },
   "clear:beasts": {
    "title": "Beast Packs: Dispersed",
-   "blurb": "The Boar King examines the clover very closely, insisting he was never actually felled.",
+   "blurb": "The Boar King falls, and for the first time the herd turns.",
    "cast": {
     "boss": "unit:boarKing",
     "escort": "unit:wolfWhite",
@@ -5252,7 +5252,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Boar King does not fall. He merely undertook an urgent, horizontal inspection of the moss."
+       "text": "The Boar King falls. The whole plain shakes once, and then it is still."
       }
      ]
     },
@@ -5261,7 +5261,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "A MONARCH OF THE TUSK NEVER FALLS! HE MERELY... INSPECTS THE SOIL!"
+       "text": "THE HERD... DOES NOT... STOP..."
       }
      ]
     },
@@ -5270,7 +5270,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "The pack has several pressing concerns about the inspection, sire."
+       "text": "The king is down. The hunt is over. Back to the hills."
       }
      ]
     },
@@ -5279,11 +5279,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "Sit. Lie down. Good boar. Stay right there until morning."
+       "text": "He never turned aside. Not even at the end."
       },
       {
        "who": "mate",
-       "text": "He is an exceptionally bulky pig to look so deeply heartbroken over a skirmish."
+       "text": "No. But look. The herd is turning now."
       },
       {
        "who": "duchess",
@@ -5296,7 +5296,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The pack drifted off across the heather, casting rather embarrassed glances over their shoulders."
+       "text": "The packs were gone over the hills before the moon rose. By spring the grass was standing again."
       }
      ]
     }
@@ -5304,7 +5304,7 @@
   },
   "clear:wildwood": {
    "title": "The Wildwood: Trimmed",
-   "blurb": "The Spearlord leans heavily upon his shaft, which was not designed for structural support.",
+   "blurb": "The Grove Spearlord falls, and the wood draws back from the road.",
    "cast": {
     "boss": "unit:forestBoss3",
     "escort": "unit:groveSatyr1",
@@ -5318,7 +5318,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Grove Spearlord leaned heavily upon his ash lance, bending it in an undignified arch."
+       "text": "The Grove Spearlord falls, and all through the wood the leaves come down at once."
       }
      ]
     },
@@ -5327,7 +5327,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE SACRED TIMBER WILL HEAR OF THIS INDIGNITY!"
+       "text": "CUT ME DOWN, THEN. THE GROVE WILL REMEMBER."
       }
      ]
     },
@@ -5336,7 +5336,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "The sacred timber is away at a canopy meeting. May I take a message?"
+       "text": "The pipes have stopped. The roots are letting go of the road."
       }
      ]
     },
@@ -5345,11 +5345,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "Inform the grove we pinned a polite eviction notice to the nearest birch."
+       "text": "So will we. From now on we plant where we cut."
       },
       {
        "who": "mate",
-       "text": "It truly was an exceptionally picturesque thicket before we trampled it."
+       "text": "Leave his spear where it stands. This was his home."
       },
       {
        "who": "duchess",
@@ -5362,7 +5362,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Deep within the grove, an ancient elder tree took offence. The leaves rustled in bitter agreement."
+       "text": "The forest drew back to its old line. By spring the ash spear had put out leaves."
       }
      ]
     }
@@ -5370,7 +5370,7 @@
   },
   "clear:labyrinth": {
    "title": "The Labyrinth: Solved",
-   "blurb": "The Minotaur Champion takes a seat in the centre of his puzzle, thoroughly outmanoeuvred.",
+   "blurb": "The Minotaur Champion falls at the heart of his maze, and the walls stop moving.",
    "cast": {
     "boss": "unit:minotaurChampion",
     "escort": "unit:mazeMino1",
@@ -5384,7 +5384,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Minotaur Champion sat heavily upon the flagstones of his puzzle, puffing through his nose."
+       "text": "The Minotaur Champion falls at the heart of his maze, and the walls stop moving."
       }
      ]
     },
@@ -5393,7 +5393,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE LABYRINTH... YOU SIMPLY WALKED STRAIGHT DOWN THE CORRIDOR!"
+       "text": "NO ONE LEAVES THE MAZE. I NEVER... FOUND THE WAY MYSELF..."
       }
      ]
     },
@@ -5402,7 +5402,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "We did put up several helpful arrows, boss. For the travellers."
+       "text": "I can feel the wind. There is a way out."
       }
      ]
     },
@@ -5411,11 +5411,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "The wooden arrows did say 'This Way to the Minotaur', to be fair."
+       "text": "Let that one go. They were shut in here too."
       },
       {
        "who": "mate",
-       "text": "We felt it would have been terribly rude to wander into the dead ends on purpose."
+       "text": "There are voices behind these walls. Open every door you can find."
       },
       {
        "who": "duchess",
@@ -5428,15 +5428,15 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The maze was gifted a brand-new sign: 'Under New Management, Currently Strolling in Circles'."
+       "text": "The Labyrinth stood open on every side. For three days, lost people walked out of it."
       }
      ]
     }
    ]
   },
   "clear:ogres": {
-   "title": "Ogre Clans: Luncheon",
-   "blurb": "The Horned Ogre sways like a collapsing haystack and calls a recess for broth.",
+   "title": "Ogre Clans: Sent Home",
+   "blurb": "The Horned Ogre falls, and the clans climb back to the crags.",
    "cast": {
     "boss": "unit:hornedOgre",
     "escort": "unit:clanOgre",
@@ -5450,7 +5450,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Horned Ogre wobbled twice, pondered the merits of standing, and chose to sit with a thud."
+       "text": "The Horned Ogre falls, and stones break loose all down the pass."
       }
      ]
     },
@@ -5459,7 +5459,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE CRAG DOES NOT CRUMBLE... WAIT, WHO BROUGHT THE COLD PIES?"
+       "text": "THE MOUNTAIN... DOES NOT... KNEEL..."
       }
      ]
     },
@@ -5468,7 +5468,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "It is mutton broth today, chief. We had a rather heated shouting match about it."
+       "text": "He was the strongest of us. Who will feed the clans now?"
       }
      ]
     },
@@ -5477,11 +5477,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "I propose we declare an armistice in the interest of personal nourishment."
+       "text": "Go home. There will be grain at the foot of the pass before the snow."
       },
       {
        "who": "mate",
-       "text": "The smell of mutton broth was remarkably distracting throughout the second phase."
+       "text": "We know what a hungry winter is."
       },
       {
        "who": "duchess",
@@ -5494,15 +5494,15 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The ogres adjourned for luncheon. The deliberations extended well into the following Thursday."
+       "text": "The clans carried him back up to the crags. No horn has sounded from the pass since."
       }
      ]
     }
    ]
   },
   "clear:infernal": {
-   "title": "Infernal Host: Appealed",
-   "blurb": "The Demon Lord is vanquished, but relies on a technical loophole in the small print.",
+   "title": "Infernal Host: Cast Down",
+   "blurb": "The Demon Lord falls, and the pit closes over him.",
    "cast": {
     "boss": "unit:demonLord",
     "escort": "unit:hellImp",
@@ -5516,7 +5516,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Demon Lord was soundly thrashed, but the sort of thrashed that arrives with a receipt."
+       "text": "The Demon Lord falls, and all along the slope the fires burn low."
       }
      ]
     },
@@ -5525,7 +5525,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THIS SETBACK IS TEMPORARY! MY CONTRACT COVERS THREE SEPARATE RESURRECTIONS!"
+       "text": "THE PIT IS PATIENT, LITTLE KING. IT WILL OPEN AGAIN."
       }
      ]
     },
@@ -5534,7 +5534,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "Paragraph nine says the guarantee excludes damage by righteous paladins, sire."
+       "text": "The way is closing! Back! Back, before it shuts!"
       }
      ]
     },
@@ -5543,11 +5543,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "Always consult a certified notary before signing contracts in brimstone."
+       "text": "If it opens again, it will find us standing here."
       },
       {
        "who": "mate",
-       "text": "He always seemed far too fond of reading the microscopic annotations."
+       "text": "Then rest while you can. We have dead to carry home."
       },
       {
        "who": "duchess",
@@ -5560,7 +5560,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The imps lodged a formal appeal. It was stamped, countersigned, and cast into the molten basalt."
+       "text": "By morning the mountain was quiet. Ash fell on the keep until noon, and then the sun came through."
       }
      ]
     }
@@ -5568,7 +5568,7 @@
   },
   "clear:yokai": {
    "title": "Night Parade: Concluded",
-   "blurb": "The Oni King strikes his sacred thunder drum once, discovering an absence of mallets.",
+   "blurb": "The Oni King falls, and the lanterns go out along the mountain.",
    "cast": {
     "boss": "unit:oniKing",
     "escort": "unit:yokaiFox",
@@ -5582,7 +5582,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Oni King hoisted his great thunder drum, struck it with flourish, and produced only a squeak."
+       "text": "The Oni King falls, and his great drum rolls away down the shrine steps."
       }
      ]
     },
@@ -5591,7 +5591,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE CELESTIAL DRUM... HAS BEEN DEPRIVED OF ITS SACRED MALLETS!"
+       "text": "THE PARADE HAS NO END. IT ONLY... PASSES BY..."
       }
      ]
     },
@@ -5600,7 +5600,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "We loaned them to the tengu scouts to crack walnuts, your majesty."
+       "text": "The drum has stopped. I had forgotten what quiet was."
       }
      ]
     },
@@ -5609,11 +5609,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "A musical instrument is only as fearsome as its percussive accessories."
+       "text": "Look up the path. The lanterns are going out."
       },
       {
        "who": "mate",
-       "text": "The lanterns were delightfully festive, but the performance has definitely drawn to a close."
+       "text": "Keep one burning. The villages will want to see that it is over."
       },
       {
        "who": "duchess",
@@ -5626,7 +5626,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The midnight parade packed its paper lanterns and set off down the mountain path, humming softly."
+       "text": "At sunrise there was blossom on the shrine road, on branches that had been bare for years."
       }
      ]
     }
@@ -5634,7 +5634,7 @@
   },
   "clear:golems": {
    "title": "Golem Forge: Cooling",
-   "blurb": "The Forge Titan halts with a heavy groan, resembling a kettle cooling on the range.",
+   "blurb": "The Forge Titan falls, and the old furnace goes cold.",
    "cast": {
     "boss": "unit:forgeTitan",
     "escort": "unit:stoneGolem",
@@ -5648,7 +5648,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The Forge Titan seized up with a grinding screech, then came to a gentle halt like an iron stove."
+       "text": "The Forge Titan falls. The light in his chest fades from white to red."
       }
      ]
     },
@@ -5657,7 +5657,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "FORGE... COOLING. PLEASE DO NOT TOUCH. STILL HOT."
+       "text": "FORGE... COOLING. WHO WILL... KEEP THE FIRE?"
       }
      ]
     },
@@ -5666,7 +5666,7 @@
      "lines": [
       {
        "who": "escort",
-       "text": "He is quite serious, you know. You will blister your leather gauntlets."
+       "text": "The order is ended. Stone may rest."
       }
      ]
     },
@@ -5675,11 +5675,11 @@
      "lines": [
       {
        "who": "hero",
-       "text": "We shall allow the ironwork to reach a sensible room temperature, then."
+       "text": "Stand back from him. He is still hot enough to kill."
       },
       {
        "who": "mate",
-       "text": "Watch the molten cinder on the grass. And mind your boot soles, everyone."
+       "text": "Let the fire go out. It has burned alone for long enough."
       },
       {
        "who": "duchess",
@@ -5692,7 +5692,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "The stone sentinels stood frozen. It was unclear whether this was grief or the fire going out."
+       "text": "The golems stopped where they stood. Before the year was out there was moss on their shoulders."
       }
      ]
     }

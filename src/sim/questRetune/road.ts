@@ -235,8 +235,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     length: 'long',
     goal: { kind: 'bossDown', n: 3, quick: 60, with: { heroes: ['samurai'] } },
     text: 'Beat 3 bosses in 60 seconds or less each, with Kenji on the field',
-    offer: ['My old master said a boss is only a long wait for one good cut. I should like to test whether he was wise or merely impatient. Three bosses, a minute each. If it takes longer, he was impatient.'],
-    done: ['Three bosses, a minute apiece or less. He was wise. I shall tell his grave; it will be insufferable about it.'],
   },
   natsuHighCrags: {
     stars: 1,
@@ -255,8 +253,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     length: 'long',
     goal: { kind: 'tally', n: 150, stat: 'kills', by: { heroes: ['kunoichi'] }, flawless: true },
     text: 'Ayame fells 150 foes in fights where no hero falls',
-    offer: ["A rival's put it about that I'm 'noticeable'. Me. A hundred and fifty of them, in fights where nobody of ours so much as stumbles, and nobody sees how. Then I'll send him a very small, very polite note. On his pillow."],
-    done: ["A hundred and fifty, and not a soul knew how. The note's on his pillow. Your fee's on yours. Don't check how."],
   },
   raviShowMeFire: {
     stars: 1,
@@ -269,69 +265,48 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     length: 'long',
     goal: { kind: 'tally', n: 80000, stat: 'healed', by: { heroes: ['cleric'] } },
     text: 'Selam heals 80,000, across fights',
-    offer: ['In my order we keep a lantern for every life we have mended, and the high priestess counts them at midsummer. My count is embarrassing. Eighty thousand, please, and do try not to need all of it.'],
-    done: ['Eighty thousand. The high priestess has written. She says she may come and see this company for herself, if you would have her. I said you would. Do not make me a liar.'],
   },
   itzelGreyPack: {
     stars: 3,
     length: 'long',
     goal: { kind: 'wavesWon', n: 10, army: 'wildwood', flawless: true, with: { heroes: ['beastmaster'] } },
     text: 'Win 10 waves of the Wildwood with Itzel on the field and no hero falling',
-    offer: ['My wolves were born in the Wildwood. They want to go home and run, a good long run. I will not take them if anybody comes back hurt. Ten clean fights. Brutus will behave. Brutus will mostly behave.'],
   },
   tiagoSaltBetweenUs: {
     stars: 2,
     length: 'chain',
     goal: { kind: 'wavesWon', n: 12, all: ['buccaneer', 'dreadPirate'] },
     text: 'Win 12 waves with both Tiago and Harrow on the field',
-    offer: [
-      'Harrow says I stole his ship. I say he sank it, and drowned with it, twice, so legally it was salvage.',
-      "Put us on the field together. A dozen fights. Whoever does more is right about the ship. He'll lose. He always loses. That's how he drowns.",
-    ],
-    done: ['A dozen wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; he says we\'re both "a lot". Take his word: he answers when you call.'],
   },
   harrowWhoPaysForRum: {
     stars: 4,
     length: 'chain',
     goal: { kind: 'bossDown', n: 3, all: ['buccaneer', 'dreadPirate'], lowHp: true, flawless: true },
     text: 'Beat 3 bosses with Tiago and Harrow on the field, no hero falling and one left on a quarter of their health or less',
-    offer: [
-      'The boy and I have settled the ship. Now the rum. Whoever looks closest to death when the boss falls pays for the barrel, and nobody is to actually die. Three barrels, three bosses.',
-      'I have an unfair advantage, being twice drowned. I intend to use it.',
-    ],
   },
   eirikRedAxe: {
     stars: 2,
     length: 'long',
     goal: { kind: 'tally', n: 400, stat: 'kills', by: { heroes: ['barbarian'] } },
     text: 'Eirik fells 400 foes, across fights',
-    offer: ['In my village a man needs four hundred for a saga. Three hundred and ninety-nine is a song. Songs are for children. I have some from before. They do not count; there was a misunderstanding about a goat. Four hundred new ones.'],
-    done: ['FOUR HUNDRED! The skald has begun. It is very long and I am very handsome in it. Beef, please, for wages. Fine. Crowns. And ore for the axe.'],
   },
   zofiaSmallPrint: {
     stars: 3,
     length: 'long',
     goal: { kind: 'wavesWon', n: 10, only: { traits: ['caster', 'arcanist', 'mystic'] } },
     text: 'Win 10 waves with only spellcasters on the field (Caster, Arcanist or Mystic heroes)',
-    offer: [
-      'My patron has finally read me the small print. It says the pact is void if I am ever "outnumbered by people who hit things".',
-      'Ten fights, nobody on our side but those of us who read. Then I can tell my patron the clause is satisfied, and keep my soul a bit longer.',
-    ],
   },
   hobbUnburied: {
     stars: 2,
     length: 'long',
     goal: { kind: 'wavesWon', n: 10, only: { traits: ['undead'] } },
     text: 'Win 10 waves with only Undead heroes on the field',
-    offer: ['Hrrngh. The living... look at me. At the tavern. Over their soup. I would like... hrrngh... to stand among my own. Ten fights. Only the dead. Then I will feel... hrrngh... less damp.'],
   },
   maeveSixShots: {
     stars: 3,
     length: 'long',
     goal: { kind: 'wavesWon', n: 10, quick: 40, with: { heroes: ['gunslinger'] } },
     text: 'Win 10 waves in 40 seconds or less each, with Maeve on the field',
-    offer: ["Back in the Marches we had a game: a whole fight before the church bell finished striking noon. Forty seconds, darling, ten times over. I'm told nobody's done it since I left. I'd like that to stay true, except for me."],
-    done: ["Ten under forty. The Marches will hear of it by Thursday; I've written to everyone who doubted me. All four hundred. Have some powder for your trouble."],
   },
   rookCalibration: {
     stars: 3,
@@ -340,7 +315,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     goals: [{ kind: 'wavesWon', n: 6, flawless: true, with: { traits: ['machine'] } }],
     steps: ['Fire 30 machine ultimates', 'Win 6 flawless waves'],
     text: 'Your Machine heroes fire 30 ultimates across fights, and you win 6 waves with a Machine hero on the field and no hero falling',
-    offer: ['GREETINGS, FLESH KING. MY FINAL-FIRING ROUTINE IS OUT OF TRUE BY 0.3 DEGREES. TEST REQUIRED: THIRTY DISCHARGES, BY ANY UNIT OF THE BRASS PERSUASION, PLUS SIX FIGHTS WITHOUT CASUALTY. TEA WILL BE PROVIDED. FROM MY CHEST.'],
   },
   vesperLastHour: {
     stars: 4,
@@ -348,12 +322,6 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'bossDown', n: 8, tier: 1, with: { heroes: ['reaper'] } },
     within: 7,
     text: 'Beat 8 bosses on Hard or harder with Vesper on the field, within 7 days',
-    offer: [
-      'I keep a ledger of hours. Mine, theirs. Eight of the great ones have hours long overdue, and the hard road has made them worse; the paperwork has been sitting on my desk for centuries.',
-      'Take me to them. I will not do anything dramatic. I will simply be present when the hour comes, which is all I have ever done.',
-    ],
-    going: 'A few filed. Many outstanding. The ink is patient, but the week is not.',
-    done: ['All filed. My desk is clear for the first time since the old kings. It is unsettling. I may take up a hobby. Here: an ore that only shows at night.'],
   },
   edmundVerdict: {
     stars: 5,
@@ -361,9 +329,5 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'clearArmy', n: 1, tier: 2, flawless: true, noHeart: true, with: { heroes: ['tyrant'] } },
     oneRun: true,
     text: 'Clear any army on Elite or harder in one run with Edmund on the field, no hero falling',
-    offer: [
-      'Two kings in one castle. It cannot last. I have decided, magnanimously, that it may last, provided I am seen to be useful.',
-      'An army, on the Elite road, broken with me present, in one run and without a soul lost. That is my verdict on myself. It is unbending. Obviously.',
-    ],
   },
 };

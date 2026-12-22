@@ -118,3 +118,10 @@ describe('FIRST-WIN: the fight after the first win', () => {
     assert.equal(at(false), 'campBattle');
   });
 });
+
+describe('FIRST-WIN: a hero\'s sheet', () => {
+  it('a trait\'s row there is not dressed as the deploy row\'s chip, which keeps to one line and cut its perk short', () => {
+    assert.match(readFileSync('src/heroLive.ts', 'utf8'), /'Trait' \? ' fhlTrait' : ''/);
+    assert.match(readFileSync('src/fightHud.css', 'utf8'), /\.fhlMove\.fhlTrait b \{/);
+  });
+});

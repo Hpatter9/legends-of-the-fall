@@ -69,3 +69,19 @@ Rookery raised and four ravens sent; the camp's line, the glowing camp and the p
 first try, four of ten lives spent, the two strongest heroes at level 10. That day's boss was the Boar King, so the Daily was not pointed
 to; the Daily's day was looked at with the page's clock a day on (the Grove Spearlord), its line, glow and mark, but not walked to a win.
 The camp was looked at at 360, 393 and 412 px wide. Samples: `docs/samples/first-win/`.
+
+## After a lost Daily
+
+"How to come back stronger" used to speak of the player's own heroes, their talents, ravens and party, none of which fights a Daily. A
+lost Daily has pointers of its own now (`dailyTips` in `src/sim/comeback.ts`): the runes left lying in the bag, if any (else the king's
+Decree); hiring, merging and placing the day's heroes; that another try today is practice with no reward, and which day soon is a kinder
+one (`kinderDay`); and that the player's own heroes grow in the army the camp points to, with a button there. The line over them says the
+boss of the day "still stands" when it was reached (it said "was not reached" even then).
+
+## A Daily won by touch
+
+The same new save on 25 December (The Wild Hunt, the least kind of the seven), at 360x780: won, the boss down on wave 10 with all ten
+lives spent. Won, but by little: a newcomer's hands set no rune and merged late.
+
+Found on the way: a hero's sheet on the deploy screen cut a trait's words off at its right edge. The row wore the class `trait`, which is
+the deploy row's chip (one line, a frame); it has a name of its own now (`fhlTrait`).
