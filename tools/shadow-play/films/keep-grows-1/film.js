@@ -1,7 +1,7 @@
 // KEEP-GROWS-1: the turreted keep. A spring morning: a crane, ladders, and the new stones let down one by one until the old tower is a keep.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, nearRaw, glow, hideBehindMid, img, tex, camAll, toScreen, poly, ember, lock, tree, ground } from '/kit/engine.js';
-import { LAMP, KX, KY, box, keep, windows, hill, hillY, men, pennant, dust, NAMES, birds } from './cast.js';
+import { LAMP, KX, KY, box, keep, windows, rim, hill, hillY, men, pennant, dust, NAMES, birds } from './cast.js';
 
 const LAY = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) LAY.push([c, r, 1.5 + 0.21 * r + 0.05 * ((c * 5 + r * 3) % 6)]);
 function build(t, G, A) {
@@ -16,7 +16,7 @@ function build(t, G, A) {
   const lad = inn(seg(t, 3.8, 4.3)); for (const [lx, lh, r] of [[214, 300, 0.12], [512, 250, -0.1]]) { mid.save(); mid.translate(lx, hillY(lx) + 6); mid.rotate(r + (r > 0 ? -1.5 : 1.5) * lad); mid.fillRect(-13, -lh, 5, lh); mid.fillRect(8, -lh, 5, lh); for (let i = 1; i < lh / 24; i++) mid.fillRect(-13, -i * 24, 26, 4); mid.restore(); }
   hill(mid); for (let i = 0; i < 60; i++) { const gx = -40 + i * 13.5; lock(mid, gx, hillY(gx) + 5, -PI / 2 + 0.4 * (rnd(i) - 0.5), 14 + 18 * rnd(i + 3), 6, 0.4, t, i, 1); }
   men(t, [[60, 34, 0.42, 0], [150, 0, 0.44, 1], [690, -38, 0.42, 2], [590, 0, 0.44, 3]], seg(t, 4.1, 4.4));
-  const fl = out(seg(t, 4.05, 4.6)); hideBehindMid(); windows(1, (i) => seg(t, 3.6 + 0.12 * i, 3.9 + 0.12 * i), t); pennant(mid, x + w * 0.42, y + h * 0.1, 70, 150 * 1, t, fl); dust(t, 1.6); dust(t, 2.6, 20); for (const [c, r, t0] of LAY) if (r === 8) light(glow, x + (c + 0.5) * w / 6, y + 20, 26, [1, 0.9, 0.7], 0.35 * jolt(t, t0 + 0.3, 1, 7), 1);
+  const fl = out(seg(t, 4.05, 4.6)); hideBehindMid(); { const old = 1 - seg(t, 1.6, 2.6); windows(0, () => old, t); rim(0, 0.75 * old, 9, 8); rim(1, 0.6 * seg(t, 3.6, 4.4), 9, 8); } windows(1, (i) => seg(t, 3.6 + 0.12 * i, 3.9 + 0.12 * i), t); pennant(mid, x + w * 0.42, y + h * 0.1, 70, 150 * 1, t, fl); dust(t, 1.6); dust(t, 2.6, 20); for (const [c, r, t0] of LAY) if (r === 8) light(glow, x + (c + 0.5) * w / 6, y + 20, 26, [1, 0.9, 0.7], 0.35 * jolt(t, t0 + 0.3, 1, 7), 1);
   // (blossom, near)
   nearRaw.fillStyle = '#000'; for (const [sx, sd] of [[-30, 1], [760, -1]]) { tree(nearRaw, sx, 1420, 520, 46, 3 + sx, t, 0.3, sd); } return 8;
 }
