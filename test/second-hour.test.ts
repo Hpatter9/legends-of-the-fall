@@ -47,6 +47,8 @@ describe('SECOND-HOUR: the camp\'s one call', () => {
     m.castle.treasury = 1;
     m.crowns = 1000;
     assert.match(campCall(m)!.line, /^Raise the (Barracks|Stable|Library) · 60 crowns$/);
+    const all = { ...m.castle, treasury: 1, barracks: 1, stable: 1, library: 1 };
+    assert.equal(campCall({ ...m, castle: all, crowns: 99999 }), null, 'every building raised: no call for a higher level');
     m.stash = [{ army: 'orcs', at: 3, tier: 0, seed: 1 }] as typeof m.stash;
     assert.deepEqual(campCall(m), { kind: 'chests', line: 'A chest waits. Open it' });
     m.stash.push({ ...m.stash[0], seed: 2 });
