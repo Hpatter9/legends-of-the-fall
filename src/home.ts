@@ -1812,7 +1812,6 @@ export class Home {
     $('hmSub').hidden = true;
     // (CLOSE-SCREENS: the armies, codex or achievements page left is emptied (a codex entry's sheet with it))
     $('hmSubBody').replaceChildren();
-    $('hmSub').querySelector('.cxOverlay')?.remove();
     this.hooks.onScene?.();
   }
 }

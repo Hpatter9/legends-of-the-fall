@@ -12,11 +12,12 @@ import { armyById } from './sim/armies';
 import { boonsFoundOf, ROAD_BOON_IDS, ROAD_BOONS } from './sim/roadBoons';
 import { boonRows } from './codexBoons';
 import { openRelicCard } from './relicCard';
+import { menuFoot, ornateMenu } from './ornateMenu';
 import { iconImg, relicIcon } from './render/items';
 import { codexWaiting, COLLECTIONS, ladderOf, COLLECTION_NAMES, crownsClaimed, crownsTotal, crownsWaiting, shownEntries, gotOf, heroKnown, isMet, killsOf, milestoneClaimed, milestoneReached, milestonesOf, progressLine, stonesClaimed, stonesTotal, stonesWaiting, tipsOf, totalOf, whereMet, armiesOfEntry, type Collection, type FoeEntry } from './sim/codex';
 import { FOE_LORE, HERO_STORY } from './sim/codexLore';
 import { ALL_HEROES, UNITS } from './sim/units';
-import { heroName } from './sim/heroNames';
+import { heroName, heroTitle } from './sim/heroNames';
 import { titleLine } from './heroTitleView';
 import { lockInfo } from './sim/contentHeroes';
 import { comboHint, isSecret, SECRET_NAME } from './sim/secretHeroes';
@@ -153,18 +154,14 @@ function weakBlock(box: HTMLElement, m: Meta, id: string | undefined): void {
 }
 
 /** The detail sheet over the page. Returns the function that closes it. */
-function openFoe(root: HTMLElement, m: Meta, e: FoeEntry): void {
+function openFoe(m: Meta, e: FoeEntry): void {
   const def = UNITS[e.defs[0]];
   const met = isMet(m, e);
-  const { box, close } = sheet(root);
+  const { box, head, words } = sheet(met ? e.name : '???', met ? `${CLASS_LABEL[e.class]}${e.epithet ? ` · ${e.epithet}` : ''} · ${def.role}` : 'not yet met');
   const { pic, stop } = livePicture(def.sheet, !met);
   closers.push(stop);
-  const head = el('div', 'hhead');
-  const title = el('div');
-  title.append(el('h3', '', met ? e.name : '???'), el('em', '', met ? `${CLASS_LABEL[e.class]}${e.epithet ? ` · ${e.epithet}` : ''} · ${def.role}` : 'not yet met'));
-  if (met) title.append(el('span', 'lv', `Felled: ${killsOf(m, e)}`));
-  head.append(pic, title);
-  box.append(head);
+  if (met) words.append(el('span', 'lv', `Felled: ${killsOf(m, e)}`));
+  head.insertBefore(pic, words);
   if (!met) {
     box.append(el('p', 'cxLore', 'A shape in the dark. Meet it in battle and it is yours to read.'));
   } else {
@@ -182,34 +179,28 @@ function openFoe(root: HTMLElement, m: Meta, e: FoeEntry): void {
     const lines = armiesOfEntry(e).map((id) => `${armyById(id)?.name ?? id}: ${codexLine(id) ?? ''}`).filter((l) => !l.endsWith(': '));
     if (lines.length) section(box, 'Its army’s weaknesses', lines);
   }
-  box.append(closeButton(close));
 }
 
-function openHero(root: HTMLElement, m: Meta, kind: string): void {
+function openHero(m: Meta, kind: string): void {
   // (SECRET-HEROES: a secret hero's page is the dark figure, "???" and its vague hint, nothing more)
   if (isSecret(m, kind)) {
-    const { box, close } = sheet(root);
-    const head = el('div', 'hhead');
+    const { box, head, words } = sheet(SECRET_NAME, 'a secret, for now');
     const pic = el('div', 'cxPic');
     pic.append(secretFigure(96));
-    const title = el('div');
-    title.append(el('h3', '', SECRET_NAME), el('em', '', 'a secret, for now'));
-    head.append(pic, title);
-    box.append(head, iconEl('p', 'cxLore locked', `🔒 ${lockInfo(m, kind)!.line}.`), closeButton(close));
+    head.insertBefore(pic, words);
+    box.append(iconEl('p', 'cxLore locked', `🔒 ${lockInfo(m, kind)!.line}.`));
     return;
   }
   const def = UNITS[kind];
   const known = heroKnown(m, kind);
-  const { box, close } = sheet(root);
+  const { box, head, words } = sheet(heroTitle(kind), `${def.name} · ${CLASS_NAMES[CLASS_OF[kind]]} · ${def.role}`);
   const { pic, stop } = livePicture(def.sheet, !known);
   closers.push(stop);
-  const head = el('div', 'hhead');
-  const title = el('div');
-  title.append(titleLine(kind, 'h3', '', true), el('em', '', `${def.name} · ${CLASS_NAMES[CLASS_OF[kind]]} · ${def.role}`));
+  // (the title's own spans: the name, and its epithet on a line under it)
+  words.querySelector('.omTitle')!.replaceWith(titleLine(kind, 'h2', 'omTitle', true));
   const marks = traitsOf(kind).map((t) => TRAITS[t].name).join(' · ');
-  if (marks) title.append(el('span', 'lv', marks));
-  head.append(pic, title);
-  box.append(head);
+  if (marks) words.append(el('span', 'lv', marks));
+  head.insertBefore(pic, words);
   if (!known) {
     box.append(iconEl('p', 'cxLore locked', `🔒 Their story is locked. ${lockInfo(m, kind)!.line}.`));
   } else {
@@ -219,7 +210,6 @@ function openHero(root: HTMLElement, m: Meta, kind: string): void {
     const mine = COMBOS.filter((c) => c.heroes.includes(kind));
     if (mine.length) section(box, `${COMBO_NAME} (five heroes together)`, mine.map((c) => (comboSeen(m, c.id) ? `${c.name}: ${c.heroes.map((k) => UNITS[k].name).join(', ')}` : `${c.name}: not yet seen`)));
   }
-  box.append(closeButton(close));
 }
 
 /** The open sheet's animation timers (stopped when it closes or the page is redrawn). */
@@ -229,35 +219,39 @@ const stopAll = () => {
   closers = [];
 };
 
-function sheet(root: HTMLElement): { box: HTMLElement; close: () => void } {
-  stopAll();
-  root.querySelector('.cxOverlay')?.remove();
-  const over = el('div', 'cxOverlay');
-  const box = el('div', 'hsheet cxSheet');
-  over.append(box);
-  const close = () => {
-    stopAll();
-    over.remove();
-  };
-  over.addEventListener('click', (ev) => ev.target === over && close());
-  root.append(over);
-  return { box, close };
-}
+/** The entry sheet's id (one at a time; a standard ornate menu, `ornateMenu.ts`). */
+const SHEET_ID = 'cxSheet';
 
-const closeButton = (close: () => void): HTMLButtonElement => {
-  const b = el('button', 'primary', 'Close');
-  b.addEventListener('click', close);
-  return b;
-};
+/** Take the open entry sheet away (the page is drawn again or left). */
+const dropSheet = (): void => void document.getElementById(SHEET_ID)?.dispatchEvent(new Event('omclose'));
+
+/** An entry's sheet, a standard ornate menu: the name is its title, the line under the name its sub, and "Close" its foot. `words` is
+ *  the header's column of words beside the picture (the caller puts the picture before it); `box` is the body's column. */
+function sheet(title: string, sub: string): { box: HTMLElement; head: HTMLElement; words: HTMLElement; close: () => void } {
+  stopAll();
+  const menu = ornateMenu({ id: SHEET_ID, title, sub, asked: true, onClose: stopAll });
+  menu.card.classList.add('cxSheet');
+  const head = menu.card.querySelector<HTMLElement>('.omHead')!;
+  // (the picture stands beside the name, as it did: the title and its line in a column of their own)
+  const words = el('div', 'cxWords');
+  words.append(head.querySelector('.omTitle')!, head.querySelector('.omSub')!);
+  head.insertBefore(words, head.querySelector('.omRule'));
+  const box = el('div', 'cxEntry');
+  menu.body.append(box);
+  menuFoot(menu, { back: { word: 'close' } });
+  // (a tap on the veil closes it, as before)
+  menu.root.addEventListener('click', (ev) => ev.target === menu.root && menu.close());
+  return { box, head, words, close: menu.close };
+}
 
 /**
  * The Codex page: the progress with its milestone rewards, the two tabs, and the grid. `claim` is called with a milestone's id when
- * its Claim is tapped (the home screen pays, saves, and draws the page again). `root` is the sub-page's box (the sheet opens over it).
+ * its Claim is tapped (the home screen pays, saves, and draws the page again). `root` is the sub-page's box (an entry's sheet is a standard menu over the page).
  * The third tab lists the cinematics (seen ones can be watched again with `watch`).
  */
-export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => void, root: HTMLElement = body.parentElement ?? body, watch?: (sceneId: string) => void): void {
+export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => void, _root: HTMLElement = body.parentElement ?? body, watch?: (sceneId: string) => void): void {
   stopAll();
-  root.querySelector('.cxOverlay')?.remove();
+  dropSheet();
   const head = el('div', 'cxHead');
   // (LOOSE-ENDS: each collection's reward ladder stands under its own tab's entries, not over every tab: `ladderOf`)
   const ladders = new Map<Collection, HTMLElement>();
@@ -399,7 +393,7 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
           }
         }
         c.classList.add(e.class);
-        c.addEventListener('click', () => openFoe(root, m, e));
+        c.addEventListener('click', () => openFoe(m, e));
         grid.append(c);
       }
     } else {
@@ -409,14 +403,14 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
         if (isSecret(m, k)) {
           const c = el('button', 'cxCard secret');
           c.append(secretFigure(52), el('b', '', SECRET_NAME), el('small', '', 'a secret'));
-          c.addEventListener('click', () => openHero(root, m, k));
+          c.addEventListener('click', () => openHero(m, k));
           grid.append(c);
           continue;
         }
         // (a hero met goes by its own name, its class under it)
         const c = card(def.sheet, 1, known ? heroName(k) : def.name, known ? def.name : 'locked', true);
         if (!known) c.classList.add('dark');
-        c.addEventListener('click', () => openHero(root, m, k));
+        c.addEventListener('click', () => openHero(m, k));
         grid.append(c);
       }
     }
@@ -441,4 +435,7 @@ export function drawCodex(body: HTMLElement, m: Meta, claim: (id: string) => voi
 }
 
 /** Close any open sheet's timers (the page was left). */
-export const stopCodex = stopAll;
+export const stopCodex = (): void => {
+  stopAll();
+  dropSheet();
+};
