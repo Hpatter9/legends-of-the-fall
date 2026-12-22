@@ -35,7 +35,7 @@ def mix(video, out):
     for at, f, vol in CUES:
         cmd += ['-i', os.path.join(ROOT, 'src/sfx/cues', f + '.opus')]; ms = round(at * 1000)
         filters.append(f'[{n}:a]aformat=channel_layouts=stereo,volume={vol},adelay={ms}|{ms}[a{n}]'); labels.append(f'[a{n}]'); n += 1
-    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={END},atrim=0:{END},volume={os.environ.get('GAIN', '0.8')},afade=t=out:st={END - 1.2}:d=1.2,alimiter=limit=0.7[a]")
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={END},atrim=0:{END},volume={os.environ.get('GAIN', '0.476')},afade=t=out:st={END - 1.2}:d=1.2,alimiter=limit=0.7[a]")
     subprocess.check_call(cmd + ['-filter_complex', ';'.join(filters), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', '-shortest', out])
 
 

@@ -25,3 +25,26 @@ Drawn for it: her head in profile and her hand (her painting looks half towards 
 
 ## How much the next film would reuse
 
+**Reused in this one as it stood:** the intro's puppet joints, frame stepper and contact sheet (about a fifth of the code). The look was
+written afresh, because it had to be its own.
+
+**For the next film, about 60% of the code is ready** (counted by size): the joints, stepper and sheets; the three shaders (glass, air and
+page), whose colours, panes, frost, snow and northern light are settings; ice, shards, trees, sparks, breath, handwriting, captions; the
+hand and hair of a close profile; the cutting of paintings and the mixing of sound. **New each time:** the story and its staging, the poses,
+each new figure's joints (some minutes a painting), a drawn profile for whoever is seen close, the cue list, and something of its own in
+the look.
+
+**Time:** about 30 minutes from the brief to this film, 9 of them the full render (four cores, software graphics). A film in a look that
+already exists should take 20 to 30 minutes too, more if the staging needs a second round.
+
+**Size, before planning some 40:** this one is 5.7 MB. Her present scenes are drawn by the game and carry no video, so films in place of
+such scenes add to the download: 40 at this size would be about 230 MB. Shorter films at a lower rate, or fetching them when due as the
+rulers' endings are, would hold it down. (Films that replace films already in `src/films/`, 1.2 to 5.6 MB each, change it far less.)
+
+## Still weak
+
+- The sound has been measured (-23 LUFS), never heard.
+- In the wood and at the end she is small and her lower half is one black mass: the head and the raised arm act, the skirt only sways.
+- The satyrs are hard to make out once the ice has them.
+- The Reader stands still for about a second and a half between planting his spear and the covers moving.
+- Her notes on the trees run off the trunks on to bright glass, where they are faint.
