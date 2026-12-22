@@ -145,7 +145,7 @@ test('a run that cannot lay its board is known before the page lays it, and the 
   assert.equal(runFits({ ...JSON.parse(before), mode: { kind: 'road', leg: 1.5 } } as never), false);
   // (the page: the run's board tried before it is laid for real, at the start and wherever a saved run is taken up)
   const main = readFileSync('src/main.ts', 'utf8');
-  const start = main.slice(main.indexOf('let savedRun ='), main.indexOf('this.newBattle();', main.indexOf('let savedRun =')));
+  const start = main.slice(main.indexOf('let savedRun ='), main.indexOf('this.buildBattle();', main.indexOf('let savedRun =')));
   assert.ok(start.includes('!runLays(savedRun)') && start.includes("tellUnreadable(setAside(runRaw, RUN_KEY), 'run')"));
   assert.ok(/if \(r && !r\.over && runLays\(r\)\) this\.run = r;/.test(main), 'Continue');
   for (const kind of ['quest', 'muster', 'road']) assert.ok(main.includes(`this.slotRun('${kind}')`), kind);
@@ -208,7 +208,7 @@ test('a hero of a kind the game does not have leaves a loaded run, its squad and
   assert.ok(runLays(r));
   // (the page's own net under it: the start-up's first board is tried, and a saved run that cannot be drawn is kept aside)
   const main = readFileSync('src/main.ts', 'utf8');
-  const at = main.indexOf('this.wire();\n    try {\n      this.newBattle();');
+  const at = main.indexOf("await this.ready(this.firstSheets(), 'Preparing the keep…');\n    try {\n      this.buildBattle();");
   assert.ok(at > 0, 'the first board is laid inside a try');
   const net = main.slice(at, main.indexOf('// (the game opens on the castle', at));
   assert.ok(net.includes('if (!savedRun) throw err;') && net.includes('setAside(raw, RUN_KEY)') && net.includes("tellUnreadable(kept, 'run')"));

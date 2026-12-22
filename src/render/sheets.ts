@@ -479,6 +479,7 @@ function loadSheet(id: string): Promise<void> {
       }
     }
     images.set(id, img);
+    tellLanded();
   })();
   loading.set(id, task);
   void task.finally(() => loading.delete(id)).catch(() => {});
@@ -512,12 +513,134 @@ export async function loadAwakenedSheets(kinds: readonly string[]): Promise<void
   await Promise.all([...ids].map(loadSheet));
 }
 
-/** Load the units' sheets and their rear views and transformation forms. Legacy hero imports
- * remain available as source art without allocating obsolete GPU textures. */
-export async function loadSheets(): Promise<void> {
+/* ------------------------------------------------------------ FIX-SPEED 2: only what is needed first (docs/notes/fix-speed.md) */
+
+/** Every sheet the game can draw a fighter from at its start (the units', their forms' and views from behind, the summons'): what
+ *  `loadSheets` used to wait for whole before the first screen. Now `needSheets` waits for a screen's or a run's own, and the rest
+ *  come behind (`loadBehind`). */
+export function allSheets(): string[] {
   const required = new Set([...Object.values(UNITS).flatMap(def => [def.sheet, ...(def.forms ?? [])]), ...SUMMON_SHEETS]);
   for (const id of [...required]) if (LAYOUT[id]?.rear) required.add(LAYOUT[id].rear!);
-  await Promise.all([loadRulers(), ...[...required].filter(id => URLS[id] && LAYOUT[id]).map(loadSheet)]);
+  return [...required].filter(known);
+}
+
+const known = (id: string): boolean => !!URLS[id] && !!LAYOUT[id];
+/** Every sheet and every ruler, waited for whole: the art labs' pages (each `lab.ts` under tools), which draw anything at once. */
+export async function loadSheets(): Promise<void> {
+  await Promise.all([loadRulers(), needSheets(allSheets())]);
+}
+/** The sheets named, with each one's view from behind, that the game has. */
+const withRears = (ids: Iterable<string>): string[] => {
+  const out = new Set<string>();
+  for (const id of ids) {
+    if (!known(id)) continue;
+    out.add(id);
+    const rear = LAYOUT[id].rear;
+    if (rear && known(rear)) out.add(rear);
+  }
+  return [...out];
+};
+
+/** Whether every one of these sheets (and its view from behind) is in. */
+export const sheetsIn = (ids: Iterable<string>): boolean => withRears(ids).every((id) => images.has(id));
+
+/** Those of these sheets (with their views from behind) still to come. */
+export const sheetsMissing = (ids: Iterable<string>): string[] => withRears(ids).filter((id) => !images.has(id));
+
+const pause = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
+
+/** Load these sheets (and their views from behind) and settle when all are in. A sheet that fails is asked for again, `tries` times in
+ *  all with a growing wait; if one still will not come the promise fails, and the caller says so (a run's card offers Try again).
+ *  `progress`: how many of those that were missing have landed. */
+export async function needSheets(ids: Iterable<string>, o: { tries?: number; progress?: (done: number, of: number) => void } = {}): Promise<void> {
+  const todo = sheetsMissing(ids);
+  let done = 0;
+  o.progress?.(0, todo.length);
+  await Promise.all(
+    todo.map(async (id) => {
+      for (let t = 0; ; t++) {
+        try {
+          await loadSheet(id);
+          break;
+        } catch (err) {
+          if (t + 1 >= (o.tries ?? 3)) throw err;
+          await pause(500 * 2 ** t);
+        }
+      }
+      o.progress?.(++done, todo.length);
+    }),
+  );
+}
+
+/** The sheets coming behind the game, in the order asked, a few at a time; one that fails goes to the back and the queue waits a
+ *  growing while (a line that dropped), so it is never given up and never hammers. */
+const behind: string[] = [];
+let behindRunning = 0;
+let behindFails = 0;
+let behindAtOnce = 3;
+function pumpBehind(): void {
+  while (behindRunning < behindAtOnce && behind.length) {
+    const id = behind.shift()!;
+    if (images.has(id)) continue;
+    behindRunning++;
+    loadSheet(id).then(
+      () => (behindFails = 0),
+      () => {
+        behind.push(id);
+        behindFails++;
+      },
+    ).finally(() => {
+      behindRunning--;
+      setTimeout(pumpBehind, behindFails ? Math.min(30000, 1000 * 2 ** Math.min(behindFails, 5)) : 0);
+    });
+  }
+}
+/** Queue these sheets to load behind the game (those not in or queued yet), after what is already queued, or with `first` before it. */
+export function loadBehind(ids: Iterable<string>, first = false): void {
+  const fresh = withRears(ids).filter((id) => !images.has(id) && (first || !behind.includes(id)));
+  if (first) {
+    for (const id of fresh) { const i = behind.indexOf(id); if (i >= 0) behind.splice(i, 1); }
+    behind.unshift(...fresh);
+  } else behind.push(...fresh);
+  pumpBehind();
+}
+/** How many sheets load behind at once: three while the player is in the menus, none while a fight or a draw is under way (a sheet landing
+ *  mid-fight cost it a frame or two; the run's own set is in before its fight, and what a screen asks for by itself still comes). */
+export function behindPace(busy: boolean): void {
+  behindAtOnce = busy ? 0 : 3;
+  pumpBehind();
+}
+/** How many sheets are still to come behind. */
+export const behindLeft = (): number => behind.length + behindRunning;
+
+/** A sheet has landed: the screens that drew a place for it fill it in. One call a frame however many landed in it. */
+const landers = new Set<() => void>();
+let landing = false;
+function tellLanded(): void {
+  if (landing || !landers.size) return;
+  landing = true;
+  setTimeout(() => {
+    landing = false;
+    for (const f of [...landers]) {
+      try {
+        f();
+      } catch {
+        /* one screen's redraw must not stop the others' */
+      }
+    }
+  }, 60);
+}
+/** Be told when sheets land (a screen that draws heroes or foes not all in yet); returns the way to stop being told. */
+export function onSheets(f: () => void): () => void {
+  landers.add(f);
+  return () => void landers.delete(f);
+}
+
+/** A canvas waiting on its sheet: asked for now (ahead of the queue), and painted when it is in. */
+function fillWhenIn(sheet: string, paint: () => void): void {
+  if (!known(sheet)) return;
+  loadBehind([sheet], true);
+  void loadSheet(sheet).then(paint, () => undefined);
 }
 
 /** Load only these sheets (the Assault's bench page, `assaultBench.ts`, which draws a handful of kinds). */
@@ -526,7 +649,21 @@ export async function loadSomeSheets(ids: readonly string[]): Promise<void> {
 }
 
 /** An animation's frames (idle when the sheet has no such row). */
-export const framesOf = (sheet: string, anim: Anim): Texture[] => frames.get(`${sheet}:${anim}`) ?? frames.get(`${sheet}:idle`)!;
+// (FIX-SPEED 2: a sheet not in yet gives one empty frame and is asked for, ahead of the queue; the sprite reads its frames afresh each
+//  frame, so it shows the moment the sheet lands. A fight is never built before its set is in (`Game.newBattle`): this is the belt that
+//  keeps a fault out of the board's loop should one ever be.)
+const NONE: Texture[] = [Texture.EMPTY];
+/** How often a sheet's frames were asked for before it was in, and the last such sheet. */
+export const sheetMisses = { n: 0, last: '' };
+export const framesOf = (sheet: string, anim: Anim): Texture[] => {
+  const got = frames.get(`${sheet}:${anim}`) ?? frames.get(`${sheet}:idle`);
+  if (got) return got;
+  if (known(sheet)) loadBehind([sheet], true);
+  // (counted, for the soak: a fight that asked for a sheet not in is a fault of the gate, `tools/fix-speed/soak.mjs`)
+  sheetMisses.n++;
+  sheetMisses.last = sheet;
+  return NONE;
+};
 /** Estimate the upper figure's horizontal centre without the outer weapon tips. */
 function attackCentre(g: CanvasRenderingContext2D, width: number, height: number): number {
   const margin = Math.floor(width / 8);
@@ -605,9 +742,15 @@ export const figureShare = (sheet: string): number => (LAYOUT[sheet] ? LAYOUT[sh
 export function portrait(sheet: string, size: number, grade = 1): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = size;
+  paintPortrait(c, sheet, size, grade);
+  // (FIX-SPEED 2: a sheet not in yet: the canvas keeps its size, empty, and is painted when the sheet lands)
+  if (!images.has(sheet)) fillWhenIn(sheet, () => paintPortrait(c, sheet, size, grade));
+  return c;
+}
+function paintPortrait(c: HTMLCanvasElement, sheet: string, size: number, grade: number): void {
   const img = images.get(sheet);
   const l = LAYOUT[sheet];
-  if (!img) return c;
+  if (!img) return;
   const g = c.getContext('2d', SOFT)!;
   g.imageSmoothingEnabled = false;
   const idle = l.rows.indexOf('idle');
@@ -631,7 +774,7 @@ export function portrait(sheet: string, size: number, grade = 1): HTMLCanvasElem
     g.fillStyle = grade > 3 ? 'rgba(176, 106, 255, 0.2)' : grade > 2 ? 'rgba(255, 200, 70, 0.16)' : 'rgba(210, 225, 255, 0.1)';
     g.fillRect(0, 0, size, size);
   }
-  return c;
+  g.globalCompositeOperation = 'source-over';
 }
 
 /** SUMMON-SMOOTH: resolves once a sheet's picture is decoded, off the page's own thread, so the first drawing from it does not stop
@@ -639,6 +782,11 @@ export function portrait(sheet: string, size: number, grade = 1): HTMLCanvasElem
  *  a slow phone's main thread in one frame). Resolves at once for a sheet that is not loaded or a browser that cannot be asked, and
  *  after `most` ms whatever happens, so nothing ever waits on it for long. */
 export function sheetDecoded(sheet: string, most = 1200): Promise<void> {
+  // (FIX-SPEED 2: a sheet not in yet is fetched first, ahead of the queue; `loadSheet` decodes it)
+  if (!images.has(sheet) && known(sheet)) {
+    loadBehind([sheet], true);
+    return Promise.race([loadSheet(sheet).then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, Math.max(most, 8000)))]);
+  }
   const img = images.get(sheet);
   if (!img || typeof img.decode !== 'function') return Promise.resolve();
   return Promise.race([img.decode().then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, most))]);
@@ -709,10 +857,16 @@ export const idleBox = (sheet: string): { x: number; y: number; w: number; h: nu
  * scale that fits `maxW` x `maxH` CSS pixels (at least once over), mirrored with `mirror`. For the boss card. */
 export function wholeFigure(sheet: string, maxW: number, maxH: number, mirror = false): HTMLCanvasElement {
   const c = document.createElement('canvas');
+  paintWhole(c, sheet, maxW, maxH, mirror);
+  // (FIX-SPEED 2: a sheet not in yet: painted when it lands)
+  if (!images.has(sheet)) fillWhenIn(sheet, () => paintWhole(c, sheet, maxW, maxH, mirror));
+  return c;
+}
+function paintWhole(c: HTMLCanvasElement, sheet: string, maxW: number, maxH: number, mirror: boolean): void {
   const l = LAYOUT[sheet];
   const img = images.get(sheet);
   const box = idleBounds(sheet);
-  if (!img || !l || !box) return c;
+  if (!img || !l || !box) return;
   // (a pixel of room on each side, so the drop shadow's edge is not cut either)
   c.width = box.w + 2;
   c.height = box.h + 2;
@@ -723,14 +877,12 @@ export function wholeFigure(sheet: string, maxW: number, maxH: number, mirror = 
   const n = Math.max(1, Math.min(Math.floor(maxW / c.width), Math.floor(maxH / c.height)));
   c.style.width = `${c.width * n}px`;
   c.style.height = `${c.height * n}px`;
-  return c;
 }
 
 /** A live sprite on a plain canvas for the menus: the idle frames of a sheet, shown one at a time by `tick`. With `whole` the sheet is drawn at that whole-number scale (crisp), else so the figure is `figurePx` tall. */
 export function sprite(sheet: string, figurePx: number, whole?: number): { canvas: HTMLCanvasElement; tick(n: number): void; faceRight: boolean } {
   const c = document.createElement('canvas');
   const l = LAYOUT[sheet];
-  const img = images.get(sheet);
   c.width = l.w;
   c.height = l.h;
   // (scaled so the figure itself is `figurePx` tall)
@@ -743,6 +895,8 @@ export function sprite(sheet: string, figurePx: number, whole?: number): { canva
   const count = l.counts.idle ?? 1;
   // (CALM-IDLES: the n-th step of the idle, at the cast's one tempo: a restless idle on its steady frames, breathing about its feet)
   const tick = (n: number) => {
+    // (FIX-SPEED 2: read afresh each step, so a sheet that lands after the sprite was made is drawn from then on)
+    const img = images.get(sheet);
     if (!img) return;
     const ms = n * IDLE_MS;
     const f = idleFrameAt(sheet, count, ms, sheet, false);
@@ -753,5 +907,6 @@ export function sprite(sheet: string, figurePx: number, whole?: number): { canva
     g.setTransform(1, 0, 0, 1, 0, 0);
   };
   tick(0);
+  if (!images.has(sheet)) fillWhenIn(sheet, () => tick(0));
   return { canvas: c, tick, faceRight: l.facesRight !== false };
 }

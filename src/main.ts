@@ -248,7 +248,12 @@ import { TIRE_WORDS } from './sim/foesTire';
 import { lostToTime, reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
-import { framesOf, hasSheet, loadAwakenedSheets, loadSheets, portrait, redressDuchess, sheetInfo, wholeFigure } from './render/sheets';
+import { allSheets, sheetMisses, behindLeft, behindPace, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
+import { fightSheets, heroSheets } from './render/fightSheetRules';
+import { loadRuler } from './render/rulerArt';
+import { RULERS } from './rulerRules';
+import { STARTER_HEROES } from './sim/starter';
+import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
 import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
@@ -591,10 +596,28 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
-    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
-    if (fresh) warmIntro();
-    const title = fresh ? fontsIn.then(() => titleBeat()) : null;
-    await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
+    // (INTRO-SHADOW: the intro is fetched while the title is read, so it is in by Begin on all but the slowest connection)
+    // (FIX-SPEED 2: and first: on a new player's line the film comes before the fight's pictures, which it needs none of, and they come
+    //  while it plays; together, a player who had read the title waited ten seconds more on a 20 Mbps line. They start once the film is in
+    //  or cannot be had, at Begin whatever the film does, or after eight seconds)
+    let begun: () => void = () => undefined;
+    const begin = new Promise<void>((ok) => (begun = ok));
+    const filmIn = fresh ? Promise.race([warmIntro(), begin, new Promise((ok) => setTimeout(ok, 8000))]) : Promise.resolve();
+    // (FIX-SPEED 2, docs/notes/fix-speed.md: the fighters' sheets are no longer all waited for here: the worn ruler's alone, and below,
+    //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
+    const art = filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()]));
+    // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one.
+    //  The pictures have two seconds to be done first: on a fast line, or with no connection, all their work would land on the film's first
+    //  moments, and the film was given up as one that will not start)
+    const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
+    const film = async (): Promise<void> => {
+      begun();
+      if (!intro) return;
+      await Promise.race([art, new Promise((ok) => setTimeout(ok, 2000))]);
+      await playStory(intro);
+    };
+    const title = fresh ? fontsIn.then(() => titleBeat()).then(film) : null;
+    await Promise.all([art, fontsIn]);
     if (title) await title;
     this.world.sortableChildren = true;
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
@@ -635,7 +658,7 @@ class Game {
     await tellStorage();
     // (DUCHESS-TAPS: a tap on her by the panel counts on this meta)
     this.goat.metaOf = () => this.meta;
-    await loadAwakenedSheets(Object.keys(this.meta.awakened ?? {}));
+    // (FIX-SPEED 2: the awakened heroes' sheets come with the first screens' set and behind it, not all before the first screen)
     // (PAUSE-TIPS: a save's first load with the tutorials marks what it already has open as seen, so a veteran is not flooded)
     settleTutorials(this.meta);
     // (LONG-ROAD 3: a page's advice waits for a hero's reveal, for a notice owed or up (QUIET-NOTICES: a relic's reveal among them) and for
@@ -660,13 +683,13 @@ class Game {
         setSetting('ruler', 'iron_stag');
       } else {
         // (FIRST-HOUR-2: the game's name and a line of its story come first)
+        // (a save that is there but has no king yet has them here; a new player has just had both, above)
         if (!title) await titleBeat();
-        // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound); once a save, never again)
-        const intro = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
-        if (intro) {
-          markFilm(this.meta, intro.name);
+        const film = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
+        if (film) {
+          markFilm(this.meta, film.name);
           saveMeta(this.meta);
-          await playStory(intro);
+          if (!title) await playStory(film);
         }
         await pickKing(this.meta);
       }
@@ -681,7 +704,11 @@ class Game {
       // will make later)
       if (!seed) await this.playDue({ kind: 'starter' }, { party: [...(SCENES.opening.trio ?? [])] });
       if (seed) pickStarter(this.meta, 0);
-      else await chooseStarter(this.meta);
+      else {
+        // (FIX-SPEED 2: the packs' heroes are in before they are offered)
+        await this.ready(STARTER_HEROES.flatMap((k) => heroSheets(k, 0)), 'Preparing the keep…');
+        await chooseStarter(this.meta);
+      }
       if (firstSession) markSeen(this.meta, `intro:${ARMIES[0].id}`);
       saveMeta(this.meta);
     }
@@ -971,8 +998,11 @@ class Game {
     fit();
     onSettings(fit);
     this.wire();
+    // (FIX-SPEED 2: what the first screens draw is in before the board behind the camp is built: the run's own set, the party, and the
+    //  camp's foes below)
+    await this.ready(this.firstSheets(), 'Preparing the keep…');
     try {
-      this.newBattle();
+      this.buildBattle();
     } catch (err) {
       // (FIX-SAVES: the loaded run's board could not be drawn (`runLays` tries the fight's rules; this is the picture). The game does not
       // stop at its loading screen for it: the run is a damaged one, kept aside, and the board behind the camp is a fresh run's)
@@ -983,7 +1013,8 @@ class Game {
       this.run = armyRun((Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
       this.syncPool();
       this.placed.clear();
-      this.newBattle();
+      await this.ready(this.runSheets(), 'Preparing the keep…');
+      this.buildBattle();
       void tellUnreadable(kept, 'run');
     }
     // (the game opens on the castle, unless a seed is given in the address)
@@ -1167,8 +1198,13 @@ class Game {
     sync();
     // (the camp's pictures are in before the loading screen goes, so the first look at the home screen is never an empty field; a slow load gives up after a moment)
     if (this.home.isOpen) await Promise.race([campArtReady().then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))), new Promise((ok) => setTimeout(ok, 2500))]).catch(() => undefined);
-    $('loading').remove();
+    this.loadCard = $('loading');
+    this.loadCard.remove();
+    this.booted = true;
+    gameIsUp();
+    this.loadRest();
     toolHook('__game', this);
+    toolHook('__sheets', () => ({ misses: sheetMisses.n, last: sheetMisses.last, behind: behindLeft(), readying: !!this.readying }));
     toolHook('__screens', openScreens);
     // (PHONE-BACK: the phone's Back and Escape close the topmost thing open, else go to the Battle tab, else open the place's own leave or
     // pause control; they never leave the game, `phoneBack.ts`)
@@ -1232,7 +1268,127 @@ class Game {
   }
 
   /** A fresh fight for the run's stage, with the squad back where it stood (or on the first free tiles). */
+  /* ------------------------------------------------------------ FIX-SPEED 2: a run's pictures before its fight (docs/notes/fix-speed.md) */
+
+  /** The loading card, kept once the game is up: it is shown again while a run's pictures come in. */
+  private loadCard: HTMLElement | null = null;
+  private booted = false;
+  /** The run whose board waits on its pictures now, if any (a newer ask takes its place). */
+  private readying: Run | null = null;
+
+  /** A hero kind's awakening step, for the sheets it wears. */
+  private stepOf = (kind: string): number => awakenedOf(this.meta, kind);
+
+  /** Every sheet the run on the board can draw (`fightSheetRules.ts`). */
+  private runSheets(run: Run = this.run): string[] {
+    return fightSheets(run, this.stepOf);
+  }
+
+  /** What the first screens draw: the run behind the camp, the party, and the foes of the army the camp looks down on (its crew and boss). */
+  private firstSheets(): string[] {
+    const m = this.meta;
+    const camp = armyFoes(this.home.campArmy()).map((k) => UNITS[k]?.sheet).filter((x): x is string => !!x);
+    return [...new Set([...this.runSheets(), ...m.party.flatMap((k) => heroSheets(k, this.stepOf(k))), ...camp])];
+  }
+
+  /** The rest of the game's sheets, behind the game, in the order a player is likely to want them: the heroes owned, the armies open
+   *  from the newest back, then everything else; the other rulers last of all. */
+  private loadRest(): void {
+    const m = this.meta;
+    const armies = [...ARMIES.filter((a) => armyUnlocked(m, a.id)).reverse(), ...ARMIES.filter((a) => !armyUnlocked(m, a.id))];
+    loadBehind([...m.unlocked.flatMap((k) => heroSheets(k, this.stepOf(k))), ...armies.flatMap((a) => armyFoes(a).map((k) => UNITS[k]?.sheet).filter((x): x is string => !!x)), ...allSheets()]);
+    // (what is left once every sheet is in, a step at a time and never while a fight or a draw is under way: the pages that drew with
+    //  what was there drawn again, the portraits' boxes found, and the other rulers fetched one by one)
+    const after: (() => unknown)[] = [() => this.home.refresh(), () => warmPortraits(), ...RULERS.map((r) => () => loadRuler(r.id).catch(() => undefined))];
+    let stepping = false;
+    const watch = setInterval(() => {
+      const busy = this.b?.phase === 'fight' || revealing() || !$('gacha').hidden;
+      // (nothing comes behind while a fight or a draw is under way, so the game in hand has the thread to itself)
+      behindPace(busy);
+      if (behindLeft() || busy || stepping) return;
+      const next = after.shift();
+      if (!next) return clearInterval(watch);
+      stepping = true;
+      void Promise.resolve(next()).finally(() => (stepping = false));
+    }, 500);
+  }
+
+  /** Wait for these sheets, the loading card up with `line` and how far along it is while they come. A set that will not come (the line
+   *  dropped) asks: Try again, or (with `back`) Back, which settles false. True at once when they are all in. */
+  private async ready(ids: readonly string[], line: string, back?: () => void): Promise<boolean> {
+    if (sheetsIn(ids)) return true;
+    const card = this.loadCard ?? document.getElementById('loading');
+    const put = !!card && !card.isConnected;
+    const words = card?.querySelector<HTMLElement>('.ldLine');
+    const bar = card?.querySelector<HTMLElement>('.ldBar i');
+    const was = words?.textContent ?? '';
+    if (card && put) document.body.append(card);
+    if (words) words.textContent = line;
+    card?.setAttribute('aria-label', line.replace('…', ''));
+    this.sceneHold++;
+    try {
+      for (;;) {
+        try {
+          await needSheets(ids, {
+            progress: (done, of) => {
+              if (!bar || !of) return;
+              bar.style.animation = 'none';
+              bar.style.width = `${Math.round((100 * done) / of)}%`;
+            },
+          });
+          return true;
+        } catch {
+          if (!(await this.askAgain(!!back))) {
+            back?.();
+            return false;
+          }
+        }
+      }
+    } finally {
+      this.sceneHold--;
+      if (bar) {
+        bar.style.animation = '';
+        bar.style.width = '';
+      }
+      if (words) words.textContent = was;
+      if (card && put) card.remove();
+    }
+  }
+
+  /** The pictures would not come: a standard card that asks. True: try again. */
+  private askAgain(canBack: boolean): Promise<boolean> {
+    return new Promise((done) => {
+      const menu = ornateMenu({ id: 'sheetsFail', kind: 'card', eyebrow: 'The road is cut', title: 'The pictures did not arrive', label: 'The pictures did not arrive' });
+      menu.root.style.zIndex = '40';
+      menuNote(menu.body, 'The game could not fetch what this battle needs. Check your connection, then try again.');
+      const answer = (again: boolean) => {
+        menu.close();
+        done(again);
+      };
+      menuFoot(menu, { primary: { label: 'Try again', onClick: () => answer(true) }, ...(canBack ? { back: { word: 'back', onClick: () => answer(false) } } : {}) });
+    });
+  }
+
+  /** A new board for the run. FIX-SPEED 2: no fighter is made before every sheet the run can draw is in. They nearly always are (the
+   *  rest of the game's sheets come in behind the menus); if not, the loading card says "Readying the battlefield…" until they are, and
+   *  the board is built then. A set that cannot come offers Try again or Back, to the camp. */
   private newBattle(): void {
+    const run = this.run;
+    if (!this.booted || sheetsIn(this.runSheets(run))) {
+      this.readying = null;
+      return this.buildBattle();
+    }
+    this.readying = run;
+    void this.ready(this.runSheets(run), 'Readying the battlefield…', () => this.home.open()).then((ok) => {
+      // (a newer run was asked for meanwhile, or the player went back: this one is not built)
+      if (!ok || this.readying !== run || this.run !== run) return;
+      this.readying = null;
+      this.buildBattle();
+      this.refresh();
+    });
+  }
+
+  private buildBattle(): void {
     // (a fight left running behind the home screen and never finished (a new run begun from the camp) is over: its battle music
     // goes with it, so the new board has the deployment's music, not the old battle's)
     if (this.b?.phase === 'fight') endFight();
@@ -1606,6 +1762,10 @@ class Game {
 
   /** UX-FIXES: a road event's card waits until the wave result card is gone, so two cards never fight for focus. */
   private openEventWhenClear(open: () => void): void {
+    // (FIX-SPEED 2: any hero an event's card offers (a guest, a hire) is fetched ahead of the queue as the card is raised)
+    const offered = new Set<string>();
+    JSON.stringify(this.run.event ?? null, (_, v) => (typeof v === 'string' && ALL_HEROES.includes(v) ? (offered.add(v), v) : v));
+    if (offered.size) loadBehind([...offered].flatMap((k) => heroSheets(k, this.stepOf(k))), true);
     const go = () => ($('result').hidden && !document.querySelector('.rvCard, .unlock') ? open() : setTimeout(go, 300));
     go();
   }
@@ -2121,6 +2281,12 @@ class Game {
   private benchAsked: { b: Battle; n: number } | null = null;
 
   private begin(): void {
+    // (FIX-SPEED 2: a hero who joined since the board was built (a guest from the cart) has its sheets in before the fight begins; they
+    //  were asked for as the offer was made, so this rarely waits. Back leaves the player on the deploy screen)
+    if (!sheetsIn(this.runSheets())) {
+      void this.ready(this.runSheets(), 'Readying the battlefield…', () => undefined).then((ok) => ok && this.begin());
+      return;
+    }
     // (BOSS-ENTRANCE: the fight never begins under an entrance: it goes first)
     if (this.intro) this.endIntro();
     // (the Nemesis War, phase 4: a challenge waiting for its answer is answered first)
@@ -6575,6 +6741,8 @@ class Game {
       if (this.roadPay && run.mode?.kind === 'road' && run.cleared) {
         walkOn(run);
         saveStone(this.roadPay.n, run);
+        // (FIX-SPEED 2: the next stretch's army is fetched ahead of the queue)
+        loadBehind(this.runSheets(run), true);
       }
       saveMeta(this.meta);
       saveRun(run);
@@ -6954,6 +7122,11 @@ listenForTaps();
 // (POPUP-GUARD: first in line, before the ghost-click guard and the page's own listeners)
 installPopupGuard();
 installTapGuard();
+// (FIX-SPEED 2: the browser lists only the first 250 files it fetched unless told; the list is what the offline worker is handed, below)
+performance.setResourceTimingBufferSize?.(5000);
+/** FIX-SPEED 2: settles when the game is up (its first screens' pictures in, the loading card gone). */
+let gameIsUp: () => void = () => undefined;
+const gameUp = new Promise<void>((ok) => (gameIsUp = ok));
 // (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
 //  of them silent to every tap)
 setup();
@@ -6968,20 +7141,45 @@ new Game().start().catch((err) => {
   }
 });
 
+/** FIX-SPEED 2: ask again, through a worker that has just taken charge, for every file fetched before it did, a few at a time. */
+async function handOver(): Promise<void> {
+  const sw = navigator.serviceWorker;
+  await sw.ready;
+  for (let i = 0; i < 100 && !sw.controller; i++) await new Promise((ok) => setTimeout(ok, 200));
+  if (!sw.controller) return;
+  const had = [...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin)))];
+  for (let i = 0; i < had.length; i += 4) await Promise.all(had.slice(i, i + 4).map((u) => fetch(u, { cache: 'force-cache' }).then((r) => r.arrayBuffer()).catch(() => undefined)));
+}
+
 // (the app bundles every file itself, so its page skips the service worker; the web page keeps it)
 checkAppUpdate(__GAME_VERSION__);
 if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
   // (QUICK-UPDATES: said again every minute for the first half hour: a browser stops a worker's work a few minutes after the last word to
   //  it, and a first install of the whole game on a slow connection takes longer; the worker fetches only what is still missing)
-  if (browserFlags().standalone) {
-    const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
-    say();
-    let said = 0;
-    const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
-  }
+  const sayInstalled = (): void => {
+    if (browserFlags().standalone) {
+      const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+      say();
+      let said = 0;
+      const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
+    }
+  };
+  // (FIX-SPEED 2, docs/notes/fix-speed.md: on a first visit the worker's own fetching shares the line with the pictures the first screens
+  //  are waiting for. With no worker in charge yet it is registered once the game is up, or after two minutes whatever happens; a visit
+  //  that already has its worker registers at once, as before. Only the moment changes, never the worker)
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    sayInstalled();
+  } else
+    void Promise.race([gameUp, new Promise((ok) => setTimeout(ok, 120000))]).then(() => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      // (what the page fetched before the worker took charge is asked for again through it: the browser's own cache answers, and the
+      //  worker keeps each file only if its hash is the one it lists (`own`). So a tab has the first screens' files too; and an installed
+      //  game is told so only after, or its worker, which fetches afresh whatever it lacks, would fetch all of them a second time)
+      void handOver().catch(() => undefined).then(sayInstalled);
+    });
 }
 
 /** FIX-SAVES 2: where the heroes stand, for the run about to be written (the page's, set as the game starts): the tiles the player set

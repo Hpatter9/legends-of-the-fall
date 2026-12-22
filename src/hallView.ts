@@ -4,7 +4,7 @@
 
 import { heroRows, setRows, statRows, titlesOf } from './hallRules';
 import { menuFoot, menuSection, menuWell, ornateMenu } from './ornateMenu';
-import { hasSheet, portrait } from './render/sheets';
+import { hasSheet, needSheets, portrait } from './render/sheets';
 import { claimSet, hallBonus, hallLine, HALL_RANK_MAX } from './sim/hall';
 import { heroName } from './sim/heroNames';
 import type { Meta } from './sim/meta';
@@ -112,11 +112,13 @@ export function openHall(m: Meta, save: () => void, onClose?: () => void): void 
       const cell = el('div', `hallHero${r.owned ? '' : ' shut'}`);
       cell.dataset.kind = r.kind;
       const pic = el('span', 'hallPic');
-      // (a sheet not loaded yet draws a blank: nothing is kept, and the next look tries again)
-      if (hasSheet(UNITS[r.kind].sheet)) {
+      // (FIX-SPEED 2: a sheet not in yet is fetched, and its cell filled when it lands: the cell keeps its size meanwhile)
+      {
         const img = el('img');
         img.alt = '';
-        picInto(img, UNITS[r.kind].sheet);
+        const sheet = UNITS[r.kind].sheet;
+        if (hasSheet(sheet)) picInto(img, sheet);
+        else void needSheets([sheet]).then(() => picInto(img, sheet), () => undefined);
         pic.append(img);
       }
       const pips = iconEl('i', 'hallPips', r.owned ? '●'.repeat(Math.min(HALL_RANK_MAX, r.rank)) + '○'.repeat(Math.max(0, HALL_RANK_MAX - r.rank)) : '');
