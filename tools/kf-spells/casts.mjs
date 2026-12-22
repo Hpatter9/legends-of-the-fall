@@ -38,6 +38,10 @@ await page.waitForTimeout(2500);
 await page.addStyleTag({ content: '#tip, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, #coachCard, .toast { display: none !important; }' });
 await page.evaluate(() => {
   const g = window.__game;
+  // (the page starts a stopped picture's loop again by itself: held here, or the fight would run by the real clock as well)
+  g.watchLoop = () => {};
+  const go = g.app.ticker.start.bind(g.app.ticker);
+  g.app.ticker.start = () => { if (!window.__held) go(); };
   window.__step = (ms) => {
     for (let t = 0; t < ms; t += 16) g.frame(16, 16);
     g.app.render();
@@ -48,6 +52,7 @@ for (const id of only.length ? only : ALL) {
   try {
     await page.evaluate((party) => {
       const g = window.__game;
+      window.__held = false;
       g.app.ticker.start();
       const r = JSON.parse(JSON.stringify(g.run));
       Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'beasts' }, stage: 3, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
@@ -64,6 +69,7 @@ for (const id of only.length ? only : ALL) {
     const at = await page.evaluate(([id, put]) => {
       const g = window.__game;
       const b = g.b;
+      window.__held = true;
       g.app.ticker.stop();
       const foes = b.units.filter((x) => x.alive && x.side === 'foe');
       const heroes = b.units.filter((x) => x.alive && x.side === 'hero' && x.id !== 0);

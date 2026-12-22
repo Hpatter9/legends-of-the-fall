@@ -56,7 +56,7 @@ export function royalFrames(id: Royal): readonly Texture[] {
 export const royalReady = (id: Royal): boolean => royalFrames(id).length > 0;
 
 /** Where a picture stands, and the layers it is drawn on: `under` whole for its whole life, `over` as thinly as a fighter's body allows after its
- *  first flash (`overBody`), or whole where its middle is clear (`front`). */
+ *  first flash (`overBody`; more of it where its middle is clear, `front`). */
 export interface RoyalPlace {
   x: number;
   y: number;
@@ -124,7 +124,7 @@ export function royalPiece(id: Royal, at: RoyalPlace, o: RoyalPiece): Item {
         if (a.destroyed) continue;
         const inside = !over && at.host && a.parent === at.host.underLayer();
         const s = inside ? 1 / (at.host!.root.scale.x || 1) : 1;
-        const thin = over && !at.front ? (at.under ? overBody(since) : 1) : 1;
+        const thin = over && at.under ? overBody(since, at.front) : 1;
         for (const [sp, i, alpha] of [[a, st.i, 1 - st.mix * st.mix], [b, Math.min(3, st.i + 1), st.mix]] as const) {
           sp.visible = alpha > 0.01;
           if (!sp.visible) continue;

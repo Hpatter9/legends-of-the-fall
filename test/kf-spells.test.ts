@@ -11,7 +11,7 @@ import { CAST_LOOKS } from '../src/kingCastRules';
 import { KEPT_NEEDS } from '../src/render/keptNeedsData';
 import { leanSheet } from '../src/render/texReadyRules';
 import { BODY } from '../src/render/onFighterRules';
-import { FALL_MS, GROUND_LINE, isRoyal, LEAD, lineAt, overBody, ROYAL_CELL, ROYAL_LOOKS, ROYAL_ROWS, royalSheet, royalStage, RUN_MS, schoolOf, type Royal } from '../src/render/royalPaintRules';
+import { FALL_MS, FRONT_ALPHA, GROUND_LINE, isRoyal, LEAD, lineAt, overBody, ROYAL_CELL, ROYAL_LOOKS, ROYAL_ROWS, royalSheet, royalStage, RUN_MS, schoolOf, type Royal } from '../src/render/royalPaintRules';
 
 const ALL = Object.keys(ROYAL_LOOKS) as Royal[];
 
@@ -48,7 +48,7 @@ test('every sheet is four cells to a row, each painting clear of its cell\'s edg
         const foot = (look.foot ?? GROUND_LINE) * ROYAL_CELL;
         let [sum, n] = [0, 0];
         for (let y = Math.round(foot - BODY.TO * tile); y < foot - BODY.FROM * tile; y++) for (let x = Math.round(ROYAL_CELL / 2 - (BODY.W / 2) * tile); x < ROYAL_CELL / 2 + (BODY.W / 2) * tile; x++) { sum += a(x, y) / 255; n++; }
-        assert.ok(sum / n < 0.4, `${id} ${col} covers ${(sum / n).toFixed(2)} of the hero in it`);
+        assert.ok((sum / n) * FRONT_ALPHA <= BODY.CEILING, `${id} ${col} covers ${(sum / n).toFixed(2)} of the hero in it`);
       }
   }
 });
@@ -94,6 +94,7 @@ test('a picture is thin over a fighter once its flash is done', () => {
   assert.equal(overBody(0), 1);
   assert.equal(overBody(BODY.FLASH_MS - 1), 1);
   assert.equal(overBody(BODY.FLASH_MS + 200), BODY.CEILING);
+  assert.equal(overBody(BODY.FLASH_MS + 200, true), FRONT_ALPHA);
 });
 
 test('each is laid the way its spell reaches: along its line, over its field, on whom it strikes', () => {

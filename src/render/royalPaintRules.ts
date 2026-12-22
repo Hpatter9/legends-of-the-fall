@@ -24,7 +24,7 @@ export const ROYAL_CELL = 192;
 
 /** How a spell is laid:
  *  - `touch`: on each fighter it strikes, standing at its feet;
- *  - `guard`: round each hero it helps, whose picture has an empty middle (`front`: over the hero too, its middle being clear; else behind);
+ *  - `guard`: round each hero it helps, whose picture has an empty middle (`front`: seen over the hero too, its middle being clear);
  *  - `ground`: standing on the tile it is cast on, or on several of its tiles (`spots`: [u, v, share of the size, ms later]);
  *  - `flat`: laid along the ground on the tile it is cast on;
  *  - `middle`: once, in the middle of all it reaches (a spell over the whole field);
@@ -149,6 +149,8 @@ export function royalStage(t: number, hit: 1 | 2, lead: number, ms: number): { i
 
 /** How strongly a picture lies over a fighter's body: whole from its strike for no longer than a flash may, then as thin as a painted bit may be
  *  (`onFighterRules.ts`); the same picture is drawn whole behind the body. */
-export const overBody = (sinceStrike: number): number => (sinceStrike < BODY.FLASH_MS ? 1 : Math.max(BODY.CEILING, 1 - (sinceStrike - BODY.FLASH_MS) / 90));
+export const overBody = (sinceStrike: number, front = false): number => (sinceStrike < BODY.FLASH_MS ? 1 : Math.max(front ? FRONT_ALPHA : BODY.CEILING, 1 - (sinceStrike - BODY.FLASH_MS) / 90));
+/** One painted round an empty middle covers less than a third of the body in it, so it may stay this strong over it. */
+export const FRONT_ALPHA = 0.5;
 /** Its size as it strikes: a little over, settling. */
 export const strikePop = (sinceStrike: number): number => (sinceStrike < 0 ? 0.9 : 1 + 0.12 * Math.max(0, 1 - sinceStrike / 130));

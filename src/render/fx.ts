@@ -12,7 +12,7 @@ import { TERRAIN_URLS } from './terrainArt';
 import { loadImage } from './loadImage';
 import { sweepTexture, warmSweep } from './sweepTextures';
 import { tileAt, type Board } from '../sim/board';
-import { defOf, TICK_MS, wayTo, type Battle, type BattleEvent, type Unit } from '../sim/battle';
+import { defOf, wayTo, type Battle, type BattleEvent, type Unit } from '../sim/battle';
 import { isBoss } from '../sim/foes';
 import { diagMark } from '../diag';
 import { RELICS } from '../sim/relics';
@@ -4112,10 +4112,10 @@ export class Fx {
   /** Whether the stone wall being raised is of pikes (both walls are stone to the sim). */
   private pikes = false;
 
-  /** The one round a fighter: whole behind its body, and over it as `overBody` allows (or whole, where the painting's middle is clear). */
+  /** The one round a fighter: whole behind its body, and over it as `overBody` allows. */
   private royalOn(id: Royal, s: UnitSprite, o: { delay?: number; size?: number; burst?: boolean } = {}): void {
     const front = ROYAL_LOOKS[id].front;
-    const at: RoyalPlace = { x: s.x, y: s.y, host: s, over: this.root, ...(front ? { front } : { under: s.underLayer() }) };
+    const at: RoyalPlace = { x: s.x, y: s.y, host: s, over: this.root, under: s.underLayer(), ...(front ? { front } : {}) };
     this.items.push(royalPiece(id, at, { lead: LEAD[ROYAL_LOOKS[id].hit], still: this.reduced, ...o }));
   }
 
@@ -4235,10 +4235,9 @@ export class Fx {
   /** KF-SPELLS: Inferno's ground cracking and then erupting, a small star falling: their first stages the whole of the fall, their strike as it lands. */
   private royalFall(b: Battle, e: Extract<BattleEvent, { kind: 'area' }>, id: 'inferno' | 'fallingStar'): void {
     const { tiles } = areaTiles(b.board, e);
-    // (when it lands by the fight's own clock: a cast is told of on the tick after it, a little of its fall gone; and its blow on the tick after
-    // it is due, half a tick on the whole)
+    // (when it lands by the fight's own clock: a cast is told of on the tick after it, a little of its fall gone)
     const fall = b.spells.falls.findLast((f) => f.u === e.u && f.v === e.v);
-    const ms = fall ? Math.max(1, Math.min(e.ms, fall.at - b.t + TICK_MS / 2)) : e.ms;
+    const ms = fall ? Math.max(1, Math.min(e.ms, fall.at - b.t)) : e.ms;
     this.royalPatch(b, tiles, SPELL_GLOW[id].color, undefined, ms + 260, ms);
     for (const [du, dv, size, late] of ROYAL_LOOKS[id].spots ?? [[0, 0, 1, 0]]) {
       const at = { u: Math.round(e.u + du), v: Math.round(e.v + dv) };
