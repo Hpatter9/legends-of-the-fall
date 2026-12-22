@@ -9,9 +9,11 @@ import { fight, place, startBattle, stepBattle, TICK_MS } from '../../src/sim/ba
 import '../../src/sim/run';
 import { BusMixer, CueSynth, MusicPlayer } from '../../src/render/audioProcessors';
 import { AmbientBeds } from '../../src/render/audioBeds';
+import { CueBank } from '../../src/render/cueBank';
+import { CUE_SAMPLES } from '../../src/render/cueSamples';
 import { SpellBank } from '../../src/render/spellBank';
 import { AMBIENCE_LEVEL, MUSIC_LEVEL, SFX_LEVEL, TRACK_GAIN, UI_LEVEL, busOf } from '../../src/render/audioMix';
-import { CUES, Mixer, cuesFor, type Cue } from '../../src/render/soundRules';
+import { CUES, Mixer, castsOf, cuesFor, type Cue } from '../../src/render/soundRules';
 import { CAST_GAIN, EFFECT_DELAY, EFFECT_GAIN, SPELL_TRIM, STAR_GAIN } from '../../src/render/spellSfx';
 import { panOfEvent, pickShot, type Scene } from '../../src/render/audioRules';
 import { EPIC_MANIFEST } from '../../src/render/epicManifest';
@@ -142,12 +144,25 @@ function buses(oc: BaseAudioContext) {
   return { sfx, ui, music, show, ambience } as Record<'sfx' | 'ui' | 'music' | 'show' | 'ambience', GainNode>;
 }
 
-/** A CueSynth on `oc` with the recorded combat samples decoded. */
-async function synthOn(oc: BaseAudioContext, bus: ReturnType<typeof buses>): Promise<CueSynth> {
+/** The recordings, decoded once for every render. */
+let takes: Map<string, AudioBuffer> | null = null;
+/** What the page plays a cue with on `oc` (FIX-SOUND: the recording where it has one, else the synth, as `sound.ts` does; `synthOnly` the
+ *  synth alone, which plays until the files are decoded). `take` names one recording, else the picker's. */
+async function voiceOn(oc: BaseAudioContext, bus: ReturnType<typeof buses>, synthOnly = false) {
   const synth = new CueSynth(oc, (n) => bus[n]);
-  await until(() => !!(synth as unknown as { bank: { get(n: string): unknown } }).bank.get('death'), 5000);
-  await sleep(200);
-  return synth;
+  const bank = new CueBank(oc, (n) => bus[n]);
+  const inner = bank as unknown as { buffers: Map<string, AudioBuffer> };
+  if (!synthOnly) {
+    if (!takes) {
+      await bank.load();
+      takes = inner.buffers;
+    }
+    inner.buffers = takes;
+  }
+  return (name: Cue, t: number, o: { gain: number; pitch: number; bus: ReturnType<typeof busOf>; pan?: number }, take?: string) => {
+    if (take) inner.buffers = new Map([[take, takes!.get(take)!]]);
+    if (!bank.play(name, t, o)) synth.play(name, t, o);
+  };
 }
 
 /* ------------------------------------------------------------------ what is measured */
@@ -181,19 +196,28 @@ export async function sting(id: StingId): Promise<Meter> {
   return meter(chans(await oc.startRendering()));
 }
 
-/** One cue, played once at its mixing gain (`CUES`), on its own bus. */
-export async function cue(name: Cue): Promise<Meter> {
+/** One cue, played once at its mixing gain (`CUES`), on its own bus: its synth, or the recording `take`. */
+export async function cue(name: Cue, take?: string): Promise<Meter> {
   const oc = new OfflineAudioContext(2, Math.round(3.2 * RATE), RATE);
   const bus = buses(oc);
-  const synth = await synthOn(oc, bus);
-  synth.play(name, 0.05, { gain: CUES[name].gain, pitch: 1, bus: busOf(name) });
+  const say = await voiceOn(oc, bus, !take);
+  if (take && !takes) await voiceOn(oc, bus);
+  say(name, 0.05, { gain: CUES[name].gain, pitch: 1, bus: busOf(name) }, take);
   return meter(chans(await oc.startRendering()));
 }
 
-/** Every cue's meter. */
+/** Every cue's meter: its synth, and each of its recordings (`name/file`). */
 export async function allCues(): Promise<Record<string, Meter>> {
   const out: Record<string, Meter> = {};
-  for (const name of Object.keys(CUES) as Cue[]) out[name] = await cue(name);
+  const first = new OfflineAudioContext(2, RATE, RATE);
+  await voiceOn(first, buses(first));
+  // (eight at a time: each is a render of its own)
+  const names = Object.keys(CUES) as Cue[];
+  const one = async (name: Cue): Promise<void> => {
+    out[name] = await cue(name);
+    for (const f of CUE_SAMPLES[name] ?? []) if (takes!.has(f.file)) out[`${name}/${f.file}`] = await cue(name, f.file);
+  };
+  await Promise.all(Array.from({ length: 8 }, async () => { while (names.length) await one(names.shift()!); }));
   return out;
 }
 
@@ -280,9 +304,11 @@ export async function fightMix(seed: number, band: string, heroes: string[], tra
   let tick = 0;
   for (; tick < 1200 && b.phase === 'fight'; tick++) {
     const now = tick * TICK_MS;
-    for (const e of stepBattle(b)) {
+    const events = stepBattle(b);
+    const casts = castsOf(events);
+    for (const e of events) {
       if (e.kind === 'end') continue;
-      const qs = cuesFor(b, e);
+      const qs = cuesFor(b, e, casts);
       if (!qs.length) continue;
       const pan = panOfEvent(b, e);
       for (const q of qs) {
@@ -295,8 +321,8 @@ export async function fightMix(seed: number, band: string, heroes: string[], tra
   const render = async (keep: (c: Cue) => boolean) => {
     const oc = new OfflineAudioContext(2, Math.round(secs * RATE), RATE);
     const bus = buses(oc);
-    const synth = await synthOn(oc, bus);
-    for (const p of plan) if (keep(p.cue)) synth.play(p.cue, 0.05 + p.at, { gain: p.gain, pitch: p.pitch, bus: busOf(p.cue), pan: p.pan });
+    const say = await voiceOn(oc, bus);
+    for (const p of plan) if (keep(p.cue)) say(p.cue, 0.05 + p.at, { gain: p.gain, pitch: p.pitch, bus: busOf(p.cue), pan: p.pan });
     return chans(await oc.startRendering());
   };
   const all = await render(() => true);

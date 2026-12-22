@@ -63,6 +63,8 @@ export interface LivePanelOpts extends LiveOpts {
   onSockets?: () => void;
   /** RUN-TALLY: a worn rune's "Take off" was tapped (between waves only: it goes back to the bag). */
   onTakeOff?: (id: number) => void;
+  /** FIX-FINGERS: a bench hero's "Recycle" was tapped (the page asks first). */
+  onRecycle?: () => void;
 }
 
 export class HeroLivePanel {
@@ -82,12 +84,13 @@ export class HeroLivePanel {
       '<div class="fhlHead"><button type="button" class="fhlPic" aria-label="Back to the skills"></button><div class="fhlWho"><b></b><small></small></div>' +
       '<div class="fhlUlt"><i></i><span></span></div><button type="button" class="fhlBack" aria-label="Back to the skills"></button></div>' +
       '<div class="fhlBars"></div><div class="fhlTally"><h5></h5><div class="fhlFight"></div></div><div class="fhlFx"></div><p class="fhlTip" hidden></p>' +
-      '<dl class="fhlStats"></dl><div class="fhlNotes"></div><div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div>';
+      '<dl class="fhlStats"></dl><div class="fhlNotes"></div><div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div><div class="fhlSell" hidden></div>';
     // (a tap anywhere on the panel is the panel's: it never reaches the rows or the board)
     this.el.addEventListener('click', (e) => {
       e.stopPropagation();
       const t = e.target as HTMLElement;
       if (t.closest('.fhlBack, .fhlPic')) return this.opts.onClose();
+      if (t.closest('.fhlRecycle')) return this.opts.onRecycle?.();
       if (t.closest('.fhlSockets')) return this.opts.onSockets?.();
       const off = t.closest<HTMLElement>('[data-off]');
       if (off) return this.opts.onTakeOff?.(Number(off.dataset.off));
@@ -248,6 +251,13 @@ export class HeroLivePanel {
     const moves = this.el.querySelector<HTMLElement>('.fhlMoves')!;
     const runes = this.el.querySelector<HTMLElement>('.fhlRunes')!;
     moves.hidden = runes.hidden = !d;
+    // (at the panel's foot, out of a hurried thumb's way)
+    const sell = this.el.querySelector<HTMLElement>('.fhlSell')!;
+    sell.hidden = d?.recycle === undefined;
+    if (d?.recycle !== undefined) {
+      const html = `<button type="button" class="fhlRecycle">Recycle for ${d.recycle} gold</button>`;
+      this.put('.fhlSell', html, html);
+    }
     if (!d) return;
     const stone = stoneOf;
     const mv = d.moves
