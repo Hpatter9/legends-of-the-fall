@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.802.0',
+    date: '2026-12-21',
+    title: 'A fight you can win',
+    notes: ['After a first win, the game now points a new player to a fight they can win: the Daily or the Orc Warband again, not the Undead Legion.', 'The Watchtower is gone. If you built it, every crown comes back to you once, and your castle\'s rank does not drop.', 'Two heroes have new names that match their portraits: Rhian (she) and Zenon (he). They keep their levels, ranks and gear.', 'Eight quiet moments now have a sound, the king levelling up among them, and the films play about as loud as the music.', 'The fight\'s result, the run\'s recap and a fighter\'s details wear the same frame as the other menus.'],
+  },
+  {
     version: '0.801.0',
     date: '2026-12-21',
     title: 'Light updates',
