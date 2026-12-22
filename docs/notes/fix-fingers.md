@@ -1,0 +1,42 @@
+# FIX-FINGERS: careless fingers
+
+A phone is held by a person who taps twice, taps two things at once, drags off the edge, rests a palm and swipes Back without looking.
+This is the hunt for what that breaks: a seeded player with careless fingers let loose on the built game, and directed checks beside it.
+
+## Bugs fixed
+
+Each was made to happen on the built page first; its steps are kept in `tools/fix-fingers/faults.mjs` or its rule in
+`test/fix-fingers.test.ts`.
+
+1. **One stuttering tap wiped the whole keep.** Settings' Start over asks "Sure? Tap again", but took any second tap as the answer: a
+   finger that bounces (two taps 20 ms apart) asked and answered in one go. The same hole was under every button that asks twice:
+   selling a hero of two stars or more (Recycle), a hero's talent Respec, leaving or losing a run for a new one, a mentor's Recall and
+   Retire, and Start over on the "could not start" card. The answer now counts only once the question has been up for half a second
+   (`src/sureRules.ts`); a test fails if a new button asks in its own way without the rule.
+2. **The king's spells could be cast through Settings.** In a fight, Back or the gear opens Settings, and the four small spell nodes lay
+   on top of its list and took its taps. They are hidden while Settings is up (`body.settingsUp`).
+3. **Back could not put the War Horn away.** With the horn's fan open, Back opened Settings underneath it, and every later Back did
+   nothing. Back now closes the fan and the horn is kept (`BACK_LAYERS`).
+4. **Back did nothing with some tips up.** Back looked for the topmost card at four points down the middle of the screen; a tip beside its
+   anchor could miss all four. It now also looks at each open card's own middle (`topLayer` in `src/phoneBack.ts`).
+5. **The rune row kept drawing under the camp**, dozens of times a second for as long as the camp was up, whenever a run with runes was
+   left at its deploy: heat and battery for nothing. It is put away under the camp and comes back with the deploy.
+6. **A fight could open slowed, or stopped.** A fight that ended with a spell half aimed left the aim's slow pace behind (with "Pause while
+   aiming", its stop), and the next fight began at it until it eased back. Each fight begins at its own pace.
+7. **A chest's button opens the chest it shows**, wherever that chest lies in the pile by then. (Not seen to go wrong: the chest's own show
+   covered the button in time. Made safe by rule.)
+
+## The tools
+
+In `tools/fix-fingers/`, against the built game (`ROOT=<folder>` for another build):
+
+- `player.mjs`: the seeded player (`--seeds 1,2 --saves new,mid,rich --sizes 393,360 --steps 300 --jobs 2`, `--until N` for a seed's first
+  steps). After every step: no fault on the console; something answers a tap; one flow screen at a time; nothing left lit, lifted,
+  dragged, aimed or paused; the fight's clock running when nothing holds it.
+- `twice.mjs`: every button that pays, buys, sends, builds, merges or begins, pressed twice within 50 ms and beside another, against a page
+  where it is pressed once (`--only a,b --kinds d30,roll`, `--list`).
+- `closed.mjs`: every closed screen's sound, loops and leftovers (`--rule 1`).
+- `faults.mjs`: the few steps of each fault fixed.
+- `lib.mjs`: the three saves and the real touches.
+
+<!-- RESULTS -->
