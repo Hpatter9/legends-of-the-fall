@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addUnit, atkOf, startBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
-import { critOf, KITS, powered, type Skill } from '../src/sim/abilities';
+import { critOf, KITS, powered, POW_SHARE, type Skill } from '../src/sim/abilities';
 import { dotOf } from '../src/sim/ailments';
 import { dodgeShareOf } from '../src/sim/blow';
 import { comboById, DUO_COMBOS, DUO_FX, duoBlow } from '../src/sim/duoCombos';
@@ -15,9 +15,20 @@ import { gradeBoost } from '../src/sim/run';
 import { DEEP_KITS } from '../src/sim/talentsDeep';
 import { learn, picksOf, pointsFree, pointsSpent, POW_NOTE, powShare, readTalents, TALENT_ABILITIES, talentStats, TREES } from '../src/sim/talents';
 
+// (FIX-PAID 3: these two hold the older rule, a talent's `pow` added to the skill's tune, which is the game's while `POW_SHARE` is off; with it on
+//  the figure is a true share, held by `fix-paid-pow`)
+const added = (f: () => void) => (): void => {
+  const was = POW_SHARE.on;
+  POW_SHARE.on = false;
+  try {
+    f();
+  } finally {
+    POW_SHARE.on = was;
+  }
+};
 const pct = (share: number): string => `${Math.round(share * 100)}%`;
 
-test('every `pow` node says how much stronger its skill is: the pow over the skill\'s own tune, at skill level 1', () => {
+test('every `pow` node says how much stronger its skill is: the pow over the skill\'s own tune, at skill level 1', added(() => {
   let n = 0;
   for (const [kind, t] of Object.entries(TREES)) {
     const hk = HERO_KITS()[kind];
@@ -43,9 +54,9 @@ test('every `pow` node says how much stronger its skill is: the pow over the ski
   // (the Yamabushi's Hurricane names its ultimate's share too: the pow over Tempest's tuned power)
   const hurricane = TREES.yamabushi.nodes.find((x) => x.name === 'Hurricane')!;
   assert.ok(hurricane.text.includes(`Tempest ${pct(0.2 / KITS.yamabushi.ultimate!.tuned!.power!)} harder`), hurricane.text);
-});
+}));
 
-test('the rule the words are built on: a skill is cast at its tune plus the hero\'s pow', () => {
+test('the rule the words are built on: a skill is cast at its tune plus the hero\'s pow', added(() => {
   const b = startBattle(5, 'skeletons');
   const me = addUnit(b, 'samurai', 3, 8, gradeBoost(1, 0, 1));
   let seen = 0;
@@ -60,7 +71,7 @@ test('the rule the words are built on: a skill is cast at its tune plus the hero
   // (so the share the words give: (tune + pow) / tune - 1)
   assert.ok(Math.abs((tune + 0.35) / tune - 1 - powShare('samurai', 0.35)) < 1e-9);
   assert.ok(Math.abs((me.power ?? 1) - base) < 1e-9, 'and the attack is put back after the cast');
-});
+}));
 
 test('no two talents share an ability id, and the Bell Warden\'s two are their own', () => {
   const owner = new Map<string, string>();

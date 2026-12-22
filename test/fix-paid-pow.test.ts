@@ -50,13 +50,14 @@ test('switched on, every talent that says N% stronger gives N%, at every skill l
   assert.ok(seen > 100);
 });
 
-test('switched off, a talent\'s figure is added to the skill\'s strength as it was, and its words say so', () => {
-  assert.equal(POW_SHARE.on, false, 'off until the owner decides');
+test('switched off, a talent\'s figure is added to the skill\'s strength as it was, and its words say so', () => withShare(false, () => {
   assert.ok(Math.abs(strength('samurai', 0.4, 0.35) - 0.75) < 1e-9);
   assert.match(TREES.samurai.nodes.find((n) => n.id === 'samurai:2b')!.text, /at skill level 1/);
-});
+}));
 
-test('the figures kept for the switch are read only with it on, and each is a raise', () => {
+test('the switch is off until the owner decides', () => assert.equal(POW_SHARE.on, false));
+
+test('the figures kept for the switch are read only with it on, and each is a raise', () => withShare(false, () => {
   for (const id of Object.keys(POW_FIGURES)) {
     const node = TREES[id.split(':')[0]].nodes.find((n) => n.id === id)!;
     const off = node.tal!.pow!;
@@ -65,4 +66,4 @@ test('the figures kept for the switch are read only with it on, and each is a ra
     assert.ok(POW_FIGURES[id] > off, `${id} is raised`);
     assert.equal(node.tal!.pow, off, `${id}: back as it was`);
   }
-});
+}));
