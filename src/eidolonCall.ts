@@ -65,19 +65,22 @@ import { bakeBright, bakeGlow, CallCanvas, holdImage } from './callCanvas';
 import { boulderPiece, chipPiece, driftPiece, emberPiece, flarePiece, fxPiece, glowBakes, markPiece, pillarGlow, stagePieces, stageScale, wakePiece, type CallEnv } from './callPieces';
 import { faultLine, fxBudget, FX_CELL, jagged, pillarOrder, RING, spreadShocks, STRIKE_FX, type FxStrip, type StrikeLook } from './eidolonFx';
 import type { Fx } from './render/fx';
-import type { Sprite as GroundSprite } from 'pixi.js';
+import type { Container, Sprite as GroundSprite } from 'pixi.js';
 import { at as tileTop, depth as tileDepth, TW } from './render/iso';
 import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
-import { play, duck } from './render/sound';
+import { play, playAll, duck } from './render/sound';
+import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
-import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
-import { CALL_STYLE, FILM_DRIFT, filmAt, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, type CallStyle } from './eidolonShadowRules';
-import { foeMiddle, keptAim, strikeShape, type EidolonAim } from './sim/eidolonShapes';
+import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
+import { CALL_STYLE, FILM_DRIFT, filmAt, filmOf, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, type CallStyle } from './eidolonShadowRules';
+import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
+import { BLOWS } from './eidolonBlowRules';
+import { BlowScene, warmBlow, type Thrown } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -101,6 +104,11 @@ export interface EidolonCallOpts {
   auto?: () => boolean;
   /** HORN-QUIET: the fight's horn has come or gone (the page lays what stands over it again). */
   hornLaid?: () => void;
+  /** EIDOLON-RESTAGE: the board's stage and its world, for the blow a film comes back to, drawn there; and a fighter posed by the blow (looks only; null puts it back). */
+  pixi?: () => { stage: Container; world: Container };
+  pose?: (id: number, t: Thrown | null) => void;
+  /** A copy of a fighter's body as it stands now, in the board's world. */
+  copy?: (id: number) => GroundSprite | null;
 }
 
 const URL_OF = (name: string) => `eidolons/${name}.webp`;
@@ -221,6 +229,8 @@ interface Playing {
   beatsDone: number;
   /** The foes the strike struck (their ids), read from its events. */
   struck: number[];
+  /** What it took from each (EIDOLON-RESTAGE: the blow after a film shows its own numbers). */
+  took: Map<number, number>;
   /** Waiting for the strike's tick (the page steps one), and whether it has come. */
   releasing: boolean;
   /** FREEZE-FIX: how long it has waited for that tick (real ms, `STRIKE_WAIT_MS` at most). */
@@ -268,8 +278,12 @@ interface Playing {
   film: HTMLVideoElement | null;
   /** This call is told by a film: on the board there is only its blow. */
   asFilm: boolean;
+  /** Its blow on the board has begun. */
+  blown: boolean;
   filmCues: number;
   filmOff: boolean;
+  /** The fight's music is let go for its held quiet (`hush`). */
+  hushed: boolean;
 }
 
 /** EIDOLON-BLENDER: one call's staged show. Its clock is the call's while it plays (so it freezes on the blow and follows a skip) and
@@ -315,7 +329,8 @@ export class EidolonCall {
     this.layer.addEventListener('click', (e) => {
       e.stopPropagation();
       const p = this.p;
-      if (p && canSkip(p.t, p.first)) this.skip();
+      // (a film may be skipped the first time too)
+      if (p && canSkip(p.t, p.first && !p.asFilm)) this.skip();
     });
     document.body.append(this.layer);
     this.horn.root.addEventListener('click', () => this.tapFight());
@@ -351,19 +366,21 @@ export class EidolonCall {
   private readonly filmsAsked = new Set<string>();
   /** Fetch an Eidolon's film ahead of its call; resolves true once it is in hand. */
   async warmShadow(id: string): Promise<boolean> {
-    if (this.films.has(id)) return true;
-    if (!(id in SHADOW_FILMS) || this.filmsAsked.has(id)) return false;
-    this.filmsAsked.add(id);
-    try {
-      const r = await fetch(shadowUrl(id));
-      if (!r.ok) throw new Error(String(r.status));
-      this.films.set(id, URL.createObjectURL(await r.blob()));
-      return true;
-    } catch {
-      // (asked for again at the next fight; this one's call is today's)
-      this.filmsAsked.delete(id);
-      return false;
-    }
+    if (!(id in SHADOW_FILMS)) return false;
+    const cuts = [filmOf(id, true), filmOf(id, false)];
+    await Promise.all(cuts.map(async (f) => {
+      if (this.films.has(f.file) || this.filmsAsked.has(f.file)) return;
+      this.filmsAsked.add(f.file);
+      try {
+        const r = await fetch(shadowUrl(f));
+        if (!r.ok) throw new Error(String(r.status));
+        this.films.set(f.file, URL.createObjectURL(await r.blob()));
+      } catch {
+        // (asked for again at the next fight; this one's call is today's)
+        this.filmsAsked.delete(f.file);
+      }
+    }));
+    return cuts.every((f) => this.films.has(f.file));
   }
 
   /** EIDOLON-SMOOTH: the chosen Eidolon's pictures made ready ahead of its call, whether or not the horn is full yet (it may fill in the
@@ -375,7 +392,7 @@ export class EidolonCall {
   private readonly decoded = new Map<string, Promise<unknown>>();
   private warm(id: string | null | undefined, full = true): void {
     if (!id) return;
-    if (this.style === 'shadow') void this.warmShadow(id);
+    if (this.style === 'film') void this.warmShadow(id);
     if (warmDueOf(id, this.warmed)) {
       this.warmed.add(id);
       const mon = MONS[id];
@@ -402,6 +419,8 @@ export class EidolonCall {
       after(holdImage(g.src), () => (g.glow ? bakeGlow(g.src, g.cols, g.rows, g.glow, g.scale) : bakeBright(g.src)));
     }
     for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
+    // (EIDOLON-RESTAGE: the shaders of the blow its film comes back to)
+    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) warmBlow(id, this.opts.pixi().stage);
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -431,6 +450,8 @@ export class EidolonCall {
       this.dropStage();
       this.end();
     }
+    // (EIDOLON-RESTAGE: its last flames are the board's before)
+    this.dropBlow();
     this.b = b;
     this.closeSheet();
     // (EIDOLON-SMOOTH: a new board, its heroes still being placed: the chosen Eidolon's pictures are made ready now; EIDOLON-HORN: and
@@ -514,7 +535,10 @@ export class EidolonCall {
     corner: () => this.horn.root,
     reduced: () => this.reduced || reducedNow(),
     picked: (id) => this.pickFromFan(id),
-    cancelled: () => this.refresh(),
+    cancelled: () => {
+      document.body.classList.remove('eidSoon');
+      this.refresh();
+    },
   });
   /** A pick waiting on its pictures behind the horn's flourish. */
   private pickWait = false;
@@ -529,6 +553,8 @@ export class EidolonCall {
     const m = this.opts.meta();
     const nodes = fanNodes(boundOf(m), b.eidolon?.id, this.trialOf);
     this.fan.show(nodes);
+    // (EIDOLON-RESTAGE: the HUD is made ready to slide while the fan is up)
+    document.body.classList.toggle('eidSoon', this.style === 'film');
     // (each node's sheets fetched and decoded once the burst has played, so the burst is not kept waiting on them)
     setTimeout(() => {
       if (this.fan.open) for (const n of nodes) if (!n.why) this.warm(n.id, false);
@@ -651,7 +677,7 @@ export class EidolonCall {
   }
   /** ULT-SHOW: the full cinematic is playing (the fight runs at x1 under it, whatever the speed; the short call keeps the speed). */
   get long(): boolean {
-    return !!this.p && this.longCall;
+    return this.playing && this.longCall;
   }
   private longCall = false;
   /** The strike's tick is due: the page steps the fight once. */
@@ -664,14 +690,24 @@ export class EidolonCall {
     const p = this.p;
     if (!p) return false;
     // (EIDOLON-EPIC: a later hit of the strike has come: the fight is held again)
-    if (p.struckDone && events.some((e) => e.kind === 'eidolon' && e.phase === 'hit')) p.releasing = false;
+    if (p.struckDone && events.some((e) => e.kind === 'eidolon' && e.phase === 'hit')) {
+      p.releasing = false;
+      this.tookOf(p, events);
+      this.blowOn?.struck(p.took, (id) => !b.units.some((u) => u.id === id && u.alive));
+    }
     if (events.some((e) => e.kind === 'eidolon' && e.phase === 'call')) {
       p.struck = events.flatMap((e) => (e.kind === 'hit' && e.eidolon ? [e.to] : []));
+      this.tookOf(p, events);
       p.releasing = false;
       p.struckDone = true;
       this.refresh(b);
     }
     return this.holds;
+  }
+
+  /** What a hit of the strike took from each, added up (EIDOLON-RESTAGE). */
+  private tookOf(p: Playing, events: readonly BattleEvent[]): void {
+    for (const e of events) if (e.kind === 'hit' && e.eidolon) p.took.set(e.to, (p.took.get(e.to) ?? 0) + e.dmg);
   }
 
   /** FREEZE-FIX: the fight is over, and no show outlives it. A call that has not struck never will: it goes. One whose strike ended the
@@ -685,6 +721,14 @@ export class EidolonCall {
       return this.end();
     }
     p.stopLeft = 0;
+    // (EIDOLON-RESTAGE: the blow after a film is short, and seen whole: the page's result waits for it, `blowWait`)
+    if (p.asFilm) {
+      if (!this.blowEnded) this.blowLeft = Math.max(0, p.m.RESUME - p.t);
+      this.blowEnded = true;
+      return;
+    }
+    // (EIDOLON-RESTAGE: the creature goes with the call: none is left standing over the result)
+    p.epic?.leave(this.pieceClock);
     if (p.t < p.m.RESUME - CALL_OVER_MS) p.t = p.m.RESUME - CALL_OVER_MS;
   }
 
@@ -694,9 +738,129 @@ export class EidolonCall {
     this.pickWait = false;
     this.dropStage();
     this.dropEpic();
+    this.dropBlow();
     if (this.p) this.end();
     this.closeSheet();
     this.b = null;
+  }
+
+  /* ------------------------------------------------------------------ EIDOLON-RESTAGE: the blow a film comes back to */
+
+  /** The blow on the board after a film (`render/blowView.ts`), or its last flames burning on under the fight; when it began on the call's clock, its
+   *  pace, its own clock (the flames'), and whether the strike ended the fight. */
+  private blowOn: BlowScene | null = null;
+  private blowAt = 0;
+  private blowPace = 1;
+  private blowClock = 0;
+  private blowAfter = 0;
+  private blowEnded = false;
+  private blowLeft = 0;
+  private blowId = 'askel';
+  /** The ground its fire scorched, under every fighter: laid a few tiles a frame, cooling well into the fight. */
+  private burnt: { sp: GroundSprite; at: number; phase: number }[] = [];
+  private toBurn: { u: number; v: number; late: number }[] = [];
+
+  /** The HUD away or back (the body's classes: `eidolons.css`). */
+  private hud(away: boolean): void {
+    const c = document.body.classList;
+    if (away === c.contains('eidAway')) return;
+    c.toggle('eidAway', away);
+    if (away) {
+      c.add('eidScene');
+      clearTimeout(this.hudTimer);
+    } else {
+      c.remove('eidSoon');
+      this.hudTimer = window.setTimeout(() => c.remove('eidScene'), 500);
+    }
+  }
+  private hudTimer = 0;
+
+  /** A film has the screen, or its blow: the fight's own camera stands still under it. */
+  get staged(): boolean {
+    return !!this.p?.asFilm;
+  }
+  /** How long the page's result waits for a film's blow that ended the fight to be seen (ms; 0: not at all). */
+  get blowWait(): number {
+    return this.blowEnded ? this.blowLeft : 0;
+  }
+  /** The strike has landed on the film's last picture (`v`; null when it was skipped or never shown): the board comes back on it. */
+  private startBlow(p: Playing, v: HTMLVideoElement | null): void {
+    const b = this.b;
+    const pixi = this.opts.pixi?.();
+    p.blown = true;
+    this.dropBlow();
+    if (!b || !pixi) return;
+    const byId = new Map(b.units.map((u) => [u.id, u]));
+    const foes = p.struck.flatMap((id) => {
+      const u = byId.get(id);
+      const at = u && this.pageOf(u.u, u.v);
+      return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
+    });
+    let last: HTMLCanvasElement | null = null;
+    if (v && v.readyState >= 2 && v.videoWidth) {
+      last = el('canvas');
+      last.width = Math.round(v.videoWidth / 2);
+      last.height = Math.round(v.videoHeight / 2);
+      last.getContext('2d')!.drawImage(v, 0, 0, last.width, last.height);
+    }
+    this.blowId = p.e.id;
+    this.blowAt = p.t;
+    this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
+    this.blowClock = this.blowAfter = 0;
+    this.blowOn = new BlowScene({
+      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers,
+      pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
+    });
+    const shape = strikeShape(b, p.e.id, this.aim);
+    // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
+    const c = shape.centre ?? shape.mid;
+    this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+      : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 })) : [];
+  }
+  private stepBlow(dt: number, ms: number): void {
+    const s = this.blowOn;
+    if (!s) return;
+    this.blowClock += Math.min(dt, 120);
+    const beats = BLOWS[this.blowId].beats;
+    const done = this.b?.phase === 'fight' ? 0 : Math.max(0, Math.min(1, (ms / this.blowPace - beats.END) / 350));
+    s.frame(ms, this.blowClock, done);
+    this.stepBurnt(ms);
+    if (s.done) this.dropBlow(true);
+  }
+  private stepBurnt(ms: number): void {
+    const b = this.b;
+    const ice = BLOWS[this.blowId].ground === 'ice';
+    const decal = EPIC_GROUND[this.blowId];
+    const frames = decal && groundFrames(decal);
+    if (!b || !frames) return;
+    for (const t of this.toBurn.splice(0, ice ? 12 : 6)) {
+      const tile = tileAt(b.board, t.u, t.v);
+      const layer = this.opts.fx?.groundAt(t.u, t.v);
+      if (!tile || !layer) continue;
+      const sp = groundDecal(decal, frames, layer, ...tileTop(t.u, t.v, tile.h), (t.u * 7 + t.v * 13) % 2 === 1);
+      this.burnt.push({ sp, at: ms + t.late, phase: (t.u + t.v) * 90 });
+    }
+    const end = BLOWS[this.blowId].beats.END * this.blowPace;
+    for (const c of this.burnt) {
+      if (c.sp.destroyed) continue;
+      // (scorched, it glows through the blow and cools as the light comes back and after; iced, it lies until the fight runs again, and melts)
+      const i = ice ? iceFrame(ms, c.at, end + 1100 + c.phase * 0.6, c.phase) : scorchFrame({ scorch: decal } as StagedLook, (ms - c.at) * 0.4, false);
+      if (i === -1 && ms > c.at) c.sp.destroy();
+      else {
+        c.sp.visible = i >= 0;
+        if (i >= 0) c.sp.texture = frames[i];
+      }
+    }
+  }
+  /** Take it away; `burning`: its scorched ground is left to cool. */
+  private dropBlow(burning = false): void {
+    this.blowOn?.drop();
+    if (burning && this.burnt.some((c) => !c.sp.destroyed)) return;
+    this.blowOn = null;
+    this.blowEnded = false;
+    this.toBurn = [];
+    for (const c of this.burnt) if (!c.sp.destroyed) c.sp.destroy();
+    this.burnt = [];
   }
 
   /* ------------------------------------------------------------------ the cinematic */
@@ -722,7 +886,7 @@ export class EidolonCall {
     // (ULT-EPIC 2: in full it is this Eidolon's own length, 4 to 10 s by its weight; with Auto on, the short call)
     const full = first || (settings().eidolonFull && !this.opts.auto?.());
     // (ASKEL-SHADOW-CALL: told as a film, it has none of the show on the board but its blow)
-    const asFilm = isShadow(this.style, e.id, this.films.has(e.id), this.reduced);
+    const asFilm = isShadow(this.style, e.id, e.id in SHADOW_FILMS && this.films.has(filmOf(e.id, full).file), this.reduced);
     const epic = isEpic(e.id) && !asFilm;
     const m = (asFilm && shadowMoment(e.id, full)) || (epic && epicMoment(e.id, !full)) || momentOf(first, settings().eidolonFull, e.id, !!this.opts.auto?.());
     this.longCall = !!m.BARS;
@@ -751,7 +915,7 @@ export class EidolonCall {
     // (EIDOLON-BLENDER: a staged Eidolon's sigil lies where its painting comes on, and the painting leaps out of the pillar there)
     this.dropStage();
     // (EIDOLON-EPIC: a new call has none of the old staged show: no sigil, no pillar; its painting crosses as the pass alone)
-    const stage = epic ? null : this.stageFor(e, m, ground, asFilm);
+    const stage = epic || asFilm ? null : this.stageFor(e, m, ground);
     if (stage?.spot) spec = risePass(spec, stage.spot.x / W, stage.spot.y / H, ground);
     this.stageRun = stage;
     L.classList.toggle('staged', !!stage);
@@ -820,17 +984,17 @@ export class EidolonCall {
     this.front = el('div', 'ecBoard ecFront');
     L.append(dim, wash, this.board, shadow, fig, this.front, hornBlast, bars, name, say, flash, skip);
     this.p = {
-      e, m, first, t: 0, beats: beatTimes(m, CHOREO[e.id]?.length ?? 3), beatsDone: 0, struck: [], releasing: false, waited: 0, struckDone: false, stopLeft: 0, shot: '', snapLeft: 0, calls,
+      e, m, first, t: 0, beats: beatTimes(m, CHOREO[e.id]?.length ?? 3), beatsDone: 0, struck: [], took: new Map(), releasing: false, waited: 0, struckDone: false, stopLeft: 0, shot: '', snapLeft: 0, calls,
       spec, src, ground, marks, exit, fig, shadow, wakeOwed: 0, built: false, runs: [],
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: asFilm ? m.BUILD : m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,
-      film: asFilm ? this.filmFor(e.id) : null, asFilm, filmCues: 0, filmOff: false,
+      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, blown: false, filmCues: 0, filmOff: false, hushed: false,
     };
     // (EIDOLON-EPIC: a new call's beats are its hits: one tick let through for each)
     if (this.p.film) L.insertBefore(this.p.film, flash);
     if (epic) this.p.beats = epicHits(e.id, m, !full);
     // (a film ends on one blow)
-    if (asFilm) this.p.beats = [m.STRIKE];
+    if (asFilm) this.p.beats = BLOWS[e.id].hits.map((h) => m.STRIKE + Math.round((h * (m.RESUME - m.STRIKE)) / BLOWS[e.id].beats.END));
     // (EIDOLON-EPIC: the new call's creature performs the attack itself: no sprite, no runs; the show begins as the painting goes)
     this.dropEpic();
     if (epic && this.b) {
@@ -875,7 +1039,7 @@ export class EidolonCall {
   }
 
   /** ASKEL-SHADOW-CALL: the film's element, loaded now behind the horn; it stays unseen until its cut and its first picture are there. */
-  private filmFor(id: string): HTMLVideoElement {
+  private filmFor(file: string): HTMLVideoElement {
     const v = el('video', 'ecFilm');
     v.muted = true;
     v.playsInline = true;
@@ -883,7 +1047,7 @@ export class EidolonCall {
     v.disablePictureInPicture = true;
     v.preload = 'auto';
     v.style.visibility = 'hidden';
-    v.src = this.films.get(id) ?? '';
+    v.src = this.films.get(file) ?? '';
     return v;
   }
 
@@ -895,7 +1059,11 @@ export class EidolonCall {
     const waiting = !p.struckDone && !p.filmOff && p.t >= p.m.STRIKE;
     const at = filmAt(p.e.id, p.m, p.t, p.filmOff);
     if (at === null && !waiting) {
-      if (p.t >= p.m.EXIT || p.filmOff) this.dropFilm(p);
+      // (the strike has landed: its last picture is handed to the board, which tears it open; a skip cuts it, and the blow begins without it)
+      if (p.t >= p.m.EXIT || p.filmOff) {
+        if (p.struckDone) this.startBlow(p, !p.filmOff && v.style.visibility === 'visible' ? v : null);
+        this.dropFilm(p);
+      }
       else if (v.readyState >= 1 && !v.currentTime) v.currentTime = Math.max(0.001, filmAt(p.e.id, p.m, p.m.EXIT) ?? 0);
       return;
     }
@@ -906,14 +1074,21 @@ export class EidolonCall {
     }
     if (v.paused) void v.play().catch(() => undefined);
     if (!v.seeking && Math.abs(v.currentTime - at) > FILM_DRIFT) v.currentTime = at;
-    const cues = SHADOW_FILMS[p.e.id].cues;
+    const { cues, hush } = filmOf(p.e.id, p.m.BARS);
+    this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
-      const [when, cue] = cues[p.filmCues++];
+      const [when, cue, gain] = cues[p.filmCues++];
       // (a short call starts part-way: what is long past is not sounded)
-      if (at * 1000 - when < 200) play(cue);
+      if (at * 1000 - when < 200) playAll([{ cue, gain }]);
     }
   }
+  private hush(p: Playing, on: boolean): void {
+    if (p.hushed === on) return;
+    p.hushed = on;
+    duck(on, HUSH);
+  }
   private dropFilm(p: Playing): void {
+    this.hush(p, false);
     const v = p.film;
     if (!v) return;
     p.film = null;
@@ -921,39 +1096,6 @@ export class EidolonCall {
     v.removeAttribute('src');
     v.load();
     v.remove();
-  }
-
-  /** ASKEL-SHADOW-CALL: the blow as the board comes back: the ground scorched and broken under them, a ring of fire going out along it, and each
-   *  foe struck standing in flames of its own, low enough that the foe, and the number rising off it, are seen. */
-  private filmBlow(p: Playing, ids: readonly number[]): void {
-    const b = this.b;
-    const run = p.stage;
-    if (!b || !run) return;
-    const saver = saverOn();
-    const on = ids.map((id) => b.units.find((u) => u.id === id)).flatMap((u) => (u ? [this.pageOf(u.u, u.v)] : [])).filter((x): x is { x: number; y: number } => !!x).slice(0, maxRuns(saver));
-    const mid = on.length ? { x: on.reduce((a, c) => a + c.x, 0) / on.length, y: on.reduce((a, c) => a + c.y, 0) / on.length } : this.unframed(this.boardMid());
-    const sc = stageScale(run.k);
-    this.stagedStrike(run, 1, mid);
-    const lay = (x: number, y: number, o: { delay: number; ms: number; mul: number; flip: boolean }) => this.cc.add(this.board, ...stagePieces(run.look.fire, x, y, sc, o, this.glowHex, this.pieceClock, this.env));
-    // (the ground they stood on, burning low; the farther tiles first, so a nearer fire stands before them)
-    for (const t of [...run.plan].filter((t) => !t.foe).sort((a, c) => a.y - c.y).slice(0, saver ? 4 : 12)) lay(t.x, t.y + 5, { delay: 60 + t.delay * 0.4, ms: 1500, mul: 0.5, flip: (t.u + t.v) % 2 === 0 });
-    [...on].sort((a, c) => a.y - c.y).forEach((s, i) => {
-      lay(s.x - 9, s.y + 3, { delay: i * 45, ms: 1700, mul: 1.05, flip: false });
-      if (!saver) lay(s.x + 10, s.y + 7, { delay: 90 + i * 45, ms: 1500, mul: 0.8, flip: true });
-    });
-    const ring = el('i', 'ecFx ecRingFx');
-    const w = Math.round(innerWidth * 0.95);
-    ring.style.left = `${Math.round(mid.x)}px`;
-    ring.style.top = `${Math.round(mid.y)}px`;
-    ring.style.width = `${w}px`;
-    ring.style.height = `${Math.round((w * RING.fh) / RING.fw)}px`;
-    ring.style.setProperty('--ry', `${-((RING.mid / RING.fh) * 100).toFixed(1)}%`);
-    ring.style.backgroundImage = `url(${FX_URL(RING.sheet)})`;
-    ring.style.backgroundSize = `${RING.n * 100}% 100%`;
-    ring.style.filter = STRIKE_FX[p.e.id]?.ring ?? '';
-    ring.style.opacity = '0.7';
-    ring.style.animation = `ecFxPlay ${RING.ms}ms steps(${RING.n}, jump-none) -60ms both, ecFxEnd 300ms ease-in ${RING.ms - 200}ms forwards`;
-    this.board.append(ring);
   }
 
   /** The board's middle on the page. */
@@ -990,6 +1132,11 @@ export class EidolonCall {
   /** `free`: the page could step the fight this frame (nothing else holds it): only then does the wait for the strike's tick count. */
   frame(dt: number, paused = false, free = true): void {
     const p = this.p;
+    // (EIDOLON-RESTAGE: after a film's call its last flames burn on under the fight)
+    if (!p && !paused && this.blowOn) {
+      this.blowAfter += Math.min(dt, 250);
+      this.stepBlow(dt, this.blowPace * BLOWS[this.blowId].beats.END + this.blowAfter);
+    }
     // (EIDOLON-BLENDER: after a call the sigil and the scorched ground go on cooling under the fight)
     if (!p && !paused && this.stageRun) {
       this.stageRun.t += Math.min(dt, 120);
@@ -1052,6 +1199,14 @@ export class EidolonCall {
     }
     this.pass(p, was, step);
     this.film(p);
+    if (p.asFilm) {
+      // (skipped, or the film never shown: it went before the strike came, and the blow begins on it all the same)
+      if (p.struckDone && !p.film && !p.blown) this.startBlow(p, null);
+      // (the HUD goes with the horn, and comes back with the light: the board is never seen bright between the two)
+      const beats = BLOWS[p.e.id].beats;
+      this.hud(p.t < p.m.STRIKE + beats.LIGHT * this.blowPace || !this.blowOn);
+      if (this.blowOn) this.stepBlow(dt, p.t - this.blowAt);
+    }
     if (p.stage) {
       p.stage.t = p.t;
       this.stepStage(p.stage);
@@ -1231,11 +1386,8 @@ export class EidolonCall {
     // (EIDOLON-EPIC: the creature gathers its attack itself)
     if (p.epic) return;
     const b = this.b;
-    // (ASKEL-SHADOW-CALL: under the film: only which tiles will burn)
-    if (p.asFilm) {
-      if (b && p.stage) p.stage.plan = wavePlan(b.units.filter((u) => u.side === 'foe' && u.alive).map((u) => ({ u: u.u, v: u.v })), (u, v) => this.pageOf(u, v), null, stageBudget(saverOn(), !p.m.BARS));
-      return;
-    }
+    // (ASKEL-SHADOW-CALL: the film gathers it)
+    if (p.asFilm) return;
     play(p.src.buildSound);
     for (const k of p.marks) {
       for (const x of k.els) x.classList.add('on', 'lit');
@@ -1319,6 +1471,12 @@ export class EidolonCall {
    *  the element rising over each foe struck where its run arrived, and the aftermath left on their ground. */
   private beat(p: Playing, i: number): void {
     if (p.epic) return this.epicBeat(p, i);
+    // (after a film the blow is a scene of its own, `startBlow`: here only its sounds, and the tick a later hit waits for)
+    if (p.asFilm) {
+      playAll([...(BLOWS[p.e.id].sounds[i] ?? [])]);
+      if (i > 0 && this.b?.eidolon?.next?.length) p.releasing = true;
+      return;
+    }
     const b = this.b;
     const fx = this.opts.fx;
     const look = LOOKS[p.e.element];
@@ -1328,7 +1486,7 @@ export class EidolonCall {
       let spots: ({ unit: number } | { u: number; v: number })[] =
         plan === 'foes' ? p.struck.map((unit) => ({ unit })) : plan.map(([x, y]) => ({ u: Math.round(x * (b.board.w - 1)), v: Math.round(y * (b.board.d - 1)) }));
       if (!spots.length) spots = [{ u: Math.floor(b.board.w / 2), v: Math.floor(b.board.d * 0.3) }];
-      if (!p.asFilm) fx.ultImpact(b, p.e.element, spots.slice(0, saver ? 2 : 5));
+      fx.ultImpact(b, p.e.element, spots.slice(0, saver ? 2 : 5));
       if (i === 0) {
         fx.hitStop(p.m.HIT_STOP);
         fx.rumble(this.reduced || !settings().shake ? 0 : p.m.SHAKE * (p.stage ? BLOW_FEEL.shake : STRIKE_FX[p.e.id]?.sig.shake.amp ?? 1));
@@ -1355,12 +1513,7 @@ export class EidolonCall {
       g.classList.toggle('big', i === 0);
       // (each Eidolon's own flash: none at all for Gorm, Nivra and Vaelkhar, a gold or copper-blue one for the rest)
       const sg = STRIKE_FX[p.e.id]?.sig;
-      if (p.asFilm) {
-        g.classList.remove('big');
-        g.style.setProperty('--flashC', look.glow);
-        // (a breath of the fire's light and no more: the film has just gone white, and the numbers are already rising)
-        g.style.animation = 'ecFlashFilm 0.22s ease-out both';
-      } else if (sg && p.stage) {
+      if (sg && p.stage) {
         g.style.setProperty('--flashA', String(p.stage.look.flash ?? BLOW_FEEL.flash));
         if (p.stage.look.flashTint) g.style.setProperty('--flashC', p.stage.look.flashTint);
       }
@@ -1387,7 +1540,6 @@ export class EidolonCall {
     const saver = saverOn();
     const ids = p.struck.length ? p.struck : b.units.filter((u) => u.side === 'foe').map((u) => u.id);
     const spots = ids.map((id) => b.units.find((u) => u.id === id)).flatMap((u) => (u ? [this.opts.tile(u.u, u.v)] : [])).filter((x): x is { x: number; y: number } => !!x).slice(0, maxRuns(saver));
-    if (p.asFilm) return this.filmBlow(p, ids);
     this.strikeFx(p, spots);
     spots.forEach((s, n) => {
       const scar = el('i', `ecAfter after-${p.src.after}`);
@@ -1518,7 +1670,7 @@ export class EidolonCall {
 
   /** A staged Eidolon's show for this call: where its sigil lies (the tile nearest where its painting comes on), the board's scale, and
    *  the sigil itself laid on the ground under the fighters (where the board has ground layers and the sheet has loaded). */
-  private stageFor(e: Eidolon, m: MomentTimes, ground: number, bare = false): StageRun | null {
+  private stageFor(e: Eidolon, m: MomentTimes, ground: number): StageRun | null {
     const look = STAGED[e.id];
     const b = this.b;
     if (!look || !b) return null;
@@ -1528,7 +1680,7 @@ export class EidolonCall {
         const at = this.opts.tile(u, v);
         if (at) tiles.push({ u, v, ...at });
       }
-    const spot = bare ? null : sigilSpot(tiles, innerWidth, innerHeight, ground, look.from);
+    const spot = sigilSpot(tiles, innerWidth, innerHeight, ground, look.from);
     // (the board's scale: two tiles side by side are half a tile's width apart on the page)
     const a = this.opts.tile(0, 0);
     const c = this.opts.tile(1, 0);
@@ -1729,8 +1881,7 @@ export class EidolonCall {
       }
     }
     if (near) this.layCracks(run, near.u, near.v);
-    // (after a film the foes themselves are what is to be seen: no smoke over them)
-    if (this.reduced || this.p?.asFilm) return;
+    if (this.reduced) return;
     const smokes = stageBudget(saverOn(), !run.m.BARS).smokes;
     SMOKE_SPOTS.slice(0, smokes).forEach((dx, i) => {
       this.cc.add(this.board, ...stagePieces(look.smoke, mid.x + dx * innerWidth, mid.y + 6 + (i % 2) * 8, sc, { delay: (STRIKE_FX_SPAN * 0.75 + i * 150) * k, mul: 1.35 - (i % 3) * 0.12, flip: i % 2 === 1, kind: 'smoke' }, this.glowHex, this.pieceClock, this.env));
@@ -1994,7 +2145,8 @@ export class EidolonCall {
     if (!p) return;
     if (!p.struckDone) {
       p.filmOff = true;
-      p.t = skipTarget(p.m, p.t);
+      // (a film's strike lands at once: there is nothing on the board to wait for but the dark)
+      p.t = p.asFilm ? Math.max(p.t, p.m.STRIKE) : skipTarget(p.m, p.t);
       this.frame(0);
       return;
     }
@@ -2070,11 +2222,8 @@ export class EidolonCall {
       p.strikeFrame ??= this.epicFrame(p);
       return this.applyFrame(p.strikeFrame, ms ?? (travel ? 700 : 300), !travel);
     }
-    // (ASKEL-SHADOW-CALL: set while the film covers the board, so the cut back is already on the foes; let go as the fight takes over)
-    if (p.asFilm && !this.reduced && (shot === 'build' || shot === 'strike')) {
-      p.strikeFrame ??= this.strikeFrame();
-      return this.applyFrame(p.strikeFrame, ms ?? (shot === 'build' ? 0 : 300), true);
-    }
+    // (ASKEL-SHADOW-CALL: under the film, and in the blow after it, whose camera is its own: `render/blowView.ts`)
+    if (p.asFilm) return;
     if (full && (shot === 'build' || shot === 'strike' || shot === 'after')) {
       const travel = shot === 'build' && !p.strikeFrame;
       p.strikeFrame ??= this.strikeFrame(!!p.stage);
@@ -2134,6 +2283,7 @@ export class EidolonCall {
     const p = this.p;
     this.p = null;
     if (p) this.dropFilm(p);
+    this.hud(false);
     duck(false, 'eidolon');
     const c = this.opts.stage?.();
     if (c) {
