@@ -3,24 +3,10 @@
 // Then the sun comes up behind the keep, and is a rose window; and we are inside, in the dark, looking up at it.
 
 import { play, light, top, topGlow, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, behind, nearRaw, glow, hideBehindMid, img, tex, camAll, toScreen, poly, fire, lock, drawPuppet, drawFrame, at } from '/kit/engine.js';
+import { RULERS, rulerRig } from './rulers.js';
 
 const NAME = (await (await fetch('work/ruler.json').catch(() => null))?.json().catch(() => null)) ?? 'iron_stag';
-// (each ruler: the arm held up, its shoulder, the colours of their glass, their own light and where they carry it)
-const RULERS = {
-  iron_stag: { arm: [[690, 250], [830, 50], [1010, 40], [1010, 230], [860, 340], [760, 440], [680, 420]], at: [715, 370], pal: [[0.14, 0.26, 0.66], [0.94, 0.7, 0.26], [0.7, 0.14, 0.16], [0.86, 0.84, 0.76]], sun: [1, 0.84, 0.5] },
-  ash_empress: { arm: [[640, 230], [830, 0], [1016, 0], [1000, 260], [830, 380], [700, 370]], at: [680, 310], pal: [[0.8, 0.16, 0.08], [1, 0.5, 0.12], [0.5, 0.06, 0.12], [1, 0.8, 0.4]], sun: [1, 0.6, 0.26], glow: [[165, 1075, 95, [1, 0.42, 0.06]]] },
-  ember_sovereign: { arm: [[690, 210], [840, 50], [1024, 40], [1010, 260], [860, 410], [720, 400]], at: [720, 310], pal: [[1, 0.44, 0.08], [0.76, 0.14, 0.06], [1, 0.78, 0.26], [0.4, 0.08, 0.1]], sun: [1, 0.68, 0.24], glow: Array.from({ length: 13 }, (_, i) => [336 - i, 810 + 38 * i, 27 - i, [1, 0.5, 0.1]]) },
-  frost_witch: { arm: [[110, 30], [330, 20], [350, 220], [440, 300], [420, 400], [330, 420], [230, 340]], at: [410, 350], pal: [[0.36, 0.6, 0.95], [0.72, 0.88, 1], [0.24, 0.3, 0.7], [0.72, 0.6, 0.95]], sun: [0.8, 0.93, 1], glow: [[800, 380, 70, [0.4, 0.75, 1]]] },
-  gilded_necromancer: { arm: [[700, 220], [830, 20], [1000, 20], [980, 260], [850, 340], [720, 390]], at: [700, 320], pal: [[0.4, 0.16, 0.52], [0.16, 0.66, 0.42], [0.92, 0.74, 0.3], [0.2, 0.1, 0.34]], sun: [0.8, 1, 0.66], glow: [[380, 950, 80, [0.2, 1, 0.5]]] },
-  moon_oracle: { arm: [[690, 230], [860, 90], [1024, 80], [1010, 250], [850, 310], [720, 380]], at: [690, 325], pal: [[0.6, 0.44, 0.9], [0.86, 0.76, 1], [0.34, 0.24, 0.66], [1, 0.84, 0.56]], sun: [0.94, 0.86, 1], glow: [[700, 70, 40, [0.7, 0.45, 1]], [330, 190, 34, [0.7, 0.45, 1]], [300, 320, 30, [0.7, 0.45, 1]]] },
-  rose_duchess: { arm: [[700, 230], [820, 30], [1000, 50], [920, 260], [800, 410], [690, 400]], at: [690, 340], pal: [[0.86, 0.12, 0.26], [1, 0.56, 0.6], [0.5, 0.05, 0.18], [1, 0.84, 0.62]], sun: [1, 0.76, 0.7] },
-  starlit_empress: { arm: [[70, 110], [230, 100], [330, 230], [450, 310], [420, 430], [320, 420], [170, 290]], at: [422, 370], pal: [[0.16, 0.18, 0.56], [0.4, 0.42, 0.86], [0.92, 0.8, 0.46], [0.26, 0.14, 0.46]], sun: [1, 0.92, 0.7], glow: [[880, 205, 60, [1, 0.85, 0.5]]] },
-  storm_corsair: { arm: [[720, 230], [830, 30], [1010, 10], [950, 380], [810, 430], [720, 410]], at: [720, 330], pal: [[0.08, 0.42, 0.52], [0.24, 0.66, 0.74], [0.94, 0.72, 0.32], [0.64, 0.16, 0.14]], sun: [1, 0.88, 0.6] },
-  sun_viper: { arm: [[650, 230], [820, 90], [1010, 90], [990, 240], [850, 340], [700, 380]], at: [655, 320], pal: [[0.06, 0.52, 0.42], [0.94, 0.76, 0.26], [0.2, 0.7, 0.62], [0.06, 0.28, 0.32]], sun: [1, 0.9, 0.46] },
-};
-const RU = RULERS[NAME];
-// (black along the seam under the arm, so no light shows as it moves)
-const E3 = RU.arm.slice(-3), SEAM = 'M ' + [...E3.map(([x, y]) => `${x} ${y - 15}`), ...[...E3].reverse().map(([x, y]) => `${x} ${y + 20}`)].join(' L ') + ' Z', RIGS = { ruler: { img: `r_${NAME}`, foot: [512, 1515], patch: SEAM, parts: { arm: { poly: RU.arm, pivot: RU.at, r: 84 } } } };
+const RU = RULERS[NAME], RIGS = { ruler: rulerRig(NAME) };
 const LAMP = [1, 0.72, 0.3], SAY = NAME.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 const air = (A, cam, L, o) => { Object.assign(A, { uLightS: toScreen(cam, L), uHaze: 0.7, uShaft: 0.9, uWK: 3, uW: 0.3, uWCol: [1, 0.5, 0.16], uWind: [0.6, -0.6] }, o); camAll(cam); };
 function raven(c, x, y, s, dir, flap, sit) { c.save(); c.translate(x, y); c.scale(s * dir, s); c.fill(new Path2D('M -34 6 L -8 -8 C 0 -22 14 -28 22 -22 L 38 -15 L 23 -12 C 22 4 8 14 -8 10 Z')); if (sit) { c.fillRect(-2, 8, 3, 10); c.fillRect(6, 8, 3, 10); } else { const w = Math.sin(flap); poly(c, [[-12, -4], [12, -6], [2, -30 * w - 6], [-18, -58 * w - 6], [-20, -34 * w]]); c.fill(); } c.restore(); }

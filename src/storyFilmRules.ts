@@ -9,11 +9,13 @@
 // - `the-ending`: the first time all nine armies are beaten, once; the player's ruler's own cut (`films/ending/the-ending-<ruler>.mp4`,
 //   fetched when due, never kept offline) with the Iron Stag's (kept offline) in its place when it cannot be had (ENDING-ROAD-FILMS);
 // - `intro`: a brand-new save, after the title card's Begin, once: the legend as a shadow play (INTRO-SHADOW, `docs/notes/intro-shadow.md`).
+// - `king-<ruler>`: a king won by their quest (KING-FIRST 7), once, as the last part is handed in, before its Quest complete card (SHADOW-PLAY).
 // They play by default, as the Eidolon films do: the Cinematics setting governs only the old painted scenes. None plays in an auto-replay
 // (`storyFilmsOn`): the ending's card at the camp covers a last clear made in Auto. Pure: no DOM; the save is handed in.
 
 import { ARMIES } from './sim/armies';
 import { keepLookOf } from './sim/keepMap';
+import { KING_QUESTS, QUEST_KING_NAMES } from './sim/kingsOwned';
 import { FILMS_HAD, filmNamed, type Film } from './eidolonFilmRules';
 
 /** The rulers whose own cut of the ending the build copied (none in the store build, none outside a build). */
@@ -30,10 +32,16 @@ export const STORY_FILM_NAMES: readonly string[] = [
   ...ARMIES.map((a) => `${a.id}-warlord`),
   ...ARMIES.map((a) => `army-broken-${a.id}`),
   ...KEEP_STAGES.map((n) => `keep-grows-${n}`),
+  ...Object.keys(KING_QUESTS).map((id) => `king-${id}`),
   'the-long-road',
   'the-ending',
   'intro',
 ];
+
+/** SHADOW-PLAY: the tale of a king won by their quest, the one time that king joins (`king`: the ruler the quest just paid, if they joined by it). */
+export function kingFilm(king: string | undefined, m: { films?: string[] }, have: readonly string[] = FILMS_HAD): Film | undefined {
+  return king && KING_QUESTS[king] && !filmPlayed(m, `king-${king}`) ? filmNamed(`king-${king}`, have) : undefined;
+}
 
 /** Whether the story films start by themselves now: whenever the player is not in an auto-replay (the director's call: on by default,
  *  whatever the Cinematics setting, which governs the painted scenes). */
@@ -140,6 +148,8 @@ export function filmOffer(film: Film): FilmOffer {
   if (army) return { eyebrow: 'Army defeated', title: army.name, lines: ['Their warlord has fallen and their banner is down.'], button: 'Continue' };
   const keep = /^keep-grows-(\d)$/.exec(n);
   if (keep) return { eyebrow: 'The keep grows', title: `The keep, stage ${'I II III IV V VI'.split(' ')[+keep[1]]}`, lines: ['New stone rises over the old.'], button: 'Continue' };
+  const king = /^king-(\w+)$/.exec(n)?.[1];
+  if (king) return { eyebrow: 'A king\u2019s tale', title: `${QUEST_KING_NAMES[king]?.replace(/^the /, 'The ') ?? 'A king'}`, lines: ['Their quest is done, and their banner is yours.'], button: 'Continue' };
   if (n === 'the-long-road') return { eyebrow: 'The Long Road', title: 'Past the last army', lines: ['The road goes on. No one has seen its end.'], button: 'Set out' };
   if (n.startsWith('the-ending')) return { eyebrow: 'Nine armies beaten', title: 'The Last Keep stands', lines: ['The siege is lifted, and every bell in the keep rings.'], button: 'Continue' };
   return { eyebrow: 'Legends of the Last Keep', title: 'The story so far', lines: ['Nine armies have broken the kingdom. One keep still stands.'], button: 'Begin' };

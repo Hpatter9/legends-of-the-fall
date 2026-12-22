@@ -1,0 +1,20 @@
+{
+  "title": "The Captain and the Clans: the Storm Corsair",
+  "out": "king-storm_corsair",
+  "length": 25,
+  "kbps": 1080,
+  "figures": { "r_storm_corsair": ["src/art/cine/ruler-storm_corsair.webp", 1, 2.6], "clan": ["src/art/cine/foe-clanOgre.webp", 1, 2.4], "shaman": ["src/art/cine/foe-shamanKing.webp", 1, 2.4], "ogre": ["src/art/cine/foe-hornedOgre.webp", 1, 2.6], "ship": ["src/art/ult-show/pirate-ghost-ship.webp", 1, 1.6], "keep": ["src/art/war-table/keep-5.webp", 2, 2] },
+  "lights": { "win": ["src/art/war-table/keep-5.webp", 2] },
+  "strips": {
+    "a": ["src/art/units/cls_barbarian_1.png", 74, 66, 0, 6, 5, 3.2], "b": ["src/art/units/hero_res_peasant.png", 160, 120, 1, 4, 3, 2.4], "c": ["src/art/units/cls_druid_1.png", 70, 69, 0, 5, 5, 3.2], "d": ["src/art/units/cls_cleric_1.png", 74, 67, 0, 8, 5, 3.2]
+  },
+  "lands": ["swamp", "snow"],
+  "music": [["villain", 0, 0, 5.4, 0.6, 0.5, 0.5], ["battle", 0, 4.8, 13.4, 0.55, 0.6, 0.8], ["camp", 0, 17.8, 7.2, 0.75, 1, 1.6]],
+  "cues": [
+    [0, "windGust-1", 0.7], [0.9, "thunder-1", 0.8], [1.7, "windGust-2", 0.7], [2.6, "keepFall-1", 0.8], [2.65, "wallBreak-1", 0.7], [2.7, "thunder-2", 0.7],
+    [5.2, "coin-1", 0.8], [5.9, "drumHit-1", 0.5], [6.7, "drumHit-2", 0.5], [7.6, "swingSword-1", 0.8], [7.9, "gateBreak-1", 0.8], [8.4, "steps-1", 0.6, 1.5], [8.7, "coin-2", 0.8],
+    [9.4, "windGust-2", 0.6, 0.8], [10.6, "swingSword-2", 0.8], [10.9, "gateBreak-2", 0.8], [11.4, "steps-2", 0.6, 1.4], [12.0, "coin-3", 0.8],
+    [12.8, "slam-1", 0.7, 0.6], [13.5, "slam-2", 0.8, 0.6], [14.5, "thunder-1", 0.9], [14.55, "ultImpact-1", 0.8], [15.4, "deathThud-2", 1.0, 0.6], [15.42, "earthRumble-1", 0.8], [16.6, "steps-1", 0.5, 1.4],
+    [18.2, "coin-1", 0.9], [19.9, "coinClaim-1", 0.7], [21.0, "windGust-1", 0.3], [22.4, "crowdCheer-1", 0.35]
+  ]
+}
