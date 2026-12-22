@@ -77,6 +77,21 @@ What made me wait, tap twice or wonder. The director asked for the first four to
    being set there.
 9. Achievement toasts cover the relic seal and the top of the board, one after another, at the start of the second deploy.
 
+**Built since, on the director's word** (`src/betweenRules.ts`, `test/between.test.ts`, `node tools/fix-runs/asks.mjs`):
+4 (the hold 1.0 s after a won wave, the march 1.6 times as quick, the card 0.7 s after the party arrives; the fight's speed multiplies none of
+it); 5 (a line with a tick, not a button, when the suggested tier is picked); 6 ("1 hero waits on the bench" on Fight!, whose first tap draws the
+eye to the bench and whose second fights; never with the board full); 7 (the bench and the board take no finger from a boss's deploy until its
+scene begins); 8 (the king is seen through over any free tile while a hero is held, chosen or waiting on the bench); 9 (toasts wait for the
+deploy's end). Item 3 gives way to FIRST-WIN's rule: a newcomer is pointed where the camp points.
+
+### Prepare Battle under Back (the War Room, 360 wide)
+
+*Found by the director's report of `loss-undead-t3` stopping at "no March button on the War Council".* A player could meet it. An army Overmatched for
+the party has a red warning on its page, and with Auto open beside Prepare Battle the page was taller than the phone: at 360x780 Prepare Battle lay
+half under Back (a tap on its middle did nothing) and the Auto counts wholly; at 393 with Auto on, the counts lost up to 34 px. 73 of 90 pages for a
+weak party at 360, 19 at 393. *The fix:* with the warning up, the army's picture and lore step aside (`asTight`). `node tools/fix-runs/war-room.mjs`
+opens every army on every tier with Auto off and on, for three parties, and fails on a button not whole.
+
 ### The bugs
 
 **1. The Daily threw away an army run in progress, without a word.**

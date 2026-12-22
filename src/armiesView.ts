@@ -282,6 +282,9 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const auto = farm && autoPick.on;
     // (FIRST-HOUR-2: an Overmatched fight says so plainly, with what to do instead, and Prepare Battle steps down to the second button)
     const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier, todayKey()) : null;
+    // (FIX-RUNS: with the warning on it the page was taller than the phone: at 360 Prepare Battle lay half under Back, and the Auto counts
+    // wholly; the picture and the lore step aside for the warning, `asTight`)
+    info.classList.toggle('asTight', !!risk);
     if (risk) {
       const box = el('div', 'asRisk');
       box.setAttribute('role', 'note');
