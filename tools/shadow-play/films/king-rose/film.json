@@ -15,5 +15,10 @@
     [7.4, "deathStone-1", 0.4, 0.8], [8.3, "deathStone-2", 0.35, 0.8], [9.3, "poisonHiss-1", 0.6, 0.8], [10.6, "poisonHiss-2", 0.4, 0.8], [12.2, "cineWhoosh-1", 0.4],
     [13.4, "slam-1", 0.5, 0.7], [14.3, "slam-2", 0.5, 0.7], [15.5, "swingLight-1", 0.8, 0.8], [15.8, "ultSlash-1", 0.7], [16.5, "deathThud-1", 1.0, 0.6], [16.6, "earthRumble-1", 0.6],
     [17.8, "holyChime-1", 0.5], [18.3, "wallHit-1", 0.4], [18.8, "wallHit-2", 0.4], [19.3, "holyChime-2", 0.45], [19.8, "wallHit-3", 0.35], [20.9, "windGust-1", 0.35], [22.6, "holyChime-1", 0.3]
-  ]
+  ],
+  "pierced": {
+    "l_rose_duchess": ["src/art/cine/ruler-rose_duchess.webp", 1024, 1536, 0, 1, 1, 172],
+    "gorL": ["src/art/cine/foe-gorgonQueen.webp", 1024, 1536, 0, 1, 1, 150],
+    "minoL": ["src/art/cine/foe-minotaurChampion.webp", 1024, 1536, 0, 1, 1, 150]
+  }
 }
