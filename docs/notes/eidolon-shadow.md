@@ -11,6 +11,7 @@ place of the Blender ones of the same names (`eidolon-film.md`), so the game pla
 | --- | --- | --- | --- | --- |
 | **Askel** | Banked coal: smoked panes, and the leading between them molten | Everything runs | Embers, heat that bends the air | The window under the floor is his hide, and there is an eye in it |
 | **Nivra** | The ice of a mere: long slabs in level beds, night and pearl above the water's line, bottle green going down to black | Everything is slow, and coils | Snow; breath, and rime | The picture turns over: he walks on the ice, then the ice is a ceiling and he hangs from it, with her for a sky |
+| **Voltara** | A night of slanted shards; the leading is her copper wire, with current in it | Seen only when lightning strikes: each flash finds the picture changed | Dry grit, then rain on the slant, then rain at last falling straight | She is nearer at every strike; the window's leading runs from her hand |
 
 The creature is always its own painting. What burns in the painting is cut out and shines through the black paper in its own colours; his gallop and
 his howl are the painter's own poses (`art-source/eidolon-epic/`).
@@ -32,6 +33,20 @@ his howl are the painter's own poses (`art-source/eidolon-epic/`).
   "You have the pieces. Do you have the nerve?" The blades come out. The breath takes the picture with frost, and Ayame is still standing.
 - **The binding** (`nivra-binding`, 16.5 s). The scale, the pearl, the breath. The Summoner draws the phial's cork; every fire gutters blue; the floor clears to
   ice with her under it, and she comes up round the pillars to the Summoner's hand.
+
+## Voltara: The Copper Goddess
+
+- **The Dry Storm** (`voltara-prologue`, 16.5 s, was 16.2). A weathercock that will not settle; seven strikes on the same tower and not a drop of rain;
+  and in the light of each, a woman on the hills, nearer every time, until the seventh, when she stands over the keep. Then a hand as tall as a door
+  against the hall's window. It knocks three times. The Summoner puts her own to the glass, and the wire turns from blue to copper.
+- **The Lightning Heights** (`voltara-trial`, 17.6 s, was 16). Kwame climbs; each bolt lands closer. She lets two golems down on copper wires, as a
+  puppeteer does; he cuts one from its wires, and she lets the other go. Everything goes dark and silent. Then the great strike, on his raised blade.
+  He gets up. She leans down to look: "You did not let go." "Now find me a door."
+- **The binding** (`voltara-binding`, 17.6 s, was 17.4). The coil, the clock, the storm in its glass, set down one at a time; the cork drawn, and the
+  clock starts again. Three knocks, at a door this time. The bar is lifted. She stoops under the lintel and comes in, the door shuts, the storm stops,
+  and it rains.
+
+`voltara.js`, `prep_storm.py` (her cutting) and `sound_storm.py` (her sound) are hers alone; `sound.py` and `make.sh` take in any `sound_*.py`.
 
 ## Making them
 
