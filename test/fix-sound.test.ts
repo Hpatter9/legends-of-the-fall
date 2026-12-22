@@ -126,6 +126,7 @@ test('with the music at 0 no bed is made, and one comes back with it', async () 
 test('the page: taps start the sound before the guards that swallow them, a boss\'s track is the battle\'s, one ending has one sound', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   assert.ok(main.indexOf('\nlistenForTaps();') > 0 && main.indexOf('\nlistenForTaps();') < main.indexOf('\ninstallPopupGuard();'));
+  assert.ok(main.indexOf('\nsetup();') < main.indexOf('\nnew Game()'), 'the sound is ready before the title, the king\'s pick and the first heroes');
   assert.doesNotMatch(main, /setMusic\(/, 'no track is put on the player past the rules');
   const sound = readFileSync('src/render/sound.ts', 'utf8');
   assert.match(sound, /if \(e\.kind === 'end'\) continue;/);

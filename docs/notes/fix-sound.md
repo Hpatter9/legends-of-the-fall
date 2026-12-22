@@ -10,7 +10,7 @@ the code. What only an ear can judge is in the listening list at the foot.
 
 | What a player met | Why | Now |
 | --- | --- | --- |
-| **A new player's first taps made no sound**, nor any music, if they missed what the coach had lit (six taps in a row, silent) | the page's tap guards swallow such a tap before the sound's own listener | the sound listens before the guards (`listenForTaps`), to every kind of event a phone may count as the player's own, a finger's lift among them |
+| **A player's first taps made no sound**, nor any music, if they missed what the coach had lit (six taps in a row, silent) | the page's tap guards swallow such a tap before the sound's own listener | the sound listens before the guards (`listenForTaps`), to every kind of event a phone may count as the player's own, a finger's lift among them |
 | **The boss's track came in as its name landed, then went away again** half a second later, and started over when the fight began | the track was put on the player behind the rules' back, so the next redraw put the battle's back; and it came in at full level, not the battle's | `bossArrives` tells the rules: it plays on into the fight, at the battle's level |
 | **Two endings at once**: a battle won rang the short victory stinger and the fanfare together (a defeat likewise) | the fight's `end` had a cue of its own as well | one sound: the fanfare or the defeat's piece; the stinger only for a wave won with more to come, a duel lost, a player with the music at 0, or a file that will not play |
 | **Two musics at once** after the game was put away while the fanfare rang | the wait under the fanfare was counted on the wall's clock, which runs while the sound is held | counted on the sound's own clock |
@@ -64,11 +64,63 @@ fight on purpose. `kingCast` and `kingSpell` only hold a place in the mix.
 Of the perks' beats, the small ones (a plating, a pin, a sling, a crown passing, a Wanted mark) are quiet, as `trait-perks.md` says.
 The maps (the war table, the castle, the hero field) make no tick as something painted on them is tapped; the page it opens does.
 
+## The second batch
+
+**A brand-new player's title, king's pick and first heroes were silent to every tap**, and no music played there: the sound was set up only once
+they were behind. The first batch's "first tap" held only for a save already past them. It is set up before the game loads now (`setup`, at the foot of
+`main.ts`), so Begin starts it, and the camp's music comes in under the king's pick as the film ends. A sound clock made while a film or a pause
+holds the sound is put to rest at once: such a clock starts by itself, and the game's music would have played under the film
+(`probe.mjs filmEarly filmLate`).
+
+**The master bus** (`node tools/fix-sound/master.mjs`; the louder side, before the limiter at -1.5 dBFS; both sides of the fight made to outlast it):
+
+| What | Highest peak | Loudest 0.7 s (RMS) | Over the limiter |
+| --- | --- | --- | --- |
+| Blows alone, 10 s | -4.4 dBFS | -23.9 dB | never |
+| Ultimates tapped, their full shows | -3.0 | -18.9 | never |
+| Five full ultimates at once under Auto | -0.8 | -17.8 | in 5 of 36 looks, by 0.7 dB |
+| Two of the king's loudest spells at once, every second or so, with no mana asked | +1.9 | -10.4 | in 19 of 38 looks, by up to 3.4 dB |
+| The Eidolons' calls | -5.4 Askel, -5.3 Nivra, -5.3 Aurelan, -3.2 Voltara, -3.8 Gorm, -3.4 Vaelkhar | -18 to -24 | never |
+
+Nothing clips: what passes the limiter's line it holds, and only a storm of spells no player has the mana for asks it for more than a decibel.
+No level was changed.
+
+**Ten fights in a row** (`node tools/fix-sound/memory.mjs`: spells in each, a boss's every third, the camp between): 108 to 123 audio nodes and 106 to 111 MB
+of decoded sound after every one of them, the page's heap levelling at 46 to 49 MB: nothing leaks. Of the decoded sound, three tracks are most.
+Two tracks are decoded afresh each run, as three at most are kept.
+
+**On a plane:** `probe.mjs offline`: with every sound in the worker's keeping and the server gone, all 220 sound files decoded, the page took its 132
+recordings, and all twelve tracks played from their own files. The whole offline tour (`tools/fix-first-hour/offline.mjs`): passes, on 0.799.0 with the first batch in it: 3,320 files kept, 1,232 asked for with the server stopped, none failed.
+
+## The quiet moments: a proposal, nothing built
+
+Every button ticks. These moments have nothing more. All but the last two could use a sound the game has:
+
+| Moment | Now | Proposed |
+| --- | --- | --- |
+| The king's level, and a spell learnt (`kingMoment.ts`) | silent, a plate alone | `levelUp`, as a hero's level has |
+| A spell ranked up, a passive or key taken (the king's page) | a tick | `runeSet` |
+| A Boon picked at a road mid-boss (`roadBoonsView.ts`) | a tick | `runeMerge` |
+| A waystone's card at the camp (`showWaystones`) | silent | `setChime3`, and `coinClaim` on its button |
+| A trait set claimed in the Hall (`hallView.ts`) | a tick | `coinClaim` |
+| "Unlocked" after a scene (`revealCard.ts`) | silent | `setChime2` |
+| A hero's plates as it rises (`risePlates.ts`), after a wave | silent (a merge has its own) | `sparkle`, once for them all |
+| A trait's tier waking on the deploy ("Synergy active!") | silent | `shieldHum`, soft |
+| A camp, a building or a hero tapped on the painted maps | silent until a page opens | a new, softer tick: a finger on parchment (made by the synth, no file) |
+| The king chosen (`kingPick.ts`), the one choice that lasts | a tick | a new short cue: his school's colour over the great horn, or `greatHorn` alone |
+
+Left quiet on purpose: Settings, the codex, the odds, credits, tutorials, the daily's card.
+
+## Films
+
+A film plays as loud as it was made. The 44 in `src/films` (the rulers' own endings not among them) measure from -16.1 (Gorm's trial) to -28.3 LUFS (Nivra's trial), 12 LU apart, where the game's music
+plays at about -25: one film is twice as loud as another. Proposed: bring each file's sound to one loudness (-23, the picture untouched).
+
 ## Not checked
 
 - A real phone: iOS's own rule for the first tap, a real call, headphones pulled out. They were acted out in Chromium, or only read in the code.
-- Offline was not played again; the service worker's list of sound files has not changed.
 - The battery saver changes nothing in the sound.
+- Settings opened over a fight holds it, and all sound with it (FIX-FINGERS), so the volumes cannot be set by ear there; at the camp they can.
 
 ## For the owner to listen to
 

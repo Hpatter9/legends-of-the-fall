@@ -99,7 +99,13 @@ function unlock(): void {
     engine.core.context.addEventListener('statechange', () => setTimeout(rouse, 400));
   }
   // (a phone can hold the clock after the game was away, until a tap: the tap starts it again, and the sound fades back in)
-  if (engine.core.context.state !== 'running' && !held) void engine.core.start().then(() => fadeIn());
+  if (mayRun()) {
+    if (engine.core.context.state !== 'running') void engine.core.start().then(() => fadeIn());
+  } else if (engine.core.context.state === 'running') {
+    // (FIX-SOUND: made while a film or a pause holds the sound: a new clock made in a tap starts by itself, and the game's music would have
+    //  played under the film)
+    void engine.core.context.suspend();
+  }
   warmSpells();
   warmCues();
   if (!engine.music.current) {
@@ -599,6 +605,7 @@ async function renderCue(name: Cue): Promise<AudioBuffer> {
 /** For the owner and the tests: the RMS level (0 to 1) now at the music and ambience buses, before the ducker, to check a bed
  *  sits under the music. Taps are made on the first call and left in place (an analyser costs next to nothing). */
 const taps = new Map<'music' | 'ambience', AnalyserNode>();
+let masterTap: AnalyserNode[] | null = null;
 function probe(): Record<string, number> {
   const out: Record<string, number> = {};
   if (!engine) return out;
@@ -612,6 +619,25 @@ function probe(): Record<string, number> {
     const d = new Float32Array(a.fftSize);
     a.getFloatTimeDomainData(d);
     out[name] = Math.sqrt(d.reduce((n, x) => n + x * x, 0) / d.length);
+  }
+  // (FIX-SOUND: everything together as it comes to the master's limiter: the highest sample and the RMS of the last two thirds of a second)
+  // (each side by itself: an analyser alone hears the two mixed to one, and a sound panned to a side lower than it is)
+  if (!masterTap) {
+    const ctx = engine.core.context;
+    const sides = new ChannelSplitterNode(ctx, { numberOfOutputs: 2 });
+    engine.mixer.output.connect(sides);
+    masterTap = [0, 1].map((n) => {
+      const a = new AnalyserNode(ctx, { fftSize: 32768 });
+      sides.connect(a, n);
+      return a;
+    });
+  }
+  out.peak = out.rms = 0;
+  for (const a of masterTap) {
+    const m = new Float32Array(a.fftSize);
+    a.getFloatTimeDomainData(m);
+    out.peak = m.reduce((n, x) => Math.max(n, Math.abs(x)), out.peak);
+    out.rms = Math.max(out.rms, Math.sqrt(m.reduce((n, x) => n + x * x, 0) / m.length));
   }
   return out;
 }

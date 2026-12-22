@@ -3929,7 +3929,6 @@ class Game {
       },
       { passive: false },
     );
-    setup();
     startAwake();
     bindMute($('mute'));
     // (the music dips under menus, sheets, the boss card and the event cards while they show)
@@ -6769,6 +6768,9 @@ listenForTaps();
 // (POPUP-GUARD: first in line, before the ghost-click guard and the page's own listeners)
 installPopupGuard();
 installTapGuard();
+// (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
+//  of them silent to every tap)
+setup();
 new Game().start().catch((err) => {
   // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
   // code, or start over, none of which needs the game to have started: `startFailed.ts`)
