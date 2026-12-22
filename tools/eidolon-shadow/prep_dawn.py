@@ -49,6 +49,10 @@ D = 'art-source/eidolons/dreamina-clean/'
 painted('lion', D + 'aurelan-card.jpg', [(1545, 1860), (1420, 1880), (1330, 2048), (2048, 2048), (2048, 1700)], [(560, 0), (2048, 0), (2048, 760), (1800, 640), (1740, 470), (1660, 400), (1560, 330), (1430, 262), (1290, 232), (1130, 262), (960, 330), (880, 330)], [[(740, 200), (780, 380), (900, 360), (1000, 330), (900, 180)], [(1670, 390), (1738, 500), (1762, 640), (1784, 790), (1960, 790), (1960, 390)]])
 painted('lion-roar', D + 'aurelan-figure.jpg', None, [(1000, 0), (2048, 0), (2048, 640), (1800, 560), (1750, 440), (1720, 330), (1620, 240), (1500, 205), (1380, 215), (1260, 270), (1190, 290)], [[(980, 60), (1100, 60), (1290, 250), (1160, 300), (1030, 170)], [(1735, 470), (1772, 610), (1900, 640), (1900, 470)]])
 
+# (his roaring face, more of it than the mane's light shows, for the calls: every plane of it, none of the mouth, which is lit from inside)
+im = src(D + 'aurelan-figure.jpg').convert('RGB'); v = np.asarray(im).astype(float); lum = 0.3 * v[..., 0] + 0.59 * v[..., 1] + 0.11 * v[..., 2]; m = Image.new('L', im.size, 0); q = ImageDraw.Draw(m); q.ellipse((1395, 340, 1700, 800), fill=255); m = m.filter(ImageFilter.GaussianBlur(26))
+save(Image.fromarray(np.dstack([v, np.clip((lum - 92) / 120, 0, 1) ** 1.25 * np.asarray(m) * 0.9]).clip(0, 255).astype('uint8'), 'RGBA'), 'lion-roar-face')
+
 
 def strip(name, path, frames, k, cell=256):
     s = src(path).convert('RGBA'); big = Image.new('RGBA', (cell * k * len(frames), cell * k)); lit = big.copy()
@@ -61,6 +65,7 @@ def strip(name, path, frames, k, cell=256):
 E = 'art-source/eidolon-epic/aurelan-'
 strip('lion-walk', E + 'walk.png', range(24), 3)
 strip('lion-turn', E + 'turn.png', range(18), 4)
+strip('lion-leap', E + 'leap.png', [6, 8, 10, 12, 14, 16, 18, 20, 21, 22], 4)      # (his bound, for the calls)
 strip('lion-land', E + 'land.png', range(18), 4)
 
 g = src('art-source/tavern/living/gwen-tables.png').convert('RGBA').crop((250, 0, 640, 887)); a = g.getchannel('A')

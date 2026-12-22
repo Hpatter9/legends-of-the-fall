@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # (each face's middle in its 1024 x 1536 painting, and the square's side round it)
 SIDE = 190
 FACES = {
-    'iron_stag': (537, 160), 'ash_empress': (542, 187), 'sun_viper': (537, 200), 'frost_witch': (567, 159), 'rose_duchess': (511, 168),
+    'iron_stag': (524, 122), 'ash_empress': (542, 187), 'sun_viper': (537, 200), 'frost_witch': (567, 159), 'rose_duchess': (511, 168),
     'storm_corsair': (560, 172), 'gilded_necromancer': (554, 146), 'moon_oracle': (576, 219), 'ember_sovereign': (548, 179),
     'starlit_empress': (612, 212),
 }
