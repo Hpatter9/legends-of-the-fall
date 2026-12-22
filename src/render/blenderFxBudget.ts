@@ -158,6 +158,13 @@ export class BfxPages {
     return out;
   }
 
+  /** CAMP-REST: give up every fight-loaded atlas held (nothing draws them at the camp); those loading are let come. */
+  clear(): number[] {
+    const gone = [...this.pages].filter(([a, p]) => p.state === 'ready' && !this.pinned(a)).map(([a]) => a);
+    for (const a of gone) this.pages.delete(a);
+    return gone;
+  }
+
   /** Whether anything is still waiting or loading (the loader keeps its clock running while so). */
   busy(): boolean {
     return this.queue.length > 0 || [...this.pages.values()].some((p) => p.state === 'loading');

@@ -11,6 +11,7 @@
 import { Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
 import { keepReady, touchKept } from './texReady';
+import { canRest, resting, wakeOne } from './restArt';
 import { BFX_CLIPS, BFX_CORE, BFX_PX, BFX_SOFT } from './blenderFxData';
 import { bfxRect } from './blenderFxRules';
 import { BFX_MEM, BfxPages, bfxMemFor } from './blenderFxBudget';
@@ -40,10 +41,13 @@ async function glowPage(i: number): Promise<Texture | null> {
   try {
     // (decoded off the page's own thread, as the pixel atlases are: as a plain image its two million pixels were decoded on the frame
     // it was handed to the graphics card, a stop of some 450 ms on a slow phone; as a bitmap the hand-over is a copy)
-    const base = Texture.from(await picture(`fx/blender/soft-${i}.webp`));
+    const { img, file } = await picture(`fx/blender/soft-${i}.webp`);
+    const base = Texture.from(img);
     base.source.style.scaleMode = 'linear';
     // (WAVE-DELAY: the glows are drawn in every fight: handed to the graphics card ahead of it, and held there through it)
     keepReady(`bfx-soft-${i}`, base.source);
+    // (CAMP-REST: its pixels are given back at the camp, its packed file kept to decode it again)
+    if (file && 'close' in img) canRest(`bfx-soft-${i}`, base.source, file, img);
     return base;
   } catch (err) {
     console.warn(`blender effects soft-${i} did not load`, err);
@@ -53,14 +57,15 @@ async function glowPage(i: number): Promise<Texture | null> {
 
 /** An atlas's picture, fetched and decoded off the page's own thread where the browser can (a bitmap, which can be closed again to
  *  give its memory back at once); given up after `TIMEOUT_MS`. */
-async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
-  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return loadImage(url);
+async function picture(url: string): Promise<{ img: ImageBitmap | HTMLImageElement; file?: Blob }> {
+  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return { img: await loadImage(url) };
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), BFX_MEM.TIMEOUT_MS);
   try {
     const res = await fetch(url, { signal: stop.signal });
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    return await createImageBitmap(await res.blob());
+    const file = await res.blob();
+    return { img: await createImageBitmap(file), file };
   } finally {
     clearTimeout(timer);
   }
@@ -70,7 +75,7 @@ async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
 function start(a: number): void {
   soft ??= Promise.all(BFX_SOFT.map((_, i) => glowPage(i)));
   void Promise.all([picture(`fx/blender/px-${a}.webp`), soft]).then(
-    ([pic, glows]) => {
+    ([{ img: pic, file }, glows]) => {
       if (!book.done(a, true, now())) {
         if ('close' in pic) pic.close();
         return;
@@ -80,6 +85,7 @@ function start(a: number): void {
       HELD.set(a, { base, bitmap: 'close' in pic ? pic : null });
       // (WAVE-DELAY: the atlases every fight may need go to the graphics card ahead of the fight, not on a spell's first cast in it)
       if (CORE.has(a)) keepReady(`bfx-px-${a}`, base.source);
+      if (CORE.has(a) && file && 'close' in pic) canRest(`bfx-px-${a}`, base.source, file, pic);
       for (const key of IN.get(a) ?? []) {
         const c = BFX_CLIPS[key];
         FRAMES.set(key, Array.from({ length: c.n }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(...bfxRect(c, i)) })));
@@ -134,14 +140,27 @@ export function bfxFrames(key: string): Texture[] {
   const c = BFX_CLIPS[key];
   if (!c || c.a >= BFX_PX.length) return [];
   const t = now();
-  if (CORE.has(c.a)) touchKept(`bfx-px-${c.a}`);
+  if (CORE.has(c.a)) {
+    // (CAMP-REST: at rest since the camp: woken, and not loaded until it is)
+    if (resting(`bfx-px-${c.a}`)) return wakeOne(`bfx-px-${c.a}`), [];
+    touchKept(`bfx-px-${c.a}`);
+  }
   const ready = book.use(c.a, t);
   // (the book is looked over when something is missing, and a few times a second otherwise: this is asked many times a frame)
   if (!ready || t - pumped > 250) pump();
   return ready ? (FRAMES.get(key) ?? []) : [];
 }
 /** A light clip's glow frames (empty for a hard one, or before its atlas has loaded). */
-export const bfxGlows = (key: string): Texture[] => GLOWS.get(key) ?? [];
+export function bfxGlows(key: string): Texture[] {
+  const g = BFX_CLIPS[key]?.g;
+  if (g && resting(`bfx-soft-${g.a}`)) return wakeOne(`bfx-soft-${g.a}`), [];
+  return GLOWS.get(key) ?? [];
+}
+
+/** CAMP-REST: at the camp with no run under way, the fight-loaded atlases are given up (the next fight asks for its own, as ever). */
+export function restBfx(): void {
+  for (const a of book.clear()) drop(a);
+}
 
 /** Ask for the atlases these clips lie in, ahead of their being played (a fight's heroes' ultimates, as it begins): they load two at a
  *  time, inside the budget. Nothing waits on them. */

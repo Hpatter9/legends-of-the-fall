@@ -67,13 +67,17 @@ export const GROUND = 0.7;
 /** The framings in which a figure is close enough for its painting; every other shows whole figures, acting. */
 const CLOSE: ReadonlySet<Angle> = new Set<Angle>(['close', 'extreme', 'ots', 'low', 'dutch']);
 
+/** How much of a painting is seen: the whole figure standing on the ground, from the waist up, or the face. */
+export type Cut = 'whole' | 'waist' | 'face';
 export interface Framing {
   /** The stage's middle and width in the picture (stage px), and a hero's height in it (a share of the picture's height). */
   x: number;
   span: number;
   h: number;
+  /** Those the picture is on, the others gone out of it to the sides (none: everybody). */
+  only?: readonly string[];
   /** Who stands close, cut from their painting: one, or a pair face to face; none on the stage. */
-  close: { who: string; side: 'mid' | 'left' | 'right' }[];
+  close: { who: string; side: 'mid' | 'left' | 'right'; cut?: Cut }[];
 }
 
 /** How long a figure fills the window before the picture goes back to the stage, in a line at least `CLOSE_MORE` longer (s): nothing is held
@@ -84,6 +88,23 @@ export const CLOSE_MORE = 1.4;
 export function keepsClose(angle: Angle | undefined, onStage: boolean, t: number, len: number): boolean {
   const most = angle === 'low' || angle === 'dutch' || angle === 'extreme' ? LOOM_S : CLOSE_S;
   return !onStage || len < most + CLOSE_MORE || t < most;
+}
+
+/** Where a talk is seen from, `t` s into the `beat`th line of its shot: the stage first; then whoever speaks, alone, from their painting (whole,
+ *  from the waist, the face); the pair again. No line is one picture from end to end, and no two lines running begin alike. */
+export type Seat = 'stage' | 'pair' | Cut;
+const LINES: readonly (readonly [Seat, Seat, Seat])[] = [['stage', 'waist', 'face'], ['whole', 'face', 'pair'], ['waist', 'pair', 'face'], ['face', 'whole', 'pair']];
+export function seatOf(beat: number, t: number, len: number): Seat {
+  const row = beat === 0 ? LINES[0] : LINES[1 + ((beat - 1) % 3)];
+  const turn = row[0] === 'stage' ? 2.2 : CLOSE_S;
+  if (len < turn + CLOSE_MORE || t < turn) return row[0];
+  return len < turn + 3 + CLOSE_MORE || t < turn + 3 ? row[1] : row[2];
+}
+/** One who fills the picture alone, line after line or in a shot of their own: seen nearer as the time goes. */
+export function cutOf(first: Cut, t: number, len: number): Cut {
+  if (len < CLOSE_S + CLOSE_MORE || t < CLOSE_S) return first;
+  const next: Cut = first === 'face' ? 'waist' : 'face';
+  return len < CLOSE_S + 3 + CLOSE_MORE || t < CLOSE_S + 3 ? next : 'whole';
 }
 
 /** How a shot is framed at a line of it. `shown`: the actors on the stage now, by id; `paints`: whether an actor has a painting. */
@@ -108,7 +129,7 @@ export function framingOf(scene: Scene, s: Shot, beat: number, shown: readonly s
   if (group.length && (angle === 'medium' || angle === 'two' || CLOSE.has(angle))) {
     const xs = group.map(home);
     const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-    return { x: mid, span: Math.max(110, (Math.max(...xs) - Math.min(...xs)) * 1.9), h: group.length > 1 ? 0.33 : 0.4, close: [] };
+    return { x: mid, span: Math.max(110, (Math.max(...xs) - Math.min(...xs)) * 1.9), h: group.length > 1 ? 0.33 : 0.4, close: [], only: [...new Set(group)] };
   }
   return wide(shown.map(home), s.cam.x);
 }
@@ -123,15 +144,15 @@ function wide(xs: readonly number[], at?: number): Framing {
 }
 
 /** How far each figure is moved along so that no two overlap (px): those on the picture are pushed apart until each has its own width (`l` to
- *  its left, `r` to its right), and the group is then slid back inside the picture. Those outside it are left alone. */
-export function spread(figs: readonly { x: number; l: number; r: number }[], w: number): number[] {
+ *  its left, `r` to its right) and `gap` of light beside it, and the group is then slid back inside the picture. Those outside it are left alone. */
+export function spread(figs: readonly { x: number; l: number; r: number }[], w: number, gap = 0): number[] {
   const on = figs.map((f, i) => ({ ...f, i, at: f.x })).filter((f) => f.x > -f.r && f.x < w + f.l).sort((a, b) => a.x - b.x);
-  for (let pass = 0; pass < 24; pass++)
+  for (let pass = 0; pass < 90; pass++)
     for (let k = 1; k < on.length; k++) {
-      const gap = on[k - 1].r + on[k].l - (on[k].at - on[k - 1].at);
-      if (gap <= 0) continue;
-      on[k - 1].at -= gap / 2;
-      on[k].at += gap / 2;
+      const over = on[k - 1].r + on[k].l + gap - (on[k].at - on[k - 1].at);
+      if (over <= 0) continue;
+      on[k - 1].at -= over / 2;
+      on[k].at += over / 2;
     }
   const out = figs.map(() => 0);
   if (!on.length) return out;
@@ -228,7 +249,11 @@ export function gestureAt(t: number, len: number, tone: 'shout' | 'whisper' | un
 /** Those already on the stage as a film opens walk on to their places as its window is lit: how far off they still are (stage px), 0 once there. */
 export const OPEN_S = 2.4;
 export const OPEN_PX = 170;
-export const opening = (shot: number, t: number): number => (shot > 0 || t >= OPEN_S ? 0 : OPEN_PX * (1 - t / OPEN_S));
+export function opening(shot: number, t: number, len = 9): number {
+  // (a short first shot is walked on to quicker, so they are seen in it)
+  const s = Math.min(OPEN_S, len * 0.55);
+  return shot > 0 || t >= s ? 0 : OPEN_PX * (1 - t / s);
+}
 
 /** How long a pose from `row` of `n` frames takes to play once (s), and what follows it: a blow or a cast goes back to standing. */
 export const playsFor = (row: Row, n: number): number => (row === 'attack' || row === 'attack2' ? FRAME_S[row] * (n + 2) + 0.7 : Infinity);
@@ -312,8 +337,29 @@ export const toldOf = (text: string | undefined): string | null => {
   return id ? `eidolon:${id}` : null;
 };
 
-/** The Eidolons that have fought (their chains' trials), whose shadows move: each one's battle sheet. The others stand as their paintings. */
-export const TOLD_SHEET: Readonly<Record<string, string>> = { 'eidolon:nivra': 'eidolon_nivra', 'eidolon:voltara': 'eidolon_voltara', 'eidolon:gorm': 'eidolon_gorm', 'eidolon:aurelan': 'eidolon_aurelan', 'eidolon:vaelkhar': 'eidolon_vaelkhar' };
+/** How some are cut otherwise than the rest. `from`: another picture of them in the game, where the painting has its own ground (the Mythics': their
+ *  figures for the Crown Terrace). `whole`: read by its whole outline and no nearer. `side`: a head on a long neck, which comes in
+ *  from the picture's side. `fill`: how broad it stands at most (the picture's widths). `hand`: painted all in small detail, and opened only where a hand has
+ *  drawn it (`shadowHand.ts`). `over` and `bias` as in `Cut`. */
+export interface OwnCut {
+  from?: string;
+  whole?: boolean;
+  side?: boolean;
+  fill?: number;
+  hand?: boolean;
+  over?: number;
+  bias?: number;
+}
+const HAND: OwnCut = { hand: true, over: 0, bias: 0.45 };
+/** The Eidolons, cut for their call films (`tools/shadow-scenes/eidolons.py`): what is white in them is open, and nothing else. */
+const FILM = (id: string): OwnCut => ({ from: `ui/shadow/eid-${id}.webp`, over: 0, bias: 0.45 });
+const TERRACE = (id: string): OwnCut => ({ from: `ui/crown-terrace/hero-${id}.webp` });
+export const CUTS: Readonly<Record<string, OwnCut>> = {
+  vael: TERRACE('vael'), astrax: TERRACE('astrax'), ilyra: TERRACE('ilyra'), orrun: TERRACE('orrun'), nyxara: TERRACE('nyxara'),
+  'eidolon:nivra': { ...FILM('nivra'), side: true, fill: 0.92 }, 'eidolon:vaelkhar': { ...FILM('vaelkhar'), fill: 1 }, 'eidolon:voltara': FILM('voltara'), 'eidolon:gorm': { ...FILM('gorm'), whole: true }, 'eidolon:aurelan': { ...FILM('aurelan'), whole: true },
+  'hero:barbarian': HAND, 'hero:siegeBot': { ...HAND, whole: true }, 'hero:juggernaut': HAND,
+};
+export const ownCut = (key: string): OwnCut | undefined => CUTS[key] ?? CUTS[key.replace(/^(hero|awake):/, '')];
 
 /* ------------------------------------------------------------ the light */
 
@@ -355,6 +401,23 @@ export function burstOf(s: Shot, shotT: number, startOf: (line: number) => numbe
   const looks = (s.acts ?? []).filter((a) => 'look' in a && s.fx?.includes('flash')).map((a) => shotT - (a.line ? startOf(a.line) : 0)).filter((t) => t >= 0);
   if (looks.length) return Math.min(...looks);
   return s.fx?.includes('flash') || s.cut === 'smash' || s.cut === 'flash' ? shotT : -1;
+}
+
+/** Where a hero's head is in its painting, where a weapon, a wing or a pennon stands higher: its middle across and its top (shares), set by eye. */
+export const HEADS: Readonly<Record<string, readonly [number, number]>> = {
+  karasu: [0.8, 0.24], dreadPirate: [0.5, 0.2], barbarian: [0.61, 0.09], warlock: [0.59, 0.17], siegeBot: [0.44, 0.23], lancer: [0.48, 0.15], rifleBot: [0.37, 0.17],
+  yamabushi: [0.76, 0.12], reaper: [0.56, 0.19], juggernaut: [0.51, 0.2],
+};
+/** The same for the awakened pictures, which hold their weapons higher still. */
+export const AWAKE_HEADS: Readonly<Record<string, readonly [number, number]>> = {
+  peasant: [0.43, 0.12], lightningMage: [0.55, 0.14], druid: [0.5, 0.1], tyrant: [0.55, 0.22], bloodGargoyle: [0.52, 0.17], warlock: [0.56, 0.11], sage: [0.49, 0.08],
+  bellWarden: [0.47, 0.11], reaper: [0.62, 0.28], wolfBard: [0.56, 0], plagueDoctor: [0.45, 0.08], falconer: [0.55, 0.1], kraken: [0.45, 0],
+  samuraiCommander: [0.52, 0.2], yamabushi: [0.62, 0.01], wizard: [0.47, 0.06], kunoichi: [0.55, 0.01], archer: [0.51, 0.1],
+};
+/** The head set by eye for a painting (`hero:knight`, `awake:knight`), if it has one. */
+export function headOf(key: string): readonly [number, number] | undefined {
+  const [kind, id] = key.split(':');
+  return kind === 'hero' ? HEADS[id] : kind === 'awake' ? AWAKE_HEADS[id] : undefined;
 }
 
 /** Where a foe's eyes are in its painting (shares across and down it, and how large), set by eye; and their colour where it is not fire's. */

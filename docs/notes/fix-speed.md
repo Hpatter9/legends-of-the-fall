@@ -274,9 +274,9 @@ The Muster is in no check (the Nemesis War is off).
   the line first, 2.6 s after; the king's pick up at 57 s, then 49. One who taps through at once and skips the film meets the first
   deploy about 2 s later than before (31 s, then 33).
 - `handover.mjs` (new): a first visit against a server that lets files be kept, as the game's host does: nothing fetched before the worker
-  is sent twice but the shell, in a tab or installed. Installed, nine rulers' pictures (15 MB) may still come both ways: the page loads
-  them while the worker is part of the way down a list it made earlier. A look at the store just before each fetch, in the worker's
-  `fill`, would end it. (A private window, which the other tools open, never answers from its cache: this tool keeps a profile.)
+  is sent twice but the shell, in a tab or installed. Installed, nine rulers' pictures (15 MB) came both ways, as the page loads
+  them while the worker is part of the way down a list it made earlier; since 0.805.0 the worker's `fill` looks in the store again just
+  before each fetch, and none does. (A private window, which the other tools open, never answers from its cache: this tool keeps a profile.)
 - `modes.mjs` (new): the Daily, the Long Road walked on into its next stretch, a quest battle with its guest, a duel with a nemesis from
   outside the army (a build with the Nemesis War's switch on: no duel can happen in the game as it is) and the Fox Guise carried to
   another army, each begun at 20 Mbps with 206 sheets still to come: every fighter had its picture throughout.
@@ -299,3 +299,4 @@ Measured with Chromium's own memory dump (393x852 at two device pixels), and by 
 - What the game does hold for good: **182 MB of effect atlases** as decoded bitmaps (the king's spells, the heroes' skills, the Blender
   effects), from the first minute whether or not a fight needs them (a device of 4 GB or less, and every iPhone, already loads the
   spells' at a quarter); and after a run some **130 to 216 MB of pictures on the graphics card**, never let go at the camp.
+  CAMP-REST has since given back the atlases' copies at the camp (`camp-rest.md`).

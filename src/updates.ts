@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.807.0',
+    date: '2026-12-22',
+    title: 'Paper and Light',
+    notes: ['Every story scene now plays as a shadow play: paper figures before stained glass, with the camera moving and light through the armour.', 'A slower phone gets calmer scenes by itself. Settings, Gameplay, Painted story scenes brings the old panels back.', 'The game holds far fewer pictures in memory at the camp and in later fights, and gives them back after each run.', 'A first install no longer downloads the kings\' pictures twice.', 'Diagnostics now shows how smoothly the story scenes play on your device.'],
+  },
+  {
     version: '0.806.0',
     date: '2026-12-21',
     title: 'Shadow and Glass',

@@ -33,9 +33,14 @@ export const GLASSES = {
   // Askel's: a hide of coal. Smoked panes, and the leading between them is molten: the lines burn and the panes are dark, until his heat
   // (`uHeat`) lights them through. The heat goes out from a point in rings (`uPulse`), as a breath goes through a banked fire.
   askel: `
-uniform float uHeat, uMolten, uSwell; uniform vec4 uPulse;
+uniform float uHeat, uMolten, uSwell, uMelt; uniform vec4 uPulse, uReach;
+// (his breath, uBreath: from where, which way, how far; uBreathB: how wide at the lip, how it opens, how strong. uBlast: the same, coming at us: from where, how far, how strong)
+uniform vec4 uBreath, uBreathB, uBlast;
+vec3 ember(float k){ return k > 1.0 ? mix(vec3(1.55, 0.86, 0.20), vec3(2.0, 1.75, 1.05), clamp((k - 1.0)*2.0, 0.0, 1.0)) : k > 0.62 ? mix(vec3(1.35, 0.36, 0.035), vec3(1.55, 0.86, 0.20), (k - 0.62)/0.38) : k > 0.28 ? mix(vec3(0.62, 0.075, 0.012), vec3(1.35, 0.36, 0.035), (k - 0.28)/0.34) : mix(vec3(0.07, 0.008, 0.003), vec3(0.62, 0.075, 0.012), max(k, 0.0)/0.28); }
+// (a pane of it, q running with the stream, s its streaks: dark at its heart as it cools, its leading burning)
+vec3 molten(vec2 q, float k, float s){ vec2 id; vec3 v = voro(q, 0.47, id); float b = v.z; float h = h1(id + 5.1); k += 0.50*(h - 0.5) + 0.75*(s - 0.47); vec3 c = ember(k)*(0.62 + 0.5*h); return mix(c, ember(min(k + 0.42, 1.25)), smoothstep(0.10, 0.015, b)*0.9); }
 void main(){
-  vec2 g = world(); float px = 1.0/uCam.z; vec2 q = g + 7.0*vec2(vn(g*0.02 + uTime*0.25), vn(g*0.02 + 40.0 - uTime*0.2));
+  vec2 g = world(); float px = 1.0/uCam.z; vec2 q = g + vec2(0.0, -uMelt*(30.0 + 120.0*vn(vec2(g.x*0.022, 3.0)))*smoothstep(-60.0, 260.0, g.x - uBreath.x)) + 7.0*vec2(vn(g*0.02 + uTime*0.25), vn(g*0.02 + 40.0 - uTime*0.2));
   vec2 id; vec3 v = voro(q/uCell, 0.46, id); vec2 cw = v.xy*uCell; float bd = v.z*uCell; float r1 = h1(id+3.7), r2 = h1(id+11.3);
   float dp = length(g - uPulse.xy); float ring = uPulse.w*exp(-pow((dp - uPulse.z)/170.0, 2.0)); float heat = uHeat + ring;
   vec3 col = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(col, vec3(0.3, 0.59, 0.11));
@@ -48,6 +53,18 @@ void main(){
   float flow = 0.45 + 0.75*vn(g*0.013 + vec2(uTime*0.35, -uTime*0.5)) + 0.35*vn(g*0.05 - uTime*0.6); float w = uLead*(0.65 + 0.7*vn(g*0.03 + 9.0)); float hot = uMolten*flow*(0.35 + heat)*(0.35 + 0.65*clamp(dot(L, vec3(0.4)), 0.0, 1.6));
   float line = smoothstep(w + 1.4*px, w*0.35, bd); c *= smoothstep(w*0.4, w*1.9, bd);
   c += line*mix(vec3(0.75, 0.10, 0.02), vec3(1.0, 0.72, 0.26), clamp(hot*0.75, 0.0, 1.0))*hot*1.25; c += vec3(1.0, 0.24, 0.04)*exp(-bd/(w*3.2))*hot*0.32;
+  // (the light goes out from him, and comes back to him: uReach, from where, how far, how much of what lies beyond is left)
+  float rd = length(g - uReach.xy); c *= mix(1.0, uReach.w, smoothstep(uReach.z*0.72, uReach.z + 60.0, rd + 70.0*(vn(g*0.012) - 0.5)));
+  if(uBreathB.z > 0.0){
+    vec2 d = g - uBreath.xy; float ca = cos(uBreath.z), sa = sin(uBreath.z); float u = d.x*ca + d.y*sa, y = d.y*ca - d.x*sa; float up1 = max(u, 0.0); float turb = fbm(vec2(up1*0.0065 - uTime*4.6, y*0.009)) - 0.47; float w = uBreathB.x + uBreathB.y*pow(up1, 0.94);
+    float lick = fbm(vec2(up1*0.012 - uTime*6.0, y*0.014 + 7.0)); float e = abs(y + turb*w*0.8*smoothstep(0.0, 160.0, up1))/(w*(0.66 + 0.72*lick)); float front = uBreath.w*(0.78 + 0.5*fbm(vec2(y*0.012, uTime*3.0 + 4.0))); float al = smoothstep(front, front - 150.0, u)*smoothstep(-14.0, 10.0, u);
+    float m = smoothstep(1.0, 0.80, e)*al; float k = 1.38 - 0.85*e*e - 0.72*up1/800.0 + 0.9*turb; vec3 f = molten(vec2(pow(up1 + 20.0, 0.80)*0.058 - uTime*4.6, y/w*2.9 + turb*2.2), k, fbm(vec2(up1*0.0055 - uTime*7.0, y/w*7.0 + turb*3.0)));
+    c += vec3(1.0, 0.34, 0.05)*exp(-max(e - 0.9, 0.0)*2.4)*smoothstep(front + 160.0, front - 200.0, u)*smoothstep(-160.0, 60.0, u)*0.30*uBreathB.z; c = mix(c, f*0.92*uBreathB.z, m);
+  }
+  if(uBlast.w > 0.0){
+    vec2 d = g - uBlast.xy; float rr = length(d), an = atan(d.y, d.x); float tn = fbm(vec2(an*2.2 + 3.0, log(rr + 30.0)*2.0 - uTime*3.4)); float R = uBlast.z*(0.62 + 0.85*tn); float m = smoothstep(R, R*0.86, rr); float k = 1.35 - 1.15*rr/max(uBlast.z*0.55, 700.0) + 1.1*(tn - 0.47); k = max(k, 0.40 + 0.9*(tn - 0.4));
+    vec3 f = molten(vec2(log(rr + 90.0)*3.0 - uTime*4.2, an*5.6 + 2.6*(tn - 0.5)), k, fbm(vec2(log(rr + 90.0)*2.2 - uTime*4.4, an*11.0))); c += vec3(1.0, 0.34, 0.05)*exp(-max(rr/R - 1.0, 0.0)*4.0)*0.35*uBlast.w; c = mix(c, f*0.92*uBlast.w, m*min(1.0, uBlast.w));
+  }
   o = vec4(c, 1.0);
 }`,
   // Nivra's: the ice of a mere, cut in long slabs, one bed on another, as a lake lays its winters down. Night and pearl over the water's line

@@ -194,6 +194,12 @@ for (const f of readdirSync('src/art/crown-terrace').filter((f) => f.endsWith('.
   copyFileSync(`src/art/crown-terrace/${f}`, `${out}/ui/crown-terrace/${f}`);
   UI_FILES.push(`ui/crown-terrace/${f}`);
 }
+// SHADOW-SCENES: the Eidolons' paper, for the scenes played as shadow plays
+mkdirSync(`${out}/ui/shadow`, { recursive: true });
+for (const f of readdirSync('src/art/shadow').filter((f) => f.endsWith('.webp'))) {
+  copyFileSync(`src/art/shadow/${f}`, `${out}/ui/shadow/${f}`);
+  UI_FILES.push(`ui/shadow/${f}`);
+}
 mkdirSync(`${out}/ui`, { recursive: true });
 // (ART-WIRE-SMALL: and the few painted pieces kept as .webp there, the tutorial's pointing hand: ui/coach-hand.webp)
 for (const f of readdirSync('src/art/ui').filter((f) => /\.(png|webp)$/.test(f) && !f.startsWith('tab-'))) {
