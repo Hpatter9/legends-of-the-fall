@@ -27,7 +27,7 @@ uniform vec2 uLight, uLight2; uniform float uLightR, uLightI, uAmb, uLight2R, uL
 uniform vec3 uReveal; uniform vec4 uDark; uniform float uCrack, uStars;
 uniform vec4 uGrow, uGrow2; uniform vec3 uGrowCol; uniform float uGrowKind;
 uniform float uAurora; uniform vec3 uAur1, uAur2; uniform float uFlash; uniform vec3 uFlashCol;
-uniform vec4 uHole; uniform vec3 uHoleCol;
+uniform vec4 uHole; uniform vec3 uHoleCol; uniform vec4 uDisc; uniform vec3 uDiscCol; uniform vec4 uRipple;
 out vec4 o;
 vec3 voro(vec2 x, out vec2 id){
   vec2 n = floor(x), f = fract(x); vec2 mg, mr; float md = 8.0;
@@ -77,6 +77,9 @@ void main(){
   float alive = 1.0 - smoothstep(-30.0, 30.0, length(cw - uReveal.xy) + (r2-0.5)*160.0 - uReveal.z); float dead = smoothstep(0.0, 70.0, dot(cw, uDark.xy) - uDark.z + (r3-0.5)*260.0)*step(r1, uDark.w); float lit = alive*(1.0 - dead);
   float d1 = length(g - uLight)/uLightR, d2 = length(g - uLight2)/uLight2R; vec3 light = vec3(uAmb) + uLightCol*uLightI/(1.0 + d1*d1) + uLight2Col*uLight2I/(1.0 + d2*d2);
   vec3 c = col*tex*light*lit + (uLightCol*uLightI*0.45*exp(-d1*d1*8.5) + uLight2Col*uLight2I*0.45*exp(-d2*d2*8.5))*lit*tex; c += uPal2*ridge*0.10*light;
+  // (a disc in the window, a sun or a moon or a drum's skin, with its own lead round it; a ripple of light running out through the panes)
+  float dd = uDisc.z > 0.0 ? uDisc.z - length(g - uDisc.xy) : -99.0; if(dd > -12.0) c = mix(c, uDiscCol*tex*(0.62 + 0.5*r1)*uDisc.w, smoothstep(-1.0, 1.0, dd));
+  if(uRipple.w > 0.0){ float q = (length(cw - uRipple.xy) - uRipple.z)/70.0; c *= 1.0 + uRipple.w*exp(-q*q); }
   float crack = 0.0; if(lit < 0.98 && uCrack > 0.0 && r2 > 0.35){ vec2 id2; vec3 v2 = voro(g/(uCell*0.34) + 31.0, id2); crack = (1.0 - smoothstep(0.0, 0.05, v2.z))*uCrack; }
   c = mix(c, vec3(0.016, 0.02, 0.032)*(0.7 + 0.6*streak) + col*0.02 + vec3(0.05, 0.055, 0.07)*crack, 1.0-lit); c *= 1.0 - 0.5*crack*dead*lit;
   c += vec3(0.8, 0.86, 1.0)*uStars*step(0.955, r1)*(0.55 + 0.45*sin(uTime*1.3 + r2*40.0))*tex;
@@ -84,6 +87,7 @@ void main(){
   // (panes fallen out: the open sky behind, a splinter left in the lead here and there)
   if(uHole.w > 0.0){ float out1 = step(length(cw - uHole.xy) + (r2-0.5)*150.0, uHole.z)*step(r3, uHole.w); float spl = step(bd, uCell*0.16*vn(g*0.12 + id)); c = mix(c, uHoleCol*(0.75 + 0.5*vn(g*0.008)) + uLightCol*uLightI*0.12/(1.0 + d1*d1), out1*(1.0 - spl)); }
   float lead = smoothstep(uLead, uLead + 1.5*px, bd); if(uRings > 0.0 && uPat > 2.5 && uPat < 3.5) lead *= mix(0.45, 1.0, smoothstep(uLead*0.35, uLead*0.35 + 1.5*px, inner));
+  if(uDisc.z > 0.0) lead *= smoothstep(uLead*1.6, uLead*1.6 + 1.5*px, abs(dd));
   if(uBars > 0.0) lead *= smoothstep(1.6, 1.6 + 1.5*px, abs(mod(g.y + 60.0, uBars) - uBars*0.5)); c = mix(uLeadCol, c, lead);
   float gr = max(grow(g, uGrow), grow(g, uGrow2)); if(uGrowKind > 1.5) c += uGrowCol*gr*(0.8 + 0.3*sin(uTime*3.0 + g.y*0.01)); else c = mix(c, uGrowCol*(0.34 + 0.5*dot(light, vec3(0.33))) + c*0.35, gr*0.9);
   c += uFlashCol*uFlash; o = vec4(c, 1.0);
@@ -135,7 +139,7 @@ void main(){
   if(uGust > 0.0){ vec2 gp = vec2(S.x*0.6 - uTime*2.4, S.y*1.8 + 0.5*sin(S.x*3.0 + uTime*2.0)); float n = fbm(gp*3.2), fr = S.x + 0.55*(n - 0.5) + 0.12*sin(S.y*5.0), v = smoothstep(-0.12, 0.28, uGust*4.0 - 0.25 - fr)*(1.0 - smoothstep(-0.12, 0.28, uGust*4.0 - 2.3 - fr)); float st = vn(vec2(gp.x*9.0, gp.y*46.0)); c = mix(c, uGustCol*(0.62 + 0.7*n) + (uGustCol*0.6 + 0.2)*smoothstep(0.62, 0.9, st)*0.6, v); }
   c = mix(c, uFadeCol, uFade);
   c = c/(1.0 + 0.22*c); c = pow(c, vec3(0.92)); vec2 vq = S - 0.5; c *= 1.0 - 0.8*dot(vq, vq);
-  vec2 WS = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y)/uRes; vec4 wd = texture(uWords, WS); float ws = textureLod(uWords, WS, 4.0).a; c *= 1.0 - 0.8*smoothstep(0.0, 0.3, ws); c = mix(c, wd.rgb/max(wd.a, 0.001), wd.a) + soft(uWords, WS, 5.0)*0.6;
+  vec2 WS = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y)/uRes; vec4 wd = texture(uWords, WS); float ws = textureLod(uWords, WS, 4.0).a; c *= 1.0 - 0.86*smoothstep(0.0, 0.2, ws); c = mix(c, wd.rgb/max(wd.a, 0.001), wd.a) + soft(uWords, WS, 5.0)*0.6;
   c += (h1(gl_FragCoord.xy + uSeed*7.0) - 0.5)*0.020*(0.35 + c) + (h1(gl_FragCoord.yx + uSeed*3.0) - 0.5)/255.0*2.0; o = vec4(max(c, 0.0), 1.0);
 }`;
 

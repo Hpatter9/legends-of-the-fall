@@ -31,9 +31,11 @@ export const toScene = (cam, [x, y]) => [(x - W / 2) / cam[2] + cam[0], (y - H /
 export const rgb = (c, a = 1) => `rgba(${c.map((v) => Math.round(255 * v)).join(',')},${a})`;
 
 /** The glass as it starts; a scene changes what it needs (`Object.assign(G, {...})`). `uPat`: 0 free shards, 1 diamonds, 2 courses of blocks, 3 scales
- *  (`uRings` rings in each: waves), 4 hexagons, 5 a web round `uPatC`, 6 a maze. `uGrowKind`: 0 frost, 1 moss, 2 glowing cracks. */
+ *  (`uRings` rings in each: waves), 4 hexagons, 5 a web round `uPatC`, 6 a maze. `uGrowKind`: 0 frost, 1 moss, 2 glowing cracks.
+ *  `uGrow` where from [x, y], how far, how thick; `uHole` panes fallen out [x, y, radius, share]; `uDisc` a sun or moon [x, y, radius, brightness];
+ *  `uRipple` light running out through the panes [x, y, radius, strength]. */
 export const glass = (t) => ({ uTime: t, uMix: 0, uCam: [360, 640, 1], uRect: [-90, -150, 900, 1580], uPat: 0, uCell: 54, uLead: 2, uK: [1, 0.82], uSkew: 0, uWarp: 0, uFacet: 0, uBars: 0, uRings: 0, uPatC: [360, 500], uSat: 1.3, uPalMix: 0, uTint: [1, 1, 1], uPal0: [1, 1, 1], uPal1: [1, 1, 1], uPal2: [1, 1, 1], uPal3: [1, 1, 1], uLeadCol: [0, 0, 0],
-  uLight: [360, 560], uLightR: 420, uLightI: 1.3, uAmb: 0.22, uLightCol: [1, 0.85, 0.6], uLight2: [0, 0], uLight2R: 120, uLight2I: 0, uLight2Col: [1, 1, 1], uReveal: [360, 640, 9000], uDark: [1, 0, 99999, 0], uCrack: 1, uStars: 0, uGrow: [0, 0, 0, 0], uGrow2: [0, 0, 0, 0], uGrowCol: [0.62, 0.78, 1], uGrowKind: 0, uAurora: 0, uAur1: [0.25, 0.85, 0.95], uAur2: [0.62, 0.35, 1], uFlash: 0, uFlashCol: [1, 1, 1], uHole: [0, 0, 0, 0], uHoleCol: [0.1, 0.1, 0.2] });
+  uLight: [360, 560], uLightR: 420, uLightI: 1.3, uAmb: 0.22, uLightCol: [1, 0.85, 0.6], uLight2: [0, 0], uLight2R: 120, uLight2I: 0, uLight2Col: [1, 1, 1], uReveal: [360, 640, 9000], uDark: [1, 0, 99999, 0], uCrack: 1, uStars: 0, uGrow: [0, 0, 0, 0], uGrow2: [0, 0, 0, 0], uGrowCol: [0.62, 0.78, 1], uGrowKind: 0, uAurora: 0, uAur1: [0.25, 0.85, 0.95], uAur2: [0.62, 0.35, 1], uFlash: 0, uFlashCol: [1, 1, 1], uHole: [0, 0, 0, 0], uHoleCol: [0.1, 0.1, 0.2], uDisc: [0, 0, 0, 1], uDiscCol: [1, 0.7, 0.4], uRipple: [0, 0, 0, 0] });
 /** The air as it starts. `uWK` the weather (1 snow, 2 rain, 3 embers, 4 leaves, 5 sand, 6 fireflies), `uW` how much (0 to 1), `uWCol` its colour. */
 export const air = (t) => ({ uTime: t, uLightS: [360, 560], uWind: [0.5, 1], uHaze: 0.5, uShaft: 0.8, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.06, 0.05, 0.08], uFarDark: 0, uFog: [0, 1, 0], uFogCol: [0.2, 0.045, 0.02], uW: 0, uWK: 0, uWCol: [0.42, 0.5, 0.66], uClearTint: [0.4, 0.75, 1] });
 
@@ -102,9 +104,15 @@ export function toClear(draw, alpha = 0.5) {
 }
 /** Light on `glow` hidden wherever the middle plane stands before it. Call after the figures, before their own lights. */
 export function hideBehindMid() { glow.save(); glow.setTransform(1, 0, 0, 1, 0, 0); glow.globalCompositeOperation = 'destination-out'; glow.drawImage(mid.canvas, 0, 0); glow.restore(); }
-/** A thrown or falling flame: a tongue of light at (x, y) on the canvas, `s` high, licking. */
+/** A flame at (x, y) on the canvas, `s` high: tongues of three heats, licking, each on its own time. */
 export function fire(c, x, y, s, t, k = 0, col = [1, 0.5, 0.1]) {
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter'; for (const [w, h, a, q] of [[0.42, 1, 0.3, 0], [0.28, 0.74, 0.5, 0.35], [0.15, 0.46, 0.9, 0.8]]) { c.fillStyle = rgb(col.map((v) => lerp(v, 1, q * 0.7)), a); c.beginPath(); c.moveTo(x - s * w, y); const tip = x + s * 0.16 * Math.sin(t * 7 + k * 3); c.bezierCurveTo(x - s * w * 1.25, y - s * h * 0.45, tip - s * w * 0.2 + s * 0.1 * Math.sin(t * 11 + k), y - s * h * 0.6, tip, y - s * h * (0.92 + 0.12 * Math.sin(t * 13 + k * 5))); c.bezierCurveTo(tip + s * w * 0.35 + s * 0.09 * Math.sin(t * 9 + k * 2), y - s * h * 0.55, x + s * w * 1.25, y - s * h * 0.4, x + s * w, y); c.quadraticCurveTo(x, y + s * 0.12, x - s * w, y); c.fill(); } c.restore();
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter';
+  for (const [hot, al, big] of [[0, 0.26, 1], [0.4, 0.34, 0.72], [0.9, 0.7, 0.42]]) {
+    c.fillStyle = rgb(col.map((v) => lerp(v, 1, hot * 0.75)), al); c.beginPath();
+    for (let j = 0; j < 5; j++) { const q = (j - 2) / 2, f = 0.5 + 0.5 * Math.sin(t * (6.3 + j) + k * 3.1 + j * 2.4), h = s * big * (1 - 0.42 * q * q) * (0.66 + 0.4 * f), w = s * big * 0.17, bx = x + q * s * 0.27 * big, tip = bx + s * 0.09 * Math.sin(t * 7.7 + j * 1.9 + k) - q * s * 0.1;
+      c.moveTo(bx - w, y); c.bezierCurveTo(bx - w * 1.5, y - h * 0.4, tip - w * 0.5, y - h * 0.62, tip, y - h); c.bezierCurveTo(tip + w * 0.3, y - h * 0.6, bx + w * 1.6, y - h * 0.42, bx + w, y); c.quadraticCurveTo(bx, y + s * 0.07 * big, bx - w, y); }
+    c.fill(); }
+  c.restore();
 }
 /** A banner on a pole: cloth `w` by `h` from (x, y) up the pole, waving; `cut` its end (0 square, 1 swallow-tailed, 2 torn). */
 export function banner(c, x, y, pole, w, h, t, k = 0, cut = 1, amp = 8) {

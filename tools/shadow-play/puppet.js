@@ -20,6 +20,8 @@ export function buildRig(rig, img) {
   }
   // (a part that stays in the body too, cloth that only ripples, is rubbed out of the body where it is drawn rippling)
   for (const part of Object.values(rig.parts)) if (part.keep) { b.save(); b.globalCompositeOperation = 'destination-out'; path(b, part.poly); b.fill(); b.restore(); }
+  // (`patch`: black put back into the body where a part taken out left a hole)
+  if (rig.patch) b.fill(new Path2D(rig.patch));
   for (const [name, d] of Object.entries(rig.drawn ?? {})) { const [pc, p] = cv(); p.fill(new Path2D(d)); rig.parts[name].cv = pc; }
   rig.body = body;
   return rig;

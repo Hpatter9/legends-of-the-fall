@@ -60,6 +60,8 @@ python3 tools/shadow-play/make.py sound orcs-warlord          # the sound again,
 - **Light is the subject**: put `uLight` where the eye should go; too much of it and glowing lines burn out to white.
 - **Cloth drawn small** shows stripes: give its `wave` `step: 6, lap: 9`.
 - **Hold back on detail in the dark**: grain and snow over black cost bitrate and read as dirt.
+- **A hole where a limb was**: a part cut out of the body leaves light in it; the rig's `patch` (a path) puts the black back.
+- **A sun or a moon** is the glass's `uDisc` (`[x, y, r, brightness]`, `uDiscCol`); `uRipple` (`[x, y, r, strength]`) is a ring running out over it.
 - Do not run two renders of one film at once: they share its `work/`. A page keeps the `film.js` it loaded.
 
 ## Looks taken (add yours before you start)
@@ -68,10 +70,10 @@ python3 tools/shadow-play/make.py sound orcs-warlord          # the sound again,
 |---|---|---|---|---|---|
 | intro | plain shards | gold, then fire, then every land | dust | wings and cloaks wipe | the sun is a rose window |
 | witch | cut ice, tall | blue, violet, white | snow | frost grows, ice breaks | the picture is a page of her book |
-| orcs-warlord | 0 warped, tall | blood, soot | embers | to a drum's beat | the drum's skin is the sun |
-| undead-warlord | 1 tall diamonds | grave green to ice | rain that turns to snow | things rise | the dead stand up in the reflection first |
-| beasts-warlord | 3 scales | harvest gold | leaves | a charge, never stopping | the hill is his back |
-| wildwood-warlord | 5 a web, as tree rings | moss, sap | fireflies | growth | the trees are his ribs of antler |
+| orcs-warlord | 5 a web, as a drum's laced skin | blood, soot | embers | to a drum's beat | the drum's skin is the sun |
+| undead-warlord | 1 tall diamonds | grave green to ice | rain that turns to snow | things rise | the dead stand up in the reflection first; their king hangs under the ice |
+| beasts-warlord | 3 scales | harvest gold | leaves | a charge, never stopping | the hill is his back, the ruin his crown |
+| wildwood-warlord | 0 leaded leaves, warped | moss, sap | fireflies | growth | the trees are his ribs of antler |
 | labyrinth-warlord | 6 a maze | sandstone, torchlight | dust | walls slide | the maze closes into his face |
 | ogres-warlord | 2 courses of boulders | slate, firelight | snow | footfalls | the mountain gets up |
 | yokai-warlord | 3 waves | indigo, vermilion | petals | a procession, sideways | the lanterns are his eyes |
