@@ -1,5 +1,5 @@
-// The notices strangers pin to the quest board: each one in its writer's own hand (a worried cat owner, a choirmaster, a landlord, an
-// anonymous duellist...), two at a time. One short story runs through them (the lost cat). Pure data (`../questData.ts` has the shapes).
+// The notices strangers pin to the quest board: each one in its writer's own hand (a mother, a choirmaster, farmers, a blade with
+// no name...), two at a time. One short story runs through them (Edna's boy, and what followed him home). Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
 
@@ -15,7 +15,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
       'He will not come out to soldiers. He was never afraid of animals. If you have someone of the wild, or of the beasts, he would come to them. Edna, at the bakery.',
     ],
     going: 'Below the notice, in the same hand: "He has a whistle. If you hear a whistle, please stop."',
-    done: ['Edna, at the bakery: He heard your hero call, and he whistled. He had been in a hollow tree for three days with his arms round that dog. He says that I should give you this. He says he does not need it now.'],
+    done: ['Edna, at the bakery: He heard your hero call, and he whistled. He had been in a hollow tree for three days with his arms round that dog. He put this on the counter for you himself. He sleeps in with us now, dog and all.'],
     goal: { kind: 'wavesWon', n: 2, army: 'beasts', with: { traits: ['beast', 'wild'] } },
     reward: { crowns: 160, keepsake: "Pip's wooden whistle" },
     mood: 'sad',
@@ -80,7 +80,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
       'We are not looking for singers. We are looking for whoever it is that people follow back on to their feet. Your holy ones, your wardens, those who tend the rest: let them lead the field in eight fights, and we will know who to ask. The Choirmaster.',
     ],
     going: 'The list of the choir hangs beside the notice. Somebody has begun to write new names under the old ones, and crossed none of them out.',
-    done: ["The Choirmaster: They came last night, straight from the field, and stood among us. They did not know the words. It did not matter. A man named Lovell heard it from the road, a wolf's head on his shoulders, and came in and took the low part. He asks if he may sing with your company too."],
+    done: ["The Choirmaster: They came last night, straight from the field, and stood among us. They did not know the words. It did not matter. A wolf named Lovell heard it from the road, with a lute on his back, and came in and took the low part. He asks if he may sing with your company too."],
     goal: { kind: 'mvp', n: 3, by: { traits: ['holy', 'warden', 'support'] } },
     reward: { crowns: 200, shards: { kind: 'wolfBard', n: 3 } },
     mood: 'sad',
@@ -92,8 +92,8 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'undead' },
     text: 'A Blade hero is the MVP of 3 wins',
     offer: [
-      'There is no name. The note is held up by a knife: "I was the first blade of a keep that fell. We were good. We leaned on our spellcasters, and when they died we did not know how to stand."',
-      '"I hear that this keep has blades. Let them stand alone, on the Hard road, with no spell from the crown, and let one of them lead the field eight times. I will wait seven days. I want to know if it can be done."',
+      'The note has no name on it, and a knife through it. "I was the first blade of a keep that fell. When our spellcasters died, we did not know how to stand."',
+      '"Let your blades stand alone, on Hard. I will wait seven days. I want to know if it can be done."',
     ],
     going: 'The knife has not been taken down. Everyone who passes the board looks at it.',
     done: ['A second note, under the same knife: "So it could be done. I am glad, and I am sorry that I was not good enough to know it. I have left my whetstone, and ore for an edge that will hold. I am going back to bury my friends."'],
@@ -108,11 +108,11 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'labyrinth' },
     text: 'Beat the Gorgon Queen or the Minotaur Champion on Hard or harder',
     offer: [
-      'To whoever will read this. Our village went into the Labyrinth eleven years ago, to hide from the first of the armies. There is a hall in there where they are all still standing. The gorgon did it, and the minotaur guards the door.',
-      'A mason tells me that stone of that kind lets go when its makers are beaten on the Hard road, twice over. He says that nobody must fall in front of them, or there will be one more in that hall. I was away at market that day. Signed, Joan Tarn.',
+      'Our village hid in the Labyrinth eleven years ago. They are all still standing there, in stone. The gorgon did it, and the minotaur guards the door.',
+      'They will wake if either is beaten twice on Hard, and nobody falls. I was away at market that day. Joan Tarn.',
     ],
     going: "Under the notice she has left a pair of child's shoes. They are very old. They have been polished.",
-    done: ["Joan Tarn: My girl was four. She is still four. She asked me why I was so old, and then she asked for her shoes. This was the village's money. They took it in there with them, to keep it safe. We have talked it over, and we want you to have it."],
+    done: ["Joan Tarn: My girl was four. She is still four. She asked me why I was so old, and then she asked for her shoes. This was the village's money. They took it in there with them, to keep it safe. Nobody could think of a safer place for it than your hands."],
     goal: { kind: 'bossDown', n: 1, boss: ['gorgonQueen', 'minotaurChampion'], tier: 1 },
     reward: { crowns: 450, chest: 'silver' },
     mood: 'sad',

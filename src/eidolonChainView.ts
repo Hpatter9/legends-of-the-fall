@@ -189,7 +189,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       body.append(el('small', 'ecnState', chosenOf(m) === e.id ? 'Bound · answers the War Horn' : 'Bound'));
       if (c.parts.length) body.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })));
     } else if (offer === c) {
-      body.append(el('small', 'ecnState', `${c.giver.name} has something to tell you.`));
+      body.append(el('small', 'ecnState', c.giver.told ? `${c.giver.name} stands by the altar, waiting to be followed.` : `${c.giver.name} has something to tell you.`));
       if (hooks.summoner) {
         const go = el('button', 'primary ecnGo', 'To the Rookery');
         go.addEventListener('click', () => hooks.summoner!());
@@ -227,7 +227,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       const fill = el('span');
       fill.style.width = `${Math.round((cur.progress / p.goal.n) * 100)}%`;
       bar.append(fill);
-      body.append(bar, el('small', 'ecnSaid', `${c.giver.name}: “${p.begin}”`));
+      body.append(bar, el('small', 'ecnSaid', c.giver.told ? p.begin : `${c.giver.name}: “${p.begin}”`));
       const blocked = partBlocked(m, p);
       const locked = partLocked(m, p);
       if (locked) body.append(el('small', 'ecnWarn', locked));

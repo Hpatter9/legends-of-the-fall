@@ -135,22 +135,22 @@ function topic(m: Meta, key: string, id?: string): { q: QuestDef; kind: 'handIn'
   return null;
 }
 
-/** Gwen's word when she has nothing for you (a little gossip). */
+/** Gwen's word when she has nothing for you (a little talk). */
 const IDLE: Readonly<Record<string, readonly string[]>> = {
   gwen: [
-    "Nothing on the board today that I'd trust you with. Come back tomorrow; something always turns up.",
-    'Wipe your boots. No, the other boots.',
-    "Duchess ate a menu again. I'm told it was the specials.",
+    'I have nothing to ask of you today. Sit by the fire while you can. It will not stay quiet for long.',
+    'The soup is hot, and there is a place on the bench. You need not talk.',
+    'I counted the cups this morning, and every one was there. Those are the good days.',
   ],
-  duchess: ['Mehh. (She has nothing for you. She is eating a coaster.)'],
+  duchess: ['Mehh.'],
 };
 
-/** Gwen's idle word: now and then a remark on a quest you have done for her (the newest with one), else her gossip. */
+/** Gwen's idle word: now and then a remark on a quest you have done for her (the newest with one), else her talk. */
 export function idleLine(m: Meta, key: string): string {
   const done = m.quests?.done ?? [];
   if (key === 'gwen') {
     const said = [...done].reverse().find((id) => GWEN_REMARKS[id]);
-    // (every other look, so her gossip still comes round)
+    // (every other look, so her own talk still comes round)
     if (said && done.length % 2 === 0) return GWEN_REMARKS[said];
   }
   const idle = IDLE[key] ?? ['Safe roads.'];

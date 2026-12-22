@@ -1,8 +1,8 @@
 // EIDOLON-SHADOW: the Rookery's hall, where each Eidolon's story begins and ends: the Summoner, the arches, the braziers, the bell.
-import { PI, glow, wob, poly, ember, halo, flame, figure, FIRE, lerp } from './kit.js';
+import { PI, glow, wob, poly, ember, halo, flame, figure, turned, FIRE, lerp } from './kit.js';
 
-/** The Summoner: her robe's hem sways, her staff's stone burns green. */
-export function summoner(c, pose, t, o) { const f = { foot: [380, 1345], ...o, skew: 0.010 * wob(t) + (o.skew ?? 0) }; figure(c, 'summoner-' + pose, f); const d = o.flip ? -1 : 1; ember(glow, o.x + d * o.s * (212 - 380), o.y + o.s * (150 - 1345), 190 * o.s * (1 + 0.1 * wob(t * 2)), [0.25, 0.95, 0.5], (o.stone ?? 0.8)); }
+/** The Summoner: her robe's hem sways, her staff's stone burns green. `pose`: one pose, or a list of them with their times (`turned`). */
+export function summoner(c, pose, t, o) { if (Array.isArray(pose)) { const a = turned(pose, t); pose = a.pose; o = { ...o, sx: a.sx }; } const f = { foot: [380, 1345], ...o, skew: 0.010 * wob(t) + (o.skew ?? 0) }; figure(c, 'summoner-' + pose, f); const d = o.flip ? -1 : 1; ember(glow, o.x + d * o.s * (o.sx ?? 1) * (212 - 380), o.y + o.s * (150 - 1345), 190 * o.s * (1 + 0.1 * wob(t * 2)), [0.25, 0.95, 0.5], (o.stone ?? 0.8)); }
 /** A brazier on its stand, its fire leaning by `lean`; `cold` turns its fire to blue. */
 export function brazier(c, x, y, s, t, seed, k = 1, lean = 0, cold = 0) { c.save(); c.translate(x, y); c.scale(s, s); poly(c, [[-34, -150], [34, -150], [22, -118], [6, -112], [5, -14], [26, 0], [-26, 0], [-5, -14], [-6, -112], [-22, -118]]); c.fill(); c.restore(); flame(glow, x, y - 146 * s, 62 * s, 130 * s, t, seed, k * (1 - cold), lean); if (cold > 0) flame(glow, x, y - 146 * s, 46 * s, 96 * s, t * 0.7, seed, k * cold, lean, true); halo(glow, x, y - 190 * s, 210 * s, cold > 0.5 ? [0.2, 0.7, 1] : FIRE, 0.22 * k); }
 /** The Rookery's hall in section: pillars and pointed arches standing on `y`. */

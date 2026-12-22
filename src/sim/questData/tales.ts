@@ -4,7 +4,7 @@
 // and the reward reads as the tease.
 //
 // - **The Thing at the Fold** (Old Maud, a shepherd): opens with the Beast Packs cleared, where the Werewolf used to be earned. Vuk.
-// - **A Sellsword in Chains** (Brannock, the turnkey): opens with three armies cleared and asks for twenty army waves won. Harrow.
+// - **A Captain in Chains** (Brannock, the turnkey): opens with three armies cleared and asks for twenty army waves won. Harrow.
 // - **The Iron Pilgrim** (Edda Coalbrook, a forge-hand): opens with the Golem Forge cleared, and asks for its waves on Hard, as the
 //   Juggernaut's old milestone did. Kerem.
 //
@@ -36,7 +36,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'beasts' },
     text: 'Win 5 waves of the Beast Packs',
     offer: [
-      'Something comes to my fold at night, and it is not after the lambs. I have not lost one since it started. The folds on either side of me have lost forty.',
+      'Something comes to my fold at night, and it is not after the lambs. I have not lost one since it started. The folds on either side of me have lost a score.',
       'The tracks go on two feet for half the way, and four for the rest. Drive off the packs on that hill, so that I can see whose tracks are left.',
     ],
     going: 'I sat up with the lamp. It sat up too, just past the light. I talked to it a little. I live alone, you see.',
@@ -63,7 +63,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     mood: 'warm',
   },
 
-  /* ------------------------------------------------------------ A Sellsword in Chains: the Dread Pirate */
+  /* ------------------------------------------------------------ A Captain in Chains: the Dread Pirate */
   {
     id: 'taleChainsWorth',
     title: 'A Captain in Chains, I: What Is It Worth?',
@@ -72,7 +72,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     text: 'Win 20 army waves',
     offer: [
       'We pulled a man out of the moat, in chains that nobody here put on him. He should have been drowned. He was not even cold. He says that he is a captain, and that the sea will be wanting him back.',
-      'He asked me if this keep was worth stopping for. I said that he could judge for himself. There is a grate in his cell that looks out on the field. Win twenty waves where he can see you.',
+      'He said, "Is it worth stopping for, this keep?" I told him that he could judge for himself. There is a grate in his cell that looks out on the field. Win twenty waves where he can see you.',
     ],
     going: 'He stands at that grate all day. He keeps a tally on the wall, with a bit of slate. He has not said a word about it.',
     done: ['When you had won the twentieth he turned round and asked how many of you had died. I told him. He was quiet for a good while. "I have never kept a crew that long," he said.'],
@@ -178,7 +178,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'He spoke to me. He told me that the Legion keeps a roll as well, and every name that goes into our book is one lost from theirs. They mean to have them back. They will begin with whoever holds the pen.',
       'That is him and me. He was very sorry about it. Bring down sixty more, wherever you meet them, so that there are fewer who can come.',
     ],
-    going: 'The bell rang by itself at midnight, and he put his hand on it, and it stopped. He asked me if I would like to go home. I said that I would rather finish the page.',
+    going: 'The bell rang by itself at midnight, and he put his hand on it, and it stopped. He told me that I might go home, if I was afraid. I said that I would rather finish the page.',
     done: ['Sixty more. We wrote them down together, he and I, turn about. He knows the hour, and I know how to spell. They will come for the book now. He says it will be on the night the bell rings thirteen.'],
     goal: { kind: 'kills', n: 60, ofArmy: 'undead' },
     reward: { crowns: 350, chest: 'bronze' },
@@ -227,8 +227,8 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     after: 'talePawnTicket',
     text: 'Win the quest battle The Host on Lantern Row (Kenji or Minh must fight)',
     offer: [
-      'They are coming up Lantern Row tonight. They mean to take the sword, and him, and to burn the street for having hidden them. There are eleven families in this street.',
-      'He was going to go out to them alone, and let them have him. I took hold of his sleeve. I am not brave, but I have run this shop for forty years, and I have never yet given up something that was left in my care.',
+      'They are coming up Lantern Row tonight. They mean to take the sword, and him, and to burn the street for having hidden them. There are nine families in this street.',
+      'He was going to go out to them alone, and let them have him. I took hold of his sleeve. I am not brave, but I have run this shop for thirty years, and I have never yet given up something that was left in my care.',
     ],
     going: 'I have given him back the sword. He is standing in the road with it, in front of my door, and he is shaking. He is still there.',
     done: ['The street is standing. He gave me the ticket back, and he had written on it: "Paid". He took up that sword because his village had no other, he said, and it has been the only thing he had ever since. I told him that there was a keep where he might stand beside people. He has told me his name.'],
@@ -283,7 +283,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I have a hundred lanterns, and I am lighting them all, one for each man he had. I want him to look round and see that road full. And I want him to see you in it.',
     ],
     going: 'They are all lit. He came to look, and he walked down the whole row. He stopped at some of them.',
-    done: ['They were all burning at sunrise. He stood there, and I saw him understand that he had been relieved. He pulled the banner up out of the ground himself. "It was held," he said, to the lanterns. Then he asked me if there was a gate anywhere that needed him. I told him about yours.'],
+    done: ['They were all burning at sunrise. He stood there, and I saw him understand that he had been relieved. He pulled the banner up out of the ground himself. "It was held," he said, to the lanterns. Then he looked about him, and said that he had no post now. I told him about your gate.'],
     goal: { kind: 'battle', n: 1, battle: 'hundredLanterns' },
     reward: { hero: { kind: 'samuraiCommander', tease: 'the soldier answers your call', instead: { crowns: 900, stones: 6 } }, keepsake: 'A paper lantern, lit for the hundredth man' },
     mood: 'heroic',
@@ -300,7 +300,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I have been herald here for thirty years, and I must report something that I cannot explain. There is a second throne in the throne room. It is burnt down one side. There is a man in it, in a heavy crown, and he does not speak except to pass sentence.',
       "He has asked for the enemy's great commanders to be brought to justice. Three, on Hard or harder. I do not believe that he will move until it is done. I am not certain that he can.",
     ],
-    going: 'I went in at midnight, to see to the candles. He asked me if the law was still kept in this house. I told him that we tried to.',
+    going: 'I went in at midnight, to see to the candles. "Is the law still kept in this house?" he said. I told him that we tried to.',
     done: ['I read out the names of the three to him. He asked what each had done, and he listened to all of it. Then he said, "They would have been hanged in my day. I would have watched." He did not say it as if he were proud.'],
     goal: { kind: 'bossDown', n: 3, mode: 'army', tier: 1 },
     reward: { crowns: 600, stones: 4 },
@@ -317,7 +317,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I asked him how he came here. He judged a kingdom for forty years, and he told me that in all that time he had never gone out to see where the people lived whom he sent to die. His throne burned with him in it.',
       'He asked if I would tell him what the daily road is like. I am a herald. I have only ever announced it. Clear it for three days, and bring me word of what you see, and I will read it to him.',
     ],
-    going: "I read him today's. There was a woman with a barrow in it. He asked me what was in the barrow. I did not know. Would you find out?",
+    going: "I read him today's. There was a woman with a barrow in it. He wished to know what was in the barrow. I could not tell him. Would you find out?",
     done: ['It was her grandmother. I told him. He put his hand over his eyes. Now those that he condemned are gathering, living and dead, orc and ogre: they mean to come here and pull him down. He says that it is their right.'],
     goal: { kind: 'clearDaily', n: 3 },
     reward: { crowns: 700, chest: 'silver' },
@@ -370,7 +370,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
       'I asked her what was different now. She looked round at my clocks, and the kettle, and me. "I was always by myself," she said. So, would you come?',
     ],
     going: "She has set her hourglass on my counter, beside my father's clock. She keeps looking at the door. I believe that she is hoping.",
-    done: ['Every clock in the shop struck four. She did not move. I do not think that she had ever heard it strike four. Then she laid her head down on my counter and slept, and I put my coat over her. She woke up and asked me what happens next, and I had to tell her that I do not know. She was so happy.'],
+    done: ['Every clock in the shop struck four. She did not move. I do not think that she had ever heard it strike four. Then she laid her head down on my counter and slept, and I put my coat over her. When she woke she said, "And what comes next?" I had to tell her that nobody knows. She was so happy.'],
     goal: { kind: 'battle', n: 1, battle: 'hourOutOfPlace' },
     reward: { hero: { kind: 'timeWitch', tease: 'the visitor from yesterday answers your call', instead: { crowns: 1000, stones: 6 } }, keepsake: 'A pocket watch, stopped at four and started again' },
     mood: 'heroic',

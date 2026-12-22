@@ -1,6 +1,6 @@
-// Gwen Tallow's quests: the keeper of the tavern, no-nonsense, wry, fond of her regulars and her dog, and keeping a slate on everyone.
-// Errands, wagers and favours, from the first armies to the late game; two short stories run through them (the carter and his
-// family; the dog's appetite). The first four are batch 1's. Pure data (`../questData.ts` has the shapes).
+// Gwen Tallow's quests: the keeper of the keep's hall, warm, plain and steady, who counts everyone home (voices: `docs/design/voice.md`).
+// From the first armies to the late game; two short stories run through them (the carter and his family; the chapel yard's
+// emptied graves and the dog at one of them). The first four are batch 1's. Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
 
@@ -32,7 +32,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
       'Come back to me from ten fights, and let me fill them. I have had too many evenings of washing cups that nobody drank from.',
     ],
     going: 'Your cups are on the shelf by the fire. I have not put them away.',
-    done: ['Ten times I have poured, and every cup was used. There was a chest left in my keeping by a man who did not come back for his. He would want it to go to someone who does.'],
+    done: ['I have poured for all of you, ten nights over, and there was not a cup left dry. There is a chest under the bench that a man left in my keeping, a long time ago. I have stopped waiting for him. Open it.'],
     goal: { kind: 'wavesWon', n: 10 },
     reward: { crowns: 150, chest: 'bronze' },
     mood: 'warm',
@@ -208,8 +208,8 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'army', army: 'beasts' }, { kind: 'spellbook' }] },
     text: 'Cast Meteor, Meteor Shower or Poison Cloud 6 times',
     offer: [
-      'The Beast Packs leave their kills to rot in the lower fields, and there are flies on them, black clouds of them, and the flies bring fever. Nine children have it. The healer says that only smoke and fire will clear it.',
-      'Meteors, showers of them, or the poison cloud: forty castings should do it. And bring down a hundred and twenty of the beasts, or they will only fill the fields again.',
+      'The Beast Packs leave their kills to rot in the lower fields, and the flies on them bring fever. Nine children have it. Only smoke and fire will clear it.',
+      'Bring down the beasts as well, or they will only fill the fields again.',
     ],
     going: 'We keep the shutters closed, and wet cloths along the sills. You can hear them against the wood, like rain.',
     done: ['The wind came round this morning, and it smelled of burnt grass and nothing else. We opened every shutter in the keep. The nine are asking for food.'],
@@ -272,8 +272,8 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'level', n: 30 },
     text: 'Fire 5 ultimates, across fights',
     offer: [
-      'I will tell you something that must not leave this table. The king has cast for nine nights without sleep, and fell on the stair this morning. The physician says a week with no spell at all, or there will be no more of them.',
-      'Lovell the bard is keeping the garrison singing, so that nobody asks. Give them something else to look at. Thirty ultimates, in fights where the king casts nothing, before the week is out.',
+      'This must not leave the table. The king has cast for nine nights without sleep, and fell on the stair this morning. The physician says a week with no spell at all.',
+      'Lovell is keeping the garrison singing, so that nobody asks. Give them something else to look at.',
     ],
     going: 'I sit by the door upstairs. I tell people that it is the accounts we are at.',
     done: ['A whole week, and nobody on the wall missed a single spell. They were too busy talking about your heroes. There was colour in that face this morning, and half a bowl of broth went down. Lovell wept. I sent him to bed too.'],
@@ -299,20 +299,20 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
   },
 ];
 
-/** What Gwen says, when she has nothing for you, about a quest you have handed her (the newest done first): your deeds come back in her gossip. */
+/** What Gwen says, when she has nothing for you, about a quest you have handed her (the newest done first): your deeds come back in her talk. */
 export const GWEN_REMARKS: Readonly<Record<string, string>> = {
-  cartersWheels: "The carter's wheel is still over the door. Duchess has eaten two of the spokes.",
-  cartersDaughter: "Mags wrote. Spelled 'sword' with three Ds. She's coming on well.",
-  wheelForTheWall: 'The carter is making a second shield. Nobody asked him to. I think he just likes you.',
-  boneCollector: 'The dog has started growling at the skeleton on the trophy wall. Hope it\'s not a relative.',
-  dogsSecondCourse: "We still don't use table six.",
-  knockingCellar: 'The cellar knocked again last night. Once, very politely. I knocked back.',
-  lastOrders: 'Rang the bell myself tonight. Nobody hurried. Nobody ever hurries for me.',
-  kenjisTab: 'Kenji has started a new tab. In haiku. I can\'t tell how much he owes.',
-  brothersPatrol: 'Someone asked about Tam\'s badge today. I told them. It felt good to say his name.',
-  smokeTheBees: 'The bees in the trophy wall have made honey in the Orc Warlord\'s helmet. It\'s lovely honey.',
-  longTable: 'I left the long table laid. Nobody sits at it. It\'s better that way.',
-  gwensLedger: "You're under 'expensive' in my ledger now. Underlined.",
-  bardsWager: "Lovell's still singing that verse. I've started humming it. Don't tell him.",
-  theLastLight: 'I put the lamp out last night for the first time in years. Slept like a log.',
+  cartersWheels: "Hob's wheel is still over the door. He touches it for luck each time he comes in with the flour.",
+  cartersDaughter: 'Mags has written to me. It is one line, and every word in it is spelled right. "We are ready," it says.',
+  wheelForTheWall: 'They have closed the gatehouse behind that shield twice this week. It held, both times.',
+  boneCollector: 'There were fresh flowers in the chapel yard this morning. On every grave, and not one of them open.',
+  dogsSecondCourse: "Wat's dog sleeps by the hearth now. He still lifts his head when the gate goes.",
+  knockingCellar: 'It has been quiet under the cellar. I put a lamp down there all the same. I should not like to be the only one with a light.',
+  lastOrders: 'They tested the new gate bell today. I found that I was counting, and I made myself stop.',
+  kenjisTab: 'Kenji brought a friend in to supper last night. A living one. I laid two bowls and I did not say a word.',
+  brothersPatrol: "Someone asked me about Tam's badge today, and I told them. It was good to say his name.",
+  smokeTheBees: 'The lower fields are green again. The children who had the fever have been down there all morning.',
+  longTable: 'I have left the long table laid. People slow down when they pass it. I think that it helps them.',
+  gwensLedger: 'The baby that was born on the road is walking. She holds on to the long table, and goes all the way round.',
+  bardsWager: 'Lovell sang again last night, and nobody needed him to. That was how I knew that we were well.',
+  theLastLight: 'I slept the whole night through. I had forgotten that one could.',
 };

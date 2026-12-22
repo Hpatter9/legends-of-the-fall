@@ -71,9 +71,9 @@ test('the armies\' scenes agree with the words painted into their films', () => 
     beasts: [/the grass lies flat in a line that points at the keep\./, 'Beast Packs: Dispersed'],
     wildwood: [/The roots are listening\./, 'The Wildwood: Felled'],
     labyrinth: [/labyrinth/i, 'The Labyrinth: Broken'],
-    ogres: [/The ground knew it first\./, 'Ogre Clans: Sent Home'],
+    ogres: [/The ground knew it first\./, 'Ogre Clans: Turned Back'],
     infernal: [/red/, 'Infernal Host: Cast Down'],
-    yokai: [/lanterns/, 'Night Parade: Concluded'],
+    yokai: [/lanterns/, 'Night Parade: Ended'],
     golems: [/forge/, 'Golem Forge: Cold'],
   };
   for (const [army, [march, falls]] of Object.entries(FILM)) {
@@ -85,11 +85,6 @@ test('the armies\' scenes agree with the words painted into their films', () => 
 
 // ---- every file of the game ----
 
-/** Files still being rewritten (VOICE A and VOICE C): a file comes off this list as its words are done. */
-const PENDING: readonly RegExp[] = [
-  // VOICE C
-  /^sim\/questData/, /^sim\/questRetune/, /^sim\/questBattleData/, /^sim\/taleBattleData\.ts$/, /^sim\/eidolonChainData\.ts$/,
-];
 /** Files whose words are not the game's voice: the record of past releases, the credits, and notes in code that no player reads. */
 const NOT_VOICE = [/^updates\.ts$/, /credits/i, /^render\/tavernLife\.ts$/, /Manifest\.ts$/, /ArtData\.ts$/];
 
@@ -102,12 +97,11 @@ const sentences = (src: string): string[] =>
     .map((m) => m[1] ?? m[2] ?? m[3])
     .filter((s) => s.split(/\s+/).length >= 4);
 
-test('no file of the game has the old jokes\' words, but for those still being rewritten', () => {
+test('no file of the game has the old jokes\' words', () => {
   const files = (readdirSync('src', { recursive: true }) as string[]).map((f) => f.replace(/\\/g, '/')).filter((f) => f.endsWith('.ts') && !NOT_VOICE.some((r) => r.test(f)));
   assert.ok(files.length > 300, `${files.length} files`);
   const found: string[] = [];
   for (const f of files) {
-    if (PENDING.some((r) => r.test(f))) continue;
     for (const s of sentences(readFileSync(`src/${f}`, 'utf8'))) if (SILLY_ANYWHERE.test(s)) found.push(`${f}: ${s.slice(0, 120)}`);
   }
   assert.deepEqual(found, []);

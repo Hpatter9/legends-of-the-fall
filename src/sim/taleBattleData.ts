@@ -67,7 +67,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (A Sellsword in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
+    // (A Captain in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
     id: 'chainsTide',
     title: 'The Tide in the Moat',
     blurb: "A drowned crew wades up the keep's moat at the spring tide, to take their captain back down with them.",
@@ -172,7 +172,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'Grisk the Reclaimer', title: 'Who Forged the Black Blade' },
     before: (c) =>
       story('debtCollectors', 'The Host on Lantern Row', 'desert', { ottilie: giver('pawnbroker', 'Ottilie Marsh'), a: hero(c[0] ?? 'samurai', 220), who: stranger('demonSwordsman', 330), grisk: foe('devilLeader', 460, 1.2, { name: 'Grisk the Reclaimer', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are eleven families behind these shutters. You will not get past my door. Do you hear me?')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are nine families behind these shutters. You will not get past my door. Do you hear me?')] },
         { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'embers', lines: [tell('A man stands in the middle of the street with a black sword. His hands are shaking.')] },
         { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Can you hold it? Tell me the truth.'), say('who', 'If I have something to hold it for. I believe that I do, tonight.')] },
         { cam: wide(460, 205), ...shoot('low', 'grisk', 'pushIn', 'smash'), acts: [{ who: 'grisk', enter: 460, from: 'right' }], cue: 'slam', fx: ['shake'], title: card('Grisk the Reclaimer', 'Who Forged the Black Blade'), lines: [say('grisk', 'We made that blade, and it has made *you*. Come home, or watch them burn.', 'shout')] },
@@ -214,10 +214,10 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to appeal)
+    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to pull him down)
     id: 'theAppeal',
     title: 'The Appeal',
-    blurb: 'Those whom Edmund condemned come for him through the breach, all together, with an army behind them.',
+    blurb: 'Those whom an old judge condemned come for him through the breach, all together, with an army behind them.',
     land: 'dungeon',
     like: { army: 'golems', wave: 15 },
     ease: 0.45,

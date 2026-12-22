@@ -10,6 +10,7 @@ place of the Blender ones of the same names (`eidolon-film.md`), so the game pla
 | | Its glass | How it moves | Its weather | Its surprise |
 | --- | --- | --- | --- | --- |
 | **Askel** | Banked coal: smoked panes, and the leading between them molten | Everything runs | Embers, heat that bends the air | The window under the floor is his hide, and there is an eye in it |
+| **Nivra** | The ice of a mere: long slabs in level beds, night and pearl above the water's line, bottle green going down to black | Everything is slow, and coils | Snow; breath, and rime | The picture turns over: he walks on the ice, then the ice is a ceiling and he hangs from it, with her for a sky |
 
 The creature is always its own painting. What burns in the painting is cut out and shines through the black paper in its own colours; his gallop and
 his howl are the painter's own poses (`art-source/eidolon-epic/`).
@@ -22,6 +23,15 @@ his howl are the painter's own poses (`art-source/eidolon-epic/`).
   Ash-Mane lifts it over his own head: "The fire's kennel is mine." It drops straight past him to the ground. Then the smoke behind him opens its eyes.
 - **The binding** (`askel-binding`, 16.5 s, was 16). The heart, the collar, the bell. She rings it, once. Something runs past the windows; runs back,
   nearer; and comes in over the altar. He looks down at her; she holds out her hand; he lowers his head to it, and the collar closes.
+
+## Nivra: Under the Mere
+
+- **Under the Mere** (`nivra-prologue`, 16.5 s). A hunter crosses the ice by lantern: "The pack ran south. Not hunting. Running." The picture turns over, and we
+  see what is under his feet. The ice breaks round one great eye.
+- **The Glass Mere** (`nivra-trial`, 15.5 s). Ayame walks out to the ice's edge. Nivra goes up and up out of the water and comes down to ask:
+  "You have the pieces. Do you have the nerve?" The blades come out. The breath takes the picture with frost, and Ayame is still standing.
+- **The binding** (`nivra-binding`, 16.5 s). The scale, the pearl, the breath. The Summoner draws the phial's cork; every fire gutters blue; the floor clears to
+  ice with her under it, and she comes up round the pillars to the Summoner's hand.
 
 ## Making them
 
@@ -38,10 +48,10 @@ Things to know:
 - **Paper hides the light behind it.** Whatever is drawn by the kit rubs itself out of the light plane first; a shape filled by hand must do the
   same with `block`, or a fire behind it shines through.
 - **A head turned at its joint** opens a gap at the throat unless the body keeps a little more than the head took (`cut`).
+- **A pose never changes in one frame**: `turned` squeezes the puppet edge-on and opens it as the next pose.
 - **Words** stay inside x 85 to 635, which all three phones show.
 
 ## Weak, honestly
 
 - The sound is measured, never heard. It needs a listen.
-- The Ash-Mane does not hold the collar with his claws; it rides over them.
-- In the binding the Summoner has three poses and moves between them in a frame.
+- The Summoner has three poses. She goes from one to the next by turning edge-on, as a paper puppet does (`turned`); her arm does not itself move.

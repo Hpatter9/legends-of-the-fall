@@ -45,10 +45,12 @@ export function prologueCard(c: ChainDef): ChainCard {
     id: 'chainPrologue',
     eyebrow: 'An Eidolon stirs',
     title: c.title,
-    sub: `${c.giver.name}, ${c.giver.title}`,
+    sub: `${c.giver.name}, ${c.giver.title[0].toLowerCase()}${c.giver.title.slice(1)}`,
     lines: [
-      `${c.giver.name} asks you to bind ${name}${e?.title ? `, ${e.title}` : ''}.`,
-      `Find its ${words(pieces.length)} piece${pieces.length === 1 ? '' : 's'}: ${list(pieces)}.`,
+      c.giver.told
+        ? `${c.giver.name} has led you to a stone that knocks back. Behind it lies ${name}${e?.title ? `, ${e.title}` : ''}.`
+        : `${c.giver.name} asks you to bind ${name}${e?.title ? `, ${e.title}` : ''}.`,
+      `Find the ${words(pieces.length)} piece${pieces.length === 1 ? '' : 's'} of the pact: ${list(pieces)}.`,
       ...(c.trial ? [`Then ${name} will test you before the binding.`] : []),
     ],
     button: 'Begin',
@@ -83,7 +85,7 @@ export function battleCard(battle: string): ChainCard | undefined {
     title: qb?.title ?? battle,
     lines: [
       t ? `The trial: ${foe ?? 'the Eidolon'} rises to test you before the binding.` : `Your foe: ${foe ?? 'its guardian'}.`,
-      t ? 'Beat it, and it will answer your call.' : 'Win, and the piece is yours.',
+      t ? `Win, and ${foe ?? 'the Eidolon'} will answer your horn.` : 'Win, and the piece is yours.',
     ],
     button: 'To the field',
     film: filmOfBattle(battle),

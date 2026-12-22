@@ -1,4 +1,4 @@
-// The ruler's Royal charges (one a week): bigger, slower quests in the ruler's own voice ("By my word: ..."), from the throne the
+// The ruler's Royal charges (one a week): bigger, slower quests in the ruler's own voice, grave and burdened, from the throne the
 // player chose (the page puts in the chosen ruler's name and face, and turns "the king" into "the queen" where it should). Two run on
 // one from the other (the Banners, then the Feast). Pure data (`../questData.ts` has the shapes).
 
@@ -16,7 +16,7 @@ export const ROYAL_QUESTS: readonly QuestDef[] = [
       'Break two whole armies on the Hard road. I want their own banners in my hall, so that every soul who eats there knows it can be done.',
     ],
     going: 'There are two bare hooks on the wall of the hall. The garrison look at them, and then they look at me.',
-    done: ['They are hung. An old man came in and stood under the second one all through supper. It was the banner that burned his town. He asked me if he might touch it, and I held the ladder.'],
+    done: ['They are hung. An old man came in and stood under the second one all through supper. It was the banner that burned his town. He wished to touch it, once, and I held the ladder.'],
     goal: { kind: 'clearArmy', n: 1, tier: 1 },
     reward: { crowns: 600, chest: 'gold' },
     mood: 'solemn',
@@ -61,11 +61,11 @@ export const ROYAL_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 4 },
     text: 'A Royal hero is the MVP of 3 wins',
     offer: [
-      'If I fall on that wall, somebody must take this chair before my body is cold, or the keep falls with me. I have told no one that I think of it. I am telling you.',
-      'Some of those who ride with you are of royal blood. Show me what they are on the Hard road: the best of the field eight times over, and two great enemies brought down with one of them in the line.',
+      'If I fall on that wall, somebody must take this chair, or the keep falls with me. I have told no one that I think of it. I am telling you.',
+      'Some who ride with you are of royal blood. Show me what they are, on the Hard road.',
     ],
     going: 'I watch from the tower, where they cannot see me. I do not want them to fight for my sake.',
-    done: ['I have written a name and sealed it. I pray that nobody will need to open it for forty years. The young lancer Bataar asked me if he might ride nearer to the keep. I think that he had guessed. I told him yes.'],
+    done: ['I have written a name and sealed it. I pray that nobody will need to open it for forty years. The young lancer Bataar has begged leave to ride nearer to the keep. I think that he had guessed. I told him yes.'],
     goal: { kind: 'mvp', n: 3, by: { traits: ['royal'] } },
     reward: { crowns: 500, shards: { kind: 'lancer', n: 3 } },
     mood: 'solemn',

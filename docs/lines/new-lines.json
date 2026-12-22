@@ -1724,7 +1724,7 @@
   },
   "juggernaut": {
    "hired": [
-    "The Forge built me to break walls like yours. I walked out.",
+    "I was a wall, and they starved behind me. Not here.",
     "My name is Kerem. I chose it myself. I have chosen you as well.",
     "Where do you want your wall?"
    ],
@@ -1741,7 +1741,7 @@
    "lost": [
     "A wall is no use lying down.",
     "I was moved. I did not think I could be.",
-    "They built me so that I would not grieve. I grieve."
+    "I know who stands behind a wall when it falls."
    ],
    "levelUp": [
     "Another course of stone.",
@@ -1810,7 +1810,7 @@
    "hired": [
     "The sword wants this war. I came to see that it kills the right men.",
     "Do not touch the hilt. Do not speak to it. Speak to me.",
-    "I served the Host until I saw what they burned. I am paying it back."
+    "My village had one sword, and it was this. I choose where it feeds."
    ],
    "placed": [
     "It is pulling at my arm already.",
@@ -5404,7 +5404,7 @@
    ]
   },
   "clear:ogres": {
-   "title": "Ogre Clans: Sent Home",
+   "title": "Ogre Clans: Turned Back",
    "blurb": "The Horned Ogre falls, and the clans climb back to the crags.",
    "cast": {
     "boss": "unit:hornedOgre",
@@ -5536,7 +5536,7 @@
    ]
   },
   "clear:yokai": {
-   "title": "Night Parade: Concluded",
+   "title": "Night Parade: Ended",
    "blurb": "The Oni King falls, and the lanterns go out along the mountain.",
    "cast": {
     "boss": "unit:oniKing",
@@ -8678,7 +8678,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE ICE REMEMBERS. SO DO I. COME, MY WOLVES!"
+       "text": "THE ICE REMEMBERS EVERY NAME. NOW IT WILL KEEP YOURS!"
       }
      ]
     }
@@ -8697,7 +8697,7 @@
      "lines": [
       {
        "who": "boss",
-       "text": "THE DAWN IS HERE. STAND IN MY LIGHT, IF YOU CAN!"
+       "text": "THE NIGHT IS OVER. STAND IN MY LIGHT, IF YOU CAN!"
       }
      ]
     }
@@ -10087,7 +10087,7 @@
       },
       {
        "who": "b",
-       "text": "Three. We still stand in the same order. We leave the gaps."
+       "text": "Four. We still stand in the same order. We leave the gaps."
       }
      ]
     },

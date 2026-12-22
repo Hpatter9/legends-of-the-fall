@@ -82,7 +82,7 @@ const CLEARS: ArmyClear[] = [
   },
   {
     army: 'ogres', name: 'Ogre Clans', area: 'highlands', boss: 'hornedOgre', escort: 'clanOgre',
-    title: 'Ogre Clans: Sent Home',
+    title: 'Ogre Clans: Turned Back',
     blurb: 'The Horned Ogre falls, and the clans climb back to the crags.',
     setup: 'The Horned Ogre falls, and stones break loose all down the pass.',
     last: 'THE MOUNTAIN... DOES NOT... KNEEL...',
@@ -102,7 +102,7 @@ const CLEARS: ArmyClear[] = [
   },
   {
     army: 'yokai', name: 'Yokai Night Parade', area: 'shrine', boss: 'oniKing', escort: 'yokaiFox',
-    title: 'Night Parade: Concluded',
+    title: 'Night Parade: Ended',
     blurb: 'The Oni King falls, and the lanterns go out along the mountain.',
     setup: 'The Oni King falls, and his great drum rolls away down the shrine steps.',
     last: 'THE PARADE HAS NO END. IT ONLY... PASSES BY...',

@@ -1,8 +1,8 @@
 // The long campaigns, second half (QUESTS-3, section 6 of `docs/notes/quests-design.md`): four stories of six to eight parts each, every part a
 // quest of its own with `slot: 'campaign'` (the first is drawn now and then; each later part goes up as the part before is handed in).
 //
-// - **A Wedding at the Keep** (Gwen, 7 parts, ★2 to ★4): the banns, the guests, the cake, the ogre who was not invited.
-// - **The Night Market** (Kiku, 6 parts, ★3 to ★5): the parade's market, one stall a night (streak parts).
+// - **A Wedding at the Keep** (Gwen, 7 parts, ★2 to ★4): the banns, the guests, the bread, and the ogre who branded the groom.
+// - **The Night Market** (Kiku, 6 parts, ★3 to ★5): the market where the living meet their dead for a night (streak parts).
 // - **The Long Winter** (the frost-bitten hunter, 7 parts, ★4 to ★5): a winter that will not end, on Elite and up.
 // - **The Ninth King** (the Crown, 8 parts, ★5): the king before the first king, on Mythic.
 //
@@ -63,11 +63,11 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     after: 'weddingGuests',
     text: 'Win 2 boss waves with no hero falling',
     offer: [
-      'There is no white flour left inside these walls. The mill at Harrow Ford has forty sacks, and two of the great warlords have camped on the road to it.',
+      'There is no white flour left inside these walls. The mill at Fennel Ford has thirty sacks, and two of the great warlords have camped on the road to it.',
       'Fell two of them and I can send the wagon. Bring everyone back whole. I will not serve bread at a wedding that cost somebody a son.',
     ],
     going: 'Brigid has been grinding acorns. She says that they will do. They will not do.',
-    done: ['Forty sacks, and not one of yours hurt for them. She baked until the small hours, for the wedding first and then for the infirmary. The whole keep smelled of it. People stood in the stairwells, just breathing.'],
+    done: ['Thirty sacks, and not one of yours hurt for them. She baked until the small hours, for the wedding first and then for the infirmary. The whole keep smelled of it. People stood in the stairwells, just breathing.'],
     goal: { kind: 'bossDown', n: 2, flawless: true },
     reward: { crowns: 180, chest: 'bronze' },
     mood: 'solemn',
@@ -86,7 +86,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       "Brigid's mother is buried at the edge of the Wildwood. They tied her wedding ribbon to a branch above her, and Brigid would like to be married in it.",
       'The grove lets nobody near that tree in numbers. Two may come, it seems, if they come to mourn. Twelve waves stand between two heroes and that branch.',
     ],
-    going: 'She has not asked me if you will find it. She only asked if ribbon lasts, out in the weather.',
+    going: 'She will not say what she hopes. She only wondered aloud if ribbon lasts, out in the weather.',
     done: ['It had kept its colour. The branch had grown round the knot, and your heroes say that it opened when they touched it. Brigid held it against her face and did not speak for some time.'],
     goal: { kind: 'wavesWon', n: 12, army: 'wildwood', most: 2 },
     reward: { crowns: 200, ores: [{ trait: 'beast', n: 2 }] },
@@ -103,8 +103,8 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     after: 'weddingBorrowed',
     text: 'Clear the Labyrinth with no spells cast, and fell its Minotaur Champion with no hero falling',
     offer: [
-      'The chapel stands on the old maze road, and a bride walks to it on foot. That is how it has always been done here. I want them to have one thing that is as it always was.',
-      'So the whole Labyrinth must be cleared, and its Champion put down with none of ours lost. Cast no spells near that road. The walls shift at them, and there will be children walking behind her.',
+      'A bride walks to the chapel on foot, along the old maze road. That is how it has always been done here. I want them to have one thing that is as it always was.',
+      'Cast no spells near that road. The walls shift at them, and there will be children walking behind her.',
     ],
     goal: { kind: 'clearArmy', n: 1, army: 'labyrinth', noSpells: true },
     goals: [{ kind: 'bossDown', n: 1, boss: ['minotaurChampion'], flawless: true }],
@@ -171,7 +171,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'But the Parade has not left the road. Drive it back, past its tenth wave on the Hard road, three nights running, and the first stall can be raised.',
     ],
     going: 'I sat on the road last night, and someone sat down beside me. I did not turn my head. It is not time yet.',
-    done: ['Three nights, and the road is ours. The first stall is up. I hung one lantern, and by midnight there were footprints in the dust in front of it, very small ones.'],
+    done: ['The road is ours, and the first stall is up. I hung one lantern, and by midnight there were footprints in the dust in front of it, very small ones.'],
     goal: { kind: 'wavesWon', n: 1, army: 'yokai', stage: 10, tier: 1 },
     streak: 3,
     reward: { crowns: 300 },
@@ -192,7 +192,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'The makers live out along the daily road, and they will not travel it alone. Keep it open three days running, and they will come in together.',
     ],
     going: 'The old paper-maker sent word that she is packed and waiting by her gate. She is coming for her son.',
-    done: ['Forty lanterns, all of them lit. The paper-maker would not take payment. She wrote a name on one, hung it up at the end of the row, and sat down under it to wait.'],
+    done: ['Two hundred lanterns, all of them lit. The paper-maker would not take payment. She wrote a name on one, hung it up at the end of the row, and sat down under it to wait.'],
     goal: { kind: 'clearDaily', n: 1 },
     streak: 3,
     reward: { crowns: 340, ores: [{ trait: 'beast', n: 2 }] },
@@ -213,7 +213,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'The Nine-Tailed Fox steals her masks, and puts on the faces of the lost to call the living away. Fell it on Hard on two days running, for it does not stay dead the first time. Let none of yours fall while it is watching.',
     ],
     going: "A man ran past my stall tonight, after his wife's voice. I caught hold of his sleeve. It was not his wife.",
-    done: ['The masks are back on their hooks. She let me stand behind her while she worked. She painted one as I watched, a small one, and she asked me if the eyes were right. They were.'],
+    done: ['The masks are back on their hooks. She let me stand behind her while she worked. She painted one as I watched, a small one, and turned it to me to see if the eyes were right. They were.'],
     goal: { kind: 'bossDown', n: 1, boss: ['nineTails'], tier: 1, flawless: true },
     streak: 2,
     reward: { crowns: 380 },
@@ -439,7 +439,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'By my word, win ten waves on the Mythic roads. Whatever pressed that seal is stirring, and I must know if we can stand against such a thing.',
     ],
     going: 'The seal lies on my table. No fire is lit in this room, and the wax has not set.',
-    done: ['Ten waves, and the wax hardened as the last one broke. There are words in it now, in the old tongue. The scholars read them to me. "I was before you."'],
+    done: ['The wax hardened as the last wave broke. There are words in it now, in the old tongue. The scholars read them to me. "I was before you."'],
     goal: { kind: 'wavesWon', n: 10, tier: 4 },
     reward: { crowns: 800 },
     mood: 'mysterious',
@@ -507,7 +507,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'ninthVigil',
-    title: 'The Vigil under the Keep',
+    title: 'The Vigil Under the Keep',
     giver: 'ruler',
     slot: 'campaign',
     stars: 5,
@@ -540,7 +540,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'He counts only the fall of great enemies. Fell three on Mythic, in his sight. Lose no one. He was denied a hearing by this throne. He will not be given my people as well.',
     ],
     going: "I stood in the chamber this morning and told him that his witnesses were coming. The eighth king's skull had turned to look at me.",
-    done: ['Three have fallen, and all of ours came home. I read out his name in the great hall, with the whole court standing. It was too late by six hundred years. I felt the floor move under us like a breath let go.'],
+    done: ['Three have fallen, and all of ours came home. I read out his name in the great hall, with the whole court standing. It was too late by three hundred years. I felt the floor move under us like a breath let go.'],
     goal: { kind: 'bossDown', n: 3, tier: 4, flawless: true },
     reward: { crowns: 1300 },
     mood: 'solemn',
