@@ -98,6 +98,8 @@ body.spellFanOn[data-phase='fight']:not(.inDuel) .fhCutStack { left: 76px; }
 /* ---- SPELL-PEEK (docs/notes/spell-peek.md): the fan shut, its nodes rest as small circles round the book, each its cooldown as a ring ---- */
 /* (only in a fight, once laid round the book; never in a duel) */
 .sfNodes.peek:not(.laid), body:not([data-phase='fight']) .sfNodes.peek, body:not(.spellFanOn) .sfNodes.peek { display: none; }
+/* (FIX-FINGERS: nor over Settings, which lies under the fan's layer: the nodes showed on its list and took its taps) */
+body.settingsUp .sfNodes { display: none; }
 .sfNodes.peek .sfNode { transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(0.44); opacity: 1;
   filter: drop-shadow(0 2px 2px #000d); }
 .sfNodes.peek .sfNode .sfCost, .sfNodes.peek .sfNode .sfName { display: none; }
