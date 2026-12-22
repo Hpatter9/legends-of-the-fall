@@ -151,6 +151,7 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { medal } from './paintedButton';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
@@ -5826,7 +5827,7 @@ class Game {
     panel.classList.toggle('returnHot', can && hot);
     const tag = $('returnTag');
     tag.hidden = !can;
-    if (can) tag.textContent = hot ? '↓ Return to bench' : '↓ Drag here for the bench';
+    if (can) tag.replaceChildren(medal('g-down'), hot ? 'Return to bench' : 'Drag here for the bench');
   }
 
   /** The hero a dragged hero `id` would merge into if let go at (x, y): a matching card on the bench under the finger or a few px from it,

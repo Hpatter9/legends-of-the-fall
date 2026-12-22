@@ -24,7 +24,7 @@ import { schoolOf } from './sim/schools';
 import { TOWER_ROW } from './sim/spellSources';
 import { RIDERS, SPELLS, TREE_RANK_MAX, type SpellId } from './sim/spells';
 import { spellCard } from './sim/spellStats';
-import { iconEl } from './sweepIcons';
+import { iconEl, sweepImg } from './sweepIcons';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
@@ -209,7 +209,8 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
   function keyNode(m: Meta, kid: string): HTMLElement {
     const k = KEYS[school().id]!.find((x) => x.id === kid)!;
     const taken = treeOf(m, school().id).key === kid;
-    const b = el('button', `kgKey${taken ? ' kgLearnt' : ''}${picked && 'key' in picked && picked.key === kid ? ' kgPicked' : ''}`, '✶');
+    const b = el('button', `kgKey${taken ? ' kgLearnt' : ''}${picked && 'key' in picked && picked.key === kid ? ' kgPicked' : ''}`);
+    b.append(sweepImg('mark', 'swIco kgMark'));
     b.append(nodeFrame('key', taken ? 'maxed' : 'open'), el('small', 'kgNodeName', k.name));
     b.setAttribute('aria-label', `Key Passive: ${k.name}${taken ? ', taken' : ''}`);
     b.addEventListener('click', () => {
