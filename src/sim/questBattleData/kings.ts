@@ -87,7 +87,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
     after: () =>
       story('kbNecroPaidAfter', 'The Gilded Necromancer', 'graveyard', { necro: NECRO(), lead: lead(260) }, [
-        { cam: close('lead'), ...shoot('close', 'lead', 'pushIn'), lines: [say('necro', 'Three hundred years I have worn this gold. Look. It is coming off. There is a hand under it.')] },
+        { cam: close('lead'), ...shoot('close', 'lead', 'pushIn'), lines: [say('necro', 'Two hundred years I have worn this gold. Look. It is coming off. There is a hand under it.')] },
         { cam: close('lead'), ...shoot('close', 'lead', 'pushIn'), lines: [say('necro', 'I have no debts now. I should like to do some good with what is left. My banner is yours.')] },
         { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), cue: 'eliteSting', hold: 1.4, lines: [tell('The Gilded Necromancer joins your banner.')] },
       ]),

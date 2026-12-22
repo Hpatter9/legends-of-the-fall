@@ -6644,8 +6644,8 @@ class Game {
     // (CLOSE-SCREENS: the card is one step of the fight's end: in the screen stack while it is up, so the next screen closes it)
     if (!result.hidden && !this.resultCloser) {
       this.resultCloser = openScreen('result', () => this.dropResult());
-      // (VOICE: a hero's word on the fight stands clear of the card, once the card is laid)
-      requestAnimationFrame(() => reclearQuip());
+      // (VOICE: a hero's word on the fight stands clear of the card: once the card is laid, and before it is first painted)
+      queueMicrotask(() => reclearQuip());
     }
     if (!result.hidden) {
       const left = b.units.filter((x) => x.alive && x.side === 'hero' && !UNITS[x.def].summon).length;

@@ -147,7 +147,7 @@ const ASKEL_BINDING: readonly BindingBeat[] = [
     who: 'summoner',
     text: 'This is the War Horn of the first kings. It called him to the hunt for a hundred years, and it has hung silent above this altar since the pacts broke. It is yours now.',
   },
-  { at: 22000, beat: 'hornFull', who: 'eidolon', text: 'I have breathed my fire into it. When you are hard pressed, sound it. However far off I am, I will hear.' },
+  { at: 22000, beat: 'hornFull', who: 'eidolon', text: 'I have breathed my fire into it, and it is full. Sound it in your next fight. However far off I am, I will hear.' },
 ];
 
 /* ------------------------------------------------------------------ Nivra, the Rime Wyrm (chain 2, `docs/notes/eidolon-chain-2.md`) */
