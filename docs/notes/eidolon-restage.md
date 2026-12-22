@@ -29,6 +29,22 @@ the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `t
 | 1200 on | the numbers, after |
 | 1780 to 2240 | back to the fight, frost on the tiles, melting |
 
+## Two more, waiting for their films
+
+Built and looked at, and not in the game: an Eidolon with no film in `SHADOW_FILMS` keeps today's call. Neither depends on which of its two films is chosen.
+
+- **Aurelan, light** (`render/blowDawn.ts`). The gold glass draws in to a column over each foe (to 560 ms) and what is left is a shaft of light on it in the
+  dark. They stand black in it, their shadows growing long towards us. From 920 they burn away from their edges inwards, and go up the shaft as motes; the numbers
+  after; one left standing is itself again. Pale gold, never white.
+- **Voltara, lightning** (`render/blowVolt.ts`). The panes go dark first and the wires last (to 340). A bolt comes down on the highest of them and leaps to the
+  nearest next, 150 ms apart and quicker for a crowd (`chainOrder`, `leapAt`), a thread left burning between. From 970 all of them are lit at once; at 1080 they are
+  thrown outwards, the numbers after, static along the ground.
+
+Both strikes are one hit in the sim, so their damage lands on the cut, as Askel's does. `docs/samples/eidolon-restage/aurelan-landing.mp4` and
+`voltara-landing.mp4` are filmed under `aurelan-a` and `voltara-a`, whose own sounds are left out.
+
+## What holds for all of them
+
 - **The camera** comes a good third closer than it did (`CLOSEST` 2.3, `LEAST` 1.32). Where the foes stand too wide for `LEAST` it holds the thickest knot
   of them; the others are struck at the edges, and every number is still shown.
 - **The film's length is the film's**: `ms` in `SHADOW_FILMS`, held to the file's own header by a test. Nothing else knows it.
@@ -42,7 +58,7 @@ the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `t
 ## How it is drawn
 
 One layer over the board in its own renderer: `render/blowView.ts` is the scene every landing shares (the camera, the dark and its lights, the struck
-drawn again by `UnitView.mirrorBody`, the numbers, the way back), `blowKit.ts` its pieces and shaders, and `blowFire.ts` / `blowIce.ts` one element each. The
+drawn again by `UnitView.mirrorBody`, the numbers, the way back), `blowKit.ts` its pieces and shaders, and `blowFire.ts`, `blowIce.ts`, `blowDawn.ts` and `blowVolt.ts` one element each. The
 shaders are first drawn, unseen, while the heroes are placed. The fight's own camera stands still (`EidolonCall.staged`). `src/sim` is untouched.
 
 **A new Eidolon's landing** is a `BlowSpec` (its beats, its hits, the camera, the throw, the ground, the sounds), its film in `SHADOW_FILMS`, and one element file with
@@ -51,8 +67,8 @@ its picture's opening and its own shader, named in `ELEMENTS`. A film must end o
 ## Tools
 
 - `node tools/eidolon-restage/film.mjs [--style now|film] --out x.mp4`: a call in a real fight, picture and the game's own sound on one clock;
-  `--pick askel|nivra`, `--shots <dir>` photographs, `--skip 900`, `--short`, `--reduced`, `--size`, `--army`, `--stage`.
-- `node tools/askel-shadow-call/clip.mjs --check [full|skip|end|reduced|now] --dsf 1`: the strike on the cut, a skip, a wave ending on it, reduced motion, the default.
+  `--pick askel|nivra`, `--shots <dir>` photographs, `--skip 900`, `--short`, `--reduced`, `--size`, `--army`, `--stage`; `--film x.mp4` tries a landing under a film not chosen yet.
+- `node tools/askel-shadow-call/clip.mjs --pick askel|nivra --check [full|skip|end|reduced|now] --dsf 1`: the strike on the cut, a skip, a wave ending on it, reduced motion, the default.
 - `STYLE=film node tools/eidolon-smooth/measure.mjs --picks askel`: the frames of the show alone. It now skips a warlord's film first: the call
   had been measured under one.
 
@@ -67,8 +83,13 @@ its picture's opening and its own shader, named in `ELEMENTS`. A film must end o
 | Nivra, today's call | 121 | 167 | 300 | 75 of 114 |
 | Nivra, the film and her blow | 84 | 133 | 367 | 16 of 142 |
 
-One sitting, one run of each. Smoother throughout, but **the join is one long frame** (about 0.4 s here), where the film's last picture is copied into the board's
-renderer; it falls on a still picture. This machine does everything on its processor, the film's decoding too; nothing was measured on a phone.
+One sitting, one run of each, before the join was eased.
+
+**The join** was one long frame, about 0.4 s here. What is done ahead of it now: each film's last picture is taken from it as it is fetched, before the fight
+(`lastPicture`; if a browser gives none, it is copied on the cut as before); under the film's last 1.3 s that picture is handed to the graphics card and each shader drawn
+once over the whole screen, one a frame, the film covering it (`Rehearsal`); the bodies' shader is warmed with the rest. And `noteFoesDown` in `main.ts` had the
+page laid out afresh for the foes fallen on that frame, in any fight: it reads the kept box now. The page's own work over the strike's frame and the cut's fell from
+about 270 ms to about 115; whole frames there measured 170 to 470 from run to run, this machine's graphics being its processor. This machine does everything on its processor, the film's decoding too; nothing was measured on a phone.
 
 Flashes (`flashes.py`, at most in any second): Askel 1, his short call 1, Nivra 3, her short call 1. Nivra's three are inside her film, where the frost goes over the
 camp; the landing adds none. Three is the limit, not over it.
@@ -80,7 +101,7 @@ in Nivra's.
 
 - `npm run typecheck`, `npm run web`; `npm test -- eidolon askel-shadow offline fix-fingers freeze film credits quick-updates light-code` (260 pass), and `eidolon-blow
   askel-shadow-call` again after the last changes, which were to the sounds' levels.
-- `clip.mjs --check`, with Askel's: the strike on the cut, a skip, a wave ending on it (seen for 2.2 s), reduced motion, today's call as the default.
+- `clip.mjs --check`, with Askel's film and with Nivra's: the strike on the cut, a skip, a wave ending on it (seen for 2.2 s), reduced motion, today's call as the default.
 - Looked at: both on the Beasts' wolves (close) and the orcs (spread wide) and the undead (a boss among them), full and short; a skip in the middle of Askel's film; 360 x 780, 393 x 852, 412 x 915.
 
 ## Weak, honestly
