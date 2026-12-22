@@ -32,7 +32,7 @@ import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
 import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
-import { overWarning, rankOf } from './sim/keptCollection';
+import { overWarning, rankOf, relicFull } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
 import { count } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -198,6 +198,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       card.append(tag);
       if (left <= 0) card.append(img(shopArt('sold-out'), 'hsSold', 'Sold out'));
       else if (locked) card.append(el('small', 'hsLeft', `Needs standing ${w.standing}`));
+      // (FIX-PAID: a relic at its last rank is not sold: said on the shelf too, not only once it is tapped)
+      else if (w.type === 'relic' && relicFull(m, w.relic)) card.append(el('small', 'hsLeft', 'At its last rank'));
       else card.append(el('small', 'hsLeft', `${left} left`));
       card.addEventListener('click', () => warePage(w));
       grid.append(card);
@@ -225,6 +227,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       card.append(tag);
       if (left <= 0) card.append(img(shopArt('sold-out'), 'hsSold', 'Sold out'));
       else if (locked) card.append(el('small', 'hsLeft', `Needs standing ${w.standing}`));
+      else if (w.type === 'relic' && relicFull(m, w.relic)) card.append(el('small', 'hsLeft', 'At its last rank'));
       else card.append(el('small', 'hsLeft', 'one only'));
       card.addEventListener('click', () => warePage(w, trader));
       grid.append(card);
