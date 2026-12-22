@@ -1,7 +1,6 @@
-// WITCH-SHADOW: "The Annotated Winter", the Frost Witch's quest (`src/sim/questData/kings.ts`, `questBattleData/kings.ts`) as a shadow play.
-// She corrects the Wildwood in frost; the wood objects; its oldest reader comes to close her book, and closes it: the picture is a page,
-// and its covers slam. She breaks them and turns the page with him still on it, to a new chapter. `FILM.frame(t)` draws the frame at t
-// seconds; nothing reads a clock. The stage is the kit's (tools/shadow-play/).
+// WITCH-SHADOW: "The Book of Winter", the Frost Witch's quest (`src/sim/questData/kings.ts`) as a shadow play. She writes the true names of the wood in
+// frost, to bind the winter with them; the wood comes for its names; the oldest of it closes her book upon her: the picture is a page, and the covers
+// slam. She breaks them, writes her own name on the last page, and turns it. `FILM.frame(t)` draws the frame at t seconds; nothing reads a clock.
 
 import * as E from '/kit/engine.js';
 import { W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, layer, far, mid, clear as ice, nearRaw, glow, top, topGlow, cover, spare as notes, img, tex, wipe, camSet, toScreen, poly, ember, mist, limb, branch, tree, words, lock, crystal, shards, flake, groundY, ground, drawPuppet, at, drawFrame } from '/kit/engine.js';
@@ -30,8 +29,8 @@ const RIGS = {
 };
 
 const CAPTIONS = [
-  [['She wrote corrections', 'on the wood.'], 0.7, 4.3, 4.8], [['The wood objected.'], 6.4, 9.4, 9.9], [['Its oldest reader came', 'to close her book.'], 11.0, 14.4, 14.9],
-  [['\u201cThe end.\u201d'], 15.3, 16.8, 17.2], [['She turned the page.'], 18.5, 21.1, 21.6], [['A new chapter: a keep', 'that would not fall.'], 22.8, 27.0, 27.5],
+  [['She wrote the true names', 'of the wood.'], 0.7, 4.3, 4.8], [['The wood came for them.'], 6.4, 9.4, 9.9], [['The oldest came last,', 'for the book.'], 11.0, 14.4, 14.9],
+  [['One page was left.'], 15.3, 16.9, 17.2], [['She wrote her own name', 'upon it.'], 18.1, 21.0, 21.5], [['Winter is bound to her.', 'Her banner is yours.'], 22.8, 27.0, 27.5],
 ];
 // ---- her, close ----------------------------------------------------------------------------------------------------------------
 
@@ -86,7 +85,7 @@ const chill = (G, C) => { Object.assign(G, COLD); Object.assign(C, { uWK: 1, uW:
 const SCRIPT = { style: 'italic', left: true, col: '#6fe3ff', space: 0.6 };
 
 /** Her study in the wood: close, in profile, writing on the bark in frost. */
-const NOTES = [['Too many', 470, 384], ['leaves.', 484, 428], ['See ch. 3.', 466, 482]];
+const NOTES = [['Oldroot', 470, 384], ['Fenmother', 468, 428], ['Hollow Ash', 466, 482]];
 function study(t, G, C) {
   chill(G, C);
   const u = t, cam = [lerp(336, 362, io(seg(u, 0, 5.2))), lerp(600, 634, io(seg(u, 0, 5.2))), lerp(1.12, 1.0, io(seg(u, 0, 5.0)))]; const L = [250, 380];
@@ -120,7 +119,7 @@ function wood(t, G, C) {
   // (trees that lean in and close their hands)
   for (const [x, w, s] of [[96, 34, 2], [318, 26, 6], [462, 30, 9], [604, 40, 12]]) tree(far, x + (big ? 60 * big * Math.sign(x - 400) : 0), 1080, 1300, w, s, t, menace, x < 215 ? 1 : -1);
   // (her notes on their bark; they flicker as the wood objects)
-  const obj = seg(t, 6.6, 7.4), fl = (i) => (1 - 0.75 * seg(t, 9.8, 11)) * (1 - 0.4 * obj * (0.5 + 0.5 * Math.sin(t * 9 + i * 2))); wipe([notes]); camSet(notes, cam); for (const [s, x, y, r, i, px] of [['sic.', 296, 640, -0.06, 0, 34], ['Cite this.', 404, 540, 0.05, 1, 30], ['Why?', 566, 628, -0.04, 2, 36], ['No.', 446, 706, 0.03, 3, 38], ['Unclear.', 536, 752, 0.05, 4, 30]]) { notes.save(); notes.translate(x + (big ? 60 * big * Math.sign(x - 400) : 0), y); notes.rotate(r); words(notes, s, 0, 0, px, seg(t, 5.6 + i * 0.16, 6.1 + i * 0.16), { ...SCRIPT, alpha: 0.85 * fl(i) }); notes.restore(); }
+  const obj = seg(t, 6.6, 7.4), fl = (i) => (1 - 0.75 * seg(t, 9.8, 11)) * (1 - 0.4 * obj * (0.5 + 0.5 * Math.sin(t * 9 + i * 2))); wipe([notes]); camSet(notes, cam); for (const [s, x, y, r, i, px] of [['Rime', 296, 640, -0.06, 0, 34], ['Stillwater', 404, 540, 0.05, 1, 30], ['Briar', 566, 628, -0.04, 2, 36], ['Rook', 446, 706, 0.03, 3, 38], ['Greyalder', 536, 752, 0.05, 4, 30]]) { notes.save(); notes.translate(x + (big ? 60 * big * Math.sign(x - 400) : 0), y); notes.rotate(r); words(notes, s, 0, 0, px, seg(t, 5.6 + i * 0.16, 6.1 + i * 0.16), { ...SCRIPT, alpha: 0.85 * fl(i) }); notes.restore(); }
   // (eyes, opening between the trees)
   for (let i = 0; i < 7; i++) { const k = seg(t, 6.7 + 0.14 * i, 6.95 + 0.14 * i) * (1 - seg(t, 8.6, 8.9)); const blink = Math.abs(Math.sin(t * 0.9 + i * 1.7)) > 0.09 ? 1 : 0.1; const [x, y] = toScreen(cam, [[320, 800], [464, 836], [606, 812], [108, 700], [322, 930], [462, 966], [606, 930]][i]); for (const s of [-1, 1]) ember(glow, x + s * 10, y + s * 1.5 * (i % 2 ? 1 : -1), 7.5 * blink, [0.75, 0.72, 0.95], 0.8 * k, 1.5); }
   mid.fillStyle = '#000'; ground(mid, 1062, 16, 1.4);
@@ -203,7 +202,7 @@ function bookCover() {
   for (const [x, y, sx, sy] of [[88, 98, 1, 1], [632, 98, -1, 1], [88, 1022, 1, -1], [632, 1022, -1, -1]]) { c.save(); c.translate(x, y); c.scale(sx, sy); c.lineWidth = 3; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(0, 26 + k * 24); c.quadraticCurveTo(12 + k * 7, 12 + k * 7, 26 + k * 24, 0); c.stroke(); } poly(c, [[14, 14], [54, 26], [40, 40], [26, 54]]); c.fill(); c.restore(); }
   c.lineWidth = 2.4; for (const r of [196, 208]) { c.beginPath(); for (let i = 0; i <= 12; i++) { const b = i * PI / 6 - PI / 2, q = i % 2 ? r * 0.93 : r; c[i ? 'lineTo' : 'moveTo'](360 + Math.cos(b) * q, 640 + Math.sin(b) * q); } c.stroke(); }
   const s = layer(); flake(s, 360, 640, 170, 2, 0, 7, 1); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#8ea3cc'; s.fillRect(0, 0, W, H); c.drawImage(s.canvas, 0, 0);
-  const o = { font: 'Cinzel Decorative', weight: 700, col: '#a9bbdf', space: 5 }; words(c, 'THE ANNOTATED', 360, 270, 40, 2, o); words(c, 'WINTER', 360, 350, 66, 2, { ...o, weight: 900, space: 8 }); words(c, 'with corrections', 360, 930, 33, 2, { style: 'italic', col: '#8ea3cc' });
+  const o = { font: 'Cinzel Decorative', weight: 700, col: '#a9bbdf', space: 5 }; words(c, 'THE BOOK OF', 360, 270, 40, 2, o); words(c, 'WINTER', 360, 350, 66, 2, { ...o, weight: 900, space: 8 }); words(c, 'the true names', 360, 930, 33, 2, { style: 'italic', col: '#8ea3cc' });
 }
 const PIECES = (() => { const nx = 9, ny = 15, P = []; for (let j = 0; j <= ny; j++) { P.push([]); for (let i = 0; i <= nx; i++) P[j].push([i * W / nx + (i % nx ? (rnd(i * 7 + j * 31) - 0.5) * 60 : 0), j * H / ny + (j % ny ? (rnd(i * 13 + j * 17 + 5) - 0.5) * 62 : 0)]); } const o = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]]; if (rnd(i + j * 9) > 0.45) o.push(q); else if (rnd(i * 3 + j) > 0.5) o.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]); else o.push([q[0], q[1], q[3]], [q[1], q[2], q[3]]); } return o; })();
 /** The covers in pieces: cracks of light first, then every piece thrown at us, turning to ice and to light as it falls. */
