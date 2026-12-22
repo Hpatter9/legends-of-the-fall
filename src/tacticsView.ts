@@ -6,11 +6,11 @@
 //   word pops up beside it with the mode's name ("Advance", "Hold", "Charge") and fades. The pick is kept in the save for this mode or army,
 //   so the next fight begins with it. (It took the place of the prep screen's tactic chip and the fight's Charge! call: TACTICS-OVERVIEW.)
 // - **The Formation button** on the prep screen, at the side of the board, once the formations are open (with Auto place): the shape the
-//   heroes stand in, and a tap opens a sheet of the four shapes; a tap on one sets the placed heroes out in it.
+//   heroes stand in, and a tap opens a card of the four shapes (a standard ornate menu); a tap on one sets the placed heroes out in it.
 //
 // It never changes the battle except through `setTactic` (before the fight, from the page), `orderTactic` and the page's Arrange.
 
-import { glyphWord } from './paintedButton';
+import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu } from './ornateMenu';
 import type { Battle } from './sim/battle';
 import { canChangeTactic, fightTactic, nextTactic, orderTactic, type Tactic } from './sim/tactics';
 import { FORMATION_WORDS, shortLine, shortTag, TACTIC_WORDS } from './sim/tacticPick';
@@ -60,7 +60,6 @@ export class TacticsView {
   readonly formBtn: HTMLButtonElement;
   /** HUD-EVEN: the fixed box at the board's upper right that holds the fight's tactic button and its word. */
   readonly dock: HTMLDivElement;
-  private sheet: HTMLDivElement;
   private closer?: () => void;
   private b?: Battle;
   private shown?: Tactic;
@@ -93,14 +92,6 @@ export class TacticsView {
     this.formBtn.title = 'Set the heroes out in a formation';
     this.formBtn.addEventListener('click', () => this.openForms());
     document.body.appendChild(this.formBtn);
-
-    this.sheet = el('div');
-    this.sheet.id = 'tacticSheet';
-    this.sheet.hidden = true;
-    this.sheet.addEventListener('click', (e) => {
-      if (e.target === this.sheet) this.close();
-    });
-    document.body.appendChild(this.sheet);
   }
 
   /** Each refresh of the page: the fight's button shows the tactic playing (or waiting for the next tick), and the prep screen's Formation
@@ -170,52 +161,43 @@ export class TacticsView {
     this.wordTimer = setTimeout(() => this.word.classList.remove('up'), WORD_MS);
   }
 
+  /** The Formation card, a standard ornate menu (`ornateMenu.ts`): the lines of advice, the four shapes and Loose as choice rows (the one
+   *  picked gilded, each with its painted medallion), and Close. */
   private openForms(): void {
-    if (!this.sheet.hidden || !this.opts.formationsOpen()) return;
-    const card = el('div', 'tacCard');
+    if (this.closer || !this.opts.formationsOpen()) return;
+    const menu = ornateMenu({ id: 'tacticSheet', title: 'Formation', kind: 'sheet', asked: true, onClose: () => this.close() });
     const shape = this.opts.formation();
-    card.append(el('h2', '', 'Formation'));
+    const advice = (text: string, cls = ''): void => menuNote(menu.body, text).classList.add(...`tacAdvice ${cls}`.trim().split(' '));
     const short = this.shortOf(shape);
-    if (short) card.append(el('p', 'tacAdvice tacShort', shortLine(short, shape)));
+    if (short) advice(shortLine(short, shape), 'tacShort');
     const picked = this.opts.picked();
-    card.append(el('p', 'tacAdvice', shape ? `The heroes stand in a ${FORMATION_WORDS[shape].name}. Tap a shape to set them out in it.` : 'The heroes stand in no shape. Tap one to set them out in it.'));
-    card.append(el('p', 'tacAdvice', picked ? `Auto place sets them out in a ${FORMATION_WORDS[picked].name}.` : 'Auto place sets them out by their roles. Pick a shape and it uses that.'));
-    const grid = el('div', 'tacForms');
-    for (const f of FORMATIONS_LIST) {
-      const w = FORMATION_WORDS[f];
-      const b = el('button', `tacForm${f === picked ? ' on' : ''}`);
-      b.type = 'button';
-      // (PAINTED-BUTTONS: the shape's painted medallion, by the CSS from this)
-      b.dataset.form = f;
-      b.append(el('b', '', w.name), el('span', '', w.line));
-      b.addEventListener('click', () => {
-        this.opts.arrange(f);
-        this.close();
+    advice(shape ? `The heroes stand in a ${FORMATION_WORDS[shape].name}. Tap a shape to set them out in it.` : 'The heroes stand in no shape. Tap one to set them out in it.');
+    advice(picked ? `Auto place sets them out in a ${FORMATION_WORDS[picked].name}.` : 'Auto place sets them out by their roles. Pick a shape and it uses that.');
+    const grid = menuSection(menu.body, undefined, undefined, 2);
+    grid.classList.add('tacForms');
+    const row = (form: string, name: string, line: string, on: boolean, to: Formation | undefined): void => {
+      const b = menuChoice(grid, {
+        title: name,
+        lines: [line],
+        on,
+        onPick: () => {
+          this.opts.arrange(to);
+          this.close();
+        },
       });
-      grid.append(b);
-    }
+      // (PAINTED-BUTTONS: the shape's painted medallion, by the CSS from this)
+      b.classList.add('tacForm');
+      b.dataset.form = form;
+    };
+    for (const f of FORMATIONS_LIST) row(f, FORMATION_WORDS[f].name, FORMATION_WORDS[f].line, f === picked, f);
     // (Loose: forget the pick, so Auto place sets the heroes out by their roles again; nobody moves)
-    const loose = el('button', `tacForm${!picked ? ' on' : ''}`);
-    loose.type = 'button';
-    loose.dataset.form = 'loose';
-    loose.append(el('b', '', 'Loose'), el('span', '', 'No shape: Auto place sets them out by their roles.'));
-    loose.addEventListener('click', () => {
-      this.opts.arrange(undefined);
-      this.close();
-    });
-    grid.append(loose);
-    card.append(grid);
-    const shut = el('button', 'tacClose', 'Close');
-    glyphWord(shut);
-    shut.type = 'button';
-    shut.addEventListener('click', () => this.close());
-    card.append(shut);
-    this.sheet.replaceChildren(card);
-    this.sheet.hidden = false;
+    row('loose', 'Loose', 'No shape: Auto place sets them out by their roles.', !picked, undefined);
+    menuFoot(menu, { back: { word: 'close' } });
+    // (a tap on the veil closes it, as before)
+    menu.root.addEventListener('click', (e) => e.target === menu.root && menu.close());
     this.closer = openScreen('tactic', () => {
-      this.sheet.hidden = true;
-      this.sheet.replaceChildren();
       this.closer = undefined;
+      menu.close();
     });
   }
 

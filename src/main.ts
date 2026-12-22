@@ -3937,7 +3937,8 @@ class Game {
     //  judged while it is set, and a full screen is not a muffled one: docs/notes/sound-pass.md)
     for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
-    bindDuck($('events'), 'event');
+    // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
+    this.events.onShow = (open) => duck(open, 'event');
     $('fight').addEventListener('click', () => this.begin());
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {

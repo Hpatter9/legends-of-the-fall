@@ -125,11 +125,18 @@ test('the overlays Back closes by their words have such words', () => {
   const words: Record<string, RegExp> = {
     'recapView.ts': /el\('button', 'primary', 'Continue'\)/,
     'revealCard.ts': /'Continue'\)/,
-    'events.ts': /'Close'\)|'Continue'\)/,
   };
   for (const [file, re] of Object.entries(words)) {
     const layer = BACK_LAYERS.find((l) => l.file === file);
     assert.ok(layer && !layer.act?.length, `${file} is closed by its words`);
     assert.match(readFileSync(`src/${file}`, 'utf8'), re, `${file} has a button Back can read as a way out`);
   }
+  // (FIX-UI: the road's event cards are standard ornate menus now, so the menu's own layer holds them: answered, the card's one button is
+  // "Continue", a way out by its word; still waiting for its answer, a card that Back shuts comes straight back)
+  const events = readFileSync('src/events.ts', 'utf8');
+  assert.ok(BACK_LAYERS.some((l) => l.sel === '.omVeil' && l.kind === 'overlay'));
+  assert.match(events, /id: 'events'/);
+  assert.match(events, /label: 'Continue'/);
+  assert.ok(wayOut(['Continue']) === 0);
+  assert.match(events, /if \(this\.run\.event\) return this\.drawEvent\(\);/);
 });

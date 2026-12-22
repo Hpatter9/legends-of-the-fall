@@ -23,6 +23,7 @@ import { battleSheet } from './render/awakenLook';
 import { GLOW, skillElement, type Element } from './render/fxRules';
 import { reviveIn } from './sim/lives';
 import { HeroLivePanel } from './heroLive';
+import { menuFoot, menuTitle, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { pickNow, pickable, statNumbers, type RunSoFar, type StatNumbers } from './heroLiveRules';
 import type { Rune } from './sim/runes';
 import type { HeroStat } from './sim/fightStats';
@@ -123,7 +124,8 @@ export class FightHud {
   readonly autoEl: HTMLButtonElement;
   /** The Auto button's holder, as the page places it: it wraps onto a line of its own when the row is full. */
   readonly autosEl: HTMLElement;
-  private sheet: HTMLElement;
+  /** The skill's sheet while it is open: a standard ornate menu (`ornateMenu.ts`), its icon's holder and the column its words are drawn in. */
+  private info?: { menu: OrnateMenu; icon: HTMLElement; box: HTMLElement };
   private fxLayer: HTMLElement;
   private open: { id: number; which: Which } | null = null;
   /** True while a skill's sheet is open: the page holds the fight. */
@@ -152,21 +154,9 @@ export class FightHud {
     this.autosEl = document.createElement('div');
     this.autosEl.className = 'fhAutos';
     this.autosEl.append(this.autoEl);
-    this.sheet = document.createElement('div');
-    this.sheet.className = 'fhSheet';
-    this.sheet.hidden = true;
-    this.sheet.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      const tab = t.closest<HTMLElement>('[data-tab]');
-      if (tab && this.open) {
-        const w = tab.dataset.tab!;
-        return this.openInfo(this.open.id, w === 'ult' ? 'ult' : (Number(w) as 1 | 2 | 3));
-      }
-      if (t === this.sheet || t.closest('.fsClose')) this.closeInfo();
-    });
     this.fxLayer = document.createElement('div');
     this.fxLayer.className = 'fhFx';
-    document.body.append(this.sheet, this.fxLayer);
+    document.body.append(this.fxLayer);
     this.live = new HeroLivePanel({ statOf: opts.statOf, xp: opts.xpOf, run: opts.runOf, wornOf: opts.wornOf, equipmentStep: opts.equipmentStep, onClose: () => this.pick(null) });
   }
 
@@ -380,7 +370,9 @@ export class FightHud {
 
   /* ---------------------------------------------------------- the skill's sheet */
 
-  /** Open a move's sheet; the fight is held (the page reads `holding`) until it is closed. */
+  /** Open a move's sheet; the fight is held (the page reads `holding`) until it is closed. The sheet is a standard ornate menu, set just
+   *  above the hero rows: the move's name is its title, with its icon beside it; the tabs change the move in place; a tap outside it,
+   *  Close, Escape or the phone's Back resumes the fight. */
   openInfo(id: number, which: Which): void {
     const b = this.b;
     const u = b?.units.find((x) => x.id === id);
@@ -391,18 +383,17 @@ export class FightHud {
     const hk = heroKitOf(u)!;
     const heals = which === 'ult' ? false : hk.slots[which - 1]?.heals;
     const el = elOf(v.skill);
+    const sub = `${heroName(u.def)} · ${v.label} · ${el}`;
     const tab = (w: Which, label: string) => `<button type="button" data-tab="${w}" class="${w === which ? 'on' : ''}"${w === which ? ' aria-current="true"' : ''}>${label}</button>`;
-    const card = document.createElement('div');
-    card.className = 'fsCard';
-    card.style.setProperty('--el', hex(GLOW[el]));
-    card.innerHTML =
-      `<div class="fsHead">${skillIcon(v.skill, 32, heals)}<div><b></b><small></small></div><button type="button" class="fsClose" aria-label="Close">Close</button></div>` +
-      `<div class="fsTabs">${tab(1, 'Skill 1')}${tab(2, 'Skill 2')}${hk.s3 ? tab(3, 'Skill 3') : ''}${tab('ult', 'Ultimate')}</div>` +
-      '<p></p><dl></dl><ul class="fsTiers"></ul><div class="fsHeld">Fight paused · tap outside to resume</div>';
-    card.querySelector('.fsHead b')!.textContent = v.name;
-    card.querySelector('.fsHead small')!.textContent = `${heroName(u.def)} · ${v.label} · ${el}`;
-    card.querySelector('p')!.textContent = v.text;
-    const dl = card.querySelector('dl')!;
+    const info = this.info ?? this.buildInfo(v.name, sub);
+    menuTitle(info.menu, v.name, sub);
+    info.menu.card.setAttribute('aria-label', v.name);
+    info.menu.card.style.setProperty('--el', hex(GLOW[el]));
+    info.icon.innerHTML = skillIcon(v.skill, 32, heals);
+    const box = info.box;
+    box.innerHTML = `<div class="fsTabs">${tab(1, 'Skill 1')}${tab(2, 'Skill 2')}${hk.s3 ? tab(3, 'Skill 3') : ''}${tab('ult', 'Ultimate')}</div>` + '<p></p><dl></dl><ul class="fsTiers"></ul>';
+    box.querySelector('p')!.textContent = v.text;
+    const dl = box.querySelector('dl')!;
     for (const [k, t] of v.rows) {
       const dt = document.createElement('dt');
       dt.textContent = k;
@@ -410,7 +401,7 @@ export class FightHud {
       dd.textContent = t;
       dl.append(dt, dd);
     }
-    const ul = card.querySelector('ul')!;
+    const ul = box.querySelector('ul')!;
     for (const t of v.tiers) {
       const li = document.createElement('li');
       li.className = `${t.on ? 'on' : ''}${t.now ? ' now' : ''}`;
@@ -422,22 +413,60 @@ export class FightHud {
       ul.append(li);
     }
     const dock = this.opts.dockTop?.();
-    this.sheet.style.setProperty('--fs-dock', `${dock !== undefined ? Math.max(8, Math.round(innerHeight - dock)) : 8}px`);
-    this.sheet.replaceChildren(card);
-    this.sheet.hidden = false;
+    info.menu.root.style.setProperty('--fs-dock', `${dock !== undefined ? Math.max(8, Math.round(innerHeight - dock)) : 8}px`);
     this.open = { id, which };
     this.holding = true;
   }
 
+  /** The sheet's menu, built as it first opens: the icon's holder beside the title, the column for the tabs and the move's words, and in
+   *  the foot Close with the "Fight paused" line beside it. */
+  private buildInfo(title: string, sub: string): { menu: OrnateMenu; icon: HTMLElement; box: HTMLElement } {
+    const menu = ornateMenu({
+      id: 'skillSheet', title, sub, asked: true,
+      onClose: () => {
+        this.info = undefined;
+        this.open = null;
+        this.holding = false;
+      },
+    });
+    const head = menu.card.querySelector<HTMLElement>('.omHead')!;
+    const icon = document.createElement('span');
+    icon.className = 'fsIcon';
+    const words = document.createElement('div');
+    words.className = 'fsWords';
+    words.append(head.querySelector('.omTitle')!, head.querySelector('.omSub')!);
+    head.insertBefore(words, head.querySelector('.omRule'));
+    head.insertBefore(icon, words);
+    const box = document.createElement('div');
+    box.className = 'fsBody';
+    // (a tab: the same hero's other move, in the same sheet)
+    box.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
+      if (!tab || !this.open) return;
+      const w = tab.dataset.tab!;
+      this.openInfo(this.open.id, w === 'ult' ? 'ult' : (Number(w) as 1 | 2 | 3));
+    });
+    menu.body.append(box);
+    const held = document.createElement('div');
+    held.className = 'fsHeld';
+    held.textContent = 'Fight paused · tap outside to resume';
+    menuFoot(menu, { back: { word: 'close' } });
+    // (beside Close in the foot, always in sight, so the move's words keep the sheet's height)
+    menu.foot.append(held);
+    // (a tap outside the sheet resumes the fight)
+    menu.root.addEventListener('click', (e) => e.target === menu.root && menu.close());
+    return (this.info = { menu, icon, box });
+  }
+
   closeInfo(): void {
-    this.sheet.hidden = true;
+    this.info?.menu.close();
     this.open = null;
     this.holding = false;
   }
 
   /** The sheet is open (for the screenshots and the page). */
   get sheetOpen(): boolean {
-    return !this.sheet.hidden;
+    return !!this.info;
   }
 
   /** Take the HUD's floating parts off the page (the fight screen is left). */
