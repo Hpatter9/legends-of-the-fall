@@ -15,6 +15,7 @@ import { loadRulers, rulerTextures } from './rulerArt';
 import { figArt } from './paintedArt';
 import { LAND_TINTS } from './shadowTints';
 import { figKeyOf, landAt, lookOf } from './paintedRules';
+import { drawsNow, FilmPace } from './shadowPaceRules';
 import { drawFar, drawGround, drawLetter, drawNear, drawRook, LETTER_LINES } from './shadowLands';
 import { MARGIN, SCENE_W, ShadowGl, type Window } from './shadowGl';
 import {
@@ -33,8 +34,6 @@ const WHITE = 0.46;
 const SCENE_MID = 288;
 /** The heroes with no man's face: their sheets' own light is left on it. */
 const BEASTS: ReadonlySet<string> = new Set(['werewolf', 'minotaur', 'kraken', 'karasu', 'astralSphinx', 'rifleBot', 'siegeBot', 'nightstalker', 'bloodGargoyle', 'mummy', 'shambler', 'wolfBard', 'juggernaut', 'orrun']);
-/** Slower than this between frames (ms, over the last half second or so), and the picture is made smaller. */
-const SLOW_MS = 36;
 /** How long a window takes to go dark before the next is lit (s). */
 const DOWN_S = 0.4;
 
@@ -182,9 +181,14 @@ export class ShadowStage {
   private closes: Close[] = [];
   private view: Framing | null = null;
   private near = 0;
-  private drawn = 0;
-  private pace = 20;
-  private stepped = 0;
+  /** When a frame was last drawn (ms), when something was last begun (the film's clock), and how much of the camera's and the air's own movement is left. */
+  private drawn = -1e9;
+  private begun = 0;
+  private beat = '';
+  private stir = 1;
+  /** The line being said as the film went over to stiller moves, which is seen out as it was begun; whether anything on the stage is on the move. */
+  private seenOut = '';
+  private lively = true;
   private readonly ghost = { key: '', on: 0, at: 0 };
   private land = '';
   private landAt = 0;
@@ -215,17 +219,22 @@ export class ShadowStage {
     private readonly cast: Readonly<Record<string, Cast>>,
     private readonly still: boolean,
     private readonly saver: boolean,
+    /** How the phone keeps up (`shadowPaceRules.ts`), and the width it is known to manage (px; 0 not known). */
+    readonly pace: FilmPace,
+    private readonly widest: number,
   ) {
     this.canvas = gl.canvas;
+    this.stir = pace.stiller ? 0 : 1;
+    this.full = !widest;
     this.canvas.addEventListener('webglcontextlost', this.onLost);
   }
 
   /** A stage for this film, or null where the phone cannot draw it (the painted panels play it). */
-  static for(scene: Scene, cast: Readonly<Record<string, Cast>>, still: boolean, saver: boolean): ShadowStage | null {
+  static for(scene: Scene, cast: Readonly<Record<string, Cast>>, still: boolean, saver: boolean, pace = new FilmPace(), widest = 0): ShadowStage | null {
     const c = document.createElement('canvas');
     c.className = 'shStage';
     const gl = ShadowGl.on(c);
-    return gl ? new ShadowStage(gl, scene, cast, still, saver) : null;
+    return gl ? new ShadowStage(gl, scene, cast, still, saver, pace, widest) : null;
   }
 
   /** Bytes of pictures the stage has held at most (the canvas itself aside), for the measuring tool. */
@@ -237,7 +246,7 @@ export class ShadowStage {
    *  wanted first made first; a figure that comes late rises on to the stage as it is ready. False if it cannot be drawn. */
   async load(cssW: number, cssH: number): Promise<boolean> {
     try {
-      const w = Math.min(this.saver ? 450 : 640, Math.round(cssW * Math.min(2, devicePixelRatio || 1)));
+      const w = Math.min(this.saver ? 450 : 640, this.widest || 640, Math.round(cssW * Math.min(2, devicePixelRatio || 1)));
       this.gl.size(w, Math.round((w * cssH) / Math.max(1, cssW)));
       this.gl.compile();
       const first = landAt(this.scene, 0);
@@ -294,7 +303,7 @@ export class ShadowStage {
   /** The next moment to make something in: the next frame, or, where frames are quick, again in this one (a few to a frame at most). */
   private slices = 0;
   private readonly slice = async (): Promise<void> => {
-    if (this.pace < 22 && ++this.slices % 3) return;
+    if (this.pace.gap < 22 && ++this.slices % 3) return;
     await nextFrame();
   };
 
@@ -557,7 +566,8 @@ export class ShadowStage {
     const s = this.scene.shots[c.shot];
     const all = this.framing(c.shot, c.beat);
     const h = this.home(c.shot);
-    const t = this.still ? 0 : c.t;
+    // (in stiller moves a line is seen one way from its first word to its last, but for a line already begun)
+    const t = this.still || (this.pace.stiller && this.beat !== this.seenOut) ? 0 : c.t;
     // (walking on, or in the middle of a blow or a fall: that is seen whole, on the stage)
     const busy = (id: string): boolean => {
       const a = acts[id];
@@ -614,11 +624,31 @@ export class ShadowStage {
     this.snapNext = true;
   }
 
+  /** The picture's width now (px), and whether it is the film's full size, for the log. */
+  get wide(): number {
+    return this.gl.w;
+  }
+  full = true;
+
   /** One frame, or none more: a fault in the drawing gives the film back to the painted panels rather than ending it. */
   frame(c: Cursor, clock: number, kick: readonly [number, number], weather: Weather): void {
     if (this.lost) return;
     try {
-      this.keepUp();
+      const now = performance.now();
+      const was = this.pace.stiller;
+      const w = this.still ? null : this.pace.frame(now, this.gl.w, !this.whole);
+      // (a phone that cannot keep up is given a smaller picture to draw: the paper's edges soften, and the film plays on)
+      if (w) {
+        this.gl.size(w, Math.round((w * this.gl.h) / this.gl.w));
+        this.full = false;
+      }
+      const beat = `${c.shot}/${c.beat}`;
+      if (this.pace.stiller && !was) this.seenOut = beat;
+      if (beat !== this.beat) this.begun = clock;
+      this.beat = beat;
+      // (in stiller moves: on a steady beat, and hardly at all while nothing moves)
+      if (this.pace.stiller && !this.snapNext && !w && !drawsNow(now - this.drawn, this.lively || clock - this.begun < 2 || this.leaving >= 0 || this.stir > 0 || !this.whole)) return;
+      this.drawn = now;
       this.draw(c, clock, kick, weather);
     } catch (e) {
       console.warn('shadow scenes:', e);
@@ -626,28 +656,19 @@ export class ShadowStage {
     }
   }
 
-  /** A phone that cannot keep up is given a smaller picture to draw, a step at a time: the paper's edges soften, and the film plays on. */
-  private keepUp(): void {
-    const now = performance.now();
-    const gap = now - this.drawn;
-    this.drawn = now;
-    if (gap > 500 || this.still) return;
-    this.pace = this.pace * 0.94 + gap * 0.06;
-    if (this.pace < SLOW_MS || now - this.stepped < 1200 || this.gl.w <= 300) return;
-    this.stepped = now;
-    this.pace = 20;
-    const w = Math.max(300, Math.round(this.gl.w * 0.78));
-    this.gl.size(w, Math.round((w * this.gl.h) / this.gl.w));
-  }
-
   /** `clock`: the film's own (s); `kick`: a shake (scene px). */
   private draw(c: Cursor, clock: number, kick: readonly [number, number], weather: Weather): void {
-    const { gl, scene, still } = this;
+    const { gl, scene } = this;
     const s = scene.shots[c.shot];
-    const snap = this.snapNext || still;
+    const snap = this.snapNext || this.still;
     this.snapNext = false;
-    const dt = Math.max(0, Math.min(0.1, clock - this.last));
+    const dt = Math.max(0, Math.min(this.pace.stiller ? 0.3 : 0.1, clock - this.last));
     this.last = clock;
+    // (in stiller moves the camera comes to rest and the air clears; the walks, the blows and the falls are as they were)
+    this.stir = this.still ? 0 : this.pace.stiller ? (snap ? 0 : ease(this.stir, 0, dt, 0.5)) : 1;
+    if (this.stir < 0.01) this.stir = 0;
+    const { stir } = this;
+    const still = stir === 0;
     const sh = gl.sh;
     const len = shotLength(s);
     const line = s.lines?.[c.beat];
@@ -677,7 +698,7 @@ export class ShadowStage {
     const { look } = land;
     const light = lightAt({
       sinceLand: clock - this.landAt, shotT: c.shotT, left: len - c.shotT, fx: s.fx ?? [], shout: line?.tone === 'shout' ? c.t : -1,
-      burst: burstOf(s, c.shotT, (l) => lineStart(s, l)), clock, last: c.shot === scene.shots.length - 1, still,
+      burst: burstOf(s, c.shotT, (l) => lineStart(s, l)), clock, last: c.shot === scene.shots.length - 1, still: this.still,
     });
     // (a figure filling the window has the light flare round it)
     light.gain *= 1 + 0.25 * this.near;
@@ -693,14 +714,14 @@ export class ShadowStage {
     // (the picture is never quite still: it slides one way through a line and the other through the next, nearer or farther as it goes)
     const way = (c.shot + c.beat) % 2 ? 1 : -1;
     const v1 = Math.min(1, c.t / Math.max(1.5, length));
-    const slide = s.move === 'pan' || s.move === 'track' ? (0.5 - u) * 60 : way * (v1 - 0.5) * 38;
-    const nearer = s.move === 'pullOut' ? 0.07 * (1 - u) : s.move === 'snapZoom' ? 0.08 * Math.min(1, c.shotT / 0.2) : s.move === 'pushIn' ? 0.07 * u : way > 0 ? 0.05 * v1 : 0.05 * (1 - v1);
-    this.glide = still ? 0 : snap ? slide : ease(this.glide, slide, dt, 0.35);
-    this.push = still ? 0 : snap ? nearer : ease(this.push, nearer, dt, 0.35);
+    const slide = stir * (s.move === 'pan' || s.move === 'track' ? (0.5 - u) * 60 : way * (v1 - 0.5) * 38);
+    const nearer = stir * (s.move === 'pullOut' ? 0.07 * (1 - u) : s.move === 'snapZoom' ? 0.08 * Math.min(1, c.shotT / 0.2) : s.move === 'pushIn' ? 0.07 * u : way > 0 ? 0.05 * v1 : 0.05 * (1 - v1));
+    this.glide = snap ? slide : ease(this.glide, slide, dt, 0.35);
+    this.push = snap ? nearer : ease(this.push, nearer, dt, 0.35);
     const { glide, push } = this;
     const zoom = 1.01 + push + this.near * 0.03;
     // (over an empty land the sun goes down as we watch)
-    const L = [look.light[0] * SCENE_W, (look.light[1] + (still || this.peopled(c.shot) ? 0 : 0.09 * u)) * sh] as const;
+    const L = [look.light[0] * SCENE_W, (look.light[1] + (this.still || this.peopled(c.shot) ? 0 : 0.09 * u)) * sh] as const;
     const at = (depth: number): Record<string, number | number[]> => ({ uZoom: 1 + (zoom - 1) * depth, uOff: [MARGIN - (glide + kick[0]) * depth, MARGIN - kick[1] * depth] });
     const lamp = look.power * light.gain * Math.min(1, light.reveal * 1.4);
     const fade = GROUND * sh;
@@ -727,7 +748,8 @@ export class ShadowStage {
     }
     // a land with nobody in it is not still: rooks go over, near and far
     const rook = this.papers.get('rook');
-    if (rook && !still && !this.peopled(c.shot) && !f.close.length)
+    const empty = !this.still && !this.peopled(c.shot);
+    if (rook && !this.still && !this.peopled(c.shot) && !f.close.length)
       for (let i = 0; i < 9; i++) {
         const near = i % 3;
         const size = [46, 74, 128][near];
@@ -758,12 +780,12 @@ export class ShadowStage {
       const letter = this.ghost.key === 'letter';
       if (told === 'letter' && /\b(wrote|letter)\b/i.test(line?.text ?? '')) this.ghost.at ||= clock - (snap ? 9 : 0);
       if (!told) this.ghost.at = 0;
-      const written = letter ? Math.min(LETTER_LINES - 0.01, still ? 99 : Math.max(0, clock - this.ghost.at - 0.8) * 1.3) : 0;
+      const written = letter ? Math.min(LETTER_LINES - 0.01, this.still ? 99 : Math.max(0, clock - this.ghost.at - 0.8) * 1.3) : 0;
       const cell = Math.floor(written);
       const page = (i: number): number[] => (letter ? [i / (LETTER_LINES + 1), 0, 1 / (LETTER_LINES + 1), 1] : [0, 0, 1, 1]);
-      const h = Math.min((letter ? 0.68 : 1) * 0.56 * sh / tall, (SCENE_W * 0.98) / (gp.aspect * gp.wide)) * (still ? 1 : 1 + 0.012 * Math.sin(clock * 1.1));
+      const h = Math.min((letter ? 0.68 : 1) * 0.56 * sh / tall, (SCENE_W * 0.98) / (gp.aspect * gp.wide)) * (1 + 0.012 * stir * Math.sin(clock * 1.1));
       const y = fade - sh * (letter ? 0.19 : 0.03) + (1 - gp.bottom) * h + (1 - this.ghost.on) * h * 0.7;
-      gl.figure(gp.tex, land.win, { ...fig, uA: page(cell), uB: page(Math.min(LETTER_LINES, cell + 1)), uU: letter ? Math.max(0, (written - cell - 0.6) / 0.4) : 0, uBox: [SCENE_W / 2 + (0.5 - gp.x) * h * gp.aspect + glide * 0.5, y, h * gp.aspect, h], uBend: [still ? 0 : 0.03 * Math.sin(clock * 0.7), 0, 0, 0], uFlip: 1, uPierce: letter ? 2.4 : 0.8, uInk: mul(haze, letter ? 0.25 : 0.55), uGain: lamp * 0.9 });
+      gl.figure(gp.tex, land.win, { ...fig, uA: page(cell), uB: page(Math.min(LETTER_LINES, cell + 1)), uU: letter ? Math.max(0, (written - cell - 0.6) / 0.4) : 0, uBox: [SCENE_W / 2 + (0.5 - gp.x) * h * gp.aspect + glide * 0.5, y, h * gp.aspect, h], uBend: [0.03 * stir * Math.sin(clock * 0.7), 0, 0, 0], uFlip: 1, uPierce: letter ? 2.4 : 0.8, uInk: mul(haze, letter ? 0.25 : 0.55), uGain: lamp * 0.9 });
     }
     // an army on the march behind its lord
     const crowd = this.crowd();
@@ -775,8 +797,8 @@ export class ShadowStage {
           const back = i % 2;
           const hh = sh * (back ? 0.075 : 0.1) * p.tall;
           const span = SCENE_W + 240;
-          const x = span - (((i * 97 + clock * (still ? 0 : back ? 26 : 36)) % span) + 0) - 120;
-          const a = actingAt('walk', clock + i * 0.37, n, still);
+          const x = span - (((i * 97 + clock * (this.still ? 0 : back ? 26 : 36)) % span) + 0) - 120;
+          const a = actingAt('walk', clock + i * 0.37, n, this.still);
           this.puppet(p, a, [x, fade + 4 - (back ? 26 : 8) + this.near * hh, p.aspect * hh, hh], p.right ? -1 : 1, [0, 0], { ...fig, uInk: mul(haze, back ? 0.8 : 0.45), uGain: lamp * 0.35, uPierce: 0.8 });
         }
     }
@@ -803,7 +825,7 @@ export class ShadowStage {
       let facing: number = a.facing === 'right' ? 1 : -1;
       let act: Acting | null = null;
       if (!p) return { own, facing, act, off: 0 };
-      const free = !still && !a.walking && a.pose === 'idle';
+      const free = !this.still && !a.walking && a.pose === 'idle';
       const off = free && homes[id].x === a.x && !scene.shots[0].acts?.some((q) => q.who === id) ? opening(c.shot, c.shotT, len) : 0;
       const talker = line && line.who !== id && acts[line.who]?.visible ? acts[line.who] : null;
       if (off > 0) {
@@ -824,6 +846,7 @@ export class ShadowStage {
       } else if (free && talker) facing = Math.sign(talker.x - a.x) || facing;
       return { own, facing, act, off: 0 };
     });
+    this.lively = empty || !!crowd || told === 'letter' || kick[0] !== 0 || kick[1] !== 0 || moves.some((m) => !!m.act || m.off > 0) || ids.some((id) => acts[id].walking || acts[id].pose !== 'idle');
     // (each where it will stand, as wide as it is that way round; those the picture is not on go out to the sides)
     const grown = 1 + push * 1.2;
     const wanted = (id: string): boolean => !f.only || f.only.includes(id);
@@ -870,8 +893,8 @@ export class ShadowStage {
       if (t > playsFor(row, p.n[row] ?? 1)) row = 'idle';
       // (standing, it holds its most upright frame, and breathes)
       const stood: Acting = { row: 'idle', a: p.stand, b: p.stand, u: 0 };
-      const breath = still ? 0 : Math.sin(clock * 1.7 + i * 1.3);
-      const acting = act ? (act.row === 'idle' ? { ...stood, u: act.u } : act) : row === 'idle' ? stood : actingAt(row, t, p.n[row] ?? 1, still);
+      const breath = stir * Math.sin(clock * 1.7 + i * 1.3);
+      const acting = act ? (act.row === 'idle' ? { ...stood, u: act.u } : act) : row === 'idle' ? stood : actingAt(row, t, p.n[row] ?? 1, this.still);
       const h = tall(id) * this.fit * p.tall * grown * (1 + 0.006 * breath);
       const x = base(a.x) + ((own + off) / v.span) * SCENE_W * 0.86 + this.placed.get(id)! + (glide + kick[0]) * 1.2;
       if (x < -h || x > SCENE_W + h) return;
@@ -898,7 +921,7 @@ export class ShadowStage {
     if (land.near) gl.layer(land.near, foot, { ...at(1.5), uFade: fade, uInk: [0, 0, 0], uCol: mul(look.col, 0.02), uReach: look.reach, uGain: lamp, uLight: L });
     // the air
     const w = WEATHER[weather];
-    if (w && !still) gl.specks(Math.round(w.n * (this.saver ? 0.5 : 1)), w.kind, clock, mul(w.col, Math.min(1, light.gain) * (0.35 + 0.65 * Math.min(1, light.reveal))), w.solid);
+    if (w && !still) gl.specks(Math.round(w.n * stir * (this.saver ? 0.5 : 1)), w.kind, clock, mul(w.col, stir * Math.min(1, light.gain) * (0.35 + 0.65 * Math.min(1, light.reveal))), w.solid);
   }
 
   /** Which way a puppet's paper stands now, as it turns (1 to -1). */
@@ -936,7 +959,7 @@ export class ShadowStage {
     const a = acts[k.who];
     const pair = k.side !== 'mid';
     const angle = this.scene.shots[c.shot].angle;
-    const b = bodyAt(talks ? c.t : 0, clock, talks, talks ? tone : undefined, a?.pose ?? 'idle', poseSince(this.scene, c, k.who, (s, l) => lineStart(s, l)), k.who.length, this.still);
+    const b = bodyAt(talks ? c.t : 0, clock, talks, talks ? tone : undefined, a?.pose ?? 'idle', poseSince(this.scene, c, k.who, (s, l) => lineStart(s, l)), k.who.length, this.stir === 0);
     // (the figure stands from under the picture's foot: its head high in the window, its waist in the dark of the ground)
     const tall = p.bottom - p.top;
     const full = tall > 0.62 && p.aspect < 0.9;
@@ -959,9 +982,9 @@ export class ShadowStage {
     k.mid = k.mid === undefined || this.still ? mid : ease(k.mid, mid, dt, 0.28);
     shown = k.tall;
     // (and always a little, all the while)
-    const inOn = this.still ? 0 : ((clock - k.up) % 12) / 6;
+    const inOn = this.stir === 0 ? 0 : ((clock - k.up) % 12) / 6;
     const near = inOn > 1 ? 2 - inOn : inOn;
-    const h = ((shown * sh) / tall) * b.grow * (1 + 0.09 * near);
+    const h = ((shown * sh) / tall) * b.grow * (1 + 0.09 * near * this.stir);
     const top = k.top * sh;
     // (moved in on, a face stays where it is and the body goes down into the dark)
     const foot = whole ? top + shown * sh : Math.max(top + h * tall, GROUND * sh + (full ? 12 : 90));
@@ -972,7 +995,7 @@ const w = h * p.aspect;
     const [c0, c1] = p.core;
     const inner = SCENE_W / 2 + GAP * (k.side === 'left' ? -0.7 : 0.7);
     const at = k.side === 'left' ? inner - (c1 - 0.5) * w : k.side === 'right' ? inner + (c1 - 0.5) * w : SCENE_W / 2 + (0.5 - k.mid) * w;
-    const x = at + (this.still || pair ? 0 : (0.5 - near) * 44 * flip) + (this.still ? 0 : (1 - Math.min(1, Math.max(0, out))) * -150 * flip) + kick[0] * 1.6;
+    const x = at + (this.still || pair ? 0 : (0.5 - near) * 44 * flip * this.stir) + (this.still ? 0 : (1 - Math.min(1, Math.max(0, out))) * -150 * flip) + kick[0] * 1.6;
     if (k.down === null) this.seen.push({ who: k.who, how: 'close', x0: flip > 0 ? x + (c0 - 0.5) * w : x - (c1 - 0.5) * w, x1: flip > 0 ? x + (c1 - 0.5) * w : x - (c0 - 0.5) * w, top: top + (whole || pair ? 0 : (p.crown - p.top) * h), foot });
     const y = foot + (1 - out) * (foot - top) * 0.95 - b.lift * h + (1 - p.bottom) * h + kick[1] * 1.6;
     const lit = talks || !speaker || !pair ? 1 : 0.55;
@@ -982,7 +1005,7 @@ const w = h * p.aspect;
     // (a foe's eyes burn, and flare as it speaks)
     const eyes = key ? EYES[key.replace(/^foe:/, '')] : undefined;
     if (!eyes || !this.scene.cast[k.who]) return;
-    const blink = this.still ? 1 : (clock * 0.37 + k.who.length * 0.3) % 1 < 0.035 ? 0.1 : 1;
+    const blink = this.stir === 0 ? 1 : (clock * 0.37 + k.who.length * 0.3) % 1 < 0.035 ? 0.1 : 1;
     const hot = (talks ? 1.15 + 0.2 * Math.sin(clock * 11) : 0.85) * blink;
     for (const [ex, ey, er] of eyes.at) {
       const up = 1 - ey;

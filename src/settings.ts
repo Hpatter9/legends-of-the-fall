@@ -220,7 +220,7 @@ const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
   { id: 'dev', title: 'Developer', hint: 'Crowns, pleas and ravens for testing; unlock all the Eidolons' },
-  { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
+  { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device, and how fast it draws the scenes' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
   { id: 'about', title: 'About', hint: 'Version and credits' },
   // (STORE-CREDITS: its own page, the standard ornate menu, `credits.ts`; not a submenu of this list)
@@ -539,7 +539,7 @@ function aboutRows(): HTMLElement[] {
 /** WAVE-DELAY (`diagRules.ts`): the stops the game has seen on this device, newest first, with a button to copy them (to send to
  *  whoever is looking into a slow fight) and one to empty the list. */
 function diagRows(): HTMLElement[] {
-  const [head] = row('Stops seen', 'Each time the game stood still for half a second or more: when, for how long, where in a fight, and what it had just begun. The last thirty are kept on this device only.');
+  const [head] = row('Stops seen', 'Each time the game stood still for half a second or more: when, for how long, where in a fight, and what it had just begun. The last thirty are kept on this device only, and before them how many frames a second the last few shadow plays held.');
   const copy = document.createElement('button');
   copy.textContent = 'Copy';
   copy.addEventListener('click', () => {

@@ -4,6 +4,8 @@
 import { inApp } from './appUpdate';
 import { diagHead, diagText, doingIn, isStop, parseDiag, stepsText, withStop, type DiagEnv, type DiagMark, type DiagStep, type DiagStop } from './diagRules';
 
+import { filmLines, paceNow, parseFilms, withFilm, type FilmLog, type FilmSeen, type PhonePace } from './render/shadowPaceRules';
+
 declare const __GAME_VERSION__: string;
 const KEY = 'legends.diag';
 let log: DiagStop[] | null = null;
@@ -98,8 +100,31 @@ export function diagEvent(phase: string, what: string): void {
   }
 }
 
+/** SHADOW-SCENES: how fast this device draws the shadow plays (`shadowPaceRules.ts`): the last few films, and what the next is to begin with. */
+const FILM_KEY = 'legends.films';
+let films: FilmLog | null = null;
+function filmLog(): FilmLog {
+  if (!films) {
+    try {
+      films = parseFilms(localStorage.getItem(FILM_KEY));
+    } catch {
+      films = parseFilms(null);
+    }
+  }
+  return films;
+}
+export const filmPace = (): PhonePace | null => paceNow(filmLog(), Date.now(), __GAME_VERSION__);
+export function diagFilm(f: FilmSeen): void {
+  films = withFilm(filmLog(), f, __GAME_VERSION__);
+  try {
+    localStorage.setItem(FILM_KEY, JSON.stringify(films));
+  } catch {
+    /* (no room, or no storage: known until the page closes) */
+  }
+}
+
 /** The log as text: where the game is running, then the stops, newest first. */
-export const diagShown = (): string => `${diagHead(env())}\n\n${diagText(load())}`;
+export const diagShown = (): string => [diagHead(env()), filmLines(filmLog()), diagText(load())].filter(Boolean).join('\n\n');
 
 /** Put the log on the clipboard: the browser's own way, or, where that is not there or is refused (an app's WebView), a text box
  *  selected and copied the old way. Says whether it went. */
@@ -130,8 +155,10 @@ export async function diagCopy(): Promise<boolean> {
 /** Empty the log. */
 export function diagClear(): void {
   log = [];
+  films = parseFilms(null);
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(FILM_KEY);
   } catch {
     /* (nothing to do) */
   }
