@@ -13,6 +13,7 @@ import { CHEST_BOOK_ODDS } from './sim/books';
 import { CHEST_BUNDLES, OVER_CROWNS, reliquaryShards } from './sim/keptCollection';
 import { RARITY_NAME } from './sim/keptRelics';
 import { RELIC_SWAP_CROWNS } from './sim/armyStars';
+import { featureOpen } from './sim/castleGates';
 import { OVERFLOW_CROWNS } from './sim/awakenRules';
 import { firstPullHero, WHOLE_UNTIL } from './sim/firstSummon';
 import { oaths, ravens } from './ravenWords';
@@ -119,6 +120,15 @@ export function chestOdds(): ChestOdds[] {
     for (const [rarity, w] of weights) if (w > 0) lines.push({ what: `that relic ${RARITY_NAME[rarity]}`, chance: w / total });
     return { kind: c.kind, name: c.name, lines };
   });
+}
+
+/** FIX-PAID: a chest card's line for what it holds beside its ravens and tomes: this save's bundle of relic shards (the chest's own
+ *  count and the Reliquary's extra, or the crowns they are paid as before the Reliquary stands, when no line names a relic) and the Rare
+ *  skill book it may hold. Every number is the draw's own (`CHEST_BUNDLES`, `reliquaryShards`, `RELIC_SWAP_CROWNS`, `CHEST_BOOK_ODDS`). */
+export function chestCardLine(m: Pick<Meta, 'castle' | 'gatesOpen'>, kind: ShopKind): string {
+  const shards = CHEST_BUNDLES[kind].n + reliquaryShards(m.castle?.armoury ?? 0);
+  const first = featureOpen(m, 'relics') ? `${shards} relic shards` : `${shards * RELIC_SWAP_CROWNS} crowns`;
+  return (CHEST_BOOK_ODDS[kind] ?? 0) > 0 ? `${first}, perhaps a Rare skill book` : first;
 }
 
 /** LOOSE-ENDS: the "Each hero" heading's count, set against the whole roster the other counts use ("18 of 70 heroes"): "55 of the 70

@@ -11,7 +11,7 @@ import { play } from './render/sound';
 import { flipAllTimes } from './render/summonRules';
 import { revealRelics } from './reliquaryView';
 import altarArt from './art/fx/relic/relic-altar.webp';
-import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, overWords, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
+import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, altarSpentLine, overWords, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
 import { KEPT, KEPT_RELICS } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
 import { ravens } from './ravenWords';
@@ -59,7 +59,11 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
     });
     menu.body.append(row);
   }
-  menuNote(menuWell(menu.body), altarOdds());
+  // (FIX-PAID: with every relic at its last rank a pull pays crowns alone: said here, before the raven goes)
+  const spent = altarSpentLine(m);
+  const well = menuWell(menu.body);
+  if (spent) menuNote(well, spent);
+  menuNote(well, altarOdds());
   const pull = (n: number): void => {
     const got = altarPull(m, n);
     if (!got.length) return;
