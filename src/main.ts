@@ -145,7 +145,7 @@ import { openDuelCard } from './duelView';
 import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
-import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
@@ -2209,7 +2209,7 @@ class Game {
   private cardUp(): boolean {
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
     return !!document.querySelector(
-      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
     );
   }
 
@@ -3930,7 +3930,7 @@ class Game {
     // (the music dips under menus, sheets, the boss card and the event cards while they show)
     // (sheets over the game lower the music a little; the settings and the Armies screen do not, so the music's own volume can be
     //  judged while it is set, and a full screen is not a muffled one: docs/notes/sound-pass.md)
-    for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
+    for (const id of ['hmSheet', 'ptSheet']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
     // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
     this.events.onShow = (open) => duck(open, 'event');
@@ -4011,7 +4011,6 @@ class Game {
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
-    $('asumOk').addEventListener('click', () => this.closeAutoSummary());
     // (a hidden tab draws no frames, so the replay and its fight stand still; the banner says so, and the screen lock is asked for again on return)
     document.addEventListener('visibilitychange', () => this.auto && this.refreshAuto());
     $('gear').addEventListener('click', () => openSettings());
@@ -4267,7 +4266,7 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
@@ -4525,16 +4524,7 @@ class Game {
     this.refreshAuto();
     // (what was repeated, in words: "the Ashen Host", "Kenji's tale", "the daily")
     const army = { name: a.kind === 'quest' ? questBattleById(a.quest!)?.title ?? 'battle' : a.kind === 'daily' ? 'daily' : armyById(a.army)!.name };
-    const card = $('autoSum');
-    // (CLOSE-SCREENS: a flow screen: its rows and finds go as it closes; one already up is closed first)
-    this.autoSumCloser = openScreen('autoSum', () => {
-      this.autoSumCloser = null;
-      card.hidden = true;
-      card.querySelector('.asumRows')!.replaceChildren();
-      card.querySelector('.asumFinds')?.remove();
-    });
-    card.querySelector('h2')!.textContent = why === 'done' ? 'Auto-replay done' : why === 'loss' ? 'Auto-replay stopped' : 'Auto-replay stopped';
-    card.querySelector('.asumWhy')!.textContent =
+    const line =
       why === 'done'
         ? `${a.totals.runs} of ${count(a.count, 'run')} of ${midArmy(army.name)} cleared`
         : why === 'loss'
@@ -4542,29 +4532,34 @@ class Game {
           : why === 'tickets'
             ? `No auto runs left today. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
             : `You stopped it. ${a.totals.runs} of ${count(a.count, 'run')} cleared`;
-    const rows = card.querySelector('.asumRows')!;
-    rows.replaceChildren();
+    // (CLOSE-SCREENS: a flow screen; one already up is closed first. FIX-UI: a standard ornate menu, whose one button is its way on, as
+    // Back and Escape are; the music lowered while it is up)
+    this.autoSumCloser = openScreen('autoSum', () => {
+      this.autoSumCloser = null;
+      duck(false, 'sheet');
+      menu.close();
+    });
+    duck(true, 'sheet');
+    const goOn = () => this.autoSumCloser && this.closeAutoSummary(why, !a.kind || a.kind === 'army');
+    const menu = ornateMenu({ id: 'autoSum', eyebrow: 'Campaign dispatch', title: why === 'done' ? 'Auto-replay done' : 'Auto-replay stopped', sub: line, onClose: goOn });
+    const rows = menuWell(menu.body);
+    rows.classList.add('asumRows');
     // (FIX-RULES: a run finds runes now, which end with it, so "Gear found" was a row of 0: it shows only for an old run's simple gear)
     for (const [label, n] of [['Crowns', a.totals.crowns], ['XP', a.totals.xp], ['Chests', a.totals.chests], ...(a.totals.gear ? [['Gear found', a.totals.gear] as const] : []), ...(a.totals.ores ? [['Rift ores', a.totals.ores] as const] : []), ...(a.totals.drops ? [['Rare drops', a.totals.drops] as const] : [])] as const) {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
     // (FIX-RUNS: the button says where it goes: a loss goes home, and out of tickets the last fight's own card comes next)
-    $('asumOk').textContent = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
-    card.dataset.why = why;
-    card.dataset.kind = a.kind && a.kind !== 'army' ? 'other' : 'army';
-    card.hidden = false;
+    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
+    menuFoot(menu, { primary: { label: word, onClick: goOn } }).primary!.id = 'asumOk';
     this.refresh();
   }
   private autoSumCloser: (() => void) | null = null;
 
-  private closeAutoSummary(): void {
-    const card = $('autoSum');
-    const why = card.dataset.why;
-    if (this.autoSumCloser) this.autoSumCloser();
-    else card.hidden = true;
+  /** The summary left: `why` the replay ended, and whether it was an army's. */
+  private closeAutoSummary(why: 'done' | 'loss' | 'stopped' | 'tickets', ofArmy: boolean): void {
+    this.autoSumCloser?.();
     // (a run that was stopped carries on by hand where it stands; a finished one goes on to the armies, a lost one home)
-    const army = !this.auto && card.dataset.kind !== 'other';
-    if (why === 'done') army ? void this.armyWon() : this.goHome();
+    if (why === 'done') !this.auto && ofArmy ? void this.armyWon() : this.goHome();
     else if (why === 'loss') this.goHome();
     // (FIX-RUNS: stopped, or out of tickets, on a fight that had already ended: its own card, held back under the summary, comes up now)
     else this.refresh();
@@ -4945,7 +4940,7 @@ class Game {
       });
       this.resultMenu = menu;
       // (where the report stands in the page, so the top bar and whatever opens after lie over it as they did)
-      $('ask').before(menu.root);
+      $('gacha').before(menu.root);
       menu.card.querySelector('.omTitle')!.replaceWith($('banner'));
       menu.body.append(result);
       menu.foot.append($('qbLeave'), $('next'));
@@ -4961,7 +4956,7 @@ class Game {
   private unframeResult(): void {
     this.resultMenu = null;
     const result = $('result');
-    $('ask').before(result);
+    $('gacha').before(result);
     result.prepend($('banner'));
     result.querySelector(':scope > .row')!.append($('qbLeave'), $('next'));
   }
@@ -5787,17 +5782,25 @@ class Game {
     if (!recycleAsks(h.grade)) return this.recycleHero(h.id, card);
     const value = recycleValue(this.run);
     // (ART-SWEEP: the rank's stars and the price drawn as their pictures)
-    $('askText').replaceChildren(document.createTextNode('Recycle the '), ...iconNodes('★'.repeat(h.grade)), ` ${UNITS[h.kind].name} for `, coinText(value), '?');
-    $('ask').hidden = false;
-    const close = () => {
-      $('ask').hidden = true;
-      $('askYes').onclick = $('askNo').onclick = null;
-    };
-    $('askNo').onclick = close;
-    $('askYes').onclick = () => {
-      close();
-      this.recycleHero(h.id, card);
-    };
+    // (FIX-UI: the ask is a standard ornate menu: Retain, Back and Escape put it away, Recycle on the oxblood plate)
+    const menu = ornateMenu({ id: 'ask', eyebrow: 'Royal dispatch', title: 'Dismiss from Ranks', asked: true });
+    const text = document.createElement('p');
+    text.id = 'askText';
+    text.append(document.createTextNode('Recycle the '), ...iconNodes('★'.repeat(h.grade)), ` ${UNITS[h.kind].name} for `, coinText(value), '?');
+    menuWell(menu.body).append(text);
+    const foot = menuFoot(menu, {
+      back: { word: 'Retain Hero' },
+      primary: {
+        label: 'Recycle for Gold',
+        danger: true,
+        onClick: () => {
+          menu.close();
+          this.recycleHero(h.id, card);
+        },
+      },
+    });
+    foot.back!.id = 'askNo';
+    foot.primary!.id = 'askYes';
   }
 
   /** Send a hero on the bench to the recycler for gold: off the board if it stood there, with a coin and a puff. */
