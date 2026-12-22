@@ -63,14 +63,18 @@ async function wave(page, w, army) {
   }, [w, HEROES, army]);
   await page.waitForTimeout(500);
 }
-const fight = (page) => page.evaluate(() => { document.getElementById('auto')?.click(); document.getElementById('fight').click(); });
+const fight = (page) => page.evaluate(() => { const g = window.__game; g.autoArrange(true); g.begin(); });
 const win = async (page) => {
   await page.evaluate(() => { const b = window.__game.b; for (const u of b.units) if (u.side === 'foe') u.hp = 1; else u.power = 50; });
   // (a card that holds the fight is closed as it comes)
   await page.waitForFunction(() => {
     for (const b of document.querySelectorAll('.omVeil button')) if (/close|continue|got it|resume/i.test(b.textContent)) { b.click(); break; }
+    // (and whoever comes late, a boss's call or its next form, falls as easily)
+    for (const u of window.__game.b.units) if (u.side === 'foe') u.hp = Math.min(u.hp, 1);
     return window.__game.b.phase === 'won';
-  }, {}, { timeout: 60000, polling: 400 });
+  }, {}, { timeout: 25000, polling: 400 }).catch(async () => {
+    throw new Error(`the fight did not end: ${JSON.stringify(await page.evaluate(() => { const g = window.__game; return { phase: g.b.phase, t: g.b.t, paused: g.paused, hold: g.sceneHold, veil: [...document.querySelectorAll('.omVeil')].map((v) => `${v.id} ${v.textContent.slice(0, 90)}`), foes: g.b.units.filter((u) => u.side === 'foe' && u.alive).length }; }))}`);
+  });
 };
 
 const SCENES = {
@@ -110,7 +114,7 @@ const SCENES = {
     await page.evaluate(() => window.__sfxLog.splice(0));
     await fight(page);
     await page.waitForTimeout(2500);
-    say(`boss fight: ${line(await dbg(page))}`);
+    say(`boss fight (${await page.evaluate(() => window.__game.b.phase)}): ${line(await dbg(page))}`);
     await win(page);
     await page.waitForTimeout(700);
     say(`boss won: ${line(await dbg(page))}; stingers ${await page.evaluate(() => window.__sfxLog.filter((c) => c === 'victory' || c === 'defeat').join(' ') || 'none beside the fanfare')}`);
