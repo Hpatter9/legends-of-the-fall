@@ -60,6 +60,8 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.tcLayer:not([hidden])', kind: 'cinematic', file: 'tauntCut.ts' },
   { sel: '.umLayer.live:not([hidden])', kind: 'cinematic', file: 'ultMoment.ts' },
   { sel: '.ecLayer:not([hidden])', kind: 'cinematic', file: 'eidolonCall.ts' },
+  // (FIX-FINGERS: the War Horn's fan: Back puts the horn away; unknown to Back, it opened Settings under the fan instead)
+  { sel: '.hfLayer:not([hidden])', kind: 'overlay', act: ['.hfHorn'], file: 'hornFan.ts' },
   { sel: '.dsVeil', kind: 'cinematic', file: 'duelShow.ts' },
   { sel: '#bossCard:not([hidden])', kind: 'cinematic', file: 'main.ts' },
   { sel: '.earnedArrival', kind: 'cinematic', file: 'earnedArrival.ts' },

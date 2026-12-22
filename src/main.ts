@@ -64,6 +64,7 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
+import { answersSure } from './sureRules';
 import { showStartFailed } from './startFailed';
 import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
@@ -1088,6 +1089,7 @@ class Game {
     const home = $('home');
     const sync = () => {
       this.homeUp = !home.hidden;
+      this.syncRunes();
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
@@ -5743,12 +5745,14 @@ class Game {
       sell.title = `Recycle for ${value} gold (it cost ${paidOf(h)})`;
       // (a hero of grade 2 or more asks again: a second tap within a few seconds does it)
       let sure: ReturnType<typeof setTimeout> | undefined;
+      let askedAt = 0;
       sell.addEventListener('pointerdown', (e) => e.stopPropagation());
       sell.addEventListener('click', (e) => {
         e.stopPropagation();
         if (h.grade > 1 && !sure) {
           sell.textContent = `Sure? +${value}`;
           sell.classList.add('sure');
+          askedAt = performance.now();
           sure = setTimeout(() => {
             sure = undefined;
             sell.textContent = `Recycle · +${value}`;
@@ -5756,6 +5760,8 @@ class Game {
           }, 3000);
           return;
         }
+        // (FIX-FINGERS: a finger's bounce is no answer: it sold the hero before the question could be read)
+        if (h.grade > 1 && !answersSure(askedAt, performance.now())) return;
         clearTimeout(sure);
         this.recycleHero(h.id, card);
       });
@@ -5804,7 +5810,8 @@ class Game {
   private setUpRunes(): void {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
-      canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (FIX-FINGERS: nor under the camp: the row, still shown there, drew itself at the screen's own rate for as long as the camp was up)
+      canEdit: () => this.b.phase === 'deploy' && !this.auto && !this.homeUp,
       // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
       covers: () =>
         ['top', 'bossBar', 'result', 'panel']

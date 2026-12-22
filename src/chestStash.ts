@@ -53,7 +53,8 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
   b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from the ${army?.name ?? 'army'}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
   b.append(chestPicture(kind, 1).root, iconEl('small', 'countMark', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
   b.addEventListener('click', () => {
-    const loot = openChest(m, i);
+    // (FIX-FINGERS: the chest this button shows, wherever it lies in the pile now; opened already, the tap is nothing)
+    const loot = openChest(m, m.stash.indexOf(c));
     if (!loot) return;
     saveMeta(m);
     showChest(loot, thenReveal(m, onChange));
