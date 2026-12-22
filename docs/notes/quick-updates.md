@@ -12,8 +12,12 @@ version's name, its files and each file's content hash filled in.
   just its list: names and hashes. A file two versions share is held once and never fetched twice, whatever it is called.
 - **A new version is whole before it takes over.** At its install an installed game's worker fetches every file of its list the store
   does not hold: six at a time, each tried four times (a little later each time), each checked against its hash before it is kept.
-  The install ends only when all are there, and only then does the browser put the new worker in charge. Until then the worker in
-  charge is the old one and serves the old version, whole: an update touches nothing the old version needs.
+  The install ends only when all are there. Until it takes over, the worker in charge is the old one and serves the old version, whole:
+  an update touches nothing the old version needs.
+- **It waits for the home screen.** Installed, the new version waits until the page asks (`askTakeOver` in `src/updateReady.ts`: from the
+  home screen, never in a fight, every ten seconds) or the game is closed. A run is played to its end on the version it was begun on.
+  The page asks the worker in charge, which lets the new one in only after two seconds with nothing asked of it. Why so careful is under
+  "The page that never opened". Only the upgrade from the worker of before takes over at once: that page does not know how to ask.
 - **Cut off, it carries on.** What has been fetched stays in the store. The browser begins a failed install again at the next start,
   and the worker fetches only what is still missing.
 - **Never a mix.** A file is kept only if its content is the one this version lists. If the server holds another version's file under
@@ -21,8 +25,9 @@ version's name, its files and each file's content hash filled in.
   wrong is kept.
 - **Clearing.** The store is cleared of every file no list needs once a page has been opened under the new worker and is the only one
   open (FIX-FIRST-HOUR's rule: the page of the version before may still be on show, mid-run). The worker in charge never clears what a
-  newer worker has fetched so far (the newer one writes its list down first: `next`). A page of the version before still on show is
-  answered from that version's list (`previous`) for a file the new one does not have.
+  newer worker has fetched so far (the newer one writes its list down first: `next`). A page of a version before still on show is
+  answered from that version's list for a file the new one does not have, however many updates it has been left open through
+  (`previous` holds every one of them).
 - **A browser tab keeps its limits** (IPHONE-MEMORY): the shell at the install, then what the game asks for as it is used, at most
   1,500 files, the oldest given up first, the shell never. What is new: a tab's files that did not change are still there after an
   update (they are in the shared store), where before an update left it only the shell.
@@ -34,6 +39,18 @@ version's name, its files and each file's content hash filled in.
 The small records are in the cache `legends-meta` (the lists `current`, `previous`, `next`, and `adopted`, the files taken over).
 `legends-installed` is the mark that the page is installed, as before. `legends-extra` holds the few files asked for that no list has
 (a ruler's own cut of the ending, when it was fetched).
+
+## The page that never opened
+
+Found by hammering the handover (`tools/quick-updates/handover.mjs`), and true of any worker that answers pages from a cache, the one on
+main included. If a new version is installed and set to push in (`skipWaiting`) while the worker in charge is busy, and the page is
+opened again at that moment, the browser retires the old worker in the middle of its answer and the page never opens (watched for up to
+thirty seconds here, in both of the browsers at hand, and with a worker of five lines). Closing the game and opening it again clears it.
+The worker of 0.795 to 0.797 makes the moment likelier: it holds itself busy for five seconds after every page opens. The new worker
+does neither: it holds nothing, and it never pushes in. The upgrade away from today's worker is the last time it can happen.
+
+The same hammering found that a browser gives the page's requests to the new worker before its `activate` has been run. Two pictures
+were refused in a real run so; the new worker now looks at the outgoing version's own record until its takeover is done.
 
 ## What is safe, and what was left
 
@@ -55,6 +72,10 @@ The small records are in the cache `legends-meta` (the lists `current`, `previou
 RESULTS_HERE
 
 ## Tests
+
+`node tools/quick-updates/handover.mjs [rounds]` (a minute): the takeover, hammered on a tiny site with the game's own worker in a real
+browser: every request of the old page answered, every page opened.
+
 
 `test/quick-updates.test.ts` runs the worker's own file against a pretend browser (its caches, a server, its pages): a tab's first
 visit; an installed game; an install cut off and carried on; an update fetching only the changed files; a file renamed with the same
