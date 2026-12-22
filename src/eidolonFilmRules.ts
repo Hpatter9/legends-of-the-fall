@@ -75,23 +75,29 @@ export function filmPlan(film: Film | undefined, reducedMotion: boolean): FilmPl
 /** How a film's playing ended: it ran to its end, the player skipped it, or it could not load or play (the card shows all the same). */
 export type FilmEnd = 'ended' | 'skipped' | 'failed';
 
-/** How long the page waits for a film to start before it gives up on it and shows the card (a file that will not load or decode). */
-export const FILM_START_MS = 6000;
+/** How long the page waits for a film's first frame before it gives up on it and goes on (a file that will not load or decode, a
+ *  connection too slow to bring it). */
+export const FILM_START_MS = 4000;
 
-/** The longest a film is let run past its own length before the page ends it (a video that stalls part way). */
-export const FILM_SLACK_MS = 4000;
+/** How long a film that has begun may stand still before it is given up on (a video that stalls part way). */
+export const FILM_STALL_MS = 4000;
 
 /** FILM-WIRE-2: how long a film with a fallback (a ruler's cut, fetched when due and not kept offline) is waited for before its fallback
  *  (kept offline) is fetched in its place. */
 export const FILM_CUT_WAIT_MS = 8000;
 
-/** When a playing film is given up on: its length known, `FILM_SLACK_MS` past it; before that, `FILM_START_MS` from the start with
- *  nothing shown (and `FILM_CUT_WAIT_MS` more for a film with a fallback, which may be fetched first). Times in ms from the start of its
- *  playing. */
-export function filmDeadline(started: boolean, lengthS: number, hasFallback = false): number {
-  if (started && Number.isFinite(lengthS) && lengthS > 0) return lengthS * 1000 + FILM_SLACK_MS;
+/** How long a film is given from now, in ms: before its first frame `FILM_START_MS` (and `FILM_CUT_WAIT_MS` more for a film with a
+ *  fallback, which may be fetched first); once it plays, `FILM_STALL_MS` from the last time it moved on. */
+export function filmDeadline(started: boolean, hasFallback = false): number {
+  if (started) return FILM_STALL_MS;
   return FILM_START_MS + (hasFallback ? FILM_CUT_WAIT_MS : 0);
 }
+
+/** INTRO-SHADOW: how long a skipped film's sound takes to fade (its picture goes at once). */
+export const FILM_HUSH_MS = 200;
+
+/** INTRO-SHADOW: how long the intro's last picture takes to clear off the page it hands over to (the king's pick, raised under it). */
+export const FILM_CLEAR_MS = 320;
 
 /** Every film a chain written so far could have, by name: what `src/films/` may hold. */
 export const FILM_NAMES: readonly string[] = CHAINS.flatMap((c) => FILM_PARTS.map((p) => filmName(c.id, p)));

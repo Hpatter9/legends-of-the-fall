@@ -269,9 +269,12 @@ function landHit(b: Battle, hit: ShapeHit, i: number, out: BattleEvent[]): void 
 /** EIDOLON-EPIC: the last hit has landed: the holds (launched, chained) on those left standing, then the rider. */
 function finishStrike(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent[]): void {
   const st = b.eidolon!;
+  // (FIX-PAID: Vaelkhar's rider is his strike, which has no time for his hoard's bound echo to lengthen; it lengthens what his strike
+  //  does leave, the chains that pin each foe left standing. Gorm's launch is his strike's, not his rider's: his guard is lengthened below)
+  const long = e.id === 'vaelkhar' ? riderLong(b) : 1;
   for (const h of st.holds ?? []) {
     const f = b.units.find((x) => x.id === h.id);
-    if (f?.alive) stunFor(b, f, h.ms);
+    if (f?.alive) stunFor(b, f, Math.round(h.ms * long));
   }
   st.next = st.as = st.holds = st.hitsDone = undefined;
   effect(b, e, struck, out);
@@ -351,7 +354,8 @@ function effect(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent
       }
       break;
     case 'vaelkhar':
-      // (no rider: his might is in the strike, `mightOf`; each foe he burnt trails a purple wisp a while, a look)
+      // (no rider of his own: his might is in the strike, `mightOf`, and his chains' hold is laid in `finishStrike`; each foe he burnt
+      //  trails a purple wisp a while, a look)
       if (EIDOLON_SHAPES.on) for (const f of left) out.push({ kind: 'mark', to: f.id, by: EIDOLON_BY, what: 'eidolonWisp', ms: ms(6000) });
       break;
   }

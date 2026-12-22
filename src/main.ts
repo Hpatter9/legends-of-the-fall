@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -38,7 +38,7 @@ import { showRecap } from './recapView';
 import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
-import { ARMIES, armyById, theArmy, armyIndex, armyXpShare, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
+import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
@@ -48,7 +48,7 @@ import { TIERS, tierOf } from './sim/tiers';
 import { ALL_HEROES, formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
-import { isRested, RESTED_RUNS, RESTED_XP, restedOf, restedXp, withoutHall } from './sim/hall';
+import { isRested, RESTED_RUNS, RESTED_XP, withoutHall } from './sim/hall';
 import { openArmyMatchCard } from './armyMatchView';
 import { classSigil } from './classSigil';
 import { ARMY_MATCH } from './sim/armyWeakness';
@@ -84,11 +84,11 @@ import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen, seenScene 
 import { onAwakened } from './awakenView';
 import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts';
 import { previewFrames } from './render/sceneClock';
-import { siteLevel, xpRate } from './sim/castle';
+import { siteLevel } from './sim/castle';
 import { heroStats } from './sim/talents';
 import { runKitStats, settleFinds } from './sim/runGear';
 import { powerOf, powerText } from './sim/power';
-import { benchXp, fightXp, gainXp, levelOfKind, progressOf, type LevelUp } from './sim/levels';
+import { gainXp, levelOfKind, progressOf, type LevelUp } from './sim/levels';
 import { levelBadge } from './levelBadge';
 import { ratingOf, STAR_CROWNS, STAR_GOLD, type Rating } from './sim/stars';
 import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
@@ -124,7 +124,7 @@ import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
-import { offerFilm, playStory } from './storyFilm';
+import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
@@ -132,7 +132,7 @@ import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand, withVigil } from './sim/march';
+import { farSight, marchCrowns, marchDef, ordersLine, routeLand, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -156,7 +156,8 @@ import { tauntFor, wavesTaunts } from './tauntCutRules';
 import { dreadOf } from './sim/nemesisTraits';
 import { startNemesisTally, tallyNemesis, type NemesisTally } from './sim/nemesisLog';
 import { bondScenesDue } from './sim/bondScenes';
-import { legacyBoost, legacySnapshot, mentoredXp } from './sim/legacy';
+import { legacyBoost, takeLegacy } from './sim/legacy';
+import { liveXp, paidXp, restedFor } from './sim/fightPay';
 import { roomOpen } from './sim/rooms';
 import { readyQuests, ultsIn } from './sim/quests';
 import { castOf, castWords, mayFight, notReady, notReadyWords, questBattleById, questBossOf } from './sim/questBattles';
@@ -168,7 +169,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { boonPickNow, roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, endStage, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -256,8 +257,8 @@ import { deployBox, deployClear, deployFit, deployView, type Top } from './rende
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setScene, setup, startFight } from './render/sound';
-import { BOSS_TRACK, endOfFight, trackOfRun } from './render/battleMusic';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
+import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
 import { installTapGuard } from './tapGuard';
@@ -582,6 +583,8 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
+    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
+    if (fresh) warmIntro();
     const title = fresh ? fontsIn.then(() => titleBeat()) : null;
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
     if (title) await title;
@@ -846,9 +849,11 @@ class Game {
         // (FIX-RUNS: the daily shares the armies' save slot: with a run going its Fight! asks first, as the army page's does)
         const going = loadRun();
         const leave = going && !going.over ? campRunLabel(going) : null;
-        showDailyStart(this.meta, todayKey(), (auto) => {
-          this.startRun(startDaily(this.meta, todayKey()));
-          if (auto) this.beginAuto({ daily: todayKey() }, auto);
+        // (FIX-LATE-GAME: the day the card showed is the day that starts, though midnight pass while it is read: its boss, its heroes, its record)
+        const date = todayKey();
+        showDailyStart(this.meta, date, (auto) => {
+          this.startRun(startDaily(this.meta, date));
+          if (auto) this.beginAuto({ daily: date }, auto);
         }, () => this.home.open(), leave);
       },
       onScene: () => this.syncScene(),
@@ -1116,6 +1121,7 @@ class Game {
     const home = $('home');
     const sync = () => {
       this.homeUp = !home.hidden;
+      this.syncRunes();
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
@@ -1952,7 +1958,7 @@ class Game {
       play(tl.mode === 'full' ? 'sceneBoss' : 'boom');
       if (tl.mode === 'full') {
         duck(false, 'bossDrone');
-        setMusic(BOSS_TRACK);
+        bossArrives();
       }
     }
     const jolt = shakeAt(tl, t, reduced, it.lastT);
@@ -2036,7 +2042,7 @@ class Game {
     if (this.entranceShade.parent && !this.entranceShade.destroyed) this.entranceShade.parent.removeChild(this.entranceShade);
     duck(false, 'bossDrone');
     // (skipped before the name landed: the boss track still comes in)
-    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) setMusic(BOSS_TRACK);
+    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) bossArrives();
     this.zoom = this.tzoom = 1;
     this.focus();
   }
@@ -2085,6 +2091,9 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    // (FIX-FINGERS: a fight that ended with a spell half aimed left the aim's slow pace (or, with Pause while aiming, its stop) behind:
+    // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
+    this.aimPace = 1;
     coach.event('fight');
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
@@ -3757,11 +3766,8 @@ class Game {
       // (RUN-TALLY: the whole run so far, by the hero's kind, and the runes it wears, read only mid-fight)
       runOf: (u) => ({ before: this.runBefore[u.def], label: this.runTallyLabel() }),
       wornOf: (u) => (this.run.runes && !heroOf(this.run, u.tag ?? -1)?.guest ? this.run.runes.worn[u.def] : undefined),
-      xpOf: (u) => {
-        const p = progressOf(this.meta.xp[u.def] ?? 0);
-        if (p.level !== (u.level ?? 1)) return undefined;
-        return { into: p.into, need: p.need, fight: fightXp(this.b)[u.def] };
-      },
+      // (FIX-PAID 2: what the fight will really pay it, by the settle's own sum: `fightPay.ts`)
+      xpOf: (u) => liveXp(this.meta, this.run, this.b, u),
     });
     // (DEPLOY-INSPECT: the same panel on the deploy screen, in the bench's place above the buttons; "‹ Back" lets the hero go)
     this.inspect = new HeroLivePanel({
@@ -3777,6 +3783,8 @@ class Game {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.openSockets(h.kind);
       },
+      // (the same question as a hero dropped on the recycle medallion)
+      onRecycle: () => this.chosen !== null && this.recycleDropped(this.chosen),
       onClose: () => {
         this.chosen = null;
         this.lightChosen();
@@ -3938,7 +3946,6 @@ class Game {
       },
       { passive: false },
     );
-    setup();
     startAwake();
     bindMute($('mute'));
     // (the music dips under menus, sheets, the boss card and the event cards while they show)
@@ -3946,7 +3953,8 @@ class Game {
     //  judged while it is set, and a full screen is not a muffled one: docs/notes/sound-pass.md)
     for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
-    bindDuck($('events'), 'event');
+    // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
+    this.events.onShow = (open) => duck(open, 'event');
     $('fight').addEventListener('click', () => this.begin());
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {
@@ -4014,6 +4022,10 @@ class Game {
     // (PAUSE-TIPS: Settings opened from the paused card puts the card back as it closes, the fight still paused)
     new MutationObserver(() => {
       if ($('settings').hidden && this.paused === 'player' && !this.pauseCard) this.showPauseCard(true);
+      // (FIX-FINGERS: a fight ran on under Settings, unseen. It is held while Settings is open and runs on as it closes; one the player
+      // had paused stays paused, its card back)
+      if (!$('settings').hidden) this.pauseFight('settings', false);
+      else if (this.paused === 'settings') this.resumeFight();
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
@@ -4045,7 +4057,8 @@ class Game {
   /* -------------------------------------------------------------- PAUSE-TIPS: the pause, and the wave's unlock tutorials */
 
   /** Why the fight is held, or null while it runs: the player's pause (the medallion, or the page hidden), or a wave's tutorials. */
-  private paused: 'player' | 'tips' | null = null;
+  // (FIX-FINGERS, the director's call: 'settings', Settings open over a running fight; it runs on as Settings closes)
+  private paused: 'player' | 'tips' | 'settings' | null = null;
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
@@ -4055,14 +4068,14 @@ class Game {
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
-  private pauseFight(why: 'player' | 'tips', asked: boolean): void {
+  private pauseFight(why: 'player' | 'tips' | 'settings', asked: boolean): void {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
     holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
-    diagMark(why === 'tips' ? 'the fight held for its tutorials' : 'the fight paused');
+    diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
   }
 
@@ -4797,11 +4810,8 @@ class Game {
       const load = loadoutOf(this.meta);
       if (load) run.keptRelics = load;
     }
-    // (and of the mentors' perks)
-    if (run.mode?.kind === 'army' && !run.legacy) {
-      const snap = legacySnapshot(this.meta, this.meta.party);
-      if (Object.keys(snap).length) run.legacy = snap;
-    }
+    // (and of the mentors' perks: every run's, whatever its mode, FIX-PAID 2)
+    takeLegacy(this.meta, run);
     this.run = run;
     this.syncPool();
     this.placed.clear();
@@ -5355,8 +5365,16 @@ class Game {
   /** MERGE-MARK: a tap on a ready card's badge, or the card: the match's rim flares, a thread of gold runs to it (its card, or where it
    *  stands on the board), then the pair merges as Auto merge would (the fielded one, or the older, is the one that stays). */
   private merging = false;
+  /** FIX-FINGERS: the pair merging now, and the ready heroes tapped meanwhile, merged in turn: a tap on the next pair while the first one's
+   *  thread of gold still ran was lost. */
+  private mergingPair: readonly number[] = [];
+  private mergeNext: number[] = [];
   private tapMerge(id: number): void {
-    if (this.merging || performance.now() - this.draggedAt < 400) return;
+    if (performance.now() - this.draggedAt < 400) return;
+    if (this.merging) {
+      if (!this.mergingPair.includes(id) && !this.mergeNext.includes(id)) this.mergeNext.push(id);
+      return;
+    }
     const pair = tapMerge(mergeReady(this.run), id, false, this.b.phase === 'deploy', !!this.auto);
     if (!pair) return;
     const card = $('bench').querySelector<HTMLElement>(`.card[data-id="${id}"]`);
@@ -5374,12 +5392,15 @@ class Game {
     this.chosen = null;
     const merge = () => {
       this.merging = false;
-      if (this.b.phase !== 'deploy') return;
+      if (this.b.phase !== 'deploy') return void (this.mergeNext = []);
       const now = mergeReady(this.run).find((p) => p.includes(id));
       if (now) this.mergeHeroes(now[0], now[1]);
       this.lightChosen();
+      // (one merged into the pair just made is gone, or has no match now: passed over)
+      for (let next = this.mergeNext.shift(); next !== undefined && !this.merging; next = this.merging ? undefined : this.mergeNext.shift()) if (heroOf(this.run, next)) this.tapMerge(next);
     };
     this.merging = true;
+    this.mergingPair = pair;
     if (card && to) playMergeThread(card, to, merge);
     else merge();
   }
@@ -5409,7 +5430,10 @@ class Game {
     const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
     const boost = this.boostFor(h);
     const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
-    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' } }));
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' },
+      // (FIX-FINGERS: a bench hero can be recycled from here: the button for it was on the card this panel covers. Not the last hero, a
+      //  quest's required one or a guest)
+      ...(!placed && this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest ? { recycle: recycleValue(this.run) } : {}) }));
   }
 
   /** RUN-TALLY: the run tally's heading: the wave being fought. */
@@ -5814,29 +5838,6 @@ class Game {
         marks.append(m);
       }
       const lv = levelBadge(this.levelOf(h));
-      const sell = document.createElement('button');
-      sell.className = 'recycle';
-      const value = recycleValue(this.run);
-      sell.textContent = `Recycle · +${value}`;
-      sell.title = `Recycle for ${value} gold (it cost ${paidOf(h)})`;
-      // (a hero of grade 2 or more asks again: a second tap within a few seconds does it)
-      let sure: ReturnType<typeof setTimeout> | undefined;
-      sell.addEventListener('pointerdown', (e) => e.stopPropagation());
-      sell.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (h.grade > 1 && !sure) {
-          sell.textContent = `Sure? +${value}`;
-          sell.classList.add('sure');
-          sure = setTimeout(() => {
-            sure = undefined;
-            sell.textContent = `Recycle · +${value}`;
-            sell.classList.remove('sure');
-          }, 3000);
-          return;
-        }
-        clearTimeout(sure);
-        this.recycleHero(h.id, card);
-      });
       const pw = document.createElement('span');
       pw.className = 'pw';
       pw.textContent = `Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
@@ -5859,11 +5860,9 @@ class Game {
       // (MERGE-MARK: a hero with a match ready wears the rising-star badge in the card's corner, off its face, and the gold rim that breathes
       // in step with its match's)
       if (ready.has(h.id)) markReady(card, () => this.tapMerge(h.id));
-      // (the last hero cannot be recycled)
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
       if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
-      if (this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest) card.append(sell);
       card.title = `${def.role} · Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'deploy') return;
@@ -5882,7 +5881,8 @@ class Game {
   private setUpRunes(): void {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
-      canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (FIX-FINGERS: nor under the camp: the row, still shown there, drew itself at the screen's own rate for as long as the camp was up)
+      canEdit: () => this.b.phase === 'deploy' && !this.auto && !this.homeUp,
       // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
       covers: () =>
         ['top', 'bossBar', 'result', 'panel']
@@ -6276,7 +6276,7 @@ class Game {
       const offersBefore = (this.meta.quests?.offers ?? []).map((o) => o.id);
       // (HALL-OF-HEROES, FIX-PAID: who came to this army run rested, asked before the settle: a run's last fight starts their rest again
       // there, and its XP is paid further down)
-      const cameRested = run.mode?.kind === 'army' ? restedOf(this.meta, run.roster.filter((h) => !h.guest).map((h) => h.kind)) : [];
+      const cameRested = restedFor(this.meta, run);
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
@@ -6316,19 +6316,18 @@ class Game {
       this.earned.push(...joined);
       // (FIRST-HOUR 3: the hero a first clear gave has its join reveal with them)
       if (this.runStars?.hero) this.earned.push(this.runStars.hero);
-      // (a quest battle replayed for practice pays nothing, XP neither)
-      const gains = run.mode?.kind === 'quest' && run.mode.practice ? {} : fightXp(b, xpRate(this.meta.castle) * tierOf(tierOfRun(run)).xp * (army ? armyXpShare(army, tierOfRun(run)) * marchPay(run.orders).xp : run.mode?.kind === 'road' && fixed ? armyXpShare(fixed) : 1));
-      // (the heroes of the run that sat out the fight earn a small share, to power-level the low ones)
-      const bench = benchXp(gains, run.roster.filter((h) => !h.guest).map((h) => h.kind));
+      // (a quest battle replayed for practice pays nothing, XP neither; FIX-PAID 2: the sum is the sim's, the one the live stats show
+      // mid-fight, `paidXp`: the Library's, the tier's and the run's rates, the bench's small share, the apprentices' and the rested)
+      const xpPay = paidXp(this.meta, run, b, cameRested);
+      const { gains, bench } = xpPay;
       // (JRPG-RECAP: each kind's XP before this fight paid, for the run's end screen)
       noteXpStart(run, Object.fromEntries(Object.keys({ ...gains, ...bench }).map((k) => [k, this.meta.xp[k] ?? 0])));
-      // (GUEST-HERO: the guest's share stays with the guest, for this run: nothing lasting for its kind)
-      // (DEPTH-BUILD: an apprentice below half its mentor's level earns half again, `legacy.ts`)
       const fielded = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !UNITS[u.def].summon && this.meta.unlocked.includes(u.def)).map((u) => u.def);
       // (HERO-RISE: the fielded heroes of the save as they stood before this wave's XP and skill use, for the plates over them after)
       const riseBefore = new Map([...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
-      // (HALL-OF-HEROES: in an army run, a rested hero earns half again, `restedXp`)
-      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x, cameRested) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
+      // (GUEST-HERO: the guest's own share is kept on the guest, for this run, `splitGuestXp`; the save is paid the rest)
+      splitGuestXp(run, gains);
+      const ups = gainXp(this.meta, xpPay.lasting);
       this.noteRecap(gains, ups.filter((u) => !(u.kind in bench)), won);
       // (QUEST-COMPLETE 2: a quest battle's record, once its last fight is in the run's books)
       if (won && noteBattleHow(this.meta, run)) saveMeta(this.meta);
@@ -6498,7 +6497,7 @@ class Game {
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
+            : `The run ends at stage ${endStage(run)} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
@@ -6767,10 +6766,15 @@ function overBench(x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
 
+// (FIX-SOUND: the sound's own ear for a tap comes before the guards that may swallow it)
+listenForTaps();
 // (MENU-GLITCH: a tap that opens a panel does not also press what of it is under the finger)
 // (POPUP-GUARD: first in line, before the ghost-click guard and the page's own listeners)
 installPopupGuard();
 installTapGuard();
+// (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
+//  of them silent to every tap)
+setup();
 new Game().start().catch((err) => {
   // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
   // code, or start over, none of which needs the game to have started: `startFailed.ts`)

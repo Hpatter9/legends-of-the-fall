@@ -1,6 +1,7 @@
 // The hero detail sheet (opened from a tap on a hero in the tavern): portrait, rank stars, level, XP bar, role, stats and
 // skills. Reads the meta only.
 
+import { answersSure, tapAt } from './sureRules';
 import { glyphWord } from './paintedButton';
 import { releaseIcon, RELEASE_ICON } from './ornateMenu';
 import { ALL_HEROES, UNITS } from './sim/units';
@@ -81,9 +82,12 @@ function legacyBlock(box: HTMLElement, meta: Meta, kind: string, redraw: () => v
     btn.addEventListener('click', () => {
       if (btn.dataset.sure !== '1') {
         btn.dataset.sure = '1';
+        btn.dataset.at = String(performance.now());
         btn.textContent = 'Retire? They leave the party. Tap again';
         return;
       }
+      // (FIX-FINGERS: a finger's bounce is no answer)
+      if (!answersSure(Number(btn.dataset.at), tapAt())) return;
       if (retire(meta, kind, Date.now())) {
         saveMeta(meta);
         redraw();

@@ -11,8 +11,9 @@ Lodge level, perk, hero, trait set or quest is checked too.
 | Thing | Cost | The words | What the code does | Where it reaches | Holds? |
 | --- | --- | --- | --- | --- | --- |
 | Mentors' Lodge, levels 1 to 4 | 600, 1,200, 2,000, 3,000 crowns | "one mentor seat a level, one for each calling" | `startSite` takes the price once; `seats` is the level; a level-60 hero of a new calling can take each new seat, and no more than that | the castle | yes |
-| A mentor's perk (70 heroes, 3 bands: 210 lines) | a level-60 hero leaves the party | "apprentices +2% attack", "+3% health", "start each wave with a 4% shield" (more at 80 and 100) | the fighter's attack is x1.02 / 1.03 / 1.04, its health x1.03 / 1.045 / 1.06, its shield 4 / 6 / 8% of its health, exactly; a hero of another calling is untouched | **army runs only** (`Run.legacy` is kept for no other run) | **no: the line named no place.** Fixed (words) |
+| A mentor's perk (70 heroes, 3 bands: 210 lines) | a level-60 hero leaves the party | "apprentices +2% attack", "+3% health", "start each wave with a 4% shield" (more at 80 and 100) | the fighter's attack is x1.02 / 1.03 / 1.04, its health x1.03 / 1.045 / 1.06, its shield 4 / 6 / 8% of its health, exactly; a hero of another calling is untouched | round one: army runs only. **Round two: every run** (an army's, the Daily, the Long Road, a quest battle; `takeLegacy`) | round one: no, the line named no place, fixed (words). **Round two: yes, fixed (code)**, the words name no place again |
 | A mentor's catch-up XP | the same | "apprentices below half this hero's level earn +50% XP" | 100 XP becomes 150 at level 1 and at level 39 under a level-80 mentor; 100 at level 40; 100 for another calling | every mode's fight XP | yes |
+| The live stats' "XP from this fight so far" (round two) | - | "About +N XP from this fight so far (paid when it ends)" | round one: `fightXp(b)` bare, "before bonuses". Now the settle's own sum (`paidXp`): the Library's, the tier's, the army's and the march's rates, a mentor's catch-up, a rested hero's half | every mode's fight | **no before; fixed (code)** |
 | Hall of Heroes: each hero's row | ranking a hero | "+0.2% HP" at rank 1 | the hero adds 0.15% (0.08% crit) a rank | the Hall's page | **no: rounded to one decimal** ("+0.2%" for 0.15%, "+0.5%" for 0.45%, "+0.1% Crit" for 0.08%). Fixed (words) |
 | Hall of Heroes: the bonus | the same | "Your Hall: +9% HP, +8% ATK, +3% Crit, +6% Skill charge"; "counts in every fight but a duel" | measured on a fighter with the Hall on and off: health, attack, crit and skill charge each up by exactly the share its row tells | an army run, the daily, the Long Road, a quest battle (and the Muster, by the same path) | yes |
 | Hall of Heroes: the caps | | "of +9%", "of +8%", "of +3%", "of +6%" | with all 70 heroes at rank 6 each stat is its cap, and the fighter has the cap and no more | as above | yes |
@@ -54,19 +55,49 @@ Lodge level, perk, hero, trait set or quest is checked too.
    (docs/notes/depth-design.md, 8: "Perks count where talents count (armies), not in the daily"), so the words were brought to it; see the
    first option below.
 
+## Round two: what the director decided, built
+
+5. **A mentor's perk counts in every run** (code; fix 4's words are taken back). `src/sim/legacy.ts` (`takeLegacy`, `perkLine`),
+   `src/main.ts` (`startRun`), `tools/long-road/reach.ts`.
+   Before: `main.ts` kept the snapshot (`Run.legacy`) only for `run.mode.kind === 'army'`; measured in round one, the Daily, the road and
+   a quest run had none. After: the sim's `takeLegacy(meta, run)` is asked for every run the page starts, with no mode in the way (the
+   Muster too, when the War returns), for the party and for every hero the run can field (its pool, a quest battle's cast). A run that
+   has its snapshot keeps it (a run taken up again, a road walked on, a mentor recalled mid-run), so its fights replay. The line reads
+   "apprentices +2% attack" again, naming no place. Measured in the test: every one of the 70 perks at its first band, on a real fighter
+   of an army run, the Daily, the Long Road and a quest battle: attack x1.02, health x1.03, a 4% shield, each exact; the other two bands
+   in an army run. Rest (the +50% XP) is untouched: it is still the armies' own.
+   **The road, measured again** (`node tools/long-road/reach.mjs --levels 40,60 --castles half --saves 14`, and the same with
+   `--mentor atk|hp|shield`: a level-100 mentor of that perk seated in all four callings, so all five of the bot's heroes are apprentices
+   at the top band; only the perk differs, the same seeds). Median stage reached (least to most):
+
+   | Level | No mentor | Attack +4% | Health +6% | Shield 8% |
+   | --- | --- | --- | --- | --- |
+   | 40 | 89 (69 to 119) | 89 (69 to 119) | 99 (69 to 109) | 69 (59 to 109) |
+   | 60 | 89 (59 to 119) | 136.5 (69 to 139) | 109 (59 to 119) | 114 (59 to 139) |
+
+   (Level 20, an earlier run of six saves: 44 with and without, every perk.) **At level 60 the gain is large**: the median walk is 20 to 47 stages longer,
+   two to five stretches. It is not even: at level 40 the attack perk moves nothing and the shield's median is 20 stages *shorter*
+   (the fights fall out differently and one lost stretch ends a save's walk, so the measure is steep-sided), but the direction at 60 is
+   plain in all three. This is the most a Lodge can give (four seats, four level-100 mentors); one level-60 mentor gives half the number
+   to one calling. So the table is an upper bound.
+   Decided by the director: the perk stays on the road and the road's curve is left alone, as a player with a full Lodge has earned the walk.
+6. **The live stats' XP is the XP paid** (code). New `src/sim/fightPay.ts` (`xpRateOf`, `restedFor`, `paidXp`, `liveXp`);
+   `src/main.ts` (the settle and `xpOf`); `src/heroLiveRules.ts` (the note's words).
+   Before: the panel showed `fightXp(this.b)[kind]`, "before bonuses": with a Library, on a harder tier, under a mentor
+   or rested it was lower than what was paid (an apprentice in a Normal army run with no Library: 18 shown, 24 paid). After: the settle and the panel ask the same function, so they cannot drift; the page multiplies no XP of its
+   own (the test reads that `main.ts` has no `fightXp(` left). Measured in the test, in 16 real fights (an army run on each of the five
+   tiers, the Daily, the Long Road and a quest battle, with no Library and a full one, a mentor at 100 over apprentices at 20, a rested
+   wizard): mid-fight and at the end the number shown is its parts (the bare XP x 1.06 a Library level x the tier's rate x the army's
+   share, x1.5 for an apprentice, x1.5 for a rested hero in an army run), the panel's line says that number, and after the settle the
+   save's XP has risen by exactly the number last shown. Undone by hand (the old bare `fightXp`), the test fails: "samurai shows 18, its
+   parts make 23.9".
+
 No recorded fight moved: the rest and the words touch no fight, and `ailments-identical`, `spells-identity`, `stats` and `skill-levels`
 pass as they were.
 
 ## For the owner
 
-1. **Should a mentor's perk count outside the armies?** The design kept it to "where talents count (armies)", but talents now count in
-   every mode (the daily, the Long Road, the quest battles all fight with the lasting kit), so the reason given no longer holds.
-   - A: leave it an army run's, as the words now say.
-   - B: keep the perk for every run (one condition in `main.ts`, where the run begins) and take "in army runs" out of `perkLine`. At most
-     +4% attack, +6% health or an 8% shield for the apprentices in the daily, the road and the quests.
-   - Recommendation: B. It is small, it is what a player would expect of "apprentices +2% attack", and it removes a rule that has to be
-     explained. It moves the balance a little, so I did not do it. `test/fix-paid-hall.test.ts` holds the present rule and says what to
-     change.
+1. **Should a mentor's perk count outside the armies?** Decided: B, every run. Built in round two (5 above).
 2. **A rested hero's bonus is an army run's alone.** In the daily, the road and the quests a rested hero earns no more, and its rest waits.
    The mark is only shown in an army run, so nothing is promised falsely.
    - A: leave it.
@@ -89,13 +120,17 @@ pass as they were.
   fix-words-ui fix-words-quests stats-rest background-rest ailments-identical spells-identity stats.test skill-levels quests.test
   quest-battles owner-list-b codex.test tutorial`: 305 tests, 305 pass.
 - `npm run typecheck` and `npm run web`.
+- Round two: `npm test -- fix-paid-hall` (16 of 16); `npm test -- legacy hero-live fix-paid-hall fix-paid-castle hall guest levels
+  castle.test long-road fix-words` (256 of 256); `npm test -- ailments-identical spells-identity nemesis-regression` (4 of 4);
+  `npm run typecheck`, `npm run web`; the road measure in 5 (about ten minutes, two processes).
 - Throwaway measures in the scratchpad (not kept): the Hall's shares on a fighter in each mode, the rest before and after a settle, and
   every quest handed in.
 
 ## What I did not do
 
 - The full `npm test`, and any balance sweep.
-- The phone screens: the changes are two lines of words and the XP of a fight; no layout moved, and I took no screenshots.
+- The phone screens: the changes are two lines of words and the XP of a fight; no layout moved, and I took no screenshots. Round two
+  the same: one line of the hero's sheet is shorter and one of the live panel's notes has a new number; neither was looked at on a phone.
 - A duel begun for real (it needs a nemesis standing in a wave): the duellist's boost was measured on a fighter of the run's own fight,
   and the one line of the page that begins a duel is read by the test.
 - The Warchief's Muster as a run of its own: it builds its fighters by the same path as the four modes measured.

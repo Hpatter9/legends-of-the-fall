@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.800.0',
+    date: '2026-12-21',
+    title: 'The shadow play',
+    notes: ['A new intro: the tale of the Last Keep as a shadow play before stained glass. It plays once, as a new game begins.', 'As you place your heroes nothing covers them or their tiles: the view makes room, Formation stands clear of the Satchel, and the king fades when in the way.', 'One tap is one press, even from a finger that stutters, and quick taps on one button after another are no longer lost.', 'Sound from your very first tap, a boss\'s music straight through into the fight, louder critical hits, and the sound back by itself after a call.', 'Hawk and Wellspring runes grow at every level, Arcana is a true 15% for every hero, and more late-game, menu and Credits faults are mended.'],
+  },
+  {
+    version: '0.799.0',
+    date: '2026-12-21',
+    title: 'Meant taps only',
+    notes: ['Start over, Recycle, Respec, leaving a run, Recall and Retire wait half a second for your yes, so a shaky finger\'s bounce does not answer for you.', 'A fight is held while Settings is open and goes on as you close it. Back puts the War Horn away, and the king\'s spells no longer cover Settings.', 'The Vampires are reined in: Blood Thralls raises one foe a wave, Thirst drinks half as much, and the Swarm no longer mends.', 'From January the Warband chests and the Council\'s weekly plea turn on Mondays. The week of the change is a longer one, and no reward is lost.', 'The starter offer can no longer be held open by a wrong clock, and the defeat music fades once you are back at the camp.'],
+  },
+  {
+    version: '0.798.0',
+    date: '2026-12-21',
+    title: 'Taps, time and the king\'s own',
+    notes: ['Buttons that ignored a tap on their icon now answer, among them every tier on an army\'s page on a small phone.', 'The Long Road\'s pick of Boons no longer opens in the middle of a fight, and no fight starts slowed or stopped by the last spell you aimed.', 'The king: old saves get back points their first spells had used up, a free cast asks no mana, and his shields never replace a larger one.', 'A Daily card read over midnight starts the day it showed, the camp sees a new day at once, and a wrong phone clock no longer locks builders or quests.', 'Mentors\' perks work in every mode, a mastered skill is never weaker than at Level 4, and chests say they can hold relic shards and books.'],
+  },
+  {
     version: '0.797.0',
     date: '2026-12-21',
     title: 'Upgrades worth their price',

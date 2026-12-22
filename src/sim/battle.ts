@@ -43,10 +43,10 @@ import { autoCast } from './autoCast';
 import type { SetHooks } from './relicSets';
 import { kindsOf, legacyFeatured, traitsOf, traitEffects, TRAIT_PERKS, type TraitEffects } from './traits';
 import { fightMatch, matchMult, type Match } from './armyWeakness';
-import { perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
+import { perkAt, perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
 import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
 import { mergeEffects, type RelicHooks } from './relics';
-import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicFight';
+import { relicBlow, relicFall, relicHurt, relicRose, relicSpeed, relicStart } from './relicFight';
 import { featuredOf, isShade, keptDamage, keptFell, keptSpare, keptStart, keptSummon, keptTick, keptTraits, type KeptState } from './keptFight';
 import type { KeptId, KeptLoadout } from './keptRelics';
 import { landCombo, startCombo, tickCombo, type ComboState } from './combos';
@@ -81,6 +81,19 @@ export const USUAL_WALK = 0.75;
 /** FIX-PAID: the castle's Stable counted evenly over a walk (`stepTo`): each level is its 4% of the steps a hero takes, not lost to the
  *  tick. Off: a step is cut short only when that crosses a tick, as it was (most heroes then gain nothing from the first levels). */
 export const STABLE_EVEN = { on: true };
+/** FIX-PAID 2: the same evening-out for everything else that quickens a hero's step (a talent's, glyph's, rune's or Boon's move speed, a
+ *  haste, a trait's or perk's speed, a formation's, a tactic's, a kit's shape, a passive's march): a few per cent shortened the step by a
+ *  few ms and it still ended on the same tick (`node tools/fix-paid/moves.mjs` counts it: a +4% glyph moves 65 heroes of 70 no faster, a +6% talent 33).
+ *  On, a hero's quickened step is what it takes on the tick with nothing quickening it, less the whole share, and the tick's wait is owed
+ *  to its next step (`Unit.stepOwed`), as the Stable's is. The heroes' side only: a foe's pace is no promise made to the player, and the
+ *  foes walk as they did. A step that nothing quickens is as it always was. Off for the recorded fights. */
+export const MOVE_EVEN = { on: false };
+/** FIX-PAID: faster blows a player collected, counted evenly over a fight (`swing`). A fighter acts on the tick, so a blow a few ms shorter
+ *  ended on the same tick: a knight's Gale rune II swung exactly as often as its Gale I, and Gale V gave +57% for the +80% on its card.
+ *  On: for a hero whose blows are quickened (or slowed) by a rune (the Loupe's share with it) or a Boon, the blow is what it takes on the
+ *  tick without those, less their share, and what the tick still makes the hero wait is owed to its next blow (`Unit.blowOwed`). A
+ *  fighter with none of them swings exactly as it always did. Off: every blow as it was. */
+export const BLOW_EVEN = { on: false };
 /** How many tiles fog takes off every shooter's range. */
 export const FOG_RANGE = 1;
 /** A fight still going after this long is lost (the foes held). */
@@ -112,8 +125,11 @@ export interface Unit {
   /** The step being walked: the tile it left, and when and for how long. */
   step?: { u: number; v: number; h: number; at: number; ms: number; arc?: number };
   /** FIX-PAID: the time the tick made this hero wait over its last step's length with the castle's Stable (under a tick), taken off
-   *  its next step (`STABLE_EVEN`). Unset without a Stable. */
+   *  its next step (`STABLE_EVEN`; with `MOVE_EVEN` on, any quickened step's). Unset without a Stable. */
   stepOwed?: number;
+  /** FIX-PAID: the time the tick made this hero wait over its last blow's length with a rune's or a Boon's faster blows (under a tick),
+   *  taken off its next blow (`BLOW_EVEN`). Unset without them. */
+  blowOwed?: number;
   /** The blow being swung, from when and for how long. */
   swing?: { at: number; ms: number; to: number };
   /** When a quick shooter last stepped back from a brute, and a quick blade last stepped round a foe (STATS batch 6, `kiteStep`, `flankStep`). */
@@ -1384,11 +1400,12 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     }
   }
 
-  // Vampire trait milestone (five Vampires): a blow that leaves a Vampire under 30% health (not a fatal one) bursts it into a swarm of bats:
-  // it mends 15% of its health and comes together on the free tile within 2 farthest from the foes (once a fight; no stream is drawn)
+  // Vampire trait milestone (the Swarm, three Vampires; five before the perks): a blow that leaves a Vampire under 30% health (not a fatal one) bursts it into a swarm of bats:
+  // it comes together on the free tile within 2 farthest from the foes (once a wave; no stream is drawn). The old bonus,
+  // perks off, also mended 15% of its health
   if (b.traits?.vampireSwarm && traitsOf(to.def).includes('vampire') && !to.vampireSwarmUsed && !killed && to.hp < to.maxHp * 0.3) {
     to.vampireSwarmUsed = true;
-    mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
+    if (!perkAt(b, 'vampire', 1)) mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
     const from = { u: to.u, v: to.v };
     const foes = b.units.filter((u) => u.alive && u.side !== to.side);
     const far = (at: { u: number; v: number }) => (foes.length ? Math.min(...foes.map((f) => apart(at, f))) : 0);
@@ -1819,6 +1836,16 @@ export function unjam(b: Battle, me: Unit, def: UnitDef, f: Unit | undefined, ou
   return true;
 }
 
+/** FIX-PAID: the share of a hero's quicker blows that it collected: its worn runes' attack speed (`EquipStats.runeQuick`, the Loupe's
+ *  share in it) and the run's Boons' (their team speed, and the Huntmaster's Harness while it lasts). 1 for a hero with none and for
+ *  every foe (what a hero calls up shares the Boons' speed, as it always did). Read by `swing` (`BLOW_EVEN`). */
+export function paidQuick(b: Battle, me: Unit): number {
+  if (me.side !== 'hero') return 1;
+  const all = 1 + (me.eq?.atkSpeed ?? 0);
+  const rune = me.eq?.runeQuick ? all / (all - me.eq.runeQuick) : 1;
+  return rune * (b.relics?.team?.speed ?? 1) * relicSpeed(b, me);
+}
+
 export function swing(b: Battle, me: Unit, to: Unit, rng: Rng, out: BattleEvent[]): void {
   const def = me.kx ? kitDef(b, me, defOf(me)) : defOf(me);
   const way = wayTo(me, to);
@@ -1838,8 +1865,21 @@ export function swing(b: Battle, me: Unit, to: Unit, rng: Rng, out: BattleEvent[
   if (rush > 1) out.push({ kind: 'style', by: me.id, what: 'Charge!' });
   const dmg = Math.max(1, Math.round(Math.max(1, atkOf(me) - Math.max(0, defenceOf(to) - pierceOf(me))) * mult * rush * gangOf(b, me, to) * crit * preyOf(me, to) * farOf(me, to) * finishOf(me, to) * relicBlow(b, me, to, crit, !!def.shot && hMe > hTo) * rng.range(0.9, 1.1) * BLOW_SCALE * blowFit(b, me, to) * (r.res === 'glance' ? GLANCE_SHARE : 1) * (b.formation && r.res !== 'miss' ? formationBlow(b, me) : 1) * (b.tactic?.edgeAt !== undefined && r.res !== 'miss' ? chargeBlow(b, me, to) : 1)));
   const quick = speedOf(b, me) * frenzyOf(b, me) * (1 + (me.eq?.atkSpeed ?? 0)) * (me.kx ? kitQuick(b, me) : 1) * blowStatsOf(b, me).quick;
-  const atkMs = Math.round(def.atkMs / quick);
-  const windup = Math.min(def.shot ? 500 : 400, Math.round(atkMs * 0.4));
+  let atkMs = Math.round(def.atkMs / quick);
+  // (the blow's own length, for its wind-up; what is owed below shortens only the wait after it)
+  let whole = atkMs;
+  // (FIX-PAID: as the Stable's steps in `stepTo`. With a rune's or a Boon's share, the blow is what it takes on the tick without them,
+  //  less their share; what the tick still makes the hero wait over that is owed to its next blow, so over a fight it swings as much
+  //  oftener as its cards say. Without them: as it always was)
+  const paid = BLOW_EVEN.on ? paidQuick(b, me) : 1;
+  if (paid !== 1) {
+    const plain = Math.ceil(Math.round(def.atkMs / (quick / paid)) / TICK_MS) * TICK_MS;
+    // (in whole ms, so no fraction drifts over a fight)
+    whole = Math.max(1, Math.round(plain / paid));
+    atkMs = Math.max(1, whole - (me.blowOwed ?? 0));
+    me.blowOwed = Math.ceil(atkMs / TICK_MS) * TICK_MS - atkMs;
+  }
+  const windup = Math.min(def.shot ? 500 : 400, Math.round(whole * 0.4));
   me.swing = { at: b.t, ms: windup + 250, to: to.id };
   me.busyUntil = b.t + atkMs;
   b.pending.push({ at: b.t + windup, kind: def.shot ? 'release' : 'land', by: me.id, to: to.id, dmg, heavy: mult * crit * rush >= 1.4, crit: crit > 1, res: r.res, ...(r.turned ? { turned: true } : {}) });
@@ -1886,7 +1926,12 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
   // (FIX-PAID: a fighter acts on the tick, so a step a few ms shorter ended on the same tick and the Stable's first levels moved hardly
   //  anyone. With the Stable, the step is what it takes on the tick without it, less the Stable's share; what the tick still makes the
   //  hero wait over that is owed to its next step, so over a walk it is as much faster as the Stable says. No Stable: as it always was)
-  if (stable !== 1 && STABLE_EVEN.on) {
+  if (MOVE_EVEN.on && me.side === 'hero' && quick * stable > 1) {
+    // (FIX-PAID 2: every quickening counted whole, the Stable's among them; with the Stable alone this is the rule below, to the ms)
+    const plain = Math.ceil(Math.round(def.moveMs * cost * (b.walk ?? 1)) / TICK_MS) * TICK_MS;
+    ms = Math.max(1, Math.round(plain / (quick * stable)) - (me.stepOwed ?? 0));
+    me.stepOwed = Math.ceil(ms / TICK_MS) * TICK_MS - ms;
+  } else if (stable !== 1 && STABLE_EVEN.on) {
     const plain = Math.ceil(Math.round((def.moveMs * cost) / quick * (b.walk ?? 1)) / TICK_MS) * TICK_MS;
     // (in whole ms, so no fraction drifts over a walk)
     ms = Math.max(1, Math.round(plain / stable) - (me.stepOwed ?? 0));

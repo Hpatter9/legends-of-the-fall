@@ -5,6 +5,7 @@
 // sim's own functions.
 
 import { livesLine } from './livesKeptRules';
+import { answersSure, tapAt } from './sureRules';
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
 import signpostUrl from './art/castle/signpost.png';
@@ -23,9 +24,11 @@ import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } fro
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { dailyNote, siteBenefit } from './castleTab';
+import { settleClockBack } from './sim/clockBack';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
+import { ravensHelp } from './sim/unlock';
 import { SPAR, settleSparring, startSparring } from './sim/bonds';
 import { CALLINGS, PERKS, recall } from './sim/legacy';
 import { roomsStrip } from './castle';
@@ -70,7 +73,7 @@ import { Library } from './library';
 import { CampScene } from './camp';
 import { readyKinds } from './sim/rankUp';
 import type { ComebackGo } from './sim/comeback';
-import { announceArmy } from './armyShown';
+import { announceArmy, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
@@ -337,7 +340,12 @@ export class Home {
   /** The builders' second: raise what is done (saved, with its build in the courtyard), else tick the countdowns on the page. */
   private tickWorks(): void {
     const m = this.meta;
+    // (FIX-LATE-GAME: the day has turned with the page open: what it shows of the day is drawn again, the Daily's mark, the board's
+    // papers, the stall's news; not under an open card, which the next second sees to)
+    if (this.isOpen && !this.cardOpen && this.dayShown && this.dayShown !== todayKey()) this.refresh();
     if (!m.works) return;
+    // (FIX-LATE-GAME: the clock set back never holds the builders longer than the build's own length)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     const raised = settleWorks(m, Date.now());
     if (raised) {
       saveMeta(m);
@@ -781,9 +789,15 @@ export class Home {
   }
 
   /** Redraw the page that is showing (after crowns or unlocks change elsewhere). */
+  /** FIX-LATE-GAME: the day (yyyymmdd) the page was last drawn on, so a day's turn with the page open is seen (`tickWorks`). */
+  private dayShown = 0;
+
   refresh(): void {
     if (!this.isOpen) return;
     const m = this.meta;
+    this.dayShown = todayKey();
+    // (FIX-LATE-GAME: a wait written while the device's clock was ahead is brought back to its own length, `clockBack.ts`)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     // (a build that finished while the game was away stands now)
     const raised = settleWorks(m, Date.now());
     if (raised) {
@@ -840,7 +854,7 @@ export class Home {
     void fresh;
     this.tabBtns.get('castle')!.classList.toggle('new', affordable || canBuildChapel(m));
     // (EIDOLON-CHAINS: the Summoner has a chain to tell, or one to bind)
-    this.tabBtns.get('recruit')!.classList.toggle('new', stonesOf(m) > 0 || summonerWaiting(m));
+    this.tabBtns.get('recruit')!.classList.toggle('new', (stonesOf(m) > 0 && ravensHelp(m)) || summonerWaiting(m));
     // (a rank earned, or an awakening paid for, waits for the player's tap on the Heroes tab; a quest waits at the tavern; Hester's
     // stall has new stock or a trader. BENCH-MARKS: the tab wears one mark at most, the most pressing one: `heroesTabMark`)
     const readyN = readyKinds(m, m.unlocked).length;
@@ -1043,7 +1057,7 @@ export class Home {
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
     const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
     if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
-    else if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    else if (!info && armyIsNext(progress) && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
     const gate = campGate(m);
     if (gate) {
@@ -1517,9 +1531,12 @@ export class Home {
         back.addEventListener('click', () => {
           if (back.dataset.sure !== '1') {
             back.dataset.sure = '1';
+            back.dataset.at = String(performance.now());
             back.textContent = 'Sure? Seat shut 7 days';
             return;
           }
+          // (FIX-FINGERS: a finger's bounce is no answer)
+          if (!answersSure(Number(back.dataset.at), tapAt())) return;
           if (recall(m, c, Date.now())) {
             saveMeta(m);
             this.refresh();
@@ -1818,7 +1835,6 @@ export class Home {
     $('hmSub').hidden = true;
     // (CLOSE-SCREENS: the armies, codex or achievements page left is emptied (a codex entry's sheet with it))
     $('hmSubBody').replaceChildren();
-    $('hmSub').querySelector('.cxOverlay')?.remove();
     this.hooks.onScene?.();
   }
 }

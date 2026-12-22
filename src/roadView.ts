@@ -105,7 +105,8 @@ export function showWaystones(pays: readonly WaystonePay[], done: () => void): O
     const head = menuNote(well, `Waystone ${p.n} · stage ${waystoneStage(p.n)}`);
     head.classList.add('roadStoneHead');
     for (const line of passedLines(p)) menuNote(well, line);
-    if (p.shardKind) menuNote(well, p.joined ? `${heroTitle(p.shardKind)} answers your call!` : `Pleas received by ${heroTitle(p.shardKind)}`);
+    // (FIX-LATE-GAME: shards that went to a hero owned are said by the card's own line, `oathLine`)
+    if (p.shardKind && p.oaths === undefined) menuNote(well, p.joined ? `${heroTitle(p.shardKind)} answers your call!` : `Pleas received by ${heroTitle(p.shardKind)}`);
   }
   menuFoot(menu, { back: { word: 'close' } });
   return menu;

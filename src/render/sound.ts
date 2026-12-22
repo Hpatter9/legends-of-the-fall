@@ -58,6 +58,16 @@ let held = false;
  *  whether a won battle's victory music is up (`battleMusic.ts`); and whether a cinematic's own score is playing. */
 let music: MusicState = { place: 'camp', battle: null, fighting: false, victory: false };
 let sceneMusic = false;
+/** The score of the cinematic playing (null: a track the tests asked for), so sound that starts or comes back under it takes it up. */
+let sceneScore: MusicId | null = null;
+/** The game has started its sound (`setup`): before that a tap only counts as the player's, and starts nothing. */
+let ready = false;
+
+/** FIX-SOUND: nothing can be heard: the mute, or both sliders at 0. The whole clock rests then (no loop, bed or effect is worked out by
+ *  a phone nobody hears), and nothing is fetched or decoded for it. */
+const silent = (): boolean => muted || (settings().music <= 0 && settings().effects <= 0);
+/** Whether the clock should be running now. */
+const mayRun = (): boolean => !hidden && !held && !silent();
 
 function readMuted(): boolean {
   try {
@@ -69,6 +79,7 @@ function readMuted(): boolean {
 
 /** Starts the audio (the first call) and the town's music. Safe to call again. */
 function unlock(): void {
+  if (!ready || silent()) return;
   if (!engine) {
     engine = createEngine((ctx) => {
       const mixer = new BusMixer(ctx);
@@ -82,11 +93,19 @@ function unlock(): void {
     engine.mixer.params.master.value = muted ? 0 : 1;
     applyLevels();
     if (ducks.ducked) engine.mixer.setDuck(duckOf(ducks.reasons));
-    engine.music.setEnabled(settings().music > 0);
     engine.beds.setScene(wantScene, wantLand);
+    engine.mixer.stopReadback();
+    // (a call or another app can take the sound away with the game still in sight, and nothing gave it back until a tap)
+    engine.core.context.addEventListener('statechange', () => setTimeout(rouse, 400));
   }
   // (a phone can hold the clock after the game was away, until a tap: the tap starts it again, and the sound fades back in)
-  if (engine.core.context.state !== 'running' && !held) void engine.core.start().then(() => fadeIn());
+  if (mayRun()) {
+    if (engine.core.context.state !== 'running') void engine.core.start().then(() => fadeIn());
+  } else if (engine.core.context.state === 'running') {
+    // (FIX-SOUND: made while a film or a pause holds the sound: a new clock made in a tap starts by itself, and the game's music would have
+    //  played under the film)
+    void engine.core.context.suspend();
+  }
   warmSpells();
   warmCues();
   if (!engine.music.current) {
@@ -96,18 +115,42 @@ function unlock(): void {
   }
 }
 
+/** FIX-SOUND: the sound follows the player's first touch, whatever becomes of the tap: called before the page's tap guards are put up, so a
+ *  tap they swallow (on a card that has only just appeared, or outside what the coach has lit) still starts the sound, or wakes it after a
+ *  call. Every kind of event a phone may count as the player's own is heard: an iPhone does not count a finger going down, only its lift. */
+export function listenForTaps(): void {
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(type, unlock, { capture: true, passive: true });
+}
+
+/** The clock started again if it should be running and is not (a call over, the game back in front). */
+function rouse(): void {
+  if (!engine || !mayRun() || engine.core.context.state === 'running') return;
+  void engine.core.context.resume().then(fadeIn, () => undefined);
+}
+
 /** Starts the audio on the first tap, and makes every button press a tap sound. Call once, from the page's start. */
 export function setup(): void {
+  ready = true;
   mixWithOtherApps();
   onSettings(applyLevels);
-  window.addEventListener('pointerdown', unlock, true);
-  document.addEventListener('click', (e) => {
-    if ((e.target as Element).closest?.('button')) play('tap');
+  // (FIX-SOUND: heard on the way down, so a button that keeps its click to itself (a hero's stats' "‹ Skills", a card's own Skip) ticks as every
+  //  other does; and what is a button in all but name, a hero's row in a fight, with them)
+  document.addEventListener(
+    'click',
+    (e) => {
+      if ((e.target as Element).closest?.('button, [role="button"]')) play('tap');
+    },
+    true,
+  );
+  // (the Effects slider let go: a sound at the volume just set, so it can be set by ear as the music's can)
+  document.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).dataset?.volume === 'effects') play('hitSword');
   });
   // (the game hidden, closed or switched away from: every sound stops, and comes back when the game is seen again)
   document.addEventListener('visibilitychange', () => (document.hidden ? hush() : wake()));
   window.addEventListener('pagehide', hush);
   window.addEventListener('pageshow', () => !document.hidden && wake());
+  window.addEventListener('focus', rouse);
   // (for the tests and the owner: `window.__audioDebug()` says what the engine is doing)
   toolHook('__audioDebug', debugState);
   toolHook('__audioApi', { setMusic, playSting, duck, setScene, playScene, endScene, probe, bake: bakeTrack, renderCue, play });
@@ -152,14 +195,24 @@ export function holdSound(on: boolean): void {
     master.setTargetAtTime(0, ctx.currentTime, 0.015);
     // (the fade's moment, then the clock stops)
     setTimeout(() => held && engine && void engine.core.context.suspend(), 80);
-  } else if (!hidden) void engine.core.context.resume().then(fadeIn, fadeIn);
+  } else if (mayRun()) void engine.core.context.resume().then(fadeIn, fadeIn);
+}
+
+/** FIX-SOUND: the mute or a slider moved: the clock rests once nothing can be heard (after the fade), and runs again as something can. */
+let resting = false;
+function restOrRun(): void {
+  if (!engine) return;
+  if (silent() === resting) return;
+  resting = silent();
+  if (resting) setTimeout(() => silent() && engine && void engine.core.context.suspend(), 250);
+  else if (mayRun()) void engine.core.context.resume().then(fadeIn, fadeIn);
 }
 
 /** The game is back in sight: the clock runs again, the track that was playing carries on, and the master comes back up from
  *  silence over `WAKE_FADE_S` to exactly where it was (the mute's 0 or 1, never louder or quieter than before the game was left). */
 function wake(): void {
   hidden = false;
-  if (!engine || held) return;
+  if (!engine || !mayRun()) return;
   const ctx = engine.core.context;
   void ctx.resume().then(fadeIn, fadeIn);
   engine.music.wake();
@@ -179,6 +232,9 @@ function fadeIn(): void {
 const effectsLevel = () => sliderGain(settings().effects);
 const musicLevel = () => sliderGain(settings().music);
 
+/** How loud a film plays (its sound is one track, led by its music, so it goes with the Music slider): 0 with the sound switched off. */
+export const filmLevel = (): number => (muted ? 0 : musicLevel());
+
 /** The settings page changed a volume: the buses follow. Ambience goes with the music setting, ui and the show with effects. */
 function applyLevels(): void {
   if (!engine) return;
@@ -187,8 +243,10 @@ function applyLevels(): void {
   m.setLevel('ui', UI_LEVEL * effectsLevel());
   m.setLevel('music', MUSIC_LEVEL * musicLevel());
   m.setLevel('ambience', AMBIENCE_LEVEL * musicLevel());
-  // (Music at Off: no track is baked or playing at all, the effects carry on)
+  // (Music at Off: no track is baked or playing at all, nor any bed under it, the effects carry on)
   engine.music.setEnabled(settings().music > 0);
+  engine.beds.setEnabled(settings().music > 0);
+  restOrRun();
 }
 
 /** The mute button: shows the speaker, toggles the sound and remembers the choice. */
@@ -210,13 +268,19 @@ export function bindMute(button: HTMLElement): void {
       /* (a private window: the choice lasts this visit only) */
     }
     engine?.mixer.setLevel('master', muted ? 0 : 1);
+    restOrRun();
+    // (a save that starts muted made no sound at all: this tap is what starts it)
+    if (!muted) unlock();
     show();
   });
 }
 
 /** Puts the music on the track the place, the battle or its victory wants (unless a cinematic's own score is playing). */
 function syncMusic(): void {
-  if (sceneMusic) return;
+  if (sceneMusic) {
+    if (sceneScore && engine) engine.music.setTrack(sceneScore);
+    return;
+  }
   const want = musicOf(music, (p) => TRACK_OF_PLACE[p]);
   // (the boss track comes in quickly and gives the battle track back gently: `crossfadeOf`)
   if (engine) engine.music.setTrack(want.track, want.level, crossfadeOf(engine.music.current, want.track));
@@ -237,6 +301,15 @@ export function startFight(track: MusicId): void {
   if (track !== BOSS_TRACK) engine?.music.warm(BOSS_TRACK);
 }
 
+/** FIX-SOUND: a boss's entrance on the deploy screen has landed: its track comes in now and is the battle's from here. (It was only put on the
+ *  player, so the next thing to ask what should play, a hero moved or the screen drawn again, took it away and the battle track came
+ *  back until the fight began, when the boss's started over from its top.) */
+export function bossArrives(): void {
+  if (music.place !== 'deploy') return;
+  music = { ...music, battle: BOSS_TRACK, victory: false };
+  syncMusic();
+}
+
 /** A battle is left without an end (left mid-wave): the place's music comes back. */
 export function endFight(): void {
   music = { ...music, battle: null, fighting: false, victory: false };
@@ -248,11 +321,17 @@ export function endFight(): void {
  *  battle track playing on (back from the boss track after a boss's wave); or nothing (a fall a heart revives). */
 export function endWave(end: BattleEnd): void {
   releaseFightDucks();
+  // (FIX-SOUND: one ending, one sound: the fanfare or the defeat's piece where one rings, and the short stinger for every other end (a wave won
+  //  with more to come, a duel lost) and for a player with the music off, who has no fanfare. The stinger used to ring with both)
+  const rings = (end === 'victory' || end === 'defeat') && settings().music > 0;
+  if (!rings && music.place === 'deploy') play(end === 'next' || end === 'victory' ? 'victory' : 'defeat');
   if (end === 'none') return;
   // (a fight that ended behind the home screen rings nothing there: `endAt`)
   const next = endAt(music, end);
   music = next.state;
-  if (next.sting) engine?.music.sting(next.sting);
+  const sting = next.sting;
+  // (its file missing or not decodable here: the stinger stands in)
+  if (sting) engine?.music.sting(sting, undefined, () => play(sting));
   syncMusic();
 }
 
@@ -268,18 +347,25 @@ export function endVictory(): void {
 export function playEvents(b: Battle, events: BattleEvent[], speed = 1): void {
   // (a king's spell plays its own rendered cast and effect once they are decoded, and the plain cues they stand in for are
   // left out: `spellSfx.ts`)
+  // (FIX-SOUND: a fight still running behind the home screen is not heard there, as its music is not)
+  const over = events.some((e) => e.kind === 'end');
+  if (over) music = { ...music, fighting: false };
+  if (music.place !== 'deploy') return;
   const covered = spellBank?.ready ? coveredBySpells(events) : null;
   const casts = castsOf(events);
+  // (a Decree is cast on no tile: the spell it borrows its look from comes at 0, 0, and was panned hard to one side)
+  const decreed = events.find((e) => e.kind === 'decree');
   for (const e of events) {
-    if (covered && e.kind === 'spell') playSpell(b, e, events, speed);
+    // (the fight's end has its sound in `endWave`, which knows whether a fanfare rings)
+    if (e.kind === 'end') continue;
+    const wide = e.kind === 'spell' && decreed?.kind === 'decree' && decreed.look === e.id && e.u === 0 && e.v === 0;
+    if (covered && e.kind === 'spell') playSpell(b, e, events, speed, wide);
     if (covered && (e.kind === 'spell' || covered.has(e))) continue;
     const cues = cuesFor(b, e, casts);
     if (cues.length) {
-      const pan = panOfEvent(b, e);
+      const pan = wide ? 0 : panOfEvent(b, e);
       for (const q of cues) cue(q.cue, speed, q.gain ?? 1, q.delay ?? 0, pan);
     }
-    // (the fight is over; the battle's music plays on until the page says how it ended: `endWave`)
-    if (e.kind === 'end') music = { ...music, fighting: false };
   }
 }
 
@@ -363,10 +449,11 @@ function warmSpells(): void {
 /** A king's spell's own sounds (`spellParts`): each takes its place in the mix (always heard: the player's big moment), is timed
  *  to the spell's look at the fight's speed, panned to where it lands, and falls back to its synthesised cues if its file is
  *  missing. Not hushed at ×2, as a hero's blows are. */
-function playSpell(b: Battle, e: Extract<BattleEvent, { kind: 'spell' }>, events: BattleEvent[], speed: number): void {
+function playSpell(b: Battle, e: Extract<BattleEvent, { kind: 'spell' }>, events: BattleEvent[], speed: number, wide = false): void {
   if (!engine || !spellBank || engine.core.context.state !== 'running' || muted) return;
   const pace = Math.max(1, speed);
-  for (const p of spellParts(b, e, events)) {
+  for (const part of spellParts(b, e, events)) {
+    const p = wide ? { ...part, pan: 0 } : part;
     const delay = p.delay / pace;
     if (!spellBank.has(p.file)) {
       for (const q of p.fallback) cue(q.cue, speed, q.gain ?? 1, delay + (q.delay ?? 0) / pace, p.pan);
@@ -390,6 +477,7 @@ export function playSting(id: StingId): void {
 export function setMusic(track: MusicId | `scene:${string}`): void {
   if (track.startsWith('scene:')) return playScene(track.slice(6));
   sceneMusic = false;
+  sceneScore = null;
   engine?.music.setTrack(track as MusicId);
 }
 
@@ -397,8 +485,10 @@ export function setMusic(track: MusicId | `scene:${string}`): void {
  *  `endScene`. The scenes' stings are cues: `play('sceneBoss')` for a boss arriving, `play('sceneVictory')` for a victory. */
 export function playScene(id: string): void {
   const track = sceneTrack(id);
-  if (!track || !engine) return;
+  if (!track) return;
   sceneMusic = true;
+  sceneScore = track;
+  if (!engine) return;
   // (a victory cinematic scores the same triumph the victory music plays: it carries on, its fanfare included, without a restart)
   if (track === engine.music.current) return engine.music.setTrack(track);
   engine.music.stopSting();
@@ -408,6 +498,7 @@ export function playScene(id: string): void {
 /** The scene is over: the music of the place and the fight comes back. */
 export function endScene(): void {
   sceneMusic = false;
+  sceneScore = null;
   syncMusic();
 }
 
@@ -420,9 +511,13 @@ export function setScene(scene: Scene | null, land: Area | null = null): void {
   engine?.beds.setScene(scene, land);
   // (the music follows too: the camp's or the tavern's, or the deployment; off the board a battle that was on is over or left, and a
   //  victory's results are behind)
+  const left = music.place === 'deploy' && placeOf(scene) !== 'deploy';
   music = atPlace(music, placeOf(scene));
   if (music.place === 'deploy' && !music.battle) engine?.music.warm('battle');
   syncMusic();
+  // (FIX-FINGERS, the director's call: a sting still ringing as the board is left, a defeat's above all, fades out quickly once the camp is
+  //  on show, and the camp's music, asked for just above, comes in)
+  if (left) engine?.music.stopSting();
 }
 
 /** Holds the music and the ambience down, by as much as the deepest reason held asks (`DUCKS` in `audioRules.ts`: a little under
@@ -513,6 +608,7 @@ async function renderCue(name: Cue): Promise<AudioBuffer> {
 /** For the owner and the tests: the RMS level (0 to 1) now at the music and ambience buses, before the ducker, to check a bed
  *  sits under the music. Taps are made on the first call and left in place (an analyser costs next to nothing). */
 const taps = new Map<'music' | 'ambience', AnalyserNode>();
+let masterTap: AnalyserNode[] | null = null;
 function probe(): Record<string, number> {
   const out: Record<string, number> = {};
   if (!engine) return out;
@@ -526,6 +622,25 @@ function probe(): Record<string, number> {
     const d = new Float32Array(a.fftSize);
     a.getFloatTimeDomainData(d);
     out[name] = Math.sqrt(d.reduce((n, x) => n + x * x, 0) / d.length);
+  }
+  // (FIX-SOUND: everything together as it comes to the master's limiter: the highest sample and the RMS of the last two thirds of a second)
+  // (each side by itself: an analyser alone hears the two mixed to one, and a sound panned to a side lower than it is)
+  if (!masterTap) {
+    const ctx = engine.core.context;
+    const sides = new ChannelSplitterNode(ctx, { numberOfOutputs: 2 });
+    engine.mixer.output.connect(sides);
+    masterTap = [0, 1].map((n) => {
+      const a = new AnalyserNode(ctx, { fftSize: 32768 });
+      sides.connect(a, n);
+      return a;
+    });
+  }
+  out.peak = out.rms = 0;
+  for (const a of masterTap) {
+    const m = new Float32Array(a.fftSize);
+    a.getFloatTimeDomainData(m);
+    out.peak = m.reduce((n, x) => Math.max(n, Math.abs(x)), out.peak);
+    out.rms = Math.max(out.rms, Math.sqrt(m.reduce((n, x) => n + x * x, 0) / m.length));
   }
   return out;
 }

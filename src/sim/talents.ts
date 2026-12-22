@@ -24,7 +24,7 @@ import { awakenStats } from './awaken';
 import { ALL_HEROES, COMING_HEROES } from './units';
 import { DEEP_KITS, deepNodes } from './talentsDeep';
 import { HERO_KITS } from './heroKits';
-import { KITS } from './abilities';
+import { KITS, POW_SHARE } from './abilities';
 import { withHall } from './hall';
 import { ABILITIES, ABILITY_SHORT, profileOf, type Scores } from './stats';
 
@@ -981,6 +981,8 @@ for (const [kind, t] of Object.entries(COMING_TREES)) t.nodes.push(...deepNodes(
 export const POW_NOTE = ' (at skill level 1)';
 /** How much stronger `pow` makes a hero kind's named skill (or its ultimate), as a share of it: 0.4 over a tune of 0.5 is 0.8. */
 export function powShare(kind: string, pow: number, of: 'skill' | 'ult' = 'skill'): number {
+  // (FIX-PAID 3: multiplied, a `pow` is the same share of every skill at every level)
+  if (POW_SHARE.on) return pow;
   if (of === 'ult') return pow / (KITS[kind]?.ultimate?.tuned?.power ?? 1);
   const hk = HERO_KITS()[kind];
   const slot = hk?.slots.find((s) => s.skill.name === DEEP_KITS[kind]?.skill) ?? hk?.s1;
@@ -990,14 +992,15 @@ export function powShare(kind: string, pow: number, of: 'skill' | 'ult' = 'skill
 export function powWords(kind: string, raw: string, pow: number): string {
   const pct = (of: 'skill' | 'ult') => `${Math.round(powShare(kind, pow, of) * 100)}%`;
   // (the note follows the skill's own number and its word: "88% deeper (at skill level 1)")
-  return raw.replace(/\{pow\} (\w+)/, (_m, word: string) => `${pct('skill')} ${word}${POW_NOTE}`).replace(/\{pow:ult\}/g, () => pct('ult'));
+  return raw.replace(/\{pow\} (\w+)/, (_m, word: string) => `${pct('skill')} ${word}${POW_SHARE.on ? '' : POW_NOTE}`).replace(/\{pow:ult\}/g, () => pct('ult'));
 }
 for (const [kind, t] of [...Object.entries(TREES), ...Object.entries(COMING_TREES)]) {
   for (const node of t.nodes) {
     const raw = node.text;
     if (!raw.includes('{pow')) continue;
-    let made: string | undefined;
-    Object.defineProperty(node, 'text', { enumerable: true, configurable: true, get: () => (made ??= powWords(kind, raw, node.tal?.pow ?? 0)) });
+    // (made once for each way the switch may stand)
+    const made: Record<string, string> = {};
+    Object.defineProperty(node, 'text', { enumerable: true, configurable: true, get: () => (made[String(POW_SHARE.on)] ??= powWords(kind, raw, node.tal?.pow ?? 0)) });
   }
 }
 
@@ -1029,8 +1032,12 @@ export const pointsSpent = (m: Meta, kind: string): number => picksOf(m, kind).r
 export const pointsFree = (m: Meta, kind: string): number => pointsEarned(m, kind) - pointsSpent(m, kind);
 /** Shards of a kind not yet turned into points. */
 export const shardsToSpend = (m: Meta, kind: string): number => (m.shards[kind] ?? 0) - boughtOf(m, kind) * SHARD_POINT_COST - awakenSpent(m.awakened?.[kind] ?? 0);
-/** Whether shards can buy another point now. */
-export const canBuyPoint = (m: Meta, kind: string): boolean => m.unlocked.includes(kind) && !!TREES[kind] && boughtOf(m, kind) < MAX_SHARD_POINTS && shardsToSpend(m, kind) >= SHARD_POINT_COST;
+/** Whether the points a kind has already (its level's and those bought) pay for its whole tree, so one more could buy nothing: at level 100
+ *  the levels alone give more than a whole tree takes. */
+export const treePaid = (m: Meta, kind: string): boolean => pointsEarned(m, kind) >= FULL_TREE_POINTS + DEEP_TREE_POINTS;
+/** Whether shards can buy another point now. (FIX-PAID 2: never a point no talent is left to take; it took the oaths and gave nothing.) */
+export const canBuyPoint = (m: Meta, kind: string): boolean =>
+  m.unlocked.includes(kind) && !!TREES[kind] && boughtOf(m, kind) < MAX_SHARD_POINTS && shardsToSpend(m, kind) >= SHARD_POINT_COST && !treePaid(m, kind);
 export function buyPoint(m: Meta, kind: string): boolean {
   if (!canBuyPoint(m, kind)) return false;
   const t = ((m.talents ??= {})[kind] ??= { picks: [], bought: 0 });
@@ -1132,3 +1139,15 @@ export function readTalents(raw: unknown, m: Meta): Record<string, KindTalents> 
 export const FULL_TREE_POINTS = 4 * TIER_COST[1] + TIER_COST[2] + TIER_COST[3];
 /** The points the four deep rows take: one node of each. */
 export const DEEP_TREE_POINTS = TIER_COST[4] + TIER_COST[5] + TIER_COST[6] + TIER_COST[7];
+
+/** FIX-LATE-GAME: whether a kind's tree is full: every row has its talent, so no point has anything left to buy. */
+export const treeFull = (m: Meta, kind: string): boolean => pointsSpent(m, kind) >= FULL_TREE_POINTS + DEEP_TREE_POINTS;
+/** FIX-LATE-GAME: the points a kind can still spend: its free points, or none once its tree is full (a hero at the top level earns a few
+ *  more points than the tree takes, and they are not "to spend"). */
+export const pointsToSpend = (m: Meta, kind: string): number => (treeFull(m, kind) ? 0 : pointsFree(m, kind));
+/** The talents panel's line: the points to spend, the talents learned and the points used; a full tree says so in place of spare points. */
+export function talentSummary(m: Meta, kind: string): string {
+  const free = pointsToSpend(m, kind);
+  const head = treeFull(m, kind) ? 'Every row taken' : `${free} point${free === 1 ? '' : 's'} to spend`;
+  return `${head} · ${picksOf(m, kind).filter((id) => nodeOf(kind, id)).length} learned · ${pointsSpent(m, kind)} of ${FULL_TREE_POINTS + DEEP_TREE_POINTS} points used`;
+}

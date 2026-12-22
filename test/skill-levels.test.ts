@@ -103,8 +103,8 @@ test("each level's numbers: stronger, then cheaper from Level 3, then quicker an
     const st = LEVEL_STEPS[lv - 1];
     hk.slots.forEach((s, i) => {
       const was = base.slots[i];
-      // (SKILLS-10: and at Level 5 the hero's own tune, `LV5_TUNE`, the Knight's 0.9)
-      const pow = (st.pow + (lv === 5 && LV5[keyOf(s.skill)] === 'pow' ? 0.08 : 0)) * (lv === 5 ? (LV5_TUNE.knight ?? 1) : 1);
+      // (SKILLS-10: and at Level 5 the hero's own tune, `LV5_TUNE`, the Knight's 0.9; FIX-PAID 2: never under Level 4's strength)
+      const pow = Math.max(lv === 5 ? LEVEL_STEPS[3].pow : 0, (st.pow + (lv === 5 && LV5[keyOf(s.skill)] === 'pow' ? 0.08 : 0)) * (lv === 5 ? (LV5_TUNE.knight ?? 1) : 1));
       assert.ok(Math.abs(s.tune - was.tune * pow) < 1e-9, `level ${lv} strength`);
       assert.equal(s.cost, Math.round(was.cost * st.cost * 10) / 10, `level ${lv} cost`);
       assert.equal(s.cd, Math.round(was.cd * st.cd), `level ${lv} cooldown`);
@@ -253,7 +253,9 @@ test("a hero's own Level 5 tune moves only its Level 5 skills, and only its own"
   const s = kit.s1;
   assert.ok(LV5_TUNE.beastmaster < 1, 'the Beastmaster has one');
   for (const lv of [2, 3, 4]) assert.equal(levelSlot(s, lv, 'beastmaster').tune, levelSlot(s, lv).tune, `Level ${lv} is the rule's alone`);
-  assert.ok(Math.abs(levelSlot(s, 5, 'beastmaster').tune - levelSlot(s, 5).tune * LV5_TUNE.beastmaster) < 1e-9, 'Level 5 carries her tune');
+  // (FIX-PAID 2, the director's call: her tune takes back the last step's gain and no more, so Level 5 is Level 4's strength at least)
+  assert.ok(Math.abs(levelSlot(s, 5, 'beastmaster').tune - Math.max(levelSlot(s, 4).tune, levelSlot(s, 5).tune * LV5_TUNE.beastmaster)) < 1e-9, 'Level 5 carries her tune, down to Level 4 and no further');
+  assert.ok(levelSlot(s, 5, 'beastmaster').tune < levelSlot(s, 5).tune, 'and it is under the rule\'s Level 5');
   // (a hero the table does not name keeps the rule alone)
   assert.equal(LV5_TUNE.cleric, undefined);
   assert.equal(levelSlot(HERO_KITS().cleric.s1, 5, 'cleric').tune, levelSlot(HERO_KITS().cleric.s1, 5).tune);

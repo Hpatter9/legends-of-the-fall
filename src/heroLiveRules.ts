@@ -314,7 +314,7 @@ export interface LiveView {
   notes: string[];
   xp?: { into: number; need: number; share: number; text: string; fight?: number };
   /** DEPLOY-INSPECT: the view between waves, with what the hero brings to the fight: its power, its moves and its runes. */
-  deploy?: { power?: number; moves: LiveMove[]; runes: LiveRune[]; sockets?: boolean };
+  deploy?: { power?: number; moves: LiveMove[]; runes: LiveRune[]; sockets?: boolean; recycle?: number };
 }
 
 /** The numbers a tally counts. */
@@ -433,6 +433,8 @@ export interface DeployOpts extends LiveOpts {
   sockets?: boolean;
   /** RUN-TALLY: the run's tally before the wave about to be fought. */
   soFar?: RunSoFar;
+  /** FIX-FINGERS: the gold this hero recycles for, where it may be (a hero on the bench). */
+  recycle?: number;
 }
 
 /** DEPLOY-INSPECT: the panel for hero `u` on the deploy screen, the same panel as mid-fight read with no fight: no tally, no marks up or
@@ -450,7 +452,7 @@ export function deployOf(b: Battle, u: Unit, opts: DeployOpts = {}): LiveView {
     // (what a fight says, the XP it has earned so far, is left out, and the run's lives, which the hearts at the top already count: the
     // rest, a bond or a shape, stands)
     notes: v.notes.filter((n) => !/this fight|^Lives left/.test(n)),
-    deploy: { power: opts.power, moves: movesOf(b, u), runes: runesOf(opts.worn), ...(opts.sockets ? { sockets: true } : {}) },
+    deploy: { power: opts.power, moves: movesOf(b, u), runes: runesOf(opts.worn), ...(opts.sockets ? { sockets: true } : {}), ...(opts.recycle !== undefined ? { recycle: opts.recycle } : {}) },
   };
 }
 
@@ -483,7 +485,7 @@ export function liveOf(b: Battle, u: Unit, stat?: HeroStat, base?: StatNumbers, 
   if (b.bonds?.some((p) => p.a === u.id || p.b === u.id)) notes.push(bondLine(b, u));
   const xpv = opts.xp?.(u);
   const shielded = !!u.shield && u.shield.hp > 0 && u.shield.until > b.t;
-  if (xpv?.fight) notes.push(`About +${Math.round(xpv.fight)} XP from this fight so far (paid when it ends, before bonuses)`);
+  if (xpv?.fight) notes.push(`About +${Math.round(xpv.fight)} XP from this fight so far (paid when it ends)`);
   return {
     id: u.id,
     kind: u.def,

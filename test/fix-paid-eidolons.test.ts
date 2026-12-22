@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { bareBoard } from './bare';
 import { ARMIES, recordOf } from '../src/sim/armies';
 import { addUnit, atkOf, fight, hurt, playOut, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
-import { ailBoss, ailmentsOf, hasAil, resistOf, weakFor } from '../src/sim/ailments';
+import { AIL, ailBoss, ailmentsOf, hasAil, resistOf, weakFor } from '../src/sim/ailments';
 import { armEidolon, canCallEidolon, EIDOLON_IDS, EIDOLONS, struckAs, type Struck } from '../src/sim/eidolons';
-import { foeMiddle, keptAim, strikeShape, type EidolonAim, type StrikeShape } from '../src/sim/eidolonShapes';
+import { foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim, type StrikeShape } from '../src/sim/eidolonShapes';
 import { orderEidolon } from '../src/sim/orders';
 import { armyRun, startStage, type Run } from '../src/sim/run';
 import { autoDeploy, autoRound } from '../src/sim/autoplay';
@@ -781,8 +781,11 @@ test('the bound echo on the road: a rider with a time lasts half as long again i
     const cb = call(b.b, e.id, { mid: true });
     const sa = span(e.id, a.b, ca);
     const sb = span(e.id, b.b, cb);
-    // (Vaelkhar's rider is his strike: it has no time to lengthen, see the note's open questions)
-    if (!/\d+(\.\d+)?s\b/.test(e.rider)) continue;
+    // (an Eidolon whose rider's words give no time: its own test below holds what its hoard lengthens)
+    if (!/\d+(\.\d+)?s\b/.test(e.rider)) {
+      assert.ok(TIMELESS[e.id], `${e.id}'s rider gives no time: say in TIMELESS what its hoard's three lengthen, and test it`);
+      continue;
+    }
     assert.ok(sa.length > 0 && sa.length === sb.length, `${e.id}: the same foes or heroes carry it`);
     // (a save halves a time: the longest laid is the unsaved one)
     assert.ok(near(Math.max(...sb) / Math.max(...sa), 1.5, 0.01), `${e.id}: ${Math.max(...sa)} ms without, ${Math.max(...sb)} ms with the hoard`);
@@ -792,6 +795,41 @@ test('the bound echo on the road: a rider with a time lasts half as long again i
     const so = span(e.id, o.b, call(o.b, e.id, { mid: true }));
     assert.ok(near(Math.max(...so) / Math.max(...sa), 1, 0.01), `${e.id}: ${other.name} does not lengthen it`);
   }
+});
+
+/** The Eidolons whose rider's words give no time, and what "its rider lasts half as long again" lengthens for each. */
+const TIMELESS: Record<string, string> = { vaelkhar: 'the chains that pin each foe his strike leaves standing' };
+
+test("Vaelkhar's hoard, all three: his chains hold each foe left standing half as long again in a real road fight (and no other hoard's do)", (t) => {
+  plain(t);
+  const set = Object.values(SETS).find((s) => s.eidolon === 'vaelkhar')!;
+  assert.match(set.three.text, /Vaelkhar's rider lasts half as long again/);
+  /** The hold laid on each foe left standing as his strike ends, in ms from the tick it is laid on. */
+  const holds = (relics?: readonly string[]): { boss: number[]; other: number[] } => {
+    const f = realFight('road', 0, 5, 3, relics);
+    const c = call(f.b, 'vaelkhar', { mid: true });
+    // (the strike's last tick laid them, and the clock still reads that tick)
+    const laid = f.b.t;
+    const left = c.foes.filter((x) => x.alive && !x.nem);
+    const span = (x: Unit) => until(x, 'stun') - laid;
+    return { boss: left.filter((x) => ailBoss(x)).map(span), other: left.filter((x) => !ailBoss(x)).map(span) };
+
+  };
+  const without = holds();
+  const withIt = holds(set.relics);
+  assert.ok(without.boss.length > 0 && without.boss.length === withIt.boss.length, 'the mid-boss is left standing in both');
+  // (the times themselves: 1.5 s, half on a boss as every hold; times 1.5 with the hoard)
+  const boss = SHAPE.HOLD_MS * AIL.BOSS_SHARE;
+  for (const ms of without.boss) assert.ok(ms === boss || ms === boss / 2, `a boss held ${ms} ms without the hoard (${boss}, or half for a save)`);
+  for (const ms of withIt.boss) assert.ok(ms === boss * 1.5 || ms === (boss * 1.5) / 2, `a boss held ${ms} ms with it (${boss * 1.5}, or half for a save)`);
+  assert.equal(Math.max(...withIt.boss), Math.max(...without.boss) * 1.5, `${Math.max(...without.boss)} ms without, ${Math.max(...withIt.boss)} ms with the hoard`);
+  for (const ms of without.other) assert.ok(ms === SHAPE.HOLD_MS || ms === SHAPE.HOLD_MS / 2, `an elite held ${ms} ms`);
+  for (const ms of withIt.other) assert.ok(ms === SHAPE.HOLD_MS * 1.5 || ms === (SHAPE.HOLD_MS * 1.5) / 2, `an elite held ${ms} ms with the hoard`);
+  // (another Eidolon's hoard lengthens nothing of his; and his hoard does not lengthen Gorm's launch, which is no rider)
+  const other = Object.values(SETS).find((s) => s.eidolon && s.eidolon !== 'vaelkhar')!;
+  assert.deepEqual(holds(other.relics).boss, without.boss, `${other.name} does not lengthen his chains`);
+  // (with no hoard held nothing is changed: the recorded fights carry none)
+  assert.equal(realFight('road', 0, 5, 3).b.relics, undefined);
 });
 
 test("the road's offer: three Boons the run does not hold, only on the road after a mid-boss; a bound Eidolon's hoard comes more often (measured)", () => {

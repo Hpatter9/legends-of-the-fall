@@ -27,8 +27,20 @@
 .cxCard.dark .cxPort { filter: brightness(0); }
 .cxCard.dark .cxPort.cxUnknown { display: block; box-sizing: border-box; filter: none; border: 0; box-shadow: none; background: url(ui/release/codex-unknown.webp) center / 100% 100% no-repeat; }
 .cxCard.dark b { color: var(--dim); }
-.cxOverlay { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgb(var(--s0-rgb) / 0.78); }
-.cxSheet { max-height: 100%; }
+/* An entry's sheet is a standard ornate menu (`ornateMenu.ts`, FIX-UI). Its header keeps the sheet's own shape: the picture on the left,
+   the name, its line and the tally beside it, the rule under both; the crest gives its room to the picture. */
+.cxSheet .omHead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 14px 14px 8px; text-align: left; }
+.cxSheet .omCrest { display: none; }
+.cxSheet .cxWords { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cxSheet .omTitle { font-size: 21px; overflow-wrap: anywhere; }
+.cxSheet .omSub, .cxSheet .cxWords .lv { margin: 0; font: 400 12px/1.3 var(--body); color: var(--kk-muted, #c4ba9f); }
+.cxSheet .omRule { flex: none; }
+/* (the body's column: the story, the numbers, the skills and the lists, as the old sheet set them) */
+.cxEntry { display: flex; flex-direction: column; gap: 8px; }
+.cxEntry p { margin: 0; font-size: 12px; line-height: 1.3; }
+.cxEntry p i { font-style: normal; color: var(--b4); }
+.cxEntry p .ultLock { color: var(--gold); font-weight: normal; }
+.cxEntry .hint { font-size: 11px; color: #b8af9a; text-align: center; }
 .cxPic { flex: none; position: relative; width: 132px; height: 132px; overflow: hidden; background: radial-gradient(var(--s8), var(--s1)); border-radius: 10px; border: 2px solid var(--s1); }
 .cxPic canvas { position: absolute; left: 50%; bottom: 0; image-rendering: pixelated; }
 .cxLore { font-style: italic; color: var(--dim); }

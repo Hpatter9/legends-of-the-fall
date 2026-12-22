@@ -1,6 +1,6 @@
 // FILM-WIRE-2 (docs/notes/film-wire-2.md): which of the game's story films (the films that are not an Eidolon chain's) plays where, and
 // when each has had its one turn. The films are in `src/films/` by name, and the build tells the page which are in (`__FILMS__`), so a film
-// not made yet (the Golem Forge's warlord, the intro) is simply not found, and its moment goes on as before:
+// not made yet (the Golem Forge's warlord, until it landed) is simply not found, and its moment goes on as before:
 // - `<army>-warlord`: a warlord's entrance, the first time a save meets an army's last boss (not a quest battle's or a nemesis's), before
 //   the short entrance (WARLORD-FILMS 1 to 3);
 // - `army-broken-<army>`: an army's first clear, in place of its old scene, before the scene's end card (ARMY-BROKEN-FILMS);
@@ -8,7 +8,7 @@
 // - `the-long-road`: the first set-out on the Long Road, once, before the War Council (ENDING-ROAD-FILMS);
 // - `the-ending`: the first time all nine armies are beaten, once; the player's ruler's own cut (`films/ending/the-ending-<ruler>.mp4`,
 //   fetched when due, never kept offline) with the Iron Stag's (kept offline) in its place when it cannot be had (ENDING-ROAD-FILMS);
-// - `intro`: a brand-new save, after the title card's Begin, once (INTRO-FILM).
+// - `intro`: a brand-new save, after the title card's Begin, once: the legend as a shadow play (INTRO-SHADOW, `docs/notes/intro-shadow.md`).
 // They play by default, as the Eidolon films do: the Cinematics setting governs only the old painted scenes. None plays in an auto-replay
 // (`storyFilmsOn`): the ending's card at the camp covers a last clear made in Auto. Pure: no DOM; the save is handed in.
 

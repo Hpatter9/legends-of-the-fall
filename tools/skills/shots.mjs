@@ -121,7 +121,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.waitForTimeout(300);
   await page.click('.cxCard:has-text("Beastmaster")');
   await page.waitForTimeout(500);
-  await page.evaluate(() => document.querySelector('.cxSheet').scrollTo(0, 260));
+  await page.evaluate(() => document.querySelector('.cxSheet .omBody').scrollTo(0, 260));
   await page.waitForTimeout(300);
   await shot('codex-hero-tiers');
   await ctx.close();

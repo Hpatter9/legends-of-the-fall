@@ -10,7 +10,7 @@ import { loadMeta, newMeta, pickStarter, pullOnce, saveMeta, startedMeta, stoneC
 import { buyChest, canBuy, peekShopChest, SHOP, shopPrice, stockLeft } from '../src/sim/chestShop';
 import { buyWare, copiesLeft, STANDINGS, standingOf, stockOf, whyNotBuy, type Ware } from '../src/sim/stall';
 import { buyFromTrader, caravanIn, caravanStock, tradeLeft, whyNotBuyFrom } from '../src/sim/traders';
-import { altarPull, ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, CHEST_BUNDLES, OVER_CROWNS, pityIn, rankAfter, RELIC_FULL, relicFull, reliquaryOf, reliquaryShards } from '../src/sim/keptCollection';
+import { altarPull, altarSpent, altarSpentCrowns, altarSpentLine, ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, CHEST_BUNDLES, OVER_CROWNS, pityIn, rankAfter, RELIC_FULL, relicFull, reliquaryOf, reliquaryShards } from '../src/sim/keptCollection';
 import { KEPT, KEPT_IDS, RANK_MAX, RARITY_NAME, type KeptId } from '../src/sim/keptRelics';
 import { RELIC_SWAP_CROWNS } from '../src/sim/armyStars';
 import { TOME_SIZES, tomesOf } from '../src/sim/tomes';
@@ -20,7 +20,7 @@ import { closest, drawPool, giveShards, haveOf, needOf, ownedCount, pityDue, toC
 import { LUCKY_ODDS, LUCKY_RANK_SHARDS, pityAt, PULL_HEROES } from '../src/sim/unlockRules';
 import { OVERFLOW_CROWNS, SHARD_CAP } from '../src/sim/awakenRules';
 import { WHOLE_UNTIL } from '../src/sim/firstSummon';
-import { CAP_WORDS, CHEST_RELIC_WORDS, chestOdds, luckyWords, pityLine, pleaWithin, stoneOdds } from '../src/summonOdds';
+import { CAP_WORDS, CHEST_RELIC_WORDS, chestCardLine, chestOdds, luckyWords, pityLine, pleaWithin, stoneOdds } from '../src/summonOdds';
 
 const DAY = 20261221;
 const fresh = (seed: number): Meta => {
@@ -174,6 +174,39 @@ test('the odds sheet lists every prize of a shop chest, and each chance it state
   // (and the words under the tables say what the Reliquary and a full relic change)
   assert.match(CHEST_RELIC_WORDS, new RegExp(`${RELIC_SWAP_CROWNS} crowns`));
   for (const [r, c] of Object.entries(OVER_CROWNS)) assert.match(CHEST_RELIC_WORDS, new RegExp(`${RARITY_NAME[r as keyof typeof RARITY_NAME]} ${c}`));
+});
+
+test("a chest's card says the relic shards it holds (or their crowns before the Reliquary stands) and the book it may: read from 300 chests of each at every Reliquary level", () => {
+  const N = 300;
+  for (const c of SHOP) {
+    // (the Reliquary not built, then at each of its levels: a level past the last is as the last)
+    for (let level = 0; level <= 7; level++) {
+      const m = fresh(21 + level);
+      (m.castle as Record<string, number>).armoury = level;
+      const line = chestCardLine(m, c.kind);
+      assert.ok(line.length <= 44, `${c.name}: "${line}" is short enough for a card`);
+      const said = /^(\d+) (relic shards|crowns)(, perhaps a Rare skill book)?$/.exec(line);
+      assert.ok(said, `${c.name}: "${line}"`);
+      assert.equal(said[2], level > 0 ? 'relic shards' : 'crowns', `${c.name}, Reliquary ${level}: "${line}"`);
+      let books = 0;
+      for (let i = 0; i < N; i++) {
+        m.crowns = 1e9;
+        m.shop = undefined;
+        const loot = buyChest(m, c.kind, DAY)!;
+        // (every chest holds exactly the count its card gives, of the thing its card names)
+        const got = loot.items.filter((x) => x.type === (level > 0 ? 'relic' : 'crowns'));
+        assert.equal(got.length, 1, `${c.name}, Reliquary ${level}: one ${said[2]} line in its opening`);
+        assert.equal(got[0].n, Number(said[1]), `${c.name}, Reliquary ${level}: the card says ${said[1]} ${said[2]}`);
+        if (loot.items.some((x) => x.type === 'book')) books++;
+      }
+      // (the book is on the card when a chest of this kind can hold one, and only then)
+      assert.equal(!!said[3], books > 0, `${c.name}: ${books} of ${N} held a book, the card says "${line}"`);
+    }
+  }
+  // (a save from before the gates has its relics whatever its castle: the card speaks of shards)
+  const old = fresh(31);
+  old.gatesOpen = true;
+  assert.match(chestCardLine(old, SHOP[0].kind), /relic shards/);
 });
 
 // ---------------------------------------------------------------------------------------------------------------- Hester's Stall and the caravan
@@ -578,4 +611,34 @@ test('the Relic Altar: a raven a pull, two shards a pull, the rarities at the ch
   const was = JSON.stringify([none.stones, none.crowns]);
   assert.equal(altarPull(none, 10).length, 0);
   assert.equal(JSON.stringify([none.stones, none.crowns]), was);
+});
+
+test('the Relic Altar with every relic at its last rank says, before a raven goes, that a pull pays crowns and about how many (60,000 pulls)', () => {
+  // (not before: a save with relics still to rank is told nothing, and one relic short of full is not "spent")
+  assert.equal(altarSpentLine(startedMeta(93)), undefined);
+  const short = fullRelics(startedMeta(94));
+  const one = KEPT_IDS.find((id) => KEPT[id].rarity === 'legendary')!;
+  reliquaryOf(short).ranks[one] = RANK_MAX - 1;
+  assert.ok(!altarSpent(short) && altarSpentLine(short) === undefined, 'one Legendary a rank short: not yet');
+  const m = fullRelics(startedMeta(95));
+  assert.ok(altarSpent(m));
+  const line = altarSpentLine(m)!;
+  const said = Number(/about (\d+) a pull/.exec(line)?.[1]);
+  assert.ok(said > 0, line);
+  // (the card shows it: the altar's page asks for the line and lays it above its odds)
+  const src = readFileSync('src/relicAltar.ts', 'utf8');
+  assert.ok(src.indexOf('altarSpentLine(m)') > 0 && src.indexOf('altarSpentLine(m)') < src.indexOf('menuFoot('), 'the line is laid before the Pull button');
+  // (and the pulls pay it: crowns alone, nothing else in the purse moved but the ravens)
+  const N = 60_000;
+  m.stones = N;
+  const was = purse(m);
+  const got = altarPull(m, N);
+  const now = purse(m);
+  assert.equal(got.length, N);
+  assert.equal(now.relics, was.relics, 'no relic moved');
+  assert.equal(now.crowns - was.crowns, got.reduce((a, g) => a + g.crowns, 0));
+  assert.ok(got.every((g) => g.crowns === ALTAR_SHARDS * OVER_CROWNS[KEPT[g.id].rarity as keyof typeof OVER_CROWNS]), 'every pull paid its rarity\'s rate');
+  const mean = (now.crowns - was.crowns) / N;
+  assert.ok(Math.abs(mean - altarSpentCrowns()) < 2, `stated about ${altarSpentCrowns().toFixed(2)} a pull, measured ${mean.toFixed(2)}`);
+  assert.ok(Math.abs(mean - said) < 3, `the line says about ${said}, measured ${mean.toFixed(2)}`);
 });
