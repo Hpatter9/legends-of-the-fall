@@ -333,6 +333,14 @@ for (const f of FILMS) {
   copyFileSync(`src/films/${f}.mp4`, `${out}/films/${f}.mp4`);
   AUDIO_FILES.push(`films/${f}.mp4`);
 }
+// (ASKEL-SHADOW-CALL: an Eidolon's attack as a film, `src/callFilms/<id>.mp4`, played in the fight by `eidolonCall.ts`: kept offline with the rest)
+if (existsSync('src/callFilms')) {
+  mkdirSync(`${out}/films/call`, { recursive: true });
+  for (const f of readdirSync('src/callFilms').filter((f) => f.endsWith('.mp4'))) {
+    copyFileSync(`src/callFilms/${f}`, `${out}/films/call/${f}`);
+    AUDIO_FILES.push(`films/call/${f}`);
+  }
+}
 if (ENDING_CUTS.length) mkdirSync(`${out}/films/ending`, { recursive: true });
 for (const r of ENDING_CUTS) copyFileSync(`src/films/ending/the-ending-${r}.mp4`, `${out}/films/ending/the-ending-${r}.mp4`);
 // (CC0-SOUNDS: the recorded cues, cut by tools/cc0-sounds/ into src/sfx/cues/*.opus, served as sfx/cues/<name>.opus and cached with the

@@ -188,10 +188,14 @@ for shape in ([(78, 95), (130, 45), (310, 55), (340, 120), (305, 215), (145, 225
     ImageDraw.Draw(a).polygon([(x * 16 / 9, y * 16 / 9) for x, y in shape], fill=255)
 titan('gorm-figure', c, a, [(775, 250, 835, 300), (840, 250, 905, 300)])
 strip('gorm-build', 'art-source/eidolon-epic/gorm-build.png', [0, 2, 4, 6, 8, 10, 12, 14, 18, 20, 22], 4)
-c = Image.new('RGBA', (576 * 8, 768))
-for i in range(8):
-    c.paste(paper(crisp(up(src('src/art/crown-terrace/duchess-%d.webp' % i).convert('RGBA').getchannel('A'), 3), 2.4)), (i * 576, 0))
-save(c, 'goat')
+h = Image.open(os.path.join(OUT, 'gorm-build.png'))      # (the heap at rest: no stones hanging over it)
+keep = whole(h.crop((0, 0, 1024, 1024)).getchannel('A'))
+for n in ('gorm-build', 'gorm-build-light'):
+    h = Image.open(os.path.join(OUT, n + '.png'))
+    cell = h.crop((0, 0, 1024, 1024))
+    cell.putalpha(Image.composite(cell.getchannel('A'), Image.new('L', cell.size, 0), keep))
+    h.paste(cell, (0, 0))
+    save(h, n)
 save(paper(crisp(up(src('src/art/crown-terrace/hero-knight.webp').convert('RGBA').getchannel('A'), 2), 1.8)), 'knight')
 
 # ---- the cast ----
