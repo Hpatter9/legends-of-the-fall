@@ -247,6 +247,54 @@ function call(t, G, C) {
   for (let i = 0; i < 26; i++) { const q = (t * (1.5 + rnd(i)) + rnd(i + 9)) % 1, r = 60 + 950 * q, a = swing * 1.15 + 0.13 + (rnd(i + 4) - 0.5) * 0.62, x = M[0] + Math.cos(a) * r, y = M[1] + Math.sin(a) * r, z = (7 + 13 * rnd(i + 2)) * (0.5 + q), w = q * 14 + i; if (open < 1 || v > 0.5) continue; if (i % 3) ember(glow, x, y, z * 0.8, [1, 0.85, 0.5], 0.9 * (1 - q), 2.2); else { poly(mid, [[x + z * Math.cos(w), y + z * Math.sin(w)], [x + z * 0.6 * Math.cos(w + 2), y + z * 0.6 * Math.sin(w + 2)], [x + z * 0.8 * Math.cos(w + 4), y + z * 0.8 * Math.sin(w + 4)]]); mid.fill(); } }
   if (v < 0.8) breather(o); halo(glow, M[0], M[1], 150 + 60 * u, [1, 0.55, 0.18], 0.38 * open * (1 - v)); ember(glow, M[0] - 10, M[1] - 4, 52, [1, 0.8, 0.45], 0.8 * open * (1 - v), 1.6);
 }
+// ---- the long call: the same attack with all of it in (docs/notes/eidolon-calls.md). Its last two thirds of a second are the call's own, picture for picture: the board's landing is joined to them.
+
+const LONG = 100 / 24;
+/** They see it: a camp under a hill, and what gets up behind the hill. */
+function seen(t, G, C) {
+  const u = seg(t, 0.95, 1.80), Y = 880, up = io(seg(u, 0, 0.8)), cam = [360 + 4 * up * Math.sin(t * 53), 650 + 5 * up * Math.sin(t * 61), lerp(1.08, 0.98, u), 0]; camAll(cam); const E = [410, lerp(980, 640, up)];
+  Object.assign(G, { uCam: cam, uLight: E, uLightR: 520, uLightI: lerp(0.8, 1.35, up), uAmb: 0.10, uHeat: lerp(0.3, 0.6, up), uMolten: 1.1, uReach: [E[0], E[1], 1200, 0.2], uPulse: [E[0], E[1], 900 * ((t * 1.6) % 1), 0.7] }); Object.assign(C, { uLightS: E, uEmber: 0.7, uWind: [0.3, -1.2], uWarp: 0.7, uHaze: 0.35 });
+  hound(mid, { x: 268, y: lerp(2000, 1610, up), s: 0.94, nod: 0.02 - 0.05 * up, rot: 0, open: 1, ear: [-0.10 * up, 0.08 * up], lit: lerp(0.5, 1.0, up) });
+  for (const [c, y, a, sd] of [[mid, Y, 26, 4]]) { hill(c, y, a, sd, -300, 1100, 2400); block((g) => hill(g, y, a, sd, -300, 1100, 2400)); }
+  for (const [x, i] of [[150, 1], [420, 2], [610, 3]]) { const y = ridge(x, Y, 26, 4) + 6; flame(glow, x, y, 46, 120 + 20 * Math.sin(t * 17 + i), t, i, 1, 0.25 * up); halo(glow, x, y - 40, 170, FIRE, 0.35); }
+  for (let i = 0; i < 13; i++) { const sd = i * 5 + 2, x0 = 40 + i * 52 + 14 * rnd(sd), turn = 0.12 + 0.35 * rnd(sd + 1), flee = Math.max(0, u - turn - 0.12), x = x0 + (rnd(sd + 2) < 0.75 ? 1 : 0) * 260 * flee, y = ridge(x, Y, 26, 4) + 8; foe(mid, x, y, 0.72 + 0.2 * rnd(sd + 3), { sd, flip: u < turn, go: t * 15 + sd, moving: flee > 0 ? 0.85 : 0.08, up: u > turn ? 0.9 * (1 - seg(flee, 0, 0.12)) : -0.2, lean: flee > 0 ? 0.2 : -0.14 * seg(u, turn, turn + 0.1), spear: i % 3 ? 1 : 0 }); }
+}
+/** Along the flat, through the first two ranks of them. */
+function ranks(t, G, C) {
+  const u = seg(t, 1.80, 2.50), Y = 960, cam = [370 + 8 * Math.sin(t * 60), 640 + 10 * Math.sin(t * 71), lerp(1.12, 0.98, u), 0.03 * Math.sin(t * 23)], hx = lerp(-80, 270, out(u)), S = 1.32; camAll(cam);
+  Object.assign(G, { uCam: [cam[0] + 1500 * u, cam[1], cam[2], cam[3]], uLight: [hx + 120 + 1500 * u, 640], uLightR: 460, uLightI: 1.35, uAmb: 0.13, uHeat: 0.55, uMolten: 1.2, uPulse: [hx + 1500 * u, 800, 1100 * ((u * 2) % 1), 0.7] }); Object.assign(C, { uLightS: [hx + 120, 640], uEmber: 1, uWind: [-3.4, -0.4], uWarp: 1.2 });
+  mid.fillRect(-400, Y, 1700, 900); block((g) => g.fillRect(-400, Y, 1700, 900)); glow.fillStyle = 'rgba(255,120,40,.45)'; glow.fillRect(-400, Y - 1, 1700, 3);
+  for (let i = 1; i < 15; i++) flame(glow, hx - i * 46, Y + 6, 104, 330 * (1 - i / 17), t, i, 1, -0.5); run(mid, t, { x: hx, y: Y + 6 - 16 * Math.abs(Math.sin(t * 13)), s: S, rot: 0.02 * Math.sin(t * 20), lit: 1.2, fps: 16 });
+  for (let i = 0; i < 16; i++) { const sd = i * 3 + 1, w = 560 + (i < 8 ? 0 : 720) + (i % 8) * 62, x = w - 1750 * u, meet = (w - hx - 150) / 1750, h = (u - meet) * 0.70, s = 0.95 + 0.3 * rnd(sd); if (h < 0) foe(mid, x, Y + 4, s, { flip: true, up: 0.7, lean: -0.22 * seg(u, 0.1, 0.4), sd, moving: 0.2, spear: 1 }); else { const x1 = hx + 190 + h * (2600 * rnd(sd + 2) - 500), y1 = Y - 90 - (500 + 2300 * rnd(sd + 1)) * h + 1500 * h * h; burnt(x1, y1, s * (1 + 1.3 * h), 0.12 + 0.8 * seg(h, 0.12, 0.42), { sd, rot: (5 + 7 * rnd(sd)) * h, moving: 0.8, go: sd, spear: i % 2 }); ember(glow, hx + 170, Y - 130, 130, FIRE, Math.exp(-12 * h) * 0.7); } }
+}
+/** He stops. The ground takes the heat of him. */
+function stopped(t, G, C) {
+  const u = seg(t, 3.32, 3.92), Y = 900, hit = out(seg(u, 0, 0.34)), sh = 16 * Math.exp(-6 * u), cam = [360 + sh * Math.sin(t * 77), 640 + sh * Math.sin(t * 91), lerp(1.12, 1.0, out(u)), 0]; camAll(cam); const X = lerp(-560, -20, hit), P = [X + 330, Y + 6];
+  Object.assign(G, { uCam: cam, uLight: [P[0], 620], uLightR: 480, uLightI: 1.2, uAmb: 0.12, uHeat: 0.55, uMolten: 1.2, uPulse: [P[0], P[1], 1200 * out(u), 1.2] }); Object.assign(C, { uLightS: P, uEmber: 1, uWind: [2.6 * (1 - u), -0.6], uWarp: 0.9 });
+  mid.fillRect(-400, Y, 1700, 1200); block((g) => g.fillRect(-400, Y, 1700, 1200));
+  // (the floor opening in red lines from under his feet, and the light coming up through them)
+  const g = glow; g.lineCap = 'round'; for (let i = 0; i < 13; i++) { let x = P[0] - 130 + 260 * rnd(i + 2), y = Y + 8, a = lerp(0.06, PI - 0.06, (i + 0.5) / 13); const n = Math.floor(13 * out(seg(u, 0.10 + 0.05 * rnd(i), 0.85))); for (let j = 0; j < n; j++) { const l = 44 + 30 * rnd(i * 7 + j), x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l * 0.72, k = 1 - 0.05 * j; for (const [w, c] of [[17, `rgba(255,70,10,${0.30 * k})`], [6 * k + 1, `rgba(255,150,50,${0.95 * k})`], [2.2, `rgba(255,240,190,${k})`]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); } x = x1; y = y1; a += (rnd(i * 5 + j * 3) - 0.5) * 0.9; } }
+  halo(g, P[0], Y + 20, 460, FIRE, 0.5 * hit); frameOf(mid, 'askel-inhale', 18, 0, { foot: [500, 836], x: X, y: Y + 10, s: 1.75, flip: true, lit: 1.15 });
+  for (let i = 0; i < 44; i++) { const a = -PI * (0.04 + 0.5 * rnd(i)), v = 500 + 1000 * rnd(i + 4), q = u * 0.6; ember(g, P[0] + Math.cos(a) * v * q, Y + Math.sin(a) * v * q + 900 * q * q, 11, GOLD, 1.2 * (1 - u), 1.8); }
+  for (let i = 0; i < 18; i++) { const r = (12 + 26 * rnd(i)) * (1 - 0.4 * u), a = -PI * (0.05 + 0.4 * rnd(i + 7)), v = 600 + 900 * rnd(i + 1), q = u * 0.6; mid.save(); mid.translate(P[0] + Math.cos(a) * v * q, Y + Math.sin(a) * v * q + 1100 * q * q); mid.rotate(q * 12 + i); poly(mid, [[-r, -r * 0.4], [r * 0.2, -r * 0.8], [r, r * 0.1], [0, r * 0.7]]); mid.fill(); mid.restore(); }
+}
+/** The breath over the whole host of them, away to the horizon; and the window running. */
+function over(t, G, C) {
+  const u = seg(t, 6.20, 7.55), HY = 660, sw = lerp(-0.10, 1.10, sm(u)), sh = 5, cam = [360 + sh * Math.sin(t * 63), 640 + sh * Math.sin(t * 77), lerp(1.06, 0.98, u), 0]; camAll(cam); const hs = 0.70, hx = -10, hy = 890 + 7 * Math.sin(t * 40), rot = sw * 0.46, c0 = Math.cos(rot), s0 = Math.sin(rot), mx = 205 * hs, my = -422 * hs, M = [hx + mx * c0 - my * s0, hy + mx * s0 + my * c0], A = sw + 0.04;
+  Object.assign(G, { uCam: cam, uLight: [M[0] + 200, M[1] + 200 * sw], uLightR: 600, uLightI: 1.0, uAmb: 0.10, uHeat: 0.34 + 0.16 * u, uMolten: 1.1, uMelt: 1.5 * sm(seg(u, 0.1, 1)), uReach: [M[0], M[1], 1300, 0.34], uBreath: [M[0], M[1], A, 1400], uBreathB: [48 + 12 * u, 0.72, 1, 0] }); Object.assign(C, { uLightS: [M[0] + 200, M[1]], uEmber: 1, uWind: [3.4, 0.5], uWarp: 1.7, uShaft: 0.4, uHaze: 0.25 });
+  for (let r = 0; r < 8; r++) { const q = r / 7, y = lerp(HY + 26, 1300, Math.pow(q, 1.7)), s = lerp(0.16, 1.35, Math.pow(q, 1.5)), step = 66 * s + 9, n = Math.ceil(640 / step); for (let i = 0; i <= n; i++) { const sd = r * 41 + i * 3, x = 150 + i * step + 12 * s * rnd(sd) + (r % 2) * step * 0.5, a = Math.atan2(y - 90 * s - M[1], x - M[0]), h = (sw - a + 0.16) / 0.50 + 0.25 * u; const o = { sd, go: sd, moving: 0.15, up: 0.4, lean: -0.08, spear: 1 };
+      if (h < 0) foe(mid, x, y, s, { ...o, lean: 0.10 + 0.10 * Math.sin(t * 20 + sd), moving: 0.45 }); else if (h < 0.85) { const f = Math.max(0, h - 0.18); burnt(x + 240 * f * (0.4 + rnd(sd)), y - 300 * f * rnd(sd + 2), s, 1.05 * seg(h, 0.05, 0.85), { ...o, lean: 0.3, moving: 0.7, up: -0.5, rot: f * (1 + 1.5 * rnd(sd)) }); if (sd % 2) ember(glow, x + 60 + 420 * f, y - 120 * s - 260 * f, 9, GOLD, 1 - h, 1.6); } else if (sd % 4 === 0) ember(glow, x, y - 6, 16 * s + 3, FIRE, 0.7); } }
+  for (let i = 0; i < 40; i++) { const q = (t * (1.7 + rnd(i)) + rnd(i + 9)) % 1, r = 60 + 1050 * q, a = A + (rnd(i + 4) - 0.5) * 0.55; ember(glow, M[0] + Math.cos(a) * r, M[1] + Math.sin(a) * r, 5 + 9 * rnd(i + 2), [1, 0.85, 0.5], 0.9 * (1 - q), 2.2); }
+  breather({ x: hx, y: hy, s: hs, rot, gape: 0.31 + 0.03 * Math.sin(t * 52), lit: 1.4 }); halo(glow, M[0], M[1], 190, [1, 0.55, 0.18], 0.38); ember(glow, M[0] - 10, M[1] - 4, 48, [1, 0.8, 0.45], 0.8, 1.6);
+}
+function calllong(t, G, C) {
+  if (t < 0.95) return call(key(t, [[0, 0.15], [0.22, 0.36], [0.95, 0.799]], (x) => x), G, C); if (t < 1.80) { Object.assign(G, { uTexA: tex.volcano, uCell: 90, uLead: 3.6 }); return seen(t, G, C); } if (t < 2.50) { Object.assign(G, { uTexA: tex.volcano, uCell: 90, uLead: 3.6 }); return ranks(t, G, C); } if (t < 3.32) return call(0.8 + (t - 2.50), G, C); if (t < 3.92) { Object.assign(G, { uTexA: tex.volcano, uCell: 90, uLead: 3.6 }); return stopped(t, G, C); }
+  if (t < 5.42) { // the breath drawn, longer: and every fire there is leans in to him, and goes out
+    const q = key(t, [[3.92, 1.66], [5.02, 2.19], [5.42, 2.549]], (x) => x), inh = io(seg(t, 3.95, 4.95)), gone = seg(t, 4.75, 5.02); call(q, G, C); G.uTime = C.uTime = t; const Yy = 1015; if (gone < 1) for (const [x, w, h] of [[430, 44, 130], [505, 30, 96], [590, 52, 150], [672, 40, 120]]) { flame(glow, x - 26 * inh, Yy + 2, w * (1 - 0.6 * gone), (h + 110 * inh) * (1 - gone), t, x, 1, -1.5 * inh); halo(glow, x - 20 * inh, Yy - 40, 150, FIRE, 0.35 * (1 - gone)); for (let i = 0; i < 9; i++) { const k = (t * 1.5 + rnd(i + x)) % 1, X0 = lerp(x, 330, k * k), Y0 = lerp(Yy - 80, 400, k) + 60 * Math.sin(k * PI) * (rnd(i) - 0.5); ember(glow, X0, Y0, 13 * (1 - 0.6 * k), GOLD, inh * (1 - gone) * (1 - 0.5 * k), 2); } } return; }
+  if (t < 6.20) { call(lerp(2.55, 3.28, seg(t, 5.42, 6.20)), G, C); return; } if (t < 7.55) { Object.assign(G, { uTexA: tex.volcano, uCell: 90, uLead: 3.6 }); return over(t, G, C); }
+  if (t < 3.78 + LONG) return call(lerp(3.42, 3.78, seg(t, 7.55, 3.78 + LONG)), G, C);
+  const q = t - LONG; G.uTime = C.uTime = q; C.uSeed = Math.round(q * 24) % 251; call(q, G, C);
+}
 /** The short call: the breath drawn, the breath, the fire. */
 const callshort = (t, G, C) => call(key(t, [[0, 1.92], [0.42, 2.55], [1.12, 3.72], [1.6, 4.45]], (x) => x), G, C);
 
@@ -257,6 +305,7 @@ export default {
   films: {
     prologue: { total: 16.5, draw: prologue, words: [[['The Hearth Below'], 0.7, 3.0, { title: true, y: 236 }], [['Under the Rookery floor,', 'something breathes.'], 4.3, 7.9], [['He has been running', 'ever since.'], 10.9, 13.0], [['ASKEL', 'the Cinderhound'], 14.3, 16.3, { name: true, y: 1120 }]] },
 call: { total: 4.45, fadeIn: 0, fadeOut: 0, draw: call, words: [[['ASKEL', 'the Cinderhound'], 0.42, 1.45, { name: true, y: 230 }]] },
+    calllong: { total: 4.45 + LONG, fadeIn: 0, fadeOut: 0, draw: calllong, words: [[['ASKEL', 'the Cinderhound'], 0.42, 1.65, { name: true, y: 230 }]] },
     callshort: { total: 1.6, fadeIn: 0, fadeOut: 0, draw: callshort, words: [] },
     part: { total: 14.5, draw: part, words: [[['The Kennel Fires'], 0.6, 3.2, { title: true, y: 236 }], [['\u201cThe fire\u2019s kennel', 'is mine.\u201d'], 6.6, 8.6], [['An iron collar, warm', 'as a hearth-stone.'], 11.0, 13.7]] },
     binding: { total: 16.5, draw: binding, words: [[['The heart. The collar.', 'The bell.'], 0.8, 3.7], [['She rings it, once.'], 4.7, 7.4], [['BOUND', 'The Cinderhound has come home.'], 13.0, 16.2, { name: true, y: 1080, px: 84 }]] },
