@@ -4,7 +4,7 @@ The six Eidolons, the War Horn, the hoards on the Long Road and the bound echo, 
 the sim's own (an army's waves, the daily, the Long Road, an Eidolon's trial as the quest battle), set up through `armyRun`,
 `dailyRun`, `startRoad`, `startQuestBattle`, `startStage`, `autoDeploy` and `fight`, a level 30 party (knight, paladin, archer,
 warlock, cleric), the Eidolon armed and ordered as the page does (`armEidolon`, `orderEidolon`). The tests are
-`test/fix-paid-eidolons.test.ts` (29 tests, each looping over `EIDOLONS`, `SET_RELICS`, `SETS`, `CHAINS`, `QUEST_BATTLES` or
+`test/fix-paid-eidolons.test.ts` (30 tests, each looping over `EIDOLONS`, `SET_RELICS`, `SETS`, `CHAINS`, `QUEST_BATTLES` or
 `ROAD_PRIZES`; a new Eidolon without its own checks fails the first test).
 
 An Eidolon has no level, rank or upgrade: nothing about one is bought or raised. What a player pays is the chain of tasks that binds
@@ -34,7 +34,7 @@ it (or, for Vaelkhar, waystone 20 of the Long Road). So "first and last level" h
 | A hoard Boon (18) | a pick on the road | each Boon's line | taken from an offer it is held and found; in the road's fight every hero's health and attack are what the words give, to within 0.4% ("+14% attack", "+10% hp", "2% less hp" ...), and its other numbers and its rule ride on the fight (`Battle.relics`) | the Long Road (the only place they are found) | yes |
 | A hoard's two (6) | two of a hoard | "+3% attack", "+3% hp" ... | measured on the heroes with the two Boons' own numbers | the Long Road | yes |
 | A hoard's three, the horn | three of a hoard | "while X answers the War Horn, it fills 25% faster" | x1.25 for X chosen, x1 for any other; 100 goes in as 125 | every mode's settle (one line in `main.ts`) | yes |
-| A hoard's three, the rider | | "X's rider lasts half as long again" | x1.5 in a real road fight for Askel, Nivra, Aurelan, Voltara and Gorm; another hoard lengthens nothing. Vaelkhar's rider has no time, so his three lengthen nothing | the Long Road | yes for five, **no** for Vaelkhar (open 1) |
+| A hoard's three, the rider | | "X's rider lasts half as long again" | x1.5 in a real road fight for Askel, Nivra, Aurelan, Voltara and Gorm; another hoard lengthens nothing. Vaelkhar's rider is his strike and has no time: his three lengthened nothing, and now lengthen his chains' hold (round two, fix 8) | the Long Road | yes for five; **no** for Vaelkhar: fixed (code) |
 | A bound Eidolon's hoard on offer | binding | no words in the game; the notes said "twice as often" | twice the weight: the first card 1.7 times as often, among the three 1.5 times as often | the Long Road | notes fixed |
 
 ### The strike, by shape (shares of full health, 26 fights x 3 seeds x 2 moments x 6 Eidolons)
@@ -101,17 +101,19 @@ ailment.
    `docs/notes/road-boons.md` (twice the weight is 1.5 to 1.7 times as often), `docs/notes/eidolon-riders.md` (Vaelkhar's 80.3% and
    55.6%, not 78% and 54%), `docs/notes/eidolons.md` (the elite's 25 is gone).
 
+8. **Vaelkhar's hoard, all three, gave nothing for "Vaelkhar's rider lasts half as long again"** (code, round two; the owner's
+   choice B). His rider is his strike, which has no time, so the echo lengthened only the purple wisps his foes trail. It now
+   lengthens what his strike does leave: the chains that pin each foe left standing (`SHAPE.HOLD_MS`, 1.5 s, half on a boss as every
+   hold). `src/sim/eidolons.ts` `finishStrike`: his holds are laid for `riderLong(b)` times their length. Measured in a real road
+   fight (stretch 1's mid-boss, stage 5, seed 3, the level 30 party): the mid-boss held 750 ms without the hoard, 750 ms with it
+   before the fix, **1,125 ms** with it after; another Eidolon's hoard still 750 ms. Gorm's launch (his strike's, not his rider's) is
+   not lengthened, and the herald does not lengthen a hold, as before. The words are as they were. With no hoard held the multiple is 1.
+
 No recorded fight moves: `ailments-identical`, `spells-identity` and `nemesis-regression` pass.
 
 ## For the owner
 
-1. **Vaelkhar's hoard, all three: "Vaelkhar's rider lasts half as long again" gives nothing.** His rider is his strike, which has no
-   time; the echo lengthens only the purple wisps his foes trail, a look. (The horn's 25% works.)
-   - A: change his three's words to the horn's half alone ("while Vaelkhar answers the War Horn, it fills 25% faster").
-   - B: let his echo lengthen what his strike does leave, the chains that pin each foe left standing (1.5 s, 0.75 s on a boss), to
-     half as long again.
-   - Recommended: **B**. The six hoards stay alike and the words stay true; it adds 0.4 s of hold on a boss, on the Long Road only,
-     for a run holding all three of his Boons.
+1. *(Built in round two: fix 8 above. Vaelkhar's hoard, all three, now lengthens his chains.)*
 2. **"A fifth harder on elites and bosses" is 23.6% harder** than the plain share (1.2 times the 1.03 his two hits add up to), and it
    is 12% harder than Aurelan's and Gorm's best hit (x1.1) and 18% harder than Nivra's.
    - A: leave it. He is the hardest of the six on every boss measured, and "a fifth" is near enough.
@@ -131,6 +133,12 @@ No recorded fight moves: `ailments-identical`, `spells-identity` and `nemesis-re
    the Nemesis War: left alone.
 
 ## What ran, and what did not
+
+Round two: `npm test -- fix-paid-eidolons ailments-identical spells-identity nemesis-regression eidolon vaelkhar road-boons` (189
+pass; with fix 8 taken out the new test fails: "a boss held 750 ms with it (1125, or half for a save)"). Only a mid-boss was left
+standing in the fight measured, so an elite's 1.5 s to 2.25 s is held by the test's rule but was not seen.
+
+Round one:
 
 - Ran: `npm test -- fix-paid-eidolons` (29 pass; with the two code fixes and the words taken out, 7 of them fail: the three riders'
   boss words, the deeper weakening, Gorm's guard "gone at 2200, 7900 ms early", the horn's half, the duel). `npm test -- eidolon horn

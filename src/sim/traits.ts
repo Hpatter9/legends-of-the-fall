@@ -135,9 +135,9 @@ export const TRAITS: Record<string, Trait> = {
     tier(4, 'Broadside', 'Every 12 s a broadside rakes the foes', "5 seconds into each wave, and every 12 seconds after, a ghost ship's broadside rakes the three files with the most foes in their middle: each foe in them takes twice the party's might and burns."),
   ]),
   vampire: trait('vampire', 'Vampire', 'origin', 'Vm', [
-    tier(2, 'Thirst', 'Vampires drink 8% of what they deal', 'A Vampire drinks back 8% of the damage it deals.'),
-    tier(3, 'Swarm', 'A Vampire brought low bursts into bats', 'Once a wave, a Vampire brought below 30% health bursts into bats, mends 15% and comes together away from the foes.', { vampireSwarm: true }),
-    tier(4, 'Blood Thralls', 'The first two foes slain rise as your thralls', 'The first two foes slain each wave rise as blood thralls with a quarter of their health and 40% of their bite, and fight for the party until the wave ends. Bosses, nemeses, large foes and summoned ones do not rise.', { vampireSwarm: true }),
+    tier(2, 'Thirst', 'Vampires drink 4% of what they deal', 'A Vampire drinks back 4% of the damage it deals.'),
+    tier(3, 'Swarm', 'A Vampire brought low bursts into bats', 'Once a wave, a Vampire brought below 30% health bursts into bats and comes together away from the foes.', { vampireSwarm: true }),
+    tier(4, 'Blood Thralls', 'The first foe slain rises as your thrall', 'The first foe slain each wave rises as a blood thrall with a quarter of its health and 40% of its bite, and fights for the party until the wave ends. Bosses, nemeses, large foes and summoned ones do not rise.', { vampireSwarm: true }),
   ]),
   guardian: trait('guardian', 'Guardian', 'class', 'Gu', [
     tier(2, 'Challenge', 'Foes beside a Guardian must strike it', 'A foe beside a Guardian must strike a Guardian, and the Guardians take 7% less damage.'),

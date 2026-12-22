@@ -20,7 +20,7 @@ Last Rites (Chapel 3), and the two leftover Chapel readers (`tellSlots` / `slotW
 | Reliquary 1 to 7 | the same seven | "+5% attack" a level; "more relic shards at levels 2, 4 and 6" | Blow multiplier 1.05 ... 1.35, and a knight's first real blow is heavier at each level; a stash chest's bundle +1, +2, +3 shards at 2, 4, 6 (`openChest`), Hester's chests too; level 1 opens the relics; **level 5 adds a fifth bundle to Hester's Relic shelf, which no card said** | Attack A R Q, not D; shards in every stash and shop chest | Yes. Words added for the shelf bundle |
 | Mage Tower 1 to 7 | 80, 160, 280, 450, 1000, 2500, 6000 | "levels 1 to 4 fill the mana 12% faster, 5 to 7 start each fight with 1 more mana"; "opens more of your king's spells" | Mana in 2 s of a real fight: +12, 24, 36, 48% then 48%; a fight starts with 4, 4, 4, 4, 5, 6, 7; every level opens a row in every school (two spells at level 1, one at each of 2 to 7, `learnBlock`) | Mana A R Q, not D; spells everywhere | Yes; Daily note says the mana is not there and the spells are |
 | Stable 1 to 5 | 60, 120, 200, 320, 520 | "+4% move speed" a level | **Before: the step was shortened by a few ms and still ended on the same 100 ms tick. Level 1 moved 5 of 70 heroes on flat ground; 10 heroes gained nothing even at level 5.** After: every hero, every level, within 1% of its share over a walk | A R Q, not D | **No, fixed (code)** |
-| Library 1 to 5 | 60, 120, 200, 320, 520 | "6% more XP from every fight; study N% shorter, N students at once" | XP x1.06 ... x1.30 (`fightXp`); students 2, 2, 3, 3, 4 (counted by starting real studies); study in whole fights, rounded up: Common 5, 5, 5, 4, 4, 3; Uncommon 8, 8, 7, 7, 6, 5; Rare 12, 12, 11, 10, 9, 8; Legendary 20, 19, 17, 16, 14, 12 | XP in every fight, the Daily's too (the page pays it) | XP and students yes. **Study: level 1 shortens only a Legendary book**; words fixed ("up to ... (whole fights)"), rule left, see options |
+| Library 1 to 5 | 60, 120, 200, 320, 520 | "6% more XP from every fight; study N% shorter, N students at once" | XP x1.06 ... x1.30 (`fightXp`); students 2, 2, 3, 3, 4 (counted by starting real studies); study in whole fights, rounded up: Common 5, 5, 5, 4, 4, 3; Uncommon 8, 8, 7, 7, 6, 5; Rare 12, 12, 11, 10, 9, 8; Legendary 20, 19, 17, 16, 14, 12 | XP in every fight, the Daily's too (the page pays it) | XP and students yes. **Study: level 1 shortens only a Legendary book**; words fixed, and in round two the rule: to the nearest fight (Common 5, 5, 4, 4, 3, 3; Uncommon 8, 7, 7, 6, 5, 5; Rare 12, 11, 10, 9, 8, 7; Legendary 20, 18, 17, 15, 14, 12), the card "about ... (whole fights)" |
 | Reading Room (Library 2) | in the level | "Each student can queue a second book" | `queueStudy` true with it, false without | the save | Yes |
 | Archive (Library 4) | in the level | "Every boss weakness clue you find is written in full at once" | A boss with one clue found shows 3 lines with it, 1 without | codex, the fight's boss card | Yes |
 | Scriptorium (Library 5) | in the level | "Read a book to a hero of another calling, at three quarters" | `crossOk` true only with it; `CROSS_TUNE` 0.75 on the slot (read, not fought) | the save | Yes |
@@ -29,7 +29,7 @@ Last Rites (Chapel 3), and the two leftover Chapel readers (`tellSlots` / `slotW
 | Last Rites (Chapel 3) | 1000 | - | Known, not mine | - | - |
 | Watchtower 1, 2 | 120, 350 | - | Known, not mine | - | - |
 | Far Sight (Watchtower 3) | 800 | "The card after each wave names the next wave's foes" | Read only: `farSightLine` does it. It also sends every chosen army march by the army's first land (`defaultPicks`), which no card says. The Watchtower is another branch's: noted, not touched | A | Line yes; see "Noticed" |
-| Mentors' Lodge 1 to 4 | 600, 1200, 2000, 3000 | "one mentor seat a level, one for each calling" | With heroes of level 60 in all four callings, exactly 0, 1, 2, 3, 4 can retire at levels 0 to 4 | the save | Seats yes. The mentor's perk reaches army runs only: owner's call, below |
+| Mentors' Lodge 1 to 4 | 600, 1200, 2000, 3000 | "one mentor seat a level, one for each calling" | With heroes of level 60 in all four callings, exactly 0, 1, 2, 3, 4 can retire at levels 0 to 4 | the save | Seats yes. The mentor's perk reaches every run since round two |
 | Rookery | free | "Send ravens to call new heroes" | `featureOpen('summoning')` only once it stands | - | Yes |
 | Hall of Heroes | 50 | "every hero owned lends the roster its strength" | `featureOpen('heroes')`; `hall.ts` lends nothing before it | - | Yes (the Hall's own numbers are another area) |
 | Eidolon Shrine | 400 | "Where the Eidolons are bound" | `featureOpen('eidolons')`; no chain offered before it | - | Yes |
@@ -50,7 +50,8 @@ Last Rites (Chapel 3), and the two leftover Chapel readers (`tellSlots` / `slotW
 | `src/castleTab.ts` `keepPills`, `siteBenefit`; `src/castle.ts` | Pills and the build list's benefit lines written with their own numbers | Read from `bonusGold`, `heroBoost`, `manaRate`, `towerMana`, `moveRate`, `xpRate` |
 | `src/castle.ts` keep card; `src/home.ts` building card; `src/castleTab.ts` `DAILY_BARE`, `dailyNote` | "Castle bonuses · every run"; "Upgrades last for every run you start from now on." | "every run but the Daily", and a line: "The Daily is fought without the castle's bonuses." Each building's card ends with its own note (the Library's: "Its XP counts in the Daily too."; the Mage Tower's: no mana there, the spells are) |
 | `src/sim/sceneReveal.ts`, `src/quipData.ts` | Treasury: "Every run you start now begins with ..."; tip "to every run" | "..., the Daily aside, ..."; "to every run but the Daily" |
-| `src/render/castleSpots.ts` `effectText` (Library) | "study 8% shorter" at level 1 | "study up to 8% shorter (whole fights)" |
+| `src/render/castleSpots.ts` `effectText` (Library) | "study 8% shorter" at level 1 | "study up to 8% shorter (whole fights)"; round two: "study about 8% shorter (whole fights)", see below |
+| `src/sim/books.ts` `studyLength` (round two, the director's call) | whole fights, rounded up: Common 5, 5, 5, 4, 4, 3; Uncommon 8, 8, 7, 7, 6, 5; Rare 12, 12, 11, 10, 9, 8; Legendary 20, 19, 17, 16, 14, 12 at Library 0 to 5 | to the nearest fight: Common 5, 5, 4, 4, 3, 3; Uncommon 8, 7, 7, 6, 5, 5; Rare 12, 11, 10, 9, 8, 7; Legendary 20, 18, 17, 15, 14, 12. "Up to" would no longer be true (an Uncommon book at level 1 is 12.5% shorter), so the card says "about"; the test holds every book at every level to within half a fight of the share, and pins this table (`docs/notes/fix-paid-heroes.md`, round two, 3) |
 | `src/render/castleSpots.ts` `effectText`, `src/sim/castle.ts` `perLevel` (Reliquary) | The level-5 shelf bundle untold | "; a second Rare bundle on Hester's Relic shelf" from level 5; the per-level line names it |
 
 Recorded fights (`test/fixtures`): none holds a Stable or a Vigil, and none moved.
@@ -62,17 +63,11 @@ scaled to the heroes' own power, not the castle's). A: keep it, and the cards no
 `dailyScale` would then have to answer the castle too or a full castle (+42% health, +35% attack) makes it trivial, and
 `npm run daily-rate` re-run. Recommendation: A.
 
-**The Mentors' Lodge's perk reaches army runs only.** `main.ts` takes the run's snapshot of the perks (`legacySnapshot`) only when
-`run.mode.kind === 'army'`; the hero's sheet says "apprentices +2% attack" with no place named, and talents (which the rule was
-written to follow) count in every run now. The seats cost 600 to 3,000 crowns. A: take the snapshot for the road, quest battles and
-the Muster too (one condition; +2 to +8% for apprentices there, so `node tools/long-road/reach.mjs` re-run). B: leave the rule and
-add "in army runs" to `perkLine` and the Lodge's card. Recommendation: A for the road and the Muster, B's words if quest battles are
-to stay as tuned.
+**The Mentors' Lodge's perk.** Decided and built in round two: it counts in every run (`takeLegacy`; `docs/notes/fix-paid-hall.md`,
+5, with the road measured again).
 
-**The Library's study.** A book takes whole fights, rounded up, so 8% a level is lost to the rounding at the low levels (a Common
-book: 5, 5, 5, 4, 4, 3 fights). A: keep, with the words now "up to" (done). B: round to the nearest fight instead of up (Common 5,
-5, 4, 4, 3, 3; Rare 12, 11, 10, 9, 8, 7): one word in `studyLength`, study a fight shorter here and there. Recommendation: B is
-closer to the promise and costs little; I left it because it changes how fast skills are learnt.
+**The Library's study.** Decided and built in round two (option B, the rule; the table above): study is to the nearest whole fight,
+and the card says "about".
 
 **Paying to finish a build early.** It is not in the game: the longest level is a day and there is no way to shorten it. A: leave
 it. B: add "Finish now" for stones, priced by the time left (and then this file's tests should hold its price, its one charge and
@@ -83,10 +78,11 @@ its reload). Recommendation: A unless the day-long levels are felt as a wall; it
 - **Far Sight (Watchtower 3)** makes `defaultPicks` take "the first road", so every army march a player starts is fought on the
   army's first land, where without it the land is drawn by the run's seed from the army's lands. No card says so, and nothing lets
   the player choose. It belongs with the Watchtower's other two levels.
-- **The hero's live stats** (`main.ts` `xpOf`) show "this fight's XP" by `fightXp(this.b)` with no rate, so with a Library, or on a
-  harder tier, the number shown mid-fight is lower than what is paid at the end.
-- **Other things that quicken a step** (a rune's or relic's move speed, haste) divide the same ms and meet the same tick, so small
-  ones are lost the way the Stable's were. Only the Stable is paid for in the castle; the rest is the runes' and Boons' area.
+- **The hero's live stats** showed "this fight's XP" with no rate. Built in round two: the panel and the settle ask one sum
+  (`src/sim/fightPay.ts`; `docs/notes/fix-paid-hall.md`, 6).
+- **Other things that quicken a step** are lost to the tick as the Stable's levels were. Counted in round two, source by source, and
+  the Stable's evening-out built for all of them behind `MOVE_EVEN`, which is off (the recorded fights move with it on):
+  `docs/notes/fix-paid-moves.md`.
 - The old spellbook's "school marks" (`spellRanks.ts`: one a Mage Tower level) are read only by a view nothing shows; no card
   promises them now.
 
@@ -107,5 +103,5 @@ Did not run:
   not looked at on the three phone sizes. The auto replay's Vigil is two lines in `main.ts`, read and type-checked, not played.
 - The Muster and a duel were not measured: the Nemesis War is off. By reading, the Muster starts through `newRun(seed, party,
   m.castle, ...)` and a duel through `startStage(run)`, so both take the castle as an army run does.
-- The Library's XP is multiplied in by the page (`main.ts`, `xpRate(this.meta.castle)`), which no test can import; the test holds
-  `fightXp` at the rate, and the line that passes it was read.
+- The Library's XP was multiplied in by the page in round one (`main.ts`), which no test can import. Since round two the sum is the
+  sim's (`paidXp`), and `test/fix-paid-hall.test.ts` holds a full Library's rate in the XP really paid in every kind of run.

@@ -4,6 +4,7 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { answersSure } from './sureRules';
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
 import signpostUrl from './art/castle/signpost.png';
@@ -22,6 +23,7 @@ import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } fro
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
 import { dailyNote, siteBenefit } from './castleTab';
+import { settleClockBack } from './sim/clockBack';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -334,7 +336,12 @@ export class Home {
   /** The builders' second: raise what is done (saved, with its build in the courtyard), else tick the countdowns on the page. */
   private tickWorks(): void {
     const m = this.meta;
+    // (FIX-LATE-GAME: the day has turned with the page open: what it shows of the day is drawn again, the Daily's mark, the board's
+    // papers, the stall's news; not under an open card, which the next second sees to)
+    if (this.isOpen && !this.cardOpen && this.dayShown && this.dayShown !== todayKey()) this.refresh();
     if (!m.works) return;
+    // (FIX-LATE-GAME: the clock set back never holds the builders longer than the build's own length)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     const raised = settleWorks(m, Date.now());
     if (raised) {
       saveMeta(m);
@@ -776,9 +783,15 @@ export class Home {
   }
 
   /** Redraw the page that is showing (after crowns or unlocks change elsewhere). */
+  /** FIX-LATE-GAME: the day (yyyymmdd) the page was last drawn on, so a day's turn with the page open is seen (`tickWorks`). */
+  private dayShown = 0;
+
   refresh(): void {
     if (!this.isOpen) return;
     const m = this.meta;
+    this.dayShown = todayKey();
+    // (FIX-LATE-GAME: a wait written while the device's clock was ahead is brought back to its own length, `clockBack.ts`)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     // (a build that finished while the game was away stands now)
     const raised = settleWorks(m, Date.now());
     if (raised) {
@@ -1511,9 +1524,12 @@ export class Home {
         back.addEventListener('click', () => {
           if (back.dataset.sure !== '1') {
             back.dataset.sure = '1';
+            back.dataset.at = String(performance.now());
             back.textContent = 'Sure? Seat shut 7 days';
             return;
           }
+          // (FIX-FINGERS: a finger's bounce is no answer)
+          if (!answersSure(Number(back.dataset.at), performance.now())) return;
           if (recall(m, c, Date.now())) {
             saveMeta(m);
             this.refresh();

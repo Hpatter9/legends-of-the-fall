@@ -131,9 +131,11 @@ test('the origins\' rules say the perks\' own numbers', () => {
   // Vampire
   has(tier('vampire', 0).rule, pct(PERK.THIRST), 'Thirst');
   has(tier('vampire', 0).text, pct(PERK.THIRST), 'Thirst');
-  assert.equal(PERK.THRALLS, 2, 'Blood Thralls: the first two');
-  has(tier('vampire', 2).rule, `${frac(PERK.THRALL_HP)} of their health`, 'Blood Thralls');
-  has(tier('vampire', 2).rule, `${pct(PERK.THRALL_ATK)} of their bite`, 'Blood Thralls');
+  assert.doesNotMatch(tier('vampire', 1).rule, /mend/, 'Swarm: it slips away and mends nothing');
+  assert.equal(PERK.THRALLS, 1, 'Blood Thralls: the first');
+  has(tier('vampire', 2).rule, 'The first foe slain each wave rises as a blood thrall', 'Blood Thralls');
+  has(tier('vampire', 2).rule, `${frac(PERK.THRALL_HP)} of its health`, 'Blood Thralls');
+  has(tier('vampire', 2).rule, `${pct(PERK.THRALL_ATK)} of its bite`, 'Blood Thralls');
 });
 
 test('the classes\' rules say the perks\' own numbers', () => {

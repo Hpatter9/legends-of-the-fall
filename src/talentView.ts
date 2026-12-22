@@ -6,10 +6,11 @@
 // at 2x, never smoothed), one for each kind of effect (`sim/talentGlyph.ts`). Over the tree, "Auto" (TALENT-AUTO) shows the nodes
 // `sim/talentAuto.ts` would learn for the free points, in order, in the same box, and learns them on Confirm.
 
+import { answersSure } from './sureRules';
 import { saveMeta, type Meta } from './sim/meta';
 import { KITS } from './sim/abilities';
 import {
-  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
+  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, treePaid, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
   whyNot, type TalentNode,
 } from './sim/talents';
 import { TALENT_ICONS } from './talentArt';
@@ -92,6 +93,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   };
   let sel: string | undefined;
   let confirming = false;
+  let askedAt = 0;
   /** The node just learned: its tile plays a short one-shot pop (no flashing). */
   let popped: string | undefined;
 
@@ -257,6 +259,8 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     // shards, respec
     const bar = el('div', 'tBar');
     const bought = boughtOf(meta, kind);
+    // (FIX-PAID 2: the oaths' button is shut once the hero's points pay for its whole tree, and the line under it says so in the place of
+    // the rank's reassurance, so the bar is no taller)
     const buy = button(`Oaths: ${SHARD_POINT_COST} for a point`, canBuyPoint(meta, kind) ? 'primary' : '');
     buy.disabled = !canBuyPoint(meta, kind);
     buy.addEventListener('click', () => {
@@ -270,16 +274,19 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     re.addEventListener('click', () => {
       if (!confirming) {
         confirming = true;
+        askedAt = performance.now();
         view();
         return;
       }
+      // (FIX-FINGERS: a finger's bounce is no answer)
+      if (!answersSure(askedAt, performance.now())) return;
       respec(meta, kind);
       confirming = false;
       commit();
       view();
     });
     bar.append(buy, re);
-    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${count(meta.crowns, 'crown')}.`));
+    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. ${treePaid(meta, kind) ? 'Every talent is paid for: no more to buy.' : 'Spending oaths never lowers a rank.'} You have ${count(meta.crowns, 'crown')}.`));
     const back = button('‹ Back');
     back.addEventListener('click', () => {
       confirming = false;
