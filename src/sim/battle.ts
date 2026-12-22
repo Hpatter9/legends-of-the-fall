@@ -13,12 +13,12 @@ import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type M
 
 import { tickHazards } from './hazards';
 import { layFieldHazards, rooted, tipBrazier, totemStep, trapScore, trapSecond, trapStep, trapsTick } from './fieldTraps';
-import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
+import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, FLY_JUMP, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
 import { cloneBoard } from './chain';
 import { weatherOf } from './weather';
 import type { LayoutId } from './layouts';
 import { twistBoard, type TwistFx } from './twists';
-import { firstStep, walkFrom } from './path';
+import { firstStep, walkFrom, type Walk } from './path';
 import { mixSeed, Rng } from './rng';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
@@ -1524,6 +1524,17 @@ const PERCH_SHOOTER = 1.6;
 const PERCH_MELEE = 1.2;
 /** The most extra walking a fighter does, past the nearest tile it could strike from, for the sake of better footing. */
 const PERCH_DETOUR = 4;
+/** The walks open to a fighter: its own, and for a winged one set down over ground nobody stands on (lava, the rocks and trees beside the
+ *  road) with no step to take from there, those of its wings, back in. FIX-LATE-GAME: a demon is spared lava and falls (`flies`) but walks
+ *  with an ordinary jump, so a knock-back (`toolkit/move.ts`) could leave it out there, where no blade could reach it: the fight stood
+ *  still to the end of its time, ten minutes, and was lost with the party in good health. */
+function walksOf(b: Battle, me: Unit, blocked: ReadonlySet<number>): Walk {
+  const def = defOf(me);
+  // (no step at all, were every other fighter away: one hemmed in for a moment waits, as ever)
+  const stuck = !!def.flies && def.jump < FLY_JUMP && !standable(tileOf(b, me)) && !walkFrom(b.board, me, def.jump, new Set(), me.side).cost.some((c) => c > 0 && c < Infinity);
+  return walkFrom(b.board, me, stuck ? FLY_JUMP : def.jump, blocked, me.side);
+}
+
 /** The most further a fighter walks (cost) to strike the foe nearest it as the crow flies, past the foe it could strike soonest
  *  (BATTLE-FEEL, docs/notes/battle-feel.md): a foe further than that by walking is passed over for one nearer by walking. */
 export const FAR_WALK = 4;
@@ -1758,7 +1769,7 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   if (danger) for (const i of danger) blocked.add(i);
   // (a duel's two keep to its ring, phase 4)
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   const wound = 1 - me.hp / me.maxHp;
   // a badly hurt fighter with nobody to strike makes for a shrine close by
   if (wound > 0.4 && b.groundFx) {
@@ -1810,7 +1821,7 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   }
   // nobody can be got at from here: close in on the nearest anyway, round the others if the way is free
   const near = byDistance[0];
-  const open = walkFrom(b.board, me, def.jump, new Set(), me.side);
+  const open = walksOf(b, me, new Set());
   const next = firstStep(open, near.v * b.board.w + near.u);
   if (next !== null && !blocked.has(next)) return stepTo(b, me, next, out);
   // (BATTLE-FEEL round 2: a melee hero with a still shooter or caster of its own in the way, in a gap in a wall say, changes places with it)
@@ -1962,11 +1973,10 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
 /** A feared fighter's step: a free tile next to it, further from the foes (none: it cowers where it is). */
 function flee(b: Battle, me: Unit, out: BattleEvent[]): void {
   me.step = undefined;
-  const def = defOf(me);
   const blocked = new Set<number>();
   for (const x of b.units) if (x.alive && x !== me) blocked.add(x.v * b.board.w + x.u);
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   const steps: { i: number; u: number; v: number }[] = [];
   for (let i = 0; i < walk.cost.length; i++) {
     const t = b.board.tiles[i];
@@ -1999,11 +2009,10 @@ function runOff(b: Battle, me: Unit, out: BattleEvent[]): void {
     out.push({ kind: 'fade', to: me.id });
     return;
   }
-  const def = defOf(me);
   const blocked = new Set<number>();
   for (const x of b.units) if (x.alive && x !== me) blocked.add(x.v * b.board.w + x.u);
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   let goal = -1;
   // (row 0's tiles are the first `w` of the board)
   for (let i = 0; i < b.board.w; i++) {

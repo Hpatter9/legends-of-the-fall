@@ -93,6 +93,8 @@
 // (FIX-RULES, docs/notes/fix-rules.md, re-recorded from the tests' own output every scenario with the Gorgon, the Falconer or the Shambler in it:
 // the Gorgon's base health went from 205 to 226, the Falconer's from 174 to 168 and the Shambler's ultimate fills at 0.97 for 1.04, to keep
 // the roster within its band once the Yokai's slip and a weakening's end were put right. Every scenario passed before those three numbers moved.)
+// (FIX-LATE-GAME, the owner's yes, docs/notes/fix-late-game.md, re-recorded from the tests' own output the eleven scenarios with a demon in them left out over
+// ground nobody stands on: it flies back in (`walksOf`), where it stood still to the end of the fight. Every other scenario keeps its hash.)
 import { ARCANA_SHARE } from '../src/sim/abilities';
 import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';
