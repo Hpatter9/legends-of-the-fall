@@ -15,7 +15,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   /* ------------------------------------------------------------ The Drowned Bell (Mother Teal) */
   {
     id: 'bellRinging',
-    title: 'The Drowned Bell, I: Ringing Under the Water',
+    title: 'The Drowned Bell, I: Ringing Underwater',
     giver: 'teal',
     slot: 'campaign',
     stars: 2,
@@ -48,7 +48,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'bellCaptain',
-    title: 'The Drowned Bell, III: The Captain on the Jetty',
+    title: 'The Drowned Bell, III: The Jetty Captain',
     giver: 'teal',
     slot: 'campaign',
     after: 'bellRingers',
@@ -117,7 +117,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'folly2Bones',
-    title: "The Cartographer's Folly, II: The Edge of the Graveyard",
+    title: "The Cartographer's Folly, II: Edge of the Graves",
     giver: 'pim',
     slot: 'campaign',
     after: 'folly1Orc',
@@ -151,7 +151,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'folly4Grove',
-    title: "The Cartographer's Folly, IV: The Grove That Moves",
+    title: "The Cartographer's Folly, IV: The Walking Grove",
     giver: 'pim',
     slot: 'campaign',
     after: 'folly3Wolves',
@@ -168,7 +168,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'folly5Maze',
-    title: "The Cartographer's Folly, V: The Maze, Mapped Backwards",
+    title: "The Cartographer's Folly, V: The Maze, Backwards",
     giver: 'pim',
     slot: 'campaign',
     after: 'folly4Grove',
@@ -290,14 +290,14 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'keysThirteenth',
-    title: 'The Thirteen Keys, VI: The Thirteenth Door',
+    title: 'The Thirteen Keys, VI: Door Thirteen',
     giver: 'gaoler',
     slot: 'campaign',
     after: 'keysLast',
     stars: 4,
     length: 'campaign',
     needs: { kind: 'army', army: 'labyrinth' },
-    text: 'Win the quest battle The Thirteenth Door (Kwame must fight)',
+    text: 'Win the quest battle Door Thirteen (Kwame must fight)',
     offer: ['The thirteenth cell holds a prisoner who has done nothing worse than know too much. Fetch her out, and keep her on her feet the whole length of the stair. The warden will not like it.'],
     going: 'The key is in the lock. I have not turned it. Come when you are ready.',
     done: ['She walked out into daylight and blinked at it like a cat. She will not say who she is; she says to ask in a year. I have thirteen keys now and not one lock left.'],
@@ -411,7 +411,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'glassRoot',
-    title: 'The Glass Orchard, II: Roots in the Satyr Ground',
+    title: 'The Glass Orchard, II: Roots in Satyr Ground',
     giver: 'sorrel',
     slot: 'campaign',
     after: 'glassSeed',
@@ -428,7 +428,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'glassLord',
-    title: 'The Glass Orchard, III: A Fruit From a Forest Lord',
+    title: "The Glass Orchard, III: Forest Lord's Fruit",
     giver: 'sorrel',
     slot: 'campaign',
     after: 'glassRoot',
@@ -462,7 +462,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'glassBloom',
-    title: 'The Glass Orchard, V: The Orchard in Bloom',
+    title: 'The Glass Orchard, V: Orchard in Bloom',
     giver: 'sorrel',
     slot: 'campaign',
     after: 'glassHarvest',
@@ -565,7 +565,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'choirFurnace',
-    title: 'The Iron Choir, VI: Before the Furnace Goes Out',
+    title: 'The Iron Choir, VI: Before It Cools',
     giver: 'smith',
     slot: 'campaign',
     after: 'choirCoda',

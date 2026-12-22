@@ -6,6 +6,7 @@
 import * as esbuild from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { losslessWebp } from './tools/play-size/webpLossless.mjs';
 import { listFaults } from './tools/fix-first-hour/list.mjs';
@@ -496,83 +497,25 @@ writeFileSync(
 // fetches the new files fresh (past the browser's own cache), takes over and clears the old version's cache; the start after that is the
 // new version, and plays offline. Anything not part of a version is network first, the cache when offline, as before. Written once
 // game.js is built, when the pictures it left as files are known: `artFiles` above)
-const writeServiceWorker = () => writeFileSync(
-  `${out}/sw.js`,
-  `const CACHE = 'legends-${version}';
-const FILES = ['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}];
-const OWN = new Set(FILES.map((f) => new URL(f, self.registration.scope).href));
-// (IPHONE-MEMORY: a browser tab that is not installed keeps only the shell up front, and the rest as the game fetches it, up to RUNTIME_CAP
-// files; the whole game is kept for offline play once the page has said it is installed (opened from the Home Screen, or an installed
-// app), which is remembered by the MARK cache, so every later version is kept whole at its install. A Safari tab asked to store 350 MB on
-// a first visit risked the site's data, the save with it, being cleared for space)
-const MARK = 'legends-installed';
-const SHELL = ['.', 'index.html', 'game.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}];
-const RUNTIME_CAP = 1500;
-const fresh = (f) => new Request(f, { cache: 'reload' });
-/** Every file of the version not yet in its cache, fetched in batches (a failed batch is left to be fetched as it is used). */
-const keepAll = async () => {
-  const c = await caches.open(CACHE);
-  const missing = [];
-  for (const f of FILES) if (!(await c.match(f, { ignoreSearch: true }))) missing.push(f);
-  for (let i = 0; i < missing.length; i += 40) await c.addAll(missing.slice(i, i + 40).map(fresh)).catch(() => {});
+// (QUICK-UPDATES, docs/notes/quick-updates.md: the worker is `src/serviceWorker.js`, written out here with the version's name, its
+// files and each file's content hash (the first eight bytes of its SHA-256) filled in: an update fetches only the files whose hash the
+// phone does not hold. Written as game.js is built, and again once the build has ended, when every file's last bytes are on the disk)
+const hashOfFile = (f) => createHash('sha256').update(readFileSync(`${out}/${f === '.' ? 'index.html' : f}`)).digest('hex').slice(0, 16);
+const writeServiceWorker = () => {
+  // (a list with no file in it leaves a gap in the line: dropped)
+  const FILES = [...new Set(eval(`['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}]`).filter(Boolean))];
+  const SHELL = eval(`['.', 'index.html', 'game.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}]`);
+  const hashes = FILES.map((f) => (existsSync(`${out}/${f === '.' ? 'index.html' : f}`) ? hashOfFile(f) : '0'.repeat(16))).join('');
+  const quoted = (list) => `[${list.map((f) => `'${f}'`).join(', ')}]`;
+  writeFileSync(
+    `${out}/sw.js`,
+    readFileSync('src/serviceWorker.js', 'utf8')
+      .replace("'__VERSION__'", JSON.stringify(`legends-${version}`))
+      .replace('__FILES__', () => quoted(FILES))
+      .replace("'__HASHES__'", () => `'${hashes}'`)
+      .replace('__SHELL__', () => quoted(SHELL)),
+  );
 };
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.has(MARK).then((installed) => caches.open(CACHE).then((c) => c.addAll((installed ? FILES : SHELL).map(fresh)))));
-  self.skipWaiting();
-});
-// (FIX-FIRST-HOUR: a new version's worker takes over while the page of the version before is still on show, often mid-run (the browser
-// finds the new sw.js as that page starts). That page has not fetched all it will need: the next land's floor, a foe's sheet, a film; and
-// those were only in its own version's cache, which this worker used to delete as it took over, so a picture renamed by the new version
-// was gone for the rest of the session. The caches of versions before are now kept while a page from before may still be on show: they
-// go once a page has been opened under this worker and is the only one (tidy, a few seconds after a page is opened), or at once when
-// no page is open at all)
-const old = () => caches.keys().then((ks) => ks.filter((k) => k !== CACHE && k !== MARK));
-const drop = () => old().then((ks) => Promise.all(ks.map((k) => caches.delete(k))));
-const pages = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-// (and never while there is no connection: a browser tab that is not installed has only the shell of the new version, and what it kept of
-// the version before is all it can play from until it is online again)
-const tidy = () => new Promise((ok) => setTimeout(ok, 5000)).then(pages).then((ps) => (ps.length <= 1 && self.navigator.onLine !== false ? drop() : undefined)).catch(() => {});
-self.addEventListener('activate', (e) => { e.waitUntil(pages().then((ps) => (ps.length ? undefined : drop()))); self.clients.claim(); });
-self.addEventListener('message', (e) => {
-  if (e.data?.kind !== 'installed') return;
-  e.waitUntil(caches.open(MARK).then(keepAll));
-});
-/** In a tab not installed, the runtime cache is held to RUNTIME_CAP files, the oldest put in given up first (looked at every 50 puts). */
-let puts = 0;
-const trim = async () => {
-  if (++puts % 50 || (await caches.has(MARK))) return;
-  const c = await caches.open(CACHE);
-  const keys = await c.keys();
-  const shell = new Set(SHELL.map((f) => new URL(f, self.registration.scope).href));
-  const spare = keys.filter((k) => !shell.has(bare(k.url)));
-  for (const k of spare.slice(0, Math.max(0, keys.length - RUNTIME_CAP))) await c.delete(k);
-};
-// (a page asked for with ?seed= or ?band= is the same page)
-const fromCache = (req) => caches.match(req, { ignoreSearch: true });
-const bare = (url) => { const u = new URL(url); u.search = ''; return u.href; };
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
-  if (e.request.mode === 'navigate') e.waitUntil(old().then((ks) => (ks.length ? tidy() : undefined)));
-  if (e.request.mode === 'navigate' || OWN.has(bare(e.request.url))) {
-    // (this version's own file: its copy in this version's cache; a copy missing (the phone cleared it) is fetched and kept)
-    e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => {
-      if (r.ok && r.type === 'basic' && !e.request.headers.has('range')) c.put(bare(e.request.url), r.clone()).then(trim).catch(() => {});
-      return r;
-    }).catch(() => fromCache(e.request)))));
-    return;
-  }
-  // (anything else: network first, but a connection that hangs, like a plane's, gives up after a few seconds and the saved copy is used)
-  // (FIX-FIRST-HOUR: a file the server no longer has, a picture of the version before asked for by its page still on show, is answered
-  // from that version's kept cache; with no copy, the server's own answer stands)
-  const net = fetch(e.request).then((r) => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)).then(trim).catch(() => {}); }
-    return r.ok ? r : fromCache(e.request).then((hit) => hit || r);
-  });
-  const slow = new Promise((ok) => setTimeout(ok, 4000)).then(fromCache);
-  e.respondWith(Promise.race([net.catch(() => fromCache(e.request)), slow.then((r) => r || net)]).then((r) => r || fromCache(e.request)));
-});
-`,
-);
 
 if (serve) {
   const ctx = await esbuild.context(options);
@@ -581,6 +524,7 @@ if (serve) {
   console.log(`Serving ${out} at http://localhost:${port}`);
 } else {
   await esbuild.build(options);
+  writeServiceWorker();
   // (FIX-FIRST-HOUR: the build holds its own list to what it wrote: a file put in the folder for the page and left out of the service
   //  worker's FILES would break the game offline the day the page asked for it, and a listed file not written fails the worker's whole
   //  install. `tools/fix-first-hour/list.mjs` says which files are never kept, and why)

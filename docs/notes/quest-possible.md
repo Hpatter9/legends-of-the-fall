@@ -118,22 +118,22 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `smokeTheBees` Smoke Out the Bees | gwen | Cast Meteor, Meteor Shower or Poison Cloud 40 times, and fell 120 foes of the Beast Packs | ok |  |
 | `longTable` The Long Table | gwen | Set off the Holy Order's combo 3 times in one run on Hard or harder, no hero falling | ok |  |
 | `gwensLedger` Gwen's Ledger | gwen | Clear armies on Hard 3 times, the whole party never falling in any, within 7 days | ok |  |
-| `twosCompany` Two's Company, Three's a Siege | gwen | Beat the Boar King with two heroes or fewer, no ultimate fired | ok |  |
+| `twosCompany` Three's a Siege | gwen | Beat the Boar King with two heroes or fewer, no ultimate fired | ok |  |
 | `bardsWager` The Bard's Wager | gwen | Fire 30 ultimates in fights where the king casts no spell, within 7 days | ok |  |
-| `theLastLight` The Last Light in the Window | gwen | Win 3 boss waves on Elite or harder, no hero falling | ok |  |
+| `theLastLight` A Light in the Window | gwen | Win 3 boss waves on Elite or harder, no hero falling | ok |  |
 | `lostSirPounce` LOST: Sir Pounce | notice | Win 4 waves of the Beast Packs with a Beast or Wild hero on the field | ok |  |
-| `foundWrongCat` FOUND: One Cat (Wrong Cat) | notice | Win 10 waves in which the king casts only healing spells (Heal, Renewal, Cleanse, Resurrect) | ok |  |
+| `foundWrongCat` FOUND: The Wrong Cat | notice | Win 10 waves in which the king casts only healing spells (Heal, Renewal, Cleanse, Resurrect) | ok |  |
 | `wantedChieftain` WANTED: The Orc Chieftain | notice | Beat the Orc Chieftain 3 times, each in under 45 seconds, within 5 days | ok |  |
-| `apprenticeWanted` Apprentice Wanted, Must Enjoy Fire | notice | Your Caster, Mystic or Arcanist heroes deal 60,000 damage, across fights | ok |  |
+| `apprenticeWanted` Apprentice, Must Enjoy Fire | notice | Your Caster, Mystic or Arcanist heroes deal 60,000 damage, across fights | ok |  |
 | `choirAuditions` Choir Auditions | notice | A Holy, Warden or Support hero is the MVP of 8 wins | ok |  |
 | `knifeInTheBoard` A Knife in the Board | notice | A Blade hero is the MVP of 8 wins on Hard or harder, with only Blades on the field and no spell cast, within 7 days | ok |  |
 | `backRent` Back Rent, the Labyrinth | notice | Beat the Gorgon Queen or the Minotaur Champion twice on Hard or harder, no hero falling | ok |  |
 | `missingTaxman` Missing: The Tax Collector | notice | Beat 3 bosses of the Ogre Clans | ok |  |
-| `lostSpectacles` Lost: Spectacles, Wave Twelve | notice | Win wave 12 or later of the Labyrinth 10 times | ok |  |
+| `lostSpectacles` Lost: Spectacles, Wave 12 | notice | Win wave 12 or later of the Labyrinth 10 times | ok |  |
 | `scarecrowNeeded` Scarecrow Needed | notice | Win 8 waves with two heroes or fewer on the field | ok |  |
 | `freshBread` Fresh Bread for the Front | pedlar | Clear a daily challenge | ok |  |
-| `pedlarsPans` Guaranteed Orc-Proof Pans | pedlar | Fell 200 foes of the Orc Warband, in any mode | ok |  |
-| `clockworkSnuffbox` The Clockwork Snuffbox | pedlar | The king casts 40 spells in army fights on Hard or harder | ok |  |
+| `pedlarsPans` Orc-Proof Pans | pedlar | Fell 200 foes of the Orc Warband, in any mode | ok |  |
+| `clockworkSnuffbox` Clockwork Snuffbox | pedlar | The king casts 40 spells in army fights on Hard or harder | ok |  |
 | `bulkDiscount` Bulk Discount | pedlar | Clear the day's challenge, 4 days running | ok |  |
 | `loadedDice` Loaded Dice | pedlar | A Trickster hero is the MVP of 8 wins | ok |  |
 | `pilgrimsRoad` The Pilgrim's Road | pilgrim | Win 10 waves of the Wildwood with a healer on the field | ok |  |
@@ -179,15 +179,15 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `warlordsMap` The Warlord's Map | spoils | Win wave 8 or later of the Undead Legion 3 times, with four heroes or fewer | ok |  |
 | `chieftainsTally` The Chieftain's Tally Stick | spoils | Clear the Orc Warband twice on Hard or harder | ok |  |
 | `lichsLetter` The Lich King's Letter | spoils | The king casts Resurrect 12 times in Hard or harder army runs | ok |  |
-| `gorgonsMirror` The Gorgon's Hand Mirror | spoils | Beat the Gorgon Queen 3 times with two heroes or fewer on the field | ok |  |
+| `gorgonsMirror` The Gorgon's Mirror | spoils | Beat the Gorgon Queen 3 times with two heroes or fewer on the field | ok |  |
 | `oniMask` The Oni King's Mask | spoils | Win 6 waves on Hard or harder with only Yokai heroes on the field | ok |  |
 | `forgeCore` A Forge Core, Still Warm | spoils | Your heroes deal 600,000 damage in Elite or harder army runs, within 7 days | ok |  |
 | `demonsContract` The Demon Lord's Contract | spoils | Fell 300 foes of the Infernal Host, in any mode | ok |  |
 | `duchessHatEmergency` Duchess's Hat Emergency | duchess | Beat the Orc Warlord 3 times | ok |  |
-| `duchessSecondHat` The Second Hat Emergency | duchess | Beat the Oni King twice, no hero falling | ok |  |
+| `duchessSecondHat` Second Hat Emergency | duchess | Beat the Oni King twice, no hero falling | ok |  |
 | `duchessMenu` The Specials | duchess | Clear the daily challenge 4 days running | ok |  |
-| `duchessFriend` Duchess Wants a Friend | duchess | The king casts Call the Wolves 15 times | ok |  |
-| `repGlasses` The Glasses Need Washing | repeat | Win 5 waves, in any mode | ok |  |
+| `duchessFriend` A Friend for Duchess | duchess | The king casts Call the Wolves 15 times | ok |  |
+| `repGlasses` Glasses Need Washing | repeat | Win 5 waves, in any mode | ok |  |
 | `repRats` The Dog's Nerves | repeat | Fell 30 foes, in any mode | ok |  |
 | `repQuietNight` A Quiet Night | repeat | Win a wave with no hero falling | ok |  |
 | `repKitchenFire` Kitchen Fire | repeat | The king casts 4 spells | ok |  |
@@ -202,7 +202,7 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `repBountyInfernal` Bounty: Hellfire Insurance | repeat | Fell 40 foes of the Infernal Host | ok |  |
 | `repBountyParade` Bounty: Lanterns Out | repeat | Win 3 waves of the Yokai Night Parade | ok |  |
 | `repPedlarSamples` Free Samples | repeat | The king casts 6 spells | ok |  |
-| `repPedlarWhetstone` Sharpening, While You Wait | repeat | Your heroes deal 20,000 damage | ok |  |
+| `repPedlarWhetstone` Blades While You Wait | repeat | Your heroes deal 20,000 damage | ok |  |
 | `repPilgrimAlms` Alms for the Shrine | repeat | Your heroes heal 8,000 | ok |  |
 | `repPilgrimPrayers` Evening Prayers | repeat | Win 2 waves with the king casting no spells | ok |  |
 | `repPilgrimCandle` A Candle at the Shrine | repeat | Clear a daily challenge | ok |  |
@@ -236,7 +236,7 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `talePawnCollectors` The Pawned Blade, II: The Debt Collectors | pawnbroker | Win the quest battle The Debt Collectors (Kenji or Minh must fight) | ok |  |
 | `taleBannerLanterns` The Banner in the Mist, I: Lanterns on the Road | lantern | Win 5 waves of the Yokai Night Parade on Elite | ok |  |
 | `taleBannerCrows` The Banner in the Mist, II: The Crows' Tally | lantern | Fell 30 crow tengu and crow seers | ok |  |
-| `taleBannerNight` The Banner in the Mist, III: A Hundred Lanterns | lantern | Win the quest battle A Hundred Lanterns (Ayame or Kwame must fight) | ok |  |
+| `taleBannerNight` The Banner in the Mist, III: Every Lantern Lit | lantern | Win the quest battle A Hundred Lanterns (Ayame or Kwame must fight) | ok |  |
 | `taleThroneSummons` The Second Throne, I: A Summons | herald | Win 3 Hard or harder army boss waves | ok |  |
 | `taleThroneContempt` The Second Throne, II: Contempt of Court | herald | Clear 3 daily challenges | ok |  |
 | `taleThroneAppeal` The Second Throne, III: The Appeal | herald | Win the quest battle The Appeal (Kwame or Ayame must fight) | ok |  |
@@ -268,7 +268,7 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `lostNineDojo` The Ninefold Cut, III: The Empty Dojo | patron | Win the quest battle The Empty Dojo (Kenji must fight) | ok |  |
 | `lostHungerPacks` The Old Hunger, I: A Hide, Scratched | lost | Fell 40 beasts of the Beast Packs | ok |  |
 | `lostHungerWood` The Old Hunger, II: Under the Wildwood | lost | Win 5 Wildwood waves with a monster hero on the field | ok |  |
-| `lostHungerDen` The Old Hunger, III: The Den Beneath the Snow | patron | Win the quest battle The Den Beneath the Snow (Vuk must fight) | ok |  |
+| `lostHungerDen` The Old Hunger, III: The Den in the Snow | patron | Win the quest battle The Den in the Snow (Vuk must fight) | ok |  |
 | `provTwoWillDo` Two Will Do | oswy | Fell the Orc Chieftain with two heroes or fewer on the field | ok |  |
 | `provHandsOffTheHorn` Hands Off the Horn | oswy | Win 10 waves with no ultimate fired and no spell cast | ok |  |
 | `provShoestring` Shoestring | oswy | Win 10 waves with no sellsword hired at the cart in the run | ok |  |
@@ -284,47 +284,47 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `wantedChieftainQuickly` Wanted: the Chieftain, Quickly | notice | Fell the Orc Chieftain within 40 seconds | ok |  |
 | `wantedBoneCaptain1` Wanted: the Bone Captain, Twice | notice | Fell the Bone Captain on Normal | ok |  |
 | `wantedBoneCaptain2` Wanted: the Bone Captain, Twice | notice | Fell the Bone Captain on Hard | ok |  |
-| `wantedAlphaAlive` Wanted: the Alpha, Alive Enough | notice | Fell the Alpha Werewolf with a hero left on a quarter of their health or less, and the whole party never falling | ok |  |
+| `wantedAlphaAlive` Wanted: the Alpha, Alive-ish | notice | Fell the Alpha Werewolf with a hero left on a quarter of their health or less, and the whole party never falling | ok |  |
 | `wantedThornWarden` Wanted: the Thorn Warden, Unburnt | notice | Fell the Wildwood's three bosses, without Ravi fielded | ok |  |
 | `wantedGorgonBlindfolded` Wanted: the Gorgon, Blindfolded | notice | Fell the Gorgon Queen with no archer, wizard or other shooter fielded | ok |  |
 | `wantedOgrePair` Wanted: the Ogre Pair | notice | Within a day: fell the Ogre Shaman King and the Horned Ogre | ok |  |
-| `wantedDevilLeader` Wanted: the Devil Leader, Dead or Paid | notice | Fell the Devil Leader on Hard within 30 seconds | ok |  |
+| `wantedDevilLeader` Wanted: the Devil, Dead or Paid | notice | Fell the Devil Leader on Hard within 30 seconds | ok |  |
 | `wantedFoxNotTails` Wanted: the Fox, Not the Tails | notice | Fell the Nine-Tailed Fox with no hero falling | ok |  |
 | `wantedColossusByTuesday` Wanted: the Colossus, by Tuesday | notice | Within 2 days of taking it: fell the Sapphire Colossus on Hard | ok |  |
 | `wantedBigBoard` The Big Board | notice | Within 5 days: fell 3 bosses on Elite, none of them with a hero falling | ok |  |
-| `bellRinging` The Drowned Bell, I: Ringing Under the Water | campaign | Win 10 waves of the Undead Legion without a king's spell | ok |  |
+| `bellRinging` The Drowned Bell, I: Ringing Underwater | campaign | Win 10 waves of the Undead Legion without a king's spell | ok |  |
 | `bellRingers` The Drowned Bell, II: Who Pulls the Rope | campaign | Fell 80 skeletons, in any mode | ok |  |
-| `bellCaptain` The Drowned Bell, III: The Captain on the Jetty | campaign | Fell the Bone Captain twice without a hero falling | ok |  |
+| `bellCaptain` The Drowned Bell, III: The Jetty Captain | campaign | Fell the Bone Captain twice without a hero falling | ok |  |
 | `bellDeep` The Drowned Bell, IV: A Hard Winter Below | campaign | Clear the Undead Legion on Hard | ok |  |
 | `bellTide` The Drowned Bell, V: The Tide Comes In | campaign | Win the quest battle The Tide at the Bell (Kwame and Ravi must fight) | ok |  |
 | `folly1Orc` The Cartographer's Folly, I: A Map With Gaps | campaign | Win 10 waves of the Orc Warband | ok |  |
-| `folly2Bones` The Cartographer's Folly, II: The Edge of the Graveyard | campaign | Win 10 waves of the Undead Legion with no sellsword hired at the cart | ok |  |
+| `folly2Bones` The Cartographer's Folly, II: Edge of the Graves | campaign | Win 10 waves of the Undead Legion with no sellsword hired at the cart | ok |  |
 | `folly3Wolves` The Cartographer's Folly, III: Where the Wolves Are | campaign | Fell 200 foes of the Beast Packs | ok |  |
-| `folly4Grove` The Cartographer's Folly, IV: The Grove That Moves | campaign | Fell the three forest lords, with no hero falling | ok |  |
-| `folly5Maze` The Cartographer's Folly, V: The Maze, Mapped Backwards | campaign | Fell the Gorgon Queen and the Minotaur Champion, with no spell cast | ok |  |
+| `folly4Grove` The Cartographer's Folly, IV: The Walking Grove | campaign | Fell the three forest lords, with no hero falling | ok |  |
+| `folly5Maze` The Cartographer's Folly, V: The Maze, Backwards | campaign | Fell the Gorgon Queen and the Minotaur Champion, with no spell cast | ok |  |
 | `folly6Wrong` The Cartographer's Folly, VI: The One I Got Wrong | campaign | Fell the Horned Ogre without a hero falling | ok |  |
 | `keysFirst` The Thirteen Keys, I: A Key in a Gorgon | campaign | Fell the Gorgon Queen with no hero falling and no spell cast | ok |  |
 | `keysChampion` The Thirteen Keys, II: Horns and Iron | campaign | Fell the Minotaur Champion with no hero falling and no spell cast | ok |  |
 | `keysWarlords` The Thirteen Keys, III: Keys on Hard Ground | campaign | Fell the Orc Warlord and the Lich King, on Hard | ok |  |
 | `keysHeights` The Thirteen Keys, IV: The Ring of Many Keys | campaign | Fell the Horned Ogre and the Demon Lord on Hard, with no hero falling | ok |  |
 | `keysLast` The Thirteen Keys, V: The Chain of Eleven | campaign | Fell 4 bosses of any army on Hard, with no ultimate fired | ok |  |
-| `keysThirteenth` The Thirteen Keys, VI: The Thirteenth Door | campaign | Win the quest battle The Thirteenth Door (Kwame must fight) | ok |  |
+| `keysThirteenth` The Thirteen Keys, VI: Door Thirteen | campaign | Win the quest battle Door Thirteen (Kwame must fight) | ok |  |
 | `harvestSign` Red Harvest, I: Sign on the Fence | campaign | Win 10 waves of the Beast Packs on Hard without a spell | ok |  |
 | `harvestPack` Red Harvest, II: The Thinning | campaign | Fell 200 foes of the Beast Packs, on Hard | ok |  |
 | `harvestAlpha` Red Harvest, III: The One With the Scar | campaign | Fell the Alpha Werewolf on Hard, within 200 seconds | ok |  |
 | `harvestClear` Red Harvest, IV: To the Last Den | campaign | Clear the Beast Packs on Hard with no hero falling | ok |  |
 | `harvestCub` Red Harvest, V: The Cub in the Den | campaign | Win the quest battle The Cub in the Den (Natsu must fight) | ok |  |
 | `glassSeed` The Glass Orchard, I: A Seed of Broken Glass | campaign | Win 10 waves of the Wildwood on Hard without a spell | ok |  |
-| `glassRoot` The Glass Orchard, II: Roots in the Satyr Ground | campaign | Fell 80 foes of the Wildwood, on Hard | ok |  |
-| `glassLord` The Glass Orchard, III: A Fruit From a Forest Lord | campaign | Fell the Wood Raider, the second forest lord, on Hard, with no hero falling | ok |  |
+| `glassRoot` The Glass Orchard, II: Roots in Satyr Ground | campaign | Fell 80 foes of the Wildwood, on Hard | ok |  |
+| `glassLord` The Glass Orchard, III: Forest Lord's Fruit | campaign | Fell the Wood Raider, the second forest lord, on Hard, with no hero falling | ok |  |
 | `glassHarvest` The Glass Orchard, IV: A Hard Harvest | campaign | Win 12 waves of the Wildwood on Hard with 2 ultimates in a fight, at most 3 heroes, and a hero on a quarter health | ok |  |
-| `glassBloom` The Glass Orchard, V: The Orchard in Bloom | campaign | Clear the Wildwood on Hard with no hero falling | ok |  |
+| `glassBloom` The Glass Orchard, V: Orchard in Bloom | campaign | Clear the Wildwood on Hard with no hero falling | ok |  |
 | `choirHum` The Iron Choir, I: A Hum in the Slag | campaign | Win 10 waves of the Golem Forge on Hard without a spell, with no hero falling | ok |  |
 | `choirTenor` The Iron Choir, II: The Colossus Sings Low | campaign | Fell the Sapphire Colossus on Hard with no hero falling | ok |  |
 | `choirVerse` The Iron Choir, III: A Verse for the Fallen | campaign | Fell 200 foes of the Golem Forge, on Hard, with a hero on a quarter health | ok |  |
 | `choirCrescendo` The Iron Choir, IV: Crescendo | campaign | Win 15 waves of the Golem Forge on Hard with at most 3 heroes, and no spell cast | ok |  |
 | `choirCoda` The Iron Choir, V: The Last Verse | campaign | Clear the Golem Forge on Hard with no hero falling | ok |  |
-| `choirFurnace` The Iron Choir, VI: Before the Furnace Goes Out | campaign | Win the quest battle The Furnace Race (Kwame and Ravi must fight) | ok |  |
+| `choirFurnace` The Iron Choir, VI: Before It Cools | campaign | Win the quest battle The Furnace Race (Kwame and Ravi must fight) | ok |  |
 | `surveyStones` The Border Survey: the Marker Stones | campaign | Fell a boss in the Orc Warband | ok |  |
 | `surveyBarrows` The Border Survey: the Barrow Line | campaign | Fell a boss of the Undead Legion with no hero falling | ok |  |
 | `surveyWolfwater` The Border Survey: the Wolf Water | campaign | Fell a boss of the Beast Packs with no hero falling | ok |  |
@@ -389,15 +389,15 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `tinkersToll` The Tinker's Toll | pedlar | Fell 60 foes of the Orc Warband, in any mode | ok |  |
 | `pilgrimsEscort` The Pilgrim's Escort | pilgrim | Win the quest battle The Pilgrim's Escort (Kwame or Minh must fight; keep the pilgrim alive through three waves) | ok |  |
 | `saltForThePass` Salt for the Pass | pedlar | Fell 3 Beast Packs bosses | ok |  |
-| `messengersRelay` The Messenger's Relay | messenger | Win a wave in an army and a wave of the daily | ok |  |
-| `huntersLastArrow` The Hunter's Last Arrow | hunter | Fell the Boar King on Hard with only Marksman heroes on the field | ok |  |
+| `messengersRelay` Messenger's Relay | messenger | Win a wave in an army and a wave of the daily | ok |  |
+| `huntersLastArrow` The Last Arrow | hunter | Fell the Boar King on Hard with only Marksman heroes on the field | ok |  |
 | `cartInRiver` A Cart in the River | messenger | Win the quest battle A Cart in the River (Kenji or Ayame must fight; hold the ford for 90 seconds while the cart is hauled out) | ok |  |
 | `longWayRound1` The Long Way Round: The Map | pilgrim | Win a wave in each of the Orc Warband, the Undead Legion, the Beast Packs, the Wildwood and the Labyrinth | ok |  |
 | `longWayRound2` The Long Way Round: The Guardian | pilgrim | Fell a boss with no hero falling | ok |  |
 | `longWayRound3` The Long Way Round: The Flood | pilgrim | Win the quest battle The Flood on the Causeway (Natsu or Ravi must fight; every wave won inside the time) | ok |  |
 | `freshBreadAgain` Fresh Bread Again | pedlar | Clear the daily challenge on 2 days running | ok |  |
 | `bakersWeek` The Baker's Week | gwen | Clear the daily challenge on 5 days | ok |  |
-| `threeStarsEveryTime` Three Stars Every Time | messenger | Clear 3 dailies, with the whole party never falling and every wave won in 90 seconds or less | ok |  |
+| `threeStarsEveryTime` Always Three Stars | messenger | Clear 3 dailies, with the whole party never falling and every wave won in 90 seconds or less | ok |  |
 | `hardBread` The Hard Bread | notice | Win all 10 waves of one daily with no hero falling | ok |  |
 | `weddingBanns` The Banns | campaign | Win 10 waves, in any mode | ok |  |
 | `weddingGuests` The Guest List | campaign | Fell 120 Labyrinth foes, in any mode | ok |  |
@@ -417,9 +417,9 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `winterFrostbite` The Frostbite Count | campaign | Win 2 boss waves on Elite or harder | ok |  |
 | `winterHearth` The Hungry Hearth | campaign | Deal 25,000 damage on Elite or harder, casting no spell, within 7 days | ok |  |
 | `winterThaw` A Thaw That Lies | campaign | Win 2 boss waves on Elite or harder with no hero falling | ok |  |
-| `winterCourt` The Pale Huntsman's Court | campaign | Win the quest battle The Pale Huntsman's Court (Natsu or Inti must fight) | ok |  |
+| `winterCourt` The Pale Court | campaign | Win the quest battle The Pale Court (Natsu or Inti must fight) | ok |  |
 | `winterSpring` Spring, Eventually | campaign | Clear the Beast Packs on Elite or harder with no hero falling | ok |  |
-| `ninthSeal` The Unnumbered Seal | campaign | Win 10 waves on Mythic | ok |  |
+| `ninthSeal` Unnumbered Seal | campaign | Win 10 waves on Mythic | ok |  |
 | `ninthCrown` A Crown Without a Number | campaign | Win 2 boss waves on Mythic | ok |  |
 | `ninthSilence` The Silence Before | campaign | Fell 200 foes on Mythic without casting a spell | ok |  |
 | `ninthHeir` Before the First Heir | campaign | Deal 25,000 damage on Mythic, within 7 days | ok |  |
@@ -428,7 +428,7 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `ninthRoad` The Long Road Down | campaign | Clear any army on Mythic | ok |  |
 | `ninthKing` The Ninth King | campaign | Win the quest battle The Ninth King (Kwame and Ravi must fight) | ok |  |
 | `roadMilestone` The Next Milestone | gwen | Reach a waystone on the Long Road | ok |  |
-| `roadKnowTheEnemy` Know the Road, Know the Foe | messenger | Clear a Long Road stretch with 3 heroes of a class its army is weak to fighting | ok |  |
+| `roadKnowTheEnemy` Know Your Foe | messenger | Clear a Long Road stretch with 3 heroes of a class its army is weak to fighting | ok |  |
 | `roadFirstTry` Clean Boots | notice | Clear a Long Road stretch on its first try (the whole party never falling) | ok |  |
 | `roadBigOnes` Bosses of the Long Road | hunter | Fell 4 bosses on the Long Road (a mid-boss or a stretch’s last boss) | ok |  |
 | `kqNecro1` The Gilded Debt, I: The Debt Collectors | kNecro | Win the quest battle The Debt Collectors | ok |  |
@@ -436,10 +436,10 @@ chain part must be possible or waiting with the hidden modes, and none may need 
 | `kqNecro3` The Gilded Debt, III: Paid in Full | kNecro | Win the quest battle Paid in Full | ok |  |
 | `kqWitch1` The Annotated Winter, I: Notes in the Margin | kWitch | Win the quest battle Notes in the Margin | ok |  |
 | `kqWitch2` The Annotated Winter, II: The Footnote | kWitch | Win the quest battle The Footnote | ok |  |
-| `kqWitch3` The Annotated Winter, III: The Annotated Winter | kWitch | Win the quest battle The Annotated Winter | ok |  |
+| `kqWitch3` The Annotated Winter, III: Winter, Annotated | kWitch | Win the quest battle Winter, Annotated | ok |  |
 | `kqRose1` A Rose by Any Other Name, I: An Invitation | kRose | Win the quest battle An Invitation | ok |  |
 | `kqRose2` A Rose by Any Other Name, II: The Thorned Hall | kRose | Win the quest battle The Thorned Hall | ok |  |
-| `kqRose3` A Rose by Any Other Name, III: A Rose by Any Other Name | kRose | Win the quest battle A Rose by Any Other Name | ok |  |
+| `kqRose3` A Rose by Any Other Name, III: Any Other Name | kRose | Win the quest battle Any Other Name | ok |  |
 | `kqCorsair1` The Lucky Coin, I: Heads, You Fight | kCorsair | Win the quest battle Heads, You Fight | ok |  |
 | `kqCorsair2` The Lucky Coin, II: Double or Nothing | kCorsair | Win the quest battle Double or Nothing | ok |  |
 | `kqCorsair3` The Lucky Coin, III: The Lucky Coin | kCorsair | Win the quest battle The Lucky Coin | ok |  |

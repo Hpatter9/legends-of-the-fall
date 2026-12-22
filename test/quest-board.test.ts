@@ -1,6 +1,7 @@
 // QUEST-BOARD (the owner's ask, docs/notes/quest-board.md): six papers up at once, nothing counted until a paper is read, a claim that tears
 // the paper down and leaves its place empty until the board is opened again, the pool's fixed order (a chain's next part joining at its
 // foot), no reroll, swap or drop, an old save's quests kept, the papers' kinds and the board's places.
+import { boardTitle, boardTitles, SERIES } from '../src/questBoardRules';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -459,4 +460,28 @@ test("a title on the board is set so its longest word stands whole on a line, on
     const inner = box.w * (1 - l - r);
     assert.ok((inner * 0.97) / longestWord(q.title) >= 8, `${q.id}: "${q.title}" in ${inner.toFixed(0)} px`);
   }
+});
+
+test("a part of a chain or series says its own name on the board, and Wanted is its heading; any other title stands as it is", () => {
+  assert.deepEqual(boardTitle('The Iron Pilgrim, I: Footprints in the Slag'), { text: 'I · Footprints in the Slag', chain: 'The Iron Pilgrim' });
+  assert.deepEqual(boardTitle('The Winter Muster: the Frost Pack'), { text: 'The Frost Pack', chain: 'The Winter Muster' });
+  assert.deepEqual(boardTitle('Wanted: the Ogre Pair'), { text: 'The Ogre Pair', wanted: true });
+  for (const t of ['Bounty: Orc Raiders', 'The Goat Is Not for Sale']) assert.deepEqual(boardTitle(t), { text: t });
+});
+
+test('two papers up that would read the same show their chains, where there is room', () => {
+  const got = boardTitles([
+    { title: 'A Shadow Facing Dawn, I: A Trace', kind: 'scroll' },
+    { title: 'Roots Beneath the Stone, I: A Trace', kind: 'wanted' },
+    { title: 'The Goat Is Not for Sale', kind: 'letter' },
+  ]);
+  assert.deepEqual(got.map((t) => t.head), ['A Shadow Facing Dawn', 'Roots Beneath the Stone', undefined]);
+  // (a sealed scroll's ribbon lies over its lower half: no room there)
+  assert.equal(boardTitles([{ title: 'A Shadow Facing Dawn, I: A Trace', kind: 'scroll', sealed: true }, { title: 'Roots Beneath the Stone, I: A Trace', kind: 'wanted' }])[0].head, undefined);
+});
+
+test('every series of three quests or more with a name before the colon is known to the board', () => {
+  const count = new Map<string, number>();
+  for (const q of QUESTS) { const m = /^([^:]+): /.exec(q.title); if (m && !/, [IVX]+$/.test(m[1]) && !/^(wanted|bounty)$/i.test(m[1])) count.set(m[1], (count.get(m[1]) ?? 0) + 1); }
+  for (const [name, n] of count) if (n >= 3) assert.ok(SERIES.includes(name), `"${name}" (${n} quests)`);
 });

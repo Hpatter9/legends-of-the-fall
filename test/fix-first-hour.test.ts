@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error: a plain Node module of the tool's, with no types
 import { listFaults, NOT_KEPT } from '../tools/fix-first-hour/list.mjs';
 import { KING_FIELD_H, kingCover } from '../src/kingFieldRules';
-import { aimPlace, currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
+import { aimPlace, ALWAYS_OPEN, currentStep, RUN_ORDER, runeCardWaits, runPartOn, type CoachScreen, type FirstSteps } from '../src/firstStepsRules';
 import { RAVEN_ART, ravenArtToLoad } from '../src/heroHorizonRules';
 import { DECREE_CAST, decreeLines } from '../src/decreeWords';
 import { fingerUnder, HOLD_LIFT } from '../src/mergeDropRules';
@@ -197,11 +197,12 @@ describe('FIX-FIRST-HOUR: playing offline', () => {
     assert.ok(f.listed > 1000);
   });
   it('a new version\'s worker keeps the version before\'s files while its page may still be on show', () => {
-    const sw = build.slice(build.indexOf('const writeServiceWorker'));
-    assert.match(sw, /addEventListener\('activate', \(e\) => \{ e\.waitUntil\(pages\(\)\.then\(\(ps\) => \(ps\.length \? undefined : drop\(\)\)\)\)/, 'nothing is cleared at once while a page is open');
-    assert.match(sw, /if \(e\.request\.mode === 'navigate'\) e\.waitUntil\(old\(\)\.then\(\(ks\) => \(ks\.length \? tidy\(\) : undefined\)\)\);/, 'cleared once a page has been opened under the new worker');
-    assert.match(sw, /self\.navigator\.onLine !== false \? drop\(\)/, 'and never with no connection');
-    assert.match(sw, /return r\.ok \? r : fromCache\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from the kept cache');
+    // (QUICK-UPDATES moved the worker to `src/serviceWorker.js`; `test/quick-updates.test.ts` plays this through)
+    const sw = readFileSync('src/serviceWorker.js', 'utf8');
+    assert.match(sw, /if \(\(await pages\(\)\)\.length > 1\) return;/, 'nothing is cleared while another page is open');
+    assert.match(sw, /if \(!\(await pages\(\)\)\.length\) await tidy\(\);/, 'at once only when no page is open');
+    assert.match(sw, /if \(nav\) void wait\(5000\)\.then\(tidy\)/, 'else once a page has been opened under the new worker');
+    assert.match(sw, /return r\.ok \? r : fromBefore\(e\.request\)\.then\(\(hit\) => hit \|\| r\);/, 'a file the server no longer has comes from what was kept');
   });
 });
 
@@ -228,6 +229,25 @@ describe('FIX-FIRST-HOUR: a new save\'s first army', () => {
     assert.equal(armyChallenge(m, ARMIES[1], 0).label, 'Overmatched', 'the second army at level 1 still is');
     m.armies[ARMIES[0].id] = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 1 } };
     assert.equal(firstArmyAhead(m, ARMIES[0], 0), false);
+  });
+});
+
+describe('FIX-FIRST-HOUR: the draw\'s foot, and what answers under a mark', () => {
+  it('on a draw\'s page the button that leaves is the lowest, where the camp\'s tabs were: a tap out of habit sends no raven', () => {
+    const foot = readFileSync('src/index.html', 'utf8').match(/<footer class="gachaActions">[\s\S]*?<\/footer>/)![0];
+    assert.ok(foot.indexOf('id="gachaClose"') > foot.indexOf('id="pull1"'));
+    assert.ok(foot.indexOf('id="gachaClose"') > foot.indexOf('id="pull10"'));
+  });
+  it('the tap that sends a hero\'s arrival away ends on the arrival, never on the draw page\'s buttons under it', () => {
+    const arrival = readFileSync('src/earnedArrival.ts', 'utf8');
+    assert.match(arrival, /root\.addEventListener\('click', \(\) => leaving && close\(\)\);/);
+    assert.match(arrival, /if \(e\.isTrusted\) leaving = true;\s*else close\(\);/);
+  });
+  it('the sound and Settings answer while a mark is up, and nothing else does', () => {
+    assert.deepEqual([...ALWAYS_OPEN], ['#mute', '#gear', '#hmGear']);
+    const page = readFileSync('src/index.html', 'utf8');
+    for (const sel of ALWAYS_OPEN) assert.ok(page.includes(`id="${sel.slice(1)}"`), sel);
+    assert.match(readFileSync('src/firstSteps.ts', 'utf8'), /closest\?\.\(ALWAYS_OPEN\.join\(', '\)\)\) return;/);
   });
 });
 

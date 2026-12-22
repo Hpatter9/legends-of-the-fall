@@ -160,6 +160,10 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
       if (opts.onward !== undefined && !opts.hold) timers.push(window.setTimeout(close, opts.onward));
     };
     if (opts.onward !== undefined && !opts.hold) timers.push(window.setTimeout(onward, beats[3]));
+    // (FIX-FIRST-HOUR: it closes as the tap ends, on its own click. Closed as the finger went down, that same tap's click fell on what
+    // was under the scene: the draw page's "Send 1 raven", and a raven was gone. The tools' made-up taps have no click: they close at once)
+    let leaving = false;
+    root.addEventListener('click', () => leaving && close());
     root.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       // (the first moments of the scene, and of its last beat, let a tap go: a double tap cannot skip the hero)
@@ -172,7 +176,8 @@ export function earnedArrival(meta: Meta, kind: string, opts: { hold?: 1 | 2 | 3
         onward();
         return;
       }
-      close();
+      if (e.isTrusted) leaving = true;
+      else close();
     });
   });
 }

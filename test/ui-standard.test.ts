@@ -218,3 +218,12 @@ test("the Castle header's one-line rule does not reach the Credits page's lists"
   const css = readFileSync('src/castleRemake.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/([^{}]*\.crSub[^{}]*)\{([^}]*)\}/g)) if (/nowrap/.test(m[2])) for (const sel of m[1].split(',')) if (/\.crSub/.test(sel)) assert.match(sel, /\.crHead\s/, `"${sel.trim()}" is the header's alone`);
 });
+
+// (FIX-UI: the general rule for a pressed button gave every one the same padding, so a small button grew as it was pressed: the last chip of
+// a full row wrapped to the next line under the finger, and the tap was lost)
+test('a pressed button keeps its size: the general pressed rules move and shade it, and never resize it', () => {
+  const css = [...readdirSync('src').filter((f) => f.endsWith('.css')), 'index.html'].map((f) => readFileSync(join('src', f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/(?:^|[}\n,])\s*(button:active(?::not\(:disabled\))?)\s*(?:,[^{}]*)?\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 4, `the general pressed rules are found (${rules.length})`);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /(?:^|[;\s])(padding|margin|border-width|font-size|min-height|height|width|letter-spacing)[\w-]*\s*:/, `"${sel}" resizes a pressed button`);
+});
