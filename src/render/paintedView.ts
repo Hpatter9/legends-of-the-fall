@@ -707,6 +707,8 @@ export class PaintedRun {
         left -= part.length;
         this.text.append(r.em ? el('em', 'pcEm', part) : document.createTextNode(part));
       }
+      // (centred lines are laid out whole from the first letter, the rest unseen, so no word moves as they are written)
+      if (this.shadow && n < plain.length) this.text.append(el('span', 'pcYet', plain.slice(n)));
     }
     this.more.hidden = n < plain.length || !text;
   }

@@ -139,3 +139,4 @@ body:has(> #cutscene:not([hidden])) #quip { display: none !important; }
 .pcRoot.shadow .pcTitle b { font: 900 34px/1.1 'Cinzel Decorative', var(--display); color: #f3cf83; letter-spacing: 1px; }
 .pcRoot.shadow .pcTitle small { order: 2; font: 400 17px/1.4 'IM Fell English', var(--body); letter-spacing: 1px; color: #e9dcc0; text-transform: none; }
 .pcRoot.shadow .pcTitle::after { display: none; }
+.pcRoot.shadow .pcYet { visibility: hidden; }

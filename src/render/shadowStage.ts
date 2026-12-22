@@ -466,7 +466,12 @@ export class ShadowStage {
     const fig = { uLight: L, uReach: look.reach * 1.5, uCol: look.col };
     const acts = actorsAt(scene, c);
     // one who is only spoken of: a shadow on the glass itself, risen behind them all
-    const told = this.told(line?.text);
+    let told = this.told(line?.text);
+    // (and it stays while the same one goes on speaking)
+    if (!told && line) {
+      const said = scene.shots.slice(0, c.shot + 1).flatMap((q, i) => (i < c.shot ? q.lines ?? [] : (q.lines ?? []).slice(0, c.beat)));
+      for (let i = said.length - 1; i >= 0 && said[i].who === line.who && !told; i--) told = this.told(said[i].text);
+    }
     if (told && told !== this.ghost.key && this.ghost.on < 0.02) this.ghost.key = told;
     if (snap) this.ghost.key = told ?? this.ghost.key;
     this.ghost.on = snap ? (told ? 1 : 0) : ease(this.ghost.on, told && told === this.ghost.key ? 1 : 0, dt, told ? 0.7 : 0.3);

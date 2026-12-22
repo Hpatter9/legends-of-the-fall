@@ -38,7 +38,7 @@ for (const id of only) {
   let n = 0;
   for (let over = null; !over && n < 30 * 90; ) {
     over = await page.evaluate(() => window.__step(1000 / 30));
-    const ready = n > 0 || (await page.evaluate(() => (document.querySelector('.pcText')?.textContent || document.querySelector('.pcCap')?.textContent) ? 1 : 0));
+    const ready = n > 0 || (await page.evaluate(() => window.__game.scenes.run?.clock > 0));
     if (!ready) { await page.waitForTimeout(15); if (Date.now() - t0 > 40000) break; continue; }
     const shot = await page.screenshot({ type: 'jpeg', quality: 92 });
     if (!ff.stdin.write(shot)) await new Promise((ok) => ff.stdin.once('drain', ok));
