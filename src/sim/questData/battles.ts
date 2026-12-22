@@ -1,7 +1,7 @@
 // The quests that open a quest battle (batch 2 of the quests design, `docs/notes/quests-summons-design.md`): one for each battle in
 // `../questBattleData.ts`, each from a giver whose story it carries on (Kenji's bridge, Tiago and Harrow's wager after their rum, the
 // pedlar's smoking crown, the hunter's frost and the white wolf's den, Duchess's hole, Gwen's knocking cellar, the pilgrim's swept
-// floor, Zofia's audit after her small print, the chapel's recital, the rift's last door). Each is offered only once every hero its
+// floor, Zenon's audit after his small print, the chapel's recital, the rift's last door). Each is offered only once every hero its
 // battle needs is owned (the owner's rule, `heroesOwnedFor`), and done when the battle is won. Pure data.
 
 import type { QuestDef } from '../questData';
@@ -125,7 +125,7 @@ export const BATTLE_QUESTS: readonly QuestDef[] = [
     hero: 'warlock',
     needs: { kind: 'armies', n: 4 },
     after: 'zofiaSmallPrint',
-    text: 'Win the quest battle The Audit (Zofia must fight; only Caster, Arcanist or Mystic heroes)',
+    text: 'Win the quest battle The Audit (Zenon must fight; only Caster, Arcanist or Mystic heroes)',
     offer: [
       'The clause was satisfied. So my patron sent an auditor to check that it was satisfied. Mr Quill. He has a pen and nine ledgers.',
       'He wants a show of strength, by readers only. Bring the bookish. Leave the axes in the cart.',

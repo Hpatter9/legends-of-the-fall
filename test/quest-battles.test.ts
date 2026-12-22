@@ -326,10 +326,10 @@ test('the save: tries, battles won and stories told are kept; junk and battles n
 
 test('the cast and the rule in words, and why the fight waits, for the party screen and the deploy line', () => {
   const audit = questBattleById('theAudit')!;
-  assert.equal(castWords(audit, ['warlock']), 'Zofia must fight · only Caster, Arcanist or Mystic heroes');
+  assert.equal(castWords(audit, ['warlock']), 'Zenon must fight · only Caster, Arcanist or Mystic heroes');
   assert.equal(castWords(questBattleById('bridgeBlades')!, ['samurai', 'samuraiCommander']), 'Kenji and Hideo must fight');
   assert.equal(castWords(questBattleById('cellarTenant')!, ['kunoichi']), 'Ayame must fight · 2 heroes at most');
-  assert.equal(notReadyWords(notReady(audit, ['warlock'], []), ['warlock']), 'Place Zofia to begin');
+  assert.equal(notReadyWords(notReady(audit, ['warlock'], []), ['warlock']), 'Place Zenon to begin');
   assert.equal(notReadyWords(notReady(audit, ['warlock'], ['warlock', 'knight']), ['warlock']), 'Only spellcasters fight here: take Kwame off');
   assert.equal(notReadyWords(null, ['warlock']), null);
   assert.ok(mayFight(audit, 'wizard') && !mayFight(audit, 'knight'));
