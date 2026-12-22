@@ -480,7 +480,6 @@ text, no logo, no watermark; original work.
 ```
 <!-- /duchess-eidolon -->
 
-```
 
 **KING-FIRST's 45 royal spells, painted** (eight sheets, one a school; references: `src/art/fx/painted-magic.webp`, `src/art/fx/painted-fields.webp`, `art-source/battle-effects/storm.png`).
 
