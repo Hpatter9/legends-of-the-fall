@@ -163,6 +163,34 @@ export function spellsOfMine(n: Extract<Notice, { kind: 'spells' }>, mine: Reado
   return tiers.length ? { kind: 'spells', tiers } : null;
 }
 
+/** What the save has done with what a notice tells of. */
+export interface NewsUse {
+  /** A spell has been cast by hand. */
+  cast: boolean;
+  /** Whether a spell has been learnt in the king's tree. */
+  learnt: (id: SpellId) => boolean;
+}
+
+/**
+ * SECOND-HOUR (docs/notes/second-hour.md): a notice as it is still news, or null once it is not: what it tells of has been used. "The Mage
+ * Tower stands: the king can learn spells and cast them" came two runs after the spells were first cast; the card of a spell tier leaves out
+ * the spells learnt since, and is dropped when none is left.
+ */
+export function stillNews(n: Notice, use: NewsUse): Notice | null {
+  if (n.kind === 'gate') return n.feature === 'spells' && use.cast ? null : n;
+  if (n.kind !== 'spells') return n;
+  const tiers = n.tiers.map((t) => ({ tier: t.tier, spells: t.spells.filter((id) => !use.learnt(id)) })).filter((t) => t.spells.length);
+  return tiers.length ? { kind: 'spells', tiers } : null;
+}
+
+/** The one line said as a building is finished in the middle of a run, where the run's news is said (its card waits for the camp). `taught`:
+ *  how many spells the Mage Tower's level opened for this king. */
+export function builtLine(name: string, site: BuildSite, level: number, taught: number): string {
+  if (site === 'mageTower' && level === 1) return 'The Mage Tower stands. The king can cast his spells.';
+  const stands = level > 1 ? `${name} raised to level ${level}.` : `The ${name} stands.`;
+  return taught > 0 ? `${stands} ${taught === 1 ? 'A new spell waits' : `${taught} new spells wait`} on the Spells tab.` : stands;
+}
+
 /** The words of the spells' card: its title, and a tier's label. */
 export function spellsWords(n: Extract<Notice, { kind: 'spells' }>): { title: string; sub: string; count: number } {
   const count = n.tiers.reduce((s, t) => s + t.spells.length, 0);

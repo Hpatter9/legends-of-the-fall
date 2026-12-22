@@ -21,7 +21,7 @@ import { Application, Container, Graphics, Sprite, TextureSource, Ticker, UPDATE
 import { standable, tileAt, type Area } from './sim/board';
 import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
-import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
+import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, TIME_LIMIT_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
 import { hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
@@ -87,7 +87,7 @@ import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen, seenScene 
 import { onAwakened } from './awakenView';
 import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts';
 import { previewFrames } from './render/sceneClock';
-import { siteLevel } from './sim/castle';
+import { siteLevel, siteName } from './sim/castle';
 import { heroStats } from './sim/talents';
 import { runKitStats, settleFinds } from './sim/runGear';
 import { powerOf, powerText } from './sim/power';
@@ -124,7 +124,7 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory, warmIntro } from './storyFilm';
@@ -151,6 +151,7 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { medal } from './paintedButton';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
@@ -199,7 +200,7 @@ import { CTX, ctxReload } from './contextRules';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { resultShown } from './screenRules';
-import { focusAfterClear, pointedArmy } from './nextFightRules';
+import { focusAfterClear, pointedArmy, pointedFight } from './nextFightRules';
 import { newcomer } from './sim/firstWin';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
@@ -244,7 +245,8 @@ import { showKingMoment } from './kingMoment';
 import { levelMoment } from './kingMomentRules';
 import { KING_FADE, kingCover, kingHides, kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
-import { reviveIn, REVIVE_MS } from './sim/lives';
+import { TIRE_WORDS } from './sim/foesTire';
+import { lostToTime, reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
 import { allSheets, sheetMisses, behindLeft, behindPace, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
@@ -252,6 +254,7 @@ import { fightSheets, heroSheets } from './render/fightSheetRules';
 import { loadRuler } from './render/rulerArt';
 import { RULERS } from './rulerRules';
 import { STARTER_HEROES } from './sim/starter';
+import { filmWait } from './openingRules';
 import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
 import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
@@ -284,7 +287,7 @@ import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
 import type { DuchessWish } from './sim/duchessFight';
 import { Rng } from './sim/rng';
-import { endingQuip, foeGrumbles, heroSays, initQuips, newQuipScene, revivedQuip } from './quips';
+import { endingQuip, foeThreatens, heroSays, initQuips, newQuipScene, revivedQuip } from './quips';
 import { closeCalls, ultimatesCast } from './render/quipRules';
 import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './quipData';
 import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
@@ -376,7 +379,7 @@ const HELD_SCALE = 1.1;
 /** A spell dragged onto the board aims at the tile this far over the finger, so the finger does not hide it. */
 const SPELL_LIFT = 24;
 
-// (the loading screen's tip: one of the jokes, while the page gets ready)
+// (the loading screen's tip, while the page gets ready)
 const loadTip = document.querySelector('.ldTip');
 if (loadTip) {
   loadTip.textContent = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
@@ -606,13 +609,14 @@ class Game {
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
     const art = filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()]));
     // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one.
-    //  The pictures have two seconds to be done first: on a fast line, or with no connection, all their work would land on the film's first
-    //  moments, and the film was given up as one that will not start)
+    //  It waits for the pictures to be done where the line is fast, two seconds at the most where it is slow: `openingRules.ts`)
     const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
     const film = async (): Promise<void> => {
       begun();
       if (!intro) return;
-      await Promise.race([art, new Promise((ok) => setTimeout(ok, 2000))]);
+      const code = performance.getEntriesByType('resource').find((r) => /\/game\.js(\?|$)/.test(r.name)) as PerformanceResourceTiming | undefined;
+      const wait = filmWait(code?.encodedBodySize ?? 0, code ? code.responseEnd - code.requestStart : 0);
+      await Promise.race([art, new Promise((ok) => setTimeout(ok, wait))]);
       await playStory(intro);
     };
     const title = fresh ? fontsIn.then(() => titleBeat()).then(film) : null;
@@ -970,6 +974,11 @@ class Game {
           else oweBuilt(q, site, siteLevel(this.meta.castle, site, site === 'chapel'), learnt.length > 0);
           oweSpells(q, learnt);
         });
+        // (SECOND-HOUR: in a run its card waits for the camp, the owner's rule; that it stands is said now, in the line the run's news has)
+        if (!this.homeUp) {
+          const mine = spellsOfMine({ kind: 'spells', tiers: tiersOf(learnt) }, this.kingSpells());
+          toastLines([builtLine(siteName(site), site, siteLevel(this.meta.castle, site, site === 'chapel'), mine?.tiers.reduce((k, t) => k + t.spells.length, 0) ?? 0)]);
+        }
       },
     });
     this.bindCoach();
@@ -1687,7 +1696,7 @@ class Game {
       const panel = document.getElementById('panel');
       const r = panel?.getBoundingClientRect();
       const anchor: Anchor = r ? { x: 32, y: r.top - 20 } : { x: 32, y: 320 };
-      showQuip(anchor, 'Duchess kicked a cabbage! (Heals 10% max HP)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip(anchor, 'Duchess kicks a cabbage onto the field: the first to reach it heals 10%', { goat: true, hold: 2200 });
     }
   }
 
@@ -2318,9 +2327,9 @@ class Game {
     this.endIntro();
     this.taunts.clear();
     newQuipScene();
-    // (the opening grumble belongs to a new fight)
+    // (the opening threat belongs to a new fight)
     // (DUEL-SHOW: not in a duel: its crowd does the shouting)
-    if (!this.b.duel) foeGrumbles(this.b.units.filter((u) => u.side === 'foe' && !UNITS[u.def].summon).length, (i) => this.anchorOfFoe(i));
+    if (!this.b.duel) foeThreatens(this.b.units.filter((u) => u.side === 'foe' && !UNITS[u.def].summon).length, (i) => this.anchorOfFoe(i));
     this.stats = startStats(this.b.units);
     // (RUN-TALLY: a copy, so the panel reads the run before this fight however the recap changes as it ends)
     this.runBefore = JSON.parse(JSON.stringify(recapOf(this.run).heroes)) as Record<string, Partial<Tally>>;
@@ -2399,10 +2408,15 @@ class Game {
       const menus = this.homeUp && !$('home').hidden;
       return { menus, cardUp: this.cardUp(), coachUp: coach.showing };
     },
+    still: (n) => {
+      const news = stillNews(n, { cast: Object.values(this.meta.king?.casts ?? {}).some((c) => (c ?? 0) > 0), learnt: (id) => Object.values(this.meta.king?.trees ?? {}).some((t) => !!t?.nodes[id]) });
+      // (FIX-FIRST-HOUR: and only the spells this save's kings can learn)
+      return news?.kind === 'spells' ? spellsOfMine(news, this.kingSpells()) : news;
+    },
     show: (n, done) => {
       if (n.kind === 'spells') {
         // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
-        const mine = spellsOfMine(n, new Set((this.meta.king?.owned ?? [settings().ruler]).flatMap((r) => schoolOf(r).spells)));
+        const mine = spellsOfMine(n, this.kingSpells());
         return mine ? showSpellTier(mine, () => this.home.openGate('spells'), done) : done();
       }
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
@@ -2427,6 +2441,10 @@ class Game {
       showBuilt(n.site, n.level, done);
     },
   });
+  /** The spells the kings held can learn. */
+  private kingSpells(): Set<string> {
+    return new Set((this.meta.king?.owned ?? [settings().ruler]).flatMap((r) => schoolOf(r).spells));
+  }
   /** A card, sheet, film, reveal or Settings is up over the page (the coach's own cards aside): QUIET-NOTICES' hold, and (LONG-ROAD 3) the
    *  advice tips', so nothing opens over another card. */
   private cardUp(): boolean {
@@ -5271,6 +5289,8 @@ class Game {
   /** TEN-LIVES: lives were spent in the tick just played (`lives.ts`): the run is told (its lives, a party fall's gold), the top bar
    *  counts down, and a fall of the whole party, or the clock bought back, has a line saying so. The fight is never held for it. */
   private onLives(b: Battle, events: readonly BattleEvent[]): void {
+    // (FOES-TIRE: said once, in the lives' own line of words)
+    if (events.some((e) => e.kind === 'tire')) reviveLine(TIRE_WORDS, Math.max(2000, readMs(TIRE_WORDS)));
     const lives = events.filter((e): e is Extract<BattleEvent, { kind: 'life' }> => e.kind === 'life');
     if (!lives.length) return;
     const before = livesLeft(this.run);
@@ -5413,7 +5433,7 @@ class Game {
       : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')}` };
     const joke = Rng.from(run.seed, won ? 0x7e1 : 0x7e2).pick(won ? RECAP_WIN : RECAP_LOSS);
     // (a real defeat, no heart left: a few pointers on how to come back stronger, each with its way there once the recap is left)
-    const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta), ...(daily ? { daily: { date: daily, runes: run.runes?.bag.length ?? 0, grow: (pointedArmy(this.meta) ?? ARMIES[0]).id } } : {}) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
+    const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta), next: this.nextOf(), ...(daily ? { daily: { date: daily, runes: run.runes?.bag.length ?? 0, grow: (pointedArmy(this.meta) ?? ARMIES[0]).id } } : {}) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
     // (JRPG-RECAP: the run's results screen at the top: each hero's XP over the run, the MVP, the gold and crowns counted up)
     const results = runResult(this.meta, recapOf(run), head, { cleared: recapOf(run).cleared, hearts: heartsBurned(recapOf(run)) }, run);
     // (KEPT-RELICS 4: the bosses' trophies, home as relic shards)
@@ -5432,6 +5452,12 @@ class Game {
     const army = armyOfRun(r);
     this.closeResult();
     this.home.open(r.mode?.kind === 'road' ? `The Long Road stopped you at stage ${roadStageOf(r)}. Set out again from its signpost.` : r.mode?.kind === 'muster' ? (r.cleared ? 'The Warchief has fallen: the Dark Council reshuffles.' : 'The Warchief’s Muster holds. Call it again from the Dark Council.') : r.mode?.kind === 'daily' ? `Daily over at wave ${r.best}/${DAILY_WAVES}. Tomorrow's boss waits.` : army ? `${theArmy(army.name)} stopped you at wave ${r.best}/${army.waves.length}. Heroes keep their levels: go again.` : `The run ended at stage ${r.best}: +${this.crownGain} crowns earned`);
+  }
+
+  /** The camp's next fight, for the loss's advice (`pointedFight`). */
+  private nextOf(): { army: string; tier: number } | undefined {
+    const f = pointedFight(this.meta);
+    return f ? { army: f.army.id, tier: f.tier } : undefined;
   }
 
   /** An army's last boss has fallen: if that opens the next army, its end card comes first (UNLOCK-ONCE: unless the army's last-stand
@@ -5454,6 +5480,8 @@ class Game {
     // (NEXT-FIGHT: the war table opens on the fight the party is most ready for; with none, as before)
     // (FIRST-WIN: a newcomer stays at the camp, which points to the fight they can win; no card of an army they cannot)
     if (newcomer(this.meta)) return;
+    // (SECOND-HOUR: news owed is told first, at the camp)
+    if (this.notices.waiting) return;
     // (FIX-RUNS: but the army this clear has just opened comes first, past a new save's second fight: `focusAfterClear`)
     const focus = focusAfterClear(this.meta, army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
@@ -5799,7 +5827,7 @@ class Game {
     panel.classList.toggle('returnHot', can && hot);
     const tag = $('returnTag');
     tag.hidden = !can;
-    if (can) tag.textContent = hot ? '↓ Return to bench' : '↓ Drag here for the bench';
+    if (can) tag.replaceChildren(medal('g-down'), hot ? 'Return to bench' : 'Drag here for the bench');
   }
 
   /** The hero a dragged hero `id` would merge into if let go at (x, y): a matching card on the bench under the finger or a few px from it,
@@ -6789,7 +6817,11 @@ class Game {
     // closed the summary before it was ever seen, `resultShown`)
     result.hidden = !resultShown({ done: this.resultDone, ready, auto: !!this.auto, summaryUp: !!this.autoSumCloser });
     // (CLOSE-SCREENS: the card is one step of the fight's end: in the screen stack while it is up, so the next screen closes it)
-    if (!result.hidden && !this.resultCloser) this.resultCloser = openScreen('result', () => this.dropResult());
+    if (!result.hidden && !this.resultCloser) {
+      this.resultCloser = openScreen('result', () => this.dropResult());
+      // (VOICE: a hero's word on the fight stands clear of the card: once the card is laid, and before it is first painted)
+      queueMicrotask(() => reclearQuip());
+    }
     if (!result.hidden) {
       const left = b.units.filter((x) => x.alive && x.side === 'hero' && !UNITS[x.def].summon).length;
       const daily = run.mode?.kind === 'daily';
@@ -6810,11 +6842,11 @@ class Game {
       moneyText($('summary'),
         b.phase === 'won'
           ? `${left} of ${count(heroesPlaced(b), 'hero', 'heroes')} standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
-          : daily
+          : `${lostToTime(b, TIME_LIMIT_MS) ? 'Time ran out. ' : ''}${daily
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${endStage(run)} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
+            : `The run ends at stage ${endStage(run)} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);

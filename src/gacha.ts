@@ -1,6 +1,7 @@
 // The Rookery's results screen (#gacha): the ravens held, the send buttons and rates, a draw told as the Rookery's flight (`rookeryView.ts`;
 // a hero who answers then has its arrival), and the list of every hero with the locked ones shaded. It only reads and changes the Meta through the sim's own functions.
 
+import { glyphWord } from './paintedButton';
 import { facedNow, strongTag } from './armyMatchView';
 import { setTarget } from './sim/hall';
 import { TRAITS } from './sim/traits';
@@ -76,7 +77,9 @@ export class Gacha {
     $('reveal').replaceChildren();
     $('gacha').querySelector('h2')!.textContent = 'The Rookery';
     // (FIX-UI: a full page's way out is "‹ Back"; it said "Back to the Rookery" on a page titled "The Rookery")
+    // (FIX-UI: Back wears the brass chevron every Back wears; the medallion beside it means "go on", and is Continue's)
     $('gachaClose').textContent = '‹ Back';
+    glyphWord($('gachaClose'));
     // (BATTLE-POLISH: the whole collection starts closed, the director's call; the short row above it shows the heroes nearest to joining,
     // and the full roster is on the Heroes tab)
     ($('collectionPanel') as HTMLDetailsElement).open = false;
@@ -252,6 +255,7 @@ export class Gacha {
     $('gacha').querySelector('.gachaBody')!.scrollTop = 0;
     $('gacha').querySelector('h2')!.textContent = 'The ravens return';
     $('gachaClose').textContent = 'Continue';
+    $('gachaClose').classList.remove('pbGlyphed');
     $('resultIntro').hidden = true;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('flipFoot').hidden = reduced;

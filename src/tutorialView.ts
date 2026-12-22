@@ -4,6 +4,7 @@
 
 import { shopOn } from './iapView';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { iconEl } from './sweepIcons';
 import { dueOnPage, tutorialShown, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
 import type { Meta } from './sim/meta';
 import { replayFirstSteps } from './firstStepsRules';
@@ -41,7 +42,7 @@ function fill(parent: HTMLElement, t: Tutorial): void {
   }
   const well = menuWell(parent);
   const list = el('ul', 'tuLines');
-  for (const line of t.lines) list.append(el('li', '', line));
+  for (const line of t.lines) list.append(iconEl('li', '', line));
   well.append(list);
 }
 

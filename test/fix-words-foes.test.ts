@@ -12,7 +12,7 @@ import { FOE_ENTRIES, shownEntries, whereMet } from '../src/sim/codex';
 import { FOE_LORE } from '../src/sim/codexLore';
 import { TROPHIES } from '../src/sim/council';
 import { DAILY_WAVES, dailyArmy } from '../src/sim/daily';
-import { DAILY_THEMES, FEATURED_PLUS, SWARM_HP, themeFx, themeGoalText } from '../src/sim/dailyThemes';
+import { DAILY_THEMES, FEATURED_PLUS, SWARM_HP, themeFx, themeGoalText, traitPlural } from '../src/sim/dailyThemes';
 import { DUEL_HEAL, DUEL_SHAMED, DUELLIST_MARK, duelMs, type DuelOffer } from '../src/sim/duel';
 import { ELITE_FOES } from '../src/sim/eliteFoes';
 import { TRIALS } from '../src/sim/eidolonTrials';
@@ -28,7 +28,7 @@ import { PLOT } from '../src/sim/politics';
 import { ROAD_NEED, STRETCH, waystoneStage, type WaystonePay } from '../src/sim/road';
 import { SPARE } from '../src/sim/spare';
 import { TIERS } from '../src/sim/tiers';
-import { TRAITS } from '../src/sim/traits';
+import { TRAITS, traitsOf } from '../src/sim/traits';
 import { UNITS } from '../src/sim/units';
 import { REVIVE_SHARE } from '../src/sim/wounds';
 import { clockWords, duelWords } from '../src/duelRules';
@@ -201,11 +201,16 @@ test('a daily theme\'s idea is what the day does', () => {
     if (/everyone is quicker/.test(t.idea)) assert.ok((fx?.pace ?? 1) > 1, at);
     if (/lifts every jump/.test(t.idea)) assert.equal(fx?.jump, 1, at);
     if (/dark pall/.test(t.idea)) assert.ok((fx?.wound ?? 0) > 0, at);
-    // ("three of them and ...": three of the trait wake the tier the idea names, and the day's five hold that many)
-    if (/three of them/.test(t.idea)) {
-      const top = tierAt(t.trait, 3)!;
-      assert.equal(top.need, 4, `${at}: three and the day's one more should wake the trait's last tier`);
+    // (SECOND-HOUR: "Field three Beasts, and ...": how many to put on the field, plainly; that many and the day's one more wake the tier
+    //  the idea names, and the day's own heroes hold that many)
+    const field = /Field (two|three) (.+?),/.exec(t.idea);
+    if (field) {
+      const n = field[1] === 'three' ? 3 : 2;
+      assert.equal(tierAt(t.trait, n)!.need, n + FEATURED_PLUS, `${at}: ${n} wake a tier of their own`);
+      assert.equal(field[2], traitPlural(t.trait), at);
+      assert.ok([...t.five, ...t.more].filter((k) => traitsOf(k).includes(t.trait)).length >= n, `${at}: the day has that many`);
     }
+    assert.doesNotMatch(t.idea, /one more|of them and/, at);
     assert.match(themeGoalText(t), new RegExp(`^Beat the boss with ${t.need} .+ on the field$`), at);
   }
   // (each idea's own promise, against the tier it wakes)
@@ -227,7 +232,11 @@ test('a daily theme\'s idea is what the day does', () => {
   assert.match(tierAt('marksman', 2)!.name, /Pinning Shot/);
   assert.match(tierAt('pirate', 2)!.text, /walks water/);
   assert.match(tierAt('trickster', 2)!.name, /Decoy Log/);
-  assert.match(TRAITS.trickster.tiers[0].text, /first blow on each Trickster misses/);
+  assert.match(tierAt('guardian', 2)!.text, /Aegis covers each hero once a wave/);
+  assert.match(tierAt('assassin', 2)!.text, /finish foes below 10%/);
+  assert.match(tierAt('holy', 2)!.text, /mends friends and burns foes/);
+  assert.match(tierAt('royal', 2)!.text, /crown's kills mend the party/);
+  assert.equal(themeGoalText(idea('high')), 'Beat the boss with 2 Marksmen on the field');
 });
 
 // ---- the Long Road and what the stars open ----------------------------------------------------------------------------------

@@ -185,7 +185,10 @@ async function today(name, server) {
   if (!(await start(ph.page))) fail('the game of today did not start as an app');
   await quiet(ph.page, server, 4000);
   const before = await holds(ph.page);
-  if (count(before) !== listedFiles(MAIN).length) fail(`today's game is not whole: ${count(before)} files`);
+  // (a worker that keeps files by their content holds one entry a content, not one a name: main's own since 0.801.0)
+  const mainHashes = /HASHES = '([0-9a-f]+)'/.exec(readFileSync(`${MAIN}/sw.js`, 'utf8'))?.[1];
+  const whole = mainHashes ? new Set(mainHashes.match(/.{16}/g)).size : listedFiles(MAIN).length;
+  if (count(before) !== whole) fail(`today's game is not whole: ${count(before)} files of ${whole}`);
   return { ...ph, before };
 }
 /** Ask after a new version, as a browser does at a start, and wait for its worker to end its install: 'took over' or 'failed'. */

@@ -5,6 +5,7 @@
 // (which step, what finishes it, skip and replay) are `firstStepsRules.ts`; the page tells this module the screen and the events.
 
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { iconText } from './sweepIcons';
 import { aimPlace, ALWAYS_OPEN, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
 import type { Meta } from './sim/meta';
 import { hideQuip } from './quipView';
@@ -166,7 +167,7 @@ class Coach {
     // (a hero's line already up goes: the mark's is the one to read)
     hideQuip();
     menu.card.classList.add('coCard');
-    menuNote(menu.body, step.line).classList.add('coLine');
+    iconText(menuNote(menu.body, step.line), step.line).classList.add('coLine');
     // (TUTORIAL-REFRESH, the owner: "a next and skip tutorial buttons. smaller skip though in red": "Skip tutorial" small on the oxblood
     // plate (the standard's danger way out, still asked once more), "Next" the main button; on a step that waits for something done, Next
     // stays where it is but dimmed and shut, so the card keeps its shape and the line says what to do)

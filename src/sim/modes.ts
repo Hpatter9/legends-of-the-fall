@@ -4,6 +4,7 @@
 // counts; a replay is practice (it pays nothing and does not change the day's record). Pure rules: no Pixi, no DOM; the
 // date is passed in as yyyymmdd.
 
+import { MAX_AWAKEN } from './awakenRules';
 import { noteRest } from './hall';
 import { endHunt } from './hunt';
 import { endInformant } from './spare';
@@ -83,11 +84,27 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
  *  day's boss harder for a levelled save), then 0.15, and 0.17 again since MERGE-TWO (two to merge made a levelled squad stronger: 76% and 78% clears at
  *  levels 30 and 50, back to 70% and 75%; `docs/notes/merge-two.md`). */
 export const DAILY_ANSWER = { share: 0.75, ult: 0.17 };
+/**
+ * DAILY-LATE (docs/notes/daily-late.md), the owner's yes to `fix-late-game-proposals.md`: past level 60 a hero outgrew that answer, and from
+ * about four months in every daily was cleared. The day's foes grow with each of the day's five heroes past `FROM`, to 1 + `LEVEL` times as
+ * strong with all five at `TO`, and by up to `WAKE` of that again as they awaken. A five with no hero past `FROM` is answered as it was.
+ */
+export const DAILY_LATE = { FROM: 60, TO: 100, LEVEL: 1.45, WAKE: 0.27 };
+export function lateAnswer(m: Meta, five: readonly string[]): number {
+  let past = 0;
+  let wake = 0;
+  for (const k of five) {
+    const p = Math.min(1, Math.max(0, (levelOfKind(m, k) - DAILY_LATE.FROM) / (DAILY_LATE.TO - DAILY_LATE.FROM)));
+    past += p / five.length;
+    wake += (p * Math.min(MAX_AWAKEN, m.awakened?.[k] ?? 0)) / MAX_AWAKEN / five.length;
+  }
+  return (1 + DAILY_LATE.LEVEL * past) * (1 + DAILY_LATE.WAKE * wake);
+}
 export function dailyScale(m: Meta, date?: number): number {
   const five: readonly string[] = (date !== undefined ? dailyTheme(date)?.five : undefined) ?? HEROES;
   const ratio = five.reduce((n, k) => n + kindPower(m, k) / powerOf(k, gradeBoost(1, 0, 1)), 0) / five.length;
   const ults = five.filter((k) => levelOfKind(m, k) >= ULT_LEVEL).length;
-  return Math.max(1, Math.round(ratio ** DAILY_ANSWER.share * (1 + DAILY_ANSWER.ult * ults) * 100) / 100);
+  return Math.max(1, Math.round(ratio ** DAILY_ANSWER.share * (1 + DAILY_ANSWER.ult * ults) * lateAnswer(m, five) * 100) / 100);
 }
 
 /** Start a date's daily run. The first play of the date counts; a later one is practice. Records the play in the meta. */

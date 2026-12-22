@@ -250,16 +250,22 @@ const RULES = {
     const own = serve(process.env.ROOT ?? 'out/web');
     const { ctx, page } = await open({ worker: true, url: `http://localhost:${own.address().port}/` });
     await page.waitForSelector('#titleBeat .omPrimary');
-    const have = await page.evaluate(async (n) => {
+    // (QUICK-UPDATES: the worker keeps each file once, by its content, under its hash: every content its list names must be in the store,
+    //  each looked for by name, the film's among them)
+    const sw = readFileSync(`${process.env.ROOT ?? 'out/web'}/sw.js`, 'utf8');
+    const files = [...listedFiles(process.env.ROOT ?? 'out/web')];
+    const all = /HASHES = '([0-9a-f]+)'/.exec(sw)[1];
+    const hashes = files.map((_, i) => all.slice(i * 16, i * 16 + 16));
+    const film = hashes[files.indexOf('films/intro.mp4')];
+    const have = !!film && all.length === files.length * 16 && await page.evaluate(async ([want, film]) => {
       (await navigator.serviceWorker.ready).active.postMessage({ kind: 'installed' });
       for (let i = 0; i < 240; i++) {
-        let kept = 0;
-        for (const k of await caches.keys()) if (k !== 'legends-installed') kept += (await (await caches.open(k)).keys()).length;
-        if (kept >= n) return !!(await caches.match('films/intro.mp4'));
+        const kept = new Set((await caches.has('legends-store')) ? (await (await caches.open('legends-store')).keys()).map((r) => r.url.split('/').pop()) : []);
+        if (want.every((h) => kept.has(h))) return kept.has(film);
         await new Promise((ok) => setTimeout(ok, 500));
       }
       return false;
-    }, listedFiles(process.env.ROOT ?? 'out/web').length);
+    }, [[...new Set(hashes)], film]);
     ok(have, 'the worker keeps the whole game, the film with it');
     own.closeAllConnections(); await new Promise((ok) => own.close(ok));
     await page.reload();

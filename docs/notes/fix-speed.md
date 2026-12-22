@@ -227,9 +227,11 @@ its first screen. Now a screen waits for its own, and the rest come behind.
   the one it lists (QUICK-UPDATES' `own`). An installed game says "installed" only after that, or its worker, which fetches afresh
   whatever it lacks, would fetch them all a second time. The worker is unchanged.
 - **A new player's film has the line first** (`Game.start`): the title, then the intro, need none of the fight's pictures, so those start
-  once the film is in, at Begin whatever the film does, or after eight seconds, and come while it plays. On a fast line, or offline, they
-  have two seconds to be done before the film starts: all their work on its first moments had the film given up as one that will not
-  start (found by the offline tour).
+  once the film is in, at Begin whatever the film does, or after eight seconds, and come while it plays. The film then
+  waits for them after Begin, as all their work on its first moments had the film given up as one that will not start (found by the
+  offline tour): two seconds at most on a slow line, ten on a fast one or offline (`filmWait` in `src/openingRules.ts`, from how fast
+  the game's code came). It had been two seconds for every line until after 0.805.0, too short for a slow phone on a fast line.
+  `begin.mjs` watches it: the wait after Begin was 1.2 s at most at CPU x4 and 3.0 s at x8, the film played every time.
 
 ## Measured against 0.796.0 (CPU x4, a first visit, taps made the instant they can be; seconds)
 

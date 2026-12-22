@@ -95,6 +95,8 @@
 // the roster within its band once the Yokai's slip and a weakening's end were put right. Every scenario passed before those three numbers moved.)
 // (FIX-LATE-GAME, the owner's yes, docs/notes/fix-late-game.md, re-recorded from the tests' own output the eleven scenarios with a demon in them left out over
 // ground nobody stands on: it flies back in (`walksOf`), where it stood still to the end of the fight. Every other scenario keeps its hash.)
+// (VOICE, the owner's ask for graver words, docs/design/voice.md, re-recorded `army` and `daily`: the bosses' cries at their second forms are in
+// the fight's log, and their words changed (`bossPhases.ts`); with the old words put back, both keep their old hashes, so no fight moved)
 import { ARCANA_SHARE } from '../src/sim/abilities';
 import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';
@@ -108,6 +110,7 @@ import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
+import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
 import { RUN_EVENTS } from '../src/sim/events';
 
@@ -137,6 +140,9 @@ MOVE_EVEN.on = false;
 //  the skill (`ARCANA_SHARE`; the greedy player of `daily` wears one): off here. Both are held by their own test, `fix-paid-relics-2`.)
 BLOW_EVEN.on = false;
 ARCANA_SHARE.on = false;
+// (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
+// recorded; the rule has its own tests in `foes-tire.test.ts`.)
+FOES_TIRE.on = false;
 
 // (ONE-OF-EACH, the owner's rule of one unit of a hero on the field, docs/notes/one-of-each.md, re-recorded `army` and `daily`: the greedy player
 // fields one of each kind, where it fielded two of a kind before; `daily` again for its foes' new start, `DAILY_START` 0.565; every other

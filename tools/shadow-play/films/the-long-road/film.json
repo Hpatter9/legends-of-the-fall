@@ -1,0 +1,20 @@
+{
+  "title": "The Long Road",
+  "length": 14.1,
+  "kbps": 1056,
+  "figures": { "keep": ["src/art/war-table/keep-5.webp", 1, 1.4], "deadBoar": ["src/art/cine/foe-boarKing.webp", 0.5, 1.6], "lord": ["src/art/cine/foe-forestBoss3.webp", 0.5, 1.6], "mino": ["src/art/cine/foe-minotaurChampion.webp", 0.5, 1.6], "titan": ["src/art/cine/foe-forgeTitan.webp", 0.5, 1.6] },
+  "lights": { "win": ["src/art/war-table/keep-5.webp", 1] },
+  "strips": {
+    "flag": ["src/art/units/hero_res_banneret.png", 154, 109, 1, 4, 3, 2.2],
+    "knight": ["src/art/units/cls_paladin_1.png", 76, 69, 0, 8, 4, 2.6],
+    "cleric": ["src/art/units/cls_cleric_1.png", 74, 67, 0, 8, 4, 2.6],
+    "ranger": ["src/art/units/cls_ranger_1.png", 72, 68, 0, 5, 4, 2.6],
+    "druid": ["src/art/units/cls_druid_1.png", 70, 69, 0, 5, 4, 2.6]
+  },
+  "lands": ["crystal", "autumn", "forest", "temple", "shrine", "forge", "snow"],
+  "music": [["camp", 0, 0, 4.9, 0.7, 0.4, 0.6], ["battle", 0, 4.6, 9.5, 0.6, 0.6, 1.2]],
+  "cues": [
+    [0.2, "steps-1", 0.5, 1.1], [0.95, "steps-2", 0.5, 1.1], [1.7, "steps-1", 0.5, 1.1], [2.45, "steps-2", 0.5, 1.1], [3.2, "steps-1", 0.5, 1.1], [3.95, "steps-2", 0.5, 1.1], [4.7, "steps-1", 0.5, 1.1], [5.45, "steps-2", 0.5, 1.1], [6.2, "steps-1", 0.5, 1.1], [6.95, "steps-2", 0.5, 1.1], [7.7, "steps-1", 0.5, 1.1], [8.45, "steps-2", 0.5, 1.1], [9.2, "steps-1", 0.5, 1.1], [9.95, "steps-2", 0.5, 1.1],
+    [0, "windGust-1", 0.25, 0.7], [4.55, "holyChime-1", 0.8], [5.75, "holyChime-2", 0.6], [6.95, "holyChime-1", 0.6, 1.12], [8.15, "holyChime-2", 0.6, 1.12], [9.35, "holyChime-1", 0.65, 1.26], [10.6, "windGust-2", 0.6], [11.0, "cineWhoosh-1", 0.5], [12.0, "greatHorn-1", 0.35]
+  ]
+}

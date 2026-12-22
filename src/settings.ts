@@ -13,7 +13,7 @@ import { entitledHere, productById, PRODUCTS } from './iapRules';
 /** COSMETICS: Starfall summons' entitlement. */
 const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
-import { glyphWord } from './paintedButton';
+import { glyphWord, medal } from './paintedButton';
 import { tips } from './tips';
 import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
 import { showCopyCode, showLoadCode } from './saveCodeView';
@@ -52,6 +52,8 @@ export interface Settings {
   councilSort?: string;
   /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
   keepDay?: boolean;
+  /** SHADOW-SCENES: the scripted scenes as a live shadow play (a trial, off; the Developer page; docs/notes/shadow-scenes.md). */
+  shadowScenes?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
   music: number;
   /** Effects volume, 0 to 100, on the same curve. */
@@ -129,6 +131,7 @@ export function parseSettings(raw: string | null): Settings {
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
     ...(saved.keepDay === true ? { keepDay: true } : {}),
+    ...(saved.shadowScenes === true ? { shadowScenes: true } : {}),
     ...(typeof saved.councilSort === 'string' && /^[a-z]{1,16}$/.test(saved.councilSort) ? { councilSort: saved.councilSort } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
@@ -211,7 +214,7 @@ export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' |
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'sound', title: 'Sound', hint: 'Music and effects volumes' },
   { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
-  { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
+  { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero voices, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
@@ -312,7 +315,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
     case 'gameplay':
       return [
         speedRow(s.speed),
-        toggleRow('Hero quips', 'Heroes (and now and then Duchess) say the odd word in a small speech bubble', 'quips', s.quips),
+        toggleRow('Hero voices', 'Heroes speak now and then in a small speech bubble, and Duchess bleats', 'quips', s.quips),
         toggleRow('Cinematics', 'The painted scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
@@ -604,7 +607,7 @@ function devRows(): HTMLElement[] {
   one.className = 'pair';
   one.append(b);
   r.append(one);
-  return [...rows, r];
+  return [...rows, r, toggleRow('Shadow play scenes', 'A trial: the story scenes played as paper figures before stained glass', 'shadowScenes', settings().shadowScenes === true)];
 }
 
 function row(title: string, hint: string): [HTMLElement, HTMLElement] {
@@ -634,7 +637,7 @@ function rulerRow(value: RulerId): HTMLElement {
   b.setAttribute('aria-label', `Ruler: ${ruler.name}, ${ruler.role}. Change`);
   const picture = rulerPortrait(ruler.id);
   const label = document.createElement('span');
-  label.textContent = 'Change ▾';
+  label.append('Change', medal('g-down'));
   b.append(picture, label);
   b.addEventListener('click', () =>
     openPicker(
@@ -804,7 +807,7 @@ function entranceRow(value: EntranceSetting): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'shadowScenes', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
@@ -862,7 +865,7 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   b.className = 'costumeOpen';
   b.setAttribute('aria-haspopup', 'dialog');
   b.setAttribute('aria-label', `Duchess costume: ${worn.name}. Change`);
-  b.textContent = 'Change ▾';
+  b.append('Change', medal('g-down'));
   b.addEventListener('click', () =>
     openPicker(
       {

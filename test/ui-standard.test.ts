@@ -59,11 +59,12 @@ const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuild
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
   // (rewards and reveals)
-  '.chestShow', '.unlock', '.earnedArrival', '.ebLayer', '.ecnLayer',
+  '.ebLayer', '.ecnLayer',
 ];
 
 /** Layers that are not menus, and what each is. */
 const NOT_A_MENU: Record<string, string> = {
+  '.chestShow': 'a chest opening, a show', '.unlock': 'a film’s end card, a full-screen show', '.earnedArrival': 'a hero’s arrival, a show a tap skips',
   '#home': 'the home page', '#hmSheet': 'the hero’s page', '#ptSheet': 'the hero’s page, over the War Council', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
   '.shopView': 'the Shop page', '.stallView': 'Hester’s Stall, a page', '#stage': 'the board’s canvas', '#sky': 'the sky behind the board',
   '#loading': 'the loading screen', '#turnUp': 'the ask to hold the phone upright', '#coach': 'the guided run’s pointer layer',

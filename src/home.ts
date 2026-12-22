@@ -14,10 +14,11 @@ import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
+import { campCall } from './campCallRules';
 import { campWarning, firstWinLine } from './campAdviceRules';
 import { firstWinStep } from './sim/firstWin';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
-import { pointedArmy } from './nextFightRules';
+import { nextFight, openFights, pointedArmy } from './nextFightRules';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -75,10 +76,11 @@ import { Library } from './library';
 import { CampScene } from './camp';
 import { readyKinds } from './sim/rankUp';
 import type { ComebackGo } from './sim/comeback';
-import { announceArmy, armyIsNext } from './armyShown';
+import { announceArmy, armyBanner, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
+import { kingTaleFirst } from './storyFilm';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import { questById } from './sim/questData';
 import { drawQuestLog, type LogTab } from './questLog';
@@ -583,7 +585,8 @@ export class Home {
     if (!q || !snap || !handIn(m, id, todayKey(), Date.now())) return false;
     saveMeta(m);
     this.refresh();
-    openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
+    // (SHADOW-PLAY: a king it has just won has their tale told first)
+    kingTaleFirst(m, snap, () => saveMeta(m), () => void openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() }));
     return true;
   }
 
@@ -1069,25 +1072,35 @@ export class Home {
     const progress = armyStars(m, next);
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
-    const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
+    // (SECOND-HOUR: with every open fight Overmatched and this army beaten, its next tier says so: no beaten army is named with no reason)
+    const warn = info ? null : !armyCleared(m, next.id) ? campWarning(m, next) : pointedArmy(m) ? null : campWarning(m, next, Math.max(0, openFights(m).find((f) => f.army.id === next.id)?.tier ?? 0));
     // (FIRST-WIN: a newcomer is told the fight to win next, over any army's banner)
     const first = !info ? firstWinLine(m, todayKey(), !!campGate(m)) : null;
     if (first) fr.append(Object.assign(iconEl('div', 'hmBanner hmFirst', first), { role: 'note' }));
     else if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
-    else if (!info && armyIsNext(progress) && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    else if (!info && armyIsNext(progress)) {
+      const ahead = nextFight(m);
+      const tier = ahead?.army.id === next.id ? ahead.tier : 0;
+      if (announceArmy(tier ? `${next.id}:${tier}` : next.id, storage())) fr.append(iconEl('div', 'hmBanner', armyBanner(next, progress, armyCleared(m, next.id), tier)));
+    }
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
-    const gate = campGate(m);
-    if (gate) {
+    // (SECOND-HOUR: with none to raise, the chests waiting, or a building the crowns can pay for: one call at a time, `campCallRules.ts`)
+    const said = info ? (campGate(m) ? campCall(m) : null) : campCall(m);
+    if (said) {
       const call = el('button', 'hmGateCall');
       // (FIRST-HOUR-3: a win held the next army's card for this call: it glows the louder)
       call.classList.toggle('hmLoud', sanctumFirst(m) || gateHeld(m));
       call.type = 'button';
-      call.dataset.gate = gate.feature;
+      if (said.kind === 'gate') call.dataset.gate = said.feature;
+      else call.dataset.call = said.kind;
       // (FIX-UI: the Castle tab's own painted medallion, where a text glyph of a house stood in for an icon)
-      call.append(medal('tab-castle'), iconEl('span', '', gate.line));
+      const icon = said.kind === 'chests' ? Object.assign(el('img', 'pbIco'), { src: sweepUrl('chest-bronze'), alt: '' }) : medal('tab-castle');
+      call.append(icon, iconEl('span', '', said.line));
       call.addEventListener('click', () => {
+        // (the pile's own button on the camp does the opening: "Open all", or the one chest)
+        if (said.kind === 'chests') return ($('home').querySelector<HTMLElement>('.csAll') ?? $('home').querySelector<HTMLElement>('.csChest'))?.click();
         this.show('castle');
-        this.castle.focusGate(gateOf(gate.feature).site);
+        this.castle.focusGate(said.kind === 'gate' ? gateOf(said.feature).site : said.site);
       });
       fr.append(call);
     }

@@ -4,7 +4,7 @@ import { ALL_HEROES } from '../src/sim/units';
 import { TRAITS, traitsOf } from '../src/sim/traits';
 import { Rng } from '../src/sim/rng';
 import {
-  BANTER, DUCHESS_LINES, FOE_GRUMBLES, HERO_QUIPS, LOADING_TIPS, AWARD_JOKES, QUIP_KINDS, QUIP_MAX, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN,
+  BANTER, DUCHESS_LINES, FOE_THREATS, HERO_QUIPS, LOADING_TIPS, AWARD_LINES, QUIP_KINDS, QUIP_MAX, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN,
   type QuipKind,
 } from '../src/quipData';
 import { ACHIEVEMENTS } from '../src/sim/achievements';
@@ -13,7 +13,7 @@ import { addUnit, startBattle, type Battle, type BattleEvent } from '../src/sim/
 import { KITS, tryCast, ULT_LEVEL } from '../src/sim/abilities';
 import { gradeBoost } from '../src/sim/run';
 import {
-  closeCalls, GAP_MS, KIND_MAX, LOW_HP, pickPair, QuipBox, SCENE_MAX, ultimatesCast,
+  closeCalls, GAP_MS, KIND_MAX, LOW_HP, pickPair, QuipBox, quipHold, SCENE_MAX, ultimatesCast,
 } from '../src/render/quipRules';
 import { DEFAULTS, parseSettings } from '../src/settings';
 
@@ -42,42 +42,33 @@ test('banter is for real traits, five pairs each, and short', () => {
   }
 });
 
-test('the funny text is there and short enough for a bubble or a line', () => {
+test('the results, recaps, tips and threats are there and short enough for a bubble or a line', () => {
   // (STAND-GONE: three loading tips were the Last Stand's, and went with it)
   const limits: [readonly string[], number, number][] = [
     // (CALAMITY-GONE: the loading tips are 25, its two gone)
-    [FOE_GRUMBLES, 40, 90], [LOADING_TIPS, 25, 130], [RECAP_WIN, 12, 90], [RECAP_LOSS, 12, 90], [RESULT_WIN, 12, 90], [RESULT_LOSS, 12, 90],
+    [FOE_THREATS, 40, 90], [LOADING_TIPS, 25, 130], [RECAP_WIN, 12, 90], [RECAP_LOSS, 12, 90], [RESULT_WIN, 12, 90], [RESULT_LOSS, 12, 90],
   ];
   for (const [list, n, max] of limits) {
     assert.equal(list.length, n);
     assert.equal(new Set(list).size, n, 'no line twice');
     for (const t of list) assert.ok(t.length > 5 && t.length <= max, t);
   }
-  for (const t of Object.values(AWARD_JOKES)) assert.ok(t.length <= 90, t);
-  for (const id of Object.keys(AWARD_JOKES)) assert.ok(ACHIEVEMENTS.some((a) => a.id === id), `${id} is no achievement`);
-  for (const a of ACHIEVEMENTS) assert.ok(AWARD_JOKES[a.id], `${a.id} has no aside`);
+  for (const t of Object.values(AWARD_LINES)) assert.ok(t.length <= 90, t);
+  for (const id of Object.keys(AWARD_LINES)) assert.ok(ACHIEVEMENTS.some((a) => a.id === id), `${id} is no achievement`);
+  for (const a of ACHIEVEMENTS) assert.ok(AWARD_LINES[a.id], `${a.id} has no line`);
 });
 
-test('Duchess says only Mehh and Nom (and, in brackets, what she means), bar the opening one Baaaah', () => {
-  const word = /^(?:m+e+h+(?:-heh)*|meh-meh|n+o+m+)[.!?,]*$/i;
-  const check = (t: string, where: string) => {
-    const spoken = t.replace(/\([^)]*\)/g, ' ').split(/\s+/).filter(Boolean);
-    assert.ok(spoken.length > 0, where);
-    for (const w of spoken) assert.match(w.replace(/\.{2,}$/, '.'), word, `${where}: ${t}`);
-  };
-  for (const kind of ['tap', 'nibble', 'bigHit', 'boss', 'wipe'] as const) {
-    assert.ok(DUCHESS_LINES[kind].length >= 6, kind);
-    for (const t of DUCHESS_LINES[kind]) {
-      assert.ok(t.length <= 40, t);
-      check(t, kind);
-    }
+test('Duchess only bleats: no words, no brackets (docs/design/voice.md)', () => {
+  for (const [kind, lines] of Object.entries(DUCHESS_LINES)) {
+    assert.ok(lines.length >= 6 || kind === 'won', kind);
+    assert.equal(new Set(lines).size, lines.length, `${kind}: no line twice`);
+    for (const t of lines) for (const w of t.split(' ')) assert.match(w, /^m+e+h+(?:[.!?]|\.{3})$/i, `${kind}: ${t}`);
   }
-  assert.equal(DUCHESS_LINES.ate.length, 25);
   for (const id of SCENE_ORDER) for (const sh of SCENES[id].shots) for (const l of sh.lines ?? []) if (l.who === 'duchess') assert.match(l.text, /^(Mehh|Baaaah)\.$/, id);
 });
 
 // (CALAMITY-GONE: Gorvak, its first herald, shouted in capitals too; his scenes went with it)
-test('the machines shout in capitals, and the shambler hrrngh', () => {
+test('the machines speak in capitals, and the shambler groans', () => {
   for (const hero of ['rifleBot', 'siegeBot']) for (const kind of KINDS) for (const t of HERO_QUIPS[hero][kind]) assert.equal(t, t.toUpperCase(), `${hero} ${kind}: ${t}`);
   for (const [a, b] of BANTER.machine) {
     assert.equal(a, a.toUpperCase(), a);
@@ -87,7 +78,7 @@ test('the machines shout in capitals, and the shambler hrrngh', () => {
 });
 
 test('no new line has curly quotes, dashes, markdown, or the awakening called an ascension', () => {
-  const all = [HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_GRUMBLES, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_JOKES];
+  const all = [HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_THREATS, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_LINES];
   const text = JSON.stringify(all);
   assert.doesNotMatch(text, /[\u2018\u2019\u201c\u201d\u2013\u2014]|\*/);
   for (const id of SCENE_ORDER) {
@@ -100,7 +91,7 @@ test('no new line has curly quotes, dashes, markdown, or the awakening called an
 });
 
 test('no new text names a model', () => {
-  const all = JSON.stringify([HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_GRUMBLES, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_JOKES]);
+  const all = JSON.stringify([HERO_QUIPS, BANTER, DUCHESS_LINES, FOE_THREATS, LOADING_TIPS, RECAP_WIN, RECAP_LOSS, RESULT_WIN, RESULT_LOSS, AWARD_LINES]);
   assert.ok(!/claude|opus|sonnet|haiku|gpt/i.test(all));
 });
 
@@ -111,6 +102,16 @@ const talker = (enabled = () => true) => {
   }
   throw new Error('no seed talks');
 };
+
+test('a bubble stays long enough to read its line, and is gone before the next may come', () => {
+  let longest = 0;
+  for (const d of Object.values(HERO_QUIPS)) for (const lines of Object.values(d)) for (const t of lines) {
+    const words = t.split(/\s+/).length;
+    assert.ok(quipHold(t) >= words * 260, t);
+    longest = Math.max(longest, quipHold(t));
+  }
+  assert.ok(longest <= GAP_MS + 500, `${longest}`);
+});
 
 test('a quip is held back inside the gap and let through after it', () => {
   const b = talker();
@@ -136,7 +137,7 @@ test('nothing is said when quips are off', () => {
   const b = talker(() => false);
   for (let i = 0; i < 100; i++) assert.equal(b.say('knight', 'won', i * GAP_MS), null);
   assert.equal(b.ending(['knight', 'samurai'], true, 0), null);
-  assert.equal(b.grumble(2, 0), null);
+  assert.equal(b.threat(2, 0), null);
 });
 
 test('a hero is placed for the first time once a scene', () => {
@@ -314,15 +315,15 @@ test('pickPair finds nothing for heroes with no trait in common', () => {
   assert.ok(pickPair(['knight', 'peasant'], new Rng(1)));
 });
 
-test('a foe grumbles at most once a scene, and less often than not in a big band', () => {
+test('a foe speaks at most once a scene, and less often than not in a big band', () => {
   let big = 0;
   let small = 0;
   for (let seed = 1; seed < 400; seed++) {
     const a = new QuipBox(seed);
-    if (a.grumble(8, 0)) big++;
-    assert.equal(a.grumble(8, 100000), null);
+    if (a.threat(8, 0)) big++;
+    assert.equal(a.threat(8, 100000), null);
     const b = new QuipBox(seed);
-    if (b.grumble(2, 0)) small++;
+    if (b.threat(2, 0)) small++;
   }
   assert.ok(small > big && big < 200);
 });

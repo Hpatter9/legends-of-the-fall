@@ -6,6 +6,7 @@ import { mythicKits } from './mythicCombat';
 //
 // Randomness comes from the battle's own side stream (`b.skillRng`), so the fight's main stream is left alone.
 
+import { tiredHeal } from './foesTire';
 import { perkCast, perkUlt } from './traitPerks';
 import { FEEL } from './feel';
 import { sightClear, standable, tileAt, type At } from './board';
@@ -384,7 +385,7 @@ const sorted = (fs: Unit[]) => fs.sort((x, y) => x.hp - y.hp || x.id - y.id);
 export function mendUnit(u: Unit, amount: number, out: BattleEvent[], by: Unit = u): void {
   // (poison cuts healing, a curse turns it to harm: STATUS-FX)
   amount = healThrough(u, amount, out);
-  const n = Math.min(Math.round(amount * (u.healMult ?? 1)), u.maxHp - u.hp);
+  const n = Math.min(Math.round(amount * (u.healMult ?? 1) * tiredHeal(u)), u.maxHp - u.hp);
   if (n <= 0 || !u.alive) return;
   u.hp += n;
   by.healed = (by.healed ?? 0) + n;
@@ -1777,9 +1778,9 @@ export function tryCast(b: Battle, me: Unit, out: BattleEvent[]): boolean {
  *  to the skill's tune as a talent's `pow` is, which is 5% more for one hero and 357% for another: so for the fights recorded before it. */
 export const ARCANA_SHARE = { on: true };
 /** FIX-PAID 3: a talent's `pow` as a true share too (multiplied, as Arcana's is): "40% stronger" makes the skill 40% stronger, at every skill
- *  level, for every hero, in place of a figure added to the skill's tune (800% on a light skill, 10% on a heavy one). OFF: it moves the
- *  heroes who lived on such a talent, and the owner decides from the table (docs/notes/fix-paid-pow.md). The talents' words follow it. */
-export const POW_SHARE = { on: false };
+ *  level, for every hero, in place of a figure added to the skill's tune (800% on a light skill, 10% on a heavy one). On since
+ *  0.806.0, the owner's choice (what it moves: docs/notes/fix-paid-pow.md); off for the fights recorded before it. The talents' words follow it. */
+export const POW_SHARE = { on: true };
 /** Cast a skill with the caster's `pow` talent (and `more`, an ultimate's) lifting its attack while it runs: the blows, the volleys and meteors, the healing and what is called up all take it.
  *  `stat` is the skill's own ability's share over the hero's blows (STATS batch 2, `statShare` in `heroKits.ts`): it lifts the attack the skill
  *  carries, but not `castPower`, so what a skill lasts is not stretched by a score. */
@@ -2163,7 +2164,7 @@ export function tickStatus(b: Battle, out: BattleEvent[]): void {
     for (const c of b.cabbages) {
       const walker = b.units.find((x) => x.alive && x.u === c.u && x.v === c.v);
       if (walker) {
-        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1)));
+        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1) * tiredHeal(walker)));
         walker.hp = Math.min(walker.maxHp, walker.hp + healAmt);
         out.push({ kind: 'heal', to: walker.id, amount: healAmt });
       } else {

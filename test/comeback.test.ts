@@ -1,9 +1,11 @@
 // "How to come back stronger" after a real defeat (docs/notes/ux-fixes.md): pointers drawn from the save itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comebackTips, meantLevel, partyLevel, type ComebackTip } from '../src/sim/comeback';
+import { comebackTips, partyLevel, type ComebackTip } from '../src/sim/comeback';
 import { newMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { armyById } from '../src/sim/armies';
+import { armyChallenge } from '../src/sim/armyChallenge';
+import { powerText } from '../src/sim/power';
 import { xpFor } from '../src/sim/levels';
 import { roleOf } from '../src/sim/suggest';
 
@@ -16,17 +18,34 @@ const save = (level = 1): Meta => {
   return m;
 };
 
-test('a party under the army\'s level is told to train first, with the levels named, and pointed at an easier army', () => {
+test('a fight beyond the party: train first, by the War Room\'s own word and sum, and the camp\'s own next fight', () => {
   const m = save(1);
   m.armies.orcs = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } };
-  const tips = comebackTips(m, { army: 'undead', tier: 0, party: m.party });
-  assert.equal(tips[0].id, 'train');
-  assert.match(tips[0].text, /the Undead Legion is meant for level 8, and your party averages level 1/);
+  const { strength, target, label } = armyChallenge(m, armyById('undead')!, 0);
+  assert.equal(label, 'Overmatched');
+  const tips = comebackTips(m, { army: 'undead', tier: 0, party: m.party, next: { army: 'orcs', tier: 0 } });
+  assert.equal(tips[0].text, `Train your heroes: the Undead Legion is Overmatched for your party, strength ${powerText(strength)} against ${powerText(target)}.`);
   assert.deepEqual(tips[0].go, { to: 'heroes' });
   const easier = tips.find((t) => t.id === 'easier');
-  assert.ok(easier, 'an easier army is offered');
+  assert.match(easier!.text, /^Fight the Orc Warband first/);
   assert.deepEqual(easier!.go, { to: 'armies', army: 'orcs' });
   assert.ok(tips.length >= 2 && tips.length <= 4);
+});
+
+test('the loss and the War Room are of one mind of every fight: told to train only where the War Room says Stretch or Overmatched', () => {
+  const seen = new Set<string>();
+  for (const level of [1, 6, 10, 14, 18, 25, 40]) {
+    const m = save(level);
+    for (const army of ['orcs', 'undead', 'beasts', 'golems']) for (const tier of [0, 1, 2]) {
+      const { label } = armyChallenge(m, armyById(army)!, tier);
+      seen.add(label);
+      const train = comebackTips(m, { army, tier, party: m.party }, 12).find((t) => t.id === 'train');
+      assert.equal(!!train, label === 'Stretch' || label === 'Overmatched', `${army} ${tier} at ${level}: ${label}`);
+      if (train) assert.ok(train.text.includes(label), train.text);
+      assert.ok(!/meant for level/.test(train?.text ?? ''));
+    }
+  }
+  assert.equal(seen.size, 4, 'every word was met');
 });
 
 test('a party at the army\'s level is not told to train', () => {
@@ -36,15 +55,11 @@ test('a party at the army\'s level is not told to train', () => {
   assert.equal(partyLevel(m, m.party), 10);
 });
 
-test('a harder tier is meant for a higher level, and the advice is to drop a tier', () => {
-  const a = armyById('orcs')!;
-  assert.equal(meantLevel(a, 0), 1);
-  assert.equal(meantLevel(a, 1), 25);
-  assert.ok(meantLevel(armyById('golems')!, 1) >= armyById('golems')!.level);
-  const m = save(10);
-  const tips = comebackTips(m, { army: 'orcs', tier: 1, party: m.party });
+test('a harder tier beyond the party, with no other fight pointed to: back a tier', () => {
+  const m = save(1);
+  const tips = comebackTips(m, { army: 'orcs', tier: 2, party: m.party });
   assert.deepEqual(ids(tips).slice(0, 2), ['train', 'easier']);
-  assert.match(tips[1].text, /Normal/);
+  assert.match(tips[1].text, /^Go back to Hard/);
 });
 
 test('earned strength not taken is pointed out: a rank and talent points', () => {

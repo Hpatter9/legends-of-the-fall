@@ -1,0 +1,113 @@
+{
+  "title": "The Golem Forge, cooling",
+  "out": "army-broken-golems",
+  "length": 7.5,
+  "kbps": 1200,
+  "figures": {
+    "titan": [
+      "src/art/cine/foe-forgeTitan.webp",
+      1,
+      2.6
+    ],
+    "stone": [
+      "src/art/cine/foe-stoneGolem.webp",
+      0.5,
+      1.6
+    ],
+    "keep": [
+      "src/art/war-table/keep-5.webp",
+      1,
+      1.6
+    ]
+  },
+  "strips": {},
+  "lands": [
+    "forge",
+    "volcano"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      2.2,
+      5.3,
+      0.65,
+      0.7,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.2,
+      "swingHeavy-2",
+      0.9
+    ],
+    [
+      0.38,
+      "ultImpact-1",
+      0.8
+    ],
+    [
+      0.42,
+      "hitSword-1",
+      0.9,
+      0.6
+    ],
+    [
+      1.0,
+      "gateBreak-1",
+      0.7
+    ],
+    [
+      1.25,
+      "slam-1",
+      0.9,
+      0.8
+    ],
+    [
+      1.5,
+      "gateBreak-2",
+      0.7
+    ],
+    [
+      1.7,
+      "slam-2",
+      0.9,
+      0.8
+    ],
+    [
+      2.15,
+      "deathStone-1",
+      1.0,
+      0.8
+    ],
+    [
+      2.35,
+      "slam-1",
+      1.0,
+      0.7
+    ],
+    [
+      2.37,
+      "earthRumble-2",
+      0.8
+    ],
+    [
+      2.6,
+      "poisonHiss-1",
+      0.6,
+      0.8
+    ],
+    [
+      3.3,
+      "poisonHiss-2",
+      0.4,
+      0.8
+    ],
+    [
+      4.8,
+      "rustle-3",
+      0.4
+    ]
+  ]
+}

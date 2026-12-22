@@ -24,7 +24,8 @@
 .cxCard b { max-width: 100%; font: 700 11px/1.1 var(--body); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cxCard small { font-size: 10px; color: var(--dim); font-weight: 400; }
 .cxPort { width: 52px; height: 52px; image-rendering: pixelated; background: radial-gradient(var(--s8), var(--s1)); border-radius: 6px; border: 2px solid var(--s1); }
-.cxCard.dark .cxPort { filter: brightness(0); }
+/* (a hero not met: its shape, dark, on the card itself: with the frame's ground blackened too it was a plain black square) */
+.cxCard.dark .cxPort { background: none; border-color: transparent; box-shadow: none; filter: brightness(0) drop-shadow(0 0 1px #a9b49a) drop-shadow(0 0 3px #6f7d6266); }
 .cxCard.dark .cxPort.cxUnknown { display: block; box-sizing: border-box; filter: none; border: 0; box-shadow: none; background: url(ui/release/codex-unknown.webp) center / 100% 100% no-repeat; }
 .cxCard.dark b { color: var(--dim); }
 /* An entry's sheet is a standard ornate menu (`ornateMenu.ts`, FIX-UI). Its header keeps the sheet's own shape: the picture on the left,

@@ -185,7 +185,7 @@ export function triggerLuckyBleat(state: DuchessBattleState, rand: () => number 
     return {
       kind: 'startle',
       durationMs: 400,
-      text: 'Startled by livestock',
+      text: 'Startled',
     };
   }
   return {
@@ -206,11 +206,11 @@ export type DuchessTreat =
   | { kind: 'lore'; snippet: string; message: string };
 
 export const DUCHESS_LORE_SNIPPETS: readonly string[] = [
-  "Under the hay lies Duchess's secret journal: 'Day 412: They still believe the king runs the castle. Ate a court parchment.'",
-  "A damp scrap of paper: 'Official Decree: Duchess is exempt from military conscription and all cabbage taxes.'",
-  "A chewed recipe card: 'Old Tavern Stew: Step 1 - Do not let the goat near the cauldron.'",
-  "A crumpled letter: 'Day 104: Duchess sat on my spellbook again. Fireball delayed.'",
-  "A dusty tablet: 'Prophecy speaks of a horned monarch of fluff who rules without words.'",
+  "A child's drawing of the keep, with a goat standing in front of the gate.",
+  "A guard's note: 'She stood with us all night in the snow. Give her the good hay.'",
+  "A bell on a worn strap. The name on it is older than the keep's last king.",
+  "A soldier's letter, never sent: 'The goat follows me on my watch. I am glad of it.'",
+  "A strip of red banner, chewed at one edge and kept safe under the hay.",
 ];
 
 export function rollDailyTreat(rand: () => number = Math.random): DuchessTreat {
@@ -220,7 +220,7 @@ export function rollDailyTreat(rand: () => number = Math.random): DuchessTreat {
     return {
       kind: 'stones',
       amount,
-      message: `Duchess nudged off! Found ${amount} raven${amount > 1 ? 's' : ''} roosting in the hay!`,
+      message: `Duchess stands up. ${amount > 1 ? `${amount} ravens were` : 'A raven was'} sheltering in the hay.`,
     };
   }
   if (r < 0.7) {
@@ -228,14 +228,14 @@ export function rollDailyTreat(rand: () => number = Math.random): DuchessTreat {
     return {
       kind: 'crowns',
       amount,
-      message: `Duchess nudged off! Found ${amount} gold crowns in the hay!`,
+      message: `Duchess stands up. There are ${amount} crowns in the hay.`,
     };
   }
   const snippet = DUCHESS_LORE_SNIPPETS[Math.floor(rand() * DUCHESS_LORE_SNIPPETS.length)];
   return {
     kind: 'lore',
     snippet,
-    message: `Duchess nudged off! Lore snippet: "${snippet}"`,
+    message: `Duchess stands up. In the hay: ${snippet}`,
   };
 }
 
@@ -286,12 +286,12 @@ export interface DuchessCosmeticDef {
 }
 
 export const DUCHESS_COSMETICS: readonly DuchessCosmeticDef[] = [
-  { id: 'none', name: 'None', desc: 'Duchess in her natural regal splendour.', hint: 'Default', unlocked: () => true },
-  { id: 'crown', name: 'Tiny Tin Crown', desc: 'A slightly crooked tin coronet perched with sovereign grace.', hint: 'Tap Duchess 5 times', unlocked: (m) => (m?.duchessTaps ?? 0) >= 5 },
-  { id: 'wizard', name: 'Wizard Hat', desc: 'A pointy star-speckled hat smelling faintly of cabbages and mana.', hint: 'Trigger Lucky Bleat in battle', unlocked: (m) => !!m?.duchessLucky },
-  { id: 'quiver', name: 'Archery Quiver', desc: 'A miniature leather quiver slung diagonally across her back.', hint: 'Find her daily haystack treat', unlocked: (m) => !!m?.duchessHay },
+  { id: 'none', name: 'None', desc: 'Duchess as she is.', hint: 'Default', unlocked: () => true },
+  { id: 'crown', name: 'Tiny Tin Crown', desc: 'A small crown of tin, made for her by the children of the keep.', hint: 'Tap Duchess 5 times', unlocked: (m) => (m?.duchessTaps ?? 0) >= 5 },
+  { id: 'wizard', name: 'Wizard Hat', desc: 'A pointed hat sewn with stars. It belonged to a wizard who did not come home.', hint: 'Trigger Lucky Bleat in battle', unlocked: (m) => !!m?.duchessLucky },
+  { id: 'quiver', name: 'Archery Quiver', desc: 'A little leather quiver, slung across her back.', hint: 'Find her daily haystack treat', unlocked: (m) => !!m?.duchessHay },
   // (COSMETICS: the Shop's three; owned by the store's entitlement, never by play)
-  { id: 'regalia', name: 'Royal Regalia', desc: 'An ermine cape and a jewelled crown, as befits Her Grace.', hint: 'In the Shop', entitlement: 'duchess_regalia', unlocked: () => entitledHere('duchess_regalia') },
+  { id: 'regalia', name: 'Royal Regalia', desc: 'An ermine cape and a jewelled crown.', hint: 'In the Shop', entitlement: 'duchess_regalia', unlocked: () => entitledHere('duchess_regalia') },
   { id: 'knight', name: 'Little Knight', desc: 'A plumed steel helm, polished for the charge.', hint: 'In the Shop', entitlement: 'duchess_knight', unlocked: () => entitledHere('duchess_knight') },
   { id: 'lantern', name: 'Lantern', desc: 'A little brass lantern hung from her horns, its candle lit.', hint: 'In the Shop', entitlement: 'duchess_lantern', unlocked: () => entitledHere('duchess_lantern') },
 ];
