@@ -272,12 +272,15 @@ const moveIn = async () => {
   return true;
 };
 
-/** Clear from the store every file that neither this version nor one being fetched lists. */
+/** Clear from the store every file that neither this version, nor one being fetched, nor the one in charge lists. (This worker may be the
+ *  old one by now, its clearing come late: the new one is then written down as in charge, and is so before it is no longer `next`.) */
 const sweep = async () => {
   if (!(await caches.has(STORE))) return;
   const keep = new Set(HASH_AT.values());
-  const coming = await readMeta('next');
-  if (coming?.hashes) for (const h of hashesOf(coming.hashes)) keep.add(h);
+  for (const name of ['next', 'current']) {
+    const list = await readMeta(name);
+    if (list?.hashes) for (const h of hashesOf(list.hashes)) keep.add(h);
+  }
   const store = await caches.open(STORE);
   const at = keyOf('').length;
   for (const k of await store.keys()) if (!keep.has(k.url.slice(at))) await store.delete(k);
@@ -285,11 +288,20 @@ const sweep = async () => {
 
 /** Once this worker's page is the only one open: the list of the version before is forgotten, the older caches are taken in and the
  *  store cleared of what no version needs. With a page of the version before still on show, nothing is. */
+let tidying = 0;
 const tidy = async () => {
-  if ((await pages()).length > 1) return;
-  await dropMeta('previous');
-  before = null;
-  if (await moveIn()) await sweep();
+  tidying++;
+  try {
+    // (nor once this worker is no longer the one in charge)
+    const now = await readMeta('current');
+    if (now && now.version !== VERSION) return;
+    if ((await pages()).length > 1) return;
+    await dropMeta('previous');
+    before = null;
+    if (await moveIn()) await sweep();
+  } finally {
+    tidying--;
+  }
 };
 
 /* ------------------------------------------------------------------ install, take over */
@@ -331,7 +343,7 @@ self.addEventListener('message', (e) => {
   // (the page asks the worker in charge, which alone knows whether it has work in hand: it lets the waiting one in between two answers,
   //  never in the middle of one, and only after a rest: under a steady run of requests a browser finds no moment for the change, and the
   //  page opened next is the one that never opens. Not now, the page asks again)
-  if (e.data?.kind === 'handOver') return void (!answering && Date.now() - askedLast >= REST_MS && !filling && self.registration.waiting?.postMessage({ kind: 'takeOver' }));
+  if (e.data?.kind === 'handOver') return void (!answering && Date.now() - askedLast >= REST_MS && !filling && !tidying && self.registration.waiting?.postMessage({ kind: 'takeOver' }));
   if (e.data?.kind === 'takeOver') return void self.skipWaiting();
   if (e.data?.kind !== 'installed') return;
   // (the page's word that it is installed: the mark made, and every file not yet kept fetched; one that fails is left for next time.

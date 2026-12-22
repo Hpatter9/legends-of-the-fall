@@ -332,6 +332,17 @@ describe('QUICK-UPDATES: an update', () => {
     assert.equal(await p.update('v2', version(2, changed)), true);
     assert.equal((await p.get('art/old-ABCDEFGH.webp')).text, 'an old painting', 'and after it');
   });
+  it('the old worker\'s clearing, come late, as the new version is already in charge, takes nothing of the new one\'s', async () => {
+    const v2 = version(2, changed);
+    const p = await installed(version(1));
+    const was = p.active;
+    assert.equal(await p.update('v2', v2), true);
+    const now = p.active;
+    p.active = was;
+    await p.open();
+    p.active = now;
+    assert.deepEqual(await p.missingOffline(v2), []);
+  });
   it('a page left open through two updates still gets its own files', async () => {
     const v1 = version(1, { 'art/first-AAAAAAAA.webp': 'the first painting' });
     const v2 = version(2, { ...changed, 'art/second-BBBBBBBB.webp': 'the second painting' });
