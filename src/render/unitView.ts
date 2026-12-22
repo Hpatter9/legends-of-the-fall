@@ -1,7 +1,7 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
-import { AIM_HOW_COLOUR, type AimHow } from '../spellAimRules';
+import { AIM_HOW_COLOUR, AIM_HOW_SHAPE, type AimHow } from '../spellAimRules';
 import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
 import { ColorMatrixFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
@@ -737,13 +737,16 @@ export class UnitSprite {
       g.ellipse(0, 0, 22, 9.6).stroke({ color: 0xffffff, width: 1.2, alpha: 0.7 });
       this.aimDrawn = how;
     }
-    // (the chevron over the head, pointing down at it, bobbing; steady for reduced motion)
+    // (the mark over the head, its shape by what the spell does to it, bobbing; steady for reduced motion)
     if (how !== this.aimMarkDrawn) {
       const m = this.aimMark;
       const col = AIM_HOW_COLOUR[how];
       m.clear();
-      m.poly([-10, -9, 10, -9, 0, 4]).fill({ color: col }).stroke({ color: 0x0c0406, width: 2.4, alpha: 0.95 });
-      m.poly([-5, -7.4, 5, -7.4, 0, -1.4]).fill({ color: 0xffffff, alpha: 0.65 });
+      const shape = AIM_HOW_SHAPE[how];
+      m.poly([...shape]).fill({ color: col }).stroke({ color: 0x0c0406, width: 2.4, alpha: 0.95 });
+      // (its pale heart: the same shape at half its size, about its own middle)
+      const mid = how === 'harm' ? -5.4 : how === 'buff' ? 0.4 : -2.5;
+      m.poly(shape.map((n, i) => (i % 2 ? mid + (n - mid) * 0.45 : n * 0.45))).fill({ color: 0xffffff, alpha: 0.65 });
       this.aimMarkDrawn = how;
     }
     const still = !!this.reduced?.matches;
