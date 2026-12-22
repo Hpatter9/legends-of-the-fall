@@ -69,7 +69,7 @@ export async function checkBattleReports(page, { prefix, w }) {
   await page.locator('#recap .rcAdvice').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `docs/samples/${prefix}-comeback-${w}.png` });
   await page.locator('#recap .rcTip button').first().click();
-  await page.waitForFunction(() => document.getElementById('recap').hidden && !document.getElementById('home').hidden);
+  await page.waitForFunction(() => !document.getElementById('recap') && !document.getElementById('home').hidden);
   check('comeback advice still navigates', true);
 
   await page.evaluate(() => {

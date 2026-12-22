@@ -66,7 +66,7 @@ async function stage(page) {
     g.startRun(r);
   });
   await page.waitForTimeout(1500);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.waitForTimeout(300);
 }
 

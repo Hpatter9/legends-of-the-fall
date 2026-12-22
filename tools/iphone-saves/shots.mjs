@@ -77,7 +77,7 @@ for (const [w, h] of SIZES) {
     const { ctx, page, errors } = await open(w, h, { save: midSave(), tipSeen: true });
     await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
     await page.waitForTimeout(1200);
-    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+    await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
     const size = await page.evaluate(() => (localStorage.getItem('legends.meta') ?? '').length);
     console.log(`     ${w}: the mid-game save is ${(size / 1024).toFixed(1)} KB`);
     await page.locator('#hmGear').click();

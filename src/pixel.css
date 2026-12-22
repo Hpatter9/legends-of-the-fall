@@ -470,8 +470,6 @@ body:has(> #party:not([hidden])) > :is(#sky, #stage, #top, #twistBanner, #hudSpe
 #ask[hidden] { display: none; }
 #ask .row { display: flex; gap: 10px; justify-content: center; }
 #askText { margin: 0; font-size: 15px; line-height: 1.3; }
-#result .row #retry[hidden] { display: none; }
-#result .row { flex-wrap: wrap; }
 #recycleZone { position: absolute; left: 0; top: 0; bottom: 0; width: 22%; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; text-align: center;
   color: var(--e9); background: repeating-linear-gradient(45deg, rgb(var(--r1-rgb) / 0.92) 0 6px, rgb(var(--r1-rgb) / 0.92) 6px 12px); border: 3px dashed var(--e7); box-shadow: 0 0 0 2px var(--deep); touch-action: none; }
 #recycleZone[hidden] { display: none; }
@@ -481,13 +479,13 @@ body:has(> #party:not([hidden])) > :is(#sky, #stage, #top, #twistBanner, #hudSpe
 #recycleZone svg { image-rendering: pixelated; }
 .card.dragging { opacity: 0.45; }
 
-#recap { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 0, rgb(var(--s7-rgb) / 0.55), rgb(var(--s0-rgb) / 0.97) 70%), rgb(var(--s0-rgb) / 0.97); }
-#recap[hidden] { display: none; }
+/* the run's recap: a standard menu (`recapView.ts`) as tall as the page; its scrolling body is `.rcSheet` */
+#recap { z-index: 8; padding: 0; align-items: stretch; }
+#recap .om { width: 100%; max-height: none; border-radius: 0; }
+/* (the corner studs would lie over the rows scrolling by) */
+#recap .omCrest, #recap .om::before, #recap .om::after { display: none; }
 .rcSheet { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: calc(env(safe-area-inset-top) + 14px) 12px 10px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .rcSheet > * { flex: none; width: min(380px, 100%); }
-.rcTitle { font: 900 34px/1 var(--display); text-align: center; letter-spacing: 1px; text-shadow: 0 3px 0 var(--black), 0 0 18px rgb(var(--black-rgb) / 0.8); }
-.rcTitle.won { color: var(--gold-hi); } .rcTitle.lost { color: var(--red); }
-.rcLine { margin: 0; text-align: center; color: var(--dim); font-size: 14px; text-shadow: 0 1px 0 var(--black); }
 .rcSheet h3 { margin: 6px 0 0; padding: 3px 10px; font: 900 15px var(--display); color: var(--gold-hi); background: linear-gradient(var(--r2), var(--r0)); border-top: 2px solid var(--r4); border-bottom: 2px solid var(--s2); text-shadow: 0 2px 0 var(--black); }
 .rcGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .rcFig { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; background: var(--panel-bg); border: 2px solid var(--gold-lo); box-shadow: 0 0 0 2px var(--deep), 0 3px 8px rgb(var(--black-rgb) / 0.55); }
@@ -515,7 +513,7 @@ body:has(> #party:not([hidden])) > :is(#sky, #stage, #top, #twistBanner, #hudSpe
 .rcXpRow em { font: normal 8px var(--pixel); color: var(--gold); }
 .rcXpRow span { font: 400 8px var(--pixel); color: var(--dim); min-width: 8px; }
 .rcXpRow span.up { padding: 2px 5px; color: var(--btn-ink); background: linear-gradient(var(--e8), var(--e5)); border: 1px solid var(--e10); }
-.rcFoot { flex: none; display: flex; justify-content: center; padding: 10px 12px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(rgb(var(--s0-rgb) / 0), rgb(var(--s0-rgb) / 0.95) 30%); }
+.rcFoot { justify-content: center; padding: 10px 12px calc(env(safe-area-inset-bottom) + 12px); }
 /* how to come back stronger: a lost run's pointers, each with its way there (text at 12px and 24px, never bold) */
 .rcAdvice { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--panel-bg); border: 1px solid var(--kk-rim, var(--gold-lo)); border-radius: 6px; box-shadow: 0 3px 8px rgb(var(--black-rgb) / 0.55); }
 .rcSheet .rcAdvice h3 { margin: 0; padding: 0 0 4px; font: 400 24px/1.1 var(--display); color: var(--gold-hi); background: none; border: none; border-bottom: 1px solid var(--kk-rim, var(--gold-lo)); text-align: center; }

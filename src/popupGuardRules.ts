@@ -36,8 +36,9 @@ export const GUARDED: readonly GuardedPopup[] = [
   { sel: '.omVeil:not([data-asked])', veil: true, file: 'ornateMenu.ts' },
   // (a fight's cards: the wave's result and the short card over the march, the run's recap, the auto-replay's summary, a tip; the road's
   // events are standard menus the game raises, the first rule's)
-  { sel: '#result:not([hidden])', always: true, file: 'main.ts' },
-  { sel: '#recap:not([hidden])', always: true, file: 'recapView.ts' },
+  { sel: '#resultCard', veil: true, always: true, file: 'main.ts' },
+  { sel: '#result.passing:not([hidden])', always: true, file: 'main.ts' },
+  { sel: '#recap', always: true, file: 'recapView.ts' },
   { sel: '#autoSum:not([hidden])', always: true, file: 'main.ts' },
   { sel: '#tip:not([hidden])', file: 'tips.ts' },
   // (rewards and reveals: a chest opened, a film's end card, an Eidolon's piece)

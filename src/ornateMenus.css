@@ -1414,17 +1414,6 @@ body #spellbook h2 {
   letter-spacing: 0.18em;
 }
 
-#result #next {
-  border: 1px solid #c9b07a;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #3f6d4b 0%, #22432e 100%);
-  color: #fff6e0;
-  box-shadow: inset 0 1px 0 rgba(255, 235, 185, 0.35), 0 4px 14px rgba(0, 0, 0, 0.6);
-  font-family: var(--display);
-  font-size: 18px;
-  letter-spacing: 0.04em;
-}
-
 /* --------------------------------------------------------------------------
    22. ANIMATIONS & REDUCED MOTION
    -------------------------------------------------------------------------- */
@@ -1627,7 +1616,7 @@ body #spellbook h2 {
 
 /* UI-CONSISTENCY batch 2: the full pages that closed with a cross say "‹ Back" (the UX rule: pages Back, cards Close), with the page
    heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows. */
-.qlShut, .ecnShut, .twCloseBtn {
+.qlShut, .ecnShut {
   width: auto;
   min-width: 64px;
   min-height: 44px;
@@ -1641,7 +1630,6 @@ body #spellbook h2 {
   background: linear-gradient(180deg, #373a30 0%, #20231c 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
-.twCloseBtn:hover, .twCloseBtn:focus-visible { transform: none; background: linear-gradient(180deg, #43473a 0%, #272a21 100%); }
 .qlHead, .ecnGHead { position: relative; padding-bottom: 10px; margin-bottom: 4px; }
 .qlHead::after, .ecnGHead::after {
   content: '';
@@ -1702,7 +1690,6 @@ body #spellbook h2 {
 /* the trophy wall's heading gives its Back room (the title wraps rather than running under it) */
 .twHeader { gap: 10px; align-items: flex-end; } /* (its Back at the foot of the heading, clear of the version line, top right) */
 .twTitleBox { flex: 1 1 auto; min-width: 0; }
-.twCloseBtn { flex: none; }
 
 /* UI-CONSISTENCY batch 3: the daily's theme block rimmed like the other cards; the pack's section labels in brass; the hero sheet's foot
    Back the plain secondary every other Back is; and the last small print and short buttons up to 11 px and 44 px. */
@@ -2006,9 +1993,7 @@ body #spellbook h2 {
 /* the tome sheet's hero row on the slate */
 #tomeSheet .tomeRow { border-color: #4a3e29; box-shadow: var(--ornate-well); }
 
-/* Not standard menus yet (still on the list in test/ui-standard.test.ts), but PR #386's two fixes kept as plain rules: */
-/* the fight's unit card says "Close" (cards say Close), a 44 px tap */
-.uiCard .fsClose { width: auto; min-width: 64px; min-height: 44px; padding: 0 10px; font: 700 13px var(--body); }
+/* Not standard menus yet (still on the list in test/ui-standard.test.ts), but PR #386's fix kept as a plain rule: */
 /* the full artwork viewer on the standard double brass rim and shadow */
 dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--ornate-shadow); }
 

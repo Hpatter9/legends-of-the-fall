@@ -4,24 +4,43 @@
   --report-surface: radial-gradient(ellipse at 50% 0, #6c70402b, transparent 65%), linear-gradient(120deg, #243127f8, #121d18fa), url(ui/page.png);
   --report-rim: #9c8454;
 }
+/* ---- a fight's full card (FIX-UI): a standard ornate menu in the battle cards' material round the report (`frameResult` in main.ts), a
+   light veil over a lost board, so the kneeling king is seen under it, and a dark one over a won run's ---- */
+#resultCard { z-index: auto; background: #08150ff5; }
+body[data-phase='lost'] #resultCard { background: radial-gradient(ellipse 80% 45% at 50% 50%, #0b1513b3, #0b151366 70%, #0b151333); }
+/* (the card leaves the top bar in sight over a lost board, and scrolls inside when it is long) */
+body[data-phase='lost'] #resultCard .om { max-height: calc(100% - 200px); }
+#resultCard .omHead { padding-bottom: 4px; }
+#resultCard .omHead:has(#banner.lost) { background: linear-gradient(#5a141499, #3a0d0d66 70%, transparent); }
+#resultCard #banner {
+  position: relative; display: block; height: auto; padding: 2px 8px 6px; border: 0; border-image: none; background: none; clip-path: none; filter: none;
+  font: 700 clamp(27px, 8vw, 36px)/1.1 var(--display); text-align: center; letter-spacing: .02em;
+  color: #f6dc9b; text-shadow: 0 2px 6px #000a; animation: reportArrive .4s ease-out both;
+}
+#resultCard #banner.lost { color: #f0a292; }
+#resultCard #banner small { display: block; font-size: 0.5em; }
+/* (a quest battle's end: the results screen has its own banner) */
+#resultCard.jr .omHead, #resultCard.jr .om::before, #resultCard.jr .om::after { display: none; }
+/* (the version line lay across the card's heading) */
+#resultCard ~ #version { display: none; }
+#resultCard .omBody { padding: 8px 10px 12px; }
+#resultCard #result, #resultCard #result.jr {
+  position: static; inset: auto; overflow: visible; padding: 0; background: none; animation: none; justify-content: flex-start;
+  backdrop-filter: none; -webkit-backdrop-filter: none; flex: none;
+}
+#resultCard .omFoot { background: #0c1810; }
+/* the short card over the march */
 #result {
   background: radial-gradient(ellipse at 50% 10%, #56724a33, transparent 60%), #0b1513ed;
   padding-top: calc(env(safe-area-inset-top) + 20px); gap: 12px;
   touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #9c8454 #142018;
 }
 #result #banner {
-  position: relative; display: block; height: auto; flex-shrink: 0; width: min(380px, 100%); padding: 69px 12px 17px;
+  position: relative; display: block; height: auto; flex-shrink: 0;
   border: 0; border-image: none; clip-path: none; filter: none;
-  background: linear-gradient(90deg, transparent, #702b30b3 30%, #702b30b3 70%, transparent);
-  border-bottom: 1px solid #b89c6055;
   font: 700 clamp(27px, 8vw, 36px)/1.1 var(--display); text-align: center; letter-spacing: .02em;
   color: #f6dc9b; text-shadow: 0 2px 6px #000a; animation: reportArrive .4s ease-out both;
 }
-#result #banner::before, #recap .rcTitle::before {
-  content: ''; position: absolute; width: 190px; height: 64px; top: 0; left: calc(50% - 95px);
-  background: url(ui/battle-crest.png) center / contain no-repeat; pointer-events: none;
-}
-#result #banner.lost { color: #f0b3a3; background: linear-gradient(90deg, transparent, #65353480, transparent); }
 #result #summary, #result #joke { max-width: 360px; margin: 0; text-align: center; line-height: 1.4; }
 #result #summary { color: #ebdfc1; font-size: 14px; }
 #result #joke { color: #aaa995; font-size: 12px; font-style: italic; }
@@ -44,17 +63,17 @@
 #result #fightStats .srow { grid-template-columns: minmax(80px, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 5px; padding: 5px 0; }
 #result #fightStats .srow.head { font: 400 11px var(--body); }
 #result #fightStats .cell em { font: 400 12px var(--body); font-variant-numeric: tabular-nums; }
-#result > .row { z-index: 1; padding-top: 12px; background: linear-gradient(#101c1700, #101c17 30%); }
-#result #next, #recap .rcFoot > button { width: min(380px, 100%); min-height: 48px; border: 3px double #d5bb7c; border-radius: 3px; font: 700 17px var(--body); }
+#recap .rcFoot > button { flex: 0 1 auto; width: min(380px, 100%); min-height: 48px; border: 3px double #d5bb7c; border-radius: 3px; font: 700 17px var(--body); }
 /* Keep the between-wave march visible until the camera has arrived. */
 body[data-move] #result { background: none; }
 body[data-move] #result #banner { background: #15251ac4; }
 #recap { background: radial-gradient(ellipse at 50% 0, #65744133, transparent 60%), #101c17; }
+/* (the header: the results' banner, its title and line within, then the line of where the run got to and the rule) */
+#recap .omHead { padding: 0 0 6px; }
+#recap .omHead.rcBanner :is(.omEyebrow, .omTitle) { display: none; }
+#recap .omHead.lost .omTitle { color: #edb29f; }
+#recap .omSub { margin: 10px 0 2px; color: #e0d6bc; font: 400 15px/1.3 var(--body); }
 #recap .rcSheet { gap: 12px; padding: calc(env(safe-area-inset-top) + 18px) 12px 18px; scrollbar-width: thin; scrollbar-color: #9c8454 #142018; }
-#recap .rcTitle { position: relative; padding: 70px 8px 15px; font: 700 clamp(27px, 8vw, 36px)/1.1 var(--display); letter-spacing: .02em; border-bottom: 1px solid #bca16d66; background: linear-gradient(90deg, transparent, #6d2b3080, transparent); }
-#recap .rcTitle.won { color: #f4d794; }
-#recap .rcTitle.lost { color: #edb29f; }
-#recap .rcLine { color: #e0d6bc; font: 400 15px/1.3 var(--body); }
 #recap .rcJoke { margin: 0; color: #aaa995; font-size: 12px; font-style: italic; text-align: center; }
 #recap .rcGrid { gap: 7px; }
 #recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice) { border: 1px solid var(--report-rim); border-radius: 5px; background: var(--report-surface); box-shadow: inset 0 0 0 2px #101a142e, 0 3px 8px #0004; }
@@ -79,7 +98,7 @@ body[data-move] #result #banner { background: #15251ac4; }
 #recap .rcAdvice { padding: 12px; }
 /* Retain the existing 24px/12px, regular-weight comeback advice and working links. */
 #recap .rcAdvice h3 { color: #dfc691; }
-#recap .rcFoot { border-top: 1px solid #9c845477; background: #111e18; box-shadow: 0 -4px 16px #0005; }
+#recap .rcFoot { background: #111e18; box-shadow: 0 -4px 16px #0005; }
 /* Replay, equipment, events and route summaries use the same compact report card. */
 #autoSum .asumCard, #ask .asumCard {
   border: 3px double #a68e5d; border-image: none; border-radius: 6px;
@@ -103,10 +122,9 @@ body[data-move] #result #banner { background: #15251ac4; }
   #result #fightStats .srow { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #result #banner, #recap .rcHero { animation: none; }
+  #result #banner, #resultCard #banner, #recap .rcHero { animation: none; }
   #result > :is(#stars, #armyStars, #xp, #fightStats) { transition: none; }
 }
-#recap .rcEyebrow { color: #c6b180; text-align: center; font: 700 10px var(--body); letter-spacing: .19em; text-transform: uppercase; }
 #autoBar, #bossBar, #phaseBanner, #bossCard, #twistBanner {
   border-color: #b69a64; border-image: none; border-radius: 4px;
   background: linear-gradient(110deg, #17251cf5, #303229f5, #17251cf5); box-shadow: 0 3px 12px #0006;
@@ -169,15 +187,8 @@ body #result.passing {
 #result.passing.leaving { opacity: 0; pointer-events: none; }
 /* FIRST-FIVE (the release audit's finding 7): a lost wave's card kept nothing behind it but a near-black veil, blurred, and read as a crash.
    It keeps the board and the top bar in sight now: a light veil, darker only round the card in the middle, no blur, and the top bar over it. */
-body[data-phase='lost'] #result:not(.jr) {
-  background: radial-gradient(ellipse 80% 45% at 50% 50%, #0b1513d9, #0b151366 70%, #0b151333);
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-body[data-phase='lost'] #result:not(.jr) > .row { background: linear-gradient(#0b151300, #0b1513cc 45%); }
 body[data-phase='lost'] #top { z-index: 1; }
-#result.passing > .row { display: none; }
 body #result.passing #banner { padding: 8px 10px 7px; width: 100%; font-size: clamp(20px, 6vw, 24px); background: linear-gradient(90deg, transparent, #702b3080 30%, #702b3080 70%, transparent); }
-#result.passing #banner::before { display: none; }
 #result.passing #summary { font-size: 13px; padding: 0 10px; }
 #result.passing :is(#stars, #oreDrop, #waveNotes) { width: calc(100% - 20px); }
 #result.passing #waveNotes .wn { background: #0d1a1388; }

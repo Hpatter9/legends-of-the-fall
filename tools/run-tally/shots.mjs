@@ -105,7 +105,7 @@ const read = (page, sel) => page.evaluate((sel) => {
   };
 }, sel);
 /** Close any notice the fight opens with (an Eidolon's mark, a tip). */
-const quiet = (page) => page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+const quiet = (page) => page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
 
 for (const [w, h] of SIZES) {
   const { ctx, page } = await open(w, h);

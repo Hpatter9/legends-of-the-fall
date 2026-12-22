@@ -58,7 +58,7 @@ function inPage() {
       return null;
     },
     /** The cards up: each ornate veil by its id and heading. */
-    cards: () => [...document.querySelectorAll('.omVeil')].filter(shown).map((v) => `${v.id || 'card'}:${(v.querySelector('.omTitle, h2, h3')?.textContent ?? '').trim().slice(0, 30)}`),
+    cards: () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(shown).map((v) => `${v.id || 'card'}:${(v.querySelector('.omTitle, h2, h3')?.textContent ?? '').trim().slice(0, 30)}`),
     /** What is under a point, for "the instant it changes". */
     sig(x, y) {
       const e = document.elementFromPoint(x, y);
@@ -95,7 +95,7 @@ function inPage() {
     },
     /** Close the top card by its own way out; true if a card was up. */
     shut(keep = '') {
-      const veils = [...document.querySelectorAll('.omVeil')].filter((v) => shown(v) && !(keep && v.matches(keep)));
+      const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => shown(v) && !(keep && v.matches(keep)));
       const top = veils[veils.length - 1];
       if (!top) return false;
       const b = [...top.querySelectorAll('button')].find((x) => /^(close|continue|later|ok|done|got it|‹ back|not now|skip)$/i.test((x.textContent ?? '').trim()));
