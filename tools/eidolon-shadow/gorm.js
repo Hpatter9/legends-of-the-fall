@@ -154,6 +154,8 @@ function binding(t, G, C) {
   if (up > 0.5) { near.globalAlpha = 1; } leaves(t, cam, 8 * (t > 9.5 ? 1 : 0), 0.8);
 }
 
+export const rigs = () => ({ head, titan, man });
+
 export default {
   glass: 'gorm', ink: '#f3ecd2', G0: { uTint: [1, 1, 1], uQuake: 0, uGrind: 0, uDawn: 1, uCoal: 0, uGround: 900 }, C0: { uHaze: 0.45, uFarTint: [0.055, 0.062, 0.048], uDusk: [1, 1.02, 1.1] }, lands: ['autumn', 'temple'],
   pics: ['gorm-head', 'gorm-headgrey', 'gorm-headeyes', 'gorm-figure', 'gorm-figuregrey', 'gorm-figureeyes', 'gorm-build', 'knight', 'keep', 'summoner-rest', 'summoner-reach', 'summoner-shield'],
