@@ -1,7 +1,7 @@
 // FIX-FIRST-HOUR (docs/notes/fix-first-hour.md): does the game play with no connection? The owner plays on planes, so every file the page
 // fetches by URL must be in the service worker's list (`FILES`, written into out/web/sw.js by build.mjs).
 //
-//   npm run web && node tools/fix-first-hour/offline.mjs [--static] [--no-offline] [--update | --only-update]      (ROOT=out/web, OUT=out/fix-first-hour)
+//   npm run web && node tools/fix-first-hour/offline.mjs [--static] [--no-offline | --only-offline] [--update | --only-update]      (ROOT=out/web, OUT=out/fix-first-hour)
 //
 // Four checks, each failing the tool (exit 1) with the files named:
 //   1. the list: every file the build wrote for the page is in FILES, and every file in FILES was written (`--static` stops here; the
@@ -72,6 +72,9 @@ async function main() {
   page.on('response', (r) => { if (r.status() >= 400) rec.bad.push(`${rec.where}: answered ${r.status()}: ${r.url().replace(base, '')}`); });
 
   /* ---------------------------------------------------------------- 2. the tour, online */
+  // (`--only-offline`: the page opened once online, no tour, then the third check alone: the two tours can then run side by side)
+  if (args.includes('--only-offline')) await page.goto(base, { timeout: 180000 });
+  else {
   console.log('2. the tour, online');
   await tour(page, rec, base, { fresh: true });
   const outside = [...rec.asked].filter(([p]) => !listed.has(p) && p !== 'sw.js' && p !== 'index.html').map(([p, where]) => `${p}   (first asked: ${where})`);
@@ -80,6 +83,7 @@ async function main() {
   fail('requests that went wrong online', rec.bad.splice(0));
   fail('page errors online', rec.errors.splice(0));
   writeFileSync(`${OUT}/asked.json`, JSON.stringify(Object.fromEntries(rec.asked), null, 1));
+  }
 
   if (!args.includes('--no-offline')) {
     /* -------------------------------------------------------------- 3. the tour, offline */

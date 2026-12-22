@@ -83,9 +83,9 @@ function save() {
   const s = { seed: 7, crowns: 4321, stones: 9, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 2, barracks: 2, armoury: 1, mageTower: 1, stable: 1, library: 1 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 26000])), bestStage: 20, daily: {}, bosses: [], achievements: [], armies: { orcs: { met: { 0: 7 }, best: 15 } }, armySeen: ['orcs'], stash: [] };
   return { ...s, ...settled(s) };
 }
-async function phone(name) {
+async function phone(name, again = false) {
   const profile = `${OUT}/profile-${name}`;
-  rmSync(profile, { recursive: true, force: true });
+  if (!again) rmSync(profile, { recursive: true, force: true });
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
     viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true,
@@ -144,6 +144,21 @@ async function until(page, server, n, ms = 900000) {
   await quiet(page, server);
   return holds(page);
 }
+/** A phone with today's game (MAIN) installed whole. Its first install can stop for good part of the way (seen here at 16, 866 and 880 files
+ *  of 3,320), its six connections all taken by answers never read to the end; told again or the page opened again, it stays stopped. So
+ *  the game is closed and opened again, as a player would. */
+async function today(name, server) {
+  const n = listedFiles(MAIN).length;
+  for (let go = 0; go < 8; go++) {
+    const ph = await phone(name, go > 0);
+    if (!(await start(ph.page, go === 0))) fail('the game of today did not start');
+    const h = await until(ph.page, server, n, 45000);
+    if (count(h) >= n) return { ...ph, before: h };
+    console.log(`   (today's install stopped at ${count(h)} of ${n} files: the game closed and opened again)`);
+    await ph.ctx.close();
+  }
+  throw new Error('today\'s game could not be installed whole');
+}
 /** Ask after a new version, as a browser does at a start, and wait for its worker to end its install: 'took over' or 'failed'. */
 async function update(page, ms = 1200000) {
   return page.evaluate(async (ms) => {
@@ -182,10 +197,8 @@ async function upgrade() {
   if (!existsSync(`${MAIN}/sw.js`)) return fail(`no build of main at ${MAIN}`);
   const server = serve();
   server.state.root = MAIN;
-  const { ctx, page, errors } = await phone('upgrade');
+  const { ctx, page, errors, before } = await today('upgrade', server);
   const n = listedFiles(MAIN).length;
-  if (!(await start(page, true))) fail('the game of today did not start');
-  const before = await until(page, server, n);
   console.log(`   today's game installed: ${count(before)} of ${n} files held (${mb(total(MAIN))}), in ${Object.keys(before).join(', ')}`);
   const saved = await saveOf(page);
   server.state.root = NEW;
@@ -223,9 +236,7 @@ async function cutUpgrade() {
   console.log('cut-upgrade: the upgrade from today\'s worker, 300 files changed, cut off half way, then finished under it');
   const server = serve();
   server.state.root = MAIN;
-  const { ctx, page } = await phone('cut-upgrade');
-  if (!(await start(page, true))) fail('the game of today did not start');
-  await until(page, server, listedFiles(MAIN).length);
+  const { ctx, page } = await today('cut-upgrade', server);
   const next = nextOf(NEW, 300);
   server.state.root = NEW;
   server.state.over = next.over;
@@ -258,10 +269,12 @@ async function ten() {
     if (!existsSync(`${root}/sw.js`)) { fail(`no build at ${root}`); continue; }
     const server = serve();
     server.state.root = root;
-    const { ctx, page } = await phone(`ten-${root === MAIN ? 'main' : 'new'}`);
+    const { ctx, page } = root === MAIN ? await today('ten-main', server) : await phone('ten-new');
     const n = listedFiles(root).length;
-    if (!(await start(page, true))) fail(`${label}: the game did not start`);
-    await until(page, server, root === MAIN ? n : different(root));
+    if (root !== MAIN) {
+      if (!(await start(page, true))) fail(`${label}: the game did not start`);
+      await until(page, server, different(root));
+    }
     const next = nextOf(root, 10);
     server.state.over = next.over;
     reset(server);
