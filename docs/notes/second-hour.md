@@ -60,13 +60,14 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
   (25 for every army's Hard). How honest that word is on a Hard is the next section.
 - **News while it is news.** A building finished in a run is said in one line as the next fight begins (a toast; no card in a run is the
   owner's rule). Its card comes at the camp before the next army's page, and is let go once a spell has been cast or learnt (`stillNews`).
-- **The Daily's card**: "Lent for the day. One not yet yours starts at level 1, and keeps the levels it wins." (`src/dailyLent.ts`), while
+- **The Daily's card**: "Lent for the day. One not yet yours starts at level 1 and keeps its XP." (`src/dailyLent.ts`), while
   any of the five is not the player's own.
 - **How many to field.** Every theme that turns on a count says it: "Field three Wild heroes, and a stampede tramples the foes every 20 s."
   "Counts one more" is "perks need one fewer"; the day's trait chip wore "x2", from when the bonus was doubled, and wears "+1"; "2
   Marksmans" is "2 Marksmen". A test holds each number to the tier it wakes.
 - **The camp's one call** (`src/campCallRules.ts`): the next feature's building; else "2 chests wait. Open them"; else "Raise the Treasury ·
-  50 crowns", the cheapest level the crowns pay for while the builders are free. Never two at once.
+  50 crowns", the cheapest building not yet raised that the crowns pay for, while the builders are free (never a higher level: a line
+  that is always there stops being read). Never two at once.
 - **The Relic Altar**: "Sent from the Rookery instead, a raven may bring a hero", while one can.
 - **Runes: nothing added.** Point 3 above was wrong: a card, "A rune", tells how to set one the first time one is held at a deploy, once
   ever (`runeFirst` in `src/tutorialRules.ts`). The walk was shown it in its first run and tapped it away.

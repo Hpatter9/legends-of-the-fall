@@ -8,5 +8,5 @@ import type { Meta } from './sim/meta';
 export function lentLine(m: Pick<Meta, 'unlocked'>, date: number): string | null {
   const five = dailyTheme(date)?.five;
   if (!five || five.every((k) => m.unlocked.includes(k))) return null;
-  return 'Lent for the day. One not yet yours starts at level 1, and keeps the levels it wins.';
+  return 'Lent for the day. One not yet yours starts at level 1 and keeps its XP.';
 }
