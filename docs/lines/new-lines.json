@@ -3,8 +3,8 @@
   "knight": {
    "hired": [
     "Forty winters I have kept this gate. I will keep it one more.",
-    "Give me a place on the wall and tell me who is coming.",
-    "Nobody sent for me. I saw the smoke and took down my shield."
+    "My place is at the gate. Tell me who is coming.",
+    "Two kings have trusted me with this gate. I will hold it for you."
    ],
    "placed": [
     "Here, then. Stand behind me and stay there.",
@@ -18,7 +18,7 @@
    ],
    "lost": [
     "The gate stands open. That is my shame, not yours.",
-    "I gave them the ground. I will go back and take it from them.",
+    "I did not step back. They went round me, and I let them.",
     "Forty winters, and they came through on my watch."
    ],
    "levelUp": [
@@ -44,7 +44,7 @@
   },
   "samurai": {
    "hired": [
-    "I crossed the eastern sea to keep a promise. It ends here.",
+    "I crossed the eastern sea with one promise. I have brought it here.",
     "Do not ask what I swore. Ask if I will stay. I will.",
     "You have a wall. I have a sword. Let us begin."
    ],
@@ -87,7 +87,7 @@
   "kunoichi": {
    "hired": [
     "I have been on your roof since last night. Your guards look down.",
-    "They paid me to open your gate. I have come to guard it.",
+    "I was sent to kill a child, and I walked away. Now they hunt me.",
     "You will not see me often. You will be glad of me."
    ],
    "placed": [
@@ -129,7 +129,7 @@
   "archer": {
    "hired": [
     "I hunted the crags alone. This is no hunt for one.",
-    "Something drove the deer down from the snow. I followed it here.",
+    "The armies came through my valley. I climbed, and I began to shoot.",
     "Give me the highest place you have, and thirty arrows."
    ],
    "placed": [
@@ -170,7 +170,7 @@
   },
   "wizard": {
    "hired": [
-    "I burned down a barn when I was a boy. I have been careful since.",
+    "I burned my father's barn, and the harvest in it. I am careful now.",
     "Fire does as I ask. I have learned to ask for little.",
     "Put me far from the thatch and close to the enemy."
    ],
@@ -214,7 +214,7 @@
    "hired": [
     "I may not carry steel. My vow says nothing of my hands.",
     "The temple bell stopped. I walked down to learn why.",
-    "I promised my teacher two things. Peace was the harder one."
+    "I killed a man with a sword when I was young. I hold none now."
    ],
    "placed": [
     "Empty hands. Quiet mind.",
@@ -232,9 +232,9 @@
     "I will sweep the temple steps until I understand this."
    ],
    "levelUp": [
-    "I struck the bell with my palm, and it rang.",
+    "I struck the post each morning. The post broke first.",
     "There is less of me in the blow, and more behind it.",
-    "Ten thousand times, and today it was right."
+    "Twelve years of mornings, and today the blow was right."
    ],
    "ultimate": [
     "THE QUIET VOW!",
@@ -254,7 +254,7 @@
   },
   "peasant": {
    "hired": [
-    "They burned our rice in the field. Twelve of us walked here.",
+    "Twelve neighbours stood in the lane with me. Three of them are left.",
     "I have no armour. I have a fork and good neighbours.",
     "I would sooner be home. That is why I came."
    ],
@@ -264,7 +264,7 @@
     "Somebody ploughs this field. We will mind it for them."
    ],
    "won": [
-    "I called twelve names, and twelve answered.",
+    "I still call all twelve names. Three answered. Three is everyone.",
     "We can plant in the spring, then.",
     "I never wanted to be good at this."
    ],
@@ -286,7 +286,7 @@
    "revived": [
     "I was walking home between the rows. Then you called.",
     "Pull me up. There is work left.",
-    "My neighbours would not let go of my hands."
+    "Nine of them were standing in a row there. They sent me back."
    ],
    "lowHp": [
     "Tell them at home I did not run.",
@@ -297,7 +297,7 @@
   "lightningMage": {
    "hired": [
     "The storm has followed me all my life. Today I led it here.",
-    "I left my island when the storm did. It goes where I go.",
+    "Lightning found me on a mountain when I was nine. It never left.",
     "Can you smell rain? That is me."
    ],
    "placed": [
@@ -339,8 +339,8 @@
   "wanderer": {
    "hired": [
     "The road led me here, and there is smoke ahead. I will stop a while.",
-    "I carry medicine from ten countries. You will need all of it.",
-    "Do not ask where I began. Ask where it hurts, and I will do the same."
+    "I learned my draughts in plague villages. You will need them here.",
+    "I will see to your hurt first. You can tell me your name after."
    ],
    "placed": [
     "The mist will find you if you stay close.",
@@ -359,7 +359,7 @@
    ],
    "levelUp": [
     "A new brew. I learned it from an old mistake.",
-    "My pack is heavier, and I hardly feel it.",
+    "Twenty years on the road, and my legs are stronger for it.",
     "A plant I walked past a hundred times. Now I know what it does."
    ],
    "ultimate": [
@@ -382,7 +382,7 @@
    "hired": [
     "I have worn a hundred faces. I came to you in my own.",
     "My shrine had no visitors for sixty years. Then it had soldiers.",
-    "I used to lead travellers astray. I will lead your enemies."
+    "I lived behind each face for a time. I grew fond of the people."
    ],
    "placed": [
     "They will see what I want them to see.",
@@ -423,7 +423,7 @@
   "karasu": {
    "hired": [
     "Crows gather before a battle. I have come to choose a side.",
-    "They felled the tree I hatched in. I have marked who held the axe.",
+    "I stole a warlord's horn once. His army never heard the order.",
     "From above, their bowmen look very small. I will see to them."
    ],
    "placed": [
@@ -464,7 +464,7 @@
   },
   "yamabushi": {
    "hired": [
-    "I sat in the gale for forty years. It has turned to blow this way.",
+    "I sat a winter in the gale. It took two fingers and told me its name.",
     "The mountain is troubled. It sent me down with the wind.",
     "I ask no payment. I ask that you listen when the wind drops."
    ],
@@ -507,7 +507,7 @@
   "werewolf": {
    "hired": [
     "The moon is near full. Better I am with you than loose.",
-    "I smelled them three nights off. Too many for one wolf.",
+    "I sleep in a sheepfold and keep the wolves off. Yours is a big fold.",
     "I hunt beside you. Do not stand in front of me."
    ],
    "placed": [
@@ -517,7 +517,7 @@
    ],
    "won": [
     "Their blood is cooling. So is mine.",
-    "I knew my own pack, even at the worst of it. Good.",
+    "I knew every one of you, even at the worst of it. Good.",
     "It is over. Give me time to come back to myself."
    ],
    "lost": [
@@ -549,7 +549,7 @@
   "minotaur": {
    "hired": [
     "They built walls to keep me in. I went through them. Show me theirs.",
-    "I was a boy in the dark once. Nobody goes into the dark here.",
+    "I was a calf in the dark once. Nobody goes into the dark here.",
     "I know what they call me. Call me Asterion."
    ],
    "placed": [
@@ -560,7 +560,7 @@
    "won": [
     "No walls left. No one behind them.",
     "They shouted \"monster\". Then they had no breath to shout.",
-    "Walk home beside me. I do not like to walk alone."
+    "Walk home beside me. I will sleep outside, under the sky."
    ],
    "lost": [
     "They turned me round and round. Like before.",
@@ -592,7 +592,7 @@
    "hired": [
     "I played at their weddings. Now I play at their graves. Let me fight.",
     "A march needs a pipe. Tired feet will follow one.",
-    "The old god of the woods is dead. I keep his tune."
+    "The axes came to my grove. I learned what else a pipe can do."
    ],
    "placed": [
     "Listen for the drum in it. Then go when I go.",
@@ -633,8 +633,8 @@
   "gorgon": {
    "hired": [
     "I will keep my eyes lowered among you. Lead me to those I may look at.",
-    "People used to come to me for wisdom. Then they came with swords.",
-    "There is a garden of soldiers behind my house. I did not want it."
+    "I have not looked a friend in the face since I was a girl.",
+    "The first people I loved are stone. I keep the ivy from them."
    ],
    "placed": [
     "Stay behind me. Never step in front.",
@@ -664,7 +664,7 @@
    "revived": [
     "I dreamed somebody looked at me and lived.",
     "They thought I was one of the statues.",
-    "My sisters spoke in my ear until I woke."
+    "I will not lie among the statues yet. Someone must cut the ivy."
    ],
    "lowHp": [
     "If I fall, cover my face. Promise me.",
@@ -674,7 +674,7 @@
   },
   "samuraiCommander": {
    "hired": [
-    "A hundred of us held a bridge once. I am what is left of it.",
+    "A hundred of us held a bridge until dawn. Nineteen walked off it.",
     "This banner is sewn in nine places. There is room for a tenth.",
     "Show me the ground first. Then the men. Then the enemy."
    ],
@@ -704,7 +704,7 @@
     "FORWARD THE BANNER!"
    ],
    "revived": [
-    "The hundred were lined up, waiting. I asked them for more time.",
+    "The rest of the hundred were on the bridge. I asked for more time.",
     "Is the banner standing? Then so am I.",
     "I fell facing them. Help me face them again."
    ],
@@ -801,7 +801,7 @@
   "druid": {
    "hired": [
     "The oaks are dying from the east. I followed the grey leaves here.",
-    "My grandmother planted the wood they burned. I have its acorns.",
+    "The oaks took me in when I was lost. I came home speaking like them.",
     "I do not come alone. Look behind me, where the trees have moved."
    ],
    "placed": [
@@ -842,7 +842,7 @@
   },
   "barbarian": {
    "hired": [
-    "The north is ice and graves now. I brought the axe that dug them.",
+    "A man is given only so much blood. I will spend mine here.",
     "I do not know your king. I know what is coming. I hate it.",
     "Give me the front. Give me nothing else."
    ],
@@ -886,7 +886,7 @@
    "hired": [
     "They came along my mountain path. I had walked it all my life.",
     "I know where a tired army puts its feet.",
-    "I was the only one who saw them pass. I came to count them for you."
+    "An army turned back from my valley once. This one has not met me yet."
    ],
    "placed": [
     "Do not step there. Or there.",
@@ -926,9 +926,9 @@
   },
   "warlock": {
    "hired": [
-    "I signed what I should have read. Let some good come of it.",
+    "I signed to save my brother. He lived. I read the terms after that.",
     "What I serve is hungry. Better it feeds on them than on you.",
-    "You may keep a guard on me. I would, in your place."
+    "The curse must feed on someone. I see to it that it is an enemy."
    ],
    "placed": [
     "It is awake. It has seen them.",
@@ -969,7 +969,7 @@
   "illusionist": {
    "hired": [
     "Three of me came through your gate. You greeted the right one.",
-    "I was taught by a mirror-maker. He vanished. I went on looking.",
+    "My sister vanished in a crowd. I make faces, and I look for hers.",
     "They will waste their strength on my reflections. Use the time."
    ],
    "placed": [
@@ -988,7 +988,7 @@
     "I showed them everything except the truth, and it was not enough."
    ],
    "levelUp": [
-    "Four now. The new one has my mother's smile.",
+    "Four now. The new one has my sister's smile.",
     "I walked past a mirror and it kept walking.",
     "I can hold the image even with my eyes shut."
    ],
@@ -1011,7 +1011,7 @@
   "gunslinger": {
    "hired": [
     "I count my shot and I count my friends. I have room for both.",
-    "Six years I held the Marches alone. It was long enough.",
+    "I had a list of eleven names. Ten of them are crossed out.",
     "Pay me in powder. I will not waste a grain of it."
    ],
    "placed": [
@@ -1020,7 +1020,7 @@
     "I will take the one giving the orders."
    ],
    "won": [
-    "Five shots, five down. I kept the sixth.",
+    "One shot for each. I have never wanted to fire twice.",
     "The smoke is clearing. Nobody is standing in it.",
     "Reload first. Be glad after."
    ],
@@ -1035,26 +1035,26 @@
     "Last year I could not have made that shot."
    ],
    "ultimate": [
-    "EVERY LAST ROUND!",
+    "ONE SHOT IS ENOUGH!",
     "DROP WHERE YOU STAND!",
     "EYES ON ME!"
    ],
    "revived": [
-    "I felt for my pistol first. It was there. So was I.",
+    "I felt for the long gun first. It was there. So was I.",
     "Not in the dirt. Not with a round left.",
     "That is one I owe you. I pay what I owe."
    ],
    "lowHp": [
     "I am hit. I can still see down the barrel.",
-    "Bind it tight. I need that hand.",
+    "There is one name left on my list. I am not finished.",
     "Get behind me. I have two shots left and I mean them."
    ]
   },
   "shambler": {
    "hired": [
-    "Hrrngh. They dug me up. I do not want them to dig up more.",
-    "I had a farm. Hrrngh. I think I had a farm. Let me stand on yours.",
-    "Nobody buried me. Hrrngh. I can still walk, so I walked here."
+    "Hrrngh. It was raining. I got up. I walked until I saw your fire.",
+    "The stone says I was a gentle man. Hrrngh. Let me stand with you.",
+    "My grave was open beside me. Hrrngh. I do not know who opened it."
    ],
    "placed": [
     "Hrrngh. I stop here. They stop here.",
@@ -1089,13 +1089,13 @@
    "lowHp": [
     "Hrrngh. This arm is loose. Leave it.",
     "It does not hurt. Hrrngh. That is the sad part.",
-    "If I stop, hrrngh, bury me. Please. Nobody did before."
+    "If I stop, hrrngh, put me back. Close it this time. Please."
    ]
   },
   "rifleBot": {
    "hired": [
     "BUILT FOR A WAR THAT ENDED BEFORE I WOKE. THIS ONE WILL SERVE.",
-    "BOILER LIT. ORDERS RECEIVED. I WILL HOLD.",
+    "NINETY YEARS IN A SEALED HALL WITH NO ORDERS. GIVE ME ONE.",
     "MY MAKERS ARE DEAD. I WILL TAKE YOUR ORDERS."
    ],
    "placed": [
@@ -1105,7 +1105,7 @@
    ],
    "won": [
     "NO TARGETS. BARRELS COOLING.",
-    "FRIENDS STANDING. THAT WAS THE ORDER.",
+    "LANE HELD. THAT WAS THE ORDER.",
     "SHELLS SPENT: MANY. WALL STANDING: YES."
    ],
    "lost": [
@@ -1126,7 +1126,7 @@
    "revived": [
     "FIRE OUT. FIRE LIT. ROOK-7 STANDING.",
     "DARK. THEN YOUR VOICE. RESUMING.",
-    "SOMEONE TURNED THE KEY. THANK YOU."
+    "I HAVE WAITED IN THE DARK BEFORE. THIS WAS SHORTER."
    ],
    "lowHp": [
     "PLATE BREACHED. STILL FIRING.",
@@ -1138,7 +1138,7 @@
    "hired": [
     "I take coin. I have never taken a coin and then run.",
     "Name the strongest thing on their side. That one is mine.",
-    "My last captain sold us. I would like to work for somebody better."
+    "I was sold at twelve. I bought myself back. Now I choose the war."
    ],
    "placed": [
     "I see him. The big one. Leave him to me.",
@@ -1152,7 +1152,7 @@
    ],
    "lost": [
     "I took your money and did not do the work. I will.",
-    "I went for the giant and left your flank bare. That is on me.",
+    "I have never broken a contract. This one is not finished.",
     "Other men would be gone by morning. I will be here."
    ],
    "levelUp": [
@@ -1168,7 +1168,7 @@
    "revived": [
     "I am owed the other half.",
     "There was nobody there to hire me.",
-    "You could have left me. My old captain would have."
+    "You could have left me. The company that bought me would have."
    ],
    "lowHp": [
     "I have been cut by better men, and I buried them.",
@@ -1179,8 +1179,8 @@
   "mummy": {
    "hired": [
     "They broke my seal and stole my sleep. I will have it back from them.",
-    "I served a king whose name is sand. Now I will serve a living one.",
-    "Three hundred years I listened to the dark. I heard them pass over me."
+    "A king had me bound alive, so that he would not lie there alone.",
+    "Three thousand years in the dark. Then I heard them march over me."
    ],
    "placed": [
     "Unwind me slowly. There is a great deal of me.",
@@ -1194,12 +1194,12 @@
    ],
    "lost": [
     "The wrappings tore. I am less than I was this morning.",
-    "I have failed one king already. I had hoped to be done with that.",
+    "I took hold of them, and the linen parted in my hands.",
     "Thieves in the tomb, and I could not close the door."
    ],
    "levelUp": [
     "The old words come back to me, a few each night.",
-    "My hand closes. It has not closed in a hundred years.",
+    "My hand closes. It has not closed in a thousand years.",
     "I feel the sand move when I walk."
    ],
    "ultimate": [
@@ -1220,7 +1220,7 @@
   },
   "buccaneer": {
    "hired": [
-    "They burned the harbour with my ship still in it. I am on foot now.",
+    "I lost my ship, my crew and my hand on one throw. I still throw.",
     "Fifty decks I have boarded. A field is a deck that keeps still.",
     "I steal from kings. I do not steal from the hungry. I am with you."
    ],
@@ -1256,7 +1256,7 @@
    ],
    "lowHp": [
     "Holed below the line. She will still sail.",
-    "I gave my word to a woman on Fogo that I would come home.",
+    "Throw the dice for me. I want to know if the sea is done with me.",
     "Let them come near. I would like them near."
    ]
   },
@@ -1264,7 +1264,7 @@
    "hired": [
     "The wolves would not come past this hill. I came to see why.",
     "I have sung at more burials than I can count. I would like to stop.",
-    "My pack is old and grey. We still know how to howl."
+    "I was born to the pack. I went down to the villages for the songs."
    ],
    "placed": [
     "I will give the note. The pack will take it up.",
@@ -1304,7 +1304,7 @@
   },
   "beastmaster": {
    "hired": [
-    "The grey ones chose me in a hard winter. We choose you now.",
+    "I cut a wolf out of a trap once. She brought me all the others.",
     "The hunger that is coming will eat the forest too.",
     "I do not own them. I ask, and they come. Ask me."
    ],
@@ -1346,7 +1346,7 @@
   },
   "kraken": {
    "hired": [
-    "The deep one carried me for nine years. Then it put me down here.",
+    "The deep one kept me seven years. Then it put me down here.",
     "I hear water under this keep. It is afraid.",
     "I have no home on land. I will guard yours."
    ],
@@ -1390,7 +1390,7 @@
    "hired": [
     "The steppe is burned from edge to edge. My horse and I rode out of it.",
     "My people do not build walls. We ride out to meet it. Open the gate.",
-    "Water the horse first. Then tell me where they are."
+    "I have buried three horses. Water this one first, then show me them."
    ],
    "placed": [
     "She has her ears forward. She sees them.",
@@ -1400,7 +1400,7 @@
    "won": [
     "Walk her until she is cool. Then we will talk of victory.",
     "We went in one side and came out of the other.",
-    "That is how my grandfather rode. I did not think I could."
+    "I said the names of my three horses, and this one ran for all of them."
    ],
    "lost": [
     "She went down under me, and she got up. So must I.",
@@ -1442,7 +1442,7 @@
    "won": [
     "I closed their eyes. Someone should.",
     "They asked me if it hurts. I told them the truth.",
-    "It is quiet work, and it is finished."
+    "I have written down every name. Theirs are in the book too."
    ],
    "lost": [
     "I knew some of those I walked with today.",
@@ -1472,7 +1472,7 @@
   },
   "timeWitch": {
    "hired": [
-    "I have seen this hour before. You were standing just there.",
+    "I turned one night back four hundred times. I could not save my city.",
     "My glass is running quickly. Yours, more quickly. I came to slow it.",
     "There is a morning after this one. I would like you to reach it."
    ],
@@ -1488,7 +1488,7 @@
    ],
    "lost": [
     "I turned the glass, and there was no more sand.",
-    "I could go back and see it again. I will not do that to myself.",
+    "I have lost a whole city four hundred times. It is never easier.",
     "There was one moment when it could have gone the other way."
    ],
    "levelUp": [
@@ -1514,8 +1514,8 @@
   },
   "arcBlade": {
    "hired": [
-    "I was forged for one duel. My maker did not live to see it.",
-    "I have a sword and a storm in my chest. I would like a reason.",
+    "I was dying. The smiths put a coil where my heart had been.",
+    "Every blow I take is kept in here. Point me at someone who earned it.",
     "I do not know if I am a man. I know which side I am on."
    ],
    "placed": [
@@ -1526,17 +1526,17 @@
    "won": [
     "The air is still burning. Do not touch the blade yet.",
     "I was there, and there, and there. Then it was finished.",
-    "My maker would have written this down. I will remember it for him."
+    "Every blow they gave me has gone back to them. I feel light."
    ],
    "lost": [
     "The spark jumped, and there was nothing behind it.",
-    "I arrived too late. I was built never to be late.",
-    "There is a crack in my casing, and something that feels like grief."
+    "I arrived too late, with all of it still held inside me.",
+    "They took my heart out. This still hurts, where it was."
    ],
    "levelUp": [
     "The gap between here and there is smaller.",
     "A brighter spark. A cleaner edge.",
-    "I did something today that he never taught me."
+    "The coil can hold more than it could. So can I."
    ],
    "ultimate": [
     "LIGHTNING STEP!",
@@ -1546,7 +1546,7 @@
    "revived": [
     "One spark was enough to start me.",
     "My hand closed on the hilt before I could see.",
-    "I was switched off. I did not know that I could be afraid of it."
+    "I died on the smiths' table once. I know the way back."
    ],
    "lowHp": [
     "The charge is leaking. I can still make one jump.",
@@ -1558,7 +1558,7 @@
    "hired": [
     "I went down with one ship. Then I went down with another. Sign me on.",
     "My crew are at the bottom. They still take orders.",
-    "The sea has had two chances at me. These landsmen may have one."
+    "I owe my crews a better end than the first two. Let it be here."
    ],
    "placed": [
     "The mist is mine. My guns are in it.",
@@ -1599,8 +1599,8 @@
   "siegeBot": {
    "hired": [
     "BUILT TO BREAK WALLS. I WILL DEFEND ONE.",
-    "CLOCKTOWER GONE. KEEP STANDING. NEW POST ACCEPTED.",
-    "I STRUCK THE HOURS FOR A TOWN. THE TOWN BURNED. AIM ME."
+    "I DID NOT FIRE FOR FORTY YEARS. I WILL FIRE FOR THIS WALL.",
+    "I BROUGHT DOWN NINE CITY WALLS. I COUNT THEM EVERY NIGHT."
    ],
    "placed": [
     "ANCHORED. BARREL RAISED.",
@@ -1633,7 +1633,7 @@
     "THE CLOCK LOST A MINUTE. NO MORE THAN THAT."
    ],
    "lowHp": [
-    "FRAME CRACKED. BARREL STILL TRUE.",
+    "THERE ARE CHILDREN BEHIND THIS WALL. I WILL NOT STOP.",
     "I WILL FIRE UNTIL THE SPRING RUNS DOWN.",
     "LEAVE ME HERE. I AM TOO HEAVY TO CARRY."
    ]
@@ -1641,7 +1641,7 @@
   "priestess": {
    "hired": [
     "Where I stand, nothing unclean may enter. Tell me where to stand.",
-    "The bells of my own temple are broken. I still hear them.",
+    "The halo came on the third night of a vigil. It has not gone out.",
     "I have prayed beside many deathbeds. I would rather prevent one."
    ],
    "placed": [
@@ -1661,7 +1661,7 @@
    ],
    "levelUp": [
     "The circle is a step wider on every side.",
-    "My halo has stopped flickering.",
+    "My halo burns higher tonight.",
     "I spoke softly, and it was heard."
    ],
    "ultimate": [
@@ -1670,8 +1670,8 @@
     "HALO, SHELTER THEM!"
    ],
    "revived": [
-    "There were bells there, and every one was whole. I came back to these.",
-    "The light went out of me, and then it came home.",
+    "I have called others back. This time somebody called me.",
+    "The halo did not go out, and so neither did I.",
     "I was not finished praying."
    ],
    "lowHp": [
@@ -1684,7 +1684,7 @@
    "hired": [
     "My mountains fell first. My wyvern and I are all that flew out.",
     "I wear this crown so that somebody remembers whose it was.",
-    "We need meat for her, and an enemy for me."
+    "I was crowned at sixteen. I never sat down on the throne."
    ],
    "placed": [
     "She is circling. You will see her shadow first.",
@@ -1724,8 +1724,8 @@
   },
   "juggernaut": {
    "hired": [
-    "I was a wall, and my city fell behind me. I walk now.",
-    "Put your hand here. There is still mortar in it.",
+    "The Forge built me to break walls like yours. I walked out.",
+    "My name is Kerem. I chose it myself. I have chosen you as well.",
     "Where do you want your wall?"
    ],
    "placed": [
@@ -1741,7 +1741,7 @@
    "lost": [
     "A wall is no use lying down.",
     "I was moved. I did not think I could be.",
-    "Behind me there was a city. Again."
+    "They built me so that I would not grieve. I grieve."
    ],
    "levelUp": [
     "Another course of stone.",
@@ -1768,7 +1768,7 @@
    "hired": [
     "The stars moved out of their places to point here. I followed.",
     "I have read what is coming. I did not like the last page.",
-    "I asked the sky one question for fifty years. You may be the answer."
+    "The stars told me my library would burn. I saved the students."
    ],
    "placed": [
     "They are above us in daylight too. I can feel them turn.",
@@ -1810,7 +1810,7 @@
    "hired": [
     "The sword wants this war. I came to see that it kills the right men.",
     "Do not touch the hilt. Do not speak to it. Speak to me.",
-    "I was a good man when I found it. Keep watch on me."
+    "I served the Host until I saw what they burned. I am paying it back."
    ],
    "placed": [
     "It is pulling at my arm already.",
@@ -1825,7 +1825,7 @@
    "lost": [
     "It fed. It does not care who won.",
     "I held it back, for your sakes, and we fell.",
-    "It offered to save you all. I said no. Forgive me."
+    "The Host will burn this too. I have seen how they do it."
    ],
    "levelUp": [
     "We are stronger. I. I am stronger.",
@@ -1851,7 +1851,7 @@
   "tyrant": {
    "hired": [
     "I have judged men for forty years. I judge this enemy guilty.",
-    "The law of this land is failing. I will stand where it stood.",
+    "I hanged my own brother when the law asked it. I will not bend here.",
     "I am not a kind man. You do not need one on that wall."
    ],
    "placed": [
@@ -1892,8 +1892,8 @@
   },
   "vampireLord": {
    "hired": [
-    "Three hundred years I ruled those crags. They did not ask leave.",
-    "I have watched many keeps fall. I would like to see one stand.",
+    "I have held one keep for three hundred years. I will help hold yours.",
+    "I drank from an invader to save my people. I outlived them all.",
     "You need not trust me. Let me in, and watch what I do."
    ],
    "placed": [
@@ -1904,10 +1904,10 @@
    "won": [
     "The world will forget them in a hundred years. I will not.",
     "I have taken what I need. Bury the rest with honour.",
-    "How quiet it is. My halls were quiet like this."
+    "How quiet it is. My own halls are quiet like this."
    ],
    "lost": [
-    "I lost a kingdom once. This is smaller. It hurts the same.",
+    "My own keep never fell. I had not known that it would feel like this.",
     "They have one night. I have a great many.",
     "I was slow to care, and then it was too late."
    ],
@@ -1936,7 +1936,7 @@
    "hired": [
     "Blood says what the mouth will not. Yours says you are afraid.",
     "I have a cup and a steady hand. One is for them. One is for you.",
-    "My house is empty. Every one of my line died of being careful."
+    "I was a physician first. Blood was the only cure I ever found."
    ],
    "placed": [
     "Give me your wrist a moment. There. Strong.",
@@ -1977,7 +1977,7 @@
   "nightstalker": {
    "hired": [
     "I hung in your bell tower for a week. Nobody looked up. Now you may.",
-    "Something larger than I am has begun to hunt here. I dislike it.",
+    "I rang the bell for a town. It died in one night, and I woke.",
     "I take the ones who fall behind. Theirs, from now on."
    ],
    "placed": [
@@ -2006,8 +2006,8 @@
     "NONE OF YOU WILL SEE DAWN!"
    ],
    "revived": [
-    "They forgot to bury me face down.",
-    "I heard the bell, and I came down.",
+    "I heard a bell, and for a moment I thought it was mine.",
+    "I woke in the rafters again. I know that waking.",
     "It was dark there. I was almost at home."
    ],
    "lowHp": [
@@ -2018,9 +2018,9 @@
   },
   "bloodGargoyle": {
    "hired": [
-    "I watched over the fane for six hundred years. They pulled it down.",
+    "I watched them sack my cathedral, and I could not move. Now I can.",
     "A mason gave me a face to frighten evil. Let me use it.",
-    "I have looked down at people all my life. I came to know them."
+    "I was late to one gate. I have not been late to a gate since."
    ],
    "placed": [
     "Here I crouch. Here I stay.",
@@ -2061,7 +2061,7 @@
   "dhampir": {
    "hired": [
     "My father was what I hunt. I know how they think.",
-    "I sleep badly by day and worse by night. I may as well stand guard.",
+    "I sleep by day with the crossbow strung. Give me the night watch.",
     "I have twenty silver bolts. I would like to come home with none."
    ],
    "placed": [
@@ -2104,7 +2104,7 @@
    "hired": [
     "I heard your heart from the ridge, king. It is slow. It is ready.",
     "A keep should have a drum. They hear one, and they fear many.",
-    "My village woke each day to this drum. Now nobody wakes there."
+    "I drummed a retreat once, and men died with their backs turned."
    ],
    "placed": [
     "I start softly. You will feel it in your ribs.",
@@ -2118,7 +2118,7 @@
    ],
    "lost": [
     "The drum stopped. I felt every one of you falter.",
-    "I beat the retreat. It is the same drum. It does not sound the same.",
+    "I will not drum the retreat. Not again. Walk. I will come last.",
     "They will have heard the silence at the keep."
    ],
    "levelUp": [
@@ -2145,7 +2145,7 @@
   "geomancer": {
    "hired": [
     "The mountain has been talking in its sleep. It says your name.",
-    "They dug where they should not have dug. The rock wants them out.",
+    "I was four days under a rockfall. I learned to listen down there.",
     "I walked eleven passes to reach you. The ground told me to hurry."
    ],
    "placed": [
@@ -2187,7 +2187,7 @@
   "bellWarden": {
    "hired": [
     "My temple is ash. The bell would not burn. I carried it here.",
-    "It rings when evil is near. It has not stopped for a month.",
+    "It hung silent while we burned. Nobody was left to ring it.",
     "I am old for a guardian. The bell is older. We both came."
    ],
    "placed": [
@@ -2197,7 +2197,7 @@
    ],
    "won": [
     "Let the last note die away by itself. Do not touch it.",
-    "It is silent. For the first time in a month, it is silent.",
+    "This time somebody was here to ring it.",
     "It rang for them too. It rings for everyone."
    ],
    "lost": [
@@ -2229,7 +2229,7 @@
   "falconer": {
    "hired": [
     "She saw your fires from above the glen. I trust her eyes.",
-    "My brothers marched out and did not come back. She and I went looking.",
+    "My family froze that winter. Her wing was broken. We fed each other.",
     "I bring one bird. They will think that it was ten."
    ],
    "placed": [
@@ -2263,14 +2263,14 @@
     "A whistle. Mine, I think."
    ],
    "lowHp": [
-    "Let her go, if I fall. Cut the cord.",
+    "If I fall, let her fly. She was never tied to me.",
     "She is screaming. I am still here, love. I am still here.",
     "One good arm. It is the one she lands on."
    ]
   },
   "vael": {
    "hired": [
-    "I ruled until my last sunrise stopped. Tell me why you still fight.",
+    "I ruled until the sun went black. Tell me why you still fight.",
     "Would you give up your crown for them? Good. Then I will serve.",
     "My kingdom is a shadow over my head. Let me stand under your sky."
    ],
@@ -2439,7 +2439,7 @@
   "nyxara": {
    "hired": [
     "In one future I refuse you. I did not like how that one ended.",
-    "The world forgot my reign. Yours it may yet remember.",
+    "Only I remember my people. Many shall remember yours.",
     "I hold many endings. I have come to help you choose."
    ],
    "placed": [
@@ -2480,7 +2480,7 @@
   },
   "banneret": {
    "hired": [
-    "My father carried this banner. I took it out of his hands.",
+    "I was fifteen when the standard fell. I was nearest. I picked it up.",
     "You have brave men who cannot see each other. I will fix that.",
     "I will carry your colours to wherever the fighting is worst."
    ],
@@ -2502,7 +2502,7 @@
    "levelUp": [
     "The pole does not shake in the wind any more.",
     "I called out, and the far end of the line turned.",
-    "I am beginning to stand the way my father stood."
+    "I was a squire once. Now the line forms on me without being told."
    ],
    "ultimate": [
     "TO THE BANNER!",
@@ -2522,8 +2522,8 @@
   },
   "astralSphinx": {
    "hired": [
-    "I asked every king one question. You answered with your silence.",
-    "The desert buried my temple. I had grown fond of its dead.",
+    "Your keep still has a gate. Somebody must ask who comes to it.",
+    "I kept the gate of a desert city. The city is sand now.",
     "What stands on a wall when everything says run? I came to see it."
    ],
    "placed": [
@@ -2564,8 +2564,8 @@
   },
   "mirageDancer": {
    "hired": [
-    "The wells at home are dry. I followed the last caravan to your gate.",
-    "I danced for princes. They ran when the smoke came. You did not.",
+    "My sisters were put to death at a sultan's court. I walked out.",
+    "I went into the desert to die. The haze danced with me instead.",
     "Watch my left hand. Everyone does."
    ],
    "placed": [
@@ -2575,7 +2575,7 @@
    ],
    "won": [
     "They cut at the air until their arms grew tired.",
-    "My mother taught me this dance. She never meant it for this.",
+    "My sisters taught me this dance. They never meant it for this.",
     "The veil has a tear in it. I will sew it by the fire."
    ],
    "lost": [
@@ -2606,8 +2606,8 @@
   },
   "plagueDoctor": {
    "hired": [
-    "I stayed in my city until the last bell. I know this enemy.",
-    "Behind the mask I am as frightened as you are. Let me work.",
+    "I treated my city until I was the last one living in it.",
+    "The plague had me too, in the end. I went on with my rounds.",
     "I could not cure my own people. I have learned a great deal since."
    ],
    "placed": [
@@ -2621,7 +2621,7 @@
     "Let me look at your tongue, and your eyes. Good. You will live."
    ],
    "lost": [
-    "I have written the word \"dead\" too often for one lifetime.",
+    "I know the name of everyone I could not cure. I have more tonight.",
     "I had the cure in my bag. I could not reach you with it.",
     "It spreads quickly, defeat. Rest, and keep each other warm."
    ],
@@ -2642,14 +2642,14 @@
    ],
    "lowHp": [
     "The mask is broken. Keep your distance from me.",
-    "I know this fever. I have a few hours yet.",
+    "I have died of worse than this. Let me finish my rounds.",
     "The black bottle. No. The other. Hurry."
    ]
   },
   "bombardier": {
    "hired": [
-    "I made powder for a king who used it on his own towns. Never again.",
-    "I lost two fingers and a brother to this work. I know its price.",
+    "A bad charge of mine buried my crew. I measure every grain now.",
+    "I light every fuse myself. Nobody else should have to carry it.",
     "Give me the bridge, the gate, or the breach. I will close it."
    ],
    "placed": [
@@ -2668,14 +2668,14 @@
     "Leave the satchel. I will see that they do not get it."
    ],
    "levelUp": [
-    "Less powder, more force. My brother was right about the saltpetre.",
-    "My hands are steady. Eight fingers, all steady.",
+    "Less powder, more force. My crew would have seen it at once.",
+    "My hands are steady. For years they were not.",
     "I can time it to a heartbeat."
    ],
    "ultimate": [
     "GET DOWN!",
     "FIRE IN THE LINE!",
-    "THIS IS FOR MY BROTHER!"
+    "THIS IS FOR MY CREW!"
    ],
    "revived": [
     "My ears were ringing. The dead do not hear ringing.",
@@ -2692,7 +2692,7 @@
    "hired": [
     "I drew your chart, king. There is a wall in it, and you are the wall.",
     "A new star has risen over your keep. It is not a kind one.",
-    "My library burned. What I know is all in my head now. Use it."
+    "I told a court the truth about its stars. They put me out for it."
    ],
    "placed": [
     "I have worked out where they will stand. Wait.",
@@ -2732,7 +2732,7 @@
   },
   "inquisitor": {
    "hired": [
-    "I have burned the wrong man once. I weigh them twice now.",
+    "The first soul I weighed was my own. Do not ask what it showed.",
     "The scales tipped when I came near your gate. Towards you.",
     "They call their cruelty faith. I have questions for them."
    ],
@@ -2774,7 +2774,7 @@
   },
   "seraph": {
    "hired": [
-    "I was sent to carry the fallen. I would rather catch them.",
+    "My wings opened one day too late. I will not be late again.",
     "I heard a child pray on your wall last night. I am the answer.",
     "Six wings. I have shelter for more of you than you think."
    ],
@@ -2817,7 +2817,7 @@
   "corsairSurgeon": {
    "hired": [
     "I took limbs off by lantern light, in a high sea. Your field is easy.",
-    "I was a prisoner on a galley. I sewed them up, and I learned to cut.",
+    "I went to sea to bury my father. I stayed for the wounded.",
     "I have thread, a saw and spirits. Pray that I need only the thread."
    ],
    "placed": [
@@ -2889,8 +2889,8 @@
    ],
    "revived": [
     "I went through the ice. I found the hole again.",
-    "They had a rope on me. We always have a rope on each other.",
-    "Black water. Then a hand."
+    "I hunted alone for twenty winters. Today there was a hand.",
+    "I never let go of the line. It never let go of me."
    ],
    "lowHp": [
     "I am bleeding into the snow. The bears will come for it.",
@@ -2900,7 +2900,7 @@
   },
   "seaReaver": {
    "hired": [
-    "My grandfather steered by stars. I followed his stars to this wall.",
+    "One wave took my island. This anchor is all I pulled out of it.",
     "They cut down the sacred trees for siege wood. I bring the anchor.",
     "The sea is my family. You are standing on its shore."
    ],

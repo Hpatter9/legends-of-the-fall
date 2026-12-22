@@ -14,7 +14,7 @@ const DONE = [
 
 /** The words in quotes in a source file (its comments left out). */
 const quoted = (src: string): string[] =>
-  [...src.replace(/^\s*(?:\/\/|\/?\*).*$/gm, '').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? m[3]).filter((t) => /[a-z]{3} [a-z]/i.test(t));
+  [...src.replace(/^\s*(?:\/\/|\/?\*).*$/gm, '').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n]|\\.)*)`/g)].map((m) => m[1] ?? m[2] ?? m[3]).filter((t) => /[a-z]{3} [a-z]/i.test(t));
 
 test('the finished files have none of the old jokes\' words', () => {
   for (const f of DONE) {
