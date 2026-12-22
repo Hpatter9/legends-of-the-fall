@@ -10098,27 +10098,27 @@
    ]
   },
   "bond:knight|peasant:1": {
-   "title": "Margaret",
-   "blurb": "The knight finds the peasant holding the line with a spear older than both of them.",
+   "title": "The Lane",
+   "blurb": "The knight asks the peasant about the night he held a lane with a hayfork.",
    "shots": [
     {
-     "caption": "Margaret",
+     "caption": "The Lane",
      "lines": [
       {
        "who": "a",
-       "text": "You held the left flank with a boar spear older than I am."
+       "text": "You held the left with a fork. I have seen trained men give ground there."
       },
       {
        "who": "b",
-       "text": "It was my gran's, sir. She called it Margaret."
+       "text": "I have stood in a narrow place before, sir. There were thirteen of us then."
       },
       {
        "who": "a",
-       "text": "Next time, take a new one from the rack."
+       "text": "How many are left?"
       },
       {
        "who": "b",
-       "text": "And leave Margaret behind? She has seen off three wolves and a tax man."
+       "text": "Three. We still stand in the same order. We leave the gaps."
       }
      ]
     },
@@ -10127,7 +10127,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Margaret. Very well. Margaret stands with us."
+       "text": "Then tomorrow I will stand in one of them, if you will let me."
       }
      ]
     }
@@ -10135,22 +10135,22 @@
   },
   "bond:kunoichi|samurai:1": {
    "title": "Two Kinds of Quiet",
-   "blurb": "A sword drawn in the open and a blade that never is.",
+   "blurb": "A sword drawn in the open, and a blade that never is.",
    "shots": [
     {
      "caption": "Two Kinds of Quiet",
      "lines": [
       {
        "who": "a",
-       "text": "You struck from behind him. There is no honour in that."
+       "text": "You struck him from behind. I was facing him."
       },
       {
        "who": "b",
-       "text": "He had a hundred friends. I had you. I did the arithmetic."
+       "text": "He had a second knife. You could not see it. I could."
       },
       {
        "who": "a",
-       "text": "...The arithmetic was sound."
+       "text": "...Then I owe you my life, and I must think about what I was taught."
       }
      ]
     },
@@ -10159,30 +10159,30 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then face them in the open, and I will see to the honour of their backs."
+       "text": "Go on facing them. I will watch their hands."
       }
      ]
     }
    ]
   },
   "bond:archer|lightningMage:1": {
-   "title": "Who Hit It First",
-   "blurb": "An argument over a felled ogre that neither will give up.",
+   "title": "One Shot, One Mark",
+   "blurb": "The archer and the storm-mage brought down the same ogre, and neither knows who did it.",
    "shots": [
     {
-     "caption": "Who Hit It First",
+     "caption": "One Shot, One Mark",
      "lines": [
       {
        "who": "b",
-       "text": "My bolt dropped it. You saw the smoke."
+       "text": "My bolt and your arrow struck together. I could not see which one felled it."
       },
       {
        "who": "a",
-       "text": "My arrow was in its eye before your smoke had an opinion."
+       "text": "It was a long way off. I could not have done it alone."
       },
       {
        "who": "b",
-       "text": "Shall we count it as half each?"
+       "text": "I have never had anyone to aim beside. People stand well back from me."
       }
      ]
     },
@@ -10191,34 +10191,34 @@
      "lines": [
       {
        "who": "a",
-       "text": "I will count it as mine, and you may count the smoke."
+       "text": "I like high ground, and so does your storm. Come up to the ledge tomorrow."
       }
      ]
     }
    ]
   },
   "bond:wanderer|wizard:1": {
-   "title": "A Map With No Edges",
-   "blurb": "The wizard asks the wanderer where the road goes.",
+   "title": "A Fire to Sit By",
+   "blurb": "The wizard will not sit close to the wanderer's fire.",
    "shots": [
     {
-     "caption": "A Map With No Edges",
+     "caption": "A Fire to Sit By",
      "lines": [
       {
-       "who": "a",
-       "text": "Where were you before the Keep, traveller?"
-      },
-      {
        "who": "b",
-       "text": "Walking. Before that, walking somewhere else."
+       "text": "You always sit so far back. It is only a cooking fire."
       },
       {
        "who": "a",
-       "text": "And where will you go when this is done?"
+       "text": "I burned a barn when I was a boy. I do not trust myself near a small one."
       },
       {
        "who": "b",
-       "text": "Wherever the road wants. It has never once asked my opinion."
+       "text": "I have lit this fire every night for twenty years. It has never hurt anyone."
+      },
+      {
+       "who": "a",
+       "text": "Show me how you bank it, then. No one ever taught me how to make one stay."
       }
      ]
     },
@@ -10226,8 +10226,8 @@
      "caption": null,
      "lines": [
       {
-       "who": "a",
-       "text": "A sensible road. Mine only ever led to libraries."
+       "who": "b",
+       "text": "Give me your hand. You start by going slowly."
       }
      ]
     }
@@ -10235,22 +10235,22 @@
   },
   "bond:cleric|paladin:1": {
    "title": "The Same Hymn",
-   "blurb": "Two of the faithful, one with a shield and one with a prayer.",
+   "blurb": "Two of the faithful, one with a shield and one with a lantern.",
    "shots": [
     {
      "caption": "The Same Hymn",
      "lines": [
       {
        "who": "b",
-       "text": "You sang the dawn hymn as you charged. Off key."
+       "text": "You were singing when you charged. I knew the hymn. My mother sang it."
       },
       {
        "who": "a",
-       "text": "The foe did not seem to mind."
+       "text": "I sing it so that the wounded know which way help is coming from."
       },
       {
        "who": "b",
-       "text": "The foe was not standing beside you."
+       "text": "I heard you, and I ran that way."
       }
      ]
     },
@@ -10259,7 +10259,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then stand beside me again tomorrow, and correct me."
+       "text": "Then I will keep singing, and you keep running."
       }
      ]
     }
@@ -10267,26 +10267,26 @@
   },
   "bond:barbarian|werewolf:1": {
    "title": "Who Howled",
-   "blurb": "Two who fight like storms compare their storms.",
+   "blurb": "Two who are feared by their own side share a watch.",
    "shots": [
     {
      "caption": "Who Howled",
      "lines": [
       {
        "who": "b",
-       "text": "You howled at the moon mid-fight. I respect that."
+       "text": "They have given us the far wall again. The others do not like to sit near us."
       },
       {
        "who": "a",
-       "text": "It was a sunny afternoon."
+       "text": "I would not sit near me either, on some nights."
       },
       {
        "who": "b",
-       "text": "Then you howled at the sun. Even better."
+       "text": "My hall was full of loud people once. I miss the noise."
       },
       {
        "who": "a",
-       "text": "You are the first who has not run from the howling."
+       "text": "I can howl, if it would help."
       }
      ]
     },
@@ -10295,7 +10295,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Run? I was howling too. You just could not hear me."
+       "text": "Do it. I will join in, and they can both be afraid of us."
       }
      ]
     }
@@ -10303,22 +10303,22 @@
   },
   "bond:rifleBot|siegeBot:1": {
    "title": "Calibration",
-   "blurb": "Two machines compare how they keep count.",
+   "blurb": "Two machines compare what they were built to do.",
    "shots": [
     {
      "caption": "Calibration",
      "lines": [
       {
        "who": "a",
-       "text": "Shots fired: forty-one. Shots landed: forty-one."
+       "text": "UNIT WAS BUILT TO HOLD ONE LANE. QUERY: WHAT WERE YOU BUILT FOR?"
       },
       {
        "who": "b",
-       "text": "Walls flattened: three. Walls intended: two."
+       "text": "TO BRING DOWN CITIES. NINE COMPLETED."
       },
       {
        "who": "a",
-       "text": "Query: the third wall?"
+       "text": "QUERY: WHY DID YOU STOP?"
       }
      ]
     },
@@ -10327,7 +10327,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "It was in the way of the second wall. Logged as a bonus."
+       "text": "THERE WERE PEOPLE INSIDE. NO ONE HAD TOLD THIS UNIT."
       }
      ]
     }
@@ -10335,22 +10335,22 @@
   },
   "bond:karasu|kitsune:1": {
    "title": "Feathers and Foxfire",
-   "blurb": "The fox spirit and the crow tengu, old neighbours on the mountain.",
+   "blurb": "The fox spirit and the crow tengu, old neighbours on one mountain.",
    "shots": [
     {
      "caption": "Feathers and Foxfire",
      "lines": [
       {
        "who": "b",
-       "text": "You stole my feathers for a disguise, eighty years ago."
+       "text": "You wore my shape once. Eighty years ago. You flew over my own nest."
       },
       {
        "who": "a",
-       "text": "Seventy. And I gave them back."
+       "text": "Your chicks had been alone for two days. You were caught in a net on the far side."
       },
       {
        "who": "b",
-       "text": "You gave back different feathers."
+       "text": "...I never knew who had fed them."
       }
      ]
     },
@@ -10359,7 +10359,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Better feathers. You have looked very dashing since."
+       "text": "I did not think that you would thank a fox."
       }
      ]
     }
@@ -10367,22 +10367,22 @@
   },
   "bond:knight|paladin:1": {
    "title": "Oaths, Compared",
-   "blurb": "Two sworn swords measure their oaths over the campfire.",
+   "blurb": "Two sworn men speak of their oaths over the campfire.",
    "shots": [
     {
      "caption": "Oaths, Compared",
      "lines": [
       {
        "who": "a",
-       "text": "Whom did you swear to, before the Keep?"
+       "text": "To whom did you swear, before the keep?"
       },
       {
        "who": "b",
-       "text": "To the light, to the weak, and to rising before dawn."
+       "text": "To the wounded. There were a great many of them, and no one else was there."
       },
       {
        "who": "a",
-       "text": "I swore to a king who is dust now."
+       "text": "I swore to a king, and he is dust. I kept on standing at his gate."
       }
      ]
     },
@@ -10391,7 +10391,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then swear to the one who stands here. I will hold you to it."
+       "text": "Then you did not swear to him. You swore to the people behind you."
       }
      ]
     }
@@ -10399,26 +10399,26 @@
   },
   "bond:archer|ranger:1": {
    "title": "Fletching",
-   "blurb": "Two bow hands trade arrows and insults.",
+   "blurb": "Two bow hands sit up late, making arrows.",
    "shots": [
     {
      "caption": "Fletching",
      "lines": [
       {
        "who": "b",
-       "text": "Your fletching is crooked. Goose feathers?"
+       "text": "You use duck feather. We used hawk, where I come from."
       },
       {
        "who": "a",
-       "text": "Duck. The geese would not volunteer."
+       "text": "We ate the ducks. Nothing was wasted in my village."
       },
       {
        "who": "b",
-       "text": "Here. Try one of mine. Hawk."
+       "text": "Here. Take six of mine. They hold straight in a high wind."
       },
       {
        "who": "a",
-       "text": "It flies straight. Annoyingly straight."
+       "text": "They do. My mother would have liked these. I will shoot them well."
       }
      ]
     },
@@ -10427,7 +10427,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Keep it. I want to see you miss with it."
+       "text": "I know that you will. I have been counting."
       }
      ]
     }
@@ -10435,22 +10435,22 @@
   },
   "bond:ninjaMonk|yamabushi:1": {
    "title": "The Mountain Path",
-   "blurb": "Two who train on mountains argue about which mountain.",
+   "blurb": "Two who were taught by mountains climb one together.",
    "shots": [
     {
      "caption": "The Mountain Path",
      "lines": [
       {
        "who": "b",
-       "text": "You walk the path as if the stones owe you money."
+       "text": "You climb as if you were asking the stone for leave."
       },
       {
        "who": "a",
-       "text": "They do. I climbed them every morning for twelve years."
+       "text": "I hit a stone every morning for twelve years. I think I owe it some courtesy."
       },
       {
        "who": "b",
-       "text": "I was born on mine. It still pushes me off."
+       "text": "The wind took two of my fingers before it would speak to me."
       }
      ]
     },
@@ -10459,7 +10459,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then we have both been taught by rocks. Shall we teach these orcs?"
+       "text": "And what did it say, when it did?"
       }
      ]
     }
@@ -10467,22 +10467,22 @@
   },
   "bond:samurai|samuraiCommander:1": {
    "title": "The Old Banner",
-   "blurb": "A swordsman and the commander whose banner he once followed.",
+   "blurb": "A swordsman, and the commander whose banner he once saw across a river.",
    "shots": [
     {
      "caption": "The Old Banner",
      "lines": [
       {
        "who": "b",
-       "text": "I know that guard. You stood in my third rank at the river."
+       "text": "I know that stance. You serve the house by the eastern sea."
       },
       {
        "who": "a",
-       "text": "Second rank, my lord. The third ran."
+       "text": "I did. My lord is dead. I came to him a day too late."
       },
       {
        "who": "b",
-       "text": "Then stand in my first, if you will have it."
+       "text": "I left eighty-one men on a bridge. I was not late. It did not help them."
       }
      ]
     },
@@ -10491,7 +10491,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "I will have it. Mind you keep up."
+       "text": "Then let us neither of us be alone with it tonight, my lord."
       }
      ]
     }
@@ -10499,7 +10499,7 @@
   },
   "bond:cleric|priestess:1": {
    "title": "Two Prayers",
-   "blurb": "A village cleric and a temple priestess find they pray to the same dawn.",
+   "blurb": "A village cleric and a temple priestess keep the same vigil.",
    "shots": [
     {
      "caption": "Two Prayers",
@@ -10510,11 +10510,11 @@
       },
       {
        "who": "a",
-       "text": "In the village we have about a minute before the roof leaks."
+       "text": "I had forty sick in one valley, and one lamp. I learned to pray while I walked."
       },
       {
        "who": "b",
-       "text": "Then teach me the minute, and I will teach you the hour."
+       "text": "Will you teach me that? There are more beds here than I have hours."
       }
      ]
     },
@@ -10523,7 +10523,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Agreed. The hour first, though. My knees need the rest."
+       "text": "Take the other end of the row. I will meet you in the middle."
       }
      ]
     }
@@ -10531,22 +10531,22 @@
   },
   "bond:druid|satyr:1": {
    "title": "The Grove Song",
-   "blurb": "The druid tends the grove; the satyr plays to it.",
+   "blurb": "The druid tends the saplings, and the satyr plays to them.",
    "shots": [
     {
      "caption": "The Grove Song",
      "lines": [
       {
        "who": "b",
-       "text": "The trees grow better when I play."
+       "text": "They grow better if someone plays. My grove was the tallest in the land."
       },
       {
        "who": "a",
-       "text": "The trees grow better when you stop stepping on the saplings."
+       "text": "What became of it?"
       },
       {
        "who": "b",
-       "text": "Both can be true."
+       "text": "Axes. I play so that the new ones will know what the old ones sounded like."
       }
      ]
     },
@@ -10555,7 +10555,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Play, then. Softly. And off the seedbed."
+       "text": "Sit here by the smallest, then. It is afraid of the wind."
       }
      ]
     }
@@ -10563,22 +10563,22 @@
   },
   "bond:druid|wolfBard:1": {
    "title": "A Song for the Wood",
-   "blurb": "A bard writes a ballad; the druid has notes.",
+   "blurb": "A bard asks the druid for the year that nobody saw.",
    "shots": [
     {
      "caption": "A Song for the Wood",
      "lines": [
       {
        "who": "b",
-       "text": "I have written a song about you. Forty verses."
+       "text": "They say the oaks kept you for a year when you were small."
       },
       {
        "who": "a",
-       "text": "I have only done three things worth singing."
+       "text": "They did. I remember being warm. I remember that nobody hurried me."
       },
       {
        "who": "b",
-       "text": "The other thirty-seven are about your beard."
+       "text": "May I make a song of it?"
       }
      ]
     },
@@ -10587,7 +10587,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Sing the three. The beard can speak for itself."
+       "text": "If you make it slowly. They would like to hear it, and they do not like to be rushed."
       }
      ]
     }
@@ -10595,22 +10595,22 @@
   },
   "bond:werewolf|wolfBard:1": {
    "title": "Full Moon Ballad",
-   "blurb": "The bard wants the true story of the howling; the werewolf would rather not.",
+   "blurb": "One was born a wolf, and one was made into one.",
    "shots": [
     {
      "caption": "Full Moon Ballad",
      "lines": [
       {
        "who": "b",
-       "text": "Is it true the moon calls to you?"
+       "text": "You flinch when the moon comes up. I was born under it. I sing to it."
       },
       {
        "who": "a",
-       "text": "It calls. I do not always answer."
+       "text": "It took me from my own house. I cannot sing to that."
       },
       {
        "who": "b",
-       "text": "May I put that in a song?"
+       "text": "The pack has a song for that too. It is for those who came to us hurt."
       }
      ]
     },
@@ -10619,30 +10619,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "If it rhymes with anything, I will howl at you."
+       "text": "...Play it, then. Quietly. I will try to listen to the end."
       }
      ]
     }
    ]
   },
   "bond:beastmaster|minotaur:1": {
-   "title": "Not a Pet",
-   "blurb": "The beastmaster offers the minotaur a treat. A mistake, nearly.",
+   "title": "No Collar",
+   "blurb": "The beastmaster has never kept a creature against its will, and the minotaur has been kept.",
    "shots": [
     {
-     "caption": "Not a Pet",
+     "caption": "No Collar",
      "lines": [
       {
+       "who": "b",
+       "text": "You have a whip at your belt."
+      },
+      {
        "who": "a",
-       "text": "Easy, big fellow. I have a carrot."
+       "text": "It is for the enemy. I have never raised it to one of mine."
       },
       {
        "who": "b",
-       "text": "I am not a fellow you feed carrots."
-      },
-      {
-       "who": "a",
-       "text": "My apologies. Would you like the bread?"
+       "text": "And if one of them wishes to go?"
       }
      ]
     },
@@ -10650,8 +10650,8 @@
      "caption": null,
      "lines": [
       {
-       "who": "b",
-       "text": "...The bread, yes. Thank you."
+       "who": "a",
+       "text": "The gate is open. It is always open. Sit with us, if you like."
       }
      ]
     }
@@ -10659,22 +10659,22 @@
   },
   "bond:gorgon|minotaur:1": {
    "title": "The Labyrinth Remembers",
-   "blurb": "Two exiles of the old labyrinth meet by daylight.",
+   "blurb": "Two who were shut in the old labyrinth meet by daylight.",
    "shots": [
     {
      "caption": "The Labyrinth Remembers",
      "lines": [
       {
        "who": "a",
-       "text": "You were the one in the east wing. The one who wept at night."
+       "text": "You were the one in the east wing. I heard you count the turnings at night."
       },
       {
        "who": "b",
-       "text": "And you sang to the statues. I heard you through the walls."
+       "text": "And you sang to the statues. I used to stop and listen at the wall."
       },
       {
        "who": "a",
-       "text": "They were good listeners."
+       "text": "I thought that no one could hear me."
       }
      ]
     },
@@ -10683,7 +10683,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "So am I. And I do not turn to stone."
+       "text": "It was how I knew which way the garden was. It was how I got out."
       }
      ]
     }
@@ -10691,22 +10691,22 @@
   },
   "bond:buccaneer|kraken:1": {
    "title": "Old Sea Debts",
-   "blurb": "The buccaneer once sank a ship. The kraken was under it.",
+   "blurb": "The buccaneer lost his ship in the same water where the kraken's mate was lost.",
    "shots": [
     {
      "caption": "Old Sea Debts",
      "lines": [
       {
        "who": "b",
-       "text": "You look like a beastie that ate my second ship."
+       "text": "I went down off the Salt Isles. One bad night. All hands but me."
       },
       {
        "who": "a",
-       "text": "I did not eat it. I sat on it. You were in my bay."
+       "text": "I was below, that year. I saw a ship come down with her lamps still lit."
       },
       {
        "who": "b",
-       "text": "Fair. The bay is lovely."
+       "text": "...Did they look frightened?"
       }
      ]
     },
@@ -10715,7 +10715,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "It is. Fight beside me and I will show you the wrecks."
+       "text": "No. They looked as though they had stopped to rest. I stayed with them a while."
       }
      ]
     }
@@ -10723,22 +10723,22 @@
   },
   "bond:buccaneer|dreadPirate:1": {
    "title": "Two Flags",
-   "blurb": "A buccaneer and a dread pirate compare the trade.",
+   "blurb": "Two captains who came back, and whose crews did not.",
    "shots": [
     {
      "caption": "Two Flags",
      "lines": [
       {
        "who": "a",
-       "text": "You hang a black flag. I hang a cheerful one."
+       "text": "How many did you lose?"
       },
       {
        "who": "b",
-       "text": "Mine makes merchants surrender."
+       "text": "Two ships, two crews. They come up at high tide and tell me so. And you?"
       },
       {
        "who": "a",
-       "text": "Mine makes them laugh. They surrender anyway, and offer tea."
+       "text": "One crew. Mine say nothing at all. I think that I would rather they shouted."
       }
      ]
     },
@@ -10747,7 +10747,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Tea. I may need a new flag."
+       "text": "Come and stand with me at the next tide, then. They can shout at us both."
       }
      ]
     }
@@ -10762,11 +10762,11 @@
      "lines": [
       {
        "who": "a",
-       "text": "You fight for coin. I have said it before, and with less kindness."
+       "text": "I called you a man without a banner. I was wrong to say it as I did."
       },
       {
        "who": "b",
-       "text": "And you fight for a banner that burned. We are both fools."
+       "text": "I had one put in my hands when I was twelve. I did not choose it."
       },
       {
        "who": "a",
@@ -10779,7 +10779,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Nobody paid me to. Call that one free."
+       "text": "You never once put a boy in it. I would have fought for that alone."
       }
      ]
     }
@@ -10787,22 +10787,22 @@
   },
   "bond:warlock|wizard:1": {
    "title": "Two Kinds of Fire",
-   "blurb": "The scholar and the pact-maker, out of arguments at last.",
+   "blurb": "Two who paid for their power, out of quarrels at last.",
    "shots": [
     {
      "caption": "Two Kinds of Fire",
      "lines": [
       {
        "who": "a",
-       "text": "I still say your power is borrowed."
+       "text": "I said that you had bought your power, as if I had come by mine honestly."
       },
       {
        "who": "b",
-       "text": "And yours is copied out of books. Borrowed from the dead."
+       "text": "Mine saved my brother. What did yours do?"
       },
       {
        "who": "a",
-       "text": "...That is fair, actually."
+       "text": "It burned my father's barn. I was seven. I had only wanted to see it dance."
       }
      ]
     },
@@ -10811,7 +10811,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Ten fights, and we are still alive. Let us call it a draw."
+       "text": "Ten fights, and no one beside us has been burned. Let that be the end of the quarrel."
       }
      ]
     }
@@ -10826,15 +10826,15 @@
      "lines": [
       {
        "who": "a",
-       "text": "I watched your blade. It hungers."
+       "text": "I have watched that sword. It wanted me, today, when I fell in front of you."
       },
       {
        "who": "b",
-       "text": "It does. I have not fed it once since we met."
+       "text": "It did. I held it. My arm still shakes."
       },
       {
        "who": "a",
-       "text": "Ten battles, and you held it back each time."
+       "text": "Ten battles, and you have held it every time."
       }
      ]
     },
@@ -10843,7 +10843,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Stand beside me and I will keep holding."
+       "text": "Stand beside me and I will go on holding it. It is easier when someone knows."
       }
      ]
     }
@@ -10851,22 +10851,22 @@
   },
   "bond:priestess|reaper:1": {
    "title": "The Last Rites",
-   "blurb": "The priestess of the living and the reaper of the dead, sharing a vigil.",
+   "blurb": "The one who calls them back, and the one who comes for them, keep a vigil together.",
    "shots": [
     {
      "caption": "The Last Rites",
      "lines": [
       {
        "who": "b",
-       "text": "You pray over every one I take."
+       "text": "You called one back tonight. I had his name half written."
       },
       {
        "who": "a",
-       "text": "Someone ought to."
+       "text": "Are you angry with me?"
       },
       {
        "who": "b",
-       "text": "Then pray loudly. I would like them to hear it on the way."
+       "text": "No. I scratched it out. I do not often have the chance."
       }
      ]
     },
@@ -10875,30 +10875,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "I will. And you will take them gently."
+       "text": "Then sit with me by the next one. We will see which of us he needs."
       }
      ]
     }
    ]
   },
   "bond:knight|tyrant:1": {
-   "title": "An Oath and a Crown",
-   "blurb": "The knight of a dead king and a would-be king, after ten fights.",
+   "title": "An Oath and a Sentence",
+   "blurb": "The knight of a dead king and the judge who hanged his own brother, after ten fights.",
    "shots": [
     {
-     "caption": "An Oath and a Crown",
+     "caption": "An Oath and a Sentence",
      "lines": [
       {
        "who": "b",
-       "text": "Kneel, and you could have a place at my court."
+       "text": "You think me hard. You have said so where I could hear it."
       },
       {
        "who": "a",
-       "text": "I knelt once. The king is dust."
+       "text": "I guard a gate. I have never had to choose who was let through."
       },
       {
        "who": "b",
-       "text": "Then stand. I find I prefer you standing, beside me."
+       "text": "I chose, each day, for forty years. I should have liked a gate."
       }
      ]
     },
@@ -10907,7 +10907,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "For now. Watch your crown."
+       "text": "Then stand at mine tonight. Nothing will be asked of you but to stand."
       }
      ]
     }
@@ -10915,22 +10915,22 @@
   },
   "bond:ranger|werewolf:1": {
    "title": "The Hunter and the Hunted",
-   "blurb": "The ranger once hunted wolves for coin.",
+   "blurb": "The ranger once set her snares for wolves.",
    "shots": [
     {
      "caption": "The Hunter and the Hunted",
      "lines": [
       {
        "who": "a",
-       "text": "I hunted your kind once. For a silver a pelt."
+       "text": "I set wire on the pass one winter, for something that was taking goats."
       },
       {
        "who": "b",
-       "text": "I know. I followed you for a week. You never saw me."
+       "text": "I know. I stepped over it. I saw that you had cut one snare loose."
       },
       {
        "who": "a",
-       "text": "Why did you not strike?"
+       "text": "There were cubs on that path."
       }
      ]
     },
@@ -10939,7 +10939,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "You left the cubs. I remembered that."
+       "text": "There were. I left your goats alone after that."
       }
      ]
     }
@@ -10947,22 +10947,22 @@
   },
   "bond:dreadPirate|lancer:1": {
    "title": "Boarding the Charge",
-   "blurb": "A pirate and a cavalry lancer find they like the same thing: speed.",
+   "blurb": "A captain and a horseman find that they carry the same thing.",
    "shots": [
     {
      "caption": "Boarding the Charge",
      "lines": [
       {
        "who": "a",
-       "text": "You charge like a ship running before a gale."
+       "text": "You speak three names before you charge. I have heard you do it."
       },
       {
        "who": "b",
-       "text": "And you board like cavalry. No manners, all momentum."
+       "text": "My horses. They carried me well, and I did not bring them home."
       },
       {
        "who": "a",
-       "text": "Ten fights. I have not once had to save you."
+       "text": "I have two whole crews to name. It takes me most of the night."
       }
      ]
     },
@@ -10971,7 +10971,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Nine. I counted the bridge."
+       "text": "Say them at a gallop. I will ride beside you until you have finished."
       }
      ]
     }
@@ -10979,22 +10979,22 @@
   },
   "bond:arcBlade|gunslinger:1": {
    "title": "Quickest Draw",
-   "blurb": "Two duellists, done with counting who is faster.",
+   "blurb": "Two who fight fast ask each other why.",
    "shots": [
     {
      "caption": "Quickest Draw",
      "lines": [
       {
        "who": "a",
-       "text": "I am still faster."
+       "text": "You go in before I can get a clear shot. You will be killed doing that."
       },
       {
        "who": "b",
-       "text": "You are louder. That is not the same."
+       "text": "I have been. They put a coil in me, and I got up again."
       },
       {
        "who": "a",
-       "text": "Ten fights, and neither of us dead."
+       "text": "I had eleven names on a list. I thought there was nobody left on my own side to mind."
       }
      ]
     },
@@ -11003,7 +11003,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then we draw together, and the foe can count."
+       "text": "Ten fights. I should mind, if it were you."
       }
      ]
     }
@@ -11011,22 +11011,22 @@
   },
   "bond:cleric|mummy:1": {
    "title": "Unquiet Rest",
-   "blurb": "The cleric who lays the dead to rest, and a dead man who would not stay laid.",
+   "blurb": "The cleric who lays the dead to rest, and a man who was not allowed to die.",
    "shots": [
     {
      "caption": "Unquiet Rest",
      "lines": [
       {
        "who": "a",
-       "text": "Every prayer I know says you should be in the ground."
+       "text": "Every prayer I know is for people who have finished."
       },
       {
        "who": "b",
-       "text": "I tried it. It was very dull."
+       "text": "I was not asked if I had finished. They closed the door while I was speaking."
       },
       {
        "who": "a",
-       "text": "Ten fights. You saved me twice."
+       "text": "What were you saying?"
       }
      ]
     },
@@ -11035,7 +11035,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then pray for me once. I would like to hear how it goes."
+       "text": "My daughter's name. You are the first to ask me."
       }
      ]
     }
@@ -11043,22 +11043,22 @@
   },
   "bond:illusionist|timeWitch:1": {
    "title": "Seen It Before",
-   "blurb": "One sees what will be; the other, what is not there.",
+   "blurb": "One looks for a lost hour, and the other for a lost face.",
    "shots": [
     {
      "caption": "Seen It Before",
      "lines": [
       {
        "who": "a",
-       "text": "I saw this conversation coming."
+       "text": "I have met you before, in other years. You are always looking into the crowd."
       },
       {
        "who": "b",
-       "text": "Did you? Or did I make you think you did?"
+       "text": "In any of those years, did I find her?"
       },
       {
        "who": "a",
-       "text": "...I hate that I cannot tell."
+       "text": "I do not know. I always lost the city first. I never saw how your story ended."
       }
      ]
     },
@@ -11067,7 +11067,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Good. Ten fights, and I finally have you guessing."
+       "text": "Then this time let us both stay, and see."
       }
      ]
     }
@@ -11075,22 +11075,22 @@
   },
   "bond:mummy|shambler:1": {
    "title": "Old Bones",
-   "blurb": "Two who should be dead compare notes on not being.",
+   "blurb": "Two who should be at rest sit up through the night.",
    "shots": [
     {
      "caption": "Old Bones",
      "lines": [
       {
+       "who": "b",
+       "text": "Hobb does not know who buried him. Do you know who buried you?"
+      },
+      {
        "who": "a",
-       "text": "You are falling apart."
+       "text": "A king. He wanted company. He never once spoke to me in the dark."
       },
       {
        "who": "b",
-       "text": "You are held together with bandages."
-      },
-      {
-       "who": "a",
-       "text": "Linen. Very good linen. Three thousand years old."
+       "text": "Hobb is not good at speaking. But Hobb will sit here."
       }
      ]
     },
@@ -11098,8 +11098,8 @@
      "caption": null,
      "lines": [
       {
-       "who": "b",
-       "text": "Lend me a strip. My arm keeps wandering off."
+       "who": "a",
+       "text": "That is more than the king did. Stay as long as you like."
       }
      ]
     }
@@ -11107,22 +11107,22 @@
   },
   "bond:demonSwordsman|reaper:1": {
    "title": "Two Edges",
-   "blurb": "The reaper and the cursed swordsman, both carrying blades that want more.",
+   "blurb": "Both carry a blade that knows what a life is worth.",
    "shots": [
     {
      "caption": "Two Edges",
      "lines": [
       {
        "who": "b",
-       "text": "Your scythe sings too."
+       "text": "Your scythe is quiet. Mine screams all night."
       },
       {
        "who": "a",
-       "text": "It hums. Only when someone is close to the end."
+       "text": "Mine takes only what is due. Yours has never been told what is enough."
       },
       {
        "who": "b",
-       "text": "Mine screams. All the time."
+       "text": "How do I teach it?"
       }
      ]
     },
@@ -11131,7 +11131,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then stand by me. Mine is quieter company."
+       "text": "Say their names, afterwards. All of them. It cannot be hungry and ashamed at once."
       }
      ]
     }
@@ -11139,22 +11139,22 @@
   },
   "bond:sage|timeWitch:1": {
    "title": "The Long View",
-   "blurb": "The witch who sees ahead and the sage who has seen a great deal behind.",
+   "blurb": "The witch who has seen the end, and the sage who has seen the beginning.",
    "shots": [
     {
      "caption": "The Long View",
      "lines": [
       {
        "who": "a",
-       "text": "I have seen how this war ends."
+       "text": "I have seen this keep fall four hundred times."
       },
       {
        "who": "b",
-       "text": "And?"
+       "text": "I have read the sky above it for sixty years. It has never said the same thing twice."
       },
       {
        "who": "a",
-       "text": "I am not allowed to say. It would spoil it."
+       "text": "Then you think that this time could be different?"
       }
      ]
     },
@@ -11163,7 +11163,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "At my age, nothing spoils. Tell me over tea."
+       "text": "I think that you would not have come back again if you did not think so too."
       }
      ]
     }
@@ -11171,22 +11171,22 @@
   },
   "bond:illusionist|wizard:1": {
    "title": "Real Fire",
-   "blurb": "The wizard wants to know whether the illusionist's fire is real.",
+   "blurb": "The wizard sees a flame that does not burn.",
    "shots": [
     {
      "caption": "Real Fire",
      "lines": [
       {
        "who": "b",
-       "text": "Your fireball. Was it real?"
+       "text": "That flame. I put my hand in it. There was no heat."
       },
       {
        "who": "a",
-       "text": "The orc thought so. He ran into a river."
+       "text": "I made it for the children in the hall. They were cold, and they were afraid of the dark."
       },
       {
        "who": "b",
-       "text": "That is not an answer."
+       "text": "I have never made a fire that nobody needed to fear."
       }
      ]
     },
@@ -11195,30 +11195,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "It is the only one that matters."
+       "text": "Light a real one behind mine, then. They will have both."
       }
      ]
     }
    ]
   },
   "bond:tyrant|warlock:1": {
-   "title": "Terms of Service",
-   "blurb": "Two who know the price of power haggle over it.",
+   "title": "Terms of the Pact",
+   "blurb": "Two who know the price of power set theirs side by side.",
    "shots": [
     {
-     "caption": "Terms of Service",
+     "caption": "Terms of the Pact",
      "lines": [
       {
        "who": "b",
-       "text": "Your patron. What does it ask of you?"
+       "text": "You signed without reading it. That is no defence, in law."
       },
       {
        "who": "a",
-       "text": "A tithe. A little of my shadow each year."
+       "text": "My brother was dying. I would sign it again tonight."
       },
       {
        "who": "b",
-       "text": "Mine asks for a kingdom."
+       "text": "Mine stood before my bench. The law asked for him, and I gave him up."
       }
      ]
     },
@@ -11227,30 +11227,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then you have a worse contract than I do."
+       "text": "Then you have paid more than I have. I am sorry. I had not known."
       }
      ]
     }
    ]
   },
   "bond:gunslinger|rifleBot:1": {
-   "title": "Trick Shots",
-   "blurb": "A gunslinger and a machine that never misses.",
+   "title": "One Shot Each",
+   "blurb": "A gunslinger, and a machine that has waited a long time to be useful.",
    "shots": [
     {
-     "caption": "Trick Shots",
+     "caption": "One Shot Each",
      "lines": [
       {
        "who": "a",
-       "text": "Bet you cannot shoot a coin out of the air."
+       "text": "You stood ninety years in that hall. Did nobody come for you?"
       },
       {
        "who": "b",
-       "text": "Query: which face of the coin?"
+       "text": "NEGATIVE. DOOR WAS NOT OPENED. UNIT REMAINED READY."
       },
       {
        "who": "a",
-       "text": "...You are no fun at all."
+       "text": "I would have gone out of my mind."
       }
      ]
     },
@@ -11259,7 +11259,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Fun: not calibrated. Accuracy: one hundred percent."
+       "text": "UNIT COUNTED ITS AMMUNITION. IT IS GOOD TO HAVE SOMEONE TO COVER."
       }
      ]
     }
@@ -11267,22 +11267,22 @@
   },
   "bond:dragoon|lancer:1": {
    "title": "Up and Through",
-   "blurb": "One charges along the ground, the other comes down from the sky.",
+   "blurb": "One charges along the ground, and one comes down from the sky.",
    "shots": [
     {
      "caption": "Up and Through",
      "lines": [
       {
        "who": "a",
-       "text": "I go through them."
+       "text": "I go through them. When I am through I am alone, on the wrong side."
       },
       {
        "who": "b",
-       "text": "I go over them, then down on them."
+       "text": "I see it from above. You look very small out there."
       },
       {
        "who": "a",
-       "text": "Then they will not know which way to look."
+       "text": "Then look for me. When I stop, that is where I need you."
       }
      ]
     },
@@ -11291,7 +11291,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Exactly. Count to three, then charge."
+       "text": "I will be over you before you have turned your horse."
       }
      ]
     }
@@ -11299,22 +11299,22 @@
   },
   "bond:juggernaut|siegeBot:1": {
    "title": "Walls",
-   "blurb": "Two who knock down walls for a living.",
+   "blurb": "Two who were built to break walls stand guard on one.",
    "shots": [
     {
      "caption": "Walls",
      "lines": [
       {
        "who": "a",
-       "text": "I knocked down a wall today."
+       "text": "They made me for the ninth city. I went the other way."
       },
       {
        "who": "b",
-       "text": "Walls flattened today: four."
+       "text": "THIS UNIT WAS AT THE NINTH CITY."
       },
       {
        "who": "a",
-       "text": "Mine was a big wall."
+       "text": "I know. I heard the guns when I was walking. I did not go back."
       }
      ]
     },
@@ -11323,7 +11323,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then we share the record. Proposal: more walls."
+       "text": "IF ONE UNIT MAY STOP, SO MAY ANOTHER. NOTED. THIS WALL WILL STAND."
       }
      ]
     }
@@ -11331,22 +11331,22 @@
   },
   "bond:kunoichi|ninjaMonk:1": {
    "title": "Quiet Feet",
-   "blurb": "Two who move without a sound, trying to catch each other out.",
+   "blurb": "Two who move without a sound share a roof.",
    "shots": [
     {
      "caption": "Quiet Feet",
      "lines": [
       {
        "who": "b",
-       "text": "You were behind me just now."
+       "text": "You were behind me. You have been there since the bell."
       },
       {
        "who": "a",
-       "text": "I was. You turned before I reached you."
+       "text": "I was seeing if you would turn round. My teachers would have struck you."
       },
       {
        "who": "b",
-       "text": "Your breath. You hold it before you strike."
+       "text": "And you?"
       }
      ]
     },
@@ -11355,7 +11355,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then I will learn to breathe. Teach me."
+       "text": "I sat down. It is a clear night. I had never sat on a roof without a reason."
       }
      ]
     }
@@ -11363,22 +11363,22 @@
   },
   "bond:peasant|ranger:1": {
    "title": "Snares and Supper",
-   "blurb": "The peasant and the ranger set snares and swap recipes.",
+   "blurb": "The peasant watches the ranger set a snare the way his father did.",
    "shots": [
     {
      "caption": "Snares and Supper",
      "lines": [
       {
        "who": "a",
-       "text": "You set a snare like my old dad."
+       "text": "You tie that like my dad did. Left over right, and a stone on top."
       },
       {
        "who": "b",
-       "text": "He knew his work, then."
+       "text": "Everyone who has been hungry ties it like that."
       },
       {
        "who": "a",
-       "text": "He caught the bailiff once. By the ankle."
+       "text": "We used them in the lane as well. On the second night."
       }
      ]
     },
@@ -11387,7 +11387,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then he knew it very well indeed."
+       "text": "Show me where you put them. I should like to learn that from you."
       }
      ]
     }
@@ -11395,22 +11395,22 @@
   },
   "bond:priestess|sage:1": {
    "title": "The Old Texts",
-   "blurb": "The sage reads the temple's oldest scrolls to the priestess.",
+   "blurb": "The sage reads to the sick from a book he saved in his head.",
    "shots": [
     {
      "caption": "The Old Texts",
      "lines": [
       {
        "who": "b",
-       "text": "You read that prayer as if you wrote it."
+       "text": "You read them that prayer without a page in front of you."
       },
       {
        "who": "a",
-       "text": "I copied it, when I was a boy. Badly."
+       "text": "The page burned with my library. I had a night to save it, and I saved the students."
       },
       {
        "who": "b",
-       "text": "There is a mistake in the third line. We sing it every morning."
+       "text": "And you kept the words."
       }
      ]
     },
@@ -11419,7 +11419,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Keep it. It sounds better wrong."
+       "text": "Some of them. Will you write while I speak? I am not young, and it is a long book."
       }
      ]
     }
@@ -11427,22 +11427,22 @@
   },
   "bond:kitsune|yamabushi:1": {
    "title": "Fox on the Mountain",
-   "blurb": "The tengu once chased the fox off his mountain.",
+   "blurb": "The tengu left food on a rock each winter, and never knew who took it.",
    "shots": [
     {
      "caption": "Fox on the Mountain",
      "lines": [
       {
        "who": "b",
-       "text": "You stole my rice cakes. Every winter."
+       "text": "Rice cakes, on the flat rock, each winter. I left them for the mountain."
       },
       {
        "who": "a",
-       "text": "You left them out. On a rock. In the snow."
+       "text": "I know. There were three winters when I had nothing else."
       },
       {
        "who": "b",
-       "text": "For the mountain spirits!"
+       "text": "Why did you never come to the fire?"
       }
      ]
     },
@@ -11451,7 +11451,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "I am a mountain spirit. Ask anyone."
+       "text": "I did not know that I was allowed. Is it still lit?"
       }
      ]
     }
@@ -11459,22 +11459,22 @@
   },
   "bond:arcBlade|lightningMage:1": {
    "title": "Spark",
-   "blurb": "A blade that carries lightning, and the mage who throws it.",
+   "blurb": "A man who holds lightning, and a woman whom it follows.",
    "shots": [
     {
      "caption": "Spark",
      "lines": [
       {
        "who": "b",
-       "text": "Your sword crackles. Who taught you?"
+       "text": "It does not throw you down when you stand by me. Everyone else has to step back."
       },
       {
        "who": "a",
-       "text": "Nobody. I was struck while holding it."
+       "text": "It goes into the coil. It does not hurt. It is almost warm."
       },
       {
        "who": "b",
-       "text": "That is how I learnt too."
+       "text": "I have not stood this near to anyone since I was nine."
       }
      ]
     },
@@ -11483,30 +11483,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then we were taught by the same storm."
+       "text": "Then stay a while. I have room for a great deal of it."
       }
      ]
     }
    ]
   },
   "bond:gunslinger|mercenary:1": {
-   "title": "Rates",
-   "blurb": "Two hired hands compare what they charge.",
+   "title": "The Last Name",
+   "blurb": "Two who fight for hire speak of what they are owed.",
    "shots": [
     {
-     "caption": "Rates",
+     "caption": "The Last Name",
      "lines": [
       {
+       "who": "b",
+       "text": "There is a name left on my list. He rides with a free company. You might know it."
+      },
+      {
        "who": "a",
-       "text": "What does the crown pay you?"
+       "text": "I know it. They bought me when I was twelve. What did he take from you?"
       },
       {
        "who": "b",
-       "text": "Two crowns a day and all the beans I can eat."
-      },
-      {
-       "who": "a",
-       "text": "I get three, and no beans."
+       "text": "Everyone I had."
       }
      ]
     },
@@ -11514,8 +11514,8 @@
      "caption": null,
      "lines": [
       {
-       "who": "b",
-       "text": "Then the beans are worth a crown. Good to know."
+       "who": "a",
+       "text": "Then I will not ask for a fee. Tell me when you ride."
       }
      ]
     }
@@ -11530,15 +11530,15 @@
      "lines": [
       {
        "who": "b",
-       "text": "You ride well, for a man in that much armour."
+       "text": "If I fall out there, look to the horse before me."
       },
       {
        "who": "a",
-       "text": "The horse is blessed. Mostly with patience."
+       "text": "I shall look to you both."
       },
       {
        "who": "b",
-       "text": "On my mark, then. Light and lance."
+       "text": "I have buried three. I do not think that I could do it again."
       }
      ]
     },
@@ -11547,30 +11547,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "Light and lance. I like that."
+       "text": "Then ride close. Whatever is meant for either of you will come to me."
       }
      ]
     }
    ]
   },
   "bond:barbarian|juggernaut:1": {
-   "title": "Bigger",
-   "blurb": "Two very large people meet. Measuring follows.",
+   "title": "Shoulder to Shoulder",
+   "blurb": "Two of the largest in the keep hold one gap in the wall.",
    "shots": [
     {
-     "caption": "Bigger",
+     "caption": "Shoulder to Shoulder",
      "lines": [
       {
        "who": "a",
-       "text": "I am bigger than you."
+       "text": "There was a gap in the wall. I went to stand in it. You were there already."
       },
       {
        "who": "b",
-       "text": "You are not."
+       "text": "I was made to make gaps. I did not like to see one."
       },
       {
        "who": "a",
-       "text": "Stand back to back. Duchess will judge."
+       "text": "There was hardly room for the two of us."
       }
      ]
     },
@@ -11579,7 +11579,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "...The goat has eaten the measuring string."
+       "text": "No one came through. I liked it better than being alone."
       }
      ]
     }
@@ -11587,22 +11587,22 @@
   },
   "bond:sage|wanderer:1": {
    "title": "Roads and Books",
-   "blurb": "The wanderer has walked every road the sage has only read about.",
+   "blurb": "The wanderer has walked every road that the sage has only read about.",
    "shots": [
     {
      "caption": "Roads and Books",
      "lines": [
       {
        "who": "b",
-       "text": "Is it true the eastern road ends in a sea of glass?"
+       "text": "My book said that the eastern road ends in a sea of glass."
       },
       {
        "who": "a",
-       "text": "It ends in a puddle. A large, shiny puddle."
+       "text": "It ends in a fishing village. They took me in for a month when I had a fever."
       },
       {
        "who": "b",
-       "text": "Three books say a sea."
+       "text": "I should have liked to put that in the book."
       }
      ]
     },
@@ -11611,7 +11611,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "The people who wrote them never walked there."
+       "text": "There is time. I will tell you their names, and you write them down."
       }
      ]
     }
@@ -11619,22 +11619,22 @@
   },
   "bond:beastmaster|ranger:1": {
    "title": "Tracks",
-   "blurb": "Two who read the forest floor disagree about what passed.",
+   "blurb": "Two who read the ground find the same bad news in it.",
    "shots": [
     {
      "caption": "Tracks",
      "lines": [
       {
        "who": "a",
-       "text": "A bear. Three days ago."
+       "text": "Three days old. Heavy, and in step. The pack will not put a foot on it."
       },
       {
        "who": "b",
-       "text": "A badger. Yesterday. A very confident badger."
+       "text": "They have been using the goat path. I have wire enough for half of it."
       },
       {
        "who": "a",
-       "text": "Badgers do not walk like that."
+       "text": "My wolves can watch the other half."
       }
      ]
     },
@@ -11643,7 +11643,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "This one does. I have met it."
+       "text": "Then nobody comes up that way in the dark. Good. Sleep first. I will wake you."
       }
      ]
     }
@@ -11651,22 +11651,22 @@
   },
   "bond:karasu|yamabushi:1": {
    "title": "Two Tengu",
-   "blurb": "A crow tengu and a mountain monk who follows the tengu way.",
+   "blurb": "A crow tengu and a mountain tengu look down at the same war.",
    "shots": [
     {
      "caption": "Two Tengu",
      "lines": [
       {
        "who": "b",
-       "text": "I have studied the tengu way for twenty years."
+       "text": "You take things from armies and hang them in a tree. What is it for?"
       },
       {
        "who": "a",
-       "text": "And you still cannot fly."
+       "text": "So that when they are gone, something remembers what they thought was worth so much."
       },
       {
        "who": "b",
-       "text": "The way is not about flying."
+       "text": "And what have you taken from us?"
       }
      ]
     },
@@ -11675,7 +11675,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "It is a little bit about flying."
+       "text": "Nothing. I have been looking. I think it is all still in use."
       }
      ]
     }
@@ -11683,22 +11683,22 @@
   },
   "bond:druid|kitsune:1": {
    "title": "The Fox in the Grove",
-   "blurb": "The druid finds the fox spirit napping in the sacred grove.",
+   "blurb": "The druid finds the fox spirit asleep among the oldest trees.",
    "shots": [
     {
      "caption": "The Fox in the Grove",
      "lines": [
       {
        "who": "a",
-       "text": "This grove is sacred."
+       "text": "No one sleeps here. The oaks do not allow it."
       },
       {
        "who": "b",
-       "text": "So am I. We get on very well."
+       "text": "They let me. I told them that I was tired of faces, and they said to lie down."
       },
       {
        "who": "a",
-       "text": "You are sleeping on the altar."
+       "text": "...They said the same to me once. I was six years old."
       }
      ]
     },
@@ -11707,7 +11707,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "It is a very comfortable altar."
+       "text": "There is room by the root. It is still warm."
       }
      ]
     }
@@ -11715,22 +11715,22 @@
   },
   "bond:dragoon|kraken:1": {
    "title": "Sky and Sea",
-   "blurb": "The dragoon falls from the sky; the kraken rises from the deep.",
+   "blurb": "One rules from the air, and one was given back by the deep.",
    "shots": [
     {
      "caption": "Sky and Sea",
      "lines": [
       {
        "who": "a",
-       "text": "You pulled me under, the first time we met."
+       "text": "You pulled me into the river, the first time we fought side by side."
       },
       {
        "who": "b",
-       "text": "You landed on my head."
+       "text": "There were archers. Under the water is the safest place I know."
       },
       {
        "who": "a",
-       "text": "Ten fights since. Not once on your head."
+       "text": "I thought that you meant to drown me. Ten fights, and I have not thanked you."
       }
      ]
     },
@@ -11739,7 +11739,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Not once under. We are learning."
+       "text": "You came down into the water after me, the next week. That was thanks."
       }
      ]
     }
@@ -11747,22 +11747,22 @@
   },
   "bond:ninjaMonk|samurai:1": {
    "title": "The Open Hand",
-   "blurb": "The swordsman and the monk who fights unarmed.",
+   "blurb": "The swordsman and the monk who put his sword down.",
    "shots": [
     {
      "caption": "The Open Hand",
      "lines": [
       {
        "who": "a",
-       "text": "A sword is a promise. You carry none."
+       "text": "I have wondered why you carry no blade. I thought that you looked down on mine."
       },
       {
        "who": "b",
-       "text": "My hands are my promise. They are always with me."
+       "text": "I killed a man with one. He was unarmed. I was sixteen, and I was angry."
       },
       {
        "who": "a",
-       "text": "Ten fights, and you never once fell behind."
+       "text": "...I have never drawn mine in anger. I did not know how much that was worth."
       }
      ]
     },
@@ -11771,7 +11771,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Nor you. Shall we call it an even match?"
+       "text": "Ten fights beside you. I have been watching how it is done."
       }
      ]
     }
@@ -11779,22 +11779,22 @@
   },
   "bond:barbarian|minotaur:1": {
    "title": "Horns and Axes",
-   "blurb": "Two charging brutes, at last on the same side of the charge.",
+   "blurb": "Two who go in first have stopped getting in each other's way.",
    "shots": [
     {
      "caption": "Horns and Axes",
      "lines": [
       {
        "who": "a",
-       "text": "I still say I hit harder."
+       "text": "The first day, you ran straight across me."
       },
       {
        "who": "b",
-       "text": "And I still say you hit the wall."
+       "text": "I had been a long time in narrow places. I did not know how to leave room."
       },
       {
        "who": "a",
-       "text": "Ten fights, and you never once trampled me."
+       "text": "Ten fights. Now I go left, and you go right, and nobody says a word."
       }
      ]
     },
@@ -11803,7 +11803,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "You never once axed me. A friendship, then."
+       "text": "I was never part of a line before. I like it."
       }
      ]
     }
@@ -11811,22 +11811,22 @@
   },
   "bond:satyr|shambler:1": {
    "title": "The Dance",
-   "blurb": "The satyr has been trying to teach the shambler to dance.",
+   "blurb": "The satyr plays for a dead man who has forgotten how to dance.",
    "shots": [
     {
      "caption": "The Dance",
      "lines": [
       {
        "who": "a",
-       "text": "Left foot. No, the other left foot."
+       "text": "You stopped walking when I played that. It is a wedding song. Do you know it?"
       },
       {
        "who": "b",
-       "text": "It fell off."
+       "text": "Hobb's feet know it. Hobb does not know why."
       },
       {
        "who": "a",
-       "text": "Then hop. Ten fights, and you never missed a beat in battle."
+       "text": "Then I will play it again, as slowly as you like."
       }
      ]
     },
@@ -11835,7 +11835,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Battle has a better rhythm."
+       "text": "Hobb would like that. Hobb thinks there was someone who held his hand."
       }
      ]
     }
@@ -11843,22 +11843,22 @@
   },
   "bond:juggernaut|rifleBot:1": {
    "title": "Covering Fire",
-   "blurb": "The juggernaut walks in front; the rifle bot shoots past him.",
+   "blurb": "The juggernaut walks in front, and the rifle bot shoots past him.",
    "shots": [
     {
      "caption": "Covering Fire",
      "lines": [
       {
        "who": "b",
-       "text": "Shots that passed within an inch of you: three hundred."
+       "text": "SHOTS FIRED PAST YOU: THREE HUNDRED. SHOTS THAT TOUCHED YOU: NONE."
       },
       {
        "who": "a",
-       "text": "And hit me?"
+       "text": "I knew. I did not look round."
       },
       {
        "who": "b",
-       "text": "None. Trust: increasing."
+       "text": "QUERY: WHY NOT? A FAULT WAS POSSIBLE."
       }
      ]
     },
@@ -11867,34 +11867,34 @@
      "lines": [
       {
        "who": "a",
-       "text": "Then keep shooting. I will keep walking."
+       "text": "You were behind me. I had never had that before. I wanted to enjoy it."
       }
      ]
     }
    ]
   },
   "bond:knight|peasant:3": {
-   "title": "Squire Margaret",
-   "blurb": "The knight offers the peasant a title. The peasant has questions.",
+   "title": "The Thirteenth Place",
+   "blurb": "The knight asks for a place in the peasant's line.",
    "shots": [
     {
-     "caption": "Squire Margaret",
+     "caption": "The Thirteenth Place",
      "lines": [
       {
        "who": "a",
-       "text": "Kneel. I mean to make you my squire."
+       "text": "Kneel. I mean to make you a sergeant of the gate."
       },
       {
        "who": "b",
-       "text": "Do I get a horse?"
+       "text": "I would rather stand, sir. We said we would all stay standing. We promised."
       },
       {
        "who": "a",
-       "text": "You get a shield, a duty, and my trust."
+       "text": "Then stand. I will do the kneeling."
       },
       {
        "who": "b",
-       "text": "And Margaret? Does she get a title?"
+       "text": "Sir, there is no need for that."
       }
      ]
     },
@@ -11903,7 +11903,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Dame Margaret. Rise, both of you."
+       "text": "There is. Nine of yours cannot be asked. So I am asking you. May I stand with them?"
       }
      ]
     }
@@ -11918,11 +11918,11 @@
      "lines": [
       {
        "who": "a",
-       "text": "In every duel I face forward. My back is always open."
+       "text": "In a duel I face forward. My back is always open."
       },
       {
        "who": "b",
-       "text": "I had noticed. So had three assassins."
+       "text": "I know. I was offered gold for it, once. Before I knew you."
       },
       {
        "who": "a",
@@ -11935,7 +11935,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Already done. They will not try a fourth time."
+       "text": "I turned the gold down. I have been standing there ever since."
       }
      ]
     }
@@ -11950,15 +11950,15 @@
      "lines": [
       {
        "who": "b",
-       "text": "Hold still. I will put a spark in the arrowhead."
+       "text": "Hold still. I am putting it into the arrowhead. If you let go too soon it will kill us both."
       },
       {
        "who": "a",
-       "text": "If this explodes in my hand, I am haunting you."
+       "text": "I can hold a bow drawn until dark. I will not let go too soon."
       },
       {
        "who": "b",
-       "text": "It will explode in the ogre. Probably."
+       "text": "I have never given it to anyone else to hold."
       }
      ]
     },
@@ -11967,7 +11967,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Probably. Fine. Loose on three."
+       "text": "I know. I have it. Tell me when."
       }
      ]
     }
@@ -11982,15 +11982,15 @@
      "lines": [
       {
        "who": "b",
-       "text": "You are writing a book about me?"
+       "text": "You are writing about me?"
       },
       {
        "who": "a",
-       "text": "About the roads. You are only in the margins."
+       "text": "About everyone you stopped for. You never kept count. I have two hundred, so far."
       },
       {
        "who": "b",
-       "text": "Leave room at the end. I am not done walking."
+       "text": "Leave some room at the end. I am not done walking."
       }
      ]
     },
@@ -11999,30 +11999,30 @@
      "lines": [
       {
        "who": "a",
-       "text": "I left a hundred blank pages. Do not make me need more."
+       "text": "I have left half the book. I hope that it is not enough."
       }
      ]
     }
    ]
   },
   "bond:cleric|paladin:3": {
-   "title": "One Shield, One Prayer",
+   "title": "One Shield, One Lantern",
    "blurb": "The paladin and the cleric swear to hold the line together.",
    "shots": [
     {
-     "caption": "One Shield, One Prayer",
+     "caption": "One Shield, One Lantern",
      "lines": [
       {
        "who": "b",
-       "text": "When you fall, I will be there to raise you."
+       "text": "You take their wounds. Who takes yours?"
       },
       {
        "who": "a",
-       "text": "And when you are struck, I will be there first."
+       "text": "No one has asked me that before."
       },
       {
        "who": "b",
-       "text": "Then we are sworn. Shield and prayer."
+       "text": "I am asking. When you fall, look for my light. I will already be on my way."
       }
      ]
     },
@@ -12031,7 +12031,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Shield and prayer. Sing it off key, for luck."
+       "text": "Then I swear it too. No one will reach you while I can stand."
       }
      ]
     }
@@ -12039,22 +12039,22 @@
   },
   "bond:barbarian|werewolf:3": {
    "title": "The Pack of Two",
-   "blurb": "The werewolf asks the barbarian to run with him under the full moon.",
+   "blurb": "The werewolf asks the barbarian to stay with him through the full moon.",
    "shots": [
     {
      "caption": "The Pack of Two",
      "lines": [
       {
        "who": "a",
-       "text": "Tonight is a full moon. I lose myself."
+       "text": "It is full tonight. I have always gone away by myself for it."
       },
       {
        "who": "b",
-       "text": "Then I will be there to find you."
+       "text": "I will bring a blanket, and I will bring the axe. I hope for the blanket."
       },
       {
        "who": "a",
-       "text": "I might bite."
+       "text": "I may not know you."
       }
      ]
     },
@@ -12063,30 +12063,30 @@
      "lines": [
       {
        "who": "b",
-       "text": "I bite back. That is what a pack is."
+       "text": "Then I will know you. That is what a pack is."
       }
      ]
     }
    ]
   },
   "bond:rifleBot|siegeBot:3": {
-   "title": "Linked Systems",
-   "blurb": "Two machines share their targeting.",
+   "title": "Linked",
+   "blurb": "Two machines share what they see.",
    "shots": [
     {
-     "caption": "Linked Systems",
+     "caption": "Linked",
      "lines": [
       {
        "who": "a",
-       "text": "Proposal: link our targeting."
+       "text": "PROPOSAL: LINK SIGHTS. YOU WOULD SEE WHAT THIS UNIT SEES."
       },
       {
        "who": "b",
-       "text": "Risk: you would see what I see."
+       "text": "WARNING: YOU WOULD SEE WHAT THIS UNIT REMEMBERS."
       },
       {
        "who": "a",
-       "text": "Acceptable. You would see what I see."
+       "text": "ACCEPTED. NO UNIT SHOULD HOLD NINE CITIES ALONE."
       }
      ]
     },
@@ -12095,7 +12095,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Linked. Warning: you see a great many walls."
+       "text": "...LINKED. LOAD IS LIGHTER. THANK YOU."
       }
      ]
     }
@@ -12103,22 +12103,22 @@
   },
   "bond:karasu|kitsune:3": {
    "title": "A Feather Returned",
-   "blurb": "The fox finally gives back the crow's real feathers.",
+   "blurb": "The fox gives back something that she has kept for eighty years.",
    "shots": [
     {
      "caption": "A Feather Returned",
      "lines": [
       {
        "who": "a",
-       "text": "Here. Your feathers. The real ones. I kept them."
+       "text": "This is yours. It fell when they cut you out of the net. I kept it."
       },
       {
        "who": "b",
-       "text": "For seventy years?"
+       "text": "For eighty years?"
       },
       {
        "who": "a",
-       "text": "Eighty. I was waiting for you to forgive me."
+       "text": "I meant to give it back the next day. Then it had been a year, and I was ashamed."
       }
      ]
     },
@@ -12127,7 +12127,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "I forgave you in the first week. I just liked the new ones."
+       "text": "Keep it. I have taken things all my life. I should like to have given one."
       }
      ]
     }
@@ -12135,22 +12135,22 @@
   },
   "bond:knight|paladin:3": {
    "title": "A New Oath",
-   "blurb": "The knight swears himself to the Keep, with the paladin as witness.",
+   "blurb": "The knight swears himself to the keep, with the paladin as witness.",
    "shots": [
     {
      "caption": "A New Oath",
      "lines": [
       {
        "who": "b",
-       "text": "You said you swore to a king who is dust."
+       "text": "You said that you had sworn to a king who is dust."
       },
       {
        "who": "a",
-       "text": "I did. Tonight I swear again, to the Keep and those inside it."
+       "text": "I did. Tonight I swear again, to the keep and to everyone inside it."
       },
       {
        "who": "b",
-       "text": "Then I witness it, under the light."
+       "text": "Then I witness it, here, with my hand on your shield."
       },
       {
        "who": "a",
@@ -12163,7 +12163,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Then I will be there to help you mend it."
+       "text": "Then I will come and find you, and we will mend it together."
       }
      ]
     }
@@ -12171,22 +12171,22 @@
   },
   "bond:archer|ranger:3": {
    "title": "The Shared Quiver",
-   "blurb": "The two bow hands start filling one quiver.",
+   "blurb": "The two bow hands fill one quiver.",
    "shots": [
     {
      "caption": "The Shared Quiver",
      "lines": [
       {
        "who": "b",
-       "text": "You are using my hawk-feathered arrows."
+       "text": "You are still using my arrows. I gave you six. You should have run out by spring."
       },
       {
        "who": "a",
-       "text": "You said to miss with them. I have not missed yet."
+       "text": "I go down after each fight and find them. I have all six."
       },
       {
        "who": "b",
-       "text": "Then keep them. We will share one quiver."
+       "text": "...Keep them. And take the rest. We will fill one quiver between us."
       }
      ]
     },
@@ -12195,7 +12195,7 @@
      "lines": [
       {
        "who": "a",
-       "text": "Half duck, half hawk. They will never know what hit them."
+       "text": "Hawk and duck. Your mountain and my village. Good."
       }
      ]
     }
