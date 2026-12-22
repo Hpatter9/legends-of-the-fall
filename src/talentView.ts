@@ -9,7 +9,7 @@
 import { saveMeta, type Meta } from './sim/meta';
 import { KITS } from './sim/abilities';
 import {
-  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
+  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, treePaid, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
   whyNot, type TalentNode,
 } from './sim/talents';
 import { TALENT_ICONS } from './talentArt';
@@ -254,6 +254,8 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     // shards, respec
     const bar = el('div', 'tBar');
     const bought = boughtOf(meta, kind);
+    // (FIX-PAID 2: the oaths' button is shut once the hero's points pay for its whole tree, and the line under it says so in the place of
+    // the rank's reassurance, so the bar is no taller)
     const buy = button(`Oaths: ${SHARD_POINT_COST} for a point`, canBuyPoint(meta, kind) ? 'primary' : '');
     buy.disabled = !canBuyPoint(meta, kind);
     buy.addEventListener('click', () => {
@@ -276,7 +278,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
       view();
     });
     bar.append(buy, re);
-    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${commas(meta.crowns)} crowns.`));
+    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. ${treePaid(meta, kind) ? 'Every talent is paid for: no more to buy.' : 'Spending oaths never lowers a rank.'} You have ${commas(meta.crowns)} crowns.`));
     const back = button('‹ Back');
     back.addEventListener('click', () => {
       confirming = false;
