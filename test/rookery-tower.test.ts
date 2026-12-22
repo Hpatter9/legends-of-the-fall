@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BACK_MS, CALM_AT, flightPlan, OUT_MS, SEAL_MS } from '../src/rookeryRules';
 import {
-  AT_HOME, CAGE_TALL, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
+  AT_HOME, BEAT_FRAME_MS, CAGE_TALL, FLOCK_BOX, frameOf, LIFT_FRAME_MS, SKY_FLOCK_BOX, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
   TOWER_LOST_AT, towerRavenAt, UPPER, upperFit, WINDOW, WINDOW_MID, type TowerBird,
 } from '../src/rookeryTowerRules';
 import { REGION_ON_MAP } from '../src/ravenShared';
@@ -158,7 +158,7 @@ test('reduced motion: no raven leaves its perch; its reply is simply there', () 
     }
   }
   const css = readFileSync('src/rookeryTower.css', 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rtHeavens, \.rtStar, \.rtEmber, \.rtMoonlight, \.rtCage, \.rtFlameTip, \.rtFlameGlow, \.rtGlint\.on \.rtSpark, \.rtSheet \{ animation: none !important; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rtHeavens, \.rtStar, \.rtEmber, \.rtMoonlight, \.rtCage, \.rtFlameTip, \.rtFlameGlow, \.rtGlint\.on \.rtSpark \{ animation: none !important; \}/);
 });
 
 test('the room laid at each phone: whole, every perch and the desk’s letter in the box; then its upper part, the window and every perch', () => {
@@ -185,6 +185,36 @@ test('the room laid at each phone: whole, every perch and the desk’s letter in
   }
   assert.match(readFileSync('src/summonFlip.css', 'utf8'), /\.rkRoomBox \.rkLayer \{ transition: transform \.85s/);
   assert.match(readFileSync('src/rookeryView.ts', 'utf8'), /private report\(landed: number\[\], fresh: number\[\]\): void \{\n\s*this\.shrink\(\);/);
+});
+
+test('each raven’s frame: lifting off once through and landing the same backwards, the wings beating, and at rest mostly sitting', () => {
+  const run = (pose: 'lift' | 'land') => Array.from({ length: 6 }, (_, i) => frameOf(pose, 3, i * LIFT_FRAME_MS + 1, 9999));
+  assert.deepEqual(run('lift'), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(run('land'), [5, 4, 3, 2, 1, 0]);
+  assert.equal(frameOf('lift', 3, 5000, 9999), 5, 'held on its last, never past it');
+  assert.equal(new Set(Array.from({ length: 8 }, (_, i) => frameOf('carry', 0, 0, i * BEAT_FRAME_MS + 1))).size, 8);
+  for (let home = 0; home < AT_HOME; home++) {
+    const seen = Array.from({ length: 600 }, (_, i) => frameOf('perch', home, 0, i * 100));
+    assert.deepEqual([...new Set(seen)].sort(), [0, 1, 2, 3], 'it looks about, ruffles and caws');
+    assert.ok(seen.filter((f) => f === 0).length > seen.length * 0.45, 'and mostly sits');
+    assert.ok(seen.filter((f) => f === 3).length < seen.length * 0.12, 'a caw now and then');
+    assert.equal(frameOf('perch', home, 0, 7777, true), 0, 'still with motion reduced');
+  }
+});
+
+test('the canvases hold every place a raven flies: the room’s from the perches to the desk, the sky’s the whole window', () => {
+  const plan = flightPlan(ten(7), 'swamp');
+  for (const r of plan.ravens) {
+    const far = horizonOf(landOf(r, plan));
+    for (let t = 0; t < plan.doneAt; t += 20) {
+      const b = towerRavenAt(r, t, far);
+      if (b.pose === 'away') continue;
+      const box = b.where === 'sky' ? SKY_FLOCK_BOX : FLOCK_BOX;
+      // (a raven is an eighth of the room's width: half of it to each side, and all of it over its feet)
+      const half = 0.075 * b.s;
+      assert.ok(b.x - half >= box.x0 && b.x + half <= box.x1 && b.y - (0.15 * b.s) / ROOM_TALL >= box.y0 && b.y + 0.02 * b.s <= box.y1, `${b.where} ${b.pose}: ${b.x},${b.y}`);
+    }
+  }
 });
 
 test('at rest no two ravens keep time, and the same raven always keeps its own', () => {

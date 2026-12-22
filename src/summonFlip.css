@@ -53,9 +53,4 @@
 }
 #gacha.flipStage #relicAltarNote { display: none !important; }
 #gacha:not(.flipStage) .rkHeading { display: none; }
-/* COSMETICS: Starfall worn: the ravens glow violet and gold and fly with a trail of its stars; the reports hold their bursts */
-.rkFlight.starfall .rtBird .rtSheet { filter: drop-shadow(0 0 3px #c9a2ff) drop-shadow(0 0 7px #f0c45a); }
-.rkFlight.starfall .rtBird:is([data-pose="lift"], [data-pose="fly"], [data-pose="carry"], [data-pose="land"])::after { content: ''; display: block; position: absolute; right: 62%; top: 40%; width: 1.2em; height: 3px; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #b98cff 55%, #ffe08a); box-shadow: 0 0 6px #c9a2ff; opacity: .9; }
 .rkReport { position: relative; }
-@media (prefers-reduced-motion: reduce) { .rkFlight.starfall .rtBird::after { display: none !important; } }

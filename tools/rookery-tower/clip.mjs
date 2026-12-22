@@ -82,7 +82,7 @@ if (process.argv.includes('--reduced') || process.argv.includes('--only-reduced'
   await page.getByText('Send 10 ravens').first().click();
   await page.waitForFunction(() => window.__rookery?.flight, {}, { timeout: 20000 });
   await page.waitForTimeout(250);
-  const birds = await page.evaluate(() => [...document.querySelectorAll('.rkRoomBox .rtBird')].map((b) => b.dataset.pose));
+  const birds = await page.evaluate(() => window.__rookery.flight.room.ravens().map((b) => b.pose));
   if (birds.some((p) => p !== 'perch' && p !== 'home')) errs.push(`reduced motion: a raven in the air (${birds.join(',')})`);
   const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.rtRoom')).length);
   if (moving) errs.push(`reduced motion: ${moving} of the room's pieces still move`);

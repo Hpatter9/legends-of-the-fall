@@ -262,3 +262,26 @@ export function sealFrame(t: number): number {
   while (i + 1 < at.length && t >= at[i + 1] * SEAL_MS) i++;
   return i;
 }
+
+/** The frame a raven shows (of its pose's sheet, `RAVEN_SHEETS`), `since` ms into its pose, at `now`: lifting off once through, landing
+ *  the same backwards, its wings beating in the air, and at rest sitting still, looking about, ruffling its wings and now and then cawing,
+ *  each on its own time (`restOf`). Still (its first frame) with motion reduced. */
+export const LIFT_FRAME_MS = 50;
+export const BEAT_FRAME_MS = 75;
+/** A round at rest: from this share of it on, this frame of the perched sheet (0 still, 1 looking about, 2 ruffling, 3 cawing). */
+const RESIDENT: readonly (readonly [from: number, frame: number])[] = [[0, 0], [0.12, 1], [0.24, 0], [0.4, 1], [0.48, 2], [0.53, 0], [0.71, 3], [0.78, 0], [0.86, 1]];
+export function frameOf(pose: Pose, home: number, since: number, now: number, reduced = false): number {
+  if (pose === 'lift') return Math.min(5, Math.max(0, Math.floor(since / LIFT_FRAME_MS)));
+  if (pose === 'land') return 5 - Math.min(5, Math.max(0, Math.floor(since / LIFT_FRAME_MS)));
+  if (pose === 'fly' || pose === 'carry') return (Math.floor(now / BEAT_FRAME_MS) + home * 3) % 8;
+  if (reduced) return 0;
+  const { round, from } = restOf(home);
+  const k = ((now / 1000 + from) / (round * 1.4)) % 1;
+  let frame = 0;
+  for (const [at, f] of RESIDENT) if (k >= at) frame = f;
+  return frame;
+}
+
+/** The part of the room the ravens in it are drawn on, and the part of the sky (the window and a little round it): shares of the room. */
+export const FLOCK_BOX = { x0: 0, y0: 0.16, x1: 1, y1: 0.86 } as const;
+export const SKY_FLOCK_BOX = { x0: 0.24, y0: 0.13, x1: 0.76, y1: 0.49 } as const;

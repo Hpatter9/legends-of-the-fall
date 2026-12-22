@@ -54,12 +54,22 @@ AIR = (32, 30, 224, 222)
 # (the open letter's sheet of paper, below its broken seal: from its lower fold to its torn foot, and its two sides)
 FOLD_Y, PAPER = 476, (18, 330, 494, 706)
 
+def moonlit(im):
+    """A bird with the moon's light thin along its edges, so a black bird reads in the dark room (painted in here, once: laid by the page
+    it would be drawn again at every beat of its wings)."""
+    a = im.getchannel('A')
+    rim = Image.new('RGBA', im.size, (169, 184, 240, 0))
+    rim.putalpha(a.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6)).point(lambda v: v * 3 // 4))
+    rim.alpha_composite(im)
+    return rim
+
 def strip(name, out, n, cell, to, box=None, src=None):
     p = load(name, (n * cell, cell), src)
     if p:
         w = Image.new('RGBA', (n * to, to))
         for k, c in enumerate(cells(p, cell, cell, n, n)):
-            w.paste((c.crop(box) if box else c).resize((to, to), Image.LANCZOS), (k * to, 0))
+            c = (c.crop(box) if box else c).resize((to, to), Image.LANCZOS)
+            w.paste(moonlit(c) if name.startswith('raven') else c, (k * to, 0))
         save(w, out)
 
 def unwritten(sheet):

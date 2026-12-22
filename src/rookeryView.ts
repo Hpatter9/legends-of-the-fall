@@ -14,8 +14,8 @@ import { FrameGate, loopFps } from './coolRules';
 import { saverOn } from './settings';
 import { flightPlan, landedBy, lostOf, OUT_MS, reportsOf, SEAL_MS, type FlightPlan, type Report } from './rookeryRules';
 import { homeOf, horizonOf, landOf, landsOf, letterGoneAt, NAMED_LANDS, roomFit, SEAL_FRAMES, sealFrame, TOWER_LOST_AT, towerRavenAt, upperFit, type RoomFit } from './rookeryTowerRules';
-import { FOLD_URL, NOTE_URL, RAVEN_SHEETS, sheetUrl, TOWER_URLS, TowerRoom } from './rookeryTowerView';
-import { TOKENS_URL } from './ravenShared';
+import { FOLD_URL, TOWER_URLS, TowerRoom } from './rookeryTowerView';
+import { ravenClassAt } from './ravenShared';
 import { oaths, pleas, pleasReceived } from './ravenWords';
 import { play } from './render/sound';
 import { toolHook } from './toolHooks';
@@ -33,11 +33,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 /** The king's seal: the wax poured on the letter, his ring pressed into it and lifted, the crowned raven left (`sealFrame`). */
 const SEAL_URL = 'ravens/seal-press.webp';
 
-/** SUMMON-SMOOTH: the room's paintings, the ravens' sheets, the letters, the tokens and the seal fetched and decoded as the Rookery opens, so the tab and a draw
+/** SUMMON-SMOOTH: the room's paintings, the letter and the seal (the ravens' own sheets are the room's to load) fetched and decoded as the Rookery opens, so the tab and a draw
  *  open on pictures that are ready. */
 const warm = new Map<string, HTMLImageElement>();
 export function warmRookery(_m?: Meta): void {
-  for (const url of [...Object.values(TOWER_URLS), NOTE_URL, FOLD_URL, SEAL_URL, ...(Object.keys(RAVEN_SHEETS) as (keyof typeof RAVEN_SHEETS)[]).map(sheetUrl), TOKENS_URL, 'ravens/letter-paper.webp']) {
+  for (const url of [...Object.values(TOWER_URLS), FOLD_URL, SEAL_URL, 'ravens/letter-paper.webp']) {
     if (warm.has(url)) continue;
     const img = new Image();
     img.src = url;
@@ -58,8 +58,6 @@ export interface FlightOpts {
   /** The save's pull count before the draw: a lost raven is chosen by it and the draw. */
   salt: number;
   reduced: boolean;
-  /** The token a hero who answers carries home (its class's sigil until stage 4's token). */
-  token: (kind: string, px: number) => HTMLElement;
   /** Every reply landed and rested. */
   onDone: () => void;
 }
@@ -69,7 +67,7 @@ export class RookeryFlight {
   private readonly root = el('div', 'rkFlight');
   /** ROOKERY-TOWER: the loft. It has the stage to itself through the seal and the flight (the whole room, the desk at its foot); as the
    *  first reply lands it eases (`shrink`) to its place over the reports, showing its upper part: the window and the perches. */
-  private readonly room = new TowerRoom(warmed);
+  readonly room = new TowerRoom(warmed);
   private readonly box = this.room.root;
   private readonly whole: RoomFit;
   private small = { w: 0, h: 0 };
@@ -124,14 +122,9 @@ export class RookeryFlight {
     this.wax.style.backgroundImage = `url("${warmed(SEAL_URL)}")`;
     this.wax.style.backgroundSize = `${SEAL_FRAMES * 100}% 100%`;
     this.room.desk.append(this.seal);
-    for (const rv of this.plan.ravens) {
-      const bird = this.room.bird(homeOf(rv.idx));
-      if (rv.token) {
-        bird.classList.add('token');
-        bird.append(opts.token(rv.kind, 18));
-      }
-      if (rv.idx < 0) bird.classList.add('lost');
-    }
+    this.room.reduced = opts.reduced;
+    this.room.starfall = this.starfall;
+    for (const rv of this.plan.ravens) if (rv.token) this.room.answers(homeOf(rv.idx), ravenClassAt(rv.kind));
     this.heading.textContent = 'The king’s seal is pressed';
     this.root.append(this.heading, this.box, this.list);
     if (this.starfall) this.root.classList.add('starfall');
@@ -171,6 +164,7 @@ export class RookeryFlight {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.done = true;
+    this.room.live(false);
   }
 
   private readonly frame = (now: number): void => {
@@ -181,6 +175,9 @@ export class RookeryFlight {
     if (t >= this.plan.doneAt && this.held === null) {
       this.draw(this.plan.doneAt);
       this.done = true;
+      // (told: the room goes on at rest, over the reports)
+      this.root.classList.add('told');
+      this.room.live(true);
       this.opts.onDone();
       return;
     }
@@ -203,11 +200,12 @@ export class RookeryFlight {
       this.wax.style.backgroundPositionX = `${(wax / (SEAL_FRAMES - 1)) * 100}%`;
     }
     this.plan.ravens.forEach((rv, i) => {
-      this.room.set(homeOf(rv.idx), towerRavenAt(rv, t, this.far[i], reduced));
+      this.room.set(homeOf(rv.idx), towerRavenAt(rv, t, this.far[i], reduced), t);
       // (its land's glint, lit as it gets there; the outrider's as it is lost short of it)
       const land = this.lands[i];
       if (land && (reduced || t >= rv.outAt + OUT_MS * (rv.idx < 0 ? TOWER_LOST_AT : 1))) this.room.light(land);
     });
+    this.room.draw(t);
     const landed = landedBy(this.plan, t);
     if (landed.length !== this.landed) {
       const fresh = landed.slice(this.landed);

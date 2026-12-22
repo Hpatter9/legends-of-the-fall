@@ -196,6 +196,8 @@ export class SummoningHall {
     warmRookery();
     this.fit();
     this.root.classList.remove('resting');
+    this.room.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.room.live(true);
     return Promise.resolve();
   }
 
@@ -208,6 +210,7 @@ export class SummoningHall {
   /** Another tab is showing, or a draw is sent (the Rookery's flight takes the screen): the room's life rests. */
   stop(): void {
     this.root.classList.add('resting');
+    this.room.live(false);
   }
 
   private fit(): void {

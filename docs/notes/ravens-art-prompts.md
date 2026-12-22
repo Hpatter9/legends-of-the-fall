@@ -1,5 +1,8 @@
 # RAVENS: the art prompts (stage 4)
 
+**Landed and wired in** (ROOKERY-TOWER, `docs/notes/rookery-tower.md`, "The paintings, wired in", says what each became; the file tables below
+are as they were asked for). The prompts are kept for the record.
+
 The paintings RAVENS still needs (`docs/design/ravens.md`, stage 4), one fenced prompt per image or sheet, for ChatGPT. Each names the
 repository, the branch (`art/ravens`, one branch and one pull request for the lot), the file under `art-source/ravens/`, the canvas, a
 transparent background where it lies over the game, and the game's style. The same prompts are copied in full into `docs/art-needed.md`

@@ -116,7 +116,8 @@ for (const [w, h] of sizes) {
   const p1 = await plan(page);
   await hold(page, p1.ravens[0].homeAt - 330);
   await page.waitForTimeout(600);
-  if (!(await page.locator('.rkRaven.token').isVisible())) problems.push(`${w}: no token raven on the way home`);
+  // (the ravens are drawn on the room's canvases: the room says who brings a token, and where it is)
+  if (!(await page.evaluate(() => window.__rookery.flight.room.birds.some((b) => b.token >= 0 && b.at.pose !== 'away')))) problems.push(`${w}: no token raven on the way home`);
   await page.screenshot({ path: name('token', w), quality: 85 });
   await page.evaluate(() => { window.__forceLucky = false; window.__rookery.flight.hold(null); });
   await page.waitForSelector('.earnedArrival', { timeout: 15000 }).catch(() => problems.push(`${w}: no arrival`));

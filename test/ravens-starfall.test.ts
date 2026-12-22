@@ -33,9 +33,10 @@ test('the flight reads it: the seal, the ravens and each reply wear it only when
   assert.match(view, /if \(this\.starfall\) starfallBurst\(row, 'sfBurstRow'\);/);
   // (every burst behind the one check: none is drawn unguarded)
   assert.equal((view.match(/starfallBurst\(/g) ?? []).length, 2);
-  const css = readFileSync('src/summonFlip.css', 'utf8');
-  assert.match(css, /\.rkFlight\.starfall \.rtBird:is\([^)]*\)::after \{/);
-  assert.match(css, /\.rkFlight\.starfall \.rtBird \.rtSheet \{/);
+  const room = code('src/rookeryTowerView.ts');
+  assert.match(view, /this\.room\.starfall = this\.starfall;/);
+  assert.match(room, /if \(this\.starfall && air\) \{/, 'the trail');
+  assert.match(room, /this\.starfall \? glow\(name, 'starfall'\)/, 'the glow');
   // (its bursts are placed for the seal and the rows, and none plays with motion reduced)
   const starfall = readFileSync('src/starfall.ts', 'utf8');
   assert.match(starfall, /\.sfBurstSeal \{/);

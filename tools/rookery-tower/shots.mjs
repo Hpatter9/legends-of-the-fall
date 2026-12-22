@@ -43,16 +43,20 @@ const text = (page) => page.evaluate(() => document.body.innerText);
 const room = (page, sel) => page.evaluate((sel) => {
   const box = document.querySelector(sel)?.getBoundingClientRect();
   if (!box) return null;
-  const imgs = [...document.querySelectorAll(`${sel} .rtSky, ${sel} .rtWall, ${sel} .rtFore`)].map((i) => i.complete && i.naturalWidth > 0);
-  const birds = [...document.querySelectorAll(`${sel} .rtBird`)].filter((b) => b.dataset.pose !== 'away').map((b) => {
-    const r = b.getBoundingClientRect();
-    return { pose: b.dataset.pose, sky: !!b.closest('.rtSkyBirds'), cx: r.x + r.width / 2, cy: r.y + r.height / 2, off: r.x + r.width / 2 < box.x || r.x + r.width / 2 > box.right || r.y + r.height / 2 < box.y || r.y + r.height / 2 > box.bottom };
+  const imgs = [...document.querySelectorAll(`${sel} .rtSky, ${sel} .rtHeaven, ${sel} .rtWall, ${sel} .rtFore, ${sel} .rtCagePic`)].map((i) => i.complete && i.naturalWidth > 0);
+  // (the ravens are drawn on the room's canvases: the room itself says where each is)
+  const r = sel === '.hlRoom' ? window.__hall.room : window.__rookery.flight.room;
+  const layer = r.layer.getBoundingClientRect();
+  const birds = r.ravens().filter((b) => b.pose !== 'away').map((b) => {
+    const cx = layer.x + b.x * layer.width;
+    const cy = layer.y + b.y * layer.height;
+    return { pose: b.pose, sky: b.sky, cx, cy, off: cx < box.x || cx > box.right || cy < box.y || cy > box.bottom };
   });
   return { imgs, birds, glints: document.querySelectorAll(`${sel} .rtGlint.on`).length, names: [...document.querySelectorAll(`${sel} .rtLandName`)].map((n) => n.textContent) };
 }, sel);
 function look(w, what, r, want = {}) {
   if (!r) return problems.push(`${w} ${what}: no room`);
-  if (r.imgs.length !== 3 || r.imgs.some((ok) => !ok)) problems.push(`${w} ${what}: a layer of the room is missing`);
+  if (r.imgs.length !== 5 || r.imgs.some((ok) => !ok)) problems.push(`${w} ${what}: a layer of the room is missing`);
   const off = r.birds.filter((b) => b.off);
   if (off.length) problems.push(`${w} ${what}: ${off.length} raven(s) off the room (${off.map((b) => b.pose).join(', ')})`);
   for (const [k, n] of Object.entries(want)) {

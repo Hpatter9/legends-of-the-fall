@@ -191,7 +191,7 @@ const css = `
 .earnedArrival .eaDeed b { display: block; margin-top: 5px; font: 700 15px/1.25 var(--display); color: #fff0c4; text-wrap: balance; text-shadow: 0 1px 0 #000; }
 .earnedArrival .eaDeed b::first-letter { text-transform: uppercase; }
 .earnedArrival .eaDeed.raven { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 6px 8px; border: 14px solid #0000; border-image: url("ravens/letter-paper.webp") 40 fill / 14px / 3px; background: none; filter: drop-shadow(0 3px 6px #000a); }
-.earnedArrival .eaDeed.raven::after { content: ''; position: absolute; left: 50%; top: -22px; width: 62px; height: 35px; margin-left: -31px; background: url("ravens/seal-broken.webp") 0 0 / 100% 100% no-repeat; }
+.earnedArrival .eaDeed.raven::after { content: ''; position: absolute; right: 2px; top: -20px; width: 58px; height: 33px; background: url("ravens/seal-broken.webp") 0 0 / 100% 100% no-repeat; }
 .earnedArrival .eaDeed.raven small { color: #7a3a1c; }
 .earnedArrival .eaDeed.raven .rkToken { grid-row: span 2; animation: eaToken .9s cubic-bezier(.16,1,.3,1) both; }
 .earnedArrival .eaDeed.raven b { font: italic 600 14px/1.3 var(--body); margin-top: 3px; color: #33210f; text-shadow: none; }

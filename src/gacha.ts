@@ -14,7 +14,7 @@ import { contentCountWord } from './sim/unlockRules';
 import { isSecret } from './sim/secretHeroes';
 import { secretFigure } from './secretView';
 import { portrait } from './render/sheets';
-import { heroToken, queueReveal, revealUnseen, warmReveal } from './summonTarot';
+import { queueReveal, revealUnseen, warmReveal } from './summonTarot';
 import { drawOrder, HERO_ONWARD_MS } from './render/summonRules';
 import { coolRookery, RookeryFlight, rookeryHook, warmRookery } from './rookeryView';
 import { wholeLine } from './sim/firstSummon';
@@ -269,7 +269,6 @@ export class Gacha {
     this.flight = new RookeryFlight(box, this.meta, got, {
       salt: (this.meta.pulls ?? 0) - got.length,
       reduced,
-      token: heroToken,
       onDone: () => {
         if (batch !== this.batch) return;
         $('flipFoot').hidden = true;

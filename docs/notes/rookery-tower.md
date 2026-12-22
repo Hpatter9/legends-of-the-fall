@@ -61,10 +61,8 @@ The tab's title, ledger, corner buttons, the Summoner's plaque and the two send 
 
 ### Art
 
-The room's three layers and a raven lifting off and landing are new paintings (`docs/notes/rookery-tower-art-prompts.md`, rows in
-`docs/art-needed.md`). The ravens flying, perched and carrying a letter, the seal's press and the letters are RAVENS stage 4's requests
-already; the tower loads them at the same names. Until each lands a stand-in shows: the room's layers composed from paintings the game
-has (`tools/rookery-tower/standin.py`), the drawn raven, the quest board's seal and letter.
+The owner's paintings, made to this plan (`docs/notes/rookery-tower-art-prompts.md`, `docs/notes/ravens-art-prompts.md`). They are in: see
+"The paintings, wired in" below.
 
 ## What was built
 
@@ -73,10 +71,9 @@ has (`tools/rookery-tower/standin.py`), the drawn raven, the quest board's seal 
   lies across the war table's map); where a raven is at a moment of the flight (`towerRavenAt`: its place, size, heading, how much it
   shows, whether it is in the room or out in the sky, and its pose); when the desk's letter goes (`letterGoneAt`); the room laid in a
   box (`roomFit`, `upperFit`, `onScreen`); and each resident's own time at rest (`restOf`, a hash, never `Math.random`).
-- `src/rookeryTowerView.ts`, `TowerRoom`: the three layers, the stars, the moon's light, the candle flames, the desk's letter, eleven
-  ravens and the glints. A raven is restyled only when something about it changes; it is moved between the sky's holder (under the wall)
-  and the room's (over everything) as it passes the window.
-- `src/rookeryTower.css`: the room and all its life. Transforms and opacity only, no blend modes, one shadow a raven.
+- `src/rookeryTowerView.ts`, `TowerRoom`: the layers, the stars, the moon's light, the candle flames, the desk's letter, the glints, and
+  the eleven ravens on two canvases of their own (one under the wall, one over everything).
+- `src/rookeryTower.css`: the room and all its life. Transforms and opacity only, no blend modes.
 - `src/rookeryView.ts`, `RookeryFlight`: the same class, loop, `hold`, `skip` and hooks as RAVENS 2, drawing the plan in a `TowerRoom`
   in place of the map. `flightPlan`, `lostOf`, `landedBy` and `reportsOf` are untouched, and so are the reports' rows and words.
   `warmRookery` now warms the room's three layers, the letter and the seal.
@@ -88,24 +85,62 @@ has (`tools/rookery-tower/standin.py`), the drawn raven, the quest board's seal 
   `src/art/ravens/` (served as `ravens/<name>`, which RAVENS stage 3 and 4 already ask for by address but the build never copied), and
   the page is told which raven sheets are in (`__RAVEN_ART__`).
 
-### The stand-ins, and how the paintings drop in
+## The paintings, wired in
 
-`tools/rookery-tower/standin.py` composes the three layers from paintings the game has, to the plan: the Battle Overlook's valley turned
-to night for the lands, its stone laid in courses for the wall, the war table's oak, inkwell, quill and candles for the desk, the quest
-board's sealed letters; the moon, stars, timber and the cage are drawn by the tool. They are real files at the names the page loads
-(`src/art/rookery-tower/{sky,wall,fore}.webp`), so there is one path through the code.
+The owner's four paintings of the tower and nine of the ravens replaced every stand-in, the drawn birds and `standin.py` with them.
 
-When the owner's paintings land in `art-source/rookery-tower/`, `python3 tools/rookery-tower/pack.py` writes them over the stand-ins and
-checks them against the plan (the window open, the wall solid round it, the desk under the letter); `test/rookery-tower.test.ts` holds
-the same. The raven sheets (`raven-perch`, `raven-fly`, `raven-letter` from RAVENS stage 4, `raven-lift` from this request) are picked
-up by name once they are in `src/art/ravens/`; until then the perched and flying ravens are drawn birds. The sheet path has not been
-seen with real art yet: whoever wires the sheets should look at a draw once.
+**The room** (`tools/rookery-tower/pack.py`). Where things stand was measured on the paintings, and `test/rookery-tower.test.ts` holds it:
+painted wood under every raven's feet and stone over it, a dark bare wick under each desk flame, a painted flame at each wall candle.
 
-RAVENS' flat `rookery.png` backdrop (its tenth prompt) is withdrawn for the layered room.
+- The desk's candles have bare wicks: the page draws a flame on each. The wall's have their flames painted: only their light gutters.
+- `heavens.webp` is the sky's upper part, thinning out over the far hills. It drifts a little (70 s there and back) over the still sky, so
+  the moon, the stars and the clouds move behind the arch and the lands do not. The volcano's glow breathes.
+- The cage is a picture of its own (`cage.webp`), hung by `cageAt`: whole inside the box, clear of the ledger and its button on the tab,
+  its foot over the topmost raven. It sways on its chain.
+- The Summoner stands behind the desk's left end.
+- With the room's upper part over the reports, the desk's flames are put out, or their tips would stand there without their candles.
+- The results screen's backdrop is the tower's wall under its dark wash, in place of the old sanctum.
+
+**The ravens** (`tools/ravens/cut.py`). The take-off, the flight and the flight with a letter are cut by one window, so a bird keeps its
+size and place from sheet to sheet; the perched one is painted larger, and the page evens them. A raven lifts off with `raven-lift` played
+once, and lands with it played backwards. At rest it sits, looks about, ruffles and now and then caws.
+
+**The seal** is the painted press: the wax, the king's ring down, lifted, the crowned raven left (`sealFrame`), on the letter folded once.
+
+**The letters.** The open letter's scribbled writing is painted out from the paper round it, and the paper made into a sheet torn on every
+side (`letter-paper.webp`), stretched as a nine-part frame. Our own words lie on it: a reply in a draw's report, a hero's Letters on its
+card, and its answer as it arrives. The broken seal lies on a card's newest letter and on the answer.
+
+**The tokens and the far figures** are one a class, thirteen to a strip (`tokens.webp`, `silhouettes.webp`, `RAVEN_CLASSES`), not a file a
+hero: two files to fetch and keep offline in place of 83.
+
+**The Heroes field's horizon** (`src/heroField.ts`). The hills of far fires lie along the plain's far edge (`layHills`, `hillTiles`), their
+near ground thinning into the plain. Each hero still to answer is its class's painted figure by the painted fire, with the painted raven.
+The field no longer fetches a hero's own sheet to make its silhouette. Two heroes of one class now have one outline; the words under them
+and their cards tell them apart.
+
+`src/art/ravens/` and `src/art/rookery-tower/` are about 1 MB together, all listed for offline play.
+
+**Drawn on two canvases.** With the paintings in, each raven as a page element cost a draw too much on the throttled phone (52 to 64
+frames over 33 ms), whichever way its wings were stepped: eleven moving layers over full-size pictures. So the room draws its ravens
+itself, as an Eidolon's call draws its pieces: those out in the sky on a canvas under the wall, those in the room on one over everything
+(`TowerRoom.draw`), by the flight's own loop. At rest they are looked at five times a second and drawn only when one stirs. The glow of an
+answer and of Starfall is made once a sheet. Through a flight the large soft lights and the sky's drift hold still.
+
+Measured on a ten-raven draw alone, 393x852, CPU x4, by turns with `claude/next-808` (117ad342, the map), three runs each:
+
+| | The map | The painted tower |
+| --- | --- | --- |
+| Frames over 33 ms | 18, 19, 18 | 24, 19, 17 |
+| 95th percentile | 50, 50, 50 ms | 67, 50, 33 ms |
+| Worst (its first, the stage laid) | 217, 200, 133 ms | 267, 250, 283 ms |
+
+The two are level through the flight; the tower's first frame is a little longer. (The figures under "Smoothness" below are an earlier
+day's, on a build whose every number was lower.)
 
 ### Smoothness (SUMMON-SMOOTH)
 
-`node tools/summon-smooth/measure.mjs --runs 2`, 393x852, the CPU throttled 4x, the whole flight watched without Skip. "Before" is
+The numbers of the stand-in room, before the paintings: `node tools/summon-smooth/measure.mjs --runs 2`, 393x852, the CPU throttled 4x, the whole flight watched without Skip. "Before" is
 0.791.0's map flight, measured the same hour on the same machine.
 
 | | Before (the map) | After (the tower) |
@@ -134,20 +169,13 @@ measure's.
   a lucky single's token), failing on a raven off the room, a missing layer, a missing reply or lost line, or a page error. Clean.
 - `node tools/rookery-tower/clip.mjs --reduced`: the two clips, and a ten-raven draw with motion reduced (no raven in the air, nothing
   of the room moving).
-- `node tools/credits-now/audit.mjs`: every asset file has a credit (the stand-ins' is "The raven tower's room" in `CREDITS.md`).
+- `node tools/credits-now/audit.mjs`: every asset file has a credit ("The raven tower's room and the ravens" in `CREDITS.md`).
 
 Samples (this branch only): `docs/samples/rookery-tower/` has `ten.mp4`, `single.mp4`, the shots named above and `reduced-*.jpg`.
 
 ### Left for later, and things to know
 
-- The stand-in has no painted cages in the room beyond the one hung from the rafters, and its wall is rough; the prompts ask for the
-  real thing.
-- The results screen behind the room (`#gacha`) still has the old sanctum painting under its dark wash; `src/art/hall/sanctum.png` and
-  `SCENE_LIFE.sanctum` are otherwise no longer drawn by the tab. They can go, or the wash can take the tower's wall, once the paintings
-  are in.
-- `tools/sanctum-checks.mjs` and a few older shot tools look for the tab's old canvas; they were already stale (they call the hall's
-  altar show, gone since RAVENS 2b) and are left as the record of their own work. `tools/ravens/rookery.mjs` was told the box's new
-  class name only; `tools/rookery-tower/shots.mjs` is the tower's own.
-- Starfall is worn on the same beats (the seal's burst, the ravens' glow and their trail in the air, a burst a reply); it was checked by
-  its test, not by a shot.
-- In the tab the corner's Shop and Odds buttons lie over the wall beside the window's point and touch the top left perch's raven.
+- `src/art/hall/sanctum.png` and `SCENE_LIFE.sanctum` are still used by the painted films (`paintedArt.ts`), no longer by the Rookery.
+- `tools/sanctum-checks.mjs` and a few older shot tools look for the tab's old canvas; they were already stale and are left as the record
+  of their own work.
+- In the tab the corner's Shop and Odds buttons lie over the wall beside the window's point.
