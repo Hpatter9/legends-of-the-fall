@@ -67,7 +67,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (A Sellsword in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
+    // (A Captain in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
     id: 'chainsTide',
     title: 'The Tide in the Moat',
     blurb: "A drowned crew wades up the keep's moat at the spring tide, to take their captain back down with them.",
@@ -214,10 +214,10 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       ]),
   },
   {
-    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to appeal)
+    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to pull him down)
     id: 'theAppeal',
     title: 'The Appeal',
-    blurb: 'Those whom Edmund condemned come for him through the breach, all together, with an army behind them.',
+    blurb: 'Those whom an old judge condemned come for him through the breach, all together, with an army behind them.',
     land: 'dungeon',
     like: { army: 'golems', wave: 15 },
     ease: 0.45,

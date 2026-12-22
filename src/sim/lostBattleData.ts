@@ -33,7 +33,7 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
     // (The Ninefold Cut, part 3: the Bridge School's last master, who has been waiting nine hundred years for a worthy guest)
     id: 'emptyDojo',
     title: 'The Empty Dojo',
-    blurb: 'A ruined hall on a hill, its students still lined up and still bowing, and a master at the far end who blinks between them.',
+    blurb: 'The students of the Bridge School died at their practice, and they are practising still. Their master waits for a pupil.',
     land: 'shrine',
     like: { army: 'wildwood', wave: 14 },
     ease: 2.2,
@@ -46,22 +46,22 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Last Master', title: 'Of the Bridge School' },
     before: (c) =>
       story('emptyDojo', 'The Empty Dojo', 'shrine', { kenji: hero(c[0] ?? 'samurai', 230), master: foe('boneCaptain', 440, 1.3, { name: 'The Last Master', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The Bridge School, up the pilgrim road', lines: [tell('Every door is open. The floor is swept. Down both sides of the hall, rows of students stand with their heads bowed, and none of them has moved in some time.')] },
-        { cam: close('kenji'), ...shoot('close', 'kenji', 'pushIn'), lines: [say('kenji', 'I was told it was empty. I think "empty" was a kindness.')] },
-        { cam: wide(440, 205), ...shoot('low', 'master', 'pushIn', 'smash'), acts: [{ who: 'master', enter: 440, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Last Master', 'Of the Bridge School'), lines: [say('master', 'A visitor. Nine hundred years, and a visitor. Draw, if you would. I have been so very patient.', 'shout')] },
-        { cam: close('kenji'), ...shoot('close', 'kenji', 'snapZoom'), acts: [{ who: 'kenji', pose: 'strike' }], lines: [say('kenji', 'Only the one cut. I have heard it is plenty.')] },
+        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The Bridge School, up the pilgrim road', lines: [tell('Snow has blown in at the doors. Rows of students bow their heads, and none of them breathes.')] },
+        { cam: close('kenji'), ...shoot('close', 'kenji', 'pushIn'), lines: [say('kenji', 'They told me that it was empty. It is not empty. They have been waiting for someone to come.')] },
+        { cam: wide(440, 205), ...shoot('low', 'master', 'pushIn', 'smash'), acts: [{ who: 'master', enter: 440, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Last Master', 'Of the Bridge School'), lines: [say('master', 'Nobody has come up that road for so long. Draw, child. Show me that it was not for *nothing*.', 'shout')] },
+        { cam: close('kenji'), ...shoot('close', 'kenji', 'snapZoom'), acts: [{ who: 'kenji', pose: 'strike' }], lines: [say('kenji', 'I have one cut. My lord told me that there was only ever one.')] },
       ]),
     after: (c) =>
       story('emptyDojoAfter', 'The Empty Dojo', 'shrine', { kenji: hero(c[0] ?? 'samurai', 250) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), rays: true, lines: [tell('The master sheathes his sword and bows, and the rows of students bow after him, the way a field of barley does when the wind drops.')] },
-        { cam: close('kenji'), ...shoot('close', 'kenji', 'still', 'dissolve'), hold: 1.2, lines: [say('kenji', 'Nine hundred years, and he finally lost. I think he was relieved. I think I would be.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), rays: true, lines: [tell('The master lowers his sword, and he bows. Behind him all the students bow, and they do not rise.')] },
+        { cam: close('kenji'), ...shoot('close', 'kenji', 'still', 'dissolve'), hold: 1.2, lines: [say('kenji', 'Rest, master. I have it. I will teach it to someone, one day. I give you my word.')] },
       ]),
   },
   {
     // (The Old Hunger, part 3: the oldest of the packs lies under the snow, and will give the hide to no one who runs)
     id: 'snowDen',
     title: 'The Den in the Snow',
-    blurb: 'A den under a snow field: three waves of frost wolves, and the Grandmother Wolf, huge and white, who calls her pack.',
+    blurb: 'The oldest wolf in the world is dying under the snow, and the hunger that made all the others will not let her go.',
     land: 'snow',
     like: { army: 'wildwood', wave: 14 },
     ease: 1.75,
@@ -74,15 +74,15 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Grandmother Wolf', title: 'First of the Packs' },
     before: (c) =>
       story('snowDen', 'The Den in the Snow', 'snow', { vuk: hero(c[0] ?? 'werewolf', 230), gran: foe('alphaWolf', 450, 1.5, { name: 'The Grandmother Wolf', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'snow', caption: 'A den under the snow', lines: [tell('The snow here is deep and clean and has never been walked on. Below the drift, something very old is awake, and very hungry, and not at all in a hurry.')] },
-        { cam: close('vuk'), ...shoot('close', 'vuk', 'pushIn'), weather: 'snow', lines: [say('vuk', 'She wrote the hide. She will know if I run. So I will walk in loudly instead.')] },
-        { cam: wide(450, 205), ...shoot('low', 'gran', 'pushIn', 'smash'), weather: 'snow', acts: [{ who: 'gran', enter: 450, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Grandmother Wolf', 'First of the Packs'), lines: [say('gran', 'Little cousin. You smell of fire and of company. Show me what the company has been eating.', 'shout')] },
-        { cam: close('vuk'), ...shoot('close', 'vuk', 'snapZoom'), weather: 'snow', lines: [say('vuk', 'Mostly packs. Yours, I am afraid, among them.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'snow', caption: 'A den under the snow', lines: [tell('Clean snow, that no one has ever walked on. Under it, something very old lifts its head.')] },
+        { cam: close('vuk'), ...shoot('close', 'vuk', 'pushIn'), weather: 'snow', lines: [say('vuk', 'Every night I have had this dream. It is the first time that I have walked towards her.')] },
+        { cam: wide(450, 205), ...shoot('low', 'gran', 'pushIn', 'smash'), weather: 'snow', acts: [{ who: 'gran', enter: 450, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Grandmother Wolf', 'First of the Packs'), lines: [say('gran', 'Little cousin. You have come so *late*. I have been hungry for all of you, for such a long time.', 'shout')] },
+        { cam: close('vuk'), ...shoot('close', 'vuk', 'snapZoom'), weather: 'snow', lines: [say('vuk', 'I know, Grandmother. Give it to me. You can put it down now.')] },
       ]),
     after: (c) =>
       story('snowDenAfter', 'The Den in the Snow', 'snow', { vuk: hero(c[0] ?? 'werewolf', 250) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'snow', lines: [tell('The Grandmother lies down in the snow, and her pack lies down round her, and the white wind drops, and nobody speaks for a while.')] },
-        { cam: close('vuk'), ...shoot('close', 'vuk', 'still', 'dissolve'), hold: 1.2, lines: [say('vuk', 'She said not to waste it. I intend to be a terrible waste of nothing at all.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'snow', lines: [tell('The Grandmother lies down in the snow, and her pack lies down round her, and the white wind drops.')] },
+        { cam: close('vuk'), ...shoot('close', 'vuk', 'still', 'dissolve'), hold: 1.2, lines: [say('vuk', 'She is asleep. Can you hear it? Nothing. There is nothing in me but me.')] },
       ]),
   },
 ];

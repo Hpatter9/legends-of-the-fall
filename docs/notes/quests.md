@@ -1,5 +1,7 @@
 # Quests, batch 1: the tavern and the first quests
 
+> The words, moods and jokes described here were rewritten: see `voice-quests.md` and `docs/design/voice.md`. The rules still stand.
+
 Batch 1 of the owner-approved design in [quests-summons-design.md](quests-summons-design.md) (its Build plan, item 1). No quest battles
 (batch 2), no War Horn or Eidolons (batches 3 on). Every existing fight plays out the same: nothing new draws from a fight's streams.
 

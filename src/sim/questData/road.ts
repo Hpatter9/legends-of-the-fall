@@ -1,6 +1,6 @@
-// The passersby's quests (one passes each day, gone at midnight): the pedlar (patter, bargains, nothing quite as advertised), the
-// pilgrim (serene, oddly specific, fond of soup), the royal messenger (breathless, official, overworked) and the frost-bitten hunter
-// (few words, from the north). Each has a short story running through some of theirs. Pure data (`../questData.ts` has the shapes).
+// The passersby's quests (one passes each day, gone at midnight): the pedlar (lost a street, carries what
+// people need), the pilgrim (calm, and patient with grief), the royal messenger (young, honest, always riding) and the frost-bitten
+// hunter (few words, from the north; voices: `docs/design/voice.md`). Each has a short story running through some of theirs. Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
 
@@ -261,11 +261,11 @@ const MESSENGER: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 2 },
     text: 'Your heroes fell 300 foes, across fights',
     offer: [
-      'The council meets in five days to decide if the valley can be held, or if everybody in it must take to the road in midwinter. They say they will go by the numbers. I am to bring them the numbers.',
-      'So make them good. Twelve hundred of the enemy brought down. Fifty thousand in wounds mended. Six blows struck by two fighting as one, for there is an old man on that council who says our people have stopped trusting each other.',
+      'In five days the council decides if the valley can be held, or if everybody must take to the road in midwinter. They will go by the numbers. I am to bring them the numbers.',
+      'So make them good. The enemy brought down, our own mended, and our people fighting side by side.',
     ],
     going: 'I write it all down each night, and I ride with it under my arm. I have never wanted so much to be able to add.',
-    done: ['I read it out to them. When I had finished, nobody spoke, and then the old man asked me to read the last figure once more. They are staying. The whole valley is staying. This is the book itself. They said that it ought to be with you.'],
+    done: ['I read it out to them. When I had finished, nobody spoke, and then the oldest of them asked me to read the last figure once more. They are staying. The whole valley is staying. This is the book itself. They said that it ought to be with you.'],
     goal: { kind: 'tally', n: 300, stat: 'kills' },
     reward: { crowns: 300, stones: 2, keepsake: 'The count that kept the valley' },
     mood: 'solemn',
@@ -361,8 +361,8 @@ const HUNTER: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'yokai' },
     text: 'Win 3 waves of the Yokai Night Parade',
     offer: [
-      'Where I was born, the sun goes down in autumn and does not come up until spring. Things walk in that dark, with lanterns. My mother would sit with her back against the door. Now they are here.',
-      'They come towards magic as moths do. So no spells. Twelve of their nights in one march, and nobody lost. She did it with a bread knife, and four children behind her.',
+      'Where I was born, the dark comes in autumn and stays until spring. Things walk in it, with lanterns. My mother would sit with her back against the door. Now they are here.',
+      'They come towards magic as moths do. So no spells, and nobody lost.',
     ],
     going: 'Keep a fire. Do not answer if they call. They will know your name.',
     done: ['The lanterns went out, one, and then another. I had only ever heard about that. I wish that I could tell her. She used to say that it could be done, and we thought she was saying it for our sakes.'],

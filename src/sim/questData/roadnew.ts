@@ -141,8 +141,8 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 5 },
     text: 'Win a wave in each of the Orc Warband, the Undead Legion, the Beast Packs, the Wildwood and the Labyrinth',
     offer: [
-      'There is a shrine that no map shows. My teacher found it once. She said that no straight road goes there. One must first pass through each land that is suffering, and stop in it.',
-      'The Orc Warband, the Undead Legion, the Beast Packs, the Wildwood, the Labyrinth. Stand once in each. I will come behind, and do what I can for whoever is there.',
+      'There is a shrine that no map shows. My teacher said that no straight road goes there. One must first stop in each land that is suffering.',
+      'Stand once in each of the five. I will come behind, and do what I can for whoever is there.',
     ],
     going: 'I have stopped at every house so far. It is slow. I think now that it was meant to be.',
     done: ['I sat with people in five lands, and each of them pointed the same way when I asked: down, to the old causeway. They had never spoken to one another. I should like to rest a day, and then go and see.'],

@@ -1,5 +1,5 @@
 // The retune of the passersby's and the patrons' quests (QUESTS-3, Q4): harder goals and riders, the same stories, givers, needs and ids.
-// A line is replaced only where the old one named the old count (the pay is now derived from the stars and length). Pure data.
+// The words live with the quests themselves (`questData/`), written for the goals here; the pay comes from the stars and length. Pure data.
 
 import type { Retune } from '../questData';
 

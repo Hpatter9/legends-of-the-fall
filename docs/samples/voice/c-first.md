@@ -147,7 +147,7 @@ Goal: Your Machine heroes fire 30 ultimates across fights, and you win 6 waves w
 | | Was | Is |
 |---|---|---|
 | Title | CALIBRATION PROTOCOL | CALIBRATION PROTOCOL |
-| Offer | GREETINGS, FLESH KING. MY FINAL-FIRING ROUTINE IS OUT OF TRUE BY 0.3 DEGREES. TEST REQUIRED: THIRTY DISCHARGES, BY ANY UNIT OF THE BRASS PERSUASION, PLUS SIX FIGHTS WITHOUT CASUALTY. TEA WILL BE PROVIDED. FROM MY CHEST. | UNIT ROOK-7 REPORTS A FAULT. FINAL-FIRING ROUTINE IS 0.3 DEGREES FROM TRUE. AT LONG RANGE THIS IS ONE ALLY'S WIDTH. FAULT IS NOT ACCEPTABLE.<br>TEST REQUIRED: THIRTY ULTIMATE FIRINGS BY MACHINES, AND SIX VICTORIES WITH A MACHINE IN THE LINE AND NO HERO LOST. |
+| Offer | GREETINGS, FLESH KING. MY FINAL-FIRING ROUTINE IS OUT OF TRUE BY 0.3 DEGREES. TEST REQUIRED: THIRTY DISCHARGES, BY ANY UNIT OF THE BRASS PERSUASION, PLUS SIX FIGHTS WITHOUT CASUALTY. TEA WILL BE PROVIDED. FROM MY CHEST. | UNIT ROOK-7 REPORTS A FAULT. FINAL-FIRING ROUTINE IS 0.3 DEGREES FROM TRUE. AT LONG RANGE THIS IS ONE ALLY'S WIDTH. FAULT IS NOT ACCEPTABLE. TEST REQUIRED. |
 | Under way | CALIBRATION IN PROGRESS. PLEASE DO NOT TOUCH THE URN. | CALIBRATION IN PROGRESS. CURRENT ERROR: 0.1 DEGREES. DO NOT STAND IN THE LINE OF FIRE. |
 | Handed in | CALIBRATION COMPLETE. ERROR: 0.0 DEGREES. EMOTION: DETECTED, PROVISIONALLY 'PRIDE'. DISPENSING REWARD. AND TEA. | CALIBRATION COMPLETE. ERROR: 0.0 DEGREES. SIX BATTLES. NO ALLY LOST. UNIT HAS NO WORD FOR THE PRESENT STATE. UNIT WISHES IT TO CONTINUE. |
 
@@ -158,9 +158,9 @@ Goal: Clear the daily challenge 4 days running.
 | | Was | Is |
 |---|---|---|
 | Title | The Specials | Four Days' Fodder |
-| Offer | Meh. (She has eaten the tavern's menu. Again. Gwen is not speaking to her.)<br>Mehh. (The daily road brings in the pedlars, and the pedlars bring new menus. Four days of them without a miss, and Gwen might forgive her. Might.) | Mehh.<br>The infirmary has eleven children in it and no cow. They live on what Duchess gives, and she has had nothing but old straw since the road was cut.<br>Fresh hay comes in by the daily road, when someone clears it. Four days running would bring her back to strength. |
+| Offer | Meh. (She has eaten the tavern's menu. Again. Gwen is not speaking to her.)<br>Mehh. (The daily road brings in the pedlars, and the pedlars bring new menus. Four days of them without a miss, and Gwen might forgive her. Might.) | The infirmary has eleven children in it and no cow. They live on what Duchess gives, and she has had nothing but old straw since the road was cut.<br>Fresh hay comes in by the daily road, when someone clears it. Four days running would bring her back to strength. |
 | Under way | Mehh... (Gwen walked past her without a word. She is devastated. She ate a napkin about it.) | A cart came through this morning. Duchess ate, and then she went straight up to the infirmary door. |
-| Handed in | Mehh! (New menus. Gwen has forgiven her, conditionally. She is eating the conditions.) | Mehh.<br>Four carts in four days. The children have had milk each morning, and two of them are out in the yard. They have put a wreath of clover on Duchess. She has not eaten it. |
+| Handed in | Mehh! (New menus. Gwen has forgiven her, conditionally. She is eating the conditions.) | Four carts in four days. The children have had milk each morning, and two of them are out in the yard. They have put a wreath of clover on Duchess. She has not eaten it. |
 
 ### A Box That Ticks
 

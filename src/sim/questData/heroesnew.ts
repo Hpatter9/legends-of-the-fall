@@ -1,6 +1,6 @@
 // The heroes' own quests, Duchess's and the spoils (QUESTS-3, `docs/notes/quests-design.md` section 6): the patrons' harder asks (the
-// Weight of the Shield, who is faster, the unpaid crew, Edmund's five-part verdict), four more from Duchess (a campaign of hats among
-// them) and five spoils (a captive who talks, a box that ticks). Voices as `quipData.ts` writes them. Pure data (`../questData.ts` has
+// Weight of the Shield, who is faster, the unpaid crew, Edmund's five-part verdict), four more from Duchess (the children's collar
+// among them) and five spoils (a captive who talks, a box that ticks). Voices as `docs/design/voice.md` has them. Pure data (`../questData.ts` has
 // the shapes); the battles these open are in `../questBattleData/heroesnew.ts`.
 
 import { BOSS_IDS } from '../foes';
@@ -157,8 +157,8 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     after: 'zofiaAudit',
     text: 'On Hard, with only Caster heroes on the field and the whole party never falling: fell 2 bosses and cast 20 spells, in one run',
     offer: [
-      'Quill has gone back below with his ledger, and my patron is not content. It says that I won because others stood in front of me. It has sent new terms, and they are written on the inside of my eyelids.',
-      "Casters alone, on the Hard road. Two bosses felled and twenty of the king's spells cast in one run, and the party never all down. If I fail, it takes the voice next.",
+      'Quill has gone back below, and my patron is not content. It says I won because others stood in front of me. It has written new terms, on the inside of my eyelids.',
+      'Casters alone, on Hard. If we fail, it takes my voice next.',
     ],
     going: 'I spoke aloud for an hour last night, to be sure that I still could.',
     done: ['The terms are met. The writing is gone from behind my eyes, and I slept. It will ask again, one day. When it does, I will know that the living stood with me twice, and it had nobody.'],
@@ -343,12 +343,10 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'duchess' },
     text: 'Fell 3 bosses',
     offer: [
-      'Mehh.',
       'When the fog comes down, Duchess walks out along the causeway, and the lost wagons follow her in. Last night two could not see her. The smith would cast her a bell, but bronze like that is found only on the helms of great warlords. Three would be enough.',
     ],
     going: 'There is fog again tonight. Duchess has already gone out into it.',
     done: [
-      'Mehh.',
       'The bell is cast, and it carries for a mile. Four wagons came in behind it on the first night. The smith had bronze left over, and made a small one for you.',
     ],
     goal: { kind: 'bossDown', n: 3 },
@@ -364,12 +362,10 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'duchess' },
     text: 'Win the quest battle The Long Barn (Minh must fight; keep Duchess alive)',
     offer: [
-      'Mehh.',
       "The keep's winter fodder is in the long barn, and the orcs have come over the river to burn it. Duchess has shut herself in there with the kids, and she will not be led out. Minh has taken a pitchfork and gone to stand beside her.",
     ],
     going: 'There are torches on the far bank. Duchess is still in the doorway of the barn.',
     done: [
-      'Mehh.',
       'The hay is dry and the kids are asleep in it. The herds will live until spring. Duchess stood in that doorway through all three waves. She has a burn along her flank, and she let Minh dress it.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'hayInspection' },
@@ -390,7 +386,6 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     ],
     going: 'Her straw has not been slept in. The children keep the gate open for her, and nobody has the heart to shut it.',
     done: [
-      'Mehh.',
       'The pipes broke, and there she was among the apple trees, with a garland on her horns. She walked home between your heroes. The children had waited up. No one told them to go to bed.',
     ],
     goal: { kind: 'battle', n: 1, battle: 'goatNotForSale' },
@@ -407,13 +402,11 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'tier', tier: 1 }] },
     text: 'Beat the Orc Warlord on Hard or harder',
     offer: [
-      'Mehh.',
       'The children from the burned villages sleep in the stable, beside Duchess. They are making her a collar. On it they mean to hang one token from each army that drove them out, so that they can touch it and know that army was beaten.',
       'The orcs came first, for most of them. The Warlord wears a red plume, on Hard, where he fights in earnest.',
     ],
     going: 'The smallest of them has plaited the collar. It is empty still, and Duchess wears it.',
     done: [
-      'Mehh.',
       'They tied the red plume on themselves. One girl had seen it before, over her own gate. She held it in her fist for a long time, and then she let go of it.',
     ],
     goal: { kind: 'bossDown', n: 1, army: 'orcs', boss: ['orcWarlord'], tier: 1 },
@@ -431,13 +424,11 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'tier', tier: 1 }] },
     text: 'Beat the Lich King on Hard or harder',
     offer: [
-      'Mehh.',
       'Four of the children came from a village by the barrows. The Undead Legion took it, and since then they have not dared to sleep without a light. Some of the faces in that army were ones they knew.',
       'The Lich King called those people up. Bring back a point of his bone crown, from the Hard road, so that they know he can call no one else.',
     ],
     going: 'They have moved their blankets close round Duchess. She lies between them and the door.',
     done: [
-      'Mehh.',
       'The piece of crown is on the collar, beside the plume. Last night, for the first time, the four of them let the lantern go out.',
     ],
     goal: { kind: 'bossDown', n: 1, army: 'undead', boss: ['lichKing'], tier: 1 },
@@ -455,13 +446,11 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'tier', tier: 1 }] },
     text: 'Beat a boss of the Wildwood on Hard or harder with no hero falling',
     offer: [
-      'Mehh.',
       "A woodcutter's boy came in alone in the spring. The Wildwood closed over his house in a single night. He does not talk about it, but he will not walk under a tree.",
       'Its lords bind their brows with thorn. Beat one of them on Hard and bring back his wreath, with nobody lost. The boy asked if everyone would come back. Someone told him yes.',
     ],
     going: 'The boy asks every evening if you are home. Then he goes and sits with Duchess.',
     done: [
-      'Mehh.',
       'You all came back, as he was told you would. He wound the thorn on to the collar with the points turned in, so that Duchess would not be hurt. Then he asked if there was still wood to be chopped.',
     ],
     goal: { kind: 'bossDown', n: 1, army: 'wildwood', boss: ['forestBoss1', 'forestBoss2', 'forestBoss3'], tier: 1, flawless: true },
@@ -479,13 +468,11 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'tier', tier: 1 }] },
     text: 'Beat the Nine-Tailed Fox on Hard or harder with no hero falling',
     offer: [
-      'Mehh.',
       "Two sisters followed lanterns into the hills with their mother, and came back alone. They say that it was their mother's voice that led them. It was the Nine-Tailed Fox.",
       'Bring a lock of that fur from the Hard road. Keep together, and lose nobody. The Fox will use any voice it has heard, and it has heard theirs.',
     ],
     going: 'At dusk the sisters hold on to Duchess and will not answer to their names.',
     done: [
-      'Mehh.',
       'The elder sister tied on the white fur, and the younger one called her by name across the yard. She answered. It was a small thing to see. Half the garrison stopped to watch it.',
     ],
     goal: { kind: 'bossDown', n: 1, army: 'yokai', boss: ['nineTails'], tier: 1, flawless: true },
@@ -503,13 +490,11 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'tier', tier: 1 }] },
     text: 'Fell 2 bosses on Elite or harder with no hero falling',
     offer: [
-      'Mehh.',
       'One place is left on the collar, and the children cannot agree whose it is. They have decided that it is for every village that has no child left to speak for it.',
       'It must be hard won, they say. Two bosses on the Elite road, and nobody lost.',
     ],
     going: 'The children have asked for the great hall on the day you return. They have swept it themselves.',
     done: [
-      'Mehh.',
       'They hung the last token, and Duchess walked the length of the hall with all five on her collar. As she passed, each child said the name of a village. The garrison stood. When she reached the door they gave you what they had collected among themselves, and would not take it back.',
     ],
     goal: { kind: 'bossDown', n: 2, tier: 2, flawless: true },
@@ -627,8 +612,8 @@ export const HEROESNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'any' },
     text: 'Beat the Demon Lord on Hard or harder with no spell cast, fell 100 Infernal foes, and win 5 Infernal waves with no spell cast',
     offer: [
-      'The Demon Lord carried a book of skin and iron. Each page is a town, with a price beside it. The page with the keep\'s name on it is marked "sold", and the hand is one you know: a steward who fled last winter.',
-      'An old priest reads you the terms. The sale is void if the Demon Lord is beaten on Hard with no spell cast, if a hundred of his host die for it, and if five of their waves are broken by steel alone.',
+      'The Demon Lord carried a book of skin and iron. Each page is a town, with a price beside it. The page with your keep\'s name on it is marked "sold".',
+      'An old priest reads you the terms. The sale can be undone, on Hard, by steel alone.',
     ],
     going: "The keep's page grows darker each night. The priest has asked to have the book chained shut.",
     done: ["The page came away from the binding by itself, and burned to nothing in the priest's hand. The keep is not sold. There are other pages. The priest has begun to write to the towns."],

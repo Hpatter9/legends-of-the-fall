@@ -1,5 +1,5 @@
-// The Keep's Proving Grounds (QUESTS-3, `docs/notes/quests-design.md` section 6): Oswy Carne, drillmaster, at the tavern's back
-// table, with twelve pure challenges. He cares nothing for loot and a great deal for form: fewer heroes, no spells, no hires,
+// The Keep's Proving Grounds (QUESTS-3, `docs/notes/quests-design.md` section 6): Oswy Carne, drillmaster, who has
+// buried eleven companies, with twelve pure challenges. Each teaches what one of them died of not knowing: fewer heroes, no spells, no hires,
 // lower levels, one run without a mistake. Each opens with an army, or a tier, and rises from two stars to five. Pure data.
 
 import type { QuestDef } from '../questData';
@@ -86,7 +86,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     length: 'long',
     text: 'Win 5 boss waves with your highest-level hero benched',
     offer: [
-      'I served under the best captain I ever saw. He was hit in the first minute, and three hundred of us stood there and looked at him. That was how we lost Harrowgate. We did not know how to be a company without him.',
+      'I served under the best captain I ever saw. He was hit in the first minute, and three hundred of us stood there and looked at him. That was how we lost Stannergate. We did not know how to be a company without him.',
       'Leave your strongest hero behind. Win five boss waves. Do it now, on a day when it is only practice.',
     ],
     going: 'Your best has been in here twice to ask me how it goes. I said, sit down. They will tell you themselves.',
@@ -142,8 +142,8 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     text: 'Within 3 days: fell 3 bosses without a hero falling, win 20 waves and set off 5 duo combos',
     steps: ['Fell 3 bosses, flawless', 'Win 20 waves', 'Set off 5 duo combos'],
     offer: [
-      'The siege of Corran lasted for three days without a pause. Nobody died of their wounds until the third. Then they died all at once, of being tired. A hand is slow. A foot slips.',
-      'Three days. Three bosses with nobody lost, twenty waves, and five blows struck by two as one. I want you to find out what you are like on the third evening, so that it will not come as news to you.',
+      'The siege of Corran lasted for three days. Nobody died of their wounds until the third. Then they died all at once, of being tired. A hand is slow. A foot slips.',
+      'I want you to find out what you are like on the third evening, so that it will not come as news to you.',
     ],
     going: 'Eat. Sleep when I say. If you are angry with the person next to you, that is the third day, and not the person next to you.',
     done: ['You were slower at the end, and you knew it, and you covered for each other. That is what they had never learned at Corran. Sit down. I have made up the beds.'],

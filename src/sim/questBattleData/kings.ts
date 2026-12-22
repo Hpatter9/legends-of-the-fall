@@ -93,7 +93,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ The Annotated Winter: the Frost Witch */
+  /* ------------------------------------------------------------ The Book of Winter: the Frost Witch */
   {
     id: 'kbWitchMargins',
     title: 'The Names of the Wood',
@@ -130,7 +130,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
     ],
     before: () =>
       story('kbWitchFootnote', 'The Spirit in the Swamp', 'swamp', { witch: WITCH(), lead: lead(236), note: foe('forestBoss2', 420, 1.3, { name: 'The Nameless One', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The low swamp, where the wood keeps its records', lines: [say('witch', 'It used to look after the frogs here. I took its name, and now it does not know what it is.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The low swamp, under a dead moon', lines: [say('witch', 'It used to look after the frogs here. I took its name, and now it does not know what it is.')] },
         { cam: wide(420, 205), ...shoot('low', 'note', 'pushIn', 'smash'), acts: [{ who: 'note', enter: 420, from: 'right' }], cue: 'slam', title: card('The Nameless One', 'Whose Name Was Taken'), lines: [say('note', 'WHO AM I? You have it! You *have* it! Give it back!', 'shout')] },
       ]),
     after: () =>
@@ -165,7 +165,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ A Rose by Any Other Name: the Rose Duchess */
+  /* ------------------------------------------------------------ The Rose in the Labyrinth: the Rose Duchess */
   {
     id: 'kbRoseInvitation',
     title: 'A Letter in Red',
@@ -237,7 +237,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ The Lucky Coin: the Storm Corsair */
+  /* ------------------------------------------------------------ The Captain and the Clans: the Storm Corsair */
   {
     id: 'kbCorsairToss',
     title: 'The Pens on the Moor',
@@ -309,7 +309,7 @@ export const KING_BATTLES: readonly QuestBattle[] = [
       ]),
   },
 
-  /* ------------------------------------------------------------ Written in the Stars: the Moon Oracle */
+  /* ------------------------------------------------------------ The Unwritten Night: the Moon Oracle */
   {
     id: 'kbOracleForetold',
     title: 'Foretold',
