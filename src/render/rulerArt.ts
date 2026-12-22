@@ -11,37 +11,59 @@ const frames = new Map<string, Texture[]>();
 const thrones = new Map<RulerId, Texture>();
 /** Each painted ruler's breath: the first seated frame with the head box drawn BREATH_PX higher (the throne untouched). */
 const breaths = new Map<RulerId, { canvas: HTMLCanvasElement; texture: Texture }>();
-let ready: Promise<void> | undefined;
-export function loadRulers(): Promise<void> {
-  return ready ??= Promise.all([loadImage(thronesUrl).then((img) => {
+/** FIX-SPEED 2 (docs/notes/fix-speed.md): each ruler's sheet is loaded by itself: the one worn before the first screen, the rest behind
+ *  the game (`loadRulers`), where all eleven (18 MB) were once waited for at every start. */
+const one = new Map<RulerId, Promise<void>>();
+let thronesIn: Promise<void> | undefined;
+const loadThrones = (): Promise<void> =>
+  (thronesIn ??= loadImage(thronesUrl).then((img) => {
     const base = Texture.from(img);
     for (const ruler of RULERS) {
       const i = THRONE_CELL[ruler.id];
       const cell = img.width / 4;
       thrones.set(ruler.id, new Texture({ source: base.source, frame: new Rectangle((i % 4) * cell, Math.floor(i / 4) * cell, cell, cell) }));
     }
-  }), ...Object.entries(RULER_URLS).map(async ([key, url]) => {
-    const id = key as RulerId;
-    const img = await loadImage(url);
-    images.set(id, img);
-    const base = Texture.from(img);
-    const w = img.width / 4, h = img.height / 8;
-    RULER_ACTIONS.forEach((action, row) => frames.set(`${id}:${action}`, Array.from({ length: 4 }, (_, col) => new Texture({ source: base.source, frame: new Rectangle(col * w, row * h, w, h) }))));
-    const box = SEAT_BREATH[id];
-    if (box) {
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const g = canvas.getContext('2d')!;
-      g.imageSmoothingEnabled = false;
-      const top = RULER_ACTIONS.indexOf('seated') * h;
-      g.drawImage(img, 0, top, w, h, 0, 0, w, h);
-      // (the head drawn again a little higher, over the frame: it rises, and nothing is cut out of the throne behind it)
-      const [x0, y0, x1, y1] = box;
-      g.drawImage(img, x0, top + y0, x1 - x0, y1 - y0, x0, y0 - BREATH_PX, x1 - x0, y1 - y0);
-      breaths.set(id, { canvas, texture: Texture.from(canvas) });
-    }
-  })]).then(() => undefined);
+  }));
+/** One ruler's sheet (and the thrones), loaded once; a load that failed is tried again when next asked. */
+export function loadRuler(id: RulerId): Promise<void> {
+  const url = (RULER_URLS as Record<string, string>)[id];
+  if (!url) return Promise.resolve();
+  let p = one.get(id);
+  if (!p) {
+    p = Promise.all([loadThrones(), (async () => {
+      const img = await loadImage(url);
+      const base = Texture.from(img);
+      const w = img.width / 4, h = img.height / 8;
+      RULER_ACTIONS.forEach((action, row) => frames.set(`${id}:${action}`, Array.from({ length: 4 }, (_, col) => new Texture({ source: base.source, frame: new Rectangle(col * w, row * h, w, h) }))));
+      const box = SEAT_BREATH[id];
+      if (box) {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const g = canvas.getContext('2d')!;
+        g.imageSmoothingEnabled = false;
+        const top = RULER_ACTIONS.indexOf('seated') * h;
+        g.drawImage(img, 0, top, w, h, 0, 0, w, h);
+        // (the head drawn again a little higher, over the frame: it rises, and nothing is cut out of the throne behind it)
+        const [x0, y0, x1, y1] = box;
+        g.drawImage(img, x0, top + y0, x1 - x0, y1 - y0, x0, y0 - BREATH_PX, x1 - x0, y1 - y0);
+        breaths.set(id, { canvas, texture: Texture.from(canvas) });
+      }
+      images.set(id, img);
+    })()]).then(() => undefined);
+    one.set(id, p);
+    p.catch(() => {
+      if (one.get(id) === p) one.delete(id);
+      thronesIn?.catch(() => (thronesIn = undefined));
+    });
+  }
+  return p;
+}
+/** Whether a ruler's sheet is in. */
+export const hasRuler = (id: RulerId): boolean => images.has(id);
+/** Every ruler's sheet (the scenes' pixel stage, which may show any of them, waits for this). */
+export function loadRulers(): Promise<void> {
+  return Promise.all((Object.keys(RULER_URLS) as RulerId[]).map(loadRuler)).then(() => undefined);
 }
 /** A ruler's portrait for a talking head: the head and shoulders of the first idle frame (the top of the figure, found from the
  *  frame's own pixels, so a tall crown or a short one is whole). */
@@ -68,7 +90,13 @@ export function rulerPortraitTexture(id: RulerId): Texture {
   return t;
 }
 export const rulerThrone = (id: RulerId): Texture => thrones.get(id)!;
-export const rulerTextures = (id: RulerId, action: RulerAction): Texture[] => frames.get(`${id}:${action}`)!;
+// (FIX-SPEED 2: a ruler whose sheet is not in yet gives empty frames, and is asked for)
+const NO_RULER: Texture[] = [Texture.EMPTY, Texture.EMPTY, Texture.EMPTY, Texture.EMPTY];
+export const rulerTextures = (id: RulerId, action: RulerAction): Texture[] => {
+  const got = frames.get(`${id}:${action}`);
+  if (!got) void loadRuler(id).catch(() => undefined);
+  return got ?? NO_RULER;
+};
 /** The texture of a ruler on the throne (seated, or commanding from it): the throne stays put whatever the time (`seatFrame`). */
 export function rulerSeatTexture(id: RulerId, action: 'seated' | 'command', elapsed: number, still: boolean): Texture {
   const f = seatFrame(id, action, elapsed, still);

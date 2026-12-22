@@ -1034,17 +1034,26 @@ export class Home {
     idle(next);
   }
 
-  private drawBattle(): void {
+  /** The army the camp looks down on: the one in the run, else the first army open that is not cleared yet, else the newest.
+   *  (FIX-SPEED 2: the page asks for it too, to have its foes' sheets in before the camp is first shown.) */
+  campArmy(): (typeof ARMIES)[number] {
     const m = this.meta;
-    const page = this.pages.get('battle')!;
     const info = this.hooks.runInfo?.() ?? null;
-    // (the war table shows the army in the run, else the first army open that is not cleared yet, else the newest)
     const open = ARMIES.filter((a) => armyUnlocked(m, a.id));
     // (NEXT-FIGHT: the fight the party is most ready for, of those open and unbeaten, none Overmatched; else as before)
     // (FIRST-WIN: a newcomer's own, the first army again: every new fight is Overmatched for its band)
     const front = pointedArmy(m) ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
     const army = info?.army ? armyById(info.army) : undefined;
-    const next = army ?? front;
+    return army ?? front;
+  }
+
+  private drawBattle(): void {
+    const m = this.meta;
+    const page = this.pages.get('battle')!;
+    const info = this.hooks.runInfo?.() ?? null;
+    // (the war table shows the army in the run, else the first army open that is not cleared yet, else the newest)
+    const next = this.campArmy();
+    const army = info?.army ? armyById(info.army) : undefined;
     // (the party stands round the fire, the strongest in the middle)
     const party = strongest(m, 99).filter((k) => m.party.includes(k));
     const boss = UNITS[bossOf(next)];
