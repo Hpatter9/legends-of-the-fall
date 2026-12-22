@@ -84,6 +84,22 @@ eye to the bench and whose second fights; never with the board full); 7 (the ben
 scene begins); 8 (the king is seen through over any free tile while a hero is held, chosen or waiting on the bench); 9 (toasts wait for the
 deploy's end). Item 3 gives way to FIRST-WIN's rule: a newcomer is pointed where the camp points.
 
+The wait between waves, before and after: 10.6 s to 6.2 s on average with no tap (`between.mjs`: 1.0 held, 4.4 of march, 0.7 of card).
+`tools/march-stutter/measure.mjs` at 360x780, the processor held to a quarter, three hand-overs each, the machine otherwise idle:
+
+| | old pace | new pace |
+| --- | --- | --- |
+| Arrival to four seconds into the deploy: script past a frame's budget, in all | 848 ms | 797 ms |
+| The same: frames over 50 ms, the worst | 4, 218 ms | 3, 232 ms |
+| The march: mean script a frame, by hand-over | 31, 27, 27 ms | 37, 32, 34 ms |
+| The march: script past budget, by hand-over | 1,038, 772, 547 ms | 895, 695, 584 ms |
+| The next board ready as the deploy opened | all three | all three |
+
+The same work is done over fewer frames, so a frame of the march carries about a fifth more; the long frames are neither more nor longer. (This
+machine draws without a graphics card, so the script's own time is what can be compared, not the frame rate.)
+
+The bench's wait for a boss's scene on the real clock: 0.1 s with the pictures already in, 1.6 s for a boss met for the first time.
+
 ### Prepare Battle under Back (the War Room, 360 wide)
 
 *Found by the director's report of `loss-undead-t3` stopping at "no March button on the War Council".* A player could meet it. An army Overmatched for

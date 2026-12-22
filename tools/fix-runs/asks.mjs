@@ -33,7 +33,7 @@ const tap = async (p, sel) => {
   await p.page.waitForTimeout(80);
 };
 for (const [width, height] of opt('--sizes', '393x852').split(',').map((s) => s.split('x').map(Number))) {
-  const p = await open(browser, server.address().port, { width, height, save: richSave({ level: 40 }) });
+  const p = await open(browser, server.address().port, { width, height, save: richSave({ level: 40, extra: { films: ['the-ending'] } }) });
   const bad = [];
   const need = (ok, what) => ok || bad.push(what);
   const shot = (n) => (SHOTS ? p.page.screenshot({ path: `${SHOTS}/${n}-${width}.png` }) : null);
@@ -77,6 +77,47 @@ for (const [width, height] of opt('--sizes', '393x852').split(',').map((s) => s.
     return { before, waited: t, began, after: hit() };
   });
   need(boss.before.intro && !boss.before.started && !boss.before.hire && boss.began && boss.after, `the boss's scene ${JSON.stringify(boss)}`);
+  // (toasts: a wave won pays its first achievements; none shows over the next deploy, and they come in its fight)
+  await start(p, 1, true, 5);
+  await p.page.evaluate(() => { const g = window.__game; g.meta.achievements = []; });
+  await tap(p, '#fight');
+  await p.page.evaluate(() => {
+    const g = window.__game;
+    window.__run(1000);
+    for (const u of g.b.units) if (u.side === 'foe') { u.alive = false; u.hp = 0; }
+    const was = g.b;
+    for (let t = 0; g.b === was && t < 20000; t += 33) window.__run(33);
+    window.__run(600);
+  });
+  const toasts = async (ms) => { let n = 0; for (let t = 0; t < ms; t += 100) { await p.page.waitForTimeout(100); n = Math.max(n, await p.page.evaluate(() => document.querySelectorAll('.toast.show').length)); } return n; };
+  // (the page's own timers have stood still through the stepped clock: a moment for the lane's watch; one already fading is on its way out)
+  await p.page.waitForTimeout(400);
+  const inDeploy = await toasts(2500);
+  need(inDeploy === 0, 'a toast over the deploy');
+  await tap(p, '#fight');
+  const inFight = await toasts(2500);
+  need(inFight > 0, 'the toasts never came in the fight');
+  await shot('toast');
+  // (the tier suggested: a button when another is picked, a line when it is the one)
+  const suggest = await p.page.evaluate(async () => {
+    const g = window.__game;
+    g.home.open();
+    g.home.openArmies('orcs');
+    await new Promise((f) => setTimeout(f, 300));
+    const page = () => [...document.querySelectorAll('.wtPage')].at(-1);
+    const seen = [];
+    for (const t of [0, 1, 2]) {
+      const b = page().querySelectorAll('.asTier')[t];
+      if (!b || b.disabled) continue;
+      b.click();
+      const s = page().querySelector('.wrSuggest');
+      seen.push([t, s?.tagName ?? null, s?.innerText.trim() ?? '']);
+      if (s?.tagName === 'BUTTON') { s.click(); const u = page().querySelector('.wrSuggest'); seen.push(['tapped', u?.tagName ?? null, u?.innerText.trim() ?? '']); }
+    }
+    return seen;
+  });
+  need(suggest.some((x) => x[1] === 'DIV') && suggest.filter((x) => x[0] === 'tapped').every((x) => x[1] !== 'BUTTON'), `the suggestion ${JSON.stringify(suggest)}`);
+  await shot('suggest');
   console.log(`${width}: ${bad.length || p.errors.length ? `FAULT ${[...bad, ...p.errors].join('; ')}` : 'ok'} · the king at ${king.toFixed(2)} while one waits · the boss's scene ${boss.waited} ms after the deploy`);
   if (bad.length || p.errors.length) faults++;
   await p.context.close();
