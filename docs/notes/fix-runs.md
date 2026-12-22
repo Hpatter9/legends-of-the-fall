@@ -45,6 +45,7 @@ Every run starts from the camp and goes through the game's own menus by touch; n
 | Opening the chests a clear paid | by their button and by Back | **bug 3** |
 | Auto-replay | three runs to the count, a loss, Stop, a reload mid-replay | **bug 2** |
 | The Daily over a run in progress | | **bug 1** |
+| The daily and the last two armies at 412x915, restless, on the real clock | the Ogre Clans and the Golem Forge to their bosses, the daily cleared | clean |
 | At 360x780 and 412x915, on the real clock | the road with its waystone restart, restless runs | **bug 5** |
 
 ### The bugs
@@ -142,16 +143,14 @@ One unattended soak on 0.797.0 with the deploy screen's fix: 200 fights, 50 each
 back 124 times, and 54 effect sheets were made to fail and 129 to come late. 29 frames took over 250 ms of work here (the worst 555),
 on a software renderer with four pages at once: not a measure of a phone.
 
+`tools/long-road/map.mjs` works again too: its save had not had the road's film (FILM-WIRE-2), which then played before the War Council,
+and it looked for a waystone's line from before 0.792.0. `--sizes 393` runs one phone alone.
+
 ### Settled by others while this was going on
 
+- The Daily card's theme block running past its frame at 360 px (FIX-UI): measured here, inside the frame at all three sizes.
 - The false "Rested" from closing the Rookery (FIX-PAID, `checkRun`): checked here, four closes change no rest, crowns, ravens or lives.
 - The four raven pictures that answered 404 (0.797.0, `ravenArtToLoad`): a page load now asks for none.
-
-### Found and left for others
-
-- **The Daily's card at 360 px wide**: the day's theme block runs to the screen's right edge, past the card's own frame.
-- **`tools/long-road/map.mjs` is stale**: the War Council is up where it looks for the camp (the road's first film, FILM-WIRE-2, comes
-  before the Council; the tool waits a fixed moment).
 
 ### Suggestions not acted on (design, not bugs)
 
