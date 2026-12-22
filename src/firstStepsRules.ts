@@ -389,7 +389,7 @@ export const STEPS: readonly CoachStep[] = [
     id: 'campDaily',
     part: 'camp',
     title: 'The Daily',
-    line: 'A new battle every day: ten waves and a boss, the same for every player. The war table\'s armies can wait while your band grows.',
+    line: 'A new battle every day: ten waves and a boss, fought with the day\'s own five heroes, the same for every player.',
     target: 'daily',
     next: true,
     loose: true,
