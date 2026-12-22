@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { countLine, ladderRows, tierPips, traitHeroes } from '../src/traitCardRules';
 import { PERK_LOOKS, TRAIT_BEATS, perkClips } from '../src/render/perkFxRules';
 import { markFrame, MARK_FRAME_MS, perkMark, perkTint, PERK_TINTS } from '../src/render/perkLookRules';
-import { TRAITS } from '../src/sim/traits';
+import { membersOf, TRAITS } from '../src/sim/traits';
 import { BFX_CLIPS } from '../src/render/blenderFxData';
 import { beatBfx } from '../src/render/blenderFxRules';
 
@@ -21,6 +21,11 @@ test("a trait's card: its three tiers, the reached ones awake and the next one m
   assert.ok(ladderRows('undead', UNDEAD, 'undead')[2].reached);
   assert.equal(countLine('undead', UNDEAD), '3 of 4 on the field');
   assert.equal(countLine('undead', UNDEAD, 'undead'), '3 of 4 on the field, and one more today');
+  // (FIX-RULES: past the last tier's four it is a plain count, never "5 of 4")
+  const big = Object.keys(TRAITS).map((id) => ({ id, kinds: membersOf(id) })).find((x) => x.kinds.length > (TRAITS[x.id].tiers.at(-1)?.need ?? 4));
+  assert.ok(big, 'a trait with more heroes than its last tier needs');
+  const all = big.kinds.slice(0, (TRAITS[big.id].tiers.at(-1)?.need ?? 4) + 1);
+  assert.equal(countLine(big.id, all), `${all.length} on the field`);
   assert.equal(tierPips('undead', UNDEAD), '●●○');
   assert.equal(tierPips('undead', []), '○○○');
   const heroes = traitHeroes('undead', UNDEAD);

@@ -67,7 +67,7 @@ export const GIVERS: Record<GiverId, Giver> = {
   archivist: { id: 'archivist', name: 'Ivy Penhallow', title: "Keeper of the keep's bestiary", slot: 'tale' },
   // (LOST-TECHNIQUES: the chains that end in a Legendary book; a part with a `hero` is told in that hero's own face and name)
   // (QUESTS-3: the new givers: the drillmaster's proving grounds, and the tellers of four of the long campaigns)
-  oswy: { id: 'oswy', name: 'Oswy Carne', title: 'Drillmaster, at the tavern\'s back table', slot: 'notice' },
+  oswy: { id: 'oswy', name: 'Oswy Carne', title: 'Drillmaster, at the hall\'s back table', slot: 'notice' },
   teal: { id: 'teal', name: 'Mother Teal', title: 'A fisherwife from the lake shore', slot: 'campaign' },
   pim: { id: 'pim', name: 'Pim Ashby', title: 'Mapmaker, with ink to the elbows', slot: 'campaign' },
   widow: { id: 'widow', name: 'Maren Fold', title: 'A farmer\'s widow from the high pastures', slot: 'campaign' },
@@ -212,7 +212,8 @@ export type Goal =
   | ({ kind: 'kills'; n: number; family?: FoeFamily; foes?: readonly string[]; ofArmy?: string } & Cond)
   /** Clear `n` dailies (the counted play of a date). */
   | { kind: 'clearDaily'; n: number }
-  /** Clear an army whole (its last wave won) `n` times, with the riders (`army`, `tier`...). */
+  /** Clear an army whole (its last wave won) `n` times, with the riders (`army`, `tier`...). FIX-RULES: the riders of how it is fought (no
+   *  hero falling, how many and who fought, the spells, the ultimates, the levels) are asked of every wave of the clear, `wholeMet`. */
   | ({ kind: 'clearArmy'; n: number } & Cond)
   /** Deal, heal or take `n` (or fell `n` foes) across fights, by the heroes who fit `by` (or any hero), won or lost. */
   | ({ kind: 'tally'; n: number; stat: StatKey; by?: With } & Cond)
@@ -295,7 +296,8 @@ export interface QuestDef {
   oneRun?: boolean;
   /** QUESTS-3: done within this many days of taking it, else it fails (it leaves the log and is back on the board after its cooldown). */
   within?: number;
-  /** QUESTS-3: a count on this many days running (the goal's own count, once a day); its progress is the days in a row. */
+  /** QUESTS-3: a count on this many days running (the goal's own count is the amount a day: a day joins the streak once it is met,
+   *  FIX-RULES); its progress is the days in a row. */
   streak?: number;
   /** QUESTS-3 (Q4): a quest that was retuned harder keeps what it asked before, for quests taken before the retune (`defFor`). */
   was?: Was;

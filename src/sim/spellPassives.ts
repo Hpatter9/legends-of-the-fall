@@ -19,19 +19,19 @@ export type PassiveN = 1 | 2 | 3;
 export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveLine, PassiveLine, PassiveLine]>>> = {
   // (Steel, the Iron Stag)
   shieldBash: [
-    ['Shield Charge', 'No stun; the foe is knocked two tiles back, and any foe it hits is stunned'],
+    ['Shield Charge', 'No stun; the foe is knocked two tiles back, and the foes beside where it lands are stunned 1s'],
     ['Bash and Hold', 'No stun; a heavier blow, and the foe is taunted to your nearest hero for 3s'],
     ['Ricochet Shield', 'The shield bounces to two more foes nearby, each blow half as heavy, no stun'],
   ],
   shield: [
-    ['Shatter Guard', 'When a shield breaks it bursts, striking the foes beside the hero for what it held'],
+    ['Shatter Guard', 'When a shield breaks it bursts, striking the foes beside the hero for 60% of what it was worth'],
     ['Shared Shield', "One pool of shield for the 3x3's heroes, worth 40% of each; any of them draws on it"],
     ['Standing Guard', 'The shields are worth 20% but last until broken'],
   ],
   rally: [
-    ['Rally to Me', 'Only heroes within two tiles of the tapped tile, but 60% harder'],
+    ['Rally to Me', 'Only the hero with the most heroes round it and those within two tiles of it, but 45% harder'],
     ['Last Stand Rally', '10% harder, and 20% more for every hero who has fallen this wave'],
-    ['Rolling Rally', '4s on the hero nearest the tile, passing to whoever lands a killing blow and renewing each time'],
+    ['Rolling Rally', '40% harder for 4s on your hardest-hitting hero, passing to whoever lands a killing blow and renewing each time'],
   ],
   spearThrow: [
     ['Piercing Spear', 'Passes through every foe in the column, half as heavy on each'],
@@ -39,7 +39,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Spear Volley', 'Three spears, down the tapped column and the two beside it, each a third as heavy'],
   ],
   warcry: [
-    ['Focused Cry', 'Only the hero nearest the tapped tile, but its meter is filled'],
+    ['Focused Cry', 'Only the hero whose meter is emptiest, but it is filled'],
     ['Fearsome Cry', 'Half the meter; every foe beside a hero falls back a tile and strikes 35% weaker for 5s'],
     ['Echoing Cry', '15 now and 15 again every 2s, four times in all'],
   ],
@@ -49,17 +49,17 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Spiked Hedge', 'The wall bars no one; each foe that crosses it is struck and bleeds'],
   ],
   bulwark: [
-    ['Iron Formation', "Each hero's shield is 10% of its health for each hero beside it (up to 50%)"],
+    ['Iron Formation', "Each hero's shield is 10% of its health for each hero right beside it (four at most)"],
     ['Bulwark Reflex', 'No shield; for 6s each hero blocks the first blow it takes outright and strikes back'],
     ['Rearguard', 'Only your two most wounded heroes, at 75% of their health'],
   ],
   quake: [
-    ['Fissure', 'Only the tapped column, heavier, and the ground stays cracked: foes crossing it are slowed for 6s'],
+    ['Fissure', 'Only the column with the most foes in it, heavier, and the ground stays cracked for 6s, slowing the foes on it'],
     ['Aftershocks', 'A weaker quake now and twice more, 2s apart'],
     ['Upheaval', 'Strikes the foes on high ground instead, throwing each down to the lowest tile beside it, stunned 1s'],
   ],
   ironSkin: [
-    ['Iron Statue', 'The hero takes no harm for 3s but cannot move or act, and the foes that strike it are drawn to it'],
+    ['Iron Statue', 'The hero takes no harm for 3s but cannot move or act, and the foes within two tiles are drawn to it'],
     ['Thorned Iron', 'Half harm, and half of what it takes is dealt back to the striker'],
     ['Flowing Iron', 'Half harm for 6s on whichever hero is most wounded, moving to another each second'],
   ],
@@ -80,7 +80,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Fire Gift', 'Only the most wounded hero in the 3x3, for 70%'],
   ],
   meteor: [
-    ['Split Meteor', 'Three smaller meteors on tiles within two of the tapped one, each blasting a 3x3 at 45%'],
+    ['Split Meteor', 'Three smaller meteors on tiles within two of the tapped one, each blasting a 3x3 at about half strength'],
     ['Molten Crater', 'A lighter blast, and the 3x3 burns for 6s'],
     ['Boulder', "The meteor stays where it fell, a boulder barring the 3x3's middle tile for 8s"],
   ],
@@ -105,7 +105,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Ash Cloud', 'Every fallen hero on the field rises with 15%'],
   ],
   inferno: [
-    ['Pillar of Fire', 'At once, on the sturdiest foe in the 5x5 alone, five times as heavy'],
+    ['Pillar of Fire', 'At once, on the sturdiest foe in the 5x5 alone, about six times as heavy'],
     ['Spreading Inferno', 'The tile, then its eight neighbours, then the ring beyond, a moment apart, lighter each time'],
     ['Fuel', 'Strikes nothing itself; every burning foe on the field erupts'],
   ],
@@ -152,13 +152,13 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   radiance: [
     ['Radiant Nova', 'The light gathers, then bursts at its end: each hero heals 30% at once and the foes beside it take a blow'],
-    ['Sun Aura', 'On the hero nearest the tile, going with it: heroes within two tiles regain 10% a second for 6s'],
+    ['Sun Aura', 'On the hero with the most heroes round it, going with it: heroes within two tiles regain 10% a second for 6s'],
     ['Blinding Radiance', 'Half the healing, and every foe is dazzled: its blows miss a third of the time for 6s'],
   ],
   smite: [
-    ['Judgement', 'Heavier the more health the foe has lost'],
+    ['Judgement', 'Strikes the sturdiest foe in the 3x3: lighter on an unhurt foe, far heavier the more health it has lost'],
     ['Smite the Many', 'Every foe in the 3x3 round the tile, a third as heavy'],
-    ["Martyr's Light", 'The foe is marked; when it falls, every hero heals 15%'],
+    ["Martyr's Light", 'The sturdiest foe in the 3x3 is struck and marked; when it falls, every hero heals 15%'],
   ],
   sunbeam: [
     ['Sweeping Sun', 'Sweeps from the tapped row back towards the foes, a row a second for 3s'],
@@ -194,7 +194,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   shatter: [
     ['Splinters', 'On a frozen foe it bursts, striking the foes round it too'],
     ['Brittle', "No blow; each foe's next blow taken is three times as heavy"],
-    ['Shatter Field', 'Every chilled or frozen foe on the field, wherever it stands, at half'],
+    ['Shatter Field', 'Every chilled or frozen foe on the field, wherever it stands: a lighter blow, never doubled'],
   ],
   icewall: [
     ['Sliding Wall', 'Rises two rows nearer the foes, pushing them back'],
@@ -204,7 +204,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   mendingFrost: [
     ['Cryo Sleep', "60%, but the heroes are frozen for 2s (and can't be hurt)"],
     ['Cold Comfort', "15%, and the heroes' blows chill for 6s"],
-    ['Ice Bloom', 'Waits under the 3x3 for 8s and heals the first hero there to drop below half'],
+    ['Ice Bloom', 'Waits under the 3x3 for 8s and heals the first hero there to drop below half, by 30%'],
   ],
   deepfreeze: [
     ['Ice Tomb', 'Frozen 4s and cannot be hurt, then the ice cracks: a heavy blow, half on the foes beside it'],
@@ -213,11 +213,11 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   glacier: [
     ['Ice Slide', 'Foes on the row slide two tiles back towards their side'],
-    ['Crevasse', "The row's middle three tiles crack: foes on them are held 2s"],
-    ['Frozen River', 'The row stays icy for 8s, chilling whatever steps on it'],
+    ['Crevasse', 'The tapped tile and the one either side of it crack: foes on them are held 2s'],
+    ['Frozen River', 'The row stays icy for 8s, chilling the foes on it'],
   ],
   absoluteZero: [
-    ['Zero Point', 'Only foes within two tiles of the tile, frozen 6s'],
+    ['Zero Point', 'Only the foe with the most foes round it and those within two tiles of it, frozen 6s'],
     ['Hard Freeze', 'Frozen 1.5s, and the frozen take 50% more for 6s'],
     ["Winter's Toll", 'Frozen 2s; each foe as it thaws takes a blow worth a tenth of its health'],
   ],
@@ -240,10 +240,10 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   staticShock: [
     ['Static Field', 'The cross stays charged for 4s, shocking foes that enter'],
     ['Discharge', 'No shock; foes in the cross already shocked take a blow each'],
-    ['Static Ward', 'Charges your heroes in the cross: foes that strike them are shocked'],
+    ['Static Ward', 'Charges your heroes in the cross for 6s: foes that strike them are shocked'],
   ],
   thunderclap: [
-    ['Thunder Step', 'Only the foes beside the hero nearest the tile, stunned 2.5s'],
+    ['Thunder Step', 'Only the foes beside the hero with the most foes beside it, stunned 2.5s'],
     ['Rolling Thunder', 'No stun; a blow that grows with every foe beside your heroes'],
     ['Delayed Thunder', '3s later, stunning 1.5s whatever stands beside a hero then'],
   ],
@@ -255,7 +255,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   seaSpray: [
     ['Riptide', 'No shield; hasted 6s'],
     ['Salt Spray', '30%, no haste, and foes beside the heroes are slowed'],
-    ['Spray Line', 'Only heroes on the tapped row, but 40% and hasted 5s'],
+    ['Spray Line', 'Only the heroes on the row that holds the most of them, but 40% and hasted 5s'],
   ],
   ballLightning: [
     ['Bouncing Ball', 'Rebounds from the far edge up the busier column beside it'],
@@ -268,7 +268,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Quick March', 'Hasted as ever, and their feet two and a half times as fast for 6s'],
   ],
   eyeOfStorm: [
-    ['Eye Centred', 'Only the foes within two tiles of the tile, each struck twice'],
+    ['Eye Centred', 'Only the foe with the most foes round it and those within two tiles of it, each struck twice'],
     ['Storm Cage', 'No harm; the six are shocked and held in place 2s'],
     ['The Eye Follows', 'A storm cloud follows the sturdiest foe for 6s, striking it each second'],
   ],
@@ -289,14 +289,14 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Frailty', 'Foes take 30% more instead of striking weaker'],
   ],
   briarLash: [
-    ['Binding Lash', 'Holds the first foe in the row 1.5s instead'],
+    ['Binding Lash', 'Strikes only the foe in the row nearest the tapped tile, and holds it 1.5s'],
     ['Thorn Pull', 'Pulls the foes in the row a tile towards your heroes'],
     ['Bleeding Lash', 'No chill; the foes struck bleed 4s'],
   ],
   poison: [
-    ['Drifting Cloud', "Drifts a tile towards the foes' side each second"],
-    ['Choking Cloud', 'A lighter poison, and foes in it cannot use their skills'],
-    ['Concentrate', 'One tile, five times the poison'],
+    ['Drifting Cloud', "A 3x3 cloud that drifts a tile towards the foes' side each second"],
+    ['Choking Cloud', 'A smaller cloud, a 3x3, and foes in it cannot use their skills'],
+    ['Concentrate', 'One tile, about eight times the poison'],
   ],
   snare: [
     ['Root', 'Only the sturdiest foe, held 5s'],
@@ -304,7 +304,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Constrict', 'Held 3s and squeezed: a blow each second'],
   ],
   thornMantle: [
-    ['Venom Mantle', 'No shield; foes that strike these heroes are poisoned'],
+    ['Venom Mantle', 'No shield; for 6s foes that strike these heroes are poisoned'],
     ['Rose Mantle', 'Whatever is left of the shield when it ends heals the hero'],
     ['Rooted Mantle', '15%, and the heroes can take no ailment while it lasts'],
   ],
@@ -319,7 +319,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
     ['Heartbreak', 'When the charm ends, the foe takes a blow worth a quarter of its health'],
   ],
   gardensDue: [
-    ['Harvest', 'Every poison and hex ends, healing your heroes by what they would have done'],
+    ['Harvest', 'Every poison and hex ends, and every hero heals 4% for each one ended (up to 40%)'],
     ['Seeded Due', 'No blow; every poisoned foe spreads its poison to the foes beside it'],
     ['Reckoning', 'Only the sturdiest poisoned foe, struck once for each poisoned or hexed foe on the field'],
   ],
@@ -341,7 +341,7 @@ export const SPELL_PASSIVES: Readonly<Partial<Record<SpellId, readonly [PassiveL
   ],
   fallingStar: [
     ['Star Trail', 'Lands on the tile and two more in a line towards the foes'],
-    ['Homing Star', 'Lands on the sturdiest foe in the cross wherever it moves, twice as heavy'],
+    ['Homing Star', 'Lands on the sturdiest foe in the cross wherever it moves, half again as heavy'],
     ['Stardust', 'Lands on your heroes: no harm, and 15 to the meter of each in the cross'],
   ],
   gravityWell: [

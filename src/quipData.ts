@@ -961,8 +961,8 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: drag a hero you do not need onto Recycle to get gold back. They are told it is a promotion.',
   'Tip: the king\'s spells run on mana, which fills slowly as the fight goes on. Spend it where it hurts.',
   'Tip: the Mage Tower makes the king\'s mana fill faster. The wizards say it was their idea.',
-  'Tip: the Treasury adds starting gold to every run. The coins do not multiply, but they do get counted twice.',
-  'Tip: the Barracks add health and the Armoury adds attack for every hero. The builders argue about the roofs.',
+  'Tip: the Treasury adds starting gold to every run but the Daily. The coins do not multiply, but they do get counted twice.',
+  'Tip: the Barracks add health and the Reliquary adds attack for every hero. The builders argue about the roofs.',
   'Tip: castle builds take real time, one at a time, and carry on while the game is closed. Duchess supervises.',
   'Tip: a fallen hero rises after 5 seconds for one of the party\'s ten lives. No lives left, no second chance.',
   'Tip: tall grass hides a fighter from shots, and some blows on them simply miss. Ideal for hiding, or for goats.',
@@ -977,7 +977,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Tip: every hero learns an ultimate at level 30. It is worth the wait, and the grumbling.',
   'Tip: the Library adds extra XP from every fight. The books stay unread, but the XP is real.',
   'Tip: Crowns buy chests, and chests hold ravens. Duchess has checked the ravens. They have checked her back.',
-  'Tip: three spells of your ruler\'s school, one of any: cast them where it hurts.',
+  'Tip: your king carries three spells into every fight: cast them where it hurts.',
   'Tip: tap Duchess and she will answer. She has opinions, and none of them are in words.',
 ];
 

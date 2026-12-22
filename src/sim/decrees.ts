@@ -35,7 +35,7 @@ export const DECREES: Record<DecreeId, Decree> = {
   tempest: d('tempest', 'The Tempest', 'Lightning strikes every foe and leaves it shocked', 'chain', 'foes'),
   rosePrice: d('rosePrice', "The Rose's Price", 'Every foe is poisoned three times over and hexed: it strikes 30% weaker for 8s', 'poison', 'foes'),
   stopClock: d('stopClock', 'Stop the Clock', 'Every foe stands frozen for 3s while every hero is hasted', 'haste', 'foes'),
-  highNoon: d('highNoon', 'High Noon', 'Every hero regains 30% of its health, and a beam of sun burns every foe', 'heal', 'heroes'),
+  highNoon: d('highNoon', 'High Noon', 'Every hero regains 30% of its health, and a beam of sun strikes every foe', 'heal', 'heroes'),
   gildedToll: d('gildedToll', 'The Gilded Toll', 'Every fallen hero rises with 40% of its health, and every hero regains 15%', 'resurrect', 'heroes'),
 };
 

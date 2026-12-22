@@ -7,7 +7,6 @@
 // `sim/talentAuto.ts` would learn for the free points, in order, in the same box, and learns them on Confirm.
 
 import { saveMeta, type Meta } from './sim/meta';
-import { UNITS } from './sim/units';
 import { KITS } from './sim/abilities';
 import {
   DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
@@ -21,6 +20,8 @@ for (const u of Object.values(TALENT_ICONS)) warmIcon(u);
 import { glyphOf } from './sim/talentGlyph';
 import { autoPlan, planCost } from './sim/talentAuto';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
+import { count } from './sim/numWords';
+import { heroName } from './sim/heroNames';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -95,6 +96,8 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   let popped: string | undefined;
 
   const overview = () => {
+    // (FIX-UI: the tree has its own "‹ Back"; the page's, right under it, steps aside while the tree is open: `tTreeOpen`)
+    panel.classList.remove('tTreeOpen');
     panel.replaceChildren(el('h4', '', 'Talents'));
     const taken = picksOf(meta, kind).map((id) => nodeOf(kind, id)).filter((n): n is TalentNode => !!n);
     const free = pointsFree(meta, kind);
@@ -131,7 +134,8 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     well.append(pic, el('p', '', n.text));
     if (n.tier === 2 || n.tier === 4) {
       const skill = KITS[kind]?.skill;
-      if (skill) menuNote(menu.body, `Changes ${skill.name}.`);
+      // (FIX-WORDS: only a node whose words name that skill; an ultimate's node, or one for skill 2 and the ultimate, changes another)
+      if (skill && n.text.includes(skill.name)) menuNote(menu.body, `Changes ${skill.name}.`);
     }
     const free = pointsFree(meta, kind);
     if (state === 'taken') menuNote(menu.body, 'Learned.').classList.add('tGood');
@@ -159,7 +163,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   const autoAsk = (plan: string[]) => {
     const free = pointsFree(meta, kind);
     const cost = planCost(kind, plan);
-    const menu = ornateMenu({ id: 'talentAuto', eyebrow: 'Auto-spend', title: UNITS[kind].name });
+    const menu = ornateMenu({ id: 'talentAuto', eyebrow: 'Auto-spend', title: heroName(kind) });
     menuNote(menu.body, `Learns ${plan.length} talent${plan.length === 1 ? '' : 's'} for ${cost} of your ${free} point${free === 1 ? '' : 's'}, chosen to suit the hero and taken down the tree, in this order:`);
     menuWell(menu.body).append(planList(kind, plan));
     if (free > cost) menuNote(menu.body, `${free - cost} point${free - cost === 1 ? '' : 's'} kept for the next row.`);
@@ -186,10 +190,11 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   };
 
   const view = () => {
+    panel.classList.add('tTreeOpen');
     panel.replaceChildren();
     const free = pointsFree(meta, kind);
     const head = el('div', 'tHead');
-    head.append(el('h4', '', `${UNITS[kind].name} · Talents`), el('b', 'tPoints', `${free} / ${pointsEarned(meta, kind)}`));
+    head.append(el('h4', '', `${heroName(kind)} · Talents`), el('b', 'tPoints', `${free} / ${pointsEarned(meta, kind)}`));
     panel.append(head, el('small', 'tSub', 'Points free of points earned. Learn two of the first row to open the second, and one of a row to open the next. The last four rows open at levels 40, 60, 80 and 100.'));
     // (TALENT-AUTO: only when there is something the free points can learn now)
     const plan = autoPlan(meta, kind);
@@ -260,7 +265,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
       view();
     });
     const cost = respecCost(meta, kind);
-    const re = button(confirming ? `Tap again: ${cost} crowns` : cost ? `Respec (${cost} crowns)` : 'Respec', confirming ? 'primary' : '');
+    const re = button(confirming ? `Tap again: ${count(cost, 'crown')}` : cost ? `Respec (${count(cost, 'crown')})` : 'Respec', confirming ? 'primary' : '');
     re.disabled = !cost || meta.crowns < cost;
     re.addEventListener('click', () => {
       if (!confirming) {
@@ -274,7 +279,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
       view();
     });
     bar.append(buy, re);
-    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${meta.crowns} crowns.`));
+    panel.append(bar, el('small', 'tSub', `${shardsToSpend(meta, kind)} spare renewed oath${shardsToSpend(meta, kind) === 1 ? '' : 's'} · ${bought} of ${MAX_SHARD_POINTS} oath points bought. Spending oaths never lowers a rank. You have ${count(meta.crowns, 'crown')}.`));
     const back = button('‹ Back');
     back.addEventListener('click', () => {
       confirming = false;

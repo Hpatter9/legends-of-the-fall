@@ -6,6 +6,7 @@ import type { Meta } from './sim/meta';
 import { prizeName, prizeWords, type Prize } from './sim/roadPrizes';
 import { lastWaystone, roadBudget, roadMarks, roadOf, roadOpen, ROAD_NEED, STRETCH, waystoneStage, type WaystonePay, type WaystoneReward } from './sim/road';
 import { pleas, ravens } from './ravenWords';
+import { LIVES } from './sim/lives';
 
 /** The road's name. */
 export const ROAD_NAME = 'The Long Road';
@@ -77,7 +78,8 @@ export function roadSub(m: Meta): string {
 }
 
 /** The lines of a waystone's card: what it paid (or that it was paid before), and that the road can be begun from here. */
-export function waystoneLines(p: WaystonePay): string[] {
+// (FIX-RULES: `lives` is the run's real all, `livesMax`: ten, or more with the Marrow Chalice set; the words say that number)
+export function waystoneLines(p: WaystonePay, lives: number = LIVES): string[] {
   // (LONG-ROAD 2: a prize the save held already is not given again: the card says so, and the rest is paid)
   const same = (a: Prize, b: Prize) => a.kind === b.kind && a.id === b.id;
   const held = (p.reward.prizes ?? []).filter((x) => !p.given?.some((g) => same(g, x)));
@@ -87,7 +89,7 @@ export function waystoneLines(p: WaystonePay): string[] {
   const late = (p.given ?? []).filter((g) => !(p.reward.prizes ?? []).some((x) => same(g, x)));
   if (late.length) lines.push(`Owed from an earlier waystone: ${late.map(prizeWords).join(' · ')}`);
   lines.push(`You can start from stage ${waystoneStage(p.n) + 1} any time.`);
-  lines.push('Your lives are refilled to ten.');
+  lines.push(`Your lives are refilled to ${lives === 10 ? 'ten' : lives}.`);
   return lines;
 }
 

@@ -66,7 +66,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'wildwood' },
     stars: 4,
     length: 'short',
-    text: "Fell the Wildwood's last boss within 150 seconds, with every hero at level 20 or lower",
+    text: "Fell the Wildwood's last boss, the Grove Spearlord, within 150 seconds, with every hero at level 20 or lower",
     offer: [
       'Green recruits, that is what I want. Not your veterans with their polished talents. Heroes no higher than level twenty, every one of them.',
       "The Wildwood's last boss, the Grove's own, and fast: two and a half minutes. Think of it as a very expensive lesson in humility.",
@@ -105,10 +105,10 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     text: 'Clear the Labyrinth in one run with four heroes or fewer, no spell and the whole party never falling',
     offer: [
       'The Labyrinth is a maze of rules. Walls, turns, a Minotaur at the end. Most go in thinking they will improvise. Most come out in pieces.',
-      'Go in with four, in one run, with no spells and no wave tried twice. One run, one try each. Discipline.',
+      'Go in with four, in one run, with no spells and the party never all down at once. One run, nobody carried. Discipline.',
     ],
-    going: 'One run. Every wave once. A party that falls whole has dodged a lesson, and you will have to start again.',
-    done: ['Out the other side with every wave won first time. I have drilled soldiers for thirty years and never seen it tidier. Well marched.'],
+    going: 'One run. A party that falls whole has dodged a lesson, and you will have to start again.',
+    done: ['Out the other side and the party never once all down. I have drilled soldiers for thirty years and never seen it tidier. Well marched.'],
     goal: { kind: 'clearArmy', n: 1, army: 'labyrinth', most: 4, noSpells: true, noHeart: true },
     oneRun: true,
     reward: { crowns: 150, keepsake: "Oswy's drill whistle" },
@@ -196,7 +196,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'tier', tier: 2 },
     stars: 5,
     length: 'short',
-    text: "Fell the Golem Forge's last boss on Elite, flawless, with every hero at level 70 or lower",
+    text: "Fell the Golem Forge's last boss, the Forge Titan, on Elite, flawless, with every hero at level 70 or lower",
     offer: [
       'Graduation day, and there is no ceremony, just a very large Titan. The Golem Forge, on Elite, as hard as it comes.',
       'Every hero at level seventy or lower and not one of them falling. Do it, and you have finished school.',
@@ -221,7 +221,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     ],
     going: 'A day missed is a day lost. Every morning, the daily, no excuses.',
     done: ['Five mornings in a row. Do you feel it? That is discipline. Or a mild hunger. Hard to tell at that hour.'],
-    goal: { kind: 'clearDaily', n: 5 },
+    goal: { kind: 'clearDaily', n: 1 }, // (FIX-RULES: a streak's goal is the amount a day, one daily; the days running are `streak`)
     streak: 5,
     reward: { crowns: 100, tomes: { small: 3 } },
     mood: 'funny',

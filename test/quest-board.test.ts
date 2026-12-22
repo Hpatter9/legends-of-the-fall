@@ -33,6 +33,7 @@ import {
   PAPER_SHAPE,
   artState,
   layBoard,
+  longestWord,
   nailOf,
   paintedPin,
   paperText,
@@ -442,4 +443,20 @@ test("the owner's paintings: every piece packed and cached, each kind's open and
   for (const f of ["board", "seal", "stamp", "scraps"]) assert.match(css, new RegExp(`ui/quest-board/${f}\\.webp`));
   assert.doesNotMatch(css, /qbRoof|qbBeam|qbPost|qbWax|qbRibbon|qbCrease|qbFold/);
   assert.match(readFileSync("src/questBoard.ts", "utf8"), /<b>Complete<\/b>|'Complete'/);
+});
+
+test("a title on the board is set so its longest word stands whole on a line, on the narrowest paper too", () => {
+  // (the ink of "WANTED:" is five times its own size across: at 11.4 px it broke into "WANTE / D:" on a small phone's poster)
+  assert.ok(longestWord("WANTED: The Orc Chieftain") > 4.9 && longestWord("WANTED: The Orc Chieftain") < 5.5, String(longestWord("WANTED: The Orc Chieftain")));
+  assert.ok(longestWord("A Round for the House") < 2.8);
+  const css = readFileSync("src/questBoard.css", "utf8");
+  assert.match(css, /font-size: min\(13px, 22cqw, max\(8px, calc\(97cqw \/ var\(--word, 4\)\)\)\);/);
+  // (every quest's title at 360: its paper's own words box, as wide as the board lays it, and the size the stylesheet would give it)
+  for (const q of QUESTS) {
+    const kind = paperKind(q);
+    const box = layBoard(210, 300, [{ id: q.id, q }])[0];
+    const [l, , r] = wordsBox(kind, "open");
+    const inner = box.w * (1 - l - r);
+    assert.ok((inner * 0.97) / longestWord(q.title) >= 8, `${q.id}: "${q.title}" in ${inner.toFixed(0)} px`);
+  }
 });

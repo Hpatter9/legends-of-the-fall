@@ -14,6 +14,7 @@ import type { BossWarning } from './bossAttacks';
 import { readsKind } from './bookData';
 import { hasAil } from './ailments';
 import { FOES } from './foes';
+import { count } from './numWords';
 
 /** The switch (tools and tests turn it off to measure the fights without the weaknesses). */
 export const WEAK = { on: true };
@@ -270,6 +271,6 @@ export function weakLines(n: WeakNote | undefined): string[] {
   if (!n) return [];
   return [
     ...n.clues.map((c) => `New clue · the ${bossName(c.boss)}'s weakness (${c.clues} of 3): read it in the Codex`),
-    ...n.marks.map((k) => `Hunter's mark · ${bossName(k.boss)} · ${TIER_NAMES[k.tier]} · +${k.crowns} crowns${k.trophy ? ' · all five: its trophy is on the wall' : ''}`),
+    ...n.marks.map((k) => `Hunter's mark · ${bossName(k.boss)} · ${TIER_NAMES[k.tier]} · +${count(k.crowns, 'crown')}${k.trophy ? ' · all five: its trophy is on the wall' : ''}`),
   ];
 }

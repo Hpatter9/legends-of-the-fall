@@ -106,6 +106,9 @@ export function rankValue(id: KeptId, key: string, rank: number): number {
   const r = Math.max(1, Math.min(ranksOf(id), Math.round(rank)));
   const top = ranksOf(id) - 1;
   const v = top ? s[0] + ((s[1] - s[0]) * (r - 1)) / top : s[0];
+  // (FIX-RULES: lives are whole: the Marrow Chalice's 1.5 and 2.5 at ranks II and IV are 2 and 3, rounded as the ranks and the health
+  // here are, the half going up; a fight already gave the half life whole, so no run has fewer than it had)
+  if (key === 'lives') return Math.round(v);
   return Math.round(v * 10000) / 10000;
 }
 
@@ -136,8 +139,14 @@ export function readLoadout(raw: unknown): KeptLoadout | undefined {
   return out.length ? out : undefined;
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
-const sec = (ms: number) => `${Math.round(ms / 100) / 10} s`.replace('.0 s', ' s');
+/** A share in words, exact: the ranks between I and V step by halves and quarters of a point ("+2.5%", "+15.25%"), and a card that rounded
+ *  them said a rank gave more, or less, than the fight gives (FIX-PAID: the Whetstone's "+3%" a foe at rank II was 2.5%). */
+export const shareWord = (v: number): string => `${Math.round(v * 10000) / 100}%`;
+/** A wait in the fight's time, in words: a fight steps a tenth of a second at a time, so a wait is told as the step it ends on (3625 ms is
+ *  3.7 s, as it is in the fight). */
+export const waitWord = (ms: number): string => `${Math.ceil(Math.round(ms) / 100) / 10} s`;
+const pct = shareWord;
+const sec = waitWord;
 
 /** The relic's rule in words, at a rank (its card and the picker read it). */
 export function keptRule(id: KeptId, rank = 1): string {
@@ -154,7 +163,7 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'mourningBell':
       return `A hero a life raises rises at ${pct(v('hp'))} health (not 50%).`;
     case 'runeLoupe':
-      return `Every worn rune gives +${pct(v('rune'))} more.`;
+      return `Every worn rune's numbers are +${pct(v('rune'))} greater, up to each number's cap.`;
     case 'astroLens':
       return `The king's spells deal and heal +${pct(v('spell'))} more.`;
     case 'graveBell':

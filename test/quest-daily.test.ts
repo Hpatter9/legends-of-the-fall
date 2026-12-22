@@ -141,12 +141,13 @@ test('nothing glows for papers that are not there: the "!" and the bundle light 
 
 test('the page: the home screen restocks as the day turns; an empty place says so on the planks', () => {
   const home = readFileSync('src/home.ts', 'utf8');
-  assert.match(home, /restockBoard\(m, today\)/);
+  assert.match(home, /restockBoard\(m, today, undefined, Date\.now\(\)\)/);
   // (the day is the Daily's own: the page's todayKey, passed in; never a clock in the sim)
   assert.match(home, /const today = todayKey\(\);/);
   assert.doesNotMatch(readFileSync('src/sim/questBoard.ts', 'utf8'), /Date\.now|new Date/);
-  assert.equal(EMPTY_LINE, 'New quests tomorrow');
-  assert.match(readFileSync('src/questBoard.ts', 'utf8'), /el\('span', 'qbTomorrow', EMPTY_LINE\)/);
+  // (QUEST-WAIT: the planks now say how long is left, or that no quest waits to be given: test/quest-wait.test.ts)
+  assert.equal(EMPTY_LINE, 'No quest waiting');
+  assert.match(readFileSync('src/questBoard.ts', 'utf8'), /el\('span', 'qbTomorrow', emptyLine\(m, at, Date\.now\(\)\)\)/);
 });
 
 test('the restock\'s stamp is kept through a save and a load', async () => {

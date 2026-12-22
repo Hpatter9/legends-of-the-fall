@@ -3,12 +3,8 @@
 
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
-import {
-  MANA_LEVELS,
-  towerMana,
-  siteTop,
-  type SiteId,
-} from './sim/castle';
+import { siteTop, type SiteId } from './sim/castle';
+import { keepPills } from './castleTab';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -61,6 +57,7 @@ import tomeUrl from './art/items/hourglass.png';
 import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
 import { isPainted, buildingArt, gateArtUrl, isGateArt } from './castleArt';
+import { heroName } from './sim/heroNames';
 
 export interface ChamberDef {
   id: SiteId;
@@ -287,7 +284,7 @@ export class CastleScene {
     this.nav.append(head);
     this.mapPanel.append(this.map.root);
     // (KEEP-MAP 4: the Castle and Buildings tabs are gone, the owner's call: the map is the whole page; its open plots' "+" build)
-    this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run');
+    this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run but the Daily');
     this.stage.append(this.nav, this.mapPanel);
     this.scroll.append(this.stage);
     this.root.append(this.scroll, this.trophyModal.root);
@@ -372,15 +369,8 @@ export class CastleScene {
   }
 
   private renderPowerBanner(meta: Meta): void {
-    const c = meta.castle;
-    const pills: { icon: PbIcon; label: string; val: string; active: boolean }[] = [
-      { icon: 'gold', label: 'Gold', val: `+${c.treasury * 10}`, active: c.treasury > 0 },
-      { icon: 'sword', label: 'Attack', val: `+${c.armoury * 5}%`, active: c.armoury > 0 },
-      { icon: 'heart', label: 'Health', val: `+${c.barracks * 6}%`, active: c.barracks > 0 },
-      { icon: 'mana', label: 'Mana', val: `+${Math.min(MANA_LEVELS, c.mageTower) * 12}%${towerMana(c) ? ` · +${towerMana(c)}` : ''}`, active: c.mageTower > 0 },
-      { icon: 'speed-2', label: 'Speed', val: `+${c.stable * 4}%`, active: c.stable > 0 },
-      { icon: 'g-star', label: 'XP', val: `+${c.library * 6}%`, active: c.library > 0 },
-    ];
+    // (FIX-PAID: the figures from the rules the fights read, `keepPills`)
+    const pills: { icon: PbIcon; label: string; val: string; active: boolean }[] = keepPills(meta.castle);
 
     // (MENU-GLITCH: drawn again only when a figure changes)
     const key = pills.map((p) => p.val).join('|');
@@ -417,16 +407,21 @@ export class CastleScene {
     portrait.src = terraceArtUrl(`ruler-${ruler}`);
     portrait.alt = rulerOf(ruler).name;
     head.append(portrait);
-    const gives = menuSection(menu.body, 'Castle bonuses', 'every run');
+    // (FIX-PAID: the Daily is fought with no castle, `dailyRun`; the card said "every run")
+    const gives = menuSection(menu.body, 'Castle bonuses', 'every run but the Daily');
     gives.append(this.powerBanner);
+    // (FIX-UI: why the rank can read 0 with buildings standing, in plain words)
+    menuNote(menu.body, 'Castle rank counts the levels of the buildings on the plots. The Rookery and the Hall of Heroes add nothing to it.');
     const doors = menuSection(menu.body, 'The keep', undefined, 2);
-    menuChoice(doors, { title: 'Change ruler', lines: [rulerOf(ruler).name], onPick: () => this.openRulerPicker() });
-    menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() });
-    menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } });
-    menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } });
+    // (FIX-UI: these picks have no picture: `crKeepDoor` keeps them a plain row's height)
+    const door = (b: HTMLElement): HTMLElement => (b.classList.add('crKeepDoor'), b);
+    door(menuChoice(doors, { title: 'Change ruler', lines: [rulerOf(ruler).name], onPick: () => this.openRulerPicker() }));
+    door(menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() }));
+    door(menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } }));
+    door(menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } }));
     // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
     const day = !!settings().keepDay;
-    const light = menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } });
+    const light = door(menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } }));
     light.dataset.keepDay = day ? 'on' : 'off';
   }
 
@@ -487,7 +482,7 @@ export class CastleScene {
     } else {
       const grid = menuSection(menu.body,'Heroes at the keep',undefined,2);
       for (const kind of this.meta.unlocked.filter(k => !!UNITS[k])) {
-        const button = menuChoice(grid,{title:UNITS[kind].name,on:this.heroKinds[slot]===kind,lines:[this.heroKinds.includes(kind)?'In your court':'Available'],onPick:() => {
+        const button = menuChoice(grid,{title:heroName(kind),on:this.heroKinds[slot]===kind,lines:[this.heroKinds.includes(kind)?'In your court':'Available'],onPick:() => {
           setSetting('courtHeroes',changeCourtGuard(this.heroKinds,Math.min(slot,this.heroKinds.length),kind)); menu.close(); this.openCourtPicker();
         }});
         button.dataset.hero = kind;

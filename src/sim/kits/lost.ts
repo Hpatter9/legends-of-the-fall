@@ -201,7 +201,7 @@ export const LOST: Readonly<Record<string, LostDef>> = {
     tune: 1,
   },
   oldHunger: {
-    skill: sk('The Old Hunger', 'oldHunger', 'Leaps on the hardest-hitting foe within 5, pins it for 2s, shoves every other foe within 2 two tiles away, and heals 8% for each foe struck', 700, 'attack', oldHunger),
+    skill: sk('The Old Hunger', 'oldHunger', 'Leaps on the hardest-hitting foe within 5, pins it for 1.5s, shoves every other foe within 2 two tiles away, and heals 4% of its health for each foe struck', 700, 'attack', oldHunger),
     cls: 'heavy',
     share: 0.5,
     cd: 12000,

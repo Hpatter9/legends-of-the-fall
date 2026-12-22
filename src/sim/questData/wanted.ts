@@ -70,7 +70,7 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
     text: 'Fell the Alpha Werewolf with a hero left on a quarter of their health or less, and the whole party never falling',
     offer: [
       "WANTED: the ALPHA WEREWOLF. The village wants him gone, but we are told the story must have 'a bit of peril in it'.",
-      'So: one of yours must end the fight barely standing. No retries. The peril has to be real. (The village bard, who insists.)',
+      'So: one of yours must end the fight barely standing, and the party never all down at once. The peril has to be real. (The village bard, who insists.)',
     ],
     going: "(The bard has written a ballad already. It says 'barely'. It has a rhyme for 'barely' that I will not repeat.)",
     done: ['(The bard:) Barely! Wonderful! I have never been so pleased by a near-death. The ballad is half done and you are in it.'],
@@ -126,7 +126,7 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'ogres' },
     stars: 3,
     length: 'long',
-    text: 'Within a day: fell the Ogre Shaman King, and then the Horned Ogre, in one day',
+    text: 'Within a day: fell the Ogre Shaman King and the Horned Ogre',
     steps: ['Fell the Shaman King', 'Fell the Horned Ogre'],
     offer: [
       "WANTED: BOTH OGRE CLAN BOSSES, the shaman and the horned one. They're cousins, and if you only take one the other comes to the funeral.",

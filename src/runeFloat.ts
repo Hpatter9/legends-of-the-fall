@@ -356,13 +356,22 @@ export class RuneFloat {
     this.draw(t);
   }
 
+  /** FIX-SPEED (docs/notes/fix-speed.md): the home screen is over the board: the band cannot be seen, so its own clock rests (it used to
+   *  turn and draw the stones sixty times a second under every menu) and starts again as the board comes back. */
+  private covered = false;
+  rest(covered: boolean): void {
+    if (covered === this.covered) return;
+    this.covered = covered;
+    if (!covered) this.loop();
+  }
+
   /** The band's own clock, only while the game's frames are not driving it: the stones turn while it shows (never in a fight); reduced
    *  motion draws them once, still. */
   private loop(): void {
-    if (this.raf || this.band.hidden) return;
+    if (this.raf || this.band.hidden || this.covered) return;
     const step = (t: number) => {
       this.raf = 0;
-      if (this.band.hidden && !this.ghost) return;
+      if ((this.band.hidden && !this.ghost) || this.covered) return;
       if (t - this.lastDraw >= DRAW_MS && t - this.driven > 250) this.draw(t);
       const busy = !reduced() || this.ghost || [...this.clusters.values()].some((c) => c.arrive);
       if (busy) this.raf = requestAnimationFrame(step);
@@ -731,7 +740,7 @@ export class RuneFloat {
     well.classList.add('rbInfo');
     well.append(runeStone(r), el('p', '', runeText(r)));
     if (r.lv < 5) {
-      menuNote(menu.body, `Drag any rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: the merged rune takes the kind of the one it lands on. Drag it onto a hero to set it.`);
+      menuNote(menu.body, `Drag another ${RUNE_NAMES[r.kind]} rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: only two runes of one colour and level merge. Drag it onto a hero to set it.`);
       menuNote(menu.body, `Its signature grows with its level; at level V it adds ${RUNE_FLOURISH[r.kind]!.name.split(': ')[1]}.`);
     } else if (RUNE_FLOURISH[r.kind]) menuNote(menu.body, `The top level: ${RUNE_FLOURISH[r.kind]!.name}.`);
     menuFoot(menu, { back: { word: 'close' } });

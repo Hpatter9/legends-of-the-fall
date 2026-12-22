@@ -12,6 +12,13 @@ export const POSE_MS = 900;
 /** The king's height on the field, in world pixels (a little taller than a hero, so the eye finds the king). */
 export const KING_FIELD_H = 92;
 
+/** FIX-FIRST-HOUR: what the king's figure covers on the board's stage, from the feet at (`x`, `y`): half its height to each side (the cape
+ *  and the disc), a quarter more than its height up (the crown, the hover), a little under the feet. The king stands off the board, but
+ *  nearer the eye than the heroes' rows, so a hero set on a tile inside this box is hidden behind the king: the tutorial points at none. */
+export function kingCover(x: number, y: number): { x: number; y: number; w: number; h: number } {
+  return { x: x - KING_FIELD_H * 0.5, y: y - KING_FIELD_H * 1.25, w: KING_FIELD_H, h: KING_FIELD_H * 1.35 };
+}
+
 /** Where the dais stands: the middle of the near edge, `KING_BACK` tiles behind the last row (board tiles, through the board's own frame). */
 export function kingSpot(w: number, d: number): { u: number; v: number } {
   return { u: (w - 1) / 2, v: d - 1 + KING_BACK };

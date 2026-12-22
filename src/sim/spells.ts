@@ -133,7 +133,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   rally: sp('rally', 'Rally', 'Every hero attacks 25% harder for 8s', 4, 14000, 3, 'all'),
   quake: sp('quake', 'Earthquake', 'The ground shakes: every foe on low ground takes damage', 5, 14000, 4, 'all'),
   resurrect: sp('resurrect', 'Resurrect', 'A fallen hero in a 3x3 rises with half its health', 5, 20000, 5),
-  cleanse: sp('cleanse', 'Cleanse', 'Heroes in a 3x3 shake off burns, bleeding, curses, slows, holds and charms, and regain 15% of their health', 2, 8000, 1),
+  cleanse: sp('cleanse', 'Cleanse', 'Heroes in a 3x3 shake off every ailment and regain 15% of their health', 2, 8000, 1),
   blink: sp('blink', 'Blink', 'Your most wounded hero leaps to the tapped tile and cannot be targeted for 1.5s', 3, 12000, 2),
   hex: sp('hex', 'Hex', 'Foes in a cone opening up the board from the tapped tile strike 30% weaker for 8s', 3, 10000, 2),
   lance: sp('lance', 'Light Lance', 'A beam of light runs down a whole column and hits every foe in it', 4, 9000, 3),
@@ -141,7 +141,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   deepfreeze: sp('deepfreeze', 'Deep Freeze', 'The sturdiest foe in a 3x3 is frozen for 4s and takes 30% more from every blow', 4, 12000, 3),
   warcry: sp('warcry', 'Battle Cry', 'Every hero\'s skill meter jumps by 40', 4, 14000, 3, 'all'),
   bulwark: sp('bulwark', 'Bulwark', 'Every hero gains a shield worth 30% of its health for 6s', 5, 16000, 4, 'all'),
-  wolves: sp('wolves', 'Call the Wolves', 'Two Dire Wolves come up on free tiles in a 3x3 and fight for you', 5, 20000, 4),
+  wolves: sp('wolves', 'Call the Wolves', 'Two wolves come up on free tiles in a 3x3 and fight for you', 5, 20000, 4),
   starfall: sp('starfall', 'Meteor Shower', 'Five small meteors rain round the tapped tile, one after another, each blasting a 3x3', 7, 18000, 5),
   // (KING-SPELLS batch 4: the schools' new spells, docs/notes/king-spells-b4.md)
   firewall: sp('firewall', 'Wall of Fire', 'A wall of fire three tiles wide burns the foes that stand in it or cross it for 6s', 4, 12000, 3),
@@ -184,7 +184,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   absoluteZero: sp('absoluteZero', 'Absolute Zero', 'Every foe is frozen for 3s', 8, 30000, 5, 'all'),
   spark: basic('spark', 'Spark', 'A spark strikes the foe nearest the tapped tile and shocks it. Free, and gives 1 mana back'),
   squall: sp('squall', 'Squall', 'Rain on a 5x5: heroes in it regain 4.8% of their health every second for 5s', 3, 10000, 2),
-  staticShock: basic('staticShock', 'Static', 'Every foe in a cross five tiles each way is shocked. Free, and gives 1 mana back'),
+  staticShock: basic('staticShock', 'Static', 'Every foe in a cross five tiles across is shocked. Free, and gives 1 mana back'),
   seaSpray: sp('seaSpray', 'Sea Spray', 'Every hero gains a shield worth 20% of its health and is hasted for 3s', 4, 14000, 3, 'all'),
   ballLightning: sp('ballLightning', 'Ball Lightning', 'A ball of lightning rolls down the tapped column, striking and shocking each foe it passes', 5, 12000, 4),
   eyeOfStorm: sp('eyeOfStorm', 'Eye of the Storm', 'Lightning strikes the six sturdiest foes and shocks them', 8, 30000, 5, 'all'),
@@ -429,7 +429,7 @@ export const RIDERS: Record<SpellId, string> = {
   shatter: 'a frozen or chilled foe takes three times as much',
   gale: 'the gust throws them three tiles',
   thunderclap: 'the stun lasts 2s',
-  snare: 'the thorns hold for 3s',
+  snare: 'the thorns hold for 4.5s',
   charm: 'the charm lasts 6s',
   foresight: 'they stay out of sight for 3s',
   sunbeam: 'the beam runs along three rows',
@@ -459,7 +459,7 @@ export const RIDERS: Record<SpellId, string> = {
   staticShock: 'it also strikes each foe', seaSpray: 'the haste lasts 5s', ballLightning: 'it strikes half again as hard', eyeOfStorm: 'ten foes are struck',
   thornDart: 'it poisons twice', rosewater: 'also lifts every ailment', briarLash: 'the lash strikes twice as hard', thornMantle: 'the shields last 9s',
   wilt: 'the blow is twice as heavy', gardensDue: 'the blow is half again as heavy', moonbeam: 'a little stronger for each spell cast this fight',
-  fallingStar: 'it lands half again as hard', gravityWell: 'they are dragged a tile further', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
+  fallingStar: 'it lands half again as hard', gravityWell: 'it reaches foes a tile further off', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
   eclipse: 'it lasts 7s', graveBolt: 'the curse lasts twice as long', boneSpear: 'it strikes half again as hard', deathMark: 'the blow is half again as heavy',
   corpseBurst: 'each burst also poisons', armyOfDead: 'five wraiths rise',
 };
@@ -607,6 +607,8 @@ export const ARMY_WRAITHS = 3;
 export const RAISE_COUNT = 2;
 export const DECOYS = 2;
 export const WELL_REACH = 2;
+/** FIX-RULES: how far the Gravity Well reaches with its Enhancement (it was written as a longer drag, which a foe two tiles off could never use). */
+export const WELL_TOP = 3;
 export const VENOM_STACKS = 3;
 export const VIPER_STACKS = 2;
 /** Shatter's blow on a frozen or chilled foe (three times at its top), and how far a wall reaches either side of the tapped tile. */
@@ -720,7 +722,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       if (target) {
         fx(target);
         kingStrike(b, target, SMITE_POWER * reachScale(id) * pot, true, ev);
-        if (top && target.alive && freezeFor(b, target, 1000, true)) target.step = undefined;
+        // (FIX-RULES: a stun, as its words say; it was a freeze, ice and all, from a bolt of light)
+        if (top && target.alive && stunFor(b, target, 1000, true)) target.step = undefined;
       }
       break;
     }
@@ -1039,12 +1042,13 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     case 'gravityWell': {
       const by = realHeroes(b).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
-      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= 2 && apart(y, { u, v }) > 0);
+      const reach = top ? WELL_TOP : WELL_REACH;
+      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= reach && apart(y, { u, v }) > 0);
       // (each is thrown towards the well's middle, the nearest first, a shove aimed in (a drag would aim at the hero); the hero nearest lends it
       // its strength against their saves)
       for (const x of fs.sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id)) {
         fx(x);
-        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(top ? 3 : WELL_REACH, apart(x, { u, v })), 'shove', ev);
+        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(reach, apart(x, { u, v })), 'shove', ev);
       }
       break;
     }
@@ -1288,8 +1292,9 @@ export function settleFalls(b: Battle, out: BattleEvent[]): void {
       x.rallyMult = undefined;
     }
     if (x.weakUntil !== undefined && x.weakUntil <= b.t) {
-      x.power = (x.power ?? 1) / HEX_MULT;
+      x.power = (x.power ?? 1) / (x.weakMult ?? HEX_MULT);
       x.weakUntil = undefined;
+      x.weakMult = undefined;
     }
   }
 }

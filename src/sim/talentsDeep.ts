@@ -112,21 +112,22 @@ interface Pick {
 export type AbMaker = (id: string, name: string, trig: Trig, kind: Kind, o?: Partial<Ability>) => string;
 export type StatWords = (stats: Stats) => string;
 
+// (a `pow` node's words carry `{pow}` for its number: `talents.ts` fills it in from the skill's own strength, FIX-RULES)
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const secs = (ms: number) => `${Math.round(ms / 100) / 10}s`;
 
 /** What a skill effect (a `TAL_KEYS` key of the hero's second row) becomes one row deeper: the size of the change, and how it reads. */
 function deepen(key: string, v: number, skill: string): { tal: Record<string, number>; text: string } {
   switch (key) {
-    case 'pow': return { tal: { pow: 0.4 }, text: `${skill} is 40% stronger still.` };
+    case 'pow': return { tal: { pow: 0.4 }, text: `${skill} is a further {pow} stronger.` };
     case 'dur': return { tal: { dur: 0.5 }, text: `${skill} lasts half as long again.` };
     case 'reach': return { tal: { reach: 1 }, text: `${skill} reaches a tile further.` };
     case 'extra': return { tal: { extra: 1 }, text: `${skill} makes one more of what it makes.` };
-    case 'castHaste': return { tal: { castHaste: 2000 }, text: `The haste after ${skill} lasts ${secs(2000)} longer.` };
+    case 'castHaste': return { tal: { castHaste: 2000 }, text: `The haste after skill 2 or the ultimate lasts ${secs(2000)} longer.` };
     case 'skillSlow': return { tal: { skillSlow: 1500 }, text: `${skill} slows what it hits ${secs(1500)} longer.` };
     case 'skillStun': return { tal: { skillStun: 500 }, text: `${skill} holds what it hits ${secs(500)} longer.` };
-    case 'castHeal': return { tal: { castHeal: 0.1 }, text: `${skill} also heals ${pct(0.1)} of max hp.` };
-    case 'castShield': return { tal: { castShield: 0.1 }, text: `${skill} also shields ${pct(0.1)} of max hp.` };
+    case 'castHeal': return { tal: { castHeal: 0.1 }, text: `Skill 2 and the ultimate also heal ${pct(0.1)} of max hp.` };
+    case 'castShield': return { tal: { castShield: 0.1 }, text: `Skill 2 and the ultimate also shield ${pct(0.1)} of max hp.` };
     case 'frenzyMax': return { tal: { frenzyMax: 2 }, text: 'The kill frenzy stacks two higher.' };
     default: return { tal: { [key]: v }, text: `${skill} is stronger.` };
   }
@@ -161,12 +162,12 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
         { name: 'Spiked Bulwark', icon: 'thornplate', text: 'Sends back a further 40% of a melee blow taken, and +6% attack.', stats: { atk: 0.06 }, tal: { thorns: 0.4 } },
       ];
       row6 = [
-        { name: 'Last Stand', icon: 'bastion', text: 'Once a fight, below a third of health, a shield of 40% of max hp forms for 5s.', abilities: [ab(id('last'), 'Last Stand', 'low', 'shield', { v: 0.4, w: 5 })] },
-        { name: 'Retaliation', icon: 'maul', text: "Every 3rd blow taken from the front is answered with a counter-strike of 80% of the hero's attack.", abilities: [ab(id('retort'), 'Retaliation', 'struck', 'counter', { n: 3, v: 0.8 })] },
+        { name: 'Last Stand', icon: 'bastion', text: 'Once a fight, below 35% health, a shield of 40% of max hp forms for 5s.', abilities: [ab(id('last'), 'Last Stand', 'low', 'shield', { v: 0.4, w: 5 })] },
+        { name: 'Retaliation', icon: 'maul', text: "Every 3rd blow taken is answered with a counter-strike of 80% of the hero's attack, when the foe stands beside the hero.", abilities: [ab(id('retort'), 'Retaliation', 'struck', 'counter', { n: 3, v: 0.8 })] },
       ];
       row7 = [
-        { name: 'Immortal Bastion', icon: 'aegis', text: 'Blows from the front lose a further 15%, takes 5% less from each ally beside it, and +20% hp and +3 defence.', stats: { hp: 0.2, def: 3 }, tal: { block: 0.15, huddle: 0.05 } },
-        { name: 'Wrath of the Wall', icon: 'idol', text: '25% of the blows taken from the front stun the attacker for 0.8s, and a further third of a melee blow is sent back.', tal: { thorns: 0.33 }, abilities: [ab(id('wrath'), 'Wrath of the Wall', 'struck', 'stun', { p: 0.25, w: 0.8 })] },
+        { name: 'Immortal Bastion', icon: 'aegis', text: 'Blows from the front lose a further 15%, takes 5% less from each adjacent ally, and +20% hp and +3 defence.', stats: { hp: 0.2, def: 3 }, tal: { block: 0.15, huddle: 0.05 } },
+        { name: 'Wrath of the Wall', icon: 'idol', text: '25% of the blows taken stun the attacker for 0.8s, and a further third of a melee blow is sent back.', tal: { thorns: 0.33 }, abilities: [ab(id('wrath'), 'Wrath of the Wall', 'struck', 'stun', { p: 0.25, w: 0.8 })] },
       ];
       break;
     case 'duelist':
@@ -189,12 +190,12 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
         { name: 'Crimson Thirst', icon: 'ruby', text: 'Heals for a further 15% of the damage the blows deal, and +8% hp.', stats: { hp: 0.08 }, tal: { leech: 0.15 } },
       ];
       row6 = [
-        { name: 'Undying Rage', icon: 'battleaxe', text: 'Once a fight, below a third of health, the hero hits 40% harder for the rest of it.', abilities: [ab(id('rage'), 'Undying Rage', 'low', 'berserk', { v: 0.4 })] },
-        { name: 'Feast', icon: 'bone', text: 'Each kill heals the hero 10% of its health.', abilities: [ab(id('feast'), 'Feast', 'kill', 'heal', { v: 0.1 })] },
+        { name: 'Undying Rage', icon: 'battleaxe', text: 'Once a fight, below 35% health, the hero hits 40% harder for the rest of it.', abilities: [ab(id('rage'), 'Undying Rage', 'low', 'berserk', { v: 0.4 })] },
+        { name: 'Feast', icon: 'bone', text: 'Each kill heals the hero 10% of max health.', abilities: [ab(id('feast'), 'Feast', 'kill', 'heal', { v: 0.1 })] },
       ];
       row7 = [
         { name: 'Unbound', icon: 'maul', text: 'Attack grows by up to 50% more as the health falls, and +15% attack and +10% hp.', stats: { atk: 0.15, hp: 0.1 }, tal: { rage: 0.5 } },
-        { name: 'Soul Furnace', icon: 'emberrobe', text: 'Each kill heals the hero 10% of its health and gives back 25% of the pool.', abilities: [ab(id('furnace'), 'Soul Furnace', 'kill', 'heal', { v: 0.1 }), ab(id('furnace2'), 'Soul Furnace', 'kill', 'charge', { v: 50 })] },
+        { name: 'Soul Furnace', icon: 'emberrobe', text: 'Each kill heals the hero 10% of max health and gives back 25% of the pool.', abilities: [ab(id('furnace'), 'Soul Furnace', 'kill', 'heal', { v: 0.1 }), ab(id('furnace2'), 'Soul Furnace', 'kill', 'charge', { v: 50 })] },
       ];
       break;
     case 'marksman':
@@ -208,26 +209,26 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
       ];
       row7 = [
         { name: 'Perfect Aim', icon: 'longbow', text: '', stats: { crit: 0.12, atk: 0.12 } },
-        { name: 'Rain of Ruin', icon: 'blunderbuss', text: 'The skill makes one more of what it makes and is 30% stronger, and +10% pool refill.', stats: { charge: 0.1 }, tal: { extra: 1, pow: 0.3 } },
+        { name: 'Rain of Ruin', icon: 'blunderbuss', text: 'The skill makes one more of what it makes and is {pow} stronger, and +10% pool refill.', stats: { charge: 0.1 }, tal: { extra: 1, pow: 0.3 } },
       ];
       break;
     case 'archmage':
       row5 = [
-        { name: 'Arcane Surge', icon: 'wand', text: 'The skill is 25% stronger, and +20% pool refill.', stats: { charge: 0.2 }, tal: { pow: 0.25 } },
+        { name: 'Arcane Surge', icon: 'wand', text: 'The skill is {pow} stronger, and +20% pool refill.', stats: { charge: 0.2 }, tal: { pow: 0.25 } },
         { name: 'Spell Echo', icon: 'sapphire', text: '35% of the blows burst: half again on the foes beside the target.', abilities: [ab(id('echo'), 'Spell Echo', 'hit', 'splash', { p: 0.35, v: 0.5 })] },
       ];
       row6 = [
-        { name: 'Mana Well', icon: 'vial', text: 'Each kill feeds the king 6 mana and gives back 12% of the pool.', abilities: [ab(id('well'), 'Mana Well', 'kill', 'mana', { v: 6 }), ab(id('well2'), 'Mana Well', 'kill', 'charge', { v: 25 })] },
+        { name: 'Mana Well', icon: 'vial', text: 'Each kill feeds the king 6 mana and gives back an eighth of the pool.', abilities: [ab(id('well'), 'Mana Well', 'kill', 'mana', { v: 6 }), ab(id('well2'), 'Mana Well', 'kill', 'charge', { v: 25 })] },
         { name: 'Withering Word', icon: 'amulet', text: '30% of the blows lay a curse that eats at the foe.', abilities: [ab(id('wither'), 'Withering Word', 'hit', 'curse', { p: 0.3, v: 0.3 })] },
       ];
       row7 = [
         { name: "Archmage's Will", icon: 'idol', text: `${ult} is 50% stronger and charges 50% faster.`, tal: { ultPow: 0.5, ultRate: 0.5 } },
-        { name: 'Spellstorm', icon: 'stormstaff', text: 'The skill makes one more of what it makes and is 35% stronger, and +15% pool refill.', stats: { charge: 0.15 }, tal: { extra: 1, pow: 0.35 } },
+        { name: 'Spellstorm', icon: 'stormstaff', text: 'The skill makes one more of what it makes and is {pow} stronger, and +15% pool refill.', stats: { charge: 0.15 }, tal: { extra: 1, pow: 0.35 } },
       ];
       break;
     case 'healer':
       row5 = [
-        { name: 'Healing Font', icon: 'emerald', text: 'The skill also heals 10% of max hp, and +8% hp.', stats: { hp: 0.08 }, tal: { castHeal: 0.1 } },
+        { name: 'Healing Font', icon: 'emerald', text: 'Skill 2 and the ultimate also heal the hero 10% of max hp, and +8% hp.', stats: { hp: 0.08 }, tal: { castHeal: 0.1 } },
         { name: 'Gentle Aura', icon: 'bell', text: 'Every 5s the allies beside the hero heal 5% of their health.', abilities: [ab(id('aura'), 'Gentle Aura', 'tick', 'aura', { n: 5, v: 0.05, show: true })] },
       ];
       row6 = [
@@ -235,8 +236,8 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
         { name: 'Renewal', icon: 'feather', text: 'Every 5s the weakest ally is healed 14% of its health.', abilities: [ab(id('renewal'), 'Renewal', 'tick', 'healAlly', { n: 5, v: 0.14, show: true })] },
       ];
       row7 = [
-        { name: 'Everlasting Light', icon: 'lyre', text: 'The skill is 40% stronger and lasts 40% longer, and +10% hp.', stats: { hp: 0.1 }, tal: { pow: 0.4, dur: 0.4 } },
-        { name: 'Miracle', icon: 'circlet', text: 'Once a fight, below a third of health, the hero is healed 50% of max hp; and every 4s the allies beside it heal 6%.', abilities: [ab(id('miracle'), 'Miracle', 'low', 'heal', { v: 0.5 }), ab(id('miracle2'), 'Miracle', 'tick', 'aura', { n: 4, v: 0.06 })] },
+        { name: 'Everlasting Light', icon: 'lyre', text: 'The skill is {pow} stronger and lasts 40% longer, and +10% hp.', stats: { hp: 0.1 }, tal: { pow: 0.4, dur: 0.4 } },
+        { name: 'Miracle', icon: 'circlet', text: 'Once a fight, below 35% health, the hero is healed 50% of max hp; and every 4s the adjacent allies heal 6%.', abilities: [ab(id('miracle'), 'Miracle', 'low', 'heal', { v: 0.5 }), ab(id('miracle2'), 'Miracle', 'tick', 'aura', { n: 4, v: 0.06 })] },
       ];
       break;
     case 'support':
@@ -246,7 +247,7 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
         { name: 'Rousing Aura', icon: 'charm', text: 'Every 12s, allies within 3 tiles hit a quarter harder for 4s.', abilities: [ab(id('rouse'), 'Rousing Aura', 'tick', 'rally', { n: 12, w: 4, show: true })] },
       ];
       row6 = [
-        { name: 'Second Wind', icon: 'elixir', text: 'Every 8s the skill meter gains 30 charge.', abilities: [ab(id('wind'), 'Second Wind', 'tick', 'charge', { n: 8, v: 30 })] },
+        { name: 'Second Wind', icon: 'elixir', text: 'Every 8s the hero gets back 15% of the pool.', abilities: [ab(id('wind'), 'Second Wind', 'tick', 'charge', { n: 8, v: 30 })] },
         { name: 'Quickening', icon: 'boots', text: 'Every 9s the hero is hasted for 3s.', abilities: [ab(id('quicken'), 'Quickening', 'tick', 'haste', { n: 9, w: 3, show: true })] },
       ];
       row7 = [
@@ -260,7 +261,7 @@ export function deepNodes(kind: string, second: readonly TalentNode[], index: nu
     if (!('plain' in kit && kit.plain) || !p.tal?.extra) return p;
     const { extra: _extra, ...rest } = p.tal;
     void _extra;
-    return { ...p, tal: { ...rest, pow: (rest.pow ?? 0) + 0.15 }, text: p.text.replace(/makes one more of what it makes and is (\d+)% stronger/, (_m, n: string) => `is ${Number(n) + 15}% stronger`) };
+    return { ...p, tal: { ...rest, pow: (rest.pow ?? 0) + 0.15 }, text: p.text.replace('makes one more of what it makes and is {pow} stronger', 'is {pow} stronger') };
   };
   const rows: [Pick, Pick][] = [row4, row5, row6, row7].map(([a, b]) => [unextra(a), unextra(b)]);
   const out: TalentNode[] = [];

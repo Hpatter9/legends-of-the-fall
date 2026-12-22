@@ -38,8 +38,9 @@ export const GLYPH_WORDS: Readonly<Record<SweepIcon, string>> = Object.fromEntri
 export type IconRun = { text: string } | { icon: SweepIcon };
 
 /** The currencies a sum is written in, and the picture each takes: "+53 gold" is the coin and "+53". */
-export const MONEY_ICONS: Readonly<Record<string, SweepIcon>> = { gold: 'coin', crown: 'crown', crowns: 'crown', stone: 'stone', stones: 'stone', shard: 'shard', shards: 'shard', XP: 'xp' };
-const MONEY = /([+\-−]?\d[\d,]*) (gold|crowns?|stones?|shards?|XP)\b/g;
+// (OWNER-LIST D: the draw currency is ravens in the game's words (`ravenWords.ts`); its picture's file keeps the old name, `stone`.)
+export const MONEY_ICONS: Readonly<Record<string, SweepIcon>> = { gold: 'coin', crown: 'crown', crowns: 'crown', stone: 'stone', stones: 'stone', raven: 'stone', ravens: 'stone', shard: 'shard', shards: 'shard', XP: 'xp' };
+const MONEY = /([+\-−]?\d[\d,]*) (gold|crowns?|stones?|ravens?|shards?|XP)\b/g;
 
 /** A line of words cut into its words and its glyphs' pictures, in order ("★★☆ · 3/5" is star, star, star-empty, " · 3/5"). `◆` is a
  *  glyph too when `gem` names the picture it stands for here (an awakening, a stone). Variation selectors after a glyph are dropped.

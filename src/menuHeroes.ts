@@ -72,16 +72,16 @@ function legacyBlock(box: HTMLElement, meta: Meta, kind: string, redraw: () => v
     wrap.append(el('p', 'legacyLine', 'In the Mentors’ Lodge, mentoring. Recall them from the Lodge\'s card in the castle.'));
   } else if (levelOfKind(meta, kind) >= LEGACY.RETIRE_LEVEL) {
     const perk = PERKS[kind];
-    wrap.append(detailHeading('Retire to the Hall', `${calling === 'arcane' ? 'An' : 'A'} ${calling} mentor for ${apprenticeCount(calling)} ${calling} heroes`));
+    wrap.append(detailHeading('Retire to the Lodge', `${calling === 'arcane' ? 'An' : 'A'} ${calling} mentor for ${apprenticeCount(calling)} ${calling} ${apprenticeCount(calling) === 1 ? 'hero' : 'heroes'}`));
     if (perk) wrap.append(el('p', 'legacyLine', `${perk.name}: ${perkLine(perk, perk.steps[0])} (more at levels 80 and 100); apprentices below half this hero's level earn +50% XP.`));
     const why = whyNotRetire(meta, kind, Date.now());
-    const btn = el('button', 'dossierSkillsLink', why ?? 'Retire to the Hall  ›');
+    const btn = el('button', 'dossierSkillsLink', why ?? 'Retire to the Lodge  ›');
     btn.type = 'button';
     btn.disabled = !!why;
     btn.addEventListener('click', () => {
       if (btn.dataset.sure !== '1') {
         btn.dataset.sure = '1';
-        btn.textContent = 'Retire? They leave the party; their gear goes to the stash. Tap again';
+        btn.textContent = 'Retire? They leave the party. Tap again';
         return;
       }
       if (retire(meta, kind, Date.now())) {

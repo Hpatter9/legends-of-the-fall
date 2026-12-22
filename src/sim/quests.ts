@@ -1,4 +1,4 @@
-import { spellsOpen } from './castle';
+import { spellbookOpen } from './spellSlots';
 import { winKing } from './kingsOwned';
 import { welcomeMythic } from './mythicProgression';
 // Quests (batch 1 of the quests and Eidolons design, `docs/notes/quests-summons-design.md`, and batch 1b: repeats, drops, the hundred
@@ -37,7 +37,8 @@ import type { Meta } from './meta';
 import { matchOf } from './armyWeakness';
 import { roadOpen } from './road';
 import { Rng, hashSeed, mixSeed } from './rng';
-import { isBossRun, partyFalls, tierOfRun, waveArmyOf } from './run';
+import { isBossRun, partyFalls, tierOfRun, waveArmyOf, type Run } from './run';
+import { CLEAR_LOG_MAX, type WaveFacts } from './clearLog';
 import { traitsOf } from './traits';
 import { UNITS } from './units';
 import { grantOres } from './awakenMats';
@@ -92,6 +93,10 @@ export interface QuestActive {
   /** QUESTS-3: the run a one-run quest is counting in, and the last day a streak counted (yyyymmdd). */
   runId?: number;
   streakDay?: number;
+  /** FIX-RULES: a streak whose goal asks an amount a day ("fell 80 foes in the daily, 3 days running"): the day being counted (yyyymmdd)
+   *  and how much of the amount it has so far. The day joins the streak only when the amount is met. */
+  dayOn?: number;
+  dayGot?: number;
   /** QUESTS-3 (Q4): taken since the retune (the quest's present goal); a quest taken before has none and keeps its old goal (`defFor`). */
   v?: 1;
   /** QUEST-BOARD: its paper is up on the board but not yet opened and read; until it is, nothing counts towards it. (A quest under way
@@ -123,6 +128,10 @@ export interface QuestState {
   /** QUEST-DAILY: the date the board was last restocked (`restockBoard` in `questBoard.ts`: its empty places filled from the pool, once a
    *  day). A save from before has none: it restocks on its first opening, and is stamped then. */
   stocked?: number;
+  /** QUEST-WAIT: when each of the board's places was emptied by a claim (the device's clock, ms; null: not waiting), by place. The place
+   *  takes the pool's next paper once `QUEST_WAIT_MS` has passed (`restockBoard`), or at the day's turn, whichever comes first. A save
+   *  from before has none: its empty places refill at the next opening. */
+  emptied?: (number | null)[];
   /** How many times each repeatable has been handed in (batch 1b; none before). */
   times?: Record<string, number>;
   /** The date each repeatable was last handed in or dropped: its cooldown runs from it. */
@@ -190,7 +199,8 @@ export function needMet(m: Meta, n: Need): boolean {
     case 'spell':
       return !!m.spellbook?.owned.includes(n.id as never);
     case 'spellbook':
-      return spellsOpen(m);
+      // (FIX-RULES: the Mage Tower opens the spells now, not the Chapel)
+      return spellbookOpen(m);
     case 'bestiary':
       return gotOf(m, 'bestiary') >= Math.ceil(totalOf('bestiary') * n.share);
     case 'bound':
@@ -264,6 +274,8 @@ const resetCounts = (a: QuestActive): void => {
   delete a.more;
   delete a.runId;
   delete a.streakDay;
+  delete a.dayOn;
+  delete a.dayGot;
 };
 /** Whether objective `i` of a quest taken is done. */
 export const objectiveDone = (a: QuestActive, q: QuestDef, i: number): boolean => countOf(a, i) >= needOf(q, i);
@@ -492,15 +504,21 @@ export function payReward(m: Meta, r: Reward, id: string, times = 0, stones = tr
 }
 
 /** Hand in (claim) a done quest: its reward is paid, its paper torn from the board and it moves to the done list (a repeatable's count
- *  goes up, and its cooldown starts on `date`). False (nothing changes) when it is not up, not read or not done. */
-export function handIn(m: Meta, id: string, date?: number): boolean {
+ *  goes up, and its cooldown starts on `date`). False (nothing changes) when it is not up, not read or not done. QUEST-WAIT: `now` (the
+ *  device's clock, ms, passed in by the page) is when its place was emptied: the place's wait runs from it. */
+export function handIn(m: Meta, id: string, date?: number, now?: number): boolean {
   const s = m.quests;
   const a = s?.active.find((x) => x.id === id);
   const q = questById(id);
   if (!s || !a || !q || a.unread || !isDone(a)) return false;
-  // (QUEST-BOARD: its paper is torn down; its place stays empty until the board is opened again)
+  // (QUEST-BOARD: its paper is torn down; QUEST-WAIT: its place stays empty until its wait is over, or the day turns)
   const b = boardOf(s);
-  if (b.includes(id)) b[b.indexOf(id)] = null;
+  if (b.includes(id)) {
+    const at = b.indexOf(id);
+    b[at] = null;
+    const e = (s.emptied = Array.from({ length: BOARD_SLOTS }, (_, i) => s.emptied?.[i] ?? null));
+    e[at] = now ?? null;
+  }
   s.active = s.active.filter((x) => x !== a);
   const times = timesDone(m, id);
   s.done = s.done.filter((x) => x !== id);
@@ -516,8 +534,8 @@ export function handIn(m: Meta, id: string, date?: number): boolean {
 }
 
 /** Whether anything waits on the quest board (the Battle tab's gold "!", the war table's bundle): a paper not yet read, or one stamped
- *  Complete to claim. QUEST-DAILY: never an empty place, which fills only at the day's restock; the page restocks as the day turns
- *  (`restockBoard`), so a paper it pins is up, unread, before anything glows for it. */
+ *  Complete to claim. QUEST-DAILY: never an empty place, which fills only as its wait ends or the day turns (QUEST-WAIT); the page restocks
+ *  as the home screen is drawn (`restockBoard`), so a paper it pins is up, unread, before anything glows for it. */
 export function questsWaiting(m: Meta): boolean {
   const s = m.quests;
   if (!s) return false;
@@ -590,6 +608,9 @@ export interface QuestFight {
   /** QUESTS-3: the fielded heroes' levels, and the save's highest-level hero (for a level cap and for benching the best). */
   levels?: Readonly<Record<string, number>>;
   best?: string;
+  /** FIX-RULES: the run's waves so far, this one among them (`logWave`): a clear asked for a certain way is held to every one. None for
+   *  a run with no record (one saved before the record was kept): its clear is judged by this fight alone, as it was. */
+  log?: readonly WaveFacts[];
 }
 
 /** The foes of a family (by their look's sheet: every skeleton's sheet is a skeleton's). */
@@ -694,6 +715,81 @@ export function bestHero(m: Meta): string | undefined {
   return best;
 }
 
+/* ------------------------------------------------------------------ the whole clear (FIX-RULES) */
+
+/**
+ * Write a settled fight into its run's record of waves (`Run.clearLog`, `clearLog.ts`) and hand the fight back with the record on it.
+ * Army runs and the Long Road only (the modes a clear goal counts). The record begins at the run's first wave and not otherwise: a run
+ * under way from before it was kept gets none, and its clear is judged by its last wave as it always was. A wave noted twice is kept
+ * once (and a hero's fall in either telling stands).
+ */
+export function logWave(run: Run, f: QuestFight): QuestFight {
+  if (f.mode !== 'army' && f.mode !== 'road') return f;
+  const stage = f.stage ?? 0;
+  if (!run.clearLog) {
+    if (stage !== 1) return f;
+    run.clearLog = [];
+  }
+  const log = run.clearLog;
+  const levels = f.heroes.map((k) => f.levels?.[k] ?? 1);
+  const e: WaveFacts = {
+    s: stage,
+    h: [...f.heroes],
+    fl: f.flawless,
+    ...(f.spells?.length ? { sp: [...new Set(f.spells)] } : {}),
+    ...(f.ults?.length ? { ul: f.ults.length } : {}),
+    ...(levels.length ? { lv: Math.max(...levels) } : {}),
+    ...(f.best && f.heroes.includes(f.best) ? { bi: true as const } : {}),
+    ...(f.weak ? { wk: f.weak } : {}),
+  };
+  const last = log[log.length - 1];
+  if (last && last.s === stage) log[log.length - 1] = { ...e, fl: e.fl && last.fl };
+  else if (log.length < CLEAR_LOG_MAX) log.push(e);
+  return { ...f, log };
+}
+
+/** The riders a clear is held to in every one of its waves (the others are of one fight: its time, its boss, its wave, a hero left low;
+ *  and `noHeart` and `noHires` are the run's own counts already). */
+const pickWhole = (c: Cond): Cond => ({
+  ...(c.flawless ? { flawless: true } : {}),
+  ...(c.most !== undefined ? { most: c.most } : {}),
+  ...(c.exactly !== undefined ? { exactly: c.exactly } : {}),
+  ...(c.noSpells ? { noSpells: true } : {}),
+  ...(c.spellsOnly ? { spellsOnly: c.spellsOnly } : {}),
+  ...(c.noUlts ? { noUlts: true } : {}),
+  ...(c.with ? { with: c.with } : {}),
+  ...(c.all ? { all: c.all } : {}),
+  ...(c.only ? { only: c.only } : {}),
+  ...(c.without ? { without: c.without } : {}),
+  ...(c.levelCap !== undefined ? { levelCap: c.levelCap } : {}),
+  ...(c.benchBest ? { benchBest: true } : {}),
+  ...(c.weak !== undefined ? { weak: c.weak } : {}),
+});
+
+/** A wave of the record as a fight the riders can read. */
+const waveFight = (e: WaveFacts): QuestFight => ({
+  won: true,
+  waves: 1,
+  boss: false,
+  heroes: e.h,
+  flawless: e.fl,
+  kills: [],
+  dailyCleared: false,
+  spells: e.sp ?? [],
+  ults: Array.from({ length: e.ul ?? 0 }, () => ''),
+  levels: Object.fromEntries(e.h.map((k) => [k, e.lv ?? 1])),
+  // (the best hero fought in it, or a name no hero has: it sat out)
+  best: e.bi ? e.h[0] : '-',
+  weak: e.wk ?? 0,
+});
+
+/** Whether every wave of the run met a clear's riders (true for a run with no record: its last wave is all that can be asked). */
+export function wholeMet(c: Cond, f: QuestFight): boolean {
+  if (!f.log?.length) return true;
+  const whole = pickWhole(c);
+  return f.log.every((e) => condMet(whole, waveFight(e)));
+}
+
 /** Whether a fight meets a goal's riders. */
 export function condMet(c: Cond, f: QuestFight): boolean {
   const h = f.heroes;
@@ -741,7 +837,8 @@ export function goalGain(g: Goal, f: QuestFight): number {
     case 'clearDaily':
       return f.dailyCleared ? 1 : 0;
     case 'clearArmy':
-      return f.won && f.cleared && f.mode === 'army' && condMet(g, f) ? 1 : 0;
+      // (FIX-RULES: the clear's riders are asked of every wave of it, `wholeMet`)
+      return f.won && f.cleared && f.mode === 'army' && condMet(g, f) && wholeMet(g, f) ? 1 : 0;
     case 'tally':
       return condMet(g, f) ? Math.round(tallyOf(f, g.stat, g.by)) : 0;
     case 'ults':
@@ -755,7 +852,7 @@ export function goalGain(g: Goal, f: QuestFight): number {
     case 'mvp':
       return f.won && f.mvp && fits(g.by, f.mvp) && condMet(g, f) ? 1 : 0;
     case 'roadStretch':
-      return f.won && f.cleared && f.mode === 'road' && condMet(g, f) ? 1 : 0;
+      return f.won && f.cleared && f.mode === 'road' && condMet(g, f) && wholeMet(g, f) ? 1 : 0;
     case 'battle':
       return f.won && f.battle === g.battle ? 1 : 0;
   }
@@ -787,6 +884,17 @@ export function noteQuests(m: Meta, f: QuestFight, date: number = m.quests?.day 
       if (i === 0 && q.streak) {
         // (a streak: one count a day; the days in a row are the progress)
         if (a.streakDay === date) return;
+        // (FIX-RULES: a goal that asks an amount a day counts the day only once the amount is met; what the day has so far is kept)
+        if (g.n > 1) {
+          const got = (a.dayOn === date ? a.dayGot ?? 0 : 0) + add;
+          if (got < g.n) {
+            a.dayOn = date;
+            a.dayGot = got;
+            return;
+          }
+        }
+        delete a.dayOn;
+        delete a.dayGot;
         const next = a.streakDay && date && dayNumber(date) - dayNumber(a.streakDay) === 1 ? countOf(a, 0) + 1 : 1;
         a.streakDay = date;
         setCount(a, 0, Math.min(need, next));
@@ -881,6 +989,11 @@ export function readQuests(raw: unknown): QuestState | undefined {
     }
     if (d.oneRun && typeof a.runId === 'number' && Number.isFinite(a.runId)) got.runId = a.runId;
     if (d.streak && isDate(a.streakDay)) got.streakDay = a.streakDay;
+    // (FIX-RULES: a streak's day under way, and how much of its amount it has)
+    if (d.streak && isDate(a.dayOn) && typeof a.dayGot === 'number' && Number.isFinite(a.dayGot) && a.dayGot > 0) {
+      got.dayOn = a.dayOn;
+      got.dayGot = Math.floor(a.dayGot);
+    }
     if (!old && a.unread === true) got.unread = true;
     s.active.push(got);
   }
@@ -899,6 +1012,15 @@ export function readQuests(raw: unknown): QuestState | undefined {
   if (isDate(r.day)) s.day = r.day;
   // (QUEST-DAILY: the day the board was last restocked, kept; missing in a save from before, which restocks on its first opening)
   if (isDate(r.stocked)) s.stocked = r.stocked;
+  // (QUEST-WAIT: when each empty place was emptied, kept; a place with a paper up, or a time that is not one, has none)
+  if (Array.isArray(r.emptied)) {
+    const saved: unknown[] = r.emptied;
+    const e = boardOf(s).map((id, at) => {
+      const t = saved[at];
+      return id === null && typeof t === 'number' && Number.isFinite(t) && t > 0 ? t : null;
+    });
+    if (e.some((t) => t !== null)) s.emptied = e;
+  }
   const times = readCounts(r.times, (v) => Number.isInteger(v) && v > 0 && v < 1e6);
   if (times) s.times = times;
   const last = readCounts(r.last, isDate);

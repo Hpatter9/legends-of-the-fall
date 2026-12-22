@@ -31,7 +31,7 @@ import { endOfRun, noteWar, turnLines } from './council';
 import type { NemesisTally } from './nemesisLog';
 import { noteCombos } from './combos';
 import { dailyTheme, themeGoalText, themePool } from './dailyThemes';
-import { noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
+import { logWave, noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
 import { noteBattleWon } from './questRun';
 import { payTrialShards } from './mythicEcho';
 import { noteChains } from './eidolonChains';
@@ -227,7 +227,8 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   const informed = run.over && run.mode?.kind === 'army' ? endInformant(m, run.mode.army, run.seed) : undefined;
   if (informed && fight.war) fight.war.council = [...(fight.war.council ?? []), informed];
   // (HALL-OF-HEROES: an army run has ended: its heroes' rest starts again, the others have sat out one more, `hall.ts`)
-  if (run.over && run.mode?.kind === 'army') noteRest(m, run.roster.filter((h) => !h.guest).map((h) => h.kind));
+  // (FIX-PAID: once a run, `Run.restNoted`: this is also called to check the run in hand, a finished one included)
+  if (run.over && run.mode?.kind === 'army') noteRest(m, run.roster.filter((h) => !h.guest).map((h) => h.kind), run);
   if (fight.day !== undefined && run.over) {
     const turn = endOfRun(m, run, fight.day);
     if (turn?.length && fight.war) fight.war.council = [...(fight.war.council ?? []), ...turnLines(turn)];
@@ -237,7 +238,8 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   const ctx = { battle: fight.battle, won: fight.won, stage: fight.stage, stars: fight.stars, run, meta: m };
   // (the quests taken count the fight too, from the same facts and the page's tallies: `quests.ts`; the page sees a quest done by
   // `readyQuests`; a boss won may turn up spoils on the quest board)
-  const qf = questFightOf(ctx, { stats: fight.stats, ults: fight.ults });
+  // (FIX-RULES: and the wave is written into the run's record, so a clear asked for a certain way is held to every wave of it)
+  const qf = logWave(run, questFightOf(ctx, { stats: fight.stats, ults: fight.ults }));
   // (a replay of a quest battle already won is practice: it counts for nothing)
   if (!(run.mode?.kind === 'quest' && run.mode.practice)) {
     noteQuests(m, qf);
@@ -250,6 +252,16 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   if (fight.won && fight.battle) noteBattleWon(m, run);
   if (fight.battle) offerAfterFight(m, qf, run.seed, fight.stage);
   return checkAchievements(ctx);
+}
+
+/**
+ * FIX-PAID: look at the run in hand for an achievement earned outside a fight (a raven sent can earn one), and change nothing else. The
+ * page used to hand the run to `settleRun` as a lost fight for this, after every raven: that wrote a lost, empty wave into the run's
+ * record (`logWave`: a raven sent between two waves spoilt a clear asked for with no hero falling), counted a finished run's end again
+ * for the heroes' rest and the Informant, and showed the quests a fight that was never fought.
+ */
+export function checkRun(m: Meta, run: Run): Achievement[] {
+  return checkAchievements({ won: false, stage: run.stage, stars: 0, run, meta: m });
 }
 
 /** The daily's standing for a date, in words: "not tried", "wave 4/10" (a run going), "fell at 6/10" or "cleared ✓". */

@@ -109,7 +109,7 @@ test('a tap finds the waystone, boss or army under the finger, a finger’s size
 test('the line under the map says what a mark is: a lit waystone where it starts from and its gold, one ahead what it pays', () => {
   assert.match(markLine(null, 0, 0), /Reach a waystone/);
   assert.match(markLine(null, 2, 27), /Tap a lit waystone/);
-  assert.equal(markLine({ kind: 'waystone', n: 1 }, 2, 27), 'Waystone 1 · start from stage 11 with 655 gold');
+  assert.equal(markLine({ kind: 'waystone', n: 1 }, 2, 27), 'Waystone 1 · lit · start from stage 11');
   assert.match(markLine({ kind: 'waystone', n: 3 }, 2, 27), /^Waystone 3 · stage 30 · .*last boss · pays 12 ravens/);
   assert.match(markLine({ kind: 'boss', stage: 15 }, 2, 27), /^Stage 15 · .*mid-boss · beaten$/);
   assert.match(markLine({ kind: 'boss', stage: 35 }, 2, 27), /mid-boss$/);

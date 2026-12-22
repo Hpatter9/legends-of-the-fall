@@ -35,6 +35,9 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--s0); }
+  /* TEXT-SCALE: a browser's own text scaling (Android's font size, an iPhone turned on its side) swells some blocks of words and not others; the
+     cards are laid out to the pixel, so the words keep the size they were drawn at (the app does the same: MainActivity's text zoom) */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
   /* the game is a phone-width column: on a wide desktop window it stays centred with the dark backdrop either side
      (the transform makes the column the box that the fixed layers fill) */
@@ -898,7 +901,7 @@
     <div id="nearRow" hidden></div>
     <details id="collectionPanel"><summary>Hero collection</summary><div id="collection"></div></details>
   </div>
-  <footer class="gachaActions"><button id="gachaClose" class="primary">Back to the Rookery</button><div class="pulls"><button id="pull1"></button><button id="pull10" class="primary"></button></div></footer>
+  <footer class="gachaActions"><button id="gachaClose" class="primary">‹ Back</button><div class="pulls"><button id="pull1"></button><button id="pull10" class="primary"></button></div></footer>
 </div>
 <div id="home" hidden>
   <div id="hmTop">

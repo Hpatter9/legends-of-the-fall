@@ -16,12 +16,15 @@ import { saveMeta, type Meta } from './sim/meta';
 import { tierOf } from './sim/tiers';
 import { play } from './render/sound';
 import { ICONS, icon } from './menuArt';
+import { ravenWord } from './ravenWords';
 import { sweepUrl, type SweepIcon } from './sweepIconRules';
 
 import { openScreen } from './screens';
 import { iconEl } from './sweepIcons';
 import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
+import { midArmy } from './sim/armies';
+import { count } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -49,7 +52,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
   const army = armyById(c.army);
   const kind: ChestKind = c.daily !== undefined ? 'daily' : chestKind(c.at);
   const b = el('button', `csChest ${kind}`);
-  b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from the ${army?.name ?? 'army'}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
+  b.setAttribute('aria-label', `${CHEST_NAME[kind]}${c.daily !== undefined ? '' : ` from ${midArmy(army?.name ?? 'army')}`}${c.first ? ` (first ${tierOf(c.tier).name} clear)` : ''}${m.stash.length > 1 ? `, ${m.stash.length} chests waiting` : ''}: tap to open`);
   b.append(chestPicture(kind, 1).root, iconEl('small', 'countMark', c.daily !== undefined ? 'Daily' : c.first ? `${tierOf(c.tier).name}` : `${c.at}★`));
   b.addEventListener('click', () => {
     const loot = openChest(m, i);
@@ -64,7 +67,7 @@ export function drawChestStash(host: HTMLElement, m: Meta, onChange: () => void)
   if (m.stash.length > 1) {
     const all = el('button', 'csAll', 'Open all');
     all.type = 'button';
-    all.setAttribute('aria-label', `Open all ${m.stash.length} chests`);
+    all.setAttribute('aria-label', `Open all ${count(m.stash.length, 'chest')}`);
     all.addEventListener('click', () => {
       const loots = openAll(m);
       if (!loots.length) return;
@@ -136,7 +139,7 @@ function lootIcon(it: LootItem): HTMLElement {
   if (it.type === 'spell' && it.spell) return spellIcon(it.spell);
   if (it.type === 'book' && it.book && bookById(it.book)) return bookIcon(bookById(it.book)!, 48);
   // (KEPT-RELICS: a bundle of relic shards: the relic's own icon at the rank they took it to)
-  if (it.type === 'relic' && it.relic) return relicIcon(it.relic, it.rank ?? 0, { px: 48 });
+  if (it.type === 'relic' && it.relic) return relicIcon(it.relic, it.rank ?? 0, { px: 36, room: true }) /* (FIX-UI: its frame inside its row: it hid the count beside it) */;
   return el('span', 'lootIco');
 }
 
@@ -229,9 +232,9 @@ export function showChestSummary(loots: readonly Loot[], then: () => void): void
   const kind = loots.reduce<ChestKind>((k, l) => (KIND_ORDER.indexOf(l.kind) > KIND_ORDER.indexOf(k) ? l.kind : k), 'bronze');
   const root = el('div', `chestShow chestAll ${kind}`);
   root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', `${sum.chests} chests opened`);
+  root.setAttribute('aria-label', `${count(sum.chests, 'chest')} opened`);
   root.append(raysCanvas(kind), el('div', 'chestGlow'));
-  const title = el('div', 'chestTitle', `${sum.chests} chests opened`);
+  const title = el('div', 'chestTitle', `${count(sum.chests, 'chest')} opened`);
   const stage = el('div', 'chestStage');
   const pic = chestPicture(kind, 3);
   pic.root.classList.add('shaking');
@@ -244,7 +247,8 @@ export function showChestSummary(loots: readonly Loot[], then: () => void): void
     tiles.append(t);
   };
   tile(ICONS.crowns, sum.crowns, 'crowns');
-  tile(ICONS.stones, sum.stones, sum.stones === 1 ? 'stone' : 'stones');
+  // (OWNER-LIST D: the Rookery's own word; this tile said "stones" long after the currency became ravens)
+  tile(ICONS.stones, sum.stones, ravenWord(sum.stones));
   for (const size of TOME_SIZES) if (sum.tomes[size]) tile(TOME_ICON[size], sum.tomes[size]!, `${size} tome${sum.tomes[size] === 1 ? '' : 's'}`);
   for (const d of sum.ores) tile(ORE_ICON[d.trait], d.n, ORES[d.trait].name);
   const found = [sum.spells.length ? `Spells learnt: ${sum.spells.length}` : '', sum.books.length ? `Books found: ${sum.books.length}` : '', sum.relics.length ? `Relic shards: ${sum.relics.length} bundle${sum.relics.length === 1 ? '' : 's'}` : ''].filter(Boolean);

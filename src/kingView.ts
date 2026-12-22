@@ -12,12 +12,13 @@ import { spellIconHtml } from './spellIcons';
 import { rulerOf, type RulerId } from './rulerRules';
 import { RULER_HEADS } from './rulerHeads';
 import { showKingMoment } from './kingMoment';
+import { twoTap } from './twoTap';
 import { learnMoment } from './kingMomentRules';
 import type { Meta } from './sim/meta';
-import { kingProgress } from './sim/king';
+import { kingLevel, kingProgress } from './sim/king';
 import {
-  enhance, enhanceBlock, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
-  kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot,
+  enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
+  kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot, FREE_RESPEC_BELOW, RESET_TIMES, RESPEC_CROWNS,
 } from './sim/kingTree';
 import { schoolOf } from './sim/schools';
 import { TOWER_ROW } from './sim/spellSources';
@@ -28,6 +29,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
 import { panHints } from './treePanRules';
+import { count } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -161,7 +163,14 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     b.dataset.spell = id;
     b.innerHTML = `${spellIconHtml(id)}`;
     const label = el('small', 'kgNodeName', SPELLS[id].name);
-    const pips = el('span', 'kgPips', node ? `${node.r}/${TREE_RANK_MAX}${node.e ? ' ◆' : ''}` : place < 2 ? '' : `Lv ${KING_ROW[place]} · ⌂${TOWER_ROW[place]}`);
+    const pips = el('span', 'kgPips', node ? `${node.r}/${TREE_RANK_MAX}${node.e ? ' ◆' : ''}` : place < 2 ? '' : `Lv ${KING_ROW[place]} · `);
+    if (!node && place >= 2) {
+      // (FIX-UI: the Mage Tower's own picture and its level, where a text glyph of a house stood in for it)
+      const tower = el('img', 'kgTower');
+      tower.src = 'ui/castle/mageTower.webp';
+      tower.alt = 'Mage Tower level';
+      pips.append(tower, String(TOWER_ROW[place]));
+    }
     // (KING-FIRST art: the painted ring round the spell, by its state)
     b.append(nodeFrame('spell', node ? (node.r >= TREE_RANK_MAX ? 'maxed' : 'learnt') : can ? 'open' : 'locked'), pips, label);
     b.setAttribute('aria-label', `${SPELLS[id].name}${node ? `, rank ${node.r}${node.e ? ', enhanced' : ''}` : ', not learnt'}`);
@@ -233,6 +242,12 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     tree.scrollLeft = scroll;
   }
 
+  /** FIX-PAID: a point back's button, with what it costs (nothing below the level where a respec stops being free). */
+  const backWord = (m: Meta): string => {
+    const cost = refundCost(m);
+    return cost ? `Point back · ${count(cost, 'crown')}` : 'Point back';
+  };
+
   function button(label: string, why: string | null, fn: () => boolean, primary = false): HTMLButtonElement {
     const b = el('button', `kgAct${primary ? ' kgMain' : ''}`, label);
     b.disabled = !!why;
@@ -285,14 +300,15 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       well.append(el('h3', 'kgWellTitle', `${p.name} · ${r}/${PASSIVE_RANKS}`));
       well.append(el('p', 'kgWellText', `Passive: ${passiveWords(p)}.${p.need ? ` Opens at ${p.need} points spent.` : ''}`));
       acts.append(button('Raise · 1 point', passiveBlock(m, s.id, pid), () => passiveUp(host.meta(), s.id, pid), true));
-      if (r) acts.append(button('Point back', m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { passive: pid })));
+      // (FIX-PAID: the button says what the point back costs, as a spell's does; it took the crowns unsaid)
+      if (r) acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { passive: pid })));
     } else {
       const kid = picked.key;
       const k = KEYS[s.id]!.find((x) => x.id === kid)!;
       const taken = treeOf(m, s.id).key === kid;
       well.append(el('h3', 'kgWellTitle', `Key Passive · ${k.name}`));
-      well.append(el('p', 'kgWellText', `${k.text}. One of two; opens at 24 points spent.`));
-      if (taken) acts.append(button('Point back', m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { key: true })));
+      well.append(el('p', 'kgWellText', `${k.text}. One of two; opens at ${KEY_NEED} points spent.`));
+      if (taken) acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { key: true })));
       else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => takeKey(host.meta(), s.id, kid), true));
     }
     well.append(acts);
@@ -360,8 +376,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       const t = treeOf(m, s.id);
       if (t.slots.includes(id)) acts.append(button('Take out', null, () => unslot(host.meta(), s.id, id)));
       else acts.append(button('Put in a slot', t.slots.length >= KING_SLOTS ? 'Tap a slot above to swap it' : null, () => slotSpell(host.meta(), s.id, id, t.slots.length)));
-      const cost = refundCost(m);
-      acts.append(button(cost ? `Point back · ${cost} crowns` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
+      acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
     }
     body.append(acts);
     // (KING-FIRST 9: the spell's three passives side by side, one chosen; each opened by the king's level and the spell's casts)
@@ -388,9 +403,13 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     foot.replaceChildren();
     const spent = pointsSpent(treeOf(m, s.id), s.id);
     const cost = respecCost(m, host.week());
-    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${cost} crowns` : 'Respec · free');
+    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${count(cost, 'crown')}` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
-    b.addEventListener('click', () => act(() => respec(host.meta(), s.id, host.week())));
+    // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
+    const level = kingLevel(m);
+    const later = level >= FREE_RESPEC_BELOW ? RESET_TIMES * RESPEC_CROWNS * level : 0;
+    const ask = cost ? `Take back all points for ${count(cost, 'crown')}?` : later ? `Take back all points? The next costs ${count(later, 'crown')}` : 'Take back all points? Tap again';
+    twoTap(b, ask, () => act(() => respec(host.meta(), s.id, host.week())));
     foot.append(el('span', 'kgSpent', `${spent} point${spent === 1 ? '' : 's'} spent`), b);
   }
 

@@ -17,7 +17,7 @@ import { fxBlow, fxStruck, fxTick, hidden } from './equipFx';
 import { heroUltimates } from './ultimates';
 import { comingKits, joinedKits } from './kits/coming';
 import { traitsOf } from './traits';
-import { triggerDuoComboOnUlt } from './duoCombos';
+import { duoCrit, triggerDuoComboOnUlt } from './duoCombos';
 import { addRes, castHero, CHARGE_TO_POOL, heroKitOf, poolOf, poolOnDealt, poolOnTaken, resMax, tickPool, ultOnDamage } from './heroKits';
 import { kitStrike, kitTick } from './kits/effects';
 import { raiseAura } from './toolkit/auras';
@@ -1396,7 +1396,7 @@ export const KITS: Record<string, Kit> = {
   },
   wizard: {
     skill: { name: 'Fireball', key: 'Meteor', text: 'A ball of fire flies to the thickest 3x3 and bursts, leaving it burning', need: CHARGE_MAX, dealt: 9, taken: 4, perSec: 2, castMs: 800, anim: 'attack', cast: meteor },
-    passive: { name: 'Cinders', text: 'Its blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
+    passive: { name: 'Cinders', text: 'His blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
   },
   ninjaMonk: {
     skill: { name: 'Flurry of Blows', key: 'Thousand Fists', text: 'Three quick strikes on one foe, who is stunned for 1.5s', need: CHARGE_MAX, dealt: 8, taken: 3, perSec: 2, castMs: 700, anim: 'attack2', cast: flurry },
@@ -1430,7 +1430,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Mountain Breath', text: 'Heals 2% of his health each second', regen: 0.02 },
   },
   paladin: {
-    skill: { name: 'Divine Smite', key: 'Holy Challenge', text: 'A radiant blow on the foe before him (half as hard again on the undead and fiends); the foes within 3 must attack him for 3s, and the allies beside him are healed', need: CHARGE_MAX, dealt: 4, taken: 7, perSec: 2, castMs: 600, anim: 'attack', cast: divineSmite },
+    skill: { name: 'Divine Smite', key: 'Holy Challenge', text: 'A radiant blow on the foe before him (half as hard again on the undead and fiends); the foes within 3 must attack him for 3s, and the allies within 2 of him are healed', need: CHARGE_MAX, dealt: 4, taken: 7, perSec: 2, castMs: 600, anim: 'attack', cast: divineSmite },
     passive: { name: 'Blessed Bulwark', text: 'Blows from the front lose a fifth, and he heals for 60% of what he blocks', block: 0.2, blockHeal: 0.6 },
   },
   cleric: {
@@ -1450,8 +1450,8 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Long Shot', text: 'Arrows deal 15% more to foes 4 or more tiles away', far: 0.15 }, // (the joint rebalance: 35% to 15%, the Ranger trimmed by his kit at level 10, docs/notes/joint-rebalance.md)
   },
   warlock: {
-    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and he drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
-    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage his blows deal', leech: 0.2 },
+    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and she drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
+    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage her blows deal', leech: 0.2 },
   },
   illusionist: {
     skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys that draw the foes nearby for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },
@@ -1486,11 +1486,11 @@ export const KITS: Record<string, Kit> = {
   },
   wolfBard: {
     skill: { name: 'Vicious Mockery', key: 'Dirge', text: 'His mocking verse hurts every foe within 4 tiles a little, slows them for 4s and weakens them', need: CHARGE_MAX, dealt: 5, taken: 5, perSec: 3, castMs: 700, anim: 'attack2', cast: dirge },
-    passive: { name: 'Catchy Tune', text: 'Every 3.5s the ally with the least skill charge near him gains 16', tune: { every: 3500, charge: 16 } },
+    passive: { name: 'Catchy Tune', text: 'Every 3.5s the ally within 4 tiles with the emptiest pool gains 8 mana or 5 stamina', tune: { every: 3500, charge: 16 } },
   },
   beastmaster: {
-    skill: { name: 'Summon Beast', key: 'Call of the Wild', text: 'A wolf answers his call and fights for him for 60s of fighting, wave to wave (two at most stand at once)', need: CHARGE_MAX, dealt: 6, taken: 5, perSec: 2, castMs: 700, anim: 'attack2', cast: callWolves },
-    passive: { name: 'Whip Crack', text: 'His blows slow the foe for 1.5s', slow: 1500 },
+    skill: { name: 'Summon Beast', key: 'Call of the Wild', text: 'A wolf answers her call and fights for her for 60s of fighting, wave to wave (two at most stand at once)', need: CHARGE_MAX, dealt: 6, taken: 5, perSec: 2, castMs: 700, anim: 'attack2', cast: callWolves },
+    passive: { name: 'Whip Crack', text: 'Her blows slow the foe for 1.5s', slow: 1500 },
   },
   kraken: {
     skill: { name: 'Undertow', text: 'Every foe within 4 tiles is hurt, slowed for 2s and dragged a tile closer', need: CHARGE_MAX, dealt: 5, taken: 6, perSec: 2, castMs: 600, anim: 'attack2', cast: undertow },
@@ -1541,7 +1541,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Arcane Insight', text: 'His blows ignore 4 defence', pierce: 4 },
   },
   demonSwordsman: {
-    skill: { name: 'Cleave', key: 'Hellblade Sweep', text: 'Cuts every foe within 2 tiles, and he drinks a third of what it deals', need: CHARGE_MAX, dealt: 7, taken: 5, perSec: 2, castMs: 550, anim: 'attack2', cast: hellbladeSweep },
+    skill: { name: 'Cleave', key: 'Hellblade Sweep', text: 'Cuts every foe within 2 tiles, and he drinks a quarter of what it deals', need: CHARGE_MAX, dealt: 7, taken: 5, perSec: 2, castMs: 550, anim: 'attack2', cast: hellbladeSweep },
     ultimate: { name: 'Demon Form', text: 'For 15s he hits half as hard again (it carries into the next wave), and a fifth of his health comes back', need: CHARGE_MAX, dealt: 0, taken: 0, perSec: 0, castMs: 800, anim: 'attack2', cast: demonForm },
     passive: { name: 'Soul Pact', text: 'Heals for 8% of the damage his blows deal, and hits up to 25% harder as his health falls', leech: 0.08, rage: 0.25 },
   },
@@ -1568,7 +1568,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Hellborn', text: 'Its blows set the hero alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
   },
   shamanKing: {
-    skill: { name: 'Spirit Ward', text: 'Its foes near it take half damage for 3s', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 3, castMs: 500, anim: 'attack', cast: holdTheLine },
+    skill: { name: 'Spirit Ward', text: 'Its friends within 2 tiles (and it) take half damage for 3s', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 3, castMs: 500, anim: 'attack', cast: holdTheLine },
     passive: { name: 'Spirit Mend', text: 'Every 2.5s heals the most hurt ally of its own', mend: { every: 2500, share: 1.2 } },
   },
   werewolf: {
@@ -1615,7 +1615,7 @@ KITS.minotaurChampion = { skill: KITS.minotaur.skill, passive: { name: 'Unyieldi
 
 // The Yokai Night Parade (`foes.ts`): fox spirits trick and curse, crows dive and possess, the tengu monk blows heroes about.
 // (the old Hex, as before the Warlock's became Eldritch Blast in RPG-SPELLS batch 6)
-KITS.yokaiWitch = { skill: { name: 'Hex', text: 'Curses the three toughest foes in reach: they burn for 5s and he drinks 60% of it', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: hex }, passive: { name: 'Black Curse', text: 'Heals for a sixth of the damage its blows deal', leech: 0.16 } };
+KITS.yokaiWitch = { skill: { name: 'Hex', text: 'Curses the three toughest heroes in reach: they burn for 5s and she drinks 60% of it', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: hex }, passive: { name: 'Black Curse', text: 'Heals for a sixth of the damage its blows deal', leech: 0.16 } };
 KITS.yokaiSeer = { skill: { ...KITS.kitsune.skill, name: 'Possession', text: 'The strongest hero nearby is possessed and fights its own side for 3.5s' }, passive: { name: 'Evil Eye', text: 'Blows deal 30% more to shooters', prey: 1.3 } };
 KITS.nineTails = {
   skill: { name: 'Foxfire', text: 'A fireball blasts a 3x3 of heroes and leaves it burning', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 3, castMs: 800, anim: 'attack', cast: meteor },
@@ -1951,7 +1951,7 @@ export function critOf(b: Battle, me: Unit): { chance: number; mult: number } {
   const c = kitOf(me)?.passive.crit;
   // (KING-FIRST 11, Clear Sight: every blow a critical one while it lasts)
   const keen = me.pv?.keen !== undefined && me.pv.keen > b.t ? 1 : 0;
-  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0) + keen, mult: c?.mult ?? 1.5 };
+  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0) + keen + (me.kx ? duoCrit(b, me) : 0), mult: c?.mult ?? 1.5 };
 }
 
 /** A blow that missed its target (STATS batch 4; the old dodge's book-keeping): the striker's pool or charge still gains as from a blow

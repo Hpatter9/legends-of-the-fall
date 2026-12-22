@@ -9,8 +9,9 @@ import type { Battle } from './battle';
 import { KITS, type Kit } from './abilities';
 import { ARMIES } from './armies';
 import { ELITE_FOES } from './eliteFoes';
-import { BOSS_BANDS, FIELD_BANDS, FOE_BANDS, isBoss } from './foes';
+import { isBoss } from './foes';
 import { TRIALS } from './eidolonTrials';
+import { allQuestBattles } from './questBattles';
 import type { Meta } from './meta';
 import { ALL_HEROES, UNITS, type UnitDef } from './units';
 
@@ -117,8 +118,21 @@ export const MILESTONE_CROWNS: Record<Collection, readonly number[]> = { bestiar
 /** The summoning stones each milestone pays beside its crowns (the owner's ask: "a stone or two"). A save that claimed a milestone before is not paid again. */
 export const CODEX_STONES = 1;
 
-export const totalOf = (c: Collection): number => (c === 'bestiary' ? shownEntries().length : ALL_HEROES.length);
-export const gotOf = (m: Meta, c: Collection): number => (c === 'bestiary' ? shownEntries().filter((e) => isMet(m, e)).length : ALL_HEROES.filter((k) => heroKnown(m, k)).length);
+/** FIX-RULES: the foes some battle a player can reach fields: an army's waves (the daily and the Long Road are made of them), an
+ *  Eidolon's trial, or a quest battle. A foe left only in the old bands (the Skeleton Archer) keeps its entry and is not counted, so the
+ *  Bestiary's 100% can be reached. Worked out once, on first use (the quest battles' data is read then, not as this file loads). */
+let fielded: Set<string> | undefined;
+export const fieldedDefs = (): ReadonlySet<string> =>
+  (fielded ??= new Set([...ARMIES.flatMap((a) => a.waves.flatMap((w) => w.foes)), ...TRIALS.map((t) => t.boss.id), ...allQuestBattles().flatMap((q) => q.waves.flatMap((w) => w.foes))]));
+/** Whether an entry can be met now. */
+export const canBeMet = (e: FoeEntry): boolean => e.defs.some((d) => fieldedDefs().has(d));
+/** The entries the Bestiary counts: those it lists that can be met. */
+export const countedEntries = (): FoeEntry[] => shownEntries().filter(canBeMet);
+
+export const totalOf = (c: Collection): number => (c === 'bestiary' ? countedEntries().length : ALL_HEROES.length);
+/** (An entry met long ago that can no longer be met still counts for its save, up to the total: no save's progress goes back.) */
+export const gotOf = (m: Meta, c: Collection): number =>
+  c === 'bestiary' ? Math.min(totalOf(c), shownEntries().filter((e) => isMet(m, e)).length) : ALL_HEROES.filter((k) => heroKnown(m, k)).length;
 /** "Bestiary 34/60" */
 export const progressLine = (m: Meta, c: Collection): string => `${COLLECTION_NAMES[c]} ${gotOf(m, c)}/${totalOf(c)}`;
 
@@ -177,10 +191,8 @@ export function whereMet(e: FoeEntry): string[] {
   if (e.id.startsWith('trial_')) return ['Beyond the veil of an ancient rumour'];
   if (e.class === 'elite') return ["The Nemesis War: a lieutenant of the Dark Council's"];
   const out: string[] = [];
-  const inBand = (bands: readonly string[]) => bands.some((b) => FOE_BANDS[b].some((d) => e.defs.includes(d)));
-  if (e.defs.some((d) => BOSS_BANDS.some((b) => FOE_BANDS[b][0] === d))) out.push('Boss stage of a run');
-  else if (inBand(FIELD_BANDS)) out.push('Stages of a run');
-  else if (inBand(BOSS_BANDS)) out.push('Boss stages of a run');
+  // (FIX-WORDS: "Stages of a run" and "Boss stage of a run" are gone: every run is an army's, the daily's, the road's or a quest's now, and
+  // none walks the old bands of stages)
   for (const a of ARMIES) {
     if (!a.waves.some((w) => w.foes.some((f) => e.defs.includes(f)))) continue;
     const boss = a.waves.some((w) => w.boss && e.defs.includes(w.foes[0]));
@@ -188,6 +200,9 @@ export function whereMet(e: FoeEntry): string[] {
   }
   // (EIDOLON-TRIAL: an Eidolon met in its own trial)
   for (const t of TRIALS) if (e.defs.includes(t.boss.id)) out.push(`${t.part.title}: the last part of ${t.boss.name}'s Eidolon chain`);
+  // (a foe of the old bands that no army fields: the Satyrs of a quest battle; the Skeleton Archer, which nothing fields and the
+  // Bestiary does not count, `canBeMet`)
+  if (!out.length) out.push(canBeMet(e) ? 'A quest battle' : 'No army marches with it now: the Bestiary does not count it');
   return out;
 }
 

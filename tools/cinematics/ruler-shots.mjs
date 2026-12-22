@@ -24,7 +24,7 @@ for (const ruler of [process.argv[2] ?? 'sun_viper']) {
   // skip rest of opening
   await page.evaluate(() => document.getElementById('cutscene')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
   await page.keyboard.press('Escape'); await page.waitForTimeout(1500);
-  for (let i = 0; i < 30 && !(await page.evaluate(() => !!window.__game)); i++) { await page.getByText('Start with this pack').click({ timeout: 800 }).catch(() => page.mouse.click(196, 500)); await page.waitForTimeout(600); }
+  for (let i = 0; i < 30 && !(await page.evaluate(() => !!window.__game)); i++) { await page.getByText('Start with this band').click({ timeout: 800 }).catch(() => page.mouse.click(196, 500)); await page.waitForTimeout(600); }
   await page.screenshot({ path: '/tmp/claude-0/s/state.png' });
   const ok = await page.evaluate(() => typeof window.__game?.playScene);
   console.log('playScene', ok);

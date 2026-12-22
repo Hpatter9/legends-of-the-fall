@@ -259,13 +259,13 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const relic = open && !tierDone && KEPT_RELICS.on ? armyRelicWords(a.id, tier, LEGEND_TIER) : null;
     if (relic) {
       const line = el('p', 'asRelic wtT');
-      line.append(relicIcon(relic.id, 1, { px: 20 }), el('span', '', relic.line));
+      line.append(relicIcon(relic.id, 1, { px: 20, room: true }), el('span', '', relic.line));
       info.append(line);
     }
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
     if (ores) info.append(Object.assign(ores, { className: `${ores.className} wtT` }));
-    if (tier > 0) info.append(el('p', 'asHint wtT', `Foes ×${t.hp} hp, ×${t.atk} attack, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
+    if (tier > 0) info.append(el('p', 'asHint wtT', `Tougher foes that hit harder, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
     if (hooks.running && !hooks.running.army) {
       const cont = el('button', 'small asCont', `Continue ${hooks.running.label}`);
       cont.addEventListener('click', () => hooks.onContinue());

@@ -294,7 +294,7 @@ export function wave4Rows(): Record<string, Row> {
       s1: { cls: 'strike', cost: 36, cd: 7000, skill: sk('Chains of Judgement', 'Hurls solar chains at the strongest foe within 5: it is struck, dragged 2 tiles towards her, stunned for 1.2s and burning', 600, 'attack', chainsOfJudgement) },
       s2: { cls: 'utility', cost: 36, cd: 16000, skill: sk('Blazing Edict', 'Brands the strongest foe within 5: it is struck, and takes a fifth more from every blow for 5s', 550, 'attack2', blazingEdict) },
       s3: { cls: 'guard', cost: 30, cd: 15000, more: { heals: true, emergency: scalesNeeded }, skill: sk('Purging Scales', 'When a friend within 5 falls under 40%, she tips her golden scales: the healthiest foe within 4 is struck and shoved a tile, and the most hurt friend is cleansed and mended', 450, 'attack2', (b, me, out) => scalesNeeded(b, me) && purgingScales(b, me, out)) },
-      ultimate: ult('Solar Tribunal', 'Strikes the three strongest foes within 6 tiles and sets them burning, and the Tribunal sits round her for 8s, burning the foes there', 800, solarTribunal, { rate: 1.0, power: 1.5 }),
+      ultimate: ult('Solar Tribunal', 'Strikes the three strongest foes within 6 tiles and sets them burning, and the Tribunal sits round her for 9s, burning the foes there', 800, solarTribunal, { rate: 1.0, power: 1.5 }),
     },
     seraph: {
       pool: 'mana',
@@ -303,7 +303,7 @@ export function wave4Rows(): Record<string, Row> {
       s1: { cls: 'strike', cost: 36, cd: 7000, skill: sk('Halo Dive', 'Dives up to 4 tiles onto a foe: it is stunned for 0.8s, the 3x3 is struck, and the friends within 2 of her are shielded for 4s', 550, 'attack', haloDive) },
       s2: { cls: 'heavy', cost: 44, cd: 12000, skill: sk('Sanctuary Wings', 'Her wings beat: the foes within 2 are struck and shoved 2 tiles back', 550, 'attack2', sanctuaryWings) },
       s3: { cls: 'jab', cost: 13, cd: 3500, skill: sk('Radiant Thrust', 'A thrust of her spear at the foe before her, and light gathers on her: a shield of 6% of her health for 2s', 350, 'attack', radiantThrust) },
-      ultimate: ult('Descent of the Host', "Crashes down on the thickest crowd within 6 tiles, throwing the foes round her 2 tiles out, and raises the Host's Halo round her for 7s: friends within 3 take a fifth less", 850, descentOfTheHost, { rate: 1.05, power: 1.3 }),
+      ultimate: ult('Descent of the Host', "Crashes down on the thickest crowd within 6 tiles, throwing the foes round her 2 tiles out, and raises the Host's Halo round her for 11.1s: friends within 3 take a fifth less", 850, descentOfTheHost, { rate: 1.05, power: 1.3 }),
     },
     corsairSurgeon: {
       pool: 'mana',
@@ -312,12 +312,12 @@ export function wave4Rows(): Record<string, Row> {
       s1: { cls: 'strike', cost: 36, cd: 7000, more: { heals: true }, skill: sk('Boarding Swing', 'Swings on a rigging line beside the most hurt friend within 3 and mends it, and his pistol shoves the nearest foe a tile back', 550, 'attack', boardingSwing) },
       s2: { cls: 'utility', cost: 40, cd: 12000, more: { heals: true, emergency: healNeeded, revive: face('Smelling Salts', 'A sharp draught wakes the nearest fallen friend: it rises at 30% health, cleansed (once every 30s; each friend once a wave)') }, skill: sk('Sawbones Triage', 'Stitches up the most hurt friend: cleansed, mended and hastened for 3.5s', 550, 'attack2', sawbonesTriage) },
       s3: { cls: 'guard', cost: 30, cd: 15000, more: { emergency: extractNeeded }, skill: sk('Grappling Extraction', 'When a friend within 4 falls under 40% with a foe beside it, he hooks it out: they trade places, it is shielded, and a powder trap waits on the tile it left', 450, 'attack2', (b, me, out) => extractNeeded(b, me) && grapplingExtraction(b, me, out)) },
-      ultimate: ult('Rum Ration', 'Cleanses every friend and mends it for a quarter of its health', 800, rumRation, { rate: 0.4, power: 1.2 }),
+      ultimate: ult('Rum Ration', 'Cleanses every friend and mends it for 59% of its health', 800, rumRation, { rate: 0.4, power: 1.2 }),
     },
     harpooner: {
       pool: 'stamina',
       role: 'A floe whaler: reels distant prey in on a barbed line and slams his catch',
-      passive: { name: 'Chill-Iron Barbs', text: 'His harpoons slow the foe for 1.2s', slow: 1200 },
+      passive: { name: 'Chill-Iron Barbs', text: 'His harpoons slow the foe for 0.8s', slow: 1200 },
       s1: { cls: 'strike', cost: 24, cd: 7000, skill: sk('Barbed Harpoon', 'Hurls a whaling harpoon at the farthest foe within 5: it is struck, bleeds and is dragged up to 3 tiles towards him', 550, 'attack', barbedHarpoon) },
       s2: { cls: 'heavy', cost: 30, cd: 11000, skill: sk("Whaler's Reel", 'Reels himself up to 3 tiles onto a foe: it is struck, stunned for 1s and slammed 2 tiles back', 500, 'attack2', whalersReel) },
       s3: { cls: 'jab', cost: 10, cd: 3500, skill: sk('Flensing Throw', 'A short harpoon at the nearest foe within 4; it bleeds 2s', 350, 'attack', flensingThrow) },
@@ -326,7 +326,7 @@ export function wave4Rows(): Record<string, Row> {
     seaReaver: {
       pool: 'stamina',
       role: 'A hull-breaker: bursts a breaker round him, slams his anchor and hooks foes in',
-      passive: { name: 'Rising Tide', text: 'Attack grows by up to 60% as his health falls', rage: 0.6 },
+      passive: { name: 'Rising Tide', text: 'Attack grows by up to 58% as his health falls', rage: 0.6 },
       s1: { cls: 'strike', cost: 24, cd: 7000, skill: sk('Breaker Rush', 'A breaker bursts round him: the foes within 2 are struck and shoved a tile back, and he is hastened for 2s', 500, 'attack', breakerRush) },
       s2: { cls: 'heavy', cost: 32, cd: 12000, skill: sk('Anchor Slam', 'Leaps up to 3 tiles and brings his anchor down: the foe there is thrown 2 tiles into the air and the 3x3 is struck', 550, 'attack2', anchorSlam) },
       s3: { cls: 'jab', cost: 10, cd: 3500, skill: sk('Gaff Hook', 'Hooks the nearest foe within 2 a tile towards him and cuts it', 350, 'attack', gaffHook) },

@@ -14,8 +14,12 @@ left standing or on the heroes. Every number is a named constant (`EFFECT` in `s
 | Nivra | every foe left is frozen | 5 s (`FREEZE_MS`); a boss for less, through the boss rules | freeze (`freezeFor`) |
 | Voltara | every foe left is stunned, then slowed | stun 2.5 s (`STUN_MS`), then slowed 6 s after it (`SLOW_MS`) | stun (`stunFor`), chill (`chillFor`: every slow in the game) |
 | Gorm | the heroes are guarded and shielded | 30% less damage taken for 10 s (`GUARD`, `GUARD_MS`); a shield of 30% of max HP for 10 s (`SHIELD`, `SHIELD_MS`) | an aura's guard (`auraGuard`), the shield (`Unit.shield`) |
-| Vaelkhar | no effect: the hardest strike of the six | his strike's shares ×1.2 (`MIGHT`): an elite loses 78%, a boss 54% (the others: 65%, 45%) | none |
+| Vaelkhar | no effect: the hardest strike of the six | his strike's shares ×1.2 (`MIGHT`): an elite loses 80.3%, a boss 55.6% once both his hits have landed (0.78 and 0.25 of the share, EIDOLON-EPIC 3; the others: 65%, 45%, times their shape's multiple, 0.3 to 1.1) | none |
 
+- **Askel's weakening lifts whole** (FIX-RULES). `weakFor` cut the foe's attack to 55%, but the weakening's end and a cleanse always
+  undid the Hex's 0.7, so a foe Askel had weakened stayed at 79% of its attack for the rest of the fight. A weakening of its own share now
+  keeps that share (`Unit.weakMult`) and its end undoes it: after the 10 s the foe strikes at full again. (A foe already Hexed still takes
+  the Hex's share alone: a second weakening lengthens the first, as before.) The cards' line reads as the table: "45% less attack, for 10s".
 - **"Heals heroes halfway"** is read, as the director asked, as **up to half their max HP**: each hero is healed 50% of its max HP,
   never past full (a hero at 10% rises to 60%, one at 80% to full). Not half of what it is missing.
 - **The times** are lengthened by the bound echo (a whole reliquary held, RELICS-3) and the herald (the heroes' best CHA, STATS batch 6),

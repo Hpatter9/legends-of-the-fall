@@ -11,7 +11,7 @@ const PEDLAR: readonly QuestDef[] = [
     giver: 'pedlar',
     needs: { kind: 'any' },
     text: 'Clear a daily challenge',
-    offer: ["Bread! Fresh bread! Well. Yesterday's. Clear the road for me, the day's challenge, and I'll pay you in ravens; I've no use for them, they keep eating the sandwiches."],
+    offer: ["Bread! Fresh bread! Well. Yesterday's. Clear the road for me, the day's challenge, and I'll pay you in crowns; I'd pay in bread, but you have seen the bread."],
     going: 'Still on the road with my bread. It is getting less fresh.',
     done: ['The road is clear and the bread is... bread. Three ravens, as promised.'],
     goal: { kind: 'clearDaily', n: 1 },
@@ -338,7 +338,7 @@ const HUNTER: readonly QuestDef[] = [
     ],
     going: 'I am waiting. I am good at waiting. Better than at hunting, now.',
     done: [
-      'Done. ...Take my bow. Unstrung. Hang it where young ones will see it. And there is a ranger, Inti, who asked about you. Tell him I sent you.',
+      'Done. ...Take my bow. Unstrung. Hang it where young ones will see it. And there is a ranger, Inti, who asked about you. Tell her I sent you.',
     ],
     goal: { kind: 'clearArmy', n: 1, army: 'beasts', tier: 1 },
     reward: { crowns: 500, shards: { kind: 'ranger', n: 3 }, keepsake: "The hunter's bow, unstrung" },

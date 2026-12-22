@@ -75,6 +75,20 @@ export function layBoard(w: number, h: number, papers: readonly ({ id: string; q
   return out;
 }
 
+/** How wide the letters of the board's hand are (IM Fell English, italic), in ems, A to Z: measured in the page. */
+const CAPS = [0.71, 0.62, 0.5, 0.71, 0.67, 0.57, 0.69, 0.87, 0.4, 0.54, 0.67, 0.65, 1.01, 0.83, 0.59, 0.57, 0.71, 0.65, 0.52, 0.77, 1.02, 0.65, 0.96, 0.74, 0.65, 0.67];
+const SMALL = [0.44, 0.39, 0.3, 0.47, 0.33, 0.3, 0.38, 0.42, 0.29, 0.26, 0.4, 0.23, 0.69, 0.47, 0.36, 0.4, 0.42, 0.34, 0.29, 0.32, 0.46, 0.47, 0.67, 0.48, 0.37, 0.38];
+/** The room between two letters, in ems at the board's sizes. */
+const APART = 0.045;
+
+/** How wide a title's longest word is, in ems of the board's hand: a paper's title is set no larger than lets that word stand whole on a
+ *  line, so "WANTED:" is never broken in two on a small phone. */
+export function longestWord(title: string): number {
+  const ems = (word: string): number =>
+    [...word].reduce((n, c) => n + APART + (/[A-Z]/.test(c) ? CAPS[c.charCodeAt(0) - 65] : /[a-z]/.test(c) ? SMALL[c.charCodeAt(0) - 97] : /\d/.test(c) ? 0.45 : 0.28), 0);
+  return Math.max(1, ...title.split(/\s+|(?<=-)/).map(ems));
+}
+
 /** How big a read paper is in a body `w` x `h` px: as large as fits, by its kind's shape. */
 export function readSize(kind: PaperKind, w: number, h: number): { w: number; h: number } {
   const ratio = PAPER_SHAPE[kind].aspect;
@@ -129,6 +143,26 @@ export function stampsToLand(complete: readonly string[], seen: readonly string[
   return complete.filter((id) => !seen.includes(id));
 }
 
-/** QUEST-DAILY: the line on an empty place of the board, and at the end of its sub line: a claimed paper's place fills at the next day's
- *  restock (the Daily's own day, so it says "tomorrow" as the Daily's cards do; neither shows a countdown). */
-export const EMPTY_LINE = 'New quests tomorrow';
+/** QUEST-WAIT: the line on an empty place whose wait is running, and at the end of the board's sub line: how long until its next paper,
+ *  to the minute, rounded up ("New quest in 2 h 14 m", "New quest in 4 h", "New quest in 14 m", "New quest in 1 m"). */
+export function waitLine(leftMs: number): string {
+  const mins = Math.max(1, Math.ceil(leftMs / 60000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `New quest in ${[h ? `${h} h` : '', m ? `${m} m` : ''].filter(Boolean).join(' ')}`;
+}
+/** QUEST-WAIT: the line on an empty place that waits for nothing but a quest to give: the waiting pool is empty (more join it as the
+ *  days turn and as heroes, armies and buildings are won). */
+export const EMPTY_LINE = 'No quest waiting';
+/** QUEST-WAIT: how long an empty place really has to wait: its own wait, or the day's turn (which fills every empty place), whichever
+ *  comes first (ms; `toMidnight`: how long until the device's local midnight). */
+export const soonest = (waitMs: number, toMidnight: number): number => Math.max(0, Math.min(waitMs, toMidnight));
+/** QUEST-WAIT: how often the board's countdowns are written again while it is open (ms). */
+export const WAIT_TICK_MS = 5000;
+
+/** FIX-RULES: a giver's line as the paper shows it: in quote marks. A line that opens with its own ("...", a captive's own words) keeps
+ *  them, made the paper's curly ones, and is not wrapped in a second pair; speech inside a line that is wrapped takes single marks. */
+export function saidLine(w: string): string {
+  if (/^["“]/.test(w)) return w.replace(/"([^"]*)"/g, '“$1”');
+  return `“${w.replace(/"([^"]*)"/g, '‘$1’').replace(/“([^”]*)”/g, '‘$1’')}”`;
+}

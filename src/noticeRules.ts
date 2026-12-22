@@ -147,6 +147,14 @@ export const sameNotice = (a: Notice, b: Notice): boolean =>
 /** The queue less one notice. */
 export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
 
+/** FIX-FIRST-HOUR: the spells' notice as this save may read it: only the spells its own kings can learn (`mine`: the spells of the schools
+ *  of the rulers it holds). A Mage Tower level opens a tier of every school at once, and the card told a new player with one king of
+ *  "15 new spells to learn on the Spells page", where that king's tree held two of them. Null when none of them is this save's. */
+export function spellsOfMine(n: Extract<Notice, { kind: 'spells' }>, mine: ReadonlySet<string>): Extract<Notice, { kind: 'spells' }> | null {
+  const tiers = n.tiers.map((t) => ({ tier: t.tier, spells: t.spells.filter((id) => mine.has(id)) })).filter((t) => t.spells.length);
+  return tiers.length ? { kind: 'spells', tiers } : null;
+}
+
 /** The words of the spells' card: its title, and a tier's label. */
 export function spellsWords(n: Extract<Notice, { kind: 'spells' }>): { title: string; sub: string; count: number } {
   const count = n.tiers.reduce((s, t) => s + t.spells.length, 0);

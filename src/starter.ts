@@ -53,7 +53,8 @@ const CSS = `
 #starter .stTrio .stHero canvas { width: 44px; height: 44px; }
 #starter .stTrio .stHero div { align-items: center; text-align: center; }
 #starter .stTrio .stHero b { font-size: 12px; }
-#starter .stTrio .stHero b em { display: block; margin: 1px 0 0; font-size: 9px; }
+#starter .stTrio .stHero b em { display: block; margin: 1px 0 0; font-size: 9px; white-space: normal; letter-spacing: 0.2px; }
+@media (max-height: 800px) { #starter .stPacks { gap: 5px; } #starter .stPacks.stThree .stPack { padding-top: 5px; padding-bottom: 6px; } }
 #starter .stTrio .stHero span { display: none; }
 #starter .stPacks.stThree .stPack { padding: 7px 9px 8px; gap: 4px; }
 #starter .stPacks.stThree .stPack > span { display: none; }
@@ -109,7 +110,7 @@ export function chooseStarter(meta: Meta): Promise<void> {
     list.classList.add('stThree');
     menu.root.classList.add('stThreeSheet');
   }
-  const { primary: go } = menuFoot(menu, { primary: { label: 'Choose a pack', disabled: true, onClick: () => undefined } });
+  const { primary: go } = menuFoot(menu, { primary: { label: 'Choose a band', disabled: true, onClick: () => undefined } });
   go!.classList.add('stGo');
   const cards = packs.map((pack, i) => {
     // (a fixed pack is named, with its line and chips; an old save's seeded pack is just numbered)
@@ -160,7 +161,7 @@ export function chooseStarter(meta: Meta): Promise<void> {
         c.setAttribute('aria-pressed', String(n === i));
       });
       go!.disabled = false;
-      go!.textContent = 'Start with this pack';
+      go!.textContent = 'Start with this band';
       // (no hello bubble here: the director's rule, a bubble never lies over a hero's row on a list, and a pack is all hero rows)
     });
     return card;

@@ -44,7 +44,7 @@ export interface EndCard {
 
 /** What the castle's buildings do, for the card (one line each; the castle's own sheets have the numbers by level). */
 const BUILT_LINE: Readonly<Record<BuildingId, string>> = {
-  treasury: `Every run you start now begins with +${GOLD_PER_LEVEL} gold a level in the purse, for hiring heroes.`,
+  treasury: `Every run you start now, the Daily aside, begins with +${GOLD_PER_LEVEL} gold a level in the purse, for hiring heroes.`,
   barracks: 'Every hero now fights with more health.',
   armoury: 'Every hero now hits harder.',
   mageTower: "The king's mana fills faster, and new spells are taught.",
@@ -64,7 +64,8 @@ export function revealCard(r: Reveal, m: Meta): EndCard | null {
         key: `army:${next.id}`,
         label: 'Unlocked',
         name: next.name,
-        line: `A new army marches: ${next.blurb.replace(/\.$/, '')}. Led by the ${UNITS[boss]?.name ?? 'warlord'}.`,
+        // (FIX-RULES: a blurb that names its leader already, "led by a lich", is not followed by "Led by the Lich King")
+        line: `A new army marches: ${next.blurb.replace(/\.$/, '')}.${/\bled by\b/i.test(next.blurb) ? '' : ` Led by the ${UNITS[boss]?.name ?? 'warlord'}.`}`,
         where: 'On the Battle tab: Armies.',
         art: { kind: 'unit', unit: boss },
         go: { to: { to: 'armies', army: next.id }, label: 'To the armies' },

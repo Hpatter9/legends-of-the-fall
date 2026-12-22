@@ -39,7 +39,7 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'clearDaily', n: 1 },
     streak: 4,
     text: "Clear the day's challenge, 4 days running",
-    offer: ["Four days of clear roads, one after the other, and I'll do you a bulk rate on everything: ravens, pans, a goose. Miss a day and the goose gets nervous. I can't promise the goose. The goose has her own ideas."],
+    offer: ["Four days of clear roads, one after the other, and I'll do you a bulk rate on everything: pots, pans, a goose. Miss a day and the goose gets nervous. I can't promise the goose. The goose has her own ideas."],
     done: ["Four clear roads in a row! I've doubled my rounds. The goose has left me for a miller. Bulk rate, no goose."],
   },
   loadedDice: {
@@ -288,7 +288,7 @@ export const ROAD_RETUNE: Readonly<Record<string, Retune>> = {
       'Harrow says I stole his ship. I say he sank it, and drowned with it, twice, so legally it was salvage.',
       "Put us on the field together. A dozen fights. Whoever does more is right about the ship. He'll lose. He always loses. That's how he drowns.",
     ],
-    done: ['A dozen wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; she says we\'re both "a lot". Take her word: she answers when you call.'],
+    done: ['A dozen wins and we\'re still arguing. That\'s a good sign, with pirates. The crew\'s youngest, Skerry, wants to sail with you; he says we\'re both "a lot". Take his word: he answers when you call.'],
   },
   harrowWhoPaysForRum: {
     stars: 4,

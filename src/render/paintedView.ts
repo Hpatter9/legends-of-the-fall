@@ -16,6 +16,7 @@ import { cutOf, figBox, kenAt, kenOf, panelKey, panelOf, speakerKey, type FigKey
 import { figArt, landArt } from './paintedArt';
 import { duck, endScene, play, playScene } from './sound';
 import { settings, saverOn } from '../settings';
+import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps } from '../coolRules';
 import { rulerOf, rulerWords } from '../rulerRules';
 import { AmbientLayer } from './ambientLayer';
@@ -495,7 +496,8 @@ export class PaintedRun {
     let jx = 0;
     let jy = 0;
     const fx = shot.fx ?? [];
-    if (!calm()) {
+    // (OWNER-LIST D: a film's shakes go through the game's one switch, `SCREEN_SHAKE`)
+    if (screenShakes(calm())) {
       if (fx.includes('shake') && c.shotT < SHAKE_S) {
         const k = (1 - c.shotT / SHAKE_S) * 9;
         jx += Math.sin(c.shotT * 90) * k;

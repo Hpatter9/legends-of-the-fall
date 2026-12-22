@@ -41,7 +41,7 @@ import type { Shot } from '../sim/units';
 import { settings, saverOn } from '../settings';
 import { at, depth, facesRight, getFrame, FOOT, HH, TH, TW, type Frame } from './iso';
 import { breathes, strokeLands, strokeLay } from './emitRules';
-import { fadeTrauma, popScale, shakeOf, traumaFor } from './juiceRules';
+import { fadeTrauma, popScale, screenShakes, shakeBy, shakeOf, traumaFor } from './juiceRules';
 import { BIG_FOE_HP, SPELL_GLOW, SPELL_WORD, type MagicKey } from './skillFx';
 import type { UnitSprite } from './unitView';
 import { Particles } from './particles';
@@ -106,7 +106,7 @@ import { coolingRock, criticalCut, fallingRock, loadBattlePaint, meteorBurst, sk
 const METEOR_LIGHT = 1.8;
 import { SHOW, SHOWCASES } from '../ultShowRules';
 import { spellAnchorY, spellPart, spellScale } from './spellLooks';
-import { loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
+import { lazyStrips, loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
 import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { BODY_COVER } from './bodyCover';
@@ -145,11 +145,11 @@ export async function loadFx(): Promise<void> {
   setBoneArt(bone);
   setSignatureSprite('arrow', arrow);
   const keys = Object.keys(MAGIC) as MagicKey[];
-  const strips = keys.map(k => ({ frames: paintedStrip(...MAGIC[k]) }));
-  magic = Object.fromEntries(keys.map((k, i) => [k, strips[i]])) as Record<MagicKey, Strip>;
+  // (FIX-SPEED: each strip made when first read, or in an idle moment: `lazyStrips`)
+  magic = {} as Record<MagicKey, Strip>;
+  lazyStrips(magic, Object.fromEntries(keys.map((k) => [k, () => ({ frames: k === 'pinkHeart' ? VFX.pinkHeart : paintedStrip(...MAGIC[k]) })])) as Record<MagicKey, () => Strip>);
   await loadVfxArt();
   await loadPackArt();
-  magic.pinkHeart = { frames: VFX.pinkHeart };
   await Promise.all([loadBattlePaint(), loadPaintedMagic(), loadPaintedFields(), loadPaintedCommand(), loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
   // (MERGE-FLAIR: the merge reactions' strips, behind the game: they are wanted only when a merge first happens)
   void loadMergeFlairArt();
@@ -2021,8 +2021,9 @@ export class Fx {
     this.clock += dt;
     this.bossFx.step(dt);
     this.trauma = fadeTrauma(this.trauma, dt / 1000);
-    const s = this.calm() || this.still ? 0 : shakeOf(this.trauma);
-    if (this.thudLeft > 0 && !this.still) {
+    // (OWNER-LIST D: every shake of the board goes through the one switch, `SCREEN_SHAKE`; the trauma is counted and fades as ever)
+    const s = this.still ? 0 : shakeBy(shakeOf(this.trauma), this.calm());
+    if (this.thudLeft > 0 && !this.still && screenShakes(this.calm())) {
       this.thudLeft = Math.max(0, this.thudLeft - dt);
       const p = this.thudLeft / this.thudDuration;
       const k = Math.sin(p * Math.PI);

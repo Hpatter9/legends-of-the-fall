@@ -12,7 +12,7 @@ import type { SpellId } from './sim/spells';
 
 const CSS = `
 #kingMoment { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 34%); z-index: 60; width: min(92vw, 380px); aspect-ratio: 768 / 224;
-  transform: translateX(-50%); pointer-events: auto; cursor: pointer; animation: kmIn 0.5s cubic-bezier(.2,1.4,.4,1) both; }
+  transform: translateX(-50%); pointer-events: auto; cursor: pointer; transition: top 0.25s ease; animation: kmIn 0.5s cubic-bezier(.2,1.4,.4,1) both; }
 #kingMoment.kmOut { animation: kmOut 0.45s ease-in both; }
 #kingMoment .kmRays { position: absolute; inset: -40% -8%; z-index: -1; border-radius: 50%; pointer-events: none;
   background: repeating-conic-gradient(from 0deg, #ffd98a55 0deg 8deg, transparent 8deg 22deg);
@@ -93,6 +93,18 @@ function next(): void {
   box.append(rays, plate, head, badge, title, line);
   document.body.append(box);
   up = box;
+  // (FIX-UI: over a wave's result card the plate lay on the pay line and the stars: where there is room above the card's banner it
+  // stands there, clear of both; a tall card that leaves no room keeps the plate where it was)
+  const clear = (): void => {
+    const banner = document.querySelector<HTMLElement>('#result:not([hidden]) #banner');
+    if (!banner || !box.isConnected) return;
+    const room = banner.getBoundingClientRect().top;
+    const h = box.offsetHeight;
+    if (h > 0 && room >= h + 10) box.style.top = `${Math.round(room - h - 4)}px`;
+  };
+  // (the card may come up a moment after the plate, and settle as its rows come in: looked at again a few times)
+  clear();
+  for (const ms of [250, 600, 1100, 1800]) setTimeout(clear, ms);
   let gone = false;
   const close = (): void => {
     if (gone) return;
