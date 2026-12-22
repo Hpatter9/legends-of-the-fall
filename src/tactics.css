@@ -41,6 +41,9 @@ body[data-phase='fight'] #tacticDock { display: block; }
 /* (the prep screen's Formation button: at the right of the board, under the top bar, once the formations are open) */
 #formBtn { position: fixed; z-index: 4; right: max(8px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 96px); min-width: 64px; min-height: 44px; padding: 4px 10px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; box-shadow: 0 2px 8px #0009; }
+/* (FIX-RUNS: the king's relic seal hangs in this corner in a deploy and a fight alike; with one up the button stands to its left. Before, it
+   lay over the seal, which could be neither seen nor tapped) */
+body.hasSeal #formBtn { right: calc(max(8px, env(safe-area-inset-right, 0px)) + 56px); }
 #formBtn[hidden] { display: none; }
 body:not([data-phase='deploy']) #formBtn { display: none; }
 #formBtn small { font-size: 10px; font-weight: normal; color: var(--gold-hi); }

@@ -2,7 +2,7 @@
 // over the board, reads their boxes as they are drawn now, and tells the page when any of them changes size or shows. A new overlay (a
 // duel's bar, say) is registered once with `registerCamCover` and the camera keeps the fight clear of it from then on.
 
-import { CAM_COVERS, safeRect, type Rect } from './render/safeRectRules';
+import { CAM_COVERS, DEPLOY_COVERS, safeRect, type Rect } from './render/safeRectRules';
 
 const covers = new Set<string>(CAM_COVERS);
 const listeners = new Set<(sel: string) => void>();
@@ -24,9 +24,9 @@ export function onCamCover(f: (sel: string) => void): void {
 }
 
 /** The boxes of the covers that show now, in client px (none hidden, without size or invisible). */
-export function coverBoxes(): Rect[] {
+export function coverBoxes(sels: Iterable<string> = covers): Rect[] {
   const out: Rect[] = [];
-  for (const sel of covers)
+  for (const sel of sels)
     for (const e of document.querySelectorAll<HTMLElement>(sel)) {
       if (e.hidden || e.closest('[hidden]')) continue;
       const r = e.getBoundingClientRect();
@@ -41,7 +41,10 @@ export function coverBoxes(): Rect[] {
 /** The safe rect of a room `view` (client px) as the page is drawn now. */
 export const measureSafe = (view: Rect): Rect => safeRect(view, coverBoxes());
 
+/** FIX-RUNS: everything over the board in a deploy, client px: the covers, and the small controls the room itself is not cut for. */
+export const deployCoverBoxes = (): Rect[] => coverBoxes(new Set([...covers, ...DEPLOY_COVERS]));
+
 /** Every element of the covers now on the page (for a ResizeObserver to watch). */
 export function coverElements(): HTMLElement[] {
-  return camCovers().flatMap((sel) => [...document.querySelectorAll<HTMLElement>(sel)]);
+  return [...new Set([...camCovers(), ...DEPLOY_COVERS])].flatMap((sel) => [...document.querySelectorAll<HTMLElement>(sel)]);
 }

@@ -108,14 +108,33 @@ guard swallows (`swallowed` in the report), to be read.
 - The Long Road's wave card read "+41 gold · +0 crowns" on every wave: the road pays its crowns at the waystones, so its card
   names the gold and the time only, as a quest battle's does.
 
+**7. The deploy screen: heroes, tiles and the king's seal under its controls.**
+*What the player saw:* on a section turned on the long map, heroes set out by Auto stood under the FORMATION button, or the party was
+pushed into the top corner with the king under the top bar; the king's relic seal lay wholly under FORMATION, neither seen nor tapped;
+and a hero set on the near row's middle tiles was hidden behind the king.
+*The cause:* the camera's room is cut by whole bands (the top bar, the bench) and knew nothing of the small controls hanging in the
+corner, where a turned section puts the placement rows. FORMATION and the seal were each given the same corner. The king stands off
+the near edge, before that row's tiles.
+*The fix:*
+- `deployClear` (`src/render/deployCam.ts`): the deploy's view is moved, no further than it must, until no placement tile, nor a hero
+  standing on one, is under anything of the page; the camera stands back only when no move will do, or a little to keep the king in sight.
+  It asks the page for every cover (`CAM_COVERS`, those registered with `registerCamCover`, and the small ones, `DEPLOY_COVERS`), so a
+  control added there later is counted. Worked out once a board and layout, not each frame.
+- FORMATION stands to the left of the seal (`body.hasSeal`), so the seal stays in one place from the deploy into the fight.
+- The king is seen through (`KING_FADE`, about a third) while he stands before a hero, or before the tile a held or chosen hero would
+  take (`kingHides`), and comes back after. On a section turned away he stands behind the rows and hides nobody.
+- Tests in `test/deployCam.test.ts` (four turns, three phones, a control added later, no two controls over one another), and
+  `node tools/fix-runs/deploy.mjs` measures the real page: three phones, a new, a middling and a full save, an army's waves. Before, every
+  deploy it measured on the full save had a fault.
+The cost: on some turned sections the board is drawn smaller than before (most on the narrowest phone), to keep everything clear.
+
+### Settled by others while this was going on
+
+- The false "Rested" from closing the Rookery (FIX-PAID, `checkRun`): checked here, four closes change no rest, crowns, ravens or lives.
+- The four raven pictures that answered 404 (0.797.0, `ravenArtToLoad`): a page load now asks for none.
+
 ### Found and left for others
 
-- **The deploy's framing can hide the party under the FORMATION button** (the UI's, or the camera's). On army runs whose section
-  lies turned on the long map, the deploy camera frames the placement rows so that their front corner sits under `#formBtn`; about
-  two deploys of the seven looked at in one run had a placed hero whose middle was under the button (Wave 9 and 13 of the Undead Legion with the Wall
-  formation, say), and the king's disc stands in front of the same corner. The heroes Auto sets there cannot be seen or picked up
-  without panning. `measureSafeRect` takes the top bar and the bench out of the camera's room but not that button. The players count
-  it (`covered` in the report).
 - **The Daily's card at 360 px wide**: the day's theme block runs to the screen's right edge, past the card's own frame.
 - **`tools/freeze-fix/soak.mjs` is stale**: it hides the tab mid-fight, which since PAUSE-TIPS pauses the fight under a "Paused" card
   it does not answer, so it reports every such fight as a stall. `tools/long-road/map.mjs` is stale too: it does not wait for the
