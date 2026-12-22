@@ -6,6 +6,7 @@ import { mythicKits } from './mythicCombat';
 //
 // Randomness comes from the battle's own side stream (`b.skillRng`), so the fight's main stream is left alone.
 
+import { tiredHeal } from './foesTire';
 import { perkCast, perkUlt } from './traitPerks';
 import { FEEL } from './feel';
 import { sightClear, standable, tileAt, type At } from './board';
@@ -384,7 +385,7 @@ const sorted = (fs: Unit[]) => fs.sort((x, y) => x.hp - y.hp || x.id - y.id);
 export function mendUnit(u: Unit, amount: number, out: BattleEvent[], by: Unit = u): void {
   // (poison cuts healing, a curse turns it to harm: STATUS-FX)
   amount = healThrough(u, amount, out);
-  const n = Math.min(Math.round(amount * (u.healMult ?? 1)), u.maxHp - u.hp);
+  const n = Math.min(Math.round(amount * (u.healMult ?? 1) * tiredHeal(u)), u.maxHp - u.hp);
   if (n <= 0 || !u.alive) return;
   u.hp += n;
   by.healed = (by.healed ?? 0) + n;
@@ -2163,7 +2164,7 @@ export function tickStatus(b: Battle, out: BattleEvent[]): void {
     for (const c of b.cabbages) {
       const walker = b.units.find((x) => x.alive && x.u === c.u && x.v === c.v);
       if (walker) {
-        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1)));
+        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1) * tiredHeal(walker)));
         walker.hp = Math.min(walker.maxHp, walker.hp + healAmt);
         out.push({ kind: 'heal', to: walker.id, amount: healAmt });
       } else {

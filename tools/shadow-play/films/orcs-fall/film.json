@@ -1,0 +1,154 @@
+{
+  "title": "The Orc Warband, routed",
+  "out": "army-broken-orcs",
+  "length": 7.5,
+  "kbps": 1150,
+  "figures": {
+    "warlord": [
+      "src/art/cine/foe-orcWarlord.webp",
+      1,
+      2.6
+    ],
+    "keep": [
+      "src/art/war-table/keep-5.webp",
+      1,
+      1.4
+    ]
+  },
+  "strips": {
+    "grunt": [
+      "src/art/units/hires/hk_orc_grunt.png",
+      144,
+      136,
+      0,
+      5,
+      2,
+      1.6
+    ],
+    "brute": [
+      "src/art/units/hires/hk_orc_brute.png",
+      196,
+      190,
+      0,
+      5,
+      2,
+      1.6
+    ],
+    "knight": [
+      "src/art/units/cls_paladin_1.png",
+      76,
+      69,
+      0,
+      8,
+      4,
+      2.6
+    ]
+  },
+  "lands": [
+    "warcamp",
+    "volcano"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      1.9,
+      5.6,
+      0.7,
+      0.6,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.05,
+      "drumHit-1",
+      0.9
+    ],
+    [
+      0.24,
+      "cineWhoosh-1",
+      0.8
+    ],
+    [
+      0.42,
+      "ultImpact-1",
+      0.8
+    ],
+    [
+      0.95,
+      "drumHit-2",
+      0.6,
+      0.8
+    ],
+    [
+      1.75,
+      "deathThud-1",
+      1.0,
+      0.7
+    ],
+    [
+      1.77,
+      "earthRumble-1",
+      0.6
+    ],
+    [
+      2.3,
+      "trap-1",
+      0.6,
+      0.5
+    ],
+    [
+      2.35,
+      "rustle-2",
+      0.9,
+      0.6
+    ],
+    [
+      2.5,
+      "windGust-1",
+      0.7
+    ],
+    [
+      2.8,
+      "steps-1",
+      0.8,
+      1.5
+    ],
+    [
+      3.3,
+      "steps-2",
+      0.8,
+      1.5
+    ],
+    [
+      3.8,
+      "steps-1",
+      0.6,
+      1.5
+    ],
+    [
+      4.3,
+      "steps-2",
+      0.4,
+      1.5
+    ],
+    [
+      4.35,
+      "hitBone-1",
+      0.9,
+      0.7
+    ],
+    [
+      4.55,
+      "hitBone-2",
+      0.9,
+      0.7
+    ],
+    [
+      4.6,
+      "crowdCheer-1",
+      0.35
+    ]
+  ]
+}

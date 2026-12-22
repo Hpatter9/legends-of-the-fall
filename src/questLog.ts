@@ -12,6 +12,7 @@ import { canAutoQuest } from './sim/autoReplay';
 import { heroName } from './sim/heroNames';
 import { TRIAL_SHARDS, trialMythic } from './sim/mythicEcho';
 import { giverKeyOf, giverName, giverWords, questFace } from './questCard';
+import { saidLine, toldPlainly } from './questBoardRules';
 import { questById } from './sim/questData';
 import { starLine } from './sim/questStars';
 import { FAIL_COOLDOWN, daysSince, timesDone } from './sim/quests';
@@ -135,7 +136,7 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
     const n = timesDone(m, id);
     // (a repeatable's count: "×3")
     if (q.repeat) title.append(el('i', 'qlTimes', `×${n}`));
-    body.append(title, iconEl('small', 'qlStars', starLine(q)), el('small', 'qlGiver', giverName(giverKeyOf(q)).name), el('small', 'qlWord', `“${giverWords(q, q.done[0])}”`));
+    body.append(title, iconEl('small', 'qlStars', starLine(q)), el('small', 'qlGiver', giverName(giverKeyOf(q)).name), el('small', 'qlWord', saidLine(giverWords(q, q.done[0]), toldPlainly(q))));
     if (q.reward.keepsake) body.append(el('small', 'qlKeep', `Keepsake: ${q.reward.keepsake}`));
     row.append(questFace(q), body);
     // (batch 2: a quest battle won can be fought again for practice; it pays nothing)

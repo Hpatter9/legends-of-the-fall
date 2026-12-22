@@ -47,7 +47,7 @@ test('a plain quest has no story block, only its giver\'s thanks; a story quest 
 test('a quest battle\'s story is its blurb, the narration that ends the scene after it, and the giver\'s closing line', () => {
   const qb = battleOfQuest(battleQuest.id)!;
   const s = storyOf(battleQuest, ['samurai', 'samuraiCommander'])!;
-  assert.deepEqual(s.told, [qb.blurb, 'The lanterns drift on downriver. Nobody collects the toll again.']);
+  assert.deepEqual(s.told, [qb.blurb, 'The lanterns drift on downriver. In the morning, people begin to cross.']);
   assert.deepEqual(s.said, [...battleQuest.done]);
 });
 

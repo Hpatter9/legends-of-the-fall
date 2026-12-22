@@ -2,6 +2,8 @@
 // them sooner would do. Measured only: nothing here is in the game (`timeouts.mjs` runs it over several processes and adds it up).
 //
 //   base      the game as it is
+//   base      as it was before FOES-TIRE (its switch off)
+//   fade      the game's own rule (`foesTire.ts`): foes' healing fades from 60 to 150 s
 //   tire      healing on both sides tires: whole to 60 s, falling to nothing at 150 s
 //   tireFoes  the same, the foes' healing alone
 //   weary     from 90 s on every blow of both sides lands harder, a tenth more each 10 s
@@ -12,10 +14,11 @@
 import '../joint/off';
 import '../trait-perks/env';
 import '../tactics/off';
+import { FOES_TIRE } from '../../src/sim/foesTire';
 import { fight, stepBattle, TIME_LIMIT_MS } from '../../src/sim/battle';
 import { ARMIES, armyUnlocked, armyXpShare, tierOpen } from '../../src/sim/armies';
 import { armyRun, boostOf, finish, isBossRun, keepCharges, noteFight, startStage, type Owned, type Run } from '../../src/sim/run';
-import { heroRank, type Meta } from '../../src/sim/meta';
+import { heroRank, startedMeta, type Meta } from '../../src/sim/meta';
 import { fightXp, gainXp, levelOfKind } from '../../src/sim/levels';
 import { xpRate } from '../../src/sim/castle';
 import { heroStats } from '../../src/sim/talents';
@@ -39,11 +42,12 @@ const boostFor = (meta: Meta, run: Run) => (h: Owned) => {
   const share = hpShare(run, h.id);
   return share < 1 ? { ...b, carry: share } : b;
 };
-const saved = who === 'maxed' ? maxedMeta() : who === 'year' ? yearMeta() : ladder(Number(who.replace('day', '')));
+const saved = who === 'new' ? startedMeta(7) : who === 'maxed' ? maxedMeta() : who === 'year' ? yearMeta() : ladder(Number(who.replace('day', '')));
 const text = JSON.stringify(saved);
 const fresh = (): Meta => reread(JSON.parse(text) as Meta);
 
 interface F { t: number; won: boolean; bought: number; after: number; offer: number; heroes: number; wave: number }
+FOES_TIRE.on = way === 'fade';
 const out: { cell: string; cleared: boolean; at: number; fights: F[] }[] = [];
 let k = 0;
 for (const a of ARMIES)

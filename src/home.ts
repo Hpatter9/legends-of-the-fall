@@ -79,6 +79,7 @@ import { announceArmy, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
+import { kingTaleFirst } from './storyFilm';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import { questById } from './sim/questData';
 import { drawQuestLog, type LogTab } from './questLog';
@@ -583,7 +584,8 @@ export class Home {
     if (!q || !snap || !handIn(m, id, todayKey(), Date.now())) return false;
     saveMeta(m);
     this.refresh();
-    openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
+    // (SHADOW-PLAY: a king it has just won has their tale told first)
+    kingTaleFirst(m, snap, () => saveMeta(m), () => void openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() }));
     return true;
   }
 

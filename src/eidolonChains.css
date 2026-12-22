@@ -45,7 +45,8 @@
 .ecnBody .ecnPart { font-weight: 700; color: #f3e7c9; }
 .ecnBody .ecnSaid { font-style: italic; color: #cdbd98; }
 .ecnBody .ecnWarn { color: var(--red); }
-.ecnPieces { display: flex; gap: 6px; }
+/* (all five pieces inside the chain's card at 360 wide: the space between them gives, never their size) */
+.ecnPieces { display: flex; justify-content: space-between; max-width: 224px; }
 .ecnPieceBtn { padding: 0; min-height: 0; min-width: 0; border: 0; background: none; box-shadow: none; border-radius: 50%; }
 .ecnGo { align-self: flex-start; min-height: 40px; padding: 4px 12px; font: 700 13px var(--body); }
 .ecnMore { display: flex; flex-wrap: wrap; gap: 6px; }

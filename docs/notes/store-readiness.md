@@ -198,13 +198,13 @@ November 2026), in `docs/store/`:
 
 **Title (30):** Legends of the Last Keep
 
-**Short description (80):** Command five heroes, walk the endless Long Road and hold the last keep.
+**Short description (80):** Five heroes hold the last keep. Command them, and walk the endless Long Road.
 
 **Full description (STORE-READY 2, for 0.771 and RAVENS):**
 
-> Five heroes. One keep. A war that never ends.
+> Autumn is ending. The armies are marching on the last keep, and a handful of people hold the wall.
 >
-> Legends of the Last Keep is a tactical auto-battler set in a dark fantasy world. Place five heroes on a battlefield of hills,
+> Legends of the Last Keep is a tactical auto-battler set in a dark gothic legend. Place five heroes on a battlefield of hills,
 > rivers and ruins, where high ground hits harder and a blow from behind hits hardest, then watch them fight on their own in real time.
 >
 > - Send ravens across the land with the keep's plea for aid, and call dozens of heroes to your side, each with their own skills,
@@ -214,7 +214,7 @@ November 2026), in `docs/store/`:
 > - Walk the Long Road, an endless march through every army's land. Claim its waystones and see how far your warband can go.
 > - March on armies across seventeen lands, from frozen snowfields to burning ashlands, each with its own ground and hazards.
 > - Call on six Eidolons, ancient spirits of fire, ice, stone, storm, light and shadow.
-> - Face foes who remember you: a nemesis who beat you once will return with a grudge and a new name.
+> - Face foes who remember you: a nemesis who beat you once comes back stronger, with a name it earned on your heroes.
 > - Build up your keep stone by stone, and take on a new battle every day.
 > - Plays fully offline. No ads. Optional purchases; everything can be earned by playing.
 

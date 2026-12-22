@@ -149,7 +149,7 @@ export const REPLIES: Readonly<Record<string, readonly [string, string]>> = {
   warlock: ['My pact is hungrier than you, {name}.', 'I have promised your soul to someone, {name}.'],
   illusionist: ['Which one of me are you threatening, {name}?', 'You will not see the real me until it is over, {name}.'],
   gunslinger: ['You are in range, {name}. You have been for some time.', 'There was a list, {name}. I have written you on the end of it.'],
-  shambler: ['Hobb is not afraid of the ground, {name}. Hobb has been.', 'You put Hobb back in the earth, {name}. Hobb climbed out.'],
+  shambler: ['I am not afraid of the ground, {name}. I have been.', 'You put me back in the earth, {name}. I climbed out.'],
   rifleBot: ['TARGET SEEN: {name}. LANE CLEAR.', '{name}. THIS UNIT HAS BEEN WAITING.'],
   mercenary: ['There is a price on you, {name}. I took it so that no one younger would.', 'This one I do for nothing, {name}.'],
   mummy: ['I have lain under kings, {name}. You are lighter.', 'I will bind you, {name}, and close the door.'],

@@ -159,6 +159,8 @@ export interface Story {
   told: string[];
   /** The giver's own words, each shown as a quote: the ask (a story quest's), then the closing line. */
   said: string[];
+  /** The words are told, not said: no speech marks and no name after them (a giver who cannot speak). */
+  plain?: true;
 }
 
 /** The first `n` sentences of a line, always a piece cut from its start (never reworded). A sentence ends at ., ! or ? (and any closing
@@ -365,7 +367,7 @@ export function chainPartView(chain: ChainDef, index: number, owned: readonly st
     stars,
     starLine: starLineOf(stars, 'campaign'),
     // (the part's own words: what the giver said as it began, and what the piece found is and means)
-    story: { told: [...part.piece.lines], said: [firstSentences(part.begin, 2)] },
+    story: { told: [...part.piece.lines], said: [firstSentences(part.begin, 2)], ...(chain.giver.told ? { plain: true as const } : {}) },
     recap: [
       ...(qb ? battleLines(qb, how, undefined) : [{ kind: 'goal' as const, text: part.text, count: `${num(part.goal.n)} of ${num(part.goal.n)}` }]),
       { kind: 'part', text: `Part ${index + 1} of ${steps} · ${chain.title}` },

@@ -296,7 +296,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
           : { line: `You lose. The ${gear.name} vanishes into her skirts.`, lost: gear.id }));
       }
       options.push(leave());
-      return card('The bone-dice countess', "A woman in a moth-eaten gown deals cards on a coffin lid by the road. 'One hand, travellers. The house hardly ever wins.'", options);
+      return card('The bone-dice countess', "A woman in a moth-eaten gown deals cards on a coffin lid by the road. 'One hand, travellers. I have nothing left to lose, and all night to play.'", options);
     }
     case 'ambush': {
       const purse = 25 + 4 * s;
@@ -420,7 +420,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
     default: {
       // (the witch)
       const good = rng.chance(0.6);
-      return card('A hedge witch', 'A crooked hut on a crooked stump. A woman with mud to the elbows stirs something in a pot, and it stirs back.', [
+      return card('A hedge witch', 'A crooked hut on a crooked stump. A woman with mud to the elbows stirs a black pot, and does not look up as you come.', [
         road('Buy a hex on the foes', 'next fight: the foes -12% hp', 20 + 2 * s, { line: 'She spits into the pot and names the foe. Far ahead, someone shivers.', buff: { foes: 0.88 } }),
         road('Drink her brew', `a gamble: ${twistText('haste')}, and +10% attack... or ${TWISTS.cursed.name}`, 0, good
           ? { line: 'It tastes of lightning. Nobody will sleep tonight.', buff: { twist: 'haste', atk: 1.1 } }

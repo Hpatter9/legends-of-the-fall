@@ -41,7 +41,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     // (The Thing at the Fold, part 2: the moonlit pack comes for Maud's fold, and for the stranger hiding in it)
     id: 'moonFold',
     title: 'The Moonlit Fold',
-    blurb: "Old Maud's fold under a full moon: a white-eyed pack comes for the sheep, and for something hiding among them.",
+    blurb: "Old Maud's fold under a full moon. A white-eyed pack is coming for the one who guards her sheep.",
     land: 'plains',
     like: { army: 'beasts', wave: 12 },
     ease: 1,
@@ -54,23 +54,23 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Grey Widow', title: 'Mother of the Moonlit Pack' },
     before: (c) =>
       story('moonFold', 'The Moonlit Fold', 'plains', { maud: giver('shepherd', 'Old Maud'), a: hero(c[0] ?? 'knight', 220), who: stranger('werewolf', 330), widow: foe('alphaWolf', 450, 1.3, { name: 'The Grey Widow', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The high fold, at the full moon', lines: [say('maud', 'Sheep in, gate shut, lamp lit. And the thing in my fold, sitting very still at the back.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), lines: [tell('A shape among the sheep, too big for a sheep, too quiet for a wolf. The sheep do not mind it at all.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'You. Are you the one taking her lambs?'), say('who', 'I have never taken one. I have been keeping them from *her*.', 'whisper')] },
-        { cam: wide(450, 205), ...shoot('low', 'widow', 'pushIn', 'smash'), acts: [{ who: 'widow', enter: 450, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Grey Widow', 'Mother of the Moonlit Pack'), lines: [say('widow', 'Give me back my runaway, and I will leave you the sheep. Mostly.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Nobody is being given back. Nobody is being eaten. Gate, please, Maud.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The high fold, at the full moon', lines: [say('maud', 'The sheep are in, and the gate is shut. He is at the back, where the light does not reach.')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), lines: [tell('The sheep are pressed close against something at the back of the fold. They are not afraid of it.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'You could have run. Why did you stay?'), say('who', 'She knows my scent now. If I run, she comes here anyway, and the old woman is alone.', 'whisper')] },
+        { cam: wide(450, 205), ...shoot('low', 'widow', 'pushIn', 'smash'), acts: [{ who: 'widow', enter: 450, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Grey Widow', 'Mother of the Moonlit Pack'), lines: [say('widow', 'I made him. He is *mine*. Give him to me, and the woman may live.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'He says otherwise. Stay behind me, Maud.')] },
       ]),
     after: (c) =>
       story('moonFoldAfter', 'The Moonlit Fold', 'plains', { a: hero(c[0] ?? 'knight', 240), who: stranger('werewolf', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The pack is gone over the hill. The moon goes behind a cloud, and the shape at the back of the fold stands up on two legs.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'You stood between me and her. Nobody has done that. Tell the old woman I will come down to her fire.', 'whisper')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The pack is gone over the hill. A cloud covers the moon, and a man gets up slowly out of the straw.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'I was afraid that I would wake and find I had done it. Tell her that I will come in to the fire now.', 'whisper')] },
       ]),
   },
   {
-    // (A Sellsword in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
+    // (A Captain in Chains, part 3: the tide brings the stranger's second crew up the moat, to take their captain home)
     id: 'chainsTide',
     title: 'The Tide in the Moat',
-    blurb: "A drowned crew wades up the keep's moat at the spring tide, to take their chained captain back down with them.",
+    blurb: "A drowned crew wades up the keep's moat at the spring tide, to take their captain back down with them.",
     land: 'swamp',
     like: { army: 'wildwood', wave: 11 },
     ease: 1.2,
@@ -80,26 +80,26 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       { foes: ['spearman', 'skeleton', 'boneVolley', 'skeleton'] },
       { foes: ['boneCaptain', 'spearman', 'boneVolley', 'skeleton'], boss: 'final' },
     ],
-    boss: { name: 'Mistress Marrow', title: 'First Mate of the Second Drowning' },
+    boss: { name: 'Mistress Marrow', title: 'First Mate of the Lost Crew' },
     before: (c) =>
       story('chainsTide', 'The Tide in the Moat', 'swamp', { brannock: giver('gaoler', 'Brannock'), a: hero(c[0] ?? 'samurai', 220), who: stranger('dreadPirate', 320), marrow: foe('boneCaptain', 450, 1.3, { name: 'Mistress Marrow', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'rain', caption: "The keep's moat, at the spring tide", lines: [say('brannock', 'Spring tide. The moat is up to the cell grates, and he says that is when they come.')] },
-        { cam: wide(320, 205), ...shoot('medium', 'who'), weather: 'rain', lines: [tell('The prisoner stands at the water in his chains, as if he were waiting for a boat.'), say('who', 'My second crew. Drowned with me the second time. They were never good at letting go.')] },
-        { cam: wide(290, 205), ...shoot('two', 'a'), weather: 'rain', lines: [say('a', 'And if we hand you over?'), say('who', 'Then they will want the rest of you after. They always want a full crew.')] },
-        { cam: wide(450, 205), ...shoot('low', 'marrow', 'pushIn', 'smash'), weather: 'rain', acts: [{ who: 'marrow', enter: 450, from: 'right' }], cue: 'slam', title: card('Mistress Marrow', 'First Mate of the Second Drowning'), lines: [say('marrow', 'Captain. You are late for the bottom of the sea.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), weather: 'rain', lines: [say('a', 'He is our prisoner. Get your own.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'rain', caption: "The keep's moat, at the spring tide", lines: [say('brannock', 'The moat is up to the grates. He told me to go home and leave the key. Here is the key.')] },
+        { cam: wide(320, 205), ...shoot('medium', 'who'), weather: 'rain', lines: [tell('The prisoner stands at the edge of the water in his chains, listening to something under it.'), say('who', 'That is my crew. They went down twice for me. They cannot see why I came back without them.')] },
+        { cam: wide(290, 205), ...shoot('two', 'a'), weather: 'rain', lines: [say('a', 'Do you want to go with them?'), say('who', 'Some nights. Not this one. I would like to see one crew come through.')] },
+        { cam: wide(450, 205), ...shoot('low', 'marrow', 'pushIn', 'smash'), weather: 'rain', acts: [{ who: 'marrow', enter: 450, from: 'right' }], cue: 'slam', title: card('Mistress Marrow', 'First Mate of the Lost Crew'), lines: [say('marrow', 'Captain. The watch is set. We have kept your place *so* long.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), weather: 'rain', lines: [say('a', 'He is not going. You will have to come through us.')] },
       ]),
     after: (c) =>
       story('chainsTideAfter', 'The Tide in the Moat', 'swamp', { a: hero(c[0] ?? 'samurai', 240), who: stranger('dreadPirate', 330) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The tide goes out. It takes the bones with it and leaves a man in chains, laughing in the mud.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Twice drowned and still owed a wage. Tell your turnkey I will sign whatever he likes. Bring the key.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The tide goes out, and takes the bones with it. The man in chains is saying their names.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'They heard me. They have never heard me before. Bring the key, friend. I am staying.')] },
       ]),
   },
   {
     // (The Iron Pilgrim, part 2: the Forge's foreman sends its golems to fetch back the walker that left)
     id: 'ironMarch',
     title: 'The Long March',
-    blurb: 'Something huge in iron has walked out of the Golem Forge towards the keep, and the Forge wants it back.',
+    blurb: 'A stone of a fallen fortress has walked out of the Golem Forge, and the Forge wants it back.',
     land: 'forge',
     like: { army: 'golems', wave: 12 },
     ease: 0.33,
@@ -112,16 +112,16 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Foreman', title: 'Who Counts Every Stone' },
     before: (c) =>
       story('ironMarch', 'The Long March', 'forge', { edda: giver('smith', 'Edda Coalbrook'), a: hero(c[0] ?? 'knight', 220), who: stranger('juggernaut', 330, 'right'), foreman: foe('forgeTitan', 460, 1.3, { name: 'The Foreman', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The road down from the Forge', lines: [say('edda', 'There. See it? Walking. It has walked all night and it has not once looked back.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'track'), acts: [{ who: 'who', walk: 360 }], lines: [tell('A shape the size of a gatehouse, one heavy step at a time, with a door strapped to its back like a pack.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Where are you going?'), say('who', 'Somewhere. With walls. Walls need carrying.')] },
-        { cam: wide(460, 205), ...shoot('low', 'foreman', 'pushIn', 'smash'), acts: [{ who: 'foreman', enter: 460, from: 'right' }], cue: 'earthRumble', fx: ['rumble'], title: card('The Foreman', 'Who Counts Every Stone'), lines: [say('foreman', 'ONE STONE MISSING. ONE STONE RETURNS. COUNT RESUMES.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), lines: [say('a', 'Then count us too.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The road down from the Forge', lines: [say('edda', 'There. It has walked all night, and it has not once looked back. Do you see what it is carrying?')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'track'), acts: [{ who: 'who', walk: 360 }], lines: [tell('A shape the size of a gatehouse comes down the road, with a great door strapped to its back.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Where will you go?'), say('who', 'Somewhere with people behind the wall. I will do it better this time.')] },
+        { cam: wide(460, 205), ...shoot('low', 'foreman', 'pushIn', 'smash'), acts: [{ who: 'foreman', enter: 460, from: 'right' }], cue: 'earthRumble', fx: ['rumble'], title: card('The Foreman', 'Who Counts Every Stone'), lines: [say('foreman', 'ONE STONE IS MISSING. ONE STONE WILL RETURN. THE COUNT IS NEVER WRONG.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), lines: [say('a', 'It is not a stone. It is with us.')] },
       ]),
     after: (c) =>
       story('ironMarchAfter', 'The Long March', 'forge', { a: hero(c[0] ?? 'knight', 240), who: stranger('juggernaut', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The Foreman falls in pieces, and stops counting. The walker sets its door down on the road, very gently.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Free. Good. Tell the small smith: I come to her fire. I carry my own door.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The Foreman breaks, and the counting stops. The walker sets down its door in the road, very gently.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'No one has stood in front of me before. Tell the smith that I am coming to her fire.')] },
       ]),
   },
 
@@ -143,23 +143,23 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Roll-Caller', title: 'Who Reads the Names of the Dead' },
     before: (c) =>
       story('thirteenthBell', 'The Thirteenth Bell', 'graveyard', { pell: giver('sexton', 'Sexton Pell'), a: hero(c[0] ?? 'archer', 220), who: stranger('reaper', 330), caller: foe('lichKing', 460, 1.3, { name: 'The Roll-Caller', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', caption: 'The chapel yard, at the thirteenth bell', lines: [say('pell', 'Twelve, and then thirteen. There is no thirteen. The bell does not go that high.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('At the lychgate a thin figure waits with a ledger under one arm and something long and curved over its shoulder.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Is that what I think it is?'), say('who', 'It is for the long grass. Mostly.', 'whisper')] },
-        { cam: wide(460, 205), ...shoot('low', 'caller', 'pushIn', 'smash'), acts: [{ who: 'caller', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Roll-Caller', 'Who Reads the Names of the Dead'), lines: [say('caller', 'Give me the book. Every name in it is one of mine.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Then come and read them off the gate.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', caption: 'The chapel yard, at the thirteenth bell', lines: [say('pell', 'That is twelve. And that is thirteen. I will be in the chapel. I will keep on reading.')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('At the gate of the yard a thin figure waits, with a ledger under one arm and a scythe in his hand.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'The sexton sent us. He says that you are not to do this alone.'), say('who', 'I do not know how that is done. Will you show me?', 'whisper')] },
+        { cam: wide(460, 205), ...shoot('low', 'caller', 'pushIn', 'smash'), acts: [{ who: 'caller', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Roll-Caller', 'Who Reads the Names of the Dead'), lines: [say('caller', 'Those names are *mine*. They have been mine for three hundred years.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Then come and take them from us.')] },
       ]),
     after: (c) =>
       story('thirteenthBellAfter', 'The Thirteenth Bell', 'graveyard', { a: hero(c[0] ?? 'archer', 240), who: stranger('reaper', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The bell stops. The Legion lies down where it fell, and for once it stays down.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Every name accounted for. Tell the sexton I shall come in for that cup of tea.', 'whisper')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The bell stops. The Legion lies down where it stood, and this time it does not get up.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'I have written them all in. There is a light on in the chapel. I would like to go in to him.', 'whisper')] },
       ]),
   },
   {
     // (The Pawned Blade, part 2: the Infernal Host's collectors come up Lantern Row for the sword and the man who owns it)
     id: 'debtCollectors',
-    title: 'The Debt Collectors',
-    blurb: "The Infernal Host sends its collectors up Lantern Row with a cart and a ledger, to take back a sword, and the man who carries it.",
+    title: 'The Host on Lantern Row',
+    blurb: 'The Infernal Host comes up Lantern Row with fire, to take back a black sword and the man who carries it.',
     land: 'desert',
     like: { army: 'golems', wave: 9 },
     ease: 0.48,
@@ -169,26 +169,26 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       { foes: ['hellDemon', 'hellImp', 'hellDemon', 'hellImp'] },
       { foes: ['devilLeader', 'hellImp', 'hellDemon', 'hellImp'], boss: 'final' },
     ],
-    boss: { name: 'Paymaster Grisk', title: 'Who Docks Every Wage' },
+    boss: { name: 'Grisk the Reclaimer', title: 'Who Forged the Black Blade' },
     before: (c) =>
-      story('debtCollectors', 'The Debt Collectors', 'desert', { ottilie: giver('pawnbroker', 'Ottilie Marsh'), a: hero(c[0] ?? 'samurai', 220), who: stranger('demonSwordsman', 330), grisk: foe('devilLeader', 460, 1.2, { name: 'Paymaster Grisk', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'Shutters up, cat in the back. If anyone breaks my window, they are buying it.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'embers', lines: [tell('Her customer waits in the middle of the street, the black sword on his shoulder, very calm for a man who owes Hell money.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'How much do you owe them?'), say('who', 'Nothing. That is what they cannot forgive.')] },
-        { cam: wide(460, 205), ...shoot('low', 'grisk', 'pushIn', 'smash'), acts: [{ who: 'grisk', enter: 460, from: 'right' }], cue: 'slam', fx: ['shake'], title: card('Paymaster Grisk', 'Who Docks Every Wage'), lines: [say('grisk', 'One sword, Host property. One swordsman, Host property. Plus interest. Plus the cart.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Take it up with the keep. We pay on time.')] },
+      story('debtCollectors', 'The Host on Lantern Row', 'desert', { ottilie: giver('pawnbroker', 'Ottilie Marsh'), a: hero(c[0] ?? 'samurai', 220), who: stranger('demonSwordsman', 330), grisk: foe('devilLeader', 460, 1.2, { name: 'Grisk the Reclaimer', hidden: true }) }, [
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are nine families behind these shutters. You will not get past my door. Do you hear me?')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'embers', lines: [tell('A man stands in the middle of the street with a black sword. His hands are shaking.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Can you hold it? Tell me the truth.'), say('who', 'If I have something to hold it for. I believe that I do, tonight.')] },
+        { cam: wide(460, 205), ...shoot('low', 'grisk', 'pushIn', 'smash'), acts: [{ who: 'grisk', enter: 460, from: 'right' }], cue: 'slam', fx: ['shake'], title: card('Grisk the Reclaimer', 'Who Forged the Black Blade'), lines: [say('grisk', 'We made that blade, and it has made *you*. Come home, or watch them burn.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'He has a home. You are standing in front of it.')] },
       ]),
     after: (c) =>
-      story('debtCollectorsAfter', 'The Debt Collectors', 'desert', { a: hero(c[0] ?? 'samurai', 240), who: stranger('demonSwordsman', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The cart burns out in the road. The collectors are gone, and so, at last, is the debt.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'A master who pays on time. I had heard of such things. Tell the pawnbroker to keep the ticket.')] },
+      story('debtCollectorsAfter', 'The Host on Lantern Row', 'desert', { a: hero(c[0] ?? 'samurai', 240), who: stranger('demonSwordsman', 340) }, [
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The fires go out along the road. One by one, all down the row, the shutters open.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'It was quiet, at the end. It has never been quiet before. Tell her that I shall keep the ticket.')] },
       ]),
   },
   {
     // (The Banner in the Mist, part 3: the Night Parade comes up the shrine road to put out a hundred lanterns, and the soldier holds it)
     id: 'hundredLanterns',
     title: 'A Hundred Lanterns',
-    blurb: 'A hundred lanterns burn up the shrine road to a banner in the mist, and the whole Night Parade comes to put them out.',
+    blurb: 'A hundred lanterns burn up the shrine road to a banner in the mist, and the whole Night Parade comes for them.',
     land: 'shrine',
     like: { army: 'golems', wave: 13 },
     ease: 0.47,
@@ -201,23 +201,23 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'Kagari of the Nine Tails', title: 'Who Leads the Parade Astray' },
     before: (c) =>
       story('hundredLanterns', 'A Hundred Lanterns', 'shrine', { kiku: giver('lantern', 'Kiku'), a: hero(c[0] ?? 'kunoichi', 220), who: stranger('samuraiCommander', 330), kagari: foe('nineTails', 460, 1.2, { name: 'Kagari of the Nine Tails', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', caption: 'The shrine road, under a hundred lanterns', lines: [say('kiku', 'Ninety-eight, ninety-nine, a hundred. Every one of them lit. Now nobody touch anything.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('At the top of the road, under a banner gone grey with mist, a soldier in old armour stands exactly where it has stood every night.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'How long have you held this road?'), say('who', 'Since the night it needed holding. Stand at my left. The left is always weaker.')] },
-        { cam: wide(460, 205), ...shoot('low', 'kagari', 'pushIn', 'smash'), acts: [{ who: 'kagari', enter: 460, from: 'right' }], cue: 'eliteSting', fx: ['glow'], title: card('Kagari of the Nine Tails', 'Who Leads the Parade Astray'), lines: [say('kagari', 'So many little lights. Shall I blow them out one at a time, soldier, or all at once?', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Neither. Kiku sells them. You are paying for every one.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', caption: 'The shrine road, under a hundred lanterns', lines: [say('kiku', 'Ninety-eight. Ninety-nine. One hundred. There. Now he can see them all.')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('Under a banner gone grey with mist, a soldier in old armour stands where he has stood every night.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'How long have you held this road?'), say('who', 'I have not counted. Stand at my left, if you would. It has been empty for a long time.')] },
+        { cam: wide(460, 205), ...shoot('low', 'kagari', 'pushIn', 'smash'), acts: [{ who: 'kagari', enter: 460, from: 'right' }], cue: 'eliteSting', fx: ['glow'], title: card('Kagari of the Nine Tails', 'Who Leads the Parade Astray'), lines: [say('kagari', 'A hundred little flames, soldier. You could not keep the first hundred. Shall I put these out *too*?', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'He is not alone on the road tonight.')] },
       ]),
     after: (c) =>
       story('hundredLanternsAfter', 'A Hundred Lanterns', 'shrine', { a: hero(c[0] ?? 'kunoichi', 240), who: stranger('samuraiCommander', 340) }, [
         { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('Dawn comes up the shrine road. The Parade is gone, and a hundred lanterns are still burning.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'The road is held. My watch is ended. Tell the lantern-seller I would see your keep, and whatever gate it needs holding.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'All of them. Look. All of them are still lit. I think that I may go now.')] },
       ]),
   },
   {
-    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to appeal)
+    // (The Second Throne, part 3: everyone the second throne sentenced comes back at once to pull him down)
     id: 'theAppeal',
     title: 'The Appeal',
-    blurb: 'Everyone sentenced from the second throne comes back through the breach together, to appeal, with an army.',
+    blurb: 'Those whom an old judge condemned come for him through the breach, all together, with an army behind them.',
     land: 'dungeon',
     like: { army: 'golems', wave: 15 },
     ease: 0.45,
@@ -227,19 +227,19 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       { foes: ['shamanKing', 'clanBrute', 'mazeMino2', 'orcArcher'], boss: 'mid' },
       { foes: ['orcWarlord', 'clanOgre', 'mazeGorgon2', 'orcArcher', 'orcBrute'], boss: 'final' },
     ],
-    boss: { name: 'Gorm the Appellant', title: 'Who Will Not Be Sentenced' },
+    boss: { name: 'Varg the Condemned', title: 'Who Was Sentenced Unheard' },
     before: (c) =>
-      ({ ...story('theAppeal', 'The Appeal', 'dungeon', { fenwick: giver('herald', 'Master Fenwick'), a: hero(c[0] ?? 'knight', 220), who: stranger('tyrant', 340), gorm: foe('orcWarlord', 460, 1.2, { name: 'Gorm the Appellant', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'dust', caption: 'The throne room, the court in session', lines: [say('fenwick', 'All rise. Or, in the case of the appellants, all come through the breach, I suppose.')] },
-        { cam: wide(340, 205), ...shoot('medium', 'who', 'pushIn'), lines: [tell('On the second throne a figure sits in a heavy crown, quite still, chin on one fist, as if the whole keep were a matter to be decided.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Are you going to fight, or just sit there?'), say('who', 'I am going to sit here. That is how a court is held. You are the evidence.')] },
-        { cam: wide(460, 205), ...shoot('low', 'gorm', 'pushIn', 'smash'), acts: [{ who: 'gorm', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('Gorm the Appellant', 'Who Will Not Be Sentenced'), lines: [say('gorm', 'We appeal! All of us! Mostly with clubs!', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Objection noted.')] },
+      ({ ...story('theAppeal', 'The Appeal', 'dungeon', { fenwick: giver('herald', 'Master Fenwick'), a: hero(c[0] ?? 'knight', 220), who: stranger('tyrant', 340), gorm: foe('orcWarlord', 460, 1.2, { name: 'Varg the Condemned', hidden: true }) }, [
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'dust', caption: 'The throne room, before midnight', lines: [say('fenwick', 'They are at the breach, my lord. I will not announce you to an empty chair.')] },
+        { cam: wide(340, 205), ...shoot('medium', 'who', 'pushIn'), lines: [tell('On a burnt throne sits a man in a heavy crown, quite still, waiting for them to come and take him.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'You owe them more than your death.'), say('who', 'I have nothing else left to pay with. Tell me what else there is.')] },
+        { cam: wide(460, 205), ...shoot('low', 'gorm', 'pushIn', 'smash'), acts: [{ who: 'gorm', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('Varg the Condemned', 'Who Was Sentenced Unheard'), lines: [say('gorm', 'You never even *asked* what I had done! Get up, old man! Get up and look at me!', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'He will answer you standing. But you will not have the people of this house.')] },
       ]), place: 'throneHall' }),
     after: (c) =>
       ({ ...story('theAppealAfter', 'The Appeal', 'dungeon', { a: hero(c[0] ?? 'knight', 240), who: stranger('tyrant', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The appellants lie where they fell. On the second throne, at long last, the figure in the crown stands up.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Appeal dismissed. The keep has given its evidence well. Tell the herald he may announce me.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('The hall is still. On the burnt throne, slowly, the man in the crown gets to his feet.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'I should have asked. I will ask, from now on. Herald, begin with their names.')] },
       ]), place: 'throneHall' }),
   },
 
@@ -247,7 +247,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     // (Yesterday's Visitor, part 2: the thing that eats hours comes to the clockmaker's shop at a quarter past three, with foes of every age)
     id: 'hourOutOfPlace',
     title: 'The Hour Out of Place',
-    blurb: "At a quarter past three the thing that eats hours comes to Hesper Tock's shop, with foes from every age behind it.",
+    blurb: "At a quarter past three the Hour-Eater comes to Hesper Tock's shop, with foes from every age behind it.",
     land: 'desert',
     like: { army: 'golems', wave: 12 },
     ease: 0.39,
@@ -257,26 +257,26 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       { foes: ['mazeMino1', 'clanBrute', 'hellImp', 'boneVolley'] },
       { foes: ['demonLord', 'yokaiFox', 'ironGolem', 'spearman', 'mazeGorgon1'], boss: 'final' },
     ],
-    boss: { name: "Never-o'-Clock", title: 'Who Eats the Hours' },
+    boss: { name: 'The Hour-Eater', title: "Who Swallowed a City's Last Hour" },
     before: (c) =>
-      story('hourOutOfPlace', 'The Hour Out of Place', 'desert', { tock: giver('clock', 'Hesper Tock'), a: hero(c[0] ?? 'wizard', 220), who: stranger('timeWitch', 330), never: foe('demonLord', 460, 1.2, { name: "Never-o'-Clock", hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'dust', caption: 'Outside the clockmaker’s shop, at a quarter past three', lines: [say('tock', 'A quarter past three. Again. I have heard it strike that eleven times tonight.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'dust', lines: [tell('A woman waits in the doorway with an hourglass in one hand, turning it over and over, as if she were keeping it company.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Have we met?'), say('who', 'Tomorrow. You were very brave. Do it again now, please.')] },
-        { cam: wide(460, 205), ...shoot('low', 'never', 'pushIn', 'smash'), acts: [{ who: 'never', enter: 460, from: 'right' }], cue: 'eliteSting', fx: ['flash'], title: card("Never-o'-Clock", 'Who Eats the Hours'), lines: [say('never', 'Every minute you waste is mine. You have wasted so very many.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Then let us not waste this one.')] },
+      story('hourOutOfPlace', 'The Hour Out of Place', 'desert', { tock: giver('clock', 'Hesper Tock'), a: hero(c[0] ?? 'wizard', 220), who: stranger('timeWitch', 330), never: foe('demonLord', 460, 1.2, { name: 'The Hour-Eater', hidden: true }) }, [
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'dust', caption: 'Outside the clockmaker’s shop, at a quarter past three', lines: [say('tock', 'A quarter past three. Nobody on this street has gone to bed. We are waiting up with her.')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'dust', lines: [tell('A woman stands in the doorway with an hourglass in her hands. The sand in it is running upwards.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Have we met?'), say('who', 'Four hundred times. You have never been here before. I do not know what comes next.')] },
+        { cam: wide(460, 205), ...shoot('low', 'never', 'pushIn', 'smash'), acts: [{ who: 'never', enter: 460, from: 'right' }], cue: 'eliteSting', fx: ['flash'], title: card('The Hour-Eater', "Who Swallowed a City's Last Hour"), lines: [say('never', 'Four hundred nights you have fed me, little witch. This street will make *one more*.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Not this street. Not this time.')] },
       ]),
     after: (c) =>
       story('hourOutOfPlaceAfter', 'The Hour Out of Place', 'desert', { a: hero(c[0] ?? 'wizard', 240), who: stranger('timeWitch', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('Inside the shop every clock strikes four at once, and then, very politely, carries on.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'There. That is how it went. Tell the clockmaker I start at your keep yesterday.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), lines: [tell('Inside the shop, every clock strikes four.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Four. That is what it sounds like. I had always wondered.')] },
       ]),
   },
   {
     // (The Scorched Eyrie, part 3: the Ogre Clans' net-men climb the crags for the nest, and the rider and her beast hold it)
     id: 'scorchedEyrie',
     title: 'The Scorched Eyrie',
-    blurb: 'The chief of the net-men leads the Ogre Clans up the high crags, to take a nest of two eggs and the rider who guards it.',
+    blurb: 'The chief of the net-men leads the Ogre Clans up the high crags, for a nest of two eggs and its guard.',
     land: 'snow',
     like: { army: 'golems', wave: 14 },
     ease: 0.43,
@@ -289,23 +289,23 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'Hrask the Wing-Breaker', title: 'Chief of the Net-Men' },
     before: (c) =>
       story('scorchedEyrie', 'The Scorched Eyrie', 'snow', { wren: giver('falconer', 'Wren Halloway'), a: hero(c[0] ?? 'archer', 220), who: stranger('dragoon', 330), hrask: foe('hornedOgre', 460, 1.2, { name: 'Hrask the Wing-Breaker', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'snow', caption: 'The high crags above the keep', lines: [say('wren', 'Cold, is it not? Give it a minute. It will not be.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'snow', lines: [tell('By a nest of scorched branches stands a rider with a lance, and behind her something enormous breathes out smoke, very slowly, round two eggs.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), weather: 'snow', lines: [say('a', 'We came to help.'), say('who', 'Then stand on the left. He breathes to the right, and he does not always look first.')] },
-        { cam: wide(460, 205), ...shoot('low', 'hrask', 'pushIn', 'smash'), weather: 'snow', acts: [{ who: 'hrask', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('Hrask the Wing-Breaker', 'Chief of the Net-Men'), lines: [say('hrask', 'Scales for the market! Claws for the hall! Eggs for breakfast!', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), weather: 'snow', acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'Breakfast is cancelled.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'snow', caption: 'The high crags above the keep', lines: [say('wren', 'That is her. She has not slept in four days. Go on up. I will bring the bandages.')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'snow', lines: [tell('By a scorched nest stands a rider with a lance. Behind her a great beast is curled round two eggs.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), weather: 'snow', lines: [say('a', 'We came to help.'), say('who', 'No one ever comes up here to help. Stand on the right of him. His left wing is broken.')] },
+        { cam: wide(460, 205), ...shoot('low', 'hrask', 'pushIn', 'smash'), weather: 'snow', acts: [{ who: 'hrask', enter: 460, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('Hrask the Wing-Breaker', 'Chief of the Net-Men'), lines: [say('hrask', "Cut the wings first! Leave the eggs for me! And bring the girl's *crown*!", 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), weather: 'snow', acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'You will not lay a hand on any of them.')] },
       ]),
     after: (c) =>
       story('scorchedEyrieAfter', 'The Scorched Eyrie', 'snow', { a: hero(c[0] ?? 'archer', 240), who: stranger('dragoon', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'snow', lines: [tell('The net-men go back down the mountain a good deal faster than they came up. The snow hisses where it falls on the nest.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Two eggs and a keep that keeps its word. Tell the falconer we shall come down when they hatch.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'snow', lines: [tell('The net-men are gone from the mountain. Snow falls on the nest, and it melts there.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'One of them is moving. Come here, all of you, close in. He will let you. He has never let anyone.')] },
       ]),
   },
   {
     // (The Fallen Star, part 3: the colossus the crystal golems built round a fallen star begins to climb, and the star-counter goes for its heart)
     id: 'starHearted',
     title: 'The Star-Hearted',
-    blurb: 'In the crystal caves stands a colossus of sapphire with a fallen star for a heart, and it means to climb back into the sky.',
+    blurb: 'In the crystal caves stands a colossus of sapphire with a fallen star for a heart, and it means to climb home.',
     land: 'crystal',
     like: { army: 'infernal', wave: 12 },
     ease: 0.48,
@@ -315,19 +315,19 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
       { foes: ['crystalGolem', 'ironGolem', 'magmaGolem', 'crystalGolem'] },
       { foes: ['sapphireColossus', 'crystalGolem', 'crystalGolem', 'ironGolem'], boss: 'final' },
     ],
-    boss: { name: 'The Star-Hearted', title: 'Who Wants to Go Home' },
+    boss: { name: 'The Star-Hearted', title: 'Who Calls to the Sky' },
     before: (c) =>
       story('starHearted', 'The Star-Hearted', 'crystal', { ivy: giver('archivist', 'Ivy Penhallow'), a: hero(c[0] ?? 'peasant', 220), who: stranger('sage', 330), star: foe('sapphireColossus', 460, 1.2, { name: 'The Star-Hearted', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', rays: true, caption: 'The crystal caves, lit from within', lines: [say('ivy', 'Write everything down. If we are flattened, the next reader will want to know how.')] },
-        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('A quiet man with a star chart stands looking up, counting under his breath, a ladder over one shoulder and a very long pole in his hand.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'What is the pole for?'), say('who', 'For the last part. The parts before it are for you, I am afraid.')] },
-        { cam: wide(460, 205), ...shoot('low', 'star', 'pushIn', 'smash'), acts: [{ who: 'star', enter: 460, from: 'right' }], cue: 'earthRumble', fx: ['rumble', 'glow'], title: card('The Star-Hearted', 'Who Wants to Go Home'), lines: [say('star', 'UP. UP. EVERYTHING IN THE WAY IS ALSO GOING UP.', 'shout')] },
-        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'You can go home. Just not through us.')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'motes', rays: true, caption: 'The crystal caves, lit from within', lines: [say('ivy', 'He is seventy years old, and he will not wait for you. Go with him. Please bring him back.')] },
+        { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'motes', lines: [tell('An old man stands looking up at a giant of sapphire. He is speaking to it in a low voice.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Can it hear you?'), say('who', 'It hears. It is too frightened to listen. You will have to break what they have built round it.')] },
+        { cam: wide(460, 205), ...shoot('low', 'star', 'pushIn', 'smash'), acts: [{ who: 'star', enter: 460, from: 'right' }], cue: 'earthRumble', fx: ['rumble', 'glow'], title: card('The Star-Hearted', 'Who Calls to the Sky'), lines: [say('star', 'UP. I WANT TO GO UP. LET ME OUT. LET ME *OUT*.', 'shout')] },
+        { cam: wide(260, 205), ...shoot('medium', 'a', 'snapZoom'), acts: [{ who: 'a', pose: 'strike' }], lines: [say('a', 'We are coming for you. Hold on.')] },
       ]),
     after: (c) =>
       story('starHeartedAfter', 'The Star-Hearted', 'crystal', { a: hero(c[0] ?? 'peasant', 240), who: stranger('sage', 340) }, [
-        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'motes', lines: [tell('The colossus comes apart like a dropped chandelier, and the star at its heart goes up through the roof of the cave like a spark from a fire.')] },
-        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'Back in its place. The count is whole again. Tell Miss Penhallow I owe her four corrections and a cup of tea.')] },
+        { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'motes', lines: [tell('The colossus breaks apart, and a light goes up through the roof of the cave, very slowly.')] },
+        { cam: wide(300, 205), ...shoot('two', 'a', 'still', 'dissolve'), hold: 1.2, lines: [say('who', 'There. Do you see? There is no gap now. Tell Miss Penhallow that I shall come for my charts myself.')] },
       ]),
   },
 ];

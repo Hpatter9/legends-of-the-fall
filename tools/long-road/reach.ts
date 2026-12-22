@@ -3,7 +3,7 @@
 // gold budget (a fresh warband), and after `--tries` lost tries of one stretch the save stops there. Its reach is the furthest stage won. The
 // heroes do not level as they go (the level is the cell's), the bot hires, merges and casts as the balance tools' does.
 //
-//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops] [--no-boons] [--mentor atk|hp|shield] [--move-even]
+//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops] [--no-boons] [--mentor atk|hp|shield] [--move-even] [--pow] [--pow-picks]
 //
 // LONG-ROAD 3: `--stops` adds, over every save of every cell, each stretch's count of saves that reached it, the mean tries it took, and the
 // saves that stopped there, so a lap's first stretch (10, 19, 28: its escorts and speed) can be seen against the stretches round it.
@@ -15,6 +15,7 @@
 import '../joint/off';
 import '../trait-perks/env';
 import '../tactics/off';
+import { POW_SHARE } from '../../src/sim/abilities';
 import { fight, MOVE_EVEN, playOut } from '../../src/sim/battle';
 import { BUILDINGS, maxLevel, newCastle, type BuildingId, type Castle } from '../../src/sim/castle';
 import { boostOf, finish, isBossRun, noteFight, startStage, type Owned, type Run } from '../../src/sim/run';
@@ -55,6 +56,10 @@ if (flag('--late')) ROAD_CURVE.late = Number(flag('--late'));
 if (flag('--knee')) ROAD_CURVE.knee = Number(flag('--knee'));
 const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
 const MENTOR = flag('--mentor') as PerkKind | undefined;
+// (FIX-PAID 3: `--pow` measures the road with a talent's skill power as a true share, `POW_SHARE`; with `--pow-picks` the party learns the talent with
+// skill power of each pair, as `tools/fix-paid/sweep.ts` does, whichever way the switch stands)
+if (process.argv.includes('--pow')) POW_SHARE.on = true;
+const POW_PICKS = process.argv.includes('--pow-picks');
 // (FIX-PAID 2: `--move-even` measures the road with every quickening of a hero's step counted whole, `MOVE_EVEN`)
 if (process.argv.includes('--move-even')) MOVE_EVEN.on = true;
 
@@ -150,7 +155,16 @@ for (const L of LEVELS) {
       const meta = savedAt(L, PARTY, save);
       meta.castle = { ...castle };
       seatMentors(meta);
-      if (TALENTS) for (const k of PARTY) for (const t of [1, 2, 3, 4, 5, 6, 7] as const) for (const node of tierNodes(k, t)) learn(meta, k, node.id);
+      if (TALENTS)
+        for (const k of PARTY) {
+          // (a hero not owned learns nothing: the Paladin, the Warlock and the like had no talents here before)
+          if (!meta.unlocked.includes(k)) meta.unlocked.push(k);
+          for (const t of [1, 2, 3, 4, 5, 6, 7] as const) {
+            const nodes = tierNodes(k, t);
+            const first = POW_PICKS && t > 1 ? nodes.find((x) => x.tal?.pow) : undefined;
+            for (const node of first ? [first, ...nodes] : nodes) learn(meta, k, node.id);
+          }
+        }
       const w = walk(meta, castle, save * 1000 + L);
       bests.push(w.best);
       w.tries.forEach((n, i) => {

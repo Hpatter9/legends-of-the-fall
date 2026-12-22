@@ -19,7 +19,7 @@ const out = 'docs/samples/film-wire-2';
 mkdirSync(out, { recursive: true });
 // (a stand-in only for a film not in yet, and only the stand-ins made are taken out again)
 const STANDINS = ['src/films/intro.mp4'].filter((f) => !existsSync(f));
-// (ONLY=intro,warlord,reduced,fall,keep,road,ending runs those alone; REBUILD=0 keeps out/film-check as it is)
+// (ONLY=intro,warlord,reduced,every,fall,keep,road,ending runs those alone; REBUILD=0 keeps out/film-check as it is)
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const want = (k) => !ONLY || ONLY.includes(k);
 if (process.env.REBUILD !== '0') {
@@ -144,6 +144,21 @@ if (want('warlord')) {
   await skip(page);
   ok((await introMode(page)) === 'short', 'then his short entrance');
   await ctx.close();
+}
+// (SHADOW-PLAY: ONLY=every plays all nine warlords' films in the real build, each to its end, with a picture of its closing name at this phone's crop)
+if (ONLY?.includes('every')) {
+  console.log('every warlord');
+  for (const army of ARMY_IDS) {
+    const { ctx, page } = await open(real);
+    await ready(page);
+    await bossWave(page, army);
+    ok((await filmUp(page, 60000)) === `${army}-warlord`, `${army}: the film`);
+    const len = await page.evaluate(async () => { const v = document.querySelector('#filmHost video'); for (let i = 0; i < 100 && !(v.currentTime > 0.3); i++) await new Promise((r) => setTimeout(r, 100)); const l = v.currentTime > 0.3 ? v.duration : 0; v.currentTime = Math.max(0, l - 1.7); await new Promise((r) => { v.onseeked = r; setTimeout(r, 5000); }); return l; });
+    ok(len > 13, `${army}: it plays (${len.toFixed(1)} s)`);
+    await shot(page, `every-${army}`);
+    ok((await introMode(page, 60000)) === 'short', `${army}: and at its end hands over to the short entrance`);
+    await ctx.close();
+  }
 }
 if (want('reduced')) {
   const { ctx, page } = await open(real, { reduced: true });

@@ -1,6 +1,6 @@
 // The patrons' quests: a hero of the player's, in the tavern, with something of their own to ask, in their own voice (the voices of
-// `quipData.ts`). Each is offered only while that hero is owned, and its riders (a friend, a rival) only once those are owned too (the
-// owner's rule). The six starter heroes have one each, so both starter packs have patrons from the first day. Two of them are a quarrel
+// `codexLore.ts` and `docs/design/voice.md`). Each is offered only while that hero is owned, and its riders (a friend, a rival) only once those are owned too (the
+// owner's rule). The six starter heroes have one each, so both starter packs have patrons from the first day. Two of them are an old wrong
 // in two parts (Tiago and Harrow). Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
@@ -18,7 +18,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
       'Put me at the front. Let me take fifteen thousand, where they can watch my feet and my arm.',
     ],
     going: 'My arm holds. They have stopped talking among themselves, and they are watching.',
-    done: ["This morning I walked the line and pushed at every shield, and not one of them dropped. They will live longer now. These books were my teacher's. He would want them read."],
+    done: ["This morning I walked the line and pushed at every shield, and not one of them dropped. They will live longer now. These books were my teacher's. There are notes in them, in his hand. Mind the page on feet."],
     goal: { kind: 'tally', n: 15000, stat: 'taken', by: { heroes: ['knight'] } },
     reward: { crowns: 140, tomes: { small: 3 } },
     mood: 'heroic',
@@ -35,7 +35,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
       'I want to learn that stroke. Three bosses, and a minute for each. If I need longer, I have not understood him.',
     ],
     going: 'I waited too long at the last one. I saw the moment pass. I will not let it pass again.',
-    done: ['Three, and none lived out its minute. I think of how many walked home because it was short. That is what he was trying to teach me.'],
+    done: ['None of the three lived out its minute. I think of how many walked home because it was short. That is what he was trying to teach me.'],
     goal: { kind: 'bossDown', n: 1, quick: 45, with: { heroes: ['samurai'] } },
     reward: { crowns: 200, ores: [{ trait: 'blade', n: 3 }] },
     mood: 'heroic',
@@ -65,11 +65,11 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'any' },
     text: 'Win a wave with Minh on the field and a hero left on a quarter of their health or less',
     offer: [
-      "Twelve of us walked up from the village with farm tools. I keep thinking about the day it goes badly. I need to know that I won't run when one of us is nearly gone.",
+      "Twelve neighbours stood in the lane with me the night the raiders came. Nine of them are buried there. I keep thinking about the next bad night. I need to know I won't step back when one of us is nearly gone.",
       'Let me be there for a fight like that, when someone is down to a quarter of their strength. And let us win it anyway.',
     ],
     going: 'I dreamed about it last night. In the dream I stood still. I hope that was me.',
-    done: ["I didn't run. I saw them go down on one knee, and my feet went forward by themselves. I've written to my mother to say I'm all right. I think it's the first time that it wasn't a kindness."],
+    done: ["I didn't step back. I saw them go down on one knee, and my feet went forward by themselves. I've written home to tell the nine families. I thought they would want to hear that it held."],
     goal: { kind: 'wavesWon', n: 1, lowHp: true, with: { heroes: ['peasant'] } },
     reward: { crowns: 130, stones: 2 },
     mood: 'heroic',
@@ -103,7 +103,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
       'He has loosened the knot. Five times, he says. Five great fires, aimed. Then he will know.',
     ],
     going: 'I drew a circle in the dirt, and the fire stopped at the line. I looked at that line for an hour.',
-    done: ['Five, and none of them strayed. My tutor has sent me his own book. On the first page he has written: "I was never afraid of you. Only for you."'],
+    done: ['None of them strayed. I sent five, and five went where I looked. My tutor has sent me his own book. On the first page he has written: "I was never afraid of you. Only for you."'],
     goal: { kind: 'ults', n: 5, by: { heroes: ['wizard'] } },
     reward: { crowns: 150, tomes: { large: 1 } },
     mood: 'solemn',
@@ -154,7 +154,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
       'We cannot talk about it. We have tried. Put us in the same line for a dozen fights. I would like to find out if he will still stand next to me.',
     ],
     going: 'He covered my left side yesterday. He did not look at me while he did it. But he covered it.',
-    done: ['A dozen, and we are both still here. Last night he said that the boat was too small for one more. He had known it all along. There is a child of the sea, Skerry, who followed him ashore. I told Skerry that this is a good crew.'],
+    done: ['We are both still here, he and I, after a dozen of them. Last night he said that the boat was too small for one more. He had known it all along. There is a child of the sea, Skerry, who followed him ashore. I told Skerry that this is a good crew.'],
     goal: { kind: 'wavesWon', n: 3, all: ['buccaneer', 'dreadPirate'] },
     reward: { crowns: 280, shards: { kind: 'kraken', n: 3 } },
     mood: 'solemn',
@@ -202,11 +202,11 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 3 },
     text: 'Win 3 waves with only spellcasters on the field (Caster, Arcanist or Mystic heroes)',
     offer: [
-      "I was dying when I signed the pact, and I did not read the last line. I have now. My patron may take one memory from me each year. Last winter it took my mother's face.",
+      "My brother had a fever, and I signed the pact to save him. I read the last line afterwards. He lived. My patron may take one memory from me each year, and last winter it took my mother's face.",
       'There is one way to refuse it. Ten victories won with none beside me but those who have studied: Caster, Arcanist or Mystic. It believes that such people never stand by one another.',
     ],
     going: 'It speaks to me when I am nearly asleep. It asks who I think will stay.',
-    done: ['They stayed, all ten times. It gave the memory back. She had grey eyes. A woman named Adaeze heard what we had done. She keeps hours in the way that others keep money, and she would like to speak with you.'],
+    done: ['They stayed, all ten times. It gave the memory back. She had grey eyes. A woman named Adaeze heard what we had done. She knows something about losing the same thing over and over, and she would like to speak with you.'],
     goal: { kind: 'wavesWon', n: 3, only: { traits: ['caster', 'arcanist', 'mystic'] } },
     reward: { crowns: 280, shards: { kind: 'timeWitch', n: 2 } },
     mood: 'eerie',
@@ -219,11 +219,11 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 3 },
     text: 'Win 2 waves with only Undead heroes on the field',
     offer: [
-      'The living are kind to me. They move along the bench to make room. But I see how they breathe through their mouths, and I remember when I did the same for my grandfather.',
+      'The living are kind to me. They move along the bench to make room. But I see how they hold their breath, and I do not blame them. I hold no breath at all.',
       'I would like to stand for a while with those who are like me. Ten fights, only the dead. No one there will need to be kind.',
     ],
-    going: 'It is good. We do not talk much. One of them remembers rain.',
-    done: ['I am better for that. There was a woman who had been a miller. She knew my village. She says that the bridge still stands. Here, this grew where we rested. It is a living thing. I thought you should have it.'],
+    going: 'It is good. We do not talk much. One of them remembers rain. I woke in rain. I told her so.',
+    done: ['I am better for that. There was a miller among them who thought that she knew my face. She says I used to lift her sacks for her, and would not be paid. I did not know that about myself. Here, this grew where we rested. It is a living thing. I thought you should have it.'],
     goal: { kind: 'wavesWon', n: 2, only: { traits: ['undead'] } },
     reward: { crowns: 260, ores: [{ trait: 'warden', n: 4 }] },
     mood: 'sad',
@@ -240,7 +240,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
       'I want to be faster than that bell. Ten fights, each one won in forty seconds. Then I will know that if I had been ready, it would have mattered.',
     ],
     going: 'I hear it every time we begin. I have never got past the ninth stroke.',
-    done: ['Ten times, and it never reached twelve. So it would have mattered. I thought that would be worse to know. It is not. I have not heard the bell since. This powder is dry. Keep it so, always.'],
+    done: ['It never reached twelve. Not once in the ten. So it would have mattered. I thought that would be worse to know. It is not. I have not heard the bell since. This powder is dry. Keep it so, always.'],
     goal: { kind: 'wavesWon', n: 1, quick: 30, with: { heroes: ['gunslinger'] } },
     reward: { crowns: 260, ores: [{ trait: 'marksman', n: 2 }, { trait: 'gunner', n: 2 }] },
     mood: 'grim',
@@ -252,10 +252,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
     hero: 'rifleBot',
     needs: { kind: 'level', n: 30 },
     text: 'Your Machine heroes fire 4 ultimates, across fights',
-    offer: [
-      "UNIT ROOK-7 REPORTS A FAULT. FINAL-FIRING ROUTINE IS 0.3 DEGREES FROM TRUE. AT LONG RANGE THIS IS ONE ALLY'S WIDTH. FAULT IS NOT ACCEPTABLE.",
-      'TEST REQUIRED: THIRTY ULTIMATE FIRINGS BY MACHINES, AND SIX VICTORIES WITH A MACHINE IN THE LINE AND NO HERO LOST.',
-    ],
+    offer: ["UNIT ROOK-7 REPORTS A FAULT. FINAL-FIRING ROUTINE IS 0.3 DEGREES FROM TRUE. AT LONG RANGE THIS IS ONE ALLY'S WIDTH. FAULT IS NOT ACCEPTABLE. TEST REQUIRED."],
     going: 'CALIBRATION IN PROGRESS. CURRENT ERROR: 0.1 DEGREES. DO NOT STAND IN THE LINE OF FIRE.',
     done: ['CALIBRATION COMPLETE. ERROR: 0.0 DEGREES. SIX BATTLES. NO ALLY LOST. UNIT HAS NO WORD FOR THE PRESENT STATE. UNIT WISHES IT TO CONTINUE.'],
     goal: { kind: 'ults', n: 4, by: { traits: ['machine'] } },
@@ -270,11 +267,11 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 4 },
     text: 'Beat 5 bosses with Vesper on the field',
     offer: [
-      'I have walked at the side of the dying for longer than your keep has stood. I do not choose the hour. I only see that it is kept.',
+      'I sat with the dying of my village until there was nobody left to sit with. I do not choose the hour. I only see that it is kept, and that no one meets it alone.',
       'Eight lords of these armies have broken theirs. They should be dead, some of them a hundred years ago, and each stolen year was taken from someone. Bring me to them on the Hard road within seven days. After that the moon is new, and they can hide from me.',
     ],
     going: 'Some of the hours are paid. I hear the others, like clocks in a locked room.',
-    done: ['Eight, and each was given back. There is a child in the village below who was to die this winter. I looked for her hour last night, and it had moved. I could not find the end of it. This ore can only be seen in the dark. Keep it near you.'],
+    done: ['Each of the eight gave back what he had stolen. There is a child in the village below who was to die this winter. I looked for her hour last night, and it had moved. I could not find the end of it. This ore can only be seen in the dark. Keep it near you.'],
     goal: { kind: 'bossDown', n: 5, with: { heroes: ['reaper'] } },
     reward: { crowns: 450, ores: [{ trait: 'assassin', n: 4 }] },
     mood: 'eerie',

@@ -174,6 +174,13 @@ export function outOfTime(b: Battle, allowance: number, out: BattleEvent[]): boo
   return true;
 }
 
+/** FOES-TIRE: whether a lost fight was lost to the clock: heroes and foes both still standing when the last of its time ran out (not a duel, nor
+ *  a quest battle ended by a rule of its own). `limit` is the time a fight is given at first. */
+export function lostToTime(b: Battle, limit: number): boolean {
+  if (b.phase !== 'lost' || b.duel || b.t < (b.timeLimit ?? limit)) return false;
+  return b.units.some((u) => u.alive && ofParty(u)) && b.units.some((u) => u.alive && u.side === 'foe');
+}
+
 /** The switch of the decoys' fading (off: a fight as it was, for `tools/fix-late-game/decoys.mjs` to measure against). */
 export const DECOYS_FADE = { on: true };
 
