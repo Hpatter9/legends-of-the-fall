@@ -427,5 +427,5 @@ body.eidAway > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNo
 .ecLayer.shadow :is(.ecName, .ecSay, .ecBars) { display: none; }
 .ecLayer.shadow:is([data-stage='sprite'], [data-stage='build']) .ecSkip { opacity: 1; }
 /* (EIDOLON-RESTAGE: dark from the horn on, straight into the film; the blow after it has a dark of its own) */
-.ecLayer.shadow .ecDim { opacity: 0.92; transition: none; }
+.ecLayer.shadow .ecDim { background: #090403; opacity: 0.9; transition: none; }
 .ecLayer.shadow:is([data-stage='strike'], [data-stage='after'], [data-stage='resume'], [data-stage='out']) .ecDim, .ecLayer.shadow .ecWash { opacity: 0; }

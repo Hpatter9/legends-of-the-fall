@@ -278,6 +278,8 @@ interface Playing {
   film: HTMLVideoElement | null;
   /** This call is told by a film: on the board there is only its blow. */
   asFilm: boolean;
+  /** Its blow on the board has begun. */
+  blown: boolean;
   filmCues: number;
   filmOff: boolean;
   /** The fight's music is let go for its held quiet (`hush`). */
@@ -774,6 +776,7 @@ export class EidolonCall {
   private startBlow(p: Playing, v: HTMLVideoElement | null): void {
     const b = this.b;
     const pixi = this.opts.pixi?.();
+    p.blown = true;
     this.dropBlow();
     if (!b || !pixi) return;
     const byId = new Map(b.units.map((u) => [u.id, u]));
@@ -966,7 +969,7 @@ export class EidolonCall {
       spec, src, ground, marks, exit, fig, shadow, wakeOwed: 0, built: false, runs: [],
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: asFilm ? m.BUILD : m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,
-      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, filmCues: 0, filmOff: false, hushed: false,
+      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, blown: false, filmCues: 0, filmOff: false, hushed: false,
     };
     // (EIDOLON-EPIC: a new call's beats are its hits: one tick let through for each)
     if (this.p.film) L.insertBefore(this.p.film, flash);
@@ -1178,6 +1181,8 @@ export class EidolonCall {
     this.pass(p, was, step);
     this.film(p);
     if (p.asFilm) {
+      // (skipped, or the film never shown: it went before the strike came, and the blow begins on it all the same)
+      if (p.struckDone && !p.film && !p.blown) this.startBlow(p, null);
       // (the HUD goes with the horn, and comes back with the light: the board is never seen bright between the two)
       const beats = BLOWS[p.e.id].beats;
       this.hud(p.t < p.m.STRIKE + beats.LIGHT * this.blowPace || !this.blowOn);

@@ -69,7 +69,8 @@ await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
 await page.waitForTimeout(1200);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
-await page.mouse.click(6, 400);
+// (the first touch, for the sound, on nothing: a real tap would land on one button or another, by the phone's size)
+await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown')));
 if (STYLE === 'film' && !(await page.evaluate((id) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id); }, PICK))) console.log('FAIL the film was not fetched');
 await page.evaluate(([party, stage, army]) => {
   const g = window.__game;
