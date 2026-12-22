@@ -97,8 +97,25 @@ const blocks = new Map<number, readonly number[]>();
 export function themeBlock(n: number): readonly number[] {
   const got = blocks.get(n);
   if (got) return got;
+  // (FIX-LATE-GAME: worked out in a loop from the last block kept, never a call inside a call for each block: a phone whose clock is set
+  // centuries ahead asked for a block tens of thousands deep, and the page stopped with the stack full)
+  let from = n;
+  while (from > 0 && !blocks.has(from - 1)) from--;
+  for (let k = from; k < n; k++) {
+    blocks.set(k, orderBlock(k, k > 0 ? blocks.get(k - 1)! : null));
+    // (a long way to go keeps only the block before: a block needs that one and nothing older; block 0 is always kept)
+    if (k - from > BLOCKS_KEPT && k > 2) blocks.delete(k - 2);
+  }
+  const order = orderBlock(n, n > 0 ? blocks.get(n - 1)! : null);
+  blocks.set(n, order);
+  return order;
+}
+/** A jump of more blocks than this (a clock set years ahead) drops the blocks it passes on the way. */
+const BLOCKS_KEPT = 64;
+
+/** One block's order, given the block's before it (null for block 0). */
+function orderBlock(n: number, prev: readonly number[] | null): readonly number[] {
   const len = DAILY_THEMES.length;
-  const prev = n > 0 ? themeBlock(n - 1) : null;
   const was = new Map<number, number>(prev ? prev.map((t, i) => [t, i]) : []);
   const rng = new Rng(mixSeed(n, 0x7e3e));
   const order: number[] = [];
@@ -122,7 +139,6 @@ export function themeBlock(n: number): readonly number[] {
     return false;
   };
   if (!place(0)) throw new Error(`no order for theme block ${n}`);
-  blocks.set(n, order);
   return order;
 }
 

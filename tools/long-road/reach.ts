@@ -3,17 +3,19 @@
 // gold budget (a fresh warband), and after `--tries` lost tries of one stretch the save stops there. Its reach is the furthest stage won. The
 // heroes do not level as they go (the level is the cell's), the bot hires, merges and casts as the balance tools' does.
 //
-//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops] [--no-boons]
+//   node tools/long-road/reach.mjs [--levels 10,20,30,40,60] [--castles none,half,maxed] [--saves 6] [--tries 4] [--talents] [--max 300] [--stops] [--no-boons] [--mentor atk|hp|shield] [--move-even]
 //
 // LONG-ROAD 3: `--stops` adds, over every save of every cell, each stretch's count of saves that reached it, the mean tries it took, and the
 // saves that stopped there, so a lap's first stretch (10, 19, 28: its escorts and speed) can be seen against the stretches round it.
 // ROAD-BOONS: the bot takes the first Boon of each mid-boss's offer (`--no-boons`: none, the road as it was).
 // LONG-ROAD 5: a lost stretch restarts from its waystone's snapshot (`--fresh`: a fresh warband with the gold, as before); the stretches are
 // fought on their armies' big maps with their crowds (`--small`: the small boards; `--crowd 0`: no crowds).
+// FIX-PAID 2: `--mentor atk|hp|shield` seats a level-100 mentor of that perk in each calling (heroes outside the party), so the whole party
+// are apprentices at the perk's top band, and each run takes the perks as the page's does (`takeLegacy`): the road with the Mentors' Lodge.
 import '../joint/off';
 import '../trait-perks/env';
 import '../tactics/off';
-import { fight, playOut } from '../../src/sim/battle';
+import { fight, MOVE_EVEN, playOut } from '../../src/sim/battle';
 import { BUILDINGS, maxLevel, newCastle, type BuildingId, type Castle } from '../../src/sim/castle';
 import { boostOf, finish, isBossRun, noteFight, startStage, type Owned, type Run } from '../../src/sim/run';
 import { heroRank } from '../../src/sim/meta';
@@ -30,6 +32,8 @@ import { learn, tierNodes } from '../../src/sim/talents';
 import type { Meta } from '../../src/sim/meta';
 import { autoBoon, offerBoons, takeBoon } from '../../src/sim/roadBoons';
 import { boundOf } from '../../src/sim/warHorn';
+import { CALLINGS, callingOf, legacyBoost, PERKS, takeLegacy, type PerkKind } from '../../src/sim/legacy';
+import { xpFor } from '../../src/sim/levels';
 
 const flag = (k: string): string | undefined => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
 const LEVELS = (flag('--levels') ?? '10,20,30,40,60').split(',').map(Number);
@@ -50,6 +54,23 @@ if (flag('--early')) ROAD_CURVE.early = Number(flag('--early'));
 if (flag('--late')) ROAD_CURVE.late = Number(flag('--late'));
 if (flag('--knee')) ROAD_CURVE.knee = Number(flag('--knee'));
 const PARTY = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
+const MENTOR = flag('--mentor') as PerkKind | undefined;
+// (FIX-PAID 2: `--move-even` measures the road with every quickening of a hero's step counted whole, `MOVE_EVEN`)
+if (process.argv.includes('--move-even')) MOVE_EVEN.on = true;
+
+/** `--mentor`: a mentor of the asked perk seated in every calling, at level 100, none of them of the party. */
+function seatMentors(meta: Meta): void {
+  if (!MENTOR) return;
+  meta.castle.hall = CALLINGS.length;
+  meta.mentors = {};
+  for (const c of CALLINGS) {
+    const kind = Object.keys(PERKS).find((k) => callingOf(k) === c && PERKS[k].kind === MENTOR && !PARTY.includes(k));
+    if (!kind) continue;
+    // (its level alone is set: it is not added to the heroes owned, so nothing but its perk reaches the fights)
+    meta.xp[kind] = xpFor(100);
+    meta.mentors[c] = { kind, since: 0 };
+  }
+}
 
 function castleOf(kind: string): Castle {
   const c = newCastle();
@@ -64,7 +85,7 @@ function playStretch(meta: Meta, run: Run, castle: Castle): boolean {
     autoRound(run, meta, false);
     const b = startStage(run);
     // (with talents, the heroes fight with what they learnt, as the balance tool's deep levels do)
-    autoDeploy(b, run, meta, TALENTS ? (h: Owned) => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), heroStats(meta, h.kind)) : undefined);
+    autoDeploy(b, run, meta, TALENTS ? (h: Owned) => legacyBoost(run.legacy, h.kind, boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), heroStats(meta, h.kind))) : undefined);
     fight(b);
     maybeSpells(b, meta, castle);
     playOut(b);
@@ -81,7 +102,7 @@ function walk(meta: Meta, castle: Castle, save: number): { best: number; tries: 
   let from = 0;
   let best = 0;
   const tries: number[] = [];
-  let run = startRoad(PARTY, castle, mixSeed(save, 0x7a0d, 0), 0);
+  let run = takeLegacy(meta, startRoad(PARTY, castle, mixSeed(save, 0x7a0d, 0), 0));
   // (the save's waystone snapshots, in memory)
   const kept = new Map<string, string>();
   const stones = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
@@ -107,7 +128,7 @@ function walk(meta: Meta, castle: Castle, save: number): { best: number; tries: 
       tries.push(n);
       break;
     }
-    run = kept ?? startRoad(PARTY, castle, mixSeed(save, 0x7a0d, from * 100 + n), from);
+    run = kept ?? takeLegacy(meta, startRoad(PARTY, castle, mixSeed(save, 0x7a0d, from * 100 + n), from));
   }
   return { best, tries };
 }
@@ -117,7 +138,7 @@ const median = (xs: number[]): number => {
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
 
-console.log(`The Long Road's reach (${BOONS ? 'Boons taken at the mid-bosses' : 'no Boons'}; ${FRESH ? 'restarts hire afresh' : 'restarts from the waystone snapshot'}; ${ROAD_MAPS.on ? 'big maps' : 'small boards'}, crowd x${ROAD_CROWD.per} a stretch; the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''})`);
+console.log(`The Long Road's reach (${BOONS ? 'Boons taken at the mid-bosses' : 'no Boons'}; ${FRESH ? 'restarts hire afresh' : 'restarts from the waystone snapshot'}; ${ROAD_MAPS.on ? 'big maps' : 'small boards'}, crowd x${ROAD_CROWD.per} a stretch; the recruits' party: ${PARTY.join(', ')}; ${SAVES} saves a cell, ${TRIES} tries a stretch at most; curve start ${ROAD_CURVE.start}, x${ROAD_CURVE.early} a stretch to stretch ${ROAD_CURVE.knee}, then x${ROAD_CURVE.late}${TALENTS ? '; every talent the level opens' : ''}${MENTOR ? `; a level-100 ${MENTOR} mentor in every calling` : ''}${MOVE_EVEN.on ? '; MOVE_EVEN on' : ''})`);
 console.log(`restart budgets: ${[1, 2, 3, 4, 5].map((n) => `stage ${n * STRETCH}: ${roadBudget(n)}`).join(' · ')}`);
 const head = ['level', ...CASTLES.map((c) => `castle ${c} (rank ${castleRank({ castle: castleOf(c), keep: { plots: {} } } as unknown as Meta)})`)];
 console.log(head.map((h, i) => (i ? h.padStart(30) : h.padEnd(8))).join(''));
@@ -128,6 +149,7 @@ for (const L of LEVELS) {
     for (let save = 1; save <= SAVES; save++) {
       const meta = savedAt(L, PARTY, save);
       meta.castle = { ...castle };
+      seatMentors(meta);
       if (TALENTS) for (const k of PARTY) for (const t of [1, 2, 3, 4, 5, 6, 7] as const) for (const node of tierNodes(k, t)) learn(meta, k, node.id);
       const w = walk(meta, castle, save * 1000 + L);
       bests.push(w.best);

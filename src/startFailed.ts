@@ -6,6 +6,7 @@
 import { menuChoice, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { showCopyCode } from './saveCodeView';
 import { SAVE_KEYS, settings, startOver } from './settings';
+import { answersSure } from './sureRules';
 import { faultText, START_FAILED_WORDS as W, SURE_MS } from './startFailedRules';
 
 /** Put the card up over the loading screen. It has no way out but its three choices. */
@@ -36,7 +37,8 @@ export function showStartFailed(err: unknown): void {
     title: W.over.title,
     lines: [W.over.line],
     onPick: () => {
-      if (Date.now() - armed <= SURE_MS) return startOver();
+      // (FIX-FINGERS: a finger's bounce is no answer)
+      if (Date.now() - armed <= SURE_MS) return void (answersSure(armed, Date.now()) && startOver());
       armed = Date.now();
       setWords(over, W.sure);
       setTimeout(() => {

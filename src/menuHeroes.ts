@@ -1,6 +1,7 @@
 // The hero detail sheet (opened from a tap on a hero in the tavern): portrait, rank stars, level, XP bar, role, stats and
 // skills. Reads the meta only.
 
+import { answersSure } from './sureRules';
 import { glyphWord } from './paintedButton';
 import { releaseIcon, RELEASE_ICON } from './ornateMenu';
 import { ALL_HEROES, UNITS } from './sim/units';
@@ -72,7 +73,7 @@ function legacyBlock(box: HTMLElement, meta: Meta, kind: string, redraw: () => v
     wrap.append(el('p', 'legacyLine', 'In the Mentors’ Lodge, mentoring. Recall them from the Lodge\'s card in the castle.'));
   } else if (levelOfKind(meta, kind) >= LEGACY.RETIRE_LEVEL) {
     const perk = PERKS[kind];
-    wrap.append(detailHeading('Retire to the Lodge', `${calling === 'arcane' ? 'An' : 'A'} ${calling} mentor for ${apprenticeCount(calling)} ${calling} heroes`));
+    wrap.append(detailHeading('Retire to the Lodge', `${calling === 'arcane' ? 'An' : 'A'} ${calling} mentor for ${apprenticeCount(calling)} ${calling} ${apprenticeCount(calling) === 1 ? 'hero' : 'heroes'}`));
     if (perk) wrap.append(el('p', 'legacyLine', `${perk.name}: ${perkLine(perk, perk.steps[0])} (more at levels 80 and 100); apprentices below half this hero's level earn +50% XP.`));
     const why = whyNotRetire(meta, kind, Date.now());
     const btn = el('button', 'dossierSkillsLink', why ?? 'Retire to the Lodge  ›');
@@ -81,9 +82,12 @@ function legacyBlock(box: HTMLElement, meta: Meta, kind: string, redraw: () => v
     btn.addEventListener('click', () => {
       if (btn.dataset.sure !== '1') {
         btn.dataset.sure = '1';
+        btn.dataset.at = String(performance.now());
         btn.textContent = 'Retire? They leave the party. Tap again';
         return;
       }
+      // (FIX-FINGERS: a finger's bounce is no answer)
+      if (!answersSure(Number(btn.dataset.at), performance.now())) return;
       if (retire(meta, kind, Date.now())) {
         saveMeta(meta);
         redraw();

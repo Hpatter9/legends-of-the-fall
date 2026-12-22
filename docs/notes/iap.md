@@ -165,6 +165,10 @@ no hero it does not list), the pity case, the every-hero-owned case, and the che
 - **A purchase left half done** (the app closed between Google's payment and the grant): on each start (online) the store's record is
   read and `recoverMissed` grants any transaction made since this save first met the store (`Meta.purchases.since`) and not yet granted,
   with a card saying it arrived. Older ones are never granted again, so a new save or a new phone is not paid twice for consumables.
+  FIX-PAID (`docs/notes/fix-paid-shop.md`): that first meeting is saved the moment it is made (`meetStore`: at the start, as the Shop
+  opens, before a purchase), because a record that was only in memory when the app closed made the next start begin it after the payment
+  and pass the purchase over. And a purchase just made is granted by the store's own record of the account (`grantBought`), the returned
+  transaction's id marked beside it, so a store that names one purchase by two ids cannot have it paid again at the next start.
 - **Entitlements** (cosmetics, the starter's mark) are what RevenueCat says, read on each start, after a purchase and by Restore, and
   cached on the device under `legends.purchases` (`OWNED_KEY`), which is not one of "Start over"'s `SAVE_KEYS`: so they survive a save
   reset, and come back on a new phone or a reinstall through Restore (Google account to RevenueCat's anonymous user, by its restore).

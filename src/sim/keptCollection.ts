@@ -91,6 +91,12 @@ export function shardsNeed(id: KeptId, rank: number): number | undefined {
   return rank >= RANK_MAX ? undefined : RANK_SHARDS[r][rank - 1];
 }
 
+/** FIX-PAID: a relic with no rank left to reach: its shards would all be paid back as crowns (`OVER_CROWNS`, less than any shelf's price), so
+ *  no shelf sells them (`whyNotBuy`, `whyNotBuyFrom`). Read only: a save with no collection yet is not given one. */
+export const relicFull = (m: Meta, id: KeptId): boolean => KEPT[id].rarity !== 'unique' && shardsNeed(id, m.reliquary?.ranks[id] ?? 0) === undefined;
+/** Why such a bundle cannot be bought. */
+export const RELIC_FULL = 'Already at its last rank';
+
 /** What shards gave: the relic unlocked, the rank it reached, and crowns for the shards past rank V. */
 export interface ShardGain {
   id: KeptId;
@@ -126,18 +132,34 @@ export function addShards(m: Meta, id: KeptId, n: number): ShardGain {
   return out;
 }
 
-/** The rank `n` more shards would take a relic to, nothing changed (a chest's peek shows what its open will). */
-export function rankAfter(m: Meta, id: KeptId, n: number): number {
+/** What `n` more shards would do, nothing changed (a chest's peek shows what its open will): the rank they would take the relic to, and
+ *  the crowns the shards past its highest rank would come to (`addShards`' own sums). */
+export function shardsPeek(m: Meta, id: KeptId, n: number): { to: number; crowns: number } {
   // (read only: a save with no collection yet is not given one by a peek)
   const r = m.reliquary ?? fresh();
   let rank = r.ranks[id] ?? 0;
-  if (KEPT[id].rarity === 'unique') return rank;
+  const rarity = KEPT[id].rarity;
+  if (rarity === 'unique' || n <= 0) return { to: rank, crowns: 0 };
   let have = (r.shards[id] ?? 0) + n;
   for (let need = shardsNeed(id, rank); need !== undefined && have >= need; need = shardsNeed(id, rank)) {
     have -= need;
     rank++;
   }
-  return rank;
+  return { to: rank, crowns: rank >= RANK_MAX ? have * OVER_CROWNS[rarity] : 0 };
+}
+/** The rank `n` more shards would take a relic to, nothing changed. */
+export const rankAfter = (m: Meta, id: KeptId, n: number): number => shardsPeek(m, id, n).to;
+
+/** FIX-PAID: the words that go after a line naming a bundle of shards when some of them were past the relic's highest rank and came as
+ *  crowns instead (a chest's line, the Found row, the altar's card); nothing when every shard counted. Before, the crowns were paid and
+ *  nothing said so: the line still read "8 relic shards". */
+export const overWords = (crowns: number): string => (crowns > 0 ? ` (past its highest rank: ${crowns} crowns instead)` : '');
+/** FIX-PAID: what a bundle on sale would give of a relic already at its highest rank, for the stall's sheet (none below it). */
+export function overWarning(m: Meta, id: KeptId, n: number): string {
+  const at = m.reliquary?.ranks[id] ?? 0;
+  const { crowns } = shardsPeek(m, id, n);
+  if (!crowns) return '';
+  return at >= RANK_MAX ? `It is at its highest rank: these shards would come to ${crowns} crowns instead.` : `Some of these shards are past its highest rank: they would come to ${crowns} crowns instead.`;
 }
 
 /** Give a Unique whole (its feat). False when it was already held. */
@@ -284,6 +306,22 @@ export const ALTAR_PITY = 30;
 
 /** Pulls until the altar's pity gives a Legendary's shards (1 is the next). */
 export const pityIn = (m: Meta): number => ALTAR_PITY - (reliquaryOf(m).pulls % ALTAR_PITY);
+
+/** FIX-PAID: whether every relic the altar can draw is at its last rank, so each pull's shards are all paid as crowns. */
+export const altarSpent = (m: Meta): boolean => {
+  const drawn = KEPT_IDS.filter((id) => (ALTAR_ODDS[KEPT[id].rarity as keyof Odds] ?? 0) > 0);
+  return drawn.length > 0 && drawn.every((id) => relicFull(m, id));
+};
+/** FIX-PAID: the crowns a pull pays on average once the altar is spent: its shards at each rarity's rate by the rarity's chance, the
+ *  `ALTAR_PITY`-th pull a Legendary's. */
+export function altarSpentCrowns(): number {
+  const total = Object.values(ALTAR_ODDS).reduce((a, w) => a + (w ?? 0), 0);
+  const plain = (Object.entries(ALTAR_ODDS) as [Exclude<KeptRarity, 'unique'>, number][]).reduce((a, [r, w]) => a + (w / total) * OVER_CROWNS[r], 0);
+  return (ALTAR_SHARDS * (plain * (ALTAR_PITY - 1) + OVER_CROWNS.legendary)) / ALTAR_PITY;
+}
+/** FIX-PAID: the altar's warning before a raven is sent, once it is spent; none before. */
+export const altarSpentLine = (m: Meta): string | undefined =>
+  altarSpent(m) ? `Every relic is at its last rank: a raven here now pays crowns instead, about ${Math.round(altarSpentCrowns())} a pull.` : undefined;
 
 /** What a pull gave. */
 export interface AltarPull extends ShardGain {

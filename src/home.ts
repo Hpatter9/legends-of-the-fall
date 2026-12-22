@@ -4,6 +4,7 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { answersSure } from './sureRules';
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
 import signpostUrl from './art/castle/signpost.png';
@@ -21,7 +22,8 @@ import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
-import { siteBenefit } from './castleTab';
+import { dailyNote, siteBenefit } from './castleTab';
+import { settleClockBack } from './sim/clockBack';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -104,7 +106,7 @@ import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from '.
 import { campGate, castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
 import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -334,7 +336,12 @@ export class Home {
   /** The builders' second: raise what is done (saved, with its build in the courtyard), else tick the countdowns on the page. */
   private tickWorks(): void {
     const m = this.meta;
+    // (FIX-LATE-GAME: the day has turned with the page open: what it shows of the day is drawn again, the Daily's mark, the board's
+    // papers, the stall's news; not under an open card, which the next second sees to)
+    if (this.isOpen && !this.cardOpen && this.dayShown && this.dayShown !== todayKey()) this.refresh();
     if (!m.works) return;
+    // (FIX-LATE-GAME: the clock set back never holds the builders longer than the build's own length)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     const raised = settleWorks(m, Date.now());
     if (raised) {
       saveMeta(m);
@@ -776,9 +783,15 @@ export class Home {
   }
 
   /** Redraw the page that is showing (after crowns or unlocks change elsewhere). */
+  /** FIX-LATE-GAME: the day (yyyymmdd) the page was last drawn on, so a day's turn with the page open is seen (`tickWorks`). */
+  private dayShown = 0;
+
   refresh(): void {
     if (!this.isOpen) return;
     const m = this.meta;
+    this.dayShown = todayKey();
+    // (FIX-LATE-GAME: a wait written while the device's clock was ahead is brought back to its own length, `clockBack.ts`)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     // (a build that finished while the game was away stands now)
     const raised = settleWorks(m, Date.now());
     if (raised) {
@@ -1351,7 +1364,7 @@ export class Home {
       if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
       const grid = menuSection(menu.body, undefined, undefined, 2);
       for (const r of pageRows(rows, per, page)) {
-        const price = `${commas(r.cost)} crowns · ${clockText(r.ms)}`;
+        const price = `${count(r.cost, 'crown')} · ${clockText(r.ms)}`;
         const pick = menuChoice(grid, {
           title: siteName(r.id),
           lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
@@ -1439,7 +1452,8 @@ export class Home {
       next.append(el('i', '', `Level ${level + 1}: `), effectText(id, level + 1));
       gives.append(next);
     } else gives.append(el('p', '', 'Fully built.'));
-    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on.`);
+    // (FIX-PAID: the Daily is fought with no castle, `dailyNote`)
+    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on. ${dailyNote(id)}`);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
     // (DEPTH-BUILD: the Barracks' Sparring Yard: two heroes spar while you are away, for bond points)
@@ -1519,9 +1533,12 @@ export class Home {
         back.addEventListener('click', () => {
           if (back.dataset.sure !== '1') {
             back.dataset.sure = '1';
+            back.dataset.at = String(performance.now());
             back.textContent = 'Sure? Seat shut 7 days';
             return;
           }
+          // (FIX-FINGERS: a finger's bounce is no answer)
+          if (!answersSure(Number(back.dataset.at), performance.now())) return;
           if (recall(m, c, Date.now())) {
             saveMeta(m);
             this.refresh();
@@ -1587,7 +1604,7 @@ export class Home {
     });
     if (primary) {
       primary.replaceChildren(words);
-      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${commas(cost)} crowns, ${clockText(ms)}`);
+      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${count(cost, 'crown')}, ${clockText(ms)}`);
     }
     if (on === 'elsewhere') {
       const w = this.meta.works!;

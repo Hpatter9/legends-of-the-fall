@@ -89,7 +89,9 @@ export function tickAuras(b: Battle, out: BattleEvent[]): void {
       if (!x.alive || x.under || apart(c, x) > a.reach) continue;
       if (x.side === a.side && a.ally) {
         const o = a.ally;
-        if (o.guard && auraGuard(b, x) <= o.guard) x.auraGuard = { share: o.guard, until: hold };
+        // (FIX-PAID: an Eidolon's own guard (`own`: Gorm's 30% for 10s) is not cut short by an aura's of the same share: the Paladin's
+        //  aura took its place with a second's hold, so it was gone as the aura ended or the hero stepped out of it)
+        if (o.guard && auraGuard(b, x) <= o.guard && !(x.auraGuard?.own && x.auraGuard.share >= o.guard && x.auraGuard.until > hold)) x.auraGuard = { share: o.guard, until: hold };
         if (o.atk) {
           if (!x.auraAtk) {
             x.power = (x.power ?? 1) * (1 + o.atk);

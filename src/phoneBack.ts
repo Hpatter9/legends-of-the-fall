@@ -54,6 +54,13 @@ export function topLayer(): { l: BackLayer; e: HTMLElement } | null {
     const holding = open.filter((o) => o.e === hit || o.e.contains(hit));
     if (holding.length) return holding.sort((a, b) => (a.e.contains(b.e) ? 1 : b.e.contains(a.e) ? -1 : 0))[0];
   }
+  // (FIX-FINGERS: a small layer beside its anchor, a tip's bubble, can lie clear of every point above, and Back then did nothing with its
+  // "Got it" on show: the last layer that is uppermost at its own middle)
+  for (const o of open.reverse()) {
+    const r = o.e.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (hit && (hit === o.e || o.e.contains(hit))) return o;
+  }
   return null;
 }
 
