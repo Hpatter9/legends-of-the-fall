@@ -71,8 +71,9 @@ export const DUCHESS_CHAIN: ChainDef = {
     {
       id: 'duchess2',
       title: 'The Shoe',
-      text: 'Clear an army with 3 lives or fewer left',
-      goal: { kind: 'clearArmy', n: 1, livesMost: 3 },
+      text: 'Clear an army with 5 lives or fewer left',
+      hint: 'It is not won by the strong. Go out with fewer than five heroes, and come home.',
+      goal: { kind: 'clearArmy', n: 1, livesMost: 5 },
       found: ['There is something else in the straw. It is a child’s shoe, for the left foot, with the lace undone. The leather has gone as hard as wood. No child in the keep has lost one.'],
       whose: [
         'The oldest woman in the keep asked to hold it. She was six in the fever winter, and her brother was four. Their father could not bury the shoes. He took them out to the stable one night, and when he came in again he was able to light the fire.',

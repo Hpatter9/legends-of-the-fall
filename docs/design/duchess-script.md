@@ -119,7 +119,11 @@ does not, the words will bear another goal of the same meaning. What the deed mu
 >
 > "It was sixty years ago," she says. "It was the same goat. I have told people that. They say that goats do not live so long."
 
-**The deed**: Clear an army with 3 lives or fewer left *(almost nothing left, and go on)*
+**The deed**: Clear an army with 5 lives or fewer left *(little left, and go on)*
+
+**Under it, on its paper**
+
+> It is not won by the strong. Go out with fewer than five heroes, and come home.
 
 > That winter there were eleven people left who could stand. They carried water to the rest. She remembers the sound of the buckets.
 

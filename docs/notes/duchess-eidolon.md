@@ -98,7 +98,7 @@ The seventh chain, in the chains' own machinery, behind the same switch. Its wor
   | Part | Deed | How it is counted |
   | --- | --- | --- |
   | The Ring | 5 army waves won with a hero on the field who has fallen in that run | `Cond.risen`; who fell is in the run's record of its waves (`WaveFacts.fe`) |
-  | The Shoe | an army cleared with 3 lives or fewer left | `livesMost` |
+  | The Shoe | an army cleared with 5 lives or fewer left (a line on its paper says to go with fewer than five heroes) | `livesMost` |
   | The Letter | an army cleared with one hero in every wave, and standing at the end | `together` |
   | The Sword | 3 army waves won with one hero left standing | `lastOne`; a hero sent alone counts, so it never waits on luck |
   | The Crown | army waves won with 15 different heroes | `ChainPart.roll`; never more than the save owns (`partNeed`) |
@@ -138,5 +138,5 @@ twice its size. The Shop's three costumes are her old sheets, whatever her look,
 
 `node tools/duchess-eidolon/deeds.mjs [seed]`: a bot plays the chain at the Old Road's level through real runs, settled as the page settles them, the save written and read after every wave, and each
 wave's count held to a second reading of the deed. Seeds 1 to 3: every deed counted as it was done, and she came in. The Ring took 1 run, the Letter 1, the Sword 1, the Crown 12 to 18 short
-ones, the Old Road 1 to 4 tries. **The Shoe asks the most: 5 to 9 runs.** The strongest five clear Elite with 8 to 10 lives left and fall on Legendary, so sending them alone never did it in 40 runs;
-the way to it is to go a hero or two short. The Old Road lost is counted (`ChainState.lost`), and told in other words after the first time.
+ones, the Old Road 1 to 4 tries. **The Shoe asks the most: 5 or 6 runs** (5 to 9 when it asked for 3 lives or fewer). The strongest five clear Elite with 8 to 10 lives left and fall on Legendary, so sending them alone never did it in 40 runs;
+the way to it is to go short-handed, as its paper says. The Old Road lost is counted (`ChainState.lost`), and told in other words after the first time.

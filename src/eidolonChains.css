@@ -237,6 +237,7 @@
 .dbLight { position: absolute; left: 50%; top: 34%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #e6fff2; box-shadow: 0 0 18px 8px rgb(205 238 221 / 0.55), 0 0 70px 30px rgb(150 200 175 / 0.2); }
 .dbWords { position: absolute; left: 28px; right: 28px; bottom: 13%; margin: 0; text-align: center; font: 400 18px/1.45 var(--display); color: #e9e3d4; text-shadow: 0 2px 6px #000; animation: dbIn 1.4s ease-out 2.2s both; }
 .dbRoad { position: fixed; left: 12px; right: 12px; bottom: 49%; z-index: 20; margin: 0; padding: 7px 22px; background: linear-gradient(90deg, transparent, rgba(6, 9, 8, 0.82) 16% 84%, transparent); pointer-events: none; text-align: center; font: italic 500 16px/1.35 var(--body); color: #eaf5ee; text-shadow: 0 0 6px #000, 0 2px 4px #000; animation: dbLine 3.5s ease both; }
+.eccHint { margin: 4px 0 2px; font: italic 500 14px/1.4 var(--body); color: #d9d2bd; text-align: center; }
 .eccDeed { margin: 10px 0 2px; font: 600 14px/1.4 var(--body); color: #ffe3a0; text-align: center; }
 @keyframes dbIn { from { opacity: 0; } }
 @keyframes dbOut { to { opacity: 0; } }

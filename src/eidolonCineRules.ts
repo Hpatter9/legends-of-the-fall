@@ -27,6 +27,8 @@ export interface ChainCard {
   lines: string[];
   /** DUCHESS-EIDOLON: what is asked, under the lines. */
   deed?: string;
+  /** A line under it: the way to it, where that is not plain. */
+  hint?: string;
   /** An Eidolon whose card art (`eidolons/<id>-card.webp`) heads the card. */
   art?: string;
   /** The primary button's word. */

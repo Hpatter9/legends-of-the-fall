@@ -66,9 +66,9 @@ test('the five deeds: each counts what its paper says and nothing else', () => {
   assert.equal(goalGain(ring, F({ mode: 'daily', fell: ['archer'] })), 0, 'an army wave');
   // (the shoe)
   const clear = { cleared: true, stage: 15, boss: true };
-  assert.equal(goalGain(shoe, F({ ...clear, lives: 3 })), 1);
+  assert.equal(goalGain(shoe, F({ ...clear, lives: 5 })), 1);
   assert.equal(goalGain(shoe, F({ ...clear, lives: 0 })), 1);
-  assert.equal(goalGain(shoe, F({ ...clear, lives: 4 })), 0);
+  assert.equal(goalGain(shoe, F({ ...clear, lives: 6 })), 0);
   assert.equal(goalGain(shoe, F({ lives: 1 })), 0, 'a whole army');
   // (the letter)
   const all = [1, 2, 15].map((s) => ({ s, h: s === 2 ? ['knight', 'cleric'] : ['knight', 'archer'], fl: true }));
@@ -278,6 +278,10 @@ test('the Old Road lost: counted when it is lost for good, kept in the save, and
   assert.deepEqual(roadLost(lose()), { card: ROAD_LOST[0], camp: ROAD_LOST[1] });
   assert.deepEqual(roadLost(lose()), { card: ROAD_LOST_AGAIN });
   assert.equal(readChainState({ chains: JSON.parse(JSON.stringify(m.quests!.chains)) }).chains?.duchess.lost, 2);
-  const json = JSON.parse(readFileSync('docs/lines/new-lines.json', 'utf8')).duchess_road;
+  const lines = JSON.parse(readFileSync('docs/lines/new-lines.json', 'utf8'));
+  const json = lines.duchess_road;
+  const shoe = DUCHESS_CHAIN.parts[1];
+  assert.deepEqual(lines.duchess_shoe, { deed: shoe.text, hint: shoe.hint });
+  assert.equal(foundCards(DUCHESS_CHAIN, 1, shoe.text)[0].hint, shoe.hint, 'and it is on its paper');
   assert.deepEqual(json, { lost: [...ROAD_LOST], lost_again: ROAD_LOST_AGAIN });
 });

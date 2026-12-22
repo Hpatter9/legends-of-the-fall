@@ -68,7 +68,7 @@ function wave(run: Run, seen: Seen, size: number): { b: Battle; won: boolean } {
     const add = !won ? 0 : [
       // (one who fell in an earlier wave is on the field in this one, however it ends for it; or one fell in this and is up again)
       mine.some((u) => seen.down.has(u.def)) || up.some((k) => fell.has(k)) ? 1 : 0,
-      run.cleared && livesLeft(run) <= 3 ? 1 : 0,
+      run.cleared && livesLeft(run) <= 5 ? 1 : 0,
       run.cleared && up.some((k) => seen.every!.has(k)) ? 1 : 0,
       up.length === 1 ? 1 : 0,
       mine.filter((u) => !was.roll.includes(u.def)).length,

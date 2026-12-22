@@ -40,6 +40,8 @@ export interface ChainPart {
   found?: readonly string[];
   whose?: readonly string[];
   handIn?: readonly string[];
+  /** A line under the goal, where the way to it is not plain. */
+  hint?: string;
   /** Its count is of different heroes, not of waves: each who fights a wave its goal counts, once (`ChainState.roll`). */
   roll?: true;
 }

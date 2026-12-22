@@ -42,6 +42,7 @@ function cardOnly(c: ChainCard, offer: boolean): Promise<void> {
     well.classList.add('eccLines');
     for (const line of c.lines) well.append(el('p', '', line));
     if (c.deed) menu.body.append(el('p', 'eccDeed', c.deed));
+    if (c.hint) menu.body.append(el('p', 'eccHint', c.hint));
     if (!c.lines.length) menuNote(menu.body, c.title);
     // (reduced motion: the film is offered, never played on its own)
     if (offer && c.film) {

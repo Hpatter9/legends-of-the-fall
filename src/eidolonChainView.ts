@@ -228,6 +228,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       const p = cur.part;
       body.append(pieceRow(c, m, (pc, i) => showPieceCard({ chain: c.id, part: i, piece: pc })));
       body.append(el('small', 'ecnPart', `Part ${cur.index + 1} of ${stepsOf(c)}: ${p.title}`), el('small', 'ecnGoal', partText(m, p)));
+      if (p.hint) body.append(el('small', 'ecnSaid', p.hint));
       const bar = el('i', 'qlBar');
       const fill = el('span');
       fill.style.width = `${Math.round((cur.progress / partNeed(m, p)) * 100)}%`;

@@ -31,7 +31,7 @@ export function foundCards(c: ChainDef, index: number, text: string): ChainCard[
   const pages = lines.length > PAGE ? [lines.slice(0, PAGE), lines.slice(PAGE)] : [lines];
   return pages.map((page, i) => {
     const last = i === pages.length - 1;
-    return { id: 'chainFound', eyebrow: `In the hay · ${index + 1} of ${c.parts.length}`, title: p.title, lines: page, ...(last ? { deed: text } : {}), button: last ? 'Go out' : 'Go on' };
+    return { id: 'chainFound', eyebrow: `In the hay · ${index + 1} of ${c.parts.length}`, title: p.title, lines: page, ...(last ? { deed: text, ...(p.hint ? { hint: p.hint } : {}) } : {}), button: last ? 'Go out' : 'Go on' };
   });
 }
 
