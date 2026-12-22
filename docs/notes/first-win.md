@@ -36,12 +36,18 @@ and were too low; `BOT_SPELLS=decree` now gives it a loadout it may cast nothing
 
 ## What the game says now (`src/sim/firstWin.ts`)
 
-A *newcomer* is a save with the first army beaten on Normal and nothing else beaten, its party under level 12 on average (`GROWN`).
+A *newcomer* is a save with the first army beaten on Normal and nothing else beaten, its party's average level under `grownAt`: **8 with the
+Mage Tower standing, 12 without it**. (It was 12 alone at first, measured with no building and no spell. Following that pointer to its end
+showed a player who builds as the camp asks sent back to the Orc Warband 4 to 11 times. `node tools/first-win/secondHour.mjs`: with the
+tower and the first crowns spent the Undead Legion is won 88% of the time from level 8. Now the second army comes on run 4 (nine saves in
+ten by run 6) in place of run 6 to 8 (nine in ten by 9 to 13), and the first tries at it, 64 over 48 saves, are won 75% of the time.)
 
 - **Which fight:** the Daily, on a day with one of the four bosses above and not played yet; else the Orc Warband on Normal again.
 - **The camp** says it over the button in place of the army's banner: "Next: the Orc Warband again: you can win it, and your heroes grow.
-  The Undead Legion waits until about level 12." With a raven in hand the last line is "First, send your ravens."; with a
-  building to raise, the camp's own call stands under it. On a Daily's day its plaque glows.
+  The Undead Legion waits for the Mage Tower and about level 8." ("until about level 8" once the tower stands.) With a raven in hand the last line is "First, send your ravens."; with a
+  building to raise, the camp's own call stands under it. On a Daily's day its plaque glows and the line is "Next: the Daily, against the
+  Grove Spearlord: you can win it with the day's five. Your own heroes grow on the Orc Warband." (The Daily is fought with the day's own
+  five heroes, who take its XP: it pays the player crowns and a chest, and does not grow their band.)
 - **The war table** glows on the Orc Warband's camp, and its page opens on Normal (it opened on Hard once the three stars were won).
 - **Every other fight** reads Overmatched to a newcomer, and the Undead Legion's page names the Daily only on a fair day.
 - **After the win** the player stays at the camp; the Undead Legion's card no longer opens by itself.

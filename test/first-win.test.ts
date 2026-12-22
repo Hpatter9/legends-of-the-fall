@@ -10,7 +10,7 @@ import { ARMIES } from '../src/sim/armies';
 import { armyChallenge } from '../src/sim/armyChallenge';
 import { dailyBossName } from '../src/sim/daily';
 import { dateKey } from '../src/sim/dailySeed';
-import { FAIR_BOSSES, firstWinStep, GROWN, newcomer } from '../src/sim/firstWin';
+import { FAIR_BOSSES, firstWinStep, GROWN, GROWN_TOWER, newcomer } from '../src/sim/firstWin';
 import { xpFor } from '../src/sim/levels';
 import { restockBoard } from '../src/sim/questBoard';
 import { QUESTS } from '../src/sim/questData';
@@ -60,7 +60,7 @@ describe('FIRST-WIN: the fight after the first win', () => {
   it('the camp says it in one line, with one way to grow', () => {
     const m = winner();
     m.stones = 0;
-    assert.match(firstWinLine(m, fair, false)!, /^Next: the Daily, against the .+ Your band can win it\. The Undead Legion waits until about level /);
+    assert.match(firstWinLine(m, fair, false)!, /^Next: the Daily, against the .+: you can win it with the day's five\. Your own heroes grow on the Orc Warband\.$/);
     assert.match(firstWinLine(m, hard, true)!, /^Next: the Orc Warband again: you can win it/);
     m.stones = 2;
     m.castle.sanctum = 1;
@@ -72,6 +72,17 @@ describe('FIRST-WIN: the fight after the first win', () => {
     assert.equal(overmatchAdvice(m, ARMIES[1], 0, hard)!.tips.some((t) => t.kind === 'daily'), false);
     assert.match(overmatchAdvice(m, ARMIES[1], 0, hard)!.tips.at(-1)!.text, new RegExp(`about level ${GROWN}, and your party averages 7`));
     assert.match(campWarning(m, ARMIES[1])!, /First play the Orc Warband on Normal/);
+  });
+  it('with the Mage Tower standing the second army is a fair fight sooner', () => {
+    const at = (level: number) => { const m = winner(0, level); m.castle.sanctum = 1; m.castle.mageTower = 1; m.stones = 0; return m; };
+    assert.equal(newcomer(at(GROWN_TOWER - 1)), true);
+    assert.equal(newcomer(at(GROWN_TOWER)), false);
+    assert.notEqual(armyChallenge(at(GROWN_TOWER), ARMIES[1], 0).label, 'Overmatched');
+    assert.equal(newcomer(winner(0, GROWN_TOWER)), true, 'without it, not yet');
+    assert.match(firstWinLine(at(5), hard, false)!, /The Undead Legion waits until about level 8\.$/);
+    const bare = winner();
+    bare.stones = 0;
+    assert.match(firstWinLine(bare, hard, false)!, /The Undead Legion waits for the Mage Tower and about level 8\.$/);
   });
   it('none of the first papers on the quest board asks for a fight they would lose', () => {
     for (const p of [0, 1, 2]) {
