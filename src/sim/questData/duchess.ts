@@ -19,7 +19,7 @@ export const DUCHESS_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'duchessSecondHat',
-    title: 'The Second Hat Emergency',
+    title: 'Second Hat Emergency',
     giver: 'duchess',
     needs: { kind: 'duchess' },
     after: 'duchessHatEmergency',
@@ -46,7 +46,7 @@ export const DUCHESS_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'duchessFriend',
-    title: 'Duchess Wants a Friend',
+    title: 'A Friend for Duchess',
     giver: 'duchess',
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'spell', id: 'wolves' }] },
     text: 'The king casts Call the Wolves 3 times',

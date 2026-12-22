@@ -57,7 +57,7 @@ export const SPOILS_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'gorgonsMirror',
-    title: "The Gorgon's Hand Mirror",
+    title: "The Gorgon's Mirror",
     giver: 'spoils',
     from: ['gorgonQueen'],
     needs: { kind: 'any' },

@@ -26,7 +26,7 @@ async function run(p, go, runes = false, place = true) {
     const g = window.__game;
     const r = JSON.parse(JSON.stringify(g.run));
     Object.assign(r, { seed: 1001, mode: { kind: 'army', army: 'orcs' }, stage: 1, gold: 400 });
-    if (runes && r.runes) r.runes.bag = [{ id: 900, kind: 'gale', level: 1 }, { id: 901, kind: 'arcana', level: 1 }];
+    if (runes && r.runes) r.runes.bag = [{ id: 900, kind: 'gale', lv: 1 }, { id: 901, kind: 'arcana', lv: 1 }];
     g.home.go(() => g.startRun(r));
   }, runes);
   await p.wait(1200);
@@ -260,6 +260,32 @@ const CASES = {
     const now = await rec();
     if (JSON.stringify(now) !== JSON.stringify(paid)) return `pressing on changed the keep: ${JSON.stringify(paid)} to ${JSON.stringify(now)}`;
   },
+  async 'music-under-settings'(p) {
+    // (the clock of the game's sound: running is heard, suspended is quiet. A real tap first, as sound starts only by one)
+    await p.fingers.tap({ x: 180, y: 300 });
+    await run(p, true);
+    const clock = async () => p.page.evaluate(async () => { const c = window.__audioClock; if (!c) return 'none'; const a = c.currentTime; await new Promise((r) => setTimeout(r, 500)); return c.currentTime > a ? 'heard' : 'quiet'; });
+    const say = {};
+    say.fight = await clock();
+    if (say.fight !== 'heard') return `no sound in the fight (${say.fight}; the case proves nothing)`;
+    await p.page.evaluate(() => document.getElementById('gear').click());
+    await p.wait(700);
+    say.settings = await clock();
+    await p.page.evaluate(() => document.getElementById('settingsClose').click());
+    await p.wait(900);
+    say.after = await clock();
+    await p.page.evaluate(() => document.getElementById('pause').click());
+    await p.wait(700);
+    say.paused = await clock();
+    await p.fingers.tap(await need(p, '#fightPause .omChoice'));
+    await p.wait(900);
+    say.pausedSettings = await clock();
+    await p.page.evaluate(() => document.getElementById('settingsClose').click());
+    await p.wait(900);
+    say.pausedAgain = await clock();
+    const want = { fight: 'heard', settings: 'heard', after: 'heard', paused: 'quiet', pausedSettings: 'heard', pausedAgain: 'quiet' };
+    if (JSON.stringify(say) !== JSON.stringify(want)) return JSON.stringify(say);
+  },
   async 'horn-fan-back'(p) {
     await run(p, true);
     await p.fingers.tap(await need(p, '.ehFight', 30000));
@@ -272,6 +298,39 @@ const CASES = {
     if (s.horn !== 1000) return 'putting the horn away spent it';
     await p.wait(1500);
     if ((await p.page.evaluate(() => window.__game.b.t)) === s.t) return 'the fight did not go on once the fan was away';
+  },
+  /** The road's pick: Take, then the phone's Back while the Boon is still on its way into the seal, then Fight at once. */
+  async 'boon-back-mid-take'(p) {
+    await p.page.evaluate(() => {
+      const g = window.__game;
+      const r = JSON.parse(JSON.stringify(g.run));
+      Object.assign(r, { seed: 4242, mode: { kind: 'road', leg: 1, from: 0 }, stage: 6, gold: 600, relics: [], boons: ['cinderCollar', 'stormRing', 'mossBell'] });
+      g.home.go(() => g.startRun(r));
+    });
+    await p.page.waitForFunction(() => !window.__game.homeUp && document.getElementById('home').hidden && window.__game.b.phase === 'deploy', null, { timeout: 20000 });
+    await p.wait(1500);
+    await p.page.evaluate(() => { for (let i = 0; i < 3; i++) document.getElementById('summon').click(); window.__game.autoArrange(true); }); await p.wait(600); await p.page.evaluate(() => { if (!document.querySelector('#roadBoons')) window.__game.offerBoonsWhenClear(); });
+    // (a tip or a coach's card up first holds the pick back: closed as a player closes it)
+    for (let i = 0; i < 8 && !(await at(p, '#roadBoons .rbCard')); i++) {
+      await p.wait(800);
+      await p.page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil:not(#roadBoons)')) v.dispatchEvent(new Event('omclose')); document.getElementById('tipSkip')?.click(); });
+    }
+    if (!(await at(p, '#roadBoons .rbCard'))) return `the pick never came up: ${JSON.stringify(await p.page.evaluate(() => ({ phase: window.__game.b.phase, home: window.__game.homeUp, res: document.getElementById('result').hidden, card: window.__game.cardUp(), boons: window.__game.run.boons, veils: [...document.querySelectorAll('.omVeil, .rvCard, .unlock')].map((v) => v.id || v.className) })))}`;
+    await p.wait(1500);
+    await p.fingers.tap(await need(p, '#roadBoons .rbCard'));
+    await p.wait(700);
+    // (Take, Back and Fight as quick as fingers go, by the page's own clock)
+    await p.page.evaluate(async () => {
+      document.querySelector('#roadBoons .omPrimary').click();
+      await new Promise((ok) => setTimeout(ok, 150));
+      window.__phoneBack();
+    });
+    const s = await p.page.evaluate(() => ({ up: !!document.querySelector('#roadBoons'), relics: window.__game.run.relics ?? [], waiting: window.__game.run.boons ?? null }));
+    if (s.up) return 'Back left the pick up (the case proves nothing)';
+    if (s.relics.length !== 1 || s.waiting) return `the pick is gone from the screen and its Boon not yet the run's: ${JSON.stringify(s)}`;
+    await p.wait(2500);
+    const n = await p.page.evaluate(() => ({ relics: window.__game.run.relics, saved: JSON.parse(localStorage.getItem('legends.road') ?? 'null')?.relics }));
+    if (n.relics.length !== 1 || JSON.stringify(n.saved) !== JSON.stringify(n.relics)) return `after it all: ${JSON.stringify(n)}`;
   },
   async 'runes-under-camp'(p) {
     await run(p, false, true);
@@ -296,6 +355,7 @@ const CASES = {
 };
 const one = async ([name, play]) => {
   const p = await phone(browser, base, { w: W, h: { 393: 852, 360: 780, 412: 915 }[W], save: SAVES.rich() });
+  await p.page.addInitScript(() => { const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(...a) { super(...a); window.__audioClock = this; } }; });
   let why;
   try {
     await p.page.goto(base);

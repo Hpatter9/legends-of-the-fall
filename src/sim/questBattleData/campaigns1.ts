@@ -1,6 +1,6 @@
 // The quest battles of the first six long campaigns (QUESTS-3, `../questData/campaigns1.ts`): four finales that carry a rule of their own.
 // - **The Tide at the Bell** (the Drowned Bell): hold the shore until the clock runs out (`survive`; no boss to fell).
-// - **The Thirteenth Door** (the Thirteen Keys): bring the freed prisoner through (`protect`).
+// - **Door Thirteen** (the Thirteen Keys): bring the freed prisoner through (`protect`).
 // - **The Cub in the Den** (Red Harvest): fell the pack and spare the white cub (`spare`).
 // - **The Furnace Race** (the Iron Choir): fell the Titan before the furnace cools (`race`).
 // Same shape as `../questBattleData.ts`. The cinematics use only narration and heroes (no giver's face). Pure data.
@@ -39,7 +39,7 @@ export const CAMPAIGNS1_BATTLES: readonly QuestBattle[] = [
   },
   {
     id: 'thirteenthDoor',
-    title: 'The Thirteenth Door',
+    title: 'Door Thirteen',
     blurb: 'Kwame leads the gaoler\'s last prisoner up the stair, with the warden of the maze at their heels.',
     land: 'dungeon',
     like: { army: 'labyrinth', wave: 12 },
@@ -53,14 +53,14 @@ export const CAMPAIGNS1_BATTLES: readonly QuestBattle[] = [
     ],
     boss: { name: 'The Last Warden', title: 'Keeper of the Thirteenth Door' },
     before: () =>
-      story('thirteenthDoor', 'The Thirteenth Door', 'dungeon', { kwame: hero('knight', 230), warden: foe('minotaurChampion', 430, 1.3, { name: 'The Last Warden', hidden: true }) }, [
+      story('thirteenthDoor', 'Door Thirteen', 'dungeon', { kwame: hero('knight', 230), warden: foe('minotaurChampion', 430, 1.3, { name: 'The Last Warden', hidden: true }) }, [
         { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'The lowest cell', lines: [tell('Thirteen keys, thirteen turns, and the last door swings out on a stranger in the dark.')] },
         { cam: close('kwame'), ...shoot('close', 'kwame', 'pushIn'), lines: [say('kwame', 'Stay behind my shield. Whatever comes up that stair, comes through me.')] },
         { cam: wide(430, 205), ...shoot('low', 'warden', 'pushIn', 'smash'), acts: [{ who: 'warden', enter: 430, from: 'right' }], cue: 'earthRumble', fx: ['rumble'], title: card('The Last Warden', 'Keeper of the Thirteenth Door'), lines: [tell('Something with horns has been sat on that stair for a very long time.')] },
         { cam: close('kwame'), ...shoot('extreme', 'kwame', 'still'), lines: [say('kwame', 'Then it has had a long rest.', 'whisper')] },
       ]),
     after: () =>
-      story('thirteenthDoorAfter', 'The Thirteenth Door', 'dungeon', { kwame: hero('knight', 260) }, [
+      story('thirteenthDoorAfter', 'Door Thirteen', 'dungeon', { kwame: hero('knight', 260) }, [
         { cam: close('kwame'), ...shoot('close', 'kwame', 'pushIn'), lines: [say('kwame', 'Daylight at the top of the stair. Mind the step.')] },
         { cam: wide(300, 205), ...shoot('wide', undefined, 'pullOut', 'dissolve'), hold: 1.3, lines: [tell('The prisoner blinks at the sun, and does not look back.')] },
       ]),
