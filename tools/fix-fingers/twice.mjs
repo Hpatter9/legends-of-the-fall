@@ -248,10 +248,10 @@ const boonPick = (took) => async (t) => {
   await t.wait(1600);
   if (took) { await t.fingers.tap(await t.need('#roadBoons .rbCard', '', 3000)); await t.wait(700); }
 };
-const roadRest = async (t) => { await t.wait(2600); await t.shut(6); };
+const roadRest = async (t) => { await t.wait(4200); };
 add({ name: 'boon-card', what: 'The road: a Boon tapped to read it', save: rich, quiet: true, to: boonPick(false), at: (t) => t.pt('#roadBoons .rbCard'), other: (t) => t.pt('#roadBoons .rbCard', '', 1), rest: async (t) => { await t.wait(1500); } });
 add({ name: 'boon-take', what: 'The road: Take, on the Boon read', save: rich, to: boonPick(true), at: (t) => t.pt('#roadBoons .omPrimary'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
-add({ name: 'boon-skip', what: 'The road: Skip, with a Boon read', save: rich, to: boonPick(true), at: (t) => t.pt('#roadBoons .omBack'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
+add({ name: 'boon-skip', what: 'The road: Skip, with a Boon read (it asks first)', save: rich, quiet: true, to: boonPick(true), at: (t) => t.pt('#roadBoons .omBack'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
 /** Runes to merge in the bag: four of one kind and two of another, all of level one. */
 const runesRun = async (t) => {
   await t.ev(() => {
