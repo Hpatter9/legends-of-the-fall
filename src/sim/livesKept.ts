@@ -2,8 +2,8 @@
 // run is the wave as it began (`flushRules.ts`): closing the page mid-fight fights it again from its deploy, with the gold, the heroes and
 // the runes it had then. FIX-SAVES kept it wholly so, or a wave cost its lives twice and paid a party fall's gold twice; but then closing the
 // page gave every life the fight had spent back. So the lives alone are written into it, as each is spent: the wave fought again begins with
-// what was left, and counts only what it loses itself. With them goes Last Rites, once used; and a fight lost for good marks its run as
-// ended. Written at once, never as the page is put away: a phone may end the app with no warning. Pure: no DOM; the storage is handed in.
+// what was left, and counts only what it loses itself. With them go the party falls, and Last Rites once used; and a fight lost for good
+// marks its run as ended. Written at once, never as the page is put away: a phone may end the app with no warning. Pure: no DOM; the storage is handed in.
 
 import { settleWave } from './armies';
 import type { Meta } from './meta';
@@ -40,12 +40,18 @@ function amend(run: Run, store: Store, change: (r: Run) => void): boolean {
   return guardedSave(store, key, JSON.stringify(r));
 }
 
-/** Lives were just spent in the fight going: the saved wave keeps the run's count of them, and whether Last Rites has come. Its gold and its
- *  party falls stay as the wave began: a fall in the wave fought again is that fight's own, and pays its Hire once. */
+/** Lives were just spent in the fight going: the saved wave keeps the run's count of them, its party falls (the star for a clear without one
+ *  is lost for good) and whether Last Rites has come. Its gold stays as the wave began: a fall kept is marked unpaid, so one in the wave
+ *  fought again pays its Hire in its place, and no fall pays twice. */
 export const keepLives = (run: Run, store: Store): boolean =>
   amend(run, store, (r) => {
     // (never fewer than it holds: the saved wave's count only climbs)
     r.lives = Math.max(r.lives ?? 0, run.lives ?? 0);
+    const falls = (run.falls ?? 0) - (r.falls ?? 0);
+    if (falls > 0) {
+      r.falls = run.falls;
+      r.fallsUnpaid = (r.fallsUnpaid ?? 0) + falls;
+    }
     if (run.ritesUsed) r.ritesUsed = true;
   });
 

@@ -7,7 +7,7 @@
 //   node tools/ten-lives/run.mjs daily            SAVES days of the daily, a fresh save each
 //   node tools/ten-lives/run.mjs rites PROFILE    LAST RITES (the Chapel's third level) off and on, every army and tier: PROFILE `new` (a new
 //                                                 save's starter packs), `mid` (each tier at the level it is for) or `full` (level 100,
-//                                                 the whole castle); ONLY (army ids), TIER (one tier), SAVES (MORE: tries for the unsettled)
+//                                                 the whole castle); ONLY (army ids), TIER (one tier), LEVEL, SAVES (MORE: tries for the unsettled)
 //
 // Each line is played three ways: `none` (a lost wave ends the try: what the other balance tools measure), `hearts` (the old rule as
 // the page played it: a lost wave burns one of two hearts, the fallen rise whole in the same fight, a Hire's gold is paid) and `lives`
@@ -130,7 +130,7 @@ if (what === 'rites') {
   for (const id of only)
     for (const tier of tiers) {
       const army = armyById(id)!;
-      const L = profile === 'full' ? 100 : tier === 0 ? (army as { level?: number }).level ?? 1 : at[tier];
+      const L = process.env.LEVEL ? Number(process.env.LEVEL) : profile === 'full' ? 100 : tier === 0 ? (army as { level?: number }).level ?? 1 : at[tier];
       const t = { off: blank(), on: blank() };
       // (the two paths' differences, for the change's own margin: the same save and seed with and without)
       let sq = 0;

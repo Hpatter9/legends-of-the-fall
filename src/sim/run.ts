@@ -233,6 +233,8 @@ export interface Run {
   /** LIVES-KEPT (`livesKept.ts`): written into the saved run the moment its fight is lost for good, so a page closed before the result is
    *  settled finds the run ended, not the wave to be fought again. */
   fell?: boolean;
+  /** LIVES-KEPT: how many of `falls` never paid their Hire, their page having closed before the wave's end: the wave fought again pays its own. */
+  fallsUnpaid?: number;
   /** TEN-LIVES (`lives.ts`): the lives spent so far (`LIVES` in all), and how many times the whole party was down at once or the clock
    *  ran out (what a burnt heart was: the stars and quests that ask for "no heart" ask for none). */
   lives?: number;
@@ -468,7 +470,7 @@ export function settleLives(run: Run, b: Battle): number {
   if (l.spent > n.spent) run.lives = (run.lives ?? 0) + l.spent - n.spent;
   let gold = 0;
   // (only the run's first `FALL_GOLD_FALLS` falls pay, as its two hearts did)
-  for (let i = 0; i < falls; i++) if (partyFalls(run) + i < FALL_GOLD_FALLS) gold += retryGold(run);
+  for (let i = 0; i < falls; i++) if (partyFalls(run) - (run.fallsUnpaid ?? 0) + i < FALL_GOLD_FALLS) gold += retryGold(run);
   if (falls) run.falls = (run.falls ?? 0) + falls;
   if (gold) {
     run.gold += gold;

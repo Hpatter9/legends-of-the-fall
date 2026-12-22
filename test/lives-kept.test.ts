@@ -54,14 +54,22 @@ test('a life spent is in the saved run at once, and only it: the wave is fought 
     const spent = b.lives!.spent;
     assert.ok(spent > 0);
     assert.equal(livesLeft(back), 10 - spent, name);
-    const { lives: _l, ...rest } = JSON.parse(store.getItem(keyOfRun(run))!) as Run;
+    const { lives: _l, falls, fallsUnpaid, ...rest } = JSON.parse(store.getItem(keyOfRun(run))!) as Run;
     const { lives: _b, ...was } = before;
+    assert.deepEqual([falls, fallsUnpaid], [1, 1], `${name}: the fall stands, its gold not had`);
     assert.deepEqual(rest, was, `${name}: the gold, heroes and runes the wave began with`);
     // (fought again: only what the replay loses is charged, and its own fall is paid)
     const again = startStage(back);
     assert.equal(again.lives!.left, 10 - spent);
     assert.equal(settleLives(back, again), 0);
     assert.equal(livesLeft(back), 10 - spent, 'the same loss is not charged twice');
+    // (and a fall of its own pays the Hire the first one never did; no third fall pays)
+    const pays = [0, 1, 2].map(() => {
+      const l = again.lives!;
+      l.falls++;
+      return settleLives(back, again) > 0;
+    });
+    assert.deepEqual(pays, [true, true, false], name);
   }
 });
 

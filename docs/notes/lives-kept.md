@@ -8,11 +8,12 @@ Branch `claude/fix-runs`. The owner's two decisions about a run's ten lives (`te
 fought the wave again with every life the fight had spent given back.
 
 *Now:* each life is written into the saved run the moment it is spent (`src/sim/livesKept.ts` `keepLives`, called from `onLives`), so it
-holds when the phone ends the app with no warning. **Only** the count of lives is written (and Last Rites, once used): the wave still
-begins again from its deploy with the gold, heroes, runes and places it had.
+holds when the phone ends the app with no warning. **Only** the count of lives is written, with the party's falls and Last Rites once used:
+the wave still begins again from its deploy with the gold, heroes, runes and places it had.
 
-- **Never twice for one fall.** The wave fought again starts with what was left and counts only what it loses itself. A party fall's Hire
-  gold is not kept either (the wave has the gold it began with), and is paid again if the party falls again: one fall, one payment.
+- **Never twice for one fall.** The wave fought again starts with what was left and counts only what it loses itself. A party's
+  fall is kept too, so the star for "Clear without the whole party falling" cannot be saved by closing the page. Its Hire gold is not (the wave
+  has the gold it began with): the fall is marked unpaid (`Run.fallsUnpaid`), and one in the wave fought again pays in its place.
 - **Every mode with lives:** armies, the daily, the Long Road, the Muster and quest battles, each in its own slot. The saved copy is
   changed only if it is the same run on the same wave and not over.
 - **Old saves** need nothing: a run saved by an older version loads as it did.
@@ -28,7 +29,8 @@ begins again from its deploy with the gold, heroes, runes and places it had.
   a quest battle, whose next try is free anyway.
 
 **What closing still gives** (for the owner to know, not changed): a hero who is down but has not risen yet has cost nothing, so closing
-inside its five seconds saves that one life; and with no lives left, closing before the last hero falls still gives the wave another go.
+inside its five seconds saves that one life; with no lives left, closing before the last hero falls still gives the wave another go; and a
+wave's own star for "No one fell" is judged on the wave as it was last fought.
 
 **The way back in says the lives:** the camp's "Continue · wave 7/15 · 4 lives left", the road's "Your warband waits · 4 lives left", the
 Muster's "Resume the Muster · ..." and a quest battle's "Continue · ..." (`src/livesKeptRules.ts`).

@@ -1997,6 +1997,8 @@ class Game {
     it.tl = timeline(it.mode === 'full' ? 'full' : 'short', panMs(party, entry, room));
     it.geo = { party, entry, tile, startZoom: this.zoom, walkFace: faceTo(entry, tile, -1), flexFace: faceTo(tile, party, -1) };
     it.started = true;
+    // (FIX-RUNS: a merge made as the boss's scene comes in: its plate stood over the scene to the end)
+    clearRises();
     // (a nemesis speaks with its own taunt: the one its cut-in would have shown is taken for the card, and not shown again)
     if (boss.nem) {
       const own = this.taunts.takeTaunt(boss.nem.id);

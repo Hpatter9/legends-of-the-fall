@@ -49,6 +49,33 @@ Every run starts from the camp and goes through the game's own menus by touch; n
 | The daily and the last two armies at 412x915, restless, on the real clock | the Ogre Clans and the Golem Forge to their bosses, the daily cleared | clean |
 | At 360x780 and 412x915, on the real clock | the road with its waystone restart, restless runs | **bug 5** |
 
+### A run played by hand (rel-800, 360x780, a level 22 party, the Beast Packs, all fifteen waves, won with five lives left)
+
+Played with real taps, looking at each screen as a player would. Bugs found and fixed:
+
+- **"Not a Scratch: Win a wave with no hero lost" was given on a wave whose only hero had fallen twice** and been raised by lives. The "No
+  one fell" star and the quests already count a raised hero as fallen (`lifeRises`); the achievement now does too.
+- **A merge's plate ("Kenji ★★ +345 HP") stayed up over the boss's scene** when the heroes were merged in the moment before it began. It
+  is taken away as the scene starts.
+
+What made me wait, tap twice or wonder (not changed: design, or another's area):
+
+1. **Runes are lost without a word beforehand.** From wave 8 on, four waves broke a found rune for 5 gold, "the bag was full". Six runes were
+   floating over the bench the whole time, and nothing at the deploy says the bag is full or that a hero could wear them.
+2. **The first hire's words are wrong.** "Tap Hire below to put two on the board" puts them on the bench; they must then be dragged. Fight! is
+   gold with one hero placed and one left on the bench, and nothing mentions the one left behind. It cost me two lives on wave 1.
+3. **The way on from a first clear.** After the Beast Packs fell and "Unlocked: The Wildwood" showed, the next page to open was the Orc
+   Warband (beaten long ago) on Hard, with nothing to say why. The rating is right (the bot clears it at level 22), but I went looking for
+   the Wildwood. Before that the camp said "Next army · Lv 1" of the same Hard fight.
+4. **"Suggested challenge · Normal · Matched" looks like a button and does nothing** when that tier is already the one picked.
+5. **The wait between waves.** With no tap, about 9 seconds from the win to the next deploy, as long as many of the fights (9 to 14 seconds):
+   some two minutes of a run whose fights took 3:42. A tap does skip it.
+6. **The boss scene cuts in on the deploy.** It begins a moment after the bench can be used, so it takes the screen from a player already
+   hiring or merging.
+7. **The king stands on the placement rows** in most deploys and hides three or four blue tiles; he fades only once a hero is behind him or
+   being set there.
+8. Achievement toasts cover the relic seal and the top of the board, one after another, at the start of the second deploy.
+
 ### The bugs
 
 **1. The Daily threw away an army run in progress, without a word.**
