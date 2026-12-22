@@ -758,8 +758,26 @@ function reshuffle(war: War): string[] {
 
 // ---- the Spoils ----------------------------------------------------------------------------------------------------------------
 
-/** A day key's week (weeks counted from 1 January 1970). */
-export const weekOf = (day: number): number => Math.floor(Date.UTC(Math.floor(day / 10000), (Math.floor(day / 100) % 100) - 1, day % 100) / 86_400_000 / 7);
+/** A day key as a count of days since 1 January 1970, by the calendar itself. */
+const epochDay = (day: number): number => Math.floor(Date.UTC(Math.floor(day / 10000), (Math.floor(day / 100) % 100) - 1, day % 100) / 86_400_000);
+/** FIX-LATE-GAME (the owner's call: the game has one week, turning on Monday): from this day on, the first Monday of January 2027, the
+ *  week of the pleas and of the Warbands' chests turns on Monday by the phone's own day, as the caravan's does. */
+export const MONDAY_WEEKS_FROM = 20270104;
+/**
+ * A day key's week, for "one plea a week" and "the week's first daily clear". Before `MONDAY_WEEKS_FROM` the weeks are the old ones,
+ * sevens counted from 1 January 1970 (a Thursday, so they turned on Thursdays). From it on they run Monday to Sunday. The changeover
+ * cuts nobody's week short and pays nobody twice: the last old week began on Thursday 31 December 2026, and the first Monday week
+ * (4 to 10 January 2027) keeps its number, so that one week is eleven days long, once: a plea bought or a daily cleared from 31 December
+ * to 3 January has had that week's, and the next comes on Monday the 11th; nothing claimed in those days, the week's is still there to
+ * claim on the 4th. The numbers run on by one a week on both sides, so the armies' every-second-week turn (`warbandChests`) keeps step.
+ */
+/** The Thursday the last old week began on. */
+const LAST_OLD_WEEK = 20261231;
+export const weekOf = (day: number): number => {
+  if (day < MONDAY_WEEKS_FROM) return Math.floor(epochDay(day) / 7);
+  const monday = (d: number): number => Math.floor((epochDay(d) + 3) / 7);
+  return Math.floor(epochDay(LAST_OLD_WEEK) / 7) + monday(day) - monday(MONDAY_WEEKS_FROM);
+};
 /** Unlock shards still to be bought this week. */
 export const shardsLeft = (war: War, day: number): number => SHARD_WEEK - (war.shardWeek?.key === weekOf(day) ? war.shardWeek.got : 0);
 /** The heroes whose unlock shards the Spoils sell: pullable heroes not yet owned. */
