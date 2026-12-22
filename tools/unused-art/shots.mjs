@@ -86,10 +86,9 @@ for (const [w, h] of SIZES) {
     await page.evaluate(() => { document.getElementById('party').hidden = true; });
   }
   if (ONLY.includes('dispatch')) {
-    await page.evaluate(() => { document.getElementById('askText').textContent = 'Dismiss Kwame from the ranks for 40 gold?'; });
-    await unhide(page, ['ask']);
+    await page.evaluate(() => { const g = window.__game; g.recycleDropped(String(g.run.roster.at(-1).id)); });
     await page.screenshot({ path: `${OUT}/ask-${TAG}-${w}.png` });
-    await page.evaluate(() => { document.getElementById('ask').hidden = true; });
+    await page.evaluate(() => { document.getElementById('askNo')?.click(); });
   }
   if (ONLY.includes('buttons')) {
     // (the result card's Next stage and the campaign dispatch's Return, which a fresh save does not reach: each button built as its

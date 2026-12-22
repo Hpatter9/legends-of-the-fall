@@ -3,6 +3,8 @@
 import type { TextureSource } from 'pixi.js';
 import { LET_GO_PER_FRAME, fighterSheetUrl, leanKeep, mayLetGo, mayRelease, mayWarm, nextToWarm, regroup, staleSheet } from './texReadyRules';
 import { diagMark, diagTimed } from '../diag';
+import { lightenArt, resting, shutArt, wakeArt, wakeOne } from './restArt';
+import { fighterRests } from './campRestRules';
 
 const KEPT = new Map<string, TextureSource>();
 let released: boolean | null = null;
@@ -23,12 +25,15 @@ export function touchKept(id: string): void {
 export function keptFight(predicted: Iterable<string>): void {
   FIGHT++;
   PREDICTED = new Set(predicted);
+  // (CAMP-REST: what this fight waits for and is still at rest wakes now)
+  wakeArt(PREDICTED);
 }
 
 /** KEEP-LEAN: what the fight being set up is predicted to draw has changed (a hero hired or swapped in, a spell set): its sheets go to
  *  the graphics card on the next quiet frames, before the fight. */
 export function keptNeed(predicted: Iterable<string>): void {
   PREDICTED = new Set(predicted);
+  wakeArt(PREDICTED);
 }
 
 /** KEEP-LEAN, for the tools: this fight's number, the fight each sheet was last drawn in, and which are kept, on the card or let go. */
@@ -83,6 +88,7 @@ interface Card {
 let faulted = false;
 export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, still = true): void {
   const card = renderer as Card;
+  if (onBoard) drawnAt = performance.now();
   const free = mayRelease(onBoard);
   const { keep, drop } = leanKeep([...KEPT.keys()], PREDICTED, USED, FIGHT);
   if (free !== released) {
@@ -102,13 +108,17 @@ export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, 
   //  frames go first to what the next fight needs)
   if (mayWarm(fighting, still)) {
     try {
-      const live = keep.map((id) => KEPT.get(id)!).filter((s) => !s.destroyed);
+      // (CAMP-REST: an atlas still waking has nothing to hand over yet)
+      const live = keep.filter((id) => !resting(id)).map((id) => KEPT.get(id)!).filter((s) => !s.destroyed);
       const next = nextToWarm(live, (s) => onCardOf(s, card.uid));
       if (next) {
         diagMark('a kept sheet handed to the graphics card');
         diagTimed('a kept sheet handed over', () => card.texture.initSource(next));
         return;
       }
+      // (CAMP-REST 2: and with nothing left to hand over, the copy in memory of an atlas the card has is given back, one a frame)
+      const twice = onBoard && keep.find((id) => shutArt(id) === false && onCardOf(KEPT.get(id)!, card.uid));
+      if (twice) return lightenArt([twice], card.uid);
     } catch (err) {
       if (!faulted) console.warn('a sheet could not be handed to the graphics card ahead of its fight', err);
       faulted = true;
@@ -135,6 +145,11 @@ function letGo(uid: number, drop: readonly string[], all: readonly (TextureSourc
   for (const id of drop) {
     const s = KEPT.get(id);
     if (n >= most || !s || s.destroyed || !onCardOf(s, uid)) continue;
+    // (CAMP-REST 2: its copy comes back before it leaves the card, so a fight that draws it after all finds it, as ever)
+    if (shutArt(id)) {
+      wakeOne(id);
+      continue;
+    }
     diagMark('a kept sheet no fight now draws taken off the graphics card');
     s.unload();
     n++;
@@ -171,6 +186,19 @@ function letGo(uid: number, drop: readonly string[], all: readonly (TextureSourc
   return n > 0;
 }
 let swept = 0;
+/** When the board was last drawn (ms). */
+let drawnAt = 0;
+
+/** CAMP-REST: the fighters' sheets the camp has no use for taken off the graphics card (`fighterRests`). Each goes up again when it is
+ *  next drawn, or on a deploy's quiet frame. */
+export function restFighters(renderer: unknown): void {
+  const card = renderer as Card;
+  const kept = new Set(KEPT.values());
+  for (const s of [...(card.texture.managedTextures ?? [])]) {
+    if (!s || s.destroyed || !fighterSheetUrl(srcOf(s)) || !onCardOf(s, card.uid)) continue;
+    if (fighterRests(kept.has(s), (s as unknown as { _gcLastUsed?: number })._gcLastUsed ?? -1, drawnAt)) s.unload();
+  }
+}
 /** KEEP-LEAN, for the tools: the frames sheets could be let go on, and how many went. */
 const LEAN = { quiet: 0, gone: 0 };
 /** A sheet's file, when it was loaded from one. */
@@ -185,7 +213,7 @@ export function readyPending(renderer: unknown): boolean {
   const card = renderer as Card;
   try {
     const { keep } = leanKeep([...KEPT.keys()], PREDICTED, USED, FIGHT);
-    return !!nextToWarm(keep.map((id) => KEPT.get(id)!).filter((s) => !s.destroyed), (s) => onCardOf(s, card.uid));
+    return !!nextToWarm(keep.filter((id) => !resting(id)).map((id) => KEPT.get(id)!).filter((s) => !s.destroyed), (s) => onCardOf(s, card.uid));
   } catch {
     return false;
   }

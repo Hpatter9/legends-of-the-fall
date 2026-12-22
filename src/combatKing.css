@@ -31,7 +31,7 @@ body[data-phase='fight'] #ultDock { display: block; }
   filter: drop-shadow(0 0 5px #ffd56b); image-rendering: auto; }
 .sfNode.sfDecree.dim .sfCrown { filter: grayscale(0.7) brightness(0.7); }
 .sfNode.sfDecree .sfCost { right: 50%; translate: 50% 0; bottom: -7px; min-width: 0; padding: 0 3px; font-size: 10px; line-height: 12px;
-  background: linear-gradient(#e8c060, #9a6c1c); color: #2a1a06; border-color: #4a3008; }
+  background: linear-gradient(#eccb74, #b98a34); color: #1c1003; border-color: #4a3008; }
 .sfNode.sfDecree.full { filter: drop-shadow(0 0 10px #ffd56b); }
 .sfNode.sfDecree.full .sfCrown { animation: sfDecree 1.2s ease-in-out infinite; }
 @keyframes sfDecree { 50% { transform: scale(1.12); } }

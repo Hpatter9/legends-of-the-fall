@@ -9,6 +9,7 @@ import { FIELD_BANDS } from '../src/sim/foes';
 import { gradeBoost, stageBoost } from '../src/sim/run';
 import { mixSeed, Rng } from '../src/sim/rng';
 import { ALL_HEROES, COMING_HEROES, UNITS } from '../src/sim/units';
+import type { EquipStats } from '../src/sim/equipment';
 import { masteryAt, MASTERY_AUTO } from './skills/mastery';
 
 export const TEAM = 5;
@@ -55,7 +56,12 @@ export function deploySpots(b: Battle, rng: Rng): [number, number][] {
 }
 
 /** What the sweep's fights are laid with beyond their stage: the level of the land's traps and hazards (0, none, unless a tool sets it). */
-export const SWEEP = { hazards: 0 };
+export const SWEEP: { hazards: number; /** What a hero wears in the sweep beyond its level (FIX-PAID 3: its talents, `tools/fix-paid/pow-sweep.ts`); nothing unless a tool sets it. */ equip?: (kind: string) => EquipStats | undefined } = { hazards: 0 };
+
+const dressed = (kind: string, boost: Boost): Boost => {
+  const equip = SWEEP.equip?.(kind);
+  return equip ? { ...boost, equip } : boost;
+};
 
 export interface Played {
   won: boolean;
@@ -72,7 +78,7 @@ export function play(seed: number, band: string, foes: Stage, team: string[], gr
   // (LIVING-FIELDS: a fight made outside a run has no traps or hazards; the balance tools set a level so the table sees them: `tools/living-fields/switch.ts`)
   const b = startBattle(seed, band, SWEEP.hazards ? { ...foes, hazards: SWEEP.hazards } : foes);
   const spots = deploySpots(b, new Rng(mixSeed(seed, 0xba1a)));
-  team.forEach((id, i) => place(b, id, spots[i][0], spots[i][1], undefined, sweepBoost(grade, level)));
+  team.forEach((id, i) => place(b, id, spots[i][0], spots[i][1], undefined, dressed(id, sweepBoost(grade, level))));
   const out: Played = { won: false, dealt: new Map(), taken: new Map() };
   // (the events name fighters by id; a fighter can be added mid-fight, so look each one up as it comes)
   const unitOf = (id: number) => b.units.find((x) => x.id === id)!;
@@ -90,11 +96,19 @@ export function play(seed: number, band: string, foes: Stage, team: string[], gr
   return out;
 }
 
-/** How many of the random teams (over `games` fights at `stage`, from seed `seedOffset` + 1) each hero was in, and how many of those won. */
-export function heroTally(games: number, stage: number, seedOffset = 0, level = 1): { inN: Map<string, number>; inW: Map<string, number> } {
+/** What a sweep counts: how many of the random teams each hero was in, and how many of those won. */
+export interface Tally {
+  inN: Map<string, number>;
+  inW: Map<string, number>;
+}
+
+/** How many of the random teams (over `games` fights at `stage`, from seed `seedOffset` + 1) each hero was in, and how many of those won.
+ *  `part` of `parts` plays only every `parts`-th fight from `part` on (TEST-SPLIT: each fight has a seed of its own, so the parts can be played
+ *  side by side and added up, `addTallies`, to the very same table). */
+export function heroTally(games: number, stage: number, seedOffset = 0, level = 1, part = 0, parts = 1): Tally {
   const inN = new Map<string, number>(SWEEP_POOL.map((h) => [h, 0]));
   const inW = new Map<string, number>(SWEEP_POOL.map((h) => [h, 0]));
-  for (let g = 0; g < games; g++) {
+  for (let g = part; g < games; g += parts) {
     const seed = g + 1 + seedOffset;
     const team = pickTeam(new Rng(mixSeed(seed, 0x7ea4)));
     const won = play(seed, FIELD_BANDS[g % FIELD_BANDS.length], fieldBoost(stage), team, 1, level).won;
@@ -106,10 +120,19 @@ export function heroTally(games: number, stage: number, seedOffset = 0, level = 
   return { inN, inW };
 }
 
-/** Each hero's win rate (percent) in the random teams it was in, over `games` fights at `stage` (every hero at `level`), and its lift over the roster average. */
-export function heroLifts(games: number, stage: number, seedOffset = 0, level = 1): { kind: string; win: number; lift: number }[] {
-  const { inN, inW } = heroTally(games, stage, seedOffset, level);
+/** The parts of a sweep added up. */
+export function addTallies(parts: readonly Tally[]): Tally {
+  const sum = (k: keyof Tally) => new Map(SWEEP_POOL.map((h) => [h, parts.reduce((n, p) => n + (p[k].get(h) ?? 0), 0)]));
+  return { inN: sum('inN'), inW: sum('inW') };
+}
+
+/** Each hero's win rate (percent) in the random teams it was in, and its lift over the roster average, from a sweep's counts. */
+export function liftsOf({ inN, inW }: Tally): { kind: string; win: number; lift: number }[] {
   const win = SWEEP_POOL.map((h) => (100 * inW.get(h)!) / Math.max(1, inN.get(h)!));
   const average = win.reduce((a, b) => a + b, 0) / win.length;
   return SWEEP_POOL.map((kind, i) => ({ kind, win: win[i], lift: win[i] - average }));
 }
+
+/** Each hero's win rate (percent) in the random teams it was in, over `games` fights at `stage` (every hero at `level`), and its lift over the roster average. */
+export const heroLifts = (games: number, stage: number, seedOffset = 0, level = 1): { kind: string; win: number; lift: number }[] =>
+  liftsOf(heroTally(games, stage, seedOffset, level));

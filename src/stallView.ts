@@ -22,18 +22,20 @@ import { saveMeta, type Meta } from './sim/meta';
 import { STALL_TABS, STANDINGS, STANDING_LINES, buyWare, copiesLeft, hesterLine, markSeen, standingOf, stockOf, toNextStanding, whyNotBuy, type StallTab, type Ware } from './sim/stall';
 import { TOMES } from './sim/tomes';
 import { TRADER_NAMES, buyFromTrader, caravanHere, oreWareName, stockOfTrader, tradeLeft, traderLine, whyNotBuyFrom, type TradeWare, type Trader } from './sim/traders';
-import { REMEDIES } from './sim/remedies';
+import { ELIXIR_MAX, REMEDIES, SATCHEL_MAX } from './sim/remedies';
 import { REMEDY_ICON } from './gearUiArt';
 
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
+import { chipNumber } from './topbarRules';
 import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
 import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
-import { rankOf } from './sim/keptCollection';
+import { overWarning, rankOf, relicFull } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
+import { count } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -113,7 +115,9 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     title.append(el('small', '', next !== undefined ? `Standing ${standing} · spend ${next} for ${standing + 1}` : `Standing ${standing} · ${STANDINGS[standing - 1].name}`));
     const seal = img(shopArt(`standing-${standing}`), 'hsSeal', `Standing ${standing}: ${STANDINGS[standing - 1].name}`);
     const purse = el('span', 'hsPurse');
-    purse.append(icon(ICONS.crowns, ''), String(m.crowns));
+    // (FIX-LATE-GAME: short from 100,000 up, as the camp's top bar: a rich purse ran into her name)
+    purse.append(icon(ICONS.crowns, ''), chipNumber(m.crowns));
+    purse.title = `${m.crowns.toLocaleString('en-GB')} crowns`;
     head.append(back, title, seal, purse);
     // (the close-up: her shelf, the better one from standing 2; Hester leaning in; her line)
     const trader: Trader | null = tab === 'caravan' ? tab : null;
@@ -189,7 +193,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = copiesLeft(m, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${count(w.price, 'crown')}${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -197,6 +201,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       card.append(tag);
       if (left <= 0) card.append(img(shopArt('sold-out'), 'hsSold', 'Sold out'));
       else if (locked) card.append(el('small', 'hsLeft', `Needs standing ${w.standing}`));
+      // (FIX-PAID: a relic at its last rank is not sold: said on the shelf too, not only once it is tapped)
+      else if (w.type === 'relic' && relicFull(m, w.relic)) card.append(el('small', 'hsLeft', 'At its last rank'));
       else card.append(el('small', 'hsLeft', `${left} left`));
       card.addEventListener('click', () => warePage(w));
       grid.append(card);
@@ -216,7 +222,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = tradeLeft(m, trader, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${w.price} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${count(w.price, 'crown')}${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -224,6 +230,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       card.append(tag);
       if (left <= 0) card.append(img(shopArt('sold-out'), 'hsSold', 'Sold out'));
       else if (locked) card.append(el('small', 'hsLeft', `Needs standing ${w.standing}`));
+      else if (w.type === 'relic' && relicFull(m, w.relic)) card.append(el('small', 'hsLeft', 'At its last rank'));
       else card.append(el('small', 'hsLeft', 'one only'));
       card.addEventListener('click', () => warePage(w, trader));
       grid.append(card);
@@ -240,7 +247,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     if (w.type === 'book') {
       const b = bookById(w.book)!;
       kindLine = `${RARITY_WORDS[b.rarity]} ${KIND_NAMES[b.kind]}`;
-    } else if (w.type === 'relic') kindLine = `${RARITY_NAME[KEPT[w.relic].rarity]} relic · ${w.n} shards`;
+    } else if (w.type === 'relic') kindLine = `${RARITY_NAME[KEPT[w.relic].rarity]} relic · ${count(w.n, 'shard')}`;
     const menu = ornateMenu({ id: 'stallSheet', kind: 'drawer', eyebrow: trader ? 'A trader’s ware' : 'Hester’s Stall', title: wareName(w), sub: kindLine || undefined });
     const close = (): void => menu.close();
     menu.root.addEventListener('click', (e) => e.target === menu.root && close());
@@ -251,8 +258,8 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     if (w.type === 'ore') sheet.append(el('p', 'hsLine', `${w.n} ${ORES[w.trait]?.name ?? w.trait}, the awakening ore of ${classWord(w.trait)}s, for any hero of that class on its awakening panel.`));
     else if (w.type === 'book') bookDetail(sheet, bookById(w.book)!);
     else if (w.type === 'tome') sheet.append(el('p', 'hsLine', `${TOMES[w.size].xp.toLocaleString('en-GB')} XP for one hero, read from its page.`));
-    else if (w.type === 'relic') sheet.append(el('p', 'hsLine', `${keptRule(w.relic, Math.max(1, rankOf(m, w.relic)))} ${rankOf(m, w.relic) ? `You hold it at ${rankWord(w.relic, rankOf(m, w.relic))}.` : 'You have not unlocked it yet.'}`));
-    else if (w.type === 'remedy') sheet.append(el('p', 'hsLine', `A remedy: ${REMEDIES[w.remedy].text}, used between waves from the run's pack. You own ${m.satchel?.[w.remedy] ?? 0}; a run takes up to five (one Elixir), chosen in the War Council’s supplies (the Supplies tab on its right edge).`));
+    else if (w.type === 'relic') sheet.append(el('p', 'hsLine', `${keptRule(w.relic, Math.max(1, rankOf(m, w.relic)))} ${rankOf(m, w.relic) ? `You hold it at ${rankWord(w.relic, rankOf(m, w.relic))}.` : 'You have not unlocked it yet.'}${overWarning(m, w.relic, w.n) ? ` ${overWarning(m, w.relic, w.n)}` : ''}`));
+    else if (w.type === 'remedy') sheet.append(el('p', 'hsLine', `A remedy: ${REMEDIES[w.remedy].text}, used between waves from the run's pack. You own ${m.satchel?.[w.remedy] ?? 0}; a run carries the best you own, up to ${SATCHEL_MAX} (${ELIXIR_MAX === 1 ? 'one Elixir' : `${ELIXIR_MAX} Elixirs`}).`));
     const why = trader ? whyNotBuyFrom(m, trader, w as TradeWare, todayKey()) : whyNotBuy(m, w as Ware, todayKey());
     if (why) menuNote(sheet, why).classList.add('hsWhy');
     const { primary: buy } = menuFoot(menu, {
@@ -272,7 +279,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
           if (!got) return;
           play('coin');
           close();
-          after(got.type === 'book' ? 'Mind the spine. It bites.' : got.type === 'remedy' ? 'Tastes awful. Works, though.' : 'Don’t read it all at once.');
+          after(got.type === 'book' ? 'A good book. Read it by daylight.' : got.type === 'remedy' ? 'Keep it by you. It has saved lives.' : 'Read it slowly.');
         },
       },
     });

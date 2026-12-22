@@ -229,6 +229,9 @@ test('the Kinship Cord: the strongest trait counts one hero more (the two strong
   const plain = countTraits(kindsOf(b.units));
   assert.equal(counted.find((c) => c.trait.id === kin[0])!.count, plain.find((c) => c.trait.id === kin[0])!.count + 1);
   assert.equal(kinTraits(begun(one('kinshipCord', 4))).length, 2);
+  // (one trait's heroes are "its", two traits' "their")
+  assert.match(keptRule('kinshipCord', 3), /strongest trait counts one hero more; its heroes/);
+  assert.match(keptRule('kinshipCord', 4), /two strongest traits each count one hero more; their heroes/);
 });
 
 test('the Spellwoven Crown: each spell cast gives +4% to +8% attack for 6 s, stacking three times', () => {

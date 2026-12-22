@@ -4,6 +4,7 @@
 // submenus); `settings()` is what the rest of the page reads, and `onSettings` tells a module when one changes (the sound's volumes, the frame cap). Nothing here touches the battle.
 
 import { OLD_STAND_KEY } from './sim/standGone';
+import { SCREEN_SHAKE } from './render/juiceRules';
 import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY } from './sim/calamityGone';
 import { OLD_CLIMB_KEY } from './sim/oldClimb';
 import { PRIVACY_URL, TERMS_URL } from './storeLinks';
@@ -12,7 +13,7 @@ import { entitledHere, productById, PRODUCTS } from './iapRules';
 /** COSMETICS: Starfall summons' entitlement. */
 const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
-import { glyphWord } from './paintedButton';
+import { glyphWord, medal } from './paintedButton';
 import { tips } from './tips';
 import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
 import { showCopyCode, showLoadCode } from './saveCodeView';
@@ -23,17 +24,20 @@ import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render
 import { closePicker, openPicker } from './settingsPicker';
 import { appUpdate, STORE } from './appUpdate';
 import { openCredits } from './credits';
+import { fetchingRow } from './updateProgress';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { NEMESIS } from './sim/nemesis';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
 import { SLIDER_STEP, curvedVolume } from './render/audioRules';
 import { iconText } from './sweepIcons';
 import { toastLines } from './achievementsView';
+import { fastLockLine, fastOpen } from './sim/speedLock';
 import type { DevGift } from './sim/devGrant';
 import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
+import { answersSure, tapAt } from './sureRules';
 
 const KEY = 'legends.settings';
 
@@ -48,6 +52,8 @@ export interface Settings {
   councilSort?: string;
   /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
   keepDay?: boolean;
+  /** SHADOW-SCENES: the scripted scenes as painted panels, as before 0.807.0 (missing or off, a live shadow play; docs/notes/shadow-scenes.md). */
+  paintedScenes?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
   music: number;
   /** Effects volume, 0 to 100, on the same curve. */
@@ -125,6 +131,7 @@ export function parseSettings(raw: string | null): Settings {
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
     ...(saved.keepDay === true ? { keepDay: true } : {}),
+    ...(saved.paintedScenes === true ? { paintedScenes: true } : {}),
     ...(typeof saved.councilSort === 'string' && /^[a-z]{1,16}$/.test(saved.councilSort) ? { councilSort: saved.councilSort } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
@@ -206,14 +213,14 @@ export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' |
 /** Each submenu's name and its one-line hint on the top list, in the order shown. */
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'sound', title: 'Sound', hint: 'Music and effects volumes' },
-  { id: 'display', title: 'Display and motion', hint: 'Screen shake, damage numbers, battery saver, keep awake' },
-  { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
+  { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
+  { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero voices, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
   { id: 'data', title: 'Save and data', hint: 'A save code to move your keep to another browser or phone; start over' },
   { id: 'dev', title: 'Developer', hint: 'Crowns, pleas and ravens for testing; unlock all the Eidolons' },
-  { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device' },
+  { id: 'diag', title: 'Diagnostics', hint: 'The stops of half a second or more the game has seen on this device, and how fast it draws the scenes' },
   { id: 'updates', title: 'Updates and notes', hint: 'What changed in each version' },
   { id: 'about', title: 'About', hint: 'Version and credits' },
   // (STORE-CREDITS: its own page, the standard ornate menu, `credits.ts`; not a submenu of this list)
@@ -244,11 +251,14 @@ export function openSettings(at: Page | null = null): void {
   page = at;
   draw();
   $('settings').hidden = false;
+  // (FIX-UI: the fight's spell nodes stand aside: they floated over the Settings rows, `spellFan.css`)
+  document.body.classList.add('settingsUp');
 }
 
 export function closeSettings(): void {
   closePicker();
   $('settings').hidden = true;
+  document.body.classList.remove('settingsUp');
   // (CLOSE-SCREENS: closed, not kept under the page: each opening draws it afresh)
   $('settingsBody').replaceChildren();
   document.querySelector('#settings header .setBack')?.remove();
@@ -294,7 +304,10 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [volumeRow('Music', 'music', s.music, 'Off turns the music and the ambience off and keeps the effects'), volumeRow('Effects', 'effects', s.effects)];
     case 'display':
       return [
-        toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake),
+        // (OWNER-LIST D: with the game's screen shake off, `SCREEN_SHAKE`, the row says what it still does: the flashes and the held beat)
+        SCREEN_SHAKE
+          ? toggleRow('Screen shake', 'Shakes, and flashes white on a crit or a big kill', 'shake', s.shake)
+          : toggleRow('Impact flashes', 'A white flash and a held beat on a crit or a big kill', 'shake', s.shake),
         toggleRow('Damage numbers', 'The numbers that pop up when a fighter is hit', 'numbers', s.numbers),
         toggleRow('Battery saver', '30 frames a second and a lighter picture. Comes on by itself on a hot phone or a low battery', 'saver', s.saver),
         toggleRow('Keep screen awake', 'The screen stays on while the game is open', 'awake', s.awake),
@@ -302,15 +315,16 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
     case 'gameplay':
       return [
         speedRow(s.speed),
-        toggleRow('Hero quips', 'Heroes (and now and then Duchess) say the odd word in a small speech bubble', 'quips', s.quips),
-        toggleRow('Cinematics', 'The painted scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
+        toggleRow('Hero voices', 'Heroes speak now and then in a small speech bubble, and Duchess bleats', 'quips', s.quips),
+        toggleRow('Cinematics', 'The story scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
+        toggleRow('Painted story scenes', 'The story scenes as painted panels. Off, they play as shadow plays before stained glass', 'paintedScenes', s.paintedScenes === true),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
         // (OWNER-LIST B: the Nemesis War's cut-ins, not while the War is off)
         ...(NEMESIS.on ? [cutRow(s.nemesisCut)] : []),
         entranceRow(s.bossEntrance),
         toggleRow('Pause while aiming', 'On, the fight stops while you aim a spell. Off, it runs at a quarter of its pace until the spell lands or is put back', 'aimPause', s.aimPause === true),
-        toggleRow('King on the field', 'On, your king stands on a dais behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
+        toggleRow('King on the field', 'On, your king rides a magic disc behind your heroes and casts as each spell goes off. Off, the field is the heroes\' alone', 'kingField', s.kingField !== false),
         toggleRow('Full Eidolon calls', 'On, an Eidolon called by the War Horn plays its whole scene: the horn, the summoning circle, the sky torn open and its attack in beats. Off, a short version of about two seconds. The first call of each Eidolon always plays in full', 'eidolonFull', s.eidolonFull),
         resetTipsRow(),
       ];
@@ -475,7 +489,8 @@ function updatesRows(): HTMLElement[] {
     p.append(b, document.createTextNode(e.summary));
     earlier.append(p);
   }
-  return [...rows, earlier];
+  // (UPDATE-PROGRESS: a new version on its way says how far it has come, here alone)
+  return [fetchingRow(), ...rows, earlier];
 }
 
 /** About: the game's name, its version and where the art and sound come from. */
@@ -525,7 +540,7 @@ function aboutRows(): HTMLElement[] {
 /** WAVE-DELAY (`diagRules.ts`): the stops the game has seen on this device, newest first, with a button to copy them (to send to
  *  whoever is looking into a slow fight) and one to empty the list. */
 function diagRows(): HTMLElement[] {
-  const [head] = row('Stops seen', 'Each time the game stood still for half a second or more: when, for how long, where in a fight, and what it had just begun. The last thirty are kept on this device only.');
+  const [head] = row('Stops seen', 'Each time the game stood still for half a second or more: when, for how long, where in a fight, and what it had just begun. The last thirty are kept on this device only, and before them how many frames a second the last few shadow plays held.');
   const copy = document.createElement('button');
   copy.textContent = 'Copy';
   copy.addEventListener('click', () => {
@@ -623,11 +638,10 @@ function rulerRow(value: RulerId): HTMLElement {
   b.setAttribute('aria-label', `Ruler: ${ruler.name}, ${ruler.role}. Change`);
   const picture = rulerPortrait(ruler.id);
   const label = document.createElement('span');
-  label.textContent = 'Change ▾';
+  label.append('Change', medal('g-down'));
   b.append(picture, label);
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Choose your ruler',
         hint: 'Choose who rules your keep. Each leads a school of the king\u2019s spells.',
@@ -706,6 +720,7 @@ function volumeRow(title: string, key: 'music' | 'effects', value: number, offHi
   slider.max = '100';
   slider.step = String(SLIDER_STEP);
   slider.value = String(value);
+  slider.dataset.volume = key;
   slider.setAttribute('aria-label', `${title} volume`);
   const readout = r.querySelector('em')!;
   // (the volume follows the slider as it moves, so it can be set by ear; the settings are not ducked under the music)
@@ -717,15 +732,31 @@ function volumeRow(title: string, key: 'music' | 'effects', value: number, offHi
   return r;
 }
 
+/** SPEED-LOCK: whether the save has the faster speeds open, and the shut row's words (read from the stored save, as Duchess's looks are;
+ *  a save that cannot be read counts as shut: the fight's own button is the rule, this row only its echo). */
+function fastSpeeds(): { open: boolean; line: string } {
+  try {
+    const raw = localStorage.getItem('legends.meta');
+    const m = { armies: (raw ? JSON.parse(raw).armies : null) ?? {} };
+    return { open: fastOpen(m), line: fastLockLine(m) };
+  } catch {
+    return { open: false, line: fastLockLine({ armies: {} }) };
+  }
+}
+
 function speedRow(value: 1 | 2): HTMLElement {
-  const [r] = row('Fight speed', 'The speed a fight starts at (the speed button in the fight changes it, and is remembered)');
+  const fast = fastSpeeds();
+  const [r] = row('Fight speed', fast.open ? 'The speed a fight starts at (the speed button in the fight changes it, and is remembered)' : fast.line);
   const pair = document.createElement('div');
   pair.className = 'pair';
   for (const n of [1, 2] as const) {
     const b = document.createElement('button');
     b.textContent = `×${n}`;
-    b.setAttribute('aria-pressed', String(n === value));
-    b.classList.toggle('on', n === value);
+    // (shut, ×1 is the speed whatever was picked before)
+    const on = fast.open ? n === value : n === 1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+    b.disabled = !fast.open && n === 2;
     b.addEventListener('click', () => {
       setSetting('speed', n);
       draw();
@@ -777,7 +808,7 @@ function entranceRow(value: EntranceSetting): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'paintedScenes', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
@@ -835,10 +866,9 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   b.className = 'costumeOpen';
   b.setAttribute('aria-haspopup', 'dialog');
   b.setAttribute('aria-label', `Duchess costume: ${worn.name}. Change`);
-  b.textContent = 'Change ▾';
+  b.append('Change', medal('g-down'));
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Duchess’s costume',
         hint: 'An unlocked hat or accessory for Duchess.',
@@ -896,7 +926,11 @@ export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAN
 /** START-OVER-FIX: what Start over wipes: the saves, and the device's record of what this game has shown (the notices owed, the heroes'
  *  arrivals, the war table's ranks, the quest board's stamps, the tips) so the new game starts as a new game does. Settings, sound, the
  *  updates read and purchases stay. */
-export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable'];
+export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable', 'legends.meta.unreadable.left'];
+/** FIX-SAVES: the device's record of what the keep here has been shown (the notices owed to it, its heroes' arrivals, its war table's
+ *  ranks, its quest board's stamps). A save code does not carry them, and they are the old keep's, not the loaded one's: Load save code
+ *  clears them, so the keep loaded is not shown the old keep's notices. (An unreadable save kept aside stays: it is the player's.) */
+export const SHOWN_KEYS = ['legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps'];
 
 /** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
  *  place (the ruler chosen travels with it, set here if it is one of the game's). */
@@ -913,10 +947,23 @@ function saveCodeRow(which: 'copy' | 'load'): HTMLElement {
     else
       showLoadCode(SAVE_KEYS, (ruler) => {
         if (RULERS.some((x) => x.id === ruler)) setSetting('ruler', ruler as RulerId);
-      }, b);
+      }, b, SHOWN_KEYS);
   });
   r.append(b);
   return r;
+}
+
+/** Wipe every save and load the page again as a new game (Settings' Start over, and the card of a game that could not start).
+ *  START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back. */
+export function startOver(): void {
+  stopSaves();
+  for (const k of WIPE_KEYS)
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* storage blocked: nothing saved to wipe */
+    }
+  location.reload();
 }
 
 /** Start over: wipe every save and reload to a fresh game. Two taps, the second within a few seconds, so it can't happen by a slip. */
@@ -926,24 +973,19 @@ function startOverRow(): HTMLElement {
   b.className = 'danger';
   b.textContent = 'Start over';
   let armed = 0;
+  let askedAt = 0;
   b.addEventListener('click', () => {
     if (Date.now() - armed > 4000) {
       armed = Date.now();
+      askedAt = performance.now();
       b.textContent = 'Sure? Tap again';
       setTimeout(() => {
         if (Date.now() - armed >= 4000) b.textContent = 'Start over';
       }, 4100);
       return;
     }
-    // (START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back)
-    stopSaves();
-    for (const k of WIPE_KEYS)
-      try {
-        localStorage.removeItem(k);
-      } catch {
-        /* storage blocked: nothing saved to wipe */
-      }
-    location.reload();
+    // (FIX-FINGERS: a finger's bounce is no answer: it wiped the keep before the question could be read)
+    if (answersSure(askedAt, tapAt())) startOver();
   });
   r.append(b);
   return r;

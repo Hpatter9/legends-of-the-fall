@@ -6,7 +6,7 @@
 // come off, onto another hero, or onto a rune to merge. A finger resting on a rune opens its card; a tap on a worn stone opens the hero's
 // sockets. The rules of runes are `sim/runes.ts`; this only draws them and passes the moves on.
 
-import { BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
+import { BAG_MAX, bagNear, BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
   ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
@@ -134,6 +134,7 @@ function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: numb
 
 export class RuneFloat {
   private clusters = new Map<number, Cluster>();
+  private count: HTMLElement | null = null;
   private seen: Set<number> | null = null;
   private key = '';
   private press: { id: number; x: number; y: number; pid: number; moved: boolean; held: boolean; worn: boolean; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -269,6 +270,14 @@ export class RuneFloat {
     const { x, y, size, rows } = bandSlots(s.bag.length, width);
     this.band.style.height = `${Math.max(1, rows) * BAND_H}px`;
     this.bandBox = { w: width, h: Math.max(1, rows) * BAND_H };
+    // (FIX-RUNS: the bag's count over the row's head once it is at its last place, before a find has to be broken for want of room)
+    const near = bagNear(s.bag.length);
+    if (!near) this.count?.remove(), (this.count = null);
+    else {
+      if (!this.count) this.band.append((this.count = el('span', 'rfCount')));
+      this.count.classList.toggle('full', near === 'full');
+      this.count.textContent = near === 'full' ? `Runes ${s.bag.length}/${BAG_MAX} · full` : `Runes ${s.bag.length}/${BAG_MAX}`;
+    }
     const keep = new Set(s.bag.map((r) => r.id));
     for (const [id, c] of this.clusters) if (!keep.has(id) || c.lv !== s.bag.find((r) => r.id === id)?.lv || c.kind !== s.bag.find((r) => r.id === id)?.kind) {
       c.el.remove();
@@ -356,13 +365,22 @@ export class RuneFloat {
     this.draw(t);
   }
 
+  /** FIX-SPEED (docs/notes/fix-speed.md): the home screen is over the board: the band cannot be seen, so its own clock rests (it used to
+   *  turn and draw the stones sixty times a second under every menu) and starts again as the board comes back. */
+  private covered = false;
+  rest(covered: boolean): void {
+    if (covered === this.covered) return;
+    this.covered = covered;
+    if (!covered) this.loop();
+  }
+
   /** The band's own clock, only while the game's frames are not driving it: the stones turn while it shows (never in a fight); reduced
    *  motion draws them once, still. */
   private loop(): void {
-    if (this.raf || this.band.hidden) return;
+    if (this.raf || this.band.hidden || this.covered) return;
     const step = (t: number) => {
       this.raf = 0;
-      if (this.band.hidden && !this.ghost) return;
+      if ((this.band.hidden && !this.ghost) || this.covered) return;
       if (t - this.lastDraw >= DRAW_MS && t - this.driven > 250) this.draw(t);
       const busy = !reduced() || this.ghost || [...this.clusters.values()].some((c) => c.arrive);
       if (busy) this.raf = requestAnimationFrame(step);
@@ -731,7 +749,7 @@ export class RuneFloat {
     well.classList.add('rbInfo');
     well.append(runeStone(r), el('p', '', runeText(r)));
     if (r.lv < 5) {
-      menuNote(menu.body, `Drag any rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: the merged rune takes the kind of the one it lands on. Drag it onto a hero to set it.`);
+      menuNote(menu.body, `Drag another ${RUNE_NAMES[r.kind]} rune of level ${ROMAN[r.lv]} onto it to make ${RUNE_NAMES[r.kind]} ${ROMAN[r.lv + 1]}: only two runes of one colour and level merge. Drag it onto a hero to set it.`);
       menuNote(menu.body, `Its signature grows with its level; at level V it adds ${RUNE_FLOURISH[r.kind]!.name.split(': ')[1]}.`);
     } else if (RUNE_FLOURISH[r.kind]) menuNote(menu.body, `The top level: ${RUNE_FLOURISH[r.kind]!.name}.`);
     menuFoot(menu, { back: { word: 'close' } });

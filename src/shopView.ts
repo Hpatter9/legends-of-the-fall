@@ -11,6 +11,8 @@ import { saveMeta, stonesOf, type Meta } from './sim/meta';
 import { LUCKY_ODDS } from './sim/unlockRules';
 import { play } from './render/sound';
 import { ravens } from './ravenWords';
+import { count } from './sim/numWords';
+import { chestCardLine } from './summonOdds';
 
 const CSS = `
 .shopView { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); background: #06110d; color: #e8e5d4; overflow: hidden auto; overscroll-behavior: contain; }
@@ -69,7 +71,7 @@ export function chestShopCards(m: Meta, changed: () => void, redraw: () => void)
     const card = el('div', `shopCard ${c.kind}`);
     card.append(chestPicture(c.kind, 2).root);
     const text = el('div');
-    text.append(el('h3', '', c.name), el('p', '', ravens(c.stones)), el('p', '', TOME_LINE[c.kind]), el('p', 'shopLeft', `${left} of ${c.stock} left today`));
+    text.append(el('h3', '', c.name), el('p', '', ravens(c.stones)), el('p', '', TOME_LINE[c.kind]), el('p', '', chestCardLine(m, c.kind)), el('p', 'shopLeft', `${left} of ${c.stock} left today`));
     card.append(text);
     const buy = el('button', 'shopBuy');
     buy.append(icon(ICONS.crowns, ''), `${price}`);
@@ -104,7 +106,7 @@ export function openShop(m: Meta, onChange: () => void): void {
     head.append(el('h2', '', 'Chest Shop'));
     const purse = el('div', 'shopPurse');
     const crowns = el('span');
-    crowns.append(icon(ICONS.crowns, ''), `${m.crowns} crowns`);
+    crowns.append(icon(ICONS.crowns, ''), `${count(m.crowns, 'crown')}`);
     const stones = el('span');
     stones.append(icon(ICONS.stones, ''), ravens(stonesOf(m)));
     purse.append(crowns, stones);

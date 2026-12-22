@@ -159,31 +159,39 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhCutIn b { font: 400 13px/13px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fhCutIn.ult b { color: #fff4c0; }
 
-/* ---- the skill's sheet (the fight is held while it is open) ---- */
-.fhSheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
-.fhSheet[hidden] { display: none; }
-.fsCard { width: min(372px, 100%); max-height: calc(100% - var(--fs-dock, 8px) - 100px); overflow-y: auto; box-sizing: border-box; padding: 8px 10px 10px; color: var(--text, #f0e6d2);
-  font: 400 12px/16px var(--body); border: 2px solid #9d8147; border-radius: 6px; background: linear-gradient(180deg, #1b2126, #111518);
-  box-shadow: inset 0 0 0 1px rgb(246 219 145 / 0.2), 0 0 18px color-mix(in srgb, var(--el) 50%, transparent); image-rendering: auto; touch-action: pan-y; }
-.fsHead { display: flex; align-items: center; gap: 8px; }
-.fsHead > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.fsHead b { font: 400 14px/14px var(--body); color: var(--el); text-shadow: var(--outline); }
-.fsHead small { font: 400 12px/12px var(--body); color: var(--text-dim, #b8ad94); }
-.fsClose { min-height: 32px; width: 32px; padding: 0; font-size: 16px; }
-.fsTabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 6px; }
-.fsTabs button { min-height: 28px; padding: 2px 4px; font: 400 12px/12px var(--body); }
-.fsTabs button.on { border-color: var(--el); color: #fff; box-shadow: inset 0 -2px 0 var(--el); }
-.fsCard p { margin: 6px 0; }
-.fsCard dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 0 0 6px; }
-.fsCard dt { color: var(--gold, #f5c542); }
-.fsCard dd { margin: 0; }
+/* ---- the skill's sheet (the fight is held while it is open): a standard ornate menu (`ornateMenu.ts`, FIX-UI) in the battle cards'
+   material (`paintedBattlePopups.css`), set just above the hero rows (`--fs-dock`, the room they take), which stay in sight under it.
+   The move's icon stands beside its name; the crest gives its room to the move's words. The unit's info card (`unitInfo.ts`) is the same card
+   with the unit's portrait for the icon. ---- */
+:is(#skillSheet, #unitInfo) { align-items: flex-end; padding: calc(env(safe-area-inset-top) + 12px) 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
+:is(#skillSheet, #unitInfo) .om { width: min(372px, 100%); }
+:is(#skillSheet, #unitInfo) .omCrest { display: none; }
+:is(#skillSheet, #unitInfo) .omHead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 12px 12px 6px; text-align: left; }
+#skillSheet .fsIcon { flex: none; display: flex; }
+/* (the words take the row beside the icon, so the rule falls under both) */
+:is(#skillSheet, #unitInfo) .fsWords { flex: 1 1 0; min-width: calc(100% - 60px); display: flex; flex-direction: column; gap: 2px; }
+:is(#skillSheet, #unitInfo) .omTitle { font: 700 21px/1.12 var(--display); }
+:is(#skillSheet, #unitInfo) .omSub { margin: 0; font: 400 13px/1.25 var(--body); color: #c5c7b5; }
+:is(#skillSheet, #unitInfo) .omRule { flex: none; margin-top: 8px; }
+:is(#skillSheet, #unitInfo) .omBody { padding: 8px 12px 10px; }
+.fsBody { font: 400 14.5px/1.35 var(--body); color: #f1e7cf; }
+.fsBody .fsTabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.fsBody .fsTabs button { min-height: 44px; padding: 2px 4px; font: 400 13px/1.1 var(--body); }
+.fsBody .fsTabs button.on { color: #fff2cc; box-shadow: inset 0 0 0 2px #efd292, inset 0 0 16px #cda35928; }
+.fsBody p { margin: 12px 0; }
+.fsBody dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; margin: 0 0 12px; }
+.fsBody dt { color: #dfc08a; }
+.fsBody dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fsBody .fsTiers { gap: 7px; }
+.fsBody .fsTiers li { padding: 8px; font-size: 14px; border-left-width: 2px; }
+#skillSheet .fsHeld { flex: 1 1 0; min-width: 0; align-self: center; text-align: center; font: 400 13px/1.25 var(--body); color: #c9c8b6; }
+:is(#skillSheet, #unitInfo) .omFoot { padding-top: 8px; padding-bottom: 8px; }
 .fsTiers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .fsTiers li { padding: 3px 5px; background: rgb(var(--black-rgb) / 0.4); border-left: 3px solid var(--s8); opacity: 0.6; }
 .fsTiers li.on { opacity: 1; border-left-color: var(--el); }
 .fsTiers li.now { background: color-mix(in srgb, var(--el) 18%, rgb(0 0 0 / 0.5)); }
 .fsTiers b { display: block; font-weight: 400; color: var(--text, #f0e6d2); }
 .fsTiers span { color: var(--text-dim, #b8ad94); }
-.fsHeld { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 4px 10px 6px; text-align: center; color: var(--text-faint, #b5aa90); background: var(--s3); border-top: 1px solid rgb(255 255 255 / 0.12); }
 
 @keyframes fhPearl { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
 @keyframes fhSheen { 0% { transform: translateX(-45%); } 100% { transform: translateX(45%); } }
@@ -416,7 +424,9 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhlFx { display: flex; flex-wrap: wrap; gap: 3px; }
 .fhlEff { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 6px 0 2px; border-radius: 11px; cursor: pointer; color: #f6ecd2; font: 400 12px/14px var(--body);
   background: rgb(8 14 11 / 0.8); border: 1px solid #8fd06a; }
-.fhlEff.bad { border-color: #e2765e; }
+.fhlEff.bad { border-color: #e2765e; border-radius: 4px; }
+/* (FIX-EYES: an ailment is told from a buff by its sign and its square corners, not its colour alone) */
+.fhlEff .fhlDown { flex: none; font-size: 9px; line-height: 1; margin-left: -2px; }
 .fhlEff em { font-style: normal; color: #d8c8a0; font-family: var(--body); }
 .fhlEff.on { background: #3a3014; border-color: #ffe08a; }
 .fhlIco { display: block; flex: none; background-repeat: no-repeat; object-fit: contain; }
@@ -448,7 +458,8 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlMove b em { font-style: normal; color: #9cf08a; font-size: 12px; }
 .fhlMove small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
 .fhlMove.ult b { color: #ffd36a; }
-.fhlMove.trait b { color: #d6c3ff; }
+/* (a name of its own: `.trait` is the deploy row's chip, one line and a frame, and cut a perk's words off at the sheet's edge) */
+.fhlMove.fhlTrait b { color: #d6c3ff; }
 .fhlMove.locked { opacity: 0.62; }
 .fhlLock { font-style: normal; color: #ffb38a; }
 .fhlRune { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 1px 4px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }
@@ -460,6 +471,10 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhLive h4 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .fhlSockets { min-height: 30px; padding: 0 10px; margin: 1px 0 2px; border: 1px solid #c9a95c; border-radius: 4px; color: #ffe7b0; font: 400 12px/1 var(--body); cursor: pointer;
   background: linear-gradient(#3a4530, #1b2720); box-shadow: inset 0 0 0 1px #0c1712; }
+.fhlSell { margin: 8px 0 4px; }
+.fhlSell[hidden] { display: none; }
+.fhlRecycle { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #c9a95c; border-radius: 4px; background: #24170f; color: #ffe7b0; font: 400 14px/1.2 var(--body); cursor: pointer; }
+.fhlRecycle:active { filter: brightness(1.2); }
 .fhlSockets:active { filter: brightness(1.2); }
 /* RUN-TALLY (docs/notes/run-tally.md): the tally counts the whole run, its heading says so, and the wave being fought shows small beside
    each number; a worn rune's Take off between waves, and mid-fight the runes read only with when they come off */
@@ -510,3 +525,7 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 }
 @keyframes rsFade { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
+
+/* FIX-UI: a placed hero's stats on the deploy screen scroll inside their fixed room; with runes worn the Moves list ended on half a
+   line and nothing said there was more: the foot fades, so a cut row reads as "more below" */
+body.deployInspect #deployLive { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); padding-bottom: 14px; }

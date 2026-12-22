@@ -18,8 +18,9 @@ call; it went before release (RELEASE-TRIM, `release-trim.md`). `bindEidolon` is
 - `Meta.eidolons?: { horn, bound?, chosen?, calls?, seen?, confirmed? }`, optional (`readEidolons`: an older save has an empty horn; unknown
   ids dropped; the fill kept between 0 and 1000). No version bump.
 - Fills to `HORN_FULL` 1000. `hornGain(HornFight)`: a boss wave won **+100** (an army's mid-boss or last boss, the daily's two, a quest
-  battle's), an elite **+25** (the design's table), each ordinary foe slain **+1**
-  (fallen foes that are not bosses or elites; their adds count), an auto-replay **half**. A fight lost, a practice daily or practice quest
+  battle's), each foe slain **+1**
+  (fallen foes that are not bosses; their adds count; an elite's own +25 was the old Calamity's and went with it, and since FIX-PAID a
+  named elite counts as a foe), an auto-replay **half**. A fight lost, a practice daily or practice quest
   battle (`counts: false`), and a fight in which an Eidolon was called add nothing. `hornFightOf(run, stage, b, won, auto)` reads it from a
   settled wave; the page adds it in its settle (`main.ts`) and shows "War Horn +100 · 740/1000" or "The War Horn is full" on the wave card.
 - Full, it **waits** (`addHorn`: the rest is lost). `blowHorn` empties it (the page calls it the moment the sim takes the order and saves at

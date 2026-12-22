@@ -34,11 +34,11 @@ function save() {
 const shut = async (page) => {
   for (let quiet = 0, i = 0; quiet < 3 && i < 30; i++) {
     await page.waitForTimeout(500);
-    if (!(await page.evaluate(() => document.querySelectorAll('.omVeil').length))) quiet++;
+    if (!(await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length))) quiet++;
     else {
       quiet = 0;
-      await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
-      await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+      await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+      await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
     }
   }
 };
@@ -108,7 +108,7 @@ for (const [w, h] of sizes) {
   await page.locator('#next').click();
   await page.waitForTimeout(700);
   const banner = await page.locator('#roadCheckpoint').textContent().catch(() => null);
-  if (!/Checkpoint reached · Waystone 1/.test(banner ?? '')) problems.push(`${w}: the banner reads "${banner}"`);
+  if (!/Checkpoint reached: Waystone 1/.test(banner ?? '')) problems.push(`${w}: the banner reads "${banner}"`);
   await page.screenshot({ path: `${OUT}/banner-${w}.jpg`, quality: 85 });
   await page.waitForTimeout(3600);
   // (stretch 10's last boss: the crowd on the big map)

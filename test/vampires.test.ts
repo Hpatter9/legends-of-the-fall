@@ -64,7 +64,7 @@ test('the Vampire origin wakes at two, three and four Vampires (TRAIT-PERKS; it 
   assert.ok(countTraits(['vampireLord', 'samurai']).find((c) => c.trait.id === 'blade')!.active);
 });
 
-test('with two Vampires a Vampire drinks back a tenth of what it deals; a Knight beside them, and a foe, drink nothing', () => {
+test('with two Vampires a Vampire drinks back 4% of what it deals; a Knight beside them, and a foe, drink nothing', () => {
   const b = started(['vampireLord', 'hemomancer', 'knight']);
   const lord = hero(b, 'vampireLord');
   const knight = hero(b, 'knight');
@@ -72,7 +72,7 @@ test('with two Vampires a Vampire drinks back a tenth of what it deals; a Knight
   lord.hp = Math.round(lord.maxHp / 2);
   const before = lord.hp;
   hurt(b, lord, foe, 100, false, false, [], 'skill');
-  assert.ok(lord.hp > before, 'the Vampire drinks');
+  assert.equal(lord.hp, before + 4, 'the Vampire drinks');
   knight.hp = Math.round(knight.maxHp / 2);
   const kh = knight.hp;
   hurt(b, knight, foe, 100, false, false, [], 'skill');
@@ -83,7 +83,7 @@ test('with two Vampires a Vampire drinks back a tenth of what it deals; a Knight
   assert.equal(foe.hp, was, 'a foe drinks nothing from the heroes\' trait');
 });
 
-test('with three Vampires a Vampire brought under 30% bursts into bats once a wave: it mends 15% and slips away from the foes', () => {
+test('with three Vampires a Vampire brought under 30% bursts into bats once a wave: it slips away from the foes and mends nothing', () => {
   assert.ok(!started(FIVE.slice(0, 2)).traits?.vampireSwarm);
   const b = started(FIVE.slice(0, 3));
   assert.ok(b.traits?.vampireSwarm);
@@ -93,7 +93,7 @@ test('with three Vampires a Vampire brought under 30% bursts into bats once a wa
   const left = Math.round(lord.maxHp * 0.1);
   hurt(b, foe, lord, lord.hp - left, true, false, out, 'skill');
   assert.ok(lord.alive && lord.vampireSwarmUsed);
-  assert.equal(lord.hp, left + Math.round(lord.maxHp * 0.15));
+  assert.equal(lord.hp, left);
   // (a second low blow finds the swarm spent)
   const after = lord.hp;
   hurt(b, foe, lord, Math.round(lord.maxHp * 0.05), true, false, [], 'skill');
@@ -107,6 +107,20 @@ test('with three Vampires a Vampire brought under 30% bursts into bats once a wa
   const knight = hero(mixed, 'knight');
   hurt(mixed, mixed.units.find((u) => u.side === 'foe')!, knight, knight.hp - Math.round(knight.maxHp * 0.1), true, false, [], 'skill');
   assert.ok(!knight.vampireSwarmUsed);
+});
+
+test('with the perks off, the old swarm of five Vampires still mends 15%', () => {
+  TRAIT_PERKS.on = false;
+  try {
+    const b = started(FIVE);
+    const lord = hero(b, 'vampireLord');
+    const left = Math.round(lord.maxHp * 0.1);
+    hurt(b, b.units.find((u) => u.side === 'foe')!, lord, lord.hp - left, true, false, [], 'skill');
+    assert.ok(lord.vampireSwarmUsed);
+    assert.equal(lord.hp, left + Math.round(lord.maxHp * 0.15));
+  } finally {
+    TRAIT_PERKS.on = true;
+  }
 });
 
 test('the swarm moves the Vampire to the free tile within 2 farthest from the foes, the same way every time', () => {

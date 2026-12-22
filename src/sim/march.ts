@@ -4,7 +4,7 @@
 // run's seed by its own side stream, so the fights draw as a plain march with the same boost does. Pure rules: no Pixi, no DOM.
 
 import { mixSeed } from './rng';
-import { roomOpen, type RoomId } from './rooms';
+import { roomOpen } from './rooms';
 import type { Castle } from './castle';
 import type { Area } from './board';
 import { isVigil, type VigilId } from './chapelRooms';
@@ -16,7 +16,7 @@ export type CurseId = 'noShop' | 'healHalf' | 'secondForm';
 export interface Orders {
   mod?: MarchMod;
   curse?: CurseId;
-  /** (Later batches: the route and the Chapel's Vigil. The Smithy's marked hero went with the gear, KEPT-RELICS 5.) */
+  /** (Later batches: the Chapel's Vigil, and the route, which only a run from before WATCHTOWER-GONE has. The Smithy's marked hero went with the gear, KEPT-RELICS 5.) */
   route?: string;
   /** The Chapel's Vigil (`chapelRooms.ts`): how a hero rises when a life raises it (TEN-LIVES; a heart, before). */
   vigil?: VigilId;
@@ -32,17 +32,19 @@ export interface MarchDef {
   change: string;
   reward: string;
   icon: string;
-  /** The room that opens it (the Watchtower's), if any; else it opens with the army cleared at the tier. */
-  room?: RoomId;
+  /** WATCHTOWER-GONE: no march takes it any more (the Watchtower opened it); a run that set out with it keeps it to its end. */
+  gone?: true;
 }
 
 export const MARCHES: readonly MarchDef[] = [
   { id: 'plain', name: 'Plain march', change: 'Nothing changes.', reward: 'As always.', icon: '⚑' },
   { id: 'cursed', name: 'Cursed', change: 'Foes +20% health, five lives instead of ten, and one curse.', reward: 'Crowns and XP x1.4, an extra chest, a laurel.', icon: '☠' },
-  { id: 'scouted', name: 'Scouted', change: 'The final boss and its weakness are shown before wave 1.', reward: 'Crowns x0.9 (the scouts are paid).', icon: '👁', room: 'lookout' },
-  { id: 'night', name: 'Night march', change: 'Shots reach one tile less below height 2; foes heal half.', reward: 'A moonlit chest on a clear.', icon: '🌙', room: 'nightWatch' },
+  { id: 'scouted', name: 'Scouted', change: 'The final boss and its weakness are shown before wave 1.', reward: 'Crowns x0.9 (the scouts are paid).', icon: '👁', gone: true },
+  { id: 'night', name: 'Night march', change: 'Shots reach one tile less below height 2; foes heal half.', reward: 'A moonlit chest on a clear.', icon: '🌙', gone: true },
   { id: 'forced', name: 'Forced march', change: 'Waves 4, 6, 11 and 13 are skipped (their gold is not paid).', reward: 'XP x0.8, crowns as a full run.', icon: '🥾' },
 ];
+/** The marches on offer (the two the Watchtower opened are gone). */
+export const MARCHES_OPEN: readonly MarchDef[] = MARCHES.filter((d) => !d.gone);
 export const marchDef = (id: MarchMod | 'plain'): MarchDef => MARCHES.find((d) => d.id === id)!;
 
 export const CURSES: Readonly<Record<CurseId, { name: string; line: string }>> = {
@@ -81,11 +83,11 @@ const clearedAt = (m: MarchMeta, army: string, tier: number): boolean => {
   return !!r && (tier ? (r.hard?.[String(tier)]?.clears ?? 0) : r.clears) > 0;
 };
 
-/** Whether a modifier is open for this army and tier, and if not the lock line ("Watchtower level 2", "Clear this army on Hard first"). */
+/** Whether a modifier is open for this army and tier, and if not the lock line ("Clear this army on Hard first"). */
 export function marchOpen(m: MarchMeta, army: string, tier: number, id: MarchMod | 'plain'): { open: boolean; lock?: string } {
   const d = marchDef(id);
   if (id === 'plain') return { open: true };
-  if (d.room) return roomOpen(m.castle, d.room) ? { open: true } : { open: false, lock: `Watchtower level ${d.room === 'lookout' ? 1 : 2}` };
+  if (d.gone) return { open: false };
   const tierName = ['Normal', 'Hard', 'Elite', 'Legendary', 'Mythic'][tier] ?? 'Normal';
   return clearedAt(m, army, tier) ? { open: true } : { open: false, lock: `Clear this army on ${tierName} first` };
 }
@@ -163,14 +165,18 @@ export function marchCrowns(m: { crowns: number }, pay: { crowns: number }, o: O
   return extra;
 }
 
-/* ------------------------------------------------------------------ routes (the Watchtower's Far Sight) */
+/* ------------------------------------------------------------------ routes (only a run from before WATCHTOWER-GONE has one) */
 
-/** The roads an army can march by (Far Sight): one for each of its lands; the run is fought on the land of the road taken. The armies'
- *  battlefields are hand-shaped by their scenarios now, so a road picks the land, not the shapes the design's routes were to draw. */
-export function routesOf(lands: readonly Area[], castle: Castle | undefined): Area[] {
-  return roomOpen(castle, 'farSight') && lands.length > 1 ? [...lands] : [];
-}
 /** The land a run's orders send it by, if a road was taken and it is one of the army's. */
 export const routeLand = (o: Orders | undefined, lands: readonly Area[]): Area | undefined => (o?.route && (lands as readonly string[]).includes(o.route) ? (o.route as Area) : undefined);
-/** Far Sight: the short card after each wave names the next wave's foes. */
-export const farSight = (castle: Castle | undefined): boolean => roomOpen(castle, 'farSight');
+/* ------------------------------------------------------------------ the Chapel's Vigil (FIX-PAID) */
+
+/** The Vigil a march takes when none is chosen (nothing opens the orders' card since PARTY-LINE 2): the Shielded Vigil, once the
+ *  Chapel's room stands. */
+export const standingVigil = (m: { castle: Castle; chapel?: boolean }): VigilId | undefined => (roomOpen(m.castle, 'vigil', m.chapel) ? 'shielded' : undefined);
+/** FIX-PAID: an army run's orders with the Chapel's Vigil laid on when they hold none: an auto replay marches plain, and its runs had no
+ *  orders at all, so a Vigil paid for did nothing in them. Undefined for a plain march with no Vigil, as before. */
+export function withVigil(orders: Orders | undefined, m: { castle: Castle; chapel?: boolean }): Orders | undefined {
+  const vigil = standingVigil(m);
+  return orders?.vigil || !vigil ? orders : { ...(orders ?? {}), vigil };
+}

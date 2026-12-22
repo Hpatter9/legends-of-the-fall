@@ -29,7 +29,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 function gatePic(site: SiteId, shut: boolean): HTMLElement {
   const box = el('div', `gatePicBox${shut ? ' shut' : ''}`);
   const pic = el('img', `gatePic${isGateArt(site) ? ' crCutout' : ''}`);
-  pic.src = lookPicture(site, 1);
+  pic.src = lookPicture(site);
   pic.alt = '';
   pic.draggable = false;
   box.append(pic);

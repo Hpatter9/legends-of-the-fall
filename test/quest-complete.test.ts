@@ -47,7 +47,7 @@ test('a plain quest has no story block, only its giver\'s thanks; a story quest 
 test('a quest battle\'s story is its blurb, the narration that ends the scene after it, and the giver\'s closing line', () => {
   const qb = battleOfQuest(battleQuest.id)!;
   const s = storyOf(battleQuest, ['samurai', 'samuraiCommander'])!;
-  assert.deepEqual(s.told, [qb.blurb, 'The lanterns drift on downriver. Nobody collects the toll again.']);
+  assert.deepEqual(s.told, [qb.blurb, 'The lanterns drift on downriver. In the morning, people begin to cross.']);
   assert.deepEqual(s.said, [...battleQuest.done]);
 });
 
@@ -244,7 +244,7 @@ test('the card is a standard ornate menu, the toasts wait under it, and the boar
   assert.match(readFileSync('src/achievementsView.ts', 'utf8'), /const CARDS = '\.om,/);
   // (QUEST-BOARD: a quest is claimed only from its paper on the board: the quest as it stands is read before the claim takes it down)
   const board = readFileSync('src/questBoard.ts', 'utf8');
-  assert.ok(board.indexOf('const snap = snapOf(m, qa.q.id, date);') >= 0 && board.indexOf('const snap = snapOf(m, qa.q.id, date);') < board.indexOf('if (!claimPaper(m, qa.q.id, date)) return;'), 'the board reads the quest before claiming it');
+  assert.ok(board.indexOf('const snap = snapOf(m, qa.q.id, date);') >= 0 && board.indexOf('const snap = snapOf(m, qa.q.id, date);') < board.indexOf('if (!claimPaper(m, qa.q.id, date, Date.now())) return;'), 'the board reads the quest before claiming it');
   assert.match(board, /openQuestComplete\(questCompleteView\(snap\)/);
   for (const f of ['src/questLog.ts', 'src/questCard.ts']) assert.doesNotMatch(readFileSync(f, 'utf8'), /handIn\(/, `${f} hands nothing in: claims are the board's`);
   assert.match(readFileSync('src/main.ts', 'utf8'), /chainPartView\(chain, piece\.part/);

@@ -1,7 +1,7 @@
 // The fighters drawn: an animated sprite from the unit's sheet, mirrored to face the way it's going, a shadow under it
 // and a health bar over its head. A step is drawn as a glide between the two tiles with a hop (higher for a climb).
 
-import { AIM_HOW_COLOUR, type AimHow } from '../spellAimRules';
+import { AIM_HOW_COLOUR, AIM_HOW_SHAPE, type AimHow } from '../spellAimRules';
 import { flairFrame, type FlairPose } from '../mergeFlairRules';
 import { markFrame, perkMark, perkTint, type PerkMark } from './perkLookRules';
 import { ColorMatrixFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
@@ -244,6 +244,12 @@ export class UnitSprite {
   bystander = false;
   /** EIDOLON-EPIC: thrown up into the air by an Eidolon's blow (Gorm's pillars), px over its own ground; the page's call sets it (looks only). */
   toss = 0;
+  /** EIDOLON-RESTAGE: how the blow after a call's film poses it (its own px, radians): thrown along the ground and up, turned; one
+   *  felled falls on the scene's own clock (`fall`), the fight's being held. `hid`: a
+   *  copy of its body stands over the fire in its place. Looks only; null: as it stands. */
+  thrown: { x: number; lift: number; rot: number; fall: number; hid: boolean } | null = null;
+  /** How far the scene's clock had carried its fall as it let go (ms): it lies on from there. */
+  private fell = 0;
 
   constructor(public unit: Unit, private readonly equipmentStep = unit.awaken ?? 0) {
     const def = defOf(unit);
@@ -408,6 +414,9 @@ export class UnitSprite {
   /** Draw it at the time `t` of the fight (ms), on the board. */
   update(b: Board, t: number, fighting: boolean, victory = false, victoryMs = 0): void {
     const u = this.unit;
+    if (this.thrown) this.fell = this.thrown.fall;
+    if (!u.alive) t += this.fell;
+    else if (!this.thrown) this.fell = 0;
     if (this.plateTrophies) this.hangTrophies();
     const def = defOf(u);
     // (a kit lends it another look for a while: a werewolf's form, a treant, a foe's guise, a wraith's shape; drawn at that shape's own scale)
@@ -559,6 +568,10 @@ export class UnitSprite {
       frame = n - 1 - Math.floor(rising * n);
     }
     if (this.toss) lift += this.toss;
+    if (this.thrown) {
+      lift += this.thrown.lift;
+      rot += this.thrown.rot;
+    }
     const list = rowFrames(this.sheet, row ?? anim);
     const action = row ?? anim;
     if (attackProgress !== undefined && (action === 'attack' || action === 'attack2') && hasRow(this.sheet, action)) {
@@ -596,6 +609,8 @@ export class UnitSprite {
       this.body.scale.x *= flairScale;
       this.body.scale.y *= flairScale;
     }
+    if (this.thrown) this.body.x += this.thrown.x;
+    this.body.visible = !this.thrown?.hid;
     if (this.plainAura) {
       this.plainAura.back.visible = u.alive;
       if (u.alive) this.plainAura.update(t, this.tall / this.sizeNow, dx, !!this.reduced?.matches);
@@ -737,13 +752,16 @@ export class UnitSprite {
       g.ellipse(0, 0, 22, 9.6).stroke({ color: 0xffffff, width: 1.2, alpha: 0.7 });
       this.aimDrawn = how;
     }
-    // (the chevron over the head, pointing down at it, bobbing; steady for reduced motion)
+    // (the mark over the head, its shape by what the spell does to it, bobbing; steady for reduced motion)
     if (how !== this.aimMarkDrawn) {
       const m = this.aimMark;
       const col = AIM_HOW_COLOUR[how];
       m.clear();
-      m.poly([-10, -9, 10, -9, 0, 4]).fill({ color: col }).stroke({ color: 0x0c0406, width: 2.4, alpha: 0.95 });
-      m.poly([-5, -7.4, 5, -7.4, 0, -1.4]).fill({ color: 0xffffff, alpha: 0.65 });
+      const shape = AIM_HOW_SHAPE[how];
+      m.poly([...shape]).fill({ color: col }).stroke({ color: 0x0c0406, width: 2.4, alpha: 0.95 });
+      // (its pale heart: the same shape at half its size, about its own middle)
+      const mid = how === 'harm' ? -5.4 : how === 'buff' ? 0.4 : -2.5;
+      m.poly(shape.map((n, i) => (i % 2 ? mid + (n - mid) * 0.45 : n * 0.45))).fill({ color: 0xffffff, alpha: 0.65 });
       this.aimMarkDrawn = how;
     }
     const still = !!this.reduced?.matches;

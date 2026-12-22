@@ -13,9 +13,11 @@ import { portrait } from './render/sheets';
 import { AREA_NAMES } from './menuArt';
 import dailyChestUrl from './art/release/daily-chest.webp';
 import { dailyTheme } from './sim/dailyThemes';
+import { lentLine } from './dailyLent';
 import { themeBlock } from './themeView';
 import { foeFace } from './foeFace';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { twoTap } from './twoTap';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -31,8 +33,10 @@ export function dayName(date: number): string {
 }
 
 /** Show the start card for a date: `go` starts the run (a replay of a played date is practice), `back` closes the card. LOOSE-ENDS: the
- *  standard ornate card (a sheet over the camp), Close and Fight!; the run starts only on Fight!. */
-export function showDailyStart(m: Meta, date: number, go: (auto?: number) => void, back: () => void): void {
+ *  standard ornate card (a sheet over the camp), Close and Fight!; the run starts only on Fight!. FIX-RUNS: `running` is the run in
+ *  progress the daily would take the place of (they share one save slot), in the camp's words ("Beast Packs · wave 4/15"): Fight! then
+ *  asks first, "Leave ...?", as the army page does. */
+export function showDailyStart(m: Meta, date: number, go: (auto?: number) => void, back: () => void, running: string | null = null): void {
   const played = (m.daily[String(date)]?.plays ?? 0) > 0;
   const boss = UNITS[dailyBoss(date)];
   // (a themed day: its block under the heading, and a smaller boss: DAILY-BUILDS)
@@ -46,15 +50,12 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   const face = foeFace(boss.id, theme ? 72 : 120, portrait(boss.sheet, theme ? 96 : 120));
   face.classList.add('dayFace');
   if (theme) menu.body.append(themeBlock(theme));
+  const lent = lentLine(m, date);
+  if (lent) menuNote(menu.body, lent).classList.add('dayLent');
   const run = menuSection(menu.body, 'The run', undefined, 2).parentElement!;
   const rw = menuWell(run);
   const facts = el('ul', 'dayFacts');
-  for (const [k, v] of [
-    ['Land', AREA_NAMES[dailyArea(date)]],
-    ['Run', `${DAILY_WAVES} waves, a mid-boss at ${DAILY_MID}`],
-    ['Squad', theme ? "the day's five, and its hires" : 'the starting five'],
-    ['Lives', `${LIVES} for the party`],
-  ]) {
+  for (const [k, v] of dailyFacts(date)) {
     const li = el('li');
     li.append(el('span', '', k), el('b', '', v));
     facts.append(li);
@@ -73,15 +74,32 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   pw.append(box);
   menuNote(menu.body, `Today: ${dailyStatus(m, date)}`).classList.add('dayStatus');
   // (a daily already cleared today can be repeated as practice on its own, within the day's auto tickets)
-  if (canAutoDaily(m, date)) {
+  // (FIX-RUNS: not with another run going: an auto practice would take its place without the question Fight! asks)
+  if (canAutoDaily(m, date) && !running) {
     const row = el('div', 'dayBtns');
     row.append(autoButton(m, 'Daily challenge (practice, no reward)', (n) => ((leaving = true), menu.close(), go(n)), ''));
     menu.body.append(row);
   }
-  menuFoot(menu, {
+  const start = (): void => ((leaving = true), menu.close(), go());
+  const foot = menuFoot(menu, {
     back: { word: 'close' },
-    primary: { label: played ? 'Practice' : 'Fight!', onClick: () => ((leaving = true), menu.close(), go()) },
+    primary: { label: played ? 'Practice' : 'Fight!', onClick: () => (running ? undefined : start()) },
   });
+  if (running && foot.primary) twoTap(foot.primary, `Leave ${running}?`, start);
+}
+
+/** The run's facts on the Daily's card, a name and its words a row. FIX-PAID 2 (the director's call): the last row says the day's foes rise
+ *  with the player's heroes (`dailyScale` in `sim/modes.ts`: they answer three quarters of the five's lasting power), so a level or a rank is
+ *  not promised its whole worth here. The rule is as it was; only the words are new. */
+export const DAILY_FOES = 'rise with your heroes';
+export function dailyFacts(date: number): [string, string][] {
+  return [
+    ['Land', AREA_NAMES[dailyArea(date)]],
+    ['Run', `${DAILY_WAVES} waves, a mid-boss at ${DAILY_MID}`],
+    ['Squad', dailyTheme(date) ? "the day's five, and its hires" : 'the starting five'],
+    ['Lives', `${LIVES} for the party`],
+    ['Foes', DAILY_FOES],
+  ];
 }
 
 /** The chest's words on the Daily's card (LOOSE-ENDS: no gear in a chest since KEPT-RELICS 4; relic shards took its place). */

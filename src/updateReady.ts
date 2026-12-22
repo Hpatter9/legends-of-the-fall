@@ -3,7 +3,7 @@
 // screen comes up, and the next cold start is the new version in any case.
 
 import { menuFoot, menuWell, ornateMenu } from './ornateMenu';
-import { isNewVersion, updateDue } from './updateReadyRules';
+import { isNewVersion, takeOverDue, updateDue } from './updateReadyRules';
 
 export const UPDATE_WORDS = {
   title: 'A new version is ready',
@@ -29,8 +29,23 @@ export function watchUpdate(where: typeof look): void {
   });
 }
 
+/** QUICK-UPDATES: a new version installed whole waits until it is asked to take over, and the page asks here: from the home screen alone,
+ *  so a run is played to its end on the version it was begun on. Asked again now and then, should the first asking be lost. */
+let askedAt = 0;
+let reg: ServiceWorkerRegistration | undefined;
+function askTakeOver(): void {
+  const at = look();
+  if (!takeOverDue({ home: at.home, fighting: at.fighting, sinceAsked: Date.now() - askedAt })) return;
+  askedAt = Date.now();
+  // (through the worker in charge, which lets the new one in when it has nothing in hand)
+  const ask = (r: ServiceWorkerRegistration | undefined): void => { if ((reg = r)?.waiting) r?.active?.postMessage({ kind: 'handOver' }); };
+  if (reg) return ask(reg);
+  void navigator.serviceWorker?.getRegistration().then(ask).catch(() => {});
+}
+
 /** Put the card up if it is due now (called as the new worker takes over, and whenever the home screen comes up). */
 export function offerUpdate(): void {
+  askTakeOver();
   if (!updateDue({ ready, shown, ...look() })) return;
   shown = true;
   const menu = ornateMenu({ id: 'updateReady', eyebrow: 'The Keep', title: UPDATE_WORDS.title });

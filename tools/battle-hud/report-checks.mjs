@@ -69,7 +69,7 @@ export async function checkBattleReports(page, { prefix, w }) {
   await page.locator('#recap .rcAdvice').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `docs/samples/${prefix}-comeback-${w}.png` });
   await page.locator('#recap .rcTip button').first().click();
-  await page.waitForFunction(() => document.getElementById('recap').hidden && !document.getElementById('home').hidden);
+  await page.waitForFunction(() => !document.getElementById('recap') && !document.getElementById('home').hidden);
   check('comeback advice still navigates', true);
 
   await page.evaluate(() => {
@@ -111,7 +111,7 @@ export async function checkBattleReports(page, { prefix, w }) {
     g.auto = { army: 'undead', count: 3, run: 3, totals: { runs: 3, crowns: 1260, xp: 18450, chests: 3, gear: 2 } };
     g.endAuto('done');
   });
-  await shot('replay-summary-fixture', '#autoSum .asumCard');
+  await shot('replay-summary-fixture', '#autoSum .om');
   check('replay labels and values share a row', await page.locator('#autoSum .asumRows').evaluate((e) => {
     const a = e.children[0].getBoundingClientRect(), b = e.children[1].getBoundingClientRect();
     return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 1;

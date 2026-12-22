@@ -8,9 +8,13 @@ test('the Hall\'s hero cells show a cached picture, not a canvas each', () => {
   const src = readFileSync('src/hallView.ts', 'utf8');
   const cells = src.slice(src.indexOf("const grid = section('Every hero')"));
   assert.ok(!/portrait\(/.test(cells), 'no portrait canvas made in the cells');
-  assert.match(cells, /picOf\(UNITS\[r\.kind\]\.sheet\)/);
+  assert.match(cells, /const sheet = UNITS\[r\.kind\]\.sheet;/);
   assert.match(src, /PICS\.set\(sheet, url\)/, 'one picture a sheet, kept');
-  assert.match(src, /if \(!hasSheet\(sheet\)\) return null;/, 'a sheet not loaded yet keeps nothing blank');
+  // (FIX-SPEED 2: a sheet not in yet keeps nothing blank: it is fetched, and the cell filled when it lands)
+  assert.match(cells, /if \(hasSheet\(sheet\)\) picInto\(img, sheet\);\n\s*else void needSheets\(\[sheet\]\)\.then\(\(\) => picInto\(img, sheet\)/, 'a sheet not loaded yet keeps nothing blank');
+  // (FIX-SPEED: the pictures are encoded off the opening tap's turn, never seventy `toDataURL` in it)
+  assert.ok(!/toDataURL\(/.test(src), 'no picture encoded in the tap that opens the Hall');
+  assert.match(src, /\.toBlob\(/);
 });
 
 test('the roster under the Hall holds its animations while the Hall is open', () => {

@@ -1,9 +1,10 @@
 // The Eidolons in a fight (EIDOLONS batch 3, docs/notes/eidolons.md; the design is docs/notes/quests-summons-design.md, its last sections
 // "The owner's decisions", "Making the Eidolons feel epic" and "The six Eidolons chosen"). Six great beings the keep may call once its War
 // Horn is full (`warHorn.ts`): Askel the Cinderhound, Nivra the Rime Wyrm, Aurelan the Lion of Dawn, Voltara the Copper Goddess, Gorm the
-// Quarry Titan and Vaelkhar the Dragon King. Called, an Eidolon strikes the whole board at once with the same strength for all six: every
-// ordinary foe falls, an elite or a mid-boss loses 65% of its full health, a last boss 45%, a great being in its
-// own trial 25%. Then its effect, the thing that makes the choice matter (EIDOLON-RIDERS, docs/notes/eidolon-riders.md: the foes burnt and
+// Quarry Titan and Vaelkhar the Dragon King. Called, an Eidolon strikes the whole board at once. The shares are of full health: an
+// ordinary foe all of it, an elite or a mid-boss 65%, a last boss 45%, a great being in its own trial 25%; each Eidolon's shape
+// (`eidolonShapes.ts`) then takes a multiple of that share by where a foe stands, so an ordinary foe at full health outside the shape
+// may be left standing (FIX-PAID measured it: docs/notes/fix-paid-eidolons.md). Then its effect, the thing that makes the choice matter (EIDOLON-RIDERS, docs/notes/eidolon-riders.md: the foes burnt and
 // weakened, blinded while the heroes heal, frozen, stunned then slowed; the heroes guarded and shielded; or, Vaelkhar's, the hardest strike).
 //
 // The page arms a fight with the Eidolon chosen (`armEidolon`) when the horn is full and one is bound; the player's tap is an order
@@ -52,9 +53,9 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'fire',
     attack: 'The Burning Run',
     beats: ['A howl', 'A ring of fire run round the field', 'The ring erupts inward', 'Embers rain'],
-    rider: 'Every foe left burns for 6s and is weakened, 30% less attack, for 8s',
+    rider: 'Every foe left burns for 6s and is weakened, 45% less attack, for 10s (a boss for half)',
     line: 'Little keep. You blew, and I ran. Point me at them.',
-    lines: ['Point. I run. They burn.', 'The horn again? Good. I was getting cold.', 'Stay behind me, little ones.'],
+    lines: ['Point. I run. They burn.', 'The horn. I was listening for it.', 'Stay behind me, little ones.'],
   },
   {
     id: 'nivra',
@@ -74,7 +75,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'light',
     attack: 'Dawnbreak Roar',
     beats: ['A pillar of sunlight', 'He leaps down', 'A crescent of light rolls across', 'Sunrise'],
-    rider: 'Every foe left is blinded for 6s, its attacks missing; every hero is healed half its health, up to full',
+    rider: 'Every foe left is blinded for 7s (a boss for half), its attacks missing; every hero is healed half its health, up to full',
     line: 'Night is long. It always ends.',
     lines: ['Look up. The sun is late, but it comes.', 'Stand in my light, and do not fall.', 'Every night I have outlasted. This one too.'],
   },
@@ -85,9 +86,9 @@ export const EIDOLONS: readonly Eidolon[] = [
     element: 'lightning',
     attack: 'Overload',
     beats: ['Her coils spin up', 'A lattice of lightning', 'One colossal bolt', 'Static'],
-    rider: 'Every foe left is stunned for 2s, then slowed for 5s',
-    line: 'Wound, sprung and ready. Shall we?',
-    lines: ['Tick. Tock. Strike.', 'Charged, calibrated, and very cross.', 'Stand clear of the coils, darlings.'],
+    rider: 'Every foe left is stunned for 2.5s, then slowed for 6s (a boss for half)',
+    line: 'You left the door open for me. I am coming down.',
+    lines: ['Tick. Tock. Strike.', 'The storm is in my hand. Look away.', 'Stand close to me. It will not touch you.'],
   },
   {
     id: 'gorm',
@@ -98,7 +99,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     beats: ['He builds himself from stone', 'The hammer slams', 'Pillars burst up', 'Rubble rains'],
     rider: 'Your heroes take 30% less damage for 10s, behind a shield of 30% of their health',
     line: 'I was the hill under your walls. I am still.',
-    lines: ['You stand on me. You always have.', 'Slow to wake. Hard to stop.', 'Mind your feet. The hill is moving.'],
+    lines: ['You stand on me. You always have.', 'Slow to wake. Hard to stop.', 'Hold on to me. The hill is moving.'],
   },
   {
     id: 'vaelkhar',
@@ -109,7 +110,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     beats: ['The sun goes dark', 'He descends', 'A torrent of black fire', 'The void collapses'],
     rider: 'His strike falls the hardest of the six: a fifth harder on elites and bosses',
     line: 'Kneel, little king. Then stand, and watch.',
-    lines: ['The sun bows. So will they.', 'You call a king to swat flies? Very well.', 'Darkness is only a crown I wear.'],
+    lines: ['The sun bows. So will they.', 'You called for a king. You have one.', 'Darkness is only a crown I wear.'],
   },
 ];
 
@@ -268,9 +269,12 @@ function landHit(b: Battle, hit: ShapeHit, i: number, out: BattleEvent[]): void 
 /** EIDOLON-EPIC: the last hit has landed: the holds (launched, chained) on those left standing, then the rider. */
 function finishStrike(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent[]): void {
   const st = b.eidolon!;
+  // (FIX-PAID: Vaelkhar's rider is his strike, which has no time for his hoard's bound echo to lengthen; it lengthens what his strike
+  //  does leave, the chains that pin each foe left standing. Gorm's launch is his strike's, not his rider's: his guard is lengthened below)
+  const long = e.id === 'vaelkhar' ? riderLong(b) : 1;
   for (const h of st.holds ?? []) {
     const f = b.units.find((x) => x.id === h.id);
-    if (f?.alive) stunFor(b, f, h.ms);
+    if (f?.alive) stunFor(b, f, Math.round(h.ms * long));
   }
   st.next = st.as = st.holds = st.hitsDone = undefined;
   effect(b, e, struck, out);
@@ -342,14 +346,16 @@ function effect(b: Battle, e: Eidolon, struck: readonly Unit[], out: BattleEvent
       for (const h of heroes) {
         const until = b.t + ms(EFFECT.GUARD_MS);
         const had = h.auraGuard && h.auraGuard.until > b.t ? h.auraGuard : undefined;
-        h.auraGuard = { share: Math.max(EFFECT.GUARD, had?.share ?? 0), until: Math.max(until, had?.until ?? 0) };
+        // (FIX-PAID: `own`, so an aura of the same share that ticks after does not cut the ten seconds to its own second, `toolkit/auras.ts`)
+        h.auraGuard = { share: Math.max(EFFECT.GUARD, had?.share ?? 0), until: Math.max(until, had?.until ?? 0), own: true };
         const hp = Math.round(h.maxHp * EFFECT.SHIELD);
         if (!h.shield || h.shield.until <= b.t || h.shield.hp < hp) h.shield = { hp, until: b.t + ms(EFFECT.SHIELD_MS) };
         out.push({ kind: 'mark', to: h.id, by: EIDOLON_BY, what: 'eidolonSkin', ms: ms(EFFECT.GUARD_MS) });
       }
       break;
     case 'vaelkhar':
-      // (no rider: his might is in the strike, `mightOf`; each foe he burnt trails a purple wisp a while, a look)
+      // (no rider of his own: his might is in the strike, `mightOf`, and his chains' hold is laid in `finishStrike`; each foe he burnt
+      //  trails a purple wisp a while, a look)
       if (EIDOLON_SHAPES.on) for (const f of left) out.push({ kind: 'mark', to: f.id, by: EIDOLON_BY, what: 'eidolonWisp', ms: ms(6000) });
       break;
   }

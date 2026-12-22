@@ -13,7 +13,7 @@ button:not([class]):not(#mute):not(#gear):not(#speed),
 button.small, button.pbPlate, button.pbSecondary,
 .omFoot button, button.omBack,
 #hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop, #gachaClose:not(.primary),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
+:is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
   padding: 6px 15px; color: #f4ead2; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
@@ -22,12 +22,12 @@ button:not([class]):not(#mute):not(#gear):not(#speed):active:not(:disabled),
 button.small:active:not(:disabled), button.pbPlate:active:not(:disabled), button.pbSecondary:active:not(:disabled),
 .omFoot button:active:not(:disabled), button.omBack:active:not(:disabled),
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):active:not(:disabled),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
+:is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; background: none; box-shadow: none; transform: translateY(1px);
 }
 button:not([class]):not(#mute):not(#gear):not(#speed):disabled, button.small:disabled, button.pbPlate:disabled, .omFoot button:disabled,
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):disabled,
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
+:is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
   border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4;
 }
 button.primary, button.pbPrimary, .omFoot button.omPrimary, .omFoot button.primary {
@@ -90,6 +90,12 @@ button.primary::after, button.pbPrimary::after { content: none; }
 #top #speed { background-image: url(ui/buttons/speed-1.webp); }
 #top #speed[data-speed='2'] { background-image: url(ui/buttons/speed-2.webp); }
 #top #speed[data-speed='3'] { background-image: url(ui/buttons/speed-3.webp); }
+/* SPEED-LOCK: shut until the army stars are won: the one-chevron medallion dimmed, the painted lock (ART-SWEEP) over its foot */
+#top #speed[data-locked] { filter: drop-shadow(0 2px 3px #000b) saturate(0.45) brightness(0.72); }
+#top #speed[data-locked]::after {
+  content: ''; position: absolute; right: -3px; bottom: -4px; width: 56%; height: 56%;
+  background: url(ui/sweep/lock.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px #000c) saturate(2.2) brightness(1.4); pointer-events: none;
+}
 /* (the fight's top bar: its three medallions in 44 px columns, so each is a thumb's width) */
 #top { grid-template-columns: auto minmax(0, 1fr) auto repeat(3, 44px); }
 #top #mute, #top #gear, #top #speed { width: 44px; height: 44px; }
@@ -244,10 +250,10 @@ body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/b
    button keeps its plate and its words, with its medallion before them, as Hire, Fight and Merge all have theirs; the glyphs take the
    place of a bare character (×, ⓘ, −, +), the button's words kept for a reader.
    -------------------------------------------------------------------------- */
-#result #next::before, #revealAll::before, #pull1::before, #pull10::before, #askNo::before, #askYes::before, #gachaClose::before, #asumOk::before {
+#next::before, #revealAll::before, #pull1::before, #pull10::before, #askNo::before, #askYes::before, #gachaClose::before, #asumOk::before {
   content: ''; display: inline-block; flex: none; width: 26px; height: 26px; margin-right: 6px; vertical-align: middle; background: center / contain no-repeat;
 }
-#result #next::before { width: 30px; height: 30px; background-image: url(ui/buttons/next-stage.webp); }
+#next::before { width: 30px; height: 30px; background-image: url(ui/buttons/next-stage.webp); }
 #revealAll::before { background-image: url(ui/buttons/reveal-all.webp); }
 #pull1::before { background-image: url(ui/buttons/pull-1.webp); }
 #pull10::before { background-image: url(ui/buttons/pull-10.webp); }
@@ -297,7 +303,7 @@ button.asFight.primary::before {
   content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(ui/buttons/fight.webp) center / contain no-repeat;
 }
 .asCont::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/continue.webp) center / contain no-repeat; }
-.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut { white-space: nowrap; }
+.asBack, .heroBack, .shopClose, .qlShut, .ecnShut { white-space: nowrap; }
 
 /* --------------------------------------------------------------------------
    8. THE FIGHT HUD: the spell orbs in the painted rings (gold, lit while armed, bronze while it cannot be paid), the mana's drop, the
@@ -340,16 +346,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
   background: url(ui/buttons/ultimate.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px #ffd27a);
 }
 .fightHud .fhPic { position: relative; }
-.tacForm {
-  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; position: relative; padding-left: 54px;
-  border-image: url(ui/buttons/plate-choice.webp) var(--plate-choice-slice) / var(--plate-choice-width) / 0 stretch;
-}
-.tacForm.on { border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--plate-choice-width) / 0 stretch; background: none; }
-.tacForm::before { content: ''; position: absolute; left: 8px; top: 50%; width: 38px; height: 38px; transform: translateY(-50%); background: url(ui/buttons/formations.webp) center / contain no-repeat; }
-.tacForm[data-form='wall']::before { background-image: url(ui/buttons/form-wall.webp); }
-.tacForm[data-form='spear']::before { background-image: url(ui/buttons/form-wedge.webp); }
-.tacForm[data-form='square']::before { background-image: url(ui/buttons/form-square.webp); }
-.tacForm[data-form='skirmish']::before { background-image: url(ui/buttons/form-spread.webp); }
 #autoStop::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/stop.webp) center / contain no-repeat; }
 
 /* --------------------------------------------------------------------------
@@ -447,18 +443,188 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
    the Sanctum's Continue and Use 10 stones (a flat green bar and an unframed brown one, `hall.ts`), the War Council's March to battle (green),
    the wave card's Run recap and Next stage (green) and the run recap's Continue (the wooden skill plate). Each now wears the gold plate;
    the selectors outweigh those rules (two ids and a class), which `hall.ts` lays at run time after this sheet. */
-#gacha #gachaClose.primary, #gacha .pulls #pull10.primary, #party #ptGo.primary, #result #next.primary, #recap .rcFoot > button.primary {
+#gacha #gachaClose.primary, #gacha .pulls #pull10.primary, #party #ptGo.primary, #resultCard #next.primary, #recap .rcFoot > button.primary {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch;
   color: #fff7e2; text-shadow: 0 1px 2px #2a1600, 0 0 4px #2a1600cc, 0 0 1px #000;
 }
-:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #result #next, #recap .rcFoot > button).primary:active:not(:disabled) {
+:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #resultCard #next, #recap .rcFoot > button).primary:active:not(:disabled) {
   border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch; background: none; transform: translateY(1px);
 }
-:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #result #next, #recap .rcFoot > button).primary:disabled {
+:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #resultCard #next, #recap .rcFoot > button).primary:disabled {
   border-image: url(ui/buttons/plate-primary-off.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch; background: none; filter: none; opacity: 1;
 }
 
 /* FIRST-FIVE (the release audit's tap targets): the codex's Claim (32 px) and its tabs (30 px) stand 44 px tall, the tap floor every other
    control keeps. */
 .cxReward button, .cxTabs .cxTab { min-height: 44px; }
+
+/* FIX-UI: the Overlook's plaques. The Daily's (and the Council's) word sat on its plaque's lower frame, gold on gold; the Long Road sign's
+   second line was half under its plate's frame; Continue's arrow lay over its word (a more specific `padding: 0` won) */
+.hm-battle .cpDailySlot .cpPlace, .hm-battle .cpCouncilSlot .cpPlace.council { padding: 4px 7px 10px; gap: 1px; }
+.hm-battle .cpDailySlot .cpDailyIcon, .hm-battle .cpCouncilBadge { width: 36px; height: 36px; }
+.hm-battle .cpRoadSlot { --plateH: 46px; }
+.hm-battle .cpSlot.cpRoadSlot .cpTag { --pbw: 8px 10px; }
+.hm-battle .hmGo .hmLink.hmCont { padding: 0 14px 0 42px; }
+
+/* FIX-UI: the Daily's label whole (its tag clipped the letters' feet), and cleared it wears one frame, not a second through its word */
+.hm-battle .cpSlot.cpDailySlot .cpTag { overflow: visible; }
+.hm-battle .cpSlot.cpDailySlot .cpPlace.done .cpTag { border-image: none; }
+
+/* FIX-UI: an army's page (the War Room).
+   The 10-star and 11-star chests lay on each other ("10★11★"): the last two are narrower and the tenth leans left.
+   "Prepare Battle · Hard" beside Auto broke in two with its dot left hanging.
+   The run counts (1 3 5 10) were 40x32 plates whose corner pieces hid the digits: a finger's size.
+   The picked tier's name was near-black on the dark plate; at 360 the tiers' words ran over their frames. */
+.wtPage .asStarCol:nth-last-child(-n+2) .asChest { width: 26px; }
+.wtPage .asStarCol:nth-last-child(-n+2) .asChest .chestPic { max-width: 26px; }
+.wtPage .asStarCol:nth-last-child(2) .asChest { left: auto; right: 50%; transform: translateX(35%); }
+.wtPage .asGo .asFight { font-size: 16px; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.wtPage .asGo .asFightTwo { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; }
+.wtPage .asGo .asFightTwo small { font-size: 13px; opacity: 0.9; }
+.wtPage .asCounts button { min-width: 44px; min-height: 44px; }
+#armyPage .asCounts button:not(.on) { border: 1px solid #9b8050; border-image: none; border-radius: 6px; background: #1b2e23; color: #f1e2be; padding: 0; }
+#armyPage .asCounts button { font-size: 15px; }
+.asTier.on { color: #fff3c8; text-shadow: 0 1px 2px #000; }
+@media (max-width: 380px) { .wtPage .asTier b { font-size: 10px; } .wtPage .asTier small { font-size: 10px; letter-spacing: -0.3px; } }
+/* (with the Auto row up on a short screen the boss's keepsake was squashed to a strip: it steps aside) */
+@media (max-height: 900px) { .wtPage:has(.asCounts) .wtBanner { display: none; } }
+
+/* FIX-UI: Achievements: a row with a Claim gave the button half its width and squeezed its words to seven short lines: the Claim goes
+   under the words */
+.brow.ach { flex-wrap: wrap; }
+.brow.ach > div { flex: 1 1 60%; }
+.brow.ach > button { flex: 1 1 100%; }
+
+/* FIX-UI: Settings: the header was squeezed (71 px to 48) on any page longer than the screen, "‹ Back" on the rule under the title;
+   the sliders and the small links get a finger's height */
+#settings header { flex: none; }
+.setting input[type='range'] { height: 36px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#121510, #121510) center / calc(100% - 2px) 6px no-repeat, linear-gradient(#5a4e37, #5a4e37) center / 100% 8px no-repeat; }
+/* (the reach is unseen, so a link in the middle of a sentence keeps its line) */
+.setting em a, .crLink { position: relative; }
+.setting em a::after, .crLink::after { content: ''; position: absolute; inset: -13px 0; }
+/* (and nothing shows above the held header as a long page scrolls under it) */
+#settings header::before { content: ''; position: absolute; left: -4px; right: -4px; bottom: 100%; height: calc(env(safe-area-inset-top) + 24px); background: #10130f; pointer-events: none; }
+
+/* FIX-UI: a ware's drawer at Hester's Stall showed a third of its words at 360 (two thirds of the screen was too little for it) */
+#stallSheet .om { max-height: 86%; }
+
+/* FIX-UI: a two-line name over a two-line hint ended on the plate's lower ornaments (Settings, Tutorials) */
+.tuRow { padding-bottom: 14px; }
+
+/* FIX-UI: a themed Daily's card: the theme block was 90% of the screen wide inside a narrower card, and ran past the card's frame to the
+   screen's edge; it takes the card's width, and "Trickster counts one more" goes under a long name rather than push it out */
+.om .dayTheme { width: 100%; max-width: 100%; }
+.om .dtHead { flex-wrap: wrap; row-gap: 2px; }
+.om .dtHead b { flex: 1 1 0; min-width: 0; }
+/* (FIX-UI: and at 360x780 the themed card fits without a scroll: the crest and the rule give their room, the gaps close a little) */
+@media (max-height: 800px) {
+  .om.themed .omCrest, .om.themed .omRule { display: none; }
+  .om.themed .omBody { gap: 6px; }
+  .om.themed .omSection { gap: 4px; }
+  .om.themed .dtHead b { font-size: 21px; }
+}
+
+/* FIX-UI: the deploy screen and the camp's cards.
+   The Auto merge and Satchel buttons lay over the synergy line's words: their row no longer shrinks under them.
+   At 360 "Hire ·" broke in two and its price ran into the plate's edge: Hire takes a little more of the row.
+   (The passing cart's eight options were squashed: an option keeps its height on every card, battleReports.css.) */
+body[data-phase='deploy'] #runeRow { flex: none; }
+body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.35; }
+/* (the War Council at 360: "CHOOSE YOUR WARBAND" on one line) */
+#party.pl header small { white-space: nowrap; letter-spacing: 0.12em; }
+
+/* FIX-UI: small things to tap keep their look and get a finger's reach, unseen: the War Council's page arrows and dots (26 px high)
+   and role chips (34), and the live panel's effect chips (22) */
+#party.pl #plPager > button, #party.pl .plDot, #party.pl .plRole, .fhlFx > * { position: relative; }
+#party.pl #plPager > button::after, #party.pl .plDot::after { content: ''; position: absolute; inset: -9px 0; }
+/* (a role chip clips itself, so its long words shorten, and would clip a reach outside it: the button is 44 px tall in a 34 px row, and its
+   old look is painted inside it) */
+#party.pl .plRole { isolation: isolate; min-height: 44px; margin: -5px 0; border: 0; background: none; box-shadow: none; }
+#party.pl .plRole::before { content: ''; position: absolute; inset: 5px 0; z-index: -1; box-sizing: border-box; border: 1px solid #6d5d3e; border-radius: 3px; background: linear-gradient(#232a20, #141912); }
+#party.pl .plRole.on::before { border-color: #e0c27a; background: linear-gradient(#5a6a3c, #2a3a22); box-shadow: inset 0 0 8px #e8d27a44; }
+/* (the reach lies under every chip, so it never takes a tap meant for the chip in the row above or below) */
+.fhlFx { isolation: isolate; }
+.fhlFx > *::after { content: ''; position: absolute; inset: -11px -1px; z-index: -1; }
+
+/* FIX-UI, second pass (412): the king's level sat on the lower rim of its XP trough, the gold line through the words; a trait with three
+   pips wrapped them two and one on the Trait perks card; "Relics" ran under the first socket's painted frame; "Shop" and "Trophies" lay on
+   their plates' corner pieces where the header has the room to spare */
+.kgPlate .kgLevel, .kgPlate .kgBar { top: 54.5%; }
+.ptTrait .pips, #party .ptTrait .pips { width: auto; min-width: 40px; white-space: nowrap; }
+#party.pl #ptRelics { padding-right: 9px; }
+#party.pl #ptRelics .krRowName { margin-right: 6px; }
+@media (min-width: 400px) { .crUtilities .pbPlate { padding-left: 6px; padding-right: 9px; } }
+/* (at the crown's height the whole bar is gold, and an edge round the letters was not enough: the fill is a deeper bronze under them) */
+.kgPlate .kgBar i { background: linear-gradient(90deg, #5a3d10, #8a6420); }
+/* a hero's page: words showed in the sliver above the held tab row as the page scrolled under it */
+.heroDetail .heroTabs::before { content: ''; position: absolute; left: -4px; right: -4px; bottom: 100%; height: 18px; background: #101710; pointer-events: none; }
+/* the Boons' pick of three: the card's one column was as wide as its picture, wider than the card on a narrow phone, so a name sat to the
+   right and touched the frame */
+.rbCard { grid-template-columns: minmax(0, 1fr); }
+.rbCard .rbName { max-width: 100%; text-align: center; }
+@media (max-width: 400px) { .rbCard .rbName { font-size: 13.5px; } }
+/* (the army's plate on the Overlook, shortened where the scene is: `camp.ts` `layPlate`) */
+.hm-battle .cpPlate.cpShort small, .hm-battle .cpPlate.cpShorter .cpEyebrow { display: none; }
+.hm-battle .cpPlate.cpShort { min-height: 0; }
+
+/* FIX-UI: "Open all" over the camp's chests was a plain gold square among painted buttons: the painted gold plate */
+.cpStash .csAll, .csAll { --pbw: 7px 9px; min-height: 44px; padding: 2px 4px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; color: #fff4da; font: 700 12px/1.1 var(--body); text-shadow: 0 1px 2px #000; }
+.cpStash .csAll:active:not(:disabled), .csAll:active:not(:disabled) { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; background: none; box-shadow: none; }
+
+/* FIX-UI: small painted marks where a text glyph stood for a picture: Settings' Change, Skip, the bench's drop line, a film's "more", the
+   Castle map's recentre button and its builders' chip, a kindred hero's heart, a Key Passive's node */
+.setting :is(.rulerOpen, .costumeOpen) .pbIco { width: 16px; height: 16px; margin-left: 5px; vertical-align: -3px; }
+.jrHead .jrSkip .pbIco { width: 17px; height: 17px; margin-left: 4px; vertical-align: -4px; }
+#returnTag .pbIco { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
+:is(.csMore, .pcMore) .pbIco { display: block; width: 18px; height: 18px; }
+.kmWrap .kmRecentre { display: grid; place-items: center; }
+.kmWrap .kmRecentre .pbIco { width: 34px; height: 34px; }
+.kmWrap .kmChip .pbIco { width: 20px; height: 20px; margin-right: 5px; vertical-align: -5px; }
+.bondHeart { width: 17px; height: 17px; vertical-align: -3px; }
+.kgKey .kgMark { width: 20px; height: 20px; }
+
+/* FIX-UI, the last walk (0.804): what still sat wrong at 360 and 412.
+   The recap's Skip lay over the last letter of VICTORY: the title is a little smaller on a narrow phone, always (so nothing
+   moves as Skip goes). */
+:is(#result, #resultCard, #recap) .jrHead .jrTitle { font-size: clamp(30px, 8.8vw, 52px); letter-spacing: 0.05em; }
+/* (a quest battle's card stands inside a frame of its own, so its banner is narrower still) */
+@media (max-width: 440px) { #resultCard .jrHead .jrTitle { font-size: 7vw; letter-spacing: 0.03em; } }
+/* A hero ready to rise: its button was a flat peach box on the painted card, the one unpainted thing on it: the painted gold plate */
+.heroDetail .hhead .rankBadge {
+  --pbw: 7px 11px; justify-content: center; min-width: 128px; min-height: 46px; padding: 2px 8px; border: 1px solid transparent; border-radius: 0;
+  background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch;
+  color: #fff1cc; font: 700 15px/1.2 var(--body); text-shadow: 0 1px 2px #000;
+}
+.heroDetail .hhead .rankBadge:active { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; }
+/* The army page's Auto switch and the count picked were flat green and orange boxes among painted plates: lit, they take the painted lit ones */
+.wtPage .asGo .asAuto { --pbw: 7px 9px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; }
+.wtPage .asGo .asAuto.on { border-image-source: url(ui/buttons/plate-choice-on.webp); border-image-slice: var(--plate-choice-slice); color: #ffe7a8; }
+.wtPage .asCounts button.on { border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / 7px 9px / 0 stretch; color: #fff1cc; text-shadow: 0 1px 2px #000; }
+/* The War Council's March wore its painted medal and a second pair of swords beside it */
+#party #ptGo .swIco { display: none; }
+/* The road's loss card: two narrow plates broke "stage 11" over three lines and ran the words on to the plate's foot: one under the other */
+.roadLossCard .omGrid { grid-template-columns: minmax(0, 1fr); }
+/* (the checkpoint banner's title broke before its number alone) */
+#roadCheckpoint b { text-wrap: balance; }
+@media (max-width: 399px) { #roadCheckpoint b { font-size: 18.5px; } }
+/* The Castle's three plates at 360: "Shop" and "Trophies" ran on to the plate's corner pieces */
+@media (max-width: 399px) { .crUtilities .pbPlate { --pbw: 6px; padding: 5px 8px 5px 4px; } }
+/* A film's "Watch" row: the words stood on the plate's corner piece */
+.om .omBody > .omChoice { padding-left: 20px; padding-right: 20px; }
+/* the painted arrows inside a tutorial's words */
+:is(.coLine, .tuLines) .swIco { width: 15px; height: 15px; vertical-align: -2px; }
+/* The War Council's search: past 400 px it never widened, so "samurai" read "murai" beside the browser's own blue cross: it widens while it
+   holds a word at every width, and the cross is the painted one */
+@media (min-width: 401px) { #party.pl .ptSearch:focus-within, #party.pl .ptSearch:has(#ptSearch:not(:placeholder-shown)) { width: 132px; } }
+#party #ptSearch { padding-right: 4px; }
+#ptSearch::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; background: url(ui/buttons/g-close.webp) center / contain no-repeat; }
+/* The road page's two-line choices touched their plate's top rim */
+.roadPage .omChoice { padding: 9px 16px 9px 14px; }
+/* The Rookery's inner page: Back wore Continue's "go on" medallion beside its chevron; the ravens held were dim on the gold plate */
+#gachaClose.pbGlyphed::before { content: none; }
+#gacha .pulls #pull10.primary :is(small, .price), #gacha .pulls #pull10.primary small * { color: #fff1cc; opacity: 1; }
+#gacha #gachaClose.pbGlyphed { display: flex; }
+@media (max-width: 380px) { #gacha .pulls button { font-size: 13px; } #gacha .pulls #pull10::before { width: 22px; height: 22px; margin-right: 3px; } }
+/* A quest paper's Progress line lies on the painted crease of some papers: a paper-coloured glow lifts it off the dark of the fold */
+.qbProgress { color: #3a2b16; text-shadow: 0 0 3px #e6bd7c, 0 0 3px #e6bd7c, 0 0 5px #e6bd7c; }

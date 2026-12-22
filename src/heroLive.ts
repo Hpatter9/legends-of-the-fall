@@ -63,6 +63,8 @@ export interface LivePanelOpts extends LiveOpts {
   onSockets?: () => void;
   /** RUN-TALLY: a worn rune's "Take off" was tapped (between waves only: it goes back to the bag). */
   onTakeOff?: (id: number) => void;
+  /** FIX-FINGERS: a bench hero's "Recycle" was tapped (the page asks first). */
+  onRecycle?: () => void;
 }
 
 export class HeroLivePanel {
@@ -82,12 +84,13 @@ export class HeroLivePanel {
       '<div class="fhlHead"><button type="button" class="fhlPic" aria-label="Back to the skills"></button><div class="fhlWho"><b></b><small></small></div>' +
       '<div class="fhlUlt"><i></i><span></span></div><button type="button" class="fhlBack" aria-label="Back to the skills"></button></div>' +
       '<div class="fhlBars"></div><div class="fhlTally"><h5></h5><div class="fhlFight"></div></div><div class="fhlFx"></div><p class="fhlTip" hidden></p>' +
-      '<dl class="fhlStats"></dl><div class="fhlNotes"></div><div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div>';
+      '<dl class="fhlStats"></dl><div class="fhlNotes"></div><div class="fhlMoves" hidden></div><div class="fhlRunes" hidden></div><div class="fhlSell" hidden></div>';
     // (a tap anywhere on the panel is the panel's: it never reaches the rows or the board)
     this.el.addEventListener('click', (e) => {
       e.stopPropagation();
       const t = e.target as HTMLElement;
       if (t.closest('.fhlBack, .fhlPic')) return this.opts.onClose();
+      if (t.closest('.fhlRecycle')) return this.opts.onRecycle?.();
       if (t.closest('.fhlSockets')) return this.opts.onSockets?.();
       const off = t.closest<HTMLElement>('[data-off]');
       if (off) return this.opts.onTakeOff?.(Number(off.dataset.off));
@@ -175,6 +178,8 @@ export class HeroLivePanel {
       this.el.querySelector('.fhlWho b')!.textContent = v.name;
       // (FIRST-HOUR-2: its class, the word an army is weak to or resists)
       const cls = weakClassName(v.kind);
+      // (FIX-RULES: the stars are pictures, so the line is given its words too: read aloud, or as text, it had an empty item between two dots)
+      this.el.querySelector<HTMLElement>('.fhlWho small')!.setAttribute('aria-label', [`Level ${v.level}`, cls, v.rank ? `Rank ${v.rank}` : '', v.grade ? `grade ${v.grade}` : '', v.awaken ? `Awakened ${v.awaken}` : ''].filter(Boolean).join(', '));
       iconText(this.el.querySelector<HTMLElement>('.fhlWho small')!, `Lv ${v.level}${cls ? ` · ${cls}` : ''}${v.rank ? ` · Rank ${v.rank}` : ''}${stars ? ` · ${stars}` : ''}${v.awaken ? ` · Awakened ${v.awaken}` : ''}`);
     }
     const ult = this.el.querySelector<HTMLElement>('.fhlUlt')!;
@@ -225,12 +230,13 @@ export class HeroLivePanel {
     const fxKey = v.effects.map((e) => `${e.key}${e.stacks ?? ''}${leftWords(e)}`).join() || 'none';
     const fx = v.effects.length
       ? v.effects
-          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}`)}">${effectIcon(e, 16)}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
+          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}${e.good ? '' : ', an ailment'}`)}">${effectIcon(e, 16)}${e.good ? '' : `<i class="fhlDown">${iconHtml('▼')}</i>`}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
           .join('')
       : v.deploy
         ? ''
         : '<span class="fhlNone">No buffs or ailments</span>';
-    this.put('.fhlFx', `${fxKey}|${this.tip}|${!!v.deploy}`, fx);
+    // (FIX-UI: not written again for the one picked, whose mark `writeTip` moves by itself: the row rebuilt under a finger lost its tap)
+    this.put('.fhlFx', `${fxKey}|${!!v.deploy}`, fx);
     this.el.querySelector<HTMLElement>('.fhlFx')!.hidden = !fx;
     this.writeTip();
     const notes = v.notes.map((n) => `<span>${esc(n)}</span>`).join('');
@@ -245,12 +251,19 @@ export class HeroLivePanel {
     const moves = this.el.querySelector<HTMLElement>('.fhlMoves')!;
     const runes = this.el.querySelector<HTMLElement>('.fhlRunes')!;
     moves.hidden = runes.hidden = !d;
+    // (at the panel's foot, out of a hurried thumb's way)
+    const sell = this.el.querySelector<HTMLElement>('.fhlSell')!;
+    sell.hidden = d?.recycle === undefined;
+    if (d?.recycle !== undefined) {
+      const html = `<button type="button" class="fhlRecycle">Recycle for ${d.recycle} gold</button>`;
+      this.put('.fhlSell', html, html);
+    }
     if (!d) return;
     const stone = stoneOf;
     const mv = d.moves
       .map(
         (m) =>
-          `<div class="fhlMove${m.locked ? ' locked' : ''}${m.slot === 'Ultimate' ? ' ult' : ''}${m.slot === 'Trait' ? ' trait' : ''}"><span class="fhlSlot">${m.slot}</span><b>${esc(m.name)}${m.lv ? ` <em>Lv ${m.lv}</em>` : ''}</b>` +
+          `<div class="fhlMove${m.locked ? ' locked' : ''}${m.slot === 'Ultimate' ? ' ult' : ''}${m.slot === 'Trait' ? ' fhlTrait' : ''}"><span class="fhlSlot">${m.slot}</span><b>${esc(m.name)}${m.lv ? ` <em>Lv ${m.lv}</em>` : ''}</b>` +
           `<small>${m.locked ? `<i class="fhlLock">${esc(m.locked)}</i> ` : ''}${esc(m.text)}</small></div>`,
       )
       .join('');
@@ -279,7 +292,7 @@ export class HeroLivePanel {
         (!d ? ' Take it off between waves.' : d.sockets ? ` <button type="button" class="fhlOff" data-off="${r.id}" aria-label="${esc(`Take ${r.name} off, back to the bag`)}">Take off</button>` : '');
       if (p.innerHTML !== html) p.innerHTML = html;
       p.hidden = false;
-      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone')) b.classList.toggle('on', b.dataset.fx === this.tip);
+      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone, .fhlEff')) b.classList.toggle('on', b.dataset.fx === this.tip);
       return;
     }
     for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone.on')) b.classList.remove('on');

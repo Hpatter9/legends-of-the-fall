@@ -3,8 +3,9 @@
 // Hall level. A mentor leaves the party and the armies, keeps its level, talents and books, and its gear goes back to the stash. Every
 // other hero of the calling is its apprentice: +50% XP from every fight while below half the mentor's level, and the mentor's legacy perk,
 // one small line of its own that grows at the mentor's levels 60, 80 and 100; a bonded partner of the mentor (bond level 3 or more) has
-// it at double strength (Q8.3). A mentor can be recalled; the seat then stays empty for seven days (Q8.2). Perks count where talents do
-// (the armies), fixed into the run at its start (`Run.legacy`). Pure rules: no Pixi, no DOM, no randomness (the page passes the clock).
+// it at double strength (Q8.3). A mentor can be recalled; the seat then stays empty for seven days (Q8.2). Perks count where talents do:
+// in every run (FIX-PAID 2: the armies, the Long Road, the quest battles and the Daily, as the talents now do), fixed into the run at its
+// start (`takeLegacy`, `Run.legacy`). Pure rules: no Pixi, no DOM, no randomness (the page passes the clock).
 
 import type { Boost } from './battle';
 import { callingOf, type Calling } from './weakness';
@@ -64,6 +65,7 @@ export const PERKS: Readonly<Record<string, Perk>> = {
 /** The twenty coming heroes' legacy perks (docs/notes/twenty-heroes.md: they wait for their battle sheets; each row moves into the table above when its hero joins `ALL_HEROES`). */
 export const COMING_PERKS: Readonly<Record<string, Perk>> = {
 };
+/** A perk in words. It names no place because it counts in every run (FIX-PAID 2, the owner's call: `takeLegacy`). */
 export const perkLine = (p: Perk, v: number): string =>
   p.kind === 'shield' ? `apprentices start each wave with a ${Math.round(v * 100)}% shield` : p.kind === 'atk' ? `apprentices +${Math.round(v * 1000) / 10}% attack` : `apprentices +${Math.round(v * 1000) / 10}% health`;
 
@@ -84,12 +86,12 @@ const seated = (m: LegacyMeta): number => Object.values(mentorsOf(m)).filter(Boo
 export function whyNotRetire(m: LegacyMeta, kind: string, now: number): string | null {
   const c = callingOf(kind);
   if (!c || !m.unlocked.includes(kind)) return 'Not yours';
-  if (retired(m, kind)) return 'In the Hall already';
+  if (retired(m, kind)) return 'In the Lodge already';
   if (levelOfKind(m as Meta, kind) < LEGACY.RETIRE_LEVEL) return `Level ${LEGACY.RETIRE_LEVEL} or more to retire`;
   if (seats(m) <= 0) return 'Build the Mentors’ Lodge first';
   if (mentorsOf(m)[c]) return `The ${c} seat is taken`;
   if ((m.recalled?.[c] ?? 0) > now) return `The ${c} seat is empty for a while yet`;
-  if (seated(m) >= seats(m)) return 'Every seat of the Hall is taken: build it up for more';
+  if (seated(m) >= seats(m)) return 'Every seat of the Lodge is taken: build it up for more';
   if (m.party.filter((k) => k !== kind && !retired(m, k)).length < 1) return 'The party needs someone to march';
   return null;
 }
@@ -153,6 +155,19 @@ export function legacySnapshot(m: LegacyMeta, kinds: readonly string[]): Record<
     if (p) out[k] = { [p.perk.kind]: p.value };
   }
   return out;
+}
+
+/** The slice of a run the perks are kept on. */
+type LegacyRun = { legacy?: Record<string, { hp?: number; atk?: number; shield?: number }>; pool?: readonly string[]; roster?: readonly { kind: string; guest?: boolean }[] };
+
+/** A run takes the mentors' perks as it begins (FIX-PAID 2, the owner's call): every run, whatever its mode (an army's, the Long Road's, a
+ *  quest battle's, the Daily's, the Muster's), for the party and for every hero the run can field (its pool, and a roster it starts with,
+ *  as a quest battle's cast). A run that has its snapshot keeps it (a run taken up again, a road walked on), so its fights replay. */
+export function takeLegacy<R extends LegacyRun>(m: LegacyMeta, run: R): R {
+  if (run.legacy) return run;
+  const snap = legacySnapshot(m, [...m.party, ...(run.pool ?? []), ...(run.roster ?? []).filter((h) => !h.guest).map((h) => h.kind)]);
+  if (Object.keys(snap).length) run.legacy = snap;
+  return run;
 }
 
 /** A hero's fight boost with its perk from the run's snapshot laid on. */

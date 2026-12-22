@@ -66,7 +66,7 @@ const CSS = `
 #gacha button:disabled { opacity: .5; }
 #gacha #revealAll { flex: none; padding: 5px 10px; min-height: 36px; font: 700 12px var(--body); }
 #gacha .gachaActions { flex: none; padding: 9px 2px 0; border-top: 1px solid #ad8948; background: linear-gradient(#081710df, #081710); box-shadow: 0 -9px 15px #05100ca6; }
-#gacha #gachaClose { display: block; width: 100%; min-height: 48px; margin-bottom: 8px; border: 2px solid #d4ad5f; box-shadow: inset 0 0 0 2px #5b6434, 0 2px 0 #010b06; font: 900 19px var(--display); letter-spacing: 1px; background: linear-gradient(110deg, #17452f, #326648 50%, #17452f); }
+#gacha #gachaClose { display: block; width: 100%; min-height: 48px; margin: 8px 0 0; border: 2px solid #d4ad5f; box-shadow: inset 0 0 0 2px #5b6434, 0 2px 0 #010b06; font: 900 19px var(--display); letter-spacing: 1px; background: linear-gradient(110deg, #17452f, #326648 50%, #17452f); }
 #gacha .pulls { gap: 8px; }
 #gacha .pulls button { min-height: 46px; padding: 5px; font: 700 14px var(--display); background: linear-gradient(#4e402a, #29271c); }
 #gacha .pulls button small { margin-top: 3px; color: #c6cdbb; font: 12px var(--body); }
@@ -78,7 +78,7 @@ const CSS = `
 #gacha #collection .hero { border: 1px solid #8c7442; border-radius: 2px; background: linear-gradient(#1c3028e8, #0a1816); padding: 6px 2px; }
 #gacha button:focus-visible, #gacha summary:focus-visible { outline: 2px solid #c1ffd1; outline-offset: 2px; }
 
-@media (max-height: 800px) { #gacha .summonHeading > small { font-size: 9px; letter-spacing: 1px; } #gacha #gachaClose { min-height: 44px; margin-bottom: 6px; } #gacha .gachaActions { padding-top: 7px; } #gacha .summonHeading h2 { font-size: 18px; } }
+@media (max-height: 800px) { #gacha .summonHeading > small { font-size: 9px; letter-spacing: 1px; } #gacha #gachaClose { min-height: 44px; margin-top: 6px; } #gacha .gachaActions { padding-top: 7px; } #gacha .summonHeading h2 { font-size: 18px; } }
 
 `;
 
@@ -171,7 +171,7 @@ export class SummoningHall {
     for (const [b, n] of [[this.pull1, 1], [this.pull10, 10]] as const) {
       // (ART-SWEEP: the stones held with the painted summoning stone)
       const held = el('small', '');
-      held.append(sweepImg('stone'), ` ${stonesOf(meta)} held`);
+      held.append(sweepImg('stone'), ` ${stonesOf(meta).toLocaleString('en-GB')} held`);
       b.replaceChildren(`Send ${ravens(stoneCost(n))}`, held);
       b.disabled = busy || stonesOf(meta) < stoneCost(n);
     }

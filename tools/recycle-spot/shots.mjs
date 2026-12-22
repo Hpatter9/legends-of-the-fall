@@ -66,7 +66,7 @@ async function stage(page) {
     g.startRun(r);
   });
   await page.waitForTimeout(1500);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.waitForTimeout(300);
 }
 
@@ -118,7 +118,7 @@ for (const [w, h] of SIZES) {
       await shot(page, 'held-zone', w);
       await page.mouse.up();
       await page.waitForTimeout(500);
-      const ask = await page.evaluate(() => !document.getElementById('ask').hidden);
+      const ask = await page.evaluate(() => !!document.getElementById('ask'));
       const r1 = await roster(page);
       console.log(`  let go over the zone: ${ask ? 'asks first' : 'no question'}; roster ${r1}`);
       if (TAG === 'after') check(ask && r1.includes('101:knight'), 'let go over the zone: it asks first, nothing recycled yet');
@@ -141,7 +141,7 @@ for (const [w, h] of SIZES) {
       await page.mouse.up();
       await page.waitForTimeout(1500);
       const r2 = await roster(page);
-      check(/knight:2/.test(r2) && !(await page.evaluate(() => !document.getElementById('ask').hidden)), `let go on the match: merged, no question (${r2})`);
+      check(/knight:2/.test(r2) && !(await page.evaluate(() => !!document.getElementById('ask'))), `let go on the match: merged, no question (${r2})`);
     }
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
   } finally {

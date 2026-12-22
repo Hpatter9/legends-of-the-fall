@@ -17,7 +17,7 @@ import { eidolonById, type Eidolon } from './sim/eidolons';
 import { chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
 import { hornStateLine } from './eidolonRules';
 import type { Meta } from './sim/meta';
-import { CHAINS, chainById, type ChainDef, type PieceDef } from './sim/eidolonChainData';
+import { CHAINS, chainById, opensWith, type ChainDef, type PieceDef } from './sim/eidolonChainData';
 import { activeChain, chainDone, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound } from './sim/eidolonChains';
 import { castOf, questBattleById } from './sim/questBattles';
 import { battleWon } from './sim/questRun';
@@ -189,7 +189,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       body.append(el('small', 'ecnState', chosenOf(m) === e.id ? 'Bound · answers the War Horn' : 'Bound'));
       if (c.parts.length) body.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })));
     } else if (offer === c) {
-      body.append(el('small', 'ecnState', `${c.giver.name} has something to tell you.`));
+      body.append(el('small', 'ecnState', c.giver.told ? `${c.giver.name} stands by the altar, waiting to be followed.` : `${c.giver.name} has something to tell you.`));
       if (hooks.summoner) {
         const go = el('button', 'primary ecnGo', 'To the Rookery');
         go.addEventListener('click', () => hooks.summoner!());
@@ -227,7 +227,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       const fill = el('span');
       fill.style.width = `${Math.round((cur.progress / p.goal.n) * 100)}%`;
       bar.append(fill);
-      body.append(bar, el('small', 'ecnSaid', `${c.giver.name}: “${p.begin}”`));
+      body.append(bar, el('small', 'ecnSaid', c.giver.told ? p.begin : `${c.giver.name}: “${p.begin}”`));
       const blocked = partBlocked(m, p);
       const locked = partLocked(m, p);
       if (locked) body.append(el('small', 'ecnWarn', locked));
@@ -244,7 +244,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
         body.append(go);
       }
     } else {
-      body.append(el('small', 'ecnState', `Opens with ${c.opensWords}${c.order > 1 ? ', once the Eidolon before it is bound' : ''}.`));
+      body.append(el('small', 'ecnState', `Opens with ${opensWith(c)}.`));
     }
     // (the story so far, to read again: the prologue, and a replay of the chain's battle once won)
     if ((st || done) && c.prologue) {
@@ -348,7 +348,7 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
     panel.replaceChildren();
     if (!done) {
       const st = chainState(m, c.id);
-      panel.append(el('b', '', 'Something sleeps here'), el('p', '', st ? `Its pact is being gathered: ${piecesOf(m, c).length} of ${c.parts.length} pieces found.` : `Its chain opens with ${c.opensWords}${c.order > 1 ? `, once the Eidolon before it is bound` : ''}.`));
+      panel.append(el('b', '', 'Something sleeps here'), el('p', '', st ? `Its pact is being gathered: ${piecesOf(m, c).length} of ${c.parts.length} pieces found.` : `Its chain opens with ${opensWith(c)}.`));
     } else {
       const words = el('div', 'ecnDWords');
       words.append(el('b', '', fullName(e)), el('small', '', `${e.attack} · ${e.element}`), el('span', '', e.rider));

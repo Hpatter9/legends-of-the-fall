@@ -13,6 +13,7 @@ import { toolHook } from './toolHooks';
 import { heroTitle } from './sim/heroNames';
 import { pbUrl } from './paintedButton';
 import signpostUrl from './art/castle/signpost.png';
+import { play } from './render/sound';
 
 /** The ways onto the road, each with its painted picture (no glyph stands in for an icon): the warband waiting, a waystone (the road's
  *  signpost, a stand-in until its painting lands), the beginning. */
@@ -22,7 +23,7 @@ const START_ICON: Record<RoadStart['id'], string> = { continue: pbUrl('continue'
 
 /** The road page (LONG-ROAD 2): the road's map (`roadMapView.ts`) over its ways on (carry on, a waystone, the beginning). A tap on a mark
  *  says what it is under the map; a tap on a lit waystone makes it the one the waystone's choice starts from. */
-export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: RoadStart): void; onClose(): void }): OrnateMenu {
+export function openRoadPage(m: Meta, going: number | null, lives: number | null, hooks: { start(s: RoadStart): void; onClose(): void }): OrnateMenu {
   let picked = false;
   let map: RoadMapView | null = null;
   const menu = ornateMenu({
@@ -64,7 +65,7 @@ export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: Ro
   /** The ways on, laid again when another waystone is picked on the map. */
   const lay = (stone: number | null) => {
     ways.querySelectorAll('.omChoice').forEach((c) => c.remove());
-    for (const s of roadStarts(m, going, stone, stonesSaved())) {
+    for (const s of roadStarts(m, going, stone, stonesSaved(), lives)) {
       menuChoice(ways, {
         title: s.title,
         icon: START_ICON[s.id],
@@ -94,8 +95,12 @@ export function showWaystones(pays: readonly WaystonePay[], done: () => void): O
     title: pays.length > 1 ? `${pays.length} waystones passed` : `Waystone ${last.n} passed`,
     eyebrow: ROAD_NAME,
     sub: `Your run is saved at each: start again from stage ${waystoneStage(last.n) + 1} any time`,
-    onClose: done,
+    onClose: () => {
+      play('coinClaim');
+      done();
+    },
   });
+  play('setChime3');
   menu.root.classList.add('roadStoneCard');
   // (LONG-ROAD-ART: the moment the stone is reached, the owner's painting over what it paid)
   const scene = roadPicture('waystone-arrival', HAVE);
@@ -105,7 +110,8 @@ export function showWaystones(pays: readonly WaystonePay[], done: () => void): O
     const head = menuNote(well, `Waystone ${p.n} · stage ${waystoneStage(p.n)}`);
     head.classList.add('roadStoneHead');
     for (const line of passedLines(p)) menuNote(well, line);
-    if (p.shardKind) menuNote(well, p.joined ? `${heroTitle(p.shardKind)} answers your call!` : `Pleas received by ${heroTitle(p.shardKind)}`);
+    // (FIX-LATE-GAME: shards that went to a hero owned are said by the card's own line, `oathLine`)
+    if (p.shardKind && p.oaths === undefined) menuNote(well, p.joined ? `${heroTitle(p.shardKind)} answers your call!` : `Pleas received by ${heroTitle(p.shardKind)}`);
   }
   menuFoot(menu, { back: { word: 'close' } });
   return menu;

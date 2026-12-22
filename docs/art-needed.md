@@ -20,26 +20,556 @@ read it top to bottom, open each request's prompt and its references, paint, and
 
 | Priority | Request | Images | Prompts (open these) | Branch | What it is for |
 | --- | --- | --- | --- | --- | --- |
+| 1 | DUCHESS-EIDOLON: Duchess herself (**the turnaround first, alone: every other image is matched to it**) | 6 (1 to 6) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | One goat everywhere in place of today's three: the turnaround, her four looks as the Eidolons are bound (the camp, the castle, the board), and her face on quests |
+| 1 | DUCHESS-EIDOLON: the seventh Eidolon | 5 (7 to 11) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | Her figure, her card and three motion strips, as the other six Eidolons have (stand-ins until then; not shown to players while the switch is off) |
+| 2 | DUCHESS-EIDOLON: her place, her chain and her fights | 6 (12 to 17) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | The seventh place on the Eidolons page, bare and filled; the five things of her quest chain on one sheet; the great beast and the goat on the board; the garland, ribbon and bell in place of her three hats |
+| 1 | OWNER-LIST D: the Iron Stag, one look (**the owner chose B: the white-bearded king in red**) | 1 | [owner-list-d-art-prompts.md](notes/owner-list-d-art-prompts.md#the-iron-stag-one-look-item-4-is-the-stag-king-black-or-white) | `art/iron-stag` | The first ruler is two different men: a Black king in blue and gold on the badge, the king's pick and the films; a white-bearded king in red on the battlefield, the throne and the Crown Terrace (`docs/samples/owner-list-d/iron-stag-contact-sheet.png`). Choice B repaints the one film figure; choice A the atlas, the seated figure and six battlefield strips. Nothing is changed until then |
+| 2 | OWNER-LIST D: Raiden's hands | 2 | [owner-list-d-art-prompts.md](notes/owner-list-d-art-prompts.md#raidens-hands-item-5-raiden-drawn-art-screen-his-hands-are-backwards) | `art/owner-list-d` | Raiden's painting and its cut-out with the hands put right: his left hand is painted as a right hand (the back of the hand to us, no thumb, the stick behind it) and his raised right fist sits a quarter-turn wrong on its wrist. The old painting stays until then |
 | 1 | ROOKERY-TOWER: the raven tower's room in three layers, and a raven lifting off | 4 | [rookery-tower-art-prompts.md](notes/rookery-tower-art-prompts.md) | `art/rookery-tower` | The Rookery as a real raven tower (the owner's call): the loft's night sky and lands, its wall with the window cut out and the perches, the letter desk and a hanging cage, painted to one plan so the ravens fly out through the window; and the raven's take-off and landing. The Rookery's tab and every draw show it (stand-ins composed from other paintings until then; packed by `tools/rookery-tower/pack.py`) |
 | 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon | 9 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class (the Rookery's inside is ROOKERY-TOWER's request now; stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 1 | The Boon pick (LONG-ROAD 5) | 4 | [long-road-5-art-prompts.md](notes/long-road-5-art-prompts.md) | `art/long-road-5` | The Long Road's mid-boss Boon pick as a full-screen moment: two card frames (an Eidolon's hoard, a Storied Boon), the king's seal the chosen card is swept into, and the screen's backdrop (drawn in the stylesheet until then) |
-| 2 | INTRO-FILM: the paintings for the game's intro film | 5 (3 prompts) | [intro-film-art-prompts.md](notes/intro-film-art-prompts.md) | `art/intro-film` | The intro, shot in Blender on the owner's paintings: the last keep in three depth layers (today the key art as one flat picture), the king's hands sealing the plea (today the letter alone), and the five heroes from behind on a ridge (today their portraits facing us) |
-| 2 | EIDOLON-FILM, Aurelan: the paintings for Aurelan's films | 6 | [eidolon-film-aurelan-art-prompts.md](notes/eidolon-film-aurelan-art-prompts.md) | `art/eidolon-film-aurelan` | Aurelan's three Blender-shot films: the Rookery's hall at dawn, the Dawn Hill before and after sunrise, Gwen with her lantern, Aurelan walking out of the light, and Kwame on the hillside (re-lit stand-ins from the game's art until then) |
-| 2 | EIDOLON-FILM: the paintings for the Eidolon films (a prototype: Askel's chain) | 12 (6 prompts) | [eidolon-film-art-prompts.md](notes/eidolon-film-art-prompts.md) | `art/eidolon-film` | The Eidolon quest films remade as Blender-shot clips on the owner's paintings: the Sanctum and the burning kennels in three depth layers each, the Summoner painted (not pixel art), Askel's three pieces, Askel rising, and Ravi from behind (stand-ins from the game's art until then) |
-| 2 | EIDOLON-FILM, Voltara: the Lightning Heights, her pieces, her descent, Kwame in the storm | 6 (4 prompts) | [eidolon-film-voltara-art-prompts.md](notes/eidolon-film-voltara-art-prompts.md) | `art/eidolon-film` | Voltara's three storm films: the Heights in three depth layers (the crystal cavern stands in), her three pieces painted (modelled in Blender until then), Voltara stepping down a bolt, and Kwame soaked and shield raised (his sunlit portrait stands in) |
-| 2 | EIDOLON-FILM-Vaelkhar: the Chamberlain, Vaelkhar passing, his five pieces | 3 | [eidolon-film-vaelkhar-art-prompts.md](notes/eidolon-film-vaelkhar-art-prompts.md) | `art/eidolon-film` | Vaelkhar's three films: the Guest Wing's Chamberlain (the Lich King's painting stands in), the Dragon King in side view passing behind the fog in the prologue (his standing figure stands in), and his five pieces on the binding's altar (modelled in Blender until then) |
-| 2 | EIDOLON-FILM-Gorm: the paintings for Gorm's films | 10 (5 prompts) | [eidolon-film-gorm-art-prompts.md](notes/eidolon-film-gorm-art-prompts.md) | `art/eidolon-film-gorm` | Gorm's chain as Blender-shot films: the Old Quarry, the hill's roots under the keep and the keep's corner at dawn in depth layers, Gorm rising out of the hill, and his three pieces (modelled stone and the nearest paintings stand in until then) |
-| 2 | EIDOLON-FILM-Nivra: the paintings for Nivra's films | 7 (5 prompts) | [eidolon-film-nivra-art-prompts.md](notes/eidolon-film-nivra-art-prompts.md) | `art/eidolon-film-nivra` | Nivra's three Blender-shot chain films: the frost-bitten hunter painted, the Glass Mere in three depth layers, Nivra's three pieces, Nivra rising, and Ayame from behind facing her (the snow land's peaks, modelled pieces, Nivra's one figure and portrait faces stand in until then) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
+| 3 | OWNER-LIST D: the Treasury's raven packs | 4 | [owner-list-d-art-prompts.md](notes/owner-list-d-art-prompts.md#the-treasurys-raven-packs-item-1-ravens-are-called-stones-when-gained-from-a-chest) | `art/owner-list-d` | The store builds' four raven packs still show the old purple summoning stones (`src/art/treasury/shop_stones_1..4.webp`); ravens with sealed letters in their place (the old pictures stay until then) |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
+
+**Not wanted any more:** the paintings for the intro film and the Eidolon films. The films are remade as shadow plays, which need no paintings.
 
 ## The prompts (copy these)
 
 Every open request's prompts, in full, in the list's order. Each fenced block is one image: paste it to ChatGPT as it is, with the reference
 files it names attached. (The builders' notes keep the same prompts with their reasoning.)
 
+<!-- duchess-eidolon -->
+### DUCHESS-EIDOLON (`art/duchess-eidolon`, files under `art-source/duchess-eidolon/`; reasoning and the file table in `docs/notes/duchess-eidolon-art-prompts.md`)
+
+Paint them in this order. **Number 1, the turnaround, first and alone: every other image is matched to it, so wait for the owner's yes to it.** Then the rest; an image that names another of these as a reference comes after it.
+
+#### 1. The turnaround (`turnaround.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/turnaround.png, exactly 1536 x 1024
+px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: src/art/quests/duchess-face.png and src/art/units/duchess_goat.png (the old Duchess: only that she is a white goat
+with curved horns; not her face, her bow or her smile).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+A character turnaround: the master sheet that every later picture of her is matched to. 2 rows of 4 cels, each cel 384 x 512 px, touching, no
+gutter, one whole goat in each cel, nothing touching a cel's edge, every hoof on a line 40 px above the cel's bottom.
+Row 1, the grown goat turned, standing still, the same size in all four (about 330 px from hooves to horn tips): 1 side view facing right; 2
+three-quarters from the front, facing right; 3 straight from the front; 4 three-quarters from behind, facing right.
+Row 2, the same goat at four ages, all side views facing right, drawn to one scale so that they can be compared: 1 a KID (about 200 px tall):
+short soft coat, horns only two small nubs, no beard, long legs; the collar a little loose. 2 YOUNG (about 260 px): horns as long as her ears, a
+rough short coat, the beginning of a beard. 3 GROWN (about 330 px): the same goat as row 1. 4 OLD AND NEARLY HERSELF (about 400 px): horns long,
+thick and beginning to twist at the tips like roots, the coat reaching almost to the ground, a dozen small pale silver-green lights, no bigger
+than seeds, resting in the coat and along the horns.
+Her markings, eyes, collar and bell are the same in all eight.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 2. Look 1, the kid (no Eidolons bound) (`look-1.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/look-1.png, exactly 1536 x 1024 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/turnaround.png (its lower row, cel 1: this very goat), src/art/units/duchess_goat.png
+(her old sheet: only how a goat this size reads on the board).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+THAT IS HER FULLY GROWN. In this image she is younger, as told next; everything else about her holds.
+A sprite sheet of Duchess as a KID: small and long-legged, a short soft white coat, horns only two small nubs, no beard, the collar a little
+loose. Sturdy and watchful, not sweet: a young animal with old eyes.
+THE GRID: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter, all 24 cels filled. In every cel she is seen from the side, facing
+RIGHT, centred, the same size and the same goat; her hooves stand on pixel row 239 of the cel (the top row is 0) and she is about 120 px from
+hooves to horn tips when she stands. Nothing touches a cel's edge.
+Row 1, WALK: one slow, sure, whole stride in 6 even steps, drawn walking in place, a seamless loop.
+Row 2, STAND: 6 cels, a seamless loop: she stands square, breathing; one ear turns; the jaw moves a little as she chews.
+Row 3, LIE DOWN: cels 1 to 4 she folds her forelegs, then her hind legs, and settles on the ground; cels 5 and 6 she lies with her legs under
+her and her head up, breathing in and out.
+Row 4, VIGIL: cels 1 to 3 she lowers her head until her muzzle is just above the ground before her, as if beside someone lying there; cels 4 to
+6 she holds it, still, only breathing, her eyes half closed.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+#### 3. Look 2, the young goat (two Eidolons bound) (`look-2.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/look-2.png, exactly 1536 x 1024 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/turnaround.png (its lower row, cel 2: this very goat), src/art/units/duchess_goat.png
+(her old sheet: only how a goat this size reads on the board).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+THAT IS HER FULLY GROWN. In this image she is younger, as told next; everything else about her holds.
+A sprite sheet of Duchess YOUNG: half grown, horns as long as her ears, a rough short white coat, the beginning of a beard.
+THE GRID: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter, all 24 cels filled. In every cel she is seen from the side, facing
+RIGHT, centred, the same size and the same goat; her hooves stand on pixel row 239 of the cel (the top row is 0) and she is about 150 px from
+hooves to horn tips when she stands. Nothing touches a cel's edge.
+Row 1, WALK: one slow, sure, whole stride in 6 even steps, drawn walking in place, a seamless loop.
+Row 2, STAND: 6 cels, a seamless loop: she stands square, breathing; one ear turns; the jaw moves a little as she chews.
+Row 3, LIE DOWN: cels 1 to 4 she folds her forelegs, then her hind legs, and settles on the ground; cels 5 and 6 she lies with her legs under
+her and her head up, breathing in and out.
+Row 4, VIGIL: cels 1 to 3 she lowers her head until her muzzle is just above the ground before her, as if beside someone lying there; cels 4 to
+6 she holds it, still, only breathing, her eyes half closed.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+#### 4. Look 3, the grown goat (four Eidolons bound) (`look-3.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/look-3.png, exactly 1536 x 1024 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/turnaround.png (its lower row, cel 3: this very goat), src/art/units/duchess_goat.png
+(her old sheet: only how a goat this size reads on the board).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+A sprite sheet of Duchess GROWN: exactly as described above, the horns sweeping back over her neck, the long locks reaching her knees.
+THE GRID: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter, all 24 cels filled. In every cel she is seen from the side, facing
+RIGHT, centred, the same size and the same goat; her hooves stand on pixel row 239 of the cel (the top row is 0) and she is about 180 px from
+hooves to horn tips when she stands. Nothing touches a cel's edge.
+Row 1, WALK: one slow, sure, whole stride in 6 even steps, drawn walking in place, a seamless loop.
+Row 2, STAND: 6 cels, a seamless loop: she stands square, breathing; one ear turns; the jaw moves a little as she chews.
+Row 3, LIE DOWN: cels 1 to 4 she folds her forelegs, then her hind legs, and settles on the ground; cels 5 and 6 she lies with her legs under
+her and her head up, breathing in and out.
+Row 4, VIGIL: cels 1 to 3 she lowers her head until her muzzle is just above the ground before her, as if beside someone lying there; cels 4 to
+6 she holds it, still, only breathing, her eyes half closed.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+#### 5. Look 4, nearly herself (all six Eidolons bound) (`look-4.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/look-4.png, exactly 1536 x 1024 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/turnaround.png (its lower row, cel 4: this very goat), src/art/units/duchess_goat.png
+(her old sheet: only how a goat this size reads on the board).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+A sprite sheet of Duchess OLD AND NEARLY HERSELF: the goat described above with longer, thicker horns beginning to twist at the tips like
+roots, a coat reaching almost to the ground, and a dozen small pale silver-green lights, no bigger than seeds, resting in the coat and along
+the horns (small solid pixels, no glow round them; the same places in every cel).
+THE GRID: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter, all 24 cels filled. In every cel she is seen from the side, facing
+RIGHT, centred, the same size and the same goat; her hooves stand on pixel row 239 of the cel (the top row is 0) and she is about 210 px from
+hooves to horn tips when she stands. Nothing touches a cel's edge.
+Row 1, WALK: one slow, sure, whole stride in 6 even steps, drawn walking in place, a seamless loop.
+Row 2, STAND: 6 cels, a seamless loop: she stands square, breathing; one ear turns; the jaw moves a little as she chews.
+Row 3, LIE DOWN: cels 1 to 4 she folds her forelegs, then her hind legs, and settles on the ground; cels 5 and 6 she lies with her legs under
+her and her head up, breathing in and out.
+Row 4, VIGIL: cels 1 to 3 she lowers her head until her muzzle is just above the ground before her, as if beside someone lying there; cels 4 to
+6 she holds it, still, only breathing, her eyes half closed.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+#### 6. Her face, for quests and stories (`face.png`, 1024 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/face.png, exactly 1024 x 1024 px. A
+fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/turnaround.png (this very goat), src/art/quests/shepherd-face.png (a quest face's
+framing and finish), src/art/quests/duchess-face.png (the face it replaces: the place in the frame only).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+Her portrait: head, neck and the top of her shoulders, three-quarters from the front, facing right, looking a little past us. The head fills most
+of the canvas, horn tips and both ears whole inside it, the collar and its bell seen at the bottom; the shoulders end cleanly at the bottom edge.
+It is shown as small as 40 px across, so the eye, the level pupil and the horns must read at that size. Mouth closed.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 7. The Eidolon: her figure (`figure.png`, 1536 x 1536)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/figure.png, exactly 1536 x 1536 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/turnaround.png (the same face, eyes, collar and coat),
+src/art/eidolons/gorm-figure.webp and src/art/eidolons/aurelan-figure.webp (the size, weight and finish of the Eidolons she stands beside).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+HERE SHE IS THE GREAT BEAST: the same goat, vast, with the same calm face, amber eyes, beard, collar and small iron bell (now tiny at her
+throat). Her horns have grown huge and gnarled, spreading like the roots of a fallen tree, hung with small pale silver-green lights and with
+things people once gave her to carry: a ring on a thread, a child's shoe, a broken sword, a folded letter, a plain crown. Her coat falls to
+the ground and turns to white mist and ash at its ends, with sprigs of wild thyme caught in it. No fire, no stone, no gold light, no wings.
+The painting of the seventh Eidolon, shown almost as tall as a phone. The whole beast from horns to hooves, standing, three-quarters from the
+front, facing right, seen from a little below, so that she towers over us; her head turned to look down at us, calm. She fills the canvas's height
+with a small clear margin; the horns are the widest part. Mist lies round her legs and hides parts of them, fading softly to nothing: it must be
+part of the cut-out, with no edge where the canvas ends.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 8. The Eidolon: her card (`card.png`, 1024 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/card.png, exactly 1024 x 1024 px. An
+opaque picture that fills the whole canvas.
+References to open first: art-source/duchess-eidolon/figure.png (this very creature), src/art/eidolons/gorm-card.webp and
+src/art/eidolons/vaelkhar-card.webp (the framing and the plain dark ground).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+HERE SHE IS THE GREAT BEAST: the same goat, vast, with the same calm face, amber eyes, beard, collar and small iron bell (now tiny at her
+throat). Her horns have grown huge and gnarled, spreading like the roots of a fallen tree, hung with small pale silver-green lights and with
+things people once gave her to carry: a ring on a thread, a child's shoe, a broken sword, a folded letter, a plain crown. Her coat falls to
+the ground and turns to white mist and ash at its ends, with sprigs of wild thyme caught in it. No fire, no stone, no gold light, no wings.
+Her card: head and shoulders, close, three-quarters from the front, facing right, both eyes seen and looking at us, the roots of the horns with
+their small lights rising out of the top of the picture, the tiny iron bell at the bottom. An opaque plain near-black ground, a little lighter
+behind her head, dark at all four edges. It is shown as small as 56 px across: the face must read at that size.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 9. The great beast: gather (`motion-gather.png`, 9216 x 384)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/motion-gather.png, exactly 9216 x
+384 px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/figure.png (the great beast: this very creature),
+art-source/duchess-eidolon/turnaround.png, art-source/eidolon-epic/aurelan-walk.png (how another Eidolon's strip is laid out and finished).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+HERE SHE IS THE GREAT BEAST: the same goat, vast, with the same calm face, amber eyes, beard, collar and small iron bell (now tiny at her
+throat). Her horns have grown huge and gnarled, spreading like the roots of a fallen tree, hung with small pale silver-green lights and with
+things people once gave her to carry: a ring on a thread, a child's shoe, a broken sword, a folded letter, a plain crown. Her coat falls to
+the ground and turns to white mist and ash at its ends, with sprigs of wild thyme caught in it. No fire, no stone, no gold light, no wings.
+A horizontal strip of 24 animation frames, each 384 x 384 px, touching, read left to right.
+She is seen from the side, facing RIGHT, about 300 px from hooves to horn tips when she stands, her hooves on a line 44 px above the bottom of
+each frame, centred left to right on her body, the same size in every frame. Draw the creature only: the game adds the mist, the streams of light
+and the dust.
+GATHERING: she stands with her head level. Frames 1 to 14: she lifts her head slowly, the horns rising, the coat stirring as if in a wind from
+the ground, and the lights on her horns kindle a few at a time, from three to all of them. Frames 15 to 24: her jaws open in one long low bleat,
+the throat trembling, the bell swinging once, and close again on the last frame.
+Each frame is a small even step from the last; no frame is repeated.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 10. The great beast: lower (`motion-lower.png`, 6912 x 384)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/motion-lower.png, exactly 6912 x 384
+px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/figure.png (the great beast: this very creature),
+art-source/duchess-eidolon/turnaround.png, art-source/eidolon-epic/aurelan-walk.png (how another Eidolon's strip is laid out and finished).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+HERE SHE IS THE GREAT BEAST: the same goat, vast, with the same calm face, amber eyes, beard, collar and small iron bell (now tiny at her
+throat). Her horns have grown huge and gnarled, spreading like the roots of a fallen tree, hung with small pale silver-green lights and with
+things people once gave her to carry: a ring on a thread, a child's shoe, a broken sword, a folded letter, a plain crown. Her coat falls to
+the ground and turns to white mist and ash at its ends, with sprigs of wild thyme caught in it. No fire, no stone, no gold light, no wings.
+A horizontal strip of 18 animation frames, each 384 x 384 px, touching, read left to right.
+She is seen from the side, facing RIGHT, about 300 px from hooves to horn tips when she stands, her hooves on a line 44 px above the bottom of
+each frame, centred left to right on her body, the same size in every frame. Draw the creature only: the game adds the mist, the streams of light
+and the dust.
+LOWERING: from the last pose of the gathering strip (head level, mouth closed, all her lights lit) she lowers her head until the great horns
+point forward and the beard almost brushes the ground (frames 1 to 9), draws back on her haunches and scrapes the ground once with a forehoof
+(frames 10 to 14), and gathers herself, every leg bent, on the point of running (frames 15 to 18).
+Each frame is a small even step from the last; no frame is repeated.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 11. The great beast: charge (`motion-charge.png`, 9216 x 384)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/motion-charge.png, exactly 9216 x
+384 px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/figure.png (the great beast: this very creature),
+art-source/duchess-eidolon/turnaround.png, art-source/eidolon-epic/aurelan-walk.png (how another Eidolon's strip is laid out and finished).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+HERE SHE IS THE GREAT BEAST: the same goat, vast, with the same calm face, amber eyes, beard, collar and small iron bell (now tiny at her
+throat). Her horns have grown huge and gnarled, spreading like the roots of a fallen tree, hung with small pale silver-green lights and with
+things people once gave her to carry: a ring on a thread, a child's shoe, a broken sword, a folded letter, a plain crown. Her coat falls to
+the ground and turns to white mist and ash at its ends, with sprigs of wild thyme caught in it. No fire, no stone, no gold light, no wings.
+A horizontal strip of 24 animation frames, each 384 x 384 px, touching, read left to right.
+She is seen from the side, facing RIGHT, about 300 px from hooves to horn tips when she stands, her hooves on a line 44 px above the bottom of
+each frame, centred left to right on her body, the same size in every frame. Draw the creature only: the game adds the mist, the streams of light
+and the dust.
+THE CHARGE: a full gallop with the head held low and the horns pointing forward: two whole strides (12 frames each), heavy and sure, the long
+coat and the things on her horns streaming back, mist torn off the ends of the coat. Drawn running in place: the game moves her across the field.
+A seamless loop: the last frame runs back into the first.
+Each frame is a small even step from the last; no frame is repeated.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 12. The seventh place, bare (`place-bare.png`, 1536 x 768)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/place-bare.png, exactly 1536 x 768
+px. An opaque picture that fills the whole canvas.
+References to open first: src/art/eidolons/gorm-card.webp (the darkness and finish of the pictures beside it).
+A stone arch in the keep's Eidolon shrine, seen straight on, wide and low: old grey masonry, a deep dark recess, a stone floor
+before it with a little hay swept against one side and a small round hearth of field stones at the left. Dark all round the edges. The arch's
+middle, where she will lie, is at the middle of the picture and takes up about half its width.
+IT IS BARE: no one is there. The hearth is cold, grey ash and two burnt sticks. A line of small cloven hoof prints, a goat's, crosses the ash and
+dust of the floor from the front of the picture and stops before the arch. A little cold grey light from the upper left, nothing else lit. No
+animal, no person.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 13. The seventh place, filled (`place-filled.png`, 1536 x 768)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/place-filled.png, exactly 1536 x 768
+px. An opaque picture that fills the whole canvas.
+References to open first: art-source/duchess-eidolon/place-bare.png (paint over this very picture: the same arch, stones, hay and view),
+art-source/duchess-eidolon/turnaround.png (its lower row, cel 4: this very goat).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+A stone arch in the keep's Eidolon shrine, seen straight on, wide and low: old grey masonry, a deep dark recess, a stone floor
+before it with a little hay swept against one side and a small round hearth of field stones at the left. Dark all round the edges. The arch's
+middle, where she will lie, is at the middle of the picture and takes up about half its width.
+SHE HAS COME: the same picture as place-bare.png, stone for stone, but a small fire burns in the hearth and warms the arch's left side, and Duchess
+lies in the arch with her legs folded under her and her head up, three-quarters from the front, facing the fire, about 330 px tall to the horn tips.
+She is at her last age: horns long, thick and beginning to twist at the tips like roots, the coat spread on the floor round her, a dozen small pale
+silver-green lights resting in it.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 14. The five things she carries (`pieces.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/pieces.png, exactly 1536 x 1024 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: src/art/gear/gear-128.webp (the game's painted icons: the angle, the light, the dark outline).
+Five keepsakes as painted icons, for a quest: things that people once gave away with their grief. 2 rows of 3 cels, each cel 512 x 512 px,
+touching, no gutter; one object in each cel, whole, centred, filling about 400 px, seen three-quarters from above; the sixth cel is left empty.
+Each is shown as small as 40 px across, so one bold, simple shape each. All are old, worn and handled, none shines like treasure.
+1 A RING: a plain thin wedding ring of dull gold, hung on a knotted grey thread.
+2 A CHILD'S SHOE: one small shoe of brown leather, its lace undone, the toe scuffed.
+3 A BROKEN SWORD: the hilt and a hand's length of a plain soldier's sword, the break jagged, a strip of cloth tied round the grip.
+4 A LETTER: a folded, yellowed letter, its dark red wax seal never broken, one corner stained by rain. No writing on it.
+5 A CROWN: a plain narrow iron crown with five low points, one bent, no jewels, a sprig of dry thyme caught in it.
+STYLE: the game's painted style: dark gothic fantasy, hand-painted, rich colour, deep shadow, a clean silhouette, lit from the top left.
+No text, no logo, no frame, no watermark; original work.
+```
+
+#### 15. Fight sheet: the great beast (`fight-beast.png`, 1920 x 1600)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/fight-beast.png, exactly 1920 x 1600
+px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/figure.png (this very creature), art-source/duchess-eidolon/turnaround.png,
+src/art/units/hires/golem_stone.png (how a very large fighter is drawn for the board).
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+HERE SHE IS THE GREAT BEAST: the same goat, vast, with the same calm face, amber eyes, beard, collar and small iron bell (now tiny at her
+throat). Her horns have grown huge and gnarled, spreading like the roots of a fallen tree, hung with small pale silver-green lights and with
+things people once gave her to carry: a ring on a thread, a child's shoe, a broken sword, a folded letter, a plain crown. Her coat falls to
+the ground and turns to white mist and ash at its ends, with sprigs of wild thyme caught in it. No fire, no stone, no gold light, no wings.
+A sprite sheet for the battlefield, where she is seen small, among fighters. 5 rows of 6 cels, each cel 320 x 320 px, touching, no gutter, all 30
+cels filled. In every cel she is seen from the side, facing RIGHT, centred, the same size; her hooves stand on pixel row 303 of the cel (the top
+row is 0), about 270 px from hooves to horn tips when she stands, and no cel's edge cuts her. Keep the horns, their lights and the hanging things
+bold and few, so they read when she is 100 px tall. The mist at the ends of her coat is a few pale solid locks, not haze.
+Row 1, WALK: one slow heavy stride in 6 even steps, in place, a seamless loop.
+Row 2, ATTACK: 1 head level, 2 and 3 the head drawn down and back, 4 the lunge, horns driven forward (the blow), 5 the horns thrown up, 6 back to
+standing.
+Row 3, STAND: 6 cels breathing, a seamless loop.
+Row 4, HURT: cels 1 and 2 flinching, the head turned aside; 3 to 6 recovering step by step to standing.
+Row 5, FALL: cels 1 to 5 her forelegs give, then her hind legs, and she sinks to the ground; 6 she lies on her folded legs, her head down, her
+eyes closed, her lights out. No blood.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+#### 16. Fight sheet: the goat (`fight-goat.png`, 1536 x 1024)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/fight-goat.png, exactly 1536 x 1024
+px. A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/look-4.png (this very goat, the same size, place in the cel and pixel finish),
+art-source/duchess-eidolon/turnaround.png.
+DUCHESS, the same in every image: a real, wild, long-coated white nanny goat. A long narrow face with a straight nose and a short
+white beard; amber eyes, each with a level dark pupil (a flat bar, as a goat's is); ears held out to the sides; two ridged horns the
+grey-brown of old roots, rising from the brow and sweeping back in one even curve; a shaggy white coat, warm white in the light and cool
+grey-green in the shade, hanging in long locks from her neck, flanks and legs; dark cloven hooves; a short tail. Round her neck a plain, worn
+brown leather collar with one small iron bell. Her face is calm, steady and older than anyone's. She is never cute, never smiling, never
+cross, and never like a person: no eyelashes, no bow, no medallion, no clothes.
+A sprite sheet of the goat in a fight, to go with her sheet look-4.png: OLD AND NEARLY HERSELF, the goat described above with longer, thicker horns
+beginning to twist at the tips like roots, a coat reaching almost to the ground, and a dozen small pale silver-green lights, no bigger than seeds,
+resting in the coat and along the horns.
+THE GRID: 4 rows of 6 cels, each cel 256 x 256 px, touching, no gutter, all 24 cels filled. In every cel she is seen from the side, facing RIGHT,
+centred, the same size; her hooves stand on pixel row 239 of the cel (the top row is 0), about 210 px from hooves to horn tips when she stands.
+Nothing touches a cel's edge.
+Row 1, ATTACK: 1 head level, 2 and 3 the head drawn down and back, 4 the lunge, horns driven forward (the blow), 5 the head thrown up, 6 back to
+standing.
+Row 2, HURT: cels 1 and 2 flinching, the head turned aside; 3 to 6 recovering step by step to standing.
+Row 3, FALL: cels 1 to 5 her forelegs give, then her hind legs, and she sinks to the ground; 6 she lies on her folded legs, her head down, her
+eyes closed. No blood.
+Row 4, BLEAT: cels 1 to 3 she lifts her head and her mouth opens; 4 a long bleat held; 5 and 6 the mouth closes and the head comes level.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+
+#### 17. Three things hung on her (`keepsakes.png`, 768 x 256)
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/duchess-eidolon. Save as art-source/duchess-eidolon/keepsakes.png, exactly 768 x 256 px.
+A fully transparent background (real alpha, no checkerboard), no ground and no cast shadow.
+References to open first: art-source/duchess-eidolon/look-3.png (row 2, cel 1: the goat they are hung on; match its size, angle and pixel
+finish, but do not draw her).
+Three things that people have hung round a goat's neck, drawn alone, without the goat, to be laid over her sprite. One row of 3 cels, each cel
+256 x 256 px, touching, no gutter. The goat they fit is look-3.png, row 2, cel 1 (seen from the side, facing RIGHT, hooves on pixel row 239): draw
+each thing at the exact place and size it would have on her in that cel, and leave out what her neck would hide.
+1 A GARLAND: a loose ring of wild thyme and small white and dull-purple hill flowers round the neck and chest, tied by a child's hand.
+2 A MOURNING RIBBON: a long, plain black ribbon tied once round the neck, its two ends hanging, a little frayed.
+3 AN IRON BELL: a heavy old gate bell of dark iron on a plaited rope, hanging low on her chest, about three times the size of the small bell she
+always wears.
+STYLE: dark gothic fantasy painted pixel art, the game's production sprites: crisp hard pixel edges with no soft haze (every pixel fully
+clear or fully solid), a bold dark outline, rich shading, a clean silhouette, lit from the top left. No ground, no cast shadow, no guides, no
+text, no logo, no watermark; original work.
+```
+<!-- /duchess-eidolon -->
+
+### OWNER-LIST D: the Iron Stag, one look (`art/iron-stag`; the owner chose B, the white-bearded king in red: one painting; the reasoning in `docs/notes/owner-list-d-art-prompts.md`)
+
+**The Iron Stag's film figure (`art-source/cine/ruler-iron_stag.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/iron-stag, file art-source/cine/ruler-iron_stag.png (replacing the old figure).
+Paint an upright 1024 x 1536 figure for a story cutscene of a mobile game: the Iron Stag as he is drawn in src/art/rulers/iron_stag.png and art-source/king-field/iron_stag-idle-se.png: an older white man with pale weathered skin, white hair and a long full white beard, a gold crown, heavy dark steel plate armour with gold trim, a great red cloak trimmed in ermine with a gold stag on it, and a longsword held point-down before him. The Veteran: old scars, a treasured keepsake and a steady hand. The whole figure from head to feet, standing, three-quarter view facing slightly right, one hand raised in command and the other on the pommel of his sword, filling most of the canvas height (the same place and size as the old figure, reference), warm rim light, on a fully transparent background (a clean cut-out). The face clear and well lit: it is cut out as his portrait.
+In the game's painted gothic dark-fantasy style: a rich, detailed digital oil painting with deep shadows, warm light against cold dusk, crisp edges and fine ornament (worn gold filigree, iron, leather, heraldry). No text, no lettering, no logos, no frame, no UI, no watermark; original work.
+```
+
+References: src/art/rulers/iron_stag.png and art-source/king-field/iron_stag-idle-se.png (the man and the costume to paint); src/art/cine/ruler-iron_stag.webp (the old figure: the pose, the place, the size and the finish to keep, NOT the man or the blue surcoat); src/art/crown-terrace/ruler-iron_stag.webp (the same king seated)
+
+### OWNER-LIST D: Raiden's hands (`art/owner-list-d`, files under `art-source/heroes-20/`)
+
+**R1. Raiden's painting, the hands put right (`art-source/heroes-20/warDrummer.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/heroes-20/warDrummer.png (replacing the old painting).
+Repaint this upright 1024 x 1536 hero painting for a mobile game, keeping EVERYTHING as it is in the reference (src/art/heroes/warDrummer.webp) except the two hands: Raiden, Thunder of the Keep, a broad-shouldered Japanese taiko drummer with a topknot and a white headband, an open dark-blue happi coat with gold wave patterns over lacquered red samurai shoulder guards and tassets, dark hakama, black and gold greaves; a great oxhide taiko drum on a wooden frame on his back; on a grassy ridge in a thunderstorm, rings of golden sound rolling out over hills, banners and a far castle. The same pose, the same costume, the same framing, colours, light and background, the figure in the same place and at the same size.
+Fix the hands, which are drawn wrong in the reference:
+- His LEFT hand (the lower one, at the right of the picture, holding the drumstick that rests on the drum's skin) is painted as a right hand: we see the back of the hand, with no thumb, and the stick passes behind it. Paint a correct LEFT hand closed round the stick in a firm hammer grip: the stick lies across the palm, the four fingers wrap round the FRONT of the stick with their fingertips towards us, and the thumb closes over them on the side nearest the drum (the stick's striking end), the little finger nearest the gold butt cap.
+- His RIGHT hand (the raised one, at the top left) sits a quarter-turn wrong on its wrist: the stick runs straight on from the forearm as if it grew out of the bracer. Paint a correct RIGHT fist gripping the stick near its butt end, the wrist cocked back for a downward strike so the stick makes a clear angle with the forearm, the knuckles in a row across the top of the fist, the thumb wrapped round on the side of the striking end, and a short length of the butt showing below the little finger.
+Both hands: five fingers each, natural proportions, the same skin tone and the same black and gold bracers as the reference.
+In the game's painted gothic dark-fantasy style: a rich, detailed digital oil painting with deep shadows, warm light against cold dusk, crisp edges and fine ornament (worn gold filigree, iron, leather, heraldry). No text, no lettering, no logos, no frame, no UI, no watermark; original work. A full painted scene: no transparency.
+```
+
+References: src/art/heroes/warDrummer.webp (the painting to keep: change only the hands); docs/samples/owner-list-d/raiden-hands.png (the two hands as they are now, enlarged); src/art/awakened/awakened_warDrummer.png (his sprite: how he holds the sticks)
+
+**R2. Raiden's cut-out, the same figure (`art-source/heroes-20/warDrummer-cutout.png`)**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/heroes-20/warDrummer-cutout.png (replacing the old cut-out).
+The same figure as the corrected art-source/heroes-20/warDrummer.png, alone: Raiden with his drum, its frame and his two drumsticks, the whole figure from head to boots, cut out cleanly on a FULLY TRANSPARENT background, 1024 x 1536, the figure in the same place and at the same size as in the old cut-out (reference). Both hands as corrected in that painting: the left hand (at the right of the picture) a true left hand with its fingers round the front of the stick and its thumb closed over them; the raised right hand a true right fist with the stick at an angle to the forearm. No ground, no storm, no sound rings, no shadow.
+In the game's painted gothic dark-fantasy style: a rich, detailed digital oil painting with deep shadows, warm light against cold dusk, crisp edges and fine ornament (worn gold filigree, iron, leather, heraldry). No text, no lettering, no logos, no frame, no UI, no watermark; original work.
+```
+
+References: src/art/heroes/warDrummer-portrait.webp (the old cut-out: the same figure, place and size); the corrected art-source/heroes-20/warDrummer.png from R1
+
+### OWNER-LIST D: the Treasury's raven packs (`art/owner-list-d`, files under `art-source/owner-list-d/`)
+
+**T1. A brace of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_1.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "A brace of ravens": two ravens perched side by side on a small gilded perch, each with a sealed letter (red wax) in its beak. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 1 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_1.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
+**T2. A flight of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_2.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "A flight of ravens": five ravens taking wing together from a gilded perch, sealed letters in their beaks. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 2 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_2.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
+**T3. An unkindness of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_3.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "An unkindness of ravens": a gilded rookery cage-stand crowded with a dozen ravens, several taking off, sealed letters among them. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 3 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_3.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
+**T4. A conspiracy of ravens**
+
+```text
+Repository hpatter9/legends-of-the-fall, branch art/owner-list-d, file art-source/owner-list-d/shop_ravens_4.png.
+Paint a shop pack picture for a mobile game, 768 x 768 px on a fully transparent background, shown at 192 x 192: "A conspiracy of ravens": a great gilded rookery tower-top with a dark cloud of ravens wheeling up out of it, sealed letters carried among them, a soft gold glow behind: the richest of the four. The raven is the game's own: a large glossy black raven with a heavy beak, a wedge tail and a blue-violet sheen (look at src/art/ui/sweep/stone.webp). Pack 4 of 4: each richer and fuller than the one before, the same angle and light in all four, the picture centred with a 6% clear margin, a bold silhouette readable at 96 px.
+In the game's painted gothic dark-fantasy style: hand-painted, gilded brass and gold trim, rich colour, crisp edges. No text, no numbers, no logos, no frame, no watermark; original work.
+```
+
+References: src/art/ui/sweep/stone.webp (the game's raven with its letter); src/art/treasury/shop_stones_4.webp (the old pack picture: the size, the angle and the richness to match, NOT the stones); src/art/treasury/shop_crowns_1.webp (a sister pack's finish)
+
 ### ROOKERY-TOWER (`art/rookery-tower`, files under `art-source/rookery-tower/`; reasoning and the file table in `docs/notes/rookery-tower-art-prompts.md`)
+
+The stand-ins named below (`src/art/rookery-tower/...`) are on the branch `claude/rookery-tower`, not on `main`: open them there. Paint image 4
+after the RAVENS request's raven in flight and perched, so the bird is the same.
 
 The three room paintings are one scene split by depth: paint them to the same plan, in one sitting.
 
@@ -243,444 +773,6 @@ drum; (11) bulwark, a giant in heavy plate; (12) vanguard, a rider's lance plant
 a glowing orb, the orb the only bright point. Each readable by its outline alone at 64 px. Hand-painted dark gothic fantasy. Look at
 src/art/hero-field/ for the field they stand on. Output art-source/ravens/silhouettes.png, 1792 x 768, transparent background, no text.
 ```
-
-### INTRO-FILM (`art/intro-film`, files under `art-source/intro-film/`; reasoning and the file table in `docs/notes/intro-film-art-prompts.md`)
-
-#### The last keep, in three layers
-
-```
-Paint the last keep standing alone for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/intro-film), as THREE separate
-upright images of 1024 x 1820 each, the same scene split by depth so a camera can push between them. Output
-art-source/intro-film/keep-back.png, keep-mid.png and keep-front.png.
-The scene: a great gothic keep of pale stone and gilded spires on a high crag, every window lit gold, banners of deep blue and gold, at dusk
-under a burning red and violet sky with storm clouds; far below, a valley in mist; a winding road of torches climbing the crag to its gate;
-the land around it dark and broken, the glow of distant fires on the horizon: the realm fallen, the keep the last light in it.
-- keep-back.png: the sky, the far horizon with its fires, and the keep on its crag (opaque, fills the canvas).
-- keep-mid.png: the valley's mist and the middle slopes with the torch-lit road, on a TRANSPARENT background (only these painted).
-- keep-front.png: the near rocks, a dead tree and a broken banner pole at the bottom and one side, on a TRANSPARENT background.
-Keep the keep in the upper middle third, so an upright phone shows it whole. Dark gothic fantasy, hand-painted, gilded brass and gold
-trim, rich colour, clean silhouettes, no text, no logos, no watermark, original work. Match the look of the references: src/art/cine/key-last-keep.webp,
-src/art/war-table/keep-5.webp.
-```
-
-#### The king seals the plea
-
-```
-Paint the king's hands sealing a letter for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/intro-film) on a 1024 x 1536
-upright canvas, opaque. Output art-source/intro-film/king-seal.png.
-Seen from above and a little in front: on a dark oak war table at night, by the light of one guttering candle, a folded parchment letter;
-a king's gauntleted hand, a heavy gold signet ring on it, presses a seal into a pool of red wax on the letter; the other hand holds the
-letter flat. Only hands and forearms in a red and ermine-trimmed sleeve are shown, never a face (the player chooses the king later).
-At the table's edge, out of focus, the corner of a parchment map and a black raven's feather. Warm candlelight, deep shadows, wisps of
-smoke from the wax. Dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no
-watermark, original work. References: src/art/quest-board/paper-letter-sealed.webp, src/art/war-table/candle.webp,
-src/art/war-table/table.webp.
-```
-
-#### The heroes on the ridge, from behind
-
-```
-Paint five heroes seen from behind for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/intro-film) on a 1024 x 1820
-upright canvas with a TRANSPARENT background (only the heroes and the rock they stand on painted). Output
-art-source/intro-film/heroes-ridge.png.
-Five heroes stand on a rocky ridge with their backs to us, looking out over a valley at dawn (the valley itself is not painted: it is laid
-behind them in the film): in the middle a knight in blue and gold plate with a red cloak and a round blue shield with a gold cross; to his
-left a samurai in red lacquered armour with a gold crested helmet; to his right an archer in red lacquered armour with long red hair and a
-longbow; further left a paladin in white and gold with a sun shield and a mace; further right a ranger in a green hooded cloak with a bow.
-Cloaks and hair stirred by wind, the first sunlight catching the edges of their armour from in front of them. Their poses calm and ready.
-Dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, clean silhouettes, no text, no logos, no watermark, original
-work. References: src/art/heroes/knight-portrait.webp, samurai-portrait.webp, archer-portrait.webp, paladin-portrait.webp,
-ranger-portrait.webp.
-
-### EIDOLON-FILM, Aurelan (`art/eidolon-film-aurelan`, files under `art-source/eidolon-film/aurelan/`; reasoning and the file table in `docs/notes/eidolon-film-aurelan-art-prompts.md`)
-
-**1. The Rookery's hall at dawn**
-
-```
-Paint the inside of a high gothic hall at dawn for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan),
-upright, 1024 x 1536, opaque. Output art-source/eidolon-film/aurelan/hall.png. The Rookery's great hall seen down its central aisle: tall
-pale-gold stone pillars, a raised altar on wide steps at the far end, above it a great rose window of gold and rose-pink glass with the
-first sunrise blazing through it, long shafts of golden light slanting down from high lancet windows through a fine haze, dust motes
-glittering in the beams, gilded brass rings hanging from the vault, banners of cream and gold with a sun emblem, a polished stone floor
-catching the light. Warm, sacred, reverent and bright: never dark; the shadows warm amber, not black. The lower third calm (the camera
-starts there). Style: the game's hand-painted gothic fantasy, gilded brass and gold trim, rich colour, no text, no logos, no watermark,
-original work. Look at src/art/hall/sanctum.png (the same hall at night, green) and src/art/cine/land-temple.webp for the look.
-```
-
-**2. The Dawn Hill, before sunrise**
-
-```
-Paint a grassy hill an hour before sunrise for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan),
-upright, 1024 x 1536, opaque. Output art-source/eidolon-film/aurelan/hill.png. Seen from partway up the slope: long wind-combed grass in
-the foreground, a worn path winding up to a broad crest with a few old standing stones, and beyond it far hills and a distant castle on a
-ridge. The sky the grey-blue of the hour before dawn, a few clouds, a pale fading moon high on one side, and along the eastern horizon behind
-the crest a band of warm gold where the sun will rise, just beginning to glow. Low mist in the hollows. Leave the crest's middle open (a great
-golden lion will stand there). Style: the game's hand-painted fantasy, soft and luminous, no figures, no text, no logos, no watermark,
-original work. Look at src/art/cine/land-plains.webp (the same land at night) for the look.
-```
-
-**3. The Dawn Hill, the sun up**
-
-```
-Paint the same grassy hill as art-source/eidolon-film/aurelan/hill.png at the moment the sun clears the horizon, for Legends of the Last
-Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), upright, 1024 x 1536, opaque, in the SAME composition so the two can
-be cross-faded. Output art-source/eidolon-film/aurelan/hill-dawn.png. The sun just risen behind the crest, its disc half above the far
-hills, long golden rays spreading up into a sky of gold and rose, the clouds lit pink from below, the grass and stones washed in warm gold
-light with long soft shadows towards the viewer, the mist glowing. Leave the crest's middle open. Style as the first, no figures, no text,
-no logos, no watermark, original work.
-```
-
-**4. Gwen Tallow with her lantern**
-
-```
-Paint Gwen Tallow, the tavern-keeper, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), on a
-1024 x 1024 canvas with a TRANSPARENT background. Output art-source/eidolon-film/aurelan/gwen.png. Half-length, from the waist up, facing
-three-quarters to the viewer: a strong, kind woman in her sixties with a long silver-grey braid, a rust-red dress with rolled sleeves and a
-worn leather apron, as in the reference; she holds up an old tavern lantern of dark iron and brass with glass panes, its candle guttering
-low, and looks at it with tired, wry worry. Lit warm from the lantern and from a window behind her. Style: the game's hand-painted portraits,
-crisp clean edge round the figure, no text, no logos, no watermark, original work. Look at art-source/eidolons/givers/gwen-tallow.png for
-her face, hair and clothes.
-```
-
-**5. Aurelan, the Lion of Dawn, walking out of the light**
-
-```
-Paint Aurelan, the Lion of Dawn, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), on a 1024 x
-1280 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/aurelan/aurelan.png. A huge, regal golden lion striding
-towards the viewer, seen from the front and a little below, head high and calm, mouth closed or just parted, his great mane of living gold
-streaked with rose-pink flame-light, a halo of golden rays behind his head, motes of light falling from him; powerful and gentle, a god of
-dawn rather than a beast. All of him in the picture, paws to halo. Lit from behind by a sunrise (a bright gold rim round him) and softly
-from the front. Style: the game's hand-painted fantasy, rich gold and rose, crisp clean edge round the figure, no text, no logos, no
-watermark, original work. Look at src/art/eidolons/aurelan-figure.webp and src/art/eidolons/aurelan-card.webp for him.
-```
-
-**6. Kwame on the hillside**
-
-```
-Paint Kwame, the knight, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-aurelan), on a 768 x 1152
-upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/aurelan/kwame.png. Full length, standing on a slope and
-looking up and to one side at something huge and bright, sword lowered, shield on his arm, cape stirring in a dawn wind; the warm gold of a
-sunrise lighting his face and armour from the front, the cool blue of the hour before dawn on his back. His armour, blue and white surcoat
-with a gold cross, red cape and blue shield as in the reference. Style: the game's hand-painted heroes, crisp clean edge round the figure,
-no text, no logos, no watermark, original work. Look at src/art/heroes/knight-portrait.webp for him.
-```
-
-### EIDOLON-FILM (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-art-prompts.md`)
-
-**1. The Sanctum at night, in three layers**
-
-```
-Paint the inside of a gothic sanctum at night for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film), as THREE
-separate upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them. Output
-art-source/eidolon-film/sanctum-back.png, sanctum-mid.png and sanctum-front.png.
-BACK (opaque, no transparency): the far end of the hall: a raised stone altar on steps, a great rose window of green glass above it lit
-faintly from outside, hanging rings of gilded brass, green glints, deep shadows, the vault lost in darkness; the floor of the far aisle
-running to the bottom edge.
-MID (transparent background): only the hall's middle depth: two rows of tall dark stone pillars receding along the aisle, iron braziers on
-stems between them with low fires, their warm light on the pillars' near faces; nothing behind them (transparent where the back shows).
-FRONT (transparent background): only what is nearest the viewer: the edges of two huge pillars at the left and right borders and the worn
-flagstones of the floor across the bottom fifth, a few cracks in them with a faint orange glow deep inside; everything else transparent.
-Style: the game's dark gothic fantasy, hand-painted, gilded brass and gold trim, green and gold against near-black, clean edges on every
-cut-out part, no text, no logos, no watermark, original work. Look at src/art/hall/sanctum.png and src/art/cine/land-temple.webp for the
-hall's look and palette.
-```
-
-**2. The Summoner, painted**
-
-```
-Paint the Summoner, keeper of the old pacts, standing full figure for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film), on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/summoner.png.
-A tall robed priestess in deep green and cream robes with gold embroidery and emerald clasps, her face shadowed under a deep hood, one hand
-raised palm out as if feeling heat from below, the other holding a tall gilded staff topped by a crescent and a green crystal. Three-quarter
-view facing left, feet at the bottom of the canvas with a little margin, the whole figure inside the canvas, lit from below by warm orange
-firelight and from behind by a cool green rim light. Hand-painted dark gothic fantasy (not pixel art), crisp clean silhouette, no ground,
-no shadow on the ground, no text. Look at src/art/hall/summoner-active.png for her costume and src/art/heroes/cleric.webp for the
-painting style.
-```
-
-**3. The burning kennels at dusk, in three layers**
-
-```
-Paint the old kennels of the first kings burning on a hill at dusk for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film), as THREE separate upright images of 1024 x 1820 each, the same scene split by depth. Output
-art-source/eidolon-film/kennels-back.png, kennels-mid.png and kennels-front.png.
-BACK (opaque): a blood-red autumn sky at dusk over rolling hills and distant mountains, dark woods, columns of smoke rising and leaning in
-the wind, the far ridge lit from below by fire.
-MID (transparent background): only the ridge of the hill across the middle: the black, charred timber frames of long kennel sheds and
-broken palisade posts, burning with tall orange fires that have burned for three hundred years, sparks rising; nothing above the smoke
-line (transparent).
-FRONT (transparent background): only the nearest ground across the bottom quarter: scorched earth, fallen red leaves, a snapped iron
-chain and a few glowing embers; everything else transparent.
-Style: the game's dark gothic fantasy, hand-painted, rich reds and orange against black, clean edges on every cut-out part, no figures,
-no text, no logos, no watermark, original work. Look at src/art/cine/land-autumn.webp and src/art/cine/land-volcano.webp for the palette.
-```
-
-**4. Askel's three pieces**
-
-```
-Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film) on a 1536 x 512
-canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/askel-pieces.png.
-LEFT, the Ember of his Heart: a fist-sized coal, black and cracked, glowing orange-gold from inside, a few sparks.
-MIDDLE, the Kennel Collar: a heavy old iron collar for a huge hound, scorched black, studded, its brass buckle stamped with a crowned
-crest, warm as a hearth-stone (a faint red glow at its edges).
-RIGHT, the Kennel Bell: a small bronze hand bell, worn and dented, on a loop of old leather.
-Each seen from the front, slightly from above, the same size in its cell. Hand-painted dark gothic fantasy, crisp edges, readable at 96 px,
-no ground, no shadow, no text. Look at src/art/eidolons/askel-card.webp for the colours.
-```
-
-**5. Askel rising**
-
-```
-Paint Askel, the Cinderhound, rising for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film) on a 1024 x 1536
-upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/askel-rising.png.
-A colossal wolf-hound of black cracked stone and living fire, rearing upright on its hind legs out of a pit of flame, chest towards the
-viewer, head thrown back in a howl, eyes burning gold, its mane a mass of orange flame streaming upwards, embers torn from its fur; the
-flames of the pit at the bottom edge fading to transparent. Lit from below by its own fire. Hand-painted dark gothic fantasy, the same
-creature as src/art/eidolons/askel-figure.webp and src/art/eidolons/askel-card.webp, crisp silhouette, no ground, no text.
-```
-
-**6. Ravi, facing the Ash-Mane**
-
-```
-Paint Ravi, the young fire wizard, standing full figure for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film) on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/ravi.png.
-Seen from behind and to one side (three-quarter back view) so the viewer looks past him, facing into the distance on the right, staff
-raised and burning, red coat and wide hat whipping in a hot wind, rim-lit orange by fires ahead of him. Feet at the bottom of the canvas,
-the whole figure inside. Hand-painted dark gothic fantasy, crisp silhouette, no ground, no text. Look at src/art/heroes/wizard.webp for his
-look.
-```
-
-### EIDOLON-FILM, Voltara (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-voltara-art-prompts.md`)
-
-**1. The Lightning Heights in a storm, in three layers**
-
-```
-Paint the Lightning Heights in a thunderstorm at night for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film), as THREE separate upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them.
-Output art-source/eidolon-film/heights-back.png, heights-mid.png and heights-front.png.
-BACK (opaque, no transparency): a high mountain shelf above a far, tiny gothic keep on its hill; a huge storm sky the colour of a bruise
-(violet, indigo, slate blue), clouds piled and churning, lit from inside in places, one far fork of white lightning; the far ridges
-spiked with tall violet crystals catching the light.
-MID (transparent background): only the middle depth: crags of black wet rock with clusters of tall violet and electric-blue crystals
-growing out of them, faintly glowing from inside, rain-slick, their edges caught by a cold white rim light; nothing behind them.
-FRONT (transparent background): only what is nearest: a lip of black wet rock across the bottom fifth with puddles reflecting violet light,
-two or three big crystal shards at the left and right borders; everything else transparent.
-Style: the game's dark gothic fantasy, hand-painted, rich violet-blue palette with white-hot highlights, clean edges on every cut-out part,
-no rain drawn in (the film adds it), no text, no logos, no watermark, original work. Look at src/art/cine/land-crystal.webp (its crystals)
-and src/art/cine/key-last-keep.webp (the keep and the painting style).
-```
-
-**2. Voltara's three pieces**
-
-```
-Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film) on a 1536 x 512
-canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/voltara-pieces.png.
-LEFT, the Copper Coil: a coil of bright copper wire wound round and round like a wedding band, its two loose ends curling away, a faint
-blue spark crawling on it. MIDDLE, the Stopped Clock-Face: a round face of old white enamel, crazed with fine cracks, black Roman hours,
-in a copper bezel, ONE copper hand stopped a little past the half hour, no other hand. RIGHT, the Storm-Glass: a round-bellied flask of
-blown glass with a long neck, corked and sealed in red wax, a small dark-blue storm swirling inside it with tiny white bolts.
-Seen from a little above, three-quarter view, each lit by cool blue light from above and warm copper light from the front, a soft glow
-where they shine. Hand-painted dark gothic fantasy, crisp clean silhouettes, no ground, no shadows on the ground, no text. Look at
-src/art/eidolons/voltara-figure.webp (her copper) and src/art/relics/copperTorc.webp and src/art/relics/wyrmVial.webp for the relic style.
-```
-
-**3. Voltara stepping down**
-
-```
-Paint Voltara, the Copper Goddess, stepping down out of the storm for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film) on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/voltara-descending.png.
-The same goddess as src/art/eidolons/voltara-figure.webp (copper and brass armour of coils and clockwork, a blue-and-gold mask over her
-eyes, copper hair, a halo of copper rings, blue lightning in glass tubes at her heart), now coming down as if down an invisible stair: one
-foot reaching down, arms lowered and open at her sides, palms down, the storm running off her fingers in small blue arcs; her robes and
-wires streaming upwards with the wind of her descent. Full figure, the whole of her inside the canvas, front view, lit from above by white
-lightning and from below by warm copper light. Hand-painted dark gothic fantasy, crisp clean silhouette, no ground, no text.
-```
-
-**4. Kwame in the storm**
-
-```
-Paint Kwame, the knight, standing in a thunderstorm for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film)
-on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/kwame-storm.png.
-The same knight as src/art/heroes/knight-portrait.webp (dark skin, short twisted hair, silver plate with gold trim, white surcoat with a
-blue cross, red cloak, blue shield with a gold cross, a long sword) soaked by rain, his cloak heavy and dripping, looking up and to the
-right at something huge in the sky, his shield raised above his head against it, sword held low. Full figure, feet at the bottom with a
-little margin, lit cold violet-white from above as by a lightning flash, a thin rim of blue light on his armour. Hand-painted dark gothic
-fantasy, crisp clean silhouette, no rain drawn in, no ground, no text.
-```
-### EIDOLON-FILM-Vaelkhar (`art/eidolon-film`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-vaelkhar-art-prompts.md`)
-
-**1. The Chamberlain of the Guest Wing**
-
-Paint the Chamberlain of the Guest Wing, full figure, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film),
-on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/chamberlain.png.
-An undead steward three hundred years at his post: a tall, gaunt skeletal figure in a chamberlain's long tabard of faded violet and
-tarnished gold over a coat of RUSTED chain mail, a ring of heavy keys at his belt, a ledger as long as an arm open across one forearm, the
-other bony hand holding a polishing cloth raised as if polishing something that is not there. A stiff, dignified, slightly absurd bearing,
-chin up, a faint cold violet glow in his eye sockets. Front three-quarter view facing left, feet at the bottom of the canvas with a little
-margin, the whole figure inside the canvas, lit by cold blue moonlight from the upper left and a small warm candle glow from the right.
-Hand-painted dark gothic fantasy, gilded brass and gold trim, crisp clean silhouette, no ground, no shadow on the ground, no text, no logos,
-no watermark, original work. Look at src/art/cine/foe-lichKing.webp for the painting style and src/art/cine/foe-skeleton.webp for the
-undead's look.
-
-**2. Vaelkhar passing through the fog**
-
-Paint Vaelkhar the Dragon King seen from the side, moving, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film), on a 1536 x 1024 landscape canvas with a TRANSPARENT background. Output art-source/eidolon-film/vaelkhar-passing.png.
-The same black dragon as the reference: black scales with violet light glowing through the cracks between them, great curved black horns,
-a golden spiked crown, a halo of violet fire above his head, burning gold eyes. Here he is walking slowly from right to left in full side
-profile, head turned a little towards the viewer, wings half-furled and raised over his back, long tail trailing out of the right edge,
-huge and heavy. Lit only from behind by a deep violet glow, so he is mostly a dark shape with a violet rim along his back, horns and wing
-edges, his eyes and crown catching gold. Hand-painted dark gothic fantasy, clean silhouette, no ground, no background, no sun, no text, no
-logos, no watermark, original work. Look at src/art/eidolons/vaelkhar-figure.webp and src/art/eidolons/vaelkhar-card.webp and match them.
-
-**3. Vaelkhar's five pieces**
-
-Paint five objects as one sprite strip for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film), on a 2560 x 512
-canvas with a TRANSPARENT background, five cells of 512 x 512 side by side, one object centred in each with a margin. Output
-art-source/eidolon-film/vaelkhar-pieces.png.
-1. The Black Scale: one dragon's scale as broad as a shield, a domed teardrop of glossy black horn with a ridge down it, violet light
-   showing through fine cracks across it.
-2. The Unanswered Letter: a folded letter of old cream paper sealed with a blob of violet wax, addressed in a very large, elegant hand.
-3. The Crown-Tine: one long golden spike of a dragon's crown, gently curved like a horn, a banded collar at its root with a small violet gem.
-4. The Violet Seal: a disc of violet sealing wax the size of a coaster, a dragon's crest pressed into it, cracked through the middle.
-5. The Open Ledger: a page torn from an old ledger, its left edge ragged, rows of handwriting and one large final line.
-Each seen from slightly above, lit by a cool violet light from the left and a warm candle light from the right. Hand-painted dark gothic
-fantasy, gilded gold detail, clean edges, no text that can be read, no logos, no watermark, original work. Look at
-src/art/eidolons/vaelkhar-figure.webp for his colours and src/art/gear/gear-128.webp for the game's painted objects.
-
-### EIDOLON-FILM-Gorm (`art/eidolon-film-gorm`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-gorm-art-prompts.md`)
-
-**1. The Old Quarry at dusk, in three layers**
-
-Paint the Old Quarry at dusk for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm), as THREE separate
-upright images of 1024 x 1820 each, the same scene split by depth so a camera can move between them. Output
-art-source/eidolon-film/gorm-quarry-back.png, gorm-quarry-mid.png and gorm-quarry-front.png.
-BACK (opaque): the far end of a vast old stone quarry a mile below a castle: grey walls cut back into the hill in great square steps, each
-step a sheer face of split stone with moss on its ledge, climbing to a ridge against a dusky amber sky with a few torch-fires on the far
-ledges; dust hanging in the low light.
-MID (transparent background): only the quarry's two side walls in the middle distance, stepped like giant stairs on each side, rough-cut
-blocks, moss and ferns on every ledge, an iron brazier burning on two of the ledges; nothing in the middle (transparent where the back
-shows).
-FRONT (transparent background): only the nearest ground across the bottom quarter: the quarry floor of broken stone, rubble and a few large
-boulders at the left and right edges, grit and chips; everything else transparent.
-Style: the game's dark gothic fantasy, hand-painted, warm torchlight and amber dusk against cool grey stone and moss green, clean edges on
-every cut-out part, no figures, no text, no logos, no watermark, original work. Look at src/art/cine/land-ruins.webp for the painting style
-and src/art/eidolons/gorm-figure.webp for the stone's colour.
-
-**2. The hill's roots under the keep, in three layers**
-
-Paint the cavern under a castle, in the roots of the hill it stands on, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/eidolon-film-gorm), as THREE separate upright images of 1024 x 1820 each, the same scene split by depth. Output
-art-source/eidolon-film/gorm-roots-back.png, gorm-roots-mid.png and gorm-roots-front.png.
-BACK (opaque): the far end of a low, wide cavern: rough rock walls, a faint orange glow coming up from deep below, like a forge a long way
-down, and in the far wall, half lost in shadow, the suggestion of a vast stone face (only a brow and a closed eye, carved by nature, not
-obvious).
-MID (transparent background): only the cavern's roof and sides in the middle distance: great dressed foundation blocks of the castle set
-into the roof, tree roots hanging down between them, old wooden props and two iron torches burning; transparent where the back shows.
-FRONT (transparent background): only the nearest rock at the left and right edges and the cavern floor across the bottom fifth, with rubble
-and a stream of grit falling from a crack at the top edge; everything else transparent.
-Style: the game's dark gothic fantasy, hand-painted, deep umber shadows, warm torchlight, dust in the air, clean edges on every cut-out
-part, no figures, no text, no logos, no watermark, original work. Look at src/art/cine/land-forge.webp and src/art/cine/land-dungeon.webp for
-the palette.
-
-**3. The keep's corner at dawn, in two layers**
-
-Paint the foot of a castle keep at dawn for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm), as TWO
-separate upright images of 1024 x 1820 each, split by depth. Output art-source/eidolon-film/gorm-keep-dawn-back.png and
-gorm-keep-dawn-front.png.
-BACK (opaque): a cold pink-and-blue dawn sky over green rolling hills and a distant mountain, low mist in the valleys, the first gold light
-on the hilltops.
-FRONT (transparent background): seen from low down in the grass, the corner of a massive old keep rising out of the frame on the right: huge
-weathered dressed blocks with moss in their joints, an iron torch-bracket with a guttering torch, and at the very foot of the corner, half
-sunk in the turf, one round grey mossy stone the size of a cartwheel; dewy grass across the bottom edge; transparent everywhere the sky
-shows.
-Style: the game's dark gothic fantasy, hand-painted, crisp edges on the cut-out part, no figures, no text, no logos, no watermark, original
-work. Look at src/art/cine/land-ruins.webp for the painting style and art-source/crown-terrace/duchess.png for the scale of a small goat beside
-the stone.
-
-**4. Gorm rising out of the hill**
-
-Paint Gorm, the Quarry Titan, rising out of the hill for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm)
-on a 1024 x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/gorm-rising.png.
-A colossal titan of grey quarry stone with molten orange seams running between his blocks and glowing eyes, heaving himself up out of the
-ground: seen from the waist up, both great fists planted on the earth as he pushes up, turf, moss and small trees sliding off his shoulders,
-rubble and dust pouring from him, a rusted chain across his chest; his face grave and patient. The broken ground at the bottom edge fades to
-transparent. Lit warm from below by his seams and from behind by dusk. Hand-painted dark gothic fantasy, the same titan as
-src/art/eidolons/gorm-figure.webp and art-source/eidolons/dreamina-clean/gorm-card.jpg, crisp silhouette, no text.
-
-**5. Gorm's three pieces**
-
-Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-gorm) on a 1536 x 512
-canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/gorm-pieces.png.
-LEFT, the Ember-Crack: a flake of grey quarry stone the size of a palm, with one jagged crack of glowing orange running through it, a little
-heat haze.
-MIDDLE, the Mason's Mark: a small dressed block of pale stone with a very large letter G cut deep into its face and, under it, smaller, the
-words "built this" chiselled by hand (the only lettering allowed in this image).
-RIGHT, the Knocking-Stone: a round grey stone like a small boulder, moss on its top, one side worn smooth and slightly dented where a goat has
-butted it every morning.
-Each seen from the front, slightly from above, the same size in its cell. Hand-painted dark gothic fantasy, crisp edges, readable at 96 px,
-no ground, no shadow. Look at src/art/eidolons/gorm-card.webp for the colours.
-### EIDOLON-FILM-Nivra (`art/eidolon-film-nivra`, files under `art-source/eidolon-film/`; reasoning and the file table in `docs/notes/eidolon-film-nivra-art-prompts.md`)
-
-**1. The frost-bitten hunter**
-
-Paint the frost-bitten hunter for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024 x 1536
-upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/nivra-hunter.png.
-A northern hunter, full figure, standing three-quarters to the viewer in knee-deep snow, a heavy fur cloak white with rime, a longbow
-unstrung over his shoulder and a quiver of grey-fletched arrows; a weathered, bearded face, frost in the beard and on the brows, his breath
-a faint white cloud; a wolf-pelt hood thrown back; leather and iron, worn and patched. He looks off to the left, uneasy, as a man who has
-seen a pack flee something. Cold blue moonlight from the upper left, a warm torch-glow touching his right side.
-Style: the game's dark gothic fantasy, hand-painted, rich colour, clean silhouette and clean cut-out edges, no ground shadow painted in, no
-text, no logos, no watermark, original work. The face must match src/art/quests/hunter-face.png (the same man). Look at
-src/art/eidolons/nivra-figure.webp and src/art/cine/land-snow.webp for the palette.
-
-**2. The Glass Mere at the blue hour, in three layers**
-
-Paint the Glass Mere for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra), as THREE separate upright
-images of 1024 x 1820 each, the same scene split by depth so a camera can glide between them. Output art-source/eidolon-film/
-nivra-mere-back.png, nivra-mere-mid.png and nivra-mere-front.png.
-BACK (opaque, no transparency): a great frozen lake at the blue hour under jagged snowy peaks, the sky deep blue going to a thin band of
-pale green-white at the horizon, a few stars; the far ice black and glassy, a long pale sheen of sky across it; a ruined watchtower on the
-far shore; mist lying low on the ice; the ice running to the bottom edge.
-MID (transparent background): only the middle depth: a ring of tall broken ice shards standing up out of the lake, clear blue and white,
-frost on their edges, round a dark hole broken open in the ice where black water moves; everything behind them transparent.
-FRONT (transparent background): only what is nearest the viewer: a near shelf of cracked ice across the bottom fifth, snow drifted on it,
-long white cracks running away from the viewer, two small shards at the left and right edges; everything else transparent.
-Style: the game's dark gothic fantasy, hand-painted, cold blue-white palette with deep midnight shadows, clean edges on every cut-out part,
-no text, no logos, no watermark, original work. Look at src/art/cine/land-snow.webp and src/art/eidolons/nivra-figure.webp for the land
-and the palette.
-
-**3. Nivra's three pieces**
-
-Paint three relics side by side for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1536 x 512
-canvas with a TRANSPARENT background, each centred in its own 512 x 512 cell. Output art-source/eidolon-film/nivra-pieces.png.
-LEFT, the Rime Scale: one great scale shed by an ice wyrm, a curved teardrop of clear blue ice as wide as a shield, ridged, white frost
-along its edge, a faint light inside it. MIDDLE, the Mere-Pearl: a black pearl the size of a fist, glossy, a slow swirl of blue light
-deep inside it, a small sheen of cold white on its top. RIGHT, the Held Breath: a slim glass phial stoppered with an old cork and wax, full
-of white frost-mist that seems to move, rime crawling up the outside of the glass.
-Lit from the upper left by cold white light, a little blue glow from each. Style: the game's dark gothic fantasy, hand-painted, clean
-cut-out edges, no shadows painted under them, no text, no logos, no watermark, original work. Look at src/art/eidolons/nivra-figure.webp
-for the ice's look and src/art/items/ for the game's item painting style.
-
-**4. Nivra rising**
-
-Paint Nivra, the Rime Wyrm, rising for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024 x
-1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/nivra-rising.png.
-The same ice wyrm as src/art/eidolons/nivra-figure.webp, seen from low and in front, her long body rising straight up out of black water
-(cut off at the bottom edge, where the water would be), her head high and turned down towards the viewer, jaws a little open, white breath
-pouring from them; water sheeting and dripping off her crystal scales and freezing as it falls; frost-light in her eyes.
-Style: the game's dark gothic fantasy, hand-painted, cold blue-white palette, clean cut-out edges, no text, no logos, no watermark,
-original work. She must be recognisably the same creature as src/art/eidolons/nivra-figure.webp and nivra-card.webp.
-
-**5. Ayame facing the wyrm**
-
-Paint Ayame, the kunoichi, from behind for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/eidolon-film-nivra) on a 1024
-x 1536 upright canvas with a TRANSPARENT background. Output art-source/eidolon-film/nivra-ayame.png.
-The same heroine as src/art/heroes/kunoichi-portrait.webp, seen from behind and a little to one side, standing her ground on ice, her red
-scarf and dark hair blown back towards the viewer by a freezing wind, a kunai in each lowered hand, frost forming on her shoulders; her
-face just visible in profile, set and unafraid, looking up at something huge above and ahead of her.
-Cold blue light from in front of her (from the wyrm), rimming her edges white. Style: the game's dark gothic fantasy, hand-painted, rich
-colour, clean cut-out edges, no ground shadow, no text, no logos, no watermark, original work.
 
 ### The Boon pick (`art/long-road-5`, files under `art-source/long-road/`; reasoning in `docs/notes/long-road-5-art-prompts.md`)
 

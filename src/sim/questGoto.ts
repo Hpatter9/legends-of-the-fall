@@ -13,6 +13,7 @@ import { heroName } from './heroNames';
 import type { Cond, Goal, QuestDef } from './questData';
 import { objectiveDone, objectivesOf, type QuestActive } from './quests';
 import { TIERS } from './tiers';
+import { count } from './numWords';
 
 export type Destination =
   /** A quest battle (the party with its cast locked in, then the story). */
@@ -105,7 +106,8 @@ export function ruleLines(q: QuestDef, goal: Goal = q.goal): string[] {
   if (q.within) out.push(`Within ${q.within} day${q.within === 1 ? '' : 's'} of taking it`);
   // (QUEST-POSSIBLE: the Auto switches would break these rules by themselves, so the chip says which to turn off)
   if (c.noUlts) out.push('No ultimates in this fight (ULT Auto off)');
-  if (c.noSpells) out.push("No king's spells (SPELL Auto off)");
+  // (FIX-WORDS: the king's spells are cast by hand alone since KING-FIRST 6: there is no SPELL Auto to turn off)
+  if (c.noSpells) out.push("No king's spells");
   if (c.noHires) out.push('No sellsword hired at the cart');
   if (c.noHeart) out.push('The whole party never falls');
   if (c.flawless) out.push('No hero falls');
@@ -113,7 +115,7 @@ export function ruleLines(q: QuestDef, goal: Goal = q.goal): string[] {
   if (c.levelCap !== undefined) out.push(`Heroes of level ${c.levelCap} or lower`);
   if (c.benchBest) out.push('Your best hero sits out');
   if (c.without?.length) out.push(`Without ${c.without.map(heroName).join(', ')}`);
-  if (c.exactly !== undefined) out.push(`Exactly ${c.exactly} heroes`);
+  if (c.exactly !== undefined) out.push(`Exactly ${count(c.exactly, 'hero', 'heroes')}`);
   if (c.most !== undefined) out.push(`At most ${c.most} hero${c.most === 1 ? '' : 'es'}`);
   return out;
 }

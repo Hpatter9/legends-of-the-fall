@@ -118,9 +118,9 @@ test('a slot that opens while the spellbook is shut takes its default spell; onc
   assert.deepEqual(castList(m.spellbook), ['shieldBash', 'heal']);
   assert.deepEqual(tellSlots(m, 'iron_stag'), [], 'told once');
   assert.equal(slotWaiting(m, 'iron_stag'), false);
-  // (the Chapel stands: the third slot is the player's to fill)
+  // (the Mage Tower stands: the third slot is the player's to fill; FIX-RULES: the Chapel opened the book once)
   withStars(m, 10);
-  m.chapel = true;
+  m.castle.mageTower = 1;
   assert.deepEqual(tellSlots(m, 'iron_stag'), ['Third spell slot unlocked · fill it in the spellbook']);
   assert.equal(slotsEmpty(m), 1);
   assert.equal(slotWaiting(m, 'iron_stag'), true);
@@ -159,9 +159,45 @@ test('the quest that counts Meteor waits for the spellbook; the first-hour tips 
   const q = QUESTS.find((x) => x.id === 'smokeTheBees')!;
   const m = withStars(newMeta(8), 9);
   assert.equal(needMet(m, q.needs!), false);
+  // (FIX-RULES: the Mage Tower opens the spells, so it is the Mage Tower the quest waits for; a Chapel alone does not)
   m.chapel = true;
+  assert.equal(needMet(m, q.needs!), false);
+  m.castle.mageTower = 1;
   assert.equal(needMet(m, q.needs!), true);
-  assert.match(TIPS.mana.text, /begin with Heal/);
+  // (FIX-WORDS: a king begins with its own school's first two spells, and its three battle slots are open from the start, KING-FIRST 3b)
+  assert.doesNotMatch(TIPS.mana.text, /begin with Heal/);
   assert.doesNotMatch(TIPS.mana.text, /has spells/);
-  assert.match(TIPS.spellbook.text, /up to four as stars open slots/);
+  assert.match(TIPS.spellbook.text, /Three spells ride into every fight/);
+});
+
+// FIX-RULES (docs/notes/fix-rules.md): the two readers that took the Chapel for the spellbook ask the Mage Tower.
+test('FIX-RULES: a Chapel and no Mage Tower, a Mage Tower and no Chapel, and both', async () => {
+  const { spellbookOpen } = await import('../src/sim/spellSlots');
+  const q = QUESTS.find((x) => x.id === 'smokeTheBees')!;
+  const shape = (chapel: boolean, tower: boolean) => {
+    const m = withStars(newMeta(9), 9);
+    fitSchool(m.spellbook, 'iron_stag', spellSlots(m));
+    m.slotsTold = spellSlots(m);
+    if (chapel) m.chapel = true;
+    if (tower) m.castle.mageTower = 1;
+    return m;
+  };
+  for (const [chapel, tower] of [[true, false], [false, true], [true, true]] as const) {
+    const m = shape(chapel, tower);
+    const name = `chapel ${chapel}, tower ${tower}`;
+    // the book, and the quest that waits for it, follow the Mage Tower alone
+    assert.equal(spellbookOpen(m), tower, name);
+    assert.equal(needMet(m, q.needs!), tower, name);
+    // nobody is told of a slot they already have, and no slot loses its spell
+    const before = [...castList(m.spellbook)];
+    assert.deepEqual(tellSlots(m, 'iron_stag'), [], `${name}: nothing told again`);
+    assert.deepEqual(castList(m.spellbook), before, `${name}: the slots keep their spells`);
+    // a slot that opens later: filled for the player while the book is shut, left for them once it is open; never emptied
+    withStars(m, 10);
+    const lines = tellSlots(m, 'iron_stag');
+    assert.equal(lines.length, 1, name);
+    assert.match(lines[0], tower ? /fill it in the spellbook/ : /joins your spells/, name);
+    for (const id of before) assert.ok(castList(m.spellbook).includes(id), `${name}: ${id} kept`);
+    assert.deepEqual(tellSlots(m, 'iron_stag'), [], `${name}: told once`);
+  }
 });

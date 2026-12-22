@@ -9,14 +9,15 @@
 .crHead { display:flex; align-items:center; gap:8px; padding:10px 12px 8px; border:0; }
 .crCrest { width:38px; height:42px; object-fit:contain; flex:none; }
 .crHeading { flex:1; min-width:0; }
-.crHead h2 { margin:0; font:700 22px/1.2 var(--display); color:#f4d795; }
-.crSub { margin:2px 0 4px; font:12px/1.2 var(--body); color:#cabd9d; }
+.crHead h2 { margin:0; font:700 22px/1.2 var(--display); color:#f4d795; white-space:nowrap; }
+/* (only the Castle's own line: the Credits page has a `.crSub` too, and its lists of what each artist made ran off the page on one line) */
+.crHead .crSub { margin:2px 0 4px; font:12px/1.2 var(--body); color:#cabd9d; white-space:nowrap; }
 .crRank { display:block; appearance:none; width:100%; max-width:132px; height:4px; border:0; border-radius:2px; background:#06100b; overflow:hidden; }
 .crRank::-webkit-progress-bar { background:#06100b; }
 .crRank::-webkit-progress-value { background:linear-gradient(90deg,#99773d,#edce88); }
 .crRank::-moz-progress-bar { background:#d6b56d; }
 .crUtilities { display:flex; gap:3px; align-self:center; }
-.crUtilities .pbPlate { min-height:40px; padding:6px 7px; font:600 11px/1.2 var(--body); --pbw:8px; gap:3px; }
+.crUtilities .pbPlate { min-height:40px; padding:6px 5px; font:600 11px/1.2 var(--body); --pbw:8px; gap:3px; }
 .crUtilities .pbIco { width:20px; height:20px; }
 .crHallPanel { padding:8px 10px 2px; }
 .crPage .crHall { height:auto; min-height:0; margin:0; padding:0; aspect-ratio:auto; background:none; filter:none; border:1px solid #8a6b3d; overflow:hidden; border-radius:3px; }
@@ -37,13 +38,13 @@
 .crBoon .pbIco { grid-row:1 / 3; width:24px; height:24px; }
 .crBoon b { font:700 13px/1.1 var(--body); color:#e4d8b3; }
 .crBoon small { font:10px/1.1 var(--body); color:#b9bea4; }
-.crBoon:not(.on) { opacity:.55; }
+.crBoon:not(.on) { opacity:.68; }
 .crChevron { width:12px; height:16px; object-fit:contain; flex:none; }
 @media (max-width:374px) {
   .crHead { padding:8px; gap:5px; }
   .crCrest { width:30px; height:36px; }
   .crHead h2 { font-size:20px; }
-  .crSub { font-size:11px; }
+  .crHead .crSub { font-size:11px; }
   .crUtilities .pbPlate { padding:5px 6px; font-size:10px; }
   .crUtilities .pbIco { width:17px; height:17px; }
   .crHallPanel { padding:7px; }
@@ -68,6 +69,10 @@
 #castleCourt .crCourtPreview { position:absolute; top:0; left:0; width:100%; height:62px; object-fit:cover; object-position:50% 28%; border-bottom:1px solid #9d7d42; }
 #castleCourt .crCourtPortrait { position:absolute; top:6px; left:calc(50% - 26px); width:52px; height:52px; object-fit:cover; object-position:top; border:1px solid #947241; border-radius:50%; }
 #castleCourt .omBody > .omChoice { padding:12px; min-height:44px; }
+/* FIX-UI: the keep's own card shares the pickers' sheet: its ruler and its bonuses take the row's whole width (they were one cell of
+   three, the six bonuses lying over one another), and its picks, which have no picture, are not left the pickers' room for one */
+#castleCourt .omGrid > .crBoons, #castleCourt .omGrid > .crKeepRuler { grid-column:1 / -1; }
+#castleCourt .omChoice.crKeepDoor { min-height:60px; padding-top:12px; }
 
 /* The building cards (the standard ornate menu): the building at the head of the body, its level in painted stars */
 .crCardArt { display: grid; justify-items: center; gap: 4px; margin: 0 0 6px; }
@@ -93,7 +98,17 @@
 /* (a tall card scrolls its body rather than squashing its notes and sections into one another) */
 #castleCard .omBody > * { flex: none; }
 /* (a long build time on a narrow phone: the Build plate's words close up so "Build · 850 · 8:00:00" fits whole) */
+/* (FIX-UI: and "Upgrade · 300 · 1:00:00" lost its last digit at 393, so the hourglass goes and the words close up a little there too) */
+@media (max-width: 440px) {
+  .om .crPrimaryWords { gap: 3px; font-size: 16px; }
+  .om .crPrimaryWords .pbIco { width: 20px; height: 20px; }
+  .om .crTime { margin-left: 2px; }
+  .om .crTime .pbIco { display: none; }
+  #castleCard .omFoot .omPrimary { padding-left: 10px; padding-right: 10px; }
+}
 @media (max-width: 374px) {
+  .crHead h2 { font-size: 18px; }
+  .crUtilities .pbPlate { padding: 5px 4px; }
   .om .crPrimaryWords { gap: 2px; font-size: 14px; letter-spacing: -0.01em; }
   .om .crPrimaryWords .pbIco { width: 18px; height: 18px; }
   .om .crTime { margin-left: 2px; }
@@ -120,7 +135,9 @@
 .kmBuildVeil .omBody { overflow: hidden; gap: 8px; padding-bottom: 8px; }
 .kmBuildVeil .omHead { padding: 8px 16px 6px; }
 .kmBuildVeil .omCrest { height: 24px; margin-bottom: 0; }
-.kmBuildVeil .omChoice { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-content: center; min-height: 64px; padding: 6px 8px; }
+.kmBuildVeil .omChoice { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-content: center; min-height: 64px; padding: 10px 12px; }
+/* (FIX-UI: the rows' words stand clear of the plates' painted rims, and a row is never squashed shorter than its words) */
+#castleBuild .omBody > * { flex: none; }
 .kmBuildVeil .omChoice .crPlotPic { float: none; grid-row: 1 / span 3; width: 42px; height: 42px; margin: 0; align-self: center; object-fit: cover; border-radius: 3px; }
 .kmBuildVeil .omChoice b { font-size: 14.5px; line-height: 1.15; }
 .kmBuildVeil .omChoice .omLine { font-size: 12px; line-height: 1.2; }
@@ -143,3 +160,22 @@
 .gatePicBox { display: flex; justify-content: center; margin: 2px 0 8px; }
 .gatePicBox .gatePic { max-width: min(78%, 260px); max-height: 22dvh; object-fit: contain; filter: drop-shadow(0 6px 6px #000c); }
 .gatePicBox.shut .gatePic { filter: grayscale(0.85) brightness(0.6) drop-shadow(0 6px 6px #000c); }
+/* FIX-UI: a building's rooms on its card, a room still shut most of all, were 11 px grey on near-black: a size and a grey that read */
+.om .ctRoom { font-size: 12.5px; color: #a9a99c; }
+.om .ctRoomWords small { font-size: 12px; opacity: 1; }
+.om .ctRoomLv { font-size: 11px; }
+
+/* BUILDING-LOOKS (docs/notes/building-looks.md): the drawer of a building's looks: four across, a second row for the rest, the map in sight
+   above it; and the row that opens it on the building's own card */
+#castleLooks .omCrest, #castleLooks .omEyebrow { display: none; }
+#castleLooks .omTitle { font-size: 21px; }
+#castleLooks .omFoot { padding: 8px 14px 10px; }
+#castleLooks .omNote { flex: none; text-align: center; min-height: 1.35em; }
+.clRow { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.clLook { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 5px 4px 4px; border: 1px solid #6b5c40; border-radius: 5px; background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%); text-align: center; }
+.clLook.on { border-color: var(--ornate-brass-hi); box-shadow: inset 0 0 0 1px var(--ornate-brass-hi); }
+.clLook .clPic { width: 100%; height: 58px; object-fit: contain; }
+.clLook b { font: 700 12px/1.15 var(--body); color: #f1ead9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.om .clLook .clBtn { min-width: 0; min-height: 44px; padding: 2px; font: 700 12px/1.1 var(--body); display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+.clBtn img { width: 15px; height: 15px; flex: none; }
+.om .omChoice.clOpen { grid-column: 1 / -1; padding: 11px 20px; }

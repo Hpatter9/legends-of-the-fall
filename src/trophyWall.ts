@@ -1,5 +1,5 @@
 // Defeated Boss Trophy Wall: a decorative wooden plaque & trophy rack in the Tavern & Castle Hall
-// showcasing caricatures/tokens of the armies' defeated bosses with humorous defeat blurbs.
+// with a token of each of the armies' defeated bosses, how it fell and what came after.
 
 import { menuFoot, menuNote, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import type { Meta } from './sim/meta';
@@ -12,8 +12,10 @@ export interface BossTrophy {
   title: string;
   badgeIcon: string;
   accentColor: string;
+  /** How it fell. */
   blurb: string;
-  humorousLore: string;
+  /** What came after. */
+  after: string;
   defeatTag: string;
 }
 
@@ -25,9 +27,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Lord of Cold Tombs',
     badgeIcon: '💀❄️',
     accentColor: '#93c5fd',
-    blurb: 'Swore vengeance as soon as he located his spare phylactery, which he unfortunately left in the pocket of his other winter robe.',
-    humorousLore: 'His chilling aura of despair was ruined when our cleric offered him a warm woollen scarf and a cup of chamomile tea.',
-    defeatTag: 'SKELETON BAGGED',
+    blurb: 'He raised his dead three times that day. When he fell, they all lay down together, as if somebody had told them they might.',
+    after: 'The tombs were sealed with lead and salt. A guard still stands there, and no snow settles on the stones.',
+    defeatTag: 'CROWN TAKEN',
   },
   {
     id: 'oniKing',
@@ -35,8 +37,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Mountain Cleaver',
     badgeIcon: '👺🪓',
     accentColor: '#f43f5e',
-    blurb: 'Admitted that challenging five heavily armed heroes at once was "perhaps overambitious on an empty stomach".',
-    humorousLore: 'His giant spiked kanabo club proved entirely unwieldy once grease from a dropped meat pie made the grip slippery.',
+    blurb: 'He split the ridge with his club to reach the gate. He died with one hand on it.',
+    after: 'The mark of his hand is burned into the wood. The keep has chosen not to plane it away.',
     defeatTag: 'HORNS MOUNTED',
   },
   {
@@ -45,9 +47,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'The Iron Horn',
     badgeIcon: '😈🔱',
     accentColor: '#ec4899',
-    blurb: 'Demanded a refund on his brimstone guarantee after our paladin delivered an unscheduled 40-minute lecture on chivalric table manners.',
-    humorousLore: 'Reportedly traumatized by the sheer quantity of holy water splashed on his freshly polished brimstone cuirass.',
-    defeatTag: 'BANISHED & TAGGED',
+    blurb: 'He offered the king a kingdom to stand aside. The king gave his answer with the whole line behind him.',
+    after: 'Nothing has grown where he fell. The priests go there once a year and say the words again.',
+    defeatTag: 'BANISHED',
   },
   {
     id: 'sapphireColossus',
@@ -55,9 +57,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'The Glacial Pillar',
     badgeIcon: '💎❄️',
     accentColor: '#38bdf8',
-    blurb: 'Currently being utilized as a high-end decorative paperweight in the Keep\'s royal taxation and customs bureau.',
-    humorousLore: 'The colossus shed three carats of sapphire during its defeat; the royal accountant immediately logged them under "unforeseen clerical gains".',
-    defeatTag: 'CHIPPED & POLISHED',
+    blurb: 'It walked through two walls as if they were reeds. The third one held, and there it was broken.',
+    after: 'The pieces are still cold. One is set over the chapel door, where the light comes through it at dawn.',
+    defeatTag: 'SHATTERED',
   },
   {
     id: 'forgeTitan',
@@ -65,9 +67,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Furnace Heart',
     badgeIcon: '⚙️🔥',
     accentColor: '#d97706',
-    blurb: 'Overheated when the wizard cast deepfreeze directly into its ventilation chute. Currently operating as the barracks waffle iron.',
-    humorousLore: 'Produces sixty crisp golden waffles every morning, though its chimney still mutters muffled mechanical curses.',
-    defeatTag: 'REPURPOSED IN BRASS',
+    blurb: 'Its furnace could be seen for a night\'s march before it came. It went out a little after noon.',
+    after: 'The smiths would not melt it down. They say that the heart of it is warm in some weathers.',
+    defeatTag: 'FIRE OUT',
   },
   {
     id: 'gorgonQueen',
@@ -75,9 +77,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Serpent Matron',
     badgeIcon: '🐍👁️',
     accentColor: '#84cc16',
-    blurb: 'Attempted to petrify our knight, but his shield was polished so mirror-bright that her snake-hair petrified itself into permanent curls.',
-    humorousLore: 'Her petrified vipers are now marketed across local bazaars as avant-garde serpentine hat-pins.',
-    defeatTag: 'PETRIFIED PLAQUE',
+    blurb: 'Eleven of our own are stone because of her. The twelfth fought her with his eyes shut.',
+    after: 'The eleven stand in the keep\'s garden, facing the road home. Somebody brings them flowers.',
+    defeatTag: 'EYES CLOSED',
   },
   {
     id: 'orcWarlord',
@@ -85,8 +87,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'The Unbroken',
     badgeIcon: '⚔️🛡️',
     accentColor: '#e11d48',
-    blurb: 'Retired from warlording to pursue competitive giant turnip farming. Reports significantly lower blood pressure and excellent harvest yields.',
-    humorousLore: 'Frequently sends crates of artisanal root vegetables to the tavern as a gesture of grudging sporting respect.',
+    blurb: 'He swore on his father\'s bones that he would burn the tower. He got as far as the foot of it.',
+    after: 'His war band carried him away under a white cloth. Nobody on the wall loosed an arrow.',
     defeatTag: 'HELM HUNG',
   },
   {
@@ -95,9 +97,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Labyrinth Brute',
     badgeIcon: '🐂🌀',
     accentColor: '#ca8a04',
-    blurb: 'Still attempting to navigate his way out of the tavern pantry. Staff have pointed him toward the front exit on seven separate occasions.',
-    humorousLore: 'Has eaten sixty-four wheels of smoked gouda while contemplating maze geography. The tavern master has opened a tab.',
-    defeatTag: 'NOSE RING CLAIMED',
+    blurb: 'He had never lost a fight in the dark. We lit every torch we had.',
+    after: 'The labyrinth\'s gate was pulled down behind him. Forty prisoners walked out into the sun.',
+    defeatTag: 'RING TAKEN',
   },
   {
     id: 'nineTails',
@@ -105,9 +107,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Fox of the Eclipse',
     badgeIcon: '🦊✨',
     accentColor: '#a855f7',
-    blurb: 'Tricked our peasant into trading her a plump chicken, only to realize forty miles down the road that it was a raw potato painted white.',
-    humorousLore: 'Can still be heard barking indignantly from the ridge at sunset whenever someone bakes potato skins.',
-    defeatTag: 'WHISKER DISPLAYED',
+    blurb: 'She wore the faces of our dead and called us by name. It took us a long night to stop answering.',
+    after: 'Nine lanterns burn on the wall now, one for each tail, so that nobody need follow another.',
+    defeatTag: 'LANTERNS LIT',
   },
   {
     id: 'boneCaptain',
@@ -115,9 +117,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Scourge of the Shallows',
     badgeIcon: '🏴‍☠️🦴',
     accentColor: '#94a3b8',
-    blurb: 'Lost his spare peg-leg in the mud, then spent half an hour arguing salvage laws with a deeply unimpressed seagull.',
-    humorousLore: 'His pirate hat was confiscated and now adorns the bust of the tavern founder behind the draft cider barrel.',
-    defeatTag: 'SABRE CROSSED',
+    blurb: 'He came up the river in a drowned ship, with a crew that had been dead a hundred years.',
+    after: 'The ship was burned where it lay. On still nights the river smells of the sea.',
+    defeatTag: 'SABRE TAKEN',
   },
   {
     id: 'hornedOgre',
@@ -125,9 +127,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Tusker of the Crags',
     badgeIcon: '🧌🪵',
     accentColor: '#b45309',
-    blurb: 'Bonked his skull on a low cave stalactite while trying to look terrifying. Decided to sit down and nurse an oversized bump instead.',
-    humorousLore: 'The stalactite survived undamaged; the ogre was awarded a complimentary cold cabbage compress by the party cleric.',
-    defeatTag: 'TUSK PAIRED',
+    blurb: 'It took six of our guards to hold him, and four of them got up again.',
+    after: 'A single tusk hangs in the hall, beside the names of the other two.',
+    defeatTag: 'TUSK TAKEN',
   },
   {
     id: 'shamanKing',
@@ -135,9 +137,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Void Whisperer',
     badgeIcon: '🔮🕯️',
     accentColor: '#6366f1',
-    blurb: 'Consulted the great ancestral spirits about his battlefield odds. The spirits unanimously advised immediate surrender and hot mint tea.',
-    humorousLore: 'His mystic bone rattle was swapped with Duchess\'s chew toy. The resulting divination prophesied seventy days of clover.',
-    defeatTag: 'MASK CARVED',
+    blurb: 'He called on his ancestors, and they came. They would not raise their hands against the wall.',
+    after: 'His rattle lies in a locked chest. The guards say that it moves when it rains.',
+    defeatTag: 'STAFF BROKEN',
   },
   // PIXELLAB-ART: the army bosses and mid-bosses who had no trophy (their keepsakes painted from the empty mount)
   {
@@ -146,8 +148,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Lord of the Beast Packs',
     badgeIcon: '🐗👑',
     accentColor: '#a16207',
-    blurb: 'Insisted his crown was a family heirloom. It was later identified as a tavern candle-holder bent into shape with his own tusks.',
-    humorousLore: 'He now roots for truffles in the castle orchard and has found three, one acorn and the cook\'s missing ring.',
+    blurb: 'He led the herd straight down the hill. The ground shook so hard that the bells rang by themselves.',
+    after: 'The herd scattered into the hills without him. The farms below have not been trampled since.',
     defeatTag: 'TUSKS MOUNTED',
   },
   {
@@ -156,9 +158,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Leader of the Pack',
     badgeIcon: '🐺🌕',
     accentColor: '#64748b',
-    blurb: 'Howled the pack to battle, then spent the rest of it chasing his own broken chain round a hay bale.',
-    humorousLore: 'Still turns up at every full moon to ask whether anyone has seen a small, very important stick.',
-    defeatTag: 'RUFF HUNG',
+    blurb: 'It went for the wounded first. We stood in a ring with the wounded behind us, and it came to us instead.',
+    after: 'The pack howled from the ridge until morning. No one on the wall tried to silence them.',
+    defeatTag: 'CHAIN HUNG',
   },
   {
     id: 'orcChieftain',
@@ -166,8 +168,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Bearer of the Red Banner',
     badgeIcon: '🚩💀',
     accentColor: '#b91c1c',
-    blurb: 'Waved his banner so hard at the charge that it wrapped round his helm. He fought the rest of the battle by ear.',
-    humorousLore: 'The banner has since been laundered twice. It is still, somehow, mostly stew.',
+    blurb: 'He carried the red banner himself, and would not let it fall while he could stand.',
+    after: 'The banner hangs here with the blood still on it. He was brave, and the keep does not hide that.',
     defeatTag: 'BANNER TAKEN',
   },
   {
@@ -176,9 +178,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Keeper of the Bramble Gate',
     badgeIcon: '🍄🌿',
     accentColor: '#15803d',
-    blurb: 'Grew mushrooms out of his own brow to look wise. Our herbalist cooked one; nobody slept for two days.',
-    humorousLore: 'His mask is watered on Sundays. It has grown four new mushrooms and, worryingly, an opinion.',
-    defeatTag: 'MASK UPROOTED',
+    blurb: 'He grew out of the brambles at our backs. We cut a way to him, and it closed behind us.',
+    after: 'The gate of thorns is dead wood now. Children walk through it to gather berries.',
+    defeatTag: 'MASK TAKEN',
   },
   {
     id: 'forestBoss2',
@@ -186,9 +188,9 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Axe of the Wildwood',
     badgeIcon: '🪓🦌',
     accentColor: '#7c3aed',
-    blurb: 'Painted his war mask violet to strike fear. It mostly struck the local butterflies, who followed him everywhere.',
-    humorousLore: 'His two axes now split the tavern\'s firewood. They are noticeably keener than the woodcutter.',
-    defeatTag: 'AXES CROSSED',
+    blurb: 'He struck only at night, and always at the last cart. We waited for him in the last cart.',
+    after: 'The road through the wildwood is open. The carters still go through it quickly.',
+    defeatTag: 'AXES TAKEN',
   },
   {
     id: 'forestBoss3',
@@ -196,8 +198,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Crown of Thorns',
     badgeIcon: '🌿🔱',
     accentColor: '#16a34a',
-    blurb: 'Broke his spear on our tank\'s shield, then claimed the spear had been tired anyway and was due a rest.',
-    humorousLore: 'His thorn crown keeps catching on the curtains. The maids have named it Gerald and refuse to dust it.',
+    blurb: 'He held the grove with one spear for a whole day. It broke before he did.',
+    after: 'The grove was not burned. The king forbade it, and the trees seem to know.',
     defeatTag: 'SPEAR BROKEN',
   },
   {
@@ -206,8 +208,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Captain of the Infernal Host',
     badgeIcon: '😈🔥',
     accentColor: '#0d9488',
-    blurb: 'Brought his own brazier to the battle so his horns would look dramatic in the firelight. It set his cape alight instead.',
-    humorousLore: 'The brazier on his plaque has never gone out. The cook uses it to warm the soup and does not ask questions.',
+    blurb: 'He walked in front of his host with a brazier in his hand, to show that he was not afraid of us.',
+    after: 'The brazier has never gone out. It stands at the end of the hall, and nobody warms their hands at it.',
     defeatTag: 'HORNS HUNG',
   },
 ];
@@ -227,17 +229,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 
 /** The Defeated Boss Trophy Wall. LOOSE-ENDS: the standard ornate card (`ornateMenu`, `#trophyWall`), with its plaques in a well and Close
- *  at its foot; a plaque's account is a standard card of its own (`#trophyDetail`). `root` stays an empty, hidden holder the pages that
- *  host the wall still append (FIGHT-FIXES: it must never stand over them). */
+ *  at its foot; a plaque's account is a standard card of its own (`#trophyDetail`). Closed, it has nothing on
+ *  the page (FIGHT-FIXES: an empty overlay of its own once stood over the castle). */
 export class TrophyWallModal {
-  readonly root = el('div', 'twOverlay');
   private grid = el('div', 'twGrid');
   private meta: Meta | null = null;
   private menu: OrnateMenu | null = null;
-
-  constructor() {
-    this.root.hidden = true;
-  }
 
   public open(meta: Meta): void {
     play('tap');
@@ -258,7 +255,7 @@ export class TrophyWallModal {
     well.classList.add('twRackFrame');
     this.grid.className = 'twGrid';
     well.append(this.grid);
-    menuNote(menu.body, 'Tap a mounted trophy to read its defeat account.');
+    menuNote(menu.body, 'Tap a mounted trophy to read how it was won.');
     menuFoot(menu, { back: { word: 'close' } });
     this.renderGrid();
   }
@@ -322,20 +319,20 @@ export class TrophyWallModal {
   }
 
   private showDetail(trophy: BossTrophy, unlocked: boolean): void {
-    const menu = ornateMenu({ id: 'trophyDetail', eyebrow: 'Trophy wall', title: unlocked ? trophy.name : 'Unconquered Adversary', sub: trophy.title, asked: true });
+    const menu = ornateMenu({ id: 'trophyDetail', eyebrow: 'Trophy wall', title: unlocked ? trophy.name : 'Not yet beaten', sub: trophy.title, asked: true });
     menu.card.classList.add('twMenu', 'twDetailMenu');
     const top = el('div', 'twDetailTop');
     const badge = el('div', 'twDetailBadge');
     badge.append(trophyPicture(trophy.id, unlocked));
     badge.style.borderColor = trophy.accentColor;
-    const tag = el('span', `twStamp ${unlocked ? 'mounted' : 'loose'}`, unlocked ? trophy.defeatTag : 'YET TO BE BAGGED');
+    const tag = el('span', `twStamp ${unlocked ? 'mounted' : 'loose'}`, unlocked ? trophy.defeatTag : 'STILL AT LARGE');
     top.append(badge, tag);
     menu.body.append(top);
     const well = menuWell(menu.body);
     if (unlocked) {
-      well.append(el('blockquote', 'twQuote', `"${trophy.blurb}"`), el('div', 'twLoreHead', 'Aftermath & incident report'), el('p', 'twLoreText', trophy.humorousLore));
+      well.append(el('blockquote', 'twQuote', trophy.blurb), el('div', 'twLoreHead', 'After'), el('p', 'twLoreText', trophy.after));
     } else {
-      well.append(el('p', 'twLockedMsg', 'This dread boss continues to roam unchallenged! Beat it in its army (its mid-boss or last wave) to hang its trophy here.'));
+      well.append(el('p', 'twLockedMsg', 'This boss is still at large. Beat it in its army (its mid-boss or last wave) to hang its trophy here.'));
     }
     menuFoot(menu, { back: { word: 'close' } });
   }

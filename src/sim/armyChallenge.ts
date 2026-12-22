@@ -1,7 +1,8 @@
 // Campaign advice, not a battle prediction. Normal uses the army's published recommended
 // level and a reference company; harder tiers follow their actual peak-wave power ratio.
 // Formation, bonds, spells, castle bonuses and player decisions are outside this estimate.
-import { tierOpen, waveBoost, waveFoes, type Army } from './armies';
+import { ARMIES, armyCleared, tierOpen, waveBoost, waveFoes, type Army } from './armies';
+import { tooSoon } from './firstWin';
 import { partySlots, type Meta } from './meta';
 import { partyPower, powerOf } from './power';
 import { gradeBoost } from './run';
@@ -10,9 +11,14 @@ import { HEROES } from './units';
 
 export type Challenge = 'Comfortable' | 'Matched' | 'Stretch' | 'Overmatched';
 
-export function challengeLabel(strength: number, target: number): Challenge {
+/** The share of the target a party needs for a fight to be called Matched: on Normal, and on Hard and above. SECOND-HOUR (the director's
+ *  word: "Matched" should mean a fight you will probably win; `docs/notes/second-hour.md`): at 0.9 a Hard called Matched was won 52 times in
+ *  120 by a party with the buildings the camp calls for; at 1.1, 32 in 44. The word alone: no fight is touched. */
+export const MATCHED_FROM = { normal: 0.9, harder: 1.1 };
+
+export function challengeLabel(strength: number, target: number, tier = 0): Challenge {
   const ratio = target > 0 ? strength / target : 0;
-  return ratio >= 1.3 ? 'Comfortable' : ratio >= 0.9 ? 'Matched' : ratio >= 0.7 ? 'Stretch' : 'Overmatched';
+  return ratio >= 1.3 ? 'Comfortable' : ratio >= (tier > 0 ? MATCHED_FROM.harder : MATCHED_FROM.normal) ? 'Matched' : ratio >= 0.7 ? 'Stretch' : 'Overmatched';
 }
 
 function peakPower(a: Army, tier: number): number {
@@ -31,10 +37,21 @@ export function armyTarget(a: Army, tier: number, slots = 5): number {
   return Math.round(normal * peakPower(a, tier) / Math.max(1, peakPower(a, 0)));
 }
 
+/** FIX-FIRST-HOUR: a new save's first army (the first of the war table, on Normal, with no army beaten yet) is never called Overmatched.
+ *  The estimate holds a party against a full company of five, and a new save has its starter band of three: two of the three bands read
+ *  "Overmatched, you are likely to lose" on a brand-new save's camp, of the one fight the game is built for them to win (the guided run:
+ *  a band of three, merged as it goes, takes all fifteen waves). It is a Stretch at worst. */
+export const firstArmyAhead = (m: Pick<Meta, 'armies'>, a: Army, tier: number): boolean =>
+  tier === 0 && a.id === ARMIES[0].id && !ARMIES.some((x) => armyCleared(m as Meta, x.id));
+
 export function armyChallenge(m: Meta, a: Army, tier: number, party: readonly string[] = m.party) {
   const strength = partyPower(m, party);
   const target = armyTarget(a, tier, partySlots(m));
-  return { strength, target, label: challengeLabel(strength, target) };
+  const label = challengeLabel(strength, target, tier);
+  // (a party with no one in it is Overmatched by anything)
+  // (FIRST-WIN: to a newcomer any fight but the first army's Normal is lost, whatever the estimate makes of it: measured)
+  if (tooSoon(m, a, tier, party)) return { strength, target, label: 'Overmatched' as Challenge };
+  return { strength, target, label: label === 'Overmatched' && party.length > 0 && firstArmyAhead(m, a, tier) ? ('Stretch' as Challenge) : label };
 }
 
 /** Aim for a stretch among unlocked tiers, favouring an attainable fight over a wall. */

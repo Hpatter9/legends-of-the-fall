@@ -11,7 +11,7 @@
 
 import { MAX_TIER, SLOTS, dropGear, gearText, makeGear, runeGear, type Gear, type Slot } from './gear';
 import { heroOf, type Owned, type Run } from './run';
-import { addStats, capStats, type EquipStats } from './equipment';
+import { addStats, capStats, CAPS, type EquipStats } from './equipment';
 import type { Meta } from './meta';
 import { unpackSatchel } from './remedies';
 import { BREAK_GOLD, FLOOR_SOURCE, WAVE_SOURCE, addRune, allRunes, autoRunes, rollRune, runeName, runeStats, takeOffRune, whereRune, type Rune } from './runes';
@@ -168,10 +168,15 @@ export function bareKitStats(run: Run, kind: string): EquipStats | undefined {
 function withRunes(kit: EquipStats | undefined, run: Run, kind: string): EquipStats | undefined {
   const r = runeStats(run.runes?.worn[kind], keptRuneMult(run.keptRelics));
   if (!r) return kit;
-  if (!kit) return capStats(r);
+  if (!kit) return runeShare(capStats(r), 0);
   const total = addStats({ ...kit, abilities: [...kit.abilities] }, { ...r, abilities: r.abilities.filter((a) => !kit.abilities.some((x) => x.id === a.id)) });
-  if (r.tal) total.tal = { ...kit.tal, pow: (kit.tal?.pow ?? 0) + r.tal.pow };
-  return capStats(total);
+  if (r.tal) total.tal = { ...kit.tal, ...r.tal };
+  return runeShare(capStats(total), Math.min(CAPS.atkSpeed ?? Infinity, kit.atkSpeed));
+}
+/** FIX-PAID: note how much of the capped attack speed the runes gave, over `without` (the lasting kit's own, capped). */
+function runeShare(total: EquipStats, without: number): EquipStats {
+  if (total.atkSpeed > without) total.runeQuick = total.atkSpeed - without;
+  return total;
 }
 
 /** The salt of the side stream a run that is no army's draws its trophies' relic from: `mixSeed(run.seed, TROPHY_SALT, 2)`. */
@@ -184,7 +189,7 @@ const TROPHY_ID = 100000;
 /** What a run brought home, for its result card's Found row. */
 export interface FoundHome {
   /** KEPT-RELICS 4: the bosses' trophies as relic shards of the army's own relic (`TROPHY_SHARDS` a trophy). */
-  relics?: { id: KeptId; n: number; rank: number };
+  relics?: { id: KeptId; n: number; rank: number; /** FIX-PAID: the crowns the shards past its highest rank came as. */ crowns?: number };
 }
 
 /** KEPT-RELICS 4: what a boss's trophy is worth: shards of its army's own relic. */
@@ -201,7 +206,10 @@ export function settleFinds(meta: Meta, run: Run): FoundHome | null {
   const id = (army && ARMY_RELIC[army]) || chestRelics(mixSeed(run.seed, TROPHY_SALT, 2), 'bronze')?.id;
   // (CASTLE-GATES: before the Reliquary stands the trophies are banked as the relic's shards, paid when it is built)
   if (n > 0 && id && KEPT_RELICS.on) {
-    if (featureOpen(meta, 'relics')) out.relics = { id, n, rank: addShards(meta, id, n).to };
+    if (featureOpen(meta, 'relics')) {
+      const gain = addShards(meta, id, n);
+      out.relics = { id, n, rank: gain.to, ...(gain.crowns ? { crowns: gain.crowns } : {}) };
+    }
     else (meta.relicOwed ??= []).push({ id, n });
   }
   run.foundHome = out;

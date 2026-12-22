@@ -11,6 +11,7 @@
 // blur, no rays. The picture lives on its own small Pixi canvas, made when a scene starts and dropped when it ends. It never
 // touches a battle.
 
+import { moreMark } from '../paintedButton';
 import { Application, BlurFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture } from 'pixi.js';
 import { FEET, fillLine, plainText, STAGE_H, STAGE_W, SCENES, type Angle, type Scene, type SceneCue, type Shot, type Weather } from '../sim/sceneScripts';
 import { castOf, namesOf, type Cast, type Players } from '../sim/sceneRules';
@@ -20,7 +21,7 @@ import { battleSheet } from './awakenLook';
 import { backdropFiles } from './backdrop';
 import { AREA_URLS } from './areaArt';
 import { loadImage } from './loadImage';
-import { facesRightOf, framesOf, figureOf, type Anim } from './sheets';
+import { facesRightOf, framesOf, figureOf, hasSheet, needSheets, type Anim } from './sheets';
 import { actorsAt, cameraAt, keepInside, lineNow, lineStart, lookAt, next, shotLength, start, tick, type ActorNow, type Cursor } from './sceneClock';
 import { barsOf, blipsBetween, cutVeil, emphasis, frame, HIT_CUTS, outVeil, PORTRAIT_ANGLES, pressOf, sharpScale, typedCount, typeLength, VOICE_CUE, weightOf, type Aim, type Voice } from './cineShots';
 import { duck, endScene, play, playScene } from './sound';
@@ -29,12 +30,16 @@ import { costumeNow, dressWalk } from '../duchessDress';
 import { AwakenAura } from './awakenAura';
 import { FRAME as GOAT_FRAME } from './duchessRules';
 import { settings, saverOn } from '../settings';
+import { screenShakes } from './juiceRules';
 import { FrameGate, loopFps, stageRes } from '../coolRules';
-import { loadRulers, rulerPortraitTexture, rulerTextures } from './rulerArt';
+import { loadRuler, rulerPortraitTexture, rulerTextures } from './rulerArt';
 import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules';
 import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
 import { PaintedRun } from './paintedView';
+import { ShadowStage } from './shadowStage';
+import { FilmPace } from './shadowPaceRules';
+import { diagFilm, filmPace } from '../diag';
 import { PAINTED_SCENES, playsPainted } from './paintedRules';
 import { hasPainting, showLandStandIns } from './paintedArt';
 import type { GiverId } from '../sim/questData';
@@ -194,7 +199,7 @@ class Hud {
   readonly host = el('div', 'csStage');
   private readonly who = el('div', 'csWho');
   private readonly text = el('div', 'csText');
-  private readonly more = el('div', 'csMore', '▾');
+  private readonly more = moreMark('csMore');
   private readonly cap = el('div', 'csCaption');
   private readonly title = el('div', 'csTitle');
   private readonly titleOver = el('small');
@@ -291,7 +296,15 @@ export class ScenePlayer {
   private run: Run | PaintedRun | null = null;
   /** CINE-PAINTED: how the films are shown. `auto` (the default): each film painted (`paintedView.ts`) when every figure in it has its
    *  painting, else on the old pixel stage (`playsPainted`); `painted` or `pixel` forces one, for tools (`__game.scenes.style`). */
-  style: 'auto' | 'painted' | 'pixel' = 'auto';
+  style: 'auto' | 'painted' | 'pixel' | 'shadow' = 'auto';
+  /** SHADOW-SCENES: for tools, whose frames come as they are stepped: a shadow play drawn at its full size throughout, moving as it was made to or in
+   *  its stiller moves, and neither measured nor kept (`shadowPaceRules.ts`). */
+  pace: 'moving' | 'stiller' | null = null;
+
+  /** SHADOW-SCENES: whether the films play as a live shadow play (they do, unless Settings asks for the painted panels; `style = 'shadow'` for tools). */
+  private get shadows(): boolean {
+    return this.style === 'shadow' || (this.style === 'auto' && settings().paintedScenes !== true);
+  }
 
   /** For tools: every land in the painted player shown as its stand-in (the fallback for a land without a painting). */
   set standIns(on: boolean) {
@@ -300,7 +313,8 @@ export class ScenePlayer {
 
   /** Whether this film plays painted, by the style and its figures' paintings. */
   painted(scene: Scene, players: Players): boolean {
-    if (this.style !== 'auto') return this.style === 'painted';
+    if (this.shadows) return true;
+    if (this.style === 'painted' || this.style === 'pixel') return this.style === 'painted';
     return PAINTED_SCENES && playsPainted(scene, castOf(scene, players), hasPainting);
   }
 
@@ -320,9 +334,19 @@ export class ScenePlayer {
     try {
       if (painted) {
         hud.show(true);
-        const run = new PaintedRun(directed, players, hud, quick);
+        // (a phone known to be slow begins in stiller moves, and at the size it manages: `shadowPaceRules.ts`)
+        const known = this.pace ? null : filmPace();
+        const pace = new FilmPace(this.pace ? this.pace === 'stiller' : known?.stiller);
+        const from = pace.stiller;
+        if (this.pace) pace.fixed = true;
+        const shadow = this.shadows ? ShadowStage.for(directed, castOf(directed, players), reduced(), saverOn(), pace, known?.w) : null;
+        const run = new PaintedRun(directed, players, hud, quick, shadow);
         this.run = run;
-        return await run.go();
+        try {
+          return await run.go();
+        } finally {
+          if (shadow?.wide && !this.pace && !reduced()) diagFilm({ at: Date.now(), id: directed.id, fps: pace.fps, w: shadow.wide, stiller: pace.stiller, ...(from ? { from } : {}), ...(shadow.full ? { full: true } : {}) });
+        }
       }
       const run = new Run(directed, players, hud, quick);
       this.run = run;
@@ -422,6 +446,13 @@ class Run {
 
   /** Play to the end. A stage that cannot start (no WebGL, say) is a scene skipped: the game goes on without it. */
   async go(): Promise<Ending> {
+    // (FIX-SPEED 2: the scene's own cast is in before it plays: their sheets, and the ruler's if the Crown stands in it; a line that will
+    //  not bring them in a few seconds does not hold the scene, and a figure then shows the moment its sheet lands)
+    const kinds = Object.values(this.cast).map((c) => c.kind).filter((k): k is string => !!k && !!UNITS[k]);
+    await Promise.race([
+      Promise.all([needSheets(kinds.map((k) => UNITS[k].sheet)), kinds.includes('standKing') ? loadRuler(settings().ruler) : undefined]).catch(() => undefined),
+      new Promise((ok) => setTimeout(ok, 6000)),
+    ]);
     const hud = this.hud;
     hud.show(true);
     hud.line(null, '', 0, '', false);
@@ -611,7 +642,7 @@ class Run {
           this.giverFrames.set(key, Array.from({ length: GWEN.talk }, (_, i) => new Texture({ source: base.source, frame: new Rectangle(i * GWEN.cell, GWEN.cell, GWEN.cell, GWEN.cell) })));
         } else if (key === 'ruler') {
           // (the Crown speaks with the face of the ruler picked in Settings)
-          await loadRulers();
+          await loadRuler(settings().ruler);
           this.giverFrames.set(key, [rulerPortraitTexture(settings().ruler)]);
         } else {
           const t = await textureOf(FACES[key as GiverId] ?? FACES.gwen);
@@ -740,7 +771,8 @@ class Run {
     let sx = f.jx;
     let sy = f.jy;
     const fx = shot.fx ?? [];
-    if (!calm()) {
+    // (OWNER-LIST D: a film's shakes go through the game's one switch, `SCREEN_SHAKE`)
+    if (screenShakes(calm())) {
       if (fx.includes('shake') && c.shotT < SHAKE_S) {
         const k = (1 - c.shotT / SHAKE_S) * 3;
         sx += Math.sin(c.shotT * 90) * k;
@@ -1000,7 +1032,7 @@ class Run {
       const anim: Anim = a.walking ? 'walk' : a.pose === 'strike' || a.pose === 'cast' ? 'attack' : a.pose === 'hurt' ? 'hurt' : a.pose === 'down' ? 'dead' : 'idle';
       const hero = ALL_HEROES.includes(kind);
       const sheet = hero ? battleSheet(kind, a.look ?? 0, 1) : def.sheet;
-      const list = framesOf(sheet, anim) ?? framesOf(def.sheet, anim);
+      const list = hasSheet(sheet) ? framesOf(sheet, anim) : framesOf(def.sheet, anim);
       // (a sheet not loaded yet, an awakened one the first time: the figure keeps its last frame for now)
       if (!list?.length) continue;
       const frame = anim === 'dead' ? list.length - 1 : anim === 'walk' ? Math.floor(a.walked * 9) : anim === 'attack' ? Math.floor(this.now / 120) : Math.floor(this.now / 170);

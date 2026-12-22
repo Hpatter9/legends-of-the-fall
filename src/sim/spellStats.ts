@@ -203,7 +203,7 @@ export function reachLine(id: SpellId): string | undefined {
   if (WALLS[id as keyof typeof WALLS]) return undefined;
   if (id === 'blink' || id === 'flameLeap') return 'One tile';
   if (id === 'shieldBash' || id === 'spark' || id === 'sunspark') return 'The foe nearest the tapped tile';
-  if (id === 'gravityWell') return 'A 5x5';
+  if (id === 'gravityWell') return 'Within two tiles';
   if (id === 'starfall') return 'Five 3x3s, in a cross';
   const w = REACH_WORDS[reachOf(id)];
   return w[0].toUpperCase() + w.slice(1);

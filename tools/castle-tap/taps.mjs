@@ -73,7 +73,7 @@ for (const [W, H] of SIZES) {
   await page.waitForTimeout(2000);
   const cdp = await ctx.newCDPSession(page);
   // (every menu the game raised on its own (an owed notice, a tip) is closed first, and again before each screen)
-  const shut = () => page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil')) { v.dispatchEvent(new Event('omclose')); v.remove(); } });
+  const shut = () => page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil:not(#resultCard, #recap)')) { v.dispatchEvent(new Event('omclose')); v.remove(); } });
   for (const name of SCREENS) {
     const s = SCREEN[name];
     let taps = 0;
@@ -85,7 +85,7 @@ for (const [W, H] of SIZES) {
       // (the drawer and the sheets slide in: the tap waits for them to come to rest, as a finger would)
       await page.waitForTimeout(1100);
       // (a notice the game raised over the screen meanwhile (a gate settled) is closed: it is not what is being tapped)
-      await page.evaluate((sel) => { for (const v of document.querySelectorAll('.omVeil')) if (!v.querySelector(sel)) { v.dispatchEvent(new Event('omclose')); v.remove(); } }, s.sel);
+      await page.evaluate((sel) => { for (const v of document.querySelectorAll('.omVeil:not(#resultCard, #recap)')) if (!v.querySelector(sel)) { v.dispatchEvent(new Event('omclose')); v.remove(); } }, s.sel);
       for (let k = 0; k < page0; k++) await page.evaluate(() => document.getElementById('plNext')?.click());
       if (page0) await page.waitForTimeout(500);
       if (PROVE) await page.evaluate((sel) => { for (const e of document.querySelectorAll(sel)) { const b = e.getBoundingClientRect(); const d = document.createElement('div'); Object.assign(d.style, { position: 'fixed', left: `${b.left + b.width * 0.3}px`, top: `${b.top + b.height * 0.3}px`, width: `${b.width * 0.4}px`, height: `${b.height * 0.4}px`, zIndex: 99999 }); d.className = 'ctProve'; document.body.append(d); } }, s.sel);

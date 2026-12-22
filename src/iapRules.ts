@@ -151,6 +151,52 @@ export function recoverMissed(m: Meta, txns: readonly Txn[], now: number): Grant
   return out;
 }
 
+/** FIX-PAID: a look at the store's record of the account for a purchase left half done, granted now (as the next start would). The Shop
+ *  makes it as it loads its prices, so a player who was offline at the start does not wait for a restart. `stale` is asked once the store
+ *  has answered: true when a purchase began in the meantime, and then nothing is granted from this answer (null), for that purchase's own
+ *  grant reads a fresher record and must be the one to name it (`grantBought`). The caller saves when anything was granted. */
+export async function lookForMissed<C extends { txns: readonly Txn[] }>(
+  m: Meta,
+  store: { customer(): Promise<C> },
+  now: () => number,
+  stale: () => boolean = () => false,
+): Promise<{ customer: C; got: Grant[] } | null> {
+  const customer = await store.customer();
+  if (stale()) return null;
+  return { customer, got: recoverMissed(m, customer.txns, now()) };
+}
+
+/** FIX-PAID: this save meets the store (the Shop's start, its opening, a purchase about to be made). True when its record began now: the
+ *  page must then save at once. `since` is what lets a purchase left half done be told from an older save's: were it only in memory when
+ *  the app was closed between the payment and the grant, the next start would begin the record after the payment and never grant it. */
+export function meetStore(m: Meta, now: number): boolean {
+  const began = !(typeof m.purchases?.since === 'number' && m.purchases.since > 0);
+  purchasesOf(m, now);
+  return began;
+}
+
+/** How far apart the store's two times for one purchase may be (the purchase's own, and its record's) and still be read as one purchase. */
+export const SAME_BUY_MS = 2 * 60 * 1000;
+
+/** FIX-PAID: grant a purchase just made, from the answer the store gave: the transaction it returned (`t`) and its record of the account
+ *  (`txns`), which every later start reads again. A store may name one purchase by two ids (the order's on the purchase, its own in the
+ *  record); granted by the first alone, the record's entry would look like a purchase never granted, and be paid a second time at the next
+ *  start. So when the record does not hold `t`'s id but holds an ungranted purchase of the same product made within `SAME_BUY_MS` of it,
+ *  that entry is this purchase: it is granted by the record's id and `t`'s id is marked beside it. Otherwise `t` is granted by its own id,
+ *  as before. Anything else the record holds ungranted (an older purchase left half done) arrives with it. */
+export function grantBought(m: Meta, t: Txn, txns: readonly Txn[], now: number): Grant[] {
+  const rec = purchasesOf(m, now);
+  const out: Grant[] = [];
+  if (t.id && !rec.granted.includes(t.id)) {
+    const twin = txns.some((x) => x.id === t.id) ? undefined : txns.find((x) => x.product === t.product && !rec.granted.includes(x.id) && Math.abs(x.at - t.at) <= SAME_BUY_MS);
+    const g = grantPurchase(m, twin ?? t, now);
+    if (g) out.push(g);
+    // (the record is read afresh by each grant, so it is asked for again here rather than kept from above)
+    if (twin && g) purchasesOf(m, now).granted.push(t.id);
+  }
+  return [...out, ...recoverMissed(m, txns, now)];
+}
+
 /* ---------------------------------------------------------------- entitlements (cosmetics), kept apart from the save */
 
 /** The device's cache of what the store says is owned for good. Not one of the save's keys: "Start over" leaves it, and the store restores it on
@@ -196,6 +242,11 @@ export const STARTER_ARMIES = 2;
 /** Start the starter pack's 72 hours once the second army is cleared (the page calls this on each look at the Shop or the camp). True if it began now. */
 export function noteStarter(m: Meta, now: number): boolean {
   const rec = purchasesOf(m, now);
+  // (FIX-LATE-GAME: a start later than now was written while the phone's clock was ahead, and the clock has since been put right: the 72
+  // hours run from now, or the offer would stand for as long as the clock had been ahead. Not a start "begun now": nothing is told again.
+  // A clock set forward and put right changes nothing that is kept: the offer reads gone while it is ahead and is back, with the time it
+  // truly has left, after)
+  if (rec.starterFrom && rec.starterFrom > now) rec.starterFrom = now;
   if (rec.starterFrom || clearedCount(m) < STARTER_ARMIES) return false;
   rec.starterFrom = now;
   return true;
@@ -208,12 +259,13 @@ export function starterState(m: Meta, o: Owned, now: number): StarterState {
   if (o.entitlements.includes('starter')) return 'bought';
   const from = m.purchases?.starterFrom;
   if (!from) return 'waiting';
-  return now < from + STARTER_MS ? 'open' : 'gone';
+  // (FIX-LATE-GAME: never open for longer than its 72 hours from now, whatever the start says)
+  return now < Math.min(from, now) + STARTER_MS ? 'open' : 'gone';
 }
 
 /** The time left on the starter pack, in words ("71 h left", "45 min left"). */
 export function starterLeft(m: Meta, now: number): string {
-  const left = Math.max(0, (m.purchases?.starterFrom ?? 0) + STARTER_MS - now);
+  const left = Math.max(0, Math.min(now, m.purchases?.starterFrom ?? 0) + STARTER_MS - now);
   const h = Math.floor(left / 3600_000);
   return h >= 1 ? `${h} h left` : `${Math.max(1, Math.ceil(left / 60_000))} min left`;
 }

@@ -49,3 +49,15 @@ export function warmImage(url: string): Promise<HTMLImageElement> {
   }
   return p;
 }
+
+/** FIX-SPEED 2 (docs/notes/fix-speed.md): a scene's own painting, never given up: one that fails (the line dropped) is asked for again
+ *  with a growing wait, so the scene fills in once the line is back. For the game's own files alone, which are always there to be had. */
+export async function loadUntilIn(url: string): Promise<HTMLImageElement> {
+  for (let wait = 1000; ; wait = Math.min(30000, wait * 2)) {
+    try {
+      return await loadImage(url);
+    } catch {
+      await new Promise((ok) => setTimeout(ok, wait));
+    }
+  }
+}

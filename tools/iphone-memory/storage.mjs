@@ -61,7 +61,7 @@ const offlineStart = async () => {
 await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => !!window.__game?.home && !!navigator.serviceWorker.controller, null, { timeout: 180000 }).catch(() => {});
 await page.evaluate(async () => {
-  document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')));
+  document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')));
   const g = window.__game;
   const r = JSON.parse(JSON.stringify(g.run));
   Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 1, over: false, cleared: false, gold: 0, event: undefined, roster: ['knight', 'cleric', 'archer', 'wizard', 'samurai'].map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });

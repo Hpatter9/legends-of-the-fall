@@ -19,7 +19,9 @@ const server = serve();
 await new Promise((r) => server.once('listening', r));
 const port = server.address().port;
 const browser = await playwright.chromium.launch({ executablePath: chromiumPath() });
-const sizes = [[393, 852], [360, 780], [412, 915]];
+// (`--sizes 393`: one phone alone)
+const only = process.argv.includes('--sizes') ? process.argv[process.argv.indexOf('--sizes') + 1].split(',').map(Number) : null;
+const sizes = [[393, 852], [360, 780], [412, 915]].filter(([w]) => !only || only.includes(w));
 const problems = [];
 const met = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } };
 
@@ -28,7 +30,9 @@ function save(road) {
   const ids = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'];
   s.armies = Object.fromEntries(ids.slice(0, 5).map((id) => [id, { ...met }]));
   s.armySeen = ids;
-  s.longRoad = { told: true, ...road };
+  // (`filmed`: the road's film has had its one turn (FILM-WIRE-2). It plays before the War Council at a save's first set-out, and the Council
+  //  then came up after this tool had given up waiting and gone on to the camp)
+  s.longRoad = { told: true, filmed: true, ...road };
   return s;
 }
 
@@ -54,8 +58,8 @@ async function open(width, height, meta, slot) {
   return { context, page, errors };
 }
 const shut = async (page) => {
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
   await page.waitForTimeout(300);
 };
 /** The road page opened from the Overlook's signpost, its map drawn with its pictures in. */
@@ -63,7 +67,7 @@ async function roadPage(page, w) {
   // (the camp's cards first, each closed in its turn: the owed notices, then any word of advice, which waits behind them)
   for (let quiet = 0, i = 0; quiet < 3 && i < 30; i++) {
     await page.waitForTimeout(500);
-    const up = await page.evaluate(() => document.querySelectorAll('.omVeil').length);
+    const up = await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length);
     if (!up) quiet++;
     else {
       quiet = 0;
@@ -148,7 +152,7 @@ for (const [w, h] of sizes) {
     await lookAt(page, 10);
     await tapStage(page, 10);
     const line = await page.locator('#roadPage .roadMapLine').textContent();
-    if (!/Waystone 1 · start from stage 11/.test(line ?? '')) problems.push(`${w}: waystone 1's line is "${line}"`);
+    if (!/Waystone 1 · lit · start from stage 11/.test(line ?? '')) problems.push(`${w}: waystone 1's line is "${line}"`);
     if (!(await page.locator('#roadPage .omChoice', { hasText: 'Start from stage 11' }).count())) problems.push(`${w}: no "Start from stage 11" after picking waystone 1`);
     await page.screenshot({ path: `${OUT}/map-pick-${w}.jpg`, quality: 85 });
     // a mid-boss tapped

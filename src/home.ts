@@ -4,6 +4,8 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { livesLine } from './livesKeptRules';
+import { answersSure, tapAt } from './sureRules';
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
 import signpostUrl from './art/castle/signpost.png';
@@ -12,22 +14,27 @@ import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
-import { campWarning } from './campAdviceRules';
+import { campCall } from './campCallRules';
+import { campWarning, firstWinLine } from './campAdviceRules';
+import { firstWinStep } from './sim/firstWin';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
-import { nextFight } from './nextFightRules';
+import { nextFight, openFights, pointedArmy } from './nextFightRules';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
-import { siteBenefit } from './castleTab';
+import { dailyNote, siteBenefit } from './castleTab';
+import { settleClockBack } from './sim/clockBack';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
+import { ravensHelp } from './sim/unlock';
 import { SPAR, settleSparring, startSparring } from './sim/bonds';
 import { CALLINGS, PERKS, recall } from './sim/legacy';
 import { roomsStrip } from './castle';
+import { looksLine } from './castleLooksView';
 import { CastleScene, lookPicture } from './castle';
 import { BLURB, effectText } from './render/castleSpots';
 import { saveMeta, stonesOf, type Meta, type Pull } from './sim/meta';
@@ -46,6 +53,7 @@ import type { HomeSpot } from './render/audioRules';
 import { UNITS } from './sim/units';
 import { levelOfKind } from './sim/levels';
 import { drawArmies } from './armiesView';
+import { dropWarTable, warmWarTable } from './warTableView';
 import { drawChestStash } from './chestStash';
 import { drawAchievements } from './achievementsView';
 import { drawCodex, stopCodex } from './codexView';
@@ -53,7 +61,7 @@ import { claimCodex, codexWaiting, gotOf, totalOf } from './sim/codex';
 import { todayKey } from './modes';
 import { openSettings, settings } from './settings';
 import { homeMotion, type Motion } from './homeMotionRules';
-import { chapelOpen, chapelWaits, MODE_NEED, opensAt, progressLine } from './sim/modeUnlock';
+import { chapelOpen, chapelWaits, MODE_NEED, progressLine } from './sim/modeUnlock';
 import { tips } from './tips';
 import { ICONS, icon } from './menuArt';
 import { drawHeroSheet, strongest } from './menuHeroes';
@@ -68,10 +76,11 @@ import { Library } from './library';
 import { CampScene } from './camp';
 import { readyKinds } from './sim/rankUp';
 import type { ComebackGo } from './sim/comeback';
-import { announceArmy } from './armyShown';
+import { announceArmy, armyBanner, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
+import { kingTaleFirst } from './storyFilm';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import { questById } from './sim/questData';
 import { drawQuestLog, type LogTab } from './questLog';
@@ -103,6 +112,7 @@ import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from '.
 import { campGate, castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
 import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
+import { count } from './sim/numWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -120,7 +130,7 @@ export interface HomeHooks {
   /** Whether a run is saved and not over. */
   hasRun(): boolean;
   /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily or older run) and a line naming it. */
-  runInfo?(): { stage: number; gold: number; army?: string; label: string } | null;
+  runInfo?(): { stage: number; gold: number; army?: string; label: string; lives?: number } | null;
   onContinue(): void;
   /** Start an army from wave 1 (the page picks the party first). */
   onArmy(id: string, tier: number, auto?: number): void;
@@ -145,6 +155,8 @@ export interface HomeHooks {
   onQuestBattle?(battle: string, auto?: number): void;
   /** The quest battle saved part-way, if one is (its Fight reads Continue). */
   questSaved?(): string | null;
+  /** LIVES-KEPT: the lives left in the quest battle, or the Muster, saved part-way (null: none saved, or it has none). */
+  slotLives?(kind: 'quest' | 'muster'): number | null;
   /** The Nemesis War: call the Warchief's Muster, or carry on the one saved (the board's gilded button). */
   onMuster?(): void;
   /** A Muster is saved part-way. */
@@ -278,6 +290,7 @@ export class Home {
     );
     // (CASTLE-GATES: the Summoning Sanctum, the Hall's twin west of the keep)
     this.castle.onSanctum = () => this.tapFixed('sanctum');
+    this.castle.onSpend = () => this.refresh();
     const pages = $('hmPages');
     const bar = $('hmTabs');
     pages.append(this.track);
@@ -332,7 +345,12 @@ export class Home {
   /** The builders' second: raise what is done (saved, with its build in the courtyard), else tick the countdowns on the page. */
   private tickWorks(): void {
     const m = this.meta;
+    // (FIX-LATE-GAME: the day has turned with the page open: what it shows of the day is drawn again, the Daily's mark, the board's
+    // papers, the stall's news; not under an open card, which the next second sees to)
+    if (this.isOpen && !this.cardOpen && this.dayShown && this.dayShown !== todayKey()) this.refresh();
     if (!m.works) return;
+    // (FIX-LATE-GAME: the clock set back never holds the builders longer than the build's own length)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     const raised = settleWorks(m, Date.now());
     if (raised) {
       saveMeta(m);
@@ -408,7 +426,7 @@ export class Home {
   openCouncil(tab?: 'council' | 'news' | 'fallen' | 'spoils'): void {
     if (!NEMESIS.on) return;
     const m = this.meta;
-    openNemesisBoard(m, { hunt: (army) => this.openArmies(army), ...(this.hooks.onMuster ? { muster: () => this.go(this.hooks.onMuster!) } : {}), musterSaved: !!this.hooks.musterSaved?.(), day: todayKey(), save: () => (saveMeta(m), this.refresh()) }, tab);
+    openNemesisBoard(m, { hunt: (army) => this.openArmies(army), ...(this.hooks.onMuster ? { muster: () => this.go(this.hooks.onMuster!) } : {}), musterSaved: !!this.hooks.musterSaved?.(), musterLives: this.hooks.slotLives?.('muster') ?? null, day: todayKey(), save: () => (saveMeta(m), this.refresh()) }, tab);
     // (PAUSE-TIPS: the Council's own explanations, the first time it is opened with them due)
     offerPageTutorials('council');
   }
@@ -449,6 +467,8 @@ export class Home {
     this.castle.stop();
     this.hall.stop();
     this.library.stop();
+    // (FIX-SPEED: the War Room's laid table is kept only while the home screen is open)
+    dropWarTable();
     this.note = '';
     this.hooks.onScene?.();
     then();
@@ -496,7 +516,7 @@ export class Home {
 
   /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
    *  held, the Castle open; and whether a sub-page or sheet is over it. */
-  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; covered: boolean } {
+  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; dailyNext: boolean; covered: boolean } {
     const m = this.meta;
     return {
       tab: this.tab,
@@ -508,6 +528,7 @@ export class Home {
       gateCall: this.tab === 'battle' ? campGate(m)?.feature : undefined,
       // (FIRST-HOUR-3: a gate's call holding the camp keeps the battle's and the Daily's coach back too)
       sanctumFirst: sanctumFirst(m) || gateHeld(m),
+      dailyNext: firstWinStep(m, todayKey()) === 'daily',
       covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
     };
   }
@@ -561,10 +582,11 @@ export class Home {
     const m = this.meta;
     const q = questById(id);
     const snap = snapOf(m, id, todayKey());
-    if (!q || !snap || !handIn(m, id, todayKey())) return false;
+    if (!q || !snap || !handIn(m, id, todayKey(), Date.now())) return false;
     saveMeta(m);
     this.refresh();
-    openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() });
+    // (SHADOW-PLAY: a king it has just won has their tale told first)
+    kingTaleFirst(m, snap, () => saveMeta(m), () => void openQuestComplete(questCompleteView(snap), { quest: q, onClose: () => this.revealJoined() }));
     return true;
   }
 
@@ -621,6 +643,7 @@ export class Home {
           close: () => menu.close(),
           fight: (id, auto) => this.questBattle(id, auto),
           saved: () => this.hooks.questSaved?.() ?? null,
+          savedLives: () => this.hooks.slotLives?.('quest') ?? null,
           summoner: () => this.show('recruit'),
           goTo: (dest) => this.questGoto(dest),
           story: (id) => {
@@ -652,6 +675,7 @@ export class Home {
         revealed: () => this.revealJoined(),
         fight: (id) => this.questBattle(id),
         saved: () => this.hooks.questSaved?.() ?? null,
+        savedLives: () => this.hooks.slotLives?.('quest') ?? null,
         goTo: (dest) => this.questGoto(dest),
         ledger: () => this.openQuests('done'),
         closed: () => {
@@ -772,9 +796,15 @@ export class Home {
   }
 
   /** Redraw the page that is showing (after crowns or unlocks change elsewhere). */
+  /** FIX-LATE-GAME: the day (yyyymmdd) the page was last drawn on, so a day's turn with the page open is seen (`tickWorks`). */
+  private dayShown = 0;
+
   refresh(): void {
     if (!this.isOpen) return;
     const m = this.meta;
+    this.dayShown = todayKey();
+    // (FIX-LATE-GAME: a wait written while the device's clock was ahead is brought back to its own length, `clockBack.ts`)
+    if (settleClockBack(m, Date.now())) saveMeta(m);
     // (a build that finished while the game was away stands now)
     const raised = settleWorks(m, Date.now());
     if (raised) {
@@ -796,11 +826,12 @@ export class Home {
     };
     // (QUEST-BOARD: the waiting pool brought up to date each day: what has come open joins it. QUEST-DAILY: and the board's restock, once a
     //  day, as the home screen is first drawn on a new day, so the papers it pins are up, unread, before the bundle or the "!" glows for
-    //  them; `restockBoard` does nothing more the same day but put up a king's quest)
+    //  them. QUEST-WAIT: and, by the device's clock, each place whose four hours since its claim are up; nothing else goes up the same day
+    //  but a king's quest)
     const today = todayKey();
     const stocked = m.quests?.stocked;
     const offersMoved = refreshOffers(m, today);
-    if (restockBoard(m, today).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
+    if (restockBoard(m, today, undefined, Date.now()).length || offersMoved || m.quests?.stocked !== stocked) saveMeta(m);
     // (PAINTED-BUTTONS: the painted crown and stone medallions on the chips)
     chipCount('hmCrowns', pbUrl('crowns'), m.crowns);
     chipCount('hmStones', pbUrl('stones'), stonesOf(m));
@@ -830,7 +861,7 @@ export class Home {
     void fresh;
     this.tabBtns.get('castle')!.classList.toggle('new', affordable || canBuildChapel(m));
     // (EIDOLON-CHAINS: the Summoner has a chain to tell, or one to bind)
-    this.tabBtns.get('recruit')!.classList.toggle('new', stonesOf(m) > 0 || summonerWaiting(m));
+    this.tabBtns.get('recruit')!.classList.toggle('new', (stonesOf(m) > 0 && ravensHelp(m)) || summonerWaiting(m));
     // (a rank earned, or an awakening paid for, waits for the player's tap on the Heroes tab; a quest waits at the tavern; Hester's
     // stall has new stock or a trader. BENCH-MARKS: the tab wears one mark at most, the most pressing one: `heroesTabMark`)
     const readyN = readyKinds(m, m.unlocked).length;
@@ -859,7 +890,7 @@ export class Home {
     // (KING-FIRST 3b: the tab wears its mark while the king has a skill point to spend)
     const slotFree = !shut && pointsFree(m, settings().ruler) > 0;
     spellsTab.classList.toggle('new', slotFree);
-    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Chapel in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
+    spellsTab.setAttribute('aria-label', shut ? 'Spells (locked: build the Mage Tower in the Castle)' : slotFree ? 'Spells, a skill point to spend' : 'Spells');
     // (CASTLE-GATES: a tab whose building does not stand yet wears the lock, and its marks are off)
     for (const [tab, f] of Object.entries(TAB_GATE) as [Tab, GateFeature][]) {
       const b = this.tabBtns.get(tab)!;
@@ -870,16 +901,48 @@ export class Home {
         b.setAttribute('aria-label', `${TABS.find((t) => t.id === tab)!.label} (locked: build the ${gateOf(f).name} in the Castle)`);
       }
     }
-    this.drawBattle();
-    this.tavern.update(m);
-    this.drawCastle();
-    this.castle.update(m);
-    // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
-    this.castle.setShopNews(shop);
-    this.hall.update(m);
-    this.library.update(m);
+    // (FIX-SPEED: only the page on show is drawn in the tap's own turn; the four that cannot be seen are drawn one at a time once the
+    //  page is idle, or as their tab is opened, whichever comes first. Every tap on a tab used to draw all five: `docs/notes/fix-speed.md`)
+    this.shopNews = shop;
+    for (const id of order) this.stale.add(id);
+    this.drawPage(this.tab);
+    this.drawLater();
     this.hooks.onScene?.();
     this.syncMotion();
+  }
+
+  /** FIX-SPEED: the pages whose picture is behind the save (drawn by `drawPage`, in the tap's turn if on show, else when idle). */
+  private stale = new Set<Tab>();
+  private shopNews: ReturnType<typeof hesterNews> = { fresh: false, visitor: null };
+  private laterAsked = false;
+
+  /** Draw one tab's page from the save, if it is behind it. */
+  private drawPage(tab: Tab): void {
+    if (!this.stale.delete(tab)) return;
+    const m = this.meta;
+    if (tab === 'battle') this.drawBattle();
+    else if (tab === 'heroes') this.tavern.update(m);
+    else if (tab === 'castle') {
+      this.drawCastle();
+      this.castle.update(m);
+      // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
+      this.castle.setShopNews(this.shopNews);
+    } else if (tab === 'recruit') this.hall.update(m);
+    else this.library.update(m);
+  }
+
+  /** The pages not on show, drawn one to a turn while the page is idle, so no tap waits on a page it cannot see. */
+  private drawLater(): void {
+    if (this.laterAsked || !this.stale.size) return;
+    this.laterAsked = true;
+    const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1200 }) : setTimeout(f, 200));
+    idle(() => {
+      this.laterAsked = false;
+      if (!this.isOpen) return;
+      const next = [...this.stale][0];
+      if (next) this.drawPage(next);
+      this.drawLater();
+    });
   }
 
   /** RELEASE-AUDIT: a page over the whole home screen (Settings, or the achievements, codex or armies page) is all but opaque (97%),
@@ -956,14 +1019,35 @@ export class Home {
   private primeScenes(): void {
     if (this.primed) return;
     this.primed = true;
+    // (FIX-SPEED: a page to an idle turn, each drawn from the save and then painted, so the camp just opened is never held by one long
+    //  turn that prepares the four pages behind it)
     const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1500 }) : setTimeout(f, 300));
-    idle(() => {
-      if (this.tab !== 'heroes') this.tavern.paintOnce();
-      if (this.tab !== 'recruit') this.hall.paintOnce();
-      if (this.tab !== 'spells') this.library.paintOnce();
-      if (this.tab !== 'battle') this.camp.paintOnce();
-      warmPortraits();
-    });
+    const steps: (() => void)[] = [
+      () => { if (this.tab !== 'heroes') { this.drawPage('heroes'); this.tavern.paintOnce(); } },
+      () => { if (this.tab !== 'recruit') { this.drawPage('recruit'); this.hall.paintOnce(); } },
+      () => { if (this.tab !== 'spells') { this.drawPage('spells'); this.library.paintOnce(); } },
+      () => { if (this.tab !== 'battle') { this.drawPage('battle'); this.camp.paintOnce(); } },
+      () => warmPortraits(),
+      () => warmWarTable(),
+    ];
+    const next = (): void => {
+      steps.shift()?.();
+      if (steps.length) idle(next);
+    };
+    idle(next);
+  }
+
+  /** The army the camp looks down on: the one in the run, else the first army open that is not cleared yet, else the newest.
+   *  (FIX-SPEED 2: the page asks for it too, to have its foes' sheets in before the camp is first shown.) */
+  campArmy(): (typeof ARMIES)[number] {
+    const m = this.meta;
+    const info = this.hooks.runInfo?.() ?? null;
+    const open = ARMIES.filter((a) => armyUnlocked(m, a.id));
+    // (NEXT-FIGHT: the fight the party is most ready for, of those open and unbeaten, none Overmatched; else as before)
+    // (FIRST-WIN: a newcomer's own, the first army again: every new fight is Overmatched for its band)
+    const front = pointedArmy(m) ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
+    const army = info?.army ? armyById(info.army) : undefined;
+    return army ?? front;
   }
 
   private drawBattle(): void {
@@ -971,11 +1055,8 @@ export class Home {
     const page = this.pages.get('battle')!;
     const info = this.hooks.runInfo?.() ?? null;
     // (the war table shows the army in the run, else the first army open that is not cleared yet, else the newest)
-    const open = ARMIES.filter((a) => armyUnlocked(m, a.id));
-    // (NEXT-FIGHT: the fight the party is most ready for, of those open and unbeaten, none Overmatched; else as before)
-    const front = nextFight(m)?.army ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
+    const next = this.campArmy();
     const army = info?.army ? armyById(info.army) : undefined;
-    const next = army ?? front;
     // (the party stands round the fire, the strongest in the middle)
     const party = strongest(m, 99).filter((k) => m.party.includes(k));
     const boss = UNITS[bossOf(next)];
@@ -991,21 +1072,35 @@ export class Home {
     const progress = armyStars(m, next);
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
-    const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
-    if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
-    else if (!info && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    // (SECOND-HOUR: with every open fight Overmatched and this army beaten, its next tier says so: no beaten army is named with no reason)
+    const warn = info ? null : !armyCleared(m, next.id) ? campWarning(m, next) : pointedArmy(m) ? null : campWarning(m, next, Math.max(0, openFights(m).find((f) => f.army.id === next.id)?.tier ?? 0));
+    // (FIRST-WIN: a newcomer is told the fight to win next, over any army's banner)
+    const first = !info ? firstWinLine(m, todayKey(), !!campGate(m)) : null;
+    if (first) fr.append(Object.assign(iconEl('div', 'hmBanner hmFirst', first), { role: 'note' }));
+    else if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
+    else if (!info && armyIsNext(progress)) {
+      const ahead = nextFight(m);
+      const tier = ahead?.army.id === next.id ? ahead.tier : 0;
+      if (announceArmy(tier ? `${next.id}:${tier}` : next.id, storage())) fr.append(iconEl('div', 'hmBanner', armyBanner(next, progress, armyCleared(m, next.id), tier)));
+    }
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
-    const gate = campGate(m);
-    if (gate) {
+    // (SECOND-HOUR: with none to raise, the chests waiting, or a building the crowns can pay for: one call at a time, `campCallRules.ts`)
+    const said = info ? (campGate(m) ? campCall(m) : null) : campCall(m);
+    if (said) {
       const call = el('button', 'hmGateCall');
       // (FIRST-HOUR-3: a win held the next army's card for this call: it glows the louder)
       call.classList.toggle('hmLoud', sanctumFirst(m) || gateHeld(m));
       call.type = 'button';
-      call.dataset.gate = gate.feature;
-      call.append(iconEl('span', '', `⌂ ${gate.line}`));
+      if (said.kind === 'gate') call.dataset.gate = said.feature;
+      else call.dataset.call = said.kind;
+      // (FIX-UI: the Castle tab's own painted medallion, where a text glyph of a house stood in for an icon)
+      const icon = said.kind === 'chests' ? Object.assign(el('img', 'pbIco'), { src: sweepUrl('chest-bronze'), alt: '' }) : medal('tab-castle');
+      call.append(icon, iconEl('span', '', said.line));
       call.addEventListener('click', () => {
+        // (the pile's own button on the camp does the opening: "Open all", or the one chest)
+        if (said.kind === 'chests') return ($('home').querySelector<HTMLElement>('.csAll') ?? $('home').querySelector<HTMLElement>('.csChest'))?.click();
         this.show('castle');
-        this.castle.focusGate(gateOf(gate.feature).site);
+        this.castle.focusGate(said.kind === 'gate' ? gateOf(said.feature).site : said.site);
       });
       fr.append(call);
     }
@@ -1023,7 +1118,8 @@ export class Home {
     go.append(battle);
     if (has) {
       const cont = el('button', 'hmLink hmSide hmCont');
-      cont.append(el('b', '', 'Continue'), el('small', '', army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'));
+      // (LIVES-KEPT: closing the page gives no life back, so the way back in says how many are left)
+      cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));
       // (the run's gold shows here, beside its stage: the only place in camp it matters)
       if (info) {
         const gold = el('small', 'hmContGold');
@@ -1073,6 +1169,8 @@ export class Home {
       tick.setAttribute('aria-label', 'Cleared today');
       daily.append(tick);
     } else if (!today?.plays) daily.append(el('i', 'badge'));
+    // (FIRST-WIN: the fight a newcomer is pointed to glows)
+    if (!info && firstWinStep(m, todayKey()) === 'daily') daily.classList.add('cpNext');
     // (the Nemesis War’s Dark Council, over the Daily once the War is open: the warchief's face once there is one (the mightiest member's
     // until then), the seats filled on its plate, and the Muster's mark when it is open)
     // (OWNER-LIST B: not while the War is off, `NEMESIS`: no Council on the camp, a save's War or none)
@@ -1181,16 +1279,18 @@ export class Home {
     stall.addEventListener('click', () => this.openShop());
     row.append(stall, cdx);
     bar.append(row, el('div', 'ctHelp', 'drag to look round · tap + to build · tap a building to upgrade it'));
-    // (the buildings open at `MODE_NEED.castle` army stars: until then the courtyard is a locked gate, with the stars still to win)
+    // (CASTLE-GATES: the Castle opens once the guided first run is over, `castleUp`: until then the courtyard is a locked gate)
     this.castle.root.hidden = !up;
     this.castleShut.hidden = up;
     if (!up) {
       // (FIRST-HOUR: the "Open Castle Gate (Preview)" button that stood here was a testing door on every new player's Castle tab: it
       // opened the gate and gave 3000 crowns and six buildings; its later home, Settings › Developer, went before release too, RELEASE-TRIM.)
       this.castleShut.replaceChildren(
+        // (FIX-RULES: the card shows only while `castleUp` is false, which is before the guided first run is over (CASTLE-GATES: the
+        // Castle opens then, not at `MODE_NEED.castle` stars as these words said), so it says that)
         el('b', '', 'The castle is shut'),
-        el('p', '', `${opensAt(MODE_NEED.castle)} · ${progressLine(m, MODE_NEED.castle)}`),
-        el('small', '', 'Win stars on the armies to open the gate.'),
+        el('p', '', 'Opens after your first battle'),
+        el('small', '', 'Fight your first battle and the gate opens.'),
       );
     }
   }
@@ -1229,7 +1329,7 @@ export class Home {
     const top = siteTop(id);
     const art = el('div', `crCardArt${level === 0 ? ' unbuilt' : ''}`);
     const pic = el('img', 'crCardPic');
-    pic.src = lookPicture(id, Math.max(1, level));
+    pic.src = lookPicture(id);
     // (ART-WIRE-7: a gate building's painting is cut out on a clear ground: shown whole, on the card's own dark, not cropped as a scene)
     if (isGateArt(id)) pic.classList.add('crCutout');
     pic.alt = '';
@@ -1294,7 +1394,7 @@ export class Home {
       if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
       const grid = menuSection(menu.body, undefined, undefined, 2);
       for (const r of pageRows(rows, per, page)) {
-        const price = `${r.cost} crowns · ${clockText(r.ms)}`;
+        const price = `${count(r.cost, 'crown')} · ${clockText(r.ms)}`;
         const pick = menuChoice(grid, {
           title: siteName(r.id),
           lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
@@ -1304,7 +1404,7 @@ export class Home {
         pick.dataset.site = r.id;
         pick.dataset.state = r.state;
         const pic = el('img', 'crPlotPic');
-        pic.src = lookPicture(r.id, 1);
+        pic.src = lookPicture(r.id);
         pic.alt = '';
         pick.prepend(pic);
       }
@@ -1350,8 +1450,8 @@ export class Home {
     const m = this.meta;
     const menu = this.castleCard('chapel', 'Chapel', m.works?.id === 'chapel' ? 'being built' : 'not built yet');
     this.cardArt(menu.body, 'chapel', 0);
-    menuNote(menu.body, 'A place to study the ruler\'s spells: opens the spellbook.');
-    menuNote(menu.body, 'One purchase, no levels. Your starting spells still work in fights until then.');
+    // (FIX-WORDS: the Mage Tower opens the Spells tab now and the Chapel has levels; the card says what the built one's does)
+    menuNote(menu.body, 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.');
     // (FIRST-HOUR 3: the Castle's gate opens at 6 stars now; the Chapel, and the spellbook with it, still waits for 10)
     const open = chapelOpen(m);
     if (!open) menuNote(menu.body, `${chapelWaits(m)}.`);
@@ -1370,6 +1470,7 @@ export class Home {
     // (KEPT-RELICS: the Reliquary keeps the collection: a tap away, under its picture, so it is in sight without a scroll; CASTLE-GATES:
     // every building that opens a feature, its page)
     this.gateOpenButton(menu, id);
+    this.looksButton(menu, id);
     menuNote(menu.body, BLURB[id]);
     const gives = menuWell(menu.body);
     gives.classList.add('crGives');
@@ -1382,7 +1483,8 @@ export class Home {
       next.append(el('i', '', `Level ${level + 1}: `), effectText(id, level + 1));
       gives.append(next);
     } else gives.append(el('p', '', 'Fully built.'));
-    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on.`);
+    // (FIX-PAID: the Daily is fought with no castle, `dailyNote`)
+    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on. ${dailyNote(id)}`);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
     // (DEPTH-BUILD: the Barracks' Sparring Yard: two heroes spar while you are away, for bond points)
@@ -1391,15 +1493,16 @@ export class Home {
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startBuild(m, id, Date.now()));
   }
 
-  /** The card of a building that gives rooms rather than numbers (the Smithy, the Watchtower, the Hall of Legends, the Chapel past level 1). */
+  /** The card of a building that gives rooms rather than numbers (the Mentors' Lodge, the Chapel past level 1). */
   private drawRoomsCard(id: SiteId): void {
     const m = this.meta;
     const level = siteLevel(m.castle, id, chapelBuilt(m));
     const top = siteTop(id);
     const menu = this.castleCard(id, siteName(id), this.cardSub(id, level, top));
     this.cardArt(menu.body, id, level);
-    const blurb = id === 'chapel' ? 'A place to study the ruler\'s spells; its higher levels watch over a hero that a life raises.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
+    const blurb = id === 'chapel' ? 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
     this.gateOpenButton(menu, id);
+    this.looksButton(menu, id);
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
@@ -1409,6 +1512,15 @@ export class Home {
     const next = roomsOf(id).filter((r) => r.level === level + 1);
     if (cost !== null && next.length) menuNote(menu.body, `Level ${level + 1} opens the ${next.map((r) => r.name).join(' and ')}.`);
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startSite(m, id, Date.now()));
+  }
+
+  /** BUILDING-LOOKS: a standing building's way to its looks, once it has had more than one. */
+  private looksButton(menu: OrnateMenu, id: SiteId): void {
+    const line = looksLine(this.meta, id);
+    if (!line) return;
+    const row = menuChoice(menuSection(menu.body, undefined, undefined, 2), { title: 'Looks', lines: [line], onPick: () => { menu.close(); this.castle.openLooks(id); } });
+    row.classList.add('clOpen');
+    row.dataset.looks = id;
   }
 
   private sparringYard(): HTMLElement {
@@ -1462,9 +1574,12 @@ export class Home {
         back.addEventListener('click', () => {
           if (back.dataset.sure !== '1') {
             back.dataset.sure = '1';
+            back.dataset.at = String(performance.now());
             back.textContent = 'Sure? Seat shut 7 days';
             return;
           }
+          // (FIX-FINGERS: a finger's bounce is no answer)
+          if (!answersSure(Number(back.dataset.at), tapAt())) return;
           if (recall(m, c, Date.now())) {
             saveMeta(m);
             this.refresh();
@@ -1472,7 +1587,7 @@ export class Home {
           }
         });
         row.append(words, back);
-      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Hall to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
+      } else row.append(el('small', '', shut ? `The ${c} seat is empty for a while yet (recalled).` : level > 0 ? `Retire ${c === 'arcane' ? 'an' : 'a'} ${c} hero of level 60 or more (from the hero's sheet).` : `Build the Mentors’ Lodge to seat ${c === 'arcane' ? 'an' : 'a'} ${c} mentor.`));
       wrap.append(row);
     }
     return wrap;
@@ -1530,7 +1645,7 @@ export class Home {
     });
     if (primary) {
       primary.replaceChildren(words);
-      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${cost} crowns, ${clockText(ms)}`);
+      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${count(cost, 'crown')}, ${clockText(ms)}`);
     }
     if (on === 'elsewhere') {
       const w = this.meta.works!;
@@ -1594,6 +1709,8 @@ export class Home {
     if (go.to === 'party') return this.go(this.hooks.onParty);
     if (go.to === 'heroes' && go.hero) {
       this.show('heroes');
+      // (FIX-FIRST-HOUR: the Hall of Heroes not standing yet, its shut card is the answer: the hero's sheet used to open under it)
+      if (!featureOpen(this.meta, 'heroes')) return;
       return this.openSheet(go.hero, go.tab);
     }
     this.show(go.to === 'chests' ? 'battle' : go.to);
@@ -1761,7 +1878,6 @@ export class Home {
     $('hmSub').hidden = true;
     // (CLOSE-SCREENS: the armies, codex or achievements page left is emptied (a codex entry's sheet with it))
     $('hmSubBody').replaceChildren();
-    $('hmSub').querySelector('.cxOverlay')?.remove();
     this.hooks.onScene?.();
   }
 }

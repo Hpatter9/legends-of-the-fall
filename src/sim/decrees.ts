@@ -12,7 +12,7 @@
 
 import { defOf, type Battle, type Unit } from './battle';
 import { burnFor, chillFor, cleanse, curseFor, freezeFor, poisonFor, shockFor, unfear } from './ailments';
-import { CHAIN_POWER, DECREE_FULL, HEX_MS, HEX_MULT, HASTE_MS, KING, kingStrike, LANCE_POWER, METEOR_POWER, SLOW_MS, type SpellId } from './spells';
+import { CHAIN_POWER, DECREE_FULL, HEX_MS, HEX_MULT, HASTE_MS, KING, kingStrike, LANCE_POWER, layShield, METEOR_POWER, SLOW_MS, type SpellId } from './spells';
 import { crownsDecree } from './keptFight';
 
 export type DecreeId = 'standFast' | 'redSky' | 'longWinter' | 'tempest' | 'rosePrice' | 'stopClock' | 'highNoon' | 'gildedToll';
@@ -35,7 +35,7 @@ export const DECREES: Record<DecreeId, Decree> = {
   tempest: d('tempest', 'The Tempest', 'Lightning strikes every foe and leaves it shocked', 'chain', 'foes'),
   rosePrice: d('rosePrice', "The Rose's Price", 'Every foe is poisoned three times over and hexed: it strikes 30% weaker for 8s', 'poison', 'foes'),
   stopClock: d('stopClock', 'Stop the Clock', 'Every foe stands frozen for 3s while every hero is hasted', 'haste', 'foes'),
-  highNoon: d('highNoon', 'High Noon', 'Every hero regains 30% of its health, and a beam of sun burns every foe', 'heal', 'heroes'),
+  highNoon: d('highNoon', 'High Noon', 'Every hero regains 30% of its health, and a beam of sun strikes every foe', 'heal', 'heroes'),
   gildedToll: d('gildedToll', 'The Gilded Toll', 'Every fallen hero rises with 40% of its health, and every hero regains 15%', 'resurrect', 'heroes'),
 };
 
@@ -83,7 +83,7 @@ export function castDecree(b: Battle): boolean {
   switch (dc.id) {
     case 'standFast':
       for (const x of heroes(b)) {
-        x.shield = { hp: Math.round(x.maxHp * STAND_FAST_SHARE), until: b.t + STAND_FAST_MS };
+        layShield(b, x, { hp: Math.round(x.maxHp * STAND_FAST_SHARE), until: b.t + STAND_FAST_MS });
         unfear(x);
         fx(x);
       }

@@ -605,8 +605,11 @@ test('the deep rows use only the effects the fight knows, and every hero is fitt
       for (const id of n.abilities ?? []) assert.ok(TALENT_ABILITIES[id], `${n.id} ${id}`);
       assert.ok(n.text.length > 10 && !/\b(he|she|his|her|him)\b/i.test(n.text), `${n.id} words: ${n.text}`);
     }
-    // (the first deep row speaks of the hero's own skill and ultimate)
-    assert.ok(deep.some((n) => n.text.includes(kit.skill) || n.text.includes('kill frenzy')), `${kind} skill row`);
+    // (the first deep row speaks of the hero's own skill and ultimate; FIX-WORDS: a cast's heal, shield or haste goes off on skill 2 and
+    // the ultimate alone (`began`), so that row says so rather than naming skill 1)
+    const first = deep[0];
+    const onCast = ['castHeal', 'castShield', 'castHaste'].some((k) => first.tal?.[k]);
+    assert.ok(onCast ? /skill 2 (and|or) the ultimate/i.test(first.text) : first.text.includes(kit.skill) || first.text.includes('kill frenzy'), `${kind} skill row: ${first.text}`);
     assert.ok(deep.some((n) => n.text.includes(kit.ult)), `${kind} ultimate row`);
   }
 });

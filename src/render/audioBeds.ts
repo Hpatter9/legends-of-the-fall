@@ -67,9 +67,18 @@ export class AmbientBeds extends AudioProcessor {
     this.sync();
   }
 
+  /** FIX-SOUND: whether the beds sound at all (their volume is the Music slider's): at 0 no bed is made, where its dozen oscillators and
+   *  noises used to run on unheard. */
+  private enabled = true;
+  setEnabled(on: boolean): void {
+    if (on === this.enabled) return;
+    this.enabled = on;
+    this.sync();
+  }
+
   /** Crossfades to the bed wanted now. */
   private sync(): void {
-    const id = this.scene ? bedOf(this.scene, this.land) : null;
+    const id = this.scene && this.enabled ? bedOf(this.scene, this.land) : null;
     if (id === (this.current?.id ?? null)) return;
     // (a bed still fading from the last change goes at once, so no more than two ever sound together)
     if (this.leaving) this.release(this.leaving, 0.02, 80);
@@ -80,6 +89,10 @@ export class AmbientBeds extends AudioProcessor {
     }
     this.current = id ? this.make(BEDS[id]) : null;
     if (id && !this.timer) this.timer = setInterval(() => this.tick(), TICK_MS);
+    else if (!id && this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
   }
 
   /** Fades a bed to nothing with time constant `tc`, then stops and disconnects it `ms` later. */

@@ -89,6 +89,9 @@ export function ornateMenu(o: MenuOptions): OrnateMenu {
   root.addEventListener('omclose', close);
   document.addEventListener('keydown', onKey);
   document.body.append(root);
+  // (FIX-EYES: a screen reader goes to the card as it opens, by its name, not left on the page behind it; nothing is scrolled or lit)
+  card.tabIndex = -1;
+  card.focus?.({ preventScroll: true });
   return { root, card, body, foot, close };
 }
 

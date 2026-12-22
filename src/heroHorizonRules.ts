@@ -98,7 +98,7 @@ export function horizonWords(m: Meta, kind: string): HorizonWords {
 }
 
 /** The few words a secret's card leads with: a tale's hero or an old legend. */
-export const secretKind = (kind: string): string => (isMythic(kind) ? 'An old legend' : 'A tavern tale');
+export const secretKind = (kind: string): string => (isMythic(kind) ? 'An old legend' : 'A tale untold');
 
 /* ------------------------------------------------------------ the arrival, played once */
 
@@ -187,4 +187,20 @@ export function flicker(t: number, kind: string): number {
 export function circling(t: number, kind: string): { dx: number; dy: number; right: boolean } {
   const a = t / 1400 + kindHash(kind, 2) * 6.283;
   return { dx: Math.cos(a), dy: Math.sin(a) * 0.35, right: Math.sin(a) < 0 };
+}
+
+/* ------------------------------------------------------------ stage 4's paintings (which the page asks for) */
+
+/** RAVENS stage 4's paintings the Heroes page draws from, by the part each plays, wired in by file name before they exist
+ *  (docs/design/ravens.md): a raven sheet is a strip of square frames, side by side. */
+export const RAVEN_ART = { perch: 'raven-perch', fly: 'raven-fly', letter: 'letter-sealed', fire: 'campfire-far' } as const;
+export type RavenPart = keyof typeof RAVEN_ART;
+
+/** FIX-FIRST-HOUR: the paintings to fetch, of those the build found (`have`: names in `src/art/ravens/`, `__RAVEN_ART__`): each part's
+ *  served path, and none for a painting not in yet (its stand-in stays). Asking for a file that is not there cost every start four failed
+ *  requests, and offline four that could only hang or fail. */
+export function ravenArtToLoad(have: readonly string[]): Partial<Record<RavenPart, string>> {
+  const out: Partial<Record<RavenPart, string>> = {};
+  for (const part of Object.keys(RAVEN_ART) as RavenPart[]) if (have.includes(RAVEN_ART[part])) out[part] = `ravens/${RAVEN_ART[part]}.webp`;
+  return out;
 }

@@ -64,7 +64,14 @@ await page.waitForSelector('#titleBeat .omPrimary, #kingPick .kpKing', { timeout
 if (await page.$('#titleBeat')) {
   await shot('title card', await page.evaluate(() => document.querySelector('#titleBeat')?.innerText ?? ''));
   await p.tap(...(await mid('#titleBeat .omPrimary')));
-  await page.waitForFunction(() => !!document.querySelector('#kingPick .kpKing'), null, { timeout: 30000 });
+  // (FIX-FIRST-HOUR: the intro film plays after Begin, once a save; FILM=watch sits through it, else its Skip is tapped)
+  await page.waitForSelector('#filmHost .efSkip, #kingPick .kpKing', { timeout: 30000 });
+  if (await page.$('#filmHost .efSkip')) {
+    await p.wait(1500);
+    await shot('the intro film', '');
+    if (process.env.FILM !== 'watch') await p.tap(...(await mid('#filmHost .efSkip')));
+  }
+  await page.waitForFunction(() => !!document.querySelector('#kingPick .kpKing'), null, { timeout: 90000 });
   await p.wait(800);
 }
 await shot('first screen: choose your king', await page.evaluate(() => document.querySelector('#kingPick')?.innerText ?? ''));
@@ -100,7 +107,9 @@ let picked = false;
 let adds = 0;
 const claims = {};
 const gates = {};
+const pans = {};
 let lastMetric = '';
+let looks = 0;
 const metrics = [];
 // (FIRST-HOUR-3: a call to a building tried again on later visits, up to three times each)
 while (Date.now() - t0 < LIMIT) {
@@ -121,7 +130,7 @@ while (Date.now() - t0 < LIMIT) {
       return { kind: 'coach', title: card.querySelector('.omTitle')?.textContent ?? '', words: txt(card), next: nx ? mid(nx) : null, from: ring ? [ring.left + ring.width / 2, ring.top + ring.height / 2] : null, to: Number.isFinite(dx) ? [hx + dx, hy + dy] : null, phase, status, homeOpen };
     }
     // (any standard card over the page: its title, its words, a choice to make, its buttons)
-    const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+    const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
     const veil = veils.at(-1);
     if (veil) {
       const title = veil.querySelector('.omTitle')?.textContent?.trim() ?? veil.id;
@@ -170,6 +179,8 @@ while (Date.now() - t0 < LIMIT) {
     return { kind: 'play', phase, status, fight: btn('fight'), hire: vis(hire) && !hire.disabled && gold >= cost ? mid(hire) : null, auto: btn('auto'), speed: btn('speed'), speedOn: document.getElementById('speed')?.dataset.speed, ready, spell, nodes, decree, bench, fanOpen: document.getElementById('spellFan')?.classList.contains('open') };
   });
 
+  // (FIX-FIRST-HOUR: NOW=1 keeps a picture of the screen as it is, _now.jpg, and a line of what the walk sees, every twentieth look)
+  if (process.env.NOW && ++looks % 20 === 0) { await page.screenshot({ path: `${OUT}/_now.jpg`, type: 'jpeg', quality: 60 }); console.log(`  now ${clock()}: ${s.kind} ${s.phase ?? ''} ${s.status ?? ''} ${s.title ?? ''}`); }
   if (s.kind === 'coach') {
     await once(`coach:${s.title}`, `coach: ${s.title}`, s.words);
     // (the spell's mark, as its line says: the spell button, then a spell, then a tile)
@@ -238,8 +249,11 @@ while (Date.now() - t0 < LIMIT) {
       const gate = [...document.querySelectorAll('#home .hmGateCall')].find(vis);
       const map = [...document.querySelectorAll('.kmWrap')].find(vis);
       let camp = null;
-      if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); const glow = table.table.states?.indexOf('next') ?? -1; for (const i of [...(glow >= 0 ? [glow] : []), ...Array.from({ length: 12 }, (_, k) => k)]) { if (!r || camp) break; const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
-      return { gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
+      // (SECOND-HOUR: the glowing camp off the screen: the table is dragged to it, as a player looking for the glow does)
+      let pan = null;
+      if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); const glow = table.table.states?.indexOf('next') ?? -1; const g = r && glow >= 0 ? table.table.campOnScreen(glow) : null; if (g && !(g[0] > 30 && g[0] < r.width - 30 && g[1] > 120 && g[1] < r.height - 120)) { const lim = (v, m) => Math.max(-m, Math.min(m, v)); pan = [r.left + r.width / 2, r.top + r.height / 2, lim(r.width / 2 - g[0], 130), lim(r.height / 2 - g[1], 220)]; } for (const i of [...(glow >= 0 ? [glow] : []), ...Array.from({ length: 12 }, (_, k) => k)]) { if (!r || camp) break; const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
+      const dailyGlow = [...document.querySelectorAll('#hmDaily.cpNext')].find(vis);
+      return { pan, daily: dailyGlow ? mid(dailyGlow) : null, gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);
     if (homeVisits % 5 === 1) console.log(`  camp: ${JSON.stringify({ claim: look.claim?.[1], march: !!look.march, prep: !!look.prep, camp: !!look.camp, choose: !!look.choose, back: !!look.back, summon: !!look.summon, tabs: s.tabs.map((t) => t.name + (t.on ? '*' : '')).join('|') })}`);
@@ -258,6 +272,8 @@ while (Date.now() - t0 < LIMIT) {
       continue;
     }
     if (runs > RUNS) break;
+    // (FIRST-WIN: the Daily's plaque glowing is where the camp points: followed)
+    if (look.daily && !look.council && !look.prep && !s.sub && s.tabs.some((t) => t.on && t.name.startsWith('Battle'))) { await once(`daily:${runs}`, 'camp: the Daily glows', look.words); await p.tap(...look.daily); await p.wait(2500); continue; }
     if (look.council) await once(`council:${runs}`, 'the war council', look.words);
     if (look.council && !look.march && look.autoPick && !picked) { picked = true; await p.tap(...look.autoPick); await p.wait(1500); await shot('war council: auto-pick', ''); continue; }
     if (look.council && !look.march && picked && look.offTile && (adds++ < 3)) { await p.tap(...look.offTile); await p.wait(1200); await once(`added:${runs}`, 'war council: a fourth hero added by hand', ''); continue; }
@@ -272,6 +288,7 @@ while (Date.now() - t0 < LIMIT) {
       continue;
     }
     if (look.prep) { await once(`army:${runs}`, 'the army page', ''); await p.tap(...look.prep); await p.wait(2500); continue; }
+    if (look.pan && !look.council && !look.prep && (pans[runs] = (pans[runs] ?? 0) + 1) <= 8) { await drag(look.pan[0], look.pan[1], look.pan[0] + look.pan[2], look.pan[1] + look.pan[3]); await p.wait(900); continue; }
     if (look.camp) { await once(`table:${runs}`, 'the war table', ''); await p.tap(...look.camp); await p.wait(2500); continue; }
     if (look.back && homeVisits % 3 === 0) { await p.tap(...look.back); await p.wait(1500); continue; }
     const battle = s.tabs.find((t) => t.name.startsWith('Battle'));

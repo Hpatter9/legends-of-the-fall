@@ -32,7 +32,16 @@
 // (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `daily` alone: the armies'
 // strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
 // No other scenario moved.)
+// (FIX-LATE-GAME, the owner's yes, docs/notes/fix-late-game.md, re-recorded from the tests' own output the three scenarios with a demon in them left out over
+// ground nobody stands on: it flies back in (`walksOf`), where it stood still to the end of the fight. Every other scenario keeps its hash.)
+// (VOICE, the owner's ask for graver words, docs/design/voice.md, re-recorded `army` and `daily`: the bosses' cries at their second forms are in
+// the fight's log, and their words changed (`bossPhases.ts`); with the old words put back, both keep their old hashes, so no fight moved)
+import { ARCANA_SHARE } from '../src/sim/abilities';
+import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';
+// (FIX-RULES, docs/notes/fix-rules.md, re-recorded from the tests' own output every scenario with the Gorgon, the Falconer or the Shambler in it:
+// the Gorgon's base health went from 205 to 226, the Falconer's from 174 to 168 and the Shambler's ultimate fills at 0.97 for 1.04, to keep
+// the roster within its band once the Yokai's slip and a weakening's end were put right. Every scenario passed before those three numbers moved.)
 import assert from 'node:assert/strict';
 import { scenarioHashes } from '../tools/status-fx/logs';
 import { AILMENT_SWITCH } from '../src/sim/ailments';
@@ -47,6 +56,7 @@ import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
+import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
 import { RUN_EVENTS } from '../src/sim/events';
 
@@ -69,6 +79,16 @@ ARMY_WEAKNESS.on = false;
 // (RUNE-FLOOR: nor did a wave drop a rune at least and a boss two, `runGear.ts`: off here, as the greedy player wears what it finds, so more
 //  runes make its later waves other fights (`army`, `daily`, `tower` and `calamity` move with it on). The floor is held by `rune-floor`.)
 RUNE_FLOOR.on = false;
+// (FIX-PAID 2: nor was every quickening of a hero's step counted whole, `MOVE_EVEN` in `battle.ts`: off here, so a hasted or fleet-footed
+//  hero steps on the tick as it did and every fight plays as recorded. The rule is held by its own test, `fix-paid-moves`.)
+MOVE_EVEN.on = false;
+// (FIX-PAID 2: nor were a rune's and a Boon's faster blows counted whole (`BLOW_EVEN`), nor was an Arcana rune's skill power a true share of
+//  the skill (`ARCANA_SHARE`; the greedy player of `daily` wears one): off here. Both are held by their own test, `fix-paid-relics-2`.)
+BLOW_EVEN.on = false;
+ARCANA_SHARE.on = false;
+// (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
+// recorded; the rule has its own tests in `foes-tire.test.ts`.)
+FOES_TIRE.on = false;
 
 // (MERGE-TWO, the owner's change to merging, re-recorded the three scenarios that hire and merge: `army`, `daily` and `tower` (two of a kind merge,
 // by the greedy player's Auto merge, and the spire's foes grow faster); every other scenario's hash is the one recorded on main)
@@ -150,6 +170,9 @@ RUNE_FLOOR.on = false;
 // (CALAMITY-GONE, the Calamity removed from the game: its scenario, `calamity`, and the old spire's, `tower`, which ran on the Calamity's
 // map engine, went with it; every other scenario keeps its hash. The `armyFoes` band still meets the Calamity's fifth boss, laid back for that
 // scenario alone, `tools/status-fx/recordedFoes.ts`. The notes above name the two scenarios as they were.)
+// (TRUE-SPEED, the owner's yes, docs/notes/fix-paid-moves.md, re-recorded field1, field30, armyFoes, spells, lands, daily:
+// speed bonuses give their full amount now, which moved none of these, but with it the Fire Wizard's base attack went from 33 to 35 and the
+// Tyrant's base health from 262 to 248, and these are the scenarios that field one or the other; bosses and army kept their hashes)
 test('with the new ailments off, every mode plays as it did before the ailment model', () => {
   const was = AILMENT_SWITCH.on;
   const infernal = ARMIES.find((a) => a.id === 'infernal') as unknown as { start: number };

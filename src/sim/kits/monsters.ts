@@ -286,20 +286,20 @@ export function monsterKits(KITS: Record<string, Kit>, extra: (me: Unit) => numb
   };
   const k = (kind: string) => KITS[kind];
   set('kitsune', re(k('kitsune').skill, 'Charm Monster', k('kitsune').skill.text),
-    re(k('kitsune').ultimate!, 'Mass Polymorph', 'The three strongest foes in sight become little foxes for 4s: a fifth of their attack, no casts, slowed (a boss keeps its shape, and is weakened and silenced for half the time)', massPolymorph));
+    re(k('kitsune').ultimate!, 'Mass Polymorph', 'The three strongest foes in sight become little foxes for 5.6s: a fifth of their attack, no casts, slowed (a boss keeps its shape, and is weakened and silenced for half the time)', massPolymorph));
   set('karasu', re(k('karasu').skill, 'Swoop', 'Drops behind a shooter (else the weakest foe) within 6 and strikes it for double', swoop),
-    re(k('karasu').ultimate!, 'Cloud of Daggers', 'A whirling cloud of razor feathers hangs on the thickest knot of foes for 4s: a foe in it is hurt each second and bleeds', cloudOfDaggers));
+    re(k('karasu').ultimate!, 'Cloud of Daggers', 'A whirling cloud of razor feathers hangs on the thickest knot of foes for 9s: a foe in it is hurt each second and bleeds', cloudOfDaggers));
   set('yamabushi', re(k('yamabushi').skill, 'Gust of Wind', 'The foes within 2 tiles are hurt and shoved 2 tiles back; a fall or a slam hurts more', gustOfWind),
     re(k('yamabushi').ultimate!, 'Tempest', 'A great gale: every foe within 4 tiles is hurt hard, stunned for 1.5s and launched 2 tiles', tempest));
   set('werewolf', re(k('werewolf').skill, 'Pounce', 'Leaps up to 4 tiles onto the weakest foe and bites it for double, healing him half of what it deals', pounce(k('werewolf').skill.cast)),
-    re(k('werewolf').ultimate!, 'Full Moon', 'Both his forms at once for 7s, a quarter of his health back, and a howl: the foes within 3 tiles are frightened', howl(k('werewolf').ultimate!.cast)));
+    re(k('werewolf').ultimate!, 'Full Moon', 'Both his forms at once for 14.2s (it carries into the next wave), 22% of his health back, and a howl: the foes within 3 tiles are frightened for 1.5s', howl(k('werewolf').ultimate!.cast)));
   set('minotaur', re(k('minotaur').skill, 'Gore Charge', 'Charges up to 4 tiles in a line at a foe, gores it for double and launches it 2 tiles; it is stunned for 1.5s', goreCharge),
     re(k('minotaur').ultimate!, 'Stampede', 'Up to three charges in a row, each at the weakest foe in line; each foe struck is launched 2 tiles and stunned', (b, me, out) => stampede(b, me, out, extra(me))));
   set('gorgon', undefined, re(k('gorgon').ultimate!, 'Gaze of Medusa', k('gorgon').ultimate!.text));
   set('shambler', re(k('shambler').skill, 'Contagion', 'A cloud of rot hangs round him for 6s: the foes within 2 tiles are hurt and cursed each second, and he drinks half of it', contagion),
-    re(k('shambler').ultimate!, 'Plague Tide', 'He sinks into the grave-earth and bursts out in the thickest crowd within 6 tiles, launching the foe there; the wave of rot leaves every foe within 5 cursed for 7s, and he drinks from them', plagueTide));
+    re(k('shambler').ultimate!, 'Plague Tide', 'He sinks into the grave-earth and bursts out in the thickest crowd within 6 tiles, launching the foe there; the wave of rot leaves every foe within 5 cursed for 6s, and he drinks from them', plagueTide));
   set('mummy', re(k('mummy').skill, 'Hold Person', 'Bandages lash every foe within 2 tiles and slow it for 3s; the hardest-hitting of them is held still for 1.5s', holdPerson(k('mummy').skill.cast)),
-    re(k('mummy').ultimate!, 'Curse of the Pharaoh', 'A sand-wind drags every foe within 5 tiles a tile towards him; each is cursed and slowed for 6s, he is shielded, and the two strongest are his puppets for 2s', dragIn(5, k('mummy').ultimate!.cast)));
+    re(k('mummy').ultimate!, 'Curse of the Pharaoh', 'A sand-wind drags every foe within 5 tiles a tile towards him; each is cursed and slowed for 3.9s, he is shielded, and the two strongest are his puppets for 1.3s', dragIn(5, k('mummy').ultimate!.cast)));
   set('kraken', re(k('kraken').skill, 'Grasping Tentacles', 'Tentacles drag every foe within 4 tiles a tile closer, hurt and slowed for 2s; the farthest shooter among them is dragged all the way to him', graspingTentacles(k('kraken').skill.cast)),
     re(k('kraken').ultimate!, 'Maelstrom', 'A whirlpool drags every foe within 6 tiles up to 2 tiles towards him, hurts and slows it', dragIn(6, k('kraken').ultimate!.cast)));
 }

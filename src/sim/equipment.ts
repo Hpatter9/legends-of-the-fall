@@ -73,14 +73,19 @@ export interface EquipStats {
   skillLv?: number[];
   /** Ability score points from the talents' stat nodes (STATS batch 2; `statPower.ts` reads them). */
   scores?: Partial<Scores>;
+  /** FIX-PAID: how much of `atkSpeed` (after its cap) the hero's worn runes gave, so the fight can count a rune's faster blows evenly
+   *  (`BLOW_EVEN` in `battle.ts`). Unset with no rune that quickens blows. */
+  runeQuick?: number;
 }
-export type StatKey = Exclude<keyof EquipStats, 'abilities' | 'tal' | 'book' | 'skillLv' | 'scores'>;
+export type StatKey = Exclude<keyof EquipStats, 'abilities' | 'tal' | 'book' | 'skillLv' | 'scores' | 'runeQuick'>;
 export const STAT_KEYS: readonly StatKey[] = ['atk', 'hp', 'def', 'atkSpeed', 'moveSpeed', 'crit', 'range', 'dodge', 'charge', 'regen', 'resist', 'jump'];
 export const emptyStats = (): EquipStats => ({ hp: 0, atk: 0, def: 0, atkSpeed: 0, moveSpeed: 0, crit: 0, range: 0, dodge: 0, charge: 0, regen: 0, resist: 0, jump: 0, abilities: [] });
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const secs = (w: number) => `${Math.round(w * 10) / 10}s`;
 const num = (v: number) => String(Math.round(v * 10) / 10);
+/** "3rd", "4th", "22nd": a count as its place in a row. */
+export const nth = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 
 /** What an ability does, in plain words, at strength `s`. */
 export function describeAbility(a: Ability, s = 1): string {
@@ -89,10 +94,10 @@ export function describeAbility(a: Ability, s = 1): string {
   const p = Math.min(0.9, (a.p ?? 1) * s);
   const when: Record<string, string> = {
     hit: a.p ? `${pct(p)} of blows` : 'Each blow',
-    nth: `Every ${a.n}th blow`,
+    nth: `Every ${nth(a.n ?? 1)} blow`,
     crit: 'On a crit',
     kill: 'On a kill',
-    struck: a.n ? `Every ${a.n}th blow taken` : a.p ? `${pct(p)} of blows taken` : 'When struck',
+    struck: a.n ? `Every ${nth(a.n)} blow taken` : a.p ? `${pct(p)} of blows taken` : 'When struck',
     start: 'At the start',
     tick: a.n && a.n > 1 ? `Every ${a.n} seconds` : 'Every second',
     low: 'Once, below 35% hp',

@@ -113,8 +113,9 @@ export const PERK = {
   /** The files either side of the thickest one the broadside rakes too. */
   BROADSIDE_WIDE: 1,
   // Vampire
-  THIRST: 0.08,
-  THRALLS: 2,
+  // (cut together, the whole ladder being worth too much, docs/notes/trait-perks.md: 8% and two thralls before, and the Swarm mended 15%)
+  THIRST: 0.04,
+  THRALLS: 1,
   THRALL_HP: 0.25,
   THRALL_ATK: 0.4,
   // Guardian
@@ -1040,7 +1041,7 @@ export function perkDeath(b: Battle, by: Unit, to: Unit, credit: boolean, out: B
         }
       }
     }
-    // Vampire III: the first two slain rise as thralls
+    // Vampire III: the first slain rises as a thrall
     if (perkAt(b, 'vampire', 2) && s.thralls < PERK.THRALLS && !isBoss(to.def) && !to.nem && !b.duel && !UNITS[to.def].summon && (to.size ?? 1) <= 1) {
       s.thralls++;
       const t = raise(b, 'thrall', { u: to.u, v: to.v }, to.maxHp * PERK.THRALL_HP, atkOf(to) * PERK.THRALL_ATK, 'thrall');
@@ -1165,6 +1166,8 @@ export function perkSpeed(b: Battle, x: Unit): number {
 /** Whether a fighter crosses this ground (or a field snare, `'snare'`) without its slowing or hold: Frontier I, and the Pirates on water. */
 export function perkFoot(b: Battle, me: Unit, ground: string): boolean {
   if (me.side !== 'hero' || !b.perk) return false;
+  // (FIX-RULES: ice is a quicker step, not a slowing: Frontier I took the quick step away with the slowings)
+  if (ground === 'ice') return false;
   if (perkAt(b, 'frontier', 0)) return true;
   // (Pirate II: the whole party walks the water the tide brings)
   return perkAt(b, 'pirate', 1) && (ground === 'water' || ground === 'deep');

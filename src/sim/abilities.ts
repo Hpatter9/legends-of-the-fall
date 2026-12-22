@@ -6,6 +6,7 @@ import { mythicKits } from './mythicCombat';
 //
 // Randomness comes from the battle's own side stream (`b.skillRng`), so the fight's main stream is left alone.
 
+import { tiredHeal } from './foesTire';
 import { perkCast, perkUlt } from './traitPerks';
 import { FEEL } from './feel';
 import { sightClear, standable, tileAt, type At } from './board';
@@ -17,7 +18,7 @@ import { fxBlow, fxStruck, fxTick, hidden } from './equipFx';
 import { heroUltimates } from './ultimates';
 import { comingKits, joinedKits } from './kits/coming';
 import { traitsOf } from './traits';
-import { triggerDuoComboOnUlt } from './duoCombos';
+import { duoCrit, triggerDuoComboOnUlt } from './duoCombos';
 import { addRes, castHero, CHARGE_TO_POOL, heroKitOf, poolOf, poolOnDealt, poolOnTaken, resMax, tickPool, ultOnDamage } from './heroKits';
 import { kitStrike, kitTick } from './kits/effects';
 import { raiseAura } from './toolkit/auras';
@@ -384,7 +385,7 @@ const sorted = (fs: Unit[]) => fs.sort((x, y) => x.hp - y.hp || x.id - y.id);
 export function mendUnit(u: Unit, amount: number, out: BattleEvent[], by: Unit = u): void {
   // (poison cuts healing, a curse turns it to harm: STATUS-FX)
   amount = healThrough(u, amount, out);
-  const n = Math.min(Math.round(amount * (u.healMult ?? 1)), u.maxHp - u.hp);
+  const n = Math.min(Math.round(amount * (u.healMult ?? 1) * tiredHeal(u)), u.maxHp - u.hp);
   if (n <= 0 || !u.alive) return;
   u.hp += n;
   by.healed = (by.healed ?? 0) + n;
@@ -827,7 +828,7 @@ function burstAround(b: Battle, me: Unit, out: BattleEvent[], reach: number, mul
 }
 
 
-/** Wanderer, Healing Mist (RPG-SPELLS batch 2; it was Sanctuary): a healing mist hangs round him for 5s (an aura, `toolkit/auras.ts`). The
+/** Wanderer, Healing Mist (RPG-SPELLS batch 2; it was Sanctuary): a healing mist hangs round her for 5s (an aura, `toolkit/auras.ts`). The
  *  friends within 2 of him are guarded (half damage) for 2s at once, and heal each second while they stand in it. Only when some friend is hurt. */
 const MIST_MS = 5000;
 const MIST_REACH = 2;
@@ -862,13 +863,15 @@ const callTreant = (b: Battle, me: Unit) => callSummon(b, me, 'treant', tal(me, 
 const callWolves = (b: Battle, me: Unit) => {
   if (!callSummon(b, me, 'wolf', 1 + tal(me, 'extra'))) return false;
   // (Summon Beast at Level 5: a dire wolf answers beside the wolf, one at a time, `skillLevels.ts`)
-  if (tal(me, 'dire')) callSummon(b, me, 'direWolf', 0);
+  // (FIX-PAID 2: `dire` is the dire wolf's own strength, 1 unless the hero's Level 5 has its own measure, `LV5_OWN`)
+  const dire = tal(me, 'dire');
+  if (dire) callSummon(b, me, 'direWolf', 0, TIMER.beast, dire);
   return true;
 };
 /** A fighter of `kind` rises on the free tile beside the caster that is nearest the nearest foe, unless more than `more` of its kind stand already.
  *  A hero's summon lasts `ms` of fighting time (SUMMON-TIMERS, `carry.ts`: a minute, half that from an ultimate) and carries into the next
  *  wave; with the summons at their cap, a call renews the one of the caster's nearest its end once it has a quarter of its time left. */
-function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number = TIMER.beast): boolean {
+function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number = TIMER.beast, share = 1): boolean {
   const time = me.side === 'hero' ? durOf(me, ms) : 0;
   if (b.units.filter((x) => x.alive && x.side === me.side && x.def === kind).length > more) {
     const old = time ? renewable(b, me, [kind]) : undefined;
@@ -890,7 +893,7 @@ function callSummon(b: Battle, me: Unit, kind: string, more: number, ms: number 
   if (!spots.length) return false;
   spots.sort((x, y) => apart(x, near) - apart(y, near) || apart(me, x) - apart(me, y) || x.v - y.v || x.u - y.u);
   const to = spots[0];
-  const t = addUnit(b, kind, to.u, to.v, { atk: me.power ?? 1, hp: me.maxHp / defOf(me).hp, grade: me.grade });
+  const t = addUnit(b, kind, to.u, to.v, { atk: (me.power ?? 1) * share, hp: (me.maxHp / defOf(me).hp) * share, grade: me.grade });
   t.owner = me.id;
   t.facing = wayTo(t, near);
   if (time) timeSummon(b, t, time);
@@ -1396,7 +1399,7 @@ export const KITS: Record<string, Kit> = {
   },
   wizard: {
     skill: { name: 'Fireball', key: 'Meteor', text: 'A ball of fire flies to the thickest 3x3 and bursts, leaving it burning', need: CHARGE_MAX, dealt: 9, taken: 4, perSec: 2, castMs: 800, anim: 'attack', cast: meteor },
-    passive: { name: 'Cinders', text: 'Its blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
+    passive: { name: 'Cinders', text: 'His blows set the foe alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
   },
   ninjaMonk: {
     skill: { name: 'Flurry of Blows', key: 'Thousand Fists', text: 'Three quick strikes on one foe, who is stunned for 1.5s', need: CHARGE_MAX, dealt: 8, taken: 3, perSec: 2, castMs: 700, anim: 'attack2', cast: flurry },
@@ -1411,7 +1414,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Static', text: '25% of blows arc to a second foe nearby', arc: 0.25 },
   },
   wanderer: {
-    skill: { name: 'Healing Mist', key: 'Sanctuary', text: 'A healing mist hangs round him for 5s: friends within 2 are guarded for 2s at once and heal each second (when some are hurt)', need: CHARGE_MAX, dealt: 5, taken: 5, perSec: 3, castMs: 700, anim: 'attack', cast: healingMist },
+    skill: { name: 'Healing Mist', key: 'Sanctuary', text: 'A healing mist hangs round her for 5s: friends within 2 are guarded for 2s at once and heal each second (when some are hurt)', need: CHARGE_MAX, dealt: 5, taken: 5, perSec: 3, castMs: 700, anim: 'attack', cast: healingMist },
     passive: { name: 'Mending Light', text: 'Every 2.5s heals the most hurt ally', mend: { every: 2500, share: 1.2 } },
   },
   kitsune: {
@@ -1430,7 +1433,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Mountain Breath', text: 'Heals 2% of his health each second', regen: 0.02 },
   },
   paladin: {
-    skill: { name: 'Divine Smite', key: 'Holy Challenge', text: 'A radiant blow on the foe before him (half as hard again on the undead and fiends); the foes within 3 must attack him for 3s, and the allies beside him are healed', need: CHARGE_MAX, dealt: 4, taken: 7, perSec: 2, castMs: 600, anim: 'attack', cast: divineSmite },
+    skill: { name: 'Divine Smite', key: 'Holy Challenge', text: 'A radiant blow on the foe before him (half as hard again on the undead and fiends); the foes within 3 must attack him for 3s, and the allies within 2 of him are healed', need: CHARGE_MAX, dealt: 4, taken: 7, perSec: 2, castMs: 600, anim: 'attack', cast: divineSmite },
     passive: { name: 'Blessed Bulwark', text: 'Blows from the front lose a fifth, and he heals for 60% of what he blocks', block: 0.2, blockHeal: 0.6 },
   },
   cleric: {
@@ -1454,7 +1457,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage his blows deal', leech: 0.2 },
   },
   illusionist: {
-    skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys that draw the foes nearby for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },
+    skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys; the foes nearby are drawn to them for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },
     // (STATS batch 4, the owner's answer: 25% to 35%, so that once robes showed she is back in the roster's band; it is Armour Class now)
     passive: { name: 'Sleight of Hand', text: 'Slips 35% of blows', dodge: 0.35 },
   },
@@ -1486,11 +1489,11 @@ export const KITS: Record<string, Kit> = {
   },
   wolfBard: {
     skill: { name: 'Vicious Mockery', key: 'Dirge', text: 'His mocking verse hurts every foe within 4 tiles a little, slows them for 4s and weakens them', need: CHARGE_MAX, dealt: 5, taken: 5, perSec: 3, castMs: 700, anim: 'attack2', cast: dirge },
-    passive: { name: 'Catchy Tune', text: 'Every 3.5s the ally with the least skill charge near him gains 16', tune: { every: 3500, charge: 16 } },
+    passive: { name: 'Catchy Tune', text: 'Every 3.5s the ally within 4 tiles with the emptiest pool gains 8 mana or 5 stamina', tune: { every: 3500, charge: 16 } },
   },
   beastmaster: {
-    skill: { name: 'Summon Beast', key: 'Call of the Wild', text: 'A wolf answers his call and fights for him for 60s of fighting, wave to wave (two at most stand at once)', need: CHARGE_MAX, dealt: 6, taken: 5, perSec: 2, castMs: 700, anim: 'attack2', cast: callWolves },
-    passive: { name: 'Whip Crack', text: 'His blows slow the foe for 1.5s', slow: 1500 },
+    skill: { name: 'Summon Beast', key: 'Call of the Wild', text: 'A wolf answers her call and fights for her for 60s of fighting, wave to wave (two at most stand at once)', need: CHARGE_MAX, dealt: 6, taken: 5, perSec: 2, castMs: 700, anim: 'attack2', cast: callWolves },
+    passive: { name: 'Whip Crack', text: 'Her blows slow the foe for 1.5s', slow: 1500 },
   },
   kraken: {
     skill: { name: 'Undertow', text: 'Every foe within 4 tiles is hurt, slowed for 2s and dragged a tile closer', need: CHARGE_MAX, dealt: 5, taken: 6, perSec: 2, castMs: 600, anim: 'attack2', cast: undertow },
@@ -1541,7 +1544,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Arcane Insight', text: 'His blows ignore 4 defence', pierce: 4 },
   },
   demonSwordsman: {
-    skill: { name: 'Cleave', key: 'Hellblade Sweep', text: 'Cuts every foe within 2 tiles, and he drinks a third of what it deals', need: CHARGE_MAX, dealt: 7, taken: 5, perSec: 2, castMs: 550, anim: 'attack2', cast: hellbladeSweep },
+    skill: { name: 'Cleave', key: 'Hellblade Sweep', text: 'Cuts every foe within 2 tiles, and he drinks a quarter of what it deals', need: CHARGE_MAX, dealt: 7, taken: 5, perSec: 2, castMs: 550, anim: 'attack2', cast: hellbladeSweep },
     ultimate: { name: 'Demon Form', text: 'For 15s he hits half as hard again (it carries into the next wave), and a fifth of his health comes back', need: CHARGE_MAX, dealt: 0, taken: 0, perSec: 0, castMs: 800, anim: 'attack2', cast: demonForm },
     passive: { name: 'Soul Pact', text: 'Heals for 8% of the damage his blows deal, and hits up to 25% harder as his health falls', leech: 0.08, rage: 0.25 },
   },
@@ -1568,7 +1571,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Hellborn', text: 'Its blows set the hero alight', ignite: { kind: 'burn', dmg: 3, every: 500, ms: 2000 } },
   },
   shamanKing: {
-    skill: { name: 'Spirit Ward', text: 'Its foes near it take half damage for 3s', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 3, castMs: 500, anim: 'attack', cast: holdTheLine },
+    skill: { name: 'Spirit Ward', text: 'Its friends within 2 tiles (and it) take half damage for 3s', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 3, castMs: 500, anim: 'attack', cast: holdTheLine },
     passive: { name: 'Spirit Mend', text: 'Every 2.5s heals the most hurt ally of its own', mend: { every: 2500, share: 1.2 } },
   },
   werewolf: {
@@ -1615,7 +1618,7 @@ KITS.minotaurChampion = { skill: KITS.minotaur.skill, passive: { name: 'Unyieldi
 
 // The Yokai Night Parade (`foes.ts`): fox spirits trick and curse, crows dive and possess, the tengu monk blows heroes about.
 // (the old Hex, as before the Warlock's became Eldritch Blast in RPG-SPELLS batch 6)
-KITS.yokaiWitch = { skill: { name: 'Hex', text: 'Curses the three toughest foes in reach: they burn for 5s and he drinks 60% of it', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: hex }, passive: { name: 'Black Curse', text: 'Heals for a sixth of the damage its blows deal', leech: 0.16 } };
+KITS.yokaiWitch = { skill: { name: 'Hex', text: 'Curses the three toughest heroes in reach: they burn for 5s and she drinks 60% of it', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: hex }, passive: { name: 'Black Curse', text: 'Heals for a sixth of the damage its blows deal', leech: 0.16 } };
 KITS.yokaiSeer = { skill: { ...KITS.kitsune.skill, name: 'Possession', text: 'The strongest hero nearby is possessed and fights its own side for 3.5s' }, passive: { name: 'Evil Eye', text: 'Blows deal 30% more to shooters', prey: 1.3 } };
 KITS.nineTails = {
   skill: { name: 'Foxfire', text: 'A fireball blasts a 3x3 of heroes and leaves it burning', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 3, castMs: 800, anim: 'attack', cast: meteor },
@@ -1771,12 +1774,24 @@ export function tryCast(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   return began(b, me, k.skill, out);
 }
 
+/** FIX-PAID: an Arcana rune's skill power as a true share of the skill (multiplied), so "+15%" is 15% for every hero. Off: it is added
+ *  to the skill's tune as a talent's `pow` is, which is 5% more for one hero and 357% for another: so for the fights recorded before it. */
+export const ARCANA_SHARE = { on: true };
+/** FIX-PAID 3: a talent's `pow` as a true share too (multiplied, as Arcana's is): "40% stronger" makes the skill 40% stronger, at every skill
+ *  level, for every hero, in place of a figure added to the skill's tune (800% on a light skill, 10% on a heavy one). On since
+ *  0.806.0, the owner's choice (what it moves: docs/notes/fix-paid-pow.md); off for the fights recorded before it. The talents' words follow it. */
+export const POW_SHARE = { on: true };
 /** Cast a skill with the caster's `pow` talent (and `more`, an ultimate's) lifting its attack while it runs: the blows, the volleys and meteors, the healing and what is called up all take it.
  *  `stat` is the skill's own ability's share over the hero's blows (STATS batch 2, `statShare` in `heroKits.ts`): it lifts the attack the skill
  *  carries, but not `castPower`, so what a skill lasts is not stretched by a score. */
 export function powered(b: Battle, me: Unit, s: Skill, more: number, out: BattleEvent[], stat = 1): boolean {
   const from = out.length;
-  const k = 1 + tal(me, 'pow') + more;
+  // (FIX-PAID: an Arcana rune's "+15% skill power" as 15% of the skill as it is cast, its tune and the talents' `pow` included
+  //  (`ARCANA_SHARE`); off, it is added to the tune with the talents' `pow`, summed in the order it always was)
+  const rune = me.eq?.tal?.runePow ?? 0;
+  const talent = me.eq?.tal?.pow ?? 0;
+  const added = (POW_SHARE.on ? 0 : talent) + (ARCANA_SHARE.on ? 0 : rune) + (me.castMods?.pow ?? 0);
+  const k = (1 + added + more) * (POW_SHARE.on ? 1 + talent : 1) * (ARCANA_SHARE.on ? 1 + rune : 1);
   let ok: boolean;
   // (what the skill lays is saved against the caster's DC, STATS batch 5)
   const outer = ailCtx.by;
@@ -1951,7 +1966,7 @@ export function critOf(b: Battle, me: Unit): { chance: number; mult: number } {
   const c = kitOf(me)?.passive.crit;
   // (KING-FIRST 11, Clear Sight: every blow a critical one while it lasts)
   const keen = me.pv?.keen !== undefined && me.pv.keen > b.t ? 1 : 0;
-  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0) + keen, mult: c?.mult ?? 1.5 };
+  return { chance: (c?.chance ?? 0) + (me.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (me.eq?.crit ?? 0) + keen + (me.kx ? duoCrit(b, me) : 0), mult: c?.mult ?? 1.5 };
 }
 
 /** A blow that missed its target (STATS batch 4; the old dodge's book-keeping): the striker's pool or charge still gains as from a blow
@@ -2149,7 +2164,7 @@ export function tickStatus(b: Battle, out: BattleEvent[]): void {
     for (const c of b.cabbages) {
       const walker = b.units.find((x) => x.alive && x.u === c.u && x.v === c.v);
       if (walker) {
-        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1)));
+        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1) * tiredHeal(walker)));
         walker.hp = Math.min(walker.maxHp, walker.hp + healAmt);
         out.push({ kind: 'heal', to: walker.id, amount: healAmt });
       } else {

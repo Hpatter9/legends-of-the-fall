@@ -4,6 +4,7 @@
 // counts; a replay is practice (it pays nothing and does not change the day's record). Pure rules: no Pixi, no DOM; the
 // date is passed in as yyyymmdd.
 
+import { MAX_AWAKEN } from './awakenRules';
 import { noteRest } from './hall';
 import { endHunt } from './hunt';
 import { endInformant } from './spare';
@@ -31,7 +32,7 @@ import { endOfRun, noteWar, turnLines } from './council';
 import type { NemesisTally } from './nemesisLog';
 import { noteCombos } from './combos';
 import { dailyTheme, themeGoalText, themePool } from './dailyThemes';
-import { noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
+import { logWave, noteQuests, offerAfterFight, questFightOf, type FightExtra } from './quests';
 import { noteBattleWon } from './questRun';
 import { payTrialShards } from './mythicEcho';
 import { noteChains } from './eidolonChains';
@@ -83,11 +84,27 @@ export function dailyRun(date: number, practice = false, scale = 1): Run {
  *  day's boss harder for a levelled save), then 0.15, and 0.17 again since MERGE-TWO (two to merge made a levelled squad stronger: 76% and 78% clears at
  *  levels 30 and 50, back to 70% and 75%; `docs/notes/merge-two.md`). */
 export const DAILY_ANSWER = { share: 0.75, ult: 0.17 };
+/**
+ * DAILY-LATE (docs/notes/daily-late.md), the owner's yes to `fix-late-game-proposals.md`: past level 60 a hero outgrew that answer, and from
+ * about four months in every daily was cleared. The day's foes grow with each of the day's five heroes past `FROM`, to 1 + `LEVEL` times as
+ * strong with all five at `TO`, and by up to `WAKE` of that again as they awaken. A five with no hero past `FROM` is answered as it was.
+ */
+export const DAILY_LATE = { FROM: 60, TO: 100, LEVEL: 1.45, WAKE: 0.27 };
+export function lateAnswer(m: Meta, five: readonly string[]): number {
+  let past = 0;
+  let wake = 0;
+  for (const k of five) {
+    const p = Math.min(1, Math.max(0, (levelOfKind(m, k) - DAILY_LATE.FROM) / (DAILY_LATE.TO - DAILY_LATE.FROM)));
+    past += p / five.length;
+    wake += (p * Math.min(MAX_AWAKEN, m.awakened?.[k] ?? 0)) / MAX_AWAKEN / five.length;
+  }
+  return (1 + DAILY_LATE.LEVEL * past) * (1 + DAILY_LATE.WAKE * wake);
+}
 export function dailyScale(m: Meta, date?: number): number {
   const five: readonly string[] = (date !== undefined ? dailyTheme(date)?.five : undefined) ?? HEROES;
   const ratio = five.reduce((n, k) => n + kindPower(m, k) / powerOf(k, gradeBoost(1, 0, 1)), 0) / five.length;
   const ults = five.filter((k) => levelOfKind(m, k) >= ULT_LEVEL).length;
-  return Math.max(1, Math.round(ratio ** DAILY_ANSWER.share * (1 + DAILY_ANSWER.ult * ults) * 100) / 100);
+  return Math.max(1, Math.round(ratio ** DAILY_ANSWER.share * (1 + DAILY_ANSWER.ult * ults) * lateAnswer(m, five) * 100) / 100);
 }
 
 /** Start a date's daily run. The first play of the date counts; a later one is practice. Records the play in the meta. */
@@ -227,7 +244,8 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   const informed = run.over && run.mode?.kind === 'army' ? endInformant(m, run.mode.army, run.seed) : undefined;
   if (informed && fight.war) fight.war.council = [...(fight.war.council ?? []), informed];
   // (HALL-OF-HEROES: an army run has ended: its heroes' rest starts again, the others have sat out one more, `hall.ts`)
-  if (run.over && run.mode?.kind === 'army') noteRest(m, run.roster.filter((h) => !h.guest).map((h) => h.kind));
+  // (FIX-PAID: once a run, `Run.restNoted`: this is also called to check the run in hand, a finished one included)
+  if (run.over && run.mode?.kind === 'army') noteRest(m, run.roster.filter((h) => !h.guest).map((h) => h.kind), run);
   if (fight.day !== undefined && run.over) {
     const turn = endOfRun(m, run, fight.day);
     if (turn?.length && fight.war) fight.war.council = [...(fight.war.council ?? []), ...turnLines(turn)];
@@ -237,7 +255,8 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   const ctx = { battle: fight.battle, won: fight.won, stage: fight.stage, stars: fight.stars, run, meta: m };
   // (the quests taken count the fight too, from the same facts and the page's tallies: `quests.ts`; the page sees a quest done by
   // `readyQuests`; a boss won may turn up spoils on the quest board)
-  const qf = questFightOf(ctx, { stats: fight.stats, ults: fight.ults });
+  // (FIX-RULES: and the wave is written into the run's record, so a clear asked for a certain way is held to every wave of it)
+  const qf = logWave(run, questFightOf(ctx, { stats: fight.stats, ults: fight.ults }));
   // (a replay of a quest battle already won is practice: it counts for nothing)
   if (!(run.mode?.kind === 'quest' && run.mode.practice)) {
     noteQuests(m, qf);
@@ -250,6 +269,16 @@ export function settleRun(m: Meta, run: Run, fight: { won: boolean; stage: numbe
   if (fight.won && fight.battle) noteBattleWon(m, run);
   if (fight.battle) offerAfterFight(m, qf, run.seed, fight.stage);
   return checkAchievements(ctx);
+}
+
+/**
+ * FIX-PAID: look at the run in hand for an achievement earned outside a fight (a raven sent can earn one), and change nothing else. The
+ * page used to hand the run to `settleRun` as a lost fight for this, after every raven: that wrote a lost, empty wave into the run's
+ * record (`logWave`: a raven sent between two waves spoilt a clear asked for with no hero falling), counted a finished run's end again
+ * for the heroes' rest and the Informant, and showed the quests a fight that was never fought.
+ */
+export function checkRun(m: Meta, run: Run): Achievement[] {
+  return checkAchievements({ won: false, stage: run.stage, stars: 0, run, meta: m });
 }
 
 /** The daily's standing for a date, in words: "not tried", "wave 4/10" (a run going), "fell at 6/10" or "cleared ✓". */

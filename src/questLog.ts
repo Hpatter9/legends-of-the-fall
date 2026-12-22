@@ -4,6 +4,7 @@
 // The Eidolons tab (EIDOLON-CHAINS): the six Eidolons' chains, their pieces and the part going (`eidolonChainView.ts`); it shows once
 // the first chain has been offered.
 
+import { resumeWord } from './livesKeptRules';
 import { glyphWord } from './paintedButton';
 import { menuPick, menuSection } from './ornateMenu';
 import { autoButton } from './autoAsk';
@@ -11,9 +12,10 @@ import { canAutoQuest } from './sim/autoReplay';
 import { heroName } from './sim/heroNames';
 import { TRIAL_SHARDS, trialMythic } from './sim/mythicEcho';
 import { giverKeyOf, giverName, giverWords, questFace } from './questCard';
+import { saidLine, toldPlainly } from './questBoardRules';
 import { questById } from './sim/questData';
 import { starLine } from './sim/questStars';
-import { FAIL_COOLDOWN, dayNumber, timesDone } from './sim/quests';
+import { FAIL_COOLDOWN, daysSince, timesDone } from './sim/quests';
 import type { Meta } from './sim/meta';
 import { todayKey } from './modes';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -49,6 +51,8 @@ export interface LogHooks {
   fight?(battle: string, auto?: number): void;
   /** The quest battle saved part-way, if there is one (its Fight reads Continue). */
   saved?(): string | null;
+  /** LIVES-KEPT: and the lives it has left. */
+  savedLives?(): number | null;
   /** EIDOLON-CHAINS: go to the Summoner in the Sanctum, and play a chain's prologue again. */
   summoner?(): void;
   story?(chain: string): void;
@@ -115,7 +119,7 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
   const today = todayKey();
   for (const [id, when] of Object.entries(m.quests?.failed ?? {})) {
     const q = questById(id);
-    const back = FAIL_COOLDOWN - (dayNumber(today) - dayNumber(when));
+    const back = FAIL_COOLDOWN - daysSince(when, today);
     if (!q || back <= 0) continue;
     const row = el('div', 'qlRow failed');
     const body = el('div', 'qlBody');
@@ -132,14 +136,14 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
     const n = timesDone(m, id);
     // (a repeatable's count: "×3")
     if (q.repeat) title.append(el('i', 'qlTimes', `×${n}`));
-    body.append(title, iconEl('small', 'qlStars', starLine(q)), el('small', 'qlGiver', giverName(giverKeyOf(q)).name), el('small', 'qlWord', `“${giverWords(q, q.done[0])}”`));
+    body.append(title, iconEl('small', 'qlStars', starLine(q)), el('small', 'qlGiver', giverName(giverKeyOf(q)).name), el('small', 'qlWord', saidLine(giverWords(q, q.done[0]), toldPlainly(q))));
     if (q.reward.keepsake) body.append(el('small', 'qlKeep', `Keepsake: ${q.reward.keepsake}`));
     row.append(questFace(q), body);
     // (batch 2: a quest battle won can be fought again for practice; it pays nothing)
     const qb = battleOfQuest(id);
     if (qb && hooks.fight && canFightBattle(m, qb.id)) {
       const side = el('div', 'qlSide');
-      const again = el('button', 'qlReplay', hooks.saved?.() === qb.id ? 'Continue' : 'Replay');
+      const again = el('button', 'qlReplay', hooks.saved?.() === qb.id ? resumeWord('Continue', hooks.savedLives?.()) : 'Replay');
       // (a Mythic's trial is the one replay that pays: a few rank shards for that Mythic, once a day, `mythicEcho.ts`)
       const mythic = trialMythic(qb.id);
       again.title = mythic && m.unlocked.includes(mythic) ? `Fight it again: won, ${heroName(mythic)} gains ${TRIAL_SHARDS} renewed oaths (once a day)` : 'Fight it again for practice: no reward';

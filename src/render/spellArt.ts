@@ -6,12 +6,14 @@
 import { ImageSource, Rectangle, Texture } from 'pixi.js';
 import { loadImage } from './loadImage';
 import { keepReady, touchKept } from './texReady';
+import { canRest, resting, wakeOne } from './restArt';
 import { SPELL_SESSIONS } from './spellLooks';
+import { KIT_SESSION } from '../ultEpicRules';
 import { spellAtlasRes, spellAtlasUrl } from '../memoryRules';
 import { memoryLow } from './memory';
 
 const STRIPS = new Map<string, Texture[]>();
-/** Each loaded atlas's picture, by session (ULT-EPIC: the moment's band draws the kit's speed lines from it on a canvas). */
+/** The ultimates' kit atlas's picture (ULT-EPIC: the moment's band draws the kit's speed lines from it on a canvas). */
 const IMAGES = new Map<string, ImageBitmap | HTMLImageElement>();
 let loading: Promise<void> | null = null;
 
@@ -22,10 +24,13 @@ const SESSION_OF = new Map<string, string>();
 export function spellFrames(key: string): Texture[] {
   const frames = STRIPS.get(key);
   if (!frames) return [];
-  touchKept(`spell-sheet-${SESSION_OF.get(key)}`);
+  const id = `spell-sheet-${SESSION_OF.get(key)}`;
+  // (CAMP-REST: at rest since the camp: woken, and not loaded until it is)
+  if (resting(id)) return wakeOne(id), [];
+  touchKept(id);
   return frames;
 }
-/** A session's atlas picture once it has loaded (none before, or when the session has no atlas: nothing is ever asked for). */
+/** A session's atlas picture, kept for `KIT_SESSION` alone, once it has loaded (none before: nothing is ever asked for). */
 export const spellImage = (session: string): ImageBitmap | HTMLImageElement | undefined => IMAGES.get(session);
 /** IPHONE-MEMORY: how many of the picture's pixels make one of the atlas's own (0.5 for the half-size copy a device short of memory loads):
  *  a canvas drawing from `spellImage` scales the part's place by it. */
@@ -35,14 +40,15 @@ export const spellImageScale = (): number => spellAtlasRes(memoryLow());
  *  pixels (up to 1536 x 2880) were decoded on the frame it was handed to the graphics card: 165 to 576 ms each at six times CPU
  *  throttle, ten of them one a frame through a deploy, which was a wave's start stopping on a phone. As a bitmap the hand-over is a
  *  copy. A browser without `createImageBitmap`, or a fetch that fails, has the plain image as before. */
-async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
-  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return loadImage(url);
+async function picture(url: string): Promise<{ img: ImageBitmap | HTMLImageElement; file?: Blob }> {
+  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function') return { img: await loadImage(url) };
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    return await createImageBitmap(await res.blob());
+    const file = await res.blob();
+    return { img: await createImageBitmap(file), file };
   } catch {
-    return loadImage(url);
+    return { img: await loadImage(url) };
   }
 }
 
@@ -53,13 +59,16 @@ export function loadSpellArt(): Promise<void> {
       try {
         // (IPHONE-MEMORY: on a device short of memory, the half-size copy at a resolution of 0.5: the parts' frames keep their places)
         const low = memoryLow();
-        const img = await picture(spellAtlasUrl(session, low));
-        IMAGES.set(session, img);
+        const { img, file } = await picture(spellAtlasUrl(session, low));
+        if (session === KIT_SESSION) IMAGES.set(session, img);
         const base = low ? new Texture({ source: new ImageSource({ resource: img, resolution: spellAtlasRes(low) }) }) : Texture.from(img);
         base.source.style.scaleMode = 'linear';
         // (WAVE-DELAY: a painted sheet is up to 1536 x 3744 px. Each is handed to the graphics card ahead, in a deploy, one a frame,
         // and held there while a fight is on: `texReady.ts`; and it is a bitmap, decoded already, so that hand-over is a copy)
         keepReady(`spell-sheet-${session}`, base.source);
+        // (CAMP-REST: its pixels are given back at the camp, its packed file kept to decode it again. Not the ultimates' kit, whose picture
+        // itself is drawn on the page's canvases, `spellImage`)
+        if (file && 'close' in img && session !== KIT_SESSION) canRest(`spell-sheet-${session}`, base.source, file, img);
         for (const [key, [col, row, n]] of Object.entries(m.parts)) {
           const frames: Texture[] = [];
           for (let i = 0; i < n; i++) frames.push(new Texture({ source: base.source, frame: new Rectangle((col + i) * m.cell, row * m.cell, m.cell, m.cell) }));

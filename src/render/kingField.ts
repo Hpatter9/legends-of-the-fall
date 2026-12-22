@@ -358,8 +358,7 @@ export class KingField {
     this.stoodAt = null;
     const { u, v } = kingSpot(b.board.w, b.board.d);
     // (over the height of the last row's ground in the middle, so it hovers over a hill's edge as it would over the plain)
-    const h = tileAt(b.board, Math.round(u), b.board.d - 1)?.h ?? 0;
-    const [x, y] = at(u, v, h);
+    const { x, y } = KingField.restOn(b.board);
     this.root.zIndex = depth(u, v) + 8;
     this.kx = x;
     this.ky = y;
@@ -448,6 +447,13 @@ export class KingField {
   /** Where the king's feet stand on the board's stage (for the camera's shot of a lost wave). */
   feet(): { x: number; y: number } {
     return { x: this.px, y: this.discTop };
+  }
+
+  /** FIX-RUNS: where the king will stand at rest on a board (its feet's ground), before he is laid there or while he still glides. */
+  static restOn(board: Battle['board']): { x: number; y: number } {
+    const { u, v } = kingSpot(board.w, board.d);
+    const [x, y] = at(u, v, tileAt(board, Math.round(u), board.d - 1)?.h ?? 0);
+    return { x, y };
   }
 
   /** A new board, or the page's camp: laid afresh when next shown. */

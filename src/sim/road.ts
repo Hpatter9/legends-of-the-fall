@@ -268,7 +268,14 @@ export const WAYSTONES: readonly WaystoneReward[] = [
   { stones: 25, crowns: 34400, shards: 3, tomes: 0, mark: 'Walker of the Long Road', markKind: 'title' },
 ];
 
-/** Waystone `n`'s reward (from 1): the table's, and past it 25 stones and crowns a quarter more each time, a title every tenth. */
+/** FIX-LATE-GAME (docs/notes/fix-late-game-play.md): the most crowns a waystone past the table pays. A quarter more each time has no end
+ *  of its own: waystone 138's crowns were past what a number holds exactly, and waystone 3,151's were without end, which the save cannot
+ *  keep (it is written as nothing, and the whole save then reads as broken). The ceiling is far past any waystone a party can reach (the
+ *  sixty-sixth is the last under it; a party with nothing left to earn stops in the thirties), so every waystone walked to pays what it did. */
+export const WAYSTONE_CROWNS_MAX = 1_000_000_000;
+
+/** Waystone `n`'s reward (from 1): the table's, and past it 25 stones and crowns a quarter more each time (to `WAYSTONE_CROWNS_MAX`), a
+ *  title every tenth. */
 export function waystoneReward(n: number): WaystoneReward {
   const prizes = prizesAt(n);
   const base = baseReward(n);
@@ -277,7 +284,7 @@ export function waystoneReward(n: number): WaystoneReward {
 function baseReward(n: number): WaystoneReward {
   if (n >= 1 && n <= WAYSTONES.length) return WAYSTONES[n - 1];
   const past = n - WAYSTONES.length;
-  return { stones: 25, crowns: Math.round(WAYSTONES[WAYSTONES.length - 1].crowns * 1.25 ** past), shards: 0, tomes: 0, ...(n % 10 === 0 ? { mark: `Long Road: waystone ${n}`, markKind: 'title' as const } : {}) };
+  return { stones: 25, crowns: Math.min(WAYSTONE_CROWNS_MAX, Math.round(WAYSTONES[WAYSTONES.length - 1].crowns * 1.25 ** past)), shards: 0, tomes: 0, ...(n % 10 === 0 ? { mark: `Long Road: waystone ${n}`, markKind: 'title' as const } : {}) };
 }
 
 /** What a waystone paid, for its card. */
@@ -291,6 +298,10 @@ export interface WaystonePay {
   joined?: boolean;
   /** LONG-ROAD 2: the prizes given now (none for one the save held already). */
   given?: Prize[];
+  /** FIX-LATE-GAME: with every hero collected the shards went to `shardKind`, a hero owned: how many it kept as rank shards (renewed
+   *  oaths), and the crowns paid for those past its cap (`giveShards`). Missing: the shards were a hero's still to join. */
+  oaths?: number;
+  oathCrowns?: number;
 }
 
 /**
@@ -315,6 +326,16 @@ export function passWaystone(m: Meta, n: number): WaystonePay {
     if (kind) {
       out.joined = giveShards(m, kind, reward.shards).joined;
       out.shardKind = kind;
+    } else {
+      // (FIX-LATE-GAME: every hero has joined: the shards are rank shards for the hero owned with the fewest, the first of them in the
+      // save's own order, and crowns for any past its cap, as a pull's are; before, they were named on the card and given to nobody)
+      const owned = [...m.unlocked].sort((a, b) => (m.shards[a] ?? 0) - (m.shards[b] ?? 0))[0];
+      if (owned) {
+        const g = giveShards(m, owned, reward.shards);
+        out.shardKind = owned;
+        out.oaths = g.rank;
+        out.oathCrowns = g.crowns;
+      }
     }
   }
   if (reward.tomes) grantTomes(m, { medium: reward.tomes });
@@ -366,6 +387,8 @@ export function walkOn(run: Run): Run {
   run.lives = 0;
   run.retries = 0;
   run.falls = 0;
+  // (FIX-RULES: the record of the stretch's waves ends with it; the next stretch's begins at its first wave)
+  delete run.clearLog;
   run.event = undefined;
   return run;
 }

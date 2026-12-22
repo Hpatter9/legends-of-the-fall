@@ -52,7 +52,7 @@ export const GIVERS: Record<GiverId, Giver> = {
   // (the ruler's name and face are the player's chosen ruler's, put in by the page)
   ruler: { id: 'ruler', name: 'The Crown', title: 'A Royal charge', slot: 'royal' },
   spoils: { id: 'spoils', name: 'Spoils of war', title: 'Found on a fallen boss', slot: 'spoils' },
-  duchess: { id: 'duchess', name: 'Duchess', title: 'A goat of consequence', slot: 'duchess' },
+  duchess: { id: 'duchess', name: 'Duchess', title: "The keep's own goat", slot: 'duchess' },
   // (SECRET-HEROES: the tellers of the three hero quests, by the tavern's fire)
   shepherd: { id: 'shepherd', name: 'Old Maud', title: 'A shepherd from the high fold', slot: 'tale' },
   gaoler: { id: 'gaoler', name: 'Brannock', title: "Turnkey of the keep's cells", slot: 'tale' },
@@ -62,23 +62,23 @@ export const GIVERS: Record<GiverId, Giver> = {
   pawnbroker: { id: 'pawnbroker', name: 'Ottilie Marsh', title: 'Pawnbroker of Lantern Row', slot: 'tale' },
   lantern: { id: 'lantern', name: 'Kiku', title: 'A lantern-seller from the shrine road', slot: 'tale' },
   herald: { id: 'herald', name: 'Master Fenwick', title: "Herald of the keep's hall", slot: 'tale' },
-  clock: { id: 'clock', name: 'Hesper Tock', title: 'A clockmaker, usually on time', slot: 'tale' },
+  clock: { id: 'clock', name: 'Hesper Tock', title: 'Clockmaker of Lantern Row', slot: 'tale' },
   falconer: { id: 'falconer', name: 'Wren Halloway', title: 'Falconer of the high crags', slot: 'tale' },
   archivist: { id: 'archivist', name: 'Ivy Penhallow', title: "Keeper of the keep's bestiary", slot: 'tale' },
   // (LOST-TECHNIQUES: the chains that end in a Legendary book; a part with a `hero` is told in that hero's own face and name)
   // (QUESTS-3: the new givers: the drillmaster's proving grounds, and the tellers of four of the long campaigns)
-  oswy: { id: 'oswy', name: 'Oswy Carne', title: 'Drillmaster, at the tavern\'s back table', slot: 'notice' },
+  oswy: { id: 'oswy', name: 'Oswy Carne', title: 'Drillmaster of the garrison', slot: 'notice' },
   teal: { id: 'teal', name: 'Mother Teal', title: 'A fisherwife from the lake shore', slot: 'campaign' },
-  pim: { id: 'pim', name: 'Pim Ashby', title: 'Mapmaker, with ink to the elbows', slot: 'campaign' },
+  pim: { id: 'pim', name: 'Pim Ashby', title: 'Mapmaker to the keep', slot: 'campaign' },
   widow: { id: 'widow', name: 'Maren Fold', title: 'A farmer\'s widow from the high pastures', slot: 'campaign' },
-  sorrel: { id: 'sorrel', name: 'Sorrel Vane', title: 'An alchemist of battlefield fruit', slot: 'campaign' },
-  lost: { id: 'lost', name: 'A lost page', title: 'A technique nobody wrote down', slot: 'tale' },
+  sorrel: { id: 'sorrel', name: 'Sorrel Vane', title: 'Alchemist to the infirmary', slot: 'campaign' },
+  lost: { id: 'lost', name: 'A lost page', title: 'A technique thought lost', slot: 'tale' },
   // (KING-FIRST 7: the five kings won by a quest, each telling their own, in their own painted face; on the board as soon as their army falls)
-  kNecro: { id: 'kNecro', name: 'The Gilded Necromancer', title: 'Owed, and come to collect', slot: 'tale' },
+  kNecro: { id: 'kNecro', name: 'The Gilded Necromancer', title: 'Keeper of an old promise', slot: 'tale' },
   kWitch: { id: 'kWitch', name: 'The Frost Witch', title: 'A scholar of the long winter', slot: 'tale' },
-  kRose: { id: 'kRose', name: 'The Rose Duchess', title: 'A guest of uncertain intent', slot: 'tale' },
-  kCorsair: { id: 'kCorsair', name: 'The Storm Corsair', title: 'Captain of a ship nobody saw arrive', slot: 'tale' },
-  kOracle: { id: 'kOracle', name: 'The Moon Oracle', title: 'Who has already read this', slot: 'tale' },
+  kRose: { id: 'kRose', name: 'The Rose Duchess', title: 'Who went in after her court', slot: 'tale' },
+  kCorsair: { id: 'kCorsair', name: 'The Storm Corsair', title: 'Captain of a wrecked ship', slot: 'tale' },
+  kOracle: { id: 'kOracle', name: 'The Moon Oracle', title: 'Who dreamed of the keep\'s fall', slot: 'tale' },
 };
 
 /** The draws, in order: an after-fight slot is drawn from its own side stream (its index here is its salt), so a slot added at the end
@@ -212,7 +212,8 @@ export type Goal =
   | ({ kind: 'kills'; n: number; family?: FoeFamily; foes?: readonly string[]; ofArmy?: string } & Cond)
   /** Clear `n` dailies (the counted play of a date). */
   | { kind: 'clearDaily'; n: number }
-  /** Clear an army whole (its last wave won) `n` times, with the riders (`army`, `tier`...). */
+  /** Clear an army whole (its last wave won) `n` times, with the riders (`army`, `tier`...). FIX-RULES: the riders of how it is fought (no
+   *  hero falling, how many and who fought, the spells, the ultimates, the levels) are asked of every wave of the clear, `wholeMet`. */
   | ({ kind: 'clearArmy'; n: number } & Cond)
   /** Deal, heal or take `n` (or fell `n` foes) across fights, by the heroes who fit `by` (or any hero), won or lost. */
   | ({ kind: 'tally'; n: number; stat: StatKey; by?: With } & Cond)
@@ -259,7 +260,7 @@ export interface Reward {
 }
 
 /** A quest's mood, for the writers' spread (not shown). */
-export type Mood = 'funny' | 'eerie' | 'sad' | 'heroic' | 'petty' | 'mysterious' | 'warm';
+export type Mood = 'eerie' | 'sad' | 'heroic' | 'mysterious' | 'warm' | 'grim' | 'solemn';
 
 export interface QuestDef {
   id: string;
@@ -295,7 +296,8 @@ export interface QuestDef {
   oneRun?: boolean;
   /** QUESTS-3: done within this many days of taking it, else it fails (it leaves the log and is back on the board after its cooldown). */
   within?: number;
-  /** QUESTS-3: a count on this many days running (the goal's own count, once a day); its progress is the days in a row. */
+  /** QUESTS-3: a count on this many days running (the goal's own count is the amount a day: a day joins the streak once it is met,
+   *  FIX-RULES); its progress is the days in a row. */
   streak?: number;
   /** QUESTS-3 (Q4): a quest that was retuned harder keeps what it asked before, for quests taken before the retune (`defFor`). */
   was?: Was;

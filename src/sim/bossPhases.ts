@@ -47,15 +47,15 @@ const burn = { kind: 'burn' as const, dmg: 4, every: 500, ms: 2500 };
 /** The second form of each boss, by fighter id: the nine armies' last bosses. */
 export const PHASE2: Record<string, PhaseKit> = {
   // the armies' final bosses
-  orcWarlord: { line: 'WAAAGH! ENOUGH SKULKING! BRING DOWN THE PALISADE!', atk: 1.25, adds: { kind: 'orcGrunt', n: 2 }, haste: 5000 },
-  lichKing: { line: 'Rise, my shattered retainers! Rest is forbidden!', atk: 1.15, shield: 0.12, primed: true, passive: { leech: 0.25 } },
-  boarKing: { line: 'OUT OF MY WAY, TWO-LEGGED ACORNS!', atk: 1.3, skill: 'minotaur', haste: 7000, passive: { frenzy: { per: 0.2, ms: 4000, max: 3 } } },
-  forestBoss3: { line: 'The ancient timber awakes! Taste the briar\'s edge!', atk: 1.2, adds: { kind: 'groveSatyr3', n: 2 }, skill: 'satyr' },
-  minotaurChampion: { line: 'The labyrinth shuts behind you! All exits are bricked!', atk: 1.3, teleport: true, skill: 'boarKing', passive: { finish: { under: 0.6, mult: 1.3 } } },
-  hornedOgre: { line: 'THE CRAG DOES NOT CRUMBLE! TASTE THE BOULDER!', atk: 1.2, heal: 0.08, shield: 0.15, ultimate: 'orcWarlord', passive: { steady: true, block: 0.3 } },
-  demonLord: { line: 'Burn, impudent mortals! Clause nine is invoked!', atk: 1.2, adds: { kind: 'imp', n: 2 }, skill: 'devilLeader' },
-  oniKing: { line: 'HEAR THE ROAR OF THE MIDNIGHT THUNDER DRUM!', atk: 1.2, skill: 'yokaiSeer', primed: true, haste: 5000 },
-  forgeTitan: { line: 'THE FURNACE RUNS WHITE-HOT! HAMMERS DESCEND!', atk: 1.25, shield: 0.1, skill: 'crystalGolem', passive: { ignite: burn } },
+  orcWarlord: { line: 'NO MORE WAITING! RED TUSK, BRING DOWN THAT WALL!', atk: 1.25, adds: { kind: 'orcGrunt', n: 2 }, haste: 5000 },
+  lichKing: { line: 'Rise, my broken legion! I have not given you leave to rest!', atk: 1.15, shield: 0.12, primed: true, passive: { leech: 0.25 } },
+  boarKing: { line: 'THE HERD DOES NOT STOP! I DO NOT STOP!', atk: 1.3, skill: 'minotaur', haste: 7000, passive: { frenzy: { per: 0.2, ms: 4000, max: 3 } } },
+  forestBoss3: { line: 'The old grove wakes! Every root and thorn, to my spear!', atk: 1.2, adds: { kind: 'groveSatyr3', n: 2 }, skill: 'satyr' },
+  minotaurChampion: { line: 'The walls close behind you! No one leaves the maze!', atk: 1.3, teleport: true, skill: 'boarKing', passive: { finish: { under: 0.6, mult: 1.3 } } },
+  hornedOgre: { line: 'THE MOUNTAIN STILL STANDS! NOW IT FALLS ON YOU!', atk: 1.2, heal: 0.08, shield: 0.15, ultimate: 'orcWarlord', passive: { steady: true, block: 0.3 } },
+  demonLord: { line: 'Burn, all of you! Let the pit stand open!', atk: 1.2, adds: { kind: 'imp', n: 2 }, skill: 'devilLeader' },
+  oniKing: { line: 'HEAR THE DRUM! NO DAWN COMES AFTER THIS NIGHT!', atk: 1.2, skill: 'yokaiSeer', primed: true, haste: 5000 },
+  forgeTitan: { line: 'THE FURNACE BURNS WHITE! THE HAMMER FALLS!', atk: 1.25, shield: 0.1, skill: 'crystalGolem', passive: { ignite: burn } },
   // (EIDOLON-TRIAL: each Eidolon in its own trial, `eidolonTrials.ts`: Nivra's ice armour and her wolves)
   ...Object.fromEntries(TRIALS.map((t) => [t.boss.id, t.phase])),
 };

@@ -35,4 +35,6 @@ body[data-phase='fight'] #top #gold { min-width: 0; overflow: hidden; text-overf
 }
 /* (a deploy tutorial's lit button kept in sight: the card set above it when it is low on the screen, `spotlight` in tutorialView.ts) */
 .omVeil.tuAbove { align-items: flex-start; }
+/* (FIX-UI: held above a lit button the card is short of room at 360x780: the crest gives its 30 px to the words) */
+.omVeil.tuAbove .omCrest { display: none; }
 .omVeil.tuAbove .om { max-height: calc(var(--tu-room, 100vh) - env(safe-area-inset-top) - 14px); }

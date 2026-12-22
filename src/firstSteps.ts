@@ -5,7 +5,8 @@
 // (which step, what finishes it, skip and replay) are `firstStepsRules.ts`; the page tells this module the screen and the events.
 
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { aimPlace, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
+import { iconText } from './sweepIcons';
+import { aimPlace, ALWAYS_OPEN, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
 import type { Meta } from './sim/meta';
 import { hideQuip } from './quipView';
 
@@ -28,6 +29,9 @@ export interface CoachHooks {
   board: () => CoachBox | null;
   /** Where the heroes stand on the board (a spell is aimed there: the card keeps clear of it). */
   heroes: () => CoachBox | null;
+  /** FIX-FIRST-HOUR: where the spell in hand (or the first ready to cast) is aimed: the foes on the screen for one that strikes foes, the
+   *  heroes for one that helps them. Every king's first Free spell strikes a foe, and the ring used to frame the player's own heroes. */
+  aim?: () => CoachBox | null;
   /** Skipped: the old tips go quiet too. */
   skipped: () => void;
   /** FIRST-HOUR-2: a mark has come up (the page counts the cards over a fight). */
@@ -163,7 +167,7 @@ class Coach {
     // (a hero's line already up goes: the mark's is the one to read)
     hideQuip();
     menu.card.classList.add('coCard');
-    menuNote(menu.body, step.line).classList.add('coLine');
+    iconText(menuNote(menu.body, step.line), step.line).classList.add('coLine');
     // (TUTORIAL-REFRESH, the owner: "a next and skip tutorial buttons. smaller skip though in red": "Skip tutorial" small on the oxblood
     // plate (the standard's danger way out, still asked once more), "Next" the main button; on a step that waits for something done, Next
     // stays where it is but dimmed and shut, so the card keeps its shape and the line says what to do)
@@ -202,7 +206,7 @@ class Coach {
     // (FIRST-HOUR-3: a spell picked and waiting for its tile: the ring frames the heroes (or the board), not the faded node, and the card
     //  drops low, clear of the board's middle and of the spell button)
     const aiming = step.target === 'spell' && !!document.querySelector('.sfNodes.aiming');
-    const aimAt = aiming ? (h.heroes() ?? h.board()) : null;
+    const aimAt = aiming ? (h.aim?.() ?? h.heroes() ?? h.board()) : null;
     const lit = aimAt ?? boxOf(target, 4);
     const holes = [lit];
     const keep: CoachBox[] = [];
@@ -211,7 +215,7 @@ class Coach {
       const board = h.board();
       if (board) holes.push(board);
       // (a hero to a free tile, a pair to its twin, a spell onto the heroes; none while aiming: the ring is on them already)
-      to = aiming ? null : step.target === 'pair' ? h.pair().to : step.target === 'spell' ? h.heroes() : h.spot();
+      to = aiming ? null : step.target === 'pair' ? h.pair().to : step.target === 'spell' ? (h.aim?.() ?? h.heroes()) : h.spot();
       // (the card keeps clear of the whole of the heroes' rows, not just the tile shown)
       const tiles = step.target === 'bench' ? h.tiles() : to;
       if (tiles) keep.push(tiles);
@@ -228,8 +232,15 @@ class Coach {
     this.sig = sig;
     const svg = layer.querySelector('svg')!;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    // (the sound and Settings, which answer all the same, stand out of the dim: those a finger can reach, not the battle's own two lying
+    // under the camp)
+    const onTop = (e: Element, b: CoachBox): boolean => {
+      const at = document.elementsFromPoint(b.x + b.w / 2, b.y + b.h / 2).find((x) => !x.closest('#coach, #coachCard'));
+      return !!at && e.contains(at);
+    };
+    const lamps = ALWAYS_OPEN.flatMap((sel) => { const e = q(sel); return e ? [{ e, b: boxOf(e) }] : []; }).filter(({ e, b }) => b.w > 0 && onTop(e, b)).map(({ b }) => b).filter((b) => !holes.some((h) => b.x < h.x + h.w && b.x + b.w > h.x && b.y < h.y + h.h && b.y + b.h > h.y));
     const rect = (b: CoachBox) => `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`;
-    svg.querySelector('path')!.setAttribute('d', `M0 0H${W}V${H}H0Z` + holes.map(rect).join(''));
+    svg.querySelector('path')!.setAttribute('d', `M0 0H${W}V${H}H0Z` + [...holes, ...lamps].map(rect).join(''));
     const ring = layer.querySelector<HTMLElement>('.coRing')!;
     Object.assign(ring.style, { left: `${lit.x}px`, top: `${lit.y}px`, width: `${lit.w}px`, height: `${lit.h}px` });
     // (the hand: over the lit thing, pointing down at it; for a drag it shows the way, from the lit thing to where it goes)
@@ -252,7 +263,7 @@ class Coach {
       hand.style.removeProperty('--dy');
     }
     hand.hidden = aiming;
-    const at = aiming ? aimPlace(size, { w: W, h: H }, ['#spellBtn', '#spellHint', '#tacticDock', '#ultDock'].flatMap((sel) => { const e = q(sel); return e && e.offsetParent ? [boxOf(e, 6)] : []; })) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
+    const at = aiming ? aimPlace(size, { w: W, h: H }, ['#spellBtn', '#spellHint', '#tacticDock', '#ultDock'].flatMap((sel) => { const e = q(sel); return e && e.offsetParent ? [boxOf(e, 6)] : []; }), 8, aimAt) : placeCoach(lit, keep, size, { w: W, h: H }, 40, 8, 0);
     Object.assign(card.style, { left: `${at.x}px`, top: `${at.y}px` });
     card.dataset.side = at.side;
   }
@@ -304,6 +315,7 @@ class Coach {
     const pt = 'touches' in e ? (e as TouchEvent).touches[0] ?? (e as TouchEvent).changedTouches[0] : (e as MouseEvent);
     if (!pt) return;
     const { clientX: x, clientY: y } = pt;
+    if (t?.closest?.(ALWAYS_OPEN.join(', '))) return;
     if (this.holes.some((b) => inside(b, x, y))) {
       if (e.type === 'click' && inside(this.holes[0], x, y)) {
         const step = this.step;

@@ -62,7 +62,8 @@ const KINDS: Readonly<Record<PrizeKind, { owns(m: Meta, id: string): boolean; gi
     // (the gear is gone, so a legend is a record that it was found, for the codex; no piece goes in a stash)
     give: (m, id) => void ((m.legends ??= {})[id] = 0),
     name: (id) => EQUIP_BASES[id]?.name ?? id,
-    what: 'Legendary',
+    // (FIX-WORDS: "legend", the codex's word; "Legendary" was the gone gear's grade)
+    what: 'legend',
   },
   relic: {
     // (a Unique kept relic, given as the others are, once the Reliquary stands (`keptFeats.ts` `settleKept`). LONG-ROAD 3: Gravesong is also
@@ -96,7 +97,7 @@ export const prizeKey = (p: Prize): string => `${p.kind}:${p.id}`;
 export const prizesAt = (n: number): readonly Prize[] => ROAD_PRIZES[n] ?? [];
 /** A prize's name ("The Hymn of the Long Dawn", "Gravesong"). */
 export const prizeName = (p: Prize): string => KINDS[p.kind].name(p.id);
-/** A prize in a reward's line: "Gravesong (Unique relic)", "The Hymn of the Long Dawn (book)". */
+/** A prize in a reward's line: "Gravesong (Unique relic)", "The Hymn of the Long Dawn (book)", "The Unwritten Book (legend)". */
 export const prizeWords = (p: Prize): string => `${prizeName(p)} (${KINDS[p.kind].what})`;
 /** Whether a save holds a prize already (given by the road or found before). */
 export const holdsPrize = (m: Meta, p: Prize): boolean => KINDS[p.kind].owns(m, p.id);

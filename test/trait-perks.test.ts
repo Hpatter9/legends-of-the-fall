@@ -183,7 +183,8 @@ test('Mystic: spells cost less, they echo, and every so often one is free', () =
 
 test('Yokai: slips and wisps, a foxfire twin, the night parade slows the foes', () => {
   const b = started(['kitsune', 'karasu', 'yamabushi', 'gorgon']);
-  assert.ok(b.traits!.yokaiWisp && b.traits!.dodge);
+  // (FIX-RULES: the slip is the Yokai's own, `dodgeOf`, not the whole party's)
+  assert.ok(b.traits!.yokaiWisp && b.traits!.dodgeOf?.yokai && !b.traits!.dodge);
   const f = foe(b);
   assert.ok(speedOf(b, f) < 1);
   b.t += PERK.DUSK_MS;
@@ -320,7 +321,7 @@ test('Pirate: plunder for the run, the tide, the broadside', () => {
   assert.equal(perks(out, 'broadside').length, 1);
 });
 
-test('Vampire: the thirst, the swarm once a wave, two thralls', () => {
+test('Vampire: the thirst, the swarm once a wave, one thrall', () => {
   const b = started(['vampireLord', 'hemomancer', 'nightstalker', 'bloodGargoyle']);
   assert.ok(b.traits!.vampireSwarm);
   const vl = hero(b, 'vampireLord');
@@ -330,7 +331,8 @@ test('Vampire: the thirst, the swarm once a wave, two thralls', () => {
   hurt(b, vl, fs[0], 100, false, false, [], 'skill');
   assert.ok(vl.hp > was, 'drinks');
   for (const f of fs.slice(0, 3)) hurt(b, vl, f, f.hp + 9999, true, false, [], 'skill');
-  assert.equal(raised(b, 'thrall').length, PERK.THRALLS);
+  assert.equal(PERK.THRALLS, 1);
+  assert.equal(raised(b, 'thrall').length, 1, 'three foes slain, the first alone rises');
   perkWave(b, []);
   assert.equal(raised(b, 'thrall').length, 0, 'the thralls go with the wave');
 });

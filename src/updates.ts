@@ -27,6 +27,102 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.807.0',
+    date: '2026-12-22',
+    title: 'Paper and Light',
+    notes: ['Every story scene now plays as a shadow play: paper figures before stained glass, with the camera moving and light through the armour.', 'A slower phone gets calmer scenes by itself. Settings, Gameplay, Painted story scenes brings the old panels back.', 'The game holds far fewer pictures in memory at the camp and in later fights, and gives them back after each run.', 'A first install no longer downloads the kings\' pictures twice.', 'Diagnostics now shows how smoothly the story scenes play on your device.'],
+  },
+  {
+    version: '0.806.0',
+    date: '2026-12-21',
+    title: 'Shadow and Glass',
+    notes: ['The films are made anew as shadow plays before stained glass: warlords, fallen armies, Eidolons, the ending, and a tale for each of five kings.', 'Every quest, letter, scene and hero line is rewritten in a graver voice, and one tale no longer contradicts another.', 'Talents that strengthen a skill now give the full share their cards show, at every skill level.', 'Long fights end: foes\' healing fades as a fight drags on. The Daily\'s foes are stronger for heroes past level 60.', 'The camp points to a new army sooner, bubbles in a fight stay long enough to read, and many small faults on narrow phones are mended.'],
+  },
+  {
+    version: '0.805.0',
+    date: '2026-12-21',
+    title: 'Quicker Gates',
+    notes: ['A quicker start: the game opens with only the art its first screens need, and brings in the rest while you play.', 'Your first visit on an ordinary connection reaches its first battle in about half the time.', 'Smaller updates: after this one, a small change to the game downloads about 2 MB instead of nearly 6.', 'If a battle\'s art is slow to arrive, a card shows how far along it is, with Try again and Back if it will not come.'],
+  },
+  {
+    version: '0.804.0',
+    date: '2026-12-21',
+    title: 'A Graver Tale',
+    notes: ['A graver voice: the heroes\' stories and letters, the armies\' scenes and over eighty quests are rewritten without the jokes. More to come.', 'Castle looks: buy back any earlier look of a building or the keep with crowns, and show the one you like best.', 'Shorter waits between waves, and the game asks once if you left a hero on the bench.', 'Easier to read: marks are told apart by shape as well as colour, and very narrow screens keep every button whole.', 'Safer saves: a full phone never loses a run\'s pay, and an older version never writes over a newer save.'],
+  },
+  {
+    version: '0.803.0',
+    date: '2026-12-21',
+    title: 'Last Rites',
+    notes: ['The Chapel\'s Last Rites (level 3): in each army run, the first hero to fall rises without costing a life.', 'The Infernal Host\'s demons no longer get stuck over lava, which could leave a fight standing for ten minutes and lose it. They fly back in.', 'On small phones, Prepare Battle is no longer half hidden under Back when an army is too strong for you.', 'Speed bonuses now give their full amount: heroes made quicker walk and strike as fast as the words say. The Fire Wizard hits a little harder.', 'New players move on to the second army sooner. Closing the game in the middle of a fight no longer gives back lives already lost.'],
+  },
+  {
+    version: '0.802.0',
+    date: '2026-12-21',
+    title: 'A fight you can win',
+    notes: ['After a first win, the game now points a new player to a fight they can win: the Daily or the Orc Warband again, not the Undead Legion.', 'The Watchtower is gone. If you built it, every crown comes back to you once, and your castle\'s rank does not drop.', 'Two heroes have new names that match their portraits: Rhian (she) and Zenon (he). They keep their levels, ranks and gear.', 'Eight quiet moments now have a sound, the king levelling up among them, and the films play about as loud as the music.', 'The fight\'s result, the run\'s recap and a fighter\'s details wear the same frame as the other menus.'],
+  },
+  {
+    version: '0.801.0',
+    date: '2026-12-21',
+    title: 'Light updates',
+    notes: ['Updates are light from now on: only the files that changed are fetched, about 10 MB in place of the whole game, and never in the middle of a run.', 'Small buttons keep their place under your finger, and an effect tapped in a fight opens its own words.', 'Every quest title fits its paper on the board, and the time to the next quest is easy to read.', 'Closing a hero\'s arrival no longer sends another raven, and Sound and Settings answer during the tutorial.', 'The music plays on while Settings is open in a fight, so its slider can be heard. A Boon you take is yours at once.'],
+  },
+  {
+    version: '0.800.0',
+    date: '2026-12-21',
+    title: 'The shadow play',
+    notes: ['A new intro: the tale of the Last Keep as a shadow play before stained glass. It plays once, as a new game begins.', 'As you place your heroes nothing covers them or their tiles: the view makes room, Formation stands clear of the Satchel, and the king fades when in the way.', 'One tap is one press, even from a finger that stutters, and quick taps on one button after another are no longer lost.', 'Sound from your very first tap, a boss\'s music straight through into the fight, louder critical hits, and the sound back by itself after a call.', 'Hawk and Wellspring runes grow at every level, Arcana is a true 15% for every hero, and more late-game, menu and Credits faults are mended.'],
+  },
+  {
+    version: '0.799.0',
+    date: '2026-12-21',
+    title: 'Meant taps only',
+    notes: ['Start over, Recycle, Respec, leaving a run, Recall and Retire wait half a second for your yes, so a shaky finger\'s bounce does not answer for you.', 'A fight is held while Settings is open and goes on as you close it. Back puts the War Horn away, and the king\'s spells no longer cover Settings.', 'The Vampires are reined in: Blood Thralls raises one foe a wave, Thirst drinks half as much, and the Swarm no longer mends.', 'From January the Warband chests and the Council\'s weekly plea turn on Mondays. The week of the change is a longer one, and no reward is lost.', 'The starter offer can no longer be held open by a wrong clock, and the defeat music fades once you are back at the camp.'],
+  },
+  {
+    version: '0.798.0',
+    date: '2026-12-21',
+    title: 'Taps, time and the king\'s own',
+    notes: ['Buttons that ignored a tap on their icon now answer, among them every tier on an army\'s page on a small phone.', 'The Long Road\'s pick of Boons no longer opens in the middle of a fight, and no fight starts slowed or stopped by the last spell you aimed.', 'The king: old saves get back points their first spells had used up, a free cast asks no mana, and his shields never replace a larger one.', 'A Daily card read over midnight starts the day it showed, the camp sees a new day at once, and a wrong phone clock no longer locks builders or quests.', 'Mentors\' perks work in every mode, a mastered skill is never weaker than at Level 4, and chests say they can hold relic shards and books.'],
+  },
+  {
+    version: '0.797.0',
+    date: '2026-12-21',
+    title: 'Upgrades worth their price',
+    notes: ['Every level of the Stable now quickens every hero. Before, its first level moved hardly anyone faster.', 'Legendary books\' skills can level up, a rested hero earns its bonus in the boss fight too, and the Chapel\'s Vigil works in auto-replay.', 'Relic cards show each rank\'s exact numbers, and shards of a finished relic are no longer sold. Each stretch\'s last boss on the Long Road drops runes.', 'Letters, scrolls and cards on the quest board can be read at a proper size, and no title is broken in the middle of a word.', 'Dozens of lines put right: each hero\'s own he or she, numbers that match the fight, five portraits tidied, and no more "1 fights".'],
+  },
+  {
+    version: '0.796.0',
+    date: '2026-12-21',
+    title: 'Quicker menus and tidier screens',
+    notes: ['Every tab opens far quicker, the Hall of Heroes and the War Room most of all, and the game itself starts up to a third quicker.', 'About fifty screen faults fixed: words cut off or lying over one another, buttons under buttons, a hero grid that shrank to one row, a cart\'s squashed wares.', 'If the game ever cannot start, a card offers Try again, Copy save code or Start over. An old keep set aside as damaged is offered back if it can be read.', 'Your heroes stay where you set them when the game is closed on the deploy screen and opened again.', 'The king\'s Respec asks before it takes your points back, and the phone\'s Back button collects an opened chest.'],
+  },
+  {
+    version: '0.795.0',
+    date: '2026-12-21',
+    title: 'Safe saves and a smoother start',
+    notes: ['Loading a save code now really loads it, and a second open tab can no longer write an old keep over a newer one.', 'A damaged run no longer stops the game from starting, and a wave never costs its lives twice after a reload.', 'The Daily asks before it takes the place of an army run you have under way, and an auto-replay shows its summary at the end.', 'A new player\'s first hour is clearer: the tutorial\'s hand, the first rune, the first spell and the first loss all point the right way.', 'An update arriving mid-run no longer takes that run\'s pictures away, and a phone set to large text no longer swells words out of their cards.'],
+  },
+  {
+    version: '0.794.0',
+    date: '2026-12-21',
+    title: 'Rules that keep their word',
+    notes: ['Nine king\'s spell passives now find their own best spot on the field, so Rally to Me, Sun Aura, Fissure and the rest do what they say.', 'Five hero duos fixed: the Samurai\'s blades bleed, splash rounds splash, and the Knight no longer ends his rally weaker than he began.', 'Quests that ask for a whole clear a certain way check every wave of it. A run already under way is judged as before.', 'The Bestiary counts only foes you can meet, so 100% can be reached. No one fell is lost if a life had to raise a hero.', 'Hero talents now show their true strength. Xanthe is tougher, Aisling a little less so, and Hobb\'s ultimate fills more slowly.'],
+  },
+  {
+    version: '0.793.0',
+    date: '2026-12-21',
+    title: 'The owner\'s list',
+    notes: ['Screen shake is gone from fights, Eidolon calls and films; flashes, sparks and sound stay.', 'x2 fight speed now opens at 7 army stars; the speed button shows a lock until then.', 'A claimed quest\'s place refills 4 hours later, with a countdown on the empty place; midnight still refills them all.', 'The ice in Nivra\'s attack glints calmly now, and the chest stash\'s summary calls ravens ravens.'],
+  },
+  {
+    version: '0.792.0',
+    date: '2026-12-21',
+    title: 'Words you can trust',
+    notes: ['About 310 descriptions now say what the game really does: hero ultimates and passives, talents, traits, spell passives, Eidolons and buildings.', 'Ultimates state their true strength and length; talents that follow a skill now name the right skill.', 'Tips and the tutorial no longer mention things that are gone, and quest papers name the heroes they need.', 'Quest-givers promise only what their quests pay, and the rune card says only runes of the same kind merge.'],
+  },
+  {
     version: '0.791.0',
     date: '2026-12-19',
     title: 'Start over starts over',

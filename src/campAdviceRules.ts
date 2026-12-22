@@ -5,9 +5,13 @@
 
 import { ARMIES, armyCleared, tierOpen, type Army } from './sim/armies';
 import { armyChallenge, type Challenge } from './sim/armyChallenge';
+import { firstWinStep, grownAt, GROWN_TOWER, newcomer } from './sim/firstWin';
+import { dailyBossName } from './sim/daily';
+import { featureOpen } from './sim/castleGates';
 import { levelOfKind } from './sim/levels';
 import type { Meta } from './sim/meta';
 import { TIERS } from './sim/tiers';
+import { midArmy } from './sim/armies';
 
 /** One thing to do instead. */
 export interface AdviceTip {
@@ -49,25 +53,42 @@ export function beatenTier(m: Meta, ahead: string): { army: Army; tier: number; 
 }
 
 /** What the camp and the army's page say when the army ahead (at this tier) is Overmatched for the party; null when it is not. */
-export function overmatchAdvice(m: Meta, a: Army, tier: number): OvermatchAdvice | null {
+export function overmatchAdvice(m: Meta, a: Army, tier: number, date?: number): OvermatchAdvice | null {
   if (!m.party.length) return null;
   const { label } = armyChallenge(m, a, tier);
   if (label !== 'Overmatched') return null;
   const tips: AdviceTip[] = [];
   const other = beatenTier(m, a.id);
-  if (other) tips.push({ kind: 'tier', text: `Play the ${other.army.name} on ${TIERS[other.tier].name} (${other.label.toLowerCase()}) for XP and crowns`, army: other.army.id, tier: other.tier });
-  tips.push({ kind: 'daily', text: 'Try the Daily: ten waves, the same for every player' });
+  if (other) tips.push({ kind: 'tier', text: `Play ${midArmy(other.army.name)} on ${TIERS[other.tier].name} (${other.label.toLowerCase()}) for XP and crowns`, army: other.army.id, tier: other.tier });
+  // (FIRST-WIN: a newcomer is sent to the Daily only on a day its band can win it, and then first; and is told the level that will do)
+  const daily: AdviceTip = { kind: 'daily', text: 'Try the Daily: ten waves, the same for every player' };
+  const young = newcomer(m);
+  if (!young || date === undefined) tips.push(daily);
+  else if (firstWinStep(m, date) === 'daily') tips.unshift(daily);
   const lv = partyLevel(m);
-  if (tier === 0 && lv < a.level) tips.push({ kind: 'level', text: `Level your heroes: this army is meant for level ${a.level}, and your party averages ${lv}` });
+  const meant = young ? Math.max(grownAt(m), a.level) : a.level;
+  if (tier === 0 && lv < meant) tips.push({ kind: 'level', text: `Level your heroes: this army is ${young ? 'a fair fight from about' : 'meant for'} level ${meant}, and your party averages ${lv}` });
   else tips.push({ kind: 'level', text: 'Level your heroes, or bring stronger ones from the Hero Field' });
-  return { warn: `You are likely to lose: the ${a.name} is far stronger than your party (Overmatched).`, tips };
+  return { warn: `You are likely to lose: ${midArmy(a.name)} is far stronger than your party (Overmatched).`, tips };
 }
 
 /** The camp's short line for the army ahead, when it is Overmatched: what to do first. */
-export function campWarning(m: Meta, a: Army): string | null {
-  const adv = overmatchAdvice(m, a, 0);
+export function campWarning(m: Meta, a: Army, tier = 0): string | null {
+  const adv = overmatchAdvice(m, a, tier);
   if (!adv) return null;
   const first = adv.tips[0];
-  const instead = first.kind === 'tier' ? `play the ${ARMIES.find((x) => x.id === first.army)!.name} on ${TIERS[first.tier!].name}` : first.kind === 'daily' ? 'try the Daily' : 'level your heroes';
-  return `${a.name}: Overmatched, you are likely to lose. First ${instead}.`;
+  const instead = first.kind === 'tier' ? `play ${midArmy(ARMIES.find((x) => x.id === first.army)!.name)} on ${TIERS[first.tier!].name}` : first.kind === 'daily' ? 'try the Daily' : 'level your heroes';
+  return `${a.name}${tier ? ` on ${TIERS[tier].name}` : ''}: Overmatched, you are likely to lose. First ${instead}.`;
+}
+
+/** FIRST-WIN: a newcomer's line on the camp, in place of the next army's banner: the fight they can win, and one way to grow first. Null
+ *  for any other save. `called`: the camp's call to raise a building stands under it already, and is the way to grow. */
+export function firstWinLine(m: Meta, date: number, called: boolean): string | null {
+  const step = firstWinStep(m, date);
+  if (!step) return null;
+  // (the Daily is fought by the day's own five, who take its XP: it pays crowns and a chest, and the player's own heroes grow elsewhere)
+  if (step === 'daily') return `Next: the Daily, against the ${dailyBossName(date)}: you can win it with the day's five. Your own heroes grow on ${midArmy(ARMIES[0].name)}.`;
+  const next = `Next: ${midArmy(ARMIES[0].name)} again: you can win it, and your heroes grow.`;
+  const grow = (m.stones ?? 0) > 0 && featureOpen(m, 'summoning') ? ' First, send your ravens.' : called ? '' : ` The ${ARMIES[1].name.replace(/^The /, '')} waits ${featureOpen(m, 'spells') ? 'until' : 'for the Mage Tower and'} about level ${GROWN_TOWER}.`;
+  return next + grow;
 }

@@ -4,6 +4,7 @@
 
 import { shopOn } from './iapView';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { iconEl } from './sweepIcons';
 import { dueOnPage, tutorialShown, resetTutorials, tutorialOf, tutorialSeen, TUTORIALS, markTutorialSeen, type Tutorial, type TutorialId, type TutorialPage } from './tutorialRules';
 import type { Meta } from './sim/meta';
 import { replayFirstSteps } from './firstStepsRules';
@@ -41,7 +42,7 @@ function fill(parent: HTMLElement, t: Tutorial): void {
   }
   const well = menuWell(parent);
   const list = el('ul', 'tuLines');
-  for (const line of t.lines) list.append(el('li', '', line));
+  for (const line of t.lines) list.append(iconEl('li', '', line));
   well.append(list);
 }
 
@@ -84,13 +85,18 @@ function spotlight(veil: HTMLElement, lit: HTMLElement): void {
   }
 }
 
+/** FIX-FIRST-HOUR: a tip's bubble is on the screen (`tips.ts`). A page's card used to come up over it: two things said at once, the
+ *  bubble left under the card's shade. */
+const tipUp = (): boolean => !!document.querySelector('#tip:not([hidden])');
+
 /** A page's own tutorials, the first time it is opened with them due: one after another, each seen once it is closed. */
 let pageBusy = false;
 export function offerPageTutorials(page: TutorialPage): void {
   const m = metaOf?.();
   if (!m || pageBusy) return;
   // (FIRST-HOUR-2: never over a hero's reveal, showing or waiting: asked again once it is closed)
-  if (revealing()) {
+  // (FIX-FIRST-HOUR: nor over a tip's bubble: the bubble first, the card once it has gone)
+  if (revealing() || tipUp()) {
     setTimeout(() => offerPageTutorials(page), 1000);
     return;
   }
@@ -104,7 +110,7 @@ export function offerPageTutorials(page: TutorialPage): void {
     }
     // (after the page's own drawing, so the card is the one on top; a hero's reveal begun meanwhile goes first)
     const show = (): void => {
-      if (revealing()) {
+      if (revealing() || tipUp()) {
         setTimeout(show, 1000);
         return;
       }

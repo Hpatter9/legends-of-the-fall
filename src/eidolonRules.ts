@@ -113,12 +113,12 @@ export function lineOf(e: { line: string; lines: readonly string[] }, first: boo
 
 /** A hero's reaction once the strike has landed, in the game's voice, by the Eidolon's element (one in turn by the calls). */
 export const REACTIONS: Readonly<Record<EidolonElement, readonly string[]>> = {
-  fire: ['Remind me never to owe that dog money.', 'Well. That is one way to warm a field.', 'Somebody fetch a bucket. A very big bucket.'],
-  ice: ['My eyebrows have frozen. Worth it.', 'Did anyone else feel their teeth go cold?', 'And they say the north is unfriendly.'],
-  light: ['I can see again. I can see everything.', 'Up, all of you. Dawn is not done with us.', 'I felt that in my bones. The good bones.'],
-  lightning: ['My hair is standing on end. Is that normal?', 'She did not even break a sweat. Do clocks sweat?', 'Lovely. Everything smells of copper.'],
-  earth: ['The ground just fought on our side. I will take it.', 'I am never complaining about the hills again.', 'Stone skin. I could get used to this.'],
-  dark: ['I am not afraid. I am simply very, very still.', 'Was that a king, or the end of the world?', 'Keep him on our side. Whatever it costs.'],
+  fire: ['I can feel the heat from here. Stay well back.', 'That hound remembers every keep he ever guarded.', 'Nothing is left there but ash.'],
+  ice: ['My breath has frozen in front of me.', 'Listen. The whole field has gone quiet.', 'She has brought the winter down on them.'],
+  light: ['I can see again. I can see everything.', 'Up, all of you. Dawn is not done with us.', 'I felt that in my bones. I am not tired any more.'],
+  lightning: ['The air is still burning.', 'She struck once, and the whole field was quiet.', 'I cannot hear. I can only see the light.'],
+  earth: ['The ground itself fought for us.', 'The hills stood up for us.', 'My skin has turned to stone. Let them try it now.'],
+  dark: ['Stand still. Let him pass over us.', 'Was that a king, or the end of the world?', 'Keep him on our side, whatever it costs.'],
 };
 export const reactionOf = (el: EidolonElement, calls: number): string => REACTIONS[el][calls % REACTIONS[el].length];
 
@@ -186,7 +186,7 @@ export const CHOREO: Readonly<Record<string, readonly BeatSpots[]>> = {
 export const hornShown = (o: { held: boolean; ready: boolean; armed: boolean; spent: boolean }): boolean => o.held && o.ready && o.armed && !o.spent;
 /** HORN-QUIET: the Pact Gallery's line for the horn (its home now): how full it is, and how it fills. */
 export const hornStateLine = (fill: number, boss: number, foe: number): string =>
-  `${fill >= HORN_FULL ? 'The War Horn is full: it rises in your next fight, ready to blow.' : `The War Horn is ${hornWords(fill)}.`} Each boss wave won adds ${boss}, each foe slain ${foe}.`;
+  `${fill >= HORN_FULL ? 'The War Horn is full: it rises in your next fight, ready to blow.' : `The War Horn is ${hornWords(fill)}.`} Each boss wave won adds ${boss}, each foe slain ${foe}; an auto-replay adds half.`;
 
 /** How long the horn's rise lasts as it appears, and its fade once blown (`ehRise`, `ehGone` in eidolons.css). */
 export const HORN_RISE_MS = 520;
@@ -210,11 +210,11 @@ export const motesFor = (gain: number, saver: boolean): number => {
 
 /** The words when the horn is tapped but cannot be blown. */
 export const NO_EIDOLON = 'No Eidolon has answered you yet';
-export const SUMMONER_HINT = 'The Summoner in the Rookery knows the old pacts: when one is bound, a full horn calls it in any fight.';
+export const SUMMONER_HINT = 'The Summoner in the Rookery knows the old pacts: when one is bound, a full horn calls it in any fight but a duel.';
 
 /** The wave card's line for what a fight added to the horn: "War Horn +100 · 740/1000", "The War Horn is full", or none. */
 export function hornLine(add: { added: number; fill: number; filled: boolean }): string | undefined {
-  if (add.filled) return 'The War Horn is full: blow it in any fight';
+  if (add.filled) return 'The War Horn is full: blow it in any fight but a duel';
   if (add.added <= 0) return undefined;
   return `War Horn +${Math.round(add.added * 10) / 10} · ${hornWords(add.fill)}`;
 }

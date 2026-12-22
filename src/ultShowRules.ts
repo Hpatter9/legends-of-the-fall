@@ -55,7 +55,7 @@ export const SHOWCASES: Record<string, Showcase> = {
   nyxara: { style: 'bless', el: 'lightning', poses: { call: 'mythic-pose-nyxara' }, line: 'The clock of fate turns backwards under her; each ally is drawn back to the moment before the wound, one after another' },
   kunoichi: { style: 'blinks', el: 'dark', poses: { end: 'kunoichi-kneeling-finish' }, line: 'She vanishes in a puff of smoke, appears behind each foe in turn and cuts it down, then stands where the last fell' },
   wizard: { style: 'sky', el: 'fire', line: 'He raises his staff, the sky darkens, a burning circle marks each crowd and the meteors come down out of the clouds' },
-  beastmaster: { style: 'pack', el: 'forest', poses: { call: 'beastmaster-horn' }, line: 'He sounds his horn and the wolves bound in from the edge of the field, one after another, to stand at his side' },
+  beastmaster: { style: 'pack', el: 'forest', poses: { call: 'beastmaster-horn' }, line: 'She sounds her horn and the wolves bound in from the edge of the field, one after another, to stand at her side' },
   mercenary: { style: 'blinks', el: 'blood', line: 'He steps out of nowhere beside each of the three hardest hitters in turn and cuts each hard' },
   arcBlade: { style: 'blinks', el: 'lightning', poses: { strike: 'arc-blade' }, line: 'He becomes lightning: a bolt that leaps from foe to foe, cutting each, then snaps back to where he started' },
   samurai: { style: 'line', el: 'light', after: true, run: 160, wind: 1200, sheathe: 900, poses: { wind: 'samurai-iaido-crouch', end: 'samurai-sheathe' }, line: 'He crouches, the field goes still, one flash along the line; he sheathes his sword, and every foe he passed splits' },
@@ -95,7 +95,7 @@ export const SHOWCASES: Record<string, Showcase> = {
   karasu: { style: 'sky', el: 'wind', line: 'He marks the thickest knot of foes, and the razor feathers whirl down into a cloud over it' },
   timeWitch: { style: 'burst', el: 'light', hit: 'stone', line: 'Her clock strikes; the foes stop where they stand one after another, their colour drained, and her friends quicken' },
   // (batch 5: the blessings)
-  wanderer: { style: 'bless', el: 'light', line: 'A dawn light runs from him to each ally in turn, healing, shielding and quickening each' },
+  wanderer: { style: 'bless', el: 'light', line: 'A dawn light runs from her to each ally in turn, healing, shielding and quickening each' },
   satyr: { style: 'bless', el: 'forest', line: 'He plays his pipes; the notes dance out to each ally and they quicken to the tune' },
   samuraiCommander: { style: 'bless', el: 'fire', line: 'He raises the war banner; its fire runs to each ally, and the swords among them charge' },
   sage: { style: 'bless', el: 'lightning', line: 'Arcane threads run from him to every ally; each pool fills and a shield forms round each' },

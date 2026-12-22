@@ -32,7 +32,9 @@ export type Notice =
   // (FILM-WIRE-2: the keep rose a stage: its film, then the Castle's map where the film ends, before the building's card)
   | { kind: 'keepFilm'; stage: number }
   // (FILM-WIRE-2: a save already past all nine armies when the ending came: its card, with Watch, once)
-  | { kind: 'ending' };
+  | { kind: 'ending' }
+  // (LIVES-KEPT: a run whose last fight was lost as the page closed: that it has ended, once)
+  | { kind: 'fallen'; label: string };
 
 /** Where the notices are kept on the device. */
 export const NOTICE_KEY = 'legends.notices';
@@ -119,6 +121,12 @@ export function oweEnding(q: Notice[]): Notice[] {
   return q;
 }
 
+/** LIVES-KEPT: owe the word that a run ended with its page closed (`label`: the run and its wave). */
+export function oweFallen(q: Notice[], label: string): Notice[] {
+  if (!q.some((n) => n.kind === 'fallen' && n.label === label)) q.push({ kind: 'fallen', label });
+  return q;
+}
+
 /** LONG-ROAD 3: owe the reveal of the relics given as the camp opened (`reliquaryView.ts` `revealRelics` shows every one unseen), once. */
 export function oweRelics(q: Notice[]): Notice[] {
   if (!q.some((n) => n.kind === 'relics')) q.push({ kind: 'relics' });
@@ -134,18 +142,54 @@ export function oweWaystone(q: Notice[], pay: WaystonePay): Notice[] {
   return q;
 }
 
-/** The order they are shown in: the keep's film first (FILM-WIRE-2: the building's card follows it over the map), the ending's card, a gate's card (what a building opened), then the road's opening, the waystones passed, a relic's
+/** The order they are shown in: a run that ended unseen before any (LIVES-KEPT), the keep's film first (FILM-WIRE-2: the building's card follows it over the map), the ending's card, a gate's card (what a building opened), then the road's opening, the waystones passed, a relic's
  *  reveal, the spells, then the buildings finished. */
-const RANK: Readonly<Record<Notice['kind'], number>> = { keepFilm: -2, ending: -1, gate: 0, road: 1, waystones: 2, relics: 3, spells: 4, built: 5 };
+const RANK: Readonly<Record<Notice['kind'], number>> = { fallen: -3, keepFilm: -2, ending: -1, gate: 0, road: 1, waystones: 2, relics: 3, spells: 4, built: 5 };
 /** The next notice to show, or undefined. */
 export const nextNotice = (q: readonly Notice[]): Notice | undefined => [...q].sort((a, b) => RANK[a.kind] - RANK[b.kind])[0];
 
 /** The same notice (for taking one shown off the queue). */
 export const sameNotice = (a: Notice, b: Notice): boolean =>
-  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || a.kind === 'keepFilm' || a.kind === 'ending' || (a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
+  a.kind === b.kind && (a.kind === 'spells' || a.kind === 'road' || a.kind === 'relics' || a.kind === 'waystones' || a.kind === 'keepFilm' || a.kind === 'ending' || (a.kind === 'fallen' ? a.label === (b as typeof a).label : a.kind === 'built' ? a.site === (b as typeof a).site : a.feature === (b as Extract<Notice, { kind: 'gate' }>).feature));
 
 /** The queue less one notice. */
 export const dropNotice = (q: readonly Notice[], n: Notice): Notice[] => q.filter((x) => !sameNotice(x, n));
+
+/** FIX-FIRST-HOUR: the spells' notice as this save may read it: only the spells its own kings can learn (`mine`: the spells of the schools
+ *  of the rulers it holds). A Mage Tower level opens a tier of every school at once, and the card told a new player with one king of
+ *  "15 new spells to learn on the Spells page", where that king's tree held two of them. Null when none of them is this save's. */
+export function spellsOfMine(n: Extract<Notice, { kind: 'spells' }>, mine: ReadonlySet<string>): Extract<Notice, { kind: 'spells' }> | null {
+  const tiers = n.tiers.map((t) => ({ tier: t.tier, spells: t.spells.filter((id) => mine.has(id)) })).filter((t) => t.spells.length);
+  return tiers.length ? { kind: 'spells', tiers } : null;
+}
+
+/** What the save has done with what a notice tells of. */
+export interface NewsUse {
+  /** A spell has been cast by hand. */
+  cast: boolean;
+  /** Whether a spell has been learnt in the king's tree. */
+  learnt: (id: SpellId) => boolean;
+}
+
+/**
+ * SECOND-HOUR (docs/notes/second-hour.md): a notice as it is still news, or null once it is not: what it tells of has been used. "The Mage
+ * Tower stands: the king can learn spells and cast them" came two runs after the spells were first cast; the card of a spell tier leaves out
+ * the spells learnt since, and is dropped when none is left.
+ */
+export function stillNews(n: Notice, use: NewsUse): Notice | null {
+  if (n.kind === 'gate') return n.feature === 'spells' && use.cast ? null : n;
+  if (n.kind !== 'spells') return n;
+  const tiers = n.tiers.map((t) => ({ tier: t.tier, spells: t.spells.filter((id) => !use.learnt(id)) })).filter((t) => t.spells.length);
+  return tiers.length ? { kind: 'spells', tiers } : null;
+}
+
+/** The one line said as a building is finished in the middle of a run, where the run's news is said (its card waits for the camp). `taught`:
+ *  how many spells the Mage Tower's level opened for this king. */
+export function builtLine(name: string, site: BuildSite, level: number, taught: number): string {
+  if (site === 'mageTower' && level === 1) return 'The Mage Tower stands. The king can cast his spells.';
+  const stands = level > 1 ? `${name} raised to level ${level}.` : `The ${name} stands.`;
+  return taught > 0 ? `${stands} ${taught === 1 ? 'A new spell waits' : `${taught} new spells wait`} on the Spells tab.` : stands;
+}
 
 /** The words of the spells' card: its title, and a tier's label. */
 export function spellsWords(n: Extract<Notice, { kind: 'spells' }>): { title: string; sub: string; count: number } {
@@ -187,6 +231,7 @@ function saneNotice(v: unknown): v is Notice {
   if (n.kind === 'gate') return typeof n.feature === 'string';
   if (n.kind === 'keepFilm') return typeof n.stage === 'number';
   if (n.kind === 'ending') return true;
+  if (n.kind === 'fallen') return typeof n.label === 'string';
   if (n.kind === 'road' || n.kind === 'relics') return true;
   if (n.kind === 'waystones') return Array.isArray(n.pays) && n.pays.length > 0 && n.pays.every((p: unknown) => !!p && typeof p === 'object' && typeof (p as WaystonePay).n === 'number' && !!(p as WaystonePay).reward && typeof (p as WaystonePay).reward === 'object');
   return false;

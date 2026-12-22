@@ -54,6 +54,13 @@ export function topLayer(): { l: BackLayer; e: HTMLElement } | null {
     const holding = open.filter((o) => o.e === hit || o.e.contains(hit));
     if (holding.length) return holding.sort((a, b) => (a.e.contains(b.e) ? 1 : b.e.contains(a.e) ? -1 : 0))[0];
   }
+  // (FIX-FINGERS: a small layer beside its anchor, a tip's bubble, can lie clear of every point above, and Back then did nothing with its
+  // "Got it" on show: the last layer that is uppermost at its own middle)
+  for (const o of open.reverse()) {
+    const r = o.e.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (hit && (hit === o.e || o.e.contains(hit))) return o;
+  }
   return null;
 }
 
@@ -69,6 +76,8 @@ function tap(e: HTMLElement): void {
 /** Close or skip a layer: its named controls first, then a button of its own that reads as a way out, then its own close (an ornate menu),
  *  then a tap on it. */
 function actOn({ l, e }: { l: BackLayer; e: HTMLElement }): void {
+  // (FIX-FINGERS: a layer may answer Back itself, by `omback`: the road's pick of a Boon asks before it is left)
+  if (!e.dispatchEvent(new Event('omback', { cancelable: true }))) return;
   for (const sel of l.act ?? []) {
     const c = [...e.querySelectorAll<HTMLElement>(sel), ...document.querySelectorAll<HTMLElement>(sel)].find((x) => (e === x || e.contains(x)) && shown(x) && !(x as HTMLButtonElement).disabled);
     if (c) return void c.click();

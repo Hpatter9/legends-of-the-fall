@@ -104,13 +104,21 @@ export const DARK_RING: GroundDecal = { sheet: 'epic-darkring', fw: 88, fh: 48, 
 /** EIDOLON-EPIC 3: the starlit tear in the world under each of Vaelkhar's foes (`epic_parts.py` `tear`; its frames by `tearFrame`). */
 /** EIDOLON-EPIC 4: the glassy ice over Nivra's ring (`epic_parts.py` `icefloor`; its frames by `iceFrame`). */
 export const ICEFLOOR: GroundDecal = { sheet: 'epic-icefloor', fw: 88, fh: 48, n: 16, cols: 16, ms: 0, foot: 24, hold: 6, hot: 4 };
+/** OWNER-LIST D ("The ice shimmers too fast on the ice dragon attack"): how long the ice holds each frame of its glint (ms). It was
+ *  110 (`ICE_GLINT_WAS`: about nine frames a second, the band of light crossing a tile every 0.88 s on every tile of the ring at once,
+ *  which read as a strobe); now 280, about three and a half frames a second, a crossing every 2.24 s: two fifths of the old rate, a
+ *  calm glitter. */
+export const ICE_GLINT_MS = 280;
+export const ICE_GLINT_WAS = 110;
 /** The ice's frame at `t`: freezing on from `at` (0 to 3), the glint sweeping and the sparkles twinkling (4 to 11, a loop started `phase` ms
- *  late, so the glint travels over the field tile by tile), melting off from `melt` (12 to 15); -1 before and after. */
+ *  late, so the glint travels over the field tile by tile), melting off from `melt` (12 to 15); -1 before and after. The glint's loop
+ *  holds each frame `ICE_GLINT_MS`; a tile's `phase` is stretched by as much, so the band still lies over the field in the same shape
+ *  (the same part of a frame from one tile to the next) and only crosses it slower. */
 export function iceFrame(t: number, at: number, melt: number, phase: number, k = 1): number {
   if (t < at) return -1;
   const o = (t - at) / k;
   if (o < 280) return Math.min(3, Math.floor(o / 70));
-  if (t < melt) return 4 + (Math.floor((o - 280 + phase) / 110) % 8);
+  if (t < melt) return 4 + (Math.floor((o - 280) / ICE_GLINT_MS + phase / ICE_GLINT_WAS) % 8);
   const s = (t - melt) / k;
   return s < 1000 ? 12 + Math.min(3, Math.floor(s / 250)) : -1;
 }
@@ -300,6 +308,10 @@ const TIMES: Readonly<Record<string, EpicTimes>> = {
   vaelkhar: { build: VAELKHAR.BREATH, hits: [VAELKHAR.HIT, VAELKHAR.HIT2], after: VAELKHAR.SINK, ms: VAELKHAR.END, stop: 150 },
 };
 export const epicTimes = (id: string): EpicTimes | undefined => TIMES[id];
+
+/** EIDOLON-RESTAGE: how long a creature whose strike ended the fight is still seen whole, and its fade (ms). */
+export const LEAVE_AFTER_MS = 450;
+export const LEAVE_FADE_MS = 400;
 
 /** The short call (Auto on, or the setting off after the first): the same beats, quicker, with no horn and no letterbox. */
 export const EPIC_SHORT = 0.6;

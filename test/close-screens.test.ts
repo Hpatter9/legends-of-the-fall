@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closeOnOpen, closeOnPlace, type ScreenEntry } from '../src/screenRules';
+import { closeOnOpen, closeOnPlace, resultShown, type ScreenEntry } from '../src/screenRules';
 import { closeFinished, openScreen, openScreens } from '../src/screens';
 
 // CLOSE-SCREENS: when the player leaves a screen it is closed, and a finished screen is never left under the next one.
@@ -63,4 +63,22 @@ test('a close that calls its own closer does not run twice', () => {
   closer();
   assert.equal(n, 1);
   assert.deepEqual(openScreens(), []);
+});
+
+// FIX-RUNS: an auto-replay that ended by itself opened its summary, and in the same breath the last fight's result card (no replay was
+// running any more); both are flow screens, so the card closed the summary and the player never saw the replay's totals.
+test('a fight\'s result card waits under an auto-replay\'s summary, and never shows while a replay runs', () => {
+  const ended = { done: false, ready: true, auto: false, summaryUp: false };
+  assert.equal(resultShown(ended), true, 'a fight ended by hand: its card');
+  assert.equal(resultShown({ ...ended, auto: true }), false, 'under a replay: no card');
+  assert.equal(resultShown({ ...ended, summaryUp: true }), false, 'the replay has just ended: the summary, not the card');
+  assert.equal(resultShown({ ...ended, done: true }), false, 'a card already left stays shut');
+  assert.equal(resultShown({ ...ended, ready: false }), false, 'not before the end\'s wait is over');
+  // (and what went wrong: the card opened as a flow screen takes the summary down)
+  const shut: string[] = [];
+  const closeSum = openScreen('autoSum', () => shut.push('autoSum'));
+  if (resultShown({ ...ended, summaryUp: true })) openScreen('result', () => shut.push('result'));
+  assert.deepEqual(openScreens(), ['autoSum'], 'the summary stays up');
+  closeSum();
+  assert.deepEqual(shut, ['autoSum']);
 });

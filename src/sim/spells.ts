@@ -133,7 +133,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   rally: sp('rally', 'Rally', 'Every hero attacks 25% harder for 8s', 4, 14000, 3, 'all'),
   quake: sp('quake', 'Earthquake', 'The ground shakes: every foe on low ground takes damage', 5, 14000, 4, 'all'),
   resurrect: sp('resurrect', 'Resurrect', 'A fallen hero in a 3x3 rises with half its health', 5, 20000, 5),
-  cleanse: sp('cleanse', 'Cleanse', 'Heroes in a 3x3 shake off burns, bleeding, curses, slows, holds and charms, and regain 15% of their health', 2, 8000, 1),
+  cleanse: sp('cleanse', 'Cleanse', 'Heroes in a 3x3 shake off every ailment and regain 15% of their health', 2, 8000, 1),
   blink: sp('blink', 'Blink', 'Your most wounded hero leaps to the tapped tile and cannot be targeted for 1.5s', 3, 12000, 2),
   hex: sp('hex', 'Hex', 'Foes in a cone opening up the board from the tapped tile strike 30% weaker for 8s', 3, 10000, 2),
   lance: sp('lance', 'Light Lance', 'A beam of light runs down a whole column and hits every foe in it', 4, 9000, 3),
@@ -141,7 +141,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   deepfreeze: sp('deepfreeze', 'Deep Freeze', 'The sturdiest foe in a 3x3 is frozen for 4s and takes 30% more from every blow', 4, 12000, 3),
   warcry: sp('warcry', 'Battle Cry', 'Every hero\'s skill meter jumps by 40', 4, 14000, 3, 'all'),
   bulwark: sp('bulwark', 'Bulwark', 'Every hero gains a shield worth 30% of its health for 6s', 5, 16000, 4, 'all'),
-  wolves: sp('wolves', 'Call the Wolves', 'Two Dire Wolves come up on free tiles in a 3x3 and fight for you', 5, 20000, 4),
+  wolves: sp('wolves', 'Call the Wolves', 'Two wolves come up on free tiles in a 3x3 and fight for you', 5, 20000, 4),
   starfall: sp('starfall', 'Meteor Shower', 'Five small meteors rain round the tapped tile, one after another, each blasting a 3x3', 7, 18000, 5),
   // (KING-SPELLS batch 4: the schools' new spells, docs/notes/king-spells-b4.md)
   firewall: sp('firewall', 'Wall of Fire', 'A wall of fire three tiles wide burns the foes that stand in it or cross it for 6s', 4, 12000, 3),
@@ -184,7 +184,7 @@ export const SPELLS: Record<SpellId, Spell> = {
   absoluteZero: sp('absoluteZero', 'Absolute Zero', 'Every foe is frozen for 3s', 8, 30000, 5, 'all'),
   spark: basic('spark', 'Spark', 'A spark strikes the foe nearest the tapped tile and shocks it. Free, and gives 1 mana back'),
   squall: sp('squall', 'Squall', 'Rain on a 5x5: heroes in it regain 4.8% of their health every second for 5s', 3, 10000, 2),
-  staticShock: basic('staticShock', 'Static', 'Every foe in a cross five tiles each way is shocked. Free, and gives 1 mana back'),
+  staticShock: basic('staticShock', 'Static', 'Every foe in a cross five tiles across is shocked. Free, and gives 1 mana back'),
   seaSpray: sp('seaSpray', 'Sea Spray', 'Every hero gains a shield worth 20% of its health and is hasted for 3s', 4, 14000, 3, 'all'),
   ballLightning: sp('ballLightning', 'Ball Lightning', 'A ball of lightning rolls down the tapped column, striking and shocking each foe it passes', 5, 12000, 4),
   eyeOfStorm: sp('eyeOfStorm', 'Eye of the Storm', 'Lightning strikes the six sturdiest foes and shocks them', 8, 30000, 5, 'all'),
@@ -429,7 +429,7 @@ export const RIDERS: Record<SpellId, string> = {
   shatter: 'a frozen or chilled foe takes three times as much',
   gale: 'the gust throws them three tiles',
   thunderclap: 'the stun lasts 2s',
-  snare: 'the thorns hold for 3s',
+  snare: 'the thorns hold for 4.5s',
   charm: 'the charm lasts 6s',
   foresight: 'they stay out of sight for 3s',
   sunbeam: 'the beam runs along three rows',
@@ -459,7 +459,7 @@ export const RIDERS: Record<SpellId, string> = {
   staticShock: 'it also strikes each foe', seaSpray: 'the haste lasts 5s', ballLightning: 'it strikes half again as hard', eyeOfStorm: 'ten foes are struck',
   thornDart: 'it poisons twice', rosewater: 'also lifts every ailment', briarLash: 'the lash strikes twice as hard', thornMantle: 'the shields last 9s',
   wilt: 'the blow is twice as heavy', gardensDue: 'the blow is half again as heavy', moonbeam: 'a little stronger for each spell cast this fight',
-  fallingStar: 'it lands half again as hard', gravityWell: 'they are dragged a tile further', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
+  fallingStar: 'it lands half again as hard', gravityWell: 'it reaches foes a tile further off', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
   eclipse: 'it lasts 7s', graveBolt: 'the curse lasts twice as long', boneSpear: 'it strikes half again as hard', deathMark: 'the blow is half again as heavy',
   corpseBurst: 'each burst also poisons', armyOfDead: 'five wraiths rise',
 };
@@ -473,7 +473,19 @@ export const cooldownLeft = (b: Battle, id: SpellId) => Math.max(0, b.spells.rea
 /** Whether a spell could be cast now (mana and cooldown; the tile is checked by `castSpell`). */
 export const canAfford = (b: Battle, id: SpellId) => b.phase === 'fight' && b.spells.mana >= costOf(b, id) && cooldownLeft(b, id) === 0;
 /** What a spell costs in this fight (TRAIT-PERKS: Mystic I's Ley Lines take a share off). */
-export const costOf = (b: Battle, id: SpellId): number => spellCost(b, SPELLS[id].cost);
+export const costOf = (b: Battle, id: SpellId): number => (freeNext(b, id) ? 0 : spellCost(b, SPELLS[id].cost));
+/** FIX-PAID 2: whether this spell's next cast is the free third of a Key Passive ("Every third spell you pay for costs no mana"): it asks for
+ *  no mana in hand, so the button lights with an empty bar (it used to need its whole cost held, and then keep it). A Basic is never counted. */
+export const freeNext = (b: Battle, id: SpellId): boolean => !!b.spells.kingFx?.mods.thirdFree && !SPELLS[id].basic && ((b.spells.paid ?? 0) + 1) % 3 === 0;
+
+/** FIX-PAID 2 (the owner's call): a shield of the king's never takes the place of a larger one. A hero already under a live shield with
+ *  more left on it than the new one would give keeps it, whole and with its own time; otherwise the new shield is laid as ever. (Every
+ *  shield spell, its passives' shields and Stand Fast lay theirs through here; the heroes' own skills lay theirs as they did.) */
+export function layShield(b: Battle, x: Unit, sh: NonNullable<Unit['shield']>): void {
+  const worn = x.shield;
+  if (worn && worn.until > b.t && worn.hp > sh.hp) return;
+  x.shield = sh;
+}
 
 /** KING-SPELLS batch 4: the schools' new spells' numbers. */
 export const SHATTER_POWER = 90;
@@ -482,6 +494,13 @@ export const SUNBEAM_POWER = 75;
 export const VENOM_POWER = 40;
 export const DRAIN_POWER = 100;
 export const RISEN_BOOST = { hp: 1.3, atk: 1.1 };
+/** FIX-PAID 2, Gilded Bones (the Death school's ward passive, which reached nothing): the dead the king raises and the wolves he calls come
+ *  with 5% more health and attack a rank. Only the Death school summons, and its only ward share is this passive's, so the share is read
+ *  where the other schools' heals and shields read theirs. A fight without a king's tree (a recorded one) is as it was. */
+export const risen = (b: Battle, boost: { hp: number; atk: number }): { hp: number; atk: number } => {
+  const w = b.spells.kingFx?.mods.ward ?? 0;
+  return w ? { hp: boost.hp * (1 + w), atk: boost.atk * (1 + w) } : boost;
+};
 /** The walls: what kind (`toolkit/walls.ts`) and how long they stand. */
 export const WALLS = { firewall: { kind: 'fire', ms: 6000 }, icewall: { kind: 'ice', ms: 6000 }, bonewall: { kind: 'stone', ms: 8000 }, pikeWall: { kind: 'stone', ms: 6000 } } as const;
 /** A row of tiles centred on (u, v), `half` either side, on the board. */
@@ -607,6 +626,8 @@ export const ARMY_WRAITHS = 3;
 export const RAISE_COUNT = 2;
 export const DECOYS = 2;
 export const WELL_REACH = 2;
+/** FIX-RULES: how far the Gravity Well reaches with its Enhancement (it was written as a longer drag, which a foe two tiles off could never use). */
+export const WELL_TOP = 3;
 export const VENOM_STACKS = 3;
 export const VIPER_STACKS = 2;
 /** Shatter's blow on a frozen or chilled foe (three times at its top), and how far a wall reaches either side of the tapped tile. */
@@ -650,12 +671,10 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
   const graves = id === 'armyOfDead' ? freeIn(b, u, v) : [];
   if (id === 'armyOfDead' && !graves.length && own === undefined) return false;
   const s = b.spells;
-  let cost = costOf(b, id);
-  // (KING-FIRST 3: a Key Passive frees every third paid spell)
-  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) {
-    s.paid = (s.paid ?? 0) + 1;
-    if (s.paid % 3 === 0) cost = 0;
-  }
+  // (KING-FIRST 3: a Key Passive frees every third paid spell; FIX-PAID 2: `costOf` answers nothing for the free one, so `canAfford` asked
+  // for no mana either. An echo pays nothing in any case and is not counted.)
+  const cost = costOf(b, id);
+  if (echo === undefined && s.kingFx?.mods.thirdFree && !spell.basic) s.paid = (s.paid ?? 0) + 1;
   if (echo === undefined) {
     s.mana -= cost;
     feedDecree(b, cost * DECREE_PER_SPENT);
@@ -701,7 +720,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
           x.hasteUntil = b.t + HASTE_MS;
           ev.push({ kind: 'haste', to: x.id, ms: HASTE_MS });
           if (top) x.charge = Math.min(CHARGE_MAX, x.charge + 20);
-        } else x.shield = { hp: Math.round(x.maxHp * SHIELD_SHARE * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
+        } else layShield(b, x, { hp: Math.round(x.maxHp * SHIELD_SHARE * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) });
         fx(x);
       }
       break;
@@ -720,7 +739,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       if (target) {
         fx(target);
         kingStrike(b, target, SMITE_POWER * reachScale(id) * pot, true, ev);
-        if (top && target.alive && freezeFor(b, target, 1000, true)) target.step = undefined;
+        // (FIX-RULES: a stun, as its words say; it was a freeze, ice and all, from a bolt of light)
+        if (top && target.alive && stunFor(b, target, 1000, true)) target.step = undefined;
       }
       break;
     }
@@ -768,7 +788,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'bulwark':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero') continue;
-        x.shield = { hp: Math.round(x.maxHp * BULWARK_SHARE * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) };
+        layShield(b, x, { hp: Math.round(x.maxHp * BULWARK_SHARE * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) });
         fx(x);
       }
       break;
@@ -800,7 +820,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       });
       break;
     case 'wolves':
-      for (const at of room.slice(0, WOLVES + (top ? 1 : 0))) fx(addUnit(b, 'wolf', at.u, at.v, WOLF_BOOST));
+      for (const at of room.slice(0, WOLVES + (top ? 1 : 0))) fx(addUnit(b, 'wolf', at.u, at.v, risen(b, WOLF_BOOST)));
       break;
     // (KING-SPELLS batch 4: the schools' new spells)
     case 'firewall':
@@ -899,7 +919,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'phoenix': {
       const x = ashen!;
       raise(b, x, top ? 0.6 : PHOENIX_SHARE, ev);
-      x.shield = { hp: Math.round(x.maxHp * PHOENIX_SHIELD * pot), until: b.t + SHIELD_MS };
+      layShield(b, x, { hp: Math.round(x.maxHp * PHOENIX_SHIELD * pot), until: b.t + SHIELD_MS });
       fx(x);
       break;
     }
@@ -976,7 +996,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'thornMantle':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero' || !inArea(x, u, v)) continue;
-        x.shield = { hp: Math.round(x.maxHp * (id === 'frostArmour' ? FROST_ARMOUR_SHARE : MANTLE_SHARE) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) };
+        layShield(b, x, { hp: Math.round(x.maxHp * (id === 'frostArmour' ? FROST_ARMOUR_SHARE : MANTLE_SHARE) * pot), until: b.t + SHIELD_MS * (top ? 1.5 : 1) });
         fx(x);
       }
       break;
@@ -1014,7 +1034,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'seaSpray':
       for (const x of b.units) {
         if (!x.alive || x.side !== 'hero') continue;
-        x.shield = { hp: Math.round(x.maxHp * SPRAY_SHARE * pot), until: b.t + SHIELD_MS };
+        layShield(b, x, { hp: Math.round(x.maxHp * SPRAY_SHARE * pot), until: b.t + SHIELD_MS });
         x.hasteUntil = b.t + (top ? 5000 : SPRAY_HASTE_MS);
         ev.push({ kind: 'haste', to: x.id, ms: top ? 5000 : SPRAY_HASTE_MS });
         fx(x);
@@ -1039,12 +1059,13 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     case 'gravityWell': {
       const by = realHeroes(b).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
-      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= 2 && apart(y, { u, v }) > 0);
+      const reach = top ? WELL_TOP : WELL_REACH;
+      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= reach && apart(y, { u, v }) > 0);
       // (each is thrown towards the well's middle, the nearest first, a shove aimed in (a drag would aim at the hero); the hero nearest lends it
       // its strength against their saves)
       for (const x of fs.sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id)) {
         fx(x);
-        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(top ? 3 : WELL_REACH, apart(x, { u, v })), 'shove', ev);
+        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(reach, apart(x, { u, v })), 'shove', ev);
       }
       break;
     }
@@ -1075,7 +1096,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     }
     case 'armyOfDead':
-      for (const at of graves.slice(0, top ? 5 : ARMY_WRAITHS)) fx(addUnit(b, 'wraith', at.u, at.v, RISEN_BOOST));
+      for (const at of graves.slice(0, top ? 5 : ARMY_WRAITHS)) fx(addUnit(b, 'wraith', at.u, at.v, risen(b, RISEN_BOOST)));
       break;
     case 'dawn':
       for (const x of fallenAll(b)) {
@@ -1168,7 +1189,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
     case 'raisedead':
       for (const x of corpses.slice(0, top ? 3 : RAISE_COUNT)) {
         (s.risen ??= []).push(x.id);
-        fx(addUnit(b, 'wraith', x.u, x.v, RISEN_BOOST));
+        fx(addUnit(b, 'wraith', x.u, x.v, risen(b, RISEN_BOOST)));
       }
       break;
     case 'cleanse':
@@ -1184,7 +1205,7 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
         mendUnit(x, x.maxHp * CLEANSE_HEAL * pot, ev);
         // (and wards them a moment against the next: STATUS-FX)
         ward(b, x);
-        if (top) x.shield = { hp: Math.round(x.maxHp * 0.15), until: b.t + SHIELD_MS };
+        if (top) layShield(b, x, { hp: Math.round(x.maxHp * 0.15), until: b.t + SHIELD_MS });
         fx(x);
       }
       break;
@@ -1288,8 +1309,9 @@ export function settleFalls(b: Battle, out: BattleEvent[]): void {
       x.rallyMult = undefined;
     }
     if (x.weakUntil !== undefined && x.weakUntil <= b.t) {
-      x.power = (x.power ?? 1) / HEX_MULT;
+      x.power = (x.power ?? 1) / (x.weakMult ?? HEX_MULT);
       x.weakUntil = undefined;
+      x.weakMult = undefined;
     }
   }
 }

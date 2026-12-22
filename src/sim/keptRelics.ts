@@ -71,7 +71,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   mourningBell: { id: 'mourningBell', name: 'Mourning Bell', rarity: 'common', lore: 'It rings once for each who rises.', plays: 'ten lives', n: { hp: [0.6, 0.8] }, glyph: 'B' },
   // ---- Rare
   runeLoupe: { id: 'runeLoupe', name: "Rune-Setter's Loupe", rarity: 'rare', lore: 'See the rune truly, and it gives more.', plays: 'runes', n: { rune: [0.1, 0.3] }, glyph: 'R' },
-  astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "The stars agreed to the king's request.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
+  astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "Through it, the stars stand closer.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
   graveBell: { id: 'graveBell', name: "Gravecaller's Bell", rarity: 'rare', lore: 'The dead and the tamed answer it alike.', plays: 'summoners: Undead, Beast, Machine', n: { summon: [0.15, 0.35] }, glyph: 'G' },
   heraldHorn: { id: 'heraldHorn', name: "Herald's Horn", rarity: 'rare', lore: "When it sounds, the king's word comes sooner.", plays: 'the Decree', n: { decree: [0.2, 0.45] }, glyph: 'H' },
   lastLantern: { id: 'lastLantern', name: 'Last Light Lantern', rarity: 'rare', lore: 'It burns brightest in the last watch.', plays: 'ten lives', n: { atk: [0.12, 0.25], guard: [0.08, 0.15] }, glyph: 'L' },
@@ -86,10 +86,10 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   phoenixFeather: { id: 'phoenixFeather', name: 'Phoenix Feather', rarity: 'legendary', lore: 'It has burned before. It will burn again.', plays: 'ten lives', n: { hp: [0.5, 1] }, glyph: 'P', art: 'phoenix' },
   // ---- Unique (one of each, won whole by a feat)
   karnokHourglass: { id: 'karnokHourglass', name: "Karnok's Hourglass", rarity: 'unique', lore: 'Karnok ended every road. This is the one he could not.', plays: 'anything', n: { ms: [6000, 6000] }, feat: "Reach the Long Road's tenth waystone (stage 100).", glyph: 'K' },
-  lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He kept his death in a jar. Now you keep it.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
+  lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He hid his death where no one would find it. The keep has it now.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
   firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
   // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)
-  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It is a long song.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
+  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
 };
 
 export const KEPT_IDS = Object.keys(KEPT) as KeptId[];
@@ -106,6 +106,9 @@ export function rankValue(id: KeptId, key: string, rank: number): number {
   const r = Math.max(1, Math.min(ranksOf(id), Math.round(rank)));
   const top = ranksOf(id) - 1;
   const v = top ? s[0] + ((s[1] - s[0]) * (r - 1)) / top : s[0];
+  // (FIX-RULES: lives are whole: the Marrow Chalice's 1.5 and 2.5 at ranks II and IV are 2 and 3, rounded as the ranks and the health
+  // here are, the half going up; a fight already gave the half life whole, so no run has fewer than it had)
+  if (key === 'lives') return Math.round(v);
   return Math.round(v * 10000) / 10000;
 }
 
@@ -136,8 +139,14 @@ export function readLoadout(raw: unknown): KeptLoadout | undefined {
   return out.length ? out : undefined;
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
-const sec = (ms: number) => `${Math.round(ms / 100) / 10} s`.replace('.0 s', ' s');
+/** A share in words, exact: the ranks between I and V step by halves and quarters of a point ("+2.5%", "+15.25%"), and a card that rounded
+ *  them said a rank gave more, or less, than the fight gives (FIX-PAID: the Whetstone's "+3%" a foe at rank II was 2.5%). */
+export const shareWord = (v: number): string => `${Math.round(v * 10000) / 100}%`;
+/** A wait in the fight's time, in words: a fight steps a tenth of a second at a time, so a wait is told as the step it ends on (3625 ms is
+ *  3.7 s, as it is in the fight). */
+export const waitWord = (ms: number): string => `${Math.ceil(Math.round(ms) / 100) / 10} s`;
+const pct = shareWord;
+const sec = waitWord;
 
 /** The relic's rule in words, at a rank (its card and the picker read it). */
 export function keptRule(id: KeptId, rank = 1): string {
@@ -150,11 +159,12 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'scribeInkwell':
       return `The king starts each fight with +${v('mana')} mana.`;
     case 'scoutLedger':
-      return `Heroes of a class the army is weak to deal +${pct(v('weak'))} more.`;
+      // (FIX-PAID: only an army run and the Long Road meet an army with a weakness, `Battle.foeArmy`; the card says so)
+      return `In army runs and on the Long Road: heroes of a class the army is weak to deal +${pct(v('weak'))} more.`;
     case 'mourningBell':
       return `A hero a life raises rises at ${pct(v('hp'))} health (not 50%).`;
     case 'runeLoupe':
-      return `Every worn rune gives +${pct(v('rune'))} more.`;
+      return `Every worn rune's numbers are +${pct(v('rune'))} greater, up to each number's cap.`;
     case 'astroLens':
       return `The king's spells deal and heal +${pct(v('spell'))} more.`;
     case 'graveBell':
@@ -166,11 +176,11 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'bloodWhetstone':
       return `+${pct(v('per'))} attack for each foe felled this wave, up to +${pct(v('max'))}.`;
     case 'kinshipCord':
-      return `The party's ${rank >= 4 ? 'two strongest traits each count' : 'strongest trait counts'} one hero more; its heroes +${pct(v('atk'))} attack.`;
+      return `The party's ${rank >= 4 ? 'two strongest traits each count' : 'strongest trait counts'} one hero more; ${rank >= 4 ? 'their' : 'its'} heroes +${pct(v('atk'))} attack.`;
     case 'spellCrown':
       return `Each spell the king casts: every hero +${pct(v('atk'))} attack for 6 s, stacking 3 times.`;
     case 'weakCodex':
-      return `The army's weakness hits ×${v('weak')} (not ×1.3)${rank >= 3 ? '; its resistances are ignored' : ''}.`;
+      return `In army runs and on the Long Road: the army's weakness hits ×${v('weak')} (not ×1.3)${rank >= 3 ? '; its resistances are ignored' : ''}.`;
     case 'marrowChalice':
       return `A run starts with ${10 + v('lives')} lives (not 10); a hero a life raises rises after ${sec(v('ms'))} (not 5 s).`;
     case 'greatEmber':

@@ -63,9 +63,10 @@ export const RUNE_KINDS: readonly RuneKind[] = ['ember', 'bulwark', 'arcana', 'g
 export const RUNE_NAMES: Readonly<Record<RuneKind, string>> = {
   ember: 'Ember', bulwark: 'Bulwark', arcana: 'Arcana', gale: 'Gale', hawk: 'Hawk', wellspring: 'Wellspring',
 };
-/** What each kind gives at level I (shares are 0.15 for +15%; `def` flat; `pow` lifts the skills, as a talent's does). FEWER-RUNES: about
+/** What each kind gives at level I (shares are 0.15 for +15%; `def` flat; `pow` is a share of every skill's strength, `runePow`). FEWER-RUNES: about
  *  four times the old numbers (Ember I was +2.8% attack, Bulwark I +0.7 defence and +3.5% hp, Hawk I +3.2% crit). */
-export const RUNE_STATS: Readonly<Record<RuneKind, Partial<Record<'atk' | 'hp' | 'def' | 'atkSpeed' | 'moveSpeed' | 'crit' | 'regen' | 'resist' | 'pow', number>>>> = {
+export type RuneStat = 'atk' | 'hp' | 'def' | 'atkSpeed' | 'moveSpeed' | 'crit' | 'regen' | 'resist' | 'pow';
+export const RUNE_STATS: Readonly<Record<RuneKind, Partial<Record<RuneStat, number>>>> = {
   ember: { atk: 0.14 },
   // (RUNE-FLOAT: Bulwark took in Warding's resist, at a little over half of Warding's own, and gives up a little hp for it: docs/notes/rune-float.md)
   bulwark: { def: 3, hp: 0.12, resist: 0.08 },
@@ -74,6 +75,21 @@ export const RUNE_STATS: Readonly<Record<RuneKind, Partial<Record<'atk' | 'hp' |
   hawk: { crit: 0.12 },
   wellspring: { regen: 0.008 },
 };
+/** FIX-PAID: what a rune of a kind and level gives, each number of it (shares as in `RUNE_STATS`; before the hero's caps).
+ *  A number rises by `RUNE_LEVEL`. One that would reach the gear's cap before level V (Hawk's crit and Wellspring's mending did at IV, so
+ *  merging two IVs gained nothing) climbs in even steps to the cap instead: a fifth of it a level, V at the cap. The card (`runeText`)
+ *  and the fight (`runeStats`) both read this. */
+export function runeGives(kind: RuneKind, lv: number, mult = 1): Partial<Record<RuneStat, number>> {
+  const k = RUNE_SCALE.k;
+  const out: Partial<Record<RuneStat, number>> = {};
+  for (const [stat, v] of Object.entries(RUNE_STATS[kind]) as [RuneStat, number][]) {
+    const cap = (CAPS as Record<string, number | undefined>)[stat];
+    const early = cap !== undefined && v * RUNE_LEVEL[RUNE_LEVEL.length - 2] * k >= cap;
+    // (`mult`: the Rune-Setter's Loupe, 1 without it)
+    out[stat] = early ? ((cap * lv) / (RUNE_LEVEL.length - 1)) * mult : v * (RUNE_LEVEL[lv] * k * mult);
+  }
+  return out;
+}
 /** FEWER-RUNES: every rune's signature, a small ability the gear already knows (`equipBases.ts`), its strength by the rune's level
  *  (`SIGNATURE_S`); a hero wearing two of a kind has the stronger one. `text` is what it does, in the page's words. */
 export const RUNE_SIGNATURE: Readonly<Partial<Record<RuneKind, { id: string; name: string; text: string }>>> = {
@@ -90,7 +106,7 @@ export const SIGNATURE_S: readonly number[] = [0, 0.5, 0.65, 0.8, 0.9, 1];
 export const FLOURISH_S = 1;
 /** The flourish a level V rune adds on top of its signature: a signature ability the gear already knows (`equipBases.ts`), at `FLOURISH_S`. */
 export const RUNE_FLOURISH: Readonly<Partial<Record<RuneKind, { id: string; name: string }>>> = {
-  ember: { id: 'dragonfire', name: 'Ember V: blows burn' },
+  ember: { id: 'dragonfire', name: 'Ember V: three blows in ten burn' },
   bulwark: { id: 'scaledWard', name: 'Bulwark V: a ward at the start' },
   arcana: { id: 'meditation', name: 'Arcana V: the mind gathers charge' },
   gale: { id: 'sprint', name: 'Gale V: haste at the start' },
@@ -104,13 +120,12 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const runeName = (r: Pick<Rune, 'kind' | 'lv'>): string => `${RUNE_NAMES[r.kind]} rune ${ROMAN[r.lv]}`;
 /** What a rune gives, in words ("+8% attack"). */
 export function runeText(r: Pick<Rune, 'kind' | 'lv'>): string {
-  const k = RUNE_LEVEL[r.lv] * RUNE_SCALE.k;
-  const pct = (v: number) => `${Math.round(v * k * 1000) / 10}%`;
-  // (a stat past the gear's cap is told at the cap, as the fight has it: Wellspring V's mending, a high Hawk's crits)
-  const s = Object.fromEntries(Object.entries(RUNE_STATS[r.kind]).map(([key, v]) => [key, Math.min(v, (CAPS[key as keyof typeof CAPS] ?? Infinity) / k)])) as (typeof RUNE_STATS)[RuneKind];
+  const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
+  // (a stat past the gear's cap is told at the cap, as the fight has it: Bulwark V's resist)
+  const s = Object.fromEntries(Object.entries(runeGives(r.kind, r.lv)).map(([key, v]) => [key, Math.min(v, CAPS[key as keyof typeof CAPS] ?? Infinity)])) as Partial<Record<RuneStat, number>>;
   const words: string[] = [];
   if (s.atk) words.push(`+${pct(s.atk)} attack`);
-  if (s.def) words.push(`+${Math.round(s.def * k * 10) / 10} defence`);
+  if (s.def) words.push(`+${Math.round(s.def * 10) / 10} defence`);
   if (s.hp) words.push(`+${pct(s.hp)} hp`);
   if (s.pow) words.push(`+${pct(s.pow)} skill power`);
   if (s.atkSpeed) words.push(`+${pct(s.atkSpeed)} attack speed`);
@@ -138,6 +153,16 @@ export function rollRune(state: RuneState, seed: number, stage: number, source: 
  *  source. Off in the game; it changes nothing. */
 export const RUNE_TALLY = { on: false, made: new Map<number, number>(), got: [] as { source: number; lv: number }[] };
 
+
+/** FIX-RUNS: how near the bag is to breaking a rune: 'last' with one place left, 'full' with none (the next find breaks the weakest, unless it
+ *  merges with a twin there); null with room. */
+export const bagNear = (n: number): 'last' | 'full' | null => (n >= BAG_MAX ? 'full' : n === BAG_MAX - 1 ? 'last' : null);
+/** The wave card's line, on the card of the wave that brought the bag so near. */
+export const bagWords = (n: number): string | null => {
+  const near = bagNear(n);
+  if (!near) return null;
+  return near === 'full' ? `Rune bag full: set or merge one, or the next find breaks the weakest for ${BREAK_GOLD} gold` : `Rune bag ${n} of ${BAG_MAX}: set one on a hero, or merge a pair`;
+};
 
 /** Whether a won wave gives a rune (FEWER-RUNES): the first (RUNE-WAVE-ONE, the owner's yes: a run's heroes have a rune from wave 2),
  *  every `RUNE_EVERY`th wave, and the last (`waves`, the run's count; 0 when it has none). */
@@ -279,10 +304,9 @@ export function runeStats(worn: readonly Rune[] | undefined, mult = 1): EquipSta
   let pow = 0;
   for (const r of worn) {
     // (KEPT-RELICS: the Rune-Setter's Loupe: `mult`, 1 without it)
-    const k = RUNE_LEVEL[r.lv] * RUNE_SCALE.k * mult;
-    for (const [stat, v] of Object.entries(RUNE_STATS[r.kind]) as [string, number][]) {
-      if (stat === 'pow') pow += v * k;
-      else (out as unknown as Record<string, number>)[stat] += v * k;
+    for (const [stat, v] of Object.entries(runeGives(r.kind, r.lv, mult)) as [string, number][]) {
+      if (stat === 'pow') pow += v;
+      else (out as unknown as Record<string, number>)[stat] += v;
     }
     // (the kind's signature, the strongest of a kind the hero wears; and level V's flourish)
     const sig = RUNE_SIGNATURE[r.kind];
@@ -292,7 +316,8 @@ export function runeStats(worn: readonly Rune[] | undefined, mult = 1): EquipSta
     const f = r.lv === 5 ? RUNE_FLOURISH[r.kind] : undefined;
     if (f && !out.abilities.some((a) => a.id === f.id)) out.abilities.push({ id: f.id, name: f.name, s: FLOURISH_S });
   }
-  if (pow) out.tal = { pow };
+  // (FIX-PAID: Arcana's own key, a share of the skill itself (`powered` multiplies by it); a talent's `pow` is added to the skill's tune)
+  if (pow) out.tal = { runePow: pow };
   return out;
 }
 
@@ -380,7 +405,7 @@ export function runeTotals(worn: readonly Rune[] | undefined): string {
   if (s.atk) out.push(`+${pct(s.atk)} attack`);
   if (s.hp) out.push(`+${pct(s.hp)} hp`);
   if (s.def) out.push(`+${Math.round(s.def * 10) / 10} defence`);
-  if (s.tal?.pow) out.push(`+${pct(s.tal.pow)} skill power`);
+  if (s.tal?.runePow) out.push(`+${pct(s.tal.runePow)} skill power`);
   if (s.atkSpeed) out.push(`+${pct(s.atkSpeed)} attack speed`);
   if (s.moveSpeed) out.push(`+${pct(s.moveSpeed)} move speed`);
   if (s.crit) out.push(`+${pct(s.crit)} crit chance`);

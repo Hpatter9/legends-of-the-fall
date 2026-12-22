@@ -14,7 +14,8 @@ import { mixSeed, Rng } from './rng';
 import { grantTomes, type TomeSize } from './tomes';
 import { readTrade } from './traders';
 import { REMEDY_LIST, grantRemedy, type RemedyId } from './remedies';
-import { addShards, relicShelf, type ShardGain } from './keptCollection';
+import { addShards, relicFull, RELIC_FULL, relicShelf, type ShardGain } from './keptCollection';
+import { count } from './numWords';
 import type { KeptId } from './keptRelics';
 
 const STALL_SALT = 0x57a11;
@@ -93,7 +94,9 @@ export const copiesLeft = (m: Meta, w: Ware, day: number): number => Math.max(0,
 export function whyNotBuy(m: Meta, w: Ware, day: number): string | null {
   if (standingOf(m) < w.standing) return `Standing ${w.standing}`;
   if (copiesLeft(m, w, day) <= 0) return 'Sold out';
-  if (m.crowns < w.price) return `Needs ${w.price - m.crowns} more crowns`;
+  // (FIX-PAID: shards of a relic at its last rank only came back as crowns, fewer than the price: a bundle bought for nothing)
+  if (w.type === 'relic' && relicFull(m, w.relic)) return RELIC_FULL;
+  if (m.crowns < w.price) return `Needs ${count(w.price - m.crowns, 'more crown')}`;
   return null;
 }
 
@@ -142,11 +145,11 @@ export const STALL_TABS: readonly StallTab[] = ['books', 'relics', 'tomes', 'che
  *  stream, kept as it was when the gear's tabs went (KEPT-RELICS 5), so she says on each tab what she said before. */
 const LINE_SLOT: Readonly<Record<StallTab, number>> = { books: 1, tomes: 3, chests: 4, relics: 8 };
 const LINES: Readonly<Record<StallTab | 'open', readonly string[]>> = {
-  open: ['Morning, Your Majesty. Don’t touch the ones that hum.', 'Everything’s genuine. Mostly.', 'Back again? I’ll put the kettle on.', 'Fresh off the cart, Your Majesty. Mind the step.'],
-  books: ['Every one of these was somebody’s whole life. Mind the margins.', 'Read it twice. Fight with it once.', 'A book a day keeps the goblins away. Nearly.'],
-  tomes: ['A little light reading. Very little, very light.', 'One of these and they’ll know things they’ll wish they didn’t.'],
-  chests: ['Locked, sealed, and none of my business what’s inside.', 'A gold chest I’d sell my own mother for. Well. Rent her.'],
-  relics: ['Relics, Your Majesty. Every one of them was somebody’s last hope.', 'A shard today, a crown tomorrow. Well, a relic. You know what I mean.', 'They hum when a king walks past. That’s how I know they’re real.'],
+  open: ['Good morning, Your Majesty. Do not touch the ones that hum.', 'It all came from somewhere. I ask, and I remember.', 'You came back. Not all of my customers do.', 'Fresh off the cart, Your Majesty. The road was bad this week.'],
+  books: ['Every one of these was somebody’s whole life. Turn the pages gently.', 'Read it twice. Fight with it once.', 'I got these out of a burning house. Somebody should read them.'],
+  tomes: ['Small books. They were written by people who had little time.', 'Your heroes will learn from it. It will not be easy to read.'],
+  chests: ['Locked and sealed. I have not looked inside. I never do.', 'The gold one was buried under a chapel. Take good care of it.'],
+  relics: ['Relics, Your Majesty. Every one of them was somebody’s last hope.', 'A shard is not much. Enough of them, and it wakes.', 'They hum when a king walks past. That is how I know they are true.'],
 };
 /** What Hester says when the stall opens (`tab` undefined) or on a tab: drawn from a side stream of the day, so a reload says the same. */
 export function hesterLine(m: Meta, day: number, tab?: StallTab): string {
@@ -156,8 +159,8 @@ export function hesterLine(m: Meta, day: number, tab?: StallTab): string {
 }
 /** What she says on a new standing. */
 export const STANDING_LINES: Readonly<Record<2 | 3, string>> = {
-  2: 'You’re good for it. I’ll show you the back shelf.',
-  3: 'Between friends, then. Come and see what I don’t put out.',
+  2: 'I trust you now. Come and see the back shelf.',
+  3: 'You are a friend of this stall. Come and see what I do not put out.',
 };
 
 /** Whether the day's stock is new and the stall has not been looked at today (the plate's gold dot). */

@@ -13,12 +13,12 @@ import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type M
 
 import { tickHazards } from './hazards';
 import { layFieldHazards, rooted, tipBrazier, totemStep, trapScore, trapSecond, trapStep, trapsTick } from './fieldTraps';
-import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
+import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, FLY_JUMP, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
 import { cloneBoard } from './chain';
 import { weatherOf } from './weather';
 import type { LayoutId } from './layouts';
 import { twistBoard, type TwistFx } from './twists';
-import { firstStep, walkFrom } from './path';
+import { firstStep, walkFrom, type Walk } from './path';
 import { mixSeed, Rng } from './rng';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
@@ -33,7 +33,6 @@ import { VAIN_DUEL } from './nemesisTraits';
 import type { DuelRing } from './duelRing';
 import { duelEnd, fenceRing, inRing } from './duelRing';
 import { MARCH } from './march';
-import { ritesFall, tickRites } from './chapelRooms';
 import { bondCover, bondFall, startBonds, tickBonds, type BondPair } from './bonds';
 import { dangerFor, dodgeStep, sigHp, tickSignatures, trySignature, type BossWarning, type SigElement, type SigState } from './bossAttacks';
 import { ailCtx, AILMENT_SWITCH, blindMiss, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
@@ -44,14 +43,14 @@ import { autoCast } from './autoCast';
 import type { SetHooks } from './relicSets';
 import { kindsOf, legacyFeatured, traitsOf, traitEffects, TRAIT_PERKS, type TraitEffects } from './traits';
 import { fightMatch, matchMult, type Match } from './armyWeakness';
-import { perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
+import { perkAt, perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
 import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
 import { mergeEffects, type RelicHooks } from './relics';
-import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicFight';
+import { relicBlow, relicFall, relicHurt, relicRose, relicSpeed, relicStart } from './relicFight';
 import { featuredOf, isShade, keptDamage, keptFell, keptSpare, keptStart, keptSummon, keptTick, keptTraits, type KeptState } from './keptFight';
 import type { KeptId, KeptLoadout } from './keptRelics';
 import { landCombo, startCombo, tickCombo, type ComboState } from './combos';
-import { startDuoCombos, type DuoState } from './duoCombos';
+import { duoBlow, startDuoCombos, type DuoState } from './duoCombos';
 import type { EquipStats } from './equipment';
 import { heroKitOf, startPool, startUlt, ultOnDamage, type KitState } from './heroKits';
 import { applyOrders, type LogEntry, type Order } from './orders';
@@ -70,6 +69,7 @@ import { statMults, type StatMults } from './statPower';
 import { blastThrows, type Throws } from './kits/ranged';
 import { swapPlaces } from './toolkit/blink';
 import { FEEL } from './feel';
+import { tellTire, tickTire } from './foesTire';
 import { fightLives, LIVES_RULE, outOfTime, partyFell, tickLives, type FightLives } from './lives';
 import type { VigilId } from './chapelRooms';
 import { airborne, erupt, shotWall, tickToolkit, WALL, type Aura, type Burrowing, type Wall, type WallKind } from './toolkit';
@@ -79,6 +79,22 @@ export const TICK_MS = 100;
 export const ICE_SLIDE = 0.5;
 /** The usual board gained two rows between the armies (a gap of 5 where 3 was); everyone's steps take this share of their time on it, so the two sides still meet about as soon as they did. */
 export const USUAL_WALK = 0.75;
+/** FIX-PAID: the castle's Stable counted evenly over a walk (`stepTo`): each level is its 4% of the steps a hero takes, not lost to the
+ *  tick. Off: a step is cut short only when that crosses a tick, as it was (most heroes then gain nothing from the first levels). */
+export const STABLE_EVEN = { on: true };
+/** FIX-PAID 2: the same evening-out for everything else that quickens a hero's step (a talent's, glyph's, rune's or Boon's move speed, a
+ *  haste, a trait's or perk's speed, a formation's, a tactic's, a kit's shape, a passive's march): a few per cent shortened the step by a
+ *  few ms and it still ended on the same tick (`node tools/fix-paid/moves.mjs` counts it: a +4% glyph moves 65 heroes of 70 no faster, a +6% talent 33).
+ *  On, a hero's quickened step is what it takes on the tick with nothing quickening it, less the whole share, and the tick's wait is owed
+ *  to its next step (`Unit.stepOwed`), as the Stable's is. The heroes' side only: a foe's pace is no promise made to the player, and the
+ *  foes walk as they did. A step that nothing quickens is as it always was. On since the owner's yes (docs/notes/fix-paid-moves.md); off for the recorded fights. */
+export const MOVE_EVEN = { on: true };
+/** FIX-PAID: faster blows a player collected, counted evenly over a fight (`swing`). A fighter acts on the tick, so a blow a few ms shorter
+ *  ended on the same tick: a knight's Gale rune II swung exactly as often as its Gale I, and Gale V gave +57% for the +80% on its card.
+ *  On: for a hero whose blows are quickened (or slowed) by a rune (the Loupe's share with it) or a Boon, the blow is what it takes on the
+ *  tick without those, less their share, and what the tick still makes the hero wait is owed to its next blow (`Unit.blowOwed`). A
+ *  fighter with none of them swings exactly as it always did. Off: every blow as it was. */
+export const BLOW_EVEN = { on: true };
 /** How many tiles fog takes off every shooter's range. */
 export const FOG_RANGE = 1;
 /** A fight still going after this long is lost (the foes held). */
@@ -109,6 +125,12 @@ export interface Unit {
   busyUntil: number;
   /** The step being walked: the tile it left, and when and for how long. */
   step?: { u: number; v: number; h: number; at: number; ms: number; arc?: number };
+  /** FIX-PAID: the time the tick made this hero wait over its last step's length with the castle's Stable (under a tick), taken off
+   *  its next step (`STABLE_EVEN`; with `MOVE_EVEN` on, any quickened step's). Unset without a Stable. */
+  stepOwed?: number;
+  /** FIX-PAID: the time the tick made this hero wait over its last blow's length with a rune's or a Boon's faster blows (under a tick),
+   *  taken off its next blow (`BLOW_EVEN`). Unset without them. */
+  blowOwed?: number;
   /** The blow being swung, from when and for how long. */
   swing?: { at: number; ms: number; to: number };
   /** When a quick shooter last stepped back from a brute, and a quick blade last stepped round a foe (STATS batch 6, `kiteStep`, `flankStep`). */
@@ -169,6 +191,8 @@ export interface Unit {
   rallyUntil?: number;
   /** Attack cut (Hex) until then (reverted when it fades). */
   weakUntil?: number;
+  /** What the weakening multiplied its attack by, when not the Hex's (`weakFor` with its own share: Askel's): what its end undoes. */
+  weakMult?: number;
   /** Takes extra from every blow until then (Deep Freeze). */
   brittleUntil?: number;
   /** Charmed (Kitsune) until then: fights its own side. */
@@ -238,6 +262,8 @@ export interface Unit {
   owner?: number;
   /** All healing it receives is multiplied by this (a holy-ground twist); absent is x1. */
   healMult?: number;
+  /** FOES-TIRE: the share of its healing a foe has left in a long fight (`foesTire.ts`; none: all of it). */
+  tired?: number;
   /** RELICS-3 (`relicFight.ts`): kills this fight (Ash-Tooth), blows struck (Tempest Ring), where it stood at the start (Quarry Gauntlet), and
    *  until when a foe is slowed by the Rime Pearl. */
   relicKills?: number;
@@ -293,7 +319,7 @@ export interface Unit {
    *  burrows (it cannot act, be targeted or be struck, and its tile is free); an aura's guard (a share less damage taken) and attack lift. */
   air?: number;
   under?: Burrowing;
-  auraGuard?: { share: number; until: number };
+  auraGuard?: { share: number; until: number; /** An Eidolon's own (Gorm's): an aura as strong does not take its place while it lasts. */ own?: true };
   auraAtk?: { mult: number; until: number };
 }
 
@@ -414,9 +440,11 @@ export type BattleEvent =
   | { kind: 'aura'; by: number; at: At | null; reach: number; what: string; ms: number }
   /** A healer raised a fallen hero (RPG-SPELLS batch 2): the page plays its getting up. */
   | { kind: 'revive'; by: number; to: number; hp: number }
+  /** FOES-TIRE: the foes' healing has begun to fade (`foesTire.ts`), said once, as one of them first heals after it. */
+  | { kind: 'tire' }
   /** TEN-LIVES: lives were spent: the heroes they raised (none for a clock bought back), the lives left, and why (a fallen hero's
    *  timer, the whole party down at once, or the time run out). */
-  | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time' }
+  | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time'; /** LAST RITES: the hero among them who cost no life. */ rite?: number }
   /** A fighter a skill called up fades away (a wraith, a standard). */
   | { kind: 'fade'; to: number }
   /** A kit marks a fighter (a bounty, a condemnation, a charge, a pin, a stance) for `ms`. */
@@ -468,8 +496,6 @@ export interface Battle {
   relics?: { team: TraitEffects; first?: number; revive?: boolean; set?: SetHooks; hooks?: RelicHooks };
   /** Whether the relic's revive has been spent this fight. */
   revived?: boolean;
-  /** DEPTH-BUILD (`chapelRooms.ts`): the Chapel's Last Rites, ready in this fight: the hero it marked to rise, when, and whether it has. */
-  rites?: { id?: number; at?: number; done?: boolean };
   /** TEN-LIVES: the run's lives, as this fight has them (`lives.ts`); a fight without them plays as it always did. */
   lives?: FightLives;
   /** DEPTH-BUILD (`bonds.ts`): the bonded and rival pairs on the board, fixed as the fight starts, and the snapshot they came from. */
@@ -506,6 +532,8 @@ export interface Battle {
   heroHeal?: number;
   /** DEPTH-BUILD: the foes' heals' multiplier (a night march halves them) and the night itself (shots below height 2 reach a tile less). */
   foeHeal?: number;
+  /** FOES-TIRE: the page has been told that the foes' healing fades. */
+  tireTold?: boolean;
   night?: boolean;
   /** The five-hero combo this fight has, when the placed heroes make one (`combos.ts`). */
   combo?: ComboState;
@@ -657,7 +685,7 @@ export interface Stage {
   /** DEPTH-BUILD (`march.ts`): every foe's healing is multiplied by this, and a night march's reach rule. */
   foeHeal?: number;
   night?: boolean;
-  /** DEPTH-BUILD (`chapelRooms.ts`): the Chapel's Last Rites is ready in this fight. */
+  /** LAST RITES (`chapelRooms.ts`): the Chapel's third room is ready in this fight: the first hero a life would raise costs none. */
   rites?: boolean;
   /** TEN-LIVES: the lives the run has left for this fight, and the Chapel's Vigil its orders chose (`lives.ts`). */
   lives?: number;
@@ -748,8 +776,9 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.heal && stage.heal !== 1) b.heroHeal = stage.heal;
   if (stage.foeHeal && stage.foeHeal !== 1) b.foeHeal = stage.foeHeal;
   if (stage.night) b.night = true;
-  if (stage.rites) b.rites = {};
   if (stage.lives !== undefined && LIVES_RULE.on) b.lives = fightLives(stage.lives, stage.vigil);
+  // (LAST RITES: the first hero a life would raise costs none)
+  if (stage.rites && b.lives) b.lives.rite = true;
   if (stage.bonds && Object.keys(stage.bonds).length) b.bondSnap = stage.bonds;
   if (stage.foeArmy) b.foeArmy = stage.foeArmy;
   // the foes: fighters in the front row (v = DEPLOY_ROWS - 1), shooters at the back, by a side stream of the seed; each takes the
@@ -1076,6 +1105,7 @@ function stepOnce(b: Battle): BattleEvent[] {
     return out;
   }
   b.t += TICK_MS;
+  tickTire(b);
   const rng = new Rng(b.rng);
   out.push(...b.spells.events.splice(0));
   // (the player's taps since the last tick are applied now, so each is tied to a tick and the fight replays)
@@ -1090,7 +1120,6 @@ function stepOnce(b: Battle): BattleEvent[] {
   tickStatus(b, out);
   if (b.perk) tickPerks(b, out);
   tickMythics(b, out);
-  if (b.rites?.id !== undefined) tickRites(b, out);
   // (TEN-LIVES: a fallen hero whose five seconds are up rises, a life spent)
   if (b.lives) tickLives(b, out);
   if (b.kr) keptTick(b, out);
@@ -1108,6 +1137,7 @@ function stepOnce(b: Battle): BattleEvent[] {
   }
   b.rng = rng.state;
   tickCombo(b, out);
+  tellTire(b, out);
   for (const u of b.units) if (u.alive && u.phase && !u.phase.done && u.hp <= u.maxHp * u.phase.at) enterPhase(b, u, out);
   // (the Nemesis War, phase 4: a duel ends with the champion's fall, the nemesis's, or its sixty seconds, `duelRing.ts`)
   if (b.duel) {
@@ -1212,6 +1242,8 @@ function settle(b: Battle, p: Pending, out: BattleEvent[]): void {
     if (b.perk) perkBlow(b, by, target, !!p.crit, p.dmg, out);
     kitBlow(b, by, target, !!p.crit, p.dmg, out);
     if (isMythic(by.def)) mythicBlow(b, by, out);
+    // (FIX-RULES: a duo's bleeding blade and splash rounds, `duoCombos.ts`)
+    if (by.kx) duoBlow(b, by, target, p.dmg, out);
     if (by.electrifiedUntil && by.electrifiedUntil > b.t) {
       const chainTargets = b.units
         .filter((u) => u.alive && u.side === target.side && u.id !== target.id && apart(target, u) <= 2)
@@ -1377,11 +1409,12 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     }
   }
 
-  // Vampire trait milestone (five Vampires): a blow that leaves a Vampire under 30% health (not a fatal one) bursts it into a swarm of bats:
-  // it mends 15% of its health and comes together on the free tile within 2 farthest from the foes (once a fight; no stream is drawn)
+  // Vampire trait milestone (the Swarm, three Vampires; five before the perks): a blow that leaves a Vampire under 30% health (not a fatal one) bursts it into a swarm of bats:
+  // it comes together on the free tile within 2 farthest from the foes (once a wave; no stream is drawn). The old bonus,
+  // perks off, also mended 15% of its health
   if (b.traits?.vampireSwarm && traitsOf(to.def).includes('vampire') && !to.vampireSwarmUsed && !killed && to.hp < to.maxHp * 0.3) {
     to.vampireSwarmUsed = true;
-    mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
+    if (!perkAt(b, 'vampire', 1)) mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
     const from = { u: to.u, v: to.v };
     const foes = b.units.filter((u) => u.alive && u.side !== to.side);
     const far = (at: { u: number; v: number }) => (foes.length ? Math.min(...foes.map((f) => apart(at, f))) : 0);
@@ -1424,8 +1457,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (killed && b.kr && to.side === 'hero' && keptSpare(b, to, out)) killed = false;
   if (!killed && to.eq) fxHurt(b, to, out);
   if (killed) {
-    // (DEPTH-BUILD: the Chapel's Last Rites marks the first hero to fall in the wave to rise)
-    if (b.rites && to.side === 'hero') ritesFall(b, to);
     if (b.bonds && to.side === 'hero') bondFall(b, to);
     if (b.spells.pv && passiveHooks.fell) passiveHooks.fell(b, by, to, out);
     if (credit) {
@@ -1497,6 +1528,17 @@ const PERCH_SHOOTER = 1.6;
 const PERCH_MELEE = 1.2;
 /** The most extra walking a fighter does, past the nearest tile it could strike from, for the sake of better footing. */
 const PERCH_DETOUR = 4;
+/** The walks open to a fighter: its own, and for a winged one set down over ground nobody stands on (lava, the rocks and trees beside the
+ *  road) with no step to take from there, those of its wings, back in. FIX-LATE-GAME: a demon is spared lava and falls (`flies`) but walks
+ *  with an ordinary jump, so a knock-back (`toolkit/move.ts`) could leave it out there, where no blade could reach it: the fight stood
+ *  still to the end of its time, ten minutes, and was lost with the party in good health. */
+function walksOf(b: Battle, me: Unit, blocked: ReadonlySet<number>): Walk {
+  const def = defOf(me);
+  // (no step at all, were every other fighter away: one hemmed in for a moment waits, as ever)
+  const stuck = !!def.flies && def.jump < FLY_JUMP && !standable(tileOf(b, me)) && !walkFrom(b.board, me, def.jump, new Set(), me.side).cost.some((c) => c > 0 && c < Infinity);
+  return walkFrom(b.board, me, stuck ? FLY_JUMP : def.jump, blocked, me.side);
+}
+
 /** The most further a fighter walks (cost) to strike the foe nearest it as the crow flies, past the foe it could strike soonest
  *  (BATTLE-FEEL, docs/notes/battle-feel.md): a foe further than that by walking is passed over for one nearer by walking. */
 export const FAR_WALK = 4;
@@ -1731,7 +1773,7 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   if (danger) for (const i of danger) blocked.add(i);
   // (a duel's two keep to its ring, phase 4)
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   const wound = 1 - me.hp / me.maxHp;
   // a badly hurt fighter with nobody to strike makes for a shrine close by
   if (wound > 0.4 && b.groundFx) {
@@ -1783,7 +1825,7 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   }
   // nobody can be got at from here: close in on the nearest anyway, round the others if the way is free
   const near = byDistance[0];
-  const open = walkFrom(b.board, me, def.jump, new Set(), me.side);
+  const open = walksOf(b, me, new Set());
   const next = firstStep(open, near.v * b.board.w + near.u);
   if (next !== null && !blocked.has(next)) return stepTo(b, me, next, out);
   // (BATTLE-FEEL round 2: a melee hero with a still shooter or caster of its own in the way, in a gap in a wall say, changes places with it)
@@ -1814,6 +1856,16 @@ export function unjam(b: Battle, me: Unit, def: UnitDef, f: Unit | undefined, ou
   return true;
 }
 
+/** FIX-PAID: the share of a hero's quicker blows that it collected: its worn runes' attack speed (`EquipStats.runeQuick`, the Loupe's
+ *  share in it) and the run's Boons' (their team speed, and the Huntmaster's Harness while it lasts). 1 for a hero with none and for
+ *  every foe (what a hero calls up shares the Boons' speed, as it always did). Read by `swing` (`BLOW_EVEN`). */
+export function paidQuick(b: Battle, me: Unit): number {
+  if (me.side !== 'hero') return 1;
+  const all = 1 + (me.eq?.atkSpeed ?? 0);
+  const rune = me.eq?.runeQuick ? all / (all - me.eq.runeQuick) : 1;
+  return rune * (b.relics?.team?.speed ?? 1) * relicSpeed(b, me);
+}
+
 export function swing(b: Battle, me: Unit, to: Unit, rng: Rng, out: BattleEvent[]): void {
   const def = me.kx ? kitDef(b, me, defOf(me)) : defOf(me);
   const way = wayTo(me, to);
@@ -1833,8 +1885,21 @@ export function swing(b: Battle, me: Unit, to: Unit, rng: Rng, out: BattleEvent[
   if (rush > 1) out.push({ kind: 'style', by: me.id, what: 'Charge!' });
   const dmg = Math.max(1, Math.round(Math.max(1, atkOf(me) - Math.max(0, defenceOf(to) - pierceOf(me))) * mult * rush * gangOf(b, me, to) * crit * preyOf(me, to) * farOf(me, to) * finishOf(me, to) * relicBlow(b, me, to, crit, !!def.shot && hMe > hTo) * rng.range(0.9, 1.1) * BLOW_SCALE * blowFit(b, me, to) * (r.res === 'glance' ? GLANCE_SHARE : 1) * (b.formation && r.res !== 'miss' ? formationBlow(b, me) : 1) * (b.tactic?.edgeAt !== undefined && r.res !== 'miss' ? chargeBlow(b, me, to) : 1)));
   const quick = speedOf(b, me) * frenzyOf(b, me) * (1 + (me.eq?.atkSpeed ?? 0)) * (me.kx ? kitQuick(b, me) : 1) * blowStatsOf(b, me).quick;
-  const atkMs = Math.round(def.atkMs / quick);
-  const windup = Math.min(def.shot ? 500 : 400, Math.round(atkMs * 0.4));
+  let atkMs = Math.round(def.atkMs / quick);
+  // (the blow's own length, for its wind-up; what is owed below shortens only the wait after it)
+  let whole = atkMs;
+  // (FIX-PAID: as the Stable's steps in `stepTo`. With a rune's or a Boon's share, the blow is what it takes on the tick without them,
+  //  less their share; what the tick still makes the hero wait over that is owed to its next blow, so over a fight it swings as much
+  //  oftener as its cards say. Without them: as it always was)
+  const paid = BLOW_EVEN.on ? paidQuick(b, me) : 1;
+  if (paid !== 1) {
+    const plain = Math.ceil(Math.round(def.atkMs / (quick / paid)) / TICK_MS) * TICK_MS;
+    // (in whole ms, so no fraction drifts over a fight)
+    whole = Math.max(1, Math.round(plain / paid));
+    atkMs = Math.max(1, whole - (me.blowOwed ?? 0));
+    me.blowOwed = Math.ceil(atkMs / TICK_MS) * TICK_MS - atkMs;
+  }
+  const windup = Math.min(def.shot ? 500 : 400, Math.round(whole * 0.4));
   me.swing = { at: b.t, ms: windup + 250, to: to.id };
   me.busyUntil = b.t + atkMs;
   b.pending.push({ at: b.t + windup, kind: def.shot ? 'release' : 'land', by: me.id, to: to.id, dmg, heavy: mult * crit * rush >= 1.4, crit: crit > 1, res: r.res, ...(r.turned ? { turned: true } : {}) });
@@ -1874,7 +1939,24 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
     me.kx.momentum = me.kx.lastWay === way ? Math.min(5, (me.kx.momentum ?? 0) + 1) : 1;
     me.kx.lastWay = way;
   }
-  const ms = Math.round((def.moveMs * cost) / (speedOf(b, me) * (me.kx ? kitQuick(b, me, true) : 1) * (1 + (me.eq?.moveSpeed ?? 0)) * (me.side === 'hero' ? b.heroMove ?? 1 : 1) * (b.twist?.chill ?? 1) * (b.formation ? formationMove(b, me) : 1) * (b.tactic?.edgeAt !== undefined ? chargeMove(b, me) : 1) * (me.nem ? nemMove(me) : 1) * (me.pv?.march !== undefined && me.pv.march > b.t ? 2.5 : 1)) * (b.walk ?? 1));
+  // (everything that quickens the step but the castle's Stable)
+  const quick = speedOf(b, me) * (me.kx ? kitQuick(b, me, true) : 1) * (1 + (me.eq?.moveSpeed ?? 0)) * (b.twist?.chill ?? 1) * (b.formation ? formationMove(b, me) : 1) * (b.tactic?.edgeAt !== undefined ? chargeMove(b, me) : 1) * (me.nem ? nemMove(me) : 1) * (me.pv?.march !== undefined && me.pv.march > b.t ? 2.5 : 1);
+  const stable = me.side === 'hero' ? b.heroMove ?? 1 : 1;
+  let ms = Math.round((def.moveMs * cost) / (quick * stable) * (b.walk ?? 1));
+  // (FIX-PAID: a fighter acts on the tick, so a step a few ms shorter ended on the same tick and the Stable's first levels moved hardly
+  //  anyone. With the Stable, the step is what it takes on the tick without it, less the Stable's share; what the tick still makes the
+  //  hero wait over that is owed to its next step, so over a walk it is as much faster as the Stable says. No Stable: as it always was)
+  if (MOVE_EVEN.on && me.side === 'hero' && quick * stable > 1) {
+    // (FIX-PAID 2: every quickening counted whole, the Stable's among them; with the Stable alone this is the rule below, to the ms)
+    const plain = Math.ceil(Math.round(def.moveMs * cost * (b.walk ?? 1)) / TICK_MS) * TICK_MS;
+    ms = Math.max(1, Math.round(plain / (quick * stable)) - (me.stepOwed ?? 0));
+    me.stepOwed = Math.ceil(ms / TICK_MS) * TICK_MS - ms;
+  } else if (stable !== 1 && STABLE_EVEN.on) {
+    const plain = Math.ceil(Math.round((def.moveMs * cost) / quick * (b.walk ?? 1)) / TICK_MS) * TICK_MS;
+    // (in whole ms, so no fraction drifts over a walk)
+    ms = Math.max(1, Math.round(plain / stable) - (me.stepOwed ?? 0));
+    me.stepOwed = Math.ceil(ms / TICK_MS) * TICK_MS - ms;
+  }
   me.step = { u: me.u, v: me.v, h: from.h, at: b.t, ms };
   me.facing = wayTo(me, next);
   me.u = next.u;
@@ -1895,11 +1977,10 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
 /** A feared fighter's step: a free tile next to it, further from the foes (none: it cowers where it is). */
 function flee(b: Battle, me: Unit, out: BattleEvent[]): void {
   me.step = undefined;
-  const def = defOf(me);
   const blocked = new Set<number>();
   for (const x of b.units) if (x.alive && x !== me) blocked.add(x.v * b.board.w + x.u);
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   const steps: { i: number; u: number; v: number }[] = [];
   for (let i = 0; i < walk.cost.length; i++) {
     const t = b.board.tiles[i];
@@ -1932,11 +2013,10 @@ function runOff(b: Battle, me: Unit, out: BattleEvent[]): void {
     out.push({ kind: 'fade', to: me.id });
     return;
   }
-  const def = defOf(me);
   const blocked = new Set<number>();
   for (const x of b.units) if (x.alive && x !== me) blocked.add(x.v * b.board.w + x.u);
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   let goal = -1;
   // (row 0's tiles are the first `w` of the board)
   for (let i = 0; i < b.board.w; i++) {

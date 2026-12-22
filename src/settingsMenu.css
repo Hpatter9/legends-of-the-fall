@@ -13,6 +13,9 @@
 
 /* the releases: a card each, newest first; the older ranges fold under "Earlier updates" */
 #settingsBody .setting.update { display: block; }
+/* (UPDATE-PROGRESS: a new version being fetched) */
+#settingsBody .updateFetching { margin: 0 0 10px; text-align: center; font: 700 13px/1.3 var(--body); color: var(--kk-gold); font-variant-numeric: tabular-nums; }
+#settingsBody .updateFetching[hidden] { display: none; }
 #settingsBody .update ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.4; }
 #settingsBody .update li + li { margin-top: 3px; }
 #settingsBody .setting.earlier { display: block; }

@@ -13,7 +13,7 @@ import type { Army } from './sim/armies';
 import { sheetInfo } from './render/sheets';
 import { rearView } from './render/heroFacing';
 import { canvasOf, ROWS, shrinkRig, type Small } from './render/smallRig';
-import { loadImage } from './render/loadImage';
+import { loadUntilIn } from './render/loadImage';
 import { onSettings, settings, saverOn } from './settings';
 import { EMOTE_NAMES, EMOTES } from './tavern';
 import { goatSheet } from './duchess';
@@ -63,7 +63,8 @@ function loadArt(): Promise<Art> {
   if (artLoading) return artLoading;
   artLoading = (async () => {
     const got: Art = {};
-    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadImage(url))));
+    // (FIX-SPEED 2: a painting that fails, the line dropped, is asked for again; one failure used to leave the camp unpainted)
+    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadUntilIn(url))));
     return (art = got);
   })().catch((error: unknown) => {
     artLoading = null;
@@ -411,7 +412,14 @@ export class CampScene {
     // (the owner's call: the plate sits low in the scene, in the clear ground above the bottom bar, rather than just under the party:
     //  never higher than the table's own spot, and 10 px above the scene's foot)
     const spot = this.at(camp.table.x, camp.table.y + 1);
-    const room = this.root.clientHeight - (this.plate.offsetHeight || 60) - 10;
+    // (FIX-UI: with a quest followed and a run to carry on, the bar is tall and the scene short, and the plate covered the two heroes in
+    // front of the fire: it gives up its last line, then its eyebrow, until it stands clear of their feet)
+    const feet = Math.max(0, ...ringSpots(this.party.length, camp.w, camp.h).map((s) => parseFloat(this.at(s.x, s.y).top)));
+    const roomFor = (): number => this.root.clientHeight - (this.plate.offsetHeight || 60) - 10;
+    this.plate.classList.remove('cpShort', 'cpShorter');
+    if (roomFor() < feet) this.plate.classList.add('cpShort');
+    if (roomFor() < feet) this.plate.classList.add('cpShorter');
+    const room = roomFor();
     Object.assign(this.plate.style, { left: spot.left, top: `${Math.max(parseFloat(spot.top), room)}px` });
   }
 
@@ -1064,7 +1072,7 @@ export class CampScene {
     const y = box.top + (g.y - 34) * this.unit;
 
     if (claimed) {
-      showQuip({ x, y }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip({ x, y }, 'Duchess stands up. There is nothing more in the hay today.', { who: 'Duchess', goat: true, hold: 2200 });
       return;
     }
 

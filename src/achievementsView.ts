@@ -2,13 +2,14 @@
 // the achievement list; the rules are in `src/sim/achievements.ts`.
 
 import { medalUrl } from './achievementMedalRules';
-import { AWARD_JOKES } from './quipData';
+import { AWARD_LINES } from './quipData';
 import { shownAchievements, claimable, stonesOfAchievement, unclaimed, type Achievement } from './sim/achievements';
 import type { Meta } from './sim/meta';
 import { fightToastTop, toastFloor } from './hudClear';
 import { reclearQuip } from './quipView';
 import { readMs } from './popupGuardRules';
 import { ravens } from './ravenWords';
+import { count as countOf } from './sim/numWords';
 
 /** The Achievements page: every achievement, the earned ones marked, the counting ones with a bar. One earned and not yet
  *  claimed has a Claim button (they come first), and `claim` takes its crowns and stones (or every waiting one's, for Claim all). */
@@ -23,7 +24,7 @@ export function drawAchievements(body: HTMLElement, m: Meta, claim: (ids: string
   if (waiting.length > 1) {
     const all = document.createElement('button');
     all.className = 'primary claimAll';
-    all.textContent = `Claim all · +${waiting.reduce((n, a) => n + a.crowns, 0)} crowns, +${ravens(waiting.reduce((n, a) => n + stonesOfAchievement(a), 0))}`;
+    all.textContent = `Claim all · +${countOf(waiting.reduce((n, a) => n + a.crowns, 0), 'crown')}, +${ravens(waiting.reduce((n, a) => n + stonesOfAchievement(a), 0))}`;
     all.addEventListener('click', () => claim(waiting.map((a) => a.id)));
     body.append(all);
   }
@@ -50,10 +51,10 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
   medal.style.setProperty('--medal', `url(${medalUrl(a.id)})`);
   medal.setAttribute('aria-hidden', 'true');
   const what = document.createElement('em');
-  what.textContent = `${a.text} · ${a.crowns} crowns, ${stoneWord(stonesOfAchievement(a))}`;
+  what.textContent = `${a.text} · ${countOf(a.crowns, 'crown')}, ${stoneWord(stonesOfAchievement(a))}`;
   text.append(name, what);
-  const joke = AWARD_JOKES[a.id];
-  if (joke) text.append(Object.assign(document.createElement('small'), { className: 'achJoke', textContent: joke }));
+  const line = AWARD_LINES[a.id];
+  if (line) text.append(Object.assign(document.createElement('small'), { className: 'achLine', textContent: line }));
   const meter = a.meter?.(m);
   if (meter && !done) {
     const bar = document.createElement('div');
@@ -78,12 +79,12 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
 
 /** Pop up a toast for each achievement just earned, one after another. */
 export function toastAchievements(list: readonly Achievement[]): void {
-  for (const a of list) toast(`Achievement: ${a.name} · claim ${a.crowns} crowns and ${stoneWord(stonesOfAchievement(a))}`);
+  for (const a of list) toast(`Achievement: ${a.name} · claim ${countOf(a.crowns, 'crown')} and ${stoneWord(stonesOfAchievement(a))}`);
 }
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */
 export function toastStones(n: number): void {
-  toast(`${ravens(n)} for your trouble: crowns now buy chests, and chests hold ravens`);
+  toast(`${ravens(n)}: crowns now buy chests, and chests hold ravens`);
 }
 
 /** Toasts for these lines, one after another (DEPLOY-ZOOM: an earned deploy helper's unlocking). */
@@ -112,14 +113,22 @@ export function noteNotice(line: string): void {
 function toast(line: string): void {
   noteNotice(line);
   waiting.push(line);
-  if (!showing) next();
+  if (showing) return;
+  // (FIX-RUNS: once the page's own turn is done: a wave's achievements are told as its card goes up, and the first flashed for a tenth of a second
+  // before the card was there to hold it back)
+  showing = true;
+  setTimeout(next, 0);
 }
 
 /** SWEEP-1110 (the director's call): a toast never covers an open card or sheet. While one is open (an ornate card, the hero sheet, a
  *  skill's sheet in a fight, Settings) the toasts wait in their queue, and show once it closes. */
+// (FIX-UI: and the run's recap, whose waves, time and gold a toast lay over)
 // (FIRST-HOUR: the wave's result card counts too: the first win's achievement toast sat on its gold, crowns and stars)
-const CARDS = '.om, #hmSheet:not([hidden]), .fhSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden])';
-const cardOpen = (): boolean => [...document.querySelectorAll<HTMLElement>(CARDS)].some((e) => e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none'));
+const CARDS = '.om, #hmSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden])';
+// (FIX-RUNS: and a deploy: its board, its bench and the king's relics are all in use, and the lane lay over the seal and the placement rows. The
+// toasts wait for the fight, whose lane is clear, or the camp)
+const deploying = (): boolean => document.body.dataset.phase === 'deploy' && !!document.getElementById('home')?.hidden;
+const cardOpen = (): boolean => deploying() || [...document.querySelectorAll<HTMLElement>(CARDS)].some((e) => e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none'));
 const CARD_POLL_MS = 300;
 
 function next(): void {

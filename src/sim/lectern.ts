@@ -3,6 +3,7 @@
 // `LECTERN_REFUND` crowns once, as it loads, and told so; a save from after it is not. Pure rules: no Pixi, no DOM.
 
 import type { Meta } from './meta';
+import { count } from './numWords';
 
 /** The Mage Tower's level that opened the Lectern, and the crowns a save that had it is paid back. */
 export const LECTERN_LEVEL = 3;
@@ -18,4 +19,4 @@ export function settleLecternGone(m: Pick<Meta, 'crowns' | 'castle' | 'lecternGo
 }
 
 /** The line that tells it. */
-export const lecternLine = (crowns: number): string => `The Spell Lectern is retired: your king swaps spells freely now · ${crowns} crowns returned`;
+export const lecternLine = (crowns: number): string => `The Spell Lectern is retired: your king swaps spells freely now · ${count(crowns, 'crown')} returned`;

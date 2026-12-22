@@ -88,7 +88,7 @@ export const TEMPER_TAGS: Readonly<Record<Temper, readonly string[]>> = {
   brute: ['Now come here!', 'Enough talk.', 'I will break you.', 'Stand still.'],
   schemer: ['But I am in no hurry.', 'Others can bleed first.', 'I have plans for you.', 'Watch your back.'],
   glory: ['Let them all see this!', 'Sing of it after.', 'Face me, if you dare.', 'Remember my name.'],
-  coward: ['From back here, anyway.', 'Somebody hold them off!', 'Not too close, mind.', 'I will be right behind you all.'],
+  coward: ['But come no closer.', 'Somebody hold them off!', 'Stay back from me.', 'Go on ahead of me, all of you.'],
   zealot: ['To the very end.', 'My life for the Council!', 'I do not fall back.', 'I will not yield.'],
   oathbound: ['My brothers are watching.', 'I swore an oath.', 'Blood for blood.', 'For the fallen.'],
   trickster: ['Catch me first.', 'Or am I over here?', 'Ha! Too slow.', 'Now you see me.'],

@@ -1,4 +1,4 @@
-// Duchess the goat, the town's goat and a running joke from Chronos Settlement, as a small canvas of her own that sits on the page:
+// Duchess the goat, the keep's goat, as a small canvas of her own that sits on the page:
 // beside the fight's panel (she watches from off the board's edge and bleats at a big hit, a boss, or a wipe) and in the
 // tavern hall's corner. The camp draws her inside its own scene (camp.ts), with the same behaviour (`render/duchessRules.ts`).
 // She never takes a tap except on her own few pixels, and a tap makes her hop once with her "Mehh.". It only draws.

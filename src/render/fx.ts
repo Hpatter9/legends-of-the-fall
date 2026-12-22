@@ -41,7 +41,7 @@ import type { Shot } from '../sim/units';
 import { settings, saverOn } from '../settings';
 import { at, depth, facesRight, getFrame, FOOT, HH, TH, TW, type Frame } from './iso';
 import { breathes, strokeLands, strokeLay } from './emitRules';
-import { fadeTrauma, popScale, shakeOf, traumaFor } from './juiceRules';
+import { fadeTrauma, popScale, screenShakes, shakeBy, shakeOf, traumaFor } from './juiceRules';
 import { BIG_FOE_HP, SPELL_GLOW, SPELL_WORD, type MagicKey } from './skillFx';
 import type { UnitSprite } from './unitView';
 import { Particles } from './particles';
@@ -106,7 +106,7 @@ import { coolingRock, criticalCut, fallingRock, loadBattlePaint, meteorBurst, sk
 const METEOR_LIGHT = 1.8;
 import { SHOW, SHOWCASES } from '../ultShowRules';
 import { spellAnchorY, spellPart, spellScale } from './spellLooks';
-import { loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
+import { lazyStrips, loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
 import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { BODY_COVER } from './bodyCover';
@@ -145,11 +145,11 @@ export async function loadFx(): Promise<void> {
   setBoneArt(bone);
   setSignatureSprite('arrow', arrow);
   const keys = Object.keys(MAGIC) as MagicKey[];
-  const strips = keys.map(k => ({ frames: paintedStrip(...MAGIC[k]) }));
-  magic = Object.fromEntries(keys.map((k, i) => [k, strips[i]])) as Record<MagicKey, Strip>;
+  // (FIX-SPEED: each strip made when first read, or in an idle moment: `lazyStrips`)
+  magic = {} as Record<MagicKey, Strip>;
+  lazyStrips(magic, Object.fromEntries(keys.map((k) => [k, () => ({ frames: k === 'pinkHeart' ? VFX.pinkHeart : paintedStrip(...MAGIC[k]) })])) as Record<MagicKey, () => Strip>);
   await loadVfxArt();
   await loadPackArt();
-  magic.pinkHeart = { frames: VFX.pinkHeart };
   await Promise.all([loadBattlePaint(), loadPaintedMagic(), loadPaintedFields(), loadPaintedCommand(), loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
   // (MERGE-FLAIR: the merge reactions' strips, behind the game: they are wanted only when a merge first happens)
   void loadMergeFlairArt();
@@ -673,8 +673,8 @@ export class Fx {
             const frames = abilityFrames('spell:poison', 'puff');
             if (frames) this.particles.spawn({ frames, art: 'spell:poison', x: to.x, y: to.y - to.tall * 0.45, scale: 0.9, life: 300, alpha: 0.65 });
           }
-          this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (!(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         if (e.src === 'dot') {
@@ -684,7 +684,7 @@ export class Fx {
           else if (e.ail === 'poison') this.particles.spawn({ frames: PACK['poison-puff'], x: to.x, y: to.y - to.tall * 0.45, scale: 0.7, life: 300, alpha: 0.8 });
           else if (e.ail !== 'shock') this.anim(burn ? fire : impact, to.x, to.y - to.tall * 0.45, burn ? 0.7 : 0.6, 60);
           this.number(e.dmg, to.x, to.y - to.tall - 10, false, target.side === 'hero', false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         // (EMIT-POINTS: the weapon's stroke, as the blow lands: with the spark, on the strike frame, where the weapon is)
@@ -746,7 +746,8 @@ export class Fx {
           this.label(ml.text, to.x, to.y - to.tall - (e.glance ? 34 : 22), ml.colour, e.match === 'weak' ? 12 : 10, 700);
         }
         // (a quiet utility skill's tiny blow shows no number, `numberShown`)
-        if (numberShown(castName, e.dmg)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, target.side === 'hero', e.high, e.ail, e.glance);
+        // (EIDOLON-RESTAGE: a film's blow shows its strike's numbers itself)
+        if (numberShown(castName, e.dmg) && !(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, target.side === 'hero', e.high, e.ail, e.glance);
         this.trauma = Math.min(1, this.trauma + traumaFor(e.dmg / target.maxHp, e.killed) * 0.5);
         // (the struck is knocked a little away along the blow, and a crit or a killing blow stops the fight for a moment)
         const share = e.dmg / target.maxHp;
@@ -776,7 +777,7 @@ export class Fx {
         } else if (isCrit) {
           this.microThud(to.x, to.y, 1.0, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
         }
-        if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+        if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
         if (e.heavy && e.src === 'blow') {
           // (a crit, or a blow from height: a gold burst; a big one, a third of the target's health or more, also blinks the screen)
           if (!cut) {
@@ -2021,8 +2022,9 @@ export class Fx {
     this.clock += dt;
     this.bossFx.step(dt);
     this.trauma = fadeTrauma(this.trauma, dt / 1000);
-    const s = this.calm() || this.still ? 0 : shakeOf(this.trauma);
-    if (this.thudLeft > 0 && !this.still) {
+    // (OWNER-LIST D: every shake of the board goes through the one switch, `SCREEN_SHAKE`; the trauma is counted and fades as ever)
+    const s = this.still ? 0 : shakeBy(shakeOf(this.trauma), this.calm());
+    if (this.thudLeft > 0 && !this.still && screenShakes(this.calm())) {
       this.thudLeft = Math.max(0, this.thudLeft - dt);
       const p = this.thudLeft / this.thudDuration;
       const k = Math.sin(p * Math.PI);
@@ -4528,6 +4530,8 @@ export class Fx {
 
   /** A damage number: white (gold for a heavy blow, red on a hero), or an ailment's colour for its ticks and riders (STATUS-FX), and
    *  bigger and ice-white for a shatter. */
+  /** EIDOLON-RESTAGE: a call told as a film is playing (the page sets it). */
+  strikeQuiet = false;
   private number(n: number, x: number, y: number, heavy: boolean, onHero: boolean, high = false, ail?: AilmentKey | 'shatter', glance = false): void {
     if (!settings().numbers) return;
     // (numbers over the same fighter within half a second step up a row each, and to alternate sides, so they never sit on each other)

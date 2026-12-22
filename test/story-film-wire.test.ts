@@ -3,11 +3,11 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { ARMIES } from '../src/sim/armies';
 import { FILM_CUT_WAIT_MS, FILM_NAMES, FILM_START_MS, filmDeadline, filmNamed, filmOfBattle, filmPlan } from '../src/eidolonFilmRules';
 import {
-  STORY_FILM_NAMES, armyBrokenFilm, endingDue, endingFilm, filmOffer, filmPlayed, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm,
+  STORY_FILM_NAMES, armyBrokenFilm, endingDue, endingFilm, filmOffer, filmPlayed, introFilm, keepGrowsFilm, kingFilm, keepStage, markFilm, roadFilm, settleKeepFilm,
   storyFilmsOn, warlordArmy, warlordFilm,
 } from '../src/storyFilmRules';
 import { castleTopRank } from '../src/sim/keepMap';
@@ -22,7 +22,7 @@ const NOW = ALL.filter((n) => n !== 'golems-warlord' && n !== 'intro');
 test('a story film is had by its name alone, when its file is in', () => {
   assert.deepEqual(filmNamed('the-long-road', ALL), { name: 'the-long-road', url: 'films/the-long-road.mp4' });
   assert.equal(filmNamed('the-long-road', []), undefined);
-  assert.equal(STORY_FILM_NAMES.length, ARMIES.length * 2 + 5 + 3);
+  assert.equal(STORY_FILM_NAMES.length, ARMIES.length * 2 + 5 + 5 + 3);
   for (const n of STORY_FILM_NAMES) assert.ok(!FILM_NAMES.includes(n), `${n} is not a chain film's name`);
 });
 
@@ -124,9 +124,9 @@ test('the ending: every army beaten, once; the ruler\u2019s own cut with the Iro
 });
 
 test('a ruler\u2019s cut that cannot be fetched gives way to the fallback before the start\u2019s deadline', () => {
-  assert.equal(filmDeadline(false, NaN, true), FILM_START_MS + FILM_CUT_WAIT_MS);
-  assert.equal(filmDeadline(false, NaN, false), FILM_START_MS);
-  assert.equal(filmDeadline(true, 36, true), filmDeadline(true, 36, false), 'once it plays, its length rules');
+  assert.equal(filmDeadline(false, true), FILM_START_MS + FILM_CUT_WAIT_MS);
+  assert.equal(filmDeadline(false, false), FILM_START_MS);
+  assert.equal(filmDeadline(true, true), filmDeadline(true, false), 'once it plays, only a stall ends it');
   const p = readFileSync('src/eidolonFilm.ts', 'utf8');
   assert.match(p, /window\.setTimeout\(off, FILM_CUT_WAIT_MS\)/);
   assert.match(p, /return fetchFilm\(film\.fallback\.url, signal\)/);
@@ -138,6 +138,13 @@ test('the intro: once a save, and only when its file is in', () => {
   assert.deepEqual(introFilm(m, ALL), { name: 'intro', url: 'films/intro.mp4' });
   markFilm(m, 'intro');
   assert.equal(introFilm(m, ALL), undefined);
+  // (INTRO-SHADOW: the shadow play keeps the first intro's name, so a save that saw that one is not shown this; its last picture clears off
+  //  the king's pick, which stands whole under it)
+  assert.ok(existsSync('src/films/intro.mp4'));
+  assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /film\.name === 'intro' \? \{ still: TITLE_PICTURE, clear: true \}/);
+  // (and it is fetched while the title is read)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /const filmIn = fresh \? Promise\.race\(\[warmIntro\(\), [^\n]*\n[\s\S]{0,2000}const title = fresh/);
+  assert.match(readFileSync('src/kingPick.ts', 'utf8'), /#kingPick\.omVeil \{ animation: none;/);
 });
 
 test('the films play by default and never in Auto; reduced motion offers each on its card', () => {
@@ -161,6 +168,17 @@ test('Vaelkhar\u2019s Guest Wing has its part-film slot, beside its trial\u2019s
   assert.equal(filmOfBattle('vaelkharTrial', ['vaelkhar-trial'])?.name, 'vaelkhar-trial');
 });
 
+test('a king\u2019s tale: the kings won by a quest, as they join, once; before the Quest complete card at both places a quest is handed in', () => {
+  const m: { films?: string[] } = {};
+  assert.equal(kingFilm('frost_witch', m, ALL)?.url, 'films/king-frost_witch.mp4');
+  assert.equal(kingFilm('iron_stag', m, ALL), undefined, 'a king picked at the start has none');
+  assert.equal(kingFilm(undefined, m, ALL), undefined);
+  assert.equal(kingFilm('moon_oracle', m, []), undefined, 'not made yet: the card alone');
+  markFilm(m, 'king-frost_witch');
+  assert.equal(kingFilm('frost_witch', m, ALL), undefined);
+  for (const f of ['src/home.ts', 'src/questBoard.ts']) assert.match(readFileSync(f, 'utf8'), /kingTaleFirst\(m, snap, .*openQuestComplete\(/, f);
+});
+
 test('the page\u2019s hooks: each marks its film before it plays, holds in Auto and never reads the Cinematics setting', () => {
   const src = readFileSync('src/main.ts', 'utf8');
   // (the warlord: before the entrance marks him met, with entrances not off; the short entrance after a film, the full one after its card)
@@ -179,9 +197,9 @@ test('the page\u2019s hooks: each marks its film before it plays, holds in Auto 
   assert.ok(src.indexOf("endingFilm(rulerOf(settings().ruler).id);\n        markFilm(this.meta, 'the-ending')") < src.indexOf("void this.queueScene({ kind: 'armyClear', army: army.id })"));
   assert.match(src, /if \(storyFilmsOn\(!!this\.auto\) && endingDue\(clearedCount\(this\.meta\), this\.meta\)\) \{\s*markFilm\(this\.meta, 'the-ending'\);\s*saveMeta\(this\.meta\);\s*this\.notices\.owe\(oweEnding\)/);
   // (the intro: after Begin, before the king's pick)
-  assert.match(src, /await titleBeat\(\);[\s\S]{0,200}introFilm\(this\.meta\)[\s\S]{0,200}markFilm\(this\.meta, intro\.name\);\s*saveMeta\(this\.meta\);\s*await playStory\(intro\);\s*\}\s*await pickKing/);
+  assert.match(src, /await titleBeat\(\);[\s\S]{0,200}introFilm\(this\.meta\)[\s\S]{0,200}markFilm\(this\.meta, film\.name\);\s*saveMeta\(this\.meta\);\s*if \(!title\) await playStory\(film\);\s*\}\s*await pickKing/);
   assert.match(src, /army && this\.pay\?\.firstClear && storyFilmsOn\(!!this\.auto\) && endingDue\(/);
-  assert.match(src, /const intro = storyFilmsOn\(false\) \? introFilm\(this\.meta\)/);
+  assert.match(src, /const film = storyFilmsOn\(false\) \? introFilm\(this\.meta\)/);
   // (no hook asks the Cinematics setting: it governs the painted scenes alone)
   const hooks = src.split('\n').filter((l) => /warlordFilm|armyBrokenFilm\(id\)|oweKeepFilm\(q, stage\)|playStory\(rf\)|endingDue\(|introFilm\(/.test(l));
   assert.ok(hooks.length >= 6);

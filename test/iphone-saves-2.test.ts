@@ -60,6 +60,6 @@ test('the stand-in behaves as a Storage, and holds a write (the page tells the p
   s.clear();
   assert.equal(s.length, 0);
   // (so `tellStorage` asks `storageStandIn` as well as the probe)
-  assert.match(readFileSync('src/storageNotice.ts', 'utf8'), /canHold\(store\) && !storageStandIn\(\)/);
+  assert.match(readFileSync('src/storageNotice.ts', 'utf8'), /canHold\(store, undefined, isQuotaError\) && !storageStandIn\(\)/);
   assert.match(STORAGE_WORDS.keepElsewhere.noStore, /Block All Cookies/);
 });

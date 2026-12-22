@@ -32,14 +32,15 @@ export interface GuardedPopup {
 /** Every popup the game raises with something to read (the cinematics are not here: a tap skips one). */
 export const GUARDED: readonly GuardedPopup[] = [
   // (the standard ornate menus the game raises: the duel's challenge, the gate's, Quest complete, the Lectern and the Anvil, the scouts'
-  // report, an Assault's result. One the player opened says so, `data-asked`, and is left alone)
+  // report, an Assault's result, the road's event cards. One the player opened says so, `data-asked`, and is left alone)
   { sel: '.omVeil:not([data-asked])', veil: true, file: 'ornateMenu.ts' },
-  // (a fight's cards: the wave's result and the short card over the march, the run's recap, the auto-replay's summary, a tip, the road's events)
-  { sel: '#result:not([hidden])', always: true, file: 'main.ts' },
-  { sel: '#recap:not([hidden])', always: true, file: 'recapView.ts' },
-  { sel: '#autoSum:not([hidden])', always: true, file: 'main.ts' },
+  // (a fight's cards: the wave's result and the short card over the march, the run's recap, the auto-replay's summary, a tip; the road's
+  // events are standard menus the game raises, the first rule's)
+  { sel: '#resultCard', veil: true, always: true, file: 'main.ts' },
+  { sel: '#result.passing:not([hidden])', always: true, file: 'main.ts' },
+  { sel: '#recap', always: true, file: 'recapView.ts' },
+  { sel: '#autoSum', always: true, file: 'main.ts' },
   { sel: '#tip:not([hidden])', file: 'tips.ts' },
-  { sel: '#events:not([hidden])', file: 'events.ts' },
   // (rewards and reveals: a chest opened, a film's end card, an Eidolon's piece)
   { sel: '.chestShow', always: true, file: 'chestStash.ts' },
   { sel: '.rvCard', always: true, file: 'revealCard.ts' },

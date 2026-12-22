@@ -1,5 +1,8 @@
 # INTRO-FILM: the game's intro, a film shot in Blender
 
+**Status:** the owner chose the shadow play as the intro ([intro-shadow.md](intro-shadow.md)), and it is `src/films/intro.mp4` now. This film's
+file, its kit (`tools/intro-film/`) and its art prompts are gone; the note stays as the record of what it gave the Eidolon films' kit.
+
 > **The second cut replaces this one:** [intro-film-v2.md](intro-film-v2.md) (34 s, `intro-v2.mp4`): parallax through the paintings,
 > moving warlords, volume fire, modelled ravens and the five heroes at dawn. The first cut below stays as a record. Since this note:
 > - **The hook is decided:** the film plays after the title card's **Begin**, so it starts with sound, then the king's pick.
@@ -123,7 +126,7 @@ All of these are already in the game and credited. No new asset ships.
 
 ## The art asked for
 
-[intro-film-art-prompts.md](intro-film-art-prompts.md), with a row in [art-needed.md](../art-needed.md):
+(Withdrawn with the film.) What was asked for:
 - the last keep in three depth layers (today the key art is one flat picture);
 - the king's hands sealing the plea (today the letter alone; no face, as the king is chosen after);
 - the five heroes from behind on a ridge (today their portraits face us).

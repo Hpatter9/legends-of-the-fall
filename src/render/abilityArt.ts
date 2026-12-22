@@ -33,29 +33,60 @@ const bases = new Map<string, Texture>();
 const frames = new Map<string, Texture[]>();
 let loading: Promise<void> | undefined;
 
+/** FIX-SPEED (docs/notes/fix-speed.md): the atlases once loaded, kept until every cutout has been made from them. */
+let atlases: HTMLImageElement[] | undefined;
+const ROWS = new Map(ABILITY_ART.map((row) => [row.id, row]));
+
+/** One ability's cutout, made from its atlas the first time it is asked for (or in an idle moment before that) and kept. */
+function baseOf(id: string): Texture | undefined {
+  const had = bases.get(id);
+  if (had || !atlases) return had;
+  const row = ROWS.get(id);
+  if (!row) return undefined;
+  const image = atlases[row.atlas];
+  const columns = row.atlas === 8 ? 1 : 4;
+  const cell = image.width / columns;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const g = canvas.getContext('2d')!;
+  g.drawImage(image, (row.cell % columns) * cell, Math.floor(row.cell / columns) * cell, cell, cell, 4, 4, 120, 120);
+  const pixels = g.getImageData(0, 0, 128, 128);
+  cleanAtlasCell(pixels.data, 128);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const x = (i / 4) % 128, y = Math.floor(i / 4 / 128);
+    const edge = Math.max(0, Math.min(1, Math.min(x, y, 127 - x, 127 - y) / 12));
+    pixels.data[i + 3] *= edge * edge * (3 - 2 * edge);
+  }
+  g.putImageData(pixels, 0, 0);
+  const base = Texture.from(canvas);
+  base.source.style.scaleMode = 'linear';
+  bases.set(id, base);
+  return base;
+}
+
+/** The cutouts not asked for yet are made a few at a time while the page is idle, so a fight rarely makes one; once all are made the
+ *  atlases are let go. */
+function makeWhenIdle(): void {
+  const left = ABILITY_ART.filter((row) => !bases.has(row.id));
+  if (!left.length) return void (atlases = undefined);
+  const idle = (f: (d?: IdleDeadline) => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 250));
+  idle((d) => {
+    let n = 0;
+    for (const row of left) {
+      baseOf(row.id);
+      // (at least one a turn, then as many as the idle moment has room for)
+      if (++n >= 12 || (d && d.timeRemaining() < 4) || !d) break;
+    }
+    makeWhenIdle();
+  });
+}
+
+/** The abilities' atlases, loaded. (FIX-SPEED: every cutout was once cleaned, pixel by pixel, before the loading card went: most of a
+ *  second of a phone's start. Each is now made when first asked for, or in an idle moment after the start: `baseOf`.) */
 export function loadAbilityArt(): Promise<void> {
   return loading ??= (async () => {
-    const images = await Promise.all([a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16].map(loadImage));
-    for (const row of ABILITY_ART) {
-      const image = images[row.atlas];
-      const columns = row.atlas === 8 ? 1 : 4;
-      const cell = image.width / columns;
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 128;
-      const g = canvas.getContext('2d')!;
-      g.drawImage(image, (row.cell % columns) * cell, Math.floor(row.cell / columns) * cell, cell, cell, 4, 4, 120, 120);
-      const pixels = g.getImageData(0, 0, 128, 128);
-      cleanAtlasCell(pixels.data, 128);
-      for (let i = 0; i < pixels.data.length; i += 4) {
-        const x = (i / 4) % 128, y = Math.floor(i / 4 / 128);
-        const edge = Math.max(0, Math.min(1, Math.min(x, y, 127 - x, 127 - y) / 12));
-        pixels.data[i + 3] *= edge * edge * (3 - 2 * edge);
-      }
-      g.putImageData(pixels, 0, 0);
-      const base = Texture.from(canvas);
-      base.source.style.scaleMode = 'linear';
-      bases.set(row.id, base);
-    }
+    atlases = await Promise.all([a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16].map(loadImage));
+    makeWhenIdle();
   })();
 }
 
@@ -63,7 +94,7 @@ export function abilityFrames(id: string, family: Family = 'hit'): Texture[] | u
   const key = `${id}/${family}`;
   const existing = frames.get(key);
   if (existing) return existing;
-  const base = bases.get(id);
+  const base = baseOf(id);
   if (!base) return undefined;
   const strip = materialFrames(base, family);
   frames.set(key, strip);
@@ -71,4 +102,4 @@ export function abilityFrames(id: string, family: Family = 'hit'): Texture[] | u
 }
 
 // A showcase moves the original cutout on its own clock, without the ordinary skill's material pass.
-export const abilityPicture = (id: string) => bases.get(id);
+export const abilityPicture = (id: string) => baseOf(id);

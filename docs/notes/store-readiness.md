@@ -55,13 +55,16 @@ release):
    release's AAB has the Shop: upload it to the closed track.
 10. **Then: licence testers.** Setup, License testing: add the testers' accounts, and buy one of each kind on a test phone (section 7,
     item 9).
-11. **Countries and devices.** Exclude Belgium; review the Netherlands. Devices: excluding phones under 3 GB of memory is advised
+11. **Then, before anyone else buys and before the Shop goes to production: the one-purchase-twice check** (section 7, item 10).
+    One test purchase of "A brace of ravens", close the app, open it again: the ravens must not arrive a second time. Ten minutes,
+    and only the owner can do it (it needs a real test purchase). **If it fails, the Shop must not be switched on.**
+12. **Countries and devices.** Exclude Belgium; review the Netherlands. Devices: excluding phones under 3 GB of memory is advised
     for launch, then widened once the closed test's vitals are clean (section 8).
-12. **During the 14 days: on a phone from the test track.** The checks in section 6 (cold start, airplane mode, home and back, swipe
+13. **During the 14 days: on a phone from the test track.** The checks in section 6 (cold start, airplane mode, home and back, swipe
     away mid-fight, Back on each screen, backup and restore), and watch Android vitals.
-13. **When RAVENS stage 2 is in: new screenshots.** Section 8 names the eight scenes; replace the listing's pictures, and the feature
+14. **When RAVENS stage 2 is in: new screenshots.** Section 8 names the eight scenes; replace the listing's pictures, and the feature
     graphic once it is painted (`docs/notes/store-art-prompt.md`).
-14. **After the 14 days: apply for production** (Publishing overview); answer Play's questions about the test, then release to
+15. **After the 14 days: apply for production** (Publishing overview); answer Play's questions about the test, then release to
     production.
 
 ## 1. Package format and size
@@ -139,7 +142,7 @@ both are signed by the same key and carry the same files); (3) the data URLs to 
 | Data safety form | **owner action**: the answers changed with IAP; see section 7. |
 | Ads | **No ads.** Declare "No" under App content, Ads. |
 | In-app purchases | **Yes, since IAP** (section 7): stones, crowns, a starter pack, bundles and cosmetics, through Google Play Billing (RevenueCat). Only the Play build sells; free earn rates are unchanged. |
-| The summon (draws) | **pass, with IAP**: stones and crowns can now be bought, so a stone's summon and the chest shop's chests are paid random items under Play's rule. The odds are published before purchase: the Odds button in the Summoning Sanctum lists every outcome's exact chance, worked out from the draw's own rules (`docs/notes/iap.md`). Everything sold for money directly has fixed contents. |
+| The summon (draws) | **pass, with IAP**: stones and crowns can now be bought, so a stone's summon and the chest shop's chests are paid random items under Play's rule. The odds are published before purchase: the Odds button in the Summoning Sanctum lists every outcome's exact chance, worked out from the draw's own rules (`docs/notes/iap.md`); since FIX-PAID it lists the chests' relic shards and their rarities too, and the Relic Altar (ravens for relic shards) states its own odds on its card (`docs/notes/fix-paid-shop.md`, measured over a million draws each). Everything sold for money directly has fixed contents. |
 | Content rating (IARC questionnaire) | **owner action**. Category: Game. Violence: yes, fantasy combat between pixel-art figures, not realistic, against humans and monsters; small stylised blood puffs in some hit effects. Fear: dark fantasy (undead, demons), no horror. Sexuality: no. Language: mild ("hell" twice in quest text). Controlled substances: references to alcohol (a tavern, ale, wine, a drunk), none used for gain. Gambling: no real-money gambling, no simulated casino games. Users interact: no. Shares location: no. Digital purchases: **yes** (in-app purchases); **random items purchasable: yes** (stones and crowns buy random summons and chests; odds shown). Expect about PEGI 7–12, ESRB Everyone 10+ to Teen. |
 | Target audience | **owner action**: choose **13 and over** (13–15, 16–17, 18+). Choosing under 13 brings the Families policy and its extra reviews; nothing in the game is made for children. |
 | Other names in the listing | Do not name other games ("King God Castle style", "FF Tactics") in the store text: Play's metadata policy treats it as impersonation or keyword spam. The drafts below do not. |
@@ -195,13 +198,13 @@ November 2026), in `docs/store/`:
 
 **Title (30):** Legends of the Last Keep
 
-**Short description (80):** Command five heroes, walk the endless Long Road and hold the last keep.
+**Short description (80):** Five heroes hold the last keep. Command them, and walk the endless Long Road.
 
 **Full description (STORE-READY 2, for 0.771 and RAVENS):**
 
-> Five heroes. One keep. A war that never ends.
+> Autumn is ending. The armies are marching on the last keep, and a handful of people hold the wall.
 >
-> Legends of the Last Keep is a tactical auto-battler set in a dark fantasy world. Place five heroes on a battlefield of hills,
+> Legends of the Last Keep is a tactical auto-battler set in a dark gothic legend. Place five heroes on a battlefield of hills,
 > rivers and ruins, where high ground hits harder and a blow from behind hits hardest, then watch them fight on their own in real time.
 >
 > - Send ravens across the land with the keep's plea for aid, and call dozens of heroes to your side, each with their own skills,
@@ -211,7 +214,7 @@ November 2026), in `docs/store/`:
 > - Walk the Long Road, an endless march through every army's land. Claim its waystones and see how far your warband can go.
 > - March on armies across seventeen lands, from frozen snowfields to burning ashlands, each with its own ground and hazards.
 > - Call on six Eidolons, ancient spirits of fire, ice, stone, storm, light and shadow.
-> - Face foes who remember you: a nemesis who beat you once will return with a grudge and a new name.
+> - Face foes who remember you: a nemesis who beat you once comes back stronger, with a name it earned on your heroes.
 > - Build up your keep stone by stone, and take on a new battle every day.
 > - Plays fully offline. No ads. Optional purchases; everything can be earned by playing.
 
@@ -362,6 +365,27 @@ Australia now rates games with paid random items M or higher (from September 202
 9. **Before release, on a phone from the test track**: buy one of each kind with a licence tester; force-close the app during a purchase
    and reopen (it should arrive with "A purchase from before has arrived"); "Start over" and Restore (cosmetics back, consumables not); a
    second phone on the same Google account and Restore; airplane mode (the Shop says it needs a connection, the game plays).
+10. **The one-purchase-twice check (FIX-PAID 3.1): before the Shop is switched on for anyone but you.** The question it answers:
+    Google's order number for a purchase and RevenueCat's own number for the same purchase may differ. If they do, and the game is
+    caught out by it, every pack of ravens or crowns would be handed out a second time the next time the app starts. The game guards
+    against this (`grantBought`), but the guard was only ever run against a pretend store, never the real one. Do this on a phone
+    from the test track, signed in as a licence tester (item 6), online throughout, on the first build that has the Shop:
+    1. Open the Rookery and write down how many ravens you hold. Call it R.
+    2. Open the Shop and buy **A brace of ravens** (9 ravens, the cheapest pack; a licence tester is not charged). Wait for the
+       "Thank you" card. Close it. The Rookery should now show R + 9.
+    3. Swipe the app away (the recent-apps screen, swipe it off) so it is fully closed. Wait ten seconds.
+    4. Open the app again. Stay on the home screen for half a minute. Then open the Shop and wait until the prices have appeared.
+    5. Look at the Rookery's count again.
+    6. Do steps 2 to 5 twice more. On one of the three, swipe the app away the moment the "Thank you" card appears, without closing
+       the card first.
+    - **A pass**: after every reopening the count is exactly 9 more than before that purchase (R + 9, then R + 18, then R + 27), and
+      the card "A purchase from before has arrived" never shows.
+    - **A fail**: the card "A purchase from before has arrived" shows after a reopening although the purchase had already been
+      thanked for, and the count has gone up by 18 for one purchase. Even once in three is a fail.
+    - (The card is right, and not a fail, only when the app was closed *before* "Thank you" ever showed: that is item 9's check.)
+    - **If it fails**: do not put the key in a production build, and say so to whoever is working on the code, with the three counts
+      you wrote down. The cure is known and small: grant a purchase only from the store's record of the account, never from the
+      answer to the purchase itself (`docs/notes/fix-paid-shop.md`, 3.1).
 
 
 ## 8. STORE-READY 2: the re-check against 0.771.0 (17 December 2026)

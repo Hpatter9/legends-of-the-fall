@@ -14,6 +14,7 @@ import { countRunBegun, fightCardCap, firstRuns, FIRST_RUNS, mayStopFight } from
 import { dueAt, dueAtDeploy, dueAtFight, dueOnPage, markTutorialSeen, settleTutorials, TUTORIALS } from '../src/tutorialRules';
 import { aimPlace, currentStep, goOnWord, roomInFight, RUN_ORDER, stepOf, type CoachScreen } from '../src/firstStepsRules';
 import { fillParty, suggestParty } from '../src/sim/suggest';
+import { GROWN } from '../src/sim/firstWin';
 import { campWarning, overmatchAdvice, partyLevel } from '../src/campAdviceRules';
 import { ownedOfClass, roleAndClass, weakClassName } from '../src/classWordsRules';
 import { ARMY_MATCH, classOf } from '../src/sim/armyWeakness';
@@ -130,8 +131,8 @@ describe('FIRST-HOUR-2: one card a fight in the first runs', () => {
     assert.deepEqual(dueOnPage(m, 'camp'), []);
     // (a page's cards wait for a hero's reveal, showing or queued, to close)
     const view = readFileSync('src/tutorialView.ts', 'utf8');
-    assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
-    assert.match(view, /if \(revealing\(\)\) \{\n\s*setTimeout\(show, 1000\);/);
+    assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(\(\) => offerPageTutorials\(page\), 1000\);/);
+    assert.match(view, /if \(revealing\(\)(?: \|\| tipUp\(\))?\) \{\n\s*setTimeout\(show, 1000\);/);
   });
 });
 
@@ -160,7 +161,10 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
     assert.ok(TITLE_BEAT.line.length > 40 && TITLE_BEAT.line.length <= 180);
     const main = readFileSync('src/main.ts', 'utf8');
     // (FILM-WIRE-2: the intro film, when it is in, plays between the title card's Begin and the king pick, and nothing else does)
-    assert.match(main, /await titleBeat\(\);\n(?:\s*\/\/[^\n]*\n)?\s*const intro = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(intro\) \{\n\s*markFilm\(this\.meta, intro\.name\);\n\s*saveMeta\(this\.meta\);\n\s*await playStory\(intro\);\n\s*\}\n\s*await pickKing\(this\.meta\);/);
+// (FIX-SPEED 2: a new player's film plays in the title's own step, while the pictures come; a save with no king has both here)
+    assert.match(main, /fontsIn\.then\(\(\) => titleBeat\(\)\)\.then\(film\)/);
+    assert.match(main, /const film = async \(\)[^\n]*\n\s*begun\(\);\n\s*if \(!intro\) return;\n(?:[^\n]*\n){3}\s*await playStory\(intro\);/);
+    assert.match(main, /if \(!title\) await titleBeat\(\);\n\s*const film = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(film\) \{\n\s*markFilm\(this\.meta, film\.name\);\n\s*saveMeta\(this\.meta\);\n\s*if \(!title\) await playStory\(film\);\n\s*\}\n\s*await pickKing\(this\.meta\);/);
     assert.match(readFileSync('src/titleBeat.ts', 'utf8'), /ornateMenu\(\{ id: 'titleBeat'/);
   });
 });
@@ -206,7 +210,7 @@ describe('FIRST-HOUR-2: Auto-pick and the Overmatched army', () => {
     assert.match(adv.warn, /You are likely to lose/);
     assert.deepEqual(adv.tips.map((t) => t.kind), ['tier', 'daily', 'level']);
     assert.equal(adv.tips[0].army, ARMIES[0].id);
-    assert.match(adv.tips[2].text, new RegExp(`level ${undead.level}`));
+    assert.match(adv.tips[2].text, new RegExp(`level ${GROWN},`));
     assert.equal(adv.tips[2].text.includes(`averages ${partyLevel(m)}`), true);
     assert.match(campWarning(m, undead)!, /Overmatched, you are likely to lose\. First play the Orc Warband/);
     // (no number of the game's changed: the estimate is the War Room's own)
@@ -389,7 +393,7 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     const home = readFileSync('src/home.ts', 'utf8');
     assert.match(home, /else if \(tab === 'battle' && !sanctumFirst\(this\.meta\) && !gateHeld\(this\.meta\)\) offerPageTutorials\('camp'\);/);
     assert.match(home, /battle\.classList\.toggle\('hmQuiet', sanctumFirst\(m\) \|\| gateHeld\(m\)\);/);
-    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,160}const focus = nextFight\(this\.meta\)\?\.army\.id \?\? armiesFocusAfterClear/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,240}if \(newcomer\(this\.meta\)\) return;\s*[\s\S]{0,320}const focus = focusAfterClear\(this\.meta/);
     const s: CoachScreen = { where: 'home', clear: true, tab: 'battle', sanctumFirst: true };
     assert.equal(stepOf('campBattle')!.due(s), false);
     assert.equal(stepOf('campDaily')!.due(s), false);

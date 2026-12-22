@@ -97,7 +97,7 @@ Heroes: Fire Wizard, Lightning Mage, Wanderer, Great Sage, Geomancer.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Ley Lines | The king's spells cost a quarter less mana. | "King's spells cost a quarter less" |
-| II (3) | Echo | Every king's spell (but those that call or raise) echoes 1.5 seconds later on the same spot at 30% of its strength. | "Each king's spell echoes at 30%" |
+| II (3) | Echo | Every king's spell (but those that call, raise or move) echoes 1.5 seconds later on the same spot at 30% of its strength. | "Each king's spell echoes at 30%" |
 | III (4) | Conflux | Every fourth king's spell of a fight is free, and lands a second time at full strength. | "Every fourth spell is free, and cast twice" |
 
 #### Yokai
@@ -107,7 +107,7 @@ Heroes: Kitsune, Karasu Tengu, Yamabushi Tengu, Gorgon, Bell Warden.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Will-o'-Wisps | Yokai slip 8% of blows, and a Yokai that slips one leaves a spirit wisp on its tile that hurts the foe who steps on it. | "Yokai slip 8% of blows and leave wisps" |
-| II (3) | Foxfire Twin | Once a wave, a Yokai brought below 40% health splits: a foxfire twin with a quarter of its health and half its attack stands beside it for 10 seconds and draws blows. | "A Yokai brought low splits in two" |
+| II (3) | Foxfire Twin | Once a wave, a Yokai brought below 40% health splits: a foxfire twin with a fifth of its health and half its attack stands beside it for 10 seconds and draws blows. | "A Yokai brought low splits in two" |
 | III (4) | Night Parade | Each wave opens in spirit dusk for 5 seconds: the foes walk and act 15% slower, and every foe slain in the dusk leaves a wisp where it fell. | "Each wave opens in spirit dusk" |
 
 #### Knightly
@@ -116,7 +116,7 @@ Heroes: Peasant, Knight, Minotaur, Samurai Commander, Banneret.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Shield Wall | A Knightly hero with a friend on a tile beside it takes 10% less damage. | "10% less damage shoulder to shoulder" |
+| I (2) | Shield Wall | A Knightly hero with a friend on a tile beside it takes 8% less damage. | "8% less damage shoulder to shoulder" |
 | II (3) | Oath of Protection | A blow on a hero below 30% health is taken instead by the nearest Knightly hero within 2 tiles (each knight once every 6 seconds). | "Knights take blows for the badly hurt" |
 | III (4) | The Order's Standard | At each wave's start the Order plants its standard among the party. Friends within 2 tiles of it deal 15% more, take 10% less and mend 1% of their health a second while it stands. | "A standard is planted each wave: +15%, -10%" |
 
@@ -127,7 +127,7 @@ Heroes: Paladin, Cleric, High Priestess, Inquisitor, Seraph.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Blessing | Every heal on a hero is 15% stronger. | "Healing is 15% stronger" |
-| II (3) | Consecrated Ground | At each wave's start the ground round each Holy hero is hallowed: a hero on it mends 1% of its health a second, and a foe on it is burnt by the light. | "Holy ground mends friends and burns foes" |
+| II (3) | Consecrated Ground | At each wave's start the ground round each Holy hero is hallowed: a hero on it mends 0.2% of its health a second, and a foe on it is burnt by the light. | "Holy ground mends friends and burns foes" |
 | III (4) | Resurrection | Once a wave, the first hero to fall is raised by light at once, at a fifth of its health, and no life is spent. | "Once a wave, the first to fall rises at once, free" |
 
 #### Wild
@@ -146,7 +146,7 @@ Heroes: Satyr, Warlock, Illusionist, Time Witch, Astral Sphinx.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Flux | When a hero casts a skill, the friend with the emptiest pool gains a tenth of a pool. | "Each skill tops up a friend's pool 10%" |
+| I (2) | Flux | When a hero casts a skill, the friend with the emptiest pool gains 8% of a pool. | "Each skill tops up a friend's pool 8%" |
 | II (3) | Spell Weave | When three skills are cast within 3 seconds, an arcane burst strikes round the third one's nearest foe for one and a half times the party's might. | "Three skills in 3 s: an arcane burst" |
 | III (4) | Overload | Every ultimate meter starts each wave 30% fuller, and casting an ultimate gives a quarter of the meter back. | "Ultimates start 30% fuller, refund a quarter" |
 
@@ -156,7 +156,7 @@ Heroes: Ranger, Gunslinger, Mercenary, Beastmaster, Mirage Dancer.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Trailblazers | Heroes act and walk 4% faster, are not slowed by mud, tall grass, water or snow, and are not held by the field's snares. | "The party moves quicker, over rough ground unslowed" |
+| I (2) | Trailblazers | Heroes act and walk 4% faster, are not slowed by water, mud, brambles, bogs, lava or hot coals, and are not held by the field's snares. | "The party moves quicker, over rough ground unslowed" |
 | II (3) | Ambush | At each wave's start three snares are laid on the tiles the foes nearest the party will step on. | "Three snares laid in the foes' path each wave" |
 | III (4) | Wanted | The wave's toughest foe is marked Wanted: heroes deal 40% more to it, and when it falls every hero gains 4 seconds of haste and mends 10%. | "The toughest foe is Wanted: +40% against it" |
 
@@ -196,9 +196,9 @@ Heroes: Vampire Lord, Hemomancer, Strigoi, Blood Gargoyle, Dhampir.
 
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
-| I (2) | Thirst | A Vampire drinks back 8% of the damage it deals. | "Vampires drink 8% of what they deal" |
-| II (3) | Swarm | Once a wave, a Vampire brought below 30% health bursts into bats, mends 15% and comes together away from the foes. | "A Vampire brought low bursts into bats" |
-| III (4) | Blood Thralls | The first two foes slain each wave rise as blood thralls with a third of their health and half their bite, and fight for the party until the wave ends. Bosses and nemeses do not rise. | "The first two foes slain rise as your thralls" |
+| I (2) | Thirst | A Vampire drinks back 4% of the damage it deals. | "Vampires drink 4% of what they deal" |
+| II (3) | Swarm | Once a wave, a Vampire brought below 30% health bursts into bats and comes together away from the foes. | "A Vampire brought low bursts into bats" |
+| III (4) | Blood Thralls | The first foe slain each wave rises as a blood thrall with a quarter of its health and 40% of its bite, and fights for the party until the wave ends. Bosses, nemeses, large foes and summoned ones do not rise. | "The first foe slain rises as your thrall" |
 
 ### Classes
 
@@ -249,7 +249,7 @@ Heroes: Cleric, Druid, Shambler, Mummy, Banneret.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Watchful | A hero on a tile beside a Warden takes 5% less damage. | "Heroes beside a Warden take 5% less" |
-| II (3) | Sanctuary | A hero with a Warden standing in front of it in the same file takes 5% less damage. | "Heroes behind a Warden take 5% less" |
+| II (3) | Sanctuary | A hero with a Warden standing in front of it in the same file, within 3 tiles, takes 5% less damage. | "Heroes behind a Warden take 5% less" |
 | III (4) | Warding Circle | Once a wave, when the party's health falls below half, every Warden raises a warding circle round it for 6 seconds: heroes in it take a quarter less damage. | "At half health, the Wardens raise circles" |
 
 #### Trickster
@@ -319,7 +319,7 @@ Heroes: Time Witch, Great Sage, Plague Doctor, Astrologer, Inquisitor.
 | Tier | Name | The rule | Badge line |
 | --- | --- | --- | --- |
 | I (2) | Runic Study | The king's spells hit and heal 15% harder. | "King's spells 15% stronger" |
-| II (3) | Spell Sling | When the king casts a spell, each Arcanist's pool gains a tenth and it is ready to cast at once. | "King's spells make Arcanists cast" |
+| II (3) | Spell Sling | When the king casts a spell, each Arcanist's pool gains 5% and it is ready to cast at once. | "King's spells make Arcanists cast" |
 | III (4) | Chronal Anchor | Once a wave, when the party's health first falls below a fifth, time turns back 4 seconds for every hero: its place returns to where it was and its health toward what it was (a tenth of its health at most), and a hero fallen in those 4 seconds stands again without spending a life. | "Once a wave, time turns back 4 s for the party" |
 
 #### Bulwark
@@ -428,9 +428,9 @@ perks wins nearest half (a binary search). Fights at level 1 have no ultimates, 
 - Down for the hero table's spread: Bloodscent 5% (it reaches the whole party), High Ground 6% a step.
 - Smaller cuts to Mystic (Echo 30%, Conflux every fourth spell; Ley Lines a quarter off, up from 15%), Holy (Blessing 15%, hallowed ground), Caster (Surge
   8%, Overcast every fifth), Support (hymns every 12 s, the Rallying Cry 6%), Assassin (Execute at 10%), Vanguard (Spearhead 15%, the
-  Onslaught most of a hero's attack) and Arcanist (Spell Sling a tenth of a pool).
+  Onslaught most of a hero's attack) and Arcanist (Spell Sling 5% of a pool).
 
-**The table** (`GAMES=200 node tools/trait-perks/run.mjs`, two shards, heroes at level 1). "Old %" is the party with the traits as they
+**The table** (the first one; it is out of date: the corrected table is under "Measured again" at this note's end) (`GAMES=200 node tools/trait-perks/run.mjs`, two shards, heroes at level 1). "Old %" is the party with the traits as they
 were, "None %" with no perk, "On %" with only this trait's perks; "Lift" is on against none, "Vs old" on against old. Each cell is 200
 fights, so a lift is good to about 4 points either way. It was measured just before the Mummy's retune and Bloodscent's cut from 8% to 5% (Wild's rows
 read a point or two high for that).
@@ -561,3 +561,179 @@ rows were measured a pass before the last small cuts.)
   re-recorded, each with its note; every other scenario keeps its hash.
 - The photographs: `node tools/trait-perks/shots.mjs` at 393x852, 360x780 and 412x915 (`docs/samples/trait-perks-*`): the deploy row, the
   Undead card, the fight with the skeletons risen and a close look at them. No page error, no sideways scroll, the card inside the screen.
+
+## FIX-RULES: the rules put right against their words
+
+FIX-WORDS held every tier's words to `PERK` (the table above now reads as the code does: the Foxfire Twin a fifth, Shield Wall 8%,
+Consecrated Ground 0.2% a second, Flux 8%, Spell Sling 5%, the thralls a quarter and 40%). Three things were the code's fault, and the
+director had them fixed:
+
+- **Yokai I's slip was the whole party's.** The tier's 8% went through the old team hook (`TraitEffects.dodge`), so the knight beside two
+  Yokai slipped blows too. It is the Yokai's own now (`TraitEffects.dodgeOf`, read by `traitDodge` in `blow.ts` and the unit card); the
+  old bonuses with the perks off (`LEGACY_TIERS`) are the team's as they were, so the recorded fights do not move.
+- **The measure's "no perk" fights still had the old hooks.** `TRAIT_PERKS.only` kept one trait's perks in `perkTiers` but not in
+  `traitEffects`, so a fight with "no perk" still had the Yokai's slip and wisps, the Marksmen's reach and the Aegis, the log and the
+  bats. Yokai I read +0.0 for that reason, and Yokai II and III read lower than they are. `only` now holds in both (a tool's switch: the
+  game never sets it).
+- **Frontier I took away ice's quick step** with the slowings (`perkFoot` answered for every ground). Ice is left alone.
+
+Holy II's `HALLOW_HEAL` 0.002 (0.2% a second) is **meant**: the tuning cut the hallowed ground on purpose, and at 1% a second the tier
+reads +20.7 and Holy III +33.7 (below). The words say 0.2%.
+
+`node tools/trait-perks/run.mjs yokai,holy,frontier` (300 fights a cell, level 1), with the measure's switch fixed, before and after the
+Yokai's slip became their own (Holy and Frontier did not move):
+
+| Trait | Tier | Stage | none % | on % before | on % after | lift before | lift after |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Yokai | I Will-o'-Wisps | 7 | 55.0 | 68.0 | 61.0 | +13.0 | +6.0 |
+| Yokai | II Foxfire Twin | 7 | 48.0 | 74.3 | 71.0 | +26.3 | +23.0 |
+| Yokai | III Night Parade | 7 | 40.0 | 71.0 | 67.3 | +31.0 | **+27.3** |
+| Holy | I Blessing | 7 | 66.3 | 71.7 | 71.7 | +5.3 | +5.3 |
+| Holy | II Consecrated Ground | 8 | 46.0 | 59.3 | 59.3 | +13.3 | +13.3 |
+| Holy | III Resurrection | 8 | 42.7 | 66.0 | 66.0 | +23.3 | **+23.3** |
+| Holy II at 1% a second (not kept) | II / III | 8 | 46.0 / 42.7 | | 66.7 / 76.3 | | +20.7 / +33.7 |
+| Frontier | I Trailblazers | 6 | 70.3 | 69.3 | 69.3 | -1.0 | -1.0 |
+| Frontier | II Ambush | 8 | 34.7 | 39.0 | 39.0 | +4.3 | +4.3 |
+| Frontier | III Wanted | 7 | 52.7 | 70.7 | 70.7 | +18.0 | +18.0 |
+
+Against the party as it was before the perks ("vs old"), Yokai I is now +0.0, II +5.0 and III +2.3. The Yokai's rows in the first table
+above were measured with the tool's old "no perk" (their slip and wisps in it), so they are not comparable with these: by the corrected
+measure the Night Parade stands over the +20 line, and Holy's Resurrection a little over it. Neither was retuned here.
+
+Tests: `test/fix-rules-traits.test.ts`; `test/traits.test.ts` and `test/trait-perks.test.ts` read the Yokai's slip from `dodgeOf`.
+
+## Measured again, with the tool put right
+
+Every tier played again with the corrected "no perk" (`GAMES=200 node tools/trait-perks/run.mjs`, heroes at level 1), and the eight traits
+with a tier over +20 once more at `GAMES=600`. A lift is good to about 4 points at 200 fights and 2.5 at 600. The last column is the first
+table's; the rows moved for two reasons: the tool's fault (Yokai, Guardian, Trickster, Vampire and Marksman were set against a party that
+still had their old hooks) and every balance change since. **The Vampires' rows here are from before their cut** (below).
+
+| Trait | Tier | Stage | None % | On % | Lift, 200 fights | Lift, 600 fights (stage, none, on) | The first table's lift (stage, none, on) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Undead | I Death's Door | 8 | 42.5 | 49.0 | +6.5 |  | +6.5 (7, 64.0, 70.5) |
+| Undead | II Grave Rot | 8 | 43.5 | 57.0 | +13.5 |  | +15.5 (8, 37.0, 52.5) |
+| Undead | III Rise from the Grave | 7 | 54.0 | 73.0 | +19.0 |  | +17.0 (7, 51.5, 68.5) |
+| Samurai | I Iaijutsu | 7 | 67.0 | 68.0 | +1.0 |  | +1.5 (7, 62.5, 64.0) |
+| Samurai | II Way of the Duel | 8 | 39.5 | 39.5 | +0.0 |  | +2.5 (8, 37.5, 40.0) |
+| Samurai | III Death Poem | 8 | 46.0 | 62.0 | +16.0 |  | +14.5 (8, 46.0, 60.5) |
+| Mystic | I Ley Lines | 7 | 52.5 | 60.5 | +8.0 | +8.2 (7, 51.0, 59.2) | +3.5 (7, 51.0, 54.5) |
+| Mystic | II Echo | 8 | 33.5 | 46.5 | +13.0 | +15.0 (8, 31.8, 46.8) | +10.0 (7, 52.5, 62.5) |
+| Mystic | III Conflux | 7 | 45.0 | 66.5 | +21.5 | +21.3 (7, 47.3, 68.7) | +20.0 (7, 43.5, 63.5) |
+| Yokai | I Will-o'-Wisps | 7 | 54.5 | 61.5 | +7.0 | +5.7 (7, 53.3, 59.0) | +0.0 (8, 40.0, 40.0) |
+| Yokai | II Foxfire Twin | 7 | 48.0 | 71.0 | +23.0 | +21.8 (7, 48.7, 70.5) | +12.5 (8, 35.0, 47.5) |
+| Yokai | III Night Parade | 7 | 43.5 | 71.5 | +28.0 | +26.5 (7, 45.0, 71.5) | +19.5 (7, 52.0, 71.5) |
+| Knightly | I Shield Wall | 8 | 40.0 | 42.5 | +2.5 |  | +4.5 (8, 35.0, 39.5) |
+| Knightly | II Oath of Protection | 8 | 48.5 | 53.0 | +4.5 |  | +8.0 (8, 43.5, 51.5) |
+| Knightly | III The Order's Standard | 8 | 60.0 | 70.5 | +10.5 |  | +12.5 (8, 55.5, 68.0) |
+| Holy | I Blessing | 7 | 67.5 | 70.5 | +3.0 | +5.5 (7, 65.0, 70.5) | +3.5 (7, 64.0, 67.5) |
+| Holy | II Consecrated Ground | 8 | 45.5 | 59.5 | +14.0 | +13.2 (8, 45.3, 58.5) | +15.5 (8, 36.5, 52.0) |
+| Holy | III Resurrection | 8 | 40.5 | 64.5 | +24.0 | +21.3 (8, 44.8, 66.2) | +21.5 (8, 35.5, 57.0) |
+| Wild | I Bloodscent | 8 | 38.5 | 41.0 | +2.5 |  | +3.0 (8, 36.0, 39.0) |
+| Wild | II Frenzy | 8 | 42.0 | 45.5 | +3.5 |  | +5.5 (8, 39.5, 45.0) |
+| Wild | III Stampede | 8 | 34.0 | 44.5 | +10.5 |  | +11.0 (8, 34.0, 45.0) |
+| Arcane | I Flux | 7 | 51.5 | 55.5 | +4.0 |  | +0.5 (7, 51.5, 52.0) |
+| Arcane | II Spell Weave | 8 | 43.5 | 51.0 | +7.5 |  | +8.5 (8, 40.0, 48.5) |
+| Arcane | III Overload | 9 | 22.5 | 27.0 | +4.5 |  | +9.0 (8, 40.0, 49.0) |
+| Frontier | I Trailblazers | 6 | 70.0 | 70.0 | +0.0 |  | -0.5 (6, 67.5, 67.0) |
+| Frontier | II Ambush | 8 | 33.5 | 39.0 | +5.5 |  | +6.5 (7, 51.0, 57.5) |
+| Frontier | III Wanted | 7 | 55.0 | 68.5 | +13.5 |  | +16.0 (7, 52.5, 68.5) |
+| Machine | I Plating | 8 | 35.5 | 35.5 | +0.0 |  | +1.0 (8, 32.0, 33.0) |
+| Machine | II Self-Destruct | 8 | 41.0 | 52.0 | +11.0 |  | +9.5 (8, 38.0, 47.5) |
+| Machine | III Sentry Network | 9 | 27.0 | 41.0 | +14.0 |  | +17.0 (8, 47.0, 64.0) |
+| Royal | I The Crown | 8 | 42.5 | 49.0 | +6.5 |  | +8.0 (8, 40.5, 48.5) |
+| Royal | II Tribute | 8 | 46.0 | 58.5 | +12.5 |  | +8.5 (8, 45.0, 53.5) |
+| Royal | III Regicide's Price | 7 | 67.0 | 81.5 | +14.5 |  | +16.0 (7, 63.5, 79.5) |
+| Pirate | I Plunder | 8 | 45.5 | 45.5 | +0.0 |  | +0.0 (7, 68.5, 68.5) |
+| Pirate | II Sea Legs | 8 | 44.5 | 39.0 | -5.5 |  | -2.0 (8, 41.0, 39.0) |
+| Pirate | III Broadside | 8 | 54.0 | 64.0 | +10.0 |  | +14.0 (8, 47.0, 61.0) |
+| Vampire | I Thirst | 7 | 51.0 | 55.5 | +4.5 | +3.0 (7, 53.7, 56.7) | +2.0 (7, 50.5, 52.5) |
+| Vampire | II Swarm | 7 | 65.0 | 86.5 | +21.5 | +21.8 (7, 64.7, 86.5) | +12.5 (8, 51.0, 63.5) |
+| Vampire | III Blood Thralls | 8 | 39.5 | 75.5 | +36.0 | +35.7 (8, 38.5, 74.2) | +17.5 (8, 58.0, 75.5) |
+| Guardian | I Challenge | 8 | 40.0 | 47.0 | +7.0 | +8.5 (8, 40.7, 49.2) | +12.0 (8, 35.0, 47.0) |
+| Guardian | II Aegis | 8 | 43.5 | 68.0 | +24.5 | +22.5 (8, 44.2, 66.7) | +16.5 (8, 48.0, 64.5) |
+| Guardian | III Bastion | 8 | 44.0 | 75.5 | +31.5 | +30.3 (8, 47.7, 78.0) | +19.0 (8, 51.0, 70.0) |
+| Blade | I Bleeding Edge | 7 | 62.5 | 63.0 | +0.5 |  | +0.0 (8, 35.0, 35.0) |
+| Blade | II Riposte | 8 | 42.0 | 51.5 | +9.5 |  | +12.5 (8, 37.0, 49.5) |
+| Blade | III Thousand Cuts | 7 | 57.0 | 72.0 | +15.0 |  | +18.0 (7, 55.5, 73.5) |
+| Marksman | I High Ground | 7 | 49.5 | 55.0 | +5.5 |  | +1.5 (7, 52.0, 53.5) |
+| Marksman | II Pinning Shot | 7 | 47.0 | 54.0 | +7.0 |  | +0.0 (7, 49.5, 49.5) |
+| Marksman | III Volley | 8 | 34.0 | 46.0 | +12.0 |  | +9.0 (7, 54.5, 63.5) |
+| Caster | I Surge | 7 | 51.5 | 53.5 | +2.0 | +1.8 (7, 48.0, 49.8) | +3.5 (7, 46.0, 49.5) |
+| Caster | II Lingering Magic | 7 | 43.5 | 55.5 | +12.0 | +12.2 (7, 44.8, 57.0) | +9.0 (7, 40.5, 49.5) |
+| Caster | III Overcast | 8 | 31.0 | 52.0 | +21.0 | +15.7 (8, 31.8, 47.5) | +19.0 (8, 30.5, 49.5) |
+| Warden | I Watchful | 7 | 61.0 | 63.5 | +2.5 |  | +1.5 (7, 56.0, 57.5) |
+| Warden | II Sanctuary | 8 | 45.0 | 48.5 | +3.5 |  | +2.5 (8, 38.0, 40.5) |
+| Warden | III Warding Circle | 8 | 41.0 | 49.5 | +8.5 |  | +8.0 (8, 37.5, 45.5) |
+| Trickster | I Sleight | 8 | 36.5 | 46.0 | +9.5 | +11.8 (8, 36.0, 47.8) | +7.5 (7, 61.0, 68.5) |
+| Trickster | II Decoy Log | 8 | 32.0 | 58.0 | +26.0 | +26.7 (8, 31.5, 58.2) | +18.5 (9, 36.5, 55.0) |
+| Trickster | III Hall of Mirrors | 7 | 49.5 | 81.5 | +32.0 | +32.0 (7, 48.2, 80.2) | +20.5 (8, 55.0, 75.5) |
+| Beast | I Pack Instinct | 8 | 43.5 | 45.5 | +2.0 |  | +2.0 (8, 44.5, 46.5) |
+| Beast | II Primal Roar | 8 | 42.5 | 56.5 | +14.0 |  | +6.0 (7, 69.0, 75.0) |
+| Beast | III Apex | 7 | 70.5 | 85.0 | +14.5 |  | +12.5 (7, 67.0, 79.5) |
+| Gunner | I Powder | 7 | 58.5 | 60.0 | +1.5 |  | +1.5 (7, 52.0, 53.5) |
+| Gunner | II Powder Kegs | 7 | 64.0 | 65.0 | +1.0 |  | +0.0 (7, 61.5, 61.5) |
+| Gunner | III Bombardment | 8 | 38.5 | 51.0 | +12.5 |  | +13.0 (8, 32.0, 45.0) |
+| Assassin | I Backstab | 8 | 33.5 | 38.0 | +4.5 |  | +3.5 (7, 48.5, 52.0) |
+| Assassin | II Execute | 7 | 63.5 | 70.0 | +6.5 |  | +10.0 (7, 56.5, 66.5) |
+| Assassin | III Shadow Step | 7 | 53.5 | 67.5 | +14.0 |  | +14.5 (7, 50.5, 65.0) |
+| Support | I Field Medic | 7 | 55.5 | 65.0 | +9.5 |  | +9.0 (7, 54.5, 63.5) |
+| Support | II Battle Hymn | 8 | 36.5 | 54.5 | +18.0 |  | +13.0 (7, 56.0, 69.0) |
+| Support | III Rallying Cry | 7 | 59.5 | 78.0 | +18.5 |  | +18.5 (7, 56.0, 74.5) |
+| Vanguard | I Spearhead | 7 | 58.0 | 59.5 | +1.5 |  | -2.5 (7, 59.0, 56.5) |
+| Vanguard | II Breakthrough | 8 | 49.5 | 47.5 | -2.0 |  | -4.0 (8, 46.0, 42.0) |
+| Vanguard | III Onslaught | 7 | 60.5 | 79.0 | +18.5 |  | +16.0 (7, 58.0, 74.0) |
+| Arcanist | I Runic Study | 7 | 51.0 | 55.5 | +4.5 | +3.2 (7, 54.3, 57.5) | +1.5 (7, 50.5, 52.0) |
+| Arcanist | II Spell Sling | 8 | 42.0 | 52.0 | +10.0 | +13.2 (8, 41.7, 54.8) | +12.0 (8, 36.0, 48.0) |
+| Arcanist | III Chronal Anchor | 8 | 31.0 | 55.5 | +24.5 | +23.0 (8, 34.2, 57.2) | +21.5 (8, 30.0, 51.5) |
+| Bulwark | I Steadfast | 9 | 32.0 | 32.5 | +0.5 |  | +0.5 (9, 30.5, 31.0) |
+| Bulwark | II Earthworks | 9 | 36.0 | 42.0 | +6.0 |  | +5.0 (9, 30.5, 35.5) |
+| Bulwark | III Immovable | 8 | 45.5 | 65.0 | +19.5 |  | +15.0 (8, 39.5, 54.5) |
+
+Where a tier was played at 600 fights, that is the figure to go by. Seven top tiers stand over +20 there: the Vampires (+35.7), the
+Tricksters (+32.0), the Guardians (+30.3), the Yokai (+26.5), the Arcanists (+23.0), the Mystics and the Holy (+21.3 each). A tier keeps
+the ones below it, so a top tier's lift is its whole ladder's.
+
+**Yokai, Guardian and Trickster are accepted over the line** (the director's decision). What lifts them is a second-tier rule about whom the
+foes strike: the foxfire twin draws blows, the Aegis with the Challenge holds them on a Guardian, the decoy log sends them astray. The strength is
+in the rule and not in its numbers: with the top tier switched off altogether the ladders still read +26.5, +30.5 and +28.5 (200
+fights), and no change of a number tried brought the Yokai or the Tricksters under; the Guardians came under only with the Aegis at 6% and the
+Challenge's guard gone. The party is also little better off than it was before the perks: at 600 fights the top tiers are 7.2 (Yokai), 3.8
+(Guardian) and 4.7 (Trickster) points ahead of the old bonuses. The old milestones were this strong already, and the corrected measure only shows it.
+
+**Conflux, Overcast and Resurrection stay as they are.** Conflux and Resurrection read +21.3 at 600, within the measure's own error of the line, and
+Overcast +15.7, under it (it read +21.0 at 200). The tool's fights have no lives, so a revive reads higher there than it is worth in a run, where a
+life would have raised the hero anyway; the same goes for the Arcanists' Chronal Anchor (+23.0), also left alone.
+
+## The Vampires' cut
+
+The Vampires were the clear outlier: the furthest over the line, and 17.2 points ahead of what the trait gave before the perks. The aim was
+the smallest cut that brings the third tier to about +20 or just under. Vampire III at 600 fights, the same seeds and stage throughout
+(the party with no perk wins 38.5%):
+
+| Thralls a wave | Thirst | The Swarm's mend | On % | Lift |
+| --- | --- | --- | --- | --- |
+| 2 | 8% | 15% | 74.2 | +35.7 (as it was) |
+| 1 | 8% | 15% | 72.0 | +33.5 |
+| 1 | 4% | 15% | 67.5 | +29.0 |
+| 2 | 8% | none | 65.5 | +27.0 |
+| 1 | 4% | 8% | 62.3 | +23.8 |
+| 2 | 4% | none | 62.3 | +23.8 |
+| 1 | 8% | none | 61.7 | +23.2 |
+| 1 | 4% | 3% | 60.2 | +21.7 |
+| **1** | **4%** | **none** | **57.7** | **+19.2 (built)** |
+
+No two of the three steps are enough, so all three were taken. Before and after, 600 fights:
+
+| Tier | Before | After | Against the old bonuses, before | After |
+| --- | --- | --- | --- | --- |
+| I Thirst | +3.0 | +1.0 | -2.3 | -4.3 |
+| II Swarm | +21.8 | +9.7 | +17.5 | +5.3 |
+| III Blood Thralls | +35.7 | +19.2 | +17.2 | +0.7 |
+
+`PERK.THIRST` is 0.04 and `PERK.THRALLS` 1; the Swarm still slips a Vampire away from the foes once a wave and mends nothing. With the perks
+off (`LEGACY_TIERS`) the old swarm mends its 15% as before, so the recorded fights do not move.
+Tests: `test/vampires.test.ts`, `test/trait-perks.test.ts`, `test/fix-words-traits.test.ts`.
+
+For the player's notes: "The Vampires are reined in: Blood Thralls raises one foe a wave, Thirst drinks half as much, and the Swarm
+no longer mends."

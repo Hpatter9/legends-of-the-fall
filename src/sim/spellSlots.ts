@@ -8,7 +8,7 @@
 // `readLoadout`), so nobody loses a spell. Each slot's opening is told once (`Meta.slotsTold`). Pure rules: no Pixi, no DOM.
 
 import { totalStars } from './armies';
-import { spellsOpen } from './castle';
+import { featureOpen } from './castleGates';
 import type { Meta } from './meta';
 import { castList, fillSlots, LOADOUT_SLOTS } from './schools';
 import { SPELLS, type SpellId } from './spells';
@@ -34,16 +34,20 @@ export const slotsEmpty = (m: Meta): number => Math.max(0, spellSlots(m) - castL
 
 /** Whether the Spells tab should wear its mark: the spellbook is open, a slot stands empty, and a spell known could fill it. */
 export const slotWaiting = (m: Meta, school: string | undefined): boolean => {
-  if (!spellsOpen(m) || slotsEmpty(m) === 0) return false;
+  if (!spellbookOpen(m) || slotsEmpty(m) === 0) return false;
   const l = { ...m.spellbook, equipped: [...m.spellbook.equipped] };
   return fillSlots(l, school, spellSlots(m)).length > 0;
 };
+
+/** FIX-RULES: whether the spellbook is open: the Mage Tower stands (CASTLE-GATES: it opens the king's spells; the Chapel did once, and
+ *  these readers still asked the Chapel). An old save that used its spells had its Mage Tower raised on load (`settleGates`). */
+export const spellbookOpen = (m: Pick<Meta, 'castle' | 'gatesOpen'>): boolean => featureOpen(m, 'spells');
 
 const NTH = ['first', 'second', 'third', 'fourth'];
 
 /**
  * The slots opened since the save was last told, told once: each one's line, for the unlock notice and the run recap's news. While the
- * spellbook is shut (the Chapel not yet standing) the player cannot fill a slot, so a new slot takes the next spell the save would carry
+ * spellbook is shut (the Mage Tower not yet standing) the player cannot fill a slot, so a new slot takes the next spell the save would carry
  * by default (`fillSlots`: Heal, then the ruler's school in its order) and the line names it; once the spellbook is open the slot is left
  * empty for the player to fill, and the Spells tab wears its mark (`slotWaiting`). Changes `m` and returns the lines (none: nothing new).
  */
@@ -53,9 +57,9 @@ export function tellSlots(m: Meta, school: string | undefined): string[] {
   if (open <= told) return [];
   const lines: string[] = [];
   for (let n = told + 1; n <= open; n++) {
-    const got: SpellId[] = spellsOpen(m) ? [] : fillSlots(m.spellbook, school, n);
+    const got: SpellId[] = spellbookOpen(m) ? [] : fillSlots(m.spellbook, school, n);
     const name = `${NTH[n - 1][0].toUpperCase()}${NTH[n - 1].slice(1)}`;
-    lines.push(got.length ? `${name} spell slot unlocked · ${got.map((id) => SPELLS[id].name).join(', ')} joins your spells` : spellsOpen(m) ? `${name} spell slot unlocked · fill it in the spellbook` : `${name} spell slot unlocked`);
+    lines.push(got.length ? `${name} spell slot unlocked · ${got.map((id) => SPELLS[id].name).join(', ')} joins your spells` : spellbookOpen(m) ? `${name} spell slot unlocked · fill it in the spellbook` : `${name} spell slot unlocked`);
   }
   m.slotsTold = open;
   return lines;

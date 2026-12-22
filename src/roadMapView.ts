@@ -19,6 +19,7 @@ import {
   artUrl, bandWords, clampRoadCam, focusStage, homeRoadCam, LAND_INK, legBand, ROAD_MAP, roadLine, roadTap, roadZoom, shownLegs, stageAt, stageKind,
   stoneGlow, stoneState, worldH, type RoadArt, type RoadCam, type RoadHit,
 } from './roadMapRules';
+import { mapTick } from './render/sound';
 
 /** The paintings landed (the build's list). */
 const HAVE: readonly string[] = typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : [];
@@ -56,6 +57,7 @@ export class RoadMapView {
   private going: number | null = null;
   /** LONG-ROAD 2: the prizes given already (`roadPrizes.ts`). */
   private got: string[] = [];
+  private prizeAt: [number, number, number][] = [];
   /** The waystone picked to start from (lit), drawn ringed. */
   picked: number | null = null;
   /** Frames drawn (for the tools). */
@@ -126,9 +128,10 @@ export class RoadMapView {
   }
 
   fit(): void {
-    const r = this.root.getBoundingClientRect();
-    const vw = Math.round(r.width);
-    const vh = Math.round(r.height);
+    // (FIX-UI: its laid-out size, not its box on the screen: measured while its sheet was still growing into place, the map came out a
+    // little small and left a bare strip at its right and its foot)
+    const vw = this.root.clientWidth;
+    const vh = this.root.clientHeight;
     if (!vw || !vh) return;
     const res = mapRes(window.devicePixelRatio || 1, saverOn());
     if (vw !== this.vw || vh !== this.vh || res !== this.res) {
@@ -215,6 +218,7 @@ export class RoadMapView {
   /** A tap at a view point: the mark under it, if any (the tools call it too). */
   tap(x: number, y: number): RoadHit | null {
     const hit = roadTap(this.toWorld(x, y), this.cam!.s, this.legs);
+    if (hit) mapTick();
     if (hit?.kind === 'waystone' && stoneState(hit.n, this.paid) === 'lit') this.picked = hit.n;
     this.hooks.pick(hit);
     this.draw();
@@ -265,12 +269,14 @@ export class RoadMapView {
       this.drawBand(b);
     }
     this.drawRoad();
+    this.prizeAt = [];
     this.drawStages(top, foot);
     for (let leg = 1; leg <= this.legs; leg++) {
       const b = legBand(leg, this.legs);
       if (b.piece[1] < top || b.piece[1] - 260 > foot) continue;
       this.drawArmy(b);
     }
+    this.drawPrizes();
     this.drawYou();
     this.drawFog();
   }
@@ -467,27 +473,9 @@ export class RoadMapView {
     g.strokeText(label, x, y + 36);
     g.fillStyle = lit ? '#6a3a08' : '#3a2410';
     g.fillText(label, x, y + 36);
-    // (LONG-ROAD 2: a prize still to win, lettered in gold under the stage)
-    const prizes = prizesAt(n).filter((p) => !this.got.includes(prizeKey(p)));
-    if (prizes.length) {
-      // (on a small parchment plate under the stone, "Prize" over its name, so it reads over the road)
-      g.font = 'italic 700 21px Georgia, serif';
-      const name = prizes.map(prizeName).join(', ');
-      const w = Math.max(g.measureText(name).width, 60) + 22;
-      g.fillStyle = 'rgba(238,224,190,0.94)';
-      g.strokeStyle = '#8a5a08';
-      g.lineWidth = 2.5;
-      g.beginPath();
-      g.roundRect(x - w / 2, y + 44, w, 54, 8);
-      g.fill();
-      g.stroke();
-      g.fillStyle = '#7a1e14';
-      g.font = '700 16px Georgia, serif';
-      g.fillText('PRIZE', x, y + 63);
-      g.fillStyle = '#6a3a08';
-      g.font = 'italic 700 21px Georgia, serif';
-      g.fillText(name, x, y + 88);
-    }
+    // (LONG-ROAD 2: a prize still to win, lettered in gold under the stage; FIX-UI: drawn after the armies' pieces, `drawPrizes`, so a
+    // piece standing by the stone never hides the prize's name)
+    this.prizeAt.push([n, x, y]);
     if (this.picked === n && lit) {
       g.beginPath();
       g.arc(x, y - STONE_W * 0.45, STONE_W * 0.62, 0, Math.PI * 2);
@@ -496,6 +484,37 @@ export class RoadMapView {
       g.stroke();
     }
     g.restore();
+  }
+
+  /** The plates of the prizes still to win, over the stones and the armies' pieces. */
+  private drawPrizes(): void {
+    const g = this.g;
+    g.save();
+    g.textAlign = 'center';
+    for (const [n, x, y] of this.prizeAt) {
+      const prizes = prizesAt(n).filter((p) => !this.got.includes(prizeKey(p)));
+      if (prizes.length) {
+        // (on a small parchment plate under the stone, "Prize" over its name, so it reads over the road)
+        g.font = 'italic 700 21px Georgia, serif';
+        const name = prizes.map(prizeName).join(', ');
+        const w = Math.max(g.measureText(name).width, 60) + 22;
+        g.fillStyle = 'rgba(238,224,190,0.94)';
+        g.strokeStyle = '#8a5a08';
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.roundRect(x - w / 2, y + 44, w, 54, 8);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#7a1e14';
+        g.font = '700 16px Georgia, serif';
+        g.fillText('PRIZE', x, y + 63);
+        g.fillStyle = '#6a3a08';
+        g.font = 'italic 700 21px Georgia, serif';
+        g.fillText(name, x, y + 88);
+      }
+    }
+    g.restore();
+    this.prizeAt = [];
   }
 
   /** The waystone's stand-in until its painting lands: a plain carved standing stone, grey and cold, its runes glowing gold once lit. */

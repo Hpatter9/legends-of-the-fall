@@ -90,6 +90,13 @@ export function botRanks(ids: readonly SpellId[], castle: Castle, meta?: Meta): 
  *  as the page does (KING-SPELLS batches 2 and 3), arm the default ruler's Decree and put the stage's ranks on the fight. */
 export function maybeSpells(b: Battle, meta: Meta | undefined, castle: Castle = newCastle()): void {
   if (!botSpells.on) return;
+  // (FIRST-WIN: BOT_SPELLS=decree: a new save before its Mage Tower: no spell yet, the king's Decree all the same)
+  if (env('BOT_SPELLS') === 'decree' && !castle.mageTower) {
+    // (a loadout it may cast nothing from: `autoCast` does nothing at all, the Decree included, with an empty one)
+    b.autoSpells = [...STARTER_SPELLS];
+    b.autoCasts = 0;
+    return armDecree(b, schoolOf(botSpells.king ?? DEFAULT_SCHOOL).decree);
+  }
   b.autoSpells = botLoadout(castle, meta);
   // (0 is none: the instant bot)
   if (botSpells.react) b.autoReact = botSpells.react;

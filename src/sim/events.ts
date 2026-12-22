@@ -116,7 +116,7 @@ function priced(run: Run, card: EventCard): EventCard {
 function drawRoadCard(run: Run, stage: number, kind: EventKind, rng: Rng): EventCard {
   if (kind === 'merchant')
     return {
-      kind, stage, title: 'A passing cart', text: 'A cart creaks out of the mist, hung with lanterns, pots and somebody\'s armour. The pedlar swears everything is a bargain. He swears it to the goat, too.',
+      kind, stage, title: 'A passing cart', text: 'A cart creaks out of the mist, hung with lanterns, pots and somebody\'s armour. The pedlar does not say where he came by any of it.',
       options: marketOptions(run, stage), buys: MARKET_BUYS,
     };
   if (!(EVENT_KINDS as readonly string[]).includes(kind)) return drawRoad(run, stage, kind as RoadKind, rng);
@@ -129,7 +129,7 @@ function drawPlain(run: Run, stage: number, kind: EventKind, rng: Rng): EventCar
   switch (kind) {
     case 'shrine':
       return {
-        kind, stage, title: 'A quiet shrine', text: 'Incense curls over the stones. The heroes kneel for a moment. A goat eats some of the incense.',
+        kind, stage, title: 'A quiet shrine', text: 'Incense curls over the stones. The heroes kneel for a moment, and nobody speaks.',
         options: [
           { label: 'Pray for health', text: `+${SHRINE_HP * 100}% hp in the next fight`, cost: 0, effect: { t: 'buff', hp: 1 + SHRINE_HP } },
           { label: 'Pray for fury', text: `+${SHRINE_ATK * 100}% attack in the next fight`, cost: 0, effect: { t: 'buff', atk: 1 + SHRINE_ATK } },
@@ -141,7 +141,7 @@ function drawPlain(run: Run, stage: number, kind: EventKind, rng: Rng): EventCar
       // (RUN-GEAR: a real piece in a real-gear run, priced by its grade)
       const g = findGear(run, rng, gearId(run), stage, 0, SOURCE.merchant);
       return {
-        kind, stage, title: 'A travelling merchant', text: 'A cart creaks out of the mist, hung with trinkets. The merchant says everything is a bargain. He says it to the goat, too.',
+        kind, stage, title: 'A travelling merchant', text: 'A cart creaks out of the mist, hung with trinkets. The merchant is glad of the company. The road behind him is empty.',
         options: [
           second ? relicOption(second, relicPriceOf(second, 70 + 4 * stage)) : { label: 'A sack of coin', text: 'Nothing else to sell.', cost: 0, effect: { t: 'gold', n: 20 } },
           gearOption(g, findPrice(g, stage)),
@@ -154,7 +154,7 @@ function drawPlain(run: Run, stage: number, kind: EventKind, rng: Rng): EventCar
       const id = relics.length ? pickRelic(() => rng.next(), relics) : '';
       const effect: Effect = roll === 0 && id ? { t: 'relic', id } : roll === 1 ? { t: 'gear', gear: findGear(run, rng, gearId(run), stage, 0, SOURCE.chest) } : { t: 'gold', n: 50 + 8 * stage };
       return {
-        kind, stage, title: 'A mystery chest', text: 'It sits in the road, locked by nothing but luck. Someone has already licked it.',
+        kind, stage, title: 'A mystery chest', text: 'It sits in the road, unlocked, with nobody near it. Whoever dropped it was running.',
         // (FIRST-HOUR 2: the chest says what it can pay: a rune run's "gear" is a rune, and the page calls it one everywhere else)
         options: [{ label: 'Open it', text: run.runes ? 'A Boon, a rune or gold.' : 'A Boon, gear or gold.', cost: 0, effect }, leave()],
       };
@@ -163,7 +163,7 @@ function drawPlain(run: Run, stage: number, kind: EventKind, rng: Rng): EventCar
       const gear = findGear(run, rng, gearId(run), stage, 1, SOURCE.curse);
       const gold = 40 + 8 * stage;
       return {
-        kind, stage, title: 'A cursed path', text: 'The way ahead is dark. Whatever waits there guards something good, and is probably short of staff.',
+        kind, stage, title: 'A cursed path', text: 'The way ahead is dark. Whatever waits there is guarding something, and it has heard you.',
         options: [
           { label: 'Take the path', text: `foes +${CURSE_FOES * 100}% hp and attack next fight; win for +${gold} gold and a ${gear.name}`, cost: 0, effect: { t: 'curse', foes: 1 + CURSE_FOES, gold, gear } },
           { label: 'Turn back', text: 'Take the safe road.', cost: 0, effect: { t: 'leave' } },
@@ -177,7 +177,7 @@ function drawPlain(run: Run, stage: number, kind: EventKind, rng: Rng): EventCar
       const b = ids.length > 1 ? pick(rng, ids.filter((x) => x !== a)) : a;
       const name = (id: number) => UNITS[run.roster.find((h) => h.id === id)?.kind ?? '']?.name ?? '';
       return {
-        kind, stage, title: 'A training ground', text: 'A weathered master offers lessons, for a fee. The fee is not in the lessons.',
+        kind, stage, title: 'A training ground', text: 'An old master sits by the road and offers a lesson, for a fee. There were once many pupils.',
         options: [
           { label: `Drill the ${name(a)}`, text: `+${TRAIN_ATK * 100}% attack for good`, cost: price, effect: { t: 'train', hero: a, atk: TRAIN_ATK } },
           { label: `Toughen the ${name(b)}`, text: `+${TRAIN_HP * 100}% hp for good`, cost: price, effect: { t: 'train', hero: b, hp: TRAIN_HP } },
@@ -251,7 +251,7 @@ export function chooseOption(run: Run, i: number): string | null {
       // (a guest on offer stays where it is: it is not the cart's stock, GUEST-HERO)
       ev.options = ev.options.map((x) => (isWare(x) && !x.done && x.effect.t !== 'guest' && k < fresh.length ? fresh[k++] : x));
       for (; k < fresh.length; k++) ev.options.splice(ev.options.length - 2, 0, fresh[k]);
-      line = 'The pedlar grumbles, and drags out another crate.';
+      line = 'The pedlar says nothing, and drags out another crate.';
       break;
     }
     case 'road':

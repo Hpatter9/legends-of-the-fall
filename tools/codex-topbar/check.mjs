@@ -145,7 +145,7 @@ for (const [w, h] of SIZES) {
       await click(page, '.cxCard');
       await wait(page, 500);
       await covered(page, 'Codex entry sheet');
-      await page.evaluate(() => document.querySelector('.cxOverlay')?.click());
+      await page.evaluate(() => document.getElementById('cxSheet')?.click());
       await wait(page, 300);
     }
     await closes(page, what, true);

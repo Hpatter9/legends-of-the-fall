@@ -1,6 +1,7 @@
 // Painted War Room campaign selection. Battle rules, rewards and tier gates remain in sim/.
 // WAR-TABLE (docs/notes/war-table.md): the page is a campaign map on a war-room table (`warTableView.ts`); a tap on an army's camp opens
 // its full page (`openArmyPage`), with everything the swipe card and its information showed.
+import { twoTap } from './twoTap';
 import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
 import { WarTableView } from './warTableView';
 import { matchBlock } from './armyMatchView';
@@ -13,6 +14,7 @@ import { armyOreRow } from './oreView';
 import { progressLine } from './sim/modeUnlock';
 import { ARMIES, armyBefore, armyCleared, armyNeed, armyStars, armyUnlocked, bossOf, bossesOf, firstClearTotal, landsOf, recordOf, replayTotal, tierOpen, tierStars, type Army } from './sim/armies';
 import { nextFight } from './nextFightRules';
+import { newcomer } from './sim/firstWin';
 import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/autoReplay';
 import { todayKey } from './modes';
 import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
@@ -175,7 +177,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
   const tiers = TIERS.map((_, t) => ({ open: open && tierOpen(m, a, t), got: tierStars(rec, t) }));
   // (NEXT-FIGHT: unpicked, the page opens on the fight the party is most ready for when it is this army's; else its first tier not starred)
   const ready = nextFight(m);
-  let tier = picked[a.id] ?? (ready?.army.id === a.id ? ready.tier : tiers.findIndex((t) => t.open && t.got < TIERS[tiers.indexOf(t)].stars));
+  // (FIRST-WIN: a newcomer's first army opens on Normal, which they win, not on the Hard they do not)
+  let tier = picked[a.id] ?? (ready?.army.id === a.id ? ready.tier : a.id === ARMIES[0].id && newcomer(m) ? 0 : tiers.findIndex((t) => t.open && t.got < TIERS[tiers.indexOf(t)].stars));
   if (tier < 0 || !tiers[tier]?.open) tier = Math.max(0, tiers.map((t) => t.open).lastIndexOf(true));
   const draw = (): void => {
     info.replaceChildren();
@@ -212,8 +215,11 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const pickRisk = open && !!overmatchAdvice(m, a, tier);
     if (open && m.party.length && !(pickRisk && suggestedArmyTier(m, a) === tier)) {
       const suggested = suggestedArmyTier(m, a);
-      const suggest = el('button', 'wrSuggest', `Suggested challenge · ${TIERS[suggested].name} · ${armyChallenge(m, a, suggested).label}`);
-      suggest.addEventListener('click', () => { picked[a.id] = tier = suggested; draw(); });
+      const words = `Suggested challenge · ${TIERS[suggested].name} · ${armyChallenge(m, a, suggested).label}`;
+      // (FIX-RUNS: the tier suggested is the one picked already: a line with a tick, not a button that did nothing)
+      const same = suggested === tier;
+      const suggest = same ? iconEl('div', 'wrSuggest wrPicked', `✓ ${words}`) : el('button', 'wrSuggest', words);
+      if (!same) suggest.addEventListener('click', () => { picked[a.id] = tier = suggested; draw(); });
       info.append(suggest);
     }
     // the 11-star track, with a chest under the 3rd, 5th, 10th and 11th star
@@ -258,13 +264,13 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const relic = open && !tierDone && KEPT_RELICS.on ? armyRelicWords(a.id, tier, LEGEND_TIER) : null;
     if (relic) {
       const line = el('p', 'asRelic wtT');
-      line.append(relicIcon(relic.id, 1, { px: 20 }), el('span', '', relic.line));
+      line.append(relicIcon(relic.id, 1, { px: 20, room: true }), el('span', '', relic.line));
       info.append(line);
     }
     // (the rift ores it drops, so a player knows where to look for a class's: `awakenMats.ts`)
     const ores = open ? armyOreRow(a.id) : null;
     if (ores) info.append(Object.assign(ores, { className: `${ores.className} wtT` }));
-    if (tier > 0) info.append(el('p', 'asHint wtT', `Foes ×${t.hp} hp, ×${t.atk} attack, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
+    if (tier > 0) info.append(el('p', 'asHint wtT', `Tougher foes that hit harder, ×${t.speed} speed${t.extra ? `, ${t.extra} more in every wave` : ''}${t.phaseAt ? ', a boss that turns sooner and hits harder' : ''} · crowns ×${t.pay} · XP ×${t.xp}`));
     if (hooks.running && !hooks.running.army) {
       const cont = el('button', 'small asCont', `Continue ${hooks.running.label}`);
       cont.addEventListener('click', () => hooks.onContinue());
@@ -275,7 +281,10 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const farm = open && canAutoReplay(m, a.id, tier);
     const auto = farm && autoPick.on;
     // (FIRST-HOUR-2: an Overmatched fight says so plainly, with what to do instead, and Prepare Battle steps down to the second button)
-    const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier) : null;
+    const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier, todayKey()) : null;
+    // (FIX-RUNS: with the warning on it the page was taller than the phone: at 360 Prepare Battle lay half under Back, and the Auto counts
+    // wholly; the picture and the lore step aside for the warning, `asTight`)
+    info.classList.toggle('asTight', !!risk);
     if (risk) {
       const box = el('div', 'asRisk');
       box.setAttribute('role', 'note');
@@ -296,6 +305,12 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const left = farm ? ticketsLeft(m, todayKey()) : 0;
     const count = Math.min(autoPick.count, Math.max(...AUTO_COUNTS.filter((n) => n <= left), 0));
     if (auto) go.textContent = count ? `Auto-fight ×${count}` : 'No auto runs left';
+    // (FIX-LATE-GAME: beside Auto the tier stands under the words: "Prepare Battle · Legendary" on one line lost its end at 360 and 393)
+    else if (farm && open && !running) {
+      const words = el('span', 'asFightTwo', 'Prepare Battle ');
+      words.append(el('small', '', t.name));
+      go.replaceChildren(words);
+    }
     const runs = auto ? count : undefined;
     if (!open || (auto && !count)) go.disabled = true;
     else if (running && auto) twoTap(go, 'Lose the run in progress?', () => hooks.onFight(a.id, tier, runs));
@@ -348,24 +363,6 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
   };
   draw();
   return info;
-}
-
-/** A button that asks first: the first tap changes its words, the second does it (and a pause puts it back). */
-function twoTap(btn: HTMLButtonElement, ask: string, then: () => void): void {
-  const words = btn.textContent;
-  let armed: ReturnType<typeof setTimeout> | undefined;
-  btn.addEventListener('click', () => {
-    if (armed === undefined) {
-      btn.textContent = ask;
-      armed = setTimeout(() => {
-        btn.textContent = words;
-        armed = undefined;
-      }, 3000);
-      return;
-    }
-    clearTimeout(armed);
-    then();
-  });
 }
 
 /** The army stars of a cleared run, on the result screen: the three conditions, which are new, the total, and any chests it reached. `tierName` is the difficulty. */

@@ -39,3 +39,9 @@ export function closeOnPlace(open: readonly ScreenEntry[]): string[] {
 /** The army whose card the armies screen opens on after a clear (FIRST-HOUR 2): the army the clear has just opened, if any; else the one
  *  just cleared when it earned a chest (its chest is ticked there); else the screen's own choice (undefined). */
 export const armiesFocusAfterClear = (cleared: string, opened: string | undefined, chest: boolean): string | undefined => opened ?? (chest ? cleared : undefined);
+
+/** Whether a fight's result card shows now: the fight ended and its end's wait over (`ready`), the card not already left (`done`), no
+ *  auto-replay running (it has no result card: its pay goes into the replay's totals), and no auto-replay summary up. FIX-RUNS: without
+ *  the last, a replay that ended by itself put the last fight's card up at the same moment as its summary; both are flow screens, so the
+ *  card closed the summary before the player ever saw it. */
+export const resultShown = (s: { done: boolean; ready: boolean; auto: boolean; summaryUp: boolean }): boolean => !s.done && s.ready && !s.auto && !s.summaryUp;

@@ -12,7 +12,8 @@ import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
 import { featureOpen } from './castleGates';
 import { standingOf } from './stall';
-import { addShards, traderRelic, type ShardGain } from './keptCollection';
+import { addShards, relicFull, RELIC_FULL, traderRelic, type ShardGain } from './keptCollection';
+import { count } from './numWords';
 import type { KeptId } from './keptRelics';
 
 const CARAVAN_SALT = 0xca7a1;
@@ -97,7 +98,9 @@ export function whyNotBuyFrom(m: Meta, trader: Trader, w: TradeWare, day: number
   if (!traderHere(m, trader, day)) return `${TRADER_NAMES[trader].name} has gone`;
   if (standingOf(m) < w.standing) return `Standing ${w.standing}`;
   if (tradeLeft(m, trader, w, day) <= 0) return 'Sold out';
-  if (m.crowns < w.price) return `Needs ${w.price - m.crowns} more crowns`;
+  // (FIX-PAID: as at Hester's shelf, no shards are sold of a relic with no rank left to reach)
+  if (w.type === 'relic' && relicFull(m, w.relic)) return RELIC_FULL;
+  if (m.crowns < w.price) return `Needs ${count(w.price - m.crowns, 'more crown')}`;
   return null;
 }
 
@@ -136,12 +139,12 @@ export const tradeBookTitle = (id: string): string => bookById(id)?.title ?? id;
 const TRADER_LINES: Readonly<Record<Trader, { open: readonly string[]; bought: readonly string[]; gone: string }>> = {
   caravan: {
     open: [
-      'Saffron, silk, steel, and a book that walked here on its own, my friend!',
-      'Come, come! Seven days on the road and every mile is in the price!',
-      'Ah, Your Majesty! I have brought you things the road tried to keep.',
-      'Look, touch, haggle. Then pay. It is the oldest dance there is!',
+      'Saffron, silk and steel. Three carts set out, my friend. This one arrived.',
+      'Come, come. Seven days on the road, and every mile of it dangerous.',
+      'Ah, Your Majesty. I have brought you things that the road tried to keep.',
+      'Look, and take your time. I would sooner sell to a wall that is still standing.',
     ],
-    bought: ['A fine choice! My grandmother would weep. She weeps at everything.', 'Done, my friend! May it never break, and if it does, may it break on someone else.', 'You have an eye. Mine is better, but you have an eye.'],
+    bought: ['A fine choice. It was made in a city that is gone now.', 'It is yours, my friend. May it never fail you.', 'You have a good eye. My father would have liked you.'],
     gone: 'The caravan has moved on. Rustam comes again on his day.',
   },
 };

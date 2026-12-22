@@ -8,15 +8,18 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 // every pull draws from a side stream of the meta seed and the pull counter, so it replays exactly.
 
 import { guardedSave } from './saveGuard';
+import { SAVE_FORMAT } from './saveFormat';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { settleStandMeta, type StandGone } from './standGone';
 import { settleCalamityMeta, type CalamityGone } from './calamityGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
+import { readLooks, type CastleLooks } from './castleLooks';
 import { readKeep, settleKeep, type KeepMap } from './keepMap';
 import { openAllGates, settleGates, type GateFeature } from './castleGates';
 import type { KeptId } from './keptRelics';
 import { newLoadout, readLoadout, STARTER_SPELLS, type Loadout } from './spells';
 import { spellSlots } from './spellSlots';
+import { settleFast } from './speedLock';
 import { DAILY_WAVES } from './daily';
 import { settleTrialMeta, type TrialGone } from './trialGone';
 import { readRoad, type RoadMeta } from './roadSave';
@@ -28,6 +31,7 @@ import { MAX_STARS, starCrowns } from './stars';
 import { BOSS_IDS } from './foes';
 import { readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
 import { settleGearGone, type GearGone } from './gearGone';
+import { readRankKept, readWatchtowerGone, settleWatchtowerGone, type WatchtowerGone } from './watchtowerGone';
 import { GEAR_V, migrateGear, type GearNote } from './gearMigrate';
 import { readLegends } from './legends';
 import { readRemedies, type RemedyId } from './remedies';
@@ -76,6 +80,8 @@ const SALT = 0x6ac4a;
 const LUCKY_SALT = 0x1c4b5;
 
 export interface Meta {
+  /** SAVE-FORMAT: the form the keep was last written in (`saveFormat.ts`); none on a keep from before 0.804.0. */
+  format?: number;
   seed: number;
   crowns: number;
   /** Summoning stones held (`chestShop.ts` sells them in chests; using one is a pull). Saves from before have none, and are given `STONES_GIFT` on load. */
@@ -111,6 +117,8 @@ export interface Meta {
   works?: Works;
   /** KEEP-MAP: which plot of the Castle tab's map each building stands on (`keepMap.ts`); an old save's is laid out on load. */
   keep?: KeepMap;
+  /** BUILDING-LOOKS: the castle's earlier looks bought with crowns, and the ones on show (`castleLooks.ts`); none until one is bought. */
+  looks?: CastleLooks;
   /** Shards per hero kind (missing is none). */
   shards: Record<string, number>;
   /** The king's spells owned and equipped (see `spells.ts`; saves from before have the starting three). */
@@ -276,6 +284,9 @@ export interface Meta {
   /** SPELL-SLOTS: how many spell slots' opening has been told (`spellSlots.ts`): one on a new save (the slot it starts with). A save
    *  from before the slots has no such key, and is told none of the slots it already holds. */
   slotsTold?: number;
+  /** SPEED-LOCK: the faster fight speeds' opening has been told (`speedLock.ts`), once a save. A save from before the lock has no such
+   *  key: with the stars already won it is told nothing (`settleFast`). */
+  fastTold?: boolean;
   /** KING-FIRST: the Spell Lectern's retirement settled (`lectern.ts`); a new save is born settled. */
   lecternGone?: boolean;
   /** The crowns the Lectern's retirement paid on this load, to be told once by the page (then dropped). */
@@ -290,6 +301,11 @@ export interface Meta {
    *  pieces sold today (to buy back). Saves from before have none: standing 1, nothing bought. */
   /** KEPT-RELICS 4: the gear's pay-back is done (`gearGone.ts`), and what it paid, kept until the page has shown its card. */
   gearPaid?: boolean;
+  /** WATCHTOWER-GONE: the Watchtower's pay-back is done (`watchtowerGone.ts`), what it paid, kept until the page has shown its card, and
+   *  the levels it had, which the castle's rank still counts. */
+  towerPaid?: boolean;
+  towerGone?: WatchtowerGone;
+  rankKept?: number;
   /** CASTLE-GATES: the save has been settled for the gates (an old save's buildings raised for what it used, `castleGates.ts`), and the
    *  buildings so raised, kept until the page has told of them once. */
   gatesSettled?: boolean;
@@ -574,8 +590,12 @@ export function useStones(m: Meta, count: 1 | 10, opts: PullOpts = {}): Pull[] |
 const KEY = 'legends.meta';
 /** GUARDED-SAVES: where an unreadable save's text is kept before the game starts afresh (the first one kept, never written over). */
 export const UNREADABLE_KEY = 'legends.meta.unreadable';
-/** Save the meta. GUARDED-SAVES: false if the storage refused it (full, say); it never throws, and the game plays on from memory. */
-export const saveMeta = (m: Meta, store: Pick<Storage, 'setItem'> = localStorage): boolean => guardedSave(store, KEY, JSON.stringify(m));
+/** Save the meta. GUARDED-SAVES: false if the storage refused it (full, say); it never throws, and the game plays on from memory.
+ *  SAVE-FORMAT: written with this version's number, so an older one can leave it alone. */
+export function saveMeta(m: Meta, store: Pick<Storage, 'setItem'> = localStorage): boolean {
+  m.format = SAVE_FORMAT;
+  return guardedSave(store, KEY, JSON.stringify(m));
+}
 /** The saved meta, or a fresh one from `seed`. Kinds no longer in the game are dropped; a save from before the starter pick keeps the starting five.
  *  GUARDED-SAVES: a save that is there but cannot be read is handed to `unreadable` (its text) before the fresh one is made. */
 export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localStorage, unreadable?: (raw: string) => void): Meta {
@@ -583,6 +603,7 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
   try {
     raw = store.getItem(KEY);
     const m = JSON.parse(raw ?? 'null') as Meta | null;
+    mendKeep(m, seed);
     if (m && typeof m.crowns === 'number' && Array.isArray(m.unlocked) && typeof m.seed === 'number') {
       // (a save from before the starter pick always has the old five; one with a pick keeps just what it unlocked, and its pack)
       m.starter = readStarter(m.starter);
@@ -631,6 +652,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (KEEP-MAP: the map read, and every building that stands given a plot: an old castle is laid out once, `settleKeep`)
       m.keep = readKeep(m.keep);
       settleKeep(m);
+      m.looks = readLooks(m.looks);
+      if (!m.looks) delete m.looks;
       // (saves from before shards have none)
       const shards: Record<string, number> = {};
       if (m.shards && typeof m.shards === 'object') for (const [k, n] of Object.entries(m.shards)) if (ALL_HEROES.includes(k) && typeof n === 'number') shards[k] = n | 0;
@@ -741,6 +764,15 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (m.gearGone && !(Number(m.gearGone.crowns) >= 0)) delete m.gearGone;
       const gearGone = settleGearGone(m);
       if (gearGone) m.gearGone = gearGone;
+      // (WATCHTOWER-GONE: a save with a Watchtower is paid back for it once: `watchtowerGone.ts`)
+      m.towerPaid = m.towerPaid === true || undefined;
+      if (!m.towerPaid) delete m.towerPaid;
+      m.towerGone = readWatchtowerGone(m.towerGone);
+      if (!m.towerGone) delete m.towerGone;
+      m.rankKept = readRankKept(m.rankKept);
+      if (!m.rankKept) delete m.rankKept;
+      const towerGone = settleWatchtowerGone(m);
+      if (towerGone) m.towerGone = towerGone;
       // (saves from before the first-time reveals count every hero they own as seen)
       m.heroesSeen = readHeroesSeen(m.heroesSeen, m.unlocked);
       // (saves from before the auto tickets have none: a full day's worth)
@@ -778,6 +810,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       else delete m.firstSteps;
       // (SPELL-SLOTS: a save from before the slots is not told of the slots it already holds; a new save's first is never told)
       m.slotsTold = Math.max(1, Math.min(4, typeof m.slotsTold === 'number' ? Math.floor(m.slotsTold) : spellSlots(m)));
+      // (SPEED-LOCK: a save from before the lock with the stars already won is not told of the speeds it always had)
+      settleFast(m as Meta);
       // (KING-FIRST: the Spell Lectern retired; a save whose Mage Tower had opened it is paid back once, `lectern.ts`; told by the page)
       const lectern = settleLecternGone(m as Meta);
       if (lectern) m.lecternPaid = lectern;
@@ -804,6 +838,9 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (raised.length) {
         m.gatesNote = [...(m.gatesNote ?? []), ...raised];
         settleKeep(m);
+        // (FIX-SAVES: a Mage Tower raised here teaches its level's spells in this same load, as a tower already standing did above; they
+        // were left for the next load, or learnt at the first wave's end with a notice for spells the save had long had the right to)
+        grantSpells(m);
       }
       return m;
     }
@@ -812,6 +849,24 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
   }
   if (raw !== null && raw !== 'null' && raw.trim() !== '') unreadable?.(raw);
   return newMeta(seed);
+}
+
+/** FIX-SAVES: a keep whose crowns or seed is not a number, or whose list of heroes is not a list, is still that player's keep: one bad
+ *  sum anywhere in the game (a number that is not one is written as `null`) would otherwise have the whole keep taken for a damaged save
+ *  and begun afresh. What reads as a keep by the rest of it (a castle, a party, the heroes' XP or the armies' records) is mended in
+ *  place: crowns that are no number read as none, a missing seed takes `seed`, and a missing list of heroes is put together from the
+ *  party, the heroes with XP or shards and those met. Anything else is left for `loadMeta` to refuse. */
+export function mendKeep(m: unknown, seed: number): void {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+  const k = m as Record<string, unknown>;
+  const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  const heroes = Array.isArray(k.unlocked);
+  // (what makes it a keep: its heroes, or enough of the rest to know it by)
+  if (!heroes && [isMap(k.castle), Array.isArray(k.party), isMap(k.xp), isMap(k.armies)].filter(Boolean).length < 2) return;
+  if (!heroes) k.unlocked = [...new Set([...strings(k.party), ...Object.keys(isMap(k.xp) ? k.xp : {}), ...Object.keys(isMap(k.shards) ? k.shards : {}), ...strings(k.heroesSeen)])];
+  if (typeof k.crowns !== 'number' || !Number.isFinite(k.crowns)) k.crowns = Math.max(0, Number(typeof k.crowns === 'string' ? k.crowns : 0) || 0);
+  if (typeof k.seed !== 'number' || !Number.isFinite(k.seed)) k.seed = seed;
 }
 
 /** GUARDED-SAVES: keep an unreadable save's text under `key` (the meta's `UNREADABLE_KEY`, or a run's `RUN_UNREADABLE_KEY`), unless one is

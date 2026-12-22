@@ -1,6 +1,7 @@
 // The Rookery's results screen (#gacha): the ravens held, the send buttons and rates, a draw told as the Rookery's flight (`rookeryView.ts`;
 // a hero who answers then has its arrival), and the list of every hero with the locked ones shaded. It only reads and changes the Meta through the sim's own functions.
 
+import { glyphWord } from './paintedButton';
 import { facedNow, strongTag } from './armyMatchView';
 import { setTarget } from './sim/hall';
 import { TRAITS } from './sim/traits';
@@ -8,8 +9,8 @@ import { ALL_HEROES, UNITS } from './sim/units';
 import { heroClassLabel, heroName } from './sim/heroNames';
 import { awakenedOf, AWAKEN_SHARDS } from './sim/awaken';
 import { LUCKY_ODDS, MAX_RANK, RANK_MULT, RANK_SHARDS, rankOf, saveMeta, stoneCost, stonesOf, takenRank, useStones, type Meta, type Pull } from './sim/meta';
-import { closest, haveOf, nearestBegun, needOf, ownedCount } from './sim/unlock';
-import { pityAt } from './sim/unlockRules';
+import { haveOf, nearestBegun, needOf } from './sim/unlock';
+import { contentCountWord } from './sim/unlockRules';
 import { isSecret } from './sim/secretHeroes';
 import { secretFigure } from './secretView';
 import { portrait } from './render/sheets';
@@ -21,6 +22,7 @@ import { toolsOn } from './toolHooks';
 import { sweepImg } from './sweepIcons';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { oaths, ravens } from './ravenWords';
+import { pityLine } from './summonOdds';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -74,7 +76,10 @@ export class Gacha {
     $('flipFoot').hidden = true;
     $('reveal').replaceChildren();
     $('gacha').querySelector('h2')!.textContent = 'The Rookery';
-    $('gachaClose').textContent = 'Back to the Rookery';
+    // (FIX-UI: a full page's way out is "‹ Back"; it said "Back to the Rookery" on a page titled "The Rookery")
+    // (FIX-UI: Back wears the brass chevron every Back wears; the medallion beside it means "go on", and is Continue's)
+    $('gachaClose').textContent = '‹ Back';
+    glyphWord($('gachaClose'));
     // (BATTLE-POLISH: the whole collection starts closed, the director's call; the short row above it shows the heroes nearest to joining,
     // and the full roster is on the Heroes tab)
     ($('collectionPanel') as HTMLDetailsElement).open = false;
@@ -104,7 +109,7 @@ export class Gacha {
       const b = $(id) as HTMLButtonElement;
       const price = document.createElement('small');
       // (ART-SWEEP: the stones held with the painted summoning stone)
-      price.replaceChildren(sweepImg('stone'), ` ${stonesOf(m)} held`);
+      price.replaceChildren(sweepImg('stone'), ` ${stonesOf(m).toLocaleString('en-GB')} held`);
       b.replaceChildren(`Send ${ravens(stoneCost(n))}`, price);
       b.disabled = this.busy || stonesOf(m) < stoneCost(n);
     }
@@ -250,6 +255,7 @@ export class Gacha {
     $('gacha').querySelector('.gachaBody')!.scrollTop = 0;
     $('gacha').querySelector('h2')!.textContent = 'The ravens return';
     $('gachaClose').textContent = 'Continue';
+    $('gachaClose').classList.remove('pbGlyphed');
     $('resultIntro').hidden = true;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('flipFoot').hidden = reduced;
@@ -298,7 +304,7 @@ export class Gacha {
     const fresh = got.filter(p => p.isNew).length;
     const p = got[0];
     $('resultSummary').textContent = got.length === 1
-      ? p.lucky && p.isNew ? 'Lucky! A whole hero answers your call' : p.lucky ? 'Lucky! A great store of renewed oaths' : p.isNew ? 'A new ally answers your call' : p.unlock ? 'Another plea received' : p.crowns ? 'A tribute for your kingdom' : 'Your company grows stronger'
+      ? p.lucky && p.isNew ? 'Lucky! A whole hero answers your call' : p.lucky && !p.shards && p.crowns ? 'Lucky! A great tribute for your kingdom' : p.lucky ? 'Lucky! A great store of renewed oaths' : p.isNew ? 'A new ally answers your call' : p.unlock ? 'Another plea received' : p.crowns ? 'A tribute for your kingdom' : 'Your company grows stronger'
       : `${got.length} ravens returned${fresh ? ` · ${fresh} new ${fresh === 1 ? 'ally' : 'allies'}` : ''}`;
     this.refresh();
   }
@@ -332,17 +338,12 @@ export function unlockBar(m: Meta, kind: string): DocumentFragment {
   return frag;
 }
 
-/** The line above the cards: the hero nearest to joining, and when the next sure shard comes. */
-export function pityLine(m: Meta): string {
-  const near = closest(m);
-  if (!near) return 'You have every hero you can recruit';
-  const left = Math.max(1, pityAt(ownedCount(m)) - (m.unlockDry ?? 0));
-  return `Nearest: ${heroClassLabel(near)} ${haveOf(m, near)}/${needOf(m)} · its pleas are sure within ${ravens(left)}`;
-}
+// (FIX-PAID: the line above the cards, `pityLine`, is in `summonOdds.ts`, where a test can hold it to the draw)
+export { pityLine };
 
 /** The recruit page's short rule: what a stone is, the lucky chance, and why new heroes turn up less as the roster grows. */
 export function ratesText(): string {
-  return `Each raven you send carries the keep's plea to one hero. A new hero answers your call when its pleas are all received; one you have renews its oath and earns rank (+${Math.round((RANK_MULT - 1) * 100)}% hp and attack a rank, up to ${MAX_RANK}, then awakening): tap Rank up on its sheet to take it. One raven in ${LUCKY_ODDS} is a lucky one: a whole hero you do not have answers at once. The more heroes you have, the more ravens fly to them rather than to a new one. Ravens come in chests: buy them in the chest shop with crowns, or win them from armies and the daily. Ten heroes answer only when word of your deeds reaches them, never by raven: see the Heroes tab.`;
+  return `Each raven you send carries the keep's plea to one hero. A new hero answers your call when its pleas are all received; one you have renews its oath and earns rank (+${Math.round((RANK_MULT - 1) * 100)}% hp and attack a rank, up to ${MAX_RANK}, then awakening): tap Rank up on its sheet to take it. One raven in ${LUCKY_ODDS} is a lucky one: a whole hero you do not have answers at once. The more heroes you have, the more ravens fly to them rather than to a new one. Ravens come in chests: buy them in the chest shop with crowns, or win them from armies and the daily. ${contentCountWord()} heroes answer only when word of your deeds reaches them, never by raven: see the Heroes tab.`;
 }
 
 /** The plain line under the summon buttons. */

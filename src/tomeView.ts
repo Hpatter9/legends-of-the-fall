@@ -4,7 +4,9 @@
 // that would go past the level cap says so on its button first ("1,000 XP lost at the cap"). The rules are in `src/sim/tomes.ts`.
 
 import { ULT_LEVEL } from './sim/abilities';
-import { levelGain, progressOf, xpOf } from './sim/levels';
+import { progressOf, xpOf } from './sim/levels';
+import { statRises } from './sim/jrpgRecap';
+import { recapMult } from './sim/power';
 import { saveMeta, type Meta } from './sim/meta';
 import { canUseTome, roomOf, TOME_SIZES, TOMES, tomeGain, tomesOf, tomeTotal, useTome, type TomeSize } from './sim/tomes';
 import { UNITS } from './sim/units';
@@ -13,6 +15,7 @@ import { portrait } from './render/sheets';
 import { play } from './render/sound';
 import { TOME_ICON } from './tomeArt';
 import { menuFoot, ornateMenu } from './ornateMenu';
+import { heroName } from './sim/heroNames';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -40,7 +43,7 @@ export function tomeControl(m: Meta, kind: string, after: () => void): HTMLEleme
   const use = el('button', 'tomeUse', 'Use tome');
   use.type = 'button';
   use.disabled = roomOf(m, kind) <= 0;
-  use.setAttribute('aria-label', roomOf(m, kind) <= 0 ? 'Use tome: this hero is at the level cap' : `Use an XP tome on ${UNITS[kind].name}`);
+  use.setAttribute('aria-label', roomOf(m, kind) <= 0 ? 'Use tome: this hero is at the level cap' : `Use an XP tome on ${heroName(kind)}`);
   use.addEventListener('click', () => openTomeSheet(m, kind, after));
   box.append(held, use);
   return box;
@@ -51,7 +54,7 @@ export function openTomeSheet(m: Meta, kind: string, after: () => void): void {
   const timers: number[] = [];
   // (a standard ornate menu, INT-386: the hero's row, the tomes and the hint in its body, Close in its footer)
   const menu = ornateMenu({
-    id: 'tomeSheet', eyebrow: UNITS[kind].name, title: 'Use an XP tome', label: `Use an XP tome on ${UNITS[kind].name}`,
+    id: 'tomeSheet', eyebrow: heroName(kind), title: 'Use an XP tome', label: `Use an XP tome on ${heroName(kind)}`,
     onClose: () => {
       timers.forEach(clearTimeout);
       after();
@@ -62,7 +65,7 @@ export function openTomeSheet(m: Meta, kind: string, after: () => void): void {
   const face = el('div', 'tomeFace');
   let badge = levelBadge(progressOf(xpOf(m, kind)).level, 'tomeLv');
   face.append(portrait(UNITS[kind].sheet, 64), badge);
-  const name = el('span', 'tomeName', UNITS[kind].name);
+  const name = el('span', 'tomeName', heroName(kind));
   const gainLine = el('em', 'tomeGain');
   const bar = el('i', 'tomeBar');
   const fill = el('span');
@@ -124,13 +127,15 @@ export function openTomeSheet(m: Meta, kind: string, after: () => void): void {
     const up = used.up;
     timers.push(
       window.setTimeout(() => {
-        const gained = levelGain(up.from, up.to);
+        // (FIX-PAID: the health and attack the levels gave this hero, as its sheet has them: the curve's share of the base alone said
+        // "+5% HP" of a level that gave none)
+        const gained = statRises(kind, up.from, up.to, 'lasting', recapMult(m, kind));
         const stamp = el('span', 'xpStamp', up.to - up.from > 1 ? `+${up.to - up.from} levels!` : 'Level up!');
         const grown = levelBadge(up.to, 'tomeLv');
         badge.replaceWith(grown);
         badge = grown;
         note.replaceChildren(
-          ...[`+${gained.hp}% HP`, `+${gained.atk}% Atk`, ...(up.from < ULT_LEVEL && up.to >= ULT_LEVEL ? ['Ultimate unlocked'] : [])].map((t, n) => {
+          ...[...gained.map((g) => `+${g.gain.toLocaleString('en-GB')} ${g.stat === 'HP' ? 'HP' : 'Atk'}`), ...(up.from < ULT_LEVEL && up.to >= ULT_LEVEL ? ['Ultimate unlocked'] : [])].map((t, n) => {
             const c = el('span', '', t);
             c.style.animationDelay = `${0.25 + n * 0.15}s`;
             return c;

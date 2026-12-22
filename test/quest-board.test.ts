@@ -1,6 +1,7 @@
 // QUEST-BOARD (the owner's ask, docs/notes/quest-board.md): six papers up at once, nothing counted until a paper is read, a claim that tears
 // the paper down and leaves its place empty until the board is opened again, the pool's fixed order (a chain's next part joining at its
 // foot), no reroll, swap or drop, an old save's quests kept, the papers' kinds and the board's places.
+import { boardTitle, boardTitles, SERIES } from '../src/questBoardRules';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -33,6 +34,7 @@ import {
   PAPER_SHAPE,
   artState,
   layBoard,
+  longestWord,
   nailOf,
   paintedPin,
   paperText,
@@ -442,4 +444,44 @@ test("the owner's paintings: every piece packed and cached, each kind's open and
   for (const f of ["board", "seal", "stamp", "scraps"]) assert.match(css, new RegExp(`ui/quest-board/${f}\\.webp`));
   assert.doesNotMatch(css, /qbRoof|qbBeam|qbPost|qbWax|qbRibbon|qbCrease|qbFold/);
   assert.match(readFileSync("src/questBoard.ts", "utf8"), /<b>Complete<\/b>|'Complete'/);
+});
+
+test("a title on the board is set so its longest word stands whole on a line, on the narrowest paper too", () => {
+  // (the ink of "WANTED:" is five times its own size across: at 11.4 px it broke into "WANTE / D:" on a small phone's poster)
+  assert.ok(longestWord("WANTED: The Orc Chieftain") > 4.9 && longestWord("WANTED: The Orc Chieftain") < 5.5, String(longestWord("WANTED: The Orc Chieftain")));
+  assert.ok(longestWord("A Round for the House") < 2.8);
+  const css = readFileSync("src/questBoard.css", "utf8");
+  assert.match(css, /font-size: min\(13px, 22cqw, max\(8px, calc\(97cqw \/ var\(--word, 4\)\)\)\);/);
+  // (every quest's title at 360: its paper's own words box, as wide as the board lays it, and the size the stylesheet would give it)
+  for (const q of QUESTS) {
+    const kind = paperKind(q);
+    const box = layBoard(210, 300, [{ id: q.id, q }])[0];
+    const [l, , r] = wordsBox(kind, "open");
+    const inner = box.w * (1 - l - r);
+    assert.ok((inner * 0.97) / longestWord(q.title) >= 8, `${q.id}: "${q.title}" in ${inner.toFixed(0)} px`);
+  }
+});
+
+test("a part of a chain or series says its own name on the board, and Wanted is its heading; any other title stands as it is", () => {
+  assert.deepEqual(boardTitle('The Iron Pilgrim, I: Footprints in the Slag'), { text: 'I · Footprints in the Slag', chain: 'The Iron Pilgrim' });
+  assert.deepEqual(boardTitle('The Winter Muster: the Frost Pack'), { text: 'The Frost Pack', chain: 'The Winter Muster' });
+  assert.deepEqual(boardTitle('Wanted: the Ogre Pair'), { text: 'The Ogre Pair', wanted: true });
+  for (const t of ['Bounty: Orc Raiders', 'The Goat Is Not for Sale']) assert.deepEqual(boardTitle(t), { text: t });
+});
+
+test('two papers up that would read the same show their chains, where there is room', () => {
+  const got = boardTitles([
+    { title: 'A Shadow Facing Dawn, I: A Trace', kind: 'scroll' },
+    { title: 'Roots Beneath the Stone, I: A Trace', kind: 'wanted' },
+    { title: 'The Goat Is Not for Sale', kind: 'letter' },
+  ]);
+  assert.deepEqual(got.map((t) => t.head), ['A Shadow Facing Dawn', 'Roots Beneath the Stone', undefined]);
+  // (a sealed scroll's ribbon lies over its lower half: no room there)
+  assert.equal(boardTitles([{ title: 'A Shadow Facing Dawn, I: A Trace', kind: 'scroll', sealed: true }, { title: 'Roots Beneath the Stone, I: A Trace', kind: 'wanted' }])[0].head, undefined);
+});
+
+test('every series of three quests or more with a name before the colon is known to the board', () => {
+  const count = new Map<string, number>();
+  for (const q of QUESTS) { const m = /^([^:]+): /.exec(q.title); if (m && !/, [IVX]+$/.test(m[1]) && !/^(wanted|bounty)$/i.test(m[1])) count.set(m[1], (count.get(m[1]) ?? 0) + 1); }
+  for (const [name, n] of count) if (n >= 3) assert.ok(SERIES.includes(name), `"${name}" (${n} quests)`);
 });

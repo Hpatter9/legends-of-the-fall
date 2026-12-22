@@ -6,7 +6,7 @@
 
 import { standable, tileAt } from './board';
 import { CHARGE_MAX, mendUnit } from './abilities';
-import { addUnit, apart, defOf, hurt, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
+import { addUnit, apart, atkOf, defOf, hurt, unitAt, wayTo, type Battle, type BattleEvent, type Unit } from './battle';
 import { UNITS } from './units';
 import { AIL, bleedFor, burnFor, charmFor, chillFor, cleanse, curseFor, freezeFor, hasAil, isFrozen, poisonFor, putOut, shockFor, silenceFor, stunFor, tagged, ward, weakFor } from './ailments';
 import { raiseWall, wallAt } from './toolkit/walls';
@@ -20,7 +20,7 @@ import {
   CHAIN_FALLOFF, CHAIN_POWER, CHAIN_REACH, HASTE_MS, HEX_MS, HEX_MULT, kingMight, POISON_DMG, SHATTER_POWER, SLOW_MS, SQUALL_SHARE, STORM_POWER, STRIKES,
   THUNDER_POWER, WALLS,
   ARMY_WRAITHS, BURST_POWER, DECOYS, DRAIN_POWER, ECLIPSE_MS, MANA_MAX, RAISE_COUNT, RENEWAL_MS, RENEWAL_SHARE, RISEN_BOOST, SLIP_COOL_MS, SPELLS, STAR_POWER,
-  WALL_HALF, WELL_REACH, WOLF_BOOST, WOLVES, feedDecree, SPILL_MAX,
+  WALL_HALF, WELL_REACH, WELL_TOP, WOLF_BOOST, WOLVES, feedDecree, layShield, risen, SPILL_MAX, BASIC_MANA,
 } from './spells';
 
 type At = { u: number; v: number };
@@ -36,7 +36,7 @@ export interface CastCtx {
 
 /** Each passive's numbers, by its key (`spell:n`). */
 export const PV = {
-  chargeBack: 2, holdBash: 1.5, march: 1.6, fearMs: 5000, fear: 0.65, fearCharge: 20, rallyToMe: 1.6, lastStand: 1.1, lastStandEach: 0.2, rolling: 1.4, rollingMs: 4000, ringMs: 4000, hedgePow: 40, formationEach: 0.1,
+  chargeBack: 2, shedBack: 2, knot: 2, holdBash: 1.5, march: 1.6, fearMs: 5000, fear: 0.65, fearCharge: 20, rallyToMe: 1.45, lastStand: 1.1, lastStandEach: 0.2, rolling: 1.4, rollingMs: 4000, ringMs: 4000, hedgePow: 40, formationEach: 0.1,
   formationMax: 0.5, reflexMs: 6000, rearguard: 0.75, fissure: 1.6, crackMs: 6000, aftershock: 0.5, upheaval: 1, statueMs: 3000, flowMs: 6000,
   burdenMs: 4000, windMs: 3000, defyMs: 4000, emberLeapMs: 3000, searing: 1.5, kindled: 1.3, ringHeal: 0.05, cauterise: 0.2, cauterMs: 6000,
   gift: 0.7, split: 0.45, molten: 0.6, crater: 6000, boulder: 0.7, boulderMs: 8000, driftMs: 3000, smokeMs: 3000, followMs: 6000, followPow: 20,
@@ -80,6 +80,18 @@ const idx = (b: Battle, at: At) => at.v * b.board.w + at.u;
 const lineOf = (b: Battle) => {
   const hs = heroes(b);
   return (x: Unit) => Math.min(99, ...hs.map((h) => apart(h, x)));
+};
+/** FIX-RULES: a spell over the whole field has no tapped tile, so its passives that work on one place choose it themselves, by the board
+ *  alone (no draw): the heart of a crowd is the one of `xs` with the most others of `xs` within `r` tiles of it, the lowest id of equals. */
+const heartOf = (xs: Unit[], r: number = PV.knot): Unit | undefined => {
+  const round = (x: Unit) => xs.filter((y) => y !== x && apart(y, x) <= r).length;
+  return [...xs].sort((x, y) => round(y) - round(x) || x.id - y.id)[0];
+};
+/** FIX-RULES: the line (a column `u` or a row `v`) that holds the most of `xs`: the lowest column, or the row nearest the foes, of equals. */
+const fullest = (xs: Unit[], line: 'u' | 'v'): number | undefined => {
+  const n = new Map<number, number>();
+  for (const x of xs) n.set(x[line], (n.get(x[line]) ?? 0) + 1);
+  return [...n].sort((p, q) => q[1] - p[1] || p[0] - q[0])[0]?.[0];
 };
 /** The foes' side of the board: towards row 0 (the heroes stand on the last rows). */
 const FORWARD = -1;
@@ -216,7 +228,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'shield:1': case 'shield:3': {
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v, id))) {
         const hp = Math.round(x.maxHp * (n === 3 ? 0.2 : SHIELD_SHARE) * pot);
-        x.shield = { hp, until: n === 3 ? 1e9 : b.t + SHIELD_MS * (top ? 1.5 : 1), ...(n === 1 ? { burst: hp } : {}) };
+        layShield(b, x, { hp, until: n === 3 ? 1e9 : b.t + SHIELD_MS * (top ? 1.5 : 1), ...(n === 1 ? { burst: hp } : {}) });
         look(ev, id, x);
       }
       return true;
@@ -231,12 +243,15 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       }
       return true;
     }
-    case 'rally:1':
-      for (const x of allHeroes(b).filter((y) => apart(y, at) <= 2)) {
+    case 'rally:1': {
+      // (FIX-RULES: Rally has no tapped tile: the heart of your heroes' tightest knot, and those within two tiles of it)
+      const c = heartOf(heroes(b));
+      for (const x of c ? allHeroes(b).filter((y) => apart(y, c) <= PV.knot) : []) {
         rallyUnit(x, PV.rallyToMe, b.t + RALLY_MS);
         look(ev, id, x);
       }
       return true;
+    }
     case 'rally:2': {
       const fallen = b.units.filter((x) => x.side === 'hero' && !defOf(x).summon && x.id !== 0).reduce((t, x) => t + (x.alive ? 0 : 1) + (x.lifeRises ?? 0), 0);
       for (const x of allHeroes(b)) {
@@ -246,7 +261,8 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     }
     case 'rally:3': {
-      const x = heroes(b).sort(near(at))[0];
+      // (FIX-RULES: no tapped tile: it starts on the hero who strikes hardest, the lowest id of equals)
+      const x = heroes(b).sort((p, q) => atkOf(q) - atkOf(p) || p.id - q.id)[0];
       if (!x) return true;
       const was = pv.rolling && b.units.find((y) => y.id === pv.rolling!.to);
       if (was) unRally(was);
@@ -281,7 +297,8 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     }
     case 'warcry:1': {
-      const x = heroes(b).sort(near(at))[0];
+      // (FIX-RULES: no tapped tile: the hero whose meter is emptiest, the lowest id of equals)
+      const x = heroes(b).sort((p, q) => p.charge - q.charge || p.id - q.id)[0];
       if (x) {
         x.charge = CHARGE_MAX;
         look(ev, id, x);
@@ -322,7 +339,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       for (const x of allHeroes(b)) {
         const by = allHeroes(b).filter((y) => y !== x && apart(y, x) === 1).length;
         const share = Math.min(PV.formationMax, PV.formationEach * by);
-        if (share > 0) x.shield = { hp: Math.round(x.maxHp * share * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) };
+        if (share > 0) layShield(b, x, { hp: Math.round(x.maxHp * share * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) });
         look(ev, id, x);
       }
       return true;
@@ -334,13 +351,16 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     case 'bulwark:3':
       for (const x of heroes(b).sort((y, z) => y.hp / y.maxHp - z.hp / z.maxHp || y.id - z.id).slice(0, 2)) {
-        x.shield = { hp: Math.round(x.maxHp * PV.rearguard * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) };
+        layShield(b, x, { hp: Math.round(x.maxHp * PV.rearguard * pot), until: b.t + BULWARK_MS * (top ? 1.5 : 1) });
         look(ev, id, x);
       }
       return true;
     case 'quake:1': {
-      for (const x of foes(b).filter((y) => y.u === u)) strike(x, QUAKE_POWER * PV.fissure);
-      const tiles = colAt(b, u, 0, b.board.d).map((t) => idx(b, t));
+      // (FIX-RULES: no tapped tile: the column that holds the most foes, the lowest of equals)
+      const col = fullest(foes(b), 'u');
+      if (col === undefined) return true;
+      for (const x of foes(b).filter((y) => y.u === col)) strike(x, QUAKE_POWER * PV.fissure);
+      const tiles = colAt(b, col, 0, b.board.d).map((t) => idx(b, t));
       pv.zones.push({ kind: 'crack', tiles, until: b.t + PV.crackMs, pow: 0, next: b.t });
       return true;
     }
@@ -765,7 +785,8 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       for (const x of allHeroes(b)) look(ev, id, x);
       return true;
     case 'radiance:2': {
-      const x = heroes(b).sort(near(at))[0];
+      // (FIX-RULES: no tapped tile: the heart of your heroes' tightest knot)
+      const x = heartOf(heroes(b));
       if (x) for (let i = 1; i <= PV.auraMs / 1000; i++) later(b, { at: b.t + i * 1000, what: 'aura', to: x.id, pow: PV.aura * pot });
       return true;
     }
@@ -847,7 +868,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v, id))) {
         const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
         const hp = Math.round(x.maxHp * (n === 1 ? 0.2 : 0.35) * pot);
-        x.shield = { hp, until, ...(n === 3 ? { burst: hp } : {}) };
+        layShield(b, x, { hp, until, ...(n === 3 ? { burst: hp } : {}) });
         if (n === 1) (x.pv ??= {}).bite = until;
         else (x.pv ??= {}).rime = true;
         look(ev, id, x);
@@ -857,7 +878,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const x = allHeroes(b).filter((y) => inArea(y, u, v, id)).sort((y, z) => y.hp / y.maxHp - z.hp / z.maxHp || y.id - z.id)[0];
       if (!x) return true;
       const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
-      x.shield = { hp: Math.round(x.maxHp * PV.shell * pot), until };
+      layShield(b, x, { hp: Math.round(x.maxHp * PV.shell * pot), until });
       x.rootUntil = Math.max(x.rootUntil ?? 0, until);
       x.step = undefined;
       look(ev, id, x);
@@ -990,12 +1011,15 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       pv.zones.push({ kind: 'ice', tiles: [...new Set(tiles)], until: b.t + PV.riverMs, pow: 0, next: b.t });
       return true;
     }
-    case 'absoluteZero:1':
-      for (const x of foes(b).filter((y) => apart(y, at) <= 2)) {
+    case 'absoluteZero:1': {
+      // (FIX-RULES: no tapped tile: the heart of the foes' thickest knot, and those within two tiles of it)
+      const c = heartOf(foes(b));
+      for (const x of c ? foes(b).filter((y) => apart(y, c) <= PV.knot) : []) {
         if (freezeFor(b, x, PV.zeroMs, true)) x.step = undefined;
         look(ev, id, x);
       }
       return true;
+    }
     case 'absoluteZero:2': case 'absoluteZero:3':
       for (const x of foes(b)) {
         if (freezeFor(b, x, n === 2 ? 1500 : 2000, true)) x.step = undefined;
@@ -1094,7 +1118,9 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       }
       return true;
     case 'thunderclap:1': {
-      const h = heroes(b).sort(near(at))[0];
+      // (FIX-RULES: no tapped tile: the hero with the most foes beside it, the lowest id of equals)
+      const beset = (x: Unit) => foes(b).filter((y) => apart(y, x) <= 1).length;
+      const h = heroes(b).sort((p, q) => beset(q) - beset(p) || p.id - q.id)[0];
       if (!h) return true;
       for (const x of foes(b).filter((y) => apart(y, h) <= 1)) {
         strike(x, THUNDER_POWER);
@@ -1138,9 +1164,11 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     }
     case 'seaSpray:1': case 'seaSpray:2': case 'seaSpray:3': {
-      const hs = n === 3 ? allHeroes(b).filter((y) => y.v === v) : allHeroes(b);
+      // (FIX-RULES: Spray Line has no tapped row: the row that holds the most heroes, the one nearest the foes of equals)
+      const line = n === 3 ? fullest(heroes(b), 'v') : undefined;
+      const hs = n === 3 ? allHeroes(b).filter((y) => y.v === line) : allHeroes(b);
       for (const x of hs) {
-        if (n !== 1) x.shield = { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.4) * pot), until: b.t + SHIELD_MS };
+        if (n !== 1) layShield(b, x, { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.4) * pot), until: b.t + SHIELD_MS });
         if (n !== 2) {
           const ms = n === 1 ? 6000 : 5000;
           x.hasteUntil = b.t + ms;
@@ -1190,12 +1218,15 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
         look(ev, id, x);
       }
       return true;
-    case 'eyeOfStorm:1':
-      for (const x of foes(b).filter((y) => apart(y, at) <= 2)) {
+    case 'eyeOfStorm:1': {
+      // (FIX-RULES: no tapped tile: the heart of the foes' thickest knot, and those within two tiles of it)
+      const c = heartOf(foes(b));
+      for (const x of c ? foes(b).filter((y) => apart(y, c) <= PV.knot) : []) {
         for (let i = 0; i < 2 && x.alive; i++) strike(x, STORM_POWER);
         if (x.alive) shockFor(b, KING, x);
       }
       return true;
+    }
     case 'eyeOfStorm:2':
       for (const x of foes(b).sort(byHp).slice(0, top ? 10 : 6)) {
         shockFor(b, KING, x);
@@ -1319,7 +1350,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'thornMantle:2': case 'thornMantle:3':
       for (const x of allHeroes(b).filter((y) => inArea(y, u, v, id))) {
         const until = b.t + SHIELD_MS * (top ? 1.5 : 1);
-        x.shield = { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.15) * pot), until };
+        layShield(b, x, { hp: Math.round(x.maxHp * (n === 2 ? 0.3 : 0.15) * pot), until });
         if (n === 2) later(b, { at: until - 100, what: 'roseEnd', to: x.id });
         else ward(b, x, until - b.t);
         look(ev, id, x);
@@ -1471,7 +1502,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const by = heroes(b).sort(near(at))[0];
       for (const x of foes(b).filter((y) => apart(y, at) <= WELL_REACH && apart(y, at) > 0).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) {
         strike(x, PV.repulse);
-        if (by && x.alive) displace(b, by, x, wayTo(at, x), top ? 3 : WELL_REACH, 'shove', ev);
+        if (by && x.alive) displace(b, by, x, wayTo(at, x), top ? WELL_TOP : WELL_REACH, 'shove', ev);
       }
       return true;
     }
@@ -1480,8 +1511,10 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       return true;
     case 'gravityWell:3': {
       const by = heroes(b).sort(near(at))[0];
-      const fs = foes(b).filter((y) => apart(y, at) <= WELL_REACH);
-      for (const x of fs.filter((y) => apart(y, at) > 0).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) if (by && x.alive) displace(b, by, x, wayTo(x, at), Math.min(top ? 3 : WELL_REACH, apart(x, at)), 'shove', ev);
+      // (FIX-RULES: the Enhancement reaches a tile further, as the spell's own does)
+      const reach = top ? WELL_TOP : WELL_REACH;
+      const fs = foes(b).filter((y) => apart(y, at) <= reach);
+      for (const x of fs.filter((y) => apart(y, at) > 0).sort((y, z) => apart(y, at) - apart(z, at) || y.id - z.id)) if (by && x.alive) displace(b, by, x, wayTo(x, at), Math.min(reach, apart(x, at)), 'shove', ev);
       for (const x of fs) if (x.alive) strike(x, PV.collapse + PV.collapseEach * fs.length);
       return true;
     }
@@ -1669,12 +1702,12 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
     case 'wolves:1': {
       const spot = freeNear(b, at, 1)[0];
       if (!spot) return true;
-      look(ev, id, addUnit(b, 'direWolf', spot.u, spot.v, { hp: WOLF_BOOST.hp * PV.alpha, atk: WOLF_BOOST.atk * PV.alpha }));
+      look(ev, id, addUnit(b, 'direWolf', spot.u, spot.v, risen(b, { hp: WOLF_BOOST.hp * PV.alpha, atk: WOLF_BOOST.atk * PV.alpha })));
       return true;
     }
     case 'wolves:2':
       for (const t of freeNear(b, at, 1).slice(0, WOLVES + (top ? 1 : 0))) {
-        const w = addUnit(b, 'wolf', t.u, t.v, WOLF_BOOST);
+        const w = addUnit(b, 'wolf', t.u, t.v, risen(b, WOLF_BOOST));
         w.expires = b.t + PV.packMs;
         w.life = PV.packMs;
         (w.pv ??= {}).hunt = true;
@@ -1754,7 +1787,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       if (!x) return true;
       (b.spells.risen ??= []).push(x.id);
       const d = defOf(x);
-      const w = addUnit(b, 'wraith', x.u, x.v, { hp: (x.maxHp * PV.champion) / UNITS.wraith.hp, atk: (d.atk * (x.power ?? 1) * PV.champion) / UNITS.wraith.atk });
+      const w = addUnit(b, 'wraith', x.u, x.v, risen(b, { hp: (x.maxHp * PV.champion) / UNITS.wraith.hp, atk: (d.atk * (x.power ?? 1) * PV.champion) / UNITS.wraith.atk }));
       w.look = d.sheet;
       w.expires = b.t + PV.championMs;
       w.life = PV.championMs;
@@ -1773,7 +1806,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
         return true;
       }
       for (const x of corpses) {
-        const w = addUnit(b, 'wraith', x.u, x.v, RISEN_BOOST);
+        const w = addUnit(b, 'wraith', x.u, x.v, risen(b, RISEN_BOOST));
         w.expires = b.t + PV.hauntMs;
         w.life = PV.hauntMs;
         (w.pv ??= {}).haunt = true;
@@ -1785,7 +1818,7 @@ export function passiveCast(b: Battle, id: SpellId, n: number, u: number, v: num
       const spots = n === 3 ? farEdge(b, u) : freeNear(b, at, 1);
       const count = n === 1 ? PV.legion : n === 2 ? 1 : top ? 5 : ARMY_WRAITHS;
       for (const t of spots.slice(0, count)) {
-        const w = n === 2 ? addUnit(b, 'graveWarrior', t.u, t.v, PV.knight) : addUnit(b, 'wraith', t.u, t.v, n === 1 ? PV.legionBoost : RISEN_BOOST);
+        const w = n === 2 ? addUnit(b, 'graveWarrior', t.u, t.v, risen(b, PV.knight)) : addUnit(b, 'wraith', t.u, t.v, risen(b, n === 1 ? PV.legionBoost : RISEN_BOOST));
         if (n !== 3) {
           w.expires = b.t + (n === 1 ? PV.legionMs : PV.knightMs);
           w.life = n === 1 ? PV.legionMs : PV.knightMs;
@@ -2047,7 +2080,8 @@ function doLater(b: Battle, l: Later, out: BattleEvent[]): void {
       }
       break;
     case 'squeeze':
-      for (const x of foesIn(b, l.u!, l.v!).filter((y) => y.stunUntil !== undefined && y.stunUntil > b.t)) strike(x, l.pow!, false, 'snare');
+      // (FIX-RULES: the foes on the snare's own lance, where the hold was laid, not the 3x3 round its foot)
+      for (const x of foesIn(b, l.u!, l.v!, 'snare').filter((y) => y.stunUntil !== undefined && y.stunUntil > b.t)) strike(x, l.pow!, false, 'snare');
       break;
     case 'roseEnd': {
       const h = b.units.find((y) => y.id === l.to && y.alive);
@@ -2405,7 +2439,7 @@ passiveHooks.fell = (b, by, to, out) => {
   if (to.side === 'foe') {
     // (Grave Echo: it rises as the king's wraith a while)
     if (p?.echo !== undefined && p.echo >= b.t && !unitAt(b, to.u, to.v)) {
-      const w = addUnit(b, 'wraith', to.u, to.v, RISEN_BOOST);
+      const w = addUnit(b, 'wraith', to.u, to.v, risen(b, RISEN_BOOST));
       w.expires = b.t + PV.echoLife;
       w.life = PV.echoLife;
       look(out, 'graveBolt', w);
@@ -2438,7 +2472,8 @@ passiveHooks.fell = (b, by, to, out) => {
         look(out, 'hex', y);
       }
     }
-    if (p?.shed !== undefined && p.shed >= b.t) b.spells.mana = Math.min(10, b.spells.mana + PV.chargeBack - 1);
+    // (Shed Skin: `shedBack` mana in all, the Basic's own among them; FIX-RULES: its own number, and the bar's own top)
+    if (p?.shed !== undefined && p.shed >= b.t) b.spells.mana = Math.min(MANA_MAX, b.spells.mana + PV.shedBack - BASIC_MANA);
     // (Rolling Rally: a hero's killing blow takes the rally on)
     if (pv?.rolling && pv.rolling.until > b.t && by.side === 'hero' && by.id !== 0 && by.alive && by.id !== pv.rolling.to) {
       const was = b.units.find((y) => y.id === pv.rolling!.to);
