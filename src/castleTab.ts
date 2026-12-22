@@ -1,7 +1,7 @@
 // Presentation shared by the Castle tab's hall and building ledger. Castle rules remain in sim/castle.
 import { BUILDING_IDS, ROOM_BUILDING_IDS, bonusGold, buildMs, chapelBuilt, clockText, heroBoost, manaRate, moveRate, newCastle, siteLevel, siteNextCost, siteTop, towerMana, worksLeft, xpRate, type BuildingId, type Castle, type SiteId } from './sim/castle';
 import type { Meta } from './sim/meta';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 export const CASTLE_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS];
 export const HALL_WIDTH = 800;
 export const HALL_HEIGHT = 540;
@@ -71,7 +71,7 @@ export function sitePresentation(meta: Meta, id: SiteId, now: number) {
     benefit: siteBenefit(id, Math.max(1, level)),
     levelText: level ? `Lv ${level} / ${siteTop(id)}` : 'Unbuilt',
     action: working ? 'Building' : full ? 'Complete' : busy ? 'Builders busy' : level ? 'Upgrade' : 'Build',
-    detail: working ? clockText(worksLeft(meta, now)) : full ? 'All levels built' : `${commas(cost)} crowns`,
+    detail: working ? clockText(worksLeft(meta, now)) : full ? 'All levels built' : `${count(cost, 'crown')}`,
   };
 }
 export function constructionProgress(meta: Meta, now: number): number {

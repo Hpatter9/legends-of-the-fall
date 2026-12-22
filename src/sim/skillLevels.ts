@@ -45,7 +45,7 @@ export const LEVEL_STEPS: readonly LevelStep[] = [
 ];
 
 /** The Level 5 step, by the design's rule (`kits/lv5.ts` has each skill's): a skill that makes several things makes one more (`extra`), one that
- *  reaches reaches a tile further (`reach`), any other lasts 15% longer again (`dur`); one with nothing that lasts (a plain blow, a heal) hits
+ *  reaches a tile further (`reach`), any other lasts 15% longer again (`dur`); one with nothing that lasts (a plain blow, a heal) hits
  *  harder again (`pow`, this batch's answer to a step that would do nothing). */
 export type Lv5Step = 'extra' | 'reach' | 'dur' | 'pow';
 export const LV5_DUR = 0.15;
@@ -273,17 +273,19 @@ export function levelSteps(key: string, kind?: string): string[] {
   const step = LV5[key] ?? 'dur';
   const dire = direShare(kind);
   const wolf = dire === 1 ? 'a dire wolf answers each call beside the wolf' : `a dire wolf at ${Math.round(dire * 100)}% of its strength answers each call beside the wolf`;
-  const s5 = key === SUMMON_BEAST ? wolf : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: 'lasts 15% longer again', pow: '8% stronger again' } as const)[step];
+  const s5 = key === SUMMON_BEAST ? wolf : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: '', pow: '8% stronger again' } as const)[step];
   const plain = step === 'pow' && key !== SUMMON_BEAST;
-  // (the durations a level lengthens: only for a skill that has one)
-  const lasts = (lv: number): string => (plain ? '' : `, lasts ${Math.round(LEVEL_STEPS[lv - 1].dur * 100)}% longer`);
+  // (the durations a level lengthens: only for a skill that has one; FIX-RULES: a skill whose own Level 5 step is to last longer read "lasts 25%
+  //  longer; lasts 15% longer again": the two are one sum)
+  const lasts = (lv: number): string => (plain ? '' : `, lasts ${Math.round((LEVEL_STEPS[lv - 1].dur + (lv === MAX_LEVEL && !s5 ? LV5_DUR : 0)) * 100)}% longer`);
+  const tail = s5 ? `; ${s5}` : '';
   const top = LEVEL_STEPS[MAX_LEVEL - 1].pow;
   // (a hero with its own measure of strength: the one figure of all its Level 5 strength, the step's 8% in it)
   const pow5 = powAt(key, MAX_LEVEL, kind);
   const own = Math.abs(pow5 - (top + (plain ? LV5_POW : 0))) > 1e-9;
   const five = own
-    ? `${strengthWords(pow5)} (this hero's own measure), costs 15% less, 15% shorter cooldown${lasts(5)}${plain ? '' : `; ${s5}`}`
-    : `${strengthWords(top)}, costs 15% less, 15% shorter cooldown${lasts(5)}; ${s5}`;
+    ? `${strengthWords(pow5)} (this hero's own measure), costs 15% less, 15% shorter cooldown${lasts(5)}${plain ? '' : tail}`
+    : `${strengthWords(top)}, costs 15% less, 15% shorter cooldown${lasts(5)}${tail}`;
   return [
     'Level 1: as it is learnt',
     'Level 2: 8% stronger',

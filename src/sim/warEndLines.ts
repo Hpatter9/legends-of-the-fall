@@ -4,6 +4,7 @@
 
 import { armyById } from './armies';
 import type { WarEnd } from './nemesis';
+import { midArmy } from './armies';
 
 /** Each army's hold, by name (the Assault's blueprints' names). */
 export const HOLD_NAMES: Readonly<Record<string, string>> = {
@@ -19,7 +20,7 @@ export const HOLD_NAMES: Readonly<Record<string, string>> = {
 };
 
 /** An army's hold by name (one with no hold of its own is named by its army). */
-export const holdName = (army: string): string => HOLD_NAMES[army] ?? `the ${armyById(army)?.name ?? army}'s hold`;
+export const holdName = (army: string): string => HOLD_NAMES[army] ?? `${midArmy(armyById(army)?.name ?? army)}'s hold`;
 
 /** The War's end in a line, for the Council's card. */
 export function endLine(end: WarEnd): string {

@@ -34,7 +34,7 @@ import { featureOpen } from './sim/castleGates';
 import { rankWord } from './relicLookRules';
 import { overWarning, rankOf } from './sim/keptCollection';
 import { KEPT, keptRule, RARITY_NAME } from './sim/keptRelics';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -190,7 +190,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = copiesLeft(m, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${commas(w.price)} crowns${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${count(w.price, 'crown')}${left <= 0 ? ', sold out' : locked ? `, standing ${w.standing}` : `, ${left} left`}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -217,7 +217,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
       const left = tradeLeft(m, trader, w, day);
       const locked = standingOf(m) < w.standing;
       const card = el('button', `hsWare${left <= 0 ? ' out' : ''}${locked ? ' locked' : ''}`);
-      card.setAttribute('aria-label', `${wareName(w)}, ${commas(w.price)} crowns${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
+      card.setAttribute('aria-label', `${wareName(w)}, ${count(w.price, 'crown')}${left <= 0 ? ', sold out' : locked ? `, Hester's standing ${w.standing}` : ''}`);
       card.append(wareArt(w, 72), ...wareWords(w));
       const tag = el('span', 'hsTag');
       tag.style.backgroundImage = `url(${shopArt('price-tag')})`;
@@ -241,7 +241,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     if (w.type === 'book') {
       const b = bookById(w.book)!;
       kindLine = `${RARITY_WORDS[b.rarity]} ${KIND_NAMES[b.kind]}`;
-    } else if (w.type === 'relic') kindLine = `${RARITY_NAME[KEPT[w.relic].rarity]} relic · ${w.n} shards`;
+    } else if (w.type === 'relic') kindLine = `${RARITY_NAME[KEPT[w.relic].rarity]} relic · ${count(w.n, 'shard')}`;
     const menu = ornateMenu({ id: 'stallSheet', kind: 'drawer', eyebrow: trader ? 'A trader’s ware' : 'Hester’s Stall', title: wareName(w), sub: kindLine || undefined });
     const close = (): void => menu.close();
     menu.root.addEventListener('click', (e) => e.target === menu.root && close());

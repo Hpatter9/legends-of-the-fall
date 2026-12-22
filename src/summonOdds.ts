@@ -147,7 +147,7 @@ export const luckyWords = (all: boolean, whole = false): string =>
 export const shardWords = (o: StoneOdds): string =>
   o.pity
     ? `One plea: your luck is due, so this raven flies to the hero closest to answering.`
-    : `One reply from one hero, each of the ${o.shardFrom.length} heroes below equally likely: a plea received from a hero not yet with you, a renewed oath from one who is (it counts towards its rank).`;
+    : `One reply from one hero, ${o.shardFrom.length === 1 ? 'the one hero below' : `each of the ${o.shardFrom.length} heroes below equally likely`}: a plea received from a hero not yet with you, a renewed oath from one who is (it counts towards its rank).`;
 
 /** FIX-PAID: what a renewed oath becomes once its hero has nothing left to rank or awaken with it, said where the odds are. */
 export const CAP_WORDS = `A hero whose ranks and awakenings are all earned sends ${OVERFLOW_CROWNS} crowns in tribute in place of each renewed oath (a lucky raven's ${oaths(LUCKY_RANK_SHARDS)}: ${OVERFLOW_CROWNS * LUCKY_RANK_SHARDS} crowns).`;

@@ -982,11 +982,12 @@ function holdRune(mode: Mode, kind: RuneKind, lv: number): void {
     const mend = (b: Battle): number => {
       const me = heroOf(b, WEARER);
       me.maxHp = 100000;
-      me.hp = 1000;
+      me.hp = 50000; // (hurt, but far enough from death that a burn's share of this made-up health does not end the ten seconds early)
       me.eq?.abilities.splice(0); // (its signature and flourish mend too: the number on the card is the steady mending alone)
       let got = 0;
       const t0 = b.t;
       for (let i = 0; i < 100; i++) for (const e of stepBattle(b)) if (e.kind === 'heal' && e.to === me.id && e.by === me.id) got += e.amount;
+      assert.ok(me.alive, `${what}: the wearer lives through the ten seconds`);
       return got / me.maxHp / ((b.t - t0) / 1000);
     };
     near(mend(worn({ calm: true })) - mend(bare({ calm: true })), says.regen, 1e-5, `${what} mending a second`);

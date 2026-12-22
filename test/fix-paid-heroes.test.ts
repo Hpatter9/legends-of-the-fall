@@ -35,7 +35,7 @@ import { rankUp } from '../src/sim/rankUp';
 import { startRoad } from '../src/sim/road';
 import { armyRun, boostOf, recruit, startStage, type Owned, type Run } from '../src/sim/run';
 import { runKitStats } from '../src/sim/runGear';
-import { LEVEL_STEPS, LV5_DUR, LV5_POW, MAX_USE, SUMMON_BEAST, USE_AT, direShare, levelSlot, levelSteps, settleSkillUse, skillLevelOf, useShare, MAX_LEVEL as MAX_SKILL_LEVEL } from '../src/sim/skillLevels';
+import { LEVEL_STEPS, LV5_POW, MAX_USE, SUMMON_BEAST, USE_AT, direShare, levelSlot, levelSteps, settleSkillUse, skillLevelOf, useShare, MAX_LEVEL as MAX_SKILL_LEVEL } from '../src/sim/skillLevels';
 import { TOME_WARES, bookPrice, buyWare, stockOf } from '../src/sim/stall';
 import {
   DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, RESPEC_BASE, RESPEC_PER_POINT, SHARD_POINT_COST, TREES, boughtOf, buyPoint, canBuyPoint, heroStats, learn, levelPoints, picksOf, pointsEarned,
@@ -431,9 +431,9 @@ test('skill levels: each level of each hero\'s skill is in the fight as its line
         assert.ok(s.tune >= below.tune - 1e-12, `${what}: weaker than Level ${lv - 1} (x${(s.tune / base[i].tune).toFixed(3)} against x${(below.tune / base[i].tune).toFixed(3)})`);
         assert.ok((s.mods?.dur ?? 0) >= (below.mods?.dur ?? 0), `${what}: lasts less than at Level ${lv - 1}`);
         assert.ok(s.cost <= below.cost && s.cd <= below.cd, `${what}: dearer or slower than Level ${lv - 1}`);
-        // (the lasting the line says is the lasting the cast is given; a `dur` Level 5 step's "15% longer again" on top)
+        // (the lasting the line says is the lasting the cast is given; a `dur` Level 5 step in the one figure)
         const lasting = /lasts (\d+)% longer/.exec(line);
-        if (lasting) assert.ok(Math.abs((s.mods?.dur ?? 0) - (Number(lasting[1]) / 100 + (lv === MAX_SKILL_LEVEL && (LV5[key] ?? 'dur') === 'dur' && key !== SUMMON_BEAST ? LV5_DUR : 0))) < 0.0051, `${what}, but it lasts ${s.mods?.dur} longer`);
+        if (lasting) assert.ok(Math.abs((s.mods?.dur ?? 0) - (Number(lasting[1]) / 100)) < 0.0051, `${what}, but it lasts ${s.mods?.dur} longer`);
         // (a Level 5 that is not the rule's says it is the hero's own measure)
         if (lv === MAX_SKILL_LEVEL && Math.abs(s.tune / base[i].tune - (LEVEL_STEPS[lv - 1].pow + (LV5[key] === 'pow' && key !== SUMMON_BEAST ? LV5_POW : 0))) > 1e-9) assert.match(line, /this hero's own measure/, `${what}: a Level 5 off the rule says it is the hero's own`);
       });

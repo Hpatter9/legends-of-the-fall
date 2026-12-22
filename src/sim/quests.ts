@@ -1,4 +1,4 @@
-import { spellsOpen } from './castle';
+import { spellbookOpen } from './spellSlots';
 import { winKing } from './kingsOwned';
 import { welcomeMythic } from './mythicProgression';
 // Quests (batch 1 of the quests and Eidolons design, `docs/notes/quests-summons-design.md`, and batch 1b: repeats, drops, the hundred
@@ -199,7 +199,8 @@ export function needMet(m: Meta, n: Need): boolean {
     case 'spell':
       return !!m.spellbook?.owned.includes(n.id as never);
     case 'spellbook':
-      return spellsOpen(m);
+      // (FIX-RULES: the Mage Tower opens the spells now, not the Chapel)
+      return spellbookOpen(m);
     case 'bestiary':
       return gotOf(m, 'bestiary') >= Math.ceil(totalOf('bestiary') * n.share);
     case 'bound':

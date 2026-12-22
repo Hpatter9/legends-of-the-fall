@@ -190,3 +190,30 @@ Did not run or check:
 - The relics in waves past the first, or with more than one set at a time (the old tests cover a few pairs).
 - Each signature's and flourish's own effect in a fight (only that its strength rises with the level and that it is on the hero).
 - Runes sold or tempered at road events (`RUN_EVENTS` is off).
+
+## Round two: the director's decisions, built
+
+| Item | What was done | Measured |
+| --- | --- | --- |
+| Attack speed lost to the tenth of a second (open 3) | `BLOW_EVEN` in `battle.ts`: for a hero with a rune or a Boon that changes its blows (the Loupe's share with the rune), the blow is what it takes on the tick without them, less their share, and the wait left over is owed to its next blow. Any other fighter is untouched | table below |
+| Hawk and Wellspring IV and V the same (open 2) | `runeGives`: a number that met its cap early climbs in even steps, V at the cap. Hawk 12, 24, 36, 48, 60% (it was 12, 24, 42, 60, 60). Wellspring 0.6, 1.2, 1.8, 2.4, 3% a second (it was 0.8, 1.6, 2.8, 3, 3) | every number of every kind rises at every level |
+| Arcana (open 4) | `ARCANA_SHARE`: multiplied, so +15% is 15% of the skill, its tune and the talents in it | exactly the card's share for all 70 heroes, every skill, every level |
+| The Scout's Ledger and the Codex of Weakness (open 1) | their cards begin "In army runs and on the Long Road" | every rank |
+
+A knight's blows over two minutes, faster by (the card; as it was; counted evenly):
+
+| Gale | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Card | 10% | 20% | 35% | 55% | 80% |
+| As it was | 10.0% | 10.0% | 22.2% | 37.5% | 57% |
+| Evenly | 10.0% | 19.9% | 34.9% | 54.8% | within 1.2 points, by the test |
+
+Boons on the knight, as it was to evenly: Hourglass 10.0 to 11.0 (card 11), Swift Boots 10.0 to 13.0 (13), Storm Ring 10.0 to 18.0 (18),
+Thunder Horn 0.0 to 6.0 (6), Iron Shield -8.3 to -4.1 (-4), Granite Heart -8.3 to -3.0 (-3). No kept relic quickens blows of its own.
+
+- **Middle Wellsprings and Hawks are weaker than they were** (Wellspring I 0.8 to 0.6%, III 2.8 to 1.8%; Hawk III 42 to 36%, IV 60 to 48%):
+  even steps below a cap that does not move can only come from there.
+- **Recorded fights**: Arcana's change moves the recorded `daily`, whose player wears one. The three recorded-fight tests switch
+  `ARCANA_SHARE` and `BLOW_EVEN` off beside their other switches; nothing was recorded again.
+- A test in this area hurt its hero to 1% of a made-up health, so a burn ended the measure early; it starts at half health now.
+- Held by `test/fix-paid-relics-2.test.ts`. The talents' own `pow` was measured only: `fix-paid-pow-table.md`.

@@ -11,7 +11,7 @@ import { saveMeta, stonesOf, type Meta } from './sim/meta';
 import { LUCKY_ODDS } from './sim/unlockRules';
 import { play } from './render/sound';
 import { ravens } from './ravenWords';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 import { chestCardLine } from './summonOdds';
 
 const CSS = `
@@ -106,7 +106,7 @@ export function openShop(m: Meta, onChange: () => void): void {
     head.append(el('h2', '', 'Chest Shop'));
     const purse = el('div', 'shopPurse');
     const crowns = el('span');
-    crowns.append(icon(ICONS.crowns, ''), `${commas(m.crowns)} crowns`);
+    crowns.append(icon(ICONS.crowns, ''), `${count(m.crowns, 'crown')}`);
     const stones = el('span');
     stones.append(icon(ICONS.stones, ''), ravens(stonesOf(m)));
     purse.append(crowns, stones);

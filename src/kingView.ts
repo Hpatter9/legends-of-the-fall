@@ -29,7 +29,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
 import { panHints } from './treePanRules';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -245,7 +245,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
   /** FIX-PAID: a point back's button, with what it costs (nothing below the level where a respec stops being free). */
   const backWord = (m: Meta): string => {
     const cost = refundCost(m);
-    return cost ? `Point back · ${commas(cost)} crowns` : 'Point back';
+    return cost ? `Point back · ${count(cost, 'crown')}` : 'Point back';
   };
 
   function button(label: string, why: string | null, fn: () => boolean, primary = false): HTMLButtonElement {
@@ -403,12 +403,12 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     foot.replaceChildren();
     const spent = pointsSpent(treeOf(m, s.id), s.id);
     const cost = respecCost(m, host.week(), s.id);
-    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${commas(cost)} crowns` : 'Respec · free');
+    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${count(cost, 'crown')}` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
     // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
     const level = kingLevel(m);
     const later = level >= FREE_RESPEC_BELOW ? RESET_TIMES * RESPEC_CROWNS * level : 0;
-    const ask = cost ? `Take back all points for ${commas(cost)} crowns?` : later ? `Take back all points? The next costs ${commas(later)} crowns` : 'Take back all points? Tap again';
+    const ask = cost ? `Take back all points for ${count(cost, 'crown')}?` : later ? `Take back all points? The next costs ${count(later, 'crown')}` : 'Take back all points? Tap again';
     twoTap(b, ask, () => act(() => respec(host.meta(), s.id, host.week())));
     foot.append(el('span', 'kgSpent', `${spent} point${spent === 1 ? '' : 's'} spent`), b);
   }

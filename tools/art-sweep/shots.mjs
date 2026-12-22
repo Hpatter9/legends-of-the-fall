@@ -47,7 +47,7 @@ if (!only || only === 'fresh') {
   // (the first band, then its button: the camp a new player lands in)
   await page.locator('.omChoice, .omPick').first().click().catch(() => {});
   await page.waitForTimeout(600);
-  await page.getByText('Choose a pack').click().catch(() => {});
+  await page.getByText('Choose a band').click().catch(() => {});
   await page.waitForTimeout(4000);
   for (let i = 2; i < 7; i++) {
     await shot(page, `fresh-0${i}`);
