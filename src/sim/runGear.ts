@@ -184,7 +184,7 @@ const TROPHY_ID = 100000;
 /** What a run brought home, for its result card's Found row. */
 export interface FoundHome {
   /** KEPT-RELICS 4: the bosses' trophies as relic shards of the army's own relic (`TROPHY_SHARDS` a trophy). */
-  relics?: { id: KeptId; n: number; rank: number };
+  relics?: { id: KeptId; n: number; rank: number; /** FIX-PAID: the crowns the shards past its highest rank came as. */ crowns?: number };
 }
 
 /** KEPT-RELICS 4: what a boss's trophy is worth: shards of its army's own relic. */
@@ -201,7 +201,10 @@ export function settleFinds(meta: Meta, run: Run): FoundHome | null {
   const id = (army && ARMY_RELIC[army]) || chestRelics(mixSeed(run.seed, TROPHY_SALT, 2), 'bronze')?.id;
   // (CASTLE-GATES: before the Reliquary stands the trophies are banked as the relic's shards, paid when it is built)
   if (n > 0 && id && KEPT_RELICS.on) {
-    if (featureOpen(meta, 'relics')) out.relics = { id, n, rank: addShards(meta, id, n).to };
+    if (featureOpen(meta, 'relics')) {
+      const gain = addShards(meta, id, n);
+      out.relics = { id, n, rank: gain.to, ...(gain.crowns ? { crowns: gain.crowns } : {}) };
+    }
     else (meta.relicOwed ??= []).push({ id, n });
   }
   run.foundHome = out;

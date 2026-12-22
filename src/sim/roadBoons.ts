@@ -4,7 +4,7 @@
 // (`RUN_EVENTS`): this offer is not one of them, and no other mode has it.
 //
 // The draw is the old one (`pickRelic`: a hoard's Boon as often as a Common, a Storied one a third as often), with a hoard whose Eidolon the
-// save has bound twice as likely (its echo works only for a bound Eidolon, RELICS-3), from the Boons the run does not hold yet, on the
+// save has bound at twice the weight (about 1.5 times as often among the three offered; its echo works only for a bound Eidolon, RELICS-3), from the Boons the run does not hold yet, on the
 // road's own side stream (the same road for everyone: the stretch decides it, never the run's own seed). Pure: no Pixi, no DOM, no clock.
 
 import { GREAT_RELIC_IDS, pickRelic, RELICS } from './relics';
@@ -22,7 +22,7 @@ import { LONG_ROAD, ROAD_BOONS } from './roadSave';
 export const BOON_STAGE = 5;
 /** Boons offered at once. */
 export const BOON_PICKS = 3;
-/** How much likelier a hoard's Boon is when its Eidolon is bound (the echo's own Eidolon). */
+/** How much heavier a hoard's Boon weighs in the draw when its Eidolon is bound (the echo's own Eidolon). */
 export const BOUND_WEIGHT = 2;
 const SALT = 0xb0057;
 

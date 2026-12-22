@@ -13,7 +13,7 @@ CALAMITY-GONE nowhere. This is the Long Road design's open question 7 (`docs/des
 - **What:** the road's 23 (`ROAD_BOON_IDS`): every hoard's three and the five Storied ones. The Crown of the First King is a kept relic now
   (`FOLDED_BOONS`) and is never offered. None the run already holds; three distinct, fewer when fewer are left.
 - **How likely:** the old draw (`pickRelic`): a hoard's Boon as often as a Common (weight 3), a Storied one a third as often (weight 1),
-  as they were in the Calamity. A hoard whose Eidolon the save has bound comes twice as often (`BOUND_WEIGHT`): its bound echo works only
+  as they were in the Calamity. A hoard whose Eidolon the save has bound has twice the weight in the draw (`BOUND_WEIGHT`; FIX-PAID measured what that comes to over 3,000 stretches: one of its three is the first card 1.7 times as often and among the three 1.5 times as often, not twice): its bound echo works only
   for an Eidolon the save has earned (RELICS-3). The old rules had no land or army tie for the hoards, and no once-per-save rule for the
   Storied ones (a run could never hold one twice; that still holds), so neither is added.
 - **Deterministic:** on the road's own side stream (`mixSeed(ROAD_SEED, 0xb0057, leg)`), so the same stretch with the same holdings and

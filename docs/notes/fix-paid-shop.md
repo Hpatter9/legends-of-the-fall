@@ -1,0 +1,147 @@
+# FIX-PAID: chests, the Rookery, the shops and the store's purchases
+
+What a player pays for at the chest shop, Hester's Stall, the caravan, the Rookery, the Relic Altar and (in the Play build) the Shop,
+held against what arrives. Every buy and draw below was run through the sim's own function on a real save and the purse read before
+and after. Tests: `test/fix-paid-shop.test.ts` (14) and `test/fix-paid-store.test.ts` (9).
+
+## 1. Every promise checked
+
+| Thing | Cost | The words | What the code does | Holds? |
+| --- | --- | --- | --- | --- |
+| Bronze, silver, gold chest (`chestShop.ts`) | 600 / 2,400 / 9,000 crowns, +60% of that for each hero owned past three (`shopPrice`) | "1 raven" / "3 ravens" / "6 ravens", its tome line, "N of M left today" | `buyChest` takes exactly `shopPrice`, adds exactly the ravens, the tomes and book its opening lists, and a bundle of relic shards (15 crowns a shard before the Reliquary stands). The peek is the buy. Stock 3 / 1 / 1 a day; a refusal changes nothing; a reload does not restock | yes |
+| A chest's chances | | Odds sheet: extra small tome 30%, medium 40%, large 25%, Rare book 5% / 15% | measured, 333,334 chests each: 30.05%, 39.96%, 25.01%, 5.01%, 15.09% | yes |
+| A chest's relic shards | | **nothing said anywhere** (not on the card, not on the odds sheet) | every chest holds 3 / 5 / 8 shards of one relic, its rarity drawn: bronze Common 70 Rare 30; silver Rare 70 Epic 25 Legendary 5; gold Rare 50 Epic 40 Legendary 10. Measured: 70.06 / 29.94; 70.06 / 24.98 / 4.97; 50.12 / 39.91 / 9.97 | **no: fixed (the sheet lists them)** |
+| A raven (`pullOnce`) | 1 raven; ten for ten | "One raven in 100 is a lucky one: a whole hero you do not have"; the odds sheet's row for every hero | one reply every time, never nothing. Lucky measured 1.0065%, 0.9955%, 0.9957%, 1.0034%, 1.0278% over five kinds of save, a million ravens each; each of 55 heroes stated 1.800%, measured 1.764% to 1.841%; no outcome the sheet does not list | yes |
+| A guided new save's first ravens | | the Rookery: "each raven brings a new hero until you have 6"; the odds sheet: "a lucky raven 1%" | every raven is a whole hero until six are owned | **no: fixed (the sheet says so)** |
+| The pity | | "Nearest: X 3/9 · its pleas are sure within N ravens" | after `pityAt` ravens with no plea from *any* hero not owned, the next flies to the nearest. Exact at N at every roster size, kept by a save and a load. But a plea from another hero starts the count again, so the nearest hero's plea did not come within N in 7,847 of 13,978 readings (56%) over 3,000 new saves' first sixty ravens | **no: fixed (the words)** |
+| Every hero owned | | "You have every hero you can recruit" | each raven a renewed oath, the lucky one ten; a hero with nothing left to earn pays 40 crowns an oath instead (400 for a lucky one). A million ravens on one save: none gave nothing | yes; **the words added** |
+| Lucky raven at the cap | | "Lucky! A great store of renewed oaths" | 400 crowns | **no: fixed (the words)** |
+| Relic Altar (`altarPull`) | 1 raven | "2 shards a raven · Common 55%, Rare 30%, Epic 12%, Legendary 3% · every 30th pull a Legendary's", "A Legendary's shards in N pulls at most" | a million pulls: 2 shards each; of the 966,667 ordinary pulls 54.96 / 29.92 / 12.10 / 3.01% (three more seeds: 55.00 / 30.00 / 11.97 / 3.03, 55.02 / 29.98 / 12.00 / 3.00, 55.01 / 29.96 / 12.01 / 3.02); every 30th a Legendary, none misplaced; the count kept by a save and a load | yes |
+| Hester's books, tomes, remedies, relic bundles (`buyWare`) | the tag's price | the ware's name and count | 14 days at each of the three standings, 200-odd wares: the tag's price off, exactly one copy / tome / remedy or the bundle's shards on, nothing else moved, the crowns counted to her standing, no more than its copies, a higher standing's ware refused | yes |
+| The caravan (`buyFromTrader`) | the tag's price | "Oathgold ×6", a Rare book, an Epic relic ×6 | eight weeks: the same; one of each a visit; nothing on a day he is away | yes |
+| Shards of a relic at its last rank | 150 to 3,000 crowns | "Epic relic · 3 shards ... You hold it at V." | the shards all came back as crowns: 75 for 150, 180 for 400, 450 for 1,200, 800 for 3,000, 900 for the caravan's 2,600 | **no: fixed (the buy is refused)** |
+| The passing cart (`market.ts`) | run gold | | off (`RUN_EVENTS`); read, not run | not checked |
+| Shop: 17 products (`iapRules.ts`) | the store's local price | the card's lines (`contentsOf`), "+N% more", "more for less" | each grant adds exactly its card's ravens, crowns and tomes and nothing else; "+N%" is the pack's real bonus over the smallest; the starter and both bundles are worth more than their price at the single packs' rates; a look gives no ravens or crowns | yes |
+| A purchase, once | | | one grant per transaction id; a second callback, Restore and later starts grant nothing; three buys of a consumable are three grants; a product sold once shows as owned | yes |
+| A purchase paid, the app closed before the grant | | "A purchase from before has arrived" | granted at the next start, once, **if** the save's record of the store was already on disk. On a save's first visit to the Shop it was not | **no: fixed** |
+| One purchase under two ids | | | the purchase is granted under the id the store returns; the next start reads the account's record and grants every entry it has not seen | **at risk: guarded, and open (3.1)** |
+
+### The chances, stated and measured
+
+One process, the game's own functions, the save's own streams. `pullOnce`: a million ravens on each of five fixed saves (the stream
+stepped), and a million in a row on one save. `buyChest`: a million chests. `altarPull`: a million pulls, and three more million on other
+seeds.
+
+| Draw | Outcome | Stated | Measured | Sample |
+| --- | --- | --- | --- | --- |
+| Raven, new save | lucky (whole hero) | 1% | 1.0065% | 1,000,000 |
+| | each of 55 heroes, one reply | 1.8% | 1.771% to 1.827% | |
+| Raven, 30 heroes | lucky | 1% | 0.9955% | 1,000,000 |
+| Raven, every hero | lucky (10 oaths) | 1% | 0.9957% | 1,000,000 |
+| Raven, pity due | the nearest hero | 99% | 98.9966% | 1,000,000 |
+| Raven, old save with the earned heroes | lucky | 1% | 1.0278% | 1,000,000 |
+| Raven, one save in a row | lucky | 1% | 1.0152% | 1,000,000 |
+| Bronze chest | a second small tome | 30% | 30.0536% | 333,334 |
+| | relic Common / Rare | 70 / 30% (now stated) | 70.0583 / 29.9417% | |
+| Silver chest | a medium tome | 40% | 39.9575% | 333,334 |
+| | a Rare book | 5% | 5.0112% | |
+| | relic Rare / Epic / Legendary | 70 / 25 / 5% (now stated) | 70.0583 / 24.9759 / 4.9659% | |
+| Gold chest | a large tome | 25% | 25.0085% | 333,334 |
+| | a Rare book | 15% | 15.0852% | |
+| | relic Rare / Epic / Legendary | 50 / 40 / 10% (now stated) | 50.1209 / 39.9101 / 9.9690% | |
+| Relic Altar | Common / Rare / Epic / Legendary | 55 / 30 / 12 / 3% | 54.9595 / 29.9230 / 12.1035 / 3.0140% | 966,667 |
+| | every 30th a Legendary | sure | 33,333 of 33,333, none misplaced | |
+
+The worst miss in all of it is the altar's Epic on that one seed (3.1 standard deviations); the three other seeds are 11.97, 12.00 and
+12.01%, so it is chance, not a lean.
+
+### Where the odds are shown (Google Play's rule)
+
+Ravens are sold for money; crowns are sold for money. So these draws can be bought:
+
+| Draw | Bought with | Odds shown? |
+| --- | --- | --- |
+| A raven sent from the Rookery | ravens | Yes: the **Odds** button in the Rookery, every hero and outcome, worked out from the draw's own functions; the Shop's foot points to it |
+| A chest of the chest shop | crowns | Yes, on the same sheet. Its relic shards and their rarities were **missing** and are there now |
+| A pull at the Relic Altar | ravens | Yes, on the altar's own card (the rarities and the thirtieth pull). It is not on the Rookery's sheet, and the card does not say that the relics of a rarity are equally likely (they are) |
+| Everything in the Shop itself | money | fixed contents, and the Shop says so |
+
+Hester's shelves and the caravan are not draws: the ware is seen before it is bought.
+
+## 2. What was fixed
+
+| File | Before | After |
+| --- | --- | --- |
+| `src/summonOdds.ts` `pityLine` (moved from `gacha.ts`, which still exports it) | "Nearest: X 3/9 · its pleas are sure within N ravens" | "Nearest: X 3/9 · a new plea is sure within N ravens, from this hero if no other sends one first". With every hero owned: "... · each raven now brings a renewed oath, or 40 crowns from a hero with nothing left to earn" |
+| `src/summonOdds.ts` `chestOdds`, `CHEST_RELIC_WORDS`; `src/oddsView.ts` | the chest tables had no relic shards | each chest: "N relic shards of one relic 100%", "that relic Rare 70%" and so on, from `CHEST_BUNDLES`; a note under them (equal within a rarity, the Reliquary's extra shards, 15 crowns a shard before it stands, crowns past the last rank) |
+| `src/summonOdds.ts` `stoneOdds`, `luckyWords` | a guided new save's sheet said "a lucky raven 1%" | "A whole new hero 100%", and why, until it owns six |
+| `src/summonOdds.ts` `CAP_WORDS`; `src/oddsView.ts` | nothing said of the cap | "A hero whose ranks and awakenings are all earned sends 40 crowns in tribute in place of each renewed oath (a lucky raven's 10 renewed oaths: 400 crowns)." |
+| `src/gacha.ts` the single draw's summary | "Lucky! A great store of renewed oaths" when it was crowns | "Lucky! A great tribute for your kingdom" |
+| `src/sim/keptCollection.ts` `relicFull`; `stall.ts` `whyNotBuy`; `traders.ts` `whyNotBuyFrom` | a bundle of a relic at its last rank could be bought | refused: "Already at its last rank" (a relic one rank short is still sold) |
+| `src/iapRules.ts` `meetStore`; `src/iapView.ts` | the save's record of the store (`purchases.since`) began in memory and was first saved with a grant | saved the moment it begins: at the start, as the Shop opens, and before a purchase |
+| `src/iapRules.ts` `grantBought`; `src/iapView.ts` `buy` | a purchase granted by the id the store returned | granted by the account's record when that holds it (the same id, or the same product within two minutes under another id), the returned id marked beside it; else by the returned id, as before |
+
+No recorded fight is touched: nothing here is read in a battle.
+
+**The lost purchase, step by step.** A new save opens the Shop for the first time while it was offline at the start (or before any save
+had been written since the start). `purchases.since` is set in memory. The player pays; the app is killed before the answer. Next start:
+the save has no record, so `since` becomes *now*, later than the payment, and `recoverMissed` passes the purchase over as an older
+save's. It was never granted. The test builds exactly this and shows the old order losing it and the new one granting it.
+
+## 3. Options for the owner
+
+**3.1 Does the store name one purchase by two ids? (the Play build; I could not check it)**
+The page granted a purchase under the id on the purchase it was handed; each later start grants every entry of the account's record
+whose id it has not seen. If the two ids differ for one purchase (the order's id on the purchase, the store's own in the record, which
+is how I understand this plugin's Android side to work, but I have not seen it run and did not call it), every consumable would be
+granted again at the next start. `grantBought` now closes that when the record returned with the purchase holds it. What stays open:
+two ids **and** a record that comes back without the new purchase; then the next start cannot tell it from one left half done and
+grants it again (the test states this case as it is).
+- A: one sandbox purchase in the closed test, then start the app again: if the ravens arrive twice, the ids differ. Ten minutes, certain.
+- B: change nothing more and trust the guard.
+- Recommend A before the Shop is switched on. If they differ and the record can lag, the sure cure is to grant only from the record.
+
+**3.2 The pity is almost never reached.**
+Over 400 saves played to a full roster (1,475,622 ravens) the pity's own raven flew once. Any plea from any hero not owned starts the
+count again, and until the last few heroes almost every raven is such a plea; with one hero left the wait is 309 ravens against a chance
+of 1.8% a raven. A full roster took a median of 3,672 ravens (2,145 to 5,104).
+- A: leave it; the line now says what is true.
+- B: count the wait per hero begun, or shorten `PITY_GROW` (6 a hero). This moves the pace of collecting.
+- Recommend A now, and B as its own measured change if the late game feels slow.
+
+**3.3 The chest shop's card still says "Chests hold ravens and XP tomes".**
+True, but it leaves out the relic shards every chest holds and the book a silver or gold one may. The player is given more than told.
+- A: leave the card, as FIX-WORDS did; the odds sheet now has it all.
+- B: a fourth line on each card ("3 relic shards", "5 relic shards, perhaps a Rare book").
+- Recommend B when the cards are next laid out; it needs the three phone sizes looked at.
+
+**3.4 The Relic Altar with every relic at its last rank** still takes a raven and pays crowns (146 a pull over the million measured, the
+thirtieth pulls included). Nothing is lost, but the altar does not say so beforehand.
+- A: a line on the altar once every relic is full. B: leave it.
+- Recommend A (words only).
+
+**3.5 The store's clock against the phone's.** `since` is the phone's clock; a purchase's time is the store's. A phone whose clock
+runs ahead, a first purchase within that many minutes of the save's first meeting with the store, and a kill before the grant: passed
+over. Allowing a margin would let "buy, Start over, start again" be paid twice within the margin.
+- A: leave it. B: a margin of a few minutes.
+- Recommend A.
+
+**3.6 A purchase left half done arrives at the next start, or on Restore; not when the Shop is merely opened.** A player who was
+offline at the start waits for a restart.
+- A: also look as the Shop loads its prices (one more call to the store). B: leave it.
+- Recommend A, small.
+
+## 4. What ran, and what did not
+
+Ran:
+- Two throwaway scripts (one process each, about 47 s and 17 s): the million-draw tables above, the old line's 56%, the pity over 400 full rosters.
+- `npm test -- books castle-shop chest-extras hero-shards iap kept-relics loose-ends ravens stall summon-odds traders store-kit store-ready fix-paid-shop fix-paid-store first-hour-2 first-hour-3 castle-gates ui-standard`: 218 tests, 218 pass.
+- `npm run typecheck`: clean. `npm run web`: built.
+- The odds sheet and the Rookery's line looked at on 393x852, 360x780 and 412x915 (a throwaway script on the web build): the sheet no wider than its body, the line two lines at each size, no page error.
+
+Did not run:
+- No purchase, no store, no network: the Shop's part is by reading and by tests with stores written in the test file.
+- `node build.mjs --store play` was read, not built.
+- The full test suite, and any balance sweep.
+- Not looked at on a phone: the stall's "Already at its last rank" (it uses the place "Sold out" does), a guided new save's odds sheet, the lucky summary's new words.
+- The passing cart is off and was only read.

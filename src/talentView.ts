@@ -96,6 +96,8 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   let popped: string | undefined;
 
   const overview = () => {
+    // (FIX-UI: the tree has its own "‹ Back"; the page's, right under it, steps aside while the tree is open: `tTreeOpen`)
+    panel.classList.remove('tTreeOpen');
     panel.replaceChildren(el('h4', '', 'Talents'));
     const taken = picksOf(meta, kind).map((id) => nodeOf(kind, id)).filter((n): n is TalentNode => !!n);
     const free = pointsFree(meta, kind);
@@ -188,6 +190,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   };
 
   const view = () => {
+    panel.classList.add('tTreeOpen');
     panel.replaceChildren();
     const free = pointsFree(meta, kind);
     const head = el('div', 'tHead');
