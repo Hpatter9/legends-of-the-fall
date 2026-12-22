@@ -8,6 +8,7 @@ import { oneMythic, validMythicSquad } from './mythicRules';
 // every pull draws from a side stream of the meta seed and the pull counter, so it replays exactly.
 
 import { guardedSave } from './saveGuard';
+import { SAVE_FORMAT } from './saveFormat';
 import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { settleStandMeta, type StandGone } from './standGone';
 import { settleCalamityMeta, type CalamityGone } from './calamityGone';
@@ -79,6 +80,8 @@ const SALT = 0x6ac4a;
 const LUCKY_SALT = 0x1c4b5;
 
 export interface Meta {
+  /** SAVE-FORMAT: the form the keep was last written in (`saveFormat.ts`); none on a keep from before 0.804.0. */
+  format?: number;
   seed: number;
   crowns: number;
   /** Summoning stones held (`chestShop.ts` sells them in chests; using one is a pull). Saves from before have none, and are given `STONES_GIFT` on load. */
@@ -587,8 +590,12 @@ export function useStones(m: Meta, count: 1 | 10, opts: PullOpts = {}): Pull[] |
 const KEY = 'legends.meta';
 /** GUARDED-SAVES: where an unreadable save's text is kept before the game starts afresh (the first one kept, never written over). */
 export const UNREADABLE_KEY = 'legends.meta.unreadable';
-/** Save the meta. GUARDED-SAVES: false if the storage refused it (full, say); it never throws, and the game plays on from memory. */
-export const saveMeta = (m: Meta, store: Pick<Storage, 'setItem'> = localStorage): boolean => guardedSave(store, KEY, JSON.stringify(m));
+/** Save the meta. GUARDED-SAVES: false if the storage refused it (full, say); it never throws, and the game plays on from memory.
+ *  SAVE-FORMAT: written with this version's number, so an older one can leave it alone. */
+export function saveMeta(m: Meta, store: Pick<Storage, 'setItem'> = localStorage): boolean {
+  m.format = SAVE_FORMAT;
+  return guardedSave(store, KEY, JSON.stringify(m));
+}
 /** The saved meta, or a fresh one from `seed`. Kinds no longer in the game are dropped; a save from before the starter pick keeps the starting five.
  *  GUARDED-SAVES: a save that is there but cannot be read is handed to `unreadable` (its text) before the fresh one is made. */
 export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localStorage, unreadable?: (raw: string) => void): Meta {
