@@ -184,11 +184,57 @@ Four of the suggestions, built on the same branch after the first merge.
 Two new cards (1 and 2) and the first round's "open elsewhere" card are all the standard ornate menu; shots of each at the three
 phones are in `docs/samples/fix-saves/` on the branch.
 
+## The storage gone wrong (FIX-SAVES 3)
+
+Played on the built page: `node tools/fix-saves/storage.mjs` (`--only <name>`; `FROM=<folder>` for another version's build).
+
+Bugs fixed (`test/fix-saves-full.test.ts`):
+
+1. **An army's last win could be lost with its run.** With the storage full, the keep (grown by the win's pay) was refused and the smaller
+   run, marked as finished, let in. Loaded again, the game had neither the pay nor the run. A finished run now waits for the keep that holds
+   its pay (`saveAfter` in `src/sim/saveGuard.ts`): until that goes in, the run is still there to finish; once it does, both go in, so the
+   wave is not paid twice. A run in progress is still saved at every chance.
+2. **A full storage was taken for a private window.** At the next start the player was told "This browser is not letting the game save (a
+   private window...)" and to open the game elsewhere, with their keep safe where it was. Now the first save refused says what is so: the
+   phone's storage is full (`canHold` in `src/storageRules.ts`).
+3. **The device's log of stops could keep a save out.** It is nobody's progress: a save with no room for it now takes the log's room.
+
+Checked and sound: every write refused from the first, and a storage out of reach (the game plays, and says so once); room made again (what
+was done meanwhile is kept); a keep, a run, and every other key cut off half written (the keep's and the run's text kept aside whole and the
+player told, the rest read as none); a run begun under 0.795.0 carried on under this version and the other way about (the keep and the run the
+same but for the king's tree's own marks); a new version arriving mid-run (`node tools/fix-first-hour/offline.mjs --only-update`).
+
+Known limits:
+
+- **An older version that opens a newer version's keep drops what it does not know.** Built since: SAVE-FORMAT, below. It protects only a
+  phone whose version already has it (0.804.0 on).
+- With the storage full for a whole session, a run in progress may go in while the keep does not: loaded again, the run goes on but the waves
+  won meanwhile have not paid. The player has been told progress cannot be saved.
+- The 5 MB is the web address's, shared with every other game at it.
+
+## The number in the save (SAVE-FORMAT)
+
+An older version that opened a newer one's keep dropped what it had never heard of (a hero with its XP and shards, a building, an army's
+record), and its next save made that permanent. It takes a save code carried to a phone not yet updated, or a release taken back.
+
+- Every keep is written with `format` (`SAVE_FORMAT` in `src/sim/saveFormat.ts`, 1 today). A keep with none is an old one and reads as before.
+  The runs need no number: they are only ever written beside a keep of the same version.
+- **When to raise it:** by one, only when a keep or a run can hold something the version before would drop or misread (a new hero, building,
+  army, spell, relic, Boon, Eidolon or remedy; a field given another meaning). Not for each release. `test/save-format.test.ts` fails on a new
+  name that came in without it; raise the number, then `UPDATE_SAVE_FORMAT=1 npm test -- save-format` writes the list again
+  (`test/fixtures/save-format.json`). A field given another meaning it cannot see: that is for whoever changes it.
+- **At the start**, a keep with a higher number stops the game before anything is made or read: saves are stopped, the keep and its runs stay
+  as they are, and a card says so with Update the game and Copy save code (`src/newerSave.ts`). It comes back however it is closed.
+- **In a save code**, it is refused before anything is written; the card offers Update the game, or Keep this keep.
+- **Update the game** (`src/getUpdate.ts`): on the web the new version is fetched, let in and opened there and then, or a line says why not;
+  the Android app from GitHub opens the release; a store's build has no button and says to update from the store.
+- A newer keep kept aside as damaged is not offered back until the game is updated.
+- Checked: `node tools/fix-saves/storage.mjs --only newer` (the three phones), `node tools/fix-saves/update-button.mjs` (the real worker, a
+  next version put on the server).
+- If a release is ever taken back below a raised number, its players meet the card until a newer one is out: raise the version, do not go back.
+
 ## Suggestions not acted on
 
-- **A version stamp in the save.** The loader works out what to settle from the shape of the save. A `v` written with each save would
-  let a future migration say exactly which saves it is for, and let an older version of the game (a tab left open, an old installed
-  app) refuse to write over a newer save.
 - **One reader for the last unchecked fields.** Nineteen fields of the keep pass through `loadMeta` as they are (`purchases`,
   `clearHeroes`, `sparring`, `recalled`, `entrances`, `films`, `gatesNote`, `relicOwed`, `studyNext`, `lecternPaid` and nine flags).
   None has ever changed type, so no save can hold a wrong one today; a reader for each would keep that true if one ever does.

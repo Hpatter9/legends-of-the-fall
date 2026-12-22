@@ -37,7 +37,7 @@ for (const [width, height] of [[393, 852], [360, 780], [412, 915]]) {
   const board = (await page.evaluate(() => document.querySelector('.wtRoot').table.notesOnScreen())).find((n) => n.kind === 'board');
   await page.mouse.click(tbox.x + board.at[0], tbox.y + board.at[1]);
   await page.waitForTimeout(800);
-  const up = await page.evaluate(() => [...document.querySelectorAll('.omVeil')].map((v) => v.id));
+  const up = await page.evaluate(() => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((v) => v.id));
   check(`a tap on the bundle opens the quest board ${width}`, up.includes('questBoard'), up.join());
   await closeAll(page);
   check(`no page errors ${width}`, !errors.length, errors.join('; '));

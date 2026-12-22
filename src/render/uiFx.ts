@@ -4,9 +4,12 @@
 import { colLeft } from '../viewport';
 import { sweepImg } from '../sweepIcons';
 import type { SweepIcon } from '../sweepIconRules';
+import { reducedMotion } from '../reviveView';
 
 /** A card just summoned: it springs in, and a ring of light opens under it. */
 export function summonBurst(card: HTMLElement): void {
+  // (FIX-EYES: with the phone's animations removed the card is simply there; so no puffs below, and a sum stays where it is and fades)
+  if (reducedMotion()) return;
   const light = '#ffe27a';
   card.animate(
     [{ transform: 'scale(0.3)', opacity: 0, filter: 'brightness(3)' }, { transform: 'scale(1.12)', opacity: 1, filter: 'none', offset: 0.6 }, { transform: 'scale(1)' }],
@@ -32,6 +35,7 @@ export function summonBurst(card: HTMLElement): void {
 
 /** A card sent to the recycler: a few puffs of dust spread from where it stood and fade (once, no loop). */
 export function recyclePuff(card: Element): void {
+  if (reducedMotion()) return;
   const r = card.getBoundingClientRect();
   const cx = r.left - colLeft() + r.width / 2;
   const cy = r.top + r.height / 2;
@@ -79,8 +83,9 @@ export function flyUp(text: string, from: Element, to?: Element, icon?: SweepIco
     zIndex: '9',
   });
   document.body.append(el);
-  const dx = d ? d.left + d.width / 2 - (r.left + r.width / 2) : 0;
-  const dy = d ? d.top + d.height / 2 - r.top : -60;
+  const still = reducedMotion();
+  const dx = still ? 0 : d ? d.left + d.width / 2 - (r.left + r.width / 2) : 0;
+  const dy = still ? 0 : d ? d.top + d.height / 2 - r.top : -60;
   const lift = 'translate(-50%, -100%)';
   el.animate(
     [
@@ -90,4 +95,18 @@ export function flyUp(text: string, from: Element, to?: Element, icon?: SweepIco
     ],
     { duration: 900, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' },
   ).onfinish = () => el.remove();
+}
+
+/** LAST RITES: a small word just under an element (the hearts, whose life was not spent), still for as long as it takes to read, then gone. */
+export function wordUnder(text: string, under: Element, ms = 2400): void {
+  const r = under.getBoundingClientRect();
+  document.querySelector('.wordUnder')?.remove();
+  const el = document.createElement('div');
+  el.className = 'wordUnder';
+  el.textContent = text;
+  el.setAttribute('role', 'status');
+  el.style.left = `${r.left - colLeft()}px`;
+  el.style.top = `${r.bottom}px`;
+  document.body.append(el);
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: ms }).onfinish = () => el.remove();
 }

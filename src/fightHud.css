@@ -161,18 +161,19 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 
 /* ---- the skill's sheet (the fight is held while it is open): a standard ornate menu (`ornateMenu.ts`, FIX-UI) in the battle cards'
    material (`paintedBattlePopups.css`), set just above the hero rows (`--fs-dock`, the room they take), which stay in sight under it.
-   The move's icon stands beside its name; the crest gives its room to the move's words. ---- */
-#skillSheet { align-items: flex-end; padding: calc(env(safe-area-inset-top) + 12px) 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
-#skillSheet .om { width: min(372px, 100%); }
-#skillSheet .omCrest { display: none; }
-#skillSheet .omHead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 12px 12px 6px; text-align: left; }
+   The move's icon stands beside its name; the crest gives its room to the move's words. The unit's info card (`unitInfo.ts`) is the same card
+   with the unit's portrait for the icon. ---- */
+:is(#skillSheet, #unitInfo) { align-items: flex-end; padding: calc(env(safe-area-inset-top) + 12px) 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
+:is(#skillSheet, #unitInfo) .om { width: min(372px, 100%); }
+:is(#skillSheet, #unitInfo) .omCrest { display: none; }
+:is(#skillSheet, #unitInfo) .omHead { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 12px 12px 6px; text-align: left; }
 #skillSheet .fsIcon { flex: none; display: flex; }
 /* (the words take the row beside the icon, so the rule falls under both) */
-#skillSheet .fsWords { flex: 1 1 0; min-width: calc(100% - 60px); display: flex; flex-direction: column; gap: 2px; }
-#skillSheet .omTitle { font: 700 21px/1.12 var(--display); }
-#skillSheet .omSub { margin: 0; font: 400 13px/1.25 var(--body); color: #c5c7b5; }
-#skillSheet .omRule { flex: none; margin-top: 8px; }
-#skillSheet .omBody { padding: 8px 12px 10px; }
+:is(#skillSheet, #unitInfo) .fsWords { flex: 1 1 0; min-width: calc(100% - 60px); display: flex; flex-direction: column; gap: 2px; }
+:is(#skillSheet, #unitInfo) .omTitle { font: 700 21px/1.12 var(--display); }
+:is(#skillSheet, #unitInfo) .omSub { margin: 0; font: 400 13px/1.25 var(--body); color: #c5c7b5; }
+:is(#skillSheet, #unitInfo) .omRule { flex: none; margin-top: 8px; }
+:is(#skillSheet, #unitInfo) .omBody { padding: 8px 12px 10px; }
 .fsBody { font: 400 14.5px/1.35 var(--body); color: #f1e7cf; }
 .fsBody .fsTabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .fsBody .fsTabs button { min-height: 44px; padding: 2px 4px; font: 400 13px/1.1 var(--body); }
@@ -184,22 +185,7 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fsBody .fsTiers { gap: 7px; }
 .fsBody .fsTiers li { padding: 8px; font-size: 14px; border-left-width: 2px; }
 #skillSheet .fsHeld { flex: 1 1 0; min-width: 0; align-self: center; text-align: center; font: 400 13px/1.25 var(--body); color: #c9c8b6; }
-#skillSheet .omFoot { padding-top: 8px; padding-bottom: 8px; }
-/* ---- the unit's info card (`unitInfo.ts`) still draws its own sheet and card with these ---- */
-.fhSheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px calc(var(--fs-dock, 8px) + 6px); background: rgb(var(--black-rgb) / 0.35); }
-.fhSheet[hidden] { display: none; }
-.fsCard { width: min(372px, 100%); max-height: calc(100% - var(--fs-dock, 8px) - 100px); overflow-y: auto; box-sizing: border-box; padding: 8px 10px 10px; color: var(--text, #f0e6d2);
-  font: 400 12px/16px var(--body); border: 2px solid #9d8147; border-radius: 6px; background: linear-gradient(180deg, #1b2126, #111518);
-  box-shadow: inset 0 0 0 1px rgb(246 219 145 / 0.2), 0 0 18px color-mix(in srgb, var(--el) 50%, transparent); image-rendering: auto; touch-action: pan-y; }
-.fsHead { display: flex; align-items: center; gap: 8px; }
-.fsHead > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.fsHead b { font: 400 14px/14px var(--body); color: var(--el); text-shadow: var(--outline); }
-.fsHead small { font: 400 12px/12px var(--body); color: var(--text-dim, #b8ad94); }
-.fsClose { min-height: 32px; width: 32px; padding: 0; font-size: 16px; }
-.fsCard p { margin: 6px 0; }
-.fsCard dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 0 0 6px; }
-.fsCard dt { color: var(--gold, #f5c542); }
-.fsCard dd { margin: 0; }
+:is(#skillSheet, #unitInfo) .omFoot { padding-top: 8px; padding-bottom: 8px; }
 .fsTiers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .fsTiers li { padding: 3px 5px; background: rgb(var(--black-rgb) / 0.4); border-left: 3px solid var(--s8); opacity: 0.6; }
 .fsTiers li.on { opacity: 1; border-left-color: var(--el); }
@@ -438,7 +424,9 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhlFx { display: flex; flex-wrap: wrap; gap: 3px; }
 .fhlEff { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 6px 0 2px; border-radius: 11px; cursor: pointer; color: #f6ecd2; font: 400 12px/14px var(--body);
   background: rgb(8 14 11 / 0.8); border: 1px solid #8fd06a; }
-.fhlEff.bad { border-color: #e2765e; }
+.fhlEff.bad { border-color: #e2765e; border-radius: 4px; }
+/* (FIX-EYES: an ailment is told from a buff by its sign and its square corners, not its colour alone) */
+.fhlEff .fhlDown { flex: none; font-size: 9px; line-height: 1; margin-left: -2px; }
 .fhlEff em { font-style: normal; color: #d8c8a0; font-family: var(--body); }
 .fhlEff.on { background: #3a3014; border-color: #ffe08a; }
 .fhlIco { display: block; flex: none; background-repeat: no-repeat; object-fit: contain; }
@@ -470,7 +458,8 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlMove b em { font-style: normal; color: #9cf08a; font-size: 12px; }
 .fhlMove small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
 .fhlMove.ult b { color: #ffd36a; }
-.fhlMove.trait b { color: #d6c3ff; }
+/* (a name of its own: `.trait` is the deploy row's chip, one line and a frame, and cut a perk's words off at the sheet's edge) */
+.fhlMove.fhlTrait b { color: #d6c3ff; }
 .fhlMove.locked { opacity: 0.62; }
 .fhlLock { font-style: normal; color: #ffb38a; }
 .fhlRune { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 1px 4px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }

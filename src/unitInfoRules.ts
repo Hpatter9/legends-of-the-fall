@@ -284,7 +284,7 @@ export function infoOf(b: Battle, u: Unit, opts: InfoOpts = {}): UnitInfo {
   if (u.def === 'standKing')
     return { ...base, kind: 'king', name: def.name, sub: def.role, moves: kitMoves(kit), note: 'The ruler of the keep.' };
   if (u.def === 'duchess')
-    return { ...base, kind: 'duchess', name: def.name, title: 'Her Grace the court goat', sub: def.role, moves: kitMoves(kit), note: 'She fights for herself, and may wander where she likes.' };
+    return { ...base, kind: 'duchess', name: def.name, title: 'The goat of the keep', sub: def.role, moves: kitMoves(kit), note: 'She fights for herself, and may wander where she likes.' };
   if (u.side === 'hero') {
     const caller = u.owner !== undefined ? b.units.find((x) => x.id === u.owner) : undefined;
     return {

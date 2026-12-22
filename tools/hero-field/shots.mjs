@@ -17,7 +17,7 @@ const check = (name, ok, detail = '') => { checks++; console.log(ok ? 'ok  ' : '
 /** What is up over the page now: an ornate menu (its id), a giver's card, the hero sheet, a sub page (its title), the trophy wall. */
 const upNow = () => {
   const out = [];
-  for (const v of document.querySelectorAll('.omVeil')) out.push(`menu:${v.id}`);
+  for (const v of document.querySelectorAll('.omVeil:not(#resultCard, #recap)')) out.push(`menu:${v.id}`);
   if (document.querySelector('.qcWrap')) out.push('giver');
   if (!document.getElementById('hmSheet')?.hidden) out.push('sheet');
   if (!document.getElementById('hmSub')?.hidden) out.push(`sub:${document.getElementById('hmSubTitle')?.textContent}`);

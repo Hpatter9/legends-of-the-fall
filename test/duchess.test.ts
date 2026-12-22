@@ -164,7 +164,7 @@ test('In-Battle Lucky Bleat: once-per-battle tactical state machine', () => {
   assert.equal(effect1.kind, 'startle');
   if (effect1.kind === 'startle') {
     assert.equal(effect1.durationMs, 400);
-    assert.equal(effect1.text, 'Startled by livestock');
+    assert.equal(effect1.text, 'Startled');
   }
   assert.equal(state.luckyBleatUsed, true);
 

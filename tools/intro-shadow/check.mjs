@@ -16,6 +16,8 @@ const OUT = 'docs/samples/intro-shadow', TMP = 'tools/intro-shadow/work/check';
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
 const PART = process.argv[2];
+// (FIX-SOUND: each film is turned down by its own measure to -24 LUFS, `src/filmGainRules.ts`)
+const GAIN = Math.min(1, 10 ** ((-24 - JSON.parse(readFileSync('src/filmLoudness.json', 'utf8')).intro) / 20));
 const srv = serve(process.env.ROOT ?? 'out/web');
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fails = 0;
@@ -115,7 +117,7 @@ const RULES = {
     await begin(page);
     ok(await plays(page), 'plays with sound after Begin');
     const v = await video(page);
-    ok(!v.muted && v.volume === 1 && v.h === 1280, `sound on, full volume, ${v.h} lines`);
+    ok(!v.muted && Math.abs(v.volume - GAIN) < 0.01 && v.h === 1280, `sound on, at the intro's own gain (${v.volume.toFixed(3)}), ${v.h} lines`);
     // (a tap on the film is the first the game's own sound hears: it must not start its music under the film's)
     await page.touchscreen.tap(190, 500);
     await page.waitForTimeout(1500);
@@ -141,7 +143,7 @@ const RULES = {
     const b = await open({ settings: { music: 50 } });
     await begin(b.page); await plays(b.page);
     const v = await video(b.page);
-    ok(!v.muted && Math.abs(v.volume - 0.316) < 0.01, `Music at half: ${v.volume.toFixed(3)} (-10 dB)`);
+    ok(!v.muted && Math.abs(v.volume - 0.316 * GAIN) < 0.01, `Music at half: ${v.volume.toFixed(3)} (-10 dB, times the intro's own gain)`);
     const f = await fade(b.page);
     ok(f[0] > 0 && f.at(-1) === 0 && f.every((x, i) => !i || x <= f[i - 1]), `Skip fades the sound (${f.slice(0, 7).join(' ')})`);
     ok(await b.page.evaluate(() => !document.querySelector('video')), 'and lets the video go');

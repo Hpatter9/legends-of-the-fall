@@ -24,6 +24,7 @@ import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render
 import { closePicker, openPicker } from './settingsPicker';
 import { appUpdate, STORE } from './appUpdate';
 import { openCredits } from './credits';
+import { fetchingRow } from './updateProgress';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { NEMESIS } from './sim/nemesis';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
@@ -210,7 +211,7 @@ export type Page = 'sound' | 'display' | 'gameplay' | 'ruler' | 'data' | 'dev' |
 const PAGES: readonly { id: Page; title: string; hint: string }[] = [
   { id: 'sound', title: 'Sound', hint: 'Music and effects volumes' },
   { id: 'display', title: 'Display and motion', hint: `${SCREEN_SHAKE ? 'Screen shake' : 'Impact flashes'}, damage numbers, battery saver, keep awake` },
-  { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero quips, cinematics, ultimate scenes, tips' },
+  { id: 'gameplay', title: 'Gameplay', hint: 'Fight speed, hero voices, cinematics, ultimate scenes, tips' },
   // (PAUSE-TIPS: its own page, the standard ornate menu, `tutorialView.ts`: every explanation to read again, and Show tips again)
   { id: 'tutorials', title: 'Tutorials', hint: 'Every explanation the game gives, to read again; replay the tutorial' },
   { id: 'ruler', title: 'Ruler and Duchess', hint: 'Who rules your keep, and Duchess’s costume' },
@@ -311,7 +312,7 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
     case 'gameplay':
       return [
         speedRow(s.speed),
-        toggleRow('Hero quips', 'Heroes (and now and then Duchess) say the odd word in a small speech bubble', 'quips', s.quips),
+        toggleRow('Hero voices', 'Heroes speak now and then in a small speech bubble, and Duchess bleats', 'quips', s.quips),
         toggleRow('Cinematics', 'The painted scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
@@ -484,7 +485,8 @@ function updatesRows(): HTMLElement[] {
     p.append(b, document.createTextNode(e.summary));
     earlier.append(p);
   }
-  return [...rows, earlier];
+  // (UPDATE-PROGRESS: a new version on its way says how far it has come, here alone)
+  return [fetchingRow(), ...rows, earlier];
 }
 
 /** About: the game's name, its version and where the art and sound come from. */
@@ -636,7 +638,6 @@ function rulerRow(value: RulerId): HTMLElement {
   b.append(picture, label);
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Choose your ruler',
         hint: 'Choose who rules your keep. Each leads a school of the king\u2019s spells.',
@@ -864,7 +865,6 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   b.textContent = 'Change ▾';
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Duchess’s costume',
         hint: 'An unlocked hat or accessory for Duchess.',

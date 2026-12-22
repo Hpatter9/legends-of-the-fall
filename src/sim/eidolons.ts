@@ -55,7 +55,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     beats: ['A howl', 'A ring of fire run round the field', 'The ring erupts inward', 'Embers rain'],
     rider: 'Every foe left burns for 6s and is weakened, 45% less attack, for 10s (a boss for half)',
     line: 'Little keep. You blew, and I ran. Point me at them.',
-    lines: ['Point. I run. They burn.', 'The horn again? Good. I was getting cold.', 'Stay behind me, little ones.'],
+    lines: ['Point. I run. They burn.', 'The horn. I was listening for it.', 'Stay behind me, little ones.'],
   },
   {
     id: 'nivra',
@@ -87,8 +87,8 @@ export const EIDOLONS: readonly Eidolon[] = [
     attack: 'Overload',
     beats: ['Her coils spin up', 'A lattice of lightning', 'One colossal bolt', 'Static'],
     rider: 'Every foe left is stunned for 2.5s, then slowed for 6s (a boss for half)',
-    line: 'Wound, sprung and ready. Shall we?',
-    lines: ['Tick. Tock. Strike.', 'Charged, calibrated, and very cross.', 'Stand clear of the coils, darlings.'],
+    line: 'You left the door open for me. I am coming down.',
+    lines: ['Tick. Tock. Strike.', 'The storm is in my hand. Look away.', 'Stand close to me. It will not touch you.'],
   },
   {
     id: 'gorm',
@@ -99,7 +99,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     beats: ['He builds himself from stone', 'The hammer slams', 'Pillars burst up', 'Rubble rains'],
     rider: 'Your heroes take 30% less damage for 10s, behind a shield of 30% of their health',
     line: 'I was the hill under your walls. I am still.',
-    lines: ['You stand on me. You always have.', 'Slow to wake. Hard to stop.', 'Mind your feet. The hill is moving.'],
+    lines: ['You stand on me. You always have.', 'Slow to wake. Hard to stop.', 'Hold on to me. The hill is moving.'],
   },
   {
     id: 'vaelkhar',
@@ -110,7 +110,7 @@ export const EIDOLONS: readonly Eidolon[] = [
     beats: ['The sun goes dark', 'He descends', 'A torrent of black fire', 'The void collapses'],
     rider: 'His strike falls the hardest of the six: a fifth harder on elites and bosses',
     line: 'Kneel, little king. Then stand, and watch.',
-    lines: ['The sun bows. So will they.', 'You call a king to swat flies? Very well.', 'Darkness is only a crown I wear.'],
+    lines: ['The sun bows. So will they.', 'You called for a king. You have one.', 'Darkness is only a crown I wear.'],
   },
 ];
 

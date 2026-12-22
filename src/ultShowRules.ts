@@ -81,7 +81,7 @@ export const SHOWCASES: Record<string, Showcase> = {
   juggernaut: { style: 'burst', el: 'earth', hit: 'smite', rise: true, line: 'He stamps; the ground splits outward under every foe near him and rock spires rise from the rift' },
   kraken: { style: 'burst', el: 'ice', hit: 'smite', line: 'A whirlpool opens round him and drags the foes in, one after another' },
   mummy: { style: 'burst', el: 'earth', hit: 'smite', line: 'A sand-wind drags the foes in and curses each; the two strongest are pulled up on strings' },
-  warlock: { style: 'burst', el: 'dark', hit: 'smite', line: 'A circle of death rings out from her; a curse falls on each foe, and she drinks from them' },
+  warlock: { style: 'burst', el: 'dark', hit: 'smite', line: 'A circle of death rings out from him; a curse falls on each foe, and he drinks from them' },
   tyrant: { style: 'burst', el: 'blood', hit: 'smite', line: 'He roars from his throne; each foe near him is struck and cowers, and his allies stand taller' },
   shambler: { style: 'burrow', el: 'poison', line: 'He sinks into the grave-earth; the ground heaves as he tunnels towards the thickest crowd' },
   reaper: { style: 'burst', el: 'dark', hit: 'cut', line: 'The scythe sweeps round, dragging the foes in, and cuts them all; the reaped rise as wraiths' },
@@ -95,7 +95,7 @@ export const SHOWCASES: Record<string, Showcase> = {
   karasu: { style: 'sky', el: 'wind', line: 'He marks the thickest knot of foes, and the razor feathers whirl down into a cloud over it' },
   timeWitch: { style: 'burst', el: 'light', hit: 'stone', line: 'Her clock strikes; the foes stop where they stand one after another, their colour drained, and her friends quicken' },
   // (batch 5: the blessings)
-  wanderer: { style: 'bless', el: 'light', line: 'A dawn light runs from him to each ally in turn, healing, shielding and quickening each' },
+  wanderer: { style: 'bless', el: 'light', line: 'A dawn light runs from her to each ally in turn, healing, shielding and quickening each' },
   satyr: { style: 'bless', el: 'forest', line: 'He plays his pipes; the notes dance out to each ally and they quicken to the tune' },
   samuraiCommander: { style: 'bless', el: 'fire', line: 'He raises the war banner; its fire runs to each ally, and the swords among them charge' },
   sage: { style: 'bless', el: 'lightning', line: 'Arcane threads run from him to every ally; each pool fills and a shield forms round each' },

@@ -4,8 +4,7 @@ import { mythicFits } from './mythicRules';
 // merge button), never on their own; grade 4 is the top. At most five fight, the rest wait on the bench. Stage n meets a band of foes made tougher by n, and every fifth stage a boss (its own band, led by the boss). A win pays gold; a lost
 // fight ends the run. Pure rules: no Pixi, no DOM; the summon draws from a side stream of the run's seed.
 
-import { guardedSave } from './saveGuard';
-import { ritesSpent } from './chapelRooms';
+import { guardedSave, KEEP_KEY, saveAfter } from './saveGuard';
 import { FALL_GOLD_FALLS, HEART_LIVES, LIVES } from './lives';
 import { roomOpen } from './rooms';
 import { heartsLost, marchFx, readOrders, shopShut, skipsWave, type Orders } from './march';
@@ -231,6 +230,14 @@ export interface Run {
   cleared?: boolean;
   /** An army run's tally for its stars (`armyStars.ts`): the battle time so far, heroes lost over the run, heroes lost in the fight with the last boss, and heroes lost in all the boss fights (the mid-bosses too). */
   tally?: { ms: number; lost: number; bossLost: number; bossFell?: number };
+  /** LIVES-KEPT (`livesKept.ts`): written into the saved run the moment its fight is lost for good, so a page closed before the result is
+   *  settled finds the run ended, not the wave to be fought again. */
+  fell?: boolean;
+  /** LIVES-KEPT: the heroes (by roster id) who had fallen in this wave with no life left to raise them when its page closed: they stand out
+   *  of the wave as it is fought again (`sitsOut`), and are back for the next. */
+  down?: number[];
+  /** LIVES-KEPT: how many of `falls` never paid their Hire, their page having closed before the wave's end: the wave fought again pays its own. */
+  fallsUnpaid?: number;
   /** TEN-LIVES (`lives.ts`): the lives spent so far (`LIVES` in all), and how many times the whole party was down at once or the clock
    *  ran out (what a burnt heart was: the stars and quests that ask for "no heart" ask for none). */
   lives?: number;
@@ -309,8 +316,6 @@ export function noteFight(run: Run, b: Battle): void {
   }
   // (SEVEN-SLOT GEAR batch 6: a won wave's fallen stand again at half, `wounds.ts`)
   settleWounds(run, b);
-  // (DEPTH-BUILD: the Chapel's Last Rites comes once a run)
-  if (ritesSpent(b)) run.ritesUsed = true;
   const army = waveArmyOf(run);
   if (!army) return;
   // (TEN-LIVES: a hero a life raised fell each time, though it stands at the end)
@@ -419,6 +424,8 @@ export function recycle(run: Run, heroId: number): number | null {
   const h = heroOf(run, heroId);
   // (a guest is not the party's to sell: GUEST-HERO)
   if (!h || h.guest || run.over || run.roster.length <= 1) return null;
+  // (LIVES-KEPT: nor the last who can fight, while the others are down)
+  if (!isDown(run, heroId) && run.down?.length && !run.roster.some((x) => x.id !== heroId && !isDown(run, x.id))) return null;
   // (a quest battle's required hero is not recycled while it is the last of its kind: it must fight)
   if (isCastHero(run, h)) return null;
   const gold = recycleValue(run);
@@ -463,10 +470,12 @@ export function settleLives(run: Run, b: Battle): number {
   if (!l) return 0;
   const n = (l.noted ??= { spent: 0, falls: 0 });
   const falls = l.falls - n.falls;
+  // (LAST RITES comes once a run)
+  if (l.rite === false) run.ritesUsed = true;
   if (l.spent > n.spent) run.lives = (run.lives ?? 0) + l.spent - n.spent;
   let gold = 0;
   // (only the run's first `FALL_GOLD_FALLS` falls pay, as its two hearts did)
-  for (let i = 0; i < falls; i++) if (partyFalls(run) + i < FALL_GOLD_FALLS) gold += retryGold(run);
+  for (let i = 0; i < falls; i++) if (partyFalls(run) - (run.fallsUnpaid ?? 0) + i < FALL_GOLD_FALLS) gold += retryGold(run);
   if (falls) run.falls = (run.falls ?? 0) + falls;
   if (gold) {
     run.gold += gold;
@@ -635,6 +644,8 @@ export function startStage(run: Run, duchess: DuchessWish = 'never'): Battle {
 export function finish(run: Run, won: boolean, stars = 0): void {
   run.best = Math.max(run.best, run.stage);
   run.found = [];
+  // (LIVES-KEPT: the wave is over: whoever stood out of it is back)
+  delete run.down;
   run.dropped = undefined;
   run.stars = (run.stars ?? 0) + stars;
   if (won) {
@@ -709,8 +720,11 @@ export function spendBuff(run: Run): void {
 export const squadTwin = (run: Run, kind: string, except?: number): Owned | undefined =>
   run.squad.map((id) => heroOf(run, id)).find((h): h is Owned => !!h && h.kind === kind && h.id !== except);
 
-/** Whether hero `id` sits out: a mirror's clone stands in for it on the field for the clone's floors (ONE-OF-EACH). */
-export const sitsOut = (run: Run, id: number): boolean => run.roster.some((x) => x.standsFor === id && x.cloneFloors !== undefined);
+/** Whether hero `id` fell in this wave, before its page closed, with no life left to raise it (LIVES-KEPT). */
+export const isDown = (run: Pick<Run, 'down'>, id: number): boolean => !!run.down?.includes(id);
+
+/** Whether hero `id` sits out: a mirror's clone stands in for it on the field for the clone's floors (ONE-OF-EACH), or it is down (LIVES-KEPT). */
+export const sitsOut = (run: Run, id: number): boolean => isDown(run, id) || run.roster.some((x) => x.standsFor === id && x.cloneFloors !== undefined);
 
 /** How many of the squad's places are taken: the guest has a sixth place of its own and is not counted (GUEST-HERO). */
 export const squadUsed = (run: Run): number => run.squad.filter((id) => !heroOf(run, id)?.guest).length;
@@ -739,8 +753,15 @@ export const RUN_KEY = KEY;
 /** A quest battle, the Warchief's Muster and the Long Road each keep their own save, so it survives the armies' runs and a reload (`saveSlot`). */
 export const SLOT_KEYS = { quest: 'legends.questRun', muster: 'legends.muster', road: 'legends.road' } as const;
 export type SlotKind = keyof typeof SLOT_KEYS;
-/** Save a run where it belongs: a mode with a slot of its own in it, any other in the ordinary one. */
-export const saveSlot = (run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean => ((run.relicBook = RELIC_BOOK), guardedSave(store, run.mode?.kind === 'quest' || run.mode?.kind === 'muster' || run.mode?.kind === 'road' ? SLOT_KEYS[run.mode.kind] : KEY, JSON.stringify(run)));
+/** Save a run where it belongs: a mode with a slot of its own in it, any other in the ordinary one. FIX-SAVES 3: a finished run never goes in
+ *  ahead of a keep the storage refused, which holds its pay (`saveAfter`). */
+export function saveSlot(run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean {
+  run.relicBook = RELIC_BOOK;
+  const kind = run.mode?.kind;
+  const key = kind === 'quest' || kind === 'muster' || kind === 'road' ? SLOT_KEYS[kind] : KEY;
+  const text = JSON.stringify(run);
+  return run.over || run.cleared ? saveAfter(store, key, text, KEEP_KEY) : guardedSave(store, key, text);
+}
 /** FIX-SAVES: a run whose gold is not a number (a bad sum is written as `null`) is still that run, with no gold: it is not taken for a
  *  damaged run and dropped. */
 export function mendRun<T>(r: T): T {
@@ -767,7 +788,7 @@ export function runLays(run: Run): boolean {
 export function loadSlot(kind: SlotKind, store: Pick<Storage, 'getItem'> = localStorage): Run | null {
   try {
     const r = mendRun(JSON.parse(store.getItem(SLOT_KEYS[kind]) ?? 'null') as Run | null);
-    return r && Array.isArray(r.roster) && typeof r.gold === 'number' && r.mode?.kind === kind && !r.over && runFits(r) ? catalogueRun(r) : null;
+    return r && Array.isArray(r.roster) && typeof r.gold === 'number' && r.mode?.kind === kind && !r.over && !r.fell && runFits(r) ? catalogueRun(r) : null;
   } catch {
     return null;
   }
@@ -789,6 +810,16 @@ export function catalogueRun(r: Run): Run {
     if (Array.isArray(r.squad)) r.squad = r.squad.filter((id) => r.roster.some((h) => h.id === id));
   }
   if (Array.isArray(r.pool) && r.pool.some((k) => !UNITS[k])) r.pool = r.pool.filter((k) => !!UNITS[k]);
+  // (LIVES-KEPT: the heroes down, only whole numbers of heroes in the run; they leave the squad for this wave)
+  if (r.down !== undefined) {
+    const down = Array.isArray(r.down) && Array.isArray(r.roster) ? r.down.filter((id) => r.roster.some((h) => h.id === id)) : [];
+    // (never all of them: a save damaged so would leave nobody to fight)
+    if (down.length && down.length < r.roster.length) {
+      r.down = down;
+      if (Array.isArray(r.squad)) r.squad = r.squad.filter((id) => !down.includes(id));
+      if (r.spots && typeof r.spots === 'object') for (const id of down) delete r.spots[id];
+    } else delete r.down;
+  }
   // (FIX-SAVES 2: the heroes' places, only what reads as them: a tile of whole numbers for a hero of the run)
   if (r.spots !== undefined) {
     const ok: Record<string, [number, number]> = {};
@@ -879,6 +910,8 @@ export function loadRun(store: Pick<Storage, 'getItem'> = localStorage, unreadab
       if (d) r.duel = d;
       else delete r.duel;
     }
+    // (LIVES-KEPT: a run lost as its page closed has ended)
+    if (r?.fell) r.over = true;
     return r && Array.isArray(r.roster) && typeof r.gold === 'number' && runFits(r) ? catalogueRun(r) : null;
   } catch {
     if (raw !== null && raw.trim() !== '' && raw !== 'null') unreadable?.(raw);

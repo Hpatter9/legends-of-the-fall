@@ -7,7 +7,7 @@
 // own stream. The settings can switch them all off.
 
 import { Rng, mixSeed } from '../sim/rng';
-import { BANTER, FOE_GRUMBLES, HERO_QUIPS, type QuipKind } from '../quipData';
+import { BANTER, FOE_THREATS, HERO_QUIPS, type QuipKind } from '../quipData';
 import { traitsOf } from '../sim/traits';
 import { keyOf, ultimateOf } from '../sim/abilities';
 import type { Battle, BattleEvent, Unit } from '../sim/battle';
@@ -44,7 +44,7 @@ export class QuipBox {
   private placedSaid = new Set<string>();
   private lowSaid = new Set<string>();
   private counts: Partial<Record<QuipKind, number>> = {};
-  private grumbled = false;
+  private threatened = false;
 
   constructor(
     seed: number,
@@ -59,7 +59,7 @@ export class QuipBox {
     this.placedSaid.clear();
     this.lowSaid.clear();
     this.counts = {};
-    this.grumbled = false;
+    this.threatened = false;
   }
 
   private allowed(now: number, urgent: boolean): boolean {
@@ -99,14 +99,14 @@ export class QuipBox {
     return heroes.length ? this.say(this.rng.pick(heroes), 'revived', now) : null;
   }
 
-  /** A foe's grumble at the start of a fight (staffing, pay, hats): quiet most fights, and likelier the fewer foes there are. */
-  grumble(foes: number, now: number): string | null {
-    if (!this.allowed(now, false) || this.grumbled) return null;
-    this.grumbled = true;
+  /** A foe's threat at the start of a fight: quiet most fights, and likelier the fewer foes there are. */
+  threat(foes: number, now: number): string | null {
+    if (!this.allowed(now, false) || this.threatened) return null;
+    this.threatened = true;
     if (this.rng.next() >= (foes <= 3 ? 0.7 : 0.3)) return null;
     this.lastAt = now;
     this.shown++;
-    return this.rng.pick(FOE_GRUMBLES);
+    return this.rng.pick(FOE_THREATS);
   }
 
   /** A fight's end: one of the heroes who fought speaks, picked from `heroes` (the kinds, in the order placed); sometimes two

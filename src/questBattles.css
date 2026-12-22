@@ -17,5 +17,5 @@ body[data-phase='fight'] #bench .card .questLock { top: 1px; right: 1px; transfo
 
 .qlSide button.qlFight { min-width: 72px; }
 .qlSide button.qlReplay { min-width: 72px; }
-#result .row #qbLeave[hidden] { display: none; }
-#result .row #qbLeave { min-width: 120px; }
+#qbLeave[hidden] { display: none; }
+#qbLeave { min-width: 120px; }

@@ -43,6 +43,9 @@ export interface FightLives {
   /** How many times the whole party was down at once, or the clock ran out (what a burnt heart was: the stars and quests that asked
    *  for "no heart" ask for none of these). */
   falls: number;
+  /** LAST RITES (the Chapel's third level, `chapelRooms.ts`): true while the run still has it, false once this fight has used it: the
+   *  first hero a life would raise costs none. Unset: the run has none. */
+  rite?: boolean;
   /** The Chapel's Vigil, if the run's orders chose one: its gift to each hero a life raises. */
   vigil?: VigilId;
   /** How much of `spent` and `falls` the run has been told of already (`settleLives`). */
@@ -89,8 +92,12 @@ function raise(b: Battle, u: Unit, out: BattleEvent[]): boolean {
   if (l.left <= 0) return false;
   const at = freeTileNear(b, u);
   if (!at) return false;
-  l.left--;
-  l.spent++;
+  // (LAST RITES: the first a life would raise costs none, once an army run)
+  if (l.rite) l.rite = false;
+  else {
+    l.left--;
+    l.spent++;
+  }
   u.u = at.u;
   u.v = at.v;
   u.alive = true;
@@ -118,9 +125,10 @@ export function tickLives(b: Battle, out: BattleEvent[]): void {
   const due = fallenHeroes(b)
     .filter((u) => u.diedAt !== undefined && b.t - u.diedAt >= (b.reviveMs ?? REVIVE_MS))
     .sort((x, y) => x.diedAt! - y.diedAt! || x.id - y.id);
+  const rite = l.rite;
   const rose: number[] = [];
   for (const u of due) if (raise(b, u, out)) rose.push(u.id);
-  if (rose.length) out.push({ kind: 'life', to: rose, left: l.left, why: 'timer' });
+  if (rose.length) out.push({ kind: 'life', to: rose, left: l.left, why: 'timer', ...(rite ? { rite: rose[0] } : {}) });
 }
 
 /** Every hero is down: nobody waits. All of them rise at once, a life each, in the party's order, for as many as the lives allow.
@@ -128,11 +136,12 @@ export function tickLives(b: Battle, out: BattleEvent[]): void {
 export function partyFell(b: Battle, out: BattleEvent[]): boolean {
   const l = b.lives;
   if (!l || l.left <= 0) return false;
+  const rite = l.rite;
   const rose: number[] = [];
   for (const u of fallenHeroes(b)) if (raise(b, u, out)) rose.push(u.id);
   if (!rose.length) return false;
   l.falls++;
-  out.push({ kind: 'life', to: rose, left: l.left, why: 'all' });
+  out.push({ kind: 'life', to: rose, left: l.left, why: 'all', ...(rite ? { rite: rose[0] } : {}) });
   return true;
 }
 
@@ -149,6 +158,13 @@ export function outOfTime(b: Battle, allowance: number, out: BattleEvent[]): boo
   out.push({ kind: 'life', to: [], left: l.left, why: 'time' });
   fadeMirages(b, out);
   return true;
+}
+
+/** FOES-TIRE: whether a lost fight was lost to the clock: heroes and foes both still standing when the last of its time ran out (not a duel, nor
+ *  a quest battle ended by a rule of its own). `limit` is the time a fight is given at first. */
+export function lostToTime(b: Battle, limit: number): boolean {
+  if (b.phase !== 'lost' || b.duel || b.t < (b.timeLimit ?? limit)) return false;
+  return b.units.some((u) => u.alive && ofParty(u)) && b.units.some((u) => u.alive && u.side === 'foe');
 }
 
 /** The switch of the decoys' fading (off: a fight as it was, for `tools/fix-late-game/decoys.mjs` to measure against). */

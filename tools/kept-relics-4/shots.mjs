@@ -41,7 +41,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 const wait = (page, ms) => page.waitForTimeout(ms);
 const shot = (page, name, w) => page.screenshot({ path: `${OUT}/${name}-${w}.jpg`, type: 'jpeg', quality: 85 });
 const scrolls = (page, sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return !!e && e.scrollHeight > e.clientHeight + 2; }, sel);
-const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
+const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
 
 for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });

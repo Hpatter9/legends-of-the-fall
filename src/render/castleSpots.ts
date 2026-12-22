@@ -81,14 +81,13 @@ export const SPRITE_SIZE: Record<string, readonly [number, number]> = {
   thatch: [129, 118],
   wall: [93, 121],
   watchtower: [79, 134],
-  watchtower_grand: [79, 134],
   well: [50, 81],
   woodpile: [50, 54],
   workshop: [95, 110],
 };
 
 /** The pictures only a building card shows (the three room buildings' own paintings, not in the yard's looks: `lookPicture` in src/castle.ts). */
-export const CARD_SPRITES: readonly string[] = ['smithy', 'watchtower_grand', 'hall_of_legends'];
+export const CARD_SPRITES: readonly string[] = ['smithy', 'hall_of_legends'];
 
 /** One picture in a look: its centre across and where its bottom edge sits, from the building's plot (y down, 0 = the foot line). */
 export interface Part {
@@ -632,12 +631,12 @@ export function effectText(id: BuildingId, level: number): string {
 }
 
 export const BLURB: Record<BuildingId, string> = {
-  treasury: 'Gold in the vault: every run starts richer. Nobody tell the goat where the key is.',
-  barracks: 'Beds and a training yard: your heroes are tougher. The beds are, reportedly, a bit short.',
-  armoury: KEPT_RELICS.on ? 'The keep\'s relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.' : 'Smiths and weapon racks: your heroes hit harder. The smiths ask that you stop returning them bent.',
-  mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught. Mind the pigeons.',
-  stable: 'Horses and a farrier: your heroes cover the ground quicker. The horses have opinions on pay.',
-  library: 'Shelves of old campaigns: every hero learns more from every fight. Duchess has eaten the index.',
+  treasury: 'Gold in the vault: every run starts richer. Half the valley gave its rings to fill it.',
+  barracks: 'Beds and a training yard: your heroes are tougher. Nobody who fights for the keep sleeps in the rain.',
+  armoury: KEPT_RELICS.on ? 'The keep\'s relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.' : 'Smiths and weapon racks: your heroes hit harder. The hammers start before dawn.',
+  mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught. The lamp at the top is never let out.',
+  stable: 'Horses and a farrier: your heroes cover the ground quicker. The best of them came home without a rider.',
+  library: 'Shelves of old campaigns: every hero learns more from every fight. The books were carried out of the fallen keeps.',
 };
 
 /** A finished build's popup words (UI batch 1): the building and level raised, and what it gives (the Chapel, its rooms for the fallen). */

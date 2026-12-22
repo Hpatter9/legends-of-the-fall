@@ -105,9 +105,9 @@ async function onHome(page) {
   console.log('      the result', JSON.stringify(await music(page)));
   await page.evaluate(() => document.getElementById('next').click());
   await page.waitForTimeout(2000);
-  if (!(await music(page)).homeUp && !(await page.evaluate(() => document.getElementById('recap').hidden))) {
+  if (!(await music(page)).homeUp && !(await page.evaluate(() => !document.getElementById('recap')))) {
     console.log('      the run recap', JSON.stringify(await music(page)));
-    await page.evaluate(() => { document.getElementById('recap').hidden = true; window.__game.afterResult(); });
+    await page.evaluate(() => { document.getElementById('recap')?.remove(); window.__game.afterResult(); });
     await page.waitForTimeout(1500);
   }
 }

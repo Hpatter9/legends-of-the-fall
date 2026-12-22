@@ -21,7 +21,7 @@ import { startQuestBattle } from '../src/sim/questRun';
 import { QUEST_BATTLES } from '../src/sim/questBattles';
 import { blankQuests } from '../src/sim/quests';
 import { loadMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
-import { STABLE_EVEN, TICK_MS, canPlace, fight, place, stepBattle, stepTo, type Battle, type Unit } from '../src/sim/battle';
+import { MOVE_EVEN, STABLE_EVEN, TICK_MS, canPlace, fight, place, stepBattle, stepTo, type Battle, type Unit } from '../src/sim/battle';
 import { MANA_PER_SEC, MANA_START } from '../src/sim/spells';
 import { deployTiles } from '../src/sim/autoplay';
 import { tileAt } from '../src/sim/board';
@@ -406,12 +406,13 @@ test('the Stable: every level is its 4% of the ground every hero covers, counted
 });
 
 test('the Stable, the switch off: the old rule, where most heroes gained nothing from a level (what FIX-PAID found)', () => {
-  STABLE_EVEN.on = false;
+  // (and `MOVE_EVEN`, which counts the Stable with everything else that quickens a step)
+  STABLE_EVEN.on = MOVE_EVEN.on = false;
   try {
     const same = ALL_HEROES.filter((kind) => walkMs(only('stable', 1), kind, 40) === walkMs(newCastle(), kind, 40));
     assert.ok(same.length > ALL_HEROES.length / 2, `${same.length} of ${ALL_HEROES.length} heroes walked no faster at Stable 1`);
   } finally {
-    STABLE_EVEN.on = true;
+    STABLE_EVEN.on = MOVE_EVEN.on = true;
   }
 });
 
@@ -501,8 +502,8 @@ test('the keep card\'s pills are what a run gets, at every level of every buildi
 
 /* ------------------------------------------------------------------ the rooms */
 
-/** Other branches have these (docs/notes/fix-rules.md): the Watchtower's rooms and Last Rites. Listed, not proved here. */
-const NOT_MINE: readonly RoomId[] = ['lookout', 'nightWatch', 'farSight', 'lastRites'];
+/** Another branch has this (docs/notes/fix-rules.md): Last Rites. Listed, not proved here. */
+const NOT_MINE: readonly RoomId[] = ['lastRites'];
 
 /** Each room's proof: what the game does with the room standing (`true`) and without it (`false`); the two must differ. */
 const ROOM_PROOF: Partial<Record<RoomId, (castle: Castle) => unknown>> = {

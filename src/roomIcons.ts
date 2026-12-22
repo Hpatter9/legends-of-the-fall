@@ -4,9 +4,6 @@ import scrollUrl from './art/rooms/scroll.webp';
 import quillUrl from './art/rooms/quill.webp';
 import candleUrl from './art/rooms/candle.webp';
 import crossUrl from './art/rooms/cross.webp';
-import eyeUrl from './art/rooms/eye.webp';
-import moonUrl from './art/rooms/moon.webp';
-import compassUrl from './art/rooms/compass.webp';
 import crossedSwordsUrl from './art/rooms/crossed-swords.webp';
 import plinthUrl from './art/rooms/plinth.webp';
 
@@ -16,9 +13,6 @@ const ICONS: Record<string, string> = {
   'quill': quillUrl,
   'candle': candleUrl,
   'cross': crossUrl,
-  'eye': eyeUrl,
-  'moon': moonUrl,
-  'compass': compassUrl,
   'crossed-swords': crossedSwordsUrl,
   'plinth': plinthUrl,
 };

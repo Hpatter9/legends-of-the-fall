@@ -1,6 +1,6 @@
 // The page's side of Duchess joining a fight (DUCHESS-FIGHTS, `sim/duchessFight.ts`): the short card that says so as the fight begins,
 // and her bubbles over her on the board (a headbutt, a nom, a win). The card sits just above the panel with her portrait from her own
-// sheet, "Duchess joins the fight!", her level and one of her lines, and goes by itself after a few seconds; while it is up the heroes'
+// sheet, "Duchess joins the fight", her level and one of her lines, and goes by itself after a few seconds; while it is up the heroes'
 // speech bubbles keep quiet, so nothing lies over it. It only draws; nothing here changes the fight.
 
 import { goatSheet } from './duchess';
@@ -84,10 +84,10 @@ export function showDuchessCard(panelTop: () => number, ms = CARD_MS): void {
   const words = document.createElement('span');
   words.className = 'dfWords';
   const title = document.createElement('b');
-  title.textContent = 'Duchess joins the fight!';
+  title.textContent = 'Duchess joins the fight';
   const lv = document.createElement('span');
   lv.className = 'dfLv';
-  lv.textContent = `Her Grace the court goat · Level ${DUCHESS_LEVEL}`;
+  lv.textContent = `The goat of the keep · Level ${DUCHESS_LEVEL}`;
   const line = document.createElement('q');
   line.textContent = pick('joins');
   words.append(title, lv, line);

@@ -122,13 +122,13 @@ for (const [W, H] of sizes) {
   if (over) {
     const nextAt = await centre('#next');
     await hammer([nextAt, fightAt]);
-    check((await up('#result')) && !(await up('#recap')), 'the run’s last card is still up after eager taps on its Run recap button', JSON.stringify(await page.evaluate(() => ({ result: !document.getElementById('result').hidden, opacity: getComputedStyle(document.getElementById('result')).opacity, recap: !document.getElementById('recap').hidden, open: window.__popupGuard.open(), log: window.__popupGuard.log.slice(-4), over: window.__game.run.over, auto: !!window.__game.auto }))));
+    check((await up('#result')) && !(await up('#recap')), 'the run’s last card is still up after eager taps on its Run recap button', JSON.stringify(await page.evaluate(() => ({ result: !document.getElementById('result').hidden, opacity: getComputedStyle(document.getElementById('result')).opacity, recap: !!document.getElementById('recap'), open: window.__popupGuard.open(), log: window.__popupGuard.log.slice(-4), over: window.__game.run.over, auto: !!window.__game.auto }))));
     await wait(page, ms + 100);
     await tap(W / 2, H * 0.45);
     await wait(page, 250);
     check((await up('#result')) && !(await up('#recap')), '  ... a tap elsewhere on it does not press the button');
     await tap(...(await centre('#next')));
-    await page.waitForFunction(() => !document.getElementById('recap').hidden, null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.getElementById('recap'), null, { timeout: 5000 }).catch(() => {});
     check(await up('#recap'), '  ... its own button opens the recap');
     const contAt = await centre('#recap .rcFoot button');
     await hammer([contAt, outside]);

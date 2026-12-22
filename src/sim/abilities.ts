@@ -6,6 +6,7 @@ import { mythicKits } from './mythicCombat';
 //
 // Randomness comes from the battle's own side stream (`b.skillRng`), so the fight's main stream is left alone.
 
+import { tiredHeal } from './foesTire';
 import { perkCast, perkUlt } from './traitPerks';
 import { FEEL } from './feel';
 import { sightClear, standable, tileAt, type At } from './board';
@@ -384,7 +385,7 @@ const sorted = (fs: Unit[]) => fs.sort((x, y) => x.hp - y.hp || x.id - y.id);
 export function mendUnit(u: Unit, amount: number, out: BattleEvent[], by: Unit = u): void {
   // (poison cuts healing, a curse turns it to harm: STATUS-FX)
   amount = healThrough(u, amount, out);
-  const n = Math.min(Math.round(amount * (u.healMult ?? 1)), u.maxHp - u.hp);
+  const n = Math.min(Math.round(amount * (u.healMult ?? 1) * tiredHeal(u)), u.maxHp - u.hp);
   if (n <= 0 || !u.alive) return;
   u.hp += n;
   by.healed = (by.healed ?? 0) + n;
@@ -827,7 +828,7 @@ function burstAround(b: Battle, me: Unit, out: BattleEvent[], reach: number, mul
 }
 
 
-/** Wanderer, Healing Mist (RPG-SPELLS batch 2; it was Sanctuary): a healing mist hangs round him for 5s (an aura, `toolkit/auras.ts`). The
+/** Wanderer, Healing Mist (RPG-SPELLS batch 2; it was Sanctuary): a healing mist hangs round her for 5s (an aura, `toolkit/auras.ts`). The
  *  friends within 2 of him are guarded (half damage) for 2s at once, and heal each second while they stand in it. Only when some friend is hurt. */
 const MIST_MS = 5000;
 const MIST_REACH = 2;
@@ -1413,7 +1414,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Static', text: '25% of blows arc to a second foe nearby', arc: 0.25 },
   },
   wanderer: {
-    skill: { name: 'Healing Mist', key: 'Sanctuary', text: 'A healing mist hangs round him for 5s: friends within 2 are guarded for 2s at once and heal each second (when some are hurt)', need: CHARGE_MAX, dealt: 5, taken: 5, perSec: 3, castMs: 700, anim: 'attack', cast: healingMist },
+    skill: { name: 'Healing Mist', key: 'Sanctuary', text: 'A healing mist hangs round her for 5s: friends within 2 are guarded for 2s at once and heal each second (when some are hurt)', need: CHARGE_MAX, dealt: 5, taken: 5, perSec: 3, castMs: 700, anim: 'attack', cast: healingMist },
     passive: { name: 'Mending Light', text: 'Every 2.5s heals the most hurt ally', mend: { every: 2500, share: 1.2 } },
   },
   kitsune: {
@@ -1452,8 +1453,8 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Long Shot', text: 'Arrows deal 15% more to foes 4 or more tiles away', far: 0.15 }, // (the joint rebalance: 35% to 15%, the Ranger trimmed by his kit at level 10, docs/notes/joint-rebalance.md)
   },
   warlock: {
-    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and she drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
-    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage her blows deal', leech: 0.2 },
+    skill: { name: 'Eldritch Blast', key: 'Hex', text: 'Three beams of dark force at the three toughest foes in reach: each is hexed (burns for 5s, and he drinks 60% of it) and shoved a tile back', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 700, anim: 'attack2', cast: eldritchBlast },
+    passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage his blows deal', leech: 0.2 },
   },
   illusionist: {
     skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys; the foes nearby are drawn to them for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },
@@ -2163,7 +2164,7 @@ export function tickStatus(b: Battle, out: BattleEvent[]): void {
     for (const c of b.cabbages) {
       const walker = b.units.find((x) => x.alive && x.u === c.u && x.v === c.v);
       if (walker) {
-        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1)));
+        const healAmt = Math.max(1, Math.round(walker.maxHp * (c.healPercent ?? 0.1) * tiredHeal(walker)));
         walker.hp = Math.min(walker.maxHp, walker.hp + healAmt);
         out.push({ kind: 'heal', to: walker.id, amount: healAmt });
       } else {

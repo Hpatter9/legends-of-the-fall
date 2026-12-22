@@ -45,6 +45,8 @@ const base = { seed: 7, crowns: 9000, stones: 25, unlocked: heroes, party, start
 const castles = {
   fresh: { castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false },
   mid: { castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, heroHall: 1, sanctum: 1 }, chapel: true },
+  // (WATCHTOWER-GONE: a middling castle that built the Watchtower, a building behind it on its side)
+  tower: { castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, watchtower: 2, heroHall: 1, sanctum: 1 }, chapel: true },
   max: { castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, watchtower: 3, hall: 4, heroHall: 1, sanctum: 1, shrine: 1 }, chapel: true },
 };
 

@@ -230,7 +230,7 @@ export class HeroLivePanel {
     const fxKey = v.effects.map((e) => `${e.key}${e.stacks ?? ''}${leftWords(e)}`).join() || 'none';
     const fx = v.effects.length
       ? v.effects
-          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}`)}">${effectIcon(e, 16)}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
+          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}${e.good ? '' : ', an ailment'}`)}">${effectIcon(e, 16)}${e.good ? '' : `<i class="fhlDown">${iconHtml('▼')}</i>`}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
           .join('')
       : v.deploy
         ? ''
@@ -263,7 +263,7 @@ export class HeroLivePanel {
     const mv = d.moves
       .map(
         (m) =>
-          `<div class="fhlMove${m.locked ? ' locked' : ''}${m.slot === 'Ultimate' ? ' ult' : ''}${m.slot === 'Trait' ? ' trait' : ''}"><span class="fhlSlot">${m.slot}</span><b>${esc(m.name)}${m.lv ? ` <em>Lv ${m.lv}</em>` : ''}</b>` +
+          `<div class="fhlMove${m.locked ? ' locked' : ''}${m.slot === 'Ultimate' ? ' ult' : ''}${m.slot === 'Trait' ? ' fhlTrait' : ''}"><span class="fhlSlot">${m.slot}</span><b>${esc(m.name)}${m.lv ? ` <em>Lv ${m.lv}</em>` : ''}</b>` +
           `<small>${m.locked ? `<i class="fhlLock">${esc(m.locked)}</i> ` : ''}${esc(m.text)}</small></div>`,
       )
       .join('');

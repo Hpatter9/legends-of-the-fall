@@ -119,9 +119,9 @@ await group('fight', async (page) => {
   await page.waitForTimeout(3500); await shot(page, 'fight-running');
   await ev(page, () => { const g = window.__game; for (const u of g.b.units) if (u.side === 'foe') { u.alive = false; u.hp = 0; } });
   await page.waitForTimeout(6500); await shot(page, 'result');
-  await ev(page, () => { const g = window.__game; const r = g.run; r.recap = { fights: 9, cleared: 8, ms: 412000, earned: 2310, spent: 1980, crowns: 64, chests: 2, heroes: Object.fromEntries(r.roster.slice(0, 5).map((h, i) => [h.id, { dealt: 4200 - i * 600, healed: i === 3 ? 900 : 0, taken: 1800 + i * 200, kills: 9 - i, grade: 1 }])), xp: Object.fromEntries(r.roster.slice(0, 5).map((h, i) => [h.id, 120 - i * 15])), levels: Object.fromEntries(r.roster.slice(0, 3).map((h, i) => [h.id, [3 + i, 4 + i]])) }; r.cleared = false; document.getElementById('home').hidden = true; g.showRunRecap(); document.getElementById('recap').hidden = false; });
+  await ev(page, () => { const g = window.__game; const r = g.run; r.recap = { fights: 9, cleared: 8, ms: 412000, earned: 2310, spent: 1980, crowns: 64, chests: 2, heroes: Object.fromEntries(r.roster.slice(0, 5).map((h, i) => [h.id, { dealt: 4200 - i * 600, healed: i === 3 ? 900 : 0, taken: 1800 + i * 200, kills: 9 - i, grade: 1 }])), xp: Object.fromEntries(r.roster.slice(0, 5).map((h, i) => [h.id, 120 - i * 15])), levels: Object.fromEntries(r.roster.slice(0, 3).map((h, i) => [h.id, [3 + i, 4 + i]])) }; r.cleared = false; document.getElementById('home').hidden = true; g.showRunRecap(); !document.getElementById('recap') = false; });
   await shot(page, 'recap');
-  await ev(page, () => { document.getElementById('recap').hidden = true; const c = document.getElementById('autoSum'); c.querySelector('h2').textContent = 'Auto-replay done'; c.querySelector('.asumWhy').textContent = '5 of 5 runs of the Orc Warband cleared'; const rows = c.querySelector('.asumRows'); rows.replaceChildren(); for (const [l, n] of [['Crowns', 640], ['XP', 3200], ['Chests', 3], ['Gear found', 2]]) { const s = document.createElement('span'); s.textContent = l; const b = document.createElement('b'); b.textContent = String(n); rows.append(s, b); } c.hidden = false; });
+  await ev(page, () => { document.getElementById('recap')?.remove(); const g = window.__game; g.auto = { army: 'orcs', count: 5, totals: { runs: 5, crowns: 640, xp: 3200, chests: 3, gear: 2 } }; g.endAuto('done'); });
   await shot(page, 'auto-summary');
 });
 // a boss wave: its card, its bar, a change of form
@@ -179,8 +179,8 @@ await group('city', async (page) => {
   await ev(page, () => document.querySelector('.ctTag:not(.place)')?.click()); await page.waitForTimeout(700); await shot(page, 'building-card');
 });
 await group('confirm-retry', async (page) => {
-  await ev(page, () => { document.getElementById('askText').textContent = 'Recycle the Samurai for 12 gold?'; document.getElementById('ask').hidden = false; }); await shot(page, 'confirm-recycle');
-  await ev(page, () => { document.getElementById('ask').hidden = true; window.__game.overview?.(true); }); await page.waitForTimeout(1200); await shot(page, 'overview');
+  await ev(page, () => { const g = window.__game; g.recycleDropped(String(g.run.roster.at(-1).id)); }); await shot(page, 'confirm-recycle');
+  await ev(page, () => { document.getElementById('askNo')?.click(); window.__game.overview?.(true); }); await page.waitForTimeout(1200); await shot(page, 'overview');
 });
 await group('unlock', async (page) => {
   await ev(page, () => { const g = window.__game; const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { mode: { kind: 'army', army: 'orcs', tier: 0 }, stage: 15, over: false, cleared: false, gold: 500, event: undefined, tally: { ms: 150000, lost: 0, bossLost: 0 } }); document.getElementById('home').hidden = true; g.startRun(r); });

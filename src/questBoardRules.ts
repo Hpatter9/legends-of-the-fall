@@ -83,8 +83,8 @@ const APART = 0.045;
 
 /** The series whose parts are told apart by a name of their own after the colon, with no numeral ("The Winter Muster: the Frost Pack"). */
 export const SERIES: readonly string[] = [
-  'By My Word', 'The Border Survey', 'The Captive Talks', 'The Embassy', 'The Final Verdict', 'The Grand Goat Tour', 'The Last Keep Holds', 'The Long Way Round',
-  'The Second Coronation', 'The Tax Road', 'The Winter Muster',
+  'By My Word', 'The Border Survey', 'The Captive Talks', 'The Embassy', 'The Children\'s Collar', 'The Final Verdict', 'The Last Keep Holds', 'The Long Way Round',
+  'The Second Coronation', 'The Widows\' Road', 'The Winter Muster',
 ];
 
 /** A title as it stands on the board: its words, and the small heading over them if it has one. */

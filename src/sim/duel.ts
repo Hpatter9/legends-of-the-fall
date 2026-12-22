@@ -238,7 +238,6 @@ export function startDuel(run: Run, o: Pick<DuelOffer, 'id'>, heroId: number, bo
   b.timeLimit = duelMs();
   b.rng = mixSeed(b.seed, DUEL_SALT);
   b.skillRng = mixSeed(b.seed, DUEL_SALT, 1);
-  delete b.rites;
   delete b.duchess;
   return b;
 }

@@ -66,7 +66,7 @@ try {
     await page.evaluate(()=>{document.querySelector('.rcSheet').scrollTop=0;});
     const advice=page.locator('.rcTip button').first();
     await advice.click();
-    await page.waitForFunction(()=>document.getElementById('recap').hidden && !document.getElementById('home').hidden);
+    await page.waitForFunction(()=>!document.getElementById('recap') && !document.getElementById('home').hidden);
     checks.push({name:'real-result-recap-advice-navigation',passed:true});
     // Long successful-run fixture rendered by the actual recap view, with no reward settlement.
     await page.evaluate(()=>{
@@ -87,12 +87,12 @@ try {
     await shot('recap-reduced-fixture','#recap');
     await page.emulateMedia({reducedMotion:'no-preference'});
     assert.ok(await page.locator('.rcFoot button').isVisible());
-    await page.evaluate(()=>{document.getElementById('recap').hidden=true;});
+    await page.evaluate(()=>{document.getElementById('recap')?.remove();});
     await page.evaluate(()=>{
       const g=window.__game;g.auto={army:'undead',count:3,totals:{runs:3,crowns:1260,xp:18450,chests:3,gear:2}};g.endAuto('done');
     });
     await shot('replay-summary-fixture','#autoSum');
-    await page.evaluate(()=>document.getElementById('autoSum').hidden=true);
+    await page.evaluate(()=>document.getElementById('asumOk')?.click());
     assert.deepEqual(errors,[]);
     record.completed=true;
     await ctx.close();

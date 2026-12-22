@@ -279,7 +279,7 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
           if (!got) return;
           play('coin');
           close();
-          after(got.type === 'book' ? 'Mind the spine. It bites.' : got.type === 'remedy' ? 'Tastes awful. Works, though.' : 'Don’t read it all at once.');
+          after(got.type === 'book' ? 'A good book. Read it by daylight.' : got.type === 'remedy' ? 'Keep it by you. It has saved lives.' : 'Read it slowly.');
         },
       },
     });

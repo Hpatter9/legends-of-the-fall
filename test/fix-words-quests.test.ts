@@ -322,18 +322,15 @@ test("each building's line of what a level gives is its constant", () => {
 
 test("each room's line is what its rule does", () => {
   const line = (id: Parameters<typeof roomById>[0]): string => roomById(id).line;
-  // (Last Rites: the health and the wait are the rule's own; army runs only, `stageOf`)
-  assert.ok(line('lastRites').includes(`${RITES.HP * 100}% of health`) && line('lastRites').includes(`after ${RITES.DELAY_MS / 1000} s`));
-  assert.ok(/army run/.test(line('lastRites')));
+  // (Last Rites: the life not spent, once, army runs only: `raise` in `lives.ts`, `stageOf`; test/chapel-rooms.test.ts plays it)
+  assert.equal(line('lastRites'), 'Once in each army run, the first hero a life would raise costs no life.');
   // (the Vigil: the march orders are not chosen any more, PARTY-LINE 2: a march takes the Shielded Vigil, so the line tells that one)
   assert.ok(line('vigil').includes(`shield of ${RITES.SHIELD * 100}% of its health`) && !/choose/i.test(line('vigil')));
   // (the Scriptorium's share, the mentors' level)
   assert.equal(CROSS_TUNE, 0.75);
   assert.ok(/three quarters/.test(line('scriptorium')));
   assert.ok(line('mentorSeat1').includes(`level ${LEGACY.RETIRE_LEVEL}`));
-  // (Far Sight: no road is chosen on a card any more; the card after a wave still names the next foes)
-  assert.ok(!/march card/.test(line('farSight')) && /next wave/.test(line('farSight')));
-  for (const r of ROOMS) assert.ok(!/smithy|gear|heart/i.test(`${r.name} ${r.line}`), r.id);
+  for (const r of ROOMS) assert.ok(!/smithy|watchtower|gear|heart/i.test(`${r.name} ${r.line}`), r.id);
   // (the Mentors' Lodge: a seat a level)
   assert.equal(ROOMS.filter((r) => r.building === 'hall').length, ROOM_BUILDINGS.hall.costs.length);
 });
