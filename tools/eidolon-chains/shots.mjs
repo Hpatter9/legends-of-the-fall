@@ -202,7 +202,7 @@ for (const [w, h] of SIZES) {
   await page.evaluate(() => window.__game.home.openGallery()); // (HORN-QUIET: the horn's card went with the camp horn; its choice is the Pact Gallery's)
   await page.waitForTimeout(600);
   await shot(page, 'horn-card');
-  await page.evaluate(() => document.querySelector('.ehSheet .ehRow button:not(.primary)').click());
+  await page.evaluate(() => document.querySelector('#hornAsk .omBack').click());
   await page.waitForTimeout(600);
   await shot(page, 'gallery-from-horn');
   await page.evaluate(() => document.querySelector('.ecnShut').click());
@@ -222,9 +222,9 @@ for (const [w, h] of SIZES) {
   await shot(page, 'horn-fight');
   await page.evaluate(() => document.querySelector('.ehFight').click());
   await page.waitForTimeout(500);
-  if (await visible(page, '.ehSheet')) {
+  if (await visible(page, '#hornAsk')) {
     await shot(page, 'horn-confirm');
-    await page.evaluate(() => document.querySelector('.ehSheet .ehRow button.primary').click());
+    await page.evaluate(() => document.querySelector('#hornAsk .omPrimary').click());
   }
   for (const [name, at] of [['call-name', 1900], ['call-close', 2600], ['call-strike', 3300], ['call-after', 5600]]) {
     await page.waitForTimeout(at - (name === 'call-name' ? 0 : [1900, 2600, 3300][['call-close', 'call-strike', 'call-after'].indexOf(name)]));

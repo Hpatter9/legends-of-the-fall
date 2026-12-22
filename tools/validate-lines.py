@@ -40,7 +40,7 @@ for k in ['tap','nibble','bigHit','boss','wipe']:
     if not re.fullmatch(r"\s*(M+e+h+|Nom|N+o+m+)[\w\s.!?,()'\-]*",t,re.I) : bad('duchess speaks words?',repr(t))
 if len(d.get('ate',[]))!=25: bad('ate count',len(d.get('ate',[])))
 for t in d.get('ate',[]): chk(t,60,'duchess.ate')
-for k,n,lim in [('loading_tips',30,130),('foe_grumbles',40,90),('recap_win',12,90),('recap_loss',12,90),('result_win',12,90),('result_loss',12,90)]:
+for k,n,lim in [('loading_tips',30,130),('foe_threats',40,90),('recap_win',12,90),('recap_loss',12,90),('result_win',12,90),('result_loss',12,90)]:
   v=b[k]
   if len(v)!=n: bad('count',k,len(v),'want',n)
   for t in v: chk(t,lim,k)

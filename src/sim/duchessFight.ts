@@ -44,7 +44,7 @@ export const duchessDue = (seed: number, wish: DuchessWish = 'roll'): boolean =>
 /** Her small kit: a headbutt on the charge meter, an ultimate of eating something she shouldn't, and sure feet. */
 export const DUCHESS_KIT: Kit = {
   skill: { name: 'Headbutt', text: 'Butts the strongest foe beside her for x1.6: it is knocked back two tiles and dazed 1s', need: CHARGE_MAX, dealt: 6, taken: 5, perSec: 3, castMs: 500, anim: 'attack', cast: headbutt },
-  ultimate: { name: 'Nom', text: 'Eats something a foe beside her should not have lost: its shield is gone, it is dazed 2s, and she mends a quarter of her health', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 2, castMs: 700, anim: 'attack', cast: nom },
+  ultimate: { name: 'Nom', text: 'Tears the shield from a foe beside her, it is dazed 2s, and she mends a quarter of her health', need: CHARGE_MAX, dealt: 4, taken: 4, perSec: 2, castMs: 700, anim: 'attack', cast: nom },
   passive: { name: 'Sure-footed', text: 'Climbs at no extra cost and cannot be knocked back', sure: true, steady: true },
 };
 

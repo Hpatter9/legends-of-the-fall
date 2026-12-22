@@ -77,6 +77,37 @@ What made me wait, tap twice or wonder. The director asked for the first four to
    being set there.
 9. Achievement toasts cover the relic seal and the top of the board, one after another, at the start of the second deploy.
 
+**Built since, on the director's word** (`src/betweenRules.ts`, `test/between.test.ts`, `node tools/fix-runs/asks.mjs`):
+4 (the hold 1.0 s after a won wave, the march 1.6 times as quick, the card 0.7 s after the party arrives; the fight's speed multiplies none of
+it); 5 (a line with a tick, not a button, when the suggested tier is picked); 6 ("1 hero waits on the bench" on Fight!, whose first tap draws the
+eye to the bench and whose second fights; never with the board full); 7 (the bench and the board take no finger from a boss's deploy until its
+scene begins); 8 (the king is seen through over any free tile while a hero is held, chosen or waiting on the bench); 9 (toasts wait for the
+deploy's end). Item 3 gives way to FIRST-WIN's rule: a newcomer is pointed where the camp points.
+
+The wait between waves, before and after: 10.6 s to 6.2 s on average with no tap (`between.mjs`: 1.0 held, 4.4 of march, 0.7 of card).
+`tools/march-stutter/measure.mjs` at 360x780, the processor held to a quarter, three hand-overs each, the machine otherwise idle:
+
+| | old pace | new pace |
+| --- | --- | --- |
+| Arrival to four seconds into the deploy: script past a frame's budget, in all | 848 ms | 797 ms |
+| The same: frames over 50 ms, the worst | 4, 218 ms | 3, 232 ms |
+| The march: mean script a frame, by hand-over | 31, 27, 27 ms | 37, 32, 34 ms |
+| The march: script past budget, by hand-over | 1,038, 772, 547 ms | 895, 695, 584 ms |
+| The next board ready as the deploy opened | all three | all three |
+
+The same work is done over fewer frames, so a frame of the march carries about a fifth more; the long frames are neither more nor longer. (This
+machine draws without a graphics card, so the script's own time is what can be compared, not the frame rate.)
+
+The bench's wait for a boss's scene on the real clock: 0.1 s with the pictures already in, 1.6 s for a boss met for the first time.
+
+### Prepare Battle under Back (the War Room, 360 wide)
+
+*Found by the director's report of `loss-undead-t3` stopping at "no March button on the War Council".* A player could meet it. An army Overmatched for
+the party has a red warning on its page, and with Auto open beside Prepare Battle the page was taller than the phone: at 360x780 Prepare Battle lay
+half under Back (a tap on its middle did nothing) and the Auto counts wholly; at 393 with Auto on, the counts lost up to 34 px. 73 of 90 pages for a
+weak party at 360, 19 at 393. *The fix:* with the warning up, the army's picture and lore step aside (`asTight`). `node tools/fix-runs/war-room.mjs`
+opens every army on every tier with Auto off and on, for three parties, and fails on a button not whole.
+
 ### The bugs
 
 **1. The Daily threw away an army run in progress, without a word.**

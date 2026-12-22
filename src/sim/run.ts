@@ -4,7 +4,7 @@ import { mythicFits } from './mythicRules';
 // merge button), never on their own; grade 4 is the top. At most five fight, the rest wait on the bench. Stage n meets a band of foes made tougher by n, and every fifth stage a boss (its own band, led by the boss). A win pays gold; a lost
 // fight ends the run. Pure rules: no Pixi, no DOM; the summon draws from a side stream of the run's seed.
 
-import { guardedSave } from './saveGuard';
+import { guardedSave, KEEP_KEY, saveAfter } from './saveGuard';
 import { FALL_GOLD_FALLS, HEART_LIVES, LIVES } from './lives';
 import { roomOpen } from './rooms';
 import { heartsLost, marchFx, readOrders, shopShut, skipsWave, type Orders } from './march';
@@ -753,8 +753,15 @@ export const RUN_KEY = KEY;
 /** A quest battle, the Warchief's Muster and the Long Road each keep their own save, so it survives the armies' runs and a reload (`saveSlot`). */
 export const SLOT_KEYS = { quest: 'legends.questRun', muster: 'legends.muster', road: 'legends.road' } as const;
 export type SlotKind = keyof typeof SLOT_KEYS;
-/** Save a run where it belongs: a mode with a slot of its own in it, any other in the ordinary one. */
-export const saveSlot = (run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean => ((run.relicBook = RELIC_BOOK), guardedSave(store, run.mode?.kind === 'quest' || run.mode?.kind === 'muster' || run.mode?.kind === 'road' ? SLOT_KEYS[run.mode.kind] : KEY, JSON.stringify(run)));
+/** Save a run where it belongs: a mode with a slot of its own in it, any other in the ordinary one. FIX-SAVES 3: a finished run never goes in
+ *  ahead of a keep the storage refused, which holds its pay (`saveAfter`). */
+export function saveSlot(run: Run, store: Pick<Storage, 'setItem'> = localStorage): boolean {
+  run.relicBook = RELIC_BOOK;
+  const kind = run.mode?.kind;
+  const key = kind === 'quest' || kind === 'muster' || kind === 'road' ? SLOT_KEYS[kind] : KEY;
+  const text = JSON.stringify(run);
+  return run.over || run.cleared ? saveAfter(store, key, text, KEEP_KEY) : guardedSave(store, key, text);
+}
 /** FIX-SAVES: a run whose gold is not a number (a bad sum is written as `null`) is still that run, with no gold: it is not taken for a
  *  damaged run and dropped. */
 export function mendRun<T>(r: T): T {

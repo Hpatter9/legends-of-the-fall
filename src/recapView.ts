@@ -72,7 +72,7 @@ export function showRecap(recap: RunRecap, head: RecapHead, onClose: () => void,
     close();
     go?.();
   };
-  const menu = ornateMenu({ id: 'recap', eyebrow: 'After-action report', title: head.title, sub: head.line, onClose: goOn });
+  const menu = ornateMenu({ id: 'recap', eyebrow: 'The chronicle', title: head.title, sub: head.line, onClose: goOn });
   const sheet = menu.body;
   sheet.classList.add('rcSheet');
   menu.foot.classList.add('rcFoot');
@@ -194,7 +194,7 @@ export function recapDetail(recap: RunRecap, opts: DetailOpts): HTMLElement[] {
   const work = (k: string) => recap.heroes[k].dealt + recap.heroes[k].healed + recap.heroes[k].taken / 2;
   kinds.sort((a, b) => work(b) - work(a));
   if (kinds.length) {
-    out.push(el('h3', '', 'Company performance'));
+    out.push(el('h3', '', 'What each hero did'));
     const list = el('div', 'rcHeroes');
     const top = (key: 'dealt' | 'healed' | 'kills') => Math.max(1, ...kinds.map((k) => recap.heroes[k][key]));
     kinds.forEach((k, i) => {

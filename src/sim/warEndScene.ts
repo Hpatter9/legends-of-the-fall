@@ -42,7 +42,7 @@ export function warEndScene(end?: WarEnd, look: Area = 'warcamp'): Scene {
       {
         cam: close(['a', 'chief'], 1.2),
         acts: [{ who: 'a', enter: 290, from: 180 }, { who: 'b', enter: 245, from: 140 }, { who: 'c', enter: 200, from: 100 }],
-        lines: [say('chief', 'THE COUNCIL WILL RISE AGAIN!', 'shout'), say('a', 'The Council is a pile of chairs on fire, {chief}.')],
+        lines: [say('chief', 'THE COUNCIL WILL RISE AGAIN!', 'shout'), say('a', 'The Council is ash, {chief}. You are the last of it.')],
       },
       {
         cam: close('chief', 2),
@@ -56,13 +56,13 @@ export function warEndScene(end?: WarEnd, look: Area = 'warcamp'): Scene {
         cam: close(['a', 'b', 'c', 'duchess'], 1.4),
         ...shoot('two', undefined, 'still'),
         acts: [{ who: 'duchess', enter: 155, from: 60, line: 3 }],
-        lines: [say('b', 'Is that it, then? The whole War?'), say('c', 'Every hold. Every captain. Every last chair.'), say('a', 'I was fond of the chairs.'), say('duchess', 'Mehh.')],
+        lines: [say('b', 'Is it over? All of it?'), say('c', 'Every hold. Every captain. There is no one left to ride against.'), say('a', 'Then listen. I had forgotten how quiet it could be.'), say('duchess', 'Mehh.')],
       },
       {
         cam: wide(300, 205),
         ...shoot('high', undefined, 'pullOut', 'dissolve'),
         fx: ['fadeOut'],
-        lines: [tell('The war drums fell silent. The king, who had only watched, called it a famous victory.')],
+        lines: [tell('The war drums fell silent. At the keep they opened the gate, and left it open all night.')],
         hold: 1,
       },
     ],

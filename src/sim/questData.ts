@@ -52,7 +52,7 @@ export const GIVERS: Record<GiverId, Giver> = {
   // (the ruler's name and face are the player's chosen ruler's, put in by the page)
   ruler: { id: 'ruler', name: 'The Crown', title: 'A Royal charge', slot: 'royal' },
   spoils: { id: 'spoils', name: 'Spoils of war', title: 'Found on a fallen boss', slot: 'spoils' },
-  duchess: { id: 'duchess', name: 'Duchess', title: 'A goat of consequence', slot: 'duchess' },
+  duchess: { id: 'duchess', name: 'Duchess', title: "The keep's own goat", slot: 'duchess' },
   // (SECRET-HEROES: the tellers of the three hero quests, by the tavern's fire)
   shepherd: { id: 'shepherd', name: 'Old Maud', title: 'A shepherd from the high fold', slot: 'tale' },
   gaoler: { id: 'gaoler', name: 'Brannock', title: "Turnkey of the keep's cells", slot: 'tale' },
@@ -260,7 +260,7 @@ export interface Reward {
 }
 
 /** A quest's mood, for the writers' spread (not shown). */
-export type Mood = 'funny' | 'eerie' | 'sad' | 'heroic' | 'petty' | 'mysterious' | 'warm';
+export type Mood = 'funny' | 'eerie' | 'sad' | 'heroic' | 'petty' | 'mysterious' | 'warm' | 'grim' | 'solemn';
 
 export interface QuestDef {
   id: string;
