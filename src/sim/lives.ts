@@ -147,5 +147,27 @@ export function outOfTime(b: Battle, allowance: number, out: BattleEvent[]): boo
   l.falls++;
   b.timeLimit = b.t + allowance;
   out.push({ kind: 'life', to: [], left: l.left, why: 'time' });
+  fadeMirages(b, out);
   return true;
+}
+
+/**
+ * FIX-LATE-GAME (docs/notes/fix-late-game-play.md): the clock has run out and lives have bought more time: every decoy still standing
+ * fades, as a summon whose time is up does. A decoy has no timer of its own, and a Fox Spirit's are raised on the heroes' side (its Mirror
+ * Image is the Illusionist's): a late party's healer keeps them standing for ever, and they can ring the last foe so that no hero of the
+ * blade can get at it. The fight then stood still for all ten lives' worth of time, ten minutes, and was lost. A fight that ends inside
+ * its clock is as it was. Returns how many faded.
+ */
+export function fadeMirages(b: Battle, out: BattleEvent[]): number {
+  let n = 0;
+  for (const u of b.units) {
+    if (!u.alive || u.def !== 'decoy') continue;
+    u.alive = false;
+    u.diedAt = b.t;
+    u.step = undefined;
+    u.swing = undefined;
+    out.push({ kind: 'fade', to: u.id });
+    n++;
+  }
+  return n;
 }
