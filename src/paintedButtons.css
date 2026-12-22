@@ -490,6 +490,8 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 .wtPage .asStarCol:nth-last-child(-n+2) .asChest .chestPic { max-width: 26px; }
 .wtPage .asStarCol:nth-last-child(2) .asChest { left: auto; right: 50%; transform: translateX(35%); }
 .wtPage .asGo .asFight { font-size: 16px; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.wtPage .asGo .asFightTwo { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; }
+.wtPage .asGo .asFightTwo small { font-size: 13px; opacity: 0.9; }
 .wtPage .asCounts button { min-width: 44px; min-height: 44px; }
 #armyPage .asCounts button:not(.on) { border: 1px solid #9b8050; border-image: none; border-radius: 6px; background: #1b2e23; color: #f1e2be; padding: 0; }
 #armyPage .asCounts button { font-size: 15px; }

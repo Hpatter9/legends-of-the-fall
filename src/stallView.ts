@@ -28,6 +28,7 @@ import { REMEDY_ICON } from './gearUiArt';
 import { menuFoot, menuNote, ornateMenu } from './ornateMenu';
 import { AmbientLayer } from './render/ambientLayer';
 import { SCENE_LIFE } from './render/ambientScenes';
+import { chipNumber } from './topbarRules';
 import { relicIcon } from './relicLook';
 import { revealRelics } from './reliquaryView';
 import { featureOpen } from './sim/castleGates';
@@ -114,7 +115,9 @@ export function openStall(m: Meta, onChange: () => void, first: AnyTab = 'books'
     title.append(el('small', '', next !== undefined ? `Standing ${standing} · spend ${next} for ${standing + 1}` : `Standing ${standing} · ${STANDINGS[standing - 1].name}`));
     const seal = img(shopArt(`standing-${standing}`), 'hsSeal', `Standing ${standing}: ${STANDINGS[standing - 1].name}`);
     const purse = el('span', 'hsPurse');
-    purse.append(icon(ICONS.crowns, ''), String(m.crowns));
+    // (FIX-LATE-GAME: short from 100,000 up, as the camp's top bar: a rich purse ran into her name)
+    purse.append(icon(ICONS.crowns, ''), chipNumber(m.crowns));
+    purse.title = `${m.crowns.toLocaleString('en-GB')} crowns`;
     head.append(back, title, seal, purse);
     // (the close-up: her shelf, the better one from standing 2; Hester leaning in; her line)
     const trader: Trader | null = tab === 'caravan' ? tab : null;
