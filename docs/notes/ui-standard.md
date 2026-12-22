@@ -62,7 +62,11 @@ menuFoot(menu, { back: { word: 'close' }, primary: { label: 'Set orders', onClic
   battle cards' material); the Satchel (`openPack` in `events.ts`, `#satchel`: "Satchel" is the title, "Boons, runes and
   remedies" the line under it, the rune tray and the remedies as they were); the fight's skill and ultimate sheet (`openInfo` in `fightHud.ts`, `#skillSheet`:
   set just above the hero rows, the move's icon beside its name, the tabs changing the move in place, "Fight paused · tap outside to
-  resume" beside Close in the foot; the fight is held and resumed as before).
+  resume" beside Close in the foot; the fight is held and resumed as before); and the road's event cards (`raise` and
+  `drawEvent` in `events.ts`: the veil keeps the page id `events`, which the page reads to hold the fight and the notices; the painting,
+  the words, the purse and the options are drawn in place after each choice; a way out is a choice of the card's own, "Leave" or
+  "Continue", so there is no Close, and a card still waiting for its answer comes straight back if Escape or the phone's Back sends
+  it away). `docs/notes/fix-ui-menus.md` has the pictures' names and what each move kept.
 
 ## Not on it yet (the list in the test)
 

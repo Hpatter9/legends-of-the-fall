@@ -1342,59 +1342,7 @@ body #spellbook h2 {
   box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
-/* --------------------------------------------------------------------------
-   19. ENCOUNTER & ROAD EVENT CARDS (#events, .evcard)
-   -------------------------------------------------------------------------- */
-#events .evcard {
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(62, 72, 53, 0.3) 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  box-shadow: var(--ornate-shadow);
-  padding: 18px 16px;
-}
-
-#events .evcard h2 {
-  font-family: var(--display);
-  font-size: 24px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(219, 193, 139, 0.3);
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-#events .evcard p {
-  color: #ede5d3;
-  line-height: 1.45;
-  font-size: 14px;
-}
-
-#events .evcard .opt {
-  border: 1px solid #75664a;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #2c3024 0%, #1b1e16 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 6px rgba(0, 0, 0, 0.4);
-  color: #f1ead9;
-  padding: 10px 12px;
-  margin-top: 6px;
-}
-
-#events .evcard .opt:active:not(:disabled) {
-  background: #171a13;
-  transform: translateY(1px);
-}
-
-#events .evcard .opt b {
-  font-family: var(--display);
-  font-size: 15px;
-  color: var(--ornate-brass);
-  letter-spacing: 0.03em;
-}
-
-#events .evcard .opt.curse {
-  border-color: #b86252;
-}
+/* (19. the encounter and road event cards are standard menus now, section 24; their contents are in battleReports.css) */
 
 /* --------------------------------------------------------------------------
    20. BOSS BANNERS & OVERLAYS (#bossCard, #bossBar, #phaseBanner, #twistBanner)

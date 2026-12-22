@@ -522,10 +522,9 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 /* FIX-UI: the deploy screen and the camp's cards.
    The Auto merge and Satchel buttons lay over the synergy line's words: their row no longer shrinks under them.
    At 360 "Hire ·" broke in two and its price ran into the plate's edge: Hire takes a little more of the row.
-   The passing cart's eight options were squashed, their words over one another: an option keeps its height on every card. */
+   (The passing cart's eight options were squashed: an option keeps its height on every card, battleReports.css.) */
 body[data-phase='deploy'] #runeRow { flex: none; }
 body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.35; }
-#events .evcard .opt { flex-shrink: 0; min-height: 44px; }
 /* (the War Council at 360: "CHOOSE YOUR WARBAND" on one line) */
 #party.pl header small { white-space: nowrap; letter-spacing: 0.12em; }
 

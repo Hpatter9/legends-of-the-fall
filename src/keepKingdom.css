@@ -36,11 +36,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 #top #status { grid-area: status; min-width: 0; padding-right: 135px; font: 13px/1.3 var(--body); }
 #panel { background: var(--panel-bg); border-image: none; border-top: 1px solid var(--kk-rim); box-shadow: 0 -6px 20px #0005; }
 #version { color: #d1c4a6; font: 11px var(--body); text-shadow: 0 1px 3px #000; }
-.hmPanel, .hsheet, .evcard, #tip, .hmNote, .toast {
+.hmPanel, .hsheet, #tip, .hmNote, .toast {
   border-image: none; border: 1px solid var(--kk-rim); border-radius: 7px;
   background: var(--panel-bg); color: var(--kk-text); box-shadow: var(--frame); outline: none;
 }
-.hsheet, .evcard { padding: 12px; }
+.hsheet { padding: 12px; }
 .hmCard, .hmLink, .hmBuild, .setting, .hcard, .hrow, .brow, .ptSlot, .card {
   border-image: none; border: 1px solid #696048; border-radius: 5px; background: linear-gradient(#303329f5, #20241cf5); color: var(--kk-text);
 }
@@ -117,7 +117,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
   #buttons button:not(#fight) { padding-left: 3px; padding-right: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hsheet, .evcard, .hmBanner, button, .hmTab { animation: none; transition: none; }
+  .hsheet, .hmBanner, button, .hmTab { animation: none; transition: none; }
 }
 
 /* The company cards: brass surrounds, cloth tabs and the game's own pixel fighters. */

@@ -93,7 +93,6 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.uiSheet:not([hidden])', kind: 'overlay', act: ['.fsClose'], file: 'unitInfo.ts' },
   { sel: 'dialog.heroArtViewer[open]', kind: 'overlay', act: ['.heroArtClose'], file: 'heroArtwork.ts' },
   { sel: '.twOverlay:not([hidden])', kind: 'overlay', act: ['.twCloseBtn'], file: 'trophyWall.ts' },
-  { sel: '#events:not([hidden])', kind: 'overlay', file: 'events.ts' },
 ];
 
 /** The words of a button that is a way out, when a layer names no control of its own: tried in this order. */
