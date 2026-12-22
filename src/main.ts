@@ -167,7 +167,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -842,9 +842,11 @@ class Game {
         // (FIX-RUNS: the daily shares the armies' save slot: with a run going its Fight! asks first, as the army page's does)
         const going = loadRun();
         const leave = going && !going.over ? campRunLabel(going) : null;
-        showDailyStart(this.meta, todayKey(), (auto) => {
-          this.startRun(startDaily(this.meta, todayKey()));
-          if (auto) this.beginAuto({ daily: todayKey() }, auto);
+        // (FIX-LATE-GAME: the day the card showed is the day that starts, though midnight pass while it is read: its boss, its heroes, its record)
+        const date = todayKey();
+        showDailyStart(this.meta, date, (auto) => {
+          this.startRun(startDaily(this.meta, date));
+          if (auto) this.beginAuto({ daily: date }, auto);
         }, () => this.home.open(), leave);
       },
       onScene: () => this.syncScene(),
@@ -1564,7 +1566,11 @@ class Game {
   private offerBoonsWhenClear(): void {
     const go = (): void => {
       if (!this.run.boons?.length) return;
-      if (!$('result').hidden || this.cardUp()) return void setTimeout(go, 300);
+      // (FIX-RUNS: only ever over a deploy: a fight begun while another card was still up used to get the pick in its middle; the offer
+      // stays on the run and the next deploy looks for it again, `boonPickNow`)
+      const now = boonPickNow({ phase: this.b.phase, campUp: this.homeUp || !$('home').hidden, resultUp: !$('result').hidden, cardUp: this.cardUp() });
+      if (now === 'later') return;
+      if (now === 'wait') return void setTimeout(go, 300);
       const buffWas = JSON.stringify(this.run.buff ?? null);
       openBoonPick(this.run, this.meta, (took) => {
         saveRun(this.run);
@@ -2072,6 +2078,9 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    // (FIX-FINGERS: a fight that ended with a spell half aimed left the aim's slow pace (or, with Pause while aiming, its stop) behind:
+    // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
+    this.aimPace = 1;
     coach.event('fight');
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
