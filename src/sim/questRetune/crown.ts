@@ -122,15 +122,12 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     length: 'short',
     goal: { kind: 'bossDown', n: 3, boss: ['orcWarlord'] },
     text: 'Beat the Orc Warlord 3 times',
-    offer: ['Mehh. (Her hat has been eaten. By her.)', 'MEHH. (The Orc Warlord has a helmet. It has horns. She has seen it. She needs three, one for each of her moods. She will not discuss alternatives.)'],
-    done: ['MEHH! (The helmets. They are too big. She is wearing all three, one on top of the other. She has never been happier.)', 'Meh-heh. (She has left you something she did not eat. It is a sign of great favour.)'],
   },
   duchessSecondHat: {
     stars: 3,
     length: 'chain',
     goal: { kind: 'bossDown', n: 2, boss: ['oniKing'], flawless: true },
     text: 'Beat the Oni King twice, no hero falling',
-    offer: ['Mehh. (She has eaten the helmet. Most of it. The horns remain.)', 'Mehh! (She has heard of a king with better horns, red ones, in the Night Parade. She wants a matched pair, and she wants everyone back in one piece afterwards, as she is not fond of an empty trough.)'],
   },
   duchessMenu: {
     stars: 2,
@@ -138,13 +135,11 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'clearDaily', n: 1 },
     streak: 4,
     text: 'Clear the daily challenge 4 days running',
-    offer: ['Meh. (She has eaten the tavern\'s menu. Again. Gwen is not speaking to her.)', 'Mehh. (The daily road brings in the pedlars, and the pedlars bring new menus. Four days of them without a miss, and Gwen might forgive her. Might.)'],
   },
   duchessFriend: {
     stars: 2,
     length: 'long',
     goal: { kind: 'spells', n: 15, spells: ['wolves'] },
     text: 'The king casts Call the Wolves 15 times',
-    offer: ['Meh. (She is lonely. The dog by the hearth will not play. The dog has standards.)', 'Mehh? (She has seen the king call wolves. Wolves are basically dogs with ambition. She would like to meet a whole pack, and then meet them again.)'],
   },
 };

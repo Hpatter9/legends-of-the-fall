@@ -10,7 +10,7 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
   {
     id: 'unpaidCrew',
     title: 'The Unpaid Crew',
-    blurb: 'Tiago and Harrow walk a very drunk bosun through the drowned crew he still owes wages to.',
+    blurb: 'Tiago and Harrow walk an old bosun out to the drowned crew he has come to pay.',
     land: 'swamp',
     like: { army: 'beasts', wave: 12 },
     ease: 0.66,
@@ -21,24 +21,24 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
       { foes: ['skeleton', 'boneVolley', 'spearman', 'boneVolley'] },
       { foes: ['boneCaptain', 'skeleton', 'spearman', 'boneVolley'], boss: 'final' },
     ],
-    boss: { name: 'The Paymaster', title: 'Collector of Wages Long Overdue' },
+    boss: { name: 'The Paymaster', title: 'Speaker for the Drowned' },
     before: () =>
       story('unpaidCrew', 'The Unpaid Crew', 'swamp', { tiago: hero('buccaneer', 236), harrow: hero('dreadPirate', 200), bosun: { role: 'unit:guestBosun', x: 270, facing: 'right', name: 'The Bosun' }, pay: foe('boneCaptain', 420, 1.3, { name: 'The Paymaster', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), weather: 'rain', caption: 'A mooring in the reeds', lines: [tell('The drowned crew has found the one man who signed for their wages. He is asleep on a barrel.')] },
-        { cam: close('harrow'), ...shoot('close', 'harrow', 'pushIn'), weather: 'rain', lines: [say('harrow', 'He signed for *all* of it. In a hand I can only describe as wet.')] },
-        { cam: close(['tiago', 'bosun']), ...shoot('two', undefined, 'still'), weather: 'rain', lines: [say('tiago', 'Walk him to the far end of the reeds and nobody gets a refund. Do not let him fall in.')] },
-        { cam: wide(420, 205), ...shoot('low', 'pay', 'pushIn', 'smash'), weather: 'rain', acts: [{ who: 'pay', enter: 420, from: 'right' }], cue: 'slam', title: card('The Paymaster', 'Collector of Wages Long Overdue'), lines: [say('pay', 'Eleven years. With interest. *Where is he?*', 'shout')] },
+        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), weather: 'rain', caption: 'A mooring in the reeds', lines: [tell('A mooring in the reeds. The bosun has brought the purse. The crew has brought its swords.')] },
+        { cam: close('harrow'), ...shoot('close', 'harrow', 'pushIn'), weather: 'rain', lines: [say('harrow', 'I led them out there. He only signed the paper. Let them come to me first.')] },
+        { cam: close(['tiago', 'bosun']), ...shoot('two', undefined, 'still'), weather: 'rain', lines: [say('tiago', 'They will not listen until they are tired. Get him to the end of the reeds, alive.')] },
+        { cam: wide(420, 205), ...shoot('low', 'pay', 'pushIn', 'smash'), weather: 'rain', acts: [{ who: 'pay', enter: 420, from: 'right' }], cue: 'slam', title: card('The Paymaster', 'Speaker for the Drowned'), lines: [say('pay', 'Eleven years. We kept count. *Where is he?*', 'shout')] },
       ]),
     after: () =>
       story('unpaidCrewAfter', 'The Unpaid Crew', 'swamp', { tiago: hero('buccaneer', 250), harrow: hero('dreadPirate', 216), bosun: { role: 'unit:guestBosun', x: 280, facing: 'left', name: 'The Bosun' } }, [
-        { cam: close('tiago'), ...shoot('close', 'tiago', 'pushIn'), lines: [say('tiago', 'He slept through all of it. I think he is the only one of us who is happy.')] },
-        { cam: wide(280, 205), ...shoot('wide', undefined, 'pullOut', 'dissolve'), hold: 1.3, lines: [tell('The crew sails off into the fog, paid in a very large and very damp IOU.')] },
+        { cam: close('tiago'), ...shoot('close', 'tiago', 'pushIn'), lines: [say('tiago', 'He is calling the names. Listen. He knows them all.')] },
+        { cam: wide(280, 205), ...shoot('wide', undefined, 'pullOut', 'dissolve'), hold: 1.3, lines: [tell('One by one they take their coin and lie down in the reeds, and the fog closes over them.')] },
       ]),
   },
   {
     id: 'finalVerdict',
     title: 'The Final Verdict',
-    blurb: 'Edmund stands trial before the old court of his own kingdom, and his banner must not fall.',
+    blurb: 'Edmund stands trial before the dead court of his own kingdom, and his banner must not fall.',
     land: 'ruins',
     like: { army: 'yokai', wave: 12 },
     ease: 0.6,
@@ -53,21 +53,21 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Last Magistrate', title: 'Judge of a Kingdom That Is Gone' },
     before: () =>
       story('finalVerdict', 'The Final Verdict', 'ruins', { edmund: hero('tyrant', 230), judge: foe('lichKing', 430, 1.3, { name: 'The Last Magistrate', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'The court of a kingdom that is gone', lines: [tell('Edmund has planted his banner in the ruined hall. The hall, to its credit, has gone quiet.')] },
-        { cam: close('edmund'), ...shoot('close', 'edmund', 'pushIn'), fx: ['darken'], lines: [say('edmund', 'Four trials. Four verdicts. I passed every one. I merely wish to be seen to pass the fifth.')] },
-        { cam: wide(430, 205), ...shoot('low', 'judge', 'pushIn', 'smash'), acts: [{ who: 'judge', enter: 430, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Last Magistrate', 'Judge of a Kingdom That Is Gone'), lines: [say('judge', 'The banner falls, the verdict is *guilty*. Those are the rules. I wrote them.', 'shout')] },
-        { cam: close('edmund'), ...shoot('close', 'edmund', 'snapZoom'), fx: ['darken'], lines: [say('edmund', 'Then it will not fall. Obviously.')] },
+        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'The court of a kingdom that is gone', lines: [tell('Edmund has planted his banner in the ruined hall. Row upon row, the dead have come to hear him.')] },
+        { cam: close('edmund'), ...shoot('close', 'edmund', 'pushIn'), fx: ['darken'], lines: [say('edmund', 'I have answered for what I did to each of you. I am here to answer for why.')] },
+        { cam: wide(430, 205), ...shoot('low', 'judge', 'pushIn', 'smash'), acts: [{ who: 'judge', enter: 430, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Last Magistrate', 'Judge of a Kingdom That Is Gone'), lines: [say('judge', 'If the banner falls, you are ours, *Majesty*. That was your law. You wrote it.', 'shout')] },
+        { cam: close('edmund'), ...shoot('close', 'edmund', 'snapZoom'), fx: ['darken'], lines: [say('edmund', 'I did. I will be held to it.')] },
       ]),
     after: () =>
       story('finalVerdictAfter', 'The Final Verdict', 'ruins', { edmund: hero('tyrant', 250) }, [
-        { cam: close('edmund'), ...shoot('close', 'edmund', 'pushIn'), lines: [say('edmund', 'Not guilty. I shall have it written down, and I shall have it written *large*.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), rays: true, hold: 1.3, lines: [tell('The banner still stands. For once, he lets somebody else say he was right.')] },
+        { cam: close('edmund'), ...shoot('close', 'edmund', 'pushIn'), lines: [say('edmund', 'Guilty, on every charge. And free to mend it. I did not know that a court could do both.')] },
+        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), rays: true, hold: 1.3, lines: [tell('The dead file out of the hall. The banner is still standing, and the old man is on his knees.')] },
       ]),
   },
   {
     id: 'hayInspection',
-    title: 'Hay Inspection',
-    blurb: 'Minh walks Duchess down the long barn while three waves of orcs try to inspect the hay for themselves.',
+    title: 'The Long Barn',
+    blurb: 'Minh stands with Duchess in the door of the long barn while three waves of orcs come to burn the winter hay.',
     land: 'plains',
     like: { army: 'orcs', wave: 9 },
     ease: 1.15,
@@ -79,22 +79,22 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
       { foes: ['orcBrute', 'orcGrunt', 'orcArcher', 'orcBrute'] },
     ],
     before: () =>
-      story('hayInspection', 'Hay Inspection', 'plains', { minh: hero('peasant', 236), duchess: { role: 'duchess', x: 280, facing: 'right' }, orc: foe('orcBrute', 430, 1.2, { hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The long barn', lines: [tell('Duchess is inspecting the hay. It is a very long barn and she is very thorough.')] },
-        { cam: close('duchess', 2), ...shoot('low', 'duchess', 'pushIn'), lines: [say('duchess', 'Mehh. (Third bale from the left: acceptable. The rest will be tasted.)')] },
-        { cam: close('minh'), ...shoot('close', 'minh', 'pushIn'), lines: [say('minh', 'She is not to be hurt, she is not to be hurried, and she is not to be *stopped*. Right. Pitchfork.')] },
-        { cam: wide(430, 205), ...shoot('wide', 'orc', 'still', 'smash'), acts: [{ who: 'orc', enter: 430, from: 'right' }], cue: 'steps', lines: [tell('Some orcs have heard there is very good hay in the barn. They are mistaken about whose it is.')] },
+      story('hayInspection', 'The Long Barn', 'plains', { minh: hero('peasant', 236), duchess: { role: 'duchess', x: 280, facing: 'right' }, orc: foe('orcBrute', 430, 1.2, { hidden: true }) }, [
+        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The long barn', lines: [tell('The winter hay is stacked to the rafters. Behind it, the kids are crying for their mothers.')] },
+        { cam: close('duchess', 2), ...shoot('low', 'duchess', 'pushIn'), lines: [say('duchess', 'Mehh.')] },
+        { cam: close('minh'), ...shoot('close', 'minh', 'pushIn'), lines: [say('minh', "She won't leave them. So I'm not leaving her. We grew that hay. They can't have it.")] },
+        { cam: wide(430, 205), ...shoot('wide', 'orc', 'still', 'smash'), acts: [{ who: 'orc', enter: 430, from: 'right' }], cue: 'steps', lines: [tell('Torches cross the river. The orcs have come to see that nothing here lives until spring.')] },
       ]),
     after: () =>
-      story('hayInspectionAfter', 'Hay Inspection', 'plains', { minh: hero('peasant', 250), duchess: { role: 'duchess', x: 292, facing: 'left' } }, [
-        { cam: close('duchess', 2), ...shoot('medium', 'duchess'), lines: [say('duchess', 'Mehh. (Passed. Barely. She has eaten the certificate.)')] },
-        { cam: close('minh'), ...shoot('close', 'minh', 'pushIn'), lines: [say('minh', 'Mum said farm work builds character. She did not say it builds *goats*.')] },
+      story('hayInspectionAfter', 'The Long Barn', 'plains', { minh: hero('peasant', 250), duchess: { role: 'duchess', x: 292, facing: 'left' } }, [
+        { cam: close('duchess', 2), ...shoot('medium', 'duchess'), lines: [say('duchess', 'Mehh.')] },
+        { cam: close('minh'), ...shoot('close', 'minh', 'pushIn'), lines: [say('minh', "It's all right, girl. It's over. Let me see that burn.")] },
       ]),
   },
   {
     id: 'goatNotForSale',
-    title: 'The Goat Is Not for Sale',
-    blurb: 'Duchess has joined the satyrs for snacks. Fell the rest of them, and hand her back unharmed.',
+    title: "The Piper's Orchard",
+    blurb: "The satyrs' pipes have drawn Duchess away and given her a satyr's shape. Fell the pipers, and spare her.",
     land: 'autumn',
     like: { army: 'wildwood', wave: 12 },
     ease: 3.4,
@@ -105,24 +105,24 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
       { foes: ['groveSatyr2', 'satyr1', 'satyr2', 'groveSatyr1'] },
       { foes: ['satyr3', 'forestBoss1', 'satyr1', 'satyr2'], boss: 'final' },
     ],
-    boss: { name: 'The Snack Baron', title: 'Satyr of the Sweet Orchard' },
+    boss: { name: 'The Piper', title: 'Master of the Sweet Orchard' },
     before: (c) =>
-      story('goatNotForSale', 'The Goat Is Not for Sale', 'autumn', { a: hero(c[0] ?? 'knight', 236), b: hero(c[1] ?? 'archer', 198), duchess: { role: 'duchess', x: 400, facing: 'left' }, baron: foe('forestBoss1', 430, 1.3, { name: 'The Snack Baron', hidden: true }) }, [
-        { cam: wide(310, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The sweet orchard', lines: [tell('Duchess is in the orchard, among the satyrs, wearing a garland. She appears to have been hired.')] },
-        { cam: close('duchess', 2), ...shoot('low', 'duchess', 'pushIn'), lines: [say('duchess', 'Mehh. (They have apples. They have *better* apples. This is a career move.)')] },
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'The Baron says she is a free agent. She is the *court* goat. Fell the satyrs, mind her hooves.')] },
-        { cam: wide(430, 205), ...shoot('low', 'baron', 'pushIn', 'smash'), acts: [{ who: 'baron', enter: 430, from: 'right' }], cue: 'boom', title: card('The Snack Baron', 'Satyr of the Sweet Orchard'), lines: [say('baron', 'Name your price for the goat. I shall *double* it in apples.', 'shout')] },
+      story('goatNotForSale', "The Piper's Orchard", 'autumn', { a: hero(c[0] ?? 'knight', 236), b: hero(c[1] ?? 'archer', 198), duchess: { role: 'duchess', x: 400, facing: 'left' }, baron: foe('forestBoss1', 430, 1.3, { name: 'The Piper', hidden: true }) }, [
+        { cam: wide(310, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The sweet orchard', lines: [tell('Satyrs dance under the apple trees. One of them wears a bell that every child in the keep knows.')] },
+        { cam: close('duchess', 2), ...shoot('low', 'duchess', 'pushIn'), lines: [say('duchess', 'Mehh.')] },
+        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'That is Duchess under the glamour. Watch for the bell. Do not touch her.')] },
+        { cam: wide(430, 205), ...shoot('low', 'baron', 'pushIn', 'smash'), acts: [{ who: 'baron', enter: 430, from: 'right' }], cue: 'boom', title: card('The Piper', 'Master of the Sweet Orchard'), lines: [say('baron', 'She heard me and she came. They *all* come. Put down your weapons, and listen.', 'shout')] },
       ]),
     after: (c) =>
-      story('goatNotForSaleAfter', 'The Goat Is Not for Sale', 'autumn', { a: hero(c[0] ?? 'knight', 250), duchess: { role: 'duchess', x: 300, facing: 'left' } }, [
-        { cam: close('duchess', 2), ...shoot('medium', 'duchess'), lines: [say('duchess', 'Mehh. (She has kept the garland. The Baron will be sending a bill.)')] },
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'Not for sale. Not for any number of apples. I would like that on a plaque.')] },
+      story('goatNotForSaleAfter', "The Piper's Orchard", 'autumn', { a: hero(c[0] ?? 'knight', 250), duchess: { role: 'duchess', x: 300, facing: 'left' } }, [
+        { cam: close('duchess', 2), ...shoot('medium', 'duchess'), lines: [say('duchess', 'Mehh.')] },
+        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'There you are. The children have not shut that gate since you left.')] },
       ]),
   },
   {
     id: 'captiveRace',
-    title: 'The Hideout Race',
-    blurb: 'A captive gave up where the Legion hides its dead. Reach the hideout before its door is shut for the night.',
+    title: 'Before the Last Bell',
+    blurb: 'A freed captive knows where the Legion locks up the living. Reach the vault before its door is shut for the night.',
     land: 'graveyard',
     like: { army: 'undead', wave: 10 },
     ease: 1.28,
@@ -132,23 +132,23 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
       { foes: ['skeleton', 'spearman', 'boneVolley'] },
       { foes: ['boneCaptain', 'skeleton', 'spearman', 'boneVolley'], boss: 'final' },
     ],
-    boss: { name: 'The Hideout Warden', title: 'Keeper of the Night Door' },
+    boss: { name: 'The Vault Warden', title: 'Keeper of the Night Door' },
     before: (c) =>
-      story('captiveRace', 'The Hideout Race', 'graveyard', { prisoner: giver('spoils', 'The captive'), a: hero(c[0] ?? 'samurai', 236), warden: foe('boneCaptain', 430, 1.3, { name: 'The Hideout Warden', hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'The chapel yard at dusk', lines: [say('prisoner', 'The door shuts at the last bell. After that, nobody gets in. Or, regrettably, out.')] },
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), fx: ['darken'], lines: [say('a', 'Then we do not stop for the small ones. Quick feet, quick blades.')] },
-        { cam: wide(430, 205), ...shoot('low', 'warden', 'pushIn', 'smash'), acts: [{ who: 'warden', enter: 430, from: 'right' }], cue: 'slam', fx: ['darken'], title: card('The Hideout Warden', 'Keeper of the Night Door'), lines: [say('warden', 'Half a minute to the bell. I have never once been early. I am *always* on time.', 'shout')] },
+      story('captiveRace', 'Before the Last Bell', 'graveyard', { prisoner: giver('spoils', 'The captive'), a: hero(c[0] ?? 'samurai', 236), warden: foe('boneCaptain', 430, 1.3, { name: 'The Vault Warden', hidden: true }) }, [
+        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'The chapel yard at dusk', lines: [say('prisoner', 'The door shuts at the last bell. They have no air in there after that. Please.')] },
+        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), fx: ['darken'], lines: [say('a', 'Then we stop for nothing. Cut a way through and keep moving.')] },
+        { cam: wide(430, 205), ...shoot('low', 'warden', 'pushIn', 'smash'), acts: [{ who: 'warden', enter: 430, from: 'right' }], cue: 'slam', fx: ['darken'], title: card('The Vault Warden', 'Keeper of the Night Door'), lines: [say('warden', 'The living go in. The door shuts. It has never once been *opened* again.', 'shout')] },
       ]),
     after: (c) =>
-      story('captiveRaceAfter', 'The Hideout Race', 'graveyard', { a: hero(c[0] ?? 'samurai', 250) }, [
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'In. And before the bell. The captive will be insufferable about it.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), hold: 1.2, lines: [tell('Behind the door, a long room, and at its end a throne that somebody has been keeping warm.')] },
+      story('captiveRaceAfter', 'Before the Last Bell', 'graveyard', { a: hero(c[0] ?? 'samurai', 250) }, [
+        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'The door is open. Go in with a light, and speak gently. They will be afraid of us.')] },
+        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), hold: 1.2, lines: [tell('Behind the door is a long room, and nineteen people, and at the far end an empty throne.')] },
       ]),
   },
   {
     id: 'tickingBox',
     title: 'A Box That Ticks',
-    blurb: 'A brass box found on a golem boss is winding down. Hold the forge floor until it stops.',
+    blurb: 'The heart of a golem is winding down. Hold the forge floor until it stops, and no more will rise.',
     land: 'forge',
     like: { army: 'golems', wave: 7 },
     ease: 2.71,
@@ -157,14 +157,14 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
     waves: [{ foes: ['stoneGolem', 'ironGolem', 'crystalGolem', 'magmaGolem', 'stoneGolem'] }],
     before: (c) =>
       story('tickingBox', 'A Box That Ticks', 'forge', { a: hero(c[0] ?? 'knight', 236), b: hero(c[1] ?? 'wizard', 198), g: foe('ironGolem', 430, 1.3, { hidden: true }) }, [
-        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'glow'], caption: 'The forge floor', lines: [tell('The box ticks. Every golem in the forge has turned its head toward the sound.')] },
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'Two minutes by the sound of it. When it stops, either everything is fine or we will not be asked.')] },
-        { cam: wide(430, 205), ...shoot('wide', 'g', 'still', 'smash'), acts: [{ who: 'g', enter: 430, from: 'right' }], cue: 'earthRumble', fx: ['rumble'], lines: [tell('Tick. Tick. The golems start to walk.')] },
+        { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'glow'], caption: 'The forge floor', lines: [tell('The box ticks. Every golem in the forge has turned its head towards the sound.')] },
+        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'Two minutes, by the sound of it. They want it back. Nobody gets past me.')] },
+        { cam: wide(430, 205), ...shoot('wide', 'g', 'still', 'smash'), acts: [{ who: 'g', enter: 430, from: 'right' }], cue: 'earthRumble', fx: ['rumble'], lines: [tell('The tick grows slower. The golems begin to walk.')] },
       ]),
     after: (c) =>
       story('tickingBoxAfter', 'A Box That Ticks', 'forge', { a: hero(c[0] ?? 'knight', 250) }, [
-        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'It stopped. It chimed. It is, I think, a very expensive clock.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), hold: 1.2, lines: [tell('Inside the lid, in neat brass letters: "Your time has been very well spent."')] },
+        { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'It has stopped. Look at them. They were only reaching for it.')] },
+        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), hold: 1.2, lines: [tell('Inside the lid, in a small hand: "Forgive me. I only wanted them to live."')] },
       ]),
   },
 ];
