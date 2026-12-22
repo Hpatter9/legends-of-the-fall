@@ -90,6 +90,11 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 
 ## The keep
 
+- **Duchess** (`duchess-script.md`; secret until her chain, so no other line may hint at more than that she is old): she walked with the dead up the hill before
+  there was a keep, and took over it what people could not carry. The woman who laid the first stone, who had brought two hundred up from the plain,
+  asked her to look after them, and she stayed: six hundred years. A child named her and hung the **iron** bell on her. She has carried a lamp woman's ring (this
+  autumn), a boy's shoe (the fever winter, sixty years ago), Annis Vane's unopened letter (a hundred and twenty), Captain Hale's sword (the night the pacts
+  broke, three hundred) and the first crown, beaten out of a cooking pot. Gorm was the hill then, and remembers.
 - Duchess is a goat, and only bleats. The Treasury was filled with the valley's rings; the Chapel's bell is small, for it was all the bronze there was.
 - The Eidolons' pacts broke three hundred years ago. Gorm built the keep and cut "built this" on its lowest block. Vaelkhar came as a guest, wrote, and
   was never answered. Nivra is woken by a promise to come back for her. Voltara gave her last spark to the copper works.
