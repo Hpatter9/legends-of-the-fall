@@ -134,6 +134,14 @@ It called three ordinary things a stall, none of them the game's fault: the "Pau
 film playing over the fight it had started underneath (FILM-WIRE-2), and the War Horn's ring of Eidolons, which it opened and never answered.
 It now taps Resume, Skip and an Eidolon, as a player would. A fight held with none of these up is still flagged.
 
+Two more were its stepped clock's: with the page's loop stopped by hand, the game's watch on it loaded the page again (stood down there now;
+a page that loads itself again is flagged), and an Eidolon's pick waiting on its pictures, 1.5 s at most, was counted in stepped time.
+
+One unattended soak on 0.797.0 with the deploy screen's fix: 200 fights, 50 each on Auto, by hand, with the horn and with spells, at
+393x852. No fight stopped, no page error, no reload; every wave's end showed something within 2 s of the game's time. Hidden tabs came
+back 124 times, and 54 effect sheets were made to fail and 129 to come late. 29 frames took over 250 ms of work here (the worst 555),
+on a software renderer with four pages at once: not a measure of a phone.
+
 ### Settled by others while this was going on
 
 - The false "Rested" from closing the Rookery (FIX-PAID, `checkRun`): checked here, four closes change no rest, crowns, ravens or lives.
