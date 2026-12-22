@@ -26,6 +26,7 @@ const slabLook = (): Look => kept('slab', () => makeLook(SLAB_V, SLAB, { uS: f(9
 
 export class IceBlow implements BlowElement {
   readonly glow = [0.30, 0.72, 1] as const;
+  readonly edge = [0.7, 0.92, 1, 0.4] as const;
   readonly cold = 1;
   private slabs: Mesh<Geometry, Shader> | null = null;
   /** Where the cracks run from on the page: the ground under the middle of them. */

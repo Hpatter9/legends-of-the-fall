@@ -1,14 +1,16 @@
 // EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to, drawn by the board's own renderer in one layer over the
 // board, the HUD away. This is what every Eidolon's has: the film's own last picture handed to its element, which opens it; the dark and its
 // lights; the struck, drawn again over the element; the camera, the whole stage's, the fight's own standing still under it; the numbers. What
-// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
+// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
-import { Container, Mesh, Texture, type Geometry, type Shader, type Sprite } from 'pixi.js';
+import { Container, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
 import { BLOWS, camAt, camFrame, camOn, darkAt, easeInOut, easeOut, heldAt, layNumbers, seg, type BlowSpec, type Cam, type P } from '../eidolonBlowRules';
 import { Bits, Body, DARK_N, darkLook, FIG, grid, mesh, numberOf, quad } from './blowKit';
 import { FireBlow } from './blowFire';
 import { IceBlow } from './blowIce';
+import { DawnBlow } from './blowDawn';
+import { VoltBlow } from './blowVolt';
 
 export interface BlowFoe {
   id: number;
@@ -98,12 +100,15 @@ export interface FoePose {
   ice: number;
   rim: number;
   alpha: number;
+  /** How far it has burnt away, from its edges inwards (0 to 1). */
+  gone?: number;
   fall: number;
   hid: boolean;
 }
 export interface BlowElement {
-  /** The colour of its light, and whether its embers are frost (0 or 1). */
+  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning). */
   readonly glow: readonly [number, number, number];
+  readonly edge: readonly [number, number, number, number];
   readonly cold: number;
   /** When a foe's number lands (ms). */
   numberAt(i: number): number;
@@ -111,7 +116,7 @@ export interface BlowElement {
   foe(i: number, m: Moment): FoePose;
   drop(): void;
 }
-const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow };
+const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow };
 
 export const rnd = (n: number): number => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -134,10 +139,64 @@ export function warmBlow(id: string, stage: Container): void {
   const num = numberOf(0);
   num.scale.set(0.05);
   num.alpha = 0.01;
-  box.addChild(mesh(quad(0, 0, 4, 4), darkLook()), ...ELEMENTS[kind].warm(), bits.mesh, num);
+  const body = new Body(new Sprite(Texture.WHITE));
+  body.mesh.alpha = 0;
+  body.set({ x: 0, y: 0, rot: 0, size: 1, hot: 1, ice: 0, rim: 1, alpha: 0.02 });
+  box.addChild(mesh(quad(0, 0, 4, 4), darkLook()), ...ELEMENTS[kind].warm(), bits.mesh, body.mesh, num);
   box.eventMode = 'none';
   stage.addChild(box);
   setTimeout(() => !box.destroyed && box.destroy({ children: true }), 400);
+}
+
+/** How long before the strike the film's cover is used for it (ms). */
+export const REHEARSE_MS = 1300;
+/** What the blow will ask of the graphics card, asked for ahead, under the film that covers the board: its last picture handed over, and each of its shaders
+ *  drawn once over the whole screen, one a frame, so that none of it is done for the first time on the frame of the cut. Called every frame until it
+ *  answers false; `drop` takes it away. */
+export class Rehearsal {
+  private box = new Container();
+  private left: (() => Container)[];
+  constructor(stage: Container, id: string, last: HTMLCanvasElement | null, copy: () => Sprite | null) {
+    const W = innerWidth, H = innerHeight;
+    const kind = BLOWS[id].element;
+    const whole = (m: Mesh<Geometry, Shader>) => {
+      m.scale.set(W / 4, H / 4);
+      return m;
+    };
+    this.left = [
+      () => {
+        const sp = new Sprite(last ? Texture.from(last) : Texture.EMPTY);
+        sp.setSize(W, H);
+        return sp;
+      },
+      () => whole(mesh(quad(0, 0, 4, 4), darkLook())),
+      ...ELEMENTS[kind].warm().map((m) => () => whole(m)),
+      () => {
+        const bits = new Bits(16);
+        bits.begin();
+        for (let i = 0; i < 12; i++) bits.put(i, W / 2, H / 2, W / 2, H / 4, i, 0.8, 0.5);
+        bits.end(0);
+        return bits.mesh;
+      },
+      () => {
+        const sp = copy();
+        return sp ? new Body(sp).mesh : new Container();
+      },
+    ];
+    this.box.eventMode = 'none';
+    stage.addChild(this.box);
+  }
+  step(): boolean {
+    for (const c of this.box.removeChildren()) c.destroy();
+    const next = this.left.shift();
+    if (next) this.box.addChild(next());
+    else this.drop();
+    return !!next;
+  }
+  drop(): void {
+    this.left = [];
+    if (!this.box.destroyed) this.box.destroy({ children: true });
+  }
 }
 
 /** A number's size on the screen, of its figures'. */
@@ -190,6 +249,7 @@ export class BlowScene {
     this.glass.addChild(this.words, this.s.cover);
     this.root.addChild(this.dark, this.s.U.mesh, this.s.field, this.bodies, this.s.O.mesh, this.glass);
     this.el = new ELEMENTS[spec.element](this.s);
+    for (const c of this.copies) c?.lit(this.el.edge);
     this.root.eventMode = 'none';
     e.stage.addChild(this.root);
     this.lay();

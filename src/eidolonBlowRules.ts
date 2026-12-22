@@ -31,7 +31,7 @@ export interface BlowBeats {
 }
 export interface BlowSpec {
   /** What it is drawn as (`render/blowView.ts`: one file an element). */
-  element: 'fire' | 'ice';
+  element: 'fire' | 'ice' | 'dawn' | 'volt';
   beats: BlowBeats;
   /** When each of the strike's hits lands (ms): the first on the cut; a strike of two has its second where this blow bursts. */
   hits: readonly number[];
@@ -41,15 +41,19 @@ export interface BlowSpec {
   /** How far a foe is thrown, and how high (px of the screen). */
   out: number;
   up: number;
-  /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`). */
+  /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`); of a strike with no shape on the ground, those the struck stood on. */
   ground: 'scorch' | 'ice';
   /** The sounds of each hit, and how loud: as the film ends its own roar has died to half, so the first is what is heard (nothing passes full: measured). */
-  sounds: readonly (readonly { cue: Cue; gain: number }[])[];
+  sounds: readonly (readonly { cue: Cue; gain: number; delay?: number }[])[];
 }
 export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   askel: { element: 'fire', beats: { OPEN: 320, HOLD: 330, HOLD_MS: 170, SPENT: 820, PASSED: 1160, BACK: 1720, LIGHT: 1740, END: 2200 }, hits: [0], tall: 0.3, over: 0.7, out: 62, up: 66, ground: 'scorch', sounds: [[{ cue: 'fireBoom', gain: 1.1 }, { cue: 'ultImpact', gain: 1 }]] },
   // (the slabs fall; a held breath, nothing moving; the cracks run; every block bursts at once, and the second hit is that)
   nivra: { element: 'ice', beats: { OPEN: 520, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1500, BACK: 1780, LIGHT: 1800, END: 2240 }, hits: [0, 1080], tall: 0, over: 0.7, out: 46, up: 40, ground: 'ice', sounds: [[{ cue: 'frostShatter', gain: 0.8 }], [{ cue: 'frostShatter', gain: 1.4 }, { cue: 'ultImpact', gain: 1.2 }]] },
+  // (the gold glass draws in to a shaft of light over each; they stand black in it, their shadows long; and are burnt away from their edges)
+  aurelan: { element: 'dawn', beats: { OPEN: 560, HOLD: 2200, HOLD_MS: 0, SPENT: 920, PASSED: 1480, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 12, ground: 'scorch', sounds: [[{ cue: 'holyChime', gain: 0.9 }, { cue: 'riseSummon', gain: 0.6, delay: 200 }, { cue: 'deathLight', gain: 0.9, delay: 900 }, { cue: 'ultImpact', gain: 1, delay: 920 }]] },
+  // (the panes go dark and the wires last; a bolt comes down on one and leaps to the next, a beat between; all of them lit at once; and thrown)
+  voltara: { element: 'volt', beats: { OPEN: 340, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1460, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 54, up: 62, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 340 }, { cue: 'frostCrack', gain: 0.6, delay: 340 }, { cue: 'crackle', gain: 1.1, delay: 700 }, { cue: 'thunder', gain: 1.2, delay: 1000 }, { cue: 'ultImpact', gain: 1.1, delay: 1080 }]] },
 };
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
@@ -139,6 +143,20 @@ export function thrownAt(ms: number, felled: boolean): { x: number; lift: number
   if (felled) return { x: out, lift, rot: 0.7 * easeOut(seg(ms, 40, 620)) };
   return { x: 0.55 * out * (1 - easeInOut(seg(ms, 700, 1150))), lift: lift * 0.4, rot: 0.42 * Math.sin(Math.PI * seg(ms, 0, 800)) };
 }
+
+/** The order lightning goes through them: down on the highest, and from each to the nearest it has not touched. */
+export function chainOrder(at: readonly P[]): number[] {
+  const left = at.map((_, i) => i).sort((a, b) => at[a].y - at[b].y || a - b);
+  const out = left.splice(0, 1);
+  while (left.length) {
+    const from = at[out[out.length - 1]];
+    left.sort((a, b) => Math.hypot(at[a].x - from.x, at[a].y - from.y) - Math.hypot(at[b].x - from.x, at[b].y - from.y) || a - b);
+    out.push(left.shift()!);
+  }
+  return out;
+}
+/** When it reaches the `n`th of `of` (ms): a beat apart, and quicker for a crowd, so that all of them have it a held moment before they are thrown. */
+export const leapAt = (b: BlowBeats, n: number, of: number): number => b.OPEN + n * Math.min(150, (b.SPENT - 200 - b.OPEN) / Math.max(1, of - 1));
 
 /** Where the numbers stand on the screen (their feet, px): each over its foe, none on another, all inside the screen, `w` wide each and `h` high. */
 export function layNumbers(spots: readonly { x: number; y: number; w: number }[], h: number, W: number, top: number): P[] {

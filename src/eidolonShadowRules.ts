@@ -32,12 +32,12 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
       cues: [
         [0, 'crackle'], [200, 'fuse', 0.6], [500, 'fireWhoosh', 0.8], [950, 'earthRumble', 0.8], [1100, 'bossImpact', 0.5], [1300, 'steps', 0.7],
         [1800, 'dash'], [1820, 'fireWhoosh'], [1930, 'hitHeavy'], [2240, 'hitHeavy'], [2500, 'fireWhoosh', 0.9], [2620, 'dash'], [2920, 'hitHeavy'], [3100, 'dash', 0.9],
-        [3340, 'slam'], [3345, 'bossImpact', 0.8], [3450, 'earthRumble'], [3500, 'crackle'], [3950, 'windGust'], [4500, 'cineWhoosh', 0.7],
+        [3340, 'slam', 0.85], [3345, 'bossImpact', 0.7], [3450, 'earthRumble'], [3500, 'crackle'], [3950, 'windGust'], [4500, 'cineWhoosh', 0.7],
         [5420, 'bossImpact', 0.85], [5425, 'fireBoom', 0.85], [5430, 'fireWhoosh'], [5800, 'fireWhoosh'], [6200, 'fireBoom', 0.8], [6220, 'fireWhoosh'], [6600, 'deathBurn', 0.6],
         [6900, 'fireWhoosh'], [7100, 'fireBoom', 0.7], [7300, 'fireWhoosh', 0.9], [7950, 'fireBoom', 1.2], [7960, 'fireWhoosh', 1.2], [8200, 'earthRumble'], [8350, 'fireWhoosh', 1.2],
       ],
     },
-    short: { file: 'askel-short', ms: 1600, cues: [[0, 'windGust'], [420, 'bossImpact'], [425, 'fireBoom'], [430, 'fireWhoosh'], [900, 'fireWhoosh'], [1230, 'fireWhoosh']], hush: [0, 420] },
+    short: { file: 'askel-short', ms: 1600, cues: [[0, 'windGust'], [420, 'bossImpact', 0.8], [425, 'fireBoom', 0.85], [430, 'fireWhoosh', 0.9], [900, 'fireWhoosh'], [1230, 'fireWhoosh']], hush: [0, 420] },
   },
   nivra: {
     // (the host on the ice, and she under it; the torches out; her head; one man looking up; the frost goes over them; nothing, over the whole field of them;

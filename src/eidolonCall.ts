@@ -80,7 +80,7 @@ import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
 import { BLOWS } from './eidolonBlowRules';
-import { BlowScene, warmBlow, type Thrown } from './render/blowView';
+import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -121,6 +121,33 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: stri
   if (text !== undefined) e.textContent = text;
   return e;
 };
+/** A film's picture as it stands, at half its size. */
+const pictureOf = (v: HTMLVideoElement): HTMLCanvasElement => {
+  const c = el('canvas');
+  c.width = Math.round(v.videoWidth / 2);
+  c.height = Math.round(v.videoHeight / 2);
+  c.getContext('2d')!.drawImage(v, 0, 0, c.width, c.height);
+  return c;
+};
+/** A film's last picture, from a player of its own that is never seen (null: this browser gives none without playing it). */
+const lastPicture = (url: string): Promise<HTMLCanvasElement | null> =>
+  new Promise((ok) => {
+    const v = el('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    const done = (c: HTMLCanvasElement | null) => {
+      clearTimeout(late);
+      v.removeAttribute('src');
+      v.load();
+      ok(c);
+    };
+    const late = setTimeout(() => done(null), 6000);
+    v.addEventListener('loadeddata', () => (v.currentTime = Math.max(0, v.duration - 0.02)), { once: true });
+    v.addEventListener('seeked', () => done(v.videoWidth ? pictureOf(v) : null), { once: true });
+    v.addEventListener('error', () => done(null), { once: true });
+    v.src = url;
+  });
 const img = (src: string, cls: string): HTMLImageElement => {
   const i = el('img', cls);
   i.alt = '';
@@ -280,6 +307,8 @@ interface Playing {
   asFilm: boolean;
   /** Its blow on the board has begun. */
   blown: boolean;
+  /** What the blow needs has been made ready under its film. */
+  rehearsed: boolean;
   filmCues: number;
   filmOff: boolean;
   /** The fight's music is let go for its held quiet (`hush`). */
@@ -365,7 +394,13 @@ export class EidolonCall {
   private readonly films = new Map<string, string>();
   private readonly filmsAsked = new Set<string>();
   /** Fetch an Eidolon's film ahead of its call; resolves true once it is in hand. */
-  async warmShadow(id: string): Promise<boolean> {
+  /** EIDOLON-RESTAGE: each film's last picture, taken from it as it is fetched: the board opens it on the cut, and copying it out of the playing film then
+   *  cost a frame. Not there: it is copied then, as before. */
+  private lasts = new Map<string, HTMLCanvasElement>();
+  private rehearsal: Rehearsal | null = null;
+  /** (`trial`: another film tried in its place by the filming tool, `tools/eidolon-restage/film.mjs`) */
+  async warmShadow(id: string, trial?: (typeof SHADOW_FILMS)[string]): Promise<boolean> {
+    if (trial) (SHADOW_FILMS as Record<string, typeof trial>)[id] = trial;
     if (!(id in SHADOW_FILMS)) return false;
     const cuts = [filmOf(id, true), filmOf(id, false)];
     await Promise.all(cuts.map(async (f) => {
@@ -374,7 +409,9 @@ export class EidolonCall {
       try {
         const r = await fetch(shadowUrl(f));
         if (!r.ok) throw new Error(String(r.status));
-        this.films.set(f.file, URL.createObjectURL(await r.blob()));
+        const url = URL.createObjectURL(await r.blob());
+        this.films.set(f.file, url);
+        void lastPicture(url).then((c) => c && this.lasts.set(f.file, c));
       } catch {
         // (asked for again at the next fight; this one's call is today's)
         this.filmsAsked.delete(f.file);
@@ -788,6 +825,8 @@ export class EidolonCall {
     const b = this.b;
     const pixi = this.opts.pixi?.();
     p.blown = true;
+    this.rehearsal?.drop();
+    this.rehearsal = null;
     this.dropBlow();
     if (!b || !pixi) return;
     const byId = new Map(b.units.map((u) => [u.id, u]));
@@ -796,13 +835,7 @@ export class EidolonCall {
       const at = u && this.pageOf(u.u, u.v);
       return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
     });
-    let last: HTMLCanvasElement | null = null;
-    if (v && v.readyState >= 2 && v.videoWidth) {
-      last = el('canvas');
-      last.width = Math.round(v.videoWidth / 2);
-      last.height = Math.round(v.videoHeight / 2);
-      last.getContext('2d')!.drawImage(v, 0, 0, last.width, last.height);
-    }
+    const last = v && v.readyState >= 2 && v.videoWidth ? this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? pictureOf(v) : null;
     this.blowId = p.e.id;
     this.blowAt = p.t;
     this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
@@ -815,7 +848,8 @@ export class EidolonCall {
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
     this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
-      : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 })) : [];
+      : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
+        : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
   }
   private stepBlow(dt: number, ms: number): void {
     const s = this.blowOn;
@@ -988,7 +1022,7 @@ export class EidolonCall {
       spec, src, ground, marks, exit, fig, shadow, wakeOwed: 0, built: false, runs: [],
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: asFilm ? m.BUILD : m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,
-      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, blown: false, filmCues: 0, filmOff: false, hushed: false,
+      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, blown: false, rehearsed: false, filmCues: 0, filmOff: false, hushed: false,
     };
     // (EIDOLON-EPIC: a new call's beats are its hits: one tick let through for each)
     if (this.p.film) L.insertBefore(this.p.film, flash);
@@ -1074,6 +1108,14 @@ export class EidolonCall {
     }
     if (v.paused) void v.play().catch(() => undefined);
     if (!v.seeking && Math.abs(v.currentTime - at) > FILM_DRIFT) v.currentTime = at;
+    // (under the film's last second the blow is made ready, a piece a frame)
+    if (!p.rehearsed && p.t >= p.m.STRIKE - REHEARSE_MS && v.style.visibility === 'visible') {
+      p.rehearsed = true;
+      const pixi = this.opts.pixi?.();
+      const foe = this.b?.units.find((u) => u.side === 'foe' && u.alive);
+      if (pixi) this.rehearsal = new Rehearsal(pixi.stage, p.e.id, this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? null, () => (foe && this.opts.copy?.(foe.id)) || null);
+    }
+    if (this.rehearsal && !this.rehearsal.step()) this.rehearsal = null;
     const { cues, hush } = filmOf(p.e.id, p.m.BARS);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
@@ -1089,6 +1131,8 @@ export class EidolonCall {
   }
   private dropFilm(p: Playing): void {
     this.hush(p, false);
+    this.rehearsal?.drop();
+    this.rehearsal = null;
     const v = p.film;
     if (!v) return;
     p.film = null;
