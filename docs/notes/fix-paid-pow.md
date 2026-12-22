@@ -1,5 +1,8 @@
 # FIX-PAID 3: a talent that says 40% gives 40%
 
+> **On since 0.806.0** (the owner's choice): every card true, today's figures kept. What it moves is measured below: the Daily at level 80 and
+> the Yokai on Elite at level 100 by eight to ten points, little else.
+
 **Off. The owner decides.** The switch is `POW_SHARE` in `src/sim/abilities.ts`.
 
 For the player: "A talent that says it makes a skill 40% stronger now makes it 40% stronger, at every skill level."

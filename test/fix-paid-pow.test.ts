@@ -1,5 +1,5 @@
 // FIX-PAID 3: with `POW_SHARE` on, a talent that says N% stronger makes the skill it names N% stronger, at every skill level and beside
-// every other talent; with it off (as the game ships until the owner decides) every cast is as it was. Walks every hero's tree and kit.
+// every other talent; with it off (as the game was before 0.806.0) every cast is as it was. Walks every hero's tree and kit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { POW_SHARE, powered, type Skill } from '../src/sim/abilities';
@@ -55,7 +55,7 @@ test('switched off, a talent\'s figure is added to the skill\'s strength as it w
   assert.match(TREES.samurai.nodes.find((n) => n.id === 'samurai:2b')!.text, /at skill level 1/);
 }));
 
-test('the switch is off until the owner decides', () => assert.equal(POW_SHARE.on, false));
+test('the switch is on (the owner chose it for 0.806.0)', () => assert.equal(POW_SHARE.on, true));
 
 test('the figures kept for the switch are read only with it on, and each is a raise', () => withShare(false, () => {
   for (const id of Object.keys(POW_FIGURES)) {

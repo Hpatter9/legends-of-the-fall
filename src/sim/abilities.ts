@@ -1780,7 +1780,7 @@ export const ARCANA_SHARE = { on: true };
 /** FIX-PAID 3: a talent's `pow` as a true share too (multiplied, as Arcana's is): "40% stronger" makes the skill 40% stronger, at every skill
  *  level, for every hero, in place of a figure added to the skill's tune (800% on a light skill, 10% on a heavy one). OFF: it moves the
  *  heroes who lived on such a talent, and the owner decides from the table (docs/notes/fix-paid-pow.md). The talents' words follow it. */
-export const POW_SHARE = { on: false };
+export const POW_SHARE = { on: true };
 /** Cast a skill with the caster's `pow` talent (and `more`, an ultimate's) lifting its attack while it runs: the blows, the volleys and meteors, the healing and what is called up all take it.
  *  `stat` is the skill's own ability's share over the hero's blows (STATS batch 2, `statShare` in `heroKits.ts`): it lifts the attack the skill
  *  carries, but not `castPower`, so what a skill lasts is not stretched by a score. */
