@@ -58,7 +58,8 @@ export interface ChainDef {
   /** Its place: chains open one after another, easiest first. */
   order: number;
   title: string;
-  giver: { name: string; title: string };
+  /** Who gives it. `told`: a giver who cannot speak (Duchess): the parts' words are told, with no name before them and no speech marks. */
+  giver: { name: string; title: string; told?: true };
   opens: ChainOpens;
   /** What opens it, in words, for a card while it sleeps ("the Beast Packs cleared"). */
   opensWords: string;
@@ -505,7 +506,7 @@ export const LAST_SPARK: PieceDef = {
 export const QUARRY_BELL: PieceDef = {
   id: 'quarryBell',
   name: "The Goat's Bell",
-  lines: ["A cracked bell on a worn leather strap, off the neck of some goat long dead. It lay among the pit-lords' trophies.", 'Duchess stood over it until it was picked up, and she walked beside it all the way home.'],
+  lines: ["A cracked bell on a worn leather strap. It lay among the pit-lords' trophies, and Duchess walked straight to it.", 'Nobody knows how old it is. It fits her.'],
   art: 'silverBell',
 };
 export const PLUMB_LINE: PieceDef = {
@@ -768,7 +769,7 @@ export const CHAINS: readonly ChainDef[] = [
     eidolon: 'gorm',
     order: 5,
     title: 'The Stone That Answered',
-    giver: { name: 'Duchess', title: "The keep's own goat" },
+    giver: { name: 'Duchess', title: "The keep's own goat", told: true },
     opens: { kind: 'army', army: 'infernal' },
     opensWords: 'the Infernal Host cleared',
     // (EIDOLON-TRIAL: after the three pieces, the trial against Gorm himself in the Old Quarry, `eidolonTrials.ts`; then the binding)
@@ -809,7 +810,7 @@ export const CHAINS: readonly ChainDef[] = [
         title: "The Pit, End to End",
         text: "Clear the Infernal Host whole on Hard with the whole party never falling",
         goal: { kind: 'clearArmy', n: 1, army: 'infernal', tier: 1, noHeart: true },
-        begin: 'Duchess has gone down to the gate of the pit, and she stands there with her head low. There is something at the far end of it that she wants brought out. Clear the whole of the Infernal Host, on Hard, and let there always be somebody standing.',
+        begin: 'Duchess has gone down to the gate of the pit, and she stands there with her head low. There is something of hers at the far end of it. Clear the whole of the Infernal Host, on Hard, and let there always be somebody standing.',
         piece: QUARRY_BELL,
         reward: { chest: 'bronze' },
       },

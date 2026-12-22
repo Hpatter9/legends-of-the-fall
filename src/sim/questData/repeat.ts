@@ -43,7 +43,7 @@ const GWEN: readonly QuestDef[] = [
     text: 'Win a wave with no hero falling',
     offer: ['I have a bed made up by the fire, for whoever is carried in. I should like to leave it empty tonight. One fight, and everybody walks home.'],
     going: 'The sheets are turned down. I am hoping that I have wasted my time.',
-    done: ['Nobody in it. I sat on the edge of that bed and read for a while. A soldier left this book behind when he got well. He would be glad to have it lent.'],
+    done: ['Nobody in it. I sat on the edge of that bed and read for a while. A soldier left this book behind when he got well, with his place marked. I have finished it. It is yours.'],
     goal: { kind: 'wavesWon', n: 1, flawless: true },
     reward: { tomes: { small: 1 }, crowns: 40 },
     mood: 'warm',
