@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.799.0',
+    date: '2026-12-21',
+    title: 'Meant taps only',
+    notes: ['Start over, Recycle, Respec, leaving a run, Recall and Retire wait half a second for your yes, so a shaky finger\'s bounce does not answer for you.', 'A fight is held while Settings is open and goes on as you close it. Back puts the War Horn away, and the king\'s spells no longer cover Settings.', 'The Vampires are reined in: Blood Thralls raises one foe a wave, Thirst drinks half as much, and the Swarm no longer mends.', 'From January the Warband chests and the Council\'s weekly plea turn on Mondays. The week of the change is a longer one, and no reward is lost.', 'The starter offer can no longer be held open by a wrong clock, and the defeat music fades once you are back at the camp.'],
+  },
+  {
     version: '0.798.0',
     date: '2026-12-21',
     title: 'Taps, time and the king\'s own',
