@@ -4,6 +4,7 @@
 // The Eidolons tab (EIDOLON-CHAINS): the six Eidolons' chains, their pieces and the part going (`eidolonChainView.ts`); it shows once
 // the first chain has been offered.
 
+import { resumeWord } from './livesKeptRules';
 import { glyphWord } from './paintedButton';
 import { menuPick, menuSection } from './ornateMenu';
 import { autoButton } from './autoAsk';
@@ -49,6 +50,8 @@ export interface LogHooks {
   fight?(battle: string, auto?: number): void;
   /** The quest battle saved part-way, if there is one (its Fight reads Continue). */
   saved?(): string | null;
+  /** LIVES-KEPT: and the lives it has left. */
+  savedLives?(): number | null;
   /** EIDOLON-CHAINS: go to the Summoner in the Sanctum, and play a chain's prologue again. */
   summoner?(): void;
   story?(chain: string): void;
@@ -139,7 +142,7 @@ function drawDone(list: HTMLElement, m: Meta, hooks: LogHooks): void {
     const qb = battleOfQuest(id);
     if (qb && hooks.fight && canFightBattle(m, qb.id)) {
       const side = el('div', 'qlSide');
-      const again = el('button', 'qlReplay', hooks.saved?.() === qb.id ? 'Continue' : 'Replay');
+      const again = el('button', 'qlReplay', hooks.saved?.() === qb.id ? resumeWord('Continue', hooks.savedLives?.()) : 'Replay');
       // (a Mythic's trial is the one replay that pays: a few rank shards for that Mythic, once a day, `mythicEcho.ts`)
       const mythic = trialMythic(qb.id);
       again.title = mythic && m.unlocked.includes(mythic) ? `Fight it again: won, ${heroName(mythic)} gains ${TRIAL_SHARDS} renewed oaths (once a day)` : 'Fight it again for practice: no reward';

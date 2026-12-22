@@ -5,7 +5,6 @@ import { mythicFits } from './mythicRules';
 // fight ends the run. Pure rules: no Pixi, no DOM; the summon draws from a side stream of the run's seed.
 
 import { guardedSave } from './saveGuard';
-import { ritesSpent } from './chapelRooms';
 import { FALL_GOLD_FALLS, HEART_LIVES, LIVES } from './lives';
 import { roomOpen } from './rooms';
 import { heartsLost, marchFx, readOrders, shopShut, skipsWave, type Orders } from './march';
@@ -231,6 +230,9 @@ export interface Run {
   cleared?: boolean;
   /** An army run's tally for its stars (`armyStars.ts`): the battle time so far, heroes lost over the run, heroes lost in the fight with the last boss, and heroes lost in all the boss fights (the mid-bosses too). */
   tally?: { ms: number; lost: number; bossLost: number; bossFell?: number };
+  /** LIVES-KEPT (`livesKept.ts`): written into the saved run the moment its fight is lost for good, so a page closed before the result is
+   *  settled finds the run ended, not the wave to be fought again. */
+  fell?: boolean;
   /** TEN-LIVES (`lives.ts`): the lives spent so far (`LIVES` in all), and how many times the whole party was down at once or the clock
    *  ran out (what a burnt heart was: the stars and quests that ask for "no heart" ask for none). */
   lives?: number;
@@ -309,8 +311,6 @@ export function noteFight(run: Run, b: Battle): void {
   }
   // (SEVEN-SLOT GEAR batch 6: a won wave's fallen stand again at half, `wounds.ts`)
   settleWounds(run, b);
-  // (DEPTH-BUILD: the Chapel's Last Rites comes once a run)
-  if (ritesSpent(b)) run.ritesUsed = true;
   const army = waveArmyOf(run);
   if (!army) return;
   // (TEN-LIVES: a hero a life raised fell each time, though it stands at the end)
@@ -463,6 +463,8 @@ export function settleLives(run: Run, b: Battle): number {
   if (!l) return 0;
   const n = (l.noted ??= { spent: 0, falls: 0 });
   const falls = l.falls - n.falls;
+  // (LAST RITES comes once a run)
+  if (l.rite === false) run.ritesUsed = true;
   if (l.spent > n.spent) run.lives = (run.lives ?? 0) + l.spent - n.spent;
   let gold = 0;
   // (only the run's first `FALL_GOLD_FALLS` falls pay, as its two hearts did)
@@ -767,7 +769,7 @@ export function runLays(run: Run): boolean {
 export function loadSlot(kind: SlotKind, store: Pick<Storage, 'getItem'> = localStorage): Run | null {
   try {
     const r = mendRun(JSON.parse(store.getItem(SLOT_KEYS[kind]) ?? 'null') as Run | null);
-    return r && Array.isArray(r.roster) && typeof r.gold === 'number' && r.mode?.kind === kind && !r.over && runFits(r) ? catalogueRun(r) : null;
+    return r && Array.isArray(r.roster) && typeof r.gold === 'number' && r.mode?.kind === kind && !r.over && !r.fell && runFits(r) ? catalogueRun(r) : null;
   } catch {
     return null;
   }
@@ -879,6 +881,8 @@ export function loadRun(store: Pick<Storage, 'getItem'> = localStorage, unreadab
       if (d) r.duel = d;
       else delete r.duel;
     }
+    // (LIVES-KEPT: a run lost as its page closed has ended)
+    if (r?.fell) r.over = true;
     return r && Array.isArray(r.roster) && typeof r.gold === 'number' && runFits(r) ? catalogueRun(r) : null;
   } catch {
     if (raw !== null && raw.trim() !== '' && raw !== 'null') unreadable?.(raw);

@@ -5,6 +5,9 @@
 //   node tools/ten-lives/run.mjs tiers            orcs, labyrinth and golems on every tier, each at the level the tier is for
 //   node tools/ten-lives/run.mjs first            a new save's first tries at the Orc Warband (the starter packs of three)
 //   node tools/ten-lives/run.mjs daily            SAVES days of the daily, a fresh save each
+//   node tools/ten-lives/run.mjs rites PROFILE    LAST RITES (the Chapel's third level) off and on, every army and tier: PROFILE `new` (a new
+//                                                 save's starter packs), `mid` (each tier at the level it is for) or `full` (level 100,
+//                                                 the whole castle); ONLY (army ids), TIER (one tier), SAVES (MORE: tries for the unsettled)
 //
 // Each line is played three ways: `none` (a lost wave ends the try: what the other balance tools measure), `hearts` (the old rule as
 // the page played it: a lost wave burns one of two hearts, the fallen rise whole in the same fight, a Hire's gold is paid) and `lives`
@@ -118,6 +121,44 @@ function dress(meta: Meta): void {
 }
 
 const what = process.argv[2] ?? 'tiers';
+if (what === 'rites') {
+  const profile = process.argv[3] ?? 'mid';
+  const only = process.env.ONLY?.split(',') ?? ARMIES.map((a) => a.id);
+  const at = [0, 45, 60, 85, 100];
+  const tiers = process.env.TIER ? [Number(process.env.TIER)] : profile === 'new' ? [0] : TIERS.map((_, i) => i);
+  const MORE = Number(process.env.MORE ?? SAVES);
+  for (const id of only)
+    for (const tier of tiers) {
+      const army = armyById(id)!;
+      const L = profile === 'full' ? 100 : tier === 0 ? (army as { level?: number }).level ?? 1 : at[tier];
+      const t = { off: blank(), on: blank() };
+      // (the two paths' differences, for the change's own margin: the same save and seed with and without)
+      let sq = 0;
+      let n = 0;
+      const try1 = (s: number): void => {
+        const cleared = (['off', 'on'] as const).map((k) => {
+          const meta = profile === 'new' ? newSaveMeta(1000 + s, s % FIXED_PACKS.length) : savedAt(L, party, 500 + s);
+          if (profile !== 'new') dress(meta);
+          const castle = profile === 'new' ? newCastle() : castleAt(L);
+          if (profile === 'full') for (const b of Object.keys(BUILDINGS) as BuildingId[]) castle[b] = maxLevel(b);
+          castle.chapel = k === 'on' ? 3 : 2;
+          meta.castle = castle;
+          const run = armyRun(9000 + 31 * s + tier, id, profile === 'new' ? meta.party : party, castle, tier);
+          return play('lives', run, meta, castle, t[k], (h) => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), heroStats(meta, h.kind)));
+        });
+        sq += (+cleared[1] - +cleared[0]) ** 2;
+        n++;
+      };
+      for (let s = 0; s < SAVES; s++) try1(s);
+      // (a line where every try of both ends the same way is settled; the others are played on)
+      const sure = [t.off, t.on].every((x) => x.cleared === 0) || [t.off, t.on].every((x) => x.cleared === x.runs);
+      if (!sure) for (let s = SAVES; s < MORE; s++) try1(s);
+      const [a, b] = [t.off.cleared / n, t.on.cleared / n];
+      const se = Math.sqrt(Math.max(0, sq / n - (b - a) ** 2) / n);
+      console.log(`${profile}|${army.name}|${TIERS[tier].name}|${profile === 'new' ? 'new' : `Lv${L}`}|n ${n}|off ${(a * 100).toFixed(0)}%|on ${(b * 100).toFixed(0)}%|change ${((b - a) * 100).toFixed(1)} ±${(se * 100).toFixed(1)}|lives spent ${(t.off.spent / n).toFixed(1)} -> ${(t.on.spent / n).toFixed(1)}|waves ${(t.off.waves / n).toFixed(1)} -> ${(t.on.waves / n).toFixed(1)}`);
+    }
+  process.exit(0);
+}
 if (what === 'tiers') {
   const only = process.env.ONLY?.split(',') ?? ['orcs', 'labyrinth', 'golems'];
   // (the level each tier is for, `docs/notes/difficulty.md`: Normal at the army's own level)

@@ -22,7 +22,7 @@ const START_ICON: Record<RoadStart['id'], string> = { continue: pbUrl('continue'
 
 /** The road page (LONG-ROAD 2): the road's map (`roadMapView.ts`) over its ways on (carry on, a waystone, the beginning). A tap on a mark
  *  says what it is under the map; a tap on a lit waystone makes it the one the waystone's choice starts from. */
-export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: RoadStart): void; onClose(): void }): OrnateMenu {
+export function openRoadPage(m: Meta, going: number | null, lives: number | null, hooks: { start(s: RoadStart): void; onClose(): void }): OrnateMenu {
   let picked = false;
   let map: RoadMapView | null = null;
   const menu = ornateMenu({
@@ -64,7 +64,7 @@ export function openRoadPage(m: Meta, going: number | null, hooks: { start(s: Ro
   /** The ways on, laid again when another waystone is picked on the map. */
   const lay = (stone: number | null) => {
     ways.querySelectorAll('.omChoice').forEach((c) => c.remove());
-    for (const s of roadStarts(m, going, stone, stonesSaved())) {
+    for (const s of roadStarts(m, going, stone, stonesSaved(), lives)) {
       menuChoice(ways, {
         title: s.title,
         icon: START_ICON[s.id],

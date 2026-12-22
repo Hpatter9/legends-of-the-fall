@@ -8,6 +8,7 @@
 //
 // Commissioned Council symbols and existing paintings are mapped by councilArt.ts.
 
+import { resumeWord } from './livesKeptRules';
 import { menuChoice, menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu, releaseIcon, RELEASE_ICON, type OrnateMenu } from './ornateMenu';
 import { portrait } from './render/sheets';
 import { armyById } from './sim/armies';
@@ -116,6 +117,8 @@ export interface BoardHooks {
   muster?: () => void;
   /** A Muster is saved part-way (the button reads Resume). */
   musterSaved?: boolean;
+  /** LIVES-KEPT: and the lives it has left. */
+  musterLives?: number | null;
   /** The page's day key (the Spoils' weekly limit). */
   day: number;
   save(): void;
@@ -159,7 +162,7 @@ export function openNemesisBoard(m: Meta, hooks: BoardHooks, tab: Tab = 'council
   const open = musterOpen(m.war);
   menuFoot(menu, {
     back: { word: 'back' },
-    ...(hooks.muster && (open || hooks.musterSaved) ? { primary: { label: hooks.musterSaved ? 'Resume the Muster' : 'Muster against the Warchief', onClick: () => { menu.close(); hooks.muster!(); } } } : {}),
+    ...(hooks.muster && (open || hooks.musterSaved) ? { primary: { label: hooks.musterSaved ? resumeWord('Resume the Muster', hooks.musterLives) : 'Muster against the Warchief', onClick: () => { menu.close(); hooks.muster!(); } } } : {}),
   });
   menu.foot.querySelector('.omPrimary')?.classList.add('nmMuster');
 }

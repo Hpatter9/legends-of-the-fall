@@ -62,6 +62,8 @@ import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
+import { showFallen } from './fallenCard';
+import { keepFall, keepLives, settleFallen } from './sim/livesKept';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
 import { showStartFailed } from './startFailed';
@@ -119,7 +121,7 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory } from './storyFilm';
@@ -230,7 +232,7 @@ import { placeSynergies, startSynergies, updateCombo } from './synergyView';
 import { duoCombosOf } from './sim/duoCombos';
 import { COMBO_NAME, comboById, comboOf, noteCombos } from './sim/combos';
 import { UnitSprite } from './render/unitView';
-import { flyUp, recyclePuff, summonBurst } from './render/uiFx';
+import { flyUp, recyclePuff, summonBurst, wordUnder } from './render/uiFx';
 import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
 import { showKingMoment } from './kingMoment';
@@ -740,6 +742,9 @@ class Game {
     }
     // (a fresh page with no saved run shows the first army's board behind the home screen)
     // (GUARDED-SAVES: a damaged run save is kept aside and the player told, as the meta's is; the Keep goes on without that run)
+    // (LIVES-KEPT: a run whose last fight was lost as the page closed has ended: recorded, and the camp says so)
+    const fallen = seed ? [] : settleFallen(this.meta, localStorage);
+    if (fallen.length) saveMeta(this.meta);
     let runRaw: string | null = null;
     let savedRun = seed ? null : loadRun(localStorage, (raw) => (runRaw = raw));
     // (FIX-SAVES: a run that reads but cannot lay its board is a damaged one too: its board is laid below as the game starts, and a throw
@@ -792,7 +797,7 @@ class Game {
       runInfo: () => {
         const r = loadRun();
         if (!r || r.over) return null;
-        return { stage: r.stage, gold: r.gold, army: armyOfRun(r)?.id, label: campRunLabel(r) };
+        return { stage: r.stage, gold: r.gold, army: armyOfRun(r)?.id, label: campRunLabel(r), ...(hasLives(r) ? { lives: livesLeft(r) } : {}) };
       },
       onContinue: () => this.resume(),
       // (an army starts from wave 1 once its party is picked)
@@ -859,6 +864,10 @@ class Game {
       // (the Nemesis War: the Warchief's Muster, from the Dark Council's board; a Muster saved part-way carries on)
       onMuster: () => this.openMuster(),
       musterSaved: () => !!loadSlot('muster'),
+      slotLives: (kind) => {
+        const r = loadSlot(kind);
+        return r && hasLives(r) ? livesLeft(r) : null;
+      },
       // (LONG-ROAD: the road's page, from its signpost on the Overlook; and the road stage a run saved on it stands on)
       onRoad: () => this.openRoad(),
       roadSaved: () => {
@@ -978,6 +987,7 @@ class Game {
     sessionStorage.removeItem(CTX_RESUME);
     if (firstSession) saveRun(this.run);
     else if (!seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
+    for (const r of fallen) this.notices.owe((q) => oweFallen(q, campRunLabel(r)));
     // (a fault in one frame's drawing or sound is logged and the next frame goes on: Pixi's ticker stops for good when a
     // listener throws, which froze fights mid-way)
     this.app.ticker.add((tk) => {
@@ -2184,6 +2194,8 @@ class Game {
       }
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
+      // (LIVES-KEPT: a run ended with its page closed)
+      if (n.kind === 'fallen') return void showFallen(n.label, done);
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
       // (LONG-ROAD 3: a relic given as the camp opened (a Unique's feat, Gravesong's for an old save): its reveal, in its turn)
       if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
@@ -2648,6 +2660,8 @@ class Game {
         playEvents(b, events, this.speed);
         // (the battle's music: on through a wave won with more to come or a fall a heart revives; the victory music at a battle won, the defeat sting at one lost)
         const end = events.find((e) => e.kind === 'end');
+        // (LIVES-KEPT: the wave is lost for good: its saved run is marked now, not when the result shows two seconds on. A duel lost is not)
+        if (end && !end.won && !b.duel) keepFall(this.run, localStorage);
         // (phase 4: a duel lost or run out of time has the wave still to fight: the battle music plays on)
         if (end) endWave(b.duel && !end.won ? 'none' : endOfFight(this.run, end.won));
         // (Duchess has wandered on: the first time, her cinematic (not in an auto-replay), then her card; and her bubbles as she fights)
@@ -4612,7 +4626,7 @@ class Game {
     const saved = loadSlot('road');
     // (ROAD-BACK: "‹ Back" from the road page returns to the Overlook it was opened from; before, it closed onto the last fight's ended board,
     // the home screen hidden behind it, with no way out)
-    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, {
+    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, saved && hasLives(saved) ? livesLeft(saved) : null, {
       start: (s) => this.setOutOnRoad(s),
       onClose: () => {
         if (roadBack(false, !$('home').hidden) === 'home') this.home.open();
@@ -4971,9 +4985,9 @@ class Game {
     const gold = settleLives(this.run, b);
     const left = livesLeft(this.run);
     this.heartsBurned += before - left;
-    // (FIX-SAVES: the run is not written here, mid-fight: a page closed and opened again fights the wave from its start (`flushRules.ts`),
-    // and it began that fight with these lives already spent and a party fall's gold already paid, so one wave cost its lives twice. The
-    // wave's end writes the run, with the lives it spent)
+    // (LIVES-KEPT, the owner's call: the lives go into the saved wave at once, so closing the page gives none back. Only they do: the run
+    // whole is not written mid-fight (FIX-SAVES, `flushRules.ts`), and the wave is fought again as it began, but with the lives left)
+    keepLives(this.run, localStorage);
     this.drawLives(this.run);
     play('sparkle');
     if (gold) {
@@ -4982,8 +4996,10 @@ class Game {
     }
     const lifeWords = (n: number) => `${n} ${n === 1 ? 'life' : 'lives'}`;
     for (const e of lives) {
+      // (LAST RITES: a small word where the life would have gone down)
+      if (e.rite !== undefined) wordUnder('Last Rites · no life spent', $('lives'));
       if (e.why === 'timer') continue;
-      const words = e.why === 'all' ? `The whole party fell · ${lifeWords(e.to.length)} spent, ${e.left} left. The party rises.` : `Out of time · ${lifeWords(before - left)} spent for more, ${e.left} left.`;
+      const words = e.why === 'all' ? `The whole party fell · ${lifeWords(e.to.length - (e.rite !== undefined ? 1 : 0))} spent, ${e.left} left. The party rises.` : `Out of time · ${lifeWords(before - left)} spent for more, ${e.left} left.`;
       reviveLine(words, Math.max(reducedMotion() ? 1200 : 2000, Math.min(4000, readMs(words))));
       // (the party is back on its feet: one of them says so)
       if (e.why === 'all' && !this.auto) revivedQuip(b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def), (k) => this.anchorOfKind(k));
@@ -6811,7 +6827,7 @@ function setAside(raw: string, from: string): boolean {
 /** A run in progress in the camp's words: "Beast Packs · wave 4/15", "daily · wave 3/10". */
 function campRunLabel(r: Run): string {
   const army = armyOfRun(r);
-  return army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : `stage ${r.stage}`;
+  return army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : r.mode?.kind === 'road' ? `The Long Road · stage ${roadStageOf(r)}` : r.mode?.kind === 'muster' ? `The Warchief’s Muster · wave ${r.stage}` : `stage ${r.stage}`;
 }
 
 /** IPHONE-SAVES 2: whether the storage already holds `run`, under its own key (an army's or the daily's under `RUN_KEY`, a mode with a
