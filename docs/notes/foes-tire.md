@@ -26,9 +26,10 @@ The seven more at four months are the Wildwood Mythic (0 to 3 of 8), the Golems 
 
 ## Recorded fights it moves (not recorded again here)
 
-With the switch off every recorded fight plays as recorded. With it on, three scenarios move, each a fight over a minute long with a foe that heals:
+With the switch off every recorded fight plays as recorded. With it on, these move, each a fight over a minute long with a foe that heals:
 - `test/spells-identity.test.ts`: `field1`, `field1Others`, `armyFoes`;
-- `test/ailments-identical.test.ts`: `field1`, `armyFoes`.
+- `test/ailments-identical.test.ts`: `field1`, `armyFoes`;
+- `test/nemesis-regression.test.ts`: see `PINNED`; its waves over a minute long with a foe that heals.
 
-Until they are settled those two files fail (three tests). Either record the five hashes again, or switch the rule off at the top of the two files, as they
+Until they are settled those three files fail (four tests; the whole suite was run to find them). Either record them again, or switch the rule off at the top of the files, as they
 already do for the rules that came after them (`FIELD_HAZARDS`, `ARMY_WEAKNESS`, `TRAIT_PERKS`...); the rule has its own test.
