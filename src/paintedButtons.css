@@ -588,6 +588,8 @@ body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.3
    The recap's Skip lay over the last letter of VICTORY: the title is a little smaller on a narrow phone, always (so nothing
    moves as Skip goes). */
 :is(#result, #resultCard, #recap) .jrHead .jrTitle { font-size: clamp(30px, 8.8vw, 52px); letter-spacing: 0.05em; }
+/* (a quest battle's card stands inside a frame of its own, so its banner is narrower still) */
+@media (max-width: 440px) { #resultCard .jrHead .jrTitle { font-size: 7vw; letter-spacing: 0.03em; } }
 /* A hero ready to rise: its button was a flat peach box on the painted card, the one unpainted thing on it: the painted gold plate */
 .heroDetail .hhead .rankBadge {
   --pbw: 7px 11px; justify-content: center; min-width: 128px; min-height: 46px; padding: 2px 8px; border: 1px solid transparent; border-radius: 0;

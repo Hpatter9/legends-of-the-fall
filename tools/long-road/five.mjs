@@ -108,7 +108,7 @@ for (const [w, h] of sizes) {
   await page.locator('#next').click();
   await page.waitForTimeout(700);
   const banner = await page.locator('#roadCheckpoint').textContent().catch(() => null);
-  if (!/Checkpoint reached · Waystone 1/.test(banner ?? '')) problems.push(`${w}: the banner reads "${banner}"`);
+  if (!/Checkpoint reached: Waystone 1/.test(banner ?? '')) problems.push(`${w}: the banner reads "${banner}"`);
   await page.screenshot({ path: `${OUT}/banner-${w}.jpg`, quality: 85 });
   await page.waitForTimeout(3600);
   // (stretch 10's last boss: the crowd on the big map)

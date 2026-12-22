@@ -47,7 +47,7 @@ land's traps and terrain are part of it.
 
 **A waystone.** (LONG-ROAD 5, the owner: "The endless run needs to just keep going, no asking about breaks every 10 levels. Just a
 checkpoint reached kind of thing.") Winning stage 10, 20, 30... pays the waystone (stones, crowns, sometimes a hero's shards, a tome or a
-prize) and the run walks straight on: the wave's card says "Walk on (stage 31)", and a grand banner, "Checkpoint reached · Waystone 3",
+prize) and the run walks straight on: the wave's card says "Walk on (stage 31)", and a grand banner, "Checkpoint reached: Waystone 3",
 rises over the next stretch's first board and fades by itself. The run's lives refill to ten. No card asks anything; what the waystone
 paid is told at the camp in one card (QUIET-NOTICES: never mid-run). The player can still leave from the run's own Home.
 
