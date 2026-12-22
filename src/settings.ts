@@ -636,7 +636,6 @@ function rulerRow(value: RulerId): HTMLElement {
   b.append(picture, label);
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Choose your ruler',
         hint: 'Choose who rules your keep. Each leads a school of the king\u2019s spells.',
@@ -864,7 +863,6 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   b.textContent = 'Change ▾';
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Duchess’s costume',
         hint: 'An unlocked hat or accessory for Duchess.',

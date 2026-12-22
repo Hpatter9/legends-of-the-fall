@@ -410,45 +410,7 @@ button.danger:active:not(:disabled) {
   transform: scale(1.15);
 }
 
-/* Picker Overlay and Sheet (.spOverlay, .spCard) */
-.spOverlay {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.78), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  animation: ornateFadeIn 0.2s ease-out;
-}
-
-.spCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 8px;
-  box-shadow: var(--ornate-shadow);
-}
-
-.spCard header {
-  border-bottom: 2px solid #5c4e33;
-  background: linear-gradient(180deg, #282f23 0%, #1b2017 100%);
-  padding: 12px 14px;
-}
-
-.spCard h3 {
-  font-family: var(--display);
-  font-size: 20px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
-  letter-spacing: 0.04em;
-}
-
-.spHint {
-  color: #c4ba9f;
-  font-size: 13px;
-  line-height: 1.4;
-  padding: 8px 14px 0;
-  margin: 0;
-}
-
+/* The picker's choices (`settingsPicker.ts`) */
 .rulerChoice,
 .costumeChoice {
   border: 1px solid #6b5c40;
@@ -1214,7 +1176,6 @@ body #spellbook h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spOverlay,
   .turnUpMedallion {
     animation: none !important;
     transition: none !important;

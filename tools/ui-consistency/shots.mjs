@@ -69,7 +69,7 @@ const home = async (page, tab) => {
     for (const b of document.querySelectorAll('.rvCard button, .unlock button')) if (/Continue/.test(b.textContent)) b.click();
     const gc = document.getElementById('gachaClose'); if (gc && gc.getClientRects().length) gc.click();
     for (const id of ['settings', 'party', 'result', 'recap']) { const e = document.getElementById(id); if (e && !e.hidden) e.hidden = true; }
-    for (const s of ['#stall', '.ecnLayer', '.ulBack', '.qcWrap', '.ruBack', '.spOverlay', '#marchCard', '.toast']) document.querySelectorAll(s).forEach((e) => e.remove());
+    for (const s of ['#stall', '.ecnLayer', '.ulBack', '.qcWrap', '.ruBack', '#settingsPick', '#marchCard', '.toast']) document.querySelectorAll(s).forEach((e) => e.remove());
     window.__game.home.closeSheet?.();
     window.__game.home.open();
   });

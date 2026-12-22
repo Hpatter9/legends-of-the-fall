@@ -74,13 +74,12 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '#autoSum', kind: 'overlay', act: ['#asumOk'], file: 'main.ts' },
   // (the standard ornate menus: their footer's way out, else their own close)
   { sel: '.omVeil', kind: 'overlay', act: ['.omFoot .omBack'], file: 'ornateMenu.ts' },
-  // (the home screen's sheet and full page, Settings and its picker, the summoning collection, the party)
+  // (the home screen's sheet and full page, Settings, the summoning collection, the party)
   { sel: '#hmSheet:not([hidden])', kind: 'overlay', file: 'home.ts' },
   { sel: '#hmSub:not([hidden])', kind: 'overlay', act: ['#hmSubBack'], file: 'home.ts' },
-  { sel: '.spOverlay', kind: 'overlay', act: ['.spClose'], file: 'settingsPicker.ts' },
   { sel: '#settings:not([hidden])', kind: 'overlay', act: ['.setBack', '#settingsClose'], file: 'settings.ts' },
   { sel: '#gacha:not([hidden])', kind: 'overlay', act: ['#gachaClose'], file: 'gacha.ts' },
-  { sel: '#party:not([hidden])', kind: 'overlay', act: ['#ptSheet:not([hidden]) .fsClose', '#ptBack'], file: 'party.ts' },
+  { sel: '#party:not([hidden])', kind: 'overlay', act: ['#ptSheet:not([hidden]) .heroBack', '#ptBack'], file: 'party.ts' },
   // (a fight's cards: a result card's way on, the auto-replay's summary, the ask, a tip; a skill's sheet is a standard
   // menu now, the first rule's)
   // (the short card over the march, by a tap)

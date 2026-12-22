@@ -442,6 +442,16 @@ scene('result-quest', 'late', async (page) => {
     console.log('   QUEST', end, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#resultCard .omFoot button')].filter((b) => b.checkVisibility()).map((b) => { const r = b.getBoundingClientRect(); return [b.id, b.textContent, Math.round(r.width), Math.round(r.height)]; }))));
   });
 });
+// ---- Back from a hero's sheet over the War Council: the sheet goes and the council stays
+scene('partySheet', 'late', async (page) => {
+  await page.evaluate(() => { document.getElementById('home').hidden = false; window.__game.party.open?.({ kind: 'army', army: 'orcs', tier: 0 }); });
+  await sleep(page, 1500);
+  await page.evaluate(() => { const p = window.__game.party; document.getElementById('party').hidden = false; p.openSheet('knight'); });
+  await sleep(page, 1200); await shot(page, 'party-sheet');
+  const s = () => page.evaluate(() => ({ party: !document.getElementById('party').hidden, sheet: !document.getElementById('ptSheet').hidden }));
+  const was = await s(); await page.goBack().catch(() => {}); await sleep(page, 900); const now = await s();
+  console.log(`   SHEET ${was.sheet && !now.sheet && now.party ? 'ok' : 'FAIL'}: ${JSON.stringify([was, now])}`);
+});
 // ---- the ask before a recycle, and the auto-replay's summary (each way it ends): pictured, and left by its buttons and by Back
 scene('askAuto', 'late', async (page) => {
   await deployOf(page, { army: 'undead', stage: 6, party: LONG, grade: 3, gold: 99 });
