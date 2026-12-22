@@ -554,4 +554,4 @@ to. Two faults:
 | Hester's shelf and the caravan: "Needs 1 more crowns" (and no comma in a large sum) | "Needs 1 more crown", "Needs 2,590 more crowns" (`count`) |
 | The Kinship Cord from rank IV: "two strongest traits each count one hero more; its heroes +7% attack" | "their heroes" when two traits count |
 
-Rhys and Zofia are as they were: the owner is deciding their names.
+Rhys and Zofia have since been renamed Rhian (she) and Zenon (he), the owner's choice, to match their paintings (`fix-words.md`).

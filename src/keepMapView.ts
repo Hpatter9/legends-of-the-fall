@@ -54,6 +54,7 @@ import stallUrl from './art/castle/stall2.png';
 import stall3Url from './art/castle/stall3.png';
 import lampUrl from './art/castle/lamp.png';
 import { idleFrameAt } from './render/calmIdleRules';
+import { mapTick } from './render/sound';
 
 const ART = {
   treasury: treasuryUrl, armoury: armouryUrl, barracks: barracksUrl, mageTower: mageTowerUrl, stable: stableUrl, library: libraryUrl, chapel: chapelUrl,
@@ -769,6 +770,7 @@ export class KeepMapView {
     const onBody = !!best && onHeroBody((best.x - this.cam!.x) * s + this.vw / 2 - x, (best.y - HERO_PX * 0.45 - this.cam!.y) * s + this.vh / 2 - y, s);
     const hit = hitAt(this.toWorld(x, y), 10 / s);
     const win = tapWinner(hit, !!(hit?.kind === 'plot' && this.plots.plots[hit.plot]), !!best, onBody);
+    if ((win === 'hero' && best) || hit) mapTick();
     if (win === 'hero' && best) {
       this.hooks.hero(best.kind);
       return;
