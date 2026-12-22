@@ -5,6 +5,7 @@
 //   npm run web && node tools/eidolon-restage/film.mjs --style film|now --out <file.mp4>
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
 //     [--skip 600,3000: a tap at those times of the call]
+//     [--film <file.mp4>: an Eidolon's landing under a film not chosen yet, its sounds left out]
 //     [--shots <dir> --every 200 --from 0 --most 16000]   photographs every so many ms instead (no sound, one device pixel), with the brightness of each
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -24,9 +25,10 @@ const LEAD = Number(opt('--lead', SHOTS ? 0 : 700)), TAIL = Number(opt('--tail',
 const SKIPS = opt('--skip', '').split(',').filter(Boolean).map((at) => ({ at: Number(at), done: false }));
 const OUT = opt('--out', 'out/eidolon-restage.mp4');
 const root = process.env.ROOT ?? 'out/web';
+const TRIAL = opt('--film', ''), TRIAL_MS = TRIAL ? Math.floor((Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', TRIAL])) * 1000) / 50) * 50 : 0;
 const types = { html: 'text/html', js: 'text/javascript', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', json: 'application/json', webmanifest: 'application/json', ogg: 'audio/ogg', opus: 'audio/ogg', css: 'text/css' };
 const srv = createServer((q, r) => {
-  const p = `${root}/` + (decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html');
+  const p = TRIAL && q.url.endsWith('/trial.mp4') ? TRIAL : `${root}/` + (decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html');
   if (!existsSync(p)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': types[p.split('.').pop()] ?? 'application/octet-stream' });
   r.end(readFileSync(p));
@@ -71,7 +73,7 @@ await page.waitForTimeout(1200);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
 // (the first touch, for the sound, on nothing: a real tap would land on one button or another, by the phone's size)
 await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown')));
-if (STYLE === 'film' && !(await page.evaluate((id) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id); }, PICK))) console.log('FAIL the film was not fetched');
+if (STYLE === 'film' && !(await page.evaluate(([id, ms]) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id, ms ? { full: { file: 'trial', ms, cues: [], hush: [0, 1] }, short: { file: 'trial', ms, cues: [], hush: [0, 1] } } : undefined); }, [PICK, TRIAL_MS]))) console.log('FAIL the film was not fetched');
 await page.evaluate(([party, stage, army]) => {
   const g = window.__game;
   g.app.ticker.start();

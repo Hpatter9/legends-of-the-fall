@@ -38,8 +38,9 @@ const DARK = `
 precision mediump float; in vec4 vC; out vec4 o; void main(){ o = vC; }`;
 
 /** The batch: `aP` kind, seed, heat, strength. 0 a flame standing on its foot; 1 an ember; 2 a soft light; 3 smoke; 4 the blow's ring; 5 a stretch of a wall of
- *  fire on its foot. Of ice: 6 a block standing on its foot (heat: how cracked), 7 a chip, 8 a crack along x (heat: how far it has run). `uCold` turns
- *  the light, the smoke and the embers blue. */
+ *  fire on its foot. Of ice: 6 a block standing on its foot (heat: how cracked), 7 a chip, 8 a crack along x (heat: how far it has run). 9 a bolt along x (heat: how far
+ *  it has leapt). 10 a shaft of light standing on its foot; 11 a shadow lying along x from what throws it. `uCold` is whose light, smoke and embers they are: 0 fire's,
+ *  1 ice's, 2 the dawn's, 3 lightning's. */
 const BITS_V = `
 in vec2 aPosition; in vec2 aUV; in vec4 aP; out vec2 vUV; out vec4 vP;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
@@ -47,6 +48,7 @@ void main(){ vUV = aUV; vP = aP; gl_Position = vec4((uProjectionMatrix * uWorldT
 const BITS = `
 precision highp float; in vec2 vUV; in vec4 vP; out vec4 o; uniform float uT, uCold;
 ${NOISE}
+vec3 of(vec3 f, vec3 i, vec3 g, vec3 v){ return uCold < 0.5 ? f : uCold < 1.5 ? i : uCold < 2.5 ? g : v; }
 float cell(vec2 p){ vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x,y); vec2 r = g + vec2(h1(i+g), h1(i+g+17.0)) - f; float d = dot(r,r); if(d < a){ b = a; a = d; } else if(d < b) b = d; } return sqrt(b) - sqrt(a); }
 void main(){
   float k = vP.x, a = 0.0; vec3 c = vec3(0.0); vec2 q = vUV*2.0-1.0; float add = 0.0;
@@ -55,15 +57,25 @@ void main(){
     float x = q.x + (n-0.5)*1.25*up; float wide = 0.62*(1.0-up*0.86)*smoothstep(0.0,0.14,up+0.06);
     float d = 1.0 - abs(x)/max(0.02,wide) - up*0.35 + (n-0.45)*1.1 + (n2-0.5)*0.35; d *= smoothstep(1.0,0.72,up);
     a = smoothstep(0.06,0.24,d)*vP.w; float h = clamp(d*0.75 + 0.30*(1.0-up) , 0.0, 1.0)*vP.z; h = mix(h, floor(h*6.0+0.5)/6.0, 0.5); c = fire(h); add = 0.35;
-  } else if(k < 1.5){ float r = length(q); a = smoothstep(1.0,0.15,r)*vP.w; c = mix(fire(clamp(vP.z*(1.25-r*0.7),0.0,1.0)), mix(vec3(0.45,0.80,1.0), vec3(1.0), vP.z), uCold); add = mix(0.7, 0.4, uCold); }
-  else if(k < 2.5){ float r = max(0.0, 1.0-length(q)); a = r*r*vP.w; c = mix(mix(vec3(1.0,0.30,0.05), vec3(1.0,0.74,0.36), vP.z*r), mix(vec3(0.10,0.45,0.75), vec3(0.55,0.92,1.0), vP.z*r), uCold); add = 1.0; }
-  else if(k < 3.5){ float n = fbm(q*1.6 + vec2(vP.y*9.0, uT*0.5)); float r = 1.0-length(q)+(n-0.5)*0.9; a = smoothstep(0.1,0.7,r)*vP.w; c = mix(mix(vec3(0.05,0.03,0.03), vec3(0.42,0.13,0.05), vP.z*n), mix(vec3(0.35,0.58,0.70), vec3(0.86,0.97,1.0), vP.z*n), uCold); add = 0.0; }
+  } else if(k < 1.5){ float r = length(q); a = smoothstep(1.0,0.15,r)*vP.w; c = of(fire(clamp(vP.z*(1.25-r*0.7),0.0,1.0)), mix(vec3(0.45,0.80,1.0), vec3(1.0), vP.z), mix(vec3(1.0,0.62,0.22), vec3(1.0,0.90,0.60), vP.z), mix(vec3(0.25,0.50,1.0), vec3(0.85,0.95,1.0), vP.z)); add = uCold > 0.5 && uCold < 1.5 ? 0.4 : 0.7; }
+  else if(k < 2.5){ float r = max(0.0, 1.0-length(q)); a = r*r*vP.w; c = of(mix(vec3(1.0,0.30,0.05), vec3(1.0,0.74,0.36), vP.z*r), mix(vec3(0.10,0.45,0.75), vec3(0.55,0.92,1.0), vP.z*r), mix(vec3(0.95,0.55,0.16), vec3(1.0,0.84,0.48), vP.z*r), mix(vec3(0.12,0.26,0.95), vec3(0.50,0.74,1.0), vP.z*r)); add = 1.0; }
+  else if(k < 3.5){ float n = fbm(q*1.6 + vec2(vP.y*9.0, uT*0.5)); float r = 1.0-length(q)+(n-0.5)*0.9; a = smoothstep(0.1,0.7,r)*vP.w; c = of(mix(vec3(0.05,0.03,0.03), vec3(0.42,0.13,0.05), vP.z*n), mix(vec3(0.35,0.58,0.70), vec3(0.86,0.97,1.0), vP.z*n), mix(vec3(0.45,0.30,0.14), vec3(0.95,0.76,0.42), vP.z*n), mix(vec3(0.05,0.07,0.16), vec3(0.22,0.32,0.62), vP.z*n)); add = 0.0; }
   else if(k > 5.5 && k < 6.5){ // (a rough block of clear ice: spires for a top, flat faces, a bright edge, and its cracks)
     float up = 1.0 - vUV.y; float s = floor(vUV.x*4.0 + vP.y*9.0); float top = 0.62 + 0.36*h1(vec2(s, vP.y*13.0)) - abs(fract(vUV.x*4.0 + vP.y*9.0) - 0.5)*0.36 - abs(q.x)*0.16; float side = 0.94 - 0.16*up + 0.05*(h1(vec2(floor(up*5.0), vP.y)) - 0.5);
     float in1 = min((top - up)*1.6, (side - abs(q.x))*0.9); a = smoothstep(0.0, 0.02, in1); float face = h1(vec2(s, floor(up*3.0 + h1(vec2(s,3.0))*2.0) + vP.y*7.0)); float rim = smoothstep(0.09, 0.0, in1);
     float e = cell(vUV*vec2(3.2,4.2) + vP.y*20.0); float cr = smoothstep(0.075, 0.01, e)*step(h1(floor(vUV*3.0)+vP.y), vP.z*1.15)*step(0.02, vP.z);
     c = mix(vec3(0.16,0.50,0.66), vec3(0.62,0.90,0.98), face*0.75 + 0.25*up) + rim*vec3(0.55,0.60,0.55) + cr*vec3(0.9); a *= vP.w*clamp(0.30 + 0.16*face + rim*0.6 + cr*0.8, 0.0, 1.0); add = 0.12; }
   else if(k > 6.5 && k < 7.5){ float d = 0.75 - max(abs(q.x)*1.25 + q.y*0.55, -q.y*0.95); a = smoothstep(0.0,0.10,d)*vP.w; c = mix(vec3(0.30,0.68,0.84), vec3(0.95,1.0,1.0), smoothstep(0.28,0.0,d) + 0.35*vP.z); add = 0.15; }
+  else if(k > 8.5 && k < 9.5){ // (jagged, bent anew sixteen times a second; hot at its heart, its light round it)
+    float x = vUV.x, s = floor(uT*16.0) + vP.y*53.0; float ends = smoothstep(0.0,0.06,x)*smoothstep(1.0,0.94,x);
+    float p = ((vn(vec2(x*5.0, s)) - 0.5)*0.95 + (vn(vec2(x*17.0, s + 3.0)) - 0.5)*0.42 + (vn(vec2(x*46.0, s + 7.0)) - 0.5)*0.16)*ends; float d = abs(q.y - p);
+    float p2 = p + (vn(vec2(x*7.0, s + 11.0)) - 0.5)*1.1*smoothstep(0.15,0.5,x); float d2 = abs(q.y - p2);
+    float core = smoothstep(0.075, 0.02, d) + 0.35*smoothstep(0.035, 0.0, d2)*step(0.35, h1(vec2(floor(x*6.0), s))); float glow = 0.42*exp(-d*7.0)*smoothstep(1.0,0.6,abs(q.y));
+    float on = step(x, vP.z); a = clamp(core + glow, 0.0, 1.0)*on*vP.w; c = mix(vec3(0.16,0.34,1.0), vec3(0.90,0.96,1.0), clamp(core, 0.0, 1.0)); add = 0.75; }
+  else if(k > 9.5 && k < 10.5){ // (wider at its foot; streaks and dust in it; it dies upwards and into the ground)
+    float up = 1.0 - vUV.y; float w = 0.52 + 0.30*vUV.y; float e = abs(q.x)/w; float st = 0.62 + 0.38*vn(vec2(q.x*7.0/w + vP.y*17.0, vP.y*9.0 + uT*0.25)); float n = vn(vec2(q.x*3.0 + vP.y, vUV.y*5.0 - uT*0.9));
+    a = smoothstep(1.0, 0.35, e)*st*(0.80 + 0.20*n)*smoothstep(0.0, 0.05, up)*(0.55 + 0.45*vUV.y)*vP.w; c = mix(vec3(0.98,0.66,0.26), vec3(1.0,0.90,0.62), vP.z*smoothstep(0.9, 0.0, e)*st); add = 0.55; }
+  else if(k > 10.5){ float x = vUV.x; float w = mix(0.42, 0.95, x); float n = vn(vec2(x*5.0 + vP.y*9.0, 1.0)) - 0.5; a = smoothstep(w, w*0.55, abs(q.y + n*0.18))*smoothstep(1.0, 0.25, x)*smoothstep(0.0,0.03,x)*vP.w; c = vec3(0.035,0.016,0.010); add = 0.0; }
   else if(k > 7.5){ float x = vUV.x; float y = q.y + (vn(vec2(x*9.0 + vP.y*31.0, vP.y)) - 0.5)*1.1 + (vn(vec2(x*31.0, vP.y*5.0)) - 0.5)*0.35; float w = 0.09*(1.0 - 0.65*x) + 0.015; float l = smoothstep(w + 0.05, w*0.5, abs(y)); float lip = smoothstep(0.16, 0.05, abs(y - 0.10)); float on = smoothstep(vP.z, vP.z - 0.05, x); // (a split in the ice: dark, one lip of it lit)
     a = max(l*0.92, lip*0.55)*on*vP.w; c = mix(vec3(0.80,0.96,1.0), vec3(0.02,0.12,0.20), l); add = 0.0; }
   else if(k > 4.5){
@@ -75,18 +87,23 @@ void main(){
   o = vec4(c*a, a*(1.0-add));
 }`;
 
-/** The body of one struck, from its own frame: `uHot` burnt black, the fire's light along its left edge (`uRim`); `uIce` frozen white and blue; else itself. */
+/** The body of one struck, from its own frame: `uHot` burnt black, the fire's light along its left edge (`uRim`); `uIce` frozen white and blue; else itself. `uEdge` is the
+ *  colour of the light on it; `uGone` how far it has burnt away, from its edges inwards. */
 const BODY = `
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform vec4 uBox; uniform float uHot, uIce, uRim, uAlpha;
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform vec4 uBox; uniform float uHot, uIce, uRim, uAlpha, uGone; uniform vec4 uEdge;
 ${NOISE}
 float al(vec2 d){ vec2 p = vUV + d*uPx; if(p.x < uBox.x || p.y < uBox.y || p.x > uBox.z || p.y > uBox.w) return 0.0; return texture(uTex, p).a; }
 void main(){
   vec4 t = texture(uTex, vUV); float a = t.a; if(a < 0.02){ o = vec4(0.0); return; } vec3 c = t.rgb/a; float l = dot(c, vec3(0.3,0.59,0.11));
   // (the edge that faces the fire, and a thinner one over the head and shoulders)
   float edge = max(1.0 - al(vec2(-1.0,0.0)), 0.75*(1.0 - al(vec2(-2.0,0.0)))); edge = max(edge, 0.45*(1.0 - al(vec2(-3.0,-1.0)))); edge = max(edge, 0.7*(1.0 - al(vec2(0.0,-1.0)))); float round2 = max(edge, 1.0 - al(vec2(1.0,0.0)));
-  vec3 burnt = vec3(0.055,0.018,0.012) + vec3(0.40,0.125,0.035)*smoothstep(0.16,0.66,l)*(0.35 + 0.65*uRim) + mix(vec3(0.95,0.22,0.03), vec3(1.0,0.72,0.28), uRim)*edge*(0.25 + 0.75*uRim);
+  vec3 e3 = uEdge.rgb; vec3 deep = pow(e3, vec3(2.6)); vec3 burnt = vec3(0.007) + 0.045*deep + uEdge.w*deep*smoothstep(0.16,0.66,l)*(0.35 + 0.65*uRim) + mix(e3*mix(deep, vec3(1.0), 0.15), e3, uRim)*edge*(0.25 + 0.75*uRim);
   vec3 ice = mix(vec3(0.10,0.32,0.46), vec3(0.90,0.98,1.0), smoothstep(0.02,0.62,l)) + round2*vec3(0.45,0.50,0.48);
-  c = mix(c, burnt, uHot); c = mix(c, ice, uIce); o = vec4(min(c, 1.0)*a, a)*uAlpha;
+  c = mix(c, burnt, uHot); c = mix(c, ice, uIce);
+  if(uGone > 0.0){ // (how deep inside the figure this is, felt for all round at two distances)
+    float in1 = 0.0; for(int i=0;i<8;i++){ float g = float(i)*0.7854; vec2 d = vec2(cos(g), sin(g)); in1 += 0.6*al(d*4.0) + 0.4*al(d*10.0); } in1 /= 8.0;
+    float d = in1*0.72 + 0.28*fbm(vUV/uPx*0.13); float g = uGone*1.08; float stay = smoothstep(g - 0.02, g + 0.02, d); float hot = smoothstep(g + 0.13, g, d); c = mix(c, mix(e3, vec3(1.0,0.95,0.80), 0.4), hot); a *= stay; }
+  o = vec4(min(c, 1.0)*a, a)*uAlpha;
 }`;
 
 /** Uniforms are plain numbers and arrays, written each frame. */
@@ -194,7 +211,7 @@ export class Body {
     const w = t.orig.width, h = t.orig.height;
     const x0 = -sp.anchor.x * w, y0 = -sp.anchor.y * h;
     const geo = new MeshGeometry({ positions: new Float32Array([x0, y0, x0 + w, y0, x0 + w, y0 + h, x0, y0 + h]), uvs: new Float32Array([v.x0, v.y0, v.x1, v.y1, v.x2, v.y2, v.x3, v.y3]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
-    this.look = makeLook(VERT, BODY, { uPx: vec(2, [((v.x1 - v.x0) / w) * Math.sign(sp.scale.x || 1), (v.y3 - v.y0) / h]), uBox: vec(4, [Math.min(v.x0, v.x1), v.y0, Math.max(v.x0, v.x1), v.y3]), uHot: f(), uIce: f(), uRim: f(), uAlpha: f(1) }, t);
+    this.look = makeLook(VERT, BODY, { uPx: vec(2, [((v.x1 - v.x0) / w) * Math.sign(sp.scale.x || 1), (v.y3 - v.y0) / h]), uBox: vec(4, [Math.min(v.x0, v.x1), v.y0, Math.max(v.x0, v.x1), v.y3]), uHot: f(), uIce: f(), uRim: f(), uAlpha: f(1), uGone: f(), uEdge: vec(4, [1, 0.72, 0.28, 0.4]) }, t);
     this.mesh = mesh(geo, this.look);
     this.x = sp.x;
     this.y = sp.y;
@@ -203,7 +220,7 @@ export class Body {
     this.tall = Math.abs(sp.height);
     sp.destroy();
   }
-  set(p: { x: number; y: number; rot: number; size: number; hot: number; ice: number; rim: number; alpha: number }): void {
+  set(p: { x: number; y: number; rot: number; size: number; hot: number; ice: number; rim: number; alpha: number; gone?: number }): void {
     const m = this.mesh;
     m.visible = p.alpha > 0.01;
     m.position.set(p.x, p.y);
@@ -214,6 +231,11 @@ export class Body {
     u.uIce = p.ice;
     u.uRim = p.rim;
     u.uAlpha = p.alpha;
+    u.uGone = p.gone ?? 0;
+  }
+  /** The colour of the light that falls on it, and how much of its own shape shows in it. */
+  lit(c: readonly [number, number, number, number]): void {
+    (this.look.u.uEdge as Float32Array).set(c);
   }
   destroy(): void {
     const g = this.mesh.geometry;

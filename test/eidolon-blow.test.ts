@@ -2,7 +2,7 @@
 // held, and the fight's own frame again before the light), the throw, the numbers' places, and a creature of today's calls never left standing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOWS, blowMs, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, blowMs, chainOrder, leapAt, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -16,7 +16,8 @@ const FOES: Record<string, [number, number][]> = {
 const beats = BLOWS.askel.beats;
 
 test('every Eidolon with a film has its blow, about 2.2 seconds of it, its numbers there long enough to read', () => {
-  for (const id of Object.keys(SHADOW_FILMS)) {
+  for (const id of Object.keys(SHADOW_FILMS)) assert.ok(id in BLOWS, id);
+  for (const id of Object.keys(BLOWS)) {
     const b = BLOWS[id].beats;
     assert.ok(b.END >= 1600 && b.END <= 2300);
     assert.equal(blowMs(id, true), b.END);
@@ -72,6 +73,17 @@ test('a foe left standing is back on its tile; one felled lies where it was thro
   assert.equal(thrownAt(1200, true).x, 1);
   assert.ok(thrownAt(260, true).lift > 0.9);
   assert.deepEqual(thrownAt(0, true), { x: 0, lift: 0, rot: 0 });
+});
+
+test('the bolt goes to each of them once, the nearest next, and has all of them before they are thrown', () => {
+  const at = [{ x: 300, y: 200 }, { x: 40, y: 100 }, { x: 80, y: 140 }, { x: 200, y: 210 }];
+  assert.deepEqual(chainOrder(at), [1, 2, 3, 0]);
+  assert.deepEqual(chainOrder([]), []);
+  const b = BLOWS.voltara.beats;
+  for (const n of [1, 2, 4, 8, 14]) {
+    for (let i = 1; i < n; i++) assert.ok(leapAt(b, i, n) > leapAt(b, i - 1, n));
+    assert.ok(leapAt(b, 0, n) >= b.OPEN && leapAt(b, n - 1, n) <= b.SPENT - 200);
+  }
 });
 
 test('no number lies on another, and all are on the screen', () => {

@@ -55,6 +55,7 @@ const tearLook = (): Look => kept('tear', () => makeLook(VERT, TEAR, { uT: f(), 
 
 export class FireBlow implements BlowElement {
   readonly glow = [1, 0.4, 0.1] as const;
+  readonly edge = [1, 0.72, 0.28, 0.4] as const;
   readonly cold = 0;
   private river: Mesh<Geometry, Shader>;
   private tear: Mesh<Geometry, Shader> | null = null;

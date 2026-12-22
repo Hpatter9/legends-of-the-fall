@@ -1,7 +1,7 @@
 // EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to, drawn by the board's own renderer in one layer over the
 // board, the HUD away. This is what every Eidolon's has: the film's own last picture handed to its element, which opens it; the dark and its
 // lights; the struck, drawn again over the element; the camera, the whole stage's, the fight's own standing still under it; the numbers. What
-// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
+// it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
 import { Container, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
@@ -9,6 +9,8 @@ import { BLOWS, camAt, camFrame, camOn, darkAt, easeInOut, easeOut, heldAt, layN
 import { Bits, Body, DARK_N, darkLook, FIG, grid, mesh, numberOf, quad } from './blowKit';
 import { FireBlow } from './blowFire';
 import { IceBlow } from './blowIce';
+import { DawnBlow } from './blowDawn';
+import { VoltBlow } from './blowVolt';
 
 export interface BlowFoe {
   id: number;
@@ -98,12 +100,15 @@ export interface FoePose {
   ice: number;
   rim: number;
   alpha: number;
+  /** How far it has burnt away, from its edges inwards (0 to 1). */
+  gone?: number;
   fall: number;
   hid: boolean;
 }
 export interface BlowElement {
-  /** The colour of its light, and whether its embers are frost (0 or 1). */
+  /** The colour of its light on the ground and along the struck, and whose its embers and smoke are (`Bits`: 0 fire, 1 ice, 2 the dawn, 3 lightning). */
   readonly glow: readonly [number, number, number];
+  readonly edge: readonly [number, number, number, number];
   readonly cold: number;
   /** When a foe's number lands (ms). */
   numberAt(i: number): number;
@@ -111,7 +116,7 @@ export interface BlowElement {
   foe(i: number, m: Moment): FoePose;
   drop(): void;
 }
-const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow };
+const ELEMENTS: Readonly<Record<BlowSpec['element'], { new (s: BlowStage): BlowElement; warm(): Mesh<Geometry, Shader>[] }>> = { fire: FireBlow, ice: IceBlow, dawn: DawnBlow, volt: VoltBlow };
 
 export const rnd = (n: number): number => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -169,7 +174,7 @@ export class Rehearsal {
       () => {
         const bits = new Bits(16);
         bits.begin();
-        for (let i = 0; i < 9; i++) bits.put(i, W / 2, H / 2, W / 2, H / 4, i, 0.8, 0.5);
+        for (let i = 0; i < 12; i++) bits.put(i, W / 2, H / 2, W / 2, H / 4, i, 0.8, 0.5);
         bits.end(0);
         return bits.mesh;
       },
@@ -244,6 +249,7 @@ export class BlowScene {
     this.glass.addChild(this.words, this.s.cover);
     this.root.addChild(this.dark, this.s.U.mesh, this.s.field, this.bodies, this.s.O.mesh, this.glass);
     this.el = new ELEMENTS[spec.element](this.s);
+    for (const c of this.copies) c?.lit(this.el.edge);
     this.root.eventMode = 'none';
     e.stage.addChild(this.root);
     this.lay();

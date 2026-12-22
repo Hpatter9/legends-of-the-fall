@@ -398,7 +398,9 @@ export class EidolonCall {
    *  cost a frame. Not there: it is copied then, as before. */
   private lasts = new Map<string, HTMLCanvasElement>();
   private rehearsal: Rehearsal | null = null;
-  async warmShadow(id: string): Promise<boolean> {
+  /** (`trial`: another film tried in its place by the filming tool, `tools/eidolon-restage/film.mjs`) */
+  async warmShadow(id: string, trial?: (typeof SHADOW_FILMS)[string]): Promise<boolean> {
+    if (trial) (SHADOW_FILMS as Record<string, typeof trial>)[id] = trial;
     if (!(id in SHADOW_FILMS)) return false;
     const cuts = [filmOf(id, true), filmOf(id, false)];
     await Promise.all(cuts.map(async (f) => {
@@ -846,7 +848,8 @@ export class EidolonCall {
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
     this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
-      : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 })) : [];
+      : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
+        : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
   }
   private stepBlow(dt: number, ms: number): void {
     const s = this.blowOn;
