@@ -114,7 +114,7 @@ test('her cinematic comes the first time she really fights, also for a save that
   assert.equal(dueScene(m, { kind: 'duchessJoins' }), 'duchessJoins');
   markSeen(m, 'duchessJoins');
   assert.equal(dueScene(m, { kind: 'duchessJoins' }), null);
-  assert.ok(SCENES.duchessJoins.shots.some((sh) => sh.lines?.some((l) => l.text.startsWith('Does she fight for your side'))));
+  assert.ok(SCENES.duchessJoins.shots.some((sh) => sh.lines?.some((l) => l.text.startsWith('A goat. Is that all you have left'))));
 });
 
 test('Her Grace\'s Favour: a fight won with her on the field', () => {
