@@ -14,7 +14,9 @@
 html, body { background: var(--kk-bg); color: var(--kk-text); }
 body, button, input { font-family: var(--body); }
 button { border-image: none; border: 1px solid var(--kk-rim); border-radius: 5px; min-height: 44px; padding: 7px 10px; background: linear-gradient(#35372e, #23261f); color: var(--kk-text); text-shadow: none; box-shadow: inset 0 1px #ffffff0d, 0 2px 4px #0003; }
-button:active:not(:disabled) { border-image: none; background: #414333; transform: translateY(1px); padding: 7px 10px; }
+/* (no padding here: it outweighed a small button's own, which swelled under the finger, and the last chip of a full row wrapped away and lost
+   its tap; test/ui-standard.test.ts) */
+button:active:not(:disabled) { border-image: none; background: #414333; transform: translateY(1px); }
 button.primary, .hmBig, .hmBattle, .setting .toggle.on, .setting .pair button.on {
   border-image: none; border: 1px solid #bba472; border-radius: 5px; background: linear-gradient(#3b6248, #233f30);
   padding: 9px 12px; color: #fff4da; text-shadow: none; font-family: var(--body); box-shadow: inset 0 1px #e8d9a52b, 0 3px 9px #0004;

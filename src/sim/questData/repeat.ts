@@ -8,7 +8,7 @@ import type { QuestDef } from '../questData';
 const GWEN: readonly QuestDef[] = [
   {
     id: 'repGlasses',
-    title: 'The Glasses Need Washing',
+    title: 'Glasses Need Washing',
     giver: 'gwen',
     repeat: 1,
     needs: { kind: 'any' },
@@ -225,7 +225,7 @@ const ROAD: readonly QuestDef[] = [
   },
   {
     id: 'repPedlarWhetstone',
-    title: 'Sharpening, While You Wait',
+    title: 'Blades While You Wait',
     giver: 'pedlar',
     repeat: 2,
     needs: { kind: 'armies', n: 1 },

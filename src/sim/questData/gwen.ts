@@ -236,7 +236,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'twosCompany',
-    title: "Two's Company, Three's a Siege",
+    title: "Three's a Siege",
     giver: 'gwen',
     needs: { kind: 'armies', n: 3 },
     text: 'Win a boss wave with three heroes or fewer on the field',
@@ -262,7 +262,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'theLastLight',
-    title: 'The Last Light in the Window',
+    title: 'A Light in the Window',
     giver: 'gwen',
     needs: { kind: 'tier', tier: 1 },
     text: 'Win a boss wave on Elite or harder',
