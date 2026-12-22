@@ -210,9 +210,9 @@ const DRAFTS: readonly BondDraft[] = [
   ]),
   // (batch 4: the last twenty kindred pairs, bond level 1)
   D('mummy', 'shambler', 1, 'Old Bones', 'graveyard', 'Two who should be at rest sit up through the night.', [
-    ['b', 'Hobb does not know who buried him. Do you know who buried you?'],
+    ['b', 'I do not know who buried me. Do you know who buried you?'],
     ['a', 'A king. He wanted company. He never once spoke to me in the dark.'],
-    ['b', 'Hobb is not good at speaking. But Hobb will sit here.'],
+    ['b', 'I am not good at speaking. But I can sit here.'],
     ['a', 'That is more than the king did. Stay as long as you like.'],
   ]),
   D('reaper', 'demonSwordsman', 1, 'Two Edges', 'volcano', 'Both carry a blade that knows what a life is worth.', [
@@ -350,9 +350,9 @@ const DRAFTS: readonly BondDraft[] = [
   ]),
   D('satyr', 'shambler', 1, 'The Dance', 'swamp', 'The satyr plays for a dead man who has forgotten how to dance.', [
     ['a', 'You stopped walking when I played that. It is a wedding song. Do you know it?'],
-    ['b', 'Hobb\'s feet know it. Hobb does not know why.'],
+    ['b', 'My feet know it. I do not know why.'],
     ['a', 'Then I will play it again, as slowly as you like.'],
-    ['b', 'Hobb would like that. Hobb thinks there was someone who held his hand.'],
+    ['b', 'I would like that. I think there was someone who held my hand.'],
   ]),
   D('juggernaut', 'rifleBot', 1, 'Covering Fire', 'forge', 'The juggernaut walks in front, and the rifle bot shoots past him.', [
     ['b', 'SHOTS FIRED PAST YOU: THREE HUNDRED. SHOTS THAT TOUCHED YOU: NONE.'],

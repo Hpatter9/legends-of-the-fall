@@ -35,7 +35,7 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 - **Zenon** (Warlock): signed a pact to save his brother from a fever; the brother lives.
 - **Luana** (Illusionist): her sister vanished in a crowd; she still looks for the face.
 - **Maeve** (Gunslinger): a list of eleven names, ten crossed out; the last rides with a free company.
-- **Hobb** (Shambler): woke beside his own open grave; the stone says he was kind; he wore a ring. Speaks of himself as "Hobb".
+- **Hobb** (Shambler): woke beside his own open grave; the stone says he was kind; he wore a ring. He speaks slowly and plainly, as "I"; there was a wife.
 - **Rook-7** (Rifle Bot): built for a war that ended before its boiler was lit; ninety years in a sealed hall. Capitals.
 - **Kian** (Mercenary): sold to a free company at twelve, bought himself back at twenty; no child will carry a spear.
 - **Seneb** (Mummy): bound alive in the tomb of a king who did not want to be alone; three thousand years (not three centuries); a daughter.

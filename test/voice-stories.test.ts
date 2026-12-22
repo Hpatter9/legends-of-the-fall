@@ -87,16 +87,14 @@ test('the armies\' scenes agree with the words painted into their films', () => 
 
 /** Files still being rewritten (VOICE A and VOICE C): a file comes off this list as its words are done. */
 const PENDING: readonly RegExp[] = [
-  // VOICE A
-  /^quipData\.ts$/, /^trophyWall\.ts$/, /[dD]uchess\w*\.ts$/, /^unitInfoRules\.ts$/, /^sim\/awakenMats\.ts$/, /^sim\/units\.ts$/,
   // VOICE C
   /^sim\/questData/, /^sim\/questRetune/, /^sim\/questBattleData/, /^sim\/taleBattleData\.ts$/, /^sim\/eidolonChainData\.ts$/,
 ];
 /** Files whose words are not the game's voice: the record of past releases, the credits, and notes in code that no player reads. */
 const NOT_VOICE = [/^updates\.ts$/, /credits/i, /^render\/tavernLife\.ts$/, /Manifest\.ts$/, /ArtData\.ts$/];
 
-/** The same words, but for those a rule may use in earnest (a skill that refunds, a book queued, a mercenary's wages). */
-const SILLY_ANYWHERE = new RegExp(SILLY.source.replace(/\|(?:queues\?|wages\?|refunds\?|receipts\?)(?=\|)/g, ''), 'i');
+/** The same words, but for those a rule or a grave line may use in earnest (a skill that refunds, a mercenary's wages, a warlord's plume). */
+const SILLY_ANYWHERE = new RegExp(SILLY.source.replace(/\|(?:queues\?|wages\?|refunds\?|receipts\?|soup|broth|acorns|plumes\?|darlings\?|grievances\?|clauses\?|Hrrngh)(?=\|)/g, ''), 'i');
 
 /** The sentences (four words or more) in a source file's quotes, its comments left out. */
 const sentences = (src: string): string[] =>

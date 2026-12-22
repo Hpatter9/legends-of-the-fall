@@ -1,17 +1,17 @@
 // The Nemesis War's names (`docs/design/legends-expansion.md`, section 2.2; `docs/notes/nemesis-1.md`): forty to each army, in its own
-// voice: the orcs gruff, the dead cold, the beasts snarling, the Wildwood fey, the Labyrinth proud, the ogres dim, the pit grand, the yokai
+// voice: the orcs gruff, the dead cold, the beasts snarling, the Wildwood fey, the Labyrinth proud, the ogres heavy, the pit grand, the yokai
 // riddling and the golems formal. A newborn nemesis takes one its army has not given to a living or a fallen nemesis yet. Pure data.
 
 export const NEMESIS_NAMES: Readonly<Record<string, readonly string[]>> = {
   orcs: [
-    'Gash', 'Throg', 'Murzog', 'Skarr', 'Grishna', 'Uzgul', 'Bolg the Lesser', 'Krang', 'Ratbag', 'Lugdash', 'Snaga', 'Durgat', 'Hruk', 'Mogga',
+    'Gash', 'Throg', 'Murzog', 'Skarr', 'Grishna', 'Uzgul', 'Bolg the Lesser', 'Krang', 'Rathgar', 'Lugdash', 'Snaga', 'Durgat', 'Hruk', 'Mogga',
     'Azgar', 'Brakk', 'Gorbag', 'Shagrat', 'Ugluk', 'Zogg', 'Nazgar', 'Grubnak', 'Morgash', 'Thrak', 'Bugrash', 'Drogg', 'Kurgan', 'Lurz', 'Mukk',
-    'Ogdar', 'Pug', 'Rukh', 'Skulg', 'Tarvok', 'Ulgra', 'Vorg', 'Wraz', 'Yagga', 'Zurn', 'Grimbol',
+    'Ogdar', 'Purg', 'Rukh', 'Skulg', 'Tarvok', 'Ulgra', 'Vorg', 'Wraz', 'Yagga', 'Zurn', 'Grimbol',
   ],
   undead: [
     'Morrow', 'Sister Ash', 'Old Hollin', 'Veyne', 'the Pale Clerk', 'Grieve', 'Marrowin', 'Lady Cinder', 'Tallow', 'Brother Silt', 'Ossian', 'Wick',
     'Mournwell', 'Hask', 'Sallow Jen', 'Corvin', 'the Widow Rue', 'Dreg', 'Lantern Tom', 'Sexton', 'Ebb', 'Gravel', 'Halloway', 'Ivo Dust', 'Kell',
-    'Lorn', 'Mother Thorn', 'Nell Bane', 'Orrin', 'Pell', 'Quill', 'Rattle', 'Shroud', 'Tithe', 'Umber', 'Vesper', 'Whisper', 'Yew', 'Zeal', 'Barrow',
+    'Lorn', 'Mother Thorn', 'Nell Bane', 'Orrin', 'Pell', 'Quill', 'Rattle', 'Shroud', 'Tithe', 'Umber', 'Vigil', 'Whisper', 'Yew', 'Zeal', 'Barrow',
   ],
   beasts: [
     'Rend', 'Old Scar', 'Gristle', 'Ash-Pelt', 'Howl', 'Snarl', 'Ripjaw', 'Grey Mother', 'Fang', 'Blacktongue', 'Mange', 'Gnash', 'Moonbite', 'Scruff',
@@ -30,9 +30,9 @@ export const NEMESIS_NAMES: Readonly<Record<string, readonly string[]>> = {
     'Orthos', 'Pyrrhos', 'Rhodos', 'Skiron', 'Telamon', 'Xanthos', 'Zelos', 'Aethra', 'Chryse', 'Delos', 'Helike', 'Korinna', 'Thaleia', 'Xenia',
   ],
   ogres: [
-    'Big Mung', 'Lumpy', 'Grub', 'Thudd', 'Bonk', 'Old Belly', 'Krumble', 'Mudge', 'Gristlegut', 'Dunk', 'Hobb', 'Snorrt', 'Bludge', 'Clod', 'Drool',
-    'Flab', 'Gorm', 'Hulk', 'Jowl', 'Knuckle', 'Lard', 'Mash', 'Nob', 'Oaf', 'Plod', 'Rubble', 'Slab', 'Tump', 'Ugg', 'Wallop', 'Yob', 'Grumbletum',
-    'Boulderbum', 'Cudd', 'Dimm', 'Gobble', 'Hoof', 'Lump-Lump', 'Mottle', 'Squat',
+    'Mung', 'Harrak', 'Grub', 'Thudd', 'Cragback', 'Old Hunger', 'Krumm', 'Mudge', 'Gristlegut', 'Dorrak', 'Stonebelly', 'Snorrt', 'Bludge', 'Khorr', 'Drannog',
+    'Frostjaw', 'Gorrum', 'Hulk', 'Jarn', 'Knuckle', 'Lodd', 'Mash', 'Norrog', 'Orrak', 'Pike-Breaker', 'Rubble', 'Slab', 'Tump', 'Ugg', 'Wallop', 'Yorr', 'Scree',
+    'Boulder-Hand', 'Cudd', 'Dimm', 'Gaunt Mother', 'Hoof', 'Landslip', 'Mottle', 'Pass-Watcher',
   ],
   infernal: [
     'Malphar the Unquenched', 'Ishtrel', 'Vasharre', 'Zorvath', 'Lady Brimstone', 'Azrakel', 'Belphegon', 'Cinderath', 'Dagrozz', 'Eshkaal', 'Furcas',

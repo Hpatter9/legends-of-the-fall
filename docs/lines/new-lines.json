@@ -6714,7 +6714,7 @@
      "lines": [
       {
        "who": "hero",
-       "text": "Hobb had a wife. Hobb remembers. Hobb will fight for people who have someone."
+       "text": "I had a wife. I remember that now. I will fight for people who still have someone."
       }
      ]
     },
@@ -9275,7 +9275,7 @@
      "lines": [
       {
        "who": "d",
-       "text": "Hobb swears. Hobb will not fall down."
+       "text": "I swear it. I will not fall down."
       }
      ]
     },
@@ -11051,7 +11051,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Hobb does not know who buried him. Do you know who buried you?"
+       "text": "I do not know who buried me. Do you know who buried you?"
       },
       {
        "who": "a",
@@ -11059,7 +11059,7 @@
       },
       {
        "who": "b",
-       "text": "Hobb is not good at speaking. But Hobb will sit here."
+       "text": "I am not good at speaking. But I can sit here."
       }
      ]
     },
@@ -11791,7 +11791,7 @@
       },
       {
        "who": "b",
-       "text": "Hobb's feet know it. Hobb does not know why."
+       "text": "My feet know it. I do not know why."
       },
       {
        "who": "a",
@@ -11804,7 +11804,7 @@
      "lines": [
       {
        "who": "b",
-       "text": "Hobb would like that. Hobb thinks there was someone who held his hand."
+       "text": "I would like that. I think there was someone who held my hand."
       }
      ]
     }
