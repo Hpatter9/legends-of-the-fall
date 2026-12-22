@@ -72,6 +72,8 @@ export interface Framing {
   x: number;
   span: number;
   h: number;
+  /** Those the picture is on, the others gone out of it to the sides (none: everybody). */
+  only?: readonly string[];
   /** Who stands close, cut from their painting: one, or a pair face to face; none on the stage. */
   close: { who: string; side: 'mid' | 'left' | 'right' }[];
 }
@@ -84,6 +86,18 @@ export const CLOSE_MORE = 1.4;
 export function keepsClose(angle: Angle | undefined, onStage: boolean, t: number, len: number): boolean {
   const most = angle === 'low' || angle === 'dutch' || angle === 'extreme' ? LOOM_S : CLOSE_S;
   return !onStage || len < most + CLOSE_MORE || t < most;
+}
+
+/** Where a talk is seen from, `t` s into the `beat`th line of its shot: the whole stage first, then nearer; the one speaking alone; their face; the
+ *  pair again. No line is one picture from end to end, and no two lines running are seen alike. `face`: whether the speaker has a painting. */
+export type Seat = 'stage' | 'pair' | 'alone' | 'face';
+export function seatOf(beat: number, t: number, len: number, face: boolean): Seat {
+  const first: Seat = beat === 0 ? 'stage' : beat % 2 ? 'alone' : face ? 'face' : 'stage';
+  const turn = first === 'stage' ? 2.2 : first === 'face' ? CLOSE_S : 3;
+  if (len < turn + CLOSE_MORE || t < turn) return first;
+  // (a long line moves again)
+  if (len > turn + 4.6 && t > turn + 3) return first === 'alone' ? 'stage' : 'alone';
+  return 'pair';
 }
 
 /** How a shot is framed at a line of it. `shown`: the actors on the stage now, by id; `paints`: whether an actor has a painting. */
@@ -108,7 +122,7 @@ export function framingOf(scene: Scene, s: Shot, beat: number, shown: readonly s
   if (group.length && (angle === 'medium' || angle === 'two' || CLOSE.has(angle))) {
     const xs = group.map(home);
     const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-    return { x: mid, span: Math.max(110, (Math.max(...xs) - Math.min(...xs)) * 1.9), h: group.length > 1 ? 0.33 : 0.4, close: [] };
+    return { x: mid, span: Math.max(110, (Math.max(...xs) - Math.min(...xs)) * 1.9), h: group.length > 1 ? 0.33 : 0.4, close: [], only: [...new Set(group)] };
   }
   return wide(shown.map(home), s.cam.x);
 }
@@ -123,15 +137,15 @@ function wide(xs: readonly number[], at?: number): Framing {
 }
 
 /** How far each figure is moved along so that no two overlap (px): those on the picture are pushed apart until each has its own width (`l` to
- *  its left, `r` to its right), and the group is then slid back inside the picture. Those outside it are left alone. */
-export function spread(figs: readonly { x: number; l: number; r: number }[], w: number): number[] {
+ *  its left, `r` to its right) and `gap` of light beside it, and the group is then slid back inside the picture. Those outside it are left alone. */
+export function spread(figs: readonly { x: number; l: number; r: number }[], w: number, gap = 0): number[] {
   const on = figs.map((f, i) => ({ ...f, i, at: f.x })).filter((f) => f.x > -f.r && f.x < w + f.l).sort((a, b) => a.x - b.x);
   for (let pass = 0; pass < 24; pass++)
     for (let k = 1; k < on.length; k++) {
-      const gap = on[k - 1].r + on[k].l - (on[k].at - on[k - 1].at);
-      if (gap <= 0) continue;
-      on[k - 1].at -= gap / 2;
-      on[k].at += gap / 2;
+      const over = on[k - 1].r + on[k].l + gap - (on[k].at - on[k - 1].at);
+      if (over <= 0) continue;
+      on[k - 1].at -= over / 2;
+      on[k].at += over / 2;
     }
   const out = figs.map(() => 0);
   if (!on.length) return out;

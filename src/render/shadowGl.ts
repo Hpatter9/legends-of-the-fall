@@ -45,7 +45,7 @@ void panes(vec2 g, out vec2 id, out vec2 cw, out float bd){
 void main(){
   vec2 g = gl_FragCoord.xy*uPx, gw = g; if(uWarp > 0.0) gw += uWarp*(vec2(fbm(g*vec2(0.006, 0.003)), fbm(g*0.005 + 9.0)) - 0.5)*vec2(1.6, 0.6);
   vec2 id, cw; float bd; panes(gw, id, cw, bd); float r1 = h1(id+3.7), r2 = h1(id+11.3), r3 = h1(id+29.1);
-  vec2 uv = clamp(cw/uSize, 0.01, 0.99); vec3 col = textureLod(uLand, uv, 1.5).rgb;
+  vec2 uv = clamp(cw/uSize, 0.01, 0.99); vec3 col = textureLod(uLand, uv, 0.0).rgb;
   float l = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(vec3(l), col, 1.7); col = max(col, 0.0)/max(max(col.r, max(col.g, col.b)), 0.17); col = pow(col, vec3(1.3))*mix(0.4, 1.0, smoothstep(0.02, 0.52, l));
   vec3 pal = r3 < 0.45 ? uP0 : r3 < 0.78 ? uP1 : uP2; col = mix(col, pal*pal, uMix)*(0.62 + 0.62*r1);
   float an = r2*6.283; vec2 sd = vec2(cos(an), sin(an)); float streak = vn(vec2(dot(g, sd)*0.05, dot(g, vec2(-sd.y, sd.x))*0.9) + id*7.0);
@@ -76,12 +76,26 @@ void main(){
 
 /** A sheet or a painting made into paper: how deep inside its outline each point is (softly), and where the paper is pierced. */
 const PAPER = `${HEAD}
-uniform sampler2D uT; uniform vec2 uStep; uniform float uPierce; out vec4 o;
-void main(){ ivec2 sz = textureSize(uT, 0); vec2 uv = gl_FragCoord.xy/vec2(sz); float s = 0.0, w = 0.0, l = 0.0;
-  for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec4 t = texture(uT, uv + vec2(i,j)*uStep); float k = exp(-float(i*i + j*j)*0.42); s += k*smoothstep(0.25, 0.5, t.a); l += k*dot(textureLod(uT, uv + vec2(i,j)*uStep*2.6, 1.0).rgb, vec3(0.3, 0.59, 0.11)); w += k; }
+uniform sampler2D uT; uniform vec2 uStep, uOut, uMean; uniform float uPierce, uOver, uBias; out vec4 o;
+void main(){ vec2 uv = gl_FragCoord.xy/uOut; float s = 0.0, w = 0.0, l = 0.0;
+  for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec4 t = texture(uT, uv + vec2(i,j)*uStep); float k = exp(-float(i*i + j*j)*0.42); s += k*smoothstep(0.25, 0.5, t.a); l += k*dot(t.rgb, vec3(0.3, 0.59, 0.11)); w += k; }
   s /= w; l /= w; float g = 0.0;
-  if(uPierce > 0.0){ vec4 m = uPierce > 1.5 ? textureLod(uT, uv, 7.2)*0.5 + textureLod(uT, uv, 8.4)*0.5 : textureLod(uT, uv, 5.4)*0.5 + textureLod(uT, uv, 7.4)*0.5; float mean = dot(m.rgb, vec3(0.3, 0.59, 0.11))/max(m.a, 0.2); g = clamp(0.5 + (l - mean*(uPierce > 1.5 ? 0.98 : 1.12) - 0.05)*3.2, 0.0, 1.0)*smoothstep(0.86, 1.0, s); }
+  if(uPierce > 0.0){ vec4 m = textureLod(uT, uv, uMean.x)*0.5 + textureLod(uT, uv, uMean.y)*0.5; float mean = dot(m.rgb, vec3(0.3, 0.59, 0.11))/max(m.a, 0.2); g = clamp(0.5 + (l - mean*uOver - uBias)*uPierce, 0.0, 1.0)*smoothstep(0.86, 1.0, s); }
   o = vec4(s, g, 0.0, 1.0); }`;
+/** How a sheet or a painting is made into paper. */
+export interface Cut {
+  /** The size it is made at (px), and the softening, in the picture's own px. */
+  w: number;
+  h: number;
+  blur: number;
+  /** Where the paper is cut through: how sharply (0 not at all), at what is lighter than its surroundings by `over` and `bias`, the surroundings
+   *  being as wide as `near` and `far` (px of the picture). */
+  pierce: number;
+  near?: number;
+  far?: number;
+  over?: number;
+  bias?: number;
+}
 
 const FIG_VERT = `#version 300 es
 uniform vec2 uV; uniform vec4 uBox, uBend; uniform float uFlip; out vec2 q; out vec2 sp;
@@ -183,9 +197,10 @@ export class ShadowGl {
     this.soon = this.gl.getExtension('KHR_parallel_shader_compile');
     for (const name of Object.keys(PROGRAMS) as (keyof typeof PROGRAMS)[]) this.begun.set(name, this.link(name));
   }
-  /** Whether they are done (where the phone cannot say, they are waited for as each is first used). */
-  get compiled(): boolean {
-    return !this.soon || this.gl.isContextLost() || [...this.begun.values()].every((p) => this.gl.getProgramParameter(p, this.soon!.COMPLETION_STATUS_KHR));
+  /** Whether a shader is done (where the phone cannot say, it is waited for as it is first used): what is drawn with it waits, not the page. */
+  can(name: keyof typeof PROGRAMS): boolean {
+    if (this.progs.has(name) || !this.soon) return true;
+    return this.gl.isContextLost() || this.gl.getProgramParameter(this.begun.get(name)!, this.soon.COMPLETION_STATUS_KHR) === true;
   }
 
   private prog(name: keyof typeof PROGRAMS): { p: WebGLProgram; at: Map<string, WebGLUniformLocation | null> } {
@@ -291,27 +306,29 @@ export class ShadowGl {
     gl.deleteFramebuffer(f);
   }
 
-  /** A sheet's or a painting's paper outlines. `blur`: the softening, in the picture's px. `pierce`: whether the paper is cut through where
-   *  the painting is light (2: a head and shoulders, whose face is the lightest thing in it). */
-  paper(cv: HTMLCanvasElement, blur: number, pierce: 0 | 1 | 2): WebGLTexture {
+  /** A sheet's or a painting's paper outlines, drawn up to size by the graphics card, and where the light comes through them. */
+  paper(pic: HTMLCanvasElement | ImageBitmap, c: Cut): WebGLTexture {
     const gl = this.gl;
     const src = this.texture(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    if (c.pierce) gl.generateMipmap(gl.TEXTURE_2D);
+    else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    const [w, h] = [Math.round(c.w), Math.round(c.h)];
     const t = this.texture(gl.LINEAR, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, pierce ? gl.RG8 : gl.R8, cv.width, cv.height, 0, pierce ? gl.RG : gl.RED, gl.UNSIGNED_BYTE, null);
-    this.into([t], cv.width, cv.height, () => {
-      this.use('paper', { uT: src, uStep: [blur / cv.width, blur / cv.height], uPierce: pierce });
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, c.pierce ? gl.RG8 : gl.R8, w, h, 0, c.pierce ? gl.RG : gl.RED, gl.UNSIGNED_BYTE, null);
+    this.into([t], w, h, () => {
+      this.use('paper', { uT: src, uOut: [w, h], uStep: [c.blur / pic.width, c.blur / pic.height], uPierce: c.pierce, uMean: [Math.log2(Math.max(1, c.near ?? 1)), Math.log2(Math.max(1, c.far ?? 1))], uOver: c.over ?? 1.1, uBias: c.bias ?? 0.04 });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
     gl.deleteTexture(src);
-    return this.note(t, cv.width * cv.height * (pierce ? 2 : 1));
+    return this.note(t, w * h * (c.pierce ? 2 : 1));
   }
 
   /** A land's window, from its painting (small) and its look. */
-  bake(land: HTMLCanvasElement, look: LandLook): Window {
+  bake(land: HTMLCanvasElement | ImageBitmap, look: LandLook): Window {
     const gl = this.gl;
     const src = this.texture(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, land);
@@ -382,6 +399,7 @@ export class ShadowGl {
     gl.scissor(0, a, this.w, Math.max(0, Math.ceil(this.h - Math.max(0, top) / this.px) - a));
   }
   layer(t: WebGLTexture, foot: number, u: Record<string, Val>): void {
+    if (!this.can('layer')) return;
     const gl = this.gl;
     this.band((this.tops.get(t) ?? 0) * (this.sh + MARGIN * 2) - MARGIN * 2.4, foot);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -390,6 +408,7 @@ export class ShadowGl {
     gl.disable(gl.SCISSOR_TEST);
   }
   figure(t: WebGLTexture, win: Window, u: Record<string, Val>): void {
+    if (!this.can('fig')) return;
     const gl = this.gl;
     this.band(0, this.foot);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -399,12 +418,14 @@ export class ShadowGl {
   }
   /** Specks in the air: embers 0, snow 1, rain 2, motes 3, leaves and ash 4, dust 5. */
   specks(n: number, kind: number, time: number, col: readonly number[], solid: number): void {
+    if (!this.can('speck')) return;
     const gl = this.gl;
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.use('speck', { uV: [SCENE_W, this.sh], uTime: time, uKind: kind, uDot: 1 / this.px, uCol: col, uSolid: solid });
     gl.drawArrays(gl.POINTS, 0, n);
   }
   glow(x: number, y: number, rx: number, ry: number, col: readonly number[], slit: boolean): void {
+    if (!this.can('glow')) return;
     const gl = this.gl;
     gl.blendFunc(gl.ONE, gl.ONE);
     this.use('glow', { uV: [SCENE_W, this.sh], uAt: [x, y, rx, ry], uCol: col, uSlit: slit ? 1 : 0 });

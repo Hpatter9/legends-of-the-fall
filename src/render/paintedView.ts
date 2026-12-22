@@ -11,7 +11,7 @@ import { moreMark } from '../paintedButton';
 import { castOf, namesOf, type Cast, type Players } from '../sim/sceneRules';
 import { fillLine, plainText, type Scene, type Shot, type Weather } from '../sim/sceneScripts';
 import { ALL_HEROES, UNITS } from '../sim/units';
-import { lineNow, lineStart, next, shotLength, start, tick, type Cursor } from './sceneClock';
+import { beats, lineNow, lineStart, next, shotLength, start, tick, type Cursor } from './sceneClock';
 import { blipsBetween, emphasis, HIT_CUTS, outVeil, pressOf, typedCount, typeLength, VOICE_CUE, weightOf, type Voice } from './cineShots';
 import { cutOf, figBox, kenAt, kenOf, panelKey, panelOf, speakerKey, type FigKey, type Panel } from './paintedRules';
 import { figArt, landArt } from './paintedArt';
@@ -53,7 +53,7 @@ const FADE_S = 1.2;
 /** A figure's parallax: it moves this much more than the land behind it. */
 const PARALLAX = 1.6;
 /** The longest a film waits, dark, for its shadow play to be cut (ms); past it, it plays in the painted panels. */
-const SHADOW_WAIT_MS = 9000;
+const SHADOW_WAIT_MS = 4000;
 
 /** Where a hero portrait's head is, as shares of the picture: the middle across and the head's middle down (found once a picture). */
 const heads = new Map<string, Promise<{ x: number; y: number }>>();
@@ -407,6 +407,11 @@ export class PaintedRun {
     this.prev?.drop();
     this.prev = null;
     this.shadow?.snap();
+  }
+
+  /** Each beat's length, by shot (s), for the checking tool. */
+  lengths(): number[][] {
+    return this.scene.shots.map(beats);
   }
 
   private finish(how: Ending): void {

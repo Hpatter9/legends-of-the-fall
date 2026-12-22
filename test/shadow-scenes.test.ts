@@ -7,15 +7,16 @@ import { castOf } from '../src/sim/sceneRules';
 import { UNITS } from '../src/sim/units';
 import sheets from '../src/art/units/sheets.json';
 import awakened from '../src/art/awakened/manifest.json';
+import { LAND_TINTS } from '../src/render/shadowTints';
 import { AREAS } from '../src/sim/board';
 import { PAINTED_PLACES } from '../src/render/paintedRules';
 import { actorsAt, lineStart, shotLength } from '../src/render/sceneClock';
 import {
-  actingAt, bodyAt, burstOf, EYES, framingOf, gestureAt, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
+  actingAt, bodyAt, burstOf, EYES, framingOf, gestureAt, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
 } from '../src/render/shadowRules';
 
 test('every land and painted place has a window of its own', () => {
-  for (const a of [...AREAS, ...PAINTED_PLACES.map((p) => `place:${p}`)]) assert.ok(LAND_LOOK[a], a);
+  for (const a of [...AREAS, ...PAINTED_PLACES.map((p) => `place:${p}`)]) assert.ok(LAND_LOOK[a] && LAND_TINTS[a], a);
   const looks = Object.values(LAND_LOOK).map((l) => JSON.stringify([l.pat, l.cell, l.k, l.pal]));
   assert.equal(new Set(looks).size, looks.length);
 });
@@ -135,6 +136,17 @@ test('over a shoulder, the one listening is one of those the camera is on, not a
   assert.ok(at >= 0);
   const f = framingOf(s, s.shots[at], 0, ['boss', 'hero', 'mate', 'duchess'], (id) => s.cast[id].x, () => true);
   assert.deepEqual(f.close.map((c) => c.who), ['hero', 'mate']);
+});
+
+test('a talk is never one picture from end to end, and two lines running are not seen alike', () => {
+  for (const face of [true, false]) {
+    for (let b = 0; b < 6; b++) {
+      const at = (t: number) => seatOf(b, t, 9, face);
+      assert.ok(new Set([0.1, 3.2, 8].map(at)).size >= 2, String(b));
+      assert.notEqual(at(0), seatOf(b + 1, 0, 9, face));
+    }
+    assert.equal(seatOf(1, 3, 3.5, face), 'alone');
+  }
 });
 
 test('a letter spoken of is seen', () => assert.equal(toldOf('He wrote to ask if we had lived.'), 'letter'));
