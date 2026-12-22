@@ -212,7 +212,7 @@ import { armDecree, castDecree, DECREE_FULL, DECREES, decreeReady, type DecreeId
 import { lockVista, setBackdrop, setVistaRest, panBackdrop } from './render/backdrop';
 import { surfaceCorners, type Plateau } from './render/vistaRules';
 import { BoardView, loadBoardArt } from './render/boardView';
-import { keepGroup, keptFight, keptForget, keptNeed, keptState, readyPending, readyStep } from './render/texReady';
+import { keepGroup, keptFight, keptForget, keptNeed, keptState, readyPending, readyStep, restFighters } from './render/texReady';
 import { quiet, stillFrame, stillRun } from './render/handOverRules';
 import { fighterSheets, predictKept } from './render/texReadyRules';
 import { KEPT_NEEDS } from './render/keptNeedsData';
@@ -258,7 +258,9 @@ import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
 import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
-import { bfxMem } from './render/blenderFxArt';
+import { bfxMem, restBfx } from './render/blenderFxArt';
+import { REST_AFTER_MS, restsAtCamp } from './render/campRestRules';
+import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt } from './render/restArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
@@ -1182,6 +1184,7 @@ class Game {
         readyStep(this.app.renderer, false, false, false);
         this.app.ticker.stop();
       }
+      this.restSoon();
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
     watchFetching();
@@ -1243,6 +1246,8 @@ class Game {
     toolHook('__kingMoment', (from: number, to: number) => showKingMoment(levelMoment(from, to), settings().ruler));
     // (BLENDER-FX: what the effect atlases hold now, for the memory measure: `tools/blender-fx/memory.mjs`)
     toolHook('__bfxMem', bfxMem);
+    toolHook('__rest', restState);
+    toolHook('__atlases', restSources);
     // (KEEP-LEAN: the recording tool reads which large kept sheets a fight drew, and starts each content clean)
     toolHook('__kept', { state: () => keptState(this.app.renderer), forget: keptForget, predicted: () => [...this.keptPredicted()], heroes: ALL_HEROES, spells: Object.keys(SPELLS) });
     // (RUN-GEAR: bringing a run's finds home, for `tools/run-gear/shots.mjs` to stage a result card's Found row)
@@ -1261,12 +1266,36 @@ class Game {
   private keptAsked = 0;
   /** KEEP-LEAN: the large kept sheets this fight is predicted to draw (`keptNeedsData.ts`): every hero of the run, on the field or the
    *  bench (any can be swapped in), the king's castable spells, the board's foes and the run's army. */
-  private keptPredicted(): Set<string> {
-    const heroes = new Set<string>(this.run?.roster.map((h) => h.kind) ?? []);
+  private keptPredicted(run: Run | undefined = this.run): Set<string> {
+    const heroes = new Set<string>(run?.roster.map((h) => h.kind) ?? []);
     for (const u of this.b?.units ?? []) heroes.add(u.def);
     const spells = featureOpen(this.meta, 'spells') ? kingCastList(this.meta, settings().ruler) : [];
-    const army = this.run?.mode?.kind === 'army' ? this.run.mode.army : undefined;
+    const army = run?.mode?.kind === 'army' ? run.mode.army : undefined;
     return predictKept(KEPT_NEEDS, { heroes: [...heroes], spells, army });
+  }
+
+  private restTimer: ReturnType<typeof setTimeout> | undefined;
+  /** CAMP-REST: the home screen came up or was left. Left, what the next fight needs wakes at once (the War Council or the board is next); up for a
+   *  while with no fight behind it, what the next fight will not use rests (looked at again while it stays up: an atlas may still have
+   *  been loading). `campRestRules.ts`. */
+  private restSoon(): void {
+    clearTimeout(this.restTimer);
+    if (!this.homeUp) return wakeArt(this.keptPredicted());
+    holdWake();
+    this.restTimer = setTimeout(() => {
+      if (this.homeUp && this.b.phase !== 'fight') this.restAtCamp();
+      this.restSoon();
+    }, REST_AFTER_MS);
+  }
+
+  private restAtCamp(): void {
+    // (every run that could be carried on from here: the one Continue takes up, and the other modes' own)
+    const runs = [loadRun(), loadSlot('quest'), loadSlot('muster'), loadSlot('road')].filter((r): r is Run => !!r && !r.over);
+    const needs = new Set(runs.flatMap((r) => [...this.keptPredicted(r)]));
+    lightenArt(restable(), this.app.renderer.uid);
+    restArt(restsAtCamp(restable().filter((id) => !shutArt(id)), needs, runs.length > 0));
+    restFighters(this.app.renderer);
+    if (!runs.length) restBfx();
   }
 
   /** A fresh fight for the run's stage, with the squad back where it stood (or on the first free tiles). */
