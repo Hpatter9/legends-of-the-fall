@@ -387,6 +387,17 @@ export const HEADS: Readonly<Record<string, readonly [number, number]>> = {
   karasu: [0.8, 0.24], dreadPirate: [0.5, 0.2], barbarian: [0.61, 0.09], warlock: [0.59, 0.17], siegeBot: [0.44, 0.23], lancer: [0.48, 0.15], rifleBot: [0.37, 0.17],
   yamabushi: [0.76, 0.12], reaper: [0.56, 0.19], juggernaut: [0.51, 0.2],
 };
+/** The same for the awakened pictures, which hold their weapons higher still. */
+export const AWAKE_HEADS: Readonly<Record<string, readonly [number, number]>> = {
+  peasant: [0.43, 0.12], lightningMage: [0.55, 0.14], druid: [0.5, 0.1], tyrant: [0.55, 0.22], bloodGargoyle: [0.52, 0.17], warlock: [0.56, 0.11], sage: [0.49, 0.08],
+  bellWarden: [0.47, 0.11], reaper: [0.62, 0.28], wolfBard: [0.56, 0], plagueDoctor: [0.45, 0.08], falconer: [0.55, 0.1], kraken: [0.45, 0],
+  samuraiCommander: [0.52, 0.2], yamabushi: [0.62, 0.01], wizard: [0.47, 0.06], kunoichi: [0.55, 0.01], archer: [0.51, 0.1],
+};
+/** The head set by eye for a painting (`hero:knight`, `awake:knight`), if it has one. */
+export function headOf(key: string): readonly [number, number] | undefined {
+  const [kind, id] = key.split(':');
+  return kind === 'hero' ? HEADS[id] : kind === 'awake' ? AWAKE_HEADS[id] : undefined;
+}
 
 /** Where a foe's eyes are in its painting (shares across and down it, and how large), set by eye; and their colour where it is not fire's. */
 export const EYE_COL: RGB = [1, 0.42, 0.1];

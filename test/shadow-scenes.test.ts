@@ -1,5 +1,6 @@
 // SHADOW-SCENES (docs/notes/shadow-scenes.md): the rules the live shadow play is staged by.
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { SCENES, type Shot } from '../src/sim/sceneScripts';
 import { direct } from '../src/sim/cineDirector';
@@ -12,7 +13,7 @@ import { AREAS } from '../src/sim/board';
 import { PAINTED_PLACES } from '../src/render/paintedRules';
 import { actorsAt, lineStart, shotLength } from '../src/render/sceneClock';
 import {
-  actingAt, bodyAt, burstOf, cutOf, EYES, framingOf, gestureAt, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
+  actingAt, AWAKE_HEADS, bodyAt, burstOf, cutOf, EYES, framingOf, gestureAt, headOf, HEADS, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
 } from '../src/render/shadowRules';
 
 test('every land and painted place has a window of its own', () => {
@@ -151,3 +152,14 @@ test('one who fills the picture alone is seen three ways in a long line', () => 
 });
 
 test('a letter spoken of is seen', () => assert.equal(toldOf('He wrote to ask if we had lived.'), 'letter'));
+
+test('a head set by eye is a real hero\'s, on its painting, and an awakened hero has its own', () => {
+  for (const [table, pre] of [[HEADS, ''], [AWAKE_HEADS, 'awakened-']] as const) {
+    for (const [id, [x, y]] of Object.entries(table)) {
+      assert.ok(existsSync(`src/art/heroes/${pre}${id}.webp`), pre + id);
+      assert.ok(x > 0 && x < 1 && y >= 0 && y < 0.5, pre + id);
+    }
+  }
+  assert.notDeepEqual(headOf('hero:reaper'), headOf('awake:reaper'));
+  assert.equal(headOf('hero:knight'), undefined);
+});

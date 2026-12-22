@@ -18,7 +18,7 @@ import { figKeyOf, landAt, lookOf } from './paintedRules';
 import { drawFar, drawGround, drawLetter, drawNear, drawRook, LETTER_LINES } from './shadowLands';
 import { MARGIN, SCENE_W, ShadowGl, type Window } from './shadowGl';
 import {
-  actingAt, bodyAt, burstOf, cutOf, HEADS, type Cut, EYES, gestureAt, keepsClose, opening, PACE, EYE_COL, framingOf, GROUND, KINDLE_S, lightAt, lookOfLand, playsFor, poseSince, seatOf, spread, riseAt, rowOf, sinkAt, SINK_S, TURN_S, turnAt,
+  actingAt, bodyAt, burstOf, cutOf, headOf, type Cut, EYES, gestureAt, keepsClose, opening, PACE, EYE_COL, framingOf, GROUND, KINDLE_S, lightAt, lookOfLand, playsFor, poseSince, seatOf, spread, riseAt, rowOf, sinkAt, SINK_S, TURN_S, turnAt,
   toldOf, TOLD_SHEET, type Acting, type Framing, type LandLook, type Row,
 } from './shadowRules';
 
@@ -467,7 +467,7 @@ export class ShadowStage {
     const px = pic.height * (b.y1 - b.y0);
     const [near, far] = white ? [0.05, 0.1] : face ? [0.19, 0.44] : [0.055, 0.22];
     const tex = await this.gl.paper(pic, { w: pic.width * k, h: PAINT_H, blur: face ? 0.75 : 1.1, pierce: white ? 4 : 3.2, near: px * near, far: px * far, over: white ? 1.05 : face ? 0.98 : 1.12, bias: white ? 0.025 : 0.05, torn: face || key === 'keep' ? [0, 0] : b.torn }, this.slice);
-    const set = key.startsWith('hero:') ? HEADS[key.slice(5)] : undefined;
+    const set = headOf(key);
     this.paints.set(key, { tex, aspect: pic.width / pic.height, x: (b.x0 + b.x1) / 2, top: b.y0, bottom: b.y1, wide: b.x1 - b.x0, core: b.core, head: set?.[0] ?? Math.max(b.x0, Math.min(b.x1, b.face[0])), crown: set?.[1] ?? b.y0, small: face });
     if ('close' in pic) pic.close();
   }
