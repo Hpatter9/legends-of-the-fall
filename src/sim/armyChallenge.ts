@@ -11,9 +11,14 @@ import { HEROES } from './units';
 
 export type Challenge = 'Comfortable' | 'Matched' | 'Stretch' | 'Overmatched';
 
-export function challengeLabel(strength: number, target: number): Challenge {
+/** The share of the target a party needs for a fight to be called Matched: on Normal, and on Hard and above. SECOND-HOUR (the director's
+ *  word: "Matched" should mean a fight you will probably win; `docs/notes/second-hour.md`): at 0.9 a Hard called Matched was won 52 times in
+ *  120 by a party with the buildings the camp calls for; at 1.1, 32 in 44. The word alone: no fight is touched. */
+export const MATCHED_FROM = { normal: 0.9, harder: 1.1 };
+
+export function challengeLabel(strength: number, target: number, tier = 0): Challenge {
   const ratio = target > 0 ? strength / target : 0;
-  return ratio >= 1.3 ? 'Comfortable' : ratio >= 0.9 ? 'Matched' : ratio >= 0.7 ? 'Stretch' : 'Overmatched';
+  return ratio >= 1.3 ? 'Comfortable' : ratio >= (tier > 0 ? MATCHED_FROM.harder : MATCHED_FROM.normal) ? 'Matched' : ratio >= 0.7 ? 'Stretch' : 'Overmatched';
 }
 
 function peakPower(a: Army, tier: number): number {
@@ -42,7 +47,7 @@ export const firstArmyAhead = (m: Pick<Meta, 'armies'>, a: Army, tier: number): 
 export function armyChallenge(m: Meta, a: Army, tier: number, party: readonly string[] = m.party) {
   const strength = partyPower(m, party);
   const target = armyTarget(a, tier, partySlots(m));
-  const label = challengeLabel(strength, target);
+  const label = challengeLabel(strength, target, tier);
   // (a party with no one in it is Overmatched by anything)
   // (FIRST-WIN: to a newcomer any fight but the first army's Normal is lost, whatever the estimate makes of it: measured)
   if (tooSoon(m, a, tier, party)) return { strength, target, label: 'Overmatched' as Challenge };

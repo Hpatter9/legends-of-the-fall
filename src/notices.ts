@@ -43,6 +43,13 @@ export class Notices {
     return !!this.current || (this.q.length > 0 && this.hooks.screen().menus);
   }
 
+  /** News still owed, wherever the player is: for a page about to open over the camp. (`due` asks whether it could show now, and just after
+   *  a win the menus are not yet noted as up: the next army's page opened over the news.) */
+  get waiting(): boolean {
+    this.clean();
+    return this.owed.length > 0;
+  }
+
   /** What is owed (for the tools). */
   get owed(): readonly Notice[] {
     return this.current ? [this.current, ...this.q] : this.q;

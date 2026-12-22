@@ -5,7 +5,8 @@ import { ARMIES } from '../src/sim/armies';
 import { xpFor } from '../src/sim/levels';
 import { newMeta, type Meta } from '../src/sim/meta';
 import { readFileSync } from 'node:fs';
-import { focusAfterClear, nextFight, openFights, pointedArmy, tierCleared } from '../src/nextFightRules';
+import { focusAfterClear, nextFight, openFights, pointedArmy, pointedFight, tierCleared } from '../src/nextFightRules';
+import { challengeLabel } from '../src/sim/armyChallenge';
 import { newcomer } from '../src/sim/firstWin';
 import { campWarning } from '../src/campAdviceRules';
 import { campStates } from '../src/warTableRules';
@@ -115,5 +116,39 @@ describe('NEXT-FIGHT', () => {
       else if (beasts.label === 'Stretch' && hard.some((h) => ['Matched', 'Comfortable'].includes(h.label))) { assert.equal(next.tier, 1, `level ${level}`); after++; }
     }
     assert.ok(after > 0, 'the Hard first, while the new army is a Stretch');
+  });
+  it('SECOND-HOUR: every party is pointed at the best there is: a fight not yet won, or told why there is none', () => {
+    let stretch = 0;
+    let none = 0;
+    for (const beaten of [1, 2, 3, 5]) for (const hard of [false, true]) for (let level = 1; level <= 60; level += 1) {
+      const m = afterHard(level);
+      Object.assign(m.castle, { mageTower: 1 });
+      const won = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 }, ...(hard ? { hard: { 1: { won: 15, clears: 1 } } } : {}) } as Meta['armies'][string];
+      ARMIES.slice(0, beaten).forEach((a) => (m.armies[a.id] = JSON.parse(JSON.stringify(won)) as Meta['armies'][string]));
+      const at = `${beaten} beaten${hard ? ', Hards too' : ''}, level ${level}`;
+      const open = openFights(m);
+      const to = pointedFight(m);
+      if (!to) {
+        none++;
+        assert.ok(open.every((f) => f.label === 'Overmatched'), at);
+        // (the camp's fallback: the first open army not beaten, else the last: it says Overmatched, and what to do first)
+        const front = ARMIES.find((a) => open.some((f) => f.army.id === a.id) && !(m.armies[a.id]?.clears > 0)) ?? open[open.length - 1].army;
+        assert.match(campWarning(m, front, open.find((f) => f.army.id === front.id)!.tier)!, /Overmatched, you are likely to lose\. First /, at);
+        continue;
+      }
+      if (newcomer(m)) continue;
+      assert.equal(tierCleared(m, to.army.id, to.tier), false, `${at}: a tier already won`);
+      const fair = open.filter((f) => f.label === 'Matched' || f.label === 'Comfortable');
+      if (!fair.length) {
+        stretch++;
+        const best = Math.max(...open.filter((f) => f.label === 'Stretch').map((f) => f.ratio));
+        assert.equal(open.find((f) => f.army.id === to.army.id && f.tier === to.tier)!.ratio, best, `${at}: the best of the Stretches`);
+      }
+    }
+    assert.ok(stretch > 5 && none > 5, `both met: ${stretch}, ${none}`);
+  });
+  it('a harder tier is Matched only from 1.1 of its target; Normal from 0.9', () => {
+    assert.deepEqual([0.89, 0.9, 1.29, 1.3].map((r) => challengeLabel(r * 1000, 1000, 0)), ['Stretch', 'Matched', 'Matched', 'Comfortable']);
+    for (const tier of [1, 2, 3, 4]) assert.deepEqual([0.69, 0.7, 1.09, 1.1, 1.3].map((r) => challengeLabel(r * 1000, 1000, tier)), ['Overmatched', 'Stretch', 'Stretch', 'Matched', 'Comfortable']);
   });
 });
