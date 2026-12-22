@@ -62,6 +62,7 @@ import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
+import { cardStay, END_WAIT_MS, endWaitMs, MARCH_RATE, waitingOnBench, waitingWords } from './betweenRules';
 import { showFallen } from './fallenCard';
 import { keepFall, keepLives, keptKey, owedBy, settleFallen } from './sim/livesKept';
 import { flushPlan } from './flushRules';
@@ -344,16 +345,12 @@ const ZOOM = 1.6;
 const FOLLOW_IN = 2.1;
 /** A dark layer over the whole board (the paused board's shade, HERO-LIFT's veil, BOSS-ENTRANCE's darkening): its strength is its alpha. */
 const darkLayer = (): Graphics => new Graphics().rect(-6000, -6000, 12000, 12000).fill({ color: 0x05070a, alpha: 1 });
-/** How long the board stays on show after the last kill before the wave recap comes up (ms). */
-const END_WAIT_MS = 2000;
 /** FREEZE-FIX: what a page loaded again after a lost graphics context finds in the session: where the player was, and when it was. */
 const CTX_RESUME = 'legends.ctxResume';
 const CTX_RELOADED = 'legends.ctxReloaded';
 /** The king's spell orbs' row under the top bar in a fight (40 px orbs and the gaps round them, BATTLE-HUD): what the boss's bar sits below. */
 const ORBS_ROW = 48;
-/** How long the short wave card stays once the march has arrived, how long with no march at all, and its fade (WAVE-RECAP). */
-const PASS_AFTER_MARCH_MS = 1400;
-const PASS_NO_MARCH_MS = 3200;
+/** The short wave card's fade (WAVE-RECAP); how long it stays is `cardStay` in `betweenRules.ts`. */
 const PASS_FADE_MS = 450;
 /** SPELL-AIM: how often what an aimed spell would strike is reckoned again while the finger is still (ms): the fighters walk in and out. */
 const AIM_REFRESH_MS = 160;
@@ -454,6 +451,14 @@ class Game {
   private noticeRun = 0;
   /** How long the fight has been over (ms): the recap waits `END_WAIT_MS` after the last kill, so the deaths play out. */
   private endWait = 0;
+  /** FIX-RUNS: how long this end's wait is: shorter for a wave won with more to come (`endWaitMs`). Held once the wave is settled, as the run has
+   *  moved on by then. */
+  private endWaitFor(): number {
+    if (this.settled) return this.endWaitOf;
+    const waves = waveArmyOf(this.run)?.waves.length ?? Infinity;
+    return (this.endWaitOf = endWaitMs(this.b.phase === 'won' && !this.b.duel, this.run.stage < waves));
+  }
+  private endWaitOf = END_WAIT_MS;
   /** The heart-burn after a fall with hearts left: `t` real ms since it began, `swapped` once the fallen heroes rise, `started` once its fight is on (`fightAt`: when). Nothing is settled until it is over; no prompt. */
   /** This fight's loss has had its cinematic asked for (once a fight: `refresh` runs often). */
   private lossScened = false;
@@ -2020,6 +2025,14 @@ class Game {
     }
   }
 
+  /** FIX-RUNS: whether a boss's scene is about to begin: the bench and the board take no finger until it does. */
+  private bossComing(on: boolean): void {
+    if (on === this.bossWaits) return;
+    this.bossWaits = on;
+    document.body.classList.toggle('bossComing', on);
+  }
+  private bossWaits = false;
+
   /** The entrance goes (its end, a tap, or its deadline): the card and bars, the shade and the drone go, the boss stands on its tile, and the
    *  camera returns to the deploy's framing. */
   private endIntro(): void {
@@ -2066,6 +2079,31 @@ class Game {
       for (let u = 0; u < b.board.w; u++) if (isDeployTile(v, b.board.d) && standable(tileAt(b.board, u, v)) && !unitAt(b, u, v)) return [u, v];
     return null;
   }
+
+  /** FIX-RUNS: heroes on the bench who could stand on the board now (`waitingOnBench`). */
+  private benchWaiting(): number {
+    if (this.b.phase !== 'deploy' || this.auto || !this.freeTile()) return 0;
+    const own = this.run.squad.flatMap((id) => heroOf(this.run, id) ?? []).filter((h) => !h.guest).map((h) => h.kind);
+    const benched = this.run.roster.filter((h) => !h.guest && !this.onBoard(String(h.id)) && canJoin(this.run, h.id)).map((h) => h.kind);
+    return waitingOnBench(benched, own, squadLimit(this.run));
+  }
+  /** FIX-RUNS: Fight! tapped with a hero left on the bench and room for it: the first tap draws the eye to the bench, the next fights. True
+   *  when this tap was the first. */
+  private askBench(): boolean {
+    const n = this.benchWaiting();
+    if (!n || this.intro || this.duelWait || this.questBlock()) return false;
+    if (this.benchAsked?.b === this.b && this.benchAsked.n === n) return false;
+    this.benchAsked = { b: this.b, n };
+    play('block');
+    const line = $('benchLine');
+    for (const e of [line, ...document.querySelectorAll('#bench .card:not(.placed):not(.twinOn)')]) {
+      e.classList.remove('look');
+      void (e as HTMLElement).offsetWidth;
+      e.classList.add('look');
+    }
+    return true;
+  }
+  private benchAsked: { b: Battle; n: number } | null = null;
 
   private begin(): void {
     // (BOSS-ENTRANCE: the fight never begins under an entrance: it goes first)
@@ -2708,12 +2746,15 @@ class Game {
       if (!this.ultm.queue.current || this.ultm.queue.runsEffects) this.fx.step(dt);
       // (DUEL-SHOW: a duel's crowd erupts and slumps before its outcome. FREEZE-FIX: nothing else is waited for: a call or a moment
       // still playing has a second left at most (above), and fades under the wait every fight's end has)
-      if (this.endWait < END_WAIT_MS && !this.duelShow.ending) {
+      if (this.endWait < this.endWaitFor() && !this.duelShow.ending) {
         this.endWait += dt;
-        if (this.endWait >= END_WAIT_MS) this.refresh();
+        if (this.endWait >= this.endWaitFor()) this.refresh();
       }
     }
     if (this.intro) this.stepIntro(dt);
+    // (FIX-RUNS: from the deploy's first frame to the scene's: it used to come in over a hand already hiring or merging, whose taps also put it
+    // off. The wait is a moment (the screen at rest) and never more than the entrance's own deadline)
+    this.bossComing(!!this.intro && !this.intro.started);
     // (MERGE-FLAIR: a merge's reaction plays between waves, when the effects' own clock is still)
     this.fx.stepFlairs(Math.min(dt, 250));
     this.stepPassing(dt);
@@ -2745,7 +2786,8 @@ class Game {
     this.stepLift(this.liftWanted(inspected));
     this.shadePause();
     // (MARCH-STAYS: stepped whether or not a march is on: once it is over the party stands, idling, where it arrived)
-    this.chain.step(dt);
+    // (FIX-RUNS: the march a little quicker than it was made, whatever the fight's speed: `MARCH_RATE`; the standing party idles at its own)
+    this.chain.step(this.chain.active ? dt * MARCH_RATE : dt);
     if (this.chain.active) {
       const f = this.chain.focus();
       if (f) {
@@ -3440,7 +3482,9 @@ class Game {
     const spots = b.units.filter((u) => u.side === 'hero' && u.alive && u.u >= 0).map((u) => spot(u.u, u.v));
     if (b.phase === 'deploy' && this.hover && this.drag?.moved) spots.push(spot(this.hover[0], this.hover[1]));
     // (a hero chosen with a tap: any free tile may be the next tap's, so those behind him show)
-    if (b.phase === 'deploy' && !this.drag?.moved && this.chosen !== null && !this.onBoard(this.chosen)) for (let u = 0; u < b.board.w; u++) if (standable(tileAt(b.board, u, b.board.d - 1))) spots.push(spot(u, b.board.d - 1));
+    // (and so is it while one is held, or waits on the bench: every free tile a hero may be set on shows through him)
+    const choosing = b.phase === 'deploy' && ((this.drag && !this.drag.pan && this.drag.id && this.drag.moved) || (this.chosen !== null && !this.onBoard(this.chosen)) || this.benchWaiting() > 0);
+    if (choosing) for (let v = 0; v < b.board.d; v++) if (isDeployTile(v, b.board.d)) for (let u = 0; u < b.board.w; u++) if (standable(tileAt(b.board, u, v)) && !unitAt(b, u, v)) spots.push(spot(u, v));
     const feet = this.kingField.feet();
     return kingHides(feet.x, feet.y, spots);
   }
@@ -3896,6 +3940,8 @@ class Game {
     registerCamCover(HORN_CORNER);
     const canvas = this.app.canvas;
     canvas.addEventListener('pointerdown', (e) => {
+      // (FIX-RUNS: the boss's scene is about to begin: the board and the bench wait for it, `bossComing`)
+      if (this.intro && !this.intro.started) return e.preventDefault();
       // (HERO-LIFT: while a hero is lifted, a tap on the board, the veil or the hero, only puts it back and closes its stats)
       if (tapClosesLift(!!this.lift && this.lift.out === null)) {
         e.preventDefault();
@@ -3947,7 +3993,9 @@ class Game {
     bindDuck($('bossCard'), 'boss');
     // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
     this.events.onShow = (open) => duck(open, 'event');
-    $('fight').addEventListener('click', () => this.begin());
+    $('fight').addEventListener('click', () => {
+      if (!this.askBench()) this.begin();
+    });
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {
       if (this.b.phase !== 'deploy' || !autoMergeOpen(this.meta)) return;
@@ -4916,7 +4964,7 @@ class Game {
     p.wait += dt;
     // (POPUP-GUARD: a card with lines to read (a level, a find, a fall) stays long enough to read them, the march counted; a quiet
     // wave's card goes as quickly as it did)
-    const stay = Math.max(p.marched ? PASS_AFTER_MARCH_MS : PASS_NO_MARCH_MS, p.wait + p.read - p.shown);
+    const stay = cardStay(p);
     if (p.wait >= stay - PASS_FADE_MS) card.classList.add('leaving');
     if (p.wait >= stay) this.passOn();
   }
@@ -6213,7 +6261,7 @@ class Game {
     this.syncScene();
     const n = heroesPlaced(b);
     const ended = b.phase === 'won' || b.phase === 'lost';
-    const ready = ended && (!!this.auto || this.endWait >= END_WAIT_MS);
+    const ready = ended && (!!this.auto || this.endWait >= this.endWaitFor());
     // (the Nemesis War, phase 4: a duel lost or run out of time is not the wave lost: its own settle, then the wave's fight)
     if (ready && b.duel && b.phase === 'lost' && !this.settled) {
       this.settled = true;
@@ -6483,6 +6531,12 @@ class Game {
     // (FIRST-HOUR: the hint counts the party picked for this run: a new save has three heroes, not five)
     if (needHire) $('hireHint').textContent = hireHintWords(run.pool?.length ?? 0);
     buy.classList.toggle('primary', needHire);
+    // (FIX-RUNS: a hero hired and left on the bench, with room on the board: said on the Fight! button itself, so nothing moves for it)
+    const waits = this.benchWaiting();
+    const line = $('benchLine');
+    line.hidden = !waits || !this.b.units.some((u) => u.side === 'hero');
+    if (waits) line.textContent = waitingWords(waits);
+    $('fight').classList.toggle('waits', !line.hidden);
     buy.title = block === 'bench' ? 'The bench holds 10 heroes: merge a pair, recycle one or send one to the field to hire another' : '';
     // (the Auto merge button shows while a pair is ready, with how many: MERGE-TWO)
     // (DEPLOY-ZOOM: Auto merge is earned by beating the second army, Auto place the fourth, `featureUnlocks.ts`; each is told once)
