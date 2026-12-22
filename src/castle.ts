@@ -81,7 +81,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ffd700',
     statName: 'Starting Run Gold',
     perLevelShort: '+10 Gold / Lv',
-    lore: 'The royal vaults. They pay for every march.',
+    lore: 'The keep\'s coin, behind one door. Every march sets out with more gold.',
   },
   {
     id: 'armoury',
@@ -93,7 +93,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ff8533',
     statName: 'Hero Attack Power',
     perLevelShort: '+5% ATK / Lv',
-    lore: 'The keep\'s relics behind dragonfire glass. Raises all hero attack power, and its keepers find more relic shards.',
+    lore: 'The keep\'s relics, behind dragonfire glass. Raises every hero\'s attack, and its keepers find more relic shards.',
   },
   {
     id: 'barracks',
@@ -104,7 +104,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ff4d4d',
     statName: 'Hero Max Vitality',
     perLevelShort: '+6% HP / Lv',
-    lore: 'Hard drill and iron rations. Toughens every hero with lasting health.',
+    lore: 'Beds, fires and a hard drill yard. Gives every hero more health for good.',
   },
   {
     id: 'mageTower',
@@ -115,7 +115,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#38bdf8',
     statName: 'Mana and spells',
     perLevelShort: 'Mana; new spells',
-    lore: 'Converging astral rings that quicken the king\'s mana and teach the king new spells.',
+    lore: 'A lamp that burns above the keep all night. Quickens the king\'s mana and teaches the king new spells.',
   },
   {
     id: 'stable',
@@ -126,7 +126,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#4ade80',
     statName: 'Tactical March Speed',
     perLevelShort: '+4% Speed / Lv',
-    lore: 'Barded warhorses and wind-blessed tack. Heroes stride across the battlefield faster.',
+    lore: 'Warhorses, rested and well shod. Heroes cross the battlefield faster.',
   },
   {
     id: 'library',
@@ -137,7 +137,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#c084fc',
     statName: 'Hero Combat XP',
     perLevelShort: '+6% XP / Lv',
-    lore: 'Illuminated codices of ancient campaigns. Multiplies the XP heroes earn from every fight.',
+    lore: 'The books that were carried out of the fallen keeps. Heroes earn more XP from every fight.',
   },
   {
     id: 'chapel',
@@ -149,7 +149,7 @@ export const CHAMBERS: ChamberDef[] = [
     // (CHAPEL-CARD: the King page has been open from the start since KING-FIRST 4; the Chapel keeps its rooms, for the fallen)
     statName: 'Rooms for the fallen',
     perLevelShort: 'Opens rooms',
-    lore: 'The consecrated cathedral of the Keep. Its rooms keep watch over your fallen: Vigil, then Last Rites.',
+    lore: 'One bell, and a light kept for the fallen. Its rooms watch over them: Vigil, then Last Rites.',
   },
   {
     id: 'hall',

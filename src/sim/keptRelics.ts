@@ -86,10 +86,10 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   phoenixFeather: { id: 'phoenixFeather', name: 'Phoenix Feather', rarity: 'legendary', lore: 'It has burned before. It will burn again.', plays: 'ten lives', n: { hp: [0.5, 1] }, glyph: 'P', art: 'phoenix' },
   // ---- Unique (one of each, won whole by a feat)
   karnokHourglass: { id: 'karnokHourglass', name: "Karnok's Hourglass", rarity: 'unique', lore: 'Karnok ended every road. This is the one he could not.', plays: 'anything', n: { ms: [6000, 6000] }, feat: "Reach the Long Road's tenth waystone (stage 100).", glyph: 'K' },
-  lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He kept his death in a jar. Now you keep it.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
+  lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He hid his death where no one would find it. The keep has it now.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
   firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
   // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)
-  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It takes a long time to end.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
+  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
 };
 
 export const KEPT_IDS = Object.keys(KEPT) as KeptId[];

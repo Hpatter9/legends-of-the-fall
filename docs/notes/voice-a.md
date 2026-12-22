@@ -3,8 +3,8 @@
 The owner's ask (December 2026): no more jokes; the words of a dark gothic legend (`docs/design/voice.md`). This half is everything a hero
 says in passing (`src/quipData.ts`: seventy heroes, eight moments, three lines each, written by hand from each hero's story), what two of
 them say to each other after a fight, the foes' threats, the loading tips, the results and recaps, the lines under the achievements,
-Duchess, the trophy wall, Hester and Rustam, the ores, the books' histories, the relics' and Boons' lines, the events on the road and the
-advice after a loss. `docs/samples/voice/a-first.md` has ten heroes before and after.
+Duchess, the trophy wall, Hester and Rustam, the ores, the books' histories, the events on the road and the
+advice after a loss (the relics' and Boons' lines are VOICE B's). `docs/samples/voice/a-first.md` has ten heroes before and after.
 
 - **Duchess only bleats** ("Mehh."), with no brackets. Her daily find in the hay is something left there by the people of the keep.
 - **Renamed:** `AWARD_JOKES` is `AWARD_LINES`, `FOE_GRUMBLES` is `FOE_THREATS` (and their keys in `docs/lines/new-lines.json`), a trophy's
