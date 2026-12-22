@@ -113,5 +113,5 @@ in Nivra's.
 - Nivra's shards are flat pieces, and for a moment a few stand close about her numbers.
 - Her blocks of ice stand a little to one side of the largest foes.
 - The offline list now carries about 4.7 MB of films.
-- Aurelan's and Voltara's landings have not been through `clip.mjs --check` (it needs their films), nor measured for smoothness. In their clips: 2 flashes at
+- Aurelan's and Voltara's landings have not been through `clip.mjs --check` (it needs their films), nor measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
   most in any second, no sample at full.
