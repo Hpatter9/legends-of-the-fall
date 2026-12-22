@@ -222,8 +222,14 @@ its first screen. Now a screen waits for its own, and the rest come behind.
 - **Behind** (`loadBehind`, `loadRest`): three at a time, the heroes owned first, then the armies open from the newest back, then the
   rest, then the other rulers one by one. Nothing comes behind during a fight or a draw. One that fails is asked for again with a
   growing wait; so are the camp's and the Rookery's paintings (`loadUntilIn`).
-- **The offline worker** is registered, on a first visit, once the game is up, and handed what was fetched before it took charge.
-  The worker itself is unchanged.
+- **The offline worker** is registered, on a first visit, once the game is up, then **handed what was fetched before it took charge**:
+  the page asks for each of those files again through it, the browser's own cache answers, and the worker keeps each only if its hash is
+  the one it lists (QUICK-UPDATES' `own`). An installed game says "installed" only after that, or its worker, which fetches afresh
+  whatever it lacks, would fetch them all a second time. The worker is unchanged.
+- **A new player's film has the line first** (`Game.start`): the title, then the intro, need none of the fight's pictures, so those start
+  once the film is in, at Begin whatever the film does, or after eight seconds, and come while it plays. On a fast line, or offline, they
+  have two seconds to be done before the film starts: all their work on its first moments had the film given up as one that will not
+  start (found by the offline tour).
 
 ## Measured against 0.796.0 (CPU x4, a first visit, taps made the instant they can be; seconds)
 
@@ -258,5 +264,36 @@ less means letting sheets go again, which this does not do.
 middle of 21 fights, was 250 ms against 217 ms for 0.796.0 in the same sitting: about two of this slow machine's frames, near the
 spread between runs. It was 267 with sheets coming in during fights, which is why they now wait; the price is the card a little
 oftener on a very slow line (6 Mbps: twice in five runs, where it had not been needed).
-Not soaked in the page: the Daily, the Long Road, quest battles and duels, which go through the same gate and whose sheets the test
-above covers. The Muster is in neither (the Nemesis War is off).
+The Muster is in no check (the Nemesis War is off).
+
+## With 0.801.0's new worker and shadow play
+
+- **A new player who reads the title for three seconds, 20 Mbps, CPU x4** (`film.mjs`): from Begin to the film 9.7 s before the film had
+  the line first, 2.6 s after; the king's pick up at 57 s, then 49. One who taps through at once and skips the film meets the first
+  deploy about 2 s later than before (31 s, then 33).
+- `handover.mjs` (new): a first visit against a server that lets files be kept, as the game's host does: nothing fetched before the worker
+  is sent twice but the shell, in a tab or installed. Installed, nine rulers' pictures (15 MB) may still come both ways: the page loads
+  them while the worker is part of the way down a list it made earlier. A look at the store just before each fetch, in the worker's
+  `fill`, would end it. (A private window, which the other tools open, never answers from its cache: this tool keeps a profile.)
+- `modes.mjs` (new): the Daily, the Long Road walked on into its next stretch, a quest battle with its guest, a duel with a nemesis from
+  outside the army (a build with the Nemesis War's switch on: no duel can happen in the game as it is) and the Fox Guise carried to
+  another army, each begun at 20 Mbps with 206 sheets still to come: every fighter had its picture throughout.
+
+## What holds the memory at the camp
+
+Measured with Chromium's own memory dump (393x852 at two device pixels), and by letting things go to see what came back:
+
+| | Renderer | Graphics process |
+| --- | --- | --- |
+| The camp, as it settles | 1,117 MB | 64 MB |
+| The same, once the browser is told memory is short | 634 MB | 62 MB |
+| After a run, back at the camp, memory short | 655 MB | 324 to 356 MB |
+| ... every picture taken off the graphics card | 654 MB | 225 to 305 MB |
+| ... and all 243 fighters' sheets dropped as well | 670 MB | 305 MB |
+
+- About **480 MB is the browser's own cache of decoded pictures**, which it fills to its budget whatever the game holds and drops by itself
+  when memory is short. It is not the game's to give back.
+- So **letting the fighters' sheets go frees next to nothing**: their pixels are already gone when it matters. Not built.
+- What the game does hold for good: **182 MB of effect atlases** as decoded bitmaps (the king's spells, the heroes' skills, the Blender
+  effects), from the first minute whether or not a fight needs them (a device of 4 GB or less, and every iPhone, already loads the
+  spells' at a quarter); and after a run some **130 to 216 MB of pictures on the graphics card**, never let go at the camp.

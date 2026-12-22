@@ -588,15 +588,26 @@ class Game {
     }
     // (INTRO-SHADOW: the intro is fetched while the title is read, so it is in by Begin on all but the slowest connection)
     // (FIX-SPEED 2: and first: on a new player's line the film comes before the fight's pictures, which it needs none of, and they come
-    //  while it plays; together, a player who had read the title waited ten seconds more on a 20 Mbps line. A film long in coming, or that
-    //  cannot be had, holds the pictures up twelve seconds at the most)
-    const filmIn = fresh ? Promise.race([warmIntro(), new Promise((ok) => setTimeout(ok, 12000))]) : Promise.resolve();
-    // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one)
-    const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
-    const title = fresh ? fontsIn.then(() => titleBeat()).then(() => (intro ? playStory(intro) : undefined)) : null;
+    //  while it plays; together, a player who had read the title waited ten seconds more on a 20 Mbps line. They start once the film is in
+    //  or cannot be had, at Begin whatever the film does, or after eight seconds)
+    let begun: () => void = () => undefined;
+    const begin = new Promise<void>((ok) => (begun = ok));
+    const filmIn = fresh ? Promise.race([warmIntro(), begin, new Promise((ok) => setTimeout(ok, 8000))]) : Promise.resolve();
     // (FIX-SPEED 2, docs/notes/fix-speed.md: the fighters' sheets are no longer all waited for here: the worn ruler's alone, and below,
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
-    await Promise.all([filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()])), fontsIn]);
+    const art = filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()]));
+    // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one.
+    //  The pictures have two seconds to be done first: on a fast line, or with no connection, all their work would land on the film's first
+    //  moments, and the film was given up as one that will not start)
+    const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
+    const film = async (): Promise<void> => {
+      begun();
+      if (!intro) return;
+      await Promise.race([art, new Promise((ok) => setTimeout(ok, 2000))]);
+      await playStory(intro);
+    };
+    const title = fresh ? fontsIn.then(() => titleBeat()).then(film) : null;
+    await Promise.all([art, fontsIn]);
     if (title) await title;
     this.world.sortableChildren = true;
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);

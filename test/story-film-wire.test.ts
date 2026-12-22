@@ -143,7 +143,7 @@ test('the intro: once a save, and only when its file is in', () => {
   assert.ok(existsSync('src/films/intro.mp4'));
   assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /film\.name === 'intro' \? \{ still: TITLE_PICTURE, clear: true \}/);
   // (and it is fetched while the title is read)
-  assert.match(readFileSync('src/main.ts', 'utf8'), /const filmIn = fresh \? Promise\.race\(\[warmIntro\(\), [^\n]*\n[\s\S]{0,400}const title = fresh/);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /const filmIn = fresh \? Promise\.race\(\[warmIntro\(\), [^\n]*\n[\s\S]{0,2000}const title = fresh/);
   assert.match(readFileSync('src/kingPick.ts', 'utf8'), /#kingPick\.omVeil \{ animation: none;/);
 });
 

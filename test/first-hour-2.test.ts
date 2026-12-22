@@ -161,7 +161,8 @@ describe('FIRST-HOUR-2: the coach card and the words on screen', () => {
     const main = readFileSync('src/main.ts', 'utf8');
     // (FILM-WIRE-2: the intro film, when it is in, plays between the title card's Begin and the king pick, and nothing else does)
 // (FIX-SPEED 2: a new player's film plays in the title's own step, while the pictures come; a save with no king has both here)
-    assert.match(main, /fontsIn\.then\(\(\) => titleBeat\(\)\)\.then\(\(\) => \(intro \? playStory\(intro\) : undefined\)\)/);
+    assert.match(main, /fontsIn\.then\(\(\) => titleBeat\(\)\)\.then\(film\)/);
+    assert.match(main, /const film = async \(\)[^\n]*\n\s*begun\(\);\n\s*if \(!intro\) return;\n[^\n]*\n\s*await playStory\(intro\);/);
     assert.match(main, /if \(!title\) await titleBeat\(\);\n\s*const film = [^\n]*introFilm\(this\.meta\)[^\n]*\n\s*if \(film\) \{\n\s*markFilm\(this\.meta, film\.name\);\n\s*saveMeta\(this\.meta\);\n\s*if \(!title\) await playStory\(film\);\n\s*\}\n\s*await pickKing\(this\.meta\);/);
     assert.match(readFileSync('src/titleBeat.ts', 'utf8'), /ornateMenu\(\{ id: 'titleBeat'/);
   });

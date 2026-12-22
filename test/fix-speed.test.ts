@@ -33,9 +33,12 @@ test('the start does not wait on cutouts or strips a fight has not asked for', (
 test('a player with no save reads the title while the pictures load', () => {
   const main = read('src/main.ts');
   assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\)/);
-  // (the film first, then the fight's pictures, held up no more than twelve seconds)
-  assert.match(main, /await Promise\.all\(\[filmIn\.then\(\(\) => Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\)\]\)\), fontsIn\]\);\n\s*if \(title\) await title;/);
-  assert.match(main, /Promise\.race\(\[warmIntro\(\), new Promise\(\(ok\) => setTimeout\(ok, 12000\)\)\]\)/);
+  // (the film first, then the fight's pictures: at Begin whatever the film does, or after eight seconds)
+  assert.match(main, /Promise\.race\(\[warmIntro\(\), begin, new Promise\(\(ok\) => setTimeout\(ok, 8000\)\)\]\)/);
+  assert.match(main, /const art = filmIn\.then\(\(\) => Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\)\]\)\);/);
+  assert.match(main, /await Promise\.all\(\[art, fontsIn\]\);\n\s*if \(title\) await title;/);
+  // (and on a fast line their work is done before the film starts, never on top of its first moments)
+  assert.match(main, /await Promise\.race\(\[art, new Promise\(\(ok\) => setTimeout\(ok, 2000\)\)\]\);\n\s*await playStory\(intro\);/);
   assert.match(main, /if \(!title\) await titleBeat\(\);/);
 });
 
