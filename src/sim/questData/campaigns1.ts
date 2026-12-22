@@ -2,10 +2,10 @@
 // its own, five or six parts long, the stars rising along the story, and each ending on a quest battle (`../questBattleData/campaigns1.ts`)
 // or a hard fight:
 // - **The Drowned Bell** (Mother Teal, a fisherwife): opens with the Undead Legion cleared; the finale is a battle to survive the tide.
-// - **The Cartographer's Folly** (Pim Ashby, a mapmaker): opens with three armies cleared; a map of every land, with one wrong on purpose.
+// - **The Last Map** (Pim Ashby, a mapmaker): opens with three armies cleared; a true map of every land, and the road drawn wrong.
 // - **The Thirteen Keys** (Brannock, the gaoler): opens with the Labyrinth cleared; the finale is a battle to protect the prisoner.
 // - **Red Harvest** (Maren Fold, a farmer's widow): opens with the Beast Packs cleared on Hard; the finale is a battle to spare the cub.
-// - **The Glass Orchard** (Sorrel Vane, an alchemist): opens with the Wildwood cleared on Hard; fruit that grows only on battlefields.
+// - **The Glass Orchard** (Sorrel Vane, an alchemist): opens with the Wildwood cleared on Hard; fruit that grows only on battlefields, for the infirmary.
 // - **The Iron Choir** (Edda Coalbrook, the forge-hand): opens with the Golem Forge cleared; the finale is a battle to race the furnace.
 // Every part is a `campaign` slot quest: the first is drawn now and then, the next goes up as the part before is handed in. Pure data.
 
@@ -113,7 +113,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     mood: 'heroic',
   },
 
-  /* ------------------------------------------------------------ The Cartographer's Folly (Pim Ashby) */
+  /* ------------------------------------------------------------ The Last Map (Pim Ashby) */
   {
     id: 'folly1Orc',
     title: 'The Last Map, I: The Orc Camp',
@@ -224,11 +224,11 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 6 },
     text: 'Fell the Horned Ogre without a hero falling',
     offer: [
-      'The wagon I told you of had followed the old map. The one before it followed mine. I had marked the ogre country as open pasture, because I was tired and did not ask. Nineteen people.',
+      'The wagon I told you of had followed the old map. The one before it followed mine. I had marked the ogre country as open pasture, because I was tired and did not ask. Twenty-three people.',
       'The Horned Ogre still holds that road. Fell him, and bring every one of your heroes back. I cannot add another name to it.',
     ],
     going: 'The sheet is finished but for one corner. I know what belongs there. I cannot draw it while he lives.',
-    done: ['The road is open. I walked it and set nineteen stones along it, and the map shows each one. I have left the corner beside them blank. It is not mine to fill.'],
+    done: ['The road is open. I walked it and set twenty-three stones along it, and the map shows each one. I have left the corner beside them blank. It is not mine to fill.'],
     goal: { kind: 'bossDown', n: 1, boss: ['hornedOgre'], flawless: true },
     reward: { crowns: 220, chest: 'silver', keepsake: 'A finished map of every land, one corner left blank' },
     mood: 'sad',
@@ -269,7 +269,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
       'The same law holds. No spell near it, and none of yours dead for it, or it is only a piece of iron.',
     ],
     going: 'I have oiled the second lock. I had to scrape nineteen winters out of it first.',
-    done: ["Two. I put Reeve's name on the wall beside the lock. She asked me what the scratching was, so I told her about him. It is the longest we have ever spoken."],
+    done: ["Two. I put Reeve's name on the wall beside the lock. She heard the scratching and wanted to know what it was, so I told her about him. It is the longest we have ever spoken."],
     goal: { kind: 'bossDown', n: 1, boss: ['minotaurChampion'], flawless: true, noSpells: true },
     reward: { crowns: 160 },
     mood: 'grim',
@@ -469,7 +469,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'army', army: 'wildwood' }, { kind: 'tier', tier: 1 }] },
     text: 'Win 10 waves of the Wildwood on Hard without a spell',
     offer: [
-      'There are forty soldiers in the infirmary with the grave-chill, and nothing I brew will warm them. One thing would. A glass tree grows only where a battle has been fought, and its fruit draws the cold out of a wound.',
+      'There are thirty soldiers in the infirmary with the grave-chill, and nothing I brew will warm them. One thing would. A glass tree grows only where a battle has been fought, and its fruit draws the cold out of a wound.',
       'I have a single seed. It must be planted in ground that no spell has touched. Win me such a field in the Wildwood, on Hard.',
     ],
     going: 'The seed is in my pocket, wrapped in wool. It hums when a wounded man passes.',
@@ -493,7 +493,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
       'The Wildwood would have killed these soldiers. Let it save them instead. Fell eighty of its fighters, on Hard, where the roots can reach.',
     ],
     going: 'Its first leaf has turned towards the forest. It knows where you are.',
-    done: ['It stands as high as my shoulder, and there is red in the trunk, very faint. I lost two of the forty while it grew. I will not lose a third.'],
+    done: ['It stands as high as my shoulder, and there is red in the trunk, very faint. I lost two of the thirty while it grew. I will not lose a third.'],
     goal: { kind: 'kills', n: 80, ofArmy: 'wildwood', tier: 1 },
     reward: { crowns: 160 },
     mood: 'eerie',
@@ -513,7 +513,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
       'Fell him there on Hard. Let none of your heroes fall: the tree takes no side, and it would drink from them as gladly.',
     ],
     going: 'I have dug the bed beneath his oak. I dug it by night, and he watched me do it.',
-    done: ['One plum, the colour of a chapel window. I gave it to the youngest of them, and he asked me for bread. The first words in a month. We need thirty-seven more.'],
+    done: ['One plum, the colour of a chapel window. I gave it to the youngest of them, and he asked me for bread. The first words in a month. We need twenty-seven more.'],
     goal: { kind: 'bossDown', n: 1, boss: ['forestBoss2'], tier: 1, flawless: true },
     reward: { crowns: 200 },
     mood: 'mysterious',
@@ -533,7 +533,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
       'I would not ask it if I had another way. Send three heroes at most, let one be pressed to a quarter of their health, and let two ultimates answer it. Twelve times, on Hard.',
     ],
     going: 'The branches ring when the wind is from the forest. I stand under them and hope that the sound is you.',
-    done: ['I heard the whole orchard ring at once, and I knew that you had stood. There are thirty plums on the branch. Go and see the infirmary. They are sitting up.'],
+    done: ['I heard the whole orchard ring at once, and I knew that you had stood. There are twenty plums on the branch. Go and see the infirmary. They are sitting up.'],
     goal: { kind: 'wavesWon', n: 12, army: 'wildwood', tier: 1, ultsIn: 2, lowHp: true, most: 3 },
     reward: { crowns: 240 },
     mood: 'heroic',
@@ -650,7 +650,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'golems' },
     text: 'Clear the Golem Forge on Hard with no hero falling',
     offer: [
-      'The Forge Titan was poured last, from the deepest part of our hall. The strongest voices are in it, and its furnace gives breath to all the rest.',
+      'The Forge Titan is the first thing that the old forge ever made. The deepest part of our hall went into its furnace, with the strongest voices, and that furnace gives breath to all the rest.',
       'Clear the whole Golem Forge on Hard, first wave to last, and let nobody fall. My people have had enough company down there.',
     ],
     going: 'The furnace glows on the underside of the clouds tonight. I have put on my forge apron. I do not know why. It seemed right.',
@@ -670,11 +670,11 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'golems' },
     text: 'Win the quest battle The Furnace Race (Kwame and Ravi must fight)',
     offer: [
-      "The Titan's furnace is going out. Once it is cold nothing will break that iron, and eleven of my people will sing in the dark until the mountain wears away. My brother is one of them.",
+      "The Titan's furnace is going out. Once it is cold nothing will break that iron, and nine of my people will sing in the dark until the mountain wears away. My brother is one of them.",
       'Break it while it still glows. You will not have long. Go now, please.',
     ],
     going: 'The glow is sinking. If you are going, go.',
-    done: ['Eleven notes, one after another, and his came last. He was late. Then the hall was quiet. I made this from the iron that held him. It gives that one note, and it is true.'],
+    done: ['Nine notes, one after another, and his came last. He was late. Then the hall was quiet. I made this from the iron that held him. It gives that one note, and it is true.'],
     goal: { kind: 'battle', n: 1, battle: 'ironFurnaceRace' },
     reward: { crowns: 400, chest: 'gold', keepsake: "A tuning fork forged from the choir's last note" },
     mood: 'heroic',

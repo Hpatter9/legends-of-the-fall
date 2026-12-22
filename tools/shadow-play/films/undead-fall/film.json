@@ -1,0 +1,124 @@
+{
+  "title": "The Undead Legion, laid to rest",
+  "out": "army-broken-undead",
+  "length": 7.5,
+  "kbps": 1150,
+  "figures": {
+    "lich": [
+      "src/art/cine/foe-lichKing.webp",
+      1,
+      2.4
+    ]
+  },
+  "strips": {
+    "sword": [
+      "src/art/units/hires/skeleton_warrior.png",
+      216,
+      156,
+      0,
+      7,
+      2,
+      1.4
+    ],
+    "spear": [
+      "src/art/units/hires/skeleton_spearman.png",
+      252,
+      188,
+      0,
+      7,
+      2,
+      1.4
+    ],
+    "swordFall": [
+      "src/art/units/hires/skeleton_warrior.png",
+      216,
+      156,
+      4,
+      4,
+      2,
+      1.4
+    ],
+    "spearFall": [
+      "src/art/units/hires/skeleton_spearman.png",
+      252,
+      188,
+      4,
+      4,
+      2,
+      1.4
+    ]
+  },
+  "lands": [
+    "graveyard",
+    "snow"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      1.6,
+      5.9,
+      0.65,
+      0.8,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.2,
+      "holyChime-1",
+      0.8
+    ],
+    [
+      0.38,
+      "ultImpact-1",
+      0.7
+    ],
+    [
+      0.6,
+      "frostCrack-1",
+      0.9
+    ],
+    [
+      1.1,
+      "frostCrack-2",
+      0.8
+    ],
+    [
+      1.5,
+      "frostShatter-1",
+      0.8
+    ],
+    [
+      2.3,
+      "boneClatter-1",
+      0.7
+    ],
+    [
+      2.8,
+      "boneClatter-2",
+      0.7
+    ],
+    [
+      3.3,
+      "boneClatter-1",
+      0.5
+    ],
+    [
+      3.4,
+      "slam-1",
+      0.3
+    ],
+    [
+      3.9,
+      "slam-2",
+      0.3
+    ],
+    [
+      4.6,
+      "holyChime-1",
+      0.5,
+      0.8
+    ]
+  ]
+}

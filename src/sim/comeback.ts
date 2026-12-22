@@ -120,22 +120,22 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   // (too low for the army: train first, and say where the XP is easier to come by)
   if (army && under) {
     out.push({ id: 'train', text: `Train your heroes: ${the(army)} ${tier ? `on ${tierOf(tier).name} ` : ''}is meant for level ${meant}, and your party averages level ${level}.`, ...(heroesOpen ? { button: 'Heroes', go: { to: 'heroes' } as ComebackGo } : {}) });
-    if (tier > 0) out.push({ id: 'easier', text: `Drop back to ${tierOf(tier - 1).name} for a while. The XP still counts, and so does your dignity.`, button: 'Armies', go: { to: 'armies', army: army.id } });
+    if (tier > 0) out.push({ id: 'easier', text: `Drop back to ${tierOf(tier - 1).name} for a while. The XP counts there too, and your heroes will be ready sooner.`, button: 'Armies', go: { to: 'armies', army: army.id } });
     else {
       // (the strongest army the party is already up to, a cleared one first: the place to farm)
       const easier = ARMIES.filter((a) => a.id !== army.id && armyUnlocked(m, a.id) && a.level < army.level && a.level <= level + UNDER_BY).sort((x, y) => Number(armyCleared(m, y.id)) - Number(armyCleared(m, x.id)) || y.level - x.level)[0];
-      if (easier) out.push({ id: 'easier', text: `Farm ${the(easier)} (level ${easier.level}) for XP and crowns, then come back with a grudge.`, button: 'Armies', go: { to: 'armies', army: easier.id } });
+      if (easier) out.push({ id: 'easier', text: `Farm ${the(easier)} (level ${easier.level}) for XP and crowns, then come back stronger.`, button: 'Armies', go: { to: 'armies', army: easier.id } });
     }
   }
 
   // (strength the save has earned but not taken: a rank or an awakening, talent points)
   const rise = heroesOpen ? party.find((k) => readyToRise(m, k)) : undefined;
-  if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. It is free strength; take it.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
+  if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. Take it: it costs nothing more.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
   const thinker = heroesOpen ? party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id))) : undefined;
-  if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Points in the pocket stop no axes.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
+  if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Spend them before the next march.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
 
   // (things bought with what the save holds: chests at the camp, a castle upgrade, a summon)
-  if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest waits' : 'chests wait'} at the camp, bottom left of the Battle tab. They will not open themselves.`, button: 'Chests', go: { to: 'chests' } });
+  if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest waits' : 'chests wait'} at the camp, bottom left of the Battle tab. Open them before you march.`, button: 'Chests', go: { to: 'chests' } });
   if (modeOpen(m, 'castle') && !m.works) {
     const build = BUILDING_IDS.filter((id) => {
       const c = nextCost(m.castle, id);
@@ -148,8 +148,8 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   const stones = stonesOf(m);
   if (!rookeryOpen || !ravensHelp(m)) {
     /* (no Rookery yet: nowhere to send a raven from; or nothing left for one to bring) */
-  } else if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. One might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
-  else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${count(m.crowns, 'crown')} doing nothing. A chest of ravens might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
+  } else if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. Send them: a new hero may answer.`, button: 'Send ravens', go: { to: 'recruit' } });
+  else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${count(m.crowns, 'crown')} unspent. A chest of ravens may bring a new hero to the keep.`, button: 'Send ravens', go: { to: 'recruit' } });
 
   // (the party itself: a synergy one hero short, with an owned hero who would wake it; no one at the front)
   const benched = m.unlocked.filter((k) => !party.includes(k) && UNITS[k]);
@@ -158,15 +158,15 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
     if (!next || next.need - c.count !== 1) continue;
     const who = benched.find((k) => traitsOf(k).includes(c.trait.id));
     if (!who) continue;
-    out.push({ id: 'synergy', text: `One more ${c.trait.name} hero wakes "${next.text}". ${nameOf(who)} is right there, doing nothing in particular.`, button: 'Party', go: { to: 'party' } });
+    out.push({ id: 'synergy', text: `One more ${c.trait.name} hero wakes "${next.text}". ${nameOf(who)} is on the bench and has it.`, button: 'Party', go: { to: 'party' } });
     break;
   }
   if (party.length && !party.some((k) => roleOf(k) === 'front')) out.push({ id: 'front', text: 'Nobody stood at the front. Bring a sturdy hero to take the blows, and keep the shooters behind them.', button: 'Party', go: { to: 'party' } });
 
   // (the plain advice, when the save has little else to say)
-  out.push({ id: 'ground', text: 'Tanks in the front row, shooters on high ground. The hills are there for a reason.' });
+  out.push({ id: 'ground', text: 'Tanks in the front row, shooters on high ground. Shots from above hit harder.' });
   // (FIX-LATE-GAME: a party at the top level has no XP left to earn: the last pointer says what is still theirs to change)
   if (party.length && party.every((k) => levelOfKind(m, k) >= MAX_LEVEL)) out.push({ id: 'again', text: 'Your heroes are as strong as levels make them. What is left to change is who marches, where they stand, and when the king casts.' });
-  else out.push({ id: 'again', text: 'Your heroes keep every level they earned. Each loss is XP with a bruise on it.' });
+  else out.push({ id: 'again', text: 'Your heroes keep every level they earned. Even a lost battle leaves them stronger.' });
   return out.slice(0, Math.max(2, max));
 }

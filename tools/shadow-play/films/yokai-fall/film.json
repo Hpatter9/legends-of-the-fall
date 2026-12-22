@@ -1,0 +1,87 @@
+{
+  "title": "The Yokai Night Parade, concluded",
+  "out": "army-broken-yokai",
+  "length": 7.5,
+  "kbps": 1200,
+  "figures": {
+    "oni": [
+      "src/art/cine/foe-oniKing.webp",
+      1,
+      2.6
+    ],
+    "fox": [
+      "src/art/cine/foe-yokaiFox.webp",
+      0.5,
+      1.6
+    ],
+    "nine": [
+      "src/art/cine/foe-nineTails.webp",
+      0.5,
+      1.6
+    ]
+  },
+  "strips": {},
+  "lands": [
+    "shrine",
+    "crystal"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      1.8,
+      5.7,
+      0.65,
+      0.7,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.05,
+      "drumHit-1",
+      0.7
+    ],
+    [
+      0.2,
+      "swingSword-2",
+      0.9
+    ],
+    [
+      0.38,
+      "ultSlash-1",
+      0.8
+    ],
+    [
+      0.95,
+      "drumHit-2",
+      0.5,
+      0.8
+    ],
+    [
+      1.1,
+      "windGust-1",
+      0.9
+    ],
+    [
+      1.6,
+      "rustle-1",
+      0.8
+    ],
+    [
+      2.1,
+      "rustle-2",
+      0.7
+    ],
+    [
+      2.6,
+      "windGust-2",
+      0.5
+    ],
+    [
+      3.4,
+      "holyChime-2",
+      0.4
+    ]
+  ]
+}

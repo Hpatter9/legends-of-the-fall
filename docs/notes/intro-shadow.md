@@ -101,11 +101,11 @@ sh tools/intro-shadow/make.sh     # about ten minutes: prep, two renders side by
 ```
 
 - `prep.py` cuts the paper and saves the glass's colours into `tools/intro-shadow/work/` (ignored by git).
-- `film.html` + `film.js` + `gl.js` + `puppet.js`: the film as a page. `FILM.frame(t)` draws the frame at `t` seconds and returns it;
+- `film.html` + `film.js` + `gl.js` + `puppet.js`: the film as a page (how a puppet turns is the shared kit's, `tools/shadow-play/`). `FILM.frame(t)` draws the frame at `t` seconds and returns it;
   nothing reads a clock, so it renders the same every time.
-- `render.mjs` steps the page in the installed Chromium and pipes the frames to ffmpeg (`--from`, `--to`, `--still 12.5,14`).
-- `stills.py 12.5,14,15.2` makes a sheet of stills at those times in under a minute, for working on one scene.
-- `sound.py` builds the mix and muxes it; `sheet.py` makes the contact sheet.
+- `node tools/shadow-play/render.mjs tools/intro-shadow` steps the page in the installed Chromium and pipes the frames to ffmpeg (`--from`,
+  `--to`; `--still 12.5,14` writes those frames to `work/stills/`).
+- `sound.py` builds the mix and muxes it.
 - The scenes' times are `T` at the top of `film.js`, and again in `sound.py`; change both together.
 
 ## What is still weak, honestly

@@ -1,0 +1,120 @@
+{
+  "title": "The keep grows, 2",
+  "length": 7,
+  "kbps": 1400,
+  "figures": {
+    "keep1": [
+      "src/art/war-table/keep-1.webp",
+      2,
+      2.0
+    ],
+    "keep2": [
+      "src/art/war-table/keep-2.webp",
+      2,
+      2.0
+    ]
+  },
+  "lights": {
+    "win1": [
+      "src/art/war-table/keep-1.webp",
+      2
+    ],
+    "win2": [
+      "src/art/war-table/keep-2.webp",
+      2
+    ]
+  },
+  "strips": {
+    "man": [
+      "src/art/units/hero_res_peasant.png",
+      160,
+      120,
+      1,
+      4,
+      2.4,
+      1.8
+    ],
+    "knight": [
+      "src/art/units/cls_paladin_1.png",
+      76,
+      69,
+      0,
+      8,
+      4,
+      2.6
+    ]
+  },
+  "lands": [
+    "oasis",
+    "plains"
+  ],
+  "music": [
+    [
+      "triumph",
+      0,
+      0,
+      7,
+      0.6,
+      0.5,
+      0.8
+    ]
+  ],
+  "cues": [
+    [
+      0.4,
+      "hitHeavy-1",
+      0.4,
+      0.8
+    ],
+    [
+      1.4,
+      "earthRumble-1",
+      0.8
+    ],
+    [
+      1.5,
+      "gateHit-1",
+      0.5
+    ],
+    [
+      2.05,
+      "wallHit-1",
+      0.8
+    ],
+    [
+      2.4,
+      "slam-1",
+      0.8
+    ],
+    [
+      2.9,
+      "slam-2",
+      0.8
+    ],
+    [
+      2.6,
+      "earthRumble-2",
+      0.7
+    ],
+    [
+      3.5,
+      "slam-1",
+      0.9
+    ],
+    [
+      4.3,
+      "slam-2",
+      1.0
+    ],
+    [
+      4.5,
+      "crowdCheer-1",
+      0.4
+    ],
+    [
+      4.6,
+      "horn-1",
+      0.4
+    ]
+  ]
+}
