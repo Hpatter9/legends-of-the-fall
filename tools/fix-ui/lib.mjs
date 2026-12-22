@@ -56,11 +56,17 @@ export async function open(w, h, kind = 'late', { extra = {}, settings = {}, fix
     }
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ruler: 'iron_stag', ...settings }));
   }, [m, settings, tips]);
-  await page.goto(base);
-  if (m) {
-    await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
-    await page.waitForTimeout(1500);
-    await clear(page);
+  // (a page that will not open is shut again: left open, each one slowed the next until none would)
+  try {
+    await page.goto(base);
+    if (m) {
+      await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
+      await page.waitForTimeout(1500);
+      await clear(page);
+    }
+  } catch (e) {
+    await ctx.close().catch(() => {});
+    throw e;
   }
   page.__size = `${w}`;
   return { ctx, page };

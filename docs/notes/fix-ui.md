@@ -162,6 +162,24 @@ its answer leaves it up; answered, Back is its Continue.
   or scroll, nor over a two-line title on one ("III · Beyond the Veil").
 - **"Open all"** over the camp's chests was a plain gold square: it is the painted gold plate.
 
+### The last walk (0.804, 360 and 412)
+
+- **The recap's Skip** lay over the last letter of VICTORY: the title is a little smaller on a narrow phone.
+- **Rank up / Awaken on a hero's card** was a flat peach box, the one unpainted thing there: the painted gold plate.
+- **The road's loss card**: "Restart from the waystone · stage 11" broke over three lines and its words ran on to the plate's foot; the two
+  ways stand one under the other. The checkpoint banner's "Waystone 1" broke before its number.
+- **The War Council's March** wore two icons, its medal and a pair of swords: the medal alone.
+- **The army page's Auto switch and count of runs**, once lit, were flat green and orange boxes: the painted plates.
+- **The Castle's Shop, Codex and Trophies at 360** ran on to their plates' corner pieces; so did the words of a film's "Watch" row and of a
+  building's Looks row.
+- **Heroes not yet met in the codex** were plain black squares: silhouettes again.
+- **The War Council's search** never widened past 400 px ("samurai" read "murai") and showed the browser's blue cross: it widens, with the
+  painted cross.
+- **The Rookery's inner page**: Back wore Continue's medallion beside its chevron; "40 held" was dim on the gold plate; at 360 "Send 10
+  ravens" reached the plate's corner.
+- **A quest paper's Progress line** lay in the dark of the paper's crease: a paper-coloured glow lifts it.
+- **The tutorials' "▲" and "▼"** were typed: the painted arrows the board itself uses.
+
 ## Portraits that ended in a straight edge
 
 Sixteen heroes' portraits were cut off straight where a wing, a cape or an arm met the side of its painting (the Yamabushi and the Karasu most).
@@ -199,7 +217,7 @@ others (★ ☆ ▲ ▼ ✓ 🔒 ♛ ⚔ ☠ ✦ ● ○) are drawn as pictures 
 
 ## Suggestions (not faults)
 
-- Settings mixes plain rectangle buttons (Copy, Load, Change, What is it?) with the ornate ones; so do "Auto" on the army page and the
+- Settings mixes plain rectangle buttons (Copy, Load, Change, What is it?) with the ornate ones; so do the
   green buy bars on the Stall's Chests tab.
 - The Mage Tower's gate cards show a square scene painting where the other buildings are cut-outs.
 - The codex's Terrain tab uses flat colour swatches; the caravan's trader is a flat stand-in.
@@ -208,4 +226,4 @@ others (★ ☆ ▲ ▼ ✓ 🔒 ♛ ⚔ ☠ ✦ ● ○) are drawn as pictures 
 
 `npm run typecheck` and `npm run web` after every batch; the tests of what each batch touched (`ui-standard`, `tutorial`,
 `first-steps`, `starter`, `quest-board`, `long-road-map`, `king`, `war-table`, `chest`, `art-sweep`, `party`, `settings`, `spell-fan`,
-`thumb-hud`, `hero-live`, `events`), all passing; the braces of every stylesheet counted after each change. The full suite was not run.
+`thumb-hud`, `hero-live`, `events`), all passing; the braces of every stylesheet counted after each change; the full suite on each head handed over.
