@@ -1,6 +1,6 @@
 // The page's talking: heroes' quips and Duchess's bleats, glued to the rules (`render/quipRules.ts`), the words (`quipData.ts`)
 // and the bubble (`quipView.ts`). Everything goes through one `QuipBox` so the whole page shares one rate limit, and the
-// settings' "Hero quips" switch silences the lot (a tap on Duchess still gets its "Mehh."). It only draws; nothing here
+// settings' "Hero voices" switch silences the lot (a tap on Duchess still gets its "Mehh."). It only draws; nothing here
 // changes the game, and the picks come from a side stream of the save's seed.
 
 import { UNITS } from './sim/units';

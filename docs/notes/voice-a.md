@@ -10,6 +10,7 @@ advice after a loss. `docs/samples/voice/a-first.md` has ten heroes before and a
 - **Renamed:** `AWARD_JOKES` is `AWARD_LINES`, `FOE_GRUMBLES` is `FOE_THREATS` (and their keys in `docs/lines/new-lines.json`), a trophy's
   `humorousLore` is `after`. Four achievements have new names (the ids stay): Her Grace is *A Crown of Tin*, Her Grace's Favour *She Came to
   Us*, Livestock Tactician *The Lucky Bleat*, Haystack Forager *Under the Hay*.
+- **Settings** calls the speech bubbles "Hero voices" (they were "Hero quips"; the saved switch is the same).
 - **Gone, as the game never showed them:** the "cursed mirror" quips and the list of what Duchess had eaten.
 - **Tests:** `test/voice.test.ts` fails on the old jokes' words in the finished files, on a line two heroes share and on brackets in a
   hero's line. Changed with the owner's ask: Duchess's lines (no "Nom", no brackets), Hobb no longer groans in every one of his 24 lines, and
