@@ -87,7 +87,7 @@ import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen, seenScene 
 import { onAwakened } from './awakenView';
 import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts';
 import { previewFrames } from './render/sceneClock';
-import { siteLevel } from './sim/castle';
+import { siteLevel, siteName } from './sim/castle';
 import { heroStats } from './sim/talents';
 import { runKitStats, settleFinds } from './sim/runGear';
 import { powerOf, powerText } from './sim/power';
@@ -124,7 +124,7 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine, stillNews, builtLine, tiersOf } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory, warmIntro } from './storyFilm';
@@ -199,7 +199,7 @@ import { CTX, ctxReload } from './contextRules';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { resultShown } from './screenRules';
-import { focusAfterClear, pointedArmy } from './nextFightRules';
+import { focusAfterClear, pointedArmy, pointedFight } from './nextFightRules';
 import { newcomer } from './sim/firstWin';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
@@ -944,6 +944,11 @@ class Game {
           else oweBuilt(q, site, siteLevel(this.meta.castle, site, site === 'chapel'), learnt.length > 0);
           oweSpells(q, learnt);
         });
+        // (SECOND-HOUR: in a run its card waits for the camp, the owner's rule; that it stands is said now, in the line the run's news has)
+        if (!this.homeUp) {
+          const mine = spellsOfMine({ kind: 'spells', tiers: tiersOf(learnt) }, this.kingSpells());
+          toastLines([builtLine(siteName(site), site, siteLevel(this.meta.castle, site, site === 'chapel'), mine?.tiers.reduce((k, t) => k + t.spells.length, 0) ?? 0)]);
+        }
       },
     });
     this.bindCoach();
@@ -2234,10 +2239,11 @@ class Game {
       const menus = this.homeUp && !$('home').hidden;
       return { menus, cardUp: this.cardUp(), coachUp: coach.showing };
     },
+    still: (n) => stillNews(n, { cast: Object.values(this.meta.king?.casts ?? {}).some((c) => (c ?? 0) > 0), learnt: (id) => Object.values(this.meta.king?.trees ?? {}).some((t) => !!t?.nodes[id]) }),
     show: (n, done) => {
       if (n.kind === 'spells') {
         // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
-        const mine = spellsOfMine(n, new Set((this.meta.king?.owned ?? [settings().ruler]).flatMap((r) => schoolOf(r).spells)));
+        const mine = spellsOfMine(n, this.kingSpells());
         return mine ? showSpellTier(mine, () => this.home.openGate('spells'), done) : done();
       }
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
@@ -2262,6 +2268,10 @@ class Game {
       showBuilt(n.site, n.level, done);
     },
   });
+  /** The spells the kings held can learn. */
+  private kingSpells(): Set<string> {
+    return new Set((this.meta.king?.owned ?? [settings().ruler]).flatMap((r) => schoolOf(r).spells));
+  }
   /** A card, sheet, film, reveal or Settings is up over the page (the coach's own cards aside): QUIET-NOTICES' hold, and (LONG-ROAD 3) the
    *  advice tips', so nothing opens over another card. */
   private cardUp(): boolean {
@@ -5250,7 +5260,7 @@ class Game {
       : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')}` };
     const joke = Rng.from(run.seed, won ? 0x7e1 : 0x7e2).pick(won ? RECAP_WIN : RECAP_LOSS);
     // (a real defeat, no heart left: a few pointers on how to come back stronger, each with its way there once the recap is left)
-    const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta), ...(daily ? { daily: { date: daily, runes: run.runes?.bag.length ?? 0, grow: (pointedArmy(this.meta) ?? ARMIES[0]).id } } : {}) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
+    const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta), next: this.nextOf(), ...(daily ? { daily: { date: daily, runes: run.runes?.bag.length ?? 0, grow: (pointedArmy(this.meta) ?? ARMIES[0]).id } } : {}) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
     // (JRPG-RECAP: the run's results screen at the top: each hero's XP over the run, the MVP, the gold and crowns counted up)
     const results = runResult(this.meta, recapOf(run), head, { cleared: recapOf(run).cleared, hearts: heartsBurned(recapOf(run)) }, run);
     // (KEPT-RELICS 4: the bosses' trophies, home as relic shards)
@@ -5269,6 +5279,12 @@ class Game {
     const army = armyOfRun(r);
     this.closeResult();
     this.home.open(r.mode?.kind === 'road' ? `The Long Road stopped you at stage ${roadStageOf(r)}. Set out again from its signpost.` : r.mode?.kind === 'muster' ? (r.cleared ? 'The Warchief has fallen: the Dark Council reshuffles.' : 'The Warchief’s Muster holds. Call it again from the Dark Council.') : r.mode?.kind === 'daily' ? `Daily over at wave ${r.best}/${DAILY_WAVES}. Tomorrow's boss waits.` : army ? `${theArmy(army.name)} stopped you at wave ${r.best}/${army.waves.length}. Heroes keep their levels: go again.` : `The run ended at stage ${r.best}: +${this.crownGain} crowns earned`);
+  }
+
+  /** The camp's next fight, for the loss's advice (`pointedFight`). */
+  private nextOf(): { army: string; tier: number } | undefined {
+    const f = pointedFight(this.meta);
+    return f ? { army: f.army.id, tier: f.tier } : undefined;
   }
 
   /** An army's last boss has fallen: if that opens the next army, its end card comes first (UNLOCK-ONCE: unless the army's last-stand
@@ -5291,6 +5307,8 @@ class Game {
     // (NEXT-FIGHT: the war table opens on the fight the party is most ready for; with none, as before)
     // (FIRST-WIN: a newcomer stays at the camp, which points to the fight they can win; no card of an army they cannot)
     if (newcomer(this.meta)) return;
+    // (SECOND-HOUR: news owed is told first, at the camp)
+    if (this.notices.due) return;
     // (FIX-RUNS: but the army this clear has just opened comes first, past a new save's second fight: `focusAfterClear`)
     const focus = focusAfterClear(this.meta, army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
