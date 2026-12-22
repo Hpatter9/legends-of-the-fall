@@ -73,10 +73,13 @@ import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pilla
 import { play, duck } from './render/sound';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
-import { foeMiddle, keptAim, strikeShape, type EidolonAim } from './sim/eidolonShapes';
+import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } from './sim/eidolonShapes';
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
+import { eidolonStyle, RestagedCall, sideOf, warmRestaged, type RestagePixi } from './eidolonRestage';
+import { isRestaged } from './eidolonRestageRules';
+import type { Thrown } from './render/restageView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -100,6 +103,11 @@ export interface EidolonCallOpts {
   auto?: () => boolean;
   /** HORN-QUIET: the fight's horn has come or gone (the page lays what stands over it again). */
   hornLaid?: () => void;
+  /** EIDOLON-RESTAGE: the board's renderer, for a call staged in it; and a fighter posed by the blow (looks only; null puts it back). */
+  pixi?: () => RestagePixi;
+  pose?: (id: number, t: Thrown | null) => void;
+  /** A copy of a fighter's body as it stands now, in the board's world. */
+  copy?: (id: number) => GroundSprite | null;
 }
 
 const URL_OF = (name: string) => `eidolons/${name}.webp`;
@@ -309,6 +317,7 @@ export class EidolonCall {
       e.stopPropagation();
       const p = this.p;
       if (p && canSkip(p.t, p.first)) this.skip();
+      this.rs?.skip();
     });
     document.body.append(this.layer);
     this.horn.root.addEventListener('click', () => this.tapFight());
@@ -372,6 +381,8 @@ export class EidolonCall {
       after(holdImage(g.src), () => (g.glow ? bakeGlow(g.src, g.cols, g.rows, g.glow, g.scale) : bakeBright(g.src)));
     }
     for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
+    // (EIDOLON-RESTAGE: the restaged call's painting and shaders)
+    if (eidolonStyle() !== 'today' && isRestaged(id) && this.opts.pixi) done.push(warmRestaged(id, figureUrl(id), this.opts.pixi()));
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -401,6 +412,8 @@ export class EidolonCall {
       this.dropStage();
       this.end();
     }
+    // (EIDOLON-RESTAGE: its last flames are the board's before)
+    this.dropRestaged();
     this.b = b;
     this.closeSheet();
     // (EIDOLON-SMOOTH: a new board, its heroes still being placed: the chosen Eidolon's pictures are made ready now; EIDOLON-HORN: and
@@ -613,24 +626,29 @@ export class EidolonCall {
   /** Whether the page should hold the fight: a confirm is open, or the cinematic plays (except the one tick of the strike). */
   get holds(): boolean {
     // (EIDOLON-HORN: the horn's fan open, or a pick waiting on its pictures, holds it too: the page's clock only)
-    return this.sheetOpen || this.fan.open || this.pickWait || (!!this.p && !this.p.releasing);
+    return this.sheetOpen || this.fan.open || this.pickWait || (!!this.p && !this.p.releasing) || !!this.rs?.holds;
   }
   /** The cinematic is playing (the page waits for it before a fight's result). */
   get playing(): boolean {
-    return !!this.p;
+    return !!this.p || (!!this.rs && !this.rs.over);
   }
   /** ULT-SHOW: the full cinematic is playing (the fight runs at x1 under it, whatever the speed; the short call keeps the speed). */
   get long(): boolean {
-    return !!this.p && this.longCall;
+    return this.playing && this.longCall;
   }
   private longCall = false;
   /** The strike's tick is due: the page steps the fight once. */
   get wantsTick(): boolean {
-    return !!this.p?.releasing;
+    return !!this.p?.releasing || !!this.rs?.wantsTick;
   }
 
   /** A tick's events: the strike has come (its struck foes noted, the fight held again); true when the fight is to be held. */
   noteEvents(b: Battle, events: readonly BattleEvent[]): boolean {
+    if (this.rs && !this.rs.over) {
+      this.rs.noteEvents(b, events);
+      if (events.some((e) => e.kind === 'eidolon' && e.phase === 'call')) this.refresh(b);
+      return this.holds;
+    }
     const p = this.p;
     if (!p) return false;
     // (EIDOLON-EPIC: a later hit of the strike has come: the fight is held again)
@@ -647,6 +665,7 @@ export class EidolonCall {
   /** FREEZE-FIX: the fight is over, and no show outlives it. A call that has not struck never will: it goes. One whose strike ended the
    *  fight keeps its last second (`OVER_MS`), its blows all landed. Asked every frame while the fight stays over. */
   fightOver(): void {
+    this.rs?.fightOver();
     const p = this.p;
     if (!p) return;
     if (!p.struckDone) {
@@ -655,6 +674,8 @@ export class EidolonCall {
       return this.end();
     }
     p.stopLeft = 0;
+    // (EIDOLON-RESTAGE: the creature goes with the call: none is left standing over the result)
+    p.epic?.leave(this.pieceClock);
     if (p.t < p.m.RESUME - CALL_OVER_MS) p.t = p.m.RESUME - CALL_OVER_MS;
   }
 
@@ -664,9 +685,76 @@ export class EidolonCall {
     this.pickWait = false;
     this.dropStage();
     this.dropEpic();
+    this.dropRestaged();
     if (this.p) this.end();
     this.closeSheet();
     this.b = null;
+  }
+
+  /* ------------------------------------------------------------------ EIDOLON-RESTAGE */
+
+  /** The restaged call playing, or its last flames burning on under the fight (`eidolonRestage.ts`). */
+  private rs: RestagedCall | null = null;
+  private dropRestaged(): void {
+    if (!this.rs) return;
+    this.rs.drop();
+    this.rs = null;
+    if (!this.p) {
+      this.layer.hidden = true;
+      this.layer.replaceChildren();
+      duck(false, 'eidolon');
+    }
+  }
+  /** How long the page's result waits for a restaged blow that ended the fight to be seen (ms; 0: not at all). */
+  get blowWait(): number {
+    return this.rs?.blowWait ?? 0;
+  }
+  /** A restaged call has the screen: the fight's own camera stands still under it. */
+  get staged(): boolean {
+    return !!this.rs && !this.rs.over;
+  }
+  /** Begin a restaged call in place of today's: true when it has. */
+  private startRestaged(e: Eidolon, full: boolean): boolean {
+    const style = eidolonStyle();
+    const b = this.b;
+    const pixi = this.opts.pixi?.();
+    if (style === 'today' || !isRestaged(e.id) || !b || !pixi) return false;
+    this.stageAt0 = null;
+    const shape = strikeShape(b, e.id, this.aim);
+    const byId = new Map(b.units.map((u) => [u.id, u]));
+    const foes = shape.order.flatMap((id) => {
+      const u = byId.get(id);
+      const at = u?.alive && this.pageOf(u.u, u.v);
+      return at ? [{ id, at }] : [];
+    });
+    const mid = foes.length ? { x: foes.reduce((a, f) => a + f.at.x, 0) / foes.length, y: 0 } : { x: innerWidth / 2, y: 0 };
+    this.longCall = full;
+    const L = this.layer;
+    L.replaceChildren();
+    L.className = `ecLayer restaged el-${e.element}`;
+    delete L.dataset.stage;
+    L.style.setProperty('--glow', LOOKS[e.element].glow);
+    L.hidden = false;
+    this.dropRestaged();
+    L.hidden = false;
+    this.rs = new RestagedCall({
+      e, b, burnt: shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, b.units.filter((u) => u.side === 'foe' && u.alive)) : [], groundAt: (u, v) => this.opts.fx?.groundAt(u, v),
+      mode: !full ? 'short' : style === 'glass' && !this.reduced ? 'glass' : 'full', layer: L, pixi, figure: figureUrl(e.id), foes,
+      dir: sideOf(shape.apex ? this.pageOf(shape.apex.u, shape.apex.v) : null, mid, innerWidth), k: this.boardK(), reduced: this.reduced, pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
+    });
+    duck(true, 'eidolon');
+    return true;
+  }
+  private frameRestaged(dt: number, free: boolean): void {
+    const rs = this.rs!;
+    const was = rs.over;
+    rs.frame(dt, free);
+    if (rs.over && !was) {
+      duck(false, 'eidolon');
+      this.layer.hidden = true;
+      if (this.b?.phase === 'fight') this.opts.cheer?.(this.b, reactionOf(rs.element, this.opts.meta().eidolons?.calls ?? 0));
+    }
+    if (rs.done) this.dropRestaged();
   }
 
   /* ------------------------------------------------------------------ the cinematic */
@@ -691,6 +779,7 @@ export class EidolonCall {
     this.stageAt0 = null;
     // (ULT-EPIC 2: in full it is this Eidolon's own length, 4 to 10 s by its weight; with Auto on, the short call)
     const full = first || (settings().eidolonFull && !this.opts.auto?.());
+    if (this.startRestaged(e, full)) return;
     const m = (isEpic(e.id) && epicMoment(e.id, !full)) || momentOf(first, settings().eidolonFull, e.id, !!this.opts.auto?.());
     this.longCall = !!m.BARS;
     const calls = this.opts.meta().eidolons?.calls ?? 0;
@@ -871,6 +960,7 @@ export class EidolonCall {
   /** `free`: the page could step the fight this frame (nothing else holds it): only then does the wait for the strike's tick count. */
   frame(dt: number, paused = false, free = true): void {
     const p = this.p;
+    if (this.rs && !paused) this.frameRestaged(dt, free);
     // (EIDOLON-BLENDER: after a call the sigil and the scorched ground go on cooling under the fight)
     if (!p && !paused && this.stageRun) {
       this.stageRun.t += Math.min(dt, 120);
@@ -2030,7 +2120,7 @@ export class EidolonCall {
   }
   /** For the screenshots: the cinematic's clock. */
   get clock(): number {
-    return this.p?.t ?? -1;
+    return this.p?.t ?? (this.rs && !this.rs.over ? this.rs.clock : -1);
   }
 }
 

@@ -43,6 +43,8 @@ async function take(pick) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // (EIDOLON-RESTAGE: STYLE=restaged or glass: the call's staging)
+  if (process.env.STYLE) await page.addInitScript((s) => (window.__eidStage = s), process.env.STYLE);
   await page.addInitScript(([owned, xp, eid, saver, short, settledParts]) => {
     const m = (window.__sm = { frames: [], tasks: [] });
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) m.tasks.push({ at: e.startTime, ms: e.duration }); }).observe({ entryTypes: ['longtask'] }); } catch { /* none */ }
@@ -59,7 +61,7 @@ async function take(pick) {
     setInterval(() => { const all = document.querySelectorAll('.ecLayer *, .ecBoard *'); if (all.length <= m.dom.most) return; const kinds = {}; let filtered = 0;
       for (const x of all) { const k = x.className && typeof x.className === 'string' ? x.className.split(' ').slice(0, 3).join('.') : x.tagName; kinds[k] = (kinds[k] ?? 0) + 1; if (getComputedStyle(x).filter !== 'none') filtered++; }
       m.dom = { most: all.length, filtered, kinds: Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${v} ${k}`).join(', ') }; }, 300);
-    const tick = (now) => { if (last) m.frames.push({ at: now, ms: now - last }); last = now; requestAnimationFrame(tick); };
+    const tick = (now) => { if (last) m.frames.push({ at: now, ms: now - last, on: !!window.__game?.eid?.playing }); last = now; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     if (sessionStorage.getItem('es-set')) return;
     sessionStorage.setItem('es-set', '1');
@@ -133,6 +135,9 @@ async function take(pick) {
   await page.waitForTimeout(1000);
   const t1 = await now();
   const call = await between(t0, t1);
+  // (EIDOLON-RESTAGE: the frames of the show itself, from its first to its last, without the wait for its pictures before it)
+  const show = await page.evaluate((a) => { const f = window.__sm.frames.filter((x) => x.at > a); const from = f.findIndex((x) => x.on); const on = f.filter((x) => x.on).slice(1); return { ms: on.map((x) => x.ms), at: Math.round((f[from]?.at ?? a) - a), worst: on.map((x) => `${Math.round(x.ms)}@${Math.round(x.at - f[from].at)}`).sort((p, q) => parseInt(q) - parseInt(p)).slice(0, 6).join(' ') }; }, t0);
+  console.log('  show', pick, 'begins', show.at, JSON.stringify(stat(show.ms, [])), 'worst', show.worst);
   const out = { pick, blown, deploy: stat(deploy.frames, deploy.tasks), dom: await page.evaluate(() => window.__sm.dom), glFight: fight.gl, glCall: call.gl, callMs: Math.round(over - t0), fight: stat(fight.frames, fight.tasks), call: stat(call.frames, call.tasks), gaps: call.gaps, tasks: call.big, errors };
   if (PROFILE) {
     const { profile } = await cdp.send('Profiler.stop');

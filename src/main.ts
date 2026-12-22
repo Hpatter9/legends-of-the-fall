@@ -460,7 +460,8 @@ class Game {
   private endWaitFor(): number {
     if (this.settled) return this.endWaitOf;
     const waves = waveArmyOf(this.run)?.waves.length ?? Infinity;
-    return (this.endWaitOf = endWaitMs(this.b.phase === 'won' && !this.b.duel, this.run.stage < waves));
+    // (EIDOLON-RESTAGE: a restaged blow that ended the wave is seen first: `BLOW_SEEN_MS` at most)
+    return (this.endWaitOf = Math.max(this.eid.blowWait, endWaitMs(this.b.phase === 'won' && !this.b.duel, this.run.stage < waves)));
   }
   private endWaitOf = END_WAIT_MS;
   /** The heart-burn after a fall with hearts left: `t` real ms since it began, `swapped` once the fallen heroes rise, `started` once its fight is on (`fightAt`: when). Nothing is settled until it is over; no prompt. */
@@ -2830,6 +2831,17 @@ class Game {
       this.camFreedAt = performance.now();
     }
     if (b.phase === 'fight' && !this.intro && !this.destinationReveal) this.phaseBoss ? this.pushOnPhase() : (this.follow(), this.leanIn(dt));
+    // (EIDOLON-RESTAGE: a restaged call has a camera of its own, laid over the fight's, which stands still under it; its strike's numbers are
+    //  its own too, and the air over the board (the weather) waits out its camera)
+    const staged = this.eid.staged;
+    this.fx.strikeQuiet = staged;
+    this.weather.root.renderable = this.app.stage.scale.x === 1 && this.app.stage.x === 0;
+    if (staged) {
+      this.tx = this.cx;
+      this.ty = this.cy;
+      this.tzoom = this.zoom;
+      this.camFreedAt = performance.now();
+    }
     // (COMBAT-KING: a lost wave: the camera comes down to the king on its knees, framed in the room the loss card leaves above the bench)
     if (b.phase === 'lost' && this.kingField.root.visible) this.kneelShot();
     // (ULT-EPIC: the camera leans in on the hero through an ultimate's opening, and the follow takes it back to the view it held as it fires;
@@ -2885,7 +2897,7 @@ class Game {
       if (f) this.zoom = easeTo(this.zoom, this.tzoom, dt, ease.zoom);
       this.clampCam();
     }
-    this.easeSafe(dt);
+    if (!staged) this.easeSafe(dt);
     this.place();
     this.guard('the lifted hero', () => this.layLift());
     // (MARCH-STUTTER: whether this frame was a still one, for the work that waits for the screen to be at rest: `handOverRules.ts`)
@@ -3927,6 +3939,19 @@ class Game {
       toss: (id, px) => {
         const sp = this.sprites.get(id);
         if (sp) sp.toss = px;
+      },
+      // (EIDOLON-RESTAGE: a call staged in the board's own picture, and the fighters its blow throws)
+      pixi: () => ({ stage: this.app.stage, renderer: this.app.renderer, world: this.world }),
+      pose: (id, t) => {
+        const sp = this.sprites.get(id);
+        if (sp) sp.thrown = t;
+      },
+      copy: (id) => {
+        const sp = this.sprites.get(id);
+        if (!sp) return null;
+        const c = new Sprite();
+        sp.mirrorBody(c);
+        return c;
       },
       // (EIDOLON-EPIC: a point of the ground, fractional tiles and off the board too, at the height of the tile nearest it)
       ground: (u, v) => {
