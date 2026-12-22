@@ -8,7 +8,8 @@
 
 import type { Meta } from './sim/meta';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
-import { ART_STAND_IN, PLOT_IDS, castleRank, castleTopRank, keepLookOf, lookOf, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { ART_STAND_IN, PLOT_IDS, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { looksIn, shownLook } from './sim/castleLooks';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plateX, plotLook } from './keepBuildRules';
 import { gateOffered, gateOfSite } from './sim/castleGates';
 import {
@@ -342,6 +343,23 @@ export class KeepMapView {
       const s = Math.max(this.glide?.from.s ?? 0, 0.8);
       return camFor(b.x + b.w / 2, b.y + b.h / 2, s, top, this.vh);
     });
+  }
+
+  /** BUILDING-LOOKS: glide what is being dressed (a building on its plot, or the keep) whole into the strip of `h` px at the map's top, above
+   *  the drawer of its looks: as close as its tallest look allows. */
+  glideDress(id: SiteId | 'keep', h: number): void {
+    const site = id === 'keep' ? null : PLOT_IDS.find((p) => this.plots.plots[p] === id);
+    if (id !== 'keep' && !site) return;
+    const box = site ? plotBox(site) : KEEP_BOX;
+    // (each picture's box, as rendered at the keep's centre: how far the tallest rises over its foot)
+    const arts = Array.from({ length: looksIn(id) }, (_, i) => KEEP_ART[id === 'keep' ? `keep-${i}` : `b-${id}-${i}`]).filter((b) => !!b);
+    const [ax, ay] = site ? [box.x + box.w / 2, box.y + box.h / 2] : C;
+    const y0 = Math.min(...arts.map((b) => b[1])) - C[1] + ay;
+    const y1 = Math.max(...arts.map((b) => b[1] + b[3])) - C[1] + ay;
+    const cy = (y0 + y1) / 2;
+    // (close enough, too, that the world's foot is not reached before the strip's middle is: on a short phone the keep sat half behind it)
+    const s = Math.min(0.8, Math.max(h / (y1 - y0 + 12), (this.vh - h / 2) / (WORLD.h - cy)));
+    this.startGlide(() => camFor(ax, cy, s, h / 2, this.vh));
   }
 
   private startGlide(to: () => Cam | null): void {
@@ -1579,7 +1597,8 @@ export class KeepMapView {
    *  grows, a banner on its face, and the ruler at its door. */
   private keep(): void {
     const m = this.meta!;
-    const look = keepLookOf(castleRank(m), castleTopRank());
+    // (BUILDING-LOOKS: the stage chosen, else the one the castle's rank gives)
+    const look = shownLook(m, 'keep');
     const g = this.g;
     const x = C[0];
     const foot = KEEP_BOX.y + KEEP_BOX.h - 8;
@@ -1664,7 +1683,8 @@ export class KeepMapView {
     const m = this.meta!;
     const level = id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id);
     const top = siteTop(id);
-    const look = lookOf(Math.max(1, level), top);
+    // (BUILDING-LOOKS: the look chosen, else its level's)
+    const look = level > 0 ? shownLook(m, id) : 0;
     // (CASTLE-GATES: a new building wore its stand-in's look, `ART_STAND_IN`, until its own render landed; KEEP-MAP 5: every one has its own)
     const as = ART_STAND_IN[id] ?? id;
     const key: ArtKey = id === 'watchtower' && look >= top - 1 ? 'watchtowerGrand' : (as as ArtKey);

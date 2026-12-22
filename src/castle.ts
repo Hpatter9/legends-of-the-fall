@@ -13,6 +13,8 @@ import { KeepMapView } from './keepMapView';
 import { shutWords } from './keepBuildRules';
 import { ART_STAND_IN, castleRank, castleTopRank, openPlots, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { FIXED_AT } from './keepMapRules';
+import { looksLine, openLooks } from './castleLooksView';
+import type { DressId } from './sim/castleLooks';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
 import { rollDailyTreat } from './render/duchessRules';
@@ -320,6 +322,8 @@ export class CastleScene {
 
   /** CASTLE-GATES: the Summoning Sanctum's spot was tapped (set by the home screen). */
   onSanctum?: () => void;
+  /** BUILDING-LOOKS: crowns were spent on a look: the page's purse is drawn again. */
+  onSpend: (() => void) | null = null;
 
   /** CASTLE-GATES: the map glides to a gate's building (a "To the Castle" from a shut card): its fixed spot, its plot if it stands, else
    *  the first open plot it could go on. */
@@ -419,10 +423,36 @@ export class CastleScene {
     door(menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() }));
     door(menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } }));
     door(menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } }));
+    // (BUILDING-LOOKS: the keep in any stage it has stood at)
+    const looks = looksLine(meta, 'keep');
+    if (looks) door(menuChoice(doors, { title: 'Looks', lines: [looks], onPick: () => { menu.close(); this.openLooks('keep'); } })).dataset.looks = 'keep';
     // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
     const day = !!settings().keepDay;
     const light = door(menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } }));
     light.dataset.keepDay = day ? 'on' : 'off';
+  }
+
+  /** BUILDING-LOOKS: the drawer of a building's looks, or the keep's, over the map, which glides what is being dressed into sight above it. */
+  openLooks(id: DressId): void {
+    const meta = this.meta;
+    if (!meta) return;
+    this.courtMenu?.close();
+    const menu = openLooks(meta, id, {
+      onChange: () => {
+        saveMeta(meta);
+        this.update(meta);
+        this.onSpend?.();
+      },
+      onClose: () => {
+        if (this.courtMenu === menu) this.courtMenu = null;
+      },
+    });
+    this.courtMenu = menu;
+    requestAnimationFrame(() => {
+      if (!menu.root.isConnected) return;
+      const box = this.map.root.getBoundingClientRect();
+      this.map.glideDress(id, Math.max(80, Math.min(window.innerHeight - menu.card.offsetHeight, box.bottom) - box.top));
+    });
   }
 
   private makeCourtMenu(title: string, sub: string): OrnateMenu {
