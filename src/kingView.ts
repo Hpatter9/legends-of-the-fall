@@ -17,7 +17,7 @@ import { learnMoment } from './kingMomentRules';
 import type { Meta } from './sim/meta';
 import { kingLevel, kingProgress } from './sim/king';
 import {
-  enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsFree, pointsSpent, rankBlock,
+  enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, KING_SLOTS, learn, learnBlock, passiveBlock, PASSIVE_RANKS, passiveUp, passiveWords, PASSIVES, pointsIn, pointsFree, pointsSpent, rankBlock,
   kingFxOf, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot, FREE_RESPEC_BELOW, RESET_TIMES, RESPEC_CROWNS,
 } from './sim/kingTree';
 import { schoolOf } from './sim/schools';
@@ -189,7 +189,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
   function passiveNode(m: Meta, pid: string): HTMLElement {
     const p = PASSIVES[school().id]!.find((x) => x.id === pid)!;
     const r = treeOf(m, school().id).passives[pid] ?? 0;
-    const shut = !!passiveBlock(m, school().id, pid) && r === 0 && pointsSpent(treeOf(m, school().id), school().id) < p.need;
+    const shut = !!passiveBlock(m, school().id, pid) && r === 0 && pointsIn(treeOf(m, school().id), school().id) < p.need;
     const b = el('button', `kgPassive${r ? ' kgLearnt' : shut ? ' kgShut' : ''}${picked && 'passive' in picked && picked.passive === pid ? ' kgPicked' : ''}`, `${r}/${PASSIVE_RANKS}`);
     b.append(nodeFrame('passive', r >= PASSIVE_RANKS ? 'maxed' : r ? 'learnt' : shut ? 'locked' : 'open'), el('small', 'kgNodeName', p.name));
     b.setAttribute('aria-label', `${p.name}, rank ${r} of ${PASSIVE_RANKS}`);

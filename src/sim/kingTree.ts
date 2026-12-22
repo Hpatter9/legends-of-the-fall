@@ -168,6 +168,18 @@ export function pointsSpent(t: KingTree, schoolId: SchoolId): number {
   if (t.key) n++;
   return n;
 }
+/** What a tree holds, for its gates ("Opens at N points spent"): the points spent and what an old save brought free, counted as it was
+ *  before it was made free. (FIX-PAID 2: made free and left out, an old save's passive row or Key shut again for anything new; no save
+ *  loses a thing it could do.) */
+export function pointsIn(t: KingTree, schoolId: SchoolId): number {
+  let free = 0;
+  for (const [id, node] of Object.entries(t.nodes) as [SpellId, SpellNode][]) {
+    if (!node) continue;
+    if (placeIn(schoolId, id) >= FREE_PLACES && node.f) free++;
+    if (node.e && node.fe) free++;
+  }
+  return pointsSpent(t, schoolId) + free;
+}
 /** The points a king may spend: the crown's, and an old save's refunded marks. */
 export const pointsHeld = (m: Pick<Meta, 'king' | 'armies'>): number => kingPoints(m) + (m.king?.bonus ?? 0);
 export const pointsFree = (m: Pick<Meta, 'king' | 'armies'>, schoolId: string | undefined): number => {
@@ -231,7 +243,7 @@ export function passiveBlock(m: Pick<Meta, 'king' | 'armies'>, schoolId: string 
   if (!p) return 'No such passive';
   const t = treeOf(m, s.id);
   if ((t.passives[pid] ?? 0) >= PASSIVE_RANKS) return 'At its top rank';
-  if (pointsSpent(t, s.id) < p.need) return `Opens at ${p.need} points spent`;
+  if (pointsIn(t, s.id) < p.need) return `Opens at ${p.need} points spent`;
   if (pointsFree(m, s.id) < 1) return 'No skill point free: level your king';
   return null;
 }
@@ -248,7 +260,7 @@ export function keyBlock(m: Pick<Meta, 'king' | 'armies'>, schoolId: string | un
   if (!KEYS[s.id]?.some((x) => x.id === kid)) return 'No such Key Passive';
   const t = treeOf(m, s.id);
   if (t.key) return t.key === kid ? 'Already taken' : 'Only one Key Passive: respec to change it';
-  if (pointsSpent(t, s.id) < KEY_NEED) return `Opens at ${KEY_NEED} points spent`;
+  if (pointsIn(t, s.id) < KEY_NEED) return `Opens at ${KEY_NEED} points spent`;
   if (pointsFree(m, s.id) < 1) return 'No skill point free: level your king';
   return null;
 }

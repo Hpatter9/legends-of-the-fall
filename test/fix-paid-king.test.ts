@@ -16,7 +16,7 @@ import { armDecree, castDecree, DECREE_FULL, DECREE_PER_SEC, DECREE_PER_SPENT, d
 import { gainKingXp, KING_AT, KING_CAP, kingLevel, kingPoints, kingProgress, tellKing } from '../src/sim/king';
 import {
   armKing, convertOld, enhance, enhanceBlock, FREE_PLACES, FREE_RESPEC_BELOW, KEY_NEED, keyBlock, KEYS, KING_ROW, kingFxOf, learn, learnBlock, PASSIVE_NEED, PASSIVE_RANKS,
-  passiveBlock, PASSIVES, passiveUp, passiveWords, pointsFree, pointsHeld, pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, RISEN_PASSIVE, takeKey, treeOf,
+  passiveBlock, PASSIVES, passiveUp, passiveWords, pointsFree, pointsHeld, pointsIn, pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, RISEN_PASSIVE, takeKey, treeOf,
   type KingTree,
 } from '../src/sim/kingTree';
 import { loadMeta, newMeta, saveMeta, type Meta } from '../src/sim/meta';
@@ -1001,6 +1001,8 @@ test('FIX-PAID 2: an old save\'s spells are free: on load no spell, rank, Enhanc
     // (nothing owed for what the save brought; what was bought with a point is still spent)
     assert.equal(pointsSpent(t, ST), save.owed, `${save.name}: the points spent are the points bought`);
     assert.ok(pointsHeld(m) - pointsSpent(t, ST) >= 0, `${save.name}: the points to spend are never below nothing`);
+    // (and the tree's gates, "Opens at N points spent", stand where they stood: what came free still counts towards them, `pointsIn`)
+    if (was) assert.equal(pointsIn(t, ST), oldSpent(was, ST), `${save.name}: no passive row or Key shuts again`);
     assert.equal(pointsFree(m, ST), pointsHeld(m) - save.owed);
     // (a second load changes nothing)
     const again = reload(m);
