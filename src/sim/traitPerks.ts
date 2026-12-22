@@ -113,10 +113,9 @@ export const PERK = {
   /** The files either side of the thickest one the broadside rakes too. */
   BROADSIDE_WIDE: 1,
   // Vampire
-  THIRST: 0.08,
-  /** What a Vampire's burst into bats mends (the old bonuses, perks off, keep their own 15%). */
-  SWARM_MEND: 0.15,
-  THRALLS: 2,
+  // (cut together, the whole ladder being worth too much, docs/notes/trait-perks.md: 8% and two thralls before, and the Swarm mended 15%)
+  THIRST: 0.04,
+  THRALLS: 1,
   THRALL_HP: 0.25,
   THRALL_ATK: 0.4,
   // Guardian
@@ -1042,7 +1041,7 @@ export function perkDeath(b: Battle, by: Unit, to: Unit, credit: boolean, out: B
         }
       }
     }
-    // Vampire III: the first two slain rise as thralls
+    // Vampire III: the first slain rises as a thrall
     if (perkAt(b, 'vampire', 2) && s.thralls < PERK.THRALLS && !isBoss(to.def) && !to.nem && !b.duel && !UNITS[to.def].summon && (to.size ?? 1) <= 1) {
       s.thralls++;
       const t = raise(b, 'thrall', { u: to.u, v: to.v }, to.maxHp * PERK.THRALL_HP, atkOf(to) * PERK.THRALL_ATK, 'thrall');
