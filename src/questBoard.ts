@@ -210,7 +210,7 @@ function toMidnight(now: number): number {
 
 /** QUEST-WAIT: an empty place's line at `now`: how long until its next paper (its own wait or the day's turn, whichever is sooner), or
  *  that no quest waits to be given. */
-const emptyLine = (m: Meta, at: number, now: number): string => (emptiedAt(m, at) === null ? EMPTY_LINE : waitLine(soonest(waitLeft(m, at, now), toMidnight(now))));
+const emptyLine = (m: Meta, at: number, now: number): string => (emptiedAt(m, at) === null ? EMPTY_LINE : waitLine(soonest(waitLeft(m, at, now), toMidnight(now))).replace(/ (?=[hm]\b)|(?<=h) (?=\d)/g, '\u00a0')); // (FIX-UI: a time is never broken over two lines)
 
 /** An empty place: its nail left in the cork, with a scrap of the paper torn down this visit (`torn`, its kind); and its quiet line burnt
  *  into the planks (QUEST-WAIT): how long until its next paper, written again as the time passes (`data-at`: its place). */

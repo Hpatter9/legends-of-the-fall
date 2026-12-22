@@ -181,6 +181,37 @@ const loadUp = (page, full = false) => page.evaluate((full) => {
   g.hud.refresh(b);
 }, full);
 
+// ---- real taps on the live panel's effect chips: near each one's top and foot, and just outside the block's top row
+scene('fx-taps', 'late', async (page) => {
+  await deployOf(page, { army: 'undead', stage: 15, party: LONG, tier: 4, grade: 3, gold: 7654321 });
+  await sleep(page, 1500); await startFight(page); await shut(page); await holdAll(page);
+  await page.locator('.fhRow .fhPic').nth(2).click(); await sleep(page, 600); await loadUp(page); await sleep(page, 600);
+  await page.addStyleTag({ content: '.toast { display: none !important; }' });
+  const keys = await page.evaluate(() => [...document.querySelectorAll('.fhlEff')].map((e) => e.dataset.fx));
+  const n = keys.length;
+  let bad = 0, tried = 0;
+  const look = () => page.evaluate(() => document.querySelector('.fhlEff.on')?.dataset.fx ?? null);
+  for (let i = 0; i < n; i++) for (const where of ['top', 'foot', ...(i === 0 ? ['over'] : [])]) {
+    if (await look()) { await page.evaluate(() => document.querySelector('.fhlEff.on').click()); await sleep(page, 60); }
+    const key = keys[i];
+    // (found afresh each time: a tap draws the row again)
+    const box = await page.evaluate(async (key) => {
+      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const chip = () => document.querySelector(`.fhlEff[data-fx="${key}"]`);
+      const p = document.querySelector('.fhLive') ?? document.querySelector('.fhlFx').parentElement;
+      await frame();
+      p.scrollTop += chip().getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight / 2;
+      await frame();
+      const b = chip().getBoundingClientRect();
+      return { x: b.x, y: b.y, w: b.width, h: b.height };
+    }, key);
+    await page.touchscreen.tap(box.x + box.w / 2, where === 'over' ? box.y - 6 : where === 'top' ? box.y + 3 : box.y + box.h - 3); await page.waitForFunction(() => document.querySelector('.fhlEff.on'), null, { timeout: 700 }).catch(() => {});
+    const got = await look(); tried++;
+    if (got !== key) { bad++; const at = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && `${e.className} in ${e.parentElement?.className}`; }, [box.x + box.w / 2, where === 'over' ? box.y - 6 : where === 'top' ? box.y + 3 : box.y + box.h - 3]); console.log(`  FAIL tap ${where} of ${key}: ${got} (there: ${at})`); }
+  }
+  console.log(`  effect chips: ${tried - bad} of ${tried} taps landed (${n} chips)`);
+});
+
 // ---- the fight's HUD: rows, speed, mute, gear; the spell fan; a hero's live stats; the ult dock, the horn, Advance; the pause card
 /** Both sides made too strong to fall, the numbers in the millions. */
 const holdAll = (page) => page.evaluate(() => { const g = window.__game; for (const u of g.b.units) { u.maxHp = u.side === 'foe' ? 1e9 : 3456789; u.hp = u.maxHp; } });
