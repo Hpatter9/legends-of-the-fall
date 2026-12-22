@@ -20,6 +20,9 @@ const CSS = `
   border-radius: 8px; padding: 0 14px; opacity: 0.85; }
 #filmHost .efSound { position: absolute; left: 10px; top: calc(env(safe-area-inset-top) + 8px); min-height: 44px; display: grid; place-items: center; padding: 0 8px;
   font: 400 14px var(--display); letter-spacing: 0.04em; color: #f2dc9f; text-shadow: 0 1px 3px #000; opacity: 0.85; pointer-events: none; }
+#filmHost.efStill, .filmClear.efStill { background-size: cover; background-position: center top; }
+.efStill video { opacity: 0; transition: opacity 0.25s linear; }
+.efStill.efOn video { opacity: 1; }
 .filmClear { pointer-events: none; opacity: 0; transition: opacity ${FILM_CLEAR_MS}ms ease-out; }
 #filmHost .efSkip:active { transform: translateY(1px); }
 @supports (content-visibility: hidden) {
@@ -36,10 +39,29 @@ const style = (): void => {
   document.head.append(s);
 };
 
+/** INTRO-SHADOW: a film being fetched before its moment (the intro, while the title card is read). */
+let warm: { url: string; off: AbortController; blob: Promise<Blob | null> } | null = null;
+
+/** Start fetching a film that is about to be wanted, behind whatever else the page is loading; the film's playing takes it as it is. */
+export function warmFilm(film: Film): void {
+  if (warm?.url === film.url) return;
+  warm?.off.abort();
+  const off = new AbortController();
+  warm = { url: film.url, off, blob: fetchFilm(film.url, off.signal, 'low') };
+}
+
 /** Fetch a film whole, as a blob (from the service worker's cache when offline); null if it cannot be had or is called off. */
-async function fetchFilm(url: string, signal: AbortSignal): Promise<Blob | null> {
+async function fetchFilm(url: string, signal: AbortSignal, priority: RequestPriority = 'high'): Promise<Blob | null> {
+  if (warm?.url === url && warm.off.signal !== signal) {
+    // (already on its way: taken over, and called off with this playing)
+    const w = warm;
+    warm = null;
+    signal.addEventListener('abort', () => w.off.abort());
+    // (one that failed on the way is asked for once more)
+    return (await w.blob) ?? (signal.aborted ? null : fetchFilm(url, signal));
+  }
   try {
-    const r = await fetch(url, { signal });
+    const r = await fetch(url, { signal, priority });
     if (!r.ok) return null;
     const b = await r.blob();
     return b.size ? b : null;
@@ -68,17 +90,23 @@ async function fetchWithFallback(film: Film, signal: AbortSignal): Promise<Blob 
 /** The film playing now, if one is (one at a time). */
 let current: Promise<FilmEnd> | null = null;
 
-/** Play a film over the page; resolves when it is over, saying how. With `clear` its last picture fades off whatever is raised next,
- *  already open to taps, in place of going at once. A second call while one plays waits for that one and plays nothing. */
-export function playFilm(film: Film, clear = false): Promise<FilmEnd> {
+/** INTRO-SHADOW: how a film meets the page before and after it: `still`, a picture shown until its first frame (else black); `clear`, its
+ *  last picture fades off whatever is raised next, already open to taps, in place of going at once. */
+export interface FilmEdges {
+  still?: string;
+  clear?: boolean;
+}
+
+/** Play a film over the page; resolves when it is over, saying how. A second call while one plays waits for that one and plays nothing. */
+export function playFilm(film: Film, edges: FilmEdges = {}): Promise<FilmEnd> {
   if (current) return current.then(() => 'skipped' as const);
-  current = run(film, clear).finally(() => {
+  current = run(film, edges).finally(() => {
     current = null;
   });
   return current;
 }
 
-async function run(film: Film, clear: boolean): Promise<FilmEnd> {
+async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
   style();
   const host = document.createElement('div');
   host.id = 'filmHost';
@@ -99,6 +127,10 @@ async function run(film: Film, clear: boolean): Promise<FilmEnd> {
   skip.textContent = 'Skip';
   skip.setAttribute('aria-label', 'Skip the film');
   host.append(video, skip);
+  if (still) {
+    host.classList.add('efStill');
+    host.style.backgroundImage = still;
+  }
   document.body.append(host);
   document.body.classList.add('filmUp');
   holdSound(true);
@@ -123,13 +155,17 @@ async function run(film: Film, clear: boolean): Promise<FilmEnd> {
   window.addEventListener('keydown', onKey);
   video.addEventListener('ended', () => finish('ended'));
   video.addEventListener('error', () => finish('failed'));
-  // (the deadline: a film that never starts is given up on; one that starts is let run its length and a little more)
+  // (the deadline: a film whose first frame does not come is given up on; so is one that begins and then stands still)
   const arm = (started: boolean): void => {
     clearTimeout(timer);
-    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, video.duration, !!film.fallback, video.currentTime));
+    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, !!film.fallback));
   };
   let playing = false;
-  video.addEventListener('playing', () => {
+  let at = 0;
+  video.addEventListener('timeupdate', () => {
+    if (video.currentTime === at || over) return;
+    at = video.currentTime;
+    if (!playing) host.classList.add('efOn');
     playing = true;
     if (!document.hidden) arm(true);
   });
@@ -196,7 +232,7 @@ async function run(film: Film, clear: boolean): Promise<FilmEnd> {
       skip.remove();
       sound.remove();
       host.removeAttribute('id');
-      host.className = 'filmClear';
+      host.classList.add('filmClear');
       host.style.opacity = '1';
       requestAnimationFrame(() => requestAnimationFrame(() => (host.style.opacity = '')));
       setTimeout(empty, FILM_CLEAR_MS + 80);

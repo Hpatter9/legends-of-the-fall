@@ -4,12 +4,23 @@
 // With reduced motion nothing plays by itself: a card of the standard ornate menu offers it ("Watch") and goes on with its button.
 
 import { menuChoice, menuFoot, menuWell, ornateMenu } from './ornateMenu';
-import { playFilm } from './eidolonFilm';
+import { playFilm, warmFilm, type FilmEdges } from './eidolonFilm';
 import { filmPlan, type Film } from './eidolonFilmRules';
-import { filmOffer } from './storyFilmRules';
+import { filmOffer, introFilm } from './storyFilmRules';
+import { TITLE_PICTURE } from './titleBeat';
 
 /** Whether the phone asks for reduced motion. */
 const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** INTRO-SHADOW: the intro stands between two cards on one painting, so that painting is up until its first frame, and its last picture
+ *  fades off the king's pick. */
+const edgesOf = (film: Film): FilmEdges => (film.name === 'intro' ? { still: TITLE_PICTURE, clear: true } : {});
+
+/** The intro's file fetched while a new player reads the title, so that it is in by Begin (not where the phone asks for less motion). */
+export function warmIntro(): void {
+  const film = introFilm({});
+  if (film && !reducedMotion()) warmFilm(film);
+}
 
 /** How a story film's moment went: it played (however it ended), it was offered on its card (reduced motion), or there was none. */
 export type StoryFilmHow = 'played' | 'offered' | 'none';
@@ -19,8 +30,7 @@ export async function playStory(film: Film | undefined): Promise<StoryFilmHow> {
   const plan = filmPlan(film, reducedMotion());
   if (plan === 'card' || !film) return 'none';
   if (plan === 'play') {
-    // (INTRO-SHADOW: the intro's last picture fades off the king's pick)
-    await playFilm(film, film.name === 'intro');
+    await playFilm(film, edgesOf(film));
     return 'played';
   }
   await offerFilm(film);

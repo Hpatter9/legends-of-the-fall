@@ -22,9 +22,13 @@ in the save, so a save that saw that one is not shown this one, and a save that 
 - **A phone that refuses sound** before a tap plays it without, says "Tap for sound" at the top left, and a tap brings it. The video is
   loaded within Begin's own tap, which is what Safari asks for.
 - **Put away and back:** the film and its deadline wait, and go on from there.
+- **Never a blank wait:** a film with no first frame in 4 s, or one that begins and stands still for 4 s, is given up on. Until the first
+  frame the intro shows the title's own painting (`still`), with Skip up and answering from the first moment. The film is fetched while the
+  title is read (`warmIntro`, behind the game's own loading), so on a slow connection it is usually in by Begin; if not, the 4 s hold and
+  the player goes on. An intro given up on counts as seen, as before (it is marked as it starts), and is not played next time.
 - **The hand-over** (the intro alone): the king's pick is raised whole under the film's last picture (`#kingPick` no longer fades in, which
   let the loading screen show through), and the picture fades off it in a third of a second, taps going to the pick at once.
-- As before: Skip, Back and Escape end it at once; a film that is missing, broken or does not start in 6 s goes on to the pick; the game's
+- As before: Skip, Back and Escape end it at once; a film that is missing or broken goes on at once; the game's
   own sound is stopped under it; the service worker keeps it for offline play.
 
 **On the phone:** a phone crops up to 72 px a side of the 720 (at 412 x 915). Every caption, eye, face and the title is inside x 85 to 635

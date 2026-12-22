@@ -122,7 +122,7 @@ import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
-import { offerFilm, playStory } from './storyFilm';
+import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
@@ -581,6 +581,8 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
+    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
+    if (fresh) warmIntro();
     const title = fresh ? fontsIn.then(() => titleBeat()) : null;
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
     if (title) await title;

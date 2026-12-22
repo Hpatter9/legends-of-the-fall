@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { FILM_NAMES, FILM_PARTS, filmBattle, filmDeadline, filmOf, filmOfBattle, filmPlan, FILM_SLACK_MS, FILM_START_MS } from '../src/eidolonFilmRules';
+import { FILM_NAMES, FILM_PARTS, filmBattle, filmDeadline, filmOf, filmOfBattle, filmPlan, FILM_STALL_MS, FILM_START_MS } from '../src/eidolonFilmRules';
 import { CHAINS, chainById } from '../src/sim/eidolonChainData';
 import { trialOfChainId } from '../src/sim/eidolonTrials';
 import { QUEST_BATTLES } from '../src/sim/questBattles';
@@ -60,13 +60,12 @@ test('the plan: the film then the card, the card with Watch under reduced motion
 });
 
 test('a film that will not start is given up on; one that stalls is ended a little after its length', () => {
-  assert.equal(filmDeadline(false, NaN), FILM_START_MS);
-  assert.equal(filmDeadline(false, 16), FILM_START_MS);
-  assert.equal(filmDeadline(true, 16), 16000 + FILM_SLACK_MS);
-  assert.equal(filmDeadline(true, NaN), FILM_START_MS, 'a length not known yet keeps the start\u2019s deadline');
-  // (INTRO-SHADOW: put away part way and back, only what is left of it is waited for)
-  assert.equal(filmDeadline(true, 36, false, 30), 6000 + FILM_SLACK_MS);
-  assert.equal(filmDeadline(true, 36, false, 40), FILM_SLACK_MS);
+  // (INTRO-SHADOW: 4 s with no first frame, or 4 s standing still once begun, however long the film: the director's call)
+  assert.equal(filmDeadline(false), FILM_START_MS);
+  assert.equal(filmDeadline(true), FILM_STALL_MS);
+  assert.ok(FILM_START_MS <= 4000 && FILM_STALL_MS <= 4000);
+  // (only a frame that moved on starts the wait again)
+  assert.match(readFileSync('src/eidolonFilm.ts', 'utf8'), /addEventListener\('timeupdate', \(\) => \{\n\s*if \(video\.currentTime === at \|\| over\) return;/);
 });
 
 test('every file in src/films is a chain film or a story film, an MP4 the build copies and caches for offline play', () => {

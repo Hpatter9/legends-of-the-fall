@@ -124,9 +124,9 @@ test('the ending: every army beaten, once; the ruler\u2019s own cut with the Iro
 });
 
 test('a ruler\u2019s cut that cannot be fetched gives way to the fallback before the start\u2019s deadline', () => {
-  assert.equal(filmDeadline(false, NaN, true), FILM_START_MS + FILM_CUT_WAIT_MS);
-  assert.equal(filmDeadline(false, NaN, false), FILM_START_MS);
-  assert.equal(filmDeadline(true, 36, true), filmDeadline(true, 36, false), 'once it plays, its length rules');
+  assert.equal(filmDeadline(false, true), FILM_START_MS + FILM_CUT_WAIT_MS);
+  assert.equal(filmDeadline(false, false), FILM_START_MS);
+  assert.equal(filmDeadline(true, true), filmDeadline(true, false), 'once it plays, only a stall ends it');
   const p = readFileSync('src/eidolonFilm.ts', 'utf8');
   assert.match(p, /window\.setTimeout\(off, FILM_CUT_WAIT_MS\)/);
   assert.match(p, /return fetchFilm\(film\.fallback\.url, signal\)/);
@@ -141,7 +141,9 @@ test('the intro: once a save, and only when its file is in', () => {
   // (INTRO-SHADOW: the shadow play keeps the first intro's name, so a save that saw that one is not shown this; its last picture clears off
   //  the king's pick, which stands whole under it)
   assert.ok(existsSync('src/films/intro.mp4'));
-  assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /await playFilm\(film, film\.name === 'intro'\);/);
+  assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /film\.name === 'intro' \? \{ still: TITLE_PICTURE, clear: true \}/);
+  // (and it is fetched while the title is read)
+  assert.match(readFileSync('src/main.ts', 'utf8'), /if \(fresh\) warmIntro\(\);\n\s*const title = fresh/);
   assert.match(readFileSync('src/kingPick.ts', 'utf8'), /#kingPick\.omVeil \{ animation: none;/);
 });
 

@@ -1,7 +1,7 @@
 // INTRO-SHADOW (docs/notes/intro-shadow.md): the shadow play as the game's intro, checked in the real build at the three upright phones.
 // At each: a new save's title card, Begin, the film (a picture of every caption and of the title, with a notch laid over the page), its
 // end, and the hand-over to the king's pick as the page drew it. Then, at 393 x 852: Skip, the sound switch and the Music slider, a phone
-// that refuses sound before a tap, the game put away and back, a film that is missing, broken or never answers, reduced motion, and saves
+// that refuses sound before a tap, the game put away and back, a film that is missing, broken, slow or never answers, one that stalls, reduced motion, and saves
 // that have seen the old intro. Writes docs/samples/intro-shadow/first-start-<width>.jpg and hand-over-<width>.jpg; fails on a page
 // error or a check.                                                       npm run web && node tools/intro-shadow/check.mjs [sizes|rules]
 import { createRequire } from 'node:module';
@@ -165,7 +165,44 @@ const RULES = {
   async hangs() {
     const { ctx, page } = await open({ route: () => undefined });
     await begin(page); const t0 = Date.now();
-    ok(await kings(page, 12000), `a film that never answers goes on to the pick (${Date.now() - t0} ms)`);
+    await page.waitForSelector('#filmHost .efSkip', { timeout: 3000 });
+    ok(await page.evaluate(() => /url\(/.test(getComputedStyle(document.getElementById('filmHost')).backgroundImage)), 'a film on its way: the title\u2019s painting, and Skip');
+    await page.screenshot({ path: `${TMP}/waiting.png` });
+    const up = await kings(page, 12000);
+    ok(up && Date.now() - t0 < 5500, `a film that never answers goes on to the pick (${Date.now() - t0} ms)`);
+    ok((await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')).films)).includes('intro'), 'and counts as seen');
+    await ctx.close();
+  },
+  async waitSkip() {
+    const { ctx, page } = await open({ route: () => undefined });
+    await begin(page);
+    await page.waitForSelector('#filmHost .efSkip');
+    const ms = await skipTo(page);
+    ok(ms < 1500, `Skip answers before the film is in (${ms} ms)`);
+    await ctx.close();
+  },
+  async slow() {
+    // (a real slow connection, about 1 MB a second, from the title on: a player who taps Begin at once, and one who reads it first)
+    for (const [what, read] of [['at once', 0], ['after reading the title', 9000]]) {
+      const { ctx, page, cdp } = await open();
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1e6, uploadThroughput: 1e6 });
+      await page.waitForSelector('#titleBeat .omPrimary');
+      await page.waitForTimeout(read);
+      await begin(page);
+      await page.waitForSelector('#filmHost, #kingPick .kpKing', { timeout: 90000 });
+      const t0 = Date.now();
+      const first = await page.waitForFunction(() => (document.querySelector('#filmHost video')?.currentTime > 0 ? 'film' : document.querySelector('#kingPick .kpKing') ? 'pick' : null), null, { polling: 50, timeout: 30000 }).then((h) => h.jsonValue());
+      ok(Date.now() - t0 < 5500, `slow, Begin ${what}: ${first} after ${Date.now() - t0} ms`);
+      await ctx.close();
+    }
+  },
+  async stall() {
+    const { ctx, page } = await open();
+    await begin(page); await plays(page, 1);
+    // (a video that stands still with no word of it)
+    await page.evaluate(() => document.querySelector('#filmHost video').pause()); const t0 = Date.now();
+    ok(await kings(page, 9000) && Date.now() - t0 < 5500, `a film that stalls goes on to the pick (${Date.now() - t0} ms)`);
     await ctx.close();
   },
   async reduced() {
