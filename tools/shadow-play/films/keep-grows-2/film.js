@@ -1,7 +1,7 @@
 // KEEP-GROWS-2: the donjon. High summer, the rays of noon round it: the ground shakes, and four towers and a hall come up out of the hill like a root.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, nearRaw, glow, hideBehindMid, img, tex, camAll, toScreen, poly, lock } from '/kit/engine.js';
-import { KX, KY, box, keep, windows, hill, hillY, men, pennant, dust, NAMES, birds } from '/kit/films/keep-grows-1/cast.js';
+import { KX, KY, box, keep, windows, rim, hill, hillY, men, pennant, dust, NAMES, birds } from '/kit/films/keep-grows-1/cast.js';
 
 // (the pieces: from, to across the picture, when each comes up)
 const UP = [[0, 0.27, 1.4, 2.4], [0.73, 1, 1.9, 2.9], [0.27, 0.47, 2.5, 3.5], [0.47, 0.73, 3.2, 4.3]];
@@ -15,7 +15,7 @@ function rise(t, G, A) {
   // (clods off the towers as they come)
   mid.fillStyle = '#000'; UP.forEach(([a, b, t0, t1], j) => { for (let i = 0; i < 18; i++) { const s = t0 + (t1 - t0) * rnd(i + j), q = t - s; if (q < 0 || q > 0.9) continue; const X = x + lerp(a, b, rnd(i + 3)) * w, d = rnd(i + 5) - 0.5; mid.save(); mid.translate(X + 260 * d * q, KY - 20 - 300 * rnd(i + 7) * q + 620 * q * q); mid.rotate(6 * q * d); const r = 5 + 15 * rnd(i + 9); mid.fillRect(-r / 2, -r / 2, r, r * 0.8); mid.restore(); } });
   men(t, t < 1.6 ? [[110, 0, 0.42, 0], [600, 0, 0.42, 3], [660, -20, 0.42, 1]] : [[110 - 1.6 * -40 * 0 - 0, 0, 0.42, 0], [600, 0, 0.42, 3], [628, 0, 0.42, 1]], Math.max(hump(t, 1.4, 2), seg(t, 4.4, 4.7)));
-  hideBehindMid(); windows(2, (i) => seg(t, 4.2 + 0.1 * i, 4.5 + 0.1 * i), t); UP.forEach(([, , t0], i) => dust(t, t0 + 0.2, 20, [0.72, 0.68, 0.56], 200 + 20 * i)); dust(t, 4.3, 34, [0.8, 0.76, 0.62], 260);
+  hideBehindMid(); { const old = 1 - seg(t, 2.5, 2.95); glow.save(); glow.translate(0, 420 * sink); windows(1, () => old, t); rim(1, 0.7 * old, 0, 9, 'rgb(255,236,170)'); glow.restore(); rim(2, 0.5 * seg(t, 4.3, 4.9), 0, 9, 'rgb(255,236,170)'); } windows(2, (i) => seg(t, 4.2 + 0.1 * i, 4.5 + 0.1 * i), t); UP.forEach(([, , t0], i) => dust(t, t0 + 0.2, 20, [0.72, 0.68, 0.56], 200 + 20 * i)); dust(t, 4.3, 34, [0.8, 0.76, 0.62], 260);
   const f = out(seg(t, 4.4, 5)); for (const [px, py, d] of [[0.14, 0.34, -1], [0.55, 0.05, 1], [0.86, 0.33, 1]]) pennant(mid, x + px * w, y + py * h, 64, 110, t + px * 5, f, d); return 8;
 }
 function before(t, P) { const sh = UP.reduce((a, [, , t0, t1]) => a + (t > t0 && t < t1 ? 3 : 0) + jolt(t, t1, 9, 7), 0); P.uKick = [0.6 * sh * Math.sin(t * 73), sh * Math.cos(t * 61)]; P.uFade = 1 - out(seg(t, 0, 0.35)); }
