@@ -6624,7 +6624,11 @@ class Game {
     // closed the summary before it was ever seen, `resultShown`)
     result.hidden = !resultShown({ done: this.resultDone, ready, auto: !!this.auto, summaryUp: !!this.autoSumCloser });
     // (CLOSE-SCREENS: the card is one step of the fight's end: in the screen stack while it is up, so the next screen closes it)
-    if (!result.hidden && !this.resultCloser) this.resultCloser = openScreen('result', () => this.dropResult());
+    if (!result.hidden && !this.resultCloser) {
+      this.resultCloser = openScreen('result', () => this.dropResult());
+      // (VOICE: a hero's word on the fight stands clear of the card, once the card is laid)
+      requestAnimationFrame(() => reclearQuip());
+    }
     if (!result.hidden) {
       const left = b.units.filter((x) => x.alive && x.side === 'hero' && !UNITS[x.def].summon).length;
       const daily = run.mode?.kind === 'daily';

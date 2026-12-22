@@ -52,8 +52,8 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   peasant: { land: 'plains', lines: [
     'The raven came back with a crust of bread tied to its leg. Minh had no one to read him the letter.',
     'The miller\'s girl read it to me twice. I am no soldier. I held one lane for one night, with my neighbours.',
-    'There are three of us left who stood in that lane. We sat by the graves and talked about your wall.',
-    'The harvest is in and the forks are sharp. We are coming, the three of us, and we will stand close together.',
+    'There are four of us left who stood in that lane. We sat by the graves and talked about your wall.',
+    'The harvest is in and the forks are sharp. We are coming, the four of us, and we will stand close together.',
   ] },
   ninjaMonk: { land: 'shrine', lines: [
     'The raven sat all morning on the broken post while Jiro trained. He bowed to it and sent it home.',

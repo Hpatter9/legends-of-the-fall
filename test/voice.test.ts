@@ -9,7 +9,7 @@ import { BANTER, HERO_QUIPS } from '../src/quipData';
 const SILLY = /\b(biscuits?|turnips?|trousers|breeches|teacups?|tea|scones?|waffles?|porridge|marmalade|shortbread|paperwork|permits?|invoices?|promotions?|holidays?|pensions?|grievances?|photogenic|sulk(?:s|ed|ing)?|unimpressed|serviettes?|upholstery|incident report|human resources|refunds?|lunch(?:es)?|elevenses|bathtub|wig|eyebrows?|incompetence|Her Grace)\b/i;
 const DONE = [
   'quipData', 'duchess', 'duchessFightLines', 'duchessFightView', 'trophyWall', 'achievementsView', 'camp', 'castle', 'eidolonRules', 'stallView', 'render/castleSpots', 'render/duchessRules',
-  'sim/cineMoments', 'sim/eidolons', 'rulerRules', 'recapView', 'titleBeat', 'sim/awakenMats', 'sim/bookData', 'sim/comeback', 'sim/events', 'sim/midEvents', 'sim/keptRelics', 'sim/relics', 'sim/relicSets', 'sim/stall', 'sim/traders', 'sim/achievements',
+  'sim/cineMoments', 'sim/eidolons', 'sim/eidolonTrials', 'rulerRules', 'recapView', 'titleBeat', 'sim/awakenMats', 'sim/bookData', 'sim/comeback', 'sim/events', 'sim/midEvents', 'sim/keptRelics', 'sim/relics', 'sim/relicSets', 'sim/stall', 'sim/traders', 'sim/achievements',
 ];
 
 /** The words in quotes in a source file (its comments left out). */

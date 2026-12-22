@@ -48,7 +48,7 @@ export function prologueCard(c: ChainDef): ChainCard {
     sub: `${c.giver.name}, ${c.giver.title}`,
     lines: [
       `${c.giver.name} asks you to bind ${name}${e?.title ? `, ${e.title}` : ''}.`,
-      `Find its ${words(pieces.length)} piece${pieces.length === 1 ? '' : 's'}: ${list(pieces)}.`,
+      `Find the ${words(pieces.length)} piece${pieces.length === 1 ? '' : 's'} of the pact: ${list(pieces)}.`,
       ...(c.trial ? [`Then ${name} will test you before the binding.`] : []),
     ],
     button: 'Begin',
@@ -83,7 +83,7 @@ export function battleCard(battle: string): ChainCard | undefined {
     title: qb?.title ?? battle,
     lines: [
       t ? `The trial: ${foe ?? 'the Eidolon'} rises to test you before the binding.` : `Your foe: ${foe ?? 'its guardian'}.`,
-      t ? 'Beat it, and it will answer your call.' : 'Win, and the piece is yours.',
+      t ? `Win, and ${foe ?? 'the Eidolon'} will answer your horn.` : 'Win, and the piece is yours.',
     ],
     button: 'To the field',
     film: filmOfBattle(battle),
