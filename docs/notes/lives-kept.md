@@ -52,7 +52,46 @@ one of them costs none. With no lives left no life would raise anyone, so it doe
 **What it does to the armies** (`node tools/ten-lives/run.mjs rites new|mid|full`: the same saves and seeds without and with it; 20 runs a
 line, 140 where the first 20 did not all end the same way; "±" is one standard error of the change):
 
-RITES_TABLE
+A middling save: each tier at the level it is for (an army's own on Normal, then 45, 60, 85, 100). Runs cleared, %, without to with:
+
+| Army | Normal | Hard | Elite | Legendary | Mythic |
+| --- | --- | --- | --- | --- | --- |
+| Orc Warband | 85 to 89 (+3.6 ±1.6) | 100 | 100 | 100 | 100 |
+| Undead Legion | 24 to 29 (+5.7 ±2.0) | 100 | 100 | 100 | 100 |
+| Beast Packs | 95 to 97 (+2.1 ±1.2) | 100 | 100 | 100 | 100 |
+| The Wildwood | 76 to 80 (+3.6 ±1.9) | 100 | 100 | 93 to 93 (+0.0 ±0.0) | 83 to 83 (+0.0 ±0.0) |
+| The Labyrinth | 97 to 98 (+0.7 ±0.7) | 100 | 96 to 98 (+1.4 ±1.0) | 95 to 98 (+2.9 ±1.4) | 51 to 59 (+7.1 ±2.4) |
+| Ogre Clans | 86 to 86 (+0.0 ±0.0) | 78 to 79 (+0.7 ±1.2) | 100 | 99 to 99 (+0.0 ±0.0) | 90 to 93 (+2.9 ±1.4) |
+| Infernal Host | 46 to 51 (+5.0 ±1.8) | 12 to 14 (+2.1 ±1.2) | 55 to 64 (+8.6 ±2.6) | 91 to 92 (+0.7 ±0.7) | 81 to 85 (+3.6 ±1.6) |
+| Yokai Night Parade | 11 to 11 (+0.7 ±1.2) | 0 | 0 | 13 to 18 (+5.0 ±2.1) | 32 to 34 (+2.1 ±1.6) |
+| Golem Forge | 51 to 54 (+3.6 ±1.6) | 0 | 5 to 9 (+3.6 ±1.6) | 44 to 47 (+2.9 ±2.0) | 71 to 76 (+5.7 ±2.0) |
+
+A full save: level 100, the whole castle. Runs cleared, %, without to with:
+
+| Army | Normal | Hard | Elite | Legendary | Mythic |
+| --- | --- | --- | --- | --- | --- |
+| Orc Warband | 100 | 100 | 100 | 100 | 100 |
+| Undead Legion | 100 | 100 | 100 | 100 | 100 |
+| Beast Packs | 100 | 100 | 100 | 100 | 100 |
+| The Wildwood | 100 | 100 | 100 | 94 to 94 (+0.0 ±0.0) | 83 to 83 (+0.0 ±0.0) |
+| The Labyrinth | 100 | 100 | 100 | 100 | 51 to 59 (+7.1 ±2.4) |
+| Ogre Clans | 100 | 100 | 100 | 99 to 100 (+0.7 ±0.7) | 90 to 93 (+2.9 ±1.4) |
+| Infernal Host | 100 | 100 | 100 | 100 | 82 to 86 (+4.3 ±1.7) |
+| Yokai Night Parade | 96 to 98 (+1.4 ±1.0) | 92 to 95 (+2.9 ±1.4) | 85 to 89 (+4.3 ±2.0) | 77 to 80 (+2.9 ±2.0) | 32 to 34 (+2.1 ±1.6) |
+| Golem Forge | 99 to 99 (+0.0 ±0.0) | 100 | 100 | 93 to 94 (+1.4 ±1.0) | 71 to 76 (+5.7 ±2.0) |
+
+A new save (its band of three; no new save has the Chapel at level 3, so this is only to see): the Orc Warband on Normal 100 either way, every other
+army 0 either way.
+
+The lines that moved most were played again with saves not tried before, as a line picked for being high is likely to have been lucky:
+
+| Line | First sample | Fresh sample | 
+| --- | --- | --- |
+| Infernal Host, Elite | +8.6 ±2.6 (140) | +2.0 ±1.1 (300) |
+| The Labyrinth, Mythic | +7.1 ±2.4 (140) | +7.3 ±1.5 (300) |
+
+and the Undead Legion on Normal over 600 runs, the first 140 among them: 23 to 26, +3.0 ±0.8. So the Labyrinth on Mythic is the largest, about +7; the rest are +6 or less.
+The director's limit is +8 beyond the noise. (Most of the middling lines were run on the balance of 0.800.0, the full ones after 0.803.0's changes.)
 
 ### Checks
 

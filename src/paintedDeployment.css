@@ -96,3 +96,13 @@ body[data-phase='deploy'] #traits .trait.picked { outline: 2px solid #ffe4a5; ou
 #traits::-webkit-scrollbar { display: none; }
 #traits .trait { flex: none; }
 #traits .trait small { max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+/* FIX-RUNS: "1 hero waits on the bench", on the Fight! button under its word; `look`: the first tap's nudge to the bench */
+#benchLine { display: block; position: absolute; left: 0; right: 0; bottom: 5px; font: 600 11px/1 var(--body); letter-spacing: 0; text-transform: none; text-align: center; color: #ffe9b0; pointer-events: none; }
+#benchLine[hidden] { display: none; }
+body[data-phase='deploy'] #buttons #fight.waits { padding-bottom: 15px; position: relative; }
+@keyframes benchLook { 0%, 100% { transform: none; filter: none; } 25%, 75% { transform: translateY(-6px); filter: brightness(1.35) drop-shadow(0 0 8px #ffd76a); } 50% { transform: none; filter: brightness(1.1); } }
+#bench .card.look { animation: benchLook 1.1s ease-in-out; }
+#benchLine.look { animation: benchLook 1.1s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { #bench .card.look { animation: none; outline: 2px solid #ffd76a; } #benchLine.look { animation: none; color: #fff; } }
+/* FIX-RUNS: the boss's scene is about to begin: the bench waits for it */
+body.bossComing #panel { pointer-events: none; }
