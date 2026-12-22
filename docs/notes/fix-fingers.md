@@ -49,7 +49,8 @@ no click in Chrome at all: the browser's own rule.)
 The director's two calls, on things seen in the hunt:
 
 - **A fight is held while Settings is open** and runs on as it closes; it used to run on unseen. One the player had paused stays paused,
-  with its card back (`paused: 'settings'` in `src/main.ts`).
+  with its card back (`paused: 'settings'` in `src/main.ts`). The music plays on under Settings, so its slider can be set by ear, while the
+  held fight makes no sound of its own; a fight paused before Settings opened goes back to its quiet as Settings closes.
 - **The defeat sting fades out quickly once the camp is on show** (`setScene` in `src/render/sound.ts`); it rang on for some seconds.
 
 ## The tools

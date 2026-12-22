@@ -59,9 +59,12 @@ test('the rune row is put away under the camp, and back at the deploy', () => {
 
 test('a fight is held while Settings is open and runs on as it closes; one the player paused stays paused', () => {
   const watch = main.slice(main.indexOf('// (PAUSE-TIPS: Settings opened from the paused card'), main.indexOf(".observe($('settings')"));
-  assert.match(watch, /if \(!\$\('settings'\)\.hidden\) this\.pauseFight\('settings', false\);\n\s*else if \(this\.paused === 'settings'\) this\.resumeFight\(\);/);
+  assert.match(watch, /if \(open\) this\.pauseFight\('settings', false\);\n\s*else if \(this\.paused === 'settings'\) this\.resumeFight\(\);/);
+  // (the music plays on under Settings, whose sliders are set by ear; a fight held before it opened goes back to its quiet as it closes)
+  assert.ok(watch.includes("if (this.paused && this.paused !== 'settings') holdSound(!open);"));
+  assert.match(main, /if \(why === 'settings'\) hushMoment\(\);\n\s*else holdSound\(true\);/);
   // (already paused, by the player or a tutorial, it keeps its own reason, so closing Settings does not let it go)
-  const hold = main.slice(main.indexOf('private pauseFight('), main.indexOf('private pauseFight(') + 500);
+  const hold = main.slice(main.indexOf('private pauseFight('), main.indexOf('private pauseFight(') + 900);
   assert.ok(hold.indexOf('if (this.paused) return;') > 0 && hold.indexOf('if (this.paused) return;') < hold.indexOf('this.paused = why;'));
 });
 

@@ -260,6 +260,32 @@ const CASES = {
     const now = await rec();
     if (JSON.stringify(now) !== JSON.stringify(paid)) return `pressing on changed the keep: ${JSON.stringify(paid)} to ${JSON.stringify(now)}`;
   },
+  async 'music-under-settings'(p) {
+    // (the clock of the game's sound: running is heard, suspended is quiet. A real tap first, as sound starts only by one)
+    await p.fingers.tap({ x: 180, y: 300 });
+    await run(p, true);
+    const clock = async () => p.page.evaluate(async () => { const c = window.__audioClock; if (!c) return 'none'; const a = c.currentTime; await new Promise((r) => setTimeout(r, 500)); return c.currentTime > a ? 'heard' : 'quiet'; });
+    const say = {};
+    say.fight = await clock();
+    if (say.fight !== 'heard') return `no sound in the fight (${say.fight}; the case proves nothing)`;
+    await p.page.evaluate(() => document.getElementById('gear').click());
+    await p.wait(700);
+    say.settings = await clock();
+    await p.page.evaluate(() => document.getElementById('settingsClose').click());
+    await p.wait(900);
+    say.after = await clock();
+    await p.page.evaluate(() => document.getElementById('pause').click());
+    await p.wait(700);
+    say.paused = await clock();
+    await p.fingers.tap(await need(p, '#fightPause .omChoice'));
+    await p.wait(900);
+    say.pausedSettings = await clock();
+    await p.page.evaluate(() => document.getElementById('settingsClose').click());
+    await p.wait(900);
+    say.pausedAgain = await clock();
+    const want = { fight: 'heard', settings: 'heard', after: 'heard', paused: 'quiet', pausedSettings: 'heard', pausedAgain: 'quiet' };
+    if (JSON.stringify(say) !== JSON.stringify(want)) return JSON.stringify(say);
+  },
   async 'horn-fan-back'(p) {
     await run(p, true);
     await p.fingers.tap(await need(p, '.ehFight', 30000));
@@ -296,6 +322,7 @@ const CASES = {
 };
 const one = async ([name, play]) => {
   const p = await phone(browser, base, { w: W, h: { 393: 852, 360: 780, 412: 915 }[W], save: SAVES.rich() });
+  await p.page.addInitScript(() => { const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(...a) { super(...a); window.__audioClock = this; } }; });
   let why;
   try {
     await p.page.goto(base);
