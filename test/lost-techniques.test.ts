@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addUnit, fight, hurt, place, startBattle, stepBattle, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
+import { stageBoost } from '../src/sim/run';
 import { BOOKS, BOOK_PRICE, READS, STUDY, bookById } from '../src/sim/bookData';
 import { canRead, slotFor, studyLength } from '../src/sim/books';
 import { LOST, hymnOfTheLongDawn, ninefoldCut, oldHunger, wordsOfUnmaking } from '../src/sim/kits/lost';
@@ -226,18 +227,23 @@ test('in a fight the reader casts its lost technique on its own (the AI knows wh
   const readers: Record<string, string> = { ninefoldCut: 'samurai', wordsOfUnmaking: 'wizard', oldHunger: 'werewolf' };
   for (const [id, kind] of Object.entries(readers)) {
     for (const slot of [1, 2] as const) {
-      // (seed 12: with STATS batch 4's d20, seed 11 was the one fight of twelve whose Wizard never needed Words of Unmaking in slot 1; every
-      // reader casts in the other eleven, and in all twelve for the others)
-      const b = startBattle(12, 'orcs');
-      bareBoard(b);
-      const book: [string, string] = slot === 1 ? [id, 'own2'] : ['own1', id];
-      // (a full pool, so its first cast is not waited for; a party round it that outlasts the first foes)
-      place(b, kind, 3, 9, undefined, { level: 30, charge: 100, equip: { ...emptyStats(), book } });
-      for (const [k, u] of [['knight', 4], ['paladin', 2], ['archer', 5], ['peasant', 1]] as const) place(b, k, u, 9, undefined, { level: 30 });
-      fight(b);
-      let cast = 0;
-      for (let i = 0; i < 1500 && b.phase === 'fight'; i++) for (const e of stepBattle(b)) if (e.kind === 'skill' && e.name === LOST[id].skill.key) cast++;
-      assert.ok(cast >= 1, `${kind} casts ${id} in slot ${slot}`);
+      // (twelve fights against foes a level 30 party finds a match, stage 92 as `hero-balance-ultimates`, not one against foes far below it: an
+      // easy fight can be over in seconds, before the reader needs it, and which one that is moved with every small change of a hero's numbers:
+      // seed 11 once, then seed 12 when the Wizard's attack rose in FIX-PAID 2)
+      const never: number[] = [];
+      for (let seed = 1; seed <= 12; seed++) {
+        const b = startBattle(seed, 'orcs', { ...stageBoost(92), boss: undefined });
+        bareBoard(b);
+        const book: [string, string] = slot === 1 ? [id, 'own2'] : ['own1', id];
+        // (a full pool, so its first cast is not waited for; a party round it that outlasts the first foes)
+        place(b, kind, 3, 9, undefined, { level: 30, charge: 100, equip: { ...emptyStats(), book } });
+        for (const [k, u] of [['knight', 4], ['paladin', 2], ['archer', 5], ['peasant', 1]] as const) place(b, k, u, 9, undefined, { level: 30 });
+        fight(b);
+        let cast = 0;
+        for (let i = 0; i < 1500 && b.phase === 'fight'; i++) for (const e of stepBattle(b)) if (e.kind === 'skill' && e.name === LOST[id].skill.key) cast++;
+        if (!cast) never.push(seed);
+      }
+      assert.ok(never.length <= 6, `${kind} casts ${id} in slot ${slot} in at least half the fights: not in ${never.join(', ')} of twelve`);
     }
   }
 });

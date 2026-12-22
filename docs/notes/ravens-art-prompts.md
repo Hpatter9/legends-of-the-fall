@@ -143,16 +143,7 @@ a glowing orb, the orb the only bright point. Each readable by its outline alone
 src/art/hero-field/ for the field they stand on. Output art-source/ravens/silhouettes.png, 1792 x 768, transparent background, no text.
 ```
 
-## 10. The Rookery inside
+## The Rookery inside
 
-```
-Paint the inside of the Rookery for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens), the backdrop of the screen
-where the king sends ravens to call heroes: the top loft of a tall dark stone raven tower at dusk, seen from inside, portrait. Tall gothic
-arched openings to a deep blue-violet sky with far hills; timber beams and perches crossing the loft with a dozen black ravens perched,
-preening and one taking wing through an opening; rows of nesting holes in the stone walls with straw; a heavy oak table in the lower
-middle with a map of parchment, a quill and inkwell, a few sealed letters and a stick of red sealing wax beside a lit candle; iron
-lanterns hung on chains casting warm gold light; black banners with a gilt raven. The lower 40% kept calm and darker, with no bright
-detail, as the screen's buttons and cards sit over it. Hand-painted dark gothic fantasy, rich colour, painterly, the same hand as the
-game's other paintings. Look at src/art/hall/sanctum.png (the painting it replaces) and src/art/keep-map/sanctum.webp (the Rookery from
-outside). Output art-source/ravens/rookery.png, 1024 x 1536, opaque, no text.
-```
+Withdrawn: ROOKERY-TOWER asks for the Rookery's inside as a room in three layers (`docs/notes/rookery-tower-art-prompts.md`), which
+replaces the flat `rookery.png` backdrop that stood here (`rookery.webp` in the table above is no longer loaded).

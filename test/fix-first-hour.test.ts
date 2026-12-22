@@ -251,6 +251,12 @@ describe('FIX-FIRST-HOUR: the draw\'s foot, and what answers under a mark', () =
   });
 });
 
+describe('SECOND-HOUR: the king\'s magic mark', () => {
+  it('waits until the spell button holds a spell: the tower finished mid-fight, it held the fight for a cast that could not be made', () => {
+    assert.match(readFileSync('src/main.ts', 'utf8'), /spellReady: [^\n]*!this\.fan\.stale\(\) && !this\.fan\.decreeOnly && kingCastList/);
+  });
+});
+
 describe('FIX-FIRST-HOUR: a page\'s card and a tip\'s bubble', () => {
   it('the card waits for the bubble to go, as it does for a hero\'s reveal', () => {
     const view = readFileSync('src/tutorialView.ts', 'utf8');

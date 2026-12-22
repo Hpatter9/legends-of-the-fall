@@ -424,7 +424,9 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.armed { border-color: #ff
 .fhlFx { display: flex; flex-wrap: wrap; gap: 3px; }
 .fhlEff { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 6px 0 2px; border-radius: 11px; cursor: pointer; color: #f6ecd2; font: 400 12px/14px var(--body);
   background: rgb(8 14 11 / 0.8); border: 1px solid #8fd06a; }
-.fhlEff.bad { border-color: #e2765e; }
+.fhlEff.bad { border-color: #e2765e; border-radius: 4px; }
+/* (FIX-EYES: an ailment is told from a buff by its sign and its square corners, not its colour alone) */
+.fhlEff .fhlDown { flex: none; font-size: 9px; line-height: 1; margin-left: -2px; }
 .fhlEff em { font-style: normal; color: #d8c8a0; font-family: var(--body); }
 .fhlEff.on { background: #3a3014; border-color: #ffe08a; }
 .fhlIco { display: block; flex: none; background-repeat: no-repeat; object-fit: contain; }
@@ -456,7 +458,8 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlMove b em { font-style: normal; color: #9cf08a; font-size: 12px; }
 .fhlMove small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
 .fhlMove.ult b { color: #ffd36a; }
-.fhlMove.trait b { color: #d6c3ff; }
+/* (a name of its own: `.trait` is the deploy row's chip, one line and a frame, and cut a perk's words off at the sheet's edge) */
+.fhlMove.fhlTrait b { color: #d6c3ff; }
 .fhlMove.locked { opacity: 0.62; }
 .fhlLock { font-style: normal; color: #ffb38a; }
 .fhlRune { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 1px 4px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }

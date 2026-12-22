@@ -5,7 +5,7 @@
 
 import { ARMIES, armyCleared, tierOpen, type Army } from './sim/armies';
 import { armyChallenge, type Challenge } from './sim/armyChallenge';
-import { firstWinStep, GROWN, newcomer } from './sim/firstWin';
+import { firstWinStep, grownAt, GROWN_TOWER, newcomer } from './sim/firstWin';
 import { dailyBossName } from './sim/daily';
 import { featureOpen } from './sim/castleGates';
 import { levelOfKind } from './sim/levels';
@@ -66,7 +66,7 @@ export function overmatchAdvice(m: Meta, a: Army, tier: number, date?: number): 
   if (!young || date === undefined) tips.push(daily);
   else if (firstWinStep(m, date) === 'daily') tips.unshift(daily);
   const lv = partyLevel(m);
-  const meant = young ? Math.max(GROWN, a.level) : a.level;
+  const meant = young ? Math.max(grownAt(m), a.level) : a.level;
   if (tier === 0 && lv < meant) tips.push({ kind: 'level', text: `Level your heroes: this army is ${young ? 'a fair fight from about' : 'meant for'} level ${meant}, and your party averages ${lv}` });
   else tips.push({ kind: 'level', text: 'Level your heroes, or bring stronger ones from the Hero Field' });
   return { warn: `You are likely to lose: ${midArmy(a.name)} is far stronger than your party (Overmatched).`, tips };
@@ -86,7 +86,9 @@ export function campWarning(m: Meta, a: Army): string | null {
 export function firstWinLine(m: Meta, date: number, called: boolean): string | null {
   const step = firstWinStep(m, date);
   if (!step) return null;
-  const next = step === 'daily' ? `Next: the Daily, against the ${dailyBossName(date)}. Your band can win it.` : `Next: ${midArmy(ARMIES[0].name)} again: you can win it, and your heroes grow.`;
-  const grow = (m.stones ?? 0) > 0 && featureOpen(m, 'summoning') ? ' First, send your ravens.' : called ? '' : ` The ${ARMIES[1].name.replace(/^The /, '')} waits until about level ${GROWN}.`;
+  // (the Daily is fought by the day's own five, who take its XP: it pays crowns and a chest, and the player's own heroes grow elsewhere)
+  if (step === 'daily') return `Next: the Daily, against the ${dailyBossName(date)}: you can win it with the day's five. Your own heroes grow on ${midArmy(ARMIES[0].name)}.`;
+  const next = `Next: ${midArmy(ARMIES[0].name)} again: you can win it, and your heroes grow.`;
+  const grow = (m.stones ?? 0) > 0 && featureOpen(m, 'summoning') ? ' First, send your ravens.' : called ? '' : ` The ${ARMIES[1].name.replace(/^The /, '')} waits ${featureOpen(m, 'spells') ? 'until' : 'for the Mage Tower and'} about level ${GROWN_TOWER}.`;
   return next + grow;
 }

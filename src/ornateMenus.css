@@ -11,6 +11,8 @@
   --ornate-brass: #dbc18b;
   --ornate-brass-hi: #f5e4ba;
   --ornate-brass-mid: #9c8454;
+  /* (FIX-EYES: brass for small words on the menus' green: 4.5 to 1 at their lightest; the brass above is for lines and signs) */
+  --ornate-brass-say: #c6a66b;
   --ornate-brass-lo: #5c4e33;
   --ornate-stone-dark: #121510;
   --ornate-stone-mid: #1c2018;
@@ -1268,7 +1270,7 @@ body #spellbook h2 {
   background: linear-gradient(180deg, #3a3d31 0%, #1f221b 100%);
   box-shadow: inset 0 0 0 1px #11140e, inset 0 1px 0 rgba(255, 235, 185, 0.22), 0 3px 8px rgba(0, 0, 0, 0.7);
 }
-#formBtn small { font-size: 11px; color: var(--ornate-brass-mid); letter-spacing: 0.08em; text-transform: uppercase; }
+#formBtn small { font-size: 11px; color: var(--ornate-brass-say); letter-spacing: 0.08em; text-transform: uppercase; }
 #formBtn b { font-family: var(--display); color: var(--ornate-brass-hi); text-shadow: 0 1px 2px #000; }
 /* BATTLE-FEEL round 3: the shape picked is out of this party's reach: the tag in warning amber (the card's line is in tactics.css) */
 #formBtn[data-short] small { color: #ffb15a; }
@@ -1542,7 +1544,8 @@ body #spellbook h2 {
   background: url(ui/battle-crest.png) center / contain no-repeat;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
 }
-.omEyebrow { font: 700 11px var(--body); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ornate-brass-mid); }
+.om:focus { outline: none; }
+.omEyebrow { font: 700 11px var(--body); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ornate-brass-say); }
 .omTitle {
   margin: 0;
   font: 400 24px/1.15 var(--display);
@@ -1838,7 +1841,7 @@ dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--or
 .tpTier.tpNext { opacity: 1; border-style: dashed; border-color: var(--ornate-brass-mid, #9c8454); }
 .tpHead { display: flex; align-items: baseline; gap: 8px; }
 .tpHead b { color: var(--ornate-brass-hi, #f2dc9f); font-weight: 400; }
-.tpHead small { margin-left: auto; font-size: var(--om-small); color: #b8af9a; white-space: nowrap; }
+.tpHead small { margin-left: auto; font-size: var(--om-small); color: #c4bba7; white-space: nowrap; }
 .tpRoman { display: inline-block; min-width: 26px; padding: 0 4px; border: 1px solid #6b5c40; border-radius: 3px; text-align: center; font: 400 var(--om-small)/1.4 var(--body); color: #f2dc9f; background: #1a1d15; }
 .tpRule { margin: 6px 0 0 !important; }
 

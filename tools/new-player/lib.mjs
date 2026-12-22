@@ -1,7 +1,7 @@
 // NEW-PLAYER-REVIEW (docs/notes/new-player-review-1.md): a phone at 393x852 holding one save across runs (a browser profile kept in
 // PROFILE), for playing the game a phase at a time the way a player does: real taps and drags on what is on the screen, no game hooks.
 // Each phase script opens the page, plays, shoots docs/samples/new-player-1/<nn>-<name>.jpg and closes.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../lib/shots.mjs';
 import { chromiumPath } from '../lib/browser.mjs';
@@ -22,11 +22,23 @@ export async function open({ fresh = false } = {}) {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
   });
+  // (DAY=1: the page's clock so many days on, for a day with another Daily)
+  const off = Number(process.env.DAY ?? 0) * 86400000;
+  if (off) await ctx.addInitScript((off) => { const D = Date; window.Date = new Proxy(D, { construct: (t, a) => (a.length ? new t(...a) : new t(D.now() + off)), apply: () => new D(D.now() + off).toString(), get: (t, k) => (k === 'now' ? () => D.now() + off : Reflect.get(t, k)) }); }, off);
   const page = ctx.pages()[0] ?? (await ctx.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGE ERROR ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`CONSOLE ${m.text()}`));
   await page.goto(`http://localhost:${PORT}/`);
+  // (SAVE=file.json: a save taken from another walk, put in before the game starts)
+  if (process.env.SAVE) {
+    const save = JSON.parse(readFileSync(process.env.SAVE, 'utf8'));
+    await page.route(/localhost/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>' }));
+    await page.goto(`http://localhost:${PORT}/put`);
+    await page.evaluate((s) => { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, save);
+    await page.unroute(/localhost/);
+    await page.goto(`http://localhost:${PORT}/`);
+  }
   if (fresh) { await page.evaluate(() => localStorage.clear()); await page.goto(`http://localhost:${PORT}/`); }
   const p = {
     page, errors,

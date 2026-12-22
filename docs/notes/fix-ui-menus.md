@@ -18,6 +18,8 @@ own, keeping its words, what its buttons do and the hooks other code reads.
 | The ask before a recycle | `recycleDropped` in `src/main.ts` | `#ask`, a card: Retain Hero and, on the oxblood plate, Recycle for Gold | its words; Back and Escape keep the hero. "Recycle for Gold" ran under its plate's edge at 360 and stands inside it now |
 | The auto-replay's summary | `endAuto` in `src/main.ts` | `#autoSum`, a card with the totals in its well | its words and where its one button goes, which Back and Escape do too; the music lowered under it. The button is the gold plate, as every main button is |
 | Settings' picker (ruler, Duchess's costume) | `src/settingsPicker.ts` | `#settingsPick`, a card: the choices as they were, Close at the foot | a tap outside, Close, Back and Escape close it; the focus goes back to the button that opened it; the eight rulers still stand with nothing to scroll at 360x780 (smaller portraits there) |
+| The War Horn's first ask | `confirm` in `src/eidolonCall.ts` | `#hornAsk`, a drawer: the Eidolon's card, Not now, Blow the horn | the fight held while it is up; a tap outside leaves the horn full. The phone's Back did not know the old sheet and left it standing; it puts this one away |
+| The hero's page | `#hmSheet`, `#ptSheet` | (left as it is) | a page of its own with a painted frame, not a card: on the test's list of what is no menu, the director's word |
 
 Things worth knowing:
 
