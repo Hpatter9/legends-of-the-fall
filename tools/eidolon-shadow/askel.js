@@ -185,11 +185,11 @@ function binding(t, G, C) {
 // back out of. Its foes are nobody's army: a helm, a cloak, a spear.)
 
 /** A foe of no army in particular, 150 high: `go` its running (radians), `lean`, `up` how far its head is thrown back; `rot` for one that has left the ground. */
-function shape(g, x, y, s, { go = 0, moving = 0, lean = 0, up = 0, rot = 0, flip = false, sd = 0, spear = 1 }) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip ? -s : s, s); const st = (px, ph) => { const a = 0.75 * moving * Math.sin(go + ph); poly(g, [[px - 9, -60], [px + 9, -60], [px + 7 + 30 * Math.sin(a), -26], [px + 9 + 62 * Math.sin(a), 0], [px - 9 + 62 * Math.sin(a), 0], [px - 7 + 24 * Math.sin(a), -28]]); g.fill(); }; st(-8, 0); st(9, PI); g.rotate(lean);
+export function shape(g, x, y, s, { go = 0, moving = 0, lean = 0, up = 0, rot = 0, flip = false, sd = 0, spear = 1 }) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip ? -s : s, s); const st = (px, ph) => { const a = 0.75 * moving * Math.sin(go + ph); poly(g, [[px - 9, -60], [px + 9, -60], [px + 7 + 30 * Math.sin(a), -26], [px + 9 + 62 * Math.sin(a), 0], [px - 9 + 62 * Math.sin(a), 0], [px - 7 + 24 * Math.sin(a), -28]]); g.fill(); }; st(-8, 0); st(9, PI); g.rotate(lean);
     if (spear) { g.save(); g.translate(16, -88); g.rotate(0.2 - 1.1 * moving + 0.25 * (rnd(sd) - 0.5) + up * 0.5); g.fillRect(-2.6, -118, 5.2, 190); poly(g, [[-8, -114], [0, -146], [8, -114]]); g.fill(); g.restore(); }
     g.beginPath(); g.moveTo(-14, -122); g.quadraticCurveTo(-34 - 26 * moving, -84, -32 - 44 * moving, -34 + 8 * Math.sin(go * 2)); g.lineTo(-10 - 20 * moving, -44); g.lineTo(18, -42); g.quadraticCurveTo(26, -92, 14, -122); g.closePath(); g.fill(); g.beginPath(); g.ellipse(20, -82, 17, 24, 0.1, 0, 7); g.fill();
     g.save(); g.translate(1, -122); g.rotate(-0.55 * up); g.beginPath(); g.arc(0, -12, 15, 0, 7); g.fill(); if (rnd(sd + 4) < 0.55) { poly(g, [[-15, -14], [-22, -36], [-6, -25], [0, -34], [6, -25], [22, -36], [15, -14]]); g.fill(); } else { poly(g, [[-16, -10], [0, -42], [16, -10]]); g.fill(); } g.restore(); g.restore(); }
-function foe(c, x, y, s, o) { shape(c, x, y, s, o); block((g) => shape(g, x, y, s, o)); }
+export function foe(c, x, y, s, o) { shape(c, x, y, s, o); block((g) => shape(g, x, y, s, o)); }
 
 /** The head that breathes: the leaping painting, turned to face right. `gape` how much further the jaw drops. Hands back a point finder. */
 const JAWS = { jaw: { poly: [[316, 490], [350, 514], [395, 507], [450, 480], [490, 446], [560, 440], [570, 530], [455, 546], [425, 566], [330, 584], [306, 530]], pivot: [505, 446], r: 34, cut: [[316, 490], [350, 514], [395, 507], [450, 480], [486, 452], [520, 470], [500, 524], [446, 540], [425, 566], [330, 584], [306, 530]] } };
