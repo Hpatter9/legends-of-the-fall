@@ -419,4 +419,7 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecLayer.shadow :is(.ecName, .ecSay, .ecBars) { display: none; }
 .ecLayer.shadow:is([data-stage='sprite'], [data-stage='build']) .ecSkip { opacity: 1; }
 .ecLayer.shadow[data-stage='strike'] .ecDim, .ecLayer.shadow[data-stage='strike'] .ecWash { opacity: 0; transition-duration: 0.12s; }
-@keyframes ecFlashFilm { from { opacity: 0.35; } to { opacity: 0; } }
+/* (its last picture, all fire going from left to right, torn open from the left: the board is there behind it, still burning) */
+.ecLayer > .ecFilm.tear { background: none; animation: ecFilmTear 0.26s ease-in both; -webkit-mask: linear-gradient(100deg, transparent 0 34%, #000 62%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(100deg, transparent 0 34%, #000 62%) 0 0 / 300% 100% no-repeat; }
+@keyframes ecFilmTear { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.ecLayer.stop > .ecFilm.tear { animation-play-state: running !important; }
