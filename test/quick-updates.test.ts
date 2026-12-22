@@ -178,8 +178,11 @@ describe('QUICK-UPDATES: the first visit', () => {
     assert.equal(await p.update('v1', v1), true);
     assert.deepEqual([...new Set(p.fetched)].sort(), ['.', 'game.js', 'fonts/a.woff2', 'manifest.webmanifest'].sort(), 'the shell, the page fetched once for its two names');
     await p.open();
+    const before = p.stored();
     assert.equal((await p.get('art/pic3.webp')).text, 'picture 3');
-    await new Promise((ok) => setTimeout(ok, 5));
+    // (the copy is put away behind the answer: waited for, not timed, or a busy machine reads the store too soon)
+    for (let i = 0; i < 400 && p.stored() === before; i++) await new Promise((ok) => setTimeout(ok, 5));
+    assert.equal(p.stored(), before + 1, 'the picture asked for is put in the store');
     p.online = false;
     assert.equal((await p.get('art/pic3.webp')).text, 'picture 3', 'kept as it was used');
     assert.equal((await p.get('art/pic4.webp')).ok, false, 'one never used is not there offline: a tab keeps only what it has shown');
@@ -377,8 +380,9 @@ describe('QUICK-UPDATES: an update', () => {
     const p = new Phone();
     await p.update('v1', v1);
     await p.open();
+    const before = p.stored();
     for (const f of ['art/pic2.webp', 'art/pic20.webp', 'art/pic21.webp']) await p.get(f);
-    await new Promise((ok) => setTimeout(ok, 5));
+    for (let i = 0; i < 400 && p.stored() < before + 3; i++) await new Promise((ok) => setTimeout(ok, 5));
     p.fetched = [];
     assert.equal(await p.update('v2', v2), true);
     assert.deepEqual([...p.fetched].sort(), ['.', 'game.js'], 'the shell\'s changed files, nothing more: a tab is not sent the whole game');
