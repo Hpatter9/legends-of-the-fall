@@ -166,8 +166,8 @@
 
 /* LONG-ROAD 5: the Boon pick as a full-screen moment (`roadBoonsView.ts`): the ornate sheet the screen's height over a dark veil, three tall
    painted cards dealt in, framed by rarity (an Eidolon's hoard in its Eidolon's colour, `--rb-hue`; a Storied Boon in gold that shimmers),
-   a tap lifting one, the chosen card swept into the king's seal. The frames, seal and backdrop are drawn here until their paintings land
-   (`--rb-frame-eidolon`, `--rb-frame-storied`, `--rb-backdrop`, the seal's own picture). Reduced motion: `.rbCalm`, nothing moves. */
+   a tap lifting one, the chosen card swept into the king's seal. The frames, seal and backdrop are the owner's paintings (ART-22:
+   `--rb-frame-eidolon`, `--rb-frame-storied`, `--rb-seal`, `--rb-backdrop`), drawn here where a build has none. Reduced motion: `.rbCalm`, nothing moves. */
 .omVeil.rbScreen { background: rgb(6 4 2 / 0.82); }
 .omVeil.rbScreen .om { max-height: 100%; height: 100%; border-radius: 0; display: flex; flex-direction: column;
   background-image: var(--rb-backdrop, radial-gradient(ellipse at 50% 30%, rgb(92 64 28 / 0.55), transparent 62%)), url(ui/page.png); background-size: cover, auto; }
@@ -179,11 +179,20 @@
   background: linear-gradient(170deg, rgb(255 255 255 / 0.06), transparent 40%), linear-gradient(180deg, #2c2418, #15110b);
   border: 3px solid var(--rb-hue, #8a6cc4); box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px rgb(255 240 200 / 0.18), 0 6px 14px #000b, 0 0 14px color-mix(in srgb, var(--rb-hue, #8a6cc4) 45%, transparent);
   transition: transform 0.22s cubic-bezier(.2,.8,.25,1), box-shadow 0.22s; animation: rbDeal 0.55s cubic-bezier(.2,.8,.25,1) both; }
-.rbCard.rb-eidolon { border-image: var(--rb-frame-eidolon) 30 stretch; }
-.rbCard.rb-storied { border-color: #f2c95a; border-image: var(--rb-frame-storied) 30 stretch;
+.rbCard.rb-storied { border-color: #f2c95a;
   background: linear-gradient(115deg, transparent 30%, rgb(255 236 170 / 0.22) 45%, transparent 60%) 0 0 / 260% 100%, linear-gradient(180deg, #3a2a12, #1a120a);
   box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px rgb(255 240 200 / 0.35), 0 6px 14px #000b, 0 0 22px rgb(255 200 90 / 0.65);
   animation: rbDeal 0.55s cubic-bezier(.2,.8,.25,1) both, rbShimmer 3.2s 0.9s ease-in-out infinite; }
+/* (ART-22: the painted frame laid over the card's edge, its four leafed corners and the jewels between them kept their own shape and only its
+   plain side bars drawn out to the card's height; the hoard's colour stays as the glow round it and the light behind the Boon) */
+.rbPainted .rbCard { border-color: transparent; background-clip: padding-box; padding: 20px 11px 22px; border-radius: 14px; }
+.rbPainted .rbCard.rb-eidolon { box-shadow: inset 0 0 26px color-mix(in srgb, var(--rb-hue, #8a6cc4) 62%, transparent), 0 6px 14px #000b, 0 0 20px 2px color-mix(in srgb, var(--rb-hue, #8a6cc4) 60%, transparent); }
+.rbPainted .rbCard.rb-eidolon.on { box-shadow: inset 0 0 26px color-mix(in srgb, var(--rb-hue, #8a6cc4) 62%, transparent), 0 0 0 2px #f2dc9f, 0 14px 22px #000d, 0 0 30px 3px color-mix(in srgb, var(--rb-hue, #f2c95a) 75%, transparent); }
+.rbPainted .rbCard .rbKin { font-size: 11px; }
+.rbPainted .rbDetail { background-color: rgb(8 9 7 / 0.86); }
+.rbPainted .rbCard::after { content: ''; position: absolute; inset: -7px -6px; pointer-events: none; border: solid transparent; border-width: 42px 36px;
+  border-image: var(--rb-frame-eidolon) 100 88 / 42px 36px stretch; }
+.rbPainted .rbCard.rb-storied::after { border-image-source: var(--rb-frame-storied); }
 .rbCard .rbArt { width: clamp(78px, 11vh, 104px); height: clamp(78px, 11vh, 104px); margin-top: clamp(0px, 2vh, 18px); display: grid; place-items: center; border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--rb-hue, #8a6cc4) 40%, transparent), transparent 70%); }
 .rbCard.rb-storied .rbArt { background: radial-gradient(circle, rgb(255 210 110 / 0.55), transparent 70%); }
@@ -206,7 +215,9 @@
   background: radial-gradient(circle at 38% 34%, #c84a3a, #7a1c14 62%, #4a0e0a) ; box-shadow: inset 0 0 0 4px rgb(0 0 0 / 0.25), 0 4px 10px #000b;
   background-size: cover; position: relative; }
 .rbSeal::after { content: ''; position: absolute; inset: 8px; background: url(ui/battle-crest.png) center / contain no-repeat; opacity: 0.85; filter: sepia(1) saturate(2) brightness(0.9); }
-.rbSeal[style]::after { display: none; }
+/* (ART-22: the painted wax, its own torn edge; the round box under it is only what the flare runs out from) */
+.rbPainted .rbSeal { width: 72px; height: 72px; background: none; box-shadow: none; }
+.rbPainted .rbSeal::after { inset: 0; background: var(--rb-seal) center / contain no-repeat; opacity: 1; filter: drop-shadow(0 4px 6px #000c); }
 .rbSeal.rbSealed { animation: rbSeal 0.5s ease-out; }
 @keyframes rbSeal { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 210 120 / 0.9); } 40% { transform: scale(1.18); } 100% { transform: scale(1); box-shadow: 0 0 0 26px rgb(255 210 120 / 0); } }
 .rbDetail { min-height: 120px; }

@@ -10,7 +10,7 @@
 import { mkdirSync } from 'node:fs';
 import { serve, midSave, playwright, chromiumPath } from '../hero-field/lib.mjs';
 
-const OUT = 'docs/samples/road-boons';
+const OUT = process.env.OUT ?? 'docs/samples/road-boons';
 mkdirSync(OUT, { recursive: true });
 const server = serve();
 await new Promise((r) => server.once('listening', r));
@@ -26,7 +26,8 @@ function save() {
   const ids = ['orcs', 'undead', 'beasts', 'wildwood', 'labyrinth', 'ogres'];
   s.armies = Object.fromEntries(ids.slice(0, 5).map((id) => [id, { ...met }]));
   s.armySeen = ids;
-  s.longRoad = { best: 4, paid: 0, told: true };
+  // (`filmed`: the road's own film has had its turn, so it does not play before the War Council)
+  s.longRoad = { best: 4, paid: 0, told: true, filmed: true };
   return s;
 }
 const shut = async (page) => {
