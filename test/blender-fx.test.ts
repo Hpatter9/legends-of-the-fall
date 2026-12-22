@@ -79,7 +79,7 @@ test('the pixels are the heroes\' size: a tile is 45 of an effect\'s pixels, dra
   // (the art source is drawn with hard pixels: the loader asks for nearest sampling on the pixel atlases and smooth on the glows)
   const art = readFileSync('src/render/blenderFxArt.ts', 'utf8');
   assert.match(art, /Texture\.from\(pic\);\n\s+base\.source\.style\.scaleMode = 'nearest';/);
-  assert.match(art, /soft-\$\{i\}\.webp`\)\);\n\s+base\.source\.style\.scaleMode = 'linear';/);
+  assert.match(art, /soft-\$\{i\}\.webp`\);\n\s+const base = Texture\.from\(img\);\n\s+base\.source\.style\.scaleMode = 'linear';/);
 });
 
 const clip = (over: Partial<BfxClip> = {}): BfxClip => ({ a: 0, x: 0, y: 0, w: 40, h: 30, n: 10, cols: 5, ax: 20, ay: 24, ms: 1000, loop: false, hold: 6, layer: 'over', el: 'fire', ...over });

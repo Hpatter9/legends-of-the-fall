@@ -234,6 +234,9 @@ const fill = async (files, must) => {
     // (nor does it go on once a newer version stands ready: this one's files are about to be needless, and the work would hold it off)
     while (next < need.length && failed < (must ? 1 : GIVE_UP) && (must || !self.registration.waiting)) {
       const [href, hash] = need[next++];
+      // (the page may have asked for it since the list was made, and `own` kept it: looked for again just before each fetch, or the
+      //  pictures the game loads late in its first visit came twice)
+      if (await store.match(keyOf(hash))) continue;
       if (!(await fetchOne(store, href, hash, came))) failed++;
     }
   };
