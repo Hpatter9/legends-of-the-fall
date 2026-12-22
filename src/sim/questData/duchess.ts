@@ -48,7 +48,7 @@ export const DUCHESS_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'duchess' },
     text: 'Clear 2 daily challenges',
     offer: [
-      'The infirmary has eleven children in it and no cow. They live on what Duchess gives, and she has had nothing but old straw since the road was cut.',
+      'The infirmary has nine children in it and no cow. They live on what Duchess gives, and she has had nothing but old straw since the road was cut.',
       'Fresh hay comes in by the daily road, when someone clears it. Four days running would bring her back to strength.',
     ],
     going: 'A cart came through this morning. Duchess ate, and then she went straight up to the infirmary door.',
@@ -66,7 +66,7 @@ export const DUCHESS_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'duchess' }, { kind: 'spell', id: 'wolves' }] },
     text: 'The king casts Call the Wolves 3 times',
     offer: [
-      'The herd scatters when the king calls the wolves. Duchess does not. She walks out and stands between the pack and the kids, by herself, and she will not leave the gate until it has gone.',
+      'Nobody has ever seen another goat like Duchess. The old shepherds say that there was a herd once, and that the wolves had it. When the king calls the pack, she walks out alone and stands between it and the kids.',
       'Call the Wolves often, says the old shepherd, fifteen times or so. Let her see what it is that they go after, and what they let alone. Then she might rest.',
     ],
     going: 'The pack passed within a yard of Duchess today. She did not run. She has never run.',

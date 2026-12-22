@@ -15,7 +15,7 @@ const DAILY: readonly QuestDef[] = [
       'Two days running, if you can. They tell me that the bread for the second day is for the ones who could not get to the front of the line on the first.',
     ],
     going: 'They are baking tonight. You can smell it from the bend in the road. I saw people standing there just to breathe.',
-    done: ['Two days, and nobody went without. I helped to carry the last of it down. A boy asked me whether there would be more tomorrow, and I told him yes, before I had thought. So I am going to go and learn how to bake.'],
+    done: ['Two days, and nobody went without. I helped to carry the last of it down. A boy said, "Will there be more tomorrow?" and I told him yes, before I had thought. So I am going to go and learn how to bake.'],
     goal: { kind: 'clearDaily', n: 1 }, // (FIX-RULES: a streak's goal is the amount a day, one daily; the days running are `streak`)
     streak: 2,
     reward: { crowns: 100 },

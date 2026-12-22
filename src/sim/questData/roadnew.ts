@@ -31,10 +31,10 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'orcs' },
     text: 'Fell 60 foes of the Orc Warband, in any mode',
     offer: [
-      'I mend pots along the north road. Forty villages. Last month I knocked at eleven doors and nobody opened. The orcs had been there before me.',
+      'I mend pots along the north road. Forty villages. Last month I knocked at eight doors and nobody opened. The orcs had been there before me.',
       "The Warband sends out raiders in sixties. Break one band's worth of them, and there will be doors that still open when I come back round.",
     ],
-    going: "I left a lamp at each of those eleven doors. I don't know why. It seemed wrong to walk past.",
+    going: "I left a lamp at each of those eight doors. I don't know why. It seemed wrong to walk past.",
     done: ["I went the whole length of the road, and every door opened. One old man had nothing to mend. He only wanted to stand and talk to someone. Here. It's the lid from the last pot at the last house. They said you should have it."],
     goal: { kind: 'kills', n: 60, ofArmy: 'orcs' },
     reward: { crowns: 100, keepsake: 'A pot lid from the last house on the north road' },
@@ -67,7 +67,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'beasts' },
     text: 'Fell 3 Beast Packs bosses',
     offer: [
-      'There are two hundred people on the far side of the pass, and it is icing over. I have forty barrels of salt that would keep it open another week. But there are beasts on it, and three great ones lead them.',
+      'There are two hundred people on the far side of the pass, and it is icing over. I have twenty barrels of salt that would keep it open another week. But there are beasts on it, and three great ones lead them.',
       "My carters won't go up while those three are alive. I can't blame them. I have been up. Fell the three, and I'll drive the first cart myself.",
     ],
     going: 'I am sitting here with the carts loaded. Every hour I go and put my hand on the road. It is colder each time.',
