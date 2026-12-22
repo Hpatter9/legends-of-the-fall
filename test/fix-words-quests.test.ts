@@ -331,9 +331,7 @@ test("each room's line is what its rule does", () => {
   assert.equal(CROSS_TUNE, 0.75);
   assert.ok(/three quarters/.test(line('scriptorium')));
   assert.ok(line('mentorSeat1').includes(`level ${LEGACY.RETIRE_LEVEL}`));
-  // (Far Sight: no road is chosen on a card any more; the card after a wave still names the next foes)
-  assert.ok(!/march card/.test(line('farSight')) && /next wave/.test(line('farSight')));
-  for (const r of ROOMS) assert.ok(!/smithy|gear|heart/i.test(`${r.name} ${r.line}`), r.id);
+  for (const r of ROOMS) assert.ok(!/smithy|watchtower|gear|heart/i.test(`${r.name} ${r.line}`), r.id);
   // (the Mentors' Lodge: a seat a level)
   assert.equal(ROOMS.filter((r) => r.building === 'hall').length, ROOM_BUILDINGS.hall.costs.length);
 });

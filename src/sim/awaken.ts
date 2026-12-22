@@ -53,7 +53,7 @@ export const PASSIVES: Readonly<Record<string, AwakenPassive>> = {
   druid: { name: 'Evergreen', ability: 'verdantMending', text: 'Mends herself a little every second' },
   barbarian: { name: 'Berserk Heart', ability: 'smoulderingFury', text: 'Once, when hurt, gains attack for the fight' },
   ranger: { name: 'Briar Snare', ability: 'snaringBurrs', text: 'Blows taken now and then slow the attacker' },
-  warlock: { name: 'Blood Pact', ability: 'vampiricBite', text: 'Heals on the damage she deals' },
+  warlock: { name: 'Blood Pact', ability: 'vampiricBite', text: 'Heals on the damage he deals' },
   illusionist: { name: 'Mirror Step', ability: 'nimbleReflexes', text: 'Blows taken now and then hasten her' },
   gunslinger: { name: 'Dead Eye', ability: 'boltVolley', text: 'Every third shot pierces on to the foe behind' },
   shambler: { name: 'Rotten Plates', ability: 'linkedRings', text: 'Blows taken now and then grow a shield' },

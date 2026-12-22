@@ -61,7 +61,7 @@ for (const [w, h] of (process.env.ONE ? [[393, 852]] : [[393, 852], [360, 780], 
   }, [w, h]);
   let spots = await find();
   const bench = await page.evaluate(() => { const c = document.querySelector('#bench .card[data-id="903"]'); if (!c) return null; const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 30 }; });
-  const open = () => page.evaluate(() => { const s = document.querySelector('.uiSheet:not([hidden])'); return !!s ? s.querySelector('.fsHead b')?.textContent : null; });
+  const open = () => page.evaluate(() => { const s = document.querySelector('#unitInfo'); return !!s ? s.querySelector('.omTitle')?.textContent : null; });
   const hold = async (p, name, ring) => {
     await page.mouse.move(p.x, p.y);
     await page.mouse.down();
@@ -71,10 +71,10 @@ for (const [w, h] of (process.env.ONE ? [[393, 852]] : [[393, 852], [360, 780], 
     const got = await open();
     check(`a hold on the ${name} opens its card (${w})`, !!got, String(got));
     // (the card fits on the screen and scrolls inside)
-    const box = await page.evaluate(() => { const c = document.querySelector('.uiSheet:not([hidden]) .fsCard')?.getBoundingClientRect(); return c ? { l: c.left, r: c.right, t: c.top, b: c.bottom } : null; });
+    const box = await page.evaluate(() => { const c = document.querySelector('#unitInfo .om')?.getBoundingClientRect(); return c ? { l: c.left, r: c.right, t: c.top, b: c.bottom } : null; });
     check(`the ${name} card fits (${w})`, !!box && box.l >= 0 && box.r <= w && box.t >= 0 && box.b <= h, JSON.stringify(box));
     // (the locked card is shown at its locked skill 2 and ultimate)
-    if (name === 'locked') await page.evaluate(() => document.querySelector('.uiSheet:not([hidden]) .uiMove.locked')?.scrollIntoView({ block: 'start' }));
+    if (name === 'locked') await page.evaluate(() => document.querySelector('#unitInfo .uiMove.locked')?.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(100);
     await page.screenshot({ path: out(name) });
     await page.mouse.click(w / 2, 20);

@@ -1,6 +1,7 @@
 // The full recap of a run that has ended: waves cleared, time, gold, each hero's damage, healing and kills (with the MVP),
-// and the XP, levels, crowns and chests the run paid out. A scrolling sheet in the game's brass-framed panels; its parts fade in
-// once, nothing loops. The numbers come from `run.recap` (`sim/runRecap.ts`).
+// and the XP, levels, crowns and chests the run paid out. A standard ornate menu (`ornateMenu.ts`, FIX-UI) as tall as the page, in the
+// battle cards' material: the results' banner stands in its header, which scrolls with the rest, and Continue at its foot. Its parts
+// fade in once, nothing loops. The numbers come from `run.recap` (`sim/runRecap.ts`).
 
 import { heartsBurned, mvpKind, type RunRecap } from './sim/runRecap';
 import { recapKind } from './sim/fightStats';
@@ -13,6 +14,7 @@ import { portrait } from './render/sheets';
 import { heroFace } from './heroFace';
 import type { ComebackGo, ComebackTip } from './sim/comeback';
 import { playResults, type JrData } from './jrpgRecapView';
+import { menuFoot, ornateMenu } from './ornateMenu';
 import { openScreen } from './screens';
 import { iconEl, moneyText } from './sweepIcons';
 
@@ -55,19 +57,36 @@ export interface RecapAdvice {
   onGo: (go: ComebackGo) => void;
 }
 
-export function showRecap(root: HTMLElement, recap: RunRecap, head: RecapHead, onClose: () => void, advice?: RecapAdvice): void {
-  // (CLOSE-SCREENS: the recap is one step of the run's end: the result card under it is finished, and is closed as it opens)
+export function showRecap(recap: RunRecap, head: RecapHead, onClose: () => void, advice?: RecapAdvice): void {
+  // (CLOSE-SCREENS: the recap is one step of the run's end: the result card under it is finished, and is closed as it opens. `onward` is
+  // left out when the page closes the recap itself, or a pointer goes somewhere else)
+  let onward: (() => void) | undefined = onClose;
   const close = openScreen('recap', () => {
     player?.stop();
-    root.hidden = true;
-    root.replaceChildren();
+    onward = undefined;
+    menu.close();
   });
-  root.replaceChildren();
-  const sheet = el('div', 'rcSheet');
+  // (Continue, the phone's Back and Escape all go on to what follows the recap)
+  const goOn = () => {
+    const go = onward;
+    close();
+    go?.();
+  };
+  const menu = ornateMenu({ id: 'recap', eyebrow: 'After-action report', title: head.title, sub: head.line, onClose: goOn });
+  const sheet = menu.body;
+  sheet.classList.add('rcSheet');
+  menu.foot.classList.add('rcFoot');
+  // (the header scrolls with the page, as it always has: the party's rows need the height)
+  const top = menu.card.querySelector<HTMLElement>('.omHead')!;
+  top.classList.add(head.tone);
+  sheet.append(top);
   const jrHead = el('div');
   const jrBody = el('div');
-  if (head.results) sheet.append(jrHead, el('p', 'rcLine', head.line));
-  else sheet.append(el('div', 'rcEyebrow', 'After-action report'), el('div', `rcTitle ${head.tone}`, head.title), el('p', 'rcLine', head.line));
+  if (head.results) {
+    // (the results' banner is the header: the title and its line are in it)
+    top.classList.add('rcBanner');
+    top.prepend(jrHead);
+  }
   if (head.joke) sheet.append(el('p', 'rcJoke', head.joke));
   const player = head.results ? playResults({ head: jrHead, body: jrBody }, head.results) : null;
   // (a tap on the sheet hurries the count-ups to their end)
@@ -130,16 +149,8 @@ export function showRecap(root: HTMLElement, recap: RunRecap, head: RecapHead, o
     sheet.append(box);
   }
 
-  const done = el('div', 'rcFoot');
-  const ok = el('button', 'primary', 'Continue');
-  ok.addEventListener('click', () => {
-    close();
-    onClose();
-  });
-  done.append(ok);
-  root.append(sheet, done);
-  root.hidden = false;
-  root.scrollTop = 0;
+  menuFoot(menu, { primary: { label: 'Continue', onClick: goOn } });
+  sheet.scrollTop = 0;
 }
 
 /** How the detail's fight-by-fight strip is headed, and what marks each fight's number ("W4" a wave, "F12" a floor, "#7" a fight). */

@@ -131,7 +131,7 @@
     { "files": "src/art/camp/{tower,board}.png", "record": "**The camp's places**", "page": "original-art" },
     { "files": "src/art/camp/{sky,night,cloud?}.png", "record": "**The war camp**", "page": "craftpix-scenery" },
     { "files": "src/art/camp/*", "record": "**The war camp**", "page": "original-art" },
-    { "files": "src/art/castle/{smithy,watchtower_grand,hall_of_legends}.png", "record": "**Castle room buildings and room icons**", "page": "original-art" },
+    { "files": "src/art/castle/{smithy,hall_of_legends}.png", "record": "**Castle room buildings and room icons**", "page": "original-art" },
     { "files": "src/art/castle/{fountain,bench}.png", "record": "The town square's fountain", "page": "pixellab" },
     { "files": "src/art/castle/*", "record": "## Castle courtyard", "page": "original-art" },
     { "files": "src/art/rooms/*", "record": "**Castle room buildings and room icons**", "page": "original-art" },

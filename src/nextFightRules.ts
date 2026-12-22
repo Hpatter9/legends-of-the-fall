@@ -12,6 +12,7 @@
 
 import { ARMIES, armyUnlocked, recordOf, tierOpen, type Army } from './sim/armies';
 import { armyChallenge, type Challenge } from './sim/armyChallenge';
+import { newcomer } from './sim/firstWin';
 import type { Meta } from './sim/meta';
 import { TIERS } from './sim/tiers';
 
@@ -52,3 +53,7 @@ export function nextFight(m: Meta, party: readonly string[] = m.party): Fight | 
   }
   return best;
 }
+
+/** FIRST-WIN: the army whose camp glows, stands below the Overlook and heads the war table: the next fight's; for a newcomer, to whom every
+ *  new fight is Overmatched, the first army again; undefined when neither says (the first open army not beaten, as before). */
+export const pointedArmy = (m: Meta): Army | undefined => nextFight(m)?.army ?? (newcomer(m) ? ARMIES[0] : undefined);

@@ -53,11 +53,11 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 async function quiet(page) {
   for (let calm = 0, i = 0; calm < 2 && i < 30; i++) {
     await wait(page, 400);
-    const up = await page.evaluate(() => document.querySelectorAll('.omVeil').length);
+    const up = await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length);
     if (!up) calm++;
     else {
       calm = 0;
-      await page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil')) { v.dispatchEvent(new Event('omclose')); v.remove(); } });
+      await page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil:not(#resultCard, #recap)')) { v.dispatchEvent(new Event('omclose')); v.remove(); } });
     }
   }
 }
@@ -96,9 +96,9 @@ const where = (page) => page.evaluate(() => {
     tab: window.__game.home.tab,
     sign: shown(sign),
     road: !!document.getElementById('roadPage'),
-    cards: [...document.querySelectorAll('.omVeil')].map((v) => v.id || v.className),
+    cards: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((v) => v.id || v.className),
     // (a card the home screen raised as it opened (a tutorial, a reveal) is fine over it, so long as it has its own way out)
-    stuck: [...document.querySelectorAll('.omVeil')].filter((v) => !v.querySelector('.omBack, .omPrimary, button')).map((v) => v.id || v.className),
+    stuck: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => !v.querySelector('.omBack, .omPrimary, button')).map((v) => v.id || v.className),
     phase: document.body.dataset.phase ?? '',
   };
 });

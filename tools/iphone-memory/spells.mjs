@@ -23,7 +23,7 @@ for (const [name, ua] of [['full', undefined], ['half', IPHONE]]) {
   await page.goto(`http://localhost:${port}/`);
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 180000 });
   await page.waitForTimeout(4000);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.evaluate(async () => {
     const g = window.__game;
     const r = JSON.parse(JSON.stringify(g.run));
@@ -37,7 +37,7 @@ for (const [name, ua] of [['full', undefined], ['half', IPHONE]]) {
   await page.waitForTimeout(8000);
   await page.evaluate(() => { document.getElementById('fight').click(); });
   for (let i = 0; i < 5; i++) await page.evaluate(() => { const c = document.getElementById('tutorialCard'); if (c && !c.hidden && c.offsetParent) [...c.querySelectorAll('button')].pop()?.click(); document.getElementById('bossCard')?.click(); });
-  await page.evaluate(() => { document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.app.ticker.stop(); window.__run(1500); });
+  await page.evaluate(() => { document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.app.ticker.stop(); window.__run(1500); });
   await page.waitForTimeout(500);
   crops[name] = [];
   for (const id of SPELLS) {
@@ -49,7 +49,7 @@ for (const [name, ua] of [['full', undefined], ['half', IPHONE]]) {
       const heroes = b.units.filter((u) => u.alive && u.side === 'hero');
       const at = (['heal', 'shield'].includes(id) ? heroes : foes)[0];
       if (!at) return null;
-      const shut = () => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')));
+      const shut = () => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')));
       shut();
       const ok = window.__castSpell(b, id, at.u, at.v);
       window.__run(350);

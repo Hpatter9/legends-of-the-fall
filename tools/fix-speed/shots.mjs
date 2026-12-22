@@ -39,7 +39,7 @@ for (const [name, fn] of Object.entries(SCREENS)) {
   await page.evaluate((s) => new Function(`return (${s})()`)(), fn.toString());
   await page.waitForTimeout(3500);
   await page.screenshot({ path: `${out}/${name}.png` });
-  await page.evaluate(() => { const h = window.__game.home; for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); h.closeSub?.(); h.closeSheet?.(); document.querySelector('#settings:not([hidden]) .stBack, #settings:not([hidden]) button')?.click(); });
+  await page.evaluate(() => { const h = window.__game.home; for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); h.closeSub?.(); h.closeSheet?.(); document.querySelector('#settings:not([hidden]) .stBack, #settings:not([hidden]) button')?.click(); });
   await page.waitForTimeout(600);
 }
 // (a fight: the first army's deploy, then ten seconds in)

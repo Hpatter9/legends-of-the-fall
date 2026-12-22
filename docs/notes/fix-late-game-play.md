@@ -54,6 +54,12 @@ foe called them up (38 of 38 seen). A player can fairly read the card as "decoys
 
 - **The daily is easy late.** Both saves cleared 24 of 24, while its scaling was set to be cleared about 70 to 75% of the time.
   Options: (a) leave it, a sure daily chest for a loyal player; (b) raise the foes' answer to a hero's power past level 60 and
-  measure again. Recommendation: (a) until players say it is dull.
+  measure again. Recommendation: (a) until players say it is dull. (Measured
+  since, with a third way: `fix-late-game-proposals.md`.)
 - **The Fox Spirit's card.** Options: (a) say what happens: "leaving two decoys; the heroes nearby are drawn to them for 3s"; (b) give
   its decoys the 3 s timer, which changes every fight with one. Recommendation: (a).
+- **The Demon nobody can reach.** In the Infernal Host a knock-back can throw a Demon on to lava, rocks or trees, where no hero can reach it: the
+  fight runs its full ten minutes and is lost. Measured with the fix, 12 runs of every open tier: a two-month save's runs cleared go from
+  236 to 238 of 240, a four-month save's 406 to 409 of 432, a save played for a year by the pace model 521 to 539 of 540. The fix is not in the game: it
+  changes 14 recorded fights, which waits for the owner's yes (`docs/samples/fix-late-game/demon-fix.patch`, on the branch only).
+- **Time-outs, the late daily, crowns with nothing to buy:** `fix-late-game-proposals.md`.

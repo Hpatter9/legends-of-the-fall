@@ -38,7 +38,7 @@ import { showRecap } from './recapView';
 import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
-import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
+import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, settleWave, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
@@ -124,13 +124,13 @@ import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpell
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
-import { castleRank, castleTopRank } from './sim/keepMap';
+import { castleRank, castleTopRank, sitesToPlace } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, ordersLine, routeLand, withVigil } from './sim/march';
+import { marchCrowns, marchDef, ordersLine, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -195,6 +195,7 @@ import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
 import { armiesFocusAfterClear, resultShown } from './screenRules';
 import { nextFight } from './nextFightRules';
+import { newcomer } from './sim/firstWin';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
@@ -255,7 +256,7 @@ import { deployBox, deployClear, deployFit, deployView, type Top } from './rende
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
@@ -323,18 +324,11 @@ import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { showGearGone } from './gearGoneCard';
+import { showWatchtowerGone } from './watchtowerGoneCard';
 import { midArmy } from './sim/armies';
 import { count } from './sim/numWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
-/** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
-function farSightLine(run: Run, army: ReturnType<typeof waveArmyOf>, stage: number): string[] {
-  // (only after a win, when the run has moved on: to the wave it goes to, past any a forced march skips)
-  const next = run.stage;
-  if (!army || run.over || !farSight(run.castle) || next <= stage || next > army.waves.length) return [];
-  const names = [...new Set(waveFoes(army, next, tierOfRun(run)).map((id) => UNITS[id]?.name ?? id))];
-  return [`Far Sight · next wave: ${names.join(', ')}`];
-}
 const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
 /** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss): it waits on the quest board. */
 const toastFound = (ids: readonly string[]): void => toastLines(ids.map((id) => `Spoils found: ${questById(id)?.title ?? id} · see the quest board`));
@@ -477,6 +471,8 @@ class Game {
    *  ends, and its closer in the screen stack while it is up. */
   private resultDone = false;
   private resultCloser: (() => void) | null = null;
+  /** FIX-UI: a fight's full card in its standard menu (`frameResult`), while it is up. */
+  private resultMenu: OrnateMenu | null = null;
   /** What an army's last settled fight paid (null for any other run). */
   private pay: ArmyPay | null = null;
   /** What a daily's last settled fight paid (null for any other run). */
@@ -692,8 +688,8 @@ class Game {
       const g = this.meta.gearGone;
       delete this.meta.gearGone;
       saveMeta(this.meta);
-      showGearGone(this.meta, g, () => this.home.openReliquary(), () => saveMeta(this.meta));
-    }
+      showGearGone(this.meta, g, () => this.home.openReliquary(), () => (saveMeta(this.meta), this.tellTowerGone()));
+    } else this.tellTowerGone();
     // (RELEASE-TRIM: a save that played the Assault, now withdrawn, was paid back as it loaded: it says so once, and the stored battle of a
     // storming left under way is dropped from the browser, `assaultGone.ts`)
     if (this.meta.assaultGone) {
@@ -802,20 +798,15 @@ class Game {
       onArmy: (id, tier, auto) => {
         const runSeed = seed && isScenario(scenario) ? seed : clockSeed();
         // (PARTY-LINE 2: the March orders are no longer chosen (the War Council's Plan is gone); a march once any order is open takes the
-        //  default orders, `defaultPicks`, for the party marching: the Chapel's Vigil, Far Sight's first road, the Master's Mark on the first
-        //  hero. An auto replay marches plain)
+        //  default orders, `defaultPicks`: the Chapel's Vigil. An auto replay marches plain)
         const marching = !auto && marchChoice(this.meta, id, tier);
         this.party.open('start', () => {
-          const picks = defaultPicks(this.meta, id);
+          const picks = defaultPicks(this.meta);
           const next = armyRun(runSeed, id, this.meta.party, this.meta.castle, tier);
           if (seed && isScenario(scenario) && next.mode?.kind === 'army') next.mode.scenario = scenario;
           if (marching) {
             const orders = ordersOf(picks, next.seed);
             if (orders) next.orders = orders;
-            // (DEPTH-BUILD: Far Sight's road: the run is fought on that land of the army's)
-            const army = armyById(id);
-            const road = army ? routeLand(orders, landsOf(army)) : undefined;
-            if (road) next.area = road;
           }
           // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
           const kept = withVigil(next.orders, this.meta);
@@ -1912,7 +1903,7 @@ class Game {
       it.wait += Math.min(dt, 250);
       // (hidden on its tile until it walks out: it has not come yet)
       if (s && it.mode === 'full') s.stage = { x: s.x, y: s.y, z: depth(it.boss.u, it.boss.v) + 5, alpha: 0, row: 'idle', p: 0, face: -1 };
-      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil, #cutscene:not([hidden]), #events:not([hidden])');
+      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil:not(#resultCard), #cutscene:not([hidden]), #events:not([hidden])');
       // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest, (texReady) every kept sheet, the
       // boss's among them, is on the graphics card, handed over on those still frames, and the card's painting is decoded; a long wait
       // begins it anyway)
@@ -2216,7 +2207,7 @@ class Game {
   private cardUp(): boolean {
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
     return !!document.querySelector(
-      `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
     );
   }
 
@@ -4274,11 +4265,11 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
-      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
+      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, dailyNext: h.dailyNext, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto;
@@ -4430,6 +4421,15 @@ class Game {
     saveMeta(this.meta);
     this.setSpeed(this.speed);
     toastLines(lines);
+  }
+
+  /** WATCHTOWER-GONE: a save that had the Watchtower was paid back for it as it loaded: its card, once (after the gear's, when both are owed). */
+  private tellTowerGone(): void {
+    const g = this.meta.towerGone;
+    if (!g) return;
+    delete this.meta.towerGone;
+    saveMeta(this.meta);
+    showWatchtowerGone(g, sitesToPlace(this.meta).length > 0, () => this.home.show('castle'), () => saveMeta(this.meta));
   }
 
   /** SPELL-SLOTS: a spell slot the stars have just opened is told once, by the standard notice (a toast, which the run's recap lists in
@@ -4918,8 +4918,50 @@ class Game {
     this.resultCloser = null;
     this.resultDone = true;
     $('result').hidden = true;
+    this.frameResult();
     this.stopResults();
     for (const id of ['banner', 'summary', 'joke', 'stars', 'armyStars', 'oreDrop', 'dayResult', 'waveNotes', 'xp', 'fightStats']) $(id).replaceChildren();
+  }
+
+  /** FIX-UI: the full card at a fight's end stands in a standard ornate menu: its heading in the header, the report in the body, its ways on at
+   *  the foot. The report's element is the short card's too (over the march, which has no frame and no button), so it is lent to the menu while
+   *  the full card is up and goes back to its own place after. */
+  private frameResult(): void {
+    const result = $('result');
+    const full = !result.hidden && !result.classList.contains('passing');
+    if (full && !this.resultMenu) {
+      const menu = ornateMenu({
+        id: 'resultCard',
+        title: '',
+        label: 'The fight’s result',
+        // (closed from outside its own buttons, by Escape: the same as its way on)
+        onClose: () => {
+          if (this.resultMenu !== menu) return;
+          this.unframeResult();
+          $('next').click();
+        },
+      });
+      this.resultMenu = menu;
+      // (where the report stands in the page, so the top bar and whatever opens after lie over it as they did)
+      $('ask').before(menu.root);
+      menu.card.querySelector('.omTitle')!.replaceWith($('banner'));
+      menu.body.append(result);
+      menu.foot.append($('qbLeave'), $('next'));
+    } else if (!full && this.resultMenu) {
+      const menu = this.resultMenu;
+      this.unframeResult();
+      menu.close();
+    }
+    this.resultMenu?.root.classList.toggle('jr', !!this.jr);
+  }
+
+  /** The report, its heading and its buttons back in their own places. */
+  private unframeResult(): void {
+    this.resultMenu = null;
+    const result = $('result');
+    $('ask').before(result);
+    result.prepend($('banner'));
+    result.querySelector(':scope > .row')!.append($('qbLeave'), $('next'));
   }
 
   private stopResults(): void {
@@ -5128,7 +5170,7 @@ class Game {
     const found = foundRow(run.foundHome);
     // (SPELL-SLOTS: a slot the run's stars opened is told here, so the recap's news has its line)
     this.tellSpellSlots();
-    showRecap($('recap'), recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
+    showRecap(recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
   }
 
   /** A run has ended: back to the main screen, showing what it earned. */
@@ -5160,6 +5202,8 @@ class Game {
       return;
     }
     // (NEXT-FIGHT: the war table opens on the fight the party is most ready for; with none, as before)
+    // (FIRST-WIN: a newcomer stays at the camp, which points to the fight they can win; no card of an army they cannot)
+    if (newcomer(this.meta)) return;
     const focus = nextFight(this.meta)?.army.id ?? armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;
@@ -5595,6 +5639,8 @@ class Game {
       // (the march over: once every hero is on show (on the board or its bench card), or a few seconds on, whichever is first)
       shownAt ??= performance.now();
       if (items.some((i) => i.lines.length && !i.at()) && performance.now() - shownAt < 4000) return void setTimeout(go, 300);
+      // (FIX-SOUND: one glitter for them all; a merge's and a rank's plates come with their own sounds)
+      if (items.some((i) => i.lines.length)) play('sparkle');
       requestAnimationFrame(() => requestAnimationFrame(() => showRises(items)));
     };
     let shownAt: number | undefined;
@@ -5879,7 +5925,8 @@ class Game {
         ['top', 'bossBar', 'result', 'panel']
           .map((id) => document.getElementById(id))
           .filter((e): e is HTMLElement => !!e && !e.hidden && e.getClientRects().length > 0)
-          .map((e) => e.getBoundingClientRect())
+          // (the full card covers the page, veil and all)
+          .map((e) => (e.closest('#resultCard') ?? e).getBoundingClientRect())
           .filter((r) => r.width > 0 && r.height > 0)
           .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })),
       // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
@@ -6354,7 +6401,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? [])], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6508,6 +6555,7 @@ class Game {
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
       $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
     }
+    this.frameResult();
     this.refreshAuto();
     if (b.phase === 'deploy' && !this.auto) tips.atDeploy(n, run.stage, () => this.deployBox(), run.roster.length, block === null);
     this.buildBench();
@@ -6626,6 +6674,8 @@ class Game {
     const picked = counts.find((c) => c.trait.id === this.traitPick);
     const near = closestTrait(counts);
     hint.classList.toggle('wake', woke.length > 0);
+    // (FIX-SOUND: a trait's perk waking is heard, softly; not in an auto-replay, nor under the camp)
+    if (woke.length && this.b.phase === 'deploy' && !this.auto && !this.homeUp) playAll([{ cue: 'shieldHum', gain: 0.6 }]);
     hint.textContent = woke.length
       ? `Synergy active! ${woke.join('; ')}`
       : picked

@@ -33,7 +33,7 @@ await page.evaluate(() => {
   g.beginAuto({ army: 'orcs', tier: 0 }, 1);
 });
 await page.waitForFunction(() => window.__game.auto && window.__game.b.phase === 'fight', null, { timeout: 60000 }).catch(async () => {
-  console.log('no fight:', JSON.stringify(await page.evaluate(() => ({ phase: window.__game.b.phase, homeUp: window.__game.homeUp, paused: window.__game.paused, wait: window.__game.autoWait, hidden: document.hidden, ticker: window.__game.app.ticker.started, veils: [...document.querySelectorAll('.omVeil')].map((v) => v.id) }))), errors);
+  console.log('no fight:', JSON.stringify(await page.evaluate(() => ({ phase: window.__game.b.phase, homeUp: window.__game.homeUp, paused: window.__game.paused, wait: window.__game.autoWait, hidden: document.hidden, ticker: window.__game.app.ticker.started, veils: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((v) => v.id) }))), errors);
   process.exit(1);
 });
 const t0 = Date.now();

@@ -453,7 +453,7 @@ const SCENES = {
             const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0;
             const what = [];
             for (const id of ['result', 'recap', 'events', 'cutscene']) if (vis(document.getElementById(id))) what.push(id);
-            for (const v of document.querySelectorAll('.omVeil')) if (vis(v.querySelector('.om'))) what.push('om:' + (v.id || '') + ':' + (v.querySelector('.omTitle')?.textContent ?? ''));
+            for (const v of document.querySelectorAll('.omVeil:not(#resultCard, #recap)')) if (vis(v.querySelector('.om'))) what.push('om:' + (v.id || '') + ':' + (v.querySelector('.omTitle')?.textContent ?? ''));
             for (const c of ['.rvCard', '.unlock', '.earnedArrival', '.chestShow']) if (vis(document.querySelector(c))) what.push(c);
             return { phase: document.body.dataset.phase, home: !document.getElementById('home').hidden, what: what.join('|') };
           }, how);

@@ -54,8 +54,8 @@ async function open(width, height, meta, slot) {
   return { context, page, errors };
 }
 const shut = async (page) => {
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
   await page.waitForTimeout(300);
 };
 /** The road page opened from the Overlook's signpost, its map drawn with its pictures in. */
@@ -63,7 +63,7 @@ async function roadPage(page, w) {
   // (the camp's cards first, each closed in its turn: the owed notices, then any word of advice, which waits behind them)
   for (let quiet = 0, i = 0; quiet < 3 && i < 30; i++) {
     await page.waitForTimeout(500);
-    const up = await page.evaluate(() => document.querySelectorAll('.omVeil').length);
+    const up = await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length);
     if (!up) quiet++;
     else {
       quiet = 0;

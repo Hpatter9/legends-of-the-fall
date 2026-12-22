@@ -16,7 +16,7 @@ const read = (p, opts = {}) => p.page.evaluate((opts) => {
   const mid = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + Math.min(r.height / 2, 40))]; };
   const txt = (e) => (e?.innerText ?? '').replace(/\s+/g, ' ').trim();
   const phase = g.b?.phase;
-  const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+  const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
   const base = { phase, t: g.b?.t, stage: g.run?.stage, over: !!g.run?.over, mode: g.run?.mode?.kind, veilIds: veils.map((v) => v.id || txt(v.querySelector('.omTitle'))), home: !document.getElementById('home').hidden };
   // (a film playing over everything: watched, or skipped by its own button)
   const skip = [...document.querySelectorAll('.efSkip')].filter(vis)[0];

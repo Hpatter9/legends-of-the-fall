@@ -473,6 +473,8 @@ fix, but it changes who gets a slot auto-filled and when smokeTheBees appears, a
 
 ### The Watchtower (levels 1 and 2 buy nothing; 120 + 350 crowns)
 
+**Settled: the owner chose B, and it is done** (`watchtower-gone.md`). What follows is the choice as it was put.
+
 - **Option A: bring the march orders back** as a small button on the War Council, shown only when there is something to choose.
   Code: one caller for the existing `openMarchOrders` card and passing its picks into `onArmy` (about 20 lines; the rules in
   `march.ts` are still tested). Player: Lookout, Night Watch, Far Sight's roads and the Vigil's three choices all work as first
@@ -554,4 +556,4 @@ to. Two faults:
 | Hester's shelf and the caravan: "Needs 1 more crowns" (and no comma in a large sum) | "Needs 1 more crown", "Needs 2,590 more crowns" (`count`) |
 | The Kinship Cord from rank IV: "two strongest traits each count one hero more; its heroes +7% attack" | "their heroes" when two traits count |
 
-Rhys and Zofia are as they were: the owner is deciding their names.
+Rhys and Zofia have since been renamed Rhian (she) and Zenon (he), the owner's choice, to match their paintings (`fix-words.md`).
