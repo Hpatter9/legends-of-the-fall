@@ -61,35 +61,35 @@ test('Hester says the same line on a reload, and on each tab what she said befor
   const said: Record<(typeof STALL_TABS)[number], string[]> = {
     books: [
       'Read it twice. Fight with it once.',
-      'A book a day keeps the goblins away. Nearly.',
-      'Every one of these was somebody’s whole life. Mind the margins.',
+      'I got these out of a burning house. Somebody should read them.',
+      'Every one of these was somebody’s whole life. Turn the pages gently.',
       'Read it twice. Fight with it once.',
-      'A book a day keeps the goblins away. Nearly.',
-      'Every one of these was somebody’s whole life. Mind the margins.'
+      'I got these out of a burning house. Somebody should read them.',
+      'Every one of these was somebody’s whole life. Turn the pages gently.'
     ],
     relics: [
-      'They hum when a king walks past. That’s how I know they’re real.',
-      'A shard today, a crown tomorrow. Well, a relic. You know what I mean.',
+      'They hum when a king walks past. That is how I know they are true.',
+      'A shard is not much. Enough of them, and it wakes.',
       'Relics, Your Majesty. Every one of them was somebody’s last hope.',
       'Relics, Your Majesty. Every one of them was somebody’s last hope.',
       'Relics, Your Majesty. Every one of them was somebody’s last hope.',
-      'A shard today, a crown tomorrow. Well, a relic. You know what I mean.'
+      'A shard is not much. Enough of them, and it wakes.'
     ],
     tomes: [
-      'One of these and they’ll know things they’ll wish they didn’t.',
-      'A little light reading. Very little, very light.',
-      'A little light reading. Very little, very light.',
-      'A little light reading. Very little, very light.',
-      'A little light reading. Very little, very light.',
-      'A little light reading. Very little, very light.'
+      'Your heroes will learn from it. It will not be easy to read.',
+      'Small books. They were written by people who had little time.',
+      'Small books. They were written by people who had little time.',
+      'Small books. They were written by people who had little time.',
+      'Small books. They were written by people who had little time.',
+      'Small books. They were written by people who had little time.'
     ],
     chests: [
-      'A gold chest I’d sell my own mother for. Well. Rent her.',
-      'A gold chest I’d sell my own mother for. Well. Rent her.',
-      'Locked, sealed, and none of my business what’s inside.',
-      'Locked, sealed, and none of my business what’s inside.',
-      'A gold chest I’d sell my own mother for. Well. Rent her.',
-      'Locked, sealed, and none of my business what’s inside.'
+      'The gold one was buried under a chapel. Take good care of it.',
+      'The gold one was buried under a chapel. Take good care of it.',
+      'Locked and sealed. I have not looked inside. I never do.',
+      'Locked and sealed. I have not looked inside. I never do.',
+      'The gold one was buried under a chapel. Take good care of it.',
+      'Locked and sealed. I have not looked inside. I never do.'
     ]
   };
   for (const tab of STALL_TABS) assert.deepEqual([1, 2, 3, 4, 5, 6].map((seed) => hesterLine(startedMeta(seed), DAY, tab)), said[tab], tab);

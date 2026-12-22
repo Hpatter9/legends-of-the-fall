@@ -8,8 +8,8 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 | Moment | Was | Is |
 |---|---|---|
 | Hired | Forty winters at the gate, and not once offered a folding chair. | Forty winters I have kept this gate. I will keep it one more. |
-|  | I am sworn to hold the line. Also to a sensible four o'clock tea. | Give me a place on the wall and tell me who is coming. |
-|  | My shield is yours. My knees make no promises. | Nobody sent for me. I saw the smoke and took down my shield. |
+|  | I am sworn to hold the line. Also to a sensible four o'clock tea. | My place is at the gate. Tell me who is coming. |
+|  | My shield is yours. My knees make no promises. | Two kings have trusted me with this gate. I will hold it for you. |
 | Placed | I shall stand right here and look deeply inconvenient. | Here, then. Stand behind me and stay there. |
 |  | Do ask the enemy to form an orderly queue in front of my shield. | My shield is up. They reach you through it or not at all. |
 |  | Planted. Rooted. Slightly draughty round the ankles. | Good ground. I have held worse. |
@@ -17,7 +17,7 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 |  | Victory! And I barely had to move my feet. Ideal, really. | They struck the oak all day. It is still oak. |
 |  | They bounced right off. Very satisfying clonk, that. | Count heads twice. Then we sleep. |
 | Lost | The line did not break. It simply relocated horizontally. | The gate stands open. That is my shame, not yours. |
-|  | I am lying down for tactical reasons. Do not fuss. | I gave them the ground. I will go back and take it from them. |
+|  | I am lying down for tactical reasons. Do not fuss. | I did not step back. They went round me, and I let them. |
 |  | Forty winters, and then some oaf trips me in a puddle. | Forty winters, and they came through on my watch. |
 | Level up | Ah! My armour feels slightly less like a tin coffin. | The shield sits lighter than it did. |
 |  | Stronger! Though the breastplate still pinches under the arms. | An old guard can still learn to stand better. |
@@ -36,7 +36,7 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 
 | Moment | Was | Is |
 |---|---|---|
-| Hired | One blade. One oath. No time for picnics. | I crossed the eastern sea to keep a promise. It ends here. |
+| Hired | One blade. One oath. No time for picnics. | I crossed the eastern sea with one promise. I have brought it here. |
 |  | I crossed an ocean to be here. Do make it worth the seasickness. | Do not ask what I swore. Ask if I will stay. I will. |
 |  | I speak with my steel. It is much ruder than I am. | You have a wall. I have a sword. Let us begin. |
 | Placed | This grass is acceptable. I shall stain it shortly. | I have watched the wind in the grass. I am ready. |
@@ -66,7 +66,7 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 | Moment | Was | Is |
 |---|---|---|
 | Hired | Give me a hill and a quiver, and I shall give you a quiet afternoon. | I hunted the crags alone. This is no hunt for one. |
-|  | I never miss. Sometimes the target simply moves unhelpfully. | Something drove the deer down from the snow. I followed it here. |
+|  | I never miss. Sometimes the target simply moves unhelpfully. | The armies came through my valley. I climbed, and I began to shoot. |
 |  | Point me at the tall ones. They fall with a better thud. | Give me the highest place you have, and thirty arrows. |
 | Placed | Wind from the east. Foes from the front. Lovely. | I can see the whole slope from here. |
 |  | A bit higher up would be nice, if you have a spare mountain. | Wind from the left. I have it. |
@@ -94,7 +94,7 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 
 | Moment | Was | Is |
 |---|---|---|
-| Hired | Only two barns burnt down, and frankly the second was squinting at me. | I burned down a barn when I was a boy. I have been careful since. |
+| Hired | Only two barns burnt down, and frankly the second was squinting at me. | I burned my father's barn, and the harvest in it. I am careful now. |
 |  | Have you considered solving your problems by making them ash? | Fire does as I ask. I have learned to ask for little. |
 |  | I am completely under control. Do not stand near the curtains. | Put me far from the thatch and close to the enemy. |
 | Placed | Flammable foes to the front, please! | Give me a clear line. I will not risk our own. |
@@ -123,13 +123,13 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 
 | Moment | Was | Is |
 |---|---|---|
-| Hired | Wait, this isn't the queue for turnips? Oh, bother. | They burned our rice in the field. Twelve of us walked here. |
+| Hired | Wait, this isn't the queue for turnips? Oh, bother. | Twelve neighbours stood in the lane with me. Three of them are left. |
 |  | I brought my own pitchfork! Mum said I have to bring it back clean. | I have no armour. I have a fork and good neighbours. |
 |  | Does it cover teeth? My cousin lost two to a goblin. | I would sooner be home. That is why I came. |
 | Placed | Right in front of the monsters? You're the king, I suppose. | Close together, all of us, as at harvest. |
 |  | If I stand very still, maybe they'll think I'm a scarecrow. | My neighbour is on my left. I will not run. |
 |  | Pointy end towards the scary things. Got it. | Somebody ploughs this field. We will mind it for them. |
-| Won | Nobody died! Well, they did, obviously. Terrible day to be them. | I called twelve names, and twelve answered. |
+| Won | Nobody died! Well, they did, obviously. Terrible day to be them. | I still call all twelve names. Three answered. Three is everyone. |
 |  | Did you see that?! I poked a monster! Wait till I tell the village! | We can plant in the spring, then. |
 |  | We won! Does this mean I don't have to pay taxes this Tuesday? | I never wanted to be good at this. |
 | Lost | Oh dear. Mum is going to be furious about the shirt. | There is a mother in our village I must tell. Let me go alone. |
@@ -143,7 +143,7 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 |  | GET OFF OUR LAND! Well, the king's land! | FOR THE VILLAGE! |
 | Revived | Whoa! I saw a bright light and a tax collector, so I came back! | I was walking home between the rows. Then you called. |
 |  | Not dead! Take that, mortality! | Pull me up. There is work left. |
-|  | Still got all my fingers! Seven, eight, nine... ten! Lovely! | My neighbours would not let go of my hands. |
+|  | Still got all my fingers! Seven, eight, nine... ten! Lovely! | Nine of them were standing in a row there. They sent me back. |
 | Low health | Excuse me, my insides are trying to become my outsides! | Tell them at home I did not run. |
 |  | I'm only a hired hand! Stop hitting the hired hand! | I am only tired. I have been tired before. |
 |  | Medic! Or a priest! Or a nice cup of broth! | If I go down, somebody take up the fork. |
@@ -182,13 +182,13 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 | Moment | Was | Is |
 |---|---|---|
 | Hired | I am a civilised gentleman. Until I get peckish. | The moon is near full. Better I am with you than loose. |
-|  | Do not throw sticks. It is demeaning, and I will chase them. | I smelled them three nights off. Too many for one wolf. |
+|  | Do not throw sticks. It is demeaning, and I will chase them. | I sleep in a sheepfold and keep the wolves off. Yours is a big fold. |
 |  | Full moon, half moon, Tuesday afternoon. Any excuse will do. | I hunt beside you. Do not stand in front of me. |
 | Placed | Is that an orc, or a very loud sausage? | I have their scent. |
 |  | Tell them to run. They taste better when they've had a brisk jog. | Open the line. I run first. |
 |  | Tail tucked. Claws out. Try not to squeak near me. | Quiet. Let me hear their hearts. |
 | Won | Delicious! Er, I mean, a glorious triumph of arms. | Their blood is cooling. So is mine. |
-|  | Does anyone have a toothpick? Perhaps a small lance? | I knew my own pack, even at the worst of it. Good. |
+|  | Does anyone have a toothpick? Perhaps a small lance? | I knew every one of you, even at the worst of it. Good. |
 |  | Good boy? Who's a good boy? I am. Obviously. | It is over. Give me time to come back to myself. |
 | Lost | Rolled over. Not for belly rubs, regrettably. | They bled us. I will remember the smell. |
 |  | Someone hit me on the nose with a rolled-up scroll! | I ran too far and left you open. |
@@ -211,12 +211,12 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 | Moment | Was | Is |
 |---|---|---|
 | Hired | Bows are charming. If you enjoy living in the twelfth century. | I count my shot and I count my friends. I have room for both. |
-|  | One bullet, three foes in a row. I do love a bargain. | Six years I held the Marches alone. It was long enough. |
+|  | One bullet, three foes in a row. I do love a bargain. | I had a list of eleven names. Ten of them are crossed out. |
 |  | Earplugs in, darlings. This thing barks. | Pay me in powder. I will not waste a grain of it. |
 | Placed | Line them up nicely for me. Powder isn't cheap. | Clear lane. Keep it that way. |
 |  | Sighting down the barrel... mind your plumed helmets in front. | Loaded. Say when. |
 |  | Deep breath. Slow squeeze. Big bang. | I will take the one giving the orders. |
-| Won | Blow the smoke off the barrel. Pose dramatically. Collect pay. | Five shots, five down. I kept the sixth. |
+| Won | Blow the smoke off the barrel. Pose dramatically. Collect pay. | One shot for each. I have never wanted to fire twice. |
 |  | Right between the eyes, and the eyes of the two blokes behind him. | The smoke is clearing. Nobody is standing in it. |
 |  | And that is why we invented gunpowder. | Reload first. Be glad after. |
 | Lost | Misfire! Damp powder! Sun in my eyes! Pick one! | I ran dry. I swore that would never happen again. |
@@ -225,30 +225,30 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 | Level up | Rifled barrel! Heavier grain! Louder bang! | A breath quicker on the reload. That is somebody's life. |
 |  | I could shoot the pip out of an apple through a keyhole. | The barrel does not wander any more. |
 |  | Steady hand, colder eye. | Last year I could not have made that shot. |
-| Ultimate | HIGH NOON! GIVE OR TAKE FOUR HOURS! | EVERY LAST ROUND! |
+| Ultimate | HIGH NOON! GIVE OR TAKE FOUR HOURS! | ONE SHOT IS ENOUGH! |
 |  | LINE THEM UP AND KNOCK THEM DOWN! | DROP WHERE YOU STAND! |
 |  | ONE SHOT, NO SURVIVORS! | EYES ON ME! |
-| Revived | Reloaded and back in the saddle! | I felt for my pistol first. It was there. So was I. |
+| Revived | Reloaded and back in the saddle! | I felt for the long gun first. It was there. So was I. |
 |  | Ricochet! Didn't even pierce the duster! | Not in the dirt. Not with a round left. |
 |  | Right. The safety is officially off. | That is one I owe you. I pay what I owe. |
 | Low health | Spitting blood and chewing lead here! | I am hit. I can still see down the barrel. |
-|  | They are in pistol-whipping range! I hate pistol-whipping! | Bind it tight. I need that hand. |
+|  | They are in pistol-whipping range! I hate pistol-whipping! | There is one name left on my list. I am not finished. |
 |  | Need cover to reload! And possibly a surgeon! | Get behind me. I have two shots left and I mean them. |
 
 ## Vladislav, Red Keep Voivode
 
 | Moment | Was | Is |
 |---|---|---|
-| Hired | I never drink... cheap claret. Only the finest frontline vintage. | Three hundred years I ruled those crags. They did not ask leave. |
-|  | Do draw the velvet curtains. The midday glare is terribly vulgar. | I have watched many keeps fall. I would like to see one stand. |
+| Hired | I never drink... cheap claret. Only the finest frontline vintage. | I have held one keep for three hundred years. I will help hold yours. |
+|  | Do draw the velvet curtains. The midday glare is terribly vulgar. | I drank from an invader to save my people. I outlived them all. |
 |  | Three centuries of nobility, and I still must queue for deployment. | You need not trust me. Let me in, and watch what I do. |
 | Placed | Point me towards someone with a lively pulse and poor footwork. | I have stood on this field before. It had another name. |
 |  | Mind the silk lining on the cape. It is dry-clean only. | Let them tire themselves. I do not tire. |
 |  | A delightful evening for a lunge and a light refreshment. | I can hear every heart on that side of the field. |
 | Won | Exquisite bouquet! Though the orc had a rather earthy aftertaste. | The world will forget them in a hundred years. I will not. |
 |  | Victory, and not a single drop spilled on my lace cravat. | I have taken what I need. Bury the rest with honour. |
-|  | The night belongs to us. The spoils belong to my chateau. | How quiet it is. My halls were quiet like this. |
-| Lost | Retreating into a cloud of bats! Purely for dramatic effect! | I lost a kingdom once. This is smaller. It hurts the same. |
+|  | The night belongs to us. The spoils belong to my chateau. | How quiet it is. My own halls are quiet like this. |
+| Lost | Retreating into a cloud of bats! Purely for dramatic effect! | My own keep never fell. I had not known that it would feel like this. |
 |  | Someone left a garlic clove in the baggage cart! Sabotage! | They have one night. I have a great many. |
 |  | I shall return to my coffin and sulk until next century. | I was slow to care, and then it was too late. |
 | Level up | Aged like a fine burgundy! Sharper fangs, silkier cape! | Something old in me has woken. |
@@ -269,13 +269,13 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 | Moment | Was | Is |
 |---|---|---|
 | Hired | STEAM PRESSURE: OPTIMAL. MORAL COMPASS: NOT INSTALLED. | BUILT FOR A WAR THAT ENDED BEFORE I WOKE. THIS ONE WILL SERVE. |
-|  | GREETINGS, FLESH KING. POINT ME AT THE UNINVITED GUESTS. | BOILER LIT. ORDERS RECEIVED. I WILL HOLD. |
+|  | GREETINGS, FLESH KING. POINT ME AT THE UNINVITED GUESTS. | NINETY YEARS IN A SEALED HALL WITH NO ORDERS. GIVE ME ONE. |
 |  | AMMUNITION: LOADED. TEA URN IN CHEST CAVITY: BOILING. | MY MAKERS ARE DEAD. I WILL TAKE YOUR ORDERS. |
 | Placed | TRIPOD DEPLOYED. PLEASE DO NOT LEAN ON THE AUTOMATON. | POSITION HELD. FIELD OF FIRE CLEAR. |
 |  | SCANNING FIELD... LOCATED SEVERAL TARGETS WITH POOR POSTURE. | BARRELS TURNING. WAITING FOR RANGE. |
 |  | FIRING SOLUTION CALCULATED. BY WHICH I MEAN: SHOOT EVERYTHING. | STAND BEHIND ME. I DO NOT TIRE. |
 | Won | HOSTILES: PERFORATED. BARREL TEMPERATURE: TOASTY. | NO TARGETS. BARRELS COOLING. |
-|  | VICTORY ACHIEVED. DISPENSING CELEBRATORY WHISTLE: TOOT. | FRIENDS STANDING. THAT WAS THE ORDER. |
+|  | VICTORY ACHIEVED. DISPENSING CELEBRATORY WHISTLE: TOOT. | LANE HELD. THAT WAS THE ORDER. |
 |  | ZERO JAMS. ZERO REMORSE. ONE SLIGHT SQUEAK IN LEFT HIP. | SHELLS SPENT: MANY. WALL STANDING: YES. |
 | Lost | CRITICAL FAILURE: MY INSIDES ARE NOW OUTSIDE. | LINE BROKEN. I STAYED AT MY POST. |
 |  | PRESSURE LOSS DETECTED. HISSING SADLY. | I COUNT FEWER FRIENDS. I WILL COUNT AGAIN. |
@@ -288,7 +288,7 @@ three at each moment. Tell us what to steer: harder, warmer, shorter, plainer.
 |  | MAXIMUM ROUNDS! MINIMUM DIPLOMACY! | NOTHING CROSSES THIS LINE. |
 | Revived | HAVE YOU TRIED WINDING ME UP AGAIN? YES. THANK YOU. | FIRE OUT. FIRE LIT. ROOK-7 STANDING. |
 |  | BOILER RELIT. GRUDGE DATABASE RESTORED. | DARK. THEN YOUR VOICE. RESUMING. |
-|  | SPRINGS RE-WOUND. WHO DENTED MY CHASSIS?! | SOMEONE TURNED THE KEY. THANK YOU. |
+|  | SPRINGS RE-WOUND. WHO DENTED MY CHASSIS?! | I HAVE WAITED IN THE DARK BEFORE. THIS WAS SHORTER. |
 | Low health | WARNING: LEAKING STEAM AND VERY IMPORTANT SPRINGS! | PLATE BREACHED. STILL FIRING. |
 |  | STRUCTURAL INTEGRITY AT TWELVE PERCENT! SEND A SPANNER! | BOILER LEAKING. GET CLEAR OF ME. |
 |  | CLANKING OMINOUSLY! THIS IS NOT A GOOD CLANK! | IF I STOP, TAKE MY SHELLS. |

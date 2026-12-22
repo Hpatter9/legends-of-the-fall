@@ -527,7 +527,7 @@ export class CastleScene {
     const claimed = !!meta && treatFoundToday(meta, today);
 
     if (claimed) {
-      showQuip({ x: clientX, y: clientY }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip({ x: clientX, y: clientY }, 'Duchess stands up. There is nothing more in the hay today.', { who: 'Duchess', goat: true, hold: 2200 });
       return;
     }
 
