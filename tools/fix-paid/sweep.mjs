@@ -13,7 +13,9 @@ const js = `out/fix-paid/sweep-${process.pid}.cjs`;
 await esbuild.build({ entryPoints: ['tools/fix-paid/sweep.ts'], outfile: js, bundle: true, platform: 'node', format: 'cjs', target: 'es2023', logLevel: 'warning', loader: { '.png': 'empty', '.webp': 'empty' } });
 const had = existsSync(out) ? readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
 const jobs = [];
-for (let from = 0; from < runs; from += chunk) for (const cell of arg('--cells', '').split(',')) if (!had.some((h) => h.cell === cell && h.from === from)) jobs.push({ cell, from });
+// (--start: the first seed, so a second look at a cell plays fights the first look never saw)
+const start = Number(arg('--start', 0));
+for (let from = start; from < start + runs; from += chunk) for (const cell of arg('--cells', '').split(',')) if (!had.some((h) => h.cell === cell && h.from === from)) jobs.push({ cell, from });
 await Promise.all(Array.from({ length: Number(arg('--jobs', 4)) }, async () => {
   for (let j; (j = jobs.shift()); ) {
     const text = await new Promise((ok, bad) => {
