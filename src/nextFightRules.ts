@@ -14,6 +14,7 @@ import { ARMIES, armyUnlocked, recordOf, tierOpen, type Army } from './sim/armie
 import { armyChallenge, type Challenge } from './sim/armyChallenge';
 import type { Meta } from './sim/meta';
 import { TIERS } from './sim/tiers';
+import { armiesFocusAfterClear } from './screenRules';
 
 export interface Fight {
   army: Army;
@@ -51,4 +52,15 @@ export function nextFight(m: Meta, party: readonly string[] = m.party): Fight | 
     if (!best || f.ratio > best.ratio + 1e-9) best = f;
   }
   return best;
+}
+
+/**
+ * FIX-RUNS: the army whose page the war table opens on after a clear. The one the clear has just opened comes first: its unlock has just been
+ * shown, and the page after it was another army's harder tier. Not after a new save's very first army: its second fight is NEXT-FIGHT's and
+ * the first hour's to choose (the army just opened is a wall to a band of three). With none opened, the fight the party is most ready for,
+ * then `armiesFocusAfterClear`.
+ */
+export function focusAfterClear(m: Meta, cleared: string, opened: string | undefined, chest: boolean): string | undefined {
+  if (opened && ARMIES.filter((a) => tierCleared(m, a.id, 0)).length > 1) return opened;
+  return nextFight(m)?.army.id ?? armiesFocusAfterClear(cleared, opened, chest);
 }

@@ -20,17 +20,21 @@ the wave still begins again from its deploy with the gold, heroes, runes and pla
 
 **With no lives left.** Two cases:
 
-- *Closed before the last hero is down:* the wave is offered again and can be won: every hero can be placed, at full health, but nobody
-  who falls rises.
+- *Closed before the last hero is down:* the wave is offered again to those who were still standing. The heroes who had fallen stand out of it
+  (`Run.down`): their cards on the bench say "Fallen", a touch says why, and they cannot be placed, merged or swapped in until the wave is over.
+  The last hero who can fight cannot be recycled. A new hire may take their place, for its gold.
 - *Closed once the last hero is down* (the two seconds before the result shows): the run is lost. The saved run is marked at that moment
   (`keepFall`, `Run.fell`), and as the game next starts it is ended as its result would have ended it (`settleFallen`: the army's best
   wave, the daily's day, the trophies home), Continue is not offered, and a card at the camp says "Your run is over". What is not paid is the
   small XP a lost wave gives its heroes: the fight it is worked out from is gone. A duel lost is not a wave lost and is not marked; nor is
   a quest battle, whose next try is free anyway.
 
-**What closing still gives** (for the owner to know, not changed): a hero who is down but has not risen yet has cost nothing, so closing
-inside its five seconds saves that one life; with no lives left, closing before the last hero falls still gives the wave another go; and a
-wave's own star for "No one fell" is judged on the wave as it was last fought.
+**A hero down as the page closes** has its life charged, if one is left: closing inside its five seconds saves nothing. The saved wave holds
+the lives spent and those owed for the heroes down (`owedBy`), written again only when that changes; a hero a healer revives is owed for no
+longer, and a fight won charges nobody still down. Where fewer lives are left than heroes down, the first to fall are paid for and the rest
+stand out as above. Quest battles keep their lives the same way, but nobody stands out of one: it needs its cast, and a new try is free.
+
+What closing still gives: a wave's own star for "No one fell" is judged on the wave as it was last fought.
 
 **The way back in says the lives:** the camp's "Continue · wave 7/15 · 4 lives left", the road's "Your warband waits · 4 lives left", the
 Muster's "Resume the Muster · ..." and a quest battle's "Continue · ..." (`src/livesKeptRules.ts`).

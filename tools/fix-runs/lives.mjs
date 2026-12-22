@@ -114,6 +114,43 @@ for (const [width, height] of SIZES) {
     if (errs.length) say(`${at} errors`, errs, '');
     await p.context.close();
 
+    // (killed inside a fallen hero's five seconds: its life is charged; then with one life left and two down, the second stands out)
+    const owed = [];
+    const must = (ok, what) => ok || owed.push(what);
+    p = await open(browser, server.address().port, { ...size, save: richSave({ level: 40, extra: { castle: { ...castle, chapel: 2 } } }) });
+    await begin(p, mode, 0);
+    await fell(p, 1, 200);
+    must((await slot(p, key)).lives === 1, `one down: ${JSON.stringify(await slot(p, key))}`);
+    await p.context.close();
+    p = await open(browser, server.address().port, { ...size, save: richSave({ level: 40, extra: { castle: { ...castle, chapel: 2 } } }) });
+    await begin(p, mode, 9);
+    await fell(p, 2, 200);
+    const gone = await p.page.evaluate((key) => JSON.parse(localStorage.getItem(key)).down, key);
+    must((await slot(p, key)).lives === 10 && gone?.length === 1, `two down, one life: ${JSON.stringify(gone)}`);
+    p = await killed(p, size);
+    await p.page.waitForTimeout(600);
+    await p.page.evaluate(() => { const g = window.__game; document.getElementById('home').hidden = true; });
+    if (name === 'road') {
+      await p.page.evaluate(() => window.__game.openRoad());
+      await p.page.waitForTimeout(700);
+      await p.page.evaluate(() => [...document.querySelectorAll('.omVeil button')].find((b) => /^continue · /i.test(b.innerText)).click());
+    } else await p.page.evaluate(() => window.__game.resume());
+    await p.page.waitForTimeout(400);
+    const stand = await p.page.evaluate((id) => {
+      window.__run(3000);
+      const g = window.__game;
+      const on = () => g.b.units.filter((u) => u.side === 'hero' && u.tag !== undefined).map((u) => u.tag);
+      const card = document.querySelector(`#bench .card[data-id="${id}"]`);
+      const before = on();
+      g.autoArrange(true);
+      window.__run(300);
+      return { before, after: on(), mark: card?.innerText.replace(/\s+/g, ' '), seen: !!card?.querySelector('.twinMark')?.checkVisibility(), fight: !document.getElementById('fight').disabled };
+    }, gone?.[0]);
+    must(stand.before.length === 4 && !stand.after.includes(gone[0]) && stand.seen && /Fallen/.test(stand.mark) && stand.fight, `the fallen in the deploy ${JSON.stringify(stand)}`);
+    await shot(p, `down-${name}-${width}`);
+    say(`${at} down`, [...owed, ...p.errors], `${stand.before.length} back on the field, the fallen's card "${stand.mark}"`);
+    await p.context.close();
+
     // (no lives left and the party down: killed before the result shows)
     const lost = [];
     const want = (ok, what) => ok || lost.push(what);

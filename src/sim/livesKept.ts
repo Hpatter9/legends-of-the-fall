@@ -6,6 +6,8 @@
 // marks its run as ended. Written at once, never as the page is put away: a phone may end the app with no warning. Pure: no DOM; the storage is handed in.
 
 import { settleWave } from './armies';
+import type { Battle } from './battle';
+import { fallenHeroes } from './lives';
 import type { Meta } from './meta';
 import { settleDaily } from './modes';
 import { settleFinds } from './runGear';
@@ -40,19 +42,46 @@ function amend(run: Run, store: Store, change: (r: Run) => void): boolean {
   return guardedSave(store, key, JSON.stringify(r));
 }
 
-/** Lives were just spent in the fight going: the saved wave keeps the run's count of them, its party falls (the star for a clear without one
+/** What the heroes down at this moment of a fight will cost, though no life has raised them yet: closing the page inside a fallen hero's
+ *  five seconds saves nothing. `lives`: how many lives they will take. `rite`: Last Rites will be used for the first. `down`: the heroes
+ *  (by roster id) no life is left for. */
+export interface Owed {
+  lives: number;
+  rite: boolean;
+  down: number[];
+}
+export function owedBy(b: Pick<Battle, 'lives' | 'phase' | 'units'>): Owed {
+  const l = b.lives;
+  // (a fight won raises nobody, and charges for nobody)
+  if (!l || b.phase !== 'fight') return { lives: 0, rite: false, down: [] };
+  const fallen = fallenHeroes(b as Battle).sort((x, y) => (x.diedAt ?? 0) - (y.diedAt ?? 0) || x.id - y.id);
+  const rite = !!l.rite && l.left > 0 && fallen.length > 0;
+  const raised = Math.min(fallen.length, Math.max(0, l.left) + (rite ? 1 : 0));
+  return { lives: raised - (rite ? 1 : 0), rite, down: fallen.slice(raised).flatMap((u) => (u.tag === undefined ? [] : [u.tag])) };
+}
+
+/** What a fight's saved wave says of its lives, as one word: the page writes it again only when this changes (a hero falls, is raised, or is
+ *  revived by a healer). */
+export const keptKey = (run: Pick<Run, 'lives' | 'falls' | 'ritesUsed'>, o: Owed): string => [run.lives ?? 0, run.falls ?? 0, !!run.ritesUsed || o.rite, o.lives, o.down.join('.')].join('|');
+
+/** Lives were just spent, or a hero has just fallen, in the fight going: the saved wave keeps the run's count of lives with what is owed for the heroes down (`owed`), its party falls (the star for a clear without one
  *  is lost for good) and whether Last Rites has come. Its gold stays as the wave began: a fall kept is marked unpaid, so one in the wave
  *  fought again pays its Hire in its place, and no fall pays twice. */
-export const keepLives = (run: Run, store: Store): boolean =>
+export const keepLives = (run: Run, store: Store, owed: Owed = { lives: 0, rite: false, down: [] }): boolean =>
   amend(run, store, (r) => {
-    // (never fewer than it holds: the saved wave's count only climbs)
-    r.lives = Math.max(r.lives ?? 0, run.lives ?? 0);
+    // (set, not added: a hero a healer revives is owed for no longer)
+    r.lives = (run.lives ?? 0) + owed.lives;
+    // (a quest battle needs its cast to fight, and a new try of it is free: nobody stands out of one)
+    const down = run.mode?.kind === 'quest' ? [] : [...new Set([...(run.down ?? []), ...owed.down])];
+    if (down.length) r.down = down;
+    else delete r.down;
     const falls = (run.falls ?? 0) - (r.falls ?? 0);
     if (falls > 0) {
       r.falls = run.falls;
       r.fallsUnpaid = (r.fallsUnpaid ?? 0) + falls;
     }
-    if (run.ritesUsed) r.ritesUsed = true;
+    if (run.ritesUsed || owed.rite) r.ritesUsed = true;
+    else delete r.ritesUsed;
   });
 
 /** The fight going was just lost for good (no life left to raise anyone): its saved run is marked, before the two seconds its end takes to

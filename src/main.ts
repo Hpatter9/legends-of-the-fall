@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -63,7 +63,7 @@ import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { showFallen } from './fallenCard';
-import { keepFall, keepLives, settleFallen } from './sim/livesKept';
+import { keepFall, keepLives, keptKey, owedBy, settleFallen } from './sim/livesKept';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
 import { showStartFailed } from './startFailed';
@@ -99,7 +99,7 @@ import { bodyBox, CARD_PAD, fingerUnder, HOLD_LIFT, mergeDropTarget, mergePrevie
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
-import { sitOutWords, twinNote, twinWords } from './oneEachNote';
+import { downWords, sitOutWords, twinNote, twinWords } from './oneEachNote';
 import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoReplay } from './sim/autoReplay';
 import { Gacha } from './gacha';
 import { queueReveal, revealing } from './summonTarot';
@@ -195,8 +195,8 @@ import { fullScene, waveEndStuck } from './ultMomentRules';
 import { CTX, ctxReload } from './contextRules';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
-import { armiesFocusAfterClear, resultShown } from './screenRules';
-import { nextFight } from './nextFightRules';
+import { resultShown } from './screenRules';
+import { focusAfterClear } from './nextFightRules';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
@@ -309,7 +309,7 @@ import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/
 import { RuneFloat } from './runeFloat';
 import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
 import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
-import { autoRunes, mergesReady } from './sim/runes';
+import { bagWords, autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
@@ -2666,6 +2666,7 @@ class Game {
         this.life.events(b, events);
         // (TEN-LIVES: lives spent this tick: the run, the top bar and, for a whole party's fall, a line)
         if (b.lives) this.onLives(b, events);
+        this.keepWave(b);
         // (a fighter a skill called up mid-fight has no sprite yet: make it, with its entrance)
         if (b.units.length !== this.sprites.size) this.syncSprites();
         playEvents(b, events, this.speed);
@@ -4988,6 +4989,19 @@ class Game {
     }
   }
 
+  /** LIVES-KEPT: the lives spent and owed for in the fight going, into its saved wave, the moment they change (a hero falls or rises). */
+  private keepWave(b: Battle): void {
+    if (!b.lives) return;
+    const owed = owedBy(b);
+    const key = keptKey(this.run, owed);
+    if (this.kept?.b === b && this.kept.key === key) return;
+    // (the first look at a fight writes nothing: the wave was saved as it began)
+    const first = this.kept?.b !== b && !owed.lives && !owed.rite && !owed.down.length && b.lives.spent === 0;
+    this.kept = { b, key };
+    if (!first) keepLives(this.run, localStorage, owed);
+  }
+  private kept: { b: Battle; key: string } | null = null;
+
   /** TEN-LIVES: lives were spent in the tick just played (`lives.ts`): the run is told (its lives, a party fall's gold), the top bar
    *  counts down, and a fall of the whole party, or the clock bought back, has a line saying so. The fight is never held for it. */
   private onLives(b: Battle, events: readonly BattleEvent[]): void {
@@ -4998,8 +5012,8 @@ class Game {
     const left = livesLeft(this.run);
     this.heartsBurned += before - left;
     // (LIVES-KEPT, the owner's call: the lives go into the saved wave at once, so closing the page gives none back. Only they do: the run
-    // whole is not written mid-fight (FIX-SAVES, `flushRules.ts`), and the wave is fought again as it began, but with the lives left)
-    keepLives(this.run, localStorage);
+    // whole is not written mid-fight (FIX-SAVES, `flushRules.ts`), and the wave is fought again as it began, but with the lives left:
+    // `keepWave`)
     this.drawLives(this.run);
     play('sparkle');
     if (gold) {
@@ -5172,7 +5186,8 @@ class Game {
       return;
     }
     // (NEXT-FIGHT: the war table opens on the fight the party is most ready for; with none, as before)
-    const focus = nextFight(this.meta)?.army.id ?? armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
+    // (FIX-RUNS: but the army this clear has just opened comes first, past a new save's second fight: `focusAfterClear`)
+    const focus = focusAfterClear(this.meta, army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;
     if (before && (await this.tellUnlock({ kind: 'nextArmy', after: before.id }))) return;
@@ -5238,7 +5253,7 @@ class Game {
     if (first && !d.fromBoard && !this.onBoard(d.id)) {
       const twin = fieldTwin(this.b, this.run, Number(d.id));
       const h = heroOf(this.run, Number(d.id));
-      if (twin?.tag !== undefined && h && !canMerge(this.run, h.id, twin.tag)) twinNote(sitsOut(this.run, h.id) ? sitOutWords(heroName(h.kind)) : twinWords(heroName(h.kind), false), e.clientX, e.clientY - 40);
+      if (twin?.tag !== undefined && h && !canMerge(this.run, h.id, twin.tag)) twinNote(isDown(this.run, h.id) ? downWords(heroName(h.kind)) : sitsOut(this.run, h.id) ? sitOutWords(heroName(h.kind)) : twinWords(heroName(h.kind), false), e.clientX, e.clientY - 40);
     }
     // (a card dragged off the bench in the deploy phase shows the recycle area; over it the card is let go to sell it)
     if (!d.fromBoard && this.b.phase === 'deploy') {
@@ -5693,6 +5708,12 @@ class Game {
   private twinDrop(id: string, tile: [number, number], x: number, y: number): boolean {
     const h = heroOf(this.run, Number(id));
     const twin = h && !this.onBoard(id) ? fieldTwin(this.b, this.run, h.id) : undefined;
+    // (LIVES-KEPT: a hero down for this wave stands out of it, and says why)
+    if (h && isDown(this.run, h.id) && isDeployTile(tile[1], this.b.board.d)) {
+      twinNote(downWords(heroName(h.kind)), x, y);
+      play('block');
+      return true;
+    }
     if (!h || !twin || twin.tag === undefined || !isDeployTile(tile[1], this.b.board.d)) return false;
     if (twin.u === tile[0] && twin.v === tile[1] && canSwapTwin(this.b, this.run, h.id)) {
       const was = String(twin.tag);
@@ -6355,6 +6376,8 @@ class Game {
       const horn = addHorn(this.meta, hornGain(hornFightOf(run, stage, b, won, !!this.auto)) * hornEcho(run.relics, chosenOf(this.meta)));
       if (horn.added > 0) this.eid.gained(horn.added);
       const hornSaid = hornLine(horn);
+      // (FIX-RUNS: the wave's rune took the bag's last place but one, or its last: said now, while one can still be set or merged)
+      const bagSaid = won && !run.over && run.runes && run.runes.bag.some((r) => !runesBefore.has(r.id)) ? bagWords(run.runes.bag.length) : null;
       // (JRPG-RECAP: the quests the fight moved, a short line each on the card and in the results screen)
       const questMoved = questsMoved(this.meta, questsBefore, questsDone, questsFound);
       // (RECAP-SPOILS: the wave's gains go into the run's spoils, for its final recap)
@@ -6365,7 +6388,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(bagSaid ? { bag: bagSaid } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6659,7 +6682,9 @@ class Game {
       const twin = !u && this.b.phase === 'deploy' ? fieldTwin(this.b, this.run, Number(id)) : undefined;
       card.classList.toggle('twinOn', !!twin && !(twin.tag !== undefined && canMerge(this.run, Number(id), twin.tag)));
       const mark = card.querySelector<HTMLElement>('.twinMark');
-      const markText = sitsOut(this.run, Number(id)) ? 'Sits out' : 'On field';
+      const down = isDown(this.run, Number(id));
+      if (down) card.classList.add('twinOn');
+      const markText = down ? 'Fallen' : sitsOut(this.run, Number(id)) ? 'Sits out' : 'On field';
       if (mark && mark.textContent !== markText) mark.textContent = markText;
       // (SEVEN-SLOT GEAR batch 6: a hero risen at half shows its wound before the fight, with a bandage mark)
       const wound = !u ? hpShare(this.run, Number(id)) : 1;

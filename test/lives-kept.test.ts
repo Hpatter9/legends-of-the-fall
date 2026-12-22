@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fight, stepBattle, type Battle } from '../src/sim/battle';
 import { newCastle } from '../src/sim/castle';
-import { keepFall, keepLives, keyOfRun, settleFallen } from '../src/sim/livesKept';
+import { keepFall, keepLives, keptKey, keyOfRun, owedBy, settleFallen } from '../src/sim/livesKept';
 import { startedMeta } from '../src/sim/meta';
 import { settleDaily, startDaily } from '../src/sim/modes';
-import { armyRun, livesLeft, loadRun, loadSlot, noteFight, RUN_KEY, saveSlot, settleLives, SLOT_KEYS, startStage, type Run } from '../src/sim/run';
+import { armyRun, canJoin, finish, livesLeft, loadRun, loadSlot, noteFight, recycle, RUN_KEY, saveSlot, settleLives, SLOT_KEYS, startStage, type Run } from '../src/sim/run';
+import { canMerge } from '../src/sim/merge';
 import { startRoad } from '../src/sim/road';
 import { livesLine, resumeWord } from '../src/livesKeptRules';
 import { roadStarts } from '../src/roadRules';
@@ -192,4 +193,106 @@ test('the ways back in say the lives left', () => {
   assert.equal(resumeWord('Continue', 4), 'Continue · 4 lives left');
   assert.equal(resumeWord('Continue', null), 'Continue');
   assert.match(roadStarts(startedMeta(1), 23, null, [], 6)[0].line, /6 lives left/);
+});
+
+const heroes = (b: Battle) => b.units.filter((u) => u.side === 'hero' && u.tag !== undefined && u.owner === undefined);
+const down = (b: Battle, n: number): number[] =>
+  heroes(b)
+    .filter((u) => u.alive)
+    .slice(0, n)
+    .map((u, i) => ((u.alive = false), (u.hp = 0), (u.diedAt = b.t + i), u.tag!));
+
+test('a hero down as the page closes has its life charged, and is owed for no longer once a healer raises it', () => {
+  const store = disk();
+  const run = RUNS[0][1]();
+  const b = begun(run, store);
+  const [id] = down(b, 1);
+  const key0 = keptKey(run, { lives: 0, rite: false, down: [] });
+  assert.deepEqual(owedBy(b), { lives: 1, rite: false, down: [] });
+  assert.notEqual(keptKey(run, owedBy(b)), key0, 'the page writes it as the hero falls');
+  keepLives(run, store, owedBy(b));
+  assert.equal(livesLeft(loadRun(store)!), 9);
+  assert.ok(canJoin({ ...loadRun(store)!, squad: [] }, id), 'its life paid, it can fight');
+  // (raised by the life: the same one, not a second)
+  b.t += 5000;
+  while (!b.lives!.spent) stepBattle(b);
+  settleLives(run, b);
+  keepLives(run, store, owedBy(b));
+  assert.equal(livesLeft(loadRun(store)!), 9);
+  // (another falls and is revived by a healer: nothing is owed)
+  const c = heroes(b).find((u) => u.alive && u.tag !== id)!;
+  c.alive = false;
+  c.diedAt = b.t;
+  keepLives(run, store, owedBy(b));
+  assert.equal(livesLeft(loadRun(store)!), 8);
+  c.alive = true;
+  keepLives(run, store, owedBy(b));
+  assert.equal(livesLeft(loadRun(store)!), 9);
+  // (and a fight won charges nobody for one still down)
+  c.alive = false;
+  b.phase = 'won';
+  assert.deepEqual(owedBy(b), { lives: 0, rite: false, down: [] });
+});
+
+test('Last Rites is used by the first hero down as the page closes', () => {
+  const store = disk();
+  const run = armyRun(9, 'orcs', PARTY, { ...newCastle(), chapel: 3 });
+  const b = begun(run, store);
+  if (heroes(b).length < 2) return assert.fail('two heroes to fell');
+  down(b, 2);
+  assert.deepEqual(owedBy(b), { lives: 1, rite: true, down: [] });
+  keepLives(run, store, owedBy(b));
+  const back = loadRun(store)!;
+  assert.equal(back.ritesUsed, true);
+  assert.equal(livesLeft(back), 9);
+});
+
+test('with no life left the fallen stand out of the wave fought again, and are back for the next', () => {
+  const store = disk();
+  const run = RUNS[0][1]();
+  run.gold = 400;
+  run.lives = 9;
+  const b = begun(run, store);
+  const n = heroes(b).length;
+  assert.ok(n >= 3, `${n} heroes`);
+  const [first, second] = down(b, 2);
+  // (one life: the first to fall is paid for, the second stays down)
+  assert.deepEqual(owedBy(b), { lives: 1, rite: false, down: [second] });
+  keepLives(run, store, owedBy(b));
+  const back = loadRun(store)!;
+  assert.equal(livesLeft(back), 0);
+  assert.deepEqual(back.down, [second]);
+  assert.ok(!back.squad.includes(second) && back.squad.includes(first));
+  assert.equal(canJoin(back, second), false);
+  // (nobody bought back by a merge, nor the last who can fight sold)
+  const twin = { ...back.roster.find((h) => h.id === second)!, id: 900 };
+  assert.equal(canMerge({ ...back, roster: [...back.roster, twin] }, 900, second), false);
+  const alone = { ...back, roster: back.roster.filter((h) => h.id === second || h.id === first), squad: [first] };
+  assert.equal(recycle(alone, first), null);
+  // (closed again as another falls: both stand out)
+  const again = startStage(back);
+  autoDeploy(again, back, startedMeta(1));
+  fight(again);
+  assert.ok(!heroes(again).some((u) => u.tag === second));
+  const [third] = down(again, 1);
+  keepLives(back, store, owedBy(again));
+  const last = loadRun(store)!;
+  assert.deepEqual([...last.down!].sort(), [second, third].sort());
+  // (the wave won: they are back)
+  finish(last, true);
+  assert.equal(last.down, undefined);
+  assert.ok(canJoin({ ...last, squad: [] }, second));
+});
+
+test('a saved list of the down that makes no sense is dropped, never leaving nobody to fight', () => {
+  const store = disk();
+  const run = RUNS[0][1]();
+  begun(run, store);
+  const raw = JSON.parse(store.getItem(RUN_KEY)!) as Run;
+  for (const bad of ['x', [9999], raw.roster.map((h) => h.id)]) {
+    store.setItem(RUN_KEY, JSON.stringify({ ...raw, down: bad }));
+    const r = loadRun(store)!;
+    assert.equal(r.down, undefined);
+    assert.deepEqual(r.squad, raw.squad);
+  }
 });

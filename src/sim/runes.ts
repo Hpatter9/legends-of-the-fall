@@ -154,6 +154,16 @@ export function rollRune(state: RuneState, seed: number, stage: number, source: 
 export const RUNE_TALLY = { on: false, made: new Map<number, number>(), got: [] as { source: number; lv: number }[] };
 
 
+/** FIX-RUNS: how near the bag is to breaking a rune: 'last' with one place left, 'full' with none (the next find breaks the weakest, unless it
+ *  merges with a twin there); null with room. */
+export const bagNear = (n: number): 'last' | 'full' | null => (n >= BAG_MAX ? 'full' : n === BAG_MAX - 1 ? 'last' : null);
+/** The wave card's line, on the card of the wave that brought the bag so near. */
+export const bagWords = (n: number): string | null => {
+  const near = bagNear(n);
+  if (!near) return null;
+  return near === 'full' ? `Rune bag full: set or merge one, or the next find breaks the weakest for ${BREAK_GOLD} gold` : `Rune bag ${n} of ${BAG_MAX}: set one on a hero, or merge a pair`;
+};
+
 /** Whether a won wave gives a rune (FEWER-RUNES): the first (RUNE-WAVE-ONE, the owner's yes: a run's heroes have a rune from wave 2),
  *  every `RUNE_EVERY`th wave, and the last (`waves`, the run's count; 0 when it has none). */
 export const waveGivesRune = (stage: number, waves: number): boolean => stage === 1 || stage % RUNE_EVERY === 0 || (waves > 0 && stage >= waves);

@@ -6,7 +6,7 @@ export function battleNoteSource(kind: string): string {
   if (kind === 'heart' || kind === 'risen') return heart;
   if (kind === 'horn') return 'eidolons/horn-ready.webp';
   const motifs: Record<string, string> = {
-    level: 'star', ult: 'star', drop: 'bag', found: 'bag', fell: 'skull', quest: 'banner',
+    level: 'star', ult: 'star', drop: 'bag', found: 'bag', bag: 'bag', fell: 'skull', quest: 'banner',
     bench: 'helmet', learned: 'book', skill: 'star', study: 'book', guest: 'helmet',
     nemesis: 'skull',
   };

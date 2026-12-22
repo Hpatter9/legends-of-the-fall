@@ -58,23 +58,24 @@ Played with real taps, looking at each screen as a player would. Bugs found and 
 - **A merge's plate ("Kenji ★★ +345 HP") stayed up over the boss's scene** when the heroes were merged in the moment before it began. It
   is taken away as the scene starts.
 
-What made me wait, tap twice or wonder (not changed: design, or another's area):
+What made me wait, tap twice or wonder. The director asked for the first four to be built or measured:
 
-1. **Runes are lost without a word beforehand.** From wave 8 on, four waves broke a found rune for 5 gold, "the bag was full". Six runes were
-   floating over the bench the whole time, and nothing at the deploy says the bag is full or that a hero could wear them.
-2. **The first hire's words are wrong.** "Tap Hire below to put two on the board" puts them on the bench; they must then be dragged. Fight! is
-   gold with one hero placed and one left on the bench, and nothing mentions the one left behind. It cost me two lives on wave 1.
-3. **The way on from a first clear.** After the Beast Packs fell and "Unlocked: The Wildwood" showed, the next page to open was the Orc
-   Warband (beaten long ago) on Hard, with nothing to say why. The rating is right (the bot clears it at level 22), but I went looking for
-   the Wildwood. Before that the camp said "Next army · Lv 1" of the same Hard fight.
-4. **"Suggested challenge · Normal · Matched" looks like a button and does nothing** when that tier is already the one picked.
-5. **The wait between waves.** With no tap, about 9 seconds from the win to the next deploy, as long as many of the fights (9 to 14 seconds):
-   some two minutes of a run whose fights took 3:42. A tap does skip it.
-6. **The boss scene cuts in on the deploy.** It begins a moment after the bench can be used, so it takes the screen from a player already
-   hiring or merging.
-7. **The king stands on the placement rows** in most deploys and hides three or four blue tiles; he fades only once a hero is behind him or
+1. **Runes were lost without a word beforehand.** Four finds were broken for 5 gold because the bag was full, with six runes floating
+   unset. *Built:* the bag's count over the row, amber with one place left and red when full, and a line on the card of the wave whose rune
+   brought it there: "Rune bag full: set or merge one, or the next find breaks the weakest for 5 gold" (`bagNear`, `bagWords`).
+2. **The first hire's words were wrong.** "Tap Hire below to put two on the board" puts them on the bench. *Built:* "Tap Hire below for two, then
+   drag each onto a blue tile."
+3. **The way on from a first clear.** After "Unlocked: The Wildwood" the war table opened on the Orc Warband's Hard. *Built:* it opens on the army
+   just unlocked (`focusAfterClear`). A new save's second fight, after its very first army, keeps the rule it had (`nextFight`).
+4. **The wait between waves.** Measured with no tap (`node tools/fix-runs/between.mjs`), seven hand-overs: 10.6 seconds from the last kill to
+   the next deploy: 2.0 with the board on show after the last kill, 7.2 of march, 1.4 of the card once the party has arrived. A tap skips it. Not
+   changed: a proposal is with the director.
+5. "Suggested challenge · Normal · Matched" looks like a button and does nothing when that tier is already the one picked.
+6. Fight! is gold with one hero placed and one left on the bench, and nothing mentions the one left behind. It cost me two lives on wave 1.
+7. The boss scene cuts in on the deploy a moment after the bench can be used, so it takes the screen from a player hiring or merging.
+8. The king stands on the placement rows in most deploys and hides three or four blue tiles; he fades only once a hero is behind him or
    being set there.
-8. Achievement toasts cover the relic seal and the top of the board, one after another, at the start of the second deploy.
+9. Achievement toasts cover the relic seal and the top of the board, one after another, at the start of the second deploy.
 
 ### The bugs
 

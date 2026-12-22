@@ -5,7 +5,7 @@ import { ARMIES } from '../src/sim/armies';
 import { xpFor } from '../src/sim/levels';
 import { newMeta, type Meta } from '../src/sim/meta';
 import { readFileSync } from 'node:fs';
-import { nextFight, openFights, tierCleared } from '../src/nextFightRules';
+import { focusAfterClear, nextFight, openFights, tierCleared } from '../src/nextFightRules';
 import { campWarning } from '../src/campAdviceRules';
 import { campStates } from '../src/warTableRules';
 import { HEROES } from '../src/sim/units';
@@ -64,7 +64,19 @@ describe('NEXT-FIGHT', () => {
   it('the camp, the war table, the win\'s focus and the army page all read it', () => {
     assert.match(readFileSync('src/home.ts', 'utf8'), /const front = nextFight\(m\)\?\.army \?\? open\.find/);
     assert.match(readFileSync('src/warTableView.ts', 'utf8'), /const ready = nextFight\(m\);/);
-    assert.match(readFileSync('src/main.ts', 'utf8'), /const focus = nextFight\(this\.meta\)\?\.army\.id \?\? armiesFocusAfterClear/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /const focus = focusAfterClear\(this\.meta, army\.id, next\?\.id/);
     assert.match(readFileSync('src/armiesView.ts', 'utf8'), /ready\?\.army\.id === a\.id \? ready\.tier :/);
+  });
+
+  // (the director: the war table opens at the camp the clear has just unlocked; a new save's second fight keeps the rule above)
+  it('after a clear the army just opened comes first, but not after a save\'s very first army', () => {
+    const met = { waves: 15, best: 15, won: 15, clears: 1, stars: {} };
+    const m = afterHard(14);
+    m.armies = { orcs: met, undead: met, beasts: met } as unknown as typeof m.armies;
+    assert.equal(focusAfterClear(m, 'beasts', 'wildwood', true), 'wildwood');
+    const none = focusAfterClear(m, 'beasts', undefined, true);
+    assert.equal(none, nextFight(m)?.army.id ?? 'beasts', 'none opened: as before');
+    m.armies = { orcs: met } as unknown as typeof m.armies;
+    assert.equal(focusAfterClear(m, 'orcs', 'undead', true), nextFight(m)?.army.id ?? 'undead', 'the second fight is NEXT-FIGHT\'s');
   });
 });
