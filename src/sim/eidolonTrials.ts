@@ -212,7 +212,7 @@ const VOLTARA_TRIAL: TrialDef = {
     { key: 'stormMark', name: 'Marked Storm', rage: 'The Sky Falls In', el: 'lightning', shape: { kind: 'rain', n: 4 }, power: 1.3, rider: 'burn' },
   ],
   phase: {
-    line: 'OVERCHARGED! LET THE WHOLE SKY IN!',
+    line: 'LET THE WHOLE SKY IN! LET IT ALL COME DOWN!',
     atk: 1.25,
     heal: 0.06,
     shield: 0.2,
@@ -277,7 +277,7 @@ const GORM_TRIAL: TrialDef = {
     { key: 'risingPillars', name: 'Rising Pillars', rage: 'The Whole Quarry', el: 'earth', shape: { kind: 'rain', n: 4 }, power: 1.35, rider: 'stun' },
   ],
   phase: {
-    line: 'I WAS THE HILL. I AM STILL THE HILL. MIND YOUR FEET!',
+    line: 'I WAS THE HILL. I AM STILL THE HILL. NOW IT MOVES!',
     atk: 1.2,
     heal: 0.05,
     shield: 0.25,

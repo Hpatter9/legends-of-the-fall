@@ -92,9 +92,9 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'The mountain has given me leave. When the wind drops at your gate, look up. I will be there.',
   ] },
   werewolf: { land: 'autumn', lines: [
-    'The raven came back with torn feathers. It had come to Vuk\'s clearing on the wrong night.',
+    'The raven came back with torn feathers. It had come to the sheep fold on the wrong night.',
     'I am sorry about your bird. I read the letter by day, when I can. Do not send another when the moon is round.',
-    'You have children behind that wall. You must know what I am before you ask me to stand near them.',
+    'You have children behind that wall. The lambs do not mind me, but you must know what I am before you ask me to stand near them.',
     'You asked again, so I will come. Put me in front, facing out, and bar the gate behind me when the moon is up.',
   ] },
   minotaur: { land: 'dungeon', lines: [
@@ -116,10 +116,10 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I have cut back the ivy, and I have told them where I am going. I am coming, veiled. Tell your people not to be afraid.',
   ] },
   samuraiCommander: { land: 'warcamp', lines: [
-    'The raven found a man standing alone on a bridge at dusk. Hideo bowed to it, and he did not take the letter.',
-    'I have read it. Every year I stand one night on that bridge, for the men who stayed there. I could not answer you before.',
+    'The raven found a man standing under a banner in the mist. Hideo bowed to it, but he would not leave the road to take the letter.',
+    'I have read it. Every night I hold a road, for the men who stayed behind on a bridge. I could not answer you before the dawn.',
     'You ask me to command. The last men I commanded are under the river. You should weigh that.',
-    'I have asked the eighteen who are left, and they are already packing. We bring the standard. Show us the bridge.',
+    'I have asked the eighteen who are left, and they are already packing. We bring the standard. Show us where it must stand.',
   ] },
   paladin: { land: 'ruins', lines: [
     'The raven came back with its wing bound in clean linen. Karim was among the wounded, and he had no hands to spare.',
@@ -225,8 +225,8 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   ] },
   reaper: { land: 'graveyard', lines: [
     'The raven came back quiet, and it would not leave the lamp all night. Vesper had only looked at it.',
-    'I have read your letter. I looked for your keep\'s last hour. It is not written yet.',
-    'You sit with your dying. I have seen it from the other side of the bed. Not every keep does.',
+    'I have read your letter. I looked in my book for your keep\'s last hour. It is not written yet.',
+    'You write down the names of your dead. I have seen the pages. Not every keep does.',
     'Then I will come before I am needed, for once. Do not fear those who walk behind me. They asked to.',
   ] },
   timeWitch: { land: 'crystal', lines: [
@@ -243,9 +243,9 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   ] },
   dreadPirate: { land: 'swamp', lines: [
     'The raven came back at night with weed in its claws. There had been lights on the water, and voices, and no ship.',
-    'We have read it. I say we. They have not let me read alone since the second time I drowned.',
-    'My crew want to know what flag you fly, and whether you have ever struck it. They are most particular on that.',
-    'Never struck. That is good enough for us. We come in on the night tide. If you hear guns where there is no ship, that is Harrow.',
+    'I have read it, when they let me. My old crews talk all through the high tide. They do not forgive me for coming up without them.',
+    'What flag do you fly, and have you ever struck it? I struck mine once, to save my own neck. I have had two deaths to think about that.',
+    'Never struck. Then I will stand under it. I come in on the night tide. If you hear guns where there is no ship, that is Harrow.',
   ] },
   siegeBot: { land: 'forge', lines: [
     'The raven sat on a rusted cannon in a silent city. Something turned to look at it, slowly, and turned away.',
@@ -266,10 +266,10 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'We are above the clouds, and we will be with you by morning. Clear the great roof, and do not let anyone run from her.',
   ] },
   juggernaut: { land: 'highlands', lines: [
-    'The raven came to a ruined fortress and found one wall of it gone. There were footprints leading away.',
-    'Read. My garrison sent letters like yours. They sent eleven. I was a wall, and I could not carry them.',
-    'How much bread have you? Count it again, and tell me truly. I heard mine lie to each other about it at the end.',
-    'I am walking to you. It is far, and I am heavy, but I do not stop at night. No one will starve behind me again.',
+    'The raven followed footprints the size of carts for three days, and lost them where the rock began.',
+    'I have read it, slowly. No one has written to me before. You put my name at the top. I chose that name myself.',
+    'I was made to break keeps like yours. I walked away from it. I do not know if you would want me to stand near your wall.',
+    'I am walking to you. It is far, and I am heavy, but I do not stop at night. Your wall will have another in front of it.',
   ] },
   sage: { land: 'crystal', lines: [
     'The raven came back with a chart of the winter sky. A single star on it had been ringed in red. There was no letter.',
@@ -280,7 +280,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   demonSwordsman: { land: 'volcano', lines: [
     'The raven came back with your letter cut cleanly in two. The sword had moved before Aram could hold it.',
     'I have pieced it together. Do not send a living thing to me again. I was only just in time.',
-    'It speaks to me at night about your enemies. It has never wanted anything so much. That is what makes me slow to answer.',
+    'The Host is on your road, you say. I wore their colours for a year. I know how they fight, and what they do afterwards.',
     'I will come. Put me far out in front, alone. If you see me turn towards the wall, do not wait to ask me why.',
   ] },
   tyrant: { land: 'ruins', lines: [
