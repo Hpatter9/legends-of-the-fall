@@ -33,6 +33,8 @@
 .ehHorn[data-state='ready'] .ehSheen { opacity: 1; animation: ehSheen 3.4s ease-in-out infinite; }
 .ehHorn[data-state='none'] .ehAura { opacity: 0.4; }
 .ehHorn[data-state='spent'] .ehArt { filter: saturate(0.5) brightness(0.8); }
+/* (FIX-EYES: a full horn's light stands still when the phone's animations are removed) */
+@media (prefers-reduced-motion: reduce) { .ehHorn[data-state='ready'] .ehAura { animation: none; } .ehHorn[data-state='ready'] .ehSheen { animation: none; opacity: 0; } }
 @keyframes ehBreathe { 0%, 100% { scale: 0.94; } 50% { scale: 1.06; } }
 @keyframes ehTurn { to { rotate: 360deg; } }
 @keyframes ehSheen { 0% { background-position: 120% 0; } 60%, 100% { background-position: -60% 0; } }

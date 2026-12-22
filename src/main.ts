@@ -5994,6 +5994,10 @@ class Game {
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
       if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
+      // (FIX-EYES: a screen reader comes to it as a button, by the hero's name)
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', `${heroName(h.kind)}, ${def.name}, grade ${h.grade}, level ${this.levelOf(h)}`);
       card.title = `${def.role} · Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'deploy') return;
@@ -6718,6 +6722,7 @@ class Game {
       const fx = document.createElement('small');
       iconText(fx, chip.line);
       pill.append(head, fx);
+      pill.setAttribute('aria-label', chip.said);
       pill.addEventListener('click', () => openArmyMatchCard(facing, kindsOf(this.b.units), heroName, armyById(facing)?.name ?? facing));
       strip.append(pill);
     }
@@ -6735,6 +6740,8 @@ class Game {
       // (TRAIT-PERKS: a pip for each of the three tiers, lit when reached)
       const pips = document.createElement('i');
       pips.className = 'tpips';
+      // (FIX-EYES: the count before them says it; read out, they were "pip empty pip empty pip empty")
+      pips.setAttribute('aria-hidden', 'true');
       iconText(pips, tierPips(c.trait.id, kindsOf(this.b.units), lead));
       head.append(pips);
       pill.append(head);

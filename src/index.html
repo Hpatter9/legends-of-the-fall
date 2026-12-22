@@ -3,6 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<script>
+  // FIX-EYES (docs/notes/fix-eyes.md): the game is laid out for a page of 360 or wider. A phone with its display set larger, or a browser
+  // zooming its pages, gives fewer (277 on a 360 phone at 130%): the page is then laid out at 360 all the same, and the phone draws it to fit.
+  (function () {
+    var tag = document.querySelector('meta[name="viewport"]'), plain = tag.content, LEAST = 360;
+    function fit() {
+      // (the phone's own width, whichever way the page is laid out now)
+      var v = window.visualViewport, own = v ? v.width * v.scale : window.innerWidth;
+      var want = own > 0 && own < LEAST - 0.5 ? 'width=' + LEAST + ', user-scalable=no, viewport-fit=cover' : plain;
+      if (tag.content !== want) tag.content = want;
+    }
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+</script>
 <meta name="theme-color" content="#171c23" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -685,7 +700,7 @@
   #ptHint.full { color: var(--e8); }
   #ptTraits { display: flex; flex-direction: column; gap: 3px; max-height: 108px; overflow-y: auto; touch-action: pan-y; font: 400 12px/14px var(--body); letter-spacing: 0; color: var(--text-dim); }
   #ptTraits:empty { display: none; }
-  .ptTrait { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 1px 6px 1px 3px; opacity: 0.6; }
+  .ptTrait { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 1px 6px 1px 3px; opacity: 0.7; }
   .ptTrait.on { opacity: 1; color: var(--e9); background: rgb(var(--e8-rgb) / 0.1); }
   .ptTrait b { flex: none; width: 68px; font-weight: 400; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ptTrait .pips { flex: none; width: 40px; letter-spacing: 1px; color: var(--accent); }
@@ -816,8 +831,8 @@
 </head>
 <body data-phase="deploy">
 <div id="sky"></div>
-<div id="stage"></div>
-<div id="top"><h1>Legends of the Last Keep</h1><span id="status"></span><span id="lives" hidden></span><span id="gold"></span><span id="clock"></span><button id="mute"></button><button id="gear" title="Settings" aria-label="Settings"></button><button id="pause" class="pbMedal" aria-label="Pause the fight">II</button><button id="speed" data-speed="1" aria-label="Fight speed ×1">×1</button></div>
+<div id="stage" role="img" aria-label="The battlefield"></div>
+<div id="top"><h1>Legends of the Last Keep</h1><span id="status"></span><span id="lives" hidden></span><span id="gold"></span><span id="clock"></span><button id="mute" aria-label="Sound"></button><button id="gear" title="Settings" aria-label="Settings"></button><button id="pause" class="pbMedal" aria-label="Pause the fight">II</button><button id="speed" data-speed="1" aria-label="Fight speed ×1">×1</button></div>
 <div id="twistBanner" hidden></div>
 <div id="hudSpells"><div id="spells"></div></div>
 <div id="autoBar" hidden><b></b><span></span><button id="autoStop">Stop</button></div>

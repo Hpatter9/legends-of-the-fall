@@ -429,7 +429,9 @@ body:has(> #party:not([hidden])) > :is(#sky, #stage, #top, #twistBanner, #hudSpe
 .armyStarRow.on span { color: var(--gold-hi); }
 .armyStarRow em { margin-left: auto; padding: 0 5px; font: bold 11px var(--display); font-style: normal; color: var(--btn-ink); background: var(--gold-hi); }
 .armyChestNote { font-size: 12px; text-align: center; color: var(--gold-hi); }
-@media (prefers-reduced-motion: reduce) { .asP, .asFog, .asLayer, .asChest.ready, .chestRays, .chestPic.shaking { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .asP, .asFog, .asLayer, .asChest.ready, .chestRays, .chestPic.shaking { animation: none; }
+  /* (FIX-EYES: the opening itself: the chest opens in its light, with no pop, no flash and no sparks thrown) */
+  .chestPic.burst, .chestShow.lit .chestGlow { animation: none; } .chestShow.lit .chestSparks { display: none; } .chestShow.lit .chestRays { transition: none; } }
 
 /* (a result with the army's stars is taller than a phone: it scrolls, from the top, instead of being cut at both ends) */
 #result { overflow-y: auto; justify-content: safe center; padding: 10px 0; box-sizing: border-box; }
