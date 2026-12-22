@@ -19,5 +19,37 @@ finished files are in `src/films/`; copies and contact sheets for the owner in `
 | `infernal-warlord` | An imp's quill writes the host's contract and signs it; the signature burns, and the page, which was the picture, burns away. "My imps are hungry, little king. Feed them." The Demon Lord unfolds his wings | 14 |
 | `golems-warlord` | Dark, and only a hammer's sparks to see by. "Deep under the forge, the stone remembers." The Forge Titan is put together piece by piece, by nobody, and breaks the chains that built him | 14 |
 
+## The armies broken (`army-broken-<army>`, 7.5 s each)
+
+Each answers its warlord's film: the same figure before the same glass, struck once, and what becomes of him. They share his figures and
+glass from `films/<army>-warlord/cast.js`.
+
+| Army | What becomes of it |
+| --- | --- |
+| Orc Warband: routed | The drum's skin tears from top to bottom, and the morning and the keep are behind it; the two bones that beat it land crossed over him |
+| Undead Legion: laid to rest | The ice opens and he goes down into his own reflection; the dead lie down, the stones stand straight, the crown floats |
+| Beast Packs: dispersed | He lies down, and is a hill again; the eye shuts, the grass stands up, a white wolf sits on top |
+| The Wildwood: trimmed | He takes root and is a tree in blossom; the ground gives the ranger back, who hangs a lantern on the spear |
+| The Labyrinth: solved | The walls go up one after another, and it was a straight corridor; the knight walks out past a helpful arrow |
+| Ogre Clans: sent home | He sways, and sits down; the watch hang their pot up again, and pass him the ladle |
+| Yokai Night Parade: concluded | He comes undone into petals, which are the cherries' blossom again |
+| Infernal Host: cast down | The ground takes him; then the contract, and a seal with the keep on it: VOID. An imp reads it, and leaves |
+| Golem Forge: cooling | Taken apart as he was put together; the furnace dies, daylight comes in, a bird tries his helm |
+
+## The keep grows (`keep-grows-1` to `5`), the Long Road, the ending
+
+| Film | What happens | Seconds |
+| --- | --- | --- |
+| `keep-grows-1` | Spring morning: a crane lets the new stones down one by one | 6.5 |
+| `keep-grows-2` | Summer noon: four towers come up out of the hill | 7 |
+| `keep-grows-3` | Autumn evening: the cloth over the work drops, and the setting sun stays in the rose window | 8 |
+| `keep-grows-4` | Winter: the keep is a paper one, folded flat; it stands up, and the spires run out like spyglasses | 9 |
+| `keep-grows-5` | Midsummer night, the town out with torches: a star comes down on to the spire and is gold | 10 |
+| `the-long-road` | The party walk and do not stop; each waystone turns the glass into another land's. Then the road is the lead in the window, up out of sight | 14.1 |
+| `the-ending` | The siege fires go out; nine warlords in nine lights go dark; the ravens come home to the heroes on the wall; the ruler and the bells; the sun is a rose window | 36 |
+
+The ending's cuts (`src/films/ending/the-ending-<ruler>.mp4`) are the same film with 20.5 to 28.7 s drawn again (`make.py cuts the-ending`): each
+ruler's own figure, the colours of their own glass, and their name. The keep's miniatures are the war table's, and end where the map takes over.
+
 The sound is each film's own mix of the game's `battle` and `boss` music and the CC0 cues, set to -23 LUFS in the file. Nobody has heard them on
 a phone yet.
