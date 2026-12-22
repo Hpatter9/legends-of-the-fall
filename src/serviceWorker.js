@@ -86,7 +86,7 @@ const fromStore = async (href, hash) => {
   const hit = await caches.match(keyOf(hash), { cacheName: STORE });
   if (hit) return hit;
   const old = (await takenOver())[href];
-  return old && old[1] === hash ? caches.match(href, { cacheName: old[0] }) : undefined;
+  return old && old[1] === hash && (await caches.has(old[0])) ? (await caches.open(old[0])).match(href) : undefined;
 };
 
 /** Look through the caches of the workers before for the files still needed: one whose content is the one listed is taken over where
@@ -95,19 +95,28 @@ const adopt = async (need) => {
   const names = await legacy();
   if (!names.length || !need.length) return 0;
   const index = await takenOver();
+  // (each cache opened once: asked by name for every file, the browser looks the cache up afresh each time, hundreds of times slower)
+  const olds = [];
+  for (const name of names) olds.push([name, await caches.open(name)]);
   let found = 0;
-  for (const [href, hash] of need) {
-    for (const name of names) {
-      const r = await caches.match(href, { cacheName: name });
-      if (!r || !r.ok) continue;
-      if ((await hashOf(await r.arrayBuffer())) !== hash) continue;
-      index[href] = [name, hash];
-      found++;
-      break;
+  let next = 0;
+  let kept = 0;
+  const worker = async () => {
+    while (next < need.length) {
+      const [href, hash] = need[next++];
+      for (const [name, old] of olds) {
+        const r = await old.match(href);
+        if (!r || !r.ok) continue;
+        if ((await hashOf(await r.arrayBuffer())) !== hash) continue;
+        index[href] = [name, hash];
+        found++;
+        break;
+      }
+      // (kept as it goes: a worker stopped half way through does not hash them all again)
+      if (found - kept >= 200) { kept = found; await writeMeta('adopted', index); }
     }
-    // (kept as it goes: a worker stopped half way through does not hash them all again)
-    if (found && found % 200 === 0) await writeMeta('adopted', index);
-  }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
   if (found) await writeMeta('adopted', index);
   return found;
 };

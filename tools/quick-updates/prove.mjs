@@ -113,19 +113,29 @@ const holds = (page) => page.evaluate(async () => {
   return out;
 });
 const count = (h) => Object.entries(h).filter(([k]) => k !== 'legends-meta' && k !== 'legends-installed' && k !== 'legends-extra').reduce((s, [, n]) => s + n, 0);
-/** Wait until the phone holds `n` files (or `ms` have passed); what it holds then. */
-async function until(page, n, ms = 900000) {
+/** Wait until the server has sent nothing for `ms`: nothing still under way is counted into what comes next. */
+async function quiet(page, server, ms = 12000) {
+  let was = -1;
+  let since = Date.now();
+  while (Date.now() - since < ms) { if (server.state.sent.length !== was) { was = server.state.sent.length; since = Date.now(); } await page.waitForTimeout(500); }
+}
+/** Wait until the phone holds `n` files (or `ms` have passed) and the server is quiet; what it holds then. The page has told the worker
+ *  that it is installed as it started; that is said again only when nothing has been sent or kept for 20 s. (Never on a timer: today's
+ *  worker begins another whole filling each time it is told, beside the one under way, and its count came out more than doubled.) */
+async function until(page, server, n, ms = 900000) {
   const t0 = Date.now();
   let h = await holds(page);
-  // (the page's word that it is installed, said again as the page of the new version does each minute: a browser stops a worker's
-  //  work a few minutes after the last word to it)
-  let said = 0;
+  let was = '';
+  let since = Date.now();
   while (count(h) < n && Date.now() - t0 < ms) {
-    if (Date.now() - said > 30000) { said = Date.now(); await page.evaluate(() => navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' }))).catch(() => {}); }
+    const now = `${count(h)}/${server.state.sent.length}`;
+    if (now !== was) { was = now; since = Date.now(); }
+    else if (Date.now() - since > 20000) { since = Date.now(); await page.evaluate(() => navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' }))).catch(() => {}); }
     await page.waitForTimeout(1500);
     h = await holds(page);
   }
-  return h;
+  await quiet(page, server);
+  return holds(page);
 }
 /** Ask after a new version, as a browser does at a start, and wait for its worker to end its install: 'took over' or 'failed'. */
 async function update(page, ms = 1200000) {
@@ -151,6 +161,9 @@ const lostOffline = (page, files) => page.evaluate(async (files) => {
 }, files.filter((f) => f !== '.'));
 const saveOf = (page) => page.evaluate(() => { const m = JSON.parse(localStorage.getItem('legends.meta') ?? 'null'); return m ? { crowns: m.crowns, stones: m.stones, heroes: m.unlocked?.length, orcs: m.armies?.orcs?.best } : null; });
 const stop = (server) => new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); });
+/** Files sent more than once since the count was begun: more than one download is in it. (Today's worker asks for the page under both its
+ *  names, `.` and `index.html`: that one pair is expected.) */
+const twiceSent = (server) => { const seen = new Map(); for (const f of server.state.sent) seen.set(f, (seen.get(f) ?? 0) + 1); return [...seen].filter(([f, k]) => k > (f === 'index.html' ? 2 : 1)).map(([f]) => f); };
 /** How many different files a game is made of (two names with one content are kept once by the new worker). */
 const different = (root) => new Set(listedFiles(root).map((f) => hashOf(readFileSync(`${root}/${f === '.' ? 'index.html' : f}`)))).size;
 const total = (root) => listedFiles(root).filter((f) => f !== '.').reduce((s, f) => s + statSync(`${root}/${f}`).size, 0);
@@ -165,7 +178,7 @@ async function upgrade() {
   const { ctx, page, errors } = await phone('upgrade');
   const n = listedFiles(MAIN).length;
   if (!(await start(page, true))) fail('the game of today did not start');
-  const before = await until(page, n);
+  const before = await until(page, server, n);
   console.log(`   today's game installed: ${count(before)} of ${n} files held (${mb(total(MAIN))}), in ${Object.keys(before).join(', ')}`);
   const saved = await saveOf(page);
   server.state.root = NEW;
@@ -174,6 +187,7 @@ async function upgrade() {
   const how = await update(page);
   console.log(`   the new worker: ${how} after ${((Date.now() - t0) / 1000).toFixed(0)} s, having fetched ${server.state.sent.length} files, ${mb(server.state.bytes)} (the whole game is ${listedFiles(NEW).length} files, ${mb(total(NEW))})`);
   if (how !== 'took over') fail(`the new worker ${how}`);
+  if (twiceSent(server).length) fail('files sent more than once: the count is not one update\'s');
   if (server.state.sent.length > 200) fail('it fetched far more than what changed');
   console.log(`   fetched: ${server.state.sent.slice(0, 12).join(', ')}${server.state.sent.length > 12 ? ', …' : ''}`);
   // (the next start is the new version: the game up, the save as it was)
@@ -205,7 +219,7 @@ async function ten() {
     const { ctx, page } = await phone(`ten-${root === MAIN ? 'main' : 'new'}`);
     const n = listedFiles(root).length;
     if (!(await start(page, true))) fail(`${label}: the game did not start`);
-    await until(page, root === MAIN ? n : different(root));
+    await until(page, server, root === MAIN ? n : different(root));
     const next = nextOf(root, 10);
     server.state.over = next.over;
     reset(server);
@@ -213,6 +227,8 @@ async function ten() {
     const how = await update(page);
     console.log(`   ${label}: ${how} after ${((Date.now() - t0) / 1000).toFixed(0)} s; fetched ${server.state.sent.length} files, ${mb(server.state.bytes)} (ten files changed, ${mb(next.bytes)}; the whole game ${n} files, ${mb(total(root))})`);
     if (how !== 'took over') fail(`${label}: the update ${how}`);
+    const twice = twiceSent(server);
+    if (twice.length) fail(`${label}: ${twice.length} files sent more than once in one update: the count is not one update's (${twice.slice(0, 3).join(', ')})`);
     if (root === NEW && server.state.sent.length !== 10) fail(`the new worker fetched ${server.state.sent.length} files for ten changed: ${server.state.sent.slice(0, 14).join(', ')}`);
     if (root === NEW) {
       await start(page);
@@ -246,7 +262,7 @@ async function cutInstall() {
   server.state.left = Infinity;
   reset(server);
   if (!(await start(page))) fail('the game did not start once the connection was back');
-  h = await until(page, n);
+  h = await until(page, server, n);
   const second = h['legends-store'] ?? 0;
   const again = server.state.sent.filter((f) => /^(art|audio|films|heroes|ui|fx|sfx)\//.test(f));
   console.log(`   at the next start it carried on: ${second} of ${n} held; ${server.state.sent.length} files sent in all this time (the page's own start among them), ${mb(server.state.bytes)}`);
@@ -267,7 +283,7 @@ async function cutUpdate() {
   const files = listedFiles(NEW);
   const n = different(NEW);
   if (!(await start(page, true))) fail('the game did not start');
-  await until(page, n);
+  await until(page, server, n);
   const next = nextOf(NEW, 400);
   server.state.over = next.over;
   reset(server);
