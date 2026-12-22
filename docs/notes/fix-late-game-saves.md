@@ -22,6 +22,17 @@ read back by the game's own load. `walk.mjs` opens every page and card on each, 
 8. **"1000M" crowns** in the top bar is "1B".
 9. **The arrow after "Weak to"** stood outside its box once many heroes of a class were owned.
 
+## Walked
+
+Every page and card on days 7 and 60 at 360x780, days 14 and 120 at 393x852, and the two finished saves at 360x780 (on 0.797.0); days 30
+and 365 and the finished saves at 393x852 (on 0.794.0); the pages changed since, again on 0.798.0 or 0.799.0 (the army page at 412x915
+too). No page fault, no "undefined", "NaN" or empty list in any. The dots still lit at the end each have something behind them: a reward to
+claim, a raven to send, a building to afford, a daily to play. Day 3 was not walked whole, nor any save on every page at 412x915; the
+defeat card was not reached on day 7 (the tool ran out of time).
+
+Seen on the way, and not a late save's alone: "Open all" at the camp is a plain gold square among painted buttons (`src/tomes.css`,
+`.csAll`); two long quest titles at 360 run a few pixels past their paper.
+
 ## When everything is owned
 
 | | What the player gets | Said plainly? |

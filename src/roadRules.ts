@@ -75,7 +75,10 @@ export function roadSub(m: Meta): string {
   if (!r.best) return `An endless road through every army's land. Every ${STRETCH}th stage is a waystone: it pays once, and you can start again from it.`;
   // (LONG-ROAD 3: the medals and titles won on the road, after the record)
   const marks = roadMarks(m);
-  const won = [...marks.titles.map((t) => `Title: ${t}`), ...marks.medals.map((t) => `Medal: ${t}`)];
+  // (FIX-LATE-GAME: of the numbered titles, one every tenth waystone for ever, only the newest: the list pushed the ways to start off the page)
+  const numbered = marks.titles.filter((t) => t.startsWith('Long Road: waystone'));
+  const titles = marks.titles.filter((t) => !numbered.includes(t) || t === numbered[numbered.length - 1]);
+  const won = [...titles.map((t) => `Title: ${t}`), ...marks.medals.map((t) => `Medal: ${t}`)];
   return `Best: stage ${r.best} · waystones claimed: ${r.paid}${won.length ? ` · ${won.join(' · ')}` : ''}`;
 }
 

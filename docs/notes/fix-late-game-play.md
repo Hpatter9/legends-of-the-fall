@@ -17,6 +17,8 @@ tools/fix-late-game/play-sim.mjs`) and in the built page (`play-page.mjs`). The 
 4. **"The run ends at stage 10"** for a road run stopped at stage 210: the card gave the wave of the stretch. It gives the road's stage.
 5. **One Boon left, pushed to the left edge.** The pick was three fixed columns; an offer of two or one now stands in the middle.
 6. **"Ogre Clans's last boss"** is "Ogre Clans' last boss".
+7. **Titles without end on the road page.** Every tenth waystone gives a numbered title and the page listed them all, pushing "Start from
+   the beginning" off a small phone. It names the newest one.
 
 ## The decoys, measured (the director asked)
 

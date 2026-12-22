@@ -193,6 +193,8 @@ test('far up the road the rules hold: the curve, the armies, the Boons run dry, 
   assert.equal(markLine({ kind: 'waystone', n: 501 }, 500, 5000), "Waystone 501 · stage 5010 · Ogre Clans' last boss · pays 25 ravens · 1,000,000,000 crowns");
   assert.equal(roadStarts(m, null)[0].title, 'Start from stage 5001');
   assert.match(roadSub(m), /^Best: stage 5000 · waystones claimed: 500 · /);
+  // (of the title every tenth waystone gives, the newest alone)
+  assert.deepEqual(roadSub(m).match(/Long Road: waystone \d+/g), ['Long Road: waystone 500']);
 });
 
 test('at the cap: a level-100 hero, a full hero\'s shards, the king, and a Mythic tier cleared before', () => {
