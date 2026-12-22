@@ -230,7 +230,7 @@ export class HeroLivePanel {
     const fxKey = v.effects.map((e) => `${e.key}${e.stacks ?? ''}${leftWords(e)}`).join() || 'none';
     const fx = v.effects.length
       ? v.effects
-          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}`)}">${effectIcon(e, 16)}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
+          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}${e.good ? '' : ', an ailment'}`)}">${effectIcon(e, 16)}${e.good ? '' : `<i class="fhlDown">${iconHtml('▼')}</i>`}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
           .join('')
       : v.deploy
         ? ''

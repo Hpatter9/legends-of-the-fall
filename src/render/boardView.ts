@@ -1563,6 +1563,11 @@ export class BoardView {
     g.poly([0, -TH / 2 + 2, TW / 2 - 3, 0, 0, TH / 2 - 2, -TW / 2 + 3, 0])
       .fill({ color: col, alpha })
       .stroke({ color: col, alpha: Math.min(1, alpha * 2.2), width: 1.5 });
+    // (FIX-EYES: "not here" is a cross on the tile too, not its red alone)
+    if (kind === 'bad') {
+      const x = TW * 0.17, y = TH * 0.17;
+      for (const [w, c] of [[5.5, 0x1a0606], [2.6, 0xffe2dc]] as const) g.moveTo(-x, -y).lineTo(x, y).moveTo(x, -y).lineTo(-x, y).stroke({ color: c, width: w, cap: 'round' });
+    }
   }
 
   /** A powder barrel has gone off: its sprite goes. */
