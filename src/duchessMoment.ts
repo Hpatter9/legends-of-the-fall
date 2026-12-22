@@ -6,6 +6,7 @@ import goatWalk from './art/duchess/goat.png';
 import { figureUrl } from './eidolonCall';
 import { openScreen } from './screens';
 import { play } from './render/sound';
+import { hideQuip } from './quipView';
 import { BOWS, STABLE_LIGHT } from './sim/duchessChain';
 
 const el = (tag: string, cls: string, text = ''): HTMLElement => {
@@ -40,6 +41,8 @@ function moment(id: string | null, words: string): Promise<void> {
       root.append(fig, goat);
     } else root.append(el('i', 'dbLight'));
     root.append(el('p', 'dbWords', words));
+    // (a bubble from the camp under it goes: this is hers alone)
+    hideQuip();
     const leave = openScreen('bow', () => undefined, { kind: 'moment' });
     document.body.append(root);
     if (id) play('steps');

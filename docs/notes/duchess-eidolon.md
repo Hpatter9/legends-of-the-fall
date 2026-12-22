@@ -133,3 +133,10 @@ All behind the same switch; with it off she hops, kicks her cabbage and wears he
 
 Stand-ins: `tools/duchess-eidolon/looks.py` draws looks 2 to 4 from the goat of today (`goat-look-2.png` to `-4.png`); the things hung on her are a few pixels each; the beast is her fight sheet at
 twice its size. The Shop's three costumes are her old sheets, whatever her look, until they are redrawn.
+
+## Played through
+
+`node tools/duchess-eidolon/deeds.mjs [seed]`: a bot plays the chain at the Old Road's level through real runs, settled as the page settles them, the save written and read after every wave, and each
+wave's count held to a second reading of the deed. Seeds 1 to 3: every deed counted as it was done, and she came in. The Ring took 1 run, the Letter 1, the Sword 1, the Crown 12 to 18 short
+ones, the Old Road 1 to 4 tries. **The Shoe asks the most: 5 to 9 runs.** The strongest five clear Elite with 8 to 10 lives left and fall on Legendary, so sending them alone never did it in 40 runs;
+the way to it is to go a hero or two short. The Old Road lost is counted (`ChainState.lost`), and told in other words after the first time.

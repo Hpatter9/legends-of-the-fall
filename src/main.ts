@@ -57,7 +57,7 @@ import { trialShardsLine } from './sim/mythicEcho';
 import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
 import { SEVENTH } from './sim/seventh';
-import { ROAD_LOST, ROAD_WORDS } from './sim/duchessChain';
+import { roadLost, ROAD_WORDS } from './sim/duchessChain';
 import { roadLine } from './duchessMoment';
 import type { ClimbBeat } from './sim/climb';
 import { settleStudy, studyWords } from './sim/books';
@@ -5074,7 +5074,7 @@ class Game {
     this.closeResult();
     endVictory();
     const qb = questBattleOfRun(this.run);
-    this.home.open(qb?.id === 'oldRoad' ? ROAD_LOST[1] : qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
+    this.home.open(qb?.id === 'oldRoad' ? roadLost(this.meta.quests?.chains?.duchess?.lost ?? 1).camp : qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
     this.home.openQuests(qb && chainOfBattle(qb.id) ? 'eidolons' : 'board', qb ? this.meta.quests?.active.find((a) => battleOfQuest(a.id)?.id === qb.id)?.id : undefined);
   }
 
@@ -6914,7 +6914,7 @@ class Game {
       else this.showJoke(b.phase === 'won');
       this.drawDailyResult(run);
       // (QUEST-BATTLES: a quest battle's last wave won goes on to its beat; one lost for good is tried again, free, or left)
-      if (qrun && run.over && !run.cleared) $('summary').textContent = questBattleOfRun(run)?.id === 'oldRoad' ? `${ROAD_LOST[0]} Losing costs nothing: she will go up again.` : `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
+      if (qrun && run.over && !run.cleared) $('summary').textContent = questBattleOfRun(run)?.id === 'oldRoad' ? `${roadLost(this.meta.quests?.chains?.duchess?.lost ?? 1).card} Losing costs nothing: she will go up again.` : `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
       $('qbLeave').hidden = !(qrun && run.over && !run.cleared);
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
       $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';

@@ -1,7 +1,7 @@
 // DUCHESS-EIDOLON: "What the Goat Carries" walked through in the built page (docs/notes/duchess-eidolon.md), a picture of every step: the light in the
 // stable, each thing found, a deed done, the evening, the Old Road (its lines, the grey dead, a loss, the top), the coming in, and a bow. It checks as it goes that
 // each step leads to the next, that no words are cut off or run out of the page, and that nothing faults.
-//   npm run web && OUT=<folder> node tools/duchess-eidolon/story.mjs [393x852]
+//   npm run web && OUT=<folder> node tools/duchess-eidolon/story.mjs [393x852]      ONLY=stable,found,road,top,bow   REDUCED=1
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from '../audit/lib.mjs';
@@ -24,7 +24,7 @@ const save = (bound, chains = {}, pieces = []) => ({
   stash: [], opened: ['castle', 'undead'], eidolons: { horn: 0, bound, chosen: bound.at(-1), confirmed: true }, quests: { chains: { ...Object.fromEntries(bound.map((c) => [c, done])), ...chains }, pieces },
 });
 async function open(m) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(process.env.DPR ?? 1), hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(process.env.DPR ?? 1), hasTouch: true, reducedMotion: process.env.REDUCED ? 'reduce' : 'no-preference' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fault('page error', e.message));
   page.on('response', (r) => r.status() === 404 && fault('404', r.url()));
@@ -182,6 +182,8 @@ await Promise.all([
     await go(page, 'chainBinding');
     await page.waitForSelector('.dbMoment', { timeout: 15000 }).catch(() => fault('no bow'));
     await shot(page, '41-bow', 3800);
+    // (nothing lies over her: a bubble from the camp under it did)
+    if (await page.evaluate(() => [...document.querySelectorAll('.goat.on')].some((e) => e.getClientRects().length))) fault('a bubble lies over the bow');
     await page.evaluate(() => document.querySelector('.dbMoment')?.click());
     await page.waitForSelector('.dbMoment.stable', { timeout: 15000 }).catch(() => fault('no light in the stable'));
     await shot(page, '42-light', 2500);

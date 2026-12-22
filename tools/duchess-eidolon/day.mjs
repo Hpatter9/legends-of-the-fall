@@ -1,6 +1,6 @@
 // DUCHESS-EIDOLON, day to day, in the built page (docs/notes/duchess-eidolon.md, stage 4): her looks at the camp with the line said of each, the tap, the walk to the hero worst hurt, the
 // vigil beside one who has fallen for good, and the great beast in the rare visit. Fails on a page error or a step that does not happen.
-//   npm run web && OUT=<folder> node tools/duchess-eidolon/day.mjs [393x852]      ONLY=camp,fight,castle,beast   REDUCED=1
+//   npm run web && OUT=<folder> node tools/duchess-eidolon/day.mjs [393x852]      ONLY=camp,fight,castle,fan,beast   REDUCED=1
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { serve } from '../audit/lib.mjs';
@@ -141,6 +141,24 @@ await Promise.all([
     await page.waitForTimeout(900);
     await shot(page, 'castle');
     await page.waitForFunction(() => window.__game.home.castle.map.goat.mode !== 'come', null, { timeout: 15000 }).catch(() => fault('the castle: she did not go back to her day'));
+    await ctx.close();
+  }),
+  step('fan', async () => {
+    // (the horn full: its fan of seven)
+    const { ctx, page } = await open([...SIX, 'duchess']);
+    await page.evaluate(() => (window.__game.meta.eidolons.horn = 1000));
+    await fight(page, 6);
+    await gotIt(page);
+    await page.waitForTimeout(700);
+    await page.evaluate(() => document.querySelector('.ehFight').click());
+    await page.waitForTimeout(900);
+    const cut = await page.evaluate(() => {
+      const n = [...document.querySelectorAll('.hfLayer.hfOpen .hfNode')].map((e) => ({ id: e.dataset.id, r: e.getBoundingClientRect() }));
+      const over = n.flatMap((a, i) => n.slice(i + 1).filter((b) => Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1).map((b) => `${a.id}/${b.id}`));
+      return { n: n.length, off: n.filter((a) => a.r.left < 0 || a.r.right > innerWidth || a.r.top < 0).map((a) => a.id), over };
+    });
+    if (cut.n !== 7 || cut.off.length || cut.over.length) fault('the fan', JSON.stringify(cut));
+    await snap(page, 'fan');
     await ctx.close();
   }),
   step('beast', async () => {

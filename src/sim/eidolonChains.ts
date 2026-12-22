@@ -161,6 +161,13 @@ export function chainWantsBattle(m: Meta, battle: string): boolean {
   return g?.kind === 'battle' && g.battle === battle;
 }
 
+/** DUCHESS-EIDOLON: a chain's last step lost for good, a replay of it too: counted, so what is told of it can change. */
+export function noteStepLost(m: Meta, battle: string): void {
+  const c = chains().find((x) => x.noGiver && lastStepOf(x)?.id === battle);
+  const st = c && chainState(m, c.id);
+  if (st) st.lost = (st.lost ?? 0) + 1;
+}
+
 /** The chain whose part (or trial) a battle is, if one is. */
 export const chainOfBattle = (battle: string): ChainDef | undefined =>
   chains().find((c) => c.parts.some((p) => p.goal.kind === 'battle' && p.goal.battle === battle) || lastStepOf(c)?.id === battle);

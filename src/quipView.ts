@@ -77,7 +77,7 @@ const KEEP_CLEAR = [
  *  a wave's card): a speaker under one of them is out of sight, and its line is let go rather than laid over the layer. The starter pick is
  *  where its own speakers stand, so it is not one. */
 // (the bubble stands over the standard menus' veil, z 95, so a speaker on the starter pick is heard; one under any other layer is not)
-const COVERS = '.omVeil:not(#starter), #hmSheet, #hmSub, #settings, #gacha, #party, #result';
+const COVERS = '.dbMoment, .omVeil:not(#starter), #hmSheet, #hmSub, #settings, #gacha, #party, #result';
 /** Whether the speaker at `at` is hidden under an open layer. */
 function covered(at: Anchor): boolean {
   if (at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) return false;

@@ -932,6 +932,8 @@ export interface ChainState {
   bound?: boolean;
   /** The heroes counted so far by a part that counts heroes (`ChainPart.roll`). */
   roll?: string[];
+  /** DUCHESS-EIDOLON: how many times its last step has been lost (the Old Road's words are others after the first). */
+  lost?: number;
 }
 
 /** The chains' state read from a save, safely: chains no longer in the game dropped, parts and counts kept in range, pieces only those
@@ -952,6 +954,8 @@ export function readChainState(raw: { chains?: unknown; pieces?: unknown }): { c
       const all = part >= c.parts.length;
       chains[id] = { part, progress: Math.max(0, Math.min(need, Math.floor(Number(r.progress) || 0))), ...(r.trialWon === true && all ? { trialWon: true } : {}), ...(r.bound && all ? { bound: true } : {}) };
       const roll = c.parts[part]?.roll && Array.isArray(r.roll) ? [...new Set(r.roll.filter((k): k is string => typeof k === 'string'))] : [];
+      const lost = Math.floor(Number(r.lost) || 0);
+      if (lost > 0 && all) chains[id].lost = lost;
       if (roll.length) Object.assign(chains[id], { roll, progress: Math.min(need, roll.length) });
     }
     if (Object.keys(chains).length) out.chains = chains;

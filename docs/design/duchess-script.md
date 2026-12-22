@@ -289,6 +289,10 @@ are not wicked. Nobody grieved for them, so nobody ever gave them to her, and th
 >
 > In the morning she was at the gate again.
 
+*Every loss after the first:*
+
+> They carried her home again. In the morning she was at the gate, waiting.
+
 **At the top** *(the story after. The heroes are on their knees with weariness. It is almost light. The dead have stopped a stone's throw down the road, and
 stand there.)*
 

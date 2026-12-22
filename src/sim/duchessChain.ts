@@ -191,6 +191,10 @@ export const ROAD_LOST: readonly string[] = [
   'Her knees went, a little below the top. They carried her home, all of them together. It was the first time that anyone had carried her.',
   'In the morning she was at the gate again.',
 ];
+/** And every time after the first. */
+export const ROAD_LOST_AGAIN = 'They carried her home again. In the morning she was at the gate, waiting.';
+/** What the loss card says of it, by how many times it has been lost, this one counted; and the line at the camp after, where the card has not said it. */
+export const roadLost = (times: number): { card: string; camp?: string } => (times > 1 ? { card: ROAD_LOST_AGAIN } : { card: ROAD_LOST[0], camp: ROAD_LOST[1] });
 /** The evening before, and the top: the trial's stories, told on the cards while the chains' films are off. */
 export const EVENING_BEFORE: readonly string[] = [
   'Nobody had called them. They came out of every door in the keep, and each of them was carrying something.',
