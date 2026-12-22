@@ -27,8 +27,9 @@ entry sheet (`#cxSheet`), `09c4e3ce` the Formation card (`#tacticSheet`), `25ea0
 fight's skill and ultimate sheet (`#skillSheet`), `eef68d2a` the road's event cards (`#events`). Each ran typecheck, build and its
 own tests (51, 68, 90, 131, 85 passing) and has before and after pictures at 393 and 360 in `docs/samples/fix-ui/menus/`; the
 helper's note is `docs/notes/fix-ui-menus.md`. They were made on the branch as it stood at `07c7959a`.
+The helper's full `npm test` on those five commits (before the merge) ended 3,911 pass, 0 fail.
 What is NOT done: the merge onto the safe head (it merged with no conflict) has only been typechecked. It has not been built,
-tested or pictured, and the helper's full `npm test` was cut off before it ended. I did not look at the helper's pictures myself.
+tested or pictured. I did not look at the helper's pictures myself.
 To finish: on `8afaa48a` run `npm run typecheck`, `npm run web`, the full `npm test` once (many shared stylesheets changed), then
 retake `walk-battle.mjs deploy fight events`, `walk-pages.mjs codex` and `walk-words.mjs formation liveA` at 360 and 393 and look
 at them, above all for the fixes made after `07c7959a` that touch the same screens (the deploy stats' fading foot, the codex's
