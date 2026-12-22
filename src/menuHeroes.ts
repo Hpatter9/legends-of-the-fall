@@ -2,7 +2,7 @@
 // skills. Reads the meta only.
 
 import { answersSure, tapAt } from './sureRules';
-import { glyphWord } from './paintedButton';
+import { glyphWord, medal } from './paintedButton';
 import { releaseIcon, RELEASE_ICON } from './ornateMenu';
 import { ALL_HEROES, UNITS } from './sim/units';
 import { keyOf, KITS, type Skill } from './sim/abilities';
@@ -452,7 +452,9 @@ function paintSheet(box: HTMLElement, meta: Meta, kind: string, close: () => voi
         list.replaceChildren();
         for (const p of all ? partners : partners.slice(0, 3)) {
           const row = el('div', `bondRow${p.rival ? ' rival' : ''}`);
-          row.append(iconEl('b', '', `${p.rival ? '⚔ ' : p.kindred ? '❦ ' : ''}${UNITS[p.kind]?.name ?? p.kind}`), el('small', '', p.rival ? `Rivals · ${p.points}/${SETTLE_WINS} wins together to settle it` : `${BOND_NAMES[p.lv] || 'Strangers'} · ${p.points}${p.next ? `/${p.next}` : ''} points${p.kindred ? '' : ' · comrades at most'}`));
+          const who = iconEl('b', '', `${p.rival ? '⚔ ' : ''}${UNITS[p.kind]?.name ?? p.kind}`);
+          if (p.kindred && !p.rival) who.prepend(medal('heart', 'bondHeart'), ' ');
+          row.append(who, el('small', '', p.rival ? `Rivals · ${p.points}/${SETTLE_WINS} wins together to settle it` : `${BOND_NAMES[p.lv] || 'Strangers'} · ${p.points}${p.next ? `/${p.next}` : ''} points${p.kindred ? '' : ' · comrades at most'}`));
           list.append(row);
         }
       };

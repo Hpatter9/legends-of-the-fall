@@ -7,6 +7,7 @@
 // nothing moves, every cut is a cross-fade, the words come whole. No pixel sprite is ever shown. The rules are `paintedRules.ts`; the
 // same clock as the pixel player (`sceneClock.ts`). It never touches a battle.
 
+import { moreMark } from '../paintedButton';
 import { castOf, namesOf, type Cast, type Players } from '../sim/sceneRules';
 import { fillLine, plainText, type Scene, type Shot, type Weather } from '../sim/sceneScripts';
 import { ALL_HEROES, UNITS } from '../sim/units';
@@ -244,7 +245,7 @@ export class PaintedRun {
   private readonly face = el('div', 'pcFace');
   private readonly who = el('div', 'pcName');
   private readonly text = el('div', 'pcText');
-  private readonly more = el('div', 'pcMore', '▾');
+  private readonly more = moreMark('pcMore');
   private readonly cast: Record<string, Cast>;
   private readonly names: Record<string, string>;
   private cursor: Cursor = start();
