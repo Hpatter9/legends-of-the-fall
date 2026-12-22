@@ -23,6 +23,26 @@ Before it 0.4 s of the horn; after it 1.5 s of the board: 6.4 s in all. **The sh
 The head that breathes is his leaping painting, its lower jaw on a hinge; the breath drawn is his own motion strip. The breath is drawn by his glass
 (`uBreath`, `uBlast`, `uMelt`, `uReach` in `gl.js`), so it is made of the same panes. The foes are plain shapes of no army.
 
+## For the other films: where the tricks live
+
+All in `tools/eidolon-shadow/`. A film is a part of its Eidolon's module: add `calla: { total, fadeIn: 0, fadeOut: 0, draw, words }` to `films` and render it as
+`<name>-calla` (`--still 0:4.4:20 --cols 10 --phone --sheet x.jpg` to look, `call.sh`'s `one` for the way to encode).
+
+- **A stream of molten panes**: `molten(q, k, s)` and `ember(k)` in Askel's glass (`gl.js`). The panes are the same `voro` as the window's, in the stream's own
+  coordinates: along it `pow(u, 0.8) - time`, across it divided by its width, so they stretch and run. `k` is the heat (1 white, 0.6 gold, 0.3 red), `s` streaks
+  of `fbm` ten times finer across than along. Change `ember`'s four colours for another element. `uBreath` is from where, which way, how far; `uBreathB` how wide at the
+  lip, how it opens, how strong.
+- **The whole screen in an element**: `uBlast`, the same round a point: `log(distance) - time` and the angle. Put its middle off to one side for a direction.
+- **Light going out from a point, and back into it**: `uReach` (from where, how far, what is left beyond).
+- **Panes that sag and run**: `uMelt`: the window's own coordinates pulled down by a noise of `x`, before the panes are found.
+- **A jaw on a hinge**: `JAWS` and `breather` in `askel.js`. The lower jaw's outline as `poly`, the corner of the mouth as `pivot`, and `cut` a little less than `poly`, so the
+  body keeps enough to hide the gap. A picture with its mouth painted open needs only 0.3 more.
+- **A foe**: `foe` (no army's; 150 high at scale 1). **A foe eaten away from one side**, lit on that side, its edges burning: `burnt(x, y, s, k, o)`.
+- **Paper stands in front of the glass**, so a stream drawn in the glass has the soldiers black against it with nothing more to do.
+- **Keep the world dark behind the great light.** The first cut was white all over: the haze, the shafts and the bloom add to the glass. Turn `uHeat`, `uAmb`, `uHaze` and
+  `uShaft` down as the light comes up, and keep the brightest colours saturated.
+- **A comment inside a shader must have no backtick in it**: the shader is a template string.
+
 ## How it is kept safe
 
 - The strike is let through at `STRIKE`, as on every call: the film never touches the fight, and is set to the call's clock, never the other way.
