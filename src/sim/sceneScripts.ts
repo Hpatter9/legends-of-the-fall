@@ -23,7 +23,7 @@ const PILOTS: Record<string, Scene> = {
   opening: {
     id: 'opening',
     title: 'The Road Begins',
-    blurb: 'The Last Keep stands alone. Three defenders, one desperate crown, and a strategic goat.',
+    blurb: 'The Last Keep stands alone. Three defenders and their ruler hold the road to its gate.',
     moment: { kind: 'starter' },
     music: 'opening',
     trio: OPENING_TRIO,
@@ -64,9 +64,9 @@ const PILOTS: Record<string, Scene> = {
           { who: 'back', enter: 180, from: 20 },
         ],
         lines: [
-          say('front', 'Good news: the view from the ridge is magnificent.', undefined),
-          say('back', 'Bad news: thirty thousand orcs are marching through the view.', undefined),
-          say('striker', 'Then we do not need to aim. Every strike finds flesh.', undefined),
+          say('front', 'You can see them from the ridge. The road is black with them, back to the hills.', undefined),
+          say('back', 'Thirty thousand, or near it. I counted the fires until I lost my place.', undefined),
+          say('striker', 'We do not have to stop thirty thousand. We have to hold one road.', undefined),
         ],
       },
       {
@@ -74,9 +74,9 @@ const PILOTS: Record<string, Scene> = {
         caption: 'The Crown',
         acts: [{ who: 'king', enter: 120, from: 20 }, { who: 'duchess', enter: 155, from: 55 }],
         lines: [
-          say('king', 'Hold this pass, soldiers! The entire realm rests upon your shoulders!', 'shout'),
+          say('king', 'Hold this pass! Everyone who is left in the world is behind you!', 'shout'),
           say('duchess', 'Baaaah.', undefined),
-          say('king', '...Her Grace Duchess reminds me that the realm is already gone. Just hold the road.', undefined),
+          say('king', '...She followed me out through the gate. I could not make her stay behind the wall.', undefined),
         ],
       },
       {
@@ -85,9 +85,9 @@ const PILOTS: Record<string, Scene> = {
         cam: wide(183, 220),
         ...shoot('wide', undefined, 'still'),
         lines: [
-          say('king', 'I will direct your positions from the rear. Standard tactical doctrine.', undefined),
-          say('front', 'You take the point, majesty. We will applaud from the ramparts.', undefined),
-          say('king', 'Rulers are not aerodynamically designed for frontline combat.', undefined),
+          say('king', 'I will command from the rear, where I can see all of you.', undefined),
+          say('front', 'Stay where we can see you, majesty. That will be enough.', undefined),
+          say('king', 'Then look back whenever you need to. I will be standing here.', undefined),
         ],
       },
       {
@@ -99,7 +99,7 @@ const PILOTS: Record<string, Scene> = {
         cue: 'boom',
         hold: 2,
       },
-      { cam: close('back'), ...shoot('close', 'back', 'snapZoom'), lines: [say('back', 'That one is roughly the size of a tavern.', undefined)] },
+      { cam: close('back'), ...shoot('close', 'back', 'snapZoom'), lines: [say('back', 'He is wearing the crowns of the other keeps on his belt.', undefined)] },
       {
         cam: wide(250, 215),
         // (the warlord has marched in to 322 so the three and he are all in the picture)
@@ -119,17 +119,17 @@ const EARNED: Readonly<Record<string, { look: Area; title: string; blurb: string
   astrax: { look: 'crystal', title: 'Astrax, the Last Star', blurb: 'The fallen sky offers its last living light.', why: 'Above the broken observatory, a star opens its wings.', says: 'Let the heavens remember.' },
   ilyra: { look: 'graveyard', title: 'Ilyra, the Unburied Saint', blurb: 'A saint finishes her funeral and begins another vow.', why: 'The last flower opens. Someone who should be buried comes home.', says: 'This time, everyone comes home.' },
   orrun: { look: 'forest', title: 'Orrun, the Worldroot', blurb: 'The forest beneath the world wakes to protect the keep.', why: 'The oldest roots part. Their guardian lowers his antlers in greeting.', says: 'Stand beside me.' },
-  nyxara: { look: 'temple', title: 'Nyxara, Queen of the Unwritten', blurb: 'A forgotten queen chooses the future she will defend.', why: 'The reflections agree at last. One figure steps through the glass.', says: 'I have seen your ending. We shall improve it.' },
-  werewolf: { look: 'forest', title: 'Werewolf Enlists', blurb: 'A formidable beast earned through conquest rather than recruitment.', why: 'Old Maud\'s fold is quiet again. Her lodger has come in from the dark at last.', says: 'Not half bad, for a couple of hairless bipeds in dented tin.' },
-  reaper: { look: 'dungeon', title: 'Reaper Enlists', blurb: 'A collector of debts earned through persistence in the field.', why: 'The thirteenth bell is quiet. The visitor at the chapel gate has closed the ledger.', says: 'Your host was overdue. I have merely come to tally the remains.' },
-  demonSwordsman: { look: 'volcano', title: 'Demon Swordsman Enlists', blurb: 'A cursed blade changes masters after a dispute over wages.', why: 'The Host\'s collectors went home empty-handed. The customer from Lantern Row has redeemed his blade.', says: 'I have left my old employers. The pension was atrocious.' },
-  samuraiCommander: { look: 'highlands', title: 'Samurai Commander Enlists', blurb: 'A decorated tactician decides to align his banner with a superior formation.', why: 'A hundred lanterns burned till dawn. The soldier under the banner is done holding.', says: 'A splendid drill. I claim the silk banner; you may keep the turf.' },
-  juggernaut: { look: 'dungeon', title: 'Juggernaut Enlists', blurb: 'A walking fortress decides to lend its bulk to the keep\'s defence.', why: 'The Foreman stopped counting. The walker from the Forge set down its door and came to the fire.', says: 'Forge quiet now. Stone marches. I carry the luggage.' },
-  dreadPirate: { look: 'snow', title: 'Dread Pirate Enlists', blurb: 'A captain fished out of the moat in chains signs on for a wage and a share.', why: 'The spring tide went out of the moat. The prisoner in chains stayed behind, laughing.', says: 'Twice drowned. Third time, I fancy, it will be somebody else.' },
-  tyrant: { look: 'dungeon', title: 'Tyrant Enlists', blurb: 'An imperial magistrate descends from his high dais to offer supervision.', why: 'The appeal was dismissed. The one on the second throne has stood up at last.', says: 'Court is adjourned. I shall sit with you now. Cease hovering, and bow.' },
-  timeWitch: { look: 'desert', title: 'Time Witch Enlists', blurb: 'A temporal sorceress arrives precisely when she intended, which is yesterday.', why: 'Every clock struck the hour at once. Yesterday\'s visitor is back, as she said.', says: 'Fret not regarding the future. I have already read the final chapter.' },
-  dragoon: { look: 'volcano', title: 'Queen Dragoon Enlists', blurb: 'An aerial monarch investigates a sudden plume of volcanic heat.', why: 'The net-men are off the crags. The rider by the scorched nest has come down.', says: 'Adequately toasty. Shall we find something larger to annoy?' },
-  sage: { look: 'forest', title: 'Great Sage Enlists', blurb: 'A senior scholar reviews the bestiary and points out several errors.', why: 'The fallen star is back in its gap. The star-counter has come down off the roof.', says: 'Fascinating. You have three beasts in completely the wrong genus.' },
+  nyxara: { look: 'temple', title: 'Nyxara, Queen of the Unwritten', blurb: 'A forgotten queen chooses the future she will defend.', why: 'The reflections agree at last. One figure steps through the glass.', says: 'I have seen how this ends. I have come to change it.' },
+  werewolf: { look: 'forest', title: 'The Lodger at the Fold', blurb: 'He kept the wolves from the lambs, and now he will keep them from the keep.', why: 'Old Maud\'s fold is quiet again. Her lodger has come in from the dark at last.', says: 'I was afraid of what I would do among people. I would like to stand with you.' },
+  reaper: { look: 'dungeon', title: 'The Last Name in the Ledger', blurb: 'He has written down every name but his own.', why: 'The thirteenth bell is quiet. The visitor at the chapel gate has closed the ledger.', says: 'I came to see that your dead were counted. Let me help you keep the living.' },
+  demonSwordsman: { look: 'volcano', title: 'The Blade Redeemed', blurb: 'A man who once served the Infernal Host turns his sword the other way.', why: 'The Host\'s collectors went home empty-handed. The man from Lantern Row has his blade back.', says: 'I served them for a year. I mean to spend the rest of my life against them.' },
+  samuraiCommander: { look: 'highlands', title: 'The Banner Moves', blurb: 'He has held a road alone for years. Now he has a gate to hold, and company.', why: 'A hundred lanterns burned till dawn. The soldier under the banner is done holding.', says: 'I have stood alone long enough. Show me your line, and I will stand in it.' },
+  juggernaut: { look: 'dungeon', title: 'The Walker Comes In', blurb: 'Built in the Forge to break walls, he has come to stand in front of one.', why: 'The Foreman stopped counting. The walker from the Forge set down its door and came to the fire.', says: 'I was made to break this wall. I will stand in front of it.' },
+  dreadPirate: { look: 'snow', title: 'The Prisoner Stays', blurb: 'Twice drowned and once chained, he asks to stand with the people who held the grate for him.', why: 'The spring tide went out of the moat. The prisoner in chains stayed behind.', says: 'Two crews I have lost to that water. You stood by me. You will not be the third.' },
+  tyrant: { look: 'dungeon', title: 'The Judge Stands Up', blurb: 'He has sat in judgement for forty years. Tonight he leaves the bench.', why: 'The appeal was dismissed. The one on the second throne has stood up at last.', says: 'I have heard enough. The sentence is just, and I will carry it out with you.' },
+  timeWitch: { look: 'desert', title: 'The Hour Is Found', blurb: 'She has fought this war before, and lost it. This time she has you.', why: 'Every clock struck the hour at once. Yesterday\'s visitor is back, as she said.', says: 'I have come to this door many times. It is the first time that anyone has opened it.' },
+  dragoon: { look: 'volcano', title: 'The Rider Comes Down', blurb: 'The queen on the crags has a nest to defend, and now a keep.', why: 'The net-men are off the crags. The rider by the scorched nest has come down.', says: 'You came into the fire for us. I will not forget it, and neither will she.' },
+  sage: { look: 'forest', title: 'The Gap in the Sky', blurb: 'He came to find one lost star. He stays to watch over a keep.', why: 'The fallen star is back in its gap. The star-counter has put away his chart.', says: 'I came here to count stars. I find that I have begun to count your people, too.' },
 };
 
 /** The reveal of a hero earned in play: a silhouette comes on in the dark, then the hero steps into the light (one flash, once). A few seconds. */
