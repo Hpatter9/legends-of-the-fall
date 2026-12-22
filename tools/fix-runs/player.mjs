@@ -165,6 +165,7 @@ export async function play(p, opts = {}) {
     const s = await read(p, opts);
     for (const e of await p.page.evaluate(() => window.__wd.errors.splice(0))) note('error', e, { at: `${s.mode} stage ${s.stage} ${s.kind}` });
     for (const e of p.errors.splice(0)) note('error', e, { at: `${s.mode} stage ${s.stage} ${s.kind}` });
+    for (const w of await p.page.evaluate(() => window.__wd.swallowed.splice(0))) if (!(diary.swallowed ??= []).includes(w)) diary.swallowed.push(w);
     if (s.veilIds.length > 1) {
       const key = s.veilIds.join(' + ');
       if (!diary.stacks?.includes(key)) { (diary.stacks ??= []).push(key); note('stack', key, { at: `${s.mode} stage ${s.stage}` }); await shot(`stack-${diary.stacks.length}`); }
@@ -190,6 +191,19 @@ export async function play(p, opts = {}) {
       note('stuck', `${s.kind} ${s.id ?? ''} ${s.title ?? ''} ${s.banner ?? ''} ${s.status ?? ''}`, { at: `${s.mode} stage ${s.stage}`, detail: JSON.stringify(s) });
       await shot(`stuck-${diary.problems.length}`);
       return { diary, state: s, why: 'stuck' };
+    }
+    // (BACK-ONLY: everything that is up is answered with the phone's Back (Escape), never its own button; the War Council is marched, a
+    //  pick that must be made is made, and a screen Back cannot leave shows as stuck)
+    if (opts.backOnly && ['film', 'card', 'layer', 'event', 'recap', 'bossCard', 'over', 'result'].includes(s.kind) && s.id !== 'council' && !(s.kind === 'result' && s.passing) && same < 30) {
+      const key = `back:${s.kind}:${s.id ?? ''}:${s.title ?? ''}`;
+      if (!diary.cards.includes(key)) diary.cards.push(key);
+      if (s.kind === 'result' && key !== lastWave) { lastWave = key + s.banner; diary.waves.push({ banner: s.banner, summary: s.summary, notes: s.notes, next: s.next }); }
+      if (s.kind === 'recap') diary.recap = s.words;
+      if (s.kind === 'film') await p.page.waitForTimeout(1200);
+      await p.page.keyboard.press('Escape');
+      await p.page.waitForTimeout(160);
+      await run(p, 450);
+      continue;
     }
     if (s.kind === 'film') {
       diary.films = (diary.films ?? 0) + 1;
