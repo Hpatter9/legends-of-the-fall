@@ -39,7 +39,7 @@ for (const [width, height] of opt('--sizes', '393x852').split(',').map((s) => s.
   const shot = (n) => (SHOTS ? p.page.screenshot({ path: `${SHOTS}/${n}-${width}.png` }) : null);
   // (one hero hired after the others are out)
   await start(p, 2, true, 2);
-  const seen = () => p.page.evaluate(() => { const g = window.__game; const l = document.getElementById('benchLine'); return { phase: g.b.phase, line: l.hidden ? '' : l.textContent, king: g.kingField.root.alpha, look: document.querySelectorAll('#bench .card.look').length }; });
+  const seen = () => p.page.evaluate(() => { const g = window.__game; const l = document.getElementById('benchLine'); return { phase: g.b.phase, line: l.hidden ? '' : l.textContent, king: g.kingField.root.alpha, look: document.querySelectorAll('#bench .card.look').length, over: [...document.querySelectorAll('.omVeil')].map((v) => v.id).join() || (document.elementFromPoint(180, innerHeight - 100)?.closest('[id]')?.id ?? '') }; });
   let s = await seen();
   need(s.line === '', `nobody waits: "${s.line}"`);
   await p.page.evaluate(() => { const g = window.__game; g.run.roster.push({ id: 300, kind: g.meta.party[3], grade: 1, paid: 30 }); g.refresh(); window.__run(1500); });
@@ -89,11 +89,12 @@ for (const [width, height] of opt('--sizes', '393x852').split(',').map((s) => s.
     for (let t = 0; g.b === was && t < 20000; t += 33) window.__run(33);
     window.__run(600);
   });
-  const toasts = async (ms) => { let n = 0; for (let t = 0; t < ms; t += 100) { await p.page.waitForTimeout(100); n = Math.max(n, await p.page.evaluate(() => document.querySelectorAll('.toast.show').length)); } return n; };
+  const toasts = async (ms) => { let n = 0; for (let t = 0; t < ms; t += 100) { await p.page.waitForTimeout(100); const l = await p.page.evaluate(() => [...document.querySelectorAll('.toast.show')].map((e) => `${e.textContent} [${document.body.dataset.phase}, home ${!document.getElementById('home').hidden}]`)); if (l.length) (n++, said.push(`${t}: ${l}`)); } return n; };
+  const said = [];
   // (the page's own timers have stood still through the stepped clock: a moment for the lane's watch; one already fading is on its way out)
   await p.page.waitForTimeout(400);
   const inDeploy = await toasts(2500);
-  need(inDeploy === 0, 'a toast over the deploy');
+  need(inDeploy === 0, `a toast over the deploy ${JSON.stringify(said)}`);
   await tap(p, '#fight');
   const inFight = await toasts(2500);
   need(inFight > 0, 'the toasts never came in the fight');

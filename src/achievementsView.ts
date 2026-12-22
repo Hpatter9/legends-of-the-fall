@@ -113,7 +113,11 @@ export function noteNotice(line: string): void {
 function toast(line: string): void {
   noteNotice(line);
   waiting.push(line);
-  if (!showing) next();
+  if (showing) return;
+  // (FIX-RUNS: once the page's own turn is done: a wave's achievements are told as its card goes up, and the first flashed for a tenth of a second
+  // before the card was there to hold it back)
+  showing = true;
+  setTimeout(next, 0);
 }
 
 /** SWEEP-1110 (the director's call): a toast never covers an open card or sheet. While one is open (an ornate card, the hero sheet, a
