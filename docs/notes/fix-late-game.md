@@ -86,7 +86,9 @@ a week" turned on **Thursdays** (their weeks were counted in sevens from 1 Janua
 too, by the phone's own day as the caravan does (`weekOf`, `MONDAY_WEEKS_FROM` in `src/sim/council.ts`). The respec keeps Mountain time.
 The changeover cuts no week short and pays nobody twice: the week that began on Thursday 31 December runs on to Sunday 10 January,
 eleven days, once. Claimed from 31 December on, the next comes on Monday the 11th; not claimed, it is still there on the 4th. Weeks
-before 31 December are as they were. Tested with a save that has claimed and one that has not, for the plea and for the chests.
+before 31 December are as they were. Tested with a save that has claimed and one that has not, for the plea and for the chests. The chests were also walked in the
+page on 4, 5 and 11 January at 393x852, 360x780 and 412x915 (`calendar.mjs changeover`; `docs/samples/fix-late-game/changeover.txt`).
+The plea cannot be met by a player today: the Nemesis War, which sells it, is switched off (`NEMESIS`).
 
 ### The starter pack's 72 hours
 
@@ -106,4 +108,4 @@ hours from that moment; a player who keeps setting the clock back can keep it op
 
 ## Parts 2 to 4
 
-Still to come in this note: the late saves, the walk of every page on them, and the late runs.
+The late saves and the walk of every page on them: `fix-late-game-saves.md`. The late game played: `fix-late-game-play.md`.

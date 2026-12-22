@@ -166,6 +166,9 @@ export function roadTap(p: readonly [number, number], s: number, legs: number): 
   return best;
 }
 
+/** FIX-LATE-GAME: an army's name as the owner of its boss: "Ogre Clans' last boss", not "Ogre Clans's". */
+export const armysOwn = (name: string): string => (name.endsWith('s') ? `${name}'` : `${name}'s`);
+
 /** The line under the map for a mark tapped (or the map's own line with nothing picked). */
 export function markLine(hit: RoadHit | null, paid: number, best: number): string {
   if (!hit) return paid > 0 ? 'Tap a lit waystone to start from it.' : 'Reach a waystone to light it: you can start from it ever after.';
@@ -174,9 +177,9 @@ export function markLine(hit: RoadHit | null, paid: number, best: number): strin
     const state = stoneState(hit.n, paid);
     // (FIX-WORDS: no gold named: a waystone with its snapshot starts the run as it stood there, and the choice below says which, `roadStarts`)
     if (state === 'lit') return `Waystone ${hit.n} · lit · start from stage ${st + 1}`;
-    return `Waystone ${hit.n} · stage ${st} · ${legArmy(hit.n).name}'s last boss · pays ${rewardWords(waystoneReward(hit.n))}`;
+    return `Waystone ${hit.n} · stage ${st} · ${armysOwn(legArmy(hit.n).name)} last boss · pays ${rewardWords(waystoneReward(hit.n))}`;
   }
-  if (hit.kind === 'boss') return `Stage ${hit.stage} · ${legArmy(legOf(hit.stage)).name}'s mid-boss${best >= hit.stage ? ' · beaten' : ''}`;
+  if (hit.kind === 'boss') return `Stage ${hit.stage} · ${armysOwn(legArmy(legOf(hit.stage)).name)} mid-boss${best >= hit.stage ? ' · beaten' : ''}`;
   const lap = lapOf(hit.leg);
   return `Stages ${(hit.leg - 1) * STRETCH + 1} to ${hit.leg * STRETCH} · ${legArmy(hit.leg).name}${lap > 1 ? ` · lap ${lap}: more of them, and quicker` : ''}`;
 }

@@ -1139,3 +1139,15 @@ export function readTalents(raw: unknown, m: Meta): Record<string, KindTalents> 
 export const FULL_TREE_POINTS = 4 * TIER_COST[1] + TIER_COST[2] + TIER_COST[3];
 /** The points the four deep rows take: one node of each. */
 export const DEEP_TREE_POINTS = TIER_COST[4] + TIER_COST[5] + TIER_COST[6] + TIER_COST[7];
+
+/** FIX-LATE-GAME: whether a kind's tree is full: every row has its talent, so no point has anything left to buy. */
+export const treeFull = (m: Meta, kind: string): boolean => pointsSpent(m, kind) >= FULL_TREE_POINTS + DEEP_TREE_POINTS;
+/** FIX-LATE-GAME: the points a kind can still spend: its free points, or none once its tree is full (a hero at the top level earns a few
+ *  more points than the tree takes, and they are not "to spend"). */
+export const pointsToSpend = (m: Meta, kind: string): number => (treeFull(m, kind) ? 0 : pointsFree(m, kind));
+/** The talents panel's line: the points to spend, the talents learned and the points used; a full tree says so in place of spare points. */
+export function talentSummary(m: Meta, kind: string): string {
+  const free = pointsToSpend(m, kind);
+  const head = treeFull(m, kind) ? 'Every row taken' : `${free} point${free === 1 ? '' : 's'} to spend`;
+  return `${head} · ${picksOf(m, kind).filter((id) => nodeOf(kind, id)).length} learned · ${pointsSpent(m, kind)} of ${FULL_TREE_POINTS + DEEP_TREE_POINTS} points used`;
+}

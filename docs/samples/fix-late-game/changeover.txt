@@ -1,0 +1,102 @@
+
+changeover
+  360x780 had them on 2 January, Monday 4 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:09 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Frontier heroes on th"}
+  ok   360x780 had them on 2 January, Monday 4 January: the daily is won and its chest paid
+  ok   360x780 had them on 2 January, Monday 4 January: no Warband chest (0)
+  ok   360x780 had them on 2 January, Monday 4 January: nothing broken on the page
+  360x780 had them on 2 January, Tuesday 5 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:07 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Machines on the field"}
+  ok   360x780 had them on 2 January, Tuesday 5 January: the daily is won and its chest paid
+  ok   360x780 had them on 2 January, Tuesday 5 January: no Warband chest (0)
+  ok   360x780 had them on 2 January, Tuesday 5 January: nothing broken on the page
+  360x780 had them on 2 January, Monday 11 January: {"won":"won","cleared":true,"chests":["daily","undead","wildwood","ogres","yokai"],"result":"Daily cleared! +125 · +26 · 0:10 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Undead on the field D"}
+  ok   360x780 had them on 2 January, Monday 11 January: the daily is won and its chest paid
+  ok   360x780 had them on 2 January, Monday 11 January: the Warbands' chests come (4)
+  ok   360x780 had them on 2 January, Monday 11 January: nothing broken on the page
+  ok   no fault on the page in any walk
+
+Every check held
+
+changeover
+  360x780 had none, Monday 4 January: {"won":"won","cleared":true,"chests":["daily","orcs","beasts","labyrinth","infernal","golems"],"result":"Daily cleared! +120 · +26 · 0:09 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Frontier heroes on th"}
+  ok   360x780 had none, Monday 4 January: the daily is won and its chest paid
+  ok   360x780 had none, Monday 4 January: the Warbands' chests come (5)
+  ok   360x780 had none, Monday 4 January: nothing broken on the page
+  360x780 had none, Tuesday 5 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:07 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Machines on the field"}
+  ok   360x780 had none, Tuesday 5 January: the daily is won and its chest paid
+  ok   360x780 had none, Tuesday 5 January: no Warband chest (0)
+  ok   360x780 had none, Tuesday 5 January: nothing broken on the page
+  360x780 had none, Monday 11 January: {"won":"won","cleared":true,"chests":["daily","undead","wildwood","ogres","yokai"],"result":"Daily cleared! +125 · +26 · 0:10 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Undead on the field D"}
+  ok   360x780 had none, Monday 11 January: the daily is won and its chest paid
+  ok   360x780 had none, Monday 11 January: the Warbands' chests come (4)
+  ok   360x780 had none, Monday 11 January: nothing broken on the page
+  ok   no fault on the page in any walk
+
+Every check held
+
+changeover
+  393x852 had them on 2 January, Monday 4 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:09 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Frontier heroes on th"}
+  ok   393x852 had them on 2 January, Monday 4 January: the daily is won and its chest paid
+  ok   393x852 had them on 2 January, Monday 4 January: no Warband chest (0)
+  ok   393x852 had them on 2 January, Monday 4 January: nothing broken on the page
+  393x852 had them on 2 January, Tuesday 5 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:07 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Machines on the field"}
+  ok   393x852 had them on 2 January, Tuesday 5 January: the daily is won and its chest paid
+  ok   393x852 had them on 2 January, Tuesday 5 January: no Warband chest (0)
+  ok   393x852 had them on 2 January, Tuesday 5 January: nothing broken on the page
+  393x852 had them on 2 January, Monday 11 January: {"won":"won","cleared":true,"chests":["daily","undead","wildwood","ogres","yokai"],"result":"Daily cleared! +125 · +26 · 0:10 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Undead on the field D"}
+  ok   393x852 had them on 2 January, Monday 11 January: the daily is won and its chest paid
+  ok   393x852 had them on 2 January, Monday 11 January: the Warbands' chests come (4)
+  ok   393x852 had them on 2 January, Monday 11 January: nothing broken on the page
+  ok   no fault on the page in any walk
+
+Every check held
+
+changeover
+  393x852 had none, Monday 4 January: {"won":"won","cleared":true,"chests":["daily","orcs","beasts","labyrinth","infernal","golems"],"result":"Daily cleared! +120 · +26 · 0:09 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Frontier heroes on th"}
+  ok   393x852 had none, Monday 4 January: the daily is won and its chest paid
+  ok   393x852 had none, Monday 4 January: the Warbands' chests come (5)
+  ok   393x852 had none, Monday 4 January: nothing broken on the page
+  393x852 had none, Tuesday 5 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:07 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Machines on the field"}
+  ok   393x852 had none, Tuesday 5 January: the daily is won and its chest paid
+  ok   393x852 had none, Tuesday 5 January: no Warband chest (0)
+  ok   393x852 had none, Tuesday 5 January: nothing broken on the page
+  393x852 had none, Monday 11 January: {"won":"won","cleared":true,"chests":["daily","undead","wildwood","ogres","yokai"],"result":"Daily cleared! +120 · +26 · 0:10 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Undead on the field D"}
+  ok   393x852 had none, Monday 11 January: the daily is won and its chest paid
+  ok   393x852 had none, Monday 11 January: the Warbands' chests come (4)
+  ok   393x852 had none, Monday 11 January: nothing broken on the page
+  ok   no fault on the page in any walk
+
+Every check held
+
+changeover
+  412x915 had them on 2 January, Monday 4 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:09 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Frontier heroes on th"}
+  ok   412x915 had them on 2 January, Monday 4 January: the daily is won and its chest paid
+  ok   412x915 had them on 2 January, Monday 4 January: no Warband chest (0)
+  ok   412x915 had them on 2 January, Monday 4 January: nothing broken on the page
+  412x915 had them on 2 January, Tuesday 5 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:07 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Machines on the field"}
+  ok   412x915 had them on 2 January, Tuesday 5 January: the daily is won and its chest paid
+  ok   412x915 had them on 2 January, Tuesday 5 January: no Warband chest (0)
+  ok   412x915 had them on 2 January, Tuesday 5 January: nothing broken on the page
+  412x915 had them on 2 January, Monday 11 January: {"won":"won","cleared":true,"chests":["daily","undead","wildwood","ogres","yokai"],"result":"Daily cleared! +120 · +26 · 0:10 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Undead on the field D"}
+  ok   412x915 had them on 2 January, Monday 11 January: the daily is won and its chest paid
+  ok   412x915 had them on 2 January, Monday 11 January: the Warbands' chests come (4)
+  ok   412x915 had them on 2 January, Monday 11 January: nothing broken on the page
+  ok   no fault on the page in any walk
+
+Every check held
+
+changeover
+  412x915 had none, Monday 4 January: {"won":"won","cleared":true,"chests":["daily","orcs","beasts","labyrinth","infernal","golems"],"result":"Daily cleared! +120 · +26 · 0:09 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Frontier heroes on th"}
+  ok   412x915 had none, Monday 4 January: the daily is won and its chest paid
+  ok   412x915 had none, Monday 4 January: the Warbands' chests come (5)
+  ok   412x915 had none, Monday 4 January: nothing broken on the page
+  412x915 had none, Tuesday 5 January: {"won":"won","cleared":true,"chests":["daily"],"result":"Daily cleared! +120 · +26 · 0:07 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Machines on the field"}
+  ok   412x915 had none, Tuesday 5 January: the daily is won and its chest paid
+  ok   412x915 had none, Tuesday 5 January: no Warband chest (0)
+  ok   412x915 had none, Tuesday 5 January: nothing broken on the page
+  412x915 had none, Monday 11 January: {"won":"won","cleared":true,"chests":["daily","undead","wildwood","ogres","yokai"],"result":"Daily cleared! +125 · +26 · 0:10 Daily chest in your stash · The whole party never fell · Cleared in 2:20 of battle · Beat the boss with 3 Undead on the field D"}
+  ok   412x915 had none, Monday 11 January: the daily is won and its chest paid
+  ok   412x915 had none, Monday 11 January: the Warbands' chests come (4)
+  ok   412x915 had none, Monday 11 January: nothing broken on the page
+  ok   no fault on the page in any walk
+
+Every check held

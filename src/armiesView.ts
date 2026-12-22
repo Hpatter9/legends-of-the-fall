@@ -297,6 +297,12 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const left = farm ? ticketsLeft(m, todayKey()) : 0;
     const count = Math.min(autoPick.count, Math.max(...AUTO_COUNTS.filter((n) => n <= left), 0));
     if (auto) go.textContent = count ? `Auto-fight ×${count}` : 'No auto runs left';
+    // (FIX-LATE-GAME: beside Auto the tier stands under the words: "Prepare Battle · Legendary" on one line lost its end at 360 and 393)
+    else if (farm && open && !running) {
+      const words = el('span', 'asFightTwo', 'Prepare Battle ');
+      words.append(el('small', '', t.name));
+      go.replaceChildren(words);
+    }
     const runs = auto ? count : undefined;
     if (!open || (auto && !count)) go.disabled = true;
     else if (running && auto) twoTap(go, 'Lose the run in progress?', () => hooks.onFight(a.id, tier, runs));
