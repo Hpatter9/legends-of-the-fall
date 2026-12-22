@@ -32,7 +32,7 @@ test('the start does not wait on cutouts or strips a fight has not asked for', (
 
 test('a player with no save reads the title while the pictures load', () => {
   const main = read('src/main.ts');
-  assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\) : null;\n\s*await Promise\.all\(\[loadSheets\(\), loadBoardArt\(\), loadFx\(\), fontsIn\]\);\n\s*if \(title\) await title;/);
+  assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\) : null;\n\s*[\s\S]{0,400}?await Promise\.all\(\[loadRuler\([^\n]*, loadBoardArt\(\), loadFx\(\), fontsIn\]\);\n\s*if \(title\) await title;/);
   assert.match(main, /if \(!title\) await titleBeat\(\);/);
 });
 
@@ -64,4 +64,24 @@ test('nothing unseen under the home screen runs a loop or an animation', () => {
 test('the Hall\'s portraits and a tip\'s bubble cost a tap and a frame nothing they need not', () => {
   assert.match(read('src/hallView.ts'), /portrait\(sheet, 40\)\.toBlob\(/);
   assert.match(read('src/tips.ts'), /if \(key === this\.placed\) return;/);
+});
+
+test('no board is built before every sheet its run can draw is in', () => {
+  const main = read('src/main.ts');
+  const gate = main.slice(main.indexOf('  private newBattle(): void {'), main.indexOf('  private buildBattle(): void {'));
+  assert.match(gate, /if \(!this\.booted \|\| sheetsIn\(this\.runSheets\(run\)\)\)/);
+  assert.match(gate, /'Readying the battlefield…'/);
+  // (the board is built by the gate and by the start alone, and the start waits for its set first)
+  assert.equal(main.match(/this\.buildBattle\(\)/g)?.length, 4);
+  assert.match(main, /await this\.ready\(this\.firstSheets\(\), 'Preparing the keep…'\);\n\s*try \{\n\s*this\.buildBattle\(\);/);
+  // (a set that will not come asks, never an endless wait)
+  assert.match(main, /label: 'Try again'/);
+  // (a hero who joined since is waited for as the fight begins)
+  assert.match(main, /private begin\(\): void \{[\s\S]{0,400}if \(!sheetsIn\(this\.runSheets\(\)\)\)/);
+});
+
+test('the offline worker is handed every file fetched before it took charge', () => {
+  const main = read('src/main.ts');
+  assert.match(main, /performance\.setResourceTimingBufferSize\?\.\(5000\);/, 'the browser lists only 250 unless told');
+  assert.match(main, /if \(navigator\.serviceWorker\.controller\) register\(\);/, 'a visit with its worker registers at once');
 });

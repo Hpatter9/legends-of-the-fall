@@ -63,7 +63,18 @@ function loadArt(): Promise<Art> {
   if (artLoading) return artLoading;
   artLoading = (async () => {
     const got: Art = {};
-    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadImage(url))));
+    // (FIX-SPEED 2: a painting that fails, the line dropped, is asked for again with a growing wait, so the camp fills in once it is back;
+    //  one failure used to leave the camp unpainted until it was next opened)
+    const get = async (url: string): Promise<HTMLImageElement> => {
+      for (let wait = 1000; ; wait = Math.min(30000, wait * 2)) {
+        try {
+          return await loadImage(url);
+        } catch {
+          await new Promise((ok) => setTimeout(ok, wait));
+        }
+      }
+    };
+    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await get(url))));
     return (art = got);
   })().catch((error: unknown) => {
     artLoading = null;

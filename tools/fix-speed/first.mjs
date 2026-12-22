@@ -4,30 +4,41 @@
 //   a new save:  the title's Begin, then (each tap made the moment it can be: a player takes longer) the king's pick, the heroes' pick and
 //                the first deploy;
 //   a late save: the Overlook (the loading card gone), then the first deploy of a run begun at once.
-// and the files still arriving after the last step.
+// and the files still arriving after the last step. `--sw`: with the offline worker let in, as on a real first visit (it fetches every
+// file of the game as it installs, on the same line).
 //
-//   npm run web && node tools/fix-speed/first.mjs [--cpu 4] [--mbps 20] [--only new|late] [--json out.json]     ROOT=<another build>
+//   npm run web && node tools/fix-speed/first.mjs [--cpu 4] [--mbps 20] [--only new|late] [--sw] [--dirs] [--json out.json]     ROOT=<another build>
 import { writeFileSync } from 'node:fs';
-import { serve, launch, phone, opt, MB } from './lib.mjs';
+import { serve, launch, phone, opt, args, MB } from './lib.mjs';
 const CPU = Number(opt('--cpu', 4));
 const MBPS = Number(opt('--mbps', 0));
 const ONLY = opt('--only', '');
-const srv = serve();
+// (with the worker let in, the line is held at the server, so the worker's fetches share it; else by the browser)
+const SW = args.includes('--sw');
+const srv = serve({ mbps: SW ? MBPS : 0 });
 const browser = await launch();
 const out = { cpu: CPU, mbps: MBPS || 'unlimited' };
 for (const kind of ['new', 'late']) {
   if (ONLY && ONLY !== kind) continue;
   srv.sent.length = 0;
-  const { context, page, cdp, errors } = await phone(browser, { withSave: kind === 'late' });
+  const { context, page, cdp, errors } = await phone(browser, { withSave: kind === 'late', worker: SW });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   // (the bytes that have reached the page, by the browser's own count: on a held line the server has sent long before they arrive)
   let got = 0;
   await cdp.send('Network.enable');
-  cdp.on('Network.loadingFinished', (e) => (got += e.encodedDataLength));
-  if (MBPS) await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: (MBPS * 1e6) / 8, uploadThroughput: (MBPS * 1e6) / 16 });
+  // (`--dirs`: what had arrived by the last step, by folder)
+  const urls = new Map(), by = new Map();
+  cdp.on('Network.requestWillBeSent', (e) => urls.set(e.requestId, e.request.url));
+  cdp.on('Network.loadingFinished', (e) => {
+    got += e.encodedDataLength;
+    const path = new URL(urls.get(e.requestId) ?? 'http://x/').pathname.slice(1).replace(/-[A-Z0-9]{8}(\.\w+)$/, '$1');
+    const dir = path.split('/').slice(0, path.split('/').length > 2 ? 2 : 1).join('/') || 'index.html';
+    by.set(dir, (by.get(dir) ?? 0) + e.encodedDataLength);
+  });
+  if (MBPS && !SW) await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: (MBPS * 1e6) / 8, uploadThroughput: (MBPS * 1e6) / 16 });
   const t0 = Date.now();
   const steps = [];
-  const mark = (name) => steps.push({ step: name, s: +((Date.now() - t0) / 1000).toFixed(1), MB: MB(got) });
+  const mark = (name) => steps.push({ step: name, s: +((Date.now() - t0) / 1000).toFixed(1), MB: MB(SW ? srv.sent.reduce((n, f) => n + f.bytes, 0) : got) });
   await page.goto(`http://localhost:${srv.port()}/`, { waitUntil: 'commit', timeout: 600000 });
   const until = (f, arg) => page.waitForFunction(f, arg, { timeout: 600000, polling: 100 });
   const veil = (id) => until((id) => !!document.querySelector(`#${id}.omVeil, .omVeil#${id}`), id);
@@ -63,6 +74,7 @@ for (const kind of ['new', 'late']) {
     mark('a run\'s first deploy');
   }
   const at = got;
+  if (args.includes('--dirs')) console.log(kind, 'by folder at the last step:', [...by].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${k} ${MB(v)}`).join(', '));
   await page.waitForTimeout(8000);
   out[kind] = { steps, 'MB still arriving in the 8 s after': MB(got - at), files: srv.sent.length, errors: errors.length };
   console.log(kind, JSON.stringify(out[kind]));
