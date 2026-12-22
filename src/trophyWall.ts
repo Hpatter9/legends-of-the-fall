@@ -158,8 +158,8 @@ export const BOSS_TROPHIES: readonly BossTrophy[] = [
     title: 'Leader of the Pack',
     badgeIcon: '🐺🌕',
     accentColor: '#64748b',
-    blurb: 'He was a man until the moon rose. He begged us to be quick, and we were.',
-    after: 'They buried him as a man, under his own name. The pack howled from the ridge until morning.',
+    blurb: 'It went for the wounded first. We stood in a ring with the wounded behind us, and it came to us instead.',
+    after: 'The pack howled from the ridge until morning. No one on the wall tried to silence them.',
     defeatTag: 'CHAIN HUNG',
   },
   {

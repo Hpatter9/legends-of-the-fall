@@ -51,7 +51,7 @@ export const KING_QUEST_DEFS: readonly QuestDef[] = [
     offers: [
       ['You broke the Undead Legion, and so I may speak to you. Six hundred men died to raise your walls. They were promised rest in blessed ground. They were put in a ditch.', 'They have got up to ask for what they were promised. I gave my own word for it, long ago, and I have worn this gold ever since as a reminder. Meet them at the old graveyard.'],
       ['There is one in your vaults who counts the bones of the six hundred, over and over. He keeps them from lying down until his count is right. It will never be right. I took one of them out myself, for burial.', 'Break him. It is dark down there. I will hold the lamp.'],
-      ['One is left: the captain who gave the order for the ditch. He has made himself lord of the men he cheated, and he will not let them go, because then he would have to follow them.', 'Come at midnight. After three hundred years, I should like to be able to look at them.'],
+      ['One is left: the captain who gave the order for the ditch. He has made himself lord of the men he cheated, and he will not let them go, because then he would have to follow them.', 'Come at midnight. After two hundred years, I should like to be able to look at them.'],
     ],
     going: ['They are standing among the stones, waiting to be answered. I know many of them by name.', 'I can hear him through the floor. He has reached five hundred and ninety-nine. He always stops there.', 'The ground is dug and blessed, and it is wide enough. There is only him to deal with.'],
     done: [

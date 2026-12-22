@@ -1,7 +1,7 @@
 // The Battle page names the army in front only when it is new to the player, not on every launch (docs/notes/ux-fixes.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARMY_SHOWN_KEY, announceArmy, resetArmyShown } from '../src/armyShown';
+import { ARMY_SHOWN_KEY, announceArmy, armyBanner, resetArmyShown } from '../src/armyShown';
 import { SAVE_KEYS } from '../src/settings';
 
 const store = () => {
@@ -34,4 +34,11 @@ test('blocked storage still names the army, and Start over wipes the key', () =>
   const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
   assert.equal(announceArmy('orcs', broken), true);
   assert.ok(SAVE_KEYS.includes(ARMY_SHOWN_KEY));
+});
+
+test('the banner over a beaten army names the tier the camp points to, never "Next army"', () => {
+  const orcs = { name: 'Orc Warband', level: 1 };
+  assert.equal(armyBanner(orcs, { got: 0, max: 11 }, false), 'Next army · Lv 1 · ★ 0/11');
+  assert.equal(armyBanner(orcs, { got: 3, max: 11 }, true, 1), 'Next: the Orc Warband on Hard · ★ 3/11');
+  assert.equal(armyBanner(orcs, { got: 3, max: 11 }, true), 'Orc Warband · ★ 3/11');
 });

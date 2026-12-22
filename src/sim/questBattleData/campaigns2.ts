@@ -112,7 +112,7 @@ export const CAMPAIGNS2_BATTLES: readonly QuestBattle[] = [
       story('ninthVigil', 'The Vigil Under the Keep', 'dungeon', { crown: giver('ruler', 'The Crown'), kenji: hero('samurai', 232), herald: foe('boneCaptain', 430, 1.3, { name: "The Ninth's Herald", hidden: true }) }, [
         { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'Nine thrones, eight kings', lines: [say('crown', 'Eight kings in their bones, and one empty chair. Put your hand on it. It is warm.')] },
         { cam: close('kenji'), ...shoot('close', 'kenji', 'pushIn'), fx: ['darken'], lines: [say('kenji', 'I kept a bridge once. I know how this is done. Close the door behind me.')] },
-        { cam: wide(430, 205), ...shoot('low', 'herald', 'pushIn', 'smash'), acts: [{ who: 'herald', enter: 430, from: 'right' }], cue: 'boom', fx: ['darken', 'shake'], title: card("The Ninth's Herald", 'Who Carries the Dark Up the Stair'), lines: [say('herald', 'We have knocked for three hundred years. Stand aside.', 'shout')] },
+        { cam: wide(430, 205), ...shoot('low', 'herald', 'pushIn', 'smash'), acts: [{ who: 'herald', enter: 430, from: 'right' }], cue: 'boom', fx: ['darken', 'shake'], title: card("The Ninth's Herald", 'Who Carries the Dark Up the Stair'), lines: [say('herald', 'We have knocked since before there was a first king. Stand aside.', 'shout')] },
         { cam: close('kenji'), ...shoot('close', 'kenji', 'snapZoom'), fx: ['darken'], lines: [say('kenji', 'I am sorry. I cannot.', 'whisper')] },
       ]),
     after: () =>

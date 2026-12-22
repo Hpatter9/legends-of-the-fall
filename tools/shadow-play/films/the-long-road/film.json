@@ -1,7 +1,7 @@
 {
   "title": "The Long Road",
   "length": 14.1,
-  "kbps": 1180,
+  "kbps": 1056,
   "figures": { "keep": ["src/art/war-table/keep-5.webp", 1, 1.4], "deadBoar": ["src/art/cine/foe-boarKing.webp", 0.5, 1.6], "lord": ["src/art/cine/foe-forestBoss3.webp", 0.5, 1.6], "mino": ["src/art/cine/foe-minotaurChampion.webp", 0.5, 1.6], "titan": ["src/art/cine/foe-forgeTitan.webp", 0.5, 1.6] },
   "lights": { "win": ["src/art/war-table/keep-5.webp", 1] },
   "strips": {

@@ -36,7 +36,7 @@ export const CONTENT_HEROES: readonly ContentHero[] = [
   { kind: 'demonSwordsman', ...tale('The Pawned Blade', 'talePawnCollectors') },
   { kind: 'samuraiCommander', ...tale('The Banner in the Mist', 'taleBannerNight') },
   { kind: 'juggernaut', ...tale('The Iron Pilgrim', 'taleIronMarch') },
-  { kind: 'dreadPirate', ...tale('A Sellsword in Chains', 'taleChainsTide') },
+  { kind: 'dreadPirate', ...tale('A Captain in Chains', 'taleChainsTide') },
   { kind: 'tyrant', ...tale('The Second Throne', 'taleThroneAppeal') },
   { kind: 'timeWitch', ...tale("Yesterday's Visitor", 'taleClockHour') },
   { kind: 'dragoon', ...tale('The Scorched Eyrie', 'taleEyrieNest') },

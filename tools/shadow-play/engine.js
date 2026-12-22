@@ -131,7 +131,7 @@ function legend(t, list, o) {
 /** A name in the game's titling face, with a small line over or under it: { over, name, under, t0, t1, t2, y, px, col, sub }. */
 export function nameplate(t, n) {
   const a = 1 - seg(t, n.t1, n.t2); if (t < n.t0 || a <= 0) return; const px = n.px ?? 62, k = seg(t, n.t0, n.t0 + 0.6), k2 = seg(t, n.t0 + 0.35, n.t0 + 1.0), f = { font: 'Cinzel Decorative', weight: 900, space: 2, col: n.col ?? '#ffd58a', alpha: a };
-  wordsUp.save(); wordsUp.font = `900 ${px}px 'Cinzel Decorative'`; wordsUp.letterSpacing = '2px'; const w = wordsUp.measureText(n.name).width; wordsUp.restore(); const fit = Math.min(px, px * 540 / w); words(wordsUp, n.name, 360, n.y, fit, k, f);
+  wordsUp.save(); wordsUp.font = `900 ${px}px 'Cinzel Decorative'`; wordsUp.letterSpacing = '2px'; const w = wordsUp.measureText(n.name).width; wordsUp.restore(); const fit = Math.min(px, px * 505 / w); words(wordsUp, n.name, 360, n.y, fit, k, f);
   const s = { font: 'Cinzel Decorative', weight: 700, space: 3, col: n.sub ?? '#e9d9b8', alpha: a }; const line = (str, y) => { wordsUp.save(); wordsUp.font = "700 25px 'Cinzel Decorative'"; wordsUp.letterSpacing = '3px'; const lw = wordsUp.measureText(str).width; wordsUp.restore(); words(wordsUp, str, 360, y, Math.min(25, 25 * 530 / lw), k2, s); }; if (n.over) line(n.over, n.y - fit * 0.95); if (n.under) line(n.under, n.y + 42);
 }
 

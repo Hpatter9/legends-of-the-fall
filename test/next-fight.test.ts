@@ -64,7 +64,7 @@ describe('NEXT-FIGHT', () => {
 
   it('the camp, the war table, the win\'s focus and the army page all read it', () => {
     // (FIRST-WIN: through `pointedArmy`, the next fight's army, or a newcomer's first army again)
-    assert.match(readFileSync('src/nextFightRules.ts', 'utf8'), /pointedArmy = [^\n]*=> nextFight\(m\)\?\.army \?\? \(newcomer/);
+    assert.match(readFileSync('src/nextFightRules.ts', 'utf8'), /return nextFight\(m\) \?\? \(newcomer\(m\) \? \{ army: ARMIES\[0\], tier: 0 \} : null\);/);
     assert.match(readFileSync('src/home.ts', 'utf8'), /const front = pointedArmy\(m\) \?\? open\.find/);
     assert.match(readFileSync('src/warTableView.ts', 'utf8'), /const ready = pointedArmy\(m\);/);
     assert.match(readFileSync('src/main.ts', 'utf8'), /const focus = focusAfterClear\(this\.meta, army\.id, next\?\.id/);
@@ -72,16 +72,48 @@ describe('NEXT-FIGHT', () => {
   });
 
   // (the director: the war table opens at the camp the clear has just unlocked; FIRST-WIN's rule for a newcomer comes first)
-  it('after a clear the army just opened comes first, but a newcomer is pointed where the camp points', () => {
+  it('after a clear the war table opens where the camp points: the army just opened, once it is a fair fight', () => {
     const m = afterHard(14);
     assert.equal(newcomer(m), false);
-    assert.equal(focusAfterClear(m, 'beasts', 'wildwood', true), 'wildwood');
-    assert.equal(focusAfterClear(m, 'beasts', undefined, true), nextFight(m)?.army.id ?? 'beasts', 'none opened: as before');
+    assert.equal(focusAfterClear(m, 'orcs', 'undead', true), 'undead');
+    for (const opened of ['wildwood', undefined]) assert.equal(focusAfterClear(m, 'beasts', opened, true), pointedArmy(m)!.id, 'the one rule, whatever was opened');
+    const none = { ...m, party: [] };
+    assert.equal(focusAfterClear(none, 'beasts', 'wildwood', true), 'wildwood', 'none pointed to: the army opened');
     const met = { waves: 15, best: 15, won: 15, clears: 1, stars: {} };
     const young = { ...afterHard(14), armies: { orcs: met } as unknown as ReturnType<typeof afterHard>['armies'] };
     young.xp = {};
     assert.equal(newcomer(young), true);
     assert.equal(focusAfterClear(young, 'orcs', 'undead', true), pointedArmy(young)!.id);
     assert.notEqual(focusAfterClear(young, 'orcs', 'undead', true), 'undead');
+  });
+  it('NEW-ARMY-FIRST: an army never beaten that is a fair fight comes before a beaten one\'s harder tier; only a Stretch, after it', () => {
+    let first = 0;
+    let after = 0;
+    for (let level = 4; level <= 30; level++) {
+      const m = afterHard(level);
+      delete m.armies.orcs.hard;
+      m.castle.mageTower = 1;
+      const [orcsHard, undead] = openFights(m);
+      assert.deepEqual([orcsHard.army.id, orcsHard.tier, undead.army.id, undead.tier], ['orcs', 1, 'undead', 0]);
+      const fair = (l: string) => l === 'Matched' || l === 'Comfortable';
+      const next = nextFight(m);
+      if (fair(undead.label)) { assert.equal(next?.army.id, 'undead', `level ${level}`); first++; }
+      else if (fair(orcsHard.label)) { assert.equal(next?.army.id, 'orcs', `level ${level}`); after++; }
+    }
+    assert.ok(first > 0, 'the new army first, at some level');
+    // (with these two the new army is always the easier: the other way round is made with a third army further on)
+    const m = afterHard(12);
+    m.castle.mageTower = 1;
+    m.armies.orcs.hard = {};
+    m.armies.undead = JSON.parse(JSON.stringify(m.armies.orcs)) as Meta['armies'][string];
+    for (let level = 8; level <= 25; level++) {
+      for (const k of m.unlocked) m.xp[k] = xpFor(level);
+      const beasts = openFights(m).find((f) => f.army.id === 'beasts')!;
+      const hard = openFights(m).filter((f) => f.tier === 1);
+      const next = nextFight(m)!;
+      if (['Matched', 'Comfortable'].includes(beasts.label)) assert.equal(next.army.id, 'beasts', `level ${level}`);
+      else if (beasts.label === 'Stretch' && hard.some((h) => ['Matched', 'Comfortable'].includes(h.label))) { assert.equal(next.tier, 1, `level ${level}`); after++; }
+    }
+    assert.ok(after > 0, 'the Hard first, while the new army is a Stretch');
   });
 });

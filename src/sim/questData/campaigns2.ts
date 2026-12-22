@@ -540,7 +540,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'He counts only the fall of great enemies. Fell three on Mythic, in his sight. Lose no one. He was denied a hearing by this throne. He will not be given my people as well.',
     ],
     going: "I stood in the chamber this morning and told him that his witnesses were coming. The eighth king's skull had turned to look at me.",
-    done: ['Three have fallen, and all of ours came home. I read out his name in the great hall, with the whole court standing. It was too late by three hundred years. I felt the floor move under us like a breath let go.'],
+    done: ['Three have fallen, and all of ours came home. I read out his name in the great hall, with the whole court standing. It was too late by the reigns of eight kings. I felt the floor move under us like a breath let go.'],
     goal: { kind: 'bossDown', n: 3, tier: 4, flawless: true },
     reward: { crowns: 1300 },
     mood: 'solemn',

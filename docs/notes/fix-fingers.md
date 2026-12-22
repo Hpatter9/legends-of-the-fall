@@ -89,4 +89,7 @@ All in the built page, in a desktop browser made to send real touches. Nothing w
   to rank up is gone from the game). A tap as the pick closes still
   falls on Hire under it (left as it is, the director's call): Skip's question now stands between the two.
 
-Not covered: `closed.mjs`'s Back walker (rule 2); the player at 412x915.
+- The random player at 412x915: nine players of 200 steps, no fault.
+- `closed.mjs --rule 2`, the phone's Back from everything one and two buttons deep: the late-game save at 393x852 on all five tabs, the mid-game
+  save at 360x780. Its one FAIL is no fault: Back on a chest as it bursts hurries the show, so its loot is seen, and the next Back collects it.
+  (On the Heroes tab it presses the buttons, not the heroes on the painted plain.)
