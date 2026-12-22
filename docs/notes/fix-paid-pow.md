@@ -96,3 +96,54 @@ one; the same 9,000 fights off and on at each level. Each figure is points above
 
 They were the two whose place fell below the band because they lived on an added talent. The Corsair Surgeon was tried too (his talents trebled, then his
 skill's base trebled): neither moved him, so both were taken out again. He fell because others rose, and in this later table he is inside the band.
+
+## The armies, with talents learnt
+
+`tools/fix-paid/sweep.mjs --arms tal,pow,trim --scale 0.7`: the balance tool's own party (Knight, Paladin, Archer, Warlock, Cleric) with a full castle, at
+levels where talents are held and the bot wins some and loses some; the same 300 runs in each setting. The clear rate and the waves won now, then
+what each setting moves them by (points; waves); ± is two standard errors.
+
+| Army | Tier | Level | Runs | Now | True share | True share, trimmed to 70% |
+| --- | --- | --- | --- | --- | --- | --- |
+| The Labyrinth | Hard | 22 | 300 | 0.0%, 5.47 waves | +0.0 ± 0.0; +0.00 ± 0.17 | +0.0 ± 0.0; -0.11 ± 0.17 |
+| Ogre Clans | Hard | 30 | 300 | 25.3%, 11.12 waves | +3.0 ± 5.4; +0.07 ± 0.35 | -1.0 ± 6.2; -0.17 ± 0.34 |
+| Ogre Clans | Hard | 45 | 300 | 63.7%, 12.72 waves | -0.3 ± 5.0; -0.09 ± 0.24 | -1.3 ± 5.3; -0.23 ± 0.23 |
+| Infernal Host | Hard | 60 | 300 | 39.7%, 12.55 waves | +3.7 ± 5.8; -0.05 ± 0.34 | -5.0 ± 6.1; -0.42 ± 0.38 |
+| Yokai Night Parade | Hard | 80 | 300 | 7.0%, 9.39 waves | +0.3 ± 3.6; +0.07 ± 0.38 | +0.3 ± 3.1; -0.46 ± 0.42 |
+| Golem Forge | Hard | 80 | 300 | 3.7%, 10.48 waves | +4.3 ± 3.4; +0.16 ± 0.42 | +3.0 ± 3.3; -0.23 ± 0.40 |
+| The Labyrinth | Elite | 65 | 300 | 80.7%, 13.94 waves | -0.7 ± 3.8; -0.16 ± 0.20 | -4.0 ± 4.3; -0.36 ± 0.23 |
+| Ogre Clans | Elite | 65 | 300 | 75.3%, 13.13 waves | +4.0 ± 4.1; +0.18 ± 0.30 | -1.7 ± 4.6; -0.23 ± 0.32 |
+| Infernal Host | Elite | 65 | 300 | 24.7%, 10.36 waves | +4.3 ± 5.4; +0.25 ± 0.40 | -1.0 ± 5.2; -0.20 ± 0.38 |
+| Yokai Night Parade | Elite | 100 | 300 | 23.3%, 10.19 waves | +9.0 ± 5.4; +0.69 ± 0.50 | +1.7 ± 4.9; -0.22 ± 0.43 |
+| Golem Forge | Elite | 85 | 300 | 2.3%, 8.45 waves | +2.3 ± 2.4; +0.19 ± 0.39 | +0.3 ± 2.0; -0.67 ± 0.44 |
+
+All together (3,300 runs a setting): the true share **+2.7 ± 1.3** points and +0.12 ± 0.11 waves; trimmed to 70%, **-0.8 ± 1.3** points and -0.30 ± 0.11 waves.
+It is one party of five: a party of heavy strikers would gain more from the switch, one of light skills less. Only Hard and Elite were played.
+
+## Teams get stronger, and the knob for it
+
+In the hero sweep, whole teams win more with the switch on: 47.9% to 53.4% at level 45, 42.2% to 49.6% at 60, 49.9% to 56.9% at 100. The reason: added, "40%" is
+worth the same to every skill; multiplied, it is worth most to the skills that are already strong.
+
+**The knob is the talents' own figures**, all of them down by one share. Trimmed to 70%, the random teams win what they win today (47.7%, 42.4%, 48.1%), and the
+armies' party a little less than today. So the right trim is between 70% and 80%: **three quarters**, 40% becoming 30%. That figure is read off the two
+measured either side of it and has not been measured itself.
+
+Making the foes stronger would even it out too, but it would fall on players who hold no talent yet.
+
+**A new save** is not touched, by the switch or by the trim: no hero can learn a talent of this kind before level 12 (47 heroes can at 12, seven at 60, three
+at 100, thirteen never).
+
+## For the owner
+
+- A: leave it off. The words are true as they are, if odd ("800% harder").
+- B: on, with the figures as they are. Players with talents get stronger by a little: about 3 points on the armies.
+- C: on, with every such figure at three quarters, rounded to 5%. Teams stay as strong as today and the words are plain.
+- Recommended: **C**, with the trimmed figures measured once more before the switch goes on. One thing players will see: cards that read "800% harder" would
+  read "30% harder". The heroes with those cards do not fall behind their fellows for it, by the table above, but the line will look like a cut.
+
+## What ran
+
+The hero sweep (9,000 fights a setting at three levels), the two trims (4,000 a level), the army table above, and `npm test -- fix-paid-pow` with the talents'
+and the recorded-fight tests. Not run: the trim at three quarters, Normal, Legendary and Mythic with talents, the Daily, the Long Road, and the full suite with
+the switch on.
