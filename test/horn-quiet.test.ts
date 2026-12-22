@@ -45,7 +45,7 @@ test('its home is the Pact Gallery, the Eidolon Shrine’s page: who answers it,
   assert.match(view, /if \(hornHeld\(m\)\) box\.append\(hornLine\(m\)\);/);
   assert.match(view, /'Answer the horn'/, 'the choice of who answers');
   assert.match(readFileSync('src/home.ts', 'utf8'), /\/\/ \(HORN-QUIET: the Shrine's page is the Pact Gallery[^\n]*\n\s*this\.openGallery\(\);/);
-  assert.equal(hornStateLine(0, HORN.BOSS, HORN.FOE), `The War Horn is 0/${HORN_FULL}. Each boss wave won adds ${HORN.BOSS}, each foe slain ${HORN.FOE}.`);
+  assert.equal(hornStateLine(0, HORN.BOSS, HORN.FOE), `The War Horn is 0/${HORN_FULL}. Each boss wave won adds ${HORN.BOSS}, each foe slain ${HORN.FOE}; an auto-replay adds half.`);
   assert.match(hornStateLine(HORN_FULL, HORN.BOSS, HORN.FOE), /^The War Horn is full: it rises in your next fight, ready to blow\./);
 });
 

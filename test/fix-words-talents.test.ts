@@ -32,7 +32,6 @@ const says = (text: string, share: number): boolean => {
 const secs = (n: number): string => `${Math.round(n * 10) / 10}s`;
 const nodes = (): [string, TalentNode][] => Object.entries(TREES).flatMap(([kind, t]) => t.nodes.map((n) => [kind, n] as [string, TalentNode]));
 const ORDINAL: Record<number, string> = { 3: '3rd', 4: '4th', 5: '5th' };
-const CLASH = 'tl_bellWarden_retort';
 
 test('a talent that names its stats names the numbers it gives', () => {
   let checked = 0;
@@ -51,9 +50,6 @@ test('a talent ability\'s chance, count, beat and time are the ones its words gi
   let checked = 0;
   for (const [, n] of nodes()) {
     for (const id of n.abilities ?? []) {
-      // (the Bell Warden's Ringing Retort and its deep row's Retaliation share one id, so the later one runs for both: told to the
-      // director as a fault of the code, not of the words; left out here until the ids are told apart)
-      if (id === CLASH && n.name === 'Ringing Retort') continue;
       const a = TALENT_ABILITIES[id];
       const where = `${n.id} ${n.name} (${id}): "${n.text}"`;
       if (a.p !== undefined && a.p < 1) assert.ok(says(n.text, a.p), `${where} chance ${a.p}`);

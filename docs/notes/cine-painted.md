@@ -196,7 +196,7 @@ The full table, a row a film (lands in bold are painted; "figures painted" count
 | `awaken:nyxara` Fateweaver: Awakening | awaken | 4 | 4 | desert | 3 | - |
 | `castle:treasury` The Vault Arises | castle | 7 | 7 | **highlands** | 2 | - |
 | `castle:barracks` The Bunks Arranged | castle | 7 | 7 | **highlands** | 2 | - |
-| `castle:armoury` The Racks Assembled | castle | 7 | 7 | **highlands** | 2 | - |
+| `castle:armoury` The Glass Sealed | castle | 7 | 7 | **highlands** | 2 | - |
 | `castle:mageTower` The Spire Completed | castle | 7 | 7 | **highlands** | 2 | - |
 | `castle:stable` The Stalls Partitioned | castle | 7 | 7 | **highlands** | 2 | - |
 | `castle:library` The Shelves Plumbed | castle | 7 | 7 | **highlands** | 2 | - |

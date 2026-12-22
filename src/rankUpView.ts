@@ -11,7 +11,7 @@ import { ORES } from './sim/awakenMats';
 import { AWAKEN_COSTS, AWAKEN_SHARDS, PASSIVES, awaken, awakenPlan, awakenedOf } from './sim/awaken';
 import { rankPlan, rankUp } from './sim/rankUp';
 import { levelOfKind } from './sim/levels';
-import { stepPlan } from './sim/rankStep';
+import { saveFigures, stepPlan } from './sim/rankStep';
 import { heroStats } from './sim/talents';
 import { lookSheet, stepOfRank } from './render/awakenLook';
 import { loadAwakenedSheets, sprite } from './render/sheets';
@@ -125,9 +125,11 @@ function openReadyRankUp(meta: Meta, kind: string, done: (t: Taken) => void): vo
   // (every number is the fight's own, with the score steps: `sim/rankStep.ts`)
   if (plan) {
     const num = (n: number): string => String(n);
+    // (FIX-PAID: health and attack as the hero sheet has them, the Hall's and the talents' shares in them: `saveFigures`)
+    const fig = saveFigures(meta, kind);
     const rows: StatRow[] = [
-      { name: 'Health', from: num(plan.hp[0]), to: num(plan.hp[1]), gain: `+${plan.hp[1] - plan.hp[0]}`, icon: heartUrl },
-      { name: 'Attack', from: num(plan.atk[0]), to: num(plan.atk[1]), gain: `+${plan.atk[1] - plan.atk[0]}`, icon: swordsUrl },
+      { name: 'Health', from: num(fig.hp[0]), to: num(fig.hp[1]), gain: `+${fig.hp[1] - fig.hp[0]}`, icon: heartUrl },
+      { name: 'Attack', from: num(fig.atk[0]), to: num(fig.atk[1]), gain: `+${fig.atk[1] - fig.atk[0]}`, icon: swordsUrl },
       ...plan.scores.map((sc) => ({ name: sc.short, from: num(sc.from), to: num(sc.to), gain: `+${sc.to - sc.from}` })),
       ...plan.figureSteps.map((f) => ({ name: f.label, from: f.signed ? signed(f.from) : num(f.from), to: f.signed ? signed(f.to) : num(f.to), gain: `+${f.to - f.from}` })),
     ];

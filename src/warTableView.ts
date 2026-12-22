@@ -70,6 +70,25 @@ export interface TableHooks {
   board?(): void;
 }
 
+/** FIX-SPEED (docs/notes/fix-speed.md): the table's and the map's paintings, kept once fetched, so every opening of the War Room has
+ *  them from its first frame and lays the table once. (Each opening used to fetch them afresh and lay the table three times: bare, with
+ *  the table, with the map; each a full painting with a soft shadow, most of a second on a mid-range phone.) */
+const BASE_PIC = /\/(table|map)\.webp$/;
+const KEPT = new Map<string, HTMLImageElement>();
+/** The laid table (the paintings, the roads, the fog) of the last state drawn, with that state: let go as the home screen closes
+ *  (`dropWarTable`), so a fight never carries its 14 MB. */
+let BASE_KEPT: { key: string; canvas: HTMLCanvasElement } | null = null;
+export function dropWarTable(): void {
+  BASE_KEPT = null;
+}
+/** The two paintings fetched ahead, in an idle moment at the camp. */
+export function warmWarTable(): void {
+  for (const name of ['table', 'map']) {
+    const url = `ui/war-table/${name}.webp`;
+    if (!KEPT.has(url)) void loadImage(url).then((im) => void KEPT.set(url, im), () => undefined);
+  }
+}
+
 export class WarTableView {
   readonly root = document.createElement('div');
   private canvas = document.createElement('canvas');
@@ -313,19 +332,39 @@ export class WarTableView {
 
   /* ------------------------------------------------------------ pictures */
 
+  /** FIX-SPEED (docs/notes/fix-speed.md): a picture has arrived: the table is drawn once on the next frame, however many arrived in this
+   *  one (the loop's own next frame, while it runs). Each of the table's pieces used to draw the whole table as it landed, so the War
+   *  Room's opening held the page for a second and more on a mid-range phone. */
+  private soon = 0;
+  private drawSoon(): void {
+    if ((this.running && this.raf) || this.soon) return;
+    this.soon = requestAnimationFrame(() => {
+      this.soon = 0;
+      this.draw();
+    });
+  }
+
   private pic(url: string): Pic | null {
     if (!this.pics.has(url)) {
+      // (FIX-SPEED: the table and the map already fetched are there at once: `KEPT`)
+      const kept = KEPT.get(url);
+      if (kept) {
+        this.pics.set(url, kept);
+        return kept;
+      }
       this.pics.set(url, null);
       void loadImage(url).then(
         (im) => {
           // (the table and the map are laid once on the base canvas: they stay pictures; every piece is drawn each frame: a canvas)
-          if (/\/(table|map)\.webp$/.test(url)) this.pics.set(url, im);
-          else {
+          if (BASE_PIC.test(url)) {
+            KEPT.set(url, im);
+            this.pics.set(url, im);
+          } else {
             const c = canvasOf(im.width, im.height);
             c.getContext('2d')!.drawImage(im, 0, 0);
             this.pics.set(url, c);
           }
-          this.draw();
+          this.drawSoon();
         },
         () => undefined,
       );
@@ -418,7 +457,13 @@ export class WarTableView {
     const map = this.piece('map');
     const key = `${this.states.join(',')}|${table ? 1 : 0}${map ? 1 : 0}`;
     if (key !== this.baseKey || !this.base) {
-      this.paintBase(table, map);
+      // (FIX-SPEED: the table as it was last laid, kept while the home screen is open: an opening with nothing changed lays nothing)
+      if (!this.base && BASE_KEPT?.key === key) this.base = BASE_KEPT.canvas;
+      else {
+        this.paintBase(table, map);
+        if (table && map) BASE_KEPT = { key, canvas: this.base! };
+        else if (BASE_KEPT?.canvas === this.base) BASE_KEPT = null;
+      }
       this.baseKey = key;
     }
     const g = this.g;

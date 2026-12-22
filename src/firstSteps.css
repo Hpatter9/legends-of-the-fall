@@ -52,6 +52,8 @@
 /* (Next on the right; the way out, "Skip tutorial", is the standard's small red one on the left: the step's own thing, or its Next, is
    what the eye should go to) */
 .coCard .omPrimary { flex: 0 1 150px; }
+/* (FIX-UI: "Open Heroes to go on" on one line: it wrapped and left "on" alone) */
+.coVeil .coCard .omFoot button.omPrimary.coWait { flex: 0 1 auto; white-space: nowrap; }
 /* (FIRST-HOUR-2: "Next" is the loud button and "Skip tutorial" the quiet one. FIRST-HOUR-3: on a step that waits for something done, the
    shut button reads as what to do ("Cast to go on") in a quiet style, no plate; it is the gold "Next" only when a tap of it goes on. Skip is a
    small underlined word, still red as the owner asked, and still asked once more.) */

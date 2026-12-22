@@ -14,7 +14,7 @@ import { letterOf, LETTER_STAGES } from '../src/ravenLetters';
 import { ARRIVALS_KEY as SHARED_KEY } from '../src/ravenShared';
 import {
   ARRIVALS_KEY, CLOSE_MS, FADE_MS, GLIDE_MS, LETTER_HEADS, RISE_MS, WALK_MOST_MS, circling, flicker, horizonOrder, horizonWords, lettersOf,
-  revealAt, revealMs, revealsDue, roadAt, roadBend, roadLength, walkMs,
+  ravenArtToLoad, revealAt, revealMs, revealsDue, roadAt, roadBend, roadLength, walkMs,
 } from '../src/heroHorizonRules';
 
 const metaWith = (owned: string[], pleas: Record<string, number> = {}): Meta => ({ ...newMeta(7), unlocked: owned, unlock: pleas });
@@ -161,6 +161,9 @@ test('the statues are gone: their rules, their paintings and their packing', () 
     assert.ok(!existsSync(f), f);
   const field = readFileSync('src/heroField.ts', 'utf8');
   assert.doesNotMatch(field, /toStone|veiledStone|fragmentsOf|STATUE_ART/);
-  // (stage 4's paintings are wired in by name, each with its stand-in until it lands)
-  for (const name of ['raven-perch.webp', 'raven-fly.webp', 'letter-sealed.webp', 'campfire-far.webp']) assert.ok(field.includes(`ravens/${name}`), name);
+  // (stage 4's paintings are wired in by name, each with its stand-in until it lands: FIX-FIRST-HOUR moved the names from the field to
+  // `ravenArtToLoad`, which asks only for those the build found, and the field loads each part from it)
+  assert.deepEqual(ravenArtToLoad(['raven-perch', 'raven-fly', 'letter-sealed', 'campfire-far']), { perch: 'ravens/raven-perch.webp', fly: 'ravens/raven-fly.webp', letter: 'ravens/letter-sealed.webp', fire: 'ravens/campfire-far.webp' });
+  assert.deepEqual(ravenArtToLoad([]), {}, 'none painted: none asked for');
+  for (const part of ['perch', 'fly', 'letter', 'fire']) assert.ok(field.includes(`if (RAVEN_FILES.${part}) void loadImage(RAVEN_FILES.${part})`), part);
 });

@@ -12,7 +12,7 @@ import type { Meta } from './meta';
 import { mixSeed, Rng } from './rng';
 import { featureOpen } from './castleGates';
 import { standingOf } from './stall';
-import { addShards, traderRelic, type ShardGain } from './keptCollection';
+import { addShards, relicFull, RELIC_FULL, traderRelic, type ShardGain } from './keptCollection';
 import type { KeptId } from './keptRelics';
 
 const CARAVAN_SALT = 0xca7a1;
@@ -97,6 +97,8 @@ export function whyNotBuyFrom(m: Meta, trader: Trader, w: TradeWare, day: number
   if (!traderHere(m, trader, day)) return `${TRADER_NAMES[trader].name} has gone`;
   if (standingOf(m) < w.standing) return `Standing ${w.standing}`;
   if (tradeLeft(m, trader, w, day) <= 0) return 'Sold out';
+  // (FIX-PAID: as at Hester's shelf, no shards are sold of a relic with no rank left to reach)
+  if (w.type === 'relic' && relicFull(m, w.relic)) return RELIC_FULL;
   if (m.crowns < w.price) return `Needs ${w.price - m.crowns} more crowns`;
   return null;
 }

@@ -246,11 +246,14 @@ export function openSettings(at: Page | null = null): void {
   page = at;
   draw();
   $('settings').hidden = false;
+  // (FIX-UI: the fight's spell nodes stand aside: they floated over the Settings rows, `spellFan.css`)
+  document.body.classList.add('settingsUp');
 }
 
 export function closeSettings(): void {
   closePicker();
   $('settings').hidden = true;
+  document.body.classList.remove('settingsUp');
   // (CLOSE-SCREENS: closed, not kept under the page: each opening draws it afresh)
   $('settingsBody').replaceChildren();
   document.querySelector('#settings header .setBack')?.remove();
@@ -917,7 +920,11 @@ export const SAVE_KEYS = ['legends.meta', 'legends.run', OLD_CLIMB_KEY, OLD_STAN
 /** START-OVER-FIX: what Start over wipes: the saves, and the device's record of what this game has shown (the notices owed, the heroes'
  *  arrivals, the war table's ranks, the quest board's stamps, the tips) so the new game starts as a new game does. Settings, sound, the
  *  updates read and purchases stay. */
-export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable'];
+export const WIPE_KEYS = [...SAVE_KEYS, 'legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.homeTip', 'legends.altarHelp', 'legends.ctxResume', 'legends.meta.unreadable', 'legends.run.unreadable', 'legends.meta.unreadable.left'];
+/** FIX-SAVES: the device's record of what the keep here has been shown (the notices owed to it, its heroes' arrivals, its war table's
+ *  ranks, its quest board's stamps). A save code does not carry them, and they are the old keep's, not the loaded one's: Load save code
+ *  clears them, so the keep loaded is not shown the old keep's notices. (An unreadable save kept aside stays: it is the player's.) */
+export const SHOWN_KEYS = ['legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps'];
 
 /** IPHONE-SAVES: the save code's two rows, each opening its standard card (`saveCodeView.ts`): copy this keep's code, or load one in its
  *  place (the ruler chosen travels with it, set here if it is one of the game's). */
@@ -934,10 +941,23 @@ function saveCodeRow(which: 'copy' | 'load'): HTMLElement {
     else
       showLoadCode(SAVE_KEYS, (ruler) => {
         if (RULERS.some((x) => x.id === ruler)) setSetting('ruler', ruler as RulerId);
-      }, b);
+      }, b, SHOWN_KEYS);
   });
   r.append(b);
   return r;
+}
+
+/** Wipe every save and load the page again as a new game (Settings' Start over, and the card of a game that could not start).
+ *  START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back. */
+export function startOver(): void {
+  stopSaves();
+  for (const k of WIPE_KEYS)
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* storage blocked: nothing saved to wipe */
+    }
+  location.reload();
 }
 
 /** Start over: wipe every save and reload to a fresh game. Two taps, the second within a few seconds, so it can't happen by a slip. */
@@ -956,15 +976,7 @@ function startOverRow(): HTMLElement {
       }, 4100);
       return;
     }
-    // (START-OVER-FIX: saves stop first, or the page's save as it is put away for the reload wrote the old game straight back)
-    stopSaves();
-    for (const k of WIPE_KEYS)
-      try {
-        localStorage.removeItem(k);
-      } catch {
-        /* storage blocked: nothing saved to wipe */
-      }
-    location.reload();
+    startOver();
   });
   r.append(b);
   return r;

@@ -459,7 +459,7 @@ export const RIDERS: Record<SpellId, string> = {
   staticShock: 'it also strikes each foe', seaSpray: 'the haste lasts 5s', ballLightning: 'it strikes half again as hard', eyeOfStorm: 'ten foes are struck',
   thornDart: 'it poisons twice', rosewater: 'also lifts every ailment', briarLash: 'the lash strikes twice as hard', thornMantle: 'the shields last 9s',
   wilt: 'the blow is twice as heavy', gardensDue: 'the blow is half again as heavy', moonbeam: 'a little stronger for each spell cast this fight',
-  fallingStar: 'it lands half again as hard', gravityWell: 'they are dragged a tile further', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
+  fallingStar: 'it lands half again as hard', gravityWell: 'it reaches foes a tile further off', comet: 'it also sets them burning', timeSlip: 'the meters jump by 50',
   eclipse: 'it lasts 7s', graveBolt: 'the curse lasts twice as long', boneSpear: 'it strikes half again as hard', deathMark: 'the blow is half again as heavy',
   corpseBurst: 'each burst also poisons', armyOfDead: 'five wraiths rise',
 };
@@ -607,6 +607,8 @@ export const ARMY_WRAITHS = 3;
 export const RAISE_COUNT = 2;
 export const DECOYS = 2;
 export const WELL_REACH = 2;
+/** FIX-RULES: how far the Gravity Well reaches with its Enhancement (it was written as a longer drag, which a foe two tiles off could never use). */
+export const WELL_TOP = 3;
 export const VENOM_STACKS = 3;
 export const VIPER_STACKS = 2;
 /** Shatter's blow on a frozen or chilled foe (three times at its top), and how far a wall reaches either side of the tapped tile. */
@@ -720,7 +722,8 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       if (target) {
         fx(target);
         kingStrike(b, target, SMITE_POWER * reachScale(id) * pot, true, ev);
-        if (top && target.alive && freezeFor(b, target, 1000, true)) target.step = undefined;
+        // (FIX-RULES: a stun, as its words say; it was a freeze, ice and all, from a bolt of light)
+        if (top && target.alive && stunFor(b, target, 1000, true)) target.step = undefined;
       }
       break;
     }
@@ -1039,12 +1042,13 @@ export function castSpell(b: Battle, id: SpellId, u: number, v: number, echo?: n
       break;
     case 'gravityWell': {
       const by = realHeroes(b).sort((x, y) => apart(x, { u, v }) - apart(y, { u, v }) || x.id - y.id)[0];
-      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= 2 && apart(y, { u, v }) > 0);
+      const reach = top ? WELL_TOP : WELL_REACH;
+      const fs = b.units.filter((y) => y.alive && y.side === 'foe' && apart(y, { u, v }) <= reach && apart(y, { u, v }) > 0);
       // (each is thrown towards the well's middle, the nearest first, a shove aimed in (a drag would aim at the hero); the hero nearest lends it
       // its strength against their saves)
       for (const x of fs.sort((y, z) => apart(y, { u, v }) - apart(z, { u, v }) || y.id - z.id)) {
         fx(x);
-        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(top ? 3 : WELL_REACH, apart(x, { u, v })), 'shove', ev);
+        if (by && x.alive) displace(b, by, x, wayTo(x, { u, v }), Math.min(reach, apart(x, { u, v })), 'shove', ev);
       }
       break;
     }
@@ -1288,8 +1292,9 @@ export function settleFalls(b: Battle, out: BattleEvent[]): void {
       x.rallyMult = undefined;
     }
     if (x.weakUntil !== undefined && x.weakUntil <= b.t) {
-      x.power = (x.power ?? 1) / HEX_MULT;
+      x.power = (x.power ?? 1) / (x.weakMult ?? HEX_MULT);
       x.weakUntil = undefined;
+      x.weakMult = undefined;
     }
   }
 }

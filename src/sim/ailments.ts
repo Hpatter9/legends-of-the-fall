@@ -408,7 +408,16 @@ export function weakFor(b: Battle, to: Unit, ms = AIL.WEAK_MS, by?: Unit, mult =
   if (!on()) return;
   const t = gate(b, to, 'weak', ms, by);
   if (!t) return;
-  if (to.weakUntil === undefined) to.power = (to.power ?? 1) * mult;
+  if (to.weakUntil === undefined) {
+    to.power = (to.power ?? 1) * mult;
+    // (FIX-RULES: a weakening of its own share is undone by that share when it ends, not by the Hex's 0.7, which left the foe weak for good)
+    if (mult !== 0.7) to.weakMult = mult;
+  } else if (mult < (to.weakMult ?? 0.7)) {
+    // (FIX-PAID: a deeper weakening takes a shallower one's place: Askel's 45% laid on a foe a hero's skill had already weakened by 30%
+    //  only lengthened the 30%; the end undoes the share it now carries)
+    to.power = ((to.power ?? 1) / (to.weakMult ?? 0.7)) * mult;
+    to.weakMult = mult;
+  }
   to.weakUntil = Math.max(to.weakUntil ?? 0, b.t + t);
   upsert(to, 'weak', to.weakUntil, by?.id ?? to.id);
 }
@@ -470,8 +479,9 @@ export function cleanse(b: Battle, u: Unit): void {
       if (a.kind === 'freeze') u.brittleUntil = undefined;
     } else if (a.kind === 'chill') u.slowUntil = undefined;
     else if (a.kind === 'weak' && u.weakUntil !== undefined) {
-      u.power = (u.power ?? 1) / 0.7;
+      u.power = (u.power ?? 1) / (u.weakMult ?? 0.7);
       u.weakUntil = undefined;
+      u.weakMult = undefined;
     }
   }
   u.ail = [];

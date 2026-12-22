@@ -12,6 +12,7 @@ import { isSecret } from './secretHeroes';
 import { tomeWords, type TomeSize } from './tomes';
 import { QUEST_KING_NAMES } from './kingsOwned';
 import { heroReplies, ravens } from '../ravenWords';
+import { count } from './numWords';
 
 /** A king's name for a reward's words ("the Frost Witch"). */
 const rulerName = (id: string): string => QUEST_KING_NAMES[id] ?? 'a new ruler';
@@ -30,7 +31,7 @@ export function rewardWords(r: Reward, m?: Pick<Meta, 'unlocked'> & Partial<Pick
   const parts: string[] = [];
   if (r.king) parts.push(`${rulerName(r.king.id).replace(/^the /, 'The ')} joins your banner`);
   if (r.hero) parts.push(r.hero.tease);
-  if (r.crowns) parts.push(`${r.crowns} crowns`);
+  if (r.crowns) parts.push(`${count(r.crowns, 'crown')}`);
   // (a secret hero's shards are paid as ravens until it joins)
   const secretShards = r.shards && (!m || isSecret(m, r.shards.kind)) ? r.shards.n : 0;
   const stones = (r.stones ?? 0) + secretShards;

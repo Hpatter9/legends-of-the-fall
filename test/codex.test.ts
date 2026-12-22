@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startBattle } from '../src/sim/battle';
-import { inBestiary, CODEX_STONES, crownsClaimed, crownsTotal, crownsWaiting, FOE_ENTRIES, stonesClaimed, stonesTotal, stonesWaiting, claimCodex, codexWaiting, entryOfDef, gotOf, isMet, killsOf, milestonesOf, noteFoes, progressLine, readCodex, tipsOf, totalOf, whereMet, kitOfEntry } from '../src/sim/codex';
+import { canBeMet, inBestiary, CODEX_STONES, crownsClaimed, crownsTotal, crownsWaiting, FOE_ENTRIES, stonesClaimed, stonesTotal, stonesWaiting, claimCodex, codexWaiting, entryOfDef, gotOf, isMet, killsOf, milestonesOf, noteFoes, progressLine, readCodex, tipsOf, totalOf, whereMet, kitOfEntry } from '../src/sim/codex';
 import { FOE_LORE, HERO_STORY } from '../src/sim/codexLore';
 import { loadMeta, saveMeta, startedMeta } from '../src/sim/meta';
 import { settleRun } from '../src/sim/modes';
@@ -122,7 +122,8 @@ test('the progress line counts the two collections', () => {
   const m = startedMeta(1);
   assert.equal(progressLine(m, 'heroes'), `Heroes 5/${ALL_HEROES.length}`);
   // (FIRST-HOUR 2: the named elites are not counted, met only as the Council's lieutenants; CALAMITY-GONE: the Calamity's heralds are gone)
-  const shown = FOE_ENTRIES.filter((e) => e.class !== 'elite');
+  // (FIX-RULES: nor a foe that no battle fields, so the last milestone can be reached)
+  const shown = FOE_ENTRIES.filter((e) => e.class !== 'elite' && canBeMet(e));
   assert.ok(shown.length < FOE_ENTRIES.length);
   assert.equal(progressLine(m, 'bestiary'), `Bestiary 0/${shown.length}`);
   assert.equal(gotOf(m, 'heroes'), 5);

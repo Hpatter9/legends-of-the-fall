@@ -906,6 +906,8 @@ button.danger:active:not(:disabled) {
 .toast {
   position: fixed;
   left: 50%;
+  /* (FIX-UI: its own words' width up to the max below; without it the box shrank to the half of the screen right of `left`, and a line wrapped to five or six) */
+  width: max-content;
   top: calc(env(safe-area-inset-top) + 14px);
   z-index: 120;
   transform: translate(-50%, -150%);
@@ -2009,6 +2011,9 @@ body #spellbook h2 {
 }
 .omWell p { margin: 4px 0; }
 .omNote { margin: 0; min-height: 1.3em; font: 400 var(--om-text)/1.35 var(--body); color: #e6dcc4; }
+/* (a note in a menu's column is never squeezed under its own words: the `min-height` above takes the place of the `auto` that keeps an item
+   whole, so in a full card a long note shrank towards one line and lay over the heading below it; the card scrolls instead) */
+.omBody > .omNote, .omSection > .omNote { flex-shrink: 0; }
 .omFoot {
   flex: none;
   display: flex;

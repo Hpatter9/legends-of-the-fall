@@ -221,7 +221,7 @@ export const PROVING_QUESTS: readonly QuestDef[] = [
     ],
     going: 'A day missed is a day lost. Every morning, the daily, no excuses.',
     done: ['Five mornings in a row. Do you feel it? That is discipline. Or a mild hunger. Hard to tell at that hour.'],
-    goal: { kind: 'clearDaily', n: 5 },
+    goal: { kind: 'clearDaily', n: 1 }, // (FIX-RULES: a streak's goal is the amount a day, one daily; the days running are `streak`)
     streak: 5,
     reward: { crowns: 100, tomes: { small: 3 } },
     mood: 'funny',

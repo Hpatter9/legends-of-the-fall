@@ -21,7 +21,8 @@ import { GIVERS, QUESTS, type Cond, type Goal, type QuestDef } from '../src/sim/
 import { ruleLines } from '../src/sim/questGoto';
 import { rewardOf } from '../src/sim/questPay';
 import { rulesWords } from '../src/sim/questRules';
-import { goalGain, noteQuests, objectivesOf, readQuest, takeQuest, type QuestFight } from '../src/sim/quests';
+import { goalGain, logWave, noteQuests, objectivesOf, readQuest, takeQuest, type QuestFight } from '../src/sim/quests';
+import type { Run } from '../src/sim/run';
 import { rewardWords } from '../src/sim/rewardWords';
 import { ROOMS, roomById } from '../src/sim/rooms';
 import { SPELLS } from '../src/sim/spells';
@@ -245,25 +246,34 @@ test("a goal's rules, as the Battle tab's chip tells them, name no switch that i
   assert.ok(ruleLines(q).some((l) => /ULT Auto off/.test(l)), 'Auto ultimates still stand');
 });
 
-/* ------------------------------------------------------------------ what the count really is (held, so the report's notes stay true) */
+/* ------------------------------------------------------------------ what the count really is (FIX-RULES: the three the papers said and the game did not count) */
 
 const fight = (over: Partial<QuestFight>): QuestFight => ({ won: true, waves: 1, boss: false, heroes: ['knight'], flawless: true, kills: [], dailyCleared: false, ...over });
 
-test('how the game counts three kinds of goal today (FIX-WORDS notes for the director: the words say more than these count)', () => {
-  // 1. A clear's riders are read from the fight that clears (the last wave), not from the whole run.
+test('the game counts what these papers say (FIX-RULES; the rules themselves are held in fix-rules-quests.test.ts)', () => {
+  // 1. A clear's riders are asked of every wave of the clear: a hero's fall in wave 1 spoils "with no hero falling", whatever the last wave was.
   const clear = QUESTS.find((q) => q.id === 'harvestClear')!.goal;
-  assert.equal(goalGain(clear, fight({ mode: 'army', army: 'beasts', tier: 1, cleared: true, boss: true, flawless: true })), 1, 'the last fight flawless clears it, whatever fell before');
-  assert.equal(goalGain(clear, fight({ mode: 'army', army: 'beasts', tier: 1, cleared: true, boss: true, flawless: false })), 0);
-  // 2. A streak counts a day on any gain: Knocking Cellar's 80 a day is not asked, one foe felled in the daily marks the day.
+  const last = { mode: 'army' as const, army: 'beasts', tier: 1, stage: 15, cleared: true, boss: true, flawless: true };
+  const run = {} as Run;
+  logWave(run, fight({ mode: 'army', army: 'beasts', tier: 1, stage: 1, flawless: false }));
+  assert.equal(goalGain(clear, logWave(run, fight(last))), 0, 'a fall in wave 1 spoils the clear');
+  const clean = {} as Run;
+  logWave(clean, fight({ mode: 'army', army: 'beasts', tier: 1, stage: 1 }));
+  assert.equal(goalGain(clear, logWave(clean, fight(last))), 1);
+  // 2. A streak whose paper asks an amount a day counts the day only when the amount is met: Knocking Cellar's 80 foes.
   const m = startedMeta(7);
   m.quests = { active: [], offers: [{ id: 'knockingCellar', giver: 'gwen', day: 20260101 }], done: [], day: 20260101 };
   assert.ok(takeQuest(m, 'knockingCellar', 20260101) && readQuest(m, 'knockingCellar', 20260101));
-  for (const day of [20260101, 20260102, 20260103]) noteQuests(m, fight({ mode: 'daily', kills: ['orcGrunt'] }), day);
-  assert.equal(m.quests.active[0].progress, 3, 'three days, a single foe each');
-  // 3. The Chain of Eleven counts only the seven bosses its goal lists, though its paper says "of any army".
+  noteQuests(m, fight({ mode: 'daily', kills: ['orcGrunt'] }), 20260101);
+  assert.equal(m.quests.active[0].progress, 0, 'one foe is not the day');
+  noteQuests(m, fight({ mode: 'daily', kills: Array.from({ length: 79 }, () => 'orcGrunt') }), 20260101);
+  assert.equal(m.quests.active[0].progress, 1, 'eighty in the day is');
+  // 3. The Chain of Eleven counts any army's boss, as its paper says.
   const keys = QUESTS.find((q) => q.id === 'keysLast')!.goal;
-  assert.equal(goalGain(keys, fight({ mode: 'army', tier: 1, boss: true, bosses: ['lichKing'], ults: [] })), 1);
-  assert.equal(goalGain(keys, fight({ mode: 'army', tier: 1, boss: true, bosses: ['oniKing'], ults: [] })), 0);
+  for (const boss of ['lichKing', 'oniKing', 'forgeTitan', 'forestBoss1']) assert.equal(goalGain(keys, fight({ mode: 'army', tier: 1, boss: true, bosses: [boss], ults: [] })), 1, boss);
+  assert.equal(goalGain(keys, fight({ mode: 'army', tier: 1, boss: true, bosses: ['oniKing'], ults: ['knight'] })), 0, 'no ultimate fired');
+  // (a streak's goal is its amount a day: the three "daily, n days running" papers ask one daily a day)
+  for (const q of QUESTS) if (q.streak && q.goal.kind === 'clearDaily') assert.equal(q.goal.n, 1, q.id);
 });
 
 /* ------------------------------------------------------------------ achievements */
