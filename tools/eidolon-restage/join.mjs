@@ -5,11 +5,12 @@
 // films' players alive and the pictures kept of them.
 //   npm run web && node tools/eidolon-restage/join.mjs [--pick askel] [--runs 5] [--cpu 4] [--short] [--style film] [--shots <dir>]
 //   --end: the strike ends the wave (the page behind it settles too); else its foes outlive it.
+//   --late: a trace of the longest frame from 150 ms after the strike on: how long it was, how long of that the page's thread ran, and what was in it.
 //   ROOT=<another build> for the "before"; ROOT=out/web-plain with --profile names the functions inside the strike's frame and the cut's.
 import { readFileSync, mkdirSync } from 'node:fs';
 import { settled } from '../lib/settledSave.mjs';
 import { serve, launch, opt, args, mid } from '../fix-speed/lib.mjs';
-const PICK = opt('--pick', 'askel'), RUNS = Number(opt('--runs', 5)), CPU = Number(opt('--cpu', 4)), SHORT = args.includes('--short'), STYLE = opt('--style', 'film'), PROFILE = args.includes('--profile'), SHOTS = opt('--shots', '');
+const PICK = opt('--pick', 'askel'), RUNS = Number(opt('--runs', 5)), CPU = Number(opt('--cpu', 4)), SHORT = args.includes('--short'), STYLE = opt('--style', 'film'), LATE = args.includes('--late'), PROFILE = args.includes('--profile') || LATE, SHOTS = opt('--shots', '');
 const END = args.includes('--end');
 const srv = serve();
 const browser = await launch();
@@ -27,6 +28,9 @@ const pss = async () => {
 };
 await page.addInitScript(([owned, xp, id, short, parts]) => {
   window.__work = [];
+  // (the pictures of any size handed to the graphics card from the strike on: a picture not yet decoded is decoded there and then)
+  window.__sent = [];
+  { const P = WebGL2RenderingContext.prototype, f = P.texImage2D; P.texImage2D = function (...a) { const t = performance.now(), o = f.apply(this, a), x = a[a.length - 1], e = window.__game?.eid?.p; if (e && e.t > e.m.STRIKE && x && x.width * x.height > 60000) window.__sent.push(`${Math.round(e.t - e.m.STRIKE)}: ${x.src ? x.src.split('/').slice(-2).join('/').slice(0, 60) : x.constructor.name} ${x.width}x${x.height} ${Math.round(performance.now() - t)} ms`); return o; }; }
   // (the shaders built while a call has the screen: there should be none)
   window.__late = [];
   { const P = WebGL2RenderingContext.prototype, f = P.linkProgram; P.linkProgram = function (p) { const e = window.__game?.eid?.p; if (e) window.__late.push(Math.round(e.t - e.m.STRIKE)); return f.call(this, p); }; }
@@ -96,6 +100,21 @@ const held = async () => { await cdp.send('HeapProfiler.collectGarbage'); await 
   return { cardMB: +(card / 1048576).toFixed(1), textures: n, players: live.length, lastsMB: +(kept / 1048576).toFixed(1) };
 })), MB: await pss() }; };
 await page.evaluate((e) => { window.__end = e; window.__loaf = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__loaf.push([e.startTime, e.duration]); }).observe({ type: 'long-animation-frame' }); } catch { /* none */ } }, END);
+const lates = [];
+if (LATE) await page.evaluate(() => {
+  // (what is put up on the page under the blow, with the pictures in it)
+  window.__put = [];
+  new MutationObserver((l) => {
+    const p = window.__game.eid.p;
+    if (!p || p.t < p.m.STRIKE + 100) return;
+    const at = Math.round(p.t - p.m.STRIKE);
+    for (const m of l) for (const n of m.type === 'attributes' ? (m.attributeName === 'src' || (m.attributeName === 'hidden' && !m.target.hidden) ? [m.target] : []) : m.addedNodes) {
+      if (!(n instanceof Element)) continue;
+      const pics = [n, ...n.querySelectorAll('*')].map((x) => x.currentSrc || x.src || /url\("?([^")]+)/.exec(getComputedStyle(x).backgroundImage)?.[1]).filter(Boolean).map((u) => u.slice(0, 5) === 'data:' ? 'data' : u.split('/').slice(-2).join('/'));
+      if (pics.length) window.__put.push(`${at} ${n.id || n.className || n.tagName}: ${[...new Set(pics)].slice(0, 6).join(', ')}`);
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'hidden'] });
+});
 const rows = [];
 if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 400 }); }
 for (let i = 0; i < RUNS; i++) {
@@ -113,9 +132,38 @@ for (let i = 0; i < RUNS; i++) {
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike * 0.5, { timeout: 30000, polling: 30 });
   const during = i === 0 || i === RUNS - 1 ? await held() : null;
   await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike - 350, { timeout: 30000, polling: 16 });
-  if (PROFILE) { await cdp.send('Profiler.start'); }
+  const events = [];
+  const take = (d) => events.push(...d.value);
+  if (PROFILE) { await cdp.send('Profiler.start');
+  if (LATE) {
+    cdp.on('Tracing.dataCollected', take);
+    await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8', 'disabled-by-default-v8.gc', 'blink.user_timing', 'toplevel'] } });
+    await page.evaluate(() => { const g = window.__game, f = g.frame.bind(g); if (g.__marked) return; g.__marked = true; g.frame = (...a) => { performance.mark(`c${Math.round(g.eid.p ? g.eid.p.t - g.eid.p.m.STRIKE : 99999)}`); return f(...a); }; });
+  } }
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); for (const at of [120, 500, 1200]) { await page.waitForFunction((x) => !window.__game.eid.p || window.__game.eid.p.t > x, strike + at, { polling: 10 }); await page.screenshot({ path: `${SHOTS}/${PICK}-${i}-${at}.png` }); } }
-  await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike + 1000, { timeout: 30000, polling: 30 });
+  await page.waitForFunction((at) => !window.__game.eid.p || window.__game.eid.p.t > at, strike + (LATE ? 1600 : 1000), { timeout: 30000, polling: 30 });
+  if (LATE) {
+    const ended = new Promise((ok) => cdp.once('Tracing.tracingComplete', ok));
+    await cdp.send('Tracing.end');
+    await ended;
+    cdp.off('Tracing.dataCollected', take);
+    const marks = events.filter((e) => /^c-?\d+$/.test(e.name));
+    const tid = marks[0]?.tid, pid = marks[0]?.pid;
+    const mine = events.filter((e) => e.tid === tid && e.pid === pid && e.ph === 'X');
+    const tasks = mine.filter((e) => /RunTask$/.test(e.name)).map((e) => ({ e, clock: Number(marks.find((m) => m.ts >= e.ts && m.ts <= e.ts + e.dur)?.name.slice(1) ?? NaN) })).filter((x) => x.clock > 150 && x.clock < 9000).sort((a, b) => b.e.dur - a.e.dur);
+    const t = tasks[0];
+    if (t) {
+      const inside = mine.filter((e) => e !== t.e && !/RunTask|FunctionCall|FireAnimationFrame|EvaluateScript|v8\.callFunction|V8\.|RunMicrotasks|ThreadControllerImpl|SequenceManager/.test(e.name) && e.ts >= t.e.ts && e.ts + e.dur <= t.e.ts + t.e.dur && e.dur > 2000).sort((a, b) => b.dur - a.dur).slice(0, 9);
+      const gc = mine.filter((e) => /GC/.test(e.name) && e.ts >= t.e.ts && e.ts <= t.e.ts + t.e.dur && e.dur > 1000).sort((a, b) => b.dur - a.dur)[0];
+      const line = { clock: t.clock, ms: Math.round(t.e.dur / 1000), ran: Math.round((t.e.tdur ?? 0) / 1000), next: Math.round((tasks[1]?.e.dur ?? 0) / 1000), gc: gc ? `${gc.name} ${Math.round(gc.dur / 1000)}` : '', inside: inside.map((e) => `${e.name} ${Math.round(e.dur / 1000)}`).join(', ') };
+      lates.push(line);
+      console.log('LATE', JSON.stringify(line));
+      // (every picture decoded on the page's own thread after the strike, wherever it fell)
+      const dec = mine.filter((e) => /Decode/.test(e.name) && e.dur > 3000);
+      console.log('     put up on the page:', (await page.evaluate(() => window.__put.splice(0))).join(' | ').slice(0, 1500));
+      if (dec.length) console.log('     decoded:', dec.map((e) => { const at = marks.filter((m) => m.ts <= e.ts).pop(); return `${e.name} ${Math.round(e.dur / 1000)} ms at ${at?.name.slice(1)}`; }).join(' | '));
+    }
+  }
   const prof = PROFILE ? (await cdp.send('Profiler.stop')).profile : null;
   const w = await page.evaluate((at) => {
     const f = window.__work.filter((x) => x.clock >= 0);
@@ -124,10 +172,13 @@ for (let i = 0; i < RUNS; i++) {
     const near = f.slice(Math.max(0, k - 2), k + 2);
     const say = (x) => ({ clock: Math.round(x.clock), start: x.start, ms: +x.ms.toFixed(1), by: Object.fromEntries(Object.entries(x.by).map(([a, b]) => [a, +b.toFixed(1)]).filter((e) => e[1] >= 1)) });
     const long = f.slice(Math.max(0, k - 3)).reduce((a, x) => (x.ms > a.ms ? x : a));
-    return { cut: say(f[k]), near: near.map(say), join: +near.slice(1, 3).reduce((a, x) => a + x.ms, 0).toFixed(1), long: say(long), other: mid(f.slice(k + 3).map((x) => x.ms)), phase: window.__game.b.phase, whole: Math.round(Math.max(0, ...window.__loaf.filter((x) => x[0] + x[1] > f[k - 1].start - 20 && x[0] < f[k + 1].start).map((x) => x[1]))), over50: Math.round(f.slice(k - 1).reduce((a, x) => a + Math.max(0, x.ms - 50), 0)) };
+    const lateF = f.slice(k).filter((x) => x.clock - at > 150).reduce((a, x) => (!a || x.ms > a.ms ? x : a), null);
+    return { late: lateF && say(lateF), cut: say(f[k]), near: near.map(say), join: +near.slice(1, 3).reduce((a, x) => a + x.ms, 0).toFixed(1), long: say(long), other: mid(f.slice(k + 3).map((x) => x.ms)), phase: window.__game.b.phase, whole: Math.round(Math.max(0, ...window.__loaf.filter((x) => x[0] + x[1] > f[k - 1].start - 20 && x[0] < f[k + 1].start).map((x) => x[1]))), over50: Math.round(f.slice(k - 1).reduce((a, x) => a + Math.max(0, x.ms - 50), 0)) };
     function mid(a) { return +[...a].sort((x, y) => x - y)[Math.floor(a.length / 2)].toFixed(1); }
   }, strike);
   rows.push(w);
+  const sent = await page.evaluate(() => window.__sent.splice(0));
+  if (sent.length) console.log(`run ${i + 1}, handed over from the strike on: ${sent.join(' | ')}`);
   console.log(`run ${i + 1}: strike and cut ${w.join} ms, the longest frame's work ${w.long.ms} ms at ${w.long.clock - strike} ms from the strike, an ordinary frame of the blow ${w.other} ms`);
   console.log('   ', w.near.map((x) => `${x.clock - strike}: ${x.ms}`).join(' | '), JSON.stringify(w.long.by));
   if (prof) {
@@ -138,7 +189,7 @@ for (let i = 0; i < RUNS; i++) {
     const spans = await page.evaluate(() => window.__work.map((x) => [x.start, x.start + x.ms]));
     const busy = [];
     let at = prof.startTime;
-    prof.samples.forEach((s, j) => { at += prof.timeDeltas[j]; const f = node.get(s).callFrame.functionName; if (!/^\((idle|program|root)\)$/.test(f)) busy.push([at / 1000, s, (prof.timeDeltas[j + 1] ?? 0) / 1000]); });
+    prof.samples.forEach((s, j) => { at += prof.timeDeltas[j]; const f = node.get(s).callFrame.functionName; if (!/^\((idle|root)\)$/.test(f)) busy.push([at / 1000, s, (prof.timeDeltas[j + 1] ?? 0) / 1000]); });
     const inSpan = (t) => spans.some(([a, b]) => t >= a && t <= b);
     const end = (await page.evaluate(() => performance.now())) - prof.endTime / 1000;
     let shift = end, best = -1;
@@ -146,7 +197,7 @@ for (let i = 0; i < RUNS; i++) {
     const total = {}, self = {};
     for (const [bt, s, d] of busy) {
       const t = bt + shift;
-      if (!w.near.slice(1, 3).some((x) => t >= x.start && t <= x.start + x.ms)) continue;
+      if (!(LATE ? [w.late] : w.near.slice(1, 3)).some((x) => x && t >= x.start && t <= x.start + x.ms)) continue;
       const name = (n) => `${n.callFrame.functionName || '?'}:${n.callFrame.lineNumber}`;
       self[name(node.get(s))] = (self[name(node.get(s))] ?? 0) + d;
       const seen = new Set();
