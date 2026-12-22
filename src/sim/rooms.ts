@@ -11,9 +11,6 @@ export type RoomId =
   | 'scriptorium'
   | 'vigil'
   | 'lastRites'
-  | 'lookout'
-  | 'nightWatch'
-  | 'farSight'
   | 'sparringYard'
   | 'mentorSeat1'
   | 'mentorSeat2'
@@ -42,9 +39,7 @@ export const ROOMS: readonly Room[] = [
   R('scriptorium', 'library', 5, 'Scriptorium', 'Read a book to a hero of another calling, at three quarters of its strength.', 'quill'),
   R('vigil', 'chapel', 2, 'Vigil', 'In an army run, a hero a life raises stands up with a shield of 15% of its health.', 'candle'),
   R('lastRites', 'chapel', 3, 'Last Rites', 'Once an army run, the first hero to fall in a wave rises at 15% of health after 10 s.', 'cross'),
-  R('lookout', 'watchtower', 1, 'Lookout', 'Opens the Scouted march: see the final boss and every wave\'s foes before they come.', 'eye'),
-  R('nightWatch', 'watchtower', 2, 'Night Watch', 'Opens the Night march: shorter shots below the heights, a moonlit chest.', 'moon'),
-  R('farSight', 'watchtower', 3, 'Far Sight', 'The card after each wave names the next wave\'s foes.', 'compass'),
+  // (WATCHTOWER-GONE: the Watchtower's Lookout, Night Watch and Far Sight went with it: `watchtowerGone.ts`)
   R('sparringYard', 'barracks', 3, 'Sparring Yard', 'Two heroes spar while you are away, for bond points.', 'crossed-swords'),
   R('mentorSeat1', 'hall', 1, 'First Seat', 'A retired hero of level 60 or more can mentor their calling.', 'plinth'),
   R('mentorSeat2', 'hall', 2, 'Second Seat', 'A second mentor, of another calling.', 'plinth'),

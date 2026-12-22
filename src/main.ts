@@ -38,7 +38,7 @@ import { showRecap } from './recapView';
 import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
-import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
+import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, settleWave, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
@@ -124,13 +124,13 @@ import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpell
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
 import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
-import { castleRank, castleTopRank } from './sim/keepMap';
+import { castleRank, castleTopRank, sitesToPlace } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, ordersLine, routeLand, withVigil } from './sim/march';
+import { marchCrowns, marchDef, ordersLine, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -323,18 +323,11 @@ import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { showGearGone } from './gearGoneCard';
+import { showWatchtowerGone } from './watchtowerGoneCard';
 import { midArmy } from './sim/armies';
 import { count } from './sim/numWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
-/** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
-function farSightLine(run: Run, army: ReturnType<typeof waveArmyOf>, stage: number): string[] {
-  // (only after a win, when the run has moved on: to the wave it goes to, past any a forced march skips)
-  const next = run.stage;
-  if (!army || run.over || !farSight(run.castle) || next <= stage || next > army.waves.length) return [];
-  const names = [...new Set(waveFoes(army, next, tierOfRun(run)).map((id) => UNITS[id]?.name ?? id))];
-  return [`Far Sight · next wave: ${names.join(', ')}`];
-}
 const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
 /** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss): it waits on the quest board. */
 const toastFound = (ids: readonly string[]): void => toastLines(ids.map((id) => `Spoils found: ${questById(id)?.title ?? id} · see the quest board`));
@@ -692,8 +685,8 @@ class Game {
       const g = this.meta.gearGone;
       delete this.meta.gearGone;
       saveMeta(this.meta);
-      showGearGone(this.meta, g, () => this.home.openReliquary(), () => saveMeta(this.meta));
-    }
+      showGearGone(this.meta, g, () => this.home.openReliquary(), () => (saveMeta(this.meta), this.tellTowerGone()));
+    } else this.tellTowerGone();
     // (RELEASE-TRIM: a save that played the Assault, now withdrawn, was paid back as it loaded: it says so once, and the stored battle of a
     // storming left under way is dropped from the browser, `assaultGone.ts`)
     if (this.meta.assaultGone) {
@@ -802,20 +795,15 @@ class Game {
       onArmy: (id, tier, auto) => {
         const runSeed = seed && isScenario(scenario) ? seed : clockSeed();
         // (PARTY-LINE 2: the March orders are no longer chosen (the War Council's Plan is gone); a march once any order is open takes the
-        //  default orders, `defaultPicks`, for the party marching: the Chapel's Vigil, Far Sight's first road, the Master's Mark on the first
-        //  hero. An auto replay marches plain)
+        //  default orders, `defaultPicks`: the Chapel's Vigil. An auto replay marches plain)
         const marching = !auto && marchChoice(this.meta, id, tier);
         this.party.open('start', () => {
-          const picks = defaultPicks(this.meta, id);
+          const picks = defaultPicks(this.meta);
           const next = armyRun(runSeed, id, this.meta.party, this.meta.castle, tier);
           if (seed && isScenario(scenario) && next.mode?.kind === 'army') next.mode.scenario = scenario;
           if (marching) {
             const orders = ordersOf(picks, next.seed);
             if (orders) next.orders = orders;
-            // (DEPTH-BUILD: Far Sight's road: the run is fought on that land of the army's)
-            const army = armyById(id);
-            const road = army ? routeLand(orders, landsOf(army)) : undefined;
-            if (road) next.area = road;
           }
           // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
           const kept = withVigil(next.orders, this.meta);
@@ -4432,6 +4420,15 @@ class Game {
     toastLines(lines);
   }
 
+  /** WATCHTOWER-GONE: a save that had the Watchtower was paid back for it as it loaded: its card, once (after the gear's, when both are owed). */
+  private tellTowerGone(): void {
+    const g = this.meta.towerGone;
+    if (!g) return;
+    delete this.meta.towerGone;
+    saveMeta(this.meta);
+    showWatchtowerGone(g, sitesToPlace(this.meta).length > 0, () => this.home.show('castle'), () => saveMeta(this.meta));
+  }
+
   /** SPELL-SLOTS: a spell slot the stars have just opened is told once, by the standard notice (a toast, which the run's recap lists in
    *  its news). While the spellbook is shut the slot takes its default spell (`tellSlots`), so the orbs are drawn again. */
   private tellSpellSlots(): void {
@@ -6356,7 +6353,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? [])], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));

@@ -1291,7 +1291,7 @@ export class Home {
     const top = siteTop(id);
     const art = el('div', `crCardArt${level === 0 ? ' unbuilt' : ''}`);
     const pic = el('img', 'crCardPic');
-    pic.src = lookPicture(id, Math.max(1, level));
+    pic.src = lookPicture(id);
     // (ART-WIRE-7: a gate building's painting is cut out on a clear ground: shown whole, on the card's own dark, not cropped as a scene)
     if (isGateArt(id)) pic.classList.add('crCutout');
     pic.alt = '';
@@ -1366,7 +1366,7 @@ export class Home {
         pick.dataset.site = r.id;
         pick.dataset.state = r.state;
         const pic = el('img', 'crPlotPic');
-        pic.src = lookPicture(r.id, 1);
+        pic.src = lookPicture(r.id);
         pic.alt = '';
         pick.prepend(pic);
       }
@@ -1454,7 +1454,7 @@ export class Home {
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startBuild(m, id, Date.now()));
   }
 
-  /** The card of a building that gives rooms rather than numbers (the Smithy, the Watchtower, the Hall of Legends, the Chapel past level 1). */
+  /** The card of a building that gives rooms rather than numbers (the Mentors' Lodge, the Chapel past level 1). */
   private drawRoomsCard(id: SiteId): void {
     const m = this.meta;
     const level = siteLevel(m.castle, id, chapelBuilt(m));

@@ -105,14 +105,14 @@ test('the orders pay once: cursed crowns and XP x1.4 and a chest; scouted crowns
   assert.equal(marchCrowns(m, { crowns: 50 }, undefined), 0);
 });
 
-test('the modifiers open with the Watchtower and with the army cleared at the tier', () => {
+test('the modifiers open with the army cleared at the tier; the two the Watchtower opened are taken by no march any more', () => {
   const m = { castle: newCastle(), armies: {} as Record<string, { clears: number; hard?: Record<string, { clears: number }> }> };
   assert.equal(marchOpen(m, 'orcs', 0, 'plain').open, true);
-  assert.deepEqual(marchOpen(m, 'orcs', 0, 'scouted'), { open: false, lock: 'Watchtower level 1' });
   assert.deepEqual(marchOpen(m, 'orcs', 1, 'cursed'), { open: false, lock: 'Clear this army on Hard first' });
-  m.castle.watchtower = 1;
-  assert.equal(marchOpen(m, 'orcs', 0, 'scouted').open, true);
-  assert.equal(marchOpen(m, 'orcs', 0, 'night').open, false);
+  // (WATCHTOWER-GONE: neither is offered, nor opened by a tower left in a castle)
+  assert.deepEqual(MARCHES_OPEN.map((d) => d.id), ['plain', 'cursed', 'forced']);
+  m.castle.watchtower = 3;
+  for (const id of ['scouted', 'night'] as const) assert.equal(marchOpen(m, 'orcs', 0, id).open, false);
   m.armies.orcs = { clears: 1 };
   assert.equal(marchOpen(m, 'orcs', 0, 'cursed').open, true);
   assert.equal(marchOpen(m, 'orcs', 1, 'forced').open, false);
@@ -120,17 +120,11 @@ test('the modifiers open with the Watchtower and with the army cleared at the ti
   assert.equal(marchOpen(m, 'orcs', 1, 'forced').open, true);
 });
 
-import { farSight, routeLand, routesOf } from '../src/sim/march';
+import { MARCHES_OPEN, routeLand } from '../src/sim/march';
 import { landsOf } from '../src/sim/armies';
 
-test('Far Sight opens the roads (one a land of the army) and the next wave\'s foes; a road sets the land of every wave', () => {
+test('a run that set out by a road before the Watchtower went keeps it: a road sets the land of every wave', () => {
   const lands = landsOf(ARMIES[0]);
-  const castle = newCastle();
-  assert.deepEqual(routesOf(lands, castle), []);
-  assert.equal(farSight(castle), false);
-  castle.watchtower = 3;
-  assert.deepEqual(routesOf(lands, castle), [...lands]);
-  assert.equal(farSight(castle), true);
   assert.equal(routeLand({ route: lands[1] }, lands), lands[1]);
   assert.equal(routeLand({ route: 'oasis' }, lands), undefined, 'not this army\'s land');
   const r = run();
