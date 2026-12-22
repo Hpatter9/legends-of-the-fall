@@ -84,7 +84,7 @@ export function toastAchievements(list: readonly Achievement[]): void {
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */
 export function toastStones(n: number): void {
-  toast(`${ravens(n)} for your trouble: crowns now buy chests, and chests hold ravens`);
+  toast(`${ravens(n)}: crowns now buy chests, and chests hold ravens`);
 }
 
 /** Toasts for these lines, one after another (DEPLOY-ZOOM: an earned deploy helper's unlocking). */

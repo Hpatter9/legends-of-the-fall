@@ -1526,7 +1526,7 @@ class Game {
       const panel = document.getElementById('panel');
       const r = panel?.getBoundingClientRect();
       const anchor: Anchor = r ? { x: 32, y: r.top - 20 } : { x: 32, y: 320 };
-      showQuip(anchor, 'Duchess kicked a cabbage! (Heals 10% max HP)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip(anchor, 'Duchess kicks a cabbage onto the field: the first to reach it heals 10%', { goat: true, hold: 2200 });
     }
   }
 

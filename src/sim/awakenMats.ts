@@ -16,7 +16,7 @@ export interface Ore {
   /** The class trait it awakens. */
   trait: string;
   name: string;
-  /** One wry line for the panel and the pouch. */
+  /** One line on it, for the panel and the pouch. */
   line: string;
   /** The class's aura colour (`auraStyles.ts`), which the icon is tinted to. */
   colour: number;
@@ -28,19 +28,19 @@ const o = (trait: string, name: string, colour: number, line: string): Ore => ({
 
 /** Every class's ore. */
 export const ORES: Readonly<Record<string, Ore>> = {
-  guardian: o('guardian', 'Oathgold', 0xffd24a, 'Melted down from promises kept. There is not a great deal of it.'),
-  bulwark: o('bulwark', 'Bastion Bronze', 0xf0b860, 'Scraped off a wall that refused to fall. The wall is still sulking.'),
-  blade: o('blade', 'Whetblood Ore', 0xe0304a, 'Sharpens anything it touches, including tempers.'),
-  marksman: o('marksman', 'Windglass', 0xdbe8f4, 'Splinters of a gust that never missed. Handle by the edges.'),
-  gunner: o('gunner', 'Saltpetre Cake', 0xf2d35a, 'Smells of burnt eyebrows. Keep away from candles, and from Siege Bot.'),
-  caster: o('caster', 'Hexquartz', 0xb06cff, 'Hums in a key that wizards find soothing and cats do not.'),
-  arcanist: o('arcanist', 'Starseed', 0x7a86ff, 'Pebbles of night sky. Each one remembers a different tomorrow.'),
-  support: o('support', 'Hearthsalt', 0xfff0b8, 'Warm to the touch, and tastes faintly of soup.'),
-  beast: o('beast', 'Fang Amber', 0xff6a2a, 'Something with teeth is asleep inside. Do not knock.'),
-  assassin: o('assassin', 'Nightglass', 0x6a46a8, 'Hard to find, harder to see, and someone has always just pocketed it.'),
-  trickster: o('trickster', 'Moonmilk Pearls', 0xc6d2ff, 'Count them twice; the answer will differ.'),
-  warden: o('warden', 'Mossjade', 0x6cd060, 'Grows back if you chip it, which the jewellers find rude.'),
-  vanguard: o('vanguard', 'Charge Cinders', 0xffa040, 'Still warm from the last time someone ran at a wall.'),
+  guardian: o('guardian', 'Oathgold', 0xffd24a, 'Melted down from promises kept. There has never been much of it.'),
+  bulwark: o('bulwark', 'Bastion Bronze', 0xf0b860, 'Chipped from a wall that refused to fall.'),
+  blade: o('blade', 'Whetblood Ore', 0xe0304a, 'It was found under a battlefield. It is still sharp enough to cut.'),
+  marksman: o('marksman', 'Windglass', 0xdbe8f4, 'A gust of wind, struck by lightning and turned to glass.'),
+  gunner: o('gunner', 'Saltpetre Cake', 0xf2d35a, 'It smells of old sieges. Keep it away from the lamps.'),
+  caster: o('caster', 'Hexquartz', 0xb06cff, 'Hold it to your ear, and it repeats the last spell spoken near it.'),
+  arcanist: o('arcanist', 'Starseed', 0x7a86ff, 'Pebbles of night sky. Each one remembers the star it fell from.'),
+  support: o('support', 'Hearthsalt', 0xfff0b8, 'Warm to the touch, like a stone taken out of the hearth.'),
+  beast: o('beast', 'Fang Amber', 0xff6a2a, 'Something with teeth lies inside it. It has been asleep a long time.'),
+  assassin: o('assassin', 'Nightglass', 0x6a46a8, 'It takes the light and gives none back. You find it by touch.'),
+  trickster: o('trickster', 'Moonmilk Pearls', 0xc6d2ff, 'They show the moon, even on nights when there is none.'),
+  warden: o('warden', 'Mossjade', 0x6cd060, 'Break a piece off, and by spring it has grown back.'),
+  vanguard: o('vanguard', 'Charge Cinders', 0xffa040, 'Still warm, from the last charge that broke a line.'),
 };
 export const ORE_TRAITS: readonly string[] = Object.keys(ORES);
 

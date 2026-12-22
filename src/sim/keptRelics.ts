@@ -71,7 +71,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   mourningBell: { id: 'mourningBell', name: 'Mourning Bell', rarity: 'common', lore: 'It rings once for each who rises.', plays: 'ten lives', n: { hp: [0.6, 0.8] }, glyph: 'B' },
   // ---- Rare
   runeLoupe: { id: 'runeLoupe', name: "Rune-Setter's Loupe", rarity: 'rare', lore: 'See the rune truly, and it gives more.', plays: 'runes', n: { rune: [0.1, 0.3] }, glyph: 'R' },
-  astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "The stars agreed to the king's request.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
+  astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "Through it, the stars stand closer.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
   graveBell: { id: 'graveBell', name: "Gravecaller's Bell", rarity: 'rare', lore: 'The dead and the tamed answer it alike.', plays: 'summoners: Undead, Beast, Machine', n: { summon: [0.15, 0.35] }, glyph: 'G' },
   heraldHorn: { id: 'heraldHorn', name: "Herald's Horn", rarity: 'rare', lore: "When it sounds, the king's word comes sooner.", plays: 'the Decree', n: { decree: [0.2, 0.45] }, glyph: 'H' },
   lastLantern: { id: 'lastLantern', name: 'Last Light Lantern', rarity: 'rare', lore: 'It burns brightest in the last watch.', plays: 'ten lives', n: { atk: [0.12, 0.25], guard: [0.08, 0.15] }, glyph: 'L' },
@@ -89,7 +89,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   lichPhylactery: { id: 'lichPhylactery', name: "The Lich King's Phylactery", rarity: 'unique', lore: 'He kept his death in a jar. Now you keep it.', plays: 'Undead', n: { ms: [8000, 8000], atk: [0.6, 0.6] }, feat: 'Clear the Undead Legion on Legendary.', glyph: 'L' },
   firstCrown: { id: 'firstCrown', name: 'Crown of the First King', rarity: 'unique', lore: 'Two voices spoke from the first throne.', plays: 'the Decree', n: {}, feat: 'Clear all nine armies.', glyph: 'C', art: 'sunCrown' },
   // (LONG-ROAD 3: the named Legendary of the old gear, a relic now, won only at the Long Road's sixth waystone)
-  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It is a long song.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
+  gravesong: { id: 'gravesong', name: 'Gravesong', rarity: 'unique', lore: 'A scythe that hums the names of everyone it has cut. It takes a long time to end.', plays: 'fast killers, Assassins', n: { heal: [0.08, 0.08], all: [0.04, 0.04], per: [0.03, 0.03], max: [0.3, 0.3] }, feat: "Reach the Long Road's sixth waystone (stage 60).", glyph: 'G' },
 };
 
 export const KEPT_IDS = Object.keys(KEPT) as KeptId[];

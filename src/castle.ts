@@ -81,7 +81,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ffd700',
     statName: 'Starting Run Gold',
     perLevelShort: '+10 Gold / Lv',
-    lore: 'Overflowing royal vaults that fund every march with rich starting coin.',
+    lore: 'The royal vaults. They pay for every march.',
   },
   {
     id: 'armoury',
@@ -104,7 +104,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ff4d4d',
     statName: 'Hero Max Vitality',
     perLevelShort: '+6% HP / Lv',
-    lore: 'Rigorous royal drills and iron rations. Toughens every hero with lasting health.',
+    lore: 'Hard drill and iron rations. Toughens every hero with lasting health.',
   },
   {
     id: 'mageTower',
@@ -527,7 +527,7 @@ export class CastleScene {
     const claimed = !!meta && treatFoundToday(meta, today);
 
     if (claimed) {
-      showQuip({ x: clientX, y: clientY }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip({ x: clientX, y: clientY }, 'Duchess stands up. There is nothing more in the hay today.', { who: 'Duchess', goat: true, hold: 2200 });
       return;
     }
 
