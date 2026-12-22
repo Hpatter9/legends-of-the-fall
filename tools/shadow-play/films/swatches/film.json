@@ -1,0 +1,9 @@
+{
+  "title": "The kit's glass, growths and weathers, one a second (never shipped)",
+  "length": 16,
+  "sample": "docs/samples/shadow-play/swatches.mp4",
+  "figures": { "keep": ["src/art/war-table/keep-5.webp", 3, 3] },
+  "lands": ["warcamp", "graveyard", "autumn", "forest", "temple", "snow", "shrine", "volcano", "forge"],
+  "music": [["camp", 0, 0, 16, 1, 0.5, 1]],
+  "cues": []
+}

@@ -1,27 +1,13 @@
 // WITCH-SHADOW: "The Annotated Winter", the Frost Witch's quest (`src/sim/questData/kings.ts`, `questBattleData/kings.ts`) as a shadow play.
 // She corrects the Wildwood in frost; the wood objects; its oldest reader comes to close her book, and closes it: the picture is a page,
 // and its covers slam. She breaks them and turns the page with him still on it, to a new chapter. `FILM.frame(t)` draws the frame at t
-// seconds; nothing reads a clock. The glass is gl.js; the joints and the stepping of frames are the intro's (`tools/intro-shadow/`, /kit/).
+// seconds; nothing reads a clock. The stage is the kit's (tools/shadow-play/).
 
-import { makeGL } from './gl.js';
-import { buildRig, drawPuppet, at, drawFrame } from '/kit/puppet.js';
+import * as E from '/kit/engine.js';
+import { W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, layer, far, mid, clear as ice, nearRaw, glow, top, topGlow, cover, spare as notes, img, tex, wipe, camSet, toScreen, poly, ember, mist, limb, branch, tree, words, lock, crystal, shards, flake, groundY, ground, drawPuppet, at, drawFrame } from '/kit/engine.js';
 
-const W = 720, H = 1280, FPS = 30, PI = Math.PI;
 export const T = { study: 0, wood: 5.2, reader: 10.5, shut: 15.0, burst: 17.2, turn: 19.75, keep: 21.3, end: 27.6 };
-
-const sat = (x) => Math.min(1, Math.max(0, x)), lerp = (a, b, k) => a + (b - a) * k, seg = (u, a, b) => sat((u - a) / (b - a));
-const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - x, 3), inn = (x) => x * x * x;
-const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-const rnd = (n) => { const s = Math.sin(n * 127.1 + 31.7) * 43758.5453; return s - Math.floor(s); };
-const breath = (t, k = 0) => 1 + 0.05 * Math.sin(t * 1.3 + k) + 0.03 * Math.sin(t * 2.3 + k * 2.3);
-
-const layer = () => new OffscreenCanvas(W, H).getContext('2d');
-const far = layer(), mid = layer(), ice = layer(), nearRaw = layer(), near = layer(), glow = layer(), top = layer(), topGlow = layer(), wordsUp = layer(), cover = layer(), notes = layer();
-const img = {}, tex = {}; let glx;
 const MAGIC = [0.36, 0.9, 1.0];
-const wipe = (cs) => { for (const c of cs) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.strokeStyle = '#000'; } };
-const camSet = (ctx, cam, par = 1) => { const z = cam[2]; ctx.setTransform(z, 0, 0, z, W / 2 - (360 + (cam[0] - 360) * par) * z, H / 2 - (640 + (cam[1] - 640) * par) * z); };
-const toScreen = (cam, [x, y]) => [(x - cam[0]) * cam[2] + W / 2, (y - cam[1]) * cam[2] + H / 2];
 
 // ---- the puppets ---------------------------------------------------------------------------------------------------------------
 
@@ -43,53 +29,12 @@ const RIGS = {
   }, eyes: [[505, 172], [532, 172]] },
 };
 
-const poly = (c, pts) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
-/** A burning point on a glow plane. */
-function ember(c, x, y, r, col, k = 1, wide = 1) {
-  if (k <= 0 || r <= 0) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.scale(wide, 1);
-  const g = c.createRadialGradient(0, 0, 0, 0, 0, r), s = (a, w) => `rgba(${col.map((v) => Math.round(255 * lerp(v, 1, w))).join(',')},${a * Math.min(1, k)})`;
-  g.addColorStop(0, s(1, 0.8)); g.addColorStop(0.35, s(0.9, 0.2)); g.addColorStop(1, s(0, 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.restore();
-}
-/** Breath in the cold: a few soft puffs leaving a mouth, spreading as they go. */
-function mist(c, x, y, s, t, every, dir = 1) {
-  for (let n = 0; n < 2; n++) { const p = ((t / every + n * 0.5) % 1); for (let i = 0; i < 5; i++) { const a = p * 1.15 - i * 0.05; if (a <= 0 || a >= 1) continue;
-    ember(c, x + dir * s * (12 + 120 * out(a) + 10 * i), y + s * (6 - 26 * a + 7 * Math.sin(i * 2 + t)), s * (12 + 46 * a), [0.42, 0.52, 0.72], 0.055 * Math.sin(a * PI), 1.4); } }
-}
-/** A tapering limb along a bent line; hands back its end. */
-function limb(c, x, y, a, len, w0, w1, bend) {
-  const n = 10, L = [], R = []; let px = x, py = y, an = a; for (let i = 0; i <= n; i++) { const w = lerp(w0, w1, i / n) / 2; L.push([px - Math.sin(an) * w, py + Math.cos(an) * w]); R.push([px + Math.sin(an) * w, py - Math.cos(an) * w]); if (i < n) { an += bend / n; px += Math.cos(an) * len / n; py += Math.sin(an) * len / n; } }
-  poly(c, [...L, ...R.reverse()]); c.fill(); return [px, py, an];
-}
-/** A branch that forks into twigs like a hand; `k` closes the hand towards `aim`. */
-function branch(c, x, y, a, len, w, seed, t, k, depth = 0) {
-  const sway = 0.05 * Math.sin(t * 1.2 + seed * 3.1 + depth); const [ex, ey, ea] = limb(c, x, y, a + sway, len, w, w * 0.55, (rnd(seed) - 0.5) * 1.1 + k * 0.5 * (rnd(seed + 5) - 0.2)); if (depth > 2) return;
-  const n = depth === 0 ? 3 : 2; for (let i = 0; i < n; i++) branch(c, ex, ey, ea + (i - (n - 1) / 2) * (0.75 - 0.25 * k) + (rnd(seed + i * 7 + 1) - 0.5) * 0.5, len * (0.55 + 0.2 * rnd(seed + i + 2)), w * 0.52, seed + i * 3.7 + 11, t, k, depth + 1);
-}
-function tree(c, x, y, h, w, seed, t, k, dir) {
-  const lean = (rnd(seed) - 0.5) * 0.24; poly(c, [[x - w * 1.5, y + 30], [x - w * 0.62, y - h * 0.12], [x - w * 0.42 + lean * h, y - h], [x + w * 0.42 + lean * h, y - h], [x + w * 0.62, y - h * 0.12], [x + w * 1.6, y + 30]]); c.fill();
-  for (let i = 0; i < 6; i++) { const q = 0.34 + 0.12 * i + 0.05 * rnd(seed + i), s = i % 2 ? 1 : -1, toward = lerp(s, dir, k * (s === dir ? 1 : 0.0)); branch(c, x + lean * h * q, y - h * q, (toward > 0 ? -0.55 : PI + 0.55) + k * (dir > 0 ? 0.55 : -0.55) * (s === dir ? 1 : 0), h * (0.11 + 0.05 * rnd(seed + i + 9)) * (1 + 0.5 * k * (s === dir ? 1 : 0)), w * 0.34, seed + i * 13, t, k * (s === dir ? 1 : 0.2)); }
-}
-/** Words lit a letter after another. */
-function words(c, str, x, y, px, k, o = {}) {
-  c.save(); c.font = `${o.style ?? ''} ${o.weight ?? 400} ${px}px '${o.font ?? 'IM Fell English'}'`; c.textBaseline = 'alphabetic'; c.letterSpacing = `${o.space ?? 1}px`; let cx = o.left ? x : x - c.measureText(str).width / 2; const n = str.length; c.fillStyle = o.col ?? '#cfe8ff'; let pen = [cx, y];
-  for (let i = 0; i < n; i++) { const a = sat(k * (n + 3) - i), w = c.measureText(str[i]).width; if (a > 0) { c.globalAlpha = a * (o.alpha ?? 1); c.fillText(str[i], cx, y); pen = [cx + w * a, y]; } cx += w; } c.restore(); return pen;
-}
-const LEGEND = [
+const CAPTIONS = [
   [['She wrote corrections', 'on the wood.'], 0.7, 4.3, 4.8], [['The wood objected.'], 6.4, 9.4, 9.9], [['Its oldest reader came', 'to close her book.'], 11.0, 14.4, 14.9],
   [['\u201cThe end.\u201d'], 15.3, 16.8, 17.2], [['She turned the page.'], 18.5, 21.1, 21.6], [['A new chapter: a keep', 'that would not fall.'], 22.8, 27.0, 27.5],
 ];
-function legend(t) {
-  for (const [lines, t0, t1, t2] of LEGEND) { const a = 1 - seg(t, t1, t2); if (t < t0 || a <= 0) continue; const total = lines.join('').length; let done = 0; const d = Math.min(1.5, 0.045 * total);
-    lines.forEach((s, i) => { const s0 = t0 + d * done / total, s1 = t0 + d * (done + s.length) / total; done += s.length; const k = seg(t, s0, s1); if (k > 0) words(wordsUp, s, 360, (lines.length > 1 ? 1146 : 1172) + i * 52, 42, k, { space: 1.5, alpha: a, col: '#d6eaff' }); }); }
-}
-
 // ---- her, close ----------------------------------------------------------------------------------------------------------------
 
-/** A lock of hair: held at one end, curling, the wind a little later along it. */
-function lock(c, x, y, a, len, w, curl, t, k, wind = 1) {
-  const n = 14, L = [], R = []; let px = x, py = y, an = a; for (let i = 0; i <= n; i++) { const q = i / n, wd = w * (1 - q) * (0.55 + 0.45 * Math.sin(q * PI)) + 0.8; const aa = an + wind * 0.22 * q * Math.sin(t * 2.1 - q * 2.6 + k); L.push([px - Math.sin(aa) * wd, py + Math.cos(aa) * wd]); R.push([px + Math.sin(aa) * wd, py - Math.cos(aa) * wd]); an += curl / n * (0.5 + 1.2 * q); px += Math.cos(aa) * len / n; py += Math.sin(aa) * len / n; }
-  poly(c, [...L, ...R.reverse()]); c.fill();
-}
 const FACE = new Path2D(`M 468 186 C 506 200 531 234 541 268 C 545 284 543 292 547 301 C 557 322 582 344 602 365 C 608 374 601 383 588 385 C 578 387 570 387 566 391 C 566 399 575 404 581 412 C 585 419 575 423 566 425 C 575 428 582 434 579 443
   C 576 451 565 452 563 460 C 562 470 575 478 574 494 C 572 512 549 523 525 526 C 497 530 474 542 463 562 C 452 600 450 640 466 700 L 320 700 C 344 640 344 590 326 540 C 276 500 256 400 288 300 C 318 210 400 168 468 186 Z`);
 const CROWN = [[318, 224, -0.62, 74, 15], [346, 200, -0.44, 104, 17], [366, 192, -0.3, 66, 11], [390, 180, -0.22, 142, 19], [412, 176, -0.12, 82, 12], [436, 172, -0.02, 188, 23], [460, 175, 0.1, 86, 12], [482, 182, 0.2, 128, 17], [504, 196, 0.36, 74, 12]];
@@ -133,42 +78,21 @@ function bust(c, g, t, o) {
   c.setTransform(base); return { ...places, nib };
 }
 
-// ---- ice -------------------------------------------------------------------------------------------------------------------------
-
-/** One crystal of ice standing at (x, y): three cut faces of different thickness (the green channel is how thick). */
-function crystal(c, x, y, h, w, lean, a = 0.86) {
-  if (h < 2) return; const tx = x + lean * h, face = (pts, g) => { poly(c, pts); c.fillStyle = `rgba(0,${g},0,${a})`; c.fill(); };
-  face([[x - w, y], [x - w * 0.86 + lean * h * 0.62, y - h * 0.66], [tx, y - h], [x - w * 0.15 + lean * h * 0.5, y - h * 0.5], [x - w * 0.2, y]], 236); face([[x - w * 0.2, y], [x - w * 0.15 + lean * h * 0.5, y - h * 0.5], [tx, y - h], [x + w * 0.42 + lean * h * 0.55, y - h * 0.56], [x + w * 0.4, y]], 150); face([[x + w * 0.4, y], [x + w * 0.42 + lean * h * 0.55, y - h * 0.56], [tx, y - h], [x + w * 0.9 + lean * h * 0.62, y - h * 0.62], [x + w, y]], 70);
-}
-/** Ice broken: its pieces thrown, falling, each turning to light and going out. `k` seconds since it broke. */
-function shards(c, g, pts, k, o = {}) {
-  if (k <= 0) return; for (let i = 0; i < pts.length; i++) { const [x, y, s] = pts[i], a = -PI / 2 + (rnd(i * 3.1) - 0.5) * 2.6, v = (o.v ?? 240) * (0.4 + rnd(i + 0.5)); const px = x + Math.cos(a) * v * k, py = y + Math.sin(a) * v * k + 520 * k * k * 0.5, r = s * (1 - 0.35 * seg(k, 0.5, 1.7)), an = rnd(i) * 7 + (rnd(i + 8) - 0.5) * 9 * k, f = 1 - seg(k, 0.55 + 0.7 * rnd(i + 4), 1.1 + 0.8 * rnd(i + 4)); if (f <= 0) continue;
-    const P = [0, 1, 2, 3].map((j) => { const b = an + j * 1.57 + (rnd(i * 7 + j) - 0.5) * 0.9, q = r * (j % 2 ? 0.45 : 1); return [px + Math.cos(b) * q, py + Math.sin(b) * q]; });
-    if (c) { poly(c, P); c.fillStyle = `rgba(0,${Math.round(90 + 150 * rnd(i + 2))},0,${0.8 * f})`; c.fill(); } g.save(); g.globalCompositeOperation = 'lighter'; poly(g, P); g.fillStyle = `rgba(150,225,255,${(o.g ?? 0.4) * f * (0.4 + 0.6 * seg(k, 0.1, 0.7)) * (0.6 + 0.4 * Math.sin(k * 14 + i))})`; g.fill(); g.restore(); }
-}
-/** A snowflake drawn in light, arm by arm. */
-function flake(c, x, y, R, k, rot, w = 5, a = 1) {
-  if (k <= 0) return; c.save(); c.translate(x, y); c.rotate(rot); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(110,220,255,${a})`;
-  for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * PI / 3); const L = R * out(sat(k * 1.5 - i * 0.07)); c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.stroke(); c.lineWidth = w * 0.7;
-    for (const [q, l] of [[0.24, 0.14], [0.42, 0.26], [0.6, 0.32], [0.78, 0.18], [0.9, 0.09]]) { const g = out(seg(L / R, q, q + 0.22)); if (g <= 0) continue; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, -R * q); c.lineTo(s * R * l * g * 0.82, -R * (q + l * g * 0.5)); c.stroke(); } } c.restore(); }
-  c.lineWidth = w * 0.7; const h = out(seg(k, 0.35, 0.8)); for (const q of [0.24, 0.52]) { c.globalAlpha = h; c.beginPath(); for (let i = 0; i <= 6; i++) { const b = i * PI / 3 - PI / 2; c[i ? 'lineTo' : 'moveTo'](Math.cos(b) * R * q, Math.sin(b) * R * q); } c.stroke(); } c.restore();
-}
-
 // ---- the scenes: each draws its planes and says how its glass and its air are lit ------------------------------------------------
 
-const groundY = (x, y0, amp, seed) => y0 + amp * (Math.sin(x * 0.006 + seed) * 0.6 + Math.sin(x * 0.017 + seed * 2.1) * 0.3 + Math.sin(x * 0.041 + seed * 3.3) * 0.1);
-function ground(c, y0, amp, seed) { c.beginPath(); c.moveTo(-500, 1700); for (let x = -500; x <= 1220; x += 8) c.lineTo(x, groundY(x, y0, amp, seed)); c.lineTo(1220, 1700); c.closePath(); c.fill(); }
-const G0 = (t) => ({ uTime: t, uCam: [360, 640, 1], uRect: [-90, -150, 900, 1580], uCell: 62, uLead: 1.9, uSat: 0.7, uSkew: 0.12, uTint: [0.92, 0.98, 1.1], uLight: [360, 560], uLightR: 420, uLightI: 1, uAmb: 0.2, uLightCol: [0.72, 0.85, 1.0], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: MAGIC, uFrost: [0, 0, 0, 0], uFrost2: [0, 0, 0, 0], uAurora: 0, uFlash: 0 });
-const C0 = (t) => ({ uTime: t, uLightS: [360, 560], uWind: [0.6, 1], uHaze: 0.5, uShaft: 0.8, uSnow: 0.45, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.035, 0.04, 0.11] });
+/** Cold glass, cut like ice, and snow. */
+const COLD = { uK: [1, 0.46], uSkew: 0.12, uFacet: 1, uSat: 0.7, uPalMix: 0.66, uPal0: [0.3, 0.52, 0.95], uPal1: [0.52, 0.42, 0.95], uPal2: [0.72, 0.84, 1], uPal3: [0.18, 0.28, 0.72], uLead: 1.9, uTint: [0.92, 0.98, 1.1], uLightCol: [0.72, 0.85, 1], uLight2Col: MAGIC, uLightI: 1, uAmb: 0.2, uFlashCol: [0.7, 0.88, 1] };
+const chill = (G, C) => { Object.assign(G, COLD); Object.assign(C, { uWK: 1, uW: 0.45, uWind: [0.6, 1], uFarTint: [0.035, 0.04, 0.11] }); };
 const SCRIPT = { style: 'italic', left: true, col: '#6fe3ff', space: 0.6 };
 
 /** Her study in the wood: close, in profile, writing on the bark in frost. */
 const NOTES = [['Too many', 470, 384], ['leaves.', 484, 428], ['See ch. 3.', 466, 482]];
 function study(t, G, C) {
+  chill(G, C);
   const u = t, cam = [lerp(336, 362, io(seg(u, 0, 5.2))), lerp(600, 634, io(seg(u, 0, 5.2))), lerp(1.12, 1.0, io(seg(u, 0, 5.0)))]; const L = [250, 380];
   Object.assign(G, { uTexA: tex.crystal, uCam: cam, uCell: 74, uLight: L, uLightR: 420, uLightI: 1.5 * breath(t) * seg(u, -0.25, 0.8), uAmb: 0.26 }); const all = out(seg(u, 4.55, 5.2));
-  G.uFrost = [560, 480, 60 + 330 * out(seg(u, 0.6, 4.6)) + 500 * inn(seg(u, 4.2, 5.2)), 0.95]; G.uFrost2 = [330, 210, 240 * io(seg(u, 0.2, 4.4)) + 900 * all, 0.6];
-  Object.assign(C, { uLightS: toScreen(cam, L), uSnow: 0.35, uWind: [0.35, 0.8] }); for (const c of [far, mid, nearRaw, ice]) camSet(c, cam); camSet(glow, cam);
+  G.uGrow = [560, 480, 60 + 330 * out(seg(u, 0.6, 4.6)) + 500 * inn(seg(u, 4.2, 5.2)), 0.95]; G.uGrow2 = [330, 210, 240 * io(seg(u, 0.2, 4.4)) + 900 * all, 0.6];
+  Object.assign(C, { uLightS: toScreen(cam, L), uW: 0.35, uWind: [0.35, 0.8] }); for (const c of [far, mid, nearRaw, ice]) camSet(c, cam); camSet(glow, cam);
   // (the great trunk she writes on; others beyond)
   tree(far, 20, 1180, 1500, 60, 4, t, 0, 1); far.beginPath(); far.moveTo(440, 1500); far.bezierCurveTo(476, 1000, 446, 700, 456, 300); far.bezierCurveTo(462, 100, 440, -60, 400, -200); far.lineTo(900, -200); far.lineTo(900, 1500); far.closePath(); far.fill(); branch(far, 452, 60, PI + 0.5, 110, 36, 3, t, 0);
   // (three lines, the hand following the last letter)
@@ -186,12 +110,13 @@ const SPIKES = Array.from({ length: 11 }, (_, i) => ({ x: 372 + i * 38 + 16 * rn
 const SATYRS = [[2, 730, 1.15, 9, 0], [1, 850, 1.25, 10, 0.4], [3, 960, 1.15, 9, 0.8]];
 /** The wood: her whole figure among the trees; the wood closing in; her cast; then the Last Reader. */
 function wood(t, G, C) {
+  chill(G, C);
   const a = t - T.wood; const shake = 9 * Math.exp(-7 * Math.max(0, t - 9.75)) * (t > 9.75 ? 1 : 0) + 13 * Math.exp(-5 * Math.max(0, t - 13.25)) * (t > 13.25 ? 1 : 0) + 5 * Math.exp(-6 * Math.max(0, t - 11.35)) * (t > 11.35 ? 1 : 0) + 5 * Math.exp(-6 * Math.max(0, t - 12.05)) * (t > 12.05 ? 1 : 0);
   const cam = [lerp(330, 372, io(seg(t, 5.2, 9))) + shake * Math.sin(t * 61), lerp(690, 640, io(seg(t, 5.2, 8))) + shake * Math.cos(t * 53), lerp(1.16, 1.0, io(seg(t, 5.2, 8.2))) + 0.05 * io(seg(t, 12.4, 15))];
   const big = seg(t, 10.4, 12.6), L = [lerp(400, 430, big), lerp(600, 380, big)]; const menace = io(seg(t, 6.3, 7.6)) * (1 - 0.8 * io(seg(t, 9.75, 10.4))) + 0.7 * big;
   Object.assign(G, { uTexA: tex.snow, uCam: cam, uCell: 58, uLight: L, uLightR: lerp(430, 520, big), uLightI: (1.45 - 0.35 * menace) * breath(t), uAmb: 0.22, uTint: [0.88, 0.94, 1.12] });
-  G.uFrost = [330, 640, 1500 * (1 - io(seg(t, 5.2, 6.4))) - 200 * seg(t, 5.2, 6.4), 0.95]; if (t > 8.6) { G.uFrost = [330, 1040, 620 * out(seg(t, 8.65, 9.3)) * (1 - 0.65 * seg(t, 10, 13)), 0.9]; }
-  Object.assign(C, { uLightS: toScreen(cam, L), uSnow: 0.5 + 0.45 * big, uWind: [lerp(0.7, 2.6, big), 1 + 0.4 * big] }); for (const c of [far, mid, ice, nearRaw, glow]) camSet(c, cam);
+  G.uGrow = [330, 640, 1500 * (1 - io(seg(t, 5.2, 6.4))) - 200 * seg(t, 5.2, 6.4), 0.95]; if (t > 8.6) { G.uGrow = [330, 1040, 620 * out(seg(t, 8.65, 9.3)) * (1 - 0.65 * seg(t, 10, 13)), 0.9]; }
+  Object.assign(C, { uLightS: toScreen(cam, L), uW: 0.5 + 0.45 * big, uWind: [lerp(0.7, 2.6, big), 1 + 0.4 * big] }); for (const c of [far, mid, ice, nearRaw, glow]) camSet(c, cam);
   // (trees that lean in and close their hands)
   for (const [x, w, s] of [[96, 34, 2], [318, 26, 6], [462, 30, 9], [604, 40, 12]]) tree(far, x + (big ? 60 * big * Math.sign(x - 400) : 0), 1080, 1300, w, s, t, menace, x < 215 ? 1 : -1);
   // (her notes on their bark; they flicker as the wood objects)
@@ -223,10 +148,14 @@ function wood(t, G, C) {
   return 8;
 }
 
+/** Behind the shut book: nothing to see. */
+function blank() {}
+
 /** After her covers break: the Reader close, lunging; ice climbing him until he is a picture on the page. */
 function lunge(t, G, C) {
+  chill(G, C);
   const tt = Math.min(t, 19.45), u = tt - T.burst; const cam = [430 - 14 * u, 600, 1.0 + 0.02 * u]; const L = [500, 470], froze = seg(t, 18.5, 19.5);
-  Object.assign(G, { uTexA: tex.snow, uCam: cam, uCell: 66, uLight: L, uLightR: 520, uLightI: 1.35 * breath(tt), uAmb: 0.26, uTint: [0.86, 0.92, 1.14], uFrost: [560, 1180, 1250 * io(froze), 0.42] }); Object.assign(C, { uLightS: toScreen(cam, L), uSnow: 0.9 * (1 - 0.5 * froze), uWind: [2.4 * (1 - froze), 1], uFarTint: [0.05, 0.055, 0.16] });
+  Object.assign(G, { uTexA: tex.snow, uCam: cam, uCell: 66, uLight: L, uLightR: 520, uLightI: 1.35 * breath(tt), uAmb: 0.26, uTint: [0.86, 0.92, 1.14], uGrow: [560, 1180, 1250 * io(froze), 0.42] }); Object.assign(C, { uLightS: toScreen(cam, L), uW: 0.9 * (1 - 0.5 * froze), uWind: [2.4 * (1 - froze), 1], uFarTint: [0.05, 0.055, 0.16] });
   for (const c of [far, mid, ice, nearRaw, glow]) camSet(c, cam);   const go = back(seg(u, 0.1, 1.1)); far.fillStyle = '#000'; ground(mid, 1210, 14, 2.2);
   const pose = { x: lerp(730, 618, go), y: 1500, scale: 0.84, flip: true, rot: -0.1 * go, sy: 1, parts: { head: { rot: 0.22 + 0.05 * Math.sin(tt * 2) }, cloak: { wave: 2.2 * (1 - froze) }, spear: { rot: lerp(0.1, -0.3, go), dy: -40 * go } } };
   const m = drawPuppet(far, RIGS.reader, pose, tt);
@@ -242,9 +171,10 @@ function lunge(t, G, C) {
 const KEEP = { x: 462, y: 400, s: 0.285 };
 /** The new chapter: a winter night, the keep standing, her sign over it. */
 function chapter(t, G, C) {
+  chill(G, C);
   const u = t - T.keep, cam = [lerp(372, 360, seg(u, 0, 6)), lerp(610, 640, io(seg(u, -1, 2.5))), lerp(1.12, 1.0, io(seg(u, -1.4, 2.6))) + 0.085 * io(seg(t, 24.2, 27.9))]; const L = [KEEP.x, 420], bloom = out(seg(t, 24.15, 25.6));
-  Object.assign(G, { uTexA: tex.graveyard, uCam: cam, uCell: 52, uSat: 0.5, uLight: L, uLightR: 330, uLightI: 0.42 * breath(t), uAmb: 0.13, uTint: [0.6, 0.76, 1.25], uAurora: 0.85, uLight2: L, uLight2R: 260, uLight2I: 0.16 * bloom, uFrost: [KEEP.x, 420, 360 * bloom, 0.25] });
-  Object.assign(C, { uLightS: toScreen(cam, L), uSnow: 0.55, uWind: [0.45, 0.7], uFarTint: [0.03, 0.045, 0.1], uShaft: 0.8 }); for (const c of [far, mid, ice, nearRaw, glow]) camSet(c, cam);
+  Object.assign(G, { uTexA: tex.graveyard, uCam: cam, uCell: 52, uSat: 0.5, uLight: L, uLightR: 330, uLightI: 0.42 * breath(t), uAmb: 0.13, uTint: [0.6, 0.76, 1.25], uAurora: 0.85, uLight2: L, uLight2R: 260, uLight2I: 0.16 * bloom, uGrow: [KEEP.x, 420, 360 * bloom, 0.25] });
+  Object.assign(C, { uLightS: toScreen(cam, L), uW: 0.55, uWind: [0.45, 0.7], uFarTint: [0.03, 0.045, 0.1], uShaft: 0.8 }); for (const c of [far, mid, ice, nearRaw, glow]) camSet(c, cam);
   far.beginPath(); far.moveTo(-300, 1500); for (let x = -300; x <= 1100; x += 16) far.lineTo(x, 960 - 150 * Math.abs(Math.sin(x * 0.0061 + 0.7)) - 60 * Math.abs(Math.sin(x * 0.017)) - 14 * rnd(x)); far.lineTo(1100, 1500); far.closePath(); far.fill();
   // (the keep on its crag, a flag of hers climbing its tallest tower)
   mid.fillStyle = '#000'; mid.drawImage(img.keep, KEEP.x - 621 * KEEP.s, KEEP.y, 1242 * KEEP.s, 1320 * KEEP.s); mid.beginPath(); mid.moveTo(270, 1500); for (const [x, y] of [[318, 1080], [330, 960], [322, 850], [344, 772], [376, 738], [576, 734], [612, 766], [642, 850], [650, 950], [690, 1040], [760, 1500]]) mid.lineTo(x, y); mid.closePath(); mid.fill();
@@ -261,11 +191,6 @@ function chapter(t, G, C) {
   for (let i = 0; i < 11; i++) { const [wx, wy] = [[0, 190], [-22, 250], [24, 262], [-64, 300], [66, 306], [-6, 318], [-108, 336], [108, 340], [-40, 352], [42, 356], [2, 372]][i]; const k = seg(t, 24.9 + i * 0.11, 25.15 + i * 0.11); if (k > 0) { const [ax, ay] = toScreen(cam, [KEEP.x + wx * 0.95, KEEP.y + wy * 0.86 - 10]); ember(glow, ax, ay, 5.5 * (1 + 0.5 * Math.sin(k * PI)) * breath(t * 1.5, i), [0.62, 0.86, 1.0], k, 0.65); } }
   nearRaw.fillStyle = '#000'; for (let i = 0; i < 12; i++) { nearRaw.beginPath(); nearRaw.ellipse(i * 66 - 10, 1320 + 14 * rnd(i + 7), 62, 40 + 26 * rnd(i + 2), 0, 0, 7); nearRaw.fill(); } for (const [px, h] of [[690, 250], [30, 190]]) { for (let k = 0; k < 5; k++) { nearRaw.beginPath(); nearRaw.moveTo(px, 1300 - h + k * h * 0.13); nearRaw.lineTo(px - 26 - k * 13, 1300 - h * 0.72 + k * h * 0.19); nearRaw.lineTo(px + 26 + k * 13, 1300 - h * 0.72 + k * h * 0.19); nearRaw.fill(); } }
   return 8;
-}
-
-function drawScene(n, fn, t) {
-  wipe([far, mid, ice, nearRaw, near, glow]); const G = G0(t), C = C0(t); const blur = fn(t, G, C); near.filter = `blur(${blur}px)`; near.drawImage(nearRaw.canvas, 0, 0); near.filter = 'none';
-  glx.scene(n, G, C, { uFar: far.canvas, uMid: mid.canvas, uIce: ice.canvas, uNear: near.canvas, uGlow: glow.canvas });
 }
 
 // ---- the book ----------------------------------------------------------------------------------------------------------------------
@@ -294,9 +219,9 @@ function grip(edge, side, t, k) {
   if (k <= 0) return; top.save(); top.fillStyle = '#02030a'; for (let i = 0; i < 5; i++) { const y = 560 + i * 44 + 8 * Math.sin(i * 2), a = side > 0 ? PI + 0.12 * (i - 2) : 0.12 * (2 - i); let [x1, y1, a1] = limb(top, edge + side * 26, y, a, 74 + 16 * (i % 2), 26, 20, side * 0.5); const [x2, y2, a2] = limb(top, x1, y1, a1 + side * 0.4, 52, 21, 14, side * 0.9); limb(top, x2, y2, a2, 34, 14, 2, side * 0.8); } top.restore();
 }
 
-function frame(t) {
-  wipe([top, topGlow, wordsUp]); const P = { uTime: t, uSeed: Math.round(t * FPS) % 251, uTurn: -1, uBend: 0, uShut: -1, uSeam: 0, uGust: t < 5.8 ? seg(t, 4.65, 5.8) : 0, uKick: [0, 0] };
-  if (t < T.wood) drawScene(0, study, t); else if (t < T.shut + 0.05) drawScene(0, wood, t); else if (t >= T.burst - 0.05 && t < T.keep) drawScene(0, lunge, t); if (t >= T.turn && t < T.keep) drawScene(1, chapter, t); if (t >= T.keep) drawScene(0, chapter, t);
+/** What stands before the picture, and the page's own moves. */
+function before(t, P) {
+  P.uGustCol = [0.42, 0.54, 0.86]; P.uGust = t < 5.8 ? seg(t, 4.65, 5.8) : 0; if (t >= T.turn && t < T.keep) E.scene(1, chapter, t);
   // (the covers swing to, and slam)
   if (t > 13.95 && t < T.burst) { const k = seg(t, 14.0, T.shut), ph = 1.62 * (1 - (k < 0.55 ? 0.42 * io(k / 0.55) : 0.42 + 0.58 * inn((k - 0.55) / 0.45))); P.uShut = ph; const e = 360 * Math.cos(ph) * 1500 / (1500 - 360 * Math.sin(ph)); if (t < T.shut + 0.7) { if (t < 14.72) { grip(e, -1, t, 1); grip(W - e, 1, t, 1); } }
     const s = 16 * Math.exp(-8 * Math.max(0, t - T.shut)) * (t >= T.shut ? 1 : 0) + 3.5 * seg(t, 16.3, 17.2); P.uKick = [s * Math.sin(t * 71), s * Math.cos(t * 57)];
@@ -308,14 +233,6 @@ function frame(t) {
     const p = bust(top, topGlow, t, { x: -128 - 640 * gone, y: 318 + 60 * gone, s: 0.68, tilt: -0.07 + 0.05 * Math.sin(t * 1.5) * 0.5 - 0.1 * sw + 0.05 * gone, hand: [hx, hy, lerp(lerp(0.5, 0.05, up), -0.75, sw)], flick: up, wind: 1.5 - 0.8 * seg(t, 18, 19) + 1.2 * Math.sin(sw * PI) });
     ember(topGlow, ...p.nib, (12 + 16 * up + 12 * Math.sin(sw * PI)) * breath(t * 3), MAGIC, seg(t, 17.6, 18.0) * (1 - seg(t, 20.8, 21.2))); if (sw > 0 && sw < 1) for (let i = 1; i < 9; i++) { const q = io(seg(t - i * 0.03, 19.7, 20.7)); if (q > 0) ember(topGlow, p.nib[0] + (sw - q) * 260, p.nib[1] + 10 * Math.sin(i) + 60 * (sw - q), 13 * (1 - i / 9), MAGIC, 0.6 * (1 - i / 9)); } mist(topGlow, ...p.mouth, 0.85, t, 2.2); }
   if (t >= T.turn && t < T.keep) { const k = seg(t, T.turn, T.keep); P.uTurn = k < 0.25 ? 0.72 * (1 - Math.pow(1 - k / 0.25, 2)) * 1 : lerp(0.72, 1.9, Math.pow((k - 0.25) / 0.75, 1.15)); P.uBend = 0.9 * Math.sin(Math.min(1, k * 1.15) * PI); }
-  legend(t); glx.page(P, { uCover: cover.canvas, uTop: top.canvas, uTopGlow: topGlow.canvas, uWords: wordsUp.canvas });
-  return document.getElementById('film').toDataURL('image/png');
 }
 
-async function load() {
-  const get = async (n) => createImageBitmap(await (await fetch(`work/${n}`)).blob()); glx = makeGL(document.getElementById('film'));
-  for (const n of Object.keys(RIGS)) buildRig(RIGS[n], await get(`${n}.png`)); img.keep = await get('keep.png'); for (const k of [1, 2, 3]) img['satyr' + k] = await get(`satyr${k}.png`); for (const l of ['snow', 'crystal', 'graveyard', 'forest']) tex[l] = glx.tex(await get(`land-${l}.jpg`), true);
-  await Promise.all(["40px 'IM Fell English'", "italic 40px 'IM Fell English'", "900 40px 'Cinzel Decorative'", "700 40px 'Cinzel Decorative'"].map((f) => document.fonts.load(f))); bookCover();
-  window.FILM = { fps: FPS, total: T.end, frame, T }; window.ready = true;
-}
-load();
+E.play({ length: T.end, rigs: RIGS, captions: CAPTIONS, words: { col: '#d6eaff' }, before, ready: bookCover, scenes: [[0, T.wood, study], [T.wood, T.shut + 0.05, wood], [T.shut + 0.05, T.burst - 0.05, blank], [T.burst - 0.05, T.keep, lunge], [T.keep, 99, chapter]] });
