@@ -24,6 +24,7 @@ python3 tools/shadow-play/make.py look orcs-warlord 1,2.5,4   # stills, 10 s: fi
 python3 tools/shadow-play/make.py run  orcs-warlord           # the whole film at 6 frames a second, a minute: work/run.jpg
 python3 tools/shadow-play/make.py film orcs-warlord           # finished (about 20 s a second of film): src/films/<name>.mp4 and a contact sheet
 python3 tools/shadow-play/make.py sound orcs-warlord          # the sound again, the picture as it is
+python3 tools/shadow-play/make.py mend  orcs-warlord 3.5 5    # only those seconds drawn again, set into the finished film
 ```
 
 1. **Read** what the present film or scene tells, where it plays (`src/storyFilmRules.ts`), the character's own words.
@@ -49,6 +50,9 @@ python3 tools/shadow-play/make.py sound orcs-warlord          # the sound again,
 
 ## Lessons
 
+- **`ember`, `mist` and `fire` take places on the screen** (`toScreen(cam, ...)`, `at(m.part, ...)`); `light` takes one in the scene. The wrong one is right
+  until the camera moves.
+- **Look for the holes**: a bright slit at a shoulder or a waist as a part turns. `patch` closes it.
 - **Black on black vanishes.** Before a big black figure put the other on `far` (hazed), on `behind` with a glow climbing it (`uFog`), or leave
   glass between them. Most faults of the first drafts were this one.
 - **A painting that looks at us has no face as a shadow.** Draw a profile for whoever is seen close: brow, nose, lips, chin, and one thing that
@@ -73,9 +77,9 @@ python3 tools/shadow-play/make.py sound orcs-warlord          # the sound again,
 | orcs-warlord | 5 a web, as a drum's laced skin | blood, soot | embers | to a drum's beat | the drum's skin is the sun |
 | undead-warlord | 1 tall diamonds | grave green to ice | rain that turns to snow | things rise | the dead stand up in the reflection first; their king hangs under the ice |
 | beasts-warlord | 3 scales | harvest gold | leaves | a charge, never stopping | the hill is his back, the ruin his crown |
-| wildwood-warlord | 0 leaded leaves, warped | moss, sap | fireflies | growth | the trees are his ribs of antler |
-| labyrinth-warlord | 6 a maze | sandstone, torchlight | dust | walls slide | the maze closes into his face |
-| ogres-warlord | 2 courses of boulders | slate, firelight | snow | footfalls | the mountain gets up |
-| yokai-warlord | 3 waves | indigo, vermilion | petals | a procession, sideways | the lanterns are his eyes |
-| infernal-warlord | 0 as flame | sulphur, crimson | ash | wings | the contract he signs is the film |
-| golems-warlord | 4 hexagons | brass, molten | sparks | machinery | he is assembled before us |
+| wildwood-warlord | 0 leaded leaves, warped | moss, sap | fireflies | growth, a turning over | the roots are his antlers, upside down |
+| labyrinth-warlord | 6 a maze | sandstone, torchlight | dust | walls slide; a doll's house | its stones make his face |
+| ogres-warlord | 2 courses of boulders | slate, firelight | snow | footfalls | he drinks the watch's supper; the wall he breaks is the window |
+| yokai-warlord | 3 waves (ringed) | indigo, vermilion | petals | a procession, sideways | it is all on his fan |
+| infernal-warlord | 0 as flame | sulphur, crimson; first a parchment | sparks | wings, a wheel of imps | the picture is the contract, and burns |
+| golems-warlord | 4 hexagons | brass, molten | sparks | machinery | he is assembled before us; the light is the hammer's |

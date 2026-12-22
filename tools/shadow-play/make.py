@@ -6,6 +6,7 @@ figures, lands, music, cues, length).
     python3 tools/shadow-play/make.py run <film>                      a quick look at the whole film, six frames a second: work/run.jpg
     python3 tools/shadow-play/make.py film <film>                     the whole film, finished: src/films/<out>.mp4 (or "sample" in film.json), and
                                                                      its contact sheet in docs/samples/shadow-play/
+    python3 tools/shadow-play/make.py mend <film> 3.5 5              only those seconds drawn again, set into the finished film
     python3 tools/shadow-play/make.py cuts <film> [names]             a film's other cuts (`cuts` in film.json): only the seconds that differ are drawn
     python3 tools/shadow-play/make.py sound <film>                    the sound again under the picture already drawn
 """
@@ -111,18 +112,27 @@ def seal(d, c, name, small):
     sound(d, c, small, out); sheet(out, os.path.join(s, name + '-sheet.jpg'), 4, 12); print(out, os.path.getsize(out), 'bytes,', loudness(out), 'LUFS')
 
 
+def splice(d, a, b, v):
+    """Seconds a to b of a finished film drawn again and set into it: `video.mp4` and the new stretch, joined as `v`."""
+    w, k = os.path.join(d, 'work'), WORKERS; n0, n1 = round(a * 30), round(b * 30); at = [n0 + (n1 - n0) * i // k for i in range(k + 1)]
+    ps = [node(d, '--from', at[i] / 30, '--to', at[i + 1] / 30, '--out', os.path.join(w, f'c{i}.mp4'), stdout=subprocess.DEVNULL) for i in range(k)]
+    if any([p.wait() for p in ps]): sys.exit(1)
+    base = os.path.join(w, 'video.mp4'); total = int(subprocess.check_output(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', base]).decode().strip().strip(',')); new = [f'[{i + 1}:v]' for i in range(k)]
+    f, order = [], []
+    if n0 > 0: f.append(f'[0:v]trim=end_frame={n0},setpts=PTS-STARTPTS[h]'); order.append('[h]')
+    order += new
+    if n1 < total: f.append(f'[0:v]trim=start_frame={n1},setpts=PTS-STARTPTS[t]'); order.append('[t]')
+    f.append(''.join(order) + f'concat=n={len(order)}:v=1,fps=30[v]')
+    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', base, *sum((['-i', os.path.join(w, f'c{i}.mp4')] for i in range(k)), []), '-filter_complex', ';'.join(f), '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', v])
+
+
 def cuts(d, c, name, only):
     """A film with cuts (`cuts`: {"file": work file that names the cut, "each": [...], "from", "to", "out", "kbps"}): each is the finished film with only those
     seconds drawn again, so `film` must have been made first."""
-    q, w = c['cuts'], os.path.join(d, 'work'); base = os.path.join(w, 'video.mp4'); a, b = q['from'], q['to']; tell = os.path.join(w, q['file'])
+    q, w = c['cuts'], os.path.join(d, 'work'); tell = os.path.join(w, q['file'])
     try:
         for r in only or q['each']:
-            json.dump(r, open(tell, 'w')); k = WORKERS; ps = []; n0, n1 = round(a * 30), round(b * 30)
-            for i in range(k): ps.append(node(d, '--from', (n0 + (n1 - n0) * i // k) / 30, '--to', (n0 + (n1 - n0) * (i + 1) // k) / 30, '--out', os.path.join(w, f'c{i}.mp4'), stdout=subprocess.DEVNULL))
-            if any([p.wait() for p in ps]): sys.exit(1)
-            v = os.path.join(w, 'cut.mp4'); ins = sum((['-i', os.path.join(w, f'c{i}.mp4')] for i in range(k)), []); mid = ''.join(f'[{i + 1}:v]' for i in range(k))
-            subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', base, *ins, '-filter_complex', f'[0:v]split[x][y];[x]trim=end_frame={n0},setpts=PTS-STARTPTS[h];[y]trim=start_frame={n1},setpts=PTS-STARTPTS[t];[h]{mid}[t]concat=n={k + 2}:v=1,fps=30[v]', '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', v])
-            small, out = os.path.join(w, 'cutsmall.mp4'), os.path.join(ROOT, q['out'] % r)
+            json.dump(r, open(tell, 'w')); v = os.path.join(w, 'cut.mp4'); splice(d, q['from'], q['to'], v); small, out = os.path.join(w, 'cutsmall.mp4'), os.path.join(ROOT, q['out'] % r)
             for p in ('1', '2'): subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', v, '-c:v', 'libx264', '-preset', 'slower', '-b:v', '%dk' % q['kbps'], '-pass', p, '-passlogfile', os.path.join(w, 'x264c'), '-pix_fmt', 'yuv420p', '-an', '-f', 'mp4', small])
             sound(d, c, small, out); print(out, os.path.getsize(out), 'bytes,', loudness(out), 'LUFS', flush=True)
     finally:
@@ -137,5 +147,6 @@ if __name__ == '__main__':
     if do == 'look': look(d, sys.argv[3], *map(int, sys.argv[4:6]))
     if do == 'run': parts(d, c['length'], 5); sheet(os.path.join(d, 'work/run.mp4'), os.path.join(d, 'work/run.jpg'), 6, 15, 128)
     if do == 'film': cut(d, c); parts(d, c['length'], 1); finish(d, c, name)
+    if do == 'mend': v = os.path.join(d, 'work/video.mp4'); splice(d, float(sys.argv[3]), float(sys.argv[4]), v + '.new.mp4'); os.replace(v + '.new.mp4', v); finish(d, c, name)
     if do == 'cuts': cuts(d, c, name, sys.argv[3:])
     if do == 'sound': seal(d, c, name, os.path.join(d, 'work/small.mp4'))

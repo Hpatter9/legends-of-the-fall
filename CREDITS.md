@@ -955,9 +955,9 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   lands. Its music is the game's own `camp` and `victory` (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and *Battle March*
   (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
   Cinzel Decorative. See `docs/notes/intro-shadow.md`.
-- **The story films, shadow plays** (SHADOW-PLAY, `src/films/<army>-warlord.mp4` for the orcs, the undead and the beasts so far): made as the
+- **The story films, shadow plays** (SHADOW-PLAY, `src/films/<army>-warlord.mp4` for all nine armies): made as the
   intro is, by the game's own code (`tools/shadow-play/`): black paper cut from the outlines of the game's own paintings (the cutscene
-  paintings of the foes, the war table's keep) and its foe sheets painted again, before stained glass whose colours are taken from the
+  paintings of the foes, the war table's keep), its foe sheets painted again and its hero sheets, before stained glass whose colours are taken from the
   cutscene lands. Their music is the game's own `battle` and `boss` (EPIC-MUSIC); their effects are CC0-SOUNDS' recordings; their words are
   set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
