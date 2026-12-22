@@ -301,6 +301,7 @@ import { addHorn, boundOf, chosenOf, hornGain } from './sim/warHorn';
 import { hornEcho } from './sim/relicSets';
 import { openScreen, openScreens } from './screens';
 import { offerUpdate, watchUpdate } from './updateReady';
+import { watchFetching } from './updateProgress';
 import { TacticsView } from './tacticsView';
 import { setTactic } from './sim/tactics';
 import { formationOf, formationSpots, setFormations, shapeFits, type Formation } from './sim/formations';
@@ -1134,6 +1135,7 @@ class Game {
       }
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
+    watchFetching();
     watchUpdate(() => ({
       home: this.homeUp,
       fighting: this.b.phase === 'fight',
