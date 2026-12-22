@@ -4,7 +4,6 @@
 // nothing is added to the game's size; all of it is let go as the film ends.
 
 import { ALL_HEROES, UNITS } from '../sim/units';
-import { MYTHIC_KINDS } from '../sim/mythicRules';
 import type { Scene, Weather } from '../sim/sceneScripts';
 import type { Cast } from '../sim/sceneRules';
 import { settings } from '../settings';
@@ -15,12 +14,13 @@ import { loadRulers, rulerTextures } from './rulerArt';
 import { figArt } from './paintedArt';
 import { LAND_TINTS } from './shadowTints';
 import { figKeyOf, landAt, lookOf } from './paintedRules';
+import { HAND_LIGHT, type HandLight } from './shadowHand';
 import { drawsNow, FilmPace } from './shadowPaceRules';
 import { drawFar, drawGround, drawLetter, drawNear, drawRook, LETTER_LINES } from './shadowLands';
 import { MARGIN, SCENE_W, ShadowGl, type Window } from './shadowGl';
 import {
   actingAt, bodyAt, burstOf, cutOf, headOf, type Cut, EYES, gestureAt, keepsClose, opening, PACE, EYE_COL, framingOf, GROUND, KINDLE_S, lightAt, lookOfLand, playsFor, poseSince, seatOf, spread, riseAt, rowOf, sinkAt, SINK_S, TURN_S, turnAt,
-  toldOf, TOLD_SHEET, type Acting, type Framing, type LandLook, type Row,
+  ownCut, toldOf, type Acting, type Framing, type LandLook, type Row,
 } from './shadowRules';
 
 const ROWS: readonly Row[] = ['idle', 'walk', 'attack', 'attack2', 'hurt', 'dead'];
@@ -157,6 +157,34 @@ const readFigure = (d: Uint8ClampedArray, w: number, h: number): { x0: number; x
   const b = w - [...cols].reverse().findIndex((c) => c > deep);
   return { x0: x0 / w, x1: x1 / w, y0: y0 / h, y1: y1 / h, core: [Math.max(0, a) / w, Math.min(w, b) / w], light: sum / n, face: faceIn(d, w, h, y0, y1), torn };
 };
+/** A painting kept black but where a hand has opened it (`shadowHand.ts`): there its own light comes through, `times` as strong. */
+const byHand = (pic: ImageBitmap | HTMLCanvasElement, l: HandLight): HTMLCanvasElement => {
+  const [cv, g] = canvas(pic.width, pic.height);
+  g.lineCap = g.lineJoin = 'round';
+  g.save();
+  g.scale(cv.width / 50, cv.height / 100);
+  const open = new Path2D(l.open);
+  g.fill(open);
+  g.lineWidth = 0.5;
+  g.stroke(open);
+  g.lineWidth = 1.1;
+  g.stroke(new Path2D(l.line));
+  g.globalCompositeOperation = 'destination-out';
+  g.lineWidth = 0.5;
+  g.stroke(new Path2D(l.shut));
+  g.restore();
+  g.globalCompositeOperation = 'source-in';
+  g.drawImage(pic, 0, 0);
+  const [out, o] = canvas(pic.width, pic.height);
+  o.drawImage(pic, 0, 0);
+  if ('close' in pic) pic.close();
+  o.globalCompositeOperation = 'source-atop';
+  o.fillRect(0, 0, out.width, out.height);
+  o.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < l.times; i++) o.drawImage(cv, 0, 0);
+  cv.width = 1;
+  return out;
+};
 const nextFrame = (): Promise<void> => new Promise((ok) => (document.hidden ? setTimeout(ok, 16) : requestAnimationFrame(() => ok())));
 const ease = (from: number, to: number, dt: number, s: number): number => to + (from - to) * Math.exp(-dt / s);
 const mul = (c: readonly number[], k: number): number[] => c.map((v) => v * k);
@@ -290,8 +318,7 @@ export class ShadowStage {
         const l = shot.lines?.[b];
         for (const c of this.framing(i, b).close) paint(this.paintKey(c.who, i));
         const told = this.told(l?.text);
-        if (told && TOLD_SHEET[told]) add(TOLD_SHEET[told], () => this.makePaper('', 0, TOLD_SHEET[told]));
-        else paint(told);
+        paint(told);
         if (l && acts[l.who]?.visible) paint(this.paintKey(l.who, i));
         const lone = this.lone(i, this.framing(i, b));
         if (lone) paint(this.paintKey(lone, i));
@@ -342,13 +369,13 @@ export class ShadowStage {
     return this.cast[id]?.kind === 'standKing' ? 'king' : this.sheetOf(id, look);
   }
 
-  private async makePaper(id: string, look: number, sheet?: string): Promise<void> {
-    const key = sheet ?? this.paperKey(id, look);
+  private async makePaper(id: string, look: number): Promise<void> {
+    const key = this.paperKey(id, look);
     if (!key || this.papers.has(key)) return;
     const king = key === 'king';
     if (!king) await loadSomeSheets([key]);
     // (only the rows this film plays)
-    const wants = new Set<Row>(sheet ? ['idle'] : ['idle', 'walk']);
+    const wants = new Set<Row>(['idle', 'walk']);
     // (one who speaks steps up and raises what it carries)
     if (this.scene.shots.some((s) => s.lines?.some((l) => l.who === id))) wants.add('attack');
     for (const s of this.scene.shots)
@@ -373,7 +400,7 @@ export class ShadowStage {
     const one = rows.get('idle')![0];
     const figure = king ? one.frame.height * 0.8 : figureOf(key);
     const res = one.source.resolution || 1;
-    const k = (sheet || key.startsWith('eidolon_') ? 420 : PAPER_FIG) / (figure * res);
+    const k = (key.startsWith('eidolon_') ? 420 : PAPER_FIG) / (figure * res);
     const total = [...rows.values()].reduce((n, l) => n + l.length, 0);
     const texs = [...rows.values()].flat();
     const [fw, fh] = [one.frame.width * res, one.frame.height * res];
@@ -404,7 +431,7 @@ export class ShadowStage {
     }
     const right = king || facesRightOf(key);
     const kind = this.cast[id]?.kind;
-    const person = !sheet && (king || (!!kind && ALL_HEROES.includes(kind) && !BEASTS.has(kind)));
+    const person = king || (!!kind && ALL_HEROES.includes(kind) && !BEASTS.has(kind));
     texs.forEach((t, i) => {
       const q = t.source.resolution || 1;
       const f = t.frame;
@@ -463,8 +490,10 @@ export class ShadowStage {
   }
 
   private async makePaint(key: string, url: string): Promise<void> {
-    const pic = await picture(url);
+    const own = ownCut(key);
+    const painted = await picture(own?.from ?? url);
     if (this.lost) return;
+    const pic = own?.hand ? byHand(painted, HAND_LIGHT[key]) : painted;
     // (where the figure lies in its picture, and how white it is, from a thumbnail of it)
     const [, tg] = canvas(48, 72);
     tg.drawImage(pic, 0, 0, 48, 72);
@@ -475,7 +504,7 @@ export class ShadowStage {
     const k = PAINT_H / pic.height;
     const px = pic.height * (b.y1 - b.y0);
     const [near, far] = white ? [0.05, 0.1] : face ? [0.19, 0.44] : [0.055, 0.22];
-    const tex = await this.gl.paper(pic, { w: pic.width * k, h: PAINT_H, blur: face ? 0.75 : 1.1, pierce: white ? 4 : 3.2, near: px * near, far: px * far, over: white ? 1.05 : face ? 0.98 : 1.12, bias: white ? 0.025 : 0.05, torn: face || key === 'keep' ? [0, 0] : b.torn }, this.slice);
+    const tex = await this.gl.paper(pic, { w: pic.width * k, h: PAINT_H, blur: face ? 0.75 : 1.1, pierce: white ? 4 : 3.2, near: px * near, far: px * far, over: own?.over ?? (white ? 1.05 : face ? 0.98 : 1.12), bias: own?.bias ?? (white ? 0.025 : 0.05), torn: face || key === 'keep' ? [0, 0] : b.torn }, this.slice);
     const set = headOf(key);
     this.paints.set(key, { tex, aspect: pic.width / pic.height, x: (b.x0 + b.x1) / 2, top: b.y0, bottom: b.y1, wide: b.x1 - b.x0, core: b.core, head: set?.[0] ?? Math.max(b.x0, Math.min(b.x1, b.face[0])), crown: set?.[1] ?? b.y0, small: face });
     if ('close' in pic) pic.close();
@@ -526,10 +555,7 @@ export class ShadowStage {
   private paintKey(who: string, shot: number): string | null {
     const m = this.scene.cast[who];
     const k = m && figKeyOf(m, this.cast[who], lookOf(this.scene, who, shot));
-    // (no paper can be cut from a painting with its own ground, the Mythics', nor from one with a sun behind the figure, the Eidolons': these stand
-    //  as their battle sheets have them)
-    if (!k || TOLD_SHEET[k] || (MYTHIC_KINDS as readonly string[]).includes(k.replace(/^(hero|awake):/, ''))) return null;
-    return figArt(k) ? k : null;
+    return k && figArt(k) ? k : null;
   }
 
   private framing(shot: number, beat: number): Framing {
@@ -767,13 +793,7 @@ export class ShadowStage {
     }
     if (snap) this.ghost.key = told ?? this.ghost.key;
     this.ghost.on = snap ? (told ? 1 : 0) : ease(this.ghost.on, told && told === this.ghost.key ? 1 : 0, dt, told ? 0.7 : 0.3);
-    const wild = this.papers.get(TOLD_SHEET[this.ghost.key] ?? '');
-    if (wild && this.ghost.on > 0.01) {
-      // (one that has fought is seen moving, as it does)
-      const hh = Math.min(0.5 * sh * wild.tall, (SCENE_W * 1.06 * wild.tall) / Math.max(0.4, wild.back + wild.fore));
-      this.puppet(wild, actingAt('idle', clock * 0.6, wild.n.idle ?? 1, still), [SCENE_W / 2 + glide * 0.5, fade - sh * 0.03 + (1 - this.ghost.on) * hh * 0.7, wild.aspect * hh, hh], wild.right ? -1 : 1, [0, 0], { ...fig, uInk: mul(haze, 0.55), uGain: lamp * 0.9, uPierce: 0.9 });
-    }
-    const gp = this.ghost.on > 0.01 && !TOLD_SHEET[this.ghost.key] ? this.paints.get(this.ghost.key) : undefined;
+    const gp = this.ghost.on > 0.01 ? this.paints.get(this.ghost.key) : undefined;
     if (gp) {
       const tall = gp.bottom - gp.top;
       // (a letter's lines are written as it is told of)
@@ -964,16 +984,19 @@ export class ShadowStage {
     const tall = p.bottom - p.top;
     const full = tall > 0.62 && p.aspect < 0.9;
     // (the whole figure stands on the ground; from the waist it rises out of the dark; the face fills the glass)
-    if (p.small) k.cut = 'waist';
+    const own = key ? ownCut(key) : undefined;
+    const side = !pair && own?.side === true;
+    if (own?.whole || side) k.cut = 'whole';
+    else if (p.small) k.cut = 'waist';
     const whole = !pair && k.cut === 'whole';
     let shown = pair ? 0.72 : whole ? 0.56 : k.cut === 'face' ? 1.4 : angle === 'low' ? 0.86 : 0.98;
     if (!full && !whole) shown *= 0.66;
     // (one whose painting is wide is drawn to the window's width)
     const width = ((shown * sh) / tall) * p.aspect * p.wide;
-    shown *= Math.min(1, (SCENE_W * (pair ? 0.74 : k.cut === 'face' ? 1.9 : whole ? 0.96 : 1.18)) / width);
+    shown *= Math.min(1, (SCENE_W * (pair ? 0.74 : k.cut === 'face' ? 1.9 : own?.fill ?? (whole ? 0.96 : 1.18))) / width);
     const bow = whole || pair ? 0 : ((p.crown - p.top) / tall) * shown;
     // (what is held above the head may go out of the picture: the head is what is looked at)
-    const high = -bow + (whole ? GROUND + 0.006 - shown : (angle === 'low' && k.cut !== 'face' ? 0.14 : pair ? 0.2 : k.cut === 'face' ? 0.13 : 0.15));
+    const high = -bow + (side ? 0.17 : whole ? GROUND + 0.006 - shown : (angle === 'low' && k.cut !== 'face' ? 0.14 : pair ? 0.2 : k.cut === 'face' ? 0.13 : 0.15));
     // (from one cut to another it is moved in on, not cut to)
     k.tall = k.tall === undefined || this.still ? shown : ease(k.tall, shown, dt, 0.28);
     k.top = k.top === undefined || this.still ? high : ease(k.top, high, dt, 0.28);
@@ -994,10 +1017,10 @@ const w = h * p.aspect;
     // (of a pair, each stands to its side of the middle, a hand's breadth of light between their bodies)
     const [c0, c1] = p.core;
     const inner = SCENE_W / 2 + GAP * (k.side === 'left' ? -0.7 : 0.7);
-    const at = k.side === 'left' ? inner - (c1 - 0.5) * w : k.side === 'right' ? inner + (c1 - 0.5) * w : SCENE_W / 2 + (0.5 - k.mid) * w;
-    const x = at + (this.still || pair ? 0 : (0.5 - near) * 44 * flip * this.stir) + (this.still ? 0 : (1 - Math.min(1, Math.max(0, out))) * -150 * flip) + kick[0] * 1.6;
+    const at = side ? (0.5 - p.x) * w + (p.wide * w) / 2 - 24 : k.side === 'left' ? inner - (c1 - 0.5) * w : k.side === 'right' ? inner + (c1 - 0.5) * w : SCENE_W / 2 + (0.5 - k.mid) * w;
+    const x = at + (this.still || pair ? 0 : (0.5 - near) * 44 * flip * this.stir) + (this.still ? 0 : (1 - Math.min(1, Math.max(0, out))) * (side ? -SCENE_W : -150) * flip) + kick[0] * 1.6;
     if (k.down === null) this.seen.push({ who: k.who, how: 'close', x0: flip > 0 ? x + (c0 - 0.5) * w : x - (c1 - 0.5) * w, x1: flip > 0 ? x + (c1 - 0.5) * w : x - (c0 - 0.5) * w, top: top + (whole || pair ? 0 : (p.crown - p.top) * h), foot });
-    const y = foot + (1 - out) * (foot - top) * 0.95 - b.lift * h + (1 - p.bottom) * h + kick[1] * 1.6;
+    const y = foot + (side ? 0 : 1 - out) * (foot - top) * 0.95 - b.lift * h + (1 - p.bottom) * h + kick[1] * 1.6;
     const lit = talks || !speaker || !pair ? 1 : 0.55;
     const box = [x, y, h * p.aspect, h] as const;
     const bend = [b.bend * flip * 0.6, b.rot * flip] as const;
