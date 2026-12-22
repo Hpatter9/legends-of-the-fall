@@ -2,7 +2,7 @@
 // the buses (music, sfx, ui, ambience) and the master with its limiter, and `MusicPlayer` plays the looped tracks (a battle's
 // music stays steady). They know nothing of the sim or the DOM; `sound.ts` creates them through the engine and is the page's API. Not imported by the tests.
 
-import { AudioProcessor, type SchedulableParam } from '@audiorective/core';
+import { AudioProcessor, ParamSync, type SchedulableParam } from '@audiorective/core';
 import { Limiter } from '@audiorective/effects';
 import type { Cue } from './soundRules';
 import { EPIC_INFO, bakeTrack, type Baked } from './musicBake';
@@ -126,6 +126,14 @@ export class BusMixer extends AudioProcessor<BusParams & { duck: SchedulablePara
     return this.master;
   }
 
+  /** FIX-SOUND: the library reads every volume back ten times a second on a screen-rate loop of its own, for pages that draw them. This page
+   *  asks for a value when it wants one (`read`), so the loop is let go: it ran sixty and more times a second as long as the game was open. */
+  stopReadback(): void {
+    const sync = ParamSync.for(this.context as AudioContext);
+    // (every part's, the limiter's own inner ones among them, which it hands to no one)
+    for (const p of [...((sync as unknown as { _params?: Map<SchedulableParam, unknown> })._params?.keys() ?? [])]) sync.unregister(p);
+  }
+
   /** The node a source plays into for this bus. */
   bus(name: BusName): GainNode {
     return this.buses[name];
@@ -138,7 +146,11 @@ export class BusMixer extends AudioProcessor<BusParams & { duck: SchedulablePara
     const down = to.gain < this.duckTo.gain || to.hz < this.duckTo.hz;
     this.duckTo = to;
     const tc = duckTc(down);
-    for (const p of [this.params.duck, this.params.duckHz]) p.cancelAndHoldAtTime(t);
+    // (a browser without `cancelAndHoldAtTime` (Firefox) holds the value it reads now instead)
+    for (const p of [this.params.duck, this.params.duckHz]) {
+      if (typeof p.audioParam.cancelAndHoldAtTime === 'function') p.cancelAndHoldAtTime(t);
+      else p.cancelScheduledValues(t).setValueAtTime(p.read(), t);
+    }
     this.params.duck.setTargetAtTime(to.gain, t, tc);
     this.params.duckHz.setTargetAtTime(to.hz, t, tc);
   }
@@ -1206,7 +1218,8 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
     }
     const track = this.current;
     this.current = null;
-    if (track) this.setTrack(track);
+    // (FIX-SOUND: at the level it was wanted at: a battle's music, or the results' bed, came back at full after the slider had been to 0)
+    if (track) this.setTrack(track, this.level);
   }
 
   /** Starts a track's stems together on a new loop, fading in from nothing over `fadeS` (null if it is already sounding). */
@@ -1306,7 +1319,7 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
   /** Plays a sting once over the music: the loop under it fades out at once, any track asked for meanwhile waits (the hold
    *  begins now, not when the file is decoded, so a track asked for straight after the sting is the one it leads into), and the
    *  music comes back (the current track, from its top) when the sting's notes have finished, a little before its tail does. */
-  sting(id: StingId, tailSeconds = 6): void {
+  sting(id: StingId, tailSeconds = 6, failed?: () => void): void {
     if (!this.enabled) return;
     this.stopSting(false);
     for (const track of [...this.loops.keys()]) this.release(track, STING_FADE_S);
@@ -1327,15 +1340,25 @@ export class MusicPlayer extends AudioProcessor<{ cutoff: SchedulableParam }> {
           g.disconnect();
           if (this.stingNow === now) this.stingNow = null;
         };
-        this.stingTimer = setTimeout(() => {
+        // (FIX-SOUND: counted on the sound's own clock, which stands still while the game is away or paused. Counted on the page's, the music
+        //  was let back while the sting still had to ring, and coming back played the two on top of each other)
+        const until = ac.currentTime + Math.max(1.5, buf.duration - tailSeconds);
+        const wait = (): void => {
+          const left = until - ac.currentTime;
+          if (left > 0.02) {
+            this.stingTimer = setTimeout(wait, Math.max(100, left * 1000));
+            return;
+          }
           this.stingTimer = null;
           this.holding = false;
           if (this.current && this.enabled) this.play(this.current, null);
-        }, Math.max(1500, (buf.duration - tailSeconds) * 1000));
+        };
+        wait();
       },
       () => {
         // (no sting file: the game goes on without one, and the music comes back at once)
         if (asked !== this.stingAsks || !this.holding) return;
+        failed?.();
         this.holding = false;
         if (this.current && this.enabled) this.play(this.current, null);
       },

@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { CUES, type Cue } from '../src/render/soundRules';
 import { SOUNDS } from '../src/render/audioProcessors';
 import { busOf } from '../src/render/audioMix';
-import { CUE_SAMPLES, SAMPLE_FILES, TakePicker, sampleRate } from '../src/render/cueSamples';
+import { CUE_SAMPLES, LOADED_FILES, SAMPLE_FILES, TakePicker, sampleRate } from '../src/render/cueSamples';
 import { CueBank } from '../src/render/cueBank';
 import { FakeContext, FakeNode, installFakeAudio } from './audioFake';
 // @ts-expect-error (plain JS data: the tool's list of takes, and of the cues kept synthesised with why)
@@ -99,7 +99,7 @@ test('the bank plays a recording on the cue\'s own bus at its level and pan, and
     const buses = { sfx: new FakeNode(ctx), ui: new FakeNode(ctx), show: new FakeNode(ctx), music: new FakeNode(ctx), ambience: new FakeNode(ctx) };
     const bank = new CueBank(ctx as unknown as BaseAudioContext, (n) => buses[n] as unknown as AudioNode);
     await bank.load();
-    assert.equal(decoded.length, SAMPLE_FILES.length);
+    assert.equal(decoded.length, LOADED_FILES.length); // (FIX-SOUND: every file but those of the cues nothing calls)
     assert.ok(decoded.every((u) => u.startsWith('sfx/cues/') && u.endsWith('.opus')));
     assert.equal(bank.has('hitLight'), false);
     assert.equal(bank.play('hitLight', 0, { gain: 1, pitch: 1, bus: 'sfx' }), null, 'no take: the synth plays');

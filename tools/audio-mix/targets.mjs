@@ -28,9 +28,9 @@ export const CUE_TARGET = {
   riseSummon: -27, stingSummon: -22, slam: -25,
   // the stingers of the twists and the scenes
   victory: -24, defeat: -25, steps: -34, twistCurse: -27, twistBlessing: -27, eliteSting: -23,
-  sceneBoss: -22, sceneVictory: -22, skill: -30, spell: -30,
+  sceneBoss: -22, sceneVictory: -22, cineHit: -26, cineWhoosh: -32, cineSwell: -28, skill: -30, spell: -30,
   // blows
-  swingHeavy: -30, hitLight: -28, hitSword: -26, hitHeavy: -23, hitBone: -26, hitFist: -26, hitSpear: -26, crit: -20, block: -25, miss: -39,
+  swingHeavy: -30, swingSword: -33, hitLight: -28, hitSword: -26, hitHeavy: -23, hitBone: -26, hitFist: -26, hitSpear: -26, crit: -20, block: -25, miss: -39,
   // shots
   bow: -28, arrowFly: -39, arrowHit: -27, gun: -26, shell: -37, bulletHit: -27, throwBone: -32, boneClatter: -28,
   // the elements and the skills' voices
