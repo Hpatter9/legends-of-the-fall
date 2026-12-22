@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.804.0',
+    date: '2026-12-21',
+    title: 'A Graver Tale',
+    notes: ['A graver voice: the heroes\' stories and letters, the armies\' scenes and over eighty quests are rewritten without the jokes. More to come.', 'Castle looks: buy back any earlier look of a building or the keep with crowns, and show the one you like best.', 'Shorter waits between waves, and the game asks once if you left a hero on the bench.', 'Easier to read: marks are told apart by shape as well as colour, and very narrow screens keep every button whole.', 'Safer saves: a full phone never loses a run\'s pay, and an older version never writes over a newer save.'],
+  },
+  {
     version: '0.803.0',
     date: '2026-12-21',
     title: 'Last Rites',
