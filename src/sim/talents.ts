@@ -49,6 +49,7 @@ export const RESPEC_PER_POINT = 25;
 export const TAL_KEYS: Readonly<Record<string, string>> = {
   pow: 'Skill damage, healing and what a skill calls up: a share more of the hero\'s attack while it casts',
   ultPow: 'The same, for the ultimate only',
+  runePow: 'An Arcana rune\'s skill power: a share more of every skill and the ultimate as they are cast (multiplied, not added)',
   dur: 'A share longer for what a skill lasts (taunts, guards, stuns, charms, songs, banners, curses, burning ground, traps)',
   reach: 'Tiles more reach or radius for a skill',
   extra: 'One more of what a skill makes (strikes, jumps, traps, treants, a second volley or meteor)',

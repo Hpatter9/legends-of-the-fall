@@ -1771,12 +1771,20 @@ export function tryCast(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   return began(b, me, k.skill, out);
 }
 
+/** FIX-PAID: an Arcana rune's skill power as a true share of the skill (multiplied), so "+15%" is 15% for every hero. Off: it is added
+ *  to the skill's tune as a talent's `pow` is, which is 5% more for one hero and 357% for another. OFF for now: it moves the recorded
+ *  `daily` fight, whose player wears an Arcana rune (docs/notes/fix-paid-relics.md). */
+export const ARCANA_SHARE = { on: false };
 /** Cast a skill with the caster's `pow` talent (and `more`, an ultimate's) lifting its attack while it runs: the blows, the volleys and meteors, the healing and what is called up all take it.
  *  `stat` is the skill's own ability's share over the hero's blows (STATS batch 2, `statShare` in `heroKits.ts`): it lifts the attack the skill
  *  carries, but not `castPower`, so what a skill lasts is not stretched by a score. */
 export function powered(b: Battle, me: Unit, s: Skill, more: number, out: BattleEvent[], stat = 1): boolean {
   const from = out.length;
-  const k = 1 + tal(me, 'pow') + more;
+  // (FIX-PAID: an Arcana rune's "+15% skill power" is 15% of the skill as it is cast, the talents' `pow` and its tune included)
+  // (FIX-PAID: an Arcana rune's "+15% skill power" as 15% of the skill as it is cast, its tune and the talents' `pow` included
+  //  (`ARCANA_SHARE`); off, it is added to the tune with the talents' `pow`, summed in the order it always was)
+  const rune = me.eq?.tal?.runePow ?? 0;
+  const k = ARCANA_SHARE.on ? (1 + tal(me, 'pow') + more) * (1 + rune) : 1 + ((me.eq?.tal?.pow ?? 0) + rune + (me.castMods?.pow ?? 0)) + more;
   let ok: boolean;
   // (what the skill lays is saved against the caster's DC, STATS batch 5)
   const outer = ailCtx.by;
