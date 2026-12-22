@@ -261,7 +261,7 @@ import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
 import { bfxMem, restBfx } from './render/blenderFxArt';
 import { REST_AFTER_MS, restsAtCamp } from './render/campRestRules';
-import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt } from './render/restArt';
+import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt, wakeLost } from './render/restArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
@@ -1102,6 +1102,8 @@ class Game {
     this.app.canvas.addEventListener('webglcontextlost', () => {
       lostAt ??= performance.now();
       console.warn('the graphics context was lost');
+      // (CAMP-REST 2: the effect atlases' copies in memory, given back while the card had them)
+      wakeLost();
     });
     this.app.canvas.addEventListener('webglcontextrestored', () => {
       lostAt = null;

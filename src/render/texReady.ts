@@ -3,7 +3,7 @@
 import type { TextureSource } from 'pixi.js';
 import { LET_GO_PER_FRAME, fighterSheetUrl, leanKeep, mayLetGo, mayRelease, mayWarm, nextToWarm, regroup, staleSheet } from './texReadyRules';
 import { diagMark, diagTimed } from '../diag';
-import { resting, wakeArt } from './restArt';
+import { lightenArt, resting, shutArt, wakeArt, wakeOne } from './restArt';
 import { fighterRests } from './campRestRules';
 
 const KEPT = new Map<string, TextureSource>();
@@ -116,6 +116,9 @@ export function readyStep(renderer: unknown, fighting: boolean, onBoard = true, 
         diagTimed('a kept sheet handed over', () => card.texture.initSource(next));
         return;
       }
+      // (CAMP-REST 2: and with nothing left to hand over, the copy in memory of an atlas the card has is given back, one a frame)
+      const twice = onBoard && keep.find((id) => shutArt(id) === false && onCardOf(KEPT.get(id)!, card.uid));
+      if (twice) return lightenArt([twice], card.uid);
     } catch (err) {
       if (!faulted) console.warn('a sheet could not be handed to the graphics card ahead of its fight', err);
       faulted = true;
@@ -142,6 +145,11 @@ function letGo(uid: number, drop: readonly string[], all: readonly (TextureSourc
   for (const id of drop) {
     const s = KEPT.get(id);
     if (n >= most || !s || s.destroyed || !onCardOf(s, uid)) continue;
+    // (CAMP-REST 2: its copy comes back before it leaves the card, so a fight that draws it after all finds it, as ever)
+    if (shutArt(id)) {
+      wakeOne(id);
+      continue;
+    }
     diagMark('a kept sheet no fight now draws taken off the graphics card');
     s.unload();
     n++;

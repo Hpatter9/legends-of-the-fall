@@ -35,8 +35,8 @@ export function resting(id: string): boolean {
   return !!a && a.pic === null && !onCard(a);
 }
 
-/** Whether an atlas's copy in memory has been given back (the graphics card may still hold it). */
-export const shutArt = (id: string): boolean => ART.get(id)?.pic === null;
+/** Whether an atlas's copy in memory has been given back, though the graphics card may still hold it (undefined: not one that can rest). */
+export const shutArt = (id: string): boolean | undefined => { const a = ART.get(id); return a && a.pic === null; };
 
 /** Put these to rest: off the graphics card, their pixels given back at once. */
 export function restArt(ids: readonly string[]): void {
@@ -69,24 +69,25 @@ function shut(a: Art): void {
 }
 
 let lazy: ReturnType<typeof setTimeout> | undefined;
-/** Wake at once what a fight would wait for (`wakesAtOnce`), what it is known to draw first; the rest, the spare copies of what the card
- *  holds among them, come back later, one at a time. Asked again while they wake, nothing is done twice. */
+/** Wake at once what a fight would wait for (`wakesAtOnce`), what it is known to draw first; the rest of those that cannot be drawn come
+ *  back later, one at a time. One the card holds needs no copy. Asked again while they wake, nothing is done twice. */
 export function wakeArt(predicted: ReadonlySet<string> = new Set()): void {
-  let shutIn = false;
+  let later = false;
   const now: string[] = [];
   for (const [id, a] of ART) {
     if (a.pic || a.waking) continue;
-    shutIn = true;
-    if (resting(id) && wakesAtOnce(id, predicted) && !queue.includes(id)) now.push(id);
+    if (!resting(id) || queue.includes(id)) continue;
+    if (wakesAtOnce(id, predicted)) now.push(id);
+    else later = true;
   }
-  if (shutIn) lazy ??= setTimeout(lazyStep, LAZY_AFTER_MS);
+  if (later) lazy ??= setTimeout(lazyStep, LAZY_AFTER_MS);
   if (!now.length) return;
   queue = [...queue, ...wakeOrder(now, predicted)];
   next();
 }
 
 function lazyStep(): void {
-  const id = [...ART].find(([i, a]) => !a.pic && !a.waking && !queue.includes(i) && !a.source.destroyed)?.[0];
+  const id = [...ART].find(([i, a]) => resting(i) && !a.waking && !queue.includes(i) && !a.source.destroyed)?.[0];
   lazy = id === undefined ? undefined : setTimeout(lazyStep, LAZY_GAP_MS);
   if (id === undefined) return;
   queue.push(id);
@@ -97,6 +98,12 @@ function lazyStep(): void {
 export function holdWake(): void {
   clearTimeout(lazy);
   lazy = undefined;
+}
+
+/** The graphics context was lost, and with it all the card held: every copy given back is made again now, for when it returns. */
+export function wakeLost(): void {
+  queue = [...new Set([...queue, ...[...ART].filter(([, a]) => !a.pic && !a.waking).map(([id]) => id)])];
+  next();
 }
 
 /** Wake one, ahead of the others: something asked to draw from it. */
