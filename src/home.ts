@@ -13,9 +13,10 @@ import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
-import { campWarning } from './campAdviceRules';
+import { campWarning, firstWinLine } from './campAdviceRules';
+import { firstWinStep } from './sim/firstWin';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
-import { nextFight } from './nextFightRules';
+import { pointedArmy } from './nextFightRules';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -508,7 +509,7 @@ export class Home {
 
   /** FIRST-STEPS: what the coach marks need of the home screen (`firstSteps.ts`): the tab, a run waiting, achievements to claim, stones
    *  held, the Castle open; and whether a sub-page or sheet is over it. */
-  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; covered: boolean } {
+  coachInfo(): { tab: string; runOn: boolean; claimable: number; stones: number; castleOpen: boolean; gateCall?: GateFeature; sanctumFirst: boolean; dailyNext: boolean; covered: boolean } {
     const m = this.meta;
     return {
       tab: this.tab,
@@ -520,6 +521,7 @@ export class Home {
       gateCall: this.tab === 'battle' ? campGate(m)?.feature : undefined,
       // (FIRST-HOUR-3: a gate's call holding the camp keeps the battle's and the Daily's coach back too)
       sanctumFirst: sanctumFirst(m) || gateHeld(m),
+      dailyNext: firstWinStep(m, todayKey()) === 'daily',
       covered: !$('hmSub').hidden || !$('hmSheet').hidden || !!this.castleMenu || !!this.logMenu,
     };
   }
@@ -1032,7 +1034,8 @@ export class Home {
     // (the war table shows the army in the run, else the first army open that is not cleared yet, else the newest)
     const open = ARMIES.filter((a) => armyUnlocked(m, a.id));
     // (NEXT-FIGHT: the fight the party is most ready for, of those open and unbeaten, none Overmatched; else as before)
-    const front = nextFight(m)?.army ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
+    // (FIRST-WIN: a newcomer's own, the first army again: every new fight is Overmatched for its band)
+    const front = pointedArmy(m) ?? open.find((a) => !armyCleared(m, a.id)) ?? open[open.length - 1] ?? ARMIES[0];
     const army = info?.army ? armyById(info.army) : undefined;
     const next = army ?? front;
     // (the party stands round the fire, the strongest in the middle)
@@ -1051,7 +1054,10 @@ export class Home {
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
     const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
-    if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
+    // (FIRST-WIN: a newcomer is told the fight to win next, over any army's banner)
+    const first = !info ? firstWinLine(m, todayKey(), !!campGate(m)) : null;
+    if (first) fr.append(Object.assign(iconEl('div', 'hmBanner hmFirst', first), { role: 'note' }));
+    else if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
     else if (!info && armyIsNext(progress) && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
     const gate = campGate(m);
@@ -1133,6 +1139,8 @@ export class Home {
       tick.setAttribute('aria-label', 'Cleared today');
       daily.append(tick);
     } else if (!today?.plays) daily.append(el('i', 'badge'));
+    // (FIRST-WIN: the fight a newcomer is pointed to glows)
+    if (!info && firstWinStep(m, todayKey()) === 'daily') daily.classList.add('cpNext');
     // (the Nemesis War’s Dark Council, over the Daily once the War is open: the warchief's face once there is one (the mightiest member's
     // until then), the seats filled on its plate, and the Muster's mark when it is open)
     // (OWNER-LIST B: not while the War is off, `NEMESIS`: no Council on the camp, a save's War or none)

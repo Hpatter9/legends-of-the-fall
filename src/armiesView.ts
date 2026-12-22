@@ -14,6 +14,7 @@ import { armyOreRow } from './oreView';
 import { progressLine } from './sim/modeUnlock';
 import { ARMIES, armyBefore, armyCleared, armyNeed, armyStars, armyUnlocked, bossOf, bossesOf, firstClearTotal, landsOf, recordOf, replayTotal, tierOpen, tierStars, type Army } from './sim/armies';
 import { nextFight } from './nextFightRules';
+import { newcomer } from './sim/firstWin';
 import { AUTO_COUNTS, AUTO_TICKETS, canAutoReplay, ticketsLeft } from './sim/autoReplay';
 import { todayKey } from './modes';
 import { armyRules, chestKind, chestsOf, type StarResult } from './sim/armyStars';
@@ -176,7 +177,8 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
   const tiers = TIERS.map((_, t) => ({ open: open && tierOpen(m, a, t), got: tierStars(rec, t) }));
   // (NEXT-FIGHT: unpicked, the page opens on the fight the party is most ready for when it is this army's; else its first tier not starred)
   const ready = nextFight(m);
-  let tier = picked[a.id] ?? (ready?.army.id === a.id ? ready.tier : tiers.findIndex((t) => t.open && t.got < TIERS[tiers.indexOf(t)].stars));
+  // (FIRST-WIN: a newcomer's first army opens on Normal, which they win, not on the Hard they do not)
+  let tier = picked[a.id] ?? (ready?.army.id === a.id ? ready.tier : a.id === ARMIES[0].id && newcomer(m) ? 0 : tiers.findIndex((t) => t.open && t.got < TIERS[tiers.indexOf(t)].stars));
   if (tier < 0 || !tiers[tier]?.open) tier = Math.max(0, tiers.map((t) => t.open).lastIndexOf(true));
   const draw = (): void => {
     info.replaceChildren();
@@ -276,7 +278,7 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const farm = open && canAutoReplay(m, a.id, tier);
     const auto = farm && autoPick.on;
     // (FIRST-HOUR-2: an Overmatched fight says so plainly, with what to do instead, and Prepare Battle steps down to the second button)
-    const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier) : null;
+    const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier, todayKey()) : null;
     if (risk) {
       const box = el('div', 'asRisk');
       box.setAttribute('role', 'note');

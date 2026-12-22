@@ -62,8 +62,10 @@ describe('NEXT-FIGHT', () => {
   });
 
   it('the camp, the war table, the win\'s focus and the army page all read it', () => {
-    assert.match(readFileSync('src/home.ts', 'utf8'), /const front = nextFight\(m\)\?\.army \?\? open\.find/);
-    assert.match(readFileSync('src/warTableView.ts', 'utf8'), /const ready = nextFight\(m\);/);
+    // (FIRST-WIN: through `pointedArmy`, the next fight's army, or a newcomer's first army again)
+    assert.match(readFileSync('src/nextFightRules.ts', 'utf8'), /pointedArmy = [^\n]*=> nextFight\(m\)\?\.army \?\? \(newcomer/);
+    assert.match(readFileSync('src/home.ts', 'utf8'), /const front = pointedArmy\(m\) \?\? open\.find/);
+    assert.match(readFileSync('src/warTableView.ts', 'utf8'), /const ready = pointedArmy\(m\);/);
     assert.match(readFileSync('src/main.ts', 'utf8'), /const focus = nextFight\(this\.meta\)\?\.army\.id \?\? armiesFocusAfterClear/);
     assert.match(readFileSync('src/armiesView.ts', 'utf8'), /ready\?\.army\.id === a\.id \? ready\.tier :/);
   });

@@ -16,7 +16,8 @@ mkdirSync(OUT, { recursive: true });
 
 export async function open({ fresh = false } = {}) {
   const profile = process.env.PROFILE ?? 'out/new-player-profile';
-  const server = serve('out/web', PORT);
+  // (WEB: another build's folder, a copy, so a long walk is not disturbed by the next build)
+  const server = serve(process.env.WEB ?? 'out/web', PORT);
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,

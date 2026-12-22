@@ -231,8 +231,13 @@ class Coach {
     this.sig = sig;
     const svg = layer.querySelector('svg')!;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    // (the sound and Settings, which answer all the same, stand out of the dim)
-    const lamps = ALWAYS_OPEN.flatMap((sel) => { const e = q(sel); return e && e.offsetParent ? [boxOf(e)] : []; }).filter((b) => !holes.some((h) => b.x < h.x + h.w && b.x + b.w > h.x && b.y < h.y + h.h && b.y + b.h > h.y));
+    // (the sound and Settings, which answer all the same, stand out of the dim: those a finger can reach, not the battle's own two lying
+    // under the camp)
+    const onTop = (e: Element, b: CoachBox): boolean => {
+      const at = document.elementsFromPoint(b.x + b.w / 2, b.y + b.h / 2).find((x) => !x.closest('#coach, #coachCard'));
+      return !!at && e.contains(at);
+    };
+    const lamps = ALWAYS_OPEN.flatMap((sel) => { const e = q(sel); return e ? [{ e, b: boxOf(e) }] : []; }).filter(({ e, b }) => b.w > 0 && onTop(e, b)).map(({ b }) => b).filter((b) => !holes.some((h) => b.x < h.x + h.w && b.x + b.w > h.x && b.y < h.y + h.h && b.y + b.h > h.y));
     const rect = (b: CoachBox) => `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`;
     svg.querySelector('path')!.setAttribute('d', `M0 0H${W}V${H}H0Z` + [...holes, ...lamps].map(rect).join(''));
     const ring = layer.querySelector<HTMLElement>('.coRing')!;
