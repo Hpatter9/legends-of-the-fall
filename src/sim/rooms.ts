@@ -38,7 +38,7 @@ export const ROOMS: readonly Room[] = [
   R('archive', 'library', 4, 'Archive', 'Every boss weakness clue you find is written in full at once.', 'scroll'),
   R('scriptorium', 'library', 5, 'Scriptorium', 'Read a book to a hero of another calling, at three quarters of its strength.', 'quill'),
   R('vigil', 'chapel', 2, 'Vigil', 'In an army run, a hero a life raises stands up with a shield of 15% of its health.', 'candle'),
-  R('lastRites', 'chapel', 3, 'Last Rites', 'Once an army run, the first hero to fall in a wave rises at 15% of health after 10 s.', 'cross'),
+  R('lastRites', 'chapel', 3, 'Last Rites', 'Once in each army run, the first hero a life would raise costs no life.', 'cross'),
   // (WATCHTOWER-GONE: the Watchtower's Lookout, Night Watch and Far Sight went with it: `watchtowerGone.ts`)
   R('sparringYard', 'barracks', 3, 'Sparring Yard', 'Two heroes spar while you are away, for bond points.', 'crossed-swords'),
   R('mentorSeat1', 'hall', 1, 'First Seat', 'A retired hero of level 60 or more can mentor their calling.', 'plinth'),

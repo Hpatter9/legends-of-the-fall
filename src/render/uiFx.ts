@@ -91,3 +91,17 @@ export function flyUp(text: string, from: Element, to?: Element, icon?: SweepIco
     { duration: 900, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' },
   ).onfinish = () => el.remove();
 }
+
+/** LAST RITES: a small word just under an element (the hearts, whose life was not spent), still for as long as it takes to read, then gone. */
+export function wordUnder(text: string, under: Element, ms = 2400): void {
+  const r = under.getBoundingClientRect();
+  document.querySelector('.wordUnder')?.remove();
+  const el = document.createElement('div');
+  el.className = 'wordUnder';
+  el.textContent = text;
+  el.setAttribute('role', 'status');
+  el.style.left = `${r.left - colLeft()}px`;
+  el.style.top = `${r.bottom}px`;
+  document.body.append(el);
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: ms }).onfinish = () => el.remove();
+}

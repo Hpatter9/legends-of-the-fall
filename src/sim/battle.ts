@@ -33,7 +33,6 @@ import { VAIN_DUEL } from './nemesisTraits';
 import type { DuelRing } from './duelRing';
 import { duelEnd, fenceRing, inRing } from './duelRing';
 import { MARCH } from './march';
-import { ritesFall, tickRites } from './chapelRooms';
 import { bondCover, bondFall, startBonds, tickBonds, type BondPair } from './bonds';
 import { dangerFor, dodgeStep, sigHp, tickSignatures, trySignature, type BossWarning, type SigElement, type SigState } from './bossAttacks';
 import { ailCtx, AILMENT_SWITCH, blindMiss, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
@@ -440,7 +439,7 @@ export type BattleEvent =
   | { kind: 'revive'; by: number; to: number; hp: number }
   /** TEN-LIVES: lives were spent: the heroes they raised (none for a clock bought back), the lives left, and why (a fallen hero's
    *  timer, the whole party down at once, or the time run out). */
-  | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time' }
+  | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time'; /** LAST RITES: the hero among them who cost no life. */ rite?: number }
   /** A fighter a skill called up fades away (a wraith, a standard). */
   | { kind: 'fade'; to: number }
   /** A kit marks a fighter (a bounty, a condemnation, a charge, a pin, a stance) for `ms`. */
@@ -492,8 +491,6 @@ export interface Battle {
   relics?: { team: TraitEffects; first?: number; revive?: boolean; set?: SetHooks; hooks?: RelicHooks };
   /** Whether the relic's revive has been spent this fight. */
   revived?: boolean;
-  /** DEPTH-BUILD (`chapelRooms.ts`): the Chapel's Last Rites, ready in this fight: the hero it marked to rise, when, and whether it has. */
-  rites?: { id?: number; at?: number; done?: boolean };
   /** TEN-LIVES: the run's lives, as this fight has them (`lives.ts`); a fight without them plays as it always did. */
   lives?: FightLives;
   /** DEPTH-BUILD (`bonds.ts`): the bonded and rival pairs on the board, fixed as the fight starts, and the snapshot they came from. */
@@ -681,7 +678,7 @@ export interface Stage {
   /** DEPTH-BUILD (`march.ts`): every foe's healing is multiplied by this, and a night march's reach rule. */
   foeHeal?: number;
   night?: boolean;
-  /** DEPTH-BUILD (`chapelRooms.ts`): the Chapel's Last Rites is ready in this fight. */
+  /** LAST RITES (`chapelRooms.ts`): the Chapel's third room is ready in this fight: the first hero a life would raise costs none. */
   rites?: boolean;
   /** TEN-LIVES: the lives the run has left for this fight, and the Chapel's Vigil its orders chose (`lives.ts`). */
   lives?: number;
@@ -772,8 +769,9 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.heal && stage.heal !== 1) b.heroHeal = stage.heal;
   if (stage.foeHeal && stage.foeHeal !== 1) b.foeHeal = stage.foeHeal;
   if (stage.night) b.night = true;
-  if (stage.rites) b.rites = {};
   if (stage.lives !== undefined && LIVES_RULE.on) b.lives = fightLives(stage.lives, stage.vigil);
+  // (LAST RITES: the first hero a life would raise costs none)
+  if (stage.rites && b.lives) b.lives.rite = true;
   if (stage.bonds && Object.keys(stage.bonds).length) b.bondSnap = stage.bonds;
   if (stage.foeArmy) b.foeArmy = stage.foeArmy;
   // the foes: fighters in the front row (v = DEPLOY_ROWS - 1), shooters at the back, by a side stream of the seed; each takes the
@@ -1114,7 +1112,6 @@ function stepOnce(b: Battle): BattleEvent[] {
   tickStatus(b, out);
   if (b.perk) tickPerks(b, out);
   tickMythics(b, out);
-  if (b.rites?.id !== undefined) tickRites(b, out);
   // (TEN-LIVES: a fallen hero whose five seconds are up rises, a life spent)
   if (b.lives) tickLives(b, out);
   if (b.kr) keptTick(b, out);
@@ -1451,8 +1448,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (killed && b.kr && to.side === 'hero' && keptSpare(b, to, out)) killed = false;
   if (!killed && to.eq) fxHurt(b, to, out);
   if (killed) {
-    // (DEPTH-BUILD: the Chapel's Last Rites marks the first hero to fall in the wave to rise)
-    if (b.rites && to.side === 'hero') ritesFall(b, to);
     if (b.bonds && to.side === 'hero') bondFall(b, to);
     if (b.spells.pv && passiveHooks.fell) passiveHooks.fell(b, by, to, out);
     if (credit) {

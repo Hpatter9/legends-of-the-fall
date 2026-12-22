@@ -15,6 +15,7 @@ import { armyChallenge, type Challenge } from './sim/armyChallenge';
 import { newcomer } from './sim/firstWin';
 import type { Meta } from './sim/meta';
 import { TIERS } from './sim/tiers';
+import { armiesFocusAfterClear } from './screenRules';
 
 export interface Fight {
   army: Army;
@@ -52,6 +53,18 @@ export function nextFight(m: Meta, party: readonly string[] = m.party): Fight | 
     if (!best || f.ratio > best.ratio + 1e-9) best = f;
   }
   return best;
+}
+
+/**
+ * FIX-RUNS: the army whose page the war table opens on after a clear. The one the clear has just opened comes first: its unlock has just been
+ * shown, and the page after it was another army's harder tier. Not for a newcomer (FIRST-WIN: until the party averages level 12 the camp
+ * points to a fight it can win, and that rule comes first). With none opened, the fight the party is most ready for, then
+ * `armiesFocusAfterClear`.
+ */
+export function focusAfterClear(m: Meta, cleared: string, opened: string | undefined, chest: boolean): string | undefined {
+  if (newcomer(m)) return pointedArmy(m)?.id;
+  if (opened) return opened;
+  return nextFight(m)?.army.id ?? armiesFocusAfterClear(cleared, opened, chest);
 }
 
 /** FIRST-WIN: the army whose camp glows, stands below the Overlook and heads the war table: the next fight's; for a newcomer, to whom every

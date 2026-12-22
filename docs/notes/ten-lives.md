@@ -1,5 +1,7 @@
 # Ten lives (TEN-LIVES)
 
+(Since changed: lives spent stay spent when the page closes mid-fight, and the Chapel's Last Rites now saves one life a run: `lives-kept.md`.)
+
 The owner's words: "I want to change the hearts system a little. I want it to be more of a 10 lives system. When a hero dies in battle
 after some time passes, the hero revives and uses a life. Let's try 5 seconds and see how well that works. If everyone dies it revives
 everyone and continues the fight using up that many lives."
