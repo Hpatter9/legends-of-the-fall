@@ -7,7 +7,7 @@ import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
 import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
-import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
+import { armKing, convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, waveXp } from './sim/king';
 import { rulerOf, setKingsHere } from './rulerRules';
@@ -48,7 +48,7 @@ import { TIERS, tierOf } from './sim/tiers';
 import { ALL_HEROES, formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
-import { isRested, RESTED_RUNS, RESTED_XP, restedXp, withoutHall } from './sim/hall';
+import { isRested, RESTED_RUNS, RESTED_XP, restedOf, restedXp, withoutHall } from './sim/hall';
 import { openArmyMatchCard } from './armyMatchView';
 import { classSigil } from './classSigil';
 import { ARMY_MATCH } from './sim/armyWeakness';
@@ -112,7 +112,7 @@ import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY, settleCalamitySlot, calamityGoneL
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
-import { dailyBonus, dailyCleared, dailyInProgress, modeNote, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
+import { dailyBonus, dailyCleared, dailyInProgress, modeNote, checkRun, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
 import { settleTrialSlot, trialGoneLine } from './sim/trialGone';
 import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
@@ -130,7 +130,7 @@ import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
+import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -322,6 +322,8 @@ import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { showGearGone } from './gearGoneCard';
+import { midArmy } from './sim/armies';
+import { count } from './sim/numWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -772,7 +774,8 @@ class Game {
       () => {
       this.syncPool();
       // (a pull can earn an achievement too)
-      toastAchievements(settleRun(this.meta, this.run, { won: false, stage: this.run.stage, stars: 0 }));
+      // (FIX-PAID: a look, not a settled fight: `checkRun`)
+      toastAchievements(checkRun(this.meta, this.run));
       saveMeta(this.meta);
       // (FIX-SAVES: only a run the storage already holds: the board behind the home screen is a run never begun, and writing it here
       // had the camp offer to carry on a run the player had not started)
@@ -811,6 +814,9 @@ class Game {
             const road = army ? routeLand(orders, landsOf(army)) : undefined;
             if (road) next.area = road;
           }
+          // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
+          const kept = withVigil(next.orders, this.meta);
+          if (kept) next.orders = kept;
           this.startRun(next);
           if (auto) this.beginAuto({ army: id, tier }, auto);
         }, { army: id, tier }, () => {
@@ -2076,8 +2082,7 @@ class Game {
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
-    this.b.spells.kingFx = { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) };
-    this.b.spells.mana += this.b.spells.kingFx.mods.start;
+    armKing(this.b, { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) });
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
@@ -4426,6 +4431,11 @@ class Game {
       const nextRun = a.kind === 'quest' ? startQuestBattle(this.meta, a.quest!, this.run.pool ?? this.meta.party) : a.kind === 'daily' ? startDaily(this.meta, a.daily!) : armyRun(clockSeed(), a.army, this.meta.party, this.meta.castle, a.tier);
       if (!nextRun) return void this.endAuto('stopped');
       if (nextRun.mode?.kind === 'army' && this.run.mode?.kind === 'army' && this.run.mode.scenario) nextRun.mode.scenario = this.run.mode.scenario;
+      // (FIX-PAID: an auto replay's next army run keeps the Chapel's Vigil, as its first does)
+      if (nextRun.mode?.kind === 'army') {
+        const kept = withVigil(nextRun.orders, this.meta);
+        if (kept) nextRun.orders = kept;
+      }
       this.startRun(nextRun);
       this.autoPrep();
     } else this.endAuto(a.ended ?? 'done');
@@ -4468,12 +4478,12 @@ class Game {
     card.querySelector('h2')!.textContent = why === 'done' ? 'Auto-replay done' : why === 'loss' ? 'Auto-replay stopped' : 'Auto-replay stopped';
     card.querySelector('.asumWhy')!.textContent =
       why === 'done'
-        ? `${a.totals.runs} of ${a.count} runs of the ${army.name} cleared`
+        ? `${a.totals.runs} of ${count(a.count, 'run')} of ${midArmy(army.name)} cleared`
         : why === 'loss'
-          ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${a.count} runs cleared first`
+          ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${count(a.count, 'run')} cleared first`
           : why === 'tickets'
-            ? `No auto runs left today. ${a.totals.runs} of ${a.count} runs cleared`
-            : `You stopped it. ${a.totals.runs} of ${a.count} runs cleared`;
+            ? `No auto runs left today. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
+            : `You stopped it. ${a.totals.runs} of ${count(a.count, 'run')} cleared`;
     const rows = card.querySelector('.asumRows')!;
     rows.replaceChildren();
     // (FIX-RULES: a run finds runes now, which end with it, so "Gear found" was a row of 0: it shows only for an old run's simple gear)
@@ -5043,7 +5053,7 @@ class Game {
     const muster = run.mode?.kind === 'muster';
     const head = muster
       ? won
-        ? { title: 'The Warchief falls!', tone: 'won' as const, line: `The Dark Council’s Muster is broken in ${run.recap?.fights ?? 0} fights` }
+        ? { title: 'The Warchief falls!', tone: 'won' as const, line: `The Dark Council’s Muster is broken in ${count(run.recap?.fights ?? 0, 'fight')}` }
         : { title: 'The Muster holds', tone: 'lost' as const, line: `The Warchief’s Council stopped you at wave ${run.best} of 3. Losing costs nothing: call the Muster again.` }
       : run.mode?.kind === 'road'
       ? won
@@ -5051,11 +5061,11 @@ class Game {
         : { title: 'The road holds you', tone: 'lost' as const, line: `The Long Road stopped you at stage ${roadStageOf(run)}` }
       : daily
       ? won
-        ? { title: 'Daily cleared!', tone: 'won' as const, line: `The ${this.dailyBossOf(run)} has fallen in ${run.recap?.fights ?? 0} fights` }
-        : { title: `Daily over · wave ${run.best}/${DAILY_WAVES}`, tone: 'lost' as const, line: `The ${this.dailyBossOf(run)} was not reached: ${dailyCleared(run)} waves cleared` }
+        ? { title: 'Daily cleared!', tone: 'won' as const, line: `The ${this.dailyBossOf(run)} has fallen in ${count(run.recap?.fights ?? 0, 'fight')}` }
+        : { title: `Daily over · wave ${run.best}/${DAILY_WAVES}`, tone: 'lost' as const, line: `The ${this.dailyBossOf(run)} was not reached: ${count(dailyCleared(run), 'wave')} cleared` }
       : won
-      ? { title: 'Army defeated!', tone: 'won' as const, line: `${army?.name ?? 'The run'} cleared in ${run.recap?.fights ?? 0} fights` }
-      : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires` };
+      ? { title: 'Army defeated!', tone: 'won' as const, line: `${army?.name ?? 'The run'} cleared in ${count(run.recap?.fights ?? 0, 'fight')}` }
+      : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')}` };
     const joke = Rng.from(run.seed, won ? 0x7e1 : 0x7e2).pick(won ? RECAP_WIN : RECAP_LOSS);
     // (a real defeat, no heart left: a few pointers on how to come back stronger, each with its way there once the recap is left)
     const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
@@ -6211,6 +6221,9 @@ class Game {
       // (EIDOLON-CHAINS: the pieces of a pact found by this fight show as a card over its result)
       const piecesBefore = [...(this.meta.quests?.pieces ?? [])];
       const offersBefore = (this.meta.quests?.offers ?? []).map((o) => o.id);
+      // (HALL-OF-HEROES, FIX-PAID: who came to this army run rested, asked before the settle: a run's last fight starts their rest again
+      // there, and its XP is paid further down)
+      const cameRested = run.mode?.kind === 'army' ? restedOf(this.meta, run.roster.filter((h) => !h.guest).map((h) => h.kind)) : [];
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
@@ -6262,7 +6275,7 @@ class Game {
       // (HERO-RISE: the fielded heroes of the save as they stood before this wave's XP and skill use, for the plates over them after)
       const riseBefore = new Map([...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
       // (HALL-OF-HEROES: in an army run, a rested hero earns half again, `restedXp`)
-      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
+      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x, cameRested) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
       this.noteRecap(gains, ups.filter((u) => !(u.kind in bench)), won);
       // (QUEST-COMPLETE 2: a quest battle's record, once its last fight is in the run's books)
       if (won && noteBattleHow(this.meta, run)) saveMeta(this.meta);
@@ -6427,12 +6440,12 @@ class Game {
       // (ART-SWEEP: the sums in the line drawn with their currencies' pictures)
       moneyText($('summary'),
         b.phase === 'won'
-          ? `${left} of ${heroesPlaced(b)} heroes standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
+          ? `${left} of ${count(heroesPlaced(b), 'hero', 'heroes')} standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
           : daily
-            ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${dailyCleared(run)} waves cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
+            ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires · +${this.crownGain} crowns${modeNote(run)}`);
+            : `The run ends at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);

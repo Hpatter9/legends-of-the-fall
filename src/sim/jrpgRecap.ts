@@ -10,6 +10,8 @@ import { HERO_KITS, SKILL2_LEVEL } from './heroKits';
 import { BADGE_NAMES, badgeOf, lastingBoost, levelBoost, levelOf, MAX_LEVEL, MILESTONES, RUN_MAX_LEVEL, xpFor } from './levels';
 import { UNITS } from './units';
 import { scoreRises, type ScoreRise } from './statLines';
+import { statMults } from './statPower';
+import type { Scores } from './stats';
 import { waveNotes, type WaveMoments, type WaveNote } from './waveCard';
 
 /** Which level rules a hero's XP is read by: a hero kind's lasting level (to `MAX_LEVEL`), or a run's own (to 30: the old spire's and Calamity's). */
@@ -19,6 +21,10 @@ export type LevelRule = 'lasting' | 'run';
 export interface StatMult {
   hp: number;
   atk: number;
+  /** FIX-PAID: the hero's whole rank (as `heroRank`) and the score points its talents give, so a lasting level's numbers carry the six
+   *  scores' shares as the fight does (`statMults`). Unset, the numbers are the level curve's alone, which is not what a hero fights with:
+   *  the after-fight screen said "HP 1,076 → 1,092" of a Knight whose health went from 1,124 to 1,123. */
+  scores?: { rank: number; extra?: Partial<Scores> };
 }
 
 const capOf = (rule: LevelRule): number => (rule === 'lasting' ? MAX_LEVEL : RUN_MAX_LEVEL);
@@ -37,7 +43,9 @@ export function statsAt(kind: string, level: number, rule: LevelRule = 'lasting'
   const def = UNITS[kind];
   if (!def) return { hp: 0, atk: 0 };
   const b = rule === 'run' ? levelBoost(level) : lastingBoost(level);
-  return { hp: Math.round(def.hp * b.hp * mult.hp), atk: Math.round(def.atk * b.atk * mult.atk) };
+  // (the scores' shares at this level and rank, as `addUnit` multiplies them in; a run's own levels never had them)
+  const st = rule === 'lasting' && mult.scores ? statMults(kind, { level, rank: mult.scores.rank, ...(mult.scores.extra ? { equip: { scores: mult.scores.extra } } : {}) }) : undefined;
+  return { hp: Math.round(def.hp * b.hp * mult.hp * (st?.hp ?? 1)), atk: Math.round(def.atk * b.atk * mult.atk * (st?.blow ?? 1)) };
 }
 
 /** One stat a level-up raised: its name, the old and new values, and the gain. */

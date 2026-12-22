@@ -23,11 +23,11 @@ import { CHEST_STONES, DAILY_CHEST_STONES } from './unlockRules';
 import { rollScroll, scrollWords } from './spellSources';
 import type { SpellId } from './spells';
 import { addTomes, grantTomes, rollTomes, TOME_SIZES, tomeWords, type TomeCounts, type TomeSize } from './tomes';
-import { addShards, chestRelics, firstClearRelic, rankAfter, type Bundle } from './keptCollection';
+import { addShards, chestRelics, firstClearRelic, overWords, shardsPeek, type Bundle } from './keptCollection';
 import { featureOpen } from './castleGates';
 import { KEPT, type KeptId } from './keptRelics';
 import { ravens } from '../ravenWords';
-import { commas } from './numWords';
+import { count } from './numWords';
 
 // ---- the conditions -----------------------------------------------------------------------------------------------------
 
@@ -276,7 +276,7 @@ function lootOf(m: Meta, c: StashChest, apply: boolean): Loot {
   // (the Assault's Conquest chest: a gold chest's contents, half again its crowns and stones)
   // (the Warband regrouped pays half a Conquest chest: its crowns halved here, its stones by `chestStones`)
   const crowns = c.conquest ? Math.round(roll.crowns * CONQUEST_SHARE * (c.half ? 0.5 : 1)) : roll.crowns;
-  const items: LootItem[] = [{ type: 'crowns', text: `${commas(crowns)} crowns`, n: crowns }];
+  const items: LootItem[] = [{ type: 'crowns', text: `${count(crowns, 'crown')}`, n: crowns }];
   if (apply) m.crowns += crowns;
   // (a Conquest chest, a hold's first fall's won before the Assault was withdrawn or a Warband's: half again its stones and the hidden modes'
   //  moved stones; and an army's Legendary first-clear chest the stones a hold's first fall paid, RELEASE-TRIM: `legendFirstStones`)
@@ -328,13 +328,14 @@ export function relicOrCrowns(m: Meta, x: Bundle, apply: boolean): LootItem[] {
   if (featureOpen(m, 'relics')) return [relicLoot(m, x, apply)];
   const crowns = x.n * RELIC_SWAP_CROWNS;
   if (apply) m.crowns += crowns;
-  return [{ type: 'crowns', text: `${commas(crowns)} crowns more`, n: crowns }];
+  return [{ type: 'crowns', text: `${count(crowns, 'crown')} more`, n: crowns }];
 }
 
 /** KEPT-RELICS: a bundle of relic shards as a chest's line (given to the save when `apply`; a Legendary's is the chest's prize). */
 export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
-  const rank = apply ? addShards(m, x.id, x.n).to : rankAfter(m, x.id, x.n);
-  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
+  // (FIX-PAID: shards past the relic's highest rank come as crowns, and the line says so)
+  const { to: rank, crowns } = apply ? addShards(m, x.id, x.n) : shardsPeek(m, x.id, x.n);
+  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}${overWords(crowns)}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
 }
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's

@@ -139,8 +139,14 @@ export function readLoadout(raw: unknown): KeptLoadout | undefined {
   return out.length ? out : undefined;
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
-const sec = (ms: number) => `${Math.round(ms / 100) / 10} s`.replace('.0 s', ' s');
+/** A share in words, exact: the ranks between I and V step by halves and quarters of a point ("+2.5%", "+15.25%"), and a card that rounded
+ *  them said a rank gave more, or less, than the fight gives (FIX-PAID: the Whetstone's "+3%" a foe at rank II was 2.5%). */
+export const shareWord = (v: number): string => `${Math.round(v * 10000) / 100}%`;
+/** A wait in the fight's time, in words: a fight steps a tenth of a second at a time, so a wait is told as the step it ends on (3625 ms is
+ *  3.7 s, as it is in the fight). */
+export const waitWord = (ms: number): string => `${Math.ceil(Math.round(ms) / 100) / 10} s`;
+const pct = shareWord;
+const sec = waitWord;
 
 /** The relic's rule in words, at a rank (its card and the picker read it). */
 export function keptRule(id: KeptId, rank = 1): string {
@@ -157,7 +163,7 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'mourningBell':
       return `A hero a life raises rises at ${pct(v('hp'))} health (not 50%).`;
     case 'runeLoupe':
-      return `Every worn rune gives +${pct(v('rune'))} more.`;
+      return `Every worn rune's numbers are +${pct(v('rune'))} greater, up to each number's cap.`;
     case 'astroLens':
       return `The king's spells deal and heal +${pct(v('spell'))} more.`;
     case 'graveBell':

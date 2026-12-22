@@ -64,8 +64,10 @@ export const PERKS: Readonly<Record<string, Perk>> = {
 /** The twenty coming heroes' legacy perks (docs/notes/twenty-heroes.md: they wait for their battle sheets; each row moves into the table above when its hero joins `ALL_HEROES`). */
 export const COMING_PERKS: Readonly<Record<string, Perk>> = {
 };
+/** A perk in words. It says where it counts (FIX-PAID): a perk is laid on a hero only in an army's run (`Run.legacy`, the design's "where
+ *  talents count (armies), not in the daily"), and the line named no place, so it read as every fight's. */
 export const perkLine = (p: Perk, v: number): string =>
-  p.kind === 'shield' ? `apprentices start each wave with a ${Math.round(v * 100)}% shield` : p.kind === 'atk' ? `apprentices +${Math.round(v * 1000) / 10}% attack` : `apprentices +${Math.round(v * 1000) / 10}% health`;
+  p.kind === 'shield' ? `in army runs, apprentices start each wave with a ${Math.round(v * 100)}% shield` : p.kind === 'atk' ? `apprentices +${Math.round(v * 1000) / 10}% attack in army runs` : `apprentices +${Math.round(v * 1000) / 10}% health in army runs`;
 
 /** The slice of the save legacy reads and changes. */
 export type LegacyMeta = Pick<Meta, 'xp' | 'party' | 'unlocked' | 'castle' | 'equipped' | 'bonds' | 'bondSettled'> & {

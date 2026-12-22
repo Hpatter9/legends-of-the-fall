@@ -8,7 +8,7 @@
 import { armyById, bossOf, landsOf } from './sim/armies';
 import { AREA_NAMES } from './menuArt';
 import type { Area } from './sim/board';
-import { MARCHES, CURSES, curseFor, marchOpen, ordersFor, routesOf, type MarchMod, type Orders } from './sim/march';
+import { MARCHES, CURSES, curseFor, marchOpen, ordersFor, routesOf, standingVigil, type MarchMod, type Orders } from './sim/march';
 import { SIGNATURES } from './sim/bossAttacks';
 import { bossName, cluesOf, WEAKNESS } from './sim/weakness';
 import type { Meta } from './sim/meta';
@@ -42,7 +42,7 @@ export interface MarchPicks {
 export function defaultPicks(meta: Meta, army: string): MarchPicks {
   return {
     chosen: 'plain',
-    vigil: vigilOpen(meta) ? 'shielded' : undefined,
+    vigil: standingVigil(meta),
     road: roadsOf(meta, army)[0],
   };
 }

@@ -32,6 +32,7 @@ import { MYTHIC_BATTLES } from './mythicQuests';
 import { isMythic, validMythicSquad } from './mythicRules';
 import { NEW_BATTLES } from './questBattleData/newBattles';
 import { KING_BATTLES } from './questBattleData/kings';
+import { count } from './numWords';
 
 /** The side stream a quest battle's seed is drawn from. */
 export const QB_SALT = 0x9b47;
@@ -160,7 +161,7 @@ export const andList = (names: readonly string[]): string => (names.length <= 1 
 export function castWords(qb: QuestBattle, cast: readonly string[]): string {
   const who = `${andList(cast.map(heroName))} must fight`;
   const rule = qb.only?.traits ? ` · only ${qb.only.traits.map((t) => TRAITS[t]?.name ?? t).join(', ').replace(/, ([^,]*)$/, ' or $1')} heroes` : '';
-  const most = qb.most !== undefined ? ` · ${qb.most} heroes at most` : '';
+  const most = qb.most !== undefined ? ` · ${count(qb.most, 'hero', 'heroes')} at most` : '';
   const rules = rulesWords(qb.rules, (k) => UNITS[k]?.name ?? k).map((r) => ` · ${r}`).join('');
   return (cast.length ? who : 'Choose your own company') + rule + most + rules + (qb.noMythics ? ' · No Mythics' : '');
 }
@@ -172,7 +173,7 @@ export function notReadyWords(why: NotReady | null, cast: readonly string[]): st
   if (why.kind === 'missing') return `Place ${andList(why.heroes.map(heroName))} to begin`;
   if (why.kind === 'mythic') return 'This trial must be earned without a Mythic.';
   if (why.kind === 'only') return `Only spellcasters fight here: take ${andList(why.heroes.map(heroName))} off`;
-  return `${why.most} heroes at most in here: take one off`;
+  return `${count(why.most, 'hero', 'heroes')} at most in here: take one off`;
 }
 
 /** Whether a hero kind may fight in a battle (its rule, if it has one). */

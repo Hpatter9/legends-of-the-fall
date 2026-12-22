@@ -151,6 +151,37 @@ export function recoverMissed(m: Meta, txns: readonly Txn[], now: number): Grant
   return out;
 }
 
+/** FIX-PAID: this save meets the store (the Shop's start, its opening, a purchase about to be made). True when its record began now: the
+ *  page must then save at once. `since` is what lets a purchase left half done be told from an older save's: were it only in memory when
+ *  the app was closed between the payment and the grant, the next start would begin the record after the payment and never grant it. */
+export function meetStore(m: Meta, now: number): boolean {
+  const began = !(typeof m.purchases?.since === 'number' && m.purchases.since > 0);
+  purchasesOf(m, now);
+  return began;
+}
+
+/** How far apart the store's two times for one purchase may be (the purchase's own, and its record's) and still be read as one purchase. */
+export const SAME_BUY_MS = 2 * 60 * 1000;
+
+/** FIX-PAID: grant a purchase just made, from the answer the store gave: the transaction it returned (`t`) and its record of the account
+ *  (`txns`), which every later start reads again. A store may name one purchase by two ids (the order's on the purchase, its own in the
+ *  record); granted by the first alone, the record's entry would look like a purchase never granted, and be paid a second time at the next
+ *  start. So when the record does not hold `t`'s id but holds an ungranted purchase of the same product made within `SAME_BUY_MS` of it,
+ *  that entry is this purchase: it is granted by the record's id and `t`'s id is marked beside it. Otherwise `t` is granted by its own id,
+ *  as before. Anything else the record holds ungranted (an older purchase left half done) arrives with it. */
+export function grantBought(m: Meta, t: Txn, txns: readonly Txn[], now: number): Grant[] {
+  const rec = purchasesOf(m, now);
+  const out: Grant[] = [];
+  if (t.id && !rec.granted.includes(t.id)) {
+    const twin = txns.some((x) => x.id === t.id) ? undefined : txns.find((x) => x.product === t.product && !rec.granted.includes(x.id) && Math.abs(x.at - t.at) <= SAME_BUY_MS);
+    const g = grantPurchase(m, twin ?? t, now);
+    if (g) out.push(g);
+    // (the record is read afresh by each grant, so it is asked for again here rather than kept from above)
+    if (twin && g) purchasesOf(m, now).granted.push(t.id);
+  }
+  return [...out, ...recoverMissed(m, txns, now)];
+}
+
 /* ---------------------------------------------------------------- entitlements (cosmetics), kept apart from the save */
 
 /** The device's cache of what the store says is owned for good. Not one of the save's keys: "Start over" leaves it, and the store restores it on

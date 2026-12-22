@@ -6,7 +6,7 @@ import { menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu 
 import type { Meta } from './sim/meta';
 import { ALL_HEROES } from './sim/units';
 import { toCollect } from './sim/unlock';
-import { chestOdds, fromStonesWords, heroRows, luckyWords, ODDS_LEAD, pct, shardWords, stoneOdds } from './summonOdds';
+import { CAP_WORDS, CHEST_RELIC_WORDS, chestOdds, fromStonesWords, heroRows, luckyWords, ODDS_LEAD, pct, shardWords, stoneOdds } from './summonOdds';
 import { iconEl, iconText } from './sweepIcons';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -54,12 +54,13 @@ export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
   const shard = o.outcomes.filter((x) => x.what === 'shard').reduce((a, x) => a + x.chance, 0);
   const stone = section(menu, 'A raven', 'what it brings back');
   table(stone, ['Outcome', 'Chance'], [
-    [all ? 'A lucky raven: 10 renewed oaths' : 'A lucky raven: a whole new hero', pct(lucky)],
+    [all ? 'A lucky raven: 10 renewed oaths' : o.whole ? 'A whole new hero' : 'A lucky raven: a whole new hero', pct(lucky)],
     ['One plea or renewed oath', pct(shard)],
     ['In all', pct(lucky + shard)],
   ]);
-  menuNote(stone, luckyWords(all));
-  menuNote(stone, shardWords(o));
+  menuNote(stone, luckyWords(all, o.whole));
+  // (FIX-PAID: while every raven brings a whole hero there is no plea to describe)
+  if (!o.whole) menuNote(stone, shardWords(o));
 
   const rows = heroRows(m, o);
   const heroes = section(menu, 'Each hero', fromStonesWords(rows.length, ALL_HEROES.length));
@@ -70,11 +71,13 @@ export function openOdds(m: Meta, onClose?: () => void): OrnateMenu {
     'oddsHeroes',
   );
   iconText(menuNote(heroes), '✓ a hero you have: its renewed oaths count towards its rank. Heroes earned in play answer only when word of your deeds reaches them, never by raven.');
+  menuNote(heroes, CAP_WORDS);
 
   const chests = section(menu, 'Chest shop chests', 'bought with crowns');
   for (const c of chestOdds()) {
     table(chests, [c.name, 'Chance'], c.lines.map((l) => [l.what, pct(l.chance)]));
   }
+  menuNote(chests, CHEST_RELIC_WORDS);
   menuNote(chests, 'Everything sold for money in the Shop has fixed contents.');
 
   menuFoot(menu, { back: { word: 'close' } });

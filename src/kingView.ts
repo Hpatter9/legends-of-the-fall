@@ -29,7 +29,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
 import { panHints } from './treePanRules';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -242,6 +242,12 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     tree.scrollLeft = scroll;
   }
 
+  /** FIX-PAID: a point back's button, with what it costs (nothing below the level where a respec stops being free). */
+  const backWord = (m: Meta): string => {
+    const cost = refundCost(m);
+    return cost ? `Point back · ${count(cost, 'crown')}` : 'Point back';
+  };
+
   function button(label: string, why: string | null, fn: () => boolean, primary = false): HTMLButtonElement {
     const b = el('button', `kgAct${primary ? ' kgMain' : ''}`, label);
     b.disabled = !!why;
@@ -294,14 +300,15 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       well.append(el('h3', 'kgWellTitle', `${p.name} · ${r}/${PASSIVE_RANKS}`));
       well.append(el('p', 'kgWellText', `Passive: ${passiveWords(p)}.${p.need ? ` Opens at ${p.need} points spent.` : ''}`));
       acts.append(button('Raise · 1 point', passiveBlock(m, s.id, pid), () => passiveUp(host.meta(), s.id, pid), true));
-      if (r) acts.append(button('Point back', m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { passive: pid })));
+      // (FIX-PAID: the button says what the point back costs, as a spell's does; it took the crowns unsaid)
+      if (r) acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { passive: pid })));
     } else {
       const kid = picked.key;
       const k = KEYS[s.id]!.find((x) => x.id === kid)!;
       const taken = treeOf(m, s.id).key === kid;
       well.append(el('h3', 'kgWellTitle', `Key Passive · ${k.name}`));
       well.append(el('p', 'kgWellText', `${k.text}. One of two; opens at ${KEY_NEED} points spent.`));
-      if (taken) acts.append(button('Point back', m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { key: true })));
+      if (taken) acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { key: true })));
       else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => takeKey(host.meta(), s.id, kid), true));
     }
     well.append(acts);
@@ -369,8 +376,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       const t = treeOf(m, s.id);
       if (t.slots.includes(id)) acts.append(button('Take out', null, () => unslot(host.meta(), s.id, id)));
       else acts.append(button('Put in a slot', t.slots.length >= KING_SLOTS ? 'Tap a slot above to swap it' : null, () => slotSpell(host.meta(), s.id, id, t.slots.length)));
-      const cost = refundCost(m);
-      acts.append(button(cost ? `Point back · ${commas(cost)} crowns` : 'Point back', m.crowns < cost ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
+      acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { spell: id })));
     }
     body.append(acts);
     // (KING-FIRST 9: the spell's three passives side by side, one chosen; each opened by the king's level and the spell's casts)
@@ -397,12 +403,12 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
     foot.replaceChildren();
     const spent = pointsSpent(treeOf(m, s.id), s.id);
     const cost = respecCost(m, host.week());
-    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${commas(cost)} crowns` : 'Respec · free');
+    const b = el('button', 'kgAct kgRespec', cost ? `Respec · ${count(cost, 'crown')}` : 'Respec · free');
     b.disabled = spent === 0 || m.crowns < cost;
     // (FIX-UI: it asks first: the free one acted at once on a stray tap, and the next one costs crowns)
     const level = kingLevel(m);
     const later = level >= FREE_RESPEC_BELOW ? RESET_TIMES * RESPEC_CROWNS * level : 0;
-    const ask = cost ? `Take back all points for ${commas(cost)} crowns?` : later ? `Take back all points? The next costs ${commas(later)} crowns` : 'Take back all points? Tap again';
+    const ask = cost ? `Take back all points for ${count(cost, 'crown')}?` : later ? `Take back all points? The next costs ${count(later, 'crown')}` : 'Take back all points? Tap again';
     twoTap(b, ask, () => act(() => respec(host.meta(), s.id, host.week())));
     foot.append(el('span', 'kgSpent', `${spent} point${spent === 1 ? '' : 's'} spent`), b);
   }
