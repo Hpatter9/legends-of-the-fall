@@ -85,7 +85,7 @@ prologue), a land with nobody in it (the first two written shots of `opening`), 
 
 `node tools/shadow-scenes/audit.mjs` plays all 357 scripted scenes, stops at three moments of every line, and lists anybody missing, standing over another or off
 the edge, a head cut by the top, and words out of their place; `stills.py` lays a still of each on sheets for the eye. The last whole run (357 films, 5,247 views)
-found none.
+found no fault.
 
 
 **Those cut otherwise** (`CUTS`). The five Mythics' paintings have their own ground, so they are cut from their Crown Terrace figures. The five Eidolons (all but Askel, whose
