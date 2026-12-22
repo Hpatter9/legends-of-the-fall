@@ -127,7 +127,7 @@ else {
 const frame = async (name) => {
   // (the film where the call's clock is, its picture there before ours is taken)
   const at = await page.evaluate(async () => {
-    const p = window.__game.eid.p, v = document.querySelector('.ecFilm');
+    const p = window.__game.eid.p, v = document.querySelector('.ecFilm:not([data-gone])');
     if (!v || !p) return null;
     if (v.readyState < 2) await new Promise((ok) => { v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', ok, { once: true }); });
     if (p.t < p.m.EXIT) {
@@ -143,8 +143,8 @@ const frame = async (name) => {
     return at;
   });
   for (let i = 1; i <= 400 && at !== undefined && at !== null; i++) {
-    if (await page.evaluate(() => window.__sought || !document.querySelector('.ecFilm'))) break;
-    if (i % 100 === 0) { console.log('a seek asked again at', at); await page.evaluate((x) => { const v = document.querySelector('.ecFilm'); if (v) v.currentTime = x + 0.001; }, at); }
+    if (await page.evaluate(() => window.__sought || !document.querySelector('.ecFilm:not([data-gone])'))) break;
+    if (i % 100 === 0) { console.log('a seek asked again at', at); await page.evaluate((x) => { const v = document.querySelector('.ecFilm:not([data-gone])'); if (v) v.currentTime = x + 0.001; }, at); }
     await new Promise((ok) => setTimeout(ok, 10));
   }
   if (SHOTS) return void (await page.screenshot({ path: `${SHOTS}/${String(name).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 88 }));

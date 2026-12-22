@@ -261,7 +261,7 @@ import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
 import { bfxMem, restBfx } from './render/blenderFxArt';
 import { REST_AFTER_MS, restsAtCamp } from './render/campRestRules';
-import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt } from './render/restArt';
+import { holdWake, lightenArt, restArt, restSources, restState, shutArt, restable, wakeArt, wakeLost } from './render/restArt';
 import { spellTiles } from './render/fxPlace';
 import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
@@ -1102,6 +1102,8 @@ class Game {
     this.app.canvas.addEventListener('webglcontextlost', () => {
       lostAt ??= performance.now();
       console.warn('the graphics context was lost');
+      // (CAMP-REST 2: the effect atlases' copies in memory, given back while the card had them)
+      wakeLost();
     });
     this.app.canvas.addEventListener('webglcontextrestored', () => {
       lostAt = null;
@@ -2953,8 +2955,14 @@ class Game {
         if (events.some((e) => e.kind === 'hit' && e.heavy && e.dmg >= 90)) this.goat.react('bigHit');
         if (events.some((e) => e.kind === 'end' && e.won)) this.goat.victory();
         if (events.some((e) => e.kind === 'hit' || e.kind === 'heal')) this.refreshBench();
-        if (b.phase !== 'fight') this.refresh();
+        // (EIDOLON-JOIN: a wave that ends on a film call's strike: the page behind it, its HUD away, is brought up to date a few frames on, not
+        //  on the frame the board comes back on)
+        if (b.phase !== 'fight') {
+          if (this.eid.staged) this.oweRefresh = 4;
+          else this.refresh();
+        }
       }
+      if (this.oweRefresh && !--this.oweRefresh) this.refresh();
       if (b.units.length !== this.sprites.size) this.hud.build(b);
       this.hud.refresh(b);
       // (BATTLE-POLISH: at x1 while an ultimate's full moment plays, and slowed through its slow beat)
@@ -3813,7 +3821,9 @@ class Game {
 
   /** A world point on the page, in client px (the canvas's own place and the world's scale and position). */
   private toClient(wx: number, wy: number): { x: number; y: number } {
-    const r = this.app.canvas.getBoundingClientRect();
+    // (EIDOLON-JOIN: under a film call the picture stands still in its place: its kept box, not one asked for on the strike's frame, which had
+    //  the whole page laid out there and then. Any other call may be moving the picture on the page as it asks)
+    const r = this.eid?.staged ? this.canvasBox() : this.app.canvas.getBoundingClientRect();
     const k = r.width / this.app.screen.width;
     const w = this.world;
     return { x: r.left + (w.x + wx * w.scale.x) * k, y: r.top + (w.y + wy * w.scale.y) * k };
@@ -6345,6 +6355,9 @@ class Game {
   /** RUNE-FLOAT: the foes fallen this fight, and where the last of them (or the boss) fell, on the screen. */
   private foesDown = new WeakMap<Battle, Set<number>>();
   private lastFoeAt: { x: number; y: number; boss: boolean; world?: { layer: Container; x: number; y: number } } | null = null;
+  /** Frames until a refresh put off is made (0: none is owed). */
+  private oweRefresh = 0;
+
   private noteFoesDown(b: Battle): void {
     let seen = this.foesDown.get(b);
     if (!seen) {

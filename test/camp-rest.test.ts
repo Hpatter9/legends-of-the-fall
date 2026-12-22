@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import '../src/sim/battle';
 import type { TextureSource } from 'pixi.js';
 import { CAMP_BUDGET_MB, REST_AFTER_MS, fighterRests, restsAtCamp, wakeOrder, wakesAtOnce } from '../src/render/campRestRules';
-import { canRest, holdWake, lightenArt, restArt, restState, restable, resting, shutArt, wakeArt, wakeOne } from '../src/render/restArt';
+import { canRest, holdWake, lightenArt, restArt, restState, restable, resting, shutArt, wakeArt, wakeLost, wakeOne } from '../src/render/restArt';
 import { leanSheet, predictKept } from '../src/render/texReadyRules';
 import { KEPT_NEEDS } from '../src/render/keptNeedsData';
 import { SPELL_SESSIONS } from '../src/render/spellLooks';
@@ -184,6 +184,32 @@ test("the spare copy of what the card holds comes back later, not as the board o
   await settle();
   assert.equal(shutArt(id), false);
   holdWake();
+});
+
+test('the context lost in a fight: every copy given back is made again, whether it is in before the card returns or after', async () => {
+  const before = sheet();
+  const after = sheet();
+  for (const x of [before, after]) x.s.draw();
+  lightenArt([before.id, after.id], 1);
+  wakeLost();
+  // (one is back while the old card still seems to hold it)
+  await settle();
+  before.s.unload();
+  assert.ok(before.s.draw() instanceof Pic, 'handed over afresh');
+  lightenArt([after.id], 1);
+  after.s.unload();
+  assert.equal(after.s.draw(), null);
+  wakeLost();
+  await settle();
+  assert.ok(after.s.draw() instanceof Pic, 'and the empty sheet filled');
+});
+
+test("a run gives copies back on its still frames only, and an atlas gets its own back before it leaves the card", () => {
+  const src = readFileSync('src/render/texReady.ts', 'utf8');
+  const warm = src.slice(src.indexOf('if (mayWarm(fighting, still))'), src.indexOf('mayLetGo(fighting, onBoard, still)'));
+  assert.match(warm, /if \(twice\) return lightenArt\(\[twice\], card\.uid\)/);
+  assert.match(src, /if \(shutArt\(id\)\) \{\s+wakeOne\(id\);\s+continue;/);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /webglcontextlost'[\s\S]{0,300}wakeLost\(\)/);
 });
 
 test('many wake a few at a time, and all of them', async () => {

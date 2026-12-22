@@ -121,6 +121,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: stri
   if (text !== undefined) e.textContent = text;
   return e;
 };
+/** How long after its film has left the screen its player is shut (ms). */
+const FILM_SHUT_MS = 450;
 /** A film's picture as it stands, at half its size. */
 const pictureOf = (v: HTMLVideoElement): HTMLCanvasElement => {
   const c = el('canvas');
@@ -997,6 +999,7 @@ export class EidolonCall {
     fig.append(img(figureUrl(e.id), ''));
     const shadow = el('i', 'ecShadow');
     shadow.style.visibility = 'hidden';
+    if (asFilm) fig.style.visibility = 'hidden';
     const dim = el('i', 'ecDim');
     const wash = el('i', 'ecWash');
     const bars = el('div', 'ecBars');
@@ -1153,9 +1156,15 @@ export class EidolonCall {
     if (!v) return;
     p.film = null;
     v.pause();
-    v.removeAttribute('src');
-    v.load();
-    v.remove();
+    // (EIDOLON-JOIN: unseen from now, and its player shut a moment later, not on the frame the board comes back on. The empty element goes with
+    //  the call's layer: taken out here, or out of the layout, it had the page laid out again under the blow)
+    v.style.visibility = 'hidden';
+    // (for the filming tools, which wait on a film that is up)
+    v.dataset.gone = '1';
+    setTimeout(() => {
+      v.removeAttribute('src');
+      v.load();
+    }, FILM_SHUT_MS);
   }
 
   /** The board's middle on the page. */
@@ -1301,6 +1310,9 @@ export class EidolonCall {
   /** The pass: the figure placed on its path (feet at its point, leaning, facing its way), its shadow under it, the trail's marks laid down
    *  as it reaches them, the wake falling behind. Reduced motion: it fades in where it would be mid-way and out again, held still. */
   private pass(p: Playing, was: number, step: number): void {
+    // (EIDOLON-JOIN: a film call has no pass and no marks, only a figure never seen; and asking the page's size here, on the strike's frame,
+    //  had it laid out there and then)
+    if (p.asFilm) return;
     const { m, spec } = p;
     const W = innerWidth;
     const H = innerHeight;

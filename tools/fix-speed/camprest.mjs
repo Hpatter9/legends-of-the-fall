@@ -156,9 +156,14 @@ if (AGAIN) {
   await frames('first deploy', () => start('orcs', 77), deployed);
   await wave();
   await page.waitForTimeout(4000);
+  await held('in the first fight');
   console.log('a wave won:', await won());
   await page.waitForTimeout(3000);
   await held('the second deploy');
+  await wave();
+  await page.waitForTimeout(3000);
+  await held('in the second fight');
+  await won();
   await camp(false);
   await held('camp, a run under way');
   await frames('Continue', () => page.evaluate(() => window.__game.home.go(() => window.__game.resume())), () => !window.__game.homeUp && !document.getElementById('loading'));

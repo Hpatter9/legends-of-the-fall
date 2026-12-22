@@ -58,7 +58,7 @@ const read = () => page.evaluate(async () => {
 let failed = 0;
 const check = async (what) => {
   const first = await read();
-  await page.waitForFunction(() => window.__rest().resting.length === 0, null, { timeout: 45000 });
+  await page.waitForFunction(() => window.__atlases().every((a) => a[2]), null, { timeout: 45000 });
   const { n, bad } = await read();
   bad.push(...first.bad.map((x) => `at once: ${x}`));
   const same = await page.evaluate(() => window.__same === true);
@@ -86,6 +86,24 @@ await cont();
 await onBoard();
 await page.waitForTimeout(1500);
 await check(`the context lost as Continue is pressed, ${n} rested`);
+// (CAMP-REST 2: in the middle of a fight, the atlases' copies given back since the deploy: how long after the card returns any is missing)
+await page.waitForTimeout(3000);
+await page.evaluate(() => { const g = window.__game; g.autoArrange(true); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); });
+await page.waitForFunction(() => window.__game.b.phase === 'fight' && window.__game.b.t > 1500, null, { timeout: 60000 });
+n = await page.evaluate(() => window.__rest().resting.length);
+const gone = await page.evaluate(() => new Promise((ok) => {
+  const g = window.__game, x = (window.__lose ??= g.app.renderer.gl.getExtension('WEBGL_lose_context'));
+  g.app.canvas.addEventListener('webglcontextrestored', () => {
+    const t = performance.now();
+    const missing = window.__atlases().filter((a) => !a[2]).length;
+    const look = () => (window.__atlases().every((a) => a[2]) ? ok({ missing, ms: Math.round(performance.now() - t) }) : setTimeout(look, 10));
+    look();
+  }, { once: true });
+  x.loseContext();
+  setTimeout(() => x.restoreContext(), 1000);
+}));
+await check(`the context lost mid-fight for a second, ${n} copies given back; ${gone.missing} missing as it returned, all there ${gone.ms} ms on`);
+await page.evaluate(() => { const g = window.__game; g.b.phase = 'won'; g.closeResult?.(); });
 n = await camp(true);
 srv.server.closeAllConnections?.();
 srv.server.close();
