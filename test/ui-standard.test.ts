@@ -201,3 +201,13 @@ test('a note in a menu keeps the room its words need, however full the card', ()
   assert.match(css, /\.omNote \{[^}]*min-height/);
   assert.match(css, /\.omBody > \.omNote, \.omSection > \.omNote \{ flex-shrink: 0; \}/);
 });
+
+// (FIX-UI: moving the road's cards to the standard menu once took a hundred of these rules out with the old card's, and no test saw it:
+// the chests, runes and notes of every wave's, win's and loss's card were left bare)
+test("the wave's result card and the run's recap are dressed: the classes they draw are styled in battleReports.css", () => {
+  const css = readFileSync('src/battleReports.css', 'utf8');
+  for (const sel of [
+    '#result #waveNotes {', '#result #waveNotes .wn {', '#result #waveNotes .wn .wnHead {', '#result #waveNotes .wn.fell {', '#result #waveNotes .wg {', '#result #waveNotes .wgChip {', '#result #waveNotes .wgChest {',
+    '#result.short #stars {', 'body #result.passing {', "body[data-phase='lost'] #result:not(.jr) {", '#recap .rcWaves {', '#recap .rcWave {', '.rcFound {', '.asumFinds {',
+  ]) assert.ok(css.includes(sel), `${sel} is styled`);
+});
