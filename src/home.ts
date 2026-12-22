@@ -16,7 +16,7 @@ import { offerPageTutorials } from './tutorialView';
 import { campWarning, firstWinLine } from './campAdviceRules';
 import { firstWinStep } from './sim/firstWin';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
-import { pointedArmy } from './nextFightRules';
+import { nextFight, pointedArmy } from './nextFightRules';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -73,7 +73,7 @@ import { Library } from './library';
 import { CampScene } from './camp';
 import { readyKinds } from './sim/rankUp';
 import type { ComebackGo } from './sim/comeback';
-import { announceArmy, armyIsNext } from './armyShown';
+import { announceArmy, armyBanner, armyIsNext } from './armyShown';
 import { starsOf } from './sim/questStars';
 import { handIn, refreshOffers, questsWaiting, trackedQuest, progressOf, isDone } from './sim/quests';
 import { openQuestComplete } from './questComplete';
@@ -1058,7 +1058,11 @@ export class Home {
     const first = !info ? firstWinLine(m, todayKey(), !!campGate(m)) : null;
     if (first) fr.append(Object.assign(iconEl('div', 'hmBanner hmFirst', first), { role: 'note' }));
     else if (warn) fr.append(Object.assign(iconEl('div', 'hmBanner hmWarn', warn), { role: 'note' }));
-    else if (!info && armyIsNext(progress) && announceArmy(next.id, storage())) fr.append(iconEl('div', 'hmBanner', `Next army · Lv ${next.level} · ★ ${progress.got}/${progress.max}`));
+    else if (!info && armyIsNext(progress)) {
+      const ahead = nextFight(m);
+      const tier = ahead?.army.id === next.id ? ahead.tier : 0;
+      if (announceArmy(tier ? `${next.id}:${tier}` : next.id, storage())) fr.append(iconEl('div', 'hmBanner', armyBanner(next, progress, armyCleared(m, next.id), tier)));
+    }
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
     const gate = campGate(m);
     if (gate) {
