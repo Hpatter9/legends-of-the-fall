@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { CALL_STYLE, SHADOW_FILMS, filmAt, filmOf, isShadow, shadowMoment } from '../src/eidolonShadowRules';
+import { duckOf, FIGHT_DUCKS, HUSH } from '../src/render/audioRules';
 import { callMs, CALL_OVER_MS, skipTarget } from '../src/eidolonRules';
 
 test("today's call is the default, and the film plays only when it is asked for, in hand and wanted", () => {
@@ -48,4 +49,19 @@ test('each film is there, silent, and kept for playing offline', () => {
       assert.ok(!readFileSync(`src/callFilms/${file}.mp4`).includes('mp4a'), `${file}: its sounds are the page's own cues`);
     }
   assert.match(readFileSync('build.mjs', 'utf8'), /AUDIO_FILES\.push\(`films\/call\/\$\{f\}`\)/);
+});
+
+test("the fight's music is silent for the held quiet, then comes back; a fight's start or end lets it go whatever happens", () => {
+  assert.equal(duckOf([HUSH]).gain, 0);
+  assert.equal(duckOf(['eidolon', HUSH]).gain, 0);
+  assert.ok(duckOf(['eidolon']).gain > 0);
+  assert.ok(FIGHT_DUCKS.includes(HUSH));
+  for (const { full, short } of Object.values(SHADOW_FILMS))
+    for (const f of [full, short]) {
+      const [from, to] = f.hush;
+      assert.ok(from >= 0 && from < to && to < f.ms && to - from <= 1000, f.file);
+      // (nothing is sounded into the quiet once it has fallen, and the roar is what ends it)
+      assert.ok(!f.cues.some(([at]) => at > from + 350 && at < to), f.file);
+      assert.ok(f.cues.some(([at]) => at === to), f.file);
+    }
 });

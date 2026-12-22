@@ -71,6 +71,7 @@ import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
 import { play, duck } from './render/sound';
+import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
 import { CALL_STYLE, FILM_DRIFT, FILM_TEAR_MS, filmAt, filmOf, isShadow, SHADOW_FILMS, shadowMoment, shadowUrl, type CallStyle } from './eidolonShadowRules';
@@ -270,6 +271,8 @@ interface Playing {
   asFilm: boolean;
   filmCues: number;
   filmOff: boolean;
+  /** The fight's music is let go for its held quiet (`hush`). */
+  hushed: boolean;
 }
 
 /** EIDOLON-BLENDER: one call's staged show. Its clock is the call's while it plays (so it freezes on the blow and follows a skip) and
@@ -826,7 +829,7 @@ export class EidolonCall {
       spec, src, ground, marks, exit, fig, shadow, wakeOwed: 0, built: false, runs: [],
       mon: null, monEl: null, breathEl: null, monAim: null, monFrom: null, monStand: null, buildT: asFilm ? m.BUILD : m.SPRITE, stage,
       epic: null, epicPace: full ? 1 : EPIC_SHORT,
-      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, filmCues: 0, filmOff: false,
+      film: asFilm ? this.filmFor(filmOf(e.id, full).file) : null, asFilm, filmCues: 0, filmOff: false, hushed: false,
     };
     // (EIDOLON-EPIC: a new call's beats are its hits: one tick let through for each)
     if (this.p.film) L.insertBefore(this.p.film, flash);
@@ -909,14 +912,21 @@ export class EidolonCall {
     }
     if (v.paused) void v.play().catch(() => undefined);
     if (!v.seeking && Math.abs(v.currentTime - at) > FILM_DRIFT) v.currentTime = at;
-    const cues = filmOf(p.e.id, p.m.BARS).cues;
+    const { cues, hush } = filmOf(p.e.id, p.m.BARS);
+    this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
       const [when, cue] = cues[p.filmCues++];
       // (a short call starts part-way: what is long past is not sounded)
       if (at * 1000 - when < 200) play(cue);
     }
   }
+  private hush(p: Playing, on: boolean): void {
+    if (p.hushed === on) return;
+    p.hushed = on;
+    duck(on, HUSH);
+  }
   private dropFilm(p: Playing, tear = false): void {
+    this.hush(p, false);
     const v = p.film;
     if (!v) return;
     p.film = null;

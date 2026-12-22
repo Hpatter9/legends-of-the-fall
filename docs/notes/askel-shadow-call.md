@@ -11,9 +11,10 @@ back out of the fire, with the foes struck and burning.
 
 1. **0.0 to 0.8** Coals under black paper. An eye opens, and the leading of the glass lights outward from it.
 2. **0.8 to 1.6** Down a slope at them and at us; the first rank is thrown. His name.
-3. **1.6 to 2.55** The breath drawn. The light goes out of the panes and in to his throat, and the soldiers are drawn towards him. The last third of a second is held.
+3. **1.6 to 2.55** The breath drawn. The light goes out of the panes and in to his throat, and the soldiers are drawn towards him. The last third of a second is held, in silence:
+   the fight's music is let go (`HUSH` in `src/render/audioRules.ts`, `hush` in the film's rules) and comes back slowly under the roar.
 4. **2.55 to 3.8** The breath: a river of molten panes from left to right, white at the throat, then gold, then red. The soldiers get their shields up, are lifted, and
-   are eaten away at the edges to embers. The panes it passes sag and run.
+   are eaten away at the edges to embers, five of them in the frame, as the camera follows the fire a fifth of a frame to the right. The panes it passes sag and run.
 5. **3.8 to 4.45** It turns to us and fills the screen. **The last six frames are fire from edge to edge, going from left to right**, for the blow on the board to be
    joined to. Here they tear open from the left over 0.26 s (`FILM_TEAR_MS`, `.ecFilm.tear`).
 
@@ -41,8 +42,35 @@ node tools/askel-shadow-call/clip.mjs --check --dsf 1            # the strike on
 
 - **The blow on the board is still the plain one**: small fires on the foes, and the numbers half hidden while the fire tears. The restaged blow is to take its place.
 - **It hides the player's own fight** for four and a half seconds, with plain foes standing in for his.
-- **The soldiers are blown off the right edge** as they burn, so only the first two or three are seen to go to embers.
 - **1.0 MB and 0.48 MB** for one Eidolon, in every download, even while it is off.
-- The fight's music goes on, ducked, under the held quiet, so it is quiet and not silent.
+- The short cut stays a file of its own. Starting the long film part way would save the 0.48 MB, but it would run 2.85 s and not 1.6 unless it were also played
+  faster, and neither the jump nor the speed can be tried on a phone from here; if the jump were late, the call would lose its film.
 - The clips are built a frame at a time, their sound laid from the cue recordings afterwards. The film's smoothness on a real phone has not been measured, nor
   its sound heard.
+
+## The other five: what each film's heart would be (proposed; none begun)
+
+**Nivra, Frozen Deep: the held note, and the crack.** Everything slows. Her head comes up out of black water and she does not roar: she breathes out, softly, and
+frost goes from pane to pane as fast as writing. The soldiers stop in the middle of a step, white to the lips. Then nothing moves at all, and one crack is heard, a
+long way off. *The end:* her eye closes and the picture itself has frozen, a white sheet with us beneath it; the crack runs across it and the sheet falls away in
+slabs, and the board is there under the ice, its foes still held in it.
+
+**Voltara, Overload: the dark between the strikes.** We only see her when it flashes, and each time she is nearer. The heart is her hand closing on the leading of
+the window: the copper takes the current, and it runs round every pane, down to the ground, and up through every spear and helm in the line, joining them hand to
+hand. *The end:* the bolt comes down the middle of the frame, once, and everything is black. A held beat of nothing; then the thunder, and the board comes up out of the
+dark with the last of the current crawling over the foes. One flash, since a flickering storm would break the limit.
+
+**Aurelan, Dawnbreak Roar: the shadows turning.** Night, and the soldiers' long shadows lie towards us. A line of gold on the hill, and the hill lifts its head: his
+mane is the sunrise. He does not run and he does not strike. He opens his jaws, and the light comes out as the sound does, in rings, opening the rose window pane by
+pane; the shadows swing round and shorten to nothing, and the soldiers throw up their arms. *The end:* the frame fills with plain warm light, quite silent, and the light burns out
+from the middle like paper, with the board in the hole, the foes blind and the heroes standing straight.
+
+**Gorm, Landslide: the weight.** A line of soldiers on a quiet hillside, and one pebble rolling past their feet, uphill. The hill gets up under them. The heart is one long shot up
+the hammer as it rises past the top of the picture, and stays there, and the soldiers all look up. *The end:* it falls at us. The courses of the wall come down in front of our eyes, block on
+block, until the frame is walled up, dark and still, with dust in the joints; then the wall gives in the middle, and the board is behind it. The last blocks stay standing round the heroes, which is
+his gift to them.
+
+**Vaelkhar, Crown of Night: what stops.** The plainest and the quietest. A lit window, a line of soldiers, snow. He comes in as a man would, at a walk, and never
+hurries. The panes go out one at a time. The soldiers' shadows let go of their feet, turn, and kneel to him, and then look back at their owners. The heart is that look. He lifts one hand and
+the shadows stand up. *The end:* the dark rises from the bottom of the frame like water till only two violet eyes are left, and they close. Black, and no sound; then the black drains down and
+away through the ground of the board, and pulls at the feet of the foes as it goes.

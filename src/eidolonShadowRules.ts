@@ -17,13 +17,16 @@ export interface ShadowFilm {
   file: string;
   ms: number;
   cues: readonly (readonly [number, Cue])[];
+  /** When the fight's music is let go and when it may come back (ms): it takes about a third of a second to be gone, so it starts that much before the held
+   *  quiet, and comes back slowly under the roar. */
+  hush: readonly [number, number];
 }
 /** Each Eidolon's film: whole, and the short call's own cut. */
 export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: ShadowFilm }>> = {
   askel: {
     // (the coals and the eye; the slope and the first rank thrown; the breath drawn in; a held quiet, with nothing in it; and the roar, all of it at once)
-    full: { file: 'askel', ms: 4450, cues: [[0, 'crackle'], [400, 'fireWhoosh'], [820, 'dash'], [1140, 'dash'], [1240, 'hitHeavy'], [1400, 'hitHeavy'], [1640, 'windGust'], [2550, 'bossImpact'], [2555, 'fireBoom'], [2560, 'fireWhoosh'], [2950, 'fireWhoosh'], [3400, 'fireWhoosh'], [3860, 'fireWhoosh']] },
-    short: { file: 'askel-short', ms: 1600, cues: [[0, 'windGust'], [420, 'bossImpact'], [425, 'fireBoom'], [430, 'fireWhoosh'], [900, 'fireWhoosh'], [1230, 'fireWhoosh']] },
+    full: { file: 'askel', ms: 4450, cues: [[0, 'crackle'], [400, 'fireWhoosh'], [820, 'dash'], [1140, 'dash'], [1240, 'hitHeavy'], [1400, 'hitHeavy'], [1640, 'windGust'], [2550, 'bossImpact'], [2555, 'fireBoom'], [2560, 'fireWhoosh'], [2950, 'fireWhoosh'], [3400, 'fireWhoosh'], [3860, 'fireWhoosh']], hush: [1820, 2550] },
+    short: { file: 'askel-short', ms: 1600, cues: [[0, 'windGust'], [420, 'bossImpact'], [425, 'fireBoom'], [430, 'fireWhoosh'], [900, 'fireWhoosh'], [1230, 'fireWhoosh']], hush: [0, 420] },
   },
 };
 export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];
