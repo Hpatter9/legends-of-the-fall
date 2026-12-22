@@ -85,8 +85,8 @@ prologue), a land with nobody in it (the first two written shots of `opening`), 
 
 `node tools/shadow-scenes/audit.mjs` plays all 357 scripted scenes, stops at three moments of every line, and lists anybody missing, standing over another or off
 the edge, a head cut by the top, and words out of their place; `stills.py` lays a still of each on sheets for the eye. The last whole run (357 films, 5,247 views)
-found ten faults, all awakened pictures whose close view stood on the weapon and not the face; their heads are now set by eye (`AWAKE_HEADS`), and the 70 awakenings
-run again gave none.
+found none.
+
 
 **Those cut otherwise** (`CUTS`). The five Mythics' paintings have their own ground, so they are cut from their Crown Terrace figures. The five Eidolons (all but Askel, whose
 painting cuts well) are cut as in their call films: `tools/shadow-scenes/eidolons.py` packs those films' outlines and openings (`src/art/shadow/`, five pictures, 111 KB in

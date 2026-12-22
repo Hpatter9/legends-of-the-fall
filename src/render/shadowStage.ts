@@ -804,7 +804,7 @@ export class ShadowStage {
       const cell = Math.floor(written);
       const page = (i: number): number[] => (letter ? [i / (LETTER_LINES + 1), 0, 1 / (LETTER_LINES + 1), 1] : [0, 0, 1, 1]);
       const h = Math.min((letter ? 0.68 : 1) * 0.56 * sh / tall, (SCENE_W * 0.98) / (gp.aspect * gp.wide)) * (1 + 0.012 * stir * Math.sin(clock * 1.1));
-      const y = fade - sh * (letter ? 0.19 : 0.03) + (1 - gp.bottom) * h + (1 - this.ghost.on) * h * 0.7;
+      const y = fade - sh * (letter ? 0.19 : -0.015) + (1 - gp.bottom) * h + (1 - this.ghost.on) * h * 0.7;
       gl.figure(gp.tex, land.win, { ...fig, uA: page(cell), uB: page(Math.min(LETTER_LINES, cell + 1)), uU: letter ? Math.max(0, (written - cell - 0.6) / 0.4) : 0, uBox: [SCENE_W / 2 + (0.5 - gp.x) * h * gp.aspect + glide * 0.5, y, h * gp.aspect, h], uBend: [0.03 * stir * Math.sin(clock * 0.7), 0, 0, 0], uFlip: 1, uPierce: letter ? 2.4 : 0.8, uInk: mul(haze, letter ? 0.25 : 0.55), uGain: lamp * 0.9 });
     }
     // an army on the march behind its lord
