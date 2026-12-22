@@ -6,10 +6,11 @@
 // at 2x, never smoothed), one for each kind of effect (`sim/talentGlyph.ts`). Over the tree, "Auto" (TALENT-AUTO) shows the nodes
 // `sim/talentAuto.ts` would learn for the free points, in order, in the same box, and learns them on Confirm.
 
+import { answersSure, tapAt } from './sureRules';
 import { saveMeta, type Meta } from './sim/meta';
 import { KITS } from './sim/abilities';
 import {
-  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, treePaid, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
+  MAX_SHARD_POINTS, SHARD_POINT_COST, TIER_COST, TIER_LEVEL, TREES, boughtOf, buyPoint, canBuyPoint, costOf, treePaid, learn, nodeOf, picksOf, pointsEarned, pointsFree, pointsToSpend, talentSummary, respec, respecCost, shardsToSpend,
   whyNot, type TalentNode,
 } from './sim/talents';
 import { TALENT_ICONS } from './talentArt';
@@ -92,6 +93,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
   };
   let sel: string | undefined;
   let confirming = false;
+  let askedAt = 0;
   /** The node just learned: its tile plays a short one-shot pop (no flashing). */
   let popped: string | undefined;
 
@@ -100,8 +102,9 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     panel.classList.remove('tTreeOpen');
     panel.replaceChildren(el('h4', '', 'Talents'));
     const taken = picksOf(meta, kind).map((id) => nodeOf(kind, id)).filter((n): n is TalentNode => !!n);
-    const free = pointsFree(meta, kind);
-    panel.append(el('p', 'tSum', `${free} point${free === 1 ? '' : 's'} to spend · ${taken.length} learned · ${pointsSpent(meta, kind)} of ${FULL_TREE_POINTS + DEEP_TREE_POINTS} points used`));
+    // (FIX-LATE-GAME: a full tree's spare points are not "to spend", and its button no longer asks for a tap: `talentSummary`)
+    const free = pointsToSpend(meta, kind);
+    panel.append(el('p', 'tSum', talentSummary(meta, kind)));
     const row = el('div', 'tChips');
     for (const n of taken) row.append(nodeTile(n, 'taken'));
     if (taken.length) panel.append(row);
@@ -272,9 +275,12 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
     re.addEventListener('click', () => {
       if (!confirming) {
         confirming = true;
+        askedAt = performance.now();
         view();
         return;
       }
+      // (FIX-FINGERS: a finger's bounce is no answer)
+      if (!answersSure(askedAt, tapAt())) return;
       respec(meta, kind);
       confirming = false;
       commit();

@@ -10,6 +10,7 @@ import { heroArtUrl } from './ultMoment';
 import { lookPicture } from './castle';
 import type { SiteId } from './sim/castle';
 import { openScreen } from './screens';
+import { play } from './render/sound';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -29,7 +30,7 @@ function artOf(card: EndCard): HTMLElement {
     const img = el('img');
     img.alt = '';
     img.draggable = false;
-    img.src = a.kind === 'hero' ? heroArtUrl(a.hero, a.step) : a.kind === 'eidolon' ? `eidolons/${a.id}-card.webp` : a.kind === 'horn' ? 'eidolons/horn-ready.webp' : lookPicture(a.site as SiteId, 1);
+    img.src = a.kind === 'hero' ? heroArtUrl(a.hero, a.step) : a.kind === 'eidolon' ? `eidolons/${a.id}-card.webp` : a.kind === 'horn' ? 'eidolons/horn-ready.webp' : lookPicture(a.site as SiteId);
     frame.append(img);
   }
   return frame;
@@ -83,6 +84,7 @@ export function showEndCard(card: EndCard, go?: () => void): Promise<boolean> {
     root.append(rib, artOf(card), name, line, ...(where.firstChild ? [where] : []), row);
     const leave = openScreen('endCard', () => undefined, { kind: 'moment' });
     document.body.append(root);
+    play('setChime2');
     open = { root, finish };
     window.addEventListener('keydown', keys, true);
     (goBtn ?? cont).focus({ preventScroll: true });

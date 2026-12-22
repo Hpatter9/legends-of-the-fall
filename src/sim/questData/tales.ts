@@ -285,7 +285,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'taleBannerNight',
-    title: 'The Banner in the Mist, III: A Hundred Lanterns',
+    title: 'The Banner in the Mist, III: Every Lantern Lit',
     giver: 'lantern',
     needs: { kind: 'army', army: 'yokai' },
     after: 'taleBannerCrows',

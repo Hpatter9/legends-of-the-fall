@@ -72,7 +72,7 @@ const boxOf = (page, sel) => page.evaluate((sel) => { const e = [...document.que
 const scrolls = (page, sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return !!e && e.scrollHeight > e.clientHeight + 2; }, sel);
 const onScreen = (b, w, h) => !!b && b.l >= -0.5 && b.r <= w + 0.5 && b.t >= -0.5 && b.b <= h + 0.5;
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
+const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
 const openCouncil = (page) => page.evaluate(() => { const g = window.__game; document.getElementById('home').hidden = true; g.party.open('start', () => {}, { army: 'orcs', tier: 0 }); });
 
 /** When the clip's walk-through began, after the page loaded (seconds into the recording): the clip is cut from there. */
@@ -88,7 +88,7 @@ async function walk(w, h, video) {
   // menus and put a notice up over the Council, under the tap on a socket)
   for (let i = 0; i < 8; i++) {
     await wait(page, 900);
-    if (!(await page.evaluate(() => document.querySelectorAll('.omVeil').length))) break;
+    if (!(await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length))) break;
     await closeMenus(page);
   }
   // (and every relic the save holds already seen: its Undead Legion on Legendary owes it the Lich King's Phylactery, which the Reliquary

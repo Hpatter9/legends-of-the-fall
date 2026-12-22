@@ -60,7 +60,7 @@ async function open(w, h) {
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
   // (ART-WIRE-7: since CASTLE-GATES an old save's first load shows its one-time card, "Each feature has its building", over the camp; it
   //  is closed here, as a player would, before the fight is started)
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.waitForTimeout(400);
   await page.addStyleTag({ content: '#tip, .tip, #tipBox, .duchess, .say, [class*=bubble], [class*=Bubble], #quip, #bossCard, .notice, .toast { display: none !important; }' });
   return { ctx, page };

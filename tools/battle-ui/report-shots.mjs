@@ -32,10 +32,10 @@ try {
       g.run.squad=party.map((_,i)=>i+1);g.run.nextId=6;g.newBattle();g.refresh();
       g.run.items=[{id:900,slot:'weapon',tier:3,name:'Royal blade',atk:.24,hp:0},{id:901,slot:'armour',tier:2,name:'Steel mail',atk:0,hp:.16}];
     });
-    await page.click('#pack'); await shot('pack','#events');
+    await page.click('#pack'); await shot('pack','#satchel');
     await page.click('.equipBest');
     assert.equal(await page.evaluate(()=>window.__game.run.items.length),0,'Equip best still works');
-    await page.click('.evcard.pack header button');
+    await page.click('#satchel .omBack');
     await page.evaluate(()=>{
       const g=window.__game;
       g.run.event={kind:'shrine',stage:1,title:'A shrine in the ruins',text:'A weathered altar offers aid before the next battle.',options:[{label:'Take the offering',text:'Gain 20 gold.',cost:0,effect:{t:'gold',n:20}},{label:'Move on',text:'Leave the shrine untouched.',cost:0,effect:{t:'leave'}}]};
@@ -66,7 +66,7 @@ try {
     await page.evaluate(()=>{document.querySelector('.rcSheet').scrollTop=0;});
     const advice=page.locator('.rcTip button').first();
     await advice.click();
-    await page.waitForFunction(()=>document.getElementById('recap').hidden && !document.getElementById('home').hidden);
+    await page.waitForFunction(()=>!document.getElementById('recap') && !document.getElementById('home').hidden);
     checks.push({name:'real-result-recap-advice-navigation',passed:true});
     // Long successful-run fixture rendered by the actual recap view, with no reward settlement.
     await page.evaluate(()=>{
@@ -87,12 +87,12 @@ try {
     await shot('recap-reduced-fixture','#recap');
     await page.emulateMedia({reducedMotion:'no-preference'});
     assert.ok(await page.locator('.rcFoot button').isVisible());
-    await page.evaluate(()=>{document.getElementById('recap').hidden=true;});
+    await page.evaluate(()=>{document.getElementById('recap')?.remove();});
     await page.evaluate(()=>{
       const g=window.__game;g.auto={army:'undead',count:3,totals:{runs:3,crowns:1260,xp:18450,chests:3,gear:2}};g.endAuto('done');
     });
     await shot('replay-summary-fixture','#autoSum');
-    await page.evaluate(()=>document.getElementById('autoSum').hidden=true);
+    await page.evaluate(()=>document.getElementById('asumOk')?.click());
     assert.deepEqual(errors,[]);
     record.completed=true;
     await ctx.close();

@@ -8,7 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import { phone, done, faults, OUT } from './cal-lib.mjs';
 
-const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const only = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--w');
 const log = [];
 const fails = [];
 const say = (s) => { console.log(s); log.push(s); };
@@ -209,6 +209,102 @@ const WALKS = {
     const brd2 = await board(p);
     check(brd2 !== null && !/NaN|undefined|\d{3,} ?(h|d)\b/.test(brd2), `the board's waits read sanely (${brd2?.slice(0, 100)})`);
     await p.close();
+  },
+  /** The starter pack's 72 hours (the Shop shown by the web build's `?shop=fake`) with the clock set forward, back and over a day's turn. */
+  async 'starter-offer'() {
+    const offer = (p) => p.page.evaluate(() => { const f = window.__game.meta.purchases?.starterFrom ?? null; return { from: f, hoursLeft: f === null ? null : Math.round(((f + 72 * 3600_000 - Date.now()) / 3600_000) * 10) / 10, pip: !!document.querySelector('.hasOffer, .starterPip, [class*=starter]') }; });
+    // (forward and back: the offer begun at 22:00 on 31 December; over the day's turn; a year ahead; put right)
+    let p = await phone({ name: 'starter, forward and back', query: '?shop=fake' });
+    await p.open('2026-12-31T22:00:00');
+    const a = await offer(p);
+    say(`  begun: ${JSON.stringify(a)}`);
+    check(a.from !== null && a.hoursLeft === 72, 'the offer begins with 72 hours');
+    await p.close();
+    await p.open('2027-01-01T01:00:00');
+    const b = await offer(p);
+    check(b.from === a.from && b.hoursLeft === 69, `over the day's turn it has 69 hours left (${b.hoursLeft})`);
+    await p.close();
+    await p.open('2028-01-01T01:00:00');
+    const c = await offer(p);
+    await note(p, 'a year ahead');
+    check(c.from === a.from && c.hoursLeft < 0, 'a year ahead it reads gone, and its start is not touched');
+    await p.close();
+    await p.open('2027-01-01T08:00:00');
+    const d = await offer(p);
+    check(d.from === a.from && d.hoursLeft === 62, `the clock put right, it is back with the 62 hours it truly has (${d.hoursLeft})`);
+    await p.close();
+    // (begun under a clock a year ahead, then put right: 72 hours from now, not a year)
+    p = await phone({ name: 'starter, begun a year ahead', query: '?shop=fake' });
+    await p.open('2028-01-01T08:00:00');
+    const e = await offer(p);
+    check(e.hoursLeft === 72, 'begun a year ahead: 72 hours');
+    await p.close();
+    await p.open('2027-01-01T08:00:00');
+    const f = await offer(p);
+    await note(p, 'begun a year ahead, the clock put right');
+    check(f.hoursLeft === 72, `the clock put right: 72 hours from now, not a year and 72 hours (${f.hoursLeft})`);
+    await p.close();
+    await p.open('2027-01-04T08:10:00');
+    const g = await offer(p);
+    check(g.hoursLeft < 0, 'and three days on it is gone');
+    await p.close();
+    // (the clock set back a day in the middle)
+    p = await phone({ name: 'starter, a day back', query: '?shop=fake' });
+    await p.open('2027-01-05T12:00:00');
+    await p.close();
+    await p.open('2027-01-04T12:00:00');
+    const h = await offer(p);
+    check(h.hoursLeft === 72, `the clock a day back: 72 hours from now at the most (${h.hoursLeft})`);
+    await p.close();
+  },
+  /** The changeover to one Monday week (31 December to 10 January is one week of eleven days), at the three phones: the daily won in the
+   *  page on 4, 5 and 11 January by a save that had the week's Warband chests on 2 January and by one that had not. The win is a real
+   *  one of the day's last wave (its foes' health taken down by hand); the chests are what the page itself paid. (The plea cannot be
+   *  walked: the Nemesis War, which sells it, is switched off for players, `NEMESIS`; its week is held by the rule tests.)
+   *  `--w 360` walks one phone, `--had` / `--none` one of the two saves, so the six can be run side by side. */
+  async changeover() {
+    const ten = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1 } };
+    const win = async (p, day) => {
+      await dailyCard(p);
+      await fightDaily(p);
+      const got = await p.page.evaluate(() => {
+        const g = window.__game;
+        g.run.stage = 10;
+        g.newBattle();
+        g.endIntro?.();
+        g.autoArrange();
+        g.begin();
+        g.speed = 3;
+        return { phase: g.b.phase, before: g.meta.stash.length };
+      });
+      for (let i = 0; i < 60; i++) {
+        const over = await p.page.evaluate(() => { const g = window.__game; for (const u of g.b.units) { if (u.side === 'foe') u.hp = Math.min(u.hp, 1); else u.hp = u.maxHp; } return g.b.phase === 'won' && !!g.settled; });
+        if (over) break;
+        await p.page.clock.runFor(500);
+      }
+      await p.page.waitForTimeout(400);
+      const r = await p.page.evaluate((n) => { const g = window.__game; return { won: g.b.phase, cleared: !!g.run.cleared, chests: g.meta.stash.slice(n).map((c) => c.army), result: document.getElementById('result')?.innerText.replace(/\s+/g, ' ').slice(0, 160) }; }, got.before);
+      say(`  ${p.name}, ${day}: ${JSON.stringify(r)}`);
+      return r;
+    };
+    const one = async (w, h, had) => {
+      const p = await phone({ name: `${w}x${h} ${had ? 'had them on 2 January' : 'had none'}`, w, h });
+      p.edit((m) => { for (const id of Object.keys(m.armies)) m.armies[id] = { ...ten }; m.stash = []; if (had) m.daily['20270102'] = { best: 0, plays: 1, cleared: true, over: true, wave: 10 }; });
+      for (const [when, words, want] of [['2027-01-04T10:00:00', 'Monday 4 January', !had], ['2027-01-05T10:00:00', 'Tuesday 5 January', false], ['2027-01-11T10:00:00', 'Monday 11 January', true]]) {
+        await p.open(when);
+        const r = await win(p, words);
+        const n = r.chests.filter((a) => a !== 'daily').length;
+        check(r.cleared && r.chests.includes('daily'), `${p.name}, ${words}: the daily is won and its chest paid`);
+        check(want ? n > 0 : n === 0, `${p.name}, ${words}: ${want ? 'the Warbands\' chests come' : 'no Warband chest'} (${n})`);
+        await home(p);
+        if (words.includes('Monday')) await p.shot(`changeover-${w}-${had ? 'had' : 'none'}-${when.slice(5, 10)}`);
+        const s = await p.state();
+        check(s.bad.length === 0, `${p.name}, ${words}: nothing broken on the page`);
+      }
+      await p.close();
+    };
+    const sizes = [[393, 852], [360, 780], [412, 915]].filter(([w]) => !process.argv.includes('--w') || w === Number(process.argv[process.argv.indexOf('--w') + 1]));
+    for (const [w, h] of sizes) for (const had of [true, false].filter((x) => !process.argv.includes(x ? '--none' : '--had'))) await one(w, h, had);
   },
 };
 

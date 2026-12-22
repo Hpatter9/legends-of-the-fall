@@ -96,7 +96,7 @@ const noteFit = async (page, sel, what) => {
   if (f && (f.over > 1 || f.top < 0 || f.bottom < 0)) console.log(`  SCROLLS ${what}-${W}: ${JSON.stringify(f)}`);
 };
 const closeTop = async (page) => {
-  await page.evaluate(() => { const v = [...document.querySelectorAll('.omVeil')].pop(); (v?.querySelector('.omBack') ?? v?.querySelector('.omPrimary'))?.click(); });
+  await page.evaluate(() => { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); (v?.querySelector('.omBack') ?? v?.querySelector('.omPrimary'))?.click(); });
   await wait(page, 350);
 };
 
@@ -248,9 +248,9 @@ scene('codex', 'late', () => ({ extra: { ...RICH.collector(), longRoad: { best: 
       await wait(page, 700);
       if (!(await page.locator('.cxOverlay, .omVeil').count())) break;
       await s(`codex-${name}-entry${k}`);
-      const long = await page.evaluate(() => { const b = document.querySelector('.cxSheet'); if (b && b.scrollHeight > b.clientHeight + 6) { b.scrollTop = b.scrollHeight; return true; } return false; });
+      const long = await page.evaluate(() => { const b = document.querySelector('.cxSheet .omBody'); if (b && b.scrollHeight > b.clientHeight + 6) { b.scrollTop = b.scrollHeight; return true; } return false; });
       if (long) await s(`codex-${name}-entry${k}-foot`);
-      await page.evaluate(() => { const o = document.querySelector('.cxOverlay'); if (o) [...o.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Close')?.click(); else { const v = [...document.querySelectorAll('.omVeil')].pop(); v?.querySelector('.omBack')?.click(); } });
+      await page.evaluate(() => { const o = document.querySelector('.cxOverlay'); if (o) [...o.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Close')?.click(); else { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); v?.querySelector('.omBack')?.click(); } });
       await wait(page, 300);
     }
   }
@@ -549,7 +549,7 @@ scene('king-parts', 'late', () => ({ extra: RICH.king(2) }), async (page, s) => 
     await wait(page, 600);
     await s(`king-part-${name}`);
     await dump(page, '.omVeil');
-    await page.evaluate(() => { const v = [...document.querySelectorAll('.omVeil')].pop(); v?.querySelector('.omBack')?.click(); });
+    await page.evaluate(() => { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); v?.querySelector('.omBack')?.click(); });
     await wait(page, 300);
   }
   // (a passive chosen on a node, and a Rank up)
@@ -575,7 +575,7 @@ scene('rulers', 'late', () => ({ extra: RICH.king(2) }), async (page, s) => {
     if (more) await s(`ruler-${i}-${word}-foot`);
     await page.keyboard.press('Escape');
     await wait(page, 400);
-    await page.evaluate(() => { const v = [...document.querySelectorAll('.omVeil')].pop(); v?.querySelector('.omBack')?.click(); });
+    await page.evaluate(() => { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); v?.querySelector('.omBack')?.click(); });
     await wait(page, 300);
   }
 });

@@ -14,7 +14,7 @@ const read = (p, opts = {}) => p.page.evaluate((opts) => {
   const mid = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + Math.min(r.height / 2, 40))]; };
   const txt = (e) => (e?.innerText ?? '').replace(/\s+/g, ' ').trim();
   const phase = g.b?.phase;
-  const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+  const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
   const base = { phase, t: g.b?.t, stage: g.run?.stage, over: !!g.run?.over, mode: g.run?.mode?.kind, veilIds: veils.map((v) => v.id || txt(v.querySelector('.omTitle'))), home: !document.getElementById('home').hidden };
   // (a film playing over everything: watched, or skipped by its own button)
   const skip = [...document.querySelectorAll('.efSkip')].filter(vis)[0];
@@ -174,7 +174,7 @@ export async function play(p, opts = {}) {
       for (const w of await drawn(p)) {
         const key = w.replace(/\d+/g, 'N');
         // (a hero under a button: counted, by the wave, not flagged each time)
-        if (w.startsWith('COVERED')) { ((diary.covered ??= {})[w] ??= new Set()).add(s.stage); if (!diary.coveredShot) { diary.coveredShot = true; await shot('covered'); } continue; }
+        if (w.startsWith('COVERED')) { { const l = ((diary.covered ??= {})[w] ??= []); if (!l.includes(s.stage)) l.push(s.stage); } if (!diary.coveredShot) { diary.coveredShot = true; await shot('covered'); } continue; }
         if ((diary.drawnSeen ??= []).includes(key)) continue;
         diary.drawnSeen.push(key);
         note('drawn', w, { at: `${s.mode} stage ${s.stage} ${s.kind} t ${s.t}` });

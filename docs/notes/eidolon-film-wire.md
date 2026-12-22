@@ -47,8 +47,8 @@ chain's film. Only MP4 (H.264 and AAC) ships: every phone the game runs on plays
   held while it plays (`holdSound`: faded out, its clock stopped), since the film carries its own music, and comes back after it.
 - **How it ends:**
   - its end, Skip, Escape or the phone's Back (`backRules.ts`, `#filmHost`);
-  - a film that has not started within 6 s (`FILM_START_MS`: a file that will not load or decode);
-  - a film that runs 4 s past its own length (`FILM_SLACK_MS`: a stall).
+  - a film that has not started within 4 s (`FILM_START_MS`: a file that will not load or decode; 6 s until INTRO-SHADOW);
+  - a film that stands still for 4 s once begun (`FILM_STALL_MS`).
 - **Memory:** however it ends, the video is paused, its source removed and reloaded empty (which lets the decoder go), the object URL
   revoked and the layer taken off the page.
 - One film plays at a time.

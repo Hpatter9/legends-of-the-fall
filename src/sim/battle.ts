@@ -13,12 +13,12 @@ import { mythicBlow, mythicDamage, mythicSpare, mythicWound, tickMythics, type M
 
 import { tickHazards } from './hazards';
 import { layFieldHazards, rooted, tipBrazier, totemStep, trapScore, trapSecond, trapStep, trapsTick } from './fieldTraps';
-import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
+import { BARREL_BLAST, boardOk, canStep, CLIMB_COST, COALS_BURN, COALS_STAND, D, DEPLOY_ROWS, DROP_EXTRA, FLY_JUMP, GROUND_COST, LAVA_BURN, LAVA_STAND, makeBoard, SHRINE_HEAL, sightClear, standable, tileAt, type Area, type At, type Board, type HazardKind, type Tile, type Trap as FieldTrap, TRAP_SLOW } from './board';
 import { cloneBoard } from './chain';
 import { weatherOf } from './weather';
 import type { LayoutId } from './layouts';
 import { twistBoard, type TwistFx } from './twists';
-import { firstStep, walkFrom } from './path';
+import { firstStep, walkFrom, type Walk } from './path';
 import { mixSeed, Rng } from './rng';
 import { duchessDue, joinDuchess, type DuchessWish } from './duchessFight';
 import { applyRules, endBy, joinGuest, ruleEnd, spareIds, type QuestRules } from './questRules';
@@ -33,7 +33,6 @@ import { VAIN_DUEL } from './nemesisTraits';
 import type { DuelRing } from './duelRing';
 import { duelEnd, fenceRing, inRing } from './duelRing';
 import { MARCH } from './march';
-import { ritesFall, tickRites } from './chapelRooms';
 import { bondCover, bondFall, startBonds, tickBonds, type BondPair } from './bonds';
 import { dangerFor, dodgeStep, sigHp, tickSignatures, trySignature, type BossWarning, type SigElement, type SigState } from './bossAttacks';
 import { ailCtx, AILMENT_SWITCH, blindMiss, fleeTile, groundSecond, groundStep, isFeared, shatterOf, tagged, type Ailment, type AilmentKey } from './ailments';
@@ -44,7 +43,7 @@ import { autoCast } from './autoCast';
 import type { SetHooks } from './relicSets';
 import { kindsOf, legacyFeatured, traitsOf, traitEffects, TRAIT_PERKS, type TraitEffects } from './traits';
 import { fightMatch, matchMult, type Match } from './armyWeakness';
-import { perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
+import { perkAt, perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
 import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
 import { mergeEffects, type RelicHooks } from './relics';
 import { relicBlow, relicFall, relicHurt, relicRose, relicSpeed, relicStart } from './relicFight';
@@ -440,7 +439,7 @@ export type BattleEvent =
   | { kind: 'revive'; by: number; to: number; hp: number }
   /** TEN-LIVES: lives were spent: the heroes they raised (none for a clock bought back), the lives left, and why (a fallen hero's
    *  timer, the whole party down at once, or the time run out). */
-  | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time' }
+  | { kind: 'life'; to: number[]; left: number; why: 'timer' | 'all' | 'time'; /** LAST RITES: the hero among them who cost no life. */ rite?: number }
   /** A fighter a skill called up fades away (a wraith, a standard). */
   | { kind: 'fade'; to: number }
   /** A kit marks a fighter (a bounty, a condemnation, a charge, a pin, a stance) for `ms`. */
@@ -492,8 +491,6 @@ export interface Battle {
   relics?: { team: TraitEffects; first?: number; revive?: boolean; set?: SetHooks; hooks?: RelicHooks };
   /** Whether the relic's revive has been spent this fight. */
   revived?: boolean;
-  /** DEPTH-BUILD (`chapelRooms.ts`): the Chapel's Last Rites, ready in this fight: the hero it marked to rise, when, and whether it has. */
-  rites?: { id?: number; at?: number; done?: boolean };
   /** TEN-LIVES: the run's lives, as this fight has them (`lives.ts`); a fight without them plays as it always did. */
   lives?: FightLives;
   /** DEPTH-BUILD (`bonds.ts`): the bonded and rival pairs on the board, fixed as the fight starts, and the snapshot they came from. */
@@ -681,7 +678,7 @@ export interface Stage {
   /** DEPTH-BUILD (`march.ts`): every foe's healing is multiplied by this, and a night march's reach rule. */
   foeHeal?: number;
   night?: boolean;
-  /** DEPTH-BUILD (`chapelRooms.ts`): the Chapel's Last Rites is ready in this fight. */
+  /** LAST RITES (`chapelRooms.ts`): the Chapel's third room is ready in this fight: the first hero a life would raise costs none. */
   rites?: boolean;
   /** TEN-LIVES: the lives the run has left for this fight, and the Chapel's Vigil its orders chose (`lives.ts`). */
   lives?: number;
@@ -772,8 +769,9 @@ export function startBattle(seed: number, band: string | readonly string[] = 'sk
   if (stage.heal && stage.heal !== 1) b.heroHeal = stage.heal;
   if (stage.foeHeal && stage.foeHeal !== 1) b.foeHeal = stage.foeHeal;
   if (stage.night) b.night = true;
-  if (stage.rites) b.rites = {};
   if (stage.lives !== undefined && LIVES_RULE.on) b.lives = fightLives(stage.lives, stage.vigil);
+  // (LAST RITES: the first hero a life would raise costs none)
+  if (stage.rites && b.lives) b.lives.rite = true;
   if (stage.bonds && Object.keys(stage.bonds).length) b.bondSnap = stage.bonds;
   if (stage.foeArmy) b.foeArmy = stage.foeArmy;
   // the foes: fighters in the front row (v = DEPLOY_ROWS - 1), shooters at the back, by a side stream of the seed; each takes the
@@ -1114,7 +1112,6 @@ function stepOnce(b: Battle): BattleEvent[] {
   tickStatus(b, out);
   if (b.perk) tickPerks(b, out);
   tickMythics(b, out);
-  if (b.rites?.id !== undefined) tickRites(b, out);
   // (TEN-LIVES: a fallen hero whose five seconds are up rises, a life spent)
   if (b.lives) tickLives(b, out);
   if (b.kr) keptTick(b, out);
@@ -1403,11 +1400,12 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
     }
   }
 
-  // Vampire trait milestone (five Vampires): a blow that leaves a Vampire under 30% health (not a fatal one) bursts it into a swarm of bats:
-  // it mends 15% of its health and comes together on the free tile within 2 farthest from the foes (once a fight; no stream is drawn)
+  // Vampire trait milestone (the Swarm, three Vampires; five before the perks): a blow that leaves a Vampire under 30% health (not a fatal one) bursts it into a swarm of bats:
+  // it comes together on the free tile within 2 farthest from the foes (once a wave; no stream is drawn). The old bonus,
+  // perks off, also mended 15% of its health
   if (b.traits?.vampireSwarm && traitsOf(to.def).includes('vampire') && !to.vampireSwarmUsed && !killed && to.hp < to.maxHp * 0.3) {
     to.vampireSwarmUsed = true;
-    mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
+    if (!perkAt(b, 'vampire', 1)) mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
     const from = { u: to.u, v: to.v };
     const foes = b.units.filter((u) => u.alive && u.side !== to.side);
     const far = (at: { u: number; v: number }) => (foes.length ? Math.min(...foes.map((f) => apart(at, f))) : 0);
@@ -1450,8 +1448,6 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   if (killed && b.kr && to.side === 'hero' && keptSpare(b, to, out)) killed = false;
   if (!killed && to.eq) fxHurt(b, to, out);
   if (killed) {
-    // (DEPTH-BUILD: the Chapel's Last Rites marks the first hero to fall in the wave to rise)
-    if (b.rites && to.side === 'hero') ritesFall(b, to);
     if (b.bonds && to.side === 'hero') bondFall(b, to);
     if (b.spells.pv && passiveHooks.fell) passiveHooks.fell(b, by, to, out);
     if (credit) {
@@ -1523,6 +1519,17 @@ const PERCH_SHOOTER = 1.6;
 const PERCH_MELEE = 1.2;
 /** The most extra walking a fighter does, past the nearest tile it could strike from, for the sake of better footing. */
 const PERCH_DETOUR = 4;
+/** The walks open to a fighter: its own, and for a winged one set down over ground nobody stands on (lava, the rocks and trees beside the
+ *  road) with no step to take from there, those of its wings, back in. FIX-LATE-GAME: a demon is spared lava and falls (`flies`) but walks
+ *  with an ordinary jump, so a knock-back (`toolkit/move.ts`) could leave it out there, where no blade could reach it: the fight stood
+ *  still to the end of its time, ten minutes, and was lost with the party in good health. */
+function walksOf(b: Battle, me: Unit, blocked: ReadonlySet<number>): Walk {
+  const def = defOf(me);
+  // (no step at all, were every other fighter away: one hemmed in for a moment waits, as ever)
+  const stuck = !!def.flies && def.jump < FLY_JUMP && !standable(tileOf(b, me)) && !walkFrom(b.board, me, def.jump, new Set(), me.side).cost.some((c) => c > 0 && c < Infinity);
+  return walkFrom(b.board, me, stuck ? FLY_JUMP : def.jump, blocked, me.side);
+}
+
 /** The most further a fighter walks (cost) to strike the foe nearest it as the crow flies, past the foe it could strike soonest
  *  (BATTLE-FEEL, docs/notes/battle-feel.md): a foe further than that by walking is passed over for one nearer by walking. */
 export const FAR_WALK = 4;
@@ -1757,7 +1764,7 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   if (danger) for (const i of danger) blocked.add(i);
   // (a duel's two keep to its ring, phase 4)
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   const wound = 1 - me.hp / me.maxHp;
   // a badly hurt fighter with nobody to strike makes for a shrine close by
   if (wound > 0.4 && b.groundFx) {
@@ -1809,7 +1816,7 @@ function decide(b: Battle, me: Unit, rng: Rng, out: BattleEvent[]): void {
   }
   // nobody can be got at from here: close in on the nearest anyway, round the others if the way is free
   const near = byDistance[0];
-  const open = walkFrom(b.board, me, def.jump, new Set(), me.side);
+  const open = walksOf(b, me, new Set());
   const next = firstStep(open, near.v * b.board.w + near.u);
   if (next !== null && !blocked.has(next)) return stepTo(b, me, next, out);
   // (BATTLE-FEEL round 2: a melee hero with a still shooter or caster of its own in the way, in a gap in a wall say, changes places with it)
@@ -1961,11 +1968,10 @@ export function stepTo(b: Battle, me: Unit, i: number, out: BattleEvent[]): void
 /** A feared fighter's step: a free tile next to it, further from the foes (none: it cowers where it is). */
 function flee(b: Battle, me: Unit, out: BattleEvent[]): void {
   me.step = undefined;
-  const def = defOf(me);
   const blocked = new Set<number>();
   for (const x of b.units) if (x.alive && x !== me) blocked.add(x.v * b.board.w + x.u);
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   const steps: { i: number; u: number; v: number }[] = [];
   for (let i = 0; i < walk.cost.length; i++) {
     const t = b.board.tiles[i];
@@ -1998,11 +2004,10 @@ function runOff(b: Battle, me: Unit, out: BattleEvent[]): void {
     out.push({ kind: 'fade', to: me.id });
     return;
   }
-  const def = defOf(me);
   const blocked = new Set<number>();
   for (const x of b.units) if (x.alive && x !== me) blocked.add(x.v * b.board.w + x.u);
   if (b.duel) fenceRing(b, blocked);
-  const walk = walkFrom(b.board, me, def.jump, blocked, me.side);
+  const walk = walksOf(b, me, blocked);
   let goal = -1;
   // (row 0's tiles are the first `w` of the board)
   for (let i = 0; i < b.board.w; i++) {

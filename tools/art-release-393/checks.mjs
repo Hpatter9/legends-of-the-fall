@@ -57,7 +57,7 @@ try {
     await page.evaluate(()=>window.__dynastyArt.traits(0,true));
     assert.equal(await page.locator('#nemesisCard .nmTraitIcon').count(),0);
     await page.evaluate(()=>{
-      document.querySelectorAll('.omVeil').forEach(e=>e.dispatchEvent(new Event('omclose')));
+      document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach(e=>e.dispatchEvent(new Event('omclose')));
       window.__trophyPaint.open(true);
     });
     assert.equal(await page.locator('#trophyPaintFixture .twPlaque.unlocked').count(),18);

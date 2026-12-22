@@ -14,6 +14,7 @@ import { relicIcon } from './render/items';
 import { openRelicCard } from './relicCard';
 import type { Run } from './sim/run';
 import type { Meta } from './sim/meta';
+import { play } from './render/sound';
 
 /** The card's last line: which hoard a Boon is of, or Storied. */
 export const boonKin = (id: string): string => {
@@ -49,6 +50,8 @@ export function openBoonPick(run: Run, meta: Meta, done: (took?: string) => void
   if (!offer.length) return done();
   let picked: string | undefined;
   let settled = false;
+  /** Set while the Boon taken is on its way into the seal: ends the pick with it, once. */
+  let sealing: (() => void) | undefined;
   const finish = (id: string | null): void => {
     if (settled) return;
     settled = true;
@@ -60,8 +63,9 @@ export function openBoonPick(run: Run, meta: Meta, done: (took?: string) => void
     eyebrow: 'The Long Road',
     title: 'Spoils of the mid-boss',
     sub: 'Choose one Boon for the rest of this run',
-    // (closed any other way than its buttons, it is skipped: the offer never waits behind another card)
-    onClose: () => finish(null),
+    // (closed any other way than its buttons, it is skipped: the offer never waits behind another card; FIX-FINGERS: closed by the phone's
+    // Back with a Boon already on its way into the seal, that Boon is the run's there and then, never a second later in the next fight)
+    onClose: () => (sealing ? sealing() : finish(null)),
   });
   menu.root.classList.add('rbScreen');
   if (calm()) menu.root.classList.add('rbCalm');
@@ -126,13 +130,17 @@ export function openBoonPick(run: Run, meta: Meta, done: (took?: string) => void
     const id = picked;
     if (!id || settled) return;
     settled = true;
+    play('runeMerge');
     foot.primary!.disabled = true;
     if (foot.back) foot.back.disabled = true;
     const card = cards.find((c) => c.dataset.boon === id)!;
     const close = (): void => {
+      if (!sealing) return;
+      sealing = undefined;
       menu.close();
       done(takeBoon(run, meta, id));
     };
+    sealing = close;
     if (calm() || typeof card.animate !== 'function') return close();
     // (the deal's delays are spent: the others fall away together)
     for (const c of cards) {

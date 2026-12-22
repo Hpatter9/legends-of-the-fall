@@ -60,27 +60,31 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.tcLayer:not([hidden])', kind: 'cinematic', file: 'tauntCut.ts' },
   { sel: '.umLayer.live:not([hidden])', kind: 'cinematic', file: 'ultMoment.ts' },
   { sel: '.ecLayer:not([hidden])', kind: 'cinematic', file: 'eidolonCall.ts' },
+  // (FIX-FINGERS: the War Horn's fan: Back puts the horn away; unknown to Back, it opened Settings under the fan instead)
+  { sel: '.hfLayer:not([hidden])', kind: 'overlay', act: ['.hfHorn'], file: 'hornFan.ts' },
   { sel: '.dsVeil', kind: 'cinematic', file: 'duelShow.ts' },
   { sel: '#bossCard:not([hidden])', kind: 'cinematic', file: 'main.ts' },
   { sel: '.earnedArrival', kind: 'cinematic', file: 'earnedArrival.ts' },
   { sel: '.ebLayer', kind: 'cinematic', file: 'eidolonBinding.ts' },
   { sel: '#filmHost', kind: 'cinematic', act: ['.efSkip'], file: 'eidolonFilm.ts' },
+  // (a fight's full card: a standard menu too, but its foot's buttons are its ways on; listed before the rule for them all, which would
+  // find it as well)
+  { sel: '#resultCard', kind: 'overlay', act: ['#qbLeave:not([hidden])', '#next'], file: 'main.ts' },
+  // (and the auto-replay's summary, whose one button says where it goes)
+  { sel: '#autoSum', kind: 'overlay', act: ['#asumOk'], file: 'main.ts' },
   // (the standard ornate menus: their footer's way out, else their own close)
   { sel: '.omVeil', kind: 'overlay', act: ['.omFoot .omBack'], file: 'ornateMenu.ts' },
-  // (the home screen's sheet and full page, Settings and its picker, the summoning collection, the party)
+  // (the home screen's sheet and full page, Settings, the summoning collection, the party)
   { sel: '#hmSheet:not([hidden])', kind: 'overlay', file: 'home.ts' },
   { sel: '#hmSub:not([hidden])', kind: 'overlay', act: ['#hmSubBack'], file: 'home.ts' },
-  { sel: '.spOverlay', kind: 'overlay', act: ['.spClose'], file: 'settingsPicker.ts' },
   { sel: '#settings:not([hidden])', kind: 'overlay', act: ['.setBack', '#settingsClose'], file: 'settings.ts' },
   { sel: '#gacha:not([hidden])', kind: 'overlay', act: ['#gachaClose'], file: 'gacha.ts' },
-  { sel: '#party:not([hidden])', kind: 'overlay', act: ['#ptSheet:not([hidden]) .fsClose', '#ptBack'], file: 'party.ts' },
-  // (a fight's cards: a result card's way on, the run's recap, the auto-replay's summary, the ask, a tip, a skill's sheet)
-  { sel: '#result:not([hidden])', kind: 'overlay', act: ['#qbLeave:not([hidden])', '#next'], file: 'main.ts' },
-  { sel: '#recap:not([hidden])', kind: 'overlay', file: 'recapView.ts' },
-  { sel: '#autoSum:not([hidden])', kind: 'overlay', act: ['#asumOk'], file: 'main.ts' },
-  { sel: '#ask:not([hidden])', kind: 'overlay', act: ['#askNo'], file: 'main.ts' },
+  { sel: '#party:not([hidden])', kind: 'overlay', act: ['#ptSheet:not([hidden]) .heroBack', '#ptBack'], file: 'party.ts' },
+  // (a fight's cards: a result card's way on, the auto-replay's summary, the ask, a tip; a skill's sheet is a standard
+  // menu now, the first rule's)
+  // (the short card over the march, by a tap)
+  { sel: '#result.passing:not([hidden])', kind: 'overlay', file: 'main.ts' },
   { sel: '#tip:not([hidden])', kind: 'overlay', act: ['#tipGot'], file: 'tips.ts' },
-  { sel: '.fhSheet:not([hidden])', kind: 'overlay', act: ['.fsClose'], file: 'fightHud.ts' },
   // (the cards and pages built before the standard)
   // (FIX-RUNS: a chest's way out reads "Collect", which is none of the way-out words: named, so Back collects once it shows; while the
   //  chest is still opening the button is hidden, and Back falls through to the tap that hurries it)
@@ -92,10 +96,7 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.rvCard', kind: 'overlay', file: 'revealCard.ts' },
   { sel: '#shop', kind: 'overlay', act: ['.shopClose'], file: 'shopView.ts' },
   { sel: '#stall', kind: 'overlay', act: ['.hsBack'], file: 'stallView.ts' },
-  { sel: '.uiSheet:not([hidden])', kind: 'overlay', act: ['.fsClose'], file: 'unitInfo.ts' },
   { sel: 'dialog.heroArtViewer[open]', kind: 'overlay', act: ['.heroArtClose'], file: 'heroArtwork.ts' },
-  { sel: '.twOverlay:not([hidden])', kind: 'overlay', act: ['.twCloseBtn'], file: 'trophyWall.ts' },
-  { sel: '#events:not([hidden])', kind: 'overlay', file: 'events.ts' },
 ];
 
 /** The words of a button that is a way out, when a layer names no control of its own: tried in this order. */

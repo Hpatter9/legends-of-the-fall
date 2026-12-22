@@ -29,5 +29,10 @@ export function announceArmy(id: string, store: Store | null): boolean {
   return true;
 }
 
+/** FIX-LATE-GAME: whether an army in front is a "next army" at all: one with a star still to win. With every army beaten and every star
+ *  won the front is the last army, and the ribbon ("Next army · Lv 74 · ★ 11/11") named a fight with nothing left in it each time the
+ *  player came home from a run against another army. */
+export const armyIsNext = (stars: { got: number; max: number }): boolean => stars.got < stars.max;
+
 /** Forget the visit's army (a fresh page, for the tests). */
 export const resetArmyShown = (): void => void (namedNow = null);

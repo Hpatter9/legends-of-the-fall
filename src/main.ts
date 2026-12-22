@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, isDown, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -38,7 +38,7 @@ import { showRecap } from './recapView';
 import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
-import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
+import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, settleWave, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
@@ -62,6 +62,8 @@ import { isBoss } from './sim/foes';
 import { awakenedOf } from './sim/awaken';
 import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, recordStars, saveMeta, type Meta } from './sim/meta';
 import { tellUnreadable, watchSaves } from './saveNotice';
+import { showFallen } from './fallenCard';
+import { keepFall, keepLives, keptKey, owedBy, settleFallen } from './sim/livesKept';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
 import { showStartFailed } from './startFailed';
@@ -97,7 +99,7 @@ import { bodyBox, CARD_PAD, fingerUnder, HOLD_LIFT, mergeDropTarget, mergePrevie
 import { flickToBench, inReturnZone, pushTrail, type DragPoint } from './benchDrop';
 import { canSwapTwin, fieldTwin, swapTwin } from './sim/oneEach';
 import { farewellOf, guestBoost, guestLevel, guestOf, guestOwned, splitGuestXp } from './sim/guest';
-import { sitOutWords, twinNote, twinWords } from './oneEachNote';
+import { downWords, sitOutWords, twinNote, twinWords } from './oneEachNote';
 import { afterFight, canAutoQuest, maxSpeed, spendTicket, startAuto, startAutoDaily, startAutoQuest, stopAuto, type AutoReplay } from './sim/autoReplay';
 import { Gacha } from './gacha';
 import { queueReveal, revealing } from './summonTarot';
@@ -119,18 +121,18 @@ import { showDailyStart } from './dailyView';
 import { showBuilt } from './builtCard';
 import { Notices } from './notices';
 import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
-import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
+import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweFallen, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
-import { offerFilm, playStory } from './storyFilm';
+import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
-import { castleRank, castleTopRank } from './sim/keepMap';
+import { castleRank, castleTopRank, sitesToPlace } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
 import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, ordersLine, routeLand, withVigil } from './sim/march';
+import { marchCrowns, marchDef, ordersLine, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -145,7 +147,7 @@ import { openDuelCard } from './duelView';
 import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
-import { menuChoice, menuFoot, menuNote, menuSection, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
@@ -167,7 +169,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { boonPickNow, roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, endStage, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -193,8 +195,9 @@ import { fullScene, waveEndStuck } from './ultMomentRules';
 import { CTX, ctxReload } from './contextRules';
 import { momentSpeed, noteSeen, seenOf } from './ultShowRules';
 import { anyUltimate, ultFull } from './sim/heroKits';
-import { armiesFocusAfterClear, resultShown } from './screenRules';
-import { nextFight } from './nextFightRules';
+import { resultShown } from './screenRules';
+import { focusAfterClear } from './nextFightRules';
+import { newcomer } from './sim/firstWin';
 import { startAwake } from './render/awake';
 import { canAfford, castSpell, SPELLS, type SpellId } from './sim/spells';
 import { autoHolds, holdLines, type AutoHold } from './sim/autoHold';
@@ -231,12 +234,12 @@ import { placeSynergies, startSynergies, updateCombo } from './synergyView';
 import { duoCombosOf } from './sim/duoCombos';
 import { COMBO_NAME, comboById, comboOf, noteCombos } from './sim/combos';
 import { UnitSprite } from './render/unitView';
-import { flyUp, recyclePuff, summonBurst } from './render/uiFx';
+import { flyUp, recyclePuff, summonBurst, wordUnder } from './render/uiFx';
 import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
 import { showKingMoment } from './kingMoment';
 import { levelMoment } from './kingMomentRules';
-import { kingCover, kingShown } from './kingFieldRules';
+import { KING_FADE, kingCover, kingHides, kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -247,16 +250,16 @@ import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
 import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
-import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
+import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
 import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
-import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
+import { deployBox, deployClear, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setScene, setup, startFight } from './render/sound';
-import { BOSS_TRACK, endOfFight, trackOfRun } from './render/battleMusic';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
+import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
 import { installTapGuard } from './tapGuard';
@@ -300,6 +303,7 @@ import { addHorn, boundOf, chosenOf, hornGain } from './sim/warHorn';
 import { hornEcho } from './sim/relicSets';
 import { openScreen, openScreens } from './screens';
 import { offerUpdate, watchUpdate } from './updateReady';
+import { watchFetching } from './updateProgress';
 import { TacticsView } from './tacticsView';
 import { setTactic } from './sim/tactics';
 import { formationOf, formationSpots, setFormations, shapeFits, type Formation } from './sim/formations';
@@ -307,7 +311,7 @@ import { pickedFormation, pickedTactic, pickFormation, pickTactic } from './sim/
 import { RuneFloat } from './runeFloat';
 import { RuneOrbit, loadRuneArt, type Wearer } from './render/runeOrbit';
 import { autoMergeCount, bandShown, dropsShown } from './runeFloatRules';
-import { autoRunes, mergesReady } from './sim/runes';
+import { bagWords, autoRunes, mergesReady } from './sim/runes';
 import { coach, COACH_IDS } from './firstSteps';
 import { clearSum, coinText, iconNodes, iconText, moneyText, setSum } from './sweepIcons';
 import { coachOn, COVERED_TIPS, runeCardWaits, runPartOn, settleFirstSteps, type CoachBox, type CoachScreen } from './firstStepsRules';
@@ -323,18 +327,11 @@ import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { showGearGone } from './gearGoneCard';
+import { showWatchtowerGone } from './watchtowerGoneCard';
 import { midArmy } from './sim/armies';
 import { count } from './sim/numWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
-/** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
-function farSightLine(run: Run, army: ReturnType<typeof waveArmyOf>, stage: number): string[] {
-  // (only after a win, when the run has moved on: to the wave it goes to, past any a forced march skips)
-  const next = run.stage;
-  if (!army || run.over || !farSight(run.castle) || next <= stage || next > army.waves.length) return [];
-  const names = [...new Set(waveFoes(army, next, tierOfRun(run)).map((id) => UNITS[id]?.name ?? id))];
-  return [`Far Sight · next wave: ${names.join(', ')}`];
-}
 const toastQuests = (ids: readonly string[]): void => toastLines(ids.map((id) => `Quest done: ${questById(id)?.title ?? id} · claim it on the quest board`));
 /** A toast for a quest a fight has turned up (QUESTS-1b: spoils on a boss): it waits on the quest board. */
 const toastFound = (ids: readonly string[]): void => toastLines(ids.map((id) => `Spoils found: ${questById(id)?.title ?? id} · see the quest board`));
@@ -477,6 +474,8 @@ class Game {
    *  ends, and its closer in the screen stack while it is up. */
   private resultDone = false;
   private resultCloser: (() => void) | null = null;
+  /** FIX-UI: a fight's full card in its standard menu (`frameResult`), while it is up. */
+  private resultMenu: OrnateMenu | null = null;
   /** What an army's last settled fight paid (null for any other run). */
   private pay: ArmyPay | null = null;
   /** What a daily's last settled fight paid (null for any other run). */
@@ -581,6 +580,8 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
+    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
+    if (fresh) warmIntro();
     const title = fresh ? fontsIn.then(() => titleBeat()) : null;
     await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
     if (title) await title;
@@ -690,8 +691,8 @@ class Game {
       const g = this.meta.gearGone;
       delete this.meta.gearGone;
       saveMeta(this.meta);
-      showGearGone(this.meta, g, () => this.home.openReliquary(), () => saveMeta(this.meta));
-    }
+      showGearGone(this.meta, g, () => this.home.openReliquary(), () => (saveMeta(this.meta), this.tellTowerGone()));
+    } else this.tellTowerGone();
     // (RELEASE-TRIM: a save that played the Assault, now withdrawn, was paid back as it loaded: it says so once, and the stored battle of a
     // storming left under way is dropped from the browser, `assaultGone.ts`)
     if (this.meta.assaultGone) {
@@ -741,6 +742,9 @@ class Game {
     }
     // (a fresh page with no saved run shows the first army's board behind the home screen)
     // (GUARDED-SAVES: a damaged run save is kept aside and the player told, as the meta's is; the Keep goes on without that run)
+    // (LIVES-KEPT: a run whose last fight was lost as the page closed has ended: recorded, and the camp says so)
+    const fallen = seed ? [] : settleFallen(this.meta, localStorage);
+    if (fallen.length) saveMeta(this.meta);
     let runRaw: string | null = null;
     let savedRun = seed ? null : loadRun(localStorage, (raw) => (runRaw = raw));
     // (FIX-SAVES: a run that reads but cannot lay its board is a damaged one too: its board is laid below as the game starts, and a throw
@@ -793,27 +797,22 @@ class Game {
       runInfo: () => {
         const r = loadRun();
         if (!r || r.over) return null;
-        return { stage: r.stage, gold: r.gold, army: armyOfRun(r)?.id, label: campRunLabel(r) };
+        return { stage: r.stage, gold: r.gold, army: armyOfRun(r)?.id, label: campRunLabel(r), ...(hasLives(r) ? { lives: livesLeft(r) } : {}) };
       },
       onContinue: () => this.resume(),
       // (an army starts from wave 1 once its party is picked)
       onArmy: (id, tier, auto) => {
         const runSeed = seed && isScenario(scenario) ? seed : clockSeed();
         // (PARTY-LINE 2: the March orders are no longer chosen (the War Council's Plan is gone); a march once any order is open takes the
-        //  default orders, `defaultPicks`, for the party marching: the Chapel's Vigil, Far Sight's first road, the Master's Mark on the first
-        //  hero. An auto replay marches plain)
+        //  default orders, `defaultPicks`: the Chapel's Vigil. An auto replay marches plain)
         const marching = !auto && marchChoice(this.meta, id, tier);
         this.party.open('start', () => {
-          const picks = defaultPicks(this.meta, id);
+          const picks = defaultPicks(this.meta);
           const next = armyRun(runSeed, id, this.meta.party, this.meta.castle, tier);
           if (seed && isScenario(scenario) && next.mode?.kind === 'army') next.mode.scenario = scenario;
           if (marching) {
             const orders = ordersOf(picks, next.seed);
             if (orders) next.orders = orders;
-            // (DEPTH-BUILD: Far Sight's road: the run is fought on that land of the army's)
-            const army = armyById(id);
-            const road = army ? routeLand(orders, landsOf(army)) : undefined;
-            if (road) next.area = road;
           }
           // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
           const kept = withVigil(next.orders, this.meta);
@@ -862,6 +861,10 @@ class Game {
       // (the Nemesis War: the Warchief's Muster, from the Dark Council's board; a Muster saved part-way carries on)
       onMuster: () => this.openMuster(),
       musterSaved: () => !!loadSlot('muster'),
+      slotLives: (kind) => {
+        const r = loadSlot(kind);
+        return r && hasLives(r) ? livesLeft(r) : null;
+      },
       // (LONG-ROAD: the road's page, from its signpost on the Overlook; and the road stage a run saved on it stands on)
       onRoad: () => this.openRoad(),
       roadSaved: () => {
@@ -981,6 +984,7 @@ class Game {
     sessionStorage.removeItem(CTX_RESUME);
     if (firstSession) saveRun(this.run);
     else if (!seed && !(resume === 'run' && loadRun())) this.home.open(closed ?? undefined);
+    for (const r of fallen) this.notices.owe((q) => oweFallen(q, campRunLabel(r)));
     // (a fault in one frame's drawing or sound is logged and the next frame goes on: Pixi's ticker stops for good when a
     // listener throws, which froze fights mid-way)
     this.app.ticker.add((tk) => {
@@ -1109,6 +1113,7 @@ class Game {
     const home = $('home');
     const sync = () => {
       this.homeUp = !home.hidden;
+      this.syncRunes();
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
@@ -1130,6 +1135,7 @@ class Game {
       }
     };
     // (UPDATE-READY: a new version's worker that has taken over is offered as a reload, on the home screen only: `updateReady.ts`)
+    watchFetching();
     watchUpdate(() => ({
       home: this.homeUp,
       fighting: this.b.phase === 'fight',
@@ -1909,7 +1915,7 @@ class Game {
       it.wait += Math.min(dt, 250);
       // (hidden on its tile until it walks out: it has not come yet)
       if (s && it.mode === 'full') s.stage = { x: s.x, y: s.y, z: depth(it.boss.u, it.boss.v) + 5, alpha: 0, row: 'idle', p: 0, face: -1 };
-      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil, #cutscene:not([hidden]), #events:not([hidden])');
+      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil:not(#resultCard), #cutscene:not([hidden]), #events:not([hidden])');
       // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest, (texReady) every kept sheet, the
       // boss's among them, is on the graphics card, handed over on those still frames, and the card's painting is decoded; a long wait
       // begins it anyway)
@@ -1945,7 +1951,7 @@ class Game {
       play(tl.mode === 'full' ? 'sceneBoss' : 'boom');
       if (tl.mode === 'full') {
         duck(false, 'bossDrone');
-        setMusic(BOSS_TRACK);
+        bossArrives();
       }
     }
     const jolt = shakeAt(tl, t, reduced, it.lastT);
@@ -1984,6 +1990,8 @@ class Game {
     it.tl = timeline(it.mode === 'full' ? 'full' : 'short', panMs(party, entry, room));
     it.geo = { party, entry, tile, startZoom: this.zoom, walkFace: faceTo(entry, tile, -1), flexFace: faceTo(tile, party, -1) };
     it.started = true;
+    // (FIX-RUNS: a merge made as the boss's scene comes in: its plate stood over the scene to the end)
+    clearRises();
     // (a nemesis speaks with its own taunt: the one its cut-in would have shown is taken for the card, and not shown again)
     if (boss.nem) {
       const own = this.taunts.takeTaunt(boss.nem.id);
@@ -2029,7 +2037,7 @@ class Game {
     if (this.entranceShade.parent && !this.entranceShade.destroyed) this.entranceShade.parent.removeChild(this.entranceShade);
     duck(false, 'bossDrone');
     // (skipped before the name landed: the boss track still comes in)
-    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) setMusic(BOSS_TRACK);
+    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) bossArrives();
     this.zoom = this.tzoom = 1;
     this.focus();
   }
@@ -2190,6 +2198,8 @@ class Game {
       }
       if (n.kind === 'gate') return this.home.gateBuilt(n.feature, done);
       // (LONG-ROAD: the road has opened; "See the road" opens its page)
+      // (LIVES-KEPT: a run ended with its page closed)
+      if (n.kind === 'fallen') return void showFallen(n.label, done);
       if (n.kind === 'road') return void showRoadOpen(() => this.openRoad(), done);
       // (LONG-ROAD 3: a relic given as the camp opened (a Unique's feat, Gravesong's for an old save): its reveal, in its turn)
       if (n.kind === 'relics') return void revealRelics(this.meta).then(() => (saveMeta(this.meta), this.home.refresh()), () => undefined).finally(done);
@@ -2213,7 +2223,7 @@ class Game {
   private cardUp(): boolean {
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
     return !!document.querySelector(
-      `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
     );
   }
 
@@ -2502,7 +2512,8 @@ class Game {
     // (EIDOLON-EPIC: the king on his disc steps out of an Eidolon's call: he fades as it begins and comes back once it is over, so nothing
     // of his stands in a strike's frame)
     {
-      const want = this.eid.playing ? 0 : 1;
+      // (FIX-RUNS: and he is seen through while he stands before a hero, or before the tile one is being set on: `kingHides`)
+      const want = this.eid.playing ? 0 : this.kingInTheWay() ? KING_FADE : 1;
       const r = this.kingField.root;
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
@@ -2648,11 +2659,14 @@ class Game {
         this.life.events(b, events);
         // (TEN-LIVES: lives spent this tick: the run, the top bar and, for a whole party's fall, a line)
         if (b.lives) this.onLives(b, events);
+        this.keepWave(b);
         // (a fighter a skill called up mid-fight has no sprite yet: make it, with its entrance)
         if (b.units.length !== this.sprites.size) this.syncSprites();
         playEvents(b, events, this.speed);
         // (the battle's music: on through a wave won with more to come or a fall a heart revives; the victory music at a battle won, the defeat sting at one lost)
         const end = events.find((e) => e.kind === 'end');
+        // (LIVES-KEPT: the wave is lost for good: its saved run is marked now, not when the result shows two seconds on. A duel lost is not)
+        if (end && !end.won && !b.duel) keepFall(this.run, localStorage);
         // (phase 4: a duel lost or run out of time has the wave still to fight: the battle music plays on)
         if (end) endWave(b.duel && !end.won ? 'none' : endOfFight(this.run, end.won));
         // (Duchess has wandered on: the first time, her cinematic (not in an auto-replay), then her card; and her bubbles as she fights)
@@ -3234,6 +3248,8 @@ class Game {
     const L = colLeft();
     const r = measureSafe({ x0: L, y0: 0, x1: L + viewW(), y1: viewH() });
     this.safeTo = { x0: r.x0 - L, y0: r.y0, x1: r.x1 - L, y1: r.y1 };
+    // (FIX-RUNS: and everything that lies over a deploy's board, the small controls too, for its own framing: `deployClear`)
+    this.deployCovers = deployCoverBoxes().map((c) => ({ x0: c.x0 - L, y0: c.y0, x1: c.x1 - L, y1: c.y1 }));
     if (snap || reducedMotion()) this.safe = { x: this.safeTo.x0, y: this.safeTo.y0, w: this.safeTo.x1 - this.safeTo.x0, h: this.safeTo.y1 - this.safeTo.y0 };
   }
 
@@ -3400,7 +3416,37 @@ class Game {
     if (!box) return null;
     const { lo, hi } = this.camLimits();
     // (FIRST-FIVE: set down on the board, the rows comfortably inside, rather than centred on them with the void beyond the near edge)
-    return deployFit(deployView(box, this.safe.w, this.safe.h, this.scale, lo, hi), box, this.bbox, this.safe.w, this.safe.h, this.scale, lo);
+    const fit = deployFit(deployView(box, this.safe.w, this.safe.h, this.scale, lo, hi), box, this.bbox, this.safe.w, this.safe.h, this.scale, lo);
+    // (FIX-RUNS: and moved until nothing of the page lies over a placement tile or a hero on one, the king in sight where there is room:
+    // worked out once for each board and each layout of the page, not each frame)
+    const key = [fit.cx, fit.cy, fit.zoom, this.scale, lo, this.safe.x, this.safe.y, this.safe.w, this.safe.h, ...this.deployCovers.flatMap((c) => [c.x0, c.y0, c.x1, c.y1]), settings().kingField !== false].join();
+    if (this.clearFor?.board !== this.b.board || this.clearFor.key !== key) {
+      const at = KingField.restOn(this.b.board);
+      const c = kingCover(at.x, at.y);
+      const { x, y, w, h } = this.safe;
+      this.clearFor = { board: this.b.board, key, view: deployClear(fit, { tops: this.placementTops(), covers: this.deployCovers, room: { x0: x, y0: y, x1: x + w, y1: y + h }, mid: { x: x + w / 2, y: y + h / 2 }, king: settings().kingField !== false ? { x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h } : null, base: this.scale, lo }) };
+    }
+    return this.clearFor.view;
+  }
+  private clearFor: { board: Battle['board']; key: string; view: View } | null = null;
+  private deployCovers: Rect[] = [];
+
+  /** FIX-RUNS: whether the king stands before a hero of the player's (deploying or fighting), or before the tile a held or chosen one would
+   *  be set on. Not while he acts in a fight's march or its end. */
+  private kingInTheWay(): boolean {
+    const b = this.b;
+    if ((b.phase !== 'deploy' && b.phase !== 'fight') || !this.kingField.root.visible || this.chain.active) return false;
+    const z = this.kingField.root.zIndex;
+    const spot = (u: number, v: number): { x: number; y: number; before: boolean } => {
+      const [x, y] = at(u, v, tileAt(b.board, Math.round(u), Math.round(v))?.h ?? 0);
+      return { x, y, before: z > depth(u, v) };
+    };
+    const spots = b.units.filter((u) => u.side === 'hero' && u.alive && u.u >= 0).map((u) => spot(u.u, u.v));
+    if (b.phase === 'deploy' && this.hover && this.drag?.moved) spots.push(spot(this.hover[0], this.hover[1]));
+    // (a hero chosen with a tap: any free tile may be the next tap's, so those behind him show)
+    if (b.phase === 'deploy' && !this.drag?.moved && this.chosen !== null && !this.onBoard(this.chosen)) for (let u = 0; u < b.board.w; u++) if (standable(tileAt(b.board, u, b.board.d - 1))) spots.push(spot(u, b.board.d - 1));
+    const feet = this.kingField.feet();
+    return kingHides(feet.x, feet.y, spots);
   }
 
   /** Each frame of a deploy: the camera eases in on the placement rows (a cut with reduced motion), unless the player has taken it, or an
@@ -3437,6 +3483,8 @@ class Game {
 
   /** Keep the camera over the board: no scrolling past its edge, and a board that fits stays centred. */
   private clampCam(): void {
+    // (FIX-RUNS: a deploy's own framing is already where it must be (`deployClear`); the edge's limits are for the player's pans)
+    if (this.b.phase === 'deploy' && !this.manualCam && !this.intro && !this.chain.active && !this.survey && !this.destinationReveal) return;
     const { x0, x1, y0, y1 } = this.reachBox();
     const hw = this.safe.w / 2 / (this.scale * this.zoom);
     const hh = this.safe.h / 2 / (this.scale * this.zoom);
@@ -3731,6 +3779,8 @@ class Game {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.openSockets(h.kind);
       },
+      // (the same question as a hero dropped on the recycle medallion)
+      onRecycle: () => this.chosen !== null && this.recycleDropped(this.chosen),
       onClose: () => {
         this.chosen = null;
         this.lightChosen();
@@ -3892,15 +3942,15 @@ class Game {
       },
       { passive: false },
     );
-    setup();
     startAwake();
     bindMute($('mute'));
     // (the music dips under menus, sheets, the boss card and the event cards while they show)
     // (sheets over the game lower the music a little; the settings and the Armies screen do not, so the music's own volume can be
     //  judged while it is set, and a full screen is not a muffled one: docs/notes/sound-pass.md)
-    for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
+    for (const id of ['hmSheet', 'ptSheet']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
-    bindDuck($('events'), 'event');
+    // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
+    this.events.onShow = (open) => duck(open, 'event');
     $('fight').addEventListener('click', () => this.begin());
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {
@@ -3968,10 +4018,16 @@ class Game {
     // (PAUSE-TIPS: Settings opened from the paused card puts the card back as it closes, the fight still paused)
     new MutationObserver(() => {
       if ($('settings').hidden && this.paused === 'player' && !this.pauseCard) this.showPauseCard(true);
+      // (FIX-FINGERS: a fight ran on under Settings, unseen. It is held while Settings is open and runs on as it closes; one the player
+      // had paused stays paused, its card back)
+      const open = !$('settings').hidden;
+      if (open) this.pauseFight('settings', false);
+      else if (this.paused === 'settings') this.resumeFight();
+      // (a fight held before Settings opened, by the player or a card, is heard only while Settings is up, and goes back to its quiet)
+      if (this.paused && this.paused !== 'settings') holdSound(!open);
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
-    $('asumOk').addEventListener('click', () => this.closeAutoSummary());
     // (a hidden tab draws no frames, so the replay and its fight stand still; the banner says so, and the screen lock is asked for again on return)
     document.addEventListener('visibilitychange', () => this.auto && this.refreshAuto());
     $('gear').addEventListener('click', () => openSettings());
@@ -3999,7 +4055,8 @@ class Game {
   /* -------------------------------------------------------------- PAUSE-TIPS: the pause, and the wave's unlock tutorials */
 
   /** Why the fight is held, or null while it runs: the player's pause (the medallion, or the page hidden), or a wave's tutorials. */
-  private paused: 'player' | 'tips' | null = null;
+  // (FIX-FINGERS, the director's call: 'settings', Settings open over a running fight; it runs on as Settings closes)
+  private paused: 'player' | 'tips' | 'settings' | null = null;
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
@@ -4009,14 +4066,17 @@ class Game {
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
-  private pauseFight(why: 'player' | 'tips', asked: boolean): void {
+  private pauseFight(why: 'player' | 'tips' | 'settings', asked: boolean): void {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
-    holdSound(true);
+    // (FIX-FINGERS, the director's call: under Settings the music plays on, so its slider can be set by ear, as at the camp: the fight, held,
+    //  makes no sound of its own, and an ultimate's build-up still ringing fades)
+    if (why === 'settings') hushMoment();
+    else holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
-    diagMark(why === 'tips' ? 'the fight held for its tutorials' : 'the fight paused');
+    diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
   }
 
@@ -4223,11 +4283,11 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
-      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, shut: shutFeatures(this.meta) };
+      return { where: 'home', clear: !over && !h.covered && !gacha && !this.notices.due, tab: h.tab, runOn: h.runOn, claimable: h.claimable, stones: h.stones, castleOpen: h.castleOpen, gateCall: h.gateCall, sanctumFirst: h.sanctumFirst, dailyNext: h.dailyNext, shut: shutFeatures(this.meta) };
     }
     const run = this.run;
     const armyRun = run.mode?.kind === 'army' && !this.auto;
@@ -4381,6 +4441,15 @@ class Game {
     toastLines(lines);
   }
 
+  /** WATCHTOWER-GONE: a save that had the Watchtower was paid back for it as it loaded: its card, once (after the gear's, when both are owed). */
+  private tellTowerGone(): void {
+    const g = this.meta.towerGone;
+    if (!g) return;
+    delete this.meta.towerGone;
+    saveMeta(this.meta);
+    showWatchtowerGone(g, sitesToPlace(this.meta).length > 0, () => this.home.show('castle'), () => saveMeta(this.meta));
+  }
+
   /** SPELL-SLOTS: a spell slot the stars have just opened is told once, by the standard notice (a toast, which the run's recap lists in
    *  its news). While the spellbook is shut the slot takes its default spell (`tellSlots`), so the orbs are drawn again. */
   private tellSpellSlots(): void {
@@ -4472,16 +4541,7 @@ class Game {
     this.refreshAuto();
     // (what was repeated, in words: "the Ashen Host", "Kenji's tale", "the daily")
     const army = { name: a.kind === 'quest' ? questBattleById(a.quest!)?.title ?? 'battle' : a.kind === 'daily' ? 'daily' : armyById(a.army)!.name };
-    const card = $('autoSum');
-    // (CLOSE-SCREENS: a flow screen: its rows and finds go as it closes; one already up is closed first)
-    this.autoSumCloser = openScreen('autoSum', () => {
-      this.autoSumCloser = null;
-      card.hidden = true;
-      card.querySelector('.asumRows')!.replaceChildren();
-      card.querySelector('.asumFinds')?.remove();
-    });
-    card.querySelector('h2')!.textContent = why === 'done' ? 'Auto-replay done' : why === 'loss' ? 'Auto-replay stopped' : 'Auto-replay stopped';
-    card.querySelector('.asumWhy')!.textContent =
+    const line =
       why === 'done'
         ? `${a.totals.runs} of ${count(a.count, 'run')} of ${midArmy(army.name)} cleared`
         : why === 'loss'
@@ -4489,29 +4549,34 @@ class Game {
           : why === 'tickets'
             ? `No auto runs left today. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
             : `You stopped it. ${a.totals.runs} of ${count(a.count, 'run')} cleared`;
-    const rows = card.querySelector('.asumRows')!;
-    rows.replaceChildren();
+    // (CLOSE-SCREENS: a flow screen; one already up is closed first. FIX-UI: a standard ornate menu, whose one button is its way on, as
+    // Back and Escape are; the music lowered while it is up)
+    this.autoSumCloser = openScreen('autoSum', () => {
+      this.autoSumCloser = null;
+      duck(false, 'sheet');
+      menu.close();
+    });
+    duck(true, 'sheet');
+    const goOn = () => this.autoSumCloser && this.closeAutoSummary(why, !a.kind || a.kind === 'army');
+    const menu = ornateMenu({ id: 'autoSum', eyebrow: 'Campaign dispatch', title: why === 'done' ? 'Auto-replay done' : 'Auto-replay stopped', sub: line, onClose: goOn });
+    const rows = menuWell(menu.body);
+    rows.classList.add('asumRows');
     // (FIX-RULES: a run finds runes now, which end with it, so "Gear found" was a row of 0: it shows only for an old run's simple gear)
     for (const [label, n] of [['Crowns', a.totals.crowns], ['XP', a.totals.xp], ['Chests', a.totals.chests], ...(a.totals.gear ? [['Gear found', a.totals.gear] as const] : []), ...(a.totals.ores ? [['Rift ores', a.totals.ores] as const] : []), ...(a.totals.drops ? [['Rare drops', a.totals.drops] as const] : [])] as const) {
       rows.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: String(n) }));
     }
     // (FIX-RUNS: the button says where it goes: a loss goes home, and out of tickets the last fight's own card comes next)
-    $('asumOk').textContent = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
-    card.dataset.why = why;
-    card.dataset.kind = a.kind && a.kind !== 'army' ? 'other' : 'army';
-    card.hidden = false;
+    const word = why === 'stopped' ? 'Back to the board' : why === 'tickets' ? 'Continue' : why === 'loss' || (a.kind && a.kind !== 'army') ? 'Home' : 'To the armies';
+    menuFoot(menu, { primary: { label: word, onClick: goOn } }).primary!.id = 'asumOk';
     this.refresh();
   }
   private autoSumCloser: (() => void) | null = null;
 
-  private closeAutoSummary(): void {
-    const card = $('autoSum');
-    const why = card.dataset.why;
-    if (this.autoSumCloser) this.autoSumCloser();
-    else card.hidden = true;
+  /** The summary left: `why` the replay ended, and whether it was an army's. */
+  private closeAutoSummary(why: 'done' | 'loss' | 'stopped' | 'tickets', ofArmy: boolean): void {
+    this.autoSumCloser?.();
     // (a run that was stopped carries on by hand where it stands; a finished one goes on to the armies, a lost one home)
-    const army = !this.auto && card.dataset.kind !== 'other';
-    if (why === 'done') army ? void this.armyWon() : this.goHome();
+    if (why === 'done') !this.auto && ofArmy ? void this.armyWon() : this.goHome();
     else if (why === 'loss') this.goHome();
     // (FIX-RUNS: stopped, or out of tickets, on a fight that had already ended: its own card, held back under the summary, comes up now)
     else this.refresh();
@@ -4580,7 +4645,7 @@ class Game {
     const saved = loadSlot('road');
     // (ROAD-BACK: "‹ Back" from the road page returns to the Overlook it was opened from; before, it closed onto the last fight's ended board,
     // the home screen hidden behind it, with no way out)
-    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, {
+    openRoadPage(this.meta, saved ? roadStageOf(saved) : null, saved && hasLives(saved) ? livesLeft(saved) : null, {
       start: (s) => this.setOutOnRoad(s),
       onClose: () => {
         if (roadBack(false, !$('home').hidden) === 'home') this.home.open();
@@ -4598,8 +4663,8 @@ class Game {
       this.syncPool();
       this.takeSpots();
       this.newBattle();
-      // (FIX-SAVES: a pick of three Boons left waiting when the page was closed is raised again as the road is taken up, as Continue
-      // raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
+      // (FIX-RUNS and FIX-SAVES: a pick of three Boons left waiting when the road was left, or the page closed, is raised again as the road is
+      // taken up, as Continue raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
       if (this.run.boons) this.offerBoonsWhenClear();
       return;
     }
@@ -4867,8 +4932,50 @@ class Game {
     this.resultCloser = null;
     this.resultDone = true;
     $('result').hidden = true;
+    this.frameResult();
     this.stopResults();
     for (const id of ['banner', 'summary', 'joke', 'stars', 'armyStars', 'oreDrop', 'dayResult', 'waveNotes', 'xp', 'fightStats']) $(id).replaceChildren();
+  }
+
+  /** FIX-UI: the full card at a fight's end stands in a standard ornate menu: its heading in the header, the report in the body, its ways on at
+   *  the foot. The report's element is the short card's too (over the march, which has no frame and no button), so it is lent to the menu while
+   *  the full card is up and goes back to its own place after. */
+  private frameResult(): void {
+    const result = $('result');
+    const full = !result.hidden && !result.classList.contains('passing');
+    if (full && !this.resultMenu) {
+      const menu = ornateMenu({
+        id: 'resultCard',
+        title: '',
+        label: 'The fight’s result',
+        // (closed from outside its own buttons, by Escape: the same as its way on)
+        onClose: () => {
+          if (this.resultMenu !== menu) return;
+          this.unframeResult();
+          $('next').click();
+        },
+      });
+      this.resultMenu = menu;
+      // (where the report stands in the page, so the top bar and whatever opens after lie over it as they did)
+      $('gacha').before(menu.root);
+      menu.card.querySelector('.omTitle')!.replaceWith($('banner'));
+      menu.body.append(result);
+      menu.foot.append($('qbLeave'), $('next'));
+    } else if (!full && this.resultMenu) {
+      const menu = this.resultMenu;
+      this.unframeResult();
+      menu.close();
+    }
+    this.resultMenu?.root.classList.toggle('jr', !!this.jr);
+  }
+
+  /** The report, its heading and its buttons back in their own places. */
+  private unframeResult(): void {
+    this.resultMenu = null;
+    const result = $('result');
+    $('gacha').before(result);
+    result.prepend($('banner'));
+    result.querySelector(':scope > .row')!.append($('qbLeave'), $('next'));
   }
 
   private stopResults(): void {
@@ -4927,6 +5034,19 @@ class Game {
     }
   }
 
+  /** LIVES-KEPT: the lives spent and owed for in the fight going, into its saved wave, the moment they change (a hero falls or rises). */
+  private keepWave(b: Battle): void {
+    if (!b.lives) return;
+    const owed = owedBy(b);
+    const key = keptKey(this.run, owed);
+    if (this.kept?.b === b && this.kept.key === key) return;
+    // (the first look at a fight writes nothing: the wave was saved as it began)
+    const first = this.kept?.b !== b && !owed.lives && !owed.rite && !owed.down.length && b.lives.spent === 0;
+    this.kept = { b, key };
+    if (!first) keepLives(this.run, localStorage, owed);
+  }
+  private kept: { b: Battle; key: string } | null = null;
+
   /** TEN-LIVES: lives were spent in the tick just played (`lives.ts`): the run is told (its lives, a party fall's gold), the top bar
    *  counts down, and a fall of the whole party, or the clock bought back, has a line saying so. The fight is never held for it. */
   private onLives(b: Battle, events: readonly BattleEvent[]): void {
@@ -4936,9 +5056,9 @@ class Game {
     const gold = settleLives(this.run, b);
     const left = livesLeft(this.run);
     this.heartsBurned += before - left;
-    // (FIX-SAVES: the run is not written here, mid-fight: a page closed and opened again fights the wave from its start (`flushRules.ts`),
-    // and it began that fight with these lives already spent and a party fall's gold already paid, so one wave cost its lives twice. The
-    // wave's end writes the run, with the lives it spent)
+    // (LIVES-KEPT, the owner's call: the lives go into the saved wave at once, so closing the page gives none back. Only they do: the run
+    // whole is not written mid-fight (FIX-SAVES, `flushRules.ts`), and the wave is fought again as it began, but with the lives left:
+    // `keepWave`)
     this.drawLives(this.run);
     play('sparkle');
     if (gold) {
@@ -4947,8 +5067,10 @@ class Game {
     }
     const lifeWords = (n: number) => `${n} ${n === 1 ? 'life' : 'lives'}`;
     for (const e of lives) {
+      // (LAST RITES: a small word where the life would have gone down)
+      if (e.rite !== undefined) wordUnder('Last Rites · no life spent', $('lives'));
       if (e.why === 'timer') continue;
-      const words = e.why === 'all' ? `The whole party fell · ${lifeWords(e.to.length)} spent, ${e.left} left. The party rises.` : `Out of time · ${lifeWords(before - left)} spent for more, ${e.left} left.`;
+      const words = e.why === 'all' ? `The whole party fell · ${lifeWords(e.to.length - (e.rite !== undefined ? 1 : 0))} spent, ${e.left} left. The party rises.` : `Out of time · ${lifeWords(before - left)} spent for more, ${e.left} left.`;
       reviveLine(words, Math.max(reducedMotion() ? 1200 : 2000, Math.min(4000, readMs(words))));
       // (the party is back on its feet: one of them says so)
       if (e.why === 'all' && !this.auto) revivedQuip(b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def), (k) => this.anchorOfKind(k));
@@ -5077,7 +5199,7 @@ class Game {
     const found = foundRow(run.foundHome);
     // (SPELL-SLOTS: a slot the run's stars opened is told here, so the recap's news has its line)
     this.tellSpellSlots();
-    showRecap($('recap'), recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
+    showRecap(recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
   }
 
   /** A run has ended: back to the main screen, showing what it earned. */
@@ -5109,7 +5231,10 @@ class Game {
       return;
     }
     // (NEXT-FIGHT: the war table opens on the fight the party is most ready for; with none, as before)
-    const focus = nextFight(this.meta)?.army.id ?? armiesFocusAfterClear(army.id, next?.id, !!this.runStars?.chests.length);
+    // (FIRST-WIN: a newcomer stays at the camp, which points to the fight they can win; no card of an army they cannot)
+    if (newcomer(this.meta)) return;
+    // (FIX-RUNS: but the army this clear has just opened comes first, past a new save's second fight: `focusAfterClear`)
+    const focus = focusAfterClear(this.meta, army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)
     const before = next ? ARMIES[armyIndex(next.id) - 1] : undefined;
     if (before && (await this.tellUnlock({ kind: 'nextArmy', after: before.id }))) return;
@@ -5175,7 +5300,7 @@ class Game {
     if (first && !d.fromBoard && !this.onBoard(d.id)) {
       const twin = fieldTwin(this.b, this.run, Number(d.id));
       const h = heroOf(this.run, Number(d.id));
-      if (twin?.tag !== undefined && h && !canMerge(this.run, h.id, twin.tag)) twinNote(sitsOut(this.run, h.id) ? sitOutWords(heroName(h.kind)) : twinWords(heroName(h.kind), false), e.clientX, e.clientY - 40);
+      if (twin?.tag !== undefined && h && !canMerge(this.run, h.id, twin.tag)) twinNote(isDown(this.run, h.id) ? downWords(heroName(h.kind)) : sitsOut(this.run, h.id) ? sitOutWords(heroName(h.kind)) : twinWords(heroName(h.kind), false), e.clientX, e.clientY - 40);
     }
     // (a card dragged off the bench in the deploy phase shows the recycle area; over it the card is let go to sell it)
     if (!d.fromBoard && this.b.phase === 'deploy') {
@@ -5304,8 +5429,16 @@ class Game {
   /** MERGE-MARK: a tap on a ready card's badge, or the card: the match's rim flares, a thread of gold runs to it (its card, or where it
    *  stands on the board), then the pair merges as Auto merge would (the fielded one, or the older, is the one that stays). */
   private merging = false;
+  /** FIX-FINGERS: the pair merging now, and the ready heroes tapped meanwhile, merged in turn: a tap on the next pair while the first one's
+   *  thread of gold still ran was lost. */
+  private mergingPair: readonly number[] = [];
+  private mergeNext: number[] = [];
   private tapMerge(id: number): void {
-    if (this.merging || performance.now() - this.draggedAt < 400) return;
+    if (performance.now() - this.draggedAt < 400) return;
+    if (this.merging) {
+      if (!this.mergingPair.includes(id) && !this.mergeNext.includes(id)) this.mergeNext.push(id);
+      return;
+    }
     const pair = tapMerge(mergeReady(this.run), id, false, this.b.phase === 'deploy', !!this.auto);
     if (!pair) return;
     const card = $('bench').querySelector<HTMLElement>(`.card[data-id="${id}"]`);
@@ -5323,12 +5456,15 @@ class Game {
     this.chosen = null;
     const merge = () => {
       this.merging = false;
-      if (this.b.phase !== 'deploy') return;
+      if (this.b.phase !== 'deploy') return void (this.mergeNext = []);
       const now = mergeReady(this.run).find((p) => p.includes(id));
       if (now) this.mergeHeroes(now[0], now[1]);
       this.lightChosen();
+      // (one merged into the pair just made is gone, or has no match now: passed over)
+      for (let next = this.mergeNext.shift(); next !== undefined && !this.merging; next = this.merging ? undefined : this.mergeNext.shift()) if (heroOf(this.run, next)) this.tapMerge(next);
     };
     this.merging = true;
+    this.mergingPair = pair;
     if (card && to) playMergeThread(card, to, merge);
     else merge();
   }
@@ -5358,7 +5494,10 @@ class Game {
     const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
     const boost = this.boostFor(h);
     const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
-    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' } }));
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' },
+      // (FIX-FINGERS: a bench hero can be recycled from here: the button for it was on the card this panel covers. Not the last hero, a
+      //  quest's required one or a guest)
+      ...(!placed && this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest ? { recycle: recycleValue(this.run) } : {}) }));
   }
 
   /** RUN-TALLY: the run tally's heading: the wave being fought. */
@@ -5525,10 +5664,13 @@ class Game {
     const token = ++this.riseToken;
     const go = () => {
       if (performance.now() > until || token !== this.riseToken) return;
-      if (!$('result').hidden || this.homeUp || this.chain.active) return void setTimeout(go, 300);
+      // (FIX-UI: and while the fight is over and its card not up yet: the plates slipped in just before it, and lay on its first lines)
+      if (!$('result').hidden || this.b.phase !== 'deploy' || this.homeUp || this.chain.active) return void setTimeout(go, 300);
       // (the march over: once every hero is on show (on the board or its bench card), or a few seconds on, whichever is first)
       shownAt ??= performance.now();
       if (items.some((i) => i.lines.length && !i.at()) && performance.now() - shownAt < 4000) return void setTimeout(go, 300);
+      // (FIX-SOUND: one glitter for them all; a merge's and a rank's plates come with their own sounds)
+      if (items.some((i) => i.lines.length)) play('sparkle');
       requestAnimationFrame(() => requestAnimationFrame(() => showRises(items)));
     };
     let shownAt: number | undefined;
@@ -5616,6 +5758,12 @@ class Game {
   private twinDrop(id: string, tile: [number, number], x: number, y: number): boolean {
     const h = heroOf(this.run, Number(id));
     const twin = h && !this.onBoard(id) ? fieldTwin(this.b, this.run, h.id) : undefined;
+    // (LIVES-KEPT: a hero down for this wave stands out of it, and says why)
+    if (h && isDown(this.run, h.id) && isDeployTile(tile[1], this.b.board.d)) {
+      twinNote(downWords(heroName(h.kind)), x, y);
+      play('block');
+      return true;
+    }
     if (!h || !twin || twin.tag === undefined || !isDeployTile(tile[1], this.b.board.d)) return false;
     if (twin.u === tile[0] && twin.v === tile[1] && canSwapTwin(this.b, this.run, h.id)) {
       const was = String(twin.tag);
@@ -5673,17 +5821,25 @@ class Game {
     if (!recycleAsks(h.grade)) return this.recycleHero(h.id, card);
     const value = recycleValue(this.run);
     // (ART-SWEEP: the rank's stars and the price drawn as their pictures)
-    $('askText').replaceChildren(document.createTextNode('Recycle the '), ...iconNodes('★'.repeat(h.grade)), ` ${UNITS[h.kind].name} for `, coinText(value), '?');
-    $('ask').hidden = false;
-    const close = () => {
-      $('ask').hidden = true;
-      $('askYes').onclick = $('askNo').onclick = null;
-    };
-    $('askNo').onclick = close;
-    $('askYes').onclick = () => {
-      close();
-      this.recycleHero(h.id, card);
-    };
+    // (FIX-UI: the ask is a standard ornate menu: Retain, Back and Escape put it away, Recycle on the oxblood plate)
+    const menu = ornateMenu({ id: 'ask', eyebrow: 'Royal dispatch', title: 'Dismiss from Ranks', asked: true });
+    const text = document.createElement('p');
+    text.id = 'askText';
+    text.append(document.createTextNode('Recycle the '), ...iconNodes('★'.repeat(h.grade)), ` ${UNITS[h.kind].name} for `, coinText(value), '?');
+    menuWell(menu.body).append(text);
+    const foot = menuFoot(menu, {
+      back: { word: 'Retain Hero' },
+      primary: {
+        label: 'Recycle for Gold',
+        danger: true,
+        onClick: () => {
+          menu.close();
+          this.recycleHero(h.id, card);
+        },
+      },
+    });
+    foot.back!.id = 'askNo';
+    foot.primary!.id = 'askYes';
   }
 
   /** Send a hero on the bench to the recycler for gold: off the board if it stood there, with a coin and a puff. */
@@ -5763,29 +5919,6 @@ class Game {
         marks.append(m);
       }
       const lv = levelBadge(this.levelOf(h));
-      const sell = document.createElement('button');
-      sell.className = 'recycle';
-      const value = recycleValue(this.run);
-      sell.textContent = `Recycle · +${value}`;
-      sell.title = `Recycle for ${value} gold (it cost ${paidOf(h)})`;
-      // (a hero of grade 2 or more asks again: a second tap within a few seconds does it)
-      let sure: ReturnType<typeof setTimeout> | undefined;
-      sell.addEventListener('pointerdown', (e) => e.stopPropagation());
-      sell.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (h.grade > 1 && !sure) {
-          sell.textContent = `Sure? +${value}`;
-          sell.classList.add('sure');
-          sure = setTimeout(() => {
-            sure = undefined;
-            sell.textContent = `Recycle · +${value}`;
-            sell.classList.remove('sure');
-          }, 3000);
-          return;
-        }
-        clearTimeout(sure);
-        this.recycleHero(h.id, card);
-      });
       const pw = document.createElement('span');
       pw.className = 'pw';
       pw.textContent = `Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
@@ -5808,11 +5941,9 @@ class Game {
       // (MERGE-MARK: a hero with a match ready wears the rising-star badge in the card's corner, off its face, and the gold rim that breathes
       // in step with its match's)
       if (ready.has(h.id)) markReady(card, () => this.tapMerge(h.id));
-      // (the last hero cannot be recycled)
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
       if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
-      if (this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest) card.append(sell);
       card.title = `${def.role} · Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'deploy') return;
@@ -5831,13 +5962,15 @@ class Game {
   private setUpRunes(): void {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
-      canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (FIX-FINGERS: nor under the camp: the row, still shown there, drew itself at the screen's own rate for as long as the camp was up)
+      canEdit: () => this.b.phase === 'deploy' && !this.auto && !this.homeUp,
       // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
       covers: () =>
         ['top', 'bossBar', 'result', 'panel']
           .map((id) => document.getElementById(id))
           .filter((e): e is HTMLElement => !!e && !e.hidden && e.getClientRects().length > 0)
-          .map((e) => e.getBoundingClientRect())
+          // (the full card covers the page, veil and all)
+          .map((e) => (e.closest('#resultCard') ?? e).getBoundingClientRect())
           .filter((r) => r.width > 0 && r.height > 0)
           .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })),
       // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
@@ -6302,6 +6435,8 @@ class Game {
       const horn = addHorn(this.meta, hornGain(hornFightOf(run, stage, b, won, !!this.auto)) * hornEcho(run.relics, chosenOf(this.meta)));
       if (horn.added > 0) this.eid.gained(horn.added);
       const hornSaid = hornLine(horn);
+      // (FIX-RUNS: the wave's rune took the bag's last place but one, or its last: said now, while one can still be set or merged)
+      const bagSaid = won && !run.over && run.runes && run.runes.bag.some((r) => !runesBefore.has(r.id)) ? bagWords(run.runes.bag.length) : null;
       // (JRPG-RECAP: the quests the fight moved, a short line each on the card and in the results screen)
       const questMoved = questsMoved(this.meta, questsBefore, questsDone, questsFound);
       // (RECAP-SPOILS: the wave's gains go into the run's spoils, for its final recap)
@@ -6312,7 +6447,7 @@ class Game {
       // (NEMESIS-DEPTH, idea 4: and the hunt's quarry standing in the next wave)
       const ahead = next && nextSnap ? duelAhead(next, nextSnap) : won && !run.over && !this.auto ? huntAhead(run) ?? informantAhead(this.meta, run) : undefined;
       noteSpoils(recapOf(run), waveGains);
-      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? []), ...farSightLine(run, fixed, stage)], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
+      this.waveCard = { quests: questLines(questMoved).map((l) => l.text), wave: stage, of: fixed ? fixed.waves.length : null, ups, fell, hearts: this.heartsBurned, heartsLeft: livesLeft(run), found: [...(run.found ?? [])], risen: won ? risenLine(run, heroName) : null, gains: waveGains.filter((g) => !this.dropGain || !(g.kind === 'shard' || g.kind === 'unlockShard' || g.kind === 'tome')), ...(this.dropGain ? { drops: this.dropGain.words } : {}), ...(bagSaid ? { bag: bagSaid } : {}), ...(hornSaid ? { horn: hornSaid } : {}), ...(studied.length ? { study: studied } : {}), ...(skillUps.length ? { skills: skillUps } : {}), ...(farewellOf(run) ? { farewell: farewellOf(run)! } : {}), ...(nemesisLines(this.nemNote).length || ahead ? { nemesis: [...nemesisLines(this.nemNote), ...(ahead ? [ahead] : [])] } : {}) };
       if (!this.auto) {
         const fought = b.units.filter((u) => u.side === 'hero' && !UNITS[u.def].summon).map((u) => u.def);
         endingQuip(fought, won, (k) => this.anchorOfKind(k));
@@ -6446,7 +6581,7 @@ class Game {
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
+            : `The run ends at stage ${endStage(run)} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
@@ -6466,6 +6601,7 @@ class Game {
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
       $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
     }
+    this.frameResult();
     this.refreshAuto();
     if (b.phase === 'deploy' && !this.auto) tips.atDeploy(n, run.stage, () => this.deployBox(), run.roster.length, block === null);
     this.buildBench();
@@ -6584,6 +6720,8 @@ class Game {
     const picked = counts.find((c) => c.trait.id === this.traitPick);
     const near = closestTrait(counts);
     hint.classList.toggle('wake', woke.length > 0);
+    // (FIX-SOUND: a trait's perk waking is heard, softly; not in an auto-replay, nor under the camp)
+    if (woke.length && this.b.phase === 'deploy' && !this.auto && !this.homeUp) playAll([{ cue: 'shieldHum', gain: 0.6 }]);
     hint.textContent = woke.length
       ? `Synergy active! ${woke.join('; ')}`
       : picked
@@ -6606,7 +6744,9 @@ class Game {
       const twin = !u && this.b.phase === 'deploy' ? fieldTwin(this.b, this.run, Number(id)) : undefined;
       card.classList.toggle('twinOn', !!twin && !(twin.tag !== undefined && canMerge(this.run, Number(id), twin.tag)));
       const mark = card.querySelector<HTMLElement>('.twinMark');
-      const markText = sitsOut(this.run, Number(id)) ? 'Sits out' : 'On field';
+      const down = isDown(this.run, Number(id));
+      if (down) card.classList.add('twinOn');
+      const markText = down ? 'Fallen' : sitsOut(this.run, Number(id)) ? 'Sits out' : 'On field';
       if (mark && mark.textContent !== markText) mark.textContent = markText;
       // (SEVEN-SLOT GEAR batch 6: a hero risen at half shows its wound before the fight, with a bandage mark)
       const wound = !u ? hpShare(this.run, Number(id)) : 1;
@@ -6715,10 +6855,15 @@ function overBench(x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
 
+// (FIX-SOUND: the sound's own ear for a tap comes before the guards that may swallow it)
+listenForTaps();
 // (MENU-GLITCH: a tap that opens a panel does not also press what of it is under the finger)
 // (POPUP-GUARD: first in line, before the ghost-click guard and the page's own listeners)
 installPopupGuard();
 installTapGuard();
+// (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
+//  of them silent to every tap)
+setup();
 new Game().start().catch((err) => {
   // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
   // code, or start over, none of which needs the game to have started: `startFailed.ts`)
@@ -6736,7 +6881,14 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   navigator.serviceWorker.register('sw.js').catch(() => {});
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
-  if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+  // (QUICK-UPDATES: said again every minute for the first half hour: a browser stops a worker's work a few minutes after the last word to
+  //  it, and a first install of the whole game on a slow connection takes longer; the worker fetches only what is still missing)
+  if (browserFlags().standalone) {
+    const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+    say();
+    let said = 0;
+    const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
+  }
 }
 
 /** FIX-SAVES 2: where the heroes stand, for the run about to be written (the page's, set as the game starts): the tiles the player set
@@ -6775,7 +6927,7 @@ function setAside(raw: string, from: string): boolean {
 /** A run in progress in the camp's words: "Beast Packs · wave 4/15", "daily · wave 3/10". */
 function campRunLabel(r: Run): string {
   const army = armyOfRun(r);
-  return army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : `stage ${r.stage}`;
+  return army ? `${army.name} · wave ${r.stage}/${army.waves.length}` : r.mode?.kind === 'daily' ? `daily · wave ${r.stage}/${DAILY_WAVES}` : r.mode?.kind === 'road' ? `The Long Road · stage ${roadStageOf(r)}` : r.mode?.kind === 'muster' ? `The Warchief’s Muster · wave ${r.stage}` : `stage ${r.stage}`;
 }
 
 /** IPHONE-SAVES 2: whether the storage already holds `run`, under its own key (an army's or the daily's under `RUN_KEY`, a mode with a

@@ -19,6 +19,7 @@ import { DECREES } from './sim/decrees';
 import ironStagBust from './art/rulers/iron_stag-bust.webp';
 import ashEmpressBust from './art/rulers/ash_empress-bust.webp';
 import sunViperBust from './art/rulers/sun_viper-bust.webp';
+import { playAll } from './render/sound';
 
 /** KING-FACES: each starting king's face, for the pick's arched frame (the owner: "It should show the king's face, not the painted castle
  *  art"). A king without one shows its court's painting, as before. */
@@ -32,7 +33,8 @@ export const KING_LINES: Readonly<Record<string, string>> = {
 };
 
 const CSS = `
-#kingPick.omVeil { background-color: #0b1513; background-position: center top; background-size: cover; background-repeat: no-repeat; }
+/* (INTRO-SHADOW: whole from its first frame: the title's card or the intro's last picture is over it, and the loading screen behind) */
+#kingPick.omVeil { animation: none; background-color: #0b1513; background-position: center top; background-size: cover; background-repeat: no-repeat; }
 #kingPick .om { max-height: 88%; }
 #kingPick .kpKings { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #kingPick .kpKing { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px 10px; text-align: left; cursor: pointer; }
@@ -121,6 +123,8 @@ export function pickKing(meta: Meta): Promise<string> {
   return new Promise((done) => {
     go!.addEventListener('click', () => {
       if (!chosen || !chooseKing(meta, chosen)) return;
+      // (FIX-SOUND: the one choice that lasts: the great horn, softly)
+      playAll([{ cue: 'greatHorn', gain: 0.5 }]);
       setSetting('ruler', chosen as RulerId);
       setSetting('rulerPicked', true);
       saveMeta(meta);

@@ -1,63 +1,50 @@
 // The March orders (DEPTH-BUILD, docs/notes/depth-design.md section 5; UI-STANDARD, docs/notes/ui-standard.md): a button on the War
 // Council opens them in the standard ornate menu (`ornateMenu.ts`): the modifiers as gilded rows ("Plain march" chosen), each with its
-// icon, name and lines of cost and reward, a locked one saying what opens it; then the Vigil and Far Sight's road, as their rooms stand.
-// A Scouted march shows the scouts' report on the final boss there. March on the War Council
+// icon, name and lines of cost and reward, a locked one saying what opens it; then the Vigil, as its room stands. March on the War Council
 // then starts the run with the orders set. The button is left out while no order is open, so a new player never sees it. Reads the rules
 // only (`sim/march.ts`); the page starts the run.
 
-import { armyById, bossOf, landsOf } from './sim/armies';
-import { AREA_NAMES } from './menuArt';
-import type { Area } from './sim/board';
-import { MARCHES, CURSES, curseFor, marchOpen, ordersFor, routesOf, standingVigil, type MarchMod, type Orders } from './sim/march';
-import { SIGNATURES } from './sim/bossAttacks';
-import { bossName, cluesOf, WEAKNESS } from './sim/weakness';
+import { armyById } from './sim/armies';
+import { MARCHES, MARCHES_OPEN, CURSES, curseFor, marchOpen, ordersFor, standingVigil, type MarchMod, type Orders } from './sim/march';
 import type { Meta } from './sim/meta';
 import { roomOpen } from './sim/rooms';
 import { SPELLS, type SpellId } from './sim/spells';
-import { menuFoot, menuNote, menuPick, menuSection, menuWell, ornateMenu } from './ornateMenu';
+import { menuFoot, menuNote, menuPick, menuSection, ornateMenu } from './ornateMenu';
 import { VIGILS, VIGIL_IDS, type VigilId } from './sim/chapelRooms';
 
 
 /** Whether the card has anything to choose: some modifier other than the plain march is open. */
 export function marchChoice(meta: Meta, army: string, tier: number): boolean {
-  return vigilOpen(meta) || roadsOf(meta, army).length > 0 || MARCHES.some((d) => d.id !== 'plain' && marchOpen(meta, army, tier, d.id).open);
+  return vigilOpen(meta) || MARCHES_OPEN.some((d) => d.id !== 'plain' && marchOpen(meta, army, tier, d.id).open);
 }
-/** The Watchtower's Far Sight: the army's roads, one a land. */
-const roadsOf = (meta: Meta, army: string): Area[] => {
-  const a = armyById(army);
-  return a ? routesOf(landsOf(a), meta.castle) : [];
-};
 /** The Chapel's Vigil is chosen on the card too, once its room stands. */
 const vigilOpen = (meta: Meta): boolean => roomOpen(meta.castle, 'vigil', meta.chapel);
 
-/** The orders being chosen on the War Council: the march, the Vigil, the road and the spare spell. */
+/** The orders being chosen on the War Council: the march, the Vigil and the spare spell. */
 export interface MarchPicks {
   chosen: MarchMod | 'plain';
   vigil?: VigilId;
-  road?: Area;
   spare?: SpellId;
 }
 
-/** The orders a run starts with when none are changed: a plain march, the Shielded Vigil, the first road and spare (as the old card's). */
-export function defaultPicks(meta: Meta, army: string): MarchPicks {
+/** The orders a run starts with when none are changed: a plain march and the Shielded Vigil. */
+export function defaultPicks(meta: Meta): MarchPicks {
   return {
     chosen: 'plain',
     vigil: standingVigil(meta),
-    road: roadsOf(meta, army)[0],
   };
 }
 
 /** The run's orders from the picks (undefined for a plain march with nothing else). */
 export function ordersOf(picks: MarchPicks, seed: number): Orders | undefined {
-  const o = { ...(ordersFor(picks.chosen, seed) ?? {}), ...(picks.vigil ? { vigil: picks.vigil } : {}), ...(picks.road ? { route: picks.road } : {}), ...(picks.spare ? { spare: picks.spare } : {}) };
+  const o = { ...(ordersFor(picks.chosen, seed) ?? {}), ...(picks.vigil ? { vigil: picks.vigil } : {}), ...(picks.spare ? { spare: picks.spare } : {}) };
   return Object.keys(o).length ? o : undefined;
 }
 
-/** The War Council button's line: the march and what else is set ("Cursed · Shielded · by the Highlands"). */
+/** The War Council button's line: the march and what else is set ("Cursed · Shielded"). */
 export function marchLine(picks: MarchPicks): string {
   const parts = [MARCHES.find((d) => d.id === picks.chosen)?.name ?? 'Plain march'];
   if (picks.vigil) parts.push(VIGILS[picks.vigil].name);
-  if (picks.road) parts.push(`by the ${AREA_NAMES[picks.road]}`);
   if (picks.spare) parts.push(SPELLS[picks.spare].name);
   return parts.join(' · ');
 }
@@ -71,30 +58,14 @@ export function openMarchOrders(meta: Meta, army: string, tier: number, seed: nu
   const p: MarchPicks = { ...now };
   const menu = ornateMenu({ asked: true, id: 'marchOrders', eyebrow: 'The War Council', title: 'March orders', sub: `${a?.name ?? army} · ${tierName} · one order for the whole run`, kind: 'sheet' });
   const body = menu.body;
-  // (the march: each order's cost and reward; a locked one says what opens it. Cursed names this run's curse; Scouted gives the report)
+  // (the march: each order's cost and reward; a locked one says what opens it. Cursed names this run's curse)
   const grid = menuSection(body, 'The march', 'one for the whole run', 2);
   const note = menuNote(body);
-  const report = menuWell(body);
   const tell = () => {
     note.textContent = p.chosen === 'cursed' ? `This run's curse: ${CURSES[curseFor(seed)].name}. ${CURSES[curseFor(seed)].line}` : '';
     note.hidden = !note.textContent;
-    report.hidden = p.chosen !== 'scouted';
-    if (p.chosen !== 'scouted') return;
-    const boss = a ? bossOf(a) : '';
-    report.replaceChildren();
-    const line = (t: string, cls = '') => {
-      const e = document.createElement('p');
-      e.textContent = t;
-      if (cls) e.className = cls;
-      report.append(e);
-    };
-    line("The scouts' report");
-    line(`At the end of the road waits the ${bossName(boss)}.`);
-    const sigs = SIGNATURES[boss] ?? [];
-    if (sigs.length) line(`Its great attacks: ${sigs.map((x) => x.name).join(' and ')}.`);
-    if (WEAKNESS[boss]) line(`Weakness: ${cluesOf(boss)[2]}`, 'omPay');
   };
-  menuPick(grid, MARCHES, MARCHES.find((d) => d.id === p.chosen), (d) => {
+  menuPick(grid, MARCHES_OPEN, MARCHES_OPEN.find((d) => d.id === p.chosen), (d) => {
     const open = marchOpen(meta, army, tier, d.id);
     return { icon: d.icon, title: d.name, disabled: !open.open, lines: open.open ? [d.change, [d.reward, 'pay']] : [[open.lock ?? '', 'lock']] };
   }, (d) => {
@@ -104,9 +75,6 @@ export function openMarchOrders(meta: Meta, army: string, tier: number, seed: nu
   tell();
   // (the Chapel's Vigil, once its room stands: how a hero rises when a life raises it, TEN-LIVES)
   if (p.vigil) menuPick(menuSection(body, 'The Vigil', 'when a life raises a hero, it rises'), VIGIL_IDS, p.vigil, (id) => ({ icon: VIGILS[id].icon, title: VIGILS[id].name, lines: [VIGILS[id].line] }), (id) => (p.vigil = id));
-  // (the Watchtower's Far Sight: the road the army is met on, one a land)
-  const roads = roadsOf(meta, army);
-  if (roads.length) menuPick(menuSection(body, 'The road', 'Far Sight', 2), roads, p.road, (land) => ({ title: `By the ${AREA_NAMES[land]}`, lines: ['Every wave is fought on this land.'] }), (land) => (p.road = land));
   // (KING-FIRST: the Mage Tower's Spell Lectern was retired, its room refunded once: `lectern.ts`; spells are swapped freely out of a fight)
   menuFoot(menu, {
     back: { word: 'close' },

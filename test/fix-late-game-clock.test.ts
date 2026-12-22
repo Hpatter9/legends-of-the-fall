@@ -12,6 +12,7 @@ import { questById, QUESTS } from '../src/sim/questData';
 import { FAIL_COOLDOWN, canOffer, cooledDown, daysLeft, daysSince, isDone, noteQuests, readQuest, takeQuest, tickQuests, type QuestFight } from '../src/sim/quests';
 import { ticketsLeft, spendTicket, AUTO_TICKETS } from '../src/sim/autoReplay';
 import { startDaily } from '../src/sim/modes';
+import { STARTER_MS, noteStarter, starterLeft, starterState } from '../src/iapRules';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A moment (ms since 1970) the tests call now: about noon on 31 December 2026. */
@@ -128,4 +129,48 @@ test('the day\'s counts start again on any other date, earlier or later: the aut
   assert.equal((startDaily(m, 20261231).mode as { practice?: boolean }).practice, false);
   assert.equal((startDaily(m, 20270101).mode as { practice?: boolean }).practice, false);
   assert.equal((startDaily(m, 20261231).mode as { practice?: boolean }).practice, true);
+});
+
+test('the starter pack\'s 72 hours and a clock set wrong: never lost by it, never kept for ever by it', () => {
+  const none = { entitlements: [] };
+  const HOUR = 3600_000;
+  const offered = (): Meta => {
+    const m = startedMeta(5);
+    const rec = { waves: 10, best: 10, won: 10, clears: 1, stars: {} };
+    m.armies.orcs = { ...rec };
+    m.armies.undead = { ...rec };
+    return m;
+  };
+  // (the clock set forward a year in the middle of the offer, the Shop looked at, and the clock put right: the offer read gone while
+  // it was ahead, nothing was kept of that, and it is back with the time it truly has left)
+  let m = offered();
+  assert.equal(noteStarter(m, NOW), true);
+  assert.equal(starterState(m, none, NOW + YEAR), 'gone');
+  assert.equal(noteStarter(m, NOW + YEAR), false);
+  assert.equal(m.purchases!.starterFrom, NOW);
+  assert.equal(starterState(m, none, NOW + 10 * HOUR), 'open');
+  assert.equal(starterLeft(m, NOW + 10 * HOUR), '62 h left');
+  // (the offer begun while the clock was a year ahead, then the clock put right: before the fix it stood open for a year and 72 hours,
+  // "8832 h left"; now it has its 72 hours from the moment the clock is right, and no more)
+  m = offered();
+  assert.equal(noteStarter(m, NOW + YEAR), true);
+  assert.equal(starterState(m, none, NOW), 'open');
+  assert.equal(starterLeft(m, NOW), '72 h left');
+  assert.equal(noteStarter(m, NOW), false, 'not begun again: nothing is told twice');
+  assert.equal(m.purchases!.starterFrom, NOW);
+  assert.equal(starterState(m, none, NOW + STARTER_MS - 1), 'open');
+  assert.equal(starterState(m, none, NOW + STARTER_MS), 'gone');
+  // (the clock set back a day in the middle of the offer: it has its 72 hours from then at the most, and ends with them)
+  m = offered();
+  noteStarter(m, NOW);
+  noteStarter(m, NOW - DAY_MS);
+  assert.equal(starterLeft(m, NOW - DAY_MS), '72 h left');
+  assert.equal(starterState(m, none, NOW - DAY_MS + STARTER_MS), 'gone');
+  // (a day's turn is nothing to it: the window is hours of the world's clock, the same in every time zone)
+  m = offered();
+  noteStarter(m, Date.UTC(2026, 11, 31, 23, 0));
+  assert.equal(starterState(m, none, Date.UTC(2027, 0, 1, 1, 0)), 'open');
+  assert.equal(starterLeft(m, Date.UTC(2027, 0, 1, 1, 0)), '70 h left');
+  // (and once bought it is bought, whatever the clock says)
+  assert.equal(starterState(m, { entitlements: ['starter'] }, NOW - YEAR), 'bought');
 });

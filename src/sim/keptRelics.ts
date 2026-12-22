@@ -176,7 +176,7 @@ export function keptRule(id: KeptId, rank = 1): string {
     case 'bloodWhetstone':
       return `+${pct(v('per'))} attack for each foe felled this wave, up to +${pct(v('max'))}.`;
     case 'kinshipCord':
-      return `The party's ${rank >= 4 ? 'two strongest traits each count' : 'strongest trait counts'} one hero more; its heroes +${pct(v('atk'))} attack.`;
+      return `The party's ${rank >= 4 ? 'two strongest traits each count' : 'strongest trait counts'} one hero more; ${rank >= 4 ? 'their' : 'its'} heroes +${pct(v('atk'))} attack.`;
     case 'spellCrown':
       return `Each spell the king casts: every hero +${pct(v('atk'))} attack for 6 s, stacking 3 times.`;
     case 'weakCodex':

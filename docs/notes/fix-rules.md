@@ -473,6 +473,8 @@ fix, but it changes who gets a slot auto-filled and when smokeTheBees appears, a
 
 ### The Watchtower (levels 1 and 2 buy nothing; 120 + 350 crowns)
 
+**Settled: the owner chose B, and it is done** (`watchtower-gone.md`). What follows is the choice as it was put.
+
 - **Option A: bring the march orders back** as a small button on the War Council, shown only when there is something to choose.
   Code: one caller for the existing `openMarchOrders` card and passing its picks into `onArmy` (about 20 lines; the rules in
   `march.ts` are still tested). Player: Lookout, Night Watch, Far Sight's roads and the Vigil's three choices all work as first
@@ -543,3 +545,15 @@ Six faults found walking every page, each checked on main 0.793.0 first:
 
 Pins moved to the comma in `test/release-trim`, `stand-gone` and `iphone-saves`; `test/fix-words-ui.test.ts` holds the rest.
 Ran: typecheck, the web build, the whole suite (3,954: the three pins above failed, were moved and their files pass).
+
+## One more reading, of the lines changed since 0.795.0
+
+Every line of `src` changed between 0.795.0 and 0.797.0 was read for wrong counts, a wrong he, she or it, and words the code no longer keeps
+to. Two faults:
+
+| Fault | Now |
+| --- | --- |
+| Hester's shelf and the caravan: "Needs 1 more crowns" (and no comma in a large sum) | "Needs 1 more crown", "Needs 2,590 more crowns" (`count`) |
+| The Kinship Cord from rank IV: "two strongest traits each count one hero more; its heroes +7% attack" | "their heroes" when two traits count |
+
+Rhys and Zofia have since been renamed Rhian (she) and Zenon (he), the owner's choice, to match their paintings (`fix-words.md`).

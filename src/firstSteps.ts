@@ -5,7 +5,7 @@
 // (which step, what finishes it, skip and replay) are `firstStepsRules.ts`; the page tells this module the screen and the events.
 
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
-import { aimPlace, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
+import { aimPlace, ALWAYS_OPEN, goOnWord, coachOn, currentStep, finishStep, placeCoach, settleScreen, skipFirstSteps, type CoachBox, type CoachEvent, type CoachScreen, type CoachStep, type CoachTarget } from './firstStepsRules';
 import type { Meta } from './sim/meta';
 import { hideQuip } from './quipView';
 
@@ -231,8 +231,15 @@ class Coach {
     this.sig = sig;
     const svg = layer.querySelector('svg')!;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    // (the sound and Settings, which answer all the same, stand out of the dim: those a finger can reach, not the battle's own two lying
+    // under the camp)
+    const onTop = (e: Element, b: CoachBox): boolean => {
+      const at = document.elementsFromPoint(b.x + b.w / 2, b.y + b.h / 2).find((x) => !x.closest('#coach, #coachCard'));
+      return !!at && e.contains(at);
+    };
+    const lamps = ALWAYS_OPEN.flatMap((sel) => { const e = q(sel); return e ? [{ e, b: boxOf(e) }] : []; }).filter(({ e, b }) => b.w > 0 && onTop(e, b)).map(({ b }) => b).filter((b) => !holes.some((h) => b.x < h.x + h.w && b.x + b.w > h.x && b.y < h.y + h.h && b.y + b.h > h.y));
     const rect = (b: CoachBox) => `M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`;
-    svg.querySelector('path')!.setAttribute('d', `M0 0H${W}V${H}H0Z` + holes.map(rect).join(''));
+    svg.querySelector('path')!.setAttribute('d', `M0 0H${W}V${H}H0Z` + [...holes, ...lamps].map(rect).join(''));
     const ring = layer.querySelector<HTMLElement>('.coRing')!;
     Object.assign(ring.style, { left: `${lit.x}px`, top: `${lit.y}px`, width: `${lit.w}px`, height: `${lit.h}px` });
     // (the hand: over the lit thing, pointing down at it; for a drag it shows the way, from the lit thing to where it goes)
@@ -307,6 +314,7 @@ class Coach {
     const pt = 'touches' in e ? (e as TouchEvent).touches[0] ?? (e as TouchEvent).changedTouches[0] : (e as MouseEvent);
     if (!pt) return;
     const { clientX: x, clientY: y } = pt;
+    if (t?.closest?.(ALWAYS_OPEN.join(', '))) return;
     if (this.holes.some((b) => inside(b, x, y))) {
       if (e.type === 'click' && inside(this.holes[0], x, y)) {
         const step = this.step;

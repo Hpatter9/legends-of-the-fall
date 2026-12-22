@@ -6,6 +6,7 @@
 import { menuChoice, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { showCopyCode } from './saveCodeView';
 import { SAVE_KEYS, settings, startOver } from './settings';
+import { answersSure, tapAt } from './sureRules';
 import { faultText, START_FAILED_WORDS as W, SURE_MS } from './startFailedRules';
 
 /** Put the card up over the loading screen. It has no way out but its three choices. */
@@ -32,12 +33,15 @@ export function showStartFailed(err: unknown): void {
     },
   });
   let armed = 0;
+  let askedAt = 0;
   const over = menuChoice(menu.body, {
     title: W.over.title,
     lines: [W.over.line],
     onPick: () => {
-      if (Date.now() - armed <= SURE_MS) return startOver();
+      // (FIX-FINGERS: a finger's bounce is no answer)
+      if (Date.now() - armed <= SURE_MS) return void (answersSure(askedAt, tapAt()) && startOver());
       armed = Date.now();
+      askedAt = performance.now();
       setWords(over, W.sure);
       setTimeout(() => {
         if (Date.now() - armed >= SURE_MS) setWords(over, W.over);

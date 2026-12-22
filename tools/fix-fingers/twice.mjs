@@ -58,7 +58,7 @@ function inPage() {
       return null;
     },
     /** The cards up: each ornate veil by its id and heading. */
-    cards: () => [...document.querySelectorAll('.omVeil')].filter(shown).map((v) => `${v.id || 'card'}:${(v.querySelector('.omTitle, h2, h3')?.textContent ?? '').trim().slice(0, 30)}`),
+    cards: () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(shown).map((v) => `${v.id || 'card'}:${(v.querySelector('.omTitle, h2, h3')?.textContent ?? '').trim().slice(0, 30)}`),
     /** What is under a point, for "the instant it changes". */
     sig(x, y) {
       const e = document.elementFromPoint(x, y);
@@ -80,7 +80,7 @@ function inPage() {
       const g = window.__game;
       const clean = (x) => JSON.parse(JSON.stringify(x ?? null), (k, v) => (typeof v === 'number' && v > 1.5e12 ? 'T' : v));
       const r = g.run;
-      const rune = (x) => `${x.kind}${x.level ?? ''}`;
+      const rune = (x) => `${x.kind}${x.lv ?? ''}`;
       const saved = (() => { try { return clean(JSON.parse(localStorage.getItem('legends.meta') ?? 'null')); } catch { return 'unreadable'; } })();
       return {
         meta: clean(g.meta),
@@ -95,7 +95,7 @@ function inPage() {
     },
     /** Close the top card by its own way out; true if a card was up. */
     shut(keep = '') {
-      const veils = [...document.querySelectorAll('.omVeil')].filter((v) => shown(v) && !(keep && v.matches(keep)));
+      const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => shown(v) && !(keep && v.matches(keep)));
       const top = veils[veils.length - 1];
       if (!top) return false;
       const b = [...top.querySelectorAll('button')].find((x) => /^(close|continue|later|ok|done|got it|‹ back|not now|skip)$/i.test((x.textContent ?? '').trim()));
@@ -189,9 +189,9 @@ add({ name: 'send-again', what: 'Rookery: Send 1 raven on the returned ravens\' 
 /** The Castle map: a plot's place on the screen (the walkers stepped aside, as tools/keep-map does, so the tap lands on the plot). */
 const plot = (id) => (t) => t.ev((id) => { const m = window.__game.home.castle.map; for (const w of m.walkers ?? []) w.alpha = 0; const c = document.querySelector('.kmCanvas').getBoundingClientRect(); const [x, y] = m.plotOnScreen(id); return { x: Math.round(c.left + x), y: Math.round(c.top + y), w: `plot ${id}` }; }, id);
 const castle = tab('castle');
-const toBuild = async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.click('#castleBuild [data-site="watchtower"]'); await t.need('#castleCard .omPrimary'); await t.wait(500); };
+const toBuild = async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.click('#castleBuild [data-site="hall"]'); await t.need('#castleCard .omPrimary'); await t.wait(500); };
 add({ name: 'plot', what: 'Castle: an open plot\'s "+" (its list)', save: rich, quiet: true, to: castle, at: plot('NE2'), other: plot('NW2') });
-add({ name: 'build-pick', what: 'Castle: a building in a plot\'s list (its card)', save: rich, quiet: true, to: async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.need('#castleBuild [data-site="watchtower"]'); await t.wait(700); }, at: (t) => t.pt('#castleBuild [data-site="watchtower"]'), other: (t) => t.pt('#castleBuild [data-site="hall"]') });
+add({ name: 'build-pick', what: 'Castle: a building in a plot\'s list (its card)', save: rich, quiet: true, to: async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.need('#castleBuild [data-site="hall"]'); await t.wait(700); }, at: (t) => t.pt('#castleBuild [data-site="hall"]'), other: (t) => t.pt('#castleBuild [data-site]:not([data-site="hall"])') });
 add({ name: 'build', what: 'Castle: Build on a plot', save: rich, to: toBuild, at: (t) => t.pt('#castleCard .omPrimary'), other: CLOSE });
 add({ name: 'upgrade', what: 'Castle: Upgrade a building', save: rich, to: async (t) => { await castle(t); await t.fingers.tap(await plot('NE1')(t)); await t.need('#castleCard .omPrimary', 'upgrade'); await t.wait(500); }, at: (t) => t.pt('#castleCard .omPrimary', 'upgrade'), other: CLOSE });
 
@@ -223,6 +223,50 @@ add({ name: 'spell-rank', what: 'Spells: Rank up on the king\'s tree', save: ric
 const deployRun = (hires, o) => async (t) => { await beginRun(o)(t); await hire(hires)(t); };
 add({ name: 'hire', what: 'Deploy: Hire', save: rich, to: beginRun({ gold: 600 }), at: (t) => t.pt('#summon'), other: (t) => t.pt('#auto'), twice: 'Hire pressed twice hires twice: the price and the gold are on the button' });
 add({ name: 'merge-all', what: 'Deploy: Auto merge', save: rich, to: deployRun(9, { gold: 2000 }), at: (t) => t.pt('#mergeAll'), other: (t) => t.pt('#summon') });
+add({ name: 'merge-tap', what: 'Deploy: a merge by tap (the rising star on a bench card)', save: rich, to: deployRun(9, { gold: 2000 }), at: (t) => t.pt('#bench .mergeBadge'), other: (t) => t.pt('#bench .mergeBadge', '', 2), twice: 'another pair was ready and its badge under the finger' });
+/** A bench card picked (a tap on it), so its Recycle shows: `two` a hero of two stars, which asks "Sure?" first. */
+const pickCard = (two) => async (t) => {
+  await deployRun(9, { gold: 2000 })(t);
+  if (two) { await t.click('#mergeAll'); await t.wait(1800); }
+  const at = await t.ev((two) => { const g = window.__game; const h = g.run.roster.find((h) => (two ? h.grade === 2 : h.grade === 1)); const c = h && document.querySelector(`#bench .card[data-id="${h.id}"]`); if (!c) return null; c.scrollIntoView({ inline: 'center', block: 'nearest' }); const r = c.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height * 0.4) }; }, two);
+  if (!at) throw new Error('no such hero on the bench');
+  await t.fingers.tap(at);
+  await t.need('#bench .card.chosen .recycle');
+  await t.wait(500);
+};
+/** The road's pick of three Boons up, over the deploy after a stretch's mid-boss, one of its cards read (`took`). */
+const boonPick = (took) => async (t) => {
+  await t.ev(() => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 4242, mode: { kind: 'road', leg: 1, from: 0 }, stage: 6, gold: 600, relics: [], boons: ['cinderCollar', 'stormRing', 'mossBell'] });
+    g.home.go(() => g.startRun(r));
+  });
+  await t.wait(1200);
+  await t.ev(() => { if (!document.querySelector('#roadBoons')) window.__game.offerBoonsWhenClear(); });
+  await t.need('#roadBoons .rbCard', '', 15000);
+  await t.wait(1600);
+  if (took) { await t.fingers.tap(await t.need('#roadBoons .rbCard', '', 3000)); await t.wait(700); }
+};
+const roadRest = async (t) => { await t.wait(2600); await t.shut(6); };
+add({ name: 'boon-card', what: 'The road: a Boon tapped to read it', save: rich, quiet: true, to: boonPick(false), at: (t) => t.pt('#roadBoons .rbCard'), other: (t) => t.pt('#roadBoons .rbCard', '', 1), rest: async (t) => { await t.wait(1500); } });
+add({ name: 'boon-take', what: 'The road: Take, on the Boon read', save: rich, to: boonPick(true), at: (t) => t.pt('#roadBoons .omPrimary'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
+add({ name: 'boon-skip', what: 'The road: Skip, with a Boon read', save: rich, to: boonPick(true), at: (t) => t.pt('#roadBoons .omBack'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
+/** Runes to merge in the bag: four of one kind and two of another, all of level one. */
+const runesRun = async (t) => {
+  await t.ev(() => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 1, gold: 600, runes: { bag: [1, 2, 3, 4, 5, 6].map((id) => ({ id, kind: id < 5 ? 'gale' : 'arcana', lv: 1 })), worn: {}, next: 7 } });
+    g.home.go(() => g.startRun(r));
+  });
+  await t.wait(1200);
+  await t.shut(6);
+};
+add({ name: 'rune-merge-all', what: 'Deploy: Auto merge with twin runes over the bar', save: rich, to: runesRun, at: (t) => t.pt('#mergeAll'), other: (t) => t.pt('#summon'), bothOk: 'two buttons, two fingers: a merge and a hire' });
+
+add({ name: 'recycle', what: 'Deploy: Recycle (a one-star hero)', save: rich, to: pickCard(false), at: (t) => t.pt('#bench .card.chosen .recycle'), other: (t) => t.pt('#summon') });
+add({ name: 'recycle-sure', what: 'Deploy: Recycle (a two-star hero, which asks "Sure?")', save: rich, quiet: true, to: pickCard(true), at: (t) => t.pt('#bench .card.chosen .recycle'), other: (t) => t.pt('#summon') });
 add({ name: 'auto-place', what: 'Deploy: Auto (place)', save: rich, quiet: true, to: deployRun(4, { gold: 600 }), at: (t) => t.pt('#auto'), other: (t) => t.pt('#fight') });
 /** A fight begun: the clock's pace against the wall's is noted (a fight started twice runs double). */
 const pace = async (t, notes) => {
@@ -236,11 +280,14 @@ add({ name: 'fight', what: 'Deploy: Fight!', save: rich, to: async (t) => { awai
 /** A wave won on the stepped clock (its foes at a touch of death as it begins), its card up with Next. */
 const wonWave = (o) => async (t) => {
   await deployRun(4, { gold: 600, ...o })(t);
-  await t.ev(() => { const g = window.__game; window.__tw.arm(); g.placed.clear(); g.newBattle(); g.autoArrange(true); window.__tw.step(400); if (g.intro) window.__tw.step(12500); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); for (const u of g.b.units) if (u.side === 'foe') u.hp = 1; });
-  if (!(await t.ev(() => window.__tw.until('settled')))) throw new Error('the wave did not end');
-  for (let i = 0; i < 40 && !(await t.pt('#next')); i++) { await t.ev(() => { window.__tw.step(500); const g = window.__game; if (g.jr) g.jr.finish(); }); await t.wait(120); }
-  await t.need('#next');
-  await t.wait(400);
+  await t.ev((o) => { const g = window.__game; window.__tw.arm(); g.placed.clear(); g.newBattle(); g.autoArrange(true); window.__tw.step(400); if (g.intro) window.__tw.step(12500); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); if (o.lose) { if (g.b.lives) g.b.lives.left = 0; for (const u of g.b.units) { if (u.side === 'hero') { u.hp = 1; u.power = 1e-6; } else u.power = 1e5; } } else for (const u of g.b.units) if (u.side === 'foe') u.hp = 1; }, o);
+  let ended = false;
+  for (let i = 0; i < 60 && !ended; i++) ended = await t.ev((lose) => { const g = window.__game; if (!lose) for (const u of g.b.units) if (u.side === 'foe' && u.hp > 1) u.hp = 1; return window.__tw.until('settled', 3000); }, !!o.lose);
+  if (!ended) throw new Error('the wave did not end');
+  // (the card as it first shows: the short card over the march, a tap on which goes on, or a full card with Next)
+  for (let i = 0; i < 200; i++) { if (await t.ev(() => { const r = document.getElementById('result'); if (r && window.__tw.shown(r)) return true; window.__tw.step(100); return false; })) break; }
+  await t.ev((lose) => { if (!lose) return; }, o.lose);
+  await t.wait(350);
 };
 /** After a wave's card: stepped on to the next deploy (or the camp), cards closed. */
 const toDeploy = async (t) => {
@@ -253,9 +300,12 @@ const toDeploy = async (t) => {
   }
   await t.wait(300);
 };
-add({ name: 'next', what: 'A wave\'s card: Next', save: rich, to: wonWave({ stage: 2 }), at: (t) => t.pt('#next'), rest: toDeploy });
-add({ name: 'next-late', what: 'A wave\'s card: Next (wave 7, gold in hand: what lies under the finger on the next deploy)', save: rich, to: wonWave({ stage: 7, gold: 900 }), at: (t) => t.pt('#next'), rest: toDeploy });
-add({ name: 'march', what: 'War Council: March to battle', save: rich, quiet: true, to: async (t) => { await t.ev(() => window.__game.home.go(window.__game.home.hooks.onParty)); await t.need('#party button', 'march'); await t.wait(900); }, at: (t) => t.pt('#party button', 'march'), rest: async (t) => { await t.wait(2500); await t.shut(6); }, extra: (t) => t.ev(() => ({ begun: window.__game.meta.runsBegun ?? 0, phase: window.__game.b.phase })) });
+const card = (t) => t.ev(() => { const n = window.__tw.pt('#next'); if (n) return n; const r = document.getElementById('result'); if (!r || !window.__tw.shown(r)) return null; const b = (r.querySelector('#banner') ?? r).getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), w: 'the wave\'s card' }; });
+add({ name: 'wave-card', what: 'A wave\'s card between two waves: tapped to go on', save: rich, to: wonWave({ stage: 2 }), at: card, rest: toDeploy });
+add({ name: 'wave-card-7', what: 'A wave\'s card between two waves (wave 7, gold in hand: what lies under the finger on the next deploy)', save: rich, to: wonWave({ stage: 7, gold: 900 }), at: card, rest: toDeploy });
+add({ name: 'next-won', what: 'An army\'s last wave won: Next', save: rich, to: wonWave({ stage: 15 }), at: card, rest: toDeploy });
+add({ name: 'next-lost', what: 'A run lost: Next (to its recap)', save: rich, to: wonWave({ stage: 3, lose: true }), at: card, rest: async (t) => { await toDeploy(t); for (let i = 0; i < 6; i++) { await t.ev(() => { window.__tw.step(300); document.querySelector('#recap .rcFoot button')?.click(); }); await t.wait(300); } await t.shut(8); } });
+add({ name: 'march', what: 'War Council: March to battle', save: rich, to: async (t) => { await t.ev(() => window.__game.home.go(() => window.__game.home.hooks.onArmy('orcs', 0))); await t.need('#ptGo'); await t.wait(1200); }, at: (t) => t.pt('#ptGo'), rest: async (t) => { await t.wait(3000); await t.shut(6); }, extra: (t) => t.ev(() => ({ begun: window.__game.meta.runsBegun ?? 0, phase: window.__game.b.phase, seedSame: true })) });
 
 NOT_COVERED.push(['merge-drag', 'a merge by dragging one hero onto its twin, and a rune dragged onto its twin: a drag is one finger held, not a button; tools/fix-fingers/player.mjs drags']);
 
@@ -280,7 +330,8 @@ async function rest(t, sc) {
     const l = await t.look();
     const s = await t.state();
     const now = JSON.stringify([s.meta, s.run, s.where, l.cine]);
-    same = now === last && !l.cine.length ? same + 1 : 0;
+    const busy = l.cine.length > 0 || (await t.ev(() => [...document.querySelectorAll('.chestShow, .rvCard, .unlock, #gacha, #kingMoment, #recap')].some((e) => window.__tw.shown(e))));
+    same = now === last && !busy ? same + 1 : 0;
     last = now;
   }
 }

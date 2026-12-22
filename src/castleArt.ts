@@ -7,7 +7,7 @@ import manifest from './art/castle-remake/manifest.json';
 import type { SiteId } from './sim/castle';
 
 /** Every picture the remake asks for (docs/notes/castle-remake-art-prompts.md), by its file name. */
-export const CASTLE_ART_NAMES = ['courtyard', 'throne-hall', 'treasury', 'armoury', 'barracks', 'mageTower', 'stable', 'library', 'chapel', 'smithy', 'watchtower', 'hall', 'site'] as const;
+export const CASTLE_ART_NAMES = ['courtyard', 'throne-hall', 'treasury', 'armoury', 'barracks', 'mageTower', 'stable', 'library', 'chapel', 'smithy', 'hall', 'site'] as const;
 export type CastleArtName = (typeof CASTLE_ART_NAMES)[number];
 
 const painted = new Set<string>((manifest as { painted: string[] }).painted);
@@ -43,7 +43,6 @@ export interface Plot {
  *  Drill Yard stood there; it went with the Assault, RELEASE-TRIM) and its left too (the Smithy's, gone with the gear, KEPT-RELICS 5).
  *  Read top to bottom, so the nearer (lower) buildings are drawn over the farther. */
 export const PLOTS: readonly Plot[] = [
-  { id: 'watchtower', x: 0.15, y: 0.2, w: 0.22 },
   { id: 'mageTower', x: 0.85, y: 0.2, w: 0.22 },
   { id: 'chapel', x: 0.18, y: 0.37, w: 0.24 },
   { id: 'treasury', x: 0.5, y: 0.37, w: 0.24 },

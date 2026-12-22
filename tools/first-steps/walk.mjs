@@ -109,7 +109,7 @@ for (const [w, h] of SIZES) {
         const cont = document.querySelector('#home .hmCont');
         const tabs = [...document.querySelectorAll('#hmTabs .hmTab')];
         const battle = tabs.find((b) => b.textContent.trim().startsWith('Battle'));
-        return { kind: 'home', done: fs.done ?? [], ran: !!fs.ran, cont: cont && vis(cont) ? mid(cont) : null, veil: [...document.querySelectorAll('.omVeil')].map((e) => e.id), sub: !document.getElementById('hmSub').hidden || !document.getElementById('hmSheet').hidden, onBattle: !!battle?.classList.contains('on'), battle: battle ? mid(battle) : null };
+        return { kind: 'home', done: fs.done ?? [], ran: !!fs.ran, cont: cont && vis(cont) ? mid(cont) : null, veil: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((e) => e.id), sub: !document.getElementById('hmSub').hidden || !document.getElementById('hmSheet').hidden, onBattle: !!battle?.classList.contains('on'), battle: battle ? mid(battle) : null };
       }
       const om = [...document.querySelectorAll('.omVeil .omPrimary, .omVeil .omBack')].filter(vis);
       if (om.length) return { kind: 'tap', at: mid(om[0]), what: 'card' };
@@ -144,13 +144,13 @@ for (const [w, h] of SIZES) {
         if (cx < rx + rw && rx < cx + cw && cy < ry + rh && ry < cy + ch) fails.push(`${w}: "${s.title}": the card covers the lit thing`);
         if (cx < 0 || cy < 0 || cx + cw > w + 0.5 || cy + ch > h + 0.5) fails.push(`${w}: "${s.title}": the card runs off the screen`);
         // (a tap elsewhere is swallowed: on the far corner of the card's other side, away from the ring and the board, nothing changes)
-        const before = await page.evaluate(() => [document.body.dataset.phase, document.getElementById('home').hidden, document.querySelectorAll('.omVeil').length].join());
+        const before = await page.evaluate(() => [document.body.dataset.phase, document.getElementById('home').hidden, document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length].join());
         const off = [cx + cw / 2 > w / 2 ? 6 : w - 6, cy > h / 2 ? 6 : h - 6];
         const inRing = off[0] >= rx && off[0] <= rx + rw && off[1] >= ry && off[1] <= ry + rh;
         if (!s.to && !inRing && !s.next) {
           await tap(...off);
           await wait(page, 300);
-          const after = await page.evaluate(() => [document.body.dataset.phase, document.getElementById('home').hidden, document.querySelectorAll('.omVeil').length].join());
+          const after = await page.evaluate(() => [document.body.dataset.phase, document.getElementById('home').hidden, document.querySelectorAll('.omVeil:not(#resultCard, #recap)').length].join());
           if (after !== before) fails.push(`${w}: "${s.title}": a tap off the mark went through (${before} → ${after})`);
         }
         console.log(`${w} ${n} ${s.title}: ${s.line}${s.paused ? ' (the fight held)' : ''}`);

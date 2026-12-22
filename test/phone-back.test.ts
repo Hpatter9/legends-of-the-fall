@@ -102,6 +102,9 @@ test('every ornate menu is one Back closes, whatever builds it', () => {
   // (the standard menu is one entry: its veil, its footer's way out, and its own close when it has none)
   const om = BACK_LAYERS.find((l) => l.sel === '.omVeil');
   assert.ok(om && om.kind === 'overlay' && om.act?.includes('.omFoot .omBack'));
+  // (FIX-UI: a fight's full card names its own ways on, and must be read before the rule for every menu)
+  const full = BACK_LAYERS.findIndex((l) => l.sel === '#resultCard');
+  assert.ok(full >= 0 && full < BACK_LAYERS.indexOf(om) && BACK_LAYERS[full].act?.includes('#next'));
   const src = readFileSync('src/ornateMenu.ts', 'utf8');
   assert.match(src, /root\.addEventListener\('omclose', close\)/, 'the veil closes on its omclose event, which Back sends when it has no way out');
 });
@@ -122,14 +125,25 @@ test('Back collects an opened chest: its Collect button is named, since its word
 // (every overlay that names no control must have a button whose words are a way out; the ones built before the standard are checked
 //  here by their source, so a new button label cannot quietly leave Back with nothing to press)
 test('the overlays Back closes by their words have such words', () => {
+  // (FIX-UI: the run's recap is a standard menu with no way out but its Continue, which Back reads by its word and Escape follows)
+  const recap = readFileSync('src/recapView.ts', 'utf8');
+  assert.match(recap, /menuFoot\(menu, \{ primary: \{ label: 'Continue', onClick: goOn \} \}\)/);
+  assert.match(recap, /onClose: goOn/);
+  assert.equal(wayOut(['Continue']), 0);
   const words: Record<string, RegExp> = {
-    'recapView.ts': /el\('button', 'primary', 'Continue'\)/,
     'revealCard.ts': /'Continue'\)/,
-    'events.ts': /'Close'\)|'Continue'\)/,
   };
   for (const [file, re] of Object.entries(words)) {
     const layer = BACK_LAYERS.find((l) => l.file === file);
     assert.ok(layer && !layer.act?.length, `${file} is closed by its words`);
     assert.match(readFileSync(`src/${file}`, 'utf8'), re, `${file} has a button Back can read as a way out`);
   }
+  // (FIX-UI: the road's event cards are standard ornate menus now, so the menu's own layer holds them: answered, the card's one button is
+  // "Continue", a way out by its word; still waiting for its answer, a card that Back shuts comes straight back)
+  const events = readFileSync('src/events.ts', 'utf8');
+  assert.ok(BACK_LAYERS.some((l) => l.sel === '.omVeil' && l.kind === 'overlay'));
+  assert.match(events, /id: 'events'/);
+  assert.match(events, /label: 'Continue'/);
+  assert.ok(wayOut(['Continue']) === 0);
+  assert.match(events, /if \(this\.run\.event\) return this\.drawEvent\(\);/);
 });

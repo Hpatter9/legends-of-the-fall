@@ -19,6 +19,7 @@ import {
   artUrl, bandWords, clampRoadCam, focusStage, homeRoadCam, LAND_INK, legBand, ROAD_MAP, roadLine, roadTap, roadZoom, shownLegs, stageAt, stageKind,
   stoneGlow, stoneState, worldH, type RoadArt, type RoadCam, type RoadHit,
 } from './roadMapRules';
+import { mapTick } from './render/sound';
 
 /** The paintings landed (the build's list). */
 const HAVE: readonly string[] = typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : [];
@@ -127,9 +128,10 @@ export class RoadMapView {
   }
 
   fit(): void {
-    const r = this.root.getBoundingClientRect();
-    const vw = Math.round(r.width);
-    const vh = Math.round(r.height);
+    // (FIX-UI: its laid-out size, not its box on the screen: measured while its sheet was still growing into place, the map came out a
+    // little small and left a bare strip at its right and its foot)
+    const vw = this.root.clientWidth;
+    const vh = this.root.clientHeight;
     if (!vw || !vh) return;
     const res = mapRes(window.devicePixelRatio || 1, saverOn());
     if (vw !== this.vw || vh !== this.vh || res !== this.res) {
@@ -216,6 +218,7 @@ export class RoadMapView {
   /** A tap at a view point: the mark under it, if any (the tools call it too). */
   tap(x: number, y: number): RoadHit | null {
     const hit = roadTap(this.toWorld(x, y), this.cam!.s, this.legs);
+    if (hit) mapTick();
     if (hit?.kind === 'waystone' && stoneState(hit.n, this.paid) === 'lit') this.picked = hit.n;
     this.hooks.pick(hit);
     this.draw();

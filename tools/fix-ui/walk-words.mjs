@@ -164,13 +164,13 @@ for (const [name, kinds] of [['unitInfoA', LONG_HEROES.slice(0, 4)], ['unitInfoB
         await ev(page, (kind) => { const g = window.__game; g.openInfo(g.b.units.find((u) => u.def === kind)); }, kind);
         await wait(page, 800);
         await snap(page, `info-${kind}`);
-        say(`info-${kind}`, await cutOf(page, '.uiSheet'));
+        say(`info-${kind}`, await cutOf(page, '#unitInfo'));
         // (each tab or fold of the card, and its foot when it scrolls)
-        const sc = await ev(page, () => { const c = document.querySelector('.uiSheet .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight} ${sc.className}`; });
+        const sc = await ev(page, () => { const c = document.querySelector('#unitInfo .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight} ${sc.className}`; });
         if (sc) { console.log('   ', kind, sc); if (sc !== 'no card') await snap(page, `info-${kind}-foot`); }
         // (the long line itself brought to the middle of the card)
         const long = { bellWarden: 'Sanctuary Vault', paladin: 'Holy Nova', werewolf: 'Full Moon', druid: 'Wild Shape', warlock: 'Circle of Death', tyrant: 'Bane', wolfBard: 'Catchy Tune' }[kind];
-        const found = await ev(page, (long) => { const c = document.querySelector('.uiSheet .uiCard'); const e = [...c.querySelectorAll('*')].filter((x) => !x.children.length && x.textContent.trim() === long).pop(); e?.scrollIntoView({ block: 'start' }); return !!e; }, long);
+        const found = await ev(page, (long) => { const c = document.querySelector('#unitInfo .uiCard'); const e = [...c.querySelectorAll('*')].filter((x) => !x.children.length && x.textContent.trim() === long).pop(); e?.scrollIntoView({ block: 'start' }); return !!e; }, long);
         if (found) await snap(page, `info-${kind}-long`);
         await ev(page, () => window.__game.info.close());
         await wait(page, 350);
@@ -340,7 +340,7 @@ const kingCards = async (page, tag, school) => {
         await snap(page, `king-${tag}-${id}-picked`);
         say(`king-${tag}-${id}-picked`, await cutOf(page, '#kgNodeCard'));
       }
-      await ev(page, () => { const v = [...document.querySelectorAll('.omVeil')].pop(); (v?.querySelector('.omBack') ?? document.querySelector('#kgNodeCard .omBack, #kgNodeCard .kgClose'))?.click(); });
+      await ev(page, () => { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); (v?.querySelector('.omBack') ?? document.querySelector('#kgNodeCard .omBack, #kgNodeCard .kgClose'))?.click(); });
       await wait(page, 350);
     });
   }
@@ -383,6 +383,19 @@ const boardScene = (n, state) => async (page) => {
 for (let n = 0; n < 4; n++) {
   scene(`quests${n}`, 'late', () => ({ extra: board(SETS()[n], 'going') }), boardScene(n, 'going'));
   scene(`questsDone${n}`, 'late', () => ({ extra: board(SETS()[n], 'done') }), boardScene(n, 'done'));
+}
+// (papers that would read the same, up together: each shows its chain's name in small letters, and "Wanted" stands small over the name)
+const TWINS = [['mythic-vael-trace', 'mythic-astrax-trace', 'mythic-ilyra-rite', 'mythic-orrun-rite', 'wantedAlphaAlive', 'wantedDevilLeader'], ['taleStarMargins', 'kqWitch1', 'mythic-orrun-trial', 'mythic-nyxara-trial', 'wantedBoneCaptain1', 'borderSurvey1']];
+for (const [n, ids] of TWINS.entries()) for (const state of ['going', 'unread']) {
+  scene(`questsTwins${n}-${state}`, 'late', () => ({ extra: board(ids, state) }), async (page) => {
+    await ev(page, () => window.__game.home.show('battle'));
+    await wait(page, 400);
+    await ev(page, () => window.__game.home.openQuests('board'));
+    await wait(page, 1500);
+    await shotBoth(page, `quest-twins${n}-${state}`, '#questBoard .omBody');
+    console.log('   TWINS', JSON.stringify(await ev(page, () => [...document.querySelectorAll('.qbPaper')].map((p) => [p.className, p.querySelector('.qbChain, .qbWanted')?.textContent, p.querySelector('.qbTitle')?.textContent, [...p.querySelectorAll('.qbChain, .qbTitle')].map((e) => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight])]))));
+    say(`quest-twins${n}-${state}`, await cutOf(page, '#questBoard'));
+  });
 }
 scene('questsUnread0', 'late', () => ({ extra: board(SETS()[0], 'unread') }), boardScene(0, 'unread'));
 
@@ -430,6 +443,39 @@ scene('questScan', 'late', () => ({ extra: board(SETS()[0], 'going') }), async (
   const by = {};
   for (const r of rows) { const k = r[1]; by[k] ??= { n: 0, small: 0, min: 1 }; by[k].n++; if (Number(r[2]) < 0.8) by[k].small++; by[k].min = Math.min(by[k].min, Number(r[2]) || 1); }
   console.log('   by kind', JSON.stringify(by));
+});
+
+// ---- every quest's title, on its paper on the board (under way and sealed) and on the paper read: its painted words against the paper's
+// room (the face's box on the board, the words' box read), sideways and downwards
+scene('titleScan', 'late', () => ({ extra: board(SETS()[0], 'going') }), async (page) => {
+  const ids = D.quests().map((q) => q[0]);
+  const bad = await ev(page, async ([ids, today]) => {
+    const g = window.__game, out = [], cut = { going: 0, sealed: 0 };
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const shut = async () => { document.querySelectorAll('#questBoard').forEach((v) => v.dispatchEvent(new Event('omclose'))); await frame(); document.querySelectorAll('#questBoard').forEach((v) => v.remove()); };
+    // (laid out unturned: a paper's tilt would widen the boxes)
+    const st = document.createElement('style'); st.textContent = '.qbPaper, .qbFace, .qbSheet { transform: none !important; animation: none !important; }'; document.head.append(st);
+    const over = (t, room) => { const r = document.createRange(); r.selectNodeContents(t); const b = room.getBoundingClientRect(); let x = 0; for (const c of r.getClientRects()) x = Math.max(x, b.left - c.left, c.right - b.right); const tb = t.getBoundingClientRect(); return [Math.round(x * 10) / 10, Math.round((tb.bottom - b.bottom) * 10) / 10]; };
+    for (const unread of [false, true]) for (let i = 0; i < ids.length; i += 6) {
+      const six = ids.slice(i, i + 6);
+      g.meta.quests = { active: six.map((id) => ({ id, progress: 0, took: today, v: 1, ...(unread ? { unread: true } : {}) })), offers: [], board: [...six, null, null, null, null, null].slice(0, 6), done: [], day: today, stocked: today };
+      g.home.openQuests('board'); await frame();
+      for (const t of document.querySelectorAll('.qbCork .qbPaper .qbTitle')) { const [x, y] = over(t, t.closest('.qbFace')); const paper = t.closest('.qbPaper').className.match(/k-(\w+)/)?.[1]; if (t.scrollHeight > t.clientHeight + 2) { cut[unread ? 'sealed' : 'going']++; (cut.names ??= []).push(`${unread ? 'sealed' : 'going'} | ${paper} | ${t.textContent} | ${Math.round(t.scrollHeight / parseFloat(getComputedStyle(t).lineHeight))} lines`); } if (x > 0.5 || y > 1) out.push([unread ? 'sealed' : 'going', paper, t.textContent, x, y, getComputedStyle(t).fontSize]); }
+      await shut();
+    }
+    let read = 0;
+    for (const id of ids) {
+      g.meta.quests = { active: [{ id, progress: 0, took: today, v: 1 }], offers: [], board: [id, null, null, null, null, null], done: [], day: today, stocked: today };
+      g.home.openQuests('board', id); await frame();
+      const t = document.querySelector('.qbSheet .qbTitle'); if (t) { read++; const [x] = over(t, t.closest('.qbWords')); if (x > 0.5) out.push(['read', document.querySelector('.qbSheet').className.match(/k-(\w+)/)?.[1], t.textContent, x, 0, getComputedStyle(t).fontSize]); }
+      await shut();
+    }
+    st.remove();
+    return { out, read, cut };
+  }, [ids, TODAY]);
+  console.log(`   ${ids.length} titles on the board, sealed and under way; ${bad.read} read; ${bad.out.length} run past their paper; shortened with an ellipsis on the board: ${bad.cut.going} under way, ${bad.cut.sealed} sealed`);
+  for (const r of bad.out) console.log('   ' + r.join(' | '));
+  for (const r of bad.cut.names ?? []) console.log('   ... ' + r);
 });
 
 // ---- QUEST-WAIT: the board's empty places counting down, one, three and all six at once

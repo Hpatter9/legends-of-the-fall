@@ -267,7 +267,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Radiant Wave', icon: 'emerald', text: 'Healing Mist heals {pow} more.', tal: { pow: 0.5 } },
     ],
     [
-      { name: 'Second Chance', icon: 'feather', text: 'Once a fight, when he would fall he rises at 30% health.', abilities: [ab('tl_wanderer_chance', 'Second Chance', 'death', 'revive', { v: 0.3 })] },
+      { name: 'Second Chance', icon: 'feather', text: 'Once a fight, when she would fall she rises at 30% health.', abilities: [ab('tl_wanderer_chance', 'Second Chance', 'death', 'revive', { v: 0.3 })] },
       { name: "Shepherd's Flame", icon: 'vial', text: 'Every 8s the weakest ally is healed 18% of its health.', abilities: [ab('tl_wanderer_flame', "Shepherd's Flame", 'tick', 'healAlly', { n: 8, v: 0.18, show: true })] },
     ],
   ),
@@ -432,11 +432,11 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     [['Dark Focus', 'tome', { atk: 0.03 }], ['Shadow Weave', 'silk', { hp: 0.03 }], ['Whispers', 'scroll', { charge: 0.06 }], ['Bone Charm', 'bone', { def: 1 }]],
     [
       { name: 'Lingering Curse', icon: 'orb', text: 'Eldritch Blast\'s hex burns for 7s.', tal: { dur: 0.4 } },
-      { name: 'Soul Feast', icon: 'shard', text: 'Casting her skill 2 or her ultimate heals her 15% of her health.', tal: { castHeal: 0.15 } },
+      { name: 'Soul Feast', icon: 'shard', text: 'Casting his skill 2 or his ultimate heals him 15% of his health.', tal: { castHeal: 0.15 } },
     ],
     [
-      { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage her blows deal.', tal: { leech: 0.1 } },
-      { name: 'Dread Harvest', icon: 'scythe', text: 'The slain burst for her full attack on the foes beside them.', abilities: [ab('tl_warlock_harvest', 'Dread Harvest', 'kill', 'burst', { v: 1 })] },
+      { name: 'Blood Pact', icon: 'ruby', text: 'Heals for a further 10% of the damage his blows deal.', tal: { leech: 0.1 } },
+      { name: 'Dread Harvest', icon: 'scythe', text: 'The slain burst for his full attack on the foes beside them.', abilities: [ab('tl_warlock_harvest', 'Dread Harvest', 'kill', 'burst', { v: 1 })] },
     ],
   ),
   illusionist: tree(
@@ -1151,3 +1151,15 @@ export function readTalents(raw: unknown, m: Meta): Record<string, KindTalents> 
 export const FULL_TREE_POINTS = 4 * TIER_COST[1] + TIER_COST[2] + TIER_COST[3];
 /** The points the four deep rows take: one node of each. */
 export const DEEP_TREE_POINTS = TIER_COST[4] + TIER_COST[5] + TIER_COST[6] + TIER_COST[7];
+
+/** FIX-LATE-GAME: whether a kind's tree is full: every row has its talent, so no point has anything left to buy. */
+export const treeFull = (m: Meta, kind: string): boolean => pointsSpent(m, kind) >= FULL_TREE_POINTS + DEEP_TREE_POINTS;
+/** FIX-LATE-GAME: the points a kind can still spend: its free points, or none once its tree is full (a hero at the top level earns a few
+ *  more points than the tree takes, and they are not "to spend"). */
+export const pointsToSpend = (m: Meta, kind: string): number => (treeFull(m, kind) ? 0 : pointsFree(m, kind));
+/** The talents panel's line: the points to spend, the talents learned and the points used; a full tree says so in place of spare points. */
+export function talentSummary(m: Meta, kind: string): string {
+  const free = pointsToSpend(m, kind);
+  const head = treeFull(m, kind) ? 'Every row taken' : `${free} point${free === 1 ? '' : 's'} to spend`;
+  return `${head} · ${picksOf(m, kind).filter((id) => nodeOf(kind, id)).length} learned · ${pointsSpent(m, kind)} of ${FULL_TREE_POINTS + DEEP_TREE_POINTS} points used`;
+}

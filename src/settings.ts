@@ -24,6 +24,7 @@ import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render
 import { closePicker, openPicker } from './settingsPicker';
 import { appUpdate, STORE } from './appUpdate';
 import { openCredits } from './credits';
+import { fetchingRow } from './updateProgress';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { NEMESIS } from './sim/nemesis';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
@@ -36,6 +37,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
+import { answersSure, tapAt } from './sureRules';
 
 const KEY = 'legends.settings';
 
@@ -483,7 +485,8 @@ function updatesRows(): HTMLElement[] {
     p.append(b, document.createTextNode(e.summary));
     earlier.append(p);
   }
-  return [...rows, earlier];
+  // (UPDATE-PROGRESS: a new version on its way says how far it has come, here alone)
+  return [fetchingRow(), ...rows, earlier];
 }
 
 /** About: the game's name, its version and where the art and sound come from. */
@@ -635,7 +638,6 @@ function rulerRow(value: RulerId): HTMLElement {
   b.append(picture, label);
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Choose your ruler',
         hint: 'Choose who rules your keep. Each leads a school of the king\u2019s spells.',
@@ -714,6 +716,7 @@ function volumeRow(title: string, key: 'music' | 'effects', value: number, offHi
   slider.max = '100';
   slider.step = String(SLIDER_STEP);
   slider.value = String(value);
+  slider.dataset.volume = key;
   slider.setAttribute('aria-label', `${title} volume`);
   const readout = r.querySelector('em')!;
   // (the volume follows the slider as it moves, so it can be set by ear; the settings are not ducked under the music)
@@ -862,7 +865,6 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   b.textContent = 'Change ▾';
   b.addEventListener('click', () =>
     openPicker(
-      $('settings'),
       {
         title: 'Duchess’s costume',
         hint: 'An unlocked hat or accessory for Duchess.',
@@ -967,16 +969,19 @@ function startOverRow(): HTMLElement {
   b.className = 'danger';
   b.textContent = 'Start over';
   let armed = 0;
+  let askedAt = 0;
   b.addEventListener('click', () => {
     if (Date.now() - armed > 4000) {
       armed = Date.now();
+      askedAt = performance.now();
       b.textContent = 'Sure? Tap again';
       setTimeout(() => {
         if (Date.now() - armed >= 4000) b.textContent = 'Start over';
       }, 4100);
       return;
     }
-    startOver();
+    // (FIX-FINGERS: a finger's bounce is no answer: it wiped the keep before the question could be read)
+    if (answersSure(askedAt, tapAt())) startOver();
   });
   r.append(b);
   return r;

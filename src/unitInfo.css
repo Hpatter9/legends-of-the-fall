@@ -1,13 +1,13 @@
 
-/* ---- the unit's info card (UNIT-INFO, `unitInfo.ts`): a press-and-hold on a unit between waves. It is the fight's skill sheet (.fhSheet,
-   .fsCard) with its own rows: badges, a health bar, the stats in two columns, traits, equipment, each skill, a boss's second form, tips. ---- */
-.uiSheet { z-index: 60; }
-.uiCard { --el: var(--gold, #f5c542); max-height: calc(100% - 110px); }
-.uiSheet { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+/* ---- the unit's info card (UNIT-INFO, `unitInfo.ts`): a press-and-hold on a unit between waves. A standard ornate menu laid like
+   the fight's skill sheet (`fightHud.css`), with its own rows: badges, a health bar, the stats in two columns, traits, equipment, each skill, a boss's second form, tips. ---- */
+#unitInfo { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.uiCard { --el: var(--gold, #f5c542); }
+#unitInfo .om { max-height: calc(100vh - 56px); }
 .uiCard.foe, .uiCard.elite { --el: #e0705a; }
 .uiCard.boss { --el: #ff5a4a; }
 .uiCard.summon, .uiCard.duchess { --el: #8fd18a; }
-.uiCard .fsHead em.uiTitle { font: italic 400 12px/13px var(--body); color: var(--gold, #f5c542); }
+.uiCard em.uiTitle { font: italic 400 12px/13px var(--body); color: var(--gold, #f5c542); }
 .uiCard .uiPic { flex: none; width: 48px; height: 48px; image-rendering: pixelated; background: rgb(var(--black-rgb) / 0.4); border: 1px solid color-mix(in srgb, var(--el) 60%, transparent); }
 .uiTags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .uiTags span { padding: 1px 6px; background: rgb(var(--black-rgb) / 0.45); border: 1px solid rgb(255 255 255 / 0.15); }

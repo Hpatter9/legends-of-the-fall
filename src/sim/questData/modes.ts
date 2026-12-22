@@ -37,7 +37,7 @@ const DAILY: readonly QuestDef[] = [
   },
   {
     id: 'threeStarsEveryTime',
-    title: 'Three Stars Every Time',
+    title: 'Always Three Stars',
     giver: 'messenger',
     needs: { kind: 'armies', n: 3 },
     text: 'Clear 3 dailies, with the whole party never falling and every wave won in 90 seconds or less',

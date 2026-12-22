@@ -101,8 +101,8 @@ test('the build list greys a building not yet offered, with its stars; the Sanct
   assert.ok(featureOpen(m, 'summoning'));
 });
 
-test('the map: ten plots for ten buildings (the Shrine on the last), the Sanctum and the Hall on fixed spots either side of the keep', () => {
-  assert.equal(MAP_SITES.length, PLOT_IDS.length);
+test('the map: ten plots for nine buildings (the Shrine among them, one plot spare since the Watchtower went), the Sanctum and the Hall on fixed spots either side of the keep', () => {
+  assert.equal(MAP_SITES.length, PLOT_IDS.length - 1);
   assert.ok(MAP_SITES.includes('shrine'));
   for (const id of FIXED_SITES) assert.ok(!MAP_SITES.includes(id), id);
   assert.deepEqual(FIXED_AT.sanctum.at[1], FIXED_AT.heroHall.at[1]);

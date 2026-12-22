@@ -41,6 +41,7 @@ export const PLAYER_CREDITS: Readonly<Record<CreditGroup, readonly PlayerCredit[
         // (CREDITS-NOW: the art added since)
         'The heroes’ paintings, portraits and battle sprites, their awakened forms included',
         'The story films’ paintings and the views below each battlefield',
+        'The intro’s shadow play',
         'The Long Road’s map, its waystones and its medals',
         'The king on the field, the King page and the quest kings’ faces',
         'The painted battle effects: meteors, lightning, frost, beams, walls, risings and spirits',

@@ -41,7 +41,6 @@ export const terraceArtUrl = (name: string): string => `ui/crown-terrace/${name}
 
 /** Feet in the distant landscape, well inside the two open arches; no landmark crosses a foreground column. */
 export const TERRACE_LANDMARKS: readonly { id: SiteId; x: number; y: number; w: number }[] = [
-  { id: 'watchtower', x: 90, y: 463, w: 56 },
   { id: 'mageTower', x: 257, y: 477, w: 62 },
   { id: 'chapel', x: 171, y: 508, w: 73 },
   { id: 'hall', x: 397, y: 506, w: 68 },

@@ -122,17 +122,50 @@ feature. What was wrong and what was done is below, screen by screen, then what 
 - **The king's page at 360** scrolled 6 px with a Key Passive picked: the panel's padding gives them.
 
 ### Menus moved to the standard ornate menu
-(see the end of this note: filled in as each lands)
+The codex's entry sheet, the Formation card, the Satchel, the fight's skill and ultimate sheet and the road's event cards
+(`docs/notes/fix-ui-menus.md`; before and after in `docs/samples/fix-ui/menus/`). `test/ui-standard.test.ts` now reads the stylesheets
+for full-screen layers, so a card drawn by hand cannot slip past by leaving out `role="dialog"`. Back on a road card still waiting for
+its answer leaves it up; answered, Back is its Continue.
+
+### The second pass (393 and 412)
+- **Two faults of this work's own.** The Credits page's lists ran off the page on one line from 0.796.0: `.crSub` was made one line
+  for the Castle's header, and the Credits page has a class of the same name (now `.crHead .crSub`). And the move of the road's cards
+  took about a hundred other rules out of `battleReports.css`, so the wave's, win's and loss's cards lost their chips and notes; that
+  was mended before any release. Both have a test in `test/ui-standard.test.ts`.
+- **The king's plate**: the level sat on its XP bar's lower rim; it is inside the bar at every width, and the full bar at the crown's
+  height is a deeper bronze so the words read on it.
+- **The War Council**: a trait with three pips wrapped them two and one on the Trait perks card; "Relics" ran under the first socket.
+- **An army's page at 393 with Auto on** squashed the boss's keepsake, as at 360.
+- **The Long Road's map** stopped short of its frame at the right and the foot: it was measured while its sheet was still growing
+  into place.
+- **The Boons' pick of three**: names sat to the right and touched their cards' frames.
+- **Words showed above** a hero page's held tabs and Settings' held header. The Castle header's plates have their room back at 412.
+- **About's links** had opened a gap in their sentences (the larger reach is unseen now).
+
+### After the second pass
+- **A pressed button swelled**: the general rule for a pressed button gave every one `padding: 7px 10px`, more than a small button's
+  own. The last chip of a full row wrapped to the next line under the finger and its tap was lost. Pressed buttons keep their size now.
+- **The live panel's effect chips**: a tap near a chip's foot opened the effect in the row below (the larger, unseen reach lay over
+  the chip above it). The reach lies under every chip now. With 19 effects up, 23 of 39 real taps landed right before, and 39 of 39
+  after (`walk-battle.mjs fx-taps`; `taps.mjs` for the War Council's small buttons).
+- **Hero-rise plates over the result card**: they are meant to wait until the card has closed, but came in just before it opened. They
+  wait through the end of the fight too.
+- **"New quest in 2 h 14 m"** is on a slip of the board's own paper: burnt into the wood it could not be read on an iron band.
+- **The Overlook's army plate** gives up its last line, then its eyebrow, where the scene is too short for it to stand clear of the
+  heroes in front of the fire.
+- **Quest titles on the board**: 156 of the 343 quests' titles hung 2 to 4 px below their paper at 360, nearly all on sealed letters
+  and scrolls (two lines at 13 px were taller than the room). They are a little smaller there; none overruns at 360, 393 or 412
+  (`walk-words.mjs titleScan`). On the board a chain's part shows its numeral and its own name ("I · Footprints in the Slag"), a part of
+  a series its own name, and "Wanted: ..." has WANTED as the small heading; the whole title is on the opened paper and in the Ledger. The
+  34 titles still too long were reworded (`docs/notes/fix-ui-titles.md`), so none is shortened with "…". Two papers up that would read the
+  same (the five legends' "I · A Trace") have their chain's name in small letters over them, where there is room: not on a sealed letter
+  or scroll, nor over a two-line title on one ("III · Beyond the Veil").
+- **"Open all"** over the camp's chests was a plain gold square: it is the painted gold plate.
 
 ## Seen and not acted on
 
 - **The deploy screen's king's seal under the Formation button** (the kept relics' button cannot be seen or tapped on a save with
   Formation open): the whole-run builder has that corner (the camera and `#formBtn`).
-- **Hero-rise plates** lie over the result card's first lines for a few seconds.
-- **The Overlook at 360 with a quest followed**: the taller bar shortens the painting and "The enemy below" covers the front heroes
-  from the waist down.
-- **"New quest in 2 h 14 m"** on an empty place of the quest board is hard to read where it lies on the board's dark iron bands (top
-  and bottom rows); the words fit. Moving the line off the bands is a look for the owner to call.
 - **The fight's skill sheet at 360** grows up over the lower half of the top bar when its level ladder is long.
 - **The Hero Field, pinched in on a young save**: sixty silhouettes' "Pleas 0/3" plates run into one another.
 - **Three spell names and one keystone** are cut with an ellipsis under their nodes ("Chain Light…").

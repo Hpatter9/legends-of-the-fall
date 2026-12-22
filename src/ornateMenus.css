@@ -75,219 +75,10 @@ button.danger:active:not(:disabled) {
 }
 
 /* --------------------------------------------------------------------------
-   2. RECYCLE & DISMISSAL PROMPT (#ask)
+   2. THE ASK BEFORE A RECYCLE (#ask) AND THE AUTO-REPLAY'S SUMMARY (#autoSum): standard menus (section 24)
    -------------------------------------------------------------------------- */
-#ask {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.75), rgba(5, 7, 5, 0.92));
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  animation: ornateFadeIn 0.2s ease-out;
-}
-
-#ask[hidden] {
-  display: none !important;
-}
-
-#ask .asumCard {
-  width: min(360px, calc(100vw - 32px));
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px 18px 16px;
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #252820fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-#ask .asumCard::before {
-  content: '';
-  display: block;
-  width: 130px;
-  height: 42px;
-  margin: 0 auto 2px;
-  background: url(ui/battle-crest.png) center / contain no-repeat;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-  pointer-events: none;
-}
-
-.cardEyebrow,
-.dialogEyebrow {
-  display: block;
-  color: var(--ornate-brass-mid);
-  font: 700 10px/1 var(--body);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.cardTitle,
-.dialogTitle {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 20px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.25);
-  letter-spacing: 0.04em;
-}
-
-.cardDivider,
-.dialogDivider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--ornate-brass-mid) 50%, transparent 100%);
-  margin: 4px 0 6px;
-}
-
-.cardContent,
-.dialogWell {
-  background: #0f130ecc;
-  border: 1px solid #4a3e29;
-  border-radius: 4px;
-  padding: 12px 10px;
-  box-shadow: var(--ornate-well);
-}
-
-#askText {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #ede5d3;
-}
-
-#ask .row,
-.dialogActions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 4px;
-}
-
-#ask .row button,
-.dialogActions button {
-  flex: 1;
-  min-height: 46px;
-  font-size: 14px;
-}
-
-/* --------------------------------------------------------------------------
-   3. AUTO-BATTLE SUMMARY MODAL (#autoSum)
-   -------------------------------------------------------------------------- */
-#autoSum {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.75), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  animation: ornateFadeIn 0.2s ease-out;
-}
-
-#autoSum[hidden] {
-  display: none !important;
-}
-
-#autoSum .asumCard {
-  width: min(380px, calc(100vw - 32px));
-  max-width: 100%;
-  max-height: calc(100dvh - 40px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 22px 18px 18px;
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  text-align: center;
-  position: relative;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-
-#autoSum .asumCard::before {
-  content: '';
-  display: block;
-  width: 150px;
-  height: 48px;
-  margin: 0 auto 4px;
-  background: url(ui/battle-crest.png) center / contain no-repeat;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-  pointer-events: none;
-}
-
-#autoSum .asumCard h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(219, 193, 139, 0.28);
-  letter-spacing: 0.05em;
-}
-
-#autoSum .asumWhy {
-  margin: 0;
-  font-size: 13px;
-  color: #c4ba9f;
-  line-height: 1.4;
-}
-
-#autoSum .asumRows {
-  background: #0d120dcc;
-  border: 1px solid #4d4029;
-  border-radius: 4px;
-  padding: 12px;
-  box-shadow: var(--ornate-well);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-}
-
-#autoSum .asumRows > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: #e2dbca;
-  padding: 3px 0;
-  border-bottom: 1px dashed rgba(156, 132, 84, 0.25);
-}
-
-#autoSum .asumRows > div:last-child {
-  border-bottom: none;
-}
-
-#autoSum .asumRows b {
-  color: var(--ornate-brass-hi);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-#autoSum #asumOk {
-  min-height: 48px;
-  font-size: 16px;
-  margin-top: 4px;
-}
+#askText { margin: 0; font-size: 15px; line-height: 1.45; color: #ede5d3; text-align: center; }
+#ask .omFoot button { flex: 1 1 0; min-width: 0; font: 700 14px var(--body); letter-spacing: 0; }
 
 /* --------------------------------------------------------------------------
    4. ADVISOR'S COUNSEL TOOLTIP POPUP (#tip)
@@ -619,45 +410,7 @@ button.danger:active:not(:disabled) {
   transform: scale(1.15);
 }
 
-/* Picker Overlay and Sheet (.spOverlay, .spCard) */
-.spOverlay {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.78), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  animation: ornateFadeIn 0.2s ease-out;
-}
-
-.spCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 8px;
-  box-shadow: var(--ornate-shadow);
-}
-
-.spCard header {
-  border-bottom: 2px solid #5c4e33;
-  background: linear-gradient(180deg, #282f23 0%, #1b2017 100%);
-  padding: 12px 14px;
-}
-
-.spCard h3 {
-  font-family: var(--display);
-  font-size: 20px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
-  letter-spacing: 0.04em;
-}
-
-.spHint {
-  color: #c4ba9f;
-  font-size: 13px;
-  line-height: 1.4;
-  padding: 8px 14px 0;
-  margin: 0;
-}
-
+/* The picker's choices (`settingsPicker.ts`) */
 .rulerChoice,
 .costumeChoice {
   border: 1px solid #6b5c40;
@@ -982,25 +735,8 @@ button.danger:active:not(:disabled) {
 }
 
 /* --------------------------------------------------------------------------
-   13. CODEX DETAIL MODAL (.cxOverlay, .cxSheet)
+   13. CODEX DETAIL (the entry sheet itself is a standard menu, section 24; codex.css holds its header)
    -------------------------------------------------------------------------- */
-.cxOverlay {
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.78), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  z-index: 90;
-}
-
-.cxSheet {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  padding: 16px;
-}
-
 .cxH {
   font-family: var(--display);
   color: var(--ornate-brass);
@@ -1359,59 +1095,7 @@ body #spellbook h2 {
   box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
-/* --------------------------------------------------------------------------
-   19. ENCOUNTER & ROAD EVENT CARDS (#events, .evcard)
-   -------------------------------------------------------------------------- */
-#events .evcard {
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(62, 72, 53, 0.3) 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  box-shadow: var(--ornate-shadow);
-  padding: 18px 16px;
-}
-
-#events .evcard h2 {
-  font-family: var(--display);
-  font-size: 24px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(219, 193, 139, 0.3);
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-#events .evcard p {
-  color: #ede5d3;
-  line-height: 1.45;
-  font-size: 14px;
-}
-
-#events .evcard .opt {
-  border: 1px solid #75664a;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #2c3024 0%, #1b1e16 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 6px rgba(0, 0, 0, 0.4);
-  color: #f1ead9;
-  padding: 10px 12px;
-  margin-top: 6px;
-}
-
-#events .evcard .opt:active:not(:disabled) {
-  background: #171a13;
-  transform: translateY(1px);
-}
-
-#events .evcard .opt b {
-  font-family: var(--display);
-  font-size: 15px;
-  color: var(--ornate-brass);
-  letter-spacing: 0.03em;
-}
-
-#events .evcard .opt.curse {
-  border-color: #b86252;
-}
+/* (19. the encounter and road event cards are standard menus now, section 24; their contents are in battleReports.css) */
 
 /* --------------------------------------------------------------------------
    20. BOSS BANNERS & OVERLAYS (#bossCard, #bossBar, #phaseBanner, #twistBanner)
@@ -1483,17 +1167,6 @@ body #spellbook h2 {
   letter-spacing: 0.18em;
 }
 
-#result #next {
-  border: 1px solid #c9b07a;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #3f6d4b 0%, #22432e 100%);
-  color: #fff6e0;
-  box-shadow: inset 0 1px 0 rgba(255, 235, 185, 0.35), 0 4px 14px rgba(0, 0, 0, 0.6);
-  font-family: var(--display);
-  font-size: 18px;
-  letter-spacing: 0.04em;
-}
-
 /* --------------------------------------------------------------------------
    22. ANIMATIONS & REDUCED MOTION
    -------------------------------------------------------------------------- */
@@ -1503,10 +1176,6 @@ body #spellbook h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #ask,
-  #autoSum,
-  .spOverlay,
-  .cxOverlay,
   .turnUpMedallion {
     animation: none !important;
     transition: none !important;
@@ -1522,8 +1191,6 @@ body #spellbook h2 {
 #party #ptBack,
 #party #ptSuggest,
 .heroBack,
-.dialogActions button,
-#asumOk,
 .ctBar .ctChip,
 .ctBar .ctChips > button,
 .ctPortalChip,
@@ -1550,7 +1217,6 @@ body #spellbook h2 {
 }
 
 /* The small caps eyebrows and the "New" dot read at 11 px or more on a phone. */
-.cardEyebrow,
 .settingsEyebrow,
 .tipEyebrow,
 #settingsBody .newDot {
@@ -1604,36 +1270,8 @@ body #spellbook h2 {
 }
 #formBtn small { font-size: 11px; color: var(--ornate-brass-mid); letter-spacing: 0.08em; text-transform: uppercase; }
 #formBtn b { font-family: var(--display); color: var(--ornate-brass-hi); text-shadow: 0 1px 2px #000; }
-/* BATTLE-FEEL round 3: the shape picked is out of this party's reach: the tag in warning amber, and the card's line */
+/* BATTLE-FEEL round 3: the shape picked is out of this party's reach: the tag in warning amber (the card's line is in tactics.css) */
 #formBtn[data-short] small { color: #ffb15a; }
-#tacticSheet .tacAdvice.tacShort { color: #ffb15a; font-weight: bold; }
-
-/* The Formation sheet: the ornate card, and the chosen shape gilded (it was the old ember orange) */
-#tacticSheet { background: radial-gradient(circle at 50% 80%, rgba(16, 20, 15, 0.7), rgba(5, 7, 5, 0.9)); }
-#tacticSheet .tacCard {
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%), linear-gradient(180deg, #242720fa 0%, #151812fd 100%), url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-bottom: 0;
-  border-radius: 8px 8px 0 0;
-  box-shadow: var(--ornate-shadow);
-}
-#tacticSheet h2 { color: var(--ornate-brass); font-size: 22px; letter-spacing: 0.05em; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.25); }
-#tacticSheet h2::after { content: ''; display: block; width: 140px; height: 1px; margin: 6px auto 0; background: linear-gradient(90deg, transparent, var(--ornate-brass-mid), transparent); }
-#tacticSheet .tacForm {
-  border: 1px solid #6b5c40;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #292d22 0%, #1a1d15 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 5px rgba(0, 0, 0, 0.4);
-}
-#tacticSheet .tacForm b { font-family: var(--display); color: var(--ornate-brass); }
-#tacticSheet .tacForm span { color: #c4ba9f; }
-#tacticSheet .tacForm.on {
-  border-color: #f2dc9f;
-  background: linear-gradient(180deg, #444c38 0%, #293021 100%);
-  box-shadow: inset 0 0 0 1px #d8b97660, 0 0 12px rgba(219, 193, 139, 0.3);
-}
-#tacticSheet .tacForm.on b { color: var(--ornate-brass-hi); }
-#tacticSheet .tacForm.on span { color: #e6dcc4; }
 
 /* The "Unlocked" end card and the new-army card: a gilded banner and a brass bezel in place of the old pixel ribbon's slate and orange */
 .unlockRib {
@@ -1725,7 +1363,7 @@ body #spellbook h2 {
 
 /* UI-CONSISTENCY batch 2: the full pages that closed with a cross say "‹ Back" (the UX rule: pages Back, cards Close), with the page
    heading in brass over a filigree rule; the filter chips and the trait chips as the sheet's rows and gilded choice; the Stall's rows. */
-.qlShut, .ecnShut, .twCloseBtn {
+.qlShut, .ecnShut {
   width: auto;
   min-width: 64px;
   min-height: 44px;
@@ -1739,7 +1377,6 @@ body #spellbook h2 {
   background: linear-gradient(180deg, #373a30 0%, #20231c 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 2px 5px rgba(0, 0, 0, 0.45);
 }
-.twCloseBtn:hover, .twCloseBtn:focus-visible { transform: none; background: linear-gradient(180deg, #43473a 0%, #272a21 100%); }
 .qlHead, .ecnGHead { position: relative; padding-bottom: 10px; margin-bottom: 4px; }
 .qlHead::after, .ecnGHead::after {
   content: '';
@@ -1800,7 +1437,6 @@ body #spellbook h2 {
 /* the trophy wall's heading gives its Back room (the title wraps rather than running under it) */
 .twHeader { gap: 10px; align-items: flex-end; } /* (its Back at the foot of the heading, clear of the version line, top right) */
 .twTitleBox { flex: 1 1 auto; min-width: 0; }
-.twCloseBtn { flex: none; }
 
 /* UI-CONSISTENCY batch 3: the daily's theme block rimmed like the other cards; the pack's section labels in brass; the hero sheet's foot
    Back the plain secondary every other Back is; and the last small print and short buttons up to 11 px and 44 px. */
@@ -1819,7 +1455,7 @@ body #spellbook h2 {
 .dayPrize { border-radius: 6px; }
 
 /* the pack: its section labels ("The bag", "Remedies") as brass headings */
-.rnHead, .evcard.pack .rmHead { font: 400 14px var(--display); color: var(--ornate-brass); letter-spacing: 0.04em; margin-top: 4px; }
+.rnHead, .satchelBody .rmHead { font: 400 14px var(--display); color: var(--ornate-brass); letter-spacing: 0.04em; margin-top: 4px; }
 .rnWords small { font-size: 11px; }
 
 /* the hero sheet's foot: Back as the plain secondary button, full width */
@@ -2104,9 +1740,7 @@ body #spellbook h2 {
 /* the tome sheet's hero row on the slate */
 #tomeSheet .tomeRow { border-color: #4a3e29; box-shadow: var(--ornate-well); }
 
-/* Not standard menus yet (still on the list in test/ui-standard.test.ts), but PR #386's two fixes kept as plain rules: */
-/* the fight's unit card says "Close" (cards say Close), a 44 px tap */
-.uiCard .fsClose { width: auto; min-width: 64px; min-height: 44px; padding: 0 10px; font: 700 13px var(--body); }
+/* Not standard menus yet (still on the list in test/ui-standard.test.ts), but PR #386's fix kept as a plain rule: */
 /* the full artwork viewer on the standard double brass rim and shadow */
 dialog.heroArtViewer { border: var(--ornate-border-double); box-shadow: var(--ornate-shadow); }
 

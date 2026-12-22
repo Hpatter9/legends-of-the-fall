@@ -25,26 +25,57 @@ broken. Bugs only: no new features, no balance or design changes (those are list
 - **`lib.mjs`**: the server, the long-played save (every hero, every army and tier open, the road open, the tutorials read) and the
   stepped clock.
 
-Every run starts from the camp and goes through the game's own menus by touch; nothing is started through `window.__game`.
+Every run starts from the camp and goes through the game's own menus by touch; no run is started through `window.__game`
+(the quest battle's board was opened through it, and a deploy with no Auto place falls back on the game's own arranger).
 
 ### What was played
 
 | What | How much | Result |
 | --- | --- | --- |
-| Every army at every tier (levels 34 to 100 by tier) | 45 runs: 15 cleared, 30 lost (from wave 1 to wave 15) | clean |
+| Every army at every tier (levels 34 to 100 by tier) | 45 runs: 12 cleared, 33 lost (from wave 1 to wave 15) | clean |
 | The later six armies with the strong party, Normal, Elite and Mythic | 18 runs, the bosses of every army met on Normal and Elite | clean |
 | The daily | to its boss (lost at wave 10), a reload mid-deploy, a second go as practice | clean |
 | The Long Road | from stage 1 to a loss at stage 50: four waystones, four boons' picks, reloads at the pick, past a waystone and mid-fight | clean |
 | A loss with no lives left | two runs (a weak party on Normal, and on Legendary): the loss card, the recap, the camp, a new march | clean |
-| Home and Continue | in a deploy and mid-fight, the camp's tabs looked at while the fight waits | clean |
-| Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one |
+| Home and Continue | in a deploy. A fight has no Home button: Back opens Settings and Pause its card, both back to the same fight; the one way out is closing the page, after which Continue fights the wave again from its deploy with what the run held as it began | clean |
+| Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one (the squad never compared; the lives and the horn not compared for a reload in a fight, which begins the wave again) |
+| (LIVES-KEPT) Closing the page mid-fight | since changed by the owner's call: the lives a fight has spent stay spent | `lives-kept.md` |
 | A quest battle | lost and tried again six times; won, with a reload between its waves; its paper stamped and claimed | clean |
-| The same with a restless finger (every control poked) | four armies on the stepped clock, the daily and the road on the real one | clean |
+| The same with a restless finger (every control poked) | to the run's end: three armies on the stepped clock, six at 360x780 or 412x915 on the real one, the daily and a road of 21 stages | clean |
 | A whole army and a road stretch answered with the phone's Back alone | | **bug 4** (the road), else clean |
 | Opening the chests a clear paid | by their button and by Back | **bug 3** |
 | Auto-replay | three runs to the count, a loss, Stop, a reload mid-replay | **bug 2** |
 | The Daily over a run in progress | | **bug 1** |
+| The daily and the last two armies at 412x915, restless, on the real clock | the Ogre Clans and the Golem Forge to their bosses, the daily cleared | clean |
 | At 360x780 and 412x915, on the real clock | the road with its waystone restart, restless runs | **bug 5** |
+
+### A run played by hand (rel-800, 360x780, a level 22 party, the Beast Packs, all fifteen waves, won with five lives left)
+
+Played with real taps, looking at each screen as a player would. Bugs found and fixed:
+
+- **"Not a Scratch: Win a wave with no hero lost" was given on a wave whose only hero had fallen twice** and been raised by lives. The "No
+  one fell" star and the quests already count a raised hero as fallen (`lifeRises`); the achievement now does too.
+- **A merge's plate ("Kenji ★★ +345 HP") stayed up over the boss's scene** when the heroes were merged in the moment before it began. It
+  is taken away as the scene starts.
+
+What made me wait, tap twice or wonder. The director asked for the first four to be built or measured:
+
+1. **Runes were lost without a word beforehand.** Four finds were broken for 5 gold because the bag was full, with six runes floating
+   unset. *Built:* the bag's count over the row, amber with one place left and red when full, and a line on the card of the wave whose rune
+   brought it there: "Rune bag full: set or merge one, or the next find breaks the weakest for 5 gold" (`bagNear`, `bagWords`).
+2. **The first hire's words were wrong.** "Tap Hire below to put two on the board" puts them on the bench. *Built:* "Tap Hire below for two, then
+   drag each onto a blue tile."
+3. **The way on from a first clear.** After "Unlocked: The Wildwood" the war table opened on the Orc Warband's Hard. *Built:* it opens on the army
+   just unlocked (`focusAfterClear`). A new save's second fight, after its very first army, keeps the rule it had (`nextFight`).
+4. **The wait between waves.** Measured with no tap (`node tools/fix-runs/between.mjs`), seven hand-overs: 10.6 seconds from the last kill to
+   the next deploy: 2.0 with the board on show after the last kill, 7.2 of march, 1.4 of the card once the party has arrived. A tap skips it. Not
+   changed: a proposal is with the director.
+5. "Suggested challenge · Normal · Matched" looks like a button and does nothing when that tier is already the one picked.
+6. Fight! is gold with one hero placed and one left on the bench, and nothing mentions the one left behind. It cost me two lives on wave 1.
+7. The boss scene cuts in on the deploy a moment after the bench can be used, so it takes the screen from a player hiring or merging.
+8. The king stands on the placement rows in most deploys and hides three or four blue tiles; he fades only once a hero is behind him or
+   being set there.
+9. Achievement toasts cover the relic seal and the top of the board, one after another, at the start of the second deploy.
 
 ### The bugs
 
@@ -107,21 +138,54 @@ guard swallows (`swallowed` in the report), to be read.
 - The Long Road's wave card read "+41 gold · +0 crowns" on every wave: the road pays its crowns at the waystones, so its card
   names the gold and the time only, as a quest battle's does.
 
-### Found and left for others
+**7. The deploy screen: heroes, tiles and the king's seal under its controls.**
+*What the player saw:* on a section turned on the long map, heroes set out by Auto stood under the FORMATION button, or the party was
+pushed into the top corner with the king under the top bar; the king's relic seal lay wholly under FORMATION, neither seen nor tapped;
+and a hero set on the near row's middle tiles was hidden behind the king.
+*The cause:* the camera's room is cut by whole bands (the top bar, the bench) and knew nothing of the small controls hanging in the
+corner, where a turned section puts the placement rows. FORMATION and the seal were each given the same corner. The king stands off
+the near edge, before that row's tiles.
+*The fix:*
+- `deployClear` (`src/render/deployCam.ts`): the deploy's view is moved, no further than it must, until no placement tile, nor a hero
+  standing on one, is under anything of the page; the camera stands back only when no move will do, or a little to keep the king in sight.
+  It asks the page for every cover (`CAM_COVERS`, those registered with `registerCamCover`, and the small ones, `DEPLOY_COVERS`), so a
+  control added there later is counted. Worked out once a board and layout, not each frame.
+- FORMATION stands to the left of the seal (`body.hasSeal`), so the seal stays in one place from the deploy into the fight.
+- The king is seen through (`KING_FADE`, about a third) while he stands before a hero, or before the tile a held or chosen hero would
+  take (`kingHides`), and comes back after. On a section turned away he stands behind the rows and hides nobody.
+- Tests in `test/deployCam.test.ts` (four turns, three phones, a control added later, no two controls over one another), and
+  `node tools/fix-runs/deploy.mjs` measures the real page: three phones, a new, a middling and a full save, an army's waves. Before, every
+  deploy it measured on the full save had a fault.
+The cost: on some turned sections the board is drawn smaller than before (most on the narrowest phone), to keep everything clear.
 
-- **The deploy's framing can hide the party under the FORMATION button** (the UI's, or the camera's). On army runs whose section
-  lies turned on the long map, the deploy camera frames the placement rows so that their front corner sits under `#formBtn`; about
-  two deploys in seven have a placed hero whose middle is under the button (Wave 9 and 13 of the Undead Legion with the Wall
-  formation, say), and the king's disc stands in front of the same corner. The heroes Auto sets there cannot be seen or picked up
-  without panning. `measureSafeRect` takes the top bar and the bench out of the camera's room but not that button. The players count
-  it (`covered` in the report).
-- **The Daily's card at 360 px wide**: the day's theme block runs to the screen's right edge, past the card's own frame.
-- **`tools/freeze-fix/soak.mjs` is stale**: it hides the tab mid-fight, which since PAUSE-TIPS pauses the fight under a "Paused" card
-  it does not answer, so it reports every such fight as a stall. `tools/long-road/map.mjs` is stale too: it does not wait for the
-  road's first film (FILM-WIRE-2) before looking for the War Council.
+### The soak tool (`tools/freeze-fix/soak.mjs`) trusted again
+
+It called three ordinary things a stall, none of them the game's fault: the "Paused" card a hidden tab comes back to (PAUSE-TIPS), a story
+film playing over the fight it had started underneath (FILM-WIRE-2), and the War Horn's ring of Eidolons, which it opened and never answered.
+It now taps Resume, Skip and an Eidolon, as a player would. A fight held with none of these up is still flagged.
+
+Two more were its stepped clock's: with the page's loop stopped by hand, the game's watch on it loaded the page again (stood down there now;
+a page that loads itself again is flagged), and an Eidolon's pick waiting on its pictures, 1.5 s at most, was counted in stepped time.
+
+One unattended soak on 0.797.0 with the deploy screen's fix: 200 fights, 50 each on Auto, by hand, with the horn and with spells, at
+393x852. No fight stopped, no page error, no reload; every wave's end showed something within 2 s of the game's time. Hidden tabs came
+back 124 times, and 54 effect sheets were made to fail and 129 to come late. 29 frames took over 250 ms of work here (the worst 555),
+on a software renderer with four pages at once: not a measure of a phone.
+
+`tools/long-road/map.mjs` works again too: its save had not had the road's film (FILM-WIRE-2), which then played before the War Council,
+and it looked for a waystone's line from before 0.792.0. `--sizes 393` runs one phone alone.
+
+### Settled by others while this was going on
+
+- The Daily card's theme block running past its frame at 360 px (FIX-UI): measured here, inside the frame at all three sizes.
+- The false "Rested" from closing the Rookery (FIX-PAID, `checkRun`): checked here, four closes change no rest, crowns, ravens or lives.
+- The four raven pictures that answered 404 (0.797.0, `ravenArtToLoad`): a page load now asks for none.
 
 ### Suggestions not acted on (design, not bugs)
 
+- Closing the page mid-fight gives back the lives that fight has spent (FIX-SAVES chose it, so no wave costs its lives twice). A player
+  losing a wave can close the game and fight it again with every life, as often as they like. Keeping the lives spent without the gold
+  would close that; the owner's call.
 - A second try at the Daily on the same day is practice even when the first try was lost at wave 1; the card says "Practice: no
   reward this time". A player who loses early may not expect that their one counted try is spent.
 - After an army is cleared the war table opens on whichever fight the party is "most ready for", often another army's page: a

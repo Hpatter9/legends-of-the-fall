@@ -82,7 +82,16 @@ function on(type: 'down' | 'up' | 'click', e: Event): void {
     downDead = false;
   }
   const t = e.target instanceof Node ? e.target : null;
-  const newest = open.reduce((m, o) => Math.max(m, o.at), -Infinity);
+  // (FIX-FINGERS: a popup lying under the very menu that was tapped is no part of this tap: a tip that came up beneath the Daily's card
+  // swallowed the tap on its Fight!)
+  const layer = t instanceof Element ? t.closest('.omVeil') : null;
+  const under = (o: Open): boolean => {
+    if (!layer || layer === o.e || layer.contains(o.e) || o.e.contains(layer)) return false;
+    const r = o.e.getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!top && layer.contains(top);
+  };
+  const newest = open.reduce((m, o) => (o.at > m && !(now - o.at < GUARD_MS && under(o)) ? o.at : m), -Infinity);
   // (the innermost guarded popup holding what was tapped: its backdrop is "outside" it)
   const own = open.filter((o) => t && o.e.contains(t)).sort((a, b) => (a.e.contains(b.e) ? 1 : -1))[0];
   const facts = {
