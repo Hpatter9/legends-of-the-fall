@@ -134,10 +134,65 @@ Making the foes stronger would even it out too, but it would fall on players who
 **A new save** is not touched, by the switch or by the trim: no hero can learn a talent of this kind before level 12 (47 heroes can at 12, seven at 60, three
 at 100, thirteen never).
 
+## The gaps filled: the other tiers, the Daily, the Long Road
+
+The same tool and party, with "Foes tire" and the late Daily's stronger foes in (0.806.0). The Daily is started as the page starts it: the day's own five,
+every hero at the level with its talents learnt, the foes risen to answer the save. 300 runs a cell:
+
+| Army | Tier | Level | Runs | Now | With the switch on |
+| --- | --- | --- | --- | --- | --- |
+| Beast Packs | Normal | 15 | 300 | 33.3%, 8.97 waves | +0.0 ± 0.0; +0.00 ± 0.00 |
+| The Wildwood | Normal | 22 | 300 | 65.3%, 11.43 waves | +2.7 ± 2.7; +0.26 ± 0.28 |
+| The Labyrinth | Normal | 35 | 300 | 61.7%, 10.97 waves | -4.7 ± 3.6; -0.34 ± 0.36 |
+| Ogre Clans | Normal | 45 | 300 | 47.3%, 7.83 waves | +0.7 ± 2.8; +0.09 ± 0.27 |
+| Infernal Host | Normal | 80 | 300 | 23.7%, 5.81 waves | -1.0 ± 4.6; +0.09 ± 0.47 |
+| Yokai Night Parade | Normal | 87 | 300 | 0.3%, 2.30 waves | +0.0 ± 0.0; -0.03 ± 0.20 |
+| Golem Forge | Normal | 96 | 300 | 0.7%, 2.99 waves | +3.0 ± 2.4; +0.15 ± 0.44 |
+| The Daily | | 20 | 300 | 22.3%, 9.14 waves | +0.0 ± 4.0; +0.01 ± 0.04 |
+| The Daily | | 45 | 300 | 87.7%, 9.86 waves | +2.0 ± 4.1; +0.01 ± 0.04 |
+| The Daily | | 80 | 300 | 35.3%, 8.47 waves | +8.3 ± 6.2; +0.32 ± 0.22 |
+| The Daily | | 100 | 300 | 15.7%, 6.98 waves | +5.3 ± 4.4; +0.47 ± 0.25 |
+| Orc Warband | Legendary | 40 | 300 | 72.7%, 14.49 waves | -3.3 ± 5.2; -0.06 ± 0.07 |
+| Undead Legion | Legendary | 40 | 300 | 30.7%, 13.43 waves | -2.0 ± 6.3; -0.26 ± 0.25 |
+| Beast Packs | Legendary | 45 | 300 | 33.0%, 10.94 waves | -0.3 ± 4.6; -0.12 ± 0.22 |
+| The Wildwood | Legendary | 50 | 300 | 34.0%, 9.14 waves | -4.0 ± 4.0; -0.35 ± 0.30 |
+| The Labyrinth | Legendary | 85 | 300 | 50.0%, 11.76 waves | +1.7 ± 5.2; +0.07 ± 0.31 |
+| Ogre Clans | Legendary | 85 | 300 | 69.7%, 12.48 waves | +3.0 ± 4.5; +0.11 ± 0.27 |
+| Infernal Host | Legendary | 100 | 300 | 87.3%, 14.15 waves | +0.7 ± 3.4; +0.04 ± 0.14 |
+| Yokai Night Parade | Legendary | 100 | 300 | 17.0%, 9.81 waves | +9.7 ± 5.6; +0.36 ± 0.44 |
+| Golem Forge | Legendary | 100 | 300 | 26.7%, 11.94 waves | -3.0 ± 6.2; +0.19 ± 0.32 |
+| Orc Warband | Mythic | 50 | 300 | 14.7%, 12.25 waves | +2.7 ± 4.6; -0.15 ± 0.24 |
+| Undead Legion | Mythic | 60 | 300 | 9.7%, 12.24 waves | +4.0 ± 4.7; -0.14 ± 0.24 |
+| Beast Packs | Mythic | 60 | 300 | 15.0%, 10.15 waves | +4.0 ± 5.0; +0.22 ± 0.34 |
+| The Wildwood | Mythic | 80 | 300 | 40.7%, 9.32 waves | +1.7 ± 4.9; +0.23 ± 0.33 |
+| The Labyrinth | Mythic | 100 | 300 | 5.0%, 5.99 waves | +1.7 ± 3.5; +0.31 ± 0.38 |
+| Ogre Clans | Mythic | 100 | 300 | 34.3%, 9.81 waves | +6.7 ± 5.5; +0.73 ± 0.36 |
+
+By kind: Normal +0.1 ± 1.1 points, Legendary +0.3 ± 1.7, Mythic +3.4 ± 1.9, the Daily +3.9 ± 2.4.
+
+The highest cells again, with the Yokai on Elite from the table above, 1,000 runs each way on fights the first look never saw:
+
+| Army | Tier | Level | Runs | Now | With the switch on |
+| --- | --- | --- | --- | --- | --- |
+| The Daily | | 80 | 1000 | 33.6%, 8.40 waves | +9.6 ± 3.3; +0.37 ± 0.12 |
+| Yokai Night Parade | Elite | 100 | 1000 | 30.3%, 10.97 waves | +8.4 ± 3.2; +0.49 ± 0.24 |
+| Yokai Night Parade | Legendary | 100 | 1000 | 15.5%, 8.93 waves | +5.6 ± 2.6; +0.58 ± 0.23 |
+| Ogre Clans | Mythic | 100 | 1000 | 34.2%, 9.91 waves | +4.5 ± 3.3; +0.39 ± 0.21 |
+
+**Two are over eight points and real: the Daily at level 80 (+9.6 ± 3.3, 34% to 43%) and the Yokai on Elite at level 100 (+8.4 ± 3.2, 30% to 39%).** Everything else is under. The gain is
+for deep saves: at levels 60 to 100 a hero holds more of these talents. The Daily's answer to a strong save counts each kind of talent as a flat 3% (`powerOf`), whatever
+its strength, so its foes do not rise to meet the change.
+
+**The Long Road** (`reach.mjs --talents --pow-picks`, half a castle, 14 saves; before "Foes tire"): the median stage reached is 134 off and 139 on at level 30,
+139 and 139 at 45, 149 and 149 at 60 (ranges 59 to 134 and 89 to 139; 109 to 159 and 69 to 159; 134 to 179 and 89 to 159).
+
+**The recorded fights**: the switch moves none.
+
 ## For the owner
 
 - A: leave it off. The words are true as they are, if odd ("800% harder").
-- B: on, with the figures as they are. Players with talents get stronger by a little: about 3 points on the armies.
+- B: on, with the figures as they are. Players with talents get stronger by a little, about 3 points on the armies, and by more at the deep end: the Daily at level 80 by
+  about 10 points and the Yokai on Elite by about 8.
 - C: on, with every such figure at three quarters, rounded to 5%. Teams stay as strong as today and the words are plain.
 - Recommended: **C**, with the trimmed figures measured once more before the switch goes on. One thing players will see: cards that read "800% harder" would
   read "30% harder". The heroes with those cards do not fall behind their fellows for it, by the table above, but the line will look like a cut.
@@ -145,5 +200,6 @@ at 100, thirteen never).
 ## What ran
 
 The hero sweep (9,000 fights a setting at three levels), the two trims (4,000 a level), the army table above, and `npm test -- fix-paid-pow` with the talents'
-and the recorded-fight tests. Not run: the trim at three quarters, Normal, Legendary and Mythic with talents, the Daily, the Long Road, and the full suite with
-the switch on.
+and the recorded-fight tests. The full suite with the switch on (4,485 tests, before the last merge of 0.806.0's
+branch): eight failures, none the switch's fault: four tests of the older rule, since made to hold their own side of it, and four of that branch's words.
+`hero-balance` and `hero-balance-ultimates` pass with it on. Not run: the trim at three quarters, and the trim on these tiers, the Daily or the road.
