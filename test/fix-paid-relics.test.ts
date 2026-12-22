@@ -10,7 +10,7 @@
 // later is held to its words too: a relic with no measure here fails the first test by name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addUnit, atkOf, defenceOf, fight, hurt, stepBattle, swing, type Battle, type BattleEvent, type Unit } from '../src/sim/battle';
+import { addUnit, atkOf, defenceOf, fight, hurt, stepBattle, swing, type Battle, type BattleEvent, type Unit, TICK_MS } from '../src/sim/battle';
 import { critOf, pierceOf } from '../src/sim/abilities';
 import { KEPT, KEPT_IDS, keptRule, RANK_MAX, ranksOf, type KeptId, type KeptLoadout } from '../src/sim/keptRelics';
 import { featuredOf } from '../src/sim/keptFight';
@@ -966,7 +966,9 @@ function holdRune(mode: Mode, kind: RuneKind, lv: number): void {
       }
       return 0;
     };
-    const [p, q] = [step(bare({ big: true })), step(worn({ big: true }))];
+    // (FIX-PAID 2, `MOVE_EVEN`: a quickened step is its share off the step as the tick has it, the wait owed to the next; over a walk that is
+    //  the card's share of the steps really taken, which `fix-paid-moves` counts)
+    const [p, q] = [Math.ceil(step(bare({ big: true })) / TICK_MS) * TICK_MS, step(worn({ big: true }))];
     assert.ok(p > 0 && q > 0);
     if (lv < 5) near(p / q - 1, says.moveSpeed, 1 / q + 1e-3, `${what} move speed`);
     else assert.ok(p / q - 1 >= says.moveSpeed - 1 / q - 1e-3, `${what} move speed`);

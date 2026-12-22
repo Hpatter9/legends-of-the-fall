@@ -164,6 +164,9 @@ ARCANA_SHARE.on = false;
 // (CALAMITY-GONE, the Calamity removed from the game: its scenario, `calamity`, and the old spire's, `tower`, which ran on the Calamity's
 // map engine, went with it; every other scenario keeps its hash. The `armyFoes` band still meets the Calamity's fifth boss, laid back for that
 // scenario alone, `tools/status-fx/recordedFoes.ts`. The notes above name the two scenarios as they were.)
+// (TRUE-SPEED, the owner's yes, docs/notes/fix-paid-moves.md, re-recorded field1, field30, armyFoes, spells, lands, daily:
+// speed bonuses give their full amount now, which moved none of these, but with it the Fire Wizard's base attack went from 33 to 35 and the
+// Tyrant's base health from 262 to 248, and these are the scenarios that field one or the other; bosses and army kept their hashes)
 test('with the new ailments off, every mode plays as it did before the ailment model', () => {
   const was = AILMENT_SWITCH.on;
   const infernal = ARMIES.find((a) => a.id === 'infernal') as unknown as { start: number };
