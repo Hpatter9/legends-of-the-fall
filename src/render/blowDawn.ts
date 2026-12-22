@@ -17,7 +17,7 @@ ${NOISE}
 void main(){
   float near = 9.0; for(int i=0;i<4;i++) near = min(near, max(max(uXa[i] - vUV.x, vUV.x - uXb[i]), 0.0));
   float n = vn(vec2(vUV.x*26.0, vUV.y*2.2 + uS*1.5)) - 0.5; near = max(0.0, near + n*0.05*(0.3 + uS)*smoothstep(0.02, 0.09, near)); // (uneven at its edges, never down its middle)
-  float wide = 0.07 + 1.0*pow(1.0 - min(1.0, uS/0.72), 1.6); float a = smoothstep(wide, wide - 0.05 - 0.14*uS*(1.0 - uS)*4.0*step(0.12, wide), near);
+  float wide = 0.07 + 1.0*pow(1.0 - min(1.0, uS/0.72), 1.6); float a = smoothstep(wide, wide - 0.05 - 0.14*uS*(1.0 - uS)*4.0*smoothstep(0.08, 0.40, wide), near);
   // (drawn long as it goes: the panes become the streaks of the shaft)
   vec2 q = vec2(0.5 + (vUV.x - 0.5)*(1.0 - 0.18*uS), 0.42 + (vUV.y - 0.42)*(1.0 - 0.75*uS)); vec3 c = texture(uTex, 0.5 + (q - 0.5)*uFit).rgb;
   float rim = smoothstep(wide - 0.11, wide, near)*step(near, wide); c = mix(c, vec3(1.0,0.80,0.42), 0.35*uS + 0.4*rim);
