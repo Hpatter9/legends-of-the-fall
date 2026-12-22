@@ -41,7 +41,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   await page.waitForTimeout(800);
   await page.click('.cxCard:has-text("Minotaur") >> nth=0');
   await page.waitForTimeout(600);
-  await page.evaluate(() => document.querySelector('.cxSheet').scrollTo(0, 380));
+  await page.evaluate(() => document.querySelector('.cxSheet .omBody').scrollTo(0, 380));
   await page.waitForTimeout(200);
   await page.screenshot({ path: `docs/samples/foe-styles-codex-${w}.png` });
   const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || [...document.querySelectorAll('.cxSheet li')].some((li) => li.scrollWidth > li.clientWidth + 1));

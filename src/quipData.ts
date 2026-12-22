@@ -925,7 +925,7 @@ export const DUCHESS_LINES = {
   /** Things she has eaten, for the camp. */
   ate: [
     'the kingdom\'s only accurate map',
-    'Sir Aldric\'s left boot lace',
+    'Kwame\'s left boot lace',
     'the quartermaster\'s confidential debt ledger',
     'a spare bowstring made of imported silk',
     'half of the royal heraldic banner',

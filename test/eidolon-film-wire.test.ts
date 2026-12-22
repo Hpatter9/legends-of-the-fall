@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { FILM_NAMES, FILM_PARTS, filmBattle, filmDeadline, filmOf, filmOfBattle, filmPlan, FILM_SLACK_MS, FILM_START_MS } from '../src/eidolonFilmRules';
+import { FILM_NAMES, FILM_PARTS, filmBattle, filmDeadline, filmOf, filmOfBattle, filmPlan, FILM_HUSH_MS, FILM_STALL_MS, FILM_START_MS } from '../src/eidolonFilmRules';
 import { CHAINS, chainById } from '../src/sim/eidolonChainData';
 import { trialOfChainId } from '../src/sim/eidolonTrials';
 import { QUEST_BATTLES } from '../src/sim/questBattles';
@@ -60,10 +60,12 @@ test('the plan: the film then the card, the card with Watch under reduced motion
 });
 
 test('a film that will not start is given up on; one that stalls is ended a little after its length', () => {
-  assert.equal(filmDeadline(false, NaN), FILM_START_MS);
-  assert.equal(filmDeadline(false, 16), FILM_START_MS);
-  assert.equal(filmDeadline(true, 16), 16000 + FILM_SLACK_MS);
-  assert.equal(filmDeadline(true, NaN), FILM_START_MS, 'a length not known yet keeps the start\u2019s deadline');
+  // (INTRO-SHADOW: 4 s with no first frame, or 4 s standing still once begun, however long the film: the director's call)
+  assert.equal(filmDeadline(false), FILM_START_MS);
+  assert.equal(filmDeadline(true), FILM_STALL_MS);
+  assert.ok(FILM_START_MS <= 4000 && FILM_STALL_MS <= 4000);
+  // (only a frame that moved on starts the wait again)
+  assert.match(readFileSync('src/eidolonFilm.ts', 'utf8'), /addEventListener\('timeupdate', \(\) => \{\n\s*if \(video\.currentTime === at \|\| over\) return;/);
 });
 
 test('every file in src/films is a chain film or a story film, an MP4 the build copies and caches for offline play', () => {
@@ -111,5 +113,14 @@ test('the player lets the video go when it ends, and Back skips it', () => {
   assert.match(p, /if \(!film\.fallback\) return fetchFilm\(film\.url, signal\);/);
   assert.match(p, /void ended\.then\(\(\) => fetching\.abort\(\)\)/);
   assert.doesNotMatch(p, /await video\.play\(\)/, 'play is never waited on');
+  // (INTRO-SHADOW: as loud as the sound switch and the Music slider say; held while the game is put away; and nothing left listening)
+  assert.match(p, /const level = filmLevel\(\);\n\s*video\.volume = level;\n\s*video\.muted = level === 0;/);
+  assert.match(readFileSync('src/render/sound.ts', 'utf8'), /export const filmLevel = \(\): number => \(muted \? 0 : musicLevel\(\)\);/);
+  assert.match(p, /if \(document\.hidden\) \{\n\s*clearTimeout\(timer\);\n\s*video\.pause\(\);/);
+  // (a skipped film's sound fades, not cut; its picture and its taps go at once)
+  assert.ok(FILM_HUSH_MS > 0 && FILM_HUSH_MS <= 250);
+  assert.match(fin, /video\.volume = from \* \(1 - k\);/);
+  assert.match(fin, /else if \(hush\) \{\n\s*host\.classList\.add\('efGone'\);\n\s*setTimeout\(empty, hush \+ 40\);/);
+  assert.ok(fin.includes("document.removeEventListener('visibilitychange', onSight)"));
   assert.ok(BACK_LAYERS.some((l) => l.sel === '#filmHost' && l.act?.includes('.efSkip')));
 });

@@ -68,8 +68,16 @@ function take(tk) {
   for (const v of y) peak = Math.max(peak, Math.abs(v));
   const g = 10 ** (-1 / 20) / Math.max(1e-6, peak);
   for (let i = 0; i < y.length; i++) y[i] *= g;
-  return y;
+  return tk.drive ? driven(y, tk.drive) : y;
 }
+
+/** FIX-SOUND: a take whose sharp first crack held its whole level down (the step 2's peak cap left it well under its fellows): pushed
+ *  `db` louder into a limiter at the same peak of -1 dBFS, so its body comes up and the crack does not. */
+function driven(y, db) {
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-f', 'f32le', '-ar', `${RATE}`, '-ac', '1', '-i', '-', '-af', DRIVE(db), '-f', 'f32le', '-'], { input: Buffer.from(y.buffer, y.byteOffset, y.byteLength), maxBuffer: 1 << 28 });
+  return new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
+}
+const DRIVE = (db) => `volume=${db}dB,alimiter=limit=0.89:attack=0.5:release=40:level=false`;
 
 function encode(y, file) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', `${RATE}`, '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '32k', '-application', 'audio',
@@ -117,7 +125,8 @@ for (const cue of Object.keys(TAKES)) {
     // (as loud as the synth by the meter, but a peak held under +3 dB at gain 1: the master's limiter catches the rest)
     let db = s.mMax - m.mMax;
     db = Math.min(db, 3 - m.peak);
-    const gain = +(10 ** (db / 20)).toFixed(3);
+    // (`lift`: a take still under its fellows at that cap, let a little past it by hand)
+    const gain = +(10 ** (db / 20) * (TAKES[cue][i - 1].lift ?? 1)).toFixed(3);
     const bytes = statSync(`${OUT}/${file}.opus`).size;
     manifest[cue].push({ file, seconds: +m.seconds.toFixed(3), bytes, gain });
     rows.push(`${file}\t${m.seconds.toFixed(2)} s\t${bytes} B\tsynth ${s.mMax.toFixed(1)}\tfile ${m.mMax.toFixed(1)}\tgain ${gain}`);

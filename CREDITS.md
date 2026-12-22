@@ -944,11 +944,17 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   `docs/notes/keep-map-2.md` and `docs/notes/keep-map-3.md`.
 - **The game's films** (EIDOLON-FILM, EIDOLON-FILM-WIRE and FILM-WIRE-2, `src/films/*.mp4` and `src/films/ending/*.mp4`): short films staged
   and rendered in Blender by `tools/eidolon-film/` and the kits built on it (`tools/warlord-films-1/` to `3/`, `tools/army-broken-films/`,
-  `tools/keep-grows-films/`, `tools/ending-road-films/`, `tools/intro-film/`) round the game's own paintings (the Eidolons, the Sanctum, the
+  `tools/keep-grows-films/`, `tools/ending-road-films/`; the intro is its own, below) round the game's own paintings (the Eidolons, the Sanctum, the
   lands, the foes, the rulers, the war table and its pieces, the keep, the gear the pieces are drawn from), graded and captioned by their
   `post.py`. Their sound is the game's own: its original music (EPIC-MUSIC), the music *Emotional Piano Loop* by Extenz, *Battle March*
   (OpenGameArt.org) and *Soliloquy* by Matthew Pablo, as credited under the music above, and the CC0 sound effects of CC0-SOUNDS. See
   `docs/notes/eidolon-film.md`, `docs/notes/eidolon-film-wire.md` and `docs/notes/film-wire-2.md`.
+- **The intro, a shadow play** (INTRO-SHADOW, `src/films/intro.mp4`): not Blender's but drawn and lit by the game's own code
+  (`tools/intro-shadow/`): black paper cut from the outlines of the game's own paintings and sheets (the cutscene paintings, the hero
+  portraits, the war table's keep, the foe sheets painted again, the Dread Pirate's ship) before a wall of stained glass whose colours are taken from the cutscene
+  lands. Its music is the game's own `camp` and `victory` (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and *Battle March*
+  (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
+  Cinzel Decorative. See `docs/notes/intro-shadow.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

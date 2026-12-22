@@ -137,6 +137,13 @@ export const audit = (page, opts = {}) =>
       }
       if (own && /hidden|clip/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1 && cs.textOverflow !== 'ellipsis') out.push(['clip-x', name(e), `${e.scrollWidth}>${e.clientWidth} "${word(e)}"`]);
       if (own && /hidden|clip/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 3 && !cs.webkitLineClamp?.match(/\d/)) out.push(['clip-y', name(e), `${e.scrollHeight}>${e.clientHeight} "${word(e)}"`]);
+      // (words squeezed in a flex column: taller than their box, with nothing to clip them, and running under the next thing)
+      if (own && cs.overflowY === 'visible' && cs.display !== 'inline' && e.clientHeight > 0 && e.scrollHeight > e.clientHeight + 2 && !onTop(e)) {
+        const nx = e.nextElementSibling;
+        const nr = nx && seen(nx) ? nx.getBoundingClientRect() : null;
+        const under = nr && nr.top < r.top + e.scrollHeight - 2 && nr.bottom > r.bottom && nr.left < r.right && nr.right > r.left;
+        out.push([under ? 'squeezed-under' : 'squeezed', name(e), `${e.scrollHeight}>${e.clientHeight} "${word(e)}"`]);
+      }
       if (/auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 4 && !onTop(e)) out.push(['scrolls', name(e), `${e.scrollHeight}>${e.clientHeight}`]);
       if (/auto|scroll/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 4 && !onTop(e)) out.push(['scrolls-x', name(e), `${e.scrollWidth}>${e.clientWidth}`]);
     }

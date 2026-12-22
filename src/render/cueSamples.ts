@@ -12,6 +12,12 @@ export const CUE_SAMPLES: Partial<Record<Cue, readonly CueSampleFile[]>> = CUE_S
 /** Every file, as `sfx/cues/<file>.opus` names it (the service worker caches each: `build.mjs`). */
 export const SAMPLE_FILES: readonly string[] = Object.values(CUE_SAMPLES).flatMap((takes) => (takes ?? []).map((f) => f.file));
 
+/** FIX-SOUND: the cues nothing in the game calls any more (the withdrawn Assault's; the old rune bench's bar): kept, files and all, for the
+ *  day they are wanted, but never fetched or decoded, so they cost a phone no memory. `test/fix-sound.test.ts` holds the list to the code. */
+export const UNCALLED: ReadonlySet<Cue> = new Set<Cue>(['gateHit', 'wallHit', 'ramHit', 'gateBreak', 'wallBreak', 'ladderUp', 'ladderDown', 'trebLoose', 'fuse', 'drumSilenced', 'keepFall', 'hostMarch', 'lastHold', 'runeSlide']);
+/** The files loaded on the first tap: every one a cue in use can play. */
+export const LOADED_FILES: readonly string[] = (Object.keys(CUE_SAMPLES) as Cue[]).filter((c) => !UNCALLED.has(c)).flatMap((c) => (CUE_SAMPLES[c] ?? []).map((f) => f.file));
+
 /** Where the files are served, next to the king's spells' (`sfx/`). */
 export const SAMPLE_DIR = 'sfx/cues/';
 

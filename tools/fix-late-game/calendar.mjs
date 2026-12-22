@@ -8,7 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import { phone, done, faults, OUT } from './cal-lib.mjs';
 
-const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const only = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--w');
 const log = [];
 const fails = [];
 const say = (s) => { console.log(s); log.push(s); };
@@ -256,6 +256,55 @@ const WALKS = {
     const h = await offer(p);
     check(h.hoursLeft === 72, `the clock a day back: 72 hours from now at the most (${h.hoursLeft})`);
     await p.close();
+  },
+  /** The changeover to one Monday week (31 December to 10 January is one week of eleven days), at the three phones: the daily won in the
+   *  page on 4, 5 and 11 January by a save that had the week's Warband chests on 2 January and by one that had not. The win is a real
+   *  one of the day's last wave (its foes' health taken down by hand); the chests are what the page itself paid. (The plea cannot be
+   *  walked: the Nemesis War, which sells it, is switched off for players, `NEMESIS`; its week is held by the rule tests.)
+   *  `--w 360` walks one phone, `--had` / `--none` one of the two saves, so the six can be run side by side. */
+  async changeover() {
+    const ten = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7, 1: 7, 2: 7, 3: 1 } };
+    const win = async (p, day) => {
+      await dailyCard(p);
+      await fightDaily(p);
+      const got = await p.page.evaluate(() => {
+        const g = window.__game;
+        g.run.stage = 10;
+        g.newBattle();
+        g.endIntro?.();
+        g.autoArrange();
+        g.begin();
+        g.speed = 3;
+        return { phase: g.b.phase, before: g.meta.stash.length };
+      });
+      for (let i = 0; i < 60; i++) {
+        const over = await p.page.evaluate(() => { const g = window.__game; for (const u of g.b.units) { if (u.side === 'foe') u.hp = Math.min(u.hp, 1); else u.hp = u.maxHp; } return g.b.phase === 'won' && !!g.settled; });
+        if (over) break;
+        await p.page.clock.runFor(500);
+      }
+      await p.page.waitForTimeout(400);
+      const r = await p.page.evaluate((n) => { const g = window.__game; return { won: g.b.phase, cleared: !!g.run.cleared, chests: g.meta.stash.slice(n).map((c) => c.army), result: document.getElementById('result')?.innerText.replace(/\s+/g, ' ').slice(0, 160) }; }, got.before);
+      say(`  ${p.name}, ${day}: ${JSON.stringify(r)}`);
+      return r;
+    };
+    const one = async (w, h, had) => {
+      const p = await phone({ name: `${w}x${h} ${had ? 'had them on 2 January' : 'had none'}`, w, h });
+      p.edit((m) => { for (const id of Object.keys(m.armies)) m.armies[id] = { ...ten }; m.stash = []; if (had) m.daily['20270102'] = { best: 0, plays: 1, cleared: true, over: true, wave: 10 }; });
+      for (const [when, words, want] of [['2027-01-04T10:00:00', 'Monday 4 January', !had], ['2027-01-05T10:00:00', 'Tuesday 5 January', false], ['2027-01-11T10:00:00', 'Monday 11 January', true]]) {
+        await p.open(when);
+        const r = await win(p, words);
+        const n = r.chests.filter((a) => a !== 'daily').length;
+        check(r.cleared && r.chests.includes('daily'), `${p.name}, ${words}: the daily is won and its chest paid`);
+        check(want ? n > 0 : n === 0, `${p.name}, ${words}: ${want ? 'the Warbands\' chests come' : 'no Warband chest'} (${n})`);
+        await home(p);
+        if (words.includes('Monday')) await p.shot(`changeover-${w}-${had ? 'had' : 'none'}-${when.slice(5, 10)}`);
+        const s = await p.state();
+        check(s.bad.length === 0, `${p.name}, ${words}: nothing broken on the page`);
+      }
+      await p.close();
+    };
+    const sizes = [[393, 852], [360, 780], [412, 915]].filter(([w]) => !process.argv.includes('--w') || w === Number(process.argv[process.argv.indexOf('--w') + 1]));
+    for (const [w, h] of sizes) for (const had of [true, false].filter((x) => !process.argv.includes(x ? '--none' : '--had'))) await one(w, h, had);
   },
 };
 

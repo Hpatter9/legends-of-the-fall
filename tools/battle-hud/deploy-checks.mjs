@@ -61,11 +61,11 @@ export async function checkDeployment(page, { prefix, w }) {
   await shot('placed');
   check('battle synergies use painted badges', await page.locator('#traits .trait .thead').evaluateAll(es=>es.length>0&&es.every(e=>e.querySelector('img.battleTraitIcon'))));
   await page.locator('#pack').tap();
-  check('Pack opens', await page.locator('#events').isVisible());
-  await page.locator('#events header button').click();
+  check('Pack opens', await page.locator('#satchel').isVisible());
+  await page.locator('#satchel .omBack').click();
   await page.locator('#formBtn').click();
   check('Formation opens', await page.locator('#tacticSheet').isVisible());
-  await page.locator('#tacticSheet .tacClose').click();
+  await page.locator('#tacticSheet .omBack').click();
   // Drag a real fielded hero back into the broad bench return area.
   const from = await page.evaluate(()=>{
     const g=window.__game, heroes=g.b.units.filter(u=>u.side==='hero'&&u.alive&&u.tag!==undefined);
@@ -95,9 +95,9 @@ export async function checkDeployment(page, { prefix, w }) {
   check('normal hero chips use painted icons', await page.locator('#fightHud .fhIcon').evaluateAll(es=>es.length>0&&es.every(e=>e.tagName==='IMG'&&e.classList.contains('fhPaintedIcon'))));
   await page.locator('#fightHud .fhChip').first().click();
   await shot('skill');
-  await page.locator('.fhSheet:not([hidden]) [data-tab="ult"]').click();
-  check('ultimate uses painted icon', await page.locator('.fhSheet:not([hidden]) .fsHead .fhPaintedIcon').count()===1);
-  await page.locator('.fhSheet:not([hidden]) .fsClose').click();
+  await page.locator('#skillSheet [data-tab="ult"]').click();
+  check('ultimate uses painted icon', await page.locator('#skillSheet .fsIcon .fhPaintedIcon').count()===1);
+  await page.locator('#skillSheet .omBack').click();
   await page.locator('#hudSpells .spell:is([data-id="shield"],[data-id="heal"],[data-id="meteor"])').first().click();
   check('painted king spell still arms', await page.locator('#hudSpells .spell.armed').count()===1);
   await page.locator('#hudSpells .spell.armed').click();

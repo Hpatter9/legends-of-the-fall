@@ -172,6 +172,8 @@ export interface LootItem {
   /** KEPT-RELICS: the relic whose shards these are (`n` of them), and the rank they took it to (0 locked). */
   relic?: KeptId;
   rank?: number;
+  /** FIX-LATE-GAME: the crowns paid for the bundle's shards past the relic's highest rank (none: every shard was used). */
+  over?: number;
   /** The spell a scroll teaches (`spellSources.ts`). */
   spell?: SpellId;
   /** The chest's big prize. */
@@ -335,7 +337,7 @@ export function relicOrCrowns(m: Meta, x: Bundle, apply: boolean): LootItem[] {
 export function relicLoot(m: Meta, x: Bundle, apply: boolean): LootItem {
   // (FIX-PAID: shards past the relic's highest rank come as crowns, and the line says so)
   const { to: rank, crowns } = apply ? addShards(m, x.id, x.n) : shardsPeek(m, x.id, x.n);
-  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}${overWords(crowns)}`, n: x.n, relic: x.id, rank, ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
+  return { type: 'relic', text: `${x.n} relic shards · ${KEPT[x.id].name}${overWords(crowns)}`, n: x.n, relic: x.id, rank, ...(crowns ? { over: crowns } : {}), ...(KEPT[x.id].rarity === 'legendary' ? { prize: true } : {}) };
 }
 
 /** RELEASE-TRIM (`docs/notes/release-trim.md`): what the Assault paid, moved where every player reaches, at the rate it came at. An army's
@@ -385,7 +387,11 @@ export function sumLoot(loots: readonly Loot[]): LootSummary {
       else if (it.type === 'tomes' && it.size) out.tomes = addTomes(out.tomes, { [it.size]: it.n ?? 0 });
       else if (it.type === 'spell') out.spells.push(it);
       else if (it.type === 'book') out.books.push(it);
-      else if (it.type === 'relic') out.relics.push(it);
+      else if (it.type === 'relic') {
+        out.relics.push(it);
+        // (FIX-LATE-GAME: the crowns a full relic's shards were paid as are crowns the chests held)
+        out.crowns += it.over ?? 0;
+      }
       else if (it.type === 'ores' && it.trait) ores.push({ trait: it.trait, n: it.n ?? 0 });
     }
   out.ores = sumOres(ores);
