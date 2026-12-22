@@ -62,7 +62,11 @@ export class FakeNode {
 
 export class FakeContext {
   static made: FakeNode[] = [];
-  currentTime = 0;
+  /** The clock runs with real time while the context does, and stands still while it is suspended, as a browser's does. */
+  private ran = 0;
+  private since = performance.now();
+  get currentTime(): number { return this.ran + (this.state === 'running' ? (performance.now() - this.since) / 1000 : 0); }
+  set currentTime(v: number) { this.ran = v; this.since = performance.now(); }
   sampleRate = 8000;
   state: AudioContextState = 'running';
   destination = new FakeNode();
@@ -79,8 +83,8 @@ export class FakeContext {
   createChannelSplitter() { return new FakeNode(this); }
   createDelay() { return new FakeNode(this); }
   createBuffer(_c: number, n: number) { const d = new Float32Array(n); return { getChannelData: () => d, length: n, duration: n / this.sampleRate }; }
-  async resume() { this.state = 'running'; }
-  async suspend() { this.state = 'suspended'; }
+  async resume() { if (this.state !== 'running') { this.since = performance.now(); this.state = 'running'; } }
+  async suspend() { if (this.state === 'running') { this.ran = this.currentTime; this.state = 'suspended'; } }
   async close() { this.state = 'closed'; }
 }
 

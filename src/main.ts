@@ -254,8 +254,8 @@ import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setScene, setup, startFight } from './render/sound';
-import { BOSS_TRACK, endOfFight, trackOfRun } from './render/battleMusic';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
+import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
 import { installTapGuard } from './tapGuard';
@@ -1938,7 +1938,7 @@ class Game {
       play(tl.mode === 'full' ? 'sceneBoss' : 'boom');
       if (tl.mode === 'full') {
         duck(false, 'bossDrone');
-        setMusic(BOSS_TRACK);
+        bossArrives();
       }
     }
     const jolt = shakeAt(tl, t, reduced, it.lastT);
@@ -2022,7 +2022,7 @@ class Game {
     if (this.entranceShade.parent && !this.entranceShade.destroyed) this.entranceShade.parent.removeChild(this.entranceShade);
     duck(false, 'bossDrone');
     // (skipped before the name landed: the boss track still comes in)
-    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) setMusic(BOSS_TRACK);
+    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) bossArrives();
     this.zoom = this.tzoom = 1;
     this.focus();
   }
@@ -6712,6 +6712,8 @@ function overBench(x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
 
+// (FIX-SOUND: the sound's own ear for a tap comes before the guards that may swallow it)
+listenForTaps();
 // (MENU-GLITCH: a tap that opens a panel does not also press what of it is under the finger)
 // (POPUP-GUARD: first in line, before the ghost-click guard and the page's own listeners)
 installPopupGuard();
