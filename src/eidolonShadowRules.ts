@@ -11,22 +11,23 @@ import type { Cue } from './render/soundRules';
 export type CallStyle = 'now' | 'shadow';
 export const CALL_STYLE: CallStyle = 'now';
 
-/** One Eidolon's film: how long it runs, what the short call plays of it (its last stretch), and its sounds by the film's own time (the film
- *  is silent, so its sounds keep to the player's sliders, and a phone never refuses to start it). */
+/** One cut of an Eidolon's film: its file, how long it runs, and its sounds by the film's own time (the film is silent, so its sounds keep to
+ *  the player's sliders, and a phone never refuses to start it). */
 export interface ShadowFilm {
+  file: string;
   ms: number;
-  short: number;
   cues: readonly (readonly [number, Cue])[];
 }
-export const SHADOW_FILMS: Readonly<Record<string, ShadowFilm>> = {
+/** Each Eidolon's film: whole, and the short call's own cut. */
+export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: ShadowFilm }>> = {
   askel: {
-    ms: 4000,
-    short: 1700,
-    // (the gallop, the run through them, the leap's held breath, the fall)
-    cues: [[0, 'fireWhoosh'], [350, 'dash'], [700, 'dash'], [1080, 'hitHeavy'], [1100, 'fireWhoosh'], [1420, 'hitHeavy'], [1780, 'hitHeavy'], [2060, 'hitHeavy'], [2300, 'windGust'], [3200, 'riseSummon'], [3560, 'fireWhoosh']],
+    // (the coals and the eye; the slope and the first rank thrown; the breath drawn in; a held quiet, with nothing in it; and the roar, all of it at once)
+    full: { file: 'askel', ms: 4450, cues: [[0, 'crackle'], [400, 'fireWhoosh'], [820, 'dash'], [1140, 'dash'], [1240, 'hitHeavy'], [1400, 'hitHeavy'], [1640, 'windGust'], [2550, 'bossImpact'], [2555, 'fireBoom'], [2560, 'fireWhoosh'], [2950, 'fireWhoosh'], [3400, 'fireWhoosh'], [3860, 'fireWhoosh']] },
+    short: { file: 'askel-short', ms: 1600, cues: [[0, 'windGust'], [420, 'bossImpact'], [425, 'fireBoom'], [430, 'fireWhoosh'], [900, 'fireWhoosh'], [1230, 'fireWhoosh']] },
   },
 };
-export const shadowUrl = (id: string): string => `films/call/${id}.mp4`;
+export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];
+export const shadowUrl = (f: ShadowFilm): string => `films/call/${f.file}.mp4`;
 
 /** Whether this call is the shadow play: the style asks for it, the Eidolon has a film, the film is already in the page's hands (a call
  *  never waits on a fetch), and the player has not asked for less motion (they keep the still version). */
@@ -40,17 +41,18 @@ export const SHADOW_AFTER = { full: 1500, short: 1000 };
 /** The call's beats with the film in the place of everything before the strike, so its camera, skip, freeze and FREEZE-FIX's deadlines work on
  *  it as on any call. No painted pass (`PASS` is `EXIT`), as the new calls have none. */
 export function shadowMoment(id: string, full: boolean): MomentTimes {
-  const f = SHADOW_FILMS[id];
+  const f = filmOf(id, full);
   const from = full ? SHADOW_HORN : 0;
-  const strike = from + (full ? f.ms : f.short);
+  const strike = from + f.ms;
   const after = full ? SHADOW_AFTER.full : SHADOW_AFTER.short;
   return { HORN: 0, PASS: from, EXIT: from, SPRITE: from, BUILD: strike - 400, STRIKE: strike, BEAT: 240, AFTER: strike + Math.round(after * 0.6), RESUME: strike + after, HIT_STOP: full ? 110 : 80, SHAKE: 1, DIM: full ? 0.8 : 0.65, BARS: full };
 }
 /** Where the film is at `t` on the call's clock (seconds of it), or null when it is not up: before its cut, from the strike on, and once skipped. */
 export function filmAt(id: string, m: MomentTimes, t: number, skipped = false): number | null {
   if (skipped || t < m.EXIT || t >= m.STRIKE) return null;
-  const f = SHADOW_FILMS[id];
-  return (f.ms - (m.STRIKE - t)) / 1000;
+  return (filmOf(id, m.BARS).ms - (m.STRIKE - t)) / 1000;
 }
 /** How far the picture may drift from the call's clock before it is set right (s): less is a stutter to no purpose. */
 export const FILM_DRIFT = 0.12;
+/** The film ends in fire from edge to edge, going from left to right; it tears open on the board over this long (ms), the strike already landed. */
+export const FILM_TEAR_MS = 260;
