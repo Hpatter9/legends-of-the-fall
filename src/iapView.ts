@@ -113,8 +113,10 @@ export async function startPurchases(m: Meta, changed: () => void): Promise<void
 /** The page's look at the starter pack: its 72 hours begin once the second army is cleared. True if they began now. */
 export function lookStarter(m: Meta): boolean {
   if (!shopOn()) return false;
+  const from = m.purchases?.starterFrom;
   const began = noteStarter(m, Date.now());
-  if (began) saveMeta(m);
+  // (FIX-LATE-GAME: saved too when a start written by a clock that was ahead is brought back to now)
+  if (began || m.purchases?.starterFrom !== from) saveMeta(m);
   return began;
 }
 /** The Shop's medallion wears the "new" pip while the starter pack is on offer. */

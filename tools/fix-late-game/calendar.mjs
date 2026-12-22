@@ -210,6 +210,53 @@ const WALKS = {
     check(brd2 !== null && !/NaN|undefined|\d{3,} ?(h|d)\b/.test(brd2), `the board's waits read sanely (${brd2?.slice(0, 100)})`);
     await p.close();
   },
+  /** The starter pack's 72 hours (the Shop shown by the web build's `?shop=fake`) with the clock set forward, back and over a day's turn. */
+  async 'starter-offer'() {
+    const offer = (p) => p.page.evaluate(() => { const f = window.__game.meta.purchases?.starterFrom ?? null; return { from: f, hoursLeft: f === null ? null : Math.round(((f + 72 * 3600_000 - Date.now()) / 3600_000) * 10) / 10, pip: !!document.querySelector('.hasOffer, .starterPip, [class*=starter]') }; });
+    // (forward and back: the offer begun at 22:00 on 31 December; over the day's turn; a year ahead; put right)
+    let p = await phone({ name: 'starter, forward and back', query: '?shop=fake' });
+    await p.open('2026-12-31T22:00:00');
+    const a = await offer(p);
+    say(`  begun: ${JSON.stringify(a)}`);
+    check(a.from !== null && a.hoursLeft === 72, 'the offer begins with 72 hours');
+    await p.close();
+    await p.open('2027-01-01T01:00:00');
+    const b = await offer(p);
+    check(b.from === a.from && b.hoursLeft === 69, `over the day's turn it has 69 hours left (${b.hoursLeft})`);
+    await p.close();
+    await p.open('2028-01-01T01:00:00');
+    const c = await offer(p);
+    await note(p, 'a year ahead');
+    check(c.from === a.from && c.hoursLeft < 0, 'a year ahead it reads gone, and its start is not touched');
+    await p.close();
+    await p.open('2027-01-01T08:00:00');
+    const d = await offer(p);
+    check(d.from === a.from && d.hoursLeft === 62, `the clock put right, it is back with the 62 hours it truly has (${d.hoursLeft})`);
+    await p.close();
+    // (begun under a clock a year ahead, then put right: 72 hours from now, not a year)
+    p = await phone({ name: 'starter, begun a year ahead', query: '?shop=fake' });
+    await p.open('2028-01-01T08:00:00');
+    const e = await offer(p);
+    check(e.hoursLeft === 72, 'begun a year ahead: 72 hours');
+    await p.close();
+    await p.open('2027-01-01T08:00:00');
+    const f = await offer(p);
+    await note(p, 'begun a year ahead, the clock put right');
+    check(f.hoursLeft === 72, `the clock put right: 72 hours from now, not a year and 72 hours (${f.hoursLeft})`);
+    await p.close();
+    await p.open('2027-01-04T08:00:01');
+    const g = await offer(p);
+    check(g.hoursLeft < 0, 'and three days on it is gone');
+    await p.close();
+    // (the clock set back a day in the middle)
+    p = await phone({ name: 'starter, a day back', query: '?shop=fake' });
+    await p.open('2027-01-05T12:00:00');
+    await p.close();
+    await p.open('2027-01-04T12:00:00');
+    const h = await offer(p);
+    check(h.hoursLeft === 72, `the clock a day back: 72 hours from now at the most (${h.hoursLeft})`);
+    await p.close();
+  },
 };
 
 for (const [name, walk] of Object.entries(WALKS)) {
