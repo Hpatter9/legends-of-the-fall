@@ -9,6 +9,7 @@ import { FIELD_BANDS } from '../src/sim/foes';
 import { gradeBoost, stageBoost } from '../src/sim/run';
 import { mixSeed, Rng } from '../src/sim/rng';
 import { ALL_HEROES, COMING_HEROES, UNITS } from '../src/sim/units';
+import type { EquipStats } from '../src/sim/equipment';
 import { masteryAt, MASTERY_AUTO } from './skills/mastery';
 
 export const TEAM = 5;
@@ -55,7 +56,12 @@ export function deploySpots(b: Battle, rng: Rng): [number, number][] {
 }
 
 /** What the sweep's fights are laid with beyond their stage: the level of the land's traps and hazards (0, none, unless a tool sets it). */
-export const SWEEP = { hazards: 0 };
+export const SWEEP: { hazards: number; /** What a hero wears in the sweep beyond its level (FIX-PAID 3: its talents, `tools/fix-paid/pow-sweep.ts`); nothing unless a tool sets it. */ equip?: (kind: string) => EquipStats | undefined } = { hazards: 0 };
+
+const dressed = (kind: string, boost: Boost): Boost => {
+  const equip = SWEEP.equip?.(kind);
+  return equip ? { ...boost, equip } : boost;
+};
 
 export interface Played {
   won: boolean;
@@ -72,7 +78,7 @@ export function play(seed: number, band: string, foes: Stage, team: string[], gr
   // (LIVING-FIELDS: a fight made outside a run has no traps or hazards; the balance tools set a level so the table sees them: `tools/living-fields/switch.ts`)
   const b = startBattle(seed, band, SWEEP.hazards ? { ...foes, hazards: SWEEP.hazards } : foes);
   const spots = deploySpots(b, new Rng(mixSeed(seed, 0xba1a)));
-  team.forEach((id, i) => place(b, id, spots[i][0], spots[i][1], undefined, sweepBoost(grade, level)));
+  team.forEach((id, i) => place(b, id, spots[i][0], spots[i][1], undefined, dressed(id, sweepBoost(grade, level))));
   const out: Played = { won: false, dealt: new Map(), taken: new Map() };
   // (the events name fighters by id; a fighter can be added mid-fight, so look each one up as it comes)
   const unitOf = (id: number) => b.units.find((x) => x.id === id)!;
