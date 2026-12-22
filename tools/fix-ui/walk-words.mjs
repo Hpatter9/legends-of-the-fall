@@ -384,6 +384,19 @@ for (let n = 0; n < 4; n++) {
   scene(`quests${n}`, 'late', () => ({ extra: board(SETS()[n], 'going') }), boardScene(n, 'going'));
   scene(`questsDone${n}`, 'late', () => ({ extra: board(SETS()[n], 'done') }), boardScene(n, 'done'));
 }
+// (papers that would read the same, up together: each shows its chain's name in small letters, and "Wanted" stands small over the name)
+const TWINS = [['mythic-vael-trace', 'mythic-astrax-trace', 'mythic-ilyra-rite', 'mythic-orrun-rite', 'wantedAlphaAlive', 'wantedDevilLeader'], ['taleStarMargins', 'kqWitch1', 'mythic-orrun-trial', 'mythic-nyxara-trial', 'wantedBoneCaptain1', 'borderSurvey1']];
+for (const [n, ids] of TWINS.entries()) for (const state of ['going', 'unread']) {
+  scene(`questsTwins${n}-${state}`, 'late', () => ({ extra: board(ids, state) }), async (page) => {
+    await ev(page, () => window.__game.home.show('battle'));
+    await wait(page, 400);
+    await ev(page, () => window.__game.home.openQuests('board'));
+    await wait(page, 1500);
+    await shotBoth(page, `quest-twins${n}-${state}`, '#questBoard .omBody');
+    console.log('   TWINS', JSON.stringify(await ev(page, () => [...document.querySelectorAll('.qbPaper')].map((p) => [p.className, p.querySelector('.qbChain, .qbWanted')?.textContent, p.querySelector('.qbTitle')?.textContent, [...p.querySelectorAll('.qbChain, .qbTitle')].map((e) => [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight])]))));
+    say(`quest-twins${n}-${state}`, await cutOf(page, '#questBoard'));
+  });
+}
 scene('questsUnread0', 'late', () => ({ extra: board(SETS()[0], 'unread') }), boardScene(0, 'unread'));
 
 // ---- every quest's paper read once, to see how small `fitWords` shrinks its words (the list goes to quest-scan-<w>.tsv)

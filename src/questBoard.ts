@@ -18,7 +18,7 @@ import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, read
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, boardTitle, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, boardTitle, boardTitles, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -115,7 +115,7 @@ function titleEl(title: string): HTMLElement {
  * and at full colour, a sealed kind's seal broken, a small flag on its nail and its progress written in ink ("2 of 10");
  * **complete**, the same with the stamp.
  */
-function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButtonElement {
+function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean, said: { text: string; head?: string; wanted?: boolean }): HTMLButtonElement {
   const p = el('button', `qbPaper k-${t.kind} s-${t.state}`);
   p.type = 'button';
   place(p, box);
@@ -124,8 +124,9 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   p.append(artImg(t.kind, art));
   const face = el('span', 'qbFace');
   inset(face, wordsBox(t.kind, art));
-  if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) face.append(el('span', 'qbWanted', 'Wanted'));
-  face.append(titleEl(boardTitle(t.title)), el('small', 'qbGiver', t.giver));
+  if (said.head && !said.wanted) face.append(el('span', 'qbChain', said.head));
+  else if (t.kind === 'wanted' || said.wanted) face.append(el('span', 'qbWanted', 'Wanted'));
+  face.append(titleEl(said.text), el('small', 'qbGiver', t.giver));
   if (t.state === 'going') face.append(inkLine(t));
   p.append(face);
   const [nx, ny] = nailOf(t.kind, art);
@@ -329,6 +330,9 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const boxes = layBoard(w, h, places.map((p) => (p.id ? { id: p.id, q: questAt(m, p.at)!.q } : undefined)));
     const complete = places.filter((p) => p.state === 'complete').map((p) => p.id!);
     const land = reduced() ? [] : stampsToLand(complete, seenStamps());
+    // (each paper's title as it stands beside the others up)
+    const up = places.filter((p) => p.state !== 'empty' && p.at !== tearing);
+    const said = boardTitles(up.map((p) => { const { title, kind } = textOf(m, p.at, date)!; return { title, kind, sealed: p.state === 'unread' }; }));
     places.forEach((p: BoardPlace) => {
       const box = boxes[p.at];
       if (p.state === 'empty' || p.at === tearing) {
@@ -336,7 +340,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
         return;
       }
       const t = textOf(m, p.at, date)!;
-      const paper = paperOnBoard(t, box, land.includes(p.id!));
+      const paper = paperOnBoard(t, box, land.includes(p.id!), said[up.indexOf(p)]);
       if (fresh.has(p.at) && !reduced()) {
         paper.classList.add('pinning');
         paper.style.animationDelay = `${0.08 * [...fresh].indexOf(p.at)}s`;
@@ -510,7 +514,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
       const half = el('span', `qbHalf ${side} k-${kind}`);
       const face = el('span', 'qbFace');
       inset(face, wordsBox(kind, 'open'));
-      face.append(titleEl(t.title));
+      face.append(titleEl(boardTitle(t.title).text));
       half.append(artImg(kind, 'open'), face);
       rip.append(half);
     }

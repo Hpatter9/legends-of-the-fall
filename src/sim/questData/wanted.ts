@@ -62,7 +62,7 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'wantedAlphaAlive',
-    title: 'Wanted: the Alpha, Alive Enough',
+    title: 'Wanted: the Alpha, Alive-ish',
     giver: 'notice',
     needs: { kind: 'army', army: 'beasts' },
     stars: 3,
@@ -142,7 +142,7 @@ export const WANTED_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'wantedDevilLeader',
-    title: 'Wanted: the Devil Leader, Dead or Paid',
+    title: 'Wanted: the Devil, Dead or Paid',
     giver: 'notice',
     needs: { kind: 'army', army: 'infernal' },
     stars: 4,

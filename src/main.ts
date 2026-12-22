@@ -260,7 +260,7 @@ import { deployBox, deployClear, deployFit, deployView, type Top } from './rende
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
@@ -4165,8 +4165,11 @@ class Game {
       if ($('settings').hidden && this.paused === 'player' && !this.pauseCard) this.showPauseCard(true);
       // (FIX-FINGERS: a fight ran on under Settings, unseen. It is held while Settings is open and runs on as it closes; one the player
       // had paused stays paused, its card back)
-      if (!$('settings').hidden) this.pauseFight('settings', false);
+      const open = !$('settings').hidden;
+      if (open) this.pauseFight('settings', false);
       else if (this.paused === 'settings') this.resumeFight();
+      // (a fight held before Settings opened, by the player or a card, is heard only while Settings is up, and goes back to its quiet)
+      if (this.paused && this.paused !== 'settings') holdSound(!open);
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
@@ -4213,7 +4216,10 @@ class Game {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
-    holdSound(true);
+    // (FIX-FINGERS, the director's call: under Settings the music plays on, so its slider can be set by ear, as at the camp: the fight, held,
+    //  makes no sound of its own, and an ultimate's build-up still ringing fades)
+    if (why === 'settings') hushMoment();
+    else holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
     diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');

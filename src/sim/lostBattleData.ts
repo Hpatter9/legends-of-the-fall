@@ -4,7 +4,7 @@
 //
 // - **The Empty Dojo** (Ninefold Cut): Kenji; yokai students and the Last Master, a pale captain who blinks between his students.
 // - **Matins at the Chapel** (the Long Dawn): Selam or Linnea; four waves of the Undead Legion and no boss, the last wave a long one.
-// - **The Den Beneath the Snow** (the Old Hunger): Vuk; frost wolves and the Grandmother Wolf, who calls her pack.
+// - **The Den in the Snow** (the Old Hunger): Vuk; frost wolves and the Grandmother Wolf, who calls her pack.
 //
 // The voice: dry and warm, in British spelling. Pure data: no Pixi, no DOM.
 
@@ -60,7 +60,7 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
   {
     // (The Old Hunger, part 3: the oldest of the packs lies under the snow, and will give the hide to no one who runs)
     id: 'snowDen',
-    title: 'The Den Beneath the Snow',
+    title: 'The Den in the Snow',
     blurb: 'A den under a snow field: three waves of frost wolves, and the Grandmother Wolf, huge and white, who calls her pack.',
     land: 'snow',
     like: { army: 'wildwood', wave: 14 },
@@ -73,14 +73,14 @@ export const LOST_BATTLES: readonly QuestBattle[] = [
     ],
     boss: { name: 'The Grandmother Wolf', title: 'First of the Packs' },
     before: (c) =>
-      story('snowDen', 'The Den Beneath the Snow', 'snow', { vuk: hero(c[0] ?? 'werewolf', 230), gran: foe('alphaWolf', 450, 1.5, { name: 'The Grandmother Wolf', hidden: true }) }, [
+      story('snowDen', 'The Den in the Snow', 'snow', { vuk: hero(c[0] ?? 'werewolf', 230), gran: foe('alphaWolf', 450, 1.5, { name: 'The Grandmother Wolf', hidden: true }) }, [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'snow', caption: 'A den under the snow', lines: [tell('The snow here is deep and clean and has never been walked on. Below the drift, something very old is awake, and very hungry, and not at all in a hurry.')] },
         { cam: close('vuk'), ...shoot('close', 'vuk', 'pushIn'), weather: 'snow', lines: [say('vuk', 'She wrote the hide. She will know if I run. So I will walk in loudly instead.')] },
         { cam: wide(450, 205), ...shoot('low', 'gran', 'pushIn', 'smash'), weather: 'snow', acts: [{ who: 'gran', enter: 450, from: 'right' }], cue: 'boom', fx: ['shake'], title: card('The Grandmother Wolf', 'First of the Packs'), lines: [say('gran', 'Little cousin. You smell of fire and of company. Show me what the company has been eating.', 'shout')] },
         { cam: close('vuk'), ...shoot('close', 'vuk', 'snapZoom'), weather: 'snow', lines: [say('vuk', 'Mostly packs. Yours, I am afraid, among them.')] },
       ]),
     after: (c) =>
-      story('snowDenAfter', 'The Den Beneath the Snow', 'snow', { vuk: hero(c[0] ?? 'werewolf', 250) }, [
+      story('snowDenAfter', 'The Den in the Snow', 'snow', { vuk: hero(c[0] ?? 'werewolf', 250) }, [
         { cam: wide(290, 205), ...shoot('wide', undefined, 'pullOut'), weather: 'snow', lines: [tell('The Grandmother lies down in the snow, and her pack lies down round her, and the white wind drops, and nobody speaks for a while.')] },
         { cam: close('vuk'), ...shoot('close', 'vuk', 'still', 'dissolve'), hold: 1.2, lines: [say('vuk', 'She said not to waste it. I intend to be a terrible waste of nothing at all.')] },
       ]),

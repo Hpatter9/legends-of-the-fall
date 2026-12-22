@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.801.0',
+    date: '2026-12-21',
+    title: 'Light updates',
+    notes: ['Updates are light from now on: only the files that changed are fetched, about 10 MB in place of the whole game, and never in the middle of a run.', 'Small buttons keep their place under your finger, and an effect tapped in a fight opens its own words.', 'Every quest title fits its paper on the board, and the time to the next quest is easy to read.', 'Closing a hero\'s arrival no longer sends another raven, and Sound and Settings answer during the tutorial.', 'The music plays on while Settings is open in a fight, so its slider can be heard. A Boon you take is yours at once.'],
+  },
+  {
+    version: '0.800.0',
+    date: '2026-12-21',
+    title: 'The shadow play',
+    notes: ['A new intro: the tale of the Last Keep as a shadow play before stained glass. It plays once, as a new game begins.', 'As you place your heroes nothing covers them or their tiles: the view makes room, Formation stands clear of the Satchel, and the king fades when in the way.', 'One tap is one press, even from a finger that stutters, and quick taps on one button after another are no longer lost.', 'Sound from your very first tap, a boss\'s music straight through into the fight, louder critical hits, and the sound back by itself after a call.', 'Hawk and Wellspring runes grow at every level, Arcana is a true 15% for every hero, and more late-game, menu and Credits faults are mended.'],
+  },
+  {
     version: '0.799.0',
     date: '2026-12-21',
     title: 'Meant taps only',
