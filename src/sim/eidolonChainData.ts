@@ -506,7 +506,7 @@ export const LAST_SPARK: PieceDef = {
 export const QUARRY_BELL: PieceDef = {
   id: 'quarryBell',
   name: "The Goat's Bell",
-  lines: ["A cracked bell on a worn leather strap, off the neck of some goat long dead. It lay among the pit-lords' trophies.", 'Duchess stood over it until it was picked up, and she walked beside it all the way home.'],
+  lines: ["A cracked bell on a worn leather strap. It lay among the pit-lords' trophies, and nobody knows how old it is.", 'Duchess stood over it until it was picked up, and she walked beside it all the way home.'],
   art: 'silverBell',
 };
 export const PLUMB_LINE: PieceDef = {
