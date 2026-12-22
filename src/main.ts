@@ -151,6 +151,7 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { medal } from './paintedButton';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
@@ -253,6 +254,7 @@ import { fightSheets, heroSheets } from './render/fightSheetRules';
 import { loadRuler } from './render/rulerArt';
 import { RULERS } from './rulerRules';
 import { STARTER_HEROES } from './sim/starter';
+import { filmWait } from './openingRules';
 import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
 import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
@@ -607,13 +609,14 @@ class Game {
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
     const art = filmIn.then(() => Promise.all([loadRuler(rulerOf(settings().ruler).id).catch(() => undefined), loadBoardArt(), loadFx()]));
     // (FILM-WIRE-2: the intro follows Begin (a tap, so it plays with sound); once a save, never again: marked below, once there is one.
-    //  The pictures have two seconds to be done first: on a fast line, or with no connection, all their work would land on the film's first
-    //  moments, and the film was given up as one that will not start)
+    //  It waits for the pictures to be done where the line is fast, two seconds at the most where it is slow: `openingRules.ts`)
     const intro = fresh && storyFilmsOn(false) ? introFilm({}) : undefined;
     const film = async (): Promise<void> => {
       begun();
       if (!intro) return;
-      await Promise.race([art, new Promise((ok) => setTimeout(ok, 2000))]);
+      const code = performance.getEntriesByType('resource').find((r) => /\/game\.js(\?|$)/.test(r.name)) as PerformanceResourceTiming | undefined;
+      const wait = filmWait(code?.encodedBodySize ?? 0, code ? code.responseEnd - code.requestStart : 0);
+      await Promise.race([art, new Promise((ok) => setTimeout(ok, wait))]);
       await playStory(intro);
     };
     const title = fresh ? fontsIn.then(() => titleBeat()).then(film) : null;
@@ -5824,7 +5827,7 @@ class Game {
     panel.classList.toggle('returnHot', can && hot);
     const tag = $('returnTag');
     tag.hidden = !can;
-    if (can) tag.textContent = hot ? '↓ Return to bench' : '↓ Drag here for the bench';
+    if (can) tag.replaceChildren(medal('g-down'), hot ? 'Return to bench' : 'Drag here for the bench');
   }
 
   /** The hero a dragged hero `id` would merge into if let go at (x, y): a matching card on the bench under the finger or a few px from it,

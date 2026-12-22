@@ -11,6 +11,7 @@
 // blur, no rays. The picture lives on its own small Pixi canvas, made when a scene starts and dropped when it ends. It never
 // touches a battle.
 
+import { moreMark } from '../paintedButton';
 import { Application, BlurFilter, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture } from 'pixi.js';
 import { FEET, fillLine, plainText, STAGE_H, STAGE_W, SCENES, type Angle, type Scene, type SceneCue, type Shot, type Weather } from '../sim/sceneScripts';
 import { castOf, namesOf, type Cast, type Players } from '../sim/sceneRules';
@@ -195,7 +196,7 @@ class Hud {
   readonly host = el('div', 'csStage');
   private readonly who = el('div', 'csWho');
   private readonly text = el('div', 'csText');
-  private readonly more = el('div', 'csMore', '▾');
+  private readonly more = moreMark('csMore');
   private readonly cap = el('div', 'csCaption');
   private readonly title = el('div', 'csTitle');
   private readonly titleOver = el('small');

@@ -59,11 +59,17 @@ export async function open(w, h, kind = 'late', { extra = {}, settings = {}, fix
     }
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ruler: 'iron_stag', ...settings }));
   }, [m, settings, tips]);
-  await page.goto(base);
-  if (m) {
-    await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
-    await page.waitForTimeout(1500);
-    await clear(page);
+  // (a page that will not open is shut again: left open, each one slowed the next until none would)
+  try {
+    await page.goto(base);
+    if (m) {
+      await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
+      await page.waitForTimeout(1500);
+      await clear(page);
+    }
+  } catch (e) {
+    await ctx.close().catch(() => {});
+    throw e;
   }
   page.__size = `${w}`;
   return { ctx, page };
@@ -122,6 +128,7 @@ export const audit = (page, opts = {}) =>
         if (Math.abs(a / b - 1) > 0.12) out.push(['img-stretched', name(e), `${e.naturalWidth}x${e.naturalHeight} as ${Math.round(r.width)}x${Math.round(r.height)}`]);
       }
       const own = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent).join('');
+      if (own && /[★☆▲▼△▽◆◇●○✓✔✗✕✶❦◎⚒⚔☠✦✧♛♥▸▾▴⌂🔒]/u.test(own)) out.push(['glyph', name(e), own.trim().slice(0, 40)]);
       if (own && /\p{Extended_Pictographic}/u.test(own.replace(/[★☆▲▼✓✗✕×‹›←→↑↓♛♦◆●○•·⚔☠©®™]/g, ''))) out.push(['emoji', name(e), own.trim().slice(0, 40)]);
       const interactive = tag === 'BUTTON' || tag === 'A' || e.getAttribute('role') === 'button' || tag === 'INPUT' || tag === 'SELECT';
       if (interactive && cs.pointerEvents !== 'none' && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) {

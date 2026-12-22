@@ -1,3 +1,4 @@
+import { medal } from './paintedButton';
 import { battleNoteSource } from './battleNoteArt';
 // The JRPG results screen (JRPG-RECAP, `sim/jrpgRecap.ts` for its rules): a VICTORY (or DEFEAT) banner with the fight's time and
 // foes felled; a row for each hero with its face, level and an XP bar that fills live as the XP counts up, a "LEVEL UP!" burst, the
@@ -149,7 +150,8 @@ export function playResults(parts: { head: HTMLElement; body: HTMLElement }, d: 
     }
     head.append(facts);
   }
-  const skip = el('button', 'jrSkip', 'Skip ▸▸');
+  const skip = el('button', 'jrSkip', 'Skip');
+  skip.append(medal('skip'));
   skip.type = 'button';
   skip.setAttribute('aria-label', 'Skip the count');
   head.append(skip);
