@@ -1,0 +1,36 @@
+// FIRST-WIN (docs/notes/first-win.md), the owner's call: after a new player's first win the game points them to a fight they can win. The
+// camp pointed at the Undead Legion, called "Matched" or "Stretch" by an estimate that holds a full company against it; measured over the
+// save a new player really has (its band of three, level 7, its king's Decree, no spell yet), it is won 2 times in 105, and the Orc Warband's Hard 5.
+// - A newcomer: the first army beaten on Normal and nothing else, its party still under `GROWN` (the level the Legion becomes a fight at).
+// - Its next fight: the Daily, on a day whose boss such a party beats, until it has been played that day; else the first army again.
+// - Every other fight is called Overmatched for it (`armyChallenge`), so the camp, the war table and the army's page all say the same.
+// No fight is made easier or harder. Any other save is as before. Pure: no DOM.
+
+import { ARMIES, armyCleared, recordOf, type Army } from './armies';
+import { dailyBossName } from './daily';
+import { levelOfKind } from './levels';
+import type { Meta } from './meta';
+
+/** The party's average level at which the second army becomes a fair fight: won 58% of the time at level 10 to 11, 77% at 12 to 13. */
+export const GROWN = 12;
+/** The Dailies a newcomer's band wins at least seven times in ten, by the boss of the day (84% over all four; the Horned Ogre's and the
+ *  Boar King's are won about half the time). */
+export const FAIR_BOSSES: readonly string[] = ['Orc Warlord', 'Grove Spearlord', 'Minotaur Champion', 'Lich King'];
+
+const averageLevel = (m: Meta, party: readonly string[]): number => (party.length ? party.reduce((n, k) => n + levelOfKind(m, k), 0) / party.length : 1);
+
+/** The first army beaten on Normal, nothing else beaten yet. */
+export const onlyFirstBeaten = (m: Meta): boolean =>
+  armyCleared(m, ARMIES[0].id) && !ARMIES.some((a, i) => (i > 0 && armyCleared(m, a.id)) || Object.values(recordOf(m, a.id).hard ?? {}).some((h) => h.clears > 0));
+
+/** Such a save, its party not grown yet. */
+export const newcomer = (m: Meta, party: readonly string[] = m.party): boolean => onlyFirstBeaten(m) && averageLevel(m, party) < GROWN;
+
+/** A fight a newcomer is not ready for: any but the first army on Normal. */
+export const tooSoon = (m: Meta, a: Army, tier: number, party: readonly string[] = m.party): boolean => !(tier === 0 && a.id === ARMIES[0].id) && newcomer(m, party);
+
+/** What a newcomer is pointed to on `date` (null: not a newcomer, the camp points as ever). */
+export function firstWinStep(m: Meta, date: number): 'daily' | 'army' | null {
+  if (!newcomer(m)) return null;
+  return FAIR_BOSSES.includes(dailyBossName(date)) && !(m.daily[String(date)]?.plays) ? 'daily' : 'army';
+}

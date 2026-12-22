@@ -129,6 +129,13 @@ body:has(> #hallOfHeroes) #hmSheet * { animation-play-state: paused !important; 
 .hm-battle .hmGateCall span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @keyframes hmGateGlow { 0%, 100% { box-shadow: 0 0 6px #ffd98a44; } 50% { box-shadow: 0 0 14px #ffd98aaa; } }
 /* FIRST-HOUR-3: the call a new save's camp waits on glows the louder */
+/* FIRST-WIN: a newcomer's next fight, said in the banner's place, and the Daily's plaque glowing when it is that (a ring of
+   its own: a shadow on the painted button itself is not drawn) */
+.hm-battle .hmBanner.hmFirst { height: auto; min-height: 20px; line-height: 1.25; white-space: normal; padding: 3px 8px; color: #ffe9b0; text-shadow: 0 1px 2px #000; text-align: center; }
+.cpPlace.cpNext::after { content: ''; position: absolute; inset: 0; border-radius: 9px; box-shadow: 0 0 0 2px #ffe9b0, 0 0 20px 7px #ffd98a; pointer-events: none; animation: cpNextGlow 1.6s ease-in-out infinite; }
+@keyframes cpNextGlow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+html.lowPower .cpPlace.cpNext::after { animation: none; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .cpPlace.cpNext::after { animation: none; opacity: .85; } }
 .hm-battle .hmGateCall.hmLoud { border-color: #ffe08a; color: #fff3cf; animation: hmGateLoud 1.6s ease-in-out infinite; }
 @keyframes hmGateLoud { 0%, 100% { box-shadow: 0 0 8px #ffd98a77; } 50% { box-shadow: 0 0 22px #ffd98add, 0 0 4px #fff3cf; } }
 @media (prefers-reduced-motion: reduce) { .hm-battle .hmGateCall { animation: none; } }
