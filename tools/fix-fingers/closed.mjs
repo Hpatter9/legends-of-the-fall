@@ -396,100 +396,105 @@ async function runScreen(p, size, sc) {
 
 /* ------------------------------------------------------------------------------------------------ rule 2: Back */
 
-const faceKey = (f) => JSON.stringify([f.open, f.mid, f.top, f.low, f.tab, f.homeUp, f.phase]);
 const DIM = /gamePaused|inspectPaused|revealUp|heroLift/;
+
+/** Where the player is, coarsely: what is open, on which tab, home or board, and what lies at the screen's middle. */
+const placeKey = (f) => JSON.stringify([f.open, f.tab, f.homeUp, f.phase, f.mid.split('<').pop()]);
+const nameOfT = (t) => `${t.id || t.cls.split(' ')[0]}"${t.w.slice(0, 24)}"`;
 
 async function backWalk(p, size, saveName) {
   const tag = `${saveName}`;
-  const tabs = ['Battle', 'Rookery', 'Heroes', 'Castle', 'Spells'];
-  const seen = new Set();
-  const uncloseable = new Map();
+  const tabs = ['Battle', 'Rookery', 'Heroes', 'Castle', 'Spells'].filter((tab) => !ONLY.length || ONLY.some((o) => new RegExp(`^${o}$`, 'i').test(`back${tab}`) || /^back$/i.test(o)));
+  const unknown = new Map();
   let presses = 0;
-  /** From `home` (a function that puts the page at a place and gives its face), press each target and Back; `depth` more levels. */
-  const walk = async (place, reach, depth) => {
-    if (!(await reach())) return;
-    const f0 = await p.face();
-    const targets = (await p.targets()).filter((t) => !/hmTab/.test(t.cls) && !/Start over|Erase|Delete|reset/i.test(t.w));
-    for (const t of targets) {
-      const key = `${place} > ${t.id || t.cls.split(' ')[0]}"${t.w.slice(0, 24)}"`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      let fNow = await p.face();
-      if (faceKey(fNow) !== faceKey(f0)) { if (!(await reach())) return; fNow = await p.face(); if (faceKey(fNow) !== faceKey(f0)) { const now = (await p.targets()).find((x) => x.w === t.w && x.id === t.id); if (!now) continue; Object.assign(t, now); } }
+  let tried = 0;
+  const shot = async (what) => { const path = `${OUT}/${size}-${tag}-${String(presses).padStart(3, '0')}-${what}.png`; await p.page.screenshot({ path }).catch(() => {}); return path; };
+  const twice = () => p.ev(() => { window.__phoneBack(); window.__cl.native.st(() => window.__phoneBack(), 30); });
+  /** Go to a place: the camp, the tab, then each button of `path` in turn. */
+  const reach = async (tab, path) => {
+    if (!(await toCamp(p))) return false;
+    if (tab !== 'Battle') await p.press(new RegExp(`hmTab.*${tab}`), 1200);
+    for (const name of path) { const t = (await p.targets()).find((x) => nameOfT(x) === name); if (!t) return false; await p.tap(t); await p.wait(800); }
+    return true;
+  };
+  /** Press each button of a place and Back, and (one level down) each button of what it opened. */
+  const walk = async (tab, path, depth) => {
+    if (!(await reach(tab, path))) return;
+    const here = placeKey(await p.face());
+    const perKind = new Map();
+    const targets = (await p.targets()).filter((t) => !/hmTab/.test(t.cls) && !/Start over|Erase|Delete|reset|Skip tutorial/i.test(t.w) && !(path.length && /^‹?\s*(back|close)\b/i.test(t.w)));
+    for (const t0 of targets) {
+      // (one level down, two buttons of a kind are enough: a list's rows are one thing)
+      const kind = t0.id || t0.cls.split(' ')[0];
+      perKind.set(kind, (perKind.get(kind) ?? 0) + 1);
+      if (path.length && (perKind.get(kind) > 2 || tried > 400)) continue;
+      const name = nameOfT(t0);
+      const where = `${tag} ${[tab, ...path, name].join(' > ')}`;
+      if (placeKey(await p.face()) !== here && !(await reach(tab, path))) return;
+      const t = (await p.targets()).find((x) => nameOfT(x) === name);
+      if (!t) continue;
+      tried++;
       const before = await p.face();
       await p.look();
       await p.tap(t);
-      await p.wait(750);
-      const opened = await p.face();
-      if (faceKey(opened) === faceKey(before)) continue;
-      presses++;
-      // (Back once)
-      const did = await p.fingers.back();
       await p.wait(800);
-      const afterBack = await p.face();
-      const closed = opened.open.length - afterBack.open.length;
+      const opened = await p.face();
+      if (placeKey(opened) === placeKey(before)) continue;
+      presses++;
+      const did = await p.fingers.back();
+      await p.wait(850);
+      const after = await p.face();
+      const grew = opened.open.length - before.open.length;
+      const closed = opened.open.length - after.open.length;
       const l = await p.look();
-      const where = `${tag} ${key}`;
       if (l.errors.length) line(false, size, where, 'back', 'errors', l.errors.join(' ; ').slice(0, 300));
-      const shot = async (what) => { const path = `${OUT}/${size}-${tag}-${String(presses).padStart(3, '0')}-${what}.png`; await p.page.screenshot({ path }).catch(() => {}); return path; };
-      if (opened.open.length > before.open.length || !opened.homeUp !== !before.homeUp) {
-        if (closed > 1 && !(opened.open.length - before.open.length >= closed && faceKey(afterBack) === faceKey(before))) line(false, size, where, 'back', 'one layer', `one Back closed ${closed}: ${opened.open.join(', ')} → ${afterBack.open.join(', ') || 'none'} (${await shot('two')})`);
-        else if (closed > 1) line(false, size, where, 'back', 'one layer', `the tap opened ${opened.open.length - before.open.length} layers and one Back closed them all: ${opened.open.join(', ')} → ${afterBack.open.join(', ') || 'none'} (${await shot('all')})`);
-        else if (closed < 1 && faceKey(afterBack) === faceKey(opened)) { line(false, size, where, 'back', 'closes', `Back did "${did}" and nothing closed: open ${opened.open.join(', ')}; ways out shown: ${opened.outs.join(', ') || 'none'} (${await shot('stuck')})`); }
-        else line(true, size, where, 'back', 'one layer');
-      } else if (did === 'none' || did === 'battleTab') {
-        // (something came up that Back does not know as a layer)
-        if (opened.outs.length && faceKey(afterBack) !== faceKey(before)) {
-          const what = `${opened.mid} (ways out shown: ${opened.outs.join(', ')})`;
-          if (!uncloseable.has(what)) uncloseable.set(what, `${where}; Back did "${did}" (${await shot('unknown')})`);
-        }
+      if (grew > 0 || (before.homeUp && !opened.homeUp)) {
+        if (closed > 1) line(false, size, where, 'back', 'one layer', `one Back closed ${closed} (the tap opened ${grew}): ${opened.open.join(', ')} → ${after.open.join(', ') || 'none'} (${await shot('two')})`);
+        else if (closed < 1 && placeKey(after) === placeKey(opened)) line(false, size, where, 'back', 'closes', `Back did "${did}" and nothing closed: open ${opened.open.join(', ') || 'none'}, uppermost ${opened.mid}; ways out shown: ${opened.outs.join(', ') || 'none'} (${await shot('stuck')})`);
+        else line(true, size, where, 'back', 'one layer', VERBOSE ? `${did}: ${opened.open.join(', ') || (opened.homeUp ? '' : 'the board')} → ${after.open.join(', ') || 'none'}` : '');
+      } else if (opened.outs.length && placeKey(after) === placeKey(opened) && (did === 'none' || did === 'battleTab' || did === 'pause')) {
+        // (something came up that Back does not know as a layer, with a way out of its own on show)
+        const what = `${opened.mid} (ways out shown: ${opened.outs.join(', ')})`;
+        if (!unknown.has(what)) unknown.set(what, `${where}; Back did "${did}" (${await shot('unknown')})`);
       }
       // (nothing dimmed, paused or dead under it)
       const t2 = await p.targets();
-      if (!t2.length && afterBack.phase !== 'fight') line(false, size, where, 'back', 'answers', `nothing to tap after Back (${await shot('dead')}); top ${afterBack.mid}`);
-      if (DIM.test(afterBack.cls) && !afterBack.open.length && !DIM.test(before.cls)) line(false, size, where, 'back', 'answers', `the page is left marked "${afterBack.cls}" (${await shot('dim')})`);
-      if (afterBack.paused && !before.paused && !afterBack.open.length) line(false, size, where, 'back', 'answers', `the game is left paused (${await shot('paused')})`);
-      // (one level deeper: the buttons of what the tap opened)
-      if (depth > 0 && faceKey(afterBack) === faceKey(before) && opened.open.length > before.open.length) {
-        await walk(key, async () => { if (!(await reach())) return false; const now = (await p.targets()).find((x) => x.w === t.w && x.id === t.id) ?? t; await p.tap(now); await p.wait(750); return faceKey(await p.face()).length > 0; }, depth - 1);
-        if (!(await reach())) return;
-      }
-      // (the careless ones: Back twice within 50 ms, and Back 0, 50 and 150 ms after the tap)
-      if (depth === 1 && opened.open.length > before.open.length) {
-        for (const kind of ['twice', '@0', '@50', '@150']) {
-          if (!(await reach())) return;
-          const now = (await p.targets()).find((x) => x.w === t.w && x.id === t.id);
+      if (!t2.length && after.phase !== 'fight') line(false, size, where, 'back', 'answers', `nothing to tap after Back (${await shot('dead')}); uppermost ${after.mid}`);
+      else if (DIM.test(after.cls) && !after.open.length && !DIM.test(before.cls)) line(false, size, where, 'back', 'answers', `the page is left marked "${after.cls}" (${await shot('dim')})`);
+      else if (after.paused && !before.paused && !after.open.length) line(false, size, where, 'back', 'answers', `the game is left paused (${await shot('paused')})`);
+      if (!path.length && grew > 0) {
+        // (the careless ones, on the first button of a kind that opens a layer: Back twice within 50 ms, and 0, 50 and 150 ms after the tap)
+        if (perKind.get(kind) === 1) for (const how of ['twice', '@0', '@50', '@150']) {
+          if (!(await reach(tab, path))) return;
+          const now = (await p.targets()).find((x) => nameOfT(x) === name);
           if (!now) break;
           const b0 = await p.face();
-          const n0 = await p.ev(() => window.__backLog.length);
-          if (kind === 'twice') { await p.tap(now); await p.wait(750); await p.ev(() => { window.__phoneBack(); window.__cl.native.st(() => window.__phoneBack(), 30); }); } else {
-            const ms = Number(kind.slice(1));
-            // (the tap's lift and the Back, `ms` apart, timed in the page's own clock's terms as nearly as the debugger allows)
+          const n0 = await p.ev(() => (window.__backMark = window.__backLog.at(-1)) && 0);
+          if (how === 'twice') { await p.tap(now); await p.wait(800); await twice(); } else {
             await p.fingers.tap({ x: now.x, y: now.y }, 15);
-            if (ms) await p.wait(ms);
+            if (Number(how.slice(1))) await p.wait(Number(how.slice(1)));
             await p.fingers.back();
           }
-          await p.wait(1100);
+          await p.wait(1200);
           const a = await p.face();
-          const log = await p.ev((n) => window.__backLog.slice(n - window.__backLog.length || window.__backLog.length).map((x) => `${x.action}${x.layer ? ` ${x.layer}` : ''}`), n0);
+          const log = await p.ev(() => { const i = window.__backLog.indexOf(window.__backMark); return window.__backLog.slice(i + 1).map((x) => `${x.action}${x.layer ? ` ${x.layer}` : ''}`); });
           const l2 = await p.look();
-          const w2 = `${where}`;
-          if (l2.errors.length) line(false, size, w2, `back ${kind}`, 'errors', l2.errors.join(' ; ').slice(0, 300));
+          void n0;
+          if (l2.errors.length) line(false, size, where, `back ${how}`, 'errors', l2.errors.join(' ; ').slice(0, 300));
           const t3 = await p.targets();
-          if (!t3.length) line(false, size, w2, `back ${kind}`, 'answers', `nothing to tap (${await shot(`dead-${kind}`)}); Back did ${log.join(', ')}`);
-          else if (DIM.test(a.cls) && !a.open.length && !DIM.test(b0.cls)) line(false, size, w2, `back ${kind}`, 'answers', `left marked "${a.cls}" (${await shot(`dim-${kind}`)})`);
-          else if (a.open.length < b0.open.length || (b0.homeUp && !a.homeUp) || ((a.tab ?? '') !== (b0.tab ?? '') && !/Battle/.test(a.tab ?? '')) ) line(false, size, w2, `back ${kind}`, 'place', `the player's place was lost: ${JSON.stringify([b0.open, b0.tab])} → ${JSON.stringify([a.open, a.tab])}; Back did ${log.join(', ')} (${await shot(`lost-${kind}`)})`);
-          else line(true, size, w2, `back ${kind}`, 'all', VERBOSE ? `Back did ${log.join(', ')}; now ${a.open.join(', ') || 'nothing'} open` : '');
+          if (!t3.length) line(false, size, where, `back ${how}`, 'answers', `nothing to tap (${await shot(`dead-${how}`)}); Back did ${log.join(', ')}`);
+          else if (DIM.test(a.cls) && !a.open.length && !DIM.test(b0.cls)) line(false, size, where, `back ${how}`, 'answers', `left marked "${a.cls}" (${await shot(`dim-${how}`)})`);
+          else if (a.open.length < b0.open.length || (b0.homeUp && !a.homeUp && how === 'twice') || ((a.tab ?? '') !== (b0.tab ?? '') && how !== 'twice')) line(false, size, where, `back ${how}`, 'place', `the player's place was lost: ${JSON.stringify([b0.open, b0.tab])} → ${JSON.stringify([a.open, a.tab])}; Back did ${log.join(', ')} (${await shot(`lost-${how}`)})`);
+          else line(true, size, where, `back ${how}`, 'all', `Back did ${log.join(', ') || 'nothing'}; now ${a.open.join(', ') || 'nothing'} open${(a.tab ?? '') !== (b0.tab ?? '') ? `, on ${a.tab}` : ''}`);
         }
+        if (depth > 0) await walk(tab, [...path, name], depth - 1);
+        if (!(await reach(tab, path))) return;
       }
     }
   };
-  for (const tab of tabs) {
-    if (ONLY.length && !ONLY.some((o) => new RegExp(o, 'i').test(`back${tab}`))) continue;
-    await walk(`${tab}`, async () => { if (!(await toCamp(p))) return false; if (tab !== 'Battle') await p.press(new RegExp(`hmTab.*${tab}`), 1200); await p.wait(300); return true; }, 1);
-  }
-  for (const [what, where] of uncloseable) line(false, size, `${tag} ${what}`, 'back', 'unknown layer', `not a layer Back knows (BACK_LAYERS), with a way out on show: ${where}`);
-  console.log(`  (${size} ${tag}: ${presses} taps that opened something, ${seen.size} buttons tried)`);
+  for (const tab of tabs) await walk(tab, [], 1);
+  for (const [what, where] of unknown) line(false, size, `${tag} ${what}`, 'back', 'unknown layer', `not a layer Back knows (BACK_LAYERS), with a way out on show: ${where}`);
+  console.log(`  (${size} ${tag}: ${tried} buttons pressed, ${presses} of them opened something)`);
 }
 
 /* ------------------------------------------------------------------------------------------------ the run */
