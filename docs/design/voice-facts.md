@@ -15,7 +15,7 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 - **Ayame** (Kunoichi): raised on rooftops by people with no names; walked away when sent to kill a child, and is hunted for it.
 - **Natsu** (Archer): fed her village from the high crags; the village lives, in caves for the winter.
 - **Ravi** (Fire Wizard): burned his father's barn and the harvest in it as a boy of seven; does not trust small fires.
-- **Minh** (Peasant): held the lane one night with twelve neighbours, thirteen in all; nine are buried there. Four are left, himself among them (when he calls the twelve, three answer), and they stand in the same order.
+- **Minh** (Peasant): held the lane one night with twelve neighbours, thirteen in all; nine are buried there. He and the few left stand in the same order.
 - **Jiro** (Ninja Monk): killed an unarmed man with a sword at sixteen; twelve years striking a stone post, and it broke.
 - **Rhian** (Wanderer): twenty years on the long road with a kettle and herbs; learned her draughts in plague villages.
 - **Malia** (Lightning Mage): struck on a mountain at nine; storms follow her, and people stand well back.
@@ -76,18 +76,6 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 - **Siku** (Harpooner): twenty winters alone on the ice in a skin boat, feeding a village.
 - **Nakoa** (Sea Reaver): his island went under in one wave; the anchor is all he pulled out.
 
-## Added by the heroes' spoken lines
-
-- Kwame: the keep has a gate bell. Hideo: his hundred are "the rest of the hundred" to him; he writes to the families himself.
-- Natsu: thirty arrows at a time, and she walks out for them after. Maeve: the last of her eleven names is still alive.
-- Minh: he calls all twelve names after a fight; three answer. Lancer Bataar: he told a rider's mother himself how her son died.
-- Karim gives his wounds no name but "yours". Selam: linen, water and a prayer for each.
-- Zenon: what he pointed the curse at speaks to him, and laughs. Aram: the sword offers, and he refuses.
-- Kohaku's shrine stood empty for sixty years before soldiers came. Kavi: a hundred and eight strokes for the dead.
-- Tiziri drops a stone on a field for her father. Klara met one who knew her father's name. Nakoa's people chant their dead back to the
-  first canoe. Siku's grandfather threw as he does.
-- Raiden will never drum a retreat again. Aisling's bird was never tied. Klara sleeps by day. Vladislav has outlived everyone he saved.
-
 ## The armies
 
 - **Orcs**: the Warlord took the Red Tusk by killing its last lord, and has burned **nine** keeps. The books in the Library came out of them.
@@ -106,3 +94,14 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 - The Eidolons' pacts broke three hundred years ago. Gorm built the keep and cut "built this" on its lowest block. Vaelkhar came as a guest, wrote, and
   was never answered. Nivra is woken by a promise to come back for her. Voltara gave her last spark to the copper works.
 - The Bridge School: nine hundred years, one cut, all dead at their practice in one winter. The Grandmother Wolf was the first of the wolves.
+
+## Added by the heroes' spoken lines
+
+- Kwame: the keep has a gate bell. Hideo: his hundred are "the rest of the hundred" to him; he writes to the families himself.
+- Natsu: thirty arrows at a time, and she walks out for them after. Maeve: the last of her eleven names is still alive.
+- Minh: he calls all twelve names after a fight; three answer. Lancer Bataar: he told a rider's mother himself how her son died.
+- Karim gives his wounds no name but "yours". Selam: linen, water and a prayer for each.
+- Zenon: what he pointed the curse at speaks to him, and laughs. Aram: the sword offers, and he refuses.
+- Kohaku's shrine stood empty for sixty years before soldiers came. Kavi: a hundred and eight strokes for the dead.
+- Tiziri drops a stone on a field for her father. Klara met one who knew her father's name. Nakoa's people chant their dead back to the
+  first canoe. Siku's grandfather threw as he does.
