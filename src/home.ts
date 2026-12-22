@@ -33,6 +33,7 @@ import { ravensHelp } from './sim/unlock';
 import { SPAR, settleSparring, startSparring } from './sim/bonds';
 import { CALLINGS, PERKS, recall } from './sim/legacy';
 import { roomsStrip } from './castle';
+import { looksLine } from './castleLooksView';
 import { CastleScene, lookPicture } from './castle';
 import { BLURB, effectText } from './render/castleSpots';
 import { saveMeta, stonesOf, type Meta, type Pull } from './sim/meta';
@@ -287,6 +288,7 @@ export class Home {
     );
     // (CASTLE-GATES: the Summoning Sanctum, the Hall's twin west of the keep)
     this.castle.onSanctum = () => this.tapFixed('sanctum');
+    this.castle.onSpend = () => this.refresh();
     const pages = $('hmPages');
     const bar = $('hmTabs');
     pages.append(this.track);
@@ -1446,6 +1448,7 @@ export class Home {
     // (KEPT-RELICS: the Reliquary keeps the collection: a tap away, under its picture, so it is in sight without a scroll; CASTLE-GATES:
     // every building that opens a feature, its page)
     this.gateOpenButton(menu, id);
+    this.looksButton(menu, id);
     menuNote(menu.body, BLURB[id]);
     const gives = menuWell(menu.body);
     gives.classList.add('crGives');
@@ -1477,6 +1480,7 @@ export class Home {
     this.cardArt(menu.body, id, level);
     const blurb = id === 'chapel' ? 'The keep\'s chapel: its rooms watch over a hero that a life raises. The Vigil opens at level 2, Last Rites at level 3.' : ROOM_BUILDINGS[id as keyof typeof ROOM_BUILDINGS].blurb;
     this.gateOpenButton(menu, id);
+    this.looksButton(menu, id);
     menuNote(menu.body, blurb);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
@@ -1486,6 +1490,15 @@ export class Home {
     const next = roomsOf(id).filter((r) => r.level === level + 1);
     if (cost !== null && next.length) menuNote(menu.body, `Level ${level + 1} opens the ${next.map((r) => r.name).join(' and ')}.`);
     this.buildButton(menu, id, cost, cost === null ? 0 : buildMs(id, level + 1), cost !== null && m.crowns >= cost, () => startSite(m, id, Date.now()));
+  }
+
+  /** BUILDING-LOOKS: a standing building's way to its looks, once it has had more than one. */
+  private looksButton(menu: OrnateMenu, id: SiteId): void {
+    const line = looksLine(this.meta, id);
+    if (!line) return;
+    const row = menuChoice(menuSection(menu.body, undefined, undefined, 2), { title: 'Looks', lines: [line], onPick: () => { menu.close(); this.castle.openLooks(id); } });
+    row.classList.add('clOpen');
+    row.dataset.looks = id;
   }
 
   private sparringYard(): HTMLElement {

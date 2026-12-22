@@ -12,6 +12,7 @@ import { settleAssaultGone, type AssaultGone } from './assaultGone';
 import { settleStandMeta, type StandGone } from './standGone';
 import { settleCalamityMeta, type CalamityGone } from './calamityGone';
 import { newCastle, readCastle, readChapel, readWorks, type Castle, type Works } from './castle';
+import { readLooks, type CastleLooks } from './castleLooks';
 import { readKeep, settleKeep, type KeepMap } from './keepMap';
 import { openAllGates, settleGates, type GateFeature } from './castleGates';
 import type { KeptId } from './keptRelics';
@@ -113,6 +114,8 @@ export interface Meta {
   works?: Works;
   /** KEEP-MAP: which plot of the Castle tab's map each building stands on (`keepMap.ts`); an old save's is laid out on load. */
   keep?: KeepMap;
+  /** BUILDING-LOOKS: the castle's earlier looks bought with crowns, and the ones on show (`castleLooks.ts`); none until one is bought. */
+  looks?: CastleLooks;
   /** Shards per hero kind (missing is none). */
   shards: Record<string, number>;
   /** The king's spells owned and equipped (see `spells.ts`; saves from before have the starting three). */
@@ -642,6 +645,8 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       // (KEEP-MAP: the map read, and every building that stands given a plot: an old castle is laid out once, `settleKeep`)
       m.keep = readKeep(m.keep);
       settleKeep(m);
+      m.looks = readLooks(m.looks);
+      if (!m.looks) delete m.looks;
       // (saves from before shards have none)
       const shards: Record<string, number> = {};
       if (m.shards && typeof m.shards === 'object') for (const [k, n] of Object.entries(m.shards)) if (ALL_HEROES.includes(k) && typeof n === 'number') shards[k] = n | 0;
