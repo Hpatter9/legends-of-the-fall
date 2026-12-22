@@ -132,7 +132,7 @@ for (const [w, h] of SIZES) {
     }
     await page.waitForTimeout(800);
     // (won: its paper on the board is stamped Complete; its claim pays and tears it down)
-    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+    await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
     await page.evaluate(() => window.__game.home.openQuests('board', 'twoBladesBridge'));
     await page.waitForTimeout(1500);
     await shot(page, 'stamped', w);

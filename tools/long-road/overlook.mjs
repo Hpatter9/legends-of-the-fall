@@ -45,7 +45,7 @@ for (const [w, h] of sizes) {
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
   await page.waitForTimeout(2500);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
   // (the next army's line shows on a first look at a new army: asked for again; a quest tracked)
   await page.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (/announce/i.test(k)) localStorage.removeItem(k);

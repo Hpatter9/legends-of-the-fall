@@ -75,7 +75,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     name: 'Not a Scratch',
     text: 'Win a wave with no hero lost.',
     crowns: 10,
-    earned: (c) => c.won && heroesIn(c.battle).length > 0 && heroesIn(c.battle).every((u) => u.alive),
+    earned: (c) => c.won && heroesIn(c.battle).length > 0 && heroesIn(c.battle).every((u) => u.alive && !u.lifeRises),
+    // (FIX-RUNS: a hero a life raised was lost, as the "No one fell" star and the quests read it)
   },
   { id: 'perfect', name: 'Three Stars', text: 'Win a wave with three stars.', crowns: 15, earned: (c) => c.won && c.stars === 3 },
   { id: 'stage10', name: 'Ten Waves', text: 'Win wave 10.', crowns: 10, earned: (c) => c.won && c.stage >= 10 },

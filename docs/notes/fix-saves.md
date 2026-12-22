@@ -184,6 +184,35 @@ Four of the suggestions, built on the same branch after the first merge.
 Two new cards (1 and 2) and the first round's "open elsewhere" card are all the standard ornate menu; shots of each at the three
 phones are in `docs/samples/fix-saves/` on the branch.
 
+## The storage gone wrong (FIX-SAVES 3)
+
+Played on the built page: `node tools/fix-saves/storage.mjs` (`--only <name>`; `FROM=<folder>` for another version's build).
+
+Bugs fixed (`test/fix-saves-full.test.ts`):
+
+1. **An army's last win could be lost with its run.** With the storage full, the keep (grown by the win's pay) was refused and the smaller
+   run, marked as finished, let in. Loaded again, the game had neither the pay nor the run. A finished run now waits for the keep that holds
+   its pay (`saveAfter` in `src/sim/saveGuard.ts`): until that goes in, the run is still there to finish; once it does, both go in, so the
+   wave is not paid twice. A run in progress is still saved at every chance.
+2. **A full storage was taken for a private window.** At the next start the player was told "This browser is not letting the game save (a
+   private window...)" and to open the game elsewhere, with their keep safe where it was. Now the first save refused says what is so: the
+   phone's storage is full (`canHold` in `src/storageRules.ts`).
+3. **The device's log of stops could keep a save out.** It is nobody's progress: a save with no room for it now takes the log's room.
+
+Checked and sound: every write refused from the first, and a storage out of reach (the game plays, and says so once); room made again (what
+was done meanwhile is kept); a keep, a run, and every other key cut off half written (the keep's and the run's text kept aside whole and the
+player told, the rest read as none); a run begun under 0.795.0 carried on under this version and the other way about (the keep and the run the
+same but for the king's tree's own marks); a new version arriving mid-run (`node tools/fix-first-hour/offline.mjs --only-update`).
+
+Known limits:
+
+- **An older version that opens a newer version's keep drops what it does not know** (a new hero with its XP and shards, a new building, a new
+  army's record), and its next save writes the keep without them. It takes a save code carried to a phone not yet updated (the first phone
+  keeps its own), or a release taken back. The version stamp suggested below would let the older version refuse.
+- With the storage full for a whole session, a run in progress may go in while the keep does not: loaded again, the run goes on but the waves
+  won meanwhile have not paid. The player has been told progress cannot be saved.
+- The 5 MB is the web address's, shared with every other game at it.
+
 ## Suggestions not acted on
 
 - **A version stamp in the save.** The loader works out what to settle from the shape of the save. A `v` written with each save would

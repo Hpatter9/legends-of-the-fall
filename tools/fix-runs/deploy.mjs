@@ -37,7 +37,7 @@ async function one([w, h], name) {
       Object.assign(run, { seed, mode: { kind: 'army', army }, stage, over: false, cleared: false, gold: 60, event: undefined, duel: undefined, area: undefined, nemesis: undefined,
         roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
       run.runes ??= { bag: [], worn: {}, next: 1 };
-      document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')));
+      document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')));
       document.getElementById('home').hidden = true;
       g.startRun(run);
       g.endIntro?.();

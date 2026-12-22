@@ -49,6 +49,26 @@ async function backTo(p, there, name) {
   throw new Error(`Back never reached ${name}: ${did.join(', ')}`);
 }
 
+/** The road's pick of three Boons up over the deploy after a stretch's mid-boss; or why it is not. */
+async function boonPick(p) {
+  await p.page.evaluate(() => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 4242, mode: { kind: 'road', leg: 1, from: 0 }, stage: 6, gold: 600, relics: [], boons: ['cinderCollar', 'stormRing', 'mossBell'] });
+    g.home.go(() => g.startRun(r));
+  });
+  await p.page.waitForFunction(() => !window.__game.homeUp && document.getElementById('home').hidden && window.__game.b.phase === 'deploy', null, { timeout: 20000 });
+  await p.wait(1500);
+  await p.page.evaluate(() => { for (let i = 0; i < 3; i++) document.getElementById('summon').click(); window.__game.autoArrange(true); }); await p.wait(600); await p.page.evaluate(() => { if (!document.querySelector('#roadBoons')) window.__game.offerBoonsWhenClear(); });
+  // (a tip or a coach's card up first holds the pick back: closed as a player closes it)
+  for (let i = 0; i < 8 && !(await at(p, '#roadBoons .rbCard')); i++) {
+    await p.wait(800);
+    await p.page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil:not(#roadBoons)')) v.dispatchEvent(new Event('omclose')); document.getElementById('tipSkip')?.click(); });
+  }
+  if (!(await at(p, '#roadBoons .rbCard'))) return `the pick never came up: ${JSON.stringify(await p.page.evaluate(() => ({ phase: window.__game.b.phase, home: window.__game.homeUp, res: document.getElementById('result').hidden, card: window.__game.cardUp(), boons: window.__game.run.boons, veils: [...document.querySelectorAll('.omVeil, .rvCard, .unlock')].map((v) => v.id || v.className) })))}`;
+  await p.wait(1500);
+}
+
 const CASES = {
   async 'start-over-bounce'(p) {
     await p.fingers.tap(await need(p, '#hmGear'));
@@ -176,7 +196,7 @@ const CASES = {
     await p.wait(600);
     await p.fingers.double(await at(p, '#askYes'), 20);
     await p.wait(1200);
-    const s = await p.page.evaluate((id) => { const g = window.__game; return { has: g.run.roster.some((h) => h.id === id), n: g.run.roster.length, gold: g.run.gold, ask: !document.getElementById('ask').hidden }; }, id);
+    const s = await p.page.evaluate((id) => { const g = window.__game; return { has: g.run.roster.some((h) => h.id === id), n: g.run.roster.length, gold: g.run.gold, ask: !!document.getElementById('ask') }; }, id);
     if (s.has || s.n !== 2 || s.ask || s.gold <= gold || s.gold > gold + 100) return `Yes pressed with a bouncing finger: ${JSON.stringify(s)} from ${gold} gold`;
   },
   async 'respec-bounce'(p) {
@@ -299,24 +319,10 @@ const CASES = {
     await p.wait(1500);
     if ((await p.page.evaluate(() => window.__game.b.t)) === s.t) return 'the fight did not go on once the fan was away';
   },
-  /** The road's pick: Take, then the phone's Back while the Boon is still on its way into the seal, then Fight at once. */
+  /** The road's pick: Take, then the phone's Back while the Boon is still on its way into the seal. */
   async 'boon-back-mid-take'(p) {
-    await p.page.evaluate(() => {
-      const g = window.__game;
-      const r = JSON.parse(JSON.stringify(g.run));
-      Object.assign(r, { seed: 4242, mode: { kind: 'road', leg: 1, from: 0 }, stage: 6, gold: 600, relics: [], boons: ['cinderCollar', 'stormRing', 'mossBell'] });
-      g.home.go(() => g.startRun(r));
-    });
-    await p.page.waitForFunction(() => !window.__game.homeUp && document.getElementById('home').hidden && window.__game.b.phase === 'deploy', null, { timeout: 20000 });
-    await p.wait(1500);
-    await p.page.evaluate(() => { for (let i = 0; i < 3; i++) document.getElementById('summon').click(); window.__game.autoArrange(true); }); await p.wait(600); await p.page.evaluate(() => { if (!document.querySelector('#roadBoons')) window.__game.offerBoonsWhenClear(); });
-    // (a tip or a coach's card up first holds the pick back: closed as a player closes it)
-    for (let i = 0; i < 8 && !(await at(p, '#roadBoons .rbCard')); i++) {
-      await p.wait(800);
-      await p.page.evaluate(() => { for (const v of document.querySelectorAll('.omVeil:not(#roadBoons)')) v.dispatchEvent(new Event('omclose')); document.getElementById('tipSkip')?.click(); });
-    }
-    if (!(await at(p, '#roadBoons .rbCard'))) return `the pick never came up: ${JSON.stringify(await p.page.evaluate(() => ({ phase: window.__game.b.phase, home: window.__game.homeUp, res: document.getElementById('result').hidden, card: window.__game.cardUp(), boons: window.__game.run.boons, veils: [...document.querySelectorAll('.omVeil, .rvCard, .unlock')].map((v) => v.id || v.className) })))}`;
-    await p.wait(1500);
+    const not = await boonPick(p);
+    if (not) return not;
     await p.fingers.tap(await need(p, '#roadBoons .rbCard'));
     await p.wait(700);
     // (Take, Back and Fight as quick as fingers go, by the page's own clock)
@@ -331,6 +337,33 @@ const CASES = {
     await p.wait(2500);
     const n = await p.page.evaluate(() => ({ relics: window.__game.run.relics, saved: JSON.parse(localStorage.getItem('legends.road') ?? 'null')?.relics }));
     if (n.relics.length !== 1 || JSON.stringify(n.saved) !== JSON.stringify(n.relics)) return `after it all: ${JSON.stringify(n)}`;
+  },
+  /** The pick left: Skip asks, a stutter and the phone's Back never answer it, a second meant tap does. */
+  async 'boon-skip-asks'(p) {
+    const not = await boonPick(p);
+    if (not) return not;
+    const now = () => p.page.evaluate(() => { const b = document.querySelector('#roadBoons .omBack'); return { up: !!b, says: b?.textContent.trim(), offer: window.__game.run.boons?.length ?? 0, fits: !b || b.scrollWidth <= b.clientWidth + 1 }; });
+    const skip = await need(p, '#roadBoons .omBack');
+    await p.fingers.double(skip, 25);
+    await p.wait(700);
+    let s = await now();
+    if (!s.up || s.offer !== 3 || !/tap again/i.test(s.says)) return `a stuttering tap on Skip: ${JSON.stringify(s)}`;
+    if (!s.fits) return 'the question does not fit its button';
+    await p.page.screenshot({ path: `out/fix-fingers/boon-skip-${W}.png` });
+    for (let i = 0; i < 3; i++) { await p.page.evaluate(() => window.__phoneBack()); await p.wait(900); }
+    s = await now();
+    if (!s.up || s.offer !== 3 || !/tap again/i.test(s.says)) return `Back pressed three times over: ${JSON.stringify(s)}`;
+    await p.wait(3600);
+    s = await now();
+    if (s.says !== 'Skip') return `left alone, the button says "${s.says}"`;
+    await p.page.evaluate(() => window.__phoneBack());
+    await p.wait(700);
+    s = await now();
+    if (!s.up || !/tap again/i.test(s.says)) return `Back on the pick: ${JSON.stringify(s)}`;
+    await p.fingers.tap(skip);
+    await p.wait(900);
+    s = await now();
+    if (s.up || s.offer) return `a second meant tap: ${JSON.stringify(s)}`;
   },
   async 'runes-under-camp'(p) {
     await run(p, false, true);

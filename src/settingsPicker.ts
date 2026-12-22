@@ -1,9 +1,8 @@
-// A pick-one sheet for Settings (the owner's ask: the rulers open as a menu on a tap, not laid out in the page). Settings
-// shows one compact row with the current choice; its button opens this sheet over the page, listing every option. Picking
-// one, the ✕, a tap on the dimmed backdrop or Escape closes it. The overlay is hidden with the `hidden` attribute, and the
-// CSS keeps `[hidden]` as display: none (the trophy wall's bug was its own `display: flex` beating `hidden`).
+// A pick-one card for Settings (the owner's ask: the rulers open as a menu on a tap, not laid out in the page). Settings
+// shows one compact row with the current choice; its button opens this card over the page, listing every option. Picking
+// one, Close, a tap on the dimmed backdrop, Back or Escape closes it. A standard ornate menu (`ornateMenu.ts`, FIX-UI).
 
-import { sweepImg } from './sweepIcons';
+import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 
 export interface PickerOption {
   /** What is saved when it is picked. */
@@ -27,68 +26,33 @@ export interface PickerSpec {
   onPick: (id: string) => void;
 }
 
-let overlay: HTMLDivElement | null = null;
-let returnFocus: HTMLElement | null = null;
+let menu: OrnateMenu | null = null;
 
-function onKey(e: KeyboardEvent): void {
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    closePicker();
-  }
-}
-
-/** Closes the sheet if it is open (also called when Settings closes, so it never outlives the page). */
+/** Closes the card if it is open (also called when Settings closes, so it never outlives the page). */
 export function closePicker(): void {
-  if (!overlay || overlay.hidden) return;
-  overlay.hidden = true;
-  overlay.replaceChildren();
-  document.removeEventListener('keydown', onKey);
-  const back = returnFocus;
-  returnFocus = null;
-  if (back?.isConnected) back.focus();
+  menu?.close();
 }
 
-/** Whether the sheet is up (for checks). */
-export const pickerOpen = (): boolean => !!overlay && !overlay.hidden;
+/** Whether the card is up (for checks). */
+export const pickerOpen = (): boolean => !!menu;
 
-/** Opens the sheet over `host` (the settings page), listing `spec`'s options. */
-export function openPicker(host: HTMLElement, spec: PickerSpec, opener?: HTMLElement): void {
+/** Opens the card over the settings page, listing `spec`'s options; as it closes the focus goes back to `opener`. */
+export function openPicker(spec: PickerSpec, opener?: HTMLElement): void {
   closePicker();
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.className = 'spOverlay';
-    overlay.hidden = true;
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    // (a tap on the dimmed backdrop, not the card, closes it)
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closePicker();
-    });
-  }
-  if (overlay.parentElement !== host) host.append(overlay);
-  returnFocus = opener ?? null;
-
-  const card = document.createElement('div');
-  card.className = 'spCard';
-  const header = document.createElement('header');
-  const h = document.createElement('h3');
-  h.id = 'spTitle';
-  h.textContent = spec.title;
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'spClose';
-  // (FIX-UI: the painted cross, where a text glyph stood in for it)
-  close.append(sweepImg('cross', 'swIco spCloseIco'));
-  close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', closePicker);
-  header.append(h, close);
-  card.append(header);
-  if (spec.hint) {
-    const p = document.createElement('p');
-    p.className = 'spHint';
-    p.textContent = spec.hint;
-    card.append(p);
-  }
+  const m = ornateMenu({
+    id: 'settingsPick',
+    eyebrow: 'Settings',
+    title: spec.title,
+    asked: true,
+    onClose: () => {
+      menu = null;
+      if (opener?.isConnected) opener.focus();
+    },
+  });
+  menu = m;
+  // (a tap on the dimmed backdrop, not the card, closes it)
+  m.root.addEventListener('click', (e) => e.target === m.root && m.close());
+  if (spec.hint) menuNote(m.body, spec.hint);
   const list = document.createElement('div');
   list.className = `spList ${spec.listClass}`;
   let current: HTMLButtonElement | null = null;
@@ -103,17 +67,14 @@ export function openPicker(host: HTMLElement, spec: PickerSpec, opener?: HTMLEle
     o.fill(b);
     b.addEventListener('click', () => {
       if (o.locked) return;
-      closePicker();
+      m.close();
       spec.onPick(o.id);
     });
     if (o.on) current = b;
     list.append(b);
   }
-  card.append(list);
-  overlay.setAttribute('aria-labelledby', 'spTitle');
-  overlay.replaceChildren(card);
-  overlay.hidden = false;
-  document.addEventListener('keydown', onKey);
-  (current ?? close).focus({ preventScroll: true });
+  m.body.append(list);
+  const foot = menuFoot(m, { back: { word: 'close' } });
+  (current ?? foot.back!).focus({ preventScroll: true });
   current?.scrollIntoView({ block: 'nearest' });
 }

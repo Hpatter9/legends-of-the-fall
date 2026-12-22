@@ -1,141 +1,5 @@
 /* ===== Defeated Boss Trophy Wall (trophyWall.ts) ===== */
 
-.twOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(10, 8, 6, 0.85);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
-/* (FIGHT-FIXES: the overlay's own `display: flex` beat the `hidden` attribute, so the wall stood over the castle and the tavern from the
-   start, over every tap, and its close button could not hide it) */
-.twOverlay[hidden] {
-  display: none;
-}
-
-.twCard {
-  width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  background: #1c1510 linear-gradient(180deg, #2a1f18 0%, #17110c 100%);
-  border: 4px solid #5a3e26;
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px #100b07, 0 16px 36px rgba(0, 0, 0, 0.85), inset 0 2px 4px rgba(255, 220, 160, 0.15);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-/* Header */
-.twHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px 10px;
-  border-bottom: 2px solid #3d2919;
-  background: #201710;
-  position: relative;
-}
-
-.twTitleBox {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.twCrest {
-  font-size: 20px;
-  margin-bottom: 2px;
-}
-
-.twTitle {
-  margin: 0;
-  font-family: 'Cinzel Decorative', 'Pixelify Sans', serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #ffde99;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-}
-
-.twSub {
-  margin: 0;
-  font-family: 'Alegreya Sans', sans-serif;
-  font-size: 12px;
-  color: #a89178;
-}
-
-.twCloseBtn {
-  background: #3a2517;
-  border: 1px solid #7c5837;
-  color: #eed6b6;
-  font-size: 16px;
-  font-weight: bold;
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, transform 0.1s;
-}
-
-.twCloseBtn:hover, .twCloseBtn:focus-visible {
-  background: #5c3c26;
-  color: #fff;
-  transform: scale(1.05);
-}
-
-/* Filter Chips */
-.twFilters {
-  display: flex;
-  gap: 6px;
-  padding: 10px 14px;
-  background: #150f0b;
-  border-bottom: 1px solid #2d1d12;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.twFilters::-webkit-scrollbar {
-  display: none;
-}
-
-.twFilterChip {
-  background: #231912;
-  border: 1px solid #483120;
-  color: #bfa58c;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-family: 'Alegreya Sans', sans-serif;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.twFilterChip:hover {
-  background: #36251b;
-  color: #eed6b6;
-}
-
-.twFilterChip.active {
-  background: #603e22;
-  border-color: #d4a364;
-  color: #fff;
-  font-weight: bold;
-  box-shadow: 0 0 8px rgba(212, 163, 100, 0.3);
-}
-
 /* Rack Frame & Plaque Grid */
 .twRackFrame {
   flex: 1;
@@ -279,76 +143,9 @@
   color: #fca5a5;
 }
 
-/* Footer */
-.twFooter {
-  padding: 10px 14px;
-  background: #150f0b;
-  border-top: 1px solid #2d1d12;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.twHint {
-  font-family: 'Alegreya Sans', sans-serif;
-  font-size: 11px;
-  color: #8f7761;
-}
-
-/* Detail Popup / Defeat Blurb Card */
-.twDetailOverlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 7, 5, 0.88);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 1000;
-  animation: twFadeIn 0.15s ease-out;
-}
-
 @keyframes twFadeIn {
   from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
-}
-
-.twDetailBox {
-  background: #251b14 linear-gradient(180deg, #2f2118 0%, #1b120c 100%);
-  border: 3px solid #805737;
-  border-top: 5px solid #d4a364;
-  border-radius: 8px;
-  padding: 16px;
-  width: 100%;
-  max-width: 420px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.twDetailClose {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: #3d2719;
-  border: 1px solid #7c5837;
-  color: #eed6b6;
-  font-size: 14px;
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.twDetailClose:hover {
-  background: #5e3b25;
-  color: #fff;
 }
 
 .twDetailTop {
@@ -369,32 +166,6 @@
   font-size: 28px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
   flex-shrink: 0;
-}
-
-.twDetailTitles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.twDetailName {
-  margin: 0;
-  font-family: 'Cinzel Decorative', serif;
-  font-size: 15px;
-  color: #ffde99;
-}
-
-.twDetailTitle {
-  font-family: 'Alegreya Sans', sans-serif;
-  font-size: 12px;
-  color: #b59e87;
-  margin-bottom: 4px;
-}
-
-.twDetailBody {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .twQuote {
@@ -476,7 +247,7 @@
 
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  .twPlaque, .twDetailOverlay, .twCloseBtn, .twFilterChip {
+  .twPlaque {
     transition: none !important;
     animation: none !important;
     transform: none !important;
@@ -485,9 +256,7 @@
 
 /* Portrait Viewport responsiveness */
 @media (max-width: 420px) {
-  .twCard {
-    max-height: 94vh;
-  }
+  
   .twGrid {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
@@ -517,7 +286,7 @@
   object-fit: contain;
   image-rendering: auto;
 }
-.twCrest { display: block; width: 40px; height: 40px; }
+
 .twMedallion, .twDetailBadge {
   border: 0;
   border-radius: 0;
@@ -533,22 +302,16 @@
 .twBossName { white-space: normal; font-size: 11px; }
 .twBossTitle { white-space: normal; font-size: 11px; }
 .twStamp { white-space: normal; line-height: 1.6; overflow-wrap: anywhere; }
-.twHeader { gap: 8px; }
-.twTitleBox { min-width: 0; }
-.twCloseBtn { width: auto; min-width: 64px; min-height: 44px; flex-shrink: 0; }
-.twFilterChip { min-height: 44px; }
+
 .twRackFrame { min-height: 0; }
-.twDetailBox { box-sizing: border-box; max-height: 100%; overflow-y: auto; padding-top: 60px; }
-.twDetailClose { width: auto; min-width: 64px; min-height: 44px; }
+
 .twDetailTop { flex-direction: column; align-items: center; text-align: center; }
 .twDetailBadge { width: 160px; height: 160px; }
-.twDetailTitles { min-width: 0; align-items: center; }
-.twDetailOverlay { box-sizing: border-box; }
 
 /* LOOSE-ENDS: the wall as the standard ornate card (`#trophyWall`): its plaques in the card's well, which the card's body scrolls; and a
    plaque's account as a standard card (`#trophyDetail`) */
 .twMenu .twRackFrame { flex: none; overflow: visible; padding: 8px; border-radius: 6px; }
-.twMenu .twFilters { margin-bottom: 8px; }
+
 .twDetailMenu .twDetailTop { justify-content: center; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 .twDetailMenu .twDetailBadge { width: 96px; height: 96px; }
 .twDetailMenu .twLoreHead { margin-top: 8px; }

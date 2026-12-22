@@ -113,15 +113,22 @@ export function noteNotice(line: string): void {
 function toast(line: string): void {
   noteNotice(line);
   waiting.push(line);
-  if (!showing) next();
+  if (showing) return;
+  // (FIX-RUNS: once the page's own turn is done: a wave's achievements are told as its card goes up, and the first flashed for a tenth of a second
+  // before the card was there to hold it back)
+  showing = true;
+  setTimeout(next, 0);
 }
 
 /** SWEEP-1110 (the director's call): a toast never covers an open card or sheet. While one is open (an ornate card, the hero sheet, a
  *  skill's sheet in a fight, Settings) the toasts wait in their queue, and show once it closes. */
 // (FIX-UI: and the run's recap, whose waves, time and gold a toast lay over)
 // (FIRST-HOUR: the wave's result card counts too: the first win's achievement toast sat on its gold, crowns and stars)
-const CARDS = '.om, #hmSheet:not([hidden]), .uiSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden]), #recap:not([hidden])';
-const cardOpen = (): boolean => [...document.querySelectorAll<HTMLElement>(CARDS)].some((e) => e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none'));
+const CARDS = '.om, #hmSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden])';
+// (FIX-RUNS: and a deploy: its board, its bench and the king's relics are all in use, and the lane lay over the seal and the placement rows. The
+// toasts wait for the fight, whose lane is clear, or the camp)
+const deploying = (): boolean => document.body.dataset.phase === 'deploy' && !!document.getElementById('home')?.hidden;
+const cardOpen = (): boolean => deploying() || [...document.querySelectorAll<HTMLElement>(CARDS)].some((e) => e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none'));
 const CARD_POLL_MS = 300;
 
 function next(): void {

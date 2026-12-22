@@ -62,21 +62,8 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
   color: #f3e7c9; font: 600 12px/1.35 var(--body); pointer-events: none; animation: ehNote 3s ease both; }
 @keyframes ehNote { 0% { opacity: 0; translate: 0 -4px; } 10%, 80% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
 
-/* ---- the sheets: the first blow's confirm, and the horn's card at the camp */
-.ehSheet { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgb(4 6 10 / 0.55); }
-.ehSheet[hidden] { display: none; }
-.ehBox { width: min(100%, 440px); max-height: 86vh; overflow: auto; box-sizing: border-box; padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 10px; background: linear-gradient(#1e1a14, #120f0b); border-top: 2px solid #b08f4f; border-radius: 12px 12px 0 0;
-  color: #f3e7c9; font: 500 13px/1.4 var(--body); }
-.ehBox .ehRow { display: flex; gap: 10px; }
-.ehBox .ehRow button, .ehBox > button { flex: 1; min-height: 44px; font: 700 14px var(--body); }
-.ehAsk { margin: 0; color: #d9cba8; font-size: 13px; }
-.ehNone { margin: 0; color: #ffd66e; font: 700 15px var(--body); text-align: center; }
-.ehHead { display: flex; align-items: center; gap: 12px; }
-.ehHeadWords { display: flex; flex-direction: column; }
-.ehHeadWords b { font: 700 18px var(--display, var(--body)); color: #ffe3a0; }
-.ehHeadWords span { font: 700 13px var(--body); color: #d9cba8; }
-.ehList { display: flex; flex-direction: column; gap: 8px; }
+/* ---- an Eidolon's card, in the first blow's confirm (a standard drawer, `#hornAsk`) */
+#hornAsk .ehCard { flex: none; }
 .ehCard { display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 8px; border: 1px solid #5a4a2e; background: #1a1610; --c: #ffd66e; }
 .ehCard.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
 .ehCardArt { width: 72px; height: 72px; flex: none; border-radius: 6px; object-fit: cover; border: 1px solid #000; }

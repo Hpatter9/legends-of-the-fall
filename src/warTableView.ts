@@ -17,7 +17,7 @@ import { canvasOf } from './render/smallRig';
 import { BASE_RES, TABLE_PIECES, type TablePiece } from './warTableArtData';
 import { KEEP_ART } from './keepMapArtData';
 import { FLAME } from './warTableFlameData';
-import { play, playAll } from './render/sound';
+import { mapTick, play, playAll } from './render/sound';
 import { questsWaiting } from './sim/quests';
 import { BUNDLE_W, bundleGlow, layBundle, onBundle, type Laid } from './warTableQuestRules';
 import { QUEST_ART } from './heroFieldArtData';
@@ -25,7 +25,7 @@ import {
   KEEP_AT, KEEP_W, MAP, PIECE_W, TABLE, baseRank, campAt, campStates, clampCam, flicker, frameCam, glintAt, homeCam, mapFps, mapRes, nextGlow,
   rankMoment, rankUps, roadOf, sheenAt, tapAt, zoomLimits, type BaseRank, type Cam, type CampState,
 } from './warTableRules';
-import { nextFight } from './nextFightRules';
+import { pointedArmy } from './nextFightRules';
 
 /** A candle's base across, world px. */
 const CANDLE_W = 46;
@@ -150,8 +150,8 @@ export class WarTableView {
   /** The meta read afresh: each camp's state, the keep's stage. */
   update(m: Meta): void {
     this.meta = m;
-    const ready = nextFight(m);
-    this.states = campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)), ready ? ARMIES.indexOf(ready.army) : -1);
+    const ready = pointedArmy(m);
+    this.states = campStates(ARMIES.map((a) => armyUnlocked(m, a.id)), ARMIES.map((a) => armyCleared(m, a.id)), ready ? ARMIES.indexOf(ready) : -1);
     // (WAR-TABLE-RANKS: each met army's base by its stars, and the bases risen since the table last showed them)
     this.ranks = ARMIES.map((a, i) => (this.states[i] === 'unmet' ? null : baseRank(armyStars(m, a).got, armyStars(m, a).max)));
     const now: Record<string, BaseRank> = {};
@@ -323,9 +323,11 @@ export class WarTableView {
     // (HERO-FIELD: the board's bundle first: it lies clear of the pieces, so a tap on it is meant for it)
     if (this.bundle && onBundle(p, this.cam!.s, this.bundle)) {
       this.hooks.board?.();
+      mapTick();
       return;
     }
     const hit = tapAt(p, this.cam!.s, this.camps);
+    if (hit) mapTick();
     if (hit?.kind === 'camp') this.hooks.camp(ARMIES[hit.i].id);
     else if (hit?.kind === 'keep') this.hooks.keep();
   }

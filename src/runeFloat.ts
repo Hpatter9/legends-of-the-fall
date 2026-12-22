@@ -6,7 +6,7 @@
 // come off, onto another hero, or onto a rune to merge. A finger resting on a rune opens its card; a tap on a worn stone opens the hero's
 // sockets. The rules of runes are `sim/runes.ts`; this only draws them and passes the moves on.
 
-import { BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
+import { BAG_MAX, bagNear, BREAK_GOLD, dropRune, mergeAll, runeName, runeTargets, runeText, whereRune, RUNE_FLOURISH, RUNE_NAMES, SOCKETS, type Rune, type RuneState } from './sim/runes';
 import { heroName } from './sim/heroNames';
 import {
   ARRIVE_MS, BAND_H, arrivals, arrivePoint, bandSlots, dropHangAt, clusterStones, clusterTurn, dropOf, runeMergePreview, socketKinds, spinFrame, RUNE_FLAME,
@@ -134,6 +134,7 @@ function drawStones(stones: readonly HTMLElement[], kind: Rune['kind'], lv: numb
 
 export class RuneFloat {
   private clusters = new Map<number, Cluster>();
+  private count: HTMLElement | null = null;
   private seen: Set<number> | null = null;
   private key = '';
   private press: { id: number; x: number; y: number; pid: number; moved: boolean; held: boolean; worn: boolean; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -269,6 +270,14 @@ export class RuneFloat {
     const { x, y, size, rows } = bandSlots(s.bag.length, width);
     this.band.style.height = `${Math.max(1, rows) * BAND_H}px`;
     this.bandBox = { w: width, h: Math.max(1, rows) * BAND_H };
+    // (FIX-RUNS: the bag's count over the row's head once it is at its last place, before a find has to be broken for want of room)
+    const near = bagNear(s.bag.length);
+    if (!near) this.count?.remove(), (this.count = null);
+    else {
+      if (!this.count) this.band.append((this.count = el('span', 'rfCount')));
+      this.count.classList.toggle('full', near === 'full');
+      this.count.textContent = near === 'full' ? `Runes ${s.bag.length}/${BAG_MAX} · full` : `Runes ${s.bag.length}/${BAG_MAX}`;
+    }
     const keep = new Set(s.bag.map((r) => r.id));
     for (const [id, c] of this.clusters) if (!keep.has(id) || c.lv !== s.bag.find((r) => r.id === id)?.lv || c.kind !== s.bag.find((r) => r.id === id)?.kind) {
       c.el.remove();

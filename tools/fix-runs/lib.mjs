@@ -4,7 +4,7 @@
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import * as esbuild from 'esbuild';
-import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, mkdirSync, rmSync } from 'node:fs';
 import { settled } from '../lib/settledSave.mjs';
 import { chromiumPath, playwright } from '../lib/browser.mjs';
 
@@ -37,9 +37,12 @@ export function heroKinds() {
 let FACTS;
 export function facts() {
   if (FACTS) return FACTS;
-  const out = 'out/fix-runs-facts.cjs';
+  // (a file a process: two tools started at once read each other's half-written one)
+  const out = `out/fix-runs-facts-${process.pid}.cjs`;
   esbuild.buildSync({ stdin: { contents: "export { xpFor } from './src/sim/levels'; import { BUILDINGS, maxLevel, newCastle } from './src/sim/castle'; export function maxed() { const c = newCastle(); for (const id of Object.keys(BUILDINGS)) c[id] = maxLevel(id); return c; } import { learn, tierNodes } from './src/sim/talents'; export function dress(meta, kinds) { for (const k of kinds) for (const t of [1, 2, 3, 4, 5, 6, 7]) for (const n of tierNodes(k, t)) learn(meta, k, n.id); return meta.talents; }", resolveDir: '.', loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, loader: { '.png': 'empty', '.webp': 'empty' }, logLevel: 'silent' });
-  return (FACTS = createRequire(import.meta.url)(`../../${out}`));
+  FACTS = createRequire(import.meta.url)(`../../${out}`);
+  rmSync(out, { force: true });
+  return FACTS;
 }
 export const xpAt = (level) => facts().xpFor(level);
 
@@ -142,7 +145,7 @@ export const look = (p) => p.page.evaluate(() => {
   const g = window.__game;
   const vis = (e) => !!e && !e.hidden && e.getBoundingClientRect().width > 0 && (e.checkVisibility ? e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : e.offsetParent !== null);
   const txt = (e) => (e?.innerText ?? '').replace(/\s+/g, ' ').trim();
-  const veils = [...document.querySelectorAll('.omVeil')].filter(vis).map((v) => ({ id: v.id, title: txt(v.querySelector('.omTitle')), buttons: [...v.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled).map((b) => txt(b).slice(0, 40)) }));
+  const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis).map((v) => ({ id: v.id, title: txt(v.querySelector('.omTitle')), buttons: [...v.querySelectorAll('button')].filter((b) => vis(b) && !b.disabled).map((b) => txt(b).slice(0, 40)) }));
   const b = g.b;
   const run = g.run;
   return {

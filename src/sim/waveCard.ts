@@ -20,6 +20,8 @@ export interface WaveMoments {
   farewell?: string;
   /** Gear and prizes picked up (the run's `found`). */
   found: readonly string[];
+  /** FIX-RUNS: the rune bag is at its last place, or full, with this wave's rune (`bagWords`); missing is none. */
+  bag?: string;
   /** The heroes that fell in this won wave and stand again at half (`risenLine`, `wounds.ts`): a row of its own; missing is none. */
   risen?: string | null;
   /** Everything the wave brought in, grouped (RECAP-REVEAL, `waveGains.ts`): the card lists them as chips, and a `found` line they
@@ -41,7 +43,7 @@ export interface WaveMoments {
 
 /** One line on the card, with its kind (the line's mark and colour). */
 export interface WaveNote {
-  kind: 'level' | 'ult' | 'drop' | 'found' | 'risen' | 'fell' | 'heart' | 'horn' | 'quest' | 'learned' | 'skill' | 'study' | 'guest' | 'nemesis';
+  kind: 'level' | 'ult' | 'drop' | 'found' | 'risen' | 'fell' | 'heart' | 'horn' | 'quest' | 'learned' | 'skill' | 'study' | 'guest' | 'nemesis' | 'bag';
   text: string;
   /** A short heading set before the line (the risen row's "Back on their feet"). */
   head?: string;
@@ -83,6 +85,7 @@ export function waveNotes(m: WaveMoments): WaveNote[] {
   // (a run saved before FIRST-HOUR 3 may hold the old "stands again at half" among its finds: left out, the risen row says it)
   const finds = m.found.filter((f) => !isOldRisenLine(f));
   for (const f of m.gains ? otherFinds(finds, m.gains) : finds) out.push({ kind: 'found', text: `Found ${f}` });
+  if (m.bag) out.push({ kind: 'bag', text: m.bag });
   if (m.risen) out.push({ kind: 'risen', head: RISEN_HEAD, text: m.risen });
   if (m.farewell) out.push({ kind: 'guest', text: m.farewell });
   if (m.fell.length) out.push({ kind: 'fell', text: `Fell: ${names(m.fell)}` });

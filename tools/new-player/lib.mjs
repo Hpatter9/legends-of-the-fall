@@ -16,11 +16,15 @@ mkdirSync(OUT, { recursive: true });
 
 export async function open({ fresh = false } = {}) {
   const profile = process.env.PROFILE ?? 'out/new-player-profile';
-  const server = serve('out/web', PORT);
+  // (WEB: another build's folder, a copy, so a long walk is not disturbed by the next build)
+  const server = serve(process.env.WEB ?? 'out/web', PORT);
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
   });
+  // (DAY=1: the page's clock so many days on, for a day with another Daily)
+  const off = Number(process.env.DAY ?? 0) * 86400000;
+  if (off) await ctx.addInitScript((off) => { const D = Date; window.Date = new Proxy(D, { construct: (t, a) => (a.length ? new t(...a) : new t(D.now() + off)), apply: () => new D(D.now() + off).toString(), get: (t, k) => (k === 'now' ? () => D.now() + off : Reflect.get(t, k)) }); }, off);
   const page = ctx.pages()[0] ?? (await ctx.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(`PAGE ERROR ${e.message}`));

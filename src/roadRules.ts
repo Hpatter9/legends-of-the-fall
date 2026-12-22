@@ -1,6 +1,7 @@
 // LONG-ROAD (docs/notes/long-road-1.md): the Long Road's words on the page: the Overlook's plate, the road page's rows, a waystone's reward
 // lines and the loss card's choices. Pure: no Pixi, no DOM; the views are `roadView.ts`.
 
+import { livesLine } from './livesKeptRules';
 import { totalStars } from './sim/armies';
 import type { Meta } from './sim/meta';
 import { prizeName, prizeWords, type Prize } from './sim/roadPrizes';
@@ -40,9 +41,9 @@ export interface RoadStart {
   line: string;
   from: number;
 }
-export function roadStarts(m: Meta, going: number | null, stone?: number | null, saved: readonly number[] = []): RoadStart[] {
+export function roadStarts(m: Meta, going: number | null, stone?: number | null, saved: readonly number[] = [], lives: number | null = null): RoadStart[] {
   const out: RoadStart[] = [];
-  if (going) out.push({ id: 'continue', title: `Continue · stage ${going}`, line: 'Your warband waits where you left it', from: -1 });
+  if (going) out.push({ id: 'continue', title: `Continue · stage ${going}`, line: lives === null ? 'Your warband waits where you left it' : `Your warband waits · ${livesLine(lives)}`, from: -1 });
   // (LONG-ROAD 2: the waystone picked on the map, when it is lit; else the furthest claimed)
   const paid = lastWaystone(m);
   const w = stone && stone >= 1 && stone <= paid ? stone : paid;

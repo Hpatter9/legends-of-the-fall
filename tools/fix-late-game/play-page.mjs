@@ -41,7 +41,7 @@ const report = [];
 const tapAt = async (p, at) => { await p.page.touchscreen.tap(at[0], at[1]); await p.page.waitForTimeout(120); };
 const find = (p, sel, i = 0) => p.page.evaluate(([s, i]) => {
   const vis = (e) => e.getBoundingClientRect().width > 0 && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-  const top = [...document.querySelectorAll('.omVeil')].filter(vis).at(-1) ?? document;
+  const top = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis).at(-1) ?? document;
   let els = [];
   try { els = [...top.querySelectorAll(s)].filter(vis); } catch { /* (words, not a selector) */ }
   if (!els.length) els = [...top.querySelectorAll('button, [role=button], .omChoice, .omPick')].filter((b) => vis(b) && b.innerText.replace(/\s+/g, ' ').trim().startsWith(s));
@@ -91,7 +91,7 @@ async function quiet(p, problems) {
       const mid = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(r.height / 2, 40)]; };
       const skip = [...document.querySelectorAll('.efSkip')].filter(vis)[0];
       if (skip) return { id: 'film', at: mid(skip) };
-      const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+      const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
       const top = veils.at(-1);
       if (top) {
         const b = [...top.querySelectorAll('.omPrimary')].filter((x) => vis(x) && !x.disabled).at(-1) ?? [...top.querySelectorAll('.omBack')].filter(vis)[0];
@@ -176,7 +176,7 @@ if (ONLY.includes('army'))
       const before = await metaOf(p);
       if (!(await armyPage(p, ARMY, 4, d.problems))) return;
       await p.page.screenshot({ path: `${d.out}/tiers.png` });
-      d.tierPage = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 500));
+      d.tierPage = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 500));
       await tapOn(p, 'Overview');
       await p.page.screenshot({ path: `${d.out}/overview.png` });
       if (!(await tapOn(p, '.asFight', 0, 1500))) return void d.problems.push({ kind: 'stuck', what: 'no Prepare Battle on the army page' });
@@ -209,7 +209,7 @@ if (ONLY.includes('road'))
       if (!(await tapOn(p, '#hmRoad', 0, 2500))) return void d.problems.push({ kind: 'stuck', what: 'no road signpost at the camp' });
       await run(p, 1500);
       await p.page.screenshot({ path: `${d.out}/road-page.png` });
-      d.roadPage = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 700));
+      d.roadPage = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 700));
       for (const w of await scan(p)) (d.words ??= []).push(`${w} [the road page]`);
       if (!(await tapOn(p, `Start from stage ${STONE * 10 + 1}`, 0, 2500))) return void d.problems.push({ kind: 'stuck', what: `the road page has no "Start from stage ${STONE * 10 + 1}": ${d.roadPage}` });
       let boons = 0;
@@ -244,7 +244,7 @@ if (ONLY.includes('road'))
       await tapOn(p, '#hmRoad', 0, 2500);
       await run(p, 1500);
       await p.page.screenshot({ path: `${d.out}/road-page-after.png` });
-      d.roadPageAfter = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 700));
+      d.roadPageAfter = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 700));
     },
   });
 
@@ -301,7 +301,7 @@ if (ONLY.includes('auto'))
       let seenWords = new Set();
       for (let i = 0; i < 40000; i++) {
         await run(p, 3000);
-        const a = await p.page.evaluate(() => { const g = window.__game; const a = g.auto; return { auto: a ? { run: a.run, count: a.count, ended: a.ended ?? null, totals: a.totals } : null, stage: g.run?.stage, phase: g.b?.phase, t: g.b?.t, speed: g.speed, home: !document.getElementById('home').hidden, errors: window.__wd.errors.splice(0), summary: (() => { const e = document.getElementById('autoSummary'); return e && e.getBoundingClientRect().width > 0 ? e.innerText.replace(/\s+/g, ' ') : null; })(), banner: document.getElementById('autoBar')?.innerText?.replace(/\s+/g, ' ') ?? null, veils: [...document.querySelectorAll('.omVeil')].filter((v) => v.getBoundingClientRect().width > 0).map((v) => `${v.id}: ${v.innerText.replace(/\s+/g, ' ').slice(0, 300)}`) }; });
+        const a = await p.page.evaluate(() => { const g = window.__game; const a = g.auto; return { auto: a ? { run: a.run, count: a.count, ended: a.ended ?? null, totals: a.totals } : null, stage: g.run?.stage, phase: g.b?.phase, t: g.b?.t, speed: g.speed, home: !document.getElementById('home').hidden, errors: window.__wd.errors.splice(0), summary: (() => { const e = document.getElementById('autoSummary'); return e && e.getBoundingClientRect().width > 0 ? e.innerText.replace(/\s+/g, ' ') : null; })(), banner: document.getElementById('autoBar')?.innerText?.replace(/\s+/g, ' ') ?? null, veils: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => v.getBoundingClientRect().width > 0).map((v) => `${v.id}: ${v.innerText.replace(/\s+/g, ' ').slice(0, 300)}`) }; });
         for (const e of [...a.errors, ...p.errors.splice(0)]) d.problems.push({ kind: 'error', what: e, at: `auto run ${a.auto?.run}` });
         if (a.auto && a.auto.run !== d.runs.length) { d.runs.push({ run: a.auto.run, at: i, totals: { ...a.auto.totals } }); console.log(`  auto run ${a.auto.run}/${a.auto.count} · totals ${JSON.stringify(a.auto.totals)} · ×${a.speed}`); if ([1, 5, 10].includes(a.auto.run)) await p.page.screenshot({ path: `${d.out}/auto-run-${a.auto.run}.png` }); }
         if (i % 25 === 0) for (const w of await scan(p)) { const k = w.replace(/\d+/g, '#'); if (!seenWords.has(k)) { seenWords.add(k); (d.words ??= []).push(`${w} [auto run ${a.auto?.run}]`); } }
@@ -342,7 +342,7 @@ if (ONLY.includes('shots')) {
       if (!(await tapOn(p, '#hmRoad', 0, 2500))) return void d.problems.push({ kind: 'stuck', what: 'no road signpost at the camp' });
       await run(p, 1500);
       await p.page.screenshot({ path: `${d.out}/road-page-36.png` });
-      d.roadPage = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 700));
+      d.roadPage = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].at(-1)?.innerText.replace(/\s+/g, ' ').slice(0, 700));
       // (the page never scrolls: its Back and its ways on must be on the screen)
       d.fit = await p.page.evaluate(() => [...document.querySelectorAll('.omVeil:last-of-type button, .omVeil:last-of-type .omChoice')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return { words: e.innerText.replace(/\s+/g, ' ').slice(0, 40), top: Math.round(r.top), foot: Math.round(r.bottom), on: r.top >= 0 && r.bottom <= innerHeight + 1 }; }));
       for (const f of d.fit) if (!f.on) d.problems.push({ kind: 'wrong', what: `on the road page "${f.words}" is off the screen (${f.top} to ${f.foot} of ${H})` });

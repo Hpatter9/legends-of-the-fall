@@ -97,3 +97,38 @@ test('a ready pair tapped while another still merges waits its turn; the pair me
   assert.ok(fn.includes("if (this.b.phase !== 'deploy') return void (this.mergeNext = []);"), 'none waits into a fight');
   assert.ok(fn.indexOf('this.mergeHeroes(now[0], now[1])') < fn.indexOf('this.mergeNext.shift()'));
 });
+
+test('a button that asks: the phone\'s Back puts its question and never answers it, however often; the road\'s Skip is one', async (t) => {
+  const { twoTap } = await import('../src/twoTap');
+  let clock = 1000;
+  t.mock.method(performance, 'now', () => clock);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const b = {
+    textContent: 'Skip',
+    childNodes: ['Skip'],
+    replaceChildren(...w: string[]) { this.textContent = w.join(''); },
+    tap: () => {},
+    addEventListener(_: string, f: () => void) { this.tap = f; },
+  };
+  let left = 0;
+  const ask = twoTap(b as unknown as HTMLButtonElement, 'Leave them? Tap again', () => left++);
+  for (let i = 0; i < 5; i++) {
+    ask();
+    clock += 900;
+    t.mock.timers.tick(900);
+    assert.equal(b.textContent, 'Leave them? Tap again');
+  }
+  assert.equal(left, 0);
+  // (left alone it is Skip again, and a tap only asks)
+  t.mock.timers.tick(3100);
+  assert.equal(b.textContent, 'Skip');
+  b.tap();
+  assert.equal(left, 0);
+  clock += 800;
+  b.tap();
+  assert.equal(left, 1);
+  const view = readFileSync('src/roadBoonsView.ts', 'utf8');
+  assert.match(view, /const ask = twoTap\(foot\.back!, 'Leave them\? Tap again', \(\) => menu\.close\(\)\);/);
+  assert.match(view, /addEventListener\('omback', \(e\) => \{\n\s*if \(settled\) return;\n\s*e\.preventDefault\(\);\n\s*ask\(\);/);
+  assert.match(readFileSync('src/phoneBack.ts', 'utf8'), /if \(!e\.dispatchEvent\(new Event\('omback', \{ cancelable: true \}\)\)\) return;/);
+});

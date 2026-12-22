@@ -67,7 +67,7 @@ export async function openGame(browser, port, { width, height, scale = 1, save =
   if (setup) await page.evaluate(setup);
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
   await page.waitForTimeout(300);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   return { context, page, errors };
 }
 
@@ -75,14 +75,14 @@ export async function openGame(browser, port, { width, height, scale = 1, save =
 export async function toField(page) {
   await page.evaluate(() => window.__game.home.show('heroes'));
   await page.waitForFunction(() => window.__game.home.tab === 'heroes' && !window.__game.home.slide, null, { timeout: 30000 });
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.waitForTimeout(700);
 }
 
 /** Close any ornate menu or giver card up now. */
 export async function closeAll(page) {
   await page.evaluate(() => {
-    document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')));
+    document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')));
     document.querySelectorAll('.qcWrap').forEach((v) => v.remove());
   });
   await page.waitForTimeout(150);

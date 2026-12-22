@@ -219,6 +219,34 @@ const scenes = {
       if (p) { await ev(page, (p) => window.__game.home.openBuildList(p), p); await wait(page, 1200); await shot(page, 'works-drawer'); console.log('   scroll', await scrollOf(page)); await shut(page); }
     } finally { await ctx.close(); }
   },
+  // BUILDING-LOOKS: the Library's card and its looks, one bought by two taps and seen on the map, the longest list, the keep's, a poor save.
+  async looks() {
+    const castle = { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, watchtower: 3, hall: 4, sanctum: 1, heroHall: 1, shrine: 1 };
+    const { ctx, page } = await open(W, H, 'late', { extra: { castle, chapel: true, crowns: 150000, keep: undefined, looks: undefined } });
+    const looks = () => ev(page, () => JSON.stringify([window.__game.meta.crowns, window.__game.meta.looks ?? null]));
+    const pick = (id) => ev(page, (id) => window.__game.home.castle.pick(id), id);
+    const tile = (i) => page.locator('#castleLooks .clLook').nth(i).locator('button');
+    try {
+      await ev(page, () => window.__game.home.show('castle'));
+      await wait(page, 3000); await clear(page);
+      await pick('mageTower'); await wait(page, 900); await shot(page, 'looks-card');
+      await page.locator('[data-looks]').click(); await wait(page, 1600); await shot(page, 'looks-tower');
+      await tile(1).click(); await wait(page, 700); await shot(page, 'looks-ask');
+      const before = await looks(); await tile(1).click(); await wait(page, 1500); await shot(page, 'looks-bought');
+      console.log('  LOOKS', before, '->', await looks());
+      const fit = await ev(page, () => { const b = document.querySelector('#castleLooks .omBody'); return [b.scrollHeight, b.clientHeight, [...b.querySelectorAll('button')].map((x) => Math.round(x.getBoundingClientRect().height)).join()]; });
+      console.log('  LOOKS fit', JSON.stringify(fit));
+      await page.locator('#castleLooks .omBack').click(); await wait(page, 700); await shot(page, 'looks-map');
+      await ev(page, () => window.__game.home.castle.openKeepCard()); await wait(page, 900);
+      await ev(page, () => document.querySelector('[data-looks=keep]').scrollIntoView({ block: 'center' })); await shot(page, 'looks-keepcard');
+      await page.locator('[data-looks=keep]').click(); await wait(page, 1700); await shot(page, 'looks-keep');
+      await tile(2).click(); await wait(page, 700); await tile(2).click(); await wait(page, 1500); await shot(page, 'looks-keep-bought');
+      await page.goBack().catch(() => {}); await wait(page, 600);
+      console.log('  LOOKS Back', await ev(page, () => !document.getElementById('castleLooks')), await looks());
+      await page.reload(); await page.waitForFunction(() => window.__game?.meta, null, { timeout: 40000 });
+      console.log('  LOOKS after a reload', await looks());
+    } finally { await ctx.close(); }
+  },
   // The keep's card (a tap on the keep), its ruler and court pickers, the Trophies wall, a shut plot's words.
   async keep() {
     for (const [name, kind, extra] of [['late', 'late', {}], ['max', 'late', { ...CASTLE_MAX, ...richHeroes() }]]) {
@@ -548,6 +576,17 @@ const scenes = {
       await ev(page, () => window.__game.autoArrange(true));
       await wait(page, 800);
       await shot(page, 'info-deploy');
+      // (by touch: a finger rested on a hero opens its card and the lift does not close it; then a tap outside, Close and Back each do)
+      // (the middle of the knight as it stands now: the deploy's camera may still be easing)
+      const find = () => ev(page, () => { const g = window.__game, at = []; for (let y = 200; y < innerHeight - 260; y += 4) for (let x = 20; x < innerWidth - 20; x += 4) if (g.unitAtScreen(x, y)?.def === 'knight') at.push([x, y]); return at[at.length >> 1] ?? null; });
+      const up = () => ev(page, () => document.querySelector('#unitInfo .omTitle')?.textContent ?? null);
+      for (const [way, go] of [['a tap outside', () => page.mouse.click(W / 2, 8)], ['Close', () => page.locator('#unitInfo .omBack').click()], ['Back', () => page.goBack().catch(() => {})]]) {
+        const spot = await find();
+        if (!spot) { console.log(`  HOLD FAIL: no knight to press before ${way}`); continue; }
+        await page.mouse.move(spot[0], spot[1]); await page.mouse.down(); await wait(page, 600); await page.mouse.up(); await wait(page, 500);
+        const was = await up(); if (!was) { console.log(`  HOLD FAIL: no card before ${way}; over the spot: ${await ev(page, ([x, y]) => { const e = document.elementFromPoint(x, y); return `${e?.tagName}#${e?.id}.${e?.className}`; }, spot)}`); await shot(page, 'hold-fail'); continue; } await go(); await wait(page, 500);
+        console.log(`  HOLD ${was && !(await up()) ? 'ok' : 'FAIL'}: ${was} opened, ${way} closes it (now ${await up()})`);
+      }
       const units = await ev(page, () => window.__game.b.units.map((u, i) => [i, u.def, u.side, !!u.boss || /Chief|Warlord|King|Lord/.test(u.def)]));
       console.log('  units:', JSON.stringify(units));
       const pick = [units.find((u) => u[1] === 'knight'), units.find((u) => u[1] === 'lightningMage'), units.find((u) => u[1] === 'samuraiCommander'), units.find((u) => u[2] === 'foe' && u[3]), units.find((u) => u[2] === 'foe' && !u[3])].filter(Boolean);
@@ -555,7 +594,7 @@ const scenes = {
         await ev(page, (i) => { const g = window.__game; g.openInfo(g.b.units[i]); }, i);
         await wait(page, 700);
         await shot(page, `info-${side}-${kind}`);
-        const more = await ev(page, () => { const c = document.querySelector('.uiSheet .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight}`; });
+        const more = await ev(page, () => { const c = document.querySelector('#unitInfo .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight}`; });
         if (more) { console.log('   ', more); if (more !== 'no card') await shot(page, `info-${side}-${kind}-foot`); }
         await ev(page, () => window.__game.info.close());
         await wait(page, 300);
