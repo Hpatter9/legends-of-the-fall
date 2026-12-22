@@ -2,13 +2,13 @@
 // camp pointed at the Undead Legion, called "Matched" or "Stretch" by an estimate that holds a full company against it; measured over the
 // save a new player really has (its band of three, level 7, its king's Decree, no spell yet), it is won 2 times in 105, and the Orc Warband's Hard 5.
 // - A newcomer: the first army beaten on Normal and nothing else, its party still under the level the Legion becomes a fight at (`grownAt`).
-// - Its next fight: the Daily, on a day whose boss such a party beats, until it has been played that day; else the first army again.
+// - Its next fight: the Daily, on a day whose theme is a kind one (`FAIR_THEMES`), until it has been played that day; else the first army again.
 // - Every other fight is called Overmatched for it (`armyChallenge`), so the camp, the war table and the army's page all say the same.
 // No fight is made easier or harder. Any other save is as before. Pure: no DOM.
 
 import { ARMIES, armyCleared, recordOf, type Army } from './armies';
 import { featureOpen } from './castleGates';
-import { dailyBossName } from './daily';
+import { dailyTheme } from './dailyThemes';
 import { levelOfKind } from './levels';
 import type { Meta } from './meta';
 
@@ -17,9 +17,10 @@ import type { Meta } from './meta';
 export const GROWN = 12;
 export const GROWN_TOWER = 8;
 export const grownAt = (m: Meta): number => (featureOpen(m, 'spells') ? GROWN_TOWER : GROWN);
-/** The Dailies a newcomer's band wins at least seven times in ten, by the boss of the day (84% over all four; the Horned Ogre's and the
- *  Boar King's are won about half the time). */
-export const FAIR_BOSSES: readonly string[] = ['Orc Warlord', 'Grove Spearlord', 'Minotaur Champion', 'Lich King'];
+/** The Dailies a newcomer is sent to, by the day's theme, which brings its own boss: those won 84 times in 100 or more by the day's five at
+ *  level 1 (376 of 408 over a year of days, `tools/first-win/daily.mjs 336`). The other eleven are won from 33 to 75 times in 100, and a
+ *  walk by hand lost one of them that the bot wins: a newcomer sets no rune yet, and wants the room. */
+export const FAIR_THEMES: readonly string[] = ['wild', 'high', 'glass', 'samurai', 'arcane', 'swarm', 'frontier'];
 
 const averageLevel = (m: Meta, party: readonly string[]): number => (party.length ? party.reduce((n, k) => n + levelOfKind(m, k), 0) / party.length : 1);
 
@@ -36,5 +37,5 @@ export const tooSoon = (m: Meta, a: Army, tier: number, party: readonly string[]
 /** What a newcomer is pointed to on `date` (null: not a newcomer, the camp points as ever). */
 export function firstWinStep(m: Meta, date: number): 'daily' | 'army' | null {
   if (!newcomer(m)) return null;
-  return FAIR_BOSSES.includes(dailyBossName(date)) && !(m.daily[String(date)]?.plays) ? 'daily' : 'army';
+  return FAIR_THEMES.includes(dailyTheme(date)?.id ?? '') && !(m.daily[String(date)]?.plays) ? 'daily' : 'army';
 }
