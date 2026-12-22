@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.805.0',
+    date: '2026-12-21',
+    title: 'Quicker Gates',
+    notes: ['A quicker start: the game opens with only the art its first screens need, and brings in the rest while you play.', 'Your first visit on an ordinary connection reaches its first battle in about half the time.', 'Smaller updates: after this one, a small change to the game downloads about 2 MB instead of nearly 6.', 'If a battle\'s art is slow to arrive, a card shows how far along it is, with Try again and Back if it will not come.'],
+  },
+  {
     version: '0.804.0',
     date: '2026-12-21',
     title: 'A Graver Tale',
