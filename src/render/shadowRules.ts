@@ -337,8 +337,29 @@ export const toldOf = (text: string | undefined): string | null => {
   return id ? `eidolon:${id}` : null;
 };
 
-/** The Eidolons that have fought (their chains' trials), whose shadows move: each one's battle sheet. The others stand as their paintings. */
-export const TOLD_SHEET: Readonly<Record<string, string>> = { 'eidolon:nivra': 'eidolon_nivra', 'eidolon:voltara': 'eidolon_voltara', 'eidolon:gorm': 'eidolon_gorm', 'eidolon:aurelan': 'eidolon_aurelan', 'eidolon:vaelkhar': 'eidolon_vaelkhar' };
+/** How some are cut otherwise than the rest. `from`: another picture of them in the game, where the painting has its own ground (the Mythics': their
+ *  figures for the Crown Terrace). `whole`: read by its whole outline and no nearer. `side`: a head on a long neck, which comes in
+ *  from the picture's side. `fill`: how broad it stands at most (the picture's widths). `hand`: painted all in small detail, and opened only where a hand has
+ *  drawn it (`shadowHand.ts`). `over` and `bias` as in `Cut`. */
+export interface OwnCut {
+  from?: string;
+  whole?: boolean;
+  side?: boolean;
+  fill?: number;
+  hand?: boolean;
+  over?: number;
+  bias?: number;
+}
+const HAND: OwnCut = { hand: true, over: 0, bias: 0.45 };
+/** The Eidolons, cut for their call films (`tools/shadow-scenes/eidolons.py`): what is white in them is open, and nothing else. */
+const FILM = (id: string): OwnCut => ({ from: `ui/shadow/eid-${id}.webp`, over: 0, bias: 0.45 });
+const TERRACE = (id: string): OwnCut => ({ from: `ui/crown-terrace/hero-${id}.webp` });
+export const CUTS: Readonly<Record<string, OwnCut>> = {
+  vael: TERRACE('vael'), astrax: TERRACE('astrax'), ilyra: TERRACE('ilyra'), orrun: TERRACE('orrun'), nyxara: TERRACE('nyxara'),
+  'eidolon:nivra': { ...FILM('nivra'), side: true, fill: 0.92 }, 'eidolon:vaelkhar': { ...FILM('vaelkhar'), fill: 1 }, 'eidolon:voltara': FILM('voltara'), 'eidolon:gorm': { ...FILM('gorm'), whole: true }, 'eidolon:aurelan': { ...FILM('aurelan'), whole: true },
+  'hero:barbarian': HAND, 'hero:siegeBot': { ...HAND, whole: true }, 'hero:juggernaut': HAND,
+};
+export const ownCut = (key: string): OwnCut | undefined => CUTS[key] ?? CUTS[key.replace(/^(hero|awake):/, '')];
 
 /* ------------------------------------------------------------ the light */
 

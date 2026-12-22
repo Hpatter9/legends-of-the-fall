@@ -8,12 +8,13 @@ import { castOf } from '../src/sim/sceneRules';
 import { UNITS } from '../src/sim/units';
 import sheets from '../src/art/units/sheets.json';
 import awakened from '../src/art/awakened/manifest.json';
+import { HAND_LIGHT } from '../src/render/shadowHand';
 import { LAND_TINTS } from '../src/render/shadowTints';
 import { AREAS } from '../src/sim/board';
 import { PAINTED_PLACES } from '../src/render/paintedRules';
 import { actorsAt, lineStart, shotLength } from '../src/render/sceneClock';
 import {
-  actingAt, AWAKE_HEADS, bodyAt, burstOf, cutOf, EYES, framingOf, gestureAt, headOf, HEADS, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
+  actingAt, AWAKE_HEADS, bodyAt, burstOf, CUTS, cutOf, EYES, framingOf, gestureAt, headOf, HEADS, ownCut, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
 } from '../src/render/shadowRules';
 
 test('every land and painted place has a window of its own', () => {
@@ -162,4 +163,20 @@ test('a head set by eye is a real hero\'s, on its painting, and an awakened hero
   }
   assert.notDeepEqual(headOf('hero:reaper'), headOf('awake:reaper'));
   assert.equal(headOf('hero:knight'), undefined);
+});
+
+test('one cut otherwise has the picture it is cut from, and its openings if they are drawn by hand', () => {
+  for (const [key, c] of Object.entries(CUTS)) {
+    if (c.from) assert.ok(existsSync(c.from.replace('ui/shadow/', 'src/art/shadow/').replace('ui/crown-terrace/', 'src/art/crown-terrace/')), key);
+    const hand = HAND_LIGHT[key];
+    assert.equal(!!hand, !!c.hand, key);
+    // (every place in it lies on the painting)
+    for (const path of hand ? [hand.open, hand.shut] : []) {
+      const n = (path.match(/[\d.]+/g) ?? []).map(Number);
+      n.forEach((v, i) => !path.includes('A') && assert.ok(v <= (i % 2 ? 100 : 50), `${key} ${v}`));
+    }
+  }
+  // (a Mythic's awakened picture has its own ground too)
+  assert.equal(ownCut('awake:vael'), ownCut('hero:vael'));
+  assert.equal(ownCut('awake:juggernaut'), undefined);
 });

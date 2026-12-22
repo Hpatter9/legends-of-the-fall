@@ -36,10 +36,11 @@ export async function open(browser, port, w, more = {}) {
   return page;
 }
 export const PARTY = { party: ['knight', 'peasant', 'samurai', 'cleric', 'wizard'] };
-export async function begin(page, scene, style = 'shadow') {
+/** `pace`: 'moving' (full size, as made), 'stiller', or null: the film measures the phone, as in the game. */
+export async function begin(page, scene, style = 'shadow', pace = arg('pace', 'moving')) {
   for (let k = 0; k < 40 && (await page.evaluate(() => !(document.getElementById('cutscene')?.hidden ?? true))); k++) {
     await page.evaluate(() => document.querySelector('.csSkip')?.click());
     await page.waitForTimeout(250);
   }
-  await page.evaluate(([s, st, p]) => { window.__game.scenes.style = st; window.__over = null; void window.__game.scenes.play(s, p).then((e) => (window.__over = e)); }, [scene, style, PARTY]);
+  await page.evaluate(([s, st, p, pace]) => { window.__game.scenes.style = st; window.__game.scenes.pace = pace; window.__over = null; void window.__game.scenes.play(s, p).then((e) => (window.__over = e)); }, [scene, style, PARTY, pace]);
 }
