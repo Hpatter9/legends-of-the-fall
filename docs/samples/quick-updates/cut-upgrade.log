@@ -1,9 +1,0 @@
-cut-upgrade: the upgrade from today's worker, 300 files changed, cut off half way, then finished under it
-   (the page took 16 s to open)
-   cut off after 150 files: the new worker failed
-   the phone holds {"legends-0.797.0 · 8ab9ea67":3320,"legends-installed":0,"legends-meta":2,"legends-store":150}
-   (the page took 24 s to open)
-   the next start, the connection back: the new worker took over, 301 files sent, 17.8 MB
-   of those: {"not changed":1,"changed":300}, 301 different
-   with the server stopped at once: every one of its 3320 files is given, and the game starts
-OK
