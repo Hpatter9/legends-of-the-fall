@@ -89,7 +89,7 @@ export const DAILY_ANSWER = { share: 0.75, ult: 0.17 };
  * about four months in every daily was cleared. The day's foes grow with each of the day's five heroes past `FROM`, to 1 + `LEVEL` times as
  * strong with all five at `TO`, and by up to `WAKE` of that again as they awaken. A five with no hero past `FROM` is answered as it was.
  */
-export const DAILY_LATE = { FROM: 60, TO: 100, LEVEL: 1.4, WAKE: 0.27 };
+export const DAILY_LATE = { FROM: 60, TO: 100, LEVEL: 1.45, WAKE: 0.27 };
 export function lateAnswer(m: Meta, five: readonly string[]): number {
   let past = 0;
   let wake = 0;

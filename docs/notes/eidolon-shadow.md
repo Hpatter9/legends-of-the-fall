@@ -14,6 +14,7 @@ place of the Blender ones of the same names (`eidolon-film.md`), so the game pla
 | **Voltara** | A night of slanted shards; the leading is her copper wire, with current in it | Seen only when lightning strikes: each flash finds the picture changed | Dry grit, then rain on the slant, then rain at last falling straight | She is nearer at every strike; the window's leading runs from her hand |
 | **Aurelan** | A rose window of night: its panes open one after another, out from the sun, each its own colour of morning | Slowly, and each film in one unbroken take; everything that stands throws a long shadow, which swings as he rises | Stars, wind in the grass, birds at first light | The hill she climbs in the dark is him, and his mane is the sunrise |
 | **Vaelkhar** | The plainest: clear quarries in a diamond net, with a sprig of grey vine on each. He puts it out, a pane at a time | He does not need to: he moves other people's shadows | Snow, or none; what frightens is what stops | Her shadow lets go of her |
+| **Gorm** | A wall: thick chunks of cast glass laid in courses, in dark mortar, chipped at their edges; moss, grey, thin dawn gold, and coals in some | Everything is heavy, and rises; the courses grind along each other | Stone dust, chips, a few leaves | He is already in the picture: the hill the keep stands on is his shoulder, and the hall's floor is his hand |
 
 The creature is always its own painting. What burns in the painting is cut out and shines through the black paper in its own colours; his gallop and
 his howl are the painter's own poses (`art-source/eidolon-epic/`).
@@ -32,9 +33,23 @@ his howl are the painter's own poses (`art-source/eidolon-epic/`).
 - **Under the Mere** (`nivra-prologue`, 16.5 s). A hunter crosses the ice by lantern: "The pack ran south. Not hunting. Running." The picture turns over, and we
   see what is under his feet. The ice breaks round one great eye.
 - **The Glass Mere** (`nivra-trial`, 15.5 s). Ayame walks out to the ice's edge. Nivra goes up and up out of the water and comes down to ask:
-  "You have the pieces. Do you have the nerve?" The blades come out. The breath takes the picture with frost, and Ayame is still standing.
+  "You have the pieces. Do you have the nerve?" "We said that we would come back." The blades come out. The breath takes the picture with frost, and Ayame is still standing.
 - **The binding** (`nivra-binding`, 16.5 s). The scale, the pearl, the breath. The Summoner draws the phial's cork; every fire gutters blue; the floor clears to
   ice with her under it, and she comes up round the pillars to the Summoner's hand.
+
+## Gorm: The Stone That Answered
+
+His story is the chain's as rewritten (`src/sim/eidolonChainData.ts`, `eidolonTrials.ts`); no humour (`docs/design/voice.md`).
+
+- **The Stone That Answered** (`gorm-prologue`, 17.5 s). Duchess strikes one stone at the foot of the wall, dawn after dawn. Then she knocks three times, and it
+  knocks three times. She does not step back. We draw away from her, and away, until the hill has a face; and it opens its eyes.
+- **The Old Quarry** (`gorm-trial`, 16 s). A knight walks up to a heap of stone, which gets up a block at a time. "Now I will lean on you." The hammer
+  comes down, as big as a house, and stops on his shield. "We have been safe on your stones."
+- **The binding** (`gorm-binding`, 17 s). The flake, the mark, the stone. The floor swells as a hill does and breaks, and what lifted it is a hand, with the altar and
+  the Summoner standing on the palm. It carries them up through the vault to his face.
+
+Duchess is drawn, not cut from a picture (`duchess` in `gorm.js`): old, long-coated, horns swept back, a beard and an iron bell, as
+`docs/design/duchess-script.md` has her. Nothing in the film explains her. It can take her new paintings when they land.
 
 ## Voltara: The Copper Goddess
 
@@ -102,4 +117,5 @@ Things to know:
 ## Weak, honestly
 
 - The sound is measured, never heard. It needs a listen.
+- Gorm's hand and hammer are drawn (blocks and seams); his head, his body and his getting up are his paintings.
 - The Summoner has three poses. She goes from one to the next by turning edge-on, as a paper puppet does (`turned`); her arm does not itself move.

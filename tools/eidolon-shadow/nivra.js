@@ -170,7 +170,7 @@ export default {
   ready() { head = rig('nivra-head', HEAD); },
   films: {
     prologue: { total: 16.5, draw: prologue, words: [[['Under the Mere'], 0.7, 3.6, { title: true, y: 210 }], [['\u201cThe pack ran south.', 'Not hunting. Running.\u201d'], 4.3, 7.9], [['NIVRA', 'the Rime Wyrm'], 13.9, 16.2, { name: true, y: 250 }]] },
-    trial: { total: 15.5, draw: trial, words: [[['The Glass Mere'], 0.7, 3.4, { title: true, y: 210 }], [['\u201cYou have the pieces.', 'Do you have the nerve?\u201d'], 7.3, 10.0], [['\u201cWe are not', 'going home cold.\u201d'], 10.8, 13.0]] },
+    trial: { total: 15.5, draw: trial, words: [[['The Glass Mere'], 0.7, 3.4, { title: true, y: 210 }], [['\u201cYou have the pieces.', 'Do you have the nerve?\u201d'], 7.3, 10.0], [['\u201cWe said that we', 'would come back.\u201d'], 10.8, 13.0]] },
     binding: { total: 16.5, draw: binding, words: [[['The scale. The pearl.', 'The breath.'], 0.8, 3.7], [['Every brazier gutters blue.'], 5.4, 7.6], [['BOUND', 'The Rime Wyrm wakes for the keep.'], 13.0, 16.2, { name: true, y: 1080, px: 84 }]] },
   },
 };

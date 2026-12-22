@@ -1,5 +1,5 @@
 // PLAY-SIZE (docs/notes/play-size.md): the Play bundle's web files go in an install-time asset pack, so its base module fits Play's
-// 200 MB; and the pictures the code imports are files beside game.js (the small ones inline), each listed for offline play.
+// 200 MB; and the pictures the code imports are files beside game.js (the small ones in icon packs), each listed for offline play.
 // The build itself is not run here (it takes a while); these hold its rules in place, and C's check decodes every converted picture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 const build = readFileSync('build.mjs', 'utf8');
 
 test('a picture imported by the code is a file unless it is small, and the service worker lists every one', () => {
-  assert.match(build, /loader: contents\.length < SMALL_ART \? 'dataurl' : 'file'/);
+  // (LIGHT-CODE: a small one goes to an icon pack, `test/light-code.test.ts`)
+  assert.match(build, /if \(contents\.length >= SMALL_ART\) return \{ contents, loader: 'file' \};/);
   assert.match(build, /const SMALL_ART = 16 \* 1024;/);
   assert.match(build, /options\.plugins = \[artFiles\]/);
   // (named by their content, so a changed picture is a new file and an old cache never serves a stale one)

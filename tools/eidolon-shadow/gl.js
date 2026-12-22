@@ -87,7 +87,7 @@ void main(){
   gorm: `
 uniform float uCoal, uGrind, uQuake, uDawn, uGround;
 void main(){
-  vec2 g = world(); float px = 1.0/uCam.z; float ch = uCell*0.66;
+  vec2 g = world(); float px = 1.0/uCam.z; float ch = uCell*0.60;
   vec2 q = g + vec2(0.0, 0.13*uCell*(vn(vec2(g.x*0.010, g.y*0.004)) - 0.5));
   float row = floor(q.y/ch); float ry = q.y - row*ch; float x = q.x + uCell*(h1(vec2(row, 3.0))*1.7 + uGrind*(h1(vec2(row, 8.0)) - 0.5)*2.0) + uQuake*uCell*0.05*sin(uTime*47.0 + row*2.3);
   float wide = uCell*(0.85 + 0.75*h1(vec2(row, 21.0))); float i0 = floor(x/wide), col0 = i0;
@@ -97,7 +97,7 @@ void main(){
   float cut = uCell*(0.10 + 0.20*h1(id + 4.0)); vec2 cn = min(lo, hi); float bd = min(min(cn.x, cn.y), (cn.x + cn.y - cut)*0.707) - uCell*0.035*vn(g*6.0/uCell);
   float m = uLead*(0.8 + 0.5*vn(g*0.02)); vec2 mid = vec2(x - (a + b)*0.5, ry - ch*0.5); vec2 cw = vec2(q.x - mid.x, (row + 0.5)*ch); float r1 = h1(id + 3.7), r2 = h1(id + 11.3);
   vec3 tx = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(tx, vec3(0.3, 0.59, 0.11));
-  vec3 hue = r1 < 0.30 ? vec3(0.23, 0.36, 0.11) : r1 < 0.55 ? vec3(0.36, 0.40, 0.35) : r1 < 0.74 ? vec3(0.13, 0.25, 0.14) : r1 < 0.90 ? vec3(0.62, 0.58, 0.36) : vec3(0.52, 0.34, 0.10);
+  vec3 hue = r1 < 0.26 ? vec3(0.24, 0.33, 0.14) : r1 < 0.54 ? vec3(0.37, 0.42, 0.38) : r1 < 0.76 ? vec3(0.12, 0.23, 0.16) : r1 < 0.93 ? vec3(0.66, 0.62, 0.42) : vec3(0.50, 0.34, 0.13);
   // (its face: a few flat breaks, and a chipped edge all round that takes the light)
   vec2 fid; vec3 fv = voro(vec2(x, q.y)/(uCell*0.46) + id*7.0, 0.5, fid); float facet = 0.80 + 0.42*(h1(fid + id) - 0.35); float chip = smoothstep(uCell*0.17, uCell*0.02, bd - m); vec2 dir = normalize(vec2(lo.x < hi.x ? -1.0 : 1.0, lo.y < hi.y ? -1.0 : 1.0)/(0.02*uCell + max(cn, 0.0)));
   float face = dot(dir, normalize(uLight - g + vec2(0.01))); vec3 L = lights(cw*0.65 + g*0.35);
@@ -105,7 +105,7 @@ void main(){
   // (the coals in it)
   float up = smoothstep(uGround - 900.0/(0.2 + uCoal), uGround + 200.0, cw.y); float lit = step(1.0 - 0.55*uCoal, h1(id + 31.0))*(0.35 + 0.65*up)*(0.65 + 0.35*sin(uTime*1.7 + 9.0*r2)); vec2 hq = mid/vec2(b - a, ch); c += vec3(1.0, 0.40, 0.07)*lit*exp(-dot(hq, hq)*5.0)*facet*min(uCoal*1.4, 1.2)*0.85;
   // (the mortar: grey, rough, a little light on it)
-  vec3 mo = vec3(0.062, 0.066, 0.058)*(0.5 + 0.9*vn(g*0.35))*(0.35 + dot(L, vec3(0.35)))*(0.4 + 0.6*uDawn) + vec3(1.0, 0.35, 0.06)*lit*0.04; c = mix(mo, c, smoothstep(m - 1.2*px, m + 1.6*px + 1.0, bd));
+  vec3 mo = vec3(0.030, 0.034, 0.030)*(0.7 + 0.5*vn(g*0.12))*(0.35 + dot(L, vec3(0.35)))*(0.4 + 0.6*uDawn) + vec3(1.0, 0.35, 0.06)*lit*0.04; c = mix(mo, c, smoothstep(m - 1.2*px, m + 1.6*px + 1.0, bd));
   o = vec4(c, 1.0);
 }`,
 };
