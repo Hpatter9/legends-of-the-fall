@@ -11,7 +11,8 @@ version's name, its files and each file's content hash filled in.
   hash, the first eight bytes of its SHA-256, which the build writes into the worker's list sixteen characters a file). A version is
   just its list: names and hashes. A file two versions share is held once and never fetched twice, whatever it is called.
 - **A new version is whole before it takes over.** At its install an installed game's worker fetches every file of its list the store
-  does not hold: six at a time, each tried four times (a little later each time), each checked against its hash before it is kept.
+  does not hold: six at a time, each tried four times (a little later each time), dropped and
+  tried again when nothing of it has come for 45 seconds, each checked against its hash before it is kept.
   The install ends only when all are there. Until it takes over, the worker in charge is the old one and serves the old version, whole:
   an update touches nothing the old version needs.
 - **It waits for the home screen.** Installed, the new version waits until the page asks (`askTakeOver` in `src/updateReady.ts`: from the
@@ -69,7 +70,25 @@ were refused in a real run so; the new worker now looks at the outgoing version'
 
 ## The proofs
 
-RESULTS_HERE
+`node tools/quick-updates/prove.mjs`, on the built game in a real browser opened as an installed app is, the server counting every file
+it sends; "today" is main's build of 0.797.0 (the worker is the same in 0.799.0). The game: 3,320 names, 3,314 different files, 455.8 MB.
+
+| Proof | Before (today's worker) | Now |
+|---|---|---|
+| An update that changes ten files (9.2 MB) | 3,320 files, 457.5 MB | **10 files, 9.2 MB**; every file given afterwards with the server stopped |
+| The upgrade from today's worker to this one | | 2 files, 10.7 MB (the page and `game.js`), 3 s; the save whole; every file given with the server stopped; the old cache gone |
+| A first install cut off | begins again, or stops for good (below) | 876 files held at the cut, 2,438 fetched after it: 3,314, none twice |
+| An update of 400 files cut off half way | thrown away whole | 200 fetched before the cut and 200 after; between them the version before started and gave every file with the server stopped |
+| The upgrade itself cut off, finished under today's worker, which clears what it does not know | | 300 files changed, cut after 150: today's worker cleared what had come, all 300 were fetched again (301 files, 17.8 MB), and it took over only when whole: every file given with the server stopped at that moment |
+| A run in progress (`tools/fix-first-hour/offline.mjs --only-update`) | the new version took over in the middle of it | it waited through three more fights, took over at the home screen, the old page's 115 sampled pictures all given; the run in the save; the next start, offline, the new version offering to continue it |
+
+The whole tour of `tools/fix-first-hour/offline.mjs` on the same build: 1,253 files asked for online, all in the list; 1,254 with the
+server stopped, none failing, then every listed file given. The logs are in `docs/samples/quick-updates/`.
+
+**Today's first install can stop for good.** Seen again and again while setting these up: it asks for forty files at once with `addAll`,
+which reads none until all forty have begun to answer, so over six connections a batch with more than six large files waits for ever,
+however often it is begun again. GitHub Pages answers over HTTP/2, where many files share one connection, so players may never have met
+it; this worker cannot.
 
 ## Tests
 

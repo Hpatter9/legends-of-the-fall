@@ -83,9 +83,9 @@ function save() {
   const s = { seed: 7, crowns: 4321, stones: 9, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0, castle: { treasury: 2, barracks: 2, armoury: 1, mageTower: 1, stable: 1, library: 1 }, shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, 26000])), bestStage: 20, daily: {}, bosses: [], achievements: [], armies: { orcs: { met: { 0: 7 }, best: 15 } }, armySeen: ['orcs'], stash: [] };
   return { ...s, ...settled(s) };
 }
-async function phone(name, again = false) {
+async function phone(name, app = true) {
   const profile = `${OUT}/profile-${name}`;
-  if (!again) rmSync(profile, { recursive: true, force: true });
+  rmSync(profile, { recursive: true, force: true });
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
     viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true,
@@ -93,10 +93,11 @@ async function phone(name, again = false) {
   const page = ctx.pages()[0] ?? (await ctx.newPage());
   const cdp = await ctx.newCDPSession(page);
   // (opened as an installed app is: the page tells the worker so)
-  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: 'standalone' }] });
+  const asApp = () => cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: 'standalone' }] });
+  if (app) await asApp();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  return { ctx, page, errors };
+  return { ctx, page, errors, asApp };
 }
 /** The page opened, with the save put in first if it has none; true when the camp is up. */
 async function start(page, withSave = false) {
@@ -144,20 +145,24 @@ async function until(page, server, n, ms = 900000) {
   await quiet(page, server);
   return holds(page);
 }
-/** A phone with today's game (MAIN) installed whole. Its first install can stop for good part of the way (seen here at 16, 866 and 880 files
- *  of 3,320), its six connections all taken by answers never read to the end; told again or the page opened again, it stays stopped. So
- *  the game is closed and opened again, as a player would. */
+/** A phone with today's game (MAIN) installed whole: its cache filled by its own worker, a file at a time as the page asks for each. Not by
+ *  its own install: that asks for forty files at once with `addAll`, which reads none until all forty have begun to answer, and over six
+ *  connections (HTTP/1.1, this tool's server) a batch with more than six large files waits for good, however often it is begun again. */
 async function today(name, server) {
-  const n = listedFiles(MAIN).length;
-  for (let go = 0; go < 8; go++) {
-    const ph = await phone(name, go > 0);
-    if (!(await start(ph.page, go === 0))) fail('the game of today did not start');
-    const h = await until(ph.page, server, n, 45000);
-    if (count(h) >= n) return { ...ph, before: h };
-    console.log(`   (today's install stopped at ${count(h)} of ${n} files: the game closed and opened again)`);
-    await ph.ctx.close();
-  }
-  throw new Error('today\'s game could not be installed whole');
+  const ph = await phone(name, false);
+  if (!(await start(ph.page, true))) fail('the game of today did not start');
+  await ph.page.evaluate(async (files) => {
+    await caches.open('legends-installed');
+    let i = 0;
+    await Promise.all(Array.from({ length: 5 }, async () => { while (i < files.length) await fetch(files[i++]).then((r) => r.arrayBuffer()); }));
+  }, listedFiles(MAIN).filter((f) => f !== '.'));
+  await quiet(ph.page, server, 3000);
+  await ph.asApp();
+  if (!(await start(ph.page))) fail('the game of today did not start as an app');
+  await quiet(ph.page, server, 4000);
+  const before = await holds(ph.page);
+  if (count(before) !== listedFiles(MAIN).length) fail(`today's game is not whole: ${count(before)} files`);
+  return { ...ph, before };
 }
 /** Ask after a new version, as a browser does at a start, and wait for its worker to end its install: 'took over' or 'failed'. */
 async function update(page, ms = 1200000) {

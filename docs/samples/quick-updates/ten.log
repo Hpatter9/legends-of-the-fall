@@ -1,0 +1,7 @@
+ten: an update that changes ten files
+   (the page took 17 s to open)
+   today's worker: took over after 9 s; fetched 3320 files, 457.5 MB (ten files changed, 9.2 MB; the whole game 3320 files, 455.8 MB)
+   (nothing for 20 s at 876 of 3314 files: told again)
+   the new worker: took over after 6 s; fetched 10 files, 9.2 MB (ten files changed, 9.2 MB; the whole game 3320 files, 455.8 MB)
+   after it, with the server stopped: the game starts and every file is given
+OK
