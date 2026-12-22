@@ -79,7 +79,8 @@ Lodge level, perk, hero, trait set or quest is checked too.
    two to five stretches. It is not even: at level 40 the attack perk moves nothing and the shield's median is 20 stages *shorter*
    (the fights fall out differently and one lost stretch ends a save's walk, so the measure is steep-sided), but the direction at 60 is
    plain in all three. This is the most a Lodge can give (four seats, four level-100 mentors); one level-60 mentor gives half the number
-   to one calling. I did not tune anything: if the road's curve should answer it, that is the owner's call.
+   to one calling. So the table is an upper bound.
+   Decided by the director: the perk stays on the road and the road's curve is left alone, as a player with a full Lodge has earned the walk.
 6. **The live stats' XP is the XP paid** (code). New `src/sim/fightPay.ts` (`xpRateOf`, `restedFor`, `paidXp`, `liveXp`);
    `src/main.ts` (the settle and `xpOf`); `src/heroLiveRules.ts` (the note's words).
    Before: the panel showed `fightXp(this.b)[kind]`, "before bonuses": with a Library, on a harder tier, under a mentor
