@@ -563,7 +563,7 @@ describe('QUICK-UPDATES: the build', () => {
     for (const hole of ["'__VERSION__'", '__FILES__', "'__HASHES__'", "'__SIZES__'", '__SHELL__']) assert.ok(SOURCE.includes(hole) && build.includes(hole), hole);
   });
   it('the shell is the page, the code, the manifest, the icons and the fonts', () => {
-    assert.match(build, /const SHELL = eval\(`\['\.', 'index\.html', 'game\.js', \$\{EARLY[^`]*'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
+    assert.match(build, /const SHELL = eval\(`\['\.', 'index\.html', 'game\.js', \$\{EARLY\.map[^\n]*?, 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
   });
   it('a few files at a time, each tried again', () => {
     assert.match(SOURCE, /const AT_ONCE = 6;/);
