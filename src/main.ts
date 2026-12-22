@@ -5590,7 +5590,8 @@ class Game {
     const token = ++this.riseToken;
     const go = () => {
       if (performance.now() > until || token !== this.riseToken) return;
-      if (!$('result').hidden || this.homeUp || this.chain.active) return void setTimeout(go, 300);
+      // (FIX-UI: and while the fight is over and its card not up yet: the plates slipped in just before it, and lay on its first lines)
+      if (!$('result').hidden || this.b.phase !== 'deploy' || this.homeUp || this.chain.active) return void setTimeout(go, 300);
       // (the march over: once every hero is on show (on the board or its bench card), or a few seconds on, whichever is first)
       shownAt ??= performance.now();
       if (items.some((i) => i.lines.length && !i.at()) && performance.now() - shownAt < 4000) return void setTimeout(go, 300);
@@ -6782,7 +6783,14 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   navigator.serviceWorker.register('sw.js').catch(() => {});
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
-  if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+  // (QUICK-UPDATES: said again every minute for the first half hour: a browser stops a worker's work a few minutes after the last word to
+  //  it, and a first install of the whole game on a slow connection takes longer; the worker fetches only what is still missing)
+  if (browserFlags().standalone) {
+    const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+    say();
+    let said = 0;
+    const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
+  }
 }
 
 /** FIX-SAVES 2: where the heroes stand, for the run about to be written (the page's, set as the game starts): the tiles the player set
