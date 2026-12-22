@@ -18,7 +18,7 @@ import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, read
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, boardTitle, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
@@ -125,7 +125,7 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   const face = el('span', 'qbFace');
   inset(face, wordsBox(t.kind, art));
   if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) face.append(el('span', 'qbWanted', 'Wanted'));
-  face.append(titleEl(t.title), el('small', 'qbGiver', t.giver));
+  face.append(titleEl(boardTitle(t.title)), el('small', 'qbGiver', t.giver));
   if (t.state === 'going') face.append(inkLine(t));
   p.append(face);
   const [nx, ny] = nailOf(t.kind, art);

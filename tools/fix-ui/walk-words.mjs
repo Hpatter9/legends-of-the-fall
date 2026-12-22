@@ -447,7 +447,7 @@ scene('titleScan', 'late', () => ({ extra: board(SETS()[0], 'going') }), async (
       const six = ids.slice(i, i + 6);
       g.meta.quests = { active: six.map((id) => ({ id, progress: 0, took: today, v: 1, ...(unread ? { unread: true } : {}) })), offers: [], board: [...six, null, null, null, null, null].slice(0, 6), done: [], day: today, stocked: today };
       g.home.openQuests('board'); await frame();
-      for (const t of document.querySelectorAll('.qbCork .qbPaper .qbTitle')) { const [x, y] = over(t, t.closest('.qbFace')); const paper = t.closest('.qbPaper').className.match(/k-(\w+)/)?.[1]; if (t.scrollHeight > t.clientHeight + 2) cut[unread ? 'sealed' : 'going']++; if (x > 0.5 || y > 1) out.push([unread ? 'sealed' : 'going', paper, t.textContent, x, y, getComputedStyle(t).fontSize]); }
+      for (const t of document.querySelectorAll('.qbCork .qbPaper .qbTitle')) { const [x, y] = over(t, t.closest('.qbFace')); const paper = t.closest('.qbPaper').className.match(/k-(\w+)/)?.[1]; if (t.scrollHeight > t.clientHeight + 2) { cut[unread ? 'sealed' : 'going']++; (cut.names ??= []).push(`${unread ? 'sealed' : 'going'} | ${paper} | ${t.textContent} | ${Math.round(t.scrollHeight / parseFloat(getComputedStyle(t).lineHeight))} lines`); } if (x > 0.5 || y > 1) out.push([unread ? 'sealed' : 'going', paper, t.textContent, x, y, getComputedStyle(t).fontSize]); }
       await shut();
     }
     let read = 0;
@@ -462,6 +462,7 @@ scene('titleScan', 'late', () => ({ extra: board(SETS()[0], 'going') }), async (
   }, [ids, TODAY]);
   console.log(`   ${ids.length} titles on the board, sealed and under way; ${bad.read} read; ${bad.out.length} run past their paper; shortened with an ellipsis on the board: ${bad.cut.going} under way, ${bad.cut.sealed} sealed`);
   for (const r of bad.out) console.log('   ' + r.join(' | '));
+  for (const r of bad.cut.names ?? []) console.log('   ... ' + r);
 });
 
 // ---- QUEST-WAIT: the board's empty places counting down, one, three and all six at once
