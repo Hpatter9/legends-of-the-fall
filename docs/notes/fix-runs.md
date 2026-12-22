@@ -25,21 +25,22 @@ broken. Bugs only: no new features, no balance or design changes (those are list
 - **`lib.mjs`**: the server, the long-played save (every hero, every army and tier open, the road open, the tutorials read) and the
   stepped clock.
 
-Every run starts from the camp and goes through the game's own menus by touch; nothing is started through `window.__game`.
+Every run starts from the camp and goes through the game's own menus by touch; no run is started through `window.__game`
+(the quest battle's board was opened through it, and a deploy with no Auto place falls back on the game's own arranger).
 
 ### What was played
 
 | What | How much | Result |
 | --- | --- | --- |
-| Every army at every tier (levels 34 to 100 by tier) | 45 runs: 15 cleared, 30 lost (from wave 1 to wave 15) | clean |
+| Every army at every tier (levels 34 to 100 by tier) | 45 runs: 12 cleared, 33 lost (from wave 1 to wave 15) | clean |
 | The later six armies with the strong party, Normal, Elite and Mythic | 18 runs, the bosses of every army met on Normal and Elite | clean |
 | The daily | to its boss (lost at wave 10), a reload mid-deploy, a second go as practice | clean |
 | The Long Road | from stage 1 to a loss at stage 50: four waystones, four boons' picks, reloads at the pick, past a waystone and mid-fight | clean |
 | A loss with no lives left | two runs (a weak party on Normal, and on Legendary): the loss card, the recap, the camp, a new march | clean |
-| Home and Continue | in a deploy and mid-fight, the camp's tabs looked at while the fight waits | clean |
-| Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one |
+| Home and Continue | in a deploy only. A fight shows no Home button, so leaving mid-fight was **not tested** (the script's step for it never ran) | clean |
+| Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one (the squad never compared; the lives and the horn not compared for a reload in a fight, which begins the wave again) |
 | A quest battle | lost and tried again six times; won, with a reload between its waves; its paper stamped and claimed | clean |
-| The same with a restless finger (every control poked) | four armies on the stepped clock, the daily and the road on the real one | clean |
+| The same with a restless finger (every control poked) | to the run's end: three armies on the stepped clock, six at 360x780 or 412x915 on the real one, the daily and a road of 21 stages | clean |
 | A whole army and a road stretch answered with the phone's Back alone | | **bug 4** (the road), else clean |
 | Opening the chests a clear paid | by their button and by Back | **bug 3** |
 | Auto-replay | three runs to the count, a loss, Stop, a reload mid-replay | **bug 2** |
@@ -111,7 +112,7 @@ guard swallows (`swallowed` in the report), to be read.
 
 - **The deploy's framing can hide the party under the FORMATION button** (the UI's, or the camera's). On army runs whose section
   lies turned on the long map, the deploy camera frames the placement rows so that their front corner sits under `#formBtn`; about
-  two deploys in seven have a placed hero whose middle is under the button (Wave 9 and 13 of the Undead Legion with the Wall
+  two deploys of the seven looked at in one run had a placed hero whose middle was under the button (Wave 9 and 13 of the Undead Legion with the Wall
   formation, say), and the king's disc stands in front of the same corner. The heroes Auto sets there cannot be seen or picked up
   without panning. `measureSafeRect` takes the top bar and the bench out of the camera's room but not that button. The players count
   it (`covered` in the report).
