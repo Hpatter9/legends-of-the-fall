@@ -64,6 +64,7 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
+import { answersSure } from './sureRules';
 import { showStartFailed } from './startFailed';
 import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
@@ -1111,6 +1112,7 @@ class Game {
     const home = $('home');
     const sync = () => {
       this.homeUp = !home.hidden;
+      this.syncRunes();
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
@@ -3970,6 +3972,10 @@ class Game {
     // (PAUSE-TIPS: Settings opened from the paused card puts the card back as it closes, the fight still paused)
     new MutationObserver(() => {
       if ($('settings').hidden && this.paused === 'player' && !this.pauseCard) this.showPauseCard(true);
+      // (FIX-FINGERS: a fight ran on under Settings, unseen. It is held while Settings is open and runs on as it closes; one the player
+      // had paused stays paused, its card back)
+      if (!$('settings').hidden) this.pauseFight('settings', false);
+      else if (this.paused === 'settings') this.resumeFight();
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
@@ -4001,7 +4007,8 @@ class Game {
   /* -------------------------------------------------------------- PAUSE-TIPS: the pause, and the wave's unlock tutorials */
 
   /** Why the fight is held, or null while it runs: the player's pause (the medallion, or the page hidden), or a wave's tutorials. */
-  private paused: 'player' | 'tips' | null = null;
+  // (FIX-FINGERS, the director's call: 'settings', Settings open over a running fight; it runs on as Settings closes)
+  private paused: 'player' | 'tips' | 'settings' | null = null;
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
@@ -4011,14 +4018,14 @@ class Game {
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
-  private pauseFight(why: 'player' | 'tips', asked: boolean): void {
+  private pauseFight(why: 'player' | 'tips' | 'settings', asked: boolean): void {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
     holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
-    diagMark(why === 'tips' ? 'the fight held for its tutorials' : 'the fight paused');
+    diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
   }
 
@@ -5772,12 +5779,14 @@ class Game {
       sell.title = `Recycle for ${value} gold (it cost ${paidOf(h)})`;
       // (a hero of grade 2 or more asks again: a second tap within a few seconds does it)
       let sure: ReturnType<typeof setTimeout> | undefined;
+      let askedAt = 0;
       sell.addEventListener('pointerdown', (e) => e.stopPropagation());
       sell.addEventListener('click', (e) => {
         e.stopPropagation();
         if (h.grade > 1 && !sure) {
           sell.textContent = `Sure? +${value}`;
           sell.classList.add('sure');
+          askedAt = performance.now();
           sure = setTimeout(() => {
             sure = undefined;
             sell.textContent = `Recycle · +${value}`;
@@ -5785,6 +5794,8 @@ class Game {
           }, 3000);
           return;
         }
+        // (FIX-FINGERS: a finger's bounce is no answer: it sold the hero before the question could be read)
+        if (h.grade > 1 && !answersSure(askedAt, performance.now())) return;
         clearTimeout(sure);
         this.recycleHero(h.id, card);
       });
@@ -5833,7 +5844,8 @@ class Game {
   private setUpRunes(): void {
     this.runeFloat = new RuneFloat($('runeBand'), {
       runes: () => this.run.runes,
-      canEdit: () => this.b.phase === 'deploy' && !this.auto,
+      // (FIX-FINGERS: nor under the camp: the row, still shown there, drew itself at the screen's own rate for as long as the camp was up)
+      canEdit: () => this.b.phase === 'deploy' && !this.auto && !this.homeUp,
       // (DROP-VIEW: what a hanging drop keeps clear of: the top bar, the boss's bar, the wave's card and the panel, as they show now)
       covers: () =>
         ['top', 'bossBar', 'result', 'panel']

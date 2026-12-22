@@ -423,9 +423,13 @@ export function setScene(scene: Scene | null, land: Area | null = null): void {
   engine?.beds.setScene(scene, land);
   // (the music follows too: the camp's or the tavern's, or the deployment; off the board a battle that was on is over or left, and a
   //  victory's results are behind)
+  const left = music.place === 'deploy' && placeOf(scene) !== 'deploy';
   music = atPlace(music, placeOf(scene));
   if (music.place === 'deploy' && !music.battle) engine?.music.warm('battle');
   syncMusic();
+  // (FIX-FINGERS, the director's call: a sting still ringing as the board is left, a defeat's above all, fades out quickly once the camp is
+  //  on show, and the camp's music, asked for just above, comes in)
+  if (left) engine?.music.stopSting();
 }
 
 /** Holds the music and the ambience down, by as much as the deepest reason held asks (`DUCKS` in `audioRules.ts`: a little under

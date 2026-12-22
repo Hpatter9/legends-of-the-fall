@@ -2,7 +2,9 @@
 // tools/fix-fingers/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { BACK_LAYERS } from '../src/backRules';
+import { answersSure, SURE_READ_MS } from '../src/sureRules';
 import { aimRate, AIM_RATE } from '../src/spellFanRules';
 
 const main = readFileSync('src/main.ts', 'utf8');
@@ -18,4 +20,47 @@ test('a fight begins at its own pace, whatever the last fight’s aim left behin
   // (it is stepped only while a fight is on, so a fight that ends mid-aim leaves it there: the next fight's beginning sets it back)
   const begin = main.slice(main.indexOf('  private begin(): void {'), main.indexOf('  private anchorOfKind('));
   assert.ok(begin.indexOf('this.aimPace = 1;') > begin.indexOf('if (!fight(this.b)) return;'));
+});
+
+test('a "Sure? Tap again" is not answered by the bounce of the finger that asked it, on any button that asks', () => {
+  assert.equal(answersSure(1000, 1000), false);
+  assert.equal(answersSure(1000, 1050), false);
+  assert.equal(answersSure(1000, 1300), false, 'an eager double tap');
+  assert.equal(answersSure(1000, 1000 + SURE_READ_MS), true);
+  // (every button that asks twice goes through the rule: Start over, a game that could not start, leaving a run, Recycle, Respec, Recall, Retire)
+  for (const f of ['settings', 'startFailed', 'twoTap', 'main', 'talentView', 'home', 'menuHeroes']) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), /!?answersSure\(/, f);
+  // (and a new one that asks in its own way is caught: whoever writes "Sure?" or "Tap again" on a button uses the rule, or hands its
+  // words to `twoTap`, which is held to the rule just above)
+  for (const f of readdirSync('src').filter((x) => x.endsWith('.ts') && x !== 'startFailedRules.ts' && x !== 'sureRules.ts')) {
+    const src = readFileSync(`src/${f}`, 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
+    if (/['`](Sure\?|[^'`\n]*Tap again)/.test(src)) assert.ok(src.includes('answersSure(') || src.includes("import { twoTap } from './twoTap'"), `${f} asks twice without the rule in sureRules.ts`);
+  }
+});
+
+test('Back knows the War Horn’s fan, and the king’s spell nodes keep out of Settings', () => {
+  const fan = BACK_LAYERS.find((l) => l.sel.startsWith('.hfLayer'));
+  assert.ok(fan && fan.kind === 'overlay' && fan.act?.includes('.hfHorn'), 'its horn puts it away');
+  assert.match(readFileSync('src/spellFan.css', 'utf8'), /body\.settingsUp \.sfNodes \{ display: none; \}/);
+  const s = readFileSync('src/settings.ts', 'utf8');
+  assert.ok(s.includes("classList.add('settingsUp')") && s.includes("classList.remove('settingsUp')"));
+});
+
+test('the rune row is put away under the camp, and back at the deploy', () => {
+  assert.ok(main.includes("canEdit: () => this.b.phase === 'deploy' && !this.auto && !this.homeUp,"));
+  assert.match(main, /this\.homeUp = !home\.hidden;\n\s*this\.syncRunes\(\);/);
+});
+
+test('a fight is held while Settings is open and runs on as it closes; one the player paused stays paused', () => {
+  const watch = main.slice(main.indexOf('// (PAUSE-TIPS: Settings opened from the paused card'), main.indexOf(".observe($('settings')"));
+  assert.match(watch, /if \(!\$\('settings'\)\.hidden\) this\.pauseFight\('settings', false\);\n\s*else if \(this\.paused === 'settings'\) this\.resumeFight\(\);/);
+  // (already paused, by the player or a tutorial, it keeps its own reason, so closing Settings does not let it go)
+  const hold = main.slice(main.indexOf('private pauseFight('), main.indexOf('private pauseFight(') + 500);
+  assert.ok(hold.indexOf('if (this.paused) return;') > 0 && hold.indexOf('if (this.paused) return;') < hold.indexOf('this.paused = why;'));
+});
+
+test('a sting still ringing as the board is left fades out, after the next place’s music is asked for', () => {
+  const s = readFileSync('src/render/sound.ts', 'utf8');
+  const fn = s.slice(s.indexOf('export function setScene('), s.indexOf('/** Holds the music and the ambience down'));
+  assert.match(fn, /const left = music\.place === 'deploy' && placeOf\(scene\) !== 'deploy';\n\s*music = atPlace/);
+  assert.ok(fn.indexOf('syncMusic();') < fn.indexOf('if (left) engine?.music.stopSting();'));
 });

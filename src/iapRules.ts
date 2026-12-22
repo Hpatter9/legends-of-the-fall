@@ -242,6 +242,11 @@ export const STARTER_ARMIES = 2;
 /** Start the starter pack's 72 hours once the second army is cleared (the page calls this on each look at the Shop or the camp). True if it began now. */
 export function noteStarter(m: Meta, now: number): boolean {
   const rec = purchasesOf(m, now);
+  // (FIX-LATE-GAME: a start later than now was written while the phone's clock was ahead, and the clock has since been put right: the 72
+  // hours run from now, or the offer would stand for as long as the clock had been ahead. Not a start "begun now": nothing is told again.
+  // A clock set forward and put right changes nothing that is kept: the offer reads gone while it is ahead and is back, with the time it
+  // truly has left, after)
+  if (rec.starterFrom && rec.starterFrom > now) rec.starterFrom = now;
   if (rec.starterFrom || clearedCount(m) < STARTER_ARMIES) return false;
   rec.starterFrom = now;
   return true;
@@ -254,12 +259,13 @@ export function starterState(m: Meta, o: Owned, now: number): StarterState {
   if (o.entitlements.includes('starter')) return 'bought';
   const from = m.purchases?.starterFrom;
   if (!from) return 'waiting';
-  return now < from + STARTER_MS ? 'open' : 'gone';
+  // (FIX-LATE-GAME: never open for longer than its 72 hours from now, whatever the start says)
+  return now < Math.min(from, now) + STARTER_MS ? 'open' : 'gone';
 }
 
 /** The time left on the starter pack, in words ("71 h left", "45 min left"). */
 export function starterLeft(m: Meta, now: number): string {
-  const left = Math.max(0, (m.purchases?.starterFrom ?? 0) + STARTER_MS - now);
+  const left = Math.max(0, Math.min(now, m.purchases?.starterFrom ?? 0) + STARTER_MS - now);
   const h = Math.floor(left / 3600_000);
   return h >= 1 ? `${h} h left` : `${Math.max(1, Math.ceil(left / 60_000))} min left`;
 }
