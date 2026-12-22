@@ -7,6 +7,7 @@ figures, lands, music, cues, length).
     python3 tools/shadow-play/make.py film <film>                     the whole film, finished: src/films/<out>.mp4 (or "sample" in film.json), and
                                                                      its contact sheet in docs/samples/shadow-play/
     python3 tools/shadow-play/make.py mend <film> 3.5 5              only those seconds drawn again, set into the finished film
+    python3 tools/shadow-play/make.py pack <film>                    the picture already drawn, encoded again (another `kbps`), and the sound
     python3 tools/shadow-play/make.py cuts <film> [names]             a film's other cuts (`cuts` in film.json): only the seconds that differ are drawn
     python3 tools/shadow-play/make.py sound <film>                    the sound again under the picture already drawn
 """
@@ -147,6 +148,7 @@ if __name__ == '__main__':
     if do == 'look': look(d, sys.argv[3], *map(int, sys.argv[4:6]))
     if do == 'run': parts(d, c['length'], 5); sheet(os.path.join(d, 'work/run.mp4'), os.path.join(d, 'work/run.jpg'), 6, 15, 128)
     if do == 'film': cut(d, c); parts(d, c['length'], 1); finish(d, c, name)
+    if do == 'pack': finish(d, c, name)
     if do == 'mend': v = os.path.join(d, 'work/video.mp4'); splice(d, float(sys.argv[3]), float(sys.argv[4]), v + '.new.mp4'); os.replace(v + '.new.mp4', v); finish(d, c, name)
     if do == 'cuts': cuts(d, c, name, sys.argv[3:])
     if do == 'sound': seal(d, c, name, os.path.join(d, 'work/small.mp4'))
