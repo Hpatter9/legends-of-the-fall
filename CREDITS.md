@@ -986,7 +986,11 @@ converted only, never repainted:
 
 - **The Long Road's paintings** (LONG-ROAD-ART, `src/art/long-road/*.webp`, from `art-source/long-road/`, the owner's PR #900, from
   `docs/notes/long-road-art-prompts.md`): the signpost, the road map's scroll, the waystones unlit, lit and reached, the stage, boss and
-  player's pins, the four marks and the road's achievement medal, cut by `tools/long-road/pack.py`. See `docs/notes/long-road-art.md`.
+  player's pins, the four marks and the road's achievement medal, cut by `tools/long-road/pack.py`. See `docs/notes/long-road-art.md`. The
+  Boon pick's two card frames, the king's seal and the backdrop (ART-22, from `docs/notes/long-road-5-art-prompts.md`), by the same tool.
+- **The Iron Stag's story figure, Raiden's painting and the raven packs** (ART-22, `src/art/cine/ruler-iron_stag.webp` and the two faces cut
+  from it, `src/art/heroes/warDrummer.webp` and `warDrummer-portrait.webp`, `src/art/treasury/shop_stones_1.webp` to `_4.webp`), from the
+  prompts in `docs/notes/owner-list-d-art-prompts.md`; see `docs/notes/art-22.md`.
 - **The castle's paintings** (CASTLE-REMAKE, `src/art/castle-remake/*.webp`, from `art-source/castle-remake/`, from
   `docs/notes/castle-remake-art-prompts.md`): the courtyard, the throne hall and the buildings' cut-outs, cut by
   `tools/castle-remake/cut.py`; a name its `manifest.json` does not list as painted is a plain stand-in that script made. (The Reliquary,

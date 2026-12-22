@@ -2798,7 +2798,8 @@ class Game {
       this.keptAsked = performance.now();
       keptNeed(this.keptPredicted());
     }
-    readyStep(this.app.renderer, b.phase === 'fight', true, quiet(this.stillFrames));
+    // (EIDOLON-JOIN: nor under a show: a wave won on an Eidolon's strike is no fight any more, and its blow is still on the screen)
+    readyStep(this.app.renderer, b.phase === 'fight' || this.eid.playing || !!this.ultm.queue.current, true, quiet(this.stillFrames));
     if (this.auto) this.autoTick(dt);
     // (an ultimate's moment (ULT-CUTIN) moves on in real time, whatever the fight's speed; it stands still while a scene or a sheet is up)
     // (DUEL-SHOW: a duel's show is dropped once the board is another fight's; through its walk-in the fight is held)

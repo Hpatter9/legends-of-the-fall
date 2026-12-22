@@ -21,7 +21,7 @@ test (`test/ravens.test.ts`) skips a string with no space in it (ids and keys ke
   the pay-backs (`trialGone.ts`, `standGone.ts`), the comeback card, the Treasury's packs' names and contents. The sim's own names
   (`Meta.stones`, the `'stones'` kinds) stay, as RAVENS left them.
 
-**Left for art.** The store builds' Treasury still shows purple stones on its four raven packs (`src/art/treasury/shop_stones_1..4.webp`).
+**Left for art** (since done, ART-22)**.** The store builds' Treasury still shows purple stones on its four raven packs (`src/art/treasury/shop_stones_1..4.webp`).
 Four prompts are written (T1 to T4); the old pictures stay until they land.
 
 **Tests** (`test/owner-list-d-2.test.ts`): the one word; every reward label that pays the currency names ravens and never stones; no code
@@ -74,6 +74,8 @@ Her other ice is not a shimmer and is unchanged: the wave, the walls, the shatte
 
 ## 4. "Is the stag king black or white?"
 
+*(Settled: the owner chose B, and the new figure is wired in by ART-22, `art-22.md`. What follows is as it was found.)*
+
 **Both.** There is no foe called the Stag King: he is the **Iron Stag**, the first ruler a save can choose (`iron_stag`). The game shows
 two different men under that name (`iron-stag-contact-sheet.png`, made by `python3 tools/owner-list-d/stag-sheet.py`):
 
@@ -99,6 +101,8 @@ different man in a different costume; the badge and the pick were then cut from 
 Both sets of prompts are written. The other nine rulers were not checked for the same split.
 
 ## 5. "Raiden drawn art screen: his hands are backwards"
+
+*(Mended: the new painting and cut-out are wired in by ART-22, `art-22.md`.)*
 
 **Raiden** is the War Drummer (`warDrummer`); the picture is his painting, `src/art/heroes/warDrummer.webp`, and its cut-out
 `warDrummer-portrait.webp`. **Confirmed** (`raiden-hands.png`):

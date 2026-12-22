@@ -179,8 +179,13 @@ export class PageGoat {
   /** Something happened (a big hit, a boss, a wipe): she looks up, and now and then says so. */
   react(kind: GoatKind): void {
     if (this.root.hidden || !this.present()) return;
-    const r = this.root.getBoundingClientRect();
-    goatSays(kind, { x: r.left + r.width / 2, y: r.top + 12 });
+    // (EIDOLON-JOIN: where she stands is asked for once this frame is drawn: on a great blow's own frame, the page just changed, it had the whole
+    //  page laid out there and then)
+    setTimeout(() => {
+      if (this.root.hidden) return;
+      const r = this.root.getBoundingClientRect();
+      goatSays(kind, { x: r.left + r.width / 2, y: r.top + 12 });
+    }, 0);
   }
 
   /** Victory fanfare plays: she hops onto a rock / takes a celebratory hop with a quip. */

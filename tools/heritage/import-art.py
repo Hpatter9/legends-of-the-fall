@@ -12,6 +12,8 @@ No code changes are needed: `build.mjs` copies every .webp in that folder and li
   python3 tools/heritage/import-art.py              # every pair in art-source/heritage-heroes/
   python3 tools/heritage/import-art.py knight cleric
   python3 tools/heritage/import-art.py --check      # only check the originals, write nothing
+  python3 tools/heritage/import-art.py --from=heroes-20 warDrummer   # a pair kept in another folder of art-source/ (ART-22)
+Afterwards: `python3 tools/owner-list-d/cut.py` cuts the War Council's face again from the new cut-out.
 """
 import os, re, sys
 import numpy as np
@@ -71,7 +73,11 @@ def check(hid):
 def main():
     args = sys.argv[1:]
     only_check = '--check' in args
-    args = [a for a in args if a != '--check']
+    global SRC
+    for a in args:
+        if a.startswith('--from='):
+            SRC = os.path.join(ROOT, 'art-source', a[7:])
+    args = [a for a in args if not a.startswith('--')]
     known = heroes()
     found = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.png') and not f.endswith('-cutout.png')) if os.path.isdir(SRC) else []
     ids = args or found

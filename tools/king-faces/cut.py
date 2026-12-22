@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # (the faces' middles, as `ruler_heads.py` has them)
-FACES = {'iron_stag': (537, 160), 'ash_empress': (542, 187), 'sun_viper': (537, 200)}
+FACES = {'iron_stag': (528, 150), 'ash_empress': (542, 187), 'sun_viper': (537, 200)}
 W, H = 260, 277
 OUT = (300, 320)
 for rid, (x, y) in FACES.items():

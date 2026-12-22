@@ -72,9 +72,11 @@ export function openBoonPick(run: Run, meta: Meta, done: (took?: string) => void
   if (calm()) menu.root.classList.add('rbCalm');
   const backdrop = art('boon-backdrop');
   if (backdrop) menu.card.style.setProperty('--rb-backdrop', `url(${backdrop})`);
-  for (const f of ['eidolon', 'storied'] as const) {
-    const frame = art(`boon-frame-${f}`);
-    if (frame) menu.root.style.setProperty(`--rb-frame-${f}`, `url(${frame})`);
+  // (the frames and the king's seal are one set: painted together, or drawn together where a build has none)
+  const painted = [['--rb-frame-eidolon', art('boon-frame-eidolon')], ['--rb-frame-storied', art('boon-frame-storied')], ['--rb-seal', art('king-seal')]] as const;
+  if (painted.every(([, url]) => url)) {
+    menu.root.classList.add('rbPainted');
+    for (const [name, url] of painted) menu.root.style.setProperty(name, `url(${url})`);
   }
 
   // (the three cards, dealt in from the seal's side, one after another)
@@ -97,8 +99,6 @@ export function openBoonPick(run: Run, meta: Meta, done: (took?: string) => void
   });
   // (the king's seal the chosen Boon is swept into)
   const seal = el('div', 'rbSeal');
-  const sealArt = art('king-seal');
-  if (sealArt) seal.style.backgroundImage = `url(${sealArt})`;
   seal.setAttribute('aria-hidden', 'true');
   // (the chosen card's whole rule, price and story, laid out under the cards)
   const detail = menuWell(menu.body);
