@@ -37,8 +37,8 @@ const h0 = await heap();
 for (const id of only) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(arg('rate', 4)) });
   await page.evaluate(() => (window.__m = { from: performance.now(), work: new Map(), tasks: [], ready: 0, most: 0 }));
+  await page.evaluate(() => { const w = () => { const m = window.__m; if (!m || (m.ready && window.__over)) return; const run = window.__game.scenes.run; m.size = document.querySelector('.shStage')?.width ?? 0; m.most = Math.max(m.most, run?.shadow?.most ?? 0); if (!m.ready && run?.clock > 0) m.ready = performance.now(); if (!m.whole && (run?.shadow?.whole || (m.ready && !run?.shadow))) m.whole = performance.now(); setTimeout(w, 8); }; w(); });
   await begin(page, films[id].play, style);
-  await page.evaluate(() => { const w = () => { const m = window.__m; if (!m || window.__over) return; const run = window.__game.scenes.run; m.size = document.querySelector('.shStage')?.width ?? 0; m.most = Math.max(m.most, run?.shadow?.most ?? 0); if (!m.ready && document.querySelector('.pcText')?.textContent + (document.querySelector('.pcCap')?.textContent ?? '')) m.ready = performance.now(); setTimeout(w, 30); }; w(); });
   await page.waitForFunction(() => window.__over, null, { timeout: 180000 });
   const r = await page.evaluate(() => {
     const m = window.__m;
@@ -47,7 +47,7 @@ for (const id of only) {
     const work = all.map(([, w]) => w).sort((a, b) => a - b);
     const gaps = all.slice(1).map(([t], i) => t - all[i][0]).sort((a, b) => a - b);
     const q = (l, k) => +(l[Math.floor((l.length - 1) * k)] ?? 0).toFixed(1);
-    return { ready: Math.round(m.ready - m.from), fps: +(1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length)).toFixed(1), gap95: q(gaps, 0.95), gapMost: q(gaps, 1), work50: q(work, 0.5), work95: q(work, 0.95), workMost: q(work, 1), longBefore: m.tasks.filter(([t, d]) => t < m.ready - m.from && d > 200).map(([, d]) => d), drawnAt: m.size, pictures: +(m.most / 1e6).toFixed(1), gl: { ...window.__gl } };
+    return { ready: Math.round(m.ready - m.from), whole: Math.round(m.whole - m.from), longWhileMade: Math.max(0, ...m.tasks.filter(([t]) => t > m.ready - m.from && t < m.whole - m.from).map(([, d]) => d)), fps: +(1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length)).toFixed(1), gap95: q(gaps, 0.95), gapMost: q(gaps, 1), work50: q(work, 0.5), work95: q(work, 0.95), workMost: q(work, 1), longBefore: m.tasks.filter(([t, d]) => t < m.ready - m.from && d > 200).map(([, d]) => d), drawnAt: m.size, pictures: +(m.most / 1e6).toFixed(1), gl: { ...window.__gl } };
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await page.waitForTimeout(800);

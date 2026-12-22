@@ -14,7 +14,7 @@ mkdirSync(out, { recursive: true });
 let bad = 0;
 for (const id of only) {
   await begin(page, films[id].play);
-  await page.waitForFunction(() => document.querySelector('.pcRoot') && !(parseFloat(document.querySelector('.pcVeil')?.style.getPropertyValue('--black') || '0') >= 1 && !document.querySelector('.pcText')?.textContent), null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => window.__game.scenes.run?.shadow?.whole, null, { timeout: 60000 }).catch(() => { bad++; console.log(id, 'NOT ALL MADE'); });
   await page.waitForTimeout(500);
   if (!(await page.evaluate(() => !!document.querySelector('.pcRoot.shadow canvas.shStage')))) { bad++; console.log(id, 'NOT THE SHADOW PLAY'); }
   const beats = films[id].shots.flatMap((s, i) => Array.from({ length: Math.max(1, s.lines?.length ?? 0) }, (_, b) => [i, b, s.lines?.[b], s.hold ?? 2.5]));

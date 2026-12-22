@@ -1,5 +1,6 @@
 // SHADOW-SCENES (docs/notes/shadow-scenes.md): the rules the live shadow play is staged by.
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { SCENES, type Shot } from '../src/sim/sceneScripts';
 import { direct } from '../src/sim/cineDirector';
@@ -7,15 +8,16 @@ import { castOf } from '../src/sim/sceneRules';
 import { UNITS } from '../src/sim/units';
 import sheets from '../src/art/units/sheets.json';
 import awakened from '../src/art/awakened/manifest.json';
+import { LAND_TINTS } from '../src/render/shadowTints';
 import { AREAS } from '../src/sim/board';
 import { PAINTED_PLACES } from '../src/render/paintedRules';
 import { actorsAt, lineStart, shotLength } from '../src/render/sceneClock';
 import {
-  actingAt, bodyAt, burstOf, EYES, framingOf, gestureAt, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
+  actingAt, AWAKE_HEADS, bodyAt, burstOf, cutOf, EYES, framingOf, gestureAt, headOf, HEADS, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
 } from '../src/render/shadowRules';
 
 test('every land and painted place has a window of its own', () => {
-  for (const a of [...AREAS, ...PAINTED_PLACES.map((p) => `place:${p}`)]) assert.ok(LAND_LOOK[a], a);
+  for (const a of [...AREAS, ...PAINTED_PLACES.map((p) => `place:${p}`)]) assert.ok(LAND_LOOK[a] && LAND_TINTS[a], a);
   const looks = Object.values(LAND_LOOK).map((l) => JSON.stringify([l.pat, l.cell, l.k, l.pal]));
   assert.equal(new Set(looks).size, looks.length);
 });
@@ -137,4 +139,27 @@ test('over a shoulder, the one listening is one of those the camera is on, not a
   assert.deepEqual(f.close.map((c) => c.who), ['hero', 'mate']);
 });
 
+test('a talk is never one picture from end to end, and two lines running do not begin alike', () => {
+  for (let b = 0; b < 6; b++) {
+    assert.ok(new Set([0.1, 3.2, 8].map((t) => seatOf(b, t, 9))).size === 3, String(b));
+    assert.notEqual(seatOf(b, 0, 9), seatOf(b + 1, 0, 9));
+  }
+  assert.equal(seatOf(1, 3, 3.5), 'whole');
+});
+
+test('one who fills the picture alone is seen three ways in a long line', () => {
+  for (const first of ['whole', 'waist', 'face'] as const) assert.ok(new Set([0.1, 3, 8].map((t) => cutOf(first, t, 9))).size >= (first === 'whole' ? 2 : 3), first);
+});
+
 test('a letter spoken of is seen', () => assert.equal(toldOf('He wrote to ask if we had lived.'), 'letter'));
+
+test('a head set by eye is a real hero\'s, on its painting, and an awakened hero has its own', () => {
+  for (const [table, pre] of [[HEADS, ''], [AWAKE_HEADS, 'awakened-']] as const) {
+    for (const [id, [x, y]] of Object.entries(table)) {
+      assert.ok(existsSync(`src/art/heroes/${pre}${id}.webp`), pre + id);
+      assert.ok(x > 0 && x < 1 && y >= 0 && y < 0.5, pre + id);
+    }
+  }
+  assert.notDeepEqual(headOf('hero:reaper'), headOf('awake:reaper'));
+  assert.equal(headOf('hero:knight'), undefined);
+});
