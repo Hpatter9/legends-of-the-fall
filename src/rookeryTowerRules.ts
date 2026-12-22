@@ -5,7 +5,7 @@
 // times are the flight's own (`flightPlan` in `rookeryRules.ts`): this only says where. Pure: no Pixi, no DOM, no clock of its own.
 
 import type { Area } from './sim/board';
-import { BACK_MS, OUT_MS, type FlightPlan, type Raven } from './rookeryRules';
+import { BACK_MS, OUT_MS, SEAL_MS, type FlightPlan, type Raven } from './rookeryRules';
 import { REGION_ON_MAP } from './ravenShared';
 import { HERO_LETTERS } from './ravenLetters';
 
@@ -15,25 +15,34 @@ export type Spot = readonly [x: number, y: number];
 /** The painting's shape (1024 x 1536: its height over its width). */
 export const ROOM_TALL = 1.5;
 /** The window's opening in the wall (an arch within this box). */
-export const WINDOW = { x0: 0.27, y0: 0.14, x1: 0.73, y1: 0.47 } as const;
+export const WINDOW = { x0: 0.273, y0: 0.14, x1: 0.724, y1: 0.47 } as const;
 /** The sky's picture behind the wall: the window and a margin round it. */
-export const SKY_BOX = { x0: 0.19, y0: 0.09, x1: 0.81, y1: 0.52 } as const;
+export const SKY_BOX = { x0: 0.205, y0: 0.113, x1: 0.825, y1: 0.526 } as const;
 /** The horizon in the window: the far lands lie at its top, the near ones at its foot. */
-export const HORIZON = { y0: 0.365, y1: 0.41 } as const;
+export const HORIZON = { y0: 0.388, y1: 0.44 } as const;
 /** The middle of the window, where a raven passes through the wall. */
 export const WINDOW_MID: Spot = [0.5, 0.33];
-/** The ten perches (a raven's feet): three up each side of the window, four along the beam under it. */
+/** The ten perches (a raven's feet, measured on the painted wood): three up each side of the window, four along the beam under it. */
 export const PERCHES: readonly Spot[] = [
-  [0.185, 0.27], [0.185, 0.38], [0.185, 0.49], [0.815, 0.27], [0.815, 0.38], [0.815, 0.49], [0.29, 0.56], [0.43, 0.56], [0.57, 0.56], [0.71, 0.56],
+  [0.182, 0.2725], [0.182, 0.384], [0.182, 0.4925], [0.8145, 0.2725], [0.8145, 0.384], [0.8145, 0.4925], [0.264, 0.566], [0.416, 0.566], [0.584, 0.566], [0.736, 0.566],
 ];
 /** The eleventh place, the window's sill: the outrider's (the raven a draw may lose). */
-export const SILL: Spot = [0.5, 0.47];
+export const SILL: Spot = [0.5, 0.4765];
 /** The letter on the desk, where the seal is pressed and each raven swoops. */
 export const DESK_LETTER: Spot = [0.5, 0.79];
-/** The candles' flames (the desk's two) and the lights at the wall. */
-export const FLAMES: readonly Spot[] = [[0.142, 0.686], [0.858, 0.713]];
+/** The desk's two candles: the tips of their painted wicks, where their flames are drawn. */
+export const FLAMES: readonly Spot[] = [[0.1436, 0.6885], [0.8595, 0.729]];
+/** The wall's two candles, whose flames are painted: only their light gutters. */
+export const SCONCES: readonly Spot[] = [[0.129, 0.597], [0.875, 0.597]];
+/** The desk's painting: the foot of the room, from here down. */
+export const DESK_TOP = 1036 / 1536;
+/** The hung cage's painting: its height over its width, and how low it may hang (over the topmost raven at the right). */
+export const CAGE_TALL = 312 / 224;
+export const CAGE_FOOT = 0.196;
 /** The room's upper part, shown over the reports once the first reply is in: the window and every perch. */
 export const UPPER = { y0: 0.1, y1: 0.63 } as const;
+/** The lowest the upper part may show: over the tips of the desk's flames. */
+export const UPPER_FOOT = 0.652;
 /** How many ravens are at home: the ten perches and the sill. */
 export const AT_HOME = PERCHES.length + 1;
 
@@ -219,8 +228,8 @@ export function roomFit(w: number, h: number): RoomFit {
 export function upperFit(whole: RoomFit, w: number, h: number): RoomFit {
   const part = (UPPER.y1 - UPPER.y0) * whole.lh;
   const k = Math.min(w / whole.lw, h / part);
-  // (the part in the box's middle, never showing above the painting's top)
-  const y = Math.min(0, (h - part * k) / 2 - UPPER.y0 * whole.lh * k);
+  // (the part in the box's middle, never showing above the painting's top, nor so low that the desk's flames show without their candles)
+  const y = Math.min(0, Math.max((h - part * k) / 2 - UPPER.y0 * whole.lh * k, h - UPPER_FOOT * whole.lh * k));
   return { lw: whole.lw, lh: whole.lh, x: (w - whole.lw * k) / 2, y, k, h };
 }
 
@@ -233,4 +242,25 @@ export function restOf(home: number): { round: number; from: number } {
   const h = Math.imul(home + 1, 0x9e3779b1) >>> 0;
   const round = 5.5 + (h % 1000) / 1000 * 4.5;
   return { round, from: ((h >>> 10) % 1000) / 1000 * round };
+}
+
+/** Where the cage hangs (shares of the room: its left, top and width), in a box `w` wide with `under` css px at the top covered by the
+ *  page's own plates: its foot just over the topmost raven at the right, its whole self inside the box and clear of the plates, as large
+ *  as that lets it be. It hangs from the rafters by its painted chain, whose top links may pass behind a plate. */
+export function cageAt(fit: RoomFit, w: number, under = 0): { x: number; y: number; w: number } {
+  const right = Math.min(0.985, (w - fit.x) / fit.lw - 0.012);
+  const top = under > 0 ? under / fit.lh - 0.012 : 0;
+  // (a share of the room's height is `ROOM_TALL` shares of its width)
+  const cw = Math.min(0.2, ((CAGE_FOOT - top) * ROOM_TALL) / CAGE_TALL);
+  return { x: right - cw, y: top, w: cw };
+}
+
+/** The seal pressed (`seal-press.webp`, six frames): the wax poured, the king's ring over it, pressed, lifted, the crest glistening, and
+ *  set. The frame at `t` (ms since the draw), in the seal's own time: the ring is down as the seal is pressed (`SEAL_MS`'s 0.45). */
+export const SEAL_FRAMES = 6;
+export function sealFrame(t: number): number {
+  const at = [0, 0.2, 0.45, 0.68, 0.85, 1.5];
+  let i = 0;
+  while (i + 1 < at.length && t >= at[i + 1] * SEAL_MS) i++;
+  return i;
 }

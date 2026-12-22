@@ -6,13 +6,12 @@
 // and faded by the compositor (the ravens shifting on their perches, the candles guttering, the stars, the moon's light), nothing
 // painted a frame, nothing running while the room is hidden, and all of it still with reduced motion.
 //
-// The paintings drop in by file name: `src/art/rookery-tower/{sky,wall,fore}.webp` (`tools/rookery-tower/pack.py`; until the owner's
-// land they are stand-ins composed from paintings the game has, `standin.py`), and RAVENS stage 4's raven sheets
-// (`src/art/ravens/raven-{perch,fly,letter}.webp`, and this stage's `raven-lift.webp`), each standing in as a drawn bird until it lands.
+// The paintings are the owner's: the room's (`src/art/rookery-tower/`, packed by `tools/rookery-tower/pack.py`) and the ravens
+// (`src/art/ravens/`, cut by `tools/ravens/cut.py`): perched, lifting off (played backwards as it lands), flying, flying with a letter.
 
 import type { Area } from './sim/board';
 import { LOST_OVER } from './ravenLetters';
-import { AT_HOME, DESK_LETTER, FLAMES, facesLeft, homeSpot, horizonOf, restOf, SKY_BOX, type RoomFit, type TowerBird } from './rookeryTowerRules';
+import { AT_HOME, cageAt, DESK_LETTER, DESK_TOP, FLAMES, facesLeft, homeSpot, horizonOf, restOf, SCONCES, SKY_BOX, type RoomFit, type TowerBird } from './rookeryTowerRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -21,36 +20,19 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** The room's three layers, served and cached with the page (`build.mjs`). */
-export const TOWER_URLS = { sky: 'ui/rookery-tower/sky.webp', wall: 'ui/rookery-tower/wall.webp', fore: 'ui/rookery-tower/fore.webp' } as const;
-/** The letter a raven carries (the quest board's sealed letter, until RAVENS stage 4's `letter-sealed.webp`). */
-export const NOTE_URL = 'ui/quest-board/paper-letter-sealed.webp';
+/** The room's paintings, served and cached with the page (`build.mjs`). */
+export const TOWER_URLS = { sky: 'ui/rookery-tower/sky.webp', heavens: 'ui/rookery-tower/heavens.webp', wall: 'ui/rookery-tower/wall.webp', fore: 'ui/rookery-tower/fore.webp', cage: 'ui/rookery-tower/cage.webp' } as const;
+/** The letter on the desk, folded and not yet sealed, and the sealed one at a raven's feet. */
+export const FOLD_URL = 'ravens/letter-fold.webp';
+export const NOTE_URL = 'ravens/letter-sealed.webp';
+/** The ravens' sheets, each a strip of square frames: how many. */
+export const RAVEN_SHEETS = { 'raven-perch': 4, 'raven-lift': 6, 'raven-fly': 8, 'raven-letter': 8 } as const;
+export const sheetUrl = (name: keyof typeof RAVEN_SHEETS): string => `ravens/${name}.webp`;
 
-/** RAVENS stage 4's raven sheets that have landed (`src/art/ravens/`, by name), each a strip of square frames. */
-const HAVE: readonly string[] = typeof __RAVEN_ART__ !== 'undefined' ? __RAVEN_ART__ : [];
-/** A sheet's frames and how long its strip takes (s). */
-const SHEETS = { 'raven-perch': [4, 0], 'raven-fly': [8, 0.64], 'raven-letter': [8, 0.64], 'raven-lift': [6, 0.36] } as const;
-
-/** A raven from a painted sheet, if it has landed: a box showing one frame of the strip, stepped by the stylesheet. */
-function sheetFigure(name: keyof typeof SHEETS, cls: string): HTMLElement | null {
-  if (!HAVE.includes(name)) return null;
-  const [frames, secs] = SHEETS[name];
+/** A raven from a painted sheet: a box showing one frame of the strip, stepped by the stylesheet. */
+function sheetFigure(name: keyof typeof RAVEN_SHEETS, cls: string): HTMLElement {
   const box = el('i', `${cls} rtSheet`);
-  box.style.cssText = `background-image:url("ravens/${name}.webp");background-size:${frames * 100}% 100%;--frames:${frames};${secs ? `animation-duration:${secs}s;` : ''}`;
-  return box;
-}
-
-/** The raven perched, drawn (the stand-in until `raven-perch.webp` lands): a black bird facing right, its feet at the box's foot. */
-function sitFigure(): HTMLElement {
-  const box = el('i', 'rtSit');
-  box.innerHTML = '<svg viewBox="0 0 34 34" aria-hidden="true"><path class="rkBody" d="M4.5 30.5 L9.5 20 Q10.5 11.5 17 9 Q19.5 4.6 24.2 5.2 Q26.6 5.6 27.6 7.6 L32.5 9.6 L27.4 10.9 Q26.6 16 23.4 20.6 Q20 25.6 14 26.4 L8.5 33 Z"/><path class="rtWingFold" d="M12 22.5 Q13 14.5 19.5 11.5 Q22.5 17 18.5 22.6 Q15.5 25.2 12 22.5 Z"/><path class="rtLegs" d="M16 26 L16.4 31.5 M19.6 25 L20.4 31.5 M14.4 31.6 H18.4 M18.6 31.6 H22.6"/><circle class="rkEye" cx="26" cy="7.7" r=".85"/></svg>';
-  return box;
-}
-
-/** The raven in flight, drawn (the stand-in until `raven-fly.webp` lands): the flight's own black bird, its wings beating. */
-export function ravenFigure(): HTMLElement {
-  const box = el('i', 'rkBird');
-  box.innerHTML = '<svg viewBox="0 0 40 26" aria-hidden="true"><path class="rkBody" d="M3 17 L7 14 Q13 10 22 11.5 Q27 9.5 31 10.6 L38.5 12.2 L31.6 13.8 Q28 16.2 22 16 Q14 18 8 16.4 Z"/><path class="rkWing up" d="M13 12.5 Q15 2 27 1 Q23 6 23 12.4 Z"/><path class="rkWing down" d="M13 14 Q16 23.5 26.5 24 Q22.5 19 22.6 15 Z"/><circle class="rkEye" cx="31.2" cy="11.4" r=".75"/></svg>';
+  box.style.cssText = `background-image:url("${sheetUrl(name)}");background-size:${RAVEN_SHEETS[name] * 100}% 100%`;
   return box;
 }
 
@@ -72,6 +54,9 @@ export class TowerRoom {
   private readonly roomBirds = el('div', 'rtBirds');
   /** The desk's letter and whatever is pressed on it (a draw's seal). */
   readonly desk = el('div', 'rtDesk');
+  /** The desk at the foot of the room, and the empty cage hung from the rafters nearest to us. */
+  private readonly fore = el('div', 'rtForeBox');
+  private readonly cage = el('div', 'rtCage');
   private readonly birds: Bird[] = [];
   private readonly glints = new Map<Area, HTMLElement>();
   private fit: RoomFit = { lw: 0, lh: 0, x: 0, y: 0, k: 1, h: 0 };
@@ -86,43 +71,39 @@ export class TowerRoom {
       img.draggable = false;
       return img;
     };
-    const sky = pic(TOWER_URLS.sky, 'rtSky');
+    // (the sky: the lands lie still at its foot, and over them the heavens, the moon, the stars and the clouds, drift a little behind the
+    //  arch, a few stars twinkling with them; the volcano's fire breathes on the horizon)
+    const sky = el('div', 'rtSkyBox');
     sky.style.cssText = `left:${SKY_BOX.x0 * 100}%;top:${SKY_BOX.y0 * 100}%;width:${(SKY_BOX.x1 - SKY_BOX.x0) * 100}%;height:${(SKY_BOX.y1 - SKY_BOX.y0) * 100}%`;
-    // (the sky's life: a few stars that twinkle, each on its own time, and the moon's light breathing over the window)
-    const stars = el('div', 'rtStars');
-    stars.style.cssText = sky.style.cssText;
-    for (let i = 0; i < 12; i++) {
-      const s = el('i');
+    const heavens = el('div', 'rtHeavens');
+    heavens.append(pic(TOWER_URLS.heavens, 'rtHeaven'));
+    for (let i = 0; i < 9; i++) {
+      const s = el('i', 'rtStar');
       const h = Math.imul(i + 3, 0x9e3779b1) >>> 0;
-      s.style.cssText = `left:${22 + (h % 560) / 10}%;top:${6 + ((h >>> 9) % 480) / 10}%;animation-delay:-${((h >>> 18) % 50) / 10}s;animation-duration:${2.6 + ((h >>> 5) % 30) / 10}s`;
-      stars.append(s);
+      s.style.cssText = `left:${22 + (h % 560) / 10}%;top:${8 + ((h >>> 9) % 700) / 10}%;animation-delay:-${((h >>> 18) % 50) / 10}s;animation-duration:${2.6 + ((h >>> 5) % 30) / 10}s`;
+      heavens.append(s);
     }
-    const note = pic(NOTE_URL, 'rtLetter');
+    sky.append(pic(TOWER_URLS.sky, 'rtSky'), heavens, el('i', 'rtEmber'));
     this.desk.style.cssText = `left:${DESK_LETTER[0] * 100}%;top:${DESK_LETTER[1] * 100}%`;
-    this.desk.append(note);
-    this.layer.append(sky, stars, this.skyBirds, pic(TOWER_URLS.wall, 'rtWall'), el('i', 'rtMoonlight'), pic(TOWER_URLS.fore, 'rtFore'));
-    for (const [x, y] of FLAMES) {
+    this.desk.append(pic(FOLD_URL, 'rtLetter'));
+    this.fore.style.cssText = `top:${DESK_TOP * 100}%`;
+    this.fore.append(pic(TOWER_URLS.fore, 'rtFore'));
+    this.cage.append(pic(TOWER_URLS.cage, 'rtCagePic'));
+    const lamp = ([x, y]: readonly [number, number], tip: boolean): HTMLElement => {
       const f = el('i', 'rtFlame');
       f.style.cssText = `left:${x * 100}%;top:${y * 100}%`;
-      f.append(el('i', 'rtFlameGlow'), el('i', 'rtFlameTip'));
-      this.layer.append(f);
-    }
+      f.append(el('i', 'rtFlameGlow'), ...(tip ? [el('i', 'rtFlameTip')] : []));
+      return f;
+    };
+    // (the wall's candles have their flames painted: only their light is drawn, guttering. The desk's have bare wicks: a flame on each)
+    this.layer.append(sky, this.skyBirds, pic(TOWER_URLS.wall, 'rtWall'), el('i', 'rtMoonlight'), ...SCONCES.map((p) => lamp(p, false)), this.fore, ...FLAMES.map((p) => lamp(p, true)), this.cage);
     this.layer.append(this.desk, this.roomBirds);
     this.root.append(this.layer);
     for (let home = 0; home < AT_HOME; home++) {
       const box = el('div', 'rtBird');
       const rest = restOf(home);
       box.style.cssText = `--round:${rest.round.toFixed(2)}s;--from:-${rest.from.toFixed(2)}s`;
-      const lift = sheetFigure('raven-lift', 'rtLift');
-      box.append(
-        sheetFigure('raven-perch', 'rtSit') ?? sitFigure(),
-        sheetFigure('raven-fly', 'rtFly') ?? Object.assign(ravenFigure(), { className: 'rkBird rtFly' }),
-        ...(sheetFigure('raven-letter', 'rtCarry') ? [sheetFigure('raven-letter', 'rtCarry')!] : []),
-        ...(lift ? [lift] : []),
-        pic(NOTE_URL, 'rtNote'),
-      );
-      if (lift) box.classList.add('hasLift');
-      if (box.querySelector('.rtCarry')) box.classList.add('hasCarry');
+      box.append(sheetFigure('raven-perch', 'rtSit'), sheetFigure('raven-lift', 'rtLift'), sheetFigure('raven-fly', 'rtFly'), sheetFigure('raven-letter', 'rtCarry'), pic(NOTE_URL, 'rtNote'));
       this.roomBirds.append(box);
       this.birds.push({ box, at: '', pose: '', where: 'room', alpha: '' });
     }
@@ -141,6 +122,17 @@ export class TowerRoom {
       this.rest();
     }
     this.layer.style.transform = `translate(${fit.x.toFixed(1)}px,${fit.y.toFixed(1)}px) scale(${fit.k.toFixed(4)})`;
+  }
+
+  /** Hang the cage in a box `w` wide whose top `under` px the page's own plates cover (`cageAt`). */
+  hang(w: number, under = 0): void {
+    const at = cageAt(this.fit, w, under);
+    this.cage.style.cssText = `left:${(at.x * 100).toFixed(2)}%;top:${(at.y * 100).toFixed(2)}%;width:${(at.w * 100).toFixed(2)}%`;
+  }
+
+  /** Someone standing behind the desk (the Summoner, on the Rookery's tab): over the wall and its ravens' beam, under the desk. */
+  behindDesk(who: HTMLElement): void {
+    this.fore.before(who);
   }
 
   /** A raven's box (`home`: 0 to 9 a perch, 10 the sill), for what a draw hangs on it (a token, a glow). */

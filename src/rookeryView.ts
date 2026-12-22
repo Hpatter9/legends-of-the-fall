@@ -13,16 +13,15 @@ import { portrait, sheetDecoded } from './render/sheets';
 import { FrameGate, loopFps } from './coolRules';
 import { saverOn } from './settings';
 import { flightPlan, landedBy, lostOf, OUT_MS, reportsOf, SEAL_MS, type FlightPlan, type Report } from './rookeryRules';
-import { homeOf, horizonOf, landOf, landsOf, letterGoneAt, NAMED_LANDS, roomFit, TOWER_LOST_AT, towerRavenAt, upperFit, type RoomFit } from './rookeryTowerRules';
-import { NOTE_URL, TOWER_URLS, TowerRoom } from './rookeryTowerView';
+import { homeOf, horizonOf, landOf, landsOf, letterGoneAt, NAMED_LANDS, roomFit, SEAL_FRAMES, sealFrame, TOWER_LOST_AT, towerRavenAt, upperFit, type RoomFit } from './rookeryTowerRules';
+import { FOLD_URL, NOTE_URL, RAVEN_SHEETS, sheetUrl, TOWER_URLS, TowerRoom } from './rookeryTowerView';
+import { TOKENS_URL } from './ravenShared';
 import { oaths, pleas, pleasReceived } from './ravenWords';
 import { play } from './render/sound';
 import { toolHook } from './toolHooks';
 import { starfallBurst, starfallWorn } from './starfall';
 import type { Area } from './sim/board';
 import { count } from './sim/numWords';
-
-export { ravenFigure } from './rookeryTowerView';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -31,14 +30,14 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** The king's seal (the quest board's, served and cached already, until RAVENS stage 4's `seal-press.webp`). */
-const SEAL_URL = 'ui/quest-board/seal.webp';
+/** The king's seal: the wax poured on the letter, his ring pressed into it and lifted, the crowned raven left (`sealFrame`). */
+const SEAL_URL = 'ravens/seal-press.webp';
 
-/** SUMMON-SMOOTH: the room's three paintings, the letter and the seal fetched and decoded as the Rookery opens, so the tab and a draw
+/** SUMMON-SMOOTH: the room's paintings, the ravens' sheets, the letters, the tokens and the seal fetched and decoded as the Rookery opens, so the tab and a draw
  *  open on pictures that are ready. */
 const warm = new Map<string, HTMLImageElement>();
 export function warmRookery(_m?: Meta): void {
-  for (const url of [TOWER_URLS.sky, TOWER_URLS.wall, TOWER_URLS.fore, NOTE_URL, SEAL_URL]) {
+  for (const url of [...Object.values(TOWER_URLS), NOTE_URL, FOLD_URL, SEAL_URL, ...(Object.keys(RAVEN_SHEETS) as (keyof typeof RAVEN_SHEETS)[]).map(sheetUrl), TOKENS_URL, 'ravens/letter-paper.webp']) {
     if (warm.has(url)) continue;
     const img = new Image();
     img.src = url;
@@ -78,6 +77,8 @@ export class RookeryFlight {
   private readonly list = el('ol', 'rkReports');
   private readonly rows = new Map<string, HTMLElement>();
   private readonly seal = el('div', 'rkSeal');
+  private readonly wax = el('i', 'rkSealWax');
+  private waxAt = -1;
   private readonly heading = el('div', 'rkHeading');
   /** Each raven's land on the horizon, and whether its glint is lit. */
   private readonly far: (readonly [number, number])[];
@@ -111,14 +112,16 @@ export class RookeryFlight {
     this.box.classList.add('rkRoomBox', 'draw');
     this.box.style.cssText = `width:${w}px;height:${this.shrunk ? smallH : bigH}px`;
     this.room.lay(this.shrunk ? upperFit(this.whole, w, smallH) : this.whole);
+    this.room.hang(w);
     // (the lands flown to, a glint over each on the horizon as its raven reaches it; a draw to a few lands names them)
     this.lands = this.plan.ravens.map((rv) => landOf(rv, this.plan));
     this.far = this.lands.map((land) => horizonOf(land));
     const named = landsOf(this.plan).length <= NAMED_LANDS;
     for (const land of landsOf(this.plan)) this.room.addGlint(land, named);
     this.letterGone = letterGoneAt(this.plan);
-    this.seal.append(el('i', 'rkSealRing'), el('i', 'rkSealWax'));
-    this.seal.querySelector<HTMLElement>('.rkSealWax')!.style.backgroundImage = `url("${warmed(SEAL_URL)}")`;
+    this.seal.append(el('i', 'rkSealRing'), this.wax);
+    this.wax.style.backgroundImage = `url("${warmed(SEAL_URL)}")`;
+    this.wax.style.backgroundSize = `${SEAL_FRAMES * 100}% 100%`;
     this.room.desk.append(this.seal);
     for (const rv of this.plan.ravens) {
       const bird = this.room.bird(homeOf(rv.idx));
@@ -191,6 +194,11 @@ export class RookeryFlight {
       // (the letter goes with its seal, once the last raven sent has swooped over the desk)
       this.room.desk.dataset.at = seal;
       if (seal === 'pressed' && this.starfall) starfallBurst(this.seal, 'sfBurstSeal');
+    }
+    const wax = sealFrame(t);
+    if (wax !== this.waxAt) {
+      this.waxAt = wax;
+      this.wax.style.backgroundPositionX = `${(wax / (SEAL_FRAMES - 1)) * 100}%`;
     }
     this.plan.ravens.forEach((rv, i) => {
       this.room.set(homeOf(rv.idx), towerRavenAt(rv, t, this.far[i], reduced));

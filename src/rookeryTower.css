@@ -1,15 +1,26 @@
 /* ROOKERY-TOWER (docs/notes/rookery-tower.md): the raven tower's loft (`rookeryTowerView.ts`), the room of the Rookery's tab and of a
-   draw. Three paintings one over another and the ravens between them; the room's life is all here: small pieces moved and faded by the
+   draw. Its paintings one over another and the ravens between them; the room's life is all here: small pieces moved and faded by the
    compositor (transforms and opacity only; no blend modes, one shadow a raven: SUMMON-SMOOTH), still with reduced motion, costing nothing
    while the room is hidden. */
 .rtRoom { position: relative; overflow: hidden; background: #0c0b12; }
 .rtLayer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .rtLayer > *, .rtLayer img { position: absolute; pointer-events: none; }
 .rtLayer img { max-width: none; user-select: none; }
-.rtWall, .rtFore { inset: 0; width: 100%; height: 100%; }
+.rtWall { inset: 0; width: 100%; height: 100%; }
+.rtForeBox { left: 0; right: 0; bottom: 0; }
+.rtFore, .rtSky { inset: 0; width: 100%; height: 100%; }
+/* the cage hung nearest to us, swaying on its chain */
+.rtCage { transform-origin: 50% 0; animation: rtSway 9s ease-in-out infinite; }
+.rtCagePic { position: static !important; display: block; width: 100%; }
+@keyframes rtSway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.3deg); } }
 .rtSkyBirds, .rtBirds { inset: 0; }
-/* the sky's life: stars that twinkle, the moon's light breathing over the window and its sill */
-.rtStars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #f4f1ff; box-shadow: 0 0 3px #cfd6ff; opacity: .25; animation: rtTwinkle 3s ease-in-out infinite; }
+/* the sky's life: the heavens drift behind the arch, stars twinkling in them; the volcano breathes on the horizon; the moon's light
+   breathes over the window and its sill */
+.rtHeavens { position: absolute; left: 0; top: 0; width: 100%; height: 60%; animation: rtDrift 70s ease-in-out infinite; will-change: transform; }
+.rtHeaven { left: -4%; top: -4%; width: 108%; height: 108%; }
+@keyframes rtDrift { 0%, 100% { transform: translate(-2.2%, .8%); } 50% { transform: translate(2.2%, -.8%); } }
+.rtEmber { position: absolute; left: 13%; top: 57%; width: 13%; height: 11%; border-radius: 50%; background: radial-gradient(circle, #ff7a3a88, #ff4a2033 40%, transparent 68%); animation: rtBreathe 5s ease-in-out infinite; opacity: .3; }
+.rtStar { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #f4f1ff; box-shadow: 0 0 3px #cfd6ff; opacity: .25; animation: rtTwinkle 3s ease-in-out infinite; }
 @keyframes rtTwinkle { 50% { opacity: 1; } }
 .rtMoonlight { left: 16%; top: 8%; width: 68%; height: 54%; border-radius: 50%; opacity: .5;
   background: radial-gradient(ellipse at 50% 46%, #5b6cc455, #3a468a22 45%, transparent 70%); animation: rtBreathe 7s ease-in-out infinite; }
@@ -27,54 +38,40 @@
 .rtLayer { container-type: inline-size; }
 /* the desk's letter, where the seal is pressed */
 .rtDesk { width: 0; height: 0; transition: opacity .5s; }
-.rtLetter { left: -11cqw; top: -6.4cqw; width: 22cqw; filter: drop-shadow(0 3px 5px #000b); }
+.rtLetter { left: -15cqw; top: -7.5cqw; width: 30cqw; filter: drop-shadow(0 2px 3px #000b); }
 .rtDesk[data-at="gone"] { opacity: 0; }
 .rtRoom:not(.draw) .rtDesk { display: none; }
-/* a raven: its box's foot (the middle of its lower edge) is the place the rules give; drawn facing right, mirrored to face left */
-.rtBird { left: 0; top: 0; font-size: 10cqw; width: 1em; height: 1em; margin: -1em 0 0 -.5em; transform-origin: 50% 100%; will-change: transform; }
+/* a raven: its box's foot (the middle of its lower edge) is the place the rules give; painted facing right, mirrored to face left. The
+   sheets of the air (lifting off, flying, with a letter) are one bird in one box, larger than the perched one's as it is painted smaller */
+.rtBird { left: 0; top: 0; font-size: 12cqw; width: 1em; height: 1em; margin: -1em 0 0 -.5em; transform-origin: 50% 100%; will-change: transform; }
 .rtBird > * { position: absolute; display: none; }
 /* (black birds in a dark room: the moon's light on their edges picks them out) */
-.rtBird svg, .rtBird .rtSheet { filter: drop-shadow(0 0 1.5px #aebaff); }
-.rtBird svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.rtSit { inset: 0; transform-origin: 50% 100%; }
-.rtBird .rkBody, .rtBird .rkWing { fill: #14111b; }
-.rtWingFold { fill: #2c2742; }
-.rtLegs { fill: none; stroke: #3a3140; stroke-width: 1.2; stroke-linecap: round; }
-.rtBird .rkEye { fill: #e8c45a; }
-.rtFly { left: -.12em; top: .06em; width: 1.24em; height: .82em; }
-.rtCarry, .rtLift { inset: -.12em; }
-.rtSheet { background-repeat: no-repeat; background-position: 0 0; }
-.rtSheet.rtFly, .rtSheet.rtCarry, .rtSheet.rtLift { inset: -.18em; width: auto; height: auto; animation: rtStrip .64s steps(var(--frames)) infinite; }
-.rtSheet.rtSit { animation: rtStrip calc(var(--round) * .8) steps(var(--frames)) var(--from) infinite; }
-@keyframes rtStrip { to { background-position-x: calc(100% * var(--frames) / (var(--frames) - 1)); } }
+.rtSheet { background-repeat: no-repeat; background-position: 0 0; filter: drop-shadow(0 0 1.2px #a9b8f0); }
+.rtSit { inset: .15em 0 -.15em; }
+.rtLift, .rtFly, .rtCarry { left: -.1em; bottom: -.04em; width: 1.2em; height: 1.2em; }
+.rtFly, .rtCarry { animation: rtStrip .6s steps(8, jump-none) infinite; }
+.rtLift { animation: rtStrip .3s steps(6, jump-none) both; }
+.rtBird[data-pose="land"] > .rtLift { animation-name: rtStripBack; }
+@keyframes rtStrip { from { background-position-x: 0; } to { background-position-x: 100%; } }
+@keyframes rtStripBack { from { background-position-x: 100%; } to { background-position-x: 0; } }
 .rtBird[data-pose="away"] { display: none; }
-.rtBird:is([data-pose="perch"], [data-pose="home"]) > .rtSit { display: block; }
-.rtBird:is([data-pose="lift"], [data-pose="fly"], [data-pose="carry"], [data-pose="land"]) > .rtFly { display: block; }
-.rtBird.hasCarry:is([data-pose="carry"], [data-pose="land"]) > .rtFly { display: none; }
-.rtBird.hasCarry:is([data-pose="carry"], [data-pose="land"]) > .rtCarry { display: block; }
-.rtBird.hasLift:is([data-pose="lift"], [data-pose="land"]) > :is(.rtFly, .rtCarry) { display: none; }
-.rtBird.hasLift:is([data-pose="lift"], [data-pose="land"]) > .rtLift { display: block; }
-.rtBird.hasLift[data-pose="land"] > .rtLift { animation-direction: reverse; }
-/* at rest a raven shifts on its perch, dips its head and ruffles, each on its own time (`restOf`) */
-.rtBird:is([data-pose="perch"], [data-pose="home"]) > .rtSit:not(.rtSheet) { animation: rtPreen var(--round, 7s) ease-in-out var(--from, 0s) infinite; }
-@keyframes rtPreen {
-  0%, 58%, 100% { transform: none; }
-  6% { transform: translateY(-.04em) scale(1.03, .97); }
-  12% { transform: none; }
-  30% { transform: rotate(9deg) translateX(.03em); }
-  36% { transform: rotate(11deg) translateX(.03em) scale(1.04, .98); }
-  44% { transform: rotate(-3deg); }
-  72% { transform: translateX(-.06em) scale(.98, 1.02); }
-  80% { transform: translateX(.04em); }
+.rtBird:is([data-pose="perch"], [data-pose="home"]) > .rtSit, .rtBird:is([data-pose="lift"], [data-pose="land"]) > .rtLift,
+.rtBird[data-pose="fly"] > .rtFly, .rtBird[data-pose="carry"] > .rtCarry { display: block; }
+/* at rest a raven sits, looks about, ruffles its wings and now and then caws, each on its own time (`restOf`) */
+.rtSit { animation: rtResident calc(var(--round, 7s) * 1.4) step-end var(--from, 0s) infinite; }
+@keyframes rtResident {
+  0%, 24%, 53%, 78% { background-position-x: 0; }
+  12%, 40%, 86% { background-position-x: 33.333%; }
+  48% { background-position-x: 66.667%; }
+  71% { background-position-x: 100%; }
 }
-/* its letter: under its beak in the air, at its feet once home */
-.rtBird > .rtNote { width: .44em; left: .44em; top: .59em; filter: drop-shadow(0 1px 1px #000a); }
-.rtBird:is([data-pose="carry"], [data-pose="land"]):not(.hasCarry) > .rtNote { display: block; }
-.rtBird[data-pose="home"] > .rtNote { display: block; left: .5em; top: .74em; }
+/* its letter, at its feet once home */
+.rtBird > .rtNote { width: .3em; left: .74em; top: .62em; rotate: 12deg; filter: drop-shadow(0 1px 1px #000a); }
+.rtBird[data-pose="home"] > .rtNote { display: block; }
 .rtBird.lost > .rtNote { display: none !important; }
 /* a hero who answers: its raven gold, its token at its feet */
-.rtBird.token svg, .rtBird.token .rtSheet { filter: drop-shadow(0 0 4px #ffd76a) drop-shadow(0 0 9px #f0b84a); }
-.rtBird > .rkToken { left: -.1em; top: .5em; width: .52em; height: .52em; }
+.rtBird.token .rtSheet { filter: drop-shadow(0 0 4px #ffd76a) drop-shadow(0 0 9px #f0b84a); }
+.rtBird > .rkToken { left: -.16em; top: .52em; width: .52em; height: .52em; }
 .rtBird.token:is([data-pose="carry"], [data-pose="land"], [data-pose="home"]) > .rkToken { display: block; }
 /* a glint over a land on the horizon, lit as its raven reaches it */
 .rtGlint { width: 0; height: 0; opacity: 0; transition: opacity .35s; }
@@ -88,7 +85,7 @@
 .rtLandName.west { translate: -22% 0; }
 .rtLandName.east { translate: -78% 0; }
 @media (prefers-reduced-motion: reduce) {
-  .rtStars i, .rtMoonlight, .rtFlameTip, .rtFlameGlow, .rtGlint.on .rtSpark, .rtSheet, .rtBird > .rtSit { animation: none !important; }
-  .rtStars i { opacity: .7; }
+  .rtHeavens, .rtStar, .rtEmber, .rtMoonlight, .rtCage, .rtFlameTip, .rtFlameGlow, .rtGlint.on .rtSpark, .rtSheet { animation: none !important; }
+  .rtStar { opacity: .7; }
   .rtDesk, .rtGlint { transition: none; }
 }

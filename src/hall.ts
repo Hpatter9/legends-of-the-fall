@@ -9,7 +9,6 @@ import { TowerRoom } from './rookeryTowerView';
 import { ALL_HEROES } from './sim/units';
 import { stoneCost, stonesOf, type Meta } from './sim/meta';
 import { ICONS, icon } from './menuArt';
-import sanctumUrl from './art/hall/sanctum.png';
 import { summoner } from './summoner';
 import { chainsShown, hallPlaque } from './sim/eidolonChains';
 import { toolHook } from './toolHooks';
@@ -22,8 +21,8 @@ const CSS = `
 .hlRoom { position: absolute; inset: 0; }
 /* (the room's life rests while another tab is showing) */
 .hlWrap.resting .hlRoom * { animation-play-state: paused !important; }
-/* (the Summoner stands by the desk, clear of the perches) */
-.hlWrap .summonerActor { top: auto; bottom: 16%; width: 27%; height: 27%; }
+/* (the Summoner stands behind the desk's left end, clear of the perches) */
+.hlRoom .summonerActor { left: 3%; top: 49.5%; width: 23%; height: 25%; }
 .hlHead { position: absolute; top: 10px; left: 14px; right: 14px; text-align: center; }
 .hlTitle { position: relative; margin: 0 8px; padding: 9px 3px; font: 900 clamp(16px, 4.5vw, 21px) var(--display); letter-spacing: 1px; color: #ffdf95; text-shadow: 0 2px #080e0d; background: linear-gradient(110deg, #10251e, #204b36 50%, #10251e); border: 2px solid #d3a34d; outline: 2px solid #21190e; box-shadow: inset 0 0 0 2px #614721, 0 4px 12px #000b; }
 .hlTitle::before, .hlTitle::after { content: '◆'; position: absolute; top: 50%; transform: translateY(-50%); color: #ffdb86; font-size: 18px; text-shadow: 0 0 8px #d9a745; }
@@ -52,7 +51,7 @@ const CSS = `
 .hlWrap button:focus-visible { outline: 3px solid #c2ffe0; outline-offset: 3px; }
 @media (max-height: 800px) { .hlHead { top: 7px; } .hlTitle { padding: 6px 2px; } .hlLedger { margin-top: 5px; } .hlLow { gap: 7px; padding-bottom: 8px; } .hlBar button { min-height: 54px; font-size: 15px; } }
 #gacha:not([hidden]) ~ #version { display: none; }
-#gacha { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px); gap: 0; overflow: hidden; background: linear-gradient(#06110db3, #06110deb), url("${sanctumUrl}") center / cover; color: #e8e5d4; }
+#gacha { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px); gap: 0; overflow: hidden; background: linear-gradient(#06110db3, #06110deb), url("ui/rookery-tower/wall.webp") center / cover #0c0b12; color: #e8e5d4; }
 #gacha header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 3px 12px; gap: 8px; border-bottom: 1px solid #aa8745; box-shadow: 0 2px 0 #070f0b; }
 #gacha .summonHeading { min-width: 0; }
 #gacha .summonHeading > small { font: 700 10px var(--body); letter-spacing: 2px; color: #bfa978; }
@@ -105,6 +104,7 @@ export class SummoningHall {
   /** ROOKERY-TOWER: the loft at rest, every raven at home. */
   private room = new TowerRoom(warmed);
   private title = el('h2', 'hlTitle', 'The Rookery');
+  private ledger = el('div', 'hlLedger');
   private actor = summoner();
   private count = el('div', 'hlCount');
   private shop = el('button', 'hlShop');
@@ -127,7 +127,7 @@ export class SummoningHall {
     }
     const head = el('div', 'hlHead');
     const title = this.title;
-    const ledger = el('div', 'hlLedger');
+    const ledger = this.ledger;
     const odds = el('button', 'small hlOdds', 'View heroes →');
     ledger.append(this.count, odds);
     // (SANCTUM-TIDY: the chest shop and the Pact Gallery are small buttons in the corner under the ledger, so the room shows)
@@ -151,7 +151,8 @@ export class SummoningHall {
     this.gallery.replaceChildren(el('i'), el('span', '', 'Pacts'));
     low.append(this.chain, bar);
     this.room.root.classList.add('hlRoom');
-    this.root.append(this.room.root, this.actor, head, low);
+    this.room.behindDesk(this.actor);
+    this.root.append(this.room.root, head, low);
     this.root.classList.add('resting');
     this.pull1.addEventListener('click', () => this.hooks.onSummon(1));
     this.pull10.addEventListener('click', () => this.hooks.onSummon(10));
@@ -217,5 +218,7 @@ export class SummoningHall {
     const top = Math.round(this.title.getBoundingClientRect().bottom - this.root.getBoundingClientRect().top) - 4;
     this.room.root.style.top = `${Math.max(0, top)}px`;
     this.room.lay(roomFit(w, h - Math.max(0, top)));
+    // (the empty cage hung clear of the ledger's plate and its button)
+    this.room.hang(w, this.ledger.getBoundingClientRect().bottom - this.room.root.getBoundingClientRect().top);
   }
 }
