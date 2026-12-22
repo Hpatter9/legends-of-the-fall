@@ -32,7 +32,7 @@ const TIPS = ['home', 'deploy', 'fight', 'mana', 'skill', 'ult', 'summon', 'crow
  * clock at `when` (a local time in the phone's zone, "2026-12-31T23:59:30"); `close()` shuts the page and keeps the storage, as putting
  * the phone down does.
  */
-export async function phone({ zone = 'America/Denver', save = lateSave(), w = 393, h = 852, name = 'phone' } = {}) {
+export async function phone({ zone = 'America/Denver', save = lateSave(), w = 393, h = 852, name = 'phone', query = '' } = {}) {
   let store = { 'legends.meta': JSON.stringify(save), 'lotf-tips-off': '1', 'legends.tips': JSON.stringify(TIPS), 'legends.settings': JSON.stringify({ cinematics: false, speed: 1, quips: false, ruler: 'iron_stag' }) };
   let ctx = null;
   let page = null;
@@ -55,7 +55,7 @@ export async function phone({ zone = 'America/Denver', save = lateSave(), w = 39
         for (const [k, v] of Object.entries(store)) localStorage.setItem(k, v);
       }, store);
       // (the context's zone decides what "local" means: the time is set again inside the page, by its own calendar)
-      await page.goto(base);
+      await page.goto(base + query);
       await page.evaluate(() => 0);
       await self.set(when, true);
       await page.reload();
