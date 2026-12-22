@@ -52,8 +52,8 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   peasant: { land: 'plains', lines: [
     'The raven came back with a crust of bread tied to its leg. Minh had no one to read him the letter.',
     'The miller\'s girl read it to me twice. I am no soldier. I held one lane for one night, with my neighbours.',
-    'There are three of us left who stood in that lane. We sat by the graves and talked about your wall.',
-    'The harvest is in and the forks are sharp. We are coming, the three of us, and we will stand close together.',
+    'There are four of us left who stood in that lane. We sat by the graves and talked about your wall.',
+    'The harvest is in and the forks are sharp. We are coming, the four of us, and we will stand close together.',
   ] },
   ninjaMonk: { land: 'shrine', lines: [
     'The raven sat all morning on the broken post while Jiro trained. He bowed to it and sent it home.',
@@ -171,9 +171,9 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
   ] },
   shambler: { land: 'graveyard', lines: [
     'The raven came back in the rain. Hobb had held it in both hands all night to keep it dry, and let it go.',
-    'Hobb can read. Hobb did not know that until your letter came. He read it many times.',
-    'There is a stone here with a name on it. It says that he was kind. Hobb thinks a kind man would go.',
-    'Hobb is coming. He walks at night, so that he will not frighten anyone. Please tell them at the gate.',
+    'I can read. I did not know that until your letter came. I have read it many times now.',
+    'There is a stone here with my name on it. It says that I was kind. I think a kind man would go.',
+    'I am walking to you. I go by night, so that I will not frighten anyone. Please tell them at the gate. The name is Hobb.',
   ] },
   rifleBot: { land: 'forge', lines: [
     'The raven tapped at a sealed iron door and heard something move behind it. The door did not open.',

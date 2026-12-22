@@ -111,9 +111,9 @@ const NIVRA_TRIAL: TrialDef = {
   lines: {
     place: 'The Glass Mere again. The ice has broken open in the middle, and the black water under it is moving.',
     challenge: ['Three hundred winters, and small fires come walking on my roof.', 'Everything that crossed this ice before you is still in it.', 'You have the pieces. Do you have the nerve?'],
-    answer: 'We have seen them under our feet all the way across. We came on.',
+    answer: 'We said that we would come back for you. We are here.',
     after: 'The pack ran from me, and you stood. I kept the passes for the first kings. Sound your horn, and I will keep them for you.',
-    afterHero: 'She lowers her head to the water. From shore to shore, the ice closes behind her without a sound.',
+    afterHero: 'She is laughing. It sounds like the ice going out of a river in spring.',
   },
 };
 
@@ -177,7 +177,7 @@ const AURELAN_TRIAL: TrialDef = {
     challenge: ['I lay down in the dark, and I lost count of the nights. You did not.', 'But a lamp is a small fire. Can you stand before the sun?'],
     answer: 'We have buried friends in the dark. We will not turn from the morning.',
     after: 'You did not cover your eyes. When your horn sounds, I will walk ahead of you, as I walked ahead of the first kings.',
-    afterHero: 'The sun comes up behind him. On the walls of the keep, the night watch take off their helmets.',
+    afterHero: 'The sun comes up behind him, and for the first time that winter it is on time.',
   },
 };
 
@@ -239,9 +239,9 @@ const VOLTARA_TRIAL: TrialDef = {
     begin: 'You have my wire, my hour and my storm in a glass. Stand under the open sky, and show me a house that can bear to have me in it.',
   },
   lines: {
-    place: 'The Lightning Heights above the keep, where the crystals hum and the sky is the colour of a bruise. Something bright hangs in the middle of it, turning slowly.',
+    place: 'The Lightning Heights above the keep, where the crystals hum and the sky is black at noon. Something bright hangs in the middle of the storm, turning slowly.',
     challenge: ['I have come to so many doors. I touched them, and they burned.', 'Yours is a small one. Tell me it will hold. Then hold it.'],
-    answer: 'Strike as hard as you must. The door will be there when you have finished.',
+    answer: 'Strike, then. No one here will shut the door on you.',
     after: 'It held. Three hundred years of doors, and one has held. Call me with your horn, and I will come home to it.',
     afterHero: 'She comes down out of the storm, and the clouds break behind her. For the first time in weeks, rain falls on the keep.',
   },
@@ -302,10 +302,10 @@ const GORM_TRIAL: TrialDef = {
   },
   lines: {
     place: 'The Old Quarry, a mile below the keep: grey walls cut in great steps, moss on every ledge. A part of the hillside stands up and turns round.',
-    challenge: ['I cut that keep out of my own side. Block by block.', 'Stone I can trust. Now I will lean on you.'],
-    answer: 'Three hundred years your walls have carried us. Today we carry the weight.',
-    after: 'You did not crack. Good. When the horn sounds, the hill will stand up with you.',
-    afterHero: 'He lays one hand on the quarry wall, as a mason tests his work. A mile away, every stone of the keep settles into its place.',
+    challenge: ['Someone has been down to my foundations, and read what I wrote there.', 'Stone I can trust. Now I will lean on you.'],
+    answer: 'We have been safe on your stones for three hundred years. We came to say so.',
+    after: 'I built it well, and no one had ever told me. When the horn sounds, the hill will stand up with you.',
+    afterHero: 'He lays one hand flat on the ground, very carefully, and far off, in the keep, every wall is warm to the touch.',
   },
 };
 
@@ -370,9 +370,9 @@ const VAELKHAR_TRIAL: TrialDef = {
   lines: {
     place: "The Black Summit, a day's ride east of the keep, where the sun has been put out like a candle. A halo of violet fire hangs in the dark, and under it something immense unfolds its wings.",
     challenge: ['Five who once answered to me now answer to you.', 'A king may take back what is his. Show me why I should leave it in your hands.'],
-    answer: 'They were not taken. Each of them tried us, and each of them chose. Try us.',
-    after: 'I came to your gate as a guest, and I have fought at it as an enemy. I will not stand against it again. Sound the horn, and night itself will answer.',
-    afterHero: 'He folds his wings, and behind him the sun returns, thin and white at first, like the first morning after a long illness.',
+    answer: 'They were not taken. Each of them chose us. Try us, and choose.',
+    after: 'I was your guest once, and today I was your enemy. I will not be that again. Sound the horn, and night itself will answer.',
+    afterHero: 'He folds his wings, one and then the other, and behind him the sun comes back. There is frost on the ground, and it begins to shine.',
   },
 };
 

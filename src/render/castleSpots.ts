@@ -631,12 +631,12 @@ export function effectText(id: BuildingId, level: number): string {
 }
 
 export const BLURB: Record<BuildingId, string> = {
-  treasury: 'Gold in the vault: every run starts richer.',
-  barracks: 'Beds and a training yard: your heroes are tougher.',
-  armoury: KEPT_RELICS.on ? 'The keep\'s relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.' : 'Smiths and weapon racks: your heroes hit harder.',
-  mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught.',
-  stable: 'Horses and a farrier: your heroes cover the ground quicker.',
-  library: 'Shelves of old campaigns: every hero learns more from every fight.',
+  treasury: 'Gold in the vault: every run starts richer. Half the valley gave its rings to fill it.',
+  barracks: 'Beds and a training yard: your heroes are tougher. Nobody who fights for the keep sleeps in the rain.',
+  armoury: KEPT_RELICS.on ? 'The keep\'s relics behind glass, and the old weapon racks: your heroes hit harder, and its keepers find more relic shards.' : 'Smiths and weapon racks: your heroes hit harder. The hammers start before dawn.',
+  mageTower: 'The king\'s own spires: mana comes quicker and new spells are taught. The lamp at the top is never let out.',
+  stable: 'Horses and a farrier: your heroes cover the ground quicker. The best of them came home without a rider.',
+  library: 'Shelves of old campaigns: every hero learns more from every fight. The books were carried out of the fallen keeps.',
 };
 
 /** A finished build's popup words (UI batch 1): the building and level raised, and what it gives (the Chapel, its rooms for the fallen). */
