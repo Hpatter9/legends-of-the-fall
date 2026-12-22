@@ -13,7 +13,7 @@ import type { Army } from './sim/armies';
 import { sheetInfo } from './render/sheets';
 import { rearView } from './render/heroFacing';
 import { canvasOf, ROWS, shrinkRig, type Small } from './render/smallRig';
-import { loadImage } from './render/loadImage';
+import { loadUntilIn } from './render/loadImage';
 import { onSettings, settings, saverOn } from './settings';
 import { EMOTE_NAMES, EMOTES } from './tavern';
 import { goatSheet } from './duchess';
@@ -63,18 +63,8 @@ function loadArt(): Promise<Art> {
   if (artLoading) return artLoading;
   artLoading = (async () => {
     const got: Art = {};
-    // (FIX-SPEED 2: a painting that fails, the line dropped, is asked for again with a growing wait, so the camp fills in once it is back;
-    //  one failure used to leave the camp unpainted until it was next opened)
-    const get = async (url: string): Promise<HTMLImageElement> => {
-      for (let wait = 1000; ; wait = Math.min(30000, wait * 2)) {
-        try {
-          return await loadImage(url);
-        } catch {
-          await new Promise((ok) => setTimeout(ok, wait));
-        }
-      }
-    };
-    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await get(url))));
+    // (FIX-SPEED 2: a painting that fails, the line dropped, is asked for again; one failure used to leave the camp unpainted)
+    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadUntilIn(url))));
     return (art = got);
   })().catch((error: unknown) => {
     artLoading = null;

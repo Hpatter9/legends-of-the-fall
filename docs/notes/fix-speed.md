@@ -198,3 +198,62 @@ held in the source). `test/hall-light.test.ts` and `test/castle-shop.test.ts` we
 read. Screens compared before and after with `tools/fix-speed/shots.mjs` at 393x852 (the Overlook, Heroes, Castle, Rookery, King,
 War Room, quest board, Hall, codex, Settings, a deploy): the same pixel for pixel but for the version stamp and what moves by
 itself (the castle's strollers, Duchess). A new player's first load walked: the title, Begin, the intro film.
+
+# FIX-SPEED 2: only what the next screen needs is loaded first
+
+The first of "What is still slow" above. Every start fetched and decoded all 243 of the fighters' sheets and all the rulers' before
+its first screen. Now a screen waits for its own, and the rest come behind.
+
+## What waits, what fills in
+
+- **`fightSheets(run)`** (`src/render/fightSheetRules.ts`, pure) names every sheet a run can put on the board: its heroes and hire
+  pool with their forms, awakened looks and views from behind, its army's foes over every wave, what bosses call in, a quest's
+  guests, and everything that can be raised. `test/fight-sheets.test.ts` plays all nine armies' runs against it.
+- **The start** waits for the worn ruler, the run behind the camp, the party and the foes of the army the camp looks down on
+  (`firstSheets`); a new save's hero pick for the packs' heroes.
+- **The gate** (`Game.newBattle`): no board is built before its run's whole set is in. If it is not, the loading card shows
+  "Readying the battlefield…" and how far along it is; a set that will not come offers Try again or Back (to the camp), never an
+  endless wait. The fight's start checks again, for a hero who joined since. No stand-ins; `framesOf` gives an empty frame rather than
+  faulting, a belt the soaks never saw used.
+- **Menus fill in as sheets land**: `portrait`, `wholeFigure` and `sprite` keep their size, ask for their sheet ahead of the queue and
+  paint when it lands. The Hall, a pixel scene's cast and the draw's reveals wait for the real load.
+- **Behind** (`loadBehind`, `loadRest`): three at a time, the heroes owned first, then the armies open from the newest back, then the
+  rest, then the other rulers one by one. Nothing comes behind during a fight or a draw. One that fails is asked for again with a
+  growing wait; so are the camp's and the Rookery's paintings (`loadUntilIn`).
+- **The offline worker** is registered, on a first visit, once the game is up, and handed what was fetched before it took charge.
+  The worker itself is unchanged.
+
+## Measured against 0.796.0 (CPU x4, a first visit, taps made the instant they can be; seconds)
+
+| | No network wait, 0.796.0 | now | 20 Mbps with the offline worker, 0.796.0 | now |
+| --- | --- | --- | --- | --- |
+| New save: the title | 6.8 | 2.6 | 7.8 | 7.8 |
+| New save: the king's pick | 8.8 | 4.4 | 61.9 | 18.1 |
+| New save: the first deploy | 13.7 (137 MB) | 11.4 (72 MB) | 66.9 | 31.2 |
+| Late save: the Overlook | 16.7 (148 MB) | 9.8 (77 MB) | 65.1 | 27.9 |
+| Late save: a run's first deploy | 21.7 (154 MB) | 13.8 (86 MB) | 67.4 | 30.9 |
+
+"No network wait" is the nearest here to the Android app, whose files are on the phone; no phone was measured. One run each: this
+machine wanders by a fifth or so.
+
+**Memory at the camp** (the page's and graphics process's own, two runs each): just up, 1,234 to 1,252 MB before and 1,126 to 1,168
+now; settled, 1,170 and 1,129 to 1,190: **no real change once everything has come in behind**, since everything still does. Holding
+less means letting sheets go again, which this does not do.
+
+## Proof
+
+- `soak.mjs`: a new save on a slow line taps straight through, plays its first army, then a run against each of four more at once. At
+  20 Mbps, nine fights: no fighter drawn before its sheet was in, and the card never needed. At 6 Mbps with the line cut for ten
+  seconds: the same, with the card up twice (13.8 s and 3.7 s).
+- `gate.mjs`: one army's sheets refused: the card, Try again, Back, and the run once the line is mended.
+- `offline.mjs`: after a first visit, the network cut: the installed app (all 3,320 files kept) and a browser tab both come up, every
+  screen opens and three armies are fought. A tab still lacks the art of screens it never opened online, as the worker intends; at
+  0.791 a tab cut off after one visit did not start at all.
+- `shots.mjs` at 393x852: every screen the same as 0.796.0 but the castle's strollers. The card at 360, 393 and 412.
+- The full `npm test`.
+
+**The start of a fight is a little heavier while sheets are still to come.** The worst frame in a fight's first three seconds, the
+middle of 21 fights, was 250 ms against 217 ms for 0.796.0 in the same sitting: about two of this slow machine's frames, near the
+spread between runs. It was 267 with sheets coming in during fights, which is why they now wait; the price is the card a little
+oftener on a very slow line (6 Mbps: twice in five runs, where it had not been needed).
+Not soaked: the daily, the Long Road, the Muster, quest battles and duels, which go through the same gate.

@@ -7,16 +7,18 @@
 //   - a page error;
 // and reports how often and how long the "Readying the battlefield…" card was up, and each fight's worst frame in its first three seconds.
 //
-//   npm run web && node tools/fix-speed/soak.mjs [--mbps 20] [--cpu 2] [--waves 3] [--armies 4] [--drop]
+//   npm run web && node tools/fix-speed/soak.mjs [--mbps 20] [--cpu 2] [--waves 3] [--armies 4] [--drop] [--brief]
 //   (`--drop`: the line is cut for ten seconds as the second run is asked for, then mended: the card must offer Try again or wait, and the run begin)
 import { serve, launch, phone, opt, args } from './lib.mjs';
 const MBPS = Number(opt('--mbps', 20));
 const CPU = Number(opt('--cpu', 2));
 const WAVES = Number(opt('--waves', 3));
 const ARMIES = ['undead', 'beasts', 'wildwood', 'labyrinth', 'ogres', 'infernal', 'yokai', 'golems'].slice(0, Number(opt('--armies', 4)));
+// (a build from before the gate has no `__sheets`: its fights are played all the same, for their frames)
 const srv = serve();
 const browser = await launch();
 const { page, cdp, errors } = await phone(browser, { withSave: false });
+await page.addInitScript(() => { window.__sheets ??= () => ({ misses: 0, last: '', behind: 0, readying: false }); });
 await page.addInitScript(() => { for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { if (P[k]) P[k] = function () {}; } });
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
 await cdp.send('Network.enable');
@@ -92,6 +94,8 @@ async function play(label, waves) {
     if (look.empty.length) faults.push(`${label} wave ${w + 1}: fighters with no picture: ${look.empty.join(', ')}`);
     if (look.misses > before) faults.push(`${label} wave ${w + 1}: ${look.misses - before} frames asked of a sheet not in (${look.last})`);
     fights.push({ label, wave: w + 1, fighters: look.n, worstMs: look.worst });
+    // (`--brief`: the fights' beginnings alone, for comparing two builds' frames in about a minute)
+    if (args.includes('--brief')) return;
     let phase = look.phase;
     for (let i = 0; i < 400 && phase === 'fight'; i++) {
       await page.waitForTimeout(500);
@@ -137,7 +141,7 @@ for (const army of ARMIES) {
   n++;
 }
 console.log(`the card was up ${cards.length} times: ${cards.map((c) => `${c.label} wave ${c.wave} ${c.s} s`).join('; ') || 'never'}`);
-console.log(`fights begun: ${fights.length}; worst frame in a fight's first 3 s: ${Math.max(0, ...fights.map((f) => f.worstMs))} ms (each: ${fights.map((f) => f.worstMs).join(', ')})`);
+console.log(`fights begun: ${fights.length}; worst frame in a fight's first 3 s: ${Math.max(0, ...fights.map((f) => f.worstMs))} ms (each: ${fights.map((f) => `${f.label.split(' ')[0]} ${f.wave} ${f.worstMs}`).join(', ')})`);
 console.log(`page errors: ${errors.length} ${errors.slice(0, 3).join(' | ')}`);
 console.log(faults.length ? `FAULTS:\n  ${faults.join('\n  ')}` : 'no fighter was ever drawn before its sheet was in');
 await browser.close();

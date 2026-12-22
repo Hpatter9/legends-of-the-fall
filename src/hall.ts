@@ -6,7 +6,7 @@ import { warmRookery } from './rookeryView';
 import { ALL_HEROES } from './sim/units';
 import { stoneCost, stonesOf, type Meta } from './sim/meta';
 import { ICONS, icon } from './menuArt';
-import { loadImage } from './render/loadImage';
+import { loadUntilIn } from './render/loadImage';
 import { onSettings, saverOn } from './settings';
 import { hallLayout, MIN_H, ROOM_W, type HallLayout } from './render/hallSpots';
 import { flicker, motionPlan } from './render/ambient';
@@ -25,7 +25,7 @@ let art: Record<string, HTMLImageElement> | null = null;
 async function loadArt(): Promise<Record<string, HTMLImageElement>> {
   if (art) return art;
   const got: Record<string, HTMLImageElement> = {};
-  await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadImage(url))));
+  await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadUntilIn(url))));
   return (art = got);
 }
 

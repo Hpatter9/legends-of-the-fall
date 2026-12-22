@@ -242,7 +242,8 @@ import { Fx, loadFx } from './render/fx';
 import { lookSheet } from './render/awakenLook';
 import { allSheets, sheetMisses, behindLeft, behindPace, framesOf, hasSheet, loadBehind, needSheets, portrait, redressDuchess, sheetInfo, sheetsIn, warmPortraits, wholeFigure } from './render/sheets';
 import { fightSheets, heroSheets } from './render/fightSheetRules';
-import { loadRuler, loadRulers } from './render/rulerArt';
+import { loadRuler } from './render/rulerArt';
+import { RULERS } from './rulerRules';
 import { STARTER_HEROES } from './sim/starter';
 import { armyFoes } from './sim/armies';
 import { easeTo, EASE_MOVE_MS, EASE_ZOOM_MS, PAUSE_MS, settle, type Spot, type View } from './render/cameraRules';
@@ -1249,15 +1250,19 @@ class Game {
     const m = this.meta;
     const armies = [...ARMIES.filter((a) => armyUnlocked(m, a.id)).reverse(), ...ARMIES.filter((a) => !armyUnlocked(m, a.id))];
     loadBehind([...m.unlocked.flatMap((k) => heroSheets(k, this.stepOf(k))), ...armies.flatMap((a) => armyFoes(a).map((k) => UNITS[k]?.sheet).filter((x): x is string => !!x)), ...allSheets()]);
+    // (what is left once every sheet is in, a step at a time and never while a fight or a draw is under way: the pages that drew with
+    //  what was there drawn again, the portraits' boxes found, and the other rulers fetched one by one)
+    const after: (() => unknown)[] = [() => this.home.refresh(), () => warmPortraits(), ...RULERS.map((r) => () => loadRuler(r.id).catch(() => undefined))];
+    let stepping = false;
     const watch = setInterval(() => {
-      // (one at a time while a fight or a draw is under way, so the game in hand has the thread and the line)
-      behindPace(this.b?.phase === 'fight' || revealing() || !$('gacha').hidden);
-      if (behindLeft()) return;
-      clearInterval(watch);
-      // (all in: the pages that drew with what was there are drawn again, the portraits' boxes found, and the other rulers fetched)
-      this.home.refresh();
-      warmPortraits();
-      void loadRulers().catch(() => undefined);
+      const busy = this.b?.phase === 'fight' || revealing() || !$('gacha').hidden;
+      // (nothing comes behind while a fight or a draw is under way, so the game in hand has the thread to itself)
+      behindPace(busy);
+      if (behindLeft() || busy || stepping) return;
+      const next = after.shift();
+      if (!next) return clearInterval(watch);
+      stepping = true;
+      void Promise.resolve(next()).finally(() => (stepping = false));
     }, 500);
   }
 

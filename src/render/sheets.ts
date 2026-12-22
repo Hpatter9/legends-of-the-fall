@@ -604,9 +604,10 @@ export function loadBehind(ids: Iterable<string>, first = false): void {
   } else behind.push(...fresh);
   pumpBehind();
 }
-/** How many sheets load behind at once: three while the player is in the menus, one while a fight or a draw is under way. */
+/** How many sheets load behind at once: three while the player is in the menus, none while a fight or a draw is under way (a sheet landing
+ *  mid-fight cost it a frame or two; the run's own set is in before its fight, and what a screen asks for by itself still comes). */
 export function behindPace(busy: boolean): void {
-  behindAtOnce = busy ? 1 : 3;
+  behindAtOnce = busy ? 0 : 3;
   pumpBehind();
 }
 /** How many sheets are still to come behind. */
