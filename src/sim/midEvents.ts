@@ -296,7 +296,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
           : { line: `You lose. The ${gear.name} vanishes into her skirts.`, lost: gear.id }));
       }
       options.push(leave());
-      return card('The bone-dice countess', "A woman in a moth-eaten gown deals cards on a coffin lid by the road. 'One hand, travellers. The house hardly ever wins.'", options);
+      return card('The bone-dice countess', "A woman in a moth-eaten gown deals cards on a coffin lid by the road. 'One hand, travellers. I have all night.'", options);
     }
     case 'ambush': {
       const purse = 25 + 4 * s;
@@ -348,7 +348,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
           : [road('Wear the crown', `${theRelic(id)} (${relicText(id)}); with no life to drink, the next foes +30% hp and attack, and ${TWISTS.cursed.name}`, 0, { line: `The crown finds no life to drink, and curses the road instead. ${TheRelic(id)} is yours.`, relic: id, buff: { foes: 1.3, twist: 'cursed' } })];
       return card('A crown in the reeds', 'It lies in black water, its gold gone green, and it is very cold. Something wants it worn. Something always does.', [
         ...wear,
-        road('Sell it to a fence', `+${fence} gold, and somebody else's problem`, 0, { line: `The fence does not touch it with bare hands, but pays ${fence} gold.`, gold: fence }),
+        road('Sell it to a fence', `+${fence} gold, and the crown is out of your hands`, 0, { line: `The fence does not touch it with bare hands, but pays ${fence} gold.`, gold: fence }),
         leave('Let it sink', 'Move on.'),
       ]);
     }

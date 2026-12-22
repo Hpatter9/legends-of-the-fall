@@ -57,7 +57,7 @@ export const LEGEND_LIST: readonly Legend[] = [
   }),
   L('wyrmhideVaelkhar', 'Wyrmhide of Vaelkhar', 'torso', { hp: 0.12, def: 0.8 }, {
     power: 'wyrmhide', powerName: 'Wyrm’s Warmth', text: 'Burning heals the wearer instead of hurting it', flat: { def: 1.5 },
-    verses: ['Cut from the great wyrm’s own scales after its fall. It is warm to the touch.', 'The scales still turn towards fire, as a flower turns to the sun.', 'In the cold it breathes, very slowly.', 'Vaelkhar is gone. Something of him is not.'],
+    verses: ['Sewn from the scales he shed over the lands on his way to the keep. It is warm to the touch.', 'The scales still turn towards fire, as a flower turns to the sun.', 'In the cold it breathes, very slowly.', 'He knows where it is. He has let it stay where it is needed.'],
     source: 'The Long Road’s eighteenth waystone (stage 180)',
   }),
   L('aegisOdile', 'Aegis of Saint Odile', 'torso', { hp: 0.1, def: 0.9 }, {
@@ -122,7 +122,7 @@ export const LEGEND_LIST: readonly Legend[] = [
   L('rookBandolier', 'Captain Rook’s Bandolier', 'belt', { atkSpeed: 0.05, atk: 0.03 }, {
     power: 'rookBandolier', powerName: 'Six Debts', text: 'Every 6th blow fires a free shot at the furthest foe for 80% of attack',
     verses: ['A pirate’s bandolier with six pockets and six debts.', 'Two of the debts are paid. The other four were to the dead.', 'One pocket holds a letter that has never been opened.', 'Rook is long dead. The debts are not.'],
-    source: 'The tale “A Sellsword in Chains, III: The Tide in the Moat”',
+    source: 'The tale “A Captain in Chains, III: The Tide in the Moat”',
   }),
   L('pilgrimsCord', 'The Pilgrim’s Cord', 'belt', { hp: 0.06, regen: 0.004 }, {
     power: 'pilgrimsCord', powerName: 'Every Shrine', text: 'Remedies heal 50% more on the wearer', flat: { regen: 0.005 },

@@ -360,7 +360,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'taleClockHour',
-    title: "Yesterday's Visitor, II: The Hour out of Place",
+    title: "Yesterday's Visitor, II: The Hour Out of Place",
     giver: 'clock',
     needs: { kind: 'armies', n: 5 },
     after: 'taleClockStopped',

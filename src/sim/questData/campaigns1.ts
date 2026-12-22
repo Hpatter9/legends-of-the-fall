@@ -412,7 +412,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
       'It is old and clever, and when a fight runs long it slips away into the hills. Fell it on Hard, and be quick. You will have two hundred seconds, and no more.',
     ],
     going: 'It howled at dusk, close to the house. I knew the voice.',
-    done: ['I went up to look at it. I thought I would feel something. It was only a grey old wolf, dead in the grass. And the pack has not run. They are guarding something.'],
+    done: ['I went up to look at it. I thought I would feel something. It was only an old wolf, dead in the grass. And the pack has not run. They are guarding something.'],
     goal: { kind: 'bossDown', n: 1, boss: ['alphaWolf'], tier: 1, quick: 200 },
     reward: { crowns: 190 },
     mood: 'grim',

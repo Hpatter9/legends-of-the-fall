@@ -4,14 +4,14 @@
 
 export const NEMESIS_NAMES: Readonly<Record<string, readonly string[]>> = {
   orcs: [
-    'Gash', 'Throg', 'Murzog', 'Skarr', 'Grishna', 'Uzgul', 'Bolg the Lesser', 'Krang', 'Rathgar', 'Lugdash', 'Snaga', 'Durgat', 'Hruk', 'Mogga',
-    'Azgar', 'Brakk', 'Gorbag', 'Shagrat', 'Ugluk', 'Zogg', 'Nazgar', 'Grubnak', 'Morgash', 'Thrak', 'Bugrash', 'Drogg', 'Kurgan', 'Lurz', 'Mukk',
+    'Gash', 'Throg', 'Murzog', 'Skarr', 'Grashka', 'Uzgul', 'Bolrag the Lame', 'Krang', 'Rathgar', 'Lodrak', 'Snarga', 'Durgat', 'Hruk', 'Mogga',
+    'Azgar', 'Brakk', 'Gorvak', 'Shagrim', 'Urgak', 'Zogg', 'Nazgar', 'Grubnak', 'Morgash', 'Thrak', 'Bugrash', 'Drogg', 'Kurgan', 'Lorzh', 'Mukk',
     'Ogdar', 'Purg', 'Rukh', 'Skulg', 'Tarvok', 'Ulgra', 'Vorg', 'Wraz', 'Yagga', 'Zurn', 'Grimbol',
   ],
   undead: [
-    'Morrow', 'Sister Ash', 'Old Hollin', 'Veyne', 'the Pale Clerk', 'Grieve', 'Marrowin', 'Lady Cinder', 'Tallow', 'Brother Silt', 'Ossian', 'Wick',
-    'Mournwell', 'Hask', 'Sallow Jen', 'Corvin', 'the Widow Rue', 'Dreg', 'Lantern Tom', 'Sexton', 'Ebb', 'Gravel', 'Halloway', 'Ivo Dust', 'Kell',
-    'Lorn', 'Mother Thorn', 'Nell Bane', 'Orrin', 'Pell', 'Quill', 'Rattle', 'Shroud', 'Tithe', 'Umber', 'Vigil', 'Whisper', 'Yew', 'Zeal', 'Barrow',
+    'Morrow', 'Sister Ash', 'Old Hollin', 'Veyne', 'the Pale Usher', 'Grieve', 'Marrowin', 'Lady Cinder', 'Cerement', 'Brother Silt', 'Ossian', 'Wick',
+    'Mournwell', 'Hask', 'Sallow Jen', 'Corvin', 'the Widow Rue', 'Dreg', 'Lantern Tom', 'Old Spade', 'Ebb', 'Gravel', 'Halloway', 'Ivo Dust', 'Kell',
+    'Lorn', 'Mother Thorn', 'Nell Bane', 'Orrin', 'Pall', 'Husk', 'Rattle', 'Shroud', 'Tithe', 'Umber', 'Vigil', 'Whisper', 'Yew', 'Zeal', 'Barrow',
   ],
   beasts: [
     'Rend', 'Old Scar', 'Gristle', 'Ash-Pelt', 'Howl', 'Snarl', 'Ripjaw', 'Grey Mother', 'Fang', 'Blacktongue', 'Mange', 'Gnash', 'Moonbite', 'Scruff',
@@ -19,19 +19,19 @@ export const NEMESIS_NAMES: Readonly<Record<string, readonly string[]>> = {
     'Hunger', 'Ironjaw', 'Kill-Song', 'Lurk', 'Muzzle', 'Notch', 'Prowl', 'Quarry', 'Red Morning', 'Stalk', 'Thistle', 'Umbra', 'Wither',
   ],
   wildwood: [
-    'Briar', 'Thistledown', 'Mother Moss', 'Quickthorn', 'Old Rowan', 'Puck-in-the-Hollow', 'Bramblewick', 'Sorrel', 'Hazelmere', 'Nettle', 'Vey of the Thorns',
+    'Briar', 'Thistledown', 'Mother Moss', 'Quickthorn', 'Old Rowan', 'Puck-in-the-Hollow', 'Bramblewick', 'Speedwell', 'Hazelmere', 'Nettle', 'Vey of the Thorns',
     'Lady Fennick', 'Mistletoe', 'Ashling', 'Burdock', 'Catkin', 'Dewfall', 'Elderberry', 'Foxglove', 'Gorse', 'Hemlock', 'Ivy Long', 'Juniper',
     'Kestrel', 'Larkspur', 'Mugwort', 'Nightshade', 'Oakapple', 'Pipewort', 'Reedling', 'Sloe', 'Tansy', 'Underleaf', 'Vervain', 'Willowisp', 'Yarrow',
     'Bluebell Jack', 'Cowslip', 'Dandel', 'Wren-of-the-Ring',
   ],
   labyrinth: [
-    'Asterion the Proud', 'Kerys', 'Daedra', 'Minos the Younger', 'Pasiphon', 'Stheno', 'Euryal', 'Labrys', 'Taurok', 'Ariadnos', 'Phaedon', 'Ikaros',
+    'Astyron the Proud', 'Kerys', 'Daedra', 'Minos the Younger', 'Pasiphon', 'Stheno', 'Euryal', 'Labrys', 'Taurok', 'Ariadnos', 'Phaedon', 'Ikaros',
     'Kretheus', 'Gorgona', 'Medon', 'Argos', 'Brontes', 'Charon', 'Dexios', 'Erebon', 'Hippos', 'Iolas', 'Kallias', 'Lykon', 'Menos', 'Nikias',
     'Orthos', 'Pyrrhos', 'Rhodos', 'Skiron', 'Telamon', 'Xanthos', 'Zelos', 'Aethra', 'Chryse', 'Delos', 'Helike', 'Korinna', 'Thaleia', 'Xenia',
   ],
   ogres: [
     'Mung', 'Harrak', 'Grub', 'Thudd', 'Cragback', 'Old Hunger', 'Krumm', 'Mudge', 'Gristlegut', 'Dorrak', 'Stonebelly', 'Snorrt', 'Bludge', 'Khorr', 'Drannog',
-    'Frostjaw', 'Gorrum', 'Hulk', 'Jarn', 'Knuckle', 'Lodd', 'Mash', 'Norrog', 'Orrak', 'Pike-Breaker', 'Rubble', 'Slab', 'Tump', 'Ugg', 'Wallop', 'Yorr', 'Scree',
+    'Frostjaw', 'Gorrum', 'Harl', 'Jarn', 'Knuckle', 'Lodd', 'Mash', 'Norrog', 'Orrak', 'Pike-Breaker', 'Rubble', 'Slab', 'Tump', 'Ugg', 'Warrog', 'Yorr', 'Scree',
     'Boulder-Hand', 'Cudd', 'Dimm', 'Gaunt Mother', 'Hoof', 'Landslip', 'Mottle', 'Pass-Watcher',
   ],
   infernal: [
@@ -41,7 +41,7 @@ export const NEMESIS_NAMES: Readonly<Record<string, readonly string[]>> = {
     'Purson', 'Vepar',
   ],
   yokai: [
-    'Kurenai-of-the-Lantern', 'Who-Laughs-Under-Bridges', 'Hoshi', 'Tsukiyo', 'Aogiri', 'The Umbrella that Walks', 'Kagerou', 'Shiranui', 'Yukime',
+    'Kurenai-of-the-Lantern', 'Who-Laughs-Under-Bridges', 'Hoshi', 'Tsukiyo', 'Aogiri', 'The Lantern that Weeps', 'Kagerou', 'Shiranui', 'Yukime',
     'Oboro', 'Hotaru', 'Kitsunebi', 'Mononoke', 'Nue', 'Rokuro', 'Tenko', 'Ubume', 'Yamabiko', 'Zashiki', 'Akaname', 'Bakeneko', 'Enenra', 'Futakuchi',
     'Gashadokuro', 'Hitodama', 'Ittan', 'Jorogumo', 'Kamaitachi', 'Kodama', 'Mikoshi', 'Nopperabo', 'Onibi', 'Raiju', 'Sazae', 'Tanuki-who-Lies',
     'Ungaikyo', 'Wanyudo', 'Yatagarasu', 'Amefuri', 'Ninth Lantern',
