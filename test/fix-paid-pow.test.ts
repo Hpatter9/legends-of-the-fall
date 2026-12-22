@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { POW_SHARE, powered, type Skill } from '../src/sim/abilities';
 import { startBattle, type Unit } from '../src/sim/battle';
-import { HERO_KITS, POW_TUNES } from '../src/sim/heroKits';
+import { HERO_KITS } from '../src/sim/heroKits';
 import { DEEP_KITS } from '../src/sim/talentsDeep';
 import { levelSlot, MAX_LEVEL as MAX_SKILL_LEVEL } from '../src/sim/skillLevels';
 import { POW_FIGURES, TREES } from '../src/sim/talents';
@@ -36,7 +36,7 @@ test('switched on, every talent that says N% stronger gives N%, at every skill l
     for (const node of TREES[kind].nodes.filter((n) => n.tal?.pow)) {
       seen++;
       withShare(true, () => {
-        // (its figure, and its skill's own strength, as they stand with the switch on: `POW_FIGURES`, `POW_TUNES`)
+        // (its figure as it stands with the switch on: `POW_FIGURES`)
         const pow = node.tal!.pow!;
         assert.ok(node.text.includes(`${Math.round(pow * 100)}%`), `${node.id}: "${node.text}" says ${pow * 100}%`);
         assert.ok(!/at skill level 1/.test(node.text), node.text);
@@ -56,7 +56,7 @@ test('switched off, a talent\'s figure is added to the skill\'s strength as it w
   assert.match(TREES.samurai.nodes.find((n) => n.id === 'samurai:2b')!.text, /at skill level 1/);
 });
 
-test('the figures and strengths kept for the switch are read only with it on, and none takes anything from a hero', () => {
+test('the figures kept for the switch are read only with it on, and each is a raise', () => {
   for (const id of Object.keys(POW_FIGURES)) {
     const node = TREES[id.split(':')[0]].nodes.find((n) => n.id === id)!;
     const off = node.tal!.pow!;
@@ -64,11 +64,5 @@ test('the figures and strengths kept for the switch are read only with it on, an
     withShare(true, () => assert.equal(node.tal!.pow, POW_FIGURES[id], id));
     assert.ok(POW_FIGURES[id] > off, `${id} is raised`);
     assert.equal(node.tal!.pow, off, `${id}: back as it was`);
-  }
-  for (const [kind, on] of Object.entries(POW_TUNES)) {
-    const off = HERO_KITS()[kind].slots[0].tune;
-    assert.ok(on > off, kind);
-    withShare(true, () => assert.equal(HERO_KITS()[kind].slots[0].tune, on, kind));
-    assert.equal(HERO_KITS()[kind].slots[0].tune, off, kind);
   }
 });

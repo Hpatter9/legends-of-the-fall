@@ -11,7 +11,7 @@
 
 import { NEM_CTX } from './nemesisTraits';
 import type { Battle, BattleEvent, Unit } from './battle';
-import { CHARGE_MAX, keyOf, kitOf, KITS, POW_SHARE, powered, began, tal, ultimateOf, ultTune, type Skill } from './abilities';
+import { CHARGE_MAX, keyOf, kitOf, KITS, powered, began, tal, ultimateOf, ultTune, type Skill } from './abilities';
 import { derivedOf, JOINT, PER_POINT, profileOf, STAM_BASE, MANA_BASE, type Ability, type StatInput, type StatProfile } from './stats';
 import { cooldownOf, heroDerived, REST, rosterMean, ultFillOf } from './statRest';
 import { skillShare, skillStatOf } from './statPower';
@@ -155,21 +155,7 @@ export interface KitState {
 
 let table: Record<string, HeroKit> | undefined;
 /** Every hero's kit (built on first use: the kits read `KITS`, which is built when `abilities.ts` loads). */
-export const HERO_KITS = (): Record<string, HeroKit> => (table ??= rebased(HERO_TABLE()));
-
-/** FIX-PAID 3: a first skill's own strength while `POW_SHARE` is on, for a hero whose skill was so light that its talents' added figure was
- *  nearly all of it: as a true share of so little, no figure on the talent could stand in for that (docs/notes/fix-paid-pow.md). */
-export const POW_TUNES: Readonly<Record<string, number>> = { corsairSurgeon: 0.35 };
-/** The table with those strengths behind the switch: each read as the switch stands. */
-function rebased(t: Record<string, HeroKit>): Record<string, HeroKit> {
-  for (const [kind, on] of Object.entries(POW_TUNES)) {
-    const slot = t[kind]?.slots[0];
-    if (!slot) continue;
-    const off = slot.tune;
-    Object.defineProperty(slot, 'tune', { enumerable: true, configurable: true, get: () => (POW_SHARE.on ? on : off) });
-  }
-  return t;
-}
+export const HERO_KITS = (): Record<string, HeroKit> => (table ??= HERO_TABLE());
 
 /** A placed hero's kit: only one of the 45 heroes the player places (not a summon, not a foe, not one that changed kit). */
 export function heroKitOf(u: Unit): HeroKit | undefined {

@@ -997,7 +997,6 @@ export function powWords(kind: string, raw: string, pow: number): string {
 /** FIX-PAID 3: a talent's own figure while `POW_SHARE` is on, for the heroes who lived on it being added: raised until the hero stands with
  *  its fellows again (docs/notes/fix-paid-pow.md has each before and after). Every other talent keeps its figure. */
 export const POW_FIGURES: Readonly<Record<string, number>> = {
-  'corsairSurgeon:2a': 0.6, 'corsairSurgeon:4a': 0.5, 'corsairSurgeon:7a': 0.5,
   'warlock:5a': 0.45, 'warlock:7b': 0.5,
   'sage:2b': 0.7, 'sage:5a': 0.5, 'sage:7b': 0.6,
 };
