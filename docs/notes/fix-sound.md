@@ -90,7 +90,7 @@ of decoded sound after every one of them, the page's heap levelling at 46 to 49 
 Two tracks are decoded afresh each run, as three at most are kept.
 
 **On a plane:** `probe.mjs offline`: with every sound in the worker's keeping and the server gone, all 220 sound files decoded, the page took its 132
-recordings, and all twelve tracks played from their own files. The whole offline tour (`tools/fix-first-hour/offline.mjs`): the list and the online half pass; the half with the server stopped was still running as this was written.
+recordings, and all twelve tracks played from their own files. The whole offline tour (`tools/fix-first-hour/offline.mjs`): passes, on 0.799.0 with the first batch in it: 3,320 files kept, 1,232 asked for with the server stopped, none failed.
 
 ## The quiet moments: a proposal, nothing built
 
