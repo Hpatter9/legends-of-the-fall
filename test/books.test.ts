@@ -76,8 +76,9 @@ test('a book put down goes back to the bag with its progress kept; changing book
 
 test('the library cuts study and takes more students', () => {
   const b = bookById('whirlingStep')!;
-  assert.deepEqual([0, 1, 3, 5].map((l) => studyLength(b, l)), [5, 5, 4, 3]);
-  assert.equal(studyLength(bookById('riverbankIaido')!, 5), 8);
+  // (FIX-PAID 2, the director's call: to the nearest whole fight, where it was rounded up: a Rare book's 7.2 fights are 7, not 8)
+  assert.deepEqual([0, 1, 2, 3, 5].map((l) => studyLength(b, l)), [5, 5, 4, 4, 3]);
+  assert.equal(studyLength(bookById('riverbankIaido')!, 5), 7);
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(studentCap), [1, 2, 2, 3, 3, 4]);
   const m = meta();
   m.castle.library = 0;

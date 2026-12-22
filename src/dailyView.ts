@@ -52,12 +52,7 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   const run = menuSection(menu.body, 'The run', undefined, 2).parentElement!;
   const rw = menuWell(run);
   const facts = el('ul', 'dayFacts');
-  for (const [k, v] of [
-    ['Land', AREA_NAMES[dailyArea(date)]],
-    ['Run', `${DAILY_WAVES} waves, a mid-boss at ${DAILY_MID}`],
-    ['Squad', theme ? "the day's five, and its hires" : 'the starting five'],
-    ['Lives', `${LIVES} for the party`],
-  ]) {
+  for (const [k, v] of dailyFacts(date)) {
     const li = el('li');
     li.append(el('span', '', k), el('b', '', v));
     facts.append(li);
@@ -88,6 +83,20 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
     primary: { label: played ? 'Practice' : 'Fight!', onClick: () => (running ? undefined : start()) },
   });
   if (running && foot.primary) twoTap(foot.primary, `Leave ${running}?`, start);
+}
+
+/** The run's facts on the Daily's card, a name and its words a row. FIX-PAID 2 (the director's call): the last row says the day's foes rise
+ *  with the player's heroes (`dailyScale` in `sim/modes.ts`: they answer three quarters of the five's lasting power), so a level or a rank is
+ *  not promised its whole worth here. The rule is as it was; only the words are new. */
+export const DAILY_FOES = 'rise with your heroes';
+export function dailyFacts(date: number): [string, string][] {
+  return [
+    ['Land', AREA_NAMES[dailyArea(date)]],
+    ['Run', `${DAILY_WAVES} waves, a mid-boss at ${DAILY_MID}`],
+    ['Squad', dailyTheme(date) ? "the day's five, and its hires" : 'the starting five'],
+    ['Lives', `${LIVES} for the party`],
+    ['Foes', DAILY_FOES],
+  ];
 }
 
 /** The chest's words on the Daily's card (LOOSE-ENDS: no gear in a chest since KEPT-RELICS 4; relic shards took its place). */

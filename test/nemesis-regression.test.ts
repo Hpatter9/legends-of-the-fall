@@ -8,7 +8,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { fight, playOut } from '../src/sim/battle';
+import { fight, playOut, MOVE_EVEN } from '../src/sim/battle';
 import { armyRun, finish, noteFight, startStage } from '../src/sim/run';
 import { autoDeploy, autoRound } from '../src/sim/autoplay';
 import { maybeSpells, savedAt } from '../tools/autoplay';
@@ -38,6 +38,9 @@ TRAIT_PERKS.on = false;
 // (ARMY-WEAKNESS: nor had the armies their weaknesses and resistances, `armyWeakness.ts`: off here, so every army fight plays as recorded.
 //  What the rule does is held by its own test, `army-weakness`.)
 ARMY_WEAKNESS.on = false;
+// (FIX-PAID 2: nor was every quickening of a hero's step counted whole, `MOVE_EVEN` in `battle.ts`: off here, so a hasted or fleet-footed
+//  hero steps on the tick as it did and every fight plays as recorded. The rule is held by its own test, `fix-paid-moves`.)
+MOVE_EVEN.on = false;
 
 const party = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
 

@@ -33,6 +33,7 @@ import {
   bonusOf,
   contentsOf,
   grantBought,
+  lookForMissed,
   meetStore,
   noteStarter,
   OWNED_KEY,
@@ -116,8 +117,10 @@ export async function startPurchases(m: Meta, changed: () => void): Promise<void
 /** The page's look at the starter pack: its 72 hours begin once the second army is cleared. True if they began now. */
 export function lookStarter(m: Meta): boolean {
   if (!shopOn()) return false;
+  const from = m.purchases?.starterFrom;
   const began = noteStarter(m, Date.now());
-  if (began) saveMeta(m);
+  // (FIX-LATE-GAME: saved too when a start written by a clock that was ahead is brought back to now)
+  if (began || m.purchases?.starterFrom !== from) saveMeta(m);
   return began;
 }
 /** The Shop's medallion wears the "new" pip while the starter pack is on offer. */
@@ -196,6 +199,8 @@ export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
   let prices: Map<string, string> | null = null;
   let trouble = '';
   let busy = false;
+  /** (FIX-PAID: the purchases begun since the Shop opened: a look at the store's record that a purchase overtook is thrown away) */
+  let buys = 0;
   let restored = '';
 
   const priceOf = (id: string): string => prices?.get(id) ?? (trouble ? '—' : '…');
@@ -270,11 +275,32 @@ export function openTreasury(m: Meta, changed: () => void): OrnateMenu | null {
       trouble = `The Shop could not reach the store just now (${(e as Error).message || 'no answer'}). Try again later.`;
     }
     if (document.getElementById('iapShop')) draw();
+    if (!trouble) await lookBack();
+  }
+
+  /** FIX-PAID: a purchase left half done is looked for here too, as the prices load, not only at the start and on Restore: a player who
+   *  was offline at the start need not start the app again. Never while a purchase is being made, nor from an answer one overtook. */
+  async function lookBack(): Promise<void> {
+    if (busy) return;
+    const began = buys;
+    try {
+      const seen = await lookForMissed(m, p!, Date.now, () => busy || buys !== began);
+      if (!seen) return;
+      keepOwned(seen.customer);
+      if (!seen.got.length) return;
+      saveMeta(m);
+      changed();
+      if (document.getElementById('iapShop')) draw();
+      showGranted(seen.got, 'A purchase from before has arrived');
+    } catch {
+      /* (no answer just now: Restore, or the next start, looks again) */
+    }
   }
 
   async function buy(pr: Product): Promise<void> {
     if (busy) return;
     busy = true;
+    buys++;
     draw();
     if (meetStore(m, Date.now())) saveMeta(m);
     const r = await p!.buy(pr.id);

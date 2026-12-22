@@ -12,7 +12,7 @@
 
 import { defOf, type Battle, type Unit } from './battle';
 import { burnFor, chillFor, cleanse, curseFor, freezeFor, poisonFor, shockFor, unfear } from './ailments';
-import { CHAIN_POWER, DECREE_FULL, HEX_MS, HEX_MULT, HASTE_MS, KING, kingStrike, LANCE_POWER, METEOR_POWER, SLOW_MS, type SpellId } from './spells';
+import { CHAIN_POWER, DECREE_FULL, HEX_MS, HEX_MULT, HASTE_MS, KING, kingStrike, LANCE_POWER, layShield, METEOR_POWER, SLOW_MS, type SpellId } from './spells';
 import { crownsDecree } from './keptFight';
 
 export type DecreeId = 'standFast' | 'redSky' | 'longWinter' | 'tempest' | 'rosePrice' | 'stopClock' | 'highNoon' | 'gildedToll';
@@ -83,7 +83,7 @@ export function castDecree(b: Battle): boolean {
   switch (dc.id) {
     case 'standFast':
       for (const x of heroes(b)) {
-        x.shield = { hp: Math.round(x.maxHp * STAND_FAST_SHARE), until: b.t + STAND_FAST_MS };
+        layShield(b, x, { hp: Math.round(x.maxHp * STAND_FAST_SHARE), until: b.t + STAND_FAST_MS });
         unfear(x);
         fx(x);
       }

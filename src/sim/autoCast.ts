@@ -20,7 +20,7 @@
 
 import { standable, tileAt } from './board';
 import { apart, defOf, unitAt, type Battle, type Unit } from './battle';
-import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, HEAL_SHARE, HEARTH_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
+import { canAfford, castSpell, cooldownLeft, fallenFoesIn, fallenIn, freeNext, HEAL_SHARE, HEARTH_SHARE, kingMight, MANA_MAX, RENEWAL_MS, RENEWAL_SHARE, SHOWER_SPOTS, SMITE_POWER, SPELLS, type SpellId } from './spells';
 import { CHARGE_MAX } from './abilities';
 import { hasAil, isFrozen } from './ailments';
 import { ELITE_FOES } from './eliteFoes';
@@ -415,10 +415,12 @@ export function chooseSpell(b: Battle, ids: readonly SpellId[]): AutoPick | unde
   const reserve = Number.isFinite(keep) && mana < MANA_MAX - 0.5 ? keep : 0;
   // (KING-SPELLS batch 1: a harm spell that has foes to hit but not yet the mana is saved for, so the cheap buffs do not starve it for ever)
   const harm = rest.filter((id) => !isBuff(id));
-  const saving = harm.some((id) => cooldownLeft(b, id) === 0 && mana - SPELLS[id].cost < reserve && pickFor(b, id, heroes, foes) !== undefined);
+  // (FIX-PAID 2: a Key Passive's free third cast takes no mana, so it is weighed as costing none; every other cast at its listed cost, as ever)
+  const costNow = (id: SpellId) => (freeNext(b, id) ? 0 : SPELLS[id].cost);
+  const saving = harm.some((id) => cooldownLeft(b, id) === 0 && mana - costNow(id) < reserve && pickFor(b, id, heroes, foes) !== undefined);
   for (const id of order) {
     if (!canAfford(b, id)) continue;
-    if (!HELP.has(id) && mana - SPELLS[id].cost < reserve) continue;
+    if (!HELP.has(id) && mana - costNow(id) < reserve) continue;
     if (saving && isBuff(id)) continue;
     const pick = pickFor(b, id, heroes, foes);
     if (pick) return pick;

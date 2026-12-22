@@ -190,6 +190,8 @@ The five who left the band on main came back once skill 3 was rebuilt. Their ski
 Level 5 compounds for them. So the new knob went to the four nearest the edge after part 1. **`LV5_TUNE`** (`src/sim/kits/lv5Tune.ts`,
 new) multiplies a hero's skills' strength at Level 5 only: Beastmaster 0.65, Shambler 0.85, Knight 0.9, Archer 1.17. Levels 1 to 4 and
 every other hero keep the rule alone, and the x1.3 step is unchanged. The tuner takes it as the `l5` knob (`tools/kits/knobs.ts`).
+(FIX-PAID, round two: a Level 5 skill is never weaker than at Level 4 now, so a tune under 1 only takes back the last step's gain, and the
+Beastmaster's is on her Level 5 dire wolf instead, `LV5_OWN`, knob `w5`: [fix-paid-heroes.md](fix-paid-heroes.md).)
 
 ### The late armies with the levels a player really has
 

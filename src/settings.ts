@@ -36,6 +36,7 @@ import { DECREE_ART, openDecreeCard } from './decreeCard';
 import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { ENTRANCE_SETTINGS, type EntranceSetting } from './bossEntranceRules';
 import { stopSaves } from './sim/saveGuard';
+import { answersSure } from './sureRules';
 
 const KEY = 'legends.settings';
 
@@ -976,7 +977,8 @@ function startOverRow(): HTMLElement {
       }, 4100);
       return;
     }
-    startOver();
+    // (FIX-FINGERS: a finger's bounce is no answer: it wiped the keep before the question could be read)
+    if (answersSure(armed, Date.now())) startOver();
   });
   r.append(b);
   return r;

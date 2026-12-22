@@ -28,7 +28,7 @@ import { tileAt } from '../src/sim/board';
 import { ALL_HEROES, HEROES } from '../src/sim/units';
 import { fightXp, xpFor } from '../src/sim/levels';
 import { BOOKS, STUDY, type BookDef } from '../src/sim/bookData';
-import { crossOk, grantBook, queueStudy, startStudy, studentCap, studyLength, whyNotRead } from '../src/sim/books';
+import { STUDY_CUT, crossOk, grantBook, queueStudy, startStudy, studentCap, studyLength, whyNotRead } from '../src/sim/books';
 import { chestRelics, relicShelf, reliquaryShards } from '../src/sim/keptCollection';
 import { openChest } from '../src/sim/armyStars';
 import { stockOf } from '../src/sim/stall';
@@ -415,7 +415,7 @@ test('the Stable, the switch off: the old rule, where most heroes gained nothing
   }
 });
 
-test('the Library: each level is its XP from a fight, its students, and study no longer than its card says', () => {
+test('the Library: each level is its XP from a fight, its students, and study as much shorter as its card says, to the nearest fight', () => {
   const b = startStage(MODES.army(newCastle()));
   const u = placed(b);
   u.dealt = 4000;
@@ -439,13 +439,29 @@ test('the Library: each level is its XP from a fight, its students, and study no
       if (startStudy(m, kind, mine.id)) reading++;
     }
     assert.equal(reading, said, `level ${level}: ${reading} heroes study at once, the card says ${said}`);
-    // (study: never longer than at the level below, never shorter than the card's "up to", and the top level's cut real for every book)
-    const cut = Number(/study up to (\d+)% shorter/.exec(text)![1]) / 100;
+    // (study, FIX-PAID 2: to the nearest whole fight, so each level's length is within half a fight of the share the card says, "about";
+    // never longer than at the level below)
+    const cut = Number(/study about (\d+)% shorter \(whole fights\)/.exec(text)![1]) / 100;
+    assert.ok(Math.abs(cut - STUDY_CUT * level) < 1e-9, `level ${level}: the card says ${cut * 100}%`);
     for (const book of BOOKS) {
       const took = studyLength(book, level);
       assert.ok(took <= studyLength(book, level - 1), `${book.id}: longer at level ${level}`);
-      assert.ok(took >= STUDY[book.rarity] * (1 - cut) - 1e-9, `${book.id}: ${took} fights is more than ${cut * 100}% shorter than ${STUDY[book.rarity]}`);
+      assert.ok(Math.abs(took - STUDY[book.rarity] * (1 - cut)) <= 0.5 + 1e-9, `${book.id}: ${took} fights at level ${level} is not the nearest to ${cut * 100}% off ${STUDY[book.rarity]}`);
     }
+  }
+  // (the fights a book takes at each Library level, 0 to 5, as the game stands: where rounding up gave Common 5, 5, 5, 4, 4, 3, Uncommon
+  // 8, 8, 7, 7, 6, 5, Rare 12, 12, 11, 10, 9, 8 and Legendary 20, 19, 17, 16, 14, 12. Level 1 now shortens every book but a Common one.)
+  const FIGHTS: Record<BookDef['rarity'], number[]> = {
+    common: [5, 5, 4, 4, 3, 3],
+    uncommon: [8, 7, 7, 6, 5, 5],
+    rare: [12, 11, 10, 9, 8, 7],
+    legendary: [20, 18, 17, 15, 14, 12],
+  };
+  for (const rarity of Object.keys(STUDY) as BookDef['rarity'][]) {
+    const book = BOOKS.find((b) => b.rarity === rarity)!;
+    const row = FIGHTS[rarity];
+    assert.ok(row, `${rarity}: a new kind of book needs its row here`);
+    assert.deepEqual(row.map((_, level) => studyLength(book, level)), row, `${rarity}: fights at each Library level`);
   }
   for (const book of BOOKS) assert.ok(studyLength(book, BUILDINGS.library.costs.length) < studyLength(book, 0), `${book.id}: the whole Library cuts nothing off it`);
 });

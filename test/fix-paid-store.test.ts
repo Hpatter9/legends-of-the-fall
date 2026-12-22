@@ -18,6 +18,7 @@ import {
   contentsOf,
   grantBought,
   grantPurchase,
+  lookForMissed,
   meetStore,
   ownedFrom,
   PRODUCTS,
@@ -227,6 +228,70 @@ test('the save\'s first meeting with the store is saved before a purchase can be
   assert.ok(start.indexOf('meetStore(m, Date.now())') < start.indexOf('await p.customer()'));
   // (and the page grants a purchase by the store's own record)
   assert.match(buy, /grantBought\(m, r\.txn, r\.customer\.txns, Date\.now\(\)\)/);
+});
+
+test('a purchase left half done arrives as the Shop loads its prices, once; a look a new purchase overtook grants nothing, and that purchase is still granted once', async () => {
+  for (const twoIds of [false, true]) {
+    for (const p of PRODUCTS) {
+      // (paid, the app closed before the grant; the next start was offline, so nothing looked. Then the Shop is opened)
+      const shop = store({ twoIds });
+      const m = fresh();
+      assert.equal(meetStore(m, shop.now()), true);
+      shop.tick(30_000);
+      shop.buy(p.id);
+      shop.tick(3_600_000);
+      const was = purse(m);
+      const others = rest(m);
+      const asked = { n: 0 };
+      const asStore = { customer: async () => (asked.n++, shop.customer()) };
+      const seen = await lookForMissed(m, asStore, shop.now);
+      assert.equal(asked.n, 1, 'one call to the store');
+      assert.equal(seen?.got.length, 1, `${p.id}: it arrives as the Shop loads`);
+      assert.deepEqual(diff(was, purse(m)), promised(p), `${p.id}: what its card lists`);
+      assert.equal(rest(m), others, 'nothing else of the save moved');
+      // (the Shop opened again, Restore, the next start: nothing more)
+      const after = purse(m);
+      assert.equal((await lookForMissed(m, asStore, shop.now))?.got.length, 0);
+      assert.equal(recoverMissed(m, shop.customer().txns, shop.now()).length, 0);
+      assert.deepEqual(purse(m), after, `${p.id}: once`);
+    }
+    // (a look still out when a purchase begins: its answer may hold the new purchase under the record's id, which the purchase's own
+    //  grant could not then tell from a second purchase. So the look's answer is dropped, and the purchase granted once, by its own grant)
+    const shop = store({ twoIds });
+    const m = fresh();
+    meetStore(m, shop.now());
+    shop.tick(30_000);
+    let buys = 0;
+    let answer: (() => void) | undefined;
+    const slow = { customer: () => new Promise<Customer>((done) => (answer = () => done(shop.customer()))) };
+    const began = buys;
+    const look = lookForMissed(m, slow, shop.now, () => buys !== began);
+    buys++;
+    const bought = shop.buy('stones_pouch');
+    const was = purse(m);
+    const got = grantBought(m, bought.txn, bought.customer.txns, shop.now());
+    answer!();
+    assert.equal(await look, null, 'the overtaken look grants nothing');
+    assert.equal(got.length, 1);
+    assert.deepEqual(diff(was, purse(m)), promised(PRODUCTS.find((x) => x.id === 'stones_pouch')!), `two ids ${twoIds}: granted once`);
+    assert.equal(recoverMissed(m, shop.customer().txns, shop.now()).length, 0, 'and nothing owed at the next start');
+  }
+  // (a store that does not answer: nothing changes, and the page's catch leaves the Shop as it was)
+  const m = fresh();
+  meetStore(m, T0);
+  const was = JSON.stringify(m);
+  await assert.rejects(lookForMissed(m, { customer: () => Promise.reject(new Error('no answer')) }, () => T0));
+  assert.equal(JSON.stringify(m), was);
+  // (the page: the look is made as the prices load, after them, never while a purchase is being made, and a purchase counts itself before the store is asked)
+  const page = readFileSync('src/iapView.ts', 'utf8');
+  const load = page.slice(page.indexOf('async function load('), page.indexOf('async function lookBack('));
+  assert.ok(load.indexOf('p!.products(PRODUCT_IDS)') > 0 && load.indexOf('p!.products(PRODUCT_IDS)') < load.indexOf('await lookBack()'), 'after the prices');
+  const back = page.slice(page.indexOf('async function lookBack('), page.indexOf('async function buy('));
+  assert.match(back, /if \(busy\) return;/);
+  assert.match(back, /lookForMissed\(m, p!, Date\.now, \(\) => busy \|\| buys !== began\)/);
+  assert.match(back, /saveMeta\(m\);/);
+  const buy = page.slice(page.indexOf('async function buy('));
+  assert.ok(buy.indexOf('buys++') > 0 && buy.indexOf('buys++') < buy.indexOf('await p!.buy('), 'a purchase counts itself before the store is asked');
 });
 
 test('an older save\'s purchases are never paid again to a new save, but its looks come back', () => {
