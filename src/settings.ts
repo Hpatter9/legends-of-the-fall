@@ -52,6 +52,8 @@ export interface Settings {
   councilSort?: string;
   /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
   keepDay?: boolean;
+  /** SHADOW-SCENES: the scripted scenes as a live shadow play (a trial, off; the Developer page; docs/notes/shadow-scenes.md). */
+  shadowScenes?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
   music: number;
   /** Effects volume, 0 to 100, on the same curve. */
@@ -129,6 +131,7 @@ export function parseSettings(raw: string | null): Settings {
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
     ...(saved.keepDay === true ? { keepDay: true } : {}),
+    ...(saved.shadowScenes === true ? { shadowScenes: true } : {}),
     ...(typeof saved.councilSort === 'string' && /^[a-z]{1,16}$/.test(saved.councilSort) ? { councilSort: saved.councilSort } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
@@ -604,7 +607,7 @@ function devRows(): HTMLElement[] {
   one.className = 'pair';
   one.append(b);
   r.append(one);
-  return [...rows, r];
+  return [...rows, r, toggleRow('Shadow play scenes', 'A trial: the story scenes played as paper figures before stained glass', 'shadowScenes', settings().shadowScenes === true)];
 }
 
 function row(title: string, hint: string): [HTMLElement, HTMLElement] {
@@ -804,7 +807,7 @@ function entranceRow(value: EntranceSetting): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'shadowScenes', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
