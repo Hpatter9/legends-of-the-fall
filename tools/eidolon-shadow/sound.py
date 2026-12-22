@@ -29,11 +29,11 @@ FILMS = {
         (0.0, 'windGust-2', 0.35, 0.8), (0.9, 'frostCrack-1', 0.2, 1.3), (1.7, 'holyChime-1', 0.2, 0.7), (2.5, 'coin-1', 0.25, 1.4), (3.8, 'rustle-1', 0.35), (4.8, 'coin-1', 0.4), (4.85, 'windGust-1', 0.7), (5.2, 'fireWhoosh-1', 0.45, 1.4), (5.8, 'frostCrack-2', 0.45), (6.3, 'frostCrack-1', 0.35, 0.8), (6.6, 'shadowHum-1', 0.6, 0.6),
         (7.9, 'frostShatter-1', 1.0), (7.92, 'slam-1', 0.7, 0.8), (8.3, 'frostCrack-2', 0.8), (8.6, 'earthRumble-1', 1.0, 0.7), (9.1, 'gateBreak-1', 0.4), (9.4, 'cineWhoosh-1', 0.6, 0.6), (10.2, 'bossImpact-1', 0.55, 0.6), (11.3, 'windGust-2', 0.4, 0.6), (12.8, 'holyChime-1', 0.45, 0.8), (13.6, 'windGust-2', 0.25, 0.5), (14.6, 'frostCrack-1', 0.15, 1.2)]),
 }
-TONES = {}
+TONES, HUSH = {}, {}      # (HUSH: a film's silences, from and until: everything still ringing is stopped)
 # (an Eidolon with a file of its own adds its films there: `sound_storm.py`)
 for f in sorted(os.listdir(os.path.dirname(os.path.abspath(__file__)))):
     if re.match(r'sound_\w+\.py$', f):
-        more = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)); FILMS.update(more['FILMS']); TONES.update(more.get('TONES', {}))
+        more = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)); FILMS.update(more['FILMS']); TONES.update(more.get('TONES', {})); HUSH.update(more.get('HUSH', {}))
 COLD = 'highpass=f=240,treble=g=2,aecho=0.8:0.75:390|870|1420:0.38|0.26|0.15,'
 
 
@@ -54,7 +54,7 @@ def mix(name, out, gain, video=None):
         at, f, vol, pitch = (*c, 1.0)[:4]
         cmd += ['-i', cue(f)]
         fl.append(f'[{n}:a]aresample=48000,asetrate={round(48000 * pitch)},aresample=48000,aformat=channel_layouts=stereo,volume={vol},adelay={round(at * 1000)}:all=1[a{n}]'); lb.append(f'[a{n}]'); n += 1
-    fl.append(f"{''.join(lb)}amix=inputs={len(lb)}:normalize=0,apad=whole_dur={end},atrim=0:{end},volume={gain:.4f},afade=t=out:st={end - 0.9}:d=0.9,alimiter=limit=0.7:level=false{'' if video else ',ebur128'}[a]")
+    fl.append(f"{''.join(lb)}amix=inputs={len(lb)}:normalize=0,apad=whole_dur={end},atrim=0:{end},{''.join(f"volume=enable='between(t,{a},{b})':volume=0.012," for a, b in HUSH.get(name, []))}volume={gain:.4f},afade=t=out:st={end - 0.9}:d=0.9,alimiter=limit=0.7:level=false{'' if video else ',ebur128'}[a]")
     cmd += ['-filter_complex', ';'.join(fl)] + (['-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-movflags', '+faststart', '-t', str(end), out] if video else ['-map', '[a]', '-f', 'null', '-'])
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:

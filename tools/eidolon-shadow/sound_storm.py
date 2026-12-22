@@ -10,6 +10,8 @@ TONES = {
     'voltara-trial': 'highpass=f=110,tremolo=f=11:d=0.22,',
     'voltara-binding': 'highpass=f=120,',
 }
+# (nothing at all before the great strike; and the storm stopped as the door shuts, till the clock is heard)
+HUSH = {'voltara-trial': [(11.68, 12.34)]}
 FILMS = {
     'voltara-prologue': (16.5, [('battle.opus', 0.0, 0.0, 6.9, 0.55, 1.0, 0.25), ('spire.opus', 2.0, 7.0, 4.7, 0.45, 0.8, 0.5), ('boss.opus', 0.0, 11.6, 4.9, 0.85, 0.35, 1.0)], [
         (0.0, 'windGust-1', 0.8), (0.3, 'gateHit-3', 0.12, 2.0), (0.8, 'gateHit-3', 0.10, 2.2), (1.5, 'gateHit-3', 0.10, 2.0), (0.1, HUM, 0.4, 1.6), (2.4, HUM, 0.45, 1.7), (4.6, HUM, 0.6, 1.9), (1.8, 'windGust-2', 0.5),
