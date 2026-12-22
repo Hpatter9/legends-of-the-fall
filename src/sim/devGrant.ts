@@ -7,7 +7,7 @@ import { stonesOf } from './meta';
 import { giveShards } from './unlock';
 import { ALL_HEROES } from './units';
 import { chains } from './eidolonChainData';
-import { bindChain, chainDone, chainState, trialOf } from './eidolonChains';
+import { bindChain, chainDone, chainState, lastStepOf } from './eidolonChains';
 import { blankQuests } from './quests';
 import { bindEidolon, boundOf, chooseEidolon, chosenOf } from './warHorn';
 import { eidolonIds } from './eidolons';
@@ -53,7 +53,7 @@ export function unlockAllEidolons(m: Meta): string {
     const st = ((q.chains ??= {})[c.id] ??= { part: 0, progress: 0 });
     st.part = c.parts.length;
     st.progress = 0;
-    if (trialOf(c)) st.trialWon = true;
+    if (lastStepOf(c)) st.trialWon = true;
     const pieces = (q.pieces ??= []);
     for (const p of c.parts) if (!pieces.includes(p.piece.id)) pieces.push(p.piece.id);
     if (!bindChain(m, c.id)) {

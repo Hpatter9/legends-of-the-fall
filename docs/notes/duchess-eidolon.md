@@ -84,3 +84,34 @@ alone slower too (24 ms a frame, not 18): the machine, not the call. Not yet mea
 `tools/duchess-eidolon/stand_in.py` makes her figure, card and place from the Crown Terrace's old goat. The small goat is today's walking strip; the bleat is the great horn's
 sound; the mist and lights are drawn once in code. When the strips land: pack them (`tools/eidolon-epic/pack_strips.py`, frames of 384 to 288 px) and turn on `DUCHESS_STRIPS`.
 Effects of her own in Blender (mist, the lights, the bleat's ring) are still to be made: Blender is not in this container.
+
+## Stage 3: "What the Goat Carries" and the Old Road
+
+The seventh chain, in the chains' own machinery, behind the same switch. Its words are `docs/design/duchess-script.md`, laid in as written there
+(`src/sim/duchessChain.ts`); she never speaks.
+
+- **It opens** once the six are bound, whichever way they came (`sixDone`). Until then the log says nothing of it, and the seventh place on the Eidolons page
+  has only its own line, a new one at 1, 2, 4 and 6 bound (`placeWords`). Nobody gives it: the Rookery's plaque reads "A light in the stable".
+- **Each binding ends on a bow** (`duchessMoment.ts`): the Eidolon's painting, the small goat, one line. After the sixth, the light in the stable.
+- **Five deeds**, all counted in ordinary army runs, so none needs a hero, an army or a mode a save may lack:
+
+  | Part | Deed | How it is counted |
+  | --- | --- | --- |
+  | The Ring | 5 army waves won with a hero on the field who has fallen in that run | `Cond.risen`; who fell is in the run's record of its waves (`WaveFacts.fe`) |
+  | The Shoe | an army cleared with 3 lives or fewer left | `livesMost` |
+  | The Letter | an army cleared with one hero in every wave, and standing at the end | `together` |
+  | The Sword | 3 army waves won with one hero left standing | `lastOne`; a hero sent alone counts, so it never waits on luck |
+  | The Crown | army waves won with 15 different heroes | `ChainPart.roll`; never more than the save owns (`partNeed`) |
+
+- **The Old Road** (`climb.ts`, the battle `oldRoad`): her trial is no fight against her. She walks from the heroes' rows to the far edge, round whoever is in
+  her way, and waits when every way is barred. Under 35% health she stops once a wave for 4 s and gets a quarter back. The wave is won when she is at the top (or
+  every foe is felled) and lost if she falls. Her health is 1.5 times the heroes' mean, so it is as hard at any level. The foes are the dead, drawn grey
+  (`Unit.ashen`); the last wave has the Unmourned. No new random numbers, and every other fight is untouched (`climb` and `ashen` are rules of this battle alone).
+- **Measured** (`node tools/duchess-eidolon/road.mjs 60 --lives`): 22 of 60 won by a bot, 37%, beside about 30% for the other trials; every win was at the top.
+- **The end**: the top, then the ceremony that was not needed, then the page with her in the seventh place. She is chosen for the horn.
+- **The cards** are the chains' standard ornate cards (`duchessCards.ts`). The Crown's telling is long, so it takes two, and its deed is never under a scroll.
+  Films drop in by file name (`duchess-prologue`, `-part`, `-trial`, `-binding`).
+- `node tools/duchess-eidolon/story.mjs 393x852` walks the whole of it in the built page and photographs each step; it fails on a page error, a missing
+  file, words off the page or a step that does not lead to the next. `test/duchess-chain.test.ts` holds the rules.
+
+Stand-ins until the art lands: the five things wear gear icons, and the dead are ordinary foes tinted grey.

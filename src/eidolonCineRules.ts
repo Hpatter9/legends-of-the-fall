@@ -9,8 +9,9 @@
 import { filmOf, filmOfBattle, type Film } from './eidolonFilmRules';
 import { chainById, type ChainDef } from './sim/eidolonChainData';
 import { chainOfBattle } from './sim/eidolonChains';
-import { trialOfBattle } from './sim/eidolonTrials';
+import { stepOfBattle } from './sim/eidolonTrials';
 import { eidolonById } from './sim/eidolons';
+import { comeInCard, eveningCard, stableCard } from './duchessCards';
 import { questBattleById, questBossOf } from './sim/questBattles';
 import { UNITS } from './sim/units';
 
@@ -24,6 +25,8 @@ export interface ChainCard {
   title: string;
   sub?: string;
   lines: string[];
+  /** DUCHESS-EIDOLON: what is asked, under the lines. */
+  deed?: string;
   /** An Eidolon whose card art (`eidolons/<id>-card.webp`) heads the card. */
   art?: string;
   /** The primary button's word. */
@@ -38,6 +41,7 @@ const words = (n: number): string => ['no', 'one', 'two', 'three', 'four', 'five
 
 /** The prologue's card: who gives the chain, the Eidolon it binds, and the pieces to find. */
 export function prologueCard(c: ChainDef): ChainCard {
+  if (c.noGiver) return stableCard(c);
   const e = eidolonById(c.eidolon);
   const name = e?.name ?? c.eidolon;
   const pieces = c.parts.map((p) => p.piece.name);
@@ -60,8 +64,8 @@ export function prologueCard(c: ChainDef): ChainCard {
 
 /** The foe a chain battle ends on, by name: an Eidolon in its trial, else its boss's own name, else the boss fighter's. */
 export function chainFoe(battle: string): string | undefined {
-  const t = trialOfBattle(battle);
-  if (t) return eidolonById(chainById(t.chain)?.eidolon ?? '')?.name ?? t.boss.name;
+  const t = stepOfBattle(battle);
+  if (t) return eidolonById(chainById(t.chain)?.eidolon ?? '')?.name ?? t.boss?.name;
   const qb = questBattleById(battle);
   if (!qb) return undefined;
   if (qb.boss) return `${qb.boss.name}, ${qb.boss.title}`;
@@ -70,14 +74,15 @@ export function chainFoe(battle: string): string | undefined {
 }
 
 /** Whether a quest battle is one of an Eidolon chain's (a part or its trial): its films are the chain's. */
-export const isChainBattle = (battle: string): boolean => !!(chainOfBattle(battle) || trialOfBattle(battle));
+export const isChainBattle = (battle: string): boolean => !!(chainOfBattle(battle) || stepOfBattle(battle));
 
 /** A chain battle's card before its deploy (a part or its trial): the chain, the battle and its foe. Undefined for any other battle. */
 export function battleCard(battle: string): ChainCard | undefined {
   if (!isChainBattle(battle)) return undefined;
   const qb = questBattleById(battle);
-  const t = trialOfBattle(battle);
+  const t = stepOfBattle(battle);
   const chain = t ? chainById(t.chain) : chainOfBattle(battle);
+  if (chain?.noGiver) return eveningCard(chain);
   const foe = chainFoe(battle);
   return {
     id: 'chainBattle',
@@ -94,6 +99,7 @@ export function battleCard(battle: string): ChainCard | undefined {
 
 /** The binding's card: the Eidolon is bound, its card art, and the line it speaks as it is bound. */
 export function bindingCard(c: ChainDef): ChainCard {
+  if (c.noGiver) return comeInCard(c);
   const e = eidolonById(c.eidolon);
   const name = e?.name ?? c.eidolon;
   const spoken = c.binding?.find((b) => b.who === 'eidolon' && b.text)?.text;

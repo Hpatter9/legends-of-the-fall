@@ -387,6 +387,7 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecLayer.epic:not(.still):is([data-stage='sprite'], [data-stage='build']) .ecDim { opacity: calc(var(--dim) * 0.5); }
 .ecLayer.epic:not(.still)[data-stage='strike'] .ecDim { opacity: calc(var(--dim) * 0.25); }
 .ecWhite { inset: 0; background: radial-gradient(ellipse at 50% 42%, #fffef6, #fff6d8 60%, #ffeeb8); opacity: 0; }
+.ecSay .ecTold { font-style: italic; font-weight: 500; }
 .ecShade { inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(8, 10, 30, 0.75), rgba(4, 4, 16, 0.95)); opacity: 0; }
 .ecNight { inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(30, 6, 60, 0.85), rgba(6, 0, 16, 0.97)); opacity: 0; }
 /* (EIDOLON-EPIC 3: Vaelkhar's dark over the whole screen, its holes round his targets; drawn small, shown smoothly) */

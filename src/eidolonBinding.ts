@@ -11,6 +11,8 @@
 
 import sanctumUrl from './art/hall/sanctum.png';
 import { figureUrl } from './eidolonCall';
+import { bindingCard } from './eidolonCineRules';
+import { showChainCard } from './eidolonCineCards';
 import { pieceSigil } from './eidolonChainView';
 import { eidolonById } from './sim/eidolons';
 import type { ChainDef } from './sim/eidolonChainData';
@@ -31,6 +33,8 @@ const ELEMENT_SOUND: Partial<Record<string, Partial<Record<keyof typeof BEAT_SOU
 
 /** Play a chain's binding. Resolves when the player taps Continue on its last beat. */
 export function playBinding(chain: ChainDef, replay = false): Promise<void> {
+  // (DUCHESS-EIDOLON: nobody is bound: her card tells it)
+  if (chain.noGiver) return showChainCard(bindingCard(chain));
   const e = eidolonById(chain.eidolon);
   const beats = chain.binding ?? [];
   if (!e || !beats.length) return Promise.resolve();

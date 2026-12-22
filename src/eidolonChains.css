@@ -228,3 +228,21 @@
   border: 2px solid #c9a45a; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
 .eccLines p { margin: 0 0 6px; }
 .eccLines p:last-child { margin-bottom: 0; }
+
+/* ---- DUCHESS-EIDOLON: the six bows, the light in the stable, the lines on the Old Road, and a card's deed (`duchessMoment.ts`, `duchessCards.ts`) */
+.dbMoment { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #1c1a17, #060605 75%); animation: dbIn 1.2s ease-out both; cursor: pointer; }
+.dbMoment.out { animation: dbOut 0.45s ease-in both; }
+.dbFig { position: absolute; left: 50%; top: 10%; width: min(92vw, 52vh); height: min(92vw, 52vh); object-fit: contain; transform: translateX(-50%); transform-origin: 50% 90%; filter: brightness(0.62) saturate(0.8); animation: dbBow 4s ease-in-out 1.6s both; }
+.dbGoat { position: absolute; left: 50%; top: calc(10% + min(92vw, 52vh) - 40px); width: 72px; height: 72px; margin-left: -36px; background-size: 432px 72px; background-position: -72px 0; image-rendering: pixelated; animation: dbCome 2.2s ease-out both; }
+.dbLight { position: absolute; left: 50%; top: 34%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #e6fff2; box-shadow: 0 0 18px 8px rgb(205 238 221 / 0.55), 0 0 70px 30px rgb(150 200 175 / 0.2); }
+.dbWords { position: absolute; left: 28px; right: 28px; bottom: 13%; margin: 0; text-align: center; font: 400 18px/1.45 var(--display); color: #e9e3d4; text-shadow: 0 2px 6px #000; animation: dbIn 1.4s ease-out 2.2s both; }
+.dbRoad { position: fixed; left: 12px; right: 12px; bottom: 49%; z-index: 20; margin: 0; padding: 7px 22px; background: linear-gradient(90deg, transparent, rgba(6, 9, 8, 0.82) 16% 84%, transparent); pointer-events: none; text-align: center; font: italic 500 16px/1.35 var(--body); color: #eaf5ee; text-shadow: 0 0 6px #000, 0 2px 4px #000; animation: dbLine 3.5s ease both; }
+.eccDeed { margin: 10px 0 2px; font: 600 14px/1.4 var(--body); color: #ffe3a0; text-align: center; }
+@keyframes dbIn { from { opacity: 0; } }
+@keyframes dbOut { to { opacity: 0; } }
+@keyframes dbLine { 0%, 100% { opacity: 0; } 12%, 82% { opacity: 1; } }
+@keyframes dbCome { from { transform: translateX(42vw); } }
+@keyframes dbBow { to { transform: translate(-50%, 3%) scaleY(0.9); } }
+@media (prefers-reduced-motion: reduce) { .dbFig, .dbGoat { animation: none; } }
+/* (the longest binding card, Duchess's, whole on a short phone) */
+@media (max-height: 800px) { #chainBinding .eccArt { width: 150px; height: 150px; } }

@@ -139,6 +139,9 @@ function markTexturesOf(m: PerkMark): Texture[] | undefined {
   return markTextures.get(m) ?? undefined;
 }
 
+/** The dead on the Old Road (DUCHESS-EIDOLON): one cold grey over them all. */
+const ASHEN = 0x93a39c;
+
 export class UnitSprite {
   readonly root = new Container();
   private body = new Sprite();
@@ -652,7 +655,7 @@ export class UnitSprite {
     if (u.hurtAt !== undefined && t - u.hurtAt < 90 && u.alive) this.flash = 1;
     // (its ailments: their parts and chips, and the tint of the latest that has one (burning orange, frozen ice blue...); a flash wins over it)
     this.ail.update(u, this.tall, t, this.reduced?.matches ?? false, saverOn(), this.sizeNow, eyesOf(this.sheet), this.body.y);
-    this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? 0xffffff;
+    this.body.tint = this.flash > 0 ? 0xffb0b0 : ailmentTint(this.ail.shown) ?? (u.ashen ? ASHEN : 0xffffff);
     // (a foe turned to stone is grey)
     if (u.alive && u.kx?.stone !== undefined && t < u.kx.stone) this.body.tint = 0x9a9a92;
     // (TRAIT-PERKS: what a perk raised shows what it is: a thrall's blood red, an image's or a twin's spirit light, a risen skeleton's
@@ -850,7 +853,7 @@ export class UnitSprite {
     }
     // (a flinch flashes, as a blow does)
     if (row === 'hurt' && st.p < 0.4) this.body.tint = 0xffb0b0;
-    else if (this.unit.alive) this.body.tint = ailmentTint(this.ail.shown) ?? 0xffffff;
+    else if (this.unit.alive) this.body.tint = ailmentTint(this.ail.shown) ?? (this.unit.ashen ? ASHEN : 0xffffff);
     else this.body.tint = 0xffffff;
     this.root.position.set(st.x, st.y);
     this.root.zIndex = st.z;

@@ -766,7 +766,9 @@ export class EidolonCall {
     const [fx, fy] = EYES[e.id] ?? [0.5, 0.4];
     face.style.objectPosition = `${fx * 100}% ${fy * 100}%`;
     const said = el('p');
-    said.append(el('b', '', e.name), document.createTextNode(`“${lineOf(e, first, calls)}”`));
+    // (DUCHESS-EIDOLON: she only bleats: what is heard as she comes is told, in plain italics)
+    if (e.told) said.append(el('i', 'ecTold', lineOf(e, first, calls)));
+    else said.append(el('b', '', e.name), document.createTextNode(`“${lineOf(e, first, calls)}”`));
     say.append(face, said);
     const hornBlast = el('div', 'ecHorn');
     hornBlast.append(el('i', 'ecCone'), img(URL_OF('horn-blast'), 'ecHornArt'), el('i', 'ecRing'));

@@ -120,7 +120,7 @@ export const REACTIONS: Readonly<Record<EidolonElement, readonly string[]>> = {
   lightning: ['The air is still burning.', 'She struck once, and the whole field was quiet.', 'I cannot hear. I can only see the light.'],
   earth: ['The ground itself fought for us.', 'The hills stood up for us.', 'My skin has turned to stone. Let them try it now.'],
   dark: ['Stand still. Let him pass over us.', 'Was that a king, or the end of the world?', 'Keep him on our side, whatever it costs.'],
-  spirit: ['I had forgotten what it was to stand without the weight.', 'My father told me who she was. I did not believe him.', 'She has gone back over the hill. She always comes home.'],
+  spirit: ['I put my hand on her, and it stopped hurting.', 'Whatever that was, it was mine. She took it.', 'She was here before I fell. I heard the bell.', 'Look at her. She is only standing there now.'],
 };
 export const reactionOf = (el: EidolonElement, calls: number): string => REACTIONS[el][calls % REACTIONS[el].length];
 

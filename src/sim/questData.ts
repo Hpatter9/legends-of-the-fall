@@ -197,6 +197,14 @@ export interface Cond {
   exactly?: number;
   /** LONG-ROAD 3: at least this many heroes fielded of a class the army ahead is weak to (ARMY-WEAKNESS). */
   weak?: number;
+  /** DUCHESS-EIDOLON, the deeds of her chain: a hero fought who had already fallen in the run (in a wave before, or earlier in this fight and up again). */
+  risen?: boolean;
+  /** The run has at most this many lives left as the fight settles. */
+  livesMost?: number;
+  /** One hero fought every wave of the run and stands at the end of this fight (asked of a clear). */
+  together?: boolean;
+  /** Exactly one hero of the party stands at the end of the won fight. */
+  lastOne?: boolean;
 }
 
 /** The heroes' tallies a goal can add up across fights (`fightStats.ts`). */

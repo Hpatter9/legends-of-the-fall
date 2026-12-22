@@ -86,7 +86,7 @@ import { drawQuestLog, type LogTab } from './questLog';
 import { openQuestBoard } from './questBoard';
 import { restockBoard } from './sim/questBoard';
 import type { Destination } from './sim/questGoto';
-import { beginChain, bindChain, offeredChain, readyToBind, summonerWaiting } from './sim/eidolonChains';
+import { beginChain, bindChain, chainState, currentPart, offeredChain, partText, readyToBind, summonerWaiting } from './sim/eidolonChains';
 import { hornHeld } from './sim/warHorn';
 import { revealCard } from './sim/sceneReveal';
 import { showEndCard } from './revealCard';
@@ -95,6 +95,11 @@ import { openPactGallery } from './eidolonChainView';
 import { playBinding } from './eidolonBinding';
 import { bindingCard, CHAIN_FILMS, prologueCard } from './eidolonCineRules';
 import { showChainCard } from './eidolonCineCards';
+import { foundCards, topCard } from './duchessCards';
+import { showBow } from './duchessMoment';
+import { filmOf } from './eidolonFilmRules';
+import { playFilm } from './eidolonFilm';
+import { SEVENTH } from './sim/seventh';
 import type { Scene } from './sim/sceneKit';
 import { closeGiverCard, openGiverCard } from './questCard';
 import { showWhenPainted } from './paintReady';
@@ -717,8 +722,24 @@ export class Home {
 
   /** EIDOLON-CINE-OFF: a chain's prologue: its card (the giver, the Eidolon, the pieces), or its film while the chains' films are on. */
   private async chainStory(c: ChainDef): Promise<void> {
+    if (c.noGiver) {
+      // (DUCHESS-EIDOLON: the light in the stable, then the thing in the hay; read again later, the part going's own card)
+      const cur = currentPart(this.meta);
+      const going = cur?.chain === c ? cur.index : undefined;
+      if (going === undefined) await showChainCard(prologueCard(c));
+      return this.chainFound(c, going ?? (chainState(this.meta, c.id) ? c.parts.length : 0));
+    }
     if (!CHAIN_FILMS.on) return showChainCard(prologueCard(c));
     if (c.prologue) await this.hooks.onStory?.(c.prologue);
+  }
+
+  /** DUCHESS-EIDOLON: a part's own card: what was found in the hay, and whose it was (the last one's film after it, once there is one). */
+  async chainFound(c: ChainDef, index: number): Promise<void> {
+    const part = c.parts[index];
+    if (!part) return;
+    for (const card of foundCards(c, index, partText(this.meta, part))) await showChainCard(card);
+    const film = index === c.parts.length - 1 ? filmOf(c.id, 'part') : undefined;
+    if (film && !matchMedia('(prefers-reduced-motion: reduce)').matches) await playFilm(film);
   }
 
   /** The binding of a chain whose pieces are all in: the ceremony plays, the Eidolon is bound and chosen, its card, then the Pact Gallery. */
@@ -726,6 +747,7 @@ export class Home {
     const m = this.meta;
     this.hall.stop();
     // (EIDOLON-CINE-OFF: the ceremony's film is off: its card says the Eidolon is bound, with its card art)
+    if (ready.noGiver) await showChainCard(topCard());
     if (CHAIN_FILMS.on) await playBinding(ready);
     else await showChainCard(bindingCard(ready));
     // (HORN-GIFT: the first binding hands over the War Horn, full; its end card says what it does and where it is)
@@ -736,6 +758,8 @@ export class Home {
     //  off the binding's card has said so already, and only the horn's gift has a card of its own)
     const gift = !hadHorn && hornHeld(m) ? revealCard({ kind: 'horn' }, m) : CHAIN_FILMS.on ? revealCard({ kind: 'eidolon', id: ready.eidolon }, m) : null;
     if (gift) await showEndCard(gift);
+    // (DUCHESS-EIDOLON: and the goat walks in, and is looked at)
+    if (SEVENTH.on) await showBow(ready.eidolon);
     this.openGallery();
   }
 

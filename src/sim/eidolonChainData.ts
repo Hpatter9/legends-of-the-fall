@@ -36,6 +36,12 @@ export interface ChainPart {
   piece: PieceDef;
   /** Paid the moment the part is done (the design: a bronze chest a part). */
   reward: Reward;
+  /** DUCHESS-EIDOLON, a part given by no one: the thing found as it opens, whose it was, and what is told as it closes. */
+  found?: readonly string[];
+  whose?: readonly string[];
+  handIn?: readonly string[];
+  /** Its count is of different heroes, not of waves: each who fights a wave its goal counts, once (`ChainState.roll`). */
+  roll?: true;
 }
 
 /** What opens a chain (beside the chain before it bound): a quest need. */
@@ -76,6 +82,8 @@ export interface ChainDef {
   binding?: readonly BindingBeat[];
   /** The Sanctum plaque's words while the chain waits to be heard (missing: the Summoner looks up from the altar). */
   call?: { title: string; line: string };
+  /** DUCHESS-EIDOLON: no one gives it, and nobody is bound at its end: its cards tell what happened and ask nothing. */
+  noGiver?: true;
 }
 
 const party = (i: number, x: number, more: Partial<CastMember> = {}): CastMember => ({ role: `party:${i}`, x, facing: 'right', ...more });
@@ -905,7 +913,9 @@ export const chainById = (id: string): ChainDef | undefined => chains().find((c)
 /** The chain that binds an Eidolon. */
 export const chainOfEidolon = (eidolon: string): ChainDef | undefined => chains().find((c) => c.eidolon === eidolon);
 /** Every piece of every chain written, by id. */
-export const PIECES: ReadonlyMap<string, PieceDef> = new Map(SEVEN.flatMap((c) => c.parts.map((p) => [p.piece.id, p.piece] as const)));
+export const PIECES: ReadonlyMap<string, PieceDef> = new Map(CHAINS.flatMap((c) => c.parts.map((p) => [p.piece.id, p.piece] as const)));
+/** Every piece a save may hold: Duchess's five too, whether or not her switch is on (a save never loses one). */
+const HELD: ReadonlySet<string> = new Set(SEVEN.flatMap((c) => c.parts.map((p) => p.piece.id)));
 
 /* ------------------------------------------------------------------ the save */
 
@@ -920,6 +930,8 @@ export interface ChainState {
   /** EIDOLON-TRIAL: the trial against the Eidolon won (only once every piece is in). */
   trialWon?: boolean;
   bound?: boolean;
+  /** The heroes counted so far by a part that counts heroes (`ChainPart.roll`). */
+  roll?: string[];
 }
 
 /** The chains' state read from a save, safely: chains no longer in the game dropped, parts and counts kept in range, pieces only those
@@ -939,11 +951,13 @@ export function readChainState(raw: { chains?: unknown; pieces?: unknown }): { c
       const need = c.parts[part]?.goal.n ?? 0;
       const all = part >= c.parts.length;
       chains[id] = { part, progress: Math.max(0, Math.min(need, Math.floor(Number(r.progress) || 0))), ...(r.trialWon === true && all ? { trialWon: true } : {}), ...(r.bound && all ? { bound: true } : {}) };
+      const roll = c.parts[part]?.roll && Array.isArray(r.roll) ? [...new Set(r.roll.filter((k): k is string => typeof k === 'string'))] : [];
+      if (roll.length) Object.assign(chains[id], { roll, progress: Math.min(need, roll.length) });
     }
     if (Object.keys(chains).length) out.chains = chains;
   }
   if (Array.isArray(raw.pieces)) {
-    const pieces = [...new Set(raw.pieces.filter((p): p is string => typeof p === 'string' && PIECES.has(p)))];
+    const pieces = [...new Set(raw.pieces.filter((p): p is string => typeof p === 'string' && HELD.has(p)))];
     if (pieces.length) out.pieces = pieces;
   }
   return out;

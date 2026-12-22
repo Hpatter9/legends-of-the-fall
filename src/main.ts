@@ -57,6 +57,9 @@ import { trialShardsLine } from './sim/mythicEcho';
 import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
 import { SEVENTH } from './sim/seventh';
+import { ROAD_LOST, ROAD_WORDS } from './sim/duchessChain';
+import { roadLine } from './duchessMoment';
+import type { ClimbBeat } from './sim/climb';
 import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
 import { isBoss } from './sim/foes';
@@ -301,7 +304,7 @@ import { openQuestComplete } from './questComplete';
 import { chainPartView, eidolonChainOf } from './questCompleteRules';
 import { chainOfBattle, readyToBind, type PieceFound } from './sim/eidolonChains';
 import { chainById } from './sim/eidolonChainData';
-import { trialOfBattle } from './sim/eidolonTrials';
+import { stepOfBattle, trialOfBattle } from './sim/eidolonTrials';
 import { hornLine } from './eidolonRules';
 import { hornFightOf, midBossWave } from './sim/hornFill';
 import { addHorn, boundOf, chosenOf, hornGain } from './sim/warHorn';
@@ -1897,7 +1900,8 @@ class Game {
     const card: EntranceCard = {
       name: boss.nem ? boss.nem.name : named ? named.name : def.name,
       epithet: named ? named.title : words?.epithet ?? titleOf(boss.def),
-      quote: words?.quote ?? '',
+      // (DUCHESS-EIDOLON: the Unmourned has one question, and has asked it)
+      quote: qb?.id === 'oldRoad' ? '' : words?.quote ?? '',
       eyebrow: boss.nem ? `Nemesis ${boss.nem.rank}` : qb && trialOfBattle(qb.id) ? 'Eidolon trial' : named ? 'Quest battle' : 'Boss',
       ...(known?.full && known.lines[2] ? { weak: known.lines[2] } : {}),
     };
@@ -2718,6 +2722,8 @@ class Game {
         if (end) endWave(b.duel && !end.won ? 'none' : endOfFight(this.run, end.won));
         // (Duchess has wandered on: the first time, her cinematic (not in an auto-replay), then her card; and her bubbles as she fights)
         if (events.some((e) => e.kind === 'duchess')) void this.queueScene({ kind: 'duchessJoins' }).then(() => showDuchessCard(() => $('panel').getBoundingClientRect().top));
+        // (DUCHESS-EIDOLON: the Old Road: a line as each thing first happens on the way up)
+        for (const e of events) if (e.kind === 'climb') this.roadBeat(e.what);
         if (this.b.duchess) duchessFightSays(b, events, () => this.anchorOfKind('duchess'));
         for (const e of events) {
           if (e.kind === 'phase') {
@@ -3745,6 +3751,9 @@ class Game {
     const chain = eidolonChainOf(piece.chain);
     const goal = chain?.parts[piece.part]?.goal;
     const view = chain ? chainPartView(chain, piece.part, this.meta.unlocked, goal?.kind === 'battle' ? this.meta.quests?.how?.[goal.battle] : undefined) : undefined;
+    // (DUCHESS-EIDOLON: a part of hers done: the next thing in the straw is found as its card closes)
+    const after = onClose;
+    if (chain?.noGiver) onClose = () => void this.home.chainFound(chain, piece.part + 1).then(after);
     if (!view) return pieceCard();
     let on = false;
     openQuestComplete(view, { face: pieceSigil(piece.piece), onNext: () => ((on = true), pieceCard()), onClose: () => queueMicrotask(() => !on && onClose?.()) });
@@ -4818,8 +4827,8 @@ class Game {
         this.sceneHold--;
         void this.revealEarned().then(() => {
           // (EIDOLON-TRIAL: the trial won, the binding plays at once)
-          if (!practice && trialOfBattle(qb.id) && readyToBind(this.meta)?.id === trialOfBattle(qb.id)!.chain) {
-            this.home.open(`${qb.title} won! The Summoner is waiting at the altar.`);
+          if (!practice && stepOfBattle(qb.id) && readyToBind(this.meta)?.id === stepOfBattle(qb.id)!.chain) {
+            this.home.open(qb.id === 'oldRoad' ? undefined : `${qb.title} won! The Summoner is waiting at the altar.`);
             void this.home.bindAfterTrial();
             return;
           }
@@ -4837,12 +4846,23 @@ class Game {
       });
   }
 
+  /** DUCHESS-EIDOLON: a moment of the walk up the Old Road, told once a try: the setting out on the first stretch, halfway on the second, the
+   *  Unmourned and the top on the last, the rest when they first come. */
+  private roadTold = { run: 0, said: new Set<string>() };
+  private roadBeat(what: ClimbBeat): void {
+    if (this.roadTold.run !== this.run.seed) this.roadTold = { run: this.run.seed, said: new Set() };
+    const at: Partial<Record<ClimbBeat, number>> = { out: 1, half: 2, boss: 3, top: 3 };
+    if (this.roadTold.said.has(what) || (at[what] !== undefined && this.run.stage !== at[what])) return;
+    this.roadTold.said.add(what);
+    roadLine(ROAD_WORDS[what]);
+  }
+
   /** Leave a lost quest battle (the result card's Leave): back to the quest log, where its Fight waits. */
   private leaveQuest(): void {
     this.closeResult();
     endVictory();
     const qb = questBattleOfRun(this.run);
-    this.home.open(qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
+    this.home.open(qb?.id === 'oldRoad' ? ROAD_LOST[1] : qb ? `${qb.title} waits on the quest board. Losing costs nothing.` : undefined);
     this.home.openQuests(qb && chainOfBattle(qb.id) ? 'eidolons' : 'board', qb ? this.meta.quests?.active.find((a) => battleOfQuest(a.id)?.id === qb.id)?.id : undefined);
   }
 
@@ -6672,7 +6692,7 @@ class Game {
       else this.showJoke(b.phase === 'won');
       this.drawDailyResult(run);
       // (QUEST-BATTLES: a quest battle's last wave won goes on to its beat; one lost for good is tried again, free, or left)
-      if (qrun && run.over && !run.cleared) $('summary').textContent = `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
+      if (qrun && run.over && !run.cleared) $('summary').textContent = questBattleOfRun(run)?.id === 'oldRoad' ? `${ROAD_LOST[0]} Losing costs nothing: she will go up again.` : `${this.questBossName(questBossOf(questBattleOfRun(run)!) ?? '') ?? 'The foe'} holds. Losing costs nothing: try again with a new board, or come back to it from the quest log.`;
       $('qbLeave').hidden = !(qrun && run.over && !run.cleared);
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
       $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';

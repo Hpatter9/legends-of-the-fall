@@ -47,6 +47,8 @@ export interface Eidolon {
   /** The line it says the first time it answers, and the ones it says after (in turn), as it arrives. */
   line: string;
   lines: readonly string[];
+  /** DUCHESS-EIDOLON: it does not speak: its lines are what is heard, told and never quoted. */
+  told?: true;
 }
 
 /** The six, easiest to win first (the owner's picks). */
@@ -126,10 +128,11 @@ export const DUCHESS_EIDOLON: Eidolon = {
   title: 'the Burden-Bearer',
   element: 'spirit',
   attack: 'The Long Carry',
-  beats: ['The bells of the keep stop', 'She walks on, small', 'Every wound leaves the heroes and hangs on her horns', 'She lowers her head, and runs'],
-  rider: 'Lifts every ailment, raises one fallen hero for no life, and gives back 40% of the health your heroes have lost. The more they had lost, the harder she strikes',
-  line: 'Mehh.',
-  lines: ['Mehh.'],
+  beats: ['The bells stop', 'She takes it from them', 'She lowers her head', 'All of it, at once'],
+  rider: 'Lifts every ailment from your heroes, raises one who is down for no life, and gives back 40% of the health they have lost. What she takes falls on the foes: the worse things are, the harder she strikes',
+  told: true,
+  line: 'Every bell in the keep has stopped.',
+  lines: ['A low bleat. The windows hum.', 'It smells of thyme.', 'She has come up beside them.'],
 };
 const ALL_SEVEN: readonly Eidolon[] = [...EIDOLONS, DUCHESS_EIDOLON];
 

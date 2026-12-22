@@ -14,11 +14,12 @@ import { cardUrl, figureUrl } from './eidolonCall';
 import { CHAIN_FILMS } from './eidolonCineRules';
 import { filmOf } from './eidolonFilmRules';
 import { eidolonById, type Eidolon } from './sim/eidolons';
-import { chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
+import { boundOf, chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
 import { hornStateLine } from './eidolonRules';
 import type { Meta } from './sim/meta';
 import { chainById, chains, hiddenChain, opensWith, type ChainDef, type PieceDef } from './sim/eidolonChainData';
-import { activeChain, chainDone, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound, sixDone } from './sim/eidolonChains';
+import { activeChain, chainDone, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, lastStepOf, type PieceFound, sixDone, partNeed, partText } from './sim/eidolonChains';
+import { placeWords, SUMMONER_ON_IT } from './sim/duchessChain';
 import { castOf, questBattleById } from './sim/questBattles';
 import { battleWon } from './sim/questRun';
 import { heroName } from './sim/heroNames';
@@ -91,7 +92,7 @@ export function showPieceCard(found: PieceFound, opts: { next?: string; onClose?
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-label', `A piece found: ${found.piece.name}`);
   card.append(
-    el('small', 'ecnKicker', `A piece of ${e.name}'s pact · ${found.part + 1} of ${c.parts.length}`),
+    el('small', 'ecnKicker', c.noGiver ? `Found in the hay · ${found.part + 1} of ${c.parts.length}` : `A piece of ${e.name}'s pact · ${found.part + 1} of ${c.parts.length}`),
     pieceSigil(found.piece, 'big'),
     el('b', 'ecnPieceName', found.piece.name),
     el('p', 'ecnPieceLine', found.piece.lines[0]),
@@ -120,6 +121,7 @@ export function closePieceCard(): void {
 export function nextWords(m: Meta, found: PieceFound): string {
   const c = chainById(found.chain);
   const cur = currentPart(m);
+  if (c?.noGiver) return cur?.chain.id === c.id ? 'There is something else in the straw.' : 'She is at the north gate.';
   if (c && cur?.chain.id === c.id) return `Part ${cur.index + 1} of ${stepsOf(c)} begins: ${cur.part.title}`;
   // (EIDOLON-TRIAL: the last piece found, the Eidolon tests the keep first)
   const due = trialDue(m);
@@ -177,6 +179,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
   list.append(el('p', 'ecnIntro', `Six old guardians once answered the keep's War Horn. Find the pieces of a pact and the Summoner binds its Eidolon. One chain at a time.`));
   const going = activeChain(m);
   const offer = offeredChain(m);
+  let at: HTMLElement | undefined;
   for (const c of chains()) {
     // (DUCHESS-EIDOLON: the seventh is told of nowhere in the log until the six are bound)
     if (hiddenChain(c, sixDone(m)) && !chainDone(m, c)) continue;
@@ -186,21 +189,21 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
     const card = el('div', `ecnChain el-${e.element}${done ? ' bound' : going === c ? ' going' : ''}`);
     const body = el('div', 'ecnBody');
     const known = done || !!st || offer === c;
-    body.append(el('b', 'ecnName', known ? fullName(e) : 'Something sleeps here'));
+    body.append(el('b', 'ecnName', c.noGiver && !done ? c.title : known ? fullName(e) : 'Something sleeps here'));
     if (done) {
       body.append(el('small', 'ecnState', chosenOf(m) === e.id ? 'Bound · answers the War Horn' : 'Bound'));
       if (c.parts.length) body.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })));
     } else if (offer === c) {
-      body.append(el('small', 'ecnState', c.giver.told ? `${c.giver.name} stands by the altar, waiting to be followed.` : `${c.giver.name} has something to tell you.`));
+      body.append(el('small', 'ecnState', c.noGiver ? 'There is a light in the stable, and nobody has lit it.' : c.giver.told ? `${c.giver.name} stands by the altar, waiting to be followed.` : `${c.giver.name} has something to tell you.`));
       if (hooks.summoner) {
-        const go = el('button', 'primary ecnGo', 'To the Rookery');
+        const go = el('button', 'primary ecnGo', c.noGiver ? 'Go and see' : 'To the Rookery');
         go.addEventListener('click', () => hooks.summoner!());
         body.append(go);
       }
     } else if (st && readyToBind(m) === c) {
-      body.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })), el('small', 'ecnState', 'Every piece found: the Summoner can bind it.'));
+      body.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })), el('small', 'ecnState', c.noGiver ? 'She is at the door of the Rookery.' : 'Every piece found: the Summoner can bind it.'));
       if (hooks.summoner) {
-        const go = el('button', 'primary ecnGo', 'Bind at the Rookery');
+        const go = el('button', 'primary ecnGo', c.noGiver ? 'To the Rookery' : 'Bind at the Rookery');
         go.addEventListener('click', () => hooks.summoner!());
         body.append(go);
       }
@@ -209,7 +212,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       const t = trialDue(m)!.trial;
       body.append(pieceRow(c, m, (pc, i) => showPieceCard({ chain: c.id, part: i, piece: pc })));
       body.append(el('small', 'ecnPart', `Part ${stepsOf(c)} of ${stepsOf(c)}: ${t.part.title}`), el('small', 'ecnGoal', t.part.text));
-      body.append(el('small', 'ecnSaid', `${e.name}: “${t.part.begin}”`));
+      body.append(el('small', 'ecnSaid', c.noGiver ? t.part.begin : `${e.name}: “${t.part.begin}”`));
       const qb = questBattleById(t.id);
       if (qb && hooks.fight) {
         const cast = castOf(m, qb);
@@ -224,10 +227,10 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       const cur = currentPart(m)!;
       const p = cur.part;
       body.append(pieceRow(c, m, (pc, i) => showPieceCard({ chain: c.id, part: i, piece: pc })));
-      body.append(el('small', 'ecnPart', `Part ${cur.index + 1} of ${stepsOf(c)}: ${p.title}`), el('small', 'ecnGoal', p.text));
+      body.append(el('small', 'ecnPart', `Part ${cur.index + 1} of ${stepsOf(c)}: ${p.title}`), el('small', 'ecnGoal', partText(m, p)));
       const bar = el('i', 'qlBar');
       const fill = el('span');
-      fill.style.width = `${Math.round((cur.progress / p.goal.n) * 100)}%`;
+      fill.style.width = `${Math.round((cur.progress / partNeed(m, p)) * 100)}%`;
       bar.append(fill);
       body.append(bar, el('small', 'ecnSaid', c.giver.told ? p.begin : `${c.giver.name}: “${p.begin}”`));
       const blocked = partBlocked(m, p);
@@ -266,7 +269,7 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
         if (canAutoQuest(m, battle)) more.append(autoButton(m, questBattleById(battle)!.title, (n) => hooks.fight!(battle, n), 'ecnLink auto'));
       }
       // (EIDOLON-TRIAL: the trial too, once won, for practice)
-      const t = trialOf(c);
+      const t = lastStepOf(c);
       if (t && battleWon(m, t.id) && hooks.fight) {
         const again = el('button', 'ecnLink', `Replay ${questBattleById(t.id)!.title}`);
         again.title = 'Fight it again for practice: no reward';
@@ -276,9 +279,19 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
       }
       if (more.childElementCount) body.append(more);
     }
-    card.append(eidolonFace(c, m, 'ecnFace'), body);
+    card.append(c.noGiver && !done ? stableFace() : eidolonFace(c, m, 'ecnFace'), body);
     list.append(card);
+    if (going === c || offer === c) at = card;
   }
+  // (DUCHESS-EIDOLON: the seventh is the last of a long list: hers is brought into view as the tab opens)
+  if (at && (going ?? offer)?.noGiver) requestAnimationFrame(() => at!.scrollIntoView({ block: 'nearest' }));
+}
+
+/** DUCHESS-EIDOLON: her chain shows the bare place, never her figure, until she has come. */
+function stableFace(): HTMLElement {
+  const box = el('span', 'ecnFace');
+  box.append(img('eidolons/duchess-place-bare.webp', 'ecnFaceArt'));
+  return box;
 }
 
 /* ------------------------------------------------------------------ the Summoner's plaque in the Sanctum */
@@ -290,17 +303,19 @@ export { hallPlaque } from './sim/eidolonChains';
 
 let gallery: HTMLElement | null = null;
 
+/** The seventh place's words for this save (`placeWords`). */
+const placeOf = (c: ChainDef, m: Meta): { head: string; words: string } => placeWords(boundOf(m).filter((id) => id !== c.eidolon).length, chainState(m, c.id) ? piecesOf(m, c).length : undefined, chainDone(m, c));
+
 /** DUCHESS-EIDOLON: the seventh place, wide under the six: bare, with hoof prints before it, until Duchess lies down in it. */
 function seventhPlace(c: ChainDef, m: Meta, onTap: () => void): HTMLElement {
   const e = eidolonOf(c);
   const done = chainDone(m, c);
   const a = el('button', `ecnAlcove ecnSeventh el-${e.element}${done ? ' bound' : ''}${chosenOf(m) === e.id ? ' chosen' : ''}`);
-  a.setAttribute('aria-label', done ? fullName(e) : 'An empty place');
+  a.setAttribute('aria-label', done ? fullName(e) : 'A seventh place');
   a.append(img(`eidolons/duchess-place-${done ? 'filled' : 'bare'}.webp`, 'ecnPlaceArt'));
   const label = el('span', 'ecnLabel');
-  const st = chainState(m, c.id);
-  if (done) label.append(el('b', '', e.name), el('small', '', e.title));
-  else label.append(el('b', '', 'An empty place'), el('small', '', st ? `${piecesOf(m, c).length} of ${c.parts.length} things on the stone` : 'Hoof prints in the ash'));
+  const w = placeOf(c, m);
+  label.append(el('b', '', w.head), ...(done ? [] : [el('small', '', w.words)]));
   a.append(label);
   a.addEventListener('click', onTap);
   return a;
@@ -372,7 +387,8 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
     panel.replaceChildren();
     if (!done && c.eidolon === 'duchess') {
       const st = chainState(m, c.id);
-      panel.append(el('b', '', 'An empty place'), el('p', '', st ? `Things she has carried lie on the stone: ${piecesOf(m, c).length} of ${c.parts.length}.` : 'A seventh arch, with no name cut over it. Hoof prints cross the ash and stop before it. They are fresh every morning.'));
+      const w = placeOf(c, m);
+      panel.append(el('b', '', w.head), el('p', '', w.words), ...(st ? [] : [el('p', '', `The Summoner: “${SUMMONER_ON_IT}”`)]));
     } else if (!done) {
       const st = chainState(m, c.id);
       panel.append(el('b', '', 'Something sleeps here'), el('p', '', st ? `Its pact is being gathered: ${piecesOf(m, c).length} of ${c.parts.length} pieces found.` : `Its chain opens with ${opensWith(c)}.`));
@@ -383,7 +399,8 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
       top.append(img(cardUrl(e.id), 'ecnDArt'), words);
       panel.append(top);
       const line = c.binding?.find((b) => b.who === 'eidolon')?.text ?? e.line;
-      panel.append(el('p', 'ecnDLine', `“${line}”`));
+      panel.append(el('p', 'ecnDLine', e.told ? placeOf(c, m).words : `“${line}”`));
+      if (e.told) panel.append(el('p', '', 'Best kept until you need her.'));
       if (c.parts.length) panel.append(pieceRow(c, m, (p, i) => showPieceCard({ chain: c.id, part: i, piece: p })));
       const row = el('div', 'ecnDRow');
       if (chosenOf(m) !== e.id) {
@@ -397,7 +414,7 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
       if (hooks.watch && c.binding) {
         // (EIDOLON-CINE-OFF: with the chains' films off the binding is its card, read again; EIDOLON-FILM-WIRE: with the chain's new
         //  binding film in, the film and then its card)
-        const watch = el('button', '', CHAIN_FILMS.on || filmOf(c.id, 'binding') ? 'Watch the binding' : 'The binding');
+        const watch = el('button', '', CHAIN_FILMS.on || filmOf(c.id, 'binding') ? 'Watch the binding' : c.noGiver ? 'The night she came in' : 'The binding');
         watch.addEventListener('click', () => hooks.watch!(c.id));
         row.append(watch);
       }
