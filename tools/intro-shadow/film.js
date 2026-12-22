@@ -22,7 +22,7 @@ const breath = (t, k = 0) => 1 + 0.06 * Math.sin(t * 1.7 + k) + 0.035 * Math.sin
 
 const layer = () => { const c = new OffscreenCanvas(W, H); return c.getContext('2d'); };
 const over = layer(), back2 = layer();
-const far = layer(), mid = layer(), nearRaw = layer(), near = layer(), glow = layer();
+const far = layer(), mid = layer(), nearRaw = layer(), near = layer(), glow = layer(), wordsUp = layer();
 const img = {}, tex = {};
 let glx;
 
@@ -172,42 +172,37 @@ function banner(ctx, x, y, hgt, t, k) {
   ctx.fill();
 }
 
-// (the armies in the ranks, a block of each: its strip, frames, size, where its feet are in the frame, its pace)
-const KINDS = () => [[img.skeleton, 7, 0.62, 0.9, 10, 44], [img.brute, 5, 0.6, 0.92, 7, 84], [img.wolf, 11, 0.66, 0.93, 12, 92], [img.golem, 8, 0.5, 0.93, 7, 104], [img.mino, 12, 0.7, 0.9, 10, 98]];
-// (the column: spearmen, with a few of another army between them, each given the room its own width needs)
-const COLUMN = (() => { const seq = []; for (const [k, n] of [[0, 6], [4, 3], [0, 6], [2, 3], [0, 6], [1, 3], [0, 6], [3, 2], [0, 6], [4, 3], [0, 6], [2, 3], [0, 8]]) for (let j = 0; j < n; j++) seq.push(k); return seq; })();
-/** The host, marching right to left: small spears along the horizon, the ranks before the keep (each walking out of its own
- *  puff of the realm's smoke), a siege tower, and the nearest heads large and soft at the frame's foot. */
+// (the armies in the ranks: each one's strip, frames, size, where its feet are in the frame, its pace, and how wide its outline is
+// on the stage. All stand lower than the keep's rock, so the march goes behind the rock and the towers are always clear above it)
+const KINDS = () => [[img.skeleton, 7, 0.47, 0.98, 10, 56], [img.brute, 5, 0.5, 0.98, 7, 178], [img.wolf, 11, 0.62, 0.98, 12, 212], [img.golem, 8, 0.44, 0.98, 7, 180], [img.mino, 12, 0.64, 0.91, 10, 214]];
+// (the column: files of spearmen, and between them one great beast of another army at a time, with sky before and behind it; its
+// tail, which passes under the warlords, is spearmen alone in short files, so the keep's own outline is clear beneath them; 6 is room; the golem, 3, reads as a lump and is not used)
+const COLUMN = (() => { const seq = []; for (const [k, n] of [[0, 4], [4, 1], [0, 3], [5, 1], [2, 1], [0, 4], [1, 1], [0, 3], [6, 1], [0, 3], [6, 1], [0, 4], [6, 1], [0, 3], [6, 1], [0, 4], [6, 1], [0, 3]]) for (let j = 0; j < n; j++) seq.push(k); return seq; })();
+const GAP = 34, PACE = 215;
+/** The host, marching right to left along the horizon and behind the keep's rock: spearmen, beasts, a siege tower (5); its
+ *  banners dip as they go behind the rock. And the
+ *  nearest heads large and soft at the frame's foot. */
 function army(t) {
   const a = t - T.armies; if (a < 0.5) return;
-  far.fillStyle = '#000'; mid.fillStyle = '#000'; nearRaw.fillStyle = '#000';
+  mid.fillStyle = '#000'; nearRaw.fillStyle = '#000';
   const flat = (x) => groundY(x, 1046, 20, 2.2) + 7;
-  const kinds = KINDS(); let cx = 800 - 200 * (a - 0.7), prev = 44;
+  const kinds = KINDS(); let edge = 730 - PACE * (a - 0.7), prev = 0;
   COLUMN.forEach((kind, i) => {
-    const [strip, n, sc, ft, pace, room] = kinds[kind];
-    cx += (room + prev) / 2 + 6 * rnd(i); prev = room;
-    if (i === 6 || i === 27) { if (cx + 90 > -160 && cx + 90 < 900) siegeTower(mid, cx + 90, flat(cx + 90) + 4, 0.66, t); cx += 180; }
-    if (cx < -140 || cx > 880) return;
+    const room = kind === 5 ? 150 : kind === 6 ? 60 : kinds[kind][5];
+    edge += kind === 0 && prev === 0 ? 4 : GAP; prev = kind;
+    const cx = edge + room / 2; edge += room;
+    if (kind === 6 || cx < -200 || cx > 920) return;
+    // (taller than the rock, so it rolls by far behind the keep, in the haze)
+    if (kind === 5) { far.fillStyle = '#000'; siegeTower(far, cx, flat(cx) - 16, 0.62, t); return; }
+    const [strip, n, sc, ft, pace] = kinds[kind];
     drawFrame(mid, strip, n, a * pace + i * 3.1, cx, flat(cx), sc, true, ft);
-    if (kind === 0 && i % 4 === 1) banner(mid, cx + 10, flat(cx) - 30, 190, t, i);
+    if (kind === 0 && COLUMN[i - 1] === 0 && COLUMN[i + 1] !== 0) banner(mid, cx + 14, flat(cx) - 30, lerp(118, 215, io(seg(Math.abs(cx + 40 - 358), 130, 215))), t, i);
   });
   for (let i = 0; i < 5; i++) {
     const x = 900 + i * 210 + 60 * rnd(i + 11) - 430 * (a - 1.2); if (x < -260 || x > 1000) continue;
     drawFrame(nearRaw, img.orc, 5, a * 7 + i * 1.7, x, 1790 + 10 * Math.sin(a * 7 + i), 2.5, true, 0.9);
     nearRaw.save(); nearRaw.translate(x + 50, 1420); nearRaw.rotate(-0.12 + 0.03 * Math.sin(a * 7 + i)); nearRaw.fillRect(-5, -330, 10, 420);
     nearRaw.beginPath(); nearRaw.moveTo(-15, -330); nearRaw.lineTo(0, -400); nearRaw.lineTo(15, -330); nearRaw.fill(); nearRaw.restore();
-  }
-}
-
-/** The host's vanguard: a few large figures striding across before the keep, nearer than the ranks. */
-function vanguard(t) {
-  const a = t - T.armies; mid.fillStyle = '#000';
-  for (let i = 0; i < 5; i++) {
-    const x = 880 + i * 250 + 40 * rnd(i + 90) - 335 * (a - 2.1); if (x < -260 || x > 980) continue;
-    const y = groundY(x, 1046, 20, 2.2) + 12;
-    const [strip, n, sc, ft, pace] = KINDS()[[0, 4, 0, 2, 0][i]];
-    drawFrame(mid, strip, n, a * pace * 0.9 + i * 2.3, x, y, sc * (i % 2 ? 1.4 : 1.75), true, ft);
-    if (i % 2 === 0) banner(mid, x + 26, y - 70, 390, t, i + 7);
   }
 }
 
@@ -224,14 +219,23 @@ function nearSpears(u, up) {
   }
 }
 
-/** A line of the legend, cut out of the stage's front so the glass burns through it: lit letter by letter, then put out. It is
- *  set on the screen, not in the scene: always the same place and size, whatever the camera does. */
-function legend(ctx, cam, str, y, px, t, t0, t1, col = '#ff9a3c') {
-  const k = seg(t, t0, t0 + 0.9), a = 1 - seg(t, t1 - 0.45, t1); if (k <= 0 || a <= 0) return;
-  const m = ctx.getTransform(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  words(ctx, str, 360, 1200, 42, k, 'cut', { space: 1.5, alpha: a }); ctx.setTransform(m);
-  glow.setTransform(1, 0, 0, 1, 0, 0);
-  words(glow, str, 360, 1200, 42, k, 'glow', { space: 1.5, col, alpha: 0.6 * a });
+/** The legend's lines: [words, y, first letter, how long it writes, begins to leave, gone, colour]. Each is set on the screen, on a
+ *  plane of its own over everything else (gl.js, `uWords`), and by the film's clock rather than a scene's: always the same place
+ *  and size, whatever the camera, the paper near the eye or the next scene does. */
+const LEGEND = [
+  ['Once, the realm was whole.', 1200, 1.5, 0.9, 4.5, 4.95, '#ffb65c'],
+  ['Then the nine armies came.', 1200, T.armies + 0.8, 0.9, T.lords + 0.3, T.lords + 0.75, '#ff7a2e'],
+  ['One keep still stood.', 1200, T.lords + 1.0, 0.9, T.king - 0.55, T.king - 0.1, '#ff7a2e'],
+  ['Its old king sent', 1010, T.king + 1.9, 0.9, T.king + 4.95, T.king + 5.2, '#ffad42'],
+  ['one last plea\u2026', 1064, T.king + 2.8, 0.9, T.king + 4.95, T.king + 5.2, '#ffad42'],
+  ['\u2026to every land.', 1200, T.lands + 0.35, 0.9, T.lands + 2.78, T.lands + 3.23, '#ffd9a0'],
+  ['And legends answered.', 1200, T.ridge + 0.9, 0.9, T.title - 0.75, T.title - 0.3, '#ffcf6e'],
+];
+function legend(t) {
+  for (const [str, y, t0, dur, t1, t2, col] of LEGEND) {
+    const k = seg(t, t0, t0 + dur), a = 1 - seg(t, t1, t2); if (k <= 0 || a <= 0) continue;
+    words(wordsUp, str, 360, y, 42, k, 'glow', { space: 1.5, col, alpha: a });
+  }
 }
 
 function flame(t, G, C) {
@@ -253,7 +257,6 @@ function flame(t, G, C) {
   nearRaw.lineWidth = 16; nearRaw.strokeStyle = '#000'; nearRaw.lineCap = 'round'; nearRaw.beginPath(); nearRaw.moveTo(-40, -120); nearRaw.quadraticCurveTo(120, -40, 250, 30); nearRaw.stroke();
   for (let i = 0; i < 16; i++) { const k = i / 15; nearRaw.beginPath(); nearRaw.ellipse(k * 250 + 20 * rnd(i), -100 + k * 130 + (i % 2 ? 46 : -30) + 8 * Math.sin(u * 1.4 + i), 34, 15, 0.5 + rnd(i) + 0.08 * Math.sin(u * 1.2 + i), 0, 7); nearRaw.fill(); }
   nearRaw.restore();
-  legend(mid, cam, 'Once, the realm was whole.', 1200, 42, t, 1.5, T.armies + 0.35, '#ffb65c');
   return 8;
 }
 
@@ -276,9 +279,8 @@ function armies(t, G, C) {
     for (let k = 0; k < 4; k++) { const e = ((u - s0) * 0.45 + k * 0.27 + rnd(i * 5 + k)) % 1; if (u > s0 && fk > 0) ember(x - 30 * e + 14 * Math.sin(e * 9 + k + i), y - 240 * e, 3.2 * (1 - e), [1.0, 0.55, 0.15], fk * (1 - e), 1); }
   });
   army(t);
-  stage(mid); villages(mid, t, seg(u, 0.5, 3.4)); vanguard(t);
+  stage(mid); villages(mid, t, seg(u, 0.5, 3.4));
   nearSpears(u, seg(u, 4.6, 5.8));
-  legend(mid, cam, 'Then the nine armies came.', 1200, 42, t, T.armies + 0.8, T.lords + 0.75, '#ff7a2e');
   return 8;
 }
 
@@ -361,7 +363,6 @@ function lands(t, G, C) {
   const pose = heroPose(land.hero, land.x, gy(land.x) + 34, 0.74, land.flip, c, look, lift, t);
   const m = drawPuppet(mid, RIGS[land.hero], pose, t);
   if (land.slit[3]) { const [gx, gy2] = toScreen(cam, at(mid.getTransform().inverse().multiply(m[land.slit[0]]), land.slit[1])); ember(gx, gy2, land.slit[3] * (0.4 + 0.9 * lift) * breath(t * 1.3, n), land.slit[2], 0.3 + lift, 0.8); }
-  if (n < 2) legend(mid, cam, '\u2026to every land.', 1200, 42, t, T.lands + 0.35, T.lands + 2 * PANE - 0.1, '#ffd9a0');
   return 9;
 }
 
@@ -394,7 +395,6 @@ function ridge(t, G, C) {
   ground(mid, 935, 18, 4.4, 1600, -400, 1120, (x) => 34 * Math.exp(-Math.pow((x - 360) / 230, 2)));
   nearRaw.fillStyle = '#000';
   for (let i = 0; i < 26; i++) { const x = -40 + i * 32 + 14 * rnd(i); nearRaw.save(); nearRaw.translate(x, 1330); nearRaw.rotate(0.12 * Math.sin(t * 1.3 + i) + (rnd(i + 3) - 0.5) * 0.5); nearRaw.beginPath(); nearRaw.ellipse(0, -60 - 50 * rnd(i + 8), 5, 80, 0, 0, 7); nearRaw.fill(); nearRaw.restore(); }
-  legend(mid, cam, 'And legends answered.', 1150, 44, t, T.ridge + 0.9, T.title - 0.3, '#ffcf6e');
   return 7;
 }
 
@@ -450,7 +450,7 @@ function lords(t, G, C) {
   {
     const x = (u - 2.5) / 2.3, k = heave(x), a = seg(u, 4.75, 5.5);
     const lift = back(sat((x - 0.7) / 0.45));
-    const pose = { x: 352 + 5 * Math.sin(u * 0.5), y: lerp(2060, 1180, k), scale: 0.66, rot: 0.03 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.006 * Math.sin(u * 0.9),
+    const pose = { x: 338 + 5 * Math.sin(u * 0.5), y: lerp(2060, 1075, k), scale: 0.62, rot: 0.03 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.006 * Math.sin(u * 0.9),
       sy: 1 + 0.006 * Math.sin(u * 1.3), parts: { head: { rot: lerp(0.42, 0, lift) + 0.02 * Math.sin(u * 0.8) },
         staff: { rot: lerp(0.3, 0, back(sat((x - 0.6) / 0.5))) + 0.012 * Math.sin(u * 0.7 + 1) },
         sleeve: { rot: 0.5 * io(a) + 0.015 * Math.sin(u) } } };
@@ -462,7 +462,7 @@ function lords(t, G, C) {
   // (the demon lord, left, the first: his wings come up folded and open)
   {
     const x = (u - 0.35) / 1.9, k = heave(x), open = back(sat((x - 0.78) / 0.5));
-    const pose = { x: 108, y: lerp(1900, 1135, k), scale: 0.5, rot: 0.035 * Math.sin(x * 6.3) * (1 - sat(x)) - 0.01 + 0.005 * Math.sin(u * 0.8),
+    const pose = { x: 118, y: lerp(1900, 1120, k), scale: 0.4, rot: 0.035 * Math.sin(x * 6.3) * (1 - sat(x)) - 0.01 + 0.005 * Math.sin(u * 0.8),
       sy: 1 + 0.007 * Math.sin(u * 1.1 + 1), parts: { head: { rot: lerp(0.4, 0, back(sat((x - 0.72) / 0.4))) + 0.025 * Math.sin(u * 0.6) },
         wingL: { rot: lerp(-0.2, 0.06, open) + 0.045 * Math.sin(u * 1.2) }, wingR: { rot: lerp(0.2, -0.06, open) - 0.045 * Math.sin(u * 1.2 + 0.4) } } };
     const m = drawPuppet(back2, RIGS.demon, pose, t);
@@ -471,7 +471,7 @@ function lords(t, G, C) {
   // (the minotaur, right: the axe trails him up, then swings to his shoulder)
   {
     const x = (u - 1.3) / 1.9, k = heave(x), sw = back(sat((x - 0.7) / 0.5));
-    const pose = { x: 556, y: lerp(1900, 1145, k), scale: 0.5, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
+    const pose = { x: 604, y: lerp(1900, 1120, k), scale: 0.4, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
       sy: 1 + 0.007 * Math.sin(u * 1.0 + 2), parts: { head: { rot: lerp(0.38, 0, back(sat((x - 0.72) / 0.4))) + 0.02 * Math.sin(u * 0.65 + 1) },
         axe: { rot: lerp(0.75, -0.3, sw) + 0.02 * Math.sin(u * 0.9), dy: lerp(120, -40, sw) } } };
     const m = drawPuppet(back2, RIGS.mino, pose, t);
@@ -483,8 +483,7 @@ function lords(t, G, C) {
   }
   // (the land below them hides their feet; the keep, small on its crag; the host still passing, then halted round it)
   far.globalAlpha = 1 - seg(u, 0, 1.2); far.fillStyle = '#000'; ground(far, 1000, 46, 9.1); far.globalAlpha = 1;
-  army(t); stage(mid); villages(mid, t, 1); vanguard(t); nearSpears(u, 1);
-  legend(mid, cam, 'One keep still stood.', 1200, 42, t, T.lords + 1.0, T.king, '#ff7a2e');
+  army(t); stage(mid); villages(mid, t, 1); nearSpears(u, 1);
   return 7;
 }
 
@@ -542,11 +541,6 @@ function king(t, G, C) {
     ember(sx, sy, 17 * zz * (1 + 0.7 * Math.sin(sk * Math.PI)), [1.0, 0.07, 0.05], sk * (1 - seg(u, 5.0, 5.4)) * 1.3, 1.25);
   }
   { const [fx, fy] = toScreen(cam, candle); const fk = lit * zz; ember(fx, fy, 30 * fk * breath(t * 1.3, 2), [1.0, 0.7, 0.3], lit, 0.65); ember(fx, fy + 6 * fk, 11 * fk, [1, 0.95, 0.8], lit, 0.7); }
-  // (the words, cut in the tower's dark under the window, lit as the letter is written)
-  const wk = seg(u, 1.9, 3.7), wa = 1 - seg(u, 4.95, 5.2);
-  glow.setTransform(1, 0, 0, 1, 0, 0);
-  words(glow, 'Its old king sent', 360, 1010, 42, wk * 2, 'glow', { alpha: 0.85 * wa, col: '#ffad42', space: 1.5 });
-  words(glow, 'one last plea\u2026', 360, 1064, 42, wk * 2 - 1, 'glow', { alpha: 0.85 * wa, col: '#ffad42', space: 1.5 });
   // (the ravens burst from the window, at us)
   mid.setTransform(1, 0, 0, 1, 0, 0);
   const [ox, oy] = ls(-10, -420); const ORDER = [5, 0, 9, 3, 7, 1, 10, 4, 8, 2, 6];
@@ -584,7 +578,7 @@ function bands(t) {
 }
 
 function frame(t) {
-  for (const c of [far, mid, nearRaw, near, glow, back2]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; }
+  for (const c of [far, mid, nearRaw, near, glow, back2, wordsUp]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; }
   const G = { uTime: t, uTexA: tex.keep, uTexB: tex.volcano, uMix: 0, uCam: [360, 640, 1], uRect: [-90, -150, 900, 1580], uCell: 46, uLead: 2.2,
     uLight: [360, 900], uLightR: 400, uLightI: 1.2, uAmb: 0.2, uLightCol: [1, 0.8, 0.55], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1],
     uReveal: [360, 640, 9000], uDark: [1, 0, 99999, 0], uCrack: 1, uSat: 1.5, uStars: 0, uTint: [1, 1, 1], uWin: [0, 0, 0, 0], uWinI: 1,
@@ -592,9 +586,9 @@ function frame(t) {
   const C = { uTime: t, uLightS: [360, 900], uHaze: 0.5, uShaft: 0.6, uDust: 0.55, uFarTint: [0.05, 0.012, 0.012], uFog: [0, 1, 0], uSeed: Math.round(t * FPS) % 251 };
   const sc = SCENES.find(([a, b]) => t >= a && t < b) ?? SCENES[SCENES.length - 1];
   const blur = sc[2](t, G, C) ?? 6;
-  bands(t);
+  bands(t); legend(t);
   near.setTransform(1, 0, 0, 1, 0, 0); near.filter = `blur(${blur}px)`; near.drawImage(nearRaw.canvas, 0, 0); near.filter = 'none';
-  glx.draw(G, C, { uBack: back2.canvas, uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas });
+  glx.draw(G, C, { uBack: back2.canvas, uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas, uWords: wordsUp.canvas });
   return document.getElementById('film').toDataURL('image/png');
 }
 

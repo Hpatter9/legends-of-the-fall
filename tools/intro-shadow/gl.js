@@ -155,7 +155,7 @@ void main(){
 }`;
 
 export const COMP = COMMON + `
-uniform sampler2D uGlass, uFar, uBack, uMid, uNear, uGlow;
+uniform sampler2D uGlass, uFar, uBack, uMid, uNear, uGlow, uWords;
 uniform vec3 uFog;              // the glow that climbs the back plane: from y, to y (screen), how strong
 uniform vec2 uLightS;           // the light, on the screen
 uniform float uHaze, uShaft, uDust; uniform vec3 uFarTint; uniform float uSeed;
@@ -199,6 +199,10 @@ void main(){
       vec2 ci = floor(gp); vec2 cf = fract(gp) - 0.5; vec2 off = h2(ci + fi)*0.6 - 0.3; float tw = 0.5 + 0.5*sin(uTime*(0.6 + h1(ci)*1.2) + h1(ci+3.0)*30.0);
       float m = smoothstep(0.05, 0.0, length(cf - off)) * step(0.72, h1(ci + 9.0)) * tw;
       c += (bloom*1.6 + 0.02)*m*uDust*(1.0 - near.a); } }
+  // (the legend's words, over everything: a soft dark behind them, the glass burning in the letters, their light round them)
+  vec4 wd = texture(uWords, suv); float wa = wd.a; float ws = textureLod(uWords, suv, 4.0).a;
+  c *= 1.0 - 0.75*smoothstep(0.0, 0.35, ws);
+  c = mix(c, wd.rgb/max(wa, 0.001)*(0.95 + 0.5*min(glass, vec3(1.0))), wa) + soft(uWords, suv, 5.0)*0.75;
   // (the lens: a soft shoulder, a vignette, grain, and a dither against banding)
   c = c/(1.0 + 0.22*c); c = pow(c, vec3(0.92));
   vec2 vq = uv - 0.5; c *= 1.0 - 0.55*dot(vq, vq)*1.6;

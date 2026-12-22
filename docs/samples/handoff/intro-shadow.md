@@ -9,19 +9,21 @@ A video sample of a new intro, a shadow play before stained glass. **A sample on
 - The whole film, 36.5 s, 720 x 1280, 30 fps, H.264 yuv420p + AAC, faststart, 7.5 MB, -19.4 LUFS (peak -2.8 dBFS):
   `docs/samples/intro-shadow/intro-shadow.mp4`, with `intro-shadow-sheet.jpg` (4 frames a second).
 - A look test cut from the same render (10.4 to 22.9 s): `look-test.mp4`, `look-test-sheet.jpg`.
-- The film is head `26158872`. Nothing was left running or unfinished when this was written, so there is no WIP commit.
+- The last pass (captions, march, warlords) is described in the next table; the film on the branch's head has it. Nothing was left running or unfinished when this was written, so there is no WIP commit.
 
 ## The director's last notes
 
 | Note | State |
 |---|---|
-| The first caption ran off the screen | **Answered.** Every caption is drawn on the screen, not in the scene (`legend()` in `film.js`): baseline y 1200, 42 px, centred. Checked in full-size stills at 1.5, 2.1 and 2.7 s. |
+| The first caption ran off the screen | **Answered.** Every caption is drawn on the screen, not in the scene (`legend()` in `film.js`): baseline y 1200 (the king's two lines at 1010 and 1064), 42 px, centred. Checked in full-size stills at 1.5, 2.1 and 2.7 s. |
 | The smoke read as black rocks | **Answered, but slight.** `plume()` now draws five thin plumes (two blurred layers, about 30% and 55% dark, under about 60 px wide, none by the keep) and embers. In a still they are faint. If the director still does not see smoke, the fallback they named is glow and embers only: remove the `plume(...)` call in `armies()`. |
-| The large front soldiers all looked like one skeleton | **Answered.** `vanguard()` places kinds `[0, 4, 0, 2, 0]` (`KINDS`): spearman, minotaur, spearman, werewolf, spearman. The ranks (`COLUMN`) mix minotaurs, werewolves, brutes and golems between spearmen. Golem and brute are kept out of the front: they read as lumps. |
+| The large front soldiers all looked like one skeleton | **Answered.** Since the last pass there are no larger front figures: `COLUMN` puts one minotaur, werewolf or brute at a time between files of spearmen. The golem is out: it reads as a lump. |
+| The caption "One keep still stood." lost its last word | **Answered.** Soft near spears and orc heads on the `near` plane covered it, and "Then the nine armies came." too. Captions now have their own plane over everything (`LEGEND`, `legend(t)`; `uWords` in `gl.js`) and run by the film's clock, so two that were cut off at a scene's change now fade out. |
+| Front figures merged with the keep | **Answered.** `vanguard()` is gone. One column (`COLUMN`, each kind's outline width in `KINDS`, `GAP`), all lower than the keep's rock and passing behind it; banners dip there; the siege tower is on the hazed `far` plane. |
+| The warlords overlapped | **Answered.** The Demon Lord and the Minotaur are smaller and at the sides, the Lich King stands higher between them, and only spearmen follow in the column's tail. |
 | Earlier list (king, warlords to the ground, Minotaur in 60 px, ravens spread, ridge room and weapon raise, first light at once, other armies) | **All in this render.** |
 
-Not answered because not asked, but known weak (also in the note): the king has no profile; the warlords overlap in the middle;
-under two seconds a hero; sound never heard by the builder; 36.5 s against the 28 to 36 asked for.
+Not answered because not asked, but known weak (also in the note): the king has no profile; under two seconds a hero; sound never heard by the builder; 36.5 s against the 28 to 36 asked for.
 
 ## Rendering
 
