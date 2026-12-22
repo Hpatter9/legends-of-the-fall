@@ -1,0 +1,125 @@
+{
+  "title": "The Ogre Clans, sent home",
+  "out": "army-broken-ogres",
+  "length": 7.5,
+  "kbps": 1200,
+  "figures": {
+    "ogre": [
+      "src/art/cine/foe-hornedOgre.webp",
+      1,
+      2.6
+    ],
+    "clan": [
+      "src/art/cine/foe-clanOgre.webp",
+      0.5,
+      1.6
+    ],
+    "shaman": [
+      "src/art/cine/foe-shamanKing.webp",
+      0.5,
+      1.6
+    ]
+  },
+  "strips": {
+    "knight": [
+      "src/art/units/cls_paladin_1.png",
+      76,
+      69,
+      0,
+      8,
+      4,
+      2.6
+    ],
+    "ranger": [
+      "src/art/units/cls_ranger_1.png",
+      72,
+      68,
+      0,
+      5,
+      4,
+      2.6
+    ]
+  },
+  "lands": [
+    "snow",
+    "ruins"
+  ],
+  "music": [
+    [
+      "victory",
+      0,
+      2.0,
+      5.5,
+      0.65,
+      0.7,
+      0.7
+    ]
+  ],
+  "cues": [
+    [
+      0.2,
+      "swingHeavy-1",
+      0.9
+    ],
+    [
+      0.38,
+      "ultImpact-1",
+      0.8
+    ],
+    [
+      0.9,
+      "slam-1",
+      0.5,
+      0.7
+    ],
+    [
+      1.35,
+      "slam-2",
+      0.5,
+      0.7
+    ],
+    [
+      1.9,
+      "deathThud-2",
+      1.0,
+      0.6
+    ],
+    [
+      1.92,
+      "earthRumble-2",
+      0.9
+    ],
+    [
+      2.6,
+      "steps-1",
+      0.6,
+      1.4
+    ],
+    [
+      3.2,
+      "steps-2",
+      0.6,
+      1.4
+    ],
+    [
+      3.7,
+      "gateHit-2",
+      0.35
+    ],
+    [
+      3.9,
+      "fireWhoosh-1",
+      0.5
+    ],
+    [
+      4.2,
+      "crackle-1",
+      0.7
+    ],
+    [
+      5.0,
+      "crowdCheer-2",
+      0.4
+    ]
+  ]
+}
