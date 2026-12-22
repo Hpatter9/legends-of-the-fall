@@ -395,6 +395,10 @@ export const STEPS: readonly CoachStep[] = [
   },
 ];
 
+/** What answers under any mark, whatever it lights: the sound and Settings (a new player could not quiet the game in its first minute
+ *  without skipping the tutorial). The mark stays where it is, and waits behind Settings while that is open. */
+export const ALWAYS_OPEN = ['#mute', '#gear', '#hmGear'] as const;
+
 /** The run's steps that must be done in order (the guided run is over when all are done, or the run ends). */
 export const RUN_ORDER: readonly string[] = STEPS.filter((s) => s.part === 'run' && !s.loose).map((s) => s.id);
 

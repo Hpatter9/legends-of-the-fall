@@ -67,7 +67,7 @@ export const CAMPAIGNS2_BATTLES: readonly QuestBattle[] = [
   },
   {
     id: 'winterCourt',
-    title: "The Pale Huntsman's Court",
+    title: "The Pale Court",
     blurb: 'A court of ice at the head of the long valley, where the winter is held. No healing reaches it.',
     land: 'snow',
     like: { army: 'beasts', wave: 14 },
@@ -81,14 +81,14 @@ export const CAMPAIGNS2_BATTLES: readonly QuestBattle[] = [
     ],
     boss: { name: 'The Pale Huntsman', title: 'Lord of the Long Winter' },
     before: (c) =>
-      story('winterCourt', "The Pale Huntsman's Court", 'snow', { hunter: giver('hunter', 'The hunter'), a: hero(c[0] ?? 'archer', 232), lord: foe('alphaWolf', 430, 1.35, { name: 'The Pale Huntsman', hidden: true }) }, [
+      story('winterCourt', "The Pale Court", 'snow', { hunter: giver('hunter', 'The hunter'), a: hero(c[0] ?? 'archer', 232), lord: foe('alphaWolf', 430, 1.35, { name: 'The Pale Huntsman', hidden: true }) }, [
         { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), caption: 'The head of the long valley', lines: [say('hunter', 'Ice halls, ice thrones, and a hunt that has run for three winters. I cannot go further.')] },
         { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'Nothing will mend us in there. Then we shall have to be hard to hit.')] },
         { cam: wide(430, 205), ...shoot('low', 'lord', 'pushIn', 'smash'), acts: [{ who: 'lord', enter: 430, from: 'right' }], cue: 'eliteSting', title: card('The Pale Huntsman', 'Lord of the Long Winter'), lines: [say('lord', 'The last warm thing. At last.', 'whisper')] },
         { cam: close('a'), ...shoot('extreme', 'a', 'still'), lines: [say('a', 'Warm enough to bite.', 'whisper')] },
       ]),
     after: (c) =>
-      story('winterCourtAfter', "The Pale Huntsman's Court", 'snow', { a: hero(c[0] ?? 'archer', 256), hunter: giver('hunter', 'The hunter') }, [
+      story('winterCourtAfter', "The Pale Court", 'snow', { a: hero(c[0] ?? 'archer', 256), hunter: giver('hunter', 'The hunter') }, [
         { cam: wide(260, 205), ...shoot('wide', undefined, 'drift'), lines: [tell('The ice court sags. Somewhere, very faintly, water begins to run.')] },
         { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('hunter', 'I can hear it from here. A drip. A real one.')] },
       ]),

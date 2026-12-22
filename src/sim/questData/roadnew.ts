@@ -74,7 +74,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'messengersRelay',
-    title: "The Messenger's Relay",
+    title: "Messenger's Relay",
     giver: 'messenger',
     needs: { kind: 'armies', n: 3 },
     text: 'Win a wave in an army and a wave of the daily',
@@ -94,7 +94,7 @@ export const ROADNEW_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'huntersLastArrow',
-    title: "The Hunter's Last Arrow",
+    title: "The Last Arrow",
     giver: 'hunter',
     needs: { kind: 'all', of: [{ kind: 'army', army: 'beasts' }, { kind: 'tier', tier: 1 }] },
     text: 'Fell the Boar King on Hard with only Marksman heroes on the field',

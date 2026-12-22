@@ -71,10 +71,10 @@ async function begin(page, { shots = false, king = 0, pack = 0 } = {}) {
   await wait(page, 800);
   if (shots) await shot(page, 'boot-title');
   await tapSel(page, '#titleBeat .omPrimary');
-  // (the opening film, if the build plays one: its frame and Skip pictured, then skipped)
+  // (with animations removed, the film's card in its place: its Begin; else the opening film, if the build plays one: its frame and Skip pictured, then skipped)
   for (let i = 0; i < 40; i++) {
     if (await page.evaluate(() => !!document.querySelector('#kingPick .kpKing'))) break;
-    const skip = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getBoundingClientRect().width > 0 && /^Skip/.test(x.textContent.trim())); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, Math.round(r.width), Math.round(r.height), b.id || b.className]; });
+    const skip = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getBoundingClientRect().width > 0 && /^(Skip|Begin)/.test(x.textContent.trim())); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, Math.round(r.width), Math.round(r.height), b.id || b.className]; });
     if (skip) {
       if (shots) { await wait(page, 1500); await shot(page, 'boot-film'); console.log('   film skip', JSON.stringify(skip)); }
       await page.touchscreen.tap(skip[0], skip[1]);

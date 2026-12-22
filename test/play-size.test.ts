@@ -17,7 +17,12 @@ test('a picture imported by the code is a file unless it is small, and the servi
   assert.match(build, /assetNames: '\[dir\]\/\[name\]-\[hash\]'/);
   // (the list comes from what the build wrote, and goes into FILES, which the worker caches whole on install)
   assert.match(build, /ART_FILES = Object\.keys\(result\.metafile\.outputs\)/);
-  assert.match(build, /\$\{ART_FILES\.map\(\(f\) => `'\$\{f\}'`\)\.join\(', '\)\}\];/);
+const files = /const FILES = \[\.\.\.new Set\(eval\(.*\n/.exec(build)?.[0] ?? '';
+  assert.ok(files.includes("ART_FILES.map((f) => `'${f}'`).join(', ')"), 'every picture left as a file is in the list');
+  assert.match(build, /\.replace\('__FILES__', \(\) => quoted\(FILES\)\)/);
+  // (and a build whose list misses one fails: held to what it wrote)
+  assert.match(build, /const faults = listFaults\(out\);/);
+  assert.match(build, /faults\.unlisted\], \['in FILES but not written', faults\.missing\]/);
   // (the worker is written once the build knows the files, in a plain build and on every rebuild of `npm run dev`)
   assert.match(build, /writeServiceWorker\(\);\n    \}\);/);
 });

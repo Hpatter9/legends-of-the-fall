@@ -255,7 +255,7 @@ import { deployBox, deployClear, deployFit, deployView, type Top } from './rende
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, hushMoment, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
@@ -4010,8 +4010,11 @@ class Game {
       if ($('settings').hidden && this.paused === 'player' && !this.pauseCard) this.showPauseCard(true);
       // (FIX-FINGERS: a fight ran on under Settings, unseen. It is held while Settings is open and runs on as it closes; one the player
       // had paused stays paused, its card back)
-      if (!$('settings').hidden) this.pauseFight('settings', false);
+      const open = !$('settings').hidden;
+      if (open) this.pauseFight('settings', false);
       else if (this.paused === 'settings') this.resumeFight();
+      // (a fight held before Settings opened, by the player or a card, is heard only while Settings is up, and goes back to its quiet)
+      if (this.paused && this.paused !== 'settings') holdSound(!open);
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
@@ -4058,7 +4061,10 @@ class Game {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
-    holdSound(true);
+    // (FIX-FINGERS, the director's call: under Settings the music plays on, so its slider can be set by ear, as at the camp: the fight, held,
+    //  makes no sound of its own, and an ultimate's build-up still ringing fades)
+    if (why === 'settings') hushMoment();
+    else holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
     diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
@@ -5584,7 +5590,8 @@ class Game {
     const token = ++this.riseToken;
     const go = () => {
       if (performance.now() > until || token !== this.riseToken) return;
-      if (!$('result').hidden || this.homeUp || this.chain.active) return void setTimeout(go, 300);
+      // (FIX-UI: and while the fight is over and its card not up yet: the plates slipped in just before it, and lay on its first lines)
+      if (!$('result').hidden || this.b.phase !== 'deploy' || this.homeUp || this.chain.active) return void setTimeout(go, 300);
       // (the march over: once every hero is on show (on the board or its bench card), or a few seconds on, whichever is first)
       shownAt ??= performance.now();
       if (items.some((i) => i.lines.length && !i.at()) && performance.now() - shownAt < 4000) return void setTimeout(go, 300);
@@ -5849,6 +5856,10 @@ class Game {
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
       if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
+      // (FIX-EYES: a screen reader comes to it as a button, by the hero's name)
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', `${heroName(h.kind)}, ${def.name}, grade ${h.grade}, level ${this.levelOf(h)}`);
       card.title = `${def.role} · Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'deploy') return;
@@ -6563,6 +6574,7 @@ class Game {
       const fx = document.createElement('small');
       iconText(fx, chip.line);
       pill.append(head, fx);
+      pill.setAttribute('aria-label', chip.said);
       pill.addEventListener('click', () => openArmyMatchCard(facing, kindsOf(this.b.units), heroName, armyById(facing)?.name ?? facing));
       strip.append(pill);
     }
@@ -6580,6 +6592,8 @@ class Game {
       // (TRAIT-PERKS: a pip for each of the three tiers, lit when reached)
       const pips = document.createElement('i');
       pips.className = 'tpips';
+      // (FIX-EYES: the count before them says it; read out, they were "pip empty pip empty pip empty")
+      pips.setAttribute('aria-hidden', 'true');
       iconText(pips, tierPips(c.trait.id, kindsOf(this.b.units), lead));
       head.append(pips);
       pill.append(head);
@@ -6780,7 +6794,14 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   navigator.serviceWorker.register('sw.js').catch(() => {});
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
-  if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+  // (QUICK-UPDATES: said again every minute for the first half hour: a browser stops a worker's work a few minutes after the last word to
+  //  it, and a first install of the whole game on a slow connection takes longer; the worker fetches only what is still missing)
+  if (browserFlags().standalone) {
+    const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+    say();
+    let said = 0;
+    const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
+  }
 }
 
 /** FIX-SAVES 2: where the heroes stand, for the run about to be written (the page's, set as the game starts): the tiles the player set

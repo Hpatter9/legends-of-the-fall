@@ -38,7 +38,7 @@
 .crBoon .pbIco { grid-row:1 / 3; width:24px; height:24px; }
 .crBoon b { font:700 13px/1.1 var(--body); color:#e4d8b3; }
 .crBoon small { font:10px/1.1 var(--body); color:#b9bea4; }
-.crBoon:not(.on) { opacity:.55; }
+.crBoon:not(.on) { opacity:.68; }
 .crChevron { width:12px; height:16px; object-fit:contain; flex:none; }
 @media (max-width:374px) {
   .crHead { padding:8px; gap:5px; }

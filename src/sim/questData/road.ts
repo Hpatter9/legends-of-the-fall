@@ -20,7 +20,7 @@ const PEDLAR: readonly QuestDef[] = [
   },
   {
     id: 'pedlarsPans',
-    title: 'Guaranteed Orc-Proof Pans',
+    title: 'Orc-Proof Pans',
     giver: 'pedlar',
     needs: { kind: 'army', army: 'orcs' },
     text: 'Fell 40 foes of the Orc Warband, in any mode',
@@ -36,7 +36,7 @@ const PEDLAR: readonly QuestDef[] = [
   },
   {
     id: 'clockworkSnuffbox',
-    title: 'The Clockwork Snuffbox',
+    title: 'Clockwork Snuffbox',
     giver: 'pedlar',
     needs: { kind: 'armies', n: 2 },
     text: "The king casts 10 spells, across fights",

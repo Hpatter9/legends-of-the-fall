@@ -27,7 +27,7 @@ button {
   border-style: solid; border-width: 10px 10px 12px; border-radius: 0; background: none; padding: 0 6px; box-shadow: none; text-shadow: 0 2px 0 var(--black); min-height: 44px;
   border-image: url(ui/btn.png) 5 5 6 fill / 10px 10px 12px stretch; transition: none;
 }
-button:active:not(:disabled) { transform: none; filter: none; border-image-source: url(ui/btn-down.png); padding-top: 2px; padding-bottom: 0; }
+button:active:not(:disabled) { transform: none; filter: none; border-image-source: url(ui/btn-down.png); }
 button:disabled { opacity: 1; border-image-source: url(ui/btn-off.png); color: var(--s11); }
 button.primary, .hmBig, .setting .toggle.on, .setting .pair button.on {
   background: none; border-style: solid; border-width: 10px 10px 12px; border-image: url(ui/btn-gold.png) 5 5 6 fill / 10px 10px 12px stretch; overflow: hidden; color: var(--btn-ink);

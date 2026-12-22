@@ -66,7 +66,14 @@ const names = () => [...document.querySelectorAll('button, a[href], input, selec
   const said = (n) => (n.nodeType === 3 ? n.textContent : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' ? '' : n.getAttribute('aria-label') ?? (n.tagName === 'IMG' ? n.alt : [...n.childNodes].map(said).join(' ')));
   const name = (by || e.getAttribute('aria-label') || (e.labels?.length ? [...e.labels].map(said).join(' ') : '') || said(e) || e.title || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ');
   return { at: (e.parentElement?.id ? '#' + e.parentElement.id + ' > ' : '') + (e.id ? '#' + e.id : `${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).slice(0, 3).join('.')}`), name };
-}).filter((n) => !/[\p{L}\p{N}]/u.test(n.name));
+});
+
+/** What a finger can tap that a screen reader never comes to: a thing drawn with a pointer's hand that is no control and holds or is held by
+ *  none. */
+const unheard = () => {
+  const ctl = 'button, a[href], input, select, label, summary, [role=button], [role=switch], [role=tab], [role=slider], [role=option], [tabindex="0"]';
+  return [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).cursor === 'pointer' && getComputedStyle(e.parentElement).cursor !== 'pointer' && !e.closest(ctl) && !e.querySelector(ctl) && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map((e) => `${e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).trim().split(/\s+/).slice(0, 2).join('.')} "${(e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`);
+};
 
 const moving = () => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.checkVisibility?.({ checkOpacity: true })).map((a) => {
   const t = a.effect.target, tm = a.effect.getComputedTiming();
@@ -74,7 +81,8 @@ const moving = () => document.getAnimations().filter((a) => a.playState === 'run
 });
 
 export async function eyes(page, name, file) {
-  const rec = { shot: name, names: await page.evaluate(names) };
+  const said = await page.evaluate(names);
+  const rec = { shot: name, names: said.filter((n) => !/[\p{L}\p{N}]/u.test(n.name)), said, unheard: await page.evaluate(unheard) };
   if (process.env.REDUCED) rec.moving = await page.evaluate(moving);
   // (everything made to answer a touch while the words are found, so a layer that lets taps through still counts as what is on top)
   const touch = await page.addStyleTag({ content: '*, *::before, *::after { pointer-events: auto !important; }' });

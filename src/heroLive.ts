@@ -235,7 +235,8 @@ export class HeroLivePanel {
       : v.deploy
         ? ''
         : '<span class="fhlNone">No buffs or ailments</span>';
-    this.put('.fhlFx', `${fxKey}|${this.tip}|${!!v.deploy}`, fx);
+    // (FIX-UI: not written again for the one picked, whose mark `writeTip` moves by itself: the row rebuilt under a finger lost its tap)
+    this.put('.fhlFx', `${fxKey}|${!!v.deploy}`, fx);
     this.el.querySelector<HTMLElement>('.fhlFx')!.hidden = !fx;
     this.writeTip();
     const notes = v.notes.map((n) => `<span>${esc(n)}</span>`).join('');
@@ -291,7 +292,7 @@ export class HeroLivePanel {
         (!d ? ' Take it off between waves.' : d.sockets ? ` <button type="button" class="fhlOff" data-off="${r.id}" aria-label="${esc(`Take ${r.name} off, back to the bag`)}">Take off</button>` : '');
       if (p.innerHTML !== html) p.innerHTML = html;
       p.hidden = false;
-      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone')) b.classList.toggle('on', b.dataset.fx === this.tip);
+      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone, .fhlEff')) b.classList.toggle('on', b.dataset.fx === this.tip);
       return;
     }
     for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone.on')) b.classList.remove('on');
