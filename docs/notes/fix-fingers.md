@@ -26,6 +26,12 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
 7. **A chest's button opens the chest it shows**, wherever that chest lies in the pile by then. (Not seen to go wrong: the chest's own show
    covered the button in time. Made safe by rule.)
 
+The director's two calls, on things seen in the hunt:
+
+- **A fight is held while Settings is open** and runs on as it closes; it used to run on unseen. One the player had paused stays paused,
+  with its card back (`paused: 'settings'` in `src/main.ts`).
+- **The defeat sting fades out quickly once the camp is on show** (`setScene` in `src/render/sound.ts`); it rang on for some seconds.
+
 ## The tools
 
 In `tools/fix-fingers/`, against the built game (`ROOT=<folder>` for another build):

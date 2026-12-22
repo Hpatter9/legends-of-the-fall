@@ -74,6 +74,26 @@ const CASES = {
     await p.wait(400);
     if (!(await at(p, '.sfNode'))) return 'the spell nodes did not come back once Settings was closed';
   },
+  async 'fight-held-by-settings'(p) {
+    await run(p, true);
+    const t = () => p.page.evaluate(() => window.__game.b.t);
+    await backTo(p, () => !document.querySelector('#settings').hidden, 'Settings');
+    const a = await t();
+    await p.wait(2000);
+    if ((await t()) !== a) return `the fight ran on under Settings (${a} to ${await t()})`;
+    await p.fingers.back();
+    await p.wait(2500);
+    if ((await t()) === a) return 'the fight did not run on once Settings was closed';
+    // (paused by the player first: it stays paused, the card back)
+    await p.fingers.tap(await need(p, '#pause'));
+    await p.wait(700);
+    await p.fingers.tap(await need(p, '#fightPause .omChoice'));
+    await need(p, '#settings');
+    const b = await t();
+    await p.fingers.back();
+    await p.wait(2000);
+    if ((await t()) !== b || !(await at(p, '#fightPause'))) return 'a fight the player had paused ran on as Settings closed';
+  },
   async 'horn-fan-back'(p) {
     await run(p, true);
     await p.fingers.tap(await need(p, '.ehFight', 30000));

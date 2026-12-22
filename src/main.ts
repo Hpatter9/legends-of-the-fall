@@ -3945,6 +3945,10 @@ class Game {
     // (PAUSE-TIPS: Settings opened from the paused card puts the card back as it closes, the fight still paused)
     new MutationObserver(() => {
       if ($('settings').hidden && this.paused === 'player' && !this.pauseCard) this.showPauseCard(true);
+      // (FIX-FINGERS: a fight ran on under Settings, unseen. It is held while Settings is open and runs on as it closes; one the player
+      // had paused stays paused, its card back)
+      if (!$('settings').hidden) this.pauseFight('settings', false);
+      else if (this.paused === 'settings') this.resumeFight();
     }).observe($('settings'), { attributes: true, attributeFilter: ['hidden'] });
     $('auto').addEventListener('click', () => autoPlaceOpen(this.meta) && this.autoArrange(true));
     $('autoStop').addEventListener('click', () => this.endAuto('stopped'));
@@ -3976,7 +3980,8 @@ class Game {
   /* -------------------------------------------------------------- PAUSE-TIPS: the pause, and the wave's unlock tutorials */
 
   /** Why the fight is held, or null while it runs: the player's pause (the medallion, or the page hidden), or a wave's tutorials. */
-  private paused: 'player' | 'tips' | null = null;
+  // (FIX-FINGERS, the director's call: 'settings', Settings open over a running fight; it runs on as Settings closes)
+  private paused: 'player' | 'tips' | 'settings' | null = null;
   private pauseCard: OrnateMenu | null = null;
   /** The tutorials due as this wave's fight begins (`dueAt`: at most `WAVE_CAP`), shown before its first tick. */
   private waveTips: TutorialId[] = [];
@@ -3986,14 +3991,14 @@ class Game {
 
   /** Hold the fight where it is: the renderer stops stepping the battle (the sim is never touched), the shows and effects stand still,
    *  the sound's clock stops, and the picture is drawn at a few frames a second. `asked`: the player's own tap (else the page hid). */
-  private pauseFight(why: 'player' | 'tips', asked: boolean): void {
+  private pauseFight(why: 'player' | 'tips' | 'settings', asked: boolean): void {
     if (this.b.phase !== 'fight' || this.homeUp) return;
     if (this.paused) return;
     this.paused = why;
     holdSound(true);
     document.body.classList.add('gamePaused');
     $('pause').dataset.on = '';
-    diagMark(why === 'tips' ? 'the fight held for its tutorials' : 'the fight paused');
+    diagMark(why === 'tips' ? 'the fight held for its tutorials' : why === 'settings' ? 'the fight held under Settings' : 'the fight paused');
     if (why === 'player') this.showPauseCard(asked);
   }
 

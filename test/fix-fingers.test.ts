@@ -48,3 +48,18 @@ test('the rune row is put away under the camp, and back at the deploy', () => {
   assert.ok(main.includes("canEdit: () => this.b.phase === 'deploy' && !this.auto && !this.homeUp,"));
   assert.match(main, /this\.homeUp = !home\.hidden;\n\s*this\.syncRunes\(\);/);
 });
+
+test('a fight is held while Settings is open and runs on as it closes; one the player paused stays paused', () => {
+  const watch = main.slice(main.indexOf('// (PAUSE-TIPS: Settings opened from the paused card'), main.indexOf(".observe($('settings')"));
+  assert.match(watch, /if \(!\$\('settings'\)\.hidden\) this\.pauseFight\('settings', false\);\n\s*else if \(this\.paused === 'settings'\) this\.resumeFight\(\);/);
+  // (already paused, by the player or a tutorial, it keeps its own reason, so closing Settings does not let it go)
+  const hold = main.slice(main.indexOf('private pauseFight('), main.indexOf('private pauseFight(') + 500);
+  assert.ok(hold.indexOf('if (this.paused) return;') > 0 && hold.indexOf('if (this.paused) return;') < hold.indexOf('this.paused = why;'));
+});
+
+test('a sting still ringing as the board is left fades out, after the next place’s music is asked for', () => {
+  const s = readFileSync('src/render/sound.ts', 'utf8');
+  const fn = s.slice(s.indexOf('export function setScene('), s.indexOf('/** Holds the music and the ambience down'));
+  assert.match(fn, /const left = music\.place === 'deploy' && placeOf\(scene\) !== 'deploy';\n\s*music = atPlace/);
+  assert.ok(fn.indexOf('syncMusic();') < fn.indexOf('if (left) engine?.music.stopSting();'));
+});
