@@ -29,8 +29,8 @@ const RIGS = {
 };
 
 const CAPTIONS = [
-  [['She wrote the true names', 'of the wood.'], 0.7, 4.3, 4.8], [['The wood came for them.'], 6.4, 9.4, 9.9], [['The oldest came last,', 'for the book.'], 11.0, 14.4, 14.9],
-  [['One page was left.'], 15.3, 16.9, 17.2], [['She wrote her own name', 'upon it.'], 18.1, 21.0, 21.5], [['Winter is bound to her.', 'Her banner is yours.'], 22.8, 27.0, 27.5],
+  [['She wrote their true names,', 'to hold the winter back.'], 0.7, 4.3, 4.8], [['The wood wanted them back.'], 6.4, 9.4, 9.9], [['The oldest of them came', 'to close her book.'], 11.0, 14.4, 14.9],
+  [['“Give them back.”'], 15.3, 16.9, 17.2], [['She gave them back.'], 18.1, 21.0, 21.5], [['On the last page', 'she wrote her own. It held.'], 22.8, 27.0, 27.5],
 ];
 // ---- her, close ----------------------------------------------------------------------------------------------------------------
 
@@ -85,7 +85,7 @@ const chill = (G, C) => { Object.assign(G, COLD); Object.assign(C, { uWK: 1, uW:
 const SCRIPT = { style: 'italic', left: true, col: '#6fe3ff', space: 0.6 };
 
 /** Her study in the wood: close, in profile, writing on the bark in frost. */
-const NOTES = [['Oldroot', 470, 384], ['Fenmother', 468, 428], ['Hollow Ash', 466, 482]];
+const NOTES = [['Old Hollow', 470, 384], ['First Leaf', 468, 428], ['Grey Alder', 466, 482]];
 function study(t, G, C) {
   chill(G, C);
   const u = t, cam = [lerp(336, 362, io(seg(u, 0, 5.2))), lerp(600, 634, io(seg(u, 0, 5.2))), lerp(1.12, 1.0, io(seg(u, 0, 5.0)))]; const L = [250, 380];
@@ -119,7 +119,7 @@ function wood(t, G, C) {
   // (trees that lean in and close their hands)
   for (const [x, w, s] of [[96, 34, 2], [318, 26, 6], [462, 30, 9], [604, 40, 12]]) tree(far, x + (big ? 60 * big * Math.sign(x - 400) : 0), 1080, 1300, w, s, t, menace, x < 215 ? 1 : -1);
   // (her notes on their bark; they flicker as the wood objects)
-  const obj = seg(t, 6.6, 7.4), fl = (i) => (1 - 0.75 * seg(t, 9.8, 11)) * (1 - 0.4 * obj * (0.5 + 0.5 * Math.sin(t * 9 + i * 2))); wipe([notes]); camSet(notes, cam); for (const [s, x, y, r, i, px] of [['Rime', 296, 640, -0.06, 0, 34], ['Stillwater', 404, 540, 0.05, 1, 30], ['Briar', 566, 628, -0.04, 2, 36], ['Rook', 446, 706, 0.03, 3, 38], ['Greyalder', 536, 752, 0.05, 4, 30]]) { notes.save(); notes.translate(x + (big ? 60 * big * Math.sign(x - 400) : 0), y); notes.rotate(r); words(notes, s, 0, 0, px, seg(t, 5.6 + i * 0.16, 6.1 + i * 0.16), { ...SCRIPT, alpha: 0.85 * fl(i) }); notes.restore(); }
+  const obj = seg(t, 6.6, 7.4), fl = (i) => (1 - 0.75 * seg(t, 9.8, 11)) * (1 - 0.4 * obj * (0.5 + 0.5 * Math.sin(t * 9 + i * 2))); wipe([notes]); camSet(notes, cam); for (const [s, x, y, r, i, px] of [['Stormfall', 296, 640, -0.06, 0, 34], ['Low Water', 404, 540, 0.05, 1, 30], ['Briar', 566, 628, -0.04, 2, 36], ['Rook', 446, 706, 0.03, 3, 38], ['Rootmother', 536, 752, 0.05, 4, 30]]) { notes.save(); notes.translate(x + (big ? 60 * big * Math.sign(x - 400) : 0), y); notes.rotate(r); words(notes, s, 0, 0, px, seg(t, 5.6 + i * 0.16, 6.1 + i * 0.16), { ...SCRIPT, alpha: 0.85 * fl(i) }); notes.restore(); }
   // (eyes, opening between the trees)
   for (let i = 0; i < 7; i++) { const k = seg(t, 6.7 + 0.14 * i, 6.95 + 0.14 * i) * (1 - seg(t, 8.6, 8.9)); const blink = Math.abs(Math.sin(t * 0.9 + i * 1.7)) > 0.09 ? 1 : 0.1; const [x, y] = toScreen(cam, [[320, 800], [464, 836], [606, 812], [108, 700], [322, 930], [462, 966], [606, 930]][i]); for (const s of [-1, 1]) ember(glow, x + s * 10, y + s * 1.5 * (i % 2 ? 1 : -1), 7.5 * blink, [0.75, 0.72, 0.95], 0.8 * k, 1.5); }
   mid.fillStyle = '#000'; ground(mid, 1062, 16, 1.4);
