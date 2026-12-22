@@ -1,6 +1,6 @@
-# FIX-UI: five hand-drawn cards moved onto the standard ornate menu
+# FIX-UI: hand-drawn cards moved onto the standard ornate menu
 
-The owner's standing rule is that every menu is built with `src/ornateMenu.ts` (`docs/notes/ui-standard.md`). Five cards were still
+The owner's standing rule is that every menu is built with `src/ornateMenu.ts` (`docs/notes/ui-standard.md`). The first five cards below were still
 drawn by hand, and `test/ui-standard.test.ts` did not see them because they set no `role="dialog"`. Each was moved in a commit of its
 own, keeping its words, what its buttons do and the hooks other code reads.
 
@@ -11,6 +11,8 @@ own, keeping its words, what its buttons do and the hooks other code reads.
 | The Satchel | `openPack` in `src/events.ts` | `#satchel`, a card: "Satchel", "Boons, runes and remedies" under it | the Boons, rune tray and remedies as drawn; the sound quietens under it (`onShow`); no scroll at 393x852 |
 | The fight's skill and ultimate sheet | `openInfo`, `buildInfo` in `src/fightHud.ts` | `#skillSheet`, a card set just above the hero rows | the fight held while it is open (`holding`), resumed by Close, a tap outside, Escape or Back; the tabs change the move in place |
 | The road's event cards | `raise`, `drawEvent` in `src/events.ts` | `#events`, a card: the painting, words, purse and options in the body | the page id `events` (the fight and the notices wait on it); drawn in place after a choice; no way out but its own choices |
+| The unit's info card | `UnitInfoCard` in `src/unitInfo.ts` | `#unitInfo`, the same card as the skill sheet with the unit's portrait for the icon | the press-and-hold (the lifted finger never closes it); a tap outside, Close or Back closes it; Close now stands at the foot, in reach however long the card |
+| The trophy wall | `src/trophyWall.ts` | (it was a standard menu already) | its old overlay, an empty holder still on two pages, and the old card's styles are gone |
 
 Things worth knowing:
 
@@ -21,8 +23,6 @@ Things worth knowing:
 - **The road's card cannot be sent away unanswered.** A standard menu closes on Escape and the phone's Back. The old card did not, so
   `events.ts` brings a card with its event still pending straight back. Hiding `#events` from outside (the tools do, to skip a card)
   still shuts it without an answer.
-- **The unit's info card** (`unitInfo.ts`, a press-and-hold between waves) still draws its own `.fhSheet` and `.fsCard`. It is on the
-  test's list of cards from before the standard, and was not part of this job.
 
 ## The test
 

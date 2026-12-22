@@ -227,17 +227,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 
 /** The Defeated Boss Trophy Wall. LOOSE-ENDS: the standard ornate card (`ornateMenu`, `#trophyWall`), with its plaques in a well and Close
- *  at its foot; a plaque's account is a standard card of its own (`#trophyDetail`). `root` stays an empty, hidden holder the pages that
- *  host the wall still append (FIGHT-FIXES: it must never stand over them). */
+ *  at its foot; a plaque's account is a standard card of its own (`#trophyDetail`). Closed, it has nothing on
+ *  the page (FIGHT-FIXES: an empty overlay of its own once stood over the castle). */
 export class TrophyWallModal {
-  readonly root = el('div', 'twOverlay');
   private grid = el('div', 'twGrid');
   private meta: Meta | null = null;
   private menu: OrnateMenu | null = null;
-
-  constructor() {
-    this.root.hidden = true;
-  }
 
   public open(meta: Meta): void {
     play('tap');

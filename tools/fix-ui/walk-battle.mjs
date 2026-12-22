@@ -108,7 +108,7 @@ async function shut(page) {
     for (const b of [...document.querySelectorAll('button')].filter((b) => seen(b) && /^(Close|Not now|Cancel)$/.test(b.textContent.trim()))) b.click();
     const a = document.getElementById('askNo');
     if (seen(a)) a.click();
-    document.querySelector('.uiSheet:not([hidden])')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    document.querySelector('#unitInfo')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     for (const b of document.querySelectorAll('#deployLive .fhlBack, .fsClose')) if (seen(b)) b.click();
   });
   await sleep(page, 350);

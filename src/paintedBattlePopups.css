@@ -1,7 +1,6 @@
 /* Continue the approved combat materials on existing popup components.
    This changes their skin and readability, not their lifecycle or game rules. */
-.fhSheet .fsCard,
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .om {
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .om {
   box-sizing: border-box;
   border: 6px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 9px / 0 stretch;
@@ -12,21 +11,9 @@
   image-rendering: auto;
   font-family: var(--body);
 }
-.fhSheet .fsCard { max-height: calc(100dvh - var(--fs-dock, 8px) - 36px); padding: 12px; font-size: 14.5px; line-height: 1.35; }
-.fhSheet .fsHead { gap: 10px; }
-.fhSheet .fsHead b { font: 700 21px/1.12 var(--display); color: #f1d29a; text-shadow: none; }
-.fhSheet .fsHead small { font: 400 13px/1.25 var(--body); color: #c5c7b5; }
-.fhSheet .fsClose { width: 62px; flex: 0 0 62px; min-height: 44px; font-size: 14px; }
-.fhSheet .fsCard p { margin: 12px 0; }
-.fhSheet .fsCard dl { gap: 7px 12px; margin-bottom: 12px; }
-.fhSheet .fsCard dt { color: #dfc08a; }
-.fhSheet .fsCard dd { min-width: 0; overflow-wrap: anywhere; }
-.fhSheet .fsTiers { gap: 7px; }
-.fhSheet .fsTiers li { padding: 8px; font-size: 14px; border-left-width: 2px; }
 
 /* Buttons use a different painted material so choices stand apart from panels. */
-.fhSheet .fsCard button,
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .om button {
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .om button {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
   border-radius: 0;
@@ -36,15 +23,14 @@
   text-shadow: none;
 }
 #satchel .pick.on,
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .omChoice.on {
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .omChoice.on {
   box-shadow: inset 0 0 0 2px #efd292, inset 0 0 16px #cda35928;
   color: #fff2cc;
 }
-.fhSheet .fsCard button:focus-visible,
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .om button:focus-visible {
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .om button:focus-visible {
   outline: 2px solid #ffe4a5; outline-offset: 2px;
 }
 
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .omTitle { color: #f1d29a; }
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .omWell { background: #07110c99; border-color: #9c8051; }
-:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #events) .omFoot { background: #0c1810; }
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .omTitle { color: #f1d29a; }
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .omWell { background: #07110c99; border-color: #9c8051; }
+:is(#marchOrders, #relicCard, #tacticSheet, #satchel, #skillSheet, #unitInfo, #events) .omFoot { background: #0c1810; }

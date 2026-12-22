@@ -287,7 +287,7 @@ export class CastleScene {
     this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run but the Daily');
     this.stage.append(this.nav, this.mapPanel);
     this.scroll.append(this.stage);
-    this.root.append(this.scroll, this.trophyModal.root);
+    this.root.append(this.scroll);
     // (the map fills the page and pans itself: the page never scrolls under it)
     this.root.classList.add('kmOn');
   }

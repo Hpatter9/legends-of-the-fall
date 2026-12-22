@@ -13,7 +13,7 @@ import { newMeta } from '../src/sim/meta';
 /** The dialogs built before the standard: each still draws its own card. Move one onto `ornateMenu` and take it off this list; never add one. */
 const BEFORE_THE_STANDARD = [
   'chestStash.ts', 'earnedArrival.ts', 'eidolonBinding.ts', 'eidolonChainView.ts',
-  'questCard.ts', 'revealCard.ts', 'settingsPicker.ts', 'shopView.ts', 'stallView.ts', 'unitInfo.ts',
+  'questCard.ts', 'revealCard.ts', 'settingsPicker.ts', 'shopView.ts', 'stallView.ts',
 ];
 
 const sources = (dir: string): string[] =>
@@ -58,10 +58,10 @@ const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuild
 
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
-  // (the deploy screen and the fight; `.fhSheet` is the unit's info card's now, `unitInfo.ts`: the skill's sheet left it)
-  '.fhSheet', '.uiSheet', '#ask', '#autoSum', '#result', '#recap', '.rcSheet',
+  // (the deploy screen and the fight)
+  '#ask', '#autoSum', '#result', '#recap', '.rcSheet',
   // (the home pages)
-  '#hmSheet', '#ptSheet', '.spOverlay', '.twOverlay', '.twDetailOverlay',
+  '#hmSheet', '#ptSheet', '.spOverlay',
   // (rewards and reveals)
   '.chestShow', '.unlock', '.earnedArrival', '.ehSheet', '.ebLayer', '.ecnLayer',
 ];
@@ -119,7 +119,7 @@ test('every layer over the page is the standard menu, a listed hand-drawn card f
 });
 
 test('the hand-drawn cards FIX-UI moved are standard menus', () => {
-  for (const [file, marker] of [['codexView.ts', 'function sheet('], ['tacticsView.ts', 'private openForms('], ['events.ts', '  openPack('], ['fightHud.ts', '  private buildInfo('], ['events.ts', '  private raise(']] as const) {
+  for (const [file, marker] of [['codexView.ts', 'function sheet('], ['tacticsView.ts', 'private openForms('], ['events.ts', '  openPack('], ['fightHud.ts', '  private buildInfo('], ['events.ts', '  private raise('], ['unitInfo.ts', '  open(v: UnitInfo']] as const) {
     const src = readFileSync(`src/${file}`, 'utf8');
     assert.match(src, /from '\.\/ornateMenu'/, `${file} imports the standard menu`);
     const body = src.slice(src.indexOf(marker));

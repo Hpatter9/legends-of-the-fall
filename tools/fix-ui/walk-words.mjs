@@ -164,13 +164,13 @@ for (const [name, kinds] of [['unitInfoA', LONG_HEROES.slice(0, 4)], ['unitInfoB
         await ev(page, (kind) => { const g = window.__game; g.openInfo(g.b.units.find((u) => u.def === kind)); }, kind);
         await wait(page, 800);
         await snap(page, `info-${kind}`);
-        say(`info-${kind}`, await cutOf(page, '.uiSheet'));
+        say(`info-${kind}`, await cutOf(page, '#unitInfo'));
         // (each tab or fold of the card, and its foot when it scrolls)
-        const sc = await ev(page, () => { const c = document.querySelector('.uiSheet .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight} ${sc.className}`; });
+        const sc = await ev(page, () => { const c = document.querySelector('#unitInfo .uiCard'); if (!c) return 'no card'; const sc = [c, ...c.querySelectorAll('*')].find((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4); if (!sc) return ''; sc.scrollTop = sc.scrollHeight; return `scrolls ${sc.scrollHeight}/${sc.clientHeight} ${sc.className}`; });
         if (sc) { console.log('   ', kind, sc); if (sc !== 'no card') await snap(page, `info-${kind}-foot`); }
         // (the long line itself brought to the middle of the card)
         const long = { bellWarden: 'Sanctuary Vault', paladin: 'Holy Nova', werewolf: 'Full Moon', druid: 'Wild Shape', warlock: 'Circle of Death', tyrant: 'Bane', wolfBard: 'Catchy Tune' }[kind];
-        const found = await ev(page, (long) => { const c = document.querySelector('.uiSheet .uiCard'); const e = [...c.querySelectorAll('*')].filter((x) => !x.children.length && x.textContent.trim() === long).pop(); e?.scrollIntoView({ block: 'start' }); return !!e; }, long);
+        const found = await ev(page, (long) => { const c = document.querySelector('#unitInfo .uiCard'); const e = [...c.querySelectorAll('*')].filter((x) => !x.children.length && x.textContent.trim() === long).pop(); e?.scrollIntoView({ block: 'start' }); return !!e; }, long);
         if (found) await snap(page, `info-${kind}-long`);
         await ev(page, () => window.__game.info.close());
         await wait(page, 350);
