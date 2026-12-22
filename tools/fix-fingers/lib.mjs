@@ -122,7 +122,7 @@ export function inPage() {
         hidden: document.hidden,
         auto: !!g?.auto,
         speed: g?.speed ?? null,
-        holds: (() => { try { return { eid: !!g?.eid?.holds, ult: !!g?.ultm?.queue?.current, intro: !!g?.intro, scene: g?.sceneHold ?? 0, waveTips: g?.waveTips?.length ?? 0, inspect: document.body.classList.contains('inspectPaused') }; } catch { return null; } })(),
+        holds: (() => { try { return { eid: !!g?.eid?.holds, ult: !!g?.ultm?.queue?.current, intro: !!g?.intro, scene: g?.sceneHold ?? 0, sheet: !!g?.hud?.holding, seal: !!g?.seal?.isOpen, waveTips: g?.waveTips?.length ?? 0, inspect: document.body.classList.contains('inspectPaused') }; } catch { return null; } })(),
         top: top ? (top.id || String(top.className).split(' ')[0] || top.tagName) : null,
         wallet: g?.meta ? { crowns: g.meta.crowns, stones: g.meta.stones, heroes: g.meta.unlocked.length, shards: Object.values(g.meta.shards ?? {}).reduce((n, x) => n + x, 0), stash: g.meta.stash?.length ?? 0, castle: Object.values(g.meta.castle ?? {}).reduce((n, x) => n + (typeof x === 'number' ? x : 0), 0), gold: g.run?.gold ?? null, lives: g.run?.lives ?? null, roster: g.run?.roster?.length ?? null, runes: g.run?.runes?.bag?.length ?? null, stage: g.run?.stage ?? null, mode: g.run?.mode?.kind ?? null } : null,
         errors: window.__ff.errors.splice(0),
@@ -151,7 +151,14 @@ export async function phone(browser, base, { w = 393, h = 852, save = null, stor
   const fingers = {
     async tap(p, hold = 40) { await send('touchStart', [p]); await wait(hold); await send('touchEnd', []); },
     /** Two taps on one spot, `gap` ms apart (a finger that bounces). */
-    async double(p, gap = 30) { await this.tap(p, 15); if (gap) await wait(gap); await this.tap(p, 15); },
+    // (stamped with the finger's own times and sent without waiting for the page's answers: a page under load took half a second to answer
+    // each, and the "bounce" became two slow taps)
+    async double(p, gap = 30) {
+      const t = Date.now() / 1000;
+      const pt = [{ x: p.x, y: p.y, id: 0, radiusX: 8, radiusY: 8, force: 1 }];
+      const one = (type, at, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: t + at / 1000 }).catch(() => {});
+      await Promise.all([one('touchStart', 0, pt), one('touchEnd', 15, []), one('touchStart', 15 + gap, pt), one('touchEnd', 30 + gap, [])]);
+    },
     /** Two fingers down on two spots, almost at once, lifted one after the other. */
     async two(a, b, gap = 10) { await send('touchStart', [{ ...a, id: 0 }]); if (gap) await wait(gap); await send('touchStart', [{ ...a, id: 0 }, { ...b, id: 1 }]); await wait(40); await send('touchEnd', [{ ...b, id: 1 }]); await wait(15); await send('touchEnd', []); },
     /** A drag from `a` to `b`: let go there ('drop'), or taken away by the phone ('cancel': a call, a gesture of the system's). */

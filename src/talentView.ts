@@ -6,7 +6,7 @@
 // at 2x, never smoothed), one for each kind of effect (`sim/talentGlyph.ts`). Over the tree, "Auto" (TALENT-AUTO) shows the nodes
 // `sim/talentAuto.ts` would learn for the free points, in order, in the same box, and learns them on Confirm.
 
-import { answersSure } from './sureRules';
+import { answersSure, tapAt } from './sureRules';
 import { saveMeta, type Meta } from './sim/meta';
 import { KITS } from './sim/abilities';
 import {
@@ -274,7 +274,7 @@ export function drawTalents(meta: Meta, kind: string, changed: () => void = () =
         return;
       }
       // (FIX-FINGERS: a finger's bounce is no answer)
-      if (!answersSure(askedAt, performance.now())) return;
+      if (!answersSure(askedAt, tapAt())) return;
       respec(meta, kind);
       confirming = false;
       commit();

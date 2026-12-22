@@ -4,7 +4,7 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
-import { answersSure } from './sureRules';
+import { answersSure, tapAt } from './sureRules';
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
 import signpostUrl from './art/castle/signpost.png';
@@ -1472,7 +1472,7 @@ export class Home {
             return;
           }
           // (FIX-FINGERS: a finger's bounce is no answer)
-          if (!answersSure(Number(back.dataset.at), performance.now())) return;
+          if (!answersSure(Number(back.dataset.at), tapAt())) return;
           if (recall(m, c, Date.now())) {
             saveMeta(m);
             this.refresh();

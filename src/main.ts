@@ -64,7 +64,7 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
-import { answersSure } from './sureRules';
+import { answersSure, tapAt } from './sureRules';
 import { showStartFailed } from './startFailed';
 import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
@@ -5766,7 +5766,7 @@ class Game {
           return;
         }
         // (FIX-FINGERS: a finger's bounce is no answer: it sold the hero before the question could be read)
-        if (h.grade > 1 && !answersSure(askedAt, performance.now())) return;
+        if (h.grade > 1 && !answersSure(askedAt, tapAt())) return;
         clearTimeout(sure);
         this.recycleHero(h.id, card);
       });

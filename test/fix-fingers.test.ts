@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { BACK_LAYERS } from '../src/backRules';
-import { answersSure, SURE_READ_MS } from '../src/sureRules';
+import { answersSure, SURE_READ_MS, tapAt } from '../src/sureRules';
 import { aimRate, AIM_RATE } from '../src/spellFanRules';
 
 const main = readFileSync('src/main.ts', 'utf8');
@@ -27,8 +27,16 @@ test('a "Sure? Tap again" is not answered by the bounce of the finger that asked
   assert.equal(answersSure(1000, 1050), false);
   assert.equal(answersSure(1000, 1300), false, 'an eager double tap');
   assert.equal(answersSure(1000, 1000 + SURE_READ_MS), true);
+  // (made before the question was up, however late a stuttering page handles it)
+  assert.equal(answersSure(1600, 1020), false);
+  // (the finger's own time, off the event being handled; none being handled, now)
+  const g = globalThis as { event?: unknown };
+  g.event = { timeStamp: 1020 };
+  assert.equal(tapAt(), 1020);
+  delete g.event;
+  assert.ok(Math.abs(tapAt() - performance.now()) < 50);
   // (every button that asks twice goes through the rule: Start over, a game that could not start, leaving a run, Recycle, Respec, Recall, Retire)
-  for (const f of ['settings', 'startFailed', 'twoTap', 'main', 'talentView', 'home', 'menuHeroes']) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), /!?answersSure\(/, f);
+  for (const f of ['settings', 'startFailed', 'twoTap', 'main', 'talentView', 'home', 'menuHeroes']) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), /answersSure\([^\n]+, tapAt\(\)\)/, f);
   // (and a new one that asks in its own way is caught: whoever writes "Sure?" or "Tap again" on a button uses the rule)
   for (const f of readdirSync('src').filter((x) => x.endsWith('.ts') && x !== 'startFailedRules.ts' && x !== 'sureRules.ts')) {
     const src = readFileSync(`src/${f}`, 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
@@ -62,4 +70,11 @@ test('a sting still ringing as the board is left fades out, after the next place
   const fn = s.slice(s.indexOf('export function setScene('), s.indexOf('/** Holds the music and the ambience down'));
   assert.match(fn, /const left = music\.place === 'deploy' && placeOf\(scene\) !== 'deploy';\n\s*music = atPlace/);
   assert.ok(fn.indexOf('syncMusic();') < fn.indexOf('if (left) engine?.music.stopSting();'));
+});
+
+test('a popup that came up beneath a menu does not swallow the taps on that menu', () => {
+  const g = readFileSync('src/popupGuard.ts', 'utf8');
+  assert.ok(g.includes("t.closest('.omVeil')") && g.includes('now - o.at < GUARD_MS && under(o)'));
+  // (only the young one lying under the tapped menu is left out: a menu's own youth, and a popup over it, still count)
+  assert.match(g, /layer === o\.e \|\| layer\.contains\(o\.e\) \|\| o\.e\.contains\(layer\)\) return false;/);
 });

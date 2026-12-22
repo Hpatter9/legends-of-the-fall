@@ -11,8 +11,8 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
 1. **One stuttering tap wiped the whole keep.** Settings' Start over asks "Sure? Tap again", but took any second tap as the answer: a
    finger that bounces (two taps 20 ms apart) asked and answered in one go. The same hole was under every button that asks twice:
    selling a hero of two stars or more (Recycle), a hero's talent Respec, leaving or losing a run for a new one, a mentor's Recall and
-   Retire, and Start over on the "could not start" card. The answer now counts only once the question has been up for half a second
-   (`src/sureRules.ts`); a test fails if a new button asks in its own way without the rule.
+   Retire, and Start over on the "could not start" card. The answer now counts only once the question has been up for half a second,
+   by the time the finger touched the glass, not the time a busy page got round to it (`src/sureRules.ts`); a test fails if a new button asks in its own way without the rule.
 2. **The king's spells could be cast through Settings.** In a fight, Back or the gear opens Settings, and the four small spell nodes lay
    on top of its list and took its taps. They are hidden while Settings is up (`body.settingsUp`).
 3. **Back could not put the War Horn away.** With the horn's fan open, Back opened Settings underneath it, and every later Back did
@@ -23,7 +23,14 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
    left at its deploy: heat and battery for nothing. It is put away under the camp and comes back with the deploy.
 6. **A fight could open slowed, or stopped.** A fight that ended with a spell half aimed left the aim's slow pace behind (with "Pause while
    aiming", its stop), and the next fight began at it until it eased back. Each fight begins at its own pace.
-7. **A chest's button opens the chest it shows**, wherever that chest lies in the pile by then. (Not seen to go wrong: the chest's own show
+7. **A bouncing finger pressed any button twice**: a second hero hired, a second rank bought for a spell, the next set claimed. A finger that
+   skips on the glass lands again within 70 ms on the same spot, faster than a person can tap twice. Such a tap and its bounces now make
+   one click between them, on every button of the page (`isBounce` in `src/tapGuardRules.ts`, `src/tapGuard.ts`). Two quick taps still
+   count as two.
+8. **A tip that came up beneath a card swallowed the tap on that card.** The Daily's Fight! did nothing at the first tap when the camp's tip
+   had just come up under it: the popup guard, which holds taps for half a second after a popup appears, counted a popup the player
+   could not see. One lying under the menu that was tapped no longer counts (`src/popupGuard.ts`).
+9. **A chest's button opens the chest it shows**, wherever that chest lies in the pile by then. (Not seen to go wrong: the chest's own show
    covered the button in time. Made safe by rule.)
 
 The director's two calls, on things seen in the hunt:

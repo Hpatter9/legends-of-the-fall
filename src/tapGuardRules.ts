@@ -22,3 +22,13 @@ export function isGhostClick(down: TapNode | null, target: TapNode | null, msSin
   if (!down.isConnected) return false;
   return !(down === target || down.contains(target) || target.contains(down));
 }
+
+/** FIX-FINGERS (docs/notes/fix-fingers.md): the longest a finger's bounce is off the glass (ms), and how far it strays (page pixels). A
+ *  person tapping twice as fast as they can lifts for longer than this; a finger that skips on the glass lands again well within it. */
+export const BOUNCE_MS = 70;
+export const BOUNCE_PX = 24;
+
+/** Whether a finger set down at `down` is the same tap bouncing: just lifted (`up`), and landed again on the same spot. Times are the
+ *  events' own (the finger's), so a page that was busy reads them right. */
+export const isBounce = (up: { x: number; y: number; t: number } | null, down: { x: number; y: number; t: number }): boolean =>
+  !!up && down.t >= up.t && down.t - up.t < BOUNCE_MS && Math.hypot(down.x - up.x, down.y - up.y) <= BOUNCE_PX;
