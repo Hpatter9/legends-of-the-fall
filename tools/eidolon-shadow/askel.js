@@ -59,7 +59,7 @@ function prologue(t, G, C) {
     Object.assign(C, { uLightS: toScreen(cam, [lerp(300, 640, under), lerp(300, 1700, under)]), uEmber: 0.25 + 0.4 * under + rise, uShaft: 0.8, uWarp: 0.3 + 1.0 * under, uFlash: rise * rise * 1.5, uFlashCol: [1, 0.42, 0.09] });
     // (the hall: she listens; the braziers lean to the floor as it breathes in)
     arches(far, 905, -783, 10, 330, 760, 30); arches(mid, 905, -1440, 7, 720, 980, 74);
-    const hear = io(seg(t, 1.5, 2.3)); if (hear < 0.5) summoner(mid, 'rest', t, { x: 372, y: 905, s: 0.36, rot: 0.02 * hear }); else summoner(mid, wake > 0.35 ? 'shield' : 'reach', t, { x: 372, y: 905, s: 0.36, rot: 0.03 * (1 - hear) - 0.05 * wake * (1 - 0.3 * Math.sin(t * 9)) });
+    const hear = io(seg(t, 1.5, 2.3)); summoner(mid, [[0, 'rest'], [1.9, 'reach'], [8.55, 'shield']], t, { x: 372, y: 905, s: 0.36, rot: 0.03 * Math.sin(hear * PI) - 0.05 * wake * (1 - 0.3 * Math.sin(t * 9)) });
     for (const [x, sd] of [[96, 1], [648, 2], [-560, 3], [1230, 4]]) brazier(mid, x, 905, 1.05, t, sd, 0.85 + 0.25 * b01 + 0.5 * wake, 0.10 * breath);
     // (the floor, a slab in section; his heat finds its joints)
     poly(mid, [[-1700, 900], [2400, 900], [2400, 1010], [1900, 1050], [1500, 1018], [1090, 1060], [820, 1022], [520, 1046], [180, 1018], [-260, 1064], [-700, 1024], [-1200, 1050], [-1700, 1012]]); mid.fill();
@@ -123,15 +123,17 @@ function part(t, G, C) {
   const cr = 2670; for (let i = 0; i < 5; i++) { const g = seg(t, 3.0, 4.4), x0 = 340 + 700 * t + (i - 2) * 165 + 40 * Math.sin(t * 2 + i), a = (t - 3.2) * 0.9 + i * 1.257, x1 = cr + 420 * Math.cos(a), x = lerp(Math.min(x0, 2900 + i * 10), x1, io(g)), scat = seg(t, 9.8, 10.8); const X = x + (x > cr ? 1 : -1) * scat * 330, behind = g > 0.5 && Math.sin(a) < 0;
     if (t > 4.7 && i > 2) continue; wolf(mid, t * (g < 0.5 ? 1.7 : 1) * (scat > 0 && scat < 1 ? 1.6 : 1), X, gy(X) + (behind ? -6 : 14), 0.44 * (behind ? 0.88 : 1.05), g > 0.5 && Math.cos(a + PI / 2) < 0, i * 3); }
   // (the Ash-Mane: he comes, stoops, lifts the hound's collar over his own head, and it falls straight past him)
-  const walk = seg(t, 4.5, 5.7), stoop = io(seg(t, 5.65, 6.0)) * (1 - io(seg(t, 6.1, 6.55))), lift = key(t, [[6.0, 0], [6.6, 1, back], [8.25, 1], [8.72, 0, inn]]), drop = seg(t, 8.25, 8.72), down = t > 8.72;
+  const walk = seg(t, 4.5, 5.7), stoop = io(seg(t, 5.65, 6.0)) * (1 - io(seg(t, 6.1, 6.55))), lift = key(t, [[6.0, 0], [6.6, 1, sm], [8.25, 1], [8.72, 0, inn]]), drop = seg(t, 8.25, 8.72), down = t > 8.72;
   const mx = lerp(3260, cr, 1 - Math.pow(1 - walk, 1.5)), step = Math.sin(walk * PI * 4) * (walk < 1 ? 1 : 0), cower = io(seg(t, 10.1, 10.7)), face = lerp(1, -1, io(seg(t, 9.7, 10.05))), hy = gy(cr);
-  const cR = 232, cSq = lerp(0.26, 0.3, lift), top = hy - 640, rest = hy - 14, cy = lerp(rest, top, lift) - (down ? 26 * Math.abs(Math.sin((t - 8.72) * 11)) * Math.exp(-3.5 * (t - 8.72)) : 0), tilt = down ? 0.10 * Math.sin((t - 8.72) * 15) * Math.exp(-2.6 * (t - 8.72)) : 0.05 * Math.sin(t * 9) * roar, hot = 0.55 + 0.25 * Math.sin(t * 2.4) + 0.8 * push;
+  const cR = 232, cSq = lerp(0.26, 0.3, lift), top = hy - 640, rest = hy - 14, cy = lerp(rest, top, lift) + 130 * stoop * lift - (down ? 26 * Math.abs(Math.sin((t - 8.72) * 11)) * Math.exp(-3.5 * (t - 8.72)) : 0), tilt = down ? 0.10 * Math.sin((t - 8.72) * 15) * Math.exp(-2.6 * (t - 8.72)) : 0.05 * Math.sin(t * 9) * roar, hot = 0.55 + 0.25 * Math.sin(t * 2.4) + 0.8 * push;
   if (t > 3.0 || true) collar(mid, cr, cy, cR, cSq, 'back', hot, tilt);
   if (walk > 0) { const headUp = roar, look = down ? lerp(-1.25, -0.35, io(seg(t, 9.55, 10.0))) : -0.75 - 0.25 * stoop + 0.0; mid.save(); mid.translate(mx, gy(mx) + 8 + 10 * Math.abs(step)); mid.transform(face, 0, 0, 1, 0, 0);
     const raise = Math.max(0, lift) * (down ? 0 : 1); const find = drawRig(mid, mane, { x: 0, y: 0, s: 0.5, foot: [520, 1500], sy: (1 - 0.13 * stoop) * (1 - 0.1 * cower) * (1 + 0.025 * Math.sin(t * 3) + 0.05 * roar), rot: 0.05 * step - 0.16 * stoop + 0.05 * cower + 0.015 * roar * Math.sin(t * 40), lit: 0,
       parts: { skull: { rot: lerp(look, 0.08, headUp) + 0.03 * Math.sin(t * 2.6) }, armL: { rot: lerp(-0.35 - 0.7 * stoop, 0.75, sat(raise)) + 0.12 * step + (down ? -0.3 * cower : 0) }, armR: { rot: lerp(0.35 + 0.6 * stoop, -0.75, sat(raise)) - 0.12 * step + (down ? 0.3 * cower : 0) } } }); mid.restore();
     const e = find('skull', [388, 150]); ember(glow, mx + face * e[0], gy(mx) + 8 + e[1], 15, [1, 0.62, 0.12], 1); }
   collar(mid, cr, cy, cR, cSq, 'front', hot, tilt);
+  // (his claws, closed over its rim: it hangs from his hands, and does not float over them)
+  if (!down && lift > 0.72) for (const d of [-1, 1]) { const hx = cr + d * 166, hy2 = cy + 0.70 * cR * cSq + d * 166 * tilt; for (let i = 0; i < 4; i++) { const fx = hx + (i - 1.5) * 19, lean2 = d * 0.12 + (i - 1.5) * 0.10, P = [[-9, 46], [-10, 2], [-8, -22], [-2, -40], [7, -52], [6, -30], [10, 0], [9, 46]].map(([a, b]) => [fx + a * d + b * lean2, hy2 + b + 3 * Math.abs(i - 1.5)]); poly(mid, P); mid.fill(); block((g) => { poly(g, P); g.fill(); }); } }
   if (clang > 0.02) for (let i = 0; i < 18; i++) { const u = t - 8.72, a = -PI * rnd(i), v = 260 + 420 * rnd(i + 7); ember(glow, cr + (rnd(i + 3) - 0.5) * 460 + Math.cos(a) * v * u, hy + Math.sin(a) * v * u + 700 * u * u, 12, GOLD, clang); }
   halo(glow, cr, hy - 10, 330, FIRE, 0.14 * hot + 0.2 * push);
 }
@@ -170,7 +172,7 @@ function binding(t, G, C) {
   bell(mid, bx, by, 0.8, sw, 0.35 + 0.65 * n3); if (n3 > 0 && t < 4) halo(glow, bx, by + 50, 90, GOLD, 0.4 * Math.sin(n3 * PI));
   for (let i = 0; i < 4; i++) { const k = since - i * 0.16; if (k > 0 && k < 1.5) { glow.strokeStyle = `rgba(255,214,140,${0.75 * Math.pow(1 - k / 1.5, 1.5)})`; glow.lineWidth = 5 - i; glow.beginPath(); glow.arc(hand[0], hand[1] + 50, 60 + 620 * out(k / 1.5), 0, 7); glow.stroke(); } }
   // (she stands her ground; the fire blows her robe back; then her hand is on his muzzle)
-  const flinch = seg(t, 9.55, 9.75) * (1 - seg(t, 10.7, 11.2)); const pose = t < 3.6 ? 'rest' : t < 7.1 ? 'reach' : t < 9.6 ? 'rest' : t < 10.95 ? 'shield' : 'reach';
+  const flinch = seg(t, 9.55, 9.75) * (1 - seg(t, 10.7, 11.2)); const pose = [[0, 'rest'], [3.6, 'reach'], [7.35, 'rest'], [9.6, 'shield'], [10.95, 'reach']];
   summoner(mid, pose, t, { x: 95, y: Y, s: 0.36, rot: -0.07 * flinch + 0.03 * touch + 0.016 * home * Math.sin(t * 2.6), skew: 0.05 * flinch });
   // (the floor, over his chest: a black step the hall stands on)
   glow.save(); glow.globalCompositeOperation = 'destination-out'; glow.fillStyle = '#000'; glow.fillRect(-1500, Y + 12, 4000, 900); glow.restore(); mid.fillRect(-1500, Y, 4000, 1200);
