@@ -9,7 +9,7 @@
 import bannerUrl from './art/party/kings-banner.png';
 import { FPS, FrameGate, loopFps, stageRes } from './coolRules';
 import { saverOn } from './settings';
-import { sheetInfo, loadAwakenedSheets, loadSomeSheets } from './render/sheets';
+import { sheetInfo, loadSomeSheets, needSheets } from './render/sheets';
 import { play } from './render/sound';
 import { armyById, bossOf } from './sim/armies';
 import { FOES } from './sim/foes';
@@ -88,7 +88,7 @@ export class PartyLine {
     this.measure();
     // (a hero whose sheet is not loaded yet is fetched, and stands on the line once it is)
     const missing = this.picked.filter((k) => !sheetInfo(this.sheetOf(k)));
-    if (missing.length) void Promise.all([loadSomeSheets(missing.map(this.sheetOf)), loadAwakenedSheets(missing)]).then(() => this.kick());
+    if (missing.length) void needSheets(missing.map(this.sheetOf)).then(() => this.kick(), () => undefined);
     const calm = fresh || reduced();
     this.actors = syncLine(fresh ? [] : this.actors, this.picked, slots, this.width, calm);
     if (!fresh && readyBeat(before, this.picked.length, slots)) this.waiting = true;

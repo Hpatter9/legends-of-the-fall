@@ -13,10 +13,10 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     text: 'Win 3 waves of the Orc Warband with Kwame or a Guardian on the field',
     offer: [
       'Come in, and sit. There is orc blood on your boots, so I know that you have been where I need someone to go.',
-      "A carter named Hob Marrow brings our flour down the north road. Three of his wagons have been broken from the Orc Warband's camp, and he will not send his son out again without a shield in front. Will you stand there for him?",
+      "A carter named Wilf Marrow brings our flour down the north road. Three of his wagons have been broken from the Orc Warband's camp, and he will not send his son out again without a shield in front. Will you stand there for him?",
     ],
-    going: 'Hob is in the yard, mending a wheel by lamplight. He says that he will drive the moment you say it is safe.',
-    done: ['The flour came in this morning, all of it. Hob could not find words, so he left this on my table and went out to see to his horses. I have hung it over the door.'],
+    going: 'Wilf is in the yard, mending a wheel by lamplight. He says that he will drive the moment you say it is safe.',
+    done: ['The flour came in this morning, all of it. Wilf could not find words, so he left this on my table and went out to see to his horses. I have hung it over the door.'],
     goal: { kind: 'wavesWon', n: 3, army: 'orcs', with: { heroes: ['knight'], traits: ['guardian'] } },
     reward: { crowns: 120, stones: 2, keepsake: "The carter's spare wheel" },
     mood: 'warm',
@@ -32,7 +32,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
       'Come back to me from ten fights, and let me fill them. I have had too many evenings of washing cups that nobody drank from.',
     ],
     going: 'Your cups are on the shelf by the fire. I have not put them away.',
-    done: ['Ten times I have poured, and every cup was used. There was a chest left in my keeping by a man who did not come back for his. He would want it to go to someone who does.'],
+    done: ['I have poured for all of you, ten nights over, and there was not a cup left dry. There is a chest under the bench that a man left in my keeping, a long time ago. I have stopped waiting for him. Open it.'],
     goal: { kind: 'wavesWon', n: 10 },
     reward: { crowns: 150, chest: 'bronze' },
     mood: 'warm',
@@ -77,11 +77,11 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     after: 'cartersWheels',
     text: 'Win 2 waves with three heroes or fewer on the field',
     offer: [
-      "You remember Hob Marrow, the carter. His daughter Mags came in this morning with her brother's helmet on. She wants to fight. She is fourteen, and there are only four people left in her village who can.",
+      "You remember Wilf Marrow, the carter. His daughter Mags came in this morning with her brother's helmet on. She wants to fight. She is fourteen, and there are only four people left in her village who can.",
       'I cannot tell her that a few are never enough. I do not know that it is true. Show her: six fights, with three of you or fewer. Then she can decide with her eyes open.',
     ],
     going: 'She sits at the window and watches the road. She has not taken the helmet off.',
-    done: ['She went home this morning. She says that four can hold a mill, if they know how, and she means to teach them. Hob sent these books. He never learned to read. She is going to.'],
+    done: ['She went home this morning. She says that four can hold a mill, if they know how, and she means to teach them. Wilf sent these books. He never learned to read. She is going to.'],
     goal: { kind: 'wavesWon', n: 2, most: 3 },
     reward: { crowns: 220, tomes: { small: 3 } },
     mood: 'warm',
@@ -94,7 +94,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
     after: 'cartersDaughter',
     text: 'Your Guardians or Bulwarks take 20,000 damage, across fights',
     offer: [
-      'Mags Marrow held the mill. Four of them did, for a night and a day, behind a cart turned on its side. Hob has been at his forge ever since. He is making a shield out of one of its wheels, and he wants it to hold better than the cart did.',
+      'Mags Marrow held the mill. Four of them did, for a night and a day, behind a cart turned on its side. Wilf has been at his forge ever since. He is making a shield out of one of its wheels, and he wants it to hold better than the cart did.',
       'He asks what a shield must bear. I do not know. Let your Guardians and Bulwarks show him: a hundred thousand in blows, and he will watch where they land.',
     ],
     going: 'He comes in each night with his hands burnt, and draws the rim for me on the table, in spilt ale.',
@@ -301,7 +301,7 @@ export const GWEN_QUESTS: readonly QuestDef[] = [
 
 /** What Gwen says, when she has nothing for you, about a quest you have handed her (the newest done first): your deeds come back in her talk. */
 export const GWEN_REMARKS: Readonly<Record<string, string>> = {
-  cartersWheels: "Hob's wheel is still over the door. He touches it for luck each time he comes in with the flour.",
+  cartersWheels: "Wilf's wheel is still over the door. He touches it for luck each time he comes in with the flour.",
   cartersDaughter: 'Mags has written to me. It is one line, and every word in it is spelled right. "We are ready," it says.',
   wheelForTheWall: 'They have closed the gatehouse behind that shield twice this week. It held, both times.',
   boneCollector: 'There were fresh flowers in the chapel yard this morning. On every grave, and not one of them open.',

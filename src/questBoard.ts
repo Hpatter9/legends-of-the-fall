@@ -24,6 +24,7 @@ import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
 import { openQuestComplete } from './questComplete';
+import { kingTaleFirst } from './storyFilm';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -507,7 +508,8 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const done = () => {
       tearing = null;
       draw();
-      if (snap) openQuestComplete(questCompleteView(snap), { quest: qa.q, onClose: () => hooks.revealed?.() });
+      // (SHADOW-PLAY: a king it has just won has their tale told first)
+      if (snap) kingTaleFirst(m, snap, () => hooks.changed(true), () => void openQuestComplete(questCompleteView(snap), { quest: qa.q, onClose: () => hooks.revealed?.() }));
       else hooks.revealed?.();
     };
     if (tearing === null) return done();

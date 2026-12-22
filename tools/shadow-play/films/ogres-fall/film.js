@@ -24,4 +24,4 @@ function fall(t, G, A) {
   return 9;
 }
 function before(t, P) { const k = jolt(t, 0.38, 13, 6) + jolt(t, 0.9, 6, 7) + jolt(t, 1.35, 6, 7) + jolt(t, 1.9, 28, 4.5); P.uKick = [k * 0.4 * Math.sin(t * 73), k * Math.cos(t * 51)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
-play({ length: 7.5, rigs: RIGS, before, words: { col: '#eef2fb' }, captions: [[['The Horned Ogre falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Ogre Clans', under: 'Sent home', t0: 4.8, t1: 7.2, t2: 7.6, y: 1176, px: 70, col: '#ffdca4' }], scenes: [[0, 99, fall]] });
+play({ length: 7.5, rigs: RIGS, before, words: { col: '#eef2fb' }, captions: [[['The Horned Ogre falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Ogre Clans', under: 'Turned back', t0: 4.8, t1: 7.2, t2: 7.6, y: 1176, px: 70, col: '#ffdca4' }], scenes: [[0, 99, fall]] });

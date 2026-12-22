@@ -1,8 +1,8 @@
 {
-  "title": "The Annotated Winter: the Frost Witch",
+  "title": "The Book of Winter: the Frost Witch",
   "length": 27.6,
-  "kbps": 1300,
-  "sample": "docs/samples/witch-shadow/witch-shadow.mp4",
+  "kbps": 1020,
+  "out": "king-frost_witch",
   "figures": {
     "witch": ["art-source/cine/ruler-frost_witch.png", 1, 2.2],
     "reader": ["src/art/cine/foe-forestBoss3.webp", 1, 2.4],

@@ -33,9 +33,14 @@ export const GLASSES = {
   // Askel's: a hide of coal. Smoked panes, and the leading between them is molten: the lines burn and the panes are dark, until his heat
   // (`uHeat`) lights them through. The heat goes out from a point in rings (`uPulse`), as a breath goes through a banked fire.
   askel: `
-uniform float uHeat, uMolten, uSwell; uniform vec4 uPulse;
+uniform float uHeat, uMolten, uSwell, uMelt; uniform vec4 uPulse, uReach;
+// (his breath, uBreath: from where, which way, how far; uBreathB: how wide at the lip, how it opens, how strong. uBlast: the same, coming at us: from where, how far, how strong)
+uniform vec4 uBreath, uBreathB, uBlast;
+vec3 ember(float k){ return k > 1.0 ? mix(vec3(1.55, 0.86, 0.20), vec3(2.0, 1.75, 1.05), clamp((k - 1.0)*2.0, 0.0, 1.0)) : k > 0.62 ? mix(vec3(1.35, 0.36, 0.035), vec3(1.55, 0.86, 0.20), (k - 0.62)/0.38) : k > 0.28 ? mix(vec3(0.62, 0.075, 0.012), vec3(1.35, 0.36, 0.035), (k - 0.28)/0.34) : mix(vec3(0.07, 0.008, 0.003), vec3(0.62, 0.075, 0.012), max(k, 0.0)/0.28); }
+// (a pane of it, q running with the stream, s its streaks: dark at its heart as it cools, its leading burning)
+vec3 molten(vec2 q, float k, float s){ vec2 id; vec3 v = voro(q, 0.47, id); float b = v.z; float h = h1(id + 5.1); k += 0.50*(h - 0.5) + 0.75*(s - 0.47); vec3 c = ember(k)*(0.62 + 0.5*h); return mix(c, ember(min(k + 0.42, 1.25)), smoothstep(0.10, 0.015, b)*0.9); }
 void main(){
-  vec2 g = world(); float px = 1.0/uCam.z; vec2 q = g + 7.0*vec2(vn(g*0.02 + uTime*0.25), vn(g*0.02 + 40.0 - uTime*0.2));
+  vec2 g = world(); float px = 1.0/uCam.z; vec2 q = g + vec2(0.0, -uMelt*(30.0 + 120.0*vn(vec2(g.x*0.022, 3.0)))*smoothstep(-60.0, 260.0, g.x - uBreath.x)) + 7.0*vec2(vn(g*0.02 + uTime*0.25), vn(g*0.02 + 40.0 - uTime*0.2));
   vec2 id; vec3 v = voro(q/uCell, 0.46, id); vec2 cw = v.xy*uCell; float bd = v.z*uCell; float r1 = h1(id+3.7), r2 = h1(id+11.3);
   float dp = length(g - uPulse.xy); float ring = uPulse.w*exp(-pow((dp - uPulse.z)/170.0, 2.0)); float heat = uHeat + ring;
   vec3 col = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(col, vec3(0.3, 0.59, 0.11));
@@ -48,6 +53,18 @@ void main(){
   float flow = 0.45 + 0.75*vn(g*0.013 + vec2(uTime*0.35, -uTime*0.5)) + 0.35*vn(g*0.05 - uTime*0.6); float w = uLead*(0.65 + 0.7*vn(g*0.03 + 9.0)); float hot = uMolten*flow*(0.35 + heat)*(0.35 + 0.65*clamp(dot(L, vec3(0.4)), 0.0, 1.6));
   float line = smoothstep(w + 1.4*px, w*0.35, bd); c *= smoothstep(w*0.4, w*1.9, bd);
   c += line*mix(vec3(0.75, 0.10, 0.02), vec3(1.0, 0.72, 0.26), clamp(hot*0.75, 0.0, 1.0))*hot*1.25; c += vec3(1.0, 0.24, 0.04)*exp(-bd/(w*3.2))*hot*0.32;
+  // (the light goes out from him, and comes back to him: uReach, from where, how far, how much of what lies beyond is left)
+  float rd = length(g - uReach.xy); c *= mix(1.0, uReach.w, smoothstep(uReach.z*0.72, uReach.z + 60.0, rd + 70.0*(vn(g*0.012) - 0.5)));
+  if(uBreathB.z > 0.0){
+    vec2 d = g - uBreath.xy; float ca = cos(uBreath.z), sa = sin(uBreath.z); float u = d.x*ca + d.y*sa, y = d.y*ca - d.x*sa; float up1 = max(u, 0.0); float turb = fbm(vec2(up1*0.0065 - uTime*4.6, y*0.009)) - 0.47; float w = uBreathB.x + uBreathB.y*pow(up1, 0.94);
+    float lick = fbm(vec2(up1*0.012 - uTime*6.0, y*0.014 + 7.0)); float e = abs(y + turb*w*0.8*smoothstep(0.0, 160.0, up1))/(w*(0.66 + 0.72*lick)); float front = uBreath.w*(0.78 + 0.5*fbm(vec2(y*0.012, uTime*3.0 + 4.0))); float al = smoothstep(front, front - 150.0, u)*smoothstep(-14.0, 10.0, u);
+    float m = smoothstep(1.0, 0.80, e)*al; float k = 1.38 - 0.85*e*e - 0.72*up1/800.0 + 0.9*turb; vec3 f = molten(vec2(pow(up1 + 20.0, 0.80)*0.058 - uTime*4.6, y/w*2.9 + turb*2.2), k, fbm(vec2(up1*0.0055 - uTime*7.0, y/w*7.0 + turb*3.0)));
+    c += vec3(1.0, 0.34, 0.05)*exp(-max(e - 0.9, 0.0)*2.4)*smoothstep(front + 160.0, front - 200.0, u)*smoothstep(-160.0, 60.0, u)*0.30*uBreathB.z; c = mix(c, f*0.92*uBreathB.z, m);
+  }
+  if(uBlast.w > 0.0){
+    vec2 d = g - uBlast.xy; float rr = length(d), an = atan(d.y, d.x); float tn = fbm(vec2(an*2.2 + 3.0, log(rr + 30.0)*2.0 - uTime*3.4)); float R = uBlast.z*(0.62 + 0.85*tn); float m = smoothstep(R, R*0.86, rr); float k = 1.35 - 1.15*rr/max(uBlast.z*0.55, 700.0) + 1.1*(tn - 0.47); k = max(k, 0.40 + 0.9*(tn - 0.4));
+    vec3 f = molten(vec2(log(rr + 90.0)*3.0 - uTime*4.2, an*5.6 + 2.6*(tn - 0.5)), k, fbm(vec2(log(rr + 90.0)*2.2 - uTime*4.4, an*11.0))); c += vec3(1.0, 0.34, 0.05)*exp(-max(rr/R - 1.0, 0.0)*4.0)*0.35*uBlast.w; c = mix(c, f*0.92*uBlast.w, m*min(1.0, uBlast.w));
+  }
   o = vec4(c, 1.0);
 }`,
   // Nivra's: the ice of a mere, cut in long slabs, one bed on another, as a lake lays its winters down. Night and pearl over the water's line
@@ -79,6 +96,33 @@ void main(){
   // (rime closing over everything from a point)
   if(uFrostAll > 0.0){ float d = length(g - uFrostAt.xy); float n = fbm(g*0.014 + 3.0); float e = smoothstep(0.0, 130.0, uFrostAt.z - d + (n - 0.5)*260.0); vec2 fi; vec3 fv = voro(g/46.0 + 0.4*n, 0.46, fi); vec2 fq = (g/46.0 + 0.4*n - fv.xy)*46.0; float fa = abs(mod(atan(fq.y, fq.x) + 6.28*h1(fi), 1.0472) - 0.5236); float arm = smoothstep(2.2, 0.3, abs(length(fq)*sin(fa))); float barb = smoothstep(0.35, 0.1, abs(fract(length(fq)*(cos(fa) - 1.1*sin(fa))/8.0) - 0.5))*smoothstep(12.0, 3.0, length(fq)*sin(fa));
     c = mix(c, c*0.35 + vec3(0.46, 0.76, 0.68)*(0.30 + 0.35*n + 0.45*max(arm, barb*0.7)), e*uFrostAll); }
+  o = vec4(c, 1.0);
+}`,
+  // Gorm's: a wall. Thick chunks of cast glass, laid in courses as his masons laid stone, in wide grey mortar; each chunk's face chipped so it
+  // catches the light on its edges. Moss and grey and thin dawn gold; an ember lit in the hearts of some (`uCoal`), from the ground up. The courses
+  // grind along each other when he moves (`uGrind`: how far; `uQuake`: how they tremble), and dawn after dawn goes over them (`uDawn`).
+  gorm: `
+uniform float uCoal, uGrind, uQuake, uDawn, uGround;
+void main(){
+  vec2 g = world(); float px = 1.0/uCam.z; float ch = uCell*0.60;
+  vec2 q = g + vec2(0.0, 0.13*uCell*(vn(vec2(g.x*0.010, g.y*0.004)) - 0.5));
+  float row = floor(q.y/ch); float ry = q.y - row*ch; float x = q.x + uCell*(h1(vec2(row, 3.0))*1.7 + uGrind*(h1(vec2(row, 8.0)) - 0.5)*2.0) + uQuake*uCell*0.05*sin(uTime*47.0 + row*2.3);
+  float wide = uCell*(0.85 + 0.75*h1(vec2(row, 21.0))); float i0 = floor(x/wide), col0 = i0;
+  float a = (i0 + 0.42*(h1(vec2(i0, row)) - 0.5))*wide, b = (i0 + 1.0 + 0.42*(h1(vec2(i0 + 1.0, row)) - 0.5))*wide;
+  if(x < a){ col0 = i0 - 1.0; b = a; a = (col0 + 0.42*(h1(vec2(col0, row)) - 0.5))*wide; } else if(x > b){ col0 = i0 + 1.0; a = b; b = (col0 + 1.0 + 0.42*(h1(vec2(col0 + 1.0, row)) - 0.5))*wide; }
+  vec2 id = vec2(col0, row); float s1 = (h1(vec2(col0, row) + 2.0) - 0.5)*0.22, s2 = (h1(vec2(col0 + 1.0, row) + 2.0) - 0.5)*0.22; vec2 lo = vec2(x - a + s1*(ry - ch*0.5), ry), hi = vec2(b - x - s2*(ry - ch*0.5), ch - ry);
+  float cut = uCell*(0.10 + 0.20*h1(id + 4.0)); vec2 cn = min(lo, hi); float bd = min(min(cn.x, cn.y), (cn.x + cn.y - cut)*0.707) - uCell*0.035*vn(g*6.0/uCell);
+  float m = uLead*(0.8 + 0.5*vn(g*0.02)); vec2 mid = vec2(x - (a + b)*0.5, ry - ch*0.5); vec2 cw = vec2(q.x - mid.x, (row + 0.5)*ch); float r1 = h1(id + 3.7), r2 = h1(id + 11.3);
+  vec3 tx = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(tx, vec3(0.3, 0.59, 0.11));
+  vec3 hue = r1 < 0.26 ? vec3(0.24, 0.33, 0.14) : r1 < 0.54 ? vec3(0.37, 0.42, 0.38) : r1 < 0.76 ? vec3(0.12, 0.23, 0.16) : r1 < 0.93 ? vec3(0.66, 0.62, 0.42) : vec3(0.50, 0.34, 0.13);
+  // (its face: a few flat breaks, and a chipped edge all round that takes the light)
+  vec2 fid; vec3 fv = voro(vec2(x, q.y)/(uCell*0.46) + id*7.0, 0.5, fid); float facet = 0.80 + 0.42*(h1(fid + id) - 0.35); float chip = smoothstep(uCell*0.17, uCell*0.02, bd - m); vec2 dir = normalize(vec2(lo.x < hi.x ? -1.0 : 1.0, lo.y < hi.y ? -1.0 : 1.0)/(0.02*uCell + max(cn, 0.0)));
+  float face = dot(dir, normalize(uLight - g + vec2(0.01))); vec3 L = lights(cw*0.65 + g*0.35);
+  vec3 c = hue*(0.6 + 0.7*r2)*(0.7 + 0.7*l)*facet*uTint*L*uDawn; c *= mix(1.0, 0.72 + 0.95*max(face, -0.2), chip*0.8); c += vec3(0.75, 0.72, 0.52)*smoothstep(1.6*px, 0.0, abs(fv.z*uCell*0.46))*0.05*L*uDawn;
+  // (the coals in it)
+  float up = smoothstep(uGround - 900.0/(0.2 + uCoal), uGround + 200.0, cw.y); float lit = step(1.0 - 0.55*uCoal, h1(id + 31.0))*(0.35 + 0.65*up)*(0.65 + 0.35*sin(uTime*1.7 + 9.0*r2)); vec2 hq = mid/vec2(b - a, ch); c += vec3(1.0, 0.40, 0.07)*lit*exp(-dot(hq, hq)*5.0)*facet*min(uCoal*1.4, 1.2)*0.85;
+  // (the mortar: grey, rough, a little light on it)
+  vec3 mo = vec3(0.030, 0.034, 0.030)*(0.7 + 0.5*vn(g*0.12))*(0.35 + dot(L, vec3(0.35)))*(0.4 + 0.6*uDawn) + vec3(1.0, 0.35, 0.06)*lit*0.04; c = mix(mo, c, smoothstep(m - 1.2*px, m + 1.6*px + 1.0, bd));
   o = vec4(c, 1.0);
 }`,
 };

@@ -5,7 +5,7 @@ import { arches, bell, brazier, summoner } from './hall.js';
 import { W, H, PI, sat, lerp, seg, io, out, inn, sm, back, rnd, wob, key, far, mid, near, glow, img, tex, camSet, camAll, toScreen, poly, ember, halo, block, flame, FIRE, figure, frameOf, rig, drawRig } from './kit.js';
 
 const GOLD = [1, 0.72, 0.28];
-let head, mane;
+let head, mane, jaws;
 const HEAD = {
   skull: { poly: [[1010, 905], [820, 800], [640, 560], [560, 420], [600, 0], [1600, 0], [1600, 1100], [1240, 1010]], cut: [[1130, 830], [900, 700], [720, 520], [600, 420], [600, 0], [1600, 0], [1600, 1100], [1330, 990]], pivot: [800, 640], r: 210 },
   earN: { poly: [[600, 60], [820, 60], [880, 330], [780, 430], [620, 440]], pivot: [745, 410], r: 60, on: 'skull' },
@@ -45,7 +45,7 @@ function collar(c, x, y, r, sq, half, hot, turn = 0) {
     if (half === 'front') { const by = r * sq + th * 0.35; g.lineWidth = r * 0.022; g.strokeStyle = `rgba(255,196,90,${hot})`; g.strokeRect(-r * 0.15, by - th * 0.75, r * 0.3, th * 1.75); g.fillStyle = `rgba(255,170,60,${hot})`; for (const i of [-1, 0, 1]) g.fillRect(i * r * 0.07 - r * 0.02, by - th * 0.45, r * 0.04, th * 1.0); g.fillRect(-r * 0.09, by + th * 0.35, r * 0.18, th * 0.24); } g.restore(); }
 }
 
-const G0 = { uCell: 96, uLead: 3.2, uTint: [1, 1, 1], uLight: [360, 560], uLightR: 460, uLightI: 1, uAmb: 0.16, uLightCol: [1.0, 0.72, 0.42], uHeat: 0.5, uMolten: 0.6, uSwell: 0, uPulse: [0, 0, 0, 0] };
+const G0 = { uCell: 96, uLead: 3.2, uTint: [1, 1, 1], uLight: [360, 560], uLightR: 460, uLightI: 1, uAmb: 0.16, uLightCol: [1.0, 0.72, 0.42], uHeat: 0.5, uMolten: 0.6, uSwell: 0, uPulse: [0, 0, 0, 0], uReach: [0, 0, 1e6, 1], uMelt: 0, uBreath: [0, 0, 0, 0], uBreathB: [0, 0, 0, 0], uBlast: [0, 0, 0, 0] };
 const C0 = { uDusk: [1, 1.45, 2], uEmber: 0.4, uWind: [0.2, 1], uWarp: 0.5, uFarTint: [0.055, 0.014, 0.012], uEdge: [0.10, 0.02, 0.0] };
 
 // ---- 1. The Hearth Below -------------------------------------------------------------------------------------------------------------------------
@@ -59,7 +59,7 @@ function prologue(t, G, C) {
     Object.assign(C, { uLightS: toScreen(cam, [lerp(300, 640, under), lerp(300, 1700, under)]), uEmber: 0.25 + 0.4 * under + rise, uShaft: 0.8, uWarp: 0.3 + 1.0 * under, uFlash: rise * rise * 1.5, uFlashCol: [1, 0.42, 0.09] });
     // (the hall: she listens; the braziers lean to the floor as it breathes in)
     arches(far, 905, -783, 10, 330, 760, 30); arches(mid, 905, -1440, 7, 720, 980, 74);
-    const hear = io(seg(t, 1.5, 2.3)); if (hear < 0.5) summoner(mid, 'rest', t, { x: 372, y: 905, s: 0.36, rot: 0.02 * hear }); else summoner(mid, wake > 0.35 ? 'shield' : 'reach', t, { x: 372, y: 905, s: 0.36, rot: 0.03 * (1 - hear) - 0.05 * wake * (1 - 0.3 * Math.sin(t * 9)) });
+    const hear = io(seg(t, 1.5, 2.3)); summoner(mid, [[0, 'rest'], [1.9, 'reach'], [8.55, 'shield']], t, { x: 372, y: 905, s: 0.36, rot: 0.03 * Math.sin(hear * PI) - 0.05 * wake * (1 - 0.3 * Math.sin(t * 9)) });
     for (const [x, sd] of [[96, 1], [648, 2], [-560, 3], [1230, 4]]) brazier(mid, x, 905, 1.05, t, sd, 0.85 + 0.25 * b01 + 0.5 * wake, 0.10 * breath);
     // (the floor, a slab in section; his heat finds its joints)
     poly(mid, [[-1700, 900], [2400, 900], [2400, 1010], [1900, 1050], [1500, 1018], [1090, 1060], [820, 1022], [520, 1046], [180, 1018], [-260, 1064], [-700, 1024], [-1200, 1050], [-1700, 1012]]); mid.fill();
@@ -123,15 +123,17 @@ function part(t, G, C) {
   const cr = 2670; for (let i = 0; i < 5; i++) { const g = seg(t, 3.0, 4.4), x0 = 340 + 700 * t + (i - 2) * 165 + 40 * Math.sin(t * 2 + i), a = (t - 3.2) * 0.9 + i * 1.257, x1 = cr + 420 * Math.cos(a), x = lerp(Math.min(x0, 2900 + i * 10), x1, io(g)), scat = seg(t, 9.8, 10.8); const X = x + (x > cr ? 1 : -1) * scat * 330, behind = g > 0.5 && Math.sin(a) < 0;
     if (t > 4.7 && i > 2) continue; wolf(mid, t * (g < 0.5 ? 1.7 : 1) * (scat > 0 && scat < 1 ? 1.6 : 1), X, gy(X) + (behind ? -6 : 14), 0.44 * (behind ? 0.88 : 1.05), g > 0.5 && Math.cos(a + PI / 2) < 0, i * 3); }
   // (the Ash-Mane: he comes, stoops, lifts the hound's collar over his own head, and it falls straight past him)
-  const walk = seg(t, 4.5, 5.7), stoop = io(seg(t, 5.65, 6.0)) * (1 - io(seg(t, 6.1, 6.55))), lift = key(t, [[6.0, 0], [6.6, 1, back], [8.25, 1], [8.72, 0, inn]]), drop = seg(t, 8.25, 8.72), down = t > 8.72;
+  const walk = seg(t, 4.5, 5.7), stoop = io(seg(t, 5.65, 6.0)) * (1 - io(seg(t, 6.1, 6.55))), lift = key(t, [[6.0, 0], [6.6, 1, sm], [8.25, 1], [8.72, 0, inn]]), drop = seg(t, 8.25, 8.72), down = t > 8.72;
   const mx = lerp(3260, cr, 1 - Math.pow(1 - walk, 1.5)), step = Math.sin(walk * PI * 4) * (walk < 1 ? 1 : 0), cower = io(seg(t, 10.1, 10.7)), face = lerp(1, -1, io(seg(t, 9.7, 10.05))), hy = gy(cr);
-  const cR = 232, cSq = lerp(0.26, 0.3, lift), top = hy - 640, rest = hy - 14, cy = lerp(rest, top, lift) - (down ? 26 * Math.abs(Math.sin((t - 8.72) * 11)) * Math.exp(-3.5 * (t - 8.72)) : 0), tilt = down ? 0.10 * Math.sin((t - 8.72) * 15) * Math.exp(-2.6 * (t - 8.72)) : 0.05 * Math.sin(t * 9) * roar, hot = 0.55 + 0.25 * Math.sin(t * 2.4) + 0.8 * push;
+  const cR = 232, cSq = lerp(0.26, 0.3, lift), top = hy - 640, rest = hy - 14, cy = lerp(rest, top, lift) + 130 * stoop * lift - (down ? 26 * Math.abs(Math.sin((t - 8.72) * 11)) * Math.exp(-3.5 * (t - 8.72)) : 0), tilt = down ? 0.10 * Math.sin((t - 8.72) * 15) * Math.exp(-2.6 * (t - 8.72)) : 0.05 * Math.sin(t * 9) * roar, hot = 0.55 + 0.25 * Math.sin(t * 2.4) + 0.8 * push;
   if (t > 3.0 || true) collar(mid, cr, cy, cR, cSq, 'back', hot, tilt);
   if (walk > 0) { const headUp = roar, look = down ? lerp(-1.25, -0.35, io(seg(t, 9.55, 10.0))) : -0.75 - 0.25 * stoop + 0.0; mid.save(); mid.translate(mx, gy(mx) + 8 + 10 * Math.abs(step)); mid.transform(face, 0, 0, 1, 0, 0);
     const raise = Math.max(0, lift) * (down ? 0 : 1); const find = drawRig(mid, mane, { x: 0, y: 0, s: 0.5, foot: [520, 1500], sy: (1 - 0.13 * stoop) * (1 - 0.1 * cower) * (1 + 0.025 * Math.sin(t * 3) + 0.05 * roar), rot: 0.05 * step - 0.16 * stoop + 0.05 * cower + 0.015 * roar * Math.sin(t * 40), lit: 0,
       parts: { skull: { rot: lerp(look, 0.08, headUp) + 0.03 * Math.sin(t * 2.6) }, armL: { rot: lerp(-0.35 - 0.7 * stoop, 0.75, sat(raise)) + 0.12 * step + (down ? -0.3 * cower : 0) }, armR: { rot: lerp(0.35 + 0.6 * stoop, -0.75, sat(raise)) - 0.12 * step + (down ? 0.3 * cower : 0) } } }); mid.restore();
     const e = find('skull', [388, 150]); ember(glow, mx + face * e[0], gy(mx) + 8 + e[1], 15, [1, 0.62, 0.12], 1); }
   collar(mid, cr, cy, cR, cSq, 'front', hot, tilt);
+  // (his claws, closed over its rim: it hangs from his hands, and does not float over them)
+  if (!down && lift > 0.72) for (const d of [-1, 1]) { const hx = cr + d * 166, hy2 = cy + 0.70 * cR * cSq + d * 166 * tilt; for (let i = 0; i < 4; i++) { const fx = hx + (i - 1.5) * 19, lean2 = d * 0.12 + (i - 1.5) * 0.10, P = [[-9, 46], [-10, 2], [-8, -22], [-2, -40], [7, -52], [6, -30], [10, 0], [9, 46]].map(([a, b]) => [fx + a * d + b * lean2, hy2 + b + 3 * Math.abs(i - 1.5)]); poly(mid, P); mid.fill(); block((g) => { poly(g, P); g.fill(); }); } }
   if (clang > 0.02) for (let i = 0; i < 18; i++) { const u = t - 8.72, a = -PI * rnd(i), v = 260 + 420 * rnd(i + 7); ember(glow, cr + (rnd(i + 3) - 0.5) * 460 + Math.cos(a) * v * u, hy + Math.sin(a) * v * u + 700 * u * u, 12, GOLD, clang); }
   halo(glow, cr, hy - 10, 330, FIRE, 0.14 * hot + 0.2 * push);
 }
@@ -170,19 +172,92 @@ function binding(t, G, C) {
   bell(mid, bx, by, 0.8, sw, 0.35 + 0.65 * n3); if (n3 > 0 && t < 4) halo(glow, bx, by + 50, 90, GOLD, 0.4 * Math.sin(n3 * PI));
   for (let i = 0; i < 4; i++) { const k = since - i * 0.16; if (k > 0 && k < 1.5) { glow.strokeStyle = `rgba(255,214,140,${0.75 * Math.pow(1 - k / 1.5, 1.5)})`; glow.lineWidth = 5 - i; glow.beginPath(); glow.arc(hand[0], hand[1] + 50, 60 + 620 * out(k / 1.5), 0, 7); glow.stroke(); } }
   // (she stands her ground; the fire blows her robe back; then her hand is on his muzzle)
-  const flinch = seg(t, 9.55, 9.75) * (1 - seg(t, 10.7, 11.2)); const pose = t < 3.6 ? 'rest' : t < 7.1 ? 'reach' : t < 9.6 ? 'rest' : t < 10.95 ? 'shield' : 'reach';
+  const flinch = seg(t, 9.55, 9.75) * (1 - seg(t, 10.7, 11.2)); const pose = [[0, 'rest'], [3.6, 'reach'], [7.35, 'rest'], [9.6, 'shield'], [10.95, 'reach']];
   summoner(mid, pose, t, { x: 95, y: Y, s: 0.36, rot: -0.07 * flinch + 0.03 * touch + 0.016 * home * Math.sin(t * 2.6), skew: 0.05 * flinch });
   // (the floor, over his chest: a black step the hall stands on)
   glow.save(); glow.globalCompositeOperation = 'destination-out'; glow.fillStyle = '#000'; glow.fillRect(-1500, Y + 12, 4000, 900); glow.restore(); mid.fillRect(-1500, Y, 4000, 1200);
   halo(glow, 420, 560, 520, GOLD, 0.10 * home);
 }
 
+// ---- The call: his breath --------------------------------------------------------------------------------------------------------------------------------
+// (docs/notes/askel-shadow-call.md: the attack itself, seen in the fight in place of the board, and no sound of its own. An eye opens in the coals; he comes
+// down on them; he takes the light out of the glass; and gives it back. Its last six frames are fire from edge to edge, going from left to right, for the board to come
+// back out of. Its foes are nobody's army: a helm, a cloak, a spear.)
+
+/** A foe of no army in particular, 150 high: `go` its running (radians), `lean`, `up` how far its head is thrown back; `rot` for one that has left the ground. */
+function shape(g, x, y, s, { go = 0, moving = 0, lean = 0, up = 0, rot = 0, flip = false, sd = 0, spear = 1 }) { g.save(); g.translate(x, y); g.rotate(rot); g.scale(flip ? -s : s, s); const st = (px, ph) => { const a = 0.75 * moving * Math.sin(go + ph); poly(g, [[px - 9, -60], [px + 9, -60], [px + 7 + 30 * Math.sin(a), -26], [px + 9 + 62 * Math.sin(a), 0], [px - 9 + 62 * Math.sin(a), 0], [px - 7 + 24 * Math.sin(a), -28]]); g.fill(); }; st(-8, 0); st(9, PI); g.rotate(lean);
+    if (spear) { g.save(); g.translate(16, -88); g.rotate(0.2 - 1.1 * moving + 0.25 * (rnd(sd) - 0.5) + up * 0.5); g.fillRect(-2.6, -118, 5.2, 190); poly(g, [[-8, -114], [0, -146], [8, -114]]); g.fill(); g.restore(); }
+    g.beginPath(); g.moveTo(-14, -122); g.quadraticCurveTo(-34 - 26 * moving, -84, -32 - 44 * moving, -34 + 8 * Math.sin(go * 2)); g.lineTo(-10 - 20 * moving, -44); g.lineTo(18, -42); g.quadraticCurveTo(26, -92, 14, -122); g.closePath(); g.fill(); g.beginPath(); g.ellipse(20, -82, 17, 24, 0.1, 0, 7); g.fill();
+    g.save(); g.translate(1, -122); g.rotate(-0.55 * up); g.beginPath(); g.arc(0, -12, 15, 0, 7); g.fill(); if (rnd(sd + 4) < 0.55) { poly(g, [[-15, -14], [-22, -36], [-6, -25], [0, -34], [6, -25], [22, -36], [15, -14]]); g.fill(); } else { poly(g, [[-16, -10], [0, -42], [16, -10]]); g.fill(); } g.restore(); g.restore(); }
+function foe(c, x, y, s, o) { shape(c, x, y, s, o); block((g) => shape(g, x, y, s, o)); }
+
+/** The head that breathes: the leaping painting, turned to face right. `gape` how much further the jaw drops. Hands back a point finder. */
+const JAWS = { jaw: { poly: [[316, 490], [350, 514], [395, 507], [450, 480], [490, 446], [560, 440], [570, 530], [455, 546], [425, 566], [330, 584], [306, 530]], pivot: [505, 446], r: 34, cut: [[316, 490], [350, 514], [395, 507], [450, 480], [486, 452], [520, 470], [500, 524], [446, 540], [425, 566], [330, 584], [306, 530]] } };
+const breather = (o) => drawRig(mid, jaws, { foot: [600, 900], flip: true, ...o, parts: { jaw: { rot: -(o.gape ?? 0) } } });
+const scrap = [0, 1].map(() => new OffscreenCanvas(560, 560).getContext('2d'));
+/** A foe in the breath: lit on the side it comes from, then eaten away from that side, its edges burning (`k` 0 to 1), then not there. */
+function burnt(x, y, s, k, o) {
+  const [a, b] = scrap, eat = (c, q) => { c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 34; i++) { const cx = 150 + 260 * rnd(i + o.sd), cy = 90 + 330 * rnd(i * 3 + o.sd), born = 0.75 * (cx - 150) / 260 + 0.2 * rnd(i + 8), r = 84 * Math.max(0, q * 1.25 - born); if (r > 0) { c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); } } c.globalCompositeOperation = 'source-over'; };
+  for (const c of [a, b]) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 560, 560); c.fillStyle = c === a ? '#000' : '#ff7418'; } const S = { ...o, rot: 0 }; shape(a, 280, 420, 2, S); shape(b, 280, 420, 2, S); if (k > 0) { eat(a, k); eat(b, k - 0.10); }
+  const put = (c, pic, dx, al = 1) => { c.save(); c.translate(x, y); c.rotate(o.rot ?? 0); c.scale(s / 2, s / 2); c.globalAlpha = al; c.drawImage(pic.canvas, -280 + dx, -420); c.restore(); }; put(mid, a, 0); put(glow, b, -7, 0.75); block((g) => put(g, a, 0));
+}
+
+function call(t, G, C) {
+  Object.assign(G, { uTexA: tex.volcano, uCell: 90, uLead: 3.6 }); C.uDusk = [1, 1, 1];
+  if (t < 0.8) { // coals under black paper; an eye; and the light goes out from it along the lead
+    const o = key(t, [[0.12, 0], [0.24, 0.35, out], [0.30, 0.12], [0.44, 1, out]]), go = seg(t, 0.36, 0.8), cam = [360, 640, lerp(1.0, 1.07, t / 0.8), 0]; camAll(cam); const E = [402, 560];
+    Object.assign(G, { uCam: cam, uLight: E, uLightR: 300, uLightI: 1.0 + 0.5 * go, uAmb: 0.10, uHeat: 0.22 + 0.42 * go, uMolten: 0.55 + 0.9 * go, uReach: [E[0], E[1], 60 + 1050 * out(go), 0.035], uPulse: [E[0], E[1], 1000 * go, 0.9 * (go > 0 ? 1 : 0)] }); Object.assign(C, { uLightS: E, uEmber: 0.25 + 0.5 * go, uWind: [0.1, 0.6], uWarp: 0.5 });
+    hound(mid, { x: 268, y: 1560, s: 0.94, nod: 0.03 - 0.05 * o, rot: 0, open: o, ear: [-0.03 - 0.08 * go, 0.03 + 0.06 * go], lit: 0.10 + 0.75 * go * go + 0.12 * o }); return;
+  }
+  if (t < 1.62) { // down the slope at them, and at us
+    const u = (t - 0.8) / 0.82, tilt = 0.40, cam = [360 + 7 * Math.sin(t * 60) * u, 640 + 9 * Math.sin(t * 71) * u, 1, 0]; camAll(cam); const g1 = (x) => 560 + (x - 40) * 0.72;
+    Object.assign(G, { uCam: [cam[0], cam[1], 1 + 0.25 * u, 0.18], uLight: [lerp(120, 380, u), lerp(420, 700, u)], uLightR: 440, uLightI: 1.35, uAmb: 0.15, uHeat: 0.55 + 0.25 * u, uMolten: 1.25, uPulse: [100, 400, 1500 * u, 0.6] }); Object.assign(C, { uLightS: [lerp(120, 380, u), lerp(420, 700, u)], uEmber: 1, uWind: [1.8, -1.4], uWarp: 1.3 });
+    poly(far, [[-300, 300], [120, 520], [420, 800], [900, 1010], [900, 1700], [-300, 1700]]); far.fill(); for (let i = 0; i < 4; i++) tree(far, -10 + i * 120, 470 + i * 92, 150 + 40 * rnd(i), i + 3); poly(mid, [[-400, g1(-400) + 30], [-100, g1(-100)], [330, g1(330) + 26], [560, 960], [1100, 1050], [1100, 2000], [-400, 2000]]); mid.fill(); block((g) => { poly(g, [[-400, g1(-400) + 30], [-100, g1(-100)], [330, g1(330) + 26], [560, 960], [1100, 1050], [1100, 2000], [-400, 2000]]); g.fill(); });
+    const rk = [[430, 930, 1.0, 1], [505, 955, 1.15, 6], [590, 985, 1.3, 11], [668, 1015, 1.42, 4]]; const jump = 0.42;
+    if (u < jump) { const q = u / jump, S = lerp(0.42, 0.92, q * q), x = lerp(-40, 270, q); for (let i = 1; i < 13; i++) { const xx = x - i * 40 * S; flame(glow, xx, g1(xx) + 24, 100 * S, 300 * S * (1 - i / 15), t, i, 1, -0.4); } run(mid, t, { x, y: g1(x) + 26, s: S, rot: tilt, lit: 1.2, fps: 16 }); }
+    else { const q = (u - jump) / (1 - jump), S = lerp(0.46, 1.75, q * q); halo(glow, lerp(300, 420, q), 700, 500, FIRE, 0.3); breather({ x: lerp(250, 150, q), y: lerp(840, 1330, q * q) - 120 * Math.sin(q * PI), s: S, rot: lerp(0.16, -0.08, q), gape: 0.18 * q, lit: 1.15 }); }
+    rk.forEach(([x, y, s, sd], i) => { const h = u - (0.52 + i * 0.075); if (h < 0) foe(mid, x, y, s, { flip: true, up: 0.5 * seg(u, 0.2, 0.5), lean: -0.10 - 0.18 * seg(u, 0.3, 0.6), sd }); else { const p = h * 0.82; foe(mid, x + p * (700 + 300 * rnd(sd)), y - 60 - (1500 + 500 * rnd(sd + 2)) * p + 1700 * p * p, s * (1 + 1.6 * p), { rot: (4 + 5 * rnd(sd)) * p, sd, moving: 0.8, go: sd, spear: i % 2 }); ember(glow, x, y - 100, 120, FIRE, Math.exp(-9 * p)); } }); return;
+  }
+  const Y = 1015, LINE = [[396, 1.08, 3], [448, 1.22, 7], [504, 1.14, 12], [562, 1.30, 1], [622, 1.18, 9], [690, 1.26, 16]];
+  if (t < 2.55) { // he takes the light out of the glass
+    const u = (t - 1.62) / 0.93, inh = io(seg(u, 0.05, 0.62)), hush = seg(u, 0.62, 0.7), cam = [lerp(352, 344, u), 660, lerp(0.94, 1.02, sm(u)), 0]; camAll(cam); const f = u < 0.62 ? Math.floor(lerp(0, 10.9, seg(u, 0.02, 0.62))) : 11 + Math.floor((t * 7) % 2), M = [lerp(415, 312, inh), lerp(450, 312, inh)], T = [lerp(200, 285, inh), lerp(760, 470, inh)];
+    Object.assign(G, { uCam: cam, uLight: [M[0], M[1] + 60], uLightR: lerp(460, 300, inh), uLightI: lerp(1.3, 0.9, inh), uAmb: lerp(0.15, 0.10, inh), uHeat: lerp(0.55, 0.30, inh), uMolten: lerp(1.2, 0.8, inh), uReach: [M[0], M[1], lerp(1500, 250, inh) + 8 * Math.sin(t * 9) * hush, lerp(1, 0.13, inh)], uPulse: [M[0], M[1], lerp(1100, 60, (u * 2.2) % 1), 1.1 * (1 - hush)] });
+    Object.assign(C, { uLightS: M, uEmber: 0.6 * (1 - inh), uWind: [-1.6 * (1 - hush), 0.3], uWarp: 0.5 * (1 - hush), uShaft: 0.6 });
+    // (what is loose in the air goes in to him: sparks, leaves, the glow of the lead)
+    for (let i = 0; i < 46; i++) { const q = (u * 1.9 + rnd(i)) % 1, k = q * q, a = (rnd(i + 3) - 0.5) * 2.0, r = lerp(620 + 240 * rnd(i + 5), 8, k), x = M[0] + Math.cos(a) * r, y = M[1] + Math.sin(a + 0.6 * (1 - k)) * r * 0.8; ember(glow, x, y, 9 * (1 - 0.5 * k), GOLD, (1 - hush) * Math.min(1, q * 4) * 0.95, 1 + 2.4 * k); }
+    mid.fillRect(-300, Y, 1400, 900); block((g) => g.fillRect(-300, Y, 1400, 900)); glow.fillStyle = `rgba(255,120,40,${0.30 * (1 - 0.3 * inh)})`; glow.fillRect(-300, Y - 1, 1400, 2.5);
+    frameOf(mid, 'askel-inhale', 18, f, { foot: [500, 836], x: 112, y: Y + 4, s: 1.02 * (1 + 0.03 * inh), flip: true, lit: lerp(1.0, 0.62, inh) }); halo(glow, T[0], T[1], 170, FIRE, 0.12 + 0.42 * inh + 0.10 * hush * Math.sin(t * 21)); ember(glow, T[0] + 6, T[1], 90, [1, 0.62, 0.2], 0.55 * inh + 0.15 * hush); ember(glow, M[0], M[1], 34 + 26 * hush, [1, 0.8, 0.4], 0.3 * inh + 0.6 * hush);
+    // (their cloaks and their shadows pulled towards him)
+    LINE.forEach(([x, s, sd], i) => { const pull = inh * (1 + 0.12 * Math.sin(t * 16 + sd)) * (1 - 0.45 * hush); foe(mid, x + 5 * Math.sin(t * 25 + i) * inh * (1 - hush), Y + 8, s, { flip: false, lean: -0.24 * pull, moving: 0.62 * pull, go: 0.5 * PI, up: 0.2 * hush, sd }); glow.save(); glow.globalCompositeOperation = 'destination-out'; const L = 260 * pull; poly(glow, [[x - 16, Y], [x + 16, Y], [x - L, Y + 34], [x - L - 40, Y + 26]]); glow.fill(); glow.restore(); }); return;
+  }
+  // the breath: out of the throat, along the line of them; and round, to us
+  const u = seg(t, 2.55, 3.85), v = seg(t, 3.78, 4.45), open = out(seg(t, 2.55, 2.66)), swing = key(t, [[2.55, -0.20], [2.72, -0.06, out], [3.0, 0.02, sm], [3.65, 0.17, sm], [3.95, 0.04]]), shake = (0.5 + 0.8 * v) * open, cam = [lerp(338, 462, sm(seg(t, 2.62, 3.55))) + 7 * shake * Math.sin(t * 63), lerp(690, 672, u) + 8 * shake * Math.sin(t * 77), key(t, [[2.55, 1.16], [2.72, 1.08, out], [3.7, 1.02, sm], [4.3, 1.12]]), 0.012 * Math.sin(t * 31) * shake]; camAll(cam);
+  const hx = lerp(104, 112, u) - 14 * open - 1300 * Math.pow(v, 1.9), hy = 1130 + 10 * Math.sin(t * 40) * open, hs = 0.80 * (1 + 0.10 * u + 0.7 * inn(v));
+  const o = { x: hx, y: hy, s: hs, rot: swing * 0.9 + 0.02 * Math.sin(t * 47) * open, gape: 0.30 * open + 0.03 * Math.sin(t * 52), lit: 1.15 + 0.35 * open };
+  // (where his throat is, before the rest is laid: the fire comes from it)
+  const c0 = Math.cos(o.rot), s0 = Math.sin(o.rot), mx = -(395 - 600) * hs, my = (478 - 900) * hs, M = [hx + mx * c0 - my * s0, hy + mx * s0 + my * c0];
+  Object.assign(G, { uCam: cam, uLight: [M[0] + 180, M[1]], uLightR: 520, uLightI: lerp(0.5, 0.95, open), uAmb: 0.08, uHeat: 0.24 + 0.16 * open + 0.16 * u, uMolten: 0.5 + 0.55 * open, uMelt: 1.5 * sm(seg(t, 2.8, 3.9)), uReach: [M[0], M[1], 190 + 1050 * open, 0.30], uBreath: [M[0], M[1], swing * 1.15 + 0.13, 60 + 1250 * out(seg(t, 2.55, 2.95))], uBreathB: [46 + 26 * u, lerp(0.60, 1.0, sm(u)) + 0.5 * v, open, 0] });
+  if (v > 0) G.uBlast = [lerp(M[0] + 40, 150, v), lerp(M[1], 660, v), 30 + 2400 * Math.pow(v, 1.5), Math.min(1, v * 5)];
+  Object.assign(C, { uLightS: toScreen(cam, [M[0] + 120, M[1]]), uEmber: 1, uWind: [3.2, 0.25], uWarp: 1.6 * open, uShaft: 1.0 * (1 - v), uHaze: 0.22 });
+  C.uShaft = 0.4 * (1 - v); const floor = 1 - v; if (floor > 0) { mid.fillRect(-300, Y + 900 * v * v, 1500, 900); block((g) => g.fillRect(-300, Y + 900 * v * v, 1500, 900)); }
+  LINE.forEach(([x, s, sd], i) => { const at = 0.16 + i * 0.115, h = (t - 2.55) - at; // (shields up; then off their feet; then not there)
+    if (h < 0.34) { const b = seg(h, -0.1, 0.05); burnt(x + 14 * inn(seg(h, 0, 0.34)), Y + 8, s, 0.16 * seg(h, 0.12, 0.34), { lean: 0.05 + 0.26 * b, up: -0.6 * b, moving: 0.45 * b, go: -0.5 * PI, sd }); }
+    else if (h < 0.95) { const q = h - 0.34; burnt(x + 14 + q * (10 + 60 * rnd(sd)), Y + 8 - 620 * q * (0.7 + 0.6 * rnd(sd + 3)) + 300 * q * q, s, 0.16 + 0.95 * seg(q, 0.08, 0.6), { lean: 0.3, rot: q * (1.2 + 1.6 * rnd(sd + 1)), moving: 0.8, go: sd + q * 6, sd, spear: i % 2 }); for (let j = 0; j < 9; j++) ember(glow, x + 40 + q * (260 + 500 * rnd(j + sd)), Y - 90 - 520 * q * rnd(j) - 100 * rnd(j + 5) + 70 * Math.sin(q * 9 + j), 11, GOLD, 1 - q * 1.4, 1.8); } });
+  // (shards of the panes carried in it, and sparks)
+  for (let i = 0; i < 26; i++) { const q = (t * (1.5 + rnd(i)) + rnd(i + 9)) % 1, r = 60 + 950 * q, a = swing * 1.15 + 0.13 + (rnd(i + 4) - 0.5) * 0.62, x = M[0] + Math.cos(a) * r, y = M[1] + Math.sin(a) * r, z = (7 + 13 * rnd(i + 2)) * (0.5 + q), w = q * 14 + i; if (open < 1 || v > 0.5) continue; if (i % 3) ember(glow, x, y, z * 0.8, [1, 0.85, 0.5], 0.9 * (1 - q), 2.2); else { poly(mid, [[x + z * Math.cos(w), y + z * Math.sin(w)], [x + z * 0.6 * Math.cos(w + 2), y + z * 0.6 * Math.sin(w + 2)], [x + z * 0.8 * Math.cos(w + 4), y + z * 0.8 * Math.sin(w + 4)]]); mid.fill(); } }
+  if (v < 0.8) breather(o); halo(glow, M[0], M[1], 150 + 60 * u, [1, 0.55, 0.18], 0.38 * open * (1 - v)); ember(glow, M[0] - 10, M[1] - 4, 52, [1, 0.8, 0.45], 0.8 * open * (1 - v), 1.6);
+}
+/** The short call: the breath drawn, the breath, the fire. */
+const callshort = (t, G, C) => call(key(t, [[0, 1.92], [0.42, 2.55], [1.12, 3.72], [1.6, 4.45]], (x) => x), G, C);
+
 export default {
   glass: 'askel', ink: '#ffe3bd', G0, C0, lands: ['volcano', 'forge', 'autumn', 'temple'],
-  pics: ['askel-head', 'askel-run', 'askel-howl', 'summoner-rest', 'summoner-reach', 'summoner-shield', 'ashmane', 'wolf', 'keep'],
-  ready() { head = rig('askel-head', HEAD); mane = rig('ashmane', MANE); },
+  pics: ['askel-head', 'askel-jaws', 'askel-inhale', 'askel-run', 'askel-howl', 'summoner-rest', 'summoner-reach', 'summoner-shield', 'ashmane', 'wolf', 'keep'],
+  ready() { head = rig('askel-head', HEAD); mane = rig('ashmane', MANE); jaws = rig('askel-jaws', JAWS); },
   films: {
     prologue: { total: 16.5, draw: prologue, words: [[['The Hearth Below'], 0.7, 3.0, { title: true, y: 236 }], [['Under the Rookery floor,', 'something breathes.'], 4.3, 7.9], [['He has been running', 'ever since.'], 10.9, 13.0], [['ASKEL', 'the Cinderhound'], 14.3, 16.3, { name: true, y: 1120 }]] },
+call: { total: 4.45, fadeIn: 0, fadeOut: 0, draw: call, words: [[['ASKEL', 'the Cinderhound'], 0.42, 1.45, { name: true, y: 230 }]] },
+    callshort: { total: 1.6, fadeIn: 0, fadeOut: 0, draw: callshort, words: [] },
     part: { total: 14.5, draw: part, words: [[['The Kennel Fires'], 0.6, 3.2, { title: true, y: 236 }], [['\u201cThe fire\u2019s kennel', 'is mine.\u201d'], 6.6, 8.6], [['An iron collar, warm', 'as a hearth-stone.'], 11.0, 13.7]] },
     binding: { total: 16.5, draw: binding, words: [[['The heart. The collar.', 'The bell.'], 0.8, 3.7], [['She rings it, once.'], 4.7, 7.4], [['BOUND', 'The Cinderhound has come home.'], 13.0, 16.2, { name: true, y: 1080, px: 84 }]] },
   },

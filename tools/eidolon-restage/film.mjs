@@ -2,7 +2,7 @@
 // page's whole clock is ours (timers, frames, the stylesheet's animations), so each frame is whole however slow the machine, and the
 // game's own sound graph is rendered offline on the same clock: what the game would have played, at the moment it would have.
 //
-//   npm run web && node tools/eidolon-restage/film.mjs --style restaged --out <file.mp4>
+//   npm run web && node tools/eidolon-restage/film.mjs --style film|now --out <file.mp4>
 //     [--stage 14] [--army orcs] [--size 393x852] [--short] [--reduced] [--saver] [--lead 700] [--tail 1500] [--fps 30] [--dpr 2] [--wait 3900]
 //     [--skip 600,3000: a tap at those times of the call]
 //     [--shots <dir> --every 200 --from 0 --most 16000]   photographs every so many ms instead (no sound, one device pixel), with the brightness of each
@@ -16,7 +16,7 @@ const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright'
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const has = (k) => args.includes(k);
-const STYLE = opt('--style', 'today'), PICK = opt('--pick', 'askel'), ARMY = opt('--army', 'orcs'), STAGE = Number(opt('--stage', 14));
+const STYLE = opt('--style', 'film'), PICK = opt('--pick', 'askel'), ARMY = opt('--army', 'orcs'), STAGE = Number(opt('--stage', 14));
 const [W, H] = opt('--size', '393x852').split('x').map(Number);
 const SHOTS = opt('--shots', ''), EVERY = Number(opt('--every', 200));
 const FPS = Number(opt('--fps', 30)), DPR = Number(opt('--dpr', SHOTS ? 1 : 2));
@@ -46,7 +46,8 @@ const castle = { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, 
 await page.addInitScript(([owned, xp, style, short, saver, pick, told, castle, SECS]) => {
   let z = 0x2545f491;
   Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
-  window.__eidStage = style;
+  // (the film's picture is set to the call's clock by hand, below)
+  if (style === 'film') HTMLMediaElement.prototype.play = () => Promise.resolve();
   // (the game's sound, its graph built in an offline context whose clock is the page's: rendered once the film is over)
   const OAC = window.OfflineAudioContext;
   window.__snd = null;
@@ -69,6 +70,7 @@ await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 
 await page.waitForTimeout(1200);
 await page.evaluate(() => document.getElementById('tipSkip')?.click());
 await page.mouse.click(6, 400);
+if (STYLE === 'film' && !(await page.evaluate((id) => { const e = window.__game.eid; e.style = 'film'; return e.warmShadow(id); }, PICK))) console.log('FAIL the film was not fetched');
 await page.evaluate(([party, stage, army]) => {
   const g = window.__game;
   g.app.ticker.start();
@@ -120,6 +122,16 @@ else {
   enc = new Promise((ok) => ff.on('close', ok));
 }
 const frame = async (name) => {
+  // (the film where the call's clock is, its picture there before ours is taken)
+  await page.evaluate(async () => {
+    const p = window.__game.eid.p, v = document.querySelector('.ecFilm');
+    if (!v || !p) return;
+    if (v.readyState < 2) await new Promise((ok) => { v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', ok, { once: true }); });
+    if (p.t < p.m.EXIT) return void (v.style.visibility = 'hidden');
+    const at = Math.min(v.duration - 0.02, Math.max(0, (p.m.STRIKE - p.m.EXIT - (p.m.STRIKE - p.t)) / 1000));
+    if (Math.abs(v.currentTime - at) < 0.004) return;
+    await new Promise((ok) => { v.addEventListener('seeked', ok, { once: true }); v.currentTime = at; });
+  });
   if (SHOTS) return void (await page.screenshot({ path: `${SHOTS}/${String(name).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 88 }));
   const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
   if (!ff.stdin.write(buf)) await new Promise((ok) => ff.stdin.once('drain', ok));

@@ -45,9 +45,11 @@ export function prologueCard(c: ChainDef): ChainCard {
     id: 'chainPrologue',
     eyebrow: 'An Eidolon stirs',
     title: c.title,
-    sub: `${c.giver.name}, ${c.giver.title}`,
+    sub: `${c.giver.name}, ${c.giver.title[0].toLowerCase()}${c.giver.title.slice(1)}`,
     lines: [
-      `${c.giver.name} asks you to bind ${name}${e?.title ? `, ${e.title}` : ''}.`,
+      c.giver.told
+        ? `${c.giver.name} has led you to a stone that knocks back. Behind it lies ${name}${e?.title ? `, ${e.title}` : ''}.`
+        : `${c.giver.name} asks you to bind ${name}${e?.title ? `, ${e.title}` : ''}.`,
       `Find the ${words(pieces.length)} piece${pieces.length === 1 ? '' : 's'} of the pact: ${list(pieces)}.`,
       ...(c.trial ? [`Then ${name} will test you before the binding.`] : []),
     ],

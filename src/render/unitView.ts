@@ -244,7 +244,7 @@ export class UnitSprite {
   bystander = false;
   /** EIDOLON-EPIC: thrown up into the air by an Eidolon's blow (Gorm's pillars), px over its own ground; the page's call sets it (looks only). */
   toss = 0;
-  /** EIDOLON-RESTAGE: how a restaged call's blow poses it (its own px, radians): thrown along the ground and up, turned; one
+  /** EIDOLON-RESTAGE: how the blow after a call's film poses it (its own px, radians): thrown along the ground and up, turned; one
    *  felled falls on the scene's own clock (`fall`), the fight's being held. `hid`: a
    *  copy of its body stands over the fire in its place. Looks only; null: as it stands. */
   thrown: { x: number; lift: number; rot: number; fall: number; hid: boolean } | null = null;

@@ -119,6 +119,94 @@ ImageDraw.Draw(a).polygon([(648, 690), (760, 716), (812, 742), (870, 775), (806,
 ImageDraw.Draw(a).polygon([(764, 850), (850, 850), (850, 1070), (770, 1070), (776, 1000), (800, 940), (780, 908)], fill=0)
 creature('nivra-head', c, a, 'ice', 1, 1.6)
 
+# ---- Gorm: his head and shoulders (the hill itself), his whole figure, his hammer; the fire in his seams, and the stone of him faintly ----
+def flooded(im, tol, pts):
+    f = im.convert('RGB').filter(ImageFilter.GaussianBlur(2.2))
+    for p in pts:
+        if f.getpixel(p) != (255, 0, 255):
+            ImageDraw.floodfill(f, p, (255, 0, 255), thresh=tol)
+    a = np.asarray(f).astype(int)
+    return Image.fromarray(np.where((a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255), 0, 255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+
+
+def stone(im, mask):
+    v = np.asarray(im.convert('RGB')).astype(float)
+    r, g, b = v[..., 0], v[..., 1], v[..., 2]
+    k = np.clip((r - b - 95) / 80, 0, 1) * np.clip((r - 150) / 60, 0, 1) * np.clip((r - g - 25) / 40, 0, 1)
+    k = np.maximum(k, np.clip((r - 225) / 20, 0, 1) * np.clip((r - b - 70) / 60, 0, 1))
+    lum = 0.3 * r + 0.59 * g + 0.11 * b
+    dim = np.clip((lum - 82) / 120, 0, 1) * 0.30
+    m = np.asarray(mask).astype(float) / 255
+    fire = np.dstack([v, k * m * 255]).clip(0, 255).astype('uint8')
+    grey = np.dstack([v * [0.8, 0.95, 0.72], dim * (1 - k) * m * 255]).clip(0, 255).astype('uint8')
+    return Image.fromarray(fire, 'RGBA'), Image.fromarray(grey, 'RGBA')
+
+
+def whole(a):
+    """The one largest shape in a mask, with no holes in it but the ones open to the outside."""
+    m = np.asarray(a) > 127
+    img = Image.fromarray((m * 255).astype('uint8')).copy()
+    big, best = 0, None
+    for y in range(20, m.shape[0], 40):
+        for x in range(20, m.shape[1], 40):
+            if img.getpixel((x, y)) == 255:
+                ImageDraw.floodfill(img, (x, y), 100)
+                got = np.asarray(img) == 100
+                if got.sum() > big:
+                    big, best = got.sum(), got
+                img = Image.fromarray(np.where(got, 0, np.asarray(img)).astype('uint8')).copy()
+    out = Image.fromarray((best * 255).astype('uint8'))
+    pad = Image.new('L', (out.width + 2, out.height + 2), 0)
+    pad.paste(out, (1, 1))
+    ImageDraw.floodfill(pad, (0, 0), 60)
+    return pad.crop((1, 1, out.width + 1, out.height + 1)).point(lambda v: 0 if v == 60 else 255)
+
+
+def titan(name, im, a, eyes):
+    a = crisp(whole(a), 1.6)
+    save(paper(a), name)
+    fire, grey = stone(im, a.filter(ImageFilter.MinFilter(5)))
+    e = Image.new('L', im.size, 0)
+    for box in eyes:
+        ImageDraw.Draw(e).ellipse(box, fill=255)
+    e = e.filter(ImageFilter.GaussianBlur(5))
+    al = fire.getchannel('A')
+    eye = fire.copy()
+    eye.putalpha(Image.composite(al, Image.new('L', im.size, 0), e))
+    fire.putalpha(Image.composite(Image.new('L', im.size, 0), al, e))
+    save(fire, name + '-light')
+    save(grey, name + 'grey-light')
+    save(eye, name + 'eyes-light')
+
+
+D = 'art-source/eidolons/dreamina-clean/gorm-'
+c = src(D + 'card.jpg').convert('RGB').resize((1600, 1600), Image.LANCZOS)
+titan('gorm-head', c, flooded(c, 24, [(4, 4), (800, 4), (1590, 4), (1590, 300), (4, 700), (1250, 200)]), [(500, 370, 625, 480), (715, 340, 850, 455)])
+c = src(D + 'figure.jpg').convert('RGB').resize((1600, 1600), Image.LANCZOS)
+a = flooded(c, 20, [(4, 4), (1590, 4), (4, 1590), (1590, 1590), (800, 1300), (800, 30)])
+for shape in ([(78, 95), (130, 45), (310, 55), (340, 120), (305, 215), (145, 225), (105, 205)], [(178, 768), (215, 735), (300, 725), (385, 740), (386, 785), (180, 797)]):  # (his hammer's end and his heel, too dark in the painting to find)
+    ImageDraw.Draw(a).polygon([(x * 16 / 9, y * 16 / 9) for x, y in shape], fill=255)
+titan('gorm-figure', c, a, [(775, 250, 835, 300), (840, 250, 905, 300)])
+strip('gorm-build', 'art-source/eidolon-epic/gorm-build.png', [0, 2, 4, 6, 8, 10, 12, 14, 18, 20, 22], 4)
+h = Image.open(os.path.join(OUT, 'gorm-build.png'))      # (the heap at rest: no stones hanging over it)
+keep = whole(h.crop((0, 0, 1024, 1024)).getchannel('A'))
+for n in ('gorm-build', 'gorm-build-light'):
+    h = Image.open(os.path.join(OUT, n + '.png'))
+    cell = h.crop((0, 0, 1024, 1024))
+    cell.putalpha(Image.composite(cell.getchannel('A'), Image.new('L', cell.size, 0), keep))
+    h.paste(cell, (0, 0))
+    save(h, n)
+save(paper(crisp(up(src('src/art/crown-terrace/hero-knight.webp').convert('RGBA').getchannel('A'), 2), 1.8)), 'knight')
+
+# ---- Askel's breath (docs/notes/askel-shadow-call.md): the leaping painting, for its open jaws; and his breath drawn, from the motion strip ----
+c = src('art-source/eidolons/dreamina-clean/askel-figure.jpg').convert('RGB').resize((1600, 1600), Image.LANCZOS)
+a = whole(flooded(c, 22, [(4, 4), (1590, 4), (4, 1590), (1590, 700), (900, 1590), (600, 20), (1100, 1590)]))
+a = crisp(a, 1.6)
+save(paper(a), 'askel-jaws')
+lit, grey = light(c, crisp(a, 2, 2), 'fire'), stone(c, a.filter(ImageFilter.MinFilter(5)))[1]
+save(Image.alpha_composite(grey, lit), 'askel-jaws-light')
+strip('askel-inhale', E + 'inhale.png', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], 4)
+
 # ---- the cast ----
 s = src('src/art/hall/summoner-active.png').convert('RGBA')
 for i, n in enumerate(('rest', 'reach', 'shield')):

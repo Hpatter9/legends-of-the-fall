@@ -19,6 +19,8 @@ is the quests' part. It overrules the moods and jokes of `quests.md`, `humour.md
   the chosen ruler's word; the ruler speaks of "this throne", never of a family of their own.
 - **Tests:** `test/voice-quests.test.ts` fails on the old jokes' words, on dashes and comic brackets, and on a third line in an offer. Every
   paper was measured at 360 and 393 wide: `node tools/fix-ui/walk-words.mjs questScan --w 360` (none runs over).
+- **Duchess gives, and never speaks** (`ChainDef.giver.told`): Gorm's chain is told, on the Eidolons tab, its opening card and the card of a part done.
+- **The pact pieces** stand inside their card at 360 wide (`.ecnPieces`); the fifth ran off its edge.
 - **Not touched:** the films, whose words are painted in.
 
 ## The files and their state

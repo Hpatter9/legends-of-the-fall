@@ -414,21 +414,18 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ecnHornArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .ecnHornLit { clip-path: inset(0 calc((1 - var(--fill, 0)) * 100%) 0 0); }
 
-/* EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): a restaged call has the whole screen: the HUD slides off it, and back as the light
-   returns. The scene is the board's own picture; its words are here, in the dark where the rows were. */
+/* EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): a call told as a film has the whole screen, and so has the blow on the board after it: the HUD
+   slides off, and back as the light returns. */
 body.eidScene :is(#top, #panel) { transition: transform 0.34s cubic-bezier(.5,0,.3,1); }
 body.eidAway #top { transform: translateY(-320%); }
 body.eidAway #panel { transform: translateY(115%); }
-body.eidGone :is(#top, #panel) { visibility: hidden; }
 body.eidSoon :is(#top, #panel) { will-change: transform; }
 body.eidScene > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidScene #panel > :is(.ehFight, #spellFan) { transition: opacity 0.2s ease; }
 body.eidAway > :is(#twistBanner, #hudSpells, #bossBar, #version, #ultDock, .sfNodes, .sfGhost, #tacticDock, #formBtn, #synCol, #synList, #comboBar, #comboList, .duchess, .fhFx, .toast), body.eidAway #panel > :is(.ehFight, #spellFan) { opacity: 0 !important; }
-body.eidScene .ecLayer.restaged > * { position: absolute; pointer-events: none; }
-.erName { left: 0; right: 0; top: 71%; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; transform: scale(1.12); transition: opacity 0.22s ease, transform 0.5s cubic-bezier(.15,.9,.3,1); }
-.erName.on { opacity: 1; transform: none; }
-.erName small { font: 700 15px var(--body); letter-spacing: 0.26em; text-transform: uppercase; color: #ffd9a8; text-shadow: 0 1px 4px #000; }
-.erName b { font: 400 clamp(72px, 24vw, 108px)/1 var(--display, var(--body)); letter-spacing: 0.02em; color: #fff4dc; text-shadow: 0 0 26px var(--glow), 0 3px 6px #000; }
-.erAttack { left: 0; right: 0; top: 76%; text-align: center; font: 700 clamp(22px, 7vw, 30px)/1.1 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: #ffe2b4; text-shadow: 0 0 18px var(--glow), 0 2px 4px #000; opacity: 0; transition: opacity 0.25s ease; }
-.erAttack.on { opacity: 1; }
-.erSkip { right: 14px; bottom: calc(env(safe-area-inset-bottom) + 14px); font: 600 12px var(--body); color: #f3e7c9cc; opacity: 0; transition: opacity 0.25s ease; }
-.erSkip.on { opacity: 1; }
+/* ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): the attack as a film over the whole page, cut to and from the board */
+.ecLayer > .ecFilm { inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.ecLayer.shadow :is(.ecName, .ecSay, .ecBars) { display: none; }
+.ecLayer.shadow:is([data-stage='sprite'], [data-stage='build']) .ecSkip { opacity: 1; }
+/* (EIDOLON-RESTAGE: dark from the horn on, straight into the film; the blow after it has a dark of its own) */
+.ecLayer.shadow .ecDim { opacity: 0.92; transition: none; }
+.ecLayer.shadow:is([data-stage='strike'], [data-stage='after'], [data-stage='resume'], [data-stage='out']) .ecDim, .ecLayer.shadow .ecWash { opacity: 0; }

@@ -58,7 +58,8 @@ export interface ChainDef {
   /** Its place: chains open one after another, easiest first. */
   order: number;
   title: string;
-  giver: { name: string; title: string };
+  /** Who gives it. `told`: a giver who cannot speak (Duchess): the parts' words are told, with no name before them and no speech marks. */
+  giver: { name: string; title: string; told?: true };
   opens: ChainOpens;
   /** What opens it, in words, for a card while it sleeps ("the Beast Packs cleared"). */
   opensWords: string;
@@ -146,7 +147,7 @@ const ASKEL_BINDING: readonly BindingBeat[] = [
     who: 'summoner',
     text: 'This is the War Horn of the first kings. It called him to the hunt for a hundred years, and it has hung silent above this altar since the pacts broke. It is yours now.',
   },
-  { at: 22000, beat: 'hornFull', who: 'eidolon', text: 'I have breathed my fire into it. When you are hard pressed, sound it. However far off I am, I will hear.' },
+  { at: 22000, beat: 'hornFull', who: 'eidolon', text: 'I have breathed my fire into it, and it is full. Sound it in your next fight. However far off I am, I will hear.' },
 ];
 
 /* ------------------------------------------------------------------ Nivra, the Rime Wyrm (chain 2, `docs/notes/eidolon-chain-2.md`) */
@@ -505,7 +506,7 @@ export const LAST_SPARK: PieceDef = {
 export const QUARRY_BELL: PieceDef = {
   id: 'quarryBell',
   name: "The Goat's Bell",
-  lines: ["A cracked bell on a worn leather strap, off the neck of some goat long dead. It lay among the pit-lords' trophies.", 'Duchess stood over it until it was picked up, and she walked beside it all the way home.'],
+  lines: ["A cracked bell on a worn leather strap. It lay among the pit-lords' trophies, and nobody knows how old it is.", 'Duchess stood over it until it was picked up, and she walked beside it all the way home.'],
   art: 'silverBell',
 };
 export const PLUMB_LINE: PieceDef = {
@@ -768,7 +769,7 @@ export const CHAINS: readonly ChainDef[] = [
     eidolon: 'gorm',
     order: 5,
     title: 'The Stone That Answered',
-    giver: { name: 'Duchess', title: "The keep's own goat" },
+    giver: { name: 'Duchess', title: "The keep's own goat", told: true },
     opens: { kind: 'army', army: 'infernal' },
     opensWords: 'the Infernal Host cleared',
     // (EIDOLON-TRIAL: after the three pieces, the trial against Gorm himself in the Old Quarry, `eidolonTrials.ts`; then the binding)

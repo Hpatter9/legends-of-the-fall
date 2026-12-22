@@ -53,12 +53,15 @@ export function block(draw) { glow.save(); glow.globalCompositeOperation = 'dest
  *  foot [x, y] in the picture, sy. */
 export function figure(c, name, o) {
   const im = img[name], li = img[name + '-light']; const base = c.getTransform(); for (const [ctx, pic, a, block] of planes(c, im, li, o)) { if (!pic || a <= 0) continue;
-    ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); if (o.skew) ctx.transform(1, 0, o.skew, 1, 0, 0); ctx.scale(o.s * (o.flip ? -1 : 1), o.s * (o.sy ?? 1)); ctx.translate(-o.foot[0], -o.foot[1]); ctx.globalAlpha = Math.min(1, a); ctx.drawImage(pic, 0, 0); if (a > 1 && pic === li) { ctx.globalAlpha = a - 1; ctx.drawImage(pic, 0, 0); } ctx.restore(); }
+    ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); if (o.skew) ctx.transform(1, 0, o.skew, 1, 0, 0); ctx.scale(o.s * (o.flip ? -1 : 1) * (o.sx ?? 1), o.s * (o.sy ?? 1)); ctx.translate(-o.foot[0], -o.foot[1]); ctx.globalAlpha = Math.min(1, a); ctx.drawImage(pic, 0, 0); if (a > 1 && pic === li) { ctx.globalAlpha = a - 1; ctx.drawImage(pic, 0, 0); } ctx.restore(); }
 }
+/** Which pose a puppet is in at `t`, and how wide it stands: `acts` is [[from, pose], ...], and it goes from one to the next as a paper puppet does, turned
+ *  edge-on (`half` seconds either side) and showing its other side, never in one frame. */
+export function turned(acts, t, half = 0.15) { let i = 0; while (i + 1 < acts.length && t >= acts[i + 1][0]) i++; let d = 9; for (const [a] of acts.slice(1)) d = Math.min(d, Math.abs(t - a)); const u = Math.min(1, d / half); return { pose: acts[i][1], sx: Math.max(0.07, Math.sin(u * PI / 2)) }; }
 /** One frame of a strip of `n` square cells; `foot` in the cell. */
 export function frameOf(c, name, n, f, o) {
   const im = img[name], li = img[name + '-light'], w = im.width / n, h = im.height; f = ((Math.floor(f) % n) + n) % n;
-  const base = c.getTransform(); for (const [ctx, pic, a, block] of planes(c, im, li, o)) { if (!pic || a <= 0) continue; ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); ctx.scale(o.s * (o.flip ? -1 : 1), o.s * (o.sy ?? 1)); ctx.globalAlpha = Math.min(1, a); const [fx, fy] = o.foot ?? [w / 2, h]; ctx.drawImage(pic, f * w, 0, w, h, -fx, -fy, w, h); ctx.restore(); }
+  const base = c.getTransform(); for (const [ctx, pic, a, block] of planes(c, im, li, o)) { if (!pic || a <= 0) continue; ctx.save(); ctx.setTransform(base); if (block) ctx.globalCompositeOperation = 'destination-out'; ctx.translate(o.x, o.y); ctx.rotate(o.rot ?? 0); ctx.scale(o.s * (o.flip ? -1 : 1) * (o.sx ?? 1), o.s * (o.sy ?? 1)); ctx.globalAlpha = Math.min(1, a); const [fx, fy] = o.foot ?? [w / 2, h]; ctx.drawImage(pic, f * w, 0, w, h, -fx, -fy, w, h); ctx.restore(); }
 }
 
 // ---- jointed heads and figures ------------------------------------------------------------------------------------------------------------
@@ -106,7 +109,7 @@ export async function run(E, part) {
   await Promise.all(["40px 'IM Fell English'", "900 40px 'Cinzel Decorative'", "700 40px 'Cinzel Decorative'"].map((f) => document.fonts.load(f)));
   E.ready?.(); const film = E.films[part];
   const frame = (t) => { wipe([far, mid, near, glow, wordsUp]); const G = { uTime: t, uCam: [360, 640, 1, 0], uRect: [-90, -150, 900, 1580], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1], ...E.G0 };
-    const C = { uTime: t, uLightS: [360, 560], uWind: [0, 1], uHaze: 0.5, uShaft: 0.7, uSnow: 0, uEmber: 0, uSilt: 0, uWarp: 0, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.05, 0.02, 0.02], uEdge: [0, 0, 0], uDusk: [1, 1, 1], uFlash: 0, uFlashCol: [1, 1, 1], uFade: Math.max(1 - seg(t, 0, film.fadeIn ?? 0.5), seg(t, film.total - (film.fadeOut ?? 0.6), film.total - 0.05)), ...E.C0 };
+    const C = { uTime: t, uLightS: [360, 560], uWind: [0, 1], uHaze: 0.5, uShaft: 0.7, uSnow: 0, uEmber: 0, uSilt: 0, uWarp: 0, uSeed: Math.round(t * FPS) % 251, uFarTint: [0.05, 0.02, 0.02], uEdge: [0, 0, 0], uDusk: [1, 1, 1], uFlash: 0, uFlashCol: [1, 1, 1], uFade: Math.max(film.fadeIn === 0 ? 0 : 1 - seg(t, 0, film.fadeIn ?? 0.5), film.fadeOut === 0 ? 0 : seg(t, film.total - (film.fadeOut ?? 0.6), film.total - 0.05)), ...E.C0 };
     film.draw(t, G, C); legend(t, film.words, E.ink); glx.draw(G, C, { uFar: far.canvas, uMid: mid.canvas, uNear: near.canvas, uGlow: glow.canvas, uWords: wordsUp.canvas }); return document.getElementById('film').toDataURL('image/png'); };
   window.FILM = { fps: FPS, total: film.total, frame }; window.ready = true;
 }

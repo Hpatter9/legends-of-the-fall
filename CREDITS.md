@@ -954,16 +954,17 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
   Cinzel Decorative. See `docs/notes/intro-shadow.md`.
 - **The story films, shadow plays** (SHADOW-PLAY, `src/films/<army>-warlord.mp4` and `army-broken-<army>.mp4` for the nine armies,
-  `keep-grows-1.mp4` to `5.mp4`, `the-long-road.mp4`, `the-ending.mp4` and its cuts in `src/films/ending/`): made as the intro is, by the
+  `keep-grows-1.mp4` to `5.mp4`, `the-long-road.mp4`, `the-ending.mp4` and its cuts in `src/films/ending/`, `king-<ruler>.mp4` for the kings' quests): made as the intro is, by the
   game's own code (`tools/shadow-play/`): black paper cut from the outlines of the game's own paintings (the cutscene paintings of the foes
-  and the rulers, the war table's keeps, whose lit windows are the painting's own), its foe sheets painted again and its hero sheets, before
+  and the rulers, the rulers' field sheets, the war table's keeps, whose lit windows are the painting's own), its foe sheets painted again and its hero sheets, before
   stained glass whose colours are taken from the cutscene lands. Their music is the game's own (EPIC-MUSIC); their effects are CC0-SOUNDS'
   recordings; their words are set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
-- **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`): in place of the Blender films of the same names. Drawn and lit by
+- **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`, `src/films/nivra-*.mp4`,
+  `src/films/gorm-*.mp4`, `src/films/voltara-*.mp4`, `src/films/aurelan-*.mp4`, `src/films/vaelkhar-*.mp4`; and `src/callFilms/askel.mp4`, his attack in the fight): in place of the Blender films of the same names. Drawn and lit by
   the game's own code (`tools/eidolon-shadow/`): black paper cut from the game's own paintings and sheets (the Eidolon's own paintings and
-  motion strips, the Summoner, the Alpha Werewolf, the werewolves) before a wall of stained glass, its colours taken from the cutscene lands; what burns
-  in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and
-  *Battle March* (OpenGameArt.org), as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
+  motion strips, the Summoner, the Alpha Werewolf, the werewolves, the Knight, the keep) before a wall of stained glass, its colours taken from the cutscene lands; what burns
+  in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
+  *Battle March* (OpenGameArt.org) and, in Nivra's, *Soliloquy* by Matthew Pablo, as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
   Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).

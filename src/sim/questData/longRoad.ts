@@ -17,7 +17,7 @@ export const LONG_ROAD_QUESTS: readonly QuestDef[] = [
       'They have been dark since before I was born. Reach one and light it. I will be watching for it.',
     ],
     going: 'I go up on the wall every night, when I have finished. I look out along the road, and I count to four, out of habit.',
-    done: ['I saw it. I was not certain at first, and I called the guard over, and he saw it too. One light, a long way out. We both stood there like children. Take this for the oil.'],
+    done: ['I saw it. I was not certain at first, and I called the guard over, and he saw it too. One light, a long way out. Neither of us could think of anything to say. Take this for the oil.'],
     goal: { kind: 'roadStretch', n: 1 },
     reward: { crowns: 260 },
     mood: 'warm',

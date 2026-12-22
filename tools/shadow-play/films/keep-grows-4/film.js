@@ -2,7 +2,7 @@
 // spires run up out of it like spyglasses, shaking off the snow.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, nearRaw, glow, hideBehindMid, img, tex, camAll, toScreen, poly, lock, branch } from '/kit/engine.js';
-import { KX, KY, box, keep, windows, hill, hillY, men, pennant, dust, NAMES, birds } from '/kit/films/keep-grows-1/cast.js';
+import { KX, KY, box, keep, windows, rim, hill, hillY, men, pennant, dust, NAMES, birds } from '/kit/films/keep-grows-1/cast.js';
 
 // (the spires: across the picture from, to; where each one's foot is; when it runs up)
 const SP = [[0, 0.27, 0.27, 2.9], [0.7, 1, 0.27, 3.65], [0.27, 0.52, 0.3, 4.4], [0.52, 0.7, 0.3, 5.05]];
@@ -16,7 +16,7 @@ function winter(t, G, A) {
     for (const [a, b, f, t0] of SP) { const k = seg(t, t0, t0 + 0.42), q = k < 1 ? out(k) * 1.0 : 1 + 0.05 * jolt(t, t0 + 0.42, 1, 7) * Math.cos((t - t0 - 0.42) * 30); if (k <= 0) continue; const hh = h * (f + 0.04) * q; mid.drawImage(I, a * I.width, 0, (b - a) * I.width, (f + 0.04) * I.height, x + a * w, y + h * (f + 0.04) - hh, (b - a) * w, hh); } } mid.restore();
   hill(mid); mid.fillStyle = '#000'; for (const [bx, s] of [[-6, 5], [724, 12]]) for (let i = 0; i < 3; i++) branch(mid, bx, hillY(bx) + 10, -PI / 2 + (bx < 0 ? 0.3 : -0.3) + (i - 1) * 0.5, 110, 18, s + i * 5, t, 0);
   men(t, [[84, 0, 0.42, 0], [634, 0, 0.42, 2], [676, 0, 0.42, 1]], Math.max(...SP.map(([, , , t0]) => hump(t, t0 + 0.2, t0 + 0.5)), seg(t, 5.6, 5.9)));
-  hideBehindMid(); windows(4, (i) => seg(t, 5.5 + 0.12 * i, 5.8 + 0.12 * i), t);
+  hideBehindMid(); { const old = 1 - seg(t, 1.3, 1.5); windows(3, () => old, t); rim(3, 0.6 * old, -8, 8, 'rgb(214,230,255)'); } windows(4, (i) => seg(t, 5.5 + 0.12 * i, 5.8 + 0.12 * i), t);
   // (snow thrown off as each part stands)
   for (const [t0, X, YY, wd, n] of [[2.3, 360, KY - 40, 260, 40], ...SP.map(([a, b, f, s]) => [s + 0.2, x + (a + b) / 2 * w, y + 0.14 * h, 60, 24])]) for (let i = 0; i < n; i++) { const q = t - t0; if (q < 0 || q > 1.3) break; const d = rnd(i + t0) - 0.5; light(glow, X + d * wd * 2 + 200 * d * q, YY + 40 * rnd(i + 2) - 190 * rnd(i + 5) * q + 480 * q * q, 7 + 10 * rnd(i + 3), [0.92, 0.96, 1], 0.75 * (1 - q / 1.3), 1); }
   far.strokeStyle = '#000'; if (t > 2) birds(far, t * 1.3, 9, 400, 300, 150 + 120 * out(seg(t, 2, 4))); const f = out(seg(t, 5.6, 6.2)); for (const [px, py, d] of [[0.135, 0.12, -1], [0.45, 0.02, 1], [0.86, 0.12, 1]]) pennant(mid, x + px * w, y + py * h, 44, 100, t + px * 5, f, d); return 8;

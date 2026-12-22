@@ -43,8 +43,6 @@ async function take(pick) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  // (EIDOLON-RESTAGE: STYLE=restaged or glass: the call's staging)
-  if (process.env.STYLE) await page.addInitScript((s) => (window.__eidStage = s), process.env.STYLE);
   await page.addInitScript(([owned, xp, eid, saver, short, settledParts]) => {
     const m = (window.__sm = { frames: [], tasks: [] });
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) m.tasks.push({ at: e.startTime, ms: e.duration }); }).observe({ entryTypes: ['longtask'] }); } catch { /* none */ }
@@ -74,6 +72,8 @@ async function take(pick) {
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('tipSkip')?.click());
+  // (STYLE=film: the call told as a film, and its blow on the board: EIDOLON-RESTAGE)
+  if (process.env.STYLE) await page.evaluate(([s, id]) => { window.__game.eid.style = s; return window.__game.eid.warmShadow(id); }, [process.env.STYLE, pick]);
   await page.mouse.click(196, 300);
   const gotIt = async () => { for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(450); } };
   await page.evaluate(([party]) => {

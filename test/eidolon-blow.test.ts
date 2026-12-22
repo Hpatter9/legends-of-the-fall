@@ -1,0 +1,89 @@
+// EIDOLON-RESTAGE (docs/notes/eidolon-restage.md): the blow a call's film comes back to: its length and its beats, the camera (every foe struck
+// held, and the fight's own frame again before the light), the throw, the numbers' places, and a creature of today's calls never left standing.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BLOWS, blowSeenMs, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { SHADOW_AFTER, SHADOW_FILMS } from '../src/eidolonShadowRules';
+import { CALL_OVER_MS } from '../src/eidolonRules';
+import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
+
+const PHONES: [number, number][] = [[360, 780], [393, 852], [412, 915]];
+const FOES: Record<string, [number, number][]> = {
+  'a knot, near': [[0.4, 0.42], [0.46, 0.44], [0.43, 0.46]],
+  'a crowd across the field': [[0.1, 0.25], [0.5, 0.2], [0.95, 0.24], [0.3, 0.45], [0.75, 0.48]],
+  'one alone, far off': [[0.92, 0.16]],
+};
+const beats = BLOWS.askel.beats;
+
+test('every Eidolon with a film has its blow, 1.6 to 2 seconds of it, as long as the call gives it', () => {
+  for (const id of Object.keys(SHADOW_FILMS)) {
+    const b = BLOWS[id].beats;
+    assert.equal(b.END, SHADOW_AFTER.full);
+    assert.ok(b.END >= 1600 && b.END <= 2000);
+    const run = [0, b.TORN, b.SPENT, b.PASSED, b.BACK, b.LIGHT, b.END];
+    for (let i = 1; i < run.length; i++) assert.ok(run[i] > run[i - 1]);
+    // (the numbers can be read: from the river's passing to the camera's going back)
+    assert.ok(b.BACK - b.PASSED >= 350);
+    assert.ok(blowSeenMs(id, 1) <= 2000, 'the result never waits longer than any fight\'s end did');
+  }
+});
+
+test('the camera holds every foe struck, thrown or not, and has given the fight its frame back by the end', () => {
+  for (const [W, H] of PHONES)
+    for (const [name, shares] of Object.entries(FOES)) {
+      const foes: P[] = shares.map(([x, y]) => ({ x: x * W, y: y * H }));
+      const on = camOn(foes, 1.2, W, H);
+      for (const t of [0, beats.HOLD, beats.PASSED, beats.BACK]) {
+        const f = camFrame(camAt(on, beats, t, W, H), W, H);
+        for (const p of foes) {
+          const x = p.x * f.zoom + f.tx, y = p.y * f.zoom + f.ty;
+          assert.ok(x > 0 && x < W && y > H * 0.1 && y < H * 0.8, `${name} ${W} at ${t}: ${Math.round(x)}, ${Math.round(y)}`);
+        }
+      }
+      const f = camFrame(camAt(on, beats, beats.END, W, H), W, H);
+      assert.ok(Math.abs(f.zoom - 1) < 1e-6 && Math.abs(f.tx) < 0.01 && Math.abs(f.ty) < 0.01);
+    }
+  assert.equal(darkAt(beats, 0), 1);
+  assert.equal(darkAt(beats, beats.LIGHT), 1);
+  assert.equal(darkAt(beats, beats.END), 0);
+});
+
+test('the fire takes them left to right as the picture tears, and leaves them left to right', () => {
+  const W = 393;
+  for (const of of [takenAt, passedAt]) assert.ok(of(beats, 40, W) < of(beats, 200, W) && of(beats, 200, W) < of(beats, 380, W));
+  assert.ok(takenAt(beats, W, W) < beats.TORN);
+  assert.ok(passedAt(beats, 0, W) >= beats.SPENT && passedAt(beats, W, W) <= beats.PASSED);
+});
+
+test('the held beat stands still and is made up nowhere: a foe hangs in the air through it', () => {
+  assert.equal(heldAt(beats, beats.HOLD + 50), beats.HOLD);
+  assert.equal(heldAt(beats, beats.END), beats.END);
+  const before = flown(beats, beats.HOLD, 100);
+  assert.equal(flown(beats, beats.HOLD + beats.HOLD_MS, 100), before);
+  assert.equal(flown(beats, beats.HOLD + beats.HOLD_MS + 40, 100), before + 40);
+});
+
+test('a foe left standing is back on its tile; one felled lies where it was thrown', () => {
+  const back = thrownAt(1200, false);
+  assert.ok(Math.abs(back.x) < 1e-9 && Math.abs(back.lift) < 1e-9 && Math.abs(back.rot) < 1e-9);
+  assert.equal(thrownAt(1200, true).x, 1);
+  assert.ok(thrownAt(260, true).lift > 0.9);
+  assert.deepEqual(thrownAt(0, true), { x: 0, lift: 0, rot: 0 });
+});
+
+test('no number lies on another, and all are on the screen', () => {
+  for (const [W, H] of PHONES)
+    for (const n of [1, 2, 5, 8]) {
+      const h = 44;
+      const spots = Array.from({ length: n }, (_, i) => ({ x: W * (0.5 + 0.06 * ((i * 7) % 5) + 0.3 * (i % 2)), y: H * (0.4 + 0.01 * i), w: 70 + 26 * (i % 3) }));
+      const at = layNumbers(spots, h, W, H * 0.1);
+      at.forEach((p, i) => {
+        assert.ok(p.x - spots[i].w / 2 >= 0 && p.x + spots[i].w / 2 <= W && p.y - h >= H * 0.1);
+        for (let j = 0; j < i; j++) assert.ok(Math.abs(p.x - at[j].x) >= (spots[i].w + spots[j].w) / 2 || Math.abs(p.y - at[j].y) >= h, `${n} on ${W}: ${i} on ${j}`);
+      });
+    }
+});
+
+test("today's creatures are gone before the result of a fight their strike ended", () => {
+  assert.ok(LEAVE_AFTER_MS + LEAVE_FADE_MS < CALL_OVER_MS);
+});
