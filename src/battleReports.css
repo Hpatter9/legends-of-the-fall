@@ -17,7 +17,7 @@
   font: 700 clamp(27px, 8vw, 36px)/1.1 var(--display); text-align: center; letter-spacing: .02em;
   color: #f6dc9b; text-shadow: 0 2px 6px #000a; animation: reportArrive .4s ease-out both;
 }
-#result #banner::before, #recap .rcTitle::before {
+#result #banner::before {
   content: ''; position: absolute; width: 190px; height: 64px; top: 0; left: calc(50% - 95px);
   background: url(ui/battle-crest.png) center / contain no-repeat; pointer-events: none;
 }
@@ -45,16 +45,17 @@
 #result #fightStats .srow.head { font: 400 11px var(--body); }
 #result #fightStats .cell em { font: 400 12px var(--body); font-variant-numeric: tabular-nums; }
 #result > .row { z-index: 1; padding-top: 12px; background: linear-gradient(#101c1700, #101c17 30%); }
-#result #next, #recap .rcFoot > button { width: min(380px, 100%); min-height: 48px; border: 3px double #d5bb7c; border-radius: 3px; font: 700 17px var(--body); }
+#result #next, #recap .rcFoot > button { flex: 0 1 auto; width: min(380px, 100%); min-height: 48px; border: 3px double #d5bb7c; border-radius: 3px; font: 700 17px var(--body); }
 /* Keep the between-wave march visible until the camera has arrived. */
 body[data-move] #result { background: none; }
 body[data-move] #result #banner { background: #15251ac4; }
 #recap { background: radial-gradient(ellipse at 50% 0, #65744133, transparent 60%), #101c17; }
+/* (the header: the results' banner, its title and line within, then the line of where the run got to and the rule) */
+#recap .omHead { padding: 0 0 6px; }
+#recap .omHead.rcBanner :is(.omEyebrow, .omTitle) { display: none; }
+#recap .omHead.lost .omTitle { color: #edb29f; }
+#recap .omSub { margin: 10px 0 2px; color: #e0d6bc; font: 400 15px/1.3 var(--body); }
 #recap .rcSheet { gap: 12px; padding: calc(env(safe-area-inset-top) + 18px) 12px 18px; scrollbar-width: thin; scrollbar-color: #9c8454 #142018; }
-#recap .rcTitle { position: relative; padding: 70px 8px 15px; font: 700 clamp(27px, 8vw, 36px)/1.1 var(--display); letter-spacing: .02em; border-bottom: 1px solid #bca16d66; background: linear-gradient(90deg, transparent, #6d2b3080, transparent); }
-#recap .rcTitle.won { color: #f4d794; }
-#recap .rcTitle.lost { color: #edb29f; }
-#recap .rcLine { color: #e0d6bc; font: 400 15px/1.3 var(--body); }
 #recap .rcJoke { margin: 0; color: #aaa995; font-size: 12px; font-style: italic; text-align: center; }
 #recap .rcGrid { gap: 7px; }
 #recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice) { border: 1px solid var(--report-rim); border-radius: 5px; background: var(--report-surface); box-shadow: inset 0 0 0 2px #101a142e, 0 3px 8px #0004; }
@@ -79,7 +80,7 @@ body[data-move] #result #banner { background: #15251ac4; }
 #recap .rcAdvice { padding: 12px; }
 /* Retain the existing 24px/12px, regular-weight comeback advice and working links. */
 #recap .rcAdvice h3 { color: #dfc691; }
-#recap .rcFoot { border-top: 1px solid #9c845477; background: #111e18; box-shadow: 0 -4px 16px #0005; }
+#recap .rcFoot { background: #111e18; box-shadow: 0 -4px 16px #0005; }
 /* Replay, equipment, events and route summaries use the same compact report card. */
 #autoSum .asumCard, #ask .asumCard {
   border: 3px double #a68e5d; border-image: none; border-radius: 6px;
@@ -106,7 +107,6 @@ body[data-move] #result #banner { background: #15251ac4; }
   #result #banner, #recap .rcHero { animation: none; }
   #result > :is(#stars, #armyStars, #xp, #fightStats) { transition: none; }
 }
-#recap .rcEyebrow { color: #c6b180; text-align: center; font: 700 10px var(--body); letter-spacing: .19em; text-transform: uppercase; }
 #autoBar, #bossBar, #phaseBanner, #bossCard, #twistBanner {
   border-color: #b69a64; border-image: none; border-radius: 4px;
   background: linear-gradient(110deg, #17251cf5, #303229f5, #17251cf5); box-shadow: 0 3px 12px #0006;

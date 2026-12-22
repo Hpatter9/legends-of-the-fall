@@ -393,6 +393,25 @@ scene('win-normal', 'mid', async (page) => {
   await killFoes(page);
   await endCards(page, 'win-normal');
 });
+// ---- the ways out of a run's recap: the phone's Back, Escape, and a pointer's own button; each once, the recap gone and home up
+for (const [way, go] of [['Back', (page) => page.goBack().catch(() => {})], ['Escape', (page) => page.keyboard.press('Escape')], ['Talents', (page) => page.locator('#recap .rcTip button').first().click()]])
+  scene(`recap-${way}`, 'late', async (page) => {
+    await deployOf(page, { army: 'infernal', stage: 4, party: LONG, tier: 0, grade: 3, gold: 99 });
+    await startFight(page); await shut(page); await sleep(page, 800);
+    await killHeroes(page);
+    for (let i = 0; i < 40 && !(await vis(page, '#next')); i++) await sleep(page, 700);
+    await sleep(page, 1200);
+    await page.locator('#next').click();
+    await page.waitForSelector('#recap .jrTitle', { timeout: 15000 });
+    await sleep(page, 1200);
+    // (the count still running, Back's first press hurries it, as Skip does; the next goes on)
+    if (way !== 'Talents' && (await vis(page, '#recap .jrSkip'))) { await go(page); await sleep(page, 900); }
+    await go(page);
+    await sleep(page, 2500);
+    const s = await page.evaluate(() => ({ recap: !!document.getElementById('recap') && !document.getElementById('recap').hidden, result: !document.getElementById('result').hidden, home: !document.getElementById('home').hidden, screens: window.__screens?.(), top: document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('[id]')?.id }));
+    console.log(`   RECAP ${!s.recap && !s.result && s.home ? 'ok' : 'FAIL'} by ${way}: ${JSON.stringify(s)}`);
+    await shot(page, `recap-left-${way}`);
+  });
 // ---- a boss wave's entrance and the stage before it (a mid stage), the loss of a late save's run with big numbers
 scene('boss', 'late', async (page) => {
   await deployOf(page, { army: 'golems', stage: 8, party: LONG, tier: 4, grade: 3, gold: 99 });

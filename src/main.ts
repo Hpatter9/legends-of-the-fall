@@ -2216,7 +2216,7 @@ class Game {
   private cardUp(): boolean {
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
     return !!document.querySelector(
-      `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
     );
   }
 
@@ -4268,7 +4268,7 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #recap:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
@@ -5122,7 +5122,7 @@ class Game {
     const found = foundRow(run.foundHome);
     // (SPELL-SLOTS: a slot the run's stars opened is told here, so the recap's news has its line)
     this.tellSpellSlots();
-    showRecap($('recap'), recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
+    showRecap(recapOf(run), { ...head, joke, results, found, notices: toldNotices(), equipmentStep: (kind) => awakenedOf(this.meta, kind) }, () => void this.revealEarned().then(() => this.afterResult()), advice);
   }
 
   /** A run has ended: back to the main screen, showing what it earned. */

@@ -65,7 +65,7 @@ try {
     await page.evaluate(() => { for (const u of window.__game.b.units) if (u.side === 'hero') u.hp = 0; });
     await page.waitForFunction(() => (window.__game.run.retries ?? 0) > 0, null, { timeout: 60000 });
     await page.waitForTimeout(2500);
-    const revived = await page.evaluate(() => ({ result: !document.getElementById('result').hidden, recap: !document.getElementById('recap').hidden, advice: document.querySelectorAll('.rcAdvice').length, over: !!window.__game.run.over }));
+    const revived = await page.evaluate(() => ({ result: !document.getElementById('result').hidden, recap: !!document.getElementById('recap'), advice: document.querySelectorAll('.rcAdvice').length, over: !!window.__game.run.over }));
     assert.deepEqual(revived, { result: false, recap: false, advice: 0, over: false }, 'a heart revives: no advice');
     // (then the last heart gone)
     await page.evaluate(() => { window.__game.run.retries = 2; if (window.__game.b.lives) window.__game.b.lives.left = 0; });
@@ -83,7 +83,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     // a pointer goes to its screen: Train → the Heroes tab, past the recap, with the home screen open
     await page.getByRole('button', { name: 'Heroes', exact: true }).first().click();
-    await page.waitForFunction(() => !document.getElementById('home').hidden && document.getElementById('recap').hidden);
+    await page.waitForFunction(() => !document.getElementById('home').hidden && !document.getElementById('recap'));
     await page.waitForTimeout(600);
     const onHeroes = await page.evaluate(() => document.querySelector('.hmTab.on span')?.textContent);
     await shot('loss-to-heroes');

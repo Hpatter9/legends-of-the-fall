@@ -1,12 +1,13 @@
 /* Painted report and announcement materials. Counts, fills, timings and actions
    still come from the existing views; the simulation is not involved here. */
-#result:not(.passing), #recap { background: #08150ff5; }
-#recap .rcSheet {
+#result:not(.passing) { background: #08150ff5; }
+#recap .om {
   border: 5px solid transparent;
+  box-shadow: none;
+  background: #08150f;
   border-image: url(ui/combat-panel.png) 24 fill / 7px / 0 stretch;
 }
 #result #banner,
-#recap .rcTitle,
 :is(#result, #recap) .jrHead {
   border: 3px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 7px / 0 stretch;
@@ -15,7 +16,6 @@
   color: #f3d89f;
 }
 #result #banner.lost,
-#recap .rcTitle.lost,
 :is(#result, #recap) .jrHead.lost {
   border-image-source: url(ui/combat-crimson.png);
   background: #240b0b;
@@ -25,7 +25,7 @@
 :is(#result, #recap) .jrHead .jrSkip { min-height: 44px; }
 #result :is(#armyStars, #fightStats, .xprow, .star, .dayResult),
 :is(#result, #recap) .jrBody :is(.jrRow, .jrMvp, .jrSpoils),
-#recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice),
+#recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice, .rcFound),
 #autoSum .asumCard {
   border: 3px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 5px / 0 stretch;
@@ -44,6 +44,8 @@
 }
 :is(#result, #recap) .jrBody .jrHeading,
 #recap .rcSheet > h3 { font-size: 13px; letter-spacing: .08em; }
+/* (the Found box in the other boxes' stone, its heading as theirs: it kept the slate band of the old panels) */
+#recap .rcFound h3 { padding: 0 0 4px; border: 0; border-bottom: 1px solid #9c845466; background: none; color: #dfc691; text-shadow: none; }
 :is(#result, #recap) .jrBody .jrHint { font-size: 13px; }
 :is(#result, #recap) .jrBody .jrBar,
 #recap .rcBar i { border: 1px solid #8f7746; border-radius: 2px; }

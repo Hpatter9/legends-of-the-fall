@@ -13,6 +13,7 @@ own, keeping its words, what its buttons do and the hooks other code reads.
 | The road's event cards | `raise`, `drawEvent` in `src/events.ts` | `#events`, a card: the painting, words, purse and options in the body | the page id `events` (the fight and the notices wait on it); drawn in place after a choice; no way out but its own choices |
 | The unit's info card | `UnitInfoCard` in `src/unitInfo.ts` | `#unitInfo`, the same card as the skill sheet with the unit's portrait for the icon | the press-and-hold (the lifted finger never closes it); a tap outside, Close or Back closes it; Close now stands at the foot, in reach however long the card |
 | The trophy wall | `src/trophyWall.ts` | (it was a standard menu already) | its old overlay, an empty holder still on two pages, and the old card's styles are gone |
+| The run's recap | `showRecap` in `src/recapView.ts` | `#recap`, a menu as tall as the page: the VICTORY or DEFEAT banner in its header, which scrolls with the rest, and Continue at the foot | the same words, boxes and order; its pointers' buttons; Back hurries the count first, then goes on, and Escape does the same; its place among the open screens. On the page only while it is open (it was an empty hidden element before) |
 
 Things worth knowing:
 

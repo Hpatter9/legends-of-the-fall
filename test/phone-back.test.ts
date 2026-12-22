@@ -122,8 +122,12 @@ test('Back collects an opened chest: its Collect button is named, since its word
 // (every overlay that names no control must have a button whose words are a way out; the ones built before the standard are checked
 //  here by their source, so a new button label cannot quietly leave Back with nothing to press)
 test('the overlays Back closes by their words have such words', () => {
+  // (FIX-UI: the run's recap is a standard menu with no way out but its Continue, which Back reads by its word and Escape follows)
+  const recap = readFileSync('src/recapView.ts', 'utf8');
+  assert.match(recap, /menuFoot\(menu, \{ primary: \{ label: 'Continue', onClick: goOn \} \}\)/);
+  assert.match(recap, /onClose: goOn/);
+  assert.equal(wayOut(['Continue']), 0);
   const words: Record<string, RegExp> = {
-    'recapView.ts': /el\('button', 'primary', 'Continue'\)/,
     'revealCard.ts': /'Continue'\)/,
   };
   for (const [file, re] of Object.entries(words)) {

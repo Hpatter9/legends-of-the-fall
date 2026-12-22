@@ -76,10 +76,9 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '#settings:not([hidden])', kind: 'overlay', act: ['.setBack', '#settingsClose'], file: 'settings.ts' },
   { sel: '#gacha:not([hidden])', kind: 'overlay', act: ['#gachaClose'], file: 'gacha.ts' },
   { sel: '#party:not([hidden])', kind: 'overlay', act: ['#ptSheet:not([hidden]) .fsClose', '#ptBack'], file: 'party.ts' },
-  // (a fight's cards: a result card's way on, the run's recap, the auto-replay's summary, the ask, a tip; a skill's sheet is a standard
+  // (a fight's cards: a result card's way on, the auto-replay's summary, the ask, a tip; a skill's sheet is a standard
   // menu now, the first rule's)
   { sel: '#result:not([hidden])', kind: 'overlay', act: ['#qbLeave:not([hidden])', '#next'], file: 'main.ts' },
-  { sel: '#recap:not([hidden])', kind: 'overlay', file: 'recapView.ts' },
   { sel: '#autoSum:not([hidden])', kind: 'overlay', act: ['#asumOk'], file: 'main.ts' },
   { sel: '#ask:not([hidden])', kind: 'overlay', act: ['#askNo'], file: 'main.ts' },
   { sel: '#tip:not([hidden])', kind: 'overlay', act: ['#tipGot'], file: 'tips.ts' },
