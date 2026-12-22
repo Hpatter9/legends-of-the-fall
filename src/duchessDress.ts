@@ -16,7 +16,8 @@ import look4Url from './art/duchess/goat-look-4.png';
 /** DUCHESS-EIDOLON: which of her four looks she wears now (`main.ts` sets it from the save); the first is the goat of today. */
 export const DUCHESS_LOOK: { of: () => DuchessLook } = { of: () => 1 };
 const LOOK_URLS: Partial<Record<DuchessLook, string>> = { 2: look2Url, 3: look3Url, 4: look4Url };
-const lookUrl = (): string | undefined => (SEVENTH.on ? LOOK_URLS[DUCHESS_LOOK.of()] : undefined);
+/** Her walking strip in the look she wears, or undefined for the first (the goat of today). */
+export const lookUrl = (): string | undefined => (SEVENTH.on ? LOOK_URLS[DUCHESS_LOOK.of()] : undefined);
 
 /** The costume she wears now (the one chosen, while it is hers). */
 export const costumeNow = (): DuchessCosmeticId => wornCostume(settings().duchessHat);

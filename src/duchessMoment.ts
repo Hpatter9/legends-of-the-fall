@@ -6,6 +6,7 @@ import goatWalk from './art/duchess/goat.png';
 import { figureUrl } from './eidolonCall';
 import { openScreen } from './screens';
 import { play } from './render/sound';
+import { lookUrl } from './duchessDress';
 import { hideQuip } from './quipView';
 import { BOWS, STABLE_LIGHT } from './sim/duchessChain';
 
@@ -37,7 +38,7 @@ function moment(id: string | null, words: string): Promise<void> {
       fig.src = figureUrl(id);
       fig.alt = '';
       const goat = el('i', 'dbGoat');
-      goat.style.backgroundImage = `url(${goatWalk})`;
+      goat.style.backgroundImage = `url(${lookUrl() ?? goatWalk})`;
       root.append(fig, goat);
     } else root.append(el('i', 'dbLight'));
     root.append(el('p', 'dbWords', words));
