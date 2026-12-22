@@ -13,7 +13,7 @@ GLASSES.nivracall = GLASSES.nivra.replace('void main(){', `
 uniform vec4 uIce, uSheet, uMount, uWave;
 float fern(vec2 g, float n, out float rim){ vec2 fi; vec3 fv = voro(g/54.0 + 0.4*n, 0.46, fi); vec2 q = (g/54.0 + 0.4*n - fv.xy)*54.0; float fa = abs(mod(atan(q.y, q.x) + 6.28*h1(fi), 1.0472) - 0.5236); float arm = smoothstep(2.4, 0.3, abs(length(q)*sin(fa))); float barb = smoothstep(0.35, 0.1, abs(fract(length(q)*(cos(fa) - 1.1*sin(fa))/8.0) - 0.5))*smoothstep(13.0, 3.0, length(q)*sin(fa)); rim = smoothstep(0.06, 0.0, fv.z); return max(arm, barb*0.7); }
 // (one round head of snow: lit from above and the left, blue in its shadow)
-vec3 billow(vec2 p, float s){ vec2 id; vec3 v = voro(p/s, 0.42, id); vec2 d = (p/s - v.xy)/0.66; float r = dot(d, d); float z = sqrt(max(1.0 - r, 0.0)); float li = clamp(dot(normalize(vec3(d, z + 0.15)), normalize(vec3(-0.45, -0.75, 0.48))), 0.0, 1.0); return vec3(li*(0.75 + 0.35*h1(id + 2.0)), v.z, h1(id)); }
+vec3 billow(vec2 p, float s){ vec2 q = p/s, c = floor(q); vec3 n = vec3(0.0); float w = 0.0, m = 9.0, tn = 0.0; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 id = c + vec2(float(a), float(b)); vec2 d = (q - id - 0.5 - 0.42*(vec2(h1(id), h1(id + 17.3))*2.0 - 1.0))/0.80; float r = dot(d, d), k = exp(-7.0*r); n += k*vec3(d, sqrt(max(1.0 - r, 0.02))); tn += k*h1(id + 2.0); w += k; m = min(m, r); } n /= w; float li = clamp(dot(normalize(n + vec3(0.0, 0.0, 0.10)), normalize(vec3(-0.45, -0.75, 0.48))), 0.0, 1.0); return vec3(li*(0.80 + 0.28*tn/w), 1.0 - smoothstep(0.25, 0.95, m), tn/w); }
 void main(){`).replace(/ {2}o = vec4\(c, 1\.0\);\s*\}$/, `
   if(uMount.w > 0.0){
     float jag = 150.0*(fbm(vec2(g.x*0.006 + 3.0, 1.0)) - 0.47) + 46.0*(fbm(vec2(g.x*0.03, 5.0)) - 0.47); float top = uMount.y + abs(g.x - uMount.x)*uMount.z + jag*smoothstep(0.0, 160.0, abs(g.x - uMount.x)); float ins = smoothstep(-1.5, 2.5, g.y - top);
@@ -24,10 +24,11 @@ void main(){`).replace(/ {2}o = vec4\(c, 1\.0\);\s*\}$/, `
     vec2 cc = vec2(v.x*uCell/k.x, v.y*uCell/k.y); float n = fbm(g*0.014 + 3.0), rim; float f2 = fern(g, n, rim); float dd = uIce.z - length(cc - uIce.xy) + (r1 - 0.5)*210.0; float e = smoothstep(0.0, 70.0, dd), edge = exp(-abs(dd - 35.0)/55.0)*step(1.0, uIce.z);
     vec3 fr = mix(vec3(0.20, 0.42, 0.47), vec3(0.62, 0.86, 0.87), clamp(0.18 + 0.55*n*r2 + 0.55*f2, 0.0, 1.0))*(0.62 + 0.5*r2)*mix(1.0, 0.72, under); fr *= mix(0.72, 1.0, smoothstep(uLead*0.4, uLead*2.2, bd)); c = mix(c, fr, e*uIce.w); c += vec3(0.70, 1.0, 0.98)*edge*uIce.w*(0.35 + 0.9*f2);
   }
-  if(uWave.w > 0.0){
-    float gy = g.y - uWave.z*(g.x - 360.0); float lump = 0.0; for(int i=0;i<3;i++){ float s = 250.0/pow(1.9, float(i)); float X = g.x/s + float(i)*3.7 + uTime*(0.5 + 0.3*float(i)); float ci = floor(X); for(int j=-1;j<=1;j++){ float q = ci + float(j); float o1 = 0.2 + 0.6*h1(vec2(q, float(i) + 9.0)); float rr = 0.45 + 0.4*h1(vec2(q, float(i) + 3.0)); float d1 = (X - q - o1)/rr; lump = max(lump, s*rr*(0.9 + 0.2*sin(uTime*3.0 + q))*sqrt(max(1.0 - d1*d1, 0.0))); } }
+  if(uWave.w != 0.0){
+    // (a minus: the snow is above its edge, coming down behind her)
+    float up = sign(uWave.w), gy = uWave.x + up*(g.y - uWave.x) - uWave.z*(g.x - 360.0); float lump = 0.0; for(int i=0;i<3;i++){ float s = 250.0/pow(1.9, float(i)); float X = g.x/s + float(i)*3.7 + uTime*(0.5 + 0.3*float(i)); float ci = floor(X); for(int j=-1;j<=1;j++){ float q = ci + float(j); float o1 = 0.2 + 0.6*h1(vec2(q, float(i) + 9.0)); float rr = 0.45 + 0.4*h1(vec2(q, float(i) + 3.0)); float d1 = (X - q - o1)/rr; lump = max(lump, s*rr*(0.9 + 0.2*sin(uTime*3.0 + q))*sqrt(max(1.0 - d1*d1, 0.0))); } }
     float cover = smoothstep(-2.0, 3.0, gy - (uWave.x - lump)); vec2 p = vec2(g.x + 26.0*sin(uTime*1.2 + g.y*0.01), gy); float nr = uWave.y; vec3 b1 = billow(p*vec2(1.0, 0.92) + vec2(uTime*60.0, -uTime*(260.0 + 500.0*nr)), 210.0 + 150.0*nr), b2 = billow(p + vec2(-uTime*90.0, -uTime*(360.0 + 700.0*nr)) + 70.0*b1.xy, 88.0 + 70.0*nr), b3 = billow(p + vec2(uTime*40.0, -uTime*(520.0 + 900.0*nr)) + 40.0*b2.xy, 38.0 + 34.0*nr);
-    float li = 0.50*b1.x + 0.32*b2.x + 0.18*b3.x; li = li*1.25 - 0.10; float tp = smoothstep(420.0, 0.0, gy - uWave.x + lump); vec3 s = mix(vec3(0.10, 0.25, 0.36), vec3(0.42, 0.66, 0.74), smoothstep(0.05, 0.5, li)); s = mix(s, vec3(0.90, 1.0, 0.99), smoothstep(0.42, 0.95, li + 0.22*tp + 0.12*nr)); s *= 0.80 + 0.30*tp + 0.12*nr; s *= mix(0.66, 1.0, smoothstep(0.0, 0.10, b1.y)); c = mix(c, s, cover*uWave.w); c += vec3(0.7, 0.95, 1.0)*exp(-max(uWave.x - lump - gy, 0.0)/46.0)*0.30*uWave.w*(1.0 - cover);
+    float am = abs(uWave.w); float li = 0.50*b1.x + 0.32*b2.x + 0.18*b3.x; li = li*1.25 - 0.10; float tp = smoothstep(420.0, 0.0, gy - uWave.x + lump); vec3 s = mix(vec3(0.10, 0.25, 0.36), vec3(0.42, 0.66, 0.74), smoothstep(0.05, 0.5, li)); s = mix(s, vec3(0.90, 1.0, 0.99), smoothstep(0.42, 0.95, li + 0.22*tp + 0.12*nr)); s *= 0.80 + 0.30*tp + 0.12*nr; s *= mix(0.80, 1.0, b1.y)*mix(0.88, 1.0, b2.y); s = mix(s, vec3(0.86, 0.99, 1.02), 0.66*smoothstep(0.80, 1.15, nr)); c = mix(c, s, cover*am); c += vec3(0.7, 0.95, 1.0)*exp(-max(uWave.x - lump - gy, 0.0)/46.0)*0.30*am*(1.0 - cover);
   }
   if(uSheet.x > 0.0){
     vec2 w0 = g + 26.0*(vec2(vn(g*0.008), vn(g*0.008 + 31.0)) - 0.5); vec2 si; vec3 sv = voro(w0/250.0, 0.49, si); float sh = h1(si + 7.0), sl = uSheet.z; vec2 off = vec2((h1(si + 2.0) - 0.5)*60.0, (0.25 + sh)*150.0)*sl; vec2 si2; vec3 s2 = voro((w0 - off)/250.0, 0.49, si2); vec2 u2 = g - off; float n = fbm(u2*0.010 + sh*9.0), rim; float f3 = fern(u2*0.8, n, rim);
@@ -78,9 +79,60 @@ function a(t, G, C) {
   mid.fillRect(-300, Y + 60, 1500, 600); block((g) => g.fillRect(-300, Y + 60, 1500, 600));
 }
 
+// ---- b. The avalanche ------------------------------------------------------------------------------------------------------------------------------------------
+
+const PK = [372, 330], SL = 1.72, FOOT = 1420; // (the mountain: its peak, how steep it is, and the ground it stands on)
+/** Her body wound up the mountain: `turn` how far she has slid round it. What passes behind it is cut to the mountain's own edge. */
+function coils(t, turn, lit, grow = 1) {
+  const at = (h) => { const u = h / (PI * 7), y = lerp(FOOT - 10, PK[1] + 150, u), r = (y - PK[1]) / SL * 1.02 + 44, th = h + turn; return [PK[0] + r * Math.cos(th), y + r * 0.30 * Math.sin(th), Math.sin(th)]; };
+  const hill = (c) => { c.moveTo(PK[0], PK[1]); c.lineTo(PK[0] + 1200, PK[1] + 1200 * SL); c.lineTo(PK[0] - 1200, PK[1] + 1200 * SL); c.closePath(); };
+  for (const front of [false, true]) { const runs = []; let cur = null; for (let i = 0; i <= 150; i++) { const h = i / 150 * PI * 7, p = at(h), f = p[2] > -0.04; if (f === front) (cur ??= [], cur.push([p[0], p[1], h])); else if (cur) { runs.push(cur); cur = null; } } if (cur) runs.push(cur);
+    for (const c of front ? [mid] : [mid, glow]) { c.save(); if (!front) { c.beginPath(); c.rect(-3000, -3000, 7000, 9000); hill(c); c.clip('evenodd'); } } for (const r of runs) { if (r.length < 4) continue; const w = lerp(86, 50, r[0][2] / (PI * 7)) * grow; wyrm(mid, r.filter((_, i) => i % 2 === 0 || i === r.length - 1), t, { w: () => w, side: -1, lit: lit * (front ? 1.7 : 0.5), n: 40, crest: 1.1 }); if (front) for (const e of [r[0], r[r.length - 1]]) { const cap = (c) => { c.beginPath(); c.arc(e[0], e[1], w * 0.99, 0, 7); c.fill(); }; cap(mid); block(cap); } } for (const c of front ? [mid] : [mid, glow]) c.restore(); }
+}
+/** Snow thrown up: soft heads of it along a line. */
+const puff = (x, y, r, k) => halo(glow, x, y, r, [0.80, 0.97, 1], k);
+
+function b(t, G, C) {
+  Object.assign(G, { uTexA: tex.snow, uBubble: 0 });
+  if (t < 2.10) { // the mountain, and what is round it; up her, turn by turn, to her head; and nothing
+    const u = io(seg(t, 0.55, 1.62)), hold = seg(t, 1.62, 2.1), cam = [lerp(360, 392, u), lerp(640, 330, u) - 6 * hold, lerp(0.74, 1.02, u) + 0.02 * hold, 0]; camAll(cam); const eye = key(t, [[1.18, 0], [1.30, 0.4, out], [1.38, 0.15], [1.55, 1, out]]);
+    Object.assign(G, { uCam: cam, uCell: 96, uLight: [440, lerp(420, 240, u)], uLightR: lerp(560, 480, u), uLightI: lerp(0.70, 1.0, u), uAmb: 0.13, uDeep: [5000, 900, 0, 0], uNet: 0, uMount: [PK[0], PK[1], SL, 1], uTint: [0.8, 0.92, 1] }); Object.assign(C, { uLightS: toScreen(cam, [440, 260]), uSnow: lerp(0.45, 0.8, u) * (1 - 0.8 * hold), uWind: [1.3 * (1 - hold), 0.35], uHaze: 0.45, uShaft: 0.35 });
+    coils(t, 0.55 * io(seg(t, 0, 1.75)), lerp(0.30, 0.95, u));
+    // (her neck up off the summit, and her head)
+    const lift = io(seg(t, 0.5, 1.6)) + 0.12 * io(seg(t, 1.62, 2.0)), hx = lerp(420, 236, lift), hy = lerp(300, 92, lift) + 4 * Math.sin(t * 1.9) * (1 - hold); wyrm(mid, [[PK[0] - 70, PK[1] + 210], [PK[0] + 60, PK[1] + 130], [PK[0] + 96, PK[1] + 10], [lerp(400, 300, lift), lerp(260, 200, lift)], [hx - 20, hy + 46], [hx, hy]], t, { w: (q) => lerp(50, 82, q), side: 1, lit: 0.9, n: 60, crest: 0.8 });
+    face(mid, hx, hy, 0.62 - 0.10 * hold, 0.46, { jaw: key(t, [[1.6, 0.98], [2.0, 0.72, sm]]), eye, lit: 0.95, slit: eye > 0.3, look: 0.03 * Math.sin(t) });
+    // (them: a line of lights along its foot)
+    mid.fillStyle = '#000'; const foot = (c) => { c.fillRect(-900, FOOT + 8, 2600, 900); }; foot(mid); block(foot); for (let i = 0; i < 120; i++) { const x = -330 + i * 11.6 + 5 * rnd(i), q = rnd(i + 5); foe(mid, x, FOOT + 12 + 26 * q, 0.13 + 0.07 * q, { sd: i, go: t * 5 + i, moving: 0.4, spear: 1 }); if (i % 6 === 2) { ember(glow, x, FOOT - 14 + 26 * q, 10, AMBER, 0.95); halo(glow, x, FOOT + 26 * q, 44, AMBER, 0.25); } }
+    return;
+  }
+  if (t < 3.0) { // down it, head first, and the mountain comes too
+    const u = (t - 2.1) / 0.9, q = u * u, y = lerp(420, 2600, q), sh = 5 + 9 * u, cam = [lerp(300, 420, u) + sh * Math.sin(t * 67), y + sh * Math.sin(t * 81), lerp(1.0, 0.82, u), lerp(0.05, -0.10, u)]; camAll(cam);
+    Object.assign(G, { uCam: cam, uCell: 96, uLight: [cam[0] + 120, y - 160], uLightR: 620, uLightI: 1.05, uAmb: 0.16, uDeep: [9000, 900, 0, 0], uNet: 0, uMount: [90, -900, 0.9, 1], uTint: [0.8, 0.92, 1], uWave: [0, 0, 0, 0] }); Object.assign(C, { uLightS: [470, 480], uSnow: 0.9, uWind: [0.2, -5.0], uHaze: 0.4, uShaft: 0.25 });
+    const hx = cam[0] - 70 + 34 * Math.sin(u * 7), hy = y - 160 + 70 * u, B = []; for (let i = 7; i >= 0; i--) B.push([hx + 30 + 170 * Math.sin(u * 7 - i * 0.95) * Math.min(1, i / 2.2), hy - 40 - i * 215]);
+    // (the snow she tears loose: behind her, on both sides, and always more of it)
+    for (let i = 0; i < 90; i++) { const k = (t * 1.7 + rnd(i)) % 1, side = i % 2 ? 1 : -1, x = hx + side * (60 + (230 + 300 * u) * rnd(i + 4) * (0.4 + k)), yy = hy + 260 - 1050 * k + 70 * rnd(i + 8); puff(x, yy, (46 + 130 * k + 60 * rnd(i + 2)) * (0.7 + 0.7 * u), (0.05 + 0.08 * rnd(i)) * (0.4 + 0.6 * u) * (1 - k * k)); }
+    wyrm(mid, B, t * 3, { w: (v) => lerp(112, 104, v), side: 1, lit: 0.95, n: 100, crest: 1.1 }); const f = face(mid, hx, hy, 1.50 + 0.12 * Math.cos(u * 7), 0.60, { jaw: lerp(0.72, 0.12, out(u)), eye: 1, lit: 1.1, slit: true }); G.uWave = [lerp(cam[1] - 980, cam[1] - 250, sm(seg(u, 0.1, 1))), 0.25 + 0.3 * u, 0, -1];
+    for (let i = 0; i < 26; i++) { const k = (t * 2.1 + rnd(i + 30)) % 1, x = hx + (rnd(i + 7) - 0.5) * 900, yy = hy + 620 - 1500 * k, r = 14 + 46 * rnd(i + 3); mid.save(); mid.translate(x, yy); mid.rotate(rnd(i) * 6 + t * (4 + 5 * rnd(i))); poly(mid, [[-r, -r * 0.4], [r * 0.2, -r * 0.8], [r, r * 0.1], [0, r * 0.7]]); mid.fill(); mid.restore(); }
+    const br = out(seg(u, 0.15, 0.5)); for (let i = 0; i < 26; i++) { const k = (t * 3 + i / 26) % 1; puff(f.mouth[0] + 10 + (rnd(i) - 0.5) * 460 * k, f.mouth[1] + 40 + 640 * k, 44 + 190 * k, 0.26 * (1 - k) * br); } return;
+  }
+  // from among them: it stands up behind them, taller than the window, with her in the head of it; and comes over
+  const u = (t - 3.0) / 1.8, Y = 1090, rise = out(seg(t, 3.0, 3.75)), over = inn(seg(t, 3.72, 4.42)), all = sm(seg(t, 4.1, 4.55)), sh = 4 + 16 * rise, cam = [360 + sh * Math.sin(t * 59), 640 + sh * Math.sin(t * 73), lerp(1.0, 1.05, u), 0.012 * Math.sin(t * 41)]; camAll(cam); const crest = lerp(lerp(860, 300, rise), -520, over);
+  Object.assign(G, { uCam: cam, uCell: 96, uLight: [420, 260], uLightR: 620, uLightI: lerp(0.9, 1.2, rise), uAmb: 0.15, uDeep: [9000, 900, 0, 0], uNet: 0, uTint: [0.8, 0.92, 1], uWave: [crest, lerp(0.05, 1.15, inn(seg(t, 3.0, 4.6))), lerp(-0.10, 0.06, u), 1] }); Object.assign(C, { uLightS: [420, 200], uSnow: 0.9, uWind: [0.4, 2.0], uHaze: 0.3, uShaft: 0.3 });
+  // (her, in the crest of it)
+  if (all < 1) { const hx = 90 - 40 * over, hy = crest - 120 - 60 * rise + 240 * over; wyrm(mid, [[-420, hy + 460], [-260, hy + 60], [-60, hy - 60], [hx, hy]], t * 3, { w: () => 118, side: 1, lit: 0.9 * (1 - all), n: 50 }); face(mid, hx, hy, 0.75 + 0.25 * over, 0.66 + 0.5 * over, { jaw: 0.10, eye: 1 - all, lit: 1.0 * (1 - all), slit: true }); mid.save(); mid.globalCompositeOperation = 'destination-out'; const cut = mid.createLinearGradient(0, crest + 120, 0, crest + 420); cut.addColorStop(0, 'rgba(0,0,0,0)'); cut.addColorStop(1, 'rgba(0,0,0,1)'); mid.fillStyle = cut; mid.fillRect(-900, crest + 100, 2600, 2400); mid.restore(); mid.fillStyle = '#000';
+    glow.save(); glow.globalCompositeOperation = 'destination-out'; glow.fillStyle = cut; glow.fillRect(-900, crest + 100, 2600, 2400); glow.restore(); }
+  // (them: running at us; and then in it, helms and spears, turning over)
+  const RK = []; for (let i = 0; i < 21; i++) { const q = Math.pow(i / 20, 1.3); RK.push([50 + 620 * ((i * 0.618 + 0.1) % 1), lerp(Y + 28, Y + 150, q), lerp(0.55, 1.45, q), i]); }
+  const gr = 1 - all; if (seg(t, 3.9, 4.2) < 1) { mid.save(); mid.globalAlpha = 1 - seg(t, 3.9, 4.2); const g0 = (c) => { c.fillRect(-900, Y + 24, 2600, 900); }; g0(mid); mid.restore(); block((c) => { c.globalAlpha = 1 - seg(t, 3.9, 4.2); g0(c); }); }
+  for (const [x, y, s, sd] of RK) { const hit = 3.62 + 0.42 * seg(s, 0.55, 1.45) + 0.1 * rnd(sd), h = t - hit; if (h < 0) { foe(mid, x + 24 * (rnd(sd) - 0.5) * (t - 3) * 5, y + 60 * s * (t - 3), s * (1 + 0.12 * (t - 3)), { sd, go: t * 15 + sd, moving: 0.75, lean: 0.10 * (rnd(sd) - 0.5), up: 0.3, flip: rnd(sd + 3) < 0.5, spear: sd % 2 }); continue; }
+    const a = 1 - seg(t, 4.16 + 0.42 * rnd(sd + 6), 4.24 + 0.42 * rnd(sd + 6)), p = [x + (rnd(sd + 7) - 0.5) * 1100 * h, y - (900 + 1700 * rnd(sd + 2)) * h + 1100 * h * h]; if (a > 0) { mid.save(); mid.globalAlpha = a; shape(mid, p[0], p[1], s * (1 + 0.9 * h), { sd, rot: (rnd(sd) - 0.5) * 13 * h, go: sd, moving: 0.8, spear: 1 }); mid.restore(); } }
+  for (let i = 0; i < 24; i++) { const k = (t * 1.5 + rnd(i)) % 1; puff(760 * rnd(i + 4) - 20, lerp(Y - 30, Y - 340, k), 60 + 200 * k, 0.26 * (1 - k) * seg(t, 3.45, 3.8) * (1 - all)); }
+}
+
 export default {
   glass: 'nivracall', ink: '#e4fbf6', G0, C0, lands: ['snow'], pics: ['nivra-head'], ready: () => nivra.ready(),
   films: {
     a: { total: 4.8, fadeIn: 0, fadeOut: 0, draw: a, words: [[['NIVRA', 'the Rime Wyrm'], 0.15, 1.3, { name: true, y: 250 }]] },
+    b: { total: 4.8, fadeIn: 0, fadeOut: 0, draw: b, words: [[['NIVRA', 'the Rime Wyrm'], 0.12, 1.1, { name: true, y: 205 }]] },
   },
 };

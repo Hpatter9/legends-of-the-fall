@@ -10,5 +10,6 @@ upright 720x1280 film at 24 frames a second with its sound, and a sheet of still
 | film | what it is |
 | --- | --- |
 | `nivra-a` | Frozen Deep, the held note. A host by torchlight; her head comes up behind it, wider than the window. She breathes out and the frost goes over every one of them to the horizon. Nothing moves. One crack, and the picture itself is a sheet of ice, breaking. |
+| `nivra-b` | The Avalanche. A mountain for a window, and her body wound round it, a line of torches at its foot. Up her, turn by turn, to her head; quiet; then she goes down it head first and the snow comes after her. It stands up behind the host with her in its crest, throws them, and covers the picture. |
 
 No more than three flashes in any second in any of them (`flashes.py`). The sound was measured, not heard.
