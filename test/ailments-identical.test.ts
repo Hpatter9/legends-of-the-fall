@@ -34,6 +34,8 @@
 // No other scenario moved.)
 // (FIX-LATE-GAME, the owner's yes, docs/notes/fix-late-game.md, re-recorded from the tests' own output the three scenarios with a demon in them left out over
 // ground nobody stands on: it flies back in (`walksOf`), where it stood still to the end of the fight. Every other scenario keeps its hash.)
+// (VOICE, the owner's ask for graver words, docs/design/voice.md, re-recorded `army` and `daily`: the bosses' cries at their second forms are in
+// the fight's log, and their words changed (`bossPhases.ts`); with the old words put back, both keep their old hashes, so no fight moved)
 import { ARCANA_SHARE } from '../src/sim/abilities';
 import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';

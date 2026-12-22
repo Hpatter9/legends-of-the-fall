@@ -109,15 +109,15 @@ test('while a raven can still bring a hero something, the defeat card says so as
 test('a party at the top level is not told its losses are XP', () => {
   const tips = comebackTips(full, { army: 'golems', tier: 4, party: full.party }, 9);
   const last = tips.find((t) => t.id === 'again')!;
-  assert.doesNotMatch(last.text, /XP/);
+  assert.doesNotMatch(last.text, /XP|leaves them stronger/);
   assert.match(last.text, /who marches, where they stand, and when the king casts/);
   const young = startedMeta(7);
   for (const k of young.party) young.xp[k] = xpFor(40);
-  assert.match(comebackTips(young, { party: young.party }, 9).find((t) => t.id === 'again')!.text, /Each loss is XP with a bruise on it/);
+  assert.match(comebackTips(young, { party: young.party }, 9).find((t) => t.id === 'again')!.text, /Even a lost battle leaves them stronger/);
   // (one hero under the top level still earns)
   const mixed = structuredClone(full);
   mixed.xp[mixed.party[0]] = xpFor(99);
-  assert.match(comebackTips(mixed, { party: mixed.party }, 9).find((t) => t.id === 'again')!.text, /XP/);
+  assert.match(comebackTips(mixed, { party: mixed.party }, 9).find((t) => t.id === 'again')!.text, /Even a lost battle leaves them stronger/);
 });
 
 test('Open all on a full Reliquary: the crowns tile holds every crown the purse got, the full relics\' shards among them', () => {
