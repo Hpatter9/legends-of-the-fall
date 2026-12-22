@@ -58,15 +58,13 @@ const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuild
 
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
-  // (the home pages)
-  '#hmSheet', '#ptSheet',
   // (rewards and reveals)
-  '.chestShow', '.unlock', '.earnedArrival', '.ehSheet', '.ebLayer', '.ecnLayer',
+  '.chestShow', '.unlock', '.earnedArrival', '.ebLayer', '.ecnLayer',
 ];
 
 /** Layers that are not menus, and what each is. */
 const NOT_A_MENU: Record<string, string> = {
-  '#home': 'the home page', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
+  '#home': 'the home page', '#hmSheet': 'the hero’s page', '#ptSheet': 'the hero’s page, over the War Council', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
   '.shopView': 'the Shop page', '.stallView': 'Hester’s Stall, a page', '#stage': 'the board’s canvas', '#sky': 'the sky behind the board',
   '#loading': 'the loading screen', '#turnUp': 'the ask to hold the phone upright', '#coach': 'the guided run’s pointer layer',
   '#filmHost': 'an Eidolon’s film', '.filmClear': 'a film’s last picture, fading off what comes after it', '#bossCard': 'a boss’s walk-in, a cut-in', '.beLayer': 'a boss’s entrance', '.bmLayer': 'a boss’s moment',

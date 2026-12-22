@@ -452,6 +452,20 @@ scene('partySheet', 'late', async (page) => {
   const was = await s(); await page.goBack().catch(() => {}); await sleep(page, 900); const now = await s();
   console.log(`   SHEET ${was.sheet && !now.sheet && now.party ? 'ok' : 'FAIL'}: ${JSON.stringify([was, now])}`);
 });
+// ---- the first blow of the War Horn: the ask, left by Not now and by Back (the horn still full), then blown
+scene('hornAsk', 'late', async (page) => {
+  await deployOf(page, { army: 'orcs', stage: 6, party: LONG, grade: 3 });
+  await startFight(page); await shut(page); await holdAll(page); await sleep(page, 1200);
+  const up = () => vis(page, '#hornAsk, .ehSheet:not([hidden])');
+  for (const [way, go] of [['Not now', () => page.locator('#hornAsk .omBack, .ehSheet .ehRow button:not(.primary)').first().click()], ['Back', () => page.goBack().catch(() => {})], ['blown', () => page.locator('#hornAsk .omPrimary, .ehSheet .primary').first().click()]]) {
+    await page.locator('.ehFight').click(); await sleep(page, 1300);
+    if (!(await up())) { await page.locator('.hfNode').first().click().catch(() => {}); await sleep(page, 900); }
+    const was = await up(); const held = await page.evaluate(() => window.__game.eid.sheetOpen);
+    if (way === 'Not now') await shot(page, 'horn-ask');
+    await go(); await sleep(page, 900);
+    console.log(`   HORN ${was && held && !(await up()) && !(await page.evaluate(() => window.__game.eid.sheetOpen)) ? 'ok' : 'FAIL'} by ${way}; called ${await page.evaluate(() => window.__game.b.eidolon?.called !== undefined || !!window.__game.eid.p)}`);
+  }
+}, { extra: { eidolons: { ...EIDOLONS.eidolons, confirmed: false } } });
 // ---- the ask before a recycle, and the auto-replay's summary (each way it ends): pictured, and left by its buttons and by Back
 scene('askAuto', 'late', async (page) => {
   await deployOf(page, { army: 'undead', stage: 6, party: LONG, grade: 3, gold: 99 });
