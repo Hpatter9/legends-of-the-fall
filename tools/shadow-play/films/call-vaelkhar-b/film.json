@@ -1,7 +1,7 @@
 {
  "title": "Vaelkhar's call, B: the Eclipse",
- "length": 4.8,
- "sample": "docs/samples/eidolon-calls/vaelkhar-b.mp4",
+ "length": 8.6,
+ "sample": "docs/samples/eidolon-calls/vaelkhar-b-long.mp4",
  "borrow": {
   "rise": "tools/eidolon-shadow/work/dragon-rise.png",
   "riseL": "tools/eidolon-shadow/work/dragon-rise-light.png"
@@ -44,91 +44,157 @@
  ],
  "music": [
   [
+   "battle",
+   0,
+   0,
+   1.0,
+   0.35,
+   0.05,
+   0.12
+  ],
+  [
    "boss",
    0,
-   0,
-   2.15,
+   1.45,
+   2.6,
    0.5,
    0.1,
-   0.3
+   0.4
   ]
  ],
  "cues": [
   [
    0.0,
-   "windGust-1",
-   0.3
+   "steps-1",
+   0.9
   ],
   [
-   0.55,
+   0.05,
+   "windGust-1",
+   0.4
+  ],
+  [
+   0.1,
+   "drumHit-1",
+   0.6
+  ],
+  [
+   0.52,
+   "drumHit-2",
+   0.6
+  ],
+  [
+   2.05,
    "earthRumble-1",
    0.8,
    0.7
   ],
   [
-   0.7,
+   2.2,
    "shadowHum-1",
    0.8,
    0.6
   ],
   [
-   1.75,
+   3.25,
    "fireWhoosh-1",
    1.0,
    0.6
   ],
   [
-   1.8,
+   3.3,
    "ultImpact-1",
    0.8,
    0.6
   ],
   [
-   2.4,
+   3.9,
    "slam-2",
    0.6,
    0.4
   ],
   [
-   2.72,
+   4.12,
+   "fireWhoosh-2",
+   0.5,
+   0.8
+  ],
+  [
+   4.24,
+   "fireWhoosh-3",
+   0.4,
+   0.8
+  ],
+  [
+   4.6,
+   "shadowHum-2",
+   1.0,
+   0.5
+  ],
+  [
+   5.37,
    "earthRumble-2",
    1.2,
    0.6
   ],
   [
-   2.75,
+   5.4,
    "bossSkill-1",
    0.9,
    0.6
   ],
   [
-   3.0,
+   5.6,
    "windGust-2",
    1.0,
    0.6
   ],
   [
-   3.42,
+   6.18,
+   "slam-1",
+   1.3,
+   0.4
+  ],
+  [
+   6.2,
+   "bossImpact-1",
+   0.8,
+   0.5
+  ],
+  [
+   6.5,
    "cineWhoosh-2",
    1.1,
    0.5
   ],
   [
-   3.72,
+   6.82,
    "bossImpact-1",
    1.3,
    0.55
   ],
   [
-   3.74,
+   6.84,
    "keepFall-1",
    1.0,
    0.6
   ],
   [
-   3.8,
+   6.9,
    "wallBreak-1",
    0.8,
+   0.5
+  ],
+  [
+   7.25,
+   "shadowHum-1",
+   1.0,
+   0.5
+  ],
+  [
+   7.7,
+   "windGust-2",
+   1.2,
    0.5
   ]
  ]
