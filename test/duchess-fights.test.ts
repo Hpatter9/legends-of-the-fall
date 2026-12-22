@@ -131,8 +131,8 @@ test('Her Grace\'s Favour: a fight won with her on the field', () => {
   assert.ok(checkAchievements({ battle: b, won: true, stage: 1, stars: 1, run, meta }).some((x) => x.id === 'duchessFavour'));
 });
 
-test('her fight lines are the writer\'s, and only ever "Mehh." or "Nom." in their variations', () => {
+test('her fight lines are the writer\'s, and she only bleats', () => {
   const json = JSON.parse(readFileSync('docs/lines/new-lines.json', 'utf8'));
   assert.deepEqual(JSON.parse(JSON.stringify(DUCHESS_FIGHT_LINES)), json.duchess_fights);
-  for (const lines of Object.values(DUCHESS_FIGHT_LINES)) for (const l of lines) assert.match(l, /^(M+E+H+|Meh+|Nom)/i, l);
+  for (const lines of Object.values(DUCHESS_FIGHT_LINES)) for (const l of lines) for (const w of l.split(' ')) assert.match(w, /^m+e+h+(?:[.!?]|\.{3})$/i, l);
 });
