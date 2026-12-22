@@ -258,7 +258,7 @@ const MEASURES: Readonly<Record<KeptId, Measure>> = {
           assert.ok(got >= (a.eq as unknown as Record<string, number>)[key] - 1e-12);
         }
         if (bare.atk) near(atkOf(b) / atkOf(a), (1 + bare.atk * (1 + want)) / (1 + bare.atk), 1e-9, `${c.mode} ${kind} ${lv}: the hero's attack`);
-        if (kind === 'arcana') near(b.eq!.tal!.pow, a.eq!.tal!.pow * (1 + want), 1e-9, `${c.mode} arcana ${lv} skill power`);
+        if (kind === 'arcana') near(b.eq!.tal!.runePow, a.eq!.tal!.runePow * (1 + want), 1e-9, `${c.mode} arcana ${lv} skill power`);
       }
     }
     return ['rune'];
@@ -932,7 +932,7 @@ function holdRune(mode: Mode, kind: RuneKind, lv: number): void {
     measured.add('resist');
   }
   if (says.pow !== undefined) {
-    near(x.eq!.tal!.pow, says.pow, 1e-9, `${what} skill power`);
+    near(x.eq!.tal!.runePow, says.pow, 1e-9, `${what} skill power`);
     // (and its skill does hit harder: the first skill blow of the same charged cast)
     const skill = (b: Battle): number => {
       const me = heroOf(b, WEARER);
