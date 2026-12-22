@@ -11,7 +11,7 @@ import { play } from './render/sound';
 import { flipAllTimes } from './render/summonRules';
 import { revealRelics } from './reliquaryView';
 import altarArt from './art/fx/relic/relic-altar.webp';
-import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
+import { ALTAR_COST, ALTAR_ODDS, ALTAR_PITY, ALTAR_SHARDS, altarPull, overWords, pityIn, rankOf, type AltarPull } from './sim/keptCollection';
 import { KEPT, KEPT_RELICS } from './sim/keptRelics';
 import type { Meta } from './sim/meta';
 import { ravens } from './ravenWords';
@@ -52,7 +52,9 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
       // (the relic its shards are of, in its colours, held yet or not)
       card.append(relicIcon(p.id, Math.max(1, rankOf(m, p.id)), { px: 32, room: true }), el('span', 'countMark', `×${p.n}`));
       if (p.to > p.from) card.append(el('small', '', p.from ? 'Rank up' : 'New!'));
-      card.title = KEPT[p.id].name;
+      // (FIX-PAID: shards of a relic at its highest rank come as crowns: the card says how many)
+      else if (p.crowns) card.append(el('small', '', `+${p.crowns} crowns`));
+      card.title = `${KEPT[p.id].name}${overWords(p.crowns)}`;
       row.append(card);
     });
     menu.body.append(row);

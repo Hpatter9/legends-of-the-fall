@@ -21,7 +21,7 @@ import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type
 import { placeSite, plotOf, settleKeep, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { isGateArt } from './castleArt';
 import { buildRows, buildVerb, greyed, listPerPage, pageRows, pagesOf, plotWords } from './keepBuildRules';
-import { siteBenefit } from './castleTab';
+import { dailyNote, siteBenefit } from './castleTab';
 import { BUILDING_IDS, BUILDINGS, ROOM_BUILDINGS, buildMs, nextCost, startBuild, canBuildChapel, CHAPEL_COST, CHAPEL_MS, chapelBuilt, clockText, isRoomBuilding, maxLevel, settleWorks, siteLevel, siteName, siteNextCost, siteTop, startChapel, startSite, worksLeft, type BuildSite, type SiteId } from './sim/castle';
 import { roomOpen, roomsOf } from './sim/rooms';
 import { chipNumber } from './topbarRules';
@@ -46,6 +46,7 @@ import type { HomeSpot } from './render/audioRules';
 import { UNITS } from './sim/units';
 import { levelOfKind } from './sim/levels';
 import { drawArmies } from './armiesView';
+import { dropWarTable, warmWarTable } from './warTableView';
 import { drawChestStash } from './chestStash';
 import { drawAchievements } from './achievementsView';
 import { drawCodex, stopCodex } from './codexView';
@@ -103,7 +104,7 @@ import { openFirstRelic, openOpenedCard, openSettledCard, openShutCard } from '.
 import { campGate, castleUp, featureOpen, gateOf, gateOffered, gateOfSite, siteOffer, type GateFeature } from './sim/castleGates';
 import { payOwed } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
@@ -450,6 +451,8 @@ export class Home {
     this.castle.stop();
     this.hall.stop();
     this.library.stop();
+    // (FIX-SPEED: the War Room's laid table is kept only while the home screen is open)
+    dropWarTable();
     this.note = '';
     this.hooks.onScene?.();
     then();
@@ -872,16 +875,48 @@ export class Home {
         b.setAttribute('aria-label', `${TABS.find((t) => t.id === tab)!.label} (locked: build the ${gateOf(f).name} in the Castle)`);
       }
     }
-    this.drawBattle();
-    this.tavern.update(m);
-    this.drawCastle();
-    this.castle.update(m);
-    // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
-    this.castle.setShopNews(shop);
-    this.hall.update(m);
-    this.library.update(m);
+    // (FIX-SPEED: only the page on show is drawn in the tap's own turn; the four that cannot be seen are drawn one at a time once the
+    //  page is idle, or as their tab is opened, whichever comes first. Every tap on a tab used to draw all five: `docs/notes/fix-speed.md`)
+    this.shopNews = shop;
+    for (const id of order) this.stale.add(id);
+    this.drawPage(this.tab);
+    this.drawLater();
     this.hooks.onScene?.();
     this.syncMotion();
+  }
+
+  /** FIX-SPEED: the pages whose picture is behind the save (drawn by `drawPage`, in the tap's turn if on show, else when idle). */
+  private stale = new Set<Tab>();
+  private shopNews: ReturnType<typeof hesterNews> = { fresh: false, visitor: null };
+  private laterAsked = false;
+
+  /** Draw one tab's page from the save, if it is behind it. */
+  private drawPage(tab: Tab): void {
+    if (!this.stale.delete(tab)) return;
+    const m = this.meta;
+    if (tab === 'battle') this.drawBattle();
+    else if (tab === 'heroes') this.tavern.update(m);
+    else if (tab === 'castle') {
+      this.drawCastle();
+      this.castle.update(m);
+      // (CASTLE-SHOP: the Castle page's Shop wears Hester's news as the Heroes tab does)
+      this.castle.setShopNews(this.shopNews);
+    } else if (tab === 'recruit') this.hall.update(m);
+    else this.library.update(m);
+  }
+
+  /** The pages not on show, drawn one to a turn while the page is idle, so no tap waits on a page it cannot see. */
+  private drawLater(): void {
+    if (this.laterAsked || !this.stale.size) return;
+    this.laterAsked = true;
+    const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1200 }) : setTimeout(f, 200));
+    idle(() => {
+      this.laterAsked = false;
+      if (!this.isOpen) return;
+      const next = [...this.stale][0];
+      if (next) this.drawPage(next);
+      this.drawLater();
+    });
   }
 
   /** RELEASE-AUDIT: a page over the whole home screen (Settings, or the achievements, codex or armies page) is all but opaque (97%),
@@ -958,14 +993,22 @@ export class Home {
   private primeScenes(): void {
     if (this.primed) return;
     this.primed = true;
+    // (FIX-SPEED: a page to an idle turn, each drawn from the save and then painted, so the camp just opened is never held by one long
+    //  turn that prepares the four pages behind it)
     const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(() => f(), { timeout: 1500 }) : setTimeout(f, 300));
-    idle(() => {
-      if (this.tab !== 'heroes') this.tavern.paintOnce();
-      if (this.tab !== 'recruit') this.hall.paintOnce();
-      if (this.tab !== 'spells') this.library.paintOnce();
-      if (this.tab !== 'battle') this.camp.paintOnce();
-      warmPortraits();
-    });
+    const steps: (() => void)[] = [
+      () => { if (this.tab !== 'heroes') { this.drawPage('heroes'); this.tavern.paintOnce(); } },
+      () => { if (this.tab !== 'recruit') { this.drawPage('recruit'); this.hall.paintOnce(); } },
+      () => { if (this.tab !== 'spells') { this.drawPage('spells'); this.library.paintOnce(); } },
+      () => { if (this.tab !== 'battle') { this.drawPage('battle'); this.camp.paintOnce(); } },
+      () => warmPortraits(),
+      () => warmWarTable(),
+    ];
+    const next = (): void => {
+      steps.shift()?.();
+      if (steps.length) idle(next);
+    };
+    idle(next);
   }
 
   private drawBattle(): void {
@@ -1299,7 +1342,7 @@ export class Home {
       if (!rows.length) menuNote(menu.body, 'Every building stands. Tap one on the map for its card and its next level.');
       const grid = menuSection(menu.body, undefined, undefined, 2);
       for (const r of pageRows(rows, per, page)) {
-        const price = `${commas(r.cost)} crowns · ${clockText(r.ms)}`;
+        const price = `${count(r.cost, 'crown')} · ${clockText(r.ms)}`;
         const pick = menuChoice(grid, {
           title: siteName(r.id),
           lines: greyed(r.state) ? [price, [r.reason, 'lock']] : [r.state === 'poor' ? [price, 'lock'] : price, siteBenefit(r.id, 1)],
@@ -1387,7 +1430,8 @@ export class Home {
       next.append(el('i', '', `Level ${level + 1}: `), effectText(id, level + 1));
       gives.append(next);
     } else gives.append(el('p', '', 'Fully built.'));
-    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on.`);
+    // (FIX-PAID: the Daily is fought with no castle, `dailyNote`)
+    menuNote(menu.body, `Each level: ${b.perLevel}. Upgrades last for every run you start from now on. ${dailyNote(id)}`);
     const strip = roomsStrip(id, level);
     if (strip) this.cardSection(menu.body, 'Rooms', strip);
     // (DEPTH-BUILD: the Barracks' Sparring Yard: two heroes spar while you are away, for bond points)
@@ -1535,7 +1579,7 @@ export class Home {
     });
     if (primary) {
       primary.replaceChildren(words);
-      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${commas(cost)} crowns, ${clockText(ms)}`);
+      primary.setAttribute('aria-label', cost === null ? 'Full' : on === 'here' ? 'Building' : `Build for ${count(cost, 'crown')}, ${clockText(ms)}`);
     }
     if (on === 'elsewhere') {
       const w = this.meta.works!;

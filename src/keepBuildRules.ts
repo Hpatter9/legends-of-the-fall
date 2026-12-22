@@ -5,7 +5,7 @@
 import { buildMs, siteCosts, siteName, type SiteId } from './sim/castle';
 import { GATE_ORDER, gateOfSite } from './sim/castleGates';
 import { innerOf, plotOpen, ringOf, sideOf, sitesToPlace, type KeepMap, type KeepMeta, type PlotId } from './sim/keepMap';
-import { commas } from './sim/numWords';
+import { count } from './sim/numWords';
 
 /** A row of the list: ready to build, short of crowns (it opens all the same, to show its card), or greyed with its reason. */
 export type BuildState = 'ready' | 'poor' | 'busy' | 'locked';
@@ -65,7 +65,7 @@ export function buildRows(m: BuildMeta, chapel: ChapelGate, offer: (id: SiteId) 
     if (why) return at('locked', why);
     if (id === 'chapel' && !chapel.open) return at('locked', chapel.waits);
     if (m.works) return at('busy', `The builders are at the ${siteName(m.works.id)}`);
-    return at(m.crowns >= cost ? 'ready' : 'poor', m.crowns >= cost ? '' : `${commas(cost - m.crowns)} crowns short`);
+    return at(m.crowns >= cost ? 'ready' : 'poor', m.crowns >= cost ? '' : `${count(cost - m.crowns, 'crown')} short`);
   });
   // (a stable sort: the tappable rows first, each part in the list's own order; CASTLE-GATES: a building that opens a feature before the
   // rest, so the next gate is the first thing a new castle offers; FIRST-HOUR-3: the gates in their own order, so the building the camp's

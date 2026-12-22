@@ -4,6 +4,7 @@
 import type { FoundHome } from './sim/runGear';
 import { relicIcon } from './relicLook';
 import { KEPT } from './sim/keptRelics';
+import { overWords } from './sim/keptCollection';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -21,6 +22,6 @@ export function foundRow(home: FoundHome | undefined): HTMLElement | null {
   box.append(el('h3', '', 'Found'));
   const row = el('div', 'rcFoundRow');
   row.append(relicIcon(r.id, Math.max(1, r.rank), { px: 40, room: true }));
-  box.append(row, el('p', 'rcFoundLine', `The bosses' trophies: ${r.n} relic shards · ${KEPT[r.id].name}`));
+  box.append(row, el('p', 'rcFoundLine', `The bosses' trophies: ${r.n} relic shards · ${KEPT[r.id].name}${overWords(r.crowns ?? 0)}`));
   return box;
 }

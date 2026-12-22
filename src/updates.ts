@@ -27,6 +27,18 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.797.0',
+    date: '2026-12-21',
+    title: 'Upgrades worth their price',
+    notes: ['Every level of the Stable now quickens every hero. Before, its first level moved hardly anyone faster.', 'Legendary books\' skills can level up, a rested hero earns its bonus in the boss fight too, and the Chapel\'s Vigil works in auto-replay.', 'Relic cards show each rank\'s exact numbers, and shards of a finished relic are no longer sold. Each stretch\'s last boss on the Long Road drops runes.', 'Letters, scrolls and cards on the quest board can be read at a proper size, and no title is broken in the middle of a word.', 'Dozens of lines put right: each hero\'s own he or she, numbers that match the fight, five portraits tidied, and no more "1 fights".'],
+  },
+  {
+    version: '0.796.0',
+    date: '2026-12-21',
+    title: 'Quicker menus and tidier screens',
+    notes: ['Every tab opens far quicker, the Hall of Heroes and the War Room most of all, and the game itself starts up to a third quicker.', 'About fifty screen faults fixed: words cut off or lying over one another, buttons under buttons, a hero grid that shrank to one row, a cart\'s squashed wares.', 'If the game ever cannot start, a card offers Try again, Copy save code or Start over. An old keep set aside as damaged is offered back if it can be read.', 'Your heroes stay where you set them when the game is closed on the deploy screen and opened again.', 'The king\'s Respec asks before it takes your points back, and the phone\'s Back button collects an opened chest.'],
+  },
+  {
     version: '0.795.0',
     date: '2026-12-21',
     title: 'Safe saves and a smoother start',

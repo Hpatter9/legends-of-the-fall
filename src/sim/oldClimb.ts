@@ -6,6 +6,7 @@
 import { armyById, armyUnlocked, ARMIES } from './armies';
 import { mixSeed } from './rng';
 import type { Meta } from './meta';
+import { count } from './numWords';
 
 /** The slot the old climb saved its run in. Read once on load, and emptied (Start over wipes it too, `SAVE_KEYS`). */
 export const OLD_CLIMB_KEY = 'legends.tower';
@@ -69,7 +70,7 @@ export function migrateOldClimb(m: Meta, store: Pick<Storage, 'getItem' | 'remov
     store.removeItem(key);
     const floors = Math.max(0, Math.floor(Number(run.stage ?? 1)) - 1);
     try {
-      if (run.tower && typeof run.tower === 'object') note = `The old tower climb has been closed: its ${floors} floors paid ${payClimb(m, run)} chests.`;
+      if (run.tower && typeof run.tower === 'object') note = `The old tower climb has been closed: its ${count(floors, 'floor')} paid ${count(payClimb(m, run), 'chest')}.`;
     } catch {
       /* (a record that cannot be settled pays nothing) */
     }

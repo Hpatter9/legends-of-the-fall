@@ -143,7 +143,7 @@ export const BATTLE_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'all', of: [{ kind: 'army', army: 'beasts' }, { kind: 'tier', tier: 1 }] },
     after: 'lastHunt',
     text: "Win the quest battle The White Wolf's Den (Inti must fight)",
-    offer: ['One more. Not a hunt. The white one had cubs. They are grown. They will want the den. Send Inti up to see it is empty for them. He knows the way; I taught him.'],
+    offer: ['One more. Not a hunt. The white one had cubs. They are grown. They will want the den. Send Inti up to see it is empty for them. She knows the way; I taught her.'],
     going: 'I am not counting the days. I am only noticing them.',
     done: ['Empty, and swept, and three white wolves on the ridge. Good. ...That is all I wanted. Take the crowns. I am going home now. Properly.'],
     goal: { kind: 'battle', n: 1, battle: 'wolfDen' },

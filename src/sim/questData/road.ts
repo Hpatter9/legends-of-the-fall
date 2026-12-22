@@ -338,7 +338,7 @@ const HUNTER: readonly QuestDef[] = [
     ],
     going: 'I am waiting. I am good at waiting. Better than at hunting, now.',
     done: [
-      'Done. ...Take my bow. Unstrung. Hang it where young ones will see it. And there is a ranger, Inti, who asked about you. Tell him I sent you.',
+      'Done. ...Take my bow. Unstrung. Hang it where young ones will see it. And there is a ranger, Inti, who asked about you. Tell her I sent you.',
     ],
     goal: { kind: 'clearArmy', n: 1, army: 'beasts', tier: 1 },
     reward: { crowns: 500, shards: { kind: 'ranger', n: 3 }, keepsake: "The hunter's bow, unstrung" },

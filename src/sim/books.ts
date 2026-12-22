@@ -322,11 +322,17 @@ export function readBooks(m: Meta): void {
   const books: Record<string, number> = {};
   if (m.books && typeof m.books === 'object') for (const [id, n] of Object.entries(m.books)) if (bookById(id) && typeof n === 'number' && n >= 1) books[id] = Math.floor(n);
   m.books = books;
+  // (FIX-PAID: the Scriptorium's book of another calling is the hero's own too: one a hero, never a lost technique, and only while the
+  // room stands. Read as `suitedTo` alone, a reload forgot the skill it had learnt, emptied its slot, and dropped a book half read with
+  // its copy.)
+  const cross: Record<string, string> = {};
+  const scriptorium = roomOpen(m.castle, 'scriptorium');
+  const mayHold = (kind: string, book: BookDef): boolean => suitedTo(kind, book) || (scriptorium && !book.lost && (cross[kind] ??= book.id) === book.id);
   const learned: Record<string, string[]> = {};
   if (m.learned && typeof m.learned === 'object')
     for (const [kind, ids] of Object.entries(m.learned)) {
       if (!ALL_HEROES.includes(kind) || !Array.isArray(ids)) continue;
-      const ok = [...new Set(ids)].filter((id): id is string => typeof id === 'string' && !!bookById(id) && bookById(id)!.from.hero !== kind && suitedTo(kind, bookById(id)!));
+      const ok = [...new Set(ids)].filter((id): id is string => typeof id === 'string' && !!bookById(id) && bookById(id)!.from.hero !== kind && mayHold(kind, bookById(id)!));
       if (ok.length) learned[kind] = ok;
     }
   m.learned = learned;
@@ -334,7 +340,7 @@ export function readBooks(m: Meta): void {
   if (m.study && typeof m.study === 'object')
     for (const [kind, s] of Object.entries(m.study)) {
       const book = s && typeof s.book === 'string' ? bookById(s.book) : undefined;
-      if (!ALL_HEROES.includes(kind) || !book || !suitedTo(kind, book) || knowsBook(m, kind, book)) continue;
+      if (!ALL_HEROES.includes(kind) || !book || !mayHold(kind, book) || knowsBook(m, kind, book)) continue;
       study[kind] = { book: book.id, done: Math.max(0, Math.floor(Number(s.done) || 0)) };
     }
   m.study = study;

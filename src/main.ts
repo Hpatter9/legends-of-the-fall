@@ -7,7 +7,7 @@ import { pickKing } from './kingPick';
 import { titleBeat } from './titleBeat';
 import { featureOpen, shutFeatures } from './featureGate';
 import { holdForGate, sanctumFirst, sanctumStones } from './sim/firstSummon';
-import { convertOld, kingCastList, kingFxOf } from './sim/kingTree';
+import { armKing, convertOld, kingCastList, kingFxOf } from './sim/kingTree';
 import { countCasts, passivesOf, settleCasts } from './sim/spellPassives';
 import { DAILY_XP, gainKingXp, kingLevel, tellKing, waveXp } from './sim/king';
 import { rulerOf, setKingsHere } from './rulerRules';
@@ -23,8 +23,8 @@ import { PHASE2 } from './sim/bossPhases';
 import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
-// (`saveSlot` as `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot as saveRun, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+// (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -48,7 +48,7 @@ import { TIERS, tierOf } from './sim/tiers';
 import { ALL_HEROES, formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
-import { isRested, RESTED_RUNS, RESTED_XP, restedXp, withoutHall } from './sim/hall';
+import { isRested, RESTED_RUNS, RESTED_XP, restedOf, restedXp, withoutHall } from './sim/hall';
 import { openArmyMatchCard } from './armyMatchView';
 import { classSigil } from './classSigil';
 import { ARMY_MATCH } from './sim/armyWeakness';
@@ -64,6 +64,8 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
+import { showStartFailed } from './startFailed';
+import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
 import { chooseStarter } from './starter';
 import { ScenePlayer } from './render/sceneView';
@@ -102,14 +104,15 @@ import { queueReveal, revealing } from './summonTarot';
 import { Events } from './events';
 import { battleCard, CHAIN_FILMS, isChainBattle } from './eidolonCineRules';
 import { showChainCard } from './eidolonCineCards';
-import { settleStandSlot, standGoneLine } from './sim/standGone';
+import { OLD_STAND_KEY, settleStandSlot, standGoneLine } from './sim/standGone';
+import { heldSlots, onceSaved } from './sim/saveGuard';
 import { showTwistBanner } from './twistView';
-import { migrateOldClimb } from './sim/oldClimb';
-import { settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
+import { migrateOldClimb, OLD_CLIMB_KEY } from './sim/oldClimb';
+import { OLD_CALAMITY_HINTS, OLD_CALAMITY_KEY, settleCalamitySlot, calamityGoneLine, calamityPaid } from './sim/calamityGone';
 import { hpShare } from './sim/health';
 import { Home } from './home';
 import { Party } from './party';
-import { dailyBonus, dailyCleared, dailyInProgress, modeNote, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
+import { dailyBonus, dailyCleared, dailyInProgress, modeNote, checkRun, settleDaily, settleRun, startDaily, type DailyPay } from './sim/modes';
 import { settleTrialSlot, trialGoneLine } from './sim/trialGone';
 import { dailyCrowns, DAILY_WAVES } from './sim/daily';
 import { showDailyStart } from './dailyView';
@@ -127,7 +130,7 @@ import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand } from './sim/march';
+import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -319,6 +322,8 @@ import { revealRelics } from './reliquaryView';
 import { unseen } from './sim/keptCollection';
 import { KEPT_RELICS } from './sim/keptRelics';
 import { showGearGone } from './gearGoneCard';
+import { midArmy } from './sim/armies';
+import { count } from './sim/numWords';
 
 /** A toast for each quest a fight has just completed: its paper is stamped on the quest board, to be claimed (QUESTS, QUEST-BOARD). */
 /** DEPTH-BUILD: the Watchtower's Far Sight names the next wave's foes on the card after a wave (`march.ts`). */
@@ -479,6 +484,12 @@ class Game {
   private gain = 0;
   /** Where each hero (by roster id) was placed, so the next stage puts them back. */
   private placed = new Map<string, [number, number]>();
+  /** FIX-SAVES 2: a run taken up from the storage: the places its heroes were left on (`Run.spots`), in place of whatever run was here
+   *  before. A tile that can no longer be stood on is passed over as the squad is placed (`placeSquad`). */
+  private takeSpots(): void {
+    this.placed.clear();
+    for (const [id, at] of Object.entries(this.run.spots ?? {})) this.placed.set(id, [at[0], at[1]]);
+  }
   private chosen: string | null = null;
   /** ONE-OF-EACH: the fielded hero whose tile is lit after a copy of it was refused, and until when. */
   private twinLit: { tag: number; until: number } | null = null;
@@ -559,7 +570,19 @@ class Game {
     }, 100);
     // (the fonts first, so the first damage number is not drawn in a fallback face; a slow load gives up after a moment)
     const fonts = Promise.all(['900 16px "Cinzel Decorative"', '700 16px "Alegreya Sans"', '16px "Press Start 2P"'].map((f) => document.fonts.load(f))).catch(() => {});
-    await Promise.all([loadSheets(), loadBoardArt(), loadFx(), Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))])]);
+    const fontsIn = Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))]);
+    // (FIX-SPEED, docs/notes/fix-speed.md: a player with no save at all reads the title while the game's pictures are still on their way,
+    //  not after them: a first visit fetches some 130 MB before a fight can be drawn, and the title needs none of it. Begin tapped early
+    //  shows the loading card until they are in. A test page with a seed has no title)
+    let fresh = false;
+    try {
+      fresh = localStorage.getItem('legends.meta') === null && !new URLSearchParams(toolsOn() ? location.search : '').get('seed');
+    } catch {
+      /* storage that cannot be read: the title waits its turn */
+    }
+    const title = fresh ? fontsIn.then(() => titleBeat()) : null;
+    await Promise.all([loadSheets(), loadBoardArt(), loadFx(), fontsIn]);
+    if (title) await title;
     this.world.sortableChildren = true;
     this.boardView.keep.push(this.fx.dimLayer, this.fx.root, this.weather.lights, this.kingField.root);
     // (FIXES-4: the effects lay their tile marks on the tiles' own ground, under the fighters)
@@ -592,6 +615,8 @@ class Game {
     // (KING-FIRST 9: an old save is credited its known spells' first passives' casts, once)
     settleCasts(this.meta);
     if (unreadable !== null) await tellUnreadable(keepUnreadable(unreadable));
+    // (FIX-SAVES 2: a keep kept aside as damaged that can be read now is offered back, never swapped in unasked: `asideKeepView.ts`)
+    else await offerAsideKeep(this.meta);
     // (IPHONE-SAVES: the browser asked to keep the storage for good, and the player told where their progress may not be kept: an app's own
     // browser on an iPhone, storage that will not hold a write, or Safari not opened from the home screen; before a new save's first choice)
     await tellStorage();
@@ -622,7 +647,7 @@ class Game {
         setSetting('ruler', 'iron_stag');
       } else {
         // (FIRST-HOUR-2: the game's name and a line of its story come first)
-        await titleBeat();
+        if (!title) await titleBeat();
         // (FILM-WIRE-2: the intro, after Begin (a tap, so it plays with sound); once a save, never again)
         const intro = storyFilmsOn(false) ? introFilm(this.meta) : undefined;
         if (intro) {
@@ -679,11 +704,15 @@ class Game {
       }
     }
     // (a spire climb saved by an older version is closed and paid)
-    const closed = migrateOldClimb(this.meta, localStorage);
+    // (FIX-SAVES 2: the old modes' slots are emptied only once the keep that holds their pay is written. They were emptied first, so with
+    // the storage full a page closed before a save went in lost that one-time pay. A slot still there is read again at the next start,
+    // and paid then; it is never paid twice, because it goes the moment the keep with its pay is safe: `onceSaved`)
+    const oldSlots = heldSlots(localStorage, [OLD_CLIMB_KEY, OLD_STAND_KEY, OLD_CALAMITY_KEY, ...OLD_CALAMITY_HINTS]);
+    const closed = migrateOldClimb(this.meta, oldSlots.store);
     if (closed) saveMeta(this.meta);
     // (STAND-GONE: a run left in the Last Stand's slot is paid as its end paid and the slot emptied; what the save was settled with is said
     // once, if anything was paid: `standGone.ts`)
-    const standGone = settleStandSlot(this.meta, localStorage, this.meta.standGone);
+    const standGone = settleStandSlot(this.meta, oldSlots.store, this.meta.standGone);
     if (standGone) {
       const g = standGone;
       if (g.crowns || g.stones || g.badges || g.waves) toastLines([standGoneLine(g)]);
@@ -692,10 +721,14 @@ class Game {
     }
     // (CALAMITY-GONE: a run left in the Calamity's slot is paid as giving it up paid, and the slot emptied; what the save was settled with
     // is said once, if anything was paid: `calamityGone.ts`)
-    const calamityGone = settleCalamitySlot(this.meta, localStorage, this.meta.calamityGone);
+    const calamityGone = settleCalamitySlot(this.meta, oldSlots.store, this.meta.calamityGone);
     if (calamityGone) {
       if (calamityPaid(calamityGone)) toastLines([calamityGoneLine(calamityGone)]);
       delete this.meta.calamityGone;
+      saveMeta(this.meta);
+    }
+    if (oldSlots.held.length) {
+      onceSaved('legends.meta', oldSlots.empty);
       saveMeta(this.meta);
     }
     // (TRIAL-GONE: a trial run left in the run slot is ended and the slot emptied; what the save was settled with is said once, `trialGone.ts`)
@@ -716,6 +749,9 @@ class Game {
       savedRun = null;
     }
     this.run = savedRun || armyRun(seed || (Date.now() % 100000) + 1, ARMIES[0].id, this.meta.party, this.meta.castle);
+    // (FIX-SAVES 2: the loaded run's heroes stand where they were left; from here every save of the run on the screen keeps their places)
+    this.takeSpots();
+    spotsFor = (run) => (run === this.run ? Object.fromEntries([...this.placed].filter(([id]) => run.squad.includes(Number(id)))) : undefined);
     if (runRaw !== null) await tellUnreadable(setAside(runRaw, RUN_KEY), 'run');
     // (FIRST-HOUR-2 B: the board laid here is a new save's guided run, played without passing `startRun`: a run made fresh, not loaded, is
     //  marked for the first runs' easier hiring as `startRun` marks one)
@@ -738,7 +774,8 @@ class Game {
       () => {
       this.syncPool();
       // (a pull can earn an achievement too)
-      toastAchievements(settleRun(this.meta, this.run, { won: false, stage: this.run.stage, stars: 0 }));
+      // (FIX-PAID: a look, not a settled fight: `checkRun`)
+      toastAchievements(checkRun(this.meta, this.run));
       saveMeta(this.meta);
       // (FIX-SAVES: only a run the storage already holds: the board behind the home screen is a run never begun, and writing it here
       // had the camp offer to carry on a run the player had not started)
@@ -777,6 +814,9 @@ class Game {
             const road = army ? routeLand(orders, landsOf(army)) : undefined;
             if (road) next.area = road;
           }
+          // (FIX-PAID: an auto replay marches plain, but the Chapel's Vigil is the castle's, not an order chosen: its runs keep it)
+          const kept = withVigil(next.orders, this.meta);
+          if (kept) next.orders = kept;
           this.startRun(next);
           if (auto) this.beginAuto({ army: id, tier }, auto);
         }, { army: id, tier }, () => {
@@ -1069,6 +1109,10 @@ class Game {
       this.syncScene();
       this.app.stage.renderable = !this.homeUp;
       this.goat.show(!this.homeUp);
+      // (FIX-SPEED: the runes' band rests its own clock under the home screen)
+      this.runeFloat.rest(this.homeUp);
+      // (and the sky's life its animations, which ran unseen there: `pixel.css`)
+      $('sky').classList.toggle('rest', this.homeUp);
       // (a board that is not in a fight stops its ticker under the home screen; coming back starts it again)
       if (!this.homeUp) this.app.ticker.start();
       // (an earned deploy helper is told on the deploy screen the player comes back to: DEPLOY-ZOOM)
@@ -2036,8 +2080,7 @@ class Game {
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)
-    this.b.spells.kingFx = { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) };
-    this.b.spells.mana += this.b.spells.kingFx.mods.start;
+    armKing(this.b, { ...kingFxOf(this.meta, settings().ruler), pass: passivesOf(this.meta, settings().ruler) });
     // (the ultimates: tapped by the player, or on their own with Auto on, or under auto-replay)
     this.setAutoOn(this.b);
     this.showAuto();
@@ -4386,6 +4429,11 @@ class Game {
       const nextRun = a.kind === 'quest' ? startQuestBattle(this.meta, a.quest!, this.run.pool ?? this.meta.party) : a.kind === 'daily' ? startDaily(this.meta, a.daily!) : armyRun(clockSeed(), a.army, this.meta.party, this.meta.castle, a.tier);
       if (!nextRun) return void this.endAuto('stopped');
       if (nextRun.mode?.kind === 'army' && this.run.mode?.kind === 'army' && this.run.mode.scenario) nextRun.mode.scenario = this.run.mode.scenario;
+      // (FIX-PAID: an auto replay's next army run keeps the Chapel's Vigil, as its first does)
+      if (nextRun.mode?.kind === 'army') {
+        const kept = withVigil(nextRun.orders, this.meta);
+        if (kept) nextRun.orders = kept;
+      }
       this.startRun(nextRun);
       this.autoPrep();
     } else this.endAuto(a.ended ?? 'done');
@@ -4428,12 +4476,12 @@ class Game {
     card.querySelector('h2')!.textContent = why === 'done' ? 'Auto-replay done' : why === 'loss' ? 'Auto-replay stopped' : 'Auto-replay stopped';
     card.querySelector('.asumWhy')!.textContent =
       why === 'done'
-        ? `${a.totals.runs} of ${a.count} runs of the ${army.name} cleared`
+        ? `${a.totals.runs} of ${count(a.count, 'run')} of ${midArmy(army.name)} cleared`
         : why === 'loss'
-          ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${a.count} runs cleared first`
+          ? `${theArmy(army.name)} held at wave ${a.lostAt}. ${a.totals.runs} of ${count(a.count, 'run')} cleared first`
           : why === 'tickets'
-            ? `No auto runs left today. ${a.totals.runs} of ${a.count} runs cleared`
-            : `You stopped it. ${a.totals.runs} of ${a.count} runs cleared`;
+            ? `No auto runs left today. ${a.totals.runs} of ${count(a.count, 'run')} cleared`
+            : `You stopped it. ${a.totals.runs} of ${count(a.count, 'run')} cleared`;
     const rows = card.querySelector('.asumRows')!;
     rows.replaceChildren();
     // (FIX-RULES: a run finds runes now, which end with it, so "Gear found" was a row of 0: it shows only for an old run's simple gear)
@@ -4493,7 +4541,7 @@ class Game {
     if (saved?.mode?.kind === 'quest' && saved.mode.quest === id) {
       this.run = saved;
       this.syncPool();
-      this.placed.clear();
+      this.takeSpots();
       return this.newBattle();
     }
     const qb = questBattleById(id);
@@ -4509,7 +4557,7 @@ class Game {
     if (saved) {
       this.run = saved;
       this.syncPool();
-      this.placed.clear();
+      this.takeSpots();
       return this.newBattle();
     }
     this.party.open('start', () => {
@@ -4541,7 +4589,7 @@ class Game {
       if (!saved) return this.openRoad();
       this.run = saved;
       this.syncPool();
-      this.placed.clear();
+      this.takeSpots();
       this.newBattle();
       // (FIX-SAVES: a pick of three Boons left waiting when the page was closed is raised again as the road is taken up, as Continue
       // raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
@@ -4731,7 +4779,7 @@ class Game {
     // (FIX-SAVES: only a run whose board can be laid is taken up)
     if (r && !r.over && runLays(r)) this.run = r;
     this.syncPool();
-    this.placed.clear();
+    this.takeSpots();
     this.newBattle();
     if (this.run.boons) this.offerBoonsWhenClear();
     if (this.run.event) {
@@ -5003,7 +5051,7 @@ class Game {
     const muster = run.mode?.kind === 'muster';
     const head = muster
       ? won
-        ? { title: 'The Warchief falls!', tone: 'won' as const, line: `The Dark Council’s Muster is broken in ${run.recap?.fights ?? 0} fights` }
+        ? { title: 'The Warchief falls!', tone: 'won' as const, line: `The Dark Council’s Muster is broken in ${count(run.recap?.fights ?? 0, 'fight')}` }
         : { title: 'The Muster holds', tone: 'lost' as const, line: `The Warchief’s Council stopped you at wave ${run.best} of 3. Losing costs nothing: call the Muster again.` }
       : run.mode?.kind === 'road'
       ? won
@@ -5011,11 +5059,11 @@ class Game {
         : { title: 'The road holds you', tone: 'lost' as const, line: `The Long Road stopped you at stage ${roadStageOf(run)}` }
       : daily
       ? won
-        ? { title: 'Daily cleared!', tone: 'won' as const, line: `The ${this.dailyBossOf(run)} has fallen in ${run.recap?.fights ?? 0} fights` }
-        : { title: `Daily over · wave ${run.best}/${DAILY_WAVES}`, tone: 'lost' as const, line: `The ${this.dailyBossOf(run)} was not reached: ${dailyCleared(run)} waves cleared` }
+        ? { title: 'Daily cleared!', tone: 'won' as const, line: `The ${this.dailyBossOf(run)} has fallen in ${count(run.recap?.fights ?? 0, 'fight')}` }
+        : { title: `Daily over · wave ${run.best}/${DAILY_WAVES}`, tone: 'lost' as const, line: `The ${this.dailyBossOf(run)} was not reached: ${count(dailyCleared(run), 'wave')} cleared` }
       : won
-      ? { title: 'Army defeated!', tone: 'won' as const, line: `${army?.name ?? 'The run'} cleared in ${run.recap?.fights ?? 0} fights` }
-      : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires` };
+      ? { title: 'Army defeated!', tone: 'won' as const, line: `${army?.name ?? 'The run'} cleared in ${count(run.recap?.fights ?? 0, 'fight')}` }
+      : { title: 'Run over', tone: 'lost' as const, line: army ? `${theArmy(army.name)} held at wave ${run.best} of ${army.waves.length}` : `Fell at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')}` };
     const joke = Rng.from(run.seed, won ? 0x7e1 : 0x7e2).pick(won ? RECAP_WIN : RECAP_LOSS);
     // (a real defeat, no heart left: a few pointers on how to come back stronger, each with its way there once the recap is left)
     const advice = !won && !this.auto ? { tips: comebackTips(this.meta, { army: army?.id, tier: army ? tierOfRun(run) : 0, party: this.meta.party, shut: shutFeatures(this.meta) }), onGo: (go: ComebackGo) => void this.revealEarned().then(() => (this.afterResult(), this.home.goTo(go))) } : undefined;
@@ -6171,6 +6219,9 @@ class Game {
       // (EIDOLON-CHAINS: the pieces of a pact found by this fight show as a card over its result)
       const piecesBefore = [...(this.meta.quests?.pieces ?? [])];
       const offersBefore = (this.meta.quests?.offers ?? []).map((o) => o.id);
+      // (HALL-OF-HEROES, FIX-PAID: who came to this army run rested, asked before the settle: a run's last fight starts their rest again
+      // there, and its XP is paid further down)
+      const cameRested = run.mode?.kind === 'army' ? restedOf(this.meta, run.roster.filter((h) => !h.guest).map((h) => h.kind)) : [];
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
@@ -6222,7 +6273,7 @@ class Game {
       // (HERO-RISE: the fielded heroes of the save as they stood before this wave's XP and skill use, for the plates over them after)
       const riseBefore = new Map([...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
       // (HALL-OF-HEROES: in an army run, a rested hero earns half again, `restedXp`)
-      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
+      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x, cameRested) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
       this.noteRecap(gains, ups.filter((u) => !(u.kind in bench)), won);
       // (QUEST-COMPLETE 2: a quest battle's record, once its last fight is in the run's books)
       if (won && noteBattleHow(this.meta, run)) saveMeta(this.meta);
@@ -6387,12 +6438,12 @@ class Game {
       // (ART-SWEEP: the sums in the line drawn with their currencies' pictures)
       moneyText($('summary'),
         b.phase === 'won'
-          ? `${left} of ${heroesPlaced(b)} heroes standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
+          ? `${left} of ${count(heroesPlaced(b), 'hero', 'heroes')} standing · +${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}${run.found?.length ? ` · found: ${run.found.join(', ')}` : ''}`
           : daily
-            ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${dailyCleared(run)} waves cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
+            ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${run.roster.length} heroes owned · ${run.summons} hires · +${this.crownGain} crowns${modeNote(run)}`);
+            : `The run ends at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
@@ -6666,7 +6717,14 @@ function overBench(x: number, y: number): boolean {
 installPopupGuard();
 installTapGuard();
 new Game().start().catch((err) => {
+  // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
+  // code, or start over, none of which needs the game to have started: `startFailed.ts`)
   $('loading').textContent = `Could not start: ${err}`;
+  try {
+    showStartFailed(err);
+  } catch {
+    /* (the line above is all there is) */
+  }
 });
 
 // (the app bundles every file itself, so its page skips the service worker; the web page keeps it)
@@ -6676,6 +6734,18 @@ if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' 
   // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
   // a browser tab keeps only what it has used, `sw.js`)
   if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+}
+
+/** FIX-SAVES 2: where the heroes stand, for the run about to be written (the page's, set as the game starts): the tiles the player set
+ *  them on are kept with the run, so a deploy loaded again looks as it was left. */
+let spotsFor: ((run: Run) => Run['spots']) | null = null;
+/** Save a run where it belongs (`saveSlot`: a mode with a slot of its own in it, any other in the ordinary one), with its heroes' places. */
+function saveRun(run: Run): boolean {
+  const spots = spotsFor?.(run);
+  // (none placed: none kept; a run that is not the one on the screen is written as it is)
+  if (spots && Object.keys(spots).length) run.spots = spots;
+  else if (spots) delete run.spots;
+  return saveSlot(run);
 }
 
 /** FIX-SAVES: the text saved under `key`, or null (none, or a storage that will not be read). */
