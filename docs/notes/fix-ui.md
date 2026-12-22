@@ -155,9 +155,11 @@ its answer leaves it up; answered, Back is its Continue.
   heroes in front of the fire.
 - **Quest titles on the board**: 156 of the 343 quests' titles hung 2 to 4 px below their paper at 360, nearly all on sealed letters
   and scrolls (two lines at 13 px were taller than the room). They are a little smaller there; none overruns at 360, 393 or 412
-  (`walk-words.mjs titleScan`). A chain's part shows its numeral and its own name there
-  ("I · Footprints in the Slag"); the chain's name is on the opened paper and in the Ledger. The 79 titles still shortened with "…"
-  at 360 are in `docs/notes/fix-ui-long-titles.md`.
+  (`walk-words.mjs titleScan`). On the board a chain's part shows its numeral and its own name ("I · Footprints in the Slag"), a part of
+  a series its own name, and "Wanted: ..." has WANTED as the small heading; the whole title is on the opened paper and in the Ledger. The
+  34 titles still too long were reworded (`docs/notes/fix-ui-titles.md`), so none is shortened with "…". Two papers up that would read the
+  same (the five legends' "I · A Trace") have their chain's name in small letters over them, where there is room: not on a sealed letter
+  or scroll, nor over a two-line title on one ("III · Beyond the Veil").
 - **"Open all"** over the camp's chests was a plain gold square: it is the painted gold plate.
 
 ## Seen and not acted on

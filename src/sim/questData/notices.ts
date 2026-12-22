@@ -22,7 +22,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'foundWrongCat',
-    title: 'FOUND: One Cat (Wrong Cat)',
+    title: 'FOUND: The Wrong Cat',
     giver: 'notice',
     needs: { kind: 'armies', n: 3 },
     after: 'lostSirPounce',
@@ -55,7 +55,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'apprenticeWanted',
-    title: 'Apprentice Wanted, Must Enjoy Fire',
+    title: 'Apprentice, Must Enjoy Fire',
     giver: 'notice',
     needs: { kind: 'army', army: 'orcs' },
     text: 'Your casters deal 15,000 damage, across fights',
@@ -123,7 +123,7 @@ export const NOTICE_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'lostSpectacles',
-    title: 'Lost: Spectacles, Wave Twelve',
+    title: 'Lost: Spectacles, Wave 12',
     giver: 'notice',
     needs: { kind: 'army', army: 'labyrinth' },
     text: 'Win wave 12 or later of the Labyrinth',
