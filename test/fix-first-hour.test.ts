@@ -238,6 +238,11 @@ describe('FIX-FIRST-HOUR: the draw\'s foot, and what answers under a mark', () =
     assert.ok(foot.indexOf('id="gachaClose"') > foot.indexOf('id="pull1"'));
     assert.ok(foot.indexOf('id="gachaClose"') > foot.indexOf('id="pull10"'));
   });
+  it('the tap that sends a hero\'s arrival away ends on the arrival, never on the draw page\'s buttons under it', () => {
+    const arrival = readFileSync('src/earnedArrival.ts', 'utf8');
+    assert.match(arrival, /root\.addEventListener\('click', \(\) => leaving && close\(\)\);/);
+    assert.match(arrival, /if \(e\.isTrusted\) leaving = true;\s*else close\(\);/);
+  });
   it('the sound and Settings answer while a mark is up, and nothing else does', () => {
     assert.deepEqual([...ALWAYS_OPEN], ['#mute', '#gear', '#hmGear']);
     const page = readFileSync('src/index.html', 'utf8');
