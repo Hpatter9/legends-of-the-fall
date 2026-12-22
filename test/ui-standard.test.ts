@@ -13,7 +13,7 @@ import { newMeta } from '../src/sim/meta';
 /** The dialogs built before the standard: each still draws its own card. Move one onto `ornateMenu` and take it off this list; never add one. */
 const BEFORE_THE_STANDARD = [
   'chestStash.ts', 'earnedArrival.ts', 'eidolonBinding.ts', 'eidolonChainView.ts',
-  'questCard.ts', 'revealCard.ts', 'settingsPicker.ts', 'shopView.ts', 'stallView.ts',
+  'questCard.ts', 'revealCard.ts', 'shopView.ts', 'stallView.ts',
 ];
 
 const sources = (dir: string): string[] =>
@@ -58,10 +58,8 @@ const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuild
 
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
-  // (the deploy screen and the fight)
-  '#ask', '#autoSum',
   // (the home pages)
-  '#hmSheet', '#ptSheet', '.spOverlay',
+  '#hmSheet', '#ptSheet',
   // (rewards and reveals)
   '.chestShow', '.unlock', '.earnedArrival', '.ehSheet', '.ebLayer', '.ecnLayer',
 ];

@@ -15,6 +15,9 @@ own, keeping its words, what its buttons do and the hooks other code reads.
 | The trophy wall | `src/trophyWall.ts` | (it was a standard menu already) | its old overlay, an empty holder still on two pages, and the old card's styles are gone |
 | The run's recap | `showRecap` in `src/recapView.ts` | `#recap`, a menu as tall as the page: the VICTORY or DEFEAT banner in its header, which scrolls with the rest, and Continue at the foot | the same words, boxes and order; its pointers' buttons; Back hurries the count first, then goes on, and Escape does the same; its place among the open screens. On the page only while it is open (it was an empty hidden element before) |
 | A fight's full card | `frameResult` in `src/main.ts` | `#resultCard`, a card: the crest and the heading in the header, the report in the body, its ways on at the foot | the same words, rows and order; the king kneeling in sight under a lost fight's card; the top bar over a lost board; Back and Escape press its way on, a tap beside it does nothing. The short card between waves is as it was |
+| The ask before a recycle | `recycleDropped` in `src/main.ts` | `#ask`, a card: Retain Hero and, on the oxblood plate, Recycle for Gold | its words; Back and Escape keep the hero. "Recycle for Gold" ran under its plate's edge at 360 and stands inside it now |
+| The auto-replay's summary | `endAuto` in `src/main.ts` | `#autoSum`, a card with the totals in its well | its words and where its one button goes, which Back and Escape do too; the music lowered under it. The button is the gold plate, as every main button is |
+| Settings' picker (ruler, Duchess's costume) | `src/settingsPicker.ts` | `#settingsPick`, a card: the choices as they were, Close at the foot | a tap outside, Close, Back and Escape close it; the focus goes back to the button that opened it; the eight rulers still stand with nothing to scroll at 360x780 (smaller portraits there) |
 
 Things worth knowing:
 

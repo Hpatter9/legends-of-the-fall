@@ -22,6 +22,8 @@ const VERSION = '__VERSION__';
 const FILES = __FILES__;
 /** Each file's hash, sixteen characters a file, in FILES' order. */
 const HASHES = '__HASHES__';
+/** Each file's size in kilobytes, rounded up, in base 36, in FILES' order: for the line of progress alone (`tell`). */
+const SIZES = '__SIZES__';
 const SHELL = __SHELL__;
 const STORE = 'legends-store';
 const META = 'legends-meta';
@@ -59,6 +61,26 @@ const hashOf = async (buf) => {
   let s = '';
   for (let i = 0; i < HASH_LEN / 2; i++) s += d[i].toString(16).padStart(2, '0');
   return s;
+};
+
+/* ------------------------------------------------------------------ how far a new version's fetching has come */
+
+/** The line on Settings' Updates page (`src/updateProgress.ts`): while an install fetches, the open pages are told how many bytes of how
+ *  many have come, at most every TELL_MS, and once at its end. Nothing waits on it, and nothing of it can fail the install. */
+const TELL_MS = 400;
+const tell = (message) => { pages().then((all) => { for (const p of all) p.postMessage?.({ kind: 'fetching', version: VERSION, ...message }); }).catch(() => {}); };
+const progressOf = (need) => {
+  const size = new Map(SIZES.split(',').map((kb, i) => [HASHES.slice(i * HASH_LEN, (i + 1) * HASH_LEN), (parseInt(kb, 36) || 0) * 1024]));
+  const of = need.reduce((n, [, hash]) => n + (size.get(hash) ?? 0), 0);
+  let done = 0;
+  let said = 0;
+  tell({ done, of });
+  return (bytes) => {
+    done += bytes;
+    if (Date.now() - said < TELL_MS) return;
+    said = Date.now();
+    tell({ done, of });
+  };
 };
 
 /* ------------------------------------------------------------------ the small records (META) */
@@ -129,7 +151,7 @@ const adopt = async (need) => {
 
 /** A file fetched whole: its answer and its bytes. Nothing come for STALL_MS, it is dropped: a connection that dies without a word would
  *  hold its place, and with six of them the install, for good. A slow one that still brings something is let be. */
-const fetchWhole = async (href) => {
+const fetchWhole = async (href, came = () => {}) => {
   const stop = new AbortController();
   let timer;
   const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), STALL_MS); };
@@ -144,6 +166,7 @@ const fetchWhole = async (href) => {
       const { done, value } = await reader.read();
       if (done) break;
       parts.push(value);
+      came(value.length);
     }
     return { r, buf: await new Blob(parts).arrayBuffer() };
   } finally {
@@ -152,10 +175,11 @@ const fetchWhole = async (href) => {
 };
 
 /** Fetch one file into the store, checked against its hash: tried again after a failure, a little later each time. */
-const fetchOne = async (store, href, hash) => {
+const fetchOne = async (store, href, hash, came = () => {}) => {
   for (let t = 0; t < TRIES; t++) {
+    let part = 0;
     try {
-      const { r, buf } = await fetchWhole(href);
+      const { r, buf } = await fetchWhole(href, (n) => { part += n; came(n); });
       if (buf) {
         // (the server holds another version's file, a release half way out: never kept under this version's name)
         if ((await hashOf(buf)) === hash) {
@@ -166,6 +190,8 @@ const fetchOne = async (store, href, hash) => {
     } catch {
       /* (no connection, or it dropped: tried again) */
     }
+    // (what came of a try that failed comes again: not counted twice)
+    came(-part);
     if (t < TRIES - 1) await wait(400 * 3 ** t);
   }
   return false;
@@ -199,6 +225,7 @@ const fill = async (files, must) => {
   }
   if (!need.length) return 0;
   const store = await caches.open(STORE);
+  const came = must ? progressOf(need) : undefined;
   let next = 0;
   let failed = 0;
   // (an install stops at the first file that cannot be had; the filling of an installed game after three, the connection being gone:
@@ -207,7 +234,7 @@ const fill = async (files, must) => {
     // (nor does it go on once a newer version stands ready: this one's files are about to be needless, and the work would hold it off)
     while (next < need.length && failed < (must ? 1 : GIVE_UP) && (must || !self.registration.waiting)) {
       const [href, hash] = need[next++];
-      if (!(await fetchOne(store, href, hash))) failed++;
+      if (!(await fetchOne(store, href, hash, came))) failed++;
     }
   };
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, need.length) }, worker));
@@ -310,7 +337,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     // (said first, so the worker in charge clears nothing this one has fetched)
     await writeMeta('next', listOf());
-    await fillWhole((await caches.has(MARK)) ? FILES : SHELL, true);
+    await fillWhole((await caches.has(MARK)) ? FILES : SHELL, true).finally(() => tell({ end: true }));
     await writeMeta('next', listOf());
     // (the page of a worker before this kind cannot ask: taken over at once, as that worker's versions always were)
     if ((await legacy()).length) await self.skipWaiting();

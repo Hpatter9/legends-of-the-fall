@@ -4,6 +4,7 @@
 // older screens (gacha, modes, achievements, settings, castle upgrades); it only reads and changes the Meta through the
 // sim's own functions.
 
+import { livesLine } from './livesKeptRules';
 import { answersSure, tapAt } from './sureRules';
 import { goingLine, plateLine, ROAD_NAME } from './roadRules';
 import { LONG_ROAD, roadOpen } from './sim/road';
@@ -126,7 +127,7 @@ export interface HomeHooks {
   /** Whether a run is saved and not over. */
   hasRun(): boolean;
   /** The saved run's stage and gold, if there is one going: with the army it fights (none for a daily or older run) and a line naming it. */
-  runInfo?(): { stage: number; gold: number; army?: string; label: string } | null;
+  runInfo?(): { stage: number; gold: number; army?: string; label: string; lives?: number } | null;
   onContinue(): void;
   /** Start an army from wave 1 (the page picks the party first). */
   onArmy(id: string, tier: number, auto?: number): void;
@@ -151,6 +152,8 @@ export interface HomeHooks {
   onQuestBattle?(battle: string, auto?: number): void;
   /** The quest battle saved part-way, if one is (its Fight reads Continue). */
   questSaved?(): string | null;
+  /** LIVES-KEPT: the lives left in the quest battle, or the Muster, saved part-way (null: none saved, or it has none). */
+  slotLives?(kind: 'quest' | 'muster'): number | null;
   /** The Nemesis War: call the Warchief's Muster, or carry on the one saved (the board's gilded button). */
   onMuster?(): void;
   /** A Muster is saved part-way. */
@@ -419,7 +422,7 @@ export class Home {
   openCouncil(tab?: 'council' | 'news' | 'fallen' | 'spoils'): void {
     if (!NEMESIS.on) return;
     const m = this.meta;
-    openNemesisBoard(m, { hunt: (army) => this.openArmies(army), ...(this.hooks.onMuster ? { muster: () => this.go(this.hooks.onMuster!) } : {}), musterSaved: !!this.hooks.musterSaved?.(), day: todayKey(), save: () => (saveMeta(m), this.refresh()) }, tab);
+    openNemesisBoard(m, { hunt: (army) => this.openArmies(army), ...(this.hooks.onMuster ? { muster: () => this.go(this.hooks.onMuster!) } : {}), musterSaved: !!this.hooks.musterSaved?.(), musterLives: this.hooks.slotLives?.('muster') ?? null, day: todayKey(), save: () => (saveMeta(m), this.refresh()) }, tab);
     // (PAUSE-TIPS: the Council's own explanations, the first time it is opened with them due)
     offerPageTutorials('council');
   }
@@ -635,6 +638,7 @@ export class Home {
           close: () => menu.close(),
           fight: (id, auto) => this.questBattle(id, auto),
           saved: () => this.hooks.questSaved?.() ?? null,
+          savedLives: () => this.hooks.slotLives?.('quest') ?? null,
           summoner: () => this.show('recruit'),
           goTo: (dest) => this.questGoto(dest),
           story: (id) => {
@@ -666,6 +670,7 @@ export class Home {
         revealed: () => this.revealJoined(),
         fight: (id) => this.questBattle(id),
         saved: () => this.hooks.questSaved?.() ?? null,
+        savedLives: () => this.hooks.slotLives?.('quest') ?? null,
         goTo: (dest) => this.questGoto(dest),
         ledger: () => this.openQuests('done'),
         closed: () => {
@@ -1098,7 +1103,8 @@ export class Home {
     go.append(battle);
     if (has) {
       const cont = el('button', 'hmLink hmSide hmCont');
-      cont.append(el('b', '', 'Continue'), el('small', '', army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'));
+      // (LIVES-KEPT: closing the page gives no life back, so the way back in says how many are left)
+      cont.append(el('b', '', 'Continue'), el('small', '', `${army && info ? `wave ${info.stage}/${army.waves.length}` : info ? info.label : 'run'}${info?.lives !== undefined ? ` · ${livesLine(info.lives)}` : ''}`));
       // (the run's gold shows here, beside its stage: the only place in camp it matters)
       if (info) {
         const gold = el('small', 'hmContGold');

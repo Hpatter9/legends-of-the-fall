@@ -9,7 +9,8 @@ import { newSaveMeta, playDaily } from '../autoplay';
 const [part, parts, days] = process.argv.slice(2).map(Number);
 const out: unknown[] = [];
 for (let d = part; d < days; d += parts) {
-  const date = dateKey(2027, 1 + (Math.floor(d / 28) % 12), 1 + (d % 28));
+  // (DATE=20261223: that one day, over and over, a save a time)
+  const date = Number(process.env.DATE) || dateKey(2027, 1 + (Math.floor(d / 28) % 12), 1 + (d % 28));
   for (let p = 0; p < 3; p++) {
     const m = newSaveMeta(9000 + d * 3 + p, p);
     for (const k of m.party) m.xp[k] = xpFor(7);

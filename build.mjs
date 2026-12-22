@@ -4,7 +4,7 @@
 //   npm run web     build once
 //   npm run dev     build, then serve out/web and rebuild on every change (http://localhost:8000)
 import * as esbuild from 'esbuild';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -506,6 +506,7 @@ const writeServiceWorker = () => {
   const FILES = [...new Set(eval(`['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}]`).filter(Boolean))];
   const SHELL = eval(`['.', 'index.html', 'game.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}]`);
   const hashes = FILES.map((f) => (existsSync(`${out}/${f === '.' ? 'index.html' : f}`) ? hashOfFile(f) : '0'.repeat(16))).join('');
+  const sizes = FILES.map((f) => { const at = `${out}/${f === '.' ? 'index.html' : f}`; return existsSync(at) ? Math.ceil(statSync(at).size / 1024).toString(36) : '0'; }).join(',');
   const quoted = (list) => `[${list.map((f) => `'${f}'`).join(', ')}]`;
   writeFileSync(
     `${out}/sw.js`,
@@ -513,6 +514,7 @@ const writeServiceWorker = () => {
       .replace("'__VERSION__'", JSON.stringify(`legends-${version}`))
       .replace('__FILES__', () => quoted(FILES))
       .replace("'__HASHES__'", () => `'${hashes}'`)
+      .replace("'__SIZES__'", () => `'${sizes}'`)
       .replace('__SHELL__', () => quoted(SHELL)),
   );
 };

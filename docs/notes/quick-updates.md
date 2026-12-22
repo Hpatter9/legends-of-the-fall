@@ -102,3 +102,44 @@ content not fetched; an update cut off with the version before whole offline, th
 another version on the server refused; the old page's files kept until the new page is alone; a newer worker's files not cleared by the
 one in charge; a tab's limits; and the upgrade from today's cache (nothing unchanged fetched, the old cache moved in a file at a time
 and dropped, a partial old cache, a file whose content is not the one listed).
+
+## UPDATE-PROGRESS: how far a new version has come
+
+Settings, Updates and notes says "Fetching the new version, 4 of 10 MB" while a new version is being fetched, and there alone. The new
+version's worker tells the open pages (`tell` in `src/serviceWorker.js`, at most every 400 ms, and once at the end, a failed one too);
+the page keeps the last word and writes the line (`src/updateProgress.ts`, the rules in `updateProgressRules.ts`). The build writes each
+file's size beside its hash (`SIZES`, about 9 KB more of `sw.js`). The megabytes are the files' own: what comes over the line is less,
+GitHub Pages sending the code gzipped. Nothing is said on the very first visit, nor once no word has come for a minute. The version that
+brings this line shows none for its own update: the page on show then is still the version before. `prove.mjs progress` watches it.
+
+## With GitHub Pages' headers
+
+`PAGES=1` has the proofs' server send files as GitHub Pages does (`max-age=600`, ETag and 304, gzip). The upgrade from 0.800.0, built
+from main's own commit (the live site cannot be reached from the sandbox): 2 files, 10.7 MB (about 5.4 MB gzipped), 5 s; the save whole;
+all 3,320 files given with the server stopped. The worker asks for every file past the browser's own ten-minute cache (`cache: 'reload'`)
+and checks each against its hash, so a page kept from the version before is never taken for the new one.
+
+## A proposal: a release of words or numbers for 2 MB (measured, not built)
+
+Every release fetches `game.js` and `index.html` whole, since both carry the version:
+
+| | Whole | Gzipped, as fetched | Of that, pictures written into the file | Without them, gzipped |
+|---|---|---|---|---|
+| `game.js` | 9.0 MB | 4.55 MB | 631 pictures, 2.78 MB | 1.72 MB |
+| `index.html` | 1.7 MB | 0.83 MB | 0.52 MB | 0.21 MB |
+| both | 10.7 MB | **5.4 MB** | | **1.9 MB** |
+
+The pictures are the icons under 16 KB (`SMALL_ART` in `build.mjs`). Not one of them changed in 0.796, 0.798, 0.799 or 0.800.
+
+1. **The pictures in a file of their own** (recommended): the build writes the inline pictures once into `game-pics.js`, loaded before
+   `game.js`, and the code reads them from there; the page's likewise into a stylesheet of its own. A release of words or numbers then
+   costs about 1.9 MB in place of 5.4, a first visit the same as now and two requests more. The care it needs: both files are of the
+   shell, so a tab keeps them; the store build and the tools' builds take the same path; and the start must not wait longer for two files
+   than for one, which is the speed builder's ground.
+2. **The libraries in a file of their own**: 0.7 MB of the 5.2 MB of code. Less to win, and worth doing only with the first.
+3. **The words and numbers alone in a file** (`updates.ts` is 0.18 MB, the quips 0.11): little to win after the first, for words sit all
+   through the code and any release touches the code too.
+
+`claude/fix-speed` changes how the pictures are loaded; its note lists `game.js` at 8.9 MB and leaves it as it is. The first should be
+built on top of that branch, by whoever holds the loading.
+

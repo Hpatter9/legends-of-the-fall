@@ -63,12 +63,13 @@ test('every painting still to come has its prompt, at the file names stages 2 an
     'tokens/<kind>.webp', 'horizon.webp', 'campfire-far.webp', 'seal-press.webp', 'silhouettes/<class>.webp', 'rookery.webp'])
     assert.ok(prompts.includes(f), `${f} named`);
   const outs = [...prompts.matchAll(/Output\s+(art-source\/ravens\/[\w-]+\.png)/g)].map((m) => m[1]);
-  assert.equal(outs.length, 10, 'ten paintings');
+  // (the tenth, the Rookery's inside, is ROOKERY-TOWER's layered room now: `rookery-tower-art-prompts.md`)
+  assert.equal(outs.length, 9, 'nine paintings');
   const copied = [...list.matchAll(/Output\s+(art-source\/ravens\/[\w-]+\.png)/g)].map((m) => m[1]);
   for (const o of outs) assert.ok(copied.includes(o), `${o}'s prompt copied into the art list`);
   assert.match(list, /\| 1 \| RAVENS: [^\n]+\| `art\/ravens` \|/);
   // (each prompt one fenced block)
-  assert.equal((prompts.match(/^```$/gm) ?? []).length, 20);
+  assert.equal((prompts.match(/^```$/gm) ?? []).length, 18);
 });
 
 test('the cutter gives every hero a token by its class, and its classes are the game’s', () => {

@@ -91,7 +91,7 @@ export function botRanks(ids: readonly SpellId[], castle: Castle, meta?: Meta): 
 export function maybeSpells(b: Battle, meta: Meta | undefined, castle: Castle = newCastle()): void {
   if (!botSpells.on) return;
   // (FIRST-WIN: BOT_SPELLS=decree: a new save before its Mage Tower: no spell yet, the king's Decree all the same)
-  if (env('BOT_SPELLS') === 'decree') {
+  if (env('BOT_SPELLS') === 'decree' && !castle.mageTower) {
     // (a loadout it may cast nothing from: `autoCast` does nothing at all, the Decree included, with an empty one)
     b.autoSpells = [...STARTER_SPELLS];
     b.autoCasts = 0;
