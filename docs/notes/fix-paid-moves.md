@@ -47,7 +47,7 @@ all `stepTo` reads of them. Attack speed was not in scope and was not counted.
 
 ## What was built
 
-`MOVE_EVEN` in `src/sim/battle.ts`, **off**. On, a hero's step that anything quickens (the whole product, the Stable's share with it,
+`MOVE_EVEN` in `src/sim/battle.ts` (**on** since the owner's yes, see the end). On, a hero's step that anything quickens (the whole product, the Stable's share with it,
 above 1) is what it takes on the tick with nothing quickening it, less the whole share, in whole ms; what the tick still makes the hero
 wait is owed to its next step (`Unit.stepOwed`), exactly as the Stable's rule does. With the switch on (`moves.mjs --even`): every
 source above, every one of the 70 heroes, within a tenth of a point of its promise (2.0%, 3.0%, 4.0% ... 50.0%, 100.0%, 150.0%); nobody
@@ -145,12 +145,10 @@ then; the 2.8 between is within this many fights' noise (± 3.8), so it is a sma
 
 ## Decision
 
-Both are **off**. The director's rule was both on only if no hero leaves the band, and with the step switch on the test as written fails.
+**Both are on**: the owner's yes, on the director's recommendation, with a small raise for the Wizard and a small trim for the Tyrant (below). For the
+player: "Speed bonuses now give their full amount."
 
-- A: both off.
-- B: `BLOW_EVEN` on alone. It passes every condition: no army moves by 3 points, and the heroes' table cannot move.
-- C: both on, with the Wizard given a little (the test's own instruction is to retune, not to loosen it).
-- Recommended: C, with the Wizard's nudge small, as he sits near the edge already; B now if the nudge must wait.
+The recorded fights switch both off, as they switch off every rule newer than themselves.
 
 ## What ran
 
