@@ -115,8 +115,9 @@ Left quiet on purpose: Settings, the codex, the odds, credits, tutorials, the da
 
 The 53 films (the rulers' nine endings among them) were made from -16.1 (Gorm's trial) to -28.3 LUFS (Nivra's trial): one twice as loud as another, and
 most of them 3 to 6 LU over the game's music. `src/filmLoudness.json` holds each one's measure (`node tools/fix-sound/films.mjs`; `--check` holds the files
-to it) and `filmGain` (`src/filmGainRules.ts`) says how far to turn each down, to -24 LUFS. **The player does not read it yet**: that waits for the
-intro's builder's film code (0.800.0).
+to it) and `filmGain` (`src/filmGainRules.ts`) says how far to turn each down, to -24 LUFS. The player (`run` in
+`src/eidolonFilm.ts`) sets the film's volume to that times the player's own (`filmLevel`), by the name of the film that really plays: a ruler's cut
+of the ending and the fallback that may stand in for it each have their own.
 
 - **Too quiet to be helped so:** a video can only be turned down. `nivra-trial` (-28.3), `nivra-binding` (-26.4) and `vaelkhar-part` (-25.0) play as they
   are, and are to be put right (to -24 LUFS) when those films are next made again.

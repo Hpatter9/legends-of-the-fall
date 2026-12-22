@@ -162,4 +162,6 @@ test('every film has its loudness measured, and none plays louder than the game\
     assert.ok(g > 0.3 && g <= 1, f);
     assert.ok(FILM_LUFS[f] + 20 * Math.log10(g) <= FILM_TARGET_LUFS + 0.01, f);
   }
+  // (the player reads it, by the name of the film that plays, before the film is given its file)
+  assert.match(readFileSync('src/eidolonFilm.ts', 'utf8'), /video\.volume = level \* filmGain\(host\.dataset\.film \?\? film\.name\);\n\s+video\.src = blobUrl;/);
 });
