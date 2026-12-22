@@ -24,7 +24,9 @@ glowing camp except once. Times are of fighting alone, at speed ×1; the deploys
 | Undead Legion, Hard | **lost at wave 15** | 10 | 5:26 | not pointed to: the walk tapped the wrong camp (Stretch) |
 | Orc Warband, Hard | won | 2 | 4:51 | Matched |
 | Undead Legion, Hard | won | 6 | 5:26 | Matched |
-| Beast Packs, Normal | being played as this is written | | | Matched |
+| Beast Packs, Normal | won, first try | 8 | 4:39 | Matched |
+
+Six runs and 30 minutes of fighting from the second win to the third army beaten; heroes at level 20, 14 stars, the Wildwood next (Stretch).
 
 The bot over 48 saves: the second army beaten on run 4 (nine in ten by run 6), the third on run 7 (nine in ten by run 9), after about
 35 minutes of fighting; losses in a row hardly ever more than one. So nobody is stuck. What drags is sameness: the third army is open
@@ -44,6 +46,6 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
    and the party averages 14. The same rule says 25 of the Orc Warband's Hard, which the camp points to and the walk won with 8 lives left.
 6. **Ravens at the Relic Altar.** Seven went for relic shards a tap at a time while six heroes were owned; the card does not say that the
    same ravens bring heroes.
-7. **Crowns with no pull on them.** 1,871 lay unspent after the Shrine was paid for, 2,394 a run later: once a gate's building stands, the camp calls for nothing
+7. **Crowns with no pull on them.** 1,871 lay unspent after the Shrine was paid for, 2,394 a run later and 3,362 at the end: once a gate's building stands, the camp calls for nothing
    until the next star gate, though the Barracks, Stable and Treasury cost 50 to 60.
 8. **Chests.** Six stood unopened by "Open all" through the whole hour (the walk opens none); only a loss mentions them.
