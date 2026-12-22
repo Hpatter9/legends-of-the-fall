@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { bossWords, BOSS_WORD_IDS } from '../src/bossWords';
 import { HERO_LETTERS } from '../src/ravenLetters';
 import { FOE_LORE, HERO_STORY } from '../src/sim/codexLore';
@@ -80,4 +81,36 @@ test('the armies\' scenes agree with the words painted into their films', () => 
     assert.equal(SCENES[`clear:${army}`].title, falls);
     assert.match(SCENES[`clear:${army}`].shots[0].lines![0].text, /^The [A-Z][A-Za-z ]+ falls\b/, army);
   }
+});
+
+// ---- every file of the game ----
+
+/** Files still being rewritten (VOICE A and VOICE C): a file comes off this list as its words are done. */
+const PENDING: readonly RegExp[] = [
+  // VOICE A
+  /^quipData\.ts$/, /^trophyWall\.ts$/, /[dD]uchess\w*\.ts$/, /^unitInfoRules\.ts$/, /^sim\/awakenMats\.ts$/, /^sim\/units\.ts$/,
+  // VOICE C
+  /^sim\/questData/, /^sim\/questRetune/, /^sim\/questBattleData/, /^sim\/taleBattleData\.ts$/, /^sim\/eidolonChainData\.ts$/,
+];
+/** Files whose words are not the game's voice: the record of past releases, the credits, and notes in code that no player reads. */
+const NOT_VOICE = [/^updates\.ts$/, /credits/i, /^render\/tavernLife\.ts$/, /Manifest\.ts$/, /ArtData\.ts$/];
+
+/** The same words, but for those a rule may use in earnest (a skill that refunds, a book queued, a mercenary's wages). */
+const SILLY_ANYWHERE = new RegExp(SILLY.source.replace(/\|(?:queues\?|wages\?|refunds\?|receipts\?)(?=\|)/g, ''), 'i');
+
+/** The sentences (four words or more) in a source file's quotes, its comments left out. */
+const sentences = (src: string): string[] =>
+  [...src.replace(/^\s*(?:\/\/|\/?\*).*$/gm, '').matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n]|\\.)*)`/g)]
+    .map((m) => m[1] ?? m[2] ?? m[3])
+    .filter((s) => s.split(/\s+/).length >= 4);
+
+test('no file of the game has the old jokes\' words, but for those still being rewritten', () => {
+  const files = (readdirSync('src', { recursive: true }) as string[]).map((f) => f.replace(/\\/g, '/')).filter((f) => f.endsWith('.ts') && !NOT_VOICE.some((r) => r.test(f)));
+  assert.ok(files.length > 300, `${files.length} files`);
+  const found: string[] = [];
+  for (const f of files) {
+    if (PENDING.some((r) => r.test(f))) continue;
+    for (const s of sentences(readFileSync(`src/${f}`, 'utf8'))) if (SILLY_ANYWHERE.test(s)) found.push(`${f}: ${s.slice(0, 120)}`);
+  }
+  assert.deepEqual(found, []);
 });
