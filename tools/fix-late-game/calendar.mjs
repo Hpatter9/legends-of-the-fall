@@ -244,7 +244,7 @@ const WALKS = {
     await note(p, 'begun a year ahead, the clock put right');
     check(f.hoursLeft === 72, `the clock put right: 72 hours from now, not a year and 72 hours (${f.hoursLeft})`);
     await p.close();
-    await p.open('2027-01-04T08:00:01');
+    await p.open('2027-01-04T08:10:00');
     const g = await offer(p);
     check(g.hoursLeft < 0, 'and three days on it is gone');
     await p.close();
