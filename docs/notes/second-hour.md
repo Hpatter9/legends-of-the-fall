@@ -11,3 +11,39 @@ over 48 saves (`node tools/first-win/secondHour.mjs 48`).
   oftener. The mark now waits until the button holds a spell. Checked by forcing that order on the build before and after.
 - **"Next army · Lv 1 · 3/11".** With two armies beaten the camp pointed to the Orc Warband's Hard, a fair fight, in the words of an army
   never met. A beaten army's banner names the tier now ("Next: the Orc Warband on Hard"; `armyBanner` in `src/armyShown.ts`).
+
+## Where the player goes, and what it takes
+
+By touch at 360x780, spending as the camp asks (Hall, Mage Tower, Reliquary, Shrine as each is called for), six heroes, following the
+glowing camp except once. Times are of fighting alone, at speed ×1; the deploys come on top.
+
+| Run after the second win | Result | Lives spent | Fighting | What the game had said |
+|---|---|---|---|---|
+| Orc Warband, Normal | won | 3 | 4:03 | the first army again |
+| Undead Legion, Normal | won, first try | 8 | 5:38 | Matched |
+| Undead Legion, Hard | **lost at wave 15** | 10 | 5:26 | not pointed to: the walk tapped the wrong camp (Stretch) |
+| Orc Warband, Hard | won | 2 | 4:51 | Matched |
+| Undead Legion, Hard | won | 6 | 5:26 | Matched |
+| Beast Packs, Normal | being played as this is written | | | Matched |
+
+The bot over 48 saves: the second army beaten on run 4 (nine in ten by run 6), the third on run 7 (nine in ten by run 9), after about
+35 minutes of fighting; losses in a row hardly ever more than one. So nobody is stuck. What drags is sameness: the third army is open
+once the Legion falls, but the camp points to two Hards first, so the first seven or eight runs are fought against two armies.
+
+## What a newcomer would not understand
+
+Seen on the screens of the two Dailies and the second hour; none of it changed, but for what is said above.
+
+1. **The Daily's heroes.** Its card says "the day's five, and its hires", not that they are lent, nor that those not yet owned start at
+   level 1. The recap then shows strangers rising to level 8, and does not say those levels are kept for the day they join.
+2. **"Counts one more".** "Wild counts one more... three of them and a stampede": how many to field, two or three, is not plain.
+3. **Runes.** Two Dailies were played with a full bag and none set. The only words on the screen are low on a hero's sheet.
+4. **News that comes late.** "The Mage Tower stands" and "New spell tier unlocked" came two runs after the tower had finished, for each
+   win opened the next army's page at once: the spells had been cast for two runs, and a new one waited unlearnt.
+5. **Two opinions of one fight.** The War Room called the Legion's Hard a Stretch; after the loss the advice said it is meant for level 25,
+   and the party averages 14. The same rule says 25 of the Orc Warband's Hard, which the camp points to and the walk won with 8 lives left.
+6. **Ravens at the Relic Altar.** Seven went for relic shards a tap at a time while six heroes were owned; the card does not say that the
+   same ravens bring heroes.
+7. **Crowns with no pull on them.** 1,871 lay unspent after the Shrine was paid for, 2,394 a run later: once a gate's building stands, the camp calls for nothing
+   until the next star gate, though the Barracks, Stable and Treasury cost 50 to 60.
+8. **Chests.** Six stood unopened by "Open all" through the whole hour (the walk opens none); only a loss mentions them.
