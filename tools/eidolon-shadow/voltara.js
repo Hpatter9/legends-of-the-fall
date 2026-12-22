@@ -37,22 +37,22 @@ const PARTS = {
 // ---- lightning -----------------------------------------------------------------------------------------------------------------------------------------
 
 /** The light of a strike `u` seconds after it: a blow, a stammer, a blow, and away. */
-const env = (u, long = 1) => (u < 0 ? 0 : Math.min(1, u / 0.07) * Math.exp(-3.0 * Math.max(0, u / long - 0.07)));
+export const env = (u, long = 1) => (u < 0 ? 0 : Math.min(1, u / 0.07) * Math.exp(-3.0 * Math.max(0, u / long - 0.07)));
 /** Which strike of a list we are in: its number (-1 before the first), how long since, its light. */
 function strike(t, T, long) { let i = -1; while (i + 1 < T.length && t >= T[i + 1]) i++; const u = i < 0 ? 9 : t - T[i]; return { i, u, k: i < 0 ? 0 : env(u, long?.[i] ?? 1) }; }
 /** A bolt from a to b: its road halved again and again, redrawn every other frame, with forks. */
 function road(a, b, seed, wild = 0.17) { let P = [a, b]; for (let n = 0; n < 6; n++) { const Q = [P[0]]; for (let i = 1; i < P.length; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i], dx = x1 - x0, dy = y1 - y0, o = (rnd(seed + n * 17.3 + i * 3.1) - 0.5) * 2 * wild; Q.push([(x0 + x1) / 2 - dy * o, (y0 + y1) / 2 + dx * o], P[i]); } P = Q; } return P; }
-function bolt(a, b, seed, k, w = 1, forks = 4, col = '90,150,255') {
+export function bolt(a, b, seed, k, w = 1, forks = 4, col = '90,150,255') {
   if (k <= 0.01) return; const g = glow, draw = (P, kk, ww) => { for (const [lw, c] of [[30, `rgba(${col},${0.10 * kk})`], [13, `rgba(${col},${0.30 * kk})`], [5.5, `rgba(${col},${0.85 * kk})`], [2.4, `rgba(255,255,255,${kk})`]]) { g.lineWidth = lw * ww; g.strokeStyle = c; g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); } };
   const P = road(a, b, seed); draw(P, Math.min(1, k), w); const L = Math.hypot(b[0] - a[0], b[1] - a[1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]);
   for (let f = 0; f < forks; f++) { const i = 6 + Math.floor(rnd(seed + f * 7.7) * (P.length * 0.75)), an = A + (rnd(seed + f * 5.1) < 0.5 ? -1 : 1) * (0.35 + 0.6 * rnd(seed + f)), l = L * (0.12 + 0.24 * rnd(seed + f * 2.9)); draw(road(P[i], [P[i][0] + Math.cos(an) * l, P[i][1] + Math.sin(an) * l], seed + f * 31, 0.2), Math.min(1, k) * 0.6, w * 0.45); }
 }
-const again = (t, s = 0) => Math.floor(t * 12) * 1.37 + s;
+export const again = (t, s = 0) => Math.floor(t * 12) * 1.37 + s;
 /** Sparks thrown off a place, `u` seconds after. */
-function sparks(x, y, u, n, seed, v = 420, col = COPPER) { if (u < 0 || u > 1.1) return; for (let i = 0; i < n; i++) { const a = -PI * (0.08 + 0.84 * rnd(seed + i)), s = v * (0.3 + 0.9 * rnd(seed + i * 3.3)); ember(glow, x + Math.cos(a) * s * u, y + Math.sin(a) * s * u + 620 * u * u, 9 * (1 - u * 0.7), col, 1.2 - u * 1.1); } }
+export function sparks(x, y, u, n, seed, v = 420, col = COPPER) { if (u < 0 || u > 1.1) return; for (let i = 0; i < n; i++) { const a = -PI * (0.08 + 0.84 * rnd(seed + i)), s = v * (0.3 + 0.9 * rnd(seed + i * 3.3)); ember(glow, x + Math.cos(a) * s * u, y + Math.sin(a) * s * u + 620 * u * u, 9 * (1 - u * 0.7), col, 1.2 - u * 1.1); } }
 
 /** Herself. `arms` [left, right], `nod`, `lit`; bolts from her hands when `arc`. */
-function goddess(c, t, o) {
+export function goddess(c, t, o) {
   if (o.skirt) { c.save(); c.globalAlpha = Math.min(1, o.alpha ?? 1); const q = (x, y) => [o.x + (x - 1060) * o.s, o.y + (y - 1500) * o.s]; for (let i = 0; i < 7; i++) { const u = i / 6, v = (i + 1) / 7, a = lerp(330, 1640, u), b = lerp(-260, 2330, u) + 18 * Math.sin(t * 0.9 + i), w = 210; c.beginPath(); c.moveTo(...q(a - 90, 1960)); c.quadraticCurveTo(...q(lerp(a, b, 0.35), 2350), ...q(b - w, 2900)); c.lineTo(...q(b + w, 2900)); c.quadraticCurveTo(...q(lerp(a, b, 0.45) + 90, 2350), ...q(a + 190, 1960)); c.closePath(); c.fill(); } c.restore(); }
   const p = drawRig(c, she, { foot: [1060, 1500], ...o, parts: { skull: { rot: o.nod ?? 0 }, armL: { rot: o.arms?.[0] ?? 0 }, armR: { rot: o.arms?.[1] ?? 0 } } }); const k = (o.lit ?? 1) * Math.min(1, o.alpha ?? 1), g = glow;
   // (the halo's ring whole, its spools turning on it: the painting's is broken by its bolts)
@@ -63,7 +63,7 @@ function goddess(c, t, o) {
   g.restore(); return { hands: [p('armL', [330, 150]), p('armR', [1790, 620])], clock: p('body', [1209, 980]), at: p };
 }
 /** Her hand laid flat on the other side of the glass: copper, jointed, the fingers longer than a hand's. `curl` bends them to knock. */
-function hand(c, x, y, s, rot, curl, a) {
+export function hand(c, x, y, s, rot, curl, a) {
   c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.scale(s, s); c.lineCap = 'round';
   poly(c, [[-92, 40], [-104, -70], [-88, -150], [-20, -172], [60, -160], [96, -96], [92, 0], [70, 60], [56, 170], [66, 640], [-66, 640], [-58, 170]]); c.fill(); c.lineWidth = 26; c.lineJoin = 'round'; c.stroke();
   for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(0, 150 + i * 52, 84 + 9 * (i % 2), 15, 0, 0, 7); c.fill(); }
@@ -71,16 +71,16 @@ function hand(c, x, y, s, rot, curl, a) {
   c.restore();
 }
 const ridge = (x, y0, a, sd) => y0 + a * (0.6 * Math.sin(x * 0.0042 + sd) + 0.28 * Math.sin(x * 0.013 + sd * 2.1) + 0.12 * Math.sin(x * 0.037 + sd * 3.3));
-function hill(c, y0, a, sd, x0, x1, bottom = 4000) { c.beginPath(); c.moveTo(x0, bottom); for (let x = x0; x <= x1 + 12; x += 12) c.lineTo(x, ridge(x, y0, a, sd)); c.lineTo(x1, bottom); c.closePath(); c.fill(); }
+export function hill(c, y0, a, sd, x0, x1, bottom = 4000) { c.beginPath(); c.moveTo(x0, bottom); for (let x = x0; x <= x1 + 12; x += 12) c.lineTo(x, ridge(x, y0, a, sd)); c.lineTo(x1, bottom); c.closePath(); c.fill(); }
 /** A bank of cloud cut from paper: a run of round heads standing on `y`. */
-function cloud(c, x, y, w, h, sd, n = 9) { c.beginPath(); c.rect(x - w / 2, y, w, 900); for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, r = h * (0.32 + 0.42 * Math.sin(PI * q)) * (0.75 + 0.5 * rnd(sd + i)), cx = x - w / 2 + w * q; c.moveTo(cx + r, y); c.arc(cx, y - r * 0.12, r, 0, 7); if (i % 2) { const r2 = r * 0.62, x2 = cx + (rnd(sd + i * 3) - 0.5) * r, y2 = y - r * 0.8; c.moveTo(x2 + r2, y2); c.arc(x2, y2, r2, 0, 7); } } c.fill(); }
+export function cloud(c, x, y, w, h, sd, n = 9) { c.beginPath(); c.rect(x - w / 2, y, w, 900); for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, r = h * (0.32 + 0.42 * Math.sin(PI * q)) * (0.75 + 0.5 * rnd(sd + i)), cx = x - w / 2 + w * q; c.moveTo(cx + r, y); c.arc(cx, y - r * 0.12, r, 0, 7); if (i % 2) { const r2 = r * 0.62, x2 = cx + (rnd(sd + i * 3) - 0.5) * r, y2 = y - r * 0.8; c.moveTo(x2 + r2, y2); c.arc(x2, y2, r2, 0, 7); } } c.fill(); }
 /** An iron cock on its vane, spun by a wind that will not settle. */
 function vane(c, x, y, s, turn) { c.save(); c.translate(x, y); c.lineWidth = 7 * s; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -120 * s); c.stroke(); c.lineWidth = 5 * s; c.beginPath(); c.moveTo(-54 * s, -46 * s); c.lineTo(54 * s, -46 * s); c.stroke(); for (const d of [-1, 1]) { c.beginPath(); c.arc(d * 58 * s, -46 * s, 8 * s, 0, 7); c.fill(); }
   c.translate(0, -118 * s); c.scale(s * Math.cos(turn), s); c.beginPath(); c.moveTo(-96, -16); c.lineTo(-60, -22); c.lineTo(-42, -4); c.quadraticCurveTo(-20, 12, 8, 2); c.quadraticCurveTo(24, -10, 30, -44); c.lineTo(24, -66); c.lineTo(34, -78); c.lineTo(42, -70); c.lineTo(52, -80); c.lineTo(56, -66); c.lineTo(78, -54); c.lineTo(58, -48); c.quadraticCurveTo(62, -4, 34, 22); c.quadraticCurveTo(10, 40, -22, 28); c.quadraticCurveTo(-52, 14, -66, -44); c.quadraticCurveTo(-92, -78, -120, -62); c.quadraticCurveTo(-104, -50, -96, -16); c.closePath(); c.fill(); c.fillRect(-6, 20, 12, 22); c.restore(); }
 const kwame = (c, i, o) => frameOf(c, 'kwame', 10, i, { foot: [690, 600], ...o }), kwalk = (c, f, o) => frameOf(c, 'kwame-walk', 8, f, { foot: [690, 600], ...o });
 
-const G0 = { uCell: 120, uLead: 4.2, uTint: [1, 1, 1], uLight: [360, 300], uLightR: 620, uLightI: 0.16, uAmb: 0.10, uLightCol: [0.55, 0.65, 1.0], uStrike: 0, uWire: 0.25, uCalm: 0, uPulse: [0, 0, 0, 0], uHot: HOTB };
-const C0 = { uDusk: [1.5, 1.2, 0.9], uWarp: 0.12, uFarTint: [0.018, 0.020, 0.052], uEdge: [0.02, 0.03, 0.09], uHaze: 0.6, uShaft: 0.9, uWind: [1, 1], uFlashCol: [0.42, 0.58, 1.0] };
+export const G0 = { uCell: 120, uLead: 4.2, uTint: [1, 1, 1], uLight: [360, 300], uLightR: 620, uLightI: 0.16, uAmb: 0.10, uLightCol: [0.55, 0.65, 1.0], uStrike: 0, uWire: 0.25, uCalm: 0, uPulse: [0, 0, 0, 0], uHot: HOTB };
+export const C0 = { uDusk: [1.5, 1.2, 0.9], uWarp: 0.12, uFarTint: [0.018, 0.020, 0.052], uEdge: [0.02, 0.03, 0.09], uHaze: 0.6, uShaft: 0.9, uWind: [1, 1], uFlashCol: [0.42, 0.58, 1.0] };
 
 // ---- 1. The Dry Storm ------------------------------------------------------------------------------------------------------------------------------------
 
@@ -132,7 +132,7 @@ function prologue(t, G, C) {
 // ---- 2. The Lightning Heights ----------------------------------------------------------------------------------------------------------------------------
 
 /** Rain on the slant, lit by whatever strikes. `in_`: a rectangle it is seen through. */
-function rain(t, k, n = 90, lean = 0.36, in_, col = '170,195,255') { const g = glow; g.save(); if (in_) { g.beginPath(); g.rect(...in_); g.clip(); } for (let i = 0; i < n; i++) { const sp = 1500 + 900 * rnd(i), y = ((rnd(i + 3) * 1700 + t * sp) % 1700) - 200, x = -260 + 1300 * rnd(i + 8) - (y * lean), l = 40 + 50 * rnd(i + 5); g.strokeStyle = `rgba(${col},${(0.07 + 0.55 * k) * (0.3 + 0.7 * rnd(i + 1))})`; g.lineWidth = 1.2 + 1.2 * rnd(i + 2); g.beginPath(); g.moveTo(x + 300, y); g.lineTo(x + 300 - l * lean, y + l); g.stroke(); } g.restore(); }
+export function rain(t, k, n = 90, lean = 0.36, in_, col = '170,195,255') { const g = glow; g.save(); if (in_) { g.beginPath(); g.rect(...in_); g.clip(); } for (let i = 0; i < n; i++) { const sp = 1500 + 900 * rnd(i), y = ((rnd(i + 3) * 1700 + t * sp) % 1700) - 200, x = -260 + 1300 * rnd(i + 8) - (y * lean), l = 40 + 50 * rnd(i + 5); g.strokeStyle = `rgba(${col},${(0.07 + 0.55 * k) * (0.3 + 0.7 * rnd(i + 1))})`; g.lineWidth = 1.2 + 1.2 * rnd(i + 2); g.beginPath(); g.moveTo(x + 300, y); g.lineTo(x + 300 - l * lean, y + l); g.stroke(); } g.restore(); }
 /** A stand of crystals: black shards with the storm caught in them. */
 function shards(c, x, y, s, sd, lit) { for (let i = 0; i < 6; i++) { const a = (i - 2.5) * 0.24 + 0.12 * (rnd(sd + i) - 0.5), h = s * (110 + 150 * rnd(sd + i * 2) * (1 - Math.abs(i - 2.5) / 4)), w = s * (15 + 13 * rnd(sd + i * 3)), bx = x + (i - 2.5) * 22 * s; c.save(); c.translate(bx, y + 14); c.rotate(a); poly(c, [[-w, 10], [-w * 0.8, -h * 0.72], [-w * 0.1, -h], [w * 0.8, -h * 0.66], [w, 10]]); c.fill(); c.restore(); const g = glow; g.save(); g.translate(bx, y + 14); g.rotate(a); g.strokeStyle = `rgba(110,170,255,${0.75 * lit})`; g.lineWidth = 2.4 * s; g.beginPath(); g.moveTo(-w * 0.1, -h * 0.94); g.lineTo(-w * 0.15, -h * 0.2); g.moveTo(-w * 0.1, -h * 0.94); g.lineTo(w * 0.7, -h * 0.64); g.stroke(); g.restore(); } }
 /** A copper wire from a to b, hanging by `sag`, with a light that runs down it. */
