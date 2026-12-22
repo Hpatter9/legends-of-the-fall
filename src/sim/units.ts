@@ -62,7 +62,7 @@ export const UNITS: Record<string, UnitDef> = {
   samurai: { id: 'samurai', name: 'Samurai', side: 'hero', sheet: 'hero_res_samurai', scale: 0.520833, hp: 210, atk: 28, def: 6, range: 1, moveMs: 600, atkMs: 1000, jump: 2, role: 'A duellist: dashes through a line, parries and answers', forms: ['hero_res_samurai', 'hero_res_samurai', 'hero_res_samurai'] },
   kunoichi: { id: 'kunoichi', name: 'Kunoichi', side: 'hero', sheet: 'hero_res_kunoichi', scale: 0.4375, hp: 184, atk: 19, def: 5, range: 1, moveMs: 420, atkMs: 550, jump: 4, role: 'Blinks behind the weak, vanishes in smoke' },
   archer: { id: 'archer', name: 'Archer', side: 'hero', sheet: 'hero_samurai_archer', scale: 0.58, hp: 180, atk: 29, def: 3, range: 4, moveMs: 650, atkMs: 1300, jump: 2, shot: 'arrow', heightReach: 1.4, role: 'A sniper: volleys from the heights, pins the far ones' },
-  wizard: { id: 'wizard', name: 'Fire Wizard', side: 'hero', sheet: 'hero_res_wizard', scale: 0.520833, hp: 149, atk: 33, def: 2, range: 3, moveMs: 700, atkMs: 1700, jump: 2, shot: 'fire', splash: true, role: 'A pyromancer: fire that runs from foe to foe' },
+  wizard: { id: 'wizard', name: 'Fire Wizard', side: 'hero', sheet: 'hero_res_wizard', scale: 0.520833, hp: 149, atk: 35, def: 2, range: 3, moveMs: 700, atkMs: 1700, jump: 2, shot: 'fire', splash: true, role: 'A pyromancer: fire that runs from foe to foe' },
 
   ninjaMonk: { id: 'ninjaMonk', name: 'Ninja Monk', side: 'hero', sheet: 'hero_res_ninja_monk', scale: 0.4375, hp: 250, atk: 16, def: 6, range: 1, moveMs: 480, atkMs: 650, jump: 4, role: 'A combo striker: builds his flow on one foe, then spends it' },
   peasant: { id: 'peasant', name: 'Peasant', side: 'hero', sheet: 'hero_res_peasant', scale: 0.4375, hp: 321, atk: 17, def: 6, range: 2, moveMs: 650, atkMs: 1100, jump: 2, role: 'Formation militia: closes ranks and braces pikes' },
@@ -110,7 +110,7 @@ export const UNITS: Record<string, UnitDef> = {
 
   sage: { id: 'sage', name: 'Great Sage', side: 'hero', sheet: 'hero_res_sage', scale: 0.520833, hp: 204, atk: 29, def: 3, range: 4, moveMs: 700, atkMs: 1600, jump: 2, shot: 'fire', role: 'A mana battery: stars, and his friends\' pools filled' },
   demonSwordsman: { id: 'demonSwordsman', name: 'Demon Swordsman', side: 'hero', sheet: 'hero_res_demon_swordsman', scale: 0.520833, hp: 220, atk: 22, def: 7, range: 1, moveMs: 560, atkMs: 950, jump: 3, role: 'A blood pact: pays health for power' },
-  tyrant: { id: 'tyrant', name: 'Tyrant', side: 'hero', sheet: 'hero_res_tyrant', scale: 0.625, hp: 262, atk: 20, def: 6, range: 2, moveMs: 800, atkMs: 1250, jump: 2, role: 'A condemner: names a foe for the whole party', },
+  tyrant: { id: 'tyrant', name: 'Tyrant', side: 'hero', sheet: 'hero_res_tyrant', scale: 0.625, hp: 248, atk: 20, def: 6, range: 2, moveMs: 800, atkMs: 1250, jump: 2, role: 'A condemner: names a foe for the whole party', },
   // The Vampires (docs/notes/twenty-heroes.md): their kits are in, but they wait for their battle sheets before they join `ALL_HEROES`
   // (each of the twenty's numbers sits inside its class's roster spread, docs/notes/twenty-heroes-review.md: health, attack, defence, walk,
   // blow time and damage a second; the Strigoi and the Astral Sphinx keep their wings, a hunter of the night sky and a star-lioness)

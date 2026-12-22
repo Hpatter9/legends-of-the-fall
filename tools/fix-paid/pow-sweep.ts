@@ -1,6 +1,7 @@
 // FIX-PAID 3: the heroes' table with their talents learnt, the talents' `pow` added to a skill's strength (as the game ships) and multiplied
 // (`POW_SHARE`), over the same fights. Every hero has its whole tree for its level, and of each pair the talent with a `pow` where there is one.
-//   node tools/fix-paid/pow-sweep.mjs [--games 12000] [--stage 90] [--level 100] [--skill-level 3] [--figures '{"samurai:2b":0.6}'] [--on-only]
+//   node tools/fix-paid/pow-sweep.mjs [--games 12000] [--stage 90] [--level 100] [--skill-level 3] [--figures '{"samurai:2b":0.6}'] [--on-only] [--scale 0.6]
+// (--scale: every skill power talent's figure times this, with the switch on: the knob that would even the teams out)
 import { POW_SHARE } from '../../src/sim/abilities';
 import type { EquipStats } from '../../src/sim/equipment';
 import { xpFor } from '../../src/sim/levels';
@@ -28,11 +29,14 @@ function tree(kind: string): EquipStats | undefined {
   }
   return talentStats(m, kind);
 }
-const worn = new Map(SWEEP_POOL.map((k) => [k, tree(k)]));
+// (made afresh for each way the switch stands: some talents have a figure of their own with it on)
+let worn = new Map<string, EquipStats | undefined>();
 SWEEP.equip = (kind) => worn.get(kind);
 const out: Record<string, unknown> = {};
 for (const on of process.argv.includes('--on-only') ? [true] : [false, true]) {
   POW_SHARE.on = on;
+  worn = new Map(SWEEP_POOL.map((k) => [k, tree(k)]));
+  if (on) for (const e of worn.values()) if (e?.tal?.pow) e.tal = { ...e.tal, pow: e.tal.pow * Number(arg('--scale', '1')) };
   const t = heroTally(GAMES, STAGE, 0, LEVEL, PART, PARTS);
   out[on ? 'on' : 'off'] = { n: Object.fromEntries(t.inN), w: Object.fromEntries(t.inW) };
 }

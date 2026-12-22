@@ -994,6 +994,18 @@ export function powWords(kind: string, raw: string, pow: number): string {
   // (the note follows the skill's own number and its word: "88% deeper (at skill level 1)")
   return raw.replace(/\{pow\} (\w+)/, (_m, word: string) => `${pct('skill')} ${word}${POW_SHARE.on ? '' : POW_NOTE}`).replace(/\{pow:ult\}/g, () => pct('ult'));
 }
+/** FIX-PAID 3: a talent's own figure while `POW_SHARE` is on, for the heroes who lived on it being added: raised until the hero stands with
+ *  its fellows again (docs/notes/fix-paid-pow.md has each before and after). Every other talent keeps its figure. */
+export const POW_FIGURES: Readonly<Record<string, number>> = {
+  'warlock:5a': 0.45, 'warlock:7b': 0.5,
+  'sage:2b': 0.7, 'sage:5a': 0.5, 'sage:7b': 0.6,
+};
+for (const [id, on] of Object.entries(POW_FIGURES)) {
+  const tal = TREES[id.split(':')[0]]?.nodes.find((n) => n.id === id)?.tal;
+  if (!tal?.pow) throw new Error(`POW_FIGURES: ${id} has no skill power`);
+  const off = tal.pow;
+  Object.defineProperty(tal, 'pow', { enumerable: true, configurable: true, get: () => (POW_SHARE.on ? on : off), set: (v: number) => Object.defineProperty(tal, 'pow', { value: v, enumerable: true, configurable: true, writable: true }) });
+}
 for (const [kind, t] of [...Object.entries(TREES), ...Object.entries(COMING_TREES)]) {
   for (const node of t.nodes) {
     const raw = node.text;
