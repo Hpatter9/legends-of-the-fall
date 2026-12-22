@@ -20,7 +20,7 @@ to its words too.
 | Chapel: the Vigil | yes, in auto-replay runs too | did nothing in an auto-replay |
 | Build times | yes; a clock set back never holds a build past its own time | a one-minute build could take 30 days |
 | Paying to finish a build early | not in the game (the director: leave it so) | |
-| Watchtower 1 and 2, Last Rites | **no** (known; with the owner) | nothing |
+| Watchtower 1 and 2, Last Rites | settled by others: the Watchtower retired and paid back, Last Rites raises the first fallen for no life | nothing |
 | **The king** (`fix-paid-king.md`): levels, points, gates, all 85 spells' ranks and Enhancements | yes | yes |
 | The tree's passives | yes, all | Gilded Bones took three points and did nothing; the ward passives promised buffs |
 | "Every third spell costs no mana" | yes | still needed the mana in hand |
@@ -38,8 +38,8 @@ to its words too.
 | Every quest's reward (343), hero quests, the Mythics' | yes, once | a raven sent mid-run spoilt a flawless clear |
 | **Kept relics** (`fix-paid-relics.md`): 21 relics, every rank, four modes | yes | cards rounded the middle ranks; two relics did not say where they work |
 | Shards past the last rank | paid as crowns, and said; a full relic is not sold | unsaid; sold at a loss |
-| **Runes**, six kinds, levels I to V | yes, but for faster blows (next row) | Hawk and Wellspring IV and V the same; Arcana 5% to 357% for its 15% |
-| Faster blows and steps (runes, Boons, haste, talents) | see `fix-paid-moves.md`: two switches, and the sweep that decides them | lost to, or doubled by, the tenth of a second |
+| **Runes**, six kinds, levels I to V | yes | Hawk and Wellspring IV and V the same; Arcana 5% to 357% for its 15% |
+| Faster blows and steps (runes, Boons, haste, talents) | yes: speed bonuses give their full amount (`fix-paid-moves.md`) | lost to, or doubled by, the tenth of a second |
 | **Eidolons** (`fix-paid-eidolons.md`): binding, strike shares, riders, hoards, the horn | yes | Gorm's guard and Askel's weakening cut short; Vaelkhar's hoard half empty; elites gave the horn nothing |
 | **Chests, the Rookery, the shop** (`fix-paid-shop.md`): every price and content | yes | yes |
 | Every stated chance, a million draws each | yes, and all are shown | a chest's relic shards had no odds anywhere |
@@ -58,9 +58,9 @@ the shop chests', the Relic Altar shows its own. The one gap, the relic shards i
    name the hero and mean it; the pace of collecting does not change. Recommended: B, at a growth of 3 (the longest run a player would
    watch the named hero send nothing falls from 334 ravens to 155).
 2. **The one-purchase-twice check** (`store-readiness.md`, section 7, item 10): one real test purchase, by the owner, before the Shop opens.
-3. **The talents' skill power** (`fix-paid-pow-table.md`). It is added, not multiplied, so six heroes' talents make their named skill nine
-   times as hard. The words are true. A: leave it. B: bring the outliers in, a balance pass of its own. Recommended: B, not in this branch.
-4. **The Watchtower and Last Rites**: as FIX-RULES left them.
+3. **The talents' skill power** (`fix-paid-pow.md`): a talent that says 40% giving 40%, built and off. Recommended: on, with every figure at three
+   quarters, so teams stay as strong as today.
+4. ~~The Watchtower and Last Rites~~: settled since (`watchtower-gone.md`, `lives-kept.md`).
 
 ## Left on purpose (the director's calls)
 

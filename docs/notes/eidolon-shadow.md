@@ -26,7 +26,7 @@ his howl are the painter's own poses (`art-source/eidolon-epic/`).
 
 ## Voltara: The Copper Goddess
 
-- **The Dry Storm** (`voltara-prologue`, 16.5 s, was 16.2). A weathercock that will not settle; seven strikes on the same tower and never the rod;
+- **The Dry Storm** (`voltara-prologue`, 16.5 s, was 16.2). A weathercock that will not settle; seven strikes on the same tower and not a drop of rain;
   and in the light of each, a woman on the hills, nearer every time, until the seventh, when she stands over the keep. Then a hand as tall as a door
   against the hall's window. It knocks three times. The Summoner puts her own to the glass, and the wire turns from blue to copper.
 - **The Lightning Heights** (`voltara-trial`, 17.6 s, was 16). Kwame climbs; each bolt lands closer. She lets two golems down on copper wires, as a

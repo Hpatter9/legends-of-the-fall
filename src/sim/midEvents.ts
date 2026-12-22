@@ -148,12 +148,12 @@ export function pickRoadKind(run: Run, stage: number, old?: EventKind): EventKin
 /** The other faces of a shrine or a chest that comes again in a run (the same card underneath: only its title and words change). */
 export const KEPT_FACES: Record<string, readonly { title: string; text: string }[]> = {
   shrine: [
-    { title: 'A wayside shrine', text: 'A saint with a worn-away face, a bowl of rainwater and a few stubs of candle. The heroes light one each. Duchess eats a candle.' },
+    { title: 'A wayside shrine', text: 'A saint with a worn-away face, a bowl of rainwater and a few stubs of candle. The heroes light one each, and leave the last for whoever comes next.' },
     { title: 'A shrine in the rocks', text: 'Somebody has carved a little chapel into the cliff and left the door open. It smells of old prayers and new moss.' },
   ],
   chest: [
     { title: 'A sunken coffer', text: 'Half buried in the mud of a ditch, banded with iron, its lock long rusted through. Nobody seems to be looking for it.' },
-    { title: "A dead man's strongbox", text: 'Its owner is not going to mind any more. The lid is stiff, but the hinges are honest.' },
+    { title: "A dead man's strongbox", text: 'Its owner lies beside it and has no more use for it. The lid is stiff, but it opens.' },
   ],
 };
 
@@ -227,7 +227,7 @@ function stormOf(land: Area | undefined): { twist: string; name: string; text: s
     case 'graveyard':
     case 'autumn':
     case 'dungeon':
-      return { twist: 'fog', name: 'A fog bank', text: 'A grey fog creeps in, thick enough to lose a hand in. The bowmen mutter.' };
+      return { twist: 'fog', name: 'A fog bank', text: 'A grey fog creeps in, thick enough to lose a hand in. The bowmen unstring their bows.' };
     default:
       return { twist: 'rollingGales', name: 'A thunderstorm', text: 'Black clouds pile over the field ahead, and the wind turns wild.' };
   }
@@ -263,10 +263,10 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
       const due = run.road?.owed?.find((o) => o.kind === 'ladyDue');
       const relic = due?.relic && run.relics?.includes(due.relic) ? due.relic : '';
       const price = 40 + 5 * s;
-      return card('The Pale Lady collects', "Frost creeps along the road, and a white hand falls on your shoulder. 'My due,' says the Pale Lady. She does not say please.", [
+      return card('The Pale Lady collects', "Frost creeps along the road, and a white hand falls on your shoulder. 'My due,' says the Pale Lady. She holds out her hand.", [
         road('Pay her in gold', 'she takes the coin and is gone', price, { line: 'She counts every coin twice, and the frost goes with her.' }),
         ...(relic ? [road(`Give back ${theRelic(relic)}`, 'it was only lent', 0, { line: `She takes back ${theRelic(relic)} without a word.`, drop: relic })] : []),
-        road('Refuse her', `next fight: ${twistText('cursed')}, and the foes +20% hp and attack`, 0, { line: 'She smiles, which is worse. A chill sinks into the bones of everyone.', buff: { twist: 'cursed', foes: 1.2 } }),
+        road('Refuse her', `next fight: ${twistText('cursed')}, and the foes +20% hp and attack`, 0, { line: 'She smiles. A chill sinks into the bones of everyone.', buff: { twist: 'cursed', foes: 1.2 } }),
       ]);
     }
     case 'deserters': {
@@ -287,7 +287,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
       const gear = allGear(run).sort((a, b) => a.tier - b.tier || a.id - b.id)[0];
       const gearWin = rng.chance(0.45);
       const options: EventOption[] = [
-        road('Stake coin', `a single hand for ${pot} gold (an even chance)`, stake, coinWin ? { line: `Three queens. The countess sighs and pushes ${pot} gold across the coffin lid.`, gold: pot } : { line: 'Two pair against her full house. The countess smiles with too many teeth.' }),
+        road('Stake coin', `a single hand for ${pot} gold (an even chance)`, stake, coinWin ? { line: `Three queens. The countess sighs and pushes ${pot} gold across the coffin lid.`, gold: pot } : { line: 'Two pair against her full house. The countess smiles, and her teeth are long.' }),
       ];
       if (gear) {
         const up = canTemper(gear);
@@ -296,7 +296,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
           : { line: `You lose. The ${gear.name} vanishes into her skirts.`, lost: gear.id }));
       }
       options.push(leave());
-      return card('The bone-dice countess', "A woman in a moth-eaten gown deals cards on a coffin lid by the road. 'One hand, travellers. The house hardly ever wins.'", options);
+      return card('The bone-dice countess', "A woman in a moth-eaten gown deals cards on a coffin lid by the road. 'One hand, travellers. I have nothing left to lose, and all night to play.'", options);
     }
     case 'ambush': {
       const purse = 25 + 4 * s;
@@ -309,8 +309,8 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
     }
     case 'healer': {
       const one = pick(rng, fielded(run));
-      return card('A wandering healer', 'A grey sister with a satchel of herbs and a bell that rings without a hand. She looks the heroes over and tuts.', [
-        road('Buy her salves', '+20% hp in each of the next two fights', 18 + 2 * s, { line: 'The salves smell of pine and something worse. They work.', buff: { hp: 1.2, duration: 2 } }),
+      return card('A wandering healer', 'A grey sister with a satchel of herbs and a bell that rings without a hand. She looks each hero over in silence.', [
+        road('Buy her salves', '+20% hp in each of the next two fights', 18 + 2 * s, { line: 'The salves smell of pine and bitter root. The wounds close.', buff: { hp: 1.2, duration: 2 } }),
         ...(one ? [road(`Let her tend the ${nameOf(run, one.id)}`, 'that hero: +6% hp for good, free', 0, { line: `She sets an old break in the ${nameOf(run, one.id)}'s arm. It is stronger for it.`, bump: { hero: one.id, hp: 0.06, atk: 0 } })] : []),
         leave(),
       ]);
@@ -331,7 +331,7 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
         const up = tempered(g);
         options.push(road(`Temper the ${g.name}`, `it becomes a ${up.name} (${gearText(up)})`, 20 * (g.tier + 1) + 2 * s, { line: `Hammer, fire and water: the ${g.name} comes out a ${up.name}.`, temper: { gear: g.id, up: true } }));
       }
-      options.push(road(`Quench the ${g.name} in blood`, `${smallWords(g, 0.05)} on it, free; next fight: ${twistText('cursed')}`, 0, { line: `The ${g.name} drinks, and hisses, and is keener. Everyone feels a little paler.`, temper: { gear: g.id, atk: 0.05 }, buff: { twist: 'cursed' } }), leave());
+      options.push(road(`Quench the ${g.name} in blood`, `${smallWords(g, 0.05)} on it, free; next fight: ${twistText('cursed')}`, 0, { line: `The ${g.name} drinks, and hisses, and is keener. The blood has gone from every face.`, temper: { gear: g.id, atk: 0.05 }, buff: { twist: 'cursed' } }), leave());
       return card('A crossroads forge', "A smith with burn-scarred arms works a forge where four roads meet. 'Bring me steel. I'll make it sing.'", options);
     }
     case 'crown': {
@@ -353,9 +353,9 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
       ]);
     }
     case 'refugees': {
-      return card('A refugee caravan', 'Carts piled with bedding and grandmothers, fleeing the way you have come. They have heard of the Last Keep, and look at you as if you were it.', [
+      return card('A refugee caravan', 'Carts piled with bedding, the old and the very young riding on top, fleeing the way you have come. They have heard of the Last Keep, and look at you as if you were it.', [
         road('Share your coin', 'they will not forget it (in two stops they send something back)', 25 + 3 * s, { line: 'A child gives you a wooden horse. The elders write your names down.', owe: owed('refugeesReturn', { big: true }) }),
-        road('Walk with them a while', 'free, but the heroes are footsore: next fight they walk 15% slower; a small thanks later', 0, { line: 'You see them as far as the ford. Your boots are worse for it.', buff: { speed: 0.85 }, owe: owed('refugeesReturn', { big: false }) }),
+        road('Walk with them a while', 'free, but the heroes are footsore: next fight they walk 15% slower; a small thanks later', 0, { line: 'You see them as far as the ford. Your feet are bleeding by then.', buff: { speed: 0.85 }, owe: owed('refugeesReturn', { big: false }) }),
         leave('Pass them by', 'Move on.'),
       ]);
     }
@@ -420,11 +420,11 @@ export function drawRoad(run: Run, stage: number, kind: RoadKind, rng: Rng): Eve
     default: {
       // (the witch)
       const good = rng.chance(0.6);
-      return card('A hedge witch', 'A crooked hut on a crooked stump. A woman with mud to the elbows stirs something in a pot, and it stirs back.', [
+      return card('A hedge witch', 'A crooked hut on a crooked stump. A woman with mud to the elbows stirs a black pot, and does not look up as you come.', [
         road('Buy a hex on the foes', 'next fight: the foes -12% hp', 20 + 2 * s, { line: 'She spits into the pot and names the foe. Far ahead, someone shivers.', buff: { foes: 0.88 } }),
         road('Drink her brew', `a gamble: ${twistText('haste')}, and +10% attack... or ${TWISTS.cursed.name}`, 0, good
-          ? { line: 'It tastes of lightning. Everyone is very awake.', buff: { twist: 'haste', atk: 1.1 } }
-          : { line: 'It tastes of graves. Everyone feels it in the knees.', buff: { twist: 'cursed' } }),
+          ? { line: 'It tastes of lightning. Nobody will sleep tonight.', buff: { twist: 'haste', atk: 1.1 } }
+          : { line: 'It tastes of graves. For a while, nobody can speak.', buff: { twist: 'cursed' } }),
         leave(),
       ]);
     }

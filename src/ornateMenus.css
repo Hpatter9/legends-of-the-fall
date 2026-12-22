@@ -1002,7 +1002,7 @@ body #spellbook h2 {
 @media (prefers-reduced-motion: reduce) { .brow.ach .achMedal.themed.lit::after { animation: none; background: none; } }
 .brow.ach > div { flex: 1; min-width: 0; }
 
-.brow.ach .achJoke {
+.brow.ach .achLine {
   font-style: italic;
   color: #9e9581;
   font-size: 11px;

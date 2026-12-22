@@ -83,8 +83,8 @@ const APART = 0.045;
 
 /** The series whose parts are told apart by a name of their own after the colon, with no numeral ("The Winter Muster: the Frost Pack"). */
 export const SERIES: readonly string[] = [
-  'By My Word', 'The Border Survey', 'The Captive Talks', 'The Embassy', 'The Children\'s Collar', 'The Final Verdict', 'The Last Keep Holds', 'The Long Way Round',
-  'The Second Coronation', 'The Tax Road', 'The Winter Muster',
+  'By My Word', 'The Border Survey', 'The Captive Talks', 'The Embassy', "The Children's Collar", 'The Final Verdict', 'The Last Keep Holds', 'The Long Way Round',
+  'The Second Coronation', "The Widows' Road", 'The Winter Muster',
 ];
 
 /** A title as it stands on the board: its words, and the small heading over them if it has one. */
@@ -202,9 +202,14 @@ export const soonest = (waitMs: number, toMidnight: number): number => Math.max(
 /** QUEST-WAIT: how often the board's countdowns are written again while it is open (ms). */
 export const WAIT_TICK_MS = 5000;
 
+/** Whether a quest's words are told, not said: what was found on a boss, what has happened to Duchess, a lost page, a notice as it is written.
+ *  Told words stand on the paper as they are, with no speech marks round them. */
+export const toldPlainly = (q: Pick<QuestDef, 'giver' | 'hero'>): boolean => !q.hero && ['spoils', 'duchess', 'lost', 'notice'].includes(q.giver);
+
 /** FIX-RULES: a giver's line as the paper shows it: in quote marks. A line that opens with its own ("...", a captive's own words) keeps
  *  them, made the paper's curly ones, and is not wrapped in a second pair; speech inside a line that is wrapped takes single marks. */
-export function saidLine(w: string): string {
+export function saidLine(w: string, told = false): string {
+  if (told) return w.replace(/"([^"]*)"/g, '“$1”');
   if (/^["“]/.test(w)) return w.replace(/"([^"]*)"/g, '“$1”');
   return `“${w.replace(/"([^"]*)"/g, '‘$1’').replace(/“([^”]*)”/g, '‘$1’')}”`;
 }

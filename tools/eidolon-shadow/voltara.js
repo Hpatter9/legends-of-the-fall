@@ -37,7 +37,7 @@ const PARTS = {
 // ---- lightning -----------------------------------------------------------------------------------------------------------------------------------------
 
 /** The light of a strike `u` seconds after it: a blow, a stammer, a blow, and away. */
-const env = (u, long = 1) => { if (u < 0) return 0; const s = u / long, f = s < 0.05 ? 1 : s < 0.10 ? 0.25 : s < 0.19 ? 0.95 : s < 0.24 ? 0.4 : s < 0.32 ? 0.75 : 0.6; return f * Math.exp(-3.4 * Math.max(0, s - 0.05)); };
+const env = (u, long = 1) => (u < 0 ? 0 : Math.min(1, u / 0.07) * Math.exp(-3.0 * Math.max(0, u / long - 0.07)));
 /** Which strike of a list we are in: its number (-1 before the first), how long since, its light. */
 function strike(t, T, long) { let i = -1; while (i + 1 < T.length && t >= T[i + 1]) i++; const u = i < 0 ? 9 : t - T[i]; return { i, u, k: i < 0 ? 0 : env(u, long?.[i] ?? 1) }; }
 /** A bolt from a to b: its road halved again and again, redrawn every other frame, with forks. */
@@ -97,7 +97,7 @@ function prologue(t, G, C) {
     hill(far, 830, 60, 2.6, -500, 1300);
     // (the keep; its cock; and the rod they raised for the lightning, higher than any tower)
     figure(mid, 'keep', { x: 398, y: 985, s: 0.48, foot: [621, 1320], block: 1 }); hill(mid, 975, 26, 1.1, -500, 1300); block((g) => hill(g, 975, 26, 1.1, -500, 1300));
-    for (const [x, y] of [[386, 716], [414, 716], [356, 800], [440, 800], [400, 850]]) { glow.fillStyle = `rgba(255,190,96,${0.75 - 0.6 * k})`; glow.fillRect(x - 3, y - 9, 6, 15); }
+    { const x = tip[0], y = tip[1] + 130; block((g) => { g.fillRect(x - 11, y - 14, 22, 28); }); glow.fillStyle = `rgba(255,190,96,0.95)`; glow.beginPath(); glow.moveTo(x - 10, y + 14); glow.lineTo(x - 10, y - 6); glow.quadraticCurveTo(x - 8, y - 15, x, y - 18); glow.quadraticCurveTo(x + 8, y - 15, x + 10, y - 6); glow.lineTo(x + 10, y + 14); glow.fill(); halo(glow, x, y, 80, [1, 0.7, 0.36], 0.55); }
     const blow = t * 5 + 9 * Math.sin(t * 1.3); vane(mid, 232, 596, 0.85, blow); mid.fillRect(212, 594, 40, 300); poly(mid, [[196, 640], [232, 588], [268, 640]]); mid.fill();
     mid.lineWidth = 6; mid.beginPath(); mid.moveTo(632, 990); mid.lineTo(632, 300); mid.stroke(); for (const d of [-1, 0, 1]) { mid.lineWidth = 4; mid.beginPath(); mid.moveTo(632, 330); mid.lineTo(632 + d * 26, 272 - (d ? 0 : 26)); mid.stroke(); } mid.lineWidth = 3; for (const d of [-1, 1]) { mid.beginPath(); mid.moveTo(632, 420); mid.lineTo(632 + d * 60, 985); mid.stroke(); } mid.fillRect(610, 700, 44, 5);
     // (the strike finds the tower, always)
@@ -112,6 +112,8 @@ function prologue(t, G, C) {
     // (behind the glass, a hand as tall as a door)
     const show = Math.max(sat(k * 1.8), 0.55 * seg(t, 9.2, 9.8), 0.9 * meet); hand(far, palm[0] + 14 + 5 * wob(t), palm[1] + 60, 0.62 * (1 + 0.07 * knock), 0.10 - 0.05 * knock + 0.02 * wob(t * 0.7), 0.9 * knock + 0.1, show);
     arches(mid, 1010, -300, 4, 440, 940, 84); mid.fillRect(-600, 1006, 2000, 700);
+    // (whose window it is: a child, asleep under it, and not woken)
+    { const X = 520, Y = 1010, b = 1.5 * Math.sin(t * 1.7); mid.save(); mid.translate(X, Y); poly(mid, [[-128, 0], [-128, -150], [-112, -158], [-108, -62], [120, -62], [120, -96], [134, -96], [134, 0], [120, 0], [120, -26], [-112, -26], [-112, 0]]); mid.fill(); mid.beginPath(); mid.moveTo(-108, -60); mid.quadraticCurveTo(-96, -92, -52, -84); mid.lineTo(-44, -60); mid.fill(); mid.beginPath(); mid.arc(-66, -98, 23, 0, 7); mid.fill(); mid.beginPath(); mid.moveTo(-84, -112); mid.quadraticCurveTo(-104, -98, -96, -74); mid.lineTo(-70, -80); mid.fill(); mid.beginPath(); mid.moveTo(-48, -60); mid.bezierCurveTo(-40, -124 + b, 6, -118 + b, 40, -96 + b); mid.quadraticCurveTo(96, -92, 118, -60); mid.fill(); mid.restore(); }
     const sx = key(t, [[6.9, 232], [8.5, 242, sm], [8.75, 206, out], [9.3, 200], [10.4, 268]]); summoner(mid, t < 8.55 ? 'rest' : t < 9.75 ? 'shield' : 'reach', t, { x: sx, y: 1010, s: 0.40, rot: -0.05 * sat(knock) - 0.03 * seg(t, 8.5, 9.3) + 0.05 * meet, stone: 0.55 });
     if (k > 0.25 && S.i > 0) for (let i = 0; i < 4; i++) bolt(palm, [palm[0] + 300 * Math.cos(i * 1.7 + S.i), palm[1] + 330 * Math.sin(i * 1.7 + S.i)], again(t, i * 5), 0.5 * k, 0.4, 1);
     halo(glow, palm[0] - 40, palm[1] + 60, 260, COPPER, 0.35 * meet); return;
@@ -164,7 +166,7 @@ function trial(t, G, C) {
     if (S.i === 1) { sparks(kx + 60, Y - 150, S.u, 20, 5, 460); halo(glow, kx + 70, Y - 140, 160, BLUE, k); } if (S.i === 2) { bolt(h.hands[1], [470, 700], again(t), k * 1.3, 0.8, 3); sparks(470, 700, S.u, 26, 9, 420); } rain(t, k, 90, 0.3); return;
   }
   // the great strike
-  const T = [12.35], hold = 1.25, u = t - 12.35, blast = u < 0 ? 0 : u < hold ? 0.82 + 0.18 * Math.sin(t * 47) * Math.sin(t * 31) : Math.exp(-4.5 * (u - hold)), gather = seg(t, 10.7, 11.7), hush = seg(t, 11.65, 11.85) * (t < 12.35 ? 1 : 0), after = io(seg(t, 14.3, 15.6)), cam = [360, 640, key(t, [[10.4, 1.0], [12.3, 1.12, sm], [12.45, 0.96, out], [18, 1.02, sm]]), 0]; cam[0] += 14 * blast * Math.sin(t * 95); cam[1] += 14 * blast * Math.sin(t * 81); camAll(cam, 0.6); const tip = [236, 742];
+  const T = [12.35], hold = 1.25, u = t - 12.35, blast = u < 0 ? 0 : u < hold ? sm(seg(u, 0, 0.21)) * lerp(1, 0.5, io(seg(u, 0.24, 0.62))) : 0.5 * Math.exp(-4.5 * (u - hold)), gather = seg(t, 10.7, 11.7), hush = seg(t, 11.65, 11.85) * (t < 12.35 ? 1 : 0), after = io(seg(t, 14.3, 15.6)), cam = [360, 640, key(t, [[10.4, 1.0], [12.3, 1.12, sm], [12.45, 0.96, out], [18, 1.02, sm]]), 0]; cam[0] += 14 * blast * Math.sin(t * 95); cam[1] += 14 * blast * Math.sin(t * 81); camAll(cam, 0.6); const tip = [236, 742];
   Object.assign(G, { uTexA: tex.crystal, uCam: cam, uCell: 134, uRect: [-200, -200, 1200, 1700], uLight: [lerp(470, 440, after), lerp(330, 560, after)], uLightR: 560, uLightI: (0.4 + 0.5 * gather) * (1 - hush) + 0.35 * after, uLightCol: [lerp(0.55, 1, after), lerp(0.65, 0.66, after), lerp(1, 0.42, after)], uAmb: 0.10 * (1 - 0.8 * hush), uStrike: 1.7 * blast, uWire: (0.5 + 1.1 * gather) * (1 - hush) * (u > 0 ? 0.35 + 0.5 * after : 1), uHot: HOTB.map((v, i) => lerp(v, HOTC[i], after)), uCalm: 0.75 * after, uPulse: [470, 330, gather < 1 ? 1300 * (1 - ((t * 0.9) % 1)) : 0, gather * (gather < 1 ? 0.9 : 0)] });
   Object.assign(C, { uLightS: toScreen(cam, [470, 330]), uFlash: 0.55 * blast, uShaft: 0.9 + blast });
   const up = seg(t, 13.7, 14.4), a = u < 0 ? 1 - 0.85 * hush : u < hold ? 1 : 1 - seg(t, 13.6, 13.9); if (t < 14.0) { const h = goddess(far, t, { x: 470, y: 1060, s: 0.52, alpha: 1 - seg(t, 13.6, 13.95), block: 0, lit: (0.6 + 0.9 * gather) * a, arms: [lerp(-0.35, 0.05, io(gather)), lerp(0.4, 0, io(gather))], nod: 0.12 }); if (gather > 0 && t < 11.9) for (const q of [0, 1]) bolt(h.hands[q], h.clock, again(t, q * 9), gather * (1 - hush), 0.8, 3); }
@@ -238,7 +240,7 @@ export default {
   glass: 'voltara', ink: '#e8e6ff', lands: ['crystal', 'temple'], pics: ['voltara', 'voltara-mask', 'voltara-walk', 'voltara-plant', 'kwame', 'kwame-walk', 'golem', 'keep', 'summoner-rest', 'summoner-reach', 'summoner-shield'], G0, C0,
   ready: () => { she = rig('voltara', PARTS); },
   films: {
-    prologue: { total: 16.5, draw: prologue, fadeIn: 0.35, words: [[['The Dry Storm'], 0.95, 2.15, { title: true, y: 236 }], [['Seven nights.', 'The same tower.'], 2.65, 4.2], [['Never once the rod.'], 4.8, 6.4], [['Something is knocking.'], 9.3, 10.6].slice(0, 3), [['VOLTARA', 'the Copper Goddess'], 13.5, 15.9, { name: true }]] },
+    prologue: { total: 16.5, draw: prologue, fadeIn: 0.35, words: [[['The Dry Storm'], 0.95, 2.15, { title: true, y: 236 }], [['Seven nights.', 'The same tower.'], 2.65, 4.2], [['Not one drop of rain.'], 4.8, 6.4], [['Something is knocking.'], 9.3, 10.6].slice(0, 3), [['VOLTARA', 'the Copper Goddess'], 13.5, 15.9, { name: true }]] },
     trial: { total: 17.6, draw: trial, fadeIn: 0.25, words: [[['The Lightning Heights'], 0.6, 2.7, { title: true, y: 236 }], [['She asks for a roof.'], 2.95, 4.6], [['“Have you the nerve', 'to be struck?”'], 6.0, 8.1], [['“You did not let go.”'], 14.4, 15.45], [['“Now find me a door.”'], 16.0, 17.1]] },
     binding: { total: 17.6, draw: binding, words: [[['The coil. The clock.', 'The storm in its glass.'], 0.9, 3.5], [['The clock starts again.'], 5.7, 7.1], [['Three knocks.', 'At a door, this time.'], 8.2, 9.8], [['BOUND', 'She has come in out of the storm.'], 14.7, 17.0, { name: true }]] },
   },

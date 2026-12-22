@@ -1,0 +1,24 @@
+// KEEP-GROWS-1: the turreted keep. A spring morning: a crane, ladders, and the new stones let down one by one until the old tower is a keep.
+
+import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, nearRaw, glow, hideBehindMid, img, tex, camAll, toScreen, poly, ember, lock, tree, ground } from '/kit/engine.js';
+import { LAMP, KX, KY, box, keep, windows, hill, hillY, men, pennant, dust, NAMES, birds } from './cast.js';
+
+const LAY = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) LAY.push([c, r, 1.5 + 0.21 * r + 0.05 * ((c * 5 + r * 3) % 6)]);
+function build(t, G, A) {
+  const cam = [360, lerp(760, 640, io(seg(t, 0.3, 4.4))), lerp(1.34, 1, io(seg(t, 0.3, 4.4)))], sun = io(seg(t, 0, 5)), L = [170, lerp(640, 420, sun)]; Object.assign(G, { uTexA: tex.plains, uTexB: tex.oasis, uMix: 0.4, uCam: cam, uPat: 1, uCell: 74, uK: [1, 1], uLead: 2.2, uSat: 1.1, uTint: [1, 1, 0.96], uPal0: [0.98, 0.66, 0.56], uPal1: [1, 0.84, 0.56], uPal2: [0.62, 0.8, 0.82], uPal3: [0.56, 0.78, 0.44], uPalMix: 0.68, uLight: L, uLightR: 360, uLightI: 1.05 * breath(t), uLightCol: [1, 0.84, 0.6], uAmb: 0.32, uDisc: [L[0], L[1], 92, 1.15], uDiscCol: [1.15, 0.95, 0.66] });
+  Object.assign(A, { uLightS: toScreen(cam, L), uHaze: 0.6, uShaft: 0.9, uWK: 4, uW: 0.22, uWCol: [1, 0.86, 0.88], uWind: [0.8, 0.5], uFarTint: [0.2, 0.2, 0.18] }); camAll(cam);
+  far.fillStyle = '#000'; for (const [y, a, p] of [[930, 60, 0.6], [1000, 40, 2.2]]) { far.beginPath(); far.moveTo(-300, 1500); for (let x = -300; x <= 1020; x += 12) far.lineTo(x, y - a * Math.sin(x * 0.006 + p) - a * 0.4 * Math.sin(x * 0.015 + p)); far.lineTo(1020, 1500); far.fill(); } far.strokeStyle = '#000'; birds(far, t, 5, 520, 330, 130);
+  // (the old one; the new one over it, by stones: each let down from above into its place)
+  const [x, y, w, h] = box(1); keep(mid, 0); for (const [c, r, t0] of LAY) { const k = seg(t, t0, t0 + 0.3); if (k <= 0) continue; const cw = w / 6, ch = h / 9, X = x + c * cw, YY = y + h - (r + 1) * ch, dy = -(1 - inn(k)) * (260 + 60 * rnd(c + r)); mid.drawImage(img.keep1, c / 6 * img.keep1.width, (1 - (r + 1) / 9) * img.keep1.height, img.keep1.width / 6, img.keep1.height / 9, X - 0.6, YY + dy - 0.6, cw + 1.2, ch + 1.2); }
+  // (the crane: a mast, a jib that swings, a stone on its rope; it goes when the work is done)
+  const off = 330 * inn(seg(t, 3.9, 4.7)), jib = 0.12 * Math.sin(t * 1.7), mx = 632 + off, my = hillY(632); mid.fillStyle = '#000'; mid.fillRect(mx - 8, my - 560, 16, 566); poly(mid, [[mx - 60, my + 4], [mx - 4, my - 150], [mx + 4, my - 150], [mx + 60, my + 4], [mx + 48, my + 4], [mx, my - 120], [mx - 48, my + 4]]); mid.fill(); mid.save(); mid.translate(mx, my - 548); mid.rotate(jib - 0.16); mid.fillRect(-250, -7, 330, 14); poly(mid, [[-250, 0], [0, -54], [6, -54], [80, 0]]); mid.lineWidth = 4; mid.stroke(); mid.fillRect(46, 0, 34, 42); mid.restore(); const a = jib - 0.16, tx = mx - 244 * Math.cos(a), ty = my - 548 - 244 * Math.sin(a), ln = 60 + 90 * (0.5 + 0.5 * Math.cos(t * 5.2)); mid.fillRect(tx - 1.5, ty, 3, ln); mid.fillRect(tx - 24, ty + ln, 48, 32); mid.save(); mid.translate(mx, my - 90); mid.rotate(t * 2.4 * (1 - seg(t, 3.9, 4.2))); mid.lineWidth = 7; mid.beginPath(); mid.arc(0, 0, 44, 0, 7); mid.stroke(); for (let i = 0; i < 3; i++) { mid.rotate(PI / 3); mid.fillRect(-44, -3, 88, 6); } mid.restore();
+  // (ladders and poles against it)
+  const lad = inn(seg(t, 3.8, 4.3)); for (const [lx, lh, r] of [[214, 300, 0.12], [512, 250, -0.1]]) { mid.save(); mid.translate(lx, hillY(lx) + 6); mid.rotate(r + (r > 0 ? -1.5 : 1.5) * lad); mid.fillRect(-13, -lh, 5, lh); mid.fillRect(8, -lh, 5, lh); for (let i = 1; i < lh / 24; i++) mid.fillRect(-13, -i * 24, 26, 4); mid.restore(); }
+  hill(mid); for (let i = 0; i < 60; i++) { const gx = -40 + i * 13.5; lock(mid, gx, hillY(gx) + 5, -PI / 2 + 0.4 * (rnd(i) - 0.5), 14 + 18 * rnd(i + 3), 6, 0.4, t, i, 1); }
+  men(t, [[60, 34, 0.42, 0], [150, 0, 0.44, 1], [690, -38, 0.42, 2], [590, 0, 0.44, 3]], seg(t, 4.1, 4.4));
+  const fl = out(seg(t, 4.05, 4.6)); hideBehindMid(); windows(1, (i) => seg(t, 3.6 + 0.12 * i, 3.9 + 0.12 * i), t); pennant(mid, x + w * 0.42, y + h * 0.1, 70, 150 * 1, t, fl); dust(t, 1.6); dust(t, 2.6, 20); for (const [c, r, t0] of LAY) if (r === 8) light(glow, x + (c + 0.5) * w / 6, y + 20, 26, [1, 0.9, 0.7], 0.35 * jolt(t, t0 + 0.3, 1, 7), 1);
+  // (blossom, near)
+  nearRaw.fillStyle = '#000'; for (const [sx, sd] of [[-30, 1], [760, -1]]) { tree(nearRaw, sx, 1420, 520, 46, 3 + sx, t, 0.3, sd); } return 8;
+}
+function before(t, P) { const k = LAY.reduce((a, [, , t0]) => a + 0.8 * jolt(t, t0 + 0.3, 1, 14), 0) + jolt(t, 3.75, 6, 6); P.uKick = [0, Math.min(6, k) * Math.cos(t * 67)]; P.uFade = 1 - out(seg(t, 0, 0.4)); }
+play({ length: 6.5, rigs: {}, before, names: NAMES('I to II', 'The Turreted Keep', 'Turrets and a great hall', 4.2, 6.5, '#fff0cc', 50), scenes: [[0, 99, build]] });
