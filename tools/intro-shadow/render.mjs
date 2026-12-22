@@ -13,14 +13,17 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/')('playwright')); }
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(HERE, '..', '..');
+const KIT = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(KIT, '..', '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+
+// (another shadow play's folder beside this one, `--film witch-shadow`; it finds this folder's modules under /kit/)
+const HERE = arg('film') ? path.join(ROOT, 'tools', arg('film')) : KIT;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
-  const file = url.startsWith('/fonts/') ? path.join(ROOT, 'node_modules/@fontsource', url.slice(7)) : path.join(HERE, url);
+  const file = url.startsWith('/fonts/') ? path.join(ROOT, 'node_modules/@fontsource', url.slice(7)) : url.startsWith('/kit/') ? path.join(KIT, url.slice(5)) : path.join(HERE, url);
   try { const b = await readFile(file); res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(b); }
   catch { res.writeHead(404); res.end(); }
 });
@@ -28,9 +31,9 @@ await new Promise((r) => server.listen(0, r));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
 page.on('console', (m) => console.log('[page]', m.text()));
-page.on('pageerror', (e) => { console.error('[page error]', e.message); process.exitCode = 1; });
+page.on('pageerror', (e) => { console.error('[page error]', e.message); process.exit(1); });
 await page.goto(`http://localhost:${server.address().port}/film.html`);
-await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
+await page.waitForFunction('window.ready === true', null, { timeout: 60000 }).catch((e) => { console.error(e.message.split('\n')[0]); process.exit(1); });
 const { fps, total } = await page.evaluate('({ fps: FILM.fps, total: FILM.total })');
 const grab = async (t) => Buffer.from((await page.evaluate((tt) => window.FILM.frame(tt), t)).split(',')[1], 'base64');
 

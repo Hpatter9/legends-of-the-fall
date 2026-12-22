@@ -105,10 +105,12 @@ export function drawPuppet(ctx, rig, pose, t = 0) {
         ctx.drawImage(part.cv, x, 0, 5, rig.h, x, dy, 5, rig.h);
       }
     } else {
-      for (let y = 0; y < rig.h; y += 4) {
+      // (`step`: how tall each strip of the cloth is; `lap`: how far it lies over the next, more for a figure drawn small)
+      const st = wv.step ?? 4, lap = wv.lap ?? 1;
+      for (let y = 0; y < rig.h; y += st) {
         const d = Math.max(0, y - part.pivot[1]); const k = Math.min(1, d / wv.len);
         const dx = amp * k * Math.sin(d * 0.02 - ph) + amp * 0.4 * k * Math.sin(d * 0.045 - ph * 1.6 + 1);
-        ctx.drawImage(part.cv, 0, y, rig.w, 5, dx, y, rig.w, 5);
+        ctx.drawImage(part.cv, 0, y, rig.w, st + lap, dx, y, rig.w, st + lap);
       }
     }
   }
