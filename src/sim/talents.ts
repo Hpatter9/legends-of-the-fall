@@ -237,7 +237,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
   ),
   peasant: tree(
     'peasant',
-    [['Hardy Stock', 'jerkin', { hp: HP }], ['Sharpened Spear', 'spear', { atk: ATK }], ['Thick Boots', 'boots', { def: 1 }], ['Packed Lunch', 'vial', { regen: 0.004 }]],
+    [['Hardy Stock', 'jerkin', { hp: HP }], ['Sharpened Spear', 'spear', { atk: ATK }], ['Thick Boots', 'boots', { def: 1 }], ['Bread for the March', 'vial', { regen: 0.004 }]],
     [
       { name: 'Shields Up', icon: 'aegis', text: 'Phalanx lasts half as long again (4.5s).', tal: { dur: 0.5 } },
       { name: 'Pitchfork Wall', icon: 'spear', text: 'Phalanx covers allies 1 tile further.', tal: { reach: 1 } },
@@ -569,7 +569,7 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
       { name: 'Hard Charge', icon: 'maul', text: 'Charge hits {pow} harder.', tal: { pow: 0.35 } },
     ],
     [
-      { name: 'Victory Lap', icon: 'ruby', text: 'Each kill gives back 30% of the pool.', abilities: [ab('tl_lancer_lap', 'Victory Lap', 'kill', 'charge', { v: 60 })] },
+      { name: 'Onward', icon: 'ruby', text: 'Each kill gives back 30% of the pool.', abilities: [ab('tl_lancer_lap', 'Onward', 'kill', 'charge', { v: 60 })] },
       { name: 'Shock Impact', icon: 'idol', text: 'Foes struck by Charge are held for 0.8s.', tal: { skillStun: 800 } },
     ],
   ),
@@ -913,12 +913,12 @@ export const TREES: Readonly<Record<string, TalentTree>> = {
     'corsairSurgeon',
     [['Bone Saw', 'dagger', { atk: ATK }], ['Rum Flask', 'vial', { hp: HP }], ['Tarred Apron', 'jerkin', { def: 1 }], ['Quick Stitch', 'ring', { charge: 0.1 }]],
     [
-      { name: 'Double Tot', icon: 'vial', text: 'Boarding Swing mends and strikes {pow} harder.', tal: { pow: 0.5 } },
+      { name: 'Stronger Spirits', icon: 'vial', text: 'Boarding Swing mends and strikes {pow} harder.', tal: { pow: 0.5 } },
       { name: 'Brisk Physic', icon: 'elixir', text: 'After his skill 2 or his ultimate he is hasted for 2.5s.', tal: { castHaste: 2500 } },
     ],
     [
       { name: 'Combat Triage', icon: 'emerald', text: 'Every 7s the weakest ally is healed 18% of its health.', abilities: [ab('tl_corsairSurgeon_triage', 'Combat Triage', 'tick', 'healAlly', { n: 7, v: 0.18, show: true })] },
-      { name: 'Dutch Courage', icon: 'drum', text: 'Every 10s, allies within 3 tiles hit a quarter harder for 4s.', abilities: [ab('tl_corsairSurgeon_courage', 'Dutch Courage', 'tick', 'rally', { n: 10, w: 4, show: true })] },
+      { name: 'Steady Nerves', icon: 'drum', text: 'Every 10s, allies within 3 tiles hit a quarter harder for 4s.', abilities: [ab('tl_corsairSurgeon_courage', 'Steady Nerves', 'tick', 'rally', { n: 10, w: 4, show: true })] },
     ],
   ),
   harpooner: tree(
