@@ -110,7 +110,7 @@ if (HORN) {
   await page.evaluate(() => window.__game.home.openGallery()); // (HORN-QUIET: the Pact Gallery holds the horn's choice now)
   await page.waitForTimeout(500);
   await shot(page, 'camp-none');
-  await page.evaluate(() => document.querySelector('.ehSheet .primary').click());
+  await page.evaluate(() => document.querySelector('#hornAsk .omPrimary').click());
   await intoFight(page, PARTY);
   await page.evaluate(() => document.getElementById('fight').click());
   await page.evaluate(() => { window.__game.app.ticker.stop(); window.__step(1200); });
@@ -125,7 +125,7 @@ if (HORN) {
   await b.page.evaluate(() => window.__game.home.openGallery());
   await b.page.waitForTimeout(600);
   await shot(b.page, 'camp-bound');
-  await b.page.evaluate(() => document.querySelector('.ehSheet .ehBox > button.primary').click());
+  await b.page.evaluate(() => document.querySelector('#hornAsk .omPrimary').click());
   await intoFight(b.page, PARTY);
   await b.page.evaluate(() => document.getElementById('fight').click());
   await b.page.evaluate(() => { window.__game.app.ticker.stop(); window.__step(1500); });
