@@ -44,7 +44,7 @@
 .dayCard.themed .dayBoss { align-items: flex-start; }
 #twistBanner.theme { --tw: var(--gold); }
 .trait.featured { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
-.trait.featured .thead::after { content: 'x2'; padding: 0 3px; font: 700 9px/12px var(--body); color: var(--s1); background: var(--gold-hi, var(--gold)); border: 1px solid var(--s1); border-radius: 3px; }
+.trait.featured .thead::after { content: '+1'; padding: 0 3px; font: 700 9px/12px var(--body); color: var(--s1); background: var(--gold-hi, var(--gold)); border: 1px solid var(--s1); border-radius: 3px; }
 .card small span.featured { background: var(--gold); color: var(--s1); }
 
 /* LOOSE-ENDS: the Daily's start card is the standard ornate sheet (`ornateMenu`, `#dailyCard`): the boss's face beside the run's facts,

@@ -16,8 +16,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 };
 
-/** "Beast counts one more" (TRAIT-PERKS: the featured trait wakes its perks a hero sooner). */
-const boostText = (t: DailyTheme): string => `${TRAITS[t.trait].name} counts ${FEATURED_PLUS === 1 ? 'one' : FEATURED_PLUS} more`;
+/** "Beast perks need one fewer" (TRAIT-PERKS: the featured trait wakes its perks a hero sooner. SECOND-HOUR: it read "counts one more",
+ *  which left open whether to field two or three; the idea says how many now). */
+const boostText = (t: DailyTheme): string => `${TRAITS[t.trait].name} perks need ${FEATURED_PLUS === 1 ? 'one' : FEATURED_PLUS} fewer`;
 
 /** The start card's theme block: the theme's name and idea, the featured trait, the goal, and the day's heroes (the featured ones lit). */
 export function themeBlock(t: DailyTheme): HTMLElement {

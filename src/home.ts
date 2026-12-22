@@ -14,6 +14,7 @@ import { sweepUrl } from './sweepIconRules';
 import { pointsFree } from './sim/kingTree';
 import { drawKingBadge } from './kingBadge';
 import { offerPageTutorials } from './tutorialView';
+import { campCall } from './campCallRules';
 import { campWarning, firstWinLine } from './campAdviceRules';
 import { firstWinStep } from './sim/firstWin';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
@@ -1073,18 +1074,23 @@ export class Home {
       if (announceArmy(tier ? `${next.id}:${tier}` : next.id, storage())) fr.append(iconEl('div', 'hmBanner', armyBanner(next, progress, armyCleared(m, next.id), tier)));
     }
     // (CASTLE-GATES: the camp points to the next building that opens a feature, a tap gliding the Castle's map to it)
-    const gate = campGate(m);
-    if (gate) {
+    // (SECOND-HOUR: with none to raise, the chests waiting, or a building the crowns can pay for: one call at a time, `campCallRules.ts`)
+    const said = info ? (campGate(m) ? campCall(m) : null) : campCall(m);
+    if (said) {
       const call = el('button', 'hmGateCall');
       // (FIRST-HOUR-3: a win held the next army's card for this call: it glows the louder)
       call.classList.toggle('hmLoud', sanctumFirst(m) || gateHeld(m));
       call.type = 'button';
-      call.dataset.gate = gate.feature;
+      if (said.kind === 'gate') call.dataset.gate = said.feature;
+      else call.dataset.call = said.kind;
       // (FIX-UI: the Castle tab's own painted medallion, where a text glyph of a house stood in for an icon)
-      call.append(medal('tab-castle'), iconEl('span', '', gate.line));
+      const icon = said.kind === 'chests' ? Object.assign(el('img', 'pbIco'), { src: sweepUrl('chest-bronze'), alt: '' }) : medal('tab-castle');
+      call.append(icon, iconEl('span', '', said.line));
       call.addEventListener('click', () => {
+        // (the pile's own button on the camp does the opening: "Open all", or the one chest)
+        if (said.kind === 'chests') return ($('home').querySelector<HTMLElement>('.csAll') ?? $('home').querySelector<HTMLElement>('.csChest'))?.click();
         this.show('castle');
-        this.castle.focusGate(gateOf(gate.feature).site);
+        this.castle.focusGate(said.kind === 'gate' ? gateOf(said.feature).site : said.site);
       });
       fr.append(call);
     }
