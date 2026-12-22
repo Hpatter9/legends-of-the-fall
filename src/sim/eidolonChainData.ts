@@ -506,7 +506,7 @@ export const LAST_SPARK: PieceDef = {
 export const QUARRY_BELL: PieceDef = {
   id: 'quarryBell',
   name: "The Goat's Bell",
-  lines: ["A cracked bell on a worn leather strap. It lay among the pit-lords' trophies, and Duchess walked straight to it.", 'Nobody knows how old it is. It fits her.'],
+  lines: ["A cracked bell on a worn leather strap, off the neck of some goat long dead. It lay among the pit-lords' trophies.", 'Duchess stood over it until it was picked up, and she walked beside it all the way home.'],
   art: 'silverBell',
 };
 export const PLUMB_LINE: PieceDef = {
@@ -810,7 +810,7 @@ export const CHAINS: readonly ChainDef[] = [
         title: "The Pit, End to End",
         text: "Clear the Infernal Host whole on Hard with the whole party never falling",
         goal: { kind: 'clearArmy', n: 1, army: 'infernal', tier: 1, noHeart: true },
-        begin: 'Duchess has gone down to the gate of the pit, and she stands there with her head low. There is something of hers at the far end of it. Clear the whole of the Infernal Host, on Hard, and let there always be somebody standing.',
+        begin: 'Duchess has gone down to the gate of the pit, and she stands there with her head low. There is something at the far end of it that she wants brought out. Clear the whole of the Infernal Host, on Hard, and let there always be somebody standing.',
         piece: QUARRY_BELL,
         reward: { chest: 'bronze' },
       },
