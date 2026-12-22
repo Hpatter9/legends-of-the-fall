@@ -73,7 +73,7 @@ const win = async (page) => {
     for (const u of window.__game.b.units) if (u.side === 'foe') u.hp = Math.min(u.hp, 1);
     return window.__game.b.phase === 'won';
   }, {}, { timeout: 25000, polling: 400 }).catch(async () => {
-    throw new Error(`the fight did not end: ${JSON.stringify(await page.evaluate(() => { const g = window.__game; return { phase: g.b.phase, t: g.b.t, paused: g.paused, hold: g.sceneHold, veil: [...document.querySelectorAll('.omVeil')].map((v) => `${v.id} ${v.textContent.slice(0, 90)}`), foes: g.b.units.filter((u) => u.side === 'foe' && u.alive).length }; }))}`);
+    throw new Error(`the fight did not end: ${JSON.stringify(await page.evaluate(() => { const g = window.__game; return { phase: g.b.phase, t: g.b.t, paused: g.paused, hold: g.sceneHold, veil: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((v) => `${v.id} ${v.textContent.slice(0, 90)}`), foes: g.b.units.filter((u) => u.side === 'foe' && u.alive).length }; }))}`);
   });
 };
 

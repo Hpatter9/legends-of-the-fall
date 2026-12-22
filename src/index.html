@@ -205,12 +205,9 @@
   #result {
     position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px;
     background: rgb(var(--s0-rgb) / 0.55); animation: fade 0.4s ease-out;
-    /* (a long report scrolls, and its button rides along at the foot so it can always be pressed) */
     overflow-y: auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top) + 16px) 12px 0;
   }
   #result > * { flex: none; }
-  #result > .row { position: sticky; bottom: 0; margin-top: auto; padding: 10px 0 calc(env(safe-area-inset-bottom) + 14px); width: 100%; justify-content: center;
-    background: linear-gradient(rgb(var(--s0-rgb) / 0), rgb(var(--s0-rgb) / 0.92) 40%); }
   #result[hidden] { display: none; }
   /* (an army wave won: the next section falls into place and the party walks across it behind the recap, which shows only its banner until they have arrived) */
   #result > :is(#stars, #armyStars, #oreDrop, #xp, #fightStats) { transition: opacity 0.6s ease-out; }
@@ -268,7 +265,6 @@
   @keyframes pillarFrames { from { background-position: 0 0; } to { background-position: -600px 0; } }
   @keyframes pillarFade { 0%, 50% { opacity: 1; } to { opacity: 0; } }
   @keyframes starIn { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
-  #result .row { display: flex; gap: 10px; margin-top: 6px; }
   /* the fight's numbers: a row a hero, with a small bar for each number (the bars are scaled to the best hero) */
   #fightStats { display: flex; flex-direction: column; gap: 2px; width: min(330px, calc(92 * var(--vw))); padding: 6px 8px; background: var(--wood); border: 2px solid var(--edge); border-radius: 8px; font-size: 12px; color: var(--ink); }
   #fightStats[hidden] { display: none; }
@@ -852,7 +848,7 @@
   <div id="waveNotes" hidden></div>
   <div id="xp" hidden></div>
   <div id="fightStats" hidden></div>
-  <div class="row"><button id="qbLeave" hidden>Leave</button><button id="next" class="primary">Next stage</button></div>
+  <div class="row" hidden><button id="qbLeave" class="omBack" hidden>Leave</button><button id="next" class="primary omPrimary">Next stage</button></div>
 </div>
 <div id="ask" hidden><div class="asumCard askCard"><div class="cardHeader"><span class="cardEyebrow">ROYAL DISPATCH</span><h2 class="cardTitle">Dismiss from Ranks</h2></div><div class="cardDivider" aria-hidden="true"></div><div class="cardContent"><p id="askText"></p></div><div class="row dialogActions"><button id="askNo" type="button">Retain Hero</button><button id="askYes" type="button" class="primary btnDanger">Recycle for Gold</button></div></div></div>
 <div id="autoSum" hidden><div class="asumCard autoSumCard"><div class="cardHeader"><span class="cardEyebrow">CAMPAIGN DISPATCH</span><h2></h2><p class="asumWhy"></p></div><div class="cardDivider" aria-hidden="true"></div><div class="asumRows"></div><button id="asumOk" type="button" class="primary">Return to Armies</button></div></div>

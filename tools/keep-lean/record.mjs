@@ -46,7 +46,7 @@ void armies;
 async function fight(roster, army, seed, cast = []) {
   return page.evaluate(async ([roster, army, seed, cast, xp, secs]) => {
     const g = window.__game;
-    const shut = () => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')));
+    const shut = () => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')));
     shut();
     for (const k of roster) { if (!g.meta.unlocked.includes(k)) g.meta.unlocked.push(k); g.meta.xp[k] = xp; }
     const r = JSON.parse(JSON.stringify(g.run));

@@ -29,7 +29,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   const { context, page, errors } = await openGame(browser, port, { width: w, height: h, scale: 2, save: save() });
   await page.evaluate(() => window.__game.home.show('battle'));
   await page.waitForTimeout(2500);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.waitForTimeout(500);
   const council = await page.evaluate(() => { const e = document.getElementById('hmCouncil'); return !!e && !!e.offsetParent; });
   console.log(`${w}: the Council on the camp: ${council}`);

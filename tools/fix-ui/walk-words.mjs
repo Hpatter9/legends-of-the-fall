@@ -340,7 +340,7 @@ const kingCards = async (page, tag, school) => {
         await snap(page, `king-${tag}-${id}-picked`);
         say(`king-${tag}-${id}-picked`, await cutOf(page, '#kgNodeCard'));
       }
-      await ev(page, () => { const v = [...document.querySelectorAll('.omVeil')].pop(); (v?.querySelector('.omBack') ?? document.querySelector('#kgNodeCard .omBack, #kgNodeCard .kgClose'))?.click(); });
+      await ev(page, () => { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); (v?.querySelector('.omBack') ?? document.querySelector('#kgNodeCard .omBack, #kgNodeCard .kgClose'))?.click(); });
       await wait(page, 350);
     });
   }

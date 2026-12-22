@@ -80,8 +80,8 @@ for (const [w, h] of sizes) {
   if (rank !== 1) problems.push(`${w}: Gravesong was not given on opening (rank ${rank}; is the Reliquary built?)`);
   // (the reveal's cards closed, then the Reliquary's third page)
   for (let i = 0; i < 6 && (await page.locator('.omVeil').count()); i++) {
-    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
-    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+    await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+    await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
     await page.waitForTimeout(400);
   }
   await page.evaluate(() => window.__game.home.openReliquary());

@@ -38,7 +38,7 @@ const state = () => page.evaluate(() => ({
   sheet: !document.getElementById('hmSheet').hidden,
   settings: !document.getElementById('settings').hidden,
   picker: !!document.querySelector('.spOverlay:not([hidden])'),
-  menus: [...document.querySelectorAll('.omVeil')].map((e) => e.id),
+  menus: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((e) => e.id),
   phase: window.__game.b.phase,
   cut: !!document.querySelector('#cutscene:not([hidden])'),
   url: location.href,

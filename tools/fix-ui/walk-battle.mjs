@@ -412,6 +412,36 @@ for (const [way, go] of [['Back', (page) => page.goBack().catch(() => {})], ['Es
     console.log(`   RECAP ${!s.recap && !s.result && s.home ? 'ok' : 'FAIL'} by ${way}: ${JSON.stringify(s)}`);
     await shot(page, `recap-left-${way}`);
   });
+// ---- the ways on from a fight's full card (`#resultCard`): its own button, Back, Escape; a quest battle's card, lost (Leave, Try again) and won
+for (const [way, go] of [['Button', (page) => page.locator('#next').click()], ['Back', (page) => page.goBack().catch(() => {})], ['Escape', (page) => page.keyboard.press('Escape')]])
+  scene(`result-${way}`, 'late', async (page) => {
+    await deployOf(page, { army: 'infernal', stage: 4, party: LONG, tier: 0, grade: 3, gold: 99 });
+    await startFight(page); await shut(page); await sleep(page, 800);
+    await killHeroes(page);
+    await page.waitForSelector('#resultCard #next', { timeout: 40000 });
+    await sleep(page, 1300);
+    // (a tap beside the card does nothing)
+    await page.mouse.click(4, 200); await sleep(page, 500);
+    const up = await vis(page, '#resultCard');
+    await go(page); await sleep(page, 2000);
+    const s = await page.evaluate(() => ({ frame: !!document.getElementById('resultCard'), result: !document.getElementById('result').hidden, home: !!document.querySelector('#result > #banner') && !!document.querySelector('#result > .row > #next'), screens: window.__screens?.() }));
+    console.log(`   RESULT ${up && !s.frame && !s.result && s.home && s.screens.join() === 'recap' ? 'ok' : 'FAIL'} by ${way}: ${JSON.stringify({ up, ...s })}`);
+  });
+scene('result-quest', 'late', async (page) => {
+  for (const [end, stage] of [['lost', 1], ['won', 9]]) await step(`quest-${end}`, async () => {
+    const waves = await page.evaluate(([party, stage]) => { const g = window.__game; const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'quest', quest: 'kbRoseCentre', cast: party }, stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 3, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); return g.run.stage; }, [LONG, stage]).catch((e) => String(e).slice(0, 200));
+    console.log('   quest stage', waves);
+    await sleep(page, 2500); await skipFilm(page); await shut(page);
+    await startFight(page); await shut(page); await sleep(page, 900);
+    if (end === 'lost') await killHeroes(page); else { await page.evaluate(() => { window.__game.run.stage = Math.max(window.__game.run.stage, 1); }); await killFoes(page); }
+    for (let i = 0; i < 40 && !(await vis(page, '#resultCard')); i++) { await sleep(page, 700); if (end === 'won') await killFoes(page); }
+    await sleep(page, 1500);
+    await shot(page, `result-quest-${end}`);
+    await page.locator('#jrBody .jrHeading').first().click({ timeout: 2000 }).catch(() => {}); await sleep(page, 900);
+    await shot(page, `result-quest-${end}-b`);
+    console.log('   QUEST', end, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#resultCard .omFoot button')].filter((b) => b.checkVisibility()).map((b) => { const r = b.getBoundingClientRect(); return [b.id, b.textContent, Math.round(r.width), Math.round(r.height)]; }))));
+  });
+});
 // ---- a boss wave's entrance and the stage before it (a mid stage), the loss of a late save's run with big numbers
 scene('boss', 'late', async (page) => {
   await deployOf(page, { army: 'golems', stage: 8, party: LONG, tier: 4, grade: 3, gold: 99 });

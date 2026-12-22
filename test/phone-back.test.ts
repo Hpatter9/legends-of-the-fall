@@ -102,6 +102,9 @@ test('every ornate menu is one Back closes, whatever builds it', () => {
   // (the standard menu is one entry: its veil, its footer's way out, and its own close when it has none)
   const om = BACK_LAYERS.find((l) => l.sel === '.omVeil');
   assert.ok(om && om.kind === 'overlay' && om.act?.includes('.omFoot .omBack'));
+  // (FIX-UI: a fight's full card names its own ways on, and must be read before the rule for every menu)
+  const full = BACK_LAYERS.findIndex((l) => l.sel === '#resultCard');
+  assert.ok(full >= 0 && full < BACK_LAYERS.indexOf(om) && BACK_LAYERS[full].act?.includes('#next'));
   const src = readFileSync('src/ornateMenu.ts', 'utf8');
   assert.match(src, /root\.addEventListener\('omclose', close\)/, 'the veil closes on its omclose event, which Back sends when it has no way out');
 });

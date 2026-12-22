@@ -46,7 +46,7 @@ async function open(width, height, save, days = 0) {
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
   await page.waitForTimeout(2500);
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.waitForTimeout(300);
   return { context, page, errors };
 }

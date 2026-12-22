@@ -477,6 +477,8 @@ class Game {
    *  ends, and its closer in the screen stack while it is up. */
   private resultDone = false;
   private resultCloser: (() => void) | null = null;
+  /** FIX-UI: a fight's full card in its standard menu (`frameResult`), while it is up. */
+  private resultMenu: OrnateMenu | null = null;
   /** What an army's last settled fight paid (null for any other run). */
   private pay: ArmyPay | null = null;
   /** What a daily's last settled fight paid (null for any other run). */
@@ -1912,7 +1914,7 @@ class Game {
       it.wait += Math.min(dt, 250);
       // (hidden on its tile until it walks out: it has not come yet)
       if (s && it.mode === 'full') s.stage = { x: s.x, y: s.y, z: depth(it.boss.u, it.boss.v) + 5, alpha: 0, row: 'idle', p: 0, face: -1 };
-      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil, #cutscene:not([hidden]), #events:not([hidden])');
+      const held = this.sceneHold > 0 || this.eid.sheetOpen || !!document.querySelector('.omVeil:not(#resultCard), #cutscene:not([hidden]), #events:not([hidden])');
       // (MARCH-STAYS, MARCH-STUTTER: only once the march has handed over and the screen is at rest, (texReady) every kept sheet, the
       // boss's among them, is on the graphics card, handed over on those still frames, and the card's painting is decoded; a long wait
       // begins it anyway)
@@ -2216,7 +2218,7 @@ class Game {
   private cardUp(): boolean {
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
     return !!document.querySelector(
-      `.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
+      `.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #kingMoment, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty), #hmSheet:not([hidden]), #gacha:not([hidden])`,
     );
   }
 
@@ -4268,7 +4270,7 @@ class Game {
     const b = this.b;
     // (anything else up: a card or sheet (not the coach's own), an event, a film, a reveal, a chest, the party picker, Settings)
     const coachSel = COACH_IDS.map((id) => `:not(#${id})`).join('');
-    const over = !!document.querySelector(`.omVeil${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
+    const over = !!document.querySelector(`.omVeil:not(#resultCard)${coachSel}, .rvCard, .unlock, .earnedArrival, .chestShow, .dsVeil, #events:not([hidden]), #cutscene:not([hidden]), #party:not([hidden]), #settings:not([hidden]), #autoSum:not([hidden]), #tip:not([hidden]), #revealHost:not(:empty)`);
     if (this.homeUp) {
       const h = this.home.coachInfo();
       const gacha = !$('gacha').hidden;
@@ -4912,8 +4914,50 @@ class Game {
     this.resultCloser = null;
     this.resultDone = true;
     $('result').hidden = true;
+    this.frameResult();
     this.stopResults();
     for (const id of ['banner', 'summary', 'joke', 'stars', 'armyStars', 'oreDrop', 'dayResult', 'waveNotes', 'xp', 'fightStats']) $(id).replaceChildren();
+  }
+
+  /** FIX-UI: the full card at a fight's end stands in a standard ornate menu: its heading in the header, the report in the body, its ways on at
+   *  the foot. The report's element is the short card's too (over the march, which has no frame and no button), so it is lent to the menu while
+   *  the full card is up and goes back to its own place after. */
+  private frameResult(): void {
+    const result = $('result');
+    const full = !result.hidden && !result.classList.contains('passing');
+    if (full && !this.resultMenu) {
+      const menu = ornateMenu({
+        id: 'resultCard',
+        title: '',
+        label: 'The fight’s result',
+        // (closed from outside its own buttons, by Escape: the same as its way on)
+        onClose: () => {
+          if (this.resultMenu !== menu) return;
+          this.unframeResult();
+          $('next').click();
+        },
+      });
+      this.resultMenu = menu;
+      // (where the report stands in the page, so the top bar and whatever opens after lie over it as they did)
+      $('ask').before(menu.root);
+      menu.card.querySelector('.omTitle')!.replaceWith($('banner'));
+      menu.body.append(result);
+      menu.foot.append($('qbLeave'), $('next'));
+    } else if (!full && this.resultMenu) {
+      const menu = this.resultMenu;
+      this.unframeResult();
+      menu.close();
+    }
+    this.resultMenu?.root.classList.toggle('jr', !!this.jr);
+  }
+
+  /** The report, its heading and its buttons back in their own places. */
+  private unframeResult(): void {
+    this.resultMenu = null;
+    const result = $('result');
+    $('ask').before(result);
+    result.prepend($('banner'));
+    result.querySelector(':scope > .row')!.append($('qbLeave'), $('next'));
   }
 
   private stopResults(): void {
@@ -5873,7 +5917,8 @@ class Game {
         ['top', 'bossBar', 'result', 'panel']
           .map((id) => document.getElementById(id))
           .filter((e): e is HTMLElement => !!e && !e.hidden && e.getClientRects().length > 0)
-          .map((e) => e.getBoundingClientRect())
+          // (the full card covers the page, veil and all)
+          .map((e) => (e.closest('#resultCard') ?? e).getBoundingClientRect())
           .filter((r) => r.width > 0 && r.height > 0)
           .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })),
       // (DEPLOY-INSPECT: a tap on a stone circling a hero chooses that hero, its stats listing the runes; the sockets card from there)
@@ -6502,6 +6547,7 @@ class Game {
       // (LONG-ROAD 5: past a waystone, the run walks straight on)
       $('next').textContent = qrun && run.over ? (run.cleared ? 'Onward' : 'Try again') : run.over ? 'Run recap' : b.phase === 'won' && this.roadPay ? `Walk on (stage ${roadStageOf(run)})` : b.phase === 'won' ? (fixed ? `Next wave (${run.stage})` : `Next stage (${run.stage})`) : 'Home';
     }
+    this.frameResult();
     this.refreshAuto();
     if (b.phase === 'deploy' && !this.auto) tips.atDeploy(n, run.stage, () => this.deployBox(), run.roster.length, block === null);
     this.buildBench();

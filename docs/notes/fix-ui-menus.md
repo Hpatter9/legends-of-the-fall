@@ -14,8 +14,14 @@ own, keeping its words, what its buttons do and the hooks other code reads.
 | The unit's info card | `UnitInfoCard` in `src/unitInfo.ts` | `#unitInfo`, the same card as the skill sheet with the unit's portrait for the icon | the press-and-hold (the lifted finger never closes it); a tap outside, Close or Back closes it; Close now stands at the foot, in reach however long the card |
 | The trophy wall | `src/trophyWall.ts` | (it was a standard menu already) | its old overlay, an empty holder still on two pages, and the old card's styles are gone |
 | The run's recap | `showRecap` in `src/recapView.ts` | `#recap`, a menu as tall as the page: the VICTORY or DEFEAT banner in its header, which scrolls with the rest, and Continue at the foot | the same words, boxes and order; its pointers' buttons; Back hurries the count first, then goes on, and Escape does the same; its place among the open screens. On the page only while it is open (it was an empty hidden element before) |
+| A fight's full card | `frameResult` in `src/main.ts` | `#resultCard`, a card: the crest and the heading in the header, the report in the body, its ways on at the foot | the same words, rows and order; the king kneeling in sight under a lost fight's card; the top bar over a lost board; Back and Escape press its way on, a tap beside it does nothing. The short card between waves is as it was |
 
 Things worth knowing:
+
+- **The full card borrows the short card's report.** Both are the one element `#result`: `frameResult` lends it to the menu while the full card
+  is up, with its heading and buttons, and `unframeResult` puts them back, so the short card over the march has no frame and no button.
+- **A quest battle's lost card at 360** had Leave lying over the last hero's row and a strip of the page showing under Try again. Both
+  buttons stand side by side at the foot now, clear of the rows.
 
 - **The header gives room where the old card had none to spare.** The codex's sheet, the Satchel and the skill sheet hide the crest; the
   Formation card hides it only on a short screen (`max-height: 800px`). That is what keeps a card that fitted from starting to scroll.

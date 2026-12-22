@@ -94,7 +94,7 @@ async function checkpoint(name) {
 await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 180000 });
 await page.waitForTimeout(6000);
-await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
 await checkpoint('home');
 
 // (an army run: the first deploy)

@@ -96,7 +96,7 @@ function next(): void {
   // (FIX-UI: over a wave's result card the plate lay on the pay line and the stars: where there is room above the card's banner it
   // stands there, clear of both; a tall card that leaves no room keeps the plate where it was)
   const clear = (): void => {
-    const banner = document.querySelector<HTMLElement>('#result:not([hidden]) #banner');
+    const banner = document.querySelector<HTMLElement>('#resultCard .om, #result:not([hidden]) #banner');
     if (!banner || !box.isConnected) return;
     const room = banner.getBoundingClientRect().top;
     const h = box.offsetHeight;

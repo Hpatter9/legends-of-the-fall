@@ -38,7 +38,7 @@ let errors = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 const wait = (page, ms) => page.waitForTimeout(ms);
 const shot = (page, name, w, clip) => page.screenshot({ path: `${OUT}/${TAG}-${name}-${w}.jpg`, type: 'jpeg', quality: 85, ...(clip ? { clip } : {}) });
-const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
+const closeMenus = (page) => page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')) || v.remove()));
 
 async function open(w, h) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });

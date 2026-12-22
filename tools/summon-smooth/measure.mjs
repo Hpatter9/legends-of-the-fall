@@ -76,7 +76,7 @@ async function take(run) {
   }
   await page.waitForTimeout(1500);
   // (any card a later save brings up, such as a notice of what was settled, put away)
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
   const worn = await page.evaluate(() => !!document.querySelector('.tarotCard.back.starfall') || undefined);
   if (PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); }
 
@@ -90,7 +90,7 @@ async function take(run) {
   async function draw(name, start, revealAll) {
     if (PROFILE) await cdp.send('Profiler.start');
     // (a card a draw brings up after it, such as a tutorial's, put away before the next)
-    await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+    await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
     const t0 = await now();
     await start();
     let pressed = 0, turned = 0;
