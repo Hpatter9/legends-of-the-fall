@@ -142,7 +142,7 @@ export function inPage() {
 export async function phone(browser, base, { w = 393, h = 852, save = null, storage = {} } = {}) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   const page = await context.newPage();
-  await page.addInitScript(`if (!sessionStorage.getItem('ff-set')) { sessionStorage.setItem('ff-set', '1'); localStorage.clear(); const s = ${JSON.stringify(save)}; if (s) localStorage.setItem('legends.meta', JSON.stringify(s)); for (const [k, v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k, v); }\n(${inPage.toString()})();`);
+  await page.addInitScript(`if (!sessionStorage.getItem('ff-set')) { sessionStorage.setItem('ff-set', '1'); localStorage.clear(); const s = ${JSON.stringify(save)}; if (s) localStorage.setItem('legends.meta', JSON.stringify(s)); for (const [k, v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k, v); }\n(${inPage.toString()})();\n// (every click the browser made of a finger, heard before the game's own guards: what the game drops is the difference)\nwindow.__raw = []; window.addEventListener('click', (e) => { if (e.isTrusted) window.__raw.push({ x: Math.round(e.clientX), y: Math.round(e.clientY), t: Math.round(e.timeStamp) }); }, true);`);
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(`pageerror: ${e.message}`));
   const cdp = await context.newCDPSession(page);
@@ -182,5 +182,5 @@ export async function phone(browser, base, { w = 393, h = 852, save = null, stor
     l.errors = [...(l.errors ?? []), ...pageErrors.splice(0)];
     return l;
   };
-  return { context, page, fingers, look, wait, w, h, targets: () => page.evaluate(() => window.__ff.targets()).catch(() => []), board: () => page.evaluate(() => window.__ff.board()).catch(() => []) };
+  return { context, page, cdp, fingers, look, wait, w, h, targets: () => page.evaluate(() => window.__ff.targets()).catch(() => []), board: () => page.evaluate(() => window.__ff.board()).catch(() => []) };
 }

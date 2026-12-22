@@ -156,12 +156,6 @@
   body[data-phase='deploy'] #bench:not(:has(.card:not(.placed)))::before { content: 'Every hero is on the field'; grid-column: 1 / -1; padding: 10px 0; text-align: center; font-size: 12px; color: var(--dim); }
   body[data-phase='deploy'][data-roster='none'] #bench:not(#x)::before { content: 'No heroes yet: tap Hire for your first two'; }
   .card.chosen { border-color: var(--gold); box-shadow: 0 0 10px var(--gold); }
-  .card .recycle {
-    display: none; position: absolute; left: 2px; right: 2px; bottom: 2px; z-index: 2; padding: 3px 0; font: 700 10px/1 var(--body, sans-serif);
-    color: var(--s1); background: var(--e6); border: 1px solid var(--e1); border-radius: 5px; touch-action: manipulation;
-  }
-  .card .recycle.sure { background: var(--e5); color: var(--white); }
-  body[data-phase='deploy'] .card.chosen .recycle { display: block; }
   .card.fallen { opacity: 0.4; filter: grayscale(1); }
   /* (during the fight the bar shows only the heroes on the field) */
   body:not([data-phase='deploy']) .card:not(.placed) { display: none; }

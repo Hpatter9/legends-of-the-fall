@@ -158,14 +158,20 @@ const CASES = {
     if (d.t <= c.t || d.paused || d.speed !== a.speed || d.aim !== 1) return `the fight did not take up at its pace: ${JSON.stringify(d)}`;
   },
   async 'recycle-bounce'(p) {
-    // (a bench card's own Recycle button lies under the hero's panel its tap opens: a player recycles by a drag to the medallion, which asks)
+    // (the hero's panel, opened by a tap on its bench card, has Recycle at its foot; it asks as a drag to the medallion does)
     await run(p, false, false, false);
     await p.page.evaluate(() => { const g = window.__game; g.run.roster[0].grade = 2; g.refresh(); });
     await p.wait(500);
     for (let i = 0; i < 3 && (await at(p, '#tip')); i++) { await p.fingers.back(); await p.wait(500); }
     const id = await p.page.evaluate(() => window.__game.run.roster[0].id);
     const gold = await p.page.evaluate(() => window.__game.run.gold);
-    await p.page.evaluate((id) => window.__game.recycleDropped(String(id)), id);
+    await p.fingers.tap(await need(p, `#bench [data-id="${id}"]`));
+    await need(p, '#deployLive .fhlRecycle');
+    await p.wait(500);
+    const top = await p.page.evaluate(() => { const b = document.querySelector('#deployLive .fhlRecycle'); b.scrollIntoView({ block: 'end' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, h: r.height, own: b.contains(document.elementFromPoint(x, y)) }; });
+    await p.page.screenshot({ path: `out/fix-fingers/recycle-panel-${W}.png` });
+    if (!top.own || top.h < 44) return `the panel's Recycle cannot be pressed: ${JSON.stringify(top)}`;
+    await p.fingers.tap(top);
     await need(p, '#askYes');
     await p.wait(600);
     await p.fingers.double(await at(p, '#askYes'), 20);

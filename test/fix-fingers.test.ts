@@ -36,7 +36,7 @@ test('a "Sure? Tap again" is not answered by the bounce of the finger that asked
   delete g.event;
   assert.ok(Math.abs(tapAt() - performance.now()) < 50);
   // (every button that asks twice goes through the rule: Start over, a game that could not start, leaving a run, Recycle, Respec, Recall, Retire)
-  for (const f of ['settings', 'startFailed', 'twoTap', 'main', 'talentView', 'home', 'menuHeroes']) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), /answersSure\([^\n]+, tapAt\(\)\)/, f);
+  for (const f of ['settings', 'startFailed', 'twoTap', 'talentView', 'home', 'menuHeroes']) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), /answersSure\([^\n]+, tapAt\(\)\)/, f);
   // (and a new one that asks in its own way is caught: whoever writes "Sure?" or "Tap again" on a button uses the rule)
   for (const f of readdirSync('src').filter((x) => x.endsWith('.ts') && x !== 'startFailedRules.ts' && x !== 'sureRules.ts')) {
     const src = readFileSync(`src/${f}`, 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
@@ -77,4 +77,12 @@ test('a popup that came up beneath a menu does not swallow the taps on that menu
   assert.ok(g.includes("t.closest('.omVeil')") && g.includes('now - o.at < GUARD_MS && under(o)'));
   // (only the young one lying under the tapped menu is left out: a menu's own youth, and a popup over it, still count)
   assert.match(g, /layer === o\.e \|\| layer\.contains\(o\.e\) \|\| o\.e\.contains\(layer\)\) return false;/);
+});
+
+test('a bench hero is recycled from its panel, with the question, and no button for it lies under the panel', () => {
+  assert.ok(!main.includes("className = 'recycle'"), 'the covered button is gone');
+  assert.match(main, /onRecycle: \(\) => this\.chosen !== null && this\.recycleDropped\(this\.chosen\)/);
+  assert.match(main, /!placed && this\.run\.roster\.length > 1 && !isCastHero\(this\.run, h\) && !h\.guest \? \{ recycle: recycleValue\(this\.run\) \}/);
+  const live = readFileSync('src/heroLive.ts', 'utf8');
+  assert.ok(live.includes("t.closest('.fhlRecycle')") && live.includes('sell.hidden = d?.recycle === undefined;'));
 });

@@ -26,12 +26,23 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
 7. **A bouncing finger pressed any button twice**: a second hero hired, a second rank bought for a spell, the next set claimed. A finger that
    skips on the glass lands again within 70 ms on the same spot, faster than a person can tap twice. Such a tap and its bounces now make
    one click between them, on every button of the page (`isBounce` in `src/tapGuardRules.ts`, `src/tapGuard.ts`). Two quick taps still
-   count as two.
+   count as two, and so do two thumbs on two buttons side by side.
 8. **A tip that came up beneath a card swallowed the tap on that card.** The Daily's Fight! did nothing at the first tap when the camp's tip
    had just come up under it: the popup guard, which holds taps for half a second after a popup appears, counted a popup the player
    could not see. One lying under the menu that was tapped no longer counts (`src/popupGuard.ts`).
 9. **A chest's button opens the chest it shows**, wherever that chest lies in the pile by then. (Not seen to go wrong: the chest's own show
    covered the button in time. Made safe by rule.)
+10. **Quick taps on one button after another could be lost.** On a busy page the next finger is down before the browser reports the first
+    one's click; the ghost-click guard (MENU-GLITCH) held that click against the newer finger, took it for a stray and swallowed it. Each
+    click is now matched to its own finger by its time, then its place (`liftOf` in `src/tapGuard.ts`).
+11. **A bench hero's Recycle button could not be reached**: a tap on the card opens the hero's panel, which covers the bench and the button
+    with it. It is gone from the card; the panel has "Recycle for N gold" at its foot, asking as the drag to the medallion does.
+
+**No meant tap is dropped.** `taps.mjs` proves it on the built game, against the clicks the browser itself made: quick taps on one button
+and on two in turn, either side of the line between two buttons, a long press, a slip, a drag back to its start and the tap after it, two
+thumbs and the tap after them, a mouse, Enter, a screen reader's click with no touch before it, a pager, a merge after a merge, a tap as a
+card closes. 173 meant taps on the test buttons, none dropped; 30 of 30 bounces made one click. (Two fingers down at the same moment make
+no click in Chrome at all: the browser's own rule.)
 
 The director's two calls, on things seen in the hunt:
 
@@ -49,6 +60,7 @@ In `tools/fix-fingers/`, against the built game (`ROOT=<folder>` for another bui
 - `twice.mjs`: every button that pays, buys, sends, builds, merges or begins, pressed twice within 50 ms and beside another, against a page
   where it is pressed once (`--only a,b --kinds d30,roll`, `--list`).
 - `closed.mjs`: every closed screen's sound, loops and leftovers (`--rule 1`).
+- `taps.mjs`: no meant tap dropped, every bounce one click.
 - `faults.mjs`: the few steps of each fault fixed.
 - `lib.mjs`: the three saves and the real touches.
 
