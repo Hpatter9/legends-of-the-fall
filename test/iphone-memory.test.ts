@@ -84,7 +84,7 @@ test('the service worker: a tab keeps the shell up front and the rest as used, u
   // (the shell: the page, the code, the manifest, the icons and the fonts)
   assert.match(build, /const SHELL = eval\(`\['\.', 'index\.html', 'game\.js', 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);
   // (installed (the mark kept from an earlier version): the whole game at the install; else the shell)
-  assert.match(sw, /await fill\(\(await caches\.has\(MARK\)\) \? FILES : SHELL, true\);/);
+  assert.match(sw, /await fillWhole\(\(await caches\.has\(MARK\)\) \? FILES : SHELL, true\);/);
   // (the mark outlives a version: it is never among the caches cleared)
   assert.match(sw, /k\.startsWith\('legends-'\) && k !== STORE && k !== META && k !== EXTRA && k !== MARK/);
   // (the page's word that it is installed: the mark made and every missing file kept)

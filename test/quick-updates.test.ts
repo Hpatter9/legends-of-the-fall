@@ -58,6 +58,8 @@ class Phone {
   fetched: string[] = [];
   pages: object[] = [];
   active: Worker | null = null;
+  /** What happens on the phone between a new worker's install and its taking over. */
+  beforeActivate: () => Promise<void> = async () => undefined;
 
   fetch = async (req: unknown): Promise<Response> => {
     const path = decodeURIComponent(bare(urlOf(req)).slice(SCOPE.length)) || '.';
@@ -114,6 +116,7 @@ class Phone {
     } catch {
       return false;
     }
+    await this.beforeActivate();
     await this.send(w, 'activate');
     this.active = w;
     return true;
@@ -365,6 +368,41 @@ describe('QUICK-UPDATES: the upgrade from the worker players have today', () => 
     await p.update('v2', v2);
     assert.ok(p.fetched.includes('art/pic9.webp'));
     assert.equal((await p.get('art/pic9.webp')).text, 'picture 9');
+  });
+});
+
+describe('QUICK-UPDATES: the worker in charge clears caches it does not know (0.795 to 0.797)', () => {
+  // (that worker, a few seconds after a page opens, deletes every cache but its own and the mark: the shared store and the records too,
+  //  should they be there from an install begun before)
+  const wipe = async (p: Phone) => { for (const k of await p.caches.keys()) if (k !== 'legends-0.797.0 · old' && k !== 'legends-installed') await p.caches.delete(k); };
+  const phone = async (files: Files): Promise<Phone> => {
+    const p = new Phone();
+    const c = await p.caches.open('legends-0.797.0 · old');
+    for (const f of Object.keys(files)) await c.put(new URL(f, SCOPE).href, new Response(bytes(files[f]) as BodyInit));
+    await p.caches.open('legends-installed');
+    p.pages = [{}];
+    return p;
+  };
+  const changed: Files = {};
+  for (let i = 0; i < 20; i++) changed[`art/pic${i}.webp`] = `picture ${i}, painted again`;
+  for (const at of [1, 9, 20]) it(`the store wiped as file ${at} is fetched: the new version still takes over only when whole`, async () => {
+    const v2 = version(2, changed);
+    const p = await phone(version(1));
+    const real = p.fetch;
+    let n = 0;
+    p.fetch = async (req) => { const r = await real(req); if (++n === at) await wipe(p); return r; };
+    assert.equal(await p.update('v2', v2), true);
+    assert.deepEqual(await p.missingOffline(v2), [], 'every file is there with no connection the moment it takes over');
+    await p.open();
+    assert.deepEqual(await p.missingOffline(v2), []);
+    assert.equal(p.stored(), unique(v2));
+  });
+  it('wiped after the install has ended, before the new worker is in charge: what was lost is fetched as it takes over', async () => {
+    const v2 = version(2, changed);
+    const p = await phone(version(1));
+    p.beforeActivate = () => wipe(p);
+    assert.equal(await p.update('v2', v2), true);
+    assert.deepEqual(await p.missingOffline(v2), []);
   });
 });
 

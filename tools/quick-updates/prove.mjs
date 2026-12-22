@@ -1,12 +1,13 @@
 // QUICK-UPDATES (docs/notes/quick-updates.md): the proofs, on the built game in a real browser opened as an installed app is. The server
 // counts every file it sends, so each proof says how many files and megabytes an install or an update fetched.
 //
-//   npm run web && node tools/quick-updates/prove.mjs [upgrade] [ten] [cut-install] [cut-update]      (all four when none is named)
+//   npm run web && node tools/quick-updates/prove.mjs [upgrade] [cut-upgrade] [ten] [cut-install] [cut-update]      (all when none is named)
 //       NEW=out/web        the game with the new worker
 //       MAIN=out/main-web  the game as players have it today (main built as it is: a worktree of main, `node build.mjs --out …`)
 //
 //   upgrade      today's worker and its cache, then the new worker: what it fetched, the game starting, the save whole, every file of
 //                the list given with the server stopped, the old cache gone
+//   cut-upgrade  that upgrade cut off half way and finished at the next start, under today's worker, which clears caches it does not know
 //   ten          an update that changes ten files: fetched by today's worker (MAIN), and by the new one (NEW)
 //   cut-install  a first install cut off part of the way, then finished at the next start: only the rest fetched
 //   cut-update   an update of 400 changed files cut off half way: the version before still whole and playing with the server stopped;
@@ -210,6 +211,38 @@ async function upgrade() {
   await ctx.close();
 }
 
+/** An upgrade from today's worker cut off, then finished at a start still under today's worker, which a few seconds after its page opens
+ *  deletes every cache it does not know, the new worker's store among them. The new version must still take over only when whole. */
+async function cutUpgrade() {
+  console.log('cut-upgrade: the upgrade from today\'s worker, 300 files changed, cut off half way, then finished under it');
+  const server = serve();
+  server.state.root = MAIN;
+  const { ctx, page } = await phone('cut-upgrade');
+  if (!(await start(page, true))) fail('the game of today did not start');
+  await until(page, server, listedFiles(MAIN).length);
+  const next = nextOf(NEW, 300);
+  server.state.root = NEW;
+  server.state.over = next.over;
+  reset(server);
+  server.state.left = 151;
+  console.log(`   cut off after 150 files: the new worker ${await update(page)}`);
+  const h = await holds(page);
+  console.log(`   the phone holds ${JSON.stringify(h)}`);
+  server.state.left = Infinity;
+  reset(server);
+  // (the next start: today's worker answers it, and clears what it does not know while the new worker installs)
+  if (!(await start(page))) fail('today\'s game did not start after the cut');
+  const how = await update(page);
+  console.log(`   the next start, the connection back: the new worker ${how}, ${server.state.sent.length} files sent, ${mb(server.state.bytes)}`);
+  if (how !== 'took over') fail(`the upgrade did not finish: ${how}`);
+  await stop(server);
+  const lost = await lostOffline(page, listedFiles(NEW));
+  if (lost.length) fail(`${lost.length} files missing the moment it took over: ${lost.slice(0, 5).join(', ')}`);
+  if (!(await start(page))) fail('the new version did not start with the server stopped');
+  else if (!lost.length) console.log(`   with the server stopped at once: every one of its ${listedFiles(NEW).length} files is given, and the game starts`);
+  await ctx.close();
+}
+
 async function ten() {
   console.log('ten: an update that changes ten files');
   for (const [label, root] of [['today\'s worker', MAIN], ['the new worker', NEW]]) {
@@ -326,6 +359,7 @@ async function cutUpdate() {
 }
 
 if (wanted('upgrade')) await upgrade();
+if (wanted('cut-upgrade')) await cutUpgrade();
 if (wanted('ten')) await ten();
 if (wanted('cut-install')) await cutInstall();
 if (wanted('cut-update')) await cutUpdate();

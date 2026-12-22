@@ -33,6 +33,8 @@ const AT_ONCE = 6;
 const TRIES = 4;
 /** An installed game's filling gives up for now after this many files have failed. */
 const GIVE_UP = 3;
+/** How often a filling is looked over again when files kept were lost meanwhile (`fillWhole`). */
+const ROUNDS = 4;
 const HASH_LEN = 16;
 
 const scope = self.registration.scope;
@@ -142,22 +144,32 @@ const fetchOne = async (store, href, hash) => {
   return false;
 };
 
+/** The files of a list the phone does not hold at this moment, looked at afresh: [address, hash], one for each content. */
+const missing = async (files) => {
+  const have = await held();
+  const index = await takenOver();
+  const there = new Set(await caches.keys());
+  const need = new Map();
+  for (const f of files) {
+    const href = hrefOf(f);
+    const hash = HASH_AT.get(href);
+    const old = index[href];
+    if (have.has(hash) || (old && old[1] === hash && there.has(old[0]))) continue;
+    if (!need.has(hash)) need.set(hash, href);
+  }
+  return [...need].map(([hash, href]) => [href, hash]);
+};
+
 /** Keep every one of `files` the phone does not hold yet: taken over from an older cache where it lies, else fetched, AT_ONCE at a time.
  *  What is fetched stays kept whatever happens next, so a fill cut off carries on from there. Returns how many could not be fetched;
  *  with `must` it stops at the first and throws (an install: all of it, or the version before stays). */
 const fill = async (files, must) => {
-  const have = await held();
   const index = await takenOver();
-  const seen = new Set();
-  let need = [];
-  for (const f of files) {
-    const href = hrefOf(f);
-    const hash = HASH_AT.get(href);
-    if (have.has(hash) || seen.has(hash) || index[href]?.[1] === hash) continue;
-    seen.add(hash);
-    need.push([href, hash]);
+  let need = await missing(files);
+  if (need.length) {
+    for (const [href] of need) delete index[href];
+    if (await adopt(need)) need = need.filter(([href, hash]) => index[href]?.[1] !== hash);
   }
-  if (need.length && (await adopt(need))) need = need.filter(([href, hash]) => index[href]?.[1] !== hash);
   if (!need.length) return 0;
   const store = await caches.open(STORE);
   let next = 0;
@@ -173,6 +185,23 @@ const fill = async (files, must) => {
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, need.length) }, worker));
   if (failed && must) throw new Error(`${VERSION}: ${failed} of ${need.length} files could not be fetched`);
   return failed;
+};
+
+/** Fill, then look again, until nothing is missing: true when the phone holds every one of `files`. The worker of 0.795 to 0.797 deletes
+ *  every cache it does not know a few seconds after a page opens, the store of an install under way among them, and what is put into a
+ *  deleted cache is lost without a word: so an install never trusts its own count, and ends on what is there. */
+const fillWhole = async (files, must) => {
+  for (let round = 0; round < ROUNDS; round++) {
+    await fill(files, must);
+    if (!(await missing(files)).length) {
+      // (the record of what was taken over goes with the caches: written again)
+      const index = await takenOver();
+      if (Object.keys(index).length) await writeMeta('adopted', index);
+      return true;
+    }
+  }
+  if (must) throw new Error(`${VERSION}: files kept were lost again`);
+  return false;
 };
 
 /** In a tab not installed, the store is held to RUNTIME_CAP files, the oldest kept given up first (looked at every 50 puts); the shell
@@ -241,13 +270,16 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     // (said first, so the worker in charge clears nothing this one has fetched)
     await writeMeta('next', listOf());
-    await fill((await caches.has(MARK)) ? FILES : SHELL, true);
+    await fillWhole((await caches.has(MARK)) ? FILES : SHELL, true);
+    await writeMeta('next', listOf());
   })());
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
+    // (lost between the install's end and now: fetched before the first page is answered. Nothing lost, as ever: a look, no more)
+    await fillWhole((await caches.has(MARK)) ? FILES : SHELL, false).catch(() => false);
     const was = await readMeta('current');
     if (was && was.version !== VERSION) await writeMeta('previous', was);
     await writeMeta('current', listOf());
