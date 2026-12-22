@@ -5,7 +5,8 @@
 // that have seen the old intro. Writes docs/samples/intro-shadow/first-start-<width>.jpg and hand-over-<width>.jpg; fails on a page
 // error or a check.                                                       npm run web && node tools/intro-shadow/check.mjs [sizes|rules]
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { serve } from '../audit/lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -32,6 +33,13 @@ async function open({ w = 393, h = 852, meta = null, settings = {}, mute = false
     localStorage.setItem('legends.settings', JSON.stringify({ volCurve: true, ...settings }));
     if (mute) localStorage.setItem(mute, 'off');
   }, [meta, settings, mute]);
+  // (when the film's page and the king's pick came up, by the page's own clock)
+  await page.addInitScript(() => {
+    window.__at = {};
+    document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => {
+      for (const id of ['filmHost', 'kingPick']) if (!window.__at[id] && document.getElementById(id)) window.__at[id] = performance.now();
+    }).observe(document.body, { childList: true }));
+  });
   if (init) await page.addInitScript(init);
   const cdp = await ctx.newCDPSession(page);
   if (notch) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: notch, topMax: notch, bottom: 34, bottomMax: 34, left: 0, right: 0 } });
@@ -39,6 +47,8 @@ async function open({ w = 393, h = 852, meta = null, settings = {}, mute = false
   return { ctx, page, cdp };
 }
 const begin = async (page) => { await page.waitForSelector('#titleBeat .omPrimary'); await page.tap('#titleBeat .omPrimary'); };
+/** How long the film's page stood before the king's pick, in ms. */
+const waited = (page) => page.evaluate(() => Math.round(window.__at.kingPick - window.__at.filmHost));
 const video = (page) => page.evaluate(() => { const v = document.querySelector('#filmHost video'); return v && { t: v.currentTime, len: v.duration, paused: v.paused, muted: v.muted, volume: v.volume, h: v.videoHeight }; });
 const plays = (page, t = 0.3) => page.waitForFunction((t) => (document.querySelector('#filmHost video')?.currentTime ?? 0) > t, t, { timeout: 30000, polling: 50 }).then(() => true, () => false);
 const kings = (page, ms = 20000) => page.waitForSelector('#kingPick .kpKing', { timeout: ms }).then(() => true, () => false);
@@ -75,7 +85,6 @@ async function size(w, h) {
   await shot('kings');
   ok(await page.evaluate(() => !document.querySelector('video, #filmHost, .filmClear') && !document.body.classList.contains('filmUp')), `${w}: nothing of the film left on the page`);
   sheet(files, `${OUT}/first-start-${w}.jpg`, 5, 300);
-  const { writeFileSync } = await import('node:fs');
   const hand = frames.map((f, i) => { const p = `${TMP}/${w}-hand-${String(i).padStart(3, '0')}.jpg`; writeFileSync(p, Buffer.from(f.data, 'base64')); return p; });
   const keep = hand.length > 18 ? hand.slice(-18) : hand;
   sheet(keep, `${OUT}/hand-over-${w}.jpg`, 6, 200);
@@ -87,14 +96,20 @@ async function size(w, h) {
 const skipTo = async (page) => { const t0 = Date.now(); await page.tap('#filmHost .efSkip'); const up = await kings(page); return up ? Date.now() - t0 : Infinity; };
 const RULES = {
   async skip() {
-    const { ctx, page } = await open();
-    await page.evaluate(() => { const A = window.AudioContext; void A; });
+    const { ctx, page } = await open({ init: () => {
+      window.__ctxs = [];
+      const A = window.AudioContext;
+      window.AudioContext = class extends A { constructor(...a) { super(...a); window.__ctxs.push(this); } };
+    } });
     await begin(page);
     ok(await plays(page), 'plays with sound after Begin');
     const v = await video(page);
     ok(!v.muted && v.volume === 1 && v.h === 1280, `sound on, full volume, ${v.h} lines`);
-    const audio = await page.evaluate(() => window.__audioDebug?.());
-    ok(!audio || !/running/.test(JSON.stringify(audio.state ?? audio.context ?? '')), `the game's own sound is held (${JSON.stringify(audio?.state ?? audio?.context ?? null)})`);
+    // (a tap on the film is the first the game's own sound hears: it must not start its music under the film's)
+    await page.touchscreen.tap(190, 500);
+    await page.waitForTimeout(1500);
+    const running = await page.evaluate(() => window.__ctxs.filter((c) => c.state === 'running').length);
+    ok(running === 0 && !(await video(page)).paused, `a tap on the film: it plays on, and none of the game's own sound under it (${running} running)`);
     const ms = await skipTo(page);
     ok(ms < 1500, `Skip goes to the king's pick (${ms} ms)`);
     await page.tap('#kingPick .kpKing');
@@ -152,24 +167,24 @@ const RULES = {
   },
   async missing() {
     const { ctx, page } = await open({ route: (r) => r.fulfill({ status: 404, body: '' }) });
-    await begin(page); const t0 = Date.now();
-    ok(await kings(page), `a missing film goes on to the pick (${Date.now() - t0} ms)`);
+    await begin(page);
+    ok(await kings(page) && await waited(page) < 1000, `a missing film goes on to the pick (${await waited(page)} ms)`);
     await ctx.close();
   },
   async broken() {
     const { ctx, page } = await open({ route: (r) => r.fulfill({ status: 200, contentType: 'video/mp4', body: Buffer.alloc(200000, 7) }) });
-    await begin(page); const t0 = Date.now();
-    ok(await kings(page), `a broken film goes on to the pick (${Date.now() - t0} ms)`);
+    await begin(page);
+    ok(await kings(page) && await waited(page) < 1000, `a broken film goes on to the pick (${await waited(page)} ms)`);
     await ctx.close();
   },
   async hangs() {
     const { ctx, page } = await open({ route: () => undefined });
-    await begin(page); const t0 = Date.now();
-    await page.waitForSelector('#filmHost .efSkip', { timeout: 3000 });
+    await begin(page);
+    await page.waitForSelector('#filmHost .efSkip');
     ok(await page.evaluate(() => /url\(/.test(getComputedStyle(document.getElementById('filmHost')).backgroundImage)), 'a film on its way: the title\u2019s painting, and Skip');
     await page.screenshot({ path: `${TMP}/waiting.png` });
     const up = await kings(page, 12000);
-    ok(up && Date.now() - t0 < 5500, `a film that never answers goes on to the pick (${Date.now() - t0} ms)`);
+    ok(up && await waited(page) < 4400, `a film that never answers goes on to the pick (${await waited(page)} ms)`);
     ok((await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')).films)).includes('intro'), 'and counts as seen');
     await ctx.close();
   },
@@ -182,27 +197,36 @@ const RULES = {
     await ctx.close();
   },
   async slow() {
-    // (a real slow connection, about 1 MB a second, from the title on: a player who taps Begin at once, and one who reads it first)
-    for (const [what, read] of [['at once', 0], ['after reading the title', 9000]]) {
-      const { ctx, page, cdp } = await open();
-      await cdp.send('Network.enable');
-      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1e6, uploadThroughput: 1e6 });
+    // (the film dripping in at 250 KB a second, 25 s in all, from the title on: a player who taps Begin at once, and one who reads on)
+    const film = readFileSync('src/films/intro.mp4');
+    const drip = createServer((q, r) => {
+      r.writeHead(200, { 'content-type': 'video/mp4', 'content-length': film.length, 'access-control-allow-origin': '*' });
+      let n = 0;
+      const t = setInterval(() => { r.write(film.subarray(n, n += 25000)); if (n >= film.length) { clearInterval(t); r.end(); } }, 100);
+      r.on('close', () => clearInterval(t));
+    }).listen(0);
+    await new Promise((ok) => drip.once('listening', ok));
+    const port = drip.address().port;
+    const one = async (what, read, want) => {
+      const { ctx, page } = await open({ init: `{ const f = window.fetch; window.fetch = (u, o) => f(String(u).endsWith('films/intro.mp4') ? 'http://localhost:${port}/' : u, o); }` });
       await page.waitForSelector('#titleBeat .omPrimary');
       await page.waitForTimeout(read);
       await begin(page);
-      await page.waitForSelector('#filmHost, #kingPick .kpKing', { timeout: 90000 });
-      const t0 = Date.now();
-      const first = await page.waitForFunction(() => (document.querySelector('#filmHost video')?.currentTime > 0 ? 'film' : document.querySelector('#kingPick .kpKing') ? 'pick' : null), null, { polling: 50, timeout: 30000 }).then((h) => h.jsonValue());
-      ok(Date.now() - t0 < 5500, `slow, Begin ${what}: ${first} after ${Date.now() - t0} ms`);
+      const got = (await Promise.race([plays(page).then((x) => x && 'film'), kings(page).then((x) => x && 'pick')])) || 'neither';
+      ok(got === want && (got === 'film' || await waited(page) < 4400), `slow, Begin ${what}: the ${got}${got === 'pick' ? ` (${await waited(page)} ms)` : ''}`);
       await ctx.close();
-    }
+    };
+    await Promise.all([one('at once', 0, 'pick'), one('after 28 s', 28000, 'film')]);
+    drip.close();
   },
   async stall() {
     const { ctx, page } = await open();
     await begin(page); await plays(page, 1);
     // (a video that stands still with no word of it)
-    await page.evaluate(() => document.querySelector('#filmHost video').pause()); const t0 = Date.now();
-    ok(await kings(page, 9000) && Date.now() - t0 < 5500, `a film that stalls goes on to the pick (${Date.now() - t0} ms)`);
+    const t0 = await page.evaluate(() => { document.querySelector('#filmHost video').pause(); return performance.now(); });
+    ok(await kings(page, 9000), 'a film that stalls goes on to the pick');
+    const ms = await page.evaluate((t0) => Math.round(window.__at.kingPick - t0), t0);
+    ok(ms < 4400, `within ${ms} ms of standing still`);
     await ctx.close();
   },
   async reduced() {
@@ -238,7 +262,7 @@ const RULES = {
 // (three pages at a time)
 const JOBS = [
   ...(PART === 'rules' ? [] : [[393, 852], [360, 780], [412, 915]].map(([w, h]) => () => size(w, h))),
-  ...(PART === 'sizes' ? [] : Object.entries(RULES).map(([k, f]) => () => f().catch((e) => ok(false, `${k}: ${e.message.split('\n')[0]}`)))),
+  ...(PART === 'sizes' ? [] : Object.entries(RULES).filter(([k]) => !process.argv[3] || process.argv[3].split(",").includes(k)).map(([k, f]) => () => f().catch((e) => ok(false, `${k}: ${e.message.split('\n')[0]}`)))),
 ];
 const next = async () => { for (let j = JOBS.shift(); j; j = JOBS.shift()) await j(); };
 await Promise.all([next(), next(), next()]);

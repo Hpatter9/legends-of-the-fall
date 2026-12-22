@@ -126,7 +126,7 @@ sh tools/intro-shadow/make.sh     # about ten minutes: prep, two renders side by
   Their raise of weapons is small.
 - **The ridge's first half second is dim,** before the rose sun is up, and the forest pane is framed by more black (a trunk, far
   trees) than the other three.
-- **A few frames of near black** as the cloak, and each wing, crosses: the frame is wholly covered for about a tenth of a second.
+- **A few frames of near black** as the cloak, and each wing, crosses: the frame is black for one frame between the lands, and for up to five (0.17 s) at the cloak.
 - **The keep's rock is a plain mound,** and the land's shapes (hills, pines, palms, waves, the lectern) are drawn in code: simple.
 - **The glass is one pattern.** Every scene's panes are the same irregular leading at different sizes; only the king's lancet and the
   rose are designed windows. No tracery, no figures in the glass.
