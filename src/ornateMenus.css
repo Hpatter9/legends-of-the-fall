@@ -75,219 +75,10 @@ button.danger:active:not(:disabled) {
 }
 
 /* --------------------------------------------------------------------------
-   2. RECYCLE & DISMISSAL PROMPT (#ask)
+   2. THE ASK BEFORE A RECYCLE (#ask) AND THE AUTO-REPLAY'S SUMMARY (#autoSum): standard menus (section 24)
    -------------------------------------------------------------------------- */
-#ask {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.75), rgba(5, 7, 5, 0.92));
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  animation: ornateFadeIn 0.2s ease-out;
-}
-
-#ask[hidden] {
-  display: none !important;
-}
-
-#ask .asumCard {
-  width: min(360px, calc(100vw - 32px));
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px 18px 16px;
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #252820fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-#ask .asumCard::before {
-  content: '';
-  display: block;
-  width: 130px;
-  height: 42px;
-  margin: 0 auto 2px;
-  background: url(ui/battle-crest.png) center / contain no-repeat;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-  pointer-events: none;
-}
-
-.cardEyebrow,
-.dialogEyebrow {
-  display: block;
-  color: var(--ornate-brass-mid);
-  font: 700 10px/1 var(--body);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.cardTitle,
-.dialogTitle {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 20px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(219, 193, 139, 0.25);
-  letter-spacing: 0.04em;
-}
-
-.cardDivider,
-.dialogDivider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--ornate-brass-mid) 50%, transparent 100%);
-  margin: 4px 0 6px;
-}
-
-.cardContent,
-.dialogWell {
-  background: #0f130ecc;
-  border: 1px solid #4a3e29;
-  border-radius: 4px;
-  padding: 12px 10px;
-  box-shadow: var(--ornate-well);
-}
-
-#askText {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #ede5d3;
-}
-
-#ask .row,
-.dialogActions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 4px;
-}
-
-#ask .row button,
-.dialogActions button {
-  flex: 1;
-  min-height: 46px;
-  font-size: 14px;
-}
-
-/* --------------------------------------------------------------------------
-   3. AUTO-BATTLE SUMMARY MODAL (#autoSum)
-   -------------------------------------------------------------------------- */
-#autoSum {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: radial-gradient(circle at center, rgba(16, 20, 15, 0.75), rgba(5, 7, 5, 0.94));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  animation: ornateFadeIn 0.2s ease-out;
-}
-
-#autoSum[hidden] {
-  display: none !important;
-}
-
-#autoSum .asumCard {
-  width: min(380px, calc(100vw - 32px));
-  max-width: 100%;
-  max-height: calc(100dvh - 40px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 22px 18px 18px;
-  background: radial-gradient(ellipse at 50% 0%, #3e483533 0%, transparent 75%),
-              linear-gradient(180deg, #242720fa 0%, #151812fd 100%),
-              url(ui/page.png);
-  border: var(--ornate-border-double);
-  border-radius: 6px;
-  box-shadow: var(--ornate-shadow);
-  text-align: center;
-  position: relative;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-
-#autoSum .asumCard::before {
-  content: '';
-  display: block;
-  width: 150px;
-  height: 48px;
-  margin: 0 auto 4px;
-  background: url(ui/battle-crest.png) center / contain no-repeat;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
-  pointer-events: none;
-}
-
-#autoSum .asumCard h2 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--ornate-brass);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(219, 193, 139, 0.28);
-  letter-spacing: 0.05em;
-}
-
-#autoSum .asumWhy {
-  margin: 0;
-  font-size: 13px;
-  color: #c4ba9f;
-  line-height: 1.4;
-}
-
-#autoSum .asumRows {
-  background: #0d120dcc;
-  border: 1px solid #4d4029;
-  border-radius: 4px;
-  padding: 12px;
-  box-shadow: var(--ornate-well);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-}
-
-#autoSum .asumRows > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: #e2dbca;
-  padding: 3px 0;
-  border-bottom: 1px dashed rgba(156, 132, 84, 0.25);
-}
-
-#autoSum .asumRows > div:last-child {
-  border-bottom: none;
-}
-
-#autoSum .asumRows b {
-  color: var(--ornate-brass-hi);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-#autoSum #asumOk {
-  min-height: 48px;
-  font-size: 16px;
-  margin-top: 4px;
-}
+#askText { margin: 0; font-size: 15px; line-height: 1.45; color: #ede5d3; text-align: center; }
+#ask .omFoot button { flex: 1 1 0; min-width: 0; font: 700 14px var(--body); letter-spacing: 0; }
 
 /* --------------------------------------------------------------------------
    4. ADVISOR'S COUNSEL TOOLTIP POPUP (#tip)
@@ -1423,8 +1214,6 @@ body #spellbook h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #ask,
-  #autoSum,
   .spOverlay,
   .turnUpMedallion {
     animation: none !important;
@@ -1441,8 +1230,6 @@ body #spellbook h2 {
 #party #ptBack,
 #party #ptSuggest,
 .heroBack,
-.dialogActions button,
-#asumOk,
 .ctBar .ctChip,
 .ctBar .ctChips > button,
 .ctPortalChip,
@@ -1469,7 +1256,6 @@ body #spellbook h2 {
 }
 
 /* The small caps eyebrows and the "New" dot read at 11 px or more on a phone. */
-.cardEyebrow,
 .settingsEyebrow,
 .tipEyebrow,
 #settingsBody .newDot {

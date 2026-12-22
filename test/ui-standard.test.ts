@@ -58,8 +58,6 @@ const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuild
 
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
-  // (the deploy screen and the fight)
-  '#ask', '#autoSum',
   // (the home pages)
   '#hmSheet', '#ptSheet', '.spOverlay',
   // (rewards and reveals)

@@ -92,7 +92,7 @@ try {
       const g=window.__game;g.auto={army:'undead',count:3,totals:{runs:3,crowns:1260,xp:18450,chests:3,gear:2}};g.endAuto('done');
     });
     await shot('replay-summary-fixture','#autoSum');
-    await page.evaluate(()=>document.getElementById('autoSum').hidden=true);
+    await page.evaluate(()=>document.getElementById('asumOk')?.click());
     assert.deepEqual(errors,[]);
     record.completed=true;
     await ctx.close();
