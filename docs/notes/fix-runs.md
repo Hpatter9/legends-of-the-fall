@@ -37,7 +37,7 @@ Every run starts from the camp and goes through the game's own menus by touch; n
 | The daily | to its boss (lost at wave 10), a reload mid-deploy, a second go as practice | clean |
 | The Long Road | from stage 1 to a loss at stage 50: four waystones, four boons' picks, reloads at the pick, past a waystone and mid-fight | clean |
 | A loss with no lives left | two runs (a weak party on Normal, and on Legendary): the loss card, the recap, the camp, a new march | clean |
-| Home and Continue | in a deploy only. A fight shows no Home button, so leaving mid-fight was **not tested** (the script's step for it never ran) | clean |
+| Home and Continue | in a deploy. A fight has no Home button: Back opens Settings and Pause its card, both back to the same fight; the one way out is closing the page, after which Continue fights the wave again from its deploy with what the run held as it began | clean |
 | Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one (the squad never compared; the lives and the horn not compared for a reload in a fight, which begins the wave again) |
 | A quest battle | lost and tried again six times; won, with a reload between its waves; its paper stamped and claimed | clean |
 | The same with a restless finger (every control poked) | to the run's end: three armies on the stepped clock, six at 360x780 or 412x915 on the real one, the daily and a road of 21 stages | clean |
@@ -128,6 +128,20 @@ the near edge, before that row's tiles.
   deploy it measured on the full save had a fault.
 The cost: on some turned sections the board is drawn smaller than before (most on the narrowest phone), to keep everything clear.
 
+### The soak tool (`tools/freeze-fix/soak.mjs`) trusted again
+
+It called three ordinary things a stall, none of them the game's fault: the "Paused" card a hidden tab comes back to (PAUSE-TIPS), a story
+film playing over the fight it had started underneath (FILM-WIRE-2), and the War Horn's ring of Eidolons, which it opened and never answered.
+It now taps Resume, Skip and an Eidolon, as a player would. A fight held with none of these up is still flagged.
+
+Two more were its stepped clock's: with the page's loop stopped by hand, the game's watch on it loaded the page again (stood down there now;
+a page that loads itself again is flagged), and an Eidolon's pick waiting on its pictures, 1.5 s at most, was counted in stepped time.
+
+One unattended soak on 0.797.0 with the deploy screen's fix: 200 fights, 50 each on Auto, by hand, with the horn and with spells, at
+393x852. No fight stopped, no page error, no reload; every wave's end showed something within 2 s of the game's time. Hidden tabs came
+back 124 times, and 54 effect sheets were made to fail and 129 to come late. 29 frames took over 250 ms of work here (the worst 555),
+on a software renderer with four pages at once: not a measure of a phone.
+
 ### Settled by others while this was going on
 
 - The false "Rested" from closing the Rookery (FIX-PAID, `checkRun`): checked here, four closes change no rest, crowns, ravens or lives.
@@ -136,12 +150,14 @@ The cost: on some turned sections the board is drawn smaller than before (most o
 ### Found and left for others
 
 - **The Daily's card at 360 px wide**: the day's theme block runs to the screen's right edge, past the card's own frame.
-- **`tools/freeze-fix/soak.mjs` is stale**: it hides the tab mid-fight, which since PAUSE-TIPS pauses the fight under a "Paused" card
-  it does not answer, so it reports every such fight as a stall. `tools/long-road/map.mjs` is stale too: it does not wait for the
-  road's first film (FILM-WIRE-2) before looking for the War Council.
+- **`tools/long-road/map.mjs` is stale**: the War Council is up where it looks for the camp (the road's first film, FILM-WIRE-2, comes
+  before the Council; the tool waits a fixed moment).
 
 ### Suggestions not acted on (design, not bugs)
 
+- Closing the page mid-fight gives back the lives that fight has spent (FIX-SAVES chose it, so no wave costs its lives twice). A player
+  losing a wave can close the game and fight it again with every life, as often as they like. Keeping the lives spent without the gold
+  would close that; the owner's call.
 - A second try at the Daily on the same day is practice even when the first try was lost at wave 1; the card says "Practice: no
   reward this time". A player who loses early may not expect that their one counted try is spent.
 - After an army is cleared the war table opens on whichever fight the party is "most ready for", often another army's page: a
