@@ -2239,7 +2239,11 @@ class Game {
       const menus = this.homeUp && !$('home').hidden;
       return { menus, cardUp: this.cardUp(), coachUp: coach.showing };
     },
-    still: (n) => stillNews(n, { cast: Object.values(this.meta.king?.casts ?? {}).some((c) => (c ?? 0) > 0), learnt: (id) => Object.values(this.meta.king?.trees ?? {}).some((t) => !!t?.nodes[id]) }),
+    still: (n) => {
+      const news = stillNews(n, { cast: Object.values(this.meta.king?.casts ?? {}).some((c) => (c ?? 0) > 0), learnt: (id) => Object.values(this.meta.king?.trees ?? {}).some((t) => !!t?.nodes[id]) });
+      // (FIX-FIRST-HOUR: and only the spells this save's kings can learn)
+      return news?.kind === 'spells' ? spellsOfMine(news, this.kingSpells()) : news;
+    },
     show: (n, done) => {
       if (n.kind === 'spells') {
         // (FIX-FIRST-HOUR: only the spells this save's kings can learn; a tier that taught none of theirs has no card)
@@ -5308,7 +5312,7 @@ class Game {
     // (FIRST-WIN: a newcomer stays at the camp, which points to the fight they can win; no card of an army they cannot)
     if (newcomer(this.meta)) return;
     // (SECOND-HOUR: news owed is told first, at the camp)
-    if (this.notices.due) return;
+    if (this.notices.waiting) return;
     // (FIX-RUNS: but the army this clear has just opened comes first, past a new save's second fight: `focusAfterClear`)
     const focus = focusAfterClear(this.meta, army.id, next?.id, !!this.runStars?.chests.length);
     // (the card's own button goes to the new army; Continue to the armies, on the one just cleared)

@@ -56,10 +56,8 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
   Comfortable) comes before any harder tier of a beaten one; while it is a Stretch and a Hard is fair, the Hard. The camp, the war table,
   the page after a win and the loss's advice all ask the one rule (`pointedFight`). The bot's same 32 saves, before and after: the third
   army beaten on run 8 (nine in ten by 9, 35 minutes of fighting) and now on **run 6** (by 7, 25 minutes); runs lost, 20 and now 14.
-- **One opinion of one fight.** The loss's advice takes the War Room's own word and sum (`armyChallenge`). The War Room was right: level 25
-  was the design level of every army's Hard, and parties of 13 to 15 that it called Matched or Comfortable won 47 Hards of 47 (the bot;
-  the Orc Warband's called Comfortable 26 of 26, the Undead Legion's called Matched 21 of 21). Below that its Matched is rosier than it
-  should be: the Orcs' Hard at level 8 to 9, 4 of 7.
+- **One opinion of one fight.** The loss's advice takes the War Room's own word and sum (`armyChallenge`), where it went by a design level
+  (25 for every army's Hard). How honest that word is on a Hard is the next section.
 - **News while it is news.** A building finished in a run is said in one line as the next fight begins (a toast; no card in a run is the
   owner's rule). Its card comes at the camp before the next army's page, and is let go once a spell has been cast or learnt (`stillNews`).
 - **The Daily's card**: "Lent for the day. One not yet yours starts at level 1, and keeps the levels it wins." (`src/dailyLent.ts`), while
@@ -72,3 +70,25 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
 - **The Relic Altar**: "Sent from the Rookery instead, a raven may bring a hero", while one can.
 - **Runes: nothing added.** Point 3 above was wrong: a card, "A rune", tells how to set one the first time one is held at a deploy, once
   ever (`runeFirst` in `src/tutorialRules.ts`). The walk was shown it in its first run and tapped it away.
+
+## How honest is "Matched" on a Hard? (measured; the change is a proposal)
+
+`node tools/first-win/hards.mjs 9 7 11`: a young party of five, all at one level, each of the first three armies' Hards once a save.
+
+| Called | Levels 7 to 11, the buildings the camp calls for | Levels 7 to 17, the same | Levels 9 to 14, many buildings (`CASTLE=rich`) |
+|---|---|---|---|
+| Comfortable | none met | 18 of 20 (90%) | 5 of 5 |
+| Matched | **14 of 36 (39%)** | 52 of 120 (43%) | 63 of 75 (84%) |
+| Stretch | 7 of 48 (15%) | 26 of 105 (25%) | 41 of 60 (68%) |
+
+By army at levels 7 to 11, called Matched: the Orc Warband 14 of 33, the Undead Legion 0 of 3; the Beast Packs' Hard is never called so.
+
+The word is too kind by a long way for a player who has raised only what the camp calls for. It is about right for one who has spent every
+crown on the castle, which the estimate does not count. (An earlier line here said such parties won 47 Hards of 47: those were the bot's
+saves with every crown in the castle.)
+
+**The smallest change, of words only:** on Hard and above, "Matched" from a strength of 1.1 times the target, not 0.9. Then a Hard called
+Matched is won 32 times in 44 (73%) by a party with few buildings (6 of 10 at levels 7 to 11, few to judge by) and 31 of 32 by one with
+many. Its price: with many buildings, fights of 0.9 to 1.1 won 32 times in 43 would be called a Stretch. Normal is as it is (called Matched
+and won 70 to 100 times in 100 along the path). Counting the castle in the strength as well would mend that price, but moves every
+number the War Room shows. The camp would then point to the first Hards some levels later, since it goes by the same word.
