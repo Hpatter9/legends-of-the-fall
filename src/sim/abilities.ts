@@ -1776,6 +1776,10 @@ export function tryCast(b: Battle, me: Unit, out: BattleEvent[]): boolean {
 /** FIX-PAID: an Arcana rune's skill power as a true share of the skill (multiplied), so "+15%" is 15% for every hero. Off: it is added
  *  to the skill's tune as a talent's `pow` is, which is 5% more for one hero and 357% for another: so for the fights recorded before it. */
 export const ARCANA_SHARE = { on: true };
+/** FIX-PAID 3: a talent's `pow` as a true share too (multiplied, as Arcana's is): "40% stronger" makes the skill 40% stronger, at every skill
+ *  level, for every hero, in place of a figure added to the skill's tune (800% on a light skill, 10% on a heavy one). OFF: it moves the
+ *  heroes who lived on such a talent, and the owner decides from the table (docs/notes/fix-paid-pow.md). The talents' words follow it. */
+export const POW_SHARE = { on: false };
 /** Cast a skill with the caster's `pow` talent (and `more`, an ultimate's) lifting its attack while it runs: the blows, the volleys and meteors, the healing and what is called up all take it.
  *  `stat` is the skill's own ability's share over the hero's blows (STATS batch 2, `statShare` in `heroKits.ts`): it lifts the attack the skill
  *  carries, but not `castPower`, so what a skill lasts is not stretched by a score. */
@@ -1784,7 +1788,9 @@ export function powered(b: Battle, me: Unit, s: Skill, more: number, out: Battle
   // (FIX-PAID: an Arcana rune's "+15% skill power" as 15% of the skill as it is cast, its tune and the talents' `pow` included
   //  (`ARCANA_SHARE`); off, it is added to the tune with the talents' `pow`, summed in the order it always was)
   const rune = me.eq?.tal?.runePow ?? 0;
-  const k = ARCANA_SHARE.on ? (1 + tal(me, 'pow') + more) * (1 + rune) : 1 + ((me.eq?.tal?.pow ?? 0) + rune + (me.castMods?.pow ?? 0)) + more;
+  const talent = me.eq?.tal?.pow ?? 0;
+  const added = (POW_SHARE.on ? 0 : talent) + (ARCANA_SHARE.on ? 0 : rune) + (me.castMods?.pow ?? 0);
+  const k = (1 + added + more) * (POW_SHARE.on ? 1 + talent : 1) * (ARCANA_SHARE.on ? 1 + rune : 1);
   let ok: boolean;
   // (what the skill lays is saved against the caster's DC, STATS batch 5)
   const outer = ailCtx.by;
