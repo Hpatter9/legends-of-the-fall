@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { serve } from '../audit/lib.mjs';
 import { settled } from '../lib/settledSave.mjs';
 import { chromiumPath } from '../lib/browser.mjs';
+import { eyes } from '../fix-eyes/eyes.mjs';
 
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
 export const SIZES = [[393, 852], [360, 780], [412, 915]];
@@ -22,6 +23,8 @@ export const srv = serve(process.env.FIXUI_ROOT ?? 'out/web');
 export const base = `http://localhost:${srv.address().port}/`;
 export const browser = await chromium.launch({ executablePath: chromiumPath(), args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 export const errors = [];
+// (FIX-EYES: `REDUCED=1` is a phone with animations removed; `EYES=1` measures contrast, names and motion at each picture)
+if (process.env.REDUCED) { const make = browser.newContext.bind(browser); browser.newContext = (o) => make({ reducedMotion: 'reduce', ...o }); }
 const WEEK = new Date(Date.UTC(2026, 9, 21, 16, 0));
 
 /** The save of a kind: 'new' is none at all; 'mid' a few heroes and a young castle; 'late' the collector with the War's Council. */
@@ -158,6 +161,7 @@ export async function shot(page, name, { wait = 350, check = true } = {}) {
   await page.waitForTimeout(wait);
   const file = `${OUT}/${name}-${page.__size}.png`;
   await page.screenshot({ path: file });
+  if (process.env.EYES) await eyes(page, `${name}-${page.__size}`, `${OUT}/eyes-${process.pid}.jsonl`).catch((e) => console.log('  EYES', String(e).split('\n')[0]));
   let faults = [];
   if (check) {
     faults = await audit(page);

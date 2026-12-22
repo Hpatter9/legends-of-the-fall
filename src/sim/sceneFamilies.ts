@@ -21,7 +21,7 @@ interface ArmyClear {
   /** The army's last boss, and one of its escort (fighter ids). */
   boss: string;
   escort: string;
-  /** What the narrator says as the boss kneels, the boss's last words, the escort's remark, the heroes' gloat, the closing line. */
+  /** What the narrator says as the boss falls (the words of the army's film), the boss's last words, the escort's, two heroes' answer, the closing line. */
   setup: string;
   last: string;
   remark: string;
@@ -33,92 +33,92 @@ const CLEARS: ArmyClear[] = [
   {
     army: 'orcs', name: 'Orc Warband', area: 'warcamp', boss: 'orcWarlord', escort: 'orcGrunt',
     title: 'Orc Warband: Routed',
-    blurb: 'The Orc Warlord takes a knee to catch his breath and lodge an administrative complaint.',
-    setup: 'The Orc Warlord dropped onto one knee, the traditional tribal gesture meaning \'mild setback\'.',
-    last: 'THIS ENGAGEMENT IS VOID! TAKE DOWN THAT STATEMENT IN THE CHRONICLES!',
-    remark: 'Who has the quill, boss? Someone took it to draw on the wall.',
-    gloat: ['He will require a remarkably large scroll to list all the grievances.', 'Shall we inform his dear mother, or will the surviving grunts draft the letter?'],
-    tail: 'The remaining orcs held a brief symposium on maternal correspondence. The heroes waited politely.',
+    blurb: 'The Orc Warlord falls, and the Red Tusk has no lord left to follow.',
+    setup: 'The Orc Warlord falls. All down the line, the drums stop one by one.',
+    last: 'NINE KEEPS I BURNED... AND NOT ONE OF THEM STOOD LIKE THIS...',
+    remark: 'The lord is down! The Red Tusk is broken! Run!',
+    gloat: ['This one held.', 'Let them run. Let them tell the rest what they saw here.'],
+    tail: 'By nightfall the east road was empty, and the first carts were coming home along it.',
   },
   {
     army: 'undead', name: 'Undead Legion', area: 'graveyard', boss: 'lichKing', escort: 'skeleton',
-    title: 'Undead Legion: Taking a Number',
-    blurb: 'The Lich King falls apart with poise, and joins the queue for reincarnation.',
-    setup: 'The Lich King collapsed into a tidy pile of bleached calcium with immense theatrical dignity.',
-    last: 'DEATH IS MERELY A PAUSE! ...HOLD ON, I AM FOURTH IN THE QUEUE FOR REINCARNATION.',
-    remark: 'Please take a number, your majesty.',
-    gloat: ['I always assumed the underworld ran more smoothly.', 'Is it bad form to leave a skeleton waiting in the queue?'],
-    tail: 'The bony cohort filed quietly back into their crypts. Several noted their upcoming appointments.',
+    title: 'Undead Legion: Laid to Rest',
+    blurb: 'The Lich King falls, and the dead are let go.',
+    setup: 'The Lich King falls. The frost goes out of the ground beneath him.',
+    last: 'I GAVE THEM AN END TO DYING. WHO WILL KEEP THEM NOW?',
+    remark: 'Is it over? May we lie down?',
+    gloat: ['Lie down, soldier. Your watch is done.', 'We will cut their names again, on every stone we can still read.'],
+    tail: 'The dead walked back to their graves. The keep lit lanterns for them along the road.',
   },
   {
     army: 'beasts', name: 'Beast Packs', area: 'plains', boss: 'boarKing', escort: 'wolfWhite',
     title: 'Beast Packs: Dispersed',
-    blurb: 'The Boar King examines the clover very closely, insisting he was never actually felled.',
-    setup: 'The Boar King does not fall. He merely undertook an urgent, horizontal inspection of the moss.',
-    last: 'A MONARCH OF THE TUSK NEVER FALLS! HE MERELY... INSPECTS THE SOIL!',
-    remark: 'The pack has several pressing concerns about the inspection, sire.',
-    gloat: ['Sit. Lie down. Good boar. Stay right there until morning.', 'He is an exceptionally bulky pig to look so deeply heartbroken over a skirmish.'],
-    tail: 'The pack drifted off across the heather, casting rather embarrassed glances over their shoulders.',
+    blurb: 'The Boar King falls, and for the first time the herd turns.',
+    setup: 'The Boar King falls. The whole plain shakes once, and then it is still.',
+    last: 'THE HERD... DOES NOT... STOP...',
+    remark: 'The king is down. The hunt is over. Back to the hills.',
+    gloat: ['He never turned aside. Not even at the end.', 'No. But look. The herd is turning now.'],
+    tail: 'The packs were gone over the hills before the moon rose. By spring the grass was standing again.',
   },
   {
     army: 'wildwood', name: 'The Wildwood', area: 'forest', boss: 'forestBoss3', escort: 'groveSatyr1',
     title: 'The Wildwood: Trimmed',
-    blurb: 'The Spearlord leans heavily upon his shaft, which was not designed for structural support.',
-    setup: 'The Grove Spearlord leaned heavily upon his ash lance, bending it in an undignified arch.',
-    last: 'THE SACRED TIMBER WILL HEAR OF THIS INDIGNITY!',
-    remark: 'The sacred timber is away at a canopy meeting. May I take a message?',
-    gloat: ['Inform the grove we pinned a polite eviction notice to the nearest birch.', 'It truly was an exceptionally picturesque thicket before we trampled it.'],
-    tail: 'Deep within the grove, an ancient elder tree took offence. The leaves rustled in bitter agreement.',
+    blurb: 'The Grove Spearlord falls, and the wood draws back from the road.',
+    setup: 'The Grove Spearlord falls, and all through the wood the leaves come down at once.',
+    last: 'CUT ME DOWN, THEN. THE GROVE WILL REMEMBER.',
+    remark: 'The pipes have stopped. The roots are letting go of the road.',
+    gloat: ['So will we. From now on we plant where we cut.', 'Leave his spear where it stands. This was his home.'],
+    tail: 'The forest drew back to its old line. By spring the ash spear had put out leaves.',
   },
   {
     army: 'labyrinth', name: 'The Labyrinth', area: 'temple', boss: 'minotaurChampion', escort: 'mazeMino1',
     title: 'The Labyrinth: Solved',
-    blurb: 'The Minotaur Champion takes a seat in the centre of his puzzle, thoroughly outmanoeuvred.',
-    setup: 'The Minotaur Champion sat heavily upon the flagstones of his puzzle, puffing through his nose.',
-    last: 'THE LABYRINTH... YOU SIMPLY WALKED STRAIGHT DOWN THE CORRIDOR!',
-    remark: 'We did put up several helpful arrows, boss. For the travellers.',
-    gloat: ['The wooden arrows did say \'This Way to the Minotaur\', to be fair.', 'We felt it would have been terribly rude to wander into the dead ends on purpose.'],
-    tail: 'The maze was gifted a brand-new sign: \'Under New Management, Currently Strolling in Circles\'.',
+    blurb: 'The Minotaur Champion falls at the heart of his maze, and the walls stop moving.',
+    setup: 'The Minotaur Champion falls at the heart of his maze, and the walls stop moving.',
+    last: 'NO ONE LEAVES THE MAZE. I NEVER... FOUND THE WAY MYSELF...',
+    remark: 'I can feel the wind. There is a way out.',
+    gloat: ['Let that one go. They were shut in here too.', 'There are voices behind these walls. Open every door you can find.'],
+    tail: 'The Labyrinth stood open on every side. For three days, lost people walked out of it.',
   },
   {
     army: 'ogres', name: 'Ogre Clans', area: 'highlands', boss: 'hornedOgre', escort: 'clanOgre',
-    title: 'Ogre Clans: Luncheon',
-    blurb: 'The Horned Ogre sways like a collapsing haystack and calls a recess for broth.',
-    setup: 'The Horned Ogre wobbled twice, pondered the merits of standing, and chose to sit with a thud.',
-    last: 'THE CRAG DOES NOT CRUMBLE... WAIT, WHO BROUGHT THE COLD PIES?',
-    remark: 'It is mutton broth today, chief. We had a rather heated shouting match about it.',
-    gloat: ['I propose we declare an armistice in the interest of personal nourishment.', 'The smell of mutton broth was remarkably distracting throughout the second phase.'],
-    tail: 'The ogres adjourned for luncheon. The deliberations extended well into the following Thursday.',
+    title: 'Ogre Clans: Sent Home',
+    blurb: 'The Horned Ogre falls, and the clans climb back to the crags.',
+    setup: 'The Horned Ogre falls, and stones break loose all down the pass.',
+    last: 'THE MOUNTAIN... DOES NOT... KNEEL...',
+    remark: 'He was the strongest of us. Who will feed the clans now?',
+    gloat: ['Go home. There will be grain at the foot of the pass before the snow.', 'We know what a hungry winter is.'],
+    tail: 'The clans carried him back up to the crags. No horn has sounded from the pass since.',
   },
   {
     army: 'infernal', name: 'Infernal Host', area: 'volcano', boss: 'demonLord', escort: 'hellImp',
-    title: 'Infernal Host: Appealed',
-    blurb: 'The Demon Lord is vanquished, but relies on a technical loophole in the small print.',
-    setup: 'The Demon Lord was soundly thrashed, but the sort of thrashed that arrives with a receipt.',
-    last: 'THIS SETBACK IS TEMPORARY! MY CONTRACT COVERS THREE SEPARATE RESURRECTIONS!',
-    remark: 'Paragraph nine says the guarantee excludes damage by righteous paladins, sire.',
-    gloat: ['Always consult a certified notary before signing contracts in brimstone.', 'He always seemed far too fond of reading the microscopic annotations.'],
-    tail: 'The imps lodged a formal appeal. It was stamped, countersigned, and cast into the molten basalt.',
+    title: 'Infernal Host: Cast Down',
+    blurb: 'The Demon Lord falls, and the pit closes over him.',
+    setup: 'The Demon Lord falls, and all along the slope the fires burn low.',
+    last: 'THE PIT IS PATIENT, LITTLE KING. IT WILL OPEN AGAIN.',
+    remark: 'The way is closing! Back! Back, before it shuts!',
+    gloat: ['If it opens again, it will find us standing here.', 'Then rest while you can. We have dead to carry home.'],
+    tail: 'By morning the mountain was quiet. Ash fell on the keep until noon, and then the sun came through.',
   },
   {
     army: 'yokai', name: 'Yokai Night Parade', area: 'shrine', boss: 'oniKing', escort: 'yokaiFox',
     title: 'Night Parade: Concluded',
-    blurb: 'The Oni King strikes his sacred thunder drum once, discovering an absence of mallets.',
-    setup: 'The Oni King hoisted his great thunder drum, struck it with flourish, and produced only a squeak.',
-    last: 'THE CELESTIAL DRUM... HAS BEEN DEPRIVED OF ITS SACRED MALLETS!',
-    remark: 'We loaned them to the tengu scouts to crack walnuts, your majesty.',
-    gloat: ['A musical instrument is only as fearsome as its percussive accessories.', 'The lanterns were delightfully festive, but the performance has definitely drawn to a close.'],
-    tail: 'The midnight parade packed its paper lanterns and set off down the mountain path, humming softly.',
+    blurb: 'The Oni King falls, and the lanterns go out along the mountain.',
+    setup: 'The Oni King falls, and his great drum rolls away down the shrine steps.',
+    last: 'THE PARADE HAS NO END. IT ONLY... PASSES BY...',
+    remark: 'The drum has stopped. I had forgotten what quiet was.',
+    gloat: ['Look up the path. The lanterns are going out.', 'Keep one burning. The villages will want to see that it is over.'],
+    tail: 'At sunrise there was blossom on the shrine road, on branches that had been bare for years.',
   },
   {
     army: 'golems', name: 'Golem Forge', area: 'forge', boss: 'forgeTitan', escort: 'stoneGolem',
     title: 'Golem Forge: Cooling',
-    blurb: 'The Forge Titan halts with a heavy groan, resembling a kettle cooling on the range.',
-    setup: 'The Forge Titan seized up with a grinding screech, then came to a gentle halt like an iron stove.',
-    last: 'FORGE... COOLING. PLEASE DO NOT TOUCH. STILL HOT.',
-    remark: 'He is quite serious, you know. You will blister your leather gauntlets.',
-    gloat: ['We shall allow the ironwork to reach a sensible room temperature, then.', 'Watch the molten cinder on the grass. And mind your boot soles, everyone.'],
-    tail: 'The stone sentinels stood frozen. It was unclear whether this was grief or the fire going out.',
+    blurb: 'The Forge Titan falls, and the old furnace goes cold.',
+    setup: 'The Forge Titan falls. The light in his chest fades from white to red.',
+    last: 'FORGE... COOLING. WHO WILL... KEEP THE FIRE?',
+    remark: 'The order is ended. Stone may rest.',
+    gloat: ['Stand back from him. He is still hot enough to kill.', 'Let the fire go out. It has burned alone for long enough.'],
+    tail: 'The golems stopped where they stood. Before the year was out there was moss on their shoulders.',
   },
 ];
 
@@ -174,8 +174,8 @@ const clearScene = (c: ArmyClear): Scene => ({
 /* ------------------------------------------------------------ an army's first march (CINE-001) */
 
 /** Each army's entrance, the first time it marches on the keep: the narrator over the land, its warlord's arrival seen from the
- *  ground with a title card, its boast, an underling's aside, and a hero's answer. The voice of the last stands: the villains are
- *  short of staff and long on grievances. */
+ *  ground with a title card, its boast, one of its army's own threat, and a hero's answer. The titles and the narrator's lines agree
+ *  with the warlords' films (`src/films/<army>-warlord.mp4`), whose words are painted in. */
 interface ArmyIntro {
   army: string;
   title: string;
@@ -189,15 +189,15 @@ interface ArmyIntro {
 }
 
 const INTROS: ArmyIntro[] = [
-  { army: 'orcs', title: 'The Red Tusk Rides', epithet: 'Lord of the Red Tusk', setup: 'Smoke on the horizon. Drums. A great many boots, most of them on the wrong feet.', boast: 'I HAVE BURNED NINE KEEPS! YOURS WILL BE A *ROUND TEN*!', aside: 'It was eight, boss. One was a barn.', answer: 'Then we shall be the one that does not burn.', tail: 'The Orc Warband was on the road. It had brought its own kindling.' },
-  { army: 'undead', title: 'The Frozen Crown', epithet: 'The Frozen Crown', setup: 'The graves along the old road have been opened from the inside. Tidily, at least.', boast: 'THE LIVING ARE A *PASSING PHASE*. I HAVE COME TO PASS THEM.', aside: 'Clack. Clack-clack. (It always agrees.)', answer: 'He is very cold for someone so keen on fire.', tail: 'The Undead Legion marched. It was in no hurry. It never is.' },
-  { army: 'beasts', title: 'The Thundering Herd', epithet: 'King of the Thundering Herd', setup: 'Out on the plains, the grass has been flattened in a line that points at the keep.', boast: 'THE HERD DOES NOT STOP. THE HERD DOES NOT *TURN*. THE HERD...', aside: 'Has stopped for clover again, sire.', answer: 'A very large pig with a very large grudge.', tail: 'The Beast Packs came on at a gallop, with stops for clover.' },
-  { army: 'wildwood', title: 'The Wood Remembers', epithet: 'Spear of the Old Grove', setup: 'The forest has moved closer in the night. The rangers have measured it twice.', boast: 'EVERY AXE YOU EVER SWUNG, THE GROVE HAS *COUNTED*.', aside: 'He keeps a ledger on birch bark. It is very long.', answer: 'I have only ever chopped kindling. Mostly.', tail: 'The Wildwood advanced, one root at a time, holding every grudge.' },
-  { army: 'labyrinth', title: 'The Maze Comes Calling', epithet: 'Champion of the Labyrinth', setup: 'A labyrinth has unfolded across the valley overnight. It has a gift shop.', boast: 'NONE WHO ENTER MY MAZE HAVE *EVER* FOUND THE WAY OUT!', aside: 'Because you keep moving the walls, boss.', answer: 'Then we shall walk straight through them.', tail: 'The Labyrinth marched on the keep. It took the scenic route.' },
-  { army: 'ogres', title: 'The Clans Come Down', epithet: 'The Mountain That Walks', setup: 'The mountain clans have come down from the crags. The crags are relieved.', boast: 'OGRE CLANS CRUSH! OGRE CLANS SMASH! OGRE CLANS... WHAT IS FOR *LUNCH*?', aside: 'Broth, chief. Again.', answer: 'If we hold until noon, they will stop to eat.', tail: 'The Ogre Clans came down the pass, arguing about mutton.' },
-  { army: 'infernal', title: 'Terms and Conditions', epithet: 'Master of the Imp Hordes', setup: 'The sky over the volcano has turned the colour of an unpaid bill.', boast: 'SIGN OVER THE KEEP, AND I SHALL MAKE IT *QUICK*.', aside: 'There is a cooling-off period of six hundred years, sire.', answer: 'We do not sign. We read the small print and then we hit you.', tail: 'The Infernal Host advanced, in triplicate.' },
-  { army: 'yokai', title: 'The Night Parade', epithet: 'Lord of the Night Parade', setup: 'Paper lanterns on the mountain path, a hundred of them, and none of them carried by hands.', boast: 'WHERE THE PARADE PASSES, NOTHING IS *EVER* THE SAME AGAIN.', aside: 'The last village did get very good at lantern-making.', answer: 'Then let it pass round us. We are staying the same.', tail: 'The Yokai Night Parade wound down the mountain, drums and all.' },
-  { army: 'golems', title: 'The Forge Wakes', epithet: 'Master of the Eternal Forge', setup: 'The old forge in the hills has been lit again. Something in it is hammering itself.', boast: 'FORGE. HOT. KEEP. *FLAT*.', aside: 'He means it in the nicest way. He means it literally.', answer: 'I have never been hammered by a building before.', tail: 'The Golem Forge marched, glowing, and every step rang like an anvil.' },
+  { army: 'orcs', title: 'The Red Tusk Rides', epithet: 'Lord of the Red Tusk', setup: 'Smoke on the horizon. Drums. The villages on the east road have stopped answering.', boast: 'I HAVE BURNED NINE KEEPS. YOURS IS THE *LAST*.', aside: 'Red Tusk takes the gate! Red Tusk takes the wall! Red Tusk takes it all!', answer: 'Then we will be the one that does not burn.', tail: 'The Orc Warband took the road at dusk. By midnight the watch could count its fires.' },
+  { army: 'undead', title: 'The Graves Open', epithet: 'The Frozen Crown', setup: 'The graves along the old road have been opened from the inside.', boast: 'THE LIVING ARE A *SEASON*. I HAVE COME FOR THE HARVEST.', aside: 'We held this road once, as you do. Put down your sword and stand with us.', answer: 'We buried you with honour. We will do it again.', tail: 'The Undead Legion marched without a drum. It did not stop to sleep, or to eat, or to rest.' },
+  { army: 'beasts', title: 'The Thundering Herd', epithet: 'King of the Thundering Herd', setup: 'Out on the plains, the grass lies flat in a line that points at the keep.', boast: 'THE HERD DOES NOT STOP. THE HERD DOES NOT *TURN*.', aside: 'We smell your fires from here. We smell which of you is afraid.', answer: 'Then come and see which of us runs.', tail: 'All night the ground shook. In the morning there was not a bird left on the plains.' },
+  { army: 'wildwood', title: 'The Wood Remembers', epithet: 'Spear of the Old Grove', setup: 'The forest has moved closer in the night. The roots are listening.', boast: 'EVERY AXE YOU EVER SWUNG, THE GROVE HAS *COUNTED*.', aside: 'Do you hear the pipes? The wolves hear them too.', answer: 'We cut wood to keep children warm. We will answer for it here, not at the keep.', tail: 'The Wildwood came on, one root at a time, and behind it there was no road left.' },
+  { army: 'labyrinth', title: 'The Walls Move', epithet: 'Champion of the Labyrinth', setup: 'A labyrinth stands in the valley this morning. Last night there was a village there.', boast: 'NO ONE LEAVES MY MAZE. NOW IT HAS COME TO *YOUR* DOOR.', aside: 'We hunt by sound in there. Breathe softly.', answer: 'Then we will not look for the way out. We will come for you.', tail: 'The Labyrinth closed round the valley, and the road to the keep became one of its turnings.' },
+  { army: 'ogres', title: 'The Clans Come Down', epithet: 'The Mountain That Walks', setup: 'The clans have come down from the crags. The ground knew it first.', boast: 'MOUNTAINS DO NOT STEP ASIDE. THE MOUNTAIN IS *HUNGRY*.', aside: 'Winter took our young. This winter it can have yours.', answer: 'There are children behind this wall. You will not reach it.', tail: 'The Ogre Clans came down the pass, and the pines fell in front of them.' },
+  { army: 'infernal', title: 'The Sky Turns Red', epithet: 'Master of the Imp Hordes', setup: 'The sky over the volcano has turned red, and ash is falling on the keep.', boast: 'MY IMPS ARE HUNGRY, LITTLE KING. *FEED* THEM.', aside: 'Give us one. Only one. Then we will ask again.', answer: 'You will have steel from us, and nothing else.', tail: 'The Infernal Host came down the burning slope, and the river below it began to steam.' },
+  { army: 'yokai', title: 'The Night Parade', epithet: 'Lord of the Night Parade', setup: 'A hundred paper lanterns are coming down the mountain path, and no hand carries them.', boast: 'WHERE THE PARADE WALKS, THE BLOSSOM *DIES*.', aside: 'Someone you lost is calling from the lanterns. Will you not go to them?', answer: 'Do not listen. Do not follow the lights. Stay by me.', tail: 'The Night Parade wound down to the valley. As it passed the temple, the bells would not ring.' },
+  { army: 'golems', title: 'The Forge Wakes', epithet: 'Master of the Eternal Forge', setup: 'The old forge in the hills is lit again. No one living lit it.', boast: 'THE FORGE IS LIT. THE KEEP IS *ORE*.', aside: 'Stone remembers the hand that broke it.', answer: 'This wall was stone before you were. It has not moved yet.', tail: 'The Golem Forge marched, and every step rang like an anvil.' },
 ];
 
 const introScene = (i: ArmyIntro): Scene => {

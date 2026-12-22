@@ -9,6 +9,7 @@ import { loadMeta, UNREADABLE_KEY, type Meta } from './meta';
 import { RUN_KEY, SLOT_KEYS } from './run';
 import { STONES_KEY } from './roadStones';
 import { count } from './numWords';
+import { tooNew } from './saveFormat';
 
 const META_KEY = 'legends.meta';
 /** Where the copy the player chose to leave aside is marked (its length and a sum of its text), so they are asked once about each. */
@@ -44,7 +45,8 @@ export function asideOffer(store: Pick<Storage, 'getItem'>, seed: number): { raw
   let raw: string | null = null;
   try {
     raw = store.getItem(UNREADABLE_KEY);
-    if (raw === null || store.getItem(ASIDE_LEFT_KEY) === markOf(raw)) return null;
+    // (SAVE-FORMAT: a newer version's keep waits for the game to be updated)
+    if (raw === null || tooNew(raw) || store.getItem(ASIDE_LEFT_KEY) === markOf(raw)) return null;
   } catch {
     return null;
   }

@@ -35,6 +35,13 @@ export interface AimPlan {
 /** The blessings that mend (green); the other blessings bolster (gold). */
 const HEALS: ReadonlySet<SpellId> = new Set<SpellId>(['heal', 'hearthfire', 'mendingFrost', 'rosewater', 'squall', 'renewal', 'radiance', 'dawn', 'cleanse', 'resurrect', 'phoenix']);
 /** The colours of the marks on the fighters. */
+/** FIX-EYES: the mark over each fighter an aimed spell would touch has its own shape as well as its colour, for an eye that does not tell red
+ *  from green: a point down at one it harms, a cross over one it heals, a point up over one it raises. Corners round the middle, x then y. */
+export const AIM_HOW_SHAPE: Readonly<Record<AimHow, readonly number[]>> = {
+  harm: [-10, -9, 10, -9, 0, 4],
+  heal: [-3.4, -12, 3.4, -12, 3.4, -5.9, 9.5, -5.9, 9.5, 0.9, 3.4, 0.9, 3.4, 7, -3.4, 7, -3.4, 0.9, -9.5, 0.9, -9.5, -5.9, -3.4, -5.9],
+  buff: [-10, 4, 0, -9, 10, 4],
+};
 export const AIM_HOW_COLOUR: Readonly<Record<AimHow, number>> = { harm: 0xff3b30, heal: 0x5dff8a, buff: 0xffd34a };
 
 const foesOf = (b: Battle) => b.units.filter((x) => x.alive && x.side === 'foe');

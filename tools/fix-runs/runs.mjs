@@ -114,7 +114,13 @@ async function marchOn(p, armyI, tier, problems) {
     if (l.veils.length) await tapOn(p, '.omPrimary', (await p.page.evaluate(() => document.querySelectorAll('.omVeil:last-of-type .omPrimary').length)) - 1);
     await run(p, 600);
   }
-  if (!(await tapOn(p, '#ptGo', 0, 2500))) { problems.push({ kind: 'stuck', what: 'no March button on the War Council', at: 'the War Council' }); return false; }
+  if (!(await tapOn(p, '#ptGo', 0, 2500))) {
+    // (what stands there instead, for whoever reads the report)
+    const there = await p.page.evaluate(() => { const vis = (e) => !!e && e.getBoundingClientRect().width > 0 && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }); return { council: vis(document.getElementById('ptGo')), fight: document.querySelector('.asFight')?.textContent, risk: document.querySelector('.asRisk')?.textContent?.slice(0, 160), veils: [...document.querySelectorAll('.omVeil')].filter(vis).map((v) => `${v.id}:${v.querySelector('.omTitle')?.textContent}`), buttons: [...document.querySelectorAll('button')].filter(vis).map((b) => (b.id || b.textContent).slice(0, 24)).slice(0, 24) }; });
+    await p.page.screenshot({ path: `${process.env.OUT ?? 'out/fix-runs'}/no-march-${ARMIES[armyI]}-${tier}.png` }).catch(() => {});
+    problems.push({ kind: 'stuck', what: `no March button on the War Council: ${JSON.stringify(there)}`, at: 'the War Council' });
+    return false;
+  }
   const l = await look(p);
   if (l.home || l.run?.mode !== 'army' || l.run.army !== ARMIES[armyI] || (l.run.tier ?? 0) !== tier || l.run.stage !== 1) {
     problems.push({ kind: 'wrong', what: `marched on ${ARMIES[armyI]} tier ${tier}, but the run is ${JSON.stringify(l.run)} (home ${l.home})`, at: 'the march' });
@@ -477,6 +483,10 @@ if (ONLY.includes('restless-modes')) {
 
 /** Write the report as it stands. */
 const keep = () => writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 1));
+
+// (`--match loss-undead`: only the scenarios whose name holds it)
+const MATCH = opt('--match', '');
+if (MATCH) scenarios.splice(0, scenarios.length, ...scenarios.filter((x) => x.name.includes(MATCH)));
 
 async function runOne(sc) {
   const d = { name: sc.name, cards: [], waves: [], problems: [], steps: 0, out: OUT };
