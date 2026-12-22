@@ -137,6 +137,9 @@ uniform vec2 uV; uniform vec4 uAt; out vec2 q; void main(){ vec2 u = vec2(float(
 const GLOW = `#version 300 es
 precision highp float; uniform vec3 uCol; uniform float uSlit; in vec2 q; out vec4 o; void main(){ float d = length(q); float g = exp(-d*d*5.0) - 0.0067; float core = uSlit > 0.5 ? smoothstep(0.30, 0.16, length(q*vec2(1.0, 2.4))) : 0.0; o = vec4(uCol*(g*0.75 + core*1.2) + core*0.5, 0.0); }`;
 
+/** How much of a figure is cut in one go (px). */
+const BAND = 130_000;
+
 type Val = number | readonly number[] | WebGLTexture;
 /** A window's kept pictures. */
 export interface Window {
@@ -306,8 +309,9 @@ export class ShadowGl {
     gl.deleteFramebuffer(f);
   }
 
-  /** A sheet's or a painting's paper outlines, drawn up to size by the graphics card, and where the light comes through them. */
-  paper(pic: HTMLCanvasElement | ImageBitmap, c: Cut): WebGLTexture {
+  /** A sheet's or a painting's paper outlines, drawn up to size by the graphics card, and where the light comes through them: a band of it at a
+   *  time, `rest` waited for between two, so that no frame of the film waits for a whole figure. */
+  async paper(pic: HTMLCanvasElement | ImageBitmap, c: Cut, rest: () => Promise<void>): Promise<WebGLTexture> {
     const gl = this.gl;
     const src = this.texture(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -315,16 +319,26 @@ export class ShadowGl {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     if (c.pierce) gl.generateMipmap(gl.TEXTURE_2D);
     else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    this.note(src, pic.width * pic.height * 5.3);
+    const step = [c.blur / pic.width, c.blur / pic.height];
     const [w, h] = [Math.round(c.w), Math.round(c.h)];
     const t = this.texture(gl.LINEAR, gl.LINEAR);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, c.pierce ? gl.RG8 : gl.R8, w, h, 0, c.pierce ? gl.RG : gl.RED, gl.UNSIGNED_BYTE, null);
-    this.into([t], w, h, () => {
-      this.use('paper', { uT: src, uOut: [w, h], uStep: [c.blur / pic.width, c.blur / pic.height], uPierce: c.pierce, uMean: [Math.log2(Math.max(1, c.near ?? 1)), Math.log2(Math.max(1, c.far ?? 1))], uOver: c.over ?? 1.1, uBias: c.bias ?? 0.04 });
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    });
-    gl.deleteTexture(src);
-    return this.note(t, w * h * (c.pierce ? 2 : 1));
+    gl.texStorage2D(gl.TEXTURE_2D, 1, c.pierce ? gl.RG8 : gl.R8, w, h);
+    this.note(t, w * h * (c.pierce ? 2 : 1));
+    const rows = Math.max(16, Math.ceil(BAND / w));
+    for (let y = 0; y < h; y += rows) {
+      await rest();
+      if (gl.isContextLost() || !this.sizes.has(t)) return t;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, y, w, rows);
+      this.into([t], w, h, () => {
+        this.use('paper', { uT: src, uOut: [w, h], uStep: step, uPierce: c.pierce, uMean: [Math.log2(Math.max(1, c.near ?? 1)), Math.log2(Math.max(1, c.far ?? 1))], uOver: c.over ?? 1.1, uBias: c.bias ?? 0.04 });
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      });
+      gl.disable(gl.SCISSOR_TEST);
+    }
+    this.free(src);
+    return t;
   }
 
   /** A land's window, from its painting (small) and its look. */

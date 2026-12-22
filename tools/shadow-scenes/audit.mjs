@@ -1,6 +1,6 @@
 // SHADOW-SCENES: every scripted scene looked over: node tools/shadow-scenes/audit.mjs [web dir] [out dir] [--kind=bond,awaken] [--from=0] [--n=40] [--w=360]
-//   [--port=8871] [--every] (a still of each view; without it, one a film)
-// Each film is played, made whole, and stopped at each line three times (early, midway, late: the views a line is seen from). Checked at each: everybody
+//   [--port=8871] [--every] (a still of each view; without it, one a film; --still=1.0@0.92: that shot, line and time of each)
+// Each film is played, made whole, and stopped at each line three times (early, midway, late: the views a line is seen from); those walking on or off are let be. Checked at each: everybody
 // wanted is there; nobody on the stage stands over another; a figure the picture is on is not off its edge, nor its head cut by the top; the words are
 // inside their place, clear of the picture's foot and of the bottom; it is the shadow play still, and nothing faulted. Writes a line for each fault and
 // a sheet of stills for the eye.
@@ -58,7 +58,7 @@ for (const f of films) {
         const where = `shot ${i} line ${b} at ${t.toFixed(1)} s`;
         if (!r) { bad(where, 'FELL BACK to the painted panels'); break; }
         if (r.missing.length) bad(where, `missing ${r.missing.join(', ')}`);
-        const on = r.seen.filter((s) => s.how === 'stage' && s.x1 > 0 && s.x0 < 720).sort((a, c) => a.x0 + a.x1 - c.x0 - c.x1);
+        const on = r.seen.filter((s) => s.how === 'stage' && !s.moving && s.x1 > 0 && s.x0 < 720).sort((a, c) => a.x0 + a.x1 - c.x0 - c.x1);
         for (let k = 1; k < on.length; k++) { const over = on[k - 1].x1 - on[k].x0; if (over > 12) bad(where, `${on[k - 1].who} and ${on[k].who} overlap by ${Math.round(over)}`); }
         const close = r.seen.filter((s) => s.how === 'close');
         for (const s of [...on, ...close]) {
@@ -75,7 +75,7 @@ for (const f of films) {
         }
         if (r.title && r.cap && r.title[1] < r.cap[3] && r.cap[1] < r.title[3]) bad(where, 'the title lies on the caption');
         for (const [n, q] of [['title', r.title], ['words', r.text]]) if (q && (q[0] < 0 || q[2] > r.w)) bad(where, `the ${n} run off the side`);
-        if (has('every') || (at === 0.62 && kept < 1 && i > 0) || (lens.length === 1 && at === 0.92 && kept < 1)) {
+        if (has('every') || (arg('still') === `${i}.${b}@${at}`) || (!arg('still') && (at === 0.62 && kept < 1 && i > 0) || (lens.length === 1 && at === 0.92 && kept < 1))) {
           kept++;
           const file = `${out}/${String(shots.length).padStart(4, '0')}-${port}.png`;
           await page.screenshot({ path: file });

@@ -12,7 +12,7 @@ import { AREAS } from '../src/sim/board';
 import { PAINTED_PLACES } from '../src/render/paintedRules';
 import { actorsAt, lineStart, shotLength } from '../src/render/sceneClock';
 import {
-  actingAt, bodyAt, burstOf, EYES, framingOf, gestureAt, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
+  actingAt, bodyAt, burstOf, cutOf, EYES, framingOf, gestureAt, keepsClose, LAND_LOOK, lightAt, opening, PACE_S, playsFor, poseSince, riseAt, RISE_S, rowOf, seatOf, sinkAt, SINK_S, spread, toldOf, TURN_S, turnAt,
 } from '../src/render/shadowRules';
 
 test('every land and painted place has a window of its own', () => {
@@ -138,15 +138,16 @@ test('over a shoulder, the one listening is one of those the camera is on, not a
   assert.deepEqual(f.close.map((c) => c.who), ['hero', 'mate']);
 });
 
-test('a talk is never one picture from end to end, and two lines running are not seen alike', () => {
-  for (const face of [true, false]) {
-    for (let b = 0; b < 6; b++) {
-      const at = (t: number) => seatOf(b, t, 9, face);
-      assert.ok(new Set([0.1, 3.2, 8].map(at)).size >= 2, String(b));
-      assert.notEqual(at(0), seatOf(b + 1, 0, 9, face));
-    }
-    assert.equal(seatOf(1, 3, 3.5, face), 'alone');
+test('a talk is never one picture from end to end, and two lines running do not begin alike', () => {
+  for (let b = 0; b < 6; b++) {
+    assert.ok(new Set([0.1, 3.2, 8].map((t) => seatOf(b, t, 9))).size === 3, String(b));
+    assert.notEqual(seatOf(b, 0, 9), seatOf(b + 1, 0, 9));
   }
+  assert.equal(seatOf(1, 3, 3.5), 'whole');
+});
+
+test('one who fills the picture alone is seen three ways in a long line', () => {
+  for (const first of ['whole', 'waist', 'face'] as const) assert.ok(new Set([0.1, 3, 8].map((t) => cutOf(first, t, 9))).size >= (first === 'whole' ? 2 : 3), first);
 });
 
 test('a letter spoken of is seen', () => assert.equal(toldOf('He wrote to ask if we had lived.'), 'letter'));

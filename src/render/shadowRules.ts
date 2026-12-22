@@ -67,6 +67,8 @@ export const GROUND = 0.7;
 /** The framings in which a figure is close enough for its painting; every other shows whole figures, acting. */
 const CLOSE: ReadonlySet<Angle> = new Set<Angle>(['close', 'extreme', 'ots', 'low', 'dutch']);
 
+/** How much of a painting is seen: the whole figure standing on the ground, from the waist up, or the face. */
+export type Cut = 'whole' | 'waist' | 'face';
 export interface Framing {
   /** The stage's middle and width in the picture (stage px), and a hero's height in it (a share of the picture's height). */
   x: number;
@@ -75,7 +77,7 @@ export interface Framing {
   /** Those the picture is on, the others gone out of it to the sides (none: everybody). */
   only?: readonly string[];
   /** Who stands close, cut from their painting: one, or a pair face to face; none on the stage. */
-  close: { who: string; side: 'mid' | 'left' | 'right' }[];
+  close: { who: string; side: 'mid' | 'left' | 'right'; cut?: Cut }[];
 }
 
 /** How long a figure fills the window before the picture goes back to the stage, in a line at least `CLOSE_MORE` longer (s): nothing is held
@@ -88,16 +90,21 @@ export function keepsClose(angle: Angle | undefined, onStage: boolean, t: number
   return !onStage || len < most + CLOSE_MORE || t < most;
 }
 
-/** Where a talk is seen from, `t` s into the `beat`th line of its shot: the whole stage first, then nearer; the one speaking alone; their face; the
- *  pair again. No line is one picture from end to end, and no two lines running are seen alike. `face`: whether the speaker has a painting. */
-export type Seat = 'stage' | 'pair' | 'alone' | 'face';
-export function seatOf(beat: number, t: number, len: number, face: boolean): Seat {
-  const first: Seat = beat === 0 ? 'stage' : beat % 2 ? 'alone' : face ? 'face' : 'stage';
-  const turn = first === 'stage' ? 2.2 : first === 'face' ? CLOSE_S : 3;
-  if (len < turn + CLOSE_MORE || t < turn) return first;
-  // (a long line moves again)
-  if (len > turn + 4.6 && t > turn + 3) return first === 'alone' ? 'stage' : 'alone';
-  return 'pair';
+/** Where a talk is seen from, `t` s into the `beat`th line of its shot: the stage first; then whoever speaks, alone, from their painting (whole,
+ *  from the waist, the face); the pair again. No line is one picture from end to end, and no two lines running begin alike. */
+export type Seat = 'stage' | 'pair' | Cut;
+const LINES: readonly (readonly [Seat, Seat, Seat])[] = [['stage', 'waist', 'face'], ['whole', 'face', 'pair'], ['waist', 'pair', 'face'], ['face', 'whole', 'pair']];
+export function seatOf(beat: number, t: number, len: number): Seat {
+  const row = beat === 0 ? LINES[0] : LINES[1 + ((beat - 1) % 3)];
+  const turn = row[0] === 'stage' ? 2.2 : CLOSE_S;
+  if (len < turn + CLOSE_MORE || t < turn) return row[0];
+  return len < turn + 3 + CLOSE_MORE || t < turn + 3 ? row[1] : row[2];
+}
+/** One who fills the picture alone, line after line or in a shot of their own: seen nearer as the time goes. */
+export function cutOf(first: Cut, t: number, len: number): Cut {
+  if (len < CLOSE_S + CLOSE_MORE || t < CLOSE_S) return first;
+  const next: Cut = first === 'face' ? 'waist' : 'face';
+  return len < CLOSE_S + 3 + CLOSE_MORE || t < CLOSE_S + 3 ? next : 'whole';
 }
 
 /** How a shot is framed at a line of it. `shown`: the actors on the stage now, by id; `paints`: whether an actor has a painting. */
@@ -140,7 +147,7 @@ function wide(xs: readonly number[], at?: number): Framing {
  *  its left, `r` to its right) and `gap` of light beside it, and the group is then slid back inside the picture. Those outside it are left alone. */
 export function spread(figs: readonly { x: number; l: number; r: number }[], w: number, gap = 0): number[] {
   const on = figs.map((f, i) => ({ ...f, i, at: f.x })).filter((f) => f.x > -f.r && f.x < w + f.l).sort((a, b) => a.x - b.x);
-  for (let pass = 0; pass < 24; pass++)
+  for (let pass = 0; pass < 90; pass++)
     for (let k = 1; k < on.length; k++) {
       const over = on[k - 1].r + on[k].l + gap - (on[k].at - on[k - 1].at);
       if (over <= 0) continue;
@@ -242,7 +249,11 @@ export function gestureAt(t: number, len: number, tone: 'shout' | 'whisper' | un
 /** Those already on the stage as a film opens walk on to their places as its window is lit: how far off they still are (stage px), 0 once there. */
 export const OPEN_S = 2.4;
 export const OPEN_PX = 170;
-export const opening = (shot: number, t: number): number => (shot > 0 || t >= OPEN_S ? 0 : OPEN_PX * (1 - t / OPEN_S));
+export function opening(shot: number, t: number, len = 9): number {
+  // (a short first shot is walked on to quicker, so they are seen in it)
+  const s = Math.min(OPEN_S, len * 0.55);
+  return shot > 0 || t >= s ? 0 : OPEN_PX * (1 - t / s);
+}
 
 /** How long a pose from `row` of `n` frames takes to play once (s), and what follows it: a blow or a cast goes back to standing. */
 export const playsFor = (row: Row, n: number): number => (row === 'attack' || row === 'attack2' ? FRAME_S[row] * (n + 2) + 0.7 : Infinity);
