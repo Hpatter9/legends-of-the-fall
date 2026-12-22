@@ -8,7 +8,7 @@ import { BOSS_BANDS, FOE_BANDS } from '../sim/foes';
 import { waveArmyOf, type Run } from '../sim/run';
 import { UNITS } from '../sim/units';
 import { awakenedSheet, battleSheet } from './awakenLook';
-import { rearView } from './heroFacing';
+import { heroLook, rearView } from './heroFacing';
 import { SUMMON_SHEETS, summonSheet } from './summonArt';
 
 /** The kinds any side can raise in any fight, whoever is in it: the trait perks' and the king's spells' own, and what a slain foe or a
@@ -64,6 +64,12 @@ export function foeKinds(run: Run): string[] {
 export function fightSheets(run: Run, stepOf: (kind: string) => number = () => 0): string[] {
   const out = new Set<string>(SUMMON_SHEETS);
   for (const kind of new Set([...(run.pool ?? []), ...run.roster.map((h) => h.kind)])) for (const s of heroSheets(kind, stepOf(kind))) out.add(s);
+  // (a shape or a summon a hero carries from its last fight, `carry.ts`: the Kitsune may walk on to another army still dressed as a foe of
+  //  the last one, which this run's own army never names)
+  for (const h of run.roster) {
+    for (const f of h.form ?? []) if (f.def && UNITS[f.def]) out.add(UNITS[f.def].sheet);
+    for (const c of [...(h.form ?? []), ...(h.summons ?? [])]) if (c.look) out.add(awakenedSheet(heroLook(h.kind, c.look), stepOf(h.kind)));
+  }
   for (const kind of [...foeKinds(run), ...RAISED_KINDS]) if (UNITS[kind]) out.add(UNITS[kind].sheet);
   for (const s of [...out]) out.add(rearView(s));
   return [...out];

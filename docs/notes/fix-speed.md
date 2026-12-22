@@ -208,7 +208,9 @@ its first screen. Now a screen waits for its own, and the rest come behind.
 
 - **`fightSheets(run)`** (`src/render/fightSheetRules.ts`, pure) names every sheet a run can put on the board: its heroes and hire
   pool with their forms, awakened looks and views from behind, its army's foes over every wave, what bosses call in, a quest's
-  guests, and everything that can be raised. `test/fight-sheets.test.ts` plays all nine armies' runs against it.
+  guests, everything that can be raised, and a shape a hero carries from its last fight (the Kitsune may walk on to another army still
+  dressed as a foe of the last one). `test/fight-sheets.test.ts` plays all nine armies, twelve Dailies, six stretches of the Long Road
+  (into the second lap), every quest battle with its guests, and duels, and holds every sheet a unit is drawn from to the rule.
 - **The start** waits for the worn ruler, the run behind the camp, the party and the foes of the army the camp looks down on
   (`firstSheets`); a new save's hero pick for the packs' heroes.
 - **The gate** (`Game.newBattle`): no board is built before its run's whole set is in. If it is not, the loading card shows
@@ -250,10 +252,11 @@ less means letting sheets go again, which this does not do.
   screen opens and three armies are fought. A tab still lacks the art of screens it never opened online, as the worker intends; at
   0.791 a tab cut off after one visit did not start at all.
 - `shots.mjs` at 393x852: every screen the same as 0.796.0 but the castle's strollers. The card at 360, 393 and 412.
-- The full `npm test`.
+- The full `npm test`; it, the gate, both offline proofs and a soak again after merging 0.799.0.
 
 **The start of a fight is a little heavier while sheets are still to come.** The worst frame in a fight's first three seconds, the
 middle of 21 fights, was 250 ms against 217 ms for 0.796.0 in the same sitting: about two of this slow machine's frames, near the
 spread between runs. It was 267 with sheets coming in during fights, which is why they now wait; the price is the card a little
 oftener on a very slow line (6 Mbps: twice in five runs, where it had not been needed).
-Not soaked: the daily, the Long Road, the Muster, quest battles and duels, which go through the same gate.
+Not soaked in the page: the Daily, the Long Road, quest battles and duels, which go through the same gate and whose sheets the test
+above covers. The Muster is in neither (the Nemesis War is off).
