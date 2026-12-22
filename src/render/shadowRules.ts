@@ -97,8 +97,10 @@ export function framingOf(scene: Scene, s: Shot, beat: number, shown: readonly s
   const offstage = speaker && !shown.includes(speaker) && paints(speaker) ? speaker : undefined;
   if (offstage) return { ...wide(shown.map(home)), close: [{ who: offstage, side: 'mid' }] };
   if (subject && CLOSE.has(angle) && paints(subject)) {
-    // (over a shoulder: the one listening stands near at the picture's edge)
-    const other = angle === 'ots' ? shown.find((id) => id !== subject && paints(id)) : undefined;
+    // (over a shoulder: the one listening stands near at the picture's edge:
+    //  one of those the camera is on, else whoever stands nearest)
+    const near = shown.filter((id) => id !== subject && paints(id)).sort((a, b) => Math.abs(home(a) - home(subject)) - Math.abs(home(b) - home(subject)));
+    const other = angle === 'ots' ? near.find((id) => Array.isArray(on) && on.includes(id)) ?? near[0] : undefined;
     const close = other ? [{ who: other, side: 'left' as const }, { who: subject, side: 'right' as const }] : [{ who: subject, side: 'mid' as const }];
     return { ...wide(shown.map(home)), close };
   }

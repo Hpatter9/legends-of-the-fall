@@ -128,3 +128,13 @@ test('every hero and every foe has a figure to be cut from paper: its own battle
   // (the sentry is a standing weapon, and never walks)
   assert.deepEqual(short, ['sentry']);
 });
+
+test('over a shoulder, the one listening is one of those the camera is on, not a foe who happens to stand by', () => {
+  const s = direct(SCENES['clear:undead'], { calm: false });
+  const at = s.shots.findIndex((q) => q.angle === 'ots' && q.subject === 'mate');
+  assert.ok(at >= 0);
+  const f = framingOf(s, s.shots[at], 0, ['boss', 'hero', 'mate', 'duchess'], (id) => s.cast[id].x, () => true);
+  assert.deepEqual(f.close.map((c) => c.who), ['hero', 'mate']);
+});
+
+test('a letter spoken of is seen', () => assert.equal(toldOf('He wrote to ask if we had lived.'), 'letter'));

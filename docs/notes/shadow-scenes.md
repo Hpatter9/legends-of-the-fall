@@ -20,7 +20,9 @@ every scripted scene already plays in it when the setting is on.
 - **Close-ups** are cut from the paintings, pierced where the painting is light, so the glass shows through as in a stencil; pushed up past their
   mark and back, breathing, leaning into what they say, foes with burning eyes (`EYES`, set by eye for all 28 painted foes). None is held through
   a long line: after 2.5 s (3.3 for a boss) the picture goes back to the stage and the line is acted (`keepsClose`).
-- **An Eidolon spoken of** rises as a shadow on the glass behind those who speak (`toldOf`).
+- **What is spoken of is seen** (`toldOf`): an Eidolon rises as a shadow on the glass behind those who speak, moving as it does in its own fight; a letter
+  hangs there and is written line by line.
+- **A land with nobody in it** still moves: the sun goes down behind it and rooks go over, near and far.
 - **The words** in the films' lettering in the dark at the foot, letter by letter, with no box and no face.
 
 ## Files
@@ -30,19 +32,19 @@ lands), `render/shadowGl.ts` (the shaders, a small WebGL 2 canvas of its own), `
 `paintedView.ts` holds it (`shadow`) and falls back to its painted panels where the phone has no WebGL 2, its graphics are taken away mid-film,
 anything in the drawing faults, or it is not ready in nine seconds.
 
-## What it costs
+## What it costs (measured on the six, 2026-12-22)
 
-- **Size:** 53 KB of code (23 KB compressed); no picture, sound or film.
-- **Memory:** 8 to 23 MB of pictures for the graphics card while a film plays (and its canvas), all let go as it ends (every texture made is
-  counted freed, and the context dropped).
-- **Speed:** the window and the outlines are worked out once and kept; a frame only lights them. The page's own work is about 13 ms a frame with
-  the processor slowed four times (30 frames a second allow 33), the longest 24 ms, against about 15 (longest 46) for the painted panels.
-- **What is not proved here:** this machine has no graphics card, so nothing, the painted panels included, reaches 30 frames a second on it. Drawn
-  and waited for in software, one frame at 720 px wide takes 115 ms and the game's own (empty) board 89; at the 640 it is drawn at, about the
-  board's. So a phone that plays a fight should play this, but that wants a real phone. A phone that falls behind (36 ms a frame) is given
-  a smaller picture, a step at a time (`keepUp`).
-- **Before it starts:** its shaders and figures are made ready behind the dark, one to a frame: 5 to 8 s here in software, mostly the shaders'
-  first use; to be timed on a phone.
+- **Size:** 58 KB of code (24 KB compressed); no picture, sound or film.
+- **Memory:** 8 to 20 MB of pictures for the graphics card while a film plays (and its canvas), all let go as it ends: every texture made is
+  counted freed, the context dropped, and the page's own memory level from film to film.
+- **The page's own work** with the processor slowed four times: 9 to 11 ms a frame, 12 to 18 at the 95th in a hundred, 33 the longest (30 frames a
+  second allow 33). The painted panels, on two films: 15 a frame, 46 the longest.
+- **30 frames a second is not proved.** This machine has no graphics card and draws by its processor: the shadow play ran at 9 to 13 frames a second on it,
+  with its picture already made small, and the painted panels at 10 to 11. One frame drawn and waited for: 115 ms at 720 px wide, 61 at 540 (the
+  play uses 640), against 89 for the game's own empty board. So a phone that plays a fight should play this; only a real phone can say.
+  One that falls behind (36 ms a frame) is given a smaller picture, a step at a time (`keepUp`).
+- **The dark before it starts** is the weak point: 3 to 8 s here, mostly the shaders' and paintings' first use, drawn in software. To be timed on a phone;
+  past nine seconds the film plays in the painted panels.
 
 ## Reduced motion, saver, offline
 
@@ -52,6 +54,14 @@ and half the specks. Offline: all six play with the server stopped (`tools/shado
 ## Tools
 
 `node tools/shadow-scenes/shots.mjs` (stills of each beat; `sheet.py` lays them out), `clip.mjs` (a film written as an mp4, a frame at a time by the
-player's own clock), `measure.mjs` (the cost on a slowed phone; `--style=painted` for the old), `offline.mjs`. The six: `bond:knight|peasant:1`,
-`awaken:knight`, `intro:undead`, the battle on the bridge (`bridgeBlades`), Nivra's prologue, `form:demonLord`. Clips in
+player's own clock, with its music and cues laid under by `mix.py`), `measure.mjs` (the cost on a slowed phone; `--style=painted` for the old), `offline.mjs`. The six the director
+asked for: a quest's opening (`bridgeBlades`), a battle's end (`clear:undead`), two people talking (`bond:knight|peasant:1`), a letter (Vaelkhar's
+prologue), a land with nobody in it (the first two written shots of `opening`), a boss (`form:demonLord`); and an awakening and an army's march. Clips in
 `docs/samples/shadow-scenes/` on the branch.
+
+## Weak, honestly
+
+- Seen from the front, a hero's painting has no face as a shadow; the pierced light shows armour better than features.
+- The knight is a lump beside his shield in his standing pose; he reads once he moves.
+- Two figures stand close together in a two-shot, and their outlines touch.
+- The clips' sound was mixed by numbers and never heard.
