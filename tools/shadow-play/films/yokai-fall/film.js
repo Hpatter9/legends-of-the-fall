@@ -23,4 +23,4 @@ function fall(t, G, A) {
   return 9;
 }
 function before(t, P) { const k = jolt(t, 0.38, 13, 6) + (t > 0.95 && t < 2.2 ? 2 : 0) + jolt(t, 2.4, 6, 7); P.uKick = [k * 0.7 * Math.sin(t * 73), k * Math.cos(t * 57)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
-play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffe6e6' }, captions: [[['The Oni King falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Yokai Night Parade', under: 'Concluded', t0: 4.6, t1: 7.2, t2: 7.6, y: 1172, px: 47, col: '#ffd0c0' }], scenes: [[0, 99, fall]] });
+play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffe6e6' }, captions: [[['The Oni King falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Night Parade', under: 'Ended', t0: 4.6, t1: 7.2, t2: 7.6, y: 1172, px: 62, col: '#ffd0c0' }], scenes: [[0, 99, fall]] });

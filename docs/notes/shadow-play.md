@@ -31,8 +31,8 @@ glass from `films/<army>-warlord/cast.js`.
 | Beast Packs: dispersed | He lies down, and is a hill again; the eye shuts, the grass stands up, a white wolf sits on top |
 | The Wildwood: felled | He takes root and is a tree in blossom; the ground gives the ranger back, who hangs a lantern on the spear |
 | The Labyrinth: broken | He goes down at the heart of it, and the walls go up one after another; the lost who were shut in there follow the knight's light out |
-| Ogre Clans: sent home | He sways, goes down, and does not rise; the watch hang their own pot in the breach for the clans, who turn for the crags |
-| Yokai Night Parade: concluded | He comes undone into petals, which are the cherries' blossom again; one lantern is left burning |
+| Ogre Clans: turned back | He sways, goes down, and does not rise; the watch hang their own pot in the breach for the clans, who turn for the crags |
+| Night Parade: ended | He comes undone into petals, which are the cherries' blossom again; one lantern is left burning |
 | Infernal Host: cast down | The pit takes him and shuts; his sword is left standing, the contract burns out on it, and the sun comes through the ash |
 | Golem Forge: cold | Taken apart as he was put together; the furnace dies, daylight comes in, a bird tries his helm |
 
