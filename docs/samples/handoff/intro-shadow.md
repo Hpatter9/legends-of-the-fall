@@ -6,7 +6,7 @@ A video sample of a new intro, a shadow play before stained glass. **A sample on
 
 ## What is done
 
-- The whole film, 36.5 s, 720 x 1280, 30 fps, H.264 yuv420p + AAC, faststart, 7.5 MB, -19.4 LUFS (peak -2.8 dBFS):
+- The whole film, 36.5 s, 720 x 1280, 30 fps, H.264 yuv420p + AAC, faststart, 7.5 MB, -19.7 LUFS (peak -2.8 dBFS):
   `docs/samples/intro-shadow/intro-shadow.mp4`, with `intro-shadow-sheet.jpg` (4 frames a second).
 - A look test cut from the same render (10.4 to 22.9 s): `look-test.mp4`, `look-test-sheet.jpg`.
 - The last pass (captions, march, warlords) is described in the next table; the film on the branch's head has it. Nothing was left running or unfinished when this was written, so there is no WIP commit.
