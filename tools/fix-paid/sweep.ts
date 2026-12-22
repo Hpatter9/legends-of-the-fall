@@ -10,6 +10,7 @@ import { BLOW_EVEN, MOVE_EVEN, type Boost } from '../../src/sim/battle';
 import { BUILDINGS, maxLevel, newCastle, type BuildingId, type Castle } from '../../src/sim/castle';
 import { levelOfKind } from '../../src/sim/levels';
 import { heroRank, type Meta } from '../../src/sim/meta';
+import type { EquipStats } from '../../src/sim/equipment';
 import { mixSeed } from '../../src/sim/rng';
 import { boostOf, type Owned } from '../../src/sim/run';
 import { heroStats, learn, TALENT_TIERS, tierNodes } from '../../src/sim/talents';
@@ -28,8 +29,9 @@ function castleFor(army: number, tier: number): Castle {
   for (const id of Object.keys(BUILDINGS) as BuildingId[]) c[id] = Math.floor(maxLevel(id) * share);
   return c;
 }
-// (`tal` and `pow`, FIX-PAID 3: every hero with its talents learnt, their skill power added as the game ships, and as a true share)
-const ARMS = [['off', false, false], ['move', true, false], ['blow', false, true], ['both', true, true], ['tal', false, false], ['pow', false, false]] as const;
+// (`tal`, `pow` and `trim`, FIX-PAID 3: every hero with its talents learnt, their skill power added as the game ships, as a true share, and as
+// a true share with every such talent's figure times `--scale`. The three play with the game's own `MOVE_EVEN` and `BLOW_EVEN`, both on.)
+const ARMS = [['off', false, false], ['move', true, false], ['blow', false, true], ['both', true, true], ['tal', false, false], ['pow', false, false], ['trim', false, false]] as const;
 /** Every talent row the level opens learnt: of each pair, the one with skill power where there is one. */
 function learnAll(meta: Meta): void {
   for (const k of PARTY) {
@@ -44,17 +46,19 @@ for (const cell of CELLS) {
   const [a, t, L] = cell.split(':').map(Number);
   const out: Record<string, string | number[]> = {};
   for (const [name, move, blow] of ARMS.filter((x) => WANT.includes(x[0]))) {
-    MOVE_EVEN.on = move;
-    BLOW_EVEN.on = blow;
-    POW_SHARE.on = name === 'pow';
-    const talents = name === 'tal' || name === 'pow';
+    const talents = name === 'tal' || name === 'pow' || name === 'trim';
+    POW_SHARE.on = talents && name !== 'tal';
+    MOVE_EVEN.on = talents || move;
+    BLOW_EVEN.on = talents || blow;
+    const scale = name === 'trim' ? Number(arg('--scale', '1')) : 1;
     let s = '';
     const won: number[] = [];
     for (let i = FROM + 1; i <= FROM + RUNS; i++) {
       const meta = savedAt(L, PARTY, i);
       if (talents) learnAll(meta);
       const castle = castleFor(a, t);
-      const boostFor = (h: Owned): Boost => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), heroStats(meta, h.kind));
+      const boostFor = (h: Owned): Boost => boostOf(h, heroRank(meta, h.kind), levelOfKind(meta, h.kind), trimmed(heroStats(meta, h.kind)));
+      const trimmed = (e: EquipStats | undefined): EquipStats | undefined => (e?.tal?.pow && scale !== 1 ? { ...e, tal: { ...e.tal, pow: e.tal.pow * scale } } : e);
       const r = playArmy(meta, ARMIES[a].id, mixSeed(i, 0xa450, a * 10 + t), PARTY, castle, true, t, talents ? boostFor : undefined);
       s += r.cleared ? '1' : '0';
       won.push(r.won);
