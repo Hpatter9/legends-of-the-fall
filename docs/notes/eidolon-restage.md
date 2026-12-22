@@ -80,15 +80,14 @@ in Nivra's.
 
 - `npm run typecheck`, `npm run web`; `npm test -- eidolon askel-shadow offline fix-fingers freeze film credits quick-updates light-code` (260 pass), and `eidolon-blow
   askel-shadow-call` again after the last changes, which were to the sounds' levels.
-- `clip.mjs --check`, with Askel's: a skip, a wave ending on the strike (seen for 2.2 s), reduced motion, today's call as the default. The check called `full` was not run
-  to its end at the new length: the clips show the same thing.
-- Looked at: both on the Beasts' wolves (close) and the orcs (spread wide), full and short; a skip in the middle of Askel's film; 360 x 780, 393 x 852, 412 x 915.
+- `clip.mjs --check`, with Askel's: the strike on the cut, a skip, a wave ending on it (seen for 2.2 s), reduced motion, today's call as the default.
+- Looked at: both on the Beasts' wolves (close) and the orcs (spread wide) and the undead (a boss among them), full and short; a skip in the middle of Askel's film; 360 x 780, 393 x 852, 412 x 915.
 
 ## Weak, honestly
 
 - **Foes spread across the whole board stay small**, and on the orcs those at the right are cut by the picture's edge. The wolves are the best case.
 - **The round-shouldered orcs still read as lumps**, some as a heart, though their armour now shows in ember light. They are 40 px high.
 - A skip's fire is there on the next frame, but with no torn picture: a harder cut than the whole film's.
-- Nivra's shards are large flat pieces, and for a moment they cross her numbers.
+- Nivra's shards are flat pieces, and for a moment a few stand close about her numbers.
 - Her blocks of ice stand a little to one side of the largest foes.
 - The offline list now carries about 4.7 MB of films.
