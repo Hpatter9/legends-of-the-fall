@@ -38,7 +38,7 @@ describe('SECOND-HOUR: the Daily\'s card says whose heroes fight', () => {
     const date = 20261225;
     const m = newMeta(3);
     m.unlocked = ['paladin', 'cleric', 'inquisitor'];
-    assert.match(lentLine(m, date)!, /lends you these five.*starts at level 1/);
+    assert.match(lentLine(m, date)!, /^Lent for the day\..*starts at level 1/);
     m.unlocked.push(...dailyTheme(date)!.five);
     assert.equal(lentLine(m, date), null);
     // (the XP of a hero not owned stays its own as it joins)

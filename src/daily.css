@@ -57,3 +57,5 @@
 .dayMenu .dayPrize { width: 100%; margin: 0; }
 .dayMenu .dayStatus { text-align: center; }
 .dayMenu .dayBtns { justify-content: center; margin-top: 6px; }
+/* (SECOND-HOUR: whose heroes the five are, close under them) */
+#dailyCard .dayLent { margin: 2px 2px 0; font-size: 12px; line-height: 1.2; }

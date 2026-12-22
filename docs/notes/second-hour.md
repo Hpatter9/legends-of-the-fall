@@ -49,3 +49,18 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
 7. **Crowns with no pull on them.** 1,871 lay unspent after the Shrine was paid for, 2,394 a run later and 3,362 at the end: once a gate's building stands, the camp calls for nothing
    until the next star gate, though the Barracks, Stable and Treasury cost 50 to 60.
 8. **Chests.** Six stood unopened by "Open all" through the whole hour (the walk opens none); only a loss mentions them.
+
+## Put right after (the director's word)
+
+- **A new army before an old one's Hard** (`nextFight` in `src/nextFightRules.ts`): an army never beaten that is a fair fight (Matched or
+  Comfortable) comes before any harder tier of a beaten one; while it is a Stretch and a Hard is fair, the Hard. The camp, the war table,
+  the page after a win and the loss's advice all ask the one rule (`pointedFight`). The bot's same 32 saves, before and after: the third
+  army beaten on run 8 (nine in ten by 9, 35 minutes of fighting) and now on **run 6** (by 7, 25 minutes); runs lost, 20 and now 14.
+- **One opinion of one fight.** The loss's advice takes the War Room's own word and sum (`armyChallenge`). The War Room was right: level 25
+  was the design level of every army's Hard, and parties of 13 to 15 that it called Matched or Comfortable won 47 Hards of 47 (the bot;
+  the Orc Warband's called Comfortable 26 of 26, the Undead Legion's called Matched 21 of 21). Below that its Matched is rosier than it
+  should be: the Orcs' Hard at level 8 to 9, 4 of 7.
+- **News while it is news.** A building finished in a run is said in one line as the next fight begins (a toast; no card in a run is the
+  owner's rule). Its card comes at the camp before the next army's page, and is let go once a spell has been cast or learnt (`stillNews`).
+- **The Daily's card**: "Lent for the day. One not yet yours starts at level 1, and keeps the levels it wins." (`src/dailyLent.ts`), while
+  any of the five is not the player's own.
