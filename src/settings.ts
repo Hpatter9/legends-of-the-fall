@@ -13,7 +13,7 @@ import { entitledHere, productById, PRODUCTS } from './iapRules';
 /** COSMETICS: Starfall summons' entitlement. */
 const STARFALL = 'starfall_summons';
 import { diagClear, diagCopy, diagShown } from './diag';
-import { glyphWord } from './paintedButton';
+import { glyphWord, medal } from './paintedButton';
 import { tips } from './tips';
 import { onReplayTutorial, onShowTipsAgain, openTutorialsPage } from './tutorialView';
 import { showCopyCode, showLoadCode } from './saveCodeView';
@@ -634,7 +634,7 @@ function rulerRow(value: RulerId): HTMLElement {
   b.setAttribute('aria-label', `Ruler: ${ruler.name}, ${ruler.role}. Change`);
   const picture = rulerPortrait(ruler.id);
   const label = document.createElement('span');
-  label.textContent = 'Change ▾';
+  label.append('Change', medal('g-down'));
   b.append(picture, label);
   b.addEventListener('click', () =>
     openPicker(
@@ -862,7 +862,7 @@ function duchessHatRow(value: DuchessCosmeticId): HTMLElement {
   b.className = 'costumeOpen';
   b.setAttribute('aria-haspopup', 'dialog');
   b.setAttribute('aria-label', `Duchess costume: ${worn.name}. Change`);
-  b.textContent = 'Change ▾';
+  b.append('Change', medal('g-down'));
   b.addEventListener('click', () =>
     openPicker(
       {

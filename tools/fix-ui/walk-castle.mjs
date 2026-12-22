@@ -221,7 +221,7 @@ const scenes = {
   },
   // BUILDING-LOOKS: the Library's card and its looks, one bought by two taps and seen on the map, the longest list, the keep's, a poor save.
   async looks() {
-    const castle = { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, watchtower: 3, hall: 4, sanctum: 1, heroHall: 1, shrine: 1 };
+    const castle = { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, hall: 4, sanctum: 1, heroHall: 1, shrine: 1 };
     const { ctx, page } = await open(W, H, 'late', { extra: { castle, chapel: true, crowns: 150000, keep: undefined, looks: undefined } });
     const looks = () => ev(page, () => JSON.stringify([window.__game.meta.crowns, window.__game.meta.looks ?? null]));
     const pick = (id) => ev(page, (id) => window.__game.home.castle.pick(id), id);

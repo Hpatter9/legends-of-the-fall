@@ -75,7 +75,7 @@ test('looks only: the rank, the wall and the levels never change', () => {
 
 test('all of them cost about six or seven weeks of a year-old save’s crowns', () => {
   const t = looksTotal();
-  assert.equal(t.n, 42);
+  assert.equal(t.n, 40);
   const days = t.crowns / 22_350;
   assert.ok(days > 35 && days < 50, `${days.toFixed(1)} days`);
   for (const id of DRESS_IDS) for (let i = 1; i < looksIn(id) - 1; i++) assert.ok(lookPrice(id, i) > lookPrice(id, i - 1));

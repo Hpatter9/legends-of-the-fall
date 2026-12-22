@@ -20,12 +20,12 @@ and kept for ever; the latest is always free. Looks only: levels, rooms, the cas
 | Barracks, Reliquary, Mage Tower | 8,000 | +4,000 | 6 each | 108,000 each |
 | Treasury, Stable, Library | 8,000 | +4,000 | 4 each | 56,000 each |
 | Mentors' Lodge | 8,000 | +4,000 | 3 | 36,000 |
-| Watchtower, Chapel | 8,000 | +4,000 | 2 each | 20,000 each |
+| Chapel | 8,000 | +4,000 | 2 | 20,000 |
 | The keep | 40,000 | +20,000 | 5 | 400,000 |
-| **All** | | | **42** | **968,000** |
+| **All** | | | **40** | **948,000** |
 
 `node tools/unlockPace.mjs --seeds 4 --days 330` and `--days 365` differ by 782,000 crowns: a daily player a year in earns about **22,000 a
-day**. So everything is about 43 days of all they earn; one look is a third of a day to a little over five days. The model plays ten
+day**. So everything is about 42 days of all they earn; one look is a third of a day to a little over five days. The model plays ten
 auto-replays a day, so a player who does less takes longer. A two-month save has earned about 218,000 in all, so its first look is a real choice.
 
 ## Code

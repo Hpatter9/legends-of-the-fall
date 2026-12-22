@@ -119,6 +119,7 @@ export const audit = (page, opts = {}) =>
         if (Math.abs(a / b - 1) > 0.12) out.push(['img-stretched', name(e), `${e.naturalWidth}x${e.naturalHeight} as ${Math.round(r.width)}x${Math.round(r.height)}`]);
       }
       const own = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent).join('');
+      if (own && /[★☆▲▼△▽◆◇●○✓✔✗✕✶❦◎⚒⚔☠✦✧♛♥▸▾▴⌂🔒]/u.test(own)) out.push(['glyph', name(e), own.trim().slice(0, 40)]);
       if (own && /\p{Extended_Pictographic}/u.test(own.replace(/[★☆▲▼✓✗✕×‹›←→↑↓♛♦◆●○•·⚔☠©®™]/g, ''))) out.push(['emoji', name(e), own.trim().slice(0, 40)]);
       const interactive = tag === 'BUTTON' || tag === 'A' || e.getAttribute('role') === 'button' || tag === 'INPUT' || tag === 'SELECT';
       if (interactive && cs.pointerEvents !== 'none' && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw) {

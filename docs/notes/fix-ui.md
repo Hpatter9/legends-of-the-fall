@@ -162,6 +162,12 @@ its answer leaves it up; answered, Back is its Continue.
   or scroll, nor over a two-line title on one ("III · Beyond the Veil").
 - **"Open all"** over the camp's chests was a plain gold square: it is the painted gold plate.
 
+## Portraits that ended in a straight edge
+
+Sixteen heroes' portraits were cut off straight where a wing, a cape or an arm met the side of its painting (the Yamabushi and the Karasu most).
+Each cut now fades out over 18 to 44 px (`tools/portrait-strays/fade.py`; only the transparency changes, no colour is painted). It is done in
+the picture, not in a frame: ten pages and the canvases of the faces, the ultimates and the films draw these files, so one mask serves all.
+
 ## Seen and not acted on
 
 - **The deploy screen's king's seal under the Formation button** (the kept relics' button cannot be seen or tapped on a save with
@@ -185,14 +191,11 @@ The one place that did not hold its words was the quest board's read papers (abo
 
 ## Text glyphs that stand in for icons
 
-Swapped for a painted picture the game already had: the gate call's and the king's tree's "⌂" (the Castle tab's medallion, the Mage
-Tower's picture), the Settings picker's "✕" (the painted cross). Glyphs already drawn as pictures by `iconText` (★ ☆ ▲ ▼ ✓ 🔒 ♛ ⚔ ☠ ✦ ● ○)
-were left.
-
-Would need new art (none drawn): "⚒" for a building under way (the Castle map's plate and chip); "✶" on a Key Passive's node; "❦" for
-kindred heroes on a hero's page; "◎" on the map's recentre button; "▸▸" on Skip; "↓" on the bench's drop line; "▾" on Settings'
-Change buttons. Never shown: the emoji in `trophyWall.ts` (`badgeIcon`, read by nothing), `sim/march.ts` and `sim/chapelRooms.ts` (the
-March orders, which nothing opens), and `tavern.ts` (the Tavern page is gone).
+All swapped for pictures the game already had; none needs new art. In the last pass: "⚒" on a building under way (the Castle map's plate and
+its chip) is the painted hammer (`stall-repair`); "✶" on a Key Passive's node the gold mark; "❦" for a kindred hero the ruby heart; "◎" on
+the map's recentre button the castle's medallion; "▸▸" on Skip the skip medallion; "↓" on the bench's drop line and "▾" on Settings'
+Change buttons and a film's "more" the brass chevron. Earlier: the gate call's and the king's tree's "⌂", the Settings picker's "✕". The
+others (★ ☆ ▲ ▼ ✓ 🔒 ♛ ⚔ ☠ ✦ ● ○) are drawn as pictures by `iconText`; `lib.mjs` `audit` marks any left on a screen (`glyph`).
 
 ## Suggestions (not faults)
 

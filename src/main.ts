@@ -1,5 +1,6 @@
 // (IPHONE-SAVES 2: first of all, before any module reads the storage: a storage that cannot be reached (Safari's Block All Cookies) is
 // put in memory, so the game starts instead of stopping on "Could not start")
+import { medal } from './paintedButton';
 import './storageSafe';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
@@ -5578,7 +5579,7 @@ class Game {
     panel.classList.toggle('returnHot', can && hot);
     const tag = $('returnTag');
     tag.hidden = !can;
-    if (can) tag.textContent = hot ? '↓ Return to bench' : '↓ Drag here for the bench';
+    if (can) tag.replaceChildren(medal('g-down'), hot ? 'Return to bench' : 'Drag here for the bench');
   }
 
   /** The hero a dragged hero `id` would merge into if let go at (x, y): a matching card on the bench under the finger or a few px from it,

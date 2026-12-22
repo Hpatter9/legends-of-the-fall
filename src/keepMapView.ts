@@ -9,6 +9,7 @@
 import type { Meta } from './sim/meta';
 import { siteLevel, siteName, siteTop, worksLeft, clockText, chapelLevel, type SiteId } from './sim/castle';
 import { ART_STAND_IN, PLOT_IDS, plotOpen, sitesToPlace, wallRings, type KeepMap, type PlotId, type WallRings } from './sim/keepMap';
+import { medal } from './paintedButton';
 import { looksIn, shownLook } from './sim/castleLooks';
 import { GLIDE_MS, PLOT_MARK_R, camFor, glideAt, markPulse, plateText, plateX, plotLook } from './keepBuildRules';
 import { gateOffered, gateOfSite } from './sim/castleGates';
@@ -133,6 +134,8 @@ export class KeepMapView {
   private g = this.canvas.getContext('2d')!;
   private chip = document.createElement('button');
   private recentre = document.createElement('button');
+  /** The painted hammer on the plate of a building under way. */
+  private hammer = medal('stall-repair');
   private meta: Meta | null = null;
   private plots: KeepMap = { plots: {} };
   private rings: WallRings = { N: 0, NE: 0, SE: 0, SW: 0, NW: 0, S: 0 };
@@ -221,7 +224,7 @@ export class KeepMapView {
     this.recentre.type = 'button';
     this.recentre.className = 'kmRecentre';
     this.recentre.setAttribute('aria-label', 'Show the whole castle');
-    this.recentre.textContent = '◎';
+    this.recentre.append(medal('tab-castle'));
     this.recentre.addEventListener('click', () => {
       this.cam = homeCam(this.vw, this.vh);
       this.draw();
@@ -296,8 +299,8 @@ export class KeepMapView {
     const w = this.meta?.works;
     this.chip.hidden = !w;
     if (!w || !this.meta) return;
-    const text = `⚒ ${siteName(w.id)} · Lv ${w.level} · ${clockText(worksLeft(this.meta, Date.now()))}`;
-    if (this.chip.textContent !== text) this.chip.textContent = text;
+    const text = `${siteName(w.id)} · Lv ${w.level} · ${clockText(worksLeft(this.meta, Date.now()))}`;
+    if (this.chip.textContent !== text) this.chip.replaceChildren(medal('stall-repair'), text);
     this.chip.setAttribute('aria-label', `The builders: ${siteName(w.id)} level ${w.level}, ${clockText(worksLeft(this.meta, Date.now()))} left. Show it`);
   }
 
@@ -1894,7 +1897,11 @@ export class KeepMapView {
     const later: (() => void)[] = [];
     const plate = (text: string, cx: number, cy: number, pad: number, works = false): void => {
       g.font = 'bold 10px Georgia, serif';
-      const tw = g.measureText(text).width + pad;
+      // (the hammer of a building under way, `plateText`, is its picture)
+      const [before, after] = text.split('⚒');
+      const hammer = after === undefined ? 0 : 13;
+      const lead = g.measureText(before).width;
+      const tw = lead + (after === undefined ? 0 : hammer + g.measureText(after).width) + pad;
       // (ART-WIRE-7c: held whole inside the view while its building is on the screen, `plateX`)
       const px = plateX(cx, tw, this.vw);
       g.fillStyle = 'rgba(28,26,22,.85)';
@@ -1905,7 +1912,14 @@ export class KeepMapView {
       g.fill();
       g.stroke();
       g.fillStyle = works ? '#bfe0ff' : '#f1d9a5';
-      g.fillText(text, px, cy + 0.5);
+      if (after === undefined) return void g.fillText(text, px, cy + 0.5);
+      const x0 = px - (tw - pad) / 2;
+      const align = g.textAlign;
+      g.textAlign = 'left';
+      g.fillText(before, x0, cy + 0.5);
+      if (this.hammer.complete && this.hammer.naturalWidth) g.drawImage(this.hammer, x0 + lead, cy - 6.5, 13, 13);
+      g.fillText(after, x0 + lead + hammer, cy + 0.5);
+      g.textAlign = align;
     };
     for (const p of PLOT_IDS) {
       const b = plotBox(p);

@@ -571,3 +571,43 @@ body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.3
 /* FIX-UI: "Open all" over the camp's chests was a plain gold square among painted buttons: the painted gold plate */
 .cpStash .csAll, .csAll { --pbw: 7px 9px; min-height: 44px; padding: 2px 4px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; color: #fff4da; font: 700 12px/1.1 var(--body); text-shadow: 0 1px 2px #000; }
 .cpStash .csAll:active:not(:disabled), .csAll:active:not(:disabled) { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; background: none; box-shadow: none; }
+
+/* FIX-UI: small painted marks where a text glyph stood for a picture: Settings' Change, Skip, the bench's drop line, a film's "more", the
+   Castle map's recentre button and its builders' chip, a kindred hero's heart, a Key Passive's node */
+.setting :is(.rulerOpen, .costumeOpen) .pbIco { width: 16px; height: 16px; margin-left: 5px; vertical-align: -3px; }
+.jrHead .jrSkip .pbIco { width: 17px; height: 17px; margin-left: 4px; vertical-align: -4px; }
+#returnTag .pbIco { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
+:is(.csMore, .pcMore) .pbIco { display: block; width: 18px; height: 18px; }
+.kmWrap .kmRecentre { display: grid; place-items: center; }
+.kmWrap .kmRecentre .pbIco { width: 34px; height: 34px; }
+.kmWrap .kmChip .pbIco { width: 20px; height: 20px; margin-right: 5px; vertical-align: -5px; }
+.bondHeart { width: 17px; height: 17px; vertical-align: -3px; }
+.kgKey .kgMark { width: 20px; height: 20px; }
+
+/* FIX-UI, the last walk (0.804): what still sat wrong at 360 and 412.
+   The recap's Skip lay over the last letter of VICTORY: the title is a little smaller on a narrow phone, always (so nothing
+   moves as Skip goes). */
+.jrHead .jrTitle { font-size: clamp(32px, 10.2vw, 52px); }
+/* A hero ready to rise: its button was a flat peach box on the painted card, the one unpainted thing on it: the painted gold plate */
+.heroDetail .hhead .rankBadge {
+  --pbw: 7px 11px; justify-content: center; min-width: 128px; min-height: 46px; padding: 2px 8px; border: 1px solid transparent; border-radius: 0;
+  background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch;
+  color: #fff1cc; font: 700 15px/1.2 var(--body); text-shadow: 0 1px 2px #000;
+}
+.heroDetail .hhead .rankBadge:active { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; }
+/* The army page's Auto switch and the count picked were flat green and orange boxes among painted plates: lit, they take the painted lit ones */
+.wtPage .asGo .asAuto { --pbw: 7px 9px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--pbw) / 0 stretch; }
+.wtPage .asGo .asAuto.on { border-image-source: url(ui/buttons/plate-choice-on.webp); border-image-slice: var(--plate-choice-slice); color: #ffe7a8; }
+.wtPage .asCounts button.on { border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / 7px 9px / 0 stretch; color: #fff1cc; text-shadow: 0 1px 2px #000; }
+/* The War Council's March wore its painted medal and a second pair of swords beside it */
+#party #ptGo .swIco { display: none; }
+/* The road's loss card: two narrow plates broke "stage 11" over three lines and ran the words on to the plate's foot: one under the other */
+.roadLossCard .omGrid { grid-template-columns: minmax(0, 1fr); }
+/* (the checkpoint banner's title broke before its number alone) */
+#roadCheckpoint b { text-wrap: balance; }
+/* The Castle's three plates at 360: "Shop" and "Trophies" ran on to the plate's corner pieces */
+@media (max-width: 399px) { .crUtilities .pbPlate { --pbw: 6px; padding: 5px 8px 5px 4px; } }
+/* A film's "Watch" row: the words stood on the plate's corner piece */
+.om .omBody > .omChoice { padding-left: 20px; padding-right: 20px; }
+/* the painted arrows inside a tutorial's words */
+:is(.coLine, .tuLines) .swIco { width: 15px; height: 15px; vertical-align: -2px; }

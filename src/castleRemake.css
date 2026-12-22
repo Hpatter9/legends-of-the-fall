@@ -178,4 +178,4 @@
 .clLook b { font: 700 12px/1.15 var(--body); color: #f1ead9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .om .clLook .clBtn { min-width: 0; min-height: 44px; padding: 2px; font: 700 12px/1.1 var(--body); display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
 .clBtn img { width: 15px; height: 15px; flex: none; }
-.clOpen { grid-column: 1 / -1; }
+.om .omChoice.clOpen { grid-column: 1 / -1; padding: 11px 20px; }

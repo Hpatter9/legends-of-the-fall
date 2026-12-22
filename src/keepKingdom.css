@@ -343,7 +343,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid #efd39a; outline-
 #ptBonds { margin: 9px 2px; border: 1px solid #8e7747; background: linear-gradient(120deg, #2d3521, #111d17 75%); box-shadow: inset 0 0 0 3px #090f0d; }
 #ptBonds summary { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 11px 9px; cursor: pointer; color: #ead297; font: 700 12px var(--display); }
 #ptBonds summary b { font: 11px var(--body); color: #baceab; }
-#ptBonds summary b::after { content: ' ▾'; } #ptBonds[open] summary b::after { content: ' ▴'; }
+
 #ptTraits { max-height: none; overflow: visible; padding: 0 6px 8px; }
 #party .ptTrait { padding: 4px; opacity: 1; color: #abae96; }
 #party .ptTrait.on { background: #4b71422e; border-left: 2px solid #b7ce7c; color: #e1e4bd; }

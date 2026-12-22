@@ -11,5 +11,5 @@ the tip of the Karasu's tassel and the Mummy's finger.
 Looked for by eye and by measure over all 70: each portrait's loose parts (anything not joined to the figure) were listed, and no other
 portrait has one that is not the hero's own (a strand of hair, a claw, a droplet).
 
-Left as it is: about seventeen portraits end in a straight upright edge where a wing, a cape or an arm met the side of its painting (the
-Yamabushi and the Karasu most of all). Only a wider painting mends that.
+Sixteen portraits ended in a straight upright edge where a wing, a cape or an arm met the side of its painting (the Yamabushi and the Karasu
+most of all). `tools/portrait-strays/fade.py` fades each cut out softly; only a wider painting would give back what was cut.
