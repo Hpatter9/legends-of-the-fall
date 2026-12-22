@@ -84,8 +84,9 @@ export const camFrame = (c: Cam, W: number, H: number): { zoom: number; tx: numb
  *  rest are struck at the picture's edges (their numbers shown all the same). */
 export const CLOSEST = 2.3;
 export const LEAST = 1.32;
-/** The camera on the foes struck (their feet, page px, and a tile's scale `k`): as close as holding all of them allows, or the thickest knot of them. */
-export function camOn(foes: readonly P[], k: number, W: number, H: number): Cam {
+/** The camera on the foes struck (their feet, page px, and a tile's scale `k`): as close as holding all of them allows, or the thickest knot of them.
+ *  `out`: how far they will be thrown to the right (screen px): it looks that way as far as the leftmost of them allows. */
+export function camOn(foes: readonly P[], k: number, W: number, H: number, out = 0): Cam {
   if (!foes.length) return { x: W / 2, y: H * 0.42, zoom: 1, ax: 0.5, ay: 0.42 };
   const box = (ps: readonly P[]) => {
     const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
@@ -110,7 +111,10 @@ export function camOn(foes: readonly P[], k: number, W: number, H: number): Cam 
     b = box(best);
   }
   // (a little left of the middle: they are thrown to the right; a little low, for the numbers over them)
-  return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 - 18 * k, zoom: clamp(fit(b), LEAST, CLOSEST), ax: 0.46, ay: 0.47 };
+  const zoom = clamp(fit(b), LEAST, CLOSEST);
+  const mid = (b.x0 + b.x1) / 2;
+  const slack = Math.max(0, b.x0 - 24 * k - (mid - (W * 0.46) / zoom));
+  return { x: mid + Math.min(slack, (out * 0.5) / zoom), y: (b.y0 + b.y1) / 2 - 18 * k, zoom, ax: 0.46, ay: 0.47 };
 }
 /** Where it looks at `t`: already there at the cut, drawn slowly closer, and back to the fight's own frame before the light is. */
 export function camAt(on: Cam, b: BlowBeats, t: number, W: number, H: number): Cam {
@@ -132,7 +136,7 @@ export function thrownAt(ms: number, felled: boolean): { x: number; lift: number
   if (ms <= 0) return { x: 0, lift: 0, rot: 0 };
   const lift = Math.sin(Math.PI * seg(ms, 0, 520)) + (felled ? 0.18 : 0.08) * Math.sin(Math.PI * seg(ms, 520, 720));
   const out = easeOut(seg(ms, 0, 640));
-  if (felled) return { x: out, lift, rot: 0.95 * easeOut(seg(ms, 40, 620)) };
+  if (felled) return { x: out, lift, rot: 0.7 * easeOut(seg(ms, 40, 620)) };
   return { x: 0.55 * out * (1 - easeInOut(seg(ms, 700, 1150))), lift: lift * 0.4, rot: 0.42 * Math.sin(Math.PI * seg(ms, 0, 800)) };
 }
 

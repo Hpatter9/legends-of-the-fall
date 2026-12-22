@@ -143,8 +143,9 @@ export class FireBlow implements BlowElement {
     const k = s.k;
     const age = flown(b, t, this.taken[i]);
     const thr = thrownAt(age, fo.felled);
-    // (the throw is the screen's: as far on a board held close as on one held back)
-    const x = (s.spec.out * thr.x) / s.zoom, lift = (s.spec.up * thr.lift) / s.zoom;
+    // (the throw is the screen's: as far on a board held close as on one held back; and never out of the picture)
+    const room = Math.max(10, s.W - 34 * k * s.zoom - s.on[i].x);
+    const x = (Math.min(s.spec.out, room) * thr.x) / s.zoom, lift = (s.spec.up * thr.lift) / s.zoom;
     const at = { x: fo.at.x + x, y: fo.at.y };
     const { U, O } = s;
     // (its ground: high while the river feeds it, low and glowing after)

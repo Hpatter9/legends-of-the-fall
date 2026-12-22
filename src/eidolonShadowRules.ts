@@ -17,7 +17,7 @@ export const CALL_STYLE: CallStyle = 'now';
 export interface ShadowFilm {
   file: string;
   ms: number;
-  cues: readonly (readonly [number, Cue])[];
+  cues: readonly (readonly [at: number, cue: Cue, gain?: number])[];
   /** When the fight's music is let go and when it may come back (ms): it takes about a third of a second to be gone, so it starts that much before the held
    *  quiet, and comes back slowly under the roar. */
   hush: readonly [number, number];
@@ -25,15 +25,37 @@ export interface ShadowFilm {
 /** Each Eidolon's film: whole, and the short call's own cut. */
 export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: ShadowFilm }>> = {
   askel: {
-    // (the coals and the eye; the slope and the first rank thrown; the breath drawn in; a held quiet, with nothing in it; and the roar, all of it at once)
-    full: { file: 'askel', ms: 4450, cues: [[0, 'crackle'], [400, 'fireWhoosh'], [820, 'dash'], [1140, 'dash'], [1240, 'hitHeavy'], [1400, 'hitHeavy'], [1640, 'windGust'], [2550, 'bossImpact'], [2555, 'fireBoom'], [2560, 'fireWhoosh'], [2950, 'fireWhoosh'], [3400, 'fireWhoosh'], [3860, 'fireWhoosh']], hush: [1820, 2550] },
+    // (the coals and the eye; a camp seeing it get up behind their hill; the charge through two ranks; the stop, and the ground opening from under it; the
+    //  breath drawn, every fire going out; a held quiet, with nothing in it; and the roar, all of it at once, and on to us)
+    full: {
+      file: 'askel', ms: 8600, hush: [4700, 5420],
+      cues: [
+        [0, 'crackle'], [200, 'fuse', 0.6], [500, 'fireWhoosh', 0.8], [950, 'earthRumble', 0.8], [1100, 'bossImpact', 0.5], [1300, 'steps', 0.7],
+        [1800, 'dash'], [1820, 'fireWhoosh'], [1930, 'hitHeavy'], [2240, 'hitHeavy'], [2500, 'fireWhoosh', 0.9], [2620, 'dash'], [2920, 'hitHeavy'], [3100, 'dash', 0.9],
+        [3340, 'slam'], [3345, 'bossImpact', 0.8], [3450, 'earthRumble'], [3500, 'crackle'], [3950, 'windGust'], [4500, 'cineWhoosh', 0.7],
+        [5420, 'bossImpact'], [5425, 'fireBoom'], [5430, 'fireWhoosh'], [5800, 'fireWhoosh'], [6200, 'fireBoom', 0.8], [6220, 'fireWhoosh'], [6600, 'deathBurn', 0.6],
+        [6900, 'fireWhoosh'], [7100, 'fireBoom', 0.7], [7300, 'fireWhoosh', 0.9], [7950, 'fireBoom', 0.8], [7960, 'fireWhoosh', 0.8], [8200, 'earthRumble', 0.7],
+      ],
+    },
     short: { file: 'askel-short', ms: 1600, cues: [[0, 'windGust'], [420, 'bossImpact'], [425, 'fireBoom'], [430, 'fireWhoosh'], [900, 'fireWhoosh'], [1230, 'fireWhoosh']], hush: [0, 420] },
   },
   nivra: {
     // (the host on the ice, and she under it; the torches out; her head; one man looking up; the frost goes over them; nothing, over the whole field of them;
     //  one crack, and she brings her head down; and the picture is a sheet of ice, breaking)
-    full: { file: 'nivra', ms: 8550, cues: [[0, 'windGust'], [450, 'earthRumble'], [950, 'frostCrack'], [2400, 'earthRumble'], [2450, 'frostShatter'], [3550, 'bossImpact'], [4120, 'windGust'], [4200, 'shadowHum'], [4820, 'windGust'], [5000, 'frostCrack'], [5500, 'frostCrack'], [7060, 'frostCrack'], [7340, 'swingHeavy'], [7460, 'frostShatter'], [7480, 'earthRumble'], [7800, 'frostShatter'], [8400, 'frostCrack']], hush: [6400, 7060] },
-    short: { file: 'nivra-short', ms: 1800, cues: [[310, 'frostCrack'], [590, 'swingHeavy'], [710, 'frostShatter'], [730, 'earthRumble'], [1050, 'frostShatter'], [1650, 'frostCrack']], hush: [0, 310] },
+    full: {
+      file: 'nivra', ms: 8550, hush: [6110, 7060],
+      cues: [
+        [0, 'windGust', 0.6], [50, 'steps', 0.55], [450, 'earthRumble', 0.8], [500, 'shadowHum', 0.9], [950, 'frostCrack', 0.3], [1300, 'poisonHiss', 0.3], [1650, 'poisonHiss', 0.3],
+        [2400, 'earthRumble'], [2450, 'frostShatter', 0.8], [3000, 'frostCrack', 0.4], [3550, 'bossImpact', 0.8], [4120, 'windGust', 0.4], [4200, 'shadowHum', 0.7],
+        [4800, 'cineWhoosh', 0.9], [4820, 'windGust'], [5000, 'frostCrack', 0.7], [5380, 'windGust', 0.9], [5500, 'frostCrack', 0.8], [5920, 'rustle', 0.9], [6100, 'frostCrack', 0.9],
+        [7060, 'frostCrack'], [7340, 'swingHeavy'], [7460, 'frostShatter'], [7480, 'earthRumble'], [7800, 'frostShatter'], [7805, 'cineHit'], [7810, 'bossImpact'], [8100, 'frostShatter', 0.8], [8120, 'earthRumble', 0.8],
+      ],
+    },
+    // (her eye under the ice they march on; the frost over all of them; her head; and the same breaking)
+    short: {
+      file: 'nivra-short', ms: 1550, hush: [0, 330],
+      cues: [[0, 'shadowHum'], [5, 'earthRumble', 0.8], [330, 'cineWhoosh', 0.9], [335, 'windGust'], [420, 'frostCrack', 0.8], [720, 'swingHeavy', 0.9], [800, 'frostShatter'], [820, 'earthRumble'], [1080, 'frostShatter'], [1085, 'cineHit'], [1090, 'bossImpact'], [1260, 'frostShatter', 0.8]],
+    },
   },
 };
 export const filmOf = (id: string, full: boolean): ShadowFilm => SHADOW_FILMS[id][full ? 'full' : 'short'];

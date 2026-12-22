@@ -174,7 +174,7 @@ export class BlowScene {
       this.bodies.addChild(b.mesh);
       return b;
     });
-    this.cam = camOn(e.foes.map((f) => f.at), e.k, W, H);
+    this.cam = camOn(e.foes.map((f) => f.at), e.k, W, H, spec.element === 'fire' ? spec.out : 0);
     const c0 = camFrame(this.cam, W, H);
     const on = e.foes.map((f) => ({ x: f.at.x * c0.zoom + c0.tx, y: f.at.y * c0.zoom + c0.ty }));
     // (the row of those the camera holds)

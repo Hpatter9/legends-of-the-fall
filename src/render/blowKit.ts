@@ -83,8 +83,8 @@ float al(vec2 d){ vec2 p = vUV + d*uPx; if(p.x < uBox.x || p.y < uBox.y || p.x >
 void main(){
   vec4 t = texture(uTex, vUV); float a = t.a; if(a < 0.02){ o = vec4(0.0); return; } vec3 c = t.rgb/a; float l = dot(c, vec3(0.3,0.59,0.11));
   // (the edge that faces the fire, and a thinner one over the head and shoulders)
-  float edge = max(1.0 - al(vec2(-1.0,0.0)), 0.75*(1.0 - al(vec2(-2.0,0.0)))); edge = max(edge, 0.6*(1.0 - al(vec2(0.0,-1.0)))); float round2 = max(edge, 1.0 - al(vec2(1.0,0.0)));
-  vec3 burnt = vec3(0.055,0.018,0.012) + vec3(0.30,0.09,0.03)*smoothstep(0.30,0.85,l)*uRim + mix(vec3(0.95,0.22,0.03), vec3(1.0,0.72,0.28), uRim)*edge*(0.25 + 0.75*uRim);
+  float edge = max(1.0 - al(vec2(-1.0,0.0)), 0.75*(1.0 - al(vec2(-2.0,0.0)))); edge = max(edge, 0.45*(1.0 - al(vec2(-3.0,-1.0)))); edge = max(edge, 0.7*(1.0 - al(vec2(0.0,-1.0)))); float round2 = max(edge, 1.0 - al(vec2(1.0,0.0)));
+  vec3 burnt = vec3(0.055,0.018,0.012) + vec3(0.40,0.125,0.035)*smoothstep(0.16,0.66,l)*(0.35 + 0.65*uRim) + mix(vec3(0.95,0.22,0.03), vec3(1.0,0.72,0.28), uRim)*edge*(0.25 + 0.75*uRim);
   vec3 ice = mix(vec3(0.10,0.32,0.46), vec3(0.90,0.98,1.0), smoothstep(0.02,0.62,l)) + round2*vec3(0.45,0.50,0.48);
   c = mix(c, burnt, uHot); c = mix(c, ice, uIce); o = vec4(min(c, 1.0)*a, a)*uAlpha;
 }`;

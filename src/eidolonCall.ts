@@ -1077,9 +1077,9 @@ export class EidolonCall {
     const { cues, hush } = filmOf(p.e.id, p.m.BARS);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
-      const [when, cue] = cues[p.filmCues++];
+      const [when, cue, gain] = cues[p.filmCues++];
       // (a short call starts part-way: what is long past is not sounded)
-      if (at * 1000 - when < 200) play(cue);
+      if (at * 1000 - when < 200) playAll([{ cue, gain }]);
     }
   }
   private hush(p: Playing, on: boolean): void {
