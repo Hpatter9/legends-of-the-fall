@@ -17,6 +17,8 @@ FILMS = {
         (4.80, 'cineWhoosh-1', 0.9, 0.55), (4.82, 'windGust-2', 1.1, 0.7), (5.0, 'frostCrack-2', 0.7), (5.16, 'frostCrack-1', 0.7, 1.2), (5.38, 'windGust-1', 1.0, 1.1), (5.5, 'frostCrack-1', 0.8), (5.7, 'frostCrack-2', 0.8, 1.2), (5.92, 'rustle-1', 0.9), (6.0, 'rustle-2', 0.8), (6.12, 'frostCrack-1', 0.9, 0.85), (6.26, 'frostCrack-2', 0.8, 0.8),
         # (nothing, over the whole field of them, to the crack)
         (7.06, 'frostCrack-1', 1.0, 1.5), (7.16, 'frostCrack-2', 0.9, 1.1), (7.34, 'swingHeavy-1', 1.0, 0.5), (7.46, 'frostShatter-2', 1.2, 1.0), (7.48, 'earthRumble-1', 1.4, 0.8), (7.6, 'frostShatter-1', 1.2, 0.9), (7.80, 'frostShatter-1', 1.5, 0.8), (7.80, 'cineHit-1', 1.1, 0.7), (7.81, 'bossImpact-1', 1.3, 0.6), (8.1, 'frostShatter-2', 1.2, 0.65), (8.12, 'earthRumble-1', 1.3, 0.7)]),
+    'nivracall-short': (1.6, [], [
+        (0.0, 'cineWhoosh-1', 0.9, 0.7), (0.0, 'windGust-2', 1.1, 0.9), (0.12, 'frostCrack-2', 0.7), (0.30, 'frostCrack-1', 0.8, 1.2), (0.56, 'swingHeavy-1', 0.9, 0.6), (0.70, 'frostShatter-2', 1.2, 1.0), (0.72, 'earthRumble-1', 1.3, 0.8), (1.08, 'frostShatter-1', 1.5, 0.8), (1.08, 'cineHit-1', 1.1, 0.7), (1.09, 'bossImpact-1', 1.3, 0.6), (1.26, 'frostShatter-2', 1.2, 0.65)]),
     'nivracall-b': (4.8, [('villain.opus', 0.0, 0.0, 1.65, 0.4, 0.3, 0.1), ('boss.opus', 0.0, 2.1, 2.7, 0.6, 0.05, 0.3)], [
         (0.0, 'windGust-1', 0.9), (0.0, 'shadowHum-1', 0.5, 0.55), (0.35, 'runeSlide-1', 0.5, 0.5), (0.9, 'runeSlide-2', 0.5, 0.5), (0.6, 'frostCrack-2', 0.25, 0.7), (0.8, 'cineWhoosh-2', 0.4, 0.5), (1.5, 'bossImpact-1', 0.5, 0.6),
         # (nothing, at the top of it)

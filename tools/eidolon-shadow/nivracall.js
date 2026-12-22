@@ -119,6 +119,12 @@ function a(t, G, C) {
   if (t < 7.05) return field(lerp(3.42, 3.70, seg(t, 6.42, 7.05)), G, C); if (t < 7.33) return field(lerp(3.72, 4.0, seg(t, 7.05, 7.33)), G, C); if (t < 7.80) return field(4.0, G, C, { drop: seg(t, 7.33, 7.82) }); field(lerp(4.10, 4.8, seg(t, 7.80, 8.6)), G, C, { drop: 1 });
 }
 
+/** The short cut: the breath, the frost over all of them, an instant of nothing, her head coming down, and the breaking. Its last third of a second is the long film's, picture for picture. */
+function brief(t, G, C) {
+  if (t < 0.50) return field(lerp(2.12, 2.849, seg(t, 0, 0.48)), G, C, { gutter: 1 }); if (t < 1.08) return field(4.0, G, C, { drop: lerp(0, 1, seg(t, 0.58, 1.08)) });
+  const q = t < 1.25 ? lerp(7.80, 8.25, seg(t, 1.08, 1.25)) : t + 7; G.uTime = C.uTime = q; C.uSeed = Math.round(q * 24) % 251; a(q, G, C);
+}
+
 // ---- b. The avalanche ------------------------------------------------------------------------------------------------------------------------------------------
 
 const PK = [372, 330], SL = 1.72, FOOT = 1420; // (the mountain: its peak, how steep it is, and the ground it stands on)
@@ -173,6 +179,7 @@ export default {
   glass: 'nivracall', ink: '#e4fbf6', G0, C0, lands: ['snow'], pics: ['nivra-head'], ready: () => nivra.ready(),
   films: {
     a: { total: 8.6, fadeIn: 0, fadeOut: 0, draw: a, words: [[['NIVRA', 'the Rime Wyrm'], 0.10, 1.6, { name: true, y: 225 }]] },
+    short: { total: 1.6, fadeIn: 0, fadeOut: 0, draw: brief, words: [] },
     b: { total: 4.8, fadeIn: 0, fadeOut: 0, draw: b, words: [[['NIVRA', 'the Rime Wyrm'], 0.12, 1.1, { name: true, y: 205 }]] },
   },
 };
