@@ -394,3 +394,7 @@ test('the ultimate\'s sheet says how it is fired: the row shows ULT', () => {
   assert.equal(s.rows.find(([k]) => k === 'To fire')![1], 'Tap the hero’s row when it shows ULT');
   assert.ok(keyOf(s.skill).length > 0);
 });
+
+test('a knight of an old name is not in Kwame’s stories (his codex page told of a "Sir Aldric")', () => {
+  for (const f of ['quipData', 'sim/codexLore', 'sim/sceneFamilies']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /Aldric/, f);
+});

@@ -232,6 +232,9 @@ function fadeIn(): void {
 const effectsLevel = () => sliderGain(settings().effects);
 const musicLevel = () => sliderGain(settings().music);
 
+/** How loud a film plays (its sound is one track, led by its music, so it goes with the Music slider): 0 with the sound switched off. */
+export const filmLevel = (): number => (muted ? 0 : musicLevel());
+
 /** The settings page changed a volume: the buses follow. Ambience goes with the music setting, ui and the show with effects. */
 function applyLevels(): void {
   if (!engine) return;

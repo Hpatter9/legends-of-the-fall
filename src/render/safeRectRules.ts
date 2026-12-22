@@ -76,6 +76,17 @@ export function safeRect(view: Rect, covers: readonly Rect[], o: { margin?: numb
  *  shown (hidden, display none, no size) are skipped when they are measured. */
 export const CAM_COVERS = ['#top', '#twistBanner', '#hudSpells', '#bossBar', '#comboBar', '#synCol', '#tacticBtn', '#ultDock', '#panel'] as const;
 
+/** FIX-RUNS: the small controls that hang over the board in a deploy: the camera's room is not cut for them (they would cost it a whole band),
+ *  but no placement tile or hero may stand under one (`deployCam.ts` `deployClear`), nor under any cover above or registered later. */
+export const DEPLOY_COVERS = ['#formBtn', '#relicSeal', '#runeBand'] as const;
+
+/** FIX-RUNS: the pairs of boxes that lie over one another, by name (the check that no two of a screen's controls ever do). */
+export function overlapping(boxes: readonly (Rect & { id: string })[]): [string, string][] {
+  const out: [string, string][] = [];
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => overlaps(a, b) && out.push([a.id, b.id])));
+  return out;
+}
+
 /** One step of `dt` ms easing each edge of `cur` towards `to` (the safe rect changes as the spell row comes in and the boss's bar shows:
  *  the view glides rather than jumping). */
 export function easeRect(cur: Rect, to: Rect, dt: number, ms: number): Rect {

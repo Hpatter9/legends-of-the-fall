@@ -128,9 +128,10 @@ export class RoadMapView {
   }
 
   fit(): void {
-    const r = this.root.getBoundingClientRect();
-    const vw = Math.round(r.width);
-    const vh = Math.round(r.height);
+    // (FIX-UI: its laid-out size, not its box on the screen: measured while its sheet was still growing into place, the map came out a
+    // little small and left a bare strip at its right and its foot)
+    const vw = this.root.clientWidth;
+    const vh = this.root.clientHeight;
     if (!vw || !vh) return;
     const res = mapRes(window.devicePixelRatio || 1, saverOn());
     if (vw !== this.vw || vh !== this.vh || res !== this.res) {

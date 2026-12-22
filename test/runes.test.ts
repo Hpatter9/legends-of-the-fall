@@ -147,7 +147,7 @@ test('runes give their numbers in the fight, on top of the kit, by level', () =>
   assert.ok(RUNE_STATS.ember.atk! * k >= 0.12 && RUNE_STATS.hawk.crit! * k >= 0.1, 'level I is felt at once');
   assert.ok(Math.abs(s.def - RUNE_STATS.bulwark.def! * k) < 1e-9);
   assert.ok(Math.abs(s.hp - RUNE_STATS.bulwark.hp! * k) < 1e-9);
-  assert.ok(Math.abs(s.tal!.pow - RUNE_STATS.arcana.pow! * 2 * k) < 1e-9, 'Arcana is skill power');
+  assert.ok(Math.abs(s.tal!.runePow - RUNE_STATS.arcana.pow! * 2 * k) < 1e-9, 'Arcana is skill power');
   // (every rune carries its kind's signature, stronger by level; level V adds the flourish, stronger than before)
   assert.deepEqual(s.abilities.map((a) => a.id).sort(), ['emberBurst', 'inkWell', 'parryBlow']);
   assert.equal(s.abilities.find((a) => a.id === 'emberBurst')!.s, SIGNATURE_S[3]);

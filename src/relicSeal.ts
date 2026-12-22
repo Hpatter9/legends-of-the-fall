@@ -54,6 +54,8 @@ export class RelicSeal {
     this.fighting = b?.phase === 'fight';
     const shown = on && this.load.length > 0;
     if (this.root.hidden === shown) this.root.hidden = !shown;
+    // (FIX-RUNS: the Formation button stands beside it, not over it: tactics.css)
+    document.body.classList.toggle('hasSeal', shown);
     if (!shown && this.card) this.card.close();
   }
 

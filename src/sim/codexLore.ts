@@ -79,7 +79,7 @@ export const HERO_STORY: Record<string, string> = {
   orrun: 'The first forest grew in Orrun’s antlers, long before anyone thought to name a tree. Beneath his stone ribs, an emerald heart still remembers every root.',
   nyxara: 'Nyxara once ruled a future that the world chose to forget. Each of her spectral hands holds another ending, and she is becoming remarkably selective.',
 
-  knight: 'Sir Aldric guarded the gate for forty winters without once inquiring why. They say a blow that falls upon his oak shield vibrates through the castle foundations, rattling every kettle.',
+  knight: 'Kwame guarded the gate for forty winters without once inquiring why. They say a blow that falls upon his oak shield vibrates through the castle foundations, rattling every kettle.',
   samurai: 'He crossed the eastern ocean carrying one blade and an unspoken oath. No soul has dared ask what he promised, largely because he looks like a man who dislikes small talk.',
   kunoichi: 'Moonlit slates and a brisk breeze are all she requires. She was already crouching behind your left shoulder before you even had the bright idea to look behind you.',
   archer: 'She hunted the freezing crags where one high arrow outmatches three from the mud. She has never missed a stag, and no enemy has ever survived to critique her aim.',
