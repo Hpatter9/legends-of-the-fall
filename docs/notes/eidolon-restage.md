@@ -110,8 +110,19 @@ middle of the strike's frame or the cut's, 35 to 70 ms of it here, because somet
 | Askel, his foes outliving it: the two frames | 104 | 87 |
 | Nivra, the same | 114 | 103 |
 
-A single frame of 130 to 490 ms still comes now and then half a second to a second after the strike, before and after this alike; what it is was not found. The
-pictures are the same (`film.mjs --shots`, to a frame of the camera's ease, as two films of one build differ).
+**The late frame** (130 to 490 ms, half a second to a second after the strike), traced over some two dozen calls (`join.mjs --late`):
+
+- **Mostly this machine.** Every one had been seen with two builds running side by side. Alone, the worst whole frame was 80 to 177 ms, about half of it the browser
+  handing the picture to this machine's software graphics (`Commit`); with two more beside it, 224 to 584 ms, of which the page's thread ran 72 to 195.
+- **Ours, mended:** the ailments' sheet was the one large sheet not made ready before the fight, so a visit's first burn or chill, in any fight, decoded its two million
+  pixels there and then: 137 to 188 ms, with Nivra's second hit about a second after the strike. It is kept ready now (`statusArt.ts`). And a wave won on the strike was "between
+  fights" at once, so any sheet still to go to the graphics card went under the blow, 30 to 84 ms each: none goes while a show is on.
+- **Ours, mended, on the strike itself:** Duchess's word on a great blow asked where she stood on that frame, 47 to 55 ms: asked just after it now.
+- A visit's first call, alone, two readings each, the longest frame's work: Askel 270 and 200 ms before, 58 and 62 after; Nivra 280 and 165, then 128 and 75.
+- **Left:** the first attack drawn from a fighter's sheet in a visit measures two of its frames (`attackCentre` in `sheets.ts`), some 60 ms, much of it likely the
+  sheet's own picture being decoded again. Once a sheet, in any fight; making them ahead would hold more pictures for a gain seldom seen.
+
+The pictures are the same (`film.mjs --shots`, to a frame of the camera's ease, as two films of one build differ).
 
 **Memory**, the page's own process, rubbish collected first: a film adds about 30 MB while it plays and gives most of it back (6 to 44 MB more some seconds after, which
 is this machine's scatter); its player is gone. Kept for good, an Eidolon: 1.8 MB of last pictures and 2.4 MB of films. The blow leaves 5 to 18 MB on the graphics card, which the
