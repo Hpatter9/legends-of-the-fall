@@ -124,15 +124,27 @@ else {
 }
 const frame = async (name) => {
   // (the film where the call's clock is, its picture there before ours is taken)
-  await page.evaluate(async () => {
+  const at = await page.evaluate(async () => {
     const p = window.__game.eid.p, v = document.querySelector('.ecFilm');
-    if (!v || !p) return;
+    if (!v || !p) return null;
     if (v.readyState < 2) await new Promise((ok) => { v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', ok, { once: true }); });
-    if (p.t < p.m.EXIT) return void (v.style.visibility = 'hidden');
+    if (p.t < p.m.EXIT) {
+      v.style.visibility = 'hidden';
+      return null;
+    }
     const at = Math.min(v.duration - 0.02, Math.max(0, (p.m.STRIKE - p.m.EXIT - (p.m.STRIKE - p.t)) / 1000));
-    if (Math.abs(v.currentTime - at) < 0.004) return;
-    await new Promise((ok) => { v.addEventListener('seeked', ok, { once: true }); v.currentTime = at; });
+    if (Math.abs(v.currentTime - at) < 0.004) return null;
+    // (now and then the browser never says a seek is done: asked again, by the tool's clock, as the page's stands still)
+    window.__sought = false;
+    v.addEventListener('seeked', () => (window.__sought = true), { once: true });
+    v.currentTime = at;
+    return at;
   });
+  for (let i = 1; i <= 400 && at !== undefined && at !== null; i++) {
+    if (await page.evaluate(() => window.__sought || !document.querySelector('.ecFilm'))) break;
+    if (i % 100 === 0) { console.log('a seek asked again at', at); await page.evaluate((x) => { const v = document.querySelector('.ecFilm'); if (v) v.currentTime = x + 0.001; }, at); }
+    await new Promise((ok) => setTimeout(ok, 10));
+  }
   if (SHOTS) return void (await page.screenshot({ path: `${SHOTS}/${String(name).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 88 }));
   const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
   if (!ff.stdin.write(buf)) await new Promise((ok) => ff.stdin.once('drain', ok));

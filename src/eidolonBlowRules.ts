@@ -43,11 +43,11 @@ export interface BlowSpec {
   up: number;
   /** What lies on the ground after: which tiles are the strike's own shape (`eidolonCall.ts`). */
   ground: 'scorch' | 'ice';
-  /** The sounds of each hit, and how loud: kept under full together, for the film's own roar is still dying as the first lands. */
+  /** The sounds of each hit, and how loud: as the film ends its own roar has died to half, so the first is what is heard (nothing passes full: measured). */
   sounds: readonly (readonly { cue: Cue; gain: number }[])[];
 }
 export const BLOWS: Readonly<Record<string, BlowSpec>> = {
-  askel: { element: 'fire', beats: { OPEN: 320, HOLD: 330, HOLD_MS: 170, SPENT: 820, PASSED: 1160, BACK: 1720, LIGHT: 1740, END: 2200 }, hits: [0], tall: 0.3, over: 0.7, out: 62, up: 66, ground: 'scorch', sounds: [[{ cue: 'fireBoom', gain: 0.7 }, { cue: 'ultImpact', gain: 0.6 }]] },
+  askel: { element: 'fire', beats: { OPEN: 320, HOLD: 330, HOLD_MS: 170, SPENT: 820, PASSED: 1160, BACK: 1720, LIGHT: 1740, END: 2200 }, hits: [0], tall: 0.3, over: 0.7, out: 62, up: 66, ground: 'scorch', sounds: [[{ cue: 'fireBoom', gain: 1.1 }, { cue: 'ultImpact', gain: 1 }]] },
   // (the slabs fall; a held breath, nothing moving; the cracks run; every block bursts at once, and the second hit is that)
   nivra: { element: 'ice', beats: { OPEN: 520, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1500, BACK: 1780, LIGHT: 1800, END: 2240 }, hits: [0, 1080], tall: 0, over: 0.7, out: 46, up: 40, ground: 'ice', sounds: [[{ cue: 'frostShatter', gain: 0.8 }], [{ cue: 'frostShatter', gain: 1 }, { cue: 'ultImpact', gain: 0.7 }]] },
 };
