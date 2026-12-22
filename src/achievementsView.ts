@@ -120,7 +120,7 @@ function toast(line: string): void {
  *  skill's sheet in a fight, Settings) the toasts wait in their queue, and show once it closes. */
 // (FIX-UI: and the run's recap, whose waves, time and gold a toast lay over)
 // (FIRST-HOUR: the wave's result card counts too: the first win's achievement toast sat on its gold, crowns and stars)
-const CARDS = '.om, #hmSheet:not([hidden]), .uiSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden]), #recap:not([hidden])';
+const CARDS = '.om, #hmSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden])';
 // (FIX-RUNS: and a deploy: its board, its bench and the king's relics are all in use, and the lane lay over the seal and the placement rows. The
 // toasts wait for the fight, whose lane is clear, or the camp)
 const deploying = (): boolean => document.body.dataset.phase === 'deploy' && !!document.getElementById('home')?.hidden;

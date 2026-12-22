@@ -222,7 +222,7 @@ async function clear(w, rounds = 30, keep = null) {
 /** The topmost card or page shut. */
 async function shut(w) {
   await ev(w, () => {
-    const v = [...document.querySelectorAll('.omVeil')].filter((e) => e.checkVisibility?.()).pop();
+    const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((e) => e.checkVisibility?.()).pop();
     const b = v && [...v.querySelectorAll('button')].find((x) => /^(Close|‹ Back|Got it|Done)$/.test(x.textContent?.trim() ?? ''));
     if (b) return b.click();
     (v?.querySelector('.omBack') ?? v?.querySelector('.omPrimary'))?.click();
@@ -232,7 +232,7 @@ async function shut(w) {
 /** Back on the home screen's first page, everything shut. */
 async function home(w) {
   for (let i = 0; i < 6; i++) {
-    const up = await ev(w, () => [...document.querySelectorAll('.omVeil')].some((e) => e.checkVisibility?.()));
+    const up = await ev(w, () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].some((e) => e.checkVisibility?.()));
     if (!up) break;
     await shut(w);
   }
@@ -386,7 +386,7 @@ const SCENES = {
     for (const id of ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'hall', 'shrine', 'sanctum', 'heroHall']) {
       await ev(w, (id) => { const h = window.__game.home; id === 'chapel' && !h.meta.chapel ? h.openChapel() : h.openBuilding(id); }, id).catch((e) => w.fails.push(`castle ${id}: ${e.message.split('\n')[0]}`));
       await wait(w, 500);
-      if (!(await ev(w, () => [...document.querySelectorAll('.omVeil')].some((e) => e.checkVisibility?.())))) { say('building', `${id}: no card`); continue; }
+      if (!(await ev(w, () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].some((e) => e.checkVisibility?.())))) { say('building', `${id}: no card`); continue; }
       await shot(w, `building-${id}`);
       say(`building ${id}`, (await words(w, '.omVeil')).slice(0, 260));
       if (await toFoot(w, '.omVeil')) await shot(w, `building-${id}-foot`);
@@ -438,7 +438,7 @@ const SCENES = {
         const off = await b.isDisabled();
         await b.click({ force: true }).catch(() => {});
         await shot(w, `hero-${kind}-btn-${label.toLowerCase().replace(/\W+/g, '-')}${off ? '-disabled' : ''}`, { ms: 700 });
-        if (await ev(w, () => [...document.querySelectorAll('.omVeil')].some((e) => e.checkVisibility?.()))) { say(`hero ${kind} ${label}`, (await words(w, '.omVeil')).slice(0, 300)); await shut(w); }
+        if (await ev(w, () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].some((e) => e.checkVisibility?.()))) { say(`hero ${kind} ${label}`, (await words(w, '.omVeil')).slice(0, 300)); await shut(w); }
       }
       await ev(w, () => window.__game.home.closeSheet?.());
       await wait(w, 300);
@@ -525,7 +525,7 @@ const SCENES = {
       await e.evaluate((x) => x.scrollIntoView({ inline: 'center', block: 'nearest' })).catch(() => {});
       await e.click({ force: true }).catch(() => {});
       await shot(w, `king-${name}`, { ms: 600 });
-      if (await ev(w, () => [...document.querySelectorAll('.omVeil')].some((x) => x.checkVisibility?.()))) { say(`king ${name}`, (await words(w, '.omVeil')).slice(0, 300)); await shut(w); }
+      if (await ev(w, () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].some((x) => x.checkVisibility?.()))) { say(`king ${name}`, (await words(w, '.omVeil')).slice(0, 300)); await shut(w); }
     }
   },
   async spells(w) {
@@ -582,7 +582,7 @@ const SCENES = {
         await wait(w, 700);
         if (!(await w.page.locator('.cxOverlay, .omVeil').count())) break;
         await shot(w, `codex-${name}-entry${k}`);
-        await ev(w, () => { const o = document.querySelector('.cxOverlay'); if (o) [...o.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Close')?.click(); else { const v = [...document.querySelectorAll('.omVeil')].pop(); v?.querySelector('.omBack')?.click(); } });
+        await ev(w, () => { const o = document.querySelector('.cxOverlay'); if (o) [...o.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Close')?.click(); else { const v = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].pop(); v?.querySelector('.omBack')?.click(); } });
         await wait(w, 300);
       }
     }

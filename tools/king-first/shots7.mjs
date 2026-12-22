@@ -68,7 +68,7 @@ const thin = (page, side) => page.evaluate((s) => { for (const u of window.__gam
 const closeTips = (page) => page.evaluate(() => document.querySelectorAll('#tutorialCard').forEach((v) => v.dispatchEvent(new Event('omclose'))));
 /** The quest board opened on a quest's paper, and a button of its pressed (by its words). */
 async function onPaper(page, id, name, w, press) {
-  await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+  await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
   await page.evaluate((q) => window.__game.home.openQuests('board', q), id);
   await page.waitForTimeout(1500);
   await shot(page, name, w);

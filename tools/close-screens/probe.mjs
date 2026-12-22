@@ -58,7 +58,7 @@ await page.waitForTimeout(2500);
 await page.evaluate(() => document.getElementById('result').click());
 await page.waitForTimeout(500);
 await page.evaluate(() => document.getElementById('next').click());
-await page.waitForFunction(() => !document.getElementById('recap').hidden, null, { timeout: 20000 });
+await page.waitForFunction(() => !!document.getElementById('recap'), null, { timeout: 20000 });
 await page.waitForTimeout(2500);
 console.log('recap up', JSON.stringify(await census()));
 await page.evaluate(() => document.querySelector('#recap .rcFoot button').click());

@@ -217,14 +217,14 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
   await page.goto(base, { timeout: 180000 }).catch((e) => rec.bad.push(`${rec.where}: the page did not open: ${e.message}`));
   await page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 120000 }).catch(() => rec.bad.push(`${rec.where}: the camp did not open`));
   await wait(2500);
-  const home = () => page.evaluate(() => { const g = window.__game; document.querySelectorAll('.omVeil').forEach((v) => v.remove()); g.home.open(); g.home.show('battle'); });
+  const home = () => page.evaluate(() => { const g = window.__game; document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()); g.home.open(); g.home.show('battle'); });
   /** Every button on the layer on top, pressed once each (and what that opens, one level down), backing out after each. */
   const pressed = new Set();
   const crawl = async (label, depth = 1) => {
     for (let n = 0; n < 60; n++) {
       const b = await page.evaluate(([danger, done]) => {
         const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }); };
-        const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+        const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
         const layer = veils.at(-1) ?? document.body;
         const key = (e) => `${layer.id || 'page'}|${e.id}|${(e.textContent ?? '').trim().slice(0, 28)}|${e.className}`;
         for (const e of layer.querySelectorAll('button, [role="button"], summary, .omChoice, .omPick, .omRow')) {
@@ -245,13 +245,13 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
       at(`${label}: ${b.k.split('|')[2] || b.k.split('|')[1] || 'a button'}`);
       await page.touchscreen.tap(b.x, b.y);
       await wait(700);
-      const now = await page.evaluate(() => ({ veils: [...document.querySelectorAll('.omVeil')].filter((e) => e.getBoundingClientRect().width > 0).length, home: !document.getElementById('home').hidden, phase: document.body.dataset.phase }));
+      const now = await page.evaluate(() => ({ veils: [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((e) => e.getBoundingClientRect().width > 0).length, home: !document.getElementById('home').hidden, phase: document.body.dataset.phase }));
       if (!now.home) return 'left';
       if (now.veils > b.veils) {
         if (depth > 0) await crawl(label, depth - 1);
         // (back out by the card's own way out)
         for (let i = 0; i < 4; i++) {
-          const more = await page.evaluate((n) => { const vs = [...document.querySelectorAll('.omVeil')].filter((e) => e.getBoundingClientRect().width > 0); if (vs.length <= n) return false; const v = vs.at(-1); const out = v.querySelector('.omBack') ?? [...v.querySelectorAll('button')].find((x) => /^(close|‹ back|back|got it|later|not now|continue|done)$/i.test(x.textContent.trim())); if (out) out.click(); else v.remove(); return true; }, b.veils);
+          const more = await page.evaluate((n) => { const vs = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((e) => e.getBoundingClientRect().width > 0); if (vs.length <= n) return false; const v = vs.at(-1); const out = v.querySelector('.omBack') ?? [...v.querySelectorAll('button')].find((x) => /^(close|‹ back|back|got it|later|not now|continue|done)$/i.test(x.textContent.trim())); if (out) out.click(); else v.remove(); return true; }, b.veils);
           if (!more) break;
           await wait(350);
         }
@@ -325,7 +325,7 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
       const began = await page.evaluate(([army, stage, eid, party]) => {
         try {
           const g = window.__game;
-          document.querySelectorAll('.omVeil').forEach((v) => v.remove());
+          document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove());
           g.closeResult?.();
           if (g.meta.eidolons) Object.assign(g.meta.eidolons, { horn: 1000, chosen: eid, confirmed: true });
           const r = JSON.parse(JSON.stringify(g.run));
@@ -358,7 +358,7 @@ async function tour(page, rec, base, { fresh = false, offline = false } = {}) {
     }
   }
   at('the end of the tour');
-  await page.evaluate(() => { const g = window.__game; g.closeResult?.(); document.querySelectorAll('.omVeil').forEach((v) => v.remove()); g.home.open(); }).catch(() => {});
+  await page.evaluate(() => { const g = window.__game; g.closeResult?.(); document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()); g.home.open(); }).catch(() => {});
   await wait(1500);
 }
 
@@ -437,7 +437,7 @@ async function update(base, listed, fail) {
   // (a run begun and a wave fought, so the save holds a run under way)
   const begin = (army, stage) => page.evaluate(([army, stage, party]) => {
     const g = window.__game;
-    document.querySelectorAll('.omVeil').forEach((v) => v.remove());
+    document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove());
     g.closeResult?.();
     const r = JSON.parse(JSON.stringify(g.run));
     Object.assign(r, { seed: 5000 + stage, mode: { kind: 'army', army }, stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: party.map((kind, k) => ({ id: 100 + k, kind, grade: 2, paid: 30 })), squad: [], nextId: 200 });

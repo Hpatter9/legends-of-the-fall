@@ -2,8 +2,6 @@
 import { TrophyWallModal, BOSS_TROPHIES } from '../../src/trophyWall';
 import { startedMeta } from '../../src/sim/meta';
 const wall = new TrophyWallModal();
-wall.root.id = 'trophyPaintFixture';
-document.body.append(wall.root);
 (window as any).__trophyPaint = {
   open(unlocked: boolean) {
     wall.close();

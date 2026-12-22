@@ -263,7 +263,7 @@ export class Tavern {
     this.upBtn.addEventListener('click', () => this.upgrades?.onUpgrades());
     btns.append(this.questBtn, this.upBtn, trophies, roster);
     if (!this.quests) this.questBtn.hidden = true;
-    this.root.append(this.canvas, this.count, btns, this.edgeL, this.edgeR, this.nav, this.trophyModal.root);
+    this.root.append(this.canvas, this.count, btns, this.edgeL, this.edgeR, this.nav);
     this.ctx.imageSmoothingEnabled = false;
     onSettings(() => (this.saver = saverOn()));
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', (e) => (this.reduced = e.matches));

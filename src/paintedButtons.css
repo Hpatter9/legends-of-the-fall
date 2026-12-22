@@ -13,7 +13,7 @@ button:not([class]):not(#mute):not(#gear):not(#speed),
 button.small, button.pbPlate, button.pbSecondary,
 .omFoot button, button.omBack,
 #hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop, #gachaClose:not(.primary),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
+:is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
   padding: 6px 15px; color: #f4ead2; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
@@ -22,12 +22,12 @@ button:not([class]):not(#mute):not(#gear):not(#speed):active:not(:disabled),
 button.small:active:not(:disabled), button.pbPlate:active:not(:disabled), button.pbSecondary:active:not(:disabled),
 .omFoot button:active:not(:disabled), button.omBack:active:not(:disabled),
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):active:not(:disabled),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
+:is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; background: none; box-shadow: none; transform: translateY(1px);
 }
 button:not([class]):not(#mute):not(#gear):not(#speed):disabled, button.small:disabled, button.pbPlate:disabled, .omFoot button:disabled,
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):disabled,
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
+:is(.asBack, .heroBack, .shopClose, .qlShut, .ecnShut, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
   border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4;
 }
 button.primary, button.pbPrimary, .omFoot button.omPrimary, .omFoot button.primary {
@@ -250,10 +250,10 @@ body[data-phase='deploy'] #buttons #homeBtn::before { background-image: url(ui/b
    button keeps its plate and its words, with its medallion before them, as Hire, Fight and Merge all have theirs; the glyphs take the
    place of a bare character (×, ⓘ, −, +), the button's words kept for a reader.
    -------------------------------------------------------------------------- */
-#result #next::before, #revealAll::before, #pull1::before, #pull10::before, #askNo::before, #askYes::before, #gachaClose::before, #asumOk::before {
+#next::before, #revealAll::before, #pull1::before, #pull10::before, #askNo::before, #askYes::before, #gachaClose::before, #asumOk::before {
   content: ''; display: inline-block; flex: none; width: 26px; height: 26px; margin-right: 6px; vertical-align: middle; background: center / contain no-repeat;
 }
-#result #next::before { width: 30px; height: 30px; background-image: url(ui/buttons/next-stage.webp); }
+#next::before { width: 30px; height: 30px; background-image: url(ui/buttons/next-stage.webp); }
 #revealAll::before { background-image: url(ui/buttons/reveal-all.webp); }
 #pull1::before { background-image: url(ui/buttons/pull-1.webp); }
 #pull10::before { background-image: url(ui/buttons/pull-10.webp); }
@@ -303,7 +303,7 @@ button.asFight.primary::before {
   content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; background: url(ui/buttons/fight.webp) center / contain no-repeat;
 }
 .asCont::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/continue.webp) center / contain no-repeat; }
-.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut { white-space: nowrap; }
+.asBack, .heroBack, .shopClose, .qlShut, .ecnShut { white-space: nowrap; }
 
 /* --------------------------------------------------------------------------
    8. THE FIGHT HUD: the spell orbs in the painted rings (gold, lit while armed, bronze while it cannot be paid), the mana's drop, the
@@ -443,15 +443,15 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
    the Sanctum's Continue and Use 10 stones (a flat green bar and an unframed brown one, `hall.ts`), the War Council's March to battle (green),
    the wave card's Run recap and Next stage (green) and the run recap's Continue (the wooden skill plate). Each now wears the gold plate;
    the selectors outweigh those rules (two ids and a class), which `hall.ts` lays at run time after this sheet. */
-#gacha #gachaClose.primary, #gacha .pulls #pull10.primary, #party #ptGo.primary, #result #next.primary, #recap .rcFoot > button.primary {
+#gacha #gachaClose.primary, #gacha .pulls #pull10.primary, #party #ptGo.primary, #resultCard #next.primary, #recap .rcFoot > button.primary {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch;
   color: #fff7e2; text-shadow: 0 1px 2px #2a1600, 0 0 4px #2a1600cc, 0 0 1px #000;
 }
-:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #result #next, #recap .rcFoot > button).primary:active:not(:disabled) {
+:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #resultCard #next, #recap .rcFoot > button).primary:active:not(:disabled) {
   border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch; background: none; transform: translateY(1px);
 }
-:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #result #next, #recap .rcFoot > button).primary:disabled {
+:is(#gacha #gachaClose, #gacha .pulls #pull10, #party #ptGo, #resultCard #next, #recap .rcFoot > button).primary:disabled {
   border-image: url(ui/buttons/plate-primary-off.webp) var(--plate-primary-slice) / var(--plate-primary-width) / 0 stretch; background: none; filter: none; opacity: 1;
 }
 

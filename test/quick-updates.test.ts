@@ -4,6 +4,7 @@
 // one; a tab keeps its limits; the caches of the worker players have today are taken over without a file fetched twice.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { fetchingLine, heard, QUIET_MS } from '../src/updateProgressRules';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { ASK_EVERY_MS, takeOverDue } from '../src/updateReadyRules';
@@ -88,6 +89,7 @@ class Phone {
       .replace("'__VERSION__'", JSON.stringify(name))
       .replace('__FILES__', JSON.stringify(paths))
       .replace("'__HASHES__'", `'${paths.map((p) => hash(bytes(files[p]))).join('')}'`)
+      .replace("'__SIZES__'", `'${paths.map((p) => Math.ceil(bytes(files[p]).length / 1024).toString(36)).join(',')}'`)
       .replace('__SHELL__', JSON.stringify(SHELL));
     const on: Record<string, (e: unknown) => void> = {};
     const self = {
@@ -518,13 +520,47 @@ describe('QUICK-UPDATES: the handover', () => {
   });
 });
 
+describe('UPDATE-PROGRESS: how far a new version has come', () => {
+  const MB = 1048576;
+  it('the line says how many of how many megabytes; nothing on the first visit, once it has ended, or when no word comes for a minute', () => {
+    const f = heard(null, { kind: 'fetching', done: 4.4 * MB, of: 10.2 * MB }, 1000, true);
+    assert.equal(fetchingLine(f, 1500), 'Fetching the new version, 4 of 10 MB');
+    assert.equal(fetchingLine(heard(f, { kind: 'fetching', done: 11 * MB, of: 10.2 * MB }, 1000, true), 1500), 'Fetching the new version, 10 of 10 MB');
+    assert.equal(fetchingLine(heard(f, { kind: 'fetching', done: 5, of: 9000 }, 1000, true), 1500), 'Fetching the new version');
+    assert.equal(fetchingLine(f, 1000 + QUIET_MS + 1), null, 'cut off');
+    assert.equal(heard(f, { kind: 'fetching', end: true }, 2000, true), null);
+    assert.equal(heard(null, { kind: 'fetching', done: 1, of: 10 * MB }, 1000, false), null, 'the first visit fetches the game itself');
+    assert.equal(heard(f, { kind: 'other' }, 2000, true), f);
+    assert.equal(fetchingLine(null, 0), null);
+  });
+  it('the new version\'s worker tells the open pages what an update comes to, and its end; a failed one ends too; no update, no word', async () => {
+    const v1 = version(1);
+    const big = 'x'.repeat(300 * 1024);
+    const p = await installed(v1);
+    const said: { kind: string; done?: number; of?: number; end?: boolean }[] = [];
+    p.pages = [{ postMessage: (m: never) => said.push(m) }];
+    const flushed = () => new Promise((ok) => setTimeout(ok, 20));
+    assert.equal(await p.update('v2', version(2, { 'art/pic7.webp': big })), true);
+    await flushed();
+    assert.ok(said.length >= 2 && said.every((m) => m.kind === 'fetching'));
+    assert.equal(said[0].done, 0);
+    assert.ok(said[0].of! >= 300 * 1024 && said[0].of! < 310 * 1024, `the changed files alone: ${said[0].of}`);
+    assert.equal(said.at(-1)!.end, true);
+    said.length = 0;
+    p.budget = 0;
+    assert.equal(await p.update('v3', version(3, { 'art/pic7.webp': big })), false);
+    await flushed();
+    assert.equal(said.at(-1)!.end, true, 'cut off: the line goes');
+  });
+});
+
 describe('QUICK-UPDATES: the build', () => {
   const build = readFileSync('build.mjs', 'utf8');
   it('writes this worker with each file\'s hash, sixteen characters a file', () => {
     assert.match(build, /readFileSync\('src\/serviceWorker\.js', 'utf8'\)/);
     assert.match(build, /createHash\('sha256'\)\.update\(readFileSync\(.*\)\)\.digest\('hex'\)\.slice\(0, 16\)/);
     assert.match(SOURCE, /const HASH_LEN = 16;/);
-    for (const hole of ["'__VERSION__'", '__FILES__', "'__HASHES__'", '__SHELL__']) assert.ok(SOURCE.includes(hole) && build.includes(hole), hole);
+    for (const hole of ["'__VERSION__'", '__FILES__', "'__HASHES__'", "'__SIZES__'", '__SHELL__']) assert.ok(SOURCE.includes(hole) && build.includes(hole), hole);
   });
   it('the shell is the page, the code, the manifest, the icons and the fonts', () => {
     assert.match(build, /const SHELL = eval\(`\['\.', 'index\.html', 'game\.js', 'manifest\.webmanifest', 'icon-192\.png', 'icon-512\.png', 'icon-maskable-512\.png', \$\{FONTS/);

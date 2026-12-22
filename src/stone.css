@@ -6,8 +6,7 @@ html { background: var(--page); }
 .hmBanner, #hmSub h2, #settings h2, #gacha h2, body #spellbook h2, #party h2, .asRib b, .unlockRib b, #bossCard b, #banner { color: var(--text); text-shadow: 0 2px 0 var(--black); }
 .hmBanner b, .hmBanner span { color: inherit; }
 .rcSheet h3 { background: linear-gradient(var(--s8), var(--s6)); border-top-color: var(--accent); border-bottom-color: var(--s1); color: var(--text); }
-.rcTitle.won, #banner.won { color: var(--accent-hi); }
-.rcTitle.lost { color: var(--danger); }
+#banner.won { color: var(--accent-hi); }
 /* wells under the bars */
 #mana i, .sbMeter i, #bossBar i, #xp .xprow i, #fightStats .cell i, #collection .bar, .xpbar, .rcBar i { background: var(--s1); }
 .asTier { background: var(--s6); border-color: var(--s1); }
