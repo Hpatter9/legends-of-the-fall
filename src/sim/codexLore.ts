@@ -33,7 +33,7 @@ export const FOE_LORE: Record<string, string> = {
   forestBoss3: 'His ash spear was cut before the grove had a name. He has counted every axe that ever came under the leaves, and he remembers whose they were.',
   orcChieftain: 'He breaks the shields of those he kills and nails them to his standard. Where it is planted, the horde forgets how to run.',
   boneCaptain: 'He led a company out on crusade, and none of it came home. He called the roll in the dark, and they answered.',
-  alphaWolf: 'The pack moves when he growls and stops when he stops. He picks out the wounded first, and he does not let go.',
+  alphaWolf: 'The pack moves when it growls and stops when it stops. It picks out the wounded first, and it does not let go.',
   gorgonQueen: 'Those who entered her garden still stand in it. She has given each of them a name, and she speaks to them in the evenings.',
   lichKing: 'He gave up his people to live for ever, and now he rules what is left of them. He does not hate the living. He is waiting for them.',
   minotaurChampion: 'He was put in the labyrinth to kill whatever came through it. He has run out of enemies there, and the maze has opened its doors.',

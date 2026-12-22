@@ -28,3 +28,16 @@ They are in `docs/design/voice-facts.md`, with everyone else's.
 A bubble stays up as long as its words take to read (`quipHold`, the game's own reading pace, never under 2.6 s), and a reply waits as long
 behind the line it answers. It is headed with the hero's own name ("Kwame", not "Knight"), and it stands clear of a wave's card (`#result`
 in `quipView.ts`). At 360 wide every hero's line, banter and threat fits in the bubble in two rows at most.
+
+## The whole game read through
+
+Read by one person in the order a player meets it (first hour, camp and castle, the quests by giver, their battles, the armies' scenes, the
+bonds, the letters, the stories, the nemeses, the road, the relics and Boons, the pages), against `docs/design/voice-facts.md`. What it mended:
+
+- **Facts that disagreed**: the wyvern is "she" everywhere; the Ninth King ruled before the first kings, so nothing counts him in centuries;
+  Vaelkhar is alive, so his hide is shed scales; the Alpha Werewolf is "it" where no tale names one; the Bridge School's book was in its
+  master's sleeve.
+- **Names**: Gwen's carter is Wilf Marrow (Hobb is a hero). No nemesis shares a name with a hero or a giver, and none has a name out of
+  another author's books. A tale is named by the title it has ("A Captain in Chains").
+- **Sameness**: fifteen of the letters no longer open "The raven came back"; "three hundred years" is kept for the broken pacts, the keep
+  Gorm built and Vladislav.

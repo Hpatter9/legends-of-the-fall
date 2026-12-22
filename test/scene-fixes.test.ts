@@ -101,7 +101,7 @@ test('a hero earned is told without towers; the old endless mode\'s and the Cala
 });
 
 test('no hero joins at an old save’s tower floors: the Dread Pirate and the Tyrant come by tales', () => {
-  // (SECRET-HEROES and HERO-TALES-2: wave 20 brought the Dread Pirate and wave 40 the Tyrant; A Sellsword in Chains and The Second Throne do now)
+  // (SECRET-HEROES and HERO-TALES-2: wave 20 brought the Dread Pirate and wave 40 the Tyrant; A Captain in Chains and The Second Throne do now)
   const old = picked(44);
   old.tower = 40;
   assert.deepEqual(grantContent(old), []);

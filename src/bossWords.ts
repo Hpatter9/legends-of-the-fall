@@ -45,7 +45,7 @@ const QUOTES: Record<string, string> = {
   eliteVexor: 'Me? Alone? Never.',
   eliteThrum: 'I was old when this road was young.',
   eliteNyssa: 'The strong rot slowest. I enjoy that.',
-  eliteWarden: 'Halt. State your business. Then die.',
+  eliteWarden: 'Halt. No one has passed me and lived.',
   eliteKuro: 'Archers first. They always look up too late.',
   eliteSilenus: 'Dance with me. Everyone falls in the end.',
   // the Eidolons, testing the keep in their trials

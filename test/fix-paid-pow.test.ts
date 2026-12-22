@@ -1,5 +1,5 @@
 // FIX-PAID 3: with `POW_SHARE` on, a talent that says N% stronger makes the skill it names N% stronger, at every skill level and beside
-// every other talent; with it off (as the game ships until the owner decides) every cast is as it was. Walks every hero's tree and kit.
+// every other talent; with it off (as the game was before 0.806.0) every cast is as it was. Walks every hero's tree and kit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { POW_SHARE, powered, type Skill } from '../src/sim/abilities';
@@ -50,13 +50,14 @@ test('switched on, every talent that says N% stronger gives N%, at every skill l
   assert.ok(seen > 100);
 });
 
-test('switched off, a talent\'s figure is added to the skill\'s strength as it was, and its words say so', () => {
-  assert.equal(POW_SHARE.on, false, 'off until the owner decides');
+test('switched off, a talent\'s figure is added to the skill\'s strength as it was, and its words say so', () => withShare(false, () => {
   assert.ok(Math.abs(strength('samurai', 0.4, 0.35) - 0.75) < 1e-9);
   assert.match(TREES.samurai.nodes.find((n) => n.id === 'samurai:2b')!.text, /at skill level 1/);
-});
+}));
 
-test('the figures kept for the switch are read only with it on, and each is a raise', () => {
+test('the switch is on (the owner chose it for 0.806.0)', () => assert.equal(POW_SHARE.on, true));
+
+test('the figures kept for the switch are read only with it on, and each is a raise', () => withShare(false, () => {
   for (const id of Object.keys(POW_FIGURES)) {
     const node = TREES[id.split(':')[0]].nodes.find((n) => n.id === id)!;
     const off = node.tal!.pow!;
@@ -65,4 +66,4 @@ test('the figures kept for the switch are read only with it on, and each is a ra
     assert.ok(POW_FIGURES[id] > off, `${id} is raised`);
     assert.equal(node.tal!.pow, off, `${id}: back as it was`);
   }
-});
+}));
