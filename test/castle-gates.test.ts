@@ -250,5 +250,5 @@ test('the camp points to the next building that can be raised, and not while the
   delete m.works;
   for (const g of GATES) (m.castle as Record<string, number>)[g.site] = 1;
   assert.equal(campGate(m), null, 'every gate stands');
-  assert.match(readFileSync('src/home.ts', 'utf8'), /const gate = campGate\(m\);/);
+  assert.match(readFileSync('src/home.ts', 'utf8'), /const said = info \? \(campGate\(m\) \? campCall\(m\) : null\) : campCall\(m\);/);
 });

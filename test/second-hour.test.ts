@@ -2,6 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { campCall } from '../src/campCallRules';
 import { lentLine } from '../src/dailyLent';
 import { builtLine, stillNews, type Notice } from '../src/noticeRules';
 import { dailyTheme } from '../src/sim/dailyThemes';
@@ -30,6 +31,28 @@ describe('SECOND-HOUR: news while it is news', () => {
     const main = readFileSync('src/main.ts', 'utf8');
     assert.match(main, /if \(!this\.homeUp\) \{[\s\S]{0,200}toastLines\(\[builtLine\(/);
     assert.match(main, /if \(this\.notices\.due\) return;\n[\s\S]{0,200}const focus = focusAfterClear/);
+  });
+});
+
+describe('SECOND-HOUR: the camp\'s one call', () => {
+  const save = () => { const m = newMeta(3); m.firstSteps = { done: [], ran: true }; Object.assign(m.castle, { sanctum: 1, heroHall: 1, mageTower: 1, armoury: 1 }); m.armies.orcs = { waves: 15, best: 15, won: 15, clears: 1, stars: {}, met: { 0: 7 } }; m.armies.undead = { ...m.armies.orcs }; m.crowns = 0; m.stash = []; return m; };
+  it('a building that opens a feature first, then chests, then what the crowns can pay for; else nothing', () => {
+    const m = save();
+    assert.equal(campCall(m), null);
+    m.crowns = 55;
+    assert.deepEqual(campCall(m), { kind: 'build', site: 'treasury', line: 'Raise the Treasury · 50 crowns' });
+    m.works = { id: 'treasury', level: 1, doneAt: 1 };
+    assert.equal(campCall(m), null, 'the builders are busy');
+    delete m.works;
+    m.castle.treasury = 1;
+    m.crowns = 1000;
+    assert.match(campCall(m)!.line, /^Raise the (Barracks|Stable|Library) · 60 crowns$/);
+    m.stash = [{ army: 'orcs', at: 3, tier: 0, seed: 1 }] as typeof m.stash;
+    assert.deepEqual(campCall(m), { kind: 'chests', line: 'A chest waits. Open it' });
+    m.stash.push({ ...m.stash[0], seed: 2 });
+    assert.equal(campCall(m)!.line, '2 chests wait. Open them');
+    delete (m.castle as Partial<typeof m.castle>).mageTower;
+    assert.equal(campCall(m)!.kind, 'gate', 'the feature\'s building before either');
   });
 });
 

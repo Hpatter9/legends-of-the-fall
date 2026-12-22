@@ -39,7 +39,7 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
 1. **The Daily's heroes.** Its card says "the day's five, and its hires", not that they are lent, nor that those not yet owned start at
    level 1. The recap then shows strangers rising to level 8, and does not say those levels are kept for the day they join.
 2. **"Counts one more".** "Wild counts one more... three of them and a stampede": how many to field, two or three, is not plain.
-3. **Runes.** Two Dailies were played with a full bag and none set. The only words on the screen are low on a hero's sheet.
+3. **Runes.** Two Dailies were played with a full bag and none set. (The card that tells of them had come once, in the first run.)
 4. **News that comes late.** "The Mage Tower stands" and "New spell tier unlocked" came two runs after the tower had finished, for each
    win opened the next army's page at once: the spells had been cast for two runs, and a new one waited unlearnt.
 5. **Two opinions of one fight.** The War Room called the Legion's Hard a Stretch; after the loss the advice said it is meant for level 25,
@@ -64,3 +64,11 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
   owner's rule). Its card comes at the camp before the next army's page, and is let go once a spell has been cast or learnt (`stillNews`).
 - **The Daily's card**: "Lent for the day. One not yet yours starts at level 1, and keeps the levels it wins." (`src/dailyLent.ts`), while
   any of the five is not the player's own.
+- **How many to field.** Every theme that turns on a count says it: "Field three Wild heroes, and a stampede tramples the foes every 20 s."
+  "Counts one more" is "perks need one fewer"; the day's trait chip wore "x2", from when the bonus was doubled, and wears "+1"; "2
+  Marksmans" is "2 Marksmen". A test holds each number to the tier it wakes.
+- **The camp's one call** (`src/campCallRules.ts`): the next feature's building; else "2 chests wait. Open them"; else "Raise the Treasury ·
+  50 crowns", the cheapest level the crowns pay for while the builders are free. Never two at once.
+- **The Relic Altar**: "Sent from the Rookery instead, a raven may bring a hero", while one can.
+- **Runes: nothing added.** Point 3 above was wrong: a card, "A rune", tells how to set one the first time one is held at a deploy, once
+  ever (`runeFirst` in `src/tutorialRules.ts`). The walk was shown it in its first run and tapped it away.
