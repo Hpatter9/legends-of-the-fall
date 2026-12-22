@@ -1,5 +1,8 @@
 # ROOKERY-TOWER: the art prompts
 
+**Landed and wired in** (ROOKERY-TOWER, `docs/notes/rookery-tower.md`, "The paintings, wired in", says what each became; the file tables below
+are as they were asked for). The prompts are kept for the record.
+
 The paintings the raven tower's room needs (`docs/notes/rookery-tower.md`), one fenced prompt per image or sheet, for ChatGPT. Each names
 the repository, the branch (`art/rookery-tower`, one branch and one pull request for the lot), the file under `art-source/rookery-tower/`,
 the canvas, a transparent background where it lies over another layer, and the game's style. The same prompts are copied in full into

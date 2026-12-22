@@ -6,11 +6,9 @@
 import { UNITS } from './sim/units';
 import type { Meta } from './sim/meta';
 import { heroSeen, unseenHeroes } from './sim/heroesSeen';
-import { traitsOf } from './sim/traits';
-import sigilsUrl from './art/release/class-sigils.webp';
 import { earnedArrival, warmArrival } from './earnedArrival';
 import { arrivalOf } from './sim/heroArrival';
-import { CLASS_SIGIL_ORDER as SIGIL_ORDER } from './classSigilOrder';
+import { RAVEN_CLASSES, ravenClassAt, TOKENS_URL } from './ravenShared';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -18,16 +16,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = ''): HTMLElemen
   return e;
 };
 
-/** RAVENS: a hero's token, the thing its raven carries home when it answers: its class's painted sigil in a gold-rimmed round, a
- *  stand-in until each hero's own is painted (`tokenFile` in `ravenShared.ts`). `px` square. */
+/** RAVENS: a hero's token, the keepsake its raven carries home when it answers, its class's painted one. `px` square. */
 export function heroToken(kind: string, px: number): HTMLElement {
   const t = el('i', 'rkToken');
-  t.style.setProperty('--tk', `${px}px`);
-  const trait = traitsOf(kind)[1] ?? 'guardian';
-  const i = Math.max(0, SIGIL_ORDER.indexOf(trait));
-  const s = el('i', 'rkSigil');
-  s.style.cssText = `width:100%;height:100%;background-image:url(${sigilsUrl});background-size:${SIGIL_ORDER.length * 100}% 100%;background-position-x:${(i / (SIGIL_ORDER.length - 1)) * 100}%`;
-  t.append(s);
+  t.style.cssText = `--tk:${px}px;background-image:url("${TOKENS_URL}");background-size:${RAVEN_CLASSES.length * 100}% 100%;background-position-x:${(ravenClassAt(kind) / (RAVEN_CLASSES.length - 1)) * 100}%`;
   return t;
 }
 

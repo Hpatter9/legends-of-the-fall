@@ -85,14 +85,14 @@ for (const [w, h] of sizes) {
   await page.screenshot({ path: name('out', w), quality: 85 });
   const homes = p10.ravens.filter((r) => r.idx >= 0).map((r) => r.homeAt).sort((a, b) => a - b);
   // (RAVENS 2c: the map fills the stage until the first reply lands, then eases to its place over the reports: caught mid-ease)
-  const tall = await page.evaluate(() => document.querySelector('.rkMapBox').getBoundingClientRect().height);
+  const tall = await page.evaluate(() => document.querySelector('.rkRoomBox').getBoundingClientRect().height);
   await hold(page, homes[0] + 20);
   await page.waitForTimeout(380);
   await page.screenshot({ path: name('easing', w), quality: 85 });
   await page.waitForTimeout(900);
-  const short = await page.evaluate(() => document.querySelector('.rkMapBox').getBoundingClientRect().height);
+  const short = await page.evaluate(() => document.querySelector('.rkRoomBox').getBoundingClientRect().height);
   if (!(tall > short * 1.3)) problems.push(`${w}: the map did not fill the stage before the replies (${Math.round(tall)} then ${Math.round(short)} px)`);
-  const room = await page.evaluate(() => { const b = document.querySelector('.rkMapBox').getBoundingClientRect(); const f = document.getElementById('flipFoot').getBoundingClientRect(); return f.top - b.bottom; });
+  const room = await page.evaluate(() => { const b = document.querySelector('.rkRoomBox').getBoundingClientRect(); const f = document.getElementById('flipFoot').getBoundingClientRect(); return f.top - b.bottom; });
   if (room < 0) problems.push(`${w}: the map overlaps Skip`);
   await hold(page, Math.max(p10.lost.at + 60, homes[6] + 120));
   await page.waitForTimeout(800);
@@ -116,7 +116,8 @@ for (const [w, h] of sizes) {
   const p1 = await plan(page);
   await hold(page, p1.ravens[0].homeAt - 330);
   await page.waitForTimeout(600);
-  if (!(await page.locator('.rkRaven.token').isVisible())) problems.push(`${w}: no token raven on the way home`);
+  // (the ravens are drawn on the room's canvases: the room says who brings a token, and where it is)
+  if (!(await page.evaluate(() => window.__rookery.flight.room.birds.some((b) => b.token >= 0 && b.at.pose !== 'away')))) problems.push(`${w}: no token raven on the way home`);
   await page.screenshot({ path: name('token', w), quality: 85 });
   await page.evaluate(() => { window.__forceLucky = false; window.__rookery.flight.hold(null); });
   await page.waitForSelector('.earnedArrival', { timeout: 15000 }).catch(() => problems.push(`${w}: no arrival`));

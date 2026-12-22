@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.808.0',
+    date: '2026-12-22',
+    title: 'The Raven Tower',
+    notes: ['The Rookery is a raven tower now: press your seal, and the ravens fly out over the night lands and come home with letters.', 'All 45 of the kings\' newer royal spells are painted, from the Phoenix to the Eclipse.', 'Heroes still to join wait by painted campfires on the Hero Field, a raven beside each.', 'The Iron Stag is one man everywhere, Raiden\'s hands are the right way round, and the Boon pick has a war tent of its own.', 'Smoother fights: the first burn or chill, and a win on an Eidolon\'s blow, no longer make the game pause.'],
+  },
+  {
     version: '0.807.0',
     date: '2026-12-22',
     title: 'Paper and Light',

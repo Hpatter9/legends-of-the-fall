@@ -8,6 +8,7 @@ import { Rectangle, Texture } from 'pixi.js';
 import atlasUrl from '../art/fx/status/atlas.png';
 import manifest from '../art/fx/status/atlas.json';
 import { loadImage } from './loadImage';
+import { keepReady } from './texReady';
 import { STATUS_KEYS } from './statusStyles';
 
 /** A frame's side in the atlas, in px. */
@@ -27,6 +28,9 @@ export function loadStatusArt(): Promise<void> {
   loading ??= loadImage(atlasUrl).then((img) => {
     const base = Texture.from(img);
     base.source.style.scaleMode = STATUS_PIXEL ? 'nearest' : 'linear';
+    // (EIDOLON-JOIN: handed to the graphics card ahead of the fight, as the other large sheets are: it went on a visit's first burn or chill,
+    //  its two million pixels decoded in that frame)
+    keepReady('status-atlas', base.source);
     for (const key of STATUS_KEYS) {
       const s = PARTS[key];
       if (!s) continue;

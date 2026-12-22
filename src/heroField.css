@@ -22,7 +22,9 @@
    paper with its stage's heading, the newest lit with a red seal's edge */
 .heroLetters { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
 .heroLettersHead { margin: 0; font: 400 15px/1.2 var(--display); color: var(--ornate-brass-hi, #f2dc9f); letter-spacing: 0.02em; }
-.heroLetter { margin: 0; padding: 6px 10px 7px; border-radius: 3px; background: linear-gradient(#efe3c4, #e2d2ab); color: #3a2a18; box-shadow: 0 1px 3px #0008, inset 0 0 0 1px #a8895a88; opacity: 0.82; }
-.heroLetter.newest { opacity: 1; box-shadow: 0 1px 4px #000a, inset 3px 0 0 #a3201c, inset 0 0 0 1px #a8895a; }
+/* (ROOKERY-TOWER: each on the owner's painted sheet of paper, its writing painted out, so only our words lie on it) */
+.heroLetter { position: relative; margin: 0; padding: 0 3px; border: 10px solid #0000; border-image: url("ravens/letter-paper.webp") 34 fill / 10px / 2px; color: #3a2a18; filter: brightness(.86); }
+.heroLetter.newest { filter: none; }
+.heroLetter.newest::after { content: ''; position: absolute; right: 4px; top: -13px; width: 44px; height: 25px; background: url("ravens/seal-broken.webp") 0 0 / 100% 100% no-repeat; }
 .heroLetter figcaption { font: 700 10.5px/1.2 var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: #4a3418; }
 .heroLetter blockquote { margin: 2px 0 0; font: italic 400 13px/1.35 Georgia, var(--body), serif; }
