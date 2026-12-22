@@ -307,6 +307,22 @@ export const ALTAR_PITY = 30;
 /** Pulls until the altar's pity gives a Legendary's shards (1 is the next). */
 export const pityIn = (m: Meta): number => ALTAR_PITY - (reliquaryOf(m).pulls % ALTAR_PITY);
 
+/** FIX-PAID: whether every relic the altar can draw is at its last rank, so each pull's shards are all paid as crowns. */
+export const altarSpent = (m: Meta): boolean => {
+  const drawn = KEPT_IDS.filter((id) => (ALTAR_ODDS[KEPT[id].rarity as keyof Odds] ?? 0) > 0);
+  return drawn.length > 0 && drawn.every((id) => relicFull(m, id));
+};
+/** FIX-PAID: the crowns a pull pays on average once the altar is spent: its shards at each rarity's rate by the rarity's chance, the
+ *  `ALTAR_PITY`-th pull a Legendary's. */
+export function altarSpentCrowns(): number {
+  const total = Object.values(ALTAR_ODDS).reduce((a, w) => a + (w ?? 0), 0);
+  const plain = (Object.entries(ALTAR_ODDS) as [Exclude<KeptRarity, 'unique'>, number][]).reduce((a, [r, w]) => a + (w / total) * OVER_CROWNS[r], 0);
+  return (ALTAR_SHARDS * (plain * (ALTAR_PITY - 1) + OVER_CROWNS.legendary)) / ALTAR_PITY;
+}
+/** FIX-PAID: the altar's warning before a raven is sent, once it is spent; none before. */
+export const altarSpentLine = (m: Meta): string | undefined =>
+  altarSpent(m) ? `Every relic is at its last rank: a raven here now pays crowns instead, about ${Math.round(altarSpentCrowns())} a pull.` : undefined;
+
 /** What a pull gave. */
 export interface AltarPull extends ShardGain {
   pity: boolean;
