@@ -822,6 +822,13 @@ Original fantasy effects created for this game with ChatGPT image generation. Th
 `art-source/battle-effects/meteor-swarm.png` and `art-source/battle-effects/critical-cut.png`.
 `tools/painted-battle/pack.mjs` packs them into 24 frames for the game.
 
+## The 45 newer royal spells (`src/art/fx/royal/`)
+
+Original art made for this game with ChatGPT image generation, from the eight sheets in
+`art-source/battle-effects/kf-<king>.png` (four frames a spell). Made into a sheet a school by
+`tools/painted-battle/pack-royal.mjs`. See the [art briefs](docs/notes/painted-magic-art-prompts.md) and
+[the note](docs/notes/kf-spells.md).
+
 ## Lightning, frost, healing and magical impacts (`src/art/fx/painted-magic.webp`)
 
 Original effect sheets created for this game with ChatGPT image generation. The transparent sources
