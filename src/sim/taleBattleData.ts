@@ -172,7 +172,7 @@ export const TALE_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'Grisk the Reclaimer', title: 'Who Forged the Black Blade' },
     before: (c) =>
       story('debtCollectors', 'The Host on Lantern Row', 'desert', { ottilie: giver('pawnbroker', 'Ottilie Marsh'), a: hero(c[0] ?? 'samurai', 220), who: stranger('demonSwordsman', 330), grisk: foe('devilLeader', 460, 1.2, { name: 'Grisk the Reclaimer', hidden: true }) }, [
-        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are eleven families behind these shutters. You will not get past my door. Do you hear me?')] },
+        { cam: wide(300, 200), ...shoot('wide', undefined, 'pan'), weather: 'embers', caption: 'Lantern Row, where the town meets the ash road', lines: [say('ottilie', 'There are nine families behind these shutters. You will not get past my door. Do you hear me?')] },
         { cam: wide(330, 205), ...shoot('medium', 'who', 'pushIn'), weather: 'embers', lines: [tell('A man stands in the middle of the street with a black sword. His hands are shaking.')] },
         { cam: wide(300, 205), ...shoot('two', 'a'), lines: [say('a', 'Can you hold it? Tell me the truth.'), say('who', 'If I have something to hold it for. I believe that I do, tonight.')] },
         { cam: wide(460, 205), ...shoot('low', 'grisk', 'pushIn', 'smash'), acts: [{ who: 'grisk', enter: 460, from: 'right' }], cue: 'slam', fx: ['shake'], title: card('Grisk the Reclaimer', 'Who Forged the Black Blade'), lines: [say('grisk', 'We made that blade, and it has made *you*. Come home, or watch them burn.', 'shout')] },

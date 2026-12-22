@@ -108,7 +108,7 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
     boss: { name: 'The Piper', title: 'Master of the Sweet Orchard' },
     before: (c) =>
       story('goatNotForSale', "The Piper's Orchard", 'autumn', { a: hero(c[0] ?? 'knight', 236), b: hero(c[1] ?? 'archer', 198), duchess: { role: 'duchess', x: 400, facing: 'left' }, baron: foe('forestBoss1', 430, 1.3, { name: 'The Piper', hidden: true }) }, [
-        { cam: wide(310, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The sweet orchard', lines: [tell('Satyrs dance under the apple trees. One of them wears a bell that every child in the keep knows.')] },
+        { cam: wide(310, 205), ...shoot('wide', undefined, 'pan'), rays: true, caption: 'The sweet orchard', lines: [tell('Satyrs dance under the apple trees. One of them wears a small iron bell that every child in the keep knows.')] },
         { cam: close('duchess', 2), ...shoot('low', 'duchess', 'pushIn'), lines: [say('duchess', 'Mehh.')] },
         { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'That is Duchess under the glamour. Watch for the bell. Do not touch her.')] },
         { cam: wide(430, 205), ...shoot('low', 'baron', 'pushIn', 'smash'), acts: [{ who: 'baron', enter: 430, from: 'right' }], cue: 'boom', title: card('The Piper', 'Master of the Sweet Orchard'), lines: [say('baron', 'She heard me and she came. They *all* come. Put down your weapons, and listen.', 'shout')] },
@@ -142,7 +142,7 @@ export const HEROESNEW_BATTLES: readonly QuestBattle[] = [
     after: (c) =>
       story('captiveRaceAfter', 'Before the Last Bell', 'graveyard', { a: hero(c[0] ?? 'samurai', 250) }, [
         { cam: close('a'), ...shoot('close', 'a', 'pushIn'), lines: [say('a', 'The door is open. Go in with a light, and speak gently. They will be afraid of us.')] },
-        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), hold: 1.2, lines: [tell('Behind the door is a long room, and nineteen people, and at the far end an empty throne.')] },
+        { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), hold: 1.2, lines: [tell('Behind the door is a long room, and seventeen people, and at the far end an empty throne.')] },
       ]),
   },
   {
