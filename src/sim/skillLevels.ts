@@ -16,6 +16,7 @@ import type { Battle, Unit } from './battle';
 import { keyOf } from './abilities';
 import { HERO_KITS, slotOpen, type HeroKit, type Slot } from './heroKits';
 import { fightLoadout, kitWithLoadout } from './books';
+import { LOST } from './kits/lost';
 import { LV5 } from './kits/lv5';
 import { LV5_TUNE } from './kits/lv5Tune';
 import type { Meta } from './meta';
@@ -44,7 +45,7 @@ export const LEVEL_STEPS: readonly LevelStep[] = [
 ];
 
 /** The Level 5 step, by the design's rule (`kits/lv5.ts` has each skill's): a skill that makes several things makes one more (`extra`), one that
- *  reaches reaches a tile further (`reach`), any other lasts 15% longer again (`dur`); one with nothing that lasts (a plain blow, a heal) hits
+ *  reaches a tile further (`reach`), any other lasts 15% longer again (`dur`); one with nothing that lasts (a plain blow, a heal) hits
  *  harder again (`pow`, this batch's answer to a step that would do nothing). */
 export type Lv5Step = 'extra' | 'reach' | 'dur' | 'pow';
 export const LV5_DUR = 0.15;
@@ -215,11 +216,13 @@ export function settleSkillUse(m: Meta, gain: UseGain, share = 1): SkillLevelUp[
 }
 
 let names: Map<string, string> | undefined;
-/** Every hero skill's name by its key (the heroes' own three; a book teaches one of them). */
+/** Every hero skill's name by its key: the heroes' own three (most books teach one of them) and the lost techniques, which are in no
+ *  hero's kit (`kits/lost.ts`; FIX-PAID: left out, a lost technique's use was never counted and it stayed at Level 1 for good). */
 export const SKILL_NAMES = (): Map<string, string> => {
   if (!names) {
     names = new Map();
     for (const kit of Object.values(HERO_KITS())) for (const s of kit.slots) names.set(keyOf(s.skill), s.skill.name);
+    for (const d of Object.values(LOST)) names.set(keyOf(d.skill), d.skill.name);
   }
   return names;
 };
@@ -241,15 +244,36 @@ export function levelShare(points: number): number {
   return Math.max(0, Math.min(1, (points - USE_AT[lv - 1]) / (USE_AT[lv] - USE_AT[lv - 1])));
 }
 
-/** What each level does, in words, for the skill sheet's "Skill level" list. */
-export function levelSteps(key: string): string[] {
-  const s5 = key === SUMMON_BEAST ? 'a dire wolf answers each call beside the wolf' : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: 'lasts 15% longer again', pow: '8% stronger again' } as const)[LV5[key] ?? 'dur'];
+/** A share as the words give it: "30% stronger", or "15% weaker" for a strength below Level 1's. */
+const strengthWords = (pow: number): string => {
+  const pc = Math.round((pow - 1) * 100);
+  return pc >= 0 ? `${pc}% stronger` : `${-pc}% weaker than Level 1`;
+};
+
+/** What each level does, in words, for the skill sheet's "Skill level" list. `kind` is the hero whose skill it is: at Level 5 a few heroes
+ *  have a measure of their own on top of the rule's (`LV5_TUNE`), and the line gives the strength the fight gives (FIX-PAID: it said "30%
+ *  stronger" for every hero, where the Knight's is 17%, the Shambler's 10% and the Beastmaster's below Level 1's). A skill with nothing
+ *  that lasts (its Level 5 step is `pow`, by the probe of its cast) is not said to last longer. */
+export function levelSteps(key: string, kind?: string): string[] {
+  const step = LV5[key] ?? 'dur';
+  const s5 = key === SUMMON_BEAST ? 'a dire wolf answers each call beside the wolf' : key === CONJURE_TREANT ? 'a second treant may stand' : ({ extra: 'one more of what it makes', reach: 'reaches a tile further', dur: '', pow: '8% stronger again' } as const)[step];
+  // (the durations a level lengthens: only for a skill that has one; FIX-RULES: a skill whose own Level 5 step is to last longer read "lasts 25%
+  //  longer; lasts 15% longer again": the two are one sum)
+  const lasts = (lv: number): string => (step === 'pow' && key !== SUMMON_BEAST ? '' : `, lasts ${Math.round((LEVEL_STEPS[lv - 1].dur + (lv === MAX_LEVEL && !s5 ? LV5_DUR : 0)) * 100)}% longer`);
+  const tail = s5 ? `; ${s5}` : '';
+  const own = kind ? (LV5_TUNE[kind] ?? 1) : 1;
+  // (a hero with its own measure: the one figure of all its Level 5 strength, the step's 8% in it)
+  const top = LEVEL_STEPS[MAX_LEVEL - 1].pow;
+  const five =
+    own === 1
+      ? `${strengthWords(top)}, costs 15% less, 15% shorter cooldown${lasts(5)}${tail}`
+      : `${strengthWords((top + (step === 'pow' && key !== SUMMON_BEAST ? LV5_POW : 0)) * own)} (this hero's own measure), costs 15% less, 15% shorter cooldown${lasts(5)}${step === 'pow' && key !== SUMMON_BEAST ? '' : tail}`;
   return [
     'Level 1: as it is learnt',
     'Level 2: 8% stronger',
     `Level 3: 15% stronger, costs 10% less${key === SUMMON_BEAST ? ', three wolves may stand' : ''}`,
-    'Level 4: 22% stronger, costs 10% less, 10% shorter cooldown, lasts 15% longer',
-    `Level 5: 30% stronger, costs 15% less, 15% shorter cooldown, lasts 25% longer; ${s5}`,
+    `Level 4: 22% stronger, costs 10% less, 10% shorter cooldown${lasts(4)}`,
+    `Level 5: ${five}`,
   ];
 }
 

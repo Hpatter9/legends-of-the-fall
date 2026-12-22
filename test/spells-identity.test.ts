@@ -90,6 +90,9 @@
 // (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `daily` alone: the armies'
 // strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
 // No other scenario moved.)
+// (FIX-RULES, docs/notes/fix-rules.md, re-recorded from the tests' own output every scenario with the Gorgon, the Falconer or the Shambler in it:
+// the Gorgon's base health went from 205 to 226, the Falconer's from 174 to 168 and the Shambler's ultimate fills at 0.97 for 1.04, to keep
+// the roster within its band once the Yokai's slip and a weakening's end were put right. Every scenario passed before those three numbers moved.)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { identityHashes } from '../tools/spells/identity';

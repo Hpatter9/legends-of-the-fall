@@ -3582,7 +3582,7 @@
   "Tip: drag a hero you do not need onto Recycle to get gold back. They are told it is a promotion.",
   "Tip: the king's spells run on mana, which fills slowly as the fight goes on. Spend it where it hurts.",
   "Tip: the Mage Tower makes the king's mana fill faster. The wizards say it was their idea.",
-  "Tip: the Treasury adds starting gold to every run. The coins do not multiply, but they do get counted twice.",
+  "Tip: the Treasury adds starting gold to every run but the Daily. The coins do not multiply, but they do get counted twice.",
   "Tip: the Barracks add health and the Reliquary adds attack for every hero. The builders argue about the roofs.",
   "Tip: castle builds take real time, one at a time, and carry on while the game is closed. Duchess supervises.",
   "Tip: a fallen hero rises after 5 seconds for one of the party's ten lives. No lives left, no second chance.",
@@ -3731,13 +3731,13 @@
   "knight": "Sir Aldric guarded the gate for forty winters without once inquiring why. They say a blow that falls upon his oak shield vibrates through the castle foundations, rattling every kettle.",
   "samurai": "He crossed the eastern ocean carrying one blade and an unspoken oath. No soul has dared ask what he promised, largely because he looks like a man who dislikes small talk.",
   "kunoichi": "Moonlit slates and a brisk breeze are all she requires. She was already crouching behind your left shoulder before you even had the bright idea to look behind you.",
-  "archer": "He hunted the freezing crags where one high arrow outmatches three from the mud. He has never missed a stag, and no enemy has ever survived to critique his aim.",
+  "archer": "She hunted the freezing crags where one high arrow outmatches three from the mud. She has never missed a stag, and no enemy has ever survived to critique her aim.",
   "wizard": "His first spark incinerated a barn, and his second flattened a dovecote. He now aims his conflagrations exclusively at things that thoroughly deserve a good roasting.",
   "peasant": "Armed with a rusty fork and twelve neighbours who all chose the same dawn to be brave. In a packed crowd, an outraged farmer hits harder than three paid mercenaries.",
   "ninjaMonk": "He swore a sacred vow never to bear cold steel, then swore an equal vow to win every bout. His calloused knuckles are the diplomatic compromise between piety and violence.",
-  "wanderer": "She strolled off the king's highway one twilight and declined to explain her origin. Wherever her muddy boots tread, the wounded dust themselves off and stand tall.",
-  "lightningMage": "Thunderstorms dog his footsteps from shire to shire, and neither is certain who leads. His electric arcs leap playfully between foes, accompanied by a rather alarming chuckle.",
-  "kitsune": "A fox spirit who learned to tolerate humans, and then learned how to bamboozle them. Any foe ensnared by her melody will gleefully thump his comrades until the jig ends.",
+  "wanderer": "He strolled off the king's highway one twilight and declined to explain his origin. Wherever his muddy boots tread, the wounded dust themselves off and stand tall.",
+  "lightningMage": "Thunderstorms dog her footsteps from shire to shire, and neither is certain who leads. Her electric arcs leap playfully between foes, accompanied by a rather alarming chuckle.",
+  "kitsune": "A fox spirit who learned to tolerate humans, and then learned how to bamboozle them. Any foe ensnared by her melody will gleefully thump its comrades until the jig ends.",
   "karasu": "A crow spirit of the windy crags, slow to anger and delightfully quick to dive. Bowmen lurking at the rear of the enemy line are his preferred afternoon sport.",
   "yamabushi": "He meditated in a gale so ferocious it carved jagged peaks into his bones. Now when he snaps his fan, the mountain winds obey and shove foes off the ledges.",
   "werewolf": "The first full moon was polite; the second tore his breeches to ribbons. He retained the lupine savagery and completely discarded the habit of apologising.",
@@ -3750,19 +3750,19 @@
   "druid": "The ancient oaks do her bidding whenever she remembers to ask politely. A towering treant at her flank serves as a living bulwark that sprouts fresh leaves as it thumps.",
   "barbarian": "He enters the fray as though each fresh wound were an affectionate promise. The more vitality the enemy carves from his hide, the harder his great axe swings.",
   "ranger": "She lays her iron snares in the midnight weeds and notches her arrows by dawn. By the hour the enemy notices either, it is far too late to dodge both.",
-  "warlock": "He inked an eldritch contract without bothering to consult a qualified notary. His curses scorch the foe and, per the binding terms of clause four, feed his vigour.",
+  "warlock": "She inked an eldritch contract without bothering to consult a qualified notary. Her curses scorch the foe and, per the binding terms of clause four, feed her vigour.",
   "illusionist": "There is a woman before you, another behind your guard, and a third slipping away. Only one is flesh and blood, and she has no intention of spoiling the mystery.",
   "gunslinger": "A deliberate pull, immense reach, and never a grain of black powder wasted. She reloads her smoking iron in the brief time it takes a pious soldier to say grace.",
   "shambler": "He cannot recall the details of his passing, and sees no profit in brooding over it. His rotting touch spreads pestilence, and his severed bits stitch back together.",
   "rifleBot": "Forged for an ancient war that concluded before its boiler was lit. It rattles off brass bursts, tallies every shell, and has never submitted an official complaint.",
   "mercenary": "He fights solely for cold crowns, though he holds strong professional principles. The most formidable monster on the field carries the fattest bounty, so he strikes it first.",
   "mummy": "Enveloped in three centuries of dusty linen and an unresolved personal grudge. His trailing wrappings entangle the enemy, leaving them thoroughly bound and embarrassed.",
-  "buccaneer": "She hooks enemy shooters with a roguish wink and cuts them down before the grin fades. Across fifty boarding actions, she has never once surrendered her tricorn.",
+  "buccaneer": "He hooks enemy shooters with a roguish wink and cuts them down before the grin fades. Across fifty boarding actions, he has never once surrendered his tricorn.",
   "wolfBard": "A mournful dirge for the dying and a jaunty tune for his companions. The pack howls enthusiastically along, and nobody possesses the cruelty to tell him he is flat.",
   "beastmaster": "The grey wolves rallied to her copper whistle and refused to depart. A cracking bullwhip hobbles the vanguard, leaving her beasts to finish the debate.",
   "kraken": "He drifted with the leviathan until the beast grew bored and coughed him ashore. The roaring undertow clings to his heels, dragging foes into boarding distance.",
   "lancer": "A couched lance, iron stirrups, and a heavy destrier that listens far better than the king. Once he smashes through their battle line, the momentum only accelerates.",
-  "reaper": "Death is a bureaucratic trade like any other, and she prefers the quiet night shift. Any wretch teetering on the edge of the grave falls under her jurisdiction.",
+  "reaper": "Death is a bureaucratic trade like any other, and he prefers the quiet night shift. Any wretch teetering on the edge of the grave falls under his jurisdiction.",
   "timeWitch": "She cradles an invisible hourglass carved from starlight. While the enemy's seconds drag like cold molasses, her companions dart forward like midsummer swallows.",
   "arcBlade": "A mechanical swordsman engineered to blink into enemy clusters and discharge a thunderbolt. A fresh scent of ozone and scorched earth lingers in his wake.",
   "dreadPirate": "Drowned in iron twice, and thoroughly bored by the experience. The ghostly broadside he unleashes is merely an overture; strike him down, and he rises again.",
@@ -5834,7 +5834,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "He tracked quarry through the frozen passes where one high arrow outmatches three."
+       "text": "She tracked quarry through the frozen passes where one high arrow outmatches three."
       }
      ]
     },
@@ -5998,7 +5998,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "She strolled off the king's highway at dusk and declined to name her birthplace."
+       "text": "He strolled off the king's highway at dusk and declined to name his birthplace."
       }
      ]
     },
@@ -6039,7 +6039,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Thunderheads dog his wanderings, and neither storm nor scholar knows who leads."
+       "text": "Thunderheads dog her wanderings, and neither storm nor scholar knows who leads."
       }
      ]
     },
@@ -6613,7 +6613,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "He signed an eldritch document without bothering to read the fine print."
+       "text": "She signed an eldritch document without bothering to read the fine print."
       }
      ]
     },
@@ -6900,7 +6900,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "She snags a backline shooter with a wink and cuts him down before it fades."
+       "text": "He snags a backline shooter with a wink and cuts it down before the wink fades."
       }
      ]
     },
@@ -7105,7 +7105,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Death is an administrative trade like any other, and she works the late watch."
+       "text": "Death is an administrative trade like any other, and he works the late watch."
       }
      ]
     },
@@ -7802,7 +7802,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Tenzin listens to the crags until they tell him where they would like to move."
+       "text": "Tenzin listens to the crags until they tell her where they would like to move."
       }
      ]
     },
@@ -8226,8 +8226,8 @@
    ]
   },
   "castle:armoury": {
-   "title": "The Racks Assembled",
-   "blurb": "The builders finish the Armoury and immediately disagree on the structural integrity of the roof.",
+   "title": "The Glass Sealed",
+   "blurb": "The builders finish the Reliquary and immediately disagree on the structural integrity of the roof.",
    "cast": {
     "mason": "unit:peasant",
     "sawyer": "unit:peasant",
@@ -8235,15 +8235,15 @@
    },
    "shots": [
     {
-     "caption": "Armoury built",
+     "caption": "Reliquary built",
      "lines": [
       {
        "who": "narrator",
-       "text": "With a final deafening salvo of mallet blows, the new armoury annex was proudly erected."
+       "text": "With a final, very careful salvo of mallet blows, the keep's new reliquary was proudly glazed."
       },
       {
        "who": "mason",
-       "text": "Behold! Every halberd, broadsword, and buckler now possesses an assigned peg."
+       "text": "Behold! Every relic of the keep now rests behind dragonfire glass, on a cushion of its own."
       }
      ]
     },
@@ -8260,7 +8260,7 @@
       },
       {
        "who": "sawyer",
-       "text": "That is the sound of eighty square yards of slate preparing to descend upon the claymores."
+       "text": "That is the sound of eighty square yards of slate preparing to descend upon the glass."
       }
      ]
     },
@@ -8269,7 +8269,7 @@
      "lines": [
       {
        "who": "narrator",
-       "text": "Every peg has been meticulously labelled. Unfortunately, the labels were hung upon a single hook."
+       "text": "Every case has been meticulously labelled. Unfortunately, the labels were locked inside the cases."
       },
       {
        "who": "duchess",

@@ -106,7 +106,7 @@ import { coolingRock, criticalCut, fallingRock, loadBattlePaint, meteorBurst, sk
 const METEOR_LIGHT = 1.8;
 import { SHOW, SHOWCASES } from '../ultShowRules';
 import { spellAnchorY, spellPart, spellScale } from './spellLooks';
-import { loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
+import { lazyStrips, loadPaintedArt, paintedStrip, paintSprite, paintHeld } from './cinematicArt';
 import { flicker } from './cinematicRules';
 import { coverAlpha, overFighter } from './overFighter';
 import { BODY_COVER } from './bodyCover';
@@ -145,11 +145,11 @@ export async function loadFx(): Promise<void> {
   setBoneArt(bone);
   setSignatureSprite('arrow', arrow);
   const keys = Object.keys(MAGIC) as MagicKey[];
-  const strips = keys.map(k => ({ frames: paintedStrip(...MAGIC[k]) }));
-  magic = Object.fromEntries(keys.map((k, i) => [k, strips[i]])) as Record<MagicKey, Strip>;
+  // (FIX-SPEED: each strip made when first read, or in an idle moment: `lazyStrips`)
+  magic = {} as Record<MagicKey, Strip>;
+  lazyStrips(magic, Object.fromEntries(keys.map((k) => [k, () => ({ frames: k === 'pinkHeart' ? VFX.pinkHeart : paintedStrip(...MAGIC[k]) })])) as Record<MagicKey, () => Strip>);
   await loadVfxArt();
   await loadPackArt();
-  magic.pinkHeart = { frames: VFX.pinkHeart };
   await Promise.all([loadBattlePaint(), loadPaintedMagic(), loadPaintedFields(), loadPaintedCommand(), loadProps(), loadAbilityArt(), loadAuraArt(), loadStatusArt()]);
   // (MERGE-FLAIR: the merge reactions' strips, behind the game: they are wanted only when a merge first happens)
   void loadMergeFlairArt();

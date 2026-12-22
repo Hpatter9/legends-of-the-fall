@@ -100,3 +100,10 @@ test('March orders: a plain march with nothing open gives no orders; the picks b
   // (the Vigil, the road and the spare go with the march)
   assert.deepEqual(ordersOf({ chosen: 'scouted', vigil: 'swift', road: 'snow', spare: 'meteor' }, 5), { mod: 'scouted', vigil: 'swift', route: 'snow', spare: 'meteor' });
 });
+
+test('a note in a menu keeps the room its words need, however full the card', () => {
+  // (`.omNote` sets its own min-height, so in the body's column it could be squeezed to one line and lie over the heading below it: the keep's card)
+  const css = readFileSync('src/ornateMenus.css', 'utf8');
+  assert.match(css, /\.omNote \{[^}]*min-height/);
+  assert.match(css, /\.omBody > \.omNote, \.omSection > \.omNote \{ flex-shrink: 0; \}/);
+});

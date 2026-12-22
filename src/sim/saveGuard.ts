@@ -33,12 +33,20 @@ export function isQuotaError(e: unknown): boolean {
   return !!x && (x.name === 'QuotaExceededError' || x.name === 'NS_ERROR_DOM_QUOTA_REACHED' || x.code === 22 || x.code === 1014);
 }
 
+/** FIX-SAVES 2: what waits for a key's next write to go in (`onceSaved`). */
+const waiting = new Map<string, (() => void)[]>();
+
+/** Run `fn` once, after the next write under `key` has gone in (not before, and not at all if none does before the page closes). For what
+ *  must only happen once a save is safe: an old mode's slot is emptied only after the keep that holds its pay is written. */
+export function onceSaved(key: string, fn: () => void): void {
+  waiting.set(key, [...(waiting.get(key) ?? []), fn]);
+}
+
 /** Write `value` under `key`. True if it was written; false if the storage refused it (the listener is told why), never a throw. */
 export function guardedSave(store: Pick<Storage, 'setItem'>, key: string, value: string): boolean {
   if (stopped) return false;
   try {
     store.setItem(key, value);
-    return true;
   } catch (e) {
     try {
       listener?.(isQuotaError(e) ? 'full' : 'refused', key);
@@ -47,4 +55,40 @@ export function guardedSave(store: Pick<Storage, 'setItem'>, key: string, value:
     }
     return false;
   }
+  const due = waiting.get(key);
+  if (due) {
+    waiting.delete(key);
+    for (const fn of due)
+      try {
+        fn();
+      } catch {
+        /* (what waited on the save is no reason to call the save failed) */
+      }
+  }
+  return true;
+}
+
+/** FIX-SAVES 2: a storage for the old modes' settling that reads as the real one but holds back the emptying of `keys` (the old slots)
+ *  until `empty` is called, once the keep with their pay is safely written. Any other key is removed at once. */
+export function heldSlots(real: Pick<Storage, 'getItem' | 'removeItem'>, keys: readonly string[]): { store: Pick<Storage, 'getItem' | 'removeItem'>; held: string[]; empty: () => void } {
+  const held: string[] = [];
+  return {
+    held,
+    store: {
+      getItem: (k) => real.getItem(k),
+      removeItem: (k) => {
+        if (!keys.includes(k)) return real.removeItem(k);
+        // (only a slot that is there waits to be emptied)
+        if (!held.includes(k) && real.getItem(k) !== null) held.push(k);
+      },
+    },
+    empty: () => {
+      for (const k of held.splice(0))
+        try {
+          real.removeItem(k);
+        } catch {
+          /* (a store that will not let go: the slot is read, and paid, at the next start) */
+        }
+    },
+  };
 }

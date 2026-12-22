@@ -1165,6 +1165,8 @@ export function perkSpeed(b: Battle, x: Unit): number {
 /** Whether a fighter crosses this ground (or a field snare, `'snare'`) without its slowing or hold: Frontier I, and the Pirates on water. */
 export function perkFoot(b: Battle, me: Unit, ground: string): boolean {
   if (me.side !== 'hero' || !b.perk) return false;
+  // (FIX-RULES: ice is a quicker step, not a slowing: Frontier I took the quick step away with the slowings)
+  if (ground === 'ice') return false;
   if (perkAt(b, 'frontier', 0)) return true;
   // (Pirate II: the whole party walks the water the tide brings)
   return perkAt(b, 'pirate', 1) && (ground === 'water' || ground === 'deep');

@@ -9,6 +9,8 @@
 // The Mythics' trials (`mythicEcho.ts`), the Eidolons' trials and the Dark Council's Trial of Strength are other things and stay.
 // Pure rules: no Pixi, no DOM.
 
+import { count } from './numWords';
+
 /** The waves of a week's trial. */
 export const OLD_TRIAL_WAVES = 7;
 
@@ -99,7 +101,7 @@ export function settleTrialSlot(store: Pick<Storage, 'getItem' | 'removeItem'>, 
 
 /** The page's words for what was settled. */
 export function trialGoneLine(g: TrialGone): string {
-  const paid = [g.crowns ? `${g.crowns} crowns` : '', g.stones ? `${g.stones} raven${g.stones === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
+  const paid = [g.crowns ? `${count(g.crowns, 'crown')}` : '', g.stones ? `${g.stones} raven${g.stones === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
   const parts = [
     paid ? `${paid} paid for ${g.tiers === 1 ? 'a reward' : 'rewards'} you had earned` : '',
     g.ended ? 'a trial under way was ended' : '',

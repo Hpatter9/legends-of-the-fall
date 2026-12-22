@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BUILDING_IDS, BUILDINGS, bonusGold, GOLD_PER_LEVEL, maxLevel, moveRate, MOVE_PER_LEVEL, newCastle, nextCost, readCastle, upgrade, xpRate, XP_PER_LEVEL } from '../src/sim/castle';
 import { fightXp } from '../src/sim/levels';
 import { loadMeta, startedMeta, saveMeta } from '../src/sim/meta';
-import { place, startBattle, fight, stepBattle } from '../src/sim/battle';
+import { place, startBattle, fight, stepBattle, TICK_MS } from '../src/sim/battle';
 import { newRun, startStage, START_GOLD, gradeBoost } from '../src/sim/run';
 import { UNITS } from '../src/sim/units';
 
@@ -112,11 +112,14 @@ test('the stable speeds up every hero\'s steps by 4% a level, and nothing else',
   assert.equal(plain.heroMove, undefined);
   assert.equal(fast.heroMove, 1.2);
   assert.ok(fast.ms < plain.ms, `${fast.ms} < ${plain.ms}`);
-  assert.ok(Math.abs(fast.ms - plain.ms / 1.2) <= 1, `${fast.ms} is a fifth quicker than ${plain.ms}`);
+  // (FIX-PAID: a fighter acts on the tick, so the Stable's share is taken off the step as the tick has it; `test/fix-paid-castle` walks
+  //  whole fights and counts the steps at every level)
+  const onTick = Math.ceil(plain.ms / TICK_MS) * TICK_MS;
+  assert.ok(Math.abs(fast.ms - onTick / 1.2) <= 1, `${fast.ms} is a fifth quicker than ${onTick}, the ${plain.ms} ms step on the tick`);
   // (the foes walk as before)
   assert.equal(firstStep(5, 'foe').ms, firstStep(0, 'foe').ms);
   // (a level is exactly 4%)
-  assert.ok(Math.abs(firstStep(1, 'hero').ms - plain.ms / (1 + MOVE_PER_LEVEL)) <= 1);
+  assert.ok(Math.abs(firstStep(1, 'hero').ms - onTick / (1 + MOVE_PER_LEVEL)) <= 1);
 });
 
 test('the library adds 6% XP a level to every hero\'s pay from a fight', () => {

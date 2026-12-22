@@ -16,7 +16,7 @@ import { ELITE_FOES } from './sim/eliteFoes';
 import { entryOfDef, tipsOf, type FoeClass } from './sim/codex';
 import { FOE_LORE } from './sim/codexLore';
 import { HERO_NAMES, heroName } from './sim/heroNames';
-import { TRAITS, traitsOf } from './sim/traits';
+import { traitDodge, TRAITS, traitsOf } from './sim/traits';
 import { CLASS_NAMES, CLASS_OF } from './sim/starter';
 import { KEPT, RARITY_NAME } from './sim/keptRelics';
 import { rankWord } from './relicLookRules';
@@ -144,7 +144,7 @@ function statRows(b: Battle, u: Unit, kit: Kit | undefined): [string, string][] 
   const c = kit?.passive.crit;
   const crit = (c?.chance ?? 0) + (u.side === 'hero' ? b.traits?.crit ?? 0 : 0) + (u.eq?.crit ?? 0);
   if (crit > 0) rows.push(['Crit', `${pct(crit)} for x${(c?.mult ?? 1.5).toFixed(1)}`]);
-  const dodge = (kit?.passive.dodge ?? 0) + (u.side === 'hero' ? b.traits?.dodge ?? 0 : 0) + (u.eq?.dodge ?? 0);
+  const dodge = (kit?.passive.dodge ?? 0) + (u.side === 'hero' ? traitDodge(b.traits, u.def) : 0) + (u.eq?.dodge ?? 0);
   if (dodge > 0) rows.push(['Dodge', pct(dodge)]);
   if (u.shield && u.shield.hp > 0) rows.push(['Shield', `${u.shield.hp}`]);
   return rows;

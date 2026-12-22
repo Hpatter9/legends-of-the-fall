@@ -1,0 +1,67 @@
+// FIX-SPEED (docs/notes/fix-speed.md): the rules that keep the menus and the start quick, held in the source: a tab tap draws one page, the
+// start waits on no cutout or strip a fight has not asked for, a picture landing draws its map once a frame, and nothing unseen under the home
+// screen runs a loop or an animation.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (f: string): string => readFileSync(f, 'utf8');
+
+test('a tap on a tab draws only the page on show; the rest wait for an idle turn', () => {
+  const home = read('src/home.ts');
+  const refresh = home.slice(home.indexOf('  refresh(): void {'), home.indexOf('  private drawPage(tab: Tab): void {'));
+  assert.match(refresh, /for \(const id of order\) this\.stale\.add\(id\);\n\s*this\.drawPage\(this\.tab\);\n\s*this\.drawLater\(\);/);
+  // (no page's own drawing is called from the refresh itself any more)
+  for (const call of ['this.drawBattle()', 'this.tavern.update(m)', 'this.drawCastle()', 'this.castle.update(m)', 'this.hall.update(m)', 'this.library.update(m)'])
+    assert.ok(!refresh.includes(call), `${call} is not in the tap's turn`);
+  const page = home.slice(home.indexOf('  private drawPage(tab: Tab): void {'), home.indexOf('  private drawLater(): void {'));
+  for (const call of ['this.drawBattle()', 'this.tavern.update(m)', 'this.drawCastle()', 'this.castle.update(m)', 'this.castle.setShopNews(this.shopNews)', 'this.hall.update(m)', 'this.library.update(m)'])
+    assert.ok(page.includes(call), `${call} is drawn by its page`);
+  assert.match(home, /private drawLater\(\): void \{[\s\S]{0,400}requestIdleCallback/);
+});
+
+test('the start does not wait on cutouts or strips a fight has not asked for', () => {
+  const ability = read('src/render/abilityArt.ts');
+  const load = ability.slice(ability.indexOf('export function loadAbilityArt'));
+  assert.ok(!/getImageData/.test(load.slice(0, load.indexOf('export function abilityFrames'))), 'no cutout is cleaned in the load itself');
+  assert.match(ability, /const base = baseOf\(id\);/);
+  assert.match(read('src/render/fxSheets.ts'), /lazyStrips\(PACK,/);
+  assert.match(read('src/render/vfxArt.ts'), /lazyStrips\(VFX,/);
+  assert.match(read('src/render/fx.ts'), /lazyStrips\(magic,/);
+});
+
+test('a player with no save reads the title while the pictures load', () => {
+  const main = read('src/main.ts');
+  assert.match(main, /const title = fresh \? fontsIn\.then\(\(\) => titleBeat\(\)\) : null;\n\s*await Promise\.all\(\[loadSheets\(\), loadBoardArt\(\), loadFx\(\), fontsIn\]\);\n\s*if \(title\) await title;/);
+  assert.match(main, /if \(!title\) await titleBeat\(\);/);
+});
+
+test('a picture landing draws its map once a frame, not once a picture', () => {
+  for (const f of ['src/keepMapView.ts', 'src/warTableView.ts']) {
+    const src = read(f);
+    assert.match(src, /private drawSoon\(\): void \{\n\s*if \(\(this\.running && this\.raf\) \|\| this\.soon\) return;/, f);
+    // (the pictures' own loader: `pic`)
+    const at = src.search(/private pic\(\w+: string\)[^\n]*\{/);
+    const pic = src.slice(at, src.indexOf('\n  }\n', at));
+    assert.ok(/this\.drawSoon\(\);/.test(pic) && !/this\.draw\(\);/.test(pic), `${f}: the load asks for a draw, it does not draw`);
+  }
+  // (the War Room's laid table goes as the home screen closes, so a fight never carries it)
+  assert.match(read('src/home.ts'), /this\.library\.stop\(\);\n\s*\/\/[^\n]*\n\s*dropWarTable\(\);/);
+});
+
+test('nothing unseen under the home screen runs a loop or an animation', () => {
+  const css = read('src/pixel.css');
+  assert.match(css, /#sky\.rest \*, #sky\.rest \*::before, #sky\.rest \*::after \{ animation-play-state: paused !important; \}/);
+  // (EIDOLON-SMOOTH's rule holds: the rest is a class, never one more `:has()` asked of the page)
+  assert.ok(!/:has\([^)]*\)[^{]*#sky \*::before/.test(css));
+  const main = read('src/main.ts');
+  assert.match(main, /this\.runeFloat\.rest\(this\.homeUp\);/);
+  assert.match(main, /\$\('sky'\)\.classList\.toggle\('rest', this\.homeUp\);/);
+  const runes = read('src/runeFloat.ts');
+  assert.match(runes, /if \(this\.raf \|\| this\.band\.hidden \|\| this\.covered\) return;/);
+});
+
+test('the Hall\'s portraits and a tip\'s bubble cost a tap and a frame nothing they need not', () => {
+  assert.match(read('src/hallView.ts'), /portrait\(sheet, 40\)\.toBlob\(/);
+  assert.match(read('src/tips.ts'), /if \(key === this\.placed\) return;/);
+});

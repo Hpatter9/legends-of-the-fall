@@ -7,6 +7,7 @@
 //
 // Pure rules: no Pixi, no DOM, no randomness. The page passes the week's key for the free respec (its clock), as it does elsewhere.
 
+import type { Battle } from './battle';
 import type { Meta } from './meta';
 import { kingLevel, kingPoints } from './king';
 import { SCHOOLS, schoolOf, type SchoolId } from './schools';
@@ -77,7 +78,8 @@ export const PASSIVES: Readonly<Partial<Record<SchoolId, Passive[]>>> = {
 export const KEYS: Readonly<Partial<Record<SchoolId, KeyPassive[]>>> = {
   iron_stag: [
     { id: 'iron_stag:tempered', name: 'Steel Tempered', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
-    { id: 'iron_stag:oldGuard', name: 'The Old Guard Holds', text: 'Your shields and rallies are 20% stronger', mods: { ward: 0.2 } },
+    // (FIX-PAID: it said "shields and rallies"; a rally's share is fixed, as its card says, and the share reaches the shields alone)
+    { id: 'iron_stag:oldGuard', name: 'The Old Guard Holds', text: 'Your shields are 20% stronger', mods: { ward: 0.2 } },
   ],
   ash_empress: [
     { id: 'ash_empress:pyre', name: 'Endless Pyre', text: 'Every third spell you pay for costs no mana', mods: { thirdFree: true } },
@@ -112,7 +114,8 @@ export const KEYS: Readonly<Partial<Record<SchoolId, KeyPassive[]>>> = {
 export function passiveWords(p: Passive): string {
   switch (p.kind) {
     case 'harm': return 'harm spells 5% stronger a rank';
-    case 'ward': return 'heals, shields and buffs 5% stronger a rank';
+    // (FIX-PAID: it said "heals, shields and buffs"; no buff grows with it: a haste, a rally or a guard is a fixed share, as its card says)
+    case 'ward': return 'heals and shields 5% stronger a rank';
     case 'cool': return 'every cooldown 3% shorter a rank';
     case 'basicCool': return 'Basics cool 0.3s sooner a rank';
     case 'basicMana': return 'Basics give 0.2 more mana back a rank';
@@ -297,8 +300,9 @@ export function respec(m: Pick<Meta, 'king' | 'armies' | 'crowns'>, schoolId: st
   const level = kingLevel(m);
   if (level >= FREE_RESPEC_BELOW && cost === 0) m.king!.freeWeek = week;
   const t = treeOf(m, s.id);
-  const kept: SpellNode = { r: 1 };
-  t.nodes = Object.fromEntries(s.spells.slice(0, FREE_PLACES).map((id) => [id, { ...kept }]));
+  // (FIX-PAID: the first two stay learnt, so the passive chosen for each stays chosen: it cost nothing and a reset gives nothing back for it)
+  const was = t.nodes;
+  t.nodes = Object.fromEntries(s.spells.slice(0, FREE_PLACES).map((id) => [id, { r: 1, ...(was[id]?.p ? { p: was[id]!.p } : {}) } as SpellNode]));
   t.passives = {};
   delete t.key;
   t.slots = t.slots.filter((id) => !!t.nodes[id]);
@@ -361,6 +365,13 @@ export function kingFxOf(m: Pick<Meta, 'king'>, schoolId: string | undefined): K
     }
   }
   return { ranks, enh, mods };
+}
+
+/** FIX-PAID: put the king's tree on a fight as it begins (the page, for every fight of every mode): the ranks, the Enhancements and the
+ *  passives the fight reads (`spells.ts`), and the mana the tree adds at a fight's start. Changes `b`. */
+export function armKing(b: Battle, fx: KingFx): void {
+  b.spells.kingFx = fx;
+  b.spells.mana += fx.mods.start;
 }
 
 /* -------------------------------------------------------------- an old save */

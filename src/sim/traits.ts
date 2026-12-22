@@ -16,8 +16,11 @@ export interface TraitEffects {
   hp?: number;
   /** Damage taken is cut by this share. */
   guard?: number;
-  /** The share of blows slipped. */
+  /** The share of blows slipped by every hero (the old team bonuses', `LEGACY_TIERS`). */
   dodge?: number;
+  /** The share of blows slipped by the heroes of a trait alone, by trait id (TRAIT-PERKS: the Yokai's 8% is the Yokai's own, as its
+   *  words say; it went to every hero until FIX-RULES). `traitDodge` reads it. */
+  dodgeOf?: Record<string, number>;
   /** Added to the chance of a crit (x1.5 when the hero has no crit of its own). */
   crit?: number;
   /** Multiplies how fast heroes act and walk. */
@@ -363,9 +366,12 @@ export function traitEffects(kinds: Iterable<string>, featured?: string | readon
   const fx: TraitEffects = {};
   const mult = (k: 'atk' | 'hp' | 'speed' | 'charge' | 'mana', v: number) => (fx[k] = (fx[k] ?? 1) * v);
   const add = (k: 'guard' | 'dodge' | 'crit' | 'reach' | 'leech', v: number) => (fx[k] = (fx[k] ?? 0) + v);
-  for (const e of TRAIT_PERKS.on ? reachedEffects(kinds, featured) : legacyEffects(kinds)) {
+  // (FIX-RULES: a perk tier's dodge is its own trait's heroes', not the whole party's; the old bonuses' stays the team's)
+  for (const { id, e } of TRAIT_PERKS.on ? reachedEffects(kinds, featured) : legacyEffects(kinds).map((e) => ({ id: undefined, e }))) {
     for (const k of ['atk', 'hp', 'speed', 'charge', 'mana'] as const) if (e[k]) mult(k, e[k]!);
-    for (const k of ['guard', 'dodge', 'crit', 'reach', 'leech'] as const) if (e[k]) add(k, e[k]!);
+    for (const k of ['guard', 'crit', 'reach', 'leech'] as const) if (e[k]) add(k, e[k]!);
+    if (e.dodge && id) (fx.dodgeOf ??= {})[id] = (fx.dodgeOf?.[id] ?? 0) + e.dodge;
+    else if (e.dodge) add('dodge', e.dodge);
     if (e.tricksterLog) fx.tricksterLog = true;
     if (e.yokaiWisp) fx.yokaiWisp = true;
     if (e.guardianShield) fx.guardianShield = true;
@@ -374,9 +380,13 @@ export function traitEffects(kinds: Iterable<string>, featured?: string | readon
   return fx;
 }
 
-/** The effects of each trait's reached tier. */
-const reachedEffects = (kinds: Iterable<string>, featured?: string | readonly string[]): TraitEffects[] =>
-  countTraits(kinds, featured).filter((c) => c.active).map((c) => c.trait.tiers[c.tier].effects);
+/** The effects of each trait's reached tier (a measure's `only` keeps one trait's, as `perkTiers` does: without it the tool's "no perk" fights still had the old hooks' share). */
+const reachedEffects = (kinds: Iterable<string>, featured?: string | readonly string[]): { id: string; e: TraitEffects }[] =>
+  countTraits(kinds, featured).filter((c) => c.active && (!TRAIT_PERKS.only || TRAIT_PERKS.only === c.trait.id)).map((c) => ({ id: c.trait.id, e: c.trait.tiers[c.tier].effects }));
+
+/** The share of blows a fighter of kind `kind` slips from its side's traits: the team's (the old bonuses) and its own traits' (`dodgeOf`). */
+export const traitDodge = (fx: TraitEffects | undefined, kind: string): number =>
+  fx ? (fx.dodge ?? 0) + (fx.dodgeOf ? traitsOf(kind).reduce((n, t) => n + (fx.dodgeOf![t] ?? 0), 0) : 0) : 0;
 
 /** The old bonuses (`LEGACY_TIERS`), with the daily's featured trait's counted twice as it was. */
 function legacyEffects(kinds: Iterable<string>): TraitEffects[] {

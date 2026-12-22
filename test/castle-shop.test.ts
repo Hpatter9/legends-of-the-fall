@@ -21,7 +21,9 @@ test('the Castle page\'s header has a Shop, Hester\'s medal, beside the Codex an
 
 test('it wears Hester\'s news as the Heroes tab does: her coin while her stock is new or a trader visits', () => {
   assert.match(castle, /setBadge\(b, news\.fresh \|\| news\.visitor \? \{ kind: 'shop' \} : null\);/);
-  assert.match(home, /this\.castle\.setShopNews\(shop\);/);
+  // (FIX-SPEED: the refresh keeps the news, and the Castle's page wears it when it is drawn: `drawPage`)
+  assert.match(home, /this\.shopNews = shop;/);
+  assert.match(home, /this\.castle\.setShopNews\(this\.shopNews\);/);
   // (the news is the tab's own: `hesterNews`, new stock until the stall is opened that day)
   const m = newMeta(3);
   assert.equal(newStock(m, 20261205), true);

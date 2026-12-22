@@ -351,7 +351,7 @@ function stampede(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   return n > 0;
 }
 
-/** Reaper: every foe within five tiles is cut, those under a third of their health are reaped for far more, and each kill feeds him. */
+/** Reaper: every foe within five tiles is cut, those under 35% of their health are reaped for far more, and each kill feeds him. */
 function harvest(b: Battle, me: Unit, out: BattleEvent[]): boolean {
   const near = foesOf(b, me).filter((f) => apart(me, f) <= reachOf(me, 5));
   if (!near.length) return false;
@@ -527,7 +527,7 @@ const TUNE: Record<string, NonNullable<Skill['tuned']>> = {
   warlock: { rate: 0.5, power: 0.955 }, // (RPG-SPELLS batch 6: 1.07 before, then 0.929; STATS batch 5 lifted it back to 1.0: with the saves he fell to -6.5 at level 30)
   illusionist: { rate: 1.08, power: 0.445 },
   gunslinger: { rate: 0.37, power: 1.544 },
-  shambler: { rate: 1.04, power: 0.723 }, // (the joint rebalance: 0.709 to 0.933, level-30 parity, docs/notes/joint-rebalance.md) // (RPG-SPELLS batch 7: 0.9 before; the burrow and its launch) // (0.99 until STATUS-FX: Plague Tide's curse now also turns the foes' healing to harm)
+  shambler: { rate: 0.97, power: 0.723 }, // (FIX-RULES: rate 1.04 to 0.97, level-30 parity after the weakening's and the Yokai slip's fixes, docs/notes/fix-rules.md) // (the joint rebalance: 0.709 to 0.933, level-30 parity, docs/notes/joint-rebalance.md) // (RPG-SPELLS batch 7: 0.9 before; the burrow and its launch) // (0.99 until STATUS-FX: Plague Tide's curse now also turns the foes' healing to harm)
   rifleBot: { rate: 1.01, power: 1.812 },
   mercenary: { rate: 1.21, power: 2.633 },
   mummy: { rate: 0.99, power: 0.433 },
@@ -613,7 +613,7 @@ export function heroUltimates(first: (kind: string) => Skill | undefined): Recor
     // ---- the guile ----
     illusionist: ult('Hall of Mirrors', 'Four decoys appear round her and every foe within 6 tiles turns on them for 3s', 800, 'attack2', hallOfMirrors),
     // (RPG-SPELLS batch 6: a ring of death holds round him as well)
-    warlock: ult('Circle of Death', 'Every foe within 7 tiles is cursed and burns for 5.9s, and he drinks from each; a ring of death holds round him for 5.9s: a foe within 2 takes 29% of his attack a second, and he drinks a third of it', 800, 'attack2', (b, me, out) => {
+    warlock: ult('Circle of Death', 'Every foe within 7 tiles is cursed and burns for 5.9s, and she drinks from each; a ring of death holds round her for 5.9s: a foe within 2 takes 29% of her attack a second, and she drinks a third of it', 800, 'attack2', (b, me, out) => {
       if (!smite(b, me, out, { reach: 7, mult: 1.0, curse: { ms: 6000, dot: 0.45 }, drink: { each: 0.06, cap: 0.36 } })) return false;
       circleOfDeath(b, me, out, dur(me, CIRCLE.MS));
       return true;

@@ -13,6 +13,7 @@ import { crossBook, queueStudy, unqueueStudy, OWN1, OWN2, OWN3, knownPicks, load
 import { roomOpen } from './sim/rooms';
 import { keyOf } from './sim/abilities';
 import { levelLine, useOf } from './sim/skillLevels';
+import { count } from './sim/numWords';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -153,7 +154,7 @@ export function drawSkillBook(meta: Meta, kind: string, changed: () => void): HT
       const words = el('div', 'kbWords');
       const len = studyLength(book, meta.castle.library);
       const kept = meta.studyKept?.[kind]?.[book.id] ?? 0;
-      words.append(el('b', '', book.title), el('small', '', `Teaches ${pickName(kind, book.id)} · ${len - kept} fights${kept ? ` (${kept} done)` : ''}`), el('p', 'kbHistory', book.history));
+      words.append(el('b', '', book.title), el('small', '', `Teaches ${pickName(kind, book.id)} · ${count(len - kept, 'fight')}${kept ? ` (${kept} done)` : ''}`), el('p', 'kbHistory', book.history));
       if (crossBook(kind, book)) words.append(el('small', 'kbWarn', 'Another calling: the Scriptorium teaches it at three quarters of its strength, one such book a hero.'));
       const go = el('button', 'primary', 'Read');
       go.type = 'button';
