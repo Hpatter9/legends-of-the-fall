@@ -11,7 +11,7 @@
 .rtFore, .rtSky { inset: 0; width: 100%; height: 100%; }
 /* the cage hung nearest to us, swaying on its chain */
 .rtCage { transform-origin: 50% 0; animation: rtSway 9s ease-in-out infinite; }
-.rtCagePic { position: static !important; display: block; width: 100%; }
+.rtLayer .rtCagePic { position: static; display: block; width: 100%; }
 @keyframes rtSway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.3deg); } }
 /* the sky's life: the heavens drift behind the arch, stars twinkling in them; the volcano breathes on the horizon; the moon's light
    breathes over the window and its sill */

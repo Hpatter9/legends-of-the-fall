@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BACK_MS, CALM_AT, flightPlan, OUT_MS, SEAL_MS } from '../src/rookeryRules';
 import {
-  AT_HOME, BEAT_FRAME_MS, CAGE_TALL, FLOCK_BOX, frameOf, LIFT_FRAME_MS, SKY_FLOCK_BOX, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
+  AT_HOME, BEAT_FRAME_MS, CAGE_TALL, FLOCK_BOX, frameOf, LIFT_FRAME_MS, NOTES, notesAt, SKY_FLOCK_BOX, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
   TOWER_LOST_AT, towerRavenAt, UPPER, upperFit, WINDOW, WINDOW_MID, type TowerBird,
 } from '../src/rookeryTowerRules';
 import { REGION_ON_MAP } from '../src/ravenShared';
@@ -217,6 +217,21 @@ test('the canvases hold every place a raven flies: the room’s from the perches
   }
 });
 
+test('the waiting letters lie whole: where they were painted, or moved up clear of the page’s buttons, or put away', () => {
+  for (const [w, h, foot] of [[393, 640, 560], [360, 580, 505], [412, 700, 622]]) {
+    const fit = roomFit(w, h);
+    const at = notesAt(fit, foot)!;
+    assert.ok(at, `${w}: room for them`);
+    const [x0, y0] = onScreen(fit, [at.x, at.y]);
+    const [x1] = onScreen(fit, [at.x + at.w, 0]);
+    const y1 = y0 + (x1 - x0) * NOTES.tall;
+    assert.ok(x0 >= 0 && x1 <= w && y1 <= foot, `${w}: ${x0}-${x1}, down to ${y1} of ${foot}`);
+  }
+  const fit = roomFit(377, 708);
+  assert.equal(notesAt(fit, Infinity)!.x, NOTES.x, 'with no buttons, where they were painted');
+  assert.equal(notesAt(fit, fit.lh * 0.8), null, 'none where the plaque and the buttons leave no room');
+});
+
 test('at rest no two ravens keep time, and the same raven always keeps its own', () => {
   const rounds = Array.from({ length: AT_HOME }, (_, i) => restOf(i));
   assert.equal(new Set(rounds.map((r) => r.round.toFixed(2))).size, AT_HOME);
@@ -296,7 +311,7 @@ test('the paintings are in the tree and to the plan: the ravens’ feet on paint
   assert.ok(Math.abs(cage.info.height / cage.info.width - CAGE_TALL) < 0.01);
   assert.ok((await sharp('src/art/rookery-tower/sky.webp').stats()).isOpaque, 'the sky has no holes');
   const view = readFileSync('src/rookeryTowerView.ts', 'utf8');
-  for (const name of ['sky', 'heavens', 'wall', 'fore', 'cage']) assert.ok(existsSync(`src/art/rookery-tower/${name}.webp`) && view.includes(`ui/rookery-tower/${name}.webp`), name);
+  for (const name of ['sky', 'heavens', 'wall', 'fore', 'cage', 'notes']) assert.ok(existsSync(`src/art/rookery-tower/${name}.webp`) && view.includes(`ui/rookery-tower/${name}.webp`), name);
   assert.match(view, /SCONCES\.map\(\(p\) => lamp\(p, false\)\)/);
   // (and they are served and cached for offline play)
   const build = readFileSync('build.mjs', 'utf8');

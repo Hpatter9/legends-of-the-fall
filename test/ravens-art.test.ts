@@ -68,6 +68,25 @@ test('every painting the ravens asked for is in, cut to the size the page draws 
   assert.doesNotMatch(readFileSync('docs/art-needed.md', 'utf8'), /\| 1 \| (RAVENS|ROOKERY-TOWER):/, 'neither is asked for any more');
 });
 
+test('the Rookery’s tab and the send buttons wear a raven, dark against the moon, no crystal', async () => {
+  for (const name of ['tab-recruit', 'tab-recruit-lit', 'pull-1', 'pull-10']) {
+    const { data, info } = await sharp(`src/art/ui/buttons/${name}.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [96, 96], name);
+    let dark = 0;
+    let pale = 0;
+    let all = 0;
+    for (let y = 0; y < 96; y++)
+      for (let x = 0; x < 96; x++) {
+        if (Math.hypot(x - 48, y - 48) > 30) continue;
+        all++;
+        const v = Math.max(...data.subarray((y * 96 + x) * 4, (y * 96 + x) * 4 + 3));
+        if (v < 110) dark++;
+        if (v > 170) pale++;
+      }
+    assert.ok(dark / all > 0.25 && pale / all > 0.2, `${name}: ${(dark / all).toFixed(2)} dark on ${(pale / all).toFixed(2)} pale`);
+  }
+});
+
 test('the paper our own words lie on has no writing left on it: its middle is even paper, no stroke darker than the paper round it', async () => {
   const { data, info } = await sharp('src/art/ravens/letter-paper.webp').greyscale().raw().toBuffer({ resolveWithObject: true });
   const at = (x: number, y: number): number => data[(y * info.width + x) * info.channels];

@@ -115,7 +115,9 @@ export class Gacha {
     }
     // (FIRST-HOUR-3: while a new save's pulls come whole, the page says so, so the later switch to shards is no surprise)
     $('pity').textContent = wholeLine(m) ?? pityLine(m);
-    this.nearRow();
+    // (ROOKERY-TOWER: the row is hidden behind a draw's stage: drawn as the draw is told, not as it begins, when its portraits' sheets would
+    // be decoded for no one to see)
+    if (!$('gacha').classList.contains('flipStage')) this.nearRow();
     // (SUMMON-SMOOTH: the collection is a portrait for every hero there is, drawn from every hero's sheet; it was drawn afresh at
     // each refresh, so at the start and the end of every draw, with its panel shut and no one to see it: most of the two seconds a
     // ten-stone draw stood still for on a slow phone. It is drawn when its panel is open, or as it is opened)

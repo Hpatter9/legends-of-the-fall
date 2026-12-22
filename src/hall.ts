@@ -3,7 +3,7 @@
 // are the gacha's (RAVENS 2: the Rookery's flight, in this same room).
 
 import { openOdds } from './oddsView';
-import { warmed, warmRookery } from './rookeryView';
+import { warmRookery } from './rookeryView';
 import { roomFit } from './rookeryTowerRules';
 import { TowerRoom } from './rookeryTowerView';
 import { ALL_HEROES } from './sim/units';
@@ -51,7 +51,7 @@ const CSS = `
 .hlWrap button:focus-visible { outline: 3px solid #c2ffe0; outline-offset: 3px; }
 @media (max-height: 800px) { .hlHead { top: 7px; } .hlTitle { padding: 6px 2px; } .hlLedger { margin-top: 5px; } .hlLow { gap: 7px; padding-bottom: 8px; } .hlBar button { min-height: 54px; font-size: 15px; } }
 #gacha:not([hidden]) ~ #version { display: none; }
-#gacha { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px); gap: 0; overflow: hidden; background: linear-gradient(#06110db3, #06110deb), url("ui/rookery-tower/wall.webp") center / cover #0c0b12; color: #e8e5d4; }
+#gacha { padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px); gap: 0; overflow: hidden; background: linear-gradient(#06110db3, #06110deb), url("ui/rookery-tower/backdrop.webp") center / cover #0c0b12; color: #e8e5d4; }
 #gacha header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 3px 12px; gap: 8px; border-bottom: 1px solid #aa8745; box-shadow: 0 2px 0 #070f0b; }
 #gacha .summonHeading { min-width: 0; }
 #gacha .summonHeading > small { font: 700 10px var(--body); letter-spacing: 2px; color: #bfa978; }
@@ -102,9 +102,10 @@ export interface HallHooks {
 export class SummoningHall {
   readonly root = el('div', 'hlWrap');
   /** ROOKERY-TOWER: the loft at rest, every raven at home. */
-  private room = new TowerRoom(warmed);
+  private room = new TowerRoom();
   private title = el('h2', 'hlTitle', 'The Rookery');
   private ledger = el('div', 'hlLedger');
+  private low = el('div', 'hlLow');
   private actor = summoner();
   private count = el('div', 'hlCount');
   private shop = el('button', 'hlShop');
@@ -137,7 +138,7 @@ export class SummoningHall {
     odds.addEventListener('click', () => this.hooks.onCollection());
     const bar = el('div', 'hlBar');
     bar.append(this.pull1, this.pull10);
-    const low = el('div', 'hlLow');
+    const low = this.low;
     this.shop.addEventListener('click', () => this.hooks.onShop());
     this.oddsBtn.addEventListener('click', () => this.meta && openOdds(this.meta));
     this.oddsBtn.title = this.oddsBtn.ariaLabel = 'Odds: the chance of every raven’s reply';
@@ -187,6 +188,8 @@ export class SummoningHall {
       this.chain.disabled = busy;
     }
     this.gallery.hidden = !chainsShown(meta);
+    // (the plaque come or gone, the desk's letters are laid again)
+    this.fit();
 
   }
 
@@ -221,6 +224,9 @@ export class SummoningHall {
     const top = Math.round(this.title.getBoundingClientRect().bottom - this.root.getBoundingClientRect().top) - 4;
     this.room.root.style.top = `${Math.max(0, top)}px`;
     this.room.lay(roomFit(w, h - Math.max(0, top)));
+    // (the waiting letters laid clear of the send buttons and, while it shows, the Summoner's plaque over them)
+    const over = [...this.low.children].filter((e) => !(e as HTMLElement).hidden).map((e) => e.getBoundingClientRect().top);
+    this.room.layNotes(Math.min(...over) - this.room.root.getBoundingClientRect().top);
     // (the empty cage hung clear of the ledger's plate and its button)
     this.room.hang(w, this.ledger.getBoundingClientRect().bottom - this.room.root.getBoundingClientRect().top);
   }

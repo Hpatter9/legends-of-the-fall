@@ -5,7 +5,7 @@
 # test/rookery-tower.test.ts does: the window open, the wall solid round it, the desk under the letter.
 #   python3 tools/rookery-tower/pack.py [--src art-source/rookery-tower]
 import os, sys
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 arg = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
@@ -30,6 +30,39 @@ def save(im, to):
     im.save(os.path.join(ROOM, to), quality=88, method=6)
     print(f'{to} {im.size[0]}x{im.size[1]}, {os.path.getsize(os.path.join(ROOM, to)) // 1024} KB')
 
+# (the letters waiting on the desk, px of the desk's own picture)
+NOTES = (100, 292, 362, 412)
+
+def letters_apart(desk):
+    """The desk without its letters, and the letters alone: the page lays them where its own buttons leave them whole. The letters are
+    what is bright paper or red wax in their box; the bare wood under them is the desk's own from just beside them."""
+    x0, y0, x1, y1 = NOTES
+    box = desk.crop(NOTES)
+    px = box.convert('RGB').load()
+    m = Image.new('L', box.size)
+    for y in range(box.height):
+        for x in range(box.width):
+            r, g, b = px[x, y]
+            m.putpixel((x, y), 255 if r > 120 and g > 78 else 0)
+    # (whole: its holes, the seal and the shaded folds, filled; its edge a little soft)
+    m = m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MedianFilter(5))
+    flood = m.copy()
+    ImageDraw.floodfill(flood, (0, 0), 128)
+    m = flood.point(lambda v: 0 if v == 128 else 255)
+    notes = box.copy()
+    notes.putalpha(m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)))
+    # (their own soft shadow on the wood)
+    shade = Image.new('RGBA', box.size, (10, 4, 2, 0))
+    shade.putalpha(ImageChops.offset(m, 2, 5).filter(ImageFilter.GaussianBlur(4)).point(lambda v: v * 3 // 5))
+    shade.alpha_composite(notes)
+    notes = shade
+    w = x1 - x0
+    wood = desk.crop((x1 + 8, y0, x1 + 8 + w, y1)).transpose(Image.FLIP_LEFT_RIGHT)
+    cover = m.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(7))
+    bare = desk.copy()
+    bare.paste(wood, (x0, y0), cover)
+    return bare, notes
+
 os.makedirs(ROOM, exist_ok=True)
 sky = load('sky.png', (1024, 1024))
 if sky:
@@ -46,10 +79,17 @@ if sky:
 wall = load('wall.png', (1024, 1536))
 if wall:
     save(wall, 'wall.webp')
+    # (the results screen's backdrop: the wall under its dark wash, small: a blur of stone behind the reports, not a second full painting
+    #  for the phone to scale as a draw begins)
+    dim = Image.new('RGBA', wall.size, (12, 11, 18, 255))
+    dim.alpha_composite(wall)
+    save(dim.convert('RGB').resize((320, 480), Image.LANCZOS), 'backdrop.webp')
 fore = load('fore.png', (1024, 1536))
 if fore:
     # (the desk and the hung cage apart: the page hangs the cage where its own buttons leave it room)
-    save(fore.crop((0, FORE_Y, 1024, 1536)), 'fore.webp')
+    desk, notes = letters_apart(fore.crop((0, FORE_Y, 1024, 1536)))
+    save(desk, 'fore.webp')
+    save(notes, 'notes.webp')
     save(fore.crop(CAGE), 'cage.webp')
 
 # The plan (src/rookeryTowerRules.ts): the window's middle, places on the wall round it, the desk's letter.

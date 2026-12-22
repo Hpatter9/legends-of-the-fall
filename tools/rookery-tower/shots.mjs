@@ -56,7 +56,7 @@ const room = (page, sel) => page.evaluate((sel) => {
 }, sel);
 function look(w, what, r, want = {}) {
   if (!r) return problems.push(`${w} ${what}: no room`);
-  if (r.imgs.length !== 5 || r.imgs.some((ok) => !ok)) problems.push(`${w} ${what}: a layer of the room is missing`);
+  if (r.imgs.length !== 6 || r.imgs.some((ok) => !ok)) problems.push(`${w} ${what}: a layer of the room is missing`);
   const off = r.birds.filter((b) => b.off);
   if (off.length) problems.push(`${w} ${what}: ${off.length} raven(s) off the room (${off.map((b) => b.pose).join(', ')})`);
   for (const [k, n] of Object.entries(want)) {

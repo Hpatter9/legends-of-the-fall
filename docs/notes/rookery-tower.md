@@ -138,6 +138,34 @@ Measured on a ten-raven draw alone, 393x852, CPU x4, by turns with `claude/next-
 The two are level through the flight; the tower's first frame is a little longer. (The figures under "Smoothness" below are an earlier
 day's, on a build whose every number was lower.)
 
+### After the merge: the last crystals, the letters, the first frame
+
+- **The last crystals.** The Rookery's tab (plain and lit) and the results page's two send buttons still wore the summoning crystal. Each
+  keeps its painted brass ring and has the owner's ravens dark against the owner's moon inside it (`tools/ravens/medals.py`). Every
+  picture under `src/art/ui/buttons/` and `sweep/` and the Treasury's packs was looked at: no other crystal stands for ravens.
+  (`src/art/ui/ic-stone.png` is a blue one, but nothing draws it.)
+- **The waiting letters** are cut off the desk's painting (`notes.webp`, the bare wood under them from beside them) and laid by
+  `notesAt`: where they were painted on a draw's stage; on the tab in the middle of the desk, whole, over the send buttons; put away if
+  the Summoner's plaque leaves no room.
+- **The first frame** of a draw made three things on the spot. (1) The portraits' sheets of the "Nearest to joining" row were decoded for
+  a row hidden behind the stage: it is drawn as the draw is told. (2) The results' backdrop scaled a second full wall: it is a small
+  picture with its wash (`backdrop.webp`). (3) The room was made and its paintings decoded: it is made as the Rookery opens
+  (`readyRoom`, `takeRoom`). Laying the paintings on canvases was tried and thrown away: each became a layer of its own, and a flight had
+  four times the slow frames. What is left of it is the browser styling the results page as it shows.
+
+By turns with 117ad342 (the map, before the paintings), 393x852, CPU x4, two runs each:
+
+| | Before the paintings | Now |
+| --- | --- | --- |
+| Ten ravens: worst (first) frame; frames over 33 ms | 133 to 217 ms; 18 to 19 (three runs, above) | 200, 217 ms; 17, 17 |
+| One raven: worst frame; frames over 33 ms | 200, 250 ms; 10, 11 | 200, 183 ms; 11, 7 |
+| Heroes field at rest: frame mean; 95th percentile | 55, 52 ms; 83, 83 ms | 47, 52 ms; 67, 83 ms |
+| Heroes field dragged: frame mean; 95th percentile | 53, 58 ms; 167, 183 ms | 55, 52 ms; 133, 133 ms |
+| Heroes field: pictures held; its canvases | 14.2 MB; 9.2 MB | 26.3 MB; 11.3 MB |
+
+(`tools/hero-field/perf.mjs --owned 6 --seconds 4`, 64 far heroes on the screen.) The field is as quick as it was, and holds about 14 MB
+more.
+
 ### Smoothness (SUMMON-SMOOTH)
 
 The numbers of the stand-in room, before the paintings: `node tools/summon-smooth/measure.mjs --runs 2`, 393x852, the CPU throttled 4x, the whole flight watched without Skip. "Before" is

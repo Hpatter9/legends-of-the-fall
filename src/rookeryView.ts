@@ -14,7 +14,7 @@ import { FrameGate, loopFps } from './coolRules';
 import { saverOn } from './settings';
 import { flightPlan, landedBy, lostOf, OUT_MS, reportsOf, SEAL_MS, type FlightPlan, type Report } from './rookeryRules';
 import { homeOf, horizonOf, landOf, landsOf, letterGoneAt, NAMED_LANDS, roomFit, SEAL_FRAMES, sealFrame, TOWER_LOST_AT, towerRavenAt, upperFit, type RoomFit } from './rookeryTowerRules';
-import { FOLD_URL, TOWER_URLS, TowerRoom } from './rookeryTowerView';
+import { readyRoom, takeRoom } from './rookeryTowerView';
 import { ravenClassAt } from './ravenShared';
 import { oaths, pleas, pleasReceived } from './ravenWords';
 import { play } from './render/sound';
@@ -33,11 +33,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 /** The king's seal: the wax poured on the letter, his ring pressed into it and lifted, the crowned raven left (`sealFrame`). */
 const SEAL_URL = 'ravens/seal-press.webp';
 
-/** SUMMON-SMOOTH: the room's paintings, the letter and the seal (the ravens' own sheets are the room's to load) fetched and decoded as the Rookery opens, so the tab and a draw
- *  open on pictures that are ready. */
+/** SUMMON-SMOOTH: the draw's room made and painted (`readyRoom`) and the seal fetched and decoded as the Rookery opens, so a draw opens on
+ *  pictures that are ready. */
 const warm = new Map<string, HTMLImageElement>();
 export function warmRookery(_m?: Meta): void {
-  for (const url of [...Object.values(TOWER_URLS), FOLD_URL, SEAL_URL, 'ravens/letter-paper.webp']) {
+  readyRoom();
+  for (const url of [SEAL_URL, 'ravens/letter-paper.webp']) {
     if (warm.has(url)) continue;
     const img = new Image();
     img.src = url;
@@ -52,7 +53,7 @@ export function coolRookery(): void {
 }
 
 /** A picture's address as it was warmed (the same picture, already decoded), or as it is served. */
-export const warmed = (url: string): string => warm.get(url)?.src ?? url;
+const warmed = (url: string): string => warm.get(url)?.src ?? url;
 
 export interface FlightOpts {
   /** The save's pull count before the draw: a lost raven is chosen by it and the draw. */
@@ -67,7 +68,7 @@ export class RookeryFlight {
   private readonly root = el('div', 'rkFlight');
   /** ROOKERY-TOWER: the loft. It has the stage to itself through the seal and the flight (the whole room, the desk at its foot); as the
    *  first reply lands it eases (`shrink`) to its place over the reports, showing its upper part: the window and the perches. */
-  readonly room = new TowerRoom(warmed);
+  readonly room = takeRoom();
   private readonly box = this.room.root;
   private readonly whole: RoomFit;
   private small = { w: 0, h: 0 };
@@ -112,6 +113,7 @@ export class RookeryFlight {
     this.box.style.cssText = `width:${w}px;height:${this.shrunk ? smallH : bigH}px`;
     this.room.lay(this.shrunk ? upperFit(this.whole, w, smallH) : this.whole);
     this.room.hang(w);
+    this.room.layNotes(Infinity);
     // (the lands flown to, a glint over each on the horizon as its raven reaches it; a draw to a few lands names them)
     this.lands = this.plan.ravens.map((rv) => landOf(rv, this.plan));
     this.far = this.lands.map((land) => horizonOf(land));

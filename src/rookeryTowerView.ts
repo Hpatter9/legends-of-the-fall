@@ -15,7 +15,7 @@ import { TOKENS_URL } from './ravenShared';
 import { loadImage } from './render/loadImage';
 import { stageRes } from './coolRules';
 import { saverOn } from './settings';
-import { AT_HOME, cageAt, DESK_LETTER, DESK_TOP, FLAMES, FLOCK_BOX, facesLeft, frameOf, homeSpot, horizonOf, ROOM_TALL, SCONCES, SKY_BOX, SKY_FLOCK_BOX, type Pose, type RoomFit, type TowerBird } from './rookeryTowerRules';
+import { AT_HOME, cageAt, DESK_LETTER, DESK_TOP, FLAMES, FLOCK_BOX, facesLeft, frameOf, homeSpot, horizonOf, notesAt, ROOM_TALL, SCONCES, SKY_BOX, SKY_FLOCK_BOX, type Pose, type RoomFit, type TowerBird } from './rookeryTowerRules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -25,7 +25,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 
 /** The room's paintings, served and cached with the page (`build.mjs`). */
-export const TOWER_URLS = { sky: 'ui/rookery-tower/sky.webp', heavens: 'ui/rookery-tower/heavens.webp', wall: 'ui/rookery-tower/wall.webp', fore: 'ui/rookery-tower/fore.webp', cage: 'ui/rookery-tower/cage.webp' } as const;
+export const TOWER_URLS = { sky: 'ui/rookery-tower/sky.webp', heavens: 'ui/rookery-tower/heavens.webp', wall: 'ui/rookery-tower/wall.webp', fore: 'ui/rookery-tower/fore.webp', cage: 'ui/rookery-tower/cage.webp', notes: 'ui/rookery-tower/notes.webp' } as const;
 /** The letter on the desk, folded and not yet sealed, and the sealed one at a raven's feet. */
 export const FOLD_URL = 'ravens/letter-fold.webp';
 export const NOTE_URL = 'ravens/letter-sealed.webp';
@@ -85,6 +85,29 @@ interface Bird {
   token: number;
 }
 
+/** One of the room's paintings, decoded as the room is made. (A picture, not a canvas: the pictures that hold still are flattened together
+ *  by the browser, where a canvas of each is a layer more to lay at every frame, and cost a flight twice its slow frames.) */
+function painting(url: string, cls: string): HTMLImageElement {
+  const img = el('img', cls);
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
+  img.src = url;
+  void img.decode?.().catch(() => undefined);
+  return img;
+}
+
+/** The room a draw will be staged in, made as the Rookery opens, its paintings decoded, so the draw's first frame has only to show it. */
+let spare: TowerRoom | null = null;
+export function readyRoom(): void {
+  spare ??= new TowerRoom();
+}
+export function takeRoom(): TowerRoom {
+  const room = spare ?? new TowerRoom();
+  spare = null;
+  return room;
+}
+
 /** A raven on its perch, at rest. */
 function perched(home: number): TowerBird {
   const [x, y] = homeSpot(home);
@@ -113,20 +136,14 @@ export class TowerRoom {
   /** The desk at the foot of the room, and the empty cage hung from the rafters nearest to us. */
   private readonly fore = el('div', 'rtForeBox');
   private readonly cage = el('div', 'rtCage');
+  /** The letters waiting on the desk. */
+  private readonly notes = el('div', 'rtNotes');
   private readonly birds: Bird[] = [];
   private readonly glints = new Map<Area, HTMLElement>();
   private fit: RoomFit = { lw: 0, lh: 0, x: 0, y: 0, k: 1, h: 0 };
 
-  /** `warm`: a picture's address already fetched and decoded, if it has been (`warmRookery`). */
-  constructor(warm: (url: string) => string = (u) => u) {
-    const pic = (url: string, cls: string): HTMLImageElement => {
-      const img = el('img', cls);
-      img.src = warm(url);
-      img.alt = '';
-      img.decoding = 'async';
-      img.draggable = false;
-      return img;
-    };
+  constructor() {
+    const pic = painting;
     // (the sky: the lands lie still at its foot, and over them the heavens, the moon, the stars and the clouds, drift a little behind the
     //  arch, a few stars twinkling with them; the volcano's fire breathes on the horizon)
     const sky = el('div', 'rtSkyBox');
@@ -145,6 +162,7 @@ export class TowerRoom {
     this.fore.style.cssText = `top:${DESK_TOP * 100}%`;
     this.fore.append(pic(TOWER_URLS.fore, 'rtFore'));
     this.cage.append(pic(TOWER_URLS.cage, 'rtCagePic'));
+    this.notes.append(pic(TOWER_URLS.notes, 'rtCagePic'));
     const lamp = ([x, y]: readonly [number, number], tip: boolean): HTMLElement => {
       const f = el('i', `rtFlame${tip ? ' tip' : ''}`);
       f.style.cssText = `left:${x * 100}%;top:${y * 100}%`;
@@ -152,7 +170,7 @@ export class TowerRoom {
       return f;
     };
     // (the wall's candles have their flames painted: only their light is drawn, guttering. The desk's have bare wicks: a flame on each)
-    this.layer.append(sky, this.skyFlock, pic(TOWER_URLS.wall, 'rtWall'), el('i', 'rtMoonlight'), ...SCONCES.map((p) => lamp(p, false)), this.fore, ...FLAMES.map((p) => lamp(p, true)), this.cage);
+    this.layer.append(sky, this.skyFlock, pic(TOWER_URLS.wall, 'rtWall'), el('i', 'rtMoonlight'), ...SCONCES.map((p) => lamp(p, false)), this.fore, this.notes, ...FLAMES.map((p) => lamp(p, true)), this.cage);
     this.layer.append(this.desk, this.flock);
     this.root.append(this.layer);
     for (const [c, b] of [[this.skyFlock, SKY_FLOCK_BOX], [this.flock, FLOCK_BOX]] as const) c.style.cssText = `left:${b.x0 * 100}%;top:${b.y0 * 100}%;width:${(b.x1 - b.x0) * 100}%;height:${(b.y1 - b.y0) * 100}%`;
@@ -182,6 +200,12 @@ export class TowerRoom {
   hang(w: number, under = 0): void {
     const at = cageAt(this.fit, w, under);
     this.cage.style.cssText = `left:${(at.x * 100).toFixed(2)}%;top:${(at.y * 100).toFixed(2)}%;width:${(at.w * 100).toFixed(2)}%`;
+  }
+
+  /** Lay the waiting letters clear of the page's own buttons, which cover the room from `foot` css px down (`notesAt`). */
+  layNotes(foot: number): void {
+    const at = notesAt(this.fit, foot);
+    this.notes.style.cssText = at ? `left:${(at.x * 100).toFixed(2)}%;top:${(at.y * 100).toFixed(2)}%;width:${(at.w * 100).toFixed(2)}%` : 'display:none';
   }
 
   /** Someone standing behind the desk (the Summoner, on the Rookery's tab): over the wall and its ravens' beam, under the desk. */

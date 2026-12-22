@@ -253,6 +253,21 @@ export function cageAt(fit: RoomFit, w: number, under = 0): { x: number; y: numb
   return { x: right - cw, y: top, w: cw };
 }
 
+/** The letters waiting on the desk (`notes.webp`): where they were painted (their top left, a share of the room), their width, their height
+ *  over their width. */
+export const NOTES = { x: 100 / 1024, y: (1036 + 292) / 1536, w: 262 / 1024, tall: 120 / 262 } as const;
+
+/** Where the letters lie, in a box whose own buttons cover it from `foot` (css px from its top) down: where they were painted if they are
+ *  whole there; else moved up on to the bare wood in the desk's middle, just over the buttons; or put away (null) where the buttons leave
+ *  no room for them under the desk's things. */
+export function notesAt(fit: RoomFit, foot: number): { x: number; y: number; w: number } | null {
+  const h = (NOTES.w * NOTES.tall) / ROOM_TALL;
+  const low = foot / fit.lh - 0.012;
+  if (NOTES.y + h <= low) return { x: NOTES.x, y: NOTES.y, w: NOTES.w };
+  const y = low - h;
+  return y < DESK_LETTER[1] - 0.045 ? null : { x: 0.5 - NOTES.w / 2, y, w: NOTES.w };
+}
+
 /** The seal pressed (`seal-press.webp`, six frames): the wax poured, the king's ring over it, pressed, lifted, the crest glistening, and
  *  set. The frame at `t` (ms since the draw), in the seal's own time: the ring is down as the seal is pressed (`SEAL_MS`'s 0.45). */
 export const SEAL_FRAMES = 6;
