@@ -30,3 +30,8 @@ may speak against it, or against a line here. Add a fact when you make one up.
 - Kohaku's shrine stood empty for sixty years before soldiers came. Kavi: a hundred and eight strokes for the dead.
 - Tiziri drops a stone on a field for her father. Klara met one who knew her father's name. Nakoa's people chant their dead back to the
   first canoe. Siku's grandfather threw as he does.
+- The Eidolons, by their trials: whatever crossed Nivra's ice before the keep is still in it. Aurelan lost count of the nights in the dark.
+  Every door Voltara touched has burned, and the keep's is the first to hold. Gorm cut the keep out of his own side. Vaelkhar came as a
+  guest, and the other five once answered to him.
+- **Duchess** is more than she seems, and nobody in the keep knows it (`duchess-eidolon.md`): no line says so, and none may speak against it.
+  Those who have lost someone go and sit with her, and cannot say why it helps. She only bleats.
