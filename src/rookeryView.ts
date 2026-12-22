@@ -110,6 +110,7 @@ export class RookeryFlight {
     // (with motion reduced the room is at its place over the reports from the start: the replies are in at once)
     this.shrunk = opts.reduced;
     this.box.classList.add('rkRoomBox', 'draw');
+    this.box.classList.toggle('upper', this.shrunk);
     this.box.style.cssText = `width:${w}px;height:${this.shrunk ? smallH : bigH}px`;
     this.room.lay(this.shrunk ? upperFit(this.whole, w, smallH) : this.whole);
     this.room.hang(w);
@@ -144,6 +145,7 @@ export class RookeryFlight {
   private shrink(): void {
     if (this.shrunk) return;
     this.shrunk = true;
+    this.box.classList.add('upper');
     this.box.style.height = `${this.small.h}px`;
     this.room.lay(upperFit(this.whole, this.small.w, this.small.h));
   }

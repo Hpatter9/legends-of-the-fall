@@ -90,7 +90,7 @@ export class TowerRoom {
     this.fore.append(pic(TOWER_URLS.fore, 'rtFore'));
     this.cage.append(pic(TOWER_URLS.cage, 'rtCagePic'));
     const lamp = ([x, y]: readonly [number, number], tip: boolean): HTMLElement => {
-      const f = el('i', 'rtFlame');
+      const f = el('i', `rtFlame${tip ? ' tip' : ''}`);
       f.style.cssText = `left:${x * 100}%;top:${y * 100}%`;
       f.append(el('i', 'rtFlameGlow'), ...(tip ? [el('i', 'rtFlameTip')] : []));
       return f;

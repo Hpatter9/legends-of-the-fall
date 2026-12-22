@@ -266,23 +266,18 @@ if (existsSync('src/art/quest-board'))
     copyFileSync(`src/art/quest-board/${f}`, `${out}/ui/quest-board/${f}`);
     UI_FILES.push(`ui/quest-board/${f}`);
   }
-// (ROOKERY-TOWER: the raven tower's room, ui/rookery-tower/{sky,wall,fore}.webp (the owner's paintings packed by tools/rookery-tower/pack.py,
-//  or the stand-ins tools/rookery-tower/standin.py composes), and RAVENS stage 4's paintings as they land, src/art/ravens/ served as
-//  ravens/<name> (the raven sheets, the letters, the seal, the horizon; its tokens/ and silhouettes/ folders too), all cached for offline.
-//  The page is told which of the ravens' top-level paintings are in (`__RAVEN_ART__`))
+// (ROOKERY-TOWER: the raven tower's room, ui/rookery-tower/ (the owner's paintings, packed by tools/rookery-tower/pack.py), and the
+//  ravens, their letters, tokens and horizon, ravens/<name>.webp (cut by tools/ravens/cut.py), all cached for offline)
 mkdirSync(`${out}/ui/rookery-tower`, { recursive: true });
 if (existsSync('src/art/rookery-tower'))
   for (const f of readdirSync('src/art/rookery-tower').filter((f) => f.endsWith('.webp'))) {
     copyFileSync(`src/art/rookery-tower/${f}`, `${out}/ui/rookery-tower/${f}`);
     UI_FILES.push(`ui/rookery-tower/${f}`);
   }
-for (const sub of ['', 'tokens/', 'silhouettes/']) {
-  if (!existsSync(`src/art/ravens/${sub}`)) continue;
-  mkdirSync(`${out}/ravens/${sub}`, { recursive: true });
-  for (const f of readdirSync(`src/art/ravens/${sub}`).filter((f) => f.endsWith('.webp'))) {
-    copyFileSync(`src/art/ravens/${sub}${f}`, `${out}/ravens/${sub}${f}`);
-    UI_FILES.push(`ravens/${sub}${f}`);
-  }
+if (RAVEN_ART.length) mkdirSync(`${out}/ravens`, { recursive: true });
+for (const f of RAVEN_ART) {
+  copyFileSync(`src/art/ravens/${f}.webp`, `${out}/ravens/${f}.webp`);
+  UI_FILES.push(`ravens/${f}.webp`);
 }
 // (WAR-TABLE: the war table's miniatures, ui/war-table/<name>.webp, cached for offline; src/warTableArtData.ts places them)
 mkdirSync(`${out}/ui/war-table`, { recursive: true });

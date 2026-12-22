@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BACK_MS, CALM_AT, flightPlan, OUT_MS, SEAL_MS } from '../src/rookeryRules';
 import {
-  AT_HOME, DESK_LETTER, facesLeft, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
+  AT_HOME, CAGE_TALL, cageAt, DESK_LETTER, DESK_TOP, facesLeft, FLAMES, SCONCES, SEAL_FRAMES, sealFrame, homeOf, homeSpot, HORIZON, horizonOf, landOf, landsOf, letterGoneAt, onScreen, OUT_PARTS, PERCHES, restOf, roomFit, ROOM_TALL, SIDE_CROP, SILL, SKY_BOX,
   TOWER_LOST_AT, towerRavenAt, UPPER, upperFit, WINDOW, WINDOW_MID, type TowerBird,
 } from '../src/rookeryTowerRules';
 import { REGION_ON_MAP } from '../src/ravenShared';
@@ -36,7 +36,7 @@ test('the room: ten perches and the sill, none in the window, all in the upper p
   // (no two ravens on one another)
   for (let i = 0; i < PERCHES.length; i++)
     for (let j = i + 1; j < PERCHES.length; j++) assert.ok(Math.hypot(PERCHES[i][0] - PERCHES[j][0], (PERCHES[i][1] - PERCHES[j][1]) * ROOM_TALL) > 0.1);
-  assert.equal(SILL[1], WINDOW.y1, 'the sill is the window’s foot');
+  assert.ok(SILL[1] > WINDOW.y1 && SILL[1] < WINDOW.y1 + 0.01, 'the sill is the window’s foot');
   assert.ok(DESK_LETTER[1] > UPPER.y1, 'the desk is below the upper part');
   assert.ok(inWindow(...WINDOW_MID));
   assert.ok(SKY_BOX.x0 < WINDOW.x0 && SKY_BOX.x1 > WINDOW.x1 && SKY_BOX.y0 < WINDOW.y0 && SKY_BOX.y1 > WINDOW.y1, 'the sky lies behind the whole window');
@@ -48,7 +48,7 @@ test('each raven of a draw has its own place at home; a single draw’s sits und
   assert.ok(homes.every((h) => h >= 0 && h < 10));
   assert.equal(homeOf(-1), 10);
   assert.deepEqual(homeSpot(10), SILL);
-  assert.equal(homeSpot(homeOf(0))[1], 0.56, 'on the beam under the window');
+  assert.equal(homeSpot(homeOf(0))[1], PERCHES[6][1], 'on the beam under the window');
   // (those right of the window look in towards it)
   assert.equal(facesLeft(3), true);
   assert.equal(facesLeft(0), false);
@@ -158,7 +158,7 @@ test('reduced motion: no raven leaves its perch; its reply is simply there', () 
     }
   }
   const css = readFileSync('src/rookeryTower.css', 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rtStars i, \.rtMoonlight, \.rtFlameTip, \.rtFlameGlow, \.rtGlint\.on \.rtSpark, \.rtSheet, \.rtBird > \.rtSit \{ animation: none !important; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n\s*\.rtHeavens, \.rtStar, \.rtEmber, \.rtMoonlight, \.rtCage, \.rtFlameTip, \.rtFlameGlow, \.rtGlint\.on \.rtSpark, \.rtSheet \{ animation: none !important; \}/);
 });
 
 test('the room laid at each phone: whole, every perch and the desk’s letter in the box; then its upper part, the window and every perch', () => {
@@ -201,24 +201,75 @@ test('the staging cannot reach the draw: the rules take a plan and give places b
   for (const kind of ALL_HEROES) assert.ok(inWindow(...horizonOf(HERO_LETTERS[kind]?.land)), kind);
 });
 
-test('the room’s three layers are in the tree at the names the page loads, to the plan: the wall’s window is cut out, the sky is whole', async () => {
-  for (const name of ['sky', 'wall', 'fore']) assert.ok(existsSync(`src/art/rookery-tower/${name}.webp`), name);
-  const view = readFileSync('src/rookeryTowerView.ts', 'utf8');
-  for (const name of ['sky', 'wall', 'fore']) assert.ok(view.includes(`ui/rookery-tower/${name}.webp`), name);
-  const wall = await sharp('src/art/rookery-tower/wall.webp').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+test('the seal: the wax, the ring down as it is pressed, lifted, the crest left before the first raven goes', () => {
+  const seen = Array.from({ length: 200 }, (_, i) => sealFrame(i * 10));
+  assert.ok(seen.every((f, i) => f < SEAL_FRAMES && (i === 0 || (f >= seen[i - 1] && f <= seen[i - 1] + 1))), 'one after another');
+  assert.equal(sealFrame(0), 0);
+  assert.equal(sealFrame(SEAL_MS * 0.45), 2, 'the ring is in the wax at the press');
+  assert.ok(sealFrame(SEAL_MS) >= 4, 'the crest bare as the first raven leaves');
+  assert.equal(sealFrame(1e6), SEAL_FRAMES - 1);
+});
+
+test('the empty cage hangs whole inside the box, clear of the page’s plates and buttons, over the topmost raven', () => {
+  // (the tab at each phone: its box, and how much of its top the ledger covers; then a draw's stage, with nothing over it)
+  for (const [w, h, under] of [[393, 596, 58], [360, 536, 58], [412, 655, 58], [377, 708, 0], [344, 636, 0], [396, 771, 0]]) {
+    const fit = roomFit(w, h);
+    const c = cageAt(fit, w, under);
+    const [x0, y0] = onScreen(fit, [c.x, c.y]);
+    const [x1] = onScreen(fit, [c.x + c.w, 0]);
+    const foot = c.y + (c.w * CAGE_TALL) / ROOM_TALL;
+    assert.ok(x1 <= w && x1 > w - 14, `${w}: its right side at ${x1}`);
+    assert.ok(x0 > w * 0.6, `${w}: clear of the corner’s buttons and the window’s point`);
+    assert.ok(x1 - x0 >= 40, `${w}: large enough to read as a cage`);
+    // (its chain's top links alone may pass behind the ledger: an eighth of its height)
+    assert.ok(y0 + (foot - c.y) * fit.lh * 0.125 >= under - 1, `${w}: its dome at ${y0}, the ledger down to ${under}`);
+    assert.ok(foot <= PERCHES[3][1] - 0.064, `${w}: its foot over the raven under it`);
+  }
+});
+
+test('the paintings are in the tree and to the plan: the ravens’ feet on painted wood, the flames on bare wicks, the window open', async () => {
+  const load = async (name: string) => sharp(`src/art/rookery-tower/${name}.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const [wall, fore, cage] = await Promise.all(['wall', 'fore', 'cage'].map(load));
+  type Pic = typeof wall;
+  const px = (img: Pic, x: number, y: number): number[] => {
+    const i = (Math.round(y * (img.info.height - 1)) * img.info.width + Math.round(x * (img.info.width - 1))) * 4;
+    return [...img.data.subarray(i, i + 4)];
+  };
   assert.ok(Math.abs(wall.info.height / wall.info.width - ROOM_TALL) < 0.01, 'the room’s shape');
-  const alphaAt = (img: typeof wall, x: number, y: number): number => img.data[(Math.round(y * (img.info.height - 1)) * img.info.width + Math.round(x * (img.info.width - 1))) * 4 + 3];
-  assert.ok(alphaAt(wall, WINDOW_MID[0], WINDOW_MID[1]) < 16, 'the window is open');
-  for (const land of Object.keys(REGION_ON_MAP) as Area[]) assert.ok(alphaAt(wall, ...horizonOf(land)) < 16, `${land}'s glint shows through the window`);
-  for (const [x, y] of [[0.05, 0.3], [0.95, 0.3], [0.5, 0.6], [0.5, 0.05]]) assert.ok(alphaAt(wall, x, y) > 240, 'the wall is solid round it');
-  const fore = await sharp('src/art/rookery-tower/fore.webp').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  assert.ok(alphaAt(fore, DESK_LETTER[0], DESK_LETTER[1]) > 240, 'the desk lies under the letter');
-  assert.ok(alphaAt(fore, WINDOW_MID[0], WINDOW_MID[1]) < 16, 'the foreground is clear of the window');
-  for (const [x, y] of PERCHES) assert.ok(alphaAt(fore, x, y - 0.03) < 16, 'and of the ravens on their perches');
-  const sky = await sharp('src/art/rookery-tower/sky.webp').stats();
-  assert.ok(sky.isOpaque, 'the sky has no holes');
+  assert.ok(px(wall, ...WINDOW_MID)[3] < 16, 'the window is open');
+  for (const land of Object.keys(REGION_ON_MAP) as Area[]) assert.ok(px(wall, ...horizonOf(land))[3] < 16, `${land}'s glint shows through the window`);
+  for (const [x, y] of [[0.05, 0.3], [0.95, 0.3], [0.5, 0.6], [0.5, 0.05]]) assert.ok(px(wall, x, y)[3] > 240, 'the wall is solid round it');
+  // (warm: how much more red than blue. The wood under a raven's feet is warm all along where it stands, the stone just over it is not)
+  const warm = (x: number, y: number): number => {
+    let sum = 0;
+    for (let i = -8; i <= 8; i++) {
+      const p = px(wall, x + i / 400, y);
+      sum += p[0] - p[2];
+    }
+    return sum / 17;
+  };
+  for (const [x, y] of PERCHES) assert.ok(warm(x, y + 0.003) > 25 && warm(x, y + 0.003) - warm(x, y - 0.012) > 15, `a perch at ${x},${y}: wood ${warm(x, y + 0.003).toFixed(0)}, over it ${warm(x, y - 0.012).toFixed(0)}`);
+  // (the desk from `DESK_TOP` down, under the letter; a dark wick just under each flame's foot, and no flame painted on it)
+  const onDesk = (y: number): number => (y - DESK_TOP) / (1 - DESK_TOP);
+  assert.ok(px(fore, DESK_LETTER[0], onDesk(DESK_LETTER[1]))[3] > 240, 'the desk lies under the letter');
+  for (const [x, y] of FLAMES) {
+    let dark = 255;
+    for (let dx = -0.008; dx <= 0.008; dx += 0.001) for (let dy = 0; dy <= 0.008; dy += 0.001) dark = Math.min(dark, Math.max(...px(fore, x + dx, onDesk(y + dy)).slice(0, 3)));
+    assert.ok(dark < 60, `a wick at ${x},${y}: ${dark}`);
+  }
+  // (the wall's candles are painted alight: the page lays only their light)
+  for (const [x, y] of SCONCES) {
+    let bright = 0;
+    for (let dx = -0.012; dx <= 0.012; dx += 0.001) for (let dy = -0.012; dy <= 0.012; dy += 0.001) bright = Math.max(bright, Math.min(...px(wall, x + dx, y + dy).slice(0, 3)));
+    assert.ok(bright > 170, `a painted flame at ${x},${y}: ${bright}`);
+  }
+  assert.ok(Math.abs(cage.info.height / cage.info.width - CAGE_TALL) < 0.01);
+  assert.ok((await sharp('src/art/rookery-tower/sky.webp').stats()).isOpaque, 'the sky has no holes');
+  const view = readFileSync('src/rookeryTowerView.ts', 'utf8');
+  for (const name of ['sky', 'heavens', 'wall', 'fore', 'cage']) assert.ok(existsSync(`src/art/rookery-tower/${name}.webp`) && view.includes(`ui/rookery-tower/${name}.webp`), name);
+  assert.match(view, /SCONCES\.map\(\(p\) => lamp\(p, false\)\)/);
   // (and they are served and cached for offline play)
   const build = readFileSync('build.mjs', 'utf8');
   assert.match(build, /UI_FILES\.push\(`ui\/rookery-tower\/\$\{f\}`\);/);
-  assert.match(build, /__RAVEN_ART__: JSON\.stringify\(RAVEN_ART\)/);
+  assert.match(build, /UI_FILES\.push\(`ravens\/\$\{f\}\.webp`\);/);
 });

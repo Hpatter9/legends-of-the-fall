@@ -38,11 +38,9 @@ export const SCONCES: readonly Spot[] = [[0.129, 0.597], [0.875, 0.597]];
 export const DESK_TOP = 1036 / 1536;
 /** The hung cage's painting: its height over its width, and how low it may hang (over the topmost raven at the right). */
 export const CAGE_TALL = 312 / 224;
-export const CAGE_FOOT = 0.196;
+export const CAGE_FOOT = 0.205;
 /** The room's upper part, shown over the reports once the first reply is in: the window and every perch. */
 export const UPPER = { y0: 0.1, y1: 0.63 } as const;
-/** The lowest the upper part may show: over the tips of the desk's flames. */
-export const UPPER_FOOT = 0.652;
 /** How many ravens are at home: the ten perches and the sill. */
 export const AT_HOME = PERCHES.length + 1;
 
@@ -228,8 +226,8 @@ export function roomFit(w: number, h: number): RoomFit {
 export function upperFit(whole: RoomFit, w: number, h: number): RoomFit {
   const part = (UPPER.y1 - UPPER.y0) * whole.lh;
   const k = Math.min(w / whole.lw, h / part);
-  // (the part in the box's middle, never showing above the painting's top, nor so low that the desk's flames show without their candles)
-  const y = Math.min(0, Math.max((h - part * k) / 2 - UPPER.y0 * whole.lh * k, h - UPPER_FOOT * whole.lh * k));
+  // (the part in the box's middle, never showing above the painting's top)
+  const y = Math.min(0, (h - part * k) / 2 - UPPER.y0 * whole.lh * k);
   return { lw: whole.lw, lh: whole.lh, x: (w - whole.lw * k) / 2, y, k, h };
 }
 
