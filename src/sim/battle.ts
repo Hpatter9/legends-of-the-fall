@@ -44,7 +44,7 @@ import { autoCast } from './autoCast';
 import type { SetHooks } from './relicSets';
 import { kindsOf, legacyFeatured, traitsOf, traitEffects, TRAIT_PERKS, type TraitEffects } from './traits';
 import { fightMatch, matchMult, type Match } from './armyWeakness';
-import { perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
+import { PERK, perkAt, perkBlow, perkCrit, perkDamage, perkDeath, perkFoot, perkGuard, perkSpare, perkStruck, startPerks, tickPerks, type PerkEvent, type PerkState, type PerkUnit } from './traitPerks';
 import { fxHurt, fxKill, fxRevive, fxStart, hidden } from './equipFx';
 import { mergeEffects, type RelicHooks } from './relics';
 import { relicBlow, relicFall, relicHurt, relicRose, relicStart } from './relicFight';
@@ -1391,7 +1391,7 @@ export function hurt(b: Battle, by: Unit, to: Unit, dmg: number, heavy: boolean,
   // it mends 15% of its health and comes together on the free tile within 2 farthest from the foes (once a fight; no stream is drawn)
   if (b.traits?.vampireSwarm && traitsOf(to.def).includes('vampire') && !to.vampireSwarmUsed && !killed && to.hp < to.maxHp * 0.3) {
     to.vampireSwarmUsed = true;
-    mendUnit(to, Math.round(to.maxHp * 0.15), out, to);
+    mendUnit(to, Math.round(to.maxHp * (perkAt(b, 'vampire', 1) ? PERK.SWARM_MEND : 0.15)), out, to);
     const from = { u: to.u, v: to.v };
     const foes = b.units.filter((u) => u.alive && u.side !== to.side);
     const far = (at: { u: number; v: number }) => (foes.length ? Math.min(...foes.map((f) => apart(at, f))) : 0);

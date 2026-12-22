@@ -114,6 +114,8 @@ export const PERK = {
   BROADSIDE_WIDE: 1,
   // Vampire
   THIRST: 0.08,
+  /** What a Vampire's burst into bats mends (the old bonuses, perks off, keep their own 15%). */
+  SWARM_MEND: 0.15,
   THRALLS: 2,
   THRALL_HP: 0.25,
   THRALL_ATK: 0.4,
