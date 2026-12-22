@@ -1456,7 +1456,7 @@ export const KITS: Record<string, Kit> = {
     passive: { name: 'Dark Pact', text: 'Heals for a fifth of the damage her blows deal', leech: 0.2 },
   },
   illusionist: {
-    skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys that draw the foes nearby for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },
+    skill: { name: 'Mirror Image', text: 'Slips away, leaving two decoys; the foes nearby are drawn to them for 3s', need: CHARGE_MAX, dealt: 7, taken: 4, perSec: 2, castMs: 400, anim: 'attack2', cast: mirrorImage },
     // (STATS batch 4, the owner's answer: 25% to 35%, so that once robes showed she is back in the roster's band; it is Armour Class now)
     passive: { name: 'Sleight of Hand', text: 'Slips 35% of blows', dodge: 0.35 },
   },
