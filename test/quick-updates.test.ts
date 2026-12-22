@@ -99,7 +99,8 @@ class Phone {
       clients: { matchAll: async () => this.pages, claim: async () => undefined },
     };
     // (the worker's waits, its retries' and the few seconds before it clears, pass at once)
-    const soon = (fn: () => void) => setTimeout(fn, 0);
+    // (a limit of half a minute or more, which only a dead connection comes to, passes in a moment)
+    const soon = (fn: () => void, ms = 0) => setTimeout(fn, ms >= 30000 ? 30 : 0);
     new Function('self', 'caches', 'fetch', 'setTimeout', code)(self, this.caches, this.fetch, soon);
     return { name, on };
   }
@@ -255,6 +256,27 @@ describe('QUICK-UPDATES: an update', () => {
     await p.open();
     assert.deepEqual(await p.missingOffline(v2), []);
     assert.equal(p.stored(), unique(v2));
+  });
+  it('a server that never answers, or stops half way through a file, holds nothing for good: the install ends, and the next carries on', async () => {
+    const v1 = version(1);
+    const v2 = version(2, changed);
+    for (const how of ['no answer', 'half a file']) {
+      const p = await installed(v1);
+      const real = p.fetch;
+      let dead = true;
+      p.fetch = async (req) => {
+        if (!dead || !urlOf(req).endsWith('art/pic6.webp')) return real(req);
+        const signal = (req as Request).signal;
+        const stopped = new Promise<never>((_, no) => signal.addEventListener('abort', () => no(new TypeError('aborted'))));
+        if (how === 'no answer') return stopped;
+        return new Response(new ReadableStream({ start: (c) => { c.enqueue(bytes('pic')); stopped.catch((e) => c.error(e)); } }));
+      };
+      assert.equal(await p.update('v2', v2), false, `${how}: it ends`);
+      assert.deepEqual(await p.missingOffline(v1), [], 'the version before is whole');
+      dead = false;
+      assert.equal(await p.update('v2', v2), true);
+      assert.deepEqual(await p.missingOffline(v2), []);
+    }
   });
   it('one file that fails is tried again, not the whole install', async () => {
     const v1 = version(1);

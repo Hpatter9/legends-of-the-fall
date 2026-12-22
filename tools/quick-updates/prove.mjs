@@ -101,10 +101,14 @@ async function phone(name) {
 /** The page opened, with the save put in first if it has none; true when the camp is up. */
 async function start(page, withSave = false) {
   if (withSave) {
-    await page.goto(base, { timeout: 180000 }).catch(() => {});
+    const t0 = Date.now();
+    const first = await page.goto(base, { timeout: 60000 }).then(() => true, () => false);
+    if (!first) console.log(`   (the very first page did not open in ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
     await page.evaluate((s) => { for (const k of Object.keys(localStorage)) if (k.startsWith('legends.')) localStorage.removeItem(k); localStorage.setItem('legends.meta', JSON.stringify(s)); localStorage.setItem('lotf-tips-off', '1'); }, save());
   }
-  const opened = await page.goto(base, { timeout: 180000 }).then(() => true, () => false);
+  const t0 = Date.now();
+  const opened = await page.goto(base, { timeout: 60000 }).then(() => true, () => false);
+  if (Date.now() - t0 > 10000) console.log(`   (the page took ${((Date.now() - t0) / 1000).toFixed(0)} s to open${opened ? '' : ', and did not'})`);
   if (!opened) return false;
   return page.waitForFunction(() => !!window.__game?.home && !document.getElementById('home').hidden, null, { timeout: 180000 }).then(() => true, () => false);
 }
@@ -129,10 +133,11 @@ async function until(page, server, n, ms = 900000) {
   let h = await holds(page);
   let was = '';
   let since = Date.now();
+  let stalls = 0;
   while (count(h) < n && Date.now() - t0 < ms) {
     const now = `${count(h)}/${server.state.sent.length}`;
     if (now !== was) { was = now; since = Date.now(); }
-    else if (Date.now() - since > 20000) { since = Date.now(); await page.evaluate(() => navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' }))).catch(() => {}); }
+    else if (Date.now() - since > 20000) { since = Date.now(); stalls++; console.log(`   (nothing for 20 s at ${count(h)} of ${n} files: ${stalls > 1 ? 'the page opened again' : 'told again'})`); if (stalls > 1) await page.goto(base, { timeout: 60000 }).catch(() => {}); else await page.evaluate(() => navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' }))).catch(() => {}); }
     await page.waitForTimeout(1500);
     h = await holds(page);
   }

@@ -37,6 +37,8 @@ const GIVE_UP = 3;
 const ROUNDS = 4;
 /** How long nothing must have been asked of the worker in charge before it lets a new one in (ms). */
 const REST_MS = 2000;
+/** A file being fetched is given up, and tried again, when nothing of it has come for this long (ms). */
+const STALL_MS = 45000;
 const HASH_LEN = 16;
 
 const scope = self.registration.scope;
@@ -125,13 +127,36 @@ const adopt = async (need) => {
   return found;
 };
 
+/** A file fetched whole: its answer and its bytes. Nothing come for STALL_MS, it is dropped: a connection that dies without a word would
+ *  hold its place, and with six of them the install, for good. A slow one that still brings something is let be. */
+const fetchWhole = async (href) => {
+  const stop = new AbortController();
+  let timer;
+  const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), STALL_MS); };
+  try {
+    alive();
+    const r = await fetch(new Request(href, { cache: 'reload', signal: stop.signal }));
+    if (!r.ok || !r.body) return { r, buf: r.ok ? await r.arrayBuffer() : null };
+    const parts = [];
+    const reader = r.body.getReader();
+    for (;;) {
+      alive();
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+    }
+    return { r, buf: await new Blob(parts).arrayBuffer() };
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 /** Fetch one file into the store, checked against its hash: tried again after a failure, a little later each time. */
 const fetchOne = async (store, href, hash) => {
   for (let t = 0; t < TRIES; t++) {
     try {
-      const r = await fetch(new Request(href, { cache: 'reload' }));
-      if (r.ok) {
-        const buf = await r.arrayBuffer();
+      const { r, buf } = await fetchWhole(href);
+      if (buf) {
         // (the server holds another version's file, a release half way out: never kept under this version's name)
         if ((await hashOf(buf)) === hash) {
           await store.put(keyOf(hash), new Response(buf, { headers: { 'content-type': r.headers.get('content-type') ?? 'application/octet-stream' } }));
