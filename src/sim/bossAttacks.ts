@@ -109,7 +109,7 @@ const sig = (key: string, name: string, rage: string, el: SigElement, shape: Sig
 export const SIGNATURES: Record<string, readonly Signature[]> = {
   // the Orc Warband
   orcChieftain: [sig('shieldBreaker', 'Shield Breaker', 'Banner of Ruin', 'earth', slam(1), 2.2, 'stun')],
-  orcWarlord: [sig('skullsplitter', 'Skullsplitter', 'Red Tusk Cataclysm', 'earth', slam(1), 2.4, 'stun'), sig('waaaghQuake', 'WAAAGH Quake', 'Quake of the Horde', 'earth', ring(1, 2), 1.9, 'shove')],
+  orcWarlord: [sig('skullsplitter', 'Skullsplitter', 'Red Tusk Cataclysm', 'earth', slam(1), 2.4, 'stun'), sig('waaaghQuake', 'Red Tusk Quake', 'Quake of the Horde', 'earth', ring(1, 2), 1.9, 'shove')],
   // the Undead Legion
   boneCaptain: [sig('graveVolley', 'Grave Volley', 'Volley of the Fallen', 'dark', rain(3), 1.2)],
   lichKing: [sig('frozenCrown', 'Frozen Crown', 'Crown of Endless Winter', 'ice', cross(5), 1.7, 'freeze'), sig('soulHarvest', 'Soul Harvest', 'Harvest of Souls', 'dark', pull(4, 2, 2), 1.6, 'curse')],

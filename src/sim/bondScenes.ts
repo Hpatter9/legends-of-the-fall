@@ -167,9 +167,9 @@ const DRAFTS: readonly BondDraft[] = [
     ['b', 'Stand beside me and I will go on holding it. It is easier when someone knows.'],
   ]),
   D('priestess', 'reaper', 1, 'The Last Rites', 'graveyard', 'The one who calls them back, and the one who comes for them, keep a vigil together.', [
-    ['b', 'You called one back tonight. I had his name half written.'],
+    ['b', 'You called one back tonight. I was already at the door.'],
     ['a', 'Are you angry with me?'],
-    ['b', 'No. I scratched it out. I do not often have the chance.'],
+    ['b', 'No. I turned round and went home. I do not often have the chance.'],
     ['a', 'Then sit with me by the next one. We will see which of us he needs.'],
   ]),
   D('knight', 'tyrant', 1, 'An Oath and a Sentence', 'ruins', 'The knight of a dead king and the judge who hanged his own brother, after ten fights.', [
@@ -210,9 +210,9 @@ const DRAFTS: readonly BondDraft[] = [
   ]),
   // (batch 4: the last twenty kindred pairs, bond level 1)
   D('mummy', 'shambler', 1, 'Old Bones', 'graveyard', 'Two who should be at rest sit up through the night.', [
-    ['b', 'Hobb does not know who buried him. Do you know who buried you?'],
+    ['b', 'I do not know who buried me. Do you know who buried you?'],
     ['a', 'A king. He wanted company. He never once spoke to me in the dark.'],
-    ['b', 'Hobb is not good at speaking. But Hobb will sit here.'],
+    ['b', 'I am not good at speaking. But I can sit here.'],
     ['a', 'That is more than the king did. Stay as long as you like.'],
   ]),
   D('reaper', 'demonSwordsman', 1, 'Two Edges', 'volcano', 'Both carry a blade that knows what a life is worth.', [
@@ -309,7 +309,7 @@ const DRAFTS: readonly BondDraft[] = [
     ['b', 'My book said that the eastern road ends in a sea of glass.'],
     ['a', 'It ends in a fishing village. They took me in for a month when I had a fever.'],
     ['b', 'I should have liked to put that in the book.'],
-    ['a', 'There is time. I will tell you their names, and you write them down.'],
+    ['a', 'There is time. I will tell you who they were, and you write it down.'],
   ]),
   D('beastmaster', 'ranger', 1, 'Tracks', 'forest', 'Two who read the ground find the same bad news in it.', [
     ['a', 'Three days old. Heavy, and in step. The pack will not put a foot on it.'],
@@ -350,9 +350,9 @@ const DRAFTS: readonly BondDraft[] = [
   ]),
   D('satyr', 'shambler', 1, 'The Dance', 'swamp', 'The satyr plays for a dead man who has forgotten how to dance.', [
     ['a', 'You stopped walking when I played that. It is a wedding song. Do you know it?'],
-    ['b', 'Hobb\'s feet know it. Hobb does not know why.'],
+    ['b', 'My feet know it. I do not know why.'],
     ['a', 'Then I will play it again, as slowly as you like.'],
-    ['b', 'Hobb would like that. Hobb thinks there was someone who held his hand.'],
+    ['b', 'I would like that. I think there was someone who held my hand.'],
   ]),
   D('juggernaut', 'rifleBot', 1, 'Covering Fire', 'forge', 'The juggernaut walks in front, and the rifle bot shoots past him.', [
     ['b', 'SHOTS FIRED PAST YOU: THREE HUNDRED. SHOTS THAT TOUCHED YOU: NONE.'],

@@ -16,8 +16,8 @@ Some stories were only a joke, with no fact in them to keep. Those have a new pa
 | Bastion, Siege Bot | Constructed to reduce granite battlements to powder. It makes do with clustered foes, lobbing heavy iron shells with the cold, measured rhythm of a clocktower. | Bastion was built to bring down city walls, and it brought down nine. In the tenth city it found children in the rubble, and it did not fire again for forty years. It has set its anchors at the keep to guard a wall. |
 | Carmilla, Hemomancer | Countess Carmilla regards the circulatory system as a needlessly closed loop. Her blood-lash binds whole ranks together, and the chalice she pours puts the colour back in her flagging companions. | Countess Carmilla was a physician before she was a vampire, and blood was the only cure she ever found. She binds foes together by it, so that one wound serves for all. What she draws from them she pours back into her friends. |
 | Dorion, Satyr | He pipes at rustic weddings, and at border wars when the coin purse is heavier. His lively tempo tricks exhausted calves into sprinting straight into the fray. | Dorion piped for the weddings of the grove until the axes came. Then he found that the same tune could drive tired legs up a hill, or draw a foe out from its shield wall. He plays the old wedding songs at gravesides. |
-| Kian, Mercenary | He fights solely for cold crowns, though he holds strong professional principles. The most formidable monster on the field carries the fattest bounty, so he strikes it first. | Kian was sold to a free company at twelve, and he bought himself back at twenty. He takes the price on the most dangerous head in the field, so that nobody younger is sent for it. He has never broken a contract. |
-| Edmund, Tyrant | He reigns through ruthless decree, crushing the mutinous and rallying the loyal with a glare. In forty years on the magistrate's bench, he has never lost a verdict. | Edmund sat in judgement for forty years, and he hanged his own brother when the law asked it of him. Some call him tyrant, and he has never disputed it. When he names a foe before the army, every blade turns the same way. |
+| Kian, Mercenary | He fights solely for cold crowns, though he holds strong professional principles. The most formidable monster on the field carries the fattest bounty, so he strikes it first. | Kian was sold to a free company at twelve, and he bought himself back at twenty. He takes the price on the most dangerous head in the field, so that nobody younger is sent for it. His contract with the keep has one line that he wrote himself: no child will carry a spear. |
+| Edmund, Tyrant | He reigns through ruthless decree, crushing the mutinous and rallying the loyal with a glare. In forty years on the magistrate's bench, he has never lost a verdict. | Edmund sat in judgement for forty years, and he hanged his own brother when the law asked it of him. Some call him tyrant, and he has never disputed it. He names a foe before the army, and every blade turns the same way. |
 
 ## Five foes
 
@@ -94,9 +94,9 @@ A hero's four replies as your ravens reach them: no answer yet, read, thinking, 
 | Stage | Was | Is |
 |---|---|---|
 | No answer | The raven came back with a fly. Hobb tried to eat the letter. And the raven. Mostly the raven. | The raven came back in the rain. Hobb had held it in both hands all night to keep it dry, and let it go. |
-| Read | Hobb has read the letter. Hobb has also eaten some of it. The good part was the seal. | Hobb can read. Hobb did not know that until your letter came. He read it many times. |
-| Thinking | Hobb has heard your keep feeds its fighters. Hobb is very interested in feeding. | There is a stone here with a name on it. It says that he was kind. Hobb thinks a kind man would go. |
-| Coming | Hobb comes. Hobb is unburied and hungry. Keep the cook away from Hobb. | Hobb is coming. He walks at night, so that he will not frighten anyone. Please tell them at the gate. |
+| Read | Hobb has read the letter. Hobb has also eaten some of it. The good part was the seal. | I can read. I did not know that until your letter came. I have read it many times now. |
+| Thinking | Hobb has heard your keep feeds its fighters. Hobb is very interested in feeding. | There is a stone here with my name on it. It says that I was kind. I think a kind man would go. |
+| Coming | Hobb comes. Hobb is unburied and hungry. Keep the cook away from Hobb. | I am walking to you. I go by night, so that I will not frighten anyone. Please tell them at the gate. The name is Hobb. |
 
 ### Rook-7, Rifle Bot
 
