@@ -3,7 +3,7 @@ import { FALLEN_WORDS } from './livesKeptRules';
 import { menuFoot, menuNote, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 
 export function showFallen(label: string, done: () => void): OrnateMenu {
-  const menu = ornateMenu({ id: 'runFallen', eyebrow: FALLEN_WORDS.eyebrow, title: FALLEN_WORDS.title, sub: label, onClose: done });
+  const menu = ornateMenu({ id: 'runFallen', eyebrow: FALLEN_WORDS.eyebrow, title: FALLEN_WORDS.title, sub: label.charAt(0).toUpperCase() + label.slice(1), onClose: done });
   menuNote(menuWell(menu.body), FALLEN_WORDS.line);
   menuFoot(menu, { back: { word: 'close' } });
   return menu;

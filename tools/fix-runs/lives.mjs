@@ -56,7 +56,9 @@ const begin = (p, mode, lives) => p.page.evaluate(([mode, lives]) => {
 const fell = (p, n, ms) => p.page.evaluate(([n, ms]) => {
   const g = window.__game;
   for (const u of g.b.units.filter((u) => u.side === 'hero' && u.alive && u.owner === undefined && u.def !== 'duchess').slice(0, n)) { u.alive = false; u.hp = 0; u.diedAt = g.b.t; }
-  window.__run(ms);
+  // (stopped at Last Rites' word, held still for the picture: the stepped clock runs slower than the word's own)
+  for (let t = 0; t < ms && !document.querySelector('.wordUnder'); t += 99) window.__run(99);
+  document.querySelector('.wordUnder')?.getAnimations().forEach((a) => ((a.currentTime = 800), a.pause()));
   return { phase: g.b.phase, left: g.b.lives.left, fly: [...document.querySelectorAll('body *')].filter((e) => !e.children.length && /Last Rites · /.test(e.textContent) && e.getBoundingClientRect().width).map((e) => e.textContent) };
 }, [n, ms]);
 const slot = (p, key) => p.page.evaluate((key) => { const r = JSON.parse(localStorage.getItem(key) ?? 'null'); return r && { lives: r.lives ?? 0, gold: r.gold, stage: r.stage, over: !!r.over, fell: !!r.fell, rites: !!r.ritesUsed, roster: r.roster.length }; }, key);
@@ -82,6 +84,7 @@ for (const [width, height] of SIZES) {
       need(one.fly.length, 'no word of Last Rites');
       await shot(p, `rites-${width}`);
       need((await slot(p, key)).rites, 'Last Rites not kept');
+      await p.page.evaluate(() => document.querySelector('.wordUnder')?.remove());
     } else need(one.left === 9, `${one.left} left after one`);
     note('step');
     const two = await fell(p, 9, 300);

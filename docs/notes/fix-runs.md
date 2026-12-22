@@ -39,6 +39,7 @@ Every run starts from the camp and goes through the game's own menus by touch; n
 | A loss with no lives left | two runs (a weak party on Normal, and on Legendary): the loss card, the recap, the camp, a new march | clean |
 | Home and Continue | in a deploy. A fight has no Home button: Back opens Settings and Pause its card, both back to the same fight; the one way out is closing the page, after which Continue fights the wave again from its deploy with what the run held as it began | clean |
 | Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one (the squad never compared; the lives and the horn not compared for a reload in a fight, which begins the wave again) |
+| (LIVES-KEPT) Closing the page mid-fight | since changed by the owner's call: the lives a fight has spent stay spent | `lives-kept.md` |
 | A quest battle | lost and tried again six times; won, with a reload between its waves; its paper stamped and claimed | clean |
 | The same with a restless finger (every control poked) | to the run's end: three armies on the stepped clock, six at 360x780 or 412x915 on the real one, the daily and a road of 21 stages | clean |
 | A whole army and a road stretch answered with the phone's Back alone | | **bug 4** (the road), else clean |
