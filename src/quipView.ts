@@ -4,6 +4,7 @@
 // `render/quipRules.ts`.
 
 import { FIGHT_HUD, hudBoxes } from './hudClear';
+import { quipHold } from './render/quipRules';
 
 const CSS = `
 /* (RELEASE-ART: the bubble is the parchment painted for it, art-source/release/quip-bubble.png, laid as a nine-slice: its 64 px corners
@@ -26,10 +27,6 @@ export interface Anchor {
   x: number;
   y: number;
 }
-
-/** How long (ms) a bubble stays, and how long a reply waits behind the first line. */
-export const HOLD_MS = 2600;
-export const REPLY_AFTER_MS = 2300;
 
 let box: HTMLElement | null = null;
 let hideTimer = 0;
@@ -56,6 +53,8 @@ const KEEP_CLEAR = [
   ...FIGHT_HUD,
   '.toast.lane',
   '#hmTop',
+  // (VOICE: and what a wave's end says, its headline, stars and notes)
+  '#result > *',
   // (FIRST-FIVE: the starter's head and packs; the bench; the home screen's tabs, its battle button and plates)
   '#starter .omHead',
   '#starter .stPack',
@@ -145,7 +144,7 @@ export function showQuip(at: Anchor, text: string, opts: { who?: string; goat?: 
   hideTimer = window.setTimeout(() => {
     el.classList.remove('on');
     el.classList.add('off');
-  }, opts.hold ?? HOLD_MS);
+  }, Math.max(opts.hold ?? 0, quipHold(text)));
 }
 
 /** COMBAT-HUD: the bubble showing (or fading), set clear again of the HUD as it now stands (a line said at the deploy stays up as the fight's spell row
@@ -186,5 +185,5 @@ export function showBanter(first: { at: () => Anchor | null; text: string; who: 
   queued = window.setTimeout(() => {
     const b = reply.at();
     if (b) showQuip(b, reply.text, { who: reply.who });
-  }, REPLY_AFTER_MS);
+  }, quipHold(first.text));
 }

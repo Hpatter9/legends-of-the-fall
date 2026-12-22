@@ -86,7 +86,7 @@ const NIVRA_TRIAL: TrialDef = {
     { key: 'glassTomb', name: 'Glass Tomb', rage: 'The Mere Closes', el: 'ice', shape: { kind: 'ring', r0: 1, r: 2 }, power: 1.4, rider: 'chill' },
   ],
   phase: {
-    line: 'THE ICE REMEMBERS. SO DO I. COME, MY WOLVES!',
+    line: 'THE ICE REMEMBERS EVERY NAME. NOW IT WILL KEEP YOURS!',
     atk: 1.15,
     shield: 0.18,
     adds: { kind: 'packWhite', n: 2 },
@@ -102,17 +102,17 @@ const NIVRA_TRIAL: TrialDef = {
   lift: { hp: 1, atk: 1 },
   // (Ayame or Kenji, as at the Glass Mere; any starter hero stands in)
   cast: [{ heroes: ['kunoichi', 'samurai'], standIns: ['knight', 'peasant', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
-  blurb: 'Nivra has woken. Before she answers the horn, she wants to see what blows it.',
+  blurb: 'Nivra is awake under the broken ice. She will answer no horn until she has met the hands that hold it.',
   part: {
     title: 'The Trial',
     text: 'Win the trial against Nivra herself on the Glass Mere (Ayame or Kenji fights; any starter hero may stand in)',
-    begin: 'You have the pieces. Do you have the nerve? Come back to the mere, little keep, and show me.',
+    begin: 'You carry my scale, my heart and my breath. Come back to the mere, little keep. I will see whether you can bear the rest of me.',
   },
   lines: {
-    place: 'The Glass Mere again. The ice is broken open in the middle, and the water under it is moving.',
-    challenge: ['So. You are the little fires who called to me through the ice.', 'You have the pieces. Do you have the nerve?'],
+    place: 'The Glass Mere again. The ice has broken open in the middle, and the black water under it is moving.',
+    challenge: ['Three hundred winters, and small fires come walking on my roof.', 'Everything that crossed this ice before you is still in it.', 'You have the pieces. Do you have the nerve?'],
     answer: 'We said that we would come back for you. We are here.',
-    after: 'Good. The pack ran from me. You stood. Take me to your Summoner, little keep: I will answer your horn.',
+    after: 'The pack ran from me, and you stood. I kept the passes for the first kings. Sound your horn, and I will keep them for you.',
     afterHero: 'She is laughing. It sounds like the ice going out of a river in spring.',
   },
 };
@@ -148,7 +148,7 @@ const AURELAN_TRIAL: TrialDef = {
     { key: 'dawnRoar', name: 'Dawnbreak Roar', rage: 'Dawnbreak Unending', el: 'light', shape: { kind: 'row', w: 1 }, power: 1.4, rider: 'stun' },
   ],
   phase: {
-    line: 'THE DAWN IS HERE. STAND IN MY LIGHT, IF YOU CAN!',
+    line: 'THE NIGHT IS OVER. STAND IN MY LIGHT, IF YOU CAN!',
     atk: 1.2,
     heal: 0.08,
     shield: 0.2,
@@ -166,17 +166,17 @@ const AURELAN_TRIAL: TrialDef = {
   lift: { hp: 1, atk: 1 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
   cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
-  blurb: 'Aurelan stands on the hill at the edge of dawn. Before he answers the horn, he wants to see what blows it.',
+  blurb: 'Aurelan waits on the hill at the edge of dawn. He walked before kings, and he will not walk before cowards.',
   part: {
     title: 'The Trial',
     text: 'Win the trial against Aurelan himself on the Dawn Hill (Kwame or Minh fights; any starter hero may stand in)',
-    begin: 'You have the pieces. Do you have the light? Come up the hill before sunrise, little keep, and stand in mine.',
+    begin: 'You kept a lamp alight when mine had failed. Climb the hill before sunrise, and we will learn which of us can bear the light.',
   },
   lines: {
-    place: 'The hill above the Rookery, an hour before sunrise. The east is grey, and something large and gold is waiting in it.',
-    challenge: ['So. The little keep that lit a lamp against the dark.', 'You have the pieces. Do you have the light?'],
-    answer: 'We have been standing in the dark a long time. Show us the dawn.',
-    after: 'Good. Night is long, and you outlasted it. Take me to your Summoner, little keep: I will answer your horn.',
+    place: 'The hill above the Rookery, an hour before sunrise. The east is grey, and something vast and golden is waiting in it.',
+    challenge: ['I lay down in the dark, and I lost count of the nights. You did not.', 'But a lamp is a small fire. Can you stand before the sun?'],
+    answer: 'We have buried friends in the dark. We will not turn from the morning.',
+    after: 'You did not cover your eyes. When your horn sounds, I will walk ahead of you, as I walked ahead of the first kings.',
     afterHero: 'The sun comes up behind him, and for the first time that winter it is on time.',
   },
 };
@@ -232,18 +232,18 @@ const VOLTARA_TRIAL: TrialDef = {
   lift: { hp: 0.88, atk: 0.88 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
   cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
-  blurb: 'Voltara hangs over the Lightning Heights with the storm held in her hands. Before she takes a roof, she wants to see who built it.',
+  blurb: 'Voltara hangs over the Lightning Heights with the storm in her hands. Every roof she ever came to has burned.',
   part: {
     title: 'The Trial',
     text: 'Win the trial against Voltara herself on the Lightning Heights (Kwame or Minh fights; any starter hero may stand in)',
-    begin: 'You have the coil, the clock and the glass. Now stand under the open sky and show me you can bear a house worth sheltering in.',
+    begin: 'You have my wire, my hour and my storm in a glass. Stand under the open sky, and show me a house that can bear to have me in it.',
   },
   lines: {
     place: 'The Lightning Heights above the keep, where the crystals hum and the sky is black at noon. Something bright hangs in the middle of the storm, turning slowly.',
-    challenge: ['So. A roof, and a door, and people sheltering behind it.', 'You have the coil, the clock and the glass. Do you have the nerve to be struck?'],
+    challenge: ['I have come to so many doors. I touched them, and they burned.', 'Yours is a small one. Tell me it will hold. Then hold it.'],
     answer: 'Strike, then. No one here will shut the door on you.',
-    after: 'A door that held. Three hundred years I have been looking, and it was a keep. Take me to your Summoner, little roof: I will answer your horn.',
-    afterHero: 'She comes down out of the storm, and the clouds break, and it rains on the dry fields for the first time in a year.',
+    after: 'It held. Three hundred years of doors, and one has held. Call me with your horn, and I will come home to it.',
+    afterHero: 'She comes down out of the storm, and the clouds break behind her. For the first time in weeks, rain falls on the keep.',
   },
 };
 
@@ -294,17 +294,17 @@ const GORM_TRIAL: TrialDef = {
   lift: { hp: 1, atk: 1 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
   cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
-  blurb: 'Gorm lies in the Old Quarry, half hill and half titan. Before he gets up, he wants to see whether the keep he built is still standing.',
+  blurb: 'Gorm lies in the Old Quarry, half hill and half titan. He raised the walls of the keep. He means to learn who stands behind them.',
   part: {
     title: 'The Trial',
     text: 'Win the trial against Gorm himself in the Old Quarry (Kwame or Minh fights; any starter hero may stand in)',
-    begin: 'You have the flake, the mark and the stone. Now come down to the quarry, little keep, and let me see whether I built you well.',
+    begin: 'You have the flake, the mark and the stone. Come down to the quarry. I built the walls. I have not yet weighed the people.',
   },
   lines: {
     place: 'The Old Quarry, a mile below the keep: grey walls cut in great steps, moss on every ledge. A part of the hillside stands up and turns round.',
-    challenge: ['So. Someone has been down to my foundations, and read what I wrote there.', 'You have the flake, the mark and the stone. Do you have the weight?'],
+    challenge: ['Someone has been down to my foundations, and read what I wrote there.', 'Stone I can trust. Now I will lean on you.'],
     answer: 'We have been safe on your stones for three hundred years. We came to say so.',
-    after: 'It held. I built it well, and no one ever told me. Take me to your Summoner, little keep: I will answer your horn.',
+    after: 'I built it well, and no one had ever told me. When the horn sounds, the hill will stand up with you.',
     afterHero: 'He lays one hand flat on the ground, very carefully, and far off, in the keep, every wall is warm to the touch.',
   },
 };
@@ -361,17 +361,17 @@ const VAELKHAR_TRIAL: TrialDef = {
   lift: { hp: 1, atk: 1 },
   // (Kwame or Minh, one from each starter pack; any starter hero stands in)
   cast: [{ heroes: ['knight', 'peasant'], standIns: ['samurai', 'kunoichi', 'archer', 'wizard', 'shambler', 'mummy', 'plagueDoctor', 'yamabushi', 'gorgon', 'kitsune', 'warDrummer', 'paladin', 'inquisitor', 'cleric', 'beastmaster', 'mercenary', 'ranger', 'minotaur', 'banneret'] }],
-  blurb: 'Vaelkhar hangs above the Black Summit, east of the keep, with the sun put out behind him. Before he takes his seat, he wants to see who keeps the door.',
+  blurb: 'Vaelkhar hangs above the Black Summit, east of the keep, and the sun has gone out behind him. He will see who keeps the door before he passes through it.',
   part: {
     title: 'The Trial',
     text: 'Win the trial against Vaelkhar himself on the Black Summit (Kwame or Minh fights; any starter hero may stand in)',
-    begin: 'You have the scale, the letter, the tine, the seal and the ledger. Now come up to the Black Summit, little keep, and show me what keeps my door.',
+    begin: 'You have the scale, the letter, the tine, the seal and the ledger. Bring them up to the Black Summit, and bring whoever thinks to hold my horn.',
   },
   lines: {
-    place: 'The Black Summit, a day\'s ride east of the keep, where there is no sun. A halo of violet fire hangs in the dark, and under it something vast unfolds its wings.',
-    challenge: ['So. This is the keep that kept its word to me.', 'You have my things, and five of my old friends answer your horn. Do you have the crown?'],
-    answer: 'Five of your friends walked here beside us. We will not kneel. We will stand.',
-    after: 'A king is known by those who keep his door, and the door held. Take me to your Summoner, little keep: I will answer your horn.',
+    place: "The Black Summit, a day's ride east of the keep, where the sun has been put out like a candle. A halo of violet fire hangs in the dark, and under it something immense unfolds its wings.",
+    challenge: ['Five who once answered to me now answer to you.', 'A king may take back what is his. Show me why I should leave it in your hands.'],
+    answer: 'They were not taken. Each of them chose us. Try us, and choose.',
+    after: 'I was your guest once, and today I was your enemy. I will not be that again. Sound the horn, and night itself will answer.',
     afterHero: 'He folds his wings, one and then the other, and behind him the sun comes back. There is frost on the ground, and it begins to shine.',
   },
 };
