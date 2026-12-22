@@ -7,7 +7,7 @@ import * as esbuild from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
+import { basename, extname, relative, resolve } from 'node:path';
 import { losslessWebp } from './tools/play-size/webpLossless.mjs';
 import { listFaults } from './tools/fix-first-hour/list.mjs';
 
@@ -72,17 +72,19 @@ const options = {
   sourcemap: true,
   logLevel: 'warning',
   // (PLAY-SIZE: a picture imported by the code is a file beside game.js (`art/<folder>/<name>-<hash>.<ext>`, listed in the service
-  //  worker's FILES from the build's own record) unless it is under SMALL_ART, which stays inside game.js as a data URL, as every
-  //  picture once did: `artFiles` below. The loader here is only the fallback for anything the plugin does not see)
+  //  worker's FILES from the build's own record) unless it is under SMALL_ART, which goes to an icon pack (LIGHT-CODE, below), where
+  //  every picture was once a data URL inside game.js: `artFiles` below. The loader here is only the fallback for anything the plugin does not see)
   loader: { '.png': 'dataurl', '.webp': 'dataurl' },
   assetNames: '[dir]/[name]-[hash]',
   metafile: true,
+  // (LIGHT-CODE: a small picture by its key, from the icon packs; one whose pack could not be had, even asked for twice, is an empty pixel)
+  banner: { js: "var __icon=(k)=>(window.__ICONS||{})[k]||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';" },
   define: { __GAME_VERSION__: JSON.stringify(version), __TACTIC_ART__: JSON.stringify(TACTIC_ART), __KING_ART__: JSON.stringify(Object.fromEntries(Object.entries(KING_ART).map(([k, p]) => [k, `ui/king-field/${p.split('/').pop()}`]))), __STORE__: JSON.stringify(storeArg), __ROAD_ART__: JSON.stringify(ROAD_ART), __RAVEN_ART__: JSON.stringify(RAVEN_ART), __FILMS__: JSON.stringify(FILMS), __ENDING_CUTS__: JSON.stringify(ENDING_CUTS), __RC_KEY__: JSON.stringify(storeArg === 'play' ? process.env.REVENUECAT_ANDROID_KEY ?? '' : ''), ...(boardArg ? { __BOARD__: JSON.stringify(boardArg) } : {}) },
 };
 
 // (PLAY-SIZE, docs/notes/play-size.md: game.js held every picture the code imports as base64, 208 MB of script that the page, and the
 //  app's WebView, parsed and kept in memory from the start. Each picture of SMALL_ART or more is now its own file, fetched when first
-//  drawn, as the paintings in the folders below always were; the small icons stay inline, so nothing small waits on a request. The
+//  drawn, as the paintings in the folders below always were; the small icons need no request of their own (LIGHT-CODE, below). The
 //  files' names carry their content's hash, so a changed picture is a new file, and the service worker lists every one
 //  (`ART_FILES`, from the build's metafile) for offline play)
 const SMALL_ART = 16 * 1024;
@@ -106,7 +108,13 @@ const artFiles = {
     build.onLoad({ filter: /\.(png|webp)$/ }, (args) => {
       if (args.pluginData?.webp) return { contents: args.pluginData.webp, loader: 'file', watchFiles: [args.pluginData.png] };
       const contents = readFileSync(args.path);
-      return { contents, loader: contents.length < SMALL_ART ? 'dataurl' : 'file' };
+      if (contents.length >= SMALL_ART) return { contents, loader: 'file' };
+      // (LIGHT-CODE: a small one goes to an icon pack, and the code asks for it by a key made of its path)
+      const path = relative('.', args.path).replaceAll('\\', '/');
+      const key = createHash('sha256').update(path).digest('hex').slice(0, 10);
+      if (SMALL.has(key) && SMALL.get(key).path !== path) throw new Error(`two small pictures with one key: ${path} and ${SMALL.get(key).path}`);
+      SMALL.set(key, { path, url: dataUrl(args.path) });
+      return { contents: `export default /* @__PURE__ */ __icon('${key}');`, loader: 'js' };
     });
     build.onEnd((result) => {
       if (!result.metafile) return;
@@ -114,11 +122,34 @@ const artFiles = {
         .filter((f) => /\.(png|webp)$/.test(f))
         .map((f) => f.slice(out.length + 1))
         .sort();
+      writeIconPacks();
+      writeIndexHtml();
       writeServiceWorker();
     });
   },
 };
 options.plugins = [artFiles];
+// (LIGHT-CODE, docs/notes/light-code.md: some 640 small pictures, 4 MB, were written into game.js, which every release changes, so every
+//  update fetched them all again though none had changed. They are now in ICON_PACKS files of their own, `icons-<n>-<hash>.js`, which the page loads
+//  just before game.js: the code has each as it always did, a data URL there from its first line, and no picture waits on a request.
+//  Which pack a picture is in follows its path, so one painted again changes one pack)
+const ICON_PACKS = 4;
+const SMALL = new Map();
+let PACK_FILES = [];
+const hash8 = (text) => createHash('sha256').update(text).digest('hex').slice(0, 8);
+const writeIconPacks = () => {
+  const code = existsSync(`${out}/game.js`) ? readFileSync(`${out}/game.js`, 'utf8') : '';
+  const packs = Array.from({ length: ICON_PACKS }, () => []);
+  // (only those the code still asks for: an import nothing uses is dropped from game.js)
+  for (const [key, { url }] of [...SMALL].sort((a, b) => (a[0] < b[0] ? -1 : 1))) if (serve || code.includes(key)) packs[parseInt(key.slice(0, 2), 16) % ICON_PACKS].push([key, url]);
+  for (const f of PACK_FILES) rmSync(`${out}/${f}`, { force: true });
+  PACK_FILES = packs.map((list, n) => {
+    const text = `Object.assign(window.__ICONS??={},${JSON.stringify(Object.fromEntries(list))});window.__ICONS.pack${n}=1;`;
+    const name = `icons-${n}-${hash8(text)}.js`;
+    writeFileSync(`${out}/${name}`, text);
+    return name;
+  });
+};
 
 copyFileSync('src/art/icon-192.png', `${out}/icon-192.png`);
 copyFileSync('src/art/icon-512.png', `${out}/icon-512.png`);
@@ -424,7 +455,7 @@ for (const f of readdirSync('src/art/relics').filter((f) => f.endsWith('.webp'))
   copyFileSync(`src/art/relics/${f}`, `${out}/relics/${f}`);
   GEAR_ART_FILES.push(`relics/${f}`);
 }
-// (the loading illustration is embedded in the cached page, so it appears before game.js and works offline)
+// (the loading illustration appears before game.js, and works offline: its files are part of the shell the worker keeps)
 const dataUrl = (f) => `data:image/${f.endsWith('.webp') ? 'webp' : 'png'};base64,${readFileSync(f).toString('base64')}`;
 const LOADING_ART = {
   // (LOADING-BACK: the black and red Shattered Crown poster again, the owner's ask; its crown mask and cloud layer are cut from it by
@@ -433,7 +464,18 @@ const LOADING_ART = {
   __LD_CROWN_MASK__: 'src/art/loading/crown-mask.png',
   __LD_CLOUDS__: 'src/art/loading/crown-clouds.webp',
 };
-const withLoadingArt = (html) => Object.entries(LOADING_ART).reduce((h, [k, f]) => h.replaceAll(k, () => dataUrl(f)), html);
+// (LIGHT-CODE: as files, named by their content and asked for first of all (`preload`), where they were written into the page itself, which
+//  every release changes)
+mkdirSync(`${out}/loading`, { recursive: true });
+const LOADING_FILES = Object.fromEntries(Object.entries(LOADING_ART).map(([k, f]) => {
+  const name = `loading/${basename(f, extname(f))}-${hash8(readFileSync(f))}${extname(f)}`;
+  copyFileSync(f, `${out}/${name}`);
+  return [k, name];
+}));
+const withLoadingArt = (html) => Object.entries(LOADING_FILES).reduce((h, [k, f]) => h.replaceAll(k, () => f), html);
+const packTags = () => PACK_FILES.map((f) => `<script src="${f}"></script>`).join('')
+  // (a pack that did not come is asked for once more before the code runs)
+  + `<script>${JSON.stringify(PACK_FILES)}.forEach(function(f,n){if(!(window.__ICONS||{})['pack'+n])document.write('<script src="'+f+'?again"><\\/script>')})</script>\n`;
 const writeIndexHtml = () => {
   writeFileSync(
     `${out}/index.html`,
@@ -465,6 +507,8 @@ const writeIndexHtml = () => {
             readFileSync('src/stall.css', 'utf8'),
         )
         .replace('/*__KEEP_KINGDOM_CSS__*/', () => readFileSync('src/keepKingdom.css', 'utf8') + readFileSync('src/battleCommand.css', 'utf8') + readFileSync('src/fightHud.css', 'utf8') + readFileSync('src/unitInfo.css', 'utf8') + readFileSync('src/battleReports.css', 'utf8') + readFileSync('src/jrpgRecap.css', 'utf8') + readFileSync('src/trophyWall.css', 'utf8') + readFileSync('src/heroArtwork.css', 'utf8') + readFileSync('src/settingsMenu.css', 'utf8') + readFileSync('src/bossBig.css', 'utf8') + readFileSync('src/questBattles.css', 'utf8') + readFileSync('src/oneEach.css', 'utf8') + readFileSync('src/easyMerge.css', 'utf8') + readFileSync('src/guest.css', 'utf8') + readFileSync('src/secret.css', 'utf8') + readFileSync('src/relicCard.css', 'utf8') + readFileSync('src/stats.css', 'utf8') + readFileSync('src/tactics.css', 'utf8') + readFileSync('src/ornateMenus.css', 'utf8') + readFileSync('src/shop.css', 'utf8') + readFileSync('src/nemesis.css', 'utf8') + readFileSync('src/paintedCombat.css', 'utf8') + readFileSync('src/paintedBattlePopups.css', 'utf8') + readFileSync('src/paintedBattleReports.css', 'utf8') + readFileSync('src/paintedDeployment.css', 'utf8') + readFileSync('src/heroField.css', 'utf8') + readFileSync('src/questBoard.css', 'utf8') + readFileSync('src/paintedSpells.css', 'utf8') + readFileSync('src/kingPage.css', 'utf8') + readFileSync('src/alive.css', 'utf8') + readFileSync('src/castleRemake.css', 'utf8') + readFileSync('src/duelShow.css', 'utf8') + readFileSync('src/warRoom.css', 'utf8') + readFileSync('src/paintedButtonsSlices.css', 'utf8') + readFileSync('src/pauseTips.css', 'utf8') + readFileSync('src/partyLine.css', 'utf8') + readFileSync('src/firstSteps.css', 'utf8') + readFileSync('src/spellFan.css', 'utf8') + readFileSync('src/combatKing.css', 'utf8') + readFileSync('src/runeFloat.css', 'utf8') + readFileSync('src/sweepIcons.css', 'utf8') + readFileSync('src/ultBar.css', 'utf8') + readFileSync('src/hornFan.css', 'utf8') + readFileSync('src/mergeMark.css', 'utf8') + readFileSync('src/vista.css', 'utf8') + readFileSync('src/summonFlip.css', 'utf8') + readFileSync('src/decree.css', 'utf8') + readFileSync('src/heroLift.css', 'utf8') + readFileSync('src/recycleSpot.css', 'utf8') + readFileSync('src/countMarks.css', 'utf8') + readFileSync('src/bossEntrance.css', 'utf8') + readFileSync('src/foeFace.css', 'utf8') + readFileSync('src/keptRelics.css', 'utf8') + readFileSync('src/paintedButtons.css', 'utf8'))
+        .replace('<!--__PRELOAD__-->', () => Object.entries(LOADING_FILES).map(([k, f]) => `<link rel="preload" as="image" href="${f}" fetchpriority="high"${k.includes('MASK') ? ' crossorigin' : ''}>`).join(''))
+        .replace('<script src="game.js"></script>', () => `${PACK_FILES.length ? packTags() : ''}<script src="game.js"></script>`)
         .replace('__VERSION__', version),
     ),
   );
@@ -502,9 +546,11 @@ writeFileSync(
 // phone does not hold. Written as game.js is built, and again once the build has ended, when every file's last bytes are on the disk)
 const hashOfFile = (f) => createHash('sha256').update(readFileSync(`${out}/${f === '.' ? 'index.html' : f}`)).digest('hex').slice(0, 16);
 const writeServiceWorker = () => {
+  // (LIGHT-CODE: what the page needs before the game's code runs: the icon packs and the loading card's paintings)
+  const EARLY = [...PACK_FILES, ...Object.values(LOADING_FILES)];
   // (a list with no file in it leaves a gap in the line: dropped)
-  const FILES = [...new Set(eval(`['.', 'index.html', 'game.js', 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}]`).filter(Boolean))];
-  const SHELL = eval(`['.', 'index.html', 'game.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}]`);
+  const FILES = [...new Set(eval(`['.', 'index.html', 'game.js', ${EARLY.map((f) => `'${f}'`).join(', ')}, 'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png', ${AREA_BGS.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}, ${UI_FILES.map((f) => `'${f}'`).join(', ')}, ${AUDIO_FILES.map((f) => `'${f}'`).join(', ')}, ${HERO_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${AWAKENED_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${SPELL_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${BLENDER_FX_FILES.map((f) => `'${f}'`).join(', ')}, ${GEAR_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${EIDOLON_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${VISTA_FILES.map((f) => `'${f}'`).join(', ')}, ${FOE_FACE_FILES.map((f) => `'${f}'`).join(', ')}, ${HOLD_ART_FILES.map((f) => `'${f}'`).join(', ')}, ${ART_FILES.map((f) => `'${f}'`).join(', ')}]`).filter(Boolean))];
+  const SHELL = eval(`['.', 'index.html', 'game.js', ${EARLY.map((f) => `'${f}'`).join(', ')}, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ${FONTS.map(([, f]) => `'fonts/${f}'`).join(', ')}]`);
   const hashes = FILES.map((f) => (existsSync(`${out}/${f === '.' ? 'index.html' : f}`) ? hashOfFile(f) : '0'.repeat(16))).join('');
   const sizes = FILES.map((f) => { const at = `${out}/${f === '.' ? 'index.html' : f}`; return existsSync(at) ? Math.ceil(statSync(at).size / 1024).toString(36) : '0'; }).join(',');
   const quoted = (list) => `[${list.map((f) => `'${f}'`).join(', ')}]`;

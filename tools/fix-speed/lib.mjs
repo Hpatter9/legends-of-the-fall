@@ -2,6 +2,7 @@
 // bytes it sends, a browser as the other tools launch it, and a settled mid-game save.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { settled } from '../lib/settledSave.mjs';
 import { midSave } from '../hero-field/lib.mjs';
@@ -16,7 +17,9 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 
 /** Serve the built game; `sent` keeps every file sent and its bytes. `mbps`: the whole server held to that speed, shared by every
  *  request at once (the page's and the offline worker's alike: the browser's own line emulation holds the page's fetches only, so a
  *  worker installing would race ahead of it). */
-export function serve({ mbps = 0 } = {}) {
+export function serve({ mbps = 0, gzip = false } = {}) {
+  // (`gzip`: text sent compressed, as the game's host sends it)
+  const zipped = new Map();
   const sent = [];
   // (the shared line: each open reply is given its share of the bytes a 20 ms beat allows)
   const open = [];
@@ -36,9 +39,11 @@ export function serve({ mbps = 0 } = {}) {
     let path = `${root}/${decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'}`;
     if (existsSync(path) && statSync(path).isDirectory()) path += '/index.html';
     if (!existsSync(path)) { r.writeHead(404); r.end(); return; }
-    const body = readFileSync(path);
+    let body = readFileSync(path);
+    const zip = gzip && /\.(js|html|css|json|webmanifest)$/.test(path) && /gzip/.test(q.headers['accept-encoding'] ?? '');
+    if (zip) { if (!zipped.has(path)) zipped.set(path, gzipSync(body)); body = zipped.get(path); }
     sent.push({ path: path.slice(root.length + 1), bytes: body.length });
-    r.writeHead(200, { 'content-type': types[path.split('.').pop()] || 'application/octet-stream', 'content-length': body.length });
+    r.writeHead(200, { 'content-type': types[path.split('.').pop()] || 'application/octet-stream', 'content-length': body.length, ...(zip ? { 'content-encoding': 'gzip' } : {}) });
     if (!mbps) return r.end(body);
     const o = { r, body, at: 0 };
     open.push(o);
