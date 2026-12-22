@@ -8,6 +8,7 @@ E=tools/eidolon-shadow; W=$E/work; S=docs/samples/eidolon-shadow; mkdir -p "$S"
 [ -f "$W/askel-head.png" ] || python3 $E/prep.py
 [ -f "$W/voltara.png" ] || python3 $E/prep_storm.py
 [ -f "$W/lion.png" ] || python3 $E/prep_dawn.py
+[ -f "$W/dragon.png" ] || python3 $E/prep_night.py
 for job in "$@"; do
   f=${job%%:*}; kb=${job##*:}; D=$(python3 -c "import re;print(re.search(r\"'$f': \(([\d.]+)\", ''.join(open(p).read() for p in __import__('glob').glob('$E/sound*.py'))).group(1))")
   for i in 0 1 2 3; do
