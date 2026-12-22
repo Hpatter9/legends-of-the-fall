@@ -235,7 +235,8 @@ export class ShadowStage {
       const land = landAt(s, i);
       if (land !== first) add(`${land}|win`, async () => this.makeWindow(land, await this.landPicture(land)));
       for (const part of ['ground', 'far', 'near'] as const) if (part !== 'near' || lookOfLand(land).near) add(`${land}|${part}`, () => this.makeLayer(land, part));
-      if (lookOfLand(land).far === 'keep') add('keep', () => this.makePaint('keep', 'ui/war-table/keep-5.webp'));
+      const set = this.setOf(land);
+      if (set) add('set', () => this.makePaint('set', set));
       if (!this.peopled(i)) add('rook', () => this.makeRook());
       const acts = this.home(i);
       for (const id of Object.keys(s.cast)) {
@@ -254,6 +255,13 @@ export class ShadowStage {
       }
     });
     return [...out];
+  }
+
+  /** What is built on the land behind the stage: the last keep on its hill, or the building a castle's film is told of. */
+  private setOf(land: string): string | null {
+    if (lookOfLand(land).far === 'keep') return 'ui/war-table/keep-5.webp';
+    const built = /^castle:(\w+)/.exec(this.scene.id)?.[1];
+    return built ? `ui/keep-map/b-${built}-1.webp` : null;
   }
 
   private async rest(first: string): Promise<void> {
@@ -619,10 +627,10 @@ export class ShadowStage {
 
     const fig = { uLight: L, uCol: look.col, uReach: look.reach * 1.5 };
     // the last keep on its hill, its windows cut through
-    const castle = look.far === 'keep' ? this.paints.get('keep') : undefined;
+    const castle = this.paints.get('set');
     if (castle) {
-      const kh = 560 * (1 + push);
-      gl.figure(castle.tex, land.win, { ...fig, uA: [0, 0, 1, 1], uB: [0, 0, 1, 1], uU: 0, uBox: [SCENE_W / 2 + (glide + kick[0]) * 0.7, fade + 26, kh * castle.aspect, kh], uBend: [0, 0, 0, 0], uFlip: 1, uPierce: 1.6, uInk: mul(haze, 0.3), uGain: lamp });
+      const kh = (look.far === 'keep' ? 560 : (0.47 * sh) / (castle.bottom - castle.top)) * (1 + push);
+      gl.figure(castle.tex, land.win, { ...fig, uA: [0, 0, 1, 1], uB: [0, 0, 1, 1], uU: 0, uBox: [SCENE_W / 2 + (glide + kick[0]) * 0.7, fade + (look.far === 'keep' ? 26 : (1 - castle.bottom) * kh - 8), kh * castle.aspect, kh], uBend: [0, 0, 0, 0], uFlip: 1, uPierce: look.far === 'keep' ? 1.6 : 0.25, uInk: mul(haze, look.far === 'keep' ? 0.3 : 0.7), uGain: lamp * (look.far === 'keep' ? 1 : 0.6) });
     }
     // a land with nobody in it is not still: rooks go over, near and far
     const rook = this.papers.get('rook');
