@@ -33,10 +33,11 @@ export function ember(c, x, y, r, col, k = 1, wide = 1) {
 }
 /** A wide soft light, with no white heart to it. */
 export function halo(c, x, y, r, col, k = 1) { if (k <= 0) return; c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, 0, x, y, r), s = (a) => `rgba(${col.map((v) => Math.round(255 * v)).join(',')},${a * Math.min(1, k)})`; for (const [q, a] of [[0, 1], [0.25, 0.72], [0.5, 0.34], [0.75, 0.1], [1, 0]]) g.addColorStop(q, s(a)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore(); }
+export const FIRE = [1, 0.42, 0.08];
 /** A tongue of fire of cut coloured paper, standing at (x, y): three flames one in another, each licking a little later. */
-export function flame(c, x, y, w, h, t, seed = 0, k = 1, lean = 0) {
+export function flame(c, x, y, w, h, t, seed = 0, k = 1, lean = 0, blue = false) {
   if (k <= 0 || h <= 1) return; c.save(); c.globalCompositeOperation = 'lighter';
-  for (const [q, col, sp] of [[1, 'rgba(170,30,6,.55)', 5.3], [0.72, 'rgba(235,96,14,.6)', 6.7], [0.42, 'rgba(255,196,70,.75)', 8.1]]) {
+  for (const [q, col, sp] of blue ? [[1, 'rgba(10,60,150,.55)', 5.3], [0.72, 'rgba(30,140,220,.6)', 6.7], [0.42, 'rgba(180,240,255,.75)', 8.1]] : [[1, 'rgba(170,30,6,.55)', 5.3], [0.72, 'rgba(235,96,14,.6)', 6.7], [0.42, 'rgba(255,196,70,.75)', 8.1]]) {
     const hh = h * k * q * (0.86 + 0.2 * Math.sin(t * sp + seed * 5) + 0.1 * Math.sin(t * sp * 1.7 + seed)), ww = w * q * (0.6 + 0.4 * k), n = 8, L = [], R = [];
     for (let i = 0; i <= n; i++) { const u = i / n, wd = ww * 0.5 * Math.pow(1 - u, 0.75) * (0.72 + 0.6 * Math.sin(Math.min(1, u * 1.7) * PI)), cx = x + lean * u * u * h + w * 0.3 * u * Math.sin(t * sp * 0.8 - u * 4.4 + seed * 3); L.push([cx - wd, y - u * hh]); R.push([cx + wd, y - u * hh]); }
     c.fillStyle = col; const P = [...L, ...R.reverse()]; c.beginPath(); c.moveTo(...P[0]); for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } c.closePath(); c.fill(); }
@@ -84,7 +85,7 @@ export function drawRig(c, R, o) {
 // ---- words ----------------------------------------------------------------------------------------------------------------------------------
 
 export function words(str, x, y, px, k, o = {}) {
-  const c = wordsUp; c.save(); c.font = `${o.style ?? ''} ${o.weight ?? 400} ${px}px '${o.font ?? 'IM Fell English'}'`; c.letterSpacing = `${o.space ?? 1.5}px`; let cx = x - c.measureText(str).width / 2; const n = str.length; c.fillStyle = o.col ?? '#ffe6c4';
+  const c = wordsUp; c.save(); c.font = `${o.style ?? ''} ${o.weight ?? 400} ${px}px '${o.font ?? 'IM Fell English'}'`; c.letterSpacing = `${o.space ?? 1.5}px`; const span = () => [...str].reduce((n, ch) => n + c.measureText(ch).width, 0) - (o.space ?? 1.5); let wide = span(); if (wide > 536) { px *= 536 / wide; c.font = `${o.style ?? ''} ${o.weight ?? 400} ${px}px '${o.font ?? 'IM Fell English'}'`; } /* (what the tallest phone shows, and a little to spare) */ let cx = x - span() / 2; const n = str.length; c.fillStyle = o.col ?? '#ffe6c4';
   for (let i = 0; i < n; i++) { const a = sat(k * (n + 3) - i); if (a > 0) { c.globalAlpha = a * (o.alpha ?? 1); c.fillText(str[i], cx, y + (1 - a) * (o.rise ?? 6)); } cx += c.measureText(str[i]).width; } c.restore();
 }
 /** A film's words: [lines, from, until (then half a second to go), { title, name, y }]. A title is set in the display face near the top, a name large

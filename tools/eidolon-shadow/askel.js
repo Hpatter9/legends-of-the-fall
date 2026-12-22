@@ -1,9 +1,10 @@
 // EIDOLON-SHADOW: Askel, the Cinderhound. His glass is a hide of banked coal, its leading molten, and everything in his films RUNS. Three films, one
 // story: he sleeps under the Rookery's floor and wakes; a lesser wolf tries on his collar; the bell is rung and he comes home.
 // His own surprise: the glass itself is him. The cracked, breathing window under the floor has an eye in it, and it opens.
-import { W, H, PI, sat, lerp, seg, io, out, inn, sm, back, rnd, wob, key, far, mid, near, glow, img, tex, camSet, camAll, toScreen, poly, ember, halo, block, flame, figure, frameOf, rig, drawRig } from './kit.js';
+import { arches, bell, brazier, summoner } from './hall.js';
+import { W, H, PI, sat, lerp, seg, io, out, inn, sm, back, rnd, wob, key, far, mid, near, glow, img, tex, camSet, camAll, toScreen, poly, ember, halo, block, flame, FIRE, figure, frameOf, rig, drawRig } from './kit.js';
 
-const FIRE = [1, 0.42, 0.08], GOLD = [1, 0.72, 0.28];
+const GOLD = [1, 0.72, 0.28];
 let head, mane;
 const HEAD = {
   skull: { poly: [[1010, 905], [820, 800], [640, 560], [560, 420], [600, 0], [1600, 0], [1600, 1100], [1240, 1010]], cut: [[1130, 830], [900, 700], [720, 520], [600, 420], [600, 0], [1600, 0], [1600, 1100], [1330, 990]], pivot: [800, 640], r: 210 },
@@ -28,15 +29,6 @@ function hound(c, o) {
 /** Running: the painting's own six poses of a gallop. `s` 1 is 768 to a cell. */
 const run = (c, t, o) => frameOf(c, 'askel-run', 6, t * (o.fps ?? 13), { foot: [384, 590], ...o });
 const howl = (c, k, t, o) => frameOf(c, 'askel-howl', 9, k < 1 ? k * 5 : 5 + Math.floor(t * 6) % 4, { foot: [500, 836], ...o });
-/** The Summoner: her robe's hem sways, her staff's stone burns green. */
-function summoner(c, pose, t, o) { const f = { foot: [380, 1345], ...o, skew: 0.010 * wob(t) + (o.skew ?? 0) }; figure(c, 'summoner-' + pose, f); const d = o.flip ? -1 : 1; ember(glow, o.x + d * o.s * (212 - 380), o.y + o.s * (150 - 1345), 190 * o.s * (1 + 0.1 * wob(t * 2)), [0.25, 0.95, 0.5], (o.stone ?? 0.8)); }
-/** A brazier on its stand, its fire leaning by `lean`. */
-function brazier(c, x, y, s, t, seed, k = 1, lean = 0) { c.save(); c.translate(x, y); c.scale(s, s); poly(c, [[-34, -150], [34, -150], [22, -118], [6, -112], [5, -14], [26, 0], [-26, 0], [-5, -14], [-6, -112], [-22, -118]]); c.fill(); c.restore(); flame(glow, x, y - 146 * s, 62 * s, 130 * s, t, seed, k, lean); halo(glow, x, y - 190 * s, 210 * s, FIRE, 0.22 * k); }
-/** The Rookery's hall in section: pillars and pointed arches standing on `y`. */
-function arches(c, y, x0, n, span, h, w) {
-  for (let i = 0; i < n; i++) { const x = x0 + i * span; c.fillRect(x - w / 2, y - h, w, h); c.fillRect(x - w * 0.85, y - 26, w * 1.7, 26); c.fillRect(x - w * 0.8, y - h * 0.62, w * 1.6, 16); if (i === n - 1) break;
-    c.beginPath(); c.rect(x - 1, y - h - 700, span + 2, 700 + h * 0.62); c.moveTo(x + w / 2, y - h * 0.38); const a = x + w / 2, b = x + span - w / 2, m = (a + b) / 2; c.lineTo(a, y - h * 0.6); c.quadraticCurveTo(a + 6, y - h * 0.86, m, y - h * 1.02); c.quadraticCurveTo(b - 6, y - h * 0.86, b, y - h * 0.6); c.lineTo(b, y - h * 0.38); c.closePath(); c.fill('evenodd'); }
-}
 const ridge = (x, y0, a, sd) => y0 + a * (0.6 * Math.sin(x * 0.0042 + sd) + 0.28 * Math.sin(x * 0.013 + sd * 2.1) + 0.12 * Math.sin(x * 0.037 + sd * 3.3));
 function hill(c, y0, a, sd, x0, x1, bottom = 4000) { c.beginPath(); c.moveTo(x0, bottom); for (let x = x0; x <= x1 + 12; x += 12) c.lineTo(x, ridge(x, y0, a, sd)); c.lineTo(x1, bottom); c.closePath(); c.fill(); }
 /** A bare tree of the autumn hills. */
@@ -93,8 +85,8 @@ function prologue(t, G, C) {
     // (rock close by, gone in a blink)
     for (let i = -1; i < 5; i++) { const x = i * 1500 - X * 0.85 + X + 500; poly(near, [[x - 130, -200], [x + 130, -200], [x + 44, 260 + 160 * rnd(i + 4)], [x + 6, 420 + 160 * rnd(i + 4)], [x - 40, 240]]); near.fill(); poly(near, [[x + 560, 1700], [x + 620, 1120], [x + 660, 1080], [x + 740, 1140], [x + 830, 1700]]); near.fill(); }
     // (him, and the fire he leaves on the rock)
-    const hx = 380 + X + 60 * Math.sin(u * 1.7), gy = 985; for (let i = 0; i < 15; i++) { const q = i / 15, x = hx - 150 - q * 620, a = 1 - q; flame(glow, x + 14 * rnd(i), ridge(x, 985, 16, 3.0) + 8, 74 * a + 12, 210 * Math.pow(a, 0.7) * (0.75 + 0.5 * rnd(Math.floor(t * 9) + i)), t, i, 1, -0.55); }
-    halo(glow, hx - 260, gy - 130, 420, FIRE, 0.22); run(mid, u, { x: hx, y: gy + 8 - 16 * Math.abs(Math.sin(u * 13 / 6 * PI)), s: 0.98, lit: 1.15, rot: -0.015 }); return;
+    const hx = 318 + X + 40 * Math.sin(u * 1.7), gy = 985; for (let i = 0; i < 15; i++) { const q = i / 15, x = hx - 150 - q * 620, a = 1 - q; flame(glow, x + 14 * rnd(i), ridge(x, 985, 16, 3.0) + 8, 74 * a + 12, 210 * Math.pow(a, 0.7) * (0.75 + 0.5 * rnd(Math.floor(t * 9) + i)), t, i, 1, -0.55); }
+    halo(glow, hx - 260, gy - 130, 420, FIRE, 0.22); run(mid, u, { x: hx, y: gy + 8 - 16 * Math.abs(Math.sin(u * 13 / 6 * PI)), s: 0.92, lit: 1.15, rot: -0.015 }); return;
   }
   // the crest: out of the hill, and the howl
   const u = t - 13.35, cam = [360, key(t, [[13.35, 690], [16, 640, out]]), key(t, [[13.35, 1.12], [16.6, 0.98, out]]), 0]; camAll(cam); const land = out(seg(u, 0, 0.42)), hk = seg(u, 0.5, 1.15);
@@ -146,14 +138,12 @@ function part(t, G, C) {
 
 // ---- 3. The binding ----------------------------------------------------------------------------------------------------------------------------------
 
-function bell(c, x, y, s, a, k = 1) { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.beginPath(); c.moveTo(-7, -4); c.lineTo(-7, 14); c.bezierCurveTo(-30, 22, -28, 60, -44, 86); c.lineTo(44, 86); c.bezierCurveTo(28, 60, 30, 22, 7, 14); c.lineTo(7, -4); c.closePath(); c.fill(); c.beginPath(); c.arc(0, -10, 9, 0, 7); c.fill(); c.beginPath(); c.arc(8 * Math.sin(a * 4), 94, 11, 0, 7); c.fill(); c.restore();
-  const g = glow; g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.strokeStyle = `rgba(255,226,170,${0.9 * k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(-15, 26); g.bezierCurveTo(-24, 44, -22, 60, -32, 78); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(-36, 80); g.lineTo(36, 80); g.stroke(); g.restore(); }
 /** The ember of his heart: a coal that beats. */
 function heart(x, y, s, t, k) { const p = Math.pow(Math.max(0, Math.sin(t * 4.2)), 6) + 0.6 * Math.pow(Math.max(0, Math.sin(t * 4.2 - 0.7)), 6); const c = mid; c.save(); c.translate(x, y); c.scale(s * (1 + 0.07 * p), s * (1 + 0.07 * p)); poly(c, [[0, 46], [-30, 26], [-52, -4], [-54, -32], [-36, -54], [-14, -52], [-1, -34], [14, -54], [38, -56], [55, -34], [52, -6], [30, 24]]); c.fill(); const g = glow, m = c.getTransform(); c.restore(); g.save(); g.setTransform(m); g.lineWidth = 5; g.strokeStyle = `rgba(255,${Math.round(120 + 100 * p)},40,${k * (0.65 + 0.35 * p)})`; for (const L of [[[-50, -26], [-24, -18], [-6, 2], [0, 42]], [[-24, -18], [-20, -48]], [[-6, 2], [18, -14], [26, -52]], [[18, -14], [48, -16]], [[-6, 2], [-30, 18]]]) { g.beginPath(); L.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke(); } g.restore(); halo(glow, x, y - 8, 150 * s * (1 + 0.3 * p), FIRE, k * (0.3 + 0.35 * p)); }
 
 function binding(t, G, C) {
   const Y = 905, rung = seg(t, 5.05, 5.15), since = Math.max(0, t - 5.1), here = seg(t, 9.55, 10.2), touch = io(seg(t, 11.3, 11.9)), home = io(seg(t, 12.1, 13.4));
-  const cam = [key(t, [[0, 420], [2.6, 350, sm], [4.6, 300, sm], [6.2, 380], [9.6, 390], [11.5, 392, sm], [16, 398]]), key(t, [[0, 700], [4.4, 640, sm], [6.2, 600], [9.4, 590, sm], [10.4, 640, out], [16, 640]]), key(t, [[0, 1.5], [2.6, 1.22, sm], [4.6, 1.1, sm], [6.2, 0.8], [9.2, 0.77, sm], [9.75, 0.82, out], [16, 0.9, sm]]), 0];
+  const cam = [key(t, [[0, 420], [2.6, 350, sm], [4.6, 300, sm], [6.2, 380], [9.6, 384], [11.5, 384, sm], [16, 386]]), key(t, [[0, 700], [4.4, 640, sm], [6.2, 600], [9.4, 590, sm], [10.4, 640, out], [16, 640]]), key(t, [[0, 1.5], [2.6, 1.22, sm], [4.6, 1.1, sm], [6.2, 0.8], [9.2, 0.77, sm], [9.75, 0.76, out], [16, 0.80, sm]]), 0];
   const thud = t > 9.62 ? Math.exp(-5 * (t - 9.62)) : 0; cam[1] += 20 * thud * Math.sin(t * 66); camAll(cam);
   Object.assign(G, { uTexA: tex.volcano, uCam: cam, uRect: [-300, -300, 1400, 1700], uCell: 104, uLead: lerp(3.0, 3.8, home), uLight: [lerp(360, 470, here), lerp(620, 470, here)], uLightR: 480 + 260 * home, uLightI: 0.95 + 0.25 * rung + 0.35 * here + 0.55 * home, uAmb: 0.13 + 0.1 * home, uHeat: 0.36 + 0.12 * rung + 0.2 * here + 0.34 * home, uMolten: 0.1 + 0.55 * rung + 0.5 * here - 0.25 * home, uLightCol: [1, 0.72, lerp(0.42, 0.5, home)], uPulse: [300, 560, since * 760, 1.3 * rung * Math.exp(-since * 0.7)] });
   Object.assign(C, { uLightS: toScreen(cam, [400, 520]), uEmber: 0.2 + 0.6 * rung, uWind: [0.3, 1], uWarp: 0.25 + 0.7 * rung, uFlash: 1.3 * Math.exp(-5.5 * Math.abs(t - 9.62)), uFlashCol: [1, 0.44, 0.10] });
@@ -169,7 +159,7 @@ function binding(t, G, C) {
   // (him)
   if (t > 9.05 && t < 9.64) { const k = p3; run(mid, t, { x: lerp(1500, 340, k), y: Y + 10 - 330 * Math.sin(k * PI), s: 1.5, flip: true, rot: lerp(0.28, -0.2, k), fps: 9, lit: 1.2 }); }
   if (t >= 9.64) { const breath = Math.sin((t - 10) * 1.9), dn = key(t, [[9.6, -1], [10.35, 0, back], [11.0, 0.12, sm], [11.75, 1], [16, 1]]);
-    hound(mid, { x: lerp(900, 838, dn), y: lerp(880, 1092, dn) + 5 * breath + (dn < 0 ? -140 * -dn : 0), s: 0.64, flip: true, rot: 0.02 * breath * (1 - touch) - 0.02, nod: lerp(-0.2, 0.05, sat(dn)) + 0.05 * touch * Math.sin(seg(t, 12.6, 13.4) * PI) + 0.008 * breath, open: key(t, [[9.6, 1], [11.6, 1], [12.0, 0.42], [12.9, 0.3], [13.1, 0.0, out], [13.35, 0.38], [16, 0.32]]), ear: [key(t, [[10.6, 0], [10.8, 0.18, out], [11.0, 0], [11.7, 0], [12.2, 0.3, sm], [14.2, 0.26], [14.4, 0.05, out], [14.8, 0.28]]), key(t, [[11.7, 0], [12.2, 0.22, sm]])], lit: lerp(1.0, 0.8, home) });
+    hound(mid, { x: lerp(858, 838, dn), y: lerp(880, 1092, dn) + 5 * breath + (dn < 0 ? -140 * -dn : 0), s: 0.64, flip: true, rot: 0.02 * breath * (1 - touch) - 0.02, nod: lerp(-0.2, 0.05, sat(dn)) + 0.05 * touch * Math.sin(seg(t, 12.6, 13.4) * PI) + 0.008 * breath, open: key(t, [[9.6, 1], [11.6, 1], [12.0, 0.42], [12.9, 0.3], [13.1, 0.0, out], [13.35, 0.38], [16, 0.32]]), ear: [key(t, [[10.6, 0], [10.8, 0.18, out], [11.0, 0], [11.7, 0], [12.2, 0.3, sm], [14.2, 0.26], [14.4, 0.05, out], [14.8, 0.28]]), key(t, [[11.7, 0], [12.2, 0.22, sm]])], lit: lerp(1.0, 0.8, home) });
     // (his collar, closing on his neck)
     const cl = seg(t, 12.0, 12.35), hot = 1 - 0.4 * seg(t, 12.4, 13.4); if (cl > 0) { const kx = lerp(402, 772, io(cl)), ky = lerp(700, 772, io(cl)) - 130 * Math.sin(cl * PI); collar(mid, kx, ky + 5 * breath, lerp(110, 226, io(cl)), 0.32, 'front', hot, lerp(0, 0.5, io(cl))); if (cl === 1) halo(glow, kx - 60, ky + 60, 260, GOLD, 0.6 * Math.exp(-4 * (t - 12.35))); } }
   // (the altar, its three pieces lit as they are named)

@@ -1,6 +1,6 @@
 // EIDOLON-SHADOW: renders a film's frames, as the intro's stepper does (`tools/intro-shadow/render.mjs`): serves this folder to the installed
 // Chromium, steps `film.html` a frame at a time and pipes each to ffmpeg.
-//   node tools/eidolon-shadow/render.mjs --film askel-prologue [--from 4] [--to 8] [--out x.mp4] | --still 1,2.5,4 --sheet x.jpg [--cols 6] [--w 240]
+//   node tools/eidolon-shadow/render.mjs --film askel-prologue [--from 4] [--to 8] [--out x.mp4] | --still 1,2.5,4 --sheet x.jpg [--cols 6] [--w 240] [--phone: what the tallest phone shows of it]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { spawn, execFileSync } from 'node:child_process';
@@ -33,7 +33,7 @@ if (stills) {
   const dir = path.join(HERE, 'work', `stills-${film}-${process.pid}`); mkdirSync(dir, { recursive: true });
   const [a, b, n] = stills.includes(':') ? stills.split(':').map(Number) : []; const ts = n ? Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1)) : stills.split(',').map(Number); let i = 0;
   for (const s of ts) writeFileSync(path.join(dir, `${String(i++).padStart(3, '0')}.png`), await grab(Math.min(s, total - 0.04)));
-  const cols = Math.min(ts.length, +arg('cols', 6)); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, '%03d.png'), '-vf', `scale=${arg('w', 330)}:-1,tile=${cols}x${Math.ceil(ts.length / cols)}:padding=6`, '-frames:v', '1', '-q:v', '3', arg('sheet', path.join(HERE, 'work', `${film}.jpg`))]);
+  const cols = Math.min(ts.length, +arg('cols', 6)); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, '%03d.png'), '-vf', `${process.argv.includes('--phone') ? 'crop=576:1280,' : ''}scale=${arg('w', 330)}:-1,tile=${cols}x${Math.ceil(ts.length / cols)}:padding=6`, '-frames:v', '1', '-q:v', '3', arg('sheet', path.join(HERE, 'work', `${film}.jpg`))]);
   rmSync(dir, { recursive: true });
 } else {
   const n0 = Math.round(+arg('from', 0) * fps), n1 = Math.round(+arg('to', total) * fps);

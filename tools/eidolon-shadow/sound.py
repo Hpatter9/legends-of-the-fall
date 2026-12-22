@@ -18,7 +18,18 @@ FILMS = {
         (0.0, 'crackle-1', 0.45), *[(0.8 + i * 0.75, 'drumHit-1', 0.22, 0.7) for i in range(5)], (1.7, 'gateHit-1', 0.18, 1.5), (2.5, 'coin-1', 0.3), (4.2, 'rustle-1', 0.4),
         (5.1, 'holyChime-1', 1.0), (5.12, 'coin-1', 0.5, 0.7), (5.5, 'fireWhoosh-1', 0.8), (6.0, 'crackle-1', 0.6), *[(6.3 + i * 0.2, 'drumHit-1', 0.12 + 0.02 * i) for i in range(6)], *[(7.85 + i * 0.19, 'drumHit-1', 0.3 + 0.05 * i) for i in range(6)], (7.9, 'fireWhoosh-1', 0.45), (7.4, 'wolfHowl-1', 0.35),
         (9.1, 'cineWhoosh-1', 0.9), (9.6, 'fireBoom-1', 1.0), (9.62, 'slam-1', 0.9), (10.4, 'earthRumble-1', 0.5, 0.8), (11.5, 'windGust-2', 0.3, 0.8), (12.05, 'cineWhoosh-2', 0.4), (12.35, 'gateHit-1', 0.7, 1.15), (12.4, 'holyChime-1', 0.4), (13.1, 'windGust-2', 0.35, 0.7), (14.2, 'crackle-1', 0.5)]),
+    # (Nivra's music is thinned to its high strings and given a long cold echo: `COLD`)
+    'nivra-prologue': (16.5, [('spire.opus', 0.0, 0.0, 8.7, 0.8, 1.2, 0.7), ('solemn.opus', 0.0, 9.6, 6.9, 0.75, 1.0, 1.2)], [
+        (0.0, 'windGust-1', 0.7), (1.0, 'wolfHowl-1', 0.18), (1.3, 'steps-1', 0.6), (2.0, 'steps-2', 0.65), (2.7, 'steps-1', 0.6), (3.4, 'steps-2', 0.4), (3.6, 'windGust-2', 0.4), (4.7, 'steps-1', 0.2), (5.7, 'frostCrack-1', 0.18), (6.9, 'rustle-1', 0.3), (7.3, 'shadowHum-1', 0.5, 0.7),
+        (8.5, 'cineWhoosh-1', 0.45, 0.6), (8.8, 'earthRumble-1', 0.8, 0.55), (10.6, 'shadowHum-1', 0.6, 0.6), (11.4, 'windGust-2', 0.35, 0.5), (12.1, 'holyChime-1', 0.3, 0.6), (12.4, 'earthRumble-1', 0.5, 0.6), (13.4, 'frostShatter-1', 1.0), (13.4, 'cineHit-1', 0.5, 0.8), (13.6, 'frostCrack-2', 0.8), (13.95, 'frostCrack-1', 0.6), (14.5, 'frostCrack-2', 0.35, 0.8)]),
+    'nivra-trial': (15.5, [('spire.opus', 24.0, 0.0, 7.2, 0.75, 0.8, 0.8), ('villain.opus', 0.0, 7.6, 5.4, 0.5, 0.9, 0.5)], [
+        (0.0, 'windGust-1', 0.6), (0.4, 'steps-1', 0.35), (1.2, 'steps-2', 0.35), (2.0, 'steps-1', 0.3), (2.7, 'frostCrack-1', 0.4), (2.4, 'shadowHum-1', 0.45, 0.6), (3.2, 'windGust-2', 0.35, 0.6), (4.4, 'earthRumble-1', 1.0, 0.6), (4.7, 'frostShatter-1', 0.7, 0.8), (5.3, 'cineWhoosh-1', 0.6, 0.5), (6.3, 'windGust-1', 0.4, 0.6),
+        (7.4, 'bossImpact-1', 0.5, 0.6), (8.8, 'windGust-2', 0.5, 0.6), (10.1, 'shadowHum-1', 0.4, 0.8), (11.1, 'swingSword-1', 0.8), (11.15, 'holyChime-1', 0.25, 1.3), (12.7, 'cineWhoosh-2', 0.6, 0.5), (13.0, 'windGust-1', 0.5, 0.5), (13.75, 'frostShatter-1', 1.0, 0.8), (13.8, 'cineHit-1', 0.7, 0.8), (13.8, 'windGust-1', 0.9), (14.2, 'frostCrack-1', 0.7), (14.6, 'frostCrack-2', 0.5)]),
+    'nivra-binding': (16.5, [('spire.opus', 0.0, 0.0, 5.0, 0.7, 0.8, 0.4), ('solemn.opus', 0.0, 5.2, 3.0, 0.5, 0.8, 0.15), ('triumph.opus', 0.0, 11.6, 4.9, 0.8, 1.2, 1.3)], [
+        (0.0, 'windGust-2', 0.35, 0.8), (0.9, 'frostCrack-1', 0.2, 1.3), (1.7, 'holyChime-1', 0.2, 0.7), (2.5, 'coin-1', 0.25, 1.4), (3.8, 'rustle-1', 0.35), (4.8, 'coin-1', 0.4), (4.85, 'windGust-1', 0.7), (5.2, 'fireWhoosh-1', 0.45, 1.4), (5.8, 'frostCrack-2', 0.45), (6.3, 'frostCrack-1', 0.35, 0.8), (6.6, 'shadowHum-1', 0.6, 0.6),
+        (7.9, 'frostShatter-1', 1.0), (7.92, 'slam-1', 0.7, 0.8), (8.3, 'frostCrack-2', 0.8), (8.6, 'earthRumble-1', 1.0, 0.7), (9.1, 'gateBreak-1', 0.4), (9.4, 'cineWhoosh-1', 0.6, 0.6), (10.2, 'bossImpact-1', 0.55, 0.6), (11.3, 'windGust-2', 0.4, 0.6), (12.8, 'holyChime-1', 0.45, 0.8), (13.6, 'windGust-2', 0.25, 0.5), (14.6, 'frostCrack-1', 0.15, 1.2)]),
 }
+COLD = 'highpass=f=240,treble=g=2,aecho=0.8:0.75:390|870|1420:0.38|0.26|0.15,'
 
 
 def cue(f):
@@ -33,7 +44,7 @@ def mix(name, out, gain, video=None):
     cmd, fl, lb, n = ['ffmpeg', '-hide_banner', '-nostats', '-y'] + (['-i', video] if video else ['-f', 'lavfi', '-i', 'anullsrc']), [], [], 1
     for f, src, at, length, vol, fin, fout in music:
         cmd += ['-i', os.path.join(ROOT, 'src/audio', f)]
-        fl.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={src}:{src + length},asetpts=PTS-STARTPTS,volume={vol},afade=t=in:d={fin},afade=t=out:st={length - fout}:d={fout},adelay={round(at * 1000)}:all=1[a{n}]'); lb.append(f'[a{n}]'); n += 1
+        fl.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim={src}:{src + length},asetpts=PTS-STARTPTS,{COLD if name.startswith('nivra') else ''}volume={vol},afade=t=in:d={fin},afade=t=out:st={length - fout}:d={fout},adelay={round(at * 1000)}:all=1[a{n}]'); lb.append(f'[a{n}]'); n += 1
     for c in cues:
         at, f, vol, pitch = (*c, 1.0)[:4]
         cmd += ['-i', cue(f)]

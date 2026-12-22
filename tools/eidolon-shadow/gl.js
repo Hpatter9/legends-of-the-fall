@@ -61,7 +61,7 @@ float crack(vec2 g, vec4 k){ vec2 d = g - k.xy; float r = length(d); if(r > k.z 
   float ring = abs(r - k.z*0.32 - 26.0*vn(vec2(a*3.0, 1.0))); m = max(m, 0.5*smoothstep(2.4, 0.4, ring)*step(0.4, vn(vec2(a*4.0, 5.0)))*step(60.0, k.z)); return m*k.w; }
 void main(){
   vec2 g = world(); float px = 1.0/uCam.z; float under = smoothstep(-3.0, 3.0, g.y - uDeep.x); float dep = clamp((g.y - uDeep.x)/uDeep.y, 0.0, 1.0);
-  vec2 q = g + vec2(0.0, 26.0*(vn(vec2(g.x*0.0045, g.y*0.002)) - 0.5) + 9.0*vn(g*0.02)); q.x += 40.0*(vn(vec2(floor(q.y/uCell)*3.1, 2.0)) - 0.5);
+  vec2 q = g + vec2(0.0, 26.0*(vn(vec2(g.x*0.0045, g.y*0.002)) - 0.5) + 9.0*vn(g*0.02));
   vec2 k = vec2(mix(0.62, 0.34, under), 1.0); vec2 id; vec3 v = voro(q*k/uCell, 0.40, id); vec2 cw = v.xy*uCell/k; float bd = v.z*uCell; float r1 = h1(id+3.7), r2 = h1(id+11.3);
   vec3 tx = textureLod(uTexA, clamp((cw - uRect.xy)/uRect.zw, 0.01, 0.99), 1.5).rgb; float l = dot(tx, vec3(0.3, 0.59, 0.11));
   vec3 sky = r1 < 0.4 ? vec3(0.10, 0.27, 0.30) : r1 < 0.7 ? vec3(0.17, 0.40, 0.40) : r1 < 0.9 ? vec3(0.48, 0.68, 0.62) : vec3(0.16, 0.22, 0.36); sky *= 0.6 + 0.8*l;
@@ -77,7 +77,8 @@ void main(){
     if(r > 0.0){ float disc = smoothstep(r, r - 2.5, d); c += vec3(0.40, 0.70, 0.60)*(disc*0.22 + smoothstep(3.0, 0.0, abs(d - r + 2.0))*0.5)*uBubble*under*(1.0 - 0.6*dep)*clamp(dot(L, vec3(0.5)), 0.0, 1.4); } } }
   float cr = max(crack(g, uCrack), 0.0); c += vec3(0.80, 1.0, 0.92)*cr; c += vec3(0.10, 0.34, 0.28)*uCrack.w*exp(-length(g - uCrack.xy)/(uCrack.z*0.5 + 40.0));
   // (rime closing over everything from a point)
-  if(uFrostAll > 0.0){ float d = length(g - uFrostAt.xy); float n = fbm(g*0.014 + 3.0); float e = smoothstep(0.0, 130.0, uFrostAt.z - d + (n - 0.5)*260.0); float needles = pow(abs(sin(atan(g.y - uFrostAt.y, g.x - uFrostAt.x)*46.0 + 9.0*n)), 3.0); c = mix(c, vec3(0.50, 0.78, 0.70)*(0.35 + 0.5*n + 0.35*needles), e*uFrostAll); }
+  if(uFrostAll > 0.0){ float d = length(g - uFrostAt.xy); float n = fbm(g*0.014 + 3.0); float e = smoothstep(0.0, 130.0, uFrostAt.z - d + (n - 0.5)*260.0); vec2 fi; vec3 fv = voro(g/46.0 + 0.4*n, 0.46, fi); vec2 fq = (g/46.0 + 0.4*n - fv.xy)*46.0; float fa = abs(mod(atan(fq.y, fq.x) + 6.28*h1(fi), 1.0472) - 0.5236); float arm = smoothstep(2.2, 0.3, abs(length(fq)*sin(fa))); float barb = smoothstep(0.35, 0.1, abs(fract(length(fq)*(cos(fa) - 1.1*sin(fa))/8.0) - 0.5))*smoothstep(12.0, 3.0, length(fq)*sin(fa));
+    c = mix(c, c*0.35 + vec3(0.46, 0.76, 0.68)*(0.30 + 0.35*n + 0.45*max(arm, barb*0.7)), e*uFrostAll); }
   o = vec4(c, 1.0);
 }`,
 };
