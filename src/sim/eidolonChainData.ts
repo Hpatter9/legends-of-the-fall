@@ -9,6 +9,8 @@
 
 import { say, tell, wide, type CastMember, type Scene } from './sceneKit';
 import type { Goal, Need, Reward } from './questData';
+import { DUCHESS_CHAIN } from './duchessChain';
+import { SEVENTH } from './seventh';
 
 /** A piece of an Eidolon's pact: found by a chain's part, set on the altar at the binding. `art` names a painted gear icon the piece's
  *  sigil borrows until the pieces are painted (`src/art/gear/`). */
@@ -893,12 +895,16 @@ export const CHAINS: readonly ChainDef[] = [
  *  say so (Vaelkhar's name all five). */
 export const opensWith = (c: ChainDef): string => `${c.opensWords}${c.order > 1 && c.opens.kind !== 'bound' ? ' and the Eidolon before it bound' : ''}`;
 
-const BY_ID = new Map(CHAINS.map((c) => [c.id, c]));
-export const chainById = (id: string): ChainDef | undefined => BY_ID.get(id);
+const SEVEN: readonly ChainDef[] = [...CHAINS, DUCHESS_CHAIN];
+/** DUCHESS-EIDOLON: the chains the game has now: the six, and Duchess's while her switch is on. */
+export const chains = (): readonly ChainDef[] => (SEVENTH.on ? SEVEN : CHAINS);
+/** Whether a chain is still a secret of the six being bound: Duchess's, until then. */
+export const hiddenChain = (c: ChainDef, sixDone: boolean): boolean => c === DUCHESS_CHAIN && !sixDone;
+export const chainById = (id: string): ChainDef | undefined => chains().find((c) => c.id === id);
 /** The chain that binds an Eidolon. */
-export const chainOfEidolon = (eidolon: string): ChainDef | undefined => CHAINS.find((c) => c.eidolon === eidolon);
+export const chainOfEidolon = (eidolon: string): ChainDef | undefined => chains().find((c) => c.eidolon === eidolon);
 /** Every piece of every chain written, by id. */
-export const PIECES: ReadonlyMap<string, PieceDef> = new Map(CHAINS.flatMap((c) => c.parts.map((p) => [p.piece.id, p.piece] as const)));
+export const PIECES: ReadonlyMap<string, PieceDef> = new Map(SEVEN.flatMap((c) => c.parts.map((p) => [p.piece.id, p.piece] as const)));
 
 /* ------------------------------------------------------------------ the save */
 

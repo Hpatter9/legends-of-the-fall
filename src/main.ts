@@ -56,6 +56,7 @@ import { risenLine } from './sim/wounds';
 import { trialShardsLine } from './sim/mythicEcho';
 import { assaultGoneLine } from './sim/assaultGone';
 import { toolHook, toolsOn } from './toolHooks';
+import { SEVENTH } from './sim/seventh';
 import { settleStudy, studyWords } from './sim/books';
 import { fightUse, levelUpWords, settleSkillUse, useOf, useShare } from './sim/skillLevels';
 import { isBoss } from './sim/foes';
@@ -611,6 +612,8 @@ class Game {
     // (RELEASE-TRIM: the test page's flags, `?seed`, `?scenario`, `?duchess`, are the tools' alone: read only under automation, `toolHooks.ts`)
     const query = new URLSearchParams(toolsOn() ? location.search : '');
     const seed = Number(query.get('seed'));
+    // (DUCHESS-EIDOLON: `?seventh`: the tools' way to see the seventh Eidolon while her switch is off)
+    if (query.has('seventh')) SEVENTH.on = true;
     // (GUARDED-SAVES: a save that fails from here on is caught and told once; a save that cannot be read is kept aside, and the player
     // told, before the Keep begins afresh: `saveNotice.ts`)
     watchSaves();
@@ -3934,6 +3937,7 @@ class Game {
         return this.toClient(...at(u, v, t?.h ?? 0));
       },
       // (a hero standing answers the strike with a line of its own: the owner's "lines")
+      begun: (id) => id === 'duchess' && this.goat.stayAway(),
       cheer: (b, text) => {
         const hero = b.units.find((u) => u.side === 'hero' && u.alive && !UNITS[u.def].summon);
         const at = hero && this.anchorOfKind(hero.def);

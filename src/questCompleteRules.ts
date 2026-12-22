@@ -14,7 +14,7 @@
 
 import { ORES } from './sim/awakenMats';
 import { bookById } from './sim/bookData';
-import { CHAINS, type ChainDef } from './sim/eidolonChainData';
+import { chainById, type ChainDef } from './sim/eidolonChainData';
 import { stepsOf, trialOf } from './sim/eidolonChains';
 import { eidolonById } from './sim/eidolons';
 import { heroName } from './sim/heroNames';
@@ -376,5 +376,5 @@ export function chainPartView(chain: ChainDef, index: number, owned: readonly st
   };
 }
 
-/** A chain by its id, for the page (`CHAINS` is the sim's list). */
-export const eidolonChainOf = (id: string): ChainDef | undefined => CHAINS.find((c) => c.id === id);
+/** A chain by its id, for the page (`chains` is the sim's list). */
+export const eidolonChainOf = (id: string): ChainDef | undefined => chainById(id);

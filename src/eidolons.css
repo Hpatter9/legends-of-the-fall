@@ -74,7 +74,7 @@ body[data-phase='fight'] #panel > .ehFight { display: flex; }
 .ehCardWords small { font: 600 12px var(--body); color: #e6d6b0; }
 .ehCardWords em { font: 600 12px var(--body); color: #bfae88; font-style: normal; text-transform: none; }
 .ehCardWords span { font: 500 12px/1.3 var(--body); color: #d9cba8; }
-.el-fire { --c: #ff9a4a; } .el-ice { --c: #a6e6ff; } .el-light { --c: #ffe08a; } .el-lightning { --c: #9fd6ff; } .el-earth { --c: #f0b45a; } .el-dark { --c: #c79bff; }
+.el-fire { --c: #ff9a4a; } .el-ice { --c: #a6e6ff; } .el-light { --c: #ffe08a; } .el-lightning { --c: #9fd6ff; } .el-earth { --c: #f0b45a; } .el-dark { --c: #c79bff; } .el-spirit { --c: #cdeedd; }
 
 /* ---- the call's cinematic (EIDOLON-CALL-2, docs/notes/eidolon-call-2.md): the horn is blown, the Eidolon's painting crosses the screen in
    its own way and leaves it, then its attack comes from what it left behind, with nothing over the board. The figure, the trail and the runs

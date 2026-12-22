@@ -17,8 +17,8 @@ import { eidolonById, type Eidolon } from './sim/eidolons';
 import { chooseEidolon, chosenOf, HORN, HORN_FULL, hornFull, hornHeld, hornOf } from './sim/warHorn';
 import { hornStateLine } from './eidolonRules';
 import type { Meta } from './sim/meta';
-import { CHAINS, chainById, opensWith, type ChainDef, type PieceDef } from './sim/eidolonChainData';
-import { activeChain, chainDone, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound } from './sim/eidolonChains';
+import { chainById, chains, hiddenChain, opensWith, type ChainDef, type PieceDef } from './sim/eidolonChainData';
+import { activeChain, chainDone, chainState, currentPart, offeredChain, partBlocked, partLocked, piecesOf, readyToBind, stepsOf, trialDue, trialOf, type PieceFound, sixDone } from './sim/eidolonChains';
 import { castOf, questBattleById } from './sim/questBattles';
 import { battleWon } from './sim/questRun';
 import { heroName } from './sim/heroNames';
@@ -70,7 +70,7 @@ export function pieceSigil(piece: PieceDef | null, cls = ''): HTMLElement {
 
 /** Where a piece belongs: its chain and the part that finds it. */
 export function pieceInfo(id: string): PieceFound | undefined {
-  for (const c of CHAINS) {
+  for (const c of chains()) {
     const i = c.parts.findIndex((p) => p.piece.id === id);
     if (i >= 0) return { chain: c.id, part: i, piece: c.parts[i].piece };
   }
@@ -177,7 +177,9 @@ export function drawEidolonsTab(list: HTMLElement, m: Meta, hooks: ChainHooks): 
   list.append(el('p', 'ecnIntro', `Six old guardians once answered the keep's War Horn. Find the pieces of a pact and the Summoner binds its Eidolon. One chain at a time.`));
   const going = activeChain(m);
   const offer = offeredChain(m);
-  for (const c of CHAINS) {
+  for (const c of chains()) {
+    // (DUCHESS-EIDOLON: the seventh is told of nowhere in the log until the six are bound)
+    if (hiddenChain(c, sixDone(m)) && !chainDone(m, c)) continue;
     const e = eidolonOf(c);
     const done = chainDone(m, c);
     const st = chainState(m, c.id);
@@ -288,6 +290,22 @@ export { hallPlaque } from './sim/eidolonChains';
 
 let gallery: HTMLElement | null = null;
 
+/** DUCHESS-EIDOLON: the seventh place, wide under the six: bare, with hoof prints before it, until Duchess lies down in it. */
+function seventhPlace(c: ChainDef, m: Meta, onTap: () => void): HTMLElement {
+  const e = eidolonOf(c);
+  const done = chainDone(m, c);
+  const a = el('button', `ecnAlcove ecnSeventh el-${e.element}${done ? ' bound' : ''}${chosenOf(m) === e.id ? ' chosen' : ''}`);
+  a.setAttribute('aria-label', done ? fullName(e) : 'An empty place');
+  a.append(img(`eidolons/duchess-place-${done ? 'filled' : 'bare'}.webp`, 'ecnPlaceArt'));
+  const label = el('span', 'ecnLabel');
+  const st = chainState(m, c.id);
+  if (done) label.append(el('b', '', e.name), el('small', '', e.title));
+  else label.append(el('b', '', 'An empty place'), el('small', '', st ? `${piecesOf(m, c).length} of ${c.parts.length} things on the stone` : 'Hoof prints in the ash'));
+  a.append(label);
+  a.addEventListener('click', onTap);
+  return a;
+}
+
 export interface GalleryHooks {
   save(): void;
   /** Watch an Eidolon's binding again. */
@@ -310,7 +328,8 @@ function hornLine(m: Meta): HTMLElement {
  *  opens its card (a bound one may be chosen to answer the horn, and its binding watched again). */
 export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
   closePactGallery();
-  const listed = CHAINS;
+  // (DUCHESS-EIDOLON: the seventh is not counted until she has come: the count would give her away)
+  const listed = chains().filter((c) => c.eidolon !== 'duchess' || chainDone(m, c));
   const bound = listed.filter((c) => chainDone(m, c)).length;
   // (LOOSE-ENDS: the standard ornate card, `#pactGallery`, as the Sanctum's other cards are; Close at its foot)
   // (HORN-QUIET: the Eidolon Shrine's page, and the War Horn's home now it is on no menu: how full it is, how it fills, who answers it)
@@ -320,7 +339,12 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
   box.append(el('p', 'ecnIntro', 'The one chosen fights beside you: it answers the War Horn when the horn is full in a fight.'));
   if (hornHeld(m)) box.append(hornLine(m));
   const grid = el('div', 'ecnAlcoves');
-  for (const c of CHAINS) {
+  for (const c of chains()) {
+    if (c.eidolon === 'duchess') {
+      // (her place shows once the first Eidolon is bound)
+      if (hornHeld(m)) grid.append(seventhPlace(c, m, () => detail(c)));
+      continue;
+    }
     const e = eidolonOf(c);
     const done = chainDone(m, c);
     const a = el('button', `ecnAlcove el-${e.element}${done ? ' bound' : ''}${chosenOf(m) === e.id ? ' chosen' : ''}`);
@@ -346,7 +370,10 @@ export function openPactGallery(m: Meta, hooks: GalleryHooks): void {
     panel.hidden = false;
     panel.className = `ecnDetail el-${e.element}`;
     panel.replaceChildren();
-    if (!done) {
+    if (!done && c.eidolon === 'duchess') {
+      const st = chainState(m, c.id);
+      panel.append(el('b', '', 'An empty place'), el('p', '', st ? `Things she has carried lie on the stone: ${piecesOf(m, c).length} of ${c.parts.length}.` : 'A seventh arch, with no name cut over it. Hoof prints cross the ash and stop before it. They are fresh every morning.'));
+    } else if (!done) {
       const st = chainState(m, c.id);
       panel.append(el('b', '', 'Something sleeps here'), el('p', '', st ? `Its pact is being gathered: ${piecesOf(m, c).length} of ${c.parts.length} pieces found.` : `Its chain opens with ${opensWith(c)}.`));
     } else {
