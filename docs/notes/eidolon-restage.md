@@ -1,4 +1,4 @@
-# EIDOLON-RESTAGE: the blow a call's film comes back to (Askel, on trial)
+# EIDOLON-RESTAGE: the blow a call's film comes back to (Askel and Nivra, on trial)
 
 The owner: "what can we do for the eidolon summon and attack animations? i feel like it needs improved." Three stagings were filmed. The owner
 chose the third, the attack as a shadow-play film (`askel-shadow-call.md`), and this branch's blow on the board as what the film comes back
@@ -6,47 +6,57 @@ to. The other two, a restaged call and a stained-glass entrance, are in this bra
 
 **Nothing changes for players**: one switch, `CALL_STYLE` in `src/eidolonShadowRules.ts`, `'now'` until the owner says otherwise; `'film'` is this.
 
-Clips: `docs/samples/eidolon-restage/film.mp4` (6.6 s of call) and `film-short.mp4` (3 s), beside `today.mp4` (11.2 s).
+Clips in `docs/samples/eidolon-restage/`, each with a sheet: `askel-wolves.mp4` (his film and its blow, on the Beasts' wolves), `film.mp4` (the same on
+the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `today.mp4` for the call as it is.
 
-## The blow (`BLOWS` in `src/eidolonBlowRules.ts`; ms from the strike, which lands on the cut)
+## Two landings (`BLOWS` in `src/eidolonBlowRules.ts`; ms from the strike, which lands on the cut)
 
-| ms | what is seen |
+| ms | Askel, fire |
 | --- | --- |
-| 0 to 300 | **The film's own last picture**, still going left to right, tears open from the left, its torn edge burning. Behind it the board is dark, the camera already on the foes struck, all of them held |
-| 300 to 410 | a held beat: the foes in the air, black against the river of fire still pouring over them from edge to edge |
-| 410 to 860 | they are thrown along it; its root leaves the left edge and its end goes off the right |
-| 500 on | each foe's number slams down as the fire leaves it, large, none on another |
-| 860 to 1230 | dark, the ground burning, the scorch glowing, embers |
-| 1230 to 1700 | the camera goes back to the fight's frame, the light and the HUD come back; the fight runs again |
-| after | the ground burns out over two seconds; the scorch cools longer |
+| 0 to 320 | **The film's own last picture**, still going left to right, tears open from the left, its torn edge burning. Behind it the board is dark, the camera already close on the foes struck |
+| 330 to 500 | a held beat: the foes in the air, black with the fire's light along them, over the river still pouring from edge to edge |
+| 500 to 1160 | they are thrown along it, never out of the picture; its root leaves the left edge and its end goes off the right |
+| 700 on | each foe's number slams down as the fire leaves it, large, none on another |
+| 1160 to 1720 | dark, the ground burning, the scorch glowing, embers |
+| 1720 to 2200 | the camera goes back to the fight's frame, the light and the HUD come back; the fight runs again |
 
-- **The join has no seam**: the video's last picture is copied once into the board's renderer and torn there, and the element is taken away in
-  the same frame. Any film whose end goes left to right joins; only the file changes.
-- **Dark from the horn on**: the HUD goes with the horn, and the board is never seen bright between the horn and the film.
-- **Askel is not in the picture.** With him at the left edge, tried in the restaged call, he took a third of the screen and the foes were specks
-  beside him. The film has just shown him; the blow is the foes'.
-- **Skip**: through the film (the first call too), to the strike: the blow then begins without the torn picture. Again, to the end.
-- **A wave the strike ends**: the result waits for the blow (1.7 s; it waited 1 s, or 2 for a run's last wave) and nothing is left over it.
+| ms | Nivra, ice |
+| --- | --- |
+| 0 to 520 | **The film's own last picture**, a sheet of ice, comes apart along its own cracks (`src/render/iceSlabs.ts`, measured from the film) and falls away in slabs |
+| to 900 | behind it the board is blue, and the foes stand white in blocks of ice. Nothing moves: the held breath |
+| 700 to 1080 | the cracks run over the ground from one to the next, and up the blocks |
+| 1080 | her second hit, as the sim deals it: every block bursts at once |
+| 1200 on | the numbers, after |
+| 1780 to 2240 | back to the fight, frost on the tiles, melting |
+
+- **The camera** comes a good third closer than it did (`CLOSEST` 2.3, `LEAST` 1.32). Where the foes stand too wide for `LEAST` it holds the thickest knot
+  of them; the others are struck at the edges, and every number is still shown.
+- **The film's length is the film's**: `ms` in `SHADOW_FILMS`, held to the file's own header by a test. Nothing else knows it.
+- **Dark from the horn on**; the Eidolon is not in the blow's picture (the film has just shown it).
+- **Skip**: to the strike, the fire or ice already over the foes on the next frame. Again, to the end.
+- **A wave the strike ends**: the result waits for the whole blow, 2.2 s, and nothing is left over it.
 - **Reduced motion** keeps today's still version. **No shake, no white ring, no flash.** With damage numbers off in Settings, none are shown.
 - **All six of today's calls**: a creature whose strike ended the fight stood over the result (Gorm). It and its effects now fade first
   (`EpicRun.leave`).
 
 ## How it is drawn
 
-`render/blowView.ts`: one layer over the board in its own renderer, four shaders (the dark and its lights, worked out on a grid; the tear; the
-river; one batch of flames, embers and light), the struck drawn again over the fire (`UnitView.mirrorBody`), the numbers set from ten figures
-made ahead. The shaders are first drawn, unseen, while the heroes are placed. The camera is the whole stage's; the fight's own stands still
-(`EidolonCall.staged`). `src/sim` is untouched.
+One layer over the board in its own renderer: `render/blowView.ts` is the scene every landing shares (the camera, the dark and its lights, the struck
+drawn again by `UnitView.mirrorBody`, the numbers, the way back), `blowKit.ts` its pieces and shaders, and `blowFire.ts` / `blowIce.ts` one element each. The
+shaders are first drawn, unseen, while the heroes are placed. The fight's own camera stands still (`EidolonCall.staged`). `src/sim` is untouched.
 
-**For the other five**: a `BlowSpec` each (its beats, the river's height, the throw). What is Askel's alone is the element: the shaders draw fire.
+**A new Eidolon's landing** is a `BlowSpec` (its beats, its hits, the camera, the throw, the ground, the sounds), its film in `SHADOW_FILMS`, and one element file with
+its picture's opening and its own shader, named in `ELEMENTS`. A film must end on a picture that fills the screen with the element.
 
 ## Tools
 
 - `node tools/eidolon-restage/film.mjs [--style now|film] --out x.mp4`: a call in a real fight, picture and the game's own sound on one clock;
-  `--shots <dir>` photographs, `--skip 900`, `--short`, `--reduced`, `--size`, `--army`, `--stage`.
-- `node tools/askel-shadow-call/clip.mjs --check --dsf 1`: the strike on the cut, a skip, a wave ending on it, reduced motion, the default.
+  `--pick askel|nivra`, `--shots <dir>` photographs, `--skip 900`, `--short`, `--reduced`, `--size`, `--army`, `--stage`.
+- `node tools/askel-shadow-call/clip.mjs --check [full|skip|end|reduced|now] --dsf 1`: the strike on the cut, a skip, a wave ending on it, reduced motion, the default.
 - `STYLE=film node tools/eidolon-smooth/measure.mjs --picks askel`: the frames of the show alone. It now skips a warlord's film first: the call
   had been measured under one.
+
+- `python3 tools/eidolon-restage/slabs.py src/callFilms/nivra.mp4`: the slabs cut again from a film's last picture, should it change.
 
 ## Smoothness (`measure.mjs`, four times throttled, software renderer, 393 x 852, the two in turn in one sitting)
 
