@@ -63,17 +63,17 @@ test('no two heroes share a line of their letters, their awakening or their repl
 });
 
 test('the armies\' scenes agree with the words painted into their films', () => {
-  // (`src/films/<army>-warlord.mp4` and `army-broken-<army>.mp4`: read off the pictures by eye)
+  // (`src/films/<army>-warlord.mp4`, read off the pictures by eye; the falls' films are being made again and take their words from here)
   const FILM: Record<string, [march: RegExp, falls: string]> = {
     orcs: [/^Smoke on the horizon\. Drums\./, 'Orc Warband: Routed'],
     undead: [/^The graves along the old road have been opened from the inside\./, 'Undead Legion: Laid to Rest'],
     beasts: [/the grass lies flat in a line that points at the keep\./, 'Beast Packs: Dispersed'],
-    wildwood: [/The roots are listening\./, 'The Wildwood: Trimmed'],
-    labyrinth: [/labyrinth/i, 'The Labyrinth: Solved'],
+    wildwood: [/The roots are listening\./, 'The Wildwood: Felled'],
+    labyrinth: [/labyrinth/i, 'The Labyrinth: Broken'],
     ogres: [/The ground knew it first\./, 'Ogre Clans: Sent Home'],
     infernal: [/red/, 'Infernal Host: Cast Down'],
     yokai: [/lanterns/, 'Night Parade: Concluded'],
-    golems: [/forge/, 'Golem Forge: Cooling'],
+    golems: [/forge/, 'Golem Forge: Cold'],
   };
   for (const [army, [march, falls]] of Object.entries(FILM)) {
     assert.match(SCENES[`intro:${army}`].shots[0].lines![0].text, march, army);

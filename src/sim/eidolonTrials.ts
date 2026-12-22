@@ -110,10 +110,10 @@ const NIVRA_TRIAL: TrialDef = {
   },
   lines: {
     place: 'The Glass Mere again. The ice is broken open in the middle, and the water under it is moving.',
-    challenge: ['So. The little fires who knocked on my door.', 'You have the pieces. Do you have the nerve?'],
-    answer: 'We came all this way. We are not going home cold.',
+    challenge: ['So. You are the little fires who called to me through the ice.', 'You have the pieces. Do you have the nerve?'],
+    answer: 'We said that we would come back for you. We are here.',
     after: 'Good. The pack ran from me. You stood. Take me to your Summoner, little keep: I will answer your horn.',
-    afterHero: 'She is laughing. I think. It sounds like a lake cracking.',
+    afterHero: 'She is laughing. It sounds like the ice going out of a river in spring.',
   },
 };
 
@@ -177,7 +177,7 @@ const AURELAN_TRIAL: TrialDef = {
     challenge: ['So. The little keep that lit a lamp against the dark.', 'You have the pieces. Do you have the light?'],
     answer: 'We have been standing in the dark a long time. Show us the dawn.',
     after: 'Good. Night is long, and you outlasted it. Take me to your Summoner, little keep: I will answer your horn.',
-    afterHero: 'The sun comes up behind him. He looks pleased, and slightly smug about it.',
+    afterHero: 'The sun comes up behind him, and for the first time that winter it is on time.',
   },
 };
 
@@ -239,11 +239,11 @@ const VOLTARA_TRIAL: TrialDef = {
     begin: 'You have the coil, the clock and the glass. Now stand under the open sky and show me you can bear a house worth sheltering in.',
   },
   lines: {
-    place: 'The Lightning Heights above the keep, where the crystals hum and the sky is the colour of a bruise. Something bright hangs in the middle of it, turning slowly.',
-    challenge: ['So. A roof, and a door, and a very small keep underneath.', 'You have the coil, the clock and the glass. Do you have the nerve to be struck?'],
-    answer: 'Strike, then. We have a rod, and a very good ceiling.',
+    place: 'The Lightning Heights above the keep, where the crystals hum and the sky is black at noon. Something bright hangs in the middle of the storm, turning slowly.',
+    challenge: ['So. A roof, and a door, and people sheltering behind it.', 'You have the coil, the clock and the glass. Do you have the nerve to be struck?'],
+    answer: 'Strike, then. No one here will shut the door on you.',
     after: 'A door that held. Three hundred years I have been looking, and it was a keep. Take me to your Summoner, little roof: I will answer your horn.',
-    afterHero: 'She comes down out of the storm and the clouds break, all at once, into a very ordinary and welcome rain.',
+    afterHero: 'She comes down out of the storm, and the clouds break, and it rains on the dry fields for the first time in a year.',
   },
 };
 
@@ -302,10 +302,10 @@ const GORM_TRIAL: TrialDef = {
   },
   lines: {
     place: 'The Old Quarry, a mile below the keep: grey walls cut in great steps, moss on every ledge. A part of the hillside stands up and turns round.',
-    challenge: ['So. Somebody has been knocking on my foundations.', 'You have the flake, the mark and the stone. Do you have the weight?'],
-    answer: 'We have lived on you for three hundred years. We would like to know whether we may go on.',
-    after: 'Hm. It held. I built it well, and I never said. Take me to your Summoner, little keep: I will answer your horn.',
-    afterHero: 'He sits down on the quarry floor, very carefully, and the whole valley feels it. He looks, if a hill can look, rather pleased.',
+    challenge: ['So. Someone has been down to my foundations, and read what I wrote there.', 'You have the flake, the mark and the stone. Do you have the weight?'],
+    answer: 'We have been safe on your stones for three hundred years. We came to say so.',
+    after: 'It held. I built it well, and no one ever told me. Take me to your Summoner, little keep: I will answer your horn.',
+    afterHero: 'He lays one hand flat on the ground, very carefully, and far off, in the keep, every wall is warm to the touch.',
   },
 };
 
@@ -368,11 +368,11 @@ const VAELKHAR_TRIAL: TrialDef = {
     begin: 'You have the scale, the letter, the tine, the seal and the ledger. Now come up to the Black Summit, little keep, and show me what keeps my door.',
   },
   lines: {
-    place: 'The Black Summit, a day\'s ride east of the keep, where the sun has been put out like a candle. A halo of violet fire hangs in the dark, and under it, something very large unfolds its wings.',
-    challenge: ['So. The little keep that dusted my things.', 'You have my things, and five of my old friends answer your horn. Do you have the crown?'],
-    answer: 'We bound five of your old friends to find you. Kneel? We would rather stand, and watch.',
-    after: 'Hm. A king is tested by those who keep his door, and the door held. Take me to your Summoner, little keep: I will answer your horn.',
-    afterHero: 'He folds his wings, one at a time, like putting away a very large umbrella, and the sun comes back on behind him with a faint, embarrassed click.',
+    place: 'The Black Summit, a day\'s ride east of the keep, where there is no sun. A halo of violet fire hangs in the dark, and under it something vast unfolds its wings.',
+    challenge: ['So. This is the keep that kept its word to me.', 'You have my things, and five of my old friends answer your horn. Do you have the crown?'],
+    answer: 'Five of your friends walked here beside us. We will not kneel. We will stand.',
+    after: 'A king is known by those who keep his door, and the door held. Take me to your Summoner, little keep: I will answer your horn.',
+    afterHero: 'He folds his wings, one and then the other, and behind him the sun comes back. There is frost on the ground, and it begins to shine.',
   },
 };
 

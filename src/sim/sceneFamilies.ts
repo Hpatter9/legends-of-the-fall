@@ -62,7 +62,7 @@ const CLEARS: ArmyClear[] = [
   },
   {
     army: 'wildwood', name: 'The Wildwood', area: 'forest', boss: 'forestBoss3', escort: 'groveSatyr1',
-    title: 'The Wildwood: Trimmed',
+    title: 'The Wildwood: Felled',
     blurb: 'The Grove Spearlord falls, and the wood draws back from the road.',
     setup: 'The Grove Spearlord falls, and all through the wood the leaves come down at once.',
     last: 'CUT ME DOWN, THEN. THE GROVE WILL REMEMBER.',
@@ -72,7 +72,7 @@ const CLEARS: ArmyClear[] = [
   },
   {
     army: 'labyrinth', name: 'The Labyrinth', area: 'temple', boss: 'minotaurChampion', escort: 'mazeMino1',
-    title: 'The Labyrinth: Solved',
+    title: 'The Labyrinth: Broken',
     blurb: 'The Minotaur Champion falls at the heart of his maze, and the walls stop moving.',
     setup: 'The Minotaur Champion falls at the heart of his maze, and the walls stop moving.',
     last: 'NO ONE LEAVES THE MAZE. I NEVER... FOUND THE WAY MYSELF...',
@@ -112,10 +112,10 @@ const CLEARS: ArmyClear[] = [
   },
   {
     army: 'golems', name: 'Golem Forge', area: 'forge', boss: 'forgeTitan', escort: 'stoneGolem',
-    title: 'Golem Forge: Cooling',
-    blurb: 'The Forge Titan falls, and the old furnace goes cold.',
+    title: 'Golem Forge: Cold',
+    blurb: 'The Forge Titan falls, and the old furnace goes out.',
     setup: 'The Forge Titan falls. The light in his chest fades from white to red.',
-    last: 'FORGE... COOLING. WHO WILL... KEEP THE FIRE?',
+    last: 'THE FORGE... GOES COLD. WHO WILL... KEEP THE FIRE?',
     remark: 'The order is ended. Stone may rest.',
     gloat: ['Stand back from him. He is still hot enough to kill.', 'Let the fire go out. It has burned alone for long enough.'],
     tail: 'The golems stopped where they stood. Before the year was out there was moss on their shoulders.',

@@ -157,9 +157,9 @@ function earnedScene(kind: string, e: { look: Area; title: string; blurb: string
 const EARNED_SCENES: Scene[] = Object.entries(EARNED).map(([k, e]) => earnedScene(k, e));
 
 /** The score each scene plays under (the audio worker's tracks, `musicScore.ts`): a shared mood. A cut-in has none: the fight's music goes on. */
-const MUSIC: Record<string, string> = { opening: 'opening', firstLoss: 'comic', dailyBoss: 'spire', mythicOpens: 'triumph', duchessJoins: 'comic' };
+const MUSIC: Record<string, string> = { opening: 'opening', firstLoss: 'solemn', dailyBoss: 'spire', mythicOpens: 'triumph', duchessJoins: 'triumph' };
 const STING: Record<string, Scene['sting']> = {};
-const FAMILY_MUSIC: Record<string, string> = { oath: 'triumph', clear: 'triumph', awaken: 'solemn', earned: 'triumph', castle: 'comic' };
+const FAMILY_MUSIC: Record<string, string> = { oath: 'triumph', clear: 'triumph', awaken: 'solemn', earned: 'triumph', castle: 'triumph' };
 
 const ALL: Scene[] = [...Object.values(PILOTS), ...EVENT_SCENES, ...FAMILY_SCENES, ...FIRST_BOSS_SCENES, ...EARNED_SCENES, ...BOND_SCENES, ...VENGEANCE_SCENES, ...WAR_END_SCENES].map((c) => {
   const music = c.music ?? MUSIC[c.id] ?? (c.family ? FAMILY_MUSIC[c.family] : undefined);
