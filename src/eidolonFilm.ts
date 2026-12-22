@@ -10,7 +10,7 @@
 // put away, the film waits, and goes on from there when the game is back; the intro's last picture fades off the page under it (`clear`).
 
 import { filmLevel, holdSound } from './render/sound';
-import { FILM_CLEAR_MS, FILM_CUT_WAIT_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
+import { FILM_CLEAR_MS, FILM_CUT_WAIT_MS, FILM_HUSH_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
 
 const CSS = `
 #filmHost, .filmClear { position: fixed; inset: 0; z-index: 130; background: #000; display: grid; place-items: center; touch-action: none; }
@@ -23,6 +23,7 @@ const CSS = `
 #filmHost.efStill, .filmClear.efStill { background-size: cover; background-position: center top; }
 .efStill video { opacity: 0; transition: opacity 0.25s linear; }
 .efStill.efOn video { opacity: 1; }
+.filmClear.efGone { visibility: hidden; }
 .filmClear { pointer-events: none; opacity: 0; transition: opacity ${FILM_CLEAR_MS}ms ease-out; }
 #filmHost .efSkip:active { transform: translateY(1px); }
 @supports (content-visibility: hidden) {
@@ -220,22 +221,39 @@ async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
     clearTimeout(timer);
     window.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', onSight);
-    video.pause();
+    // (skipped as it sounds: the sound fades, the video kept on the page for it, as one taken off falls silent at once)
+    const hush = !video.paused && !video.muted && !document.hidden ? FILM_HUSH_MS : 0;
+    if (hush) {
+      const from = video.volume, t0 = performance.now();
+      const step = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / hush);
+        video.volume = from * (1 - k);
+        if (k >= 1 || document.hidden) {
+          clearInterval(step);
+          video.pause();
+        }
+      }, 16);
+    } else video.pause();
     const empty = (): void => {
       video.removeAttribute('src');
       video.load();
       if (blobUrl) URL.revokeObjectURL(blobUrl);
       host.remove();
     };
-    if (clear) {
-      // (what comes next is raised before the page is drawn again; the picture stands over it for two frames, then fades)
+    if (clear || hush) {
       skip.remove();
       sound.remove();
       host.removeAttribute('id');
       host.classList.add('filmClear');
+    }
+    if (clear) {
+      // (what comes next is raised before the page is drawn again; the picture stands over it for two frames, then fades)
       host.style.opacity = '1';
       requestAnimationFrame(() => requestAnimationFrame(() => (host.style.opacity = '')));
       setTimeout(empty, FILM_CLEAR_MS + 80);
+    } else if (hush) {
+      host.classList.add('efGone');
+      setTimeout(empty, hush + 40);
     } else empty();
     document.body.classList.remove('filmUp');
     holdSound(false);

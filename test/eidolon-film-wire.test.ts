@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { FILM_NAMES, FILM_PARTS, filmBattle, filmDeadline, filmOf, filmOfBattle, filmPlan, FILM_STALL_MS, FILM_START_MS } from '../src/eidolonFilmRules';
+import { FILM_NAMES, FILM_PARTS, filmBattle, filmDeadline, filmOf, filmOfBattle, filmPlan, FILM_HUSH_MS, FILM_STALL_MS, FILM_START_MS } from '../src/eidolonFilmRules';
 import { CHAINS, chainById } from '../src/sim/eidolonChainData';
 import { trialOfChainId } from '../src/sim/eidolonTrials';
 import { QUEST_BATTLES } from '../src/sim/questBattles';
@@ -117,6 +117,10 @@ test('the player lets the video go when it ends, and Back skips it', () => {
   assert.match(p, /const level = filmLevel\(\);\n\s*video\.volume = level;\n\s*video\.muted = level === 0;/);
   assert.match(readFileSync('src/render/sound.ts', 'utf8'), /export const filmLevel = \(\): number => \(muted \? 0 : musicLevel\(\)\);/);
   assert.match(p, /if \(document\.hidden\) \{\n\s*clearTimeout\(timer\);\n\s*video\.pause\(\);/);
+  // (a skipped film's sound fades, not cut; its picture and its taps go at once)
+  assert.ok(FILM_HUSH_MS > 0 && FILM_HUSH_MS <= 250);
+  assert.match(fin, /video\.volume = from \* \(1 - k\);/);
+  assert.match(fin, /else if \(hush\) \{\n\s*host\.classList\.add\('efGone'\);\n\s*setTimeout\(empty, hush \+ 40\);/);
   assert.ok(fin.includes("document.removeEventListener('visibilitychange', onSight)"));
   assert.ok(BACK_LAYERS.some((l) => l.sel === '#filmHost' && l.act?.includes('.efSkip')));
 });

@@ -65,8 +65,9 @@ def mix(video, out, start=0.0, end=None):
         ms = max(0, round(at * 1000))
         filters.append(f'[{n}:a]aformat=channel_layouts=stereo,volume={vol},adelay={ms}|{ms}[a{n}]')
         labels.append(f'[a{n}]'); n += 1
-    # (levelled as the game's other films are: about -19 LUFS, a limiter under the peaks)
-    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={end},atrim={start}:{end},asetpts=PTS-STARTPTS,volume=0.8,"
+    # (levelled at -23 LUFS, near the camp's music that follows it (about -25), a limiter under the peaks; in the file and not by the
+    #  player's volume, which Safari on an iPhone ignores)
+    filters.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={end},atrim={start}:{end},asetpts=PTS-STARTPTS,volume=0.547,"
                    f"afade=t=in:d={0.05 if start == 0 else 0.4},afade=t=out:st={total - (1.6 if end >= T['end'] else 0.5)}:d={1.6 if end >= T['end'] else 0.5},alimiter=limit=0.89[a]")
     cmd += ['-filter_complex', ';'.join(filters), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
             '-movflags', '+faststart', '-shortest', out]

@@ -28,7 +28,8 @@ in the save, so a save that saw that one is not shown this one, and a save that 
   the player goes on. An intro given up on counts as seen, as before (it is marked as it starts), and is not played next time.
 - **The hand-over** (the intro alone): the king's pick is raised whole under the film's last picture (`#kingPick` no longer fades in, which
   let the loading screen show through), and the picture fades off it in a third of a second, taps going to the pick at once.
-- As before: Skip, Back and Escape end it at once; a film that is missing or broken goes on at once; the game's
+- **Skip**, Back and Escape end it at once, the sound fading over 0.2 s (not on an iPhone, where it stops, the page's volume being ignored).
+- As before: a film that is missing or broken goes on at once; the game's
   own sound is stopped under it; the service worker keeps it for offline play.
 
 **On the phone:** a phone crops up to 72 px a side of the 720 (at 412 x 915). Every caption, eye, face and the title is inside x 85 to 635
@@ -87,8 +88,8 @@ keep the dark gradients from banding after encoding.
 The game's own music and cues as one arc (`tools/intro-shadow/sound.py`): `solemn` under the realm; `villain` from the first fire to the
 cloak; one held breath at the letter (`camp`, the theme as a music box, very low, with a candle, a quill and the seal's press); then
 `victory`, the theme's hook, from the first land, laid so three of its beats fall on each land's pane and its last chord on the title.
-Cues: a blow and a rumble for each warlord, wings and a great horn for the ravens, a wing between the lands. Measured: about -19.7 LUFS
-integrated, peaks at -2.8 dBFS, as the game's other films.
+Cues: a blow and a rumble for each warlord, wings and a great horn for the ravens, a wing between the lands. Measured: -23 LUFS
+integrated, near the camp's music after it (about -25; the game's other films are at -18 to -21).
 
 I cannot hear sound: the mix was placed by the tracks' written tempos and measured levels, not by ear. It needs a listen.
 

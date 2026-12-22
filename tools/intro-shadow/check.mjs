@@ -9,19 +9,20 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { serve } from '../audit/lib.mjs';
+import { listedFiles } from '../fix-first-hour/list.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const OUT = 'docs/samples/intro-shadow', TMP = 'tools/intro-shadow/work/check';
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
 const PART = process.argv[2];
-const srv = serve('out/web');
+const srv = serve(process.env.ROOT ?? 'out/web');
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fails = 0;
 const ok = (good, what) => { console.log(`  ${good ? 'ok  ' : 'FAIL'} ${what}`); if (!good) fails++; };
 
-async function open({ w = 393, h = 852, meta = null, settings = {}, mute = false, reduced = false, route = null, init = null, notch = 0 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: reduced ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
+async function open({ w = 393, h = 852, meta = null, settings = {}, mute = false, reduced = false, route = null, init = null, notch = 0, worker = false, url = `http://localhost:${srv.address().port}/` } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: reduced ? 'reduce' : 'no-preference', serviceWorkers: worker ? 'allow' : 'block' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(90000);
   page.on('pageerror', (e) => ok(false, `page error: ${e.message}`));
@@ -43,7 +44,7 @@ async function open({ w = 393, h = 852, meta = null, settings = {}, mute = false
   if (init) await page.addInitScript(init);
   const cdp = await ctx.newCDPSession(page);
   if (notch) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: notch, topMax: notch, bottom: 34, bottomMax: 34, left: 0, right: 0 } });
-  await page.goto(`http://localhost:${srv.address().port}/`);
+  await page.goto(url);
   return { ctx, page, cdp };
 }
 const begin = async (page) => { await page.waitForSelector('#titleBeat .omPrimary'); await page.tap('#titleBeat .omPrimary'); };
@@ -93,7 +94,17 @@ async function size(w, h) {
 }
 
 // 2. The rules, each on a page of its own
-const skipTo = async (page) => { const t0 = Date.now(); await page.tap('#filmHost .efSkip'); const up = await kings(page); return up ? Date.now() - t0 : Infinity; };
+/** Skip's fade: the video's volume as it goes, sampled each 40 ms from the tap. */
+const fade = (page) => page.evaluate(() => new Promise((done) => {
+  const v = document.querySelector('#filmHost video'), out = [];
+  document.querySelector('#filmHost .efSkip').click();
+  const t = setInterval(() => { out.push(v.paused ? 0 : +v.volume.toFixed(2)); if (out.length > 12) { clearInterval(t); done(out); } }, 40);
+}));
+const skipTo = async (page) => {
+  await page.evaluate(() => document.querySelector('#filmHost .efSkip').addEventListener('click', () => (window.__at.skip = performance.now()), true));
+  await page.tap('#filmHost .efSkip');
+  return (await kings(page)) ? page.evaluate(() => Math.round(window.__at.kingPick - window.__at.skip)) : Infinity;
+};
 const RULES = {
   async skip() {
     const { ctx, page } = await open({ init: () => {
@@ -111,7 +122,7 @@ const RULES = {
     const running = await page.evaluate(() => window.__ctxs.filter((c) => c.state === 'running').length);
     ok(running === 0 && !(await video(page)).paused, `a tap on the film: it plays on, and none of the game's own sound under it (${running} running)`);
     const ms = await skipTo(page);
-    ok(ms < 1500, `Skip goes to the king's pick (${ms} ms)`);
+    ok(ms < 200, `Skip goes to the king's pick (${ms} ms)`);
     await page.tap('#kingPick .kpKing');
     ok(await page.evaluate(() => !!document.querySelector('#kingPick .kpKing.on')), 'the pick answers a tap at once');
     ok((await page.evaluate(() => JSON.parse(localStorage.getItem('legends.meta')).films)).includes('intro'), 'marked once in the save');
@@ -131,6 +142,9 @@ const RULES = {
     await begin(b.page); await plays(b.page);
     const v = await video(b.page);
     ok(!v.muted && Math.abs(v.volume - 0.316) < 0.01, `Music at half: ${v.volume.toFixed(3)} (-10 dB)`);
+    const f = await fade(b.page);
+    ok(f[0] > 0 && f.at(-1) === 0 && f.every((x, i) => !i || x <= f[i - 1]), `Skip fades the sound (${f.slice(0, 7).join(' ')})`);
+    ok(await b.page.evaluate(() => !document.querySelector('video')), 'and lets the video go');
     await b.ctx.close();
   },
   async refused() {
@@ -193,7 +207,7 @@ const RULES = {
     await begin(page);
     await page.waitForSelector('#filmHost .efSkip');
     const ms = await skipTo(page);
-    ok(ms < 1500, `Skip answers before the film is in (${ms} ms)`);
+    ok(ms < 200, `Skip answers before the film is in (${ms} ms)`);
     await ctx.close();
   },
   async slow() {
@@ -227,6 +241,28 @@ const RULES = {
     ok(await kings(page, 9000), 'a film that stalls goes on to the pick');
     const ms = await page.evaluate((t0) => Math.round(window.__at.kingPick - t0), t0);
     ok(ms < 4400, `within ${ms} ms of standing still`);
+    await ctx.close();
+  },
+  async offline() {
+    // (the whole game kept by the worker, as an installed app does; then the server gone, and a brand-new save's first start)
+    const own = serve(process.env.ROOT ?? 'out/web');
+    const { ctx, page } = await open({ worker: true, url: `http://localhost:${own.address().port}/` });
+    await page.waitForSelector('#titleBeat .omPrimary');
+    const have = await page.evaluate(async (n) => {
+      (await navigator.serviceWorker.ready).active.postMessage({ kind: 'installed' });
+      for (let i = 0; i < 240; i++) {
+        let kept = 0;
+        for (const k of await caches.keys()) if (k !== 'legends-installed') kept += (await (await caches.open(k)).keys()).length;
+        if (kept >= n) return !!(await caches.match('films/intro.mp4'));
+        await new Promise((ok) => setTimeout(ok, 500));
+      }
+      return false;
+    }, listedFiles(process.env.ROOT ?? 'out/web').length);
+    ok(have, 'the worker keeps the whole game, the film with it');
+    own.closeAllConnections(); await new Promise((ok) => own.close(ok));
+    await page.reload();
+    await begin(page);
+    ok(await plays(page, 1), 'with no connection: the film plays');
     await ctx.close();
   },
   async reduced() {

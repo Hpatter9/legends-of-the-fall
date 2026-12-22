@@ -93,6 +93,9 @@ export function filmDeadline(started: boolean, hasFallback = false): number {
   return FILM_START_MS + (hasFallback ? FILM_CUT_WAIT_MS : 0);
 }
 
+/** INTRO-SHADOW: how long a skipped film's sound takes to fade (its picture goes at once). */
+export const FILM_HUSH_MS = 200;
+
 /** INTRO-SHADOW: how long the intro's last picture takes to clear off the page it hands over to (the king's pick, raised under it). */
 export const FILM_CLEAR_MS = 320;
 
