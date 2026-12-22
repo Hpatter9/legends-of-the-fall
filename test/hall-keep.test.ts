@@ -25,7 +25,7 @@ test('an old save sees the Hall of Heroes standing beside the keep, and a tap on
   assert.equal(m.castle.heroHall, 1, 'it stands for the old save');
   assert.ok(!JSON.stringify(m.keep).includes('heroHall'), 'not a plot’s building');
   assert.equal(PLOT_IDS.length, 10, 'the ten plots are all the player’s');
-  assert.equal(MAP_SITES.length, PLOT_IDS.length, 'one plot for every building that can be raised (the spare the Smithy left taken by the Eidolon Shrine, CASTLE-GATES)');
+  assert.equal(MAP_SITES.length, PLOT_IDS.length - 1, 'one plot for every building that can be raised, and one spare (the Watchtower’s, WATCHTOWER-GONE)');
   // (its picture is in the castle's kit, by day and at dusk, and is shipped)
   for (const n of ['heroes-hall', 'heroes-hall-dusk']) {
     assert.ok(KEEP_ART[n], `${n} packed`);
@@ -57,7 +57,7 @@ test('the Hall stands on its own ground: off the keep, every plot, the first rin
   // (clear of the first ring's east corner tower, which stands while that side's wall is at its first ring)
   assert.ok(HALL_BOX.x - corner(0, 0)[0] >= 36, 'clear of the first ring’s corner tower');
   // (no street, door, garden or idling spot on it, whatever is built and however far the wall has grown)
-  const every = Object.fromEntries(PLOT_IDS.map((p, i) => [p, MAP_SITES[i]]));
+  const every = Object.fromEntries(PLOT_IDS.map((p, i) => [p, MAP_SITES[i % MAP_SITES.length]]));
   for (const plots of [{}, every, { NE1: 'treasury', SE1: 'barracks' }]) {
     const k = { plots } as never;
     const g = keepPaths(k);

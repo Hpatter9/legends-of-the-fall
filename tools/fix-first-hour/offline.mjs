@@ -157,7 +157,7 @@ const xpAt = (level) => Math.round(30 * (level - 1) * level * (level > 20 ? 4 : 
 function richSave() {
   const save = {
     seed: 7, crowns: 90000, stones: 40, unlocked: HEROES, party: HEROES.slice(0, 5), pulls: 0, dry: 0, dryMythic: 0,
-    castle: { treasury: 3, barracks: 3, armoury: 3, mageTower: 3, stable: 3, library: 3, sanctum: 1, heroHall: 1, shrine: 1, reliquary: 1, chapel: 1, watchtower: 1 },
+    castle: { treasury: 3, barracks: 3, armoury: 3, mageTower: 3, stable: 3, library: 3, sanctum: 1, heroHall: 1, shrine: 1, reliquary: 1, chapel: 1 },
     shards: {}, stars: {}, xp: Object.fromEntries(HEROES.map((k) => [k, xpAt(32)])), bestStage: 30, daily: {}, bosses: [], achievements: [],
     armies: Object.fromEntries(ARMIES.map((a) => [a, { met: { 0: 7, 1: 3 }, best: 15 }])), armySeen: ARMIES, stash: [],
     eidolons: { bound: EIDOLONS, chosen: 'askel', confirmed: true, horn: 1000 },

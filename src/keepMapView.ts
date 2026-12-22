@@ -37,8 +37,6 @@ import stableUrl from './art/castle/stable.png';
 import libraryUrl from './art/castle/manor.png';
 import chapelUrl from './art/castle/chapel.png';
 import smithyUrl from './art/castle/smithy.png';
-import watchtowerUrl from './art/castle/watchtower.png';
-import watchtowerGrandUrl from './art/castle/watchtower_grand.png';
 import hallUrl from './art/castle/hall_of_legends.png';
 import oakUrl from './art/castle/oak.png';
 import pineUrl from './art/castle/pine.png';
@@ -57,7 +55,7 @@ import { idleFrameAt } from './render/calmIdleRules';
 
 const ART = {
   treasury: treasuryUrl, armoury: armouryUrl, barracks: barracksUrl, mageTower: mageTowerUrl, stable: stableUrl, library: libraryUrl, chapel: chapelUrl,
-  smithy: smithyUrl, watchtower: watchtowerUrl, watchtowerGrand: watchtowerGrandUrl, hall: hallUrl, oak: oakUrl, pine: pineUrl,
+  smithy: smithyUrl, hall: hallUrl, oak: oakUrl, pine: pineUrl,
   birch: birchUrl, field: fieldUrl, field2: field2Url, flowers: flowersUrl, roses: rosesUrl, bush: bushUrl, well: wellUrl, bench: benchUrl,
   stall: stallUrl, stall3: stall3Url, lamp: lampUrl,
 } as const;
@@ -119,6 +117,8 @@ const HERO_PX = 40;
 const WALK_PX_S = 24;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
+/** WATCHTOWER-GONE: the cottages on the plot a finished castle has left over: where each stands from the plot's middle, and which (`out-<k>`). */
+const SPARE_PLOT: readonly (readonly [number, number, number])[] = [[-26, -18, 2], [24, -22, 0], [-20, 26, 9], [28, 22, 8]];
 /** A deterministic scatter for the countryside (the same trees every visit). */
 function scatter(seed: number) {
   let s = seed >>> 0;
@@ -1168,6 +1168,8 @@ export class KeepMapView {
       if (!seen(b.x + b.w / 2, b.y + b.h)) continue;
       const id = this.plots.plots[p];
       if (id) items.push({ y: b.y + b.h, d: () => this.building(p, id) });
+      // (WATCHTOWER-GONE: every building raised, the plot left over is a corner of the town, a few cottages on it, not a gap marked out)
+      else if (plotLook(this.plots, p, sitesToPlace(this.meta).length) === 'idle' && this.rendered) for (const [u, v, k] of SPARE_PLOT) items.push({ y: b.y + b.h / 2 + v, d: () => this.piece(`out-${k}`, b.x + b.w / 2 + u, b.y + b.h / 2 + v) });
       else items.push({ y: b.y + b.h - 40, d: () => this.emptyPlot(p) });
     }
     this.courtyardProps(items, seen);
@@ -1667,7 +1669,7 @@ export class KeepMapView {
     const look = lookOf(Math.max(1, level), top);
     // (CASTLE-GATES: a new building wore its stand-in's look, `ART_STAND_IN`, until its own render landed; KEEP-MAP 5: every one has its own)
     const as = ART_STAND_IN[id] ?? id;
-    const key: ArtKey = id === 'watchtower' && look >= top - 1 ? 'watchtowerGrand' : (as as ArtKey);
+    const key = as as ArtKey;
     const im = art?.[key];
     const b = plotBox(p);
     const cx = b.x + b.w / 2;

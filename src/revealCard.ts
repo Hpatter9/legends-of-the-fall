@@ -29,7 +29,7 @@ function artOf(card: EndCard): HTMLElement {
     const img = el('img');
     img.alt = '';
     img.draggable = false;
-    img.src = a.kind === 'hero' ? heroArtUrl(a.hero, a.step) : a.kind === 'eidolon' ? `eidolons/${a.id}-card.webp` : a.kind === 'horn' ? 'eidolons/horn-ready.webp' : lookPicture(a.site as SiteId, 1);
+    img.src = a.kind === 'hero' ? heroArtUrl(a.hero, a.step) : a.kind === 'eidolon' ? `eidolons/${a.id}-card.webp` : a.kind === 'horn' ? 'eidolons/horn-ready.webp' : lookPicture(a.site as SiteId);
     frame.append(img);
   }
   return frame;

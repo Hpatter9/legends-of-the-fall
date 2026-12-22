@@ -189,9 +189,9 @@ add({ name: 'send-again', what: 'Rookery: Send 1 raven on the returned ravens\' 
 /** The Castle map: a plot's place on the screen (the walkers stepped aside, as tools/keep-map does, so the tap lands on the plot). */
 const plot = (id) => (t) => t.ev((id) => { const m = window.__game.home.castle.map; for (const w of m.walkers ?? []) w.alpha = 0; const c = document.querySelector('.kmCanvas').getBoundingClientRect(); const [x, y] = m.plotOnScreen(id); return { x: Math.round(c.left + x), y: Math.round(c.top + y), w: `plot ${id}` }; }, id);
 const castle = tab('castle');
-const toBuild = async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.click('#castleBuild [data-site="watchtower"]'); await t.need('#castleCard .omPrimary'); await t.wait(500); };
+const toBuild = async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.click('#castleBuild [data-site="hall"]'); await t.need('#castleCard .omPrimary'); await t.wait(500); };
 add({ name: 'plot', what: 'Castle: an open plot\'s "+" (its list)', save: rich, quiet: true, to: castle, at: plot('NE2'), other: plot('NW2') });
-add({ name: 'build-pick', what: 'Castle: a building in a plot\'s list (its card)', save: rich, quiet: true, to: async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.need('#castleBuild [data-site="watchtower"]'); await t.wait(700); }, at: (t) => t.pt('#castleBuild [data-site="watchtower"]'), other: (t) => t.pt('#castleBuild [data-site="hall"]') });
+add({ name: 'build-pick', what: 'Castle: a building in a plot\'s list (its card)', save: rich, quiet: true, to: async (t) => { await castle(t); await t.fingers.tap(await plot('NE2')(t)); await t.need('#castleBuild [data-site="hall"]'); await t.wait(700); }, at: (t) => t.pt('#castleBuild [data-site="hall"]'), other: (t) => t.pt('#castleBuild [data-site]:not([data-site="hall"])') });
 add({ name: 'build', what: 'Castle: Build on a plot', save: rich, to: toBuild, at: (t) => t.pt('#castleCard .omPrimary'), other: CLOSE });
 add({ name: 'upgrade', what: 'Castle: Upgrade a building', save: rich, to: async (t) => { await castle(t); await t.fingers.tap(await plot('NE1')(t)); await t.need('#castleCard .omPrimary', 'upgrade'); await t.wait(500); }, at: (t) => t.pt('#castleCard .omPrimary', 'upgrade'), other: CLOSE });
 

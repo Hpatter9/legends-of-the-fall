@@ -383,7 +383,7 @@ const SCENES = {
     for (const s of await clear(w, 8)) say('castle told', s);
     await shot(w, 'castle-map');
     await dump(w, '#home .hmPage:not([hidden])');
-    for (const id of ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'watchtower', 'hall', 'shrine', 'sanctum', 'heroHall']) {
+    for (const id of ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'hall', 'shrine', 'sanctum', 'heroHall']) {
       await ev(w, (id) => { const h = window.__game.home; id === 'chapel' && !h.meta.chapel ? h.openChapel() : h.openBuilding(id); }, id).catch((e) => w.fails.push(`castle ${id}: ${e.message.split('\n')[0]}`));
       await wait(w, 500);
       if (!(await ev(w, () => [...document.querySelectorAll('.omVeil')].some((e) => e.checkVisibility?.())))) { say('building', `${id}: no card`); continue; }
