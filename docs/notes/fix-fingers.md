@@ -39,6 +39,9 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
     with it. It is gone from the card; the panel has "Recycle for N gold" at its foot, asking as the drag to the medallion does.
 12. **The second of two merges tapped quickly did not happen.** While the first pair's thread of gold ran, a tap on the next pair was
     dropped. It now waits its turn (`mergeNext` in `src/main.ts`).
+13. The road's pick of a Boon: Take, then the phone's Back while the Boon was still on its way into the seal, shut the screen at once but gave
+    the Boon only a second later. A fight begun in that second went without it. Closed on its way, the Boon is now the run's there and then
+    (`src/roadBoonsView.ts`; `faults.mjs --only boon-back`).
 
 **No meant tap is dropped.** `taps.mjs` proves it on the built game, against the clicks the browser itself made: quick taps on one button
 and on two in turn, either side of the line between two buttons, a long press, a slip, a drag back to its start and the tap after it, two
@@ -79,6 +82,8 @@ All in the built page, in a desktop browser made to send real touches. Nothing w
 - `twice.mjs`: the castle's Upgrade, the stall's Buy, the daily chest, a quest's Claim, the achievements' Claim and Claim all, talents, Auto
   talents, Send again, a spell's Rank up, the Hall's Claim, a wave's card and March to battle. The Hall's Claim pressed twice moves on to the next
   set, which is right.
+  The Boon pick's cards, Take and Skip, Auto merge with twin runes, a hero's Rank up and the Rookery's chest shop too (the list of heroes ready
+  to rank up is gone from the game). One thing left as it is: a second, separate tap on Skip as the pick closes falls on Hire under it and
+  hires for its 30 gold; a finger's bounce does not. Told to the director.
 
-Not covered: double taps on the road's pick of a Boon, on rune merges, on the list of heroes ready to rank up and in the Rookery's chest shop;
-`closed.mjs`'s Back walker (rule 2); the player at 412x915.
+Not covered: `closed.mjs`'s Back walker (rule 2); the player at 412x915.

@@ -80,7 +80,7 @@ function inPage() {
       const g = window.__game;
       const clean = (x) => JSON.parse(JSON.stringify(x ?? null), (k, v) => (typeof v === 'number' && v > 1.5e12 ? 'T' : v));
       const r = g.run;
-      const rune = (x) => `${x.kind}${x.level ?? ''}`;
+      const rune = (x) => `${x.kind}${x.lv ?? ''}`;
       const saved = (() => { try { return clean(JSON.parse(localStorage.getItem('legends.meta') ?? 'null')); } catch { return 'unreadable'; } })();
       return {
         meta: clean(g.meta),
@@ -234,6 +234,37 @@ const pickCard = (two) => async (t) => {
   await t.need('#bench .card.chosen .recycle');
   await t.wait(500);
 };
+/** The road's pick of three Boons up, over the deploy after a stretch's mid-boss, one of its cards read (`took`). */
+const boonPick = (took) => async (t) => {
+  await t.ev(() => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 4242, mode: { kind: 'road', leg: 1, from: 0 }, stage: 6, gold: 600, relics: [], boons: ['cinderCollar', 'stormRing', 'mossBell'] });
+    g.home.go(() => g.startRun(r));
+  });
+  await t.wait(1200);
+  await t.ev(() => { if (!document.querySelector('#roadBoons')) window.__game.offerBoonsWhenClear(); });
+  await t.need('#roadBoons .rbCard', '', 15000);
+  await t.wait(1600);
+  if (took) { await t.fingers.tap(await t.need('#roadBoons .rbCard', '', 3000)); await t.wait(700); }
+};
+const roadRest = async (t) => { await t.wait(2600); await t.shut(6); };
+add({ name: 'boon-card', what: 'The road: a Boon tapped to read it', save: rich, quiet: true, to: boonPick(false), at: (t) => t.pt('#roadBoons .rbCard'), other: (t) => t.pt('#roadBoons .rbCard', '', 1), rest: async (t) => { await t.wait(1500); } });
+add({ name: 'boon-take', what: 'The road: Take, on the Boon read', save: rich, to: boonPick(true), at: (t) => t.pt('#roadBoons .omPrimary'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
+add({ name: 'boon-skip', what: 'The road: Skip, with a Boon read', save: rich, to: boonPick(true), at: (t) => t.pt('#roadBoons .omBack'), other: (t) => t.pt('#roadBoons .rbCard', '', 2), rest: roadRest });
+/** Runes to merge in the bag: four of one kind and two of another, all of level one. */
+const runesRun = async (t) => {
+  await t.ev(() => {
+    const g = window.__game;
+    const r = JSON.parse(JSON.stringify(g.run));
+    Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage: 1, gold: 600, runes: { bag: [1, 2, 3, 4, 5, 6].map((id) => ({ id, kind: id < 5 ? 'gale' : 'arcana', lv: 1 })), worn: {}, next: 7 } });
+    g.home.go(() => g.startRun(r));
+  });
+  await t.wait(1200);
+  await t.shut(6);
+};
+add({ name: 'rune-merge-all', what: 'Deploy: Auto merge with twin runes over the bar', save: rich, to: runesRun, at: (t) => t.pt('#mergeAll'), other: (t) => t.pt('#summon'), bothOk: 'two buttons, two fingers: a merge and a hire' });
+
 add({ name: 'recycle', what: 'Deploy: Recycle (a one-star hero)', save: rich, to: pickCard(false), at: (t) => t.pt('#bench .card.chosen .recycle'), other: (t) => t.pt('#summon') });
 add({ name: 'recycle-sure', what: 'Deploy: Recycle (a two-star hero, which asks "Sure?")', save: rich, quiet: true, to: pickCard(true), at: (t) => t.pt('#bench .card.chosen .recycle'), other: (t) => t.pt('#summon') });
 add({ name: 'auto-place', what: 'Deploy: Auto (place)', save: rich, quiet: true, to: deployRun(4, { gold: 600 }), at: (t) => t.pt('#auto'), other: (t) => t.pt('#fight') });
