@@ -47,10 +47,12 @@ export function ember(c, x, y, r, col, k = 1, wide = 1) {
   const g = c.createRadialGradient(0, 0, 0, 0, 0, r), s = (a, w) => `rgba(${col.map((v) => Math.round(255 * lerp(v, 1, w))).join(',')},${a * Math.min(1, k)})`;
   g.addColorStop(0, s(1, 0.8)); g.addColorStop(0.35, s(0.9, 0.2)); g.addColorStop(1, s(0, 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.restore();
 }
+/** The same at a place in the scene (as the plane's camera stands), not on the screen; `ember`, `mist` and `fire` take the screen's (`toScreen`, `at`). */
+export function light(c, x, y, r, col, k = 1, wide = 1) { const m = c.getTransform(), z = Math.hypot(m.a, m.b); ember(c, m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f, r * z, col, k, wide); }
 /** Breath in the cold: a few soft puffs leaving a mouth, spreading as they go. */
-export function mist(c, x, y, s, t, every, dir = 1) {
+export function mist(c, x, y, s, t, every, dir = 1, col = [0.42, 0.52, 0.72]) {
   for (let n = 0; n < 2; n++) { const p = ((t / every + n * 0.5) % 1); for (let i = 0; i < 5; i++) { const a = p * 1.15 - i * 0.05; if (a <= 0 || a >= 1) continue;
-    ember(c, x + dir * s * (12 + 120 * out(a) + 10 * i), y + s * (6 - 26 * a + 7 * Math.sin(i * 2 + t)), s * (12 + 46 * a), [0.42, 0.52, 0.72], 0.055 * Math.sin(a * PI), 1.4); } }
+    ember(c, x + dir * s * (12 + 120 * out(a) + 10 * i), y + s * (6 - 26 * a + 7 * Math.sin(i * 2 + t)), s * (12 + 46 * a), col, 0.055 * Math.sin(a * PI), 1.4); } }
 }
 /** A tapering limb along a bent line; hands back its end. */
 export function limb(c, x, y, a, len, w0, w1, bend) {
