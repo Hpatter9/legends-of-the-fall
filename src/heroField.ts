@@ -47,6 +47,7 @@ import { isMythic } from './sim/mythicRules';
 import fireBaseUrl from './art/camp/campfire-base.webp';
 import fireFlameUrl from './art/camp/campfire-flame.webp';
 import { CAMPFIRE } from './render/campfireData';
+import { mapTick } from './render/sound';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -499,14 +500,23 @@ export class HeroField {
     const p = this.toWorld(x, y);
     const s = this.cam!.s;
     const chev = this.heroes.find((h) => h.ready && tapChevron(p, s, h.spot));
-    if (chev) return this.hooks.onRise(chev.kind);
+    if (chev) {
+      mapTick();
+      return this.hooks.onRise(chev.kind);
+    }
     // (an owned hero first: they stand in front of the horizon)
     const away = this.awayFromRow();
     const inRows = this.heroes.filter((h) => !away.has(h.kind));
     const i = tapHero(p, s, inRows.map((h) => h.spot));
-    if (i >= 0) return this.hooks.onPick(inRows[i].kind);
+    if (i >= 0) {
+      mapTick();
+      return this.hooks.onPick(inRows[i].kind);
+    }
     const j = tapStatue(p, s, this.statues.map((st) => st.spot));
-    if (j >= 0 && this.statues[j].kind !== this.reveal?.kind && !this.due.includes(this.statues[j].kind)) this.openStatue(this.statues[j].words);
+    if (j >= 0 && this.statues[j].kind !== this.reveal?.kind && !this.due.includes(this.statues[j].kind)) {
+      mapTick();
+      this.openStatue(this.statues[j].words);
+    }
   }
 
   /** Cut a sheet's idle frames into a strip, each frame cropped to the figure's box, and keep it (a bitmap once the browser has made one). */

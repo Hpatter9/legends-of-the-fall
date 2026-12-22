@@ -9,6 +9,7 @@ import { RULER_HEADS } from './rulerHeads';
 import type { RulerId } from './rulerRules';
 import { spellIconHtml } from './spellIcons';
 import type { SpellId } from './sim/spells';
+import { playAll } from './render/sound';
 
 const CSS = `
 #kingMoment { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 34%); z-index: 60; width: min(92vw, 380px); aspect-ratio: 768 / 224;
@@ -64,6 +65,8 @@ function next(): void {
   }
   useKingFrames();
   const { m, ruler } = item;
+  // (FIX-SOUND: heard as a hero's level is; a level comes as a wave is won, so it waits for the win's own sound)
+  playAll([{ cue: 'levelUp', delay: m.kind === 'level' ? 900 : 0 }]);
   const box = document.createElement('div');
   box.id = 'kingMoment';
   box.className = m.kind === 'level' ? 'kmLevel' : 'kmLearn';
@@ -96,7 +99,7 @@ function next(): void {
   // (FIX-UI: over a wave's result card the plate lay on the pay line and the stars: where there is room above the card's banner it
   // stands there, clear of both; a tall card that leaves no room keeps the plate where it was)
   const clear = (): void => {
-    const banner = document.querySelector<HTMLElement>('#result:not([hidden]) #banner');
+    const banner = document.querySelector<HTMLElement>('#resultCard .om, #result:not([hidden]) #banner');
     if (!banner || !box.isConnected) return;
     const room = banner.getBoundingClientRect().top;
     const h = box.offsetHeight;

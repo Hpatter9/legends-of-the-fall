@@ -101,7 +101,7 @@ for (const [w, h] of [[393, 852], [360, 780], [412, 915]]) {
   }
   await page.locator('#next').click();
   await page.waitForTimeout(600);
-  console.log(w, 'recap hidden?', await g(() => document.getElementById('recap').hidden));
+  console.log(w, 'recap hidden?', await g(() => !document.getElementById('recap')));
   await shot('recap');
   await g(() => { document.querySelector('.rcSheet').scrollTop = 99999; });
   await page.waitForTimeout(300);

@@ -50,8 +50,9 @@ export function siteBenefit(id: SiteId, level: number): string {
     case 'library': return `+${pct(xpRate(only(id, level)))}% battle XP`;
     // (FIX-RULES: the Mage Tower opens the spells now; the Chapel gives its rooms, the Vigil and Last Rites, from level 2)
     case 'chapel': return level > 1 ? 'Rites for the fallen' : 'Rooms for the fallen, from level 2';
-    case 'smithy': return 'Camp repairs & gear care';
-    case 'watchtower': return 'March orders & scouting';
+    // (gone from the castle, and never shown: read from a save only to be paid back)
+    case 'smithy':
+    case 'watchtower': return '';
     case 'hall': return `${level} mentor ${level === 1 ? 'seat' : 'seats'}`;
     // (CASTLE-GATES: the buildings that open a feature)
     case 'sanctum': return level ? 'The ravens fly' : 'Opens the ravens';

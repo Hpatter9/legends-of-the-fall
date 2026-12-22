@@ -104,7 +104,7 @@ function inPage() {
     },
     vis: (el) => !!el && !el.hidden && el.offsetParent !== null,
     /** The cards up (the ornate veils), by id. */
-    cards: () => [...document.querySelectorAll('.omVeil')].filter((v) => getComputedStyle(v).display !== 'none').map((v) => v.id || v.querySelector('.om')?.id || 'card'),
+    cards: () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => getComputedStyle(v).display !== 'none').map((v) => v.id || v.querySelector('.om')?.id || 'card'),
     /** Where the page is. */
     at() {
       const g = window.__game;
@@ -152,7 +152,7 @@ async function ready(page) {
 async function shut(page, tries = 16) {
   for (let quiet = 0, i = 0; quiet < 2 && i < tries; i++) {
     const up = await page.evaluate(() => {
-      const veils = [...document.querySelectorAll('.omVeil')].filter((v) => getComputedStyle(v).display !== 'none' && v.id !== 'roadBoons' && !v.querySelector('#roadBoons'));
+      const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter((v) => getComputedStyle(v).display !== 'none' && v.id !== 'roadBoons' && !v.querySelector('#roadBoons'));
       const top = veils[veils.length - 1];
       for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
       if (!top) return false;

@@ -29,6 +29,7 @@ import { MAX_STARS, starCrowns } from './stars';
 import { BOSS_IDS } from './foes';
 import { readCart, readEquipment, readEquipped, type CartPiece, type EquipSlot, type Equipment } from './equipment';
 import { settleGearGone, type GearGone } from './gearGone';
+import { readRankKept, readWatchtowerGone, settleWatchtowerGone, type WatchtowerGone } from './watchtowerGone';
 import { GEAR_V, migrateGear, type GearNote } from './gearMigrate';
 import { readLegends } from './legends';
 import { readRemedies, type RemedyId } from './remedies';
@@ -294,6 +295,11 @@ export interface Meta {
    *  pieces sold today (to buy back). Saves from before have none: standing 1, nothing bought. */
   /** KEPT-RELICS 4: the gear's pay-back is done (`gearGone.ts`), and what it paid, kept until the page has shown its card. */
   gearPaid?: boolean;
+  /** WATCHTOWER-GONE: the Watchtower's pay-back is done (`watchtowerGone.ts`), what it paid, kept until the page has shown its card, and
+   *  the levels it had, which the castle's rank still counts. */
+  towerPaid?: boolean;
+  towerGone?: WatchtowerGone;
+  rankKept?: number;
   /** CASTLE-GATES: the save has been settled for the gates (an old save's buildings raised for what it used, `castleGates.ts`), and the
    *  buildings so raised, kept until the page has told of them once. */
   gatesSettled?: boolean;
@@ -746,6 +752,15 @@ export function loadMeta(seed: number, store: Pick<Storage, 'getItem'> = localSt
       if (m.gearGone && !(Number(m.gearGone.crowns) >= 0)) delete m.gearGone;
       const gearGone = settleGearGone(m);
       if (gearGone) m.gearGone = gearGone;
+      // (WATCHTOWER-GONE: a save with a Watchtower is paid back for it once: `watchtowerGone.ts`)
+      m.towerPaid = m.towerPaid === true || undefined;
+      if (!m.towerPaid) delete m.towerPaid;
+      m.towerGone = readWatchtowerGone(m.towerGone);
+      if (!m.towerGone) delete m.towerGone;
+      m.rankKept = readRankKept(m.rankKept);
+      if (!m.rankKept) delete m.rankKept;
+      const towerGone = settleWatchtowerGone(m);
+      if (towerGone) m.towerGone = towerGone;
       // (saves from before the first-time reveals count every hero they own as seen)
       m.heroesSeen = readHeroesSeen(m.heroesSeen, m.unlocked);
       // (saves from before the auto tickets have none: a full day's worth)

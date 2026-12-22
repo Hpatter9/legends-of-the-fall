@@ -238,7 +238,7 @@ export const QUEST_BATTLES: readonly QuestBattle[] = [
   {
     id: 'theAudit',
     title: 'The Audit',
-    blurb: 'Zofia\'s patron has sent an auditor. Only those who read may stand with her.',
+    blurb: 'Zenon\'s patron has sent an auditor. Only those who read may stand with him.',
     land: 'swamp',
     like: { army: 'wildwood', wave: 12 },
     ease: 0.75,
@@ -250,16 +250,16 @@ export const QUEST_BATTLES: readonly QuestBattle[] = [
     ],
     boss: { name: 'Mr Quill', title: 'Auditor of the Ninth Ledger' },
     before: () =>
-      story('theAudit', 'The Audit', 'swamp', { zofia: hero('warlock', 230), quill: foe('demonLord', 420, 1.3, { name: 'Mr Quill', hidden: true }) }, [
+      story('theAudit', 'The Audit', 'swamp', { zenon: hero('warlock', 230), quill: foe('demonLord', 420, 1.3, { name: 'Mr Quill', hidden: true }) }, [
         { cam: wide(300, 205), ...shoot('wide', undefined, 'pan'), fx: ['fadeIn', 'darken'], caption: 'Where the paperwork rots', lines: [tell('The pact\'s small print has a clause about audits. It is in *even smaller* print.')] },
-        { cam: close('zofia'), ...shoot('close', 'zofia', 'pushIn'), fx: ['darken'], lines: [say('zofia', 'I read every word. I *always* read every word.')] },
+        { cam: close('zenon'), ...shoot('close', 'zenon', 'pushIn'), fx: ['darken'], lines: [say('zenon', 'I read every word. I *always* read every word.')] },
         { cam: wide(420, 205), ...shoot('low', 'quill', 'pushIn', 'smash'), acts: [{ who: 'quill', enter: 420, from: 'right' }], cue: 'slam', title: card('Mr Quill', 'Auditor of the Ninth Ledger'), lines: [say('quill', 'Clause nine, sub-clause hell: a show of strength, by readers only.')] },
         { cam: close('quill'), ...shoot('dutch', 'quill', 'drift'), lines: [say('quill', 'Any discrepancy is payable in *souls*. Initial here.')] },
-        { cam: close('zofia'), ...shoot('close', 'zofia', 'snapZoom'), lines: [say('zofia', 'Only casters, then. Anyone who hits things can wait in the cart.')] },
+        { cam: close('zenon'), ...shoot('close', 'zenon', 'snapZoom'), lines: [say('zenon', 'Only casters, then. Anyone who hits things can wait in the cart.')] },
       ]),
     after: () =>
-      story('theAuditAfter', 'The Audit', 'swamp', { zofia: hero('warlock', 260) }, [
-        { cam: close('zofia'), ...shoot('close', 'zofia', 'pushIn'), lines: [say('zofia', 'Audit passed. My soul is mine until next quarter.')] },
+      story('theAuditAfter', 'The Audit', 'swamp', { zenon: hero('warlock', 260) }, [
+        { cam: close('zenon'), ...shoot('close', 'zenon', 'pushIn'), lines: [say('zenon', 'Audit passed. My soul is mine until next quarter.')] },
         { cam: wide(300, 205), ...shoot('high', undefined, 'pullOut', 'dissolve'), lines: [tell('Mr Quill\'s ledger is left behind. Somebody has underlined "reasonable".')] },
       ]),
   },

@@ -120,7 +120,7 @@ function toast(line: string): void {
  *  skill's sheet in a fight, Settings) the toasts wait in their queue, and show once it closes. */
 // (FIX-UI: and the run's recap, whose waves, time and gold a toast lay over)
 // (FIRST-HOUR: the wave's result card counts too: the first win's achievement toast sat on its gold, crowns and stars)
-const CARDS = '.om, #hmSheet:not([hidden]), .uiSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden]), #recap:not([hidden])';
+const CARDS = '.om, #hmSheet:not([hidden]), #settings:not([hidden]), #result:not([hidden])';
 const cardOpen = (): boolean => [...document.querySelectorAll<HTMLElement>(CARDS)].some((e) => e.offsetParent !== null || (getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none'));
 const CARD_POLL_MS = 300;
 

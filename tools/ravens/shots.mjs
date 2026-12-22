@@ -27,8 +27,8 @@ const shut = async (page) => {
     if (!(await page.evaluate(() => document.querySelectorAll('.omVeil:not(#oddsSheet)').length))) quiet++;
     else {
       quiet = 0;
-      await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))));
-      await page.evaluate(() => document.querySelectorAll('.omVeil').forEach((v) => v.remove()));
+      await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))));
+      await page.evaluate(() => document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove()));
     }
   }
 };

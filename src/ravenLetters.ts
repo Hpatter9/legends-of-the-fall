@@ -62,7 +62,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'The vow allows a journey. I break my silence once: yes.',
   ] },
   wanderer: { land: 'forest', lines: [
-    'The raven came back smelling of hops. Rhys is mid-brew and cannot be moved without ruining a batch.',
+    'The raven came back smelling of hops. Rhian is mid-brew and cannot be moved without ruining a batch.',
     'Got your letter. Read it by the fire with something warm. Very persuasive, the warm thing.',
     'I have been on the Long Road twenty years. What is one more road to a keep, I ask myself, and the brew says go.',
     'Packing the good bottles. Tell your healers to keep their hands off them. I will share. Eventually.',
@@ -152,7 +152,7 @@ export const HERO_LETTERS: Readonly<Record<string, HeroLetters>> = {
     'I come with wire, caltrops and quiet boots. Do not walk where I tell you not to.',
   ] },
   warlock: { land: 'graveyard', lines: [
-    'The raven came back paler than it left. Zofia does not reply to strangers before midnight.',
+    'The raven came back paler than it left. Zenon does not reply to strangers before midnight.',
     'Read by candle, signed in something darker than ink. You may keep the signature.',
     'A pact with a keep. Interesting terms. I drink from your foes; your heroes drink from me.',
     'The pact is sealed. I am coming. Do not worry about the candles going out. They do that now.',

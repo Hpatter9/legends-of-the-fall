@@ -65,7 +65,7 @@ if (what.startsWith('boot')) {
   await page.evaluate(() => { document.getElementById('tipSkip')?.click(); window.__game.home.open(); });
   await page.waitForTimeout(2500);
   const home = async () => {
-    await page.evaluate(() => { const h = window.__game.home; for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); h.closeSub?.(); h.closeSheet?.(); h.show(location.hash === '#x' ? 'battle' : 'battle'); });
+    await page.evaluate(() => { const h = window.__game.home; for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); h.closeSub?.(); h.closeSheet?.(); h.show(location.hash === '#x' ? 'battle' : 'battle'); });
     await page.waitForTimeout(1800);
   };
   const go = async () => { if (what === 'overlook') { await page.evaluate(() => window.__game.home.show('heroes')); await page.waitForTimeout(2000); } };

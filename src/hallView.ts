@@ -10,6 +10,7 @@ import { heroName } from './sim/heroNames';
 import type { Meta } from './sim/meta';
 import { UNITS } from './sim/units';
 import { iconEl } from './sweepIcons';
+import { play } from './render/sound';
 
 /** HALL-LIGHT (docs/notes/hall-light.md): each hero's portrait as a picture made once from its sheet's canvas and kept, by sheet: a cell
  *  shows an <img> of it, never a canvas of its own (seventy canvases, each its own layer, made the Hall the heaviest screen to scroll). */
@@ -94,7 +95,10 @@ export function openHall(m: Meta, save: () => void, onClose?: () => void): void 
         const claim = el('button', 'hallClaim', 'Claim');
         claim.type = 'button';
         claim.addEventListener('click', () => {
-          if (claimSet(m, s.trait)) save();
+          if (claimSet(m, s.trait)) {
+            play('coinClaim');
+            save();
+          }
           draw();
         });
         row.append(claim);

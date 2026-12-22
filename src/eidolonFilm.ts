@@ -10,6 +10,7 @@
 // put away, the film waits, and goes on from there when the game is back; the intro's last picture fades off the page under it (`clear`).
 
 import { filmLevel, holdSound } from './render/sound';
+import { filmGain } from './filmGainRules';
 import { FILM_CLEAR_MS, FILM_CUT_WAIT_MS, FILM_HUSH_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
 
 const CSS = `
@@ -215,6 +216,8 @@ async function run(film: Film, { still, clear }: FilmEdges): Promise<FilmEnd> {
     if (!blob) finish('failed');
     else if (!over) {
       blobUrl = URL.createObjectURL(blob);
+      // (each film turned down to about the music's loudness, by its own measure: the one that plays, which may be the fallback)
+      video.volume = level * filmGain(host.dataset.film ?? film.name);
       video.src = blobUrl;
       start();
     }

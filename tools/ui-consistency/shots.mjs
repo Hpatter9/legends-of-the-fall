@@ -108,7 +108,6 @@ const SCENES = {
   'card-smithy': async (p) => { await home(p, 'castle'); await ev(p, () => document.querySelector('.ctChamberCard[data-id="smithy"]')?.click()); await wait(p); },
   'card-barracks': async (p) => { await home(p, 'castle'); await ev(p, () => document.querySelector('.ctChamberCard[data-id="barracks"]')?.click()); await wait(p); },
   'card-chapel': async (p) => { await home(p, 'castle'); await ev(p, () => document.querySelector('.ctChamberCard[data-id="chapel"]')?.click()); await wait(p); },
-  'card-watchtower': async (p) => { await home(p, 'castle'); await ev(p, () => document.querySelector('.ctChamberCard[data-id="watchtower"]')?.click()); await wait(p); },
   'hero-overview': async (p) => { await home(p); await ev(p, () => window.__game.home.openSheet('knight', 'overview')); await wait(p, 900); await scrollIn(p, '#hmSheet *', 640); },
   'hero-overview-foot': async (p) => { await home(p); await ev(p, () => window.__game.home.openSheet('knight', 'overview')); await wait(p, 900); await ev(p, () => document.querySelectorAll('#hmSheetBox *').forEach((e) => { if (e.scrollHeight > e.clientHeight + 40) e.scrollTop = 99999; })); await wait(p, 300); },
   'hero-progression': async (p) => { await home(p); await ev(p, () => window.__game.home.openSheet('knight', 'progression')); await wait(p, 900); await scrollIn(p, '#hmSheet *', 640); },

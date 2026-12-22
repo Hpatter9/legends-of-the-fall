@@ -67,6 +67,9 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.earnedArrival', kind: 'cinematic', file: 'earnedArrival.ts' },
   { sel: '.ebLayer', kind: 'cinematic', file: 'eidolonBinding.ts' },
   { sel: '#filmHost', kind: 'cinematic', act: ['.efSkip'], file: 'eidolonFilm.ts' },
+  // (a fight's full card: a standard menu too, but its foot's buttons are its ways on; listed before the rule for them all, which would
+  // find it as well)
+  { sel: '#resultCard', kind: 'overlay', act: ['#qbLeave:not([hidden])', '#next'], file: 'main.ts' },
   // (the standard ornate menus: their footer's way out, else their own close)
   { sel: '.omVeil', kind: 'overlay', act: ['.omFoot .omBack'], file: 'ornateMenu.ts' },
   // (the home screen's sheet and full page, Settings and its picker, the summoning collection, the party)
@@ -76,10 +79,10 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '#settings:not([hidden])', kind: 'overlay', act: ['.setBack', '#settingsClose'], file: 'settings.ts' },
   { sel: '#gacha:not([hidden])', kind: 'overlay', act: ['#gachaClose'], file: 'gacha.ts' },
   { sel: '#party:not([hidden])', kind: 'overlay', act: ['#ptSheet:not([hidden]) .fsClose', '#ptBack'], file: 'party.ts' },
-  // (a fight's cards: a result card's way on, the run's recap, the auto-replay's summary, the ask, a tip; a skill's sheet is a standard
+  // (a fight's cards: a result card's way on, the auto-replay's summary, the ask, a tip; a skill's sheet is a standard
   // menu now, the first rule's)
-  { sel: '#result:not([hidden])', kind: 'overlay', act: ['#qbLeave:not([hidden])', '#next'], file: 'main.ts' },
-  { sel: '#recap:not([hidden])', kind: 'overlay', file: 'recapView.ts' },
+  // (the short card over the march, by a tap)
+  { sel: '#result.passing:not([hidden])', kind: 'overlay', file: 'main.ts' },
   { sel: '#autoSum:not([hidden])', kind: 'overlay', act: ['#asumOk'], file: 'main.ts' },
   { sel: '#ask:not([hidden])', kind: 'overlay', act: ['#askNo'], file: 'main.ts' },
   { sel: '#tip:not([hidden])', kind: 'overlay', act: ['#tipGot'], file: 'tips.ts' },
@@ -94,9 +97,7 @@ export const BACK_LAYERS: readonly BackLayer[] = [
   { sel: '.rvCard', kind: 'overlay', file: 'revealCard.ts' },
   { sel: '#shop', kind: 'overlay', act: ['.shopClose'], file: 'shopView.ts' },
   { sel: '#stall', kind: 'overlay', act: ['.hsBack'], file: 'stallView.ts' },
-  { sel: '.uiSheet:not([hidden])', kind: 'overlay', act: ['.fsClose'], file: 'unitInfo.ts' },
   { sel: 'dialog.heroArtViewer[open]', kind: 'overlay', act: ['.heroArtClose'], file: 'heroArtwork.ts' },
-  { sel: '.twOverlay:not([hidden])', kind: 'overlay', act: ['.twCloseBtn'], file: 'trophyWall.ts' },
 ];
 
 /** The words of a button that is a way out, when a layer names no control of its own: tried in this order. */

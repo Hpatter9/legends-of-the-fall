@@ -48,7 +48,7 @@ names. So they feel more unique and less generic".
 | Fire Wizard (`wizard`) | Ravi | Indian (Tamil) | **brown** |
 | Peasant (`peasant`) | Minh | Vietnamese | **warm tan** |
 | Ninja Monk (`ninjaMonk`) | Jiro | Japanese | as drawn |
-| Wanderer (`wanderer`) | Rhys | Welsh | as drawn |
+| Wanderer (`wanderer`) | Rhian | Welsh | as drawn |
 | Lightning Mage (`lightningMage`) | Malia | Samoan | **brown** |
 | Kitsune (`kitsune`) | Kohaku | a Japanese fox spirit | not a person: as drawn |
 | Karasu Tengu (`karasu`) | Kurogane | a Japanese crow tengu | not a person: as drawn |
@@ -63,7 +63,7 @@ names. So they feel more unique and less generic".
 | Druid (`druid`) | Isla | Scottish | as drawn |
 | Barbarian (`barbarian`) | Eirik | Norwegian | as drawn |
 | Ranger (`ranger`) | Inti | Quechua (Peruvian Andes) | **brown** |
-| Warlock (`warlock`) | Zofia | Polish | as drawn |
+| Warlock (`warlock`) | Zenon | Polish | as drawn |
 | Illusionist (`illusionist`) | Luana | Afro-Brazilian | **brown** |
 | Gunslinger (`gunslinger`) | Maeve | Irish | as drawn |
 | Shambler (`shambler`) | Hobb | English folk tale | not a person: as drawn |
