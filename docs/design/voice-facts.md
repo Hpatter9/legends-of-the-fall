@@ -43,7 +43,7 @@ of a hero's facts is its story in `src/sim/codexLore.ts`; the ten heroes with a 
 - **Lovell** (Wolf Bard): a wolf, born to the pack, who walked down to the villages to learn their songs.
 - **Itzel** (Beastmaster): cut a grey wolf from a trap as a girl; the pack wears no collar, and may leave.
 - **Skerry** (Kraken Mate): went overboard; seven years below, and changed.
-- **Bataar** (Lancer): buried three horses in the long war and names them before each charge.
+- **Bataar** (Lancer): buried three horses in the long war and names them before each charge; a braid of their manes hangs at his saddle.
 - **Vesper** (Reaper): lantern, scythe and a book of names; does not like anyone to go alone.
 - **Adaeze** (Time Witch): the Hour-Eater ate her city's last hour; she has turned back the glass four hundred times, and lost each time.
 - **Minjun** (Arc Blade): dying of his wounds when the smiths of the storm forge set a coil where his heart had been.

@@ -167,9 +167,9 @@ const DRAFTS: readonly BondDraft[] = [
     ['b', 'Stand beside me and I will go on holding it. It is easier when someone knows.'],
   ]),
   D('priestess', 'reaper', 1, 'The Last Rites', 'graveyard', 'The one who calls them back, and the one who comes for them, keep a vigil together.', [
-    ['b', 'You called one back tonight. I had his name half written.'],
+    ['b', 'You called one back tonight. I was already at the door.'],
     ['a', 'Are you angry with me?'],
-    ['b', 'No. I scratched it out. I do not often have the chance.'],
+    ['b', 'No. I turned round and went home. I do not often have the chance.'],
     ['a', 'Then sit with me by the next one. We will see which of us he needs.'],
   ]),
   D('knight', 'tyrant', 1, 'An Oath and a Sentence', 'ruins', 'The knight of a dead king and the judge who hanged his own brother, after ten fights.', [
@@ -309,7 +309,7 @@ const DRAFTS: readonly BondDraft[] = [
     ['b', 'My book said that the eastern road ends in a sea of glass.'],
     ['a', 'It ends in a fishing village. They took me in for a month when I had a fever.'],
     ['b', 'I should have liked to put that in the book.'],
-    ['a', 'There is time. I will tell you their names, and you write them down.'],
+    ['a', 'There is time. I will tell you who they were, and you write it down.'],
   ]),
   D('beastmaster', 'ranger', 1, 'Tracks', 'forest', 'Two who read the ground find the same bad news in it.', [
     ['a', 'Three days old. Heavy, and in step. The pack will not put a foot on it.'],
