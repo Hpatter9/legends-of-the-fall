@@ -181,7 +181,9 @@ function inPage([STALL, LONG, HELD, SLOW]) {
         wd.stepMoved = wd.clock + 1e9;
       }
       // (shows one after another holding the fight: not a stall, but the fight has not moved for a long while)
-      if (!fighting || b.t !== wd.stepTick) {
+      // (the horn's ring open, or a pick waiting on its pictures, is timed by the real clock, which this one outruns many times over: the
+      //  hold is counted from the call itself. One that never lets go is still a stall, above)
+      if (!fighting || b.t !== wd.stepTick || g.eid?.fan?.open || g.eid?.pickWait) {
         wd.stepTick = b?.t ?? -1;
         wd.heldFrom = wd.clock;
       } else if (wd.clock - wd.heldFrom > HELD) {
@@ -234,6 +236,15 @@ async function open(mode) {
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(String(e.message)));
+  // (the game loading its own page again, its last cure: said with the reason its own log gives, never taken for the driver's fault)
+  let loads = 0;
+  page.on('framenavigated', async (f) => {
+    if (f !== page.mainFrame() || ++loads < 3) return; // (the blank page and the first load are two)
+    await page.waitForLoadState('domcontentloaded').catch(() => {});
+    const why = await page.evaluate(() => (localStorage.getItem('legends.diag') ?? '').match(/the (?:picture|drawing|graphics)[^"]*/g)?.slice(-5) ?? []).catch(() => []);
+    totals.flags.push({ mode, kind: 'reloaded', message: why.join(' / ') });
+    console.log(`FLAG ${mode} reloaded | the page loaded itself again: ${why.join(' / ') || 'no reason in its log'}`);
+  });
   // (what the page logs as an error: a frame's fault is caught there and logged, not thrown)
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text()) && errs.push(`console: ${m.text().slice(0, 300)}`));
   if (FAULTS)
@@ -261,6 +272,10 @@ async function open(mode) {
   await page.mouse.click(4, 4);
   // (the page's own start-up is not a fight: what it took is not flagged)
   await page.evaluate((stepped) => { window.__wd.flags.length = 0; window.__wd.longest = 0; window.__wd.stepped = stepped; }, STEPPED);
+  // (the stepped clock stops the page's own loop, which the game's watch on it (`Game.watchLoop`) takes for a dead one: it starts it again,
+  //  and after three times loads the page again. Stood down here: this soak flags a stopped fight and a faulting frame itself. `--real`
+  //  leaves the loop, and the watch on it, alone)
+  if (STEPPED) await page.evaluate(() => { window.__game.watchLoop = () => {}; });
   const cdp = await ctx.newCDPSession(page);
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   return { ctx, page, errs };
