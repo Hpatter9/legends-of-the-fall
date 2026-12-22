@@ -131,6 +131,7 @@ replaces a key the code holds, removes a save key it does not hold, and clears t
 | `legends.updatesSeen` | the release notes read | no | kept | kept |
 | `legends.purchases`, `legends.fakeStore` | what was bought (the store's, and the test store's) | no | kept | kept |
 | `legends.diag` | the device's log of stops (Settings, Diagnostics) | no | kept | kept |
+| `legends.films` | how fast the device draws the shadow plays (Settings, Diagnostics) | no | kept | kept |
 | `legends.probe` | written and removed at once, to see whether the storage holds | no | kept | kept |
 | `legends.assault` (IndexedDB) | the withdrawn Assault's stored battle, dropped on load | no | kept | kept |
 

@@ -57,6 +57,7 @@
     { "files": "src/art/eidolons/fx/voltara-after.webp", "record": "**ROUND4-WIRE**", "page": "original-art" },
     { "files": "src/art/eidolons/fx/*", "record": "## The Eidolons' strike effects", "page": "original-art" },
     { "files": "src/art/eidolons/{horn-*,eid-*}", "record": "**The repainted War Horn, calling and quest givers**", "page": "original-art" },
+    { "files": "src/art/shadow/*", "record": "**The Eidolons and the War Horn**", "page": "original-art" },
     { "files": "src/art/eidolons/*", "record": "**The Eidolons and the War Horn**", "page": "original-art" },
 
     { "files": "src/art/fx/props.png", "record": "**The spell props**", "page": "pixellab" },

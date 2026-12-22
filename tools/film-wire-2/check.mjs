@@ -19,7 +19,7 @@ const out = 'docs/samples/film-wire-2';
 mkdirSync(out, { recursive: true });
 // (a stand-in only for a film not in yet, and only the stand-ins made are taken out again)
 const STANDINS = ['src/films/intro.mp4'].filter((f) => !existsSync(f));
-// (ONLY=intro,warlord,reduced,every,fall,keep,road,ending runs those alone; REBUILD=0 keeps out/film-check as it is)
+// (ONLY=intro,warlord,reduced,every,fall,king,keep,road,ending runs those alone; REBUILD=0 keeps out/film-check as it is)
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const want = (k) => !ONLY || ONLY.includes(k);
 if (process.env.REBUILD !== '0') {
@@ -198,6 +198,31 @@ if (want('fall')) {
   void due.then(() => (over = true));
   ok(!!card && (await closeCards(page, async () => over)), 'its end card follows, and the moment ends');
   await ctx.close();
+}
+if (want('king')) {
+  console.log('the kings\u2019 quests');
+  for (const [king, ids] of [['frost_witch', 'kqWitch'], ['gilded_necromancer', 'kqNecro'], ['rose_duchess', 'kqRose'], ['storm_corsair', 'kqCorsair'], ['moon_oracle', 'kqOracle']]) {
+    if (!existsSync(`out/web/films/king-${king}.mp4`)) { console.log(`  (no film yet for ${king})`); continue; }
+    const { ctx, page } = await camp();
+    // (the chain's last part in the log and done, handed in as the board does)
+    const took = await page.evaluate((ids) => {
+      const { home, meta: m } = window.__game;
+      m.quests.done.push(`${ids}1`, `${ids}2`);
+      m.quests.active = m.quests.active.filter((a) => !a.id.startsWith(ids));
+      m.quests.active.push({ id: `${ids}3`, progress: 999, took: 20261201, more: [999, 999, 999] });
+      return home.completeQuest(`${ids}3`);
+    }, ids);
+    ok(took, `${king}: the last part is handed in`);
+    ok((await filmUp(page)) === `king-${king}`, `${king}: the tale plays first`);
+    ok(!(await page.$('.qcCard, #questComplete:not([hidden])')), `${king}: the Quest complete card waits`);
+    await page.evaluate(() => { const v = document.querySelector('#filmHost video'); v.currentTime = v.duration - 2.2; });
+    await page.waitForTimeout(900);
+    await shot(page, `king-${king}`);
+    await page.waitForFunction(() => !document.getElementById('filmHost'), null, { timeout: 20000 });
+    ok(!!(await page.waitForFunction(() => /quest complete/i.test(document.body.innerText), null, { timeout: 10000 }).catch(() => null)), `${king}: then the Quest complete card`);
+    ok((await saved(page)).films?.includes(`king-${king}`), `${king}: marked once`);
+    await ctx.close();
+  }
 }
 if (want('keep')) {
   console.log('the keep');

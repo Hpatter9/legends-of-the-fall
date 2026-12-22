@@ -37,6 +37,9 @@ import { rulerFrame, rulerOf, rulerWords, type RulerAction } from '../rulerRules
 import type { Area } from '../sim/board';
 import { FACES, GWEN } from '../questArt';
 import { PaintedRun } from './paintedView';
+import { ShadowStage } from './shadowStage';
+import { FilmPace } from './shadowPaceRules';
+import { diagFilm, filmPace } from '../diag';
 import { PAINTED_SCENES, playsPainted } from './paintedRules';
 import { hasPainting, showLandStandIns } from './paintedArt';
 import type { GiverId } from '../sim/questData';
@@ -293,7 +296,15 @@ export class ScenePlayer {
   private run: Run | PaintedRun | null = null;
   /** CINE-PAINTED: how the films are shown. `auto` (the default): each film painted (`paintedView.ts`) when every figure in it has its
    *  painting, else on the old pixel stage (`playsPainted`); `painted` or `pixel` forces one, for tools (`__game.scenes.style`). */
-  style: 'auto' | 'painted' | 'pixel' = 'auto';
+  style: 'auto' | 'painted' | 'pixel' | 'shadow' = 'auto';
+  /** SHADOW-SCENES: for tools, whose frames come as they are stepped: a shadow play drawn at its full size throughout, moving as it was made to or in
+   *  its stiller moves, and neither measured nor kept (`shadowPaceRules.ts`). */
+  pace: 'moving' | 'stiller' | null = null;
+
+  /** SHADOW-SCENES: whether the films play as a live shadow play (they do, unless Settings asks for the painted panels; `style = 'shadow'` for tools). */
+  private get shadows(): boolean {
+    return this.style === 'shadow' || (this.style === 'auto' && settings().paintedScenes !== true);
+  }
 
   /** For tools: every land in the painted player shown as its stand-in (the fallback for a land without a painting). */
   set standIns(on: boolean) {
@@ -302,7 +313,8 @@ export class ScenePlayer {
 
   /** Whether this film plays painted, by the style and its figures' paintings. */
   painted(scene: Scene, players: Players): boolean {
-    if (this.style !== 'auto') return this.style === 'painted';
+    if (this.shadows) return true;
+    if (this.style === 'painted' || this.style === 'pixel') return this.style === 'painted';
     return PAINTED_SCENES && playsPainted(scene, castOf(scene, players), hasPainting);
   }
 
@@ -322,9 +334,19 @@ export class ScenePlayer {
     try {
       if (painted) {
         hud.show(true);
-        const run = new PaintedRun(directed, players, hud, quick);
+        // (a phone known to be slow begins in stiller moves, and at the size it manages: `shadowPaceRules.ts`)
+        const known = this.pace ? null : filmPace();
+        const pace = new FilmPace(this.pace ? this.pace === 'stiller' : known?.stiller);
+        const from = pace.stiller;
+        if (this.pace) pace.fixed = true;
+        const shadow = this.shadows ? ShadowStage.for(directed, castOf(directed, players), reduced(), saverOn(), pace, known?.w) : null;
+        const run = new PaintedRun(directed, players, hud, quick, shadow);
         this.run = run;
-        return await run.go();
+        try {
+          return await run.go();
+        } finally {
+          if (shadow?.wide && !this.pace && !reduced()) diagFilm({ at: Date.now(), id: directed.id, fps: pace.fps, w: shadow.wide, stiller: pace.stiller, ...(from ? { from } : {}), ...(shadow.full ? { full: true } : {}) });
+        }
       }
       const run = new Run(directed, players, hud, quick);
       this.run = run;

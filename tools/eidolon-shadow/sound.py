@@ -66,7 +66,7 @@ def mix(name, out, gain, video=None):
         at, f, vol, pitch = (*c, 1.0)[:4]
         cmd += ['-i', cue(f)]
         fl.append(f'[{n}:a]aresample=48000,asetrate={round(48000 * pitch)},aresample=48000,aformat=channel_layouts=stereo,volume={vol},adelay={round(at * 1000)}:all=1[a{n}]'); lb.append(f'[a{n}]'); n += 1
-    fl.append(f"{''.join(lb)}amix=inputs={len(lb)}:normalize=0,apad=whole_dur={end},atrim=0:{end},{''.join(f"volume=enable='between(t,{a},{b})':volume=0.012," for a, b in HUSH.get(name, []))}volume={gain:.4f},afade=t=out:st={end - (0.9 if end > 6 else 0.2)}:d={0.9 if end > 6 else 0.2},alimiter=limit=0.7:level=false{'' if video else ',ebur128'}[a]")
+    fl.append(f"{''.join(lb)}amix=inputs={len(lb)}:normalize=0,apad=whole_dur={end},atrim=0:{end},{''.join(f"volume=enable='between(t,{a},{b})':volume=0.012," for a, b in HUSH.get(name, []))}volume={gain:.4f},afade=t=out:st={end - (0.2 if 'call' in name else 0.9)}:d={0.2 if 'call' in name else 0.9},alimiter=limit=0.7:level=false{'' if video else ',ebur128'}[a]")
     cmd += ['-filter_complex', ';'.join(fl)] + (['-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '112k', '-ar', '48000', '-movflags', '+faststart', '-t', str(end), out] if video else ['-map', '[a]', '-f', 'null', '-'])
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:

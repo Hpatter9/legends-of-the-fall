@@ -673,8 +673,8 @@ export class Fx {
             const frames = abilityFrames('spell:poison', 'puff');
             if (frames) this.particles.spawn({ frames, art: 'spell:poison', x: to.x, y: to.y - to.tall * 0.45, scale: 0.9, life: 300, alpha: 0.65 });
           }
-          this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (!(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, false, false, e.ail);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         if (e.src === 'dot') {
@@ -684,7 +684,7 @@ export class Fx {
           else if (e.ail === 'poison') this.particles.spawn({ frames: PACK['poison-puff'], x: to.x, y: to.y - to.tall * 0.45, scale: 0.7, life: 300, alpha: 0.8 });
           else if (e.ail !== 'shock') this.anim(burn ? fire : impact, to.x, to.y - to.tall * 0.45, burn ? 0.7 : 0.6, 60);
           this.number(e.dmg, to.x, to.y - to.tall - 10, false, target.side === 'hero', false, e.ail);
-          if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+          if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
           continue;
         }
         // (EMIT-POINTS: the weapon's stroke, as the blow lands: with the spark, on the strike frame, where the weapon is)
@@ -746,7 +746,8 @@ export class Fx {
           this.label(ml.text, to.x, to.y - to.tall - (e.glance ? 34 : 22), ml.colour, e.match === 'weak' ? 12 : 10, 700);
         }
         // (a quiet utility skill's tiny blow shows no number, `numberShown`)
-        if (numberShown(castName, e.dmg)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, target.side === 'hero', e.high, e.ail, e.glance);
+        // (EIDOLON-RESTAGE: a film's blow shows its strike's numbers itself)
+        if (numberShown(castName, e.dmg) && !(e.eidolon && this.strikeQuiet)) this.number(e.dmg, to.x, to.y - to.tall - 10, e.heavy, target.side === 'hero', e.high, e.ail, e.glance);
         this.trauma = Math.min(1, this.trauma + traumaFor(e.dmg / target.maxHp, e.killed) * 0.5);
         // (the struck is knocked a little away along the blow, and a crit or a killing blow stops the fight for a moment)
         const share = e.dmg / target.maxHp;
@@ -776,7 +777,7 @@ export class Fx {
         } else if (isCrit) {
           this.microThud(to.x, to.y, 1.0, Math.cos(wayAngle), Math.sin(wayAngle) * 0.6);
         }
-        if (e.killed) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
+        if (e.killed && !(e.eidolon && this.strikeQuiet)) this.death(target, to.x, to.y - to.tall * 0.3, to.y);
         if (e.heavy && e.src === 'blow') {
           // (a crit, or a blow from height: a gold burst; a big one, a third of the target's health or more, also blinks the screen)
           if (!cut) {
@@ -4529,6 +4530,8 @@ export class Fx {
 
   /** A damage number: white (gold for a heavy blow, red on a hero), or an ailment's colour for its ticks and riders (STATUS-FX), and
    *  bigger and ice-white for a shatter. */
+  /** EIDOLON-RESTAGE: a call told as a film is playing (the page sets it). */
+  strikeQuiet = false;
   private number(n: number, x: number, y: number, heavy: boolean, onHero: boolean, high = false, ail?: AilmentKey | 'shatter', glance = false): void {
     if (!settings().numbers) return;
     // (numbers over the same fighter within half a second step up a row each, and to alternate sides, so they never sit on each other)

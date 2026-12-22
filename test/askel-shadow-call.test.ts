@@ -3,27 +3,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CALL_STYLE, SHADOW_FILMS, filmAt, filmOf, isShadow, shadowMoment } from '../src/eidolonShadowRules';
+import { blowMs } from '../src/eidolonBlowRules';
+import { SHADOW_HORN, CALL_STYLE, SHADOW_FILMS, filmAt, filmOf, isShadow, shadowMoment } from '../src/eidolonShadowRules';
 import { duckOf, FIGHT_DUCKS, HUSH } from '../src/render/audioRules';
 import { callMs, CALL_OVER_MS, skipTarget } from '../src/eidolonRules';
 
 test("today's call is the default, and the film plays only when it is asked for, in hand and wanted", () => {
   assert.equal(CALL_STYLE, 'now');
   assert.equal(isShadow('now', 'askel', true, false), false);
-  assert.equal(isShadow('shadow', 'askel', true, false), true);
-  assert.equal(isShadow('shadow', 'askel', false, false), false, 'a call never waits on a fetch');
-  assert.equal(isShadow('shadow', 'askel', true, true), false, 'less motion keeps the still version');
-  assert.equal(isShadow('shadow', 'nivra', true, false), false, 'an Eidolon with no film keeps its call');
+  assert.equal(isShadow('film', 'askel', true, false), true);
+  assert.equal(isShadow('film', 'askel', false, false), false, 'a call never waits on a fetch');
+  assert.equal(isShadow('film', 'askel', true, true), false, 'less motion keeps the still version');
+  assert.equal(isShadow('film', 'gorm', true, false), false, 'an Eidolon with no film keeps its call');
 });
 
-test('its beats run in order, 5 to 6 s in full and about half for a short call, and the blow is seen even when it ends the wave', () => {
+test('its beats run in order, however long the film is; the short call is short, and the blow is seen even when it ends the wave', () => {
   for (const id of Object.keys(SHADOW_FILMS))
     for (const full of [true, false]) {
       const m = shadowMoment(id, full);
       const order = [m.HORN, m.PASS, m.EXIT, m.SPRITE, m.BUILD, m.STRIKE, m.AFTER, m.RESUME];
       for (let i = 1; i < order.length; i++) assert.ok(order[i] >= order[i - 1], `${id}: ${order.join(' ')}`);
-      if (full) assert.ok(callMs(m) >= 5000 && callMs(m) <= 6600, `${callMs(m)}`);
-      else assert.ok(callMs(m) <= 3000, `${callMs(m)}`);
+      // (the film's length is the film's: the call is the horn, all of it, and the board's own time after)
+      assert.equal(callMs(m), (full ? SHADOW_HORN : 0) + filmOf(id, full).ms + blowMs(id, full));
+      if (!full) assert.ok(callMs(m) <= 3500, `${callMs(m)}`);
       assert.ok(m.RESUME - m.STRIKE >= CALL_OVER_MS, 'a fight that ends on the strike keeps its last second, all of it the blow');
     }
 });
@@ -44,9 +46,14 @@ test('the film shows from its cut to the strike, ends on the strike, and goes wh
 
 test('each film is there, silent, and kept for playing offline', () => {
   for (const { full, short } of Object.values(SHADOW_FILMS))
-    for (const { file } of [full, short]) {
+    for (const { file, ms } of [full, short]) {
       assert.ok(existsSync(`src/callFilms/${file}.mp4`), file);
-      assert.ok(!readFileSync(`src/callFilms/${file}.mp4`).includes('mp4a'), `${file}: its sounds are the page's own cues`);
+      const mp4 = readFileSync(`src/callFilms/${file}.mp4`);
+      assert.ok(!mp4.includes('mp4a'), `${file}: its sounds are the page's own cues`);
+      // (and as long as its rules say it is: the file's own header, its length over its clock's rate)
+      const h = mp4.indexOf('mvhd');
+      const long = (1000 * mp4.readUInt32BE(h + 20)) / mp4.readUInt32BE(h + 16);
+      assert.ok(ms <= long + 1, `${file}: ${ms} ms asked of ${long}`);
     }
   assert.match(readFileSync('build.mjs', 'utf8'), /AUDIO_FILES\.push\(`films\/call\/\$\{f\}`\)/);
 });
