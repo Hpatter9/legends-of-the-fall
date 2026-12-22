@@ -72,7 +72,7 @@ Seen on the screens of the two Dailies and the second hour; none of it changed, 
 - **Runes: nothing added.** Point 3 above was wrong: a card, "A rune", tells how to set one the first time one is held at a deploy, once
   ever (`runeFirst` in `src/tutorialRules.ts`). The walk was shown it in its first run and tapped it away.
 
-## How honest is "Matched" on a Hard? (measured; the change is a proposal)
+## How honest is "Matched" on a Hard?
 
 `node tools/first-win/hards.mjs 9 7 11`: a young party of five, all at one level, each of the first three armies' Hards once a save.
 
@@ -88,8 +88,14 @@ The word is too kind by a long way for a player who has raised only what the cam
 crown on the castle, which the estimate does not count. (An earlier line here said such parties won 47 Hards of 47: those were the bot's
 saves with every crown in the castle.)
 
-**The smallest change, of words only:** on Hard and above, "Matched" from a strength of 1.1 times the target, not 0.9. Then a Hard called
+**The change, of words only** (the director's word; `MATCHED_FROM` in `src/sim/armyChallenge.ts`): on Hard and above, "Matched" from a
+strength of 1.1 times the target, not 0.9. A Hard called
 Matched is won 32 times in 44 (73%) by a party with few buildings (6 of 10 at levels 7 to 11, few to judge by) and 31 of 32 by one with
-many. Its price: with many buildings, fights of 0.9 to 1.1 won 32 times in 43 would be called a Stretch. Normal is as it is (called Matched
+many. Its price: with many buildings, fights of 0.9 to 1.1 won 32 times in 43 are called a Stretch. Normal is as it is (called Matched
 and won 70 to 100 times in 100 along the path). Counting the castle in the strength as well would mend that price, but moves every
 number the War Room shows. The camp would then point to the first Hards some levels later, since it goes by the same word.
+
+The bot's 32 saves again under it: the third army beaten on run 6 (nine in ten by 7), 14 runs lost, both as before it. A test walks parties
+of level 1 to 60 with one to five armies beaten: each is pointed at the best fight not yet won, a Stretch if that is all there is; where
+every open fight is Overmatched the camp says so and what to do first, and now names the tier when that army is already beaten
+("Golem Forge on Hard: Overmatched, you are likely to lose. First play the Orc Warband on Normal.").

@@ -18,7 +18,7 @@ import { campCall } from './campCallRules';
 import { campWarning, firstWinLine } from './campAdviceRules';
 import { firstWinStep } from './sim/firstWin';
 import { gateHeld, sanctumFirst } from './sim/firstSummon';
-import { nextFight, pointedArmy } from './nextFightRules';
+import { nextFight, openFights, pointedArmy } from './nextFightRules';
 import { castleShopMark, heroesTabMark } from './heroesTabMark';
 import { glyphWord, medal, pbUrl } from './paintedButton';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
@@ -1063,7 +1063,8 @@ export class Home {
     const progress = armyStars(m, next);
     // (the owner's call: with a run going there is no wave line over the bar: Continue already says the wave; only a new army is named)
     // (FIRST-HOUR-2: an army ahead the party is Overmatched for says so plainly, with what to do first, in place of its banner)
-    const warn = !info && !armyCleared(m, next.id) ? campWarning(m, next) : null;
+    // (SECOND-HOUR: with every open fight Overmatched and this army beaten, its next tier says so: no beaten army is named with no reason)
+    const warn = info ? null : !armyCleared(m, next.id) ? campWarning(m, next) : pointedArmy(m) ? null : campWarning(m, next, Math.max(0, openFights(m).find((f) => f.army.id === next.id)?.tier ?? 0));
     // (FIRST-WIN: a newcomer is told the fight to win next, over any army's banner)
     const first = !info ? firstWinLine(m, todayKey(), !!campGate(m)) : null;
     if (first) fr.append(Object.assign(iconEl('div', 'hmBanner hmFirst', first), { role: 'note' }));
