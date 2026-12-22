@@ -219,6 +219,34 @@ const scenes = {
       if (p) { await ev(page, (p) => window.__game.home.openBuildList(p), p); await wait(page, 1200); await shot(page, 'works-drawer'); console.log('   scroll', await scrollOf(page)); await shut(page); }
     } finally { await ctx.close(); }
   },
+  // BUILDING-LOOKS: the Library's card and its looks, one bought by two taps and seen on the map, the longest list, the keep's, a poor save.
+  async looks() {
+    const castle = { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, watchtower: 3, hall: 4, sanctum: 1, heroHall: 1, shrine: 1 };
+    const { ctx, page } = await open(W, H, 'late', { extra: { castle, chapel: true, crowns: 150000, keep: undefined, looks: undefined } });
+    const looks = () => ev(page, () => JSON.stringify([window.__game.meta.crowns, window.__game.meta.looks ?? null]));
+    const pick = (id) => ev(page, (id) => window.__game.home.castle.pick(id), id);
+    const tile = (i) => page.locator('#castleLooks .clLook').nth(i).locator('button');
+    try {
+      await ev(page, () => window.__game.home.show('castle'));
+      await wait(page, 3000); await clear(page);
+      await pick('mageTower'); await wait(page, 900); await shot(page, 'looks-card');
+      await page.locator('[data-looks]').click(); await wait(page, 1600); await shot(page, 'looks-tower');
+      await tile(1).click(); await wait(page, 700); await shot(page, 'looks-ask');
+      const before = await looks(); await tile(1).click(); await wait(page, 1500); await shot(page, 'looks-bought');
+      console.log('  LOOKS', before, '->', await looks());
+      const fit = await ev(page, () => { const b = document.querySelector('#castleLooks .omBody'); return [b.scrollHeight, b.clientHeight, [...b.querySelectorAll('button')].map((x) => Math.round(x.getBoundingClientRect().height)).join()]; });
+      console.log('  LOOKS fit', JSON.stringify(fit));
+      await page.locator('#castleLooks .omBack').click(); await wait(page, 700); await shot(page, 'looks-map');
+      await ev(page, () => window.__game.home.castle.openKeepCard()); await wait(page, 900);
+      await ev(page, () => document.querySelector('[data-looks=keep]').scrollIntoView({ block: 'center' })); await shot(page, 'looks-keepcard');
+      await page.locator('[data-looks=keep]').click(); await wait(page, 1700); await shot(page, 'looks-keep');
+      await tile(2).click(); await wait(page, 700); await tile(2).click(); await wait(page, 1500); await shot(page, 'looks-keep-bought');
+      await page.goBack().catch(() => {}); await wait(page, 600);
+      console.log('  LOOKS Back', await ev(page, () => !document.getElementById('castleLooks')), await looks());
+      await page.reload(); await page.waitForFunction(() => window.__game?.meta, null, { timeout: 40000 });
+      console.log('  LOOKS after a reload', await looks());
+    } finally { await ctx.close(); }
+  },
   // The keep's card (a tap on the keep), its ruler and court pickers, the Trophies wall, a shut plot's words.
   async keep() {
     for (const [name, kind, extra] of [['late', 'late', {}], ['max', 'late', { ...CASTLE_MAX, ...richHeroes() }]]) {
