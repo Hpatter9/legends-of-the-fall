@@ -58,13 +58,13 @@
   /* (no larger than lets its longest word stand whole on a line: `longestWord`) */
   font-size: min(13px, 22cqw, max(8px, calc(97cqw / var(--word, 4))));
   line-height: 1.06;
-  color: #24150a;
+  color: #160c04;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.qbPaper .qbGiver { font-size: 10.5px; }
+.qbPaper .qbGiver { font-size: 10.5px; color: #120a03; }
 .qbPaper .qbWanted, .qbSheet .qbWanted {
   font-family: var(--display);
   font-weight: 900;
@@ -257,7 +257,7 @@
   border: 1px solid #8a6a3a;
   border-radius: 14px;
   background: rgba(255, 240, 200, 0.45);
-  color: #4a3416;
+  color: #3c2a10;
   font: 600 12px var(--body);
 }
 .qbTrack.on { background: #5a7a3a; color: #f6edd4; border-color: #3d5a24; }

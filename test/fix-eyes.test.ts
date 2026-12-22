@@ -90,3 +90,11 @@ test('a screen reader hears the army chip in words, and comes to the heroes on t
   assert.match(main, /pips\.setAttribute\('aria-hidden', 'true'\);/);
   assert.match(css('ornateMenu.ts'), /card\.focus\?\.\(\{ preventScroll: true \}\)/);
 });
+
+test('with animations removed, the chest, the horn and the page\'s own flourishes keep still', () => {
+  assert.match(css('eidolons.css'), /prefers-reduced-motion: reduce\) \{ \.ehHorn\[data-state='ready'\] \.ehAura \{ animation: none; \}/);
+  assert.match(css('pixel.css'), /\.chestPic\.burst, \.chestShow\.lit \.chestGlow \{ animation: none; \} \.chestShow\.lit \.chestSparks \{ display: none; \}/);
+  const fx = css('render/uiFx.ts');
+  for (const f of ['summonBurst', 'recyclePuff']) assert.match(fx, new RegExp(`function ${f}\\([^{]*\\{\\n(?:\\s*//.*\\n)?\\s*if \\(reducedMotion\\(\\)\\) return;`), f);
+  assert.match(fx, /const dx = still \? 0/);
+});

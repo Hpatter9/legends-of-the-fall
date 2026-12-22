@@ -16,7 +16,7 @@ await Promise.all(sizes.map(async (size) => {
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ruler: 'iron_stag' }));
   }, saveOf('late'));
-  await page.goto(base);
+  await page.goto(base, { timeout: 120000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 120000 });
   await page.waitForTimeout(1500);
   await clear(page);

@@ -336,7 +336,10 @@ scene('ult', 'late', async (page) => {
 });
 
 /** A won or lost run's cards to their end: the last card, the recap (begun, done, its foot), then home. */
-const skipFilm = async (page) => { for (let i = 0; i < 4; i++) if (await page.locator('.efSkip').isVisible().catch(() => false)) { await page.locator('.efSkip').click().catch(() => {}); await sleep(page, 1000); } };
+const skipFilm = async (page) => {
+  // (with animations removed, a film's card stands in its place: its way on)
+  if (process.env.REDUCED) { const go = page.locator('.om .omPrimary', { hasText: 'Set out' }); if (await go.isVisible().catch(() => false)) { await go.click(); await sleep(page, 1000); } }
+  for (let i = 0; i < 4; i++) if (await page.locator('.efSkip').isVisible().catch(() => false)) { await page.locator('.efSkip').click().catch(() => {}); await sleep(page, 1000); } };
 /** An unlock's card (an army, a mode opened by the win), pictured and sent on. */
 async function unlocks(page, name) {
   for (let i = 0; i < 4; i++) {
