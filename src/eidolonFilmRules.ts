@@ -87,11 +87,14 @@ export const FILM_CUT_WAIT_MS = 8000;
 
 /** When a playing film is given up on: its length known, `FILM_SLACK_MS` past it; before that, `FILM_START_MS` from the start with
  *  nothing shown (and `FILM_CUT_WAIT_MS` more for a film with a fallback, which may be fetched first). Times in ms from the start of its
- *  playing. */
-export function filmDeadline(started: boolean, lengthS: number, hasFallback = false): number {
-  if (started && Number.isFinite(lengthS) && lengthS > 0) return lengthS * 1000 + FILM_SLACK_MS;
+ *  playing, or from `atS` seconds into it (the game put away and back: only what is left of the film is waited for). */
+export function filmDeadline(started: boolean, lengthS: number, hasFallback = false, atS = 0): number {
+  if (started && Number.isFinite(lengthS) && lengthS > 0) return Math.max(0, lengthS - atS) * 1000 + FILM_SLACK_MS;
   return FILM_START_MS + (hasFallback ? FILM_CUT_WAIT_MS : 0);
 }
+
+/** INTRO-SHADOW: how long the intro's last picture takes to clear off the page it hands over to (the king's pick, raised under it). */
+export const FILM_CLEAR_MS = 320;
 
 /** Every film a chain written so far could have, by name: what `src/films/` may hold. */
 export const FILM_NAMES: readonly string[] = CHAINS.flatMap((c) => FILM_PARTS.map((p) => filmName(c.id, p)));

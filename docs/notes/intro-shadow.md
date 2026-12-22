@@ -1,16 +1,34 @@
-# INTRO-SHADOW: the legend as a shadow play (a video sample)
+# INTRO-SHADOW: the game's intro, the legend as a shadow play
 
-A finished sample of another intro, for the owner to compare with the fast hero roll call a second builder is making. **A sample only:**
-it is not wired into the game, and `src/films/intro.mp4` is untouched. The film, its contact sheet and the look test are in
-`docs/samples/intro-shadow/` on the branch `claude/intro-shadow` (never on main).
+The game's intro (`src/films/intro.mp4`), the owner's choice ("use the shadow play as the new intro"). It took the place of the Blender
+intro ([intro-film-v2.md](intro-film-v2.md)), of which the owner had said "boring and flat and pieced together really roughly", "too
+much slideshow". So there is no painting under a drifting camera anywhere in it: black paper puppets in front of a wall of stained glass,
+lit from behind by a light that moves, every scene turning into the next inside the picture.
 
-The owner on the current intro: "boring and flat and pieced together really roughly", "too much slideshow". So this one has no painting
-under a drifting camera anywhere in it. It is a shadow play: black paper puppets in front of a wall of stained glass, lit from behind by
-a light that moves. Every scene turns into the next inside the picture; there is no fade and no cut to black.
+- **The film:** 720 x 1280, 30 frames a second, 36.5 s, H.264 yuv420p, AAC, faststart, 6.2 MB (the old one was 6.36 MB).
+- **Made by** `sh tools/intro-shadow/make.sh`; **checked by** `node tools/intro-shadow/check.mjs`.
 
-- **Film:** `docs/samples/intro-shadow/intro-shadow.mp4`, 720 x 1280, 30 frames a second, 36.5 s, H.264 yuv420p, AAC, faststart, 7.5 MB.
-- **Contact sheet:** `docs/samples/intro-shadow/intro-shadow-sheet.jpg` (4 frames a second).
-- **Look test:** `docs/samples/intro-shadow/look-test.mp4` (the warlords, the king's window, the ravens: 10.4 s to 22.9 s of the film).
+## In the game
+
+**Where it plays:** as the old one did (FILM-WIRE-2, [film-wire-2.md](film-wire-2.md)): on a brand-new save, after the title card's Begin
+(a tap, so it plays with sound), before the king's pick, once (`introFilm`, `Meta.films`). With reduced motion the card "The story so far"
+offers it with Watch. Nothing else in the game shows the intro, so there is no other place to watch it again. It keeps the old film's name
+in the save, so a save that saw that one is not shown this one, and a save that has its king never comes to it.
+
+**The player** (`src/eidolonFilm.ts`), changed for every film:
+- **Sound:** as loud as the sound switch and the Music slider say (`filmLevel`); it used to play at full whatever they said. A film is one
+  track led by its music, so the Effects slider does not touch it. Safari on an iPhone does not let a page set a video's volume, so
+  there the slider's Off and the sound switch count and the steps between do not.
+- **A phone that refuses sound** before a tap plays it without, says "Tap for sound" at the top left, and a tap brings it. The video is
+  loaded within Begin's own tap, which is what Safari asks for.
+- **Put away and back:** the film and its deadline wait, and go on from there.
+- **The hand-over** (the intro alone): the king's pick is raised whole under the film's last picture (`#kingPick` no longer fades in, which
+  let the loading screen show through), and the picture fades off it in a third of a second, taps going to the pick at once.
+- As before: Skip, Back and Escape end it at once; a film that is missing, broken or does not start in 6 s goes on to the pick; the game's
+  own sound is stopped under it; the service worker keeps it for offline play.
+
+**On the phone:** a phone crops up to 72 px a side of the 720 (at 412 x 915). Every caption, eye, face and the title is inside x 85 to 635
+and clear of Skip.
 
 ## The beat sheet
 
@@ -25,8 +43,7 @@ a light that moves. Every scene turns into the next inside the picture; there is
 | 32.5 to 36.5 | We come back out of the hub: it is the rose of a great window, the keep's outline before it, and cut out of the dark under it the name, **LEGENDS OF THE LAST KEEP**, with the five as figures of light. Held about 2.5 s. | |
 
 Six lines and the name, each on a plane of its own over everything else (`LEGEND` in `film.js`, `uWords` in `gl.js`), so no paper, wipe or change of scene covers it, lit one
-letter after another, and set on the screen at one height and size whatever the camera does. None is laid over the picture as a subtitle. On a 393 x 852 phone the page shows a film with `object-fit: cover`
-(`src/eidolonFilm.ts`), which crops about 65 px from each side of 720; every word, eye and face is inside x 85 to 635.
+letter after another, and set on the screen at one height and size whatever the camera does. None is laid over the picture as a subtitle. 
 
 ## The art, all the game's own
 
@@ -37,7 +54,7 @@ smoothed until it reads as cut paper):
 |---|---|
 | The Lich King, the Demon Lord, the Minotaur | `src/art/cine/foe-lichKing.webp`, `foe-demonLord.webp`, `foe-minotaurChampion.webp` |
 | The Harpooner, Wizard, Archer, Sea Reaver, Banneret | `src/art/heroes/<id>-portrait.webp` |
-| The old king (his outline only: crown, beard, cloak, the open hand) | `src/art/cine/ruler-iron_stag.webp`, jointed at the neck and the shoulder (the director's call: an outline has no colours, so the painting whose colours are wrong may lend its shape) |
+| The old king (his cloak and open hand; the head is a profile drawn for the window, crown, nose and beard) | `src/art/cine/ruler-iron_stag.webp`, jointed at the neck and the shoulder (the director's call: an outline has no colours, so the painting whose colours are wrong may lend its shape) |
 | The keep | the war table's keep, `src/art/war-table/keep-5.webp` |
 | The marching host | walk cycles from `src/art/units/hires/`: the skeleton spearman, the minotaur champion, the black werewolf, the orc brute (and the orc grunt for the nearest soft heads) |
 | The ship on the sea pane | `art-source/ult-showcase/dread-pirate-ghost-ship.png` |
@@ -66,8 +83,8 @@ keep the dark gradients from banding after encoding.
 The game's own music and cues as one arc (`tools/intro-shadow/sound.py`): `solemn` under the realm; `villain` from the first fire to the
 cloak; one held breath at the letter (`camp`, the theme as a music box, very low, with a candle, a quill and the seal's press); then
 `victory`, the theme's hook, from the first land, laid so three of its beats fall on each land's pane and its last chord on the title.
-Cues: a blow and a rumble for each warlord, wings and a great horn for the ravens, a wing between the lands. Levelled like the current
-intro: -19.4 LUFS integrated, peaks at -2.8 dBFS (the current intro measures -19.2 and -2.8).
+Cues: a blow and a rumble for each warlord, wings and a great horn for the ravens, a wing between the lands. Measured: about -19.7 LUFS
+integrated, peaks at -2.8 dBFS, as the game's other films.
 
 I cannot hear sound: the mix was placed by the tracks' written tempos and measured levels, not by ear. It needs a listen.
 
@@ -90,10 +107,10 @@ sh tools/intro-shadow/make.sh     # about ten minutes: prep, two renders side by
 
 - **The sound is unheard.** I cannot hear; the mix is placed by tempo and measured for level. The joins between the four pieces of music
   (5 s, 16.5 s, 22.5 s) and the weight of each cue need a listen.
-- **The king is a head and shoulders.** He is cut from a painting of him facing us, so there is no profile: the crown, the bowed
-  head, the quill and the thrown hand read, but his cloak fills the window's lower left as one black mass, and his bow is small.
-- **The Lich King is a red shadow, not black.** That is on purpose (he is on the hazed plane so the keep and the other two read in
-  front of him), but the direction asked for all three pure black.
+- **The king is a head and shoulders.** His head is a profile now, but his cloak, cut from a painting of him facing us, still fills the
+  window's lower left as one black mass.
+- **The Lich King is dark, not black.** His head and staff stand dark against the fire; his robe pales towards the ground (`uFarDark`),
+  so that the keep reads in front of him.
 - **The Demon Lord and the Minotaur are cut by the frame's sides,** so that the Lich King and the keep have the middle to themselves:
   on a phone, which crops a little more, each keeps its head, eyes and inner wing or axe.
 - **The marching host is four walk cycles, not nine armies.** Spearmen make up most of it, with one minotaur, werewolf and orc brute; a
@@ -105,18 +122,25 @@ sh tools/intro-shadow/make.sh     # about ten minutes: prep, two renders side by
   Their raise of weapons is small.
 - **The ridge's first half second is dim,** before the rose sun is up, and the forest pane is framed by more black (a trunk, far
   trees) than the other three.
-- **About a quarter of a second of full black** as the cloak, and each wing, covers the frame. They are wipes with a ragged edge, not
-  fades, but the frame is black for that long.
+- **A few frames of near black** as the cloak, and each wing, crosses: the frame is wholly covered for about a tenth of a second.
 - **The keep's rock is a plain mound,** and the land's shapes (hills, pines, palms, waves, the lectern) are drawn in code: simple.
 - **The glass is one pattern.** Every scene's panes are the same irregular leading at different sizes; only the king's lancet and the
   rose are designed windows. No tracery, no figures in the glass.
 - The film is 36.5 s, half a second over the 28 to 36 asked for, so that the victory theme's last chord lands on the title.
 
+## Traps
+
+- **Black on black vanishes.** Check every new figure against what is behind it: the Lich King is on the hazed `far` plane, the other two
+  warlords on the `back` plane with a glow climbing them, the march goes behind the keep's rock.
+- **Do not fade a plane by its alpha:** the glass's pattern shows through the figure. Use the back plane's glow (`uFog`) or the far plane's tint.
+- **Captions** are on a plane of their own over everything, by the film's clock (`LEGEND`); nothing in a scene can cover them.
+- **A phone crops 72 px a side:** keep faces, eyes and words inside x 85 to 635.
+- **Grain costs bitrate** (0.022 now), and a page that is rendering keeps the `film.js` it loaded: stop it before rendering again.
+
 ## With more time, or with new art
 
 - **A listen, and a sound pass** by someone who can hear it; perhaps one bell for the seal and a held silence before the ravens.
-- **Painted cut-outs made for this** would lift it most (each a ChatGPT prompt and a row in `docs/art-needed.md` if the owner picks
-  this intro): the old king in profile, standing and bowed over a letter, split at the joints; each hero in a side-on action pose
+- **Painted cut-outs made for this** would lift it most: the old king in profile, standing and bowed over a letter, split at the joints; each hero in a side-on action pose
   with the weapon clear of the body; the three warlords with wings and arms spread; a raven sheet; the keep in true elevation.
 - **Jointed legs and a real walk** for the heroes, so the five can stride up the ridge instead of rising behind it.
 - **Designed windows:** gothic tracery round each land's pane, and the lands' own scenes leaded as pictures rather than taken a pane

@@ -1,5 +1,6 @@
 #!/bin/sh
-# INTRO-SHADOW (docs/notes/intro-shadow.md): renders the film and finishes it into docs/samples/intro-shadow/.
+# INTRO-SHADOW (docs/notes/intro-shadow.md): renders the game's intro and finishes it into src/films/intro.mp4, with its contact sheet in
+# docs/samples/intro-shadow/ (a review sample, never on main).
 #   sh tools/intro-shadow/make.sh            the whole film
 # Needs: npm install (the game's fonts), the installed Chromium with Playwright, ffmpeg, python3 with Pillow.
 # The frames are drawn by the software GL driver, about a second each, so two renders run side by side on half the film each.
@@ -14,9 +15,9 @@ node tools/intro-shadow/render.mjs --from 18.2 --to 36.5 --out "$W/b.mp4" > "$W/
 wait
 printf "file 'a.mp4'\nfile 'b.mp4'\n" > "$W/parts.txt"
 ffmpeg -v error -y -f concat -safe 0 -i "$W/parts.txt" -c copy "$W/video.mp4"
-# (the delivery encode: H.264 yuv420p under 8 MB, two passes so the glass keeps its edges and the dark keeps its steps)
-ffmpeg -v error -y -i "$W/video.mp4" -c:v libx264 -preset slower -b:v 1500k -pass 1 -passlogfile "$W/x264" -pix_fmt yuv420p -an -f mp4 /dev/null
-ffmpeg -v error -y -i "$W/video.mp4" -c:v libx264 -preset slower -b:v 1500k -pass 2 -passlogfile "$W/x264" -pix_fmt yuv420p -an "$W/video-small.mp4"
-python3 tools/intro-shadow/sound.py "$W/video-small.mp4" "$OUT/intro-shadow.mp4"
-python3 tools/intro-shadow/sheet.py "$OUT/intro-shadow.mp4" "$OUT/intro-shadow-sheet.jpg" 4 12
-ls -la "$OUT"
+# (the delivery encode: H.264 yuv420p about 6.2 MB with its sound, two passes so the glass keeps its edges and the dark keeps its steps)
+ffmpeg -v error -y -i "$W/video.mp4" -c:v libx264 -preset slower -b:v 1225k -pass 1 -passlogfile "$W/x264" -pix_fmt yuv420p -an -f mp4 /dev/null
+ffmpeg -v error -y -i "$W/video.mp4" -c:v libx264 -preset slower -b:v 1225k -pass 2 -passlogfile "$W/x264" -pix_fmt yuv420p -an "$W/video-small.mp4"
+python3 tools/intro-shadow/sound.py "$W/video-small.mp4" src/films/intro.mp4
+python3 tools/intro-shadow/sheet.py src/films/intro.mp4 "$OUT/intro-shadow-sheet.jpg" 4 12
+ls -la src/films/intro.mp4

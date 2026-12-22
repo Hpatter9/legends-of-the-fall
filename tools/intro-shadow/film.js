@@ -368,7 +368,7 @@ function lands(t, G, C) {
 
 // ---- the ridge, and the title -------------------------------------------------------------------------------------------------
 
-const FIVE = [['harpooner', 104, 0.245, false], ['archer', 226, 0.25, false], ['banneret', 362, 0.31, false], ['wizard', 506, 0.25, true], ['reaver', 618, 0.245, false]];
+const FIVE = [['harpooner', 126, 0.235, false], ['archer', 238, 0.24, false], ['banneret', 362, 0.3, false], ['wizard', 492, 0.24, true], ['reaver', 598, 0.235, false]];
 function ridge(t, G, C) {
   const u = t - T.ridge; const sun = [360, lerp(950, 520, io(seg(u, 0.0, 2.4)))];
   const zin = inn(seg(u, T.title - T.ridge - 0.42, T.title - T.ridge)); const z = Math.exp(lerp(0, Math.log(8), zin));
@@ -442,7 +442,9 @@ function lords(t, G, C) {
   const u = t - T.lords; const cam = [360, 640 - 6 * u, 1 + 0.008 * u];
   Object.assign(G, { uTexA: tex.keep, uTexB: tex.volcano, uMix: 1, uCam: cam, uTint: [1.0, 0.56, 0.42], uSat: 1.3, uAmb: 0.22,
     uLight: [360, 850], uLightR: 700, uLightI: 1.55 * breath(t), uLightCol: [1.0, 0.5, 0.22], uDark: [0, -1, -470 + 12 * u, 0.3], uCrack: 1 });
-  Object.assign(C, { uLightS: toScreen(cam, [360, 850]), uHaze: 0.55, uShaft: 0.75, uFarTint: [0.17, 0.03, 0.03] });
+  Object.assign(C, { uLightS: toScreen(cam, [360, 850]), uHaze: 0.55, uShaft: 0.75,
+    // (the haze's upper half deepens as the lich king climbs, so his head and staff are dark against the fire)
+    uFarTint: [0.17, 0.03, 0.03], uFarDark: 0.72 * seg(u, 1.4, 3.2) });
   for (const c of [far, mid, nearRaw, back2]) camSet(c, cam);
   C.uFog = [470, 1090, 0.62];
   const eyes = [];
@@ -462,7 +464,7 @@ function lords(t, G, C) {
   // (the demon lord, left, the first: his wings come up folded and open)
   {
     const x = (u - 0.35) / 1.9, k = heave(x), open = back(sat((x - 0.78) / 0.5));
-    const pose = { x: 118, y: lerp(1900, 1120, k), scale: 0.4, rot: 0.035 * Math.sin(x * 6.3) * (1 - sat(x)) - 0.01 + 0.005 * Math.sin(u * 0.8),
+    const pose = { x: 124, y: lerp(1900, 1120, k), scale: 0.4, rot: 0.035 * Math.sin(x * 6.3) * (1 - sat(x)) - 0.01 + 0.005 * Math.sin(u * 0.8),
       sy: 1 + 0.007 * Math.sin(u * 1.1 + 1), parts: { head: { rot: lerp(0.4, 0, back(sat((x - 0.72) / 0.4))) + 0.025 * Math.sin(u * 0.6) },
         wingL: { rot: lerp(-0.2, 0.06, open) + 0.045 * Math.sin(u * 1.2) }, wingR: { rot: lerp(0.2, -0.06, open) - 0.045 * Math.sin(u * 1.2 + 0.4) } } };
     const m = drawPuppet(back2, RIGS.demon, pose, t);
@@ -471,7 +473,7 @@ function lords(t, G, C) {
   // (the minotaur, right: the axe trails him up, then swings to his shoulder)
   {
     const x = (u - 1.3) / 1.9, k = heave(x), sw = back(sat((x - 0.7) / 0.5));
-    const pose = { x: 604, y: lerp(1900, 1120, k), scale: 0.4, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
+    const pose = { x: 584, y: lerp(1900, 1120, k), scale: 0.4, flip: true, rot: -0.035 * Math.sin(x * 6.3) * (1 - sat(x)) + 0.012 + 0.005 * Math.sin(u * 0.7 + 2),
       sy: 1 + 0.007 * Math.sin(u * 1.0 + 2), parts: { head: { rot: lerp(0.38, 0, back(sat((x - 0.72) / 0.4))) + 0.02 * Math.sin(u * 0.65 + 1) },
         axe: { rot: lerp(0.75, -0.3, sw) + 0.02 * Math.sin(u * 0.9), dy: lerp(120, -40, sw) } } };
     const m = drawPuppet(back2, RIGS.mino, pose, t);
@@ -521,7 +523,7 @@ function king(t, G, C) {
   const fling = back(seg(u, 4.86, 5.22));
   const armRot = lerp(lerp(1.02, 0.75, io(seg(u, 2.1, 2.6))) + writing * (0.035 * Math.sin(u * 15) + 0.02 * Math.sin(u * 6.1)) + press, 0, fling);
   const pose = { x: -78 + 3 * bow, y: -512 + 5 * bow + 1.5 * Math.sin(u * 1.9), scale: 0.37, sy: 1 + 0.004 * Math.sin(u * 1.9),
-    parts: { head: { rot: 0.3 * bow - 0.07 * fling + 0.012 * Math.sin(u * 1.3) + writing * 0.02 * Math.sin(u * 3.1) }, arm: { rot: armRot, dx: writing * 4 * Math.sin(u * 7.5) } } };
+    parts: { head: { dy: -RIGS.king.lift, rot: 0.3 * bow - 0.07 * fling + 0.012 * Math.sin(u * 1.3) + writing * 0.02 * Math.sin(u * 3.1) }, arm: { rot: armRot, dx: writing * 4 * Math.sin(u * 7.5) } } };
   const km = drawPuppet(mid, RIGS.king, pose, t);
   // (the quill in his hand, while he writes)
   const qk = seg(u, 2.0, 2.2) * (1 - seg(u, 3.62, 3.72));
@@ -567,11 +569,15 @@ const BANDS = [
 ];
 function bands(t) {
   for (const b of BANDS) {
-    const s1 = seg(t, b.at - b.lead, b.at), s2 = seg(t, b.at + 0.04, b.at + 0.04 + b.trail);
+    // (how far the edge reaches across the screen on its way: the frame is only just covered as the scene behind changes, and the way
+    //  out begins at the screen's side, so the whole black lasts a frame or two)
+    const reach = 360 * Math.abs(Math.cos(b.ang)) + 640 * Math.abs(Math.sin(b.ang)), run = 1840 + b.tooth;
+    const shut = (reach + 910 + b.tooth) / run, opens = (900 - reach) / run;
+    const s1 = seg(t, b.at - b.lead, b.at), s2 = seg(t, b.at, b.at + b.trail);
     if (s1 <= 0 || s2 >= 1) continue;
     over.setTransform(1, 0, 0, 1, 0, 0); over.globalCompositeOperation = 'source-over'; over.clearRect(0, 0, W, H);
-    sweep(over, inn(s1) * 0.3 + s1 * 0.7, b.ang, b.seed, t, b.tooth, b.n, b.round);
-    if (s2 > 0) { over.globalCompositeOperation = 'destination-out'; sweep(over, out(s2) * 0.4 + s2 * 0.6, b.ang, b.seed + 40, t, b.tooth, b.n, b.round); over.globalCompositeOperation = 'source-over'; }
+    sweep(over, shut * (inn(s1) * 0.3 + s1 * 0.7), b.ang, b.seed, t, b.tooth, b.n, b.round);
+    if (s2 > 0) { over.globalCompositeOperation = 'destination-out'; sweep(over, lerp(opens, 1, out(s2) * 0.4 + s2 * 0.6), b.ang, b.seed + 40, t, b.tooth, b.n, b.round); over.globalCompositeOperation = 'source-over'; }
     for (const c of [mid]) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(over.canvas, 0, 0); }
     for (const c of [glow]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.drawImage(over.canvas, 0, 0); c.globalCompositeOperation = 'source-over'; }
   }
@@ -583,7 +589,7 @@ function frame(t) {
     uLight: [360, 900], uLightR: 400, uLightI: 1.2, uAmb: 0.2, uLightCol: [1, 0.8, 0.55], uLight2: [0, 0], uLight2R: 100, uLight2I: 0, uLight2Col: [1, 1, 1],
     uReveal: [360, 640, 9000], uDark: [1, 0, 99999, 0], uCrack: 1, uSat: 1.5, uStars: 0, uTint: [1, 1, 1], uWin: [0, 0, 0, 0], uWinI: 1,
     uRose: [0, 0, 1, 0], uRoseI: 0, uBand: [0, 0, 0, 0], uBandI: 0 };
-  const C = { uTime: t, uLightS: [360, 900], uHaze: 0.5, uShaft: 0.6, uDust: 0.55, uFarTint: [0.05, 0.012, 0.012], uFog: [0, 1, 0], uSeed: Math.round(t * FPS) % 251 };
+  const C = { uTime: t, uLightS: [360, 900], uHaze: 0.5, uShaft: 0.6, uDust: 0.55, uFarTint: [0.05, 0.012, 0.012], uFarDark: 0, uFog: [0, 1, 0], uSeed: Math.round(t * FPS) % 251 };
   const sc = SCENES.find(([a, b]) => t >= a && t < b) ?? SCENES[SCENES.length - 1];
   const blur = sc[2](t, G, C) ?? 6;
   bands(t); legend(t);

@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { ARMIES } from '../src/sim/armies';
 import { FILM_CUT_WAIT_MS, FILM_NAMES, FILM_START_MS, filmDeadline, filmNamed, filmOfBattle, filmPlan } from '../src/eidolonFilmRules';
 import {
@@ -138,6 +138,11 @@ test('the intro: once a save, and only when its file is in', () => {
   assert.deepEqual(introFilm(m, ALL), { name: 'intro', url: 'films/intro.mp4' });
   markFilm(m, 'intro');
   assert.equal(introFilm(m, ALL), undefined);
+  // (INTRO-SHADOW: the shadow play keeps the first intro's name, so a save that saw that one is not shown this; its last picture clears off
+  //  the king's pick, which stands whole under it)
+  assert.ok(existsSync('src/films/intro.mp4'));
+  assert.match(readFileSync('src/storyFilm.ts', 'utf8'), /await playFilm\(film, film\.name === 'intro'\);/);
+  assert.match(readFileSync('src/kingPick.ts', 'utf8'), /#kingPick\.omVeil \{ animation: none;/);
 });
 
 test('the films play by default and never in Auto; reduced motion offers each on its card', () => {

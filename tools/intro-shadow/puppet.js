@@ -18,7 +18,11 @@ export const RIGS = {
     head: { poly: [[250, 0], [650, 0], [650, 230], [600, 300], [380, 300], [260, 210]], pivot: [480, 288], r: 80 },
     axe: { poly: [[655, 30], [1024, 30], [1024, 640], [900, 1130], [690, 1130], [660, 640], [700, 520], [655, 300]], pivot: [745, 520], r: 75 },
   }, eyes: [[476, 170], [514, 173]], eyePart: 'head' },
-  king: { foot: [480, 10], parts: {
+  // (the king's painting faces us, so his head is a profile drawn for the window: crown, brow, nose and a long beard, turned to his letter; it stands
+  // 82 above the painted one, clear of the cloak's collar: `lift`)
+  king: { foot: [480, 10], lift: 82, drawn: { head: `M 434 128 L 416 122 L 402 34 L 442 72 L 462 12 L 492 66 L 522 4 L 542 64 L 580 24 L 576 76 L 612 46 L 600 124 L 586 130
+    L 588 142 C 599 146 604 154 599 162 C 610 176 636 194 641 206 C 642 216 628 218 612 217 C 618 224 628 228 627 234 C 624 239 618 241 617 245
+    C 644 268 650 308 628 354 C 614 380 596 396 580 404 C 554 388 532 362 520 340 L 440 382 C 398 362 380 302 398 246 C 408 210 428 176 434 128 Z` }, parts: {
     head: { poly: [[372, 0], [600, 0], [600, 190], [560, 232], [420, 232], [372, 180]], pivot: [484, 218], r: 52 },
     arm: { poly: [[650, 40], [1010, 40], [1010, 330], [720, 430], [610, 350], [640, 200]], pivot: [648, 300], r: 74 },
   } },
@@ -65,6 +69,7 @@ export function buildRig(rig, img) {
   }
   // (a part that stays in the body too, cloth that only ripples, is rubbed out of the body where it is drawn rippling)
   for (const part of Object.values(rig.parts)) if (part.keep) { b.save(); b.globalCompositeOperation = 'destination-out'; path(b, part.poly); b.fill(); b.restore(); }
+  for (const [name, d] of Object.entries(rig.drawn ?? {})) { const [pc, p] = cv(); p.fill(new Path2D(d)); rig.parts[name].cv = pc; }
   rig.body = body;
   return rig;
 }

@@ -5,17 +5,22 @@
 // Whichever way it ends, the video is stopped, emptied and taken off the page and the blob let go, so nothing of it stays in memory. The
 // game's own sound is held (faded out and its clock stopped, `holdSound`) while it plays, the film carrying its own music, and the screens
 // under it are left out of drawing (`body.filmUp`). FILM-WIRE-2: any film plays by name (`Film`), and one with a fallback (a ruler's cut of
-// the ending, not kept offline) plays its fallback when it cannot be fetched in time.
+// the ending, not kept offline) plays its fallback when it cannot be fetched in time. INTRO-SHADOW: a film is as loud as the sound switch
+// and the Music slider say (`filmLevel`); a phone that refuses its sound before a tap plays it without, and the next tap brings the sound;
+// put away, the film waits, and goes on from there when the game is back; the intro's last picture fades off the page under it (`clear`).
 
-import { holdSound } from './render/sound';
-import { FILM_CUT_WAIT_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
+import { filmLevel, holdSound } from './render/sound';
+import { FILM_CLEAR_MS, FILM_CUT_WAIT_MS, filmDeadline, type Film, type FilmEnd } from './eidolonFilmRules';
 
 const CSS = `
-#filmHost { position: fixed; inset: 0; z-index: 130; background: #000; display: grid; place-items: center; touch-action: none; }
-#filmHost video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+#filmHost, .filmClear { position: fixed; inset: 0; z-index: 130; background: #000; display: grid; place-items: center; touch-action: none; }
+#filmHost video, .filmClear video { width: 100%; height: 100%; object-fit: cover; background: #000; }
 #filmHost .efSkip { position: absolute; right: 10px; top: calc(env(safe-area-inset-top) + 8px); min-width: 64px; min-height: 44px; margin: 0;
   font: 400 14px var(--display); letter-spacing: 0.04em; color: #f2dc9f; background: rgba(12, 10, 8, 0.55); border: 1px solid rgba(242, 220, 159, 0.55);
   border-radius: 8px; padding: 0 14px; opacity: 0.85; }
+#filmHost .efSound { position: absolute; left: 10px; top: calc(env(safe-area-inset-top) + 8px); min-height: 44px; display: grid; place-items: center; padding: 0 8px;
+  font: 400 14px var(--display); letter-spacing: 0.04em; color: #f2dc9f; text-shadow: 0 1px 3px #000; opacity: 0.85; pointer-events: none; }
+.filmClear { pointer-events: none; opacity: 0; transition: opacity ${FILM_CLEAR_MS}ms ease-out; }
 #filmHost .efSkip:active { transform: translateY(1px); }
 @supports (content-visibility: hidden) {
   body.filmUp > :is(#stage, #home, #top, #panel, #gacha, #party, .stallView, .shopView) { visibility: hidden !important; content-visibility: hidden; }
@@ -63,16 +68,17 @@ async function fetchWithFallback(film: Film, signal: AbortSignal): Promise<Blob 
 /** The film playing now, if one is (one at a time). */
 let current: Promise<FilmEnd> | null = null;
 
-/** Play a film over the page; resolves when it is over, saying how. A second call while one plays waits for that one and plays nothing. */
-export function playFilm(film: Film): Promise<FilmEnd> {
+/** Play a film over the page; resolves when it is over, saying how. With `clear` its last picture fades off whatever is raised next,
+ *  already open to taps, in place of going at once. A second call while one plays waits for that one and plays nothing. */
+export function playFilm(film: Film, clear = false): Promise<FilmEnd> {
   if (current) return current.then(() => 'skipped' as const);
-  current = run(film).finally(() => {
+  current = run(film, clear).finally(() => {
     current = null;
   });
   return current;
 }
 
-async function run(film: Film): Promise<FilmEnd> {
+async function run(film: Film, clear: boolean): Promise<FilmEnd> {
   style();
   const host = document.createElement('div');
   host.id = 'filmHost';
@@ -82,6 +88,11 @@ async function run(film: Film): Promise<FilmEnd> {
   video.setAttribute('playsinline', '');
   video.preload = 'auto';
   video.disablePictureInPicture = true;
+  const level = filmLevel();
+  video.volume = level;
+  video.muted = level === 0;
+  // (still in the tap that asked for the film: Safari lets a video sound later if it was loaded in a tap)
+  video.load();
   const skip = document.createElement('button');
   skip.type = 'button';
   skip.className = 'efSkip';
@@ -115,10 +126,47 @@ async function run(film: Film): Promise<FilmEnd> {
   // (the deadline: a film that never starts is given up on; one that starts is let run its length and a little more)
   const arm = (started: boolean): void => {
     clearTimeout(timer);
-    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, video.duration, !!film.fallback));
+    timer = window.setTimeout(() => finish(started ? 'ended' : 'failed'), filmDeadline(started, video.duration, !!film.fallback, video.currentTime));
   };
-  video.addEventListener('playing', () => arm(true), { once: true });
+  let playing = false;
+  video.addEventListener('playing', () => {
+    playing = true;
+    if (!document.hidden) arm(true);
+  });
   arm(false);
+
+  // (with sound: the film follows a tap, so the phone allows it; if it will not, the film plays muted rather than not at all, and says a
+  //  tap brings the sound; never waited on, so a play that never settles still ends at the deadline)
+  const sound = document.createElement('span');
+  sound.className = 'efSound';
+  sound.textContent = 'Tap for sound';
+  const start = (): void => {
+    if (over || !video.src || document.hidden) return;
+    video.play().catch(() => {
+      if (over || document.hidden) return;
+      if (level > 0 && !video.muted) host.append(sound);
+      video.muted = true;
+      video.play().catch(() => !over && !document.hidden && finish('failed'));
+    });
+  };
+  host.addEventListener('click', () => {
+    if (sound.isConnected) {
+      sound.remove();
+      video.muted = false;
+    }
+    if (video.paused) start();
+  });
+  // (the game put away: the film and its deadline wait, and go on from there when it is back)
+  const onSight = (): void => {
+    if (document.hidden) {
+      clearTimeout(timer);
+      video.pause();
+    } else {
+      arm(playing);
+      start();
+    }
+  };
+  document.addEventListener('visibilitychange', onSight);
 
   // (the fetch races the film's own end: a fetch that hangs is called off at the start's deadline, and the card shows then)
   const fetching = new AbortController();
@@ -129,23 +177,30 @@ async function run(film: Film): Promise<FilmEnd> {
     else if (!over) {
       blobUrl = URL.createObjectURL(blob);
       video.src = blobUrl;
-      // (with sound: the film follows a tap, so the phone allows it; if it will not, the film plays muted rather than not at all; never
-      //  waited on, so a play that never settles still ends at the deadline)
-      video.play().catch(() => {
-        if (over) return;
-        video.muted = true;
-        video.play().catch(() => finish('failed'));
-      });
+      start();
     }
     return await ended;
   } finally {
     clearTimeout(timer);
     window.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onSight);
     video.pause();
-    video.removeAttribute('src');
-    video.load();
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    host.remove();
+    const empty = (): void => {
+      video.removeAttribute('src');
+      video.load();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      host.remove();
+    };
+    if (clear) {
+      // (what comes next is raised before the page is drawn again; the picture stands over it for two frames, then fades)
+      skip.remove();
+      sound.remove();
+      host.removeAttribute('id');
+      host.className = 'filmClear';
+      host.style.opacity = '1';
+      requestAnimationFrame(() => requestAnimationFrame(() => (host.style.opacity = '')));
+      setTimeout(empty, FILM_CLEAR_MS + 80);
+    } else empty();
     document.body.classList.remove('filmUp');
     holdSound(false);
   }

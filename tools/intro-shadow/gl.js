@@ -158,7 +158,7 @@ export const COMP = COMMON + `
 uniform sampler2D uGlass, uFar, uBack, uMid, uNear, uGlow, uWords;
 uniform vec3 uFog;              // the glow that climbs the back plane: from y, to y (screen), how strong
 uniform vec2 uLightS;           // the light, on the screen
-uniform float uHaze, uShaft, uDust; uniform vec3 uFarTint; uniform float uSeed;
+uniform float uHaze, uShaft, uDust; uniform vec3 uFarTint; uniform float uFarDark; uniform float uSeed;
 out vec4 o;
 vec3 soft(sampler2D t, vec2 uv, float j){
   vec2 jt = (h2(gl_FragCoord.xy + j) - 0.5)/uRes*24.0;
@@ -182,7 +182,9 @@ void main(){
   sh = sh/12.0 * uShaft * (0.55 + 0.9*dust);
   c += sh;
   // (the far plane: paper seen through the lit air, not black)
-  c = mix(c, uFarTint + bloom*0.16 + sh*0.22, far.a*0.975);
+  // (uFarDark deepens its upper half, so a head stands out against the fire while the foot stays pale behind the keep)
+  float fdk = 1.0 - uFarDark*(1.0 - smoothstep(0.36, 0.58, 1.0 - uv.y));
+  c = mix(c, (uFarTint + bloom*0.16 + sh*0.22)*fdk, far.a*0.975);
   // (the back plane: black giants, the fire's glow climbing over them from the ground on a long slope)
   float bk = texture(uBack, suv).a;
   if(bk > 0.0){ float fy = (1.0 - uv.y)*uRes.y; float f = smoothstep(uFog.x, uFog.y, fy); f = f*f*uFog.z;

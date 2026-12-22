@@ -19,7 +19,8 @@ export async function playStory(film: Film | undefined): Promise<StoryFilmHow> {
   const plan = filmPlan(film, reducedMotion());
   if (plan === 'card' || !film) return 'none';
   if (plan === 'play') {
-    await playFilm(film);
+    // (INTRO-SHADOW: the intro's last picture fades off the king's pick)
+    await playFilm(film, film.name === 'intro');
     return 'played';
   }
   await offerFilm(film);
