@@ -113,7 +113,7 @@ player sees a rune every won wave and two at a boss (measured: Orc Warband 1 a w
 No recorded fight moves: fixes 1, 2 and 4 are words, 3 touches only no-lives quest battles with the Chalice set, 5 only what a won
 road wave puts in the bag.
 
-## For the owner (nothing changed)
+## For the owner, as found in round one (1 to 5 are settled: see "Round two" below)
 
 1. **The Scout's Ledger and the Codex of Weakness do nothing in the daily and in a quest battle.** Only an army run and the Long
    Road have an army's weakness (`Battle.foeArmy`); measured, every blow there is the same with either relic set.

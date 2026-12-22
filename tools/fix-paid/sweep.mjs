@@ -25,7 +25,8 @@ await Promise.all(Array.from({ length: Number(arg('--jobs', 4)) }, async () => {
     appendFileSync(out, JSON.stringify({ ...j, ...JSON.parse(text) }) + '\n');
   }
 }));
-// (each cell: the clear rate with both off, and what each arm moves it by, run against the same run; ± is two standard errors of that)
+// (each cell: the clear rate and the waves won with both off, then what each arm moves the two by, each run against the same run with both
+//  off; ± is two standard errors of that)
 const all = readFileSync(out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const cells = [...new Set(all.map((x) => x.cell))].sort((a, b) => { const [x, y] = [a, b].map((s) => s.split(':').map(Number)); return x[1] - y[1] || x[0] - y[0] || x[2] - y[2]; });
 const names = ['Normal', 'Hard', 'Elite', 'Legendary', 'Mythic'];
@@ -35,12 +36,14 @@ for (const c of cells) {
   const xs = all.filter((x) => x.cell === c);
   const join = (k) => xs.map((x) => x[k]).join('');
   const off = join('off');
-  const rate = (s) => ([...s].filter((v) => v === '1').length / s.length) * 100;
-  console.log(`| ${xs[0].army} | ${names[xs[0].t]} | ${xs[0].L} | ${off.length} | ${rate(off).toFixed(1)}% | ${ks.map((k) => {
-    const s = join(k);
-    const d = [...s].map((v, i) => Number(v) - Number(off[i]));
-    const mean = d.reduce((a, b) => a + b, 0) / d.length;
-    const se = Math.sqrt(d.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, d.length - 1) / d.length);
-    return `${mean >= 0 ? '+' : ''}${(mean * 100).toFixed(1)} ± ${(se * 200).toFixed(1)}`;
-  }).join(' | ')} |`);
+  const waves = (k) => xs.flatMap((x) => x[`${k}W`]);
+  const offW = waves('off');
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+  const pair = (v, w, x, dp) => {
+    const d = v.map((n, i) => (Number(n) - Number(w[i])) * x);
+    const m = mean(d);
+    const se = Math.sqrt(d.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, d.length - 1) / d.length);
+    return `${m >= 0 ? '+' : ''}${m.toFixed(dp)} ± ${(se * 2).toFixed(dp)}`;
+  };
+  console.log(`| ${xs[0].army} | ${names[xs[0].t]} | ${xs[0].L} | ${off.length} | ${mean([...off].map((v) => v * 100)).toFixed(1)}%, ${mean(offW).toFixed(2)} waves | ${ks.map((k) => `${pair([...join(k)], [...off], 100, 1)}; ${pair(waves(k), offW, 1, 2)}`).join(' | ')} |`);
 }
