@@ -182,14 +182,14 @@ test('the standard has a bottom drawer, its veil is light, and a ware at the sta
 
 test('March orders: a plain march with nothing open gives no orders; the picks become the run orders', () => {
   const m = newMeta(7);
-  const plain = defaultPicks(m, 'orcs');
+  const plain = defaultPicks(m);
   assert.equal(plain.chosen, 'plain');
   assert.equal(ordersOf(plain, 99), undefined, 'nothing open: a plain march');
   assert.equal(marchLine(plain), 'Plain march');
   // (a Cursed march carries the run's own curse, from its seed)
   assert.deepEqual(ordersOf({ chosen: 'cursed' }, 1234), { mod: 'cursed', curse: curseFor(1234) });
-  // (the Vigil, the road and the spare go with the march)
-  assert.deepEqual(ordersOf({ chosen: 'scouted', vigil: 'swift', road: 'snow', spare: 'meteor' }, 5), { mod: 'scouted', vigil: 'swift', route: 'snow', spare: 'meteor' });
+  // (the Vigil and the spare go with the march)
+  assert.deepEqual(ordersOf({ chosen: 'forced', vigil: 'swift', spare: 'meteor' }, 5), { mod: 'forced', vigil: 'swift', spare: 'meteor' });
 });
 
 test('a note in a menu keeps the room its words need, however full the card', () => {

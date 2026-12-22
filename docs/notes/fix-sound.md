@@ -92,29 +92,39 @@ Two tracks are decoded afresh each run, as three at most are kept.
 **On a plane:** `probe.mjs offline`: with every sound in the worker's keeping and the server gone, all 220 sound files decoded, the page took its 132
 recordings, and all twelve tracks played from their own files. The whole offline tour (`tools/fix-first-hour/offline.mjs`): passes, on 0.799.0 with the first batch in it: 3,320 files kept, 1,232 asked for with the server stopped, none failed.
 
-## The quiet moments: a proposal, nothing built
+## The quiet moments
 
-Every button ticks. These moments have nothing more. All but the last two could use a sound the game has:
+Every button ticked, and these moments had nothing more. Each now plays a sound the game had already (the director's yes; no new cue was made):
 
-| Moment | Now | Proposed |
-| --- | --- | --- |
-| The king's level, and a spell learnt (`kingMoment.ts`) | silent, a plate alone | `levelUp`, as a hero's level has |
-| A spell ranked up, a passive or key taken (the king's page) | a tick | `runeSet` |
-| A Boon picked at a road mid-boss (`roadBoonsView.ts`) | a tick | `runeMerge` |
-| A waystone's card at the camp (`showWaystones`) | silent | `setChime3`, and `coinClaim` on its button |
-| A trait set claimed in the Hall (`hallView.ts`) | a tick | `coinClaim` |
-| "Unlocked" after a scene (`revealCard.ts`) | silent | `setChime2` |
-| A hero's plates as it rises (`risePlates.ts`), after a wave | silent (a merge has its own) | `sparkle`, once for them all |
-| A trait's tier waking on the deploy ("Synergy active!") | silent | `shieldHum`, soft |
-| A camp, a building or a hero tapped on the painted maps | silent until a page opens | a new, softer tick: a finger on parchment (made by the synth, no file) |
-| The king chosen (`kingPick.ts`), the one choice that lasts | a tick | a new short cue: his school's colour over the great horn, or `greatHorn` alone |
+| Moment | Its sound |
+| --- | --- |
+| The king's level, and a spell learnt (`kingMoment.ts`) | `levelUp`, as a hero's level has; a level waits 0.9 s, as it comes with a wave won |
+| A spell ranked up or enhanced, a passive raised, a key taken (`kingView.ts`) | `runeSet` |
+| A Boon taken at a road mid-boss (`roadBoonsView.ts`) | `runeMerge` |
+| The waystones' card at the camp (`roadView.ts`) | `setChime3`, and `coinClaim` as it closes |
+| A trait set claimed in the Hall (`hallView.ts`) | `coinClaim` |
+| "Unlocked" after a scene (`revealCard.ts`) | `setChime2` |
+| The heroes' plates after a wave (`main.ts` `showKindsRisen`) | `sparkle`, once for them all |
+| A trait's perk waking on the deploy | `shieldHum`, soft; once, not again at each wave's deploy, nor in an auto-replay |
+| The king chosen (`kingPick.ts`) | the great horn at half its level |
+| A camp, a building, a hero or a waystone tapped on a painted map | the button's tick at half its level (`mapTick`) |
 
 Left quiet on purpose: Settings, the codex, the odds, credits, tutorials, the daily's card.
 
 ## Films
 
-A film plays as loud as it was made. The 44 in `src/films` (the rulers' own endings not among them) measure from -16.1 (Gorm's trial) to -28.3 LUFS (Nivra's trial), 12 LU apart, where the game's music
-plays at about -25: one film is twice as loud as another. Proposed: bring each file's sound to one loudness (-23, the picture untouched).
+The 53 films (the rulers' nine endings among them) were made from -16.1 (Gorm's trial) to -28.3 LUFS (Nivra's trial): one twice as loud as another, and
+most of them 3 to 6 LU over the game's music. `src/filmLoudness.json` holds each one's measure (`node tools/fix-sound/films.mjs`; `--check` holds the files
+to it) and `filmGain` (`src/filmGainRules.ts`) says how far to turn each down, to -24 LUFS. The player (`run` in
+`src/eidolonFilm.ts`) sets the film's volume to that times the player's own (`filmLevel`), by the name of the film that really plays: a ruler's cut
+of the ending and the fallback that may stand in for it each have their own.
+
+- **Too quiet to be helped so:** a video can only be turned down. `nivra-trial` (-28.3), `nivra-binding` (-26.4) and `vaelkhar-part` (-25.0) play as they
+  are, and are to be put right (to -24 LUFS) when those films are next made again.
+- **For an iPhone version:** Safari on an iPhone does not let a page set a video's volume, so the table does nothing there. The way then is to level the
+  films' sound as a release is built: the picture copied as it is, the sound alone encoded at the table's gain (ffmpeg on the machine that builds), nothing
+  added to the repository. It would lift the three quiet films too. Every film's file changes once, so an installed game fetches them all again.
+  The director's choice for now is the table alone: the owner plays on Android.
 
 ## Not checked
 
@@ -130,5 +140,6 @@ plays at about -25: one film is twice as loud as another. Proposed: bring each f
 4. **A boss's entrance.** The drone, the name, then the boss's track straight through into the fight.
 5. **An army beaten.** The fanfare alone, with no second jingle under it.
 6. **The scenes' whoosh** at a hard cut or flash: there now, and not too much?
-7. **The boss's track after about a minute:** can you hear it loop?
-8. **On the phone:** lock it mid-fight and come back; take a call; pull the headphones out; mute and unmute.
+7. **The king chosen, the king's level, a perk waking, taps on the maps:** the table of quiet moments above. Any that nags?
+8. **The boss's track after about a minute:** can you hear it loop?
+9. **On the phone:** lock it mid-fight and come back; take a call; pull the headphones out; mute and unmute.

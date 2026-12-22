@@ -5,6 +5,7 @@
 
 import { menuFoot, menuWell, ornateMenu } from './ornateMenu';
 import { storageStandIn } from './storageSafe';
+import { isQuotaError } from './sim/saveGuard';
 import { browsingOf, canHold, HOME_TIP_KEY, keepElsewhereLines, noticeFor, STORAGE_WORDS, type BrowserFlags } from './storageRules';
 
 /** What the page knows of where it runs. */
@@ -106,7 +107,7 @@ export async function tellStorage(store: Storage = localStorage): Promise<void> 
   askToKeep();
   const f = browserFlags();
   // (IPHONE-SAVES 2: a storage held in memory, the browser's out of reach, holds a write but keeps nothing)
-  const holds = canHold(store) && !storageStandIn();
+  const holds = canHold(store, undefined, isQuotaError) && !storageStandIn();
   let tipSeen = false;
   try {
     tipSeen = store.getItem(HOME_TIP_KEY) !== null;

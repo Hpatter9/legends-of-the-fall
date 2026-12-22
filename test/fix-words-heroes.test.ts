@@ -4,7 +4,7 @@
 // sheet says may point at something gone. When a balance pass moves a knob these tests fail until the words are moved with it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { readyBattle } from './helpers';
 import { CHARGE_MAX, KITS, ULT_LEVEL, keyOf, type Passive } from '../src/sim/abilities';
 import { CHARGE_TO_POOL, HERO_KITS, RES, SKILL2_LEVEL, SKILL3_LEVEL, SLOT_LEVELS } from '../src/sim/heroKits';
@@ -20,6 +20,7 @@ import { TUNE1 } from '../src/sim/kits/table';
 import { LEVEL_STEPS, LV5_DUR, LV5_POW, levelSteps } from '../src/sim/skillLevels';
 import { PASSIVES } from '../src/sim/awaken';
 import { TREES } from '../src/sim/talents';
+import { HERO_NAMES } from '../src/sim/heroNames';
 import { HERO_STORY } from '../src/sim/codexLore';
 import { DUO_COMBOS } from '../src/sim/duoCombos';
 import { SHOWCASES } from '../src/ultShowRules';
@@ -315,7 +316,7 @@ test('no hero\'s words point at what is gone', () => {
 
 /** The heroes who are "she" (by the given name in `heroNames.ts` and the heritage notes) and the ones that are "it" (two machines and a star
  *  dragon); every other hero is "he". */
-const SHE: readonly string[] = ['kunoichi', 'archer', 'lightningMage', 'kitsune', 'gorgon', 'cleric', 'druid', 'ranger', 'warlock', 'illusionist', 'gunslinger', 'beastmaster', 'timeWitch', 'priestess', 'dragoon',
+const SHE: readonly string[] = ['kunoichi', 'archer', 'lightningMage', 'kitsune', 'gorgon', 'cleric', 'druid', 'ranger', 'wanderer', 'illusionist', 'gunslinger', 'beastmaster', 'timeWitch', 'priestess', 'dragoon',
   'hemomancer', 'dhampir', 'geomancer', 'falconer', 'banneret', 'astralSphinx', 'mirageDancer', 'astrologer', 'inquisitor', 'seraph', 'ilyra', 'nyxara'];
 const IT: readonly string[] = ['rifleBot', 'siegeBot', 'astrax'];
 const pronounOf = (kind: string): 'he' | 'she' | 'it' => (SHE.includes(kind) ? 'she' : IT.includes(kind) ? 'it' : 'he');
@@ -351,6 +352,17 @@ test('every line said of a hero uses its own pronoun: he, she, or it for the mac
       if (!ps.includes('she')) assert.ok(!SHE_WORDS.test(line), `${d.id}: "${line}"`);
     }
   }
+});
+
+test('Rhian and Zenon: their old names are nowhere a player can read', () => {
+  assert.equal(HERO_NAMES.wanderer.name, 'Rhian');
+  assert.equal(HERO_NAMES.warlock.name, 'Zenon');
+  // (whole words with a capital, so the saved quests' ids, `zofiaAudit` and its kin, may stay)
+  const old = /\b(Rhys|Zofia)\b/;
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+  const files = [...walk('src').filter((f) => /\.(ts|html|json)$/.test(f)), 'docs/lines/new-lines.json'];
+  assert.ok(files.length > 300, 'the source was read');
+  assert.deepEqual(files.filter((f) => old.test(readFileSync(f, 'utf8'))), []);
 });
 
 test('the live panel\'s marks say what the fight does', () => {

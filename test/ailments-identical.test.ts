@@ -32,6 +32,8 @@
 // (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `daily` alone: the armies'
 // strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
 // No other scenario moved.)
+// (FIX-LATE-GAME, the owner's yes, docs/notes/fix-late-game.md, re-recorded from the tests' own output the three scenarios with a demon in them left out over
+// ground nobody stands on: it flies back in (`walksOf`), where it stood still to the end of the fight. Every other scenario keeps its hash.)
 import { ARCANA_SHARE } from '../src/sim/abilities';
 import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';

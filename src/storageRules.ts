@@ -87,15 +87,17 @@ export const HOME_TIP_KEY = 'legends.homeTip';
 export const PROBE_KEY = 'legends.probe';
 
 /** Whether the storage holds a write: a value written, read back the same and removed. False when any step throws (storage switched off,
- *  Safari's "Block All Cookies") or the value does not come back. */
-export function canHold(store: Pick<Storage, 'setItem' | 'getItem' | 'removeItem'>, value = String(Date.now())): boolean {
+ *  Safari's "Block All Cookies") or the value does not come back. FIX-SAVES 3: a storage that is only full holds what is in it, the keep too
+ *  (the player was told of a private window, and to open the game elsewhere): that is said by the first save it refuses, `saveNotice.ts`.
+ *  One that calls itself full with nothing in it holds nothing (an old iPhone's Private Browsing). `isFull` tells a full storage's error. */
+export function canHold(store: Pick<Storage, 'setItem' | 'getItem' | 'removeItem'> & { readonly length?: number }, value = String(Date.now()), isFull: (e: unknown) => boolean = () => false): boolean {
   try {
     store.setItem(PROBE_KEY, value);
     const back = store.getItem(PROBE_KEY);
     store.removeItem(PROBE_KEY);
     return back === value;
-  } catch {
-    return false;
+  } catch (e) {
+    return isFull(e) && (store.length ?? 0) > 0;
   }
 }
 

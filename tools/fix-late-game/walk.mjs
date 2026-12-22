@@ -20,6 +20,8 @@ const OUT = opt('--out', 'out/fix-late-game');
 const W = Number(opt('--w', 393));
 const H = { 393: 852, 360: 780, 412: 915 }[W] ?? 852;
 const ONLY = opt('--only', '').split(',').filter(Boolean);
+/** The longest one scene may take (`--limit` seconds). */
+const LIMIT = 1000 * Number(opt('--limit', '150'));
 const DUMP = args.includes('--dump');
 
 /* ------------------------------------------------------------------------------------------------ the report of every walk so far */
@@ -381,7 +383,7 @@ const SCENES = {
     for (const s of await clear(w, 8)) say('castle told', s);
     await shot(w, 'castle-map');
     await dump(w, '#home .hmPage:not([hidden])');
-    for (const id of ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'watchtower', 'hall', 'shrine', 'sanctum', 'heroHall']) {
+    for (const id of ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'hall', 'shrine', 'sanctum', 'heroHall']) {
       await ev(w, (id) => { const h = window.__game.home; id === 'chapel' && !h.meta.chapel ? h.openChapel() : h.openBuilding(id); }, id).catch((e) => w.fails.push(`castle ${id}: ${e.message.split('\n')[0]}`));
       await wait(w, 500);
       if (!(await ev(w, () => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].some((e) => e.checkVisibility?.())))) { say('building', `${id}: no card`); continue; }
@@ -713,7 +715,7 @@ const SCENES = {
       const told = await clear(w, 2, '#party');
       for (const s of told) say('on the way to the fight', s);
       if (st.go) await tap(w, '#ptGo');
-      else if (st.phase === 'deploy' && st.placed < 3 && st.hire) { await w.page.locator('#summon').click({ force: true }).catch(() => {}); await wait(w, 500); await ev(w, () => window.__game.autoPlace?.()); }
+      else if (st.phase === 'deploy' && st.placed < 3 && st.hire) { await w.page.locator('#summon').click({ force: true }).catch(() => {}); await wait(w, 500); await ev(w, () => { const g = window.__game; g.autoPlace?.(); if (!g.b.units.some((u) => u.side === "hero")) g.autoArrange?.(); }); }
       else if (st.phase === 'deploy' && st.fight) { await shot(w, 'loss-deploy', { ms: 200 }); await w.page.locator('#fight').click({ force: true }).catch(() => {}); }
       else if (st.phase === 'deploy' && st.auto) await w.page.locator('#auto').click({ force: true }).catch(() => {});
       await wait(w, 700);
@@ -776,7 +778,7 @@ for (const save of which) {
       w.scene = String(Object.keys(SCENES).indexOf(n)).padStart(2, '0');
       w.n = 0;
       try {
-        await Promise.race([SCENES[n](w), new Promise((_, no) => setTimeout(() => no(new Error('scene took over 150 s')), 150000))]);
+        await Promise.race([SCENES[n](w), new Promise((_, no) => setTimeout(() => no(new Error(`scene took over ${LIMIT / 1000} s`)), LIMIT))]);
       } catch (e) {
         w.fails.push(`${n}: ${String(e.message).split('\n')[0]}`);
         console.log(`  FAIL ${n}: ${String(e.message).split('\n')[0]}`);

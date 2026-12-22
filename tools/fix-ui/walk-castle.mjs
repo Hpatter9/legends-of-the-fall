@@ -31,7 +31,7 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
 /* ------------------------------------------------------------------------------------------------ the saves */
 const CASTLE_NEW = { castle: { treasury: 0, barracks: 0, armoury: 0, mageTower: 0, stable: 0, library: 0 }, chapel: false, keep: { plots: {} }, crowns: 5 };
 const CASTLE_MID = { castle: { treasury: 3, barracks: 4, armoury: 3, mageTower: 2, stable: 2, library: 3, chapel: 2, heroHall: 1, sanctum: 1 }, chapel: true };
-const CASTLE_MAX = { castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, watchtower: 3, hall: 4, heroHall: 1, sanctum: 1, shrine: 1 }, chapel: true };
+const CASTLE_MAX = { castle: { treasury: 5, barracks: 7, armoury: 7, mageTower: 7, stable: 5, library: 5, chapel: 3, hall: 4, heroHall: 1, sanctum: 1, shrine: 1 }, chapel: true };
 /** Every hero owned at the top level and rank, twice awakened: the richest save. */
 const richHeroes = () => ({
   unlocked: [...K.ALL_HEROES],
@@ -129,7 +129,7 @@ async function heroPages(kinds, max) {
   } finally { await ctx.close(); }
 }
 
-const SITES = ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'watchtower', 'hall', 'shrine', 'sanctum', 'heroHall'];
+const SITES = ['treasury', 'barracks', 'armoury', 'mageTower', 'stable', 'library', 'chapel', 'hall', 'shrine', 'sanctum', 'heroHall'];
 
 /* ------------------------------------------------------------------------------------------------ the scenes */
 const scenes = {
@@ -209,7 +209,7 @@ const scenes = {
     try {
       await castle(page);
       await shot(page, 'works-map');
-      for (const id of ['barracks', 'mageTower', 'watchtower']) {
+      for (const id of ['barracks', 'mageTower', 'hall']) {
         await ev(page, (id) => window.__game.home.openBuilding(id), id);
         await wait(page, 500);
         await shotBoth(page, `works-card-${id}`);

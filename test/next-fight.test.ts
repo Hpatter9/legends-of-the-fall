@@ -5,7 +5,8 @@ import { ARMIES } from '../src/sim/armies';
 import { xpFor } from '../src/sim/levels';
 import { newMeta, type Meta } from '../src/sim/meta';
 import { readFileSync } from 'node:fs';
-import { nextFight, openFights, tierCleared } from '../src/nextFightRules';
+import { focusAfterClear, nextFight, openFights, pointedArmy, tierCleared } from '../src/nextFightRules';
+import { newcomer } from '../src/sim/firstWin';
 import { campWarning } from '../src/campAdviceRules';
 import { campStates } from '../src/warTableRules';
 import { HEROES } from '../src/sim/units';
@@ -62,9 +63,25 @@ describe('NEXT-FIGHT', () => {
   });
 
   it('the camp, the war table, the win\'s focus and the army page all read it', () => {
-    assert.match(readFileSync('src/home.ts', 'utf8'), /const front = nextFight\(m\)\?\.army \?\? open\.find/);
-    assert.match(readFileSync('src/warTableView.ts', 'utf8'), /const ready = nextFight\(m\);/);
-    assert.match(readFileSync('src/main.ts', 'utf8'), /const focus = nextFight\(this\.meta\)\?\.army\.id \?\? armiesFocusAfterClear/);
+    // (FIRST-WIN: through `pointedArmy`, the next fight's army, or a newcomer's first army again)
+    assert.match(readFileSync('src/nextFightRules.ts', 'utf8'), /pointedArmy = [^\n]*=> nextFight\(m\)\?\.army \?\? \(newcomer/);
+    assert.match(readFileSync('src/home.ts', 'utf8'), /const front = pointedArmy\(m\) \?\? open\.find/);
+    assert.match(readFileSync('src/warTableView.ts', 'utf8'), /const ready = pointedArmy\(m\);/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /const focus = focusAfterClear\(this\.meta, army\.id, next\?\.id/);
     assert.match(readFileSync('src/armiesView.ts', 'utf8'), /ready\?\.army\.id === a\.id \? ready\.tier :/);
+  });
+
+  // (the director: the war table opens at the camp the clear has just unlocked; FIRST-WIN's rule for a newcomer comes first)
+  it('after a clear the army just opened comes first, but a newcomer is pointed where the camp points', () => {
+    const m = afterHard(14);
+    assert.equal(newcomer(m), false);
+    assert.equal(focusAfterClear(m, 'beasts', 'wildwood', true), 'wildwood');
+    assert.equal(focusAfterClear(m, 'beasts', undefined, true), nextFight(m)?.army.id ?? 'beasts', 'none opened: as before');
+    const met = { waves: 15, best: 15, won: 15, clears: 1, stars: {} };
+    const young = { ...afterHard(14), armies: { orcs: met } as unknown as ReturnType<typeof afterHard>['armies'] };
+    young.xp = {};
+    assert.equal(newcomer(young), true);
+    assert.equal(focusAfterClear(young, 'orcs', 'undead', true), pointedArmy(young)!.id);
+    assert.notEqual(focusAfterClear(young, 'orcs', 'undead', true), 'undead');
   });
 });

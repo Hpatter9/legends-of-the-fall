@@ -24,6 +24,7 @@ import { DUCHESS_COSMETICS, wornCostume, type DuchessCosmeticId } from './render
 import { closePicker, openPicker } from './settingsPicker';
 import { appUpdate, STORE } from './appUpdate';
 import { openCredits } from './credits';
+import { fetchingRow } from './updateProgress';
 import { EARLIER, UPDATES, releaseOf, updatesUnseen } from './updates';
 import { NEMESIS } from './sim/nemesis';
 import { CUT_MODES, type CutMode } from './tauntCutRules';
@@ -484,7 +485,8 @@ function updatesRows(): HTMLElement[] {
     p.append(b, document.createTextNode(e.summary));
     earlier.append(p);
   }
-  return [...rows, earlier];
+  // (UPDATE-PROGRESS: a new version on its way says how far it has come, here alone)
+  return [fetchingRow(), ...rows, earlier];
 }
 
 /** About: the game's name, its version and where the art and sound come from. */

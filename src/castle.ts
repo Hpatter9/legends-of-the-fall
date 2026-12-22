@@ -3,7 +3,7 @@
 
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
-import { siteTop, type SiteId } from './sim/castle';
+import { type SiteId } from './sim/castle';
 import { keepPills } from './castleTab';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
@@ -43,8 +43,6 @@ import manorUrl from './art/castle/manor.png';
 import chapelUrl from './art/castle/chapel.png';
 // (DEPTH-BUILD: the three room buildings' own pictures, halved to the castle pictures' size by tools/castle/import-room-art.py: docs/notes/int-330.md)
 import { roomIcon } from './roomIcons';
-import watchtowerUrl from './art/castle/watchtower.png';
-import watchtowerGrandUrl from './art/castle/watchtower_grand.png';
 import hallUrl from './art/castle/hall_of_legends.png';
 
 // Hall props & treasures that appear as you upgrade your kingdom
@@ -58,7 +56,7 @@ import bootsUrl from './art/items/cloud_treads.png';
 import tomeUrl from './art/items/hourglass.png';
 import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
-import { isPainted, buildingArt, gateArtUrl, isGateArt } from './castleArt';
+import { buildingArt, gateArtUrl, isGateArt } from './castleArt';
 import { heroName } from './sim/heroNames';
 
 export interface ChamberDef {
@@ -154,17 +152,6 @@ export const CHAMBERS: ChamberDef[] = [
     lore: 'The consecrated cathedral of the Keep. Its rooms keep watch over your fallen: Vigil, then Last Rites.',
   },
   {
-    id: 'watchtower',
-    name: 'Watchtower',
-    relicName: 'Scout\'s Glass',
-    edificeUrl: watchtowerUrl,
-    icon: bootsUrl,
-    glow: '#93c5fd',
-    statName: 'March orders',
-    perLevelShort: 'Opens rooms',
-    lore: 'Lookouts on the walls: they open the march orders before a run, and in time the roads.',
-  },
-  {
     id: 'hall',
     name: 'Mentors’ Lodge',
     relicName: 'Mentor\'s Laurel',
@@ -200,9 +187,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-export function lookPicture(id: PlotId | SiteId, level: number): string {
-  // (the Watchtower stands grander at its top level, 3)
-  if (id === 'watchtower' && level >= siteTop('watchtower') && !isPainted('watchtower')) return watchtowerGrandUrl;
+export function lookPicture(id: PlotId | SiteId): string {
   // (CASTLE-REMAKE: the owner's painting of the building once it lands, else the old sprite)
   // (CASTLE-GATES: a new building wears its stand-in's picture until its own lands: the Sanctum the Library's, the Shrine the Chapel's, the
   // Hall of Heroes the Hall of Legends')

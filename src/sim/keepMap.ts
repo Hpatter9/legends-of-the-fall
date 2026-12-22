@@ -3,7 +3,7 @@
 // and an outer one a side (the south side is the gate's and has none). A side's outer plot opens once its inner plot has a building.
 // Pure rules: no DOM, no randomness.
 
-import { BUILDING_IDS, ROOM_BUILDING_IDS, chapelLevel, siteLevel, siteTop, type Castle, type SiteId, type Works } from './castle';
+import { BUILDING_IDS, RETIRED_IDS, ROOM_BUILDING_IDS, chapelLevel, siteLevel, siteTop, type Castle, type SiteId, type Works } from './castle';
 
 export type Side = 'N' | 'NE' | 'SE' | 'SW' | 'NW';
 export const SIDES: readonly Side[] = ['N', 'NE', 'SE', 'SW', 'NW'];
@@ -17,11 +17,12 @@ export const ringOf = (p: PlotId): 1 | 2 => (p.endsWith('2') ? 2 : 1);
 export const innerOf = (s: Side): PlotId => `${s}1` as PlotId;
 export const outerOf = (s: Side): PlotId => `${s}2` as PlotId;
 
-/** Every site that can stand on the map (nine, one a plot; the Smithy went with the gear, KEPT-RELICS 4 and 5). */
+/** Every site that can stand on the map (nine, for ten plots: one plot is always spare; the Smithy went with the gear, KEPT-RELICS 4 and 5,
+ *  and the Watchtower after it, WATCHTOWER-GONE). */
 export const MAP_SITES: readonly SiteId[] = [...BUILDING_IDS, 'chapel', ...ROOM_BUILDING_IDS, 'shrine'];
-/** The sites a saved map is read with: the Smithy too, so a save's is read where it stood, to be taken down and its plot freed once
- *  (`gearGone.ts` `freePlot`). */
-const READ_SITES: readonly SiteId[] = [...MAP_SITES, 'smithy'];
+/** The sites a saved map is read with: the Smithy and the Watchtower too, so a save's is read where it stood, to be taken down and its
+ *  plot freed once (`gearGone.ts` `freePlot`). */
+const READ_SITES: readonly SiteId[] = [...MAP_SITES, ...RETIRED_IDS];
 
 /** The map's record in the save: which site stands on which plot. */
 export interface KeepMap {
@@ -61,6 +62,8 @@ export interface KeepMeta {
   chapel?: boolean;
   works?: Works;
   keep?: KeepMap;
+  /** WATCHTOWER-GONE: the levels of a Watchtower the save had, still counted in the castle's rank (`watchtowerGone.ts`). */
+  rankKept?: number;
 }
 
 /** Whether a site stands (any level) or is going up now: such a site has a plot. */
@@ -145,11 +148,13 @@ export function settleKeep(m: KeepMeta): boolean {
 }
 
 /** The ring each side's wall stands at: 0 with no building, 1 for an inner plot's, 2 for an outer's. The gate side (S) stands at the
- *  lower of its neighbours (SE and SW), so the gatehouse moves out only when both flanks have. */
+ *  lower of its neighbours (SE and SW), so the gatehouse moves out only when both flanks have. A castle with every building raised has its
+ *  wall out all the way round (WATCHTOWER-GONE: there is a plot more than there are buildings, and the spare one is no gap in the wall). */
 export type WallRings = Record<Side | 'S', 0 | 1 | 2>;
 export function wallRings(k: KeepMap): WallRings {
   const r = {} as WallRings;
-  for (const s of SIDES) r[s] = k.plots[outerOf(s)] ? 2 : k.plots[innerOf(s)] ? 1 : 0;
+  const whole = MAP_SITES.every((id) => plotOf(k, id));
+  for (const s of SIDES) r[s] = whole ? 2 : k.plots[outerOf(s)] ? 2 : k.plots[innerOf(s)] ? 1 : 0;
   r.S = Math.min(r.SE, r.SW) as 0 | 1 | 2;
   return r;
 }
@@ -164,9 +169,10 @@ export function sitesToPlace(m: KeepMeta): SiteId[] {
   return free.sort((a, b) => (a === 'chapel' ? -1 : b === 'chapel' ? 1 : 0));
 }
 
-/** The castle's rank: every site's level added, the Chapel's too (KEEP-MAP 3). */
-export const castleRank = (m: KeepMeta): number => MAP_SITES.reduce((n, id) => n + (id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id)), 0);
-/** The most the castle's rank can be: every site that can stand at its top. The Smithy is not one (it went with the gear, KEPT-RELICS 5),
+/** The castle's rank: every site's level added, the Chapel's too (KEEP-MAP 3), and the levels of a Watchtower the save had before it was
+ *  retired (`rankKept`), never past the most there is: a castle's share of the top, and so its keep's look, is never less than it was. */
+export const castleRank = (m: KeepMeta): number => Math.min(castleTopRank(), MAP_SITES.reduce((n, id) => n + (id === 'chapel' ? chapelLevel(m) : siteLevel(m.castle, id)), 0) + (m.rankKept ?? 0));
+/** The most the castle's rank can be: every site that can stand at its top. The Smithy and the Watchtower are not (they are gone),
  *  so a castle built to its top reaches the keep's top stage. */
 export const castleTopRank = (): number => MAP_SITES.reduce((n, id) => n + siteTop(id), 0);
 
