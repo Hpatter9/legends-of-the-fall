@@ -76,6 +76,8 @@ function tap(e: HTMLElement): void {
 /** Close or skip a layer: its named controls first, then a button of its own that reads as a way out, then its own close (an ornate menu),
  *  then a tap on it. */
 function actOn({ l, e }: { l: BackLayer; e: HTMLElement }): void {
+  // (FIX-FINGERS: a layer may answer Back itself, by `omback`: the road's pick of a Boon asks before it is left)
+  if (!e.dispatchEvent(new Event('omback', { cancelable: true }))) return;
   for (const sel of l.act ?? []) {
     const c = [...e.querySelectorAll<HTMLElement>(sel), ...document.querySelectorAll<HTMLElement>(sel)].find((x) => (e === x || e.contains(x)) && shown(x) && !(x as HTMLButtonElement).disabled);
     if (c) return void c.click();
