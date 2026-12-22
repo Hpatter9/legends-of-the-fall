@@ -1,5 +1,5 @@
 {
-  "title": "The Labyrinth, solved",
+  "title": "The Labyrinth, broken",
   "out": "army-broken-labyrinth",
   "length": 7.5,
   "kbps": 1200,
@@ -28,6 +28,33 @@
       12,
       2,
       1.6
+    ],
+    "cleric": [
+      "src/art/units/cls_cleric_1.png",
+      74,
+      67,
+      0,
+      8,
+      4,
+      2.6
+    ],
+    "ranger": [
+      "src/art/units/cls_ranger_1.png",
+      72,
+      68,
+      0,
+      5,
+      4,
+      2.6
+    ],
+    "druid": [
+      "src/art/units/cls_druid_1.png",
+      70,
+      69,
+      0,
+      5,
+      4,
+      2.6
     ]
   },
   "lands": [
@@ -122,9 +149,21 @@
       1.1
     ],
     [
-      5.0,
-      "hitFist-1",
+      4.4,
+      "windGust-1",
       0.4
+    ],
+    [
+      5.4,
+      "steps-2",
+      0.5,
+      1.1
+    ],
+    [
+      6.0,
+      "steps-1",
+      0.5,
+      1.1
     ]
   ]
 }

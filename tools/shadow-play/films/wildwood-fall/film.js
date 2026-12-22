@@ -1,4 +1,4 @@
-// WILDWOOD-FALL: the Wildwood, trimmed. The Grove Spearlord is struck, and stands, and goes on standing: he takes root. His antlers are boughs, his
+// WILDWOOD-FALL: the Wildwood, felled. The Grove Spearlord is struck, and stands, and goes on standing: he takes root. His antlers are boughs, his
 // cloak is bark, and the wood lets go of the ranger it took, who hangs a lantern on the spear.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, nearRaw, glow, img, toScreen, poly, ember, limb, branch, tree, lock, ground, groundY, drawPuppet, drawFrame, at } from '/kit/engine.js';
@@ -27,4 +27,4 @@ function fall(t, G, A) {
   return 9;
 }
 function before(t, P) { const k = jolt(t, 0.38, 13, 6) + (t > 1.3 && t < 2.6 ? 2.5 : 0); P.uKick = [k * 0.7 * Math.sin(t * 73), k * Math.cos(t * 57)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
-play({ length: 7.5, rigs: RIGS, before, words: { col: '#f4f3cf' }, captions: [[['The Grove Spearlord falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'The Wildwood', under: 'Trimmed', t0: 4.8, t1: 7.2, t2: 7.6, y: 1176, px: 62, col: '#f6e08a' }], scenes: [[0, 99, fall]] });
+play({ length: 7.5, rigs: RIGS, before, words: { col: '#f4f3cf' }, captions: [[['The Grove Spearlord falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'The Wildwood', under: 'Felled', t0: 4.8, t1: 7.2, t2: 7.6, y: 1176, px: 62, col: '#f6e08a' }], scenes: [[0, 99, fall]] });

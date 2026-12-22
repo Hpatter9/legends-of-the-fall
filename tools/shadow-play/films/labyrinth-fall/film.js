@@ -1,5 +1,5 @@
-// LABYRINTH-FALL: the Labyrinth, solved. The Champion goes down in the middle of his own maze and stays sitting there; one after another the walls
-// go up, and it was a straight corridor. The knight walks out of it, past a helpful arrow.
+// LABYRINTH-FALL: the Labyrinth, broken. The Champion goes down in the middle of his own maze and stays sitting there; one after another the walls
+// go up, and it was a straight corridor. The knight looks at him, and walks out; and the lost who were shut in there follow the light.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, behind, nearRaw, glow, hideBehindMid, img, toScreen, poly, ember, mist, drawPuppet, drawFrame, at } from '/kit/engine.js';
 import { RIGS, TORCH, WARM, stone } from '/kit/films/labyrinth-warlord/cast.js';
@@ -18,11 +18,11 @@ function fall(t, G, A) {
   hideBehindMid(); for (const s of [-1, 1]) { mid.save(); mid.translate(hx - 20 + s * 58, FL + 2); mid.scale(sit, sit); mid.beginPath(); mid.moveTo(-54, 0); mid.quadraticCurveTo(-50, -92, 10 * s, -104); mid.quadraticCurveTo(62, -90, 58, 0); mid.fill(); mid.restore(); }
   const e1 = at(m.head, [507, 175]), gl = 1 - 0.75 * nod; ember(glow, e1[0], e1[1], 10 * gl, TORCH, gl, 1.5); const n1 = at(m.head, [560, 205]); if (t > 1.4) mist(glow, n1[0], n1[1], 1.3, t, 2.2, 1, WARM);
   const la = seg(t, 0.24, 0.38), lf = 1 - seg(t, 0.42, 0.85); if (la > 0 && lf > 0) { glow.save(); glow.globalCompositeOperation = 'lighter'; glow.lineCap = 'round'; for (const [w, a] of [[34, 0.25], [12, 0.7], [4, 1]]) { glow.strokeStyle = `rgba(255,240,205,${a * lf})`; glow.lineWidth = w; glow.beginPath(); glow.moveTo(lerp(820, 420, seg(t, 0.36, 0.6)), lerp(560, 660, seg(t, 0.36, 0.6))); glow.lineTo(lerp(820, 290, la), lerp(560, 700, la)); glow.stroke(); } glow.restore(); light(glow, 290, 700, 105, DAY, 0.8 * hit, 1); }
-  // (the arrow, let down on its two chains where the last wall was)
-  const s1 = back(seg(t, 4.3, 4.75)); if (s1 > 0) { const y = lerp(TOP - 120, TOP + 92, s1), a = 0.1 * Math.sin((t - 4.4) * 5) * Math.exp(-0.7 * (t - 4.4)); mid.save(); mid.translate(470, TOP); mid.rotate(a); mid.translate(0, y - TOP); mid.fillRect(-56, -300, 4, 270); mid.fillRect(50, -300, 4, 270); poly(mid, [[-96, -32], [74, -32], [74, -52], [128, -4], [74, 44], [74, 24], [-96, 24], [-82, -4]]); mid.fill(); mid.restore(); }
+  // (the lost, who were shut in here too: out of the dark after the torch, towards the wind)
+  for (const [k, n, t0, sc, st0] of [['cleric', 8, 3.45, 0.58, 0], ['ranger', 5, 3.9, 0.6, 2], ['druid', 5, 4.45, 0.6, 1], ['cleric', 8, 4.8, 0.42, 3]]) { const u = t - t0; if (u > 0) drawFrame(mid, img[k], n, t * 8 + st0, -70 + 172 * u, FL + 6 - 3 * Math.abs(Math.sin(t * 5 + st0)), sc, false, 0.97); }
   // (the knight, out of the dark behind; a look at him; and off)
   const w = seg(t, 3.0, 4.0), stop = seg(t, 4.0, 4.6), go = seg(t, 4.6, 7.4), kx = lerp(-60, 392, w) + 330 * go; const moving = (w > 0 && w < 1) || go > 0; if (w > 0) { drawFrame(mid, img.knight, 8, moving ? t * 13 : 0, kx, FL + 6, 0.62, stop > 0.15 && stop < 0.85, 0.97); const tx = kx + (stop > 0.15 && stop < 0.85 ? -46 : 46) + 4 * Math.sin(t * 9), ty = FL - 118 + 4 * Math.sin(t * 12); mid.save(); mid.translate(tx, ty); mid.fillRect(-4, -4, 8, 56); mid.restore(); const k = 1 - 0.7 * seg(t, 5.2, 6.6); light(glow, tx, ty - 10, 22 * k, TORCH, 1, 0.8); light(glow, tx + 2 * Math.sin(t * 23), ty - 26, 13 * k, TORCH, 1, 0.6); light(glow, tx, ty, 90 * k, TORCH, 0.35, 1); }
   return 9;
 }
 function before(t, P) { const k = jolt(t, 0.38, 13, 6) + jolt(t, 1.2, 20, 5) + (t > 2.4 && t < 4.2 ? 2.2 : 0); P.uKick = [k * 0.6 * Math.sin(t * 73), k * Math.cos(t * 57)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
-play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffeccb' }, captions: [[['The Minotaur Champion falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'The Labyrinth', under: 'Solved', t0: 4.8, t1: 7.2, t2: 7.6, y: 1176, px: 60, col: '#ffd693' }], scenes: [[0, 99, fall]] });
+play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffeccb' }, captions: [[['The Minotaur Champion falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'The Labyrinth', under: 'Broken', t0: 4.8, t1: 7.2, t2: 7.6, y: 1176, px: 60, col: '#ffd693' }], scenes: [[0, 99, fall]] });

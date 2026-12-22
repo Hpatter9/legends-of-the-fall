@@ -1,4 +1,4 @@
-// GOLEMS-FALL: the Golem Forge, cooling. He is taken apart as he was put together, the other way about: arms, helm, breast. The wheels run down, the
+// GOLEMS-FALL: the Golem Forge, cold. He is taken apart as he was put together, the other way about: arms, helm, breast. The wheels run down, the
 // furnace goes from white to a red eye to nothing, and daylight, which was never in here before, comes through the broken cells. A bird tries his helm.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, nearRaw, glow, hideBehindMid, img, tex, camAll, toScreen, poly, ember, drawPuppet, at } from '/kit/engine.js';
@@ -28,4 +28,4 @@ function fall(t, G, A) {
   return 9;
 }
 function before(t, P) { const k = jolt(t, 0.38, 13, 6) + jolt(t, 1.25, 13, 7) + jolt(t, 1.7, 13, 7) + jolt(t, 2.35, 24, 5); P.uKick = [k * 0.5 * Math.sin(t * 73), k * Math.cos(t * 55)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
-play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffe9c8', y: 1174 }, captions: [[['The Forge Titan falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Golem Forge', under: 'Cooling', t0: 4.8, t1: 7.2, t2: 7.6, y: 1186, px: 64, col: '#e4ecf6' }], scenes: [[0, 99, fall]] });
+play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffe9c8', y: 1174 }, captions: [[['The Forge Titan falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Golem Forge', under: 'Cold', t0: 4.8, t1: 7.2, t2: 7.6, y: 1186, px: 64, col: '#e4ecf6' }], scenes: [[0, 99, fall]] });

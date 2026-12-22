@@ -29,12 +29,12 @@ glass from `films/<army>-warlord/cast.js`.
 | Orc Warband: routed | The drum's skin tears from top to bottom, and the morning and the keep are behind it; the two bones that beat it land crossed over him |
 | Undead Legion: laid to rest | The ice opens and he goes down into his own reflection; the dead lie down, the stones stand straight, the crown floats |
 | Beast Packs: dispersed | He lies down, and is a hill again; the eye shuts, the grass stands up, a white wolf sits on top |
-| The Wildwood: trimmed | He takes root and is a tree in blossom; the ground gives the ranger back, who hangs a lantern on the spear |
-| The Labyrinth: solved | The walls go up one after another, and it was a straight corridor; the knight walks out past a helpful arrow |
-| Ogre Clans: sent home | He sways, and sits down; the watch hang their pot up again, and pass him the ladle |
-| Yokai Night Parade: concluded | He comes undone into petals, which are the cherries' blossom again |
-| Infernal Host: cast down | The ground takes him; then the contract, and a seal with the keep on it: VOID. An imp reads it, and leaves |
-| Golem Forge: cooling | Taken apart as he was put together; the furnace dies, daylight comes in, a bird tries his helm |
+| The Wildwood: felled | He takes root and is a tree in blossom; the ground gives the ranger back, who hangs a lantern on the spear |
+| The Labyrinth: broken | He goes down at the heart of it, and the walls go up one after another; the lost who were shut in there follow the knight's light out |
+| Ogre Clans: sent home | He sways, goes down, and does not rise; the watch hang their own pot in the breach for the clans, who turn for the crags |
+| Yokai Night Parade: concluded | He comes undone into petals, which are the cherries' blossom again; one lantern is left burning |
+| Infernal Host: cast down | The pit takes him and shuts; his sword is left standing, the contract burns out on it, and the sun comes through the ash |
+| Golem Forge: cold | Taken apart as he was put together; the furnace dies, daylight comes in, a bird tries his helm |
 
 ## The keep grows (`keep-grows-1` to `5`), the Long Road, the ending
 

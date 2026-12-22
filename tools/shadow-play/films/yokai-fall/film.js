@@ -1,8 +1,8 @@
 // YOKAI-FALL: the Night Parade, concluded. One stroke, and the Oni King comes undone from the horns down, into petals; they go up into the bare cherries
-// and are blossom again. The lanterns go out, the sun comes up in his gate, and a late umbrella hops off home.
+// and are blossom again. The lanterns go out but one, and the sun comes up in his gate.
 
 import { play, light, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, breath, jolt, hump, far, mid, behind, nearRaw, glow, hideBehindMid, img, toScreen, poly, ember, branch, tree, ground, groundY, drawPuppet, at } from '/kit/engine.js';
-import { RIGS, RED, PINK, WISP, night, lantern, kasa } from '/kit/films/yokai-warlord/cast.js';
+import { RIGS, RED, PINK, WISP, night, lantern } from '/kit/films/yokai-warlord/cast.js';
 
 const GY = 96, Y = 1088;
 function fall(t, G, A) {
@@ -14,14 +14,12 @@ function fall(t, G, A) {
   const T2 = (i) => { const s = i % 2; return [(s ? 670 : 60) + 210 * (rnd(i + 11) - 0.5) * 1.25, 640 + 330 * (rnd(i + 17) - 0.5)]; };
   for (let i = 0; i < 230; i++) { const q0 = rnd(i), y0 = 250 + 860 * q0, w = lerp(130, 215, sat((y0 - 250) / 420)), x0 = 315 + (rnd(i + 3) - 0.5) * 2 * w, t0 = 0.95 + 1.4 * q0 + 0.05, u = seg(t, t0, t0 + 1.5 + 0.9 * rnd(i + 5)); if (u <= 0) continue; const [tx, ty] = T2(i), k = io(u), sw = Math.sin(u * PI), x = lerp(x0, tx, k) + 90 * sw * Math.sin(i + u * 5), y = lerp(y0, ty, k) - 120 * sw * rnd(i + 7), a = i + t * (u < 1 ? 5 : 0.6 * Math.sin(i)); const lit = seg(u, 0.05, 0.45); if (lit < 0.6) { mid.save(); mid.translate(x, y); mid.rotate(a); mid.beginPath(); mid.ellipse(0, 0, 13, 6, 0, 0, 7); mid.fill(); mid.restore(); } light(glow, x + (u >= 1 ? 3 * Math.sin(t * 2 + i) : 0), y, 14 * (0.7 + 0.5 * rnd(i + 9)), PINK, 0.8 * lit, 1.15); }
   // (his lights: the lanterns out, one, two; the blue ones up and away)
-  const lit = (k) => 1 - seg(t, k, k + 0.25); lantern(118, GY + 134, 1.25, 0.12 * Math.sin(t * 2.1) + 0.4 * hit * Math.sin(t * 9), 0.02 + 0.98 * lit(1.5), t); lantern(602, GY + 134, 1.25, 0.12 * Math.sin(t * 2.1 + 1) + 0.4 * hit * Math.sin(t * 9 + 1), 0.02 + 0.98 * lit(1.85), t);
+  const lit = (k) => 1 - seg(t, k, k + 0.25); lantern(118, GY + 134, 1.25, 0.12 * Math.sin(t * 2.1) + 0.4 * hit * Math.sin(t * 9), 0.02 + 0.98 * lit(1.5), t); lantern(602, GY + 134, 1.25, 0.12 * Math.sin(t * 2.1 + 1) + 0.4 * hit * Math.sin(t * 9 + 1), 1 - 0.45 * seg(t, 2.4, 4), t);
   for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI + t * 0.7, u = Math.max(0, t - 1.0 - 0.1 * i), x = 345 + Math.cos(a) * (270 + 60 * u), y = 640 + Math.sin(a) * 330 - 330 * u * u, k = 1 - seg(u, 0.5, 1.3); if (k <= 0) continue; light(glow, x, y, 17 * k, WISP, 1, 0.8); light(glow, x, y - 14, 10 * k, [0.75, 0.9, 1], 0.8, 0.55); light(glow, x, y, 60 * k, WISP, 0.3, 1); }
   const la = seg(t, 0.24, 0.4), lf = 1 - seg(t, 0.44, 0.9); if (la > 0 && lf > 0) { glow.save(); glow.globalCompositeOperation = 'lighter'; glow.lineCap = 'round'; for (const [w, a] of [[30, 0.25], [11, 0.7], [4, 1]]) { glow.strokeStyle = `rgba(255,240,240,${a * lf})`; glow.lineWidth = w; glow.beginPath(); glow.moveTo(lerp(720, 380, seg(t, 0.36, 0.7)), lerp(330, 640, seg(t, 0.36, 0.7))); glow.lineTo(lerp(720, 90, la), lerp(330, 900, la)); glow.stroke(); } glow.restore(); }
   mid.fillStyle = '#000'; ground(mid, Y - 4, 8, 5);
   // (what is left: his club, standing in the ground; and the fan, open, beside it)
   const c1 = back(seg(t, 2.2, 2.5)); if (c1 > 0) { mid.save(); mid.translate(300, Y + 10); mid.rotate(0.16); mid.fillRect(-9, -240 * c1, 18, 240); poly(mid, [[-20, 0], [-34, -150 * c1], [34, -150 * c1], [20, 0]]); mid.fill(); for (let i = 0; i < 8; i++) { const d = i % 2 ? 1 : -1; poly(mid, [[d * 24, -20 - 16 * i], [d * 48, -28 - 16 * i], [d * 27, -36 - 16 * i]]); mid.fill(); } mid.beginPath(); mid.arc(0, -246 * c1, 15, 0, 7); mid.fill(); mid.restore(); }
-  // (the last of the parade, late)
-  if (t > 3.5) { const u = t - 3.5; kasa(mid, 90 + 170 * u, groundY(300, Y - 4, 8, 5) + 6, 0.62, t * 1.6, 0); }
   return 9;
 }
 function before(t, P) { const k = jolt(t, 0.38, 13, 6) + (t > 0.95 && t < 2.2 ? 2 : 0) + jolt(t, 2.4, 6, 7); P.uKick = [k * 0.7 * Math.sin(t * 73), k * Math.cos(t * 57)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
