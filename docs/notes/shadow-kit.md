@@ -28,6 +28,8 @@ and lays the words (`PAGE`). The planes are ordinary 2D canvases holding black p
    `at(m.head, [x, y])` finds a point of it on the screen: that is where the eye's light goes.
 5. A battle sheet's row is a **walk** (`strips` in film.json, `drawFrame`): the same cut, frame by frame.
 6. The **lit windows** of a painting of a building can be taken alone (`lights` in film.json) and laid on `glow`.
+   A figure can be **pierced** the same way (`pierced` in film.json): what shines in its sheet, the gold, the ermine, a blade, is cut through the paper and lit from
+   behind, so a dark figure seen close is somebody. Draw it on `glow` in the very pose of the paper one (`films/the-ending`, the rulers).
 
 A live player can cut its paper once, as a painting is decoded, on a canvas: `filter: blur`, then the alpha's curve. The joints are data (`cast.js` in
 each film's folder has a rig for every warlord, `films/the-ending/film.js` one arm for every ruler).

@@ -5,6 +5,7 @@
   "figures": {
     "warlord": ["src/art/cine/foe-orcWarlord.webp", 1, 2.6]
   },
+  "pierced": { "warlordL": ["src/art/cine/foe-orcWarlord.webp", 1024, 1536, 0, 1, 1, 120, [1, 0.72, 0.42]] },
   "strips": {
     "grunt": ["src/art/units/hires/hk_orc_grunt.png", 144, 136, 0, 5, 2, 1.6],
     "brute": ["src/art/units/hires/hk_orc_brute.png", 196, 190, 0, 5, 2, 1.6]
