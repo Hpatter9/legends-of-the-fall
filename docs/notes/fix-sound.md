@@ -118,8 +118,12 @@ most of them 3 to 6 LU over the game's music. `src/filmLoudness.json` holds each
 to it) and `filmGain` (`src/filmGainRules.ts`) says how far to turn each down, to -24 LUFS. **The player does not read it yet**: that waits for the
 intro's builder's film code (0.800.0).
 
-- **Too quiet to be helped:** a video can only be turned down. `nivra-trial` (-28.3), `nivra-binding` (-26.4) and `vaelkhar-part` (-25.0) stay as they are.
-- **On an iPhone this will do nothing:** Safari there does not let a page set a video's volume.
+- **Too quiet to be helped so:** a video can only be turned down. `nivra-trial` (-28.3), `nivra-binding` (-26.4) and `vaelkhar-part` (-25.0) play as they
+  are, and are to be put right (to -24 LUFS) when those films are next made again.
+- **For an iPhone version:** Safari on an iPhone does not let a page set a video's volume, so the table does nothing there. The way then is to level the
+  films' sound as a release is built: the picture copied as it is, the sound alone encoded at the table's gain (ffmpeg on the machine that builds), nothing
+  added to the repository. It would lift the three quiet films too. Every film's file changes once, so an installed game fetches them all again.
+  The director's choice for now is the table alone: the owner plays on Android.
 
 ## Not checked
 
