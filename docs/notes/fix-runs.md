@@ -108,6 +108,14 @@ half under Back (a tap on its middle did nothing) and the Auto counts wholly; at
 weak party at 360, 19 at 393. *The fix:* with the warning up, the army's picture and lore step aside (`asTight`). `node tools/fix-runs/war-room.mjs`
 opens every army on every tier with Auto off and on, for three parties, and fails on a button not whole.
 
+### The soak on the real clock
+
+`node tools/freeze-fix/soak.mjs --real`, alone on the machine, on 64a2163b: 80 fights, 20 each of auto, by hand, the horn and the king's spells, the
+page's own loop watch on, some effect sheets failing or late on purpose and the tab hidden and shown 36 times. No page loaded itself again, no
+page error, no fight stopped. One flag: the battle's clock still for 12.0 s in Vaelkhar's call. His call is about 11 s long, and at the 5 to 12
+frames a second this machine draws it runs longer; it was still moving when flagged. The same fight, party and call played again twice ran to
+their end and the fight went on. The tool no longer flags a call that is itself moving, short of 20 s.
+
 ### The bugs
 
 **1. The Daily threw away an army run in progress, without a word.**

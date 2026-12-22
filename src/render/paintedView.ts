@@ -22,6 +22,7 @@ import { FrameGate, loopFps } from '../coolRules';
 import { rulerOf, rulerWords } from '../rulerRules';
 import { AmbientLayer } from './ambientLayer';
 import { SCENE_LIFE } from './ambientScenes';
+import type { ShadowStage } from './shadowStage';
 
 /** What a scene's end was: played to the end, or skipped. */
 export type Ending = 'done' | 'skipped';
@@ -51,6 +52,8 @@ const FLASH_ALPHA = 0.55;
 const FADE_S = 1.2;
 /** A figure's parallax: it moves this much more than the land behind it. */
 const PARALLAX = 1.6;
+/** The longest a film waits, dark, for its shadow play to be cut (ms); past it, it plays in the painted panels. */
+const SHADOW_WAIT_MS = 9000;
 
 /** Where a hero portrait's head is, as shares of the picture: the middle across and the head's middle down (found once a picture). */
 const heads = new Map<string, Promise<{ x: number; y: number }>>();
@@ -284,6 +287,8 @@ export class PaintedRun {
     players: Players,
     private readonly hud: PaintedHud,
     private readonly quick = false,
+    /** SHADOW-SCENES: the film as a live shadow play, in place of the painted panels (`shadowStage.ts`). */
+    private shadow: ShadowStage | null = null,
   ) {
     this.cast = castOf(scene, players);
     this.names = namesOf(this.cast);
@@ -295,6 +300,18 @@ export class PaintedRun {
     this.box.setAttribute('aria-live', 'polite');
     this.air.setAttribute('aria-hidden', 'true');
     this.ui.append(this.stage, this.air, this.veil, this.cap, this.title, this.box);
+    if (shadow) {
+      this.ui.classList.add('shadow');
+      this.stage.append(shadow.canvas);
+    }
+  }
+
+  /** Back to the painted panels: a phone that cannot draw the shadow play, or had its graphics taken away in the middle of one. */
+  private unshadow(): void {
+    this.shadow?.drop();
+    this.shadow = null;
+    this.ui.classList.remove('shadow');
+    this.warm();
   }
 
   async go(): Promise<Ending> {
@@ -336,8 +353,14 @@ export class PaintedRun {
         scored = true;
       }
       if (this.scene.sting) play(this.scene.sting);
-      this.warm();
+      if (!this.shadow) this.warm();
       const ending = new Promise<Ending>((ok) => (this.ended = ok));
+      if (this.shadow) {
+        // (its windows and figures are cut first, behind the dark; a tap or Skip may end it meanwhile)
+        this.veil.style.setProperty('--black', '1');
+        const ready = await Promise.race([this.shadow.load(this.stage.clientWidth || innerWidth, this.stage.clientHeight || innerHeight), new Promise<boolean>((ok) => setTimeout(() => ok(false), SHADOW_WAIT_MS)), ending.then(() => true)]);
+        if (!ready) this.unshadow();
+      }
       this.last = performance.now();
       const loop = (now: number): void => {
         if (!this.ended) return;
@@ -364,6 +387,8 @@ export class PaintedRun {
       if (this.ducked) duck(false, 'cinematic');
       this.cur?.drop();
       this.prev?.drop();
+      this.shadow?.drop();
+      this.shadow = null;
       this.ui.remove();
       root.classList.remove('painted');
       hud.press(0);
@@ -381,6 +406,7 @@ export class PaintedRun {
     this.cutting = null;
     this.prev?.drop();
     this.prev = null;
+    this.shadow?.snap();
   }
 
   private finish(how: Ending): void {
@@ -444,12 +470,18 @@ export class PaintedRun {
     return /wolf|boar|beast|bear|hound|fox|crow|spider|drake/.test(name) ? 'beast' : 'hero';
   }
 
+  /** A sound of the film's; the clip tool (`tools/shadow-scenes/clip.mjs`) is told when. */
+  private sound(cue: Parameters<typeof play>[0]): void {
+    play(cue);
+    (window as { __cueLog?: [string, number][] }).__cueLog?.push([cue, this.clock]);
+  }
+
   /** A shot begins: its sound, its cut's hit. */
   private beginShot(shot: Shot): void {
-    if (shot.cue) play(shot.cue);
-    if (shot.cut && HIT_CUTS.has(shot.cut)) play(shot.cut === 'smash' ? 'cineHit' : 'cineWhoosh');
-    if (shot.move === 'snapZoom') play('cineWhoosh');
-    if (shot.angle === 'low' && !shot.react) play('cineSwell');
+    if (shot.cue) this.sound(shot.cue);
+    if (shot.cut && HIT_CUTS.has(shot.cut)) this.sound(shot.cut === 'smash' ? 'cineHit' : 'cineWhoosh');
+    if (shot.move === 'snapZoom') this.sound('cineWhoosh');
+    if (shot.angle === 'low' && !shot.react) this.sound('cineSwell');
   }
 
   private frame(dt: number): void {
@@ -474,8 +506,9 @@ export class PaintedRun {
       if (p.kind === 'skip') return this.finish('skipped');
     }
     // the panel: a new one at a new shot or a new speaker's turn; the cut it comes in by
+    if (this.shadow?.lost) this.unshadow();
     const panel = panelOf(scene, c.shot, c.beat, this.cast);
-    if (!this.cur || panelKey(panel) !== panelKey(this.cur.panel)) {
+    if (!this.shadow && (!this.cur || panelKey(panel) !== panelKey(this.cur.panel))) {
       const first = !this.cur;
       const view = new PanelView(panel, this.names, this.saver, still || calm());
       this.stage.append(view.root);
@@ -513,10 +546,13 @@ export class PaintedRun {
         jy += Math.cos(this.clock * 11) * 1.8;
       }
     }
-    this.cur!.place(ken, jx, jy);
-    this.drawCut();
+    if (this.shadow) this.shadow.frame(c, this.clock, [jx * 1.6, jy * 1.6], shot.weather ?? 'none');
+    else {
+      this.cur!.place(ken, jx, jy);
+      this.drawCut();
+      this.drawAir(shot.weather ?? 'none', dt, still);
+    }
     this.drawVeil(shot, c.shotT, len);
-    this.drawAir(shot.weather ?? 'none', dt, still);
     // the words
     const line = lineNow(c, scene);
     this.words(c, line?.who ?? null, line?.tone);
@@ -562,7 +598,7 @@ export class PaintedRun {
     if (fx.includes('fadeIn') && t < FADE_S) black = Math.max(black, 1 - t / FADE_S);
     const left = len - t;
     if (fx.includes('fadeOut') && left < FADE_S) black = Math.max(black, Math.min(1, 1 - left / FADE_S));
-    if (fx.includes('flash') && !calm() && t < FLASH_S) white = FLASH_ALPHA * (1 - t / FLASH_S);
+    if (fx.includes('flash') && !this.shadow && !calm() && t < FLASH_S) white = FLASH_ALPHA * (1 - t / FLASH_S);
     if (this.cursor.shot === this.scene.shots.length - 1) black = Math.max(black, outVeil(this.scene.out, left));
     this.veil.style.setProperty('--black', black.toFixed(3));
     this.veil.style.setProperty('--white', white.toFixed(3));
@@ -652,7 +688,7 @@ export class PaintedRun {
     }
     if (who && n > this.typed && !reduced()) {
       const v = VOICE_CUE[this.voiceOf(who)];
-      if (blipsBetween(plain, this.typed, n, v.every)) play(v.cue);
+      if (blipsBetween(plain, this.typed, n, v.every)) this.sound(v.cue);
     }
     this.typed = n;
     if (!!text && !this.ducked) {
@@ -664,7 +700,7 @@ export class PaintedRun {
     this.box.hidden = !text;
     this.box.dataset.tone = tone ?? (speaking ? '' : 'narrator');
     this.box.classList.toggle('narrator', !speaking);
-    setFace(this.face, speaking ? speakerKey(this.scene, who!, c.shot, this.cast) : null, name);
+    setFace(this.face, speaking && !this.shadow ? speakerKey(this.scene, who!, c.shot, this.cast) : null, name);
     if (this.who.textContent !== name) this.who.textContent = name;
     this.who.hidden = !speaking;
     const key = `${text}|${n}`;
@@ -678,6 +714,8 @@ export class PaintedRun {
         left -= part.length;
         this.text.append(r.em ? el('em', 'pcEm', part) : document.createTextNode(part));
       }
+      // (centred lines are laid out whole from the first letter, the rest unseen, so no word moves as they are written)
+      if (this.shadow && n < plain.length) this.text.append(el('span', 'pcYet', plain.slice(n)));
     }
     this.more.hidden = n < plain.length || !text;
   }
@@ -693,5 +731,8 @@ export class PaintedRun {
       this.titleName.textContent = t.name;
     }
     this.title.style.opacity = t ? String(alpha) : '0';
+    // (the shadow play stands both in one place: the caption goes up out of the title's way, and "Legends of" goes before its name)
+    this.ui.classList.toggle('titled', !!t);
+    this.title.classList.toggle('before', !!t && / of$/.test(t.over));
   }
 }
