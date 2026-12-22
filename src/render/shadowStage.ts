@@ -1,7 +1,7 @@
 // SHADOW-SCENES (docs/notes/shadow-scenes.md): one film's stage, lit from behind: which window, who stands in it and where, what each is doing,
 // and the light, a frame at a time, from the scene's own clock. What to do is `shadowRules.ts`; the drawing is `shadowGl.ts`; the paper
-// lands `shadowLands.ts`. The figures are cut from the battle sheets the game has loaded already and from the painted films' paintings, so
-// nothing is added to the game's size; all of it is let go as the film ends.
+// lands `shadowLands.ts`. The figures are cut from the battle sheets the game has loaded already and from the painted films' paintings
+// (a few from other pictures: `CUTS`); all of it is let go as the film ends.
 
 import { ALL_HEROES, UNITS } from '../sim/units';
 import type { Scene, Weather } from '../sim/sceneScripts';
