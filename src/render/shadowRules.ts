@@ -382,6 +382,12 @@ export function burstOf(s: Shot, shotT: number, startOf: (line: number) => numbe
   return s.fx?.includes('flash') || s.cut === 'smash' || s.cut === 'flash' ? shotT : -1;
 }
 
+/** Where a hero's head is in its painting, where a weapon, a wing or a pennon stands higher: its middle across and its top (shares), set by eye. */
+export const HEADS: Readonly<Record<string, readonly [number, number]>> = {
+  karasu: [0.8, 0.24], dreadPirate: [0.5, 0.2], barbarian: [0.61, 0.09], warlock: [0.59, 0.17], siegeBot: [0.44, 0.23], lancer: [0.48, 0.15], rifleBot: [0.37, 0.17],
+  yamabushi: [0.76, 0.12], reaper: [0.56, 0.19], juggernaut: [0.51, 0.2],
+};
+
 /** Where a foe's eyes are in its painting (shares across and down it, and how large), set by eye; and their colour where it is not fire's. */
 export const EYE_COL: RGB = [1, 0.42, 0.1];
 export const EYES: Readonly<Record<string, { at: readonly (readonly [number, number, number?])[]; col?: RGB }>> = {

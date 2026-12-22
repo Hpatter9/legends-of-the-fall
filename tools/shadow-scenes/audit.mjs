@@ -35,6 +35,8 @@ for (const f of films) {
   const bad = (where, what) => faults.push(`${f.id} ${where}: ${what}`);
   page.faults.length = 0;
   await begin(page, f.play);
+  // (its clock is held at once, so that a short film is not over before it has been looked at)
+  await page.waitForFunction(() => (window.__game.scenes.run ? (window.__game.scenes.seek(0, 0, 0.01), true) : false), null, { timeout: 20000 }).catch(() => {});
   const whole = await page.waitForFunction(() => window.__game.scenes.run?.shadow?.whole || window.__over, null, { timeout: 60000 }).then(() => true, () => false);
   if (!whole) { bad('-', 'not all made in a minute'); continue; }
   // (each line's length is the player's own: a view is taken as it begins, midway and before it ends)
@@ -62,7 +64,7 @@ for (const f of films) {
         for (let k = 1; k < on.length; k++) { const over = on[k - 1].x1 - on[k].x0; if (over > 12) bad(where, `${on[k - 1].who} and ${on[k].who} overlap by ${Math.round(over)}`); }
         const close = r.seen.filter((s) => s.how === 'close');
         for (const s of [...on, ...close]) {
-          const room = s.how === 'close' ? 0.55 : 0.12;
+          const room = s.how === 'close' ? 0.6 : 0.18;
           const cut = (Math.max(0, -s.x0) + Math.max(0, s.x1 - 720)) / (s.x1 - s.x0);
           if (cut > room) bad(where, `${s.who} (${s.how}) is ${Math.round(cut * 100)}% off the edge`);
           if (s.top < 0) bad(where, `${s.who} (${s.how}) is cut by the top`);

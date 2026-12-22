@@ -76,10 +76,11 @@ void main(){
 
 /** A sheet or a painting made into paper: how deep inside its outline each point is (softly), and where the paper is pierced. */
 const PAPER = `${HEAD}
-uniform sampler2D uT; uniform vec2 uStep, uOut, uMean; uniform float uPierce, uOver, uBias; out vec4 o;
+uniform sampler2D uT; uniform vec2 uStep, uOut, uMean, uTorn; uniform float uPierce, uOver, uBias; out vec4 o;
 void main(){ vec2 uv = gl_FragCoord.xy/uOut; float s = 0.0, w = 0.0, l = 0.0;
   for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec4 t = texture(uT, uv + vec2(i,j)*uStep); float k = exp(-float(i*i + j*j)*0.42); s += k*smoothstep(0.25, 0.5, t.a); l += k*dot(t.rgb, vec3(0.3, 0.59, 0.11)); w += k; }
   s /= w; l /= w; float g = 0.0;
+  if(uTorn.x + uTorn.y > 0.0){ float rag = (vn(uv*vec2(9.0, 26.0)) - 0.5)*0.07 + (vn(uv*vec2(30.0, 90.0)) - 0.5)*0.02; if(uTorn.x > 0.0) s *= smoothstep(-0.004, 0.004, uv.x - uTorn.x - rag); if(uTorn.y > 0.0) s *= smoothstep(-0.004, 0.004, uTorn.y - uv.x - rag); }
   if(uPierce > 0.0){ vec4 m = textureLod(uT, uv, uMean.x)*0.5 + textureLod(uT, uv, uMean.y)*0.5; float mean = dot(m.rgb, vec3(0.3, 0.59, 0.11))/max(m.a, 0.2); g = clamp(0.5 + (l - mean*uOver - uBias)*uPierce, 0.0, 1.0)*smoothstep(0.86, 1.0, s); }
   o = vec4(s, g, 0.0, 1.0); }`;
 /** How a sheet or a painting is made into paper. */
@@ -95,6 +96,8 @@ export interface Cut {
   far?: number;
   over?: number;
   bias?: number;
+  /** Where its left and right sides are torn, for a painting cut off straight there (shares across; 0 not). */
+  torn?: readonly [number, number];
 }
 
 const FIG_VERT = `#version 300 es
@@ -332,7 +335,7 @@ export class ShadowGl {
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(0, y, w, rows);
       this.into([t], w, h, () => {
-        this.use('paper', { uT: src, uOut: [w, h], uStep: step, uPierce: c.pierce, uMean: [Math.log2(Math.max(1, c.near ?? 1)), Math.log2(Math.max(1, c.far ?? 1))], uOver: c.over ?? 1.1, uBias: c.bias ?? 0.04 });
+        this.use('paper', { uT: src, uOut: [w, h], uStep: step, uPierce: c.pierce, uMean: [Math.log2(Math.max(1, c.near ?? 1)), Math.log2(Math.max(1, c.far ?? 1))], uOver: c.over ?? 1.1, uBias: c.bias ?? 0.04, uTorn: c.torn ?? [0, 0] });
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       });
       gl.disable(gl.SCISSOR_TEST);

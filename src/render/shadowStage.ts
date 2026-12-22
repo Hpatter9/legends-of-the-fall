@@ -18,7 +18,7 @@ import { figKeyOf, landAt, lookOf } from './paintedRules';
 import { drawFar, drawGround, drawLetter, drawNear, drawRook, LETTER_LINES } from './shadowLands';
 import { MARGIN, SCENE_W, ShadowGl, type Window } from './shadowGl';
 import {
-  actingAt, bodyAt, burstOf, cutOf, type Cut, EYES, gestureAt, keepsClose, opening, PACE, EYE_COL, framingOf, GROUND, KINDLE_S, lightAt, lookOfLand, playsFor, poseSince, seatOf, spread, riseAt, rowOf, sinkAt, SINK_S, TURN_S, turnAt,
+  actingAt, bodyAt, burstOf, cutOf, HEADS, type Cut, EYES, gestureAt, keepsClose, opening, PACE, EYE_COL, framingOf, GROUND, KINDLE_S, lightAt, lookOfLand, playsFor, poseSince, seatOf, spread, riseAt, rowOf, sinkAt, SINK_S, TURN_S, turnAt,
   toldOf, TOLD_SHEET, type Acting, type Framing, type LandLook, type Row,
 } from './shadowRules';
 
@@ -68,6 +68,8 @@ interface Paint {
   core: readonly [number, number];
   /** The middle of its head, across. */
   head: number;
+  /** The top of its head, down. */
+  crown: number;
   /** A small picture (a quest giver's face), which is never gone right up to. */
   small?: boolean;
 }
@@ -135,7 +137,7 @@ const faceIn = (d: Uint8ClampedArray, w: number, h: number, y0: number, y1: numb
   return [0.5, (y0 + tall * 0.2) / h];
 };
 /** What a small picture of a figure says of it: its box, its body's sides, its mean lightness. Shares of the picture. */
-const readFigure = (d: Uint8ClampedArray, w: number, h: number): { x0: number; x1: number; y0: number; y1: number; core: [number, number]; light: number; face: [number, number] } => {
+const readFigure = (d: Uint8ClampedArray, w: number, h: number): { x0: number; x1: number; y0: number; y1: number; core: [number, number]; light: number; face: [number, number]; torn: [number, number] } => {
   let [x0, x1, y0, y1, sum, n] = [w, 0, h, 0, 0, 0];
   const cols = new Array<number>(w).fill(0);
   for (let y = 0; y < h; y++)
@@ -147,11 +149,14 @@ const readFigure = (d: Uint8ClampedArray, w: number, h: number): { x0: number; x
       sum += (0.3 * d[q] + 0.59 * d[q + 1] + 0.11 * d[q + 2]) / 255;
       n++;
     }
-  if (!n) return { x0: 0, x1: 1, y0: 0, y1: 1, core: [0, 1], light: 0, face: [0.5, 0.2] };
+  if (!n) return { x0: 0, x1: 1, y0: 0, y1: 1, core: [0, 1], light: 0, face: [0.5, 0.2], torn: [0, 0] };
+  // (a side cut off straight by the painting's own edge: its outermost columns are filled a long way down)
+  const long = (y1 - y0) * 0.14;
+  const torn: [number, number] = [cols[Math.min(w - 1, x0 + 1)] > long ? x0 / w + 0.05 : 0, cols[Math.max(0, x1 - 2)] > long ? x1 / w - 0.05 : 0];
   const deep = (y1 - y0) * 0.3;
   const a = cols.findIndex((c) => c > deep);
   const b = w - [...cols].reverse().findIndex((c) => c > deep);
-  return { x0: x0 / w, x1: x1 / w, y0: y0 / h, y1: y1 / h, core: [Math.max(0, a) / w, Math.min(w, b) / w], light: sum / n, face: faceIn(d, w, h, y0, y1) };
+  return { x0: x0 / w, x1: x1 / w, y0: y0 / h, y1: y1 / h, core: [Math.max(0, a) / w, Math.min(w, b) / w], light: sum / n, face: faceIn(d, w, h, y0, y1), torn };
 };
 const nextFrame = (): Promise<void> => new Promise((ok) => (document.hidden ? setTimeout(ok, 16) : requestAnimationFrame(() => ok())));
 const ease = (from: number, to: number, dt: number, s: number): number => to + (from - to) * Math.exp(-dt / s);
@@ -444,7 +449,7 @@ export class ShadowStage {
     const [w, h] = [250, 340];
     const [cv, g] = canvas((LETTER_LINES + 1) * w, h);
     drawLetter(g, w, h);
-    this.paints.set('letter', { tex: await this.gl.paper(cv, { w: cv.width, h: cv.height, blur: 0.7, pierce: 3.2, near: 42, far: 170 }, this.slice), aspect: w / h, x: 0.5, top: 0.05, bottom: 0.95, wide: 0.8, core: [0.1, 0.9], head: 0.5 });
+    this.paints.set('letter', { tex: await this.gl.paper(cv, { w: cv.width, h: cv.height, blur: 0.7, pierce: 3.2, near: 42, far: 170 }, this.slice), aspect: w / h, x: 0.5, top: 0.05, bottom: 0.95, wide: 0.8, core: [0.1, 0.9], head: 0.5, crown: 0.05 });
     cv.width = 1;
   }
 
@@ -461,8 +466,9 @@ export class ShadowStage {
     const k = PAINT_H / pic.height;
     const px = pic.height * (b.y1 - b.y0);
     const [near, far] = white ? [0.05, 0.1] : face ? [0.19, 0.44] : [0.055, 0.22];
-    const tex = await this.gl.paper(pic, { w: pic.width * k, h: PAINT_H, blur: face ? 0.75 : 1.1, pierce: white ? 4 : 3.2, near: px * near, far: px * far, over: white ? 1.05 : face ? 0.98 : 1.12, bias: white ? 0.025 : 0.05 }, this.slice);
-    this.paints.set(key, { tex, aspect: pic.width / pic.height, x: (b.x0 + b.x1) / 2, top: b.y0, bottom: b.y1, wide: b.x1 - b.x0, core: b.core, head: Math.max(b.x0, Math.min(b.x1, b.face[0])), small: face });
+    const tex = await this.gl.paper(pic, { w: pic.width * k, h: PAINT_H, blur: face ? 0.75 : 1.1, pierce: white ? 4 : 3.2, near: px * near, far: px * far, over: white ? 1.05 : face ? 0.98 : 1.12, bias: white ? 0.025 : 0.05, torn: face || key === 'keep' ? [0, 0] : b.torn }, this.slice);
+    const set = key.startsWith('hero:') ? HEADS[key.slice(5)] : undefined;
+    this.paints.set(key, { tex, aspect: pic.width / pic.height, x: (b.x0 + b.x1) / 2, top: b.y0, bottom: b.y1, wide: b.x1 - b.x0, core: b.core, head: set?.[0] ?? Math.max(b.x0, Math.min(b.x1, b.face[0])), crown: set?.[1] ?? b.y0, small: face });
     if ('close' in pic) pic.close();
   }
 
@@ -662,6 +668,11 @@ export class ShadowStage {
         this.closes = [];
       }
     }
+    // (jumped to: its window is lit already, and whoever is up is up)
+    if (snap) {
+      this.landAt = Math.min(this.landAt, clock - KINDLE_S);
+      for (const k of this.closes) k.up = Math.min(k.up, clock - 9);
+    }
     const land = this.lands.get(this.land)!;
     const { look } = land;
     const light = lightAt({
@@ -728,6 +739,10 @@ export class ShadowStage {
     // one who is only spoken of: a shadow on the glass itself, risen behind them all
     const told = this.tellNow(c);
     if (told && told !== this.ghost.key && this.ghost.on < 0.02) this.ghost.key = told;
+    if (snap) {
+      this.came.clear();
+      this.late.clear();
+    }
     if (snap) this.ghost.key = told ?? this.ghost.key;
     this.ghost.on = snap ? (told ? 1 : 0) : ease(this.ghost.on, told && told === this.ghost.key ? 1 : 0, dt, told ? 0.7 : 0.3);
     const wild = this.papers.get(TOLD_SHEET[this.ghost.key] ?? '');
@@ -928,12 +943,14 @@ export class ShadowStage {
     // (the whole figure stands on the ground; from the waist it rises out of the dark; the face fills the glass)
     if (p.small) k.cut = 'waist';
     const whole = !pair && k.cut === 'whole';
-    let shown = pair ? 0.72 : whole ? 0.56 : k.cut === 'face' ? 1.55 : angle === 'low' ? 0.86 : 0.98;
+    let shown = pair ? 0.72 : whole ? 0.56 : k.cut === 'face' ? 1.4 : angle === 'low' ? 0.86 : 0.98;
     if (!full && !whole) shown *= 0.66;
     // (one whose painting is wide is drawn to the window's width)
     const width = ((shown * sh) / tall) * p.aspect * p.wide;
     shown *= Math.min(1, (SCENE_W * (pair ? 0.74 : k.cut === 'face' ? 1.9 : whole ? 0.96 : 1.18)) / width);
-    const high = whole ? GROUND + 0.006 - shown : (angle === 'low' && k.cut !== 'face' ? 0.14 : pair ? 0.2 : k.cut === 'face' ? 0.13 : 0.15);
+    const bow = whole || pair ? 0 : ((p.crown - p.top) / tall) * shown;
+    // (what is held above the head may go out of the picture: the head is what is looked at)
+    const high = -bow + (whole ? GROUND + 0.006 - shown : (angle === 'low' && k.cut !== 'face' ? 0.14 : pair ? 0.2 : k.cut === 'face' ? 0.13 : 0.15));
     // (from one cut to another it is moved in on, not cut to)
     k.tall = k.tall === undefined || this.still ? shown : ease(k.tall, shown, dt, 0.28);
     k.top = k.top === undefined || this.still ? high : ease(k.top, high, dt, 0.28);
@@ -946,7 +963,8 @@ export class ShadowStage {
     const near = inOn > 1 ? 2 - inOn : inOn;
     const h = ((shown * sh) / tall) * b.grow * (1 + 0.09 * near);
     const top = k.top * sh;
-    const foot = whole ? top + shown * sh : Math.max(top + shown * sh, GROUND * sh + (full ? 12 : 90));
+    // (moved in on, a face stays where it is and the body goes down into the dark)
+    const foot = whole ? top + shown * sh : Math.max(top + h * tall, GROUND * sh + (full ? 12 : 90));
     const out = this.still ? 1 : k.down === null ? riseAt(clock - k.up) : sinkAt(clock - k.down);
     const flip = k.side === 'right' ? -1 : 1;
 const w = h * p.aspect;
@@ -955,7 +973,7 @@ const w = h * p.aspect;
     const inner = SCENE_W / 2 + GAP * (k.side === 'left' ? -0.7 : 0.7);
     const at = k.side === 'left' ? inner - (c1 - 0.5) * w : k.side === 'right' ? inner + (c1 - 0.5) * w : SCENE_W / 2 + (0.5 - k.mid) * w;
     const x = at + (this.still || pair ? 0 : (0.5 - near) * 44 * flip) + (this.still ? 0 : (1 - Math.min(1, Math.max(0, out))) * -150 * flip) + kick[0] * 1.6;
-    if (k.down === null) this.seen.push({ who: k.who, how: 'close', x0: flip > 0 ? x + (c0 - 0.5) * w : x - (c1 - 0.5) * w, x1: flip > 0 ? x + (c1 - 0.5) * w : x - (c0 - 0.5) * w, top: foot - shown * sh, foot });
+    if (k.down === null) this.seen.push({ who: k.who, how: 'close', x0: flip > 0 ? x + (c0 - 0.5) * w : x - (c1 - 0.5) * w, x1: flip > 0 ? x + (c1 - 0.5) * w : x - (c0 - 0.5) * w, top: top + (whole || pair ? 0 : (p.crown - p.top) * h), foot });
     const y = foot + (1 - out) * (foot - top) * 0.95 - b.lift * h + (1 - p.bottom) * h + kick[1] * 1.6;
     const lit = talks || !speaker || !pair ? 1 : 0.55;
     const box = [x, y, h * p.aspect, h] as const;
