@@ -12,6 +12,12 @@ import { IceBlow } from './blowIce';
 import { DawnBlow } from './blowDawn';
 import { VoltBlow } from './blowVolt';
 
+/** One edge of a tile's top. */
+export interface TileEdge {
+  a: P;
+  b: P;
+  d: number;
+}
 export interface BlowFoe {
   id: number;
   /** Its feet on the page, the board unframed. */
@@ -44,6 +50,8 @@ export interface BlowEnv {
   /** The board's scale on the page. */
   k: number;
   numbers: boolean;
+  /** The edges of the tiles round the struck (page px, the board unframed), the nearest first, `d` tiles from the middle of them. */
+  edges: readonly TileEdge[];
   pose: (id: number, t: Thrown | null) => void;
   /** A copy of a fighter's body as it stands, in the board's own space. */
   copy: (id: number) => Sprite | null;
@@ -53,6 +61,7 @@ export interface BlowEnv {
 export interface BlowStage {
   spec: BlowSpec;
   foes: readonly BlowFoe[];
+  edges: readonly TileEdge[];
   /** Each foe's height (page px). */
   tall: readonly number[];
   /** Each foe's feet on the screen as the camera first holds it. */
@@ -102,6 +111,8 @@ export interface FoePose {
   alpha: number;
   /** How far it has burnt away, from its edges inwards (0 to 1). */
   gone?: number;
+  /** Its whole outline alight (0 to 1). */
+  line?: number;
   fall: number;
   hid: boolean;
 }
@@ -242,8 +253,8 @@ export class BlowScene {
     this.dark = mesh(grid(22, 44), darkLook());
     const cover = e.last ? Math.max(W / e.last.width, H / e.last.height) : 1;
     this.s = {
-      spec, foes: e.foes, tall: this.copies.map((c) => (c ? c.tall * this.from.k : 60 * e.k)), on, row, W, H, k: e.k, zoom: this.cam.zoom, saver: e.saver,
-      U: new Bits(e.saver ? 70 : 130), O: new Bits(e.saver ? 90 : 190), field: new Container(), cover: new Container(),
+      spec, foes: e.foes, edges: e.edges, tall: this.copies.map((c) => (c ? c.tall * this.from.k : 60 * e.k)), on, row, W, H, k: e.k, zoom: this.cam.zoom, saver: e.saver,
+      U: new Bits(e.saver ? 70 : 150), O: new Bits(e.saver ? 90 : 190), field: new Container(), cover: new Container(),
       last: e.last ? Texture.from(e.last) : null, fit: e.last ? [W / (e.last.width * cover), H / (e.last.height * cover)] : [1, 1],
     };
     this.glass.addChild(this.words, this.s.cover);

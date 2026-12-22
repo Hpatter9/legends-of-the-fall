@@ -6,15 +6,18 @@ import { easeIn, easeInOut, easeOut, seg } from '../eidolonBlowRules';
 import { f, kept, makeLook, mesh, NOISE, quad, setTex, vec, VERT, type Look } from './blowKit';
 import { rnd, type BlowElement, type BlowStage, type FoePose, type Moment } from './blowView';
 
-const MOST = 8;
-/** The picture drawing in to its columns (`uX`: where each stands across the screen, -9 none), still going outwards as it does, each column's edge alight. */
+const MOST = 4;
+/** Feet nearer than this (shares of the screen's width) share a column. */
+const NEAR = 0.32;
+/** The picture drawing in to its columns (`uX`: each from where to where across the screen, -9 none; those standing near are one column, or a dark seam stood
+ *  between them as it narrowed), still going outwards as it does, each column's edge alight. */
 const GLASS = `
 precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform float uS, uN; uniform vec2 uFit; uniform vec4 uXa, uXb;
 ${NOISE}
 void main(){
-  float near = 9.0; for(int i=0;i<4;i++){ near = min(near, abs(vUV.x - uXa[i])); near = min(near, abs(vUV.x - uXb[i])); }
-  float n = vn(vec2(vUV.x*26.0, vUV.y*2.2 + uS*1.5)) - 0.5; near += n*0.05*(0.3 + uS);
-  float wide = 0.07 + 1.0*pow(1.0 - min(1.0, uS/0.72), 1.6); float a = smoothstep(wide, wide - 0.05, near);
+  float near = 9.0; for(int i=0;i<4;i++) near = min(near, max(max(uXa[i] - vUV.x, vUV.x - uXb[i]), 0.0));
+  float n = vn(vec2(vUV.x*26.0, vUV.y*2.2 + uS*1.5)) - 0.5; near = max(0.0, near + n*0.05*(0.3 + uS)*smoothstep(0.02, 0.09, near)); // (uneven at its edges, never down its middle)
+  float wide = 0.07 + 1.0*pow(1.0 - min(1.0, uS/0.72), 1.6); float a = smoothstep(wide, wide - 0.05 - 0.14*uS*(1.0 - uS)*4.0*step(0.12, wide), near);
   // (drawn long as it goes: the panes become the streaks of the shaft)
   vec2 q = vec2(0.5 + (vUV.x - 0.5)*(1.0 - 0.18*uS), 0.42 + (vUV.y - 0.42)*(1.0 - 0.75*uS)); vec3 c = texture(uTex, 0.5 + (q - 0.5)*uFit).rgb;
   float rim = smoothstep(wide - 0.11, wide, near)*step(near, wide); c = mix(c, vec3(1.0,0.80,0.42), 0.35*uS + 0.4*rim);
@@ -37,9 +40,16 @@ export class DawnBlow implements BlowElement {
     const l = glassLook();
     setTex(l, s.last);
     (l.u.uFit as Float32Array).set(s.fit);
-    const xs = Array.from({ length: MOST }, (_, i) => (s.on[i] ? s.on[i].x / s.W : -9));
-    (l.u.uXa as Float32Array).set(xs.slice(0, 4));
-    (l.u.uXb as Float32Array).set(xs.slice(4));
+    const cols: [number, number][] = [];
+    for (const x of s.on.map((p) => p.x / s.W).sort((a, b) => a - b)) {
+      const last = cols[cols.length - 1];
+      if (last && (x - last[1] < NEAR || cols.length === MOST)) last[1] = x;
+      else cols.push([x, x]);
+    }
+    for (let i = 0; i < MOST; i++) {
+      (l.u.uXa as Float32Array)[i] = cols[i]?.[0] ?? -9;
+      (l.u.uXb as Float32Array)[i] = cols[i]?.[1] ?? -9;
+    }
     this.glass = mesh(quad(0, 0, 1, 1), l);
     this.glass.scale.set(s.W, s.H);
     s.cover.addChild(this.glass);

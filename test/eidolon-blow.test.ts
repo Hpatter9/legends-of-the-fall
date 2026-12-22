@@ -2,7 +2,7 @@
 // held, and the fight's own frame again before the light), the throw, the numbers' places, and a creature of today's calls never left standing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOWS, blowMs, chainOrder, leapAt, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
+import { BLOWS, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
 import { LEAVE_AFTER_MS, LEAVE_FADE_MS } from '../src/eidolonEpicRules';
@@ -75,14 +75,18 @@ test('a foe left standing is back on its tile; one felled lies where it was thro
   assert.deepEqual(thrownAt(0, true), { x: 0, lift: 0, rot: 0 });
 });
 
-test('the bolt goes to each of them once, the nearest next, and has all of them before they are thrown', () => {
+test('the bolt goes to each of them once, the nearest next, then round again and again, sooner each time, with no lull before the great strike', () => {
   const at = [{ x: 300, y: 200 }, { x: 40, y: 100 }, { x: 80, y: 140 }, { x: 200, y: 210 }];
   assert.deepEqual(chainOrder(at), [1, 2, 3, 0]);
   assert.deepEqual(chainOrder([]), []);
   const b = BLOWS.voltara.beats;
+  assert.deepEqual(leaps(b, 0), []);
   for (const n of [1, 2, 4, 8, 14]) {
-    for (let i = 1; i < n; i++) assert.ok(leapAt(b, i, n) > leapAt(b, i - 1, n));
-    assert.ok(leapAt(b, 0, n) >= b.OPEN && leapAt(b, n - 1, n) <= b.SPENT - 200);
+    const l = leaps(b, n);
+    assert.equal(l[0].at, b.OPEN);
+    assert.equal(new Set(l.map((x) => x.n)).size, n, 'every one of them is reached');
+    for (let i = 2; i < l.length; i++) assert.ok(l[i].at - l[i - 1].at <= l[i - 1].at - l[i - 2].at + 1e-9);
+    assert.ok(b.SPENT - WEB_MS - l[l.length - 1].at < 60 && l[1].at - l[0].at <= 125);
   }
 });
 

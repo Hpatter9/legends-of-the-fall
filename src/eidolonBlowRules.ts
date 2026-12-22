@@ -52,8 +52,9 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   nivra: { element: 'ice', beats: { OPEN: 520, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1500, BACK: 1780, LIGHT: 1800, END: 2240 }, hits: [0, 1080], tall: 0, over: 0.7, out: 46, up: 40, ground: 'ice', sounds: [[{ cue: 'frostShatter', gain: 0.8 }], [{ cue: 'frostShatter', gain: 1.4 }, { cue: 'ultImpact', gain: 1.2 }]] },
   // (the gold glass draws in to a shaft of light over each; they stand black in it, their shadows long; and are burnt away from their edges)
   aurelan: { element: 'dawn', beats: { OPEN: 560, HOLD: 2200, HOLD_MS: 0, SPENT: 920, PASSED: 1480, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 12, ground: 'scorch', sounds: [[{ cue: 'holyChime', gain: 0.9 }, { cue: 'riseSummon', gain: 0.6, delay: 200 }, { cue: 'deathLight', gain: 0.9, delay: 900 }, { cue: 'ultImpact', gain: 1, delay: 920 }]] },
-  // (the panes go dark and the wires last; a bolt comes down on one and leaps to the next, a beat between; all of them lit at once; and thrown)
-  voltara: { element: 'volt', beats: { OPEN: 340, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1460, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 54, up: 62, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 340 }, { cue: 'frostCrack', gain: 0.6, delay: 340 }, { cue: 'crackle', gain: 1.1, delay: 700 }, { cue: 'thunder', gain: 1.2, delay: 1000 }, { cue: 'ultImpact', gain: 1.1, delay: 1080 }]] },
+  // (the panes go dark and the wires last; a bolt comes down on one and goes round them, faster and faster, till they are one shaking web; one great strike lands
+  //  among them, their outlines alight for a beat; and they are thrown, the current running out along the tiles)
+  voltara: { element: 'volt', beats: { OPEN: 260, HOLD: 1230, HOLD_MS: 90, SPENT: 1140, PASSED: 1540, BACK: 1800, LIGHT: 1820, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 60, up: 70, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 250 }, { cue: 'frostCrack', gain: 0.6, delay: 250 }, { cue: 'crackle', gain: 1.1, delay: 520 }, { cue: 'crackle', gain: 1.3, delay: 780 }, { cue: 'shadowHum', gain: 0.8, delay: 800 }, { cue: 'thunder', gain: 1.4, delay: 1110 }, { cue: 'ultImpact', gain: 1.2, delay: 1140 }, { cue: 'fireBoom', gain: 0.6, delay: 1145 }]] },
 };
 /** The short call's blow: the same, this much of the time. */
 export const SHORT_PACE = 0.7;
@@ -155,8 +156,21 @@ export function chainOrder(at: readonly P[]): number[] {
   }
   return out;
 }
-/** When it reaches the `n`th of `of` (ms): a beat apart, and quicker for a crowd, so that all of them have it a held moment before they are thrown. */
-export const leapAt = (b: BlowBeats, n: number, of: number): number => b.OPEN + n * Math.min(150, (b.SPENT - 200 - b.OPEN) / Math.max(1, of - 1));
+/** Each leap of the bolt round `of` of them (`chainOrder`'s): when it lands and on which, round after round and each leap sooner after the last than the one
+ *  before, from the dark until all of it is one web (`WEB_MS` before the great strike). There is no gap in it, however few they are. */
+export const WEB_MS = 40;
+export function leaps(b: BlowBeats, of: number): { at: number; n: number }[] {
+  const out: { at: number; n: number }[] = [];
+  if (!of) return out;
+  // (a crowd is gone round sooner: the first round is never more than half of the time there is)
+  let step = Math.min(125, (b.SPENT - WEB_MS - b.OPEN) / 2 / Math.max(1, of - 1));
+  for (let at = b.OPEN, n = 0; at <= b.SPENT - WEB_MS; n++) {
+    out.push({ at, n: n % of });
+    at += step;
+    step = Math.max(26, step * 0.9);
+  }
+  return out;
+}
 
 /** Where the numbers stand on the screen (their feet, px): each over its foe, none on another, all inside the screen, `w` wide each and `h` high. */
 export function layNumbers(spots: readonly { x: number; y: number; w: number }[], h: number, W: number, top: number): P[] {

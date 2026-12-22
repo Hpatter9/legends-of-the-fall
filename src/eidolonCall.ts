@@ -66,7 +66,7 @@ import { boulderPiece, chipPiece, driftPiece, emberPiece, flarePiece, fxPiece, g
 import { faultLine, fxBudget, FX_CELL, jagged, pillarOrder, RING, spreadShocks, STRIKE_FX, type FxStrip, type StrikeLook } from './eidolonFx';
 import type { Fx } from './render/fx';
 import type { Container, Sprite as GroundSprite } from 'pixi.js';
-import { at as tileTop, depth as tileDepth, TW } from './render/iso';
+import { at as tileTop, depth as tileDepth, TH, TW } from './render/iso';
 import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
@@ -80,7 +80,7 @@ import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
 import { BLOWS } from './eidolonBlowRules';
-import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown } from './render/blowView';
+import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Thrown, type TileEdge } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -841,7 +841,7 @@ export class EidolonCall {
     this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
     this.blowClock = this.blowAfter = 0;
     this.blowOn = new BlowScene({
-      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers,
+      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
       pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
     });
     const shape = strikeShape(b, p.e.id, this.aim);
@@ -850,6 +850,22 @@ export class EidolonCall {
     this.toBurn = BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
         : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
+  }
+  /** The front edges of the tiles round these fighters, the nearest first. */
+  private edgesRound(of: readonly { u: number; v: number }[]): TileEdge[] {
+    const b = this.b;
+    if (!b || !of.length) return [];
+    const mu = of.reduce((a, f) => a + f.u, 0) / of.length, mv = of.reduce((a, f) => a + f.v, 0) / of.length;
+    const k = this.boardK(), out: TileEdge[] = [];
+    for (let u = Math.floor(mu - 4); u <= mu + 4; u++)
+      for (let v = Math.floor(mv - 4); v <= mv + 4; v++) {
+        const at = tileAt(b.board, u, v) && this.pageOf(u, v);
+        if (!at) continue;
+        const d = Math.hypot(u - mu, v - mv);
+        const foot = { x: at.x, y: at.y + (TH / 2) * k };
+        out.push({ a: { x: at.x - (TW / 2) * k, y: at.y }, b: foot, d }, { a: foot, b: { x: at.x + (TW / 2) * k, y: at.y }, d });
+      }
+    return out.sort((x, y) => x.d - y.d).slice(0, saverOn() ? 24 : 56);
   }
   private stepBlow(dt: number, ms: number): void {
     const s = this.blowOn;
