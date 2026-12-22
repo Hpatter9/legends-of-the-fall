@@ -954,9 +954,9 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
   Cinzel Decorative. See `docs/notes/intro-shadow.md`.
 - **The story films, shadow plays** (SHADOW-PLAY, `src/films/<army>-warlord.mp4` and `army-broken-<army>.mp4` for the nine armies,
-  `keep-grows-1.mp4` to `5.mp4`, `the-long-road.mp4`, `the-ending.mp4` and its cuts in `src/films/ending/`): made as the intro is, by the
+  `keep-grows-1.mp4` to `5.mp4`, `the-long-road.mp4`, `the-ending.mp4` and its cuts in `src/films/ending/`, `king-<ruler>.mp4` for the kings' quests): made as the intro is, by the
   game's own code (`tools/shadow-play/`): black paper cut from the outlines of the game's own paintings (the cutscene paintings of the foes
-  and the rulers, the war table's keeps, whose lit windows are the painting's own), its foe sheets painted again and its hero sheets, before
+  and the rulers, the rulers' field sheets, the war table's keeps, whose lit windows are the painting's own), its foe sheets painted again and its hero sheets, before
   stained glass whose colours are taken from the cutscene lands. Their music is the game's own (EPIC-MUSIC); their effects are CC0-SOUNDS'
   recordings; their words are set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
 - **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`): in place of the Blender films of the same names. Drawn and lit by

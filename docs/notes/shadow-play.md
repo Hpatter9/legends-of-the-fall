@@ -51,5 +51,18 @@ glass from `films/<army>-warlord/cast.js`.
 The ending's cuts (`src/films/ending/the-ending-<ruler>.mp4`) are the same film with 20.5 to 28.7 s drawn again (`make.py cuts the-ending`): each
 ruler's own figure, the colours of their own glass, and their name. The keep's miniatures are the war table's, and end where the map takes over.
 
+## The kings' quests (`king-<ruler>`)
+
+One film for each of the five kings who are won by a quest chain, about 25 seconds, told from the chain's own letters (`src/sim/questData/kings.ts`) and
+played once, as the last part's paper is claimed, before the Quest complete card (`kingFilm` in `src/storyFilmRules.ts`, `kingTaleFirst` in `src/storyFilm.ts`).
+
+| Film | The tale | Its look, and its surprise |
+| --- | --- | --- |
+| `king-frost_witch` | The Book of Winter: the wood came for the book; one page was left, and she wrote her own name upon it | cut ice, blue and violet, snow; the picture is the page |
+| `king-gilded_necromancer` | Six hundred men were promised graves; he went down to keep his word | a barrow cut in green and gold bricks; every eye in the dark is one of the six hundred |
+| `king-rose_duchess` | The maze took her court; forty roses, forty people of stone, and one thorn kept | a grey maze whose only red is her roses, until it runs through the whole window |
+| `king-storm_corsair` | The clans had his crew: the moor, the shaman's snow, the chief's fire; thirty-one | sea scales, rain; the moon is his mate's coin, and each time it turns it is another place |
+| `king-moon_oracle` | Thirty years of one dream; the fox who sent it; the night with no stars | an astrolabe in lilac; the stars draw what she foresees, and the paper beneath them does otherwise |
+
 The sound is each film's own mix of the game's `battle` and `boss` music and the CC0 cues, set to -23 LUFS in the file. Nobody has heard them on
 a phone yet.

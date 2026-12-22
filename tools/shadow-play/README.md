@@ -87,3 +87,7 @@ python3 tools/shadow-play/make.py mend  orcs-warlord 3.5 5    # only those secon
 | keep-grows-1 to 5 | 1 squares; 5 a sunburst; 0 leaded; 4 frosted; 1 tall, with stars | spring; summer; autumn; winter; night | petals; none; leaves; snow; fireflies | building, five ways | the sun stays in the rose window; the keep is a pop-up; a star is its spire |
 | the-long-road | every land's in turn | every land's | every land's | a walk that never stops | the road is the lead in the glass |
 | the-ending | 0; nine lights; 5; 5; 5 | dawn; the ruler's own | sparks, fireflies | lights going out, bells | the sun is a window, seen from inside |
+| king-gilded_necromancer | 2 courses, in a barrow | grave green, gold | dust, eyes | a descent, a roll called | the lights in the dark are the men |
+| king-rose_duchess | 6 a maze | grey, and one red | petals | walls shut and open | the red runs through the window |
+| king-storm_corsair | 3 scales | storm teal; moor, snow, fire; morning | rain, snow | a coin turning | the moon is the coin |
+| king-moon_oracle | 5 an astrolabe | lilac, foxfire, black, dawn | motes | rings turning, lines drawn | the stars draw the dream, and are wrong |
