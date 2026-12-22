@@ -6,6 +6,8 @@ upright 720x1280 film at 24 frames a second with its sound, and a sheet of still
 
 - `sh tools/eidolon-shadow/calls.sh nivra a 4.8` renders one, mixes its sound, and writes the film and its sheet.
 - The pictures are `nivracall.js` and `voltaracall.js`; the sound is `sound_calls.py`.
+- `aurelancall.js` and `gormcall.js` (sound: `sound_calls2.py`; Gorm's stones and hammer: `prep_stone.py`, after `prep.py`; Aurelan's leap and roaring face: `prep_dawn.py`). Both of Aurelan's end on the same
+  running pale gold glass (`gold`, `uFill`), edge to edge, for a landing on the board to join.
 
 | film | what it is |
 | --- | --- |
@@ -13,6 +15,9 @@ upright 720x1280 film at 24 frames a second with its sound, and a sheet of still
 | `nivra-a` (chosen; 8.6 s) | Frozen Deep, the held note. The host marches by torchlight over the ice, and she goes by under it, longer than all of them; they stop, and the torches go out. Her head comes up behind the whole field of them, wider than the window. One man, looking up. She breathes out: the frost over the field, among them, across a banner. Nothing moves. One crack; she brings her head down through them; and the picture itself is a sheet of ice, breaking. |
 | `nivra-short` (1.6 s) | Frozen Deep's short cut: her eye under the ice they march on, the frost over the whole field, her head coming down through them, and the breaking. Its last third of a second is the long film's, picture for picture. |
 | `nivra-b` | The Avalanche. A mountain for a window, and her body wound round it, a line of torches at its foot. Up her, turn by turn, to her head; quiet; then she goes down it head first and the snow comes after her. It stands up behind the host with her in its crest, throws them, and covers the picture. |
+| `aurelan-a` | Dawnbreak Roar. A line of gold on the hill behind a host; the hill lifts its head, and his face is wider than the window. He draws the light back in, eyes shut. Then the roar: his mouth full of light, rings of it over everything, the shadows swinging and shrinking to nothing, the host off its feet. |
+| `aurelan-b` | The Sun's Leap. He bounds across the whole night with the dawn pulled after him, leaps out of the sun's disc, and hangs there. His paw blacks out the picture; a pillar of light goes up behind him and widens. |
+| `gorm-a` | Landslide. A pebble rolls uphill past a line of men; the hill gets up with them on it; up him to the hammer, which stays up. It falls at us, and the slide comes down over his face, boulder on boulder with fire creeping between, his eyes the last thing in the last gap. A crack runs through it all, edge to edge, and tears open on his fire. |
 | `voltara-a` | Overload, the current. Dark, and three strikes; at each she is nearer, till it is her mask and her hand at the glass. The hand closes on the leading, and what is in it goes along the whole line of them, spear to spear. Dark. The bolt. Black, and then its thunder, with every wire of the window burning. |
 | `voltara-b` | The Spear of the Storm. One climb from the torches at her hem up to her hand in the cloud, which takes every bolt in the sky till only the spear in it is lit. She throws it at the ground in front of us, and the panes go one after another, outward, until all of them burn. |
 

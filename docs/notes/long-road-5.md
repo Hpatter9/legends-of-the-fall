@@ -41,9 +41,10 @@ in one after another (`DEAL_MS`), each with the Boon's own painting (all 23 of t
 rarity: a hoard's Boon in its Eidolon's colour (`--rb-hue`, the hoard's own), a Storied Boon in gold with a slow shimmer, standing out.
 A tap lifts a card and lays its rule, price, story and "The whole story" (its relic card) out under the cards; Take sweeps the card into
 the king's seal (`SWEEP_MS`, the others falling away, the seal flaring) and closes; Skip takes none. Reduced motion (the phone's, `.rbCalm`)
-deals and takes with no movement. The card frames, the seal and the backdrop are drawn in the stylesheet until their paintings land: four
-ChatGPT prompts in `docs/notes/long-road-5-art-prompts.md` and a row in `docs/art-needed.md`; `tools/long-road/pack.py` cuts them and the
-screen lays each by its file name (`boon-frame-eidolon`, `boon-frame-storied`, `king-seal`, `boon-backdrop`).
+deals and takes with no movement. The card frames, the king's seal and the backdrop
+are the owner's paintings (wired in by ART-22, `art-22.md`; prompts `docs/notes/long-road-5-art-prompts.md`), cut by
+`tools/long-road/pack.py` and laid by their file names (`boon-frame-eidolon`, `boon-frame-storied`, `king-seal`, `boon-backdrop`); a build
+without them draws its own in the stylesheet.
 
 ## (c) The armies' big maps, and crowds of up to 30
 

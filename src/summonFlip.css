@@ -11,47 +11,26 @@
 #gacha #flipFoot[hidden] { display: none; }
 #gacha #flipFoot #revealAll { min-height: 44px; padding: 6px 22px; font: 900 16px var(--display); letter-spacing: .5px; }
 
-/* RAVENS stage 2 (docs/notes/ravens-2.md): the Rookery's flight in place of the tarot spread. The war table's map with the keep at its
-   heart, the king's seal pressed into wax, the ravens out and home, and under the map each hero's report with its reply. The ravens
-   move by their transforms alone; the map, the keep and the seal are the war table's and the quest board's paintings. */
+/* RAVENS stage 2 (docs/notes/ravens-2.md), restaged by ROOKERY-TOWER (docs/notes/rookery-tower.md): the Rookery's flight. The raven
+   tower's loft (`rookeryTower.css` has the room and its ravens), the king's seal pressed on the desk's letter, the ravens out through the
+   window and home, and under the room each hero's report with its reply. The ravens move by their transforms alone. */
 #gacha #reveal.rookery { display: block !important; width: 100%; }
 #gacha.flipStage #reveal.rookery { display: block !important; flex: 1; min-height: 0; width: 100%; }
 .rkFlight { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; min-height: 0; }
-.rkMapBox { position: relative; flex: none; overflow: hidden; border-radius: 10px; background: radial-gradient(ellipse at 50% 50%, #4a2e18, #1c1009 78%);
-  box-shadow: inset 0 0 30px #000a, 0 0 0 2px #6b4a22, 0 0 0 3px #1a0f07; }
-.rkMapBox > *, .rkMapBox img, .rkLayer > * { position: absolute; pointer-events: none; }
-/* RAVENS 2c: the map fills the stage through the seal and the flight, and eases to its place over the reports as the first lands */
-.rkMapBox { transition: height .85s cubic-bezier(.45, 0, .2, 1); }
-.rkLayer { left: 50%; top: 50%; transform-origin: 50% 50%; transition: transform .85s cubic-bezier(.45, 0, .2, 1); will-change: transform; }
-.rkMap { max-width: none; filter: drop-shadow(0 4px 10px #000b); }
-.rkKeep { inset: 0; }
-.rkKeep img { max-width: none; filter: drop-shadow(0 2px 3px #000a); }
-.rkLand { translate: -50% -50%; z-index: 2; padding: 1px 5px; border-radius: 6px; font: 700 10px var(--display); letter-spacing: .5px; white-space: nowrap;
-  color: #3b2410; background: #f1dfb2d9; box-shadow: 0 0 0 1px #6b4a22, 0 2px 4px #0006; opacity: 0; transition: opacity .4s; }
-.rkLand.on { opacity: 1; }
-.rkLand.west { translate: -14% -50%; }
-.rkLand.east { translate: -86% -50%; }
-.rkSeal { width: 66px; height: 66px; margin: -46px 0 0 -33px; z-index: 5; }
-.rkSealWax { position: absolute; inset: 0; background-size: 300% 100%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 4px 6px #000c); }
+.rkRoomBox { flex: none; border-radius: 10px; box-shadow: inset 0 0 30px #000a, 0 0 0 2px #6b4a22, 0 0 0 3px #1a0f07; }
+/* the room fills the stage through the seal and the flight, and eases to its place over the reports (its upper part) as the first lands */
+.rkRoomBox { transition: height .85s cubic-bezier(.45, 0, .2, 1); }
+.rkRoomBox .rkLayer { transition: transform .85s cubic-bezier(.45, 0, .2, 1); }
+/* (the wax is poured, the king's ring comes down into it, and is lifted off the crowned raven: six painted frames, `sealFrame`) */
+.rkSeal { position: absolute; width: 14cqw; height: 14cqw; margin: -7cqw 0 0 -7cqw; z-index: 5; }
+.rkSealWax { position: absolute; inset: 0; background-repeat: no-repeat; filter: drop-shadow(0 2px 3px #000a); }
 .rkSealRing { position: absolute; inset: -34px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #ffe9a0bb, #ffd36a44 40%, transparent 70%); }
-.rkSeal[data-at="fall"] .rkSealWax { animation: rkFall .42s cubic-bezier(.5, 0, .8, .4) both; }
-.rkSeal[data-at="pressed"] .rkSealWax { animation: rkPress .5s ease-out both; }
+.rkSeal[data-at="fall"] .rkSealWax { animation: rkPour .2s ease-out both; }
+.rkSeal[data-at="pressed"] .rkSealWax { animation: rkPress .4s ease-out both; }
 .rkSeal[data-at="pressed"] .rkSealRing { animation: rkGlow 1.1s ease-out both; }
-.rkSeal[data-at="gone"] { opacity: 0; transition: opacity .5s; }
-@keyframes rkFall { from { transform: translateY(-120px) scale(2.2); opacity: 0; } to { transform: scale(1.15); opacity: 1; } }
-@keyframes rkPress { 0% { transform: scale(1.15); } 40% { transform: scale(.92, .84); } 100% { transform: none; } }
+@keyframes rkPour { from { transform: scale(.5); opacity: 0; } }
+@keyframes rkPress { 0% { transform: scale(1.08); } 40% { transform: scale(.94, .9); } 100% { transform: none; } }
 @keyframes rkGlow { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
-.rkRaven { left: 0; top: 0; width: 30px; height: 20px; margin: -10px 0 0 -15px; z-index: 4; will-change: transform; }
-.rkBird svg { display: block; width: 30px; height: 20px; overflow: visible; filter: drop-shadow(0 3px 2px #0009); }
-.rkBody, .rkWing { fill: #16131d; }
-.rkEye { fill: #e8c45a; }
-.rkWing.down { opacity: 0; }
-.rkRaven .rkWing.up { animation: rkFlapUp .3s steps(1) infinite; }
-.rkRaven .rkWing.down { animation: rkFlapDown .3s steps(1) infinite; }
-@keyframes rkFlapUp { 50% { opacity: 0; } }
-@keyframes rkFlapDown { 0% { opacity: 0; } 50% { opacity: 1; } }
-.rkRaven.token .rkBird svg { filter: drop-shadow(0 0 4px #ffd76a) drop-shadow(0 0 9px #f0b84a); }
-.rkRaven .rkToken { position: absolute; left: 7px; top: 13px; }
 .rkHeading { flex: none; padding: 2px 16px; white-space: nowrap; font: italic 700 15px var(--display); color: #fff0c4;
   text-shadow: 0 2px 4px #000; background: linear-gradient(90deg, #05130f00, #05130fcc 20%, #05130fcc 80%, #05130f00); }
 .rkReports { flex: 1; min-height: 0; width: 100%; max-width: 560px; margin: 0; padding: 0 2px 4px; list-style: none; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
@@ -62,22 +41,16 @@
 .rkWords { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
 .rkName { font: 700 14px var(--display); color: #ffe7a6; }
 .rkGain { font: 12px var(--body); font-style: normal; color: #c9d8c5; }
-.rkLine { font: italic 12.5px/1.3 var(--body); color: #f0dfb4; quotes: "\201C" "\201D"; }
+/* (a reply lies on the hero's own sheet of paper) */
+.rkLine { margin: 3px 0 0; border: 9px solid #0000; border-image: url("ravens/letter-paper.webp") 34 fill / 9px / 2px; font: italic 13px/1.3 var(--body); color: #33210f; quotes: "\201C" "\201D"; }
 .rkReport.answers { border-color: #e9c46a; background: linear-gradient(#4a3510eb, #2a1d08eb); box-shadow: 0 0 12px #e9c46a55; }
 .rkReport.answers .rkGain, .rkReport.lucky .rkGain { color: #ffe08a; font-weight: 700; }
 .rkLost { padding: 3px 9px; text-align: center; font: italic 12px var(--body); color: #b9b2a2; }
-.rkToken { display: block; width: var(--tk, 18px); height: var(--tk, 18px); border-radius: 50%; background-color: #2a1d08; box-shadow: 0 0 0 1.5px #e9c46a, 0 0 8px #f0c45a; }
+.rkToken { display: block; width: var(--tk, 18px); height: var(--tk, 18px); background-repeat: no-repeat; filter: drop-shadow(0 0 2px #ffe08a) drop-shadow(0 1px 2px #000a); }
 @media (prefers-reduced-motion: reduce) {
-  .rkMapBox, .rkLayer { transition: none !important; }
-  .rkRaven .rkWing { animation: none !important; }
+  .rkRoomBox, .rkRoomBox .rkLayer { transition: none !important; }
   .rkSeal .rkSealWax, .rkSeal .rkSealRing, .rkReport.fresh { animation: none !important; }
 }
-.rkToken .rkSigil { display: block; background-repeat: no-repeat; filter: drop-shadow(0 0 3px #ffe08a); }
 #gacha.flipStage #relicAltarNote { display: none !important; }
 #gacha:not(.flipStage) .rkHeading { display: none; }
-/* COSMETICS: Starfall worn: the ravens glow violet and gold and fly with a trail of its stars; the reports hold their bursts */
-.rkFlight.starfall .rkBird svg { filter: drop-shadow(0 0 3px #c9a2ff) drop-shadow(0 0 7px #f0c45a); }
-.rkFlight.starfall .rkRaven::after { content: ''; position: absolute; right: 62%; top: 46%; width: 38px; height: 3px; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #b98cff 55%, #ffe08a); box-shadow: 0 0 6px #c9a2ff; opacity: .9; }
 .rkReport { position: relative; }
-@media (prefers-reduced-motion: reduce) { .rkFlight.starfall .rkRaven::after { display: none; } }

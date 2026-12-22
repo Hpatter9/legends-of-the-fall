@@ -130,3 +130,8 @@ test("no foe's number is due before the numbers are laid", () => {
   assert.ok(at <= 100);
   assert.ok(BLOWS.voltara.beats.HOLD + BLOWS.voltara.beats.HOLD_MS + 90 > at + 200);
 });
+
+test('no large sheet goes to the graphics card under the blow: the ailments\' is ready before the fight, and none goes up while a show is on', () => {
+  assert.match(readFileSync('src/render/statusArt.ts', 'utf8'), /keepReady\('status-atlas', base\.source\)/);
+  assert.match(readFileSync('src/main.ts', 'utf8'), /readyStep\(this\.app\.renderer, b\.phase === 'fight' \|\| this\.eid\.playing \|\| !!this\.ultm\.queue\.current, true/);
+});

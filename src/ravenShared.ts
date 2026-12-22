@@ -4,6 +4,7 @@
 // the Heroes screen's walk-in. Pure: no Pixi, no DOM, nothing from the sim's fight.
 
 import type { Area } from './sim/board';
+import { classOf } from './sim/armyWeakness';
 import { MAP, KEEP_AT } from './warTableRules';
 import { HERO_LETTERS, LETTER_STAGES, letterStage, type LetterStage } from './ravenLetters';
 
@@ -29,9 +30,14 @@ export const heroRegion = (kind: string): [number, number] => {
   return land ? regionAt(land) : [KEEP_AT[0], KEEP_AT[1]];
 };
 
-/** A hero's token, the thing its raven carries home when it answers: painted at `src/art/ravens/tokens/<kind>.webp` (stage 4), served as
- *  `ravens/tokens/<kind>.webp`. Until a hero's is painted, the stand-in is its class's emblem (the reveal card's). */
-export const tokenFile = (kind: string): string => `ravens/tokens/${kind}.webp`;
+/** The classes in the order the painted tokens and silhouettes stand in their strips (`tools/ravens/cut.py`, thirteen a strip). */
+export const RAVEN_CLASSES: readonly string[] = ['guardian', 'blade', 'trickster', 'marksman', 'caster', 'beast', 'warden', 'gunner', 'assassin', 'support', 'bulwark', 'vanguard', 'arcanist'];
+/** Where a hero stands in them: its class's place. */
+export const ravenClassAt = (kind: string): number => Math.max(0, RAVEN_CLASSES.indexOf(classOf(kind) ?? ''));
+/** The heroes' tokens, the things their ravens carry home when they answer, one a class (thirteen squares), and the far heroes'
+ *  silhouettes on the horizon, one a class (thirteen of 128 x 192, each standing on its own patch of grass). */
+export const TOKENS_URL = 'ravens/tokens.webp';
+export const SILHOUETTES_URL = 'ravens/silhouettes.webp';
 
 /** The letters a hero's card shows (stage 3), in order: every stage reached so far, by its pleas against those needed; a hero owned has
  *  all four. Reading only: a letter is open while its stage is reached, so nothing is saved. */
