@@ -19,6 +19,7 @@ import {
   artUrl, bandWords, clampRoadCam, focusStage, homeRoadCam, LAND_INK, legBand, ROAD_MAP, roadLine, roadTap, roadZoom, shownLegs, stageAt, stageKind,
   stoneGlow, stoneState, worldH, type RoadArt, type RoadCam, type RoadHit,
 } from './roadMapRules';
+import { mapTick } from './render/sound';
 
 /** The paintings landed (the build's list). */
 const HAVE: readonly string[] = typeof __ROAD_ART__ !== 'undefined' ? __ROAD_ART__ : [];
@@ -216,6 +217,7 @@ export class RoadMapView {
   /** A tap at a view point: the mark under it, if any (the tools call it too). */
   tap(x: number, y: number): RoadHit | null {
     const hit = roadTap(this.toWorld(x, y), this.cam!.s, this.legs);
+    if (hit) mapTick();
     if (hit?.kind === 'waystone' && stoneState(hit.n, this.paid) === 'lit') this.picked = hit.n;
     this.hooks.pick(hit);
     this.draw();

@@ -256,7 +256,7 @@ import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playAll, playEvents, setScene, setup, startFight } from './render/sound';
 import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
@@ -5535,6 +5535,8 @@ class Game {
       // (the march over: once every hero is on show (on the board or its bench card), or a few seconds on, whichever is first)
       shownAt ??= performance.now();
       if (items.some((i) => i.lines.length && !i.at()) && performance.now() - shownAt < 4000) return void setTimeout(go, 300);
+      // (FIX-SOUND: one glitter for them all; a merge's and a rank's plates come with their own sounds)
+      if (items.some((i) => i.lines.length)) play('sparkle');
       requestAnimationFrame(() => requestAnimationFrame(() => showRises(items)));
     };
     let shownAt: number | undefined;
@@ -6595,6 +6597,8 @@ class Game {
     const picked = counts.find((c) => c.trait.id === this.traitPick);
     const near = closestTrait(counts);
     hint.classList.toggle('wake', woke.length > 0);
+    // (FIX-SOUND: a trait's perk waking is heard, softly; not in an auto-replay, nor under the camp)
+    if (woke.length && this.b.phase === 'deploy' && !this.auto && !this.homeUp) playAll([{ cue: 'shieldHum', gain: 0.6 }]);
     hint.textContent = woke.length
       ? `Synergy active! ${woke.join('; ')}`
       : picked

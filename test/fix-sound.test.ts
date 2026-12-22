@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { startBattle, type BattleEvent } from '../src/sim/battle';
 import { CUES, Mixer, cuesFor, type Cue } from '../src/render/soundRules';
 import { CUE_SAMPLES, LOADED_FILES, SAMPLE_FILES, UNCALLED } from '../src/render/cueSamples';
+import { FILM_LUFS, FILM_TARGET_LUFS, filmGain } from '../src/filmGainRules';
 import { FakeContext, installFakeAudio } from './audioFake';
 
 const mid = () => 0.5;
@@ -130,4 +131,35 @@ test('the page: taps start the sound before the guards that swallow them, a boss
   assert.doesNotMatch(main, /setMusic\(/, 'no track is put on the player past the rules');
   const sound = readFileSync('src/render/sound.ts', 'utf8');
   assert.match(sound, /if \(e\.kind === 'end'\) continue;/);
+});
+
+test('the quiet moments have their sounds, and a finger on a painted map ticks at half a button\'s level', () => {
+  const has: [string, RegExp][] = [
+    ['kingMoment', /playAll\(\[\{ cue: 'levelUp'/],
+    ['kingView', /spent\(rankUp\(/],
+    ['roadBoonsView', /play\('runeMerge'\)/],
+    ['roadView', /play\('setChime3'\)/],
+    ['hallView', /claimSet\(m, s\.trait\)\) \{\s*play\('coinClaim'\)/],
+    ['revealCard', /play\('setChime2'\)/],
+    ['main', /if \(woke\.length && [^\n]*'shieldHum'/],
+    ['main', /items\.some\(\(i\) => i\.lines\.length\)\) play\('sparkle'\)/],
+    ['kingPick', /cue: 'greatHorn', gain: 0\.5/],
+    ['warTableView', /if \(hit\) mapTick\(\)/],
+    ['keepMapView', /mapTick\(\)/],
+    ['heroField', /mapTick\(\)/],
+    ['roadMapView', /if \(hit\) mapTick\(\)/],
+  ];
+  for (const [f, what] of has) assert.match(readFileSync(`src/${f}.ts`, 'utf8'), what, f);
+  assert.match(readFileSync('src/render/sound.ts', 'utf8'), /mapTick = \(\): void => cue\('tap', 1, 0\.5,/);
+});
+
+test('every film has its loudness measured, and none plays louder than the game\'s music', () => {
+  const films = ['src/films', 'src/films/ending'].flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4)));
+  assert.ok(films.length > 40);
+  for (const f of films) assert.ok(typeof FILM_LUFS[f] === 'number', `${f}: run node tools/fix-sound/films.mjs`);
+  for (const f of films) {
+    const g = filmGain(f);
+    assert.ok(g > 0.3 && g <= 1, f);
+    assert.ok(FILM_LUFS[f] + 20 * Math.log10(g) <= FILM_TARGET_LUFS + 0.01, f);
+  }
 });

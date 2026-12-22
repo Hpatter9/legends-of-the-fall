@@ -19,6 +19,7 @@ import { DECREES } from './sim/decrees';
 import ironStagBust from './art/rulers/iron_stag-bust.webp';
 import ashEmpressBust from './art/rulers/ash_empress-bust.webp';
 import sunViperBust from './art/rulers/sun_viper-bust.webp';
+import { playAll } from './render/sound';
 
 /** KING-FACES: each starting king's face, for the pick's arched frame (the owner: "It should show the king's face, not the painted castle
  *  art"). A king without one shows its court's painting, as before. */
@@ -121,6 +122,8 @@ export function pickKing(meta: Meta): Promise<string> {
   return new Promise((done) => {
     go!.addEventListener('click', () => {
       if (!chosen || !chooseKing(meta, chosen)) return;
+      // (FIX-SOUND: the one choice that lasts: the great horn, softly)
+      playAll([{ cue: 'greatHorn', gain: 0.5 }]);
       setSetting('ruler', chosen as RulerId);
       setSetting('rulerPicked', true);
       saveMeta(meta);

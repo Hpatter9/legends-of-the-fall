@@ -403,6 +403,9 @@ export function play(name: Sfx): void {
   cue(name, 1, 1, 0, 0);
 }
 
+/** FIX-SOUND: a finger on something painted (a camp on the war table, a building, a hero on the plain): a button's tick at half its level. */
+export const mapTick = (): void => cue('tap', 1, 0.5, 0, 0);
+
 /** Several cues at once, each with its own level and delay (a twist's reveal, a mixed one, is two). */
 export function playAll(cues: PlannedCue[]): void {
   for (const q of cues) cue(q.cue, 1, q.gain ?? 1, q.delay ?? 0, 0);
