@@ -13,6 +13,7 @@ import { SET_RELICS, setOf } from '../src/sim/relicSets';
 import { RUN_EVENTS } from '../src/sim/events';
 import { BOON_PICKS, BOON_STAGE, boonDue, boonPool, boonsFoundOf, drawBoons, offerBoons, ROAD_BOON_IDS, ROAD_BOONS, takeBoon } from '../src/sim/roadBoons';
 import { boonRows } from '../src/codexBoons';
+import { boonPickNow } from '../src/roadRules';
 
 /** A road run that has just won stage `j` of stretch `leg`. */
 function wonAt(leg: number, j: number): Run {
@@ -149,5 +150,24 @@ test('the pick is a standard ornate card with a Skip, raised only when no other 
   assert.match(view, /ornateMenu\(/);
   assert.match(view, /word: 'Skip'/);
   const main = readFileSync('src/main.ts', 'utf8');
-  assert.match(main, /if \(!\$\('result'\)\.hidden \|\| this\.cardUp\(\)\) return void setTimeout\(go, 300\)/);
+  // (FIX-RUNS: the wait is the rule `boonPickNow` now, handed the result card and every other card, and asked again while it says wait)
+  assert.match(main, /boonPickNow\(\{ phase: this\.b\.phase, campUp: [^}]*resultUp: !\$\('result'\)\.hidden, cardUp: this\.cardUp\(\) \}\)/);
+  assert.match(main, /if \(now === 'wait'\) return void setTimeout\(go, 300\)/);
+});
+
+// FIX-RUNS: the pick waited only on cards, never on the fight: a notice still up as the player began the next fight (the king's level
+// plate over the mid-boss's result) made it wait, and it then opened in the middle of that fight.
+test('the pick is raised only over a deploy with nothing on it; with no deploy it keeps for the next', () => {
+  const deploy = { phase: 'deploy', campUp: false, resultUp: false, cardUp: false };
+  assert.equal(boonPickNow(deploy), 'show');
+  assert.equal(boonPickNow({ ...deploy, resultUp: true }), 'wait', 'under the wave\'s result card: in a moment');
+  assert.equal(boonPickNow({ ...deploy, cardUp: true }), 'wait', 'under another card: in a moment');
+  for (const phase of ['fight', 'won', 'lost']) assert.equal(boonPickNow({ ...deploy, phase }), 'later', `never over a board in ${phase}`);
+  assert.equal(boonPickNow({ ...deploy, phase: 'fight', cardUp: true }), 'later', 'a card up in a fight does not keep it waiting to open there');
+  assert.equal(boonPickNow({ ...deploy, campUp: true }), 'later', 'nor over the camp');
+  // (and kept means kept: the offer is on the run until it is taken or skipped, so the next deploy finds it)
+  const run = startRoad(['knight', 'archer', 'wizard'], newCastle(), 5);
+  run.stage = BOON_STAGE + 1;
+  assert.ok(offerBoons(run)?.length);
+  assert.ok(run.boons?.length, 'still offered a wave later');
 });

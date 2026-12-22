@@ -35,14 +35,15 @@ import { rankUp } from '../src/sim/rankUp';
 import { startRoad } from '../src/sim/road';
 import { armyRun, boostOf, recruit, startStage, type Owned, type Run } from '../src/sim/run';
 import { runKitStats } from '../src/sim/runGear';
-import { LEVEL_STEPS, MAX_USE, SUMMON_BEAST, USE_AT, levelSteps, settleSkillUse, skillLevelOf, useShare, MAX_LEVEL as MAX_SKILL_LEVEL } from '../src/sim/skillLevels';
+import { LEVEL_STEPS, LV5_POW, MAX_USE, SUMMON_BEAST, USE_AT, direShare, levelSlot, levelSteps, settleSkillUse, skillLevelOf, useShare, MAX_LEVEL as MAX_SKILL_LEVEL } from '../src/sim/skillLevels';
 import { TOME_WARES, bookPrice, buyWare, stockOf } from '../src/sim/stall';
 import {
-  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, RESPEC_BASE, RESPEC_PER_POINT, SHARD_POINT_COST, TREES, buyPoint, heroStats, learn, levelPoints, picksOf, pointsEarned,
-  pointsFree, pointsSpent, respec, respecCost, shardsToSpend,
+  DEEP_TREE_POINTS, FULL_TREE_POINTS, MAX_SHARD_POINTS, RESPEC_BASE, RESPEC_PER_POINT, SHARD_POINT_COST, TREES, boughtOf, buyPoint, canBuyPoint, heroStats, learn, levelPoints, picksOf, pointsEarned,
+  pointsFree, pointsSpent, respec, respecCost, shardsToSpend, treePaid,
 } from '../src/sim/talents';
 import { TOMES, TOME_SIZES, canUseTome, grantTomes, tomeGain, tomesOf, useTome } from '../src/sim/tomes';
-import { ALL_HEROES } from '../src/sim/units';
+import { ALL_HEROES, UNITS } from '../src/sim/units';
+import { DAILY_FOES, dailyFacts } from '../src/dailyView';
 
 /* ------------------------------------------------------------------ the fight, as the page builds it */
 
@@ -424,7 +425,17 @@ test('skill levels: each level of each hero\'s skill is in the fight as its line
         if (lv >= 4) assert.equal(/lasts \d+% longer/.test(line), LV5[key] !== 'pow' || key === SUMMON_BEAST, `${what}: lasting`);
         // (a level's own rule: stronger each time up to Level 4, as `LEVEL_STEPS` climbs)
         assert.ok(LEVEL_STEPS[lv - 1].pow >= LEVEL_STEPS[Math.max(0, lv - 2)].pow);
-        if (lv === MAX_SKILL_LEVEL && s.tune < base[i].tune * LEVEL_STEPS[lv - 2].pow) assert.match(line, /this hero's own measure/, `${what}: a Level 5 under Level 4 says it is the hero's own`);
+        // (FIX-PAID 2, the director's call: "Mastered" never lowers a skill. For EVERY hero, whatever its own Level 5 measure, a skill
+        // is at least as strong at each level as at the level before, and lasts at least as long.)
+        const below = levelSlot(base[i], lv - 1, kind);
+        assert.ok(s.tune >= below.tune - 1e-12, `${what}: weaker than Level ${lv - 1} (x${(s.tune / base[i].tune).toFixed(3)} against x${(below.tune / base[i].tune).toFixed(3)})`);
+        assert.ok((s.mods?.dur ?? 0) >= (below.mods?.dur ?? 0), `${what}: lasts less than at Level ${lv - 1}`);
+        assert.ok(s.cost <= below.cost && s.cd <= below.cd, `${what}: dearer or slower than Level ${lv - 1}`);
+        // (the lasting the line says is the lasting the cast is given, a `dur` Level 5 step's own 15% in the one sum)
+        const lasting = /lasts (\d+)% longer/.exec(line);
+        if (lasting) assert.ok(Math.abs((s.mods?.dur ?? 0) - Number(lasting[1]) / 100) < 0.0051, `${what}, but it lasts ${s.mods?.dur} longer`);
+        // (a Level 5 that is not the rule's says it is the hero's own measure)
+        if (lv === MAX_SKILL_LEVEL && Math.abs(s.tune / base[i].tune - (LEVEL_STEPS[lv - 1].pow + (LV5[key] === 'pow' && key !== SUMMON_BEAST ? LV5_POW : 0))) > 1e-9) assert.match(line, /this hero's own measure/, `${what}: a Level 5 off the rule says it is the hero's own`);
       });
     }
     // (the cap: points past the top change nothing more)
@@ -561,7 +572,7 @@ test('books: the stall charges the price on the shelf and puts the book in the b
   assert.ok(seen >= 12, 'the shelves had books');
 });
 
-test('books: a found book is a Rare one, and the Library never shortens a study by more than it says', () => {
+test('books: a found book is a Rare one, and the Library shortens a study by what it says, to the nearest fight', () => {
   // (an army's first clear on Hard or above always holds one; a bronze chest never does)
   for (let seed = 1; seed <= 60; seed++) {
     assert.equal(bookById(chestBook(seed, 'gold', true)!)?.rarity, 'rare', `seed ${seed}`);
@@ -569,13 +580,13 @@ test('books: a found book is a Rare one, and the Library never shortens a study 
     const maybe = chestBook(seed, 'silver');
     if (maybe) assert.equal(bookById(maybe)!.rarity, 'rare');
   }
-  // (OPEN, for the owner: study is whole fights, rounded up, so the Library's "study 8% shorter" a level is the most it can be: a Common
-  // book is no shorter until level 3. Pinned as it stands: never longer with more Library, never shorter than the share said.)
+  // (FIX-PAID 2, the director's call: study is whole fights, to the nearest, where it was rounded up and a Common book was no shorter
+  // until Library 3. Never longer with more Library, and within half a fight of the share said.)
   for (const book of BOOKS)
     for (let lib = 1; lib <= 5; lib++) {
       const len = studyLength(book, lib);
       assert.ok(len <= studyLength(book, lib - 1) && len >= 1, `${book.id}: Library ${lib}`);
-      assert.ok(len >= STUDY[book.rarity] * (1 - STUDY_CUT * lib) - 1e-9 && len < STUDY[book.rarity] * (1 - STUDY_CUT * lib) + 1, `${book.id}: Library ${lib} is ${len} fights`);
+      assert.ok(Math.abs(len - STUDY[book.rarity] * (1 - STUDY_CUT * lib)) <= 0.5 + 1e-9, `${book.id}: Library ${lib} is ${len} fights`);
     }
 });
 
@@ -621,8 +632,9 @@ test('books: the Scriptorium\'s book of another calling is learnt at three quart
 test('respec: the crowns charged are the crowns shown, and every point comes back, to the last one, for every tree', () => {
   for (const kind of Object.keys(TREES)) {
     const m = saveWith([kind], MAX_LEVEL);
+    // (its three oath points bought on the way up: FIX-PAID 2 shuts the button once the levels pay for the whole tree, as they do here)
     m.shards[kind] = MAX_SHARD_POINTS * SHARD_POINT_COST;
-    for (let i = 0; i < MAX_SHARD_POINTS; i++) assert.ok(buyPoint(m, kind));
+    m.talents = { [kind]: { picks: [], bought: MAX_SHARD_POINTS } };
     // (nothing learned: nothing to give back, and no charge)
     m.crowns = 99999;
     assert.equal(respecCost(m, kind), 0);
@@ -675,4 +687,95 @@ test('talents: what a hero has learned is in the fight in every mode', () => {
     assert.deepEqual(u.eq?.tal, want.tal, `${mode}: the talents' changes`);
     assert.deepEqual(u.eq?.scores, want.scores, `${mode}: and their score points`);
   }
+});
+
+/* ------------------------------------------------------------------ FIX-PAID 2: the director's calls */
+
+test('skill levels: the dire wolf a mastered call brings is the wolf its line says, in a played fight', () => {
+  for (const kind of ALL_HEROES) {
+    const kit = HERO_KITS()[kind];
+    if (!kit?.slots.some((s) => keyOf(s.skill) === SUMMON_BEAST)) continue;
+    const share = direShare(kind);
+    const line = levelSteps(SUMMON_BEAST, kind)[MAX_SKILL_LEVEL - 1];
+    const said = /a dire wolf at (\d+)% of its strength/.exec(line);
+    assert.equal(said ? Number(said[1]) / 100 : 1, share, `${kind}: "${line}"`);
+    assert.match(line, /a dire wolf/, line);
+    // (the fight: the call's wolf and its dire wolf are made by the one cast, from the caller's strength; the dire wolf's share of its
+    // own health and attack over the wolf's share of its own is the measure)
+    const m = saveWith([kind], 30);
+    m.skillUse = { [kind]: { [SUMMON_BEAST]: MAX_USE } };
+    const { b } = inFight('army', m, kind);
+    fight(b);
+    let dire: Unit | undefined;
+    for (let i = 0; i < 900 && b.phase === 'fight' && !dire; i++) {
+      stepBattle(b);
+      dire = b.units.find((x) => x.def === 'direWolf');
+    }
+    assert.ok(dire, `${kind}: a Level 5 call brings a dire wolf`);
+    const wolf = b.units.find((x) => x.def === 'wolf' && x.owner === dire!.owner);
+    assert.ok(wolf, 'and the wolf beside it');
+    const hp = dire!.maxHp / UNITS.direWolf.hp / (wolf!.maxHp / UNITS.wolf.hp);
+    assert.ok(Math.abs(hp - share) < 0.02, `${kind}: the dire wolf's health is x${hp.toFixed(3)} of its own, the line says x${share}`);
+    // (the same call at Level 4 brings none)
+    m.skillUse = { [kind]: { [SUMMON_BEAST]: USE_AT[MAX_SKILL_LEVEL - 2] } };
+    const low = inFight('army', m, kind).b;
+    fight(low);
+    for (let i = 0; i < 900 && low.phase === 'fight'; i++) {
+      stepBattle(low);
+      assert.ok(!low.units.some((x) => x.def === 'direWolf'), 'no dire wolf at Level 4');
+    }
+  }
+});
+
+test('oath points: one can be bought only while a talent is left for it to pay for; a hero whose points pay for its whole tree keeps its oaths', () => {
+  for (const kind of Object.keys(TREES)) {
+    // (what the whole tree takes, counted by learning all of it at the top level)
+    const full = saveWith([kind], MAX_LEVEL);
+    for (let again = true; again; ) {
+      again = false;
+      for (const n of TREES[kind].nodes) if (learn(full, kind, n.id)) again = true;
+    }
+    const whole = pointsSpent(full, kind);
+    assert.ok(whole > 0 && pointsFree(full, kind) >= 0, `${kind}: level ${MAX_LEVEL} pays for the whole tree`);
+    // (at the top the levels pay for it all: the button is shut and the oaths stay)
+    full.shards[kind] = 99;
+    const spare = shardsToSpend(full, kind);
+    assert.equal(canBuyPoint(full, kind), false, `${kind}: level ${MAX_LEVEL}, nothing left to buy a point for`);
+    assert.equal(treePaid(full, kind), true);
+    assert.equal(buyPoint(full, kind), false);
+    assert.deepEqual([shardsToSpend(full, kind), boughtOf(full, kind)], [spare, 0], 'and no oath is taken');
+    // (at every level: a point is sold exactly while the points in hand fall short of the whole tree, three at most)
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      const m = saveWith([kind], level);
+      m.shards[kind] = 99;
+      let bought = 0;
+      for (;;) {
+        const short = levelPoints(level) + bought < whole;
+        const before = shardsToSpend(m, kind);
+        assert.equal(canBuyPoint(m, kind), short && bought < MAX_SHARD_POINTS, `${kind} level ${level}, ${bought} bought, ${levelPoints(level) + bought} of ${whole} points`);
+        if (!buyPoint(m, kind)) break;
+        bought++;
+        assert.equal(before - shardsToSpend(m, kind), SHARD_POINT_COST, 'a point takes the oaths it says');
+      }
+      assert.ok(levelPoints(level) + bought <= Math.max(whole, levelPoints(level)), `${kind} level ${level}: no point bought past the whole tree`);
+    }
+  }
+});
+
+test('the Daily\'s card says the day\'s foes rise with the heroes, and they do', () => {
+  const facts = dailyFacts(DAY);
+  const foes = facts.find(([k]) => k === 'Foes');
+  assert.ok(foes && /rise with your heroes/.test(foes[1]), 'the card has the line');
+  assert.equal(foes![1], DAILY_FOES);
+  // (it is a row among the run's facts: no longer than the longest of the others, which the card already fits)
+  assert.ok(foes![1].length <= Math.max(...facts.filter(([k]) => k !== 'Foes').map(([, v]) => v.length)), 'no longer than the rows beside it');
+  // (the rule the words are of: a fresh save meets the day as it is, a risen one meets stronger foes, in the run's own fight)
+  const fresh = saveWith(ALL_HEROES, 1);
+  const risen = saveWith(ALL_HEROES, 30);
+  risen.ranked = Object.fromEntries(ALL_HEROES.map((k) => [k, MAX_RANK]));
+  for (const k of ALL_HEROES) risen.shards[k] = 99;
+  assert.equal(dailyScale(fresh, DAY), 1);
+  assert.ok(dailyScale(risen, DAY) > 1.5, `the risen save's foes: x${dailyScale(risen, DAY)}`);
+  const foeHp = (m: Meta): number => startStage(dailyRun(DAY, false, dailyScale(m, DAY))).units.filter((u) => u.side === 'foe').reduce((n, u) => n + u.maxHp, 0);
+  assert.ok(foeHp(risen) > foeHp(fresh) * 1.5, `the day's first wave: ${foeHp(fresh)} health for a fresh save, ${foeHp(risen)} for a risen one`);
 });

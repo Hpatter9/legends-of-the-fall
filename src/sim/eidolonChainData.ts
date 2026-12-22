@@ -889,6 +889,10 @@ export const CHAINS: readonly ChainDef[] = [
   },
 ];
 
+/** What opens a chain, in full, to follow "opens with": the chain's own words, and the Eidolon before it where those words don't already
+ *  say so (Vaelkhar's name all five). */
+export const opensWith = (c: ChainDef): string => `${c.opensWords}${c.order > 1 && c.opens.kind !== 'bound' ? ' and the Eidolon before it bound' : ''}`;
+
 const BY_ID = new Map(CHAINS.map((c) => [c.id, c]));
 export const chainById = (id: string): ChainDef | undefined => BY_ID.get(id);
 /** The chain that binds an Eidolon. */

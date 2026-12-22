@@ -151,6 +151,21 @@ export function recoverMissed(m: Meta, txns: readonly Txn[], now: number): Grant
   return out;
 }
 
+/** FIX-PAID: a look at the store's record of the account for a purchase left half done, granted now (as the next start would). The Shop
+ *  makes it as it loads its prices, so a player who was offline at the start does not wait for a restart. `stale` is asked once the store
+ *  has answered: true when a purchase began in the meantime, and then nothing is granted from this answer (null), for that purchase's own
+ *  grant reads a fresher record and must be the one to name it (`grantBought`). The caller saves when anything was granted. */
+export async function lookForMissed<C extends { txns: readonly Txn[] }>(
+  m: Meta,
+  store: { customer(): Promise<C> },
+  now: () => number,
+  stale: () => boolean = () => false,
+): Promise<{ customer: C; got: Grant[] } | null> {
+  const customer = await store.customer();
+  if (stale()) return null;
+  return { customer, got: recoverMissed(m, customer.txns, now()) };
+}
+
 /** FIX-PAID: this save meets the store (the Shop's start, its opening, a purchase about to be made). True when its record began now: the
  *  page must then save at once. `since` is what lets a purchase left half done be told from an older save's: were it only in memory when
  *  the app was closed between the payment and the grant, the next start would begin the record after the payment and never grant it. */
