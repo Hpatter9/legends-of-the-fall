@@ -326,7 +326,7 @@ if (ONLY.includes('quit'))
     async go(p, d) {
       if (!(await marchOn(p, 2, 0, d.problems))) return;
       // (to wave 3's deploy, heroes hired and set: Home, the camp, Continue)
-      await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 600, onLook: (s) => (s.kind === 'deploy' && s.stage === 3 && !s.move && s.placed >= 3 ? 'stop' : undefined) });
+      await play(p, { diary: d, out: d.out, label: d.name, maxSteps: 600, onLook: (s) => (s.kind === 'deploy' && s.stage === 3 && !s.move && s.placed >= 1 ? 'stop' : undefined) });
       let a = await snap(p);
       await tapOn(p, '#homeBtn', 0, 1500);
       let l = await look(p);
