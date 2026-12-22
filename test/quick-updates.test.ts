@@ -132,6 +132,8 @@ class Phone {
     this.active = w;
     return true;
   }
+  /** The browser stops the worker in charge and starts it again (a `fetch` changed since is the one it sees). */
+  reboot(name: string, files: Files): void { this.active = this.boot(name, files); }
   /** The page says it is installed (opened from the Home Screen). */
   said = () => this.send(this.active!, 'message', { data: { kind: 'installed' } });
   /** The page asks for a file. */
@@ -197,6 +199,32 @@ describe('QUICK-UPDATES: the first visit', () => {
     assert.equal(p.stored(), unique(v1));
     assert.deepEqual(await p.missingOffline(v1), []);
     assert.equal(await p.caches.has('legends-installed'), true);
+  });
+  it('a file the page asked for while the rest were being fetched is not fetched a second time', async () => {
+    const v1 = version(1);
+    const p = new Phone();
+    await p.update('v1', v1);
+    await p.open();
+    p.fetched = [];
+    const real = p.fetch;
+    let asked: Promise<unknown> | null = null;
+    // (the filling is under way, its list made: the page loads the last picture, and the worker keeps it)
+    p.fetch = async (req) => {
+      if (asked && !urlOf(req).endsWith('pic39.webp')) await asked;
+      else if (!asked) {
+        asked = (async () => {
+          await p.get('art/pic39.webp');
+          for (let i = 0; i < 400 && !(await (await p.caches.open('legends-store')).match(`${SCOPE}__f/${hash(bytes('picture 39'))}`)); i++) await new Promise((ok) => setTimeout(ok, 1));
+        })();
+        await asked;
+      }
+      return real(req);
+    };
+    p.reboot('v1', v1);
+    await p.said();
+    assert.equal(p.fetched.filter((f) => f === 'art/pic39.webp').length, 1, 'sent once: the store is looked in again before each fetch');
+    assert.equal(p.stored(), unique(v1), 'and the whole game is kept');
+    assert.deepEqual(await p.missingOffline(v1), []);
   });
   it('an install cut off half way carries on from where it stopped', async () => {
     const v1 = version(1);
