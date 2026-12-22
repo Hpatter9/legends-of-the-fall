@@ -2,7 +2,9 @@
 // still, a waystone whose crowns are past counting, a reward named and not given, and the rules that hold at the cap and far up the road.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addUnit, fight, stepBattle, TIME_LIMIT_MS, type Battle, type BattleEvent } from '../src/sim/battle';
+import { addUnit, fight, startBattle, stepBattle, TIME_LIMIT_MS, type Battle, type BattleEvent } from '../src/sim/battle';
+import { standable, tileAt } from '../src/sim/board';
+import { bareBoard } from './bare';
 import { fadeMirages, LIVES, TIMEOUT_LIVES } from '../src/sim/lives';
 import { ARMIES, armyStars, replayOf, settleWave, tierCrowns, totalStars, waveCrowns } from '../src/sim/armies';
 import { settleArmyRun } from '../src/sim/armyStars';
@@ -310,4 +312,24 @@ test('a road run stopped at stage 210 is said to end at stage 210, not at the te
   army.stage = 4;
   finish(army, false);
   assert.equal(endStage(army), 4);
+});
+
+test('a demon knocked out over the lava flies back in: it is spared lava, but walks with an ordinary jump, and used to stand out there to the end of the fight', () => {
+  const b = startBattle(3);
+  bareBoard(b);
+  b.units = [];
+  b.phase = 'fight';
+  // (the land beside the road, five tiles deep, that nobody stands on: the demon stands two tiles out in it)
+  for (let v = 0; v < b.board.d; v++) for (let u = 0; u < 5; u++) b.board.tiles[v * b.board.w + u].scene = 'lava';
+  const hero = addUnit(b, 'knight', 6, 5, {});
+  hero.hp = hero.maxHp = 1e6;
+  const demon = addUnit(b, 'hellDemon', 2, 5, {});
+  demon.hp = demon.maxHp = 1e6;
+  let met = 0;
+  for (let i = 0; i < 100 && !met; i++) {
+    stepBattle(b);
+    if (Math.abs(demon.u - hero.u) + Math.abs(demon.v - hero.v) === 1) met = b.t;
+  }
+  assert.ok(met > 0, 'it came back to the fight within ten seconds');
+  assert.equal(standable(tileAt(b.board, hero.u, hero.v)), true, 'and the knight, on foot, never left the road');
 });

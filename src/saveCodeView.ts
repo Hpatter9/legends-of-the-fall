@@ -4,6 +4,7 @@
 
 import { applySave, clearShown, CODE_WORDS, decodeSave, encodeSave, packSave, packSummary, type SavePack } from './saveCode';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
+import { showNewerSave } from './newerSave';
 import { copyText } from './storageNotice';
 import { stopSaves } from './sim/saveGuard';
 
@@ -72,6 +73,7 @@ export function showLoadCode(keys: readonly string[], setRuler: (ruler: string) 
           if (foot.primary) foot.primary.disabled = false;
           if ('trouble' in r) {
             said.textContent = CODE_WORDS.trouble[r.trouble];
+            if (r.trouble === 'newer') showNewerSave({ code: true });
             return;
           }
           said.textContent = '';

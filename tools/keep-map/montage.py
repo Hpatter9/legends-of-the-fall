@@ -12,7 +12,7 @@ DUSK = '-dusk' if '--dusk' in sys.argv else ''
 PAINTED = sys.argv[sys.argv.index('--painted') + 1].split(',') if '--painted' in sys.argv else []
 TITLE = sys.argv[sys.argv.index('--title') + 1] if '--title' in sys.argv else ''
 ROWS = [('Treasury', 'b-treasury-'), ('Barracks', 'b-barracks-'), ('Reliquary', 'b-armoury-'), ('Stable', 'b-stable-'),
-        ('Library', 'b-library-'), ('Mage Tower', 'b-mageTower-'), ('Chapel', 'b-chapel-'), ('Watchtower', 'b-watchtower-'),
+        ('Library', 'b-library-'), ('Mage Tower', 'b-mageTower-'), ('Chapel', 'b-chapel-'),
         ("Mentors' Lodge", 'b-hall-'), ('Hall of Heroes', 'heroes-hall'), ('Summoning Sanctum', 'sanctum'), ('Eidolon Shrine', 'b-shrine-')]
 SCALE = 0.62           # (one scale for every picture: the pictures are 2.25 px a world px)
 CELL_W, LABEL = 250, 150

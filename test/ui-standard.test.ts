@@ -13,7 +13,7 @@ import { newMeta } from '../src/sim/meta';
 /** The dialogs built before the standard: each still draws its own card. Move one onto `ornateMenu` and take it off this list; never add one. */
 const BEFORE_THE_STANDARD = [
   'chestStash.ts', 'earnedArrival.ts', 'eidolonBinding.ts', 'eidolonChainView.ts',
-  'questCard.ts', 'revealCard.ts', 'settingsPicker.ts', 'shopView.ts', 'stallView.ts', 'unitInfo.ts',
+  'questCard.ts', 'revealCard.ts', 'shopView.ts', 'stallView.ts',
 ];
 
 const sources = (dir: string): string[] =>
@@ -54,21 +54,17 @@ test('a dialog is built with the standard ornate menu (the menus from before it 
 // What it catches: a new veil, overlay or sheet with a card of its own, named or laid in the usual way.
 // What it cannot: a card with no layer of its own (one laid `position: absolute` in a page under a plain name, or placed from script
 // with `style.position`), and a name put on the wrong list: the lists are read by people, so each "not a menu" says what the thing is.
-const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuildVeil', '.oddsSheet', '.sbOverlay', '#stallSheet', '#tomeSheet', '#tacticSheet', '#satchel', '#skillSheet', '#events'];
+const STANDARD_LAYERS = ['.omVeil', '.omSheet', '.cxSheet', '.coVeil', '.kmBuildVeil', '.oddsSheet', '.sbOverlay', '#stallSheet', '#tomeSheet', '#tacticSheet', '#satchel', '#skillSheet', '#events', '#recap', '.rcSheet'];
 
 /** Hand-drawn cards and popups from before the standard. Move one onto `ornateMenu` and take it off; never add one. */
 const HAND_DRAWN_LAYERS = [
-  // (the deploy screen and the fight; `.fhSheet` is the unit's info card's now, `unitInfo.ts`: the skill's sheet left it)
-  '.fhSheet', '.uiSheet', '#ask', '#autoSum', '#result', '#recap', '.rcSheet',
-  // (the home pages)
-  '#hmSheet', '#ptSheet', '.spOverlay', '.twOverlay', '.twDetailOverlay',
   // (rewards and reveals)
-  '.chestShow', '.unlock', '.earnedArrival', '.ehSheet', '.ebLayer', '.ecnLayer',
+  '.chestShow', '.unlock', '.earnedArrival', '.ebLayer', '.ecnLayer',
 ];
 
 /** Layers that are not menus, and what each is. */
 const NOT_A_MENU: Record<string, string> = {
-  '#home': 'the home page', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
+  '#home': 'the home page', '#hmSheet': 'the hero’s page', '#ptSheet': 'the hero’s page, over the War Council', '#party': 'the War Council page', '#gacha': 'the Rookery page', '#settings': 'the Settings pages',
   '.shopView': 'the Shop page', '.stallView': 'Hester’s Stall, a page', '#stage': 'the board’s canvas', '#sky': 'the sky behind the board',
   '#loading': 'the loading screen', '#turnUp': 'the ask to hold the phone upright', '#coach': 'the guided run’s pointer layer',
   '#filmHost': 'an Eidolon’s film', '.filmClear': 'a film’s last picture, fading off what comes after it', '#bossCard': 'a boss’s walk-in, a cut-in', '.beLayer': 'a boss’s entrance', '.bmLayer': 'a boss’s moment',
@@ -76,6 +72,7 @@ const NOT_A_MENU: Record<string, string> = {
   '.umVeil': 'the dim under an ultimate’s show', '.pcVeil': 'a painted film’s fade', '.plVeil': 'the shade over the War Council’s land',
   '.fhFx': 'the fight HUD’s effects', '.rsLayer': 'the plates over heroes who rose', '.hfLayer': 'the War Horn’s fan', '.sfNodes': 'the spell fan’s nodes',
   '.qbSheet': 'a quest’s paper read on the board, the owner’s painting',
+  '#result': 'the short card over the march between waves, a notice that goes by itself (a fight’s full card is a standard menu, #resultCard)',
   '.dayCard': 'styles left from the Daily’s old card: nothing builds it now',
 };
 
@@ -119,7 +116,7 @@ test('every layer over the page is the standard menu, a listed hand-drawn card f
 });
 
 test('the hand-drawn cards FIX-UI moved are standard menus', () => {
-  for (const [file, marker] of [['codexView.ts', 'function sheet('], ['tacticsView.ts', 'private openForms('], ['events.ts', '  openPack('], ['fightHud.ts', '  private buildInfo('], ['events.ts', '  private raise(']] as const) {
+  for (const [file, marker] of [['codexView.ts', 'function sheet('], ['tacticsView.ts', 'private openForms('], ['events.ts', '  openPack('], ['fightHud.ts', '  private buildInfo('], ['events.ts', '  private raise('], ['unitInfo.ts', '  open(v: UnitInfo'], ['recapView.ts', 'export function showRecap('], ['main.ts', '  private frameResult(']] as const) {
     const src = readFileSync(`src/${file}`, 'utf8');
     assert.match(src, /from '\.\/ornateMenu'/, `${file} imports the standard menu`);
     const body = src.slice(src.indexOf(marker));
@@ -185,14 +182,14 @@ test('the standard has a bottom drawer, its veil is light, and a ware at the sta
 
 test('March orders: a plain march with nothing open gives no orders; the picks become the run orders', () => {
   const m = newMeta(7);
-  const plain = defaultPicks(m, 'orcs');
+  const plain = defaultPicks(m);
   assert.equal(plain.chosen, 'plain');
   assert.equal(ordersOf(plain, 99), undefined, 'nothing open: a plain march');
   assert.equal(marchLine(plain), 'Plain march');
   // (a Cursed march carries the run's own curse, from its seed)
   assert.deepEqual(ordersOf({ chosen: 'cursed' }, 1234), { mod: 'cursed', curse: curseFor(1234) });
-  // (the Vigil, the road and the spare go with the march)
-  assert.deepEqual(ordersOf({ chosen: 'scouted', vigil: 'swift', road: 'snow', spare: 'meteor' }, 5), { mod: 'scouted', vigil: 'swift', route: 'snow', spare: 'meteor' });
+  // (the Vigil and the spare go with the march)
+  assert.deepEqual(ordersOf({ chosen: 'forced', vigil: 'swift', spare: 'meteor' }, 5), { mod: 'forced', vigil: 'swift', spare: 'meteor' });
 });
 
 test('a note in a menu keeps the room its words need, however full the card', () => {
@@ -208,7 +205,7 @@ test("the wave's result card and the run's recap are dressed: the classes they d
   const css = readFileSync('src/battleReports.css', 'utf8');
   for (const sel of [
     '#result #waveNotes {', '#result #waveNotes .wn {', '#result #waveNotes .wn .wnHead {', '#result #waveNotes .wn.fell {', '#result #waveNotes .wg {', '#result #waveNotes .wgChip {', '#result #waveNotes .wgChest {',
-    '#result.short #stars {', 'body #result.passing {', "body[data-phase='lost'] #result:not(.jr) {", '#recap .rcWaves {', '#recap .rcWave {', '.rcFound {', '.asumFinds {',
+    '#result.short #stars {', 'body #result.passing {', "body[data-phase='lost'] #resultCard {", '#recap .rcWaves {', '#recap .rcWave {', '.rcFound {', '.asumFinds {',
   ]) assert.ok(css.includes(sel), `${sel} is styled`);
 });
 
@@ -217,4 +214,13 @@ test("the wave's result card and the run's recap are dressed: the classes they d
 test("the Castle header's one-line rule does not reach the Credits page's lists", () => {
   const css = readFileSync('src/castleRemake.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/([^{}]*\.crSub[^{}]*)\{([^}]*)\}/g)) if (/nowrap/.test(m[2])) for (const sel of m[1].split(',')) if (/\.crSub/.test(sel)) assert.match(sel, /\.crHead\s/, `"${sel.trim()}" is the header's alone`);
+});
+
+// (FIX-UI: the general rule for a pressed button gave every one the same padding, so a small button grew as it was pressed: the last chip of
+// a full row wrapped to the next line under the finger, and the tap was lost)
+test('a pressed button keeps its size: the general pressed rules move and shade it, and never resize it', () => {
+  const css = [...readdirSync('src').filter((f) => f.endsWith('.css')), 'index.html'].map((f) => readFileSync(join('src', f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/(?:^|[}\n,])\s*(button:active(?::not\(:disabled\))?)\s*(?:,[^{}]*)?\{([^}]*)\}/g)];
+  assert.ok(rules.length >= 4, `the general pressed rules are found (${rules.length})`);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /(?:^|[;\s])(padding|margin|border-width|font-size|min-height|height|width|letter-spacing)[\w-]*\s*:/, `"${sel}" resizes a pressed button`);
 });

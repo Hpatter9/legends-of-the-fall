@@ -27,6 +27,30 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.804.0',
+    date: '2026-12-21',
+    title: 'A Graver Tale',
+    notes: ['A graver voice: the heroes\' stories and letters, the armies\' scenes and over eighty quests are rewritten without the jokes. More to come.', 'Castle looks: buy back any earlier look of a building or the keep with crowns, and show the one you like best.', 'Shorter waits between waves, and the game asks once if you left a hero on the bench.', 'Easier to read: marks are told apart by shape as well as colour, and very narrow screens keep every button whole.', 'Safer saves: a full phone never loses a run\'s pay, and an older version never writes over a newer save.'],
+  },
+  {
+    version: '0.803.0',
+    date: '2026-12-21',
+    title: 'Last Rites',
+    notes: ['The Chapel\'s Last Rites (level 3): in each army run, the first hero to fall rises without costing a life.', 'The Infernal Host\'s demons no longer get stuck over lava, which could leave a fight standing for ten minutes and lose it. They fly back in.', 'On small phones, Prepare Battle is no longer half hidden under Back when an army is too strong for you.', 'Speed bonuses now give their full amount: heroes made quicker walk and strike as fast as the words say. The Fire Wizard hits a little harder.', 'New players move on to the second army sooner. Closing the game in the middle of a fight no longer gives back lives already lost.'],
+  },
+  {
+    version: '0.802.0',
+    date: '2026-12-21',
+    title: 'A fight you can win',
+    notes: ['After a first win, the game now points a new player to a fight they can win: the Daily or the Orc Warband again, not the Undead Legion.', 'The Watchtower is gone. If you built it, every crown comes back to you once, and your castle\'s rank does not drop.', 'Two heroes have new names that match their portraits: Rhian (she) and Zenon (he). They keep their levels, ranks and gear.', 'Eight quiet moments now have a sound, the king levelling up among them, and the films play about as loud as the music.', 'The fight\'s result, the run\'s recap and a fighter\'s details wear the same frame as the other menus.'],
+  },
+  {
+    version: '0.801.0',
+    date: '2026-12-21',
+    title: 'Light updates',
+    notes: ['Updates are light from now on: only the files that changed are fetched, about 10 MB in place of the whole game, and never in the middle of a run.', 'Small buttons keep their place under your finger, and an effect tapped in a fight opens its own words.', 'Every quest title fits its paper on the board, and the time to the next quest is easy to read.', 'Closing a hero\'s arrival no longer sends another raven, and Sound and Settings answer during the tutorial.', 'The music plays on while Settings is open in a fight, so its slider can be heard. A Boon you take is yours at once.'],
+  },
+  {
     version: '0.800.0',
     date: '2026-12-21',
     title: 'The shadow play',

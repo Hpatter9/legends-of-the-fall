@@ -130,7 +130,7 @@ while (Date.now() - t0 < LIMIT) {
       return { kind: 'coach', title: card.querySelector('.omTitle')?.textContent ?? '', words: txt(card), next: nx ? mid(nx) : null, from: ring ? [ring.left + ring.width / 2, ring.top + ring.height / 2] : null, to: Number.isFinite(dx) ? [hx + dx, hy + dy] : null, phase, status, homeOpen };
     }
     // (any standard card over the page: its title, its words, a choice to make, its buttons)
-    const veils = [...document.querySelectorAll('.omVeil')].filter(vis);
+    const veils = [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].filter(vis);
     const veil = veils.at(-1);
     if (veil) {
       const title = veil.querySelector('.omTitle')?.textContent?.trim() ?? veil.id;

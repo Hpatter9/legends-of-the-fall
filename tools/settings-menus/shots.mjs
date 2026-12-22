@@ -5,7 +5,7 @@ import { serve, launch, boot } from '../battle-ui/lib.mjs';
 const PORT = 8240;
 const server = serve('out/web', PORT);
 const browser = await launch();
-const shown = (page) => page.evaluate(() => { const o = document.querySelector('.spOverlay'); return !!o && !o.hidden && getComputedStyle(o).display !== 'none'; });
+const shown = (page) => page.evaluate(() => { return !!document.getElementById('settingsPick'); });
 let bad = 0;
 const SIZES = process.argv[2] ? [process.argv[2].split('x').map(Number)] : [[393, 852], [360, 780], [412, 915]];
 for (const [w, h] of SIZES) {
@@ -27,7 +27,7 @@ for (const [w, h] of SIZES) {
   // ✕, the backdrop and Escape each close it
   await page.locator('.rulerOpen').click();
   assert.equal(await page.locator('.rulerChoice[aria-pressed="true"]').getAttribute('aria-label'), 'Ash Empress, The Conqueror');
-  await page.locator('.spClose').click();
+  await page.locator('#settingsPick .omBack').click();
   assert.ok(!(await shown(page)), '✕ closes it');
   await page.locator('.rulerOpen').click();
   await page.mouse.click(3, h - 3);

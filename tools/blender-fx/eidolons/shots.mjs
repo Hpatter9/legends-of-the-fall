@@ -4,6 +4,7 @@
 //
 //   npm run web && PORT=9071 OUT=<dir> node tools/blender-fx/eidolons/shots.mjs
 import { createRequire } from 'node:module';
+import { settled } from '../../lib/settledSave.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright');
@@ -43,16 +44,16 @@ async function open(eidolons, confirmed) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => { errors++; console.log('PAGE ERROR', e.message); });
   page.on('response', (r) => { if (r.status() === 404) { missing++; console.log('404', r.url()); } });
-  await page.addInitScript(([owned, xp, short, eid, saver]) => {
+  await page.addInitScript(([owned, xp, short, eid, saver, told]) => {
     let z = 0x2545f491;
     Math.random = () => ((z = (Math.imul(z ^ (z >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0) >>> 0) / 4294967296;
     if (sessionStorage.getItem('eh-set')) return;
     sessionStorage.setItem('eh-set', '1');
     localStorage.clear();
-    localStorage.setItem('legends.meta', JSON.stringify({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], ...(eid ? { eidolons: eid } : {}) }));
+    localStorage.setItem('legends.meta', JSON.stringify(Object.assign({ seed: 7, crowns: 1200, unlocked: owned, party: owned.slice(0, 5), pulls: 0, castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 }, shards: {}, stars: {}, xp: Object.fromEntries(owned.map((k) => [k, xp])), bestStage: 14, tower: 9, daily: {}, bosses: [], achievements: [], armies: {}, armySeen: [], stash: [], opened: ['undead', 'beasts', 'castle'], ...(eid ? { eidolons: eid } : {}) }, told)));
     localStorage.setItem('lotf-tips-off', '1');
     localStorage.setItem('legends.settings', JSON.stringify({ cinematics: false, speed: 1, quips: false, ...(short ? { eidolonFull: false } : {}), ...(saver ? { saver: true } : {}) }));
-  }, [PARTY, xpAt(40), SHORT, eidolons, SAVER]);
+  }, [PARTY, xpAt(40), SHORT, eidolons, SAVER, settled({ castle: { treasury: 1, barracks: 1, armoury: 0, mageTower: 0, stable: 0, library: 0 } })]);
   await page.goto(`http://localhost:${PORT}/`, { timeout: 240000 });
   await page.waitForFunction(() => !!window.__game?.home, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
@@ -103,7 +104,7 @@ async function intoFight(page, party) {
 }
 
 // (the cards a new save is told things with, each sent away, so none stands over the fight)
-const gotIt = async (page) => { for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(450); } };
+const gotIt = async (page) => { await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /^Skip$/.test((x.textContent ?? '').trim()) && x.offsetParent)?.click()); for (let i = 0; i < 10; i++) { const had = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Got it/.test(x.textContent ?? '') && x.offsetParent); b?.click(); return !!b; }); if (!had) break; await page.waitForTimeout(450); } };
 const WHAT_ENV = process.env.WHAT ?? 'explosion.';
 const shot = (page, name) => page.screenshot({ path: `${OUT}/today-${name}${TAG}.png`, timeout: 180000 });
 
@@ -148,6 +149,9 @@ for (const pick of PICKS) {
     console.log('plate', JSON.stringify({ ...plate, tiles: undefined }));
     if (process.env.PLATE_ONLY) { await ctx.close(); continue; }
     await page.evaluate(() => document.querySelector('.ehFight').click());
+    // (EIDOLON-HORN: the horn opens its fan of the bound Eidolons; the one photographed is picked from it)
+    await page.evaluate(() => window.__step(600));
+    await page.evaluate((id) => document.querySelector(`.hfNode[data-id='${id}']`)?.click(), pick);
     let at = 0;
     for (const [name, t] of FRAMES) {
       await page.evaluate((ms) => window.__step(ms), t - at);

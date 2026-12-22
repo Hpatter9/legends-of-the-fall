@@ -17,7 +17,7 @@ import { canvasOf } from './render/smallRig';
 import { BASE_RES, TABLE_PIECES, type TablePiece } from './warTableArtData';
 import { KEEP_ART } from './keepMapArtData';
 import { FLAME } from './warTableFlameData';
-import { play, playAll } from './render/sound';
+import { mapTick, play, playAll } from './render/sound';
 import { questsWaiting } from './sim/quests';
 import { BUNDLE_W, bundleGlow, layBundle, onBundle, type Laid } from './warTableQuestRules';
 import { QUEST_ART } from './heroFieldArtData';
@@ -323,9 +323,11 @@ export class WarTableView {
     // (HERO-FIELD: the board's bundle first: it lies clear of the pieces, so a tap on it is meant for it)
     if (this.bundle && onBundle(p, this.cam!.s, this.bundle)) {
       this.hooks.board?.();
+      mapTick();
       return;
     }
     const hit = tapAt(p, this.cam!.s, this.camps);
+    if (hit) mapTick();
     if (hit?.kind === 'camp') this.hooks.camp(ARMIES[hit.i].id);
     else if (hit?.kind === 'keep') this.hooks.keep();
   }

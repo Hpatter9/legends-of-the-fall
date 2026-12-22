@@ -19,11 +19,11 @@ try {
     const save = { ...midSave(), opened: ['undead', 'beasts', 'castle'] };
     delete save.keep;
     const { context, page, errors } = await openGame(browser, port, { width, height, scale: 2, save });
-    await page.evaluate(() => { document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show('castle'); });
+    await page.evaluate(() => { document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); window.__game.home.show('castle'); });
     await page.waitForFunction(() => { const m = window.__game.home.castle.map; return m.frames > 2 && m.rendered && [...m.pics.values()].every(Boolean); }, null, { timeout: 90000 });
     // (any first-time card over the map is put away, as a player would)
     await page.waitForTimeout(800);
-    await page.evaluate(() => { document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose'))); document.getElementById('tipSkip')?.click(); });
+    await page.evaluate(() => { document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose'))); document.getElementById('tipSkip')?.click(); });
     await page.waitForFunction(() => { const m = window.__game.home.castle.map; m.draw(); return [...m.pics.values()].every(Boolean); }, null, { timeout: 90000 });
     await page.waitForTimeout(1200);
     const box = await page.locator('.kmCanvas, #castle canvas').first().boundingBox();
@@ -41,7 +41,7 @@ try {
     const ty = box.y + at.a[1] + (at.b[1] - at.a[1]) * 0.62;
     await page.mouse.click(tx, ty);
     await page.waitForTimeout(1000);
-    const up = await page.evaluate(() => [...document.querySelectorAll('.omVeil')].map((v) => v.id));
+    const up = await page.evaluate(() => [...document.querySelectorAll('.omVeil:not(#resultCard, #recap)')].map((v) => v.id));
     check(`a tap on the Hall opens its page ${width}`, up.length === 1 && up[0] === 'hallOfHeroes', JSON.stringify(up));
     await page.screenshot({ path: `${dir}/hall-page-${width}.jpg`, type: 'jpeg', quality: 82 });
     check(`no page errors ${width}`, !errors.length, errors.join(' | '));

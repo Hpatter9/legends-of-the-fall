@@ -129,16 +129,13 @@
 .jrBody .jrHint { margin: 2px 0 0; color: #c6b180; font: 700 12px var(--body); letter-spacing: .1em; text-align: center; text-transform: uppercase; }
 
 /* on the result card: the screen replaces the old banner, the pay line of a won fight and the one-liners */
-/* (the fight's HUD stays above it: the screen starts below its crest) */
-#result.jr { justify-content: flex-start; gap: 8px; padding-top: calc(env(safe-area-inset-top) + 96px); background: radial-gradient(ellipse at 50% 8%, #56724a40, transparent 55%), #08110ee6; }
-#result.jr { padding-left: 10px; padding-right: 10px; box-sizing: border-box; }
+#result.jr { gap: 8px; }
 #result.jr > :is(#banner, #waveNotes, #xp, #fightStats) { display: none; }
 #result.jr.jrWon > #summary { display: none; }
 #result.jr > #jrHead { order: -3; }
 #result.jr > :is(#summary, #joke) { order: -2; }
 #result.jr > #stars { order: -1; }
 #result.jr > :is(#armyStars, #oreDrop, #dayResult) { order: 1; }
-#result.jr > .row { order: 2; }
 #result.jr #stars { flex-direction: row; justify-content: center; gap: 6px; width: min(380px, 100%); }
 #result.jr #stars .star { display: flex; padding: 3px 9px; border-radius: 4px; }
 #result.jr #stars .star > :is(b, em) { display: none; }
@@ -146,7 +143,7 @@
 /* (during the march between waves the board shows round the panels) */
 body[data-move] #result.jr { background: #08110e66; }
 /* on the run's end recap */
-#recap .rcSheet > .jrHead { margin: 0 auto; }
+#recap .omHead > .jrHead { margin: 0 auto; }
 #recap .rcSheet > .jrBody { margin: 0 auto 6px; width: 100%; }
 
 @keyframes jrStampIn { 0% { transform: scale(1.9); opacity: 0; } 60% { transform: scale(.94); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }

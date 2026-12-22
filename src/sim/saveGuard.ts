@@ -42,12 +42,44 @@ export function onceSaved(key: string, fn: () => void): void {
   waiting.set(key, [...(waiting.get(key) ?? []), fn]);
 }
 
-/** Write `value` under `key`. True if it was written; false if the storage refused it (the listener is told why), never a throw. */
-export function guardedSave(store: Pick<Storage, 'setItem'>, key: string, value: string): boolean {
-  if (stopped) return false;
+/** FIX-SAVES 3: the keep's key, and the device's own log of stops (Settings, Diagnostics): nobody's progress, so its room goes to a save. */
+export const KEEP_KEY = 'legends.meta';
+const SPARE_KEYS = ['legends.diag'];
+/** The keys whose last write was refused: what they hold in the storage is older than the game. */
+const behind = new Set<string>();
+/** Saves held back until the key they must not get ahead of is written (`saveAfter`), by their own key: the newest only. */
+const heldBack = new Map<string, { after: string; store: Pick<Storage, 'setItem'>; value: string }>();
+
+/** Write to the storage; if it is full, once more with the device's log of stops taken out of it. */
+function put(store: Pick<Storage, 'setItem'> & Partial<Pick<Storage, 'getItem' | 'removeItem'>>, key: string, value: string): void {
   try {
     store.setItem(key, value);
   } catch (e) {
+    const spare = isQuotaError(e) && store.getItem && store.removeItem ? SPARE_KEYS.filter((k) => k !== key && store.getItem!(k) !== null) : [];
+    if (!spare.length) throw e;
+    for (const k of spare) store.removeItem!(k);
+    store.setItem(key, value);
+  }
+}
+
+/** FIX-SAVES 3: write `value` under `key`, but not while the last write under `after` was refused: it waits, and goes in with the next one
+ *  that is not. For a finished run: with the storage full, the keep (which holds the run's pay) could be refused and the smaller run, marked
+ *  as finished, let in; loaded again, the game had neither the pay nor the run. Held back, the run is still there to finish. */
+export function saveAfter(store: Pick<Storage, 'setItem'>, key: string, value: string, after: string): boolean {
+  if (stopped || !behind.has(after)) return guardedSave(store, key, value);
+  heldBack.set(key, { after, store, value });
+  return false;
+}
+
+/** Write `value` under `key`. True if it was written; false if the storage refused it (the listener is told why), never a throw. */
+export function guardedSave(store: Pick<Storage, 'setItem'>, key: string, value: string): boolean {
+  if (stopped) return false;
+  // (a newer save under this key: the one held back for it is out of date)
+  heldBack.delete(key);
+  try {
+    put(store, key, value);
+  } catch (e) {
+    behind.add(key);
     try {
       listener?.(isQuotaError(e) ? 'full' : 'refused', key);
     } catch {
@@ -55,6 +87,8 @@ export function guardedSave(store: Pick<Storage, 'setItem'>, key: string, value:
     }
     return false;
   }
+  behind.delete(key);
+  for (const [k, h] of [...heldBack]) if (h.after === key) guardedSave(h.store, k, h.value);
   const due = waiting.get(key);
   if (due) {
     waiting.delete(key);

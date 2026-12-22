@@ -74,6 +74,7 @@ import { play, duck } from './render/sound';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
 import { foeMiddle, keptAim, strikeShape, type EidolonAim } from './sim/eidolonShapes';
+import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
 
@@ -294,7 +295,7 @@ export class EidolonCall {
   /** The horn in the fight (the page places it: the board's bottom-right corner, HORN-CORNER). */
   readonly horn = new HornView('ehFight', 'The War Horn');
   private layer: HTMLElement;
-  private sheet: HTMLElement;
+  private sheet: OrnateMenu | null = null;
   private b: Battle | null = null;
   private p: Playing | null = null;
   private reduced = reducedNow();
@@ -309,12 +310,7 @@ export class EidolonCall {
       const p = this.p;
       if (p && canSkip(p.t, p.first)) this.skip();
     });
-    this.sheet = el('div', 'ehSheet');
-    this.sheet.hidden = true;
-    this.sheet.addEventListener('click', (e) => {
-      if (e.target === this.sheet) this.closeSheet();
-    });
-    document.body.append(this.layer, this.sheet);
+    document.body.append(this.layer);
     this.horn.root.addEventListener('click', () => this.tapFight());
     // (HORN-GIFT, HORN-QUIET: hidden from the start, until a fight can blow it)
     this.horn.root.hidden = true;
@@ -565,32 +561,28 @@ export class EidolonCall {
   /** The first blow: a confirm, the fight held while it is up. */
   private confirm(e: Eidolon): void {
     this.sheetOpen = true;
-    const box = el('div', 'ehBox');
-    box.append(this.cardOf(e, true), el('p', 'ehAsk', 'Blow the War Horn? It empties, and the Eidolon strikes the whole field. Once a fight; Auto never blows it.'));
-    const row = el('div', 'ehRow');
-    const no = el('button', '', 'Not now');
-    const yes = el('button', 'primary', 'Blow the horn');
-    no.addEventListener('click', () => this.closeSheet());
-    yes.addEventListener('click', () => {
-      const m = this.opts.meta();
-      (m.eidolons ??= { horn: 0 }).confirmed = true;
-      this.closeSheet();
-      this.blow(e);
+    // (FIX-UI: a standard drawer: Not now, a tap outside, Back and Escape all leave the horn full)
+    const menu = ornateMenu({ id: 'hornAsk', kind: 'drawer', asked: true, eyebrow: 'Once a fight', title: 'Blow the War Horn?', onClose: () => ((this.sheet = null), (this.sheetOpen = false)) });
+    this.sheet = menu;
+    menu.root.addEventListener('click', (ev) => ev.target === menu.root && menu.close());
+    menu.body.append(this.cardOf(e, true));
+    menuNote(menu.body, 'It empties, and the Eidolon strikes the whole field. Auto never blows it.');
+    menuFoot(menu, {
+      back: { word: 'Not now' },
+      primary: {
+        label: 'Blow the horn',
+        onClick: () => {
+          const m = this.opts.meta();
+          (m.eidolons ??= { horn: 0 }).confirmed = true;
+          menu.close();
+          this.blow(e);
+        },
+      },
     });
-    row.append(no, yes);
-    box.append(row);
-    this.showSheet(box);
-  }
-
-  private showSheet(box: HTMLElement): void {
-    this.sheet.replaceChildren(box);
-    this.sheet.hidden = false;
   }
 
   closeSheet(): void {
-    this.sheet.hidden = true;
-    this.sheet.replaceChildren();
-    this.sheetOpen = false;
+    this.sheet?.close();
   }
 
   /** An Eidolon's card: its painting, name, title, element and rider. */

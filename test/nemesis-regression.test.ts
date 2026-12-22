@@ -17,6 +17,7 @@ import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
+import { FOES_TIRE } from '../src/sim/foesTire';
 import { NEMESIS } from '../src/sim/nemesis';
 import { RUN_EVENTS } from '../src/sim/events';
 
@@ -46,6 +47,9 @@ MOVE_EVEN.on = false;
 //  the skill (`ARCANA_SHARE`; the greedy player of `daily` wears one): off here. Both are held by their own test, `fix-paid-relics-2`.)
 BLOW_EVEN.on = false;
 ARCANA_SHARE.on = false;
+// (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
+// recorded; the rule has its own tests in `foes-tire.test.ts`.)
+FOES_TIRE.on = false;
 
 const party = ['knight', 'paladin', 'archer', 'warlock', 'cleric'];
 

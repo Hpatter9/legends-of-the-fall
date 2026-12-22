@@ -30,6 +30,7 @@ import { DECREE_WHY, decreeLine, decreeOfRuler } from './decreeWords';
 import { DECREES } from './sim/decrees';
 import { panHints } from './treePanRules';
 import { count } from './sim/numWords';
+import { play } from './render/sound';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -91,6 +92,11 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
   let slotAim: number | null = null;
 
   const school = () => schoolOf(host.ruler());
+  /** FIX-SOUND: a point well spent, heard: as a rune set. */
+  const spent = (ok: boolean): boolean => {
+    if (ok) play('runeSet');
+    return ok;
+  };
   const act = (fn: () => boolean) => {
     if (fn()) host.save();
     redraw();
@@ -299,7 +305,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       const r = treeOf(m, s.id).passives[pid] ?? 0;
       well.append(el('h3', 'kgWellTitle', `${p.name} · ${r}/${PASSIVE_RANKS}`));
       well.append(el('p', 'kgWellText', `Passive: ${passiveWords(p)}.${p.need ? ` Opens at ${p.need} points spent.` : ''}`));
-      acts.append(button('Raise · 1 point', passiveBlock(m, s.id, pid), () => passiveUp(host.meta(), s.id, pid), true));
+      acts.append(button('Raise · 1 point', passiveBlock(m, s.id, pid), () => spent(passiveUp(host.meta(), s.id, pid)), true));
       // (FIX-PAID: the button says what the point back costs, as a spell's does; it took the crowns unsaid)
       if (r) acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { passive: pid })));
     } else {
@@ -309,7 +315,7 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       well.append(el('h3', 'kgWellTitle', `Key Passive · ${k.name}`));
       well.append(el('p', 'kgWellText', `${k.text}. One of two; opens at ${KEY_NEED} points spent.`));
       if (taken) acts.append(button(backWord(m), m.crowns < refundCost(m) ? 'Not enough crowns' : null, () => refund(host.meta(), s.id, { key: true })));
-      else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => takeKey(host.meta(), s.id, kid), true));
+      else acts.append(button('Take · 1 point', keyBlock(m, s.id, kid), () => spent(takeKey(host.meta(), s.id, kid)), true));
     }
     well.append(acts);
   }
@@ -371,8 +377,8 @@ export function kingView(host: KingHost): { root: HTMLElement; redraw(): void } 
       }, true));
       if (why) acts.append(el('span', 'kgWhy', why));
     } else {
-      acts.append(button('Rank up · 1', rankBlock(m, s.id, id), () => rankUp(host.meta(), s.id, id), true));
-      if (!nd.e) acts.append(button('Enhance · 1', enhanceBlock(m, s.id, id), () => enhance(host.meta(), s.id, id)));
+      acts.append(button('Rank up · 1', rankBlock(m, s.id, id), () => spent(rankUp(host.meta(), s.id, id)), true));
+      if (!nd.e) acts.append(button('Enhance · 1', enhanceBlock(m, s.id, id), () => spent(enhance(host.meta(), s.id, id))));
       const t = treeOf(m, s.id);
       if (t.slots.includes(id)) acts.append(button('Take out', null, () => unslot(host.meta(), s.id, id)));
       else acts.append(button('Put in a slot', t.slots.length >= KING_SLOTS ? 'Tap a slot above to swap it' : null, () => slotSpell(host.meta(), s.id, id, t.slots.length)));

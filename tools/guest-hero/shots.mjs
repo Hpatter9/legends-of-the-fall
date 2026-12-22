@@ -99,7 +99,7 @@ for (const [w, h] of SIZES) {
   await page.waitForTimeout(600);
   const tag = await page.evaluate(() => document.querySelector('.uiTags .guestTag')?.textContent ?? '');
   await shot(page, `guest-info-${size}`);
-  await page.evaluate(() => document.querySelector('.uiSheet .fsClose')?.click());
+  await page.evaluate(() => document.querySelector('#unitInfo .omBack')?.click());
   // (a lost wave with no heart left: the run ends, and the guest's farewell is on the last card)
   await page.evaluate(() => {
     const g = window.__game;

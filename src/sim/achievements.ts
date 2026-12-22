@@ -75,7 +75,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     name: 'Not a Scratch',
     text: 'Win a wave with no hero lost.',
     crowns: 10,
-    earned: (c) => c.won && heroesIn(c.battle).length > 0 && heroesIn(c.battle).every((u) => u.alive),
+    earned: (c) => c.won && heroesIn(c.battle).length > 0 && heroesIn(c.battle).every((u) => u.alive && !u.lifeRises),
+    // (FIX-RUNS: a hero a life raised was lost, as the "No one fell" star and the quests read it)
   },
   { id: 'perfect', name: 'Three Stars', text: 'Win a wave with three stars.', crowns: 15, earned: (c) => c.won && c.stars === 3 },
   { id: 'stage10', name: 'Ten Waves', text: 'Win wave 10.', crowns: 10, earned: (c) => c.won && c.stage >= 10 },
@@ -154,10 +155,10 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     meter: (m) => ({ now: Math.min(10, m.pulls), need: 10 }),
   },
   // (Duchess the goat joins one fight in a thousand: `duchessFight.ts`)
-  { id: 'duchessFavour', name: "Her Grace's Favour", text: 'Win a fight with Duchess on the field.', crowns: 20, earned: (c) => c.won && !!c.battle?.units.some((u) => u.def === 'duchess') },
+  { id: 'duchessFavour', name: 'She Came to Us', text: 'Win a fight with Duchess on the field.', crowns: 20, earned: (c) => c.won && !!c.battle?.units.some((u) => u.def === 'duchess') },
   {
     id: 'duchessCrown',
-    name: 'Her Grace',
+    name: 'A Crown of Tin',
     text: 'Tap Duchess 5 times to crown her with the Tiny Tin Crown.',
     crowns: 10,
     earned: (c) => (c.meta.duchessTaps ?? 0) >= 5,
@@ -165,14 +166,14 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     id: 'duchessTactician',
-    name: 'Livestock Tactician',
+    name: 'The Lucky Bleat',
     text: 'Trigger Duchess’s Lucky Bleat in battle to unlock the Wizard Hat.',
     crowns: 10,
     earned: (c) => !!c.meta.duchessLucky,
   },
   {
     id: 'duchessHaystack',
-    name: 'Haystack Forager',
+    name: 'Under the Hay',
     text: 'Uncover Duchess’s daily haystack treat to unlock the Archery Quiver.',
     crowns: 10,
     earned: (c) => !!c.meta.duchessHay,

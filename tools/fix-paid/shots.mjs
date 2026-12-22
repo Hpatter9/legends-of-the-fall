@@ -49,8 +49,8 @@ const start = `const g = window.__game; const party = ['knight', 'cleric', 'beas
   const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'beasts' }, stage: 3, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1 })), pool: party, nextId: 200 });
   document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); await new Promise((f) => setTimeout(f, 700)); document.getElementById('fight').click(); await new Promise((f) => setTimeout(f, 6000)); g.sceneHold = 1; for (let i = 0; i < 4; i++) { [...document.querySelectorAll('button')].find((b) => /^\\s*Got it\\s*$/.test(b.textContent) && b.offsetParent)?.click(); await new Promise((f) => setTimeout(f, 400)); }`;
 const FIGHTS = {
-  skillKnight: `${start} g.hud.openInfo(g.b.units.find((u) => u.def === 'knight').id, 1); document.querySelector('.fsTiers li:last-child')?.scrollIntoView({ block: 'end' });`,
-  skillBeast: `${start} g.hud.openInfo(g.b.units.find((u) => u.def === 'beastmaster').id, 1); document.querySelector('.fsTiers li:last-child')?.scrollIntoView({ block: 'end' });`,
+  skillKnight: `${start} g.hud.openInfo(g.b.units.find((u) => u.def === 'knight').id, 1); { let e = document.querySelector('.fsTiers'); while (e) { e.scrollTop = 1e6; e = e.parentElement; } }`,
+  skillBeast: `${start} g.hud.openInfo(g.b.units.find((u) => u.def === 'beastmaster').id, 1); { let e = document.querySelector('.fsTiers'); while (e) { e.scrollTop = 1e6; e = e.parentElement; } }`,
   live: `${start} const u = g.b.units.find((x) => x.def === 'knight'); const sp = g.sprites.get(u.id); const at = g.toClient(sp.x, sp.y - sp.tall * 0.45); return at;`,
   found: `${start} g.run.over = true; g.run.foundHome = { relics: { id: 'bloodWhetstone', n: 8, rank: 5, crowns: 480 } }; g.showRunRecap();`,
 };

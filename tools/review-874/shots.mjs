@@ -41,7 +41,7 @@ await page.addStyleTag({ content: QUIET });
 await wait(900);
 const home = () => page.evaluate(() => {
   for (const id of ['party', 'result', 'recap']) { const e = document.getElementById(id); if (e) e.hidden = true; }
-  document.querySelectorAll('.omVeil').forEach((v) => v.remove());
+  document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove());
   window.__game.home.closeSheet?.();
   window.__game.home.open();
 });
@@ -66,7 +66,7 @@ await shot('talents');
 // ---- a run on each land: the deploy, then four seconds into the fight
 const run = (area, army) => page.evaluate(async ([area, army, party]) => {
   const g = window.__game;
-  document.querySelectorAll('.omVeil').forEach((v) => v.remove());
+  document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.remove());
   const r = JSON.parse(JSON.stringify(g.run));
   Object.assign(r, { ...(army ? { mode: { kind: 'army', army }, tier: 0, stage: 3, area: undefined } : { mode: { kind: 'run' }, stage: 3, area }), seed: 4242, over: false, cleared: false, gold: 300, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
   document.getElementById('home').hidden = true;

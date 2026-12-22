@@ -230,12 +230,13 @@ export class HeroLivePanel {
     const fxKey = v.effects.map((e) => `${e.key}${e.stacks ?? ''}${leftWords(e)}`).join() || 'none';
     const fx = v.effects.length
       ? v.effects
-          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}`)}">${effectIcon(e, 16)}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
+          .map((e) => `<button type="button" class="fhlEff ${e.good ? 'good' : 'bad'}${this.tip === e.key ? ' on' : ''}" data-fx="${e.key}" aria-label="${esc(`${e.name}${e.left !== undefined ? `, ${leftWords(e)} left` : ''}${e.good ? '' : ', an ailment'}`)}">${effectIcon(e, 16)}${e.good ? '' : `<i class="fhlDown">${iconHtml('▼')}</i>`}<span>${esc(e.name)}${e.stacks ? ` x${e.stacks}` : ''}</span>${e.left !== undefined ? `<em>${leftWords(e)}</em>` : ''}</button>`)
           .join('')
       : v.deploy
         ? ''
         : '<span class="fhlNone">No buffs or ailments</span>';
-    this.put('.fhlFx', `${fxKey}|${this.tip}|${!!v.deploy}`, fx);
+    // (FIX-UI: not written again for the one picked, whose mark `writeTip` moves by itself: the row rebuilt under a finger lost its tap)
+    this.put('.fhlFx', `${fxKey}|${!!v.deploy}`, fx);
     this.el.querySelector<HTMLElement>('.fhlFx')!.hidden = !fx;
     this.writeTip();
     const notes = v.notes.map((n) => `<span>${esc(n)}</span>`).join('');
@@ -291,7 +292,7 @@ export class HeroLivePanel {
         (!d ? ' Take it off between waves.' : d.sockets ? ` <button type="button" class="fhlOff" data-off="${r.id}" aria-label="${esc(`Take ${r.name} off, back to the bag`)}">Take off</button>` : '');
       if (p.innerHTML !== html) p.innerHTML = html;
       p.hidden = false;
-      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone')) b.classList.toggle('on', b.dataset.fx === this.tip);
+      for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone, .fhlEff')) b.classList.toggle('on', b.dataset.fx === this.tip);
       return;
     }
     for (const b of this.el.querySelectorAll<HTMLElement>('.fhlWornStone.on')) b.classList.remove('on');

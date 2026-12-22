@@ -8,6 +8,7 @@ import { ICONS } from './menuArt';
 import { ORE_ICON } from './oreView';
 import { menuFoot, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { faceOf, giverName, giverWords } from './questCard';
+import { saidLine, toldPlainly } from './questBoardRules';
 import type { CompleteView, RewardRow } from './questCompleteRules';
 import { play } from './render/sound';
 import { bookCoverUrl } from './bookArt';
@@ -108,6 +109,8 @@ export function openQuestComplete(view: CompleteView, hooks: CompleteHooks = {})
     crest.style.backgroundImage = `url(${sealUrl})`;
   }
   const say = (line: string): string => (hooks.quest ? giverWords(hooks.quest, line) : line);
+  // (told words, a find's or Duchess's, wear no speech marks: `toldPlainly`)
+  const quoted = (line: string): string => saidLine(say(line), view.story?.plain || (!!hooks.quest && toldPlainly(hooks.quest)));
 
   // the giver: their painted face, name and the line under it
   const who = view.giver.key ? giverName(view.giver.key) : { name: view.giver.name ?? '', title: view.giver.title ?? '' };
@@ -123,7 +126,7 @@ export function openQuestComplete(view: CompleteView, hooks: CompleteHooks = {})
   giver.append(names);
   menu.body.append(giver);
   // (a quest with no story: the giver's thanks, as their own words)
-  for (const line of view.thanks ?? []) menu.body.append(el('p', 'qxThanks', `“${say(line)}”`));
+  for (const line of view.thanks ?? []) menu.body.append(el('p', 'qxThanks', quoted(line)));
 
   // the story's close: what it was, then the giver's words
   if (view.story) {
@@ -132,8 +135,8 @@ export function openQuestComplete(view: CompleteView, hooks: CompleteHooks = {})
     well.classList.add('qxStory');
     for (const line of view.story.told) well.append(el('p', '', line));
     view.story.said.forEach((line, i) => {
-      const q = el('p', 'qxSaid', `“${say(line)}”`);
-      if (i === view.story!.said.length - 1 && who.name) q.append(el('cite', '', ` ${who.name}`));
+      const q = el('p', 'qxSaid', quoted(line));
+      if (i === view.story!.said.length - 1 && who.name && !view.story!.plain) q.append(el('cite', '', ` ${who.name}`));
       well.append(q);
     });
   }

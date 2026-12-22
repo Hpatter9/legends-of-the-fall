@@ -1,10 +1,11 @@
 // The unit's info card on the page (UNIT-INFO, docs/notes/unit-info.md): a press-and-hold on a unit between waves (a
-// deploy) opens a sheet over the bottom panel, in the fight's skill-sheet style, with what `unitInfoRules.ts` says about the unit.
+// deploy) opens a card over the bottom panel, in the style of the fight's skill sheet, with what `unitInfoRules.ts` says about the unit.
 // `HoldPress` is the press: a ring fills under the finger (it shows only after a moment, so a tap shows nothing), and a finger that moves
 // lets the press go as a drag, as before. The card only reads; it closes on a tap outside it or on its close button.
 
 import { drawCardScores } from './statsPanel';
 import { HOLD_MS, RING_DELAY_MS, holdBroken, type MoveInfo, type UnitInfo } from './unitInfoRules';
+import { menuFoot, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { iconEl } from './sweepIcons';
 
 const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,46 +80,39 @@ export class HoldPress {
   }
 }
 
-/** The card over the bottom panel. */
+/** The card over the bottom panel: a standard ornate menu (`ornateMenu.ts`) in the battle cards' material, its foot a finger's reach away. */
 export class UnitInfoCard {
-  private sheet: HTMLElement;
-  private openedAt = -1e9;
-
-  constructor(private dockTop?: () => number | undefined) {
-    this.sheet = el('div', 'fhSheet uiSheet');
-    this.sheet.hidden = true;
-    this.sheet.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      // (the click the lifted finger makes as the card opens is not a tap outside it)
-      if (performance.now() - this.openedAt < 350) return;
-      if (t === this.sheet || t.closest('.fsClose')) this.close();
-    });
-    // (a press on the card or its shade never reaches the board under it)
-    this.sheet.addEventListener('pointerdown', (e) => e.stopPropagation());
-    document.body.append(this.sheet);
-  }
+  private menu?: OrnateMenu;
 
   get isOpen(): boolean {
-    return !this.sheet.hidden;
+    return !!this.menu;
   }
 
   /** Open the card for `v`, with `pic` (the unit's portrait canvas) at its head; `guest` marks the run's guest hero (GUEST-HERO). */
   open(v: UnitInfo, pic: HTMLElement, guest = false): void {
-    const card = el('div', `fsCard uiCard ${v.kind}`);
-    card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-label', `${v.name}: info`);
-    const head = el('div', 'fsHead');
+    this.close();
+    const menu = ornateMenu({ id: 'unitInfo', title: v.name, sub: v.sub, label: `${v.name}: info`, asked: true, onClose: () => (this.menu = undefined) });
+    this.menu = menu;
+    const openedAt = performance.now();
+    menu.root.addEventListener('click', (e) => {
+      // (the click the lifted finger makes as the card opens is not a tap outside it)
+      if (e.target === menu.root && performance.now() - openedAt >= 350) menu.close();
+    });
+    // (a press on the card or its shade never reaches the board under it)
+    menu.root.addEventListener('pointerdown', (e) => e.stopPropagation());
+    menu.card.classList.add('uiCard', v.kind);
+    const head = menu.card.querySelector<HTMLElement>('.omHead')!;
     pic.classList.add('uiPic');
-    const words = el('div');
-    const name = el('b', '', v.name);
-    words.append(name);
+    const words = el('div', 'fsWords');
+    words.append(head.querySelector('.omTitle')!);
     if (v.title) words.append(el('em', 'uiTitle', v.title));
-    words.append(el('small', '', v.sub));
-    const close = el('button', 'fsClose', 'Close');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    head.append(pic, words, close);
-    card.append(head);
+    words.append(head.querySelector('.omSub')!);
+    const rule = head.querySelector('.omRule');
+    head.insertBefore(pic, rule);
+    head.insertBefore(words, rule);
+    const card = el('div', 'fsBody');
+    menu.body.append(card);
+    menuFoot(menu, { back: { word: 'close' } });
     // (the badges: level, grade, awakening; then the health bar)
     const tags = el('div', 'uiTags');
     // (GUEST-HERO: the cart's guest, a sixth hero for this run only)
@@ -172,16 +166,10 @@ export class UnitInfoCard {
       card.append(ul);
     }
     if (v.note) card.append(el('p', 'uiNote', v.note));
-    const dock = this.dockTop?.();
-    this.sheet.style.setProperty('--fs-dock', `${dock !== undefined ? Math.max(8, Math.round(innerHeight - dock)) : 8}px`);
-    this.sheet.replaceChildren(card);
-    this.sheet.hidden = false;
-    this.openedAt = performance.now();
   }
 
   close(): void {
-    this.sheet.hidden = true;
-    this.sheet.replaceChildren();
+    this.menu?.close();
   }
 }
 

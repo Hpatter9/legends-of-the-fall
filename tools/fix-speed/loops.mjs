@@ -28,7 +28,7 @@ await page.waitForTimeout(8000);
 for (const s of SCREENS) {
   await page.evaluate((s) => {
     const g = window.__game, h = g.home;
-    for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil').forEach((v) => v.dispatchEvent(new Event('omclose')));
+    for (let i = 0; i < 3; i++) document.querySelectorAll('.omVeil:not(#resultCard, #recap)').forEach((v) => v.dispatchEvent(new Event('omclose')));
     h.closeSub?.(); h.closeSheet?.();
     const tabs = { overlook: 'battle', heroes: 'heroes', castle: 'castle', rookery: 'recruit', king: 'spells' };
     if (tabs[s]) h.show(tabs[s]);

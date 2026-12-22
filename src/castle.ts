@@ -3,7 +3,7 @@
 
 import { countDuchessTap, treatFoundToday } from './sim/duchessTaps';
 import { saveMeta } from './sim/meta';
-import { siteTop, type SiteId } from './sim/castle';
+import { type SiteId } from './sim/castle';
 import { keepPills } from './castleTab';
 import { roomsOf } from './sim/rooms';
 import type { Meta } from './sim/meta';
@@ -13,6 +13,8 @@ import { KeepMapView } from './keepMapView';
 import { shutWords } from './keepBuildRules';
 import { ART_STAND_IN, castleRank, castleTopRank, openPlots, siteStands, type PlotId as MapPlot } from './sim/keepMap';
 import { FIXED_AT } from './keepMapRules';
+import { looksLine, openLooks } from './castleLooksView';
+import type { DressId } from './sim/castleLooks';
 import { goatSays } from './quips';
 import { showQuip, hideQuip } from './quipView';
 import { rollDailyTreat } from './render/duchessRules';
@@ -41,8 +43,6 @@ import manorUrl from './art/castle/manor.png';
 import chapelUrl from './art/castle/chapel.png';
 // (DEPTH-BUILD: the three room buildings' own pictures, halved to the castle pictures' size by tools/castle/import-room-art.py: docs/notes/int-330.md)
 import { roomIcon } from './roomIcons';
-import watchtowerUrl from './art/castle/watchtower.png';
-import watchtowerGrandUrl from './art/castle/watchtower_grand.png';
 import hallUrl from './art/castle/hall_of_legends.png';
 
 // Hall props & treasures that appear as you upgrade your kingdom
@@ -56,7 +56,7 @@ import bootsUrl from './art/items/cloud_treads.png';
 import tomeUrl from './art/items/hourglass.png';
 import chaliceUrl from './art/items/holy_chalice.png';
 import { medal, plateButton, setBadge, type PbIcon } from './paintedButton';
-import { isPainted, buildingArt, gateArtUrl, isGateArt } from './castleArt';
+import { buildingArt, gateArtUrl, isGateArt } from './castleArt';
 import { heroName } from './sim/heroNames';
 
 export interface ChamberDef {
@@ -81,7 +81,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ffd700',
     statName: 'Starting Run Gold',
     perLevelShort: '+10 Gold / Lv',
-    lore: 'Overflowing royal vaults that fund every march with rich starting coin.',
+    lore: 'The keep\'s coin, behind one door. Every march sets out with more gold.',
   },
   {
     id: 'armoury',
@@ -93,7 +93,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ff8533',
     statName: 'Hero Attack Power',
     perLevelShort: '+5% ATK / Lv',
-    lore: 'The keep\'s relics behind dragonfire glass. Raises all hero attack power, and its keepers find more relic shards.',
+    lore: 'The keep\'s relics, behind dragonfire glass. Raises every hero\'s attack, and its keepers find more relic shards.',
   },
   {
     id: 'barracks',
@@ -104,7 +104,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#ff4d4d',
     statName: 'Hero Max Vitality',
     perLevelShort: '+6% HP / Lv',
-    lore: 'Rigorous royal drills and iron rations. Toughens every hero with lasting health.',
+    lore: 'Beds, fires and a hard drill yard. Gives every hero more health for good.',
   },
   {
     id: 'mageTower',
@@ -115,7 +115,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#38bdf8',
     statName: 'Mana and spells',
     perLevelShort: 'Mana; new spells',
-    lore: 'Converging astral rings that quicken the king\'s mana and teach the king new spells.',
+    lore: 'A lamp that burns above the keep all night. Quickens the king\'s mana and teaches the king new spells.',
   },
   {
     id: 'stable',
@@ -126,7 +126,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#4ade80',
     statName: 'Tactical March Speed',
     perLevelShort: '+4% Speed / Lv',
-    lore: 'Barded warhorses and wind-blessed tack. Heroes stride across the battlefield faster.',
+    lore: 'Warhorses, rested and well shod. Heroes cross the battlefield faster.',
   },
   {
     id: 'library',
@@ -137,7 +137,7 @@ export const CHAMBERS: ChamberDef[] = [
     glow: '#c084fc',
     statName: 'Hero Combat XP',
     perLevelShort: '+6% XP / Lv',
-    lore: 'Illuminated codices of ancient campaigns. Multiplies the XP heroes earn from every fight.',
+    lore: 'The books that were carried out of the fallen keeps. Heroes earn more XP from every fight.',
   },
   {
     id: 'chapel',
@@ -149,18 +149,7 @@ export const CHAMBERS: ChamberDef[] = [
     // (CHAPEL-CARD: the King page has been open from the start since KING-FIRST 4; the Chapel keeps its rooms, for the fallen)
     statName: 'Rooms for the fallen',
     perLevelShort: 'Opens rooms',
-    lore: 'The consecrated cathedral of the Keep. Its rooms keep watch over your fallen: Vigil, then Last Rites.',
-  },
-  {
-    id: 'watchtower',
-    name: 'Watchtower',
-    relicName: 'Scout\'s Glass',
-    edificeUrl: watchtowerUrl,
-    icon: bootsUrl,
-    glow: '#93c5fd',
-    statName: 'March orders',
-    perLevelShort: 'Opens rooms',
-    lore: 'Lookouts on the walls: they open the march orders before a run, and in time the roads.',
+    lore: 'One bell, and a light kept for the fallen. Its rooms watch over them: Vigil, then Last Rites.',
   },
   {
     id: 'hall',
@@ -198,9 +187,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-export function lookPicture(id: PlotId | SiteId, level: number): string {
-  // (the Watchtower stands grander at its top level, 3)
-  if (id === 'watchtower' && level >= siteTop('watchtower') && !isPainted('watchtower')) return watchtowerGrandUrl;
+export function lookPicture(id: PlotId | SiteId): string {
   // (CASTLE-REMAKE: the owner's painting of the building once it lands, else the old sprite)
   // (CASTLE-GATES: a new building wears its stand-in's picture until its own lands: the Sanctum the Library's, the Shrine the Chapel's, the
   // Hall of Heroes the Hall of Legends')
@@ -287,7 +274,7 @@ export class CastleScene {
     this.powerBanner.setAttribute('aria-label', 'Castle bonuses, every run but the Daily');
     this.stage.append(this.nav, this.mapPanel);
     this.scroll.append(this.stage);
-    this.root.append(this.scroll, this.trophyModal.root);
+    this.root.append(this.scroll);
     // (the map fills the page and pans itself: the page never scrolls under it)
     this.root.classList.add('kmOn');
   }
@@ -320,6 +307,8 @@ export class CastleScene {
 
   /** CASTLE-GATES: the Summoning Sanctum's spot was tapped (set by the home screen). */
   onSanctum?: () => void;
+  /** BUILDING-LOOKS: crowns were spent on a look: the page's purse is drawn again. */
+  onSpend: (() => void) | null = null;
 
   /** CASTLE-GATES: the map glides to a gate's building (a "To the Castle" from a shut card): its fixed spot, its plot if it stands, else
    *  the first open plot it could go on. */
@@ -419,10 +408,36 @@ export class CastleScene {
     door(menuChoice(doors, { title: 'Your court', lines: [this.heroKinds.map((k) => UNITS[k]?.name ?? k).join(', ') || 'No heroes yet'], onPick: () => this.openCourtPicker() }));
     door(menuChoice(doors, { title: 'Trophies', lines: ['The bosses you have beaten'], onPick: () => { menu.close(); this.trophyModal.open(meta); } }));
     door(menuChoice(doors, { title: 'Codex', lines: ['Foes and heroes met'], onPick: () => { menu.close(); this.onCodex?.(); } }));
+    // (BUILDING-LOOKS: the keep in any stage it has stood at)
+    const looks = looksLine(meta, 'keep');
+    if (looks) door(menuChoice(doors, { title: 'Looks', lines: [looks], onPick: () => { menu.close(); this.openLooks('keep'); } })).dataset.looks = 'keep';
     // (KEEP-MAP: the map follows the device's clock, dusk and night from 18:00 to 06:00, unless kept in daylight)
     const day = !!settings().keepDay;
     const light = door(menuChoice(doors, { title: 'Daylight', on: day, lines: [day ? 'Always day' : 'Follows the clock: dusk from 18:00'], onPick: () => { setSetting('keepDay', day ? undefined : true); this.openKeepCard(); } }));
     light.dataset.keepDay = day ? 'on' : 'off';
+  }
+
+  /** BUILDING-LOOKS: the drawer of a building's looks, or the keep's, over the map, which glides what is being dressed into sight above it. */
+  openLooks(id: DressId): void {
+    const meta = this.meta;
+    if (!meta) return;
+    this.courtMenu?.close();
+    const menu = openLooks(meta, id, {
+      onChange: () => {
+        saveMeta(meta);
+        this.update(meta);
+        this.onSpend?.();
+      },
+      onClose: () => {
+        if (this.courtMenu === menu) this.courtMenu = null;
+      },
+    });
+    this.courtMenu = menu;
+    requestAnimationFrame(() => {
+      if (!menu.root.isConnected) return;
+      const box = this.map.root.getBoundingClientRect();
+      this.map.glideDress(id, Math.max(80, Math.min(window.innerHeight - menu.card.offsetHeight, box.bottom) - box.top));
+    });
   }
 
   private makeCourtMenu(title: string, sub: string): OrnateMenu {
@@ -512,7 +527,7 @@ export class CastleScene {
     const claimed = !!meta && treatFoundToday(meta, today);
 
     if (claimed) {
-      showQuip({ x: clientX, y: clientY }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip({ x: clientX, y: clientY }, 'Duchess stands up. There is nothing more in the hay today.', { who: 'Duchess', goat: true, hold: 2200 });
       return;
     }
 

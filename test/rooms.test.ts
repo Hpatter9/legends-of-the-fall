@@ -63,12 +63,12 @@ test('a save from before loads with the Chapel at level 1 and the new buildings 
 
 test('the builders raise a room building and the Chapel level by level', () => {
   const m: WorksMeta = { crowns: 10_000, castle: newCastle() };
-  assert.equal(startSite(m, 'watchtower', 0), true);
-  assert.equal(startSite(m, 'hall', 0), false, 'one job at a time');
+  assert.equal(startSite(m, 'hall', 0), true);
+  assert.equal(startSite(m, 'shrine', 0), false, 'one job at a time');
   assert.deepEqual(readWorks(m.works), m.works, 'a room building\'s works survive a save');
-  assert.equal(settleWorks(m, buildMs('watchtower', 1)), 'watchtower');
-  assert.equal(m.castle.watchtower, 1);
-  assert.equal(roomOpen(m.castle, 'lookout'), true);
+  assert.equal(settleWorks(m, buildMs('hall', 1)), 'hall');
+  assert.equal(m.castle.hall, 1);
+  assert.equal(roomOpen(m.castle, 'mentorSeat1'), true);
   // (the Chapel: level 1 is the old purchase and sets the flag; then levels 2 and 3)
   for (let lv = 1; lv <= CHAPEL_COSTS.length; lv++) {
     const before = m.crowns;

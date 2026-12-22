@@ -81,6 +81,48 @@ const SMALL = [0.44, 0.39, 0.3, 0.47, 0.33, 0.3, 0.38, 0.42, 0.29, 0.26, 0.4, 0.
 /** The room between two letters, in ems at the board's sizes. */
 const APART = 0.045;
 
+/** The series whose parts are told apart by a name of their own after the colon, with no numeral ("The Winter Muster: the Frost Pack"). */
+export const SERIES: readonly string[] = [
+  'By My Word', 'The Border Survey', 'The Captive Talks', 'The Embassy', "The Children's Collar", 'The Final Verdict', 'The Last Keep Holds', 'The Long Way Round',
+  'The Second Coronation', "The Widows' Road", 'The Winter Muster',
+];
+
+/** A title as it stands on the board: its words, and the small heading over them if it has one. */
+export interface BoardTitle {
+  text: string;
+  /** The chain or series it is a part of (spoken, and shown when two papers would read the same). */
+  chain?: string;
+  /** "Wanted", set small over the name as on the wanted papers. */
+  wanted?: boolean;
+}
+
+/** FIX-UI (the director's word): a part of a chain says its numeral and its own name on the board, "I · Footprints in the Slag", a part of a
+ *  series its own name, and "Wanted: ..." has its first word as the small heading: with the chain's name before it a title was cut off with
+ *  "…" there. The whole title is on the opened paper, in the Ledger and when spoken. */
+export function boardTitle(title: string): BoardTitle {
+  const part = /^(.+), ([IVX]+): (.+)$/.exec(title);
+  if (part) return { text: `${part[2]} · ${part[3]}`, chain: part[1] };
+  const at = title.indexOf(': ');
+  const own = title.slice(at + 2);
+  const name = own.charAt(0).toUpperCase() + own.slice(1);
+  if (at > 0 && SERIES.includes(title.slice(0, at))) return { text: name, chain: title.slice(0, at) };
+  if (/^wanted: /i.test(title)) return { text: name, wanted: true };
+  return { text: title };
+}
+
+/** Whether a paper has room for a chain's name in small letters over its title: the tall kinds do, the short ones over a one-line title,
+ *  and a sealed letter or scroll never (its ribbon or flap lies over the lower half). */
+const chainFits = (kind: PaperKind, text: string, sealed = false): boolean => !['letter', 'scroll', 'card'].includes(kind) || (text.length <= 13 && !(sealed && kind !== 'card'));
+
+/** The titles of the papers up together: where two would read the same, each has its chain's name over it if there is room. */
+export function boardTitles(papers: readonly { title: string; kind: PaperKind; sealed?: boolean }[]): (BoardTitle & { head?: string })[] {
+  const all = papers.map((p) => boardTitle(p.title));
+  return all.map((t, i) => {
+    const twin = all.some((o, j) => j !== i && o.text === t.text && papers[j].title !== papers[i].title);
+    return { ...t, ...(t.wanted ? { head: 'Wanted' } : twin && t.chain && chainFits(papers[i].kind, t.text, papers[i].sealed) ? { head: t.chain } : {}) };
+  });
+}
+
 /** How wide a title's longest word is, in ems of the board's hand: a paper's title is set no larger than lets that word stand whole on a
  *  line, so "WANTED:" is never broken in two on a small phone. */
 export function longestWord(title: string): number {
@@ -160,9 +202,14 @@ export const soonest = (waitMs: number, toMidnight: number): number => Math.max(
 /** QUEST-WAIT: how often the board's countdowns are written again while it is open (ms). */
 export const WAIT_TICK_MS = 5000;
 
+/** Whether a quest's words are told, not said: what was found on a boss, what has happened to Duchess, a lost page, a notice as it is written.
+ *  Told words stand on the paper as they are, with no speech marks round them. */
+export const toldPlainly = (q: Pick<QuestDef, 'giver' | 'hero'>): boolean => !q.hero && ['spoils', 'duchess', 'lost', 'notice'].includes(q.giver);
+
 /** FIX-RULES: a giver's line as the paper shows it: in quote marks. A line that opens with its own ("...", a captive's own words) keeps
  *  them, made the paper's curly ones, and is not wrapped in a second pair; speech inside a line that is wrapped takes single marks. */
-export function saidLine(w: string): string {
+export function saidLine(w: string, told = false): string {
+  if (told) return w.replace(/"([^"]*)"/g, '“$1”');
   if (/^["“]/.test(w)) return w.replace(/"([^"]*)"/g, '“$1”');
   return `“${w.replace(/"([^"]*)"/g, '‘$1’').replace(/“([^”]*)”/g, '‘$1’')}”`;
 }

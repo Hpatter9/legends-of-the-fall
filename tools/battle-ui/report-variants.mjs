@@ -21,7 +21,7 @@ try{
    await page.screenshot({path:`docs/samples/battle-reports-daily-${won?'won':'lost'}-old-save-fixture-${w}.png`});
    assert.equal(await page.locator('.rcFig').count(),6,'old saves still have complete headline metrics');
    assert.equal(await page.evaluate(()=>document.querySelector('.rcSheet').scrollWidth>innerWidth),false);
-   await page.evaluate(()=>document.getElementById('recap').hidden=true);
+   await page.evaluate(()=>document.getElementById('recap')?.remove());
   }
   assert.deepEqual(errors,[]);results.push({w,h,dailyWin:true,dailyLoss:true,oldSaveEmptyRecap:true,errors});await ctx.close();
  }

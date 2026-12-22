@@ -13,16 +13,18 @@
 // The rules are the sim's (`sim/questBoard.ts`, `sim/quests.ts`); the places and the papers' words are `questBoardRules.ts`. The papers are
 // drawn in CSS (`questBoard.css`) until their painted art lands (`docs/notes/quest-board-art-prompts.md`).
 
+import { resumeWord } from './livesKeptRules';
 import { menuFoot, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, readPaper, waitLeft, type BoardPlace, type PaperKind } from './sim/questBoard';
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { saidLine, toldPlainly, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, boardTitle, boardTitles, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
 import { openQuestComplete } from './questComplete';
+import { kingTaleFirst } from './storyFilm';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -45,6 +47,8 @@ export interface BoardHooks {
   fight?(battle: string): void;
   /** The quest battle saved part-way, if there is one (its Fight reads Continue). */
   saved?(): string | null;
+  /** LIVES-KEPT: and the lives it has left. */
+  savedLives?(): number | null;
   /** "Take me there": go where a goal is done. */
   goTo?(dest: Destination): void;
   /** The ledger: the quests done, and the Eidolons' chains (the old log's last tabs). */
@@ -115,7 +119,7 @@ function titleEl(title: string): HTMLElement {
  * and at full colour, a sealed kind's seal broken, a small flag on its nail and its progress written in ink ("2 of 10");
  * **complete**, the same with the stamp.
  */
-function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButtonElement {
+function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean, said: { text: string; head?: string; wanted?: boolean }): HTMLButtonElement {
   const p = el('button', `qbPaper k-${t.kind} s-${t.state}`);
   p.type = 'button';
   place(p, box);
@@ -124,8 +128,9 @@ function paperOnBoard(t: PaperText, box: PaperBox, landing: boolean): HTMLButton
   p.append(artImg(t.kind, art));
   const face = el('span', 'qbFace');
   inset(face, wordsBox(t.kind, art));
-  if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) face.append(el('span', 'qbWanted', 'Wanted'));
-  face.append(titleEl(t.title), el('small', 'qbGiver', t.giver));
+  if (said.head && !said.wanted) face.append(el('span', 'qbChain', said.head));
+  else if (t.kind === 'wanted' || said.wanted) face.append(el('span', 'qbWanted', 'Wanted'));
+  face.append(titleEl(said.text), el('small', 'qbGiver', t.giver));
   if (t.state === 'going') face.append(inkLine(t));
   p.append(face);
   const [nx, ny] = nailOf(t.kind, art);
@@ -210,7 +215,7 @@ function toMidnight(now: number): number {
 
 /** QUEST-WAIT: an empty place's line at `now`: how long until its next paper (its own wait or the day's turn, whichever is sooner), or
  *  that no quest waits to be given. */
-const emptyLine = (m: Meta, at: number, now: number): string => (emptiedAt(m, at) === null ? EMPTY_LINE : waitLine(soonest(waitLeft(m, at, now), toMidnight(now))));
+const emptyLine = (m: Meta, at: number, now: number): string => (emptiedAt(m, at) === null ? EMPTY_LINE : waitLine(soonest(waitLeft(m, at, now), toMidnight(now))).replace(/ (?=[hm]\b)|(?<=h) (?=\d)/g, '\u00a0')); // (FIX-UI: a time is never broken over two lines)
 
 /** An empty place: its nail left in the cork, with a scrap of the paper torn down this visit (`torn`, its kind); and its quiet line burnt
  *  into the planks (QUEST-WAIT): how long until its next paper, written again as the time passes (`data-at`: its place). */
@@ -308,7 +313,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     }
     const qb = battleOfQuest(qa.q.id);
     if (qb && hooks.fight) {
-      menuFoot(menu, { back, primary: { label: hooks.saved?.() === qb.id ? 'Continue' : 'Fight', disabled: !canFightBattle(m, qb.id), onClick: () => hooks.fight!(qb.id) } });
+      menuFoot(menu, { back, primary: { label: hooks.saved?.() === qb.id ? resumeWord('Continue', hooks.savedLives?.()) : 'Fight', disabled: !canFightBattle(m, qb.id), onClick: () => hooks.fight!(qb.id) } });
       return;
     }
     if (hooks.goTo) {
@@ -329,6 +334,9 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const boxes = layBoard(w, h, places.map((p) => (p.id ? { id: p.id, q: questAt(m, p.at)!.q } : undefined)));
     const complete = places.filter((p) => p.state === 'complete').map((p) => p.id!);
     const land = reduced() ? [] : stampsToLand(complete, seenStamps());
+    // (each paper's title as it stands beside the others up)
+    const up = places.filter((p) => p.state !== 'empty' && p.at !== tearing);
+    const said = boardTitles(up.map((p) => { const { title, kind } = textOf(m, p.at, date)!; return { title, kind, sealed: p.state === 'unread' }; }));
     places.forEach((p: BoardPlace) => {
       const box = boxes[p.at];
       if (p.state === 'empty' || p.at === tearing) {
@@ -336,7 +344,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
         return;
       }
       const t = textOf(m, p.at, date)!;
-      const paper = paperOnBoard(t, box, land.includes(p.id!));
+      const paper = paperOnBoard(t, box, land.includes(p.id!), said[up.indexOf(p)]);
       if (fresh.has(p.at) && !reduced()) {
         paper.classList.add('pinning');
         paper.style.animationDelay = `${0.08 * [...fresh].indexOf(p.at)}s`;
@@ -409,7 +417,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) words.append(el('p', 'qbWanted', 'Wanted'));
     words.append(el('h3', 'qbTitle', t.title), el('p', 'qbFrom', `From ${t.giver.replace(/^A /, 'a ')}`));
     // (FIX-RULES: a line that carries its own quote marks, a captive's own words, is not wrapped in a second pair)
-    for (const w of t.words) words.append(el('p', 'qbSaid', saidLine(w)));
+    for (const w of t.words) words.append(el('p', 'qbSaid', saidLine(w, toldPlainly(qa.q))));
     words.append(el('p', 'qbTask', t.task));
     if (t.steps.length) {
       const ul = el('ul', 'qbSteps');
@@ -500,7 +508,8 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const done = () => {
       tearing = null;
       draw();
-      if (snap) openQuestComplete(questCompleteView(snap), { quest: qa.q, onClose: () => hooks.revealed?.() });
+      // (SHADOW-PLAY: a king it has just won has their tale told first)
+      if (snap) kingTaleFirst(m, snap, () => hooks.changed(true), () => void openQuestComplete(questCompleteView(snap), { quest: qa.q, onClose: () => hooks.revealed?.() }));
       else hooks.revealed?.();
     };
     if (tearing === null) return done();
@@ -510,7 +519,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
       const half = el('span', `qbHalf ${side} k-${kind}`);
       const face = el('span', 'qbFace');
       inset(face, wordsBox(kind, 'open'));
-      face.append(titleEl(t.title));
+      face.append(titleEl(boardTitle(t.title).text));
       half.append(artImg(kind, 'open'), face);
       rip.append(half);
     }

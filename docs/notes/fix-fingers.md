@@ -39,6 +39,12 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
     with it. It is gone from the card; the panel has "Recycle for N gold" at its foot, asking as the drag to the medallion does.
 12. **The second of two merges tapped quickly did not happen.** While the first pair's thread of gold ran, a tap on the next pair was
     dropped. It now waits its turn (`mergeNext` in `src/main.ts`).
+13. The road's pick of a Boon: Take, then the phone's Back while the Boon was still on its way into the seal, shut the screen at once but gave
+    the Boon only a second later. A fight begun in that second went without it. Closed on its way, the Boon is now the run's there and then
+    (`src/roadBoonsView.ts`; `faults.mjs --only boon-back`).
+14. Skip on that pick, or the phone's Back, gave the three Boons up for good at one tap. Skip now asks ("Leave them? Tap again"; the director's
+    call), and Back puts the same question and never answers it, however often it is pressed. A card may answer Back itself by the
+    `omback` event (`src/phoneBack.ts`); `twoTap` returns its first tap alone for this (`faults.mjs --only boon-skip`).
 
 **No meant tap is dropped.** `taps.mjs` proves it on the built game, against the clicks the browser itself made: quick taps on one button
 and on two in turn, either side of the line between two buttons, a long press, a slip, a drag back to its start and the tap after it, two
@@ -49,7 +55,8 @@ no click in Chrome at all: the browser's own rule.)
 The director's two calls, on things seen in the hunt:
 
 - **A fight is held while Settings is open** and runs on as it closes; it used to run on unseen. One the player had paused stays paused,
-  with its card back (`paused: 'settings'` in `src/main.ts`).
+  with its card back (`paused: 'settings'` in `src/main.ts`). The music plays on under Settings, so its slider can be set by ear, while the
+  held fight makes no sound of its own; a fight paused before Settings opened goes back to its quiet as Settings closes.
 - **The defeat sting fades out quickly once the camp is on show** (`setScene` in `src/render/sound.ts`); it rang on for some seconds.
 
 ## The tools
@@ -66,4 +73,23 @@ In `tools/fix-fingers/`, against the built game (`ROOT=<folder>` for another bui
 - `faults.mjs`: the few steps of each fault fixed.
 - `lib.mjs`: the three saves and the real touches.
 
-<!-- RESULTS -->
+## What was run
+
+All in the built page, in a desktop browser made to send real touches. Nothing was run on a real phone.
+
+- `taps.mjs` at 360x780, on the build with the sound branch merged in: 173 meant taps, none dropped; 30 of 30 stuttering taps made one click
+  each. Two thumbs down at the very same instant make no click at all: that is the browser's own rule.
+- `faults.mjs` at 360x780: every case passes (`music-under-settings` at 393x852 too).
+- `player.mjs`: 15 players of 200 steps at 360x780, then more at 393x852. No fault. What it flagged was its own mistake: it took a fight held by
+  a skill's sheet or by Settings for one left slowed; those checks now know the difference.
+- `twice.mjs`: the castle's Upgrade, the stall's Buy, the daily chest, a quest's Claim, the achievements' Claim and Claim all, talents, Auto
+  talents, Send again, a spell's Rank up, the Hall's Claim, a wave's card and March to battle. The Hall's Claim pressed twice moves on to the next
+  set, which is right.
+  The Boon pick's cards, Take and Skip, Auto merge with twin runes, a hero's Rank up and the Rookery's chest shop too (the list of heroes ready
+  to rank up is gone from the game). A tap as the pick closes still
+  falls on Hire under it (left as it is, the director's call): Skip's question now stands between the two.
+
+- The random player at 412x915: nine players of 200 steps, no fault.
+- `closed.mjs --rule 2`, the phone's Back from everything one and two buttons deep: the late-game save at 393x852 on all five tabs, the mid-game
+  save at 360x780. Its one FAIL is no fault: Back on a chest as it bursts hurries the show, so its loot is seen, and the next Back collects it.
+  (On the Heroes tab it presses the buttons, not the heroes on the painted plain.)

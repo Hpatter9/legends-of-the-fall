@@ -390,7 +390,7 @@ describe('FIRST-HOUR-3: the Sanctum first, the Decree alone, the card aside whil
     const home = readFileSync('src/home.ts', 'utf8');
     assert.match(home, /else if \(tab === 'battle' && !sanctumFirst\(this\.meta\) && !gateHeld\(this\.meta\)\) offerPageTutorials\('camp'\);/);
     assert.match(home, /battle\.classList\.toggle\('hmQuiet', sanctumFirst\(m\) \|\| gateHeld\(m\)\);/);
-    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,240}if \(newcomer\(this\.meta\)\) return;\s*const focus = nextFight\(this\.meta\)\?\.army\.id \?\? armiesFocusAfterClear/);
+    assert.match(readFileSync('src/main.ts', 'utf8'), /if \(sanctumFirst\(this\.meta, true\)\) return;[\s\S]{0,200}if \(holdForGate\(this\.meta\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,240}if \(newcomer\(this\.meta\)\) return;\s*[\s\S]{0,200}const focus = focusAfterClear\(this\.meta/);
     const s: CoachScreen = { where: 'home', clear: true, tab: 'battle', sanctumFirst: true };
     assert.equal(stepOf('campBattle')!.due(s), false);
     assert.equal(stepOf('campDaily')!.due(s), false);

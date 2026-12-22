@@ -551,7 +551,7 @@ The Grand Scenario prototype reuses the already credited camp gate and Knights w
 ## Ultimate showcases (`src/art/ult-show/`)
 
 - The showcases' painted poses and props (ULT-SHOW: the Samurai's iaido crouch and sheathe, the Barbarian in mid-air, the Beastmaster's horn, Ayame's kneeling finish, the Lancer's gallop, the Minotaur's charge, the Ninja Monk's flurry, the Arc Blade's six lightning frames; the Buccaneer's die (rolling and its six faces) and grappling hook, the Dread Pirate's ghost ship, the Gunslinger's noon clock, the Time Witch's ground clock, the Siege Bot's reticle, the Wizard's meteor, the Werewolf's moon, the Satyr's music notes, the Kitsune's little fox, the Demon Swordsman's hellfire chains and the Priestess's holy light): original artwork generated for this game with OpenAI image generation (branch `art/ult-showcase`, PR #332). The sources are in `art-source/ult-showcase/`; `tools/ult-show/cut_art.py` trims them and brings them down to the game's size as webp, bundled into game.js for offline play. See `docs/notes/ult-showcase-design.md`.
-- **Castle room buildings and room icons** (`src/art/castle/smithy.png`, `watchtower_grand.png`, `hall_of_legends.png`, and `src/art/rooms/*.webp`, from `art-source/castle/`, PR #330): original art made for this game with an image model: the Smithy, the grand Watchtower and the Hall of Legends, and the icons of the castle's rooms. Halved and cut by `tools/castle/import-room-art.py`. See `docs/notes/int-330.md`.
+- **Castle room buildings and room icons** (`src/art/castle/smithy.png`, `hall_of_legends.png`, and `src/art/rooms/*.webp`, from `art-source/castle/`, PR #330): original art made for this game with an image model: the Smithy and the Hall of Legends (the grand Watchtower went with its building), and the icons of the castle's rooms. Halved and cut by `tools/castle/import-room-art.py`. See `docs/notes/int-330.md`.
 - **Relic icons** (`src/art/relics/*.webp`, from the paintings in `art-source/relics/raw/`, PR #341): original art made for this game with an image model: one painting for each of the 48 relics. Trimmed and sized by `tools/relics/import-relic-icons.py`; loaded by URL and cached for offline play (`build.mjs`). See `docs/notes/int-341.md` and `docs/notes/relics-redesign.md`.
 
 ## Nemesis War and tactic art (`src/art/expansion/`, `src/art/ui/tactics/`, from `art-source/expansion/` and `art-source/ui/tactics/`, PRs #399 and #400)
@@ -942,19 +942,29 @@ them; no pack's or third party's art is in any of them (Blender's own licence do
   and at dusk, the wall's runs and spurs, the gate, the outskirts, the plots and the town): rendered from code by
   `tools/keep-map/blender/build.py` (`--dusk` for the dusk set), given its painterly finish by `post.py` and packed by `pack.py`. See
   `docs/notes/keep-map-2.md` and `docs/notes/keep-map-3.md`.
-- **The game's films** (EIDOLON-FILM, EIDOLON-FILM-WIRE and FILM-WIRE-2, `src/films/*.mp4` and `src/films/ending/*.mp4`): short films staged
-  and rendered in Blender by `tools/eidolon-film/` and the kits built on it (`tools/warlord-films-1/` to `3/`, `tools/army-broken-films/`,
-  `tools/keep-grows-films/`, `tools/ending-road-films/`; the intro is its own, below) round the game's own paintings (the Eidolons, the Sanctum, the
-  lands, the foes, the rulers, the war table and its pieces, the keep, the gear the pieces are drawn from), graded and captioned by their
-  `post.py`. Their sound is the game's own: its original music (EPIC-MUSIC), the music *Emotional Piano Loop* by Extenz, *Battle March*
-  (OpenGameArt.org) and *Soliloquy* by Matthew Pablo, as credited under the music above, and the CC0 sound effects of CC0-SOUNDS. See
-  `docs/notes/eidolon-film.md`, `docs/notes/eidolon-film-wire.md` and `docs/notes/film-wire-2.md`.
+- **The game's films** (EIDOLON-FILM and EIDOLON-FILM-WIRE, the Eidolon chains' films in `src/films/*.mp4`): short films staged
+  and rendered in Blender by `tools/eidolon-film/` round the game's own paintings (the Eidolons, the Sanctum, the lands, the rulers), graded and
+  captioned by their `post.py`; the story films and the intro are their own, below. Their sound is the game's own: its original music
+  (EPIC-MUSIC), the music *Emotional Piano Loop* by Extenz, *Battle March* (OpenGameArt.org) and *Soliloquy* by Matthew Pablo, as credited
+  under the music above, and the CC0 sound effects of CC0-SOUNDS. See `docs/notes/eidolon-film.md` and `docs/notes/eidolon-film-wire.md`.
 - **The intro, a shadow play** (INTRO-SHADOW, `src/films/intro.mp4`): not Blender's but drawn and lit by the game's own code
   (`tools/intro-shadow/`): black paper cut from the outlines of the game's own paintings and sheets (the cutscene paintings, the hero
   portraits, the war table's keep, the foe sheets painted again, the Dread Pirate's ship) before a wall of stained glass whose colours are taken from the cutscene
   lands. Its music is the game's own `camp` and `victory` (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz and *Battle March*
   (OpenGameArt.org), as credited under the music above; its effects are CC0-SOUNDS' recordings; its words are set in IM Fell English and
   Cinzel Decorative. See `docs/notes/intro-shadow.md`.
+- **The story films, shadow plays** (SHADOW-PLAY, `src/films/<army>-warlord.mp4` and `army-broken-<army>.mp4` for the nine armies,
+  `keep-grows-1.mp4` to `5.mp4`, `the-long-road.mp4`, `the-ending.mp4` and its cuts in `src/films/ending/`, `king-<ruler>.mp4` for the kings' quests): made as the intro is, by the
+  game's own code (`tools/shadow-play/`): black paper cut from the outlines of the game's own paintings (the cutscene paintings of the foes
+  and the rulers, the rulers' field sheets, the war table's keeps, whose lit windows are the painting's own), its foe sheets painted again and its hero sheets, before
+  stained glass whose colours are taken from the cutscene lands. Their music is the game's own (EPIC-MUSIC); their effects are CC0-SOUNDS'
+  recordings; their words are set in IM Fell English and Cinzel Decorative. See `docs/notes/shadow-play.md`.
+- **The Eidolons' films, shadow plays** (EIDOLON-SHADOW, `src/films/askel-*.mp4`, `src/films/nivra-*.mp4`): in place of the Blender films of the same names. Drawn and lit by
+  the game's own code (`tools/eidolon-shadow/`): black paper cut from the game's own paintings and sheets (the Eidolon's own paintings and
+  motion strips, the Summoner, the Alpha Werewolf, the werewolves) before a wall of stained glass, its colours taken from the cutscene lands; what burns
+  in a painting shines through the paper in its own colours. Their music is the game's own (EPIC-MUSIC) with *Emotional Piano Loop* by Extenz,
+  *Battle March* (OpenGameArt.org) and, in Nivra's, *Soliloquy* by Matthew Pablo, as credited under the music above; their effects are CC0-SOUNDS' recordings; their words are set in IM
+  Fell English and Cinzel Decorative. See `docs/notes/eidolon-shadow.md`.
 - **The runes** (RUNE-FLOAT, `src/art/fx/rune/`): the glowing stones, their hover and each kind's ghost flame,
   `tools/blender-fx/runes/` (`docs/notes/rune-float.md`).
 - **The merge's flair** (`src/art/fx/merge/atlas.png`): the sparks and glints of a hero's merge, `tools/blender-fx/merge/`

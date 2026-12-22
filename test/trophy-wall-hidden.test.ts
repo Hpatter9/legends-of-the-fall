@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// FIGHT-FIXES: "Trophy wall comes up and locks castle screen." The overlay is laid out with `display: flex`, which wins over the `hidden`
-// attribute unless the sheet says otherwise; so it must have its own `[hidden]` rule, or it stands over the castle and the tavern for good.
-test('the trophy wall overlay is really hidden while closed', () => {
-  const css = readFileSync('src/trophyWall.css', 'utf8');
-  assert.match(css, /\.twOverlay\[hidden\]\s*\{\s*display:\s*none;?\s*\}/);
-  // (it starts closed, and only its own open shows it)
+// FIGHT-FIXES: "Trophy wall comes up and locks castle screen." The wall had an overlay of its own that stood over the castle and the tavern
+// while closed. FIX-UI: that overlay is gone; the wall is a standard menu, on the page only while it is open, so nothing is left to stand.
+test('the trophy wall leaves nothing on the page while closed', () => {
+  assert.doesNotMatch(readFileSync('src/trophyWall.css', 'utf8'), /twOverlay|twDetailOverlay|position:\s*fixed/);
   const ts = readFileSync('src/trophyWall.ts', 'utf8');
-  assert.match(ts, /constructor\(\)\s*\{\s*this\.root\.hidden = true;/);
+  assert.doesNotMatch(ts, /readonly root|\.append\(this\.root/);
+  assert.match(ts, /ornateMenu\(\{\s*id: 'trophyWall'/);
+  assert.match(ts, /ornateMenu\(\{ id: 'trophyDetail'/);
+  for (const host of ['src/castle.ts', 'src/tavern.ts']) assert.doesNotMatch(readFileSync(host, 'utf8'), /trophyModal\.root/);
 });
