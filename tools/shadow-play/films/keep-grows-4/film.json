@@ -1,0 +1,130 @@
+{
+  "title": "The keep grows, 4",
+  "length": 9,
+  "kbps": 1300,
+  "figures": {
+    "keep3": [
+      "src/art/war-table/keep-3.webp",
+      2,
+      2.0
+    ],
+    "keep4": [
+      "src/art/war-table/keep-4.webp",
+      2,
+      2.0
+    ]
+  },
+  "lights": {
+    "win3": [
+      "src/art/war-table/keep-3.webp",
+      2
+    ],
+    "win4": [
+      "src/art/war-table/keep-4.webp",
+      2
+    ]
+  },
+  "strips": {
+    "man": [
+      "src/art/units/hero_res_peasant.png",
+      160,
+      120,
+      1,
+      4,
+      2.4,
+      1.8
+    ],
+    "knight": [
+      "src/art/units/cls_paladin_1.png",
+      76,
+      69,
+      0,
+      8,
+      4,
+      2.6
+    ]
+  },
+  "lands": [
+    "snow",
+    "crystal"
+  ],
+  "music": [
+    [
+      "triumph",
+      0,
+      0,
+      9,
+      0.6,
+      0.5,
+      0.8
+    ]
+  ],
+  "cues": [
+    [
+      0.3,
+      "windGust-2",
+      0.5
+    ],
+    [
+      1.9,
+      "ledger-1",
+      0.8,
+      0.8
+    ],
+    [
+      2.4,
+      "slam-1",
+      0.6
+    ],
+    [
+      2.9,
+      "swingHeavy-1",
+      0.5
+    ],
+    [
+      3.3,
+      "hitSpear-1",
+      0.7
+    ],
+    [
+      3.7,
+      "swingHeavy-2",
+      0.5
+    ],
+    [
+      4.05,
+      "hitSpear-2",
+      0.7
+    ],
+    [
+      4.4,
+      "swingHeavy-3",
+      0.5
+    ],
+    [
+      4.8,
+      "hitSpear-3",
+      0.7
+    ],
+    [
+      5.1,
+      "swingHeavy-1",
+      0.5
+    ],
+    [
+      5.5,
+      "slam-2",
+      0.8
+    ],
+    [
+      5.7,
+      "rustle-2",
+      0.7
+    ],
+    [
+      6.0,
+      "holyChime-1",
+      0.4
+    ]
+  ]
+}

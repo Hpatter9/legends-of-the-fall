@@ -1,0 +1,14 @@
+{
+  "title": "The Golem Forge: the Forge Titan",
+  "length": 14,
+  "kbps": 1250,
+  "figures": { "titan": ["src/art/cine/foe-forgeTitan.webp", 1, 2.6], "stone": ["src/art/cine/foe-stoneGolem.webp", 0.5, 1.6] },
+  "strips": {},
+  "lands": ["forge", "volcano"],
+  "music": [["battle", 72, 0, 7.6, 0.45, 1.2, 0.4], ["boss", 0, 7.5, 6.5, 0.75, 0.3, 1]],
+  "cues": [
+    [0.55, "slam-1", 0.7, 1.5], [0.55, "hitSword-1", 1.0, 0.6], [1.25, "slam-2", 0.7, 1.5], [1.25, "hitSword-2", 1.0, 0.6], [1.95, "slam-1", 0.7, 1.5], [1.95, "hitSword-3", 1.0, 0.6], [2.65, "slam-2", 0.7, 1.5], [2.65, "hitSword-1", 1.0, 0.6], [2.7, "fireWhoosh-1", 0.6], [3.1, "earthRumble-1", 0.6],
+    [3.6, "fireWhoosh-2", 0.6], [4.2, "slam-1", 0.8, 0.8], [5.0, "slam-2", 1.0, 0.9], [5.5, "fireWhoosh-1", 0.7], [6.05, "slam-1", 0.9, 1.1], [6.5, "slam-2", 0.9, 1.1], [7.25, "slam-1", 1.0, 1.4], [7.6, "bossSkill-1", 0.6, 0.6], [7.65, "shadowHum-1", 0.6],
+    [8.6, "gateBreak-1", 0.8], [8.95, "gateBreak-2", 0.8], [9.5, "slam-1", 0.9, 0.7], [10.1, "slam-2", 0.9, 0.7], [10.95, "bossImpact-1", 1.0], [10.96, "wallBreak-1", 0.9], [10.98, "earthRumble-2", 0.9], [12.2, "slam-1", 0.35, 1.6], [12.9, "slam-2", 0.35, 1.6], [13.6, "slam-1", 0.3, 1.6]
+  ]
+}
