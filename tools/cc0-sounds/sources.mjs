@@ -111,10 +111,10 @@ export const TAKES = {
     t('combat150', `${MELEE}impact_punch_heavy_001_48kHz_16bit_0.54s_fb104b0a_s02.wav`, { dur: 0.45 }),
     t('combat150', `${MELEE}impact_punch_heavy_004_48kHz_16bit_0.54s_b437d453_s02.wav`, { dur: 0.45 }),
   ],
-  hitBone: [t('bones', '0.ogg'), t('bones', '3.ogg'), t('bones', '6.ogg')],
+  hitBone: [t('bones', '0.ogg', { drive: 5, lift: 1.5 }), t('bones', '3.ogg'), t('bones', '6.ogg')],
   hitFist: [t('punch', 'qubodupPunch/qubodupPunch01.flac', { dur: 0.3 }), t('punch', 'qubodupPunch/qubodupPunch03.flac', { dur: 0.3 }), t('punch', 'qubodupPunch/qubodupPunch05.flac', { dur: 0.3 })],
   hitSpear: [t('rpg80', 'blade_01.ogg', { dur: 0.25 }), t('rpg80', 'blade_02.ogg', { dur: 0.25 }), t('rpg80', 'blade_03.ogg', { dur: 0.25 })],
-  crit: [t('impacts', 'impact.2.ogg', { dur: 0.5 }), t('impacts', 'impact.7.ogg', { dur: 0.5 })],
+  crit: [t('impacts', 'impact.2.ogg', { dur: 0.5, drive: 9, lift: 1.35 }), t('impacts', 'impact.7.ogg', { dur: 0.5, drive: 8 })],
   block: [t('clashes', 'sword_clash.5.ogg', { dur: 0.45 }), t('clashes', 'sword_clash.2.ogg', { dur: 0.45 }), t('clashes', 'sword_clash.10.ogg', { dur: 0.45 })],
 
   // shots
@@ -167,7 +167,7 @@ export const TAKES = {
     ['bones', '0.ogg', {}, 0.15], ['bones', '6.ogg', {}, 0.22], ['bones', '3.ogg', {}, 0.3])],
   deathBurn: [t('flame', '', { dur: 0.5 }), t('combat150', `${MAGIC}Fire Spell Impact 2_s06.wav`, { dur: 0.9 })],
   deathThud: [t('breaking', 'bfh1_falling_02.ogg', { dur: 0.6 }), t('breaking', 'bfh1_falling_05.ogg', { dur: 0.6 })],
-  deathStone: [t('breaking', 'bfh1_rock_breaking_01.ogg', { dur: 0.6 }), t('rock', '', { dur: 0.45 })],
+  deathStone: [t('breaking', 'bfh1_rock_breaking_01.ogg', { dur: 0.6, drive: 5 }), t('rock', '', { dur: 0.45 })],
   deathBlood: [t('splat', 'impsplat/impactsplat01.mp3.flac', { dur: 0.5 }), t('splat', 'impsplat/impactsplat03.mp3.flac', { dur: 0.5 })],
 
   // the Assault's holds

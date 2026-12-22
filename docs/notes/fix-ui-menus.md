@@ -1,0 +1,38 @@
+# FIX-UI: five hand-drawn cards moved onto the standard ornate menu
+
+The owner's standing rule is that every menu is built with `src/ornateMenu.ts` (`docs/notes/ui-standard.md`). Five cards were still
+drawn by hand, and `test/ui-standard.test.ts` did not see them because they set no `role="dialog"`. Each was moved in a commit of its
+own, keeping its words, what its buttons do and the hooks other code reads.
+
+| Card | Where | What it is now | What it kept |
+| --- | --- | --- | --- |
+| The codex's entry sheet | `sheet` in `src/codexView.ts` | `#cxSheet`, a card: the name is the title, the picture beside it in the header, Close in the foot | a tap on the veil closes it; the page left or drawn again takes it away (`stopCodex`); a hero's card still fits 360x780 |
+| The Formation card | `openForms` in `src/tacticsView.ts` | `#tacticSheet`, a sheet: advice as notes, the shapes as choice rows with their painted medallions | its place among the open screens (`openScreen('tactic')`), the battle cards' material, no scroll at 360x780 |
+| The Satchel | `openPack` in `src/events.ts` | `#satchel`, a card: "Satchel", "Boons, runes and remedies" under it | the Boons, rune tray and remedies as drawn; the sound quietens under it (`onShow`); no scroll at 393x852 |
+| The fight's skill and ultimate sheet | `openInfo`, `buildInfo` in `src/fightHud.ts` | `#skillSheet`, a card set just above the hero rows | the fight held while it is open (`holding`), resumed by Close, a tap outside, Escape or Back; the tabs change the move in place |
+| The road's event cards | `raise`, `drawEvent` in `src/events.ts` | `#events`, a card: the painting, words, purse and options in the body | the page id `events` (the fight and the notices wait on it); drawn in place after a choice; no way out but its own choices |
+
+Things worth knowing:
+
+- **The header gives room where the old card had none to spare.** The codex's sheet, the Satchel and the skill sheet hide the crest; the
+  Formation card hides it only on a short screen (`max-height: 800px`). That is what keeps a card that fitted from starting to scroll.
+- **The battle cards keep their material.** `paintedBattlePopups.css` already dressed two standard menus (the March orders, a Boon's
+  card) in the combat panel and plates; the four battle cards joined that list, so they look as they did.
+- **The road's card cannot be sent away unanswered.** A standard menu closes on Escape and the phone's Back. The old card did not, so
+  `events.ts` brings a card with its event still pending straight back. Hiding `#events` from outside (the tools do, to skip a card)
+  still shuts it without an answer.
+- **The unit's info card** (`unitInfo.ts`, a press-and-hold between waves) still draws its own `.fhSheet` and `.fsCard`. It is on the
+  test's list of cards from before the standard, and was not part of this job.
+
+## The test
+
+`test/ui-standard.test.ts` now also reads every stylesheet for layers over the page: a rule with `position: fixed` and `inset: 0`, or a
+class or id ending in Overlay, Veil, Scrim, Modal, Popup, Dialog or Sheet. Each must be the standard menu's (`STANDARD_LAYERS`), a
+hand-drawn card from before it (`HAND_DRAWN_LAYERS`, which may only shrink) or not a menu, with a word of what it is (`NOT_A_MENU`).
+It cannot see a card with no layer of its own, or a name put on the wrong list.
+
+## Pictures
+
+`docs/samples/fix-ui/menus/<card>-before-<w>.png` and `<card>-after-<w>.png` at 393 and 360: `codex`, `codex-foe`, `codex-foe-foot`,
+`formation`, `satchel`, `satchel-boons` (393), `skill-sheet`, `ult-sheet`, `events-healer`, `events-healer-b` (after the choice),
+`events-market` (the passing cart, the one card that scrolls, as it did).

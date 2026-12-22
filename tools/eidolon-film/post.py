@@ -4,7 +4,7 @@ game's music with fire, wind and bell cues under it) and the two encodings: VP9 
 
 Run: python3 tools/eidolon-film/post.py <film> <frames dir> <out dir> [<name>]   (pip install numpy pillow fonttools brotli; ffmpeg)
   <name>          the files' name (<name>.mp4, <name>-graded/), the film's by default
-  FILM_SCRIPT=    another film's script.py (its FILMS) in place of this folder's, as tools/intro-film/ does
+  FILM_SCRIPT=    another film's script.py (its FILMS) in place of this folder's, as the first intro's kit did
   ENCODINGS=mp4   only the MP4 (the one encoding the game ships); both by default
 From INTRO-FILM (docs/notes/intro-film.md): the 'logo' caption (the game's name), music in several crossfaded pieces, and the MP4's rate
 ceiling following the frame's size (unchanged at 720 x 1280). From its second cut (intro-film-v2.md), three things a film's script may

@@ -26,11 +26,11 @@ export async function checkPaintedCombat(page, { prefix, w }) {
   check('mana, orbs and Auto do not overlap', !geometry.overlap);
 
   await click('#fightHud .fhChip');
-  check('skill sheet holds combat', await page.evaluate(() => window.__game.hud.holding && !!document.querySelector('.fhSheet:not([hidden])')));
+  check('skill sheet holds combat', await page.evaluate(() => window.__game.hud.holding && !!document.querySelector('#skillSheet')));
   await shot('skill');
-  await click('.fhSheet:not([hidden]) [data-tab="ult"]');
-  check('ultimate tab opens', await page.locator('.fhSheet:not([hidden]) [data-tab="ult"]').getAttribute('aria-current') === 'true');
-  await click('.fhSheet:not([hidden]) .fsClose');
+  await click('#skillSheet [data-tab="ult"]');
+  check('ultimate tab opens', await page.locator('#skillSheet [data-tab="ult"]').getAttribute('aria-current') === 'true');
+  await click('#skillSheet .omBack');
   check('closing sheet releases combat', await page.evaluate(() => !window.__game.hud.holding));
 
   const auto = await page.locator('#hudSpells .fhAuto').getAttribute('aria-pressed');

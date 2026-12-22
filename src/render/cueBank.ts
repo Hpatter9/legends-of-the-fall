@@ -5,7 +5,7 @@
 // Safari has no Opus) is simply missing; a cue with none of its files decoded is not played here, and `sound.ts` makes its synth instead.
 
 import type { BusName } from './audioProcessors';
-import { CUE_SAMPLES, SAMPLE_DIR, SAMPLE_FILES, TakePicker, sampleRate } from './cueSamples';
+import { CUE_SAMPLES, LOADED_FILES, SAMPLE_DIR, TakePicker, sampleRate } from './cueSamples';
 import type { Cue } from './soundRules';
 
 export class CueBank {
@@ -19,10 +19,10 @@ export class CueBank {
     private readonly base = SAMPLE_DIR,
   ) {}
 
-  /** Fetches and decodes every file (once; later calls return the same promise). Never rejects. */
+  /** Fetches and decodes every file a cue in use can play (once; later calls return the same promise). Never rejects. */
   load(): Promise<void> {
     this.loading ??= Promise.all(
-      SAMPLE_FILES.map(async (file) => {
+      LOADED_FILES.map(async (file) => {
         try {
           const res = await fetch(`${this.base}${file}.opus`);
           if (!res.ok) return;

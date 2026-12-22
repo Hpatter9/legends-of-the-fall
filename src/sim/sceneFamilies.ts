@@ -248,7 +248,7 @@ const AWAKE_LINES: Readonly<Record<string, readonly [string, string]>> = {
   ilyra: ['The pieces of Ilyra’s halo turn as one. The old wounds close.', 'Death may lodge a complaint. I shall be busy.'],
   orrun: ['A forest stirs in Orrun’s antlers. Roots clasp the oldest stones.', 'Stand beside me.'],
   nyxara: ['Six futures shatter in Nyxara’s hands. She chooses a seventh.', 'This ending will do. For now.'],
-  knight: ['Sir Aldric held the outer gate for forty winters without questioning the king.', 'I feel three inches taller, and my pauldron seems to have doubled in acreage.'],
+  knight: ['Kwame held the outer gate for forty winters without questioning the king.', 'I feel three inches taller, and my pauldron seems to have doubled in acreage.'],
   samurai: ['He crossed the eastern strait bearing a single cold katana and a sacred vow.', 'The blade hums with cold fire. I shall attempt not to smile; it ruins my mystique.'],
   kunoichi: ['Moonlit slates and a whisper of wind are all she requires to work.', 'Now with forty percent more theatrical smoke and thirty percent less visibility.'],
   archer: ['She tracked quarry through the frozen passes where one high arrow outmatches three.', 'I believe I can now strike a copper farthing balanced on a badger\'s ear.'],

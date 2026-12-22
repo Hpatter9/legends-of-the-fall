@@ -4,6 +4,7 @@
 // sheet says may point at something gone. When a balance pass moves a knob these tests fail until the words are moved with it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readyBattle } from './helpers';
 import { CHARGE_MAX, KITS, ULT_LEVEL, keyOf, type Passive } from '../src/sim/abilities';
 import { CHARGE_TO_POOL, HERO_KITS, RES, SKILL2_LEVEL, SKILL3_LEVEL, SLOT_LEVELS } from '../src/sim/heroKits';
@@ -380,4 +381,8 @@ test('the ultimate\'s sheet says how it is fired: the row shows ULT', () => {
   const s = sheetOf(b, h, 'ult', false)!;
   assert.equal(s.rows.find(([k]) => k === 'To fire')![1], 'Tap the hero’s row when it shows ULT');
   assert.ok(keyOf(s.skill).length > 0);
+});
+
+test('a knight of an old name is not in Kwame’s stories (his codex page told of a "Sir Aldric")', () => {
+  for (const f of ['quipData', 'sim/codexLore', 'sim/sceneFamilies']) assert.doesNotMatch(readFileSync(`src/${f}.ts`, 'utf8'), /Aldric/, f);
 });

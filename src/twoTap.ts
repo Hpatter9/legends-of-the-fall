@@ -1,6 +1,6 @@
 // A button that asks first (the army page's "Leave ...?", and the Daily's since FIX-RUNS): plain DOM, no game rules.
 
-import { answersSure } from './sureRules';
+import { answersSure, tapAt } from './sureRules';
 
 /** A button that asks first: the first tap changes its words, the second does it (and a pause puts it back). */
 export function twoTap(btn: HTMLButtonElement, ask: string, then: () => void): void {
@@ -19,7 +19,7 @@ export function twoTap(btn: HTMLButtonElement, ask: string, then: () => void): v
       return;
     }
     // (FIX-FINGERS: a finger's bounce is no answer)
-    if (!answersSure(askedAt, performance.now())) return;
+    if (!answersSure(askedAt, tapAt())) return;
     clearTimeout(armed);
     then();
   });

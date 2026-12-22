@@ -248,7 +248,7 @@ scene('codex', 'late', () => ({ extra: { ...RICH.collector(), longRoad: { best: 
       await wait(page, 700);
       if (!(await page.locator('.cxOverlay, .omVeil').count())) break;
       await s(`codex-${name}-entry${k}`);
-      const long = await page.evaluate(() => { const b = document.querySelector('.cxSheet'); if (b && b.scrollHeight > b.clientHeight + 6) { b.scrollTop = b.scrollHeight; return true; } return false; });
+      const long = await page.evaluate(() => { const b = document.querySelector('.cxSheet .omBody'); if (b && b.scrollHeight > b.clientHeight + 6) { b.scrollTop = b.scrollHeight; return true; } return false; });
       if (long) await s(`codex-${name}-entry${k}-foot`);
       await page.evaluate(() => { const o = document.querySelector('.cxOverlay'); if (o) [...o.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Close')?.click(); else { const v = [...document.querySelectorAll('.omVeil')].pop(); v?.querySelector('.omBack')?.click(); } });
       await wait(page, 300);

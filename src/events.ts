@@ -1,5 +1,7 @@
 // The run's layer between fights: the event card (a choice among two or three options), the relics strip under the
 // traits, and the pack (relic list, a hero's three gear slots and the gear not worn; tap a hero, then an item).
+// The event card and the pack, the Satchel, are standard ornate menus (`ornateMenu.ts`, FIX-UI): the card keeps the page id `events`,
+// which the page reads to hold the fight and the notices while it is up.
 // Like gacha.ts it only reads and changes the Run through the sim's own functions (`chooseOption`, `equip`, ...).
 
 import { chooseOption, leaveEvent, type EventOption } from './sim/events';
@@ -7,6 +9,7 @@ import { gearText, SLOTS, type Gear } from './sim/gear';
 import { relicName, RELICS } from './sim/relics';
 import { setOf } from './sim/relicSets';
 import { openRelicCard } from './relicCard';
+import { menuFoot, menuTitle, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { equip, unequip, type Run } from './sim/run';
 import { saveMeta, type Meta } from './sim/meta';
 import { UNITS } from './sim/units';
@@ -47,7 +50,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
 };
 
 export class Events {
-  private root = el('div');
+  /** The event card while it is up: a standard ornate menu (its veil has the page id `events`). */
+  private card?: OrnateMenu;
+  /** Set while the card is taken away without an answer (a new one is on its way, or it was shut from outside): its end does nothing. */
+  private quiet = false;
   private run!: Run;
   private after: () => void = () => {};
   /** The note after a choice (what it gave). */
@@ -61,15 +67,15 @@ export class Events {
 
   /** The save, for the satchel's remedies (the page sets it). */
   metaOf: () => Meta | undefined = () => undefined;
+  /** The Satchel's card while it is open (a standard ornate menu), and the column its contents are drawn in. */
+  private pack?: { menu: OrnateMenu; box: HTMLElement };
+  /** Told as the event card or the Satchel opens and closes (the page quietens the sound under them). */
+  onShow: (open: boolean) => void = () => {};
 
-  constructor(private equipmentStep: (kind: string) => number = () => 0) {
-    this.root.id = 'events';
-    this.root.hidden = true;
-    document.body.append(this.root);
-  }
+  constructor(private equipmentStep: (kind: string) => number = () => 0) {}
 
   get isOpen(): boolean {
-    return !this.root.hidden;
+    return !!this.card || !!this.pack;
   }
 
   /* ------------------------------------------------------------ the event card */
@@ -77,29 +83,68 @@ export class Events {
   /** Show the run's pending event; `done` runs when it is closed. */
   openEvent(run: Run, done: () => void): void {
     this.run = run;
+    this.drop();
     this.after = done;
     this.note = '';
-    this.root.hidden = false;
     this.drawEvent();
   }
 
+  /** Take the card off the page without an answer: nothing runs after it. */
+  private drop(): void {
+    const was = this.card;
+    if (!was) return;
+    this.quiet = true;
+    was.close();
+    this.quiet = false;
+  }
+
+  /** The card on the page: built once as it opens, then drawn again in place after each choice. */
+  private raise(): OrnateMenu {
+    if (this.card) return this.card;
+    const menu = ornateMenu({
+      id: 'events', title: '',
+      onClose: () => {
+        if (this.card === menu) this.card = undefined;
+        if (this.quiet) return;
+        // (a card still waiting for its answer cannot be sent away by Escape or the phone's Back: it comes straight back)
+        if (this.run.event) return this.drawEvent();
+        this.onShow(false);
+        this.after();
+      },
+    });
+    this.card = menu;
+    // (the old card's class stays on the new one: the guest's badge is styled by it, and the tools find the card by it)
+    menu.card.classList.add('evcard');
+    // (shut from outside, by hiding it, as the tools do: it goes without an answer)
+    new MutationObserver(() => {
+      if (!menu.root.hidden || this.card !== menu) return;
+      this.drop();
+      this.onShow(false);
+    }).observe(menu.root, { attributes: true, attributeFilter: ['hidden'] });
+    this.onShow(true);
+    return menu;
+  }
+
+  /** The card: the event's title, its painting if it has one, its words, the gold, the note of the last choice and the options. With
+   *  the event answered it is "On you go" and Continue. */
   private drawEvent(): void {
     const run = this.run;
     const ev = run.event;
-    this.root.replaceChildren();
-    const card = el('div', 'evcard');
-    this.root.append(card);
+    const menu = this.raise();
+    menuTitle(menu, ev ? ev.title : 'On you go');
+    menu.card.setAttribute('aria-label', ev ? ev.title : 'On you go');
+    menu.card.classList.remove('evIllustrated');
+    menu.body.replaceChildren();
+    menu.foot.replaceChildren();
+    const card = menu.body;
     if (!ev) {
-      card.append(el('h2', '', 'On you go'), el('p', 'note', this.note || 'You move on.'));
-      const go = el('button', 'primary', 'Continue');
-      go.addEventListener('click', () => this.close());
-      card.append(go);
+      card.append(el('p', 'note', this.note || 'You move on.'));
+      menuFoot(menu, { primary: { label: 'Continue', onClick: () => menu.close() } });
       return;
     }
-    card.append(el('h2', '', ev.title));
     const painting = ROAD_ART[ev.kind];
     if (painting) {
-      card.classList.add('evIllustrated');
+      menu.card.classList.add('evIllustrated');
       const img = el('img', 'evRoadArt');
       img.src = painting;
       img.alt = '';
@@ -134,12 +179,6 @@ export class Events {
       this.drawEvent();
     });
     return b;
-  }
-
-  private close(): void {
-    this.root.hidden = true;
-    this.root.replaceChildren();
-    this.after();
   }
 
   /* ------------------------------------------------------------ the relics strip */
@@ -177,8 +216,19 @@ export class Events {
     this.onChange = change;
     this.only = only;
     if (!this.listed().some((h) => h.id === this.hero)) this.hero = this.listed()[0]?.id ?? 0;
-    this.root.hidden = false;
     this.after = () => {};
+    const menu = ornateMenu({
+      id: 'satchel', title: 'Satchel', sub: run.runes ? 'Boons, runes and remedies' : 'Boons and gear', label: run.runes ? 'Satchel · Boons, runes and remedies' : 'Satchel · Boons and gear', asked: true,
+      onClose: () => {
+        this.pack = undefined;
+        this.onShow(false);
+      },
+    });
+    const box = el('div', 'satchelBody');
+    menu.body.append(box);
+    menuFoot(menu, { back: { word: 'close' } });
+    this.pack = { menu, box };
+    this.onShow(true);
     this.drawPack();
   }
 
@@ -189,17 +239,9 @@ export class Events {
 
   private drawPack(): void {
     const run = this.run;
-    this.root.replaceChildren();
-    const card = el('div', 'evcard pack');
-    this.root.append(card);
-    const head = el('header');
-    const close = el('button', '', 'Close');
-    close.addEventListener('click', () => {
-      this.root.hidden = true;
-      this.root.replaceChildren();
-    });
-    head.append(el('h2', '', run.runes ? 'Satchel · Boons, runes and remedies' : 'Satchel · Boons and gear'), close);
-    card.append(head);
+    const card = this.pack?.box;
+    if (!card) return;
+    card.replaceChildren();
     // relics
     const relics = el('div', 'list');
     // (by chapter, in the keep's order; tap a row for the relic's card)
