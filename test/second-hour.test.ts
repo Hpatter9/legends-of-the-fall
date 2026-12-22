@@ -30,7 +30,7 @@ describe('SECOND-HOUR: news while it is news', () => {
     assert.equal(builtLine('Barracks', 'barracks', 1, 0), 'The Barracks stands.');
     const main = readFileSync('src/main.ts', 'utf8');
     assert.match(main, /if \(!this\.homeUp\) \{[\s\S]{0,200}toastLines\(\[builtLine\(/);
-    assert.match(main, /if \(this\.notices\.due\) return;\n[\s\S]{0,200}const focus = focusAfterClear/);
+    assert.match(main, /if \(this\.notices\.waiting\) return;\n[\s\S]{0,200}const focus = focusAfterClear/);
   });
 });
 
