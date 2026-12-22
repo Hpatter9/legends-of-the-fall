@@ -34,6 +34,8 @@
 // No other scenario moved.)
 // (FIX-LATE-GAME, the owner's yes, docs/notes/fix-late-game.md, re-recorded from the tests' own output the three scenarios with a demon in them left out over
 // ground nobody stands on: it flies back in (`walksOf`), where it stood still to the end of the fight. Every other scenario keeps its hash.)
+// (VOICE, the owner's ask for graver words, docs/design/voice.md, re-recorded `army` and `daily`: the bosses' cries at their second forms are in
+// the fight's log, and their words changed (`bossPhases.ts`); with the old words put back, both keep their old hashes, so no fight moved)
 import { ARCANA_SHARE } from '../src/sim/abilities';
 import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';
@@ -54,6 +56,7 @@ import { FIELD_HAZARDS } from '../src/sim/fieldTraps';
 import { LAND_TERRAIN } from '../src/sim/landTerrain';
 import { TRAIT_PERKS } from '../src/sim/traits';
 import { ARMY_WEAKNESS } from '../src/sim/armyWeakness';
+import { FOES_TIRE } from '../src/sim/foesTire';
 import { RUNE_FLOOR } from '../src/sim/runGear';
 import { RUN_EVENTS } from '../src/sim/events';
 
@@ -83,6 +86,9 @@ MOVE_EVEN.on = false;
 //  the skill (`ARCANA_SHARE`; the greedy player of `daily` wears one): off here. Both are held by their own test, `fix-paid-relics-2`.)
 BLOW_EVEN.on = false;
 ARCANA_SHARE.on = false;
+// (FOES-TIRE: nor did the foes' healing fade as a fight went on, `foesTire.ts`: off here, so a long fight against a foe that heals plays as
+// recorded; the rule has its own tests in `foes-tire.test.ts`.)
+FOES_TIRE.on = false;
 
 // (MERGE-TWO, the owner's change to merging, re-recorded the three scenarios that hire and merge: `army`, `daily` and `tower` (two of a kind merge,
 // by the greedy player's Auto merge, and the spire's foes grow faster); every other scenario's hash is the one recorded on main)
@@ -164,6 +170,9 @@ ARCANA_SHARE.on = false;
 // (CALAMITY-GONE, the Calamity removed from the game: its scenario, `calamity`, and the old spire's, `tower`, which ran on the Calamity's
 // map engine, went with it; every other scenario keeps its hash. The `armyFoes` band still meets the Calamity's fifth boss, laid back for that
 // scenario alone, `tools/status-fx/recordedFoes.ts`. The notes above name the two scenarios as they were.)
+// (TRUE-SPEED, the owner's yes, docs/notes/fix-paid-moves.md, re-recorded field1, field30, armyFoes, spells, lands, daily:
+// speed bonuses give their full amount now, which moved none of these, but with it the Fire Wizard's base attack went from 33 to 35 and the
+// Tyrant's base health from 262 to 248, and these are the scenarios that field one or the other; bosses and army kept their hashes)
 test('with the new ailments off, every mode plays as it did before the ailment model', () => {
   const was = AILMENT_SWITCH.on;
   const infernal = ARMIES.find((a) => a.id === 'infernal') as unknown as { start: number };

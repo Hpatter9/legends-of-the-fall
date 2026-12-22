@@ -73,12 +73,12 @@ export function overmatchAdvice(m: Meta, a: Army, tier: number, date?: number): 
 }
 
 /** The camp's short line for the army ahead, when it is Overmatched: what to do first. */
-export function campWarning(m: Meta, a: Army): string | null {
-  const adv = overmatchAdvice(m, a, 0);
+export function campWarning(m: Meta, a: Army, tier = 0): string | null {
+  const adv = overmatchAdvice(m, a, tier);
   if (!adv) return null;
   const first = adv.tips[0];
   const instead = first.kind === 'tier' ? `play ${midArmy(ARMIES.find((x) => x.id === first.army)!.name)} on ${TIERS[first.tier!].name}` : first.kind === 'daily' ? 'try the Daily' : 'level your heroes';
-  return `${a.name}: Overmatched, you are likely to lose. First ${instead}.`;
+  return `${a.name}${tier ? ` on ${TIERS[tier].name}` : ''}: Overmatched, you are likely to lose. First ${instead}.`;
 }
 
 /** FIRST-WIN: a newcomer's line on the camp, in place of the next army's banner: the fight they can win, and one way to grow first. Null

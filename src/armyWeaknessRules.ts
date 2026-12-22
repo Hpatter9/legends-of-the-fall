@@ -33,7 +33,7 @@ export const arrowOf = (army: string | undefined, kind: string): '▲' | '▼' |
 
 /** The deploy chip for the army faced: its head ("vs Golem Forge ▲2 ▼1": the placed heroes on its weaknesses and on its resistances) and its
  *  line (each placed hero that counts, marked). */
-export function deployChip(army: string | undefined, placed: readonly string[], name: (k: string) => string): { head: string; line: string; up: number; down: number } | undefined {
+export function deployChip(army: string | undefined, placed: readonly string[], name: (k: string) => string): { head: string; line: string; up: number; down: number; said: string } | undefined {
   const t = armyTags(army);
   if (!t || !army) return undefined;
   const up = placed.filter((k) => matchOf(army, k) === 'weak');
@@ -41,7 +41,10 @@ export function deployChip(army: string | undefined, placed: readonly string[], 
   const head = `vs ${armyById(army)?.name ?? army}${up.length ? ` ▲${up.length}` : ''}${down.length ? ` ▼${down.length}` : ''}`;
   const marked = [...up.map((k) => `${name(k)} ▲`), ...down.map((k) => `${name(k)} ▼`)];
   const line = marked.length ? marked.join(' · ') : `Weak to ${t.weak.map((c) => c.name).join(' and ')}`;
-  return { head, line, up: up.length, down: down.length };
+  // (FIX-EYES: the chip as a screen reader says it, in words where the page has arrows)
+  const names = (l: readonly { name: string }[]): string => l.map((c) => c.name).join(' and ');
+  const said = `Against ${armyById(army)?.name ?? army}. Weak to ${names(t.weak)}, resists ${names(t.resist)}.${up.length ? ` Strong against it on the field: ${up.map(name).join(', ')}.` : ''}${down.length ? ` Resisted: ${down.map(name).join(', ')}.` : ''}`;
+  return { head, line, up: up.length, down: down.length, said };
 }
 
 /** The least time between two labels over the same foe (battle ms). */

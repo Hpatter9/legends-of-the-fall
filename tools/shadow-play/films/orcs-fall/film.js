@@ -1,0 +1,35 @@
+// ORCS-FALL: the Orc Warband, routed. The Warlord is struck down before his own drum; the skin of it tears from top to bottom, and the morning is
+// behind it. The warband runs. The bones that beat it drop where he stood.
+
+import { play, W, H, PI, sat, lerp, seg, io, out, inn, back, rnd, jolt, hump, far, mid, nearRaw, glow, img, toScreen, poly, ember, light, ground, hideBehindMid, drawPuppet, drawFrame } from '/kit/engine.js';
+import { RIGS, sky, RED } from '/kit/films/orcs-warlord/cast.js';
+
+const SUN = [360, 440, 215], DAWN = [1, 0.9, 0.72];
+/** The tear down the skin: its two ragged edges at height y, `k` how wide. */
+const edge = (y, k, s, y0, y1) => { const q = sat((y - y0) / (y1 - y0)), n = Math.floor((y - 200) / 34), f = ((y - 200) / 34) % 1, r = lerp(rnd(n + (s > 0 ? 40 : 0)), rnd(n + 1 + (s > 0 ? 40 : 0)), f); return 360 + 16 * Math.sin(y * 0.021) + s * k * Math.pow(Math.sin(q * PI), 0.8) * (30 + 84 * r); };
+function fall(t, G, A) {
+  const tear = io(seg(t, 2.3, 3.0)), wide = tear * (1 + 0.9 * seg(t, 3.0, 5.2)), day = io(seg(t, 2.5, 4.6)), cam = [360, 640, lerp(1.1, 1, io(seg(t, 1.8, 3.2)))]; const hit = jolt(t, 0.42, 1, 3.4); sky(t, G, A, cam, SUN);
+  const beat = 0.8 * jolt(t, 0.05, 1, 4) + 0.35 * jolt(t, 0.95, 1, 4); Object.assign(G, { uLightI: lerp(0.8 + 0.6 * beat, 1.15, day) + 0.9 * hit, uDisc: [...SUN, lerp(0.85 + 0.8 * beat, 1.05, day)], uRipple: t > 0.42 && t < 2 ? [360, 440, 60 + 900 * (t - 0.42), 1.3 * Math.exp(-2 * (t - 0.42))] : [0, 0, 0, 0], uTint: [lerp(1.25, 1.05, day), lerp(0.46, 0.84, day), lerp(0.26, 0.78, day)], uLightCol: [1, lerp(0.42, 0.8, day), lerp(0.16, 0.56, day)], uDiscCol: [1.15, lerp(0.5, 0.8, day), lerp(0.16, 0.5, day)], uAmb: lerp(0.2, 0.3, day) });
+  A.uW = 0.36 * (1 - day); A.uFarTint = [lerp(0.16, 0.2, day), lerp(0.035, 0.1, day), lerp(0.02, 0.09, day)]; A.uShaft = 1; A.uHaze = 0.7;
+  // (the light behind the skin, let through)
+  if (tear > 0) { const y0 = 214, y1 = lerp(230, 690, tear), E = []; for (let y = y0; y <= y1; y += 8) E.push([edge(y, wide, -1, y0, y1), y]); for (let y = y1; y >= y0; y -= 8) E.push([edge(y, wide, 1, y0, y1), y]); glow.save(); glow.globalCompositeOperation = 'lighter'; const g = glow.createLinearGradient(0, y0, 0, 690); g.addColorStop(0, 'rgba(120,150,200,0.42)'); g.addColorStop(0.6, 'rgba(220,180,140,0.36)'); g.addColorStop(1, 'rgba(255,170,80,0.5)'); glow.fillStyle = g; poly(glow, E); glow.fill(); glow.restore(); light(glow, 360, 640, 150, DAWN, 0.22 * tear, 1.3);
+    // (through it, the keep, still there; and the torn edges, curling back)
+    mid.save(); poly(mid, E); mid.clip(); mid.drawImage(img.keep, 360 - 100, 470 + 90 * (1 - out(seg(t, 2.6, 4.2))), 200, 213); mid.fillRect(0, 655, W, 80); mid.restore(); glow.save(); poly(glow, E); glow.clip(); glow.globalCompositeOperation = 'destination-out'; glow.drawImage(img.keep, 360 - 100, 470 + 90 * (1 - out(seg(t, 2.6, 4.2))), 200, 213); glow.fillRect(0, 655, W, 80); glow.restore();
+    mid.fillStyle = '#000'; for (const s of [-1, 1]) for (let y = y0 + 20; y < y1 - 14; y += 23) { const x = edge(y, wide, s, y0, y1), l = (10 + 30 * rnd(y + s)) * Math.min(1.2, wide); poly(mid, [[x - s * 5, y - 13], [x + s * l, y - 16 + 26 * rnd(y)], [x - s * 5, y + 13]]); mid.fill(); } }
+  far.fillStyle = '#000'; ground(far, 980, 34, 5);
+  // (they run: the way they did not come)
+  if (t > 2.5) for (let i = 0; i < 13; i++) { const s = i % 4 === 1, v = 330 + 130 * rnd(i), x = -60 + 760 * rnd(i + 4) - 260 + v * (t - 2.6 - 0.5 * rnd(i + 9)), lane = i % 2; if (x > 800 || t < 2.6 + 0.5 * rnd(i + 9)) continue; drawFrame(lane ? mid : far, s ? img.brute : img.grunt, 5, t * 17 + i, x, (lane ? 1082 : 1000) - 12 * Math.abs(Math.sin(t * 15 + i)), lane ? 0.66 : 0.5, false, 0.98); }
+  // (he: struck; a step; a knee; down)
+  const st = io(seg(t, 0.44, 0.95)), knee = io(seg(t, 0.95, 1.3)), down = inn(seg(t, 1.32, 1.76)), bounce = 0.05 * jolt(t, 1.76, 1, 7) * Math.sin((t - 1.76) * 22); const lie = -1.46 * down + bounce; const settle = 60 * io(seg(t, 1.9, 2.8));
+  drawPuppet(mid, RIGS.warlord, { x: lerp(400, 560, st) + 40 * down, y: 1076 + 40 * knee * (1 - down) + settle * 0.4 + 14 * down, scale: 0.44, rot: 0.16 * st * (1 - knee) - 0.12 * knee * (1 - down) + lie, sy: 1 - 0.14 * knee * (1 - down) - 0.12 * down, parts: { head: { rot: -0.35 * hit + 0.4 * knee * (1 - down) + 0.05 * Math.sin(t * 2) * (1 - st) }, hand: { rot: -1.2 * st + 1.0 * knee }, axe: { rot: -0.35 * st + 0.5 * down }, cloak: { wave: 1 + 2 * st } } }, t);
+  // (what struck him: a lance of clean light)
+  const la = seg(t, 0.28, 0.42), lf = 1 - seg(t, 0.46, 0.9); if (la > 0 && lf > 0) { glow.save(); glow.globalCompositeOperation = 'lighter'; for (const [w, a] of [[34, 0.25], [12, 0.7], [4, 1]]) { glow.strokeStyle = `rgba(215,235,255,${a * lf})`; glow.lineWidth = w; glow.lineCap = 'round'; glow.beginPath(); glow.moveTo(lerp(-120, 150, seg(t, 0.4, 0.7)), 480); glow.lineTo(lerp(-120, 400, la), lerp(400, 640, la) * 0.5 + 330); glow.stroke(); } glow.restore(); light(glow, 404, 650, 110, [0.8, 0.9, 1], 0.8 * hit, 1); }
+  mid.fillStyle = '#000'; ground(mid, 1078, 12, 2); for (let i = 0; i < 26; i++) { const q = t - 1.76; if (q < 0 || q > 1.1) break; const a = -PI / 2 + (rnd(i) - 0.5) * 2.6, v = 330 * (0.3 + rnd(i + 3)); mid.beginPath(); mid.arc(120 + 460 * rnd(i + 5) + Math.cos(a) * v * q, 1074 + Math.sin(a) * v * q + 560 * q * q, 3 + 9 * rnd(i + 1), 0, 7); mid.fill(); }
+  // (the bones that beat the drum, let go: they turn in the light, and stick)
+  for (const [x, t0, r, a1] of [[318, 3.55, 5.4, -0.32], [410, 3.75, -4.6, 0.36]]) { const q = seg(t, t0, t0 + 0.8); if (q <= 0) continue; const y = lerp(-140, 884, q * q), aa = a1 + r * (1 - q) + 0.12 * jolt(t, t0 + 0.8, 1, 6) * Math.sin((t - t0) * 40); mid.save(); mid.translate(x, y + 30 * seg(t, t0 + 0.76, t0 + 0.82)); mid.rotate(aa); mid.fillRect(-13, -100, 26, 210); for (const s of [-1, 1]) for (const d of [-1, 1]) { mid.beginPath(); mid.arc(d * 15, s * 108, 20, 0, 7); mid.fill(); } mid.restore(); }
+  // (and a crow comes down on one of them)
+  const cr = seg(t, 4.9, 5.7), cx = lerp(760, 286, out(cr)), cy = lerp(260, 768, io(cr)); if (cr > 0) { mid.save(); mid.translate(cx, cy); const w = cr < 1 ? Math.sin(t * 22) : 0; mid.scale(-1, 1); mid.fill(new Path2D('M -34 6 L -8 -8 C 0 -22 14 -28 22 -22 L 38 -15 L 23 -12 C 22 4 8 14 -8 10 Z')); if (cr < 1) { poly(mid, [[-10, -4], [10, -6], [-14, -50 * w - 8]]); mid.fill(); } else { mid.fillRect(-2, 8, 3, 10); mid.fillRect(6, 8, 3, 10); } mid.restore(); }
+  if (t > 2.3) hideBehindMid(); return 9;
+}
+function before(t, P) { const k = jolt(t, 0.42, 14, 6) + jolt(t, 1.76, 20, 5) + jolt(t, 2.35, 7, 5) + jolt(t, 4.35, 7, 8) + jolt(t, 4.55, 7, 8); P.uKick = [k * 0.6 * Math.sin(t * 73), k * Math.cos(t * 57)]; P.uFade = Math.max(1 - out(seg(t, 0, 0.18)), io(seg(t, 7.05, 7.46))); }
+play({ length: 7.5, rigs: RIGS, before, words: { col: '#ffe9cf' }, captions: [[['The Orc Warlord falls.'], 0.8, 3.0, 3.4]], names: [{ name: 'Orc Warband', under: 'Routed', t0: 4.6, t1: 7.2, t2: 7.6, y: 1168, px: 64, col: '#ffdba0' }], scenes: [[0, 99, fall]] });

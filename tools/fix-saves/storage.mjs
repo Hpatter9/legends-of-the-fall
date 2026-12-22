@@ -6,12 +6,14 @@
 //   none             the storage out of reach altogether: the same
 //   cut-keep, cut-run, cut-rest   a save cut off half written: the keep's, the run's, every other key's at once
 //   version-forward, version-back   (with FROM=<folder of another version's build>) a run begun under one version, carried on under the other
-//   newer            a keep and a run from a later version (heroes, buildings, armies, fields this one does not have)
+//   newer-start      a keep and a run written by a later version: nothing loaded or written, the card, and every text byte for byte as it was
+//   newer-code       such a keep in a save code: refused before anything is written, the keep here played on
+//   newer-unnumbered a later version's keep with no number to say so (a version from before 0.804.0): what this one drops of it
 //
 //   npm run web && node tools/fix-saves/storage.mjs [--only name] [--size 360]      (ROOT=<folder> for another build)
 import { existsSync } from 'node:fs';
 import { serve, launch, phone, SAVES } from '../fix-fingers/lib.mjs';
-import { ready, clearCards } from './lib.mjs';
+import { ready, clearCards, openSaveSettings } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
@@ -146,7 +148,45 @@ const CASES = {
     await begin(p, 'orcs', 1);
     if ((await win(p)) !== true) return 'a wave would not play to its end';
   } },
-  newer: { newer: true, async play(p) {
+  'newer-start': { newer: 99, held: true, async play(p, was) {
+    const now = () => p.page.evaluate(() => ({ store: { ...localStorage }, card: document.querySelector('#newerSave .omTitle')?.textContent, buttons: [...document.querySelectorAll('#newerSave button')].map((b) => b.textContent.trim()), home: !!window.__game?.home }));
+    let s = await now();
+    if (!s.card) return 'the card did not come up';
+    await p.page.screenshot({ path: `out/fix-saves/newer-start-${W}.png` });
+    // (every way a player has of getting rid of it, and the page put away)
+    for (const way of ['Escape', 'Back', 'veil', 'hide', 'copy']) {
+      if (way === 'Escape') await p.page.keyboard.press('Escape');
+      if (way === 'Back') await p.page.evaluate(() => window.__phoneBack?.());
+      if (way === 'veil') await p.fingers.tap({ x: 20, y: 20 });
+      if (way === 'hide') await p.page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pagehide')); });
+      if (way === 'copy') { await p.page.evaluate(() => document.querySelector('#newerSave .omChoice').click()); await p.wait(800); if (!(await p.page.evaluate(() => /^LOTK/.test(document.querySelector('#saveCodeCopy textarea')?.value ?? '')))) return 'Copy save code gave no code'; await p.page.evaluate(() => document.querySelector('#saveCodeCopy .omBack').click()); }
+      await p.wait(500);
+      s = await now();
+      if (!s.card || s.home) return `after ${way}: ${JSON.stringify({ card: s.card, home: s.home })}`;
+    }
+    for (const k of ['legends.meta', 'legends.run']) if (s.store[k] !== was[k]) return `${k} was changed`;
+  } },
+  'newer-code': { async play(p) {
+    const code = await p.page.evaluate(() => { const m = JSON.parse(localStorage.getItem('legends.meta')); m.format = 99; m.unlocked.push('futurehero'); const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, keys: { 'legends.meta': JSON.stringify(m) } })); let s = ''; for (const b of bytes) s += String.fromCharCode(b); return `LOTK0${btoa(s)}`; });
+    const was = await p.page.evaluate(() => localStorage.getItem('legends.meta'));
+    await openSaveSettings(p.page);
+    await p.page.evaluate(() => [...document.querySelectorAll('#settingsBody button')].find((b) => /load/i.test(b.textContent)).click());
+    await p.wait(500);
+    await p.page.evaluate((code) => { document.querySelector('#saveCodeLoad textarea').value = code; document.querySelector('#saveCodeLoad .omPrimary').click(); }, code);
+    await p.wait(900);
+    const s = await p.page.evaluate(() => ({ card: document.querySelector('#newerSave .omTitle')?.textContent, confirm: !!document.querySelector('#saveCodeConfirm'), stay: document.querySelector('#newerSave .omBack')?.textContent.trim() }));
+    if (!s.card || s.confirm) return JSON.stringify(s);
+    await p.page.screenshot({ path: `out/fix-saves/newer-code-${W}.png` });
+    await p.page.evaluate(() => document.querySelector('#newerSave .omBack').click());
+    await p.wait(500);
+    await p.page.evaluate(() => document.querySelector('#saveCodeLoad .omBack')?.click());
+    if (await p.page.evaluate(() => !!document.querySelector('#newerSave'))) return 'the card would not close';
+    if ((await p.page.evaluate(() => localStorage.getItem('legends.meta'))) !== was) return 'the keep here was changed';
+    await p.page.evaluate(() => { window.__game.meta.crowns += 5; });
+    await reload(p);
+    if ((await p.page.evaluate(() => window.__game.meta.crowns)) !== JSON.parse(was).crowns + 5) return 'the keep here no longer saves';
+  } },
+  'newer-unnumbered': { newer: 0, async play(p) {
     await p.page.evaluate(() => { window.__game.meta.crowns += 1; });
     await begin(p, 'orcs', 1);
     if ((await win(p)) !== true) return 'a wave would not play to its end';
@@ -209,7 +249,7 @@ const one = async ([name, c]) => {
     if (c.init) await p.page.addInitScript(c.init);
     await p.page.goto(base);
     p.said = await start(p, !!c.bare);
-    if ('cut' in c || c.newer) {
+    if ('cut' in c || 'newer' in c) {
       // (a run in progress and every small key the game keeps, then the storage as a phone cut off in the middle of a write leaves it)
       await begin(p, 'orcs', 2);
       await p.page.evaluate(() => { for (const k of ['legends.notices', 'legends.heroStatues', 'legends.tableRanks', 'legends.boardStamps', 'legends.roadStones', 'legends.road', 'legends.questRun', 'legends.purchases', 'legends.diag', 'legends.tips', 'legends.updatesSeen', 'legends.settings', 'lotf-achievements-seen']) if (localStorage.getItem(k) === null) localStorage.setItem(k, '{"a":[1,2,3],"b":{"c":"some text"}}'); });
@@ -218,20 +258,23 @@ const one = async ([name, c]) => {
       await q.route('**/*', (r) => r.fulfill({ body: '<p>', contentType: 'text/html' }));
       await q.goto(base);
       was = await q.evaluate(([cut, newer]) => {
-        if (newer) {
+        if (newer !== null) {
           const m = JSON.parse(localStorage.getItem('legends.meta'));
           m.unlocked.push('futurehero'); m.xp.futurehero = 900; m.shards.futurehero = 12; m.party[4] = 'futurehero'; m.castle.futureforge = 4;
           m.armies.futurearmy = { waves: 15, best: 15, won: 30, clears: 2, stars: {}, met: {} }; m.futureField = { x: 1 };
+          if (newer) m.format = newer;
+          else delete m.format;
           localStorage.setItem('legends.meta', JSON.stringify(m));
           const r = JSON.parse(localStorage.getItem('legends.run'));
           r.mode = { kind: 'army', army: 'futurearmy' }; r.roster.push({ id: 900, kind: 'futurehero', grade: 2, paid: 30 }); r.relics = [...(r.relics ?? []), 'futureBoon'];
           localStorage.setItem('legends.run', JSON.stringify(r));
         } else for (const k of Object.keys(localStorage)) if (cut ? cut.includes(k) : k !== 'legends.meta' && k !== 'legends.run') { const v = localStorage.getItem(k); localStorage.setItem(k, v.slice(0, Math.ceil(v.length / 2))); }
         return { ...localStorage };
-      }, [c.cut, !!c.newer]);
+      }, [c.cut ?? null, 'newer' in c ? c.newer : null]);
       await q.close();
       await p.page.goto(base);
-      p.said = await start(p, !!c.tale);
+      if (c.held) await p.wait(6000);
+      else p.said = await start(p, !!c.tale);
     }
     why = await c.play(p, was);
     const l = await p.look().catch(() => null);

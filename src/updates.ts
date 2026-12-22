@@ -27,6 +27,24 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.805.0',
+    date: '2026-12-21',
+    title: 'Quicker Gates',
+    notes: ['A quicker start: the game opens with only the art its first screens need, and brings in the rest while you play.', 'Your first visit on an ordinary connection reaches its first battle in about half the time.', 'Smaller updates: after this one, a small change to the game downloads about 2 MB instead of nearly 6.', 'If a battle\'s art is slow to arrive, a card shows how far along it is, with Try again and Back if it will not come.'],
+  },
+  {
+    version: '0.804.0',
+    date: '2026-12-21',
+    title: 'A Graver Tale',
+    notes: ['A graver voice: the heroes\' stories and letters, the armies\' scenes and over eighty quests are rewritten without the jokes. More to come.', 'Castle looks: buy back any earlier look of a building or the keep with crowns, and show the one you like best.', 'Shorter waits between waves, and the game asks once if you left a hero on the bench.', 'Easier to read: marks are told apart by shape as well as colour, and very narrow screens keep every button whole.', 'Safer saves: a full phone never loses a run\'s pay, and an older version never writes over a newer save.'],
+  },
+  {
+    version: '0.803.0',
+    date: '2026-12-21',
+    title: 'Last Rites',
+    notes: ['The Chapel\'s Last Rites (level 3): in each army run, the first hero to fall rises without costing a life.', 'The Infernal Host\'s demons no longer get stuck over lava, which could leave a fight standing for ten minutes and lose it. They fly back in.', 'On small phones, Prepare Battle is no longer half hidden under Back when an army is too strong for you.', 'Speed bonuses now give their full amount: heroes made quicker walk and strike as fast as the words say. The Fire Wizard hits a little harder.', 'New players move on to the second army sooner. Closing the game in the middle of a fight no longer gives back lives already lost.'],
+  },
+  {
     version: '0.802.0',
     date: '2026-12-21',
     title: 'A fight you can win',

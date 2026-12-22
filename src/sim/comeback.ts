@@ -4,8 +4,12 @@
 //
 // Pure rules: no Pixi, no DOM, no randomness. The page shows them on the run recap (`recapView.ts`).
 
-import { ARMIES, armyById, armyCleared, armyUnlocked, type Army } from './armies';
+import { armyById, type Army } from './armies';
+import { armyChallenge } from './armyChallenge';
+import { powerText } from './power';
 import { BUILDING_IDS, BUILDINGS, nextCost } from './castle';
+import { dailyTheme } from './dailyThemes';
+import { FAIR_THEMES } from './firstWin';
 import { levelOfKind, MAX_LEVEL } from './levels';
 import { stonesOf, type Meta } from './meta';
 import { shopPrice } from './chestShop';
@@ -30,7 +34,7 @@ export type ComebackGo =
 
 export interface ComebackTip {
   /** What kind of pointer it is (one of each at most). */
-  id: 'train' | 'easier' | 'rank' | 'talents' | 'chests' | 'castle' | 'summon' | 'synergy' | 'front' | 'ground' | 'again';
+  id: 'train' | 'easier' | 'rank' | 'talents' | 'chests' | 'castle' | 'summon' | 'synergy' | 'front' | 'ground' | 'again' | 'runes' | 'merge' | 'king' | 'day' | 'own';
   text: string;
   /** The button's words and where it goes (none for the plain advice). */
   button?: string;
@@ -48,13 +52,41 @@ export interface ComebackContext {
    *  Rookery does): no pointer sends the player to a place not built yet. The first loss told a new player to spend a talent point and
    *  to train "at Heroes", and both buttons led to "Not yet built". */
   shut?: readonly string[];
+  /** The run was a Daily: fought by the day's five, so nothing done to the player's own heroes answers it. Its date, the runes left lying
+   *  in its bag, and the army the camp points the player's own heroes to. */
+  daily?: { date: number; runes: number; grow: string };
+  /** The camp's own next fight (`nextFight`, `pointedArmy`): where the loss sends the player, so it and the camp never name two. */
+  next?: { army: string; tier: number };
 }
 
-/** The hero level each tier is meant for at its entry (`docs/notes/difficulty.md`): Normal is the army's own level. */
-export const TIER_ENTRY: readonly number[] = [0, 25, 45, 65, 85];
+/** How many days ahead a kinder Daily is looked for. */
+const LOOK_AHEAD = 6;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-/** The hero level an army is meant for on a tier. */
-export const meantLevel = (a: Army, tier = 0): number => Math.max(a.level, TIER_ENTRY[Math.max(0, Math.min(TIER_ENTRY.length - 1, tier))]);
+/** The next kind Daily after a date that is not one itself (`FAIR_THEMES`): its theme, and "tomorrow" or its day of the week. */
+export function kinderDay(date: number): { name: string; when: string } | null {
+  const kind = (d: number) => FAIR_THEMES.includes(dailyTheme(d)?.id ?? '');
+  if (!dailyTheme(date) || kind(date)) return null;
+  for (let n = 1; n <= LOOK_AHEAD; n++) {
+    const d = new Date(Date.UTC(Math.floor(date / 10000), (Math.floor(date / 100) % 100) - 1, (date % 100) + n));
+    const key = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    if (kind(key)) return { name: dailyTheme(key)!.name, when: n === 1 ? 'tomorrow' : `on ${DAYS[d.getUTCDay()]}` };
+  }
+  return null;
+}
+
+/** The pointers after a lost Daily: how the day's five are fought better, the day that suits, and where the player's own heroes grow. */
+function dailyTips(d: NonNullable<ComebackContext['daily']>): ComebackTip[] {
+  const out: ComebackTip[] = [];
+  if (d.runes > 0) out.push({ id: 'runes', text: `${count(d.runes, 'rune')} lay unused. Before a wave, drag one onto a hero: the day's five start small and need them.` });
+  out.push({ id: 'merge', text: 'Hire the day\'s heroes and merge two of a kind. Sturdy ones in front, shooters behind them on high ground.' });
+  if (!d.runes) out.push({ id: 'king', text: 'The king fights in the Daily too: cast his Decree when its ring is full. It fills again each wave.' });
+  const next = kinderDay(d.date);
+  out.push({ id: 'day', text: next ? `Today's was a hard one. A kinder Daily, ${next.name}, comes ${next.when}. Another try today is practice, with no reward.` : 'Another try today is practice, with no reward. A new Daily comes tomorrow.' });
+  const army = armyById(d.grow);
+  if (army) out.push({ id: 'own', text: `The Daily trains the day's five. To raise your own band, fight ${the(army)}.`, button: 'Armies', go: { to: 'armies', army: army.id } });
+  return out;
+}
 
 /** The party's level: the average of its heroes' lasting levels, rounded down (1 for an empty party). */
 export function partyLevel(m: Meta, party: readonly string[]): number {
@@ -63,44 +95,42 @@ export function partyLevel(m: Meta, party: readonly string[]): number {
   return Math.floor(kinds.reduce((n, k) => n + levelOfKind(m, k), 0) / kinds.length);
 }
 
-/** How far under its level a party may be before training is the first thing said. */
-export const UNDER_BY = 2;
-
 const nameOf = (kind: string): string => UNITS[kind]?.name ?? kind;
 /** "the Undead Legion", but "The Wildwood" keeps its own article. */
 const the = (a: Army, start = false): string => (/^The /.test(a.name) ? (start ? a.name : a.name.replace(/^The /, 'the ')) : `${start ? 'The' : 'the'} ${a.name}`);
 
 /** The pointers for a defeat, most useful first: at most `max` (four), at least two. */
 export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTip[] {
+  if (ctx.daily) return dailyTips(ctx.daily);
   const out: ComebackTip[] = [];
   const party = ctx.party.filter((k) => UNITS[k]);
   const army = ctx.army ? armyById(ctx.army) : undefined;
   const tier = Math.max(0, Math.min(TIERS.length - 1, ctx.tier ?? 0));
-  const level = partyLevel(m, party);
-  const meant = army ? meantLevel(army, tier) : 0;
-  const under = !!army && level + UNDER_BY <= meant;
   const heroesOpen = !ctx.shut?.includes('heroes');
   const rookeryOpen = !ctx.shut?.includes('summoning');
 
-  // (too low for the army: train first, and say where the XP is easier to come by)
-  if (army && under) {
-    out.push({ id: 'train', text: `Train your heroes: ${the(army)} ${tier ? `on ${tierOf(tier).name} ` : ''}is meant for level ${meant}, and your party averages level ${level}.`, ...(heroesOpen ? { button: 'Heroes', go: { to: 'heroes' } as ComebackGo } : {}) });
-    if (tier > 0) out.push({ id: 'easier', text: `Drop back to ${tierOf(tier - 1).name} for a while. The XP still counts, and so does your dignity.`, button: 'Armies', go: { to: 'armies', army: army.id } });
-    else {
-      // (the strongest army the party is already up to, a cleared one first: the place to farm)
-      const easier = ARMIES.filter((a) => a.id !== army.id && armyUnlocked(m, a.id) && a.level < army.level && a.level <= level + UNDER_BY).sort((x, y) => Number(armyCleared(m, y.id)) - Number(armyCleared(m, x.id)) || y.level - x.level)[0];
-      if (easier) out.push({ id: 'easier', text: `Farm ${the(easier)} (level ${easier.level}) for XP and crowns, then come back with a grudge.`, button: 'Armies', go: { to: 'armies', army: easier.id } });
+  // (the fight is beyond the party: train first, and the fight to go to. SECOND-HOUR: by the War Room's own word and sum
+  //  (`armyChallenge`). It went by a level a tier is meant for, 25 for every Hard, and told a party of level 14 so of a fight the War Room
+  //  called a Stretch, and that such parties win)
+  if (army) {
+    const { strength, target, label } = armyChallenge(m, army, tier, party);
+    if (label === 'Stretch' || label === 'Overmatched') {
+      const on = `${the(army)}${tier ? ` on ${tierOf(tier).name}` : ''}`;
+      out.push({ id: 'train', text: `Train your heroes: ${on} is ${label === 'Stretch' ? 'a Stretch' : 'Overmatched'} for your party, strength ${powerText(strength)} against ${powerText(target)}.`, ...(heroesOpen ? { button: 'Heroes', go: { to: 'heroes' } as ComebackGo } : {}) });
+      const next = ctx.next && (ctx.next.army !== army.id || ctx.next.tier !== tier) ? armyById(ctx.next.army) : undefined;
+      if (next) out.push({ id: 'easier', text: `Fight ${the(next)}${ctx.next!.tier ? ` on ${tierOf(ctx.next!.tier).name}` : ''} first: it is the fairer fight, and its XP will make this one easier.`, button: 'Armies', go: { to: 'armies', army: next.id } });
+      else if (tier > 0) out.push({ id: 'easier', text: `Go back to ${tierOf(tier - 1).name} for a while. The XP counts there too, and your heroes will be ready sooner.`, button: 'Armies', go: { to: 'armies', army: army.id } });
     }
   }
 
   // (strength the save has earned but not taken: a rank or an awakening, talent points)
   const rise = heroesOpen ? party.find((k) => readyToRise(m, k)) : undefined;
-  if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. It is free strength; take it.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
+  if (rise) out.push({ id: 'rank', text: `${nameOf(rise)} has a rank-up waiting. Take it: it costs nothing more.`, button: 'Rank up', go: { to: 'heroes', hero: rise, tab: 'progression' } });
   const thinker = heroesOpen ? party.find((k) => TREES[k] && pointsFree(m, k) > 0 && TREES[k].nodes.some((n) => canLearn(m, k, n.id))) : undefined;
-  if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Points in the pocket stop no axes.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
+  if (thinker) out.push({ id: 'talents', text: `${nameOf(thinker)} has ${pointsFree(m, thinker)} talent ${pointsFree(m, thinker) === 1 ? 'point' : 'points'} unspent. Spend them before the next march.`, button: 'Talents', go: { to: 'heroes', hero: thinker, tab: 'progression' } });
 
   // (things bought with what the save holds: chests at the camp, a castle upgrade, a summon)
-  if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest waits' : 'chests wait'} at the camp, bottom left of the Battle tab. They will not open themselves.`, button: 'Chests', go: { to: 'chests' } });
+  if (m.stash.length) out.push({ id: 'chests', text: `${m.stash.length} unopened ${m.stash.length === 1 ? 'chest waits' : 'chests wait'} at the camp, bottom left of the Battle tab. Open them before you march.`, button: 'Chests', go: { to: 'chests' } });
   if (modeOpen(m, 'castle') && !m.works) {
     const build = BUILDING_IDS.filter((id) => {
       const c = nextCost(m.castle, id);
@@ -113,8 +143,8 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
   const stones = stonesOf(m);
   if (!rookeryOpen || !ravensHelp(m)) {
     /* (no Rookery yet: nowhere to send a raven from; or nothing left for one to bring) */
-  } else if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. One might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
-  else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${count(m.crowns, 'crown')} doing nothing. A chest of ravens might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
+  } else if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. Send them: a new hero may answer.`, button: 'Send ravens', go: { to: 'recruit' } });
+  else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${count(m.crowns, 'crown')} unspent. A chest of ravens may bring a new hero to the keep.`, button: 'Send ravens', go: { to: 'recruit' } });
 
   // (the party itself: a synergy one hero short, with an owned hero who would wake it; no one at the front)
   const benched = m.unlocked.filter((k) => !party.includes(k) && UNITS[k]);
@@ -123,15 +153,15 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
     if (!next || next.need - c.count !== 1) continue;
     const who = benched.find((k) => traitsOf(k).includes(c.trait.id));
     if (!who) continue;
-    out.push({ id: 'synergy', text: `One more ${c.trait.name} hero wakes "${next.text}". ${nameOf(who)} is right there, doing nothing in particular.`, button: 'Party', go: { to: 'party' } });
+    out.push({ id: 'synergy', text: `One more ${c.trait.name} hero wakes "${next.text}". ${nameOf(who)} is on the bench and has it.`, button: 'Party', go: { to: 'party' } });
     break;
   }
   if (party.length && !party.some((k) => roleOf(k) === 'front')) out.push({ id: 'front', text: 'Nobody stood at the front. Bring a sturdy hero to take the blows, and keep the shooters behind them.', button: 'Party', go: { to: 'party' } });
 
   // (the plain advice, when the save has little else to say)
-  out.push({ id: 'ground', text: 'Tanks in the front row, shooters on high ground. The hills are there for a reason.' });
+  out.push({ id: 'ground', text: 'Tanks in the front row, shooters on high ground. Shots from above hit harder.' });
   // (FIX-LATE-GAME: a party at the top level has no XP left to earn: the last pointer says what is still theirs to change)
   if (party.length && party.every((k) => levelOfKind(m, k) >= MAX_LEVEL)) out.push({ id: 'again', text: 'Your heroes are as strong as levels make them. What is left to change is who marches, where they stand, and when the king casts.' });
-  else out.push({ id: 'again', text: 'Your heroes keep every level they earned. Each loss is XP with a bruise on it.' });
+  else out.push({ id: 'again', text: 'Your heroes keep every level they earned. Even a lost battle leaves them stronger.' });
   return out.slice(0, Math.max(2, max));
 }

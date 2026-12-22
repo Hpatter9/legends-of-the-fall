@@ -75,6 +75,7 @@ test('looks only: the rank, the wall and the levels never change', () => {
 
 test('all of them cost about six or seven weeks of a year-old save’s crowns', () => {
   const t = looksTotal();
+  // (42 before the Watchtower was retired, WATCHTOWER-GONE: its two looks went with it)
   assert.equal(t.n, 40);
   const days = t.crowns / 22_350;
   assert.ok(days > 35 && days < 50, `${days.toFixed(1)} days`);

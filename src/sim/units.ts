@@ -62,7 +62,7 @@ export const UNITS: Record<string, UnitDef> = {
   samurai: { id: 'samurai', name: 'Samurai', side: 'hero', sheet: 'hero_res_samurai', scale: 0.520833, hp: 210, atk: 28, def: 6, range: 1, moveMs: 600, atkMs: 1000, jump: 2, role: 'A duellist: dashes through a line, parries and answers', forms: ['hero_res_samurai', 'hero_res_samurai', 'hero_res_samurai'] },
   kunoichi: { id: 'kunoichi', name: 'Kunoichi', side: 'hero', sheet: 'hero_res_kunoichi', scale: 0.4375, hp: 184, atk: 19, def: 5, range: 1, moveMs: 420, atkMs: 550, jump: 4, role: 'Blinks behind the weak, vanishes in smoke' },
   archer: { id: 'archer', name: 'Archer', side: 'hero', sheet: 'hero_samurai_archer', scale: 0.58, hp: 180, atk: 29, def: 3, range: 4, moveMs: 650, atkMs: 1300, jump: 2, shot: 'arrow', heightReach: 1.4, role: 'A sniper: volleys from the heights, pins the far ones' },
-  wizard: { id: 'wizard', name: 'Fire Wizard', side: 'hero', sheet: 'hero_res_wizard', scale: 0.520833, hp: 149, atk: 33, def: 2, range: 3, moveMs: 700, atkMs: 1700, jump: 2, shot: 'fire', splash: true, role: 'A pyromancer: fire that runs from foe to foe' },
+  wizard: { id: 'wizard', name: 'Fire Wizard', side: 'hero', sheet: 'hero_res_wizard', scale: 0.520833, hp: 149, atk: 35, def: 2, range: 3, moveMs: 700, atkMs: 1700, jump: 2, shot: 'fire', splash: true, role: 'A pyromancer: fire that runs from foe to foe' },
 
   ninjaMonk: { id: 'ninjaMonk', name: 'Ninja Monk', side: 'hero', sheet: 'hero_res_ninja_monk', scale: 0.4375, hp: 250, atk: 16, def: 6, range: 1, moveMs: 480, atkMs: 650, jump: 4, role: 'A combo striker: builds his flow on one foe, then spends it' },
   peasant: { id: 'peasant', name: 'Peasant', side: 'hero', sheet: 'hero_res_peasant', scale: 0.4375, hp: 321, atk: 17, def: 6, range: 2, moveMs: 650, atkMs: 1100, jump: 2, role: 'Formation militia: closes ranks and braces pikes' },
@@ -110,7 +110,7 @@ export const UNITS: Record<string, UnitDef> = {
 
   sage: { id: 'sage', name: 'Great Sage', side: 'hero', sheet: 'hero_res_sage', scale: 0.520833, hp: 204, atk: 29, def: 3, range: 4, moveMs: 700, atkMs: 1600, jump: 2, shot: 'fire', role: 'A mana battery: stars, and his friends\' pools filled' },
   demonSwordsman: { id: 'demonSwordsman', name: 'Demon Swordsman', side: 'hero', sheet: 'hero_res_demon_swordsman', scale: 0.520833, hp: 220, atk: 22, def: 7, range: 1, moveMs: 560, atkMs: 950, jump: 3, role: 'A blood pact: pays health for power' },
-  tyrant: { id: 'tyrant', name: 'Tyrant', side: 'hero', sheet: 'hero_res_tyrant', scale: 0.625, hp: 262, atk: 20, def: 6, range: 2, moveMs: 800, atkMs: 1250, jump: 2, role: 'A condemner: names a foe for the whole party', },
+  tyrant: { id: 'tyrant', name: 'Tyrant', side: 'hero', sheet: 'hero_res_tyrant', scale: 0.625, hp: 248, atk: 20, def: 6, range: 2, moveMs: 800, atkMs: 1250, jump: 2, role: 'A condemner: names a foe for the whole party', },
   // The Vampires (docs/notes/twenty-heroes.md): their kits are in, but they wait for their battle sheets before they join `ALL_HEROES`
   // (each of the twenty's numbers sits inside its class's roster spread, docs/notes/twenty-heroes-review.md: health, attack, defence, walk,
   // blow time and damage a second; the Strigoi and the Astral Sphinx keep their wings, a hunter of the night sky and a star-lioness)
@@ -161,11 +161,11 @@ export const UNITS: Record<string, UnitDef> = {
   skeleton: { id: 'skeleton', name: 'Skeleton', side: 'foe', sheet: 'skeleton_warrior', scale: 0.79, hp: 320, atk: 26, def: 7, range: 1, moveMs: 650, atkMs: 1100, jump: 2, role: 'Shield up, guards the archers' },
   spearman: { id: 'spearman', name: 'Skeleton Spearman', side: 'foe', sheet: 'skeleton_spearman', scale: 0.67, hp: 270, atk: 28, def: 5, range: 2, moveMs: 650, atkMs: 1250, jump: 2, role: 'Long spear, keeps its distance' },
   // Duchess the court's goat, in the rare fight she joins (`duchessFight.ts`): her base before her level-100 gains
-  duchess: { id: 'duchess', name: 'Duchess', side: 'hero', sheet: 'duchess_goat', scale: 0.66, hp: 220, atk: 20, def: 6, range: 1, moveMs: 520, atkMs: 900, jump: 4, summon: true, role: 'Her Grace the court goat: she fights for herself, and today that is you' },
+  duchess: { id: 'duchess', name: 'Duchess', side: 'hero', sheet: 'duchess_goat', scale: 0.66, hp: 220, atk: 20, def: 6, range: 1, moveMs: 520, atkMs: 900, jump: 4, summon: true, role: 'The goat of the keep: she has come out to stand with you' },
   // (QUESTS-3, Q5: the guests of a quest battle's protect rule, `questRules.ts`: they fight on the heroes' side under the AI, and the fight is lost if one falls. Their looks are their own since ROUND4-WIRE: a front and a back sheet each, drawn about as tall on the board as the peasant hero)
   guestCarter: { id: 'guestCarter', name: 'The Carter', side: 'hero', sheet: 'guest_carter', scale: 0.4, hp: 260, atk: 6, def: 3, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A carter caught on the road: keep him alive' },
   guestPilgrim: { id: 'guestPilgrim', name: 'The Pilgrim', side: 'hero', sheet: 'guest_pilgrim', scale: 0.4, hp: 220, atk: 6, def: 2, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A pilgrim on the shrine road: keep them alive' },
-  guestBosun: { id: 'guestBosun', name: 'The Bosun', side: 'hero', sheet: 'guest_bosun', scale: 0.4, hp: 280, atk: 8, def: 3, range: 1, moveMs: 700, atkMs: 1200, jump: 2, summon: true, role: 'A drunk bosun: keep him alive' },
+  guestBosun: { id: 'guestBosun', name: 'The Bosun', side: 'hero', sheet: 'guest_bosun', scale: 0.4, hp: 280, atk: 8, def: 3, range: 1, moveMs: 700, atkMs: 1200, jump: 2, summon: true, role: 'The bosun of a drowned crew: keep him alive' },
   guestEnvoy: { id: 'guestEnvoy', name: 'The Envoy', side: 'hero', sheet: 'guest_envoy', scale: 0.4, hp: 240, atk: 4, def: 3, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'An envoy of the Crown: keep them alive' },
   guestPrisoner: { id: 'guestPrisoner', name: 'The Prisoner', side: 'hero', sheet: 'guest_prisoner', scale: 0.4, hp: 200, atk: 4, def: 2, range: 1, moveMs: 800, atkMs: 1400, jump: 2, summon: true, role: 'A prisoner set free: keep them alive' },
   // The ruler, who fights in melee beside the heroes in the story's scenes.

@@ -4,6 +4,7 @@
 // (`flipAllTimes`); then each relic it unlocked or ranked up plays its reveal (`revealRelics`). CASTLE-GATES: its door is the Reliquary
 // (the Sanctum only says where it went); a pull is saved at once and its reveals play as it lands.
 
+import { ravensHelp } from './sim/unlock';
 import { menuFoot, menuNote, menuWell, ornateMenu } from './ornateMenu';
 import { relicIcon } from './relicLook';
 import { RARITY_COLOUR } from './relicLookRules';
@@ -33,6 +34,8 @@ export const altarOdds = (): string => `${ALTAR_SHARDS} shards a raven · Common
 export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPull[] = []): void {
   if (!KEPT_RELICS.on) return;
   const menu = ornateMenu({ id: 'krAltar', eyebrow: 'The Reliquary', title: 'The Relic Altar', sub: 'Ravens for relic shards', asked: true });
+  // (SECOND-HOUR: seven ravens went here a tap at a time, and nothing said what else they do)
+  const other = ravensHelp(m) ? el('p', 'krLore krAltarElse', 'Sent from the Rookery instead, a raven may bring a hero.') : null;
   const head = el('div', 'krAltarHead');
   const words = el('div');
   words.append(el('p', 'krRule', `${ravens(m.stones ?? 0)} held`), el('p', 'krLore', `A Legendary's shards in ${pityIn(m)} pull${pityIn(m) === 1 ? '' : 's'} at most`));
@@ -40,6 +43,7 @@ export function openAltar(m: Meta, onChange: () => void, last: readonly AltarPul
   const art = el('i', 'krAltarArt');
   art.style.backgroundImage = `url(${altarArt})`;
   head.append(art, words);
+  if (other) words.append(other);
   menu.body.append(head);
   if (last.length) {
     // (the bundles land one after another, the heroes' altar's stagger)

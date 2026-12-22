@@ -13,7 +13,7 @@ import type { Army } from './sim/armies';
 import { sheetInfo } from './render/sheets';
 import { rearView } from './render/heroFacing';
 import { canvasOf, ROWS, shrinkRig, type Small } from './render/smallRig';
-import { loadImage } from './render/loadImage';
+import { loadUntilIn } from './render/loadImage';
 import { onSettings, settings, saverOn } from './settings';
 import { EMOTE_NAMES, EMOTES } from './tavern';
 import { goatSheet } from './duchess';
@@ -63,7 +63,8 @@ function loadArt(): Promise<Art> {
   if (artLoading) return artLoading;
   artLoading = (async () => {
     const got: Art = {};
-    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadImage(url))));
+    // (FIX-SPEED 2: a painting that fails, the line dropped, is asked for again; one failure used to leave the camp unpainted)
+    await Promise.all(Object.entries(ART).map(async ([k, url]) => (got[k] = await loadUntilIn(url))));
     return (art = got);
   })().catch((error: unknown) => {
     artLoading = null;
@@ -1071,7 +1072,7 @@ export class CampScene {
     const y = box.top + (g.y - 34) * this.unit;
 
     if (claimed) {
-      showQuip({ x, y }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip({ x, y }, 'Duchess stands up. There is nothing more in the hay today.', { who: 'Duchess', goat: true, hold: 2200 });
       return;
     }
 

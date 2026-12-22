@@ -22,7 +22,7 @@
 .orePouchGrid span.none { opacity: 0.4; }
 .asOres { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 12px var(--body); color: var(--ink); }
 .asOres > small { color: var(--dim); }
-.asOres span { display: inline-flex; align-items: center; gap: 3px; color: var(--ore); font-weight: 700; }
+.asOres span { display: inline-flex; align-items: center; gap: 3px; color: color-mix(in srgb, var(--ore) 62%, #fff); font-weight: 700; }
 .asOres .oreIco { width: 20px; height: 20px; }
 /* the awakening panel */
 .oreLine { display: grid; grid-template-columns: 40px 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--ore); background: linear-gradient(120deg, color-mix(in srgb, var(--ore) 18%, #141018), #141018); border-radius: 3px; }

@@ -6,6 +6,8 @@
 import { dropNotice, mayShowNotice, nextNotice, NOTICE_BEAT_MS, NOTICE_POLL_MS, readNotices, writeNotices, type Notice, type NoticeScreen } from './noticeRules';
 
 export interface NoticeHooks {
+  /** A notice as it is still news, or null (`stillNews`). */
+  still: (n: Notice) => Notice | null;
   /** What the page is doing now. */
   screen(): NoticeScreen;
   /** Put a notice up; `done` once it (and anything it opened in its stead, a reveal) has gone. */
@@ -37,7 +39,15 @@ export class Notices {
 
   /** Something owed that could show now: the coach waits for it (so it never lands between a notice and the coach). */
   get due(): boolean {
+    this.clean();
     return !!this.current || (this.q.length > 0 && this.hooks.screen().menus);
+  }
+
+  /** News still owed, wherever the player is: for a page about to open over the camp. (`due` asks whether it could show now, and just after
+   *  a win the menus are not yet noted as up: the next army's page opened over the news.) */
+  get waiting(): boolean {
+    this.clean();
+    return this.owed.length > 0;
   }
 
   /** What is owed (for the tools). */
@@ -55,6 +65,7 @@ export class Notices {
   private tryShow(): void {
     this.timer = 0;
     if (this.current) return;
+    this.clean();
     const n = nextNotice(this.q);
     if (!n) return;
     const s = this.hooks.screen();
@@ -74,6 +85,14 @@ export class Notices {
       this.keep();
       this.pump();
     });
+  }
+
+  /** What is no longer news, having been used, is let go (`stillNews`). */
+  private clean(): void {
+    if (!this.q.length) return;
+    const was = JSON.stringify(this.q);
+    this.q = this.q.map((n) => this.hooks.still(n)).filter((n): n is Notice => !!n);
+    if (JSON.stringify(this.q) !== was) this.keep();
   }
 
   private keep(): void {

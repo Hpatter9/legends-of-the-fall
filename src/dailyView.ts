@@ -13,6 +13,7 @@ import { portrait } from './render/sheets';
 import { AREA_NAMES } from './menuArt';
 import dailyChestUrl from './art/release/daily-chest.webp';
 import { dailyTheme } from './sim/dailyThemes';
+import { lentLine } from './dailyLent';
 import { themeBlock } from './themeView';
 import { foeFace } from './foeFace';
 import { menuFoot, menuNote, menuSection, menuWell, ornateMenu } from './ornateMenu';
@@ -49,6 +50,8 @@ export function showDailyStart(m: Meta, date: number, go: (auto?: number) => voi
   const face = foeFace(boss.id, theme ? 72 : 120, portrait(boss.sheet, theme ? 96 : 120));
   face.classList.add('dayFace');
   if (theme) menu.body.append(themeBlock(theme));
+  const lent = lentLine(m, date);
+  if (lent) menuNote(menu.body, lent).classList.add('dayLent');
   const run = menuSection(menu.body, 'The run', undefined, 2).parentElement!;
   const rw = menuWell(run);
   const facts = el('ul', 'dayFacts');

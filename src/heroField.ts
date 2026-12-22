@@ -25,7 +25,7 @@ import { kindPower } from './sim/power';
 import { markReady } from './sim/upgradesReady';
 import { lookSheet } from './render/awakenLook';
 import { gradeOfRank } from './render/tavernSpots';
-import { idleBox, loadAwakenedSheets, loadSomeSheets, sheetInfo } from './render/sheets';
+import { idleBox, loadSomeSheets, needSheets, sheetInfo } from './render/sheets';
 import { breath, idleFrameAt } from './render/calmIdleRules';
 import { canvasOf } from './render/smallRig';
 import { loadImage } from './render/loadImage';
@@ -868,8 +868,8 @@ export class HeroField {
     const ask = want.filter((s) => !this.asked.has(s));
     if (ask.length) {
       for (const s of ask) this.asked.add(s);
-      const kinds = this.heroes.filter((h) => ask.includes(h.sheet)).map((h) => h.kind);
-      void Promise.all([loadSomeSheets(ask), loadAwakenedSheets(kinds)]).then(() => {
+      // (FIX-SPEED 2: the sheet asked for is the one the hero wears, awakened or not; a dropped line is asked again when next in view)
+      void needSheets(ask).catch(() => ask.forEach((s) => this.asked.delete(s))).then(() => {
         // (a statue waiting on its hero's sheet is made now)
         for (const [k, v] of [...this.stones]) if (v === null) this.stones.delete(k);
         this.lay();

@@ -19,11 +19,12 @@ import { boardPlaces, claimPaper, emptiedAt, openBoard, paperKind, questAt, read
 import { trackedQuest, trackQuest } from './sim/quests';
 import { rewardOf } from './sim/questPay';
 import { giverKeyOf, giverName, giverWords, rewardText } from './questCard';
-import { saidLine, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, boardTitle, boardTitles, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
+import { saidLine, toldPlainly, EMPTY_LINE, WAIT_TICK_MS, soonest, waitLine, artState, boardTitle, boardTitles, layBoard, longestWord, markOf, nailOf, paintedPin, paperText, readSize, scrapCell, stampsToLand, wordsBox, type PaperArt, type PaperBox, type PaperText } from './questBoardRules';
 import { QB_ART } from './questBoardArtData';
 import { ruleLines, questPlace, type Destination } from './sim/questGoto';
 import { battleOfQuest, canFightBattle } from './sim/questRun';
 import { openQuestComplete } from './questComplete';
+import { kingTaleFirst } from './storyFilm';
 import { questCompleteView, snapOf } from './questCompleteRules';
 import type { Meta } from './sim/meta';
 import { play } from './render/sound';
@@ -416,7 +417,7 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     if (t.kind === 'wanted' && !/^wanted/i.test(t.title)) words.append(el('p', 'qbWanted', 'Wanted'));
     words.append(el('h3', 'qbTitle', t.title), el('p', 'qbFrom', `From ${t.giver.replace(/^A /, 'a ')}`));
     // (FIX-RULES: a line that carries its own quote marks, a captive's own words, is not wrapped in a second pair)
-    for (const w of t.words) words.append(el('p', 'qbSaid', saidLine(w)));
+    for (const w of t.words) words.append(el('p', 'qbSaid', saidLine(w, toldPlainly(qa.q))));
     words.append(el('p', 'qbTask', t.task));
     if (t.steps.length) {
       const ul = el('ul', 'qbSteps');
@@ -507,7 +508,8 @@ export function openQuestBoard(m: Meta, hooks: BoardHooks, focus?: string): Orna
     const done = () => {
       tearing = null;
       draw();
-      if (snap) openQuestComplete(questCompleteView(snap), { quest: qa.q, onClose: () => hooks.revealed?.() });
+      // (SHADOW-PLAY: a king it has just won has their tale told first)
+      if (snap) kingTaleFirst(m, snap, () => hooks.changed(true), () => void openQuestComplete(questCompleteView(snap), { quest: qa.q, onClose: () => hooks.revealed?.() }));
       else hooks.revealed?.();
     };
     if (tearing === null) return done();
