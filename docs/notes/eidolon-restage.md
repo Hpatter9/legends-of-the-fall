@@ -36,9 +36,10 @@ Built and looked at, and not in the game: an Eidolon with no film in `SHADOW_FIL
 - **Aurelan, light** (`render/blowDawn.ts`). The gold glass draws in to a column over each foe (to 560 ms) and what is left is a shaft of light on it in the
   dark. They stand black in it, their shadows growing long towards us. From 920 they burn away from their edges inwards, and go up the shaft as motes; the numbers
   after; one left standing is itself again. Pale gold, never white.
-- **Voltara, lightning** (`render/blowVolt.ts`). The panes go dark first and the wires last (to 340). A bolt comes down on the highest of them and leaps to the
-  nearest next, 150 ms apart and quicker for a crowd (`chainOrder`, `leapAt`), a thread left burning between. From 970 all of them are lit at once; at 1080 they are
-  thrown outwards, the numbers after, static along the ground.
+- **Voltara, lightning** (`render/blowVolt.ts`). The panes go dark first and the wires last (to 320 ms). From 260 a bolt comes down on the highest of them and goes round
+  them again and again, each leap sooner than the last and forking thicker (`chainOrder`, `leaps`), with no lull however few they are, till they are one blazing web that
+  shakes. At 1140 one great strike from the top of the picture lands among them; they hang in it, each outline alight blue-white, until 1320, and are thrown; the
+  current runs outward along the edges of the tiles (`edgesRound` in `eidolonCall.ts`); the numbers after. The shaking is the web's and the bodies', never the screen's.
 
 Both strikes are one hit in the sim, so their damage lands on the cut, as Askel's does. `docs/samples/eidolon-restage/aurelan-landing.mp4` and
 `voltara-landing.mp4` are filmed under `aurelan-a` and `voltara-a`, whose own sounds are left out.
@@ -112,6 +113,5 @@ in Nivra's.
 - Nivra's shards are flat pieces, and for a moment a few stand close about her numbers.
 - Her blocks of ice stand a little to one side of the largest foes.
 - The offline list now carries about 4.7 MB of films.
-- Voltara's chain with only three foes is done early, and stands on its threads for a quarter of a second before the last bolt.
-- Aurelan's and Voltara's landings have not been through `clip.mjs --check` (it needs their films), nor measured for smoothness. In their clips: 1 and 2 flashes at
+- Aurelan's and Voltara's landings have not been through `clip.mjs --check` (it needs their films), nor measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
   most in any second, no sample at full.

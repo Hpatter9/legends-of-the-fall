@@ -90,7 +90,7 @@ void main(){
 /** The body of one struck, from its own frame: `uHot` burnt black, the fire's light along its left edge (`uRim`); `uIce` frozen white and blue; else itself. `uEdge` is the
  *  colour of the light on it; `uGone` how far it has burnt away, from its edges inwards. */
 const BODY = `
-precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform vec4 uBox; uniform float uHot, uIce, uRim, uAlpha, uGone; uniform vec4 uEdge;
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform vec4 uBox; uniform float uHot, uIce, uRim, uAlpha, uGone, uLine; uniform vec4 uEdge;
 ${NOISE}
 float al(vec2 d){ vec2 p = vUV + d*uPx; if(p.x < uBox.x || p.y < uBox.y || p.x > uBox.z || p.y > uBox.w) return 0.0; return texture(uTex, p).a; }
 void main(){
@@ -100,6 +100,9 @@ void main(){
   vec3 e3 = uEdge.rgb; vec3 deep = pow(e3, vec3(2.6)); vec3 burnt = vec3(0.007) + 0.045*deep + uEdge.w*deep*smoothstep(0.16,0.66,l)*(0.35 + 0.65*uRim) + mix(e3*mix(deep, vec3(1.0), 0.15), e3, uRim)*edge*(0.25 + 0.75*uRim);
   vec3 ice = mix(vec3(0.10,0.32,0.46), vec3(0.90,0.98,1.0), smoothstep(0.02,0.62,l)) + round2*vec3(0.45,0.50,0.48);
   c = mix(c, burnt, uHot); c = mix(c, ice, uIce);
+  if(uLine > 0.0){ // (its whole outline alight)
+    float l2 = min(1.0, max(round2, 1.0 - min(al(vec2(0.0,1.0)), al(vec2(0.0,-1.0)))) + 0.55*(1.0 - min(min(al(vec2(-2.5,0.0)), al(vec2(2.5,0.0))), min(al(vec2(0.0,-2.5)), al(vec2(0.0,2.5))))));
+    c = mix(c, mix(e3, vec3(1.0), 0.55), l2*uLine); }
   if(uGone > 0.0){ // (how deep inside the figure this is, felt for all round at two distances)
     float in1 = 0.0; for(int i=0;i<8;i++){ float g = float(i)*0.7854; vec2 d = vec2(cos(g), sin(g)); in1 += 0.6*al(d*4.0) + 0.4*al(d*10.0); } in1 /= 8.0;
     float d = in1*0.72 + 0.28*fbm(vUV/uPx*0.13); float g = uGone*1.08; float stay = smoothstep(g - 0.02, g + 0.02, d); float hot = smoothstep(g + 0.13, g, d); c = mix(c, mix(e3, vec3(1.0,0.95,0.80), 0.4), hot); a *= stay; }
@@ -211,7 +214,7 @@ export class Body {
     const w = t.orig.width, h = t.orig.height;
     const x0 = -sp.anchor.x * w, y0 = -sp.anchor.y * h;
     const geo = new MeshGeometry({ positions: new Float32Array([x0, y0, x0 + w, y0, x0 + w, y0 + h, x0, y0 + h]), uvs: new Float32Array([v.x0, v.y0, v.x1, v.y1, v.x2, v.y2, v.x3, v.y3]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
-    this.look = makeLook(VERT, BODY, { uPx: vec(2, [((v.x1 - v.x0) / w) * Math.sign(sp.scale.x || 1), (v.y3 - v.y0) / h]), uBox: vec(4, [Math.min(v.x0, v.x1), v.y0, Math.max(v.x0, v.x1), v.y3]), uHot: f(), uIce: f(), uRim: f(), uAlpha: f(1), uGone: f(), uEdge: vec(4, [1, 0.72, 0.28, 0.4]) }, t);
+    this.look = makeLook(VERT, BODY, { uPx: vec(2, [((v.x1 - v.x0) / w) * Math.sign(sp.scale.x || 1), (v.y3 - v.y0) / h]), uBox: vec(4, [Math.min(v.x0, v.x1), v.y0, Math.max(v.x0, v.x1), v.y3]), uHot: f(), uIce: f(), uRim: f(), uAlpha: f(1), uGone: f(), uLine: f(), uEdge: vec(4, [1, 0.72, 0.28, 0.4]) }, t);
     this.mesh = mesh(geo, this.look);
     this.x = sp.x;
     this.y = sp.y;
@@ -220,7 +223,7 @@ export class Body {
     this.tall = Math.abs(sp.height);
     sp.destroy();
   }
-  set(p: { x: number; y: number; rot: number; size: number; hot: number; ice: number; rim: number; alpha: number; gone?: number }): void {
+  set(p: { x: number; y: number; rot: number; size: number; hot: number; ice: number; rim: number; alpha: number; gone?: number; line?: number }): void {
     const m = this.mesh;
     m.visible = p.alpha > 0.01;
     m.position.set(p.x, p.y);
@@ -232,6 +235,7 @@ export class Body {
     u.uRim = p.rim;
     u.uAlpha = p.alpha;
     u.uGone = p.gone ?? 0;
+    u.uLine = p.line ?? 0;
   }
   /** The colour of the light that falls on it, and how much of its own shape shows in it. */
   lit(c: readonly [number, number, number, number]): void {
