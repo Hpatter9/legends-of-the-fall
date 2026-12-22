@@ -1,4 +1,4 @@
-// The ruler's Royal charges (one a week): bigger, slower quests in the ruler's own voice ("By my word: ..."), from the throne the
+// The ruler's Royal charges (one a week): bigger, slower quests in the ruler's own voice, grave and burdened, from the throne the
 // player chose (the page puts in the chosen ruler's name and face, and turns "the king" into "the queen" where it should). Two run on
 // one from the other (the Banners, then the Feast). Pure data (`../questData.ts` has the shapes).
 
@@ -61,8 +61,8 @@ export const ROYAL_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 4 },
     text: 'A Royal hero is the MVP of 3 wins',
     offer: [
-      'If I fall on that wall, somebody must take this chair before my body is cold, or the keep falls with me. I have told no one that I think of it. I am telling you.',
-      'Some of those who ride with you are of royal blood. Show me what they are on the Hard road: the best of the field eight times over, and two great enemies brought down with one of them in the line.',
+      'If I fall on that wall, somebody must take this chair, or the keep falls with me. I have told no one that I think of it. I am telling you.',
+      'Some who ride with you are of royal blood. Show me what they are, on the Hard road.',
     ],
     going: 'I watch from the tower, where they cannot see me. I do not want them to fight for my sake.',
     done: ['I have written a name and sealed it. I pray that nobody will need to open it for forty years. The young lancer Bataar asked me if he might ride nearer to the keep. I think that he had guessed. I told him yes.'],

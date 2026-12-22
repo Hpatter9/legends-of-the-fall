@@ -1,5 +1,5 @@
-// The quest battles of the heroes' own quests, Duchess's and the spoils (QUESTS-3, `docs/notes/quests-design.md` section 6): the drunk bosun
-// kept alive for Tiago and Harrow, Edmund's last verdict, Duchess in the hay and Duchess among the foes, the race to a captive's hideout
+// The quest battles of the heroes' own quests, Duchess's and the spoils (QUESTS-3, `docs/notes/quests-design.md` section 6): the old bosun
+// kept alive for Tiago and Harrow, Edmund's last verdict, Duchess in the long barn and Duchess under the piper's glamour, the race to a vault
 // and the box that ticks. Each uses a rule of `questRules.ts`. Pure data, in the shape of `../questBattleData.ts`.
 
 import { close, say, shoot, tell, wide } from '../sceneKit';

@@ -2,10 +2,10 @@
 // its own, five or six parts long, the stars rising along the story, and each ending on a quest battle (`../questBattleData/campaigns1.ts`)
 // or a hard fight:
 // - **The Drowned Bell** (Mother Teal, a fisherwife): opens with the Undead Legion cleared; the finale is a battle to survive the tide.
-// - **The Cartographer's Folly** (Pim Ashby, a mapmaker): opens with three armies cleared; a map of every land, with one wrong on purpose.
+// - **The Last Map** (Pim Ashby, a mapmaker): opens with three armies cleared; a true map of every land, and the road drawn wrong.
 // - **The Thirteen Keys** (Brannock, the gaoler): opens with the Labyrinth cleared; the finale is a battle to protect the prisoner.
 // - **Red Harvest** (Maren Fold, a farmer's widow): opens with the Beast Packs cleared on Hard; the finale is a battle to spare the cub.
-// - **The Glass Orchard** (Sorrel Vane, an alchemist): opens with the Wildwood cleared on Hard; fruit that grows only on battlefields.
+// - **The Glass Orchard** (Sorrel Vane, an alchemist): opens with the Wildwood cleared on Hard; fruit that grows only on battlefields, for the infirmary.
 // - **The Iron Choir** (Edda Coalbrook, the forge-hand): opens with the Golem Forge cleared; the finale is a battle to race the furnace.
 // Every part is a `campaign` slot quest: the first is drawn now and then, the next goes up as the part before is handed in. Pure data.
 
@@ -113,7 +113,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     mood: 'heroic',
   },
 
-  /* ------------------------------------------------------------ The Cartographer's Folly (Pim Ashby) */
+  /* ------------------------------------------------------------ The Last Map (Pim Ashby) */
   {
     id: 'folly1Orc',
     title: 'The Last Map, I: The Orc Camp',
@@ -650,7 +650,7 @@ export const CAMPAIGNS1_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'army', army: 'golems' },
     text: 'Clear the Golem Forge on Hard with no hero falling',
     offer: [
-      'The Forge Titan was poured last, from the deepest part of our hall. The strongest voices are in it, and its furnace gives breath to all the rest.',
+      'The Forge Titan is the first thing that the old forge ever made. The deepest part of our hall went into its furnace, with the strongest voices, and that furnace gives breath to all the rest.',
       'Clear the whole Golem Forge on Hard, first wave to last, and let nobody fall. My people have had enough company down there.',
     ],
     going: 'The furnace glows on the underside of the clouds tonight. I have put on my forge apron. I do not know why. It seemed right.',

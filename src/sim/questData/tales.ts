@@ -4,7 +4,7 @@
 // and the reward reads as the tease.
 //
 // - **The Thing at the Fold** (Old Maud, a shepherd): opens with the Beast Packs cleared, where the Werewolf used to be earned. Vuk.
-// - **A Sellsword in Chains** (Brannock, the turnkey): opens with three armies cleared and asks for twenty army waves won. Harrow.
+// - **A Captain in Chains** (Brannock, the turnkey): opens with three armies cleared and asks for twenty army waves won. Harrow.
 // - **The Iron Pilgrim** (Edda Coalbrook, a forge-hand): opens with the Golem Forge cleared, and asks for its waves on Hard, as the
 //   Juggernaut's old milestone did. Kerem.
 //
@@ -63,7 +63,7 @@ export const TALE_QUESTS: readonly QuestDef[] = [
     mood: 'warm',
   },
 
-  /* ------------------------------------------------------------ A Sellsword in Chains: the Dread Pirate */
+  /* ------------------------------------------------------------ A Captain in Chains: the Dread Pirate */
   {
     id: 'taleChainsWorth',
     title: 'A Captain in Chains, I: What Is It Worth?',

@@ -1,7 +1,7 @@
 // The Crown's campaigns (QUESTS-3, `docs/notes/quests-design.md` section 6): six Royal charges told in parts, in the ruler's own voice.
 // Three are campaigns of five to eight parts (the Border Survey, the Winter Muster, the Second Coronation, the Last Keep Holds: their parts
 // take the campaign slot, so each is offered as a campaign and its later parts as the part before is handed in); two are chains of three
-// and four that keep the ruler's own slot (the Tax Road, the Embassy). The page turns "the king" into the chosen ruler's title. The battles
+// and four that keep the ruler's own slot (the Widows' Road, the Embassy). The page turns "the king" into the chosen ruler's title. The battles
 // they open are in `../questBattleData/royalnew.ts`. Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
@@ -109,7 +109,7 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     mood: 'heroic',
   },
 
-  /* ---------------------------------------------------------------- The Tax Road (chain, 3) */
+  /* ---------------------------------------------------------------- The Widows' Road (chain, 3) */
   {
     id: 'taxQuiet',
     title: "The Widows' Road: the Lean Purse",
@@ -119,8 +119,8 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     needs: { kind: 'armies', n: 4 },
     text: 'Win 10 waves with no sellsword hired at the cart in the run',
     offer: [
-      "There are three hundred and twelve widows on the keep's roll, and the tax from the plains road feeds them. It has not come in full since spring. Half of what is left goes to the sellswords' cart.",
-      "Win ten waves without hiring one of them. Whatever you do not spend goes to the fund. I have stopped my own table's wine as well.",
+      "There are three hundred and twelve widows on the keep's roll, and the plains road's tax feeds them. It has not come in full since spring. Half of what is left goes to the sellswords' cart.",
+      'Whatever you do not spend there goes to the fund.',
     ],
     going: 'The clerk put bread on the scales this morning, and cut each loaf again. He could not look at the people in the line.',
     done: ['Ten waves, and nothing spent at the cart. There was a full loaf for everyone today. But the tax is still short, and now I know that it is not lost. Someone is taking it.'],
@@ -600,8 +600,8 @@ export const ROYALNEW_QUESTS: readonly QuestDef[] = [
     after: 'keepBosses',
     text: 'Clear the Golem Forge on Mythic in one run, without the whole party falling',
     offer: [
-      "This is the last of it. The Golem Forge made the engines that broke every other wall in the world. On Mythic, it is making one with our gate's measure cut into its fist.",
-      'Go through the whole Forge in one run, and let there always be someone standing. If you do it, this keep will still be here for people who are not yet born. If you do not, I will be at the gate.',
+      "This is the last of it. The Golem Forge made the engines that broke every other wall in the world. It is making one now with our gate's measure cut into its fist.",
+      'If you do this, the keep will still be here for people not yet born. If you do not, I will be at the gate.',
     ],
     going: 'The garrison is on the wall. The children are in the chapel. I have put on my mail, and I have left the last page of the chronicle open.',
     done: ['It is finished, and here is the page. I wrote it with the whole hall reading over my shoulder. It says: "They came with every army in the world. The keep held." There is nothing after it. I wanted you to have it.'],

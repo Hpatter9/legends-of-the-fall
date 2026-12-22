@@ -1,6 +1,6 @@
 // The patrons' quests: a hero of the player's, in the tavern, with something of their own to ask, in their own voice (the voices of
-// `quipData.ts`). Each is offered only while that hero is owned, and its riders (a friend, a rival) only once those are owned too (the
-// owner's rule). The six starter heroes have one each, so both starter packs have patrons from the first day. Two of them are a quarrel
+// `codexLore.ts` and `docs/design/voice.md`). Each is offered only while that hero is owned, and its riders (a friend, a rival) only once those are owned too (the
+// owner's rule). The six starter heroes have one each, so both starter packs have patrons from the first day. Two of them are an old wrong
 // in two parts (Tiago and Harrow). Pure data (`../questData.ts` has the shapes).
 
 import type { QuestDef } from '../questData';
@@ -252,10 +252,7 @@ export const PATRON_QUESTS: readonly QuestDef[] = [
     hero: 'rifleBot',
     needs: { kind: 'level', n: 30 },
     text: 'Your Machine heroes fire 4 ultimates, across fights',
-    offer: [
-      "UNIT ROOK-7 REPORTS A FAULT. FINAL-FIRING ROUTINE IS 0.3 DEGREES FROM TRUE. AT LONG RANGE THIS IS ONE ALLY'S WIDTH. FAULT IS NOT ACCEPTABLE.",
-      'TEST REQUIRED: THIRTY ULTIMATE FIRINGS BY MACHINES, AND SIX VICTORIES WITH A MACHINE IN THE LINE AND NO HERO LOST.',
-    ],
+    offer: ["UNIT ROOK-7 REPORTS A FAULT. FINAL-FIRING ROUTINE IS 0.3 DEGREES FROM TRUE. AT LONG RANGE THIS IS ONE ALLY'S WIDTH. FAULT IS NOT ACCEPTABLE. TEST REQUIRED."],
     going: 'CALIBRATION IN PROGRESS. CURRENT ERROR: 0.1 DEGREES. DO NOT STAND IN THE LINE OF FIRE.',
     done: ['CALIBRATION COMPLETE. ERROR: 0.0 DEGREES. SIX BATTLES. NO ALLY LOST. UNIT HAS NO WORD FOR THE PRESENT STATE. UNIT WISHES IT TO CONTINUE.'],
     goal: { kind: 'ults', n: 4, by: { traits: ['machine'] } },

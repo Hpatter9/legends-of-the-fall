@@ -360,12 +360,10 @@ const OTHER: readonly QuestDef[] = [
     needs: { kind: 'duchess' },
     text: 'Win 3 waves in the daily challenge',
     offer: [
-      'Mehh.',
       "The hay wagon has not come. Duchess has been standing at the gate since dawn, looking down the daily road, with the herd behind her. Three waves of the day's challenge would let the driver through.",
     ],
     going: 'Duchess has not moved from the gate. The kids are asleep in a heap against her side.',
     done: [
-      'Mehh.',
       'The wagon came in just before dark. Duchess let all the others eat first. The driver has left something for you.',
     ],
     goal: { kind: 'wavesWon', n: 3, mode: 'daily' },
@@ -380,12 +378,10 @@ const OTHER: readonly QuestDef[] = [
     needs: { kind: 'duchess' },
     text: 'Win 2 waves with no hero falling',
     offer: [
-      'Mehh.',
       'One of the herd is giving birth tonight, and Duchess is lying across the stable door. She will let nobody by. Two fights with no one hurt and no one screaming would be a kindness.',
     ],
     going: 'The stable is dark. Now and then you can hear Duchess, very low, talking to the other one.',
     done: [
-      'Mehh.',
       'There are two of them, brown, and already on their feet. Duchess let you in to see, and then she stood between you and them until you had gone. The stable boy found this in the straw.',
     ],
     goal: { kind: 'wavesWon', n: 2, flawless: true },

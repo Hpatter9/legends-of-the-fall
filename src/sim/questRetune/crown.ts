@@ -1,6 +1,6 @@
 // The retune of the Crown's quests (QUESTS-3, Q4): the ruler's Royal charges, the spoils of war and Duchess's
-// asks, each with a harder goal and riders, their stories, givers, needs and ids kept. Only the lines that named the old count or the
-// pay are written again. Pure data (`../questData.ts` has the shape).
+// asks, each with a harder goal and riders, their stories, givers, needs and ids kept. The words live with
+// the quests themselves (`questData/`), written for the goals here. Pure data (`../questData.ts` has the shape).
 
 import type { Retune } from '../questData';
 
@@ -51,28 +51,24 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     length: 'long',
     goal: { kind: 'clearArmy', n: 2, army: 'orcs', tier: 1 },
     text: 'Clear the Orc Warband twice on Hard or harder',
-    done: ['The Warband is broken on the hard road, and again. You burnt the tally stick on the camp fire, notch by notch. It took a long time. It felt right that it did.'],
   },
   lichsLetter: {
     stars: 2,
     length: 'long',
     goal: { kind: 'spells', n: 12, spells: ['resurrect'], tier: 1 },
     text: 'The king casts Resurrect 12 times in Hard or harder army runs',
-    done: ['A dozen raised, whole and breathing and annoyed about it. You leave the letter on the Lich King\'s cairn with the flower, which looks, oddly, a little less dry.'],
   },
   gorgonsMirror: {
     stars: 3,
     length: 'short',
     goal: { kind: 'bossDown', n: 3, boss: ['gorgonQueen'], most: 2 },
     text: 'Beat the Gorgon Queen 3 times with two heroes or fewer on the field',
-    done: ['Two of you, three times over, and she never once looked up until it was too late. The mirror shows the room now. It also shows a small, smug face that is not yours. You put it away.'],
   },
   oniMask: {
     stars: 2,
     length: 'short',
     goal: { kind: 'wavesWon', n: 6, only: { traits: ['yokai'] }, tier: 1 },
     text: 'Win 6 waves on Hard or harder with only Yokai heroes on the field',
-    offer: ['Found on the Oni King: his mask, red lacquer, warm. When you hold it you hear a parade, very far off, and a fox laughing. The spirits want it carried by their own, through six hard fights, before they will let it rest.'],
   },
   forgeCore: {
     stars: 4,
@@ -80,16 +76,12 @@ export const CROWN_RETUNE: Readonly<Record<string, Retune>> = {
     goal: { kind: 'tally', n: 600000, stat: 'dealt', tier: 2 },
     within: 7,
     text: 'Your heroes deal 600,000 damage in Elite or harder army runs, within 7 days',
-    going: 'The core beats a little slower each night. The smiths take turns listening, and one of them is counting the days on the wall.',
-    done: ['It stopped. Cold. The smiths have set it in the anvil-block, where it rings a little sweeter than iron. They send their respects, and something from the guild strongbox.'],
   },
   demonsContract: {
     stars: 2,
     length: 'long',
     goal: { kind: 'kills', n: 300, ofArmy: 'infernal' },
     text: 'Fell 300 foes of the Infernal Host, in any mode',
-    offer: ['Found on the fallen devil: a contract, in triplicate, in which the Infernal Host promises to deliver three hundred souls to a creditor below by the end of the quarter. Clause nine says the debt is void if the deliverers are themselves delivered. Lawyers would call that a loophole.'],
-    done: ['Three hundred delivered, the wrong way. The contract has burst into flames, in triplicate. Somewhere below, a creditor is having a very bad day. Your fee, from the escrow.'],
   },
 
 

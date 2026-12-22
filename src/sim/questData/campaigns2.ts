@@ -1,8 +1,8 @@
 // The long campaigns, second half (QUESTS-3, section 6 of `docs/notes/quests-design.md`): four stories of six to eight parts each, every part a
 // quest of its own with `slot: 'campaign'` (the first is drawn now and then; each later part goes up as the part before is handed in).
 //
-// - **A Wedding at the Keep** (Gwen, 7 parts, ★2 to ★4): the banns, the guests, the cake, the ogre who was not invited.
-// - **The Night Market** (Kiku, 6 parts, ★3 to ★5): the parade's market, one stall a night (streak parts).
+// - **A Wedding at the Keep** (Gwen, 7 parts, ★2 to ★4): the banns, the guests, the bread, and the ogre who branded the groom.
+// - **The Night Market** (Kiku, 6 parts, ★3 to ★5): the market where the living meet their dead for a night (streak parts).
 // - **The Long Winter** (the frost-bitten hunter, 7 parts, ★4 to ★5): a winter that will not end, on Elite and up.
 // - **The Ninth King** (the Crown, 8 parts, ★5): the king before the first king, on Mythic.
 //
@@ -63,7 +63,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     after: 'weddingGuests',
     text: 'Win 2 boss waves with no hero falling',
     offer: [
-      'There is no white flour left inside these walls. The mill at Harrow Ford has forty sacks, and two of the great warlords have camped on the road to it.',
+      'There is no white flour left inside these walls. The mill at Fennel Ford has forty sacks, and two of the great warlords have camped on the road to it.',
       'Fell two of them and I can send the wagon. Bring everyone back whole. I will not serve bread at a wedding that cost somebody a son.',
     ],
     going: 'Brigid has been grinding acorns. She says that they will do. They will not do.',
@@ -103,8 +103,8 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
     after: 'weddingBorrowed',
     text: 'Clear the Labyrinth with no spells cast, and fell its Minotaur Champion with no hero falling',
     offer: [
-      'The chapel stands on the old maze road, and a bride walks to it on foot. That is how it has always been done here. I want them to have one thing that is as it always was.',
-      'So the whole Labyrinth must be cleared, and its Champion put down with none of ours lost. Cast no spells near that road. The walls shift at them, and there will be children walking behind her.',
+      'A bride walks to the chapel on foot, along the old maze road. That is how it has always been done here. I want them to have one thing that is as it always was.',
+      'Cast no spells near that road. The walls shift at them, and there will be children walking behind her.',
     ],
     goal: { kind: 'clearArmy', n: 1, army: 'labyrinth', noSpells: true },
     goals: [{ kind: 'bossDown', n: 1, boss: ['minotaurChampion'], flawless: true }],
@@ -507,7 +507,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'ninthVigil',
-    title: 'The Vigil under the Keep',
+    title: 'The Vigil Under the Keep',
     giver: 'ruler',
     slot: 'campaign',
     stars: 5,
@@ -540,7 +540,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
       'He counts only the fall of great enemies. Fell three on Mythic, in his sight. Lose no one. He was denied a hearing by this throne. He will not be given my people as well.',
     ],
     going: "I stood in the chamber this morning and told him that his witnesses were coming. The eighth king's skull had turned to look at me.",
-    done: ['Three have fallen, and all of ours came home. I read out his name in the great hall, with the whole court standing. It was too late by six hundred years. I felt the floor move under us like a breath let go.'],
+    done: ['Three have fallen, and all of ours came home. I read out his name in the great hall, with the whole court standing. It was too late by three hundred years. I felt the floor move under us like a breath let go.'],
     goal: { kind: 'bossDown', n: 3, tier: 4, flawless: true },
     reward: { crowns: 1300 },
     mood: 'solemn',

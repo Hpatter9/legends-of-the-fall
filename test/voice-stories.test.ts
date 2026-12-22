@@ -88,7 +88,7 @@ test('the armies\' scenes agree with the words painted into their films', () => 
 /** Files still being rewritten (VOICE A and VOICE C): a file comes off this list as its words are done. */
 const PENDING: readonly RegExp[] = [
   // VOICE C
-  /^sim\/questData/, /^sim\/questRetune/, /^sim\/questBattleData/, /^sim\/taleBattleData\.ts$/, /^sim\/eidolonChainData\.ts$/,
+  /^sim\/eidolonChainData\.ts$/,
 ];
 /** Files whose words are not the game's voice: the record of past releases, the credits, and notes in code that no player reads. */
 const NOT_VOICE = [/^updates\.ts$/, /credits/i, /^render\/tavernLife\.ts$/, /Manifest\.ts$/, /ArtData\.ts$/];
