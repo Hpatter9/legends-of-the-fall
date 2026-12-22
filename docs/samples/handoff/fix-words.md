@@ -91,4 +91,41 @@ Words faults from the other builders (0.795.0 to 0.797.0): `commas` and `count` 
 
 ## Measurements not yet written down
 
-(The 600-game runs' figures are added below when the measuring helper reports; if this line is still here, see the next commit.)
+All nine GAMES=600 jobs ran to the end (600 fights a cell, good to about 2.5 points; 200 fights is good to about 4). Nothing was
+built: every `PERK` constant is at its committed value and no source file holds a measuring value. The helper's full hand-over is
+`fix-words-trait-tiers-600.md` beside this file; the raw output `fix-words-trait-r5.txt`, the jobs `fix-words-trait-q5.txt`.
+
+GAMES=600, the game as it is (lift over the party without the trait's perks):
+
+| Trait | I | II | III |
+| --- | --- | --- | --- |
+| Vampire | +3.0 | +21.8 | +35.7 |
+| Guardian | +8.5 | +22.5 | +30.3 |
+| Trickster | +11.8 | +26.7 | +32.0 |
+| Yokai | +5.7 | +21.8 | +26.5 |
+| Mystic | +8.2 | +15.0 | +21.3 |
+| Caster | +1.8 | +12.2 | +15.7 |
+| Holy | +5.5 | +13.2 | +21.3 |
+| Arcanist | +3.2 | +13.2 | +23.0 |
+
+- Caster III is UNDER the line at 600 fights (+15.7; it read +21.0 at 200).
+- Vampire with `THRALLS` 2 to 1, GAMES=600: III +33.5 (from +35.7), II unchanged at +21.8. **One thrall alone is not enough.**
+- Not yet measured at 600: `THIRST` 0.04, and the Swarm's mend taken away (or cut to 8%).
+- GAMES=200 probes for Vampire III: one thrall with `THIRST` 0.04 reads +27.0; one thrall, `THIRST` 0.04 and no Swarm mend reads +19.0.
+- The Swarm's mend (15%) is in `battle.ts`, not `PERK`: give it a `PERK` name if it changes. `THRALLS` does not touch Vampire II;
+  its only own number is that mend.
+
+The measuring tool the 600-game runs used is `fix-words-trait-measure.ts` (a copy of `tools/trait-perks/run.mjs`'s script with a
+`PERK_SET` override, so no source file is edited while it runs). Bundle it with esbuild from the repo's root (fix its imports to
+`./src/...` or put it under `tools/trait-perks/`), then one process a trait, four at a time:
+`cat q5.txt | xargs -P4 -L1 sh -c 'PERK_SET=$1 GAMES=600 node m2.cjs $0'` (each line of q5.txt is a trait and an override; an empty
+override shifts xargs' arguments, so pass a no-op such as `BLEED=0.3333333333333333`). About 10 minutes a trait at 600 with four
+running. `run.mjs` itself takes one comma-separated list of traits and bundles the source at its start; only `TIERS=3` narrows a run.
+
+Next, in order: (1) Vampire at 600 with `THRALLS=1,THIRST=0.04`; (2) if III is still over +20, again with the Swarm's mend taken
+away, and at 8% in case that lands just under; (3) read Vampire II from the same runs; (4) build what measured, with the words,
+the tests and the note; (5) the docs as a separate set of files.
+
+Draft sentences for the player notes (it depends on the cut): one thrall only, "The Vampires' Blood Thralls now raise the first
+foe slain each wave, not the first two."; all three steps, "The Vampires are reined in: Blood Thralls raise one foe a wave, Thirst
+drinks less, and the Swarm no longer mends."
