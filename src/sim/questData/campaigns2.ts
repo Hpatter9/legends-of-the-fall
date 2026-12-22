@@ -385,14 +385,14 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'winterCourt',
-    title: "The Pale Huntsman's Court",
+    title: "The Pale Court",
     giver: 'hunter',
     slot: 'campaign',
     stars: 5,
     length: 'campaign',
     needs: { kind: 'tier', tier: 2 },
     after: 'winterThaw',
-    text: "Win the quest battle The Pale Huntsman's Court (Natsu or Inti must fight)",
+    text: "Win the quest battle The Pale Court (Natsu or Inti must fight)",
     offer: [
       'I have found who holds the winter: a pale huntsman, in a court of ice at the top of the long valley, hunting what he calls the last warm thing. He means me. He means us all.',
       'Go to the court with a good bow. Nothing will heal there, he sees to that, so hold your ground and last the hunt out, or end it.',
@@ -427,7 +427,7 @@ export const CAMPAIGNS2_QUESTS: readonly QuestDef[] = [
   /* ------------------------------------------------------------------ The Ninth King (the Crown) */
   {
     id: 'ninthSeal',
-    title: 'The Unnumbered Seal',
+    title: 'Unnumbered Seal',
     giver: 'ruler',
     slot: 'campaign',
     stars: 5,

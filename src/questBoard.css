@@ -300,3 +300,5 @@
   .qbPaper.k-letter .qbTitle { font-size: min(11.8px, 22cqw, max(8px, calc(97cqw / var(--word, 4)))); }
   .qbPaper.s-unread.k-scroll .qbTitle { font-size: min(11px, 22cqw, max(8px, calc(97cqw / var(--word, 4)))); }
 }
+/* the chain's name over a part's own, where two papers up would read the same: small, on two short lines if it needs them */
+.qbPaper .qbChain { flex: 0 0 auto; display: block; max-width: 100%; font: 700 8px/1.05 var(--body); text-align: center; text-wrap: balance; color: #4a2a10; }

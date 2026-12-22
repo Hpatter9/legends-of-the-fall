@@ -23,7 +23,7 @@ export const LONG_ROAD_QUESTS: readonly QuestDef[] = [
   },
   {
     id: 'roadKnowTheEnemy',
-    title: 'Know the Road, Know the Foe',
+    title: 'Know Your Foe',
     giver: 'messenger',
     needs: { kind: 'all', of: [{ kind: 'mode', mode: 'road' }, { kind: 'armies', n: 3 }] },
     text: 'Clear a Long Road stretch with 3 heroes of a class its army is weak to fighting',
