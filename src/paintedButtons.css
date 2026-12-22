@@ -565,3 +565,7 @@ body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.3
 /* (the army's plate on the Overlook, shortened where the scene is: `camp.ts` `layPlate`) */
 .hm-battle .cpPlate.cpShort small, .hm-battle .cpPlate.cpShorter .cpEyebrow { display: none; }
 .hm-battle .cpPlate.cpShort { min-height: 0; }
+
+/* FIX-UI: "Open all" over the camp's chests was a plain gold square among painted buttons: the painted gold plate */
+.cpStash .csAll, .csAll { --pbw: 7px 9px; min-height: 44px; padding: 2px 4px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; color: #fff4da; font: 700 12px/1.1 var(--body); text-shadow: 0 1px 2px #000; }
+.cpStash .csAll:active:not(:disabled), .csAll:active:not(:disabled) { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; background: none; box-shadow: none; }

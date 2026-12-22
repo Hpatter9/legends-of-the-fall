@@ -292,3 +292,11 @@
 .qbPaper .qbGiver { flex: 0 1 auto; min-height: 0; overflow: hidden; }
 .qbPaper.s-unread:is(.k-letter, .k-scroll) .qbGiver { display: none; }
 .qbPaper.k-scroll .qbSeal { top: 90% !important; }
+
+/* FIX-UI: a title on two lines hung 2 to 4 px below the room of a letter, and of a sealed scroll, on a narrow phone (156 of the 343 at 360):
+   a little smaller there (`walk-words.mjs titleScan` measures every quest's title) */
+@media (max-width: 400px) { .qbPaper.s-unread.k-scroll .qbTitle { font-size: min(12.2px, 22cqw, max(8px, calc(97cqw / var(--word, 4)))); } }
+@media (max-width: 375px) {
+  .qbPaper.k-letter .qbTitle { font-size: min(11.8px, 22cqw, max(8px, calc(97cqw / var(--word, 4)))); }
+  .qbPaper.s-unread.k-scroll .qbTitle { font-size: min(11px, 22cqw, max(8px, calc(97cqw / var(--word, 4)))); }
+}

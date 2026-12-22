@@ -153,6 +153,11 @@ its answer leaves it up; answered, Back is its Continue.
 - **"New quest in 2 h 14 m"** is on a slip of the board's own paper: burnt into the wood it could not be read on an iron band.
 - **The Overlook's army plate** gives up its last line, then its eyebrow, where the scene is too short for it to stand clear of the
   heroes in front of the fire.
+- **Quest titles on the board**: 156 of the 343 quests' titles hung 2 to 4 px below their paper at 360, nearly all on sealed letters
+  and scrolls (two lines at 13 px were taller than the room). They are a little smaller there; none overruns at 360, 393 or 412
+  (`walk-words.mjs titleScan`). Titles too long for the board are still shortened with "…", about 150 of the 343 at 360, and read
+  whole on the open paper.
+- **"Open all"** over the camp's chests was a plain gold square: it is the painted gold plate.
 
 ## Seen and not acted on
 
