@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.798.0',
+    date: '2026-12-21',
+    title: 'Taps, time and the king\'s own',
+    notes: ['Buttons that ignored a tap on their icon now answer, among them every tier on an army\'s page on a small phone.', 'The Long Road\'s pick of Boons no longer opens in the middle of a fight, and no fight starts slowed or stopped by the last spell you aimed.', 'The king: old saves get back points their first spells had used up, a free cast asks no mana, and his shields never replace a larger one.', 'A Daily card read over midnight starts the day it showed, the camp sees a new day at once, and a wrong phone clock no longer locks builders or quests.', 'Mentors\' perks work in every mode, a mastered skill is never weaker than at Level 4, and chests say they can hold relic shards and books.'],
+  },
+  {
     version: '0.797.0',
     date: '2026-12-21',
     title: 'Upgrades worth their price',
