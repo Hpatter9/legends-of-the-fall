@@ -42,7 +42,7 @@ late rises on to the stage.
 
 ## What it costs (measured on the six, 2026-12-22)
 
-- **Size:** 58 KB of code (24 KB compressed); no picture, sound or film.
+- **Size:** about 80 KB of code, 13 KB of it the lands' colours; no picture, sound or film.
 - **Memory:** 8 to 20 MB of pictures for the graphics card while a film plays (and its canvas), all let go as it ends: every texture made is
   counted freed, the context dropped, and the page's own memory level from film to film.
 - **The page's own work** with the processor slowed four times: 9 to 11 ms a frame, 12 to 18 at the 95th in a hundred, 33 the longest (30 frames a
@@ -70,7 +70,9 @@ prologue), a land with nobody in it (the first two written shots of `opening`), 
 ## Every scene looked over
 
 `node tools/shadow-scenes/audit.mjs` plays all 357 scripted scenes, stops at three moments of every line, and lists anybody missing, standing over another or off
-the edge, a head cut by the top, and words out of their place; `stills.py` lays a still of each on sheets for the eye. (The last whole run on one build is under way.)
+the edge, a head cut by the top, and words out of their place; `stills.py` lays a still of each on sheets for the eye. The last whole run (357 films, 5,247 views)
+found ten faults, all awakened pictures whose close view stood on the weapon and not the face; their heads are now set by eye (`AWAKE_HEADS`), and the 70 awakenings
+run again gave none.
 
 **Who has no painting to be cut**, and is always the stage figure: the five Mythics (Vael, Astrax, Ilyra, Orrun, Nyxara: their paintings have their own
 ground), five Eidolons (Nivra, Voltara, Gorm, Aurelan, Vaelkhar: a sun is painted behind them; their battle sheets move instead), and two foes, the pack's black wolf
