@@ -3,7 +3,7 @@
 // settings' "Hero voices" switch silences the lot (a tap on Duchess still gets its "Mehh."). It only draws; nothing here
 // changes the game, and the picks come from a side stream of the save's seed.
 
-import { UNITS } from './sim/units';
+import { heroName } from './sim/heroNames';
 import { Rng, mixSeed } from './sim/rng';
 import { DUCHESS_LINES, type QuipKind } from './quipData';
 import { settings } from './settings';
@@ -41,7 +41,7 @@ export function heroSays(hero: string, kind: QuipKind, at: () => Anchor | null):
   const q = box.say(hero, kind, now());
   if (q && (kind === 'ultimate' || kind === 'lowHp' || kind === 'levelUp') && fightBubbleRng.next() >= FIGHT_BUBBLE_CHANCE) return;
   const a = q && at();
-  if (q && a) showQuip(a, q.text, { who: UNITS[hero]?.name });
+  if (q && a) showQuip(a, q.text, { who: heroName(hero) });
 }
 
 /** DUEL-SHOW: the crowd round a duel's ring shouts (a short cheer or groan, `duelShowRules.ts`), over `at`; the Hero quips setting silences
@@ -64,15 +64,15 @@ export function revivedQuip(heroes: readonly string[], at: (hero: string) => Anc
   const q = box.revive(heroes, now());
   if (q && fightBubbleRng.next() >= FIGHT_BUBBLE_CHANCE) return;
   const a = q && at(q.hero);
-  if (q && a) showQuip(a, q.text, { who: UNITS[q.hero]?.name });
+  if (q && a) showQuip(a, q.text, { who: heroName(q.hero) });
 }
 
 /** A fight ends: one of the `heroes` has a word, or two trade banter. `at(hero)` says where each is on the page. */
 export function endingQuip(heroes: readonly string[], won: boolean, at: (hero: string) => Anchor | null): void {
   const q = box.ending(heroes, won, now());
   if (!q || fightBubbleRng.next() >= FIGHT_BUBBLE_CHANCE) return;
-  const first = { at: () => at(q.hero), text: q.text, who: UNITS[q.hero]?.name ?? '' };
-  if (q.reply) showBanter(first, { at: () => at(q.reply!.hero), text: q.reply.text, who: UNITS[q.reply.hero]?.name ?? '' });
+  const first = { at: () => at(q.hero), text: q.text, who: heroName(q.hero) };
+  if (q.reply) showBanter(first, { at: () => at(q.reply!.hero), text: q.reply.text, who: heroName(q.reply.hero) });
   else {
     const a = first.at();
     if (a) showQuip(a, first.text, { who: first.who });

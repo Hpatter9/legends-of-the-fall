@@ -22,3 +22,9 @@ advice after a loss (the relics' and Boons' lines are VOICE B's). `docs/samples/
 ## Facts these lines add to the heroes' stories
 
 They are in `docs/design/voice-facts.md`, with everyone else's.
+
+## The bubbles
+
+A bubble stays up as long as its words take to read (`quipHold`, the game's own reading pace, never under 2.6 s), and a reply waits as long
+behind the line it answers. It is headed with the hero's own name ("Kwame", not "Knight"), and it stands clear of a wave's card (`#result`
+in `quipView.ts`). At 360 wide every hero's line, banter and threat fits in the bubble in two rows at most.
