@@ -46,6 +46,9 @@ export interface KingRecord {
   freeWeek?: string;
   /** KING-FIRST 3: an old save's spellbook has been turned into its king's tree (`convertOld`). */
   converted?: true;
+  /** FIX-PAID 2: what the old spellbook brought is marked free in the tree (`kingTree.ts` `healOld`: a save turned under the old rule, which
+   *  counted it as points spent, is put right once). */
+  freed?: true;
   /** KING-FIRST 4: the kings this save may rule as (`kingsOwned.ts`); empty while a new save has yet to choose its first. */
   owned?: string[];
   /** KING-FIRST 7: the save is settled under the king quests (`kingsOwned.ts`): an army cleared from now on opens its king's quest, which wins
@@ -147,7 +150,7 @@ export function readKing(raw: unknown): KingRecord | undefined {
   const told = typeof r.told === 'number' && Number.isFinite(r.told) ? Math.max(1, Math.min(KING_CAP, Math.floor(r.told))) : undefined;
   const trees = readTrees(r.trees);
   const bonus = typeof r.bonus === 'number' && r.bonus > 0 ? Math.min(99, Math.floor(r.bonus)) : 0;
-  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}), ...(r.quests ? { quests: true as const } : {}), ...(Array.isArray(r.shown) ? { shown: [...new Set(r.shown.filter((x): x is string => typeof x === 'string'))].slice(0, 200) } : {}), ...readCasts(r.casts), ...(r.pcasts ? { pcasts: true as const } : {}) };
+  return { xp, ...(told ? { told } : {}), ...(trees ? { trees } : {}), ...(bonus ? { bonus } : {}), ...(typeof r.freeWeek === 'string' ? { freeWeek: r.freeWeek } : {}), ...(r.converted ? { converted: true as const } : {}), ...(r.freed ? { freed: true as const } : {}), ...(Array.isArray(r.owned) ? { owned: [...new Set(r.owned.filter((x): x is string => typeof x === 'string' && x in SCHOOLS))] } : {}), ...(r.quests ? { quests: true as const } : {}), ...(Array.isArray(r.shown) ? { shown: [...new Set(r.shown.filter((x): x is string => typeof x === 'string'))].slice(0, 200) } : {}), ...readCasts(r.casts), ...(r.pcasts ? { pcasts: true as const } : {}) };
 }
 
 /* -------------------------------------------------------------- an old save's due */
@@ -199,7 +202,9 @@ function readTrees(raw: unknown): Partial<Record<string, KingTree>> | undefined 
     for (const [id, n] of Object.entries(t.nodes ?? {})) {
       if (!own.includes(id as SpellId) || !SPELLS[id as SpellId] || !n || typeof n !== 'object') continue;
       const r = Math.max(1, Math.min(TREE_RANK_MAX, Math.floor(Number((n as { r?: unknown }).r) || 1)));
-      nodes[id as SpellId] = { r, ...((n as { e?: unknown }).e ? { e: true as const } : {}), ...((n as { s?: unknown }).s === 'a' || (n as { s?: unknown }).s === 'b' ? { s: (n as { s: 'a' | 'b' }).s } : {}), ...([1, 2, 3].includes((n as { p?: unknown }).p as number) ? { p: (n as { p: 1 | 2 | 3 }).p } : {}) };
+      nodes[id as SpellId] = { r, ...((n as { e?: unknown }).e ? { e: true as const } : {}), ...((n as { s?: unknown }).s === 'a' || (n as { s?: unknown }).s === 'b' ? { s: (n as { s: 'a' | 'b' }).s } : {}), ...([1, 2, 3].includes((n as { p?: unknown }).p as number) ? { p: (n as { p: 1 | 2 | 3 }).p } : {}),
+        // (FIX-PAID 2: what an old save brought free: the spell, and its Enhancement while it has one)
+        ...((n as { f?: unknown }).f ? { f: true as const } : {}), ...((n as { fe?: unknown }).fe && (n as { e?: unknown }).e ? { fe: true as const } : {}) };
     }
     const passives: Record<string, number> = {};
     for (const [id, r] of Object.entries(t.passives ?? {})) if (typeof r === 'number' && r > 0) passives[id] = Math.min(3, Math.floor(r));

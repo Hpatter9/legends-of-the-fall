@@ -7,7 +7,7 @@ import { addUnit, startBattle, type Battle } from '../src/sim/battle';
 import { loadMeta, newMeta, saveMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { KING_AT, readKing } from '../src/sim/king';
 import {
-  convertOld, enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, kingCastList, kingFxOf, learn, learnBlock, passiveBlock, PASSIVES, passiveUp, pointsFree,
+  convertOld, enhance, enhanceBlock, KEY_NEED, KEYS, keyBlock, KING_ROW, kingCastList, kingFxOf, learn, learnBlock, passiveBlock, PASSIVES, passiveUp, pointsFree, pointsHeld,
   pointsSpent, rankBlock, rankUp, refund, refundCost, respec, respecCost, slotSpell, takeKey, treeOf, unslot,
 } from '../src/sim/kingTree';
 import { castSpell, MANA_MAX, RANK_POWER, spellGrade, TREE_POWER, type SpellId } from '../src/sim/spells';
@@ -114,7 +114,7 @@ test('the slots: a learnt spell goes in any of three, one already in another swa
 test('the respec: free below king level 10; above it the week\'s first reset is free, then it costs; a single point back costs by level', () => {
   const m = at(8);
   rankUp(m, ST, 'shield');
-  assert.equal(respecCost(m, 'w1'), 0);
+  assert.equal(respecCost(m, 'w1', ST), 0);
   assert.equal(refundCost(m), 0);
   assert.ok(refund(m, ST, { spell: 'shield' }));
   assert.equal(treeOf(m, ST).nodes.shield!.r, 1);
@@ -122,13 +122,19 @@ test('the respec: free below king level 10; above it the week\'s first reset is 
   const n = at(12);
   n.crowns = 0;
   rankUp(n, ST, 'shield');
-  assert.equal(respecCost(n, 'w1'), 0, 'the week\'s free reset');
+  assert.equal(respecCost(n, 'w1', ST), 0, 'the week\'s free reset');
   assert.ok(respec(n, ST, 'w1'));
   assert.equal(treeOf(n, ST).nodes.shield!.r, 1);
   rankUp(n, ST, 'shield');
-  assert.equal(respecCost(n, 'w1'), 10 * 20 * 12);
+  // (FIX-PAID 2, the owner's call: the lesser of the whole reset's price and the Point backs for what is spent: one point here)
+  assert.equal(respecCost(n, 'w1', ST), 1 * 20 * 12, 'one point spent: one Point back\'s price, not ten');
+  for (let i = 0; i < 3; i++) rankUp(n, ST, 'shield');
+  enhance(n, ST, 'shield');
+  for (const p of PASSIVES[ST]!.slice(0, 2)) for (let i = 0; i < 3; i++) passiveUp(n, ST, p.id);
+  assert.equal(pointsSpent(treeOf(n, ST), ST), 11);
+  assert.equal(respecCost(n, 'w1', ST), 10 * 20 * 12, 'eleven spent: the whole reset\'s price, ten Point backs at most');
   assert.equal(respec(n, ST, 'w1'), false, 'too poor');
-  assert.equal(respecCost(n, 'w2'), 0, 'a new week');
+  assert.equal(respecCost(n, 'w2', ST), 0, 'a new week');
   assert.equal(refundCost(n), 20 * 12);
 });
 
@@ -190,7 +196,9 @@ test('an old save\'s spellbook becomes its king\'s tree once: its school\'s spel
   assert.equal(t.nodes.rally!.e, true);
   assert.equal(m.king!.bonus, 5, 'two, one and two marks');
   assert.deepEqual(t.slots, ['rally', 'shield', 'shieldBash'], 'equipped first, Heal not of the school');
-  assert.equal(pointsSpent(t, ST), 2 + 1, 'Rally and Bulwark learnt (2), Rally enhanced (1)');
+  // (FIX-PAID 2, the owner's call: what the save brought is free. It was counted as three points spent, a debt the next levels paid off)
+  assert.equal(pointsSpent(t, ST), 0, 'Rally and Bulwark learnt and Rally enhanced, all free: no point owed');
+  assert.equal(pointsFree(m, ST), pointsHeld(m), 'every point the save holds is its to spend');
   convertOld(m, ST);
   assert.equal(m.king!.bonus, 5, 'once');
 });

@@ -12,10 +12,12 @@ broken. Bugs only: no new features, no balance or design changes (those are list
   a fight) and answers it with a real tap where a finger would go, the game's clock stepped by hand in between so a run plays as
   fast as the machine allows. It keeps a diary and flags a page error or a fault the page logged, two cards up at once, a screen that
   stops answering, a fight held with no card to let it go, the run on the device differing from the run on the page after a wave was
-  settled, a fighter with no sprite (or a sprite with no fighter), and a wave card whose crowns are not what the purse gained.
+  settled, a fighter with no sprite (or a sprite with no fighter), a wave card whose crowns are not what the purse gained, and a
+  tap's click that one of the page's guards swallowed.
   Its **restless** mode pokes every control on the way: pause, Settings, speed, mute, the spell fan (a spell picked and cast), the War
   Horn, a skill's sheet, a hero's live stats, the tactic and formation buttons, the trait chips, the Satchel, the relic seal, Back
   (Escape), the tab hidden and shown, heroes dragged over each other and to the bench, runes dragged onto heroes, a recycle.
+  Its **Back-only** mode answers every card, film and result with the phone's Back and nothing else.
 - **`runs.mjs`**: the scenarios, each a save and a script, three pages at a time, written to `OUT/report.json`:
   `army` (every army at every tier, from the war table's camp through the War Council to the run's end and the camp), `daily`,
   `road`, `loss`, `quit`, `reload`, `restless`. `--strong` gives the party level 100, rank 4, its talents and the castle at its top, so
@@ -37,8 +39,12 @@ Every run starts from the camp and goes through the game's own menus by touch; n
 | Home and Continue | in a deploy and mid-fight, the camp's tabs looked at while the fight waits | clean |
 | Reloads | mid-deploy, mid-fight (twice), on a wave's result card, on a fight won but not yet settled, on the last wave, at the run's end | clean: the run and the purse were the same after every one |
 | A quest battle | lost and tried again six times; won, with a reload between its waves; its paper stamped and claimed | clean |
+| The same with a restless finger (every control poked) | four armies on the stepped clock, the daily and the road on the real one | clean |
+| A whole army and a road stretch answered with the phone's Back alone | | **bug 4** (the road), else clean |
+| Opening the chests a clear paid | by their button and by Back | **bug 3** |
 | Auto-replay | three runs to the count, a loss, Stop, a reload mid-replay | **bug 2** |
 | The Daily over a run in progress | | **bug 1** |
+| At 360x780 and 412x915, on the real clock | the road with its waystone restart, restless runs | **bug 5** |
 
 ### The bugs
 
@@ -61,7 +67,39 @@ was un-hidden in that same refresh and registered as a flow screen, and a flow s
 `test/close-screens.test.ts`). Where the fight is the player's to carry on (Stop tapped as a fight ended, or the day's auto runs
 spent), the card comes up as the summary is closed.
 
-**3. Small things on the same screens.**
+**3. The phone's Back did nothing on an opened chest.**
+*What the player saw:* a chest opened at the camp, its rewards on the screen, and Back (the phone's button or gesture, Escape on a
+desktop) pressed to leave: nothing, press after press. Only the card's own Collect closed it.
+*The cause:* Back closes a layer that names no control of its own by pressing its button whose words read as a way out (Back, Close,
+Not now, Skip, Continue, Done, OK). A chest's one button reads "Collect" (or "Collect all"), so Back found nothing to press and fell
+through to a tap on the card, which only hurries a chest that is still opening.
+*The fix:* the chest's layer names its button (`.chestGo` in `BACK_LAYERS`, `src/backRules.ts`; tested in `test/phone-back.test.ts`).
+While the chest is still opening the button is hidden, so the first Back hurries it as before, and the next collects.
+
+**4. The Long Road's pick of Boons could open in the middle of a fight.**
+*What the player saw:* the mid-boss won, the next wave's Fight! pressed quickly, and a few seconds into that fight the "Spoils of the
+mid-boss" card came up over it, the fight going on unseen underneath.
+*The cause:* the pick waits until the wave's result card and any other card are gone (`offerBoonsWhenClear`), looking again every
+300 ms, but it never looked at the board. A notice still up as the player began the next fight (the king's level plate over the
+mid-boss's result, a tip) kept it waiting, and when the notice went it opened, whatever the board was doing.
+*The fix:* it is raised only over a deploy with nothing on it (`boonPickNow` in `src/roadRules.ts`, tested in
+`test/road-boons.test.ts`). With a fight begun, or the camp up, the offer stays on the run and the next deploy raises it. And a road
+run carried on from the road's page raises a pick that was waiting when it was left, as the armies' Continue does (it used to come
+a wave late).
+
+**5. A tap on a button's icon could do nothing (the ghost-click guard swallowed it).**
+*What the player saw:* on an army's page at 360 px wide, a tier pill (Normal, Hard, Elite...) tapped in its middle did not choose the
+tier; tapped a little higher, on its name, it did. All five pills, every time.
+*The cause:* the ghost-click guard (`tapGuard.ts`, MENU-GLITCH) swallows a click that lands on something unrelated to what the finger
+went down on, so a tap that opens a panel does not also press what of the panel is under the finger. A phone aims a tap's click
+afresh, and a finger down on a button's icon (the pill's star) often has its click aimed at the label beside it (the pill's count):
+two siblings inside one button, neither inside the other, which the rule read as unrelated. The tap's own click was swallowed. It
+is not about tiers: any button with an icon beside its words has such a seam.
+*The fix:* a click that lands in the very control the finger went down in (one button, link or label) is always the tap's own
+(`isGhostClick`'s `sameControl`, `src/tapGuardRules.ts`; tested in `test/tap-guard.test.ts`). The players now record every tap a
+guard swallows (`swallowed` in the report), to be read.
+
+**6. Small things on the same screens.**
 - The auto summary's button said "To the armies" after a loss, and went to the camp: it says "Home" there, and "Continue" when the
   day's auto runs ran out (the last fight's own card comes next).
 - The auto summary listed "Gear found 0" on every replay (the lasting gear is gone since KEPT-RELICS 4): the row shows only when

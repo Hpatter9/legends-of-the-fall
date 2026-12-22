@@ -71,6 +71,21 @@ function inPage() {
   window.addEventListener('error', (e) => wd.errors.push(`error: ${e.message} @ ${(e.filename ?? '').split('/').pop()}:${e.lineno}`));
   window.addEventListener('unhandledrejection', (e) => wd.errors.push(`rejection: ${String(e.reason?.stack ?? e.reason).slice(0, 400)}`));
   document.addEventListener('webglcontextlost', () => wd.errors.push('contextlost'), true);
+  // (a real tap whose click one of the page's guards swallowed: kept, with where the finger went down and where the click landed, to be read:
+  //  a ghost click rightly stopped, or a button that did not answer)
+  wd.swallowed = [];
+  let downOn = null;
+  const name = (e) => (e instanceof Element ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.split(' ').slice(0, 2).join('.')}` : ''}` : String(e));
+  addEventListener('pointerdown', (e) => (downOn = e.target), true);
+  const sip = Event.prototype.stopImmediatePropagation;
+  Event.prototype.stopImmediatePropagation = function () {
+    if (this.type === 'click' && this.isTrusted && wd.swallowed.length < 60) {
+      const t = this.target;
+      const ctl = (n) => (n instanceof Element ? n.closest('button, a, label, [role=button]') : null);
+      wd.swallowed.push(`down on ${name(downOn)}${ctl(downOn) ? ` in ${name(ctl(downOn))}` : ''}, click on ${name(t)}${ctl(t) ? ` in ${name(ctl(t))}` : ''}`);
+    }
+    return sip.call(this);
+  };
   /** `ms` of the game's own time, in frames of 33 ms. */
   window.__run = (ms) => {
     const g = window.__game;

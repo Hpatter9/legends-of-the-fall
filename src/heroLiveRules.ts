@@ -483,7 +483,7 @@ export function liveOf(b: Battle, u: Unit, stat?: HeroStat, base?: StatNumbers, 
   if (b.bonds?.some((p) => p.a === u.id || p.b === u.id)) notes.push(bondLine(b, u));
   const xpv = opts.xp?.(u);
   const shielded = !!u.shield && u.shield.hp > 0 && u.shield.until > b.t;
-  if (xpv?.fight) notes.push(`About +${Math.round(xpv.fight)} XP from this fight so far (paid when it ends, before bonuses)`);
+  if (xpv?.fight) notes.push(`About +${Math.round(xpv.fight)} XP from this fight so far (paid when it ends)`);
   return {
     id: u.id,
     kind: u.def,

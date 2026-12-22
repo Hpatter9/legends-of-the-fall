@@ -28,6 +28,11 @@ export interface SpellNode {
   s?: 'a' | 'b';
   /** KING-FIRST 9: the passive chosen for it (1 to 3), if any (`spellPassives.ts`). */
   p?: 1 | 2 | 3;
+  /** FIX-PAID 2: an old save knew this spell before the tree, so it is learnt free: no point is owed for it, a reset keeps it and it cannot
+   *  be given back (as the king's first two). */
+  f?: true;
+  /** FIX-PAID 2: its Enhancement came free with an old save's rank 3 (no point owed, kept through a reset). */
+  fe?: true;
 }
 /** One king's tree. */
 export interface KingTree {
@@ -110,8 +115,14 @@ export const KEYS: Readonly<Partial<Record<SchoolId, KeyPassive[]>>> = {
     { id: 'gilded_necromancer:legion', name: 'Gilded Legion', text: 'Your dark magic strikes 20% harder', mods: { harm: 0.2 } },
   ],
 };
+/** Gilded Bones, the one ward passive that grows summons and not heals and shields. */
+export const RISEN_PASSIVE = 'gilded_necromancer:ward';
 /** What a passive's next rank does, in words. */
 export function passiveWords(p: Passive): string {
+  // (FIX-PAID 2: Gilded Bones has a line of its own: the Death school has no heal or shield for a ward share to grow; it grows what the
+  // school raises instead: the wraiths, grave warriors and champions of Raise Dead, Army of the Dead and Grave Echo, and the wolves of
+  // Call the Wolves: `risen` in `spells.ts`. Not Resurrect: a hero rises with the share of health its card says.)
+  if (p.id === RISEN_PASSIVE) return 'the dead you raise and the wolves you call 5% stronger a rank';
   switch (p.kind) {
     case 'harm': return 'harm spells 5% stronger a rank';
     // (FIX-PAID: it said "heals, shields and buffs"; no buff grows with it: a haste, a rally or a guard is a fixed share, as its card says)
@@ -145,17 +156,29 @@ export function treeOf(m: Pick<Meta, 'king'>, schoolId: string | undefined): Kin
 /** The place of a spell in its school (0 to 9), or -1. */
 const placeIn = (schoolId: SchoolId, id: SpellId) => SCHOOLS[schoolId].spells.indexOf(id);
 
-/** The points spent in a tree. */
+/** The points spent in a tree. (FIX-PAID 2: what an old save brought with it, `f` and `fe`, was never paid for and is not counted.) */
 export function pointsSpent(t: KingTree, schoolId: SchoolId): number {
   let n = 0;
   for (const [id, node] of Object.entries(t.nodes) as [SpellId, SpellNode][]) {
     if (!node) continue;
-    if (placeIn(schoolId, id) >= FREE_PLACES) n++;
-    n += Math.max(0, node.r - 1) + (node.e ? 1 : 0) + (node.s ? 1 : 0);
+    if (placeIn(schoolId, id) >= FREE_PLACES && !node.f) n++;
+    n += Math.max(0, node.r - 1) + (node.e && !node.fe ? 1 : 0) + (node.s ? 1 : 0);
   }
   for (const r of Object.values(t.passives)) n += r;
   if (t.key) n++;
   return n;
+}
+/** What a tree holds, for its gates ("Opens at N points spent"): the points spent and what an old save brought free, counted as it was
+ *  before it was made free. (FIX-PAID 2: made free and left out, an old save's passive row or Key shut again for anything new; no save
+ *  loses a thing it could do.) */
+export function pointsIn(t: KingTree, schoolId: SchoolId): number {
+  let free = 0;
+  for (const [id, node] of Object.entries(t.nodes) as [SpellId, SpellNode][]) {
+    if (!node) continue;
+    if (placeIn(schoolId, id) >= FREE_PLACES && node.f) free++;
+    if (node.e && node.fe) free++;
+  }
+  return pointsSpent(t, schoolId) + free;
 }
 /** The points a king may spend: the crown's, and an old save's refunded marks. */
 export const pointsHeld = (m: Pick<Meta, 'king' | 'armies'>): number => kingPoints(m) + (m.king?.bonus ?? 0);
@@ -220,7 +243,7 @@ export function passiveBlock(m: Pick<Meta, 'king' | 'armies'>, schoolId: string 
   if (!p) return 'No such passive';
   const t = treeOf(m, s.id);
   if ((t.passives[pid] ?? 0) >= PASSIVE_RANKS) return 'At its top rank';
-  if (pointsSpent(t, s.id) < p.need) return `Opens at ${p.need} points spent`;
+  if (pointsIn(t, s.id) < p.need) return `Opens at ${p.need} points spent`;
   if (pointsFree(m, s.id) < 1) return 'No skill point free: level your king';
   return null;
 }
@@ -237,7 +260,7 @@ export function keyBlock(m: Pick<Meta, 'king' | 'armies'>, schoolId: string | un
   if (!KEYS[s.id]?.some((x) => x.id === kid)) return 'No such Key Passive';
   const t = treeOf(m, s.id);
   if (t.key) return t.key === kid ? 'Already taken' : 'Only one Key Passive: respec to change it';
-  if (pointsSpent(t, s.id) < KEY_NEED) return `Opens at ${KEY_NEED} points spent`;
+  if (pointsIn(t, s.id) < KEY_NEED) return `Opens at ${KEY_NEED} points spent`;
   if (pointsFree(m, s.id) < 1) return 'No skill point free: level your king';
   return null;
 }
@@ -282,27 +305,31 @@ export const kingCastList = (m: Pick<Meta, 'king'>, schoolId: string | undefined
  *  is free. */
 export const FREE_RESPEC_BELOW = 10;
 export const RESPEC_CROWNS = 20;
-/** What resetting this king's whole tree costs now (0 when free). */
-export function respecCost(m: Pick<Meta, 'king' | 'armies'>, week: string): number {
+/** What resetting this king's tree costs now (0 when free). FIX-PAID 2 (the owner's call): the lesser of the whole reset's price and the
+ *  price of giving back, one by one, the points this tree has spent; so a reset is never dearer than the Point backs it stands for. */
+export function respecCost(m: Pick<Meta, 'king' | 'armies'>, week: string, schoolId: string | undefined): number {
   const level = kingLevel(m);
   if (level < FREE_RESPEC_BELOW || m.king?.freeWeek !== week) return 0;
-  return RESET_TIMES * RESPEC_CROWNS * level;
+  const s = schoolOf(schoolId);
+  return Math.min(RESET_TIMES, pointsSpent(treeOf(m, s.id), s.id)) * RESPEC_CROWNS * level;
 }
-/** A whole reset costs this many single refunds once the week's free one is used. */
+/** A whole reset costs at most this many single refunds once the week's free one is used. */
 export const RESET_TIMES = 10;
 /** Reset this king's tree to its first two (slots kept where the spell is still learnt). Pays `respecCost`; the week's free reset is used if
  *  it is the free one. False (and nothing changed) when too poor. */
 export function respec(m: Pick<Meta, 'king' | 'armies' | 'crowns'>, schoolId: string | undefined, week: string): boolean {
   const s = schoolOf(schoolId);
-  const cost = respecCost(m, week);
+  const cost = respecCost(m, week, s.id);
   if (m.crowns < cost) return false;
   m.crowns -= cost;
   const level = kingLevel(m);
-  if (level >= FREE_RESPEC_BELOW && cost === 0) m.king!.freeWeek = week;
+  if (level >= FREE_RESPEC_BELOW && m.king?.freeWeek !== week) m.king!.freeWeek = week;
   const t = treeOf(m, s.id);
   // (FIX-PAID: the first two stay learnt, so the passive chosen for each stays chosen: it cost nothing and a reset gives nothing back for it)
   const was = t.nodes;
-  t.nodes = Object.fromEntries(s.spells.slice(0, FREE_PLACES).map((id) => [id, { r: 1, ...(was[id]?.p ? { p: was[id]!.p } : {}) } as SpellNode]));
+  // (FIX-PAID 2: so do the spells an old save brought with it, and an Enhancement that came with one: they were never bought with a point)
+  const kept = s.spells.filter((id, i) => i < FREE_PLACES || was[id]?.f);
+  t.nodes = Object.fromEntries(kept.map((id) => [id, { r: 1, ...(was[id]?.e && was[id]?.fe ? { e: true, fe: true } : {}), ...(was[id]?.p ? { p: was[id]!.p } : {}), ...(was[id]?.f ? { f: true } : {}) } as SpellNode]));
   t.passives = {};
   delete t.key;
   t.slots = t.slots.filter((id) => !!t.nodes[id]);
@@ -330,10 +357,11 @@ export function refund(m: Pick<Meta, 'king' | 'armies' | 'crowns'>, schoolId: st
   } else if (what.spell) {
     const node = t.nodes[what.spell];
     if (!node) return false;
+    // (FIX-PAID 2: what an old save brought free gives no point back, so it is not taken: `canRefund`)
     if (node.s) delete node.s;
-    else if (node.e) delete node.e;
+    else if (node.e && !node.fe) delete node.e;
     else if (node.r > 1) node.r--;
-    else if (placeIn(s.id, what.spell) >= FREE_PLACES) {
+    else if (placeIn(s.id, what.spell) >= FREE_PLACES && !node.f) {
       delete t.nodes[what.spell];
       t.slots = t.slots.filter((x) => x !== what.spell);
     } else return false;
@@ -381,22 +409,56 @@ export function armKing(b: Battle, fx: KingFx): void {
  * save knows is learnt free; the marks it spent on ranks come back as points (`KingRecord.bonus`, for every king), and a spell it had at rank 3
  * keeps its rider as a free Enhancement; the slots take its equipped spells of the school, in cast order, then the school's learnt ones. Done
  * once a save (`KingRecord.converted`); a king first chosen later starts from its first two.
+ *
+ * FIX-PAID 2 (the owner's call): free means free. The spells and the Enhancement the save brings are marked (`SpellNode.f`, `fe`) and no
+ * point is owed for them; they used to be counted as points spent, so a long-time player's next level-ups gave nothing to spend. A save
+ * turned under the old rule is put right on its next load (`healOld`).
  */
-export function convertOld(m: Pick<Meta, 'king' | 'spellbook'>, schoolId: string | undefined): void {
+export function convertOld(m: Pick<Meta, 'king' | 'spellbook' | 'armies'>, schoolId: string | undefined): void {
   const k = (m.king ??= { xp: 0 });
-  if (k.converted) return;
+  if (k.converted) return healOld(m);
   k.converted = true;
+  k.freed = true;
   const s = schoolOf(schoolId);
   const t = treeOf(m, s.id);
   const l = m.spellbook;
-  for (const id of s.spells) if (l.owned.includes(id) && !t.nodes[id]) t.nodes[id] = { r: 1 };
+  for (const id of s.spells) if (l.owned.includes(id) && !t.nodes[id]) t.nodes[id] = placeIn(s.id, id) >= FREE_PLACES ? { r: 1, f: true } : { r: 1 };
   let marks = 0;
   for (const [id, r] of Object.entries(l.ranks ?? {}) as [SpellId, number][]) {
     const rank = Math.max(1, Math.min(3, Math.floor(r ?? 1)));
     marks += rank - 1;
-    if (rank >= 3 && t.nodes[id]) t.nodes[id]!.e = true;
+    if (rank >= 3 && t.nodes[id] && !t.nodes[id]!.e) {
+      t.nodes[id]!.e = true;
+      t.nodes[id]!.fe = true;
+    }
   }
   k.bonus = (k.bonus ?? 0) + marks;
   const order = [...l.equipped, ...(l.open ? [l.open] : []), ...s.spells];
   t.slots = [...new Set(order.filter((id) => !!t.nodes[id] && SPELLS[id]))].slice(0, KING_SLOTS);
+}
+
+/**
+ * FIX-PAID 2: a save turned into its tree under the old rule, put right once (`KingRecord.freed`). What it brought was counted as points
+ * spent, and which spells those were was not written down, so they are read from what the save still holds: a learnt spell the old book knew
+ * (`spellbook.owned`) that never had its learning's moment (`KingRecord.shown`, noted each time a spell is learnt on the King page) came with
+ * the save and is marked free; so is the Enhancement of a spell the old book had at rank 3. Nothing is taken: no spell, rank, Enhancement or
+ * passive changes. Should a tree still owe more points than the crown holds after that, the debt is forgiven (`bonus`), so the points to
+ * spend are never below nothing and the next level's point can be spent. Changes `m`.
+ */
+export function healOld(m: Pick<Meta, 'king' | 'spellbook' | 'armies'>): void {
+  const k = m.king;
+  if (!k || !k.converted || k.freed) return;
+  k.freed = true;
+  const l = m.spellbook;
+  let debt = 0;
+  for (const [school, t] of Object.entries(k.trees ?? {}) as [SchoolId, KingTree | undefined][]) {
+    if (!t || !SCHOOLS[school]) continue;
+    for (const [id, node] of Object.entries(t.nodes) as [SpellId, SpellNode][]) {
+      if (!node) continue;
+      if (placeIn(school, id) >= FREE_PLACES && l.owned.includes(id) && !k.shown?.includes(id)) node.f = true;
+      if (node.e && Math.floor(l.ranks?.[id] ?? 1) >= 3) node.fe = true;
+    }
+    debt = Math.max(debt, pointsSpent(t, school) - pointsHeld(m));
+  }
+  if (debt > 0) k.bonus = (k.bonus ?? 0) + debt;
 }

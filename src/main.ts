@@ -38,7 +38,7 @@ import { showRecap } from './recapView';
 import { foundRow } from './foundRow';
 import { campArtReady } from './camp';
 import { comebackTips, type ComebackGo } from './sim/comeback';
-import { ARMIES, armyById, theArmy, armyIndex, armyXpShare, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
+import { ARMIES, armyById, theArmy, armyIndex, bossOf, armyUnlocked, clearedCount, landsOf, settleWave, waveFoes, type ArmyPay } from './sim/armies';
 import { drawRunStars } from './armiesView';
 import { settleArmyRun, type StarResult } from './sim/armyStars';
 import { settleArmyOres, type ArmyOres } from './sim/awakenMats';
@@ -48,7 +48,7 @@ import { TIERS, tierOf } from './sim/tiers';
 import { ALL_HEROES, formOf, UNITS } from './sim/units';
 import { heroName } from './sim/heroNames';
 import { arrowOf, deployChip } from './armyWeaknessRules';
-import { isRested, RESTED_RUNS, RESTED_XP, restedOf, restedXp, withoutHall } from './sim/hall';
+import { isRested, RESTED_RUNS, RESTED_XP, withoutHall } from './sim/hall';
 import { openArmyMatchCard } from './armyMatchView';
 import { classSigil } from './classSigil';
 import { ARMY_MATCH } from './sim/armyWeakness';
@@ -82,11 +82,11 @@ import { cardDue, cardKey, dueScene, lossMoments, markCard, markSeen, seenScene 
 import { onAwakened } from './awakenView';
 import { SCENES, SCENE_ORDER, type Moment, type Scene } from './sim/sceneScripts';
 import { previewFrames } from './render/sceneClock';
-import { siteLevel, xpRate } from './sim/castle';
+import { siteLevel } from './sim/castle';
 import { heroStats } from './sim/talents';
 import { runKitStats, settleFinds } from './sim/runGear';
 import { powerOf, powerText } from './sim/power';
-import { benchXp, fightXp, gainXp, levelOfKind, progressOf, type LevelUp } from './sim/levels';
+import { gainXp, levelOfKind, progressOf, type LevelUp } from './sim/levels';
 import { levelBadge } from './levelBadge';
 import { ratingOf, STAR_CROWNS, STAR_GOLD, type Rating } from './sim/stars';
 import { autoDeploy, autoRound, gearCount, pickSquad } from './sim/autoplay';
@@ -130,7 +130,7 @@ import { showThemeBanner } from './themeView';
 import { chestPicture } from './chestStash';
 import { clearNotices, noteNotice, toastAchievements, toastLines, toastStones, toldNotices } from './achievementsView';
 import { knownClues, WEAKNESS, weakLines } from './sim/weakness';
-import { farSight, marchCrowns, marchDef, marchPay, ordersLine, routeLand, withVigil } from './sim/march';
+import { farSight, marchCrowns, marchDef, ordersLine, routeLand, withVigil } from './sim/march';
 import { defaultPicks, marchChoice, ordersOf } from './marchCard';
 import { bondLines, bondSnapshot, pairWords, placedPairs } from './sim/bonds';
 import { nemesisLines, type NemNote } from './sim/nemesis';
@@ -154,7 +154,8 @@ import { tauntFor, wavesTaunts } from './tauntCutRules';
 import { dreadOf } from './sim/nemesisTraits';
 import { startNemesisTally, tallyNemesis, type NemesisTally } from './sim/nemesisLog';
 import { bondScenesDue } from './sim/bondScenes';
-import { legacyBoost, legacySnapshot, mentoredXp } from './sim/legacy';
+import { legacyBoost, takeLegacy } from './sim/legacy';
+import { liveXp, paidXp, restedFor } from './sim/fightPay';
 import { roomOpen } from './sim/rooms';
 import { readyQuests, ultsIn } from './sim/quests';
 import { castOf, castWords, mayFight, notReady, notReadyWords, questBattleById, questBossOf } from './sim/questBattles';
@@ -166,7 +167,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -841,9 +842,11 @@ class Game {
         // (FIX-RUNS: the daily shares the armies' save slot: with a run going its Fight! asks first, as the army page's does)
         const going = loadRun();
         const leave = going && !going.over ? campRunLabel(going) : null;
-        showDailyStart(this.meta, todayKey(), (auto) => {
-          this.startRun(startDaily(this.meta, todayKey()));
-          if (auto) this.beginAuto({ daily: todayKey() }, auto);
+        // (FIX-LATE-GAME: the day the card showed is the day that starts, though midnight pass while it is read: its boss, its heroes, its record)
+        const date = todayKey();
+        showDailyStart(this.meta, date, (auto) => {
+          this.startRun(startDaily(this.meta, date));
+          if (auto) this.beginAuto({ daily: date }, auto);
         }, () => this.home.open(), leave);
       },
       onScene: () => this.syncScene(),
@@ -1563,7 +1566,11 @@ class Game {
   private offerBoonsWhenClear(): void {
     const go = (): void => {
       if (!this.run.boons?.length) return;
-      if (!$('result').hidden || this.cardUp()) return void setTimeout(go, 300);
+      // (FIX-RUNS: only ever over a deploy: a fight begun while another card was still up used to get the pick in its middle; the offer
+      // stays on the run and the next deploy looks for it again, `boonPickNow`)
+      const now = boonPickNow({ phase: this.b.phase, campUp: this.homeUp || !$('home').hidden, resultUp: !$('result').hidden, cardUp: this.cardUp() });
+      if (now === 'later') return;
+      if (now === 'wait') return void setTimeout(go, 300);
       const buffWas = JSON.stringify(this.run.buff ?? null);
       openBoonPick(this.run, this.meta, (took) => {
         saveRun(this.run);
@@ -2071,6 +2078,9 @@ class Game {
     // (FORMATIONS-FIT: the shape picked is read first, so heroes set out in it stand in it)
     setFormations(this.b, autoPlaceOpen(this.meta), pickedFormation(this.meta.formations, this.run.mode));
     if (!fight(this.b)) return;
+    // (FIX-FINGERS: a fight that ended with a spell half aimed left the aim's slow pace (or, with Pause while aiming, its stop) behind:
+    // the pace is stepped only while a fight is on, so the next fight opened slowed or stopped until it eased back. Each fight begins at its own pace)
+    this.aimPace = 1;
     coach.event('fight');
     // (EIDOLONS: the fight may call the chosen Eidolon when the War Horn is full; a mid-boss wave's boss counts as an elite, and an Eidolon
     // in its own trial as a great being, EIDOLON-TRIAL)
@@ -3704,11 +3714,8 @@ class Game {
       // (RUN-TALLY: the whole run so far, by the hero's kind, and the runes it wears, read only mid-fight)
       runOf: (u) => ({ before: this.runBefore[u.def], label: this.runTallyLabel() }),
       wornOf: (u) => (this.run.runes && !heroOf(this.run, u.tag ?? -1)?.guest ? this.run.runes.worn[u.def] : undefined),
-      xpOf: (u) => {
-        const p = progressOf(this.meta.xp[u.def] ?? 0);
-        if (p.level !== (u.level ?? 1)) return undefined;
-        return { into: p.into, need: p.need, fight: fightXp(this.b)[u.def] };
-      },
+      // (FIX-PAID 2: what the fight will really pay it, by the settle's own sum: `fightPay.ts`)
+      xpOf: (u) => liveXp(this.meta, this.run, this.b, u),
     });
     // (DEPLOY-INSPECT: the same panel on the deploy screen, in the bench's place above the buttons; "‹ Back" lets the hero go)
     this.inspect = new HeroLivePanel({
@@ -4744,11 +4751,8 @@ class Game {
       const load = loadoutOf(this.meta);
       if (load) run.keptRelics = load;
     }
-    // (and of the mentors' perks)
-    if (run.mode?.kind === 'army' && !run.legacy) {
-      const snap = legacySnapshot(this.meta, this.meta.party);
-      if (Object.keys(snap).length) run.legacy = snap;
-    }
+    // (and of the mentors' perks: every run's, whatever its mode, FIX-PAID 2)
+    takeLegacy(this.meta, run);
     this.run = run;
     this.syncPool();
     this.placed.clear();
@@ -6221,7 +6225,7 @@ class Game {
       const offersBefore = (this.meta.quests?.offers ?? []).map((o) => o.id);
       // (HALL-OF-HEROES, FIX-PAID: who came to this army run rested, asked before the settle: a run's last fight starts their rest again
       // there, and its XP is paid further down)
-      const cameRested = run.mode?.kind === 'army' ? restedOf(this.meta, run.roster.filter((h) => !h.guest).map((h) => h.kind)) : [];
+      const cameRested = restedFor(this.meta, run);
       const settled: Parameters<typeof settleRun>[2] = { won, stage, stars: rating.stars, battle: b, stats: this.stats, ults: this.ultsFired, nemesis: this.nemTally, day: todayKey() };
       const earned = settleRun(this.meta, run, settled);
       // (NEMESIS-DEPTH, idea 6: an auto-replay never spares: one kneeling is slain at once)
@@ -6261,19 +6265,18 @@ class Game {
       this.earned.push(...joined);
       // (FIRST-HOUR 3: the hero a first clear gave has its join reveal with them)
       if (this.runStars?.hero) this.earned.push(this.runStars.hero);
-      // (a quest battle replayed for practice pays nothing, XP neither)
-      const gains = run.mode?.kind === 'quest' && run.mode.practice ? {} : fightXp(b, xpRate(this.meta.castle) * tierOf(tierOfRun(run)).xp * (army ? armyXpShare(army, tierOfRun(run)) * marchPay(run.orders).xp : run.mode?.kind === 'road' && fixed ? armyXpShare(fixed) : 1));
-      // (the heroes of the run that sat out the fight earn a small share, to power-level the low ones)
-      const bench = benchXp(gains, run.roster.filter((h) => !h.guest).map((h) => h.kind));
+      // (a quest battle replayed for practice pays nothing, XP neither; FIX-PAID 2: the sum is the sim's, the one the live stats show
+      // mid-fight, `paidXp`: the Library's, the tier's and the run's rates, the bench's small share, the apprentices' and the rested)
+      const xpPay = paidXp(this.meta, run, b, cameRested);
+      const { gains, bench } = xpPay;
       // (JRPG-RECAP: each kind's XP before this fight paid, for the run's end screen)
       noteXpStart(run, Object.fromEntries(Object.keys({ ...gains, ...bench }).map((k) => [k, this.meta.xp[k] ?? 0])));
-      // (GUEST-HERO: the guest's share stays with the guest, for this run: nothing lasting for its kind)
-      // (DEPTH-BUILD: an apprentice below half its mentor's level earns half again, `legacy.ts`)
       const fielded = b.units.filter((u) => u.side === 'hero' && u.owner === undefined && !UNITS[u.def].summon && this.meta.unlocked.includes(u.def)).map((u) => u.def);
       // (HERO-RISE: the fielded heroes of the save as they stood before this wave's XP and skill use, for the plates over them after)
       const riseBefore = new Map([...new Set(fielded)].map((k) => [k, shotOfHero(this.meta, k, () => startBattle(1, []))] as const));
-      // (HALL-OF-HEROES: in an army run, a rested hero earns half again, `restedXp`)
-      const ups = gainXp(this.meta, (run.mode?.kind === 'army' ? (x: Record<string, number>) => restedXp(this.meta, x, cameRested) : (x: Record<string, number>) => x)(mentoredXp(this.meta, { ...splitGuestXp(run, gains).lasting, ...bench })));
+      // (GUEST-HERO: the guest's own share is kept on the guest, for this run, `splitGuestXp`; the save is paid the rest)
+      splitGuestXp(run, gains);
+      const ups = gainXp(this.meta, xpPay.lasting);
       this.noteRecap(gains, ups.filter((u) => !(u.kind in bench)), won);
       // (QUEST-COMPLETE 2: a quest battle's record, once its last fight is in the run's books)
       if (won && noteBattleHow(this.meta, run)) saveMeta(this.meta);
