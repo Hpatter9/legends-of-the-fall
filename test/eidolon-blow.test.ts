@@ -2,6 +2,7 @@
 // held, and the fight's own frame again before the light), the throw, the numbers' places, and a creature of today's calls never left standing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { BLOWS, blowMs, chainOrder, leaps, WEB_MS, LEAST, camAt, camFrame, camOn, darkAt, flown, heldAt, layNumbers, passedAt, takenAt, thrownAt, type P } from '../src/eidolonBlowRules';
 import { SHADOW_FILMS } from '../src/eidolonShadowRules';
 import { CALL_OVER_MS } from '../src/eidolonRules';
@@ -105,4 +106,27 @@ test('no number lies on another, and all are on the screen', () => {
 
 test("today's creatures are gone before the result of a fight their strike ended", () => {
   assert.ok(LEAVE_AFTER_MS + LEAVE_FADE_MS < CALL_OVER_MS);
+});
+
+// EIDOLON-JOIN (docs/notes/eidolon-restage.md, "The join"): what must not come back on to the frame the board returns on.
+test('the cut asks the page nothing that would have it laid out, and puts off what can wait', () => {
+  const call = readFileSync('src/eidolonCall.ts', 'utf8');
+  const drop = call.slice(call.indexOf('  private dropFilm('), call.indexOf("  /** The board's middle on the page. */"));
+  assert.match(drop, /style\.visibility = 'hidden'/);
+  assert.match(drop, /setTimeout\(\(\) => \{\s+v\.removeAttribute\('src'\);\s+v\.load\(\);\s+\}, FILM_SHUT_MS\)/);
+  assert.doesNotMatch(drop, /v\.remove\(\)|display/, 'taken out of the page or its layout, it has the page laid out again');
+  assert.match(call, /private pass\([^)]*\): void \{[^}]*?if \(p\.asFilm\) return;/);
+  const view = readFileSync('src/render/blowView.ts', 'utf8');
+  assert.equal(view.match(/innerWidth/g)?.length, 1, "the screen's size is kept (`screenSize`)");
+  assert.doesNotMatch(view.slice(view.indexOf('  constructor(private e: BlowEnv)'), view.indexOf('  /** A hit of the strike has landed')), /this\.lay\(\)/, 'the numbers are laid a few frames on');
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(main, /this\.eid\?\.staged \? this\.canvasBox\(\)/);
+  assert.match(main, /if \(this\.eid\.staged\) this\.oweRefresh = 4;/);
+});
+
+test("no foe's number is due before the numbers are laid", () => {
+  const at = Number(/const LAY_AT = (\d+)/.exec(readFileSync('src/render/blowView.ts', 'utf8'))![1]);
+  // (the soonest each element shows one: fire as the stream passes, ice as the first bursts, the dawn as the first burns, lightning after its held beat)
+  assert.ok(at <= 100);
+  assert.ok(BLOWS.voltara.beats.HOLD + BLOWS.voltara.beats.HOLD_MS + 90 > at + 200);
 });

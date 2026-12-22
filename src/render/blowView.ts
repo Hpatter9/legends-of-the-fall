@@ -4,7 +4,7 @@
 // it is made of is the element's (`BlowElement`: `blowFire.ts`, `blowIce.ts`, `blowDawn.ts`, `blowVolt.ts`), and when and how far is data (`BLOWS` in `eidolonBlowRules.ts`). A new
 // Eidolon's is a `BlowSpec`, and an element if there is none of its kind. Looks only: it reads the battle and never changes it.
 
-import { Container, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
+import { Container, Graphics, Mesh, Sprite, Texture, type Geometry, type Shader } from 'pixi.js';
 import { BLOWS, camAt, camFrame, camOn, darkAt, easeInOut, easeOut, heldAt, layNumbers, seg, type BlowSpec, type Cam, type P } from '../eidolonBlowRules';
 import { Bits, Body, DARK_N, darkLook, FIG, grid, mesh, numberOf, quad } from './blowKit';
 import { FireBlow } from './blowFire';
@@ -151,12 +151,26 @@ export function warmBlow(id: string, stage: Container): void {
   num.scale.set(0.05);
   num.alpha = 0.01;
   const body = new Body(new Sprite(Texture.WHITE));
-  body.mesh.alpha = 0;
   body.set({ x: 0, y: 0, rot: 0, size: 1, hot: 1, ice: 0, rim: 1, alpha: 0.02 });
-  box.addChild(mesh(quad(0, 0, 4, 4), darkLook()), ...ELEMENTS[kind].warm(), bits.mesh, body.mesh, num);
+  // (EIDOLON-JOIN: and the renderer's own shader for large shapes, made the first time a fight draws one, at times on the cut's own frame)
+  const shape = new Graphics();
+  shape.context.batchMode = 'no-batch';
+  shape.rect(0, 0, 2, 2).fill({ color: 0, alpha: 0.01 });
+  box.addChild(mesh(quad(0, 0, 4, 4), darkLook()), ...ELEMENTS[kind].warm(), bits.mesh, body.mesh, num, shape);
   box.eventMode = 'none';
   stage.addChild(box);
   setTimeout(() => !box.destroyed && box.destroy({ children: true }), 400);
+}
+
+/** The screen's size, kept until it changes: asked for on a frame whose page has changed, it has the whole page laid out there and then. */
+let size: [number, number] | null = null;
+let watched = false;
+function screenSize(): [number, number] {
+  if (!watched) {
+    watched = true;
+    window.addEventListener('resize', () => (size = null));
+  }
+  return (size ??= [innerWidth, innerHeight]);
 }
 
 /** How long before the strike the film's cover is used for it (ms). */
@@ -168,7 +182,7 @@ export class Rehearsal {
   private box = new Container();
   private left: (() => Container)[];
   constructor(stage: Container, id: string, last: HTMLCanvasElement | null, copy: () => Sprite | null) {
-    const W = innerWidth, H = innerHeight;
+    const [W, H] = screenSize();
     const kind = BLOWS[id].element;
     const whole = (m: Mesh<Geometry, Shader>) => {
       m.scale.set(W / 4, H / 4);
@@ -210,6 +224,8 @@ export class Rehearsal {
   }
 }
 
+/** When the numbers are laid (the scene's ms): a few frames past the cut, whose own frame has enough to do, and well before the first shows. */
+const LAY_AT = 60;
 /** A number's size on the screen, of its figures'. */
 const NUMBER = 0.84;
 
@@ -228,10 +244,12 @@ export class BlowScene {
   private s: BlowStage;
   private from: { x: number; y: number; k: number };
   done = false;
+  /** The numbers are to be laid (again). */
+  private owed = true;
 
   constructor(private e: BlowEnv) {
     const spec = (this.spec = BLOWS[e.id] ?? BLOWS.askel);
-    const W = innerWidth, H = innerHeight;
+    const [W, H] = screenSize();
     this.from = { x: e.world.x, y: e.world.y, k: e.world.scale.x };
     this.bodies.position.set(this.from.x, this.from.y);
     this.bodies.scale.set(this.from.k);
@@ -263,7 +281,6 @@ export class BlowScene {
     for (const c of this.copies) c?.lit(this.el.edge);
     this.root.eventMode = 'none';
     e.stage.addChild(this.root);
-    this.lay();
   }
 
   /** A hit of the strike has landed: what it has taken from each so far, and who has fallen. */
@@ -272,7 +289,7 @@ export class BlowScene {
       f.dmg = took.get(f.id) ?? f.dmg;
       f.felled = fallen(f.id);
     }
-    this.lay();
+    this.owed = true;
   }
 
   /** The numbers, each over its foe and none on another. */
@@ -352,6 +369,10 @@ export class BlowScene {
     this.dark.visible = night > 0.003;
 
     // (the numbers: slammed down, held to be read, gone as the light comes)
+    if (this.owed && t >= LAY_AT) {
+      this.owed = false;
+      this.lay();
+    }
     for (const q of this.nums) {
       const at = t - q.at;
       q.box.visible = at >= 0 && !over;

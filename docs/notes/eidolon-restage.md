@@ -92,6 +92,31 @@ once over the whole screen, one a frame, the film covering it (`Rehearsal`); the
 page laid out afresh for the foes fallen on that frame, in any fight: it reads the kept box now. The page's own work over the strike's frame and the cut's fell from
 about 270 ms to about 115; whole frames there measured 170 to 470 from run to run, this machine's graphics being its processor. This machine does everything on its processor, the film's decoding too; nothing was measured on a phone.
 
+**The join again (EIDOLON-JOIN, FIX-SPEED).** Profiled (`tools/eidolon-restage/join.mjs --profile`), the one heavy thing left was the page being laid out in the
+middle of the strike's frame or the cut's, 35 to 70 ms of it here, because something asked for a size just after the page had changed. Now nothing does:
+
+- the screen's size and the canvas's box are kept (`screenSize`, `canvasBox`), and a film call no longer works out a pass it never shows;
+- the film is hidden, not taken out; its player is shut 450 ms later. Taken out then, the layout simply came then;
+- the numbers are laid some 60 ms after the cut, before the first is due, and a wave that ends on the strike has the page behind it brought up to
+  date four frames on, its HUD still away;
+- two shaders were built during the call, the bodies' under the film and the renderer's own for large shapes at times on the cut: both are warmed with the rest.
+
+| The page's own work, CPU x4, the middle of five or six, the two builds side by side | Before | After |
+| --- | --- | --- |
+| Askel, the wave ending on the strike: the strike's frame and the cut's together | 163 ms | 60 ms |
+| ... the longest frame from the strike on | 91 | 56 |
+| Nivra, the same | 133 | 58 |
+| ... the longest frame | 83 | 58 |
+| Askel, his foes outliving it: the two frames | 104 | 87 |
+| Nivra, the same | 114 | 103 |
+
+A single frame of 130 to 490 ms still comes now and then half a second to a second after the strike, before and after this alike; what it is was not found. The
+pictures are the same (`film.mjs --shots`, to a frame of the camera's ease, as two films of one build differ).
+
+**Memory**, the page's own process, rubbish collected first: a film adds about 30 MB while it plays and gives most of it back (6 to 44 MB more some seconds after, which
+is this machine's scatter); its player is gone. Kept for good, an Eidolon: 1.8 MB of last pictures and 2.4 MB of films. The blow leaves 5 to 18 MB on the graphics card, which the
+renderer takes back.
+
 Flashes (`flashes.py`, at most in any second): Askel 1, his short call 1, Nivra 3, her short call 1. Nivra's three are inside her film, where the frost goes over the
 camp; the landing adds none. Three is the limit, not over it.
 
