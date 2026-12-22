@@ -81,6 +81,13 @@ const SMALL = [0.44, 0.39, 0.3, 0.47, 0.33, 0.3, 0.38, 0.42, 0.29, 0.26, 0.4, 0.
 /** The room between two letters, in ems at the board's sizes. */
 const APART = 0.045;
 
+/** FIX-UI (the director's word): a chain's part on the board says its numeral and its own name, "I · Footprints in the Slag"; the chain's
+ *  name with it ("The Iron Pilgrim, I: ...") was cut off with "…" there. It is whole on the opened paper, in the Ledger and when spoken. */
+export function boardTitle(title: string): string {
+  const m = /^.+, ([IVX]+): (.+)$/.exec(title);
+  return m ? `${m[1]} · ${m[2]}` : title;
+}
+
 /** How wide a title's longest word is, in ems of the board's hand: a paper's title is set no larger than lets that word stand whole on a
  *  line, so "WANTED:" is never broken in two on a small phone. */
 export function longestWord(title: string): number {

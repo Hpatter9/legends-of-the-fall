@@ -6,11 +6,12 @@
 
 import { ARMIES, armyById, armyCleared, armyUnlocked, type Army } from './armies';
 import { BUILDING_IDS, BUILDINGS, nextCost } from './castle';
-import { levelOfKind } from './levels';
+import { levelOfKind, MAX_LEVEL } from './levels';
 import { stonesOf, type Meta } from './meta';
 import { shopPrice } from './chestShop';
 import { modeOpen } from './modeUnlock';
 import { readyToRise } from './rankUp';
+import { ravensHelp } from './unlock';
 import { roleOf } from './suggest';
 import { canLearn, pointsFree, TREES } from './talents';
 import { countTraits, traitsOf } from './traits';
@@ -108,9 +109,10 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
     if (build) out.push({ id: 'castle', text: `You can afford the next ${BUILDINGS[build].name}. Every run after this one gets it.`, button: 'Castle', go: { to: 'castle' } });
   }
   // (summoning stones waiting, or crowns enough for the cheapest chest of stones)
+  // (FIX-LATE-GAME: only while a raven can bring a hero something: with every hero owned and its oaths full, each comes home with crowns)
   const stones = stonesOf(m);
-  if (!rookeryOpen) {
-    /* (no Rookery yet: nowhere to send a raven from) */
+  if (!rookeryOpen || !ravensHelp(m)) {
+    /* (no Rookery yet: nowhere to send a raven from; or nothing left for one to bring) */
   } else if (stones > 0) out.push({ id: 'summon', text: `${stones} ${stones === 1 ? 'raven is' : 'ravens are'} sitting in the Rookery. One might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
   else if (m.crowns >= shopPrice(m, 'bronze')) out.push({ id: 'summon', text: `${count(m.crowns, 'crown')} doing nothing. A chest of ravens might find a hero who does something.`, button: 'Send ravens', go: { to: 'recruit' } });
 
@@ -128,6 +130,8 @@ export function comebackTips(m: Meta, ctx: ComebackContext, max = 4): ComebackTi
 
   // (the plain advice, when the save has little else to say)
   out.push({ id: 'ground', text: 'Tanks in the front row, shooters on high ground. The hills are there for a reason.' });
-  out.push({ id: 'again', text: 'Your heroes keep every level they earned. Each loss is XP with a bruise on it.' });
+  // (FIX-LATE-GAME: a party at the top level has no XP left to earn: the last pointer says what is still theirs to change)
+  if (party.length && party.every((k) => levelOfKind(m, k) >= MAX_LEVEL)) out.push({ id: 'again', text: 'Your heroes are as strong as levels make them. What is left to change is who marches, where they stand, and when the king casts.' });
+  else out.push({ id: 'again', text: 'Your heroes keep every level they earned. Each loss is XP with a bruise on it.' });
   return out.slice(0, Math.max(2, max));
 }

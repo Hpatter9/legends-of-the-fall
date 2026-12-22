@@ -2,6 +2,9 @@
 
 The game plays with no connection once it has been opened online once (the owner's ask: on a plane).
 
+(Since QUICK-UPDATES, `docs/notes/quick-updates.md`, the worker is `src/serviceWorker.js`: files are kept by content and served from the
+phone, an update fetches only what changed, and a browser tab keeps only what it has used. What follows is how it began.)
+
 - `build.mjs` writes `out/web/sw.js`, a service worker that caches every file at install: the page, `game.js` (which
   carries the sprites as data URLs), the backdrops, the area backdrops, the music and the icons (`FILES`).
 - Fetches go to the network first, so a new version shows as soon as there's a connection; a failed fetch, or one

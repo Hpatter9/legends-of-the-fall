@@ -50,6 +50,8 @@ async function play(saveName, size, seed) {
   let clockAt = null;
   let deadAt = null;
   let step = 0;
+  let bounces = 0;
+  let guard = { eaten: 0, ghosts: 0, on: [] };
   let atHome = 0;
   const flag = async (kind, what, l) => {
     const key = `${kind}: ${what}`;
@@ -75,7 +77,8 @@ async function play(saveName, size, seed) {
       if (Date.now() - deadAt > DEAD_MS) await flag('dead', `nothing to tap for ${DEAD_MS / 1000} s (top: ${l.top}; veils ${l.veils.join(',') || 'none'})`, l);
     } else deadAt = null;
     // (two flow screens at once; Settings and a film lie over any of them)
-    const flows = l.flows.filter((f) => f !== '#settings' && f !== '#cutscene');
+    // (nor the Rookery, which is laid over the camp)
+    const flows = l.flows.filter((f) => f !== '#settings' && f !== '#cutscene' && f !== '#gacha');
     await held(`flows ${flows.join(' + ')}`, flows.length >= 2, l, 2500);
     for (const k of [...since.keys()]) if (k.startsWith('flows ') && k !== `flows ${flows.join(' + ')}`) since.delete(k);
     // (left behind)
@@ -86,9 +89,9 @@ async function play(saveName, size, seed) {
     await held('something lit for a tip with no tip up', l.tipLit > 0 && !l.tip, l);
     await held('the spell fan open outside a fight', l.fanOpen && !fight, l);
     await held('a spell being aimed outside a fight', !!l.spell && !fight, l);
-    await held('the fight slowed for aiming with nothing aimed', fight && l.aimPace !== 1 && !l.fanOpen && !l.spell, l);
+    await held('the fight slowed for aiming with nothing aimed', fight && !l.paused && !(l.holds && Object.values(l.holds).some(Boolean)) && l.aimPace !== 1 && !l.fanOpen && !l.spell, l);
     await held('the fight paused outside a fight', !!l.paused && !fight, l);
-    for (const [c, ok] of [['heroLift', l.drag], ['spellFanOpen', l.fanOpen], ['inspectPaused', fight], ['deployInspect', l.phase === 'deploy'], ['gamePaused', !!l.paused], ['revealUp', l.cine.length > 0 || l.veils.length > 0 || l.cls.includes('revealUp') && l.top !== 'stage']]) await held(`the page still marked "${c}"`, l.cls.split(' ').includes(c) && !ok, l);
+    for (const [c, ok] of [['heroLift', l.drag || l.cls.includes('deployInspect') || !!l.lift], ['spellFanOpen', l.fanOpen], ['inspectPaused', fight], ['deployInspect', l.phase === 'deploy'], ['gamePaused', !!l.paused], ['revealUp', l.cine.length > 0 || l.veils.length > 0 || l.cls.includes('revealUp') && l.top !== 'stage']]) await held(`the page still marked "${c}"`, l.cls.split(' ').includes(c) && !ok, l);
     // (the fight's clock)
     const free = fight && !l.paused && !l.cardUp && !l.cine.length && !l.veils.length && !l.hidden && !l.fanOpen && !l.spell && l.aimPace === 1 && !l.tip && l.holds && !Object.values(l.holds).some(Boolean);
     if (!free) clockAt = null;
@@ -152,7 +155,7 @@ async function play(saveName, size, seed) {
       }
     } else atHome = 0;
     let did;
-    if (roll < careless * 0.3) { const t = pickTarget(); const gap = r.int(50); did = `double "${t.w ?? ''}" ${t.x},${t.y} (${gap} ms)`; await p.fingers.double(t, gap); }
+    if (roll < careless * 0.3) { const t = pickTarget(); const gap = r.int(50); bounces++; did = `double "${t.w ?? ''}" ${t.x},${t.y} (${gap} ms)`; await p.fingers.double(t, gap); }
     else if (roll < careless * 0.55) { const a = pickTarget(); const b = pickTarget(); did = `two fingers "${a.w ?? ''}" ${a.x},${a.y} + "${b.w ?? ''}" ${b.x},${b.y}`; await p.fingers.two(a, b, r.int(20)); }
     else if (roll < careless * (inRun ? 0.6 : 0.72)) { did = 'Back'; await p.fingers.back(); }
     else if (roll < careless * 0.86) {
@@ -178,6 +181,12 @@ async function play(saveName, size, seed) {
     // (a moment of change is pressed again at once; a still screen is given a breath)
     await p.wait(changed ? r.int(90) : 120 + r.int(380));
     last = await p.look();
+    // (what the page's tap guard swallowed in this step: a bounce only of a stutter this player made; a ghost is looked at by eye)
+    const g = await p.page.evaluate(() => { const g = window.__tapGuard; const o = { eaten: g?.eaten.splice(0) ?? [], ghosts: g?.ghosts?.splice(0) ?? [] }; return o; }).catch(() => ({ eaten: [], ghosts: [] }));
+    if (g.eaten.length && !did.startsWith('double')) await flag('tap', `a meant tap was swallowed as a bounce: ${did}`, last);
+    guard.eaten += g.eaten.length;
+    guard.ghosts += g.ghosts.length;
+    for (const x of g.ghosts) guard.on.push(`${step} ${did.slice(0, 40)} -> ${x.on.slice(0, 24)}`);
     await judge(last, await p.targets());
     seen.faces.add(face(last));
     for (const v of last.veils ?? []) seen.veils.add(v);
@@ -189,7 +198,7 @@ async function play(saveName, size, seed) {
   for (let i = 0; i < 4; i++) { await p.wait(1200); last = await p.look(); await judge(last, await p.targets()); }
   writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ name, seed, start, steps: step - 1, flags, end: { face: face(last), wallet: last.wallet }, trail }, null, 1));
   await p.context.close();
-  return { name, flags, end: face(last), start, seen: { faces: seen.faces.size, veils: [...seen.veils], phases: [...seen.phases], cine: [...seen.cine] } };
+  return { name, flags, bounces, guard, end: face(last), start, seen: { faces: seen.faces.size, veils: [...seen.veils], phases: [...seen.phases], cine: [...seen.cine] } };
 }
 
 const jobs = [];
@@ -202,6 +211,9 @@ for (const res of results) for (const f of res.flags) byKey.set(f.key, [...(byKe
 console.log(`\n${results.length} players, ${STEPS} steps each: ${byKey.size} kinds of flag`);
 for (const [k, where] of [...byKey].sort((a, b) => b[1].length - a[1].length)) console.log(`- [${where.length}] ${k}\n      ${where.slice(0, 6).join(', ')}`);
 for (const res of results) console.log(`  ${res.name} (from ${res.start}): ${res.seen?.faces} screens; ${res.seen?.phases.join(', ')}; cards ${res.seen?.veils.join(', ') || 'none'}; shows ${res.seen?.cine.join(', ') || 'none'}`);
+const sum = (f) => results.reduce((n, x) => n + (f(x) ?? 0), 0);
+console.log(`bounces made ${sum((x) => x.bounces)}, clicks swallowed as bounces ${sum((x) => x.guard?.eaten)}, as ghosts ${sum((x) => x.guard?.ghosts)}`);
+for (const x of results) for (const w of x.guard?.on ?? []) console.log(`  ghost ${x.name} step ${w}`);
 const all = { veils: new Set(), cine: new Set() };
 for (const res of results) { for (const v of res.seen?.veils ?? []) all.veils.add(v); for (const v of res.seen?.cine ?? []) all.cine.add(v); }
 console.log(`cards met: ${[...all.veils].sort().join(', ')}\nshows met: ${[...all.cine].sort().join(', ')}`);

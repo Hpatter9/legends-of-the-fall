@@ -83,5 +83,12 @@ test('no board is built before every sheet its run can draw is in', () => {
 test('the offline worker is handed every file fetched before it took charge', () => {
   const main = read('src/main.ts');
   assert.match(main, /performance\.setResourceTimingBufferSize\?\.\(5000\);/, 'the browser lists only 250 unless told');
-  assert.match(main, /if \(navigator\.serviceWorker\.controller\) register\(\);/, 'a visit with its worker registers at once');
+  // (a visit with its worker registers at once)
+  assert.match(main, /if \(navigator\.serviceWorker\.controller\) \{\n\s*navigator\.serviceWorker\.register\('sw\.js'\)/);
+  // (an installed game says so only once the files are handed over, or its worker fetches them all a second time)
+  assert.match(main, /void handOver\(\)\.catch\(\(\) => undefined\)\.then\(sayInstalled\);/);
+  // (each file is asked for through the worker, which keeps it only by its hash, never put in a cache by the page)
+  assert.match(main, /fetch\(u, \{ cache: 'force-cache' \}\)/);
+  assert.ok(!/caches\.open/.test(main), 'the page writes nothing into the worker\'s store itself');
+  assert.match(read('src/serviceWorker.js'), /if \(\(await hashOf\(buf\)\) !== hash\) return;/);
 });

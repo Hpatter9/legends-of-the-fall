@@ -1,6 +1,7 @@
 // QUEST-BOARD (the owner's ask, docs/notes/quest-board.md): six papers up at once, nothing counted until a paper is read, a claim that tears
 // the paper down and leaves its place empty until the board is opened again, the pool's fixed order (a chain's next part joining at its
 // foot), no reroll, swap or drop, an old save's quests kept, the papers' kinds and the board's places.
+import { boardTitle } from '../src/questBoardRules';
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -459,4 +460,10 @@ test("a title on the board is set so its longest word stands whole on a line, on
     const inner = box.w * (1 - l - r);
     assert.ok((inner * 0.97) / longestWord(q.title) >= 8, `${q.id}: "${q.title}" in ${inner.toFixed(0)} px`);
   }
+});
+
+test("a chain's part on the board says its numeral and its own name; any other title stands as it is", () => {
+  assert.equal(boardTitle('The Iron Pilgrim, I: Footprints in the Slag'), 'I · Footprints in the Slag');
+  assert.equal(boardTitle('The Glass Orchard, IV: A Hard Harvest'), 'IV · A Hard Harvest');
+  for (const t of ['By My Word: the Feast', 'Wanted: the Alpha, Alive Enough', 'The Goat Is Not for Sale']) assert.equal(boardTitle(t), t);
 });

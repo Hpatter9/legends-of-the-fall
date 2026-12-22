@@ -32,7 +32,8 @@
 // (KING-FIRST 6, hand casting, docs/notes/king-first-6.md, re-recorded `daily` alone: the armies'
 // strengths (the daily fights an army's foes at its strength), constants retuned for the good hand-casting player, as KING-SPELLS batch 6 did.
 // No other scenario moved.)
-import { MOVE_EVEN } from '../src/sim/battle';
+import { ARCANA_SHARE } from '../src/sim/abilities';
+import { BLOW_EVEN, MOVE_EVEN } from '../src/sim/battle';
 import { test, before, after } from 'node:test';
 // (FIX-RULES, docs/notes/fix-rules.md, re-recorded from the tests' own output every scenario with the Gorgon, the Falconer or the Shambler in it:
 // the Gorgon's base health went from 205 to 226, the Falconer's from 174 to 168 and the Shambler's ultimate fills at 0.97 for 1.04, to keep
@@ -76,6 +77,10 @@ RUNE_FLOOR.on = false;
 // (FIX-PAID 2: nor was every quickening of a hero's step counted whole, `MOVE_EVEN` in `battle.ts`: off here, so a hasted or fleet-footed
 //  hero steps on the tick as it did and every fight plays as recorded. The rule is held by its own test, `fix-paid-moves`.)
 MOVE_EVEN.on = false;
+// (FIX-PAID 2: nor were a rune's and a Boon's faster blows counted whole (`BLOW_EVEN`), nor was an Arcana rune's skill power a true share of
+//  the skill (`ARCANA_SHARE`; the greedy player of `daily` wears one): off here. Both are held by their own test, `fix-paid-relics-2`.)
+BLOW_EVEN.on = false;
+ARCANA_SHARE.on = false;
 
 // (MERGE-TWO, the owner's change to merging, re-recorded the three scenarios that hire and merge: `army`, `daily` and `tower` (two of a kind merge,
 // by the greedy player's Auto merge, and the spire's foes grow faster); every other scenario's hash is the one recorded on main)

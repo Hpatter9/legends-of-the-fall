@@ -24,7 +24,7 @@ import * as toolkit from './sim/toolkit';
 import { addUnit, canPlace, fight, heroesPlaced, isDeployTile, place, startBattle, stepBattle, TICK_MS, unitAt, unplace, type Battle, type BattleEvent, type Boost, type Unit } from './sim/battle';
 import { mvpOf, startStats, tally, type FightStats } from './sim/fightStats';
 // (`saveSlot`, through this file's `saveRun`: a run of a mode with its own slot is saved there, any other in the ordinary one)
-import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, paidOf, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
+import { hasLives, livesLeft, livesMax, settleLives, isCastHero, canJoin, sitsOut, armyOfRun, armyRun, benchFull, boostOf, chainOf, dropSlot, fightSeedOf, finish, heroOf, hireBlock, isBossRun, keepCharges, loadRun, runLays, RUN_KEY, RUN_UNREADABLE_KEY, SLOT_KEYS, loadSlot, noteFight, recycle, recycleValue, saveSlot, setSquad, squadLimit, startStage, summon, summonCost, tierOfRun, runTheme, waveArmyOf, type Owned, type Run } from './sim/run';
 import { heartsBurned, noteFightStats, notePayout, noteWave, noteXpStart, recapOf } from './sim/runRecap';
 import { waveHeadline, waveNotes, type WaveMoments } from './sim/waveCard';
 import { gainsSince, snapGains } from './sim/waveGains';
@@ -64,7 +64,6 @@ import { earn, keepUnreadable, loadMeta, needsStarter, pickStarter, heroRank, re
 import { tellUnreadable, watchSaves } from './saveNotice';
 import { flushPlan } from './flushRules';
 import { watchOtherTab } from './otherTab';
-import { answersSure } from './sureRules';
 import { showStartFailed } from './startFailed';
 import { offerAsideKeep } from './asideKeepView';
 import { browserFlags, tellStorage } from './storageNotice';
@@ -123,7 +122,7 @@ import { fastLockLine, fastOpen, tellFast } from './sim/speedLock';
 import { oweBuilt, oweEnding, oweGate, oweKeepFilm, oweRelics, oweRoad, oweSpells, oweWaystone, spellsOfMine } from './noticeRules';
 // (FILM-WIRE-2: the story films, `storyFilmRules.ts`)
 import { armyBrokenFilm, endingDue, endingFilm, introFilm, keepGrowsFilm, keepStage, markFilm, roadFilm, settleKeepFilm, storyFilmsOn, warlordFilm } from './storyFilmRules';
-import { offerFilm, playStory } from './storyFilm';
+import { offerFilm, playStory, warmIntro } from './storyFilm';
 import { playFilm } from './eidolonFilm';
 import { castleRank, castleTopRank } from './sim/keepMap';
 import { showSpellTier } from './spellTierCard';
@@ -168,7 +167,7 @@ import { openBoonPick } from './roadBoonsView';
 import { noteRoadStage, passWaystone, roadNoticeDue, roadOf, roadOpen, roadStageOf, startRoad, walkOn, type WaystonePay } from './sim/road';
 import { openRoadPage, showCheckpoint, showRoadLoss, showRoadOpen, showWaystones } from './roadView';
 import { loadStone, saveStone } from './sim/roadStones';
-import { boonPickNow, roadBack, type RoadStart } from './roadRules';
+import { boonPickNow, endStage, roadBack, type RoadStart } from './roadRules';
 import { questById } from './sim/questData';
 import { grantContent } from './sim/contentHeroes';
 import { secretsOf } from './sim/secretHeroes';
@@ -237,7 +236,7 @@ import { reducedMotion, reviveLine } from './reviveView';
 import { KingField } from './render/kingField';
 import { showKingMoment } from './kingMoment';
 import { levelMoment } from './kingMomentRules';
-import { kingCover, kingShown } from './kingFieldRules';
+import { KING_FADE, kingCover, kingHides, kingShown } from './kingFieldRules';
 import { heartFades, heartFull, heartRows, heartsLabel, HEART_FADE_MS } from './heartRowsRules';
 import { reviveIn, REVIVE_MS } from './sim/lives';
 import { Fx, loadFx } from './render/fx';
@@ -253,16 +252,16 @@ import { spellGlance, spellView, ULT_CAM, type Room } from './ultCameraRules';
 import { bfxClip, spellBfx } from './render/blenderFxRules';
 import { bfxMem } from './render/blenderFxArt';
 import { spellTiles } from './render/fxPlace';
-import { coverElements, measureSafe, onCamCover, registerCamCover } from './camSafe';
+import { coverElements, deployCoverBoxes, measureSafe, onCamCover, registerCamCover } from './camSafe';
 import { easeRect, type Rect } from './render/safeRectRules';
 import { combatRange, combatZoom, engagedAt, followView, heatOf, manualHeld, returnEase, tileKey, type HotSpot } from './render/followCamRules';
 import { whichCast } from './fightHudRules';
-import { deployBox, deployFit, deployView, type Top } from './render/deployCam';
+import { deployBox, deployClear, deployFit, deployView, type Top } from './render/deployCam';
 import { pinchZoom, wheelZoom, zoomAbout, zoomLimits } from './render/fightCam';
 import { titleOf } from './render/bossTitles';
 import { at, depth, FOOT, HH, landmarkBounds, rawAt, setFrame, TH, TW } from './render/iso';
-import { bindDuck, bindMute, duck, setMusic, endFight, endVictory, endWave, holdSound, play, playEvents, setScene, setup, startFight } from './render/sound';
-import { BOSS_TRACK, endOfFight, trackOfRun } from './render/battleMusic';
+import { bindDuck, bindMute, bossArrives, duck, endFight, endVictory, endWave, holdSound, listenForTaps, play, playEvents, setScene, setup, startFight } from './render/sound';
+import { endOfFight, trackOfRun } from './render/battleMusic';
 import { sceneOf } from './render/audioRules';
 import { colLeft, viewH, viewW } from './viewport';
 import { installTapGuard } from './tapGuard';
@@ -587,6 +586,8 @@ class Game {
     } catch {
       /* storage that cannot be read: the title waits its turn */
     }
+    // (INTRO-SHADOW: the intro is fetched behind them, so it is in by Begin on all but the slowest connection)
+    if (fresh) warmIntro();
     const title = fresh ? fontsIn.then(() => titleBeat()) : null;
     // (FIX-SPEED 2, docs/notes/fix-speed.md: the fighters' sheets are no longer all waited for here: the worn ruler's alone, and below,
     //  once the save and its run are read, the sheets the first screens draw (`firstSheets`); the rest come behind)
@@ -2091,7 +2092,7 @@ class Game {
       play(tl.mode === 'full' ? 'sceneBoss' : 'boom');
       if (tl.mode === 'full') {
         duck(false, 'bossDrone');
-        setMusic(BOSS_TRACK);
+        bossArrives();
       }
     }
     const jolt = shakeAt(tl, t, reduced, it.lastT);
@@ -2175,7 +2176,7 @@ class Game {
     if (this.entranceShade.parent && !this.entranceShade.destroyed) this.entranceShade.parent.removeChild(this.entranceShade);
     duck(false, 'bossDrone');
     // (skipped before the name landed: the boss track still comes in)
-    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) setMusic(BOSS_TRACK);
+    if (it.started && it.mode === 'full' && it.lastT < it.tl.impact) bossArrives();
     this.zoom = this.tzoom = 1;
     this.focus();
   }
@@ -2654,7 +2655,8 @@ class Game {
     // (EIDOLON-EPIC: the king on his disc steps out of an Eidolon's call: he fades as it begins and comes back once it is over, so nothing
     // of his stands in a strike's frame)
     {
-      const want = this.eid.playing ? 0 : 1;
+      // (FIX-RUNS: and he is seen through while he stands before a hero, or before the tile one is being set on: `kingHides`)
+      const want = this.eid.playing ? 0 : this.kingInTheWay() ? KING_FADE : 1;
       const r = this.kingField.root;
       r.alpha = reducedMotion() ? want : r.alpha + (want - r.alpha) * Math.min(1, Math.min(dt, 250) / 220);
       if (Math.abs(r.alpha - want) < 0.01) r.alpha = want;
@@ -3386,6 +3388,8 @@ class Game {
     const L = colLeft();
     const r = measureSafe({ x0: L, y0: 0, x1: L + viewW(), y1: viewH() });
     this.safeTo = { x0: r.x0 - L, y0: r.y0, x1: r.x1 - L, y1: r.y1 };
+    // (FIX-RUNS: and everything that lies over a deploy's board, the small controls too, for its own framing: `deployClear`)
+    this.deployCovers = deployCoverBoxes().map((c) => ({ x0: c.x0 - L, y0: c.y0, x1: c.x1 - L, y1: c.y1 }));
     if (snap || reducedMotion()) this.safe = { x: this.safeTo.x0, y: this.safeTo.y0, w: this.safeTo.x1 - this.safeTo.x0, h: this.safeTo.y1 - this.safeTo.y0 };
   }
 
@@ -3552,7 +3556,37 @@ class Game {
     if (!box) return null;
     const { lo, hi } = this.camLimits();
     // (FIRST-FIVE: set down on the board, the rows comfortably inside, rather than centred on them with the void beyond the near edge)
-    return deployFit(deployView(box, this.safe.w, this.safe.h, this.scale, lo, hi), box, this.bbox, this.safe.w, this.safe.h, this.scale, lo);
+    const fit = deployFit(deployView(box, this.safe.w, this.safe.h, this.scale, lo, hi), box, this.bbox, this.safe.w, this.safe.h, this.scale, lo);
+    // (FIX-RUNS: and moved until nothing of the page lies over a placement tile or a hero on one, the king in sight where there is room:
+    // worked out once for each board and each layout of the page, not each frame)
+    const key = [fit.cx, fit.cy, fit.zoom, this.scale, lo, this.safe.x, this.safe.y, this.safe.w, this.safe.h, ...this.deployCovers.flatMap((c) => [c.x0, c.y0, c.x1, c.y1]), settings().kingField !== false].join();
+    if (this.clearFor?.board !== this.b.board || this.clearFor.key !== key) {
+      const at = KingField.restOn(this.b.board);
+      const c = kingCover(at.x, at.y);
+      const { x, y, w, h } = this.safe;
+      this.clearFor = { board: this.b.board, key, view: deployClear(fit, { tops: this.placementTops(), covers: this.deployCovers, room: { x0: x, y0: y, x1: x + w, y1: y + h }, mid: { x: x + w / 2, y: y + h / 2 }, king: settings().kingField !== false ? { x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h } : null, base: this.scale, lo }) };
+    }
+    return this.clearFor.view;
+  }
+  private clearFor: { board: Battle['board']; key: string; view: View } | null = null;
+  private deployCovers: Rect[] = [];
+
+  /** FIX-RUNS: whether the king stands before a hero of the player's (deploying or fighting), or before the tile a held or chosen one would
+   *  be set on. Not while he acts in a fight's march or its end. */
+  private kingInTheWay(): boolean {
+    const b = this.b;
+    if ((b.phase !== 'deploy' && b.phase !== 'fight') || !this.kingField.root.visible || this.chain.active) return false;
+    const z = this.kingField.root.zIndex;
+    const spot = (u: number, v: number): { x: number; y: number; before: boolean } => {
+      const [x, y] = at(u, v, tileAt(b.board, Math.round(u), Math.round(v))?.h ?? 0);
+      return { x, y, before: z > depth(u, v) };
+    };
+    const spots = b.units.filter((u) => u.side === 'hero' && u.alive && u.u >= 0).map((u) => spot(u.u, u.v));
+    if (b.phase === 'deploy' && this.hover && this.drag?.moved) spots.push(spot(this.hover[0], this.hover[1]));
+    // (a hero chosen with a tap: any free tile may be the next tap's, so those behind him show)
+    if (b.phase === 'deploy' && !this.drag?.moved && this.chosen !== null && !this.onBoard(this.chosen)) for (let u = 0; u < b.board.w; u++) if (standable(tileAt(b.board, u, b.board.d - 1))) spots.push(spot(u, b.board.d - 1));
+    const feet = this.kingField.feet();
+    return kingHides(feet.x, feet.y, spots);
   }
 
   /** Each frame of a deploy: the camera eases in on the placement rows (a cut with reduced motion), unless the player has taken it, or an
@@ -3589,6 +3623,8 @@ class Game {
 
   /** Keep the camera over the board: no scrolling past its edge, and a board that fits stays centred. */
   private clampCam(): void {
+    // (FIX-RUNS: a deploy's own framing is already where it must be (`deployClear`); the edge's limits are for the player's pans)
+    if (this.b.phase === 'deploy' && !this.manualCam && !this.intro && !this.chain.active && !this.survey && !this.destinationReveal) return;
     const { x0, x1, y0, y1 } = this.reachBox();
     const hw = this.safe.w / 2 / (this.scale * this.zoom);
     const hh = this.safe.h / 2 / (this.scale * this.zoom);
@@ -3883,6 +3919,8 @@ class Game {
         const h = this.chosen !== null ? heroOf(this.run, Number(this.chosen)) : undefined;
         if (h) this.runeFloat.openSockets(h.kind);
       },
+      // (the same question as a hero dropped on the recycle medallion)
+      onRecycle: () => this.chosen !== null && this.recycleDropped(this.chosen),
       onClose: () => {
         this.chosen = null;
         this.lightChosen();
@@ -4044,7 +4082,6 @@ class Game {
       },
       { passive: false },
     );
-    setup();
     startAwake();
     bindMute($('mute'));
     // (the music dips under menus, sheets, the boss card and the event cards while they show)
@@ -4052,7 +4089,8 @@ class Game {
     //  judged while it is set, and a full screen is not a muffled one: docs/notes/sound-pass.md)
     for (const id of ['hmSheet', 'ptSheet', 'autoSum']) bindDuck($(id), 'sheet');
     bindDuck($('bossCard'), 'boss');
-    bindDuck($('events'), 'event');
+    // (the road's cards and the Satchel are standard menus, made as they open: they say when they are up)
+    this.events.onShow = (open) => duck(open, 'event');
     $('fight').addEventListener('click', () => this.begin());
     // (MERGE-TWO: one tap merges every pair ready, then the pairs those make, up to rank 4, and stops)
     $('mergeAll').addEventListener('click', () => {
@@ -4755,8 +4793,8 @@ class Game {
       this.syncPool();
       this.takeSpots();
       this.newBattle();
-      // (FIX-SAVES: a pick of three Boons left waiting when the page was closed is raised again as the road is taken up, as Continue
-      // raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
+      // (FIX-RUNS and FIX-SAVES: a pick of three Boons left waiting when the road was left, or the page closed, is raised again as the road is
+      // taken up, as Continue raises one for the other runs; it waited until the next wave was won, and was lost with a wave lost)
       if (this.run.boons) this.offerBoonsWhenClear();
       return;
     }
@@ -5461,8 +5499,16 @@ class Game {
   /** MERGE-MARK: a tap on a ready card's badge, or the card: the match's rim flares, a thread of gold runs to it (its card, or where it
    *  stands on the board), then the pair merges as Auto merge would (the fielded one, or the older, is the one that stays). */
   private merging = false;
+  /** FIX-FINGERS: the pair merging now, and the ready heroes tapped meanwhile, merged in turn: a tap on the next pair while the first one's
+   *  thread of gold still ran was lost. */
+  private mergingPair: readonly number[] = [];
+  private mergeNext: number[] = [];
   private tapMerge(id: number): void {
-    if (this.merging || performance.now() - this.draggedAt < 400) return;
+    if (performance.now() - this.draggedAt < 400) return;
+    if (this.merging) {
+      if (!this.mergingPair.includes(id) && !this.mergeNext.includes(id)) this.mergeNext.push(id);
+      return;
+    }
     const pair = tapMerge(mergeReady(this.run), id, false, this.b.phase === 'deploy', !!this.auto);
     if (!pair) return;
     const card = $('bench').querySelector<HTMLElement>(`.card[data-id="${id}"]`);
@@ -5480,12 +5526,15 @@ class Game {
     this.chosen = null;
     const merge = () => {
       this.merging = false;
-      if (this.b.phase !== 'deploy') return;
+      if (this.b.phase !== 'deploy') return void (this.mergeNext = []);
       const now = mergeReady(this.run).find((p) => p.includes(id));
       if (now) this.mergeHeroes(now[0], now[1]);
       this.lightChosen();
+      // (one merged into the pair just made is gone, or has no match now: passed over)
+      for (let next = this.mergeNext.shift(); next !== undefined && !this.merging; next = this.merging ? undefined : this.mergeNext.shift()) if (heroOf(this.run, next)) this.tapMerge(next);
     };
     this.merging = true;
+    this.mergingPair = pair;
     if (card && to) playMergeThread(card, to, merge);
     else merge();
   }
@@ -5515,7 +5564,10 @@ class Game {
     const placed = this.b.units.find((x) => x.side === 'hero' && x.tag === h.id && x.owner === undefined);
     const boost = this.boostFor(h);
     const u = placed ?? addUnit({ ...this.b, units: [...this.b.units] }, h.kind, -1, -1, boost, h.id);
-    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' } }));
+    this.inspect.inspect(u, deployOf(this.b, u, { power: powerOf(h.kind, boost), worn: h.guest ? undefined : this.run.runes?.worn[h.kind], sockets: !!placed && !h.guest && !!this.run.runes && !this.auto, xp: (x) => this.inspectXp(x), soFar: { before: recapOf(this.run).heroes[h.kind], label: 'This run so far' },
+      // (FIX-FINGERS: a bench hero can be recycled from here: the button for it was on the card this panel covers. Not the last hero, a
+      //  quest's required one or a guest)
+      ...(!placed && this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest ? { recycle: recycleValue(this.run) } : {}) }));
   }
 
   /** RUN-TALLY: the run tally's heading: the wave being fought. */
@@ -5682,7 +5734,8 @@ class Game {
     const token = ++this.riseToken;
     const go = () => {
       if (performance.now() > until || token !== this.riseToken) return;
-      if (!$('result').hidden || this.homeUp || this.chain.active) return void setTimeout(go, 300);
+      // (FIX-UI: and while the fight is over and its card not up yet: the plates slipped in just before it, and lay on its first lines)
+      if (!$('result').hidden || this.b.phase !== 'deploy' || this.homeUp || this.chain.active) return void setTimeout(go, 300);
       // (the march over: once every hero is on show (on the board or its bench card), or a few seconds on, whichever is first)
       shownAt ??= performance.now();
       if (items.some((i) => i.lines.length && !i.at()) && performance.now() - shownAt < 4000) return void setTimeout(go, 300);
@@ -5920,33 +5973,6 @@ class Game {
         marks.append(m);
       }
       const lv = levelBadge(this.levelOf(h));
-      const sell = document.createElement('button');
-      sell.className = 'recycle';
-      const value = recycleValue(this.run);
-      sell.textContent = `Recycle · +${value}`;
-      sell.title = `Recycle for ${value} gold (it cost ${paidOf(h)})`;
-      // (a hero of grade 2 or more asks again: a second tap within a few seconds does it)
-      let sure: ReturnType<typeof setTimeout> | undefined;
-      let askedAt = 0;
-      sell.addEventListener('pointerdown', (e) => e.stopPropagation());
-      sell.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (h.grade > 1 && !sure) {
-          sell.textContent = `Sure? +${value}`;
-          sell.classList.add('sure');
-          askedAt = performance.now();
-          sure = setTimeout(() => {
-            sure = undefined;
-            sell.textContent = `Recycle · +${value}`;
-            sell.classList.remove('sure');
-          }, 3000);
-          return;
-        }
-        // (FIX-FINGERS: a finger's bounce is no answer: it sold the hero before the question could be read)
-        if (h.grade > 1 && !answersSure(askedAt, performance.now())) return;
-        clearTimeout(sure);
-        this.recycleHero(h.id, card);
-      });
       const pw = document.createElement('span');
       pw.className = 'pw';
       pw.textContent = `Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
@@ -5969,11 +5995,9 @@ class Game {
       // (MERGE-MARK: a hero with a match ready wears the rising-star badge in the card's corner, off its face, and the gold rim that breathes
       // in step with its match's)
       if (ready.has(h.id)) markReady(card, () => this.tapMerge(h.id));
-      // (the last hero cannot be recycled)
       if (castHero) card.append(Object.assign(document.createElement('span'), { className: 'questLock', title: `${heroName(h.kind)} must fight in this quest`, innerHTML: QUEST_LOCK }));
       // (GUEST-HERO: a guest wears a GUEST badge, and is not the party's to recycle)
       if (h.guest) card.append(Object.assign(document.createElement('span'), { className: 'guestMark', textContent: 'Guest', title: `${heroName(h.kind)} is a guest: a sixth hero for this run only` }));
-      if (this.run.roster.length > 1 && !isCastHero(this.run, h) && !h.guest) card.append(sell);
       card.title = `${def.role} · Power ${powerText(powerOf(h.kind, this.boostFor(h)))}`;
       card.addEventListener('pointerdown', (e) => {
         if (this.b.phase !== 'deploy') return;
@@ -6610,7 +6634,7 @@ class Game {
             ? `The ${this.dailyBossOf(run)} holds at wave ${run.best} of ${DAILY_WAVES} · ${count(dailyCleared(run), 'wave')} cleared · ${practice ? 'practice, no reward' : `+${dailyCrowns(dailyCleared(run))} crowns`}`
             : army
             ? `${theArmy(army.name)} holds at wave ${run.best} of ${army.waves.length}. It starts again from wave 1; your heroes keep their levels.`
-            : `The run ends at stage ${run.best} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
+            : `The run ends at stage ${endStage(run)} · ${count(run.roster.length, 'hero', 'heroes')} owned · ${count(run.summons, 'hire')} · +${count(this.crownGain, 'crown')}${modeNote(run)}`);
       // (a short card's pay line drops the finds, which have lines of their own, and the dry aside)
       // (FIX-RUNS: the Long Road pays its crowns at the waystones, never by the wave: its card names no "+0 crowns" either)
       if (card && b.phase === 'won') moneyText($('summary'), qrun || run.mode?.kind === 'road' ? `+${this.gain} gold · ${clock(b.t)}` : `+${this.gain} gold · +${this.crownGain} crowns${share}${clear} · ${clock(b.t)}`);
@@ -6879,6 +6903,8 @@ function overBench(x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
 
+// (FIX-SOUND: the sound's own ear for a tap comes before the guards that may swallow it)
+listenForTaps();
 // (MENU-GLITCH: a tap that opens a panel does not also press what of it is under the finger)
 // (POPUP-GUARD: first in line, before the ghost-click guard and the page's own listeners)
 installPopupGuard();
@@ -6888,6 +6914,9 @@ performance.setResourceTimingBufferSize?.(5000);
 /** FIX-SPEED 2: settles when the game is up (its first screens' pictures in, the loading card gone). */
 let gameIsUp: () => void = () => undefined;
 const gameUp = new Promise<void>((ok) => (gameIsUp = ok));
+// (FIX-SOUND: before the game is loaded: it was set up only once a new player had met the title, the film, the king's pick and the heroes', all
+//  of them silent to every tap)
+setup();
 new Game().start().catch((err) => {
   // (FIX-SAVES 2: the line stays for the tools that look for it; the card over it is the player's way back: try again, copy the save
   // code, or start over, none of which needs the game to have started: `startFailed.ts`)
@@ -6899,32 +6928,43 @@ new Game().start().catch((err) => {
   }
 });
 
+/** FIX-SPEED 2: ask again, through a worker that has just taken charge, for every file fetched before it did, a few at a time. */
+async function handOver(): Promise<void> {
+  const sw = navigator.serviceWorker;
+  await sw.ready;
+  for (let i = 0; i < 100 && !sw.controller; i++) await new Promise((ok) => setTimeout(ok, 200));
+  if (!sw.controller) return;
+  const had = [...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin)))];
+  for (let i = 0; i < had.length; i += 4) await Promise.all(had.slice(i, i + 4).map((u) => fetch(u, { cache: 'force-cache' }).then((r) => r.arrayBuffer()).catch(() => undefined)));
+}
+
 // (the app bundles every file itself, so its page skips the service worker; the web page keeps it)
 checkAppUpdate(__GAME_VERSION__);
 if (!inApp() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  const register = (): void => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-    // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
-    // a browser tab keeps only what it has used, `sw.js`)
-    if (browserFlags().standalone) void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+  // (IPHONE-MEMORY: opened from the Home Screen, or as an installed app, the worker is told so and keeps the whole game for offline play;
+  // a browser tab keeps only what it has used, `sw.js`)
+  // (QUICK-UPDATES: said again every minute for the first half hour: a browser stops a worker's work a few minutes after the last word to
+  //  it, and a first install of the whole game on a slow connection takes longer; the worker fetches only what is still missing)
+  const sayInstalled = (): void => {
+    if (!browserFlags().standalone) return;
+    const say = (): void => void navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ kind: 'installed' })).catch(() => {});
+    say();
+    let said = 0;
+    const again = setInterval(() => (++said > 30 ? clearInterval(again) : say()), 60000);
   };
-  // (FIX-SPEED 2, docs/notes/fix-speed.md: on a first visit the worker fetches every file of the game as it installs, on the same line
-  //  as the pictures the first screens are waiting for (a fifth slower to the first deploy at 20 Mbps). With no worker in charge yet it is
-  //  registered once the game is up (the first screens' and the first run's pictures in), or after two minutes whatever happens; a visit
-  //  that already has its worker registers at once, as before. Only the moment changes: the worker is `build.mjs`'s own.)
-  if (navigator.serviceWorker.controller) register();
-  else
+  // (FIX-SPEED 2, docs/notes/fix-speed.md: on a first visit the worker's own fetching shares the line with the pictures the first screens
+  //  are waiting for. With no worker in charge yet it is registered once the game is up, or after two minutes whatever happens; a visit
+  //  that already has its worker registers at once, as before. Only the moment changes, never the worker)
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    sayInstalled();
+  } else
     void Promise.race([gameUp, new Promise((ok) => setTimeout(ok, 120000))]).then(() => {
-      register();
-      // (what the page fetched before the worker took charge is asked for again through it, so a browser tab's worker, which keeps what
-      //  the game fetches, has the first screens' files too; the browser's own cache answers, a few at a time, so nothing is fetched twice
-      //  where the host lets files be kept)
-      void navigator.serviceWorker.ready.then(async () => {
-        for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((ok) => setTimeout(ok, 200));
-        if (!navigator.serviceWorker.controller) return;
-        const had = [...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.startsWith(location.origin)))];
-        for (let i = 0; i < had.length; i += 4) await Promise.all(had.slice(i, i + 4).map((u) => fetch(u, { cache: 'force-cache' }).then((r) => r.arrayBuffer()).catch(() => undefined)));
-      }).catch(() => undefined);
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      // (what the page fetched before the worker took charge is asked for again through it: the browser's own cache answers, and the
+      //  worker keeps each file only if its hash is the one it lists (`own`). So a tab has the first screens' files too; and an installed
+      //  game is told so only after, or its worker, which fetches afresh whatever it lacks, would fetch all of them a second time)
+      void handOver().catch(() => undefined).then(sayInstalled);
     });
 }
 

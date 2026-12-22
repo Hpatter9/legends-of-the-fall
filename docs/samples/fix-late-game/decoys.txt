@@ -1,0 +1,12 @@
+Yokai Night Parade, Mythic, maxed save, 150 runs
+old    runs cleared 149/150 · waves won 2236/2237 · fights where lives bought time 7 · longest 362 s · mean 18.6 s
+fade   runs cleared 149/150 · waves won 2236/2237 · fights where lives bought time 7 · longest 362 s · mean 18.5 s
+timer  runs cleared 149/150 · waves won 2236/2237 · fights where lives bought time 1 · longest 393 s · mean 18.3 s
+fade: 5 of 150 runs differ from the old, first at run 47 wave 1, run 72 wave 1, run 76 wave 3, run 83 wave 1, run 128 wave 3
+timer: 90 of 150 runs differ from the old, first at run 1 wave 8, run 5 wave 5, run 7 wave 1, run 9 wave 9, run 10 wave 1, run 11 wave 1, run 13 wave 3, run 14 wave 9, run 15 wave 3, run 16 wave 8, run 19 wave 3, run 21 wave 8
+Yokai Night Parade, Mythic, year save, 150 runs
+old    runs cleared 35/150 · waves won 1575/1690 · fights where lives bought time 66 · longest 600 s · mean 33.8 s
+fade   runs cleared 37/150 · waves won 1594/1707 · fights where lives bought time 65 · longest 360 s · mean 32.1 s
+timer  runs cleared 35/150 · waves won 1560/1675 · fights where lives bought time 39 · longest 600 s · mean 30.7 s
+fade: 52 of 150 runs differ from the old, first at run 8 wave 1, run 10 wave 1, run 11 wave 1, run 16 wave 1, run 18 wave 1, run 26 wave 1, run 27 wave 3, run 33 wave 1, run 39 wave 1, run 47 wave 1, run 49 wave 1, run 50 wave 1
+timer: 150 of 150 runs differ from the old, first at run 1 wave 8, run 2 wave 8, run 3 wave 5, run 4 wave 8, run 5 wave 7, run 6 wave 8, run 7 wave 1, run 8 wave 1, run 9 wave 1, run 10 wave 1, run 11 wave 1, run 12 wave 3

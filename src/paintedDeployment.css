@@ -9,8 +9,7 @@ body[data-phase='deploy'] #top button,
 body[data-phase='deploy'] #buttons button,
 body[data-phase='deploy'] #buttons button:not(#fight),
 body[data-phase='deploy'] #traitLine #mergeAll,
-body[data-phase='deploy'] #formBtn,
-body[data-phase='deploy'] #bench .card .recycle {
+body[data-phase='deploy'] #formBtn {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
   border-radius: 0; background: #24170f; color: #f5e6c7; min-height: 44px;

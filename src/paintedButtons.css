@@ -13,7 +13,7 @@ button:not([class]):not(#mute):not(#gear):not(#speed),
 button.small, button.pbPlate, button.pbSecondary,
 .omFoot button, button.omBack,
 #hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop, #gachaClose:not(.primary),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary) {
   border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none;
   border-image: url(ui/buttons/plate-secondary.webp) var(--plate-secondary-slice) / var(--plate-secondary-width) / 0 stretch;
   padding: 6px 15px; color: #f4ead2; text-shadow: 0 1px 2px #000, 0 0 3px #000a;
@@ -22,12 +22,12 @@ button:not([class]):not(#mute):not(#gear):not(#speed):active:not(:disabled),
 button.small:active:not(:disabled), button.pbPlate:active:not(:disabled), button.pbSecondary:active:not(:disabled),
 .omFoot button:active:not(:disabled), button.omBack:active:not(:disabled),
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):active:not(:disabled),
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):active:not(:disabled) {
   border-image: url(ui/buttons/plate-secondary-down.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; background: none; box-shadow: none; transform: translateY(1px);
 }
 button:not([class]):not(#mute):not(#gear):not(#speed):disabled, button.small:disabled, button.pbPlate:disabled, .omFoot button:disabled,
 :is(#hmSubBack, #settingsClose, #ptBack, #ptSuggest, #askNo, #tipSkip, #revealAll, #pull1, #qbLeave, #autoStop):disabled,
-:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .tacClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
+:is(.asBack, .heroBack, .twCloseBtn, .shopClose, .qlShut, .ecnShut, .twDetailClose, .qlDrop, .asCont, .armyAgain, .ptOrders, .tvRoster, .tvQuests, .tvTrophies, .tvUpgrades, .ulGo, .tomeUse, .eqRepair):not(.primary):disabled {
   border-image: url(ui/buttons/plate-secondary-off.webp) var(--plate-secondary-slice) / var(--pbw, var(--plate-secondary-width)) / 0 stretch; opacity: 1; color: #b9b3a4;
 }
 button.primary, button.pbPrimary, .omFoot button.omPrimary, .omFoot button.primary {
@@ -346,16 +346,6 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
   background: url(ui/buttons/ultimate.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px #ffd27a);
 }
 .fightHud .fhPic { position: relative; }
-.tacForm {
-  border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; position: relative; padding-left: 54px;
-  border-image: url(ui/buttons/plate-choice.webp) var(--plate-choice-slice) / var(--plate-choice-width) / 0 stretch;
-}
-.tacForm.on { border-image: url(ui/buttons/plate-choice-on.webp) var(--plate-choice-slice) / var(--plate-choice-width) / 0 stretch; background: none; }
-.tacForm::before { content: ''; position: absolute; left: 8px; top: 50%; width: 38px; height: 38px; transform: translateY(-50%); background: url(ui/buttons/formations.webp) center / contain no-repeat; }
-.tacForm[data-form='wall']::before { background-image: url(ui/buttons/form-wall.webp); }
-.tacForm[data-form='spear']::before { background-image: url(ui/buttons/form-wedge.webp); }
-.tacForm[data-form='square']::before { background-image: url(ui/buttons/form-square.webp); }
-.tacForm[data-form='skirmish']::before { background-image: url(ui/buttons/form-spread.webp); }
 #autoStop::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(ui/buttons/stop.webp) center / contain no-repeat; }
 
 /* --------------------------------------------------------------------------
@@ -490,13 +480,15 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 .wtPage .asStarCol:nth-last-child(-n+2) .asChest .chestPic { max-width: 26px; }
 .wtPage .asStarCol:nth-last-child(2) .asChest { left: auto; right: 50%; transform: translateX(35%); }
 .wtPage .asGo .asFight { font-size: 16px; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.wtPage .asGo .asFightTwo { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; }
+.wtPage .asGo .asFightTwo small { font-size: 13px; opacity: 0.9; }
 .wtPage .asCounts button { min-width: 44px; min-height: 44px; }
 #armyPage .asCounts button:not(.on) { border: 1px solid #9b8050; border-image: none; border-radius: 6px; background: #1b2e23; color: #f1e2be; padding: 0; }
 #armyPage .asCounts button { font-size: 15px; }
 .asTier.on { color: #fff3c8; text-shadow: 0 1px 2px #000; }
 @media (max-width: 380px) { .wtPage .asTier b { font-size: 10px; } .wtPage .asTier small { font-size: 10px; letter-spacing: -0.3px; } }
 /* (with the Auto row up on a short screen the boss's keepsake was squashed to a strip: it steps aside) */
-@media (max-height: 800px) { .wtPage:has(.asCounts) .wtBanner { display: none; } }
+@media (max-height: 900px) { .wtPage:has(.asCounts) .wtBanner { display: none; } }
 
 /* FIX-UI: Achievements: a row with a Claim gave the button half its width and squeezed its words to seven short lines: the Claim goes
    under the words */
@@ -508,10 +500,11 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
    the sliders and the small links get a finger's height */
 #settings header { flex: none; }
 .setting input[type='range'] { height: 36px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#121510, #121510) center / calc(100% - 2px) 6px no-repeat, linear-gradient(#5a4e37, #5a4e37) center / 100% 8px no-repeat; }
-.setting em a, .crLink { display: inline-block; padding: 12px 0; }
-
-/* FIX-UI: the codex's entry sheet: its Close stays in sight at the sheet's foot (at 360 a foe's Close was under the fold) */
-.cxSheet > button.primary:last-child { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 10px #151812; }
+/* (the reach is unseen, so a link in the middle of a sentence keeps its line) */
+.setting em a, .crLink { position: relative; }
+.setting em a::after, .crLink::after { content: ''; position: absolute; inset: -13px 0; }
+/* (and nothing shows above the held header as a long page scrolls under it) */
+#settings header::before { content: ''; position: absolute; left: -4px; right: -4px; bottom: 100%; height: calc(env(safe-area-inset-top) + 24px); background: #10130f; pointer-events: none; }
 
 /* FIX-UI: a ware's drawer at Hester's Stall showed a third of its words at 360 (two thirds of the screen was too little for it) */
 #stallSheet .om { max-height: 86%; }
@@ -535,10 +528,9 @@ body[data-phase='fight'] #hudSpells #spellCards .spell.dim {
 /* FIX-UI: the deploy screen and the camp's cards.
    The Auto merge and Satchel buttons lay over the synergy line's words: their row no longer shrinks under them.
    At 360 "Hire ·" broke in two and its price ran into the plate's edge: Hire takes a little more of the row.
-   The passing cart's eight options were squashed, their words over one another: an option keeps its height on every card. */
+   (The passing cart's eight options were squashed: an option keeps its height on every card, battleReports.css.) */
 body[data-phase='deploy'] #runeRow { flex: none; }
 body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.35; }
-#events .evcard .opt { flex-shrink: 0; min-height: 44px; }
 /* (the War Council at 360: "CHOOSE YOUR WARBAND" on one line) */
 #party.pl header small { white-space: nowrap; letter-spacing: 0.12em; }
 
@@ -546,5 +538,36 @@ body[data-phase='deploy'] #buttons #summon { white-space: nowrap; flex-grow: 1.3
    and role chips (34), and the live panel's effect chips (22) */
 #party.pl #plPager > button, #party.pl .plDot, #party.pl .plRole, .fhlFx > * { position: relative; }
 #party.pl #plPager > button::after, #party.pl .plDot::after { content: ''; position: absolute; inset: -9px 0; }
-#party.pl .plRole::after { content: ''; position: absolute; inset: -5px 0; }
-.fhlFx > *::after { content: ''; position: absolute; inset: -11px -1px; }
+/* (a role chip clips itself, so its long words shorten, and would clip a reach outside it: the button is 44 px tall in a 34 px row, and its
+   old look is painted inside it) */
+#party.pl .plRole { isolation: isolate; min-height: 44px; margin: -5px 0; border: 0; background: none; box-shadow: none; }
+#party.pl .plRole::before { content: ''; position: absolute; inset: 5px 0; z-index: -1; box-sizing: border-box; border: 1px solid #6d5d3e; border-radius: 3px; background: linear-gradient(#232a20, #141912); }
+#party.pl .plRole.on::before { border-color: #e0c27a; background: linear-gradient(#5a6a3c, #2a3a22); box-shadow: inset 0 0 8px #e8d27a44; }
+/* (the reach lies under every chip, so it never takes a tap meant for the chip in the row above or below) */
+.fhlFx { isolation: isolate; }
+.fhlFx > *::after { content: ''; position: absolute; inset: -11px -1px; z-index: -1; }
+
+/* FIX-UI, second pass (412): the king's level sat on the lower rim of its XP trough, the gold line through the words; a trait with three
+   pips wrapped them two and one on the Trait perks card; "Relics" ran under the first socket's painted frame; "Shop" and "Trophies" lay on
+   their plates' corner pieces where the header has the room to spare */
+.kgPlate .kgLevel, .kgPlate .kgBar { top: 54.5%; }
+.ptTrait .pips, #party .ptTrait .pips { width: auto; min-width: 40px; white-space: nowrap; }
+#party.pl #ptRelics { padding-right: 9px; }
+#party.pl #ptRelics .krRowName { margin-right: 6px; }
+@media (min-width: 400px) { .crUtilities .pbPlate { padding-left: 6px; padding-right: 9px; } }
+/* (at the crown's height the whole bar is gold, and an edge round the letters was not enough: the fill is a deeper bronze under them) */
+.kgPlate .kgBar i { background: linear-gradient(90deg, #5a3d10, #8a6420); }
+/* a hero's page: words showed in the sliver above the held tab row as the page scrolled under it */
+.heroDetail .heroTabs::before { content: ''; position: absolute; left: -4px; right: -4px; bottom: 100%; height: 18px; background: #101710; pointer-events: none; }
+/* the Boons' pick of three: the card's one column was as wide as its picture, wider than the card on a narrow phone, so a name sat to the
+   right and touched the frame */
+.rbCard { grid-template-columns: minmax(0, 1fr); }
+.rbCard .rbName { max-width: 100%; text-align: center; }
+@media (max-width: 400px) { .rbCard .rbName { font-size: 13.5px; } }
+/* (the army's plate on the Overlook, shortened where the scene is: `camp.ts` `layPlate`) */
+.hm-battle .cpPlate.cpShort small, .hm-battle .cpPlate.cpShorter .cpEyebrow { display: none; }
+.hm-battle .cpPlate.cpShort { min-height: 0; }
+
+/* FIX-UI: "Open all" over the camp's chests was a plain gold square among painted buttons: the painted gold plate */
+.cpStash .csAll, .csAll { --pbw: 7px 9px; min-height: 44px; padding: 2px 4px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: url(ui/buttons/plate-primary.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; color: #fff4da; font: 700 12px/1.1 var(--body); text-shadow: 0 1px 2px #000; }
+.cpStash .csAll:active:not(:disabled), .csAll:active:not(:disabled) { border-image: url(ui/buttons/plate-primary-down.webp) var(--plate-primary-slice) / var(--pbw) / 0 stretch; background: none; box-shadow: none; }

@@ -98,7 +98,8 @@ export const CUES: Record<Cue, CueSpec> = {
   blipKing: c(45, 80, 1, 0, 0.4),
   blipGoat: c(90, 120, 1, 0, 0.35),
   cineHit: c(150, 900, 3, 3, 0.9),
-  cineWhoosh: c(150, 500, 2, 2, 1.2),
+  // (FIX-SOUND: about as loud as a gust of wind: it sat 24 dB under the hit it goes with, not to be heard)
+  cineWhoosh: c(150, 500, 2, 2, 8.9),
   cineSwell: c(400, 2600, 2, 2, 0.8),
   setChime2: c(0, 1200, 3, 2, 0.76),
   setChime3: c(0, 1800, 4, 3, 0.71),
@@ -128,7 +129,8 @@ export const CUES: Record<Cue, CueSpec> = {
   ladderDown: c(200, 600, 2, 2, 1.86),
   trebLoose: c(300, 900, 3, 2, 1.45),
   fuse: c(300, 1200, 2, 2, 2.72),
-  weakPoint: c(0, 1200, 3, 3, 1.72),
+  // (FIX-SOUND: a gap, now a boss's weakness calls it: some are struck blow after blow)
+  weakPoint: c(2500, 1200, 3, 3, 1.72),
   greatHorn: c(0, 2400, 4, 3, 0.68),
   drumSilenced: c(0, 1300, 3, 3, 0.76),
   wolfHowl: c(600, 1800, 2, 2, 1.05),
@@ -140,7 +142,8 @@ export const CUES: Record<Cue, CueSpec> = {
   ultSlow: c(0, 700, 2, 3, 1.29),
 
   swingLight: c(110, 120, 1, 0, 0.8),
-  swingSword: c(110, 160, 1, 0, 0.9),
+  // (FIX-SOUND: the fight mutes it; an ultimate's cut calls it, and it was as good as silent there)
+  swingSword: c(110, 160, 1, 0, 7),
   swingHeavy: c(160, 320, 2, 1, 1.91),
   swingSpear: c(130, 140, 1, 0, 0.8),
   swingFist: c(110, 100, 1, 0, 0.8),
@@ -421,6 +424,12 @@ export function cuesFor(b: Battle, e: BattleEvent, casts?: ReadonlyMap<number, s
     // (BATTLE-FEEL: a skill's mark on a fighter that changes what it does is heard; the quiet bookkeeping marks are not)
     case 'mark':
       return markCue(e.what);
+    // (FIX-SOUND: a boss's weakness struck, the "Weakness!" over it: its own two notes, made for a weak point found and never called)
+    case 'weakness':
+      return [{ cue: 'weakPoint', gain: 0.8 }];
+    // (FIX-SOUND: the king's Decree, the fight's one great call: the great horn under the spell's own sound, which it borrows)
+    case 'decree':
+      return [{ cue: 'greatHorn' }];
     // (a ward or a boss's ladder turns an ailment aside: the soft ring of a block)
     case 'immune':
       return [{ cue: 'block', gain: 0.5 }];
@@ -536,10 +545,14 @@ const BUSY = 0.65;
 const FULL = 1;
 const HEADROOM = 0.5;
 
+/** The furthest ahead a cue is asked for (ms): longer than any delay in the game. */
+const LONGEST_DELAY_MS = 6000;
+
 export class Mixer {
-  private lastAt = new Map<Cue, number>();
-  /** The sounds ringing: when each lets go of its voices (ms) and how many it holds. */
-  private live: { end: number; weight: number }[] = [];
+  /** When each cue last started, the newest few (a cue asked for with a delay starts later than one asked for after it). */
+  private starts = new Map<Cue, number[]>();
+  /** The sounds ringing or still to start: from when to when each holds its voices (ms) and how many. */
+  private live: { start: number; end: number; weight: number }[] = [];
 
   /** `limit`: the voices that may ring at once. `rand`: 0 to 1 (the renderer's own; a test passes a fixed one). */
   constructor(
@@ -547,10 +560,13 @@ export class Mixer {
     private rand: () => number = Math.random,
   ) {}
 
-  /** The voices in use at `now` (ms). */
+  /** The voices in use at `now` (ms). FIX-SOUND: `now` may be a moment still to come (a meteor's boom, asked for as it starts to fall). It used
+   *  to let go of everything that would have ended by then, sounds still ringing now among them, so a delayed cue emptied the mix and
+   *  the next cues piled up; and a sound still to start was counted as ringing already. */
   load(now: number): number {
-    this.live = this.live.filter((v) => v.end > now);
-    return this.live.reduce((n, v) => n + v.weight, 0);
+    // (only what ended well before any moment asked about is forgotten: no cue is asked for so far ahead)
+    this.live = this.live.filter((v) => v.end > now - LONGEST_DELAY_MS);
+    return this.live.reduce((n, v) => n + (v.start <= now && v.end > now ? v.weight : 0), 0);
   }
 
   /** Asks to play `cue` at `now` (ms, real time) at fight speed `speed`; null if it is held back (too soon after the same
@@ -559,20 +575,22 @@ export class Mixer {
     const spec = CUES[cue];
     // (faster fights fire more events a second: the gap grows with the speed)
     const gap = spec.gap * (1 + 0.5 * (Math.max(1, speed) - 1));
-    const last = this.lastAt.get(cue);
-    if (last !== undefined && now - last < gap) return null;
+    // (FIX-SOUND: too near any start of the same cue, before it or after. Told by the last start alone, one still to come held back every
+    //  other of its kind until it had sounded: no explosion was heard for the second a meteor took to fall)
+    const starts = this.starts.get(cue) ?? [];
+    if (starts.some((at) => Math.abs(now - at) < gap)) return null;
     const used = this.load(now);
     const room = spec.prio === 0 ? BUSY : spec.prio === 1 ? FULL : spec.prio === 2 ? FULL + HEADROOM : Infinity;
     if (used + spec.weight > this.limit * room && used > 0) return null;
-    this.lastAt.set(cue, now);
-    this.live.push({ end: now + spec.ms, weight: spec.weight });
+    this.starts.set(cue, [...starts.slice(-7), now]);
+    this.live.push({ start: now, end: now + spec.ms, weight: spec.weight });
     const hush = 1 / (1 + SPEED_HUSH * (Math.max(1, speed) - 1));
     return { gain: spec.gain * gain * hush, pitch: 1 + (this.rand() * 2 - 1) * PITCH_JITTER };
   }
 
   /** Forgets everything (a new fight). */
   reset(): void {
-    this.lastAt.clear();
+    this.starts.clear();
     this.live = [];
   }
 }

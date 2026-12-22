@@ -1,6 +1,6 @@
 /* The battle's surrounding screens share its brass, emerald stone and crimson cloth.
    Report values and actions are still supplied by their existing views. */
-#result, #recap, #autoSum, #events {
+#result, #recap, #autoSum {
   --report-surface: radial-gradient(ellipse at 50% 0, #6c70402b, transparent 65%), linear-gradient(120deg, #243127f8, #121d18fa), url(ui/page.png);
   --report-rim: #9c8454;
 }
@@ -81,7 +81,7 @@ body[data-move] #result #banner { background: #15251ac4; }
 #recap .rcAdvice h3 { color: #dfc691; }
 #recap .rcFoot { border-top: 1px solid #9c845477; background: #111e18; box-shadow: 0 -4px 16px #0005; }
 /* Replay, equipment, events and route summaries use the same compact report card. */
-#autoSum .asumCard, #ask .asumCard, #events .evcard {
+#autoSum .asumCard, #ask .asumCard {
   border: 3px double #a68e5d; border-image: none; border-radius: 6px;
   background: radial-gradient(ellipse at 50% 0, #6c70402b, transparent 65%), linear-gradient(120deg, #243127fa, #121d18fc), url(ui/page.png);
   box-shadow: inset 0 0 0 2px #09160f66, 0 8px 30px #0009;
@@ -94,11 +94,6 @@ body[data-move] #result #banner { background: #15251ac4; }
 #autoSum .asumCard h2 { font-family: var(--display); color: #f0d49a; text-shadow: 0 2px 4px #0008; }
 #autoSum .asumRows { background: #0d1a13aa; border: 1px solid #9c845455; border-radius: 4px; padding: 10px; }
 #autoSum .asumRows b { color: #f2d59a; font-variant-numeric: tabular-nums; }
-#events .evcard { padding: 14px; }
-#events .evcard h2 { font-family: var(--display); font-size: 25px; }
-#events .evcard :is(.row, .opt, .slot, .pick) { border: 1px solid #8d7c54; border-image: none; border-radius: 4px; background: linear-gradient(#354332, #1b2a20); color: #f1e6cc; }
-#events .evcard .pick.on { border-color: #f0cf83; background: linear-gradient(#4f5d3c, #273a28); }
-#events .evcard .opt.curse { border-color: #b87764; }
 
 @keyframes reportArrive { from { transform: translateY(5px); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (max-width: 375px) {
@@ -221,7 +216,6 @@ body[data-move] #result.passing > :is(#stars, #armyStars, #oreDrop, #waveNotes) 
 .asumFinds .rcFoundRow { justify-content: center; }
 
 /* Compact road vignettes: preserve whole figures and keep choices in the existing scrollable card. */
-#events .evcard.evIllustrated { box-sizing: border-box; }
 #events .evRoadArt {
   display: block;
   width: 100%;
@@ -232,7 +226,6 @@ body[data-move] #result.passing > :is(#stars, #armyStars, #oreDrop, #waveNotes) 
   background: #111913;
   border-radius: 4px;
 }
-#events .evIllustrated .opt { flex-shrink: 0; min-height: 44px; }
 
 /* A boss's painted picture shares the existing intro's timing and reduced-motion treatment. */
 #bossCard .bossIntroArt {
@@ -251,3 +244,31 @@ body[data-move] #result.passing > :is(#stars, #armyStars, #oreDrop, #waveNotes) 
 }
 #recap .rcNotices p { margin: 0; padding: 4px 2px; color: #ebdfc1; font: 400 13px/1.4 var(--body); border-top: 1px solid #9c845433; }
 #recap .rcNotices p:first-of-type { border-top: 0; }
+
+/* FIX-UI: the road's event card is a standard ornate menu (`ornateMenu.ts`, `events.ts`; its veil keeps the page id `events`), in the
+   battle cards' material (`paintedBattlePopups.css`). Its contents are set as the old card set them: the painting (whole figures, a
+   compact vignette), the words, the purse, the note of the last choice with its brass edge, and the options, each keeping its height
+   in a long list (the passing cart's eight). */
+#events[hidden] { display: none; }
+#events .omBody { gap: 8px; }
+#events .omBody > * { flex: none; }
+#events .omBody p { margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #ede5d3; text-align: center; }
+#events .omBody p.note { text-align: left; padding: 6px 8px; background: rgb(var(--s0-rgb) / 0.5); border-left: 3px solid var(--accent); border-radius: 4px; }
+#events .gold { text-align: center; color: var(--gold); font-weight: bold; }
+#events .evRoadArt {
+  display: block;
+  width: 100%;
+  height: clamp(100px, 18dvh, 148px);
+  object-fit: contain;
+  image-rendering: auto;
+  background: #111913;
+  border-radius: 4px;
+}
+#events .opt { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 6px; padding: 12px; box-sizing: border-box; text-align: left; font-weight: normal; touch-action: manipulation; }
+#events .opt:active:not(:disabled) { transform: translateY(1px); }
+#events .opt span { flex: 1; }
+#events .opt b { display: block; font: 700 16px var(--display); letter-spacing: 0.03em; color: #f0d6a6; }
+#events .opt small { display: block; font-size: 14px; line-height: 1.35; color: #d0c9b7; }
+#events .opt em { font-style: normal; font-weight: 700; font-size: 12px; white-space: nowrap; color: #f3d391; }
+#events .opt em::after { content: ' gold'; font-size: 10px; }
+#events .om button:disabled { opacity: .5; }

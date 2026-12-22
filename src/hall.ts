@@ -209,7 +209,7 @@ export class SummoningHall {
     for (const [b, n] of [[this.pull1, 1], [this.pull10, 10]] as const) {
       // (ART-SWEEP: the stones held with the painted summoning stone)
       const held = el('small', '');
-      held.append(sweepImg('stone'), ` ${stonesOf(meta)} held`);
+      held.append(sweepImg('stone'), ` ${stonesOf(meta).toLocaleString('en-GB')} held`);
       b.replaceChildren(`Send ${ravens(stoneCost(n))}`, held);
       b.disabled = busy || stonesOf(meta) < stoneCost(n);
     }

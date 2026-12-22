@@ -1,5 +1,8 @@
 # INTRO-FILM v2: the shot list, and the cut as built
 
+**Status:** the owner chose the shadow play as the intro ([intro-shadow.md](intro-shadow.md)), and it is `src/films/intro.mp4` now. This film's
+file, its kit (`tools/intro-film/`) and its art prompts are gone; the note stays as the record of what it gave the Eidolon films' kit.
+
 **The cut:** [`intro-v2.mp4`](../samples/intro-film/intro-v2.mp4) (720x1280, 24 fps, 35.63 s, H.264 and AAC, 6.4 MB) and its contact
 sheet [`intro-v2-sheet.jpg`](../samples/intro-film/intro-v2-sheet.jpg). What changed from the plan below is in "As built" at the end. It
 plays in the game as `src/films/intro.mp4` (FILM-WIRE-2's hook: a new save's title card's Begin, then the king pick).

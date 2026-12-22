@@ -107,7 +107,7 @@ export function foeKits(k: Record<string, Kit>): Record<string, Kit> {
     hellDemon: { skill: k.devilLeader.skill, passive: { name: 'Brimstone Wings', text: 'Its blows set the hero alight and it drinks 12% of what they deal; it flies at the shooters first', ignite: k.devilLeader.passive.ignite, leech: 0.12, move: 'hunt' } },
 
     // ---- the Yokai Night Parade ----
-    yokaiFox: { skill: as(k.illusionist.skill, k.illusionist.skill.name, 'Slips away, leaving two decoys that draw the heroes nearby for 3s'), passive: { name: 'Fox Guile', text: 'Slips 20% of blows, and goes round to a hero\'s side', dodge: 0.2, move: 'flank' } },
+    yokaiFox: { skill: as(k.illusionist.skill, k.illusionist.skill.name, 'Slips away, leaving two decoys; the heroes nearby are drawn to them for 3s'), passive: { name: 'Fox Guile', text: 'Slips 20% of blows, and goes round to a hero\'s side', dodge: 0.2, move: 'flank' } },
     yokaiWitch: { skill: k.yokaiWitch.skill, passive: { ...k.yokaiWitch.passive, text: 'Heals for a sixth of the damage its blows deal, and backs off from a blade', move: 'kite' } },
     yokaiCrow: { skill: as(k.karasu.skill, k.karasu.skill.name, 'Drops beside a shooter (else the weakest hero) and strikes it for double'), passive: { ...k.karasu.passive, text: 'Blows deal 50% more to shooters, and it flies at them first', move: 'hunt' } },
     yokaiSeer: { skill: k.yokaiSeer.skill, passive: { ...k.yokaiSeer.passive, text: 'Blows deal 30% more to shooters, and it flies at them first', move: 'hunt' } },
