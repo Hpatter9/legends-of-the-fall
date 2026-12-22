@@ -112,7 +112,7 @@ test('after a lost Daily the pointers are about the day\'s five, the day that su
   assert.match(tips[0].text, /^6 runes lay unused/);
   assert.match(tips[2].text, /A kinder Daily, The Wild Hunt, comes on Friday\. Another try today is practice, with no reward/);
   assert.deepEqual(tips[3].go, { to: 'armies', army: 'orcs' });
-  assert.match(tips[3].text, /Your heroes grow on the Orc Warband/);
+  assert.match(tips[3].text, /To raise your own band, fight the Orc Warband/);
   assert.deepEqual(at(20261223, 0).map((t) => t.id), ['merge', 'king', 'day', 'own']);
   assert.match(at(20261224, 1).find((t) => t.id === 'day')!.text, /comes tomorrow/);
   assert.match(at(20261225, 1).find((t) => t.id === 'day')!.text, /^Another try today is practice/, 'a kind day is not called hard');

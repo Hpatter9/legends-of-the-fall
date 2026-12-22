@@ -470,7 +470,8 @@ body.deployInspect #deployLive { height: var(--inspect-h, 230px); min-height: 18
 .fhlMove b em { font-style: normal; color: #9cf08a; font-size: 12px; }
 .fhlMove small { font-size: 12px; line-height: 14px; color: #e0d2ad; }
 .fhlMove.ult b { color: #ffd36a; }
-.fhlMove.trait b { color: #d6c3ff; }
+/* (a name of its own: `.trait` is the deploy row's chip, one line and a frame, and cut a perk's words off at the sheet's edge) */
+.fhlMove.fhlTrait b { color: #d6c3ff; }
 .fhlMove.locked { opacity: 0.62; }
 .fhlLock { font-style: normal; color: #ffb38a; }
 .fhlRune { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 1px 4px; border-radius: 3px; background: rgb(0 0 0 / 0.28); }

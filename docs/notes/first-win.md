@@ -77,3 +77,11 @@ lost Daily has pointers of its own now (`dailyTips` in `src/sim/comeback.ts`): t
 Decree); hiring, merging and placing the day's heroes; that another try today is practice with no reward, and which day soon is a kinder
 one (`kinderDay`); and that the player's own heroes grow in the army the camp points to, with a button there. The line over them says the
 boss of the day "still stands" when it was reached (it said "was not reached" even then).
+
+## A Daily won by touch
+
+The same new save on 25 December (The Wild Hunt, the least kind of the seven), at 360x780: won, the boss down on wave 10 with all ten
+lives spent. Won, but by little: a newcomer's hands set no rune and merged late.
+
+Found on the way: a hero's sheet on the deploy screen cut a trait's words off at its right edge. The row wore the class `trait`, which is
+the deploy row's chip (one line, a frame); it has a name of its own now (`fhlTrait`).

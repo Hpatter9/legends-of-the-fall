@@ -80,7 +80,7 @@ function dailyTips(d: NonNullable<ComebackContext['daily']>): ComebackTip[] {
   const next = kinderDay(d.date);
   out.push({ id: 'day', text: next ? `Today's was a hard one. A kinder Daily, ${next.name}, comes ${next.when}. Another try today is practice, with no reward.` : 'Another try today is practice, with no reward. A new Daily comes tomorrow.' });
   const army = armyById(d.grow);
-  if (army) out.push({ id: 'own', text: `The day's five are not your own band. Your heroes grow on ${the(army)}.`, button: 'Armies', go: { to: 'armies', army: army.id } });
+  if (army) out.push({ id: 'own', text: `The Daily trains the day's five. To raise your own band, fight ${the(army)}.`, button: 'Armies', go: { to: 'armies', army: army.id } });
   return out;
 }
 
