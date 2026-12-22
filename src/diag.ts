@@ -83,8 +83,8 @@ function env(): DiagEnv {
     agent: nav.userAgent,
     memoryGB: nav.deviceMemory,
     cores: nav.hardwareConcurrency,
-    heapMB: mem ? Math.round(mem.usedJSHeapSize / 1048576) : undefined,
-    heapLimitMB: mem ? Math.round(mem.jsHeapSizeLimit / 1048576) : undefined,
+    heapMB: Number.isFinite(mem?.usedJSHeapSize) && mem ? Math.round(mem.usedJSHeapSize / 1048576) : undefined,
+    heapLimitMB: Number.isFinite(mem?.jsHeapSizeLimit) && mem ? Math.round(mem.jsHeapSizeLimit / 1048576) : undefined,
     screen: `${innerWidth}x${innerHeight} at ${devicePixelRatio}`,
   };
 }

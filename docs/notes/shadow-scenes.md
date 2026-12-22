@@ -1,10 +1,10 @@
-# SHADOW-SCENES: the scripted scenes as a live shadow play (a trial)
+# SHADOW-SCENES: the scripted scenes as a live shadow play
 
 The owner loves the shadow-play films (`intro-shadow.md`) and asked for every cinematic to be made that way. 334 scripted scenes are too many, and
 too heavy, as video, so this draws the same look live, in the painted scenes' player: the same scripts, director (`sim/cineDirector.ts`), clock
-(`render/sceneClock.ts`), music, taps and Skip. **It is off** behind its own setting: Settings, Developer, "Shadow play scenes"
-(`Settings.shadowScenes`; `__game.scenes.style = 'shadow'` for tools). Six films were judged; the rest follow only on the owner's yes, though
-every scripted scene already plays in it when the setting is on.
+(`render/sceneClock.ts`), music, taps and Skip. **It is on** since 0.807.0: every scripted scene plays so. Settings,
+"Painted story scenes" (`Settings.paintedScenes`), goes back to the painted panels (`__game.scenes.style = 'shadow'` or `'painted'` for tools).
+Until 0.807.0 it was a trial on the Developer page.
 
 ## What is drawn
 

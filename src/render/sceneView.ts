@@ -301,9 +301,9 @@ export class ScenePlayer {
    *  its stiller moves, and neither measured nor kept (`shadowPaceRules.ts`). */
   pace: 'moving' | 'stiller' | null = null;
 
-  /** SHADOW-SCENES: whether the films play as a live shadow play (Settings, off as yet; `style = 'shadow'` for tools). */
+  /** SHADOW-SCENES: whether the films play as a live shadow play (they do, unless Settings asks for the painted panels; `style = 'shadow'` for tools). */
   private get shadows(): boolean {
-    return this.style === 'shadow' || (this.style === 'auto' && settings().shadowScenes === true);
+    return this.style === 'shadow' || (this.style === 'auto' && settings().paintedScenes !== true);
   }
 
   /** For tools: every land in the painted player shown as its stand-in (the fallback for a land without a painting). */

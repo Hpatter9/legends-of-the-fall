@@ -52,8 +52,8 @@ export interface Settings {
   councilSort?: string;
   /** KEEP-MAP: the castle's map stays in daylight (else it follows the device's clock: dusk from 18:00, night until 06:00). */
   keepDay?: boolean;
-  /** SHADOW-SCENES: the scripted scenes as a live shadow play (a trial, off; the Developer page; docs/notes/shadow-scenes.md). */
-  shadowScenes?: boolean;
+  /** SHADOW-SCENES: the scripted scenes as painted panels, as before 0.807.0 (missing or off, a live shadow play; docs/notes/shadow-scenes.md). */
+  paintedScenes?: boolean;
   /** Music volume, 0 to 100, heard on the perceptual curve (`sliderGain` in `render/audioRules.ts`). */
   music: number;
   /** Effects volume, 0 to 100, on the same curve. */
@@ -131,7 +131,7 @@ export function parseSettings(raw: string | null): Settings {
     ruler: rulerOf(saved.ruler).id,
     ...(saved.rulerPicked === true ? { rulerPicked: true } : {}),
     ...(saved.keepDay === true ? { keepDay: true } : {}),
-    ...(saved.shadowScenes === true ? { shadowScenes: true } : {}),
+    ...(saved.paintedScenes === true ? { paintedScenes: true } : {}),
     ...(typeof saved.councilSort === 'string' && /^[a-z]{1,16}$/.test(saved.councilSort) ? { councilSort: saved.councilSort } : {}),
     ...(Array.isArray(saved.courtHeroes) ? { courtHeroes: [...new Set(saved.courtHeroes.filter((k): k is string => typeof k === 'string' && k.length > 0))].slice(0,4) } : {}),
     music: volume(saved.music, DEFAULTS.music),
@@ -316,7 +316,8 @@ function pageRows(id: Page, s: Settings): HTMLElement[] {
       return [
         speedRow(s.speed),
         toggleRow('Hero voices', 'Heroes speak now and then in a small speech bubble, and Duchess bleats', 'quips', s.quips),
-        toggleRow('Cinematics', 'The painted scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
+        toggleRow('Cinematics', 'The story scenes at big moments (the films play either way). Off, none play by themselves; the Scenes list in the codex still plays them', 'cinematics', s.cinematics),
+        toggleRow('Painted story scenes', 'The story scenes as painted panels. Off, they play as shadow plays before stained glass', 'paintedScenes', s.paintedScenes === true),
         toggleRow('Full ultimate scenes', 'On, the fight pauses as an ultimate fires: the hero slashes across the screen, its name shows and the board dims round the caster. Off, a quick banner while the fight runs on. With Auto on, always the quick banner', 'ultFull', s.ultFull),
         toggleRow('Shorter ultimates', 'On, a hero\'s ultimate never plays its long showcase (the hero seen doing what the ultimate says, about six seconds at x1). Off, every ultimate fired by hand plays its showcase', 'ultShort', s.ultShort),
         // (OWNER-LIST B: the Nemesis War's cut-ins, not while the War is off)
@@ -607,7 +608,7 @@ function devRows(): HTMLElement[] {
   one.className = 'pair';
   one.append(b);
   r.append(one);
-  return [...rows, r, toggleRow('Shadow play scenes', 'A trial: the story scenes played as paper figures before stained glass', 'shadowScenes', settings().shadowScenes === true)];
+  return [...rows, r];
 }
 
 function row(title: string, hint: string): [HTMLElement, HTMLElement] {
@@ -807,7 +808,7 @@ function entranceRow(value: EntranceSetting): HTMLElement {
   return r;
 }
 
-function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'shadowScenes', value: boolean): HTMLElement {
+function toggleRow(title: string, hint: string, key: 'shake' | 'numbers' | 'saver' | 'awake' | 'quips' | 'cinematics' | 'ultFull' | 'ultShort' | 'eidolonFull' | 'aimPause' | 'kingField' | 'paintedScenes', value: boolean): HTMLElement {
   const [r] = row(title, hint);
   const b = document.createElement('button');
   b.className = value ? 'toggle on' : 'toggle';
