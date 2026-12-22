@@ -148,7 +148,16 @@ then; the 2.8 between is within this many fights' noise (± 3.8), so it is a sma
 **Both are on**: the owner's yes, on the director's recommendation, with a small raise for the Wizard and a small trim for the Tyrant (below). For the
 player: "Speed bonuses now give their full amount."
 
-The recorded fights switch both off, as they switch off every rule newer than themselves.
+| Hero | Number (`units.ts`) | Before | After | Level 30 table, 36,000 fights, both switches on |
+| --- | --- | --- | --- | --- |
+| Fire Wizard | base attack | 33 | 35 | -4.4 to -2.0 |
+| Tyrant | base health | 262 | 248 | +6.6 to +2.9 |
+
+(More health was tried on the Wizard first, 149 to 160: it did nothing, -4.9.)
+
+The recorded fights switch both rules off, as they switch off every rule newer than themselves, and the switches move none of them. The two heroes'
+numbers do: in `ailment-logs.json` and `spells-identity.json`, `field1`, `field30`, `heroes1`, `heroes10`, `heroes30` (each with its `Others`) and
+`spells` move with either hero; `armyFoes`, `daily` and `lands` with the Wizard alone. `nemesis-regression` does not move.
 
 ## What ran
 
