@@ -1,0 +1,6 @@
+cut-install: a first install cut off part of the way, then finished
+   the connection dropped after 1,500 files sent: the phone holds 876 of 3314 (3320 names)
+   (nothing for 20 s at 876 of 3314 files: told again)
+   at the next start it carried on: 3314 of 3314 held; 2438 files sent in all this time (the page's own start among them), 301.1 MB
+   with the server stopped: the game starts and every file is given
+OK

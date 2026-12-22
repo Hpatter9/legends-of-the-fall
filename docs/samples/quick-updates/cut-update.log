@@ -1,0 +1,9 @@
+cut-update: an update of 400 changed files cut off half way
+   (nothing for 20 s at 876 of 3314 files: told again)
+   cut off after 200 of 400 files: the new worker failed
+   the phone holds 3514 files: the 3314 of the version before and what the new one fetched so far
+   with the server stopped the version before starts, its own code served, and every one of its 3320 files is given
+   the connection back: the new worker took over, having fetched 200 more files, 4.3 MB (200 were missing)
+   after the next start the phone holds 3314 files (what only the version before needed is cleared)
+   with the server stopped the new version starts and every file is given
+OK
