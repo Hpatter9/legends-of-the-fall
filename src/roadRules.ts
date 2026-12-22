@@ -64,7 +64,7 @@ export const CHECKPOINT_LINE = 'Your run as it stood: the same heroes, runes, Bo
 
 /** LONG-ROAD 5: the checkpoint banner's words as the run walks straight on past a waystone: its title, and what it paid in short. */
 export function checkpointWords(p: WaystonePay): { title: string; line: string } {
-  const title = `Checkpoint reached · Waystone ${p.n}`;
+  const title = `Checkpoint reached: Waystone ${p.n}`;
   if (!p.paid) return { title, line: `Stage ${waystoneStage(p.n)} · your run is saved here · lives refilled` };
   const r = p.reward;
   return { title, line: `${ravens(r.stones)} · ${r.crowns.toLocaleString('en-GB')} crowns${r.mark ? ` · ${r.mark}` : ''} · run saved · lives refilled` };

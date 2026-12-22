@@ -18,6 +18,8 @@ export const RIGS = {
   }, eyes: [[553, 158]] },
 };
 
+// (what shines in him, cut through the paper and lit: `pierced` in film.json; the army's fall, which borrows this cast, has none)
+export const LIT = { ...structuredClone({ ...RIGS.warlord, drawn: undefined }), img: 'warlordL', patch: undefined };
 /** The warlord's head in profile, looking right, its jaw open by `open`: helm and horns, the flat nose, the red tusk. Units of its own, the ear at 0, 0. */
 export function roar(c, g, x, y, s, open, tilt, t) {
   const b0 = c.getTransform(); c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#000';
@@ -80,8 +82,8 @@ export function shout(t, G, A) {
 export function blow(t, G, A) {
   const hit = 11.6, SUN = [474, 420, 188], cam = [360, lerp(600, 640, io(seg(t, 11.6, 12.4))), lerp(1.12, 1, io(seg(t, 11.6, 12.6))) + 0.09 * io(seg(t, 12.2, 15.4))]; sky(t, G, A, cam, SUN); const after = Math.max(0, t - hit); if (t >= hit) { G.uDisc[3] += 1.6 * Math.exp(-3 * after); G.uDark = [0, -1, -560 + 20 * after, 0.35 * seg(t, hit, hit + 0.3)]; G.uGrowKind = 2; G.uGrowCol = [1, 0.42, 0.1]; G.uGrow = [SUN[0], SUN[1] + 60, 620 * out(seg(t, hit, hit + 0.8)), 0.55 * Math.exp(-0.5 * after)]; }
   far.fillStyle = '#000'; ground(far, 900, 50, 4.1); ground(mid, 1050, 12, 2.2);
-  const wind = io(seg(t, 10.65, 11.2)), sw = inn(seg(t, 11.32, hit)), rest = io(seg(t, 12.3, 13.0)); const arm = lerp(lerp(-3.45 * wind, -1.12, sw) + 0.1 * jolt(t, hit, 1, 6) * Math.sin(after * 30), -2.0, rest) + (0.03 * Math.sin(t * 2.4) + 0.2 * thump(t, 4)) * rest;
-  drawPuppet(mid, RIGS.warlord, { x: 236 - 26 * wind + 44 * sw, y: 1070, scale: 0.46, rot: -0.09 * wind * (1 - sw) + 0.05 * sw * (1 - rest), sy: 1 - 0.022 * thump(t, 6) * rest - 0.05 * wind * (1 - sw) + 0.03 * sw * (1 - rest), parts: { head: { rot: 0.16 * wind * (1 - sw) - 0.16 * sw + 0.04 * Math.sin(t * 1.7) }, hand: { rot: 0.35 * wind * (1 - sw) - 0.5 * sw + 0.14 * thump(t) }, axe: { rot: arm }, cloak: { wave: 1.4 + 2 * sw * (1 - rest) } } }, t);
+  const wind = io(seg(t, 10.65, 11.2)), sw = inn(seg(t, 11.32, hit)), rest = io(seg(t, 12.3, 13.0)); const arm = lerp(lerp(-3.45 * wind, -1.12, sw) + 0.1 * jolt(t, hit, 1, 6) * Math.sin(after * 30), -1.78, rest) + (0.03 * Math.sin(t * 2.4) + 0.2 * thump(t, 4)) * rest;
+  const pose = { x: 236 - 26 * wind + 44 * sw, y: 1070, scale: 0.46, rot: -0.09 * wind * (1 - sw) + 0.05 * sw * (1 - rest), sy: 1 - 0.022 * thump(t, 6) * rest - 0.05 * wind * (1 - sw) + 0.03 * sw * (1 - rest), parts: { head: { rot: 0.16 * wind * (1 - sw) - 0.16 * sw + 0.04 * Math.sin(t * 1.7) }, hand: { rot: 0.35 * wind * (1 - sw) - 0.5 * sw + 0.14 * thump(t) }, axe: { rot: arm }, cloak: { wave: 1.4 + 2 * sw * (1 - rest) } } }; drawPuppet(mid, RIGS.warlord, pose, t); { const k = seg(t, hit, hit + 0.35); if (k > 0) { glow.save(); glow.globalAlpha = 0.8 * k; drawPuppet(glow, LIT, pose, t); glow.restore(); } }
   if (t > 11.3 && t < hit + 0.15) for (let i = 0; i < 9; i++) { const q = inn(seg(t - i * 0.018, 11.32, hit)); const [x, y] = toScreen(cam, [128 + 350 * Math.cos(-2.6 + 2.35 * q), 608 + 350 * Math.sin(-2.6 + 2.35 * q)]); ember(glow, x, y, 22 * (1 - i / 9), RED, 0.55 * (1 - i / 9)); }
   if (t > hit) { const P = Array.from({ length: 34 }, (_, i) => [SUN[0] - 20 + (rnd(i) - 0.5) * 200, SUN[1] + 60 + (rnd(i + 5) - 0.5) * 220, 9 + 16 * rnd(i + 2)]); shards(null, glow, P, after * 0.8, { v: 420, col: [1, 0.5, 0.15], g: 0.7 }); }
   for (const [x, i] of [[612, 1]]) { mid.fillStyle = '#000'; const [sx, sy] = toScreen(cam, [x, 906]); poly(mid, [[x - 60, 900], [x + 60, 900], [x + 34, 960], [x + 12, 1080], [x - 12, 1080], [x - 34, 960]]); mid.fill(); fire(glow, sx, sy, (190 + 150 * thump(t, 3) * (t > hit ? 1 : 0)) * cam[2], t, x, RED); banner(mid, x + (i ? 30 : -30), 1070, 640, i ? -86 : 86, 150, t, x, 2, 9); }

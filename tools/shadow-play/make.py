@@ -11,13 +11,14 @@ figures, lands, music, cues, length).
     python3 tools/shadow-play/make.py cuts <film> [names]             a film's other cuts (`cuts` in film.json): only the seconds that differ are drawn
     python3 tools/shadow-play/make.py sound <film>                    the sound again under the picture already drawn
 """
-import json, os, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(KIT, '..', '..'))
 LUFS = -23.0
 WORKERS = 3
+FPS = 30   # (a film's own `fps` in film.json takes its place)
 
 
 def paper(alpha, blur, scale=1.0):
@@ -51,6 +52,12 @@ def cut(d, c):
         im = src(f); r, g, b, al = im.split(); m = al.point(lambda v: 255 if v > 180 else 0)
         for k in (r.point(lambda v: 255 if v > 165 else 0), g.point(lambda v: 255 if v > 88 else 0), ImageChops.subtract(r, b).point(lambda v: 255 if v > 88 else 0), ImageChops.subtract(g, b).point(lambda v: 255 if v > 26 else 0)): m = ImageChops.darker(m, k)
         im = Image.merge('RGB', (r, g, b)).resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS); im.putalpha(m.resize(im.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(scale * 0.8))); im.save(os.path.join(w, n + '.png'))
+    # (`borrow`: name: a puppet another kit has cut already (`tools/eidolon-shadow/work`, by its prep scripts))
+    for n, f in c.get('borrow', {}).items(): shutil.copyfile(os.path.join(ROOT, f), os.path.join(w, n + '.png'))
+    # (`pierced`: name: [sheet, frame w, frame h, row, frames, scale, how bright a pixel must be, the light's colour?]: what shines in a figure's sheet (its gold, its white), cut through the paper, for the glow plane)
+    for n, (f, fw, fh, row, count, scale, lo, *tint) in c.get('pierced', {}).items():
+        im = src(f).crop((0, row * fh, count * fw, (row + 1) * fh)); im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS); v = im.convert('RGB').convert('L').filter(ImageFilter.GaussianBlur(scale * 0.35)); hard = im.split()[3].filter(ImageFilter.MinFilter(5)); rgb = Image.merge('RGB', [b.point(lambda q, k=k: round(q * k)) for b, k in zip(im.split(), tint[0] if tint else (1, 0.93, 0.8))])
+        rgb.putalpha(ImageChops.darker(hard, v.point(lambda q, lo=lo: max(0, min(255, round((q - lo) * 5)))))); rgb.save(os.path.join(w, n + '.png'))
     for l in c.get('lands', []): src('src/art/cine/land-%s.webp' % l).convert('RGB').resize((384, 576), Image.LANCZOS).save(os.path.join(w, 'land-%s.jpg' % l), quality=90)
 
 
@@ -67,7 +74,7 @@ def look(d, times, cols=6, cw=300):
 
 def parts(d, length, step):
     """The frames, drawn by several browsers side by side, each a stretch of the film; joined."""
-    w = os.path.join(d, 'work'); f = round(length * 30 / WORKERS / step) * step; cuts = [i * f / 30 for i in range(WORKERS)] + [length]
+    w = os.path.join(d, 'work'); f = round(length * FPS / WORKERS / step) * step; cuts = [i * f / FPS for i in range(WORKERS)] + [length]
     ps = [node(d, '--from', cuts[i], '--to', cuts[i + 1], '--step', step, '--out', os.path.join(w, 'p%d.mp4' % i), stdout=open(os.path.join(w, 'p%d.log' % i), 'w'), stderr=subprocess.STDOUT) for i in range(WORKERS)]
     if any([p.wait() for p in ps]): sys.exit('a render failed: see ' + w + '/p*.log')
     open(os.path.join(w, 'parts.txt'), 'w').write(''.join("file 'p%d.mp4'\n" % i for i in range(WORKERS)))
@@ -115,15 +122,15 @@ def seal(d, c, name, small):
 
 def splice(d, a, b, v):
     """Seconds a to b of a finished film drawn again and set into it: `video.mp4` and the new stretch, joined as `v`."""
-    w, k = os.path.join(d, 'work'), WORKERS; n0, n1 = round(a * 30), round(b * 30); at = [n0 + (n1 - n0) * i // k for i in range(k + 1)]
-    ps = [node(d, '--from', at[i] / 30, '--to', at[i + 1] / 30, '--out', os.path.join(w, f'c{i}.mp4'), stdout=subprocess.DEVNULL) for i in range(k)]
+    w, k = os.path.join(d, 'work'), WORKERS; n0, n1 = round(a * FPS), round(b * FPS); at = [n0 + (n1 - n0) * i // k for i in range(k + 1)]
+    ps = [node(d, '--from', at[i] / FPS, '--to', at[i + 1] / FPS, '--out', os.path.join(w, f'c{i}.mp4'), stdout=subprocess.DEVNULL) for i in range(k)]
     if any([p.wait() for p in ps]): sys.exit(1)
     base = os.path.join(w, 'video.mp4'); total = int(subprocess.check_output(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', base]).decode().strip().strip(',')); new = [f'[{i + 1}:v]' for i in range(k)]
     f, order = [], []
     if n0 > 0: f.append(f'[0:v]trim=end_frame={n0},setpts=PTS-STARTPTS[h]'); order.append('[h]')
     order += new
     if n1 < total: f.append(f'[0:v]trim=start_frame={n1},setpts=PTS-STARTPTS[t]'); order.append('[t]')
-    f.append(''.join(order) + f'concat=n={len(order)}:v=1,fps=30[v]')
+    f.append(''.join(order) + f'concat=n={len(order)}:v=1,fps={FPS}[v]')
     subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', base, *sum((['-i', os.path.join(w, f'c{i}.mp4')] for i in range(k)), []), '-filter_complex', ';'.join(f), '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', v])
 
 
@@ -141,7 +148,7 @@ def cuts(d, c, name, only):
 
 
 if __name__ == '__main__':
-    do, name = sys.argv[1:3]; d = os.path.join(KIT, 'films', name); c = json.load(open(os.path.join(d, 'film.json')))
+    do, name = sys.argv[1:3]; d = os.path.join(KIT, 'films', name); c = json.load(open(os.path.join(d, 'film.json'))); FPS = c.get('fps', 30)
     lost = [f for f in ['src/audio/%s.opus' % m[0] for m in c.get('music', [])] + ['src/sfx/cues/%s.opus' % q[1] for q in c.get('cues', [])] if not os.path.exists(os.path.join(ROOT, f))]
     if lost: sys.exit('no such sound: ' + ', '.join(sorted(set(lost))))
     if do == 'cut' or not os.path.isdir(os.path.join(d, 'work')): cut(d, c)
