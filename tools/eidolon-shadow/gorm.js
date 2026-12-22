@@ -5,12 +5,12 @@ import { arches, brazier, summoner } from './hall.js';
 import { PI, sat, lerp, seg, io, out, inn, sm, back, rnd, wob, key, far, mid, near, glow, img, tex, camAll, toScreen, poly, ember, halo, block, figure, frameOf, turned, rig, drawRig } from './kit.js';
 
 const COAL = [1, 0.45, 0.10], DAWN = [1, 0.86, 0.52]; let head, titan, man;
-const HEAD = { skull: { poly: [[430, 60], [1180, 60], [1200, 470], [1110, 560], [1040, 690], [930, 800], [760, 880], [640, 850], [540, 800], [430, 500]], pivot: [800, 800], r: 130, cut: [[430, 60], [1180, 60], [1190, 440], [1085, 540], [1000, 640], [900, 730], [760, 790], [640, 800], [540, 780], [430, 500]] } };
-const BODY = { arm: { poly: [[90, 20], [700, 20], [640, 330], [610, 420], [560, 640], [380, 640], [250, 420], [90, 400]], pivot: [585, 470], r: 95, cut: [[90, 20], [640, 20], [600, 330], [540, 400], [500, 600], [380, 640], [250, 420], [90, 400]] } };
+export const HEAD = { skull: { poly: [[430, 60], [1180, 60], [1200, 470], [1110, 560], [1040, 690], [930, 800], [760, 880], [640, 850], [540, 800], [430, 500]], pivot: [800, 800], r: 130, cut: [[430, 60], [1180, 60], [1190, 440], [1085, 540], [1000, 640], [900, 730], [760, 790], [640, 800], [540, 780], [430, 500]] } };
+export const BODY = { arm: { poly: [[90, 20], [700, 20], [640, 330], [610, 420], [560, 640], [380, 640], [250, 420], [90, 400]], pivot: [585, 470], r: 95, cut: [[90, 20], [640, 20], [600, 330], [540, 400], [500, 600], [380, 640], [250, 420], [90, 400]] } };
 const MAN = { shield: { poly: [[425, 290], [604, 290], [604, 830], [520, 810], [455, 700], [425, 560]], pivot: [514, 556], cut: [[470, 330], [604, 330], [604, 830], [530, 800], [500, 700], [470, 560]] } };
 
 /** What he is lit by: the fire in his seams (`fire`), the grey of his stone (`grey`), his eyes (`eyes`). The rig is the picture and its light; the other two hang on it. */
-function gorm(c, name, R, o) {
+export function gorm(c, name, R, o) {
   const find = drawRig(c, R, { ...o, lit: o.fire }); const p = (n) => ({ skull: head.parts.skull, arm: titan.parts.arm })[n];
   for (const [ex, k] of [['grey', o.grey ?? 0.5], ['eyes', o.eyes ?? 1]]) { if (k <= 0) continue; const E = R[ex] ??= rigLight(name + ex, name === 'gorm-head' ? HEAD : BODY); E.paper = null; drawRig(c, E, { ...o, lit: k, block: 0 }); }
   return find;
@@ -20,12 +20,12 @@ function rigLight(n, parts) { img[n] = img[n + '-light']; const R = rig(n, parts
 /** The seams beat, slowly: a banked fire, breathed on. */
 const beat = (t) => 0.75 + 0.25 * Math.sin(t * 1.9) + 0.08 * Math.sin(t * 5.3);
 /** Glass follows the camera only a part of the way in and out, so its courses keep their size on the screen. */
-function glassCam(cam, par, x0, y0) { const z = Math.pow(cam[2], par); return [x0 + (cam[0] - x0) * cam[2] / z * 0.5, y0 + (cam[1] - y0) * cam[2] / z * 0.5, z, 0]; }
+export function glassCam(cam, par, x0, y0) { const z = Math.pow(cam[2], par); return [x0 + (cam[0] - x0) * cam[2] / z * 0.5, y0 + (cam[1] - y0) * cam[2] / z * 0.5, z, 0]; }
 const toGlass = (gc, [sx, sy]) => [gc[0] + (sx - 360) / gc[2], gc[1] + (sy - 640) / gc[2]];
 /** Stone chips flying from (x, y): thrown at `t0`, black on the glass. */
-function chips(c, t, t0, x, y, n, v, s, sd, up = 1) { const u = t - t0; if (u <= 0 || u > 2.4) return; for (let i = 0; i < n; i++) { const a = -PI / 2 + (rnd(sd + i) - 0.5) * 2.3 * up, w = v * (0.35 + 0.9 * rnd(sd + i + 40)), px = x + (rnd(sd + i + 70) - 0.5) * s * 5 + Math.cos(a) * w * u, py = y + Math.sin(a) * w * u + 0.5 * v * 1.9 * u * u, r = s * (0.4 + rnd(sd + i + 9)), q = rnd(i) * 6 + u * 5 * (rnd(i + 3) - 0.5); if (py > y + 40 * s) continue; poly(c, [[-1, -0.6], [0.3, -0.9], [1, 0.1], [0.2, 0.8], [-0.8, 0.5]].map(([a1, b1]) => [px + r * (a1 * Math.cos(q) - b1 * Math.sin(q)), py + r * (a1 * Math.sin(q) + b1 * Math.cos(q))])); c.fill(); } }
+export function chips(c, t, t0, x, y, n, v, s, sd, up = 1) { const u = t - t0; if (u <= 0 || u > 2.4) return; for (let i = 0; i < n; i++) { const a = -PI / 2 + (rnd(sd + i) - 0.5) * 2.3 * up, w = v * (0.35 + 0.9 * rnd(sd + i + 40)), px = x + (rnd(sd + i + 70) - 0.5) * s * 5 + Math.cos(a) * w * u, py = y + Math.sin(a) * w * u + 0.5 * v * 1.9 * u * u, r = s * (0.4 + rnd(sd + i + 9)), q = rnd(i) * 6 + u * 5 * (rnd(i + 3) - 0.5); if (py > y + 40 * s) continue; poly(c, [[-1, -0.6], [0.3, -0.9], [1, 0.1], [0.2, 0.8], [-0.8, 0.5]].map(([a1, b1]) => [px + r * (a1 * Math.cos(q) - b1 * Math.sin(q)), py + r * (a1 * Math.sin(q) + b1 * Math.cos(q))])); c.fill(); } }
 /** Dust going out along the ground from (x, y), from `t0`. */
-function dust(t, t0, x, y, r, k = 1, col = [0.62, 0.60, 0.44]) { const u = t - t0; if (u <= 0 || u > 2.6) return; for (let i = 0; i < 12; i++) { const d = (i % 2 ? 1 : -1) * (0.15 + 0.85 * rnd(i)) * r * out(Math.min(1, u / 1.4)); halo(glow, x + d, y - r * 0.10 * (0.4 + rnd(i + 5)) * (1 + u * 1.3), r * (0.16 + 0.2 * Math.min(1, u)), col, k * 0.20 * Math.exp(-u * 1.5)); } }
+export function dust(t, t0, x, y, r, k = 1, col = [0.62, 0.60, 0.44]) { const u = t - t0; if (u <= 0 || u > 2.6) return; for (let i = 0; i < 12; i++) { const d = (i % 2 ? 1 : -1) * (0.15 + 0.85 * rnd(i)) * r * out(Math.min(1, u / 1.4)); halo(glow, x + d, y - r * 0.10 * (0.4 + rnd(i + 5)) * (1 + u * 1.3), r * (0.16 + 0.2 * Math.min(1, u)), col, k * 0.20 * Math.exp(-u * 1.5)); } }
 /** Leaves going by, near us, on the wind. */
 function leaves(t, cam, n, k = 1) { const s = 1 / cam[2]; for (let i = 0; i < n; i++) { const u = (t * (0.10 + 0.07 * rnd(i)) + rnd(i + 20)) % 1, sx = lerp(-60, 780, (u + rnd(i + 2) * 0.3) % 1), sy = 1280 * ((rnd(i + 6) + u * 0.55) % 1) + 40 * Math.sin(t * 1.7 + i), q = t * (1 + rnd(i)) + i, w = 13 * (0.6 + 0.6 * rnd(i + 8)) * k; near.save(); near.translate(cam[0] + (sx - 360) * s, cam[1] + (sy - 640) * s); near.rotate(q); near.scale(s, s * (0.35 + 0.65 * Math.abs(Math.sin(q * 1.4)))); near.beginPath(); near.moveTo(-w, 0); near.quadraticCurveTo(0, -w * 0.8, w, 0); near.quadraticCurveTo(0, w * 0.8, -w, 0); near.fill(); near.restore(); } }
 /** Crows put up from (x, y) at `t0`. */
