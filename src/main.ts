@@ -279,7 +279,7 @@ import { PageGoat } from './duchess';
 import { duchessFightSays, hideDuchessCard, showDuchessCard } from './duchessFightView';
 import type { DuchessWish } from './sim/duchessFight';
 import { Rng } from './sim/rng';
-import { endingQuip, foeGrumbles, heroSays, initQuips, newQuipScene, revivedQuip } from './quips';
+import { endingQuip, foeThreatens, heroSays, initQuips, newQuipScene, revivedQuip } from './quips';
 import { closeCalls, ultimatesCast } from './render/quipRules';
 import { LOADING_TIPS, RECAP_LOSS, RECAP_WIN, RESULT_LOSS, RESULT_WIN } from './quipData';
 import { hideQuip, reclearQuip, showQuip, type Anchor } from './quipView';
@@ -371,7 +371,7 @@ const HELD_SCALE = 1.1;
 /** A spell dragged onto the board aims at the tile this far over the finger, so the finger does not hide it. */
 const SPELL_LIFT = 24;
 
-// (the loading screen's tip: one of the jokes, while the page gets ready)
+// (the loading screen's tip, while the page gets ready)
 const loadTip = document.querySelector('.ldTip');
 if (loadTip) {
   loadTip.textContent = LOADING_TIPS[Math.floor(Math.random() * LOADING_TIPS.length)];
@@ -1531,7 +1531,7 @@ class Game {
       const panel = document.getElementById('panel');
       const r = panel?.getBoundingClientRect();
       const anchor: Anchor = r ? { x: 32, y: r.top - 20 } : { x: 32, y: 320 };
-      showQuip(anchor, 'Duchess kicked a cabbage! (Heals 10% max HP)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip(anchor, 'Duchess kicks a cabbage onto the field: the first to reach it heals 10%', { goat: true, hold: 2200 });
     }
   }
 
@@ -2152,9 +2152,9 @@ class Game {
     this.endIntro();
     this.taunts.clear();
     newQuipScene();
-    // (the opening grumble belongs to a new fight)
+    // (the opening threat belongs to a new fight)
     // (DUEL-SHOW: not in a duel: its crowd does the shouting)
-    if (!this.b.duel) foeGrumbles(this.b.units.filter((u) => u.side === 'foe' && !UNITS[u.def].summon).length, (i) => this.anchorOfFoe(i));
+    if (!this.b.duel) foeThreatens(this.b.units.filter((u) => u.side === 'foe' && !UNITS[u.def].summon).length, (i) => this.anchorOfFoe(i));
     this.stats = startStats(this.b.units);
     // (RUN-TALLY: a copy, so the panel reads the run before this fight however the recap changes as it ends)
     this.runBefore = JSON.parse(JSON.stringify(recapOf(this.run).heroes)) as Record<string, Partial<Tally>>;

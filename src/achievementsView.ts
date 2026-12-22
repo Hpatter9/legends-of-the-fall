@@ -2,7 +2,7 @@
 // the achievement list; the rules are in `src/sim/achievements.ts`.
 
 import { medalUrl } from './achievementMedalRules';
-import { AWARD_JOKES } from './quipData';
+import { AWARD_LINES } from './quipData';
 import { shownAchievements, claimable, stonesOfAchievement, unclaimed, type Achievement } from './sim/achievements';
 import type { Meta } from './sim/meta';
 import { fightToastTop, toastFloor } from './hudClear';
@@ -53,8 +53,8 @@ function row(a: Achievement, m: Meta, claim: (ids: string[]) => void): HTMLEleme
   const what = document.createElement('em');
   what.textContent = `${a.text} · ${countOf(a.crowns, 'crown')}, ${stoneWord(stonesOfAchievement(a))}`;
   text.append(name, what);
-  const joke = AWARD_JOKES[a.id];
-  if (joke) text.append(Object.assign(document.createElement('small'), { className: 'achJoke', textContent: joke }));
+  const line = AWARD_LINES[a.id];
+  if (line) text.append(Object.assign(document.createElement('small'), { className: 'achLine', textContent: line }));
   const meter = a.meter?.(m);
   if (meter && !done) {
     const bar = document.createElement('div');
@@ -84,7 +84,7 @@ export function toastAchievements(list: readonly Achievement[]): void {
 
 /** The one-time toast for a save from before the summoning stones: the stones it was given so it is not set back. */
 export function toastStones(n: number): void {
-  toast(`${ravens(n)} for your trouble: crowns now buy chests, and chests hold ravens`);
+  toast(`${ravens(n)}: crowns now buy chests, and chests hold ravens`);
 }
 
 /** Toasts for these lines, one after another (DEPLOY-ZOOM: an earned deploy helper's unlocking). */

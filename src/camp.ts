@@ -1071,7 +1071,7 @@ export class CampScene {
     const y = box.top + (g.y - 34) * this.unit;
 
     if (claimed) {
-      showQuip({ x, y }, 'Duchess hops off her hay! (Already found today’s treat)', { who: 'Duchess', goat: true, hold: 2200 });
+      showQuip({ x, y }, 'Duchess stands up. There is nothing more in the hay today.', { who: 'Duchess', goat: true, hold: 2200 });
       return;
     }
 

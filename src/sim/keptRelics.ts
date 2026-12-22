@@ -71,7 +71,7 @@ export const KEPT: Readonly<Record<KeptId, KeptDef>> = {
   mourningBell: { id: 'mourningBell', name: 'Mourning Bell', rarity: 'common', lore: 'It rings once for each who rises.', plays: 'ten lives', n: { hp: [0.6, 0.8] }, glyph: 'B' },
   // ---- Rare
   runeLoupe: { id: 'runeLoupe', name: "Rune-Setter's Loupe", rarity: 'rare', lore: 'See the rune truly, and it gives more.', plays: 'runes', n: { rune: [0.1, 0.3] }, glyph: 'R' },
-  astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "The stars agreed to the king's request.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
+  astroLens: { id: 'astroLens', name: "Astrologer's Lens", rarity: 'rare', lore: "Through it, the stars stand closer.", plays: "the king's spells, Mystic", n: { spell: [0.1, 0.25] }, glyph: 'A' },
   graveBell: { id: 'graveBell', name: "Gravecaller's Bell", rarity: 'rare', lore: 'The dead and the tamed answer it alike.', plays: 'summoners: Undead, Beast, Machine', n: { summon: [0.15, 0.35] }, glyph: 'G' },
   heraldHorn: { id: 'heraldHorn', name: "Herald's Horn", rarity: 'rare', lore: "When it sounds, the king's word comes sooner.", plays: 'the Decree', n: { decree: [0.2, 0.45] }, glyph: 'H' },
   lastLantern: { id: 'lastLantern', name: 'Last Light Lantern', rarity: 'rare', lore: 'It burns brightest in the last watch.', plays: 'ten lives', n: { atk: [0.12, 0.25], guard: [0.08, 0.15] }, glyph: 'L' },
