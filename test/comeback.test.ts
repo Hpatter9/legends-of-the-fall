@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { comebackTips, meantLevel, partyLevel, type ComebackTip } from '../src/sim/comeback';
-import { startedMeta, type Meta } from '../src/sim/meta';
+import { newMeta, startedMeta, type Meta } from '../src/sim/meta';
 import { armyById } from '../src/sim/armies';
 import { xpFor } from '../src/sim/levels';
 import { roleOf } from '../src/sim/suggest';
@@ -101,4 +101,21 @@ test('summoning stones waiting: the summon pointer names them, crowns or not', (
   assert.equal(tip?.go?.to, 'recruit');
   m.stones = 0;
   assert.ok(!comebackTips(m, { army: 'orcs', party: m.party }, 12).some((t) => t.id === 'summon'), 'nothing to spend, no pointer');
+});
+
+test('after a lost Daily the pointers are about the day\'s five, the day that suits, and the fight the player\'s own heroes grow in', () => {
+  const m = newMeta(1);
+  const at = (date: number, runes: number) => comebackTips(m, { party: m.party, daily: { date, runes, grow: 'orcs' } });
+  // (23 December 2026, Night of Spirits, a hard one: the next kind one is The Wild Hunt, on Friday)
+  const tips = at(20261223, 6);
+  assert.deepEqual(tips.map((t) => t.id), ['runes', 'merge', 'day', 'own']);
+  assert.match(tips[0].text, /^6 runes lay unused/);
+  assert.match(tips[2].text, /A kinder Daily, The Wild Hunt, comes on Friday\. Another try today is practice, with no reward/);
+  assert.deepEqual(tips[3].go, { to: 'armies', army: 'orcs' });
+  assert.match(tips[3].text, /To raise your own band, fight the Orc Warband/);
+  assert.deepEqual(at(20261223, 0).map((t) => t.id), ['merge', 'king', 'day', 'own']);
+  assert.match(at(20261224, 1).find((t) => t.id === 'day')!.text, /comes tomorrow/);
+  assert.match(at(20261225, 1).find((t) => t.id === 'day')!.text, /^Another try today is practice/, 'a kind day is not called hard');
+  assert.match(at(20261231, 1).find((t) => t.id === 'day')!.text, /Way of the Blade, comes tomorrow/, 'over the New Year');
+  for (const t of [...at(20261223, 6), ...at(20261224, 0)]) assert.ok(t.text.length < 140, t.text);
 });

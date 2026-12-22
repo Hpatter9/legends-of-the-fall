@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.803.0',
+    date: '2026-12-21',
+    title: 'Last Rites',
+    notes: ['The Chapel\'s Last Rites (level 3): in each army run, the first hero to fall rises without costing a life.', 'The Infernal Host\'s demons no longer get stuck over lava, which could leave a fight standing for ten minutes and lose it. They fly back in.', 'On small phones, Prepare Battle is no longer half hidden under Back when an army is too strong for you.', 'Speed bonuses now give their full amount: heroes made quicker walk and strike as fast as the words say. The Fire Wizard hits a little harder.', 'New players move on to the second army sooner. Closing the game in the middle of a fight no longer gives back lives already lost.'],
+  },
+  {
     version: '0.802.0',
     date: '2026-12-21',
     title: 'A fight you can win',

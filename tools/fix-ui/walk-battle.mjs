@@ -442,6 +442,38 @@ scene('result-quest', 'late', async (page) => {
     console.log('   QUEST', end, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#resultCard .omFoot button')].filter((b) => b.checkVisibility()).map((b) => { const r = b.getBoundingClientRect(); return [b.id, b.textContent, Math.round(r.width), Math.round(r.height)]; }))));
   });
 });
+// ---- Back from a hero's sheet over the War Council: the sheet goes and the council stays
+scene('partySheet', 'late', async (page) => {
+  await page.evaluate(() => { document.getElementById('home').hidden = false; window.__game.party.open?.({ kind: 'army', army: 'orcs', tier: 0 }); });
+  await sleep(page, 1500);
+  await page.evaluate(() => { const p = window.__game.party; document.getElementById('party').hidden = false; p.openSheet('knight'); });
+  await sleep(page, 1200); await shot(page, 'party-sheet');
+  const s = () => page.evaluate(() => ({ party: !document.getElementById('party').hidden, sheet: !document.getElementById('ptSheet').hidden }));
+  const was = await s(); await page.goBack().catch(() => {}); await sleep(page, 900); const now = await s();
+  console.log(`   SHEET ${was.sheet && !now.sheet && now.party ? 'ok' : 'FAIL'}: ${JSON.stringify([was, now])}`);
+});
+// ---- the ask before a recycle, and the auto-replay's summary (each way it ends): pictured, and left by its buttons and by Back
+scene('askAuto', 'late', async (page) => {
+  await deployOf(page, { army: 'undead', stage: 6, party: LONG, grade: 3, gold: 99 });
+  const up = (id) => page.evaluate((id) => { const e = document.getElementById(id); return !!e && !e.hidden; }, id);
+  const n = () => page.evaluate(() => window.__game.run.roster.length);
+  for (const [way, go, left] of [['Retain', () => page.locator('#askNo').click(), 0], ['Back', () => page.goBack().catch(() => {}), 0], ['Recycle', () => page.locator('#askYes').click(), 1]]) {
+    const had = await n();
+    await page.evaluate(() => { const g = window.__game; g.recycleDropped(String(g.run.roster.at(-1).id)); });
+    await sleep(page, 700);
+    if (way === 'Retain') await shot(page, 'ask');
+    const was = await up('ask'); await go(); await sleep(page, 700);
+    console.log(`   ASK ${was && !(await up('ask')) && had - (await n()) === left ? 'ok' : 'FAIL'} by ${way}`);
+  }
+  for (const [why, go] of [['stopped', () => page.locator('#asumOk').click()], ['tickets', () => page.goBack().catch(() => {})], ['loss', () => page.locator('#asumOk').click()]]) {
+    await page.evaluate((why) => { const g = window.__game; g.auto = { army: 'undead', tier: 1, count: 10, lostAt: 12, totals: { runs: 7, crowns: 12345, xp: 1234567, chests: 14, gear: 0, ores: 21, drops: 3 } }; g.endAuto(why); }, why);
+    await sleep(page, 900);
+    await shot(page, `autoSum-${why}`);
+    const was = await up('autoSum'); await go(); await sleep(page, 1200);
+    const s = await page.evaluate(() => ({ home: !document.getElementById('home').hidden, screens: window.__screens?.() }));
+    console.log(`   AUTO ${was && !(await up('autoSum')) && s.home === (why === 'loss') ? 'ok' : 'FAIL'} ${why} ${JSON.stringify(s)}`);
+  }
+});
 // ---- a boss wave's entrance and the stage before it (a mid stage), the loss of a late save's run with big numbers
 scene('boss', 'late', async (page) => {
   await deployOf(page, { army: 'golems', stage: 8, party: LONG, tier: 4, grade: 3, gold: 99 });

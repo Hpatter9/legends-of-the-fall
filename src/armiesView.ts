@@ -215,8 +215,11 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const pickRisk = open && !!overmatchAdvice(m, a, tier);
     if (open && m.party.length && !(pickRisk && suggestedArmyTier(m, a) === tier)) {
       const suggested = suggestedArmyTier(m, a);
-      const suggest = el('button', 'wrSuggest', `Suggested challenge · ${TIERS[suggested].name} · ${armyChallenge(m, a, suggested).label}`);
-      suggest.addEventListener('click', () => { picked[a.id] = tier = suggested; draw(); });
+      const words = `Suggested challenge · ${TIERS[suggested].name} · ${armyChallenge(m, a, suggested).label}`;
+      // (FIX-RUNS: the tier suggested is the one picked already: a line with a tick, not a button that did nothing)
+      const same = suggested === tier;
+      const suggest = same ? iconEl('div', 'wrSuggest wrPicked', `✓ ${words}`) : el('button', 'wrSuggest', words);
+      if (!same) suggest.addEventListener('click', () => { picked[a.id] = tier = suggested; draw(); });
       info.append(suggest);
     }
     // the 11-star track, with a chest under the 3rd, 5th, 10th and 11th star
@@ -279,6 +282,9 @@ function infoOf(a: Army, m: Meta, hooks: ArmiesHooks, host: HTMLElement): HTMLEl
     const auto = farm && autoPick.on;
     // (FIRST-HOUR-2: an Overmatched fight says so plainly, with what to do instead, and Prepare Battle steps down to the second button)
     const risk = open && !running && !hooks.running ? overmatchAdvice(m, a, tier, todayKey()) : null;
+    // (FIX-RUNS: with the warning on it the page was taller than the phone: at 360 Prepare Battle lay half under Back, and the Auto counts
+    // wholly; the picture and the lore step aside for the warning, `asTight`)
+    info.classList.toggle('asTight', !!risk);
     if (risk) {
       const box = el('div', 'asRisk');
       box.setAttribute('role', 'note');

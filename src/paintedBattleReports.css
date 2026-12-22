@@ -1,7 +1,9 @@
 /* Painted report and announcement materials. Counts, fills, timings and actions
    still come from the existing views; the simulation is not involved here. */
 #recap .om,
-#resultCard .om {
+#resultCard .om,
+#autoSum .om,
+#ask .om {
   border: 5px solid transparent;
   box-shadow: none;
   background: #08150f;
@@ -23,8 +25,7 @@
 :is(#result, #recap) .jrHead .jrSkip { min-height: 44px; }
 #result :is(#armyStars, #fightStats, .xprow, .star, .dayResult),
 :is(#result, #recap) .jrBody :is(.jrRow, .jrMvp, .jrSpoils),
-#recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice, .rcFound),
-#autoSum .asumCard {
+#recap :is(.rcFig, .rcHero, .rcXpRow, .rcAdvice, .rcFound) {
   border: 3px solid transparent;
   border-image: url(ui/combat-panel.png) 24 fill / 5px / 0 stretch;
   border-radius: 0;
@@ -50,8 +51,7 @@
 :is(#result, #recap) .jrBody .jrRow.up { box-shadow: inset 0 0 0 1px #f2d18a, 0 0 9px #cba84c55; }
 :is(#result, #recap) .jrHead button,
 #recap .rcFoot button,
-#recap .rcTip button,
-#autoSum .asumCard button {
+#recap .rcTip button {
   border: 2px solid transparent;
   border-image: url(ui/combat-skill.png) 28 fill / 6px / 0 stretch;
   border-radius: 0;

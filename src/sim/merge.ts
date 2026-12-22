@@ -2,7 +2,7 @@
 // `MAX_GRADE` (4): 1+1 make 2, 2+2 make 3, 3+3 make 4. Nothing merges on its own: the player drags one hero onto its match, or taps
 // Auto merge (`autoMerge`), which merges every pair ready and then the pairs those make, and stops. A cursed mirror's clone never merges. Pure rules: no Pixi, no DOM, no randomness.
 
-import { isClone, MAX_GRADE, paidOf, type Owned, type Run } from './run';
+import { isClone, isDown, MAX_GRADE, paidOf, type Owned, type Run } from './run';
 
 /** What a merge made: the hero that holds the new grade (the target, keeping its id, squad place and gear) and the one merged into it. */
 export interface Merged {
@@ -16,15 +16,16 @@ export interface Merged {
 /** Whether heroes may merge in this run at all: not when it is over. */
 const mergesHere = (run: Run): boolean => !run.over;
 
-/** Whether a hero can take part in a merge: below the top grade, not a mirror's clone and not a guest (GUEST-HERO). */
-const mergeable = (h: Owned): boolean => h.grade < MAX_GRADE && !isClone(h) && !h.guest;
+/** Whether a hero can take part in a merge: below the top grade, not a mirror's clone, not a guest (GUEST-HERO) and not
+ *  down for this wave (LIVES-KEPT). */
+const mergeable = (run: Run, h: Owned): boolean => !isDown(run, h.id) && h.grade < MAX_GRADE && !isClone(h) && !h.guest;
 
 /** Whether hero `aId` may be merged into hero `bId`: both owned, different heroes, the same kind and grade, below the top grade, in a run that merges. */
 export function canMerge(run: Run, aId: number, bId: number): boolean {
   if (aId === bId || !mergesHere(run)) return false;
   const a = run.roster.find((h) => h.id === aId);
   const b = run.roster.find((h) => h.id === bId);
-  return !!a && !!b && a.kind === b.kind && a.grade === b.grade && mergeable(a) && mergeable(b);
+  return !!a && !!b && a.kind === b.kind && a.grade === b.grade && mergeable(run, a) && mergeable(run, b);
 }
 
 /** Merge hero `aId` (the one moved) into hero `bId` (the target): the target rises a grade and keeps its id, its squad place and its gear;
@@ -47,7 +48,7 @@ export function mergeReady(run: Run): [number, number][] {
   if (!mergesHere(run)) return [];
   const groups = new Map<string, Owned[]>();
   for (const h of run.roster) {
-    if (!mergeable(h)) continue;
+    if (!mergeable(run, h)) continue;
     const key = `${h.grade}:${h.kind}`;
     groups.set(key, [...(groups.get(key) ?? []), h]);
   }
