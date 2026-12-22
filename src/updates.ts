@@ -27,6 +27,12 @@ export interface EarlierUpdates {
 /** Every release since 0.189.0, newest first. */
 export const UPDATES: readonly Update[] = [
   {
+    version: '0.806.0',
+    date: '2026-12-21',
+    title: 'Shadow and Glass',
+    notes: ['The films are made anew as shadow plays before stained glass: warlords, fallen armies, Eidolons, the ending, and a tale for each of five kings.', 'Every quest, letter, scene and hero line is rewritten in a graver voice, and one tale no longer contradicts another.', 'Talents that strengthen a skill now give the full share their cards show, at every skill level.', 'Long fights end: foes\' healing fades as a fight drags on. The Daily\'s foes are stronger for heroes past level 60.', 'The camp points to a new army sooner, bubbles in a fight stay long enough to read, and many small faults on narrow phones are mended.'],
+  },
+  {
     version: '0.805.0',
     date: '2026-12-21',
     title: 'Quicker Gates',

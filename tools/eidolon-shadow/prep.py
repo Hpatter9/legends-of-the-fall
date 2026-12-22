@@ -198,6 +198,15 @@ for n in ('gorm-build', 'gorm-build-light'):
     save(h, n)
 save(paper(crisp(up(src('src/art/crown-terrace/hero-knight.webp').convert('RGBA').getchannel('A'), 2), 1.8)), 'knight')
 
+# ---- Askel's breath (docs/notes/askel-shadow-call.md): the leaping painting, for its open jaws; and his breath drawn, from the motion strip ----
+c = src('art-source/eidolons/dreamina-clean/askel-figure.jpg').convert('RGB').resize((1600, 1600), Image.LANCZOS)
+a = whole(flooded(c, 22, [(4, 4), (1590, 4), (4, 1590), (1590, 700), (900, 1590), (600, 20), (1100, 1590)]))
+a = crisp(a, 1.6)
+save(paper(a), 'askel-jaws')
+lit, grey = light(c, crisp(a, 2, 2), 'fire'), stone(c, a.filter(ImageFilter.MinFilter(5)))[1]
+save(Image.alpha_composite(grey, lit), 'askel-jaws-light')
+strip('askel-inhale', E + 'inhale.png', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], 4)
+
 # ---- the cast ----
 s = src('src/art/hall/summoner-active.png').convert('RGBA')
 for i, n in enumerate(('rest', 'reach', 'shield')):
