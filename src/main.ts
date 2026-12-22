@@ -1,6 +1,5 @@
 // (IPHONE-SAVES 2: first of all, before any module reads the storage: a storage that cannot be reached (Safari's Block All Cookies) is
 // put in memory, so the game starts instead of stopping on "Could not start")
-import { medal } from './paintedButton';
 import './storageSafe';
 import { lecternLine } from './sim/lectern';
 import { chooseKing, kingsOwned, kingSummons, needsKing, settleKings } from './sim/kingsOwned';
@@ -149,6 +148,7 @@ import { initPhoneBack } from './phoneBack';
 import { DuelShow } from './duelShow';
 import { noteWar } from './sim/council';
 import { menuChoice, menuFoot, menuNote, menuSection, menuWell, ornateMenu, type OrnateMenu } from './ornateMenu';
+import { medal } from './paintedButton';
 import { countRunBegun, easyStartFor, fightCardCap, mayStopFight } from './firstHourRules';
 import { dueAtDeploy, dueAtFight, markTutorialSeen, settleTutorials, tutorialSeen, WAVE_CAP, type TutorialId } from './tutorialRules';
 import { bindTutorials, showTutorial } from './tutorialView';
