@@ -23,8 +23,6 @@ read it top to bottom, open each request's prompt and its references, paint, and
 | 1 | DUCHESS-EIDOLON: Duchess herself (**the turnaround first, alone: every other image is matched to it**) | 6 (1 to 6) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | One goat everywhere in place of today's three: the turnaround, her four looks as the Eidolons are bound (the camp, the castle, the board), and her face on quests |
 | 1 | DUCHESS-EIDOLON: the seventh Eidolon | 5 (7 to 11) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | Her figure, her card and three motion strips, as the other six Eidolons have (stand-ins until then; not shown to players while the switch is off) |
 | 2 | DUCHESS-EIDOLON: her place, her chain and her fights | 6 (12 to 17) | [duchess-eidolon-art-prompts.md](notes/duchess-eidolon-art-prompts.md) | `art/duchess-eidolon` | The seventh place on the Eidolons page, bare and filled; the five things of her quest chain on one sheet; the great beast and the goat on the board; the garland, ribbon and bell in place of her three hats |
-| 1 | ROOKERY-TOWER: the raven tower's room in three layers, and a raven lifting off | 4 | [rookery-tower-art-prompts.md](notes/rookery-tower-art-prompts.md) | `art/rookery-tower` | The Rookery as a real raven tower (the owner's call): the loft's night sky and lands, its wall with the window cut out and the perches, the letter desk and a hanging cage, painted to one plan so the ravens fly out through the window; and the raven's take-off and landing. The Rookery's tab and every draw show it (stand-ins composed from other paintings until then; packed by `tools/rookery-tower/pack.py`) |
-| 1 | RAVENS: the ravens, the seal, the letters, the tokens, the horizon | 9 | [ravens-art-prompts.md](notes/ravens-art-prompts.md) | `art/ravens` | Summoning as ravens sent to heroes (RAVENS stage 4): the ravens in flight, perched and carrying a letter, the king's seal pressed, a letter sealed and opened, a token a class, the Heroes screen's horizon of far campfires and its fire, the heroes' silhouettes a class (the Rookery's inside is ROOKERY-TOWER's request now; stand-ins until then; cut by `tools/ravens/cut.py`) |
 | 2 | KING-FIRST's 45 royal spells, painted | 8 sheets | [painted-magic-art-prompts.md](notes/painted-magic-art-prompts.md#king-firsts-45-royal-spells-painted-magic-merge-docsnotespainted-magic-mergemd) | `art/painted-magic-kf` | The king's newer spells in the painted battle style of the first 35 (PR #904): one sheet a school, cut by `tools/painted-battle/pack-magic.mjs` |
 
 Every other request has landed and is wired in (the last, PR #900, the Long Road's eight, by LONG-ROAD-ART). New rows go above. The kings' floating discs are made in Blender (the owner's call), not painted.
@@ -482,212 +480,6 @@ text, no logo, no watermark; original work.
 ```
 <!-- /duchess-eidolon -->
 
-### ROOKERY-TOWER (`art/rookery-tower`, files under `art-source/rookery-tower/`; reasoning and the file table in `docs/notes/rookery-tower-art-prompts.md`)
-
-The stand-ins named below (`src/art/rookery-tower/...`) are on the branch `claude/rookery-tower`, not on `main`: open them there. Paint image 4
-after the RAVENS request's raven in flight and perched, so the bird is the same.
-
-The three room paintings are one scene split by depth: paint them to the same plan, in one sitting.
-
-**1. The sky and the lands beyond**
-
-```
-Paint the night sky and the lands beyond, as seen through the window of a raven tower, for Legends of the Last Keep
-(hpatter9/legends-of-the-fall, branch art/rookery-tower). Canvas 1024 x 1024, opaque, no frame, no window drawn: only the view. This
-picture lies BEHIND a separate wall painting whose tall pointed-arch window is cut out, so only its middle shows; keep everything that
-matters inside the middle 74% of the width and between 12% and 88% of the height.
-The upper 62%: a deep blue-violet night sky, a bright moon in the upper LEFT, thin silver clouds, many small stars. A band from 62% to
-76% of the height: the far horizon of the realm seen from high up, west to east, as small dark silhouettes with a few tiny warm lights:
-pine forest and a volcano's faint glow at the left, hills, a war camp's fires and a ruined aqueduct in the middle, a temple and snowy
-peaks at the right. Below 76%: nearer dark hills, a river catching the moonlight, mist. No birds, no figures. The horizon band must stay
-calm and dark enough that a small bright gold glint laid over it by the game reads clearly anywhere along it.
-Dark gothic fantasy, hand-painted, rich colour, painterly, clean silhouettes, no text, no logos, no watermark, original work. Match the
-look of the references: src/art/camp/overlook.png (the same realm by day), src/art/cine/key-last-keep.webp, src/art/war-table/map.webp
-(where each land lies, west to east).
-Output art-source/rookery-tower/sky.png, 1024 x 1024, opaque.
-```
-
-**2. The wall and its window**
-
-```
-Paint the back wall of the top loft of a raven tower, seen from inside, for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/rookery-tower): the room where the king's ravens are kept and sent. Canvas 1024 x 1536, upright, with the WINDOW CUT OUT AS
-TRANSPARENT: this picture lies over a separate sky painting and under a separate foreground painting, and the game's ravens are drawn
-on top of it, so paint NO ravens and NO desk here.
-Where things must stand (shares of the canvas, exact, as the game places ravens by them):
-- The top 13%: dark timber rafters and beams across the loft, calm and dim (the screen's title lies over them).
-- One tall pointed gothic arch window, its opening fully TRANSPARENT, from x 27% to 73% and from y 14% (the point of the arch) to y 47%
-  (a stone sill). The arch springs at about y 30%. A dressed pale-stone frame round it and a stone sill ledge under it a little wider
-  than the opening. No glass, no bars, no mullion: the ravens fly through it.
-- Six wooden perches fixed to the wall, each a short horizontal peg or bar about 12% of the width long on an iron bracket, its TOP edge
-  where a bird's feet stand: three up the left side centred at x 18.5%, at y 27%, 38% and 49%; three up the right side centred at
-  x 81.5%, at the same heights.
-- One long wooden beam on two iron brackets under the window, its top edge at y 56%, from x 20% to x 80% (four ravens sit along it).
-- Below the beam, from y 60% down: plain dark stone wall falling into shadow, a few nesting holes with straw at the far left and right,
-  nothing bright (a desk painting covers this part from y 68% down).
-The wall: old blue-grey stone blocks, moonlight spilling cold round the window, warm candle glow rising from below, an iron wall sconce
-with a lit candle low on each side at about y 62%. Keep everything that matters inside the middle 76% of the width (the sides may be cut
-off on a narrow phone). The stone must be mid-dark, not black: black ravens are drawn against it and must show.
-Dark gothic fantasy, hand-painted, gilded brass and gold trim on the ironwork, rich colour, painterly, clean silhouettes, no text, no
-logos, no watermark, original work. Match the look of the references: src/art/keep-map/sanctum.webp (this tower from outside),
-src/art/cine/key-last-keep.webp, src/art/war-table/table.webp, and src/art/rookery-tower/wall.webp (the stand-in this replaces: the same
-plan, to be painted properly).
-Output art-source/rookery-tower/wall.png, 1024 x 1536, transparent window opening, the rest opaque.
-```
-
-**3. The desk and the cage (the foreground)**
-
-```
-Paint the foreground of the raven tower's loft for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/rookery-tower): the
-king's letter desk and what hangs nearest to us. Canvas 1024 x 1536, upright, TRANSPARENT background: only the things below are
-painted, everything else left fully transparent. This picture lies over the wall painting; the game draws the ravens, a letter and a
-wax seal on top of it.
-Where things must stand (shares of the canvas, exact):
-- The desk: a heavy dark oak writing desk seen from above and in front, filling the canvas from y 68% to the bottom edge, its far edge
-  a straight line at y 68% running the full width, its top receding towards it. The MIDDLE of the desk top, from x 30% to 70% and y 72%
-  to 88%, kept clear, plain wood: the game lays the letter and the falling seal there (centred at x 50%, y 79%).
-- On the desk at its left end: a lit candle in a brass holder, its flame's tip at exactly x 14.2%, y 68.6%; an inkwell and a black
-  raven-feather quill beside it. At its right end: a second lit candle, its flame's tip at exactly x 85.8%, y 71.3%; a stick of red
-  sealing wax, a rolled map.
-  (Paint the candles WITHOUT flames, wick only: the game draws the flames so they can flicker.)
-- Low on the desk's left, around x 28%, y 91%: a small stack of two or three sealed letters with red wax seals.
-- The lowest 12% of the canvas darker and calm (the screen's buttons lie over it).
-- Hanging nearest to us from the top edge at the upper RIGHT, between x 78% and 97% and from the top down to y 20%: an empty wrought-iron
-  raven cage on a chain, dark with gilt highlights. Nothing else above y 66%; the window (x 27% to 73%, y 14% to 47%) and the perches
-  either side of it must stay clear.
-Warm candlelight on the desk, deep shadows. Dark gothic fantasy, hand-painted, gilded brass and gold trim, rich colour, painterly, clean
-silhouettes, no text, no logos, no watermark, original work. Match the look of the references: src/art/war-table/table.webp and
-src/art/war-table/candle.webp (the wood and the candle), src/art/quest-board/paper-letter-sealed.webp (the letters), and
-src/art/rookery-tower/fore.webp (the stand-in this replaces: the same plan, to be painted properly).
-Output art-source/rookery-tower/fore.png, 1024 x 1536, transparent background.
-```
-
-**4. The raven lifting off and landing**
-
-```
-Paint a sprite sheet of a raven lifting off for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/rookery-tower): EXACTLY
-6 frames in one row, each a 256 x 256 cell, read left to right: (1) perched, crouching to spring; (2) springing, wings half open;
-(3) wings thrown fully up, feet leaving the perch; (4) first downbeat, body rising; (5) wings low, legs tucking; (6) in level flight,
-wings rising, matching the first frame of the flight sheet. The game plays it forwards for a take-off and backwards for a landing.
-The same large glossy black raven as art-source/ravens/raven-fly.png and raven-perch.png (heavy beak, ragged wedge tail, fingered wing
-tips, a faint blue-violet sheen, one small bright eye), side view facing RIGHT. In frame 1 its feet are on the cell's ground line at 85%
-of the cell's height and the bird is centred; it stays the same size throughout and rises no more than 15% of the cell by frame 6. A 10%
-clear margin in every cell. Hand-painted dark gothic fantasy, bold clean silhouette readable at 32 px, crisp edges, no motion blur, no
-shadow, no perch drawn. Look at src/art/ui/sweep/stone.webp for the game's raven.
-Output art-source/rookery-tower/raven-lift.png, 1536 x 256, transparent background, no text.
-```
-
-### RAVENS (`art/ravens`, files under `art-source/ravens/`; reasoning and the file table in `docs/notes/ravens-art-prompts.md`)
-
-**1. The ravens in flight**
-
-```
-Paint a sprite sheet of a raven in flight for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens): EXACTLY 8 frames
-in one row, each frame a 256 x 256 cell, one full wingbeat read left to right (wings high, sweeping down, low, rising back), the bird
-flying to the RIGHT in side view, the same size and place in every cell, centred, with a 10% clear margin. A large glossy black raven, its
-heavy beak, ragged wedge tail and fingered wing tips clear, a faint blue-violet sheen on the feathers, one small bright eye. Hand-painted
-dark gothic fantasy, bold clean silhouette readable at 32 px, crisp edges, no motion blur, no shadow, no ground. Look at
-src/art/ui/sweep/stone.webp and src/art/keep-map/sanctum.webp for the game's raven. Output art-source/ravens/raven-fly.png, 2048 x 256,
-transparent background, no text.
-```
-
-**2. The raven perched**
-
-```
-Paint a sprite sheet of a raven perched for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens): EXACTLY 4 frames in
-one row, each a 256 x 256 cell, an idle loop: sitting still, turning its head, ruffling its wings, cawing with its beak open. The same
-glossy black raven as the flight sheet (heavy beak, wedge tail, blue-violet sheen), side view facing RIGHT, standing on nothing (its feet
-on the cell's ground line at 85% of its height), the same size and place in every cell. Hand-painted dark gothic fantasy, bold silhouette
-readable at 32 px, crisp edges, no shadow, no perch drawn. Look at src/art/ui/sweep/stone.webp. Output art-source/ravens/raven-perch.png,
-1024 x 256, transparent background, no text.
-```
-
-**3. The raven carrying a letter**
-
-```
-Paint a sprite sheet of a raven flying home with a sealed letter for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/ravens): EXACTLY 8 frames in one row, each a 256 x 256 cell, one full wingbeat as in a flight cycle, the bird flying to the RIGHT in
-side view, a folded letter of old cream parchment held in its beak with a round red wax seal on it, the letter swinging a little with the
-beat. The same glossy black raven as the flight sheet. Same size and place in every cell, centred, 10% clear margin. Hand-painted dark
-gothic fantasy, bold silhouette readable at 32 px, crisp edges, no blur, no shadow. Look at src/art/ui/sweep/stone.webp (the raven with
-its letter). Output art-source/ravens/raven-letter.png, 2048 x 256, transparent background, no text.
-```
-
-**4. The king's seal pressed into wax**
-
-```
-Paint a sprite sheet of the king's seal being pressed into wax for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch
-art/ravens): EXACTLY 6 frames in one row, each a 384 x 384 cell, seen from straight above: (1) a pool of molten deep-red wax, glossy; (2)
-a gold signet seal descending, its shadow on the wax; (3) the seal pressed in, wax squeezing out round its rim; (4) the seal lifting away;
-(5) the pressed seal with a crowned raven crest in relief, still glistening; (6) the finished seal, set and matte with a soft sheen, its
-rim puddled and uneven, the crowned raven crest crisp. The wax centred and the same size in every frame. Hand-painted dark gothic fantasy,
-rich crimson and gold, crisp edges, readable at 96 px. Look at src/art/ui/sweep/stone.webp for the raven and src/art/relics/stormRing.webp
-for the gold. Output art-source/ravens/seal-press.png, 2304 x 384, transparent background, no text, no letters in the crest.
-```
-
-**5. The letters, sealed and opened**
-
-```
-Paint two letters for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens), side by side, each in a 512 x 768 cell:
-LEFT, a sealed letter: a folded sheet of old cream parchment, its edges worn, tied with a thin dark-red ribbon, closed with a round red
-wax seal pressed with a crowned raven crest, seen from the front, upright. RIGHT, the same letter opened: the parchment unfolded flat,
-upright, its fold creases showing, the broken seal's halves on its top edge, its middle covered in lines of faint brown handwriting that is
-NOT readable (scribble strokes only, no real letters or words), a small ink flourish at the foot. Hand-painted dark gothic fantasy, warm
-parchment and crimson, crisp edges, readable at 128 px. Look at src/art/ui/page.png for the parchment. Output
-art-source/ravens/letters.png, 1024 x 768, transparent background, no legible text.
-```
-
-**6. The heroes' tokens, one a class**
-
-```
-Paint thirteen small tokens for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens): the keepsake each kind of hero
-ties to the raven that brings its answer home. A sheet of 4 columns by 4 rows of 256 x 256 cells, the first 13 used left to right, top to
-bottom, the last 3 empty, each token centred with a 12% clear margin, seen from the front, slightly tilted: (1) guardian, a small iron
-shield charm on a red ribbon; (2) blade, a broken sword's hilt wrapped in leather; (3) trickster, a jester's silver bell on a purple cord;
-(4) marksman, a fletched arrow tied with green thread; (5) caster, a glowing blue rune stone on a chain; (6) beast, a fang on a braided
-leather thong; (7) warden, a sprig of oak leaves bound with gold wire; (8) gunner, a brass cartridge and a powder-horn stopper; (9)
-assassin, a black feather and a small dagger pin; (10) support, a war drum's tassel with a bell; (11) bulwark, a heavy iron ring with a
-rivet; (12) vanguard, a lance pennant's torn red corner; (13) arcanist, a gold coin stamped with a star. Each its own clear silhouette and
-colour, readable at 48 px. Hand-painted dark gothic fantasy, gilded brass, rich colour, crisp edges. Look at src/art/ui/sweep/ (the game's
-small painted icons) for the look. Output art-source/ravens/tokens.png, 1024 x 1024, transparent background, no text.
-```
-
-**7. The horizon of far campfires**
-
-```
-Paint a wide horizon for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens), the far edge of the Heroes screen's
-field: rolling dark hills and moors at dusk under a deep blue-violet sky, layered in two or three ranges fading into the distance, a road
-of pale earth winding in from the far hills to the bottom middle of the picture, and twelve to sixteen tiny campfires scattered over the
-far slopes, each a warm orange point with a faint glow and a thread of smoke, a few small lone trees and standing stones in silhouette.
-The top 30% is the sky, painted to TRANSPARENT at the very top edge so it blends into the field above; the bottom edge is the near hill's
-dark ground, opaque. Wide and calm, no figures, no buildings but a far ruined tower on one hill. Hand-painted dark gothic fantasy, soft
-painterly, rich colour. Look at src/art/hero-field/ and src/art/war-table/ for the game's painting. Output art-source/ravens/horizon.png,
-2048 x 640, transparent top edge, no text.
-```
-
-**8. A far campfire**
-
-```
-Paint a sprite sheet of a small far-off campfire for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens): EXACTLY 6
-frames in one row, each a 128 x 128 cell, a flicker loop: a little fire of a few logs with orange and gold flames, a warm round glow on the
-ground round it and a thin curl of smoke rising, the flames changing shape frame to frame, centred, its base on the cell's ground line at
-80% of its height. Seen from a little above, as from far away. Hand-painted, warm, crisp at 48 px. Look at src/art/fx/ (the game's
-campfire, rendered) for its colour. Output art-source/ravens/campfire-far.png, 768 x 128, transparent background, no text.
-```
-
-**9. The heroes' silhouettes, one a class**
-
-```
-Paint thirteen hero silhouettes for Legends of the Last Keep (hpatter9/legends-of-the-fall, branch art/ravens): a hero still to answer the
-keep's call, seen far off at dusk by its campfire. A sheet of 7 columns by 2 rows of 256 x 384 cells, the first 13 used left to right, top
-to bottom, the last empty, each a single standing or seated figure in near-black silhouette with only a thin warm rim of firelight down
-one side, its feet on the cell's ground line at 90% of its height, facing three-quarters to the viewer: (1) guardian, a knight with a
-tall shield; (2) blade, a swordsman with a long blade on the shoulder; (3) trickster, a hooded figure with a curled hat; (4) marksman,
-an archer with a bow; (5) caster, a robed mage with a staff; (6) beast, a horned, hulking shape; (7) warden, a druid with an antlered hood
-and a crook; (8) gunner, a figure with a long musket; (9) assassin, a cloaked figure crouched with daggers; (10) support, a bard with a
-drum; (11) bulwark, a giant in heavy plate; (12) vanguard, a rider's lance planted upright beside a figure; (13) arcanist, a figure holding
-a glowing orb, the orb the only bright point. Each readable by its outline alone at 64 px. Hand-painted dark gothic fantasy. Look at
-src/art/hero-field/ for the field they stand on. Output art-source/ravens/silhouettes.png, 1792 x 768, transparent background, no text.
 ```
 
 **KING-FIRST's 45 royal spells, painted** (eight sheets, one a school; references: `src/art/fx/painted-magic.webp`, `src/art/fx/painted-fields.webp`, `art-source/battle-effects/storm.png`).
@@ -764,6 +556,11 @@ white-bearded king in red in the story scenes, on the king's badge, the King pag
 painting and cut-out with both hands right, and his War Council face cut from it again; the store builds' four packs as ravens with sealed
 letters; the Boon pick's two card frames, the king's seal and its backdrop. Nothing of these is left to paint. The prompts stay in
 `docs/notes/owner-list-d-art-prompts.md` and `docs/notes/long-road-5-art-prompts.md`.
+
+**The Rookery's tower and the ravens, wired in (ROOKERY-TOWER, `docs/notes/rookery-tower.md`):** the loft's sky, wall, desk and cage; the
+ravens perched, lifting off, flying and with a letter; the king's seal pressed; the letters, sealed and open; the thirteen tokens; the
+horizon, its far campfire and the thirteen far figures. The prompts stay in `docs/notes/rookery-tower-art-prompts.md` and
+`docs/notes/ravens-art-prompts.md`.
 
 **The Long Road's eight (PR #900), wired in (LONG-ROAD-ART, `docs/notes/long-road-art.md`):** the signpost on the Battle Overlook and on
 the road's way to start from a waystone; the road map's parchment scroll, its waystones unreached and reached and its three stage pins; the

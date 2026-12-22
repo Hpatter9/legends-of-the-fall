@@ -1,0 +1,63 @@
+/* ROOKERY-TOWER (docs/notes/rookery-tower.md): the raven tower's loft (`rookeryTowerView.ts`), the room of the Rookery's tab and of a
+   draw. Its paintings one over another and the ravens between them; the room's life is all here: small pieces moved and faded by the
+   compositor (transforms and opacity only; no blend modes; the ravens are drawn by the room on its canvases: SUMMON-SMOOTH), still with reduced motion, costing nothing
+   while the room is hidden. */
+.rtRoom { position: relative; overflow: hidden; background: #0c0b12; }
+.rtLayer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.rtLayer > *, .rtLayer img { position: absolute; pointer-events: none; }
+.rtLayer img { max-width: none; user-select: none; }
+.rtWall { inset: 0; width: 100%; height: 100%; }
+.rtForeBox { left: 0; right: 0; bottom: 0; }
+.rtFore, .rtSky { inset: 0; width: 100%; height: 100%; }
+/* the cage hung nearest to us, swaying on its chain */
+.rtCage { transform-origin: 50% 0; animation: rtSway 9s ease-in-out infinite; }
+.rtCagePic { position: static !important; display: block; width: 100%; }
+@keyframes rtSway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.3deg); } }
+/* the sky's life: the heavens drift behind the arch, stars twinkling in them; the volcano breathes on the horizon; the moon's light
+   breathes over the window and its sill */
+.rtHeavens { position: absolute; left: 0; top: 0; width: 100%; height: 60%; animation: rtDrift 70s ease-in-out infinite; will-change: transform; }
+.rtHeaven { left: -4%; top: -4%; width: 108%; height: 108%; }
+@keyframes rtDrift { 0%, 100% { transform: translate(-2.2%, .8%); } 50% { transform: translate(2.2%, -.8%); } }
+.rtEmber { position: absolute; left: 13%; top: 57%; width: 13%; height: 11%; border-radius: 50%; background: radial-gradient(circle, #ff7a3a88, #ff4a2033 40%, transparent 68%); animation: rtBreathe 5s ease-in-out infinite; opacity: .3; }
+.rtStar { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #f4f1ff; box-shadow: 0 0 3px #cfd6ff; opacity: .25; animation: rtTwinkle 3s ease-in-out infinite; }
+@keyframes rtTwinkle { 50% { opacity: 1; } }
+.rtMoonlight { left: 16%; top: 8%; width: 68%; height: 54%; border-radius: 50%; opacity: .5;
+  background: radial-gradient(ellipse at 50% 46%, #5b6cc455, #3a468a22 45%, transparent 70%); animation: rtBreathe 7s ease-in-out infinite; }
+@keyframes rtBreathe { 50% { opacity: .85; } }
+/* the candles: a flame at each wick and its warm light, guttering */
+.rtFlame { width: 0; height: 0; }
+.rtFlameTip { position: absolute; left: -1.1cqw; top: -4.6cqw; width: 2.2cqw; height: 4.8cqw; border-radius: 50% 50% 46% 46% / 68% 68% 32% 32%; transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 50% 72%, #fff7d6 0 22%, #ffd166 46%, #ff8a2a 74%, #ff6a1a00 100%); animation: rtFlick 1.3s ease-in-out infinite; }
+.rtFlameGlow { position: absolute; left: -24cqw; top: -26cqw; width: 48cqw; height: 48cqw; border-radius: 50%; opacity: .6;
+  background: radial-gradient(circle, #ffb45a66, #ff8a3a2e 34%, transparent 66%); animation: rtGutter 2.3s ease-in-out infinite; }
+/* (with the room's upper part on show the desk is below the box: its flames are put out, or their tips would stand there alone) */
+.rtRoom.upper .rtFlame.tip { opacity: 0; transition: opacity .4s; }
+.rtFlame:nth-of-type(2n) .rtFlameTip { animation-duration: 1.05s; animation-delay: -.4s; }
+.rtFlame:nth-of-type(2n) .rtFlameGlow { animation-duration: 2.9s; animation-delay: -1.1s; }
+@keyframes rtFlick { 0%, 100% { transform: scale(1) rotate(-2deg); } 30% { transform: scale(.9, 1.12) rotate(3deg); } 62% { transform: scale(1.06, .92) rotate(-4deg); } }
+@keyframes rtGutter { 0%, 100% { opacity: .6; } 22% { opacity: .46; } 48% { opacity: .7; } 71% { opacity: .5; } }
+.rtLayer { container-type: inline-size; }
+/* the desk's letter, where the seal is pressed */
+.rtDesk { width: 0; height: 0; transition: opacity .5s; }
+.rtLetter { left: -15cqw; top: -7.5cqw; width: 30cqw; filter: drop-shadow(0 2px 3px #000b); }
+.rtDesk[data-at="gone"] { opacity: 0; }
+.rtRoom:not(.draw) .rtDesk { display: none; }
+/* through a flight the eye is on the ravens: the large soft lights hold still, and only the desk's flames move with them */
+.rkFlight:not(.told) .rtRoom :is(.rtFlameGlow, .rtMoonlight, .rtEmber, .rtStar, .rtCage) { animation: none; }
+.rkFlight:not(.told) .rtRoom .rtHeavens { animation-play-state: paused; }
+/* a glint over a land on the horizon, lit as its raven reaches it */
+.rtGlint { width: 0; height: 0; opacity: 0; transition: opacity .35s; }
+.rtGlint.on { opacity: 1; }
+.rtSpark { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px;
+  background: radial-gradient(circle, #fff 0 8%, #ffe9a8cc 16%, #ffd36a33 42%, transparent 62%), linear-gradient(90deg, transparent 46%, #fff3c4 50%, transparent 54%), linear-gradient(0deg, transparent 46%, #fff3c4 50%, transparent 54%); }
+.rtGlint.on .rtSpark { animation: rtGlint 1.5s ease-in-out infinite; }
+@keyframes rtGlint { 0%, 100% { transform: scale(.7); opacity: .75; } 50% { transform: scale(1.15) rotate(12deg); opacity: 1; } }
+.rtLandName { position: absolute; top: 9px; left: 0; translate: -50% 0; padding: 1px 5px; border-radius: 6px; font: 700 10px var(--display); letter-spacing: .5px; white-space: nowrap;
+  color: #3b2410; background: #f1dfb2e6; box-shadow: 0 0 0 1px #6b4a22, 0 2px 4px #0006; }
+.rtLandName.west { translate: -22% 0; }
+.rtLandName.east { translate: -78% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .rtHeavens, .rtStar, .rtEmber, .rtMoonlight, .rtCage, .rtFlameTip, .rtFlameGlow, .rtGlint.on .rtSpark { animation: none !important; }
+  .rtStar { opacity: .7; }
+  .rtDesk, .rtGlint { transition: none; }
+}

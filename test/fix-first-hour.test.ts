@@ -73,7 +73,7 @@ describe('FIX-FIRST-HOUR: the raven paintings', () => {
   });
   it('each found is asked for by its served path', () => {
     assert.deepEqual(ravenArtToLoad(['raven-fly', 'campfire-far', 'something-else']), { fly: 'ravens/raven-fly.webp', fire: 'ravens/campfire-far.webp' });
-    assert.equal(Object.keys(ravenArtToLoad(Object.values(RAVEN_ART))).length, 4);
+    assert.equal(Object.keys(ravenArtToLoad(Object.values(RAVEN_ART))).length, 6);
   });
   it('the build tells the page which are in, copies them and lists them for offline play', () => {
     const build = readFileSync('build.mjs', 'utf8');
