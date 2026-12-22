@@ -107,6 +107,7 @@ let picked = false;
 let adds = 0;
 const claims = {};
 const gates = {};
+const pans = {};
 let lastMetric = '';
 let looks = 0;
 const metrics = [];
@@ -248,9 +249,11 @@ while (Date.now() - t0 < LIMIT) {
       const gate = [...document.querySelectorAll('#home .hmGateCall')].find(vis);
       const map = [...document.querySelectorAll('.kmWrap')].find(vis);
       let camp = null;
-      if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); const glow = table.table.states?.indexOf('next') ?? -1; for (const i of [...(glow >= 0 ? [glow] : []), ...Array.from({ length: 12 }, (_, k) => k)]) { if (!r || camp) break; const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
+      // (SECOND-HOUR: the glowing camp off the screen: the table is dragged to it, as a player looking for the glow does)
+      let pan = null;
+      if (vis(table) && table.table) { const r = table.querySelector('.wtCanvas')?.getBoundingClientRect(); const glow = table.table.states?.indexOf('next') ?? -1; const g = r && glow >= 0 ? table.table.campOnScreen(glow) : null; if (g && !(g[0] > 30 && g[0] < r.width - 30 && g[1] > 120 && g[1] < r.height - 120)) { const lim = (v, m) => Math.max(-m, Math.min(m, v)); pan = [r.left + r.width / 2, r.top + r.height / 2, lim(r.width / 2 - g[0], 130), lim(r.height / 2 - g[1], 220)]; } for (const i of [...(glow >= 0 ? [glow] : []), ...Array.from({ length: 12 }, (_, k) => k)]) { if (!r || camp) break; const c = table.table.campOnScreen(i); if (c && c[0] > 30 && c[0] < r.width - 30 && c[1] > 120 && c[1] < r.height - 120) camp = [r.left + c[0], r.top + c[1] - 30]; } }
       const dailyGlow = [...document.querySelectorAll('#hmDaily.cpNext')].find(vis);
-      return { daily: dailyGlow ? mid(dailyGlow) : null, gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
+      return { pan, daily: dailyGlow ? mid(dailyGlow) : null, gate: gate ? [mid(gate), gate.dataset.gate, gate.textContent.trim()] : null, map: map ? mid(map) : null, claim: claim ? [mid(claim), claim.textContent.trim()] : null, march: march ? mid(march) : null, council: !!marchAny, autoPick: autoPick ? mid(autoPick) : null, offTile: offTile ? mid(offTile) : null, prep: vis(army) && prep ? mid(prep) : null, camp, choose: choose ? mid(choose) : null, summon: summon ? mid(summon) : null, back: back ? mid(back) : null, title: document.querySelector('#hmSub h2, #hmSub .hmSubTitle, .omTitle')?.textContent?.trim() ?? '', words: marchAny ? (marchAny.closest('[id]')?.innerText ?? '').slice(0, 500) : (document.getElementById('hmSub')?.hidden === false ? document.getElementById('hmSub').innerText : document.getElementById('home').innerText).slice(0, 500) };
     });
     await once(`home:${runs}:${look.title}:${look.words.slice(0, 40)}`, `camp ${look.title || 'home'}`, look.words);
     if (homeVisits % 5 === 1) console.log(`  camp: ${JSON.stringify({ claim: look.claim?.[1], march: !!look.march, prep: !!look.prep, camp: !!look.camp, choose: !!look.choose, back: !!look.back, summon: !!look.summon, tabs: s.tabs.map((t) => t.name + (t.on ? '*' : '')).join('|') })}`);
@@ -285,6 +288,7 @@ while (Date.now() - t0 < LIMIT) {
       continue;
     }
     if (look.prep) { await once(`army:${runs}`, 'the army page', ''); await p.tap(...look.prep); await p.wait(2500); continue; }
+    if (look.pan && !look.council && !look.prep && (pans[runs] = (pans[runs] ?? 0) + 1) <= 8) { await drag(look.pan[0], look.pan[1], look.pan[0] + look.pan[2], look.pan[1] + look.pan[3]); await p.wait(900); continue; }
     if (look.camp) { await once(`table:${runs}`, 'the war table', ''); await p.tap(...look.camp); await p.wait(2500); continue; }
     if (look.back && homeVisits % 3 === 0) { await p.tap(...look.back); await p.wait(1500); continue; }
     const battle = s.tabs.find((t) => t.name.startsWith('Battle'));
