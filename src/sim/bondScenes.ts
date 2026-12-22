@@ -251,11 +251,11 @@ const DRAFTS: readonly BondDraft[] = [
     ['a', 'Then look for me. When I stop, that is where I need you.'],
     ['b', 'I will be over you before you have turned your horse.'],
   ]),
-  D('juggernaut', 'siegeBot', 1, 'Walls', 'forge', 'Two who were built to break walls stand guard on one.', [
-    ['a', 'They made me for the ninth city. I went the other way.'],
-    ['b', 'THIS UNIT WAS AT THE NINTH CITY.'],
-    ['a', 'I know. I heard the guns when I was walking. I did not go back.'],
-    ['b', 'IF ONE UNIT MAY STOP, SO MAY ANOTHER. NOTED. THIS WALL WILL STAND.'],
+  D('juggernaut', 'siegeBot', 1, 'Walls', 'forge', 'One was a wall that fell to hunger, and one was built to bring walls down.', [
+    ['a', 'I was a wall, before. No gun ever broke me. Everyone behind me starved.'],
+    ['b', 'THIS UNIT BROKE NINE. THERE WERE PEOPLE BEHIND THEM ALSO.'],
+    ['a', 'Then neither of us kept anyone alive. I have thought about it for a long time.'],
+    ['b', 'PROPOSAL: BEGIN HERE. THIS WALL. THESE PEOPLE.'],
   ]),
   D('kunoichi', 'ninjaMonk', 1, 'Quiet Feet', 'shrine', 'Two who move without a sound share a roof.', [
     ['b', 'You were behind me. You have been there since the bell.'],
@@ -301,7 +301,7 @@ const DRAFTS: readonly BondDraft[] = [
   ]),
   D('barbarian', 'juggernaut', 1, 'Shoulder to Shoulder', 'snow', 'Two of the largest in the keep hold one gap in the wall.', [
     ['a', 'There was a gap in the wall. I went to stand in it. You were there already.'],
-    ['b', 'I was made to make gaps. I did not like to see one.'],
+    ['b', 'I have been a wall. I do not like to see a gap in one.'],
     ['a', 'There was hardly room for the two of us.'],
     ['b', 'No one came through. I liked it better than being alone.'],
   ]),
