@@ -5285,8 +5285,16 @@ class Game {
   /** MERGE-MARK: a tap on a ready card's badge, or the card: the match's rim flares, a thread of gold runs to it (its card, or where it
    *  stands on the board), then the pair merges as Auto merge would (the fielded one, or the older, is the one that stays). */
   private merging = false;
+  /** FIX-FINGERS: the pair merging now, and the ready heroes tapped meanwhile, merged in turn: a tap on the next pair while the first one's
+   *  thread of gold still ran was lost. */
+  private mergingPair: readonly number[] = [];
+  private mergeNext: number[] = [];
   private tapMerge(id: number): void {
-    if (this.merging || performance.now() - this.draggedAt < 400) return;
+    if (performance.now() - this.draggedAt < 400) return;
+    if (this.merging) {
+      if (!this.mergingPair.includes(id) && !this.mergeNext.includes(id)) this.mergeNext.push(id);
+      return;
+    }
     const pair = tapMerge(mergeReady(this.run), id, false, this.b.phase === 'deploy', !!this.auto);
     if (!pair) return;
     const card = $('bench').querySelector<HTMLElement>(`.card[data-id="${id}"]`);
@@ -5304,12 +5312,15 @@ class Game {
     this.chosen = null;
     const merge = () => {
       this.merging = false;
-      if (this.b.phase !== 'deploy') return;
+      if (this.b.phase !== 'deploy') return void (this.mergeNext = []);
       const now = mergeReady(this.run).find((p) => p.includes(id));
       if (now) this.mergeHeroes(now[0], now[1]);
       this.lightChosen();
+      // (one merged into the pair just made is gone, or has no match now: passed over)
+      for (let next = this.mergeNext.shift(); next !== undefined && !this.merging; next = this.merging ? undefined : this.mergeNext.shift()) if (heroOf(this.run, next)) this.tapMerge(next);
     };
     this.merging = true;
+    this.mergingPair = pair;
     if (card && to) playMergeThread(card, to, merge);
     else merge();
   }

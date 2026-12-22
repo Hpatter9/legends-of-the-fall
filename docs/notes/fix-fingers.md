@@ -37,11 +37,13 @@ Each was made to happen on the built page first; its steps are kept in `tools/fi
     click is now matched to its own finger by its time, then its place (`liftOf` in `src/tapGuard.ts`).
 11. **A bench hero's Recycle button could not be reached**: a tap on the card opens the hero's panel, which covers the bench and the button
     with it. It is gone from the card; the panel has "Recycle for N gold" at its foot, asking as the drag to the medallion does.
+12. **The second of two merges tapped quickly did not happen.** While the first pair's thread of gold ran, a tap on the next pair was
+    dropped. It now waits its turn (`mergeNext` in `src/main.ts`).
 
 **No meant tap is dropped.** `taps.mjs` proves it on the built game, against the clicks the browser itself made: quick taps on one button
 and on two in turn, either side of the line between two buttons, a long press, a slip, a drag back to its start and the tap after it, two
-thumbs and the tap after them, a mouse, Enter, a screen reader's click with no touch before it, a pager, a merge after a merge, a tap as a
-card closes. 173 meant taps on the test buttons, none dropped; 30 of 30 bounces made one click. (Two fingers down at the same moment make
+thumbs and the tap after them, a mouse, Enter, a screen reader's click with no touch before it, a pager, a merge after a merge, a spell's
+node then a tile 150 ms later, a tap as a card closes. 173 meant taps on the test buttons, none dropped; 30 of 30 bounces made one click. (Two fingers down at the same moment make
 no click in Chrome at all: the browser's own rule.)
 
 The director's two calls, on things seen in the hunt:

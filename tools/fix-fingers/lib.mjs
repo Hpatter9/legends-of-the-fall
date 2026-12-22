@@ -113,6 +113,8 @@ export function inPage() {
         cls,
         ghost: !!g?.ghost?.visible,
         drag: !!g?.drag,
+        // (a hero lifted out of the board to be inspected)
+        lift: !!g?.lift,
         mergeTag: !!q('#mergeTag').length,
         fanOpen: !!g?.fan?.open,
         spell: g?.spell ?? null,

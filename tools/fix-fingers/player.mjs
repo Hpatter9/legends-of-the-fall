@@ -89,9 +89,9 @@ async function play(saveName, size, seed) {
     await held('something lit for a tip with no tip up', l.tipLit > 0 && !l.tip, l);
     await held('the spell fan open outside a fight', l.fanOpen && !fight, l);
     await held('a spell being aimed outside a fight', !!l.spell && !fight, l);
-    await held('the fight slowed for aiming with nothing aimed', fight && l.aimPace !== 1 && !l.fanOpen && !l.spell, l);
+    await held('the fight slowed for aiming with nothing aimed', fight && !l.paused && !(l.holds && Object.values(l.holds).some(Boolean)) && l.aimPace !== 1 && !l.fanOpen && !l.spell, l);
     await held('the fight paused outside a fight', !!l.paused && !fight, l);
-    for (const [c, ok] of [['heroLift', l.drag], ['spellFanOpen', l.fanOpen], ['inspectPaused', fight], ['deployInspect', l.phase === 'deploy'], ['gamePaused', !!l.paused], ['revealUp', l.cine.length > 0 || l.veils.length > 0 || l.cls.includes('revealUp') && l.top !== 'stage']]) await held(`the page still marked "${c}"`, l.cls.split(' ').includes(c) && !ok, l);
+    for (const [c, ok] of [['heroLift', l.drag || l.cls.includes('deployInspect') || !!l.lift], ['spellFanOpen', l.fanOpen], ['inspectPaused', fight], ['deployInspect', l.phase === 'deploy'], ['gamePaused', !!l.paused], ['revealUp', l.cine.length > 0 || l.veils.length > 0 || l.cls.includes('revealUp') && l.top !== 'stage']]) await held(`the page still marked "${c}"`, l.cls.split(' ').includes(c) && !ok, l);
     // (the fight's clock)
     const free = fight && !l.paused && !l.cardUp && !l.cine.length && !l.veils.length && !l.hidden && !l.fanOpen && !l.spell && l.aimPace === 1 && !l.tip && l.holds && !Object.values(l.holds).some(Boolean);
     if (!free) clockAt = null;

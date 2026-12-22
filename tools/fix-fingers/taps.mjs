@@ -140,38 +140,36 @@ async function game() {
   const n = () => p.page.evaluate(() => ({ n: window.__game.run.roster.length, eaten: window.__tapGuard.eaten.length }));
   const w = await n();
   await p.page.evaluate(() => { window.__clicks = []; });
-  const badge = '#bench .card .readyMark, #bench .card .rdyMark, #bench .card [class*="ready"] button, #bench .card button';
-  for (let i = 0; i < 2; i++) { const b = await at(badge); if (b) await play(p, tap(b, 0)); await p.wait(260); }
-  await p.wait(900);
+  // (a hero of each pair, by its badge; the second tapped while the first pair's thread of gold still runs)
+  const ids = await p.page.evaluate(() => { const r = window.__game.run.roster; return [r[0].id, r[2].id]; });
+  const spots = [];
+  for (const id of ids) spots.push(await p.page.evaluate((id) => { const e = document.querySelector(`#bench .card[data-id="${id}"] .mbStar`) ?? document.querySelector(`#bench .card[data-id="${id}"]`); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, id));
+  await play(p, [...tap(spots[0], 0), ...tap(spots[1], 160)]);
+  await p.page.waitForFunction((k) => window.__game.run.roster.length <= k, w.n - 2, { timeout: 8000 }).catch(() => {});
   const m = await n();
-  say(m.eaten === w.eaten && (await p.page.evaluate(() => window.__clicks.length)) >= 2, 'one merge after another', `${w.n} heroes to ${m.n}, ${m.eaten - w.eaten} eaten`);
+  say(m.eaten === w.eaten && m.n === w.n - 2, 'one merge after another', `${w.n} heroes to ${m.n}, ${m.eaten - w.eaten} eaten`);
   // (the spell fan: its button, a node, then a tile near it, a fifth of a second apart)
   await p.page.evaluate(() => { window.__game.autoArrange(true); document.getElementById('fight').click(); });
   await p.page.waitForFunction(() => window.__game.b.phase === 'fight' && window.__game.b.t > 0, null, { timeout: 60000 });
   await p.page.evaluate(() => { const b = window.__game.b; b.spells.mana = 50; for (const u of b.units) if (u.side === 'foe') u.hp = u.maxHp = 1e6; });
-  const btn = await at('#spellBtn');
-  await play(p, tap(btn, 0));
-  await p.page.waitForFunction(() => [...document.querySelectorAll('.sfNode')].some((x) => !x.classList.contains('dim') && x.dataset.id && x.dataset.id !== 'decree') && window.__game.fan.open, null, { timeout: 15000 }).catch(() => {});
-  await p.wait(450);
-  const node = await p.page.evaluate(() => { const e = [...document.querySelectorAll('.sfNode')].find((x) => !x.classList.contains('dim') && x.dataset.id && x.dataset.id !== 'decree'); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: e.dataset.id }; });
-  const tile = (await p.page.evaluate(() => { const g = window.__game; const u = g.b.units.find((x) => x.side === 'hero' && x.alive); const b = g.sprites.get(u.id).root.getBounds(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height * 0.8) }; }));
-  const e0 = (await n()).eaten;
+  const mid = (sel) => p.page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
   const casts = () => p.page.evaluate(() => (window.__game.b.log ?? []).filter((x) => x.kind === 'spell').length);
-  // (in hand by the node's tap, then cast by the tile's: patiently first, so a miss is the spell's and not the taps')
+  const foe = () => p.page.evaluate(() => { const g = window.__game; const u = g.b.units.find((x) => x.side === 'foe' && x.alive); const b = g.sprites.get(u.id).root.getBounds(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height * 0.8) }; });
+  const e0 = (await n()).eaten;
+  // (the free first spell taken in hand by its node, then cast by a tap on the board: patiently, then as fast as a thumb goes)
   const cast = async (gap) => {
+    await p.page.waitForFunction(() => { const x = document.querySelector('.sfNode[data-id="shieldBash"]'); return x && !x.classList.contains('dim') && !(parseFloat(x.style.getPropertyValue('--cd')) > 0); }, null, { timeout: 60000 }).catch(() => {});
+    if (!(await p.page.evaluate(() => window.__game.fan.open))) { await p.fingers.tap(await mid('#spellBtn')); await p.page.waitForFunction(() => window.__game.fan.open, null, { timeout: 8000 }).catch(() => {}); await p.wait(1200); }
     const k = await casts();
-    await play(p, [...tap(node, 0), ...tap(tile, gap)]);
-    await p.page.waitForFunction((k) => (window.__game.b.log ?? []).filter((x) => x.kind === 'spell').length > k, k, { timeout: 6000 }).catch(() => {});
+    const [node, tile] = [await mid('.sfNode[data-id="shieldBash"]'), await foe()];
+    // (patiently: the foe is looked for again before the tap, as it walks on)
+    if (gap > 500) { await play(p, tap(node, 0)); await p.wait(gap); await play(p, tap(await foe(), 0)); } else await play(p, [...tap(node, 0), ...tap(tile, gap)]);
+    await p.page.waitForFunction((k) => (window.__game.b.log ?? []).filter((x) => x.kind === 'spell').length > k, k, { timeout: 8000 }).catch(() => {});
     return (await casts()) - k;
   };
-  const slow = await cast(1200);
-  await p.page.evaluate(() => { const b = window.__game.b; b.spells.mana = 50; for (const k of Object.keys(b.spells.ready ?? {})) b.spells.ready[k] = 0; for (const k of Object.keys(b.spells.cd ?? {})) b.spells.cd[k] = 0; });
-  await p.wait(400);
-  const open = () => p.page.evaluate(() => window.__game.fan.open);
-  if (!(await open())) { await play(p, tap(btn, 0)); await p.wait(1200); }
-  const fast = await cast(180);
-  if (!slow) console.log(`  not covered: a spell's node, then a tile (${node.id} was not cast by patient taps either: the tool's aim)`);
-  else say(fast === slow && (await n()).eaten === e0, 'a spell’s node, then a tile', `${node.id}: ${slow} cast patiently, ${fast} fast; ${(await n()).eaten - e0} eaten`);
+  const slow = await cast(1000);
+  const fast = await cast(150);
+  say(slow === 1 && fast === 1 && (await n()).eaten === e0, 'a spell’s node, then a tile', `${slow} cast patiently, ${fast} at 150 ms apart; ${(await n()).eaten - e0} eaten`);
   // (the party's hero list: its pager tapped three times, fast)
   await p.page.evaluate(() => { const g = window.__game; g.home.open(); g.home.go(g.home.hooks.onParty); });
   await p.wait(1800);

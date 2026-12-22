@@ -227,6 +227,39 @@ const CASES = {
     await p.wait(1200);
     if ((await n()) !== was + 3) return `two quick taps hired ${(await n()) - was - 1}, not 2`;
   },
+  async 'last-wave-next'(p) {
+    // (an army's last wave won: its card's way on pressed by a stuttering finger, and again at once: the clear and its pay come once)
+    const rec = () => p.page.evaluate(() => { const g = window.__game; const m = g.meta; return { clears: m.armies.undead.clears, crowns: m.crowns, stones: m.stones, stash: m.stash.length, xp: Object.values(m.xp).reduce((a, b) => a + b, 0) }; });
+    const was = await rec();
+    await p.page.evaluate(() => { const g = window.__game; const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 1001, mode: { kind: 'army', army: 'undead' }, stage: 15, gold: 900 }); g.home.go(() => g.startRun(r)); });
+    await p.wait(1500);
+    await p.page.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('summon').click(); const g = window.__game; g.autoArrange(true); document.getElementById('bossCard')?.click(); });
+    await p.wait(600);
+    const won = await p.page.evaluate(async () => {
+      const g = window.__game;
+      const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden && e.getBoundingClientRect().height > 0; };
+      for (let i = 0; i < 500; i++) {
+        if (g.intro) document.getElementById('bossCard')?.click();
+        if (g.b.phase === 'deploy') document.getElementById('fight').click();
+        if (g.b.phase === 'fight') for (const u of g.b.units) { if (u.side === 'foe' && u.alive) u.hp = Math.min(u.hp, 1); else if (u.side === 'hero') u.hp = u.maxHp; }
+        document.querySelector('.csSkip, .efSkip, #cutscene .pmSkip')?.click();
+        if (shown('result') && shown('next') && g.b.phase === 'won') return true;
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      return `${g.b.phase} at ${g.b.t}, scene ${g.sceneHold}`;
+    });
+    if (won !== true) return `the last wave was not won (${won}; the case proves nothing)`;
+    await p.wait(900);
+    const paid = await rec();
+    if (paid.clears !== was.clears + 1) return `the clear was counted ${paid.clears - was.clears} times`;
+    const b = await at(p, '#next');
+    await p.fingers.double(b, 20);
+    await p.wait(150);
+    await p.fingers.double(b, 20);
+    await p.wait(4000);
+    const now = await rec();
+    if (JSON.stringify(now) !== JSON.stringify(paid)) return `pressing on changed the keep: ${JSON.stringify(paid)} to ${JSON.stringify(now)}`;
+  },
   async 'horn-fan-back'(p) {
     await run(p, true);
     await p.fingers.tap(await need(p, '.ehFight', 30000));

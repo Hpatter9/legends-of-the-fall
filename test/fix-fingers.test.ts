@@ -86,3 +86,10 @@ test('a bench hero is recycled from its panel, with the question, and no button 
   const live = readFileSync('src/heroLive.ts', 'utf8');
   assert.ok(live.includes("t.closest('.fhlRecycle')") && live.includes('sell.hidden = d?.recycle === undefined;'));
 });
+
+test('a ready pair tapped while another still merges waits its turn; the pair merging is not queued twice', () => {
+  const fn = main.slice(main.indexOf('  private tapMerge(id: number): void {'), main.indexOf('  /** DEPLOY-INSPECT: the chosen hero'));
+  assert.match(fn, /if \(this\.merging\) \{\n\s*if \(!this\.mergingPair\.includes\(id\) && !this\.mergeNext\.includes\(id\)\) this\.mergeNext\.push\(id\);\n\s*return;/);
+  assert.ok(fn.includes("if (this.b.phase !== 'deploy') return void (this.mergeNext = []);"), 'none waits into a fight');
+  assert.ok(fn.indexOf('this.mergeHeroes(now[0], now[1])') < fn.indexOf('this.mergeNext.shift()'));
+});
