@@ -508,8 +508,8 @@ export class EidolonCall {
     //  every other bound one's portrait, cheaply)
     this.warm(chosenOf(this.opts.meta()));
     this.warmNodes();
-    // (a fight already going: armed now)
-    if (b.phase === 'fight' && !b.eidolon) {
+    // (a fight already going: armed now. FIX-RUNS: never a duel, which begins without a deploy and is the champion's alone)
+    if (b.phase === 'fight' && !b.eidolon && !b.duel) {
       const id = chosenOf(this.opts.meta());
       if (id && hornReady(this.opts.meta())) armEidolon(b, id, { gift: heartGift(this.opts.meta()), may: boundOf(this.opts.meta()) });
     }
@@ -1242,6 +1242,16 @@ export class EidolonCall {
     return Math.max(0.26, Math.min(0.62, (y ?? innerHeight * 0.36) / innerHeight + 0.07));
   }
 
+  /** FIX-RUNS: the fight is paused, or Settings is open over it, and the page asks for no more frames: the film stands where it is and its music
+   *  goes (it used to run on under the card to its end, and jump back as the fight went on). The next frame takes both up again. */
+  hold(): void {
+    const p = this.p;
+    if (!p?.film) return;
+    p.film.pause();
+    scoreOff();
+    this.hush(p, false);
+  }
+
   /** Each frame: move the cinematic on by `dt` real ms (unless `paused`: a scene holds everything). */
   /** `free`: the page could step the fight this frame (nothing else holds it): only then does the wait for the strike's tick count. */
   frame(dt: number, paused = false, free = true): void {
@@ -1266,10 +1276,7 @@ export class EidolonCall {
       this.pieceClock += Math.min(dt, 250);
       this.cc.draw(this.pieceClock);
     }
-    if (paused && p?.film) {
-      p.film.pause();
-      scoreOff();
-    }
+    if (paused) this.hold();
     if (!p || paused) return;
     let step = Math.min(dt, 120);
     // (the freeze on the first blow: everything of the cinematic stands still)
@@ -2406,6 +2413,8 @@ export class EidolonCall {
     this.p = null;
     if (p) this.dropFilm(p);
     this.hud(false);
+    // (FIX-RUNS: a call with no film never took the HUD away, so nothing had let go of what readied it to slide)
+    document.body.classList.remove('eidSoon');
     duck(false, 'eidolon');
     const c = this.opts.stage?.();
     if (c) {
