@@ -307,7 +307,7 @@ import { ULT_FLARE_CUE } from './ultBarRules';
 import type { LuckyBleatEffect } from './render/duchessRules';
 import { bleatCabbage, bleatStartle } from './sim/duchessBleat';
 import { entitledHere } from './iapRules';
-import { costumesAnew, duchessLook, fallenForGood, goatMend, worstHurt } from './sim/duchessDay';
+import { costumesAnew, duchessLook, fallenForGood, goatMend, onTheField, worstHurt } from './sim/duchessDay';
 import { DUCHESS_LOOK } from './duchessArt';
 import heartUrl from './art/ui/combat-heart.png';
 import { COMBAT_ART } from './combatArtAssets';
@@ -1492,7 +1492,7 @@ class Game {
     this.buildSpells();
     this.goat.newFight();
     // (a fight she fights in: she is on the board, not at the page's edge)
-    if (this.b.duchess) this.goat.stayAway();
+    if (onTheField(this.b)) this.goat.stayAway();
     // (the speed picked stays on from wave to wave)
     this.setSpeed(this.speed);
     this.fx.clear();
@@ -1767,7 +1767,7 @@ class Game {
   /** A hero has fallen for good: she walks out and stands beside it until the fight ends. Looks only; not where she is on the field herself. */
   private goatVigil(): void {
     const b = this.b;
-    if (!SEVENTH.on || this.goat.out || b.duchess || b.climb || this.eid.playing) return;
+    if (!SEVENTH.on || this.goat.out || onTheField(b) || this.eid.playing) return;
     const down = fallenForGood(b);
     if (down) this.goat.goTo({ kind: 'vigil', at: () => this.besideOf(down.id, 34), walkMs: 2600, stayMs: Infinity, over: () => down.alive });
   }
@@ -2407,7 +2407,7 @@ class Game {
     // in its own trial as a great being, EIDOLON-TRIAL)
     const qbNow = questBattleOfRun(this.run);
     // (phase 4: a duel has no War Horn and no Decree: the king stays out of it)
-    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false);
+    if (!this.b.duel) this.eid.arm(this.b, midBossWave(this.run, this.run.stage), (qbNow && trialOfBattle(qbNow.id)?.chain) || false, onTheField(this.b));
     // (KING-SPELLS batch 2: the ruler's Decree, once a fight)
     if (!this.b.duel) armDecree(this.b, schoolOf(settings().ruler).decree);
     // (KING-FIRST 3b: the king's tree: its ranks, Enhancements and passives, and the passives' starting mana)

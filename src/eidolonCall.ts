@@ -382,11 +382,12 @@ export class EidolonCall {
   /** A fight begins: it may call the chosen Eidolon when the horn is full (`mid`: the wave's boss is a mid-boss; `trial`: a trial against
    *  a great being, given as the Eidolon whose trial it is where the page knows it). EIDOLON-HORN: armed with every bound Eidolon, so the
    *  horn's fan may call any of them. */
-  arm(b: Battle, mid = false, trial: boolean | string = false): void {
+  arm(b: Battle, mid = false, trial: boolean | string = false, walking = false): void {
     this.b = b;
     const m = this.opts.meta();
     const id = chosenOf(m);
     this.trialOf = typeof trial === 'string' ? trial : undefined;
+    this.walking = walking;
     if (hornReady(m) && id) armEidolon(b, id, { mid, trial: !!trial, gift: heartGift(m), may: boundOf(m) });
     this.refresh(b);
     // (the figure, the sheets and the ground's pictures made ready before they are needed, so the cinematic never waits on them)
@@ -395,6 +396,8 @@ export class EidolonCall {
   }
   /** EIDOLON-HORN: the Eidolon whose own trial this fight is (it cannot answer there). */
   private trialOf: string | undefined;
+  /** Duchess is on the field herself in this fight. */
+  private walking = false;
 
   /** ASKEL-SHADOW-CALL: which call is played (today's, unless the owner's comparison asks for the other), and the films already fetched, each
    *  held whole as a blob, so a call never waits on one and Safari will play it offline (`eidolonFilm.ts`). */
@@ -601,7 +604,7 @@ export class EidolonCall {
   /** Open the fan: the fight held (the page's clock, through `holds`), each node's Eidolon warmed in full from now. */
   private openFan(b: Battle): void {
     const m = this.opts.meta();
-    const nodes = fanNodes(boundOf(m), b.eidolon?.id, this.trialOf);
+    const nodes = fanNodes(boundOf(m), b.eidolon?.id, this.trialOf, this.walking);
     this.fan.show(nodes);
     // (EIDOLON-RESTAGE: the HUD is made ready to slide while the fan is up)
     document.body.classList.toggle('eidSoon', this.style === 'film');
@@ -648,7 +651,7 @@ export class EidolonCall {
   /** The Eidolon the fan lights first: the one chosen at the camp, while it can answer. */
   defaultPick(): string | null {
     const b = this.b;
-    return b?.eidolon ? defaultPick(fanNodes(boundOf(this.opts.meta()), b.eidolon.id, this.trialOf)) : null;
+    return b?.eidolon ? defaultPick(fanNodes(boundOf(this.opts.meta()), b.eidolon.id, this.trialOf, this.walking)) : null;
   }
 
   /** A short note by the horn (it fades). */
@@ -860,7 +863,7 @@ export class EidolonCall {
       return u && at ? [{ id, at, dmg: p.took.get(id) ?? 0, felled: !u.alive }] : [];
     });
     // (the one raised first: its light is the first home)
-    const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
+    const mended: Mended[] = BLOWS[p.e.id].element !== 'heath' && BLOWS[p.e.id].element !== 'dawn' ? [] : [...p.mended].sort((x, y) => Number(y[1]) - Number(x[1]) || x[0] - y[0]).slice(0, 6).flatMap(([id, risen]) => {
       const u = byId.get(id);
       const at = u && u.side === 'hero' && u.alive && this.pageOf(u.u, u.v);
       return u && at ? [{ id, at, risen }] : [];

@@ -51,8 +51,9 @@ export const BLOWS: Readonly<Record<string, BlowSpec>> = {
   askel: { element: 'fire', beats: { OPEN: 320, HOLD: 330, HOLD_MS: 170, SPENT: 820, PASSED: 1160, BACK: 1720, LIGHT: 1740, END: 2200 }, hits: [0], tall: 0.3, over: 0.7, out: 62, up: 66, ground: 'scorch', sounds: [[{ cue: 'fireBoom', gain: 1.1 }, { cue: 'ultImpact', gain: 1 }]] },
   // (the slabs fall; a held breath, nothing moving; the cracks run; every block bursts at once, and the second hit is that)
   nivra: { element: 'ice', beats: { OPEN: 520, HOLD: 2200, HOLD_MS: 0, SPENT: 1080, PASSED: 1500, BACK: 1780, LIGHT: 1800, END: 2240 }, hits: [0, 1080], tall: 0, over: 0.7, out: 46, up: 40, ground: 'ice', sounds: [[{ cue: 'frostShatter', gain: 0.8 }], [{ cue: 'frostShatter', gain: 1.4 }, { cue: 'ultImpact', gain: 1.2 }]] },
-  // (the gold glass draws in to a shaft of light over each; they stand black in it, their shadows long; and are burnt away from their edges)
-  aurelan: { element: 'dawn', beats: { OPEN: 560, HOLD: 2200, HOLD_MS: 0, SPENT: 920, PASSED: 1480, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 12, ground: 'scorch', sounds: [[{ cue: 'holyChime', gain: 0.9 }, { cue: 'riseSummon', gain: 0.6, delay: 200 }, { cue: 'deathLight', gain: 0.9, delay: 900 }, { cue: 'ultImpact', gain: 1, delay: 920 }]] },
+  // (the gold glass draws in to a shaft of light over each; they stand black in it, their shadows long, his window's colours sliding over the tiles; they are burnt away from their edges; and
+  //  his light comes down on the heroes he mends)
+  aurelan: { element: 'dawn', beats: { OPEN: 560, HOLD: 2200, HOLD_MS: 0, SPENT: 920, PASSED: 1480, BACK: 1760, LIGHT: 1780, END: 2220 }, hits: [0], tall: 0, over: 0.7, out: 0, up: 12, ground: 'scorch', sounds: [[{ cue: 'holyChime', gain: 0.9 }, { cue: 'riseSummon', gain: 0.6, delay: 200 }, { cue: 'deathLight', gain: 0.9, delay: 900 }, { cue: 'ultImpact', gain: 1, delay: 920 }, { cue: 'heal', gain: 0.9, delay: 1960 }]] },
   // (the panes go dark and the wires last; a bolt comes down on one and goes round them, faster and faster, till they are one shaking web; one great strike lands
   //  among them, their outlines alight for a beat; and they are thrown, the current running out along the tiles)
   voltara: { element: 'volt', beats: { OPEN: 260, HOLD: 1230, HOLD_MS: 90, SPENT: 1140, PASSED: 1540, BACK: 1800, LIGHT: 1820, END: 2280 }, hits: [0], tall: 0, over: 0.7, out: 60, up: 70, ground: 'scorch', sounds: [[{ cue: 'crackle', gain: 1, delay: 250 }, { cue: 'frostCrack', gain: 0.6, delay: 250 }, { cue: 'crackle', gain: 1.1, delay: 520 }, { cue: 'crackle', gain: 1.3, delay: 780 }, { cue: 'shadowHum', gain: 0.8, delay: 800 }, { cue: 'thunder', gain: 1.2, delay: 1110 }, { cue: 'ultImpact', gain: 1.05, delay: 1140 }, { cue: 'fireBoom', gain: 0.6, delay: 1145 }]] },
@@ -187,6 +188,9 @@ export function heathLights(of: number, b: BlowBeats): { off: number; on: number
   const n = of || 3, gap = Math.min(90, 420 / n);
   return Array.from({ length: n }, (_, i) => ({ off: 330 + i * Math.min(100, 480 / n), on: b.BACK + 330 + i * gap }));
 }
+
+/** Aurelan: when his light comes down on each of the heroes he has mended, `i` of `of`: as the camera comes back to them, all of it seen before the fight has run far. */
+export const healedAt = (i: number, of: number, b: BlowBeats): number => b.BACK + 180 + i * Math.min(90, 300 / Math.max(1, of));
 
 /** When the river takes each foe (ms): as the tear reaches it, from the left; and when it has left it. */
 export const takenAt = (b: BlowBeats, sx: number, W: number): number => b.OPEN * (0.13 + 0.57 * clamp(sx / W));

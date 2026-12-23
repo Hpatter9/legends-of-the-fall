@@ -199,6 +199,8 @@
     { "files": "src/audio/solemn.opus", "record": "**Emotional Piano Loop** by **Extenz**", "page": "extenz" },
     { "files": "src/audio/{spire,comic}.opus", "record": "**Soliloquy** by **Matthew Pablo**", "page": "pablo" },
     { "files": "src/audio/call/{askel,askel-short,duchess,duchess-short}.opus", "record": "`src/audio/call/askel*.opus` and `duchess*.opus` are cut from **The game's own music**", "page": "original-music" },
+    { "files": "src/audio/call/aurelan.opus", "record": "`src/audio/call/aurelan.opus` from **Emotional Piano Loop** and the game's own music", "page": ["extenz", "original-music"] },
+    { "files": "src/audio/call/aurelan-short.opus", "record": "`src/audio/call/aurelan-short.opus` from the game's own", "page": "original-music" },
     { "files": "src/audio/call/{nivra,nivra-short}.opus", "record": "`src/audio/call/nivra*.opus` from **Soliloquy** and **Battle March**", "page": ["pablo", "oga-music"] },
     { "files": "src/audio/call/gorm-short.opus", "record": "`src/audio/call/gorm-short.opus` from the game's own", "page": "original-music" },
     { "files": "src/audio/call/gorm.opus", "record": "`src/audio/call/gorm.opus` from **Soliloquy** and the game's own music", "page": ["pablo", "original-music"] },
