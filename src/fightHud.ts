@@ -192,6 +192,8 @@ export class FightHud {
 
   /** Rebuild the rows when the heroes change (a new fight, a hero placed, a level gained that opens a skill); true when they were rebuilt. */
   build(b: Battle): boolean {
+    // (FIX-RUNS: another battle, though it be the same wave with the same heroes: the pick is forgotten, or it began paused on that hero's stats)
+    if (this.b && this.b !== b) this.pick(null);
     this.b = b;
     const units = this.heroes(b);
     const key = units.map((u) => `${u.id}:${u.def}:${u.grade ?? 1}:${u.level ?? 1}`).join() + `@${b.seed}`;

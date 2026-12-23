@@ -690,7 +690,7 @@ class Game {
     settleKeepFilm(this.meta, keepStage(castleRank(this.meta), castleTopRank()));
     tips.covered = () => (coachOn(this.meta.firstSteps) ? COVERED_TIPS : []);
     tips.cover(tips.covered());
-    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing });
+    tips.quiet = () => tipsHeld({ mark: coach.showing, firstRun: runPartOn(this.meta.firstSteps), call: this.eid.playing, cutIn: this.bossm.showing || !!this.phaseBoss });
     saveMeta(this.meta);
     initQuips(this.meta.seed);
     // (a new save, or one after Start over, picks its first three heroes before anything else; an address with a seed is a test page and takes the first pack)

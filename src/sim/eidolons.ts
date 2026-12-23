@@ -241,6 +241,9 @@ export function canCallEidolon(b: Battle): boolean {
   return b.phase === 'fight' && !!b.eidolon && b.eidolon.called === undefined && !b.orders?.some((o) => o.kind === 'eidolon');
 }
 
+/** Whether this fight's horn has been blown: an Eidolon called, or its call given and its strike still to come (its film playing). */
+export const hornBlown = (b: Battle): boolean => !!b.eidolon && (b.eidolon.called !== undefined || !!b.orders?.some((o) => o.kind === 'eidolon'));
+
 /** How a foe is struck: a great being in its own trial, a boss (a mid-boss counts as an elite), an elite, or ordinary. */
 export function struckAs(b: Battle, u: Unit): Struck {
   const boss = isBoss(u.def);

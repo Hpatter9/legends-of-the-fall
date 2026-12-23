@@ -42,9 +42,6 @@ const STEPPED = !args.includes('--real');
 const RUNS = STEPPED && !args.includes('--fresh');
 /** BOSS-ENTRANCE: every fight begun at a boss's wave (the armies' fifteenth and eighth), so the entrances are played through. */
 const BOSS = args.includes('--boss');
-/** An entrance up as a wave's deploy is laid is played through on the stepped clock before Fight! is pressed (its own deadline is 12 s;
- *  one still up after it is flagged). */
-const PLAY_ENTRANCE = `{ const g = window.__game; if (g.intro && window.__wd.stepped) { window.__run(12500); if (g.intro) window.__wd.flags.push({ kind: 'entrance', message: 'a boss entrance outlived its deadline' }); } }`;
 /** A story film (FILM-WIRE-2: a warlord's entrance, an army broken) plays full screen on the real clock, over everything: skipped by its own
  *  button, as a player does, before the soak goes on. One that will not go is left up, and the fight under it is flagged. */
 const skipFilms = async (page) => {
@@ -288,6 +285,29 @@ async function open(mode) {
   return { ctx, page, errs };
 }
 
+/** Press Fight! as a player can: a film, a card or a boss's entrance over the deploy is waited out first (an entrance begins only once its painting is in and
+ *  the screen at rest, on the real clock, so one long step of the stepped clock did not always play it, and a tap under it is lost). A fight that will not begin after all that
+ *  is flagged. */
+async function setOff(page, o) {
+  let s;
+  for (let i = 0; i < 60; i++) {
+    await skipFilms(page);
+    s = await page.evaluate((speed) => {
+      const g = window.__game;
+      const vis = (el) => !!el && !el.hidden && el.offsetParent !== null;
+      if (g.b.phase !== 'deploy') { g.speed = speed; if (window.__wd.stepped) g.app.ticker.stop(); return { on: true }; }
+      if (g.intro || document.body.classList.contains('bossComing')) { if (window.__wd.stepped) window.__run(400); return { intro: true }; }
+      document.getElementById('bossCard')?.click();
+      if (vis(document.getElementById('fight'))) document.getElementById('fight').click();
+      if (window.__wd.stepped) window.__run(66);
+      return { on: false, screens: window.__screens?.() ?? [] };
+    }, o.speed);
+    if (s.on) return;
+    await page.waitForTimeout(80);
+  }
+  await page.evaluate((s) => window.__wd.flags.push({ kind: 'noFight', message: `Fight! did not begin the wave: ${JSON.stringify(s)}`, state: window.__dump() }), s);
+}
+
 /** Begin a fight: the next army, stage, speed and five heroes with ultimates. */
 async function begin(page, n, mode) {
   const party = FIXED ? ['knight', 'wizard', 'archer', 'cleric', 'samurai'] : [];
@@ -301,26 +321,18 @@ async function begin(page, n, mode) {
     const g = window.__game;
     // (a card that is up is closed by its own button, as a player would)
     for (const el of document.querySelectorAll('.rvRow button:last-child')) el.click();
+    document.querySelector('#recap .omPrimary')?.click();
     g.closeResult?.();
     if (g.meta.eidolons) Object.assign(g.meta.eidolons, { horn: 1000, chosen: o.eid, confirmed: true });
     const r = JSON.parse(JSON.stringify(g.run));
-    Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
+    Object.assign(r, { seed: o.seed, mode: { kind: 'army', army: o.army }, stage: o.stage, over: false, cleared: false, gold: 0, event: undefined, duel: undefined, lives: undefined, falls: undefined, fell: undefined, down: undefined, ritesUsed: undefined, roster: o.party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 });
     document.getElementById('home').hidden = true;
     g.startRun(r);
     g.autoArrange(true);
   }, o);
   await page.waitForTimeout(STEPPED ? 150 : 500);
   if (STEPPED) await page.evaluate(() => (window.__game.app.ticker.stop(), window.__run(400)));
-  await skipFilms(page);
-  await page.evaluate(PLAY_ENTRANCE);
-  await skipFilms(page);
-  await page.evaluate((o) => {
-    const g = window.__game;
-    document.getElementById('bossCard')?.click();
-    document.getElementById('fight').click();
-    g.speed = o.speed;
-    if (window.__wd.stepped) g.app.ticker.stop();
-  }, o);
+  await setOff(page, o);
   return o;
 }
 
@@ -460,10 +472,8 @@ async function soak(mode) {
       else {
         // (the next wave of the same run, as a player goes on: set out, and the fight begun)
         const speed = 1 + (n++ % 3);
-        await skipFilms(page);
-  await page.evaluate(PLAY_ENTRANCE);
-  await skipFilms(page);
-        await page.evaluate((speed) => { const g = window.__game; g.autoArrange(true); window.__run(300); document.getElementById('bossCard')?.click(); document.getElementById('fight').click(); g.speed = speed; g.app.ticker.stop(); }, speed);
+        await page.evaluate(() => { window.__game.autoArrange(true); window.__run(300); });
+        await setOff(page, { speed });
         o = { ...o, speed, stage: await page.evaluate(() => window.__game.run.stage) };
       }
       const t0 = Date.now();

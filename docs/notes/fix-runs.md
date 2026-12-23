@@ -254,10 +254,14 @@ game's own drawing, front and back, and times each hit's number in real fights, 
 
 **Looked for and not found**: a film, its music or its layer left behind; the battle's music left low; the strike missed or struck twice; a hero unseen for a frame (the Juggernaut
 goes underground, by design), off its feet, another size or without its weapon; a stop in the soak (80 fights of whole runs by the horn and on Auto, 40 of bosses'
-waves; with `--boss` it flags `afterResult` where its own tap on Fight! fell in a boss's entrance, on 0.810.0 as now). The three recordings that load now (`wallBreak`, `gateHit`, `fuse`) are heard in the films.
+waves; `afterResult` flags with `--boss` were its own tap on Fight! lost under a boss's entrance). The three recordings that load now (`wallBreak`, `gateHit`, `fuse`) are heard in the films.
 
-**Left as they are**
+### After it (on 0.812.0)
 
-- The page closed during a film, before its blow: the horn is empty when the wave is fought again, though nothing was struck. It was chosen so (a full horn is never kept by quitting), but a
-  phone that ends the game in those nine seconds costs the player the horn. To see it: `calls.mjs --only reload`.
-- A boss's cut-in crosses a Royal Counsel bubble that is already up, and neither can be read for a second. To see it: a boss's wave with the tips on, the bubble left up.
+- **The horn is spent as the strike lands** (the owner's yes), not as it is blown (`strikeLanded` in `src/sim/warHorn.ts`, asked with every tick's events by `EidolonCall.noteEvents`). The page closed, or the
+  fight left, under a film: the wave is fought again from its beginning with the horn full, and a first film not yet seen whole is a first film still. After the blow it stays spent, saved in the same
+  breath. Nothing new is in the save; an older one closed under a film, its horn already emptied, loads as it is. Under the film the horn is hidden and cannot be blown again (`hornBlown`).
+- **A Royal Counsel bubble stands aside for a boss's cut-in** and for its change of form, unseen, and comes back after if it still applies (`cutIn` in `tipsHeld`).
+- **A finger tapping on through a skip** fell through to the board as the call ended, on to a hero, whose stats opened and paused the fight. The call's layer takes taps for 450 ms more
+  (`TAP_ON_MS`). And stats left open are forgotten by another battle, though it be the same wave (`FightHud.build`).
+- **The soak's driver waits a boss's entrance out** before it presses Fight! (`setOff`), and a new run begins with all its lives; `noFight` flags a wave that will not begin after that. The 40 boss waves again: no flag.
