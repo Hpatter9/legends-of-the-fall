@@ -29,6 +29,7 @@
     { "files": "src/art/units/{knight_?,samurai,kunoichi,samurai_archer,fire_wizard,skeleton_*,werewolf_*,gorgon_?,minotaur_?,karasu_tengu,kitsune,yamabushi_tengu,lightning_mage,ninja_monk,ninja_peasant,samurai_commander,wanderer_mage}.png", "record": "**The heroes and the skeletons**", "page": "craftpix-characters" },
 
     { "files": "src/art/awakened/*", "record": "## Awakened hero equipment", "page": "original-art" },
+    { "files": "src/art/swings/*", "record": "**The fuller attacks**", "page": "pixellab" },
     { "files": "src/art/attack-inbetweens/*", "record": "**The heroes' attack in-betweens**", "page": "original-art" },
     { "files": "src/art/heroes/*", "record": "## Anime hero gallery", "page": "original-art" },
     { "files": "src/art/party-faces/*", "record": "**The War Council's hero tiles**", "page": "original-art" },

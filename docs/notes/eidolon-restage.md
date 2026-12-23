@@ -4,7 +4,7 @@ The owner: "what can we do for the eidolon summon and attack animations? i feel 
 chose the third, the attack as a shadow-play film (`askel-shadow-call.md`), and this branch's blow on the board as what the film comes back
 to. The other two, a restaged call and a stained-glass entrance, are in this branch's history (5937eb0e) and no longer in the code.
 
-**Nothing changes for players**: one switch, `CALL_STYLE` in `src/eidolonShadowRules.ts`, `'now'` until the owner says otherwise; `'film'` is this.
+**On since 0.809.0** (the owner's word): one switch, `CALL_STYLE` in `src/eidolonShadowRules.ts`, is `'film'`; `'now'` is the old calls. An Eidolon with no entry in `SHADOW_FILMS` keeps its old call.
 
 Clips in `docs/samples/eidolon-restage/`, each with a sheet: `askel-wolves.mp4` (his film and its blow, on the Beasts' wolves), `film.mp4` (the same on
 the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `today.mp4` for the call as it is.
@@ -29,9 +29,9 @@ the orcs, spread wide), `film-short.mp4`, `nivra.mp4`, `nivra-short.mp4`, and `t
 | 1200 on | the numbers, after |
 | 1780 to 2240 | back to the fight, frost on the tiles, melting |
 
-## Two more, waiting for their films
+## Aurelan's, waiting for a film; and Voltara's, in the game
 
-Built and looked at, and not in the game: an Eidolon with no film in `SHADOW_FILMS` keeps today's call. Neither depends on which of its two films is chosen.
+An Eidolon with no film in `SHADOW_FILMS` keeps today's call. Voltara's landing is unchanged from how it was built: it opens the film's own last picture, so its lines meet.
 
 - **Aurelan, light** (`render/blowDawn.ts`). The gold glass draws in to a column over each foe (to 560 ms) and what is left is a shaft of light on it in the
   dark. They stand black in it, their shadows growing long towards us. From 920 they burn away from their edges inwards, and go up the shaft as motes; the numbers
@@ -50,6 +50,8 @@ Both strikes are one hit in the sim, so their damage lands on the cut, as Askel'
   of them; the others are struck at the edges, and every number is still shown.
 - **The film's length is the film's**: `ms` in `SHADOW_FILMS`, held to the file's own header by a test. Nothing else knows it.
 - **Dark from the horn on**; the Eidolon is not in the blow's picture (the film has just shown it).
+- **No tip over it**: the tips' bubble ("Royal Counsel") waits from the horn to the end of the landing, one already up put away and shown again after
+  (`tipsHeld` in `src/tips.ts`; `clip.mjs --check tip`).
 - **Skip**: to the strike, the fire or ice already over the foes on the next frame. Again, to the end.
 - **A wave the strike ends**: the result waits for the whole blow, 2.2 s, and nothing is left over it.
 - **Reduced motion** keeps today's still version. **No shake, no white ring, no flash.** With damage numbers off in Settings, none are shown.
@@ -148,6 +150,6 @@ in Nivra's.
 - A skip's fire is there on the next frame, but with no torn picture: a harder cut than the whole film's.
 - Nivra's shards are flat pieces, and for a moment a few stand close about her numbers.
 - Her blocks of ice stand a little to one side of the largest foes.
-- The offline list now carries about 4.7 MB of films.
-- Aurelan's and Voltara's landings have not been through `clip.mjs --check` (it needs their films), nor measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
+- The offline list now carries about 7.2 MB of these films.
+- Aurelan's landing has not been through `clip.mjs --check` (it needs his film); neither his nor Voltara's has been measured for smoothness. In their clips: 1 (Aurelan) and 2 (Voltara) flashes at
   most in any second, no sample at full.

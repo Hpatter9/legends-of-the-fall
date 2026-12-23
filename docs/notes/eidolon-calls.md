@@ -27,3 +27,39 @@ The owner chose `nivra-a`, and asked for every long call to run at least 8 secon
 
 What is weak: in `voltara-a` the soldiers struck by the bolt are few; in
 `voltara-b` the first half second is very dark, and her open hand shows a little behind the fist that holds the spear. None has been watched on a phone.
+
+## Voltara again: three new films
+
+The owner asked for three new ones in place of the two above, "more epic", nearer her element. She is a new figure (`prep_copper.py` cuts it, `voltstorm.js`
+draws it): her painting cut at the shoulders, elbows, wrists and neck, its copper kept as her light, and toothed rings that turn round her whole body. From the waist
+down she is the storm: torn cloud with lightning in it (`stormcloud.js`, a shader of its own: a turning column, a bank, a leg, a whirl; every edge is noise). Her hand near
+to is her painted hand, in shadow. Her window is a cold storm, so the copper stands off it.
+
+- `voltstorm-engine`, the Storm Engine (8.8 s): straight up her from the ground, every tick a bolt; past her shoulder, down on the host; in through the rings to the clock in
+  her breast; midnight, a second of nothing moving, not the rain; then rings, bolts and army all outwards.
+- `voltstorm-walk`, the Lightning Walks (9 s): each step is a leg of cloud with a great bolt for its bone; far off, nearer, and the third over us; the storm drawn into her
+  hand; her face, and the hand shutting on the light; the throw.
+- `voltstorm-loom`, the Loom (8.8 s): strings of lightning come down and stay; her hand among them; the chord through the ranks, each man's bones lit for an instant; the
+  field past her shoulder; the last string drawn, and let go.
+
+The films, whole and with sound, and a sheet of each are in `docs/samples/eidolon-calls-3/`. To make one again: `prep.py`, then
+`python3 tools/eidolon-shadow/prep_copper.py` (her figure; it runs `prep_storm.py` too), `node tools/eidolon-shadow/stems.mjs` (the notes of the sound), then
+`OUT=docs/samples/eidolon-calls-3 sh tools/eidolon-shadow/calls.sh voltara engine 8.8 voltstorm-engine` (`walk` 9.0, `loom` 8.8). `rough.sh` makes a small silent cut.
+
+Their sound is the game's own recorded cues, and for the notes the instruments its music is played on: the Loom's strings in D, climbing man by man to one chord; the Engine's
+ticks, a full second of nothing at midnight, and a low bell under the blow; the Walk's three steps, each lower and louder. Each blow has cracks and breaking in it as well as
+thunder, as a phone cannot play the lowest part. Measured at -23 LUFS, never heard. At most two flashes in any second.
+
+What is weak: the painting has no back view, so "past her shoulder" is her face at the side with the host beyond; her head turns only a little; the web of leading each film
+ends on is nearly still for its last half second.
+
+### The Lightning Walks, in the game
+
+The owner chose it, and it is Voltara's call, on by her entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`), as Askel's and Nivra's are. `src/callFilms/voltara.mp4` (9.0 s, 1.8 MB) and `voltara-short.mp4`
+(1.6 s, 0.6 MB: the storm in her hand, the hand shut on it, the throw, the web; its last pictures are the whole film's own) are silent, made by `call.sh`; the page plays
+its own cues to them, so the drums and strings of the film with sound are not heard in the game. The Storm Engine and the Loom stay in `docs/samples/` on this branch.
+
+Checked in real fights at 393x852, as a player has it: the strike lands on the cut; at the cut the picture changes by 0.1 of 255, then her landing (`blowVolt.ts`, as it was)
+puts the panes out and the wires last; full, short, skipped in each, a wave ended by the strike, less motion (the still call), a phone short of memory, and the server
+gone. Flashes, film to landing: 2 in the worst second. Stacked at first as in the film, her cues clipped at the third step and the throw; eased, nothing is at full. Clips:
+`docs/samples/eidolon-calls-3/voltara-in-game.mp4` and `-short`. If a call comes before her films have been fetched it is her old call.
