@@ -76,7 +76,9 @@ test('in the call: started only with the picture on the screen, let go with the 
   const call = readFileSync('src/eidolonCall.ts', 'utf8');
   assert.match(call, /if \(v\.style\.visibility === 'visible'\) scoreAt\(file, at\);/);
   assert.match(call, /private dropFilm\(p: Playing\): void \{\n\s*this\.hush\(p, false\);\n\s*scoreOff\(\);/);
-  assert.match(call, /if \(paused && p\?\.film\) \{\n\s*p\.film\.pause\(\);\n\s*scoreOff\(\);/);
+  // (one place holds the film and its music: the fight paused, or Settings open over it)
+  assert.match(call, /if \(paused\) this\.hold\(\);/);
+  assert.match(call, /hold\(\): void \{\n\s*const p = this\.p;\n\s*if \(!p\?\.film\) return;\n\s*p\.film\.pause\(\);\n\s*scoreOff\(\);/);
   const sound = readFileSync('src/render/sound.ts', 'utf8');
   assert.match(sound, /muted \|\| settings\(\)\.music <= 0\) return score\.stop\(\);/);
   assert.match(sound, /setLevel\('score', MUSIC_LEVEL \* musicLevel\(\)\)/);
