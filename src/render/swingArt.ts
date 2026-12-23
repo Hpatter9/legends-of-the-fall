@@ -115,6 +115,36 @@ import HeroResGeomancer from '../art/swings/hero_res_geomancer.png';
 import HeroResGeomancerBack from '../art/swings/hero_res_geomancer_back.png';
 import HeroResBellWarden from '../art/swings/hero_res_bell_warden.png';
 import HeroResBellWardenBack from '../art/swings/hero_res_bell_warden_back.png';
+import HeroResFalconer from '../art/swings/hero_res_falconer.png';
+import HeroResFalconerBack from '../art/swings/hero_res_falconer_back.png';
+import HeroResAstralSphinx from '../art/swings/hero_res_astral_sphinx.png';
+import HeroResAstralSphinxBack from '../art/swings/hero_res_astral_sphinx_back.png';
+import HeroResMirageDancer from '../art/swings/hero_res_mirage_dancer.png';
+import HeroResMirageDancerBack from '../art/swings/hero_res_mirage_dancer_back.png';
+import HeroResPlagueDoctor from '../art/swings/hero_res_plague_doctor.png';
+import HeroResPlagueDoctorBack from '../art/swings/hero_res_plague_doctor_back.png';
+import HeroResBombardier from '../art/swings/hero_res_bombardier.png';
+import HeroResBombardierBack from '../art/swings/hero_res_bombardier_back.png';
+import HeroResAstrologer from '../art/swings/hero_res_astrologer.png';
+import HeroResAstrologerBack from '../art/swings/hero_res_astrologer_back.png';
+import HeroResSeraph from '../art/swings/hero_res_seraph.png';
+import HeroResSeraphBack from '../art/swings/hero_res_seraph_back.png';
+import HeroResCorsairSurgeon from '../art/swings/hero_res_corsair_surgeon.png';
+import HeroResCorsairSurgeonBack from '../art/swings/hero_res_corsair_surgeon_back.png';
+import HeroResHarpooner from '../art/swings/hero_res_harpooner.png';
+import HeroResHarpoonerBack from '../art/swings/hero_res_harpooner_back.png';
+import HeroResSeaReaver from '../art/swings/hero_res_sea_reaver.png';
+import HeroResSeaReaverBack from '../art/swings/hero_res_sea_reaver_back.png';
+import MythicVael from '../art/swings/mythic_vael.png';
+import MythicVaelBack from '../art/swings/mythic_vael_back.png';
+import MythicAstrax from '../art/swings/mythic_astrax.png';
+import MythicAstraxBack from '../art/swings/mythic_astrax_back.png';
+import MythicIlyra from '../art/swings/mythic_ilyra.png';
+import MythicIlyraBack from '../art/swings/mythic_ilyra_back.png';
+import MythicOrrun from '../art/swings/mythic_orrun.png';
+import MythicOrrunBack from '../art/swings/mythic_orrun_back.png';
+import MythicNyxara from '../art/swings/mythic_nyxara.png';
+import MythicNyxaraBack from '../art/swings/mythic_nyxara_back.png';
 
 /** A box in the sheet's cel: where the strip's cells lie on it (they may reach past its edges, as a high axe does). */
 export interface CellBox { url: string; x: number; y: number; w: number; h: number }
@@ -238,4 +268,34 @@ export const SWINGS: Record<string, SwingStrip | undefined> = {
   hero_res_geomancer_back: { url: HeroResGeomancerBack, strike: 2, key: 2, before: 8, after: 5, x: 21, y: -2, w: 101, h: 110 },
   hero_res_bell_warden: { url: HeroResBellWarden, strike: 2, key: 2, before: 8, after: 3, x: 36, y: 13, w: 102, h: 95 },
   hero_res_bell_warden_back: { url: HeroResBellWardenBack, strike: 2, key: 2, before: 6, after: 3, x: 5, y: 8, w: 124, h: 100 },
+  hero_res_falconer: { url: HeroResFalconer, strike: 2, key: -1, before: 4, after: 2, x: 8, y: 13, w: 108, h: 102 },
+  hero_res_falconer_back: { url: HeroResFalconerBack, strike: 2, key: -1, before: 4, after: 2, x: 9, y: 11, w: 107, h: 104 },
+  hero_res_astral_sphinx: { url: HeroResAstralSphinx, strike: 2, key: 2, before: 5, after: 3, x: 29, y: 41, w: 158, h: 83 },
+  hero_res_astral_sphinx_back: { url: HeroResAstralSphinxBack, strike: 2, key: 2, before: 5, after: 3, x: 54, y: 39, w: 134, h: 86 },
+  hero_res_mirage_dancer: { url: HeroResMirageDancer, strike: 2, key: 2, before: 5, after: 5, x: 16, y: 6, w: 109, h: 92 },
+  hero_res_mirage_dancer_back: { url: HeroResMirageDancerBack, strike: 2, key: 2, before: 5, after: 5, x: 18, y: 6, w: 108, h: 92 },
+  hero_res_plague_doctor: { url: HeroResPlagueDoctor, strike: 2, key: 2, before: 8, after: 5, x: 27, y: 1, w: 87, h: 101 },
+  hero_res_plague_doctor_back: { url: HeroResPlagueDoctorBack, strike: 2, key: 2, before: 7, after: 5, x: 16, y: 8, w: 93, h: 94 },
+  hero_res_bombardier: { url: HeroResBombardier, strike: 2.6, key: 2, before: 5, after: 3, x: 30, y: 10, w: 75, h: 92 },
+  hero_res_bombardier_back: { url: HeroResBombardierBack, strike: 2.6, key: 2, before: 5, after: 3, x: 29, y: 6, w: 78, h: 96 },
+  hero_res_astrologer: { url: HeroResAstrologer, strike: 2, key: 2, before: 7, after: 2, x: 20, y: 22, w: 105, h: 95 },
+  hero_res_astrologer_back: { url: HeroResAstrologerBack, strike: 2, key: 2, before: 4, after: 2, x: 21, y: 21, w: 107, h: 96 },
+  hero_res_seraph: { url: HeroResSeraph, strike: 2, key: 2, before: 5, after: 3, x: 22, y: 14, w: 125, h: 92 },
+  hero_res_seraph_back: { url: HeroResSeraphBack, strike: 2, key: 2, before: 4, after: 5, x: 20, y: 8, w: 124, h: 99 },
+  hero_res_corsair_surgeon: { url: HeroResCorsairSurgeon, strike: 2.6, key: 2, before: 5, after: 3, x: 28, y: 14, w: 88, h: 95 },
+  hero_res_corsair_surgeon_back: { url: HeroResCorsairSurgeonBack, strike: 2.6, key: 2, before: 6, after: 3, x: 22, y: 12, w: 98, h: 97 },
+  hero_res_harpooner: { url: HeroResHarpooner, strike: 2, key: 2, before: 5, after: 2, x: 17, y: 3, w: 131, h: 109 },
+  hero_res_harpooner_back: { url: HeroResHarpoonerBack, strike: 2, key: 2, before: 5, after: 2, x: 5, y: 3, w: 143, h: 109 },
+  hero_res_sea_reaver: { url: HeroResSeaReaver, strike: 2, key: 2, before: 7, after: 5, x: 1, y: 2, w: 145, h: 112 },
+  hero_res_sea_reaver_back: { url: HeroResSeaReaverBack, strike: 2, key: 2, before: 7, after: 5, x: 2, y: 2, w: 153, h: 113 },
+  mythic_vael: { url: MythicVael, strike: 2, key: 2, before: 6, after: 2, x: 22, y: 38, w: 127, h: 89 },
+  mythic_vael_back: { url: MythicVaelBack, strike: 2, key: 2, before: 4, after: 3, x: 22, y: 41, w: 133, h: 85 },
+  mythic_astrax: { url: MythicAstrax, strike: 2, key: 2, before: 4, after: 2, x: 17, y: 29, w: 144, h: 117 },
+  mythic_astrax_back: { url: MythicAstraxBack, strike: 2, key: 2, before: 4, after: 5, x: 10, y: 18, w: 139, h: 130 },
+  mythic_ilyra: { url: MythicIlyra, strike: 2, key: 3, before: 5, after: 3, x: 30, y: 3, w: 115, h: 117 },
+  mythic_ilyra_back: { url: MythicIlyraBack, strike: 2, key: 3, before: 5, after: 3, x: 28, y: 23, w: 119, h: 98 },
+  mythic_orrun: { url: MythicOrrun, strike: 2, key: 2, before: 5, after: 3, x: 10, y: 17, w: 154, h: 125 },
+  mythic_orrun_back: { url: MythicOrrunBack, strike: 2, key: 2, before: 4, after: 3, x: 28, y: 5, w: 126, h: 137 },
+  mythic_nyxara: { url: MythicNyxara, strike: 2, key: 3, before: 4, after: 3, x: 42, y: 14, w: 104, h: 106 },
+  mythic_nyxara_back: { url: MythicNyxaraBack, strike: 2, key: 3, before: 4, after: 3, x: 41, y: 15, w: 105, h: 106 },
 };

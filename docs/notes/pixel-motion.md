@@ -5,8 +5,9 @@ group 1 (`group1.py`: Barbarian, Paladin, Inquisitor, Cleric, Beastmaster, Merce
 (`group2.py`): the summoned grey, white and dire wolves and the wraith, and the Samurai, Kunoichi, Archer, Wizard, Peasant, Ninja Monk, Wanderer,
 Lightning Mage, Kitsune, Karasu, Yamabushi, Werewolf (both shapes), Satyr, Gorgon and Samurai Commander; batch 2 (`group3.py`): the Druid, Warlock, Illusionist, Gunslinger, Shambler,
 Rifle Bot, Mummy, Buccaneer, Wolf Bard, Kraken, Lancer, Reaper, Time Witch, Arc Blade and Dread Pirate; batch 3 (`group4.py`): the Siege Bot, Priestess, Dragoon, Juggernaut, Sage, Demon Swordsman, Tyrant,
-Vampire Lord, Hemomancer, Nightstalker, Blood Gargoyle, Dhampir, War Drummer, Geomancer and Bell Warden; every hero from the front and from behind. Only
-the `attack` row; `attack2`, the awakened forms, walks and deaths are as they were. 116 strips: 3.0 MB in the build, 53 MB on the graphics card if all
+Vampire Lord, Hemomancer, Nightstalker, Blood Gargoyle, Dhampir, War Drummer, Geomancer and Bell Warden; batch 4 (`group5.py`), the last: the Falconer, Astral Sphinx, Mirage Dancer, Plague Doctor, Bombardier,
+Astrologer, Seraph, Corsair Surgeon, Harpooner, Sea Reaver, Vael, Astrax, Ilyra, Orrun and Nyxara. So all seventy heroes; each one from the front and from behind. Only
+the `attack` row; `attack2`, the awakened forms, walks and deaths are as they were. 146 strips: 3.7 MB in the build, 64 MB on the graphics card if all
 were drawn (about 0.5 MB a view; a fight holds its own fighters'). A strip is loaded with its sheet, before the fight, and handed to the graphics card
 with it (`boardSources`), so a first swing never waits.
 
@@ -124,4 +125,6 @@ lance out, painted second), the Gunslinger (the flash, painted second), and the 
 
 What was learnt: asking for "no trails" brings white trails, so say nothing of them; "swing" and "chop" bring them too ("lifts", "lowers" do not).
 A figure turned away loses which side the weapon is on: say "on his right side". `PEEL` takes swipes off a sheet drawn with a dark outline.
-The first group cost 139 generations, 17 of them second tries.
+A painted effect in a key (a flash, a flame) is drawn on into the cells beside it as rings and blobs: ask from keys without one, and leave the key itself in.
+Say the thing plainly ("a short thin stick", not a wand; "plain dark round hat"): a magic word draws magic. A floating halo is kept by `LOOSE`.
+All of it cost 799 generations (`spent.json`): 139 the first group, 660 the rest, second tries included. A second try is saved under a name of its own.

@@ -33,3 +33,26 @@ redo(M+'orrun_back', 'gore2', K0, K2, 4, B + 'the great antlered forest beast lo
 redo(M+'nyxara_back', 'sweep2', K0, K1, 4, B + 'the purple-robed woman moves her small curved blade forward to the right, crystals drifting quietly behind her')
 for s, v in ((R+'astral_sphinx', F), (R+'astral_sphinx_back', B)): redo(s, 'land2', K2, K0, 4, v + 'the purple sphinx comes down on to its forepaws and sinks into a crouch, wings staying folded along its back')
 redo(R+'seraph', 'sweep2', K0, K2, 4, F + 'the winged woman with a halo carries her long golden axe round in front of her from left to right, the axe always in view')
+LOOSE = {M+s+b for s in ('ilyra', 'orrun', 'nyxara') for b in ('', '_back')}
+# What is kept: flames, rings, a second bird's wings, a lost axe or sword left out, the painted keys in their place
+for s, before, after in [
+    (R+'falconer', ['k0', 'a:1', 'a:3', 'k1'], ['c:1', 'c:3']), (R+'falconer_back', ['k0', 'a:2-3', 'k1'], ['c:1', 'c:3']),
+    (R+'astral_sphinx', None, ['land2']), (R+'astral_sphinx_back', None, ['land2']),
+    (R+'plague_doctor_back', ['k0', 'a', 'k1', 'b:1', 'b:3'], None),
+    (R+'astrologer', ['k0', 'a', 'k1', 'k1', 'b:3'], ['c:1', 'c:3']), (R+'astrologer_back', ['k0', 'back2:3', 'k1', 'k1'], ['low2:1', 'k3']),
+    (R+'seraph', ['k0', 'k0', 'sweep2:3', 'a:4-5'], ['c:1-2', 'k3']), (R+'seraph_back', ['k0', 'a:1-2', 'a:5'], None),
+    (R+'corsair_surgeon', ['k0', 'a:1-2', 'a:5', 'k1'], None), (R+'corsair_surgeon_back', ['k0', 'a:1-3', 'a:5', 'k1'], None),
+    (R+'harpooner', None, ['c:1', 'k3']), (R+'harpooner_back', None, ['c:1', 'k3']),
+    (M+'vael', ['k0', 'step2', 'k1', 'k1'], ['c:1', 'k3']), (M+'vael_back', ['k0', 'step2:1', 'k1', 'k1'], None),
+    (M+'astrax', ['k0', 'k0', 'k1', 'k1'], ['k3', 'c:3']), (M+'astrax_back', ['k0', 'rise2:1', 'k1', 'k1'], ['k3', 'k1', 'down2']),
+    (M+'orrun_back', ['k0', 'gore2'], None), (M+'nyxara', ['k0', 'a:1-2', 'k1'], None), (M+'nyxara_back', ['k0', 'sweep2:1-2', 'k1'], None)]:
+    g = GROUP[s]; g['before'] = before or g['before']; g['after'] = after or g['after']
+def made(sheet):
+    group2.GROUP[sheet] = GROUP[sheet]; out = group2.made(sheet); del group2.GROUP[sheet]; return out
+MEND = {s: {'tone': made(s)} for s in (R+'astral_sphinx_back', M+'astrax_back', M+'orrun_back')}
+MEND[M+'nyxara'] = {'wipe': {1: [(87, 14, 98, 27)], 2: [(85, 5, 95, 18)]}}
+GROUP[M+'nyxara_back']['before'] = ['k0', 'k0', 'sweep2:1', 'k1']; MEND[M+'nyxara_back'] = {'wipe': {2: [(89, 16, 100, 28), (120, 55, 131, 61)]}}
+# The Falconer's arrow on the string, drawn, and gone at the release
+for s in (R+'falconer', R+'falconer_back'): GROUP[s]['hit'] = 'k2'
+MEND[R+'falconer'] = {'unstring': {-1: [(82, 24, 90, 50), (83, 57, 92, 80)]}, 'bow': {1: ((88, 18), (90, 88), (83, 53), (107, 53)), 2: ((84, 15), (90, 78), (62, 45), (110, 46)), 3: ((86, 20), (89, 81), (62, 48), (112, 50)), -1: ((91, 21), (93, 81), None, None)}}
+MEND[R+'falconer_back'] = {'behind': True, 'unstring': {-1: [(83, 36, 90, 48)]}, 'bow': {2: ((81, 13), (89, 74), (70, 42), (110, 41)), 3: ((82, 19), (90, 78), (66, 47), (112, 49)), -1: ((91, 19), (94, 80), None, None)}}

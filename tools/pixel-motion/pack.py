@@ -32,7 +32,8 @@ def colours(sheet):
             a = np.array(run.cel(sheet, row, i, d['w'], d['h'] + 4)); px.append(a[a[..., 3] > 200][:, :3])
     q = np.concatenate(px); _, i, n = np.unique(q // 6, axis=0, return_index=True, return_counts=True)   # (a shade's own neighbours are one colour)
     return q[i[n > 1]].astype(int)
-def clean(im, pal, peel=False):
+LOOSE = set()
+def clean(im, pal, peel=False, loose=False):
     a = np.array(im.convert('RGBA')); on = a[..., 3] > 110
     rgb = a[..., :3].astype(int); ys, xs = np.nonzero(on); p = rgb[ys, xs]
     near = np.zeros(len(p), int); dist = np.zeros(len(p))
@@ -52,7 +53,8 @@ def clean(im, pal, peel=False):
             pad = np.pad(~on, 1, constant_values=True); off = on & glare & (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:])
             if not off.any(): break
             on &= ~off
-    lab, sizes = parts(on); on = lab == int(np.argmax(sizes))
+    lab, sizes = parts(on)   # (`loose`: a halo of feathers, crystals or leaves that floats about the figure is his own and stays)
+    on = np.isin(lab, [n for n in range(1, len(sizes)) if sizes[n] >= 4]) if loose else lab == int(np.argmax(sizes))
     o = np.zeros_like(a); o[ys, xs, :3] = pal[near]; o[..., 3] = np.where(on, 255, 0); o[~on] = 0
     return Image.fromarray(o)
 TURNS = {}  # (a sheet's arm and weapon, for a key turned: its shoulder, and the box it lies in, in the cel's pixels)
@@ -76,7 +78,7 @@ def cells(sheet, names, pal, peel=False):
         H = im.height; W = {112: 128, 140: 160}[H] if '/' in name else canvas(sheet, PADS.get(sheet, 16))[0]   # (the trial's two canvases, or the maker's)
         n = im.width // W; lo, hi = (int(v) for v in (span.split('-') * 2)[:2]) if span else (1, n - 2)
         for i in range(lo, hi + 1):
-            c = Image.new('RGBA', (w + 2*M, h + M)); src = clean(im.crop((i*W, 0, i*W + W, H - 4)), pal, peel)
+            c = Image.new('RGBA', (w + 2*M, h + M)); src = clean(im.crop((i*W, 0, i*W + W, H - 4)), pal, peel, sheet in LOOSE)
             c.paste(src, (M - (W - w)//2, M + h - (H - 4))); out.append(c)
     return out, M
 GOLD = np.array([(70, 34, 8), (150, 84, 14), (222, 140, 24), (250, 196, 58), (255, 232, 150)], float)
@@ -159,7 +161,7 @@ def pack(sheet, names, file, pal, peel=False, m=None, strike=0):
     return {'x': box[0] - M, 'y': box[1] - M, 'w': w, 'h': h}, len(cs), cs
 def one(g, sheet):
     """One sheet cleaned and packed (each in a process of its own: the cleaning is slow)."""
-    G = importlib.import_module(g); c = G.GROUP[sheet]; PADS[sheet] = getattr(G, 'PAD', 16); TURNS.update(getattr(G, 'TURNS', {})); pal = colours(sheet)
+    G = importlib.import_module(g); c = G.GROUP[sheet]; PADS[sheet] = getattr(G, 'PAD', 16); TURNS.update(getattr(G, 'TURNS', {})); LOOSE.update(getattr(G, 'LOOSE', ())); pal = colours(sheet)
     count = lambda x: 1 if painted(x) else len(cells(sheet, [x], pal)[0])
     # (`hit`: a contact pose of our own, packed last, where the painted third key does not show the blow landing or the shot leaving)
     names = c['before'] + c['after'] + ([c['hit']] if 'hit' in c else [])
