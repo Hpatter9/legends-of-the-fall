@@ -391,6 +391,8 @@ export class Home {
     this.closeSheet();
     this.show('battle');
     this.primeScenes();
+    // (FIX-SPEED 3: the War Room's table laid while the camp is up, afresh after each run, once the camp itself has settled)
+    setTimeout(() => !$('home').hidden && warmWarTable(this.meta), 1500);
     // (CASTLE-GATES: an old save's buildings raised for what it used, told once)
     const raised = this.meta.gatesNote;
     if (raised?.length) {
@@ -1052,7 +1054,6 @@ export class Home {
       () => { if (this.tab !== 'spells') { this.drawPage('spells'); this.library.paintOnce(); } },
       () => { if (this.tab !== 'battle') { this.drawPage('battle'); this.camp.paintOnce(); } },
       () => warmPortraits(),
-      () => warmWarTable(),
     ];
     const next = (): void => {
       steps.shift()?.();
