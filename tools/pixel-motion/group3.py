@@ -43,3 +43,14 @@ for s, before, after in [
 def made(sheet):
     group2.GROUP[sheet] = GROUP[sheet]; out = group2.made(sheet); del group2.GROUP[sheet]; return out
 MEND = {R+s: {'tone': made(R+s)} for s in ('rifle_bot_back', 'reaper_back', 'dread_pirate_back')}
+
+# DRAWN AGAIN (the owner's yes; see group2.py)
+def redo(sheet, seg, first, last, n, words): GROUP[sheet]['make'][seg] = [first, last, n, words + group2.END]
+redo(R+'lancer', 'couch2', K0, K1, 4, F + 'the knight on the brown horse lowers his one lance until it points level to the right, the horse leaning in')
+redo(R+'lancer', 'back2', K1, K0, 4, F + 'the knight on the brown horse draws his one lance back a little and tips it up, the horse settling')
+for s, v in ((R+'illusionist', F), (R+'illusionist_back', B)):
+    redo(s, 'dart2', K0, K2, 4, v + 'the lady in a plumed hat holds a short thin stick, pulls her hand back to her shoulder, then pokes the stick straight out to the right')
+    redo(s, 'back2', K2, K3, 4, v + 'the lady in a plumed hat lowers the short thin stick to her side and straightens up')
+redo(R+'arc_blade', 'cut2', K0, K2, 4, F + 'the armoured swordsman brings his solid blue crystal sword over and forward until it points level to the right, the blade keeping its straight shape')
+GROUP[R+'lancer'].update(before=['k0', 'couch2:1-3'], after=['back2:1', 'k0']); GROUP[R+'arc_blade'].update(before=['a', 'k0', 'cut2:1', 'cut2:3'])
+GROUP[R+'illusionist'].update(before=['k0', 'dart2:1-3'], after=['back2:1-3']); GROUP[R+'illusionist_back'].update(before=['k0', 'dart2:1-3'], after=['back2:1', 'back2:3'])

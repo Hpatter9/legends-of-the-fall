@@ -12,7 +12,7 @@ W, H, FPS, SECS, ROWS, K = 180, 168, 60, 4, 4, 2   # (four fighters a page, one 
 NAMES = {'hero_soldier': 'Knight', 'hero_samurai_archer': 'Archer', 'summon_wolf': 'Grey wolf (summoned)', 'summon_wolf_white': 'White wolf (summoned)', 'summon_direwolf': 'Dire wolf (summoned)', 'summon_wraith': 'Wraith (summoned)',
     'hero_res_wanderer': 'Wanderer (Alchemist)', 'hero_res_werewolf_brute': 'Werewolf, the brute'}
 def called(sheet):
-    base = sheet.removesuffix('_back'); return NAMES.get(base, base.replace('hero_res_', '').replace('_', ' ').capitalize()) + (', from behind' if base != sheet else '')
+    base = sheet.removesuffix('_back'); return NAMES.get(base, base.replace('hero_res_', '').replace('mythic_', '').replace('_', ' ').capitalize()) + (', from behind' if base != sheet else '')
 def side(im): o = Image.new('RGBA', (W, H)); o.paste(im, ((W - im.width)//2, H - 6 - im.height)); return o
 def load(sheet):
     d = run.L[sheet]; w, h = d['w'], d['h']; own = lambda row, i: side(run.cel(sheet, row, i, w, h + 4).crop((0, 0, w, h)))
@@ -23,7 +23,7 @@ def load(sheet):
     n = d['counts']['attack']; tw = {}; r = re.search(rf'^  {sheet}: \{{ attack: (\w+)', REG, re.M)
     if r:
         t = Image.open(f'{ROOT}/src/art/attack-inbetweens/{r[1]}.png').convert('RGBA'); tw = {0: side(t.crop((0, 0, w, h))), n - 2: side(t.crop((w, 0, 2*w, h)))}
-    front = d.get('front', sheet); atkof = {'summon_wolf': 'wolf_grey', 'summon_wolf_white': 'wolf_grey', 'summon_direwolf': 'wolf_black', 'summon_wraith': 'hk_ghost', 'hero_res_werewolf_brute': 'hero_res_werewolf'}; u = re.search(rf"sheet: '{atkof.get(front, front)}'.*?atkMs: (\d+)[^\n]*", UNITS); atk = int(u[1])
+    front = d.get('front', sheet.removesuffix('_back')); atkof = {'summon_wolf': 'wolf_grey', 'summon_wolf_white': 'wolf_grey', 'summon_direwolf': 'wolf_black', 'summon_wraith': 'hk_ghost', 'hero_res_werewolf_brute': 'hero_res_werewolf'}; u = re.search(rf"sheet: '{atkof.get(front, front)}'.*?atkMs: (\d+)[^\n]*", UNITS); atk = int(u[1])
     ms = min(500 if 'shot:' in u[0] else 400, round(atk * .4)) + 250
     return dict(name=called(sheet), idle=own('idle', 0), keys=[own('attack', i) for i in range(n)], tw=tw, new=new, hit=new[-1] if key < 0 else own('attack', key), s=s, b=b, a=a, n=n, atk=atk, ms=ms)
 def old(u, p):
