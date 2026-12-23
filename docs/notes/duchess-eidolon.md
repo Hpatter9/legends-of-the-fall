@@ -159,7 +159,7 @@ paper, the host and the hearth's light. The shots: close and low in the heather,
 one in one picture; a ring let down on her horn, and lit; whole, with the host large before her; her great face, and 0.35 s of silence; the bleat, the torches out, the men thrown; the charge beside us,
 then straight at us. The beast from before is put together from the turnaround's front and her own painted horn, once each way (`beast`). The painting's own light shows through
 the paper (`lit`), so her coat is seen. `python3 tools/shadow-play/make.py film call-duchess`, then `sh tools/duchess-eidolon/call.sh` puts both, silent, into `src/callFilms/`; their sounds
-are the page's cues (`eidolonShadowRules.ts`), and her blow on the board is `BLOWS.duchess`, an element of her own (`src/render/blowHeath.ts`). It plays when `CALL_STYLE` is `film`, as the others' do; today's call is unchanged. Her first beat gives back to the heroes and
+are the page's cues (`eidolonShadowRules.ts`), her music the film's own, alone (`src/audio/call/duchess.opus` and `-short`, `tools/eidolon-shadow/score.py`), and her blow on the board is `BLOWS.duchess` , an element of her own (`src/render/blowHeath.ts`). It plays when `CALL_STYLE` is `film`, as the others' do; today's call is unchanged. Her first beat gives back to the heroes and
 strikes nobody, so the blow on the board is told on those the next beat will strike (`noteEvents`). `node tools/duchess-eidolon/clip.mjs <out.mp4>` films her at the camp and in a fight.
 
 **Her landing.** The film's last picture is blown away down her lane as dust, and she comes behind it: a low wall of dust and torn heather rolls from the heroes' side to the foes' along the lane

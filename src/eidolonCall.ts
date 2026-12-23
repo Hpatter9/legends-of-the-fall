@@ -70,7 +70,7 @@ import { at as tileTop, depth as tileDepth, TH, TW } from './render/iso';
 import { tileAt } from './sim/board';
 import { GroundSheet, groundDecal, groundFrames, loadGroundSheet, type GroundTile } from './render/groundSheet';
 import { BLOW, BLOW_FEEL, cracksFrame, DETONATIONS, SMOKE_SPOTS, pillarAt, pillarMs, riseIn, risePass, scorchFrame, sigilEnd, sigilFrame, sigilSpot, stageBudget, STAGED, wavePlan, WAVE_MS, type StagedLook, type StageTile, type WaveTile } from './eidolonStage';
-import { play, playAll, duck } from './render/sound';
+import { play, playAll, duck, scoreAt, scoreOff, warmScore } from './render/sound';
 import { HUSH } from './render/audioRules';
 import { EpicRun, warmFigure } from './eidolonEpic';
 import { EPIC_GROUND, iceFrame, ringTiles, EPIC_SHORT, epicHits, epicMoment, isEpic, standPoints, vaelkharFrame } from './eidolonEpicRules';
@@ -79,8 +79,10 @@ import { coneGround, foeMiddle, keptAim, SHAPE, strikeShape, type EidolonAim } f
 import { menuFoot, menuNote, ornateMenu, type OrnateMenu } from './ornateMenu';
 import { settings, saverOn } from './settings';
 import { screenShakes } from './render/juiceRules';
-import { BLOWS, type LaneOnPage } from './eidolonBlowRules';
-import { BlowScene, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
+import { BLOWS, quakeAt, type LaneOnPage } from './eidolonBlowRules';
+import { hideDuchessCard } from './duchessFightView';
+import { hideQuip } from './quipView';
+import { BlowScene, loadBlowArt, Rehearsal, REHEARSE_MS, warmBlow, type Mended, type Thrown, type TileEdge } from './render/blowView';
 
 export interface EidolonCallOpts {
   meta: () => Meta;
@@ -409,6 +411,8 @@ export class EidolonCall {
     if (trial) (SHADOW_FILMS as Record<string, typeof trial>)[id] = trial;
     if (!(id in SHADOW_FILMS)) return false;
     const cuts = [filmOf(id, true), filmOf(id, false)];
+    // (its music beside it, never waited for)
+    for (const f of cuts) if (!trial) warmScore(f.file);
     await Promise.all(cuts.map(async (f) => {
       if (this.films.has(f.file) || this.filmsAsked.has(f.file)) return;
       this.filmsAsked.add(f.file);
@@ -463,7 +467,10 @@ export class EidolonCall {
     }
     for (const sh of groundSheets(id)) done.push(loadGroundSheet(sh));
     // (EIDOLON-RESTAGE: the shaders of the blow its film comes back to)
-    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) warmBlow(id, this.opts.pixi().stage);
+    if (this.style === 'film' && id in SHADOW_FILMS && this.opts.pixi) {
+      warmBlow(id, this.opts.pixi().stage);
+      done.push(loadBlowArt(id));
+    }
     // (EIDOLON-EPIC: the stand-in creature's painting brought down to its size once, as soon as it is decoded)
     if (isEpic(id)) {
       // (and each of its effect sheets drawn once, small, so its first real draw mid-call does not pay to bring the picture up)
@@ -859,7 +866,7 @@ export class EidolonCall {
     this.blowPace = (p.m.RESUME - p.m.STRIKE) / BLOWS[p.e.id].beats.END;
     this.blowClock = this.blowAfter = 0;
     this.blowOn = new BlowScene({
-      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
+      id: p.e.id, stage: pixi.stage, world: pixi.world, foes, last, pace: this.blowPace, saver: saverOn(), k: this.boardK(), numbers: settings().numbers, edges: BLOWS[p.e.id].element === 'volt' || BLOWS[p.e.id].element === 'stone' ? this.edgesRound(foes.map((f) => byId.get(f.id)!)) : [],
       lane: this.laneOnPage(strikeShape(b, p.e.id, this.aim).lane?.u ?? 0), mended,
       pose: (id, t) => this.opts.pose?.(id, t), copy: (id) => this.opts.copy?.(id) ?? null,
     });
@@ -867,6 +874,7 @@ export class EidolonCall {
     // (what its element leaves on the ground: the cone's, scorched; or the ring's, iced over from its middle out)
     const c = shape.centre ?? shape.mid;
     this.toBurn = BLOWS[p.e.id].ground === 'none' ? [] : BLOWS[p.e.id].ground === 'ice' ? ringTiles(b.board, Math.round(c.u), Math.round(c.v), SHAPE.RING).map((t) => ({ u: t.u, v: t.v, late: t.d * 45 }))
+      : BLOWS[p.e.id].ground === 'broken' ? ringTiles(b.board, Math.round(shape.mid.u), Math.round(shape.mid.v), 2).map((t) => ({ u: t.u, v: t.v, late: (BLOWS[p.e.id].beats.HOLD + BLOWS[p.e.id].beats.HOLD_MS + quakeAt(t.d)) * this.blowPace }))
       : shape.apex ? coneGround(b, shape.apex, shape.dir ?? 0, SHAPE.CONE_HALF, foes.map((f) => byId.get(f.id)!)).map((t) => ({ ...t, late: 0 }))
         : foes.map((f) => byId.get(f.id)!).map((u) => ({ u: Math.round(u.u), v: Math.round(u.v), late: BLOWS[p.e.id].beats.SPENT * this.blowPace }));
   }
@@ -1118,6 +1126,9 @@ export class EidolonCall {
       }
       Object.assign(this.p, { mon, monEl: d, breathEl, buildT: buildAt(m, true) });
     }
+    // (a bubble or Duchess's card already up goes as the horn sounds: nothing lies over a call, `callHoldRules.ts`)
+    hideQuip();
+    hideDuchessCard();
     duck(true, 'eidolon');
     if (m.HORN < m.PASS) play('horn');
     play('riseSummon');
@@ -1167,7 +1178,8 @@ export class EidolonCall {
       if (pixi) this.rehearsal = new Rehearsal(pixi.stage, p.e.id, this.lasts.get(filmOf(p.e.id, p.m.BARS).file) ?? null, () => (foe && this.opts.copy?.(foe.id)) || null);
     }
     if (this.rehearsal && !this.rehearsal.step()) this.rehearsal = null;
-    const { cues, hush } = filmOf(p.e.id, p.m.BARS);
+    const { file, cues, hush } = filmOf(p.e.id, p.m.BARS);
+    if (v.style.visibility === 'visible') scoreAt(file, at);
     this.hush(p, at * 1000 >= hush[0] && at * 1000 < hush[1]);
     while (p.filmCues < cues.length && cues[p.filmCues][0] <= at * 1000) {
       const [when, cue, gain] = cues[p.filmCues++];
@@ -1182,6 +1194,7 @@ export class EidolonCall {
   }
   private dropFilm(p: Playing): void {
     this.hush(p, false);
+    scoreOff();
     this.rehearsal?.drop();
     this.rehearsal = null;
     const v = p.film;
@@ -1253,7 +1266,10 @@ export class EidolonCall {
       this.pieceClock += Math.min(dt, 250);
       this.cc.draw(this.pieceClock);
     }
-    if (paused) p?.film?.pause();
+    if (paused && p?.film) {
+      p.film.pause();
+      scoreOff();
+    }
     if (!p || paused) return;
     let step = Math.min(dt, 120);
     // (the freeze on the first blow: everything of the cinematic stands still)
@@ -2323,8 +2339,8 @@ export class EidolonCall {
       // (EIDOLON-EPIC 3: as Vaelkhar's dark lifts, the camera eases back to the fight's own view, so the picture's edge never shows in the day)
       if (p.e.id === 'vaelkhar' && shot === 'after') return this.applyFrame({ zoom: 1, tx: 0, ty: 0 }, ms ?? 1300);
       const travel = !p.strikeFrame;
-      p.strikeFrame ??= this.epicFrame(p);
-      return this.applyFrame(p.strikeFrame, ms ?? (travel ? 700 : 300), !travel);
+      if (travel) this.cc.cover((p.strikeFrame = this.epicFrame(p)));
+      return this.applyFrame(p.strikeFrame!, ms ?? (travel ? 700 : 300), !travel);
     }
     // (ASKEL-SHADOW-CALL: under the film, and in the blow after it, whose camera is its own: `render/blowView.ts`)
     if (p.asFilm) return;

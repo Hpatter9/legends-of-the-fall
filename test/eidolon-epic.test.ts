@@ -172,6 +172,8 @@ test('the shape is fixed by the board, and with the switch off the strike is the
 
 /* ------------------------------------------------------------------ the page's rules (`src/eidolonEpicRules.ts`) */
 
+import { vaelkharFrame } from '../src/eidolonEpicRules';
+import { canvasBox } from '../src/callPieceRules';
 import { CHAIN_SNAP, HOWL_RISE, INHALE_HOLD, INHALE_TOP, howlOf, swellOf, chainReach, dragOf, headGeo, HEAD_SHARE, hookChains, tearFrame, CRUMBLE_MS, GORM_FOOT, GORM_REACH, gormSpot, ringTiles, ASKEL_BLAST, ASKEL_MOUTH, motionAt, stripPoint, chainAt, eyesOpen, headOut, nightOf, VAELKHAR, charge, GORM, gormGeo, gormPose, tossOf, VOLTARA, voltaraPose, ASKEL, askelGeo, askelJet, askelPose, askelTrail, AURELAN, aurelanGeo, aurelanPose, EPIC_SHEETS, EPIC_SHORT, EPIC_USES, epicHits, epicMoment, epicTimes, isEpic, NIVRA, nivraGeo, nivraPose, whiteOut } from '../src/eidolonEpicRules';
 import { callMs } from '../src/eidolonRules';
 import { existsSync, readFileSync } from 'node:fs';
@@ -513,4 +515,21 @@ test('Gorm forms on a patch with no hero or foe under him, nearest the foes; non
   const crowd = [];
   for (let v = 0; v < 11; v += 2) for (let uu = 0; uu < 8; uu += 2) crowd.push(u('hero', uu, v));
   assert.equal(gormSpot(board, crowd, from), null);
+});
+
+test("a call's canvases take in all that the camera shows: Vaelkhar's head, behind the field, is never cut off", () => {
+  const W = 393, H = 852;
+  assert.deepEqual(canvasBox({ zoom: 1, tx: 0, ty: 0 }, W, H), { x: 0, y: 0, w: W, h: H }, 'unframed: the screen');
+  // (foes high on the screen, as the board stands now: the camera slides the field down, and he rises above the page's own top)
+  for (const y of [120, 190, 300]) {
+    const pts = [{ x: 90, y: y + 90 }, { x: 150, y: y + 60 }, { x: 260, y }, { x: 330, y: y + 40 }];
+    const f = vaelkharFrame(pts, W, H);
+    const box = canvasBox(f, W, H);
+    const hg = headGeo({ x: 220, y: y + 40 }, W, H, y - 40, f);
+    const half = (hg.w * HEAD_SHARE) / 2;
+    assert.ok(hg.at.y - half >= box.y - 1 && hg.at.y + half <= box.y + box.h, `his head on the canvas, field at ${y}`);
+    assert.ok(hg.at.x - half >= box.x - 1 && hg.at.x + half <= box.x + box.w, `and its sides, field at ${y}`);
+    const seen = hg.at.y * f.zoom + f.ty;
+    assert.ok(seen > 0 && seen < H * 0.5, 'and on the screen');
+  }
 });

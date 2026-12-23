@@ -35,26 +35,20 @@ void main(){
 const goneLook = (): Look => kept('heathgone', () => makeLook(VERT, GONE, { uS: f(2), uFit: vec(2, [1, 1]), uDir: vec(2, [1, 0]) }, Texture.EMPTY));
 const wallLook = (): Look => kept('heathwall', () => makeLook(VERT, WALL, { uT: f(), uA: f(1), uSpan: f(5) }));
 
-/** Her in the dust: four cels of her charge, small (`tools/duchess-eidolon/pack.py`); fetched as the blow is made ready. */
+/** Her in the dust: four cels of her charge, small (`tools/duchess-eidolon/pack.py`); fetched as her film is. */
 const CELS = 4;
 let cels: Texture[] | null = null;
-let asked = false;
-function herCels(): Texture[] | null {
-  if (!asked) {
-    asked = true;
-    void loadImage(shape).then((im) => {
-      const { source } = Texture.from(im);
-      const w = im.width / CELS;
-      cels = Array.from({ length: CELS }, (_, i) => new Texture({ source, frame: new Rectangle(i * w, 0, w, im.height) }));
-    }).catch(() => undefined);
-  }
-  return cels;
-}
+let coming: Promise<void> | null = null;
+export const loadHeathArt = (): Promise<void> => (coming ??= loadImage(shape).then((im) => {
+  const { source } = Texture.from(im);
+  const w = im.width / CELS;
+  cels = Array.from({ length: CELS }, (_, i) => new Texture({ source, frame: new Rectangle(i * w, 0, w, im.height) }));
+}).catch(() => void (coming = null)));
 
 export class HeathBlow implements BlowElement {
   readonly glow = [0.62, 0.66, 0.95] as const;
   readonly edge = [0.86, 0.90, 1, 0.4] as const;
-  readonly cold = 4;
+  readonly cold = 5;
   private gone: Mesh<Geometry, Shader> | null = null;
   private walls: Mesh<Geometry, Shader>[];
   private her: Sprite | null = null;
@@ -63,7 +57,7 @@ export class HeathBlow implements BlowElement {
 
   static warm(): (Mesh<Geometry, Shader> | Sprite)[] {
     const out: (Mesh<Geometry, Shader> | Sprite)[] = [mesh(quad(0, 0, 4, 4), goneLook()), mesh(quad(0, 0, 4, 4), wallLook())];
-    const c = herCels();
+    const c = cels;
     if (c) {
       const sp = new Sprite(c[0]);
       sp.setSize(4, 4);
@@ -88,7 +82,7 @@ export class HeathBlow implements BlowElement {
     // (its dust as wide as it is high, however the lane lies)
     wallLook().u.uSpan = (Math.hypot(l.across.x, l.across.y) * l.half * 2) / (58 * s.k);
     this.walls = [0, 1].map(() => mesh(quad(0, 0, 1, 1), wallLook()));
-    const c = herCels();
+    const c = cels;
     if (c) {
       this.her = new Sprite(c[0]);
       this.her.anchor.set(0.5, 0.885);
