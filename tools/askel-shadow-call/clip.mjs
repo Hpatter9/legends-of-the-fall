@@ -1,7 +1,7 @@
 // ASKEL-SHADOW-CALL (docs/notes/askel-shadow-call.md): a call filmed from a real fight, a frame at a time on a clock of our own (so the clip is whole on
 // any machine), with its sound laid from the cues the page asked for; and the checks of it: the strike on the cut, a skip, a wave that
 // ends on the strike, reduced motion, no film in hand.
-//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra|voltara] [--own: the Eidolon's own switch] [--low: a phone short of memory] [--check]
+//   npm run web && node tools/askel-shadow-call/clip.mjs [--style film|now] [--stage 14] [--short] [--size 393x852] [--dsf 2] [--out dir] [--pick askel|nivra|voltara|gorm] [--own: the Eidolon's own switch] [--low: a phone short of memory] [--check]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -44,6 +44,7 @@ async function fight({ style, stage, short, reduced = false, tip = false }) {
   });
   await page.evaluate(([party, stage]) => { const g = window.__game; g.app.ticker.start(); const r = JSON.parse(JSON.stringify(g.run)); Object.assign(r, { seed: 4242, mode: { kind: 'army', army: 'orcs' }, stage, over: false, cleared: false, gold: 0, event: undefined, roster: party.map((kind, i) => ({ id: 100 + i, kind, grade: 1, paid: 30 })), squad: [], nextId: 200 }); document.getElementById('home').hidden = true; g.startRun(r); g.autoArrange(true); }, [PARTY, stage]);
   await page.waitForTimeout(800); await gotIt();
+  if (style === 'now') await page.evaluate(() => { window.__game.eid.style = 'now'; });
   if (style === 'film') { const ok = await page.evaluate(async ([id, own]) => { const e = window.__game.eid; if (!own) e.style = 'film'; for (let i = 0; i < 80; i++) { if (await e.warmShadow(id)) return true; await new Promise((ok) => setTimeout(ok, 100)); } return false; }, [PICK, has('--own')]); if (!ok) fault('the film was not fetched'); }
   await page.evaluate(() => { document.getElementById('fight').click(); window.__game.watchLoop = () => {}; window.__game.app.ticker.stop(); });
   for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__step(64)); await page.waitForTimeout(250); await gotIt(); }
@@ -64,10 +65,10 @@ if (has('--check')) {
   if (want('reduced')) { // less motion asked for: today's still version
     const { ctx, page } = await fight({ style: 'film', stage: 14, short: false, reduced: true }); await blow(page); if (await page.evaluate(() => !!document.querySelector('.ecFilm:not([data-gone])') || !document.querySelector('.ecLayer.still'))) fault('reduced motion was given the film'); console.log('reduced ok'); await ctx.close(); }
   if (want('tip')) { // a save that has not seen the fight's tips: none is up from the horn to the end of the landing, and they come after it
-    const { ctx, page } = await fight({ style: 'film', stage: 14, short: true, tip: true }); const up = () => page.evaluate(() => ({ tip: !document.getElementById('tip').hidden, playing: window.__game.eid.playing })); const before = await up(); await blow(page); let over = 0, after = false; for (let i = 0; i < 260 && !after; i++) { await page.evaluate(() => window.__step(42)); const n = await up(); if (n.playing && n.tip) over++; if (!n.playing && n.tip) after = true; }
+    const { ctx, page } = await fight({ style: 'film', stage: 14, short: true, tip: true }); await page.evaluate(() => window.__game.b.units.forEach((u) => u.side === 'foe' && (u.hp = u.maxHp = u.maxHp * 30))); /* (a fight still to come back to, however hard the strike) */ const up = () => page.evaluate(() => ({ tip: !document.getElementById('tip').hidden, playing: window.__game.eid.playing })); const before = await up(); await blow(page); let over = 0, after = false; for (let i = 0; i < 260 && !after; i++) { await page.evaluate(() => window.__step(42)); const n = await up(); if (n.playing && n.tip) over++; if (!n.playing && n.tip) after = true; }
     console.log('tip', JSON.stringify({ before: before.tip, picturesOverTheCall: over, after })); if (over) fault('a tip came up over the call'); if (!after) fault('the tip never came back after the call'); await ctx.close();
   }
-  if (want('now')) { // the default is today's call
-    const { ctx, page } = await fight({ style: 'now', stage: 14, short: false }); await blow(page); if (await page.evaluate(() => !!document.querySelector('.ecFilm:not([data-gone])') || !document.querySelector('.ecLayer.epic'))) fault("the default is not today's call"); console.log('default ok'); await ctx.close(); }
+  if (want('now')) { // the old call, when it is asked for
+    const { ctx, page } = await fight({ style: 'now', stage: 14, short: false }); await blow(page); if (await page.evaluate(() => !!document.querySelector('.ecFilm:not([data-gone])') || !document.querySelector('.ecLayer.epic'))) fault("the old call did not play"); console.log('old call ok'); await ctx.close(); }
 } else console.log('the clips are filmed by tools/eidolon-restage/film.mjs, with the sound the game itself plays');
 console.log('faults:', faults); await browser.close(); srv.close(); process.exit(faults ? 1 : 0);
