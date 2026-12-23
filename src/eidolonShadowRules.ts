@@ -83,13 +83,13 @@ export const SHADOW_FILMS: Readonly<Record<string, { full: ShadowFilm; short: Sh
       cues: [
         [0, 'windGust', 0.7], [350, 'earthRumble', 0.7], [1380, 'deathStone', 0.6], [1400, 'shadowHum', 0.7], [1900, 'slam', 0.6], [1950, 'wallBreak', 0.8], [1960, 'earthRumble'], [2350, 'deathStone', 0.6], [2600, 'wallBreak', 0.8],
         [2900, 'windGust', 0.6], [2950, 'cineWhoosh', 0.7], [3650, 'cineWhoosh', 0.8], [3700, 'windGust', 0.7], [4150, 'cineWhoosh', 0.9], [4500, 'cineWhoosh'], [5000, 'windGust', 0.5], [5150, 'deathStone', 0.4], [5400, 'deathStone', 0.35], [5620, 'deathStone', 0.35],
-        [6430, 'cineWhoosh'], [6450, 'windGust'], [6700, 'swingHeavy'], [7050, 'bossImpact', 0.9], [7052, 'slam', 0.7], [7055, 'wallBreak', 0.7], [7070, 'earthRumble'], [7400, 'deathStone', 0.7], [7700, 'earthRumble', 0.9], [8000, 'wallBreak', 0.6], [8350, 'wallBreak', 0.7],
+        [6430, 'cineWhoosh'], [6450, 'windGust'], [6700, 'swingHeavy'], [7050, 'bossImpact', 0.6], [7052, 'slam', 0.45], [7055, 'wallBreak', 0.5], [7070, 'earthRumble', 0.8], [7400, 'deathStone', 0.7], [7700, 'earthRumble', 0.9], [8000, 'wallBreak', 0.6], [8350, 'wallBreak', 0.7],
       ],
     },
     // (his eyes under it; it comes down; and the same wave)
     short: {
       file: 'gorm-short', ms: 1580, hush: [0, 420],
-      cues: [[0, 'windGust', 0.6], [50, 'deathStone', 0.5], [420, 'cineWhoosh'], [440, 'windGust'], [700, 'swingHeavy'], [1000, 'bossImpact', 0.9], [1002, 'slam', 0.7], [1005, 'wallBreak', 0.7], [1010, 'earthRumble'], [1300, 'wallBreak', 0.6]],
+      cues: [[0, 'windGust', 0.6], [50, 'deathStone', 0.5], [420, 'cineWhoosh'], [440, 'windGust'], [700, 'swingHeavy'], [1000, 'bossImpact', 0.55], [1002, 'slam', 0.4], [1005, 'wallBreak', 0.45], [1010, 'earthRumble', 0.7], [1300, 'wallBreak', 0.6]],
     },
   },
 };

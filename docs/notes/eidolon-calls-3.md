@@ -27,7 +27,14 @@ Gorm is told by it by his entry in `SHADOW_FILMS` (`src/eidolonShadowRules.ts`),
 - **His music alone** is ready as files of its own, its silences in them: `docs/samples/eidolon-calls-3/gorm-music.opus` and `gorm-music-short.opus` (`python3
   tools/eidolon-shadow/sound.py gormnew-hammer --music x.opus`). They are not in the game yet.
 
-@@CHECKS@@
+Checked in real fights, by his own switch, with `tools/askel-shadow-call/clip.mjs --pick gorm --own --check`: the strike lands on the cut and not before; the short call; a skip; a wave
+ended by the strike, its landing still seen whole; less motion (his old call, still); the old call when it is asked for; no tip over it. Also on the orcs, the undead and a boss's wave, at
+393x852 and 360x780. Flashes, film to landing: 1 in the worst second. On a throttled machine that draws by software (`eidolon-smooth/measure.mjs`, `eidolon-restage/join.mjs`) his short call's
+frames were 79 ms in the middle, Voltara's 86 in the same sitting; no shader is made and his sheet is not handed over during the call. Not measured on a real phone. Clips: `gorm-in-game.mp4`,
+`gorm-in-game-short.mp4`.
+
+What is weak: on a crowd standing wide the struck at the edges are thrown half off the screen; the heroes' "Stone skin" words can show dimly under the numbers; the tiles' slabs are grey
+stone on every land.
 
 ## How he is made
 
