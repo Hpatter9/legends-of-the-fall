@@ -176,9 +176,9 @@ test('the Shadow Hunt: the chains are taut before he holds his breath, everyone 
   assert.ok(top < -0.6, 'thrown well clear of the ground');
 });
 
-test('the King of Shadows is kept, and played by nothing: the film and the landing are the Shadow Hunt', () => {
-  assert.ok('vaelkharKing' in BLOWS && BLOWS.vaelkhar.element === 'hunt');
-  assert.equal(SHADOW_FILMS.vaelkhar.full.file, 'vaelkhar');
+test('the King of Shadows waits on the owner: his landing is there, and no film of his is played', () => {
+  assert.ok('vaelkharKing' in BLOWS && 'vaelkhar' in BLOWS);
+  assert.ok(!('vaelkhar' in SHADOW_FILMS));
 });
 
 test("today's creatures are gone before the result of a fight their strike ended", () => {

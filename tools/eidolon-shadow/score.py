@@ -2,7 +2,7 @@
 as cues (`src/eidolonShadowRules.ts`), so nothing is heard twice. Each a small file in src/audio/call/, named as its film, cut from the same table the film's own
 sound was (`sound_calls.py`). The first cuts of Askel's and Nivra's short calls were silent, so theirs are cut here, from the last of the long ones' music.
     node tools/eidolon-shadow/stems.mjs; python3 tools/eidolon-shadow/score.py"""
-import json, os, re, subprocess
+import os, re, subprocess
 import sound
 from sound import COLD, FILMS, HUSH, ROOT, TONES
 
@@ -16,10 +16,6 @@ SHORT = (
     ('nivra-short', [('spire.opus', 24.0, 0.33, 1.22, 0.45, 0.05, 0.2)], COLD, 1.55, 'nivra'),
     ('voltara-short', FILMS['voltstorm-walkshort'][1], TONES.get('voltstorm-walkshort', ''), 1.58, 'voltara'),
 )
-
-
-# (films made with tools/shadow-play: their music is in their own film.json)
-KIT = (('vaelkhar', 'vael-hunt', 'vaelkhar-short', 'vael-hunt-short'),)
 
 
 def mix(music, tone, end, hush, gain, out=None):
@@ -56,7 +52,3 @@ if __name__ == '__main__':
     # (a short call is as loud as the loudest of its own long one: a loudness over the whole of a second and a half says little)
     for name, music, tone, end, of in SHORT:
         write(name, music, tone, end, [], 1, top[of])
-    for whole, film, short, cut in KIT:
-        c, d = (json.load(open(os.path.join(ROOT, 'tools/shadow-play/films', f, 'film.json'))) for f in (film, cut))
-        most = write(whole, [(m[0] + '.opus', *m[1:]) for m in c['music']], '', c['length'], [], 0, LOUD)[1]
-        write(short, [(m[0] + '.opus', *m[1:]) for m in d['music']], '', d['length'], [], 1, most)
